@@ -421,6 +421,8 @@ export async function articlesChecks(ok) {
       "buzz (0.186.0): the report as one #alerts message: the counts, then what our checks missed, the wrong, the out of date, the rest; no pings, no preview, only web links", c);
     const big = buzzPayloads({ ...rep, items: Array.from({ length: 30 }, (_, i) => ({ claim: "x".repeat(250), source: "s", verdict: "true", ours: "found", note: "n".repeat(250) })) });
     ok(big.length > 1 && big.every((x) => x.content.length < 2000), "buzz (0.186.0): a long report is split under Discord's 2,000 characters");
+    ok(c.split("\n").filter((l) => /-#/.test(l)).every((l) => l.startsWith("-# ")) && /\n-# /.test(c),
+      "buzz (0.189.1; the user, 11/28, a screenshot of the post with \"-# NBA.com Starting 5\" printed as text): every small-print line starts with \"-# \" (Discord draws it small only at the start of a line)", c);
     const kv = new Map(), posts = []; let served = rep;
     const env = { ALERTS_WEBHOOK: "https://discord.com/api/webhooks/9/test-b", STATE: { get: async (k) => (kv.has(k) ? JSON.parse(kv.get(k)) : null), put: async (k, v) => kv.set(k, v) } };
     const realFetch = globalThis.fetch;

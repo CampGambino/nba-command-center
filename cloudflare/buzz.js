@@ -36,7 +36,8 @@ export function buzzPayloads(r) {
     const tag = i.ours === "missed" ? "🆕 **missed**" : i.ours === "found" ? "🟢 found" : "";
     return `${MARK[i.verdict] || "•"} ${tag ? `${tag} · ` : ""}${who ? `**${safe(clip(who, 60))}**: ` : ""}${safe(clip(i.claim, 260))}`
       + (i.note ? `\n  ↳ ${safe(clip(i.note, 260))}` : "") + (i.cut ? `\n  ↳ check to add: ${safe(clip(i.cut, 160))}` : "")
-      + `\n  -# ${safe(clip(i.source || "", 60))}${link(i.url)}`;
+      // 0.189.1: Discord draws "-#" small only at the very start of a line; the two spaces before it printed it as text
+      + `\n-# ${safe(clip(i.source || "", 60))}${link(i.url)}`;
   });
   const out = [];
   let cur = head;

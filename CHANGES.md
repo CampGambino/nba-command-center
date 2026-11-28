@@ -2,6 +2,17 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.189.1 (2026-11-28): the buzz post's source lines print small
+
+The user, 11/28, 6:09 PM: a screenshot of the 12:17 PM buzz post in #alerts, with each source line showing "-# NBA.com Starting 5, Nov. 12 …" as text.
+
+- Discord draws a "-#" line in small grey print only when "-#" is the very first thing on the line. The report's header line had it right ("Read: …" is small). Each item's source line started with two spaces, so the mark printed as text. Now it starts the line.
+- Published after tonight's last tip-off (PHI at HOU, 8:30 PM ET), because a Worker change isn't deployed while lineups are coming in.
+
+**Checked**: `node tests/articles-only.js`: 105 passed. The new test checks that every small-print line in the post starts with "-# ".
+
+**Self-audit**: 0.186.0's tests checked what the post says but not how Discord draws it. I read the post's text, not the post in the channel. That post went out once and stays as it is; tomorrow's 8:13 AM report is the first with the fix.
+
 ## 0.189.0 (2026-11-28): a whole-site audit; the search finds everything on a player
 
 The user, 11/28, 3:50 PM: "please run a full audit of the website for any dead links or missing information or information that is not considered or looked at for the home page when finding the notes. And I still don't see the information for wagner".
