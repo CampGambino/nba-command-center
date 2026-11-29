@@ -1,64 +1,160 @@
 {
- "id": "2026-11-28",
+ "id": "2026-11-28-night",
  "date": "2026-11-28",
- "generatedAt": "2026-11-28T17:14:39.159Z",
+ "generatedAt": "2026-11-29T13:18:26.464Z",
  "searched": [
-  "NBA.com Starting 5 (Nov. 12-16)",
-  "Flashscore NBA weekly",
-  "Kalshi NBA on X (sent by you)"
+  "AP game recaps for all 5 games (via ESPN game summaries, gameIds 401910046-401910050)",
+  "Web search: NBA.com Starting 5 (no 11/29/26 edition indexed yet), ESPN and CBS recap searches (results were mostly past seasons)"
  ],
- "summary": "First run, a test of the route: claims from this month's coverage instead of one night's. From tomorrow, each morning covers the night before.",
+ "summary": "Five games; 15 claims checked: 14 match our data and one (Durant's first quarter) is beyond it. The anomalies feed already caught the big player nights (Ware's career-high 30, da Silva's career-high six 3s, Miller's 1-of-14). The gaps are team single-game season marks, team assist streaks, a season high in points below the anomaly threshold, and Giddey's first missed game.",
  "items": [
   {
-   "claim": "Dončić had nine straight games of 30+ points, 5+ rebounds and 5+ assists, tying the longest such run in NBA history",
-   "player": "Luka Dončić",
-   "team": "LAL",
-   "source": "NBA.com Starting 5, Nov. 12",
-   "url": "https://www.nba.com/news/starting-5-november-12-2026",
-   "verdict": "out of date",
-   "ours": "missed",
-   "note": "Our box scores agree: nine straight through 11/11 (32-5-5 that night). It ended 11/15 (43 points, 3 rebounds). Our streak list has no streak for a combined line like 30-5-5.",
-   "cut": "streaks of a combined line (30+ points with 5+ rebounds and 5+ assists, and the like), against the longest on file"
-  },
-  {
-   "claim": "Dončić's 468 points through 12 games were the most through a season's first 12 in the last 50 years, passing James Harden's 464",
-   "player": "Luka Dončić",
-   "team": "LAL",
-   "source": "NBA.com Starting 5, Nov. 16",
-   "url": "https://www.nba.com/news/starting-5-november-16-2026",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "468 through his first 12 games, in our box scores. Our files go back to 1993-94, so the 50-year part is the league's to say; nothing on the site sets points through N games against past seasons.",
-   "cut": "points (and other totals) through a player's first N games of a season, against every season on file"
-  },
-  {
-   "claim": "Ten Grizzlies scored in double figures against the Pelicans, a franchise record",
-   "team": "MEM",
-   "source": "NBA.com Starting 5, Nov. 14",
-   "url": "https://www.nba.com/news/starting-5-november-14-2026",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Our 11/13 box score: 10 Grizzlies with 10+ points in the 142-111 win. Every Grizzlies game since 1995-96 is in our archive, and the most before was 9 (three times, last on 12/2/21), so the franchise record checks out.",
-   "cut": "players in double figures in one game, against the team's games on file"
-  },
-  {
-   "claim": "Josh Hart hasn't scored in double figures since Oct. 25",
-   "player": "Josh Hart",
-   "team": "NYK",
-   "source": "Flashscore NBA weekly",
-   "url": "https://www.flashscore.com/news/basketball-nba-nba-weekly-wemby-s-spurs-win-12-in-a-row-as-knicks-face-reality-check/hhOZNMv9/",
-   "verdict": "out of date",
-   "ours": "n/a",
-   "note": "He has since scored 11 (11/19), 10 (11/22) and 15 (11/25). The site has his real slide: 28-for-92 from the field over 12 games."
-  },
-  {
-   "claim": "Jayson Tatum in the 4th quarter of his last six games: 3.7 points a game, 6-25 FG, 1-13 from three, 9-15 FT",
-   "player": "Jayson Tatum",
-   "team": "BOS",
-   "source": "Kalshi NBA on X",
+   "claim": "Kel'el Ware set a career high with 30 points, plus 13 rebounds, as the Bucks beat the Thunder 119-111.",
+   "player": "Kel'el Ware",
+   "team": "MIL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910049",
    "verdict": "true",
    "ours": "found",
-   "note": "Our play-by-play gives the same numbers; the Streaks page's 4th-quarter scan has had it since this morning (his last 8: 7-27, 1-14)."
+   "note": "MIL box: 30 pts, 13 reb, 12-16 FG in 31 min. Career logs through 2025-26 top out at 28 (12/21/25 vs NYK); this season's previous best was 19. trends.json anomalies: 'career high (previous 28)'; also in highsAllowed and the odd-lines list."
+  },
+  {
+   "claim": "Ryan Rollins scored a season-high 28 for Milwaukee.",
+   "player": "Ryan Rollins",
+   "team": "MIL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910049",
+   "verdict": "true",
+   "ours": "found",
+   "note": "28 pts on 9-17 FG, 7-12 3PT in 38 min; previous season high 19 (10/26 vs IND). Seven 3s ties his career high (7 on 2/20/26 vs NOP). Anomalies line says both."
+  },
+  {
+   "claim": "Ousmane Dieng had a season-best 13 points for the Bucks against his former team.",
+   "player": "Ousmane Dieng",
+   "team": "MIL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910049",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "13 pts (previous season high 10 on 11/8), with 9 reb and 9 ast in 28 min. The anomalies line lists his rebound, assist and block season highs but not the points.",
+   "cut": "Anomalies: always list a season high in points when the player sets one, even when the z-score alone wouldn't flag it."
+  },
+  {
+   "claim": "Milwaukee won for only the third time this season and has two wins in its last four.",
+   "team": "MIL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910049",
+   "verdict": "true",
+   "ours": "found",
+   "note": "MIL is 3-18 (W 10/26 IND, W 11/23 @TOR, W 11/28 OKC); last four L-L-W around the TOR win, so 2-2. trends.json: 'MIL is 3-18: its worst start through 21 games since 1976-77'."
+  },
+  {
+   "claim": "The Thunder lost their fourth straight and eighth in ten games, falling to 10-10.",
+   "team": "OKC",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910049",
+   "verdict": "true",
+   "ours": "found",
+   "note": "OKC 10-10; losses 11/22 MIA, 11/23 IND, 11/25 MIN, 11/28 MIL; 2-8 in its last 10 (wins 11/15 SAC, 11/20 NOP). trends.json: 'OKC has lost 4 straight: a loss tonight would be its first 5-game losing streak since 2022-23'."
+  },
+  {
+   "claim": "Jevon Carter scored a season-high 17, all of it in a first half in which he didn't miss (6 of 6, 5 of 5 from three).",
+   "player": "Jevon Carter",
+   "team": "ORL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910046",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Full game 17 pts, 6-8 FG, 5-7 3PT; previous season high 11 (11/11 vs UTA). Anomalies: 17 points and 5 threes, both season highs. The perfect first half isn't in our data (we keep 4th-quarter and clutch lines only), so that part can't be checked."
+  },
+  {
+   "claim": "Tristan da Silva hit six 3-pointers and scored 22 in Orlando's 116-91 rout of Washington.",
+   "player": "Tristan da Silva",
+   "team": "ORL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910046",
+   "verdict": "true",
+   "ours": "found",
+   "note": "22 pts, 6-11 3PT. Six 3s is a career high: his career logs top out at 5 (also 5 four times this season). Anomalies: '6 threes ... career high (previous 5)'; briefing also has his 16-game streak with a three."
+  },
+  {
+   "claim": "Washington matched its season low with 28 field goals and shot 35.4% without Anthony Davis.",
+   "team": "WAS",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910046",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "WAS 28-79 FG (35.4%); the only other 28-make game was 10/30 vs CHA (28-72). No line on the site states team single-game season lows.",
+   "cut": "Team season highs and lows: after each night, compare every team box (history/results hb/ab) to that team's season bests and worsts in FGM, FG%, 3PM, assists and turnovers, and say when one is set or tied."
+  },
+  {
+   "claim": "Coby White poured in 37, his season high, in Charlotte's 118-116 loss to Brooklyn.",
+   "player": "Coby White",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910047",
+   "verdict": "true",
+   "ours": "found",
+   "note": "37 pts on 12-18 FG, 5-9 3PT; previous season high 21 (three times). Career high is 44 (3/6/25 vs ORL). Anomalies: '37 points ... season high (previous 21)'."
+  },
+  {
+   "claim": "Brandon Miller went 1 for 14 and scored 4 points, two days after scoring 35.",
+   "player": "Brandon Miller",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910047",
+   "verdict": "true",
+   "ours": "found",
+   "note": "1-14 FG, 0-7 3PT, 4 pts in 33 min; 35 pts on 11/25 vs CHI. Career logs have no other game with 1 or fewer makes on 14+ shots, so it's his worst shooting game at that volume. Anomalies and odd lines both flag it."
+  },
+  {
+   "claim": "Charlotte has lost seven straight.",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910047",
+   "verdict": "true",
+   "ours": "found",
+   "note": "CHA 4-14; losses every game since 11/9 (PHX, LAC, LAL, ATL, MEM, CHI, BKN). trends.json teams: CHA streak L7, road L7."
+  },
+  {
+   "claim": "Chicago won its third straight, 108-107, extending Indiana's road losing streak to five; the Pacers have lost six of seven.",
+   "team": "CHI",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910048",
+   "verdict": "true",
+   "ours": "found",
+   "note": "CHI W 11/23, 11/25, 11/28 (7-12). IND road losses: DAL, PHI, CLE, NYK, CHI = 5; the 11/7 Denver loss was a neutral-site game (n flag), which is why it's 5, not 6. IND 1-6 in last 7. trends.json teams: CHI streak W3, IND road L5."
+  },
+  {
+   "claim": "Josh Giddey was a late scratch with right ankle soreness, his first missed game of the season.",
+   "player": "Josh Giddey",
+   "team": "CHI",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910048",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Giddey played all 18 previous CHI games (22-41 min); listed Out on 11/28. No site line notes an every-game run ending.",
+   "cut": "Games-played streaks: track each player's run of consecutive team games played and post a line when a run of 10+ (or every game this season) ends."
+  },
+  {
+   "claim": "Houston shot a season-best 59% in a 131-93 rout of Philadelphia, with 36 assists and 9 turnovers, its fifth straight game with 30+ assists.",
+   "team": "HOU",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910050",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "HOU 51-86 (59.3%), season best (previous 57.8% on 11/15 at WAS); 17-35 3PT; 36 ast, 9 tov (team box, history/results). Assists the last five games: 30, 31, 36, 30, 36. Third straight win is in trends (HOU W3); the FG% high and assist streak aren't stated anywhere.",
+   "cut": "Team threshold streaks beyond points: extend trends.teams (which counts 110/120-point games) to assists (30+), 3PM and FG% runs, alongside the team season-high check."
+  },
+  {
+   "claim": "Kevin Durant scored 14 in the first quarter, his best quarter of the season.",
+   "player": "Kevin Durant",
+   "team": "HOU",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910050",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "We keep player lines for the 4th quarter and clutch time only, not by quarter; HOU's first quarter as a team was 36 points (history/results)."
   }
  ]
 }
