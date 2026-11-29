@@ -67,8 +67,8 @@
   },
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
-   "events": 3,
-   "markets": 186
+   "events": 6,
+   "markets": 273
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
@@ -397,13 +397,13 @@
   },
   "KXNBAPTS": {
    "title": "NBA Player Points",
-   "events": 3,
-   "markets": 147
+   "events": 6,
+   "markets": 249
   },
   "KXNBA3PT": {
    "title": "NBA Player Threes",
-   "events": 3,
-   "markets": 186
+   "events": 6,
+   "markets": 273
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -543,7 +543,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 3,
-   "markets": 161
+   "markets": 164
   },
   "KXNBASEATTLE": {
    "title": "Seattle NBA team",
@@ -647,8 +647,8 @@
   },
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
-   "events": 3,
-   "markets": 148
+   "events": 6,
+   "markets": 249
   },
   "KXNBAWFINMVP": {
    "title": "NBA Western Conference Finals MVP",
@@ -690,8 +690,8 @@
   "KXNBACLUTCH-27": "Cooper Flagg 8%",
   "KXNBAEXEC-27": "Zach Kleiman 41%",
   "KXNBACUPMVP-27": "Victor Wembanyama 30%",
-  "KXNBANORTHWEST-26": "Minnesota 33%",
   "KXNBAMIMP-27": "Ty Jerome 28%",
+  "KXNBANORTHWEST-26": "Minnesota 33%",
   "KXNBARECORD-27BEST": "San Antonio 40%",
   "KXNBARECORD-27WORST": "Sacramento 43%",
   "KXNBACOY-27": "Micah Nori 20%",
@@ -699,15 +699,15 @@
   "KXNBAFINMVP-27": "Victor Wembanyama 25%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAEAST1SEED-26": "Boston 27%",
-  "KXNBACONF-27": "Western Conference 61%",
   "KXNBAWEST1SEED-26": "San Antonio 49%",
   "KXNBASOUTHEAST-26": "Miami 52%",
-  "KXNBACUP-26": "San Antonio 28%",
+  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBACUP-26": "San Antonio 30%",
   "KXNBAEAST-27": "Boston 21%",
   "KXNBAATLANTIC-26": "Boston 39%",
-  "KXNBASOUTHWEST-26": "San Antonio 75%",
-  "KXNBAWFINMVP-27": "Shai Gilgeous-Alexander 20%",
+  "KXNBA-27": "San Antonio 23%",
   "KXNBAROY-27": "Darius Acuff Jr. 32%",
-  "KXNBA-27": "San Antonio 23%"
+  "KXNBAWFINMVP-27": "Shai Gilgeous-Alexander 20%",
+  "KXNBASOUTHWEST-26": "San Antonio 75%"
  }
 }
