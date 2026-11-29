@@ -75,7 +75,8 @@ export function startLines({ pg, names = {}, hist, since, today }) {
     if (round) prep.push({ kind: "pstreak", team: r.team, player: r.name, key: `starts|${r.id}`, score: r2((i === 0 ? 3.5 : i < 3 ? 3.1 : 2.8) + (round ? 0.5 : 0)),
       text: `${r.name} has started ${fmt(r.run)} straight games he has played (since ${mdy(r.from)}), ${i === 0 ? "the longest run in the league" : `the ${ord(i + 1)}-longest in the league`}${round ? `; a start tonight is his ${fmt(next)}th` : ""}${r.bench ? `; last off the bench ${mdy(r.bench)}` : ""}` });
   });
-  return { last, prep, table: table.slice(0, 30).map((r) => ({ name: r.name, team: r.team, run: r.run, from: r.from, lastBench: r.bench })) };
+  // all: every player's run, for the lineups post (docs/data/starts.json, 0.194.0)
+  return { last, prep, table: table.slice(0, 30).map((r) => ({ name: r.name, team: r.team, run: r.run, from: r.from, lastBench: r.bench })), all: Object.fromEntries(table.map((r) => [r.name, [r.run, r.from, r.bench, r.team]])) };
 }
 
 // ---------- 5. rookies through their first N games ----------

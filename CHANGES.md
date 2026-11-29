@@ -2,6 +2,40 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.194.0 (2026-11-29): the #lineups post says who is out of the five, with his newest injury status and his straight starts
+
+The user, 11/29, 5:49 PM: "The starting lineup streak should also inform the discord post that sends the starting lineup. In tonight's case, there would have been a note on Giannis last time off the bench because he hadn't been ruled out yet but it should also not[e] his questionable status from injury report if it was updated."
+
+**Now** (cloudflare/lineups.js `outNotes`; docs/data/starts.json from the build)
+- Each player who left the five gets a line: since the team's last game for a first post, or since the last post for a change. The line has:
+  - **his newest injury status**. That's the league's latest report when it lists him (now read whenever someone is out of the five, not only for the "check before using" warning); otherwise the site's file. Each says its time.
+  - **his straight starts in games he played** (10 or more), and when he was last off the bench. A player listed Out doesn't get this part.
+- Tonight's post would have read: "🪑 **Giannis Antetokounmpo** isn't in the five: Questionable (Left Achilles; Discomfort) on the [newest] injury report; 727 straight starts in games he played (since 12/18/15); last off the bench 12/16/15."
+- The site's 3:00 PM file still had him "Available (Right Groin Tendinitis)". That's why the league's newer report comes first.
+- A status said by the new line isn't repeated by the older 🩹 line.
+- docs/data/starts.json holds every player whose last game was a start (192 tonight, 10 KB). It's written by each build from the 0.193.0 run (the archive since 1993-94 plus this season), through last night.
+
+**Unchanged**
+- When the Worker reads NBA.com. The minute-by-minute recheck before tip still follows only the older warning, so a starts note doesn't make it read more often.
+- The extra reads are the site's starts file and the league's report, at most once a run each.
+
+**Deployed after tonight's last tip** (MIN @ SAC, 9:00 PM, plus its tip check), per the rule that the Worker isn't changed while a slate's lineups are coming in.
+
+**Checked**
+- `node tests/articles-only.js`: 108 passed. Two new tests:
+  - Giannis with the league's report over the site's file;
+  - Herro Out with no run;
+  - Adebayo's short run left out;
+  - a run with no bench game on file;
+  - the read and recheck rules in the code.
+- `node tests/run.js`: 1,054 passed. One new test: every player's run in the file, a bench game ending one.
+- Today's build wrote starts.json: Giannis [727, 12/18/15, last bench 12/16/15]; Adebayo [507, 10/23/19, 4/10/19].
+
+**Self-audit**
+- The 10-start floor for the note is mine.
+- Reading the league's report for every five with a change adds a PDF read on more runs. It's capped at once a run, as before.
+- Before tip the post still can't tell a benching from an absence, so it says "isn't in the five", not "off the bench".
+
 ## 0.193.0 (2026-11-29): straight starts, rookies through N games, season-opening runs, home and road starts, career counts, totals through N, win-streak stretches, a defence's month
 
 The user, 11/29, 4:52 PM: "I think we already track most points in half/quarter in the scoring highs section … I don't think we do #5 so start on that. I think #10 is good too, but I think I already asked that stats by month be compared as well. All the medium stuff can be built too." With Marc Stein's post that Giannis "didn't start … his first reserve appearance (per @ByTimReynolds research) since December 2015": "Even if the player misses a game, it counts how many games they have started in a row."

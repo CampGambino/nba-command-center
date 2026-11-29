@@ -680,6 +680,8 @@ for (const [tri, games] of Object.entries(perTeam)) {
         lastNight = [...st.last, ...rk, ...op, ...vn, ...cr.last, ...px, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...st.prep, ...cr.prep, ...rn, ...mo);
         prep.starts = st.table;
+        // 0.194.0: every player's straight starts for the #lineups post (cloudflare/lineups.js outNotes): a starter out of the five
+        fs.writeFileSync(path.join(root, "docs", "data", "starts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: yday, note: "name: [straight starts in games played, first of them, last game off the bench (null: none since 1993-94), team]", players: st.all }));
         console.log(`season feats: ${st.last.length} off the bench after a long run, ${st.prep.length} starts line(s); ${rookies.length} rookies, ${rk.length} rookie line(s); ${op.length} opening run(s); ${vn.length} home/road start(s); ${cr.last.length} career count(s), ${cr.prep.length} for tonight; ${px.length} through-N line(s); ${rn.length} win-streak stretch(es); ${mo.length} month defence line(s)`);
       } catch (e) { prep.errors.push(`season feats: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));

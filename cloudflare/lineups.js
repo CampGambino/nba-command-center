@@ -26,6 +26,8 @@ export const TEAM_FILE = (tri) => `https://raw.githubusercontent.com/CampGambino
 import { latestReport, statusOnReport } from "./injurypdf.js";
 import { tfetch, bodyJson, bodyText, LIMIT_MS } from "./net.js";
 export const INJURIES_FILE = "https://raw.githubusercontent.com/CampGambino/nba-command-center/main/docs/data/injuries.json";
+// 0.194.0: every player's straight starts in games he played, through last night (the build's src/records/seasonfeats.js)
+export const STARTS_FILE = "https://raw.githubusercontent.com/CampGambino/nba-command-center/main/docs/data/starts.json";
 const POS_ORDER = { PG: 0, SG: 1, G: 1.5, SF: 2, F: 2.5, PF: 3, C: 4 };
 
 export const etParts = (ms) => {
@@ -156,6 +158,41 @@ export function suspicion(file, injuries, out, inn, tri, ymd, report = null) {
   const who = odd.map((n) => { const c = count(n); return `${n} has started all ${c.gp} games he's played and isn't on the ${asOf ? `${asOf} ` : ""}injury report`; }).join("; ");
   const subs = (inn || []).map((n) => { const c = count(n); return `${n} ${c.gs} start${c.gs === 1 ? "" : "s"} in ${c.gp} game${c.gp === 1 ? "" : "s"}`; }).join(", ");
   return [...notes, `⚠️ **Check before using:** ${who}${subs ? ` (${subs})` : ""}. Could be an NBA.com entry error; rechecking every minute until tip.`].join("\n");
+}
+
+/**
+ * Who is out of the five (0.194.0; the user, 11/29, on Giannis's first game off the bench since December 2015: "The starting
+ * lineup streak should also inform the discord post … it should also note his questionable status from injury report if it
+ * was updated"). One line for each player out of the five since the last game (or the last post), when there is something
+ * to say:
+ *   his status on the newest injury report: the league's latest PDF if it was read and lists him, else the site's file
+ *   (each with its time), and
+ *   his straight starts in games he played (STARTS_NOTE or more), with the last game he came off the bench. Not for a
+ *   player listed Out: he isn't coming off the bench.
+ * starts: docs/data/starts.json ({ players: { name: [run, from, lastBench] } }); injuries: docs/data/injuries.json;
+ * report: latestReport's. Returns { lines, names } (names: who has a line, so the older warning doesn't repeat a status).
+ */
+export const STARTS_NOTE = 10;
+const mdyOf = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}/${ymd.slice(2, 4)}`;
+export function outNotes(starts, injuries, out, tri, ymd, report = null) {
+  const lines = [], names = [];
+  const run = Object.fromEntries(Object.entries(starts?.players || {}).map(([n, v]) => [nameKey(n), v]));
+  const site = (injuries && (!ymd || injuries.date === ymd) ? injuries.players || [] : []).filter((p) => p.team === tri);
+  const siteAsOf = injuries?.report?.asOf ? String(injuries.report.asOf).replace(/^\S+\s+/, "").replace(/^0/, "") : null;
+  for (const n of out || []) {
+    const pdf = report ? statusOnReport(report, n) : null, mine = site.find((p) => nameKey(p.name) === nameKey(n));
+    const clean = (r) => String(r || "").replace(/^Injury\/Illness - /, "");   // the category the report puts before every injury
+    const st = pdf ? { status: pdf.status, reason: clean(pdf.reason), asOf: report.asOf } : mine ? { status: mine.status, reason: clean(mine.reason), asOf: siteAsOf } : null;
+    const status = st ? `${st.status}${st.reason ? ` (${st.reason})` : ""} on the ${st.asOf ? `${st.asOf} ` : ""}injury report` : null;
+    const r = run[nameKey(n)];
+    const streak = r && r[0] >= STARTS_NOTE && !(st && /^out$/i.test(st.status))
+      ? `${r[0].toLocaleString("en-US")} straight starts in games he played (since ${mdyOf(r[1])}); ${r[2] ? `last off the bench ${mdyOf(r[2])}` : "no game off the bench on file (since 1993-94)"}`
+      : null;
+    if (!status && !streak) continue;
+    names.push(n);
+    lines.push(`${streak ? "🪑" : "🩹"} **${n}** isn't in the five: ${[status, streak].filter(Boolean).join("; ")}.`);
+  }
+  return { lines, names };
 }
 
 /**
@@ -362,7 +399,8 @@ export async function lineupCheck(env, now = Date.now(), { dry = false, date = n
   // NBA.com's file at :00, :20 and :40 of this minute, whenever any game is due then (one read covers every game).
   const minute0 = Math.floor(now / 60e3) * 60e3;
   let boxReads = 0;
-  let irep; // the league's latest injury report, read at most once a run (only when a post would warn)
+  let irep; // the league's latest injury report, read at most once a run (0.194.0: when a post has someone out of the five)
+  let startsFile; // docs/data/starts.json, read at most once a run (0.194.0)
   for (const off of [0, BURST_EVERY_S]) {
     const t = minute0 + off * 1000;
     const due = st.sched.some((g) => g.teams.some((tri) => phaseOf(st.teams[tri], g.tip, t) === "pregame")
@@ -423,8 +461,14 @@ export async function lineupCheck(env, now = Date.now(), { dry = false, date = n
         const base = again ? s.posted : last?.names;
         const d = base ? diff(base, names) : null;
         // 0.68: a regular missing who isn't on the site's (older) injury report: read the league's latest first.
-        if (d && irep === undefined && unlistedRegulars(file, injuries, d.out, tm.tri, ymd).length) irep = await latestReport(Date.now(), (u) => tfetch(u, {}, LIMIT_MS.pdf));
-        const warn = d ? suspicion(file, injuries, d.out, d.in, tm.tri, ymd, irep || null) : null;
+        // 0.194.0: any player out of the five: his status may have changed since the site's file (Giannis, 11/29).
+        if (d?.out?.length && irep === undefined) irep = await latestReport(Date.now(), (u) => tfetch(u, {}, LIMIT_MS.pdf));
+        if (d?.out?.length && startsFile === undefined) { startsFile = null; try { const r = await tfetch(STARTS_FILE, {}, LIMIT_MS.site); if (r.ok) startsFile = await r.json(); } catch {} }
+        let outs = { lines: [], names: [] };
+        try { if (d) outs = outNotes(startsFile, injuries, d.out, tm.tri, ymd, irep || null); } catch { /* an extra: the post goes out without it */ }
+        // the older warning's own status lines (🩹) for players the new lines already cover are dropped, so a status is said once
+        const warnRaw = d ? suspicion(file, injuries, d.out, d.in, tm.tri, ymd, irep || null) : null;
+        const warn = [...outs.lines, ...(warnRaw ? warnRaw.split("\n").filter((l) => !outs.names.some((n) => l.startsWith(`🩹 ${n}:`))) : [])].join("\n") || null;
         let context = null;
         try { context = lineupContext(file, names, ymd); } catch { /* context is an extra: the post goes out without it */ }
         try { tm.starters = orderFive(tm.starters, file, ymd); } catch { /* the order is an extra too: NBA.com's stands */ }
@@ -433,7 +477,7 @@ export async function lineupCheck(env, now = Date.now(), { dry = false, date = n
         if (id) {
           if (again && s.card) await editDiscord(env.LINEUPS_WEBHOOK, s.card.id, { embeds: [supersededEmbed(s.card.embed, `changed at ${etClock(Date.now())} ET`)] });
           s.card = { id, embed };
-          s.suspect = !!warn; // read every minute until tip, to catch a correction fast
+          s.suspect = !!warnRaw; // read every minute until tip, to catch a correction fast (the older warning only, as before 0.194.0)
           s.posted = names; s.postedTeam = { starters: tm.starters }; changed = true; report.posted++;
           const w = (s.when ??= {});
           if (again) (w.changes ??= []).push({ seen: readAt, feed: tm.at, posted: Date.now() }); else w.posted = Date.now();

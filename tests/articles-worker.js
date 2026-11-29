@@ -4,7 +4,7 @@
  * deploy (tests/articles-only.js); tests/run.js runs them as part of the full suite.
  */
 import fs from "node:fs";
-import { orderFive, parseLineups, diff as lineupDiff, lastStarters, lineupEmbed, lineupCheck, feedTime, espnStarters, feedDue, suspicion, timingEmbed, lineupContext, parseBoxStarters } from "../cloudflare/lineups.js";
+import { orderFive, parseLineups, diff as lineupDiff, lastStarters, lineupEmbed, lineupCheck, feedTime, espnStarters, feedDue, suspicion, timingEmbed, lineupContext, parseBoxStarters, outNotes } from "../cloudflare/lineups.js";
 import { dueAt, dueNow, digestCheck } from "../cloudflare/digest.js";
 import { buzzPayloads, buzzCheck } from "../cloudflare/buzz.js";
 import { TEAM_FEEDS, teamFeedGroup, findLiveBlog, parseLiveBlog, LIVE_FEED } from "../cloudflare/articles-worker.js";
@@ -854,5 +854,21 @@ export async function articlesChecks(ok) {
     const without = suspicion(file, inj6, ["Michael Porter Jr."], ["Noah Clowney"], "BKN", "2026-11-14", null);
     ok(withRep === "🩹 Michael Porter Jr.: Out (Personal Reasons) on the 7:15 PM injury report." && /isn't on the 6:00 PM injury report/.test(without || ""),
       "lineups (0.68): no 'check before using' when the latest report has him Out (his status instead); without it, the warning says which report it checked", JSON.stringify([withRep, without]));
+  }
+  {
+    // 0.194.0 (the user, 11/29): Giannis pulled from the Heat's five at Cleveland; the site's file (3:00 PM) still had him Available,
+    // the league's newer report Questionable. A long run of starts says when he was last off the bench; a player Out gets no run.
+    const starts = { players: { "Giannis Antetokounmpo": [727, "2015-12-18", "2015-12-16", "MIA"], "Bam Adebayo": [5, "2026-11-20", null, "MIA"], "Tyler Herro": [300, "2023-01-01", "2022-12-30", "MIA"], "Andrew Wiggins": [40, "2026-10-21", null, "MIA"] } };
+    const inj = { date: "2026-11-29", report: { asOf: "11/29/26 03:00 PM" }, players: [{ team: "MIA", name: "Giannis Antetokounmpo", status: "Available", reason: "Injury/Illness - Right Groin Tendinitis" }, { team: "MIA", name: "Tyler Herro", status: "Out", reason: "Injury/Illness - Left Ankle; Sprain" }] };
+    const rep = { asOf: "3:15 PM", text: "11/29/2026 03:30 (ET) MIA@CLE Miami Heat Antetokounmpo, Giannis Questionable Injury/Illness - Left Achilles; Discomfort Herro, Tyler Out Injury/Illness - Left Ankle; Sprain" };
+    const a = outNotes(starts, inj, ["Giannis Antetokounmpo", "Tyler Herro", "Bam Adebayo", "Andrew Wiggins"], "MIA", "2026-11-29", rep), b = outNotes(starts, inj, ["Giannis Antetokounmpo"], "MIA", "2026-11-29", null);
+    ok(a.lines[0] === "🪑 **Giannis Antetokounmpo** isn't in the five: Questionable (Left Achilles; Discomfort) on the 3:15 PM injury report; 727 straight starts in games he played (since 12/18/15); last off the bench 12/16/15."
+      && a.lines[1] === "🩹 **Tyler Herro** isn't in the five: Out (Left Ankle; Sprain) on the 3:15 PM injury report."
+      && a.lines[2] === "🪑 **Andrew Wiggins** isn't in the five: 40 straight starts in games he played (since 10/21/26); no game off the bench on file (since 1993-94)."
+      && a.lines.length === 3 && b.lines[0].includes("Available (Right Groin Tendinitis) on the 3:00 PM injury report"),
+      "lineups (0.194.0): a player out of the five gets his newest injury status (the league's report over the site's file) and his straight starts with his last game off the bench; Out gets no run; a short run (5) and no status get nothing", JSON.stringify([a, b]));
+    const src = fs.readFileSync(new URL("../cloudflare/lineups.js", import.meta.url), "utf8");
+    ok(/s\.suspect = !!warnRaw/.test(src) && /if \(d\?\.out\?\.length && irep === undefined\) irep = await latestReport/.test(src),
+      "lineups (0.194.0): the newest report is read whenever someone is out of the five; the minute-by-minute recheck still follows only the older warning");
   }
 }

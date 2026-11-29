@@ -7230,6 +7230,18 @@ await bridgeChecks(ok, root);
     "season feats (0.193.0): the build adds them, teamnight's numbers aren't said again by the team marks, and the Streaks page lists the longest straight starts");
 }
 
+// ---------- 0.194.0: every player's straight starts for the #lineups post ----------
+{
+  const F = await import("../src/records/seasonfeats.js"), T = await import("../src/situations/trends.js");
+  const prow = (side, starter) => [side, starter, 30, 20, 8, 15, 1, 3, 2, 2, 5, 3, 2, 1, 1, 1, 4, 2, 0];
+  const rows = [1, 2, 3].map((i) => ({ id: `x${i}`, d: `2026-11-0${i}`, h: "MIA", a: "CLE", hs: 100, as: 90, pl: { gi: prow(0, 1), bn: prow(0, i === 3 ? 0 : 1) } }));
+  const st = F.startLines({ pg: T.playerGames(rows), names: { gi: "Giannis Antetokounmpo", bn: "Bench Guy" }, hist: { starts: { gi: [724, "2015-12-18", "2015-12-16"] } }, since: "2026-11-04", today: "2026-11-04" });
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(JSON.stringify(st.all["Giannis Antetokounmpo"]) === JSON.stringify([727, "2015-12-18", "2015-12-16", "MIA"]) && !("Bench Guy" in st.all)
+    && /"starts\.json"\), JSON\.stringify\(\{ generatedAt/.test(sj),
+    "straight starts for the #lineups post (0.194.0): every player's run, his first start of it and his last game off the bench, in docs/data/starts.json", JSON.stringify(st.all));
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
