@@ -67,8 +67,8 @@
   },
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
-   "events": 9,
-   "markets": 492
+   "events": 10,
+   "markets": 540
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
@@ -177,8 +177,8 @@
   },
   "KXNBA2D": {
    "title": "NBA Player Double Double",
-   "events": 8,
-   "markets": 70
+   "events": 10,
+   "markets": 95
   },
   "KXNBATOJOINCBA": {
    "title": "NBA Players to Join the CBA",
@@ -252,8 +252,8 @@
   },
   "KXNBA3D": {
    "title": "NBA Player Triple Double",
-   "events": 8,
-   "markets": 25
+   "events": 10,
+   "markets": 29
   },
   "KXNBA4QSPREAD": {
    "title": "NBA 4th Quarter Spread",
@@ -397,13 +397,13 @@
   },
   "KXNBAPTS": {
    "title": "NBA Player Points",
-   "events": 9,
-   "markets": 417
+   "events": 10,
+   "markets": 460
   },
   "KXNBA3PT": {
    "title": "NBA Player Threes",
-   "events": 9,
-   "markets": 492
+   "events": 10,
+   "markets": 540
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -457,18 +457,18 @@
   },
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
-   "events": 8,
-   "markets": 74
+   "events": 10,
+   "markets": 105
   },
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
-   "events": 8,
-   "markets": 25
+   "events": 10,
+   "markets": 32
   },
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
-   "events": 9,
-   "markets": 406
+   "events": 10,
+   "markets": 500
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
@@ -482,8 +482,8 @@
   },
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
-   "events": 8,
-   "markets": 258
+   "events": 10,
+   "markets": 322
   },
   "KXNBACONF": {
    "title": "NBA Conference to Win the Championship",
@@ -517,8 +517,8 @@
   },
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
-   "events": 8,
-   "markets": 245
+   "events": 10,
+   "markets": 304
   },
   "KXNBAWHATTEND": {
    "title": "Pro Basketball White House Attend",
@@ -542,8 +542,8 @@
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
-   "events": 9,
-   "markets": 405
+   "events": 10,
+   "markets": 499
   },
   "KXNBASEATTLE": {
    "title": "Seattle NBA team",
@@ -577,8 +577,8 @@
   },
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
-   "events": 8,
-   "markets": 308
+   "events": 10,
+   "markets": 381
   },
   "KXNBAJOINCONF": {
    "title": "Pro Basketball Join Conference",
@@ -607,8 +607,8 @@
   },
   "KXNBAAST": {
    "title": "NBA Player Assists",
-   "events": 8,
-   "markets": 294
+   "events": 10,
+   "markets": 376
   },
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
@@ -647,8 +647,8 @@
   },
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
-   "events": 9,
-   "markets": 418
+   "events": 10,
+   "markets": 461
   },
   "KXNBAWFINMVP": {
    "title": "NBA Western Conference Finals MVP",
@@ -686,26 +686,26 @@
   "KXNBAMVP-27": "Victor Wembanyama 56%",
   "KXNBASIXTH-27": "Jrue Holiday 35%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBAEXEC-27": "Zach Kleiman 41%",
-  "KXNBACLUTCH-27": "Cooper Flagg 9%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 30%",
   "KXNBAPACIFIC-26": "Los Angeles L 82%",
+  "KXNBACLUTCH-27": "Cooper Flagg 9%",
+  "KXNBAEXEC-27": "Zach Kleiman 41%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 30%",
   "KXNBAMIMP-27": "Ty Jerome 28%",
   "KXNBANORTHWEST-26": "Minnesota 33%",
   "KXNBARECORD-27BEST": "San Antonio 40%",
   "KXNBARECORD-27WORST": "Sacramento 43%",
   "KXNBACOY-27": "Micah Nori 20%",
-  "KXNBACENTRAL-26": "Detroit 71%",
   "KXNBAFINMVP-27": "Victor Wembanyama 25%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
+  "KXNBACENTRAL-26": "Detroit 71%",
   "KXNBAEAST1SEED-26": "Boston 27%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAWEST1SEED-26": "San Antonio 49%",
   "KXNBASOUTHEAST-26": "Miami 52%",
-  "KXNBACUP-26": "San Antonio 29%",
+  "KXNBAWEST1SEED-26": "San Antonio 49%",
+  "KXNBACUP-26": "San Antonio 30%",
   "KXNBAEAST-27": "Boston 21%",
-  "KXNBAATLANTIC-26": "Boston 39%",
   "KXNBA-27": "San Antonio 23%",
+  "KXNBAATLANTIC-26": "Boston 39%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAWFINMVP-27": "Shai Gilgeous-Alexander 20%",
   "KXNBAROY-27": "Darius Acuff Jr. 32%"
