@@ -7183,6 +7183,53 @@ await bridgeChecks(ok, root);
     "night feats (0.192.0): the build adds last night's lines to \"From last night\" and the runs still going to tonight's notes");
 }
 
+// ---------- 0.193.0: starts, rookies, season-opening runs, home/road starts, career counts, through-N, win-streak stretches, month ----------
+{
+  const F = await import("../src/records/seasonfeats.js"), T = await import("../src/situations/trends.js");
+  // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
+  const prow = (side, starter, pts, reb = 5, ast = 3) => [side, starter, 30, pts, 10, 20, 1, 3, 2, 2, reb, ast, 2, 1, 1, 1, reb - 1, 2, 0];
+  const day = (i) => `2026-11-${String(i).padStart(2, "0")}`;
+  // Giannis: 710 straight starts at the end of 2025-26 (the archive: last off the bench 12/16/15), 5 more starts, then the bench
+  const rows = [];
+  for (let i = 1; i <= 6; i++) rows.push({ id: `s${i}`, d: day(i * 2), h: "MIA", a: "CLE", hs: 110, as: 100, pl: { gi: prow(0, i < 6 ? 1 : 0, 25, 11, 5) } });
+  const hist = { starts: { gi: [710, "2015-12-18", "2015-12-16"] }, names: {} };
+  const st = F.startLines({ pg: T.playerGames(rows), names: { gi: "Giannis Antetokounmpo" }, hist, since: day(12), today: day(13) });
+  ok(st.last.length === 1 && st.last[0].text === "Giannis Antetokounmpo came off the bench vs CLE for the first time since 12/16/15, ending a run of 715 straight starts in games he played (since 12/18/15)"
+    && F.startLines({ pg: T.playerGames(rows.slice(0, 5)), names: { gi: "Giannis Antetokounmpo" }, hist, since: day(10), today: day(11) }).table[0].run === 715,
+    "straight starts (0.193.0; Marc Stein, 11/29: \"his first reserve appearance … since December 2015\"): a missed game doesn't end a run, a bench game does; the archive carries it from 1993-94", JSON.stringify(st));
+  // a rookie's 35 in his debut against a list topped by 30
+  const rk = F.rookieLines({ pg: T.playerGames([{ id: "r1", d: day(3), h: "SAC", a: "LAL", hs: 120, as: 110, pl: { ro: prow(0, 1, 35) } }]), names: { ro: "New Guy" },
+    hist: { rookies: Object.fromEntries(F.STATS6.map((k) => [k, [k === "pts" ? [[30, "ai", "1996-97"]] : Array.from({ length: 12 }, () => [99, "zz", "2001-02"])]])), names: { ai: "Allen Iverson" } }, rookies: ["ro"], since: day(3) });
+  ok(rk.length === 1 && rk[0].text === "New Guy through his first career game, against every rookie since 1993-94: 35 points, the most (next: Allen Iverson, 30)",
+    "rookies through their first N career games (0.193.0, backfill #5: \"Acuff's 150 in 6\"): against every debut since 1993-94, by ESPN's debut year", JSON.stringify(rk));
+  // 16 straight double-doubles to open, against Giannis's 19 and Sabonis's 16
+  const dd = []; for (let i = 1; i <= 16; i++) dd.push({ id: `d${i}`, d: day(i), h: "NYK", a: "BOS", hs: 110, as: 100, pl: { kt: prow(0, 1, 22, 12, 2) } });
+  const op = F.openLines({ pg: T.playerGames(dd), names: { kt: "Karl-Anthony Towns" }, hist: { opens: { dd: [[19, "ga", "2019-20"], [16, "ds", "2020-21"], [15, "kl", "2011-12"]] }, names: { ga: "Giannis Antetokounmpo", ds: "Domantas Sabonis", kl: "Kevin Love" } }, since: day(16) });
+  ok(op.length === 1 && op[0].text === "Karl-Anthony Towns has 16 straight double-doubles to open the season: tied for the 2nd-longest start since 1993-94 (with Domantas Sabonis in 2020-21)",
+    "a run to open a season (0.193.0, backfill #8: Towns's 16 straight double-doubles to start)", JSON.stringify(op));
+  // 8-0 on the road: two earlier team-seasons did it, neither Memphis
+  const vr = []; for (let i = 1; i <= 8; i++) vr.push({ id: `v${i}`, d: day(i), h: "UTA", a: "MEM", hs: 100, as: 110, pl: {} });
+  const vn = F.venueLines({ rows: vr, hist: { venue: { "SAS|2016-17": ["", "WWWWWWWWL"], "GSW|2015-16": ["", "WWWWWWWWWW"], "MEM|2004-05": ["", "WWWWWWWL"] } }, since: day(8) });
+  ok(vn.some((l) => l.text === "The Grizzlies are 8-0 on the road: a first for the Grizzlies since 1993-94; 2 teams since 1993-94 started unbeaten on the road through 8 (last: the Spurs, 2016-17)"),
+    "a home or road start (0.193.0, backfill #9: \"Grizzlies 8-0 on the road\"), against every team-season and the franchise's since 1993-94", JSON.stringify(vn));
+  // a 26th 50-point game passing Kobe's 25
+  const cr = F.careerLines({ pg: T.playerGames([{ id: "c1", d: day(20), h: "CLE", a: "NYK", hs: 130, as: 120, pl: { jh: prow(0, 1, 55) } }]), names: { jh: "James Harden" },
+    hist: { careers: { jh: { pts50: 25, pts40: 80, pts30: 300 }, kb: { pts50: 25, pts40: 122, pts30: 400 } }, names: { kb: "Kobe Bryant" } }, since: day(20) });
+  ok(cr.last.some((l) => l.text === "James Harden's 26th 50-point game since 1993-94 passes Kobe Bryant for the most on that list"),
+    "career counts since 1993-94 (0.193.0, backfill #12: \"Harden past Kobe\" in 50-point games)", JSON.stringify(cr.last));
+  // November: a defence with no 30-point scorer in 6 games; it allowed one in October
+  const mrows = [{ id: "o1", d: "2026-10-30", h: "MIN", a: "LAL", hs: 100, as: 105, pl: { lu: prow(1, 1, 33) } }];
+  const teams = ["MIN", ...["ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "NOP", "NYK", "OKC"]];
+  for (let i = 1; i <= 6; i++) for (let j = 0; j < teams.length; j += 2) mrows.push({ id: `m${i}${j}`, d: day(i), h: teams[j], a: teams[j + 1] || "PHI", hs: 100, as: 99, pl: { [`a${j}`]: prow(0, 1, j === 0 ? 20 : 31), [`b${j}`]: prow(1, 1, j === 0 ? 20 : 31) } });
+  const mo = F.monthLines({ rows: mrows, today: day(7) });
+  ok(mo.length === 1 && mo[0].text === "No player has scored 30 against the Timberwolves in November (6 games): the only team; they allowed 1 before November",
+    "a defence's month (0.193.0, backfill #10: \"no player has scored 30 against Minnesota in November\")", JSON.stringify(mo));
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(/F\.startLines\(/.test(sj) && /F\.rookieLines\(/.test(sj) && /F\.venueLines\(/.test(sj) && /F\.prefixLines\(/.test(sj) && /F\.runLines\(/.test(sj) && /F\.monthLines\(/.test(sj) && /teamnight\)\\\|/.test(sj)
+    && /id="starts"/.test(fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8")),
+    "season feats (0.193.0): the build adds them, teamnight's numbers aren't said again by the team marks, and the Streaks page lists the longest straight starts");
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

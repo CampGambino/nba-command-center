@@ -648,7 +648,8 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const careersBefore = {};
         for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careersBefore[id] = { games: r.reduce((a, x) => a + (x[K.g] || 0), 0), pts: r.reduce((a, x) => a + (x[K.pts] || 0), 0) }; }
         const sc = scorelessLines({ pg, names: NAMES, careers: careersBefore, stars: prep.stars || {}, since: yday });
-        const records = lastNight.filter((l) => /^(teambox|teamgame|league)\|/.test(String(l.key)));
+        // 0.193.0: teamnight (seasonlong.js, 0.79) already says the league's season high in a box stat; its number isn't said twice
+        const records = lastNight.filter((l) => /^(teambox|teamgame|league|teamnight)\|/.test(String(l.key)));
         const tm = teamMarkLines({ rows, since: yday, records });
         const rdj = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null; };
         const mates = mateLines({ rows, hist: rdj("teammates-history-2025-26.json"), names: NAMES, since: yday });
@@ -659,6 +660,28 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
         console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);
       } catch (e) { prep.errors.push(`night feats: ${e.message}`); }
+      // 0.193.0 (the user, 11/29, 4:52 PM: "#5 … #10 … All the medium stuff can be built too", and Giannis's first game off the
+      // bench since December 2015): src/records/seasonfeats.js against src/data/season-history-2025-26.json.
+      try {
+        const F = await import("../src/records/seasonfeats.js");
+        const hf = path.join(root, "src", "data", "season-history-2025-26.json");
+        const hist = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")) : null;
+        // a rookie: no game in the archive, and no debut year before this season (ESPN's, src/data/birthdates.json)
+        const debut = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8")).debut || {}; } catch { return {}; } })();
+        const known = new Set(hist?.ids || []), rookies = Object.keys(pg).filter((id) => hist && !known.has(id) && !(debut[id] < +seasonTag.slice(0, 4)));
+        const st = F.startLines({ pg, names: NAMES, hist, since: yday, today });
+        const rk = F.rookieLines({ pg, names: NAMES, hist, rookies, since: yday });
+        const op = F.openLines({ pg, names: NAMES, hist, since: yday });
+        const vn = F.venueLines({ rows, hist, since: yday });
+        const cr = F.careerLines({ pg, names: NAMES, hist, since: yday });
+        const px = F.prefixLines({ pg, names: NAMES, hist, since: yday });
+        const rn = F.runLines({ rows, pg, names: NAMES, hist, today });
+        const mo = F.monthLines({ rows, today });
+        lastNight = [...st.last, ...rk, ...op, ...vn, ...cr.last, ...px, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...st.prep, ...cr.prep, ...rn, ...mo);
+        prep.starts = st.table;
+        console.log(`season feats: ${st.last.length} off the bench after a long run, ${st.prep.length} starts line(s); ${rookies.length} rookies, ${rk.length} rookie line(s); ${op.length} opening run(s); ${vn.length} home/road start(s); ${cr.last.length} career count(s), ${cr.prep.length} for tonight; ${px.length} through-N line(s); ${rn.length} win-streak stretch(es); ${mo.length} month defence line(s)`);
+      } catch (e) { prep.errors.push(`season feats: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }
@@ -792,7 +815,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
     const byKind = {};
     for (const l of prep.lines) byKind[l.kind] = (byKind[l.kind] || 0) + 1;
     console.log(`prep stats: ${prep.lines.length} lines (${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")})${prep.errors.length ? `; errors: ${prep.errors.join("; ")}` : ""}`);
-    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros }));
+    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [] }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
   try {

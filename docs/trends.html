@@ -203,6 +203,10 @@
   <div class="key" id="cpkey"></div>
   <div class="scroll"><table id="cptab"></table></div>
 
+  <h2 id="starts">Straight starts</h2>
+  <div class="key" id="stkey">Starts in a row in games he played: a game he missed doesn't end it, coming off the bench does. Carried from 1993-94 on.</div>
+  <div class="scroll"><table id="sttab"></table></div>
+
   <h2 id="form">Hot and cold</h2>
   <div class="controls">
     <span class="toggle" id="fdir"><button data-d="up" class="on">Hot</button><button data-d="down">Cold</button></span>
@@ -497,6 +501,14 @@ fetch("data/checkpoints.json", { cache: "no-store" }).then((r) => (r.ok ? r.json
   document.querySelectorAll("#cpdir button").forEach((b) => b.onclick = () => { cpDir = b.dataset.d; renderCheckpoints(); });
   renderCheckpoints();
 }).catch(() => { $("cpkey").textContent = "Couldn't read the checkpoints file."; });
+// 0.193.0 (the user, 11/29: "it counts how many games they have started in a row"): prep.json `starts`, the league's 30 longest
+fetch("data/prep.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  const L = d && Array.isArray(d.starts) ? d.starts : null;
+  if (!L || !L.length) { $("sttab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
+  const mdy = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}/${x.slice(2, 4)}` : "never (since 1993-94)");
+  $("sttab").innerHTML = `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Starts</th><th>Since</th><th>Last off the bench</th></tr>`
+    + L.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${x.run.toLocaleString("en-US")}</td><td>${mdy(x.from)}</td><td>${mdy(x.lastBench)}</td></tr>`).join("");
+}).catch(() => { $("stkey").textContent = "Couldn't read the starts list."; });
 fetch("data/splits.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !Array.isArray(d.lines)) { $("spkey").textContent = "Not built yet (it comes with the day's data)."; return; }
   SP = d;

@@ -5,6 +5,8 @@
 //
 //   NODE_USE_ENV_PROXY=1 node tools/birthdates.mjs [--dir /home/claude/work/full] [--out src/data/birthdates.json]
 //
+// 0.193.0: also each player's debut year (ESPN's debutYear, the calendar year his first season started), so a rookie is a
+// rookie: Michael Jordan's 1994-95 return was the first season of his in the archive, not his first.
 // Cached per player in /home/claude/work/dob; three requests at a time. Output: { source, built, n, dob: { espnId: "YYYY-MM-DD" } }.
 // ESPN stamps a birthdate at 07:00 or 08:00 UTC (midnight US Pacific); the date part is the birthday.
 import fs from "node:fs";
@@ -20,27 +22,28 @@ for (const f of fs.readdirSync(DIR).filter((x) => /^f-(nba-)?\d+\.json$/.test(x)
 for (const f of fs.readdirSync("history/results").filter((x) => /^\d{4}/.test(x))) for (const g of JSON.parse(fs.readFileSync(path.join("history/results", f), "utf8")).games) for (const id of Object.keys(g.pl || {})) ids.add(id);
 const list = [...ids].filter((id) => /^\d+$/.test(id));
 console.log(`${list.length} players`);
-const dob = {};
+const dob = {}, debut = {};
 let done = 0, miss = 0;
 async function one(id) {
   const cf = path.join(CACHE, `${id}.json`);
   let j = null;
-  if (fs.existsSync(cf)) j = JSON.parse(fs.readFileSync(cf, "utf8"));
-  else {
+  if (fs.existsSync(cf)) { j = JSON.parse(fs.readFileSync(cf, "utf8")); if (!j.missing && !("debut" in j)) j = null; }   // 0.193.0: debut years too
+  if (!j) {
     for (let a = 0; a < 3 && !j; a++) {
       try {
         const r = await fetch(`https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/${id}?lang=en&region=us`);
         if (r.status === 404) { j = { missing: true }; break; }
-        if (r.ok) { const x = await r.json(); j = { name: x.displayName || null, dob: x.dateOfBirth || null }; }
+        if (r.ok) { const x = await r.json(); j = { name: x.displayName || null, dob: x.dateOfBirth || null, debut: x.debutYear ?? null }; }
       } catch {}
       if (!j) await new Promise((res) => setTimeout(res, 1500));
     }
     if (j) fs.writeFileSync(cf, JSON.stringify(j));
   }
   if (j?.dob) dob[id] = j.dob.slice(0, 10); else miss++;
+  if (j?.debut) debut[id] = j.debut;
   if (++done % 250 === 0) console.log(`${done}/${list.length} (${miss} without a date)`);
 }
 const queue = [...list];
 await Promise.all([0, 1, 2].map(async () => { while (queue.length) { await one(queue.shift()); await new Promise((r) => setTimeout(r, 120)); } }));
-fs.writeFileSync(OUT, JSON.stringify({ source: "ESPN athlete records (sports.core.api.espn.com), dateOfBirth; tools/birthdates.mjs", built: new Date().toISOString().slice(0, 10), n: Object.keys(dob).length, dob: Object.fromEntries(Object.entries(dob).sort()) }));
+fs.writeFileSync(OUT, JSON.stringify({ source: "ESPN athlete records (sports.core.api.espn.com), dateOfBirth; tools/birthdates.mjs", built: new Date().toISOString().slice(0, 10), n: Object.keys(dob).length, dob: Object.fromEntries(Object.entries(dob).sort()), debut: Object.fromEntries(Object.entries(debut).sort()) }));
 console.log(`wrote ${OUT}: ${Object.keys(dob).length} birthdates, ${miss} players without one`);

@@ -2,6 +2,96 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.193.0 (2026-11-29): straight starts, rookies through N games, season-opening runs, home and road starts, career counts, totals through N, win-streak stretches, a defence's month
+
+The user, 11/29, 4:52 PM: "I think we already track most points in half/quarter in the scoring highs section … I don't think we do #5 so start on that. I think #10 is good too, but I think I already asked that stats by month be compared as well. All the medium stuff can be built too." With Marc Stein's post that Giannis "didn't start … his first reserve appearance (per @ByTimReynolds research) since December 2015": "Even if the player misses a game, it counts how many games they have started in a row."
+
+All in src/records/seasonfeats.js, against src/data/season-history-2025-26.json (from the archive, by tools/season-history.mjs).
+
+**Straight starts**
+- A run of starts in games played: a missed game doesn't end it, a bench game does. It's carried from 1993-94 through this season. A team game in the archive without starters marked counts as neither.
+- The archive matches Stein and Reynolds: Giannis was last off the bench 12/16/15 and had 710 straight starts through 2025-26. He had 727 before tonight, when he came off the bench vs Cleveland.
+- The morning after a run of 82+ ends: "X came off the bench vs Y for the first time since 12/16/15, ending a run of 727 straight starts in games he played".
+- Over the season this also found DeMar DeRozan's first bench game since 4/14/10 (1,187 straight) and Deandre Ayton's first since 8/10/20.
+- Tonight's notes: only when a start would be a round number (every 100). The league's 30 longest are a new table on the Streaks page ("Straight starts"): Lillard 918, Irving 794, Towns 737, Giannis 727, Booker 721.
+
+**#5 Rookies through their first N career games**
+- Each stat, against every debut since 1993-94. A rookie is a player whose first archive season is his debut year (ESPN's debutYear, now stored beside the birthdates). Without that check, Michael Jordan's 1994-95 return and Tim Hardaway's after his missed 1993-94 had led the lists.
+- Said when he leads, when his place moves, or at round numbers of games. Over the season:
+  - Acuff's 158 points through 6 and 259 through 10, both the most ("next: Brandon Jennings, 252");
+  - Boozer's 54 rebounds through 5 (2nd to Duncan's 59);
+  - Acuff's 46 threes through 14, the most.
+
+**#8 A run to open a season**
+- Double-doubles, triple-doubles, 20/25/30-point, 10-rebound and 10-assist games, and 3+ threes, against every season's opening run since 1993-94. Said when it ties or passes a run on the list.
+- Towns's: "16 straight double-doubles to open the season: tied for the 2nd-longest start since 1993-94 (with Domantas Sabonis in 2020-21)"; the longest is Giannis's 19 (2019-20).
+- NBA.com's 11/22 note named Jokić among the three with 16+. Our archive's best Jokić opening is 13 (2023-24). Not resolved.
+
+**#9 Home and road starts**
+- Every team-season's home and road results since 1993-94; said when 20 or fewer team-seasons started as well (or as badly).
+- "The Grizzlies are 8-0 on the road: a first for the Grizzlies since 1993-94; 5 teams since 1993-94 started unbeaten on the road through 8 (last: the Spurs, 2016-17)." Memphis's franchise begins in 1995, so that's its whole history, as the coverage said.
+
+**#12 Career counts since 1993-94**
+- 30-, 40- and 50-point games, triple-doubles, double-doubles and 20-20 games. Said when a count ties or passes a name in the top 25 (top 10 for 30-point games and double-doubles, which move every night lower down).
+- "James Harden's 26th 50-point game since 1993-94 passes Kobe Bryant for the most on that list."
+- Every line says "since 1993-94". All-time, Harden is 3rd behind Wilt Chamberlain and Michael Jordan, whose pre-1993 games aren't on file.
+- Tonight's notes: "one more ties X" for 40- and 50-point games, triple-doubles and 20-20s, when he does it in 1 game in 5 this season. Tonight: Anthony Edwards, 31 40-point games, one from Vince Carter.
+
+**#6 Two or three stats through a player's first N games of a season**
+- At 5, 10, …, 30 games, the combination of his totals that the fewest seasons since 1993-94 match, each stat at a real bar (22 points, 9 rebounds, 6.5 assists, 2 blocks, 1.8 steals, 3 threes a game).
+- "Victor Wembanyama has 291 points, 120 rebounds and 40 blocks through his first 10 games: no one since 1993-94 had 275 points, 100 rebounds and 40 blocks through 10."
+- "Luka Dončić has 558 points, 115 assists and 74 threes through his first 15 games: the 2nd player-season since 1993-94 with 550+ points, 100+ assists and 70+ threes through 15 (James Harden 2019-20)."
+
+**#7 A player's totals over his team's win streak**
+- Tonight, for a team on 6+ straight wins: each player's totals in those games, against any stretch of as many games he played since 1993-94, by players.
+- "Over the Spurs' 12 straight wins, Victor Wembanyama has 364 points and 52 blocks in 12 games: 3 players since 1993-94 had 350+ points and 50+ blocks in 12 straight games (Shaquille O'Neal, Hakeem Olajuwon and David Robinson)."
+
+**#10 A defence's month**
+- Month comparisons already existed:
+  - each month's offence, defence and net rating ranks (lines since 0.80);
+  - team records by month (Situations);
+  - a player's month totals against history.
+- New: "No player has scored 30 against the Timberwolves in November (10 games): one of 2 teams (with Thunder); they allowed 3 before November", from 6 games into a month. Teams that haven't allowed one all season are skipped, since an older line already says that.
+
+**#3 (answered):** right, Game Flow → Scoring highs lists the best quarters and halves. No morning line says a player's season-best quarter yet.
+
+**Fixed from 0.192.0:** a league season high in a box stat was already said by the 0.79 team-night line ("MEM had 42 assists … the most by any team in a game this season"). 0.192.0's team marks could say the same number again. Now that number is left out of the team mark.
+
+**Checked**
+- `node tests/run.js`: 1,051 passed. Seven new tests:
+  - Giannis's 715 on made-up games, then the bench;
+  - a rookie's debut against a list;
+  - Towns's 16 against Giannis's 19 and Sabonis's 16;
+  - 8-0 on the road;
+  - Harden past Kobe;
+  - Minnesota's November;
+  - the wiring and the page.
+- The whole season replayed night by night: 31 rookie lines, 12 opening runs, 12 home/road starts, 20 career counts, 9 through-N, 19 win-streak stretches, 7 starts lines; each read through.
+- Today's build before and after:
+  - nothing new in "From last night" for 11/28 (nothing qualified);
+  - tonight gained Edwards's 40-point line;
+  - the top of the briefing is unchanged;
+  - the Streaks page shows the 30 longest starts runs;
+  - `check-pages.py` all OK;
+  - `audit-site.py` 14 findings before and after, the same outside-source ones.
+
+**Self-audit**
+- My first pass had two problems:
+  - It printed the three longest starts runs in tonight's notes every night. That's the kind of line you flagged on 11/28 (#394); they're on the page now and the notes say only round numbers.
+  - The rookie lists were led by Jordan and Hardaway until debut years were added.
+- My first venue rule let franchise firsts through even when 68 teams had done it ("Jazz 1-6 at home"); now 20 team-seasons is the most.
+- My win-streak key ("run|") clashed with an older line's key ("run|TEAM"); it's "winrun|" now.
+- prep.json is written from a fixed list of fields, so the starts table was empty until I added it there.
+- Bars and cut-offs are mine:
+  - 82 starts;
+  - top 5 and 10 for rookies, top 10 for opening runs;
+  - 20 team-seasons;
+  - top 25 and 10 for career lists;
+  - 5 or fewer seasons for through-N;
+  - 6 wins for a streak;
+  - 6 games into a month.
+- Still to do: comebacks and runs inside a game (#2) and lead changes (#11) need play-by-play, and a player's season-best quarter line (#3).
+
 ## 0.192.0 (2026-11-29): scoreless runs, team season highs and lows, teammates in the same game, ages
 
 The user, 11/29, 2:16 PM: "1, 4, and birthdays are fine to start. Let me know what else could be done." With WizardsMuse's post on Deandre Ayton ("scored for the first time since November 16th tonight … nearly five games without scoring a single point"): "was this never checked or found?"
