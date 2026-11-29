@@ -7136,6 +7136,53 @@ await bridgeChecks(ok, root);
     "team runs (0.191.0; the buzz check: Houston's fifth straight 30+ assists; the user: \"I like team streak beyond points\"): runs in the team box (assists, threes, shooting, rebounds, opponents' shooting and threes), 3+ in a row a line for tonight's teams, against the NBA's longest this season", JSON.stringify(lines));
 }
 
+// ---------- 0.192.0: scoreless runs, team season marks, teammates, ages ----------
+{
+  const N = await import("../src/records/nightfeats.js"), T = await import("../src/situations/trends.js");
+  // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
+  const prow = (side, min, pts, fgm, fga, reb = 3, ast = 1) => [side, 1, min, pts, fgm, fga, 0, 0, 0, 0, reb, ast, 1, 0, 0, 1, reb - 1, 2, 0];
+  const box = (fgm, fga, ast) => [fgm, fga, 12, 35, 15, 20, 10, 34, ast, 7, 5, 12, 18];
+  const rows = [], mins = [8, 9, 11, 5, 5, 21], pts = [4, 0, 0, 0, 0, 4];
+  const dates = ["2026-11-16", "2026-11-18", "2026-11-20", "2026-11-22", "2026-11-24", "2026-11-28"];
+  // AAA plays 10 games before 11/16, so team marks have their 8 games
+  for (let i = 0; i < 10; i++) rows.push({ id: `p${i}`, d: `2026-11-0${(i % 9) + 1}`, h: "AAA", a: "ZZZ", hs: 110 + i, as: 100 + (i % 4), hb: box(40 + (i % 3), 88, 25 + (i % 3)), ab: box(38 + (i % 2), 90, 22 + (i % 3)), pl: { ay: prow(0, 20, 12, 5, 9) } });
+  dates.forEach((d, i) => rows.push({ id: `g${i}`, d, h: "AAA", a: "ZZZ", hs: i === 5 ? 98 : 112, as: 105, hb: i === 5 ? box(29, 85, 18) : box(41, 88, 26), ab: box(39, 89, 21),
+    pl: { ay: prow(0, mins[i], pts[i], pts[i] ? 2 : 0, i === 0 || i === 5 ? 2 : i === 4 ? 0 : 1) } }));
+  rows.sort((a, b) => a.d.localeCompare(b.d));
+  const pg = T.playerGames(rows), names = { ay: "Deandre Ayton" };
+  const before = T.playerGames(rows.filter((g) => g.d < "2026-11-28"));
+  const going = N.scorelessLines({ pg: before, names, careers: { ay: { games: 500, pts: 7500 } }, since: "2026-11-25" }).prep[0];
+  const ended = N.scorelessLines({ pg, names, careers: { ay: { games: 500, pts: 7500 } }, since: "2026-11-28" }).last[0];
+  ok(going && going.text === "Deandre Ayton has gone 4 straight games without a point: 30 minutes, 0-for-3 from the field since 11/18; he has averaged 14.8 points for his career"
+    && ended && ended.text === "Deandre Ayton scored for the first time since 11/16: 4 points (2-for-2) in 21 minutes vs ZZZ, after 4 straight games without a point (30 minutes); he has averaged 14.8 points for his career"
+    && going.kind === "pstreak" && ended.kind === "unique",
+    "scoreless runs (0.192.0; WizardsMuse, 11/28: \"Deandre Ayton scored for the first time since November 16th tonight\"): a run of 3+ games played without a point, going (tonight's notes) and ended (last night)", JSON.stringify({ going, ended }));
+  // team marks: AAA's 29-for-85 on 11/28 is its worst shooting of the season; 98 is its fewest points
+  const tm = N.teamMarkLines({ rows, since: "2026-11-28" }), aaa = tm.find((l) => l.team === "AAA");
+  ok(aaa && /^The AAA scored 98 vs the ZZZ \(a 98-105 loss\): their fewest this season; the fewest the ZZZ have allowed this season\. /.test(aaa.text) && /They also shot 34\.1% \(29-for-85\): their worst shooting game this season/.test(aaa.text)
+    && N.teamMarkLines({ rows, since: "2026-11-28", records: [{ team: "AAA", date: "2026-11-28", text: "AAA shot 34.1%, a franchise low" }] }).find((l) => l.team === "AAA")?.text.indexOf("34.1") === -1,
+    "team season highs and lows (0.192.0, backfill #1: \"the Grizzlies' NBA season-high 42 assists\"): the NBA's, the team's own and the opponent's allowed, one line a team a game; a record line's number isn't said again", JSON.stringify(tm));
+  // teammates: two 35s against a history with one earlier 35-35 pair (another team)
+  const hist = { games: [["2001-01-01", "BBB", [["x", 40], ["y", 36], ["z", 10]]], ["2002-01-01", "AAA", [["q", 37], ["r", 33], ["s", 9]]]], names: { q: "Old One", r: "Old Two" } };
+  const mrows = [{ id: "m1", d: "2026-11-28", h: "AAA", a: "ZZZ", hs: 120, as: 110, pl: { a1: prow(0, 38, 38, 14, 25), a2: prow(0, 36, 35, 12, 22), a3: prow(0, 30, 12, 5, 10) } }];
+  const ml = N.mateLines({ rows: mrows, hist, names: { a1: "First Guy", a2: "Second Guy" }, since: "2026-11-28" });
+  ok(ml.length === 1 && ml[0].text === "First Guy (38) and Second Guy (35) scored 35+ each for the AAA vs ZZZ: the 2nd time since 1993-94 any team has had teammates score 35+ each (the AAA's first)",
+    "teammates in the same game (0.192.0, backfill #4: \"Grimes 47 and Dončić 35\"): the top two, three or four against every team game since 1993-94", JSON.stringify(ml));
+  // ages: a teenager's 42 against a list where the youngest 40 was at 19 years
+  const ah = { feats: N.AGE_FEATS.map((x) => x[0]), young: Object.fromEntries(N.AGE_FEATS.map(([k]) => [k, k === "pts40" ? [[7000, "lb", "2004-03-27", 41]] : []])), old: Object.fromEntries(N.AGE_FEATS.map(([k]) => [k, []])),
+    teen: { lb: { games: 100, pts: 2362, reb: 500, ast: 500 } }, over35: {}, teenHigh: { pts: [[43, "lb", "2004-11-24", 7200]], reb: [], ast: [] }, names: { lb: "LeBron James" } };
+  const arows = [{ id: "t1", d: "2026-11-28", h: "AAA", a: "ZZZ", hs: 120, as: 110, pl: { cf: prow(0, 38, 44, 16, 28, 9, 5) } }];
+  const al = N.ageLines({ pg: T.playerGames(arows), dob: { cf: "2007-03-01", lb: "1984-12-30" }, hist: ah, names: { cf: "Young Star" }, since: "2026-11-28" });
+  ok(al.length === 1 && al[0].text === "Young Star (19 years, 272 days) had 44 points, 9 rebounds and 5 assists vs ZZZ: the 2nd-youngest player with a 40-point game since 1993-94 (the youngest: LeBron James, 19 years, 88 days); the most points by a teenager in a game since 1993-94",
+    "age records (0.192.0, backfill #13; the user: \"birthdays are fine to start\"): youngest and oldest with a feat, a teenager's counts and single-game highs, since 1993-94", JSON.stringify(al));
+  const dobs = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8")).dob;
+  ok(dobs["1966"] === "1984-12-30" && dobs["110"] === "1978-08-23" && dobs["3975"] === "1988-03-14" && Object.keys(dobs).length > 3000,
+    "birthdates (0.192.0): ESPN's athlete records for every player since 1993-94 (LeBron 12/30/84, Kobe 8/23/78, Curry 3/14/88)");
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(/scorelessLines\(\{ pg, names: NAMES/.test(sj) && /teamMarkLines\(\{ rows, since: yday, records \}\)/.test(sj) && /mateLines\(/.test(sj) && /ageLines\(/.test(sj) && /teenChase\(/.test(sj),
+    "night feats (0.192.0): the build adds last night's lines to \"From last night\" and the runs still going to tonight's notes");
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

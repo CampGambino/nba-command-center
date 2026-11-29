@@ -2,6 +2,89 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.192.0 (2026-11-29): scoreless runs, team season highs and lows, teammates in the same game, ages
+
+The user, 11/29, 2:16 PM: "1, 4, and birthdays are fine to start. Let me know what else could be done." With WizardsMuse's post on Deandre Ayton ("scored for the first time since November 16th tonight … nearly five games without scoring a single point"): "was this never checked or found?"
+
+**Ayton: never checked.** It wasn't a threshold or a minutes problem. The only zero-point check was a first career scoreless game, for 15+ ppg veterans. His 11/18 to 11/24: 0 points in 9, 11, 5 and 5 minutes (0-for-3), then 4 on 11/28.
+
+All four new kinds are in src/records/nightfeats.js. Last night's lines go to "From last night"; lines that are still going go to tonight's notes.
+
+**Scoreless runs** (3+ games played in a row without a point)
+- Before a game: "Cody Williams has gone 10 straight games without a point (every game he has played this season): 48 minutes, 0-for-5 from the field since 10/21; he has averaged 6.4 points for his career".
+- The morning after it ends: "Deandre Ayton scored for the first time since 11/16: 4 points (2-for-2) in 21 minutes vs ORL, after 4 straight games without a point (30 minutes); he has averaged 15.3 points for his career".
+- No minutes floor; the minutes are in the line. A known scorer ranks high, a deep reserve low (career scoring, prominence, the run's length and minutes).
+
+**Team season highs and lows** (backfill #1)
+- Every team game against three sets of earlier games:
+  - every team's this season: from 150 team games, about 10/30;
+  - the team's own: from 5 games, counting less before 10;
+  - what the opponent has allowed.
+- Stats: points, shooting, made field goals, assists, threes, rebounds, steals, blocks, turnovers.
+- Ties count only for points, made field goals, assists and threes. A tied steals high is most nights.
+- A number that is both a team's high and its low isn't a line.
+- One line a team a game, its three biggest marks. A number a franchise or NBA record line already says is left out.
+- Whole season, by hand against the coverage:
+  - the Grizzlies' 42 assists (11/16): "the most by any team this season";
+  - the Nets' 145 (11/11): tied for the most;
+  - the Spurs' 93 (11/17): their fewest;
+  - Washington's 28 field goals (11/28): "tied for their fewest this season". This is from this morning's buzz misses; made field goals were added for it.
+  - Houston's 59.3% (11/28, also a miss): "their best shooting game this season".
+- Not caught: the Bucks' 100 on 10/28. It was Milwaukee's 4th game, under the 5-game start.
+
+**Teammates in the same game** (backfill #4; src/data/teammates-history-2025-26.json, from the archive by tools/night-history.mjs)
+- The top two (the 2nd at 30+), three (25+) or four (20+), each at his own level, counted against every team game since 1993-94. The line says the league count, the franchise count and the last time.
+- Over the season:
+  - "Quentin Grimes (47) and Luka Dončić (36) … the 21st time since 1993-94 any team has had teammates score 45+ and 35+ (the Lakers' first)";
+  - Young, Davis and Sarr 30+ each (11/12): the 18th trio, the Wizards' first;
+  - Giannis and Adebayo 37 each (11/13): the Heat's 3rd, the last LeBron and Wade on 2/26/13.
+- Common ones (four 20+ scorers, 640 times) rank low.
+
+**Birthdates and age records** (backfill #13; src/data/birthdates.json and src/data/age-history-2025-26.json)
+- ESPN's athlete records give 3,132 of 3,137 players since 1993-94. Missing: Boniface N'Dong, John Jenkins, Henry Ellenson, Mitchell Creek, Tahjere McCall.
+- Spot-checked: LeBron 12/30/84, Kobe 8/23/78, Curry 3/14/88, Avdija 1/3/01, Boozer 7/18/07.
+- Lines:
+  - youngest with a feat (his first one);
+  - oldest, when the game moves him up, or he extends his own mark in a rare feat;
+  - a teenager's and a 35-and-over player's counts, when the game ties or passes someone (or extends the lead in a rare feat);
+  - a teenager's single-game highs, and passing someone on the teen points list.
+- Feats: 20, 30, 40 and 50 points, 15 and 20 rebounds, 10 and 15 assists, double- and triple-doubles.
+- Over the season:
+  - "Cameron Boozer (19 years, 103 days) … the 2nd-youngest player with a triple-double since 1993-94 (the youngest: Josh Giddey, 19 years, 84 days)";
+  - Curry's 16th 40-point game since turning 35, past LeBron's 15;
+  - Flagg's 5th 40-point game as a teenager ("next: LeBron James, 3");
+  - Harden's 51 at 37, the 4th-oldest 50.
+- The archive checked against known numbers:
+  - teen points: Durant 1,624, Kobe 1,759, Carmelo 1,725;
+  - Flagg's 51 at 19 years, 103 days is the youngest 50.
+- Tonight: a teenager within reach of the next name on the teen points list before he turns 20. None tonight: Flagg has 1,920, 2nd, and LeBron's 2,362 is out of reach before 12/21.
+- Every age line says "since 1993-94", the archive's start.
+- A player without a birthdate is printed in the build log. The table is refreshed with `NODE_USE_ENV_PROXY=1 node tools/birthdates.mjs`, then `node tools/night-history.mjs`.
+
+**Checked**
+- `node tests/run.js`: 1,044 passed. Six new tests: Ayton's run going and ended, a team's season lows and a record's number left out, a teammate pair against a history, a teenager's 44 against LeBron's youngest 40, the birthdates and the build wiring.
+- Today's build before and after:
+  - "From last night" went from 0 lines to 8 (Ayton first);
+  - 11 runs going for tonight's notes;
+  - the top of the briefing is unchanged;
+  - Ayton's line is 144th of 803 in the stream;
+  - `check-pages.py` all pages OK; `audit-site.py` 14 findings before and after, the same outside-source ones.
+- The whole season replayed night by night:
+  - 346 team-mark lines (about 10 a night);
+  - 26 teammate lines, 15 age lines, 31 scoreless endings;
+  - each kind read through.
+
+**Self-audit**
+- My first age version repeated a standing count every night ("Durant's 190th 20-point game at 35+, 3rd-most", LeBron "3rd-oldest with a 20-point game"). The user flagged exactly this kind of line on 11/28. Now a count is said only when the game moves the player.
+- Ties of a season high were "tied for most and fewest" in a flat test season. Now they count only for the headline stats and only once there's a spread.
+- The bars are mine:
+  - 3 games for a run;
+  - 5 and 150 games for team marks;
+  - 30/25/20 for teammates;
+  - top 10 youngest and oldest, top 5 for counts.
+- Not done: a minutes floor for scoreless runs (still the user's call), and the age lines in NBA Live (NBA Live changes only on the user's go).
+- Dončić's 11/17 is 36 in the box; my backfill note said 35.
+
 ## 0.191.0 (2026-11-29): team runs in the box score; the buzz post lists only what we missed
 
 The user, 11/29, 9:01 AM, on this morning's buzz check: "I think we already have a catcher for season high of points. I like team streak beyond points. … For the previous night checks, only return what wasn't caught by the system."

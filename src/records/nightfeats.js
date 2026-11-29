@@ -1,0 +1,312 @@
+// Four kinds of line the coverage cites and no check on the site stated (0.192.0; the user, 11/29: "1, 4, and birthdays are fine
+// to start", from the season backfill of the buzz check, and Deandre Ayton's "scored for the first time since November 16th"):
+//
+//   scorelessLines   a run of games played without a point: the run going on (tonight's notes) and the run that ended last night
+//   teamMarkLines    last night's team games that set or tied a season high or low: the NBA's, the team's own, or what the
+//                    opponent has allowed ("the Grizzlies' NBA season-high 42 assists", "the Spurs' season-low 93")
+//   mateLines        teammates in the same game, against every team game since 1993-94 ("Grimes 47 and Dončić 35";
+//                    "Embiid, Brown and Maxey 25+ each")
+//   ageLines         youngest and oldest with a feat, a teenager's counts and single-game highs, and 35-and-over counts, since
+//                    1993-94, from birthdates (src/data/birthdates.json); teenChase: a teenager's points against the teen list
+//
+// Every line counts only games a player played (minutes, or the few seconds the store marks). Nothing here is cut for being
+// small; the score says how much it matters (the user: "rank and grade instead of cutting").
+import { TEAMS } from "../teams.js";
+
+const nick = (t) => TEAMS[t]?.nick || t;
+const poss = (t) => { const n = nick(t); return /s$/.test(n) ? `${n}'` : `${n}'s`; };
+const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+const mdy = (d) => `${md(d)}/${d.slice(2, 4)}`;
+const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const r2 = (x) => Math.round(x * 100) / 100;
+const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const sumMin = (gs) => Math.round(gs.reduce((a, g) => a + (g.min || 0), 0));
+
+// ---------- ages ----------
+const DAY = 864e5;
+export const ageDays = (dob, d) => Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${dob}T12:00:00Z`)) / DAY);
+// a 2/29 birthday falls on 2/28 in other years
+const birthday = (dob, years) => { const y = +dob.slice(0, 4) + years, leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; return `${y}${dob.slice(4) === "-02-29" && !leap ? "-02-28" : dob.slice(4)}`; };
+export const isTeen = (dob, d) => d < birthday(dob, 20);
+export function ageText(dob, d) {
+  let y = +d.slice(0, 4) - +dob.slice(0, 4);
+  if (d.slice(5) < dob.slice(5)) y--;
+  const days = ageDays(birthday(dob, y), d);
+  return `${y} years, ${pl(days, "day")}`;
+}
+const dd = (l) => [l.pts, l.reb, l.ast, l.stl, l.blk].filter((x) => x >= 10).length;
+/** [key, test, the number it is about] */
+export const AGE_FEATS = [
+  ["pts20", (l) => l.pts >= 20, (l) => l.pts], ["pts30", (l) => l.pts >= 30, (l) => l.pts], ["pts40", (l) => l.pts >= 40, (l) => l.pts], ["pts50", (l) => l.pts >= 50, (l) => l.pts],
+  ["reb15", (l) => l.reb >= 15, (l) => l.reb], ["reb20", (l) => l.reb >= 20, (l) => l.reb], ["ast10", (l) => l.ast >= 10, (l) => l.ast], ["ast15", (l) => l.ast >= 15, (l) => l.ast],
+  ["dd", (l) => dd(l) >= 2, (l) => l.pts], ["td", (l) => dd(l) >= 3, (l) => l.pts],
+];
+const FEAT_SAY = { pts20: ["a 20-point game", "20-point game"], pts30: ["a 30-point game", "30-point game"], pts40: ["a 40-point game", "40-point game"], pts50: ["a 50-point game", "50-point game"],
+  reb15: ["a 15-rebound game", "15-rebound game"], reb20: ["a 20-rebound game", "20-rebound game"], ast10: ["a 10-assist game", "10-assist game"], ast15: ["a 15-assist game", "15-assist game"],
+  dd: ["a double-double", "double-double"], td: ["a triple-double", "triple-double"] };
+// the order a player's feats are weighed in: the bigger feat of the same stat first (one stat, one number)
+const FAMILY = { pts50: "pts", pts40: "pts", pts30: "pts", pts20: "pts", reb20: "reb", reb15: "reb", ast15: "ast", ast10: "ast", td: "multi", dd: "multi" };
+// feats rare enough that extending one's own mark is news each time (a 20-point game is most nights)
+const RARE = new Set(["pts40", "pts50", "td", "reb20", "ast15"]);
+const BIG = ["pts50", "pts40", "td", "reb20", "ast15", "pts30", "reb15", "ast10", "dd", "pts20"];
+
+// ---------- 1. scoreless runs ----------
+/**
+ * pg: playerGames(rows) (this season). careers: { id: { games, pts } } before this season (the guides' season rows).
+ * stars: prep prominence by name (0-1). since: last night's date. Returns { prep, last }.
+ *   prep: a run of 3+ straight games played without a point that is still going (kind "pstreak", for tonight's notes)
+ *   last: a run of 3+ that ended last night ("scored for the first time since 11/16")
+ */
+export const SCORELESS = { min: 3 };
+export function scorelessLines({ pg, names = {}, careers = {}, stars = {}, since }) {
+  const prep = [], last = [];
+  for (const [id, all] of Object.entries(pg || {})) {
+    const games = all.filter((g) => g.min > 0 || g.cameo), name = names[id];
+    if (!name || games.length < SCORELESS.min) continue;
+    const runBack = (end) => { let i = end; while (i >= 0 && !(games[i].pts > 0)) i--; return { from: i + 1, n: end - i, before: i >= 0 ? games[i] : null }; };
+    const c = careers[id] || { games: 0, pts: 0 }, cg = c.games + games.length, cp = c.pts + games.reduce((a, g) => a + (g.pts || 0), 0);
+    const ppg = cg ? cp / cg : 0, prom = stars[name] ?? 0;
+    // A known scorer going without a point is the story; a deep reserve's run is his normal and sits low.
+    const weight = (n, min) => 2.4 + Math.min(0.6, (n - SCORELESS.min) * 0.15) + Math.min(1.2, Math.max(0, ppg - 4) * 0.1) + 0.6 * prom + Math.min(0.4, min / 75);
+    const career = ppg >= 4 && c.games >= 82 ? `; he has averaged ${ppg.toFixed(1)} points for his career` : "";
+    const L = games.length - 1, cur = runBack(L);
+    if (cur.n >= SCORELESS.min) {
+      const run = games.slice(cur.from), m = sumMin(run), fga = run.reduce((a, g) => a + (g.fga || 0), 0), fgm = run.reduce((a, g) => a + (g.fgm || 0), 0);
+      const all0 = cur.before == null;
+      prep.push({ kind: "pstreak", team: games[L].team, player: name, key: `scoreless|${id}`, score: r2(weight(cur.n, m)),
+        text: `${name} has gone ${cur.n} straight games without a point${all0 ? " (every game he has played this season)" : ""}: ${pl(m, "minute")}, ${fgm}-for-${fga} from the field since ${md(run[0].d)}${career}` });
+    }
+    // ended last night: he scored, and the games before were 3+ without a point
+    const g = games[L];
+    if (g.d >= since && g.pts > 0 && L >= SCORELESS.min) {
+      const prev = runBack(L - 1);
+      if (prev.n >= SCORELESS.min) {
+        const run = games.slice(prev.from, L), m = sumMin(run);
+        last.push({ kind: "unique", team: g.team, player: name, date: g.d, key: `scoreless-end|${id}|${g.d}`, score: r2(weight(prev.n, m) + 0.2),
+          text: `${name} scored for the first time ${prev.before ? `since ${md(prev.before.d)}` : "this season"}: ${pl(g.pts, "point")} (${g.fgm}-for-${g.fga}) in ${pl(Math.round(g.min), "minute")} vs ${g.opp}, after ${prev.n} straight games without a point (${pl(m, "minute")})${career}` });
+      }
+    }
+  }
+  return { prep, last };
+}
+
+// ---------- 2. team season highs and lows ----------
+// TEAM_BOX_KEYS (the results store's hb/ab): fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf
+const BX = { fgm: 0, fga: 1, fg3m: 2, ast: 8, stl: 9, blk: 10, tov: 11 };
+export const MARK_STATS = [
+  // key, value, directions, how it is said, weight
+  ["pts", (s) => s.pts, ["hi", "lo"], (s) => `scored ${s.pts}`, 0],
+  ["fg", (s) => (s.fga ? s.fgm / s.fga : null), ["hi", "lo"], (s) => `shot ${(100 * s.fgm / s.fga).toFixed(1)}% (${s.fgm}-for-${s.fga})`, 0],
+  ["fgm", (s) => s.fgm, ["hi", "lo"], (s) => `made ${pl(s.fgm, "field goal")}`, -0.1],   // the buzz check, 11/29: "Washington matched its season low with 28 field goals"
+  ["ast", (s) => s.ast, ["hi", "lo"], (s) => `had ${pl(s.ast, "assist")}`, 0],
+  ["fg3m", (s) => s.fg3m, ["hi", "lo"], (s) => `made ${pl(s.fg3m, "three")}`, 0],
+  ["reb", (s) => s.reb, ["hi", "lo"], (s) => `grabbed ${pl(s.reb, "rebound")}`, -0.2],
+  ["stl", (s) => s.stl, ["hi"], (s) => `had ${pl(s.stl, "steal")}`, -0.3],
+  ["blk", (s) => s.blk, ["hi"], (s) => `blocked ${pl(s.blk, "shot")}`, -0.3],
+  ["tov", (s) => s.tov, ["hi", "lo"], (s) => `committed ${pl(s.tov, "turnover")}`, -0.3],
+];
+export const MARKS = { teamGames: 5, fullTeam: 10, leagueGames: 150, parts: 3 };
+const TIE_OK = new Set(["pts", "fgm", "ast", "fg3m"]);
+function sides(g) {
+  if (!Array.isArray(g.hb) || !Array.isArray(g.ab)) return [];
+  const one = (b, pts) => ({ pts, fgm: b[BX.fgm], fga: b[BX.fga], fg3m: b[BX.fg3m], ast: b[BX.ast], stl: b[BX.stl], blk: b[BX.blk], tov: b[BX.tov], reb: (b[6] || 0) + (b[7] || 0) });
+  return [{ team: g.h, opp: g.a, s: one(g.hb, g.hs) }, { team: g.a, opp: g.h, s: one(g.ab, g.as) }];
+}
+/** rows: this season's results rows; since: last night. records: last night's record lines, whose numbers aren't said again. */
+export function teamMarkLines({ rows, since, records = [] }) {
+  const all = [...rows].filter((g) => !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d) || String(a.id).localeCompare(String(b.id)));
+  const out = [];
+  for (const g of all.filter((x) => x.d >= since)) {
+    const before = all.filter((x) => x.d < g.d).flatMap(sides);
+    if (!before.length) continue;
+    for (const side of sides(g)) {
+      const T = side.team, O = side.opp, otNote = g.ot ? ` in ${g.ot > 1 ? `${g.ot}OT` : "overtime"}` : "";
+      const parts = [];
+      let score = 0;
+      for (const [k, val, dirs, say, w] of MARK_STATS) {
+        const v = val(side.s);
+        if (v == null || Number.isNaN(v)) continue;
+        const lg = before.map((x) => val(x.s)).filter((x) => x != null), own = before.filter((x) => x.team === T).map((x) => val(x.s)).filter((x) => x != null), alw = before.filter((x) => x.opp === O).map((x) => val(x.s)).filter((x) => x != null);
+        for (const dir of dirs) {
+          const best = (xs) => (dir === "hi" ? Math.max(...xs) : Math.min(...xs)), beat = (xs) => (dir === "hi" ? v > best(xs) : v < best(xs)), tie = (xs) => Math.abs(v - best(xs)) < 1e-9;
+          // A tie of a team's own high or low counts for the headline numbers (points, assists, threes); a team's 7 steals
+          // "tying" its season high is most nights. A number that is both a team's high and its low says nothing yet.
+          const flat = (xs) => Math.max(...xs) === Math.min(...xs);
+          const flag = (xs, n, ties) => (xs.length >= n && !flat(xs) ? (beat(xs) ? "set" : ties && tie(xs) ? "tie" : null) : null);
+          const L = flag(lg, MARKS.leagueGames, TIE_OK.has(k)), M = L ? null : flag(own, MARKS.teamGames, TIE_OK.has(k)), A = L ? null : flag(alw, MARKS.teamGames, TIE_OK.has(k));
+          if (!L && !M && !A) continue;
+          const fg = k === "fg", sup = fg ? (dir === "hi" ? "best" : "worst") : dir === "hi" ? "most" : "fewest";
+          const p = [];
+          if (L) p.push(`${L === "tie" ? "tied for " : ""}the ${sup}${fg ? " shooting game" : ""} by any team this season`);
+          if (M) p.push(`${M === "tie" ? "tied for " : ""}their ${sup}${fg ? " shooting game" : ""} this season`);
+          if (A) p.push(fg ? `${A === "tie" ? "tied for " : ""}the ${sup} any team has shot against the ${nick(O)} this season` : `${A === "tie" ? "tied for " : ""}the ${sup} the ${nick(O)} have ${k === "tov" ? "forced" : "allowed"} this season`);
+          const sc = (L ? 3.9 + (L === "set" ? 0.2 : 0) : (M ? 2.9 : 0) + (A ? (M ? 0.3 : 2.8) : 0) - (M === "tie" && (!A || A === "tie") ? 0.2 : 0)) + w + (dir === "lo" && ["ast", "reb", "fg3m"].includes(k) ? -0.2 : 0)
+            - (!L && Math.max(M ? own.length : 99, A ? alw.length : 99) < MARKS.fullTeam && Math.min(M ? own.length : 99, A ? alw.length : 99) < MARKS.fullTeam ? 0.3 : 0);   // a season low after 5 games counts less than after 20
+          // the same number said by a record line last night (a franchise or NBA record): that line says it
+          const num = fg ? (100 * side.s.fgm / side.s.fga).toFixed(1) : String(v);
+          if (records.some((l) => (l.team === T || l.team === O) && l.date === g.d && new RegExp(`\\b${num.replace(".", "\\.")}\\b`).test(l.text))) continue;
+          parts.push({ sc, say: `${say(side.s)}${k === "pts" ? otNote : ""}`, p: p.join("; "), k, dir });
+        }
+      }
+      if (!parts.length) continue;
+      // one line a team a game: its marks together, the biggest first
+      parts.sort((a, b) => b.sc - a.sc);
+      parts.splice(MARKS.parts);
+      score = parts[0].sc + Math.min(0.4, 0.15 * (parts.length - 1));
+      const res = `${/^8/.test(String(side.s.pts)) ? "an" : "a"} ${side.s.pts}-${T === g.h ? g.as : g.hs} ${side.s.pts > (T === g.h ? g.as : g.hs) ? "win" : "loss"}`;
+      out.push({ kind: "unique", team: T, player: null, date: g.d, key: `teammark|${T}|${g.d}`, score: r2(score), marks: parts.map((p) => `${p.k}:${p.dir}`),
+        text: [`The ${nick(T)} ${parts[0].say} vs the ${nick(O)} (${res}): ${parts[0].p}`, ...parts.slice(1).map((p) => `They also ${p.say}: ${p.p}`)].join(". ") });
+    }
+  }
+  return out;
+}
+
+// ---------- 3. teammates in the same game ----------
+const tops = (g, side) => Object.entries(g.pl || {}).filter(([id, v]) => v[0] === side && (v[2] > 0 || v[3] > 0 || (g.z || []).includes(id))).map(([id, v]) => [id, v[3] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+const floor5 = (x) => Math.floor(x / 5) * 5;
+/**
+ * hist: src/data/teammates-history-2025-26.json. rows: this season. One line a team a game: the rarest of its pair (2nd scorer
+ * 30+), trio (3rd 25+) and four (4th 20+), counted against every team game on file before it (since 1993-94).
+ */
+export function mateLines({ rows, hist, names = {}, since }) {
+  if (!hist?.games) return [];
+  const nm = (id) => names[id] || hist.names?.[id] || id;
+  const season = [];
+  for (const g of rows) for (const [side, t] of [[0, g.h], [1, g.a]]) season.push([g.d, t, tops(g, side)]);
+  const pool = [...hist.games, ...season];
+  const out = [];
+  for (const g of rows.filter((x) => x.d >= since)) {
+    for (const [side, T, O] of [[0, g.h, g.a], [1, g.a, g.h]]) {
+      const top = tops(g, side), prior = pool.filter((x) => x[0] < g.d);
+      const feats = [];
+      // a pair: the top two, each at his own level (45 and 35; 35 each)
+      if ((top[1]?.[1] ?? 0) >= 30) {
+        const A = floor5(top[0][1]), B = floor5(top[1][1]), hit = (x) => (x[2][0]?.[1] ?? 0) >= A && (x[2][1]?.[1] ?? 0) >= B;
+        const same = prior.filter((x) => hit(x) && new Set(x[2].slice(0, 2).map((y) => y[0])).has(top[0][0]) && new Set(x[2].slice(0, 2).map((y) => y[0])).has(top[1][0])).length;
+        feats.push({ who: top.slice(0, 2), lvl: A === B ? `${A}+ each` : `${A}+ and ${B}+`, hit, same, kind: "pair" });
+      }
+      if ((top[2]?.[1] ?? 0) >= 25) { const C = floor5(top[2][1]); feats.push({ who: top.slice(0, 3), lvl: `${C}+ each`, hit: (x) => (x[2][2]?.[1] ?? 0) >= C, kind: "trio" }); }
+      if ((top[3]?.[1] ?? 0) >= 20) { const C = floor5(top[3][1]); feats.push({ who: top.slice(0, 4), lvl: `${C}+ each`, hit: (x) => (x[2][3]?.[1] ?? 0) >= C, kind: "four" }); }
+      if (!feats.length) continue;
+      for (const f of feats) { f.nL = prior.filter(f.hit).length; f.fr = prior.filter((x) => x[1] === T && f.hit(x)); }
+      feats.sort((a, b) => a.nL - b.nL);
+      const f = feats[0], n = f.who.length, lastF = f.fr.sort((a, b) => b[0].localeCompare(a[0]))[0];
+      const list = f.who.map(([id, p]) => `${nm(id)} (${p})`), who = n === 2 ? list.join(" and ") : `${list.slice(0, -1).join(", ")} and ${list[n - 1]}`;
+      const group = { 2: "teammates", 3: "three teammates", 4: "four teammates" }[n];
+      const league = f.nL === 0 ? `a first for any team since 1993-94` : `the ${ord(f.nL + 1)} time since 1993-94 any team has had ${group} score ${f.lvl}`;
+      const fran = f.fr.length === 0 ? `the ${poss(T)} first` : `the ${poss(T)} ${ord(f.fr.length + 1)}; last: ${lastF[2].slice(0, n).map((y) => nm(y[0])).join(n === 2 ? " and " : ", ")}, ${mdy(lastF[0])}`;
+      const sc = (f.nL <= 5 ? 4.6 : f.nL <= 20 ? 4.2 : f.nL <= 60 ? 3.8 : f.nL <= 150 ? 3.4 : f.nL <= 400 ? 3.0 : 2.7) + (f.fr.length === 0 ? 0.2 : 0);
+      out.push({ kind: "unique", team: T, player: null, date: g.d, key: `mates|${T}|${g.d}`, score: r2(sc),
+        text: `${who} scored ${f.lvl} for the ${nick(T)} vs ${nick(O)}: ${league} (${fran})${f.same ? `; the ${ord(f.same + 1)} time for the two of them` : ""}` });
+    }
+  }
+  return out;
+}
+
+// ---------- 4. ages ----------
+/** This season's games before `since` folded into the archive's lists (youngest and oldest a player, teen and 35+ counts). */
+function ageTables({ hist, pg, dob, since }) {
+  const young = {}, old = {}, teen = {}, over35 = {}, teenHigh = { pts: [...hist.teenHigh.pts], reb: [...hist.teenHigh.reb], ast: [...hist.teenHigh.ast] };
+  for (const k of hist.feats) { young[k] = Object.fromEntries(hist.young[k].map((x) => [x[1], x])); old[k] = Object.fromEntries(hist.old[k].map((x) => [x[1], x])); }
+  for (const [id, r] of Object.entries(hist.teen)) teen[id] = { ...r };
+  for (const [id, r] of Object.entries(hist.over35)) over35[id] = { ...r };
+  for (const [id, games] of Object.entries(pg)) {
+    const b = dob[id];
+    if (!b) continue;
+    for (const g of games.filter((x) => x.d < since && (x.min > 0 || x.cameo))) {
+      const age = ageDays(b, g.d), t = isTeen(b, g.d), v = age >= 35 * 365.25;
+      for (const [k, test, val] of AGE_FEATS) {
+        if (!test(g)) continue;
+        if (!young[k][id] || age < young[k][id][0]) young[k][id] = [age, id, g.d, val(g)];
+        if (!old[k][id] || age > old[k][id][0]) old[k][id] = [age, id, g.d, val(g)];
+        if (t) { const r = (teen[id] ??= { games: 0, pts: 0, reb: 0, ast: 0 }); r[k] = (r[k] || 0) + 1; }
+        if (v) { const r = (over35[id] ??= {}); r[k] = (r[k] || 0) + 1; }
+      }
+      if (t) { const r = (teen[id] ??= { games: 0, pts: 0, reb: 0, ast: 0 }); r.games++; r.pts += g.pts || 0; r.reb += g.reb || 0; r.ast += g.ast || 0; for (const k of ["pts", "reb", "ast"]) teenHigh[k].push([g[k] || 0, id, g.d, age]); }
+    }
+  }
+  return { young, old, teen, over35, teenHigh };
+}
+const rankBy = (n, list, better) => 1 + list.filter(better).length;
+const placeWord = (r, word) => (r === 1 ? `the ${word}` : `the ${ord(r)}-${word}`);
+
+/** Last night's age lines: one a player, his feats together. */
+export function ageLines({ pg, dob, hist, names = {}, since }) {
+  if (!hist?.young || !dob) return [];
+  const T = ageTables({ hist, pg, dob, since }), out = [];
+  const nm = (id) => names[id] || hist.names?.[id] || id;
+  for (const [id, games] of Object.entries(pg)) {
+    const b = dob[id];
+    if (!b) continue;
+    for (const g of games.filter((x) => x.d >= since && (x.min > 0 || x.cameo))) {
+      const age = ageDays(b, g.d), teen = isTeen(b, g.d), vet = age >= 35 * 365.25, parts = [], fams = new Set();
+      for (const k of BIG) {
+        const f = AGE_FEATS.find((x) => x[0] === k);
+        if (!f[1](g) || fams.has(FAMILY[k])) continue;
+        const ys = Object.values(T.young[k]), os = Object.values(T.old[k]);
+        const first = !T.young[k][id];
+        // youngest: his first one, against every player's first
+        if (first) {
+          const r = rankBy(age, ys, (x) => x[0] < age);
+          if (r <= 10) { const top = [...ys].sort((a, c) => a[0] - c[0])[0]; parts.push({ sc: r <= 3 ? 4.4 : 3.8, text: `${placeWord(r, "youngest")} player with ${FEAT_SAY[k][0]} since 1993-94${r > 1 && top ? ` (the youngest: ${nm(top[1])}, ${ageText(dob[top[1]] || b, top[2])})` : ""}` }); fams.add(FAMILY[k]); }
+        }
+        // oldest: against every player's oldest
+        // oldest: against every player's oldest, said when the game moves him up (LeBron's 20-point games at 41 aren't a
+        // line every night he stays 3rd)
+        if (!fams.has(FAMILY[k]) && age >= 33 * 365.25) {
+          const others = os.filter((x) => x[1] !== id), r = rankBy(age, others, (x) => x[0] > age), prev = T.old[k][id]?.[0];
+          const was = prev == null ? null : rankBy(prev, others, (x) => x[0] > prev);
+          if (r <= 10 && (was == null || r < was || (r === 1 && RARE.has(k)))) { const top = [...os].filter((x) => x[1] !== id).sort((a, c) => c[0] - a[0])[0]; parts.push({ sc: r <= 3 ? 4.4 : 3.8, text: `${placeWord(r, "oldest")} player with ${FEAT_SAY[k][0]} since 1993-94${r > 1 && top ? ` (the oldest: ${nm(top[1])}, ${ageText(dob[top[1]] || b, top[2])})` : was === 1 && prev != null ? ` (he already was, at ${ageText(b, T.old[k][id][2])})` : ""}` }); fams.add(FAMILY[k]); }
+        }
+        // a teenager's count, and a 35-and-over count
+        for (const [on, tab, when] of [[teen, T.teen, "as a teenager"], [vet, T.over35, "since turning 35"]]) {
+          if (!on || fams.has(FAMILY[k])) continue;
+          const n = (tab[id]?.[k] || 0) + 1, others = Object.entries(tab).filter(([x]) => x !== id).map(([x, r]) => [x, r[k] || 0]).filter((x) => x[1] > 0);
+          const r = rankBy(n, others, (x) => x[1] > n), tied = others.some((x) => x[1] === n), lead = others.sort((a, c) => c[1] - a[1])[0];
+          // said when the game moves him: he ties someone, or passes someone (Durant's 190th 20-point game at 35+ staying 3rd isn't news)
+          const passed = others.some((x) => x[1] === n - 1);
+          if (n >= 2 && r <= 5 && (tied || passed || (r === 1 && RARE.has(k)))) {
+            const withWho = tied ? ` (with ${others.filter((x) => x[1] === n).map((x) => nm(x[0])).join(", ")})` : r > 1 && lead ? ` (${nm(lead[0])} has ${lead[1]})` : lead ? ` (next: ${nm(lead[0])}, ${lead[1]})` : "";
+            parts.push({ sc: r === 1 ? 4.1 : 3.5, text: `his ${ord(n)} ${FEAT_SAY[k][1]} ${when}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`} since 1993-94${withWho}` }); fams.add(FAMILY[k]);
+          }
+        }
+      }
+      // a teenager's single-game high, for a number not already said
+      if (teen) for (const k of ["pts", "reb", "ast"]) {
+        if ( !((g[k] || 0) >= { pts: 25, reb: 12, ast: 8 }[k])) continue;
+        const v = g[k], r = rankBy(v, T.teenHigh[k], (x) => x[0] > v), tied = T.teenHigh[k].some((x) => x[0] === v && x[1] !== id);
+        if (r <= 10) { const top = [...T.teenHigh[k]].sort((a, c) => c[0] - a[0])[0]; parts.push({ sc: r === 1 ? 4.4 : r <= 3 ? 3.9 : 3.4, text: `${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`} ${{ pts: "points", reb: "rebounds", ast: "assists" }[k]} by a teenager in a game since 1993-94${r > 1 && top ? (top[1] === id ? ` (his own ${top[0]} is the most)` : ` (most: ${nm(top[1])}, ${top[0]})`) : tied ? ` (with ${[...new Set(T.teenHigh[k].filter((x) => x[0] === v && x[1] !== id).map((x) => nm(x[1])))].join(", ")})` : ""}` }); }
+      }
+      // his points as a teenager passing someone's on the list
+      if (teen && T.teen[id]) {
+        const was = T.teen[id].pts, now = was + (g.pts || 0), passed = Object.entries(T.teen).filter(([x, r]) => x !== id && r.pts >= was && r.pts < now).sort((a, c) => c[1].pts - a[1].pts)[0];
+        if (passed) { const r = 1 + Object.entries(T.teen).filter(([x, q]) => x !== id && q.pts >= now).length; if (r <= 10) parts.push({ sc: r <= 3 ? 4.2 : 3.6, text: `${now.toLocaleString("en-US")} points as a teenager, past ${nm(passed[0])} (${passed[1].pts.toLocaleString("en-US")}) for ${r === 1 ? "the most" : `the ${ord(r)}-most`} since 1993-94` }); }
+      }
+      if (!parts.length) continue;
+      parts.sort((a, c) => c.sc - a.sc);
+      const box = `${g.pts} points, ${pl(g.reb, "rebound")} and ${pl(g.ast, "assist")}`;
+      out.push({ kind: "unique", team: g.team, player: nm(id), date: g.d, key: `age|${id}|${g.d}`, score: r2(parts[0].sc + Math.min(0.4, 0.15 * (parts.length - 1))),
+        text: `${nm(id)} (${ageText(b, g.d)}) had ${box} vs ${g.opp}: ${parts.map((p) => p.text).join("; ")}` });
+    }
+  }
+  return out;
+}
+
+/** Tonight: a teenager's points against the list of the most by teenagers since 1993-94, when his next game can move him. */
+export function teenChase({ pg, dob, hist, names = {}, today }) {
+  if (!hist?.teen || !dob) return [];
+  const T = ageTables({ hist, pg, dob, since: today }), nm = (id) => names[id] || hist.names?.[id] || id, out = [];
+  const list = Object.entries(T.teen).map(([id, r]) => [id, r.pts]).sort((a, b) => b[1] - a[1]);
+  for (const [id, games] of Object.entries(pg)) {
+    const b = dob[id];
+    if (!b || !isTeen(b, today) || !T.teen[id]) continue;
+    const mine = T.teen[id].pts, r = 1 + list.filter((x) => x[1] > mine).length, next = list.filter((x) => x[1] > mine).pop();
+    const season = games.filter((g) => g.min > 0 || g.cameo), ppg = season.length ? season.reduce((a, g) => a + (g.pts || 0), 0) / season.length : 0;
+    const need = next ? next[1] - mine + 1 : 0, left = Math.floor(ageDays(today, birthday(b, 20)) * 3.4 / 7);   // about 3.4 games a week
+    if (!next || r > 15 || !(need <= 2 * ppg || (r <= 5 && need <= ppg * left))) continue;
+    const last = season[season.length - 1];
+    out.push({ kind: "era", team: last?.team, player: nm(id), key: `teenpts|${id}`, score: r2(3.3 + (r <= 5 ? 0.5 : r <= 10 ? 0.2 : 0) + (need <= ppg ? 0.2 : 0)),
+      text: `${nm(id)} has ${mine.toLocaleString("en-US")} points as a teenager, the ${ord(r)}-most since 1993-94; ${need} more passes ${nm(next[0])} (${next[1].toLocaleString("en-US")}) for ${r === 2 ? "the most" : `the ${ord(r - 1)}-most`}. He turns 20 on ${md(birthday(b, 20))}/${birthday(b, 20).slice(0, 4)} and is averaging ${ppg.toFixed(1)} points this season` });
+  }
+  return out;
+}

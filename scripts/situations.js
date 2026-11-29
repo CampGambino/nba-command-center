@@ -637,6 +637,28 @@ for (const [tri, games] of Object.entries(perTeam)) {
         }
         console.log(`last time: ${feats.length} feats on file; ${fl.length} first-since line(s) from last night`);
       } catch (e) { console.error(`last-time lines not made: ${e.message}`); }
+      // 0.192.0 (the user, 11/29, from the season backfill of the buzz check: "1, 4, and birthdays are fine to start", and
+      // Deandre Ayton's four straight games without a point): scoreless runs, team season highs and lows, teammates in the
+      // same game, and age records (src/records/nightfeats.js). Last night's go to "From last night"; the runs still going
+      // and a teenager's points chase go to tonight's notes.
+      try {
+        const { scorelessLines, teamMarkLines, mateLines, ageLines, teenChase } = await import("../src/records/nightfeats.js");
+        const K = Object.fromEntries((seasonsData?.keys || []).map((c, i) => [c, i]));
+        const guide = new Map(Object.entries(seasonsData?.players || {}).map(([n, r]) => [keyFn(n), r]));
+        const careersBefore = {};
+        for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careersBefore[id] = { games: r.reduce((a, x) => a + (x[K.g] || 0), 0), pts: r.reduce((a, x) => a + (x[K.pts] || 0), 0) }; }
+        const sc = scorelessLines({ pg, names: NAMES, careers: careersBefore, stars: prep.stars || {}, since: yday });
+        const records = lastNight.filter((l) => /^(teambox|teamgame|league)\|/.test(String(l.key)));
+        const tm = teamMarkLines({ rows, since: yday, records });
+        const rdj = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null; };
+        const mates = mateLines({ rows, hist: rdj("teammates-history-2025-26.json"), names: NAMES, since: yday });
+        const dob = rdj("birthdates.json")?.dob || null, ageHist = rdj("age-history-2025-26.json");
+        const ages = ageLines({ pg, dob, hist: ageHist, names: NAMES, since: yday }), chase = teenChase({ pg, dob, hist: ageHist, names: NAMES, today });
+        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...sc.prep, ...chase);
+        const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
+        console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);
+      } catch (e) { prep.errors.push(`night feats: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }
