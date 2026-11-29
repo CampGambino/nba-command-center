@@ -2318,7 +2318,7 @@ await bridgeChecks(ok, root);
     const by = Object.fromEntries(L.map((l) => [l.player, l]));
     ok(L.length === 3 && by["P Two"]?.score === STORY.top && by["P Two"].chance === "under 1 in 200" && !/by chance/.test(by["P Two"].text) && by["P Three"] && !by["P Four"] && !by["Role Change"] && !by["Bench Guy"] && !by["Weak"] && !by["Other Team"]
       && by["P One"]?.key === "shift|p1|fg3" && by["P One"].text.endsWith("(29-for-68)") && by["P One"].chance === "1 in 67" && by["P One"].score > STORY.base + STORY.shootBonus && L.every((l) => l.kind === "shift" && l.team === "AAA")
-      && /"find", "shift"(?:, "split")?(?:, "sit")?(?:, "team")?\]\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")) && /shift: \["📊", "trends\.html#shifts"\]/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"))
+      && /"find", "shift"(?:, "split")?(?:, "sit")?(?:, "team")?(?:, "checkpoint")?\]\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")) && /shift: \["📊", "trends\.html#shifts"\]/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"))
       && /shiftStoryLines\(shiftAll/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
       "0.121.0 (the user: \"are the most significant ones posted in the watch list?\"): the strongest shifts on tonight's teams become Watch List lines: one a player, a shooting line and two others a team at most, rotation players only, 1 in 20 or rarer, a stat that moved with his minutes left out",
       JSON.stringify(L.map((l) => [l.player, l.score, l.key])));
@@ -6958,7 +6958,7 @@ await bridgeChecks(ok, root);
   ok(!L.some((l) => /(?<![\d.])0\.0% 3PT \(clutch/.test(l.text)) && new Set(L.map((l) => `${l.id}|${l.dir}`)).size === L.length,
     "splits (0.185.0; 0.187.0: one a direction): a base 3-point rate from fewer than 10 attempts is not printed; one line a player a direction");
   const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?\]\)/.test(tn) && /split: 1(?:, sit: 1)? \}/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
+  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?\]\)/.test(tn) && /split: 1(?:, sit: 1)?(?:, checkpoint: 1)? \}/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
     "splits (0.185.0): the build writes docs/data/splits.json and puts tonight's teams' lines in the briefing (one a game); the home page and the Streaks page show them");
 }
 
@@ -7090,8 +7090,34 @@ await bridgeChecks(ok, root);
     "Index (0.189.0; the user, 11/28: \"I still don't see the information for wagner\"): a search reads every page's data files and lists each line naming it, grouped by page (every link a page that exists); internal keys are not shown", JSON.stringify(srcs));
   ok(/players\.html\?team=\$\{encodeURIComponent\(p\.team \|\| ""\)\}&out=\$\{a\}/.test(ph) && /PEOPLE\.find\(\(p\) => fold\(p\.name\) === fold\(v\)\)/.test(ps) && /get\("out"\)/.test(ps),
     "Player page (0.189.0, the site audit): \"With / without him\" opens his team's view with him picked; the pair view takes a name as well as an ESPN id (it was left empty)");
-  ok(/const f = t && t\.closest\("details"\); if \(f\) \{ f\.open = true;/.test(ix) && /"split", "sit", "team"\]\);/.test(rdS("src", "anticipate", "tonight.js")) && /key: `unusual\|\$\{u\.team\}\|\$\{u\.key\}`/.test(sj) && fs.existsSync(path.join(root, "tools", "audit-site.py")),
+  ok(/const f = t && t\.closest\("details"\); if \(f\) \{ f\.open = true;/.test(ix) && /"split", "sit", "team"(?:, "checkpoint")?\]\);/.test(rdS("src", "anticipate", "tonight.js")) && /key: `unusual\|\$\{u\.team\}\|\$\{u\.key\}`/.test(sj) && fs.existsSync(path.join(root, "tools", "audit-site.py")),
     "audit (0.189.0; the user, 11/28: \"information that is not considered or looked at for the home page\"): the Team situations page's unusual records for tonight's teams join the ranked list; a link into the folded briefing opens it; tools/audit-site.py keeps the audit");
+}
+
+// ---------- 0.190.0: checkpoints ----------
+{
+  const C = await import("../src/situations/checkpoints.js");
+  const list = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints;
+  // a made-up season: AAA's star scores 30 before 11/19 and 18 since; BBB's coach goes 11/22, BBB 1-4 before and 2-0 since
+  const g = (i, d, h, a, hs, as, pl) => ({ id: `t${i}`, d, h, a, hs, as, pl });
+  const row = (side, min, pts, fgm, fga) => [side, 1, min, pts, fgm, fga, 2, 6, 4, 5, 5, 4, 2, 1, 0, 1, 4, 2, 0];
+  const rows = [];
+  for (let i = 0; i < 10; i++) rows.push(g(i, `2026-11-${String(5 + i).padStart(2, "0")}`, "AAA", "ZZZ", 110, 100, { s: row(0, 36, 30 + (i % 3) - 1, 11, 20) }));
+  for (let i = 0; i < 4; i++) rows.push(g(20 + i, `2026-11-${19 + i}`, "AAA", "ZZZ", 100, 110, { s: row(0, 36, 18 + (i % 2), 6, 20) }));
+  const bb = [[100, 110], [99, 112], [105, 104], [90, 101], [95, 100], [112, 100], [108, 97]];
+  bb.forEach(([hs, as], i) => rows.push(g(40 + i, `2026-11-${String(16 + i).padStart(2, "0")}`, "BBB", "YYY", hs, as, { b: row(0, i < 5 ? 20 : 32, i < 5 ? 8 : 16, 3, 8) })));
+  const D = C.checkpointData({ rows, names: { s: "Star", b: "Bench" }, list: [
+    { id: "x", date: "2026-11-19", say: "Since X (11/19)", scope: "league" },
+    { id: "y", date: "2026-11-21", say: "Since Y fired (11/20)", scope: "team", team: "BBB" }] });
+  const [L, T] = D.checkpoints, st = L.lines.find((l) => l.id === "s"), tl = T.lines.find((l) => l.id === "team:BBB"), bl = T.lines.find((l) => l.id === "b");
+  ok(list.some((c) => c.id === "gta6" && c.date === "2026-11-19" && c.scope === "league") && list.some((c) => c.id === "was-keefe" && c.date === "2026-11-29" && c.team === "WAS")
+    && st && /^Since X \(11\/19\): Star, 18\.5 points a game on 30\.0% shooting in 4 games, down from 29\.9 on 55\.0% in 10 before$/.test(st.text)
+    && T.record.before.w === 1 && T.record.before.l === 4 && T.record.after.w === 2 && tl && /^Since Y fired \(11\/20\): BBB is 2-0, \+11\.5 a game/.test(tl.text) && bl && /Bench, 16\.0 points a game in 2 games, up from 8\.0 in 5 before/.test(bl.text),
+    "checkpoints (0.190.0; the user, 11/28: \"Grand theft auto 6 was released November 19. It may be telling which players perform worse since the release date. Wizards fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking\"): the dates are on file; a scorer's drastic drop since a date is a line; a team's record before and since, and a player whose role moved",
+    JSON.stringify(D).slice(0, 1500));
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
+  ok(/checkpointData\(\{ rows, names: NAMES, list, today \}\)/.test(sj) && /"checkpoint"\]\);/.test(tn) && /<h2 id="checkpoints">/.test(tr) && /fetch\("data\/checkpoints\.json"/.test(tr),
+    "checkpoints (0.190.0): the build writes docs/data/checkpoints.json and adds its lines to the ranked list; the Streaks page has the section");
 }
 
 const snapDir = path.join(root, "tests", "expected");

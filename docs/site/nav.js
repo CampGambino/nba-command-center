@@ -20,7 +20,7 @@ const MENUS = [
     ["Team streaks", "trends.html", "Streaks"],
     ["Hot and cold", "trends.html#form", "Streaks"],
     ["Shifts: slumps and hot stretches", "trends.html#shifts", "Streaks"],
-    ["Splits: quarters, halves, clutch, situations", "trends.html#splits", "Streaks"],
+    ["Splits: quarters, halves, clutch, situations", "trends.html#splits", "Streaks"], ["Checkpoints: before and since a date", "trends.html#checkpoints", "Streaks"],
     ["Most unusual records", "situations.html", "Situations"],
   ]],
   ["Players", [

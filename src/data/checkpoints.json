@@ -1,0 +1,11 @@
+{
+  "note": "Dates the user named to split the season at (0.190.0). Each: id; date = the first day counted as after; label; say = how a line opens; scope: league (every player) or team (one team, its players and its record); source = where the date was checked. Add one here and the next build tracks it.",
+  "checkpoints": [
+    { "id": "gta6", "date": "2026-11-19", "label": "GTA 6's release", "say": "Since GTA 6 came out (11/19)", "scope": "league",
+      "detail": "Grand Theft Auto VI came out Thursday, November 19, 2026, on PS5 and Xbox Series X|S; games that day count as after.",
+      "source": "Rockstar Games, Take-Two (release date set 11/6/25, reconfirmed 10/15/26)" },
+    { "id": "was-keefe", "date": "2026-11-29", "label": "the Wizards firing Brian Keefe", "say": "Since the Wizards fired Brian Keefe (11/28)", "scope": "team", "team": "WAS",
+      "detail": "Fired 11/28 after a 116-91 loss to Orlando that left Washington 7-13; assistant Adam Caporn is the interim coach. Before: his 20 games this season.",
+      "source": "ESPN (Shams Charania) and the Wizards, 11/28/26" }
+  ]
+}

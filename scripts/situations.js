@@ -661,6 +661,17 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const by = (l, f) => l.filter(f).length;
       console.log(`splits: ${by(sp, (l) => l.player)} lines for ${new Set(sp.filter((l) => l.player).map((l) => l.id)).size} scorers (one a direction) and ${by(sp, (l) => !l.player)} teams with recent quarters, halves or clutch time well off their own (${by(sp, (l) => l.dir === "down")} down, ${by(sp, (l) => l.dir === "up")} up; ${["q1", "q2", "q3", "q4", "h1", "h2", "clutch"].map((w) => `${w} ${by(sp, (l) => l.stretch === w)}`).join(", ")}; ${rows.filter((g) => g.qp).length} of ${rows.length} games with every quarter)${last ? "" : "; no last-season file"}; situations: ${by(si, (l) => l.player)} players and ${by(si, (l) => !l.player)} teams (${["home", "b2b", "above", "without"].map((c) => `${c} ${by(si, (l) => l.cut === c)}`).join(", ")})`);
     } catch (e) { prep.errors.push(`splits: ${e.message}`); console.error(`splits not written: ${e.message}`); }
+    // 0.190.0 (the user, 11/28: "There are two checkpoints worth considering … GTA 6 was released November 19 … Wizards
+    // fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking"):
+    // the season split at the dates in src/data/checkpoints.json (src/situations/checkpoints.js)
+    try {
+      const { checkpointData } = await import("../src/situations/checkpoints.js");
+      const list = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints || [];
+      const cpd = checkpointData({ rows, names: NAMES, list, today });
+      prep.lines.push(...cpd.checkpoints.flatMap((c) => c.lines));
+      fs.writeFileSync(path.join(root, "docs", "data", "checkpoints.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, ...cpd }));
+      console.log(`checkpoints: ${cpd.checkpoints.map((c) => `${c.id} (${c.date}): ${c.players.length} players, ${c.lines.length} line(s)${c.record ? `, ${c.team} ${c.record.before.w}-${c.record.before.l} before, ${c.record.after.w}-${c.record.after.l} since` : ""}`).join("; ")}`);
+    } catch (e) { prep.errors.push(`checkpoints: ${e.message}`); console.error(`checkpoints not written: ${e.message}`); }
     // 0.187.0 (the first buzz report, 11/28: three claims we had the games for and never checked): combined-line runs
     // (30-5-5), totals through a player's first N games and players in double figures in a game, each against every season
     // on file (src/data/onfile-history-<last season>.json, tools/onfile-history.mjs). A start line takes the place of the

@@ -195,6 +195,14 @@
   <div class="key" id="spkey"></div>
   <div class="scroll"><table id="sptab"></table></div>
 
+  <h2 id="checkpoints">Checkpoints: before and since a date</h2>
+  <div class="controls">
+    <select id="cpsel"></select>
+    <span class="toggle" id="cpdir"><button data-d="down" class="on">Worse since</button><button data-d="up">Better since</button><button data-d="all">Everyone</button></span>
+  </div>
+  <div class="key" id="cpkey"></div>
+  <div class="scroll"><table id="cptab"></table></div>
+
   <h2 id="form">Hot and cold</h2>
   <div class="controls">
     <span class="toggle" id="fdir"><button data-d="up" class="on">Hot</button><button data-d="down">Cold</button></span>
@@ -455,6 +463,33 @@ function renderSplits() {
     (rows.map((l) => `<tr><td><b>${esc(l.player || l.team)}</b></td><td>${esc(l.team)}</td><td>${SP_NAME[what(l)] || esc(what(l))}${l.n ? `, last ${l.n}` : ""}</td><td><b>${l.dir === "down" ? "▼" : l.dir === "up" ? "▲" : ""}</b></td><td class="small">${esc(l.text)}${on.has(l.team) ? " · <b>plays tonight</b>" : ""}</td><td class="num">1 in ${Math.max(2, Math.round(1 / l.chance)).toLocaleString()}</td></tr>`).join("")
       || `<tr><td colspan="6" class="small" style="color:var(--muted)">Nothing fits these filters.</td></tr>`);
 }
+// 0.190.0 (the user, 11/28: "There are two checkpoints worth considering"): each date the season is split at, every
+// player before and since; a team checkpoint also its record
+let CP = null, cpDir = "down";
+function renderCheckpoints() {
+  if (!CP) return;
+  const c = CP.checkpoints.find((x) => x.id === $("cpsel").value) || CP.checkpoints[0]; if (!c) return;
+  const f1 = (x) => (x == null ? "" : Number(x).toFixed(1)), pc = (a) => (a && a[1] ? `${(100 * a[0] / a[1]).toFixed(1)}%` : "");
+  document.querySelectorAll("#cpdir button").forEach((b) => b.classList.toggle("on", b.dataset.d === cpDir));
+  $("cpdir").style.display = c.scope === "team" ? "none" : "";
+  const t = c.record;
+  $("cpkey").innerHTML = `${esc(c.detail || "")} ${c.scope === "team" && t ? `<b>${esc(c.team)}</b>: ${t.before.w}-${t.before.l} before (${f1(t.before.pf)}-${f1(t.before.pa)} a game)${t.after.g ? `; ${t.after.w}-${t.after.l} since (${f1(t.after.pf)}-${f1(t.after.pa)})` : `; nothing since yet: the numbers fill in after its next game`}.` : `Players with 15+ points a game before ${esc(c.date.slice(5).replace("-", "/"))} and 3+ games since; marked when the change is drastic and 1 in 20 or rarer by chance.`} Source: ${esc(c.source || "")}.`;
+  const rows = c.players.filter((p) => c.scope === "team" || cpDir === "all" || (p.after.g >= 3 && (cpDir === "down" ? p.after.pts < p.before.pts : p.after.pts > p.before.pts)));
+  const order = c.scope === "team" ? rows : cpDir === "up" ? [...rows].reverse() : rows;
+  $("cptab").innerHTML = `<tr><th>Player</th>${c.scope === "team" ? "" : "<th>Team</th>"}<th class="num">G</th><th class="num">MIN</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">G since</th><th class="num">MIN</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">PTS ±</th></tr>`
+    + (order.map((p) => { const b = p.before, a = p.after, d = a.g && b.g ? a.pts - b.pts : null;
+      return `<tr><td>${p.big ? "<b>" : ""}${esc(p.name)}${p.big ? "</b>" : ""}</td>${c.scope === "team" ? "" : `<td>${esc(p.team)}</td>`}<td class="num">${b.g || ""}</td><td class="num">${f1(b.min)}</td><td class="num">${f1(b.pts)}</td><td class="num">${f1(b.reb)}</td><td class="num">${f1(b.ast)}</td><td class="num">${pc(b.fg)}</td><td class="num">${pc(b.fg3)}</td>`
+        + `<td class="num">${a.g || "—"}</td><td class="num">${f1(a.min)}</td><td class="num">${f1(a.pts)}</td><td class="num">${f1(a.reb)}</td><td class="num">${f1(a.ast)}</td><td class="num">${pc(a.fg)}</td><td class="num">${pc(a.fg3)}</td><td class="num">${d == null ? "" : `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`}</td></tr>`; }).join("")
+      || `<tr><td colspan="17" class="small" style="color:var(--muted)">Nobody fits yet.</td></tr>`);
+}
+fetch("data/checkpoints.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d || !Array.isArray(d.checkpoints) || !d.checkpoints.length) { $("cpkey").textContent = "Not built yet (it comes with the day's data)."; return; }
+  CP = d;
+  $("cpsel").innerHTML = d.checkpoints.map((c) => `<option value="${esc(c.id)}">${esc(c.say)}</option>`).join("");
+  $("cpsel").onchange = renderCheckpoints;
+  document.querySelectorAll("#cpdir button").forEach((b) => b.onclick = () => { cpDir = b.dataset.d; renderCheckpoints(); });
+  renderCheckpoints();
+}).catch(() => { $("cpkey").textContent = "Couldn't read the checkpoints file."; });
 fetch("data/splits.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !Array.isArray(d.lines)) { $("spkey").textContent = "Not built yet (it comes with the day's data)."; return; }
   SP = d;

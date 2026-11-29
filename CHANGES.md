@@ -2,6 +2,37 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.190.0 (2026-11-28): checkpoints, the season split at a date
+
+The user, 11/28, 10:58 PM: "There are two checkpoints worth considering. Grand theft auto 6 was released November 19. It may be telling which players perform worse since the release date. Wizards fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking."
+
+**Both dates checked first.**
+- GTA 6 came out Thursday, 11/19/26, on PS5 and Xbox Series X|S (Rockstar set the date 11/6/25, and the launch trailer reconfirmed it 10/15/26).
+- The Wizards fired Brian Keefe on the night of 11/28, after a 116-91 loss to Orlando that left them 7-13 (ESPN's Shams Charania, then the team). Assistant Adam Caporn is the interim coach.
+- Sources differ on Keefe's career record (50-173 or 50-174), so the site doesn't print it.
+
+**Now**
+- **src/data/checkpoints.json** holds the dates. Each has a first day counted as "since", a label, how a line opens, its scope and its source. Add one there and the next build tracks it.
+- **src/situations/checkpoints.js:**
+  - **League (GTA 6):** every player with 15+ points a game before 11/19 and 3+ games since, his per-game numbers before and since. Games on 11/19 count as since. A drastic drop gets a line in the ranked list: 6+ points and a quarter of his average, or 10+ points of shooting on 40+ shots, at 1 in 20 or rarer by chance. Today 7: Dončić (38.1 → 28.0), Darius Acuff Jr., Michael Porter Jr., Kyrie Irving, Yaxel Lendeborg, Klay Thompson, Ajay Mitchell. Risers are on the page, not in the list.
+  - **Team (Wizards):**
+    - the record, margin and scoring before (Keefe's games) and since;
+    - every player who played for them, before and since;
+    - a team line from the first game under Caporn;
+    - a player line when his minutes move 6+ a game or his points 5+, after 2+ games.
+    - Washington's next game is the first "since".
+- **Streaks page, new Checkpoints section** (and in the menu and the Index): pick a date and see every player before and since. Drastic changes are in bold. For GTA there's a "worse since / better since / everyone" switch, and for the Wizards the team's record. Home page kind 📍; tonight's cards take one a game.
+
+**Checked**
+- `node tests/run.js`: 1,036 passed. Two new tests: a made-up season (a scorer's drop, a team's record before and since, a bench player's new role) and the wiring.
+- A build from today's data: 7 GTA lines, 2 in tonight's ranked list (Porter Jr. 47th, Mitchell 90th; the others' teams don't play). The Wizards' 16 players' before numbers are there.
+- `tools/check-pages.py`: every page OK. The section opened in a browser with no errors.
+
+**Self-audit**
+- The GTA split counts days, not whether a player owns the game. It's the user's angle, and "since 11/19" is what the lines say. Three or four games since is a small sample: the chance test counts it, and the lines say how many games.
+- "Before" for the Wizards is this season only. In tonight's build it reads 7-12, because the 11/28 game reaches the results at the 12:15 AM build; then it's 7-13, as the detail line says.
+- The size bars (6 points and a quarter, 10 points of FG%, minutes 6, points 5) are mine, the same as the situational splits'.
+
 ## 0.189.1 (2026-11-28): the buzz post's source lines print small
 
 The user, 11/28, 6:09 PM: a screenshot of the 12:17 PM buzz post in #alerts, with each source line showing "-# NBA.com Starting 5, Nov. 12 …" as text.
