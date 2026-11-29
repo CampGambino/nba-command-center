@@ -7120,6 +7120,22 @@ await bridgeChecks(ok, root);
     "checkpoints (0.190.0): the build writes docs/data/checkpoints.json and adds its lines to the ranked list; the Streaks page has the section");
 }
 
+// ---------- 0.191.0: team runs in the box score ----------
+{
+  const T = await import("../src/situations/trends.js"), TN = await import("../src/anticipate/tonight.js");
+  const box = (ast, fgm, fga, fg3m) => [fgm, fga, fg3m, 30, 15, 20, 10, 32, ast, 7, 5, 12, 18];
+  const rows = [];
+  [24, 31, 30, 33, 30].forEach((a, i) => rows.push({ id: `b${i}`, d: `2026-11-${10 + 2 * i}`, h: "AAA", a: "ZZZ", hs: 115, as: 100, hb: box(a, 42, 90, 12), ab: box(20, 38, 90, 9) }));
+  rows.push({ id: "c0", d: "2026-11-11", h: "BBB", a: "YYY", hs: 100, as: 101, hb: box(31, 40, 88, 10), ab: box(22, 40, 88, 12) });
+  const ts = T.teamStreaks(rows);
+  const lines = TN.tonightCandidates({ watch: { today: "2026-11-20", games: [{ id: "g1", homeTri: "AAA", awayTri: "BBB" }] }, trends: { teams: ts, teamBest: ts._best } }).all.filter((l) => /^teamrun\|/.test(l.key || ""));
+  const hou = rows.slice(-6).map((g) => g.hb[8]);
+  ok(ts.AAA.ast30 === 4 && ts.AAA.oppFg3m10 === 5 && ts._best.ast30.n === 4 && ts._best.ast30.team === "AAA" && ts.BBB.ast30 === 1
+    && lines.some((l) => l.text === "AAA has had 30+ assists in 4 straight games: the longest such run in the NBA this season")
+    && lines.some((l) => /^AAA has held its opponent under 10 threes in 5 straight games/.test(l.text)) && !lines.some((l) => l.team === "BBB"),
+    "team runs (0.191.0; the buzz check: Houston's fifth straight 30+ assists; the user: \"I like team streak beyond points\"): runs in the team box (assists, threes, shooting, rebounds, opponents' shooting and threes), 3+ in a row a line for tonight's teams, against the NBA's longest this season", JSON.stringify(lines));
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

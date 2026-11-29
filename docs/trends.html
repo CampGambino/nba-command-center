@@ -333,6 +333,13 @@ const TCOLS = [
   ["held110", "Held opp. under 110", (t) => t.held110, (t) => t.held110 || "–", "d"],
   ["held100", "Held opp. under 100", (t) => t.held100, (t) => t.held100 || "–", "d"],
   ["allowed120", "Allowed 120+", (t) => t.allowed120, (t) => (t.allowed120 ? `<span class="lo">${t.allowed120}</span>` : "–"), "d"],
+  // 0.191.0: runs in the team box
+  ["ast30", "30+ assists", (t) => t.ast30, (t) => t.ast30 || "–", "o"],
+  ["fg3m15", "15+ threes", (t) => t.fg3m15, (t) => t.fg3m15 || "–", "o"],
+  ["fg50", "Shot 50%+", (t) => t.fg50, (t) => t.fg50 || "–", "o"],
+  ["reb50", "50+ rebounds", (t) => t.reb50, (t) => t.reb50 || "–", "o"],
+  ["oppFg45", "Held opp. under 45% FG", (t) => t.oppFg45, (t) => t.oppFg45 || "–", "d"],
+  ["oppFg3m10", "Held opp. under 10 threes", (t) => t.oppFg3m10, (t) => t.oppFg3m10 || "–", "d"],
 ];
 function renderWatch() {
   const W = (T.watch || []).slice().sort((a, b) => b.score - a.score);

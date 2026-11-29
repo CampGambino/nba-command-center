@@ -100,7 +100,11 @@ export function teamStreaks(rows) {
   for (const g of [...rows].sort((a, b) => a.d.localeCompare(b.d) || a.id.localeCompare(b.id))) {
     for (const home of [true, false]) {
       const t = home ? g.h : g.a;
-      (tg[t] ??= []).push({ d: g.d, home: home && !g.n, road: !home && !g.n, pf: home ? g.hs : g.as, pa: home ? g.as : g.hs });
+      // 0.191.0: the team box too (TEAM_BOX_KEYS: fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf), when read
+      const b = home ? g.hb : g.ab, o = home ? g.ab : g.hb;
+      (tg[t] ??= []).push({ d: g.d, home: home && !g.n, road: !home && !g.n, pf: home ? g.hs : g.as, pa: home ? g.as : g.hs,
+        box: Array.isArray(b) && b.length >= 13 ? { fgm: b[0], fga: b[1], fg3m: b[2], ast: b[8], stl: b[9], blk: b[10], reb: b[6] + b[7] } : null,
+        opp: Array.isArray(o) && o.length >= 13 ? { fgm: o[0], fga: o[1], fg3m: o[2] } : null });
     }
   }
   const run = (list, test) => { let n = 0; for (let i = list.length - 1; i >= 0 && test(list[i]); i--) n++; return n; };
@@ -121,10 +125,30 @@ export function teamStreaks(rows) {
       held110: run(games, (x) => x.pa < 110),
       held100: run(games, (x) => x.pa < 100),
       allowed120: run(games, (x) => x.pa >= 120),
+      // 0.191.0 (the buzz check, 11/29: Houston's fifth straight game with 30+ assists; the user: "I like team streak
+      // beyond points"): runs in the team box. A game without a box score ends a run (it can't be counted).
+      ...Object.fromEntries(Object.entries(BOX_RUNS).map(([k, [test]]) => [k, run(games, (x) => !!(x.box && x.opp) && test(x))])),
     };
   }
+  // the longest run of each kind this season, anywhere in the league (to say "the longest in the NBA this season")
+  const best = {};
+  for (const [k, [test]] of Object.entries(BOX_RUNS)) {
+    let top = { n: 0, team: null, to: null };
+    for (const [t, games] of Object.entries(tg)) { let n = 0; for (const x of games) { n = x.box && x.opp && test(x) ? n + 1 : 0; if (n > top.n) top = { n, team: t, to: x.d }; } }
+    best[k] = top;
+  }
+  Object.defineProperty(out, "_best", { value: best, enumerable: false });
   return out;
 }
+/** Team-box runs: [test, label]. */
+export const BOX_RUNS = {
+  ast30: [(x) => x.box.ast >= 30, "30+ assists"],
+  fg3m15: [(x) => x.box.fg3m >= 15, "15+ threes"],
+  fg50: [(x) => x.box.fga > 0 && x.box.fgm / x.box.fga >= 0.5, "shot 50%+ from the field"],
+  reb50: [(x) => x.box.reb >= 50, "50+ rebounds"],
+  oppFg45: [(x) => x.opp.fga > 0 && x.opp.fgm / x.opp.fga < 0.45, "held its opponent under 45% shooting"],
+  oppFg3m10: [(x) => x.opp.fg3m < 10, "held its opponent under 10 threes"],
+};
 
 const FLOOR = { pts: 4, reb: 2.5, ast: 2, fg3m: 1.2, stl: 1, blk: 1, min: 5 };
 const LABEL = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks", min: "minutes" };

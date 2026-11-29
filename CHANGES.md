@@ -2,6 +2,30 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.191.0 (2026-11-29): team runs in the box score; the buzz post lists only what we missed
+
+The user, 11/29, 9:01 AM, on this morning's buzz check: "I think we already have a catcher for season high of points. I like team streak beyond points. … For the previous night checks, only return what wasn't caught by the system."
+
+**Team runs in the box score** (src/situations/trends.js; the Streaks page's team table; tonight's lines)
+- Each team's current run of 30+ assists, 15+ threes, 50%+ shooting, 50+ rebounds; and holding its opponent under 45% shooting and under 10 threes. Counted from the team box scores the results already keep. A game without a box score ends a run, since it can't be counted.
+- The longest run of each this season anywhere in the league is kept too. A tonight team on 3+ in a row gets a line said against it, and so does a 120+ points run (that was only in the table): "HOU has had 30+ assists in 5 straight games: tied for the longest in the NBA this season" (Atlanta's 5, ended 11/9).
+- By hand: Houston's assists 23, 30, 31, 36, 30, 36, so five straight through 11/28, as the buzz check said.
+
+**The buzz post** (cloudflare/buzz.js): the #alerts post now lists only the claims our checks missed. The header still counts how many stats were checked and how many were already on the site. On a morning with nothing missed it's one line: "Everything our data can check was already on the site." The full report (every claim, its verdict and our line) stays in docs/data/buzz.json and history/buzz/. The scheduled task doesn't change.
+
+**Answered, nothing changed**
+- **Season highs:** the catcher exists: it marks a season high in points when it beats his previous high by 4+ and is well above his average. Ousmane Dieng's 13 beat his 10 by 3, so it wasn't marked. That's the bar working as set.
+- **A first missed game:** the injury line already covers it. An Out player with no games missed reads "CHI hasn't played without him this season (5-13 with him)". Josh Giddey was Questionable at the last build before Chicago's 8 PM tip (6:40 PM) and was scratched after it. A status that changes after 6:40 PM isn't in the evening's lines. More builds closer to tip-off would catch it.
+
+**Checked**
+- `node tests/run.js`: 1,038 passed. A new test runs a made-up season through the runs and the lines.
+- `node tests/articles-only.js`: 106 passed. The old post test was updated to misses only, plus a new one for a morning with nothing missed.
+- Published before today's first lineups (3:30 PM tip).
+
+**Self-audit**
+- The six run kinds and their bars (30 assists, 15 threes, 50%, 50 rebounds, 45%, 10 threes) are mine; the user named the idea and Houston's assists.
+- A team on a run may also have a notes line saying the same; the claim ledger folds those that share a number.
+
 ## 0.190.0 (2026-11-28): checkpoints, the season split at a date
 
 The user, 11/28, 10:58 PM: "There are two checkpoints worth considering. Grand theft auto 6 was released November 19. It may be telling which players perform worse since the release date. Wizards fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking."

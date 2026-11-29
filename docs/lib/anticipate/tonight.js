@@ -537,6 +537,21 @@ function teamLines(trends, teams) {
     if (!teams.has(team) || !t.streak || t.streak.n < 4 || wl.has(team)) continue;
     out.push({ team, kind: "team", text: `${team}: ${t.streak.type === "W" ? "won" : "lost"} ${t.streak.n} straight`, score: t.streak.n / 3 });
   }
+  // 0.191.0 (the user, 11/29: "I like team streak beyond points"): runs in the team box (30+ assists, 15+ threes, 50%
+  // shooting, 50+ rebounds; opponents under 45% or under 10 threes), and 120+ points, for tonight's teams: 3+ in a row,
+  // said against the longest in the NBA this season
+  const BOX_SAY = { ast30: "had 30+ assists", fg3m15: "made 15+ threes", fg50: "shot 50% or better", reb50: "grabbed 50+ rebounds", oppFg45: "held its opponent under 45% shooting", oppFg3m10: "held its opponent under 10 threes", scored120: "scored 120+" };
+  const tb = trends.teamBest || {};
+  for (const [team, t] of Object.entries(trends.teams || {})) {
+    if (!teams.has(team)) continue;
+    for (const [k, say] of Object.entries(BOX_SAY)) {
+      const n = t[k] || 0; if (n < 3) continue;
+      const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${top.team}` : "";
+      out.push({ team, kind: "team", key: `teamrun|${team}|${k}`, rare: !!longest && n >= 5,
+        text: `${team} has ${say} in ${n} straight games${longest ? (top.team === team ? ": the longest such run in the NBA this season" : ": tied for the longest in the NBA this season") : other}`,
+        score: Math.round((2.9 + 0.25 * (n - 3) + (longest ? 0.5 : 0)) * 100) / 100 });
+    }
+  }
   return out;
 }
 

@@ -414,12 +414,16 @@ export async function articlesChecks(ok) {
       items: [{ claim: "Hart hasn't scored in double figures since 10/25", player: "Josh Hart", team: "NYK", source: "Flashscore", url: "https://www.flashscore.com/x", verdict: "out of date", ours: "n/a", note: "11, 10 and 15 on 11/19, 11/22, 11/25" },
         { claim: "Tatum 6-25 in his last six 4th quarters", player: "Jayson Tatum", source: "Kalshi NBA", verdict: "true", ours: "found", note: "on the Streaks page since 0.185.0" },
         { claim: "@everyone ten straight 30-5-5 games", player: "Luka Dončić", source: "NBA.com", url: "javascript:alert(1)", verdict: "true", ours: "missed", note: "our streak list has no 30-5-5", cut: "a streak of games with 30, 5 and 5" },
-        { claim: "a wrong one", source: "X", verdict: "wrong", ours: "n/a" }] };
+        { claim: "a wrong one", source: "X", verdict: "wrong", ours: "n/a" },
+        { claim: "Houston's fifth straight game with 30+ assists", team: "HOU", source: "NBA.com", url: "https://www.nba.com/x", verdict: "true", ours: "missed", note: "36, 31, 33, 30, 32", cut: "team streaks beyond points" }] };
     const p = buzzPayloads(rep), c = p.map((x) => x.content).join("\n");
-    ok(p.length === 1 && c.startsWith("📰 **Buzz check · Sun, Nov 29** · 4 stats from the night's coverage: 2 true, 1 out of date, 1 wrong · **1 our checks didn't find**") && c.indexOf("🆕 **missed**") < c.indexOf("❌") && c.indexOf("❌") < c.indexOf("🕓")
-      && !/@everyone/.test(c) && !/javascript:/.test(c) && /<https:\/\/www\.flashscore\.com\/x>/.test(c) && p[0].allowed_mentions.parse.length === 0 && p.every((x) => x.content.length < 2000),
-      "buzz (0.186.0): the report as one #alerts message: the counts, then what our checks missed, the wrong, the out of date, the rest; no pings, no preview, only web links", c);
-    const big = buzzPayloads({ ...rep, items: Array.from({ length: 30 }, (_, i) => ({ claim: "x".repeat(250), source: "s", verdict: "true", ours: "found", note: "n".repeat(250) })) });
+    ok(p.length === 1 && c.startsWith("📰 **Buzz check · Sun, Nov 29** · 5 stats from the night's coverage checked: 1 already on the site · **2 our checks didn't find**")
+      && /ten straight 30-5-5/.test(c) && /30\+ assists/.test(c) && !/Hart|Tatum|a wrong one/.test(c)
+      && !/@everyone/.test(c) && !/javascript:/.test(c) && /<https:\/\/www\.nba\.com\/x>/.test(c) && p[0].allowed_mentions.parse.length === 0 && p.every((x) => x.content.length < 2000),
+      "buzz (0.186.0; 0.191.0, the user: \"only return what wasn't caught by the system\"): one #alerts message: the counts, then only what our checks missed; no pings, no preview, only web links", c);
+    const none = buzzPayloads({ ...rep, items: rep.items.filter((i) => i.ours !== "missed") }).map((x) => x.content).join("\n");
+    ok(/· \*\*0 our checks didn't find\*\*\nEverything our data can check was already on the site\./.test(none) && !/Hart|Tatum/.test(none), "buzz (0.191.0): a morning with nothing missed is one short post", none);
+    const big = buzzPayloads({ ...rep, items: Array.from({ length: 30 }, (_, i) => ({ claim: "x".repeat(250), source: "s", verdict: "true", ours: "missed", note: "n".repeat(250) })) });
     ok(big.length > 1 && big.every((x) => x.content.length < 2000), "buzz (0.186.0): a long report is split under Discord's 2,000 characters");
     ok(c.split("\n").filter((l) => /-#/.test(l)).every((l) => l.startsWith("-# ")) && /\n-# /.test(c),
       "buzz (0.189.1; the user, 11/28, a screenshot of the post with \"-# NBA.com Starting 5\" printed as text): every small-print line starts with \"-# \" (Discord draws it small only at the start of a line)", c);

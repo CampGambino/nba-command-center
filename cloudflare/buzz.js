@@ -25,25 +25,25 @@ export function buzzPayloads(r) {
   const items = (Array.isArray(r?.items) ? r.items : []).slice(0, BUZZ_MAX_ITEMS);
   const n = (f) => items.filter(f).length;
   const day = (() => { const d = Date.parse(`${r?.date}T12:00:00Z`); return Number.isFinite(d) ? new Date(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }) : String(r?.date || ""); })();
-  const head = `📰 **Buzz check · ${day}** · ${items.length} stat${items.length === 1 ? "" : "s"} from the night's coverage: ${n((i) => i.verdict === "true")} true, ${n((i) => i.verdict === "out of date")} out of date, ${n((i) => i.verdict === "wrong")} wrong`
-    + ` · **${n((i) => i.ours === "missed")} our checks didn't find**`
-    + (r?.summary ? `\n${safe(clip(r.summary, 400))}` : "")
+  // 0.191.0 (the user, 11/29: "only return what wasn't caught by the system"): the post lists the claims our checks
+  // missed; the header counts the rest (the full report stays in docs/data/buzz.json and history/buzz/)
+  const missed = items.filter((i) => i.ours === "missed"), caught = n((i) => i.ours === "found");
+  const head = `📰 **Buzz check · ${day}** · ${items.length} stat${items.length === 1 ? "" : "s"} from the night's coverage checked: ${caught} already on the site`
+    + ` · **${missed.length} our checks didn't find**`
+    + (missed.length ? "" : "\nEverything our data can check was already on the site.")
     + (Array.isArray(r?.searched) && r.searched.length ? `\n-# Read: ${safe(clip(r.searched.join(", "), 300))}` : "");
-  // the ones we missed first, then wrong and out of date, then the rest
-  const order = (i) => (i.ours === "missed" ? 0 : i.verdict === "wrong" ? 1 : i.verdict === "out of date" ? 2 : 3);
-  const lines = [...items].sort((a, b) => order(a) - order(b)).map((i) => {
+  const lines = missed.map((i) => {
     const who = [i.player, i.team].filter(Boolean).join(", ");
-    const tag = i.ours === "missed" ? "🆕 **missed**" : i.ours === "found" ? "🟢 found" : "";
-    return `${MARK[i.verdict] || "•"} ${tag ? `${tag} · ` : ""}${who ? `**${safe(clip(who, 60))}**: ` : ""}${safe(clip(i.claim, 260))}`
+    return `${MARK[i.verdict] || "•"} ${who ? `**${safe(clip(who, 60))}**: ` : ""}${safe(clip(i.claim, 260))}`
       + (i.note ? `\n  ↳ ${safe(clip(i.note, 260))}` : "") + (i.cut ? `\n  ↳ check to add: ${safe(clip(i.cut, 160))}` : "")
-      // 0.189.1: Discord draws "-#" small only at the very start of a line; the two spaces before it printed it as text
+      // 0.189.1: Discord draws "-#" small only at the very start of a line
       + `\n-# ${safe(clip(i.source || "", 60))}${link(i.url)}`;
   });
   const out = [];
   let cur = head;
   for (const l of lines) { if ((cur + "\n" + l).length > 1900) { out.push(cur); cur = l; } else cur += "\n" + l; }
   out.push(cur);
-  if (!items.length) out[0] += "\nNothing to report.";
+  if (!items.length) out[0] += "\nNo stats from the coverage to check.";
   return out.map((content) => ({ username: "NBA Command Center · Buzz check", content, allowed_mentions: { parse: [] }, flags: 4 }));
 }
 
