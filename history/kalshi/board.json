@@ -207,8 +207,8 @@
   },
   "KXNBACUPQUAL": {
    "title": "Pro Basketball Cup Qualifiers",
-   "events": 2,
-   "markets": 54
+   "events": 1,
+   "markets": 30
   },
   "KXNBAMIMP": {
    "title": "NBA Most Improved Player",
@@ -398,7 +398,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 10,
-   "markets": 467
+   "markets": 469
   },
   "KXNBA3PT": {
    "title": "NBA Player Threes",
@@ -483,7 +483,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 10,
-   "markets": 335
+   "markets": 336
   },
   "KXNBACONF": {
    "title": "NBA Conference to Win the Championship",
@@ -608,7 +608,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 10,
-   "markets": 387
+   "markets": 388
   },
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
@@ -648,7 +648,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 10,
-   "markets": 469
+   "markets": 470
   },
   "KXNBAWFINMVP": {
    "title": "NBA Western Conference Finals MVP",
@@ -687,14 +687,14 @@
   "KXNBASIXTH-27": "Jrue Holiday 35%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBAPACIFIC-26": "Los Angeles L 82%",
-  "KXNBACLUTCH-27": "Cooper Flagg 9%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 30%",
   "KXNBAEXEC-27": "Zach Kleiman 41%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 30%",
+  "KXNBACLUTCH-27": "Cooper Flagg 9%",
   "KXNBAMIMP-27": "Ty Jerome 28%",
   "KXNBANORTHWEST-26": "Minnesota 33%",
-  "KXNBACOY-27": "Micah Nori 20%",
   "KXNBARECORD-27BEST": "San Antonio 40%",
   "KXNBARECORD-27WORST": "Sacramento 43%",
+  "KXNBACOY-27": "Micah Nori 20%",
   "KXNBACENTRAL-26": "Detroit 71%",
   "KXNBAFINMVP-27": "Victor Wembanyama 25%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
@@ -704,9 +704,9 @@
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBACUP-26": "San Antonio 30%",
   "KXNBAEAST-27": "Boston 21%",
-  "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAATLANTIC-26": "Boston 39%",
   "KXNBA-27": "San Antonio 24%",
+  "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAROY-27": "Darius Acuff Jr. 32%",
   "KXNBAWFINMVP-27": "Shai Gilgeous-Alexander 20%"
  }
