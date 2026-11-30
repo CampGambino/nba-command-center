@@ -43,7 +43,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 7,
-   "markets": 123
+   "markets": 127
   },
   "KXNBASJC": {
    "title": "NBA Social Justice Champion",
@@ -108,7 +108,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 7,
-   "markets": 276
+   "markets": 284
   },
   "KXNBAMVP": {
    "title": "NBA MVP",
@@ -218,7 +218,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 7,
-   "markets": 73
+   "markets": 74
   },
   "KXNBA1HSPREAD": {
    "title": "NBA 1st Half Spread",
@@ -253,7 +253,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 7,
-   "markets": 351
+   "markets": 358
   },
   "KXNBAROY": {
    "title": "NBA Rookie of the Year",
@@ -263,7 +263,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 7,
-   "markets": 253
+   "markets": 262
   },
   "KXCITYNBAEXPAND": {
    "title": "Cities NBA expand",
@@ -308,7 +308,7 @@
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 6,
-   "markets": 44
+   "markets": 46
   },
   "KXNBACOY": {
    "title": "NBA Coach of the Year",
@@ -333,7 +333,7 @@
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 6,
-   "markets": 45
+   "markets": 54
   },
   "KXNBACUPGROUPWIN": {
    "title": "NBA Cup Group to Win",
@@ -378,7 +378,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 7,
-   "markets": 87
+   "markets": 88
   },
   "KXNBAWFINMVP": {
    "title": "NBA Western Conference Finals MVP",
@@ -433,12 +433,12 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 7,
-   "markets": 357
+   "markets": 362
   },
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 7,
-   "markets": 74
+   "markets": 77
   },
   "KXNBASTADIUM": {
    "title": "NBA Stadium Completion",
@@ -533,7 +533,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 7,
-   "markets": 371
+   "markets": 372
   },
   "KXNBAGAMESPECIALS": {
    "title": "Pro Basketball Game Specials",
@@ -558,12 +558,12 @@
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 6,
-   "markets": 34
+   "markets": 44
   },
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 7,
-   "markets": 331
+   "markets": 340
   },
   "KXNBA2HTOTAL": {
    "title": "NBA 2nd Half Total",
@@ -603,7 +603,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 7,
-   "markets": 262
+   "markets": 264
   },
   "KXNBAONE3PT": {
    "title": "NBA Players to Make One Three",
@@ -653,7 +653,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 7,
-   "markets": 372
+   "markets": 377
   },
   "KXNBAPLAYOFF": {
    "title": "Pro Basketball Playoff Qualifier",
@@ -718,30 +718,30 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 7,
-   "markets": 339
+   "markets": 343
   }
  },
  "favorites": {
   "KXNBAEXEC-27": "Zach Kleiman 41%",
   "KXNBA-27": "San Antonio 24%",
   "KXNBACENTRAL-26": "Detroit 71%",
-  "KXNBAMVP-27": "Victor Wembanyama 57%",
-  "KXNBARECORD-27BEST": "San Antonio 39%",
+  "KXNBAMVP-27": "Victor Wembanyama 59%",
+  "KXNBARECORD-27BEST": "San Antonio 40%",
   "KXNBARECORD-27WORST": "Sacramento 46%",
   "KXNBAPACIFIC-26": "Los Angeles L 82%",
   "KXNBAFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAWEST-27": "San Antonio 36%",
+  "KXNBAROY-27": "Darius Acuff Jr. 34%",
   "KXNBADPOY-27": "Victor Wembanyama 77%",
   "KXNBANORTHWEST-26": "Minnesota 36%",
-  "KXNBAROY-27": "Darius Acuff Jr. 34%",
   "KXNBACOY-27": "Micah Nori 16%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 23%",
-  "KXNBAMIMP-27": "Ty Jerome 32%",
-  "KXNBACUP-26": "San Antonio 35%",
+  "KXNBAMIMP-27": "Ty Jerome 33%",
   "KXNBACLUTCH-27": "Cooper Flagg 15%",
+  "KXNBACUP-26": "San Antonio 35%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBAEAST1SEED-26": "Philadelphia 29%",
+  "KXNBAEAST1SEED-26": "Philadelphia 28%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBASOUTHEAST-26": "Miami 53%",
   "KXNBAATLANTIC-26": "Boston 39%",
