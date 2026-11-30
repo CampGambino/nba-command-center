@@ -108,6 +108,9 @@
   .odd .g { font-size: 12px; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); white-space: nowrap; }
   .odd .g.w b { color: var(--good, #2e9e5b); } .odd .g.l b { color: var(--bad, #d0453a); }
   body[data-view="situations"] .v-standings, body[data-view="standings"] .v-situations { display: none; }
+  /* 0.202.0 (the user, 11/30: "the tonight's matchup records got folded into most unusual records tab. I think split it into
+     its own page"): matchups.html is the same file again, with data-view="matchups"; situations.html keeps the unusual records */
+  body[data-view="matchups"] .v-standings, body[data-view="matchups"] .v-unusual, body[data-view="situations"] .v-matchups { display: none; }
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
@@ -115,20 +118,24 @@
 <body data-view="standings">
 <header>
   <h1>NBA Command Center</h1>
-  <nav><a href="./">Watch List</a><a href="situations.html">Team situations</a><a class="on" href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a class="on" href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main>
   <div class="key"><b class="hi">Green</b> / <b class="lo">red</b>: better / worse than a team with this record usually does in that spot. Luck would explain it less than 1 time in 10. <b>Bold, underlined</b>: less than 1 time in 100. Hover a record for the expected wins.</div>
 
   <div class="v-situations">
+  <div class="v-matchups">
   <h2>Tonight's matchups</h2>
   <div class="key" id="leagueRow"></div>
   <div class="matches" id="tonight"></div>
+  </div>
 
+  <div class="v-unusual">
   <h2>Most unusual records</h2>
   <p class="key" id="unusualKey"><b>1 in N</b> is how often luck alone would give a team this good a record at least this lopsided in that spot. A team's "expected" wins come from its overall record and from how the whole league does in that spot, so the bigger the N, the harder the record is to put down to chance. A record is listed from 1 in 10 and flagged from 1 in 100. Open a row for its games and for what was expected.</p>
   <ul class="odd" id="unusual"></ul>
+  </div>
 
   </div>
   <!-- 0.94 (the user, 11/17): the standings tables have their own tab. standings.html is this same file with data-view="standings"; tests keep the two in step. -->

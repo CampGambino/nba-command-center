@@ -144,7 +144,7 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
       // less, the halves in between
       const score = 2.8 + Math.min(0.8, -Math.log10(pAdj) / 3) + Math.min(0.6, (ppg - SPLITS.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (STRETCH_WEIGHT[sk] || 0);
       out.push({ kind: "split", team: tri, player: name, id, key: `split|${id}|${sk}|${down ? "down" : "up"}`, text, score: Math.round(score * 100) / 100,
-        stretch: sk, dir: down ? "down" : "up", n, chance: Number(pAdj.toPrecision(2)), since: best.since, window: W, before: { g: B.g, pts: B.pts, fgm: B.fgm, fga: B.fga, now: B.now, lastSeason: B.lastSeason }, rare: pAdj <= 0.001 });
+        stretch: sk, dir: down ? "down" : "up", n, chance: Number(pAdj.toPrecision(2)), since: best.since, window: W, before: { g: B.g, pts: B.pts, fgm: B.fgm, fga: B.fga, fg3m: B.fg3m, fg3a: B.fg3a, ftm: B.ftm, fta: B.fta, now: B.now, lastSeason: B.lastSeason }, rare: pAdj <= 0.001 });
     }
   }
   return out;
@@ -214,7 +214,9 @@ export function teamSplitLines({ rows = [], last = null, slate = [] } = {}) {
       : `${t} in the ${TEAM_SAY[w]} of its last ${n} games: ${sg(wMg)} a game (${r1(wPf)}-${r1(wPa)}). Before that: ${sg(bMg)} a game in ${TEAM_BASE[w]} this season (${best.before} games)`;
     const score = 2.8 + Math.min(0.8, -Math.log10(chance) / 3) + Math.min(0.5, Math.max(0, pctW - 0.4)) + (playing.has(t) ? 0.2 : 0) - (STRETCH_WEIGHT[w] || 0);
     out.push({ kind: "split", team: t, player: null, id: `team:${t}`, key: `split|${t}|${w}|${down ? "down" : "up"}`, text, score: Math.round(score * 100) / 100,
-      stretch: w, dir: down ? "down" : "up", n, chance: Number(chance.toPrecision(2)), since: best.since, teamLine: true, rare: chance <= 0.001 });
+      stretch: w, dir: down ? "down" : "up", n, chance: Number(chance.toPrecision(2)), since: best.since, teamLine: true, rare: chance <= 0.001,
+      // 0.202.0: the numbers, for the Splits table's columns
+      nums: { pf: r1(wPf), pa: r1(wPa), mg: r1(wMg), bPf: r1(bPf), bMg: r1(bMg), before: best.before, lastSeason: best.lastSeason, byPts } });
   }
   return out;
 }

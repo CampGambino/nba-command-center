@@ -30,10 +30,12 @@ const sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
 function sideOf(games) {
   const n = games.length, s = (k) => games.reduce((a, g) => a + g[k], 0);
   if (!n) return { g: 0 };
+  // 0.202.0: each stat's game-to-game spread, so the page can mark a change that is beyond his usual swings
+  const sd = (k) => { if (n < 2) return null; const m = s(k) / n; return Math.round(Math.sqrt(games.reduce((a, g) => a + (g[k] - m) ** 2, 0) / (n - 1)) * 100) / 100; };
   return { g: n, min: s("min") / n, pts: s("pts") / n, reb: s("reb") / n, ast: s("ast") / n, fgm: s("fgm"), fga: s("fga"), fg3m: s("fg3m"), fg3a: s("fg3a"), ftm: s("ftm"), fta: s("fta"),
-    list: games.map((g) => g.pts), from: games[0].d, to: games[n - 1].d };
+    sd: { min: sd("min"), pts: sd("pts"), reb: sd("reb"), ast: sd("ast") }, list: games.map((g) => g.pts), from: games[0].d, to: games[n - 1].d };
 }
-const slim = (x) => (x.g ? { g: x.g, min: +r1(x.min), pts: +r1(x.pts), reb: +r1(x.reb), ast: +r1(x.ast), fg: [x.fgm, x.fga], fg3: [x.fg3m, x.fg3a], ft: [x.ftm, x.fta], from: x.from, to: x.to } : { g: 0 });
+const slim = (x) => (x.g ? { g: x.g, min: +r1(x.min), pts: +r1(x.pts), reb: +r1(x.reb), ast: +r1(x.ast), fg: [x.fgm, x.fga], fg3: [x.fg3m, x.fg3a], ft: [x.ftm, x.fta], sd: x.sd, from: x.from, to: x.to } : { g: 0 });
 
 /**
  * Season debuts as checkpoints (0.198.0; the user, 11/30: "another checkpoint is before and after a season debut for a

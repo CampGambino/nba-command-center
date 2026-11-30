@@ -50,3 +50,6 @@ nav.cc-old { display: none !important; }
 .stand { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; font-size: 13.5px; }
 .stand ul { margin: 4px 0 0; padding-left: 18px; } .stand .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--faint); }
 tr.lg td { background: var(--panel2); font-style: italic; border-bottom: 2px solid var(--line); }
+/* 0.202.0: a divider before a group of columns (the user, 11/30: "i might need dividers or something on this table to better
+   view the data. keep the same stats grouped") */
+table .gl { border-left: 1px solid var(--line); }

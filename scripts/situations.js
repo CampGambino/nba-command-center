@@ -783,7 +783,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
           minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args) };
         for (const L of Object.values(sets)) prep.lines.push(...L);
         fs.writeFileSync(path.join(root, "docs", "data", "concepts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through,
-          lines: Object.fromEntries(Object.entries(sets).map(([k, L]) => [k, [...L].sort((a, b) => b.score - a.score).map(({ team, player, text, score }) => ({ team, player, text, score }))])),
+          lines: Object.fromEntries(Object.entries(sets).map(([k, L]) => [k, [...L].sort((a, b) => b.score - a.score).map(({ team, player, text, score, cols, chance }) => ({ team, player, text, score, cols, chance }))])),
           usage: C.usageData(args) }));
         console.log(`concepts: ${Object.entries(sets).map(([k, L]) => `${L.length} ${k}`).join(", ")}`);
       } catch (e) { prep.errors.push(`concepts: ${e.message}`); }

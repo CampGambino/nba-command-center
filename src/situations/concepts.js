@@ -92,9 +92,9 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {} }
       if (p > ZERO.p) continue;
       const prom = stars[name] ?? 0;
       const score = 2.8 + Math.min(1.2, (lg10(p) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0);
-      if (!best || score > best.score) best = { score, text: `${name} ${say(n, m)}${i < 0 ? ", every game he has played this season" : ""}`, k, p, whole: i < 0 };
+      if (!best || score > best.score) best = { score, text: `${name} ${say(n, m)}${i < 0 ? ", every game he has played this season" : ""}`, k, p, whole: i < 0, cols: { stat: k, good, games: n, minutes: m, per36: r1(rate * 36), whole: i < 0 } };
     }
-    if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)) }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
+    if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)), cols: best.cols }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
   }
   // the season zero: the most minutes without one, among the league's big-minute players
   for (const [k] of ZERO_STATS) {
@@ -104,6 +104,7 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {} }
     const id = top[0], m = Math.round(totalMin[id]), next = none[1], c = careers[id];
     if (!(c?.min >= ZERO.careerMin) || Math.exp(-(c[k] / c.min) * m) > ZERO.p) continue;   // his career rate makes none this unlikely
     out.push({ kind: "pstreak", team: top[1][top[1].length - 1].team, player: names[id], key: `zeroseason|${id}|${k}`, score: r2(3.0 + Math.min(0.8, (lg10(Math.exp(-(c[k] / c.min) * m)) - 2) * 0.3) + 0.5 * (stars[names[id]] ?? 0)),
+      cols: { stat: k, games: top[1].length, minutes: m, per36: r1((c[k] / c.min) * 36), whole: true, season: true, next: next ? names[next[0]] || next[0] : null, nextMin: next ? Math.round(totalMin[next[0]]) : null },
       text: `${names[id]} has no ${SEASON_ZERO[k]} in ${fmt(m)} minutes this season (${minRank[id] <= 30 ? `${ord(minRank[id])} in the league in minutes` : `${pl(top[1].length, "game")}`}), the most minutes without one${next ? ` (next: ${names[next[0]] || next[0]}, ${fmt(Math.round(totalMin[next[0]]))})` : ""}` });
   }
   return out;
@@ -150,6 +151,7 @@ export function usageLines({ rows = [], names = {}, stars = {} } = {}) {
     if (!best) continue;
     const up = best.A.usg > best.B.usg, mpgB = gs.slice(0, -best.n).reduce((a, x) => a + x.min, 0) / (gs.length - best.n), mpgA = gs.slice(-best.n).reduce((a, x) => a + x.min, 0) / best.n;
     out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `usage|${id}`, score: r2(3.0 + Math.min(0.9, (lg10(best.p) - 2) * 0.3) + 0.6 * (stars[name] ?? 0)), chance: Number(best.p.toPrecision(2)),
+      cols: { games: best.n, since: gs[gs.length - best.n].d, usg: r1(best.A.usg), before: r1(best.B.usg), mpg: r1(mpgA), mpgBefore: r1(mpgB) },
       text: `${name}'s usage rate is ${r1(best.A.usg)}% over his last ${best.n} games (since ${md(gs[gs.length - best.n].d)}), ${up ? "up" : "down"} from ${r1(best.B.usg)}% before (${r1(mpgA)} minutes a game, ${r1(mpgB)} before)` });
   }
   return out;
@@ -170,6 +172,7 @@ export function winLossLines({ rows = [], names = {}, stars = {} } = {}) {
     const fg = (a) => { const m = a.reduce((s, x) => s + x.fgm, 0), t = a.reduce((s, x) => s + x.fga, 0); return t ? `${r1((100 * m) / t)}%` : "n/a"; };
     const t = gs[gs.length - 1].team;
     out.push({ kind: "shift", team: t, player: name, key: `winloss|${id}`, score: r2(2.9 + Math.min(0.8, (Math.abs(z) - WINLOSS.z) * 0.3) + 0.6 * (stars[name] ?? 0)),
+      cols: { wG: W.length, wPts: r1(mean(W, "pts")), wFg: fg(W), lG: L.length, lPts: r1(mean(L, "pts")), lFg: fg(L), gap: r1(mean(W, "pts") - mean(L, "pts")) },
       text: `${name} in ${nick(t)} wins: ${r1(mean(W, "pts"))} points on ${fg(W)} shooting (${pl(W.length, "game")}); in losses: ${r1(mean(L, "pts"))} on ${fg(L)} (${pl(L.length, "game")})${z < 0 ? ": he scores more when they lose" : ""}` });
   }
   return out;
@@ -211,6 +214,7 @@ export function q4BenchLines({ rows = [], names = {}, stars = {} } = {}) {
     if (!best) continue;
     const t = list[list.length - 1].team;
     out.push({ kind: "shift", team: t, player: name, key: `q4bench|${id}`, score: r2(3.0 + Math.min(0.8, (lg10(best.p) - 2) * 0.3) + 0.6 * (stars[name] ?? 0)), chance: Number(best.p.toPrecision(2)),
+      cols: { sat: best.k, of: best.n },
       text: `${name} has sat the entire fourth quarter in ${best.k} of his last ${best.n} close games (within ${Q4.close} entering it) after playing ${Q4.min3}+ minutes through three` });
   }
   return out;
@@ -232,6 +236,7 @@ export function minutesRunLines({ rows = [], names = {}, stars = {} } = {}) {
     const gs = P[id], name = names[id];
     if (!name) continue;
     out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `minrun|${id}`, score: r2(2.8 + Math.min(0.8, (x.n - MINUTES.games) / 15) + (x.lv - 30) / 25 + 0.5 * (stars[name] ?? 0)),
+      cols: { level: x.lv, games: x.n, next: x.next ? names[x.next[0]] || x.next[0] : null, nextGames: x.next ? x.next[1] : null },
       text: `${name} has played ${x.lv}+ minutes in ${x.n} straight games, the longest active run in the league${x.next ? ` (next: ${names[x.next[0]] || x.next[0]}, ${x.next[1]})` : ""}` });
   }
   return out;
@@ -261,6 +266,7 @@ export function astToLines({ rows = [], names = {}, stars = {} } = {}) {
     }
     if (!mine) continue;
     out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `astto|${id}`, score: r2(3.0 + Math.min(0.6, mine.n / 25) + 0.6 * (stars[name] ?? 0)),
+      cols: { games: mine.n, ast: mine.a, tov: mine.t, ratio: r1(mine.a / Math.max(mine.t, 1)) },
       text: `${name} has ${mine.a} assists and ${pl(mine.t, "turnover")} over his last ${mine.n} games, the best ratio of any ${mine.n}-game stretch this season (${mine.a / Math.max(mine.t, 1) >= 10 ? r1(mine.a / Math.max(mine.t, 1)) : (mine.a / Math.max(mine.t, 1)).toFixed(1)} to 1)` });
   }
   return out;
@@ -292,6 +298,7 @@ export function teamLeaderLines({ rows = [], names = {}, stars = {} } = {}) {
     const same = leads.filter((x) => (ks.length >= 4 ? x.ks.length >= ks.length : x.trio)).length;
     const what = ks.length >= 4 ? `${ks.length} of points, rebounds, assists, steals and blocks` : "points, rebounds and assists";
     return { kind: "team", team: t, player: names[p.id], key: `teamlead|${p.id}`, score: r2(3.0 + (ks.length - 3) * 0.4 + (same === 1 ? 0.4 : 0) + 0.5 * (stars[names[p.id]] ?? 0)),
+      cols: { leads: ks.map((k) => `${LEAD_STATS.find((x) => x[0] === k)[1]} ${r1(p[k])}`).join(", "), count: ks.length, others: same - 1 },
       text: `${names[p.id]} leads the ${nick(t)} in ${say(ks)} a game: ${same === 1 ? `the only player in the league leading his team in ${what}` : `one of ${same} players leading their teams in ${what}`}` };
   });
 }
@@ -322,6 +329,7 @@ export function markRecordLines({ rows = [], names = {}, stars = {} } = {}) {
     if (!best) continue;
     const b = best, what = b.k === "pts" ? `${b.m}+` : `${b.m}+ ${b.m === 1 ? b.noun.replace(/s$/, "").replace(/ve$/, "f") : b.noun}`;
     out.push({ kind: "shift", team: t, player: name, key: `markrec|${id}`, score: r2(3.1 + Math.min(0.8, (lg10(b.p) - 2.7) * 0.3) + 0.6 * (stars[name] ?? 0)), chance: Number(b.p.toPrecision(2)),
+      cols: { mark: `${b.m}+ ${b.k === "pts" ? "points" : b.noun}`, hit: `${b.hw}-${b.hl}`, miss: `${b.mw}-${b.ml}` },
       text: `The ${nick(t)} are ${b.hw}-${b.hl} when ${name} ${b.verb} ${what} and ${b.mw}-${b.ml} when he doesn't` });
   }
   return out;
@@ -339,36 +347,43 @@ export function fisher(a, n, c, m) {
 export const SINCE = { days: [7, 10, 14, 21, 28, 35, 42, 56], share: 0.7, games: 5, part: 0.6 };
 const SINCE_STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["stl", "steals"], ["blk", "blocks"], ["fg3m", "threes"]];
 /**
- * A player leading the league in a stat a game since a date, when he doesn't lead it for the season: the longest stretch
- * back (SINCE.days) he leads it, among players with SINCE.share of the most games anyone has played since. One line a player.
+ * A player leading the league in a stat since a date, when he doesn't lead it for the season: the longest stretch back
+ * (SINCE.days) he leads it. Two ways (0.202.0; the user, 11/30: "you may have to incorporate league leaders with totals as
+ * well, not just averages and percentages"): a game (among players with SINCE.share of the most games anyone has played
+ * since) and in total (everyone). One line a player each way.
  */
 export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = null } = {}) {
   const P = gamesByPlayer(rows), out = [], days = rows.map((g) => g.d).filter(Boolean).sort();
   const last = days[days.length - 1];
   if (!last) return out;
-  const leaderOf = (from, k) => {
+  const leaderOf = (from, k, mode) => {
     const pool = Object.entries(P).map(([id, gs]) => [id, gs.filter((x) => x.d >= from)]).filter(([, gs]) => gs.length);
-    const most = Math.max(0, ...pool.map(([, gs]) => gs.length)), need = Math.max(SINCE.games, Math.ceil(SINCE.share * most));
-    const ranked = pool.filter(([, gs]) => gs.length >= need).map(([id, gs]) => [id, gs.reduce((a, x) => a + x[k], 0) / gs.length, gs.length]).sort((a, b) => b[1] - a[1]);
+    const most = Math.max(0, ...pool.map(([, gs]) => gs.length)), need = mode === "avg" ? Math.max(SINCE.games, Math.ceil(SINCE.share * most)) : 1;
+    const ranked = pool.filter(([, gs]) => gs.length >= need).map(([id, gs]) => { const t = gs.reduce((a, x) => a + x[k], 0); return [id, mode === "avg" ? t / gs.length : t, gs.length]; }).sort((a, b) => b[1] - a[1]);
     return ranked[0] && (!ranked[1] || ranked[0][1] > ranked[1][1]) ? { id: ranked[0][0], v: ranked[0][1], g: ranked[0][2], next: ranked[1] } : null;
   };
   const day = (n) => { const d = new Date(`${today || last}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   // a stretch is only "since" when it leaves out a good part of the season (no more than SINCE.part of its days)
   const span = (Date.parse(`${today || last}T12:00:00Z`) - Date.parse(`${days[0]}T12:00:00Z`)) / 864e5;
-  const mine = {};
-  for (const [k, noun] of SINCE_STATS) {
-    const season = leaderOf("0000", k);
-    for (const n of SINCE.days.filter((n) => n <= SINCE.part * span)) {
-      const L = leaderOf(day(n), k);
-      if (!L || L.id === season?.id || !names[L.id]) continue;
-      const prev = mine[L.id];
-      if (!prev || n > prev.n) mine[L.id] = { n, k, noun, ...L, from: day(n) };
+  for (const mode of ["avg", "tot"]) {
+    const mine = {};
+    for (const [k, noun] of SINCE_STATS) {
+      const season = leaderOf("0000", k, mode);
+      for (const n of SINCE.days.filter((n) => n <= SINCE.part * span)) {
+        const L = leaderOf(day(n), k, mode);
+        if (!L || L.id === season?.id || !names[L.id]) continue;
+        const prev = mine[L.id];
+        if (!prev || n > prev.n) mine[L.id] = { n, k, noun, ...L, from: day(n) };
+      }
     }
-  }
-  for (const [id, x] of Object.entries(mine)) {
-    const gs = P[id], name = names[id];
-    out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}`, score: r2(2.9 + Math.min(0.6, x.n / 50) + 0.6 * (stars[name] ?? 0)),
-      text: `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${x.v.toFixed(1)} in ${pl(x.g, "game")}${x.next ? `; next: ${names[x.next[0]] || x.next[0]}, ${x.next[1].toFixed(1)}` : ""})` });
+    for (const [id, x] of Object.entries(mine)) {
+      const gs = P[id], name = names[id], v = (y) => (mode === "avg" ? y.toFixed(1) : String(Math.round(y)));
+      out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}|${mode}`, score: r2(2.9 + Math.min(0.6, x.n / 50) + 0.6 * (stars[name] ?? 0) - (mode === "tot" ? 0.1 : 0)),
+        cols: { stat: x.noun, mode, from: x.from, value: Number(v(x.v)), games: x.g, next: x.next ? names[x.next[0]] || x.next[0] : null, nextValue: x.next ? Number(v(x.next[1])) : null },
+        text: mode === "avg"
+          ? `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${names[x.next[0]] || x.next[0]}, ${v(x.next[1])}` : ""})`
+          : `Since ${md(x.from)}, ${name} leads the league in total ${x.noun} (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${names[x.next[0]] || x.next[0]}, ${v(x.next[1])}` : ""})` });
+    }
   }
   return out;
 }

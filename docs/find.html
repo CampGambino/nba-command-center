@@ -43,7 +43,7 @@
 <body>
 <header>
   <h1 class="keep">Index</h1>
-  <nav><a href="./">Watch List</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a class="on" href="find.html">Index</a></nav>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a class="on" href="find.html">Index</a></nav>
   <div class="sub" id="sub">Where everything is, and how fresh it is.</div>
 </header>
 <main>
@@ -68,7 +68,8 @@ const VIEWS = [
   ["Milestones and records in reach tonight", "./", "Every chase with its chance tonight; the full list under it", "watch.json", "milestones passes round numbers chance"],
   ["Matchups tonight", "./#matchups", "Lopsided matchups first (scoring by type, outliers against a top-5 defense), then head-to-head history with tonight's opponent and players against it", "matchups.json", "series head to head edge lopsided paint"],
   ["History in tonight's notes", "./#history", "What all the team game notes say today, kept or trimmed with the reason", "notes-facts.json", "game notes elias franchise history coach record"],
-  ["Team situations", "situations.html", "Every team's record by situation (home, road, rest, conference, division, TV, weekday, month): tonight's matchups and the unusual ones", "situations.json", "splits records unusual"],
+  ["Tonight's matchups", "matchups.html", "Tonight's two teams' records by situation side by side (home, road, vs .500 teams, trailing at the half, clutch…), with the league's line", "situations.json", "matchups tonight records situation"],
+  ["Most unusual records", "situations.html", "Every team's most unusual record by situation (home, road, rest, conference, division, TV, weekday, month), by how rare", "situations.json", "splits records unusual"],
   ["Standings and magic numbers", "standings.html#standings", "Both conferences with clinch and elimination numbers", "standings.json", "playoff play-in clinch seed games back"],
   ["Rest and back-to-backs", "standings.html#rest", "Teams and players on the second night, with a sortable table", "rest.json", "b2b rest days"],
   ["Clutch", "clutch.html", "Last five minutes within five: teams and players", "clutch-players.json", "close games late"],
@@ -232,7 +233,7 @@ const SOURCES = [
   ["leaders.json", "Leaders", "leaders.html"], ["eligibility.json", "Award eligibility", "awards.html"], ["clutch-players.json", "Clutch", "clutch.html"],
   ["q4-players.json", "Clutch: 4th quarters", "clutch.html?mode=q4"], ["l2m-players.json", "Clutch: last two minutes", "clutch.html?mode=l2m"],
   ["rest.json", "Rest and back-to-backs", "standings.html#rest"], ["national.json", "National TV", "national.html"], ["vsruns.json", "Against one team", "player.html"],
-  ["lineups.json", "Lineups", "lineups.html"], ["flowstats.json", "Game Flow", "gameflow.html"], ["lasttime.json", "The last time…", "find.html#t-lasttime"], ["situations.json", "Team situations", "situations.html"],
+  ["lineups.json", "Lineups", "lineups.html"], ["flowstats.json", "Game Flow", "gameflow.html"], ["lasttime.json", "The last time…", "find.html#t-lasttime"], ["situations.json", "Team situations", "situations.html"], ["situations.json", "Tonight's matchups", "matchups.html"],
 ];
 let EVERY = null;
 async function loadEvery() { if (!EVERY) EVERY = Promise.all(SOURCES.map(([f]) => get(f))); return EVERY; }

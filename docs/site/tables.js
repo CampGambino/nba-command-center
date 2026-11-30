@@ -36,7 +36,50 @@ document.addEventListener("click", (e) => {
   const parent = rows[0].parentElement;
   for (const r of [...top, ...rest]) parent.appendChild(r);
 });
+// 0.202.0 (the user, 11/30, of the 285-row usage table: "filter needs to be truncated. use pages to view list"; "some have way
+// too many visible rows"): a table longer than PAGE rows shows a page at a time, with a pager under it. Sorting starts again at
+// page 1. Left alone: tables marked data-nopage, tables whose section already has its own pager, and tables with merged or
+// expandable rows (rows that don't line up with the header).
+const PAGE = 25;
+const pageable = (t) => {
+  if (t.dataset.nopage != null || t.closest("[data-nopage]")) return null;
+  const head = [...t.querySelectorAll("tr")].find((r) => r.querySelector("th"));
+  const rows = [...t.querySelectorAll("tr")].filter((r) => r !== head && !r.querySelector("th") && !r.classList.contains("lg"));
+  if (rows.length <= PAGE) return null;
+  const width = head ? head.children.length : rows[0].children.length;
+  if (head && [...head.children].some((c) => c.colSpan > 1)) return null;
+  if (rows.some((r) => r.children.length !== width)) return null;
+  const box = t.closest(".scroll")?.parentElement || t.parentElement;
+  if (box && [...box.querySelectorAll(".pager")].some((p) => !p.classList.contains("gpager"))) return null;
+  return rows;
+};
+function paginate(t) {
+  const rows = pageable(t), anchor = t.closest(".scroll") || t;
+  let bar = anchor.nextElementSibling?.classList?.contains("gpager") ? anchor.nextElementSibling : null;
+  if (!rows) { if (bar) bar.remove(); rows === null && [...t.querySelectorAll("tr.gp-hide")].forEach((r) => { r.classList.remove("gp-hide"); r.style.display = ""; }); return; }
+  const key = rows.length + ":" + rows.map((r) => r.firstElementChild?.textContent || "").join("|").length;
+  if (t._gpKey !== key) { t._gpKey = key; t._gpPage = 0; t._gpAll = false; }
+  const pages = Math.ceil(rows.length / PAGE), p = Math.min(t._gpPage, pages - 1);
+  rows.forEach((r, i) => { const hide = !t._gpAll && (i < p * PAGE || i >= (p + 1) * PAGE); r.classList.toggle("gp-hide", hide); r.style.display = hide ? "none" : ""; });
+  if (!bar) { bar = document.createElement("div"); bar.className = "pager gpager"; anchor.after(bar); }
+  const from = t._gpAll ? 1 : p * PAGE + 1, to = t._gpAll ? rows.length : Math.min(rows.length, (p + 1) * PAGE);
+  bar.innerHTML = `<span>${from}–${to} of ${rows.length}</span>` + (t._gpAll ? `<button data-a="few">Show ${PAGE} at a time</button>`
+    : `<button data-a="prev" ${p === 0 ? "disabled" : ""}>‹ Previous</button><span>page ${p + 1} of ${pages}</span><button data-a="next" ${p >= pages - 1 ? "disabled" : ""}>Next ›</button><button data-a="all">Show all</button>`);
+  bar.onclick = (e) => { const a = e.target.dataset?.a; if (!a) return; if (a === "prev") t._gpPage = Math.max(0, p - 1); if (a === "next") t._gpPage = p + 1; if (a === "all") t._gpAll = true; if (a === "few") { t._gpAll = false; t._gpPage = 0; } paginate(t); };
+}
+let queued = false;
+const sweep = () => { queued = false; document.querySelectorAll("table").forEach(paginate); };
+// the pager's own changes don't start another sweep
+const ours = (m) => m.target.closest?.(".gpager") || (m.addedNodes.length + m.removedNodes.length > 0 && [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.classList.contains("gpager")));
+new MutationObserver((ms) => {
+  if (ms.every(ours) || queued) return;
+  queued = true; requestAnimationFrame(sweep);
+}).observe(document.documentElement, { childList: true, subtree: true });
+// sorting re-appends every row: start again at page 1
+document.addEventListener("click", (e) => { const th = e.target.closest?.("th"); const t = th?.closest("table"); if (t) t._gpPage = 0; }, true);
+if (document.readyState !== "loading") sweep(); else document.addEventListener("DOMContentLoaded", sweep);
+
 const css = document.createElement("style");
-css.textContent = "table th { cursor: pointer; } table[data-nosort] th { cursor: default; }";
+css.textContent = "table th { cursor: pointer; } table[data-nosort] th { cursor: default; } .gpager { display: flex; gap: 10px; align-items: center; margin: 8px 2px 18px; font-size: 13px; flex-wrap: wrap; } .gpager button { padding: 3px 10px; }";
 document.head.appendChild(css);
 })();

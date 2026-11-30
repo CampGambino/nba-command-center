@@ -102,6 +102,7 @@
   header, main, footer { max-width: 1320px; }
   #all td, #all th { padding: 8px 7px; }
   #all td.num { white-space: nowrap; }
+  .grp-lab { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin-left: 6px; }
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
@@ -109,11 +110,14 @@
 <body>
 <header>
   <h1>NBA Command Center</h1>
-  <nav><a href="./">Watch List</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a class="on" href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a class="on" href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main>
-  <div class="controls"><span class="toggle" id="view"><button data-v="teams" class="on">Teams vs the top</button><button data-v="bottom">Teams vs the bottom</button><button data-v="players">Players vs the top</button><button data-v="pbottom">Players vs the bottom</button><button data-v="thirty">30-point games allowed</button><button data-v="highs">Career highs allowed</button><button data-v="types">Scoring by type</button></span></div>
+  <!-- 0.202.0 (the user, 11/30: "we have Player and Team headers, but we also have sub tabs that mix both player and team"):
+       the tabs in two labeled groups, as the menus have them -->
+  <div class="controls" id="view"><span class="grp-lab">Teams</span><span class="toggle"><button data-v="teams" class="on">vs the top</button><button data-v="bottom">vs the bottom</button><button data-v="thirty">30-point games allowed</button><button data-v="highs">Career highs allowed</button><button data-v="types">Scoring by type</button></span>
+    <span class="grp-lab">Players</span><span class="toggle"><button data-v="players">vs the top</button><button data-v="pbottom">vs the bottom</button></span></div>
   <section id="v-teams">
   <div class="controls">
     <span class="toggle" id="by"><button data-b="record" class="on">Best records</button><button data-b="defense">Best defenses</button></span>

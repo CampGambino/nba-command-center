@@ -2,6 +2,71 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.202.0 (2026-11-30): tables you can read: pages, numbers in columns, changes colored against each player's own swings, a matchups page, menus grouped by who they're about
+
+The user, 11/30, 2:26 PM, with twenty screenshots: the 285-row usage table; Team streaks' headers; the matchups folded into "Most unusual records"; active streaks hard to read with duplicate columns; the run dropdown skipping numbers; Splits and More trackers as walls of text; bold names on the GTA checkpoint; "show me the outlier or disparate data… all the checkpoint tables"; "since 1993-94" on straight starts; Absences listing short absences and his own line instead of the team; home/road splits; leaders since a date in totals; the 65-game card; National TV dividers, Atlanta missing, sub-9 ppg players and Podziemski; and Players/Teams menus with mixed tabs. "Sometimes I look at the tables and don't even know where to start or know what's important or how it's ordered. I also don't want to be too restrictive."
+
+**Site-wide**
+- **Pages for long tables** (docs/site/tables.js): any table over 25 rows shows 25 at a time, with Previous / Next and Show all. Sorting starts again at page 1. Tables with their own pager, merged or expanding rows, or data-nopage are left alone.
+- **Column-group dividers** (`.gl` in site/chrome.css) on Splits, Checkpoints, Absences and National TV.
+
+**Streaks page**
+- **Usage rate:** 25 at a time (285 players).
+- **Team streaks:** 30+ assists, 15+ threes, shot 50%+ and 50+ rebounds were listed after the defense columns, so the group headers covered the wrong columns. They now sit under Offense ("their own numbers"), and Defense is "what opponents did".
+- **Active player streaks:**
+  - one Run column (the "(N this season)" duplicate is gone);
+  - This season says "every game" or "N of M", and a longer run earlier this season only if there was one;
+  - Rank among every active run of that kind;
+  - Stands out: the longest active run of each kind and who's next (Durant 348 straight 10-point games, next SGA 235; Towns 23 straight double-doubles, next Wembanyama 8).
+- **Against one team:** every length from 10 to the longest run on file (10, 11, 12 … 24), nothing under 10.
+- **Straight starts:** "never" (no active player played before 1993-94).
+- **Splits:** numbers in columns: now (or this side) and before (or the other side) for points, FG%, threes and margin, then the gaps colored, then the chance. The sentence is the row's tooltip. Stands out: the five rarest for teams playing tonight.
+  - Situation and team splits now carry their numbers (src/situations/situational.js `sides`; src/situations/splits.js `nums`, and the before window's threes and free throws).
+- **More trackers:** each tracker has its own columns.
+  - Usage: last, since, usage, before, change, minutes now and before, chance.
+  - Runs: a run of, games, minutes, his rate per 36, chance.
+  - The others follow the same pattern; every line in src/situations/concepts.js now carries `cols`.
+- **League leaders since a date:** also in totals (src/situations/concepts.js `sinceLeaderLines`, a game and in total), e.g. "Since 11/9, Wembanyama leads the league in total points (326; next SGA, 309)".
+- **Checkpoints, all of them:**
+  - each "since" number is green or red when it's beyond his own game-to-game swings (Welch's t 2+ for minutes, points, rebounds, assists; two standard errors for FG% and 3P% on 15+ shots a side; 3+ games each side);
+  - a Stands out box, weighted by minutes;
+  - the key now says what a bold name means.
+  - checkpoints.js `sideOf` writes each stat's spread.
+- **Absences:**
+  - listed only while out now (3+ in a row), or back within the team's last 10 games from 5+ out. Jalen Johnson's and Grayson Allen's short, long-past absences are gone (22 players today).
+  - his own points / rebounds / assists column is gone;
+  - in their place: where the team's offense, defense and net rating rank among the 30 with him → without him (colored at 5+ places);
+  - "Better without him" / "Worse without him": the teammates whose points, rebounds, assists or minutes moved most, beyond their own swings. Hover for both numbers.
+  - src/situations/absences.js: `ABSENCE.backRun` 5, `mateMoves`, `rank`.
+
+**National TV**
+- A points-a-game floor (9+ by default).
+- "Clear changes only" by default (at least one green or red cell); "Everyone" shows the rest.
+- The key now states what's listed.
+- Dividers between each stat's nat / LP / chg.
+- Every team is in the list. Atlanta says it hasn't played a national game yet (its first is 12/4 vs PHI on Prime Video). The one player with no team is "FA (no team now)" (Tristan Enaruna, last with CLE 11/6).
+
+**Navigation**
+- **Tonight's matchups** is its own page (matchups.html, the situations file a third time with data-view="matchups"; tests keep all three in step). situations.html is now just the most unusual records.
+- **Menus** say who each entry is about. Storylines entries begin "Players:", "Teams:" or "Players and teams:". Players holds one-player pages; Teams holds team pages. The vs-top page's tabs are grouped under Teams and Players labels.
+
+**Answers (no change needed)**
+- **Home vs road:** yes, under Splits → "Home / road" ("This season, one side vs. the other"), for players and teams. It lists those that clear its bar (6 players, 4 teams today). Back-to-backs are there too.
+- **GTA 6:** the bold names are the drastic changes (1 in 20 or rarer). There's no way to know who plays it; the date is a marker to test against, not a cause.
+- **Anthony Edwards on the 65-game cards:** when he misses the next game, his card stays, moves to the top and reads OUT since that date, says whether the 62-game path is still open, and his grievance window goes into the dates list.
+
+**Checked**
+- `node tests/run.js`: 1,097 passed. New tests cover each item above; the absences test now uses a 5-game absence.
+- A full build in a clean copy: concepts 19 / 43 / 1 / 3 / 1 / 2 / 2 / 1 / 16 (leaders since now with totals), 22 absences.
+- Every changed page in a headless browser with no script errors. The usage pager shows 1–25 of 285; Atlanta shows its message; matchups.html shows only Tonight's matchups and situations.html only the unusual records. Lint clean. Page checks: all pages OK (the checker now expects 16 links in the old tab row, with matchups.html). Site audit: 14 findings, all the known outside-source kind.
+
+**Self-audit**
+- The pager hides rows rather than removing them. The browser's find (Ctrl+F) won't reach a hidden row; Show all does.
+- Checkpoint and with/without colors use Welch's t with a floor for each side's spread. A player whose games are all alike (spread 0) is held to the floor, so one odd number can't look certain.
+- The absences' team ranks set a split (with or without him) against the other 29 teams' whole seasons. A small "without" sample can rank very high or low; the record beside it shows how many games it is.
+- Lines that mean the same thing told two ways (the GTA bold name and a red PTS ±) now agree, since both mark the same change.
+- One fixed number is new: 9 ppg on National TV. It's a filter you can set to "any", not a rule of what's notable.
+
 ## 0.201.0 (2026-11-30): win/loss streaks back as before; a league line and a weighted "Stands out" on Hot and cold, Team leaders, With / without and Lineups
 
 The user, 11/30, 8:30 AM: "Revert the win/loss streaks to keep okc and Dallas visible as before the changes were made. I was pointing out the best start being the same. Complete the still to do section." (0.200.0's "Not yet": a league line and "what stands out" on the other tables.)

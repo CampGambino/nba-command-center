@@ -135,7 +135,7 @@
 <body>
 <header>
   <h1>NBA Command Center</h1>
-  <nav><a href="./">Watch List</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a class="on" href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a class="on" href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main>
@@ -163,7 +163,7 @@
   </div>
   <ul class="odd" id="outliers"></ul>
 
-  <h2>Active player streaks</h2>
+  <h2 id="pstreaks">Active player streaks</h2>
   <div class="controls">
     <select id="cat"><option value="">All kinds</option></select>
     <select id="steam"><option value="">All teams</option></select>
@@ -171,12 +171,13 @@
     <span class="toggle" id="sdir"><button data-d="best" class="on">Top first</button><button data-d="worst">Bottom first</button></span>
     <span class="toggle" id="sgroup" title="One row a player and stat: his 30+, 25+ and 20+ point streaks are one row, the others listed beside it"><button data-g="on" class="on">One row a stat</button><button data-g="player" title="One row a player: his most notable streak, the rest beside it">One row a player</button><button data-g="off">Every streak</button></span>
   </div>
+  <div id="ststand"></div>
   <div class="scroll"><table id="streaks"></table></div>
 
   <h2 id="vs">Against one team, with him playing</h2>
   <div class="controls">
     <span class="toggle" id="vres"><button data-r="all" class="on">Wins and losses</button><button data-r="W">Wins</button><button data-r="L">Losses</button></span>
-    <select id="vmin"><option value="5">5+ straight</option><option value="6">6+ straight</option><option value="8">8+ straight</option><option value="10" selected>10+ straight</option><option value="12">12+ straight</option></select>
+    <select id="vmin" aria-label="Run length"><option value="10" selected>10+ straight</option></select>
     <select id="vteam"><option value="">All teams</option></select>
     <select id="vopp"><option value="">Any opponent</option></select>
     <span class="toggle" id="vnight"><button data-n="all" class="on">Everyone</button><button data-n="tonight">Tonight's matchups</button></span>
@@ -193,6 +194,7 @@
     <span class="toggle" id="spnight"><button data-n="all" class="on">Everyone</button><button data-n="tonight">Playing tonight</button></span>
   </div>
   <div class="key" id="spkey"></div>
+  <div id="spstand"></div>
   <div class="scroll"><table id="sptab"></table></div>
 
   <h2 id="checkpoints">Checkpoints: before and since a date</h2>
@@ -201,6 +203,7 @@
     <span class="toggle" id="cpdir"><button data-d="down" class="on">Worse since</button><button data-d="up">Better since</button><button data-d="all">Everyone</button></span>
   </div>
   <div class="key" id="cpkey"></div>
+  <div id="cpstand"></div>
   <div class="scroll"><table id="cptab"></table></div>
 
   <h2 id="starts">Straight starts</h2>
@@ -208,7 +211,7 @@
   <div class="scroll"><table id="sttab"></table></div>
 
   <h2 id="absences">Absences</h2>
-  <div class="key" id="abkey">Key players who have missed time: games missed in a row now and in all (of the team's games while he was with it), the reason as that day's injury report printed it, his numbers in the games he played, and his team with him and without him. "Back": since his last return from 3+ games out.</div>
+  <div class="key" id="abkey">Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out: the reason as that day's injury report printed it, his team's record with him and without him, where its offense, defense and net rating rank among the 30 teams with him → without him (green: 5+ places better without him; red: 5+ worse), and the teammates whose points, rebounds, assists or minutes moved most with him out, beyond their own game-to-game swings. Hover a teammate for both numbers.</div>
   <div class="scroll"><table id="abtab"></table></div>
 
   <h2 id="concepts">More trackers</h2>
@@ -253,13 +256,13 @@
 
   <h2>Team streaks</h2>
   <div class="controls"><span class="toggle" id="tdir"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span><label>Click a column to sort; click again to flip.</label></div>
-  <div class="key">Current runs only. <b>Offense</b> counts the team's own points (red: scoring under 110, a cold offense). <b>Defense</b> counts what opponents scored against them: "Held opp. under 110" means their opponents scored under 110 in each game (red: allowing 120+).</div>
+  <div class="key">Current runs only. <b>Offense</b> counts the team's own numbers: points, assists, threes, shooting, rebounds (red: scoring under 110, a cold offense). <b>Defense</b> counts what opponents did against them: "Held opp. under 110" means their opponents scored under 110 in each game (red: allowing 120+).</div>
   <div class="scroll" id="tscroll"><table id="teams"></table></div>
 </main>
 <footer id="foot"></footer>
 <script type="module">
 import { formRows, formRuns, FLOORS, STATS, statOf } from "./lib/situations/form.js";
-import { leagueMark, stake } from "./lib/situations/weight.js";
+import { leagueMark, stake, tDiff } from "./lib/situations/weight.js";
 // A player's current team; if he has moved since his last game (traded, signed, waived), where he was.
 const teamCell = (x) => x.was ? `${x.team === "FA" ? "<i>no team</i>" : x.team} <span class="team" title="${x.team === "FA" ? "waived" : "moved"}${x.moved ? ` ${x.moved}` : ""}; these numbers are from ${x.was}">from ${x.was}</span>` : x.team;
 const $ = (id) => document.getElementById(id);
@@ -338,9 +341,23 @@ function renderStreaks() {
   let rows = list;
   if (sgroup !== "off" && !cat) { const lead = new Map(); rows = []; for (const x of list) { const g = sgroup === "player" ? x.id : `${x.id}|${fam(x.key)}`; if (lead.has(g)) lead.get(g).also.push(x); else { const r = { ...x, also: [] }; lead.set(g, r); rows.push(r); } } }
   const also = (r) => (r.also && r.also.length ? ` <span class="small" style="color:var(--muted)">also ${r.also.map((x) => `${esc(sgroup === "player" ? x.label : x.label.replace(/ (?:points|rebounds|assists|threes)$/, ""))} (${x.length})`).join(", ")}</span>` : "");
-  $("streaks").innerHTML = `<tr><th>Player</th><th>Team</th><th>Streak</th><th class="num">Games</th><th class="num">His games this season</th><th class="num">Since</th><th class="num">Season best</th></tr>` +
-    (rows.map((s) => `<tr><td><b>${esc(s.name)}</b></td><td>${teamCell(s)}</td><td>${esc(s.label)}${also(s)}</td><td class="num"><b>${s.length}${s.atLeast ? "+" : ""}</b>${s.carried ? ` <span class="small" style="color:var(--muted)" title="${s.carried} of them last season or before (${s.carriedFrom === "list" ? "Basketball-Reference's list, as on the Records page" : "ESPN's game logs"})">(${s.thisSeason} this season)</span>` : ""}</td><td class="num">${s.ofGames}${(s.thisSeason ?? s.length) === s.ofGames ? " (every game)" : ""}</td><td class="num">${s.carried ? new Date(s.since + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : day(s.since)}</td><td class="num">${s.seasonBest}${s.seasonBest > (s.thisSeason ?? s.length) ? "" : " (active)"}</td></tr>`).join("") || `<tr><td class="empty" colspan="7">No streaks match.</td></tr>`);
+  // 0.202.0 (the user, 11/30: "this is one of the most difficult tables to consume information and understand what is most
+  // pressing and interesting. also, you see the duplication in the Games column and the His games this season column"):
+  // one Run column; This season says how many of his games the run covers only when it isn't all of them, and a longer run
+  // earlier this season only when there was one; a Rank among every active run of the same kind; and Stands out: the
+  // longest active run of each kind, with the next longest.
+  const sameKind = (k) => T.streaks.filter((x) => x.key === k).sort((a, b) => b.length - a.length);
+  const rankOf = (s) => { const L = sameKind(s.key); return { r: L.findIndex((x) => x.id === s.id) + 1, of: L.length, next: L.find((x) => x.id !== s.id) }; };
+  const leaders = [...new Set(T.streaks.map((x) => x.key))].map((k) => sameKind(k)[0]).filter((x) => (!team || x.team === team) && (!cat || x.key === cat)).sort((a, b) => notable(b) - notable(a)).slice(0, 6);
+  $("ststand").innerHTML = leaders.length ? `<div class="stand"><b class="lab">Stands out: the longest active run of each kind</b><ul>${leaders.map((x) => { const R = rankOf(x); return `<li><b>${esc(x.name)}</b> (${esc(x.team)}): ${esc(x.label)} in <b>${x.length}${x.atLeast ? "+" : ""}</b> straight games${R.next ? `, next ${esc(R.next.name)} at ${R.next.length}` : ""}${x.carried ? ` (since ${new Date(x.since + "T12:00:00").toLocaleDateString([], { month: "short", year: "numeric" })})` : ""}</li>`; }).join("")}</ul></div>` : "";
+  $("streaks").innerHTML = `<tr><th>Player</th><th>Team</th><th>Streak</th><th class="num">Run</th><th class="num">Since</th><th class="num">This season</th><th class="num">Rank</th></tr>` +
+    (rows.map((s) => { const R = rankOf(s), all = (s.thisSeason ?? s.length) === s.ofGames, best = s.seasonBest > (s.thisSeason ?? s.length);
+      return `<tr><td><b>${esc(s.name)}</b></td><td>${teamCell(s)}</td><td>${esc(s.label)}${also(s)}</td><td class="num"><b>${s.length}${s.atLeast ? "+" : ""}</b></td>`
+        + `<td class="num" title="${s.carried ? `${s.carried} of the games last season or before (${s.carriedFrom === "list" ? "Basketball-Reference's list" : "ESPN's game logs"})` : "all this season"}">${s.carried ? new Date(s.since + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : day(s.since)}</td>`
+        + `<td class="num">${all ? "every game" : `${s.thisSeason ?? s.length} of ${s.ofGames}`}${best ? ` · best ${s.seasonBest}` : ""}</td>`
+        + `<td class="num" title="among every active run of this kind">${R.r === 1 ? "<b>1st</b>" : ordn(R.r)} of ${R.of}</td></tr>`; }).join("") || `<tr><td class="empty" colspan="7">No streaks match.</td></tr>`);
 }
+const ordn = (n) => { const x = n % 100; return n + (x >= 11 && x <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
 // [key, header, sort value, cell, group]: group "o" = their own scoring, "d" = their defence (the opponents' points).
 const TCOLS = [
   ["streak", "Streak", (t) => (t.streak.type === "W" ? 1 : -1) * t.streak.n, (t) => `${t.streak.type}${t.streak.n}`, ""],
@@ -349,14 +366,16 @@ const TCOLS = [
   ["scored120", "Scored 120+", (t) => t.scored120, (t) => t.scored120 || "–", "o"],
   ["scored110", "Scored 110+", (t) => t.scored110, (t) => t.scored110 || "–", "o"],
   ["under110", "Scored under 110", (t) => t.under110, (t) => (t.under110 ? `<span class="lo">${t.under110}</span>` : "–"), "o"],
-  ["held110", "Held opp. under 110", (t) => t.held110, (t) => t.held110 || "–", "d"],
-  ["held100", "Held opp. under 100", (t) => t.held100, (t) => t.held100 || "–", "d"],
-  ["allowed120", "Allowed 120+", (t) => t.allowed120, (t) => (t.allowed120 ? `<span class="lo">${t.allowed120}</span>` : "–"), "d"],
-  // 0.191.0: runs in the team box
+  // 0.191.0: runs in the team box. 0.202.0 (the user, 11/30: "I can't tell if the 4th column with 30+ assists is offense or
+  // defensive given the headers"): the columns sit under their own group now (they were listed after the defense ones, so
+  // the group headers covered the wrong columns)
   ["ast30", "30+ assists", (t) => t.ast30, (t) => t.ast30 || "–", "o"],
   ["fg3m15", "15+ threes", (t) => t.fg3m15, (t) => t.fg3m15 || "–", "o"],
   ["fg50", "Shot 50%+", (t) => t.fg50, (t) => t.fg50 || "–", "o"],
   ["reb50", "50+ rebounds", (t) => t.reb50, (t) => t.reb50 || "–", "o"],
+  ["held110", "Held opp. under 110", (t) => t.held110, (t) => t.held110 || "–", "d"],
+  ["held100", "Held opp. under 100", (t) => t.held100, (t) => t.held100 || "–", "d"],
+  ["allowed120", "Allowed 120+", (t) => t.allowed120, (t) => (t.allowed120 ? `<span class="lo">${t.allowed120}</span>` : "–"), "d"],
   ["oppFg45", "Held opp. under 45% FG", (t) => t.oppFg45, (t) => t.oppFg45 || "–", "d"],
   ["oppFg3m10", "Held opp. under 10 threes", (t) => t.oppFg3m10, (t) => t.oppFg3m10 || "–", "d"],
 ];
@@ -369,7 +388,7 @@ function renderTeams() {
   const list = Object.entries(T.teams).map(([code, t]) => ({ code, ...t })).sort((x, y) => { const a = col[2](x), b = col[2](y); if (a == null) return 1; if (b == null) return -1; return sign * (b - a) || x.code.localeCompare(y.code); });
   const span = (g) => TCOLS.filter((c) => c[4] === g).length;
   const first = (c, i) => c[4] && TCOLS[i - 1]?.[4] !== c[4] ? " gl" : "";
-  $("teams").innerHTML = `<tr><th></th><th colspan="${span("")}"></th><th class="grp" colspan="${span("o")}">Offense · their points, games in a row</th><th class="grp" colspan="${span("d")}">Defense · opponents' points, games in a row</th></tr>` +
+  $("teams").innerHTML = `<tr><th></th><th colspan="${span("")}"></th><th class="grp" colspan="${span("o")}">Offense · their own numbers, games in a row</th><th class="grp" colspan="${span("d")}">Defense · what opponents did, games in a row</th></tr>` +
     `<tr><th>Team</th>${TCOLS.map((c, i) => `<th class="num sort${first(c, i)} ${tkey === c[0] ? "on" : ""}" data-k="${c[0]}">${c[1]}${tkey === c[0] ? (tdir === "best" ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>` +
     list.map((t) => `<tr><td><b>${t.code}</b></td>${TCOLS.map((c, i) => `<td class="num${first(c, i)}">${c[3](t)}</td>`).join("")}</tr>`).join("");
   document.querySelectorAll("#teams th.sort").forEach((el) => el.onclick = () => { if (tkey === el.dataset.k) tdir = tdir === "best" ? "worst" : "best"; else { tkey = el.dataset.k; tdir = "best"; } sync(); renderTeams(); });
@@ -476,6 +495,10 @@ function renderVs() {
 fetch("data/vsruns.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !Array.isArray(d.rows)) { $("vkey").textContent = "Not built yet (it comes with the day's data)."; return; }
   VS = d;
+  // 0.202.0 (the user, 11/30: "why not display each number? and we don't need anything less than 10"): every length from 10
+  // to the longest run on file
+  const longest = Math.max(10, ...d.rows.map((r) => r.n));
+  $("vmin").innerHTML = Array.from({ length: longest - 9 }, (_, i) => i + 10).map((n) => `<option value="${n}"${n === 10 ? " selected" : ""}>${n}+ straight</option>`).join("");
   $("vteam").innerHTML += [...new Set(d.rows.map((r) => r.team).filter(Boolean))].sort().map((t) => `<option>${t}</option>`).join("");
   $("vopp").innerHTML += [...new Set(d.rows.map((r) => r.opp))].sort().map((t) => `<option>${t}</option>`).join("");
   for (const id of ["vmin", "vteam", "vopp"]) $(id).onchange = renderVs;
@@ -494,10 +517,31 @@ function renderSplits() {
   const rows = SP.lines.filter((l) => (spDir === "all" || !l.dir || l.dir === spDir) && (spStr === "all" || what(l) === spStr) && (!team || l.team === team) && (spNight === "all" || on.has(l.team))
     && (spWho === "all" || (spWho === "t") === !l.player));
   for (const [id, k, v] of [["spdir", "d", spDir], ["spnight", "n", spNight], ["spwho", "w", spWho]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
-  $("spkey").innerHTML = `Recent stretch: a scorer's (15+ points a game) or a team's last 5 to 10 quarters, halves or stretches of clutch time against its own before (this season and last${SP.lastSeason ? `, ${esc(SP.lastSeason)}` : ""}). Situations: this season's games, one side against the other. Clutch time: the last five minutes of the 4th or overtime, within 5. Chance: how often luck alone would give a gap this big.`;
-  $("sptab").innerHTML = `<tr><th>Who</th><th>Team</th><th>Split</th><th></th><th>What it is</th><th class="num">Chance</th></tr>` +
-    (rows.map((l) => `<tr><td><b>${esc(l.player || l.team)}</b></td><td>${esc(l.team)}</td><td>${SP_NAME[what(l)] || esc(what(l))}${l.n ? `, last ${l.n}` : ""}</td><td><b>${l.dir === "down" ? "▼" : l.dir === "up" ? "▲" : ""}</b></td><td class="small">${esc(l.text)}${on.has(l.team) ? " · <b>plays tonight</b>" : ""}</td><td class="num">1 in ${Math.max(2, Math.round(1 / l.chance)).toLocaleString()}</td></tr>`).join("")
-      || `<tr><td colspan="6" class="small" style="color:var(--muted)">Nothing fits these filters.</td></tr>`);
+  $("spkey").innerHTML = `Recent stretch: a scorer's (15+ points a game) or a team's last 5 to 10 quarters, halves or stretches of clutch time against its own before (this season and last${SP.lastSeason ? `, ${esc(SP.lastSeason)}` : ""}). Situations: this season's games, one side against the other. Clutch time: the last five minutes of the 4th or overtime, within 5. Chance: how often luck alone would give a gap this big. Green / red: the gap's direction (for a team, PTS ± is its points or, when the split is about its margin, the margin). Hover a row for the sentence; 🏀 plays tonight.`;
+  // 0.202.0 (the user, 11/30: "so much text, I can't find the takeaway … i would lose so much time going over each row and
+  // reading it all"): numbers in columns, the recent stretch (or one side) against before (or the other side), the gap
+  // colored, and the sentence kept as the row's tooltip; Stands out: the five rarest for teams playing tonight (or overall).
+  const nums = (l) => {
+    const pc = (m, a) => (a ? (100 * m) / a : null), W = l.window, B = l.before, N = l.nums, S = l.sides;
+    if (W && B) return { a: `last ${l.n}`, b: `before (${B.now} + ${B.lastSeason} last season)`, ap: W.pts / W.g, bp: B.pts / B.g, afg: pc(W.fgm, W.fga), bfg: pc(B.fgm, B.fga), a3: W.fg3a ? `${W.fg3m}-${W.fg3a}` : "", b3: pc(B.fg3m, B.fg3a), afgx: `${W.fgm}-${W.fga}` };
+    if (N) return { a: `last ${l.n}`, b: `before (${N.before}${N.lastSeason ? ` + ${N.lastSeason} last season` : ""})`, ap: N.pf, bp: N.bPf, am: N.mg, bm: N.bMg };
+    if (S && S[0].w != null) return { a: S[0].label, b: S[1].label, am: S[0].m, bm: S[1].m, arec: `${S[0].w}-${S[0].l}`, brec: `${S[1].w}-${S[1].l}` };
+    if (S) return { a: `${S[0].label} (${S[0].g})`, b: `${S[1].label} (${S[1].g})`, ap: S[0].pts, bp: S[1].pts, afg: pc(S[0].fgm, S[0].fga), bfg: pc(S[1].fgm, S[1].fga) };
+    return null;
+  };
+  const f1 = (x) => (x == null ? "" : Number(x).toFixed(1)), sg1 = (x) => (x == null ? "" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`);
+  const gapCell = (a, b, up) => { if (a == null || b == null) return `<td class="num"></td>`; const d = a - b; return `<td class="num ${Math.abs(d) < 0.05 ? "" : (d > 0) === up ? "hi" : "lo"}">${sg1(d)}</td>`; };
+  const odds = (l) => `1 in ${Math.max(2, Math.round(1 / l.chance)).toLocaleString()}`;
+  const pick = (on.size ? rows.filter((l) => on.has(l.team)) : rows).slice().sort((a, b) => a.chance - b.chance).slice(0, 5);
+  $("spstand").innerHTML = pick.length ? `<div class="stand"><b class="lab">Stands out${on.size ? " tonight" : ""}: the rarest</b><ul>${pick.map((l) => { const x = nums(l) || {};
+    return `<li><b>${esc(l.player || l.team)}</b> ${SP_NAME[what(l)] || esc(what(l))}, ${esc(x.a || "")}: ${x.ap != null ? `${f1(x.ap)} pts (${f1(x.bp)} ${esc((x.b || "").split(" (")[0])})` : x.am != null ? `${sg1(x.am)} a game (${sg1(x.bm)} ${esc((x.b || "").split(" (")[0])})` : ""}${x.afg != null && x.bfg != null ? `, ${f1(x.afg)}% FG (${f1(x.bfg)}%)` : ""}${x.a3 ? `, ${x.a3} 3PT` : ""} · ${odds(l)}</li>`; }).join("")}</ul></div>` : "";
+  $("sptab").innerHTML = `<tr><th>Who</th><th>Team</th><th>Split</th><th></th><th class="gl">Now / this side</th><th class="num">PTS</th><th class="num">FG%</th><th class="num">3PT</th><th class="num">Margin</th><th class="gl">Before / other side</th><th class="num">PTS</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">Margin</th><th class="num gl">PTS ±</th><th class="num">FG ±</th><th class="num">Chance</th></tr>` +
+    (rows.map((l) => { const x = nums(l) || {}, up = l.dir !== "down";
+      return `<tr title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b>${on.has(l.team) ? ` <span class="small" title="plays tonight">🏀</span>` : ""}</td><td>${esc(l.team)}</td><td>${SP_NAME[what(l)] || esc(what(l))}</td><td><b>${l.dir === "down" ? "▼" : l.dir === "up" ? "▲" : ""}</b></td>`
+        + `<td class="gl small">${esc(x.a || "")}${x.arec ? ` · ${x.arec}` : ""}</td><td class="num">${f1(x.ap)}</td><td class="num" title="${esc(x.afgx || "")}">${f1(x.afg)}</td><td class="num">${esc(x.a3 || "")}</td><td class="num">${sg1(x.am)}</td>`
+        + `<td class="gl small">${esc(x.b || "")}${x.brec ? ` · ${x.brec}` : ""}</td><td class="num">${f1(x.bp)}</td><td class="num">${f1(x.bfg)}</td><td class="num">${f1(x.b3)}</td><td class="num">${sg1(x.bm)}</td>`
+        + `${x.ap != null ? gapCell(x.ap, x.bp, true).replace('class="num', 'class="num gl') : x.am != null ? gapCell(x.am, x.bm, true).replace('class="num', 'class="num gl') : `<td class="num gl"></td>`}${gapCell(x.afg, x.bfg, true)}<td class="num">${odds(l)}</td></tr>`; }).join("")
+      || `<tr><td colspan="17" class="small" style="color:var(--muted)">Nothing fits these filters.</td></tr>`);
 }
 // 0.190.0 (the user, 11/28: "There are two checkpoints worth considering"): each date the season is split at, every
 // player before and since; a team checkpoint also its record
@@ -509,13 +553,28 @@ function renderCheckpoints() {
   document.querySelectorAll("#cpdir button").forEach((b) => b.classList.toggle("on", b.dataset.d === cpDir));
   $("cpdir").style.display = c.scope === "team" ? "none" : "";
   const t = c.record;
-  $("cpkey").innerHTML = `${esc(c.detail || "")} ${c.scope === "team" && t ? `<b>${esc(c.team)}</b>: ${t.before.w}-${t.before.l} before (${f1(t.before.pf)}-${f1(t.before.pa)} a game)${t.after.g ? `; ${t.after.w}-${t.after.l} since (${f1(t.after.pf)}-${f1(t.after.pa)})` : `; nothing since yet: the numbers fill in after its next game`}.` : `Players with 15+ points a game before ${esc(c.date.slice(5).replace("-", "/"))} and 3+ games since; marked when the change is drastic and 1 in 20 or rarer by chance.`} Source: ${esc(c.source || "")}.`;
+  $("cpkey").innerHTML = `${esc(c.detail || "")} ${c.scope === "team" && t ? `<b>${esc(c.team)}</b>: ${t.before.w}-${t.before.l} before (${f1(t.before.pf)}-${f1(t.before.pa)} a game)${t.after.g ? `; ${t.after.w}-${t.after.l} since (${f1(t.after.pf)}-${f1(t.after.pa)})` : `; nothing since yet: the numbers fill in after its next game`}.` : `Players with 15+ points a game before ${esc(c.date.slice(5).replace("-", "/"))} and 3+ games since. A <b>bold name</b>: his scoring or shooting change is drastic and 1 in 20 or rarer by chance.`} Green / red: a "since" number beyond his own game-to-game swings. Source: ${esc(c.source || "")}.`;
   const rows = c.players.filter((p) => c.scope === "team" || cpDir === "all" || (p.after.g >= 3 && (cpDir === "down" ? p.after.pts < p.before.pts : p.after.pts > p.before.pts)));
   const order = c.scope === "team" ? rows : cpDir === "up" ? [...rows].reverse() : rows;
-  $("cptab").innerHTML = `<tr><th>Player</th>${c.scope === "team" ? "" : "<th>Team</th>"}<th class="num">G</th><th class="num">MIN</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">G since</th><th class="num">MIN</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">PTS ±</th></tr>`
-    + (order.map((p) => { const b = p.before, a = p.after, d = a.g && b.g ? a.pts - b.pts : null;
-      return `<tr><td>${p.big ? "<b>" : ""}${esc(p.name)}${p.big ? "</b>" : ""}</td>${c.scope === "team" ? "" : `<td>${esc(p.team)}</td>`}<td class="num">${b.g || ""}</td><td class="num">${f1(b.min)}</td><td class="num">${f1(b.pts)}</td><td class="num">${f1(b.reb)}</td><td class="num">${f1(b.ast)}</td><td class="num">${pc(b.fg)}</td><td class="num">${pc(b.fg3)}</td>`
-        + `<td class="num">${a.g || "—"}</td><td class="num">${f1(a.min)}</td><td class="num">${f1(a.pts)}</td><td class="num">${f1(a.reb)}</td><td class="num">${f1(a.ast)}</td><td class="num">${pc(a.fg)}</td><td class="num">${pc(a.fg3)}</td><td class="num">${d == null ? "" : `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`}</td></tr>`; }).join("")
+  // 0.202.0 (the user, 11/30: "show me the outlier or disparate data between the two points. it's all black text. who is
+  // overly outperforming or underperforming? … all the checkpoint tables"): every "since" number is green or red when the
+  // change is beyond his own game-to-game swings (Welch's t 2+ for minutes, points, rebounds, assists; 2 standard errors for
+  // FG% and 3P% on 15+ shots a side), and Stands out lists the biggest, weighted by his minutes.
+  const FL = { min: 3, pts: 4, reb: 2, ast: 1.5 };
+  // (3+ games on each side: two games since is too few to call anything)
+  const tOf = (p, k) => { const b = p.before, a = p.after; if (a.g < 3 || b.g < 3 || b[k] == null || a[k] == null) return 0; return tDiff({ m: a[k], s: a.sd?.[k], n: a.g }, { m: b[k], s: b.sd?.[k], n: b.g }, FL[k]); };
+  const zRate = (x, y, n) => { if (!x || !y || x[1] < 15 || y[1] < 15 || n < 3) return 0; const p1 = x[0] / x[1], p2 = y[0] / y[1], q = (x[0] + y[0]) / (x[1] + y[1]); const se = Math.sqrt(q * (1 - q) * (1 / x[1] + 1 / y[1])); return se ? (p1 - p2) / se : 0; };
+  const mark = (z) => (z >= 2 ? "hi" : z <= -2 ? "lo" : "");
+  const zs = (p) => ({ min: tOf(p, "min"), pts: tOf(p, "pts"), reb: tOf(p, "reb"), ast: tOf(p, "ast"), fg: zRate(p.after.fg, p.before.fg, p.after.g), fg3: zRate(p.after.fg3, p.before.fg3, p.after.g) });
+  const WORDS = { min: "minutes", pts: "points", reb: "rebounds", ast: "assists", fg: "FG%", fg3: "3P%" };
+  const stand = c.players.flatMap((p) => { const Z = zs(p), share = Math.min(1, Math.max(p.before.min || 0, p.after.min || 0) / 30); return Object.entries(Z).filter(([, z]) => Math.abs(z) >= 2).map(([k, z]) => ({ p, k, z, w: Math.abs(z) * share })); })
+    .sort((x, y) => y.w - x.w).filter((o, i, A) => A.findIndex((q) => q.p === o.p) === i).slice(0, 6);
+  const val = (p, side, k) => (k === "fg" || k === "fg3" ? pc(p[side][k]) : f1(p[side][k]));
+  $("cpstand").innerHTML = stand.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${stand.map(({ p, k, z }) => `<li><b>${esc(p.name)}</b>${c.scope === "team" ? "" : ` (${esc(p.team)})`}: ${val(p, "after", k)} ${WORDS[k]}${k === "fg" || k === "fg3" ? "" : " a game"} since (${p.after.g} games), ${val(p, "before", k)} before (${p.before.g}) <span class="${z > 0 ? "hi" : "lo"}">${z > 0 ? "▲" : "▼"}</span></li>`).join("")}</ul></div>` : "";
+  $("cptab").innerHTML = `<tr><th>Player</th>${c.scope === "team" ? "" : "<th>Team</th>"}<th class="num gl">G</th><th class="num">MIN</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FG%</th><th class="num">3P%</th><th class="num gl">G since</th><th class="num">MIN</th><th class="num">PTS</th><th class="num">REB</th><th class="num">AST</th><th class="num">FG%</th><th class="num">3P%</th><th class="num gl">PTS ±</th></tr>`
+    + (order.map((p) => { const b = p.before, a = p.after, d = a.g && b.g ? a.pts - b.pts : null, Z = zs(p);
+      return `<tr><td>${p.big ? "<b>" : ""}${esc(p.name)}${p.big ? "</b>" : ""}</td>${c.scope === "team" ? "" : `<td>${esc(p.team)}</td>`}<td class="num gl">${b.g || ""}</td><td class="num">${f1(b.min)}</td><td class="num">${f1(b.pts)}</td><td class="num">${f1(b.reb)}</td><td class="num">${f1(b.ast)}</td><td class="num">${pc(b.fg)}</td><td class="num">${pc(b.fg3)}</td>`
+        + `<td class="num gl">${a.g || "—"}</td><td class="num ${mark(Z.min)}">${f1(a.min)}</td><td class="num ${mark(Z.pts)}">${f1(a.pts)}</td><td class="num ${mark(Z.reb)}">${f1(a.reb)}</td><td class="num ${mark(Z.ast)}">${f1(a.ast)}</td><td class="num ${mark(Z.fg)}">${pc(a.fg)}</td><td class="num ${mark(Z.fg3)}">${pc(a.fg3)}</td><td class="num gl ${mark(Z.pts)}">${d == null ? "" : `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`}</td></tr>`; }).join("")
       || `<tr><td colspan="17" class="small" style="color:var(--muted)">Nobody fits yet.</td></tr>`);
 }
 fetch("data/checkpoints.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
@@ -530,7 +589,7 @@ fetch("data/checkpoints.json", { cache: "no-store" }).then((r) => (r.ok ? r.json
 fetch("data/prep.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   const L = d && Array.isArray(d.starts) ? d.starts : null;
   if (!L || !L.length) { $("sttab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
-  const mdy = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}/${x.slice(2, 4)}` : "never (since 1993-94)");
+  const mdy = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}/${x.slice(2, 4)}` : "never");   // 0.202.0: every active player came in after 1993-94
   $("sttab").innerHTML = `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Starts</th><th>Since</th><th>Last off the bench</th></tr>`
     + L.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${x.run.toLocaleString("en-US")}</td><td>${mdy(x.from)}</td><td>${mdy(x.lastBench)}</td></tr>`).join("");
 }).catch(() => { $("stkey").textContent = "Couldn't read the starts list."; });
@@ -541,12 +600,19 @@ fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
   const md = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}` : "");
   const sg = (x) => (x == null ? "" : x >= 0 ? `+${x.toFixed(1)}` : `−${(-x).toFixed(1)}`);
   const side = (t) => (t && t.g ? `${t.w}-${t.l}${t.net != null ? ` <span class="small">(${sg(t.net)} net)</span>` : ""}` : "—");
-  const nums = (p) => (p && p.g ? `${p.pts} / ${p.reb} / ${p.ast} <span class="small">in ${p.min} min</span>` : "—");
-  $("abtab").innerHTML = `<tr><th>Player</th><th>Team</th><th>Out now</th><th class="num">Missed</th><th>Team with him</th><th>Without him</th><th>His pts / reb / ast</th><th>Back</th></tr>`
-    + L.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.team)}</td>`
-      + `<td>${x.current ? `${x.current.n} straight since ${md(x.current.from)}<div class="small">${esc(x.current.reason)}</div>` : "—"}</td>`
-      + `<td class="num">${x.missed} of ${x.teamGames}</td><td>${side(x.with)}</td><td>${side(x.without)}</td><td>${nums(x.player)}</td>`
-      + `<td>${x.back ? `${md(x.back.on)} after ${x.back.n}<div class="small">since: ${x.back.since.pts} pts in ${x.back.since.min} min (${x.back.since.g} g); before: ${x.back.before.g ? `${x.back.before.pts} in ${x.back.before.min}` : "none this season"}</div>` : "—"}</td></tr>`).join("");
+  // 0.202.0 (the user, 11/30: "I want to know team records, teammates who are better or worse between the two timeframes,
+  // and team rankings for stats if there is an improvement or dropoff. the his pts/reb/ast column doesn't matter"): his own
+  // line is gone; the team's offense, defense and net rating rank (among the 30) with him and without him, colored when it
+  // moves 5+ places; and the teammates who moved most with him out, each beyond his own swings
+  const ord = (n) => (n == null ? "" : n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"));
+  const rk = (a, b, k) => { const x = a?.rank?.[k], y = b?.rank?.[k]; if (x == null || y == null) return "<td></td>"; const d = x - y, cls = d >= 5 ? "hi" : d <= -5 ? "lo" : ""; return `<td class="num"><span class="${cls}">${ord(x)} → ${ord(y)}</span></td>`; };
+  const W = { pts: "pts", reb: "reb", ast: "ast", min: "min" };
+  const mates = (l, cls) => (l || []).map((m) => `<span class="${cls}" title="${m.without} without him (${m.g[0]} g), ${m.with} with him (${m.g[1]} g)">${esc(d.names?.[m.id] || m.name || m.id)} ${m.d > 0 ? "+" : "−"}${Math.abs(m.d).toFixed(1)} ${W[m.k]}</span>`).join("<br>");
+  $("abtab").innerHTML = `<tr><th>Player</th><th>Team</th><th>Status</th><th class="num">Missed</th><th class="gl">Team with him</th><th>Without him</th><th class="num gl" title="offensive rating rank among the 30 teams: with him → without">Off. rank</th><th class="num" title="defensive rating rank">Def. rank</th><th class="num" title="net rating rank">Net rank</th><th class="gl">Better without him</th><th>Worse without him</th></tr>`
+    + L.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.team)}</td>`
+      + `<td>${x.current ? `Out ${x.current.n} straight since ${md(x.current.from)}<div class="small">${esc(x.current.reason)}</div>` : x.back ? `Back ${md(x.back.on)} after ${x.back.n}<div class="small">${x.back.team?.g ? `${x.back.team.w}-${x.back.team.l} since` : ""}</div>` : ""}</td>`
+      + `<td class="num">${x.missed} of ${x.teamGames}</td><td class="gl">${side(x.with)}</td><td>${side(x.without)}</td>${rk(x.with, x.without, "off").replace('class="num"', 'class="num gl"')}${rk(x.with, x.without, "def")}${rk(x.with, x.without, "net")}`
+      + `<td class="gl small">${mates(x.mates?.up, "hi")}</td><td class="small">${mates(x.mates?.down, "lo")}</td></tr>`).join("");
 }).catch(() => { $("abkey").textContent = "Couldn't read the absences list."; });
 // 0.199.0 (the user, 11/30: "I don't want to fix any of these to one number or one player")
 fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
@@ -554,7 +620,28 @@ fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
   const NAMES = { zero: "Runs without a stat", usage: "Usage moves", markrec: "Team record at his marks", winloss: "Wins and losses", q4bench: "Fourth quarters on the bench", minutes: "Minutes runs", astto: "Assists to turnovers", teamlead: "Team leaders", since: "League leaders since a date" };
   const keys = Object.keys(d.lines).filter((k) => NAMES[k]);
   $("cosel").innerHTML = keys.map((k) => `<option value="${k}">${NAMES[k]} (${d.lines[k].length})</option>`).join("");
-  const show = () => { const L = d.lines[$("cosel").value] || []; $("cotab").innerHTML = L.length ? `<tr><th>Team</th><th>Line</th></tr>` + L.map((x) => `<tr><td>${esc(x.team)}</td><td>${esc(x.text)}</td></tr>`).join("") : `<tr><td class="small" style="color:var(--muted)">None today.</td></tr>`; };
+  // 0.202.0 (the user, 11/30: "this is too much text. i think numbers would work better, probably with some columns"): each
+  // tracker as its own columns; the sentence stays as the row's tooltip
+  const md = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}` : ""), odds = (x) => (x.chance ? `1 in ${Math.max(2, Math.round(1 / x.chance)).toLocaleString()}` : ""), sg = (x) => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}`);
+  const ZW = { fta: "free throw attempts", fg3a: "3-point attempts", blk: "blocks", stl: "steals", ast: "assists", reb: "rebounds", tov: "turnovers" };
+  const COLS = {
+    zero: [["A run of", (c) => `${c.good ? "" : "no "}${c.good ? "no turnovers" : ZW[c.stat] || c.stat}`], ["Games", (c) => `${c.games}${c.whole ? " (all season)" : ""}`, 1], ["Minutes", (c) => c.minutes, 1], ["His rate / 36", (c) => c.per36, 1], ["Chance", (c, x) => (c.season ? `most in the league${c.next ? `; next ${esc(c.next)} ${c.nextMin}` : ""}` : odds(x)), 1]],
+    usage: [["Last", (c) => `${c.games} games`, 1], ["Since", (c) => md(c.since), 1], ["Usage", (c) => `${c.usg}%`, 1], ["Before", (c) => `${c.before}%`, 1], ["Change", (c) => `<span class="${c.usg > c.before ? "hi" : "lo"}">${sg(c.usg - c.before)}</span>`, 1], ["Min now", (c) => c.mpg, 1], ["Min before", (c) => c.mpgBefore, 1], ["Chance", (c, x) => odds(x), 1]],
+    markrec: [["When he has", (c) => esc(c.mark)], ["Team", (c) => c.hit, 1], ["When he doesn't", (c) => c.miss, 1], ["Chance", (c, x) => odds(x), 1]],
+    winloss: [["PTS in wins", (c) => c.wPts, 1], ["FG%", (c) => c.wFg, 1], ["G", (c) => c.wG, 1], ["PTS in losses", (c) => c.lPts, 1], ["FG%", (c) => c.lFg, 1], ["G", (c) => c.lG, 1], ["Gap", (c) => `<span class="${c.gap > 0 ? "hi" : "lo"}">${sg(c.gap)}</span>`, 1]],
+    q4bench: [["Sat the 4th", (c) => c.sat, 1], ["Of close games", (c) => c.of, 1], ["Chance", (c, x) => odds(x), 1]],
+    minutes: [["Minutes", (c) => `${c.level}+`, 1], ["Straight games", (c) => c.games, 1], ["Next longest", (c) => (c.next ? `${esc(c.next)}, ${c.nextGames}` : "")]],
+    astto: [["Last", (c) => `${c.games} games`, 1], ["AST", (c) => c.ast, 1], ["TOV", (c) => c.tov, 1], ["Ratio", (c) => `${c.ratio} to 1`, 1]],
+    teamlead: [["Leads his team in (a game)", (c) => esc(c.leads)], ["Others in the league", (c) => c.others, 1]],
+    since: [["Leads in", (c) => `${c.stat}${c.mode === "tot" ? " (total)" : " a game"}`], ["Since", (c) => md(c.from), 1], ["His", (c) => c.value, 1], ["Games", (c) => c.games, 1], ["Next", (c) => (c.next ? `${esc(c.next)}, ${c.nextValue}` : "")]],
+  };
+  const show = () => {
+    const k = $("cosel").value, L = d.lines[k] || [], C = COLS[k];
+    if (!L.length) { $("cotab").innerHTML = `<tr><td class="small" style="color:var(--muted)">None today.</td></tr>`; return; }
+    $("cotab").innerHTML = C && L.every((x) => x.cols)
+      ? `<tr><th>Player</th><th>Team</th>${C.map(([h, , n]) => `<th${n ? ' class="num"' : ""}>${h}</th>`).join("")}</tr>` + L.map((x) => `<tr title="${esc(x.text)}"><td><b>${esc(x.player || "")}</b></td><td>${esc(x.team)}</td>${C.map(([, f, n]) => `<td${n ? ' class="num"' : ""}>${f(x.cols, x) ?? ""}</td>`).join("")}</tr>`).join("")
+      : `<tr><th>Team</th><th>Line</th></tr>` + L.map((x) => `<tr><td>${esc(x.team)}</td><td>${esc(x.text)}</td></tr>`).join("");
+  };
   $("cosel").addEventListener("change", show); show();
   const U = Array.isArray(d.usage) ? d.usage : [];
   const um = U.length ? U.reduce((a, x) => a + x.usg, 0) / U.length : 0, umin = U.length ? U.reduce((a, x) => a + x.mpg, 0) / U.length : 0;

@@ -4926,11 +4926,15 @@ await bridgeChecks(ok, root);
     const histB = { columns: ["date", "home", "away", "homeScore", "awayScore", "type"], games: [["2025-11-14", "MMM", "AAA", 147, 134, 2], ["2025-11-20", "AAA", "MMM", 120, 110, 2]] };
     const mB = TGR4({ deep: deepB, history: histB, rows: [], printed: prB }).AAA.marks.allowed;
     const sit = fs.readFileSync(path.join(root, "docs", "situations.html"), "utf8"), stn = fs.readFileSync(path.join(root, "docs", "standings.html"), "utf8");
+    // 0.202.0: matchups.html is a third copy (data-view="matchups"), kept in step the same way
+    const mtc = fs.readFileSync(path.join(root, "docs", "matchups.html"), "utf8");
     const same = stn.replace('<body data-view="standings">', '<body data-view="situations">').replace("<title>NBA Command Center · Standings</title>", "<title>NBA Command Center · Team situations</title>")
-      .replace('<a href="situations.html">Team situations</a><a class="on" href="standings.html">Standings</a>', '<a class="on" href="situations.html">Team situations</a><a href="standings.html">Standings</a>') === sit;
+      .replace('<a href="situations.html">Team situations</a><a class="on" href="standings.html">Standings</a>', '<a class="on" href="situations.html">Team situations</a><a href="standings.html">Standings</a>') === sit
+      && mtc.replace('<body data-view="matchups">', '<body data-view="situations">').replace("<title>NBA Command Center · Tonight's matchups</title>", "<title>NBA Command Center · Team situations</title>")
+      .replace('<a class="on" href="matchups.html">Tonight\'s matchups</a><a href="situations.html">Team situations</a>', '<a href="matchups.html">Tonight\'s matchups</a><a class="on" href="situations.html">Team situations</a>') === sit;
     const pagesH = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")), navOk = pagesH.every((f) => /href="standings\.html"[^>]*>Standings<\/a>/.test(fs.readFileSync(path.join(root, "docs", f), "utf8")));
     const tr2 = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), ldr = fs.readFileSync(path.join(root, "docs", "leaders.html"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
-    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 15   /* 14 until 0.176.0 added player.html */
+    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 16   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html */
       && /body\[data-view="situations"\] \.v-standings, body\[data-view="standings"\] \.v-situations \{ display: none; \}/.test(sit) && sit.indexOf('<div class="v-standings">') < sit.indexOf("<h2>All teams</h2>") && sit.indexOf("Most unusual records") < sit.indexOf('<div class="v-standings">')
       && /id="sgroup"/.test(tr2) && /sgroup !== "off" && !cat/.test(tr2) && /data-g="player"/.test(tr2) && /const PER = 25/.test(nat) && /id="ppager"/.test(nat) && ldr.indexOf("<h2>50-40-90 watch</h2>") < ldr.indexOf('<details id="shootbox"') && !/<h2>Shooting lines/.test(ldr)
       && /"standings\.html#rest"/.test(idx) && /"standings\.html#standings"/.test(idx),
@@ -7281,17 +7285,19 @@ await bridgeChecks(ok, root);
   const prow = (pts) => [0, 1, 32, pts, 10, 20, 2, 6, 3, 4, 5, 6, 3, 1, 0, 1, 4, 2, 0];
   const box = [40, 88, 12, 34, 16, 20, 10, 34, 25, 8, 5, 13, 19];
   const day = (i) => `2026-11-${String(i).padStart(2, "0")}`;
-  // Curry: 4 games at 28, out 3 (on the report: Right Oblique Tear), back last night with 24; the Warriors lose the 3 without him
+  // Curry: 4 games at 28, out 5 (on the report: Right Oblique Tear), back last night with 24; the Warriors lose the 5 without him
+  // (0.202.0: a return is listed from an absence of 5+; it was 3)
   const rows = [], reports = {};
-  for (let i = 1; i <= 8; i++) {
-    const out = i >= 5 && i <= 7, back = i === 8;
-    rows.push({ id: `g${i}`, d: day(i), h: "GSW", a: "XXX", hs: out ? 100 : 115, as: out ? 110 : 105, hb: box, ab: box, pl: out ? { mate: prow(20) } : { sc: prow(back ? 24 : 28), mate: prow(15) } });
+  for (let i = 1; i <= 10; i++) {
+    const out = i >= 5 && i <= 9, back = i === 10;
+    rows.push({ id: `g${i}`, d: day(i), h: "GSW", a: "XXX", hs: out ? 100 : 115, as: out ? 110 : 105, hb: box, ab: box, pl: out ? { mate: prow(24) } : { sc: prow(back ? 24 : 28), mate: prow(15) } });
     if (out) reports[day(i)] = [{ team: "GSW", name: "Stephen Curry", status: "Out", reason: "Injury/Illness - Right Oblique Tear" }];
   }
-  const ab = absenceData({ rows, names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(9), since: day(8) });
+  const ab = absenceData({ rows, names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(11), since: day(10) });
   const p = ab.players.find((x) => x.name === "Stephen Curry");
-  ok(p && p.missed === 3 && !p.current && p.with.w === 5 && p.without.l === 3 && p.back?.n === 3 && p.back.reason === "Right Oblique Tear"
-    && ab.last[0]?.text === "Stephen Curry returned from a 3-game absence (Right Oblique Tear): 24 points (10-for-20) in 32 minutes vs XXX. The Warriors went 0-3 (−10.0 a game, −10.0 net rating) without him",
+  ok(p && p.missed === 5 && !p.current && p.with.w === 5 && p.without.l === 5 && p.back?.n === 5 && p.back.reason === "Right Oblique Tear"
+    && p.mates.up.some((m) => m.name === "Mate" && m.k === "pts" && m.d === 9) && p.with.rank && p.without.rank
+    && ab.last[0]?.text === "Stephen Curry returned from a 5-game absence (Right Oblique Tear): 24 points (10-for-20) in 32 minutes vs XXX. The Warriors went 0-5 (−10.0 a game, −10.0 net rating) without him",
     "absences (0.196.0; the user, 11/29: Curry, Morant, Wilson, Haliburton): games missed with the report's reason, the team with and without him, and a return line", JSON.stringify({ p, last: ab.last }));
   // still out: the current run, and no since-return line while he's out
   const ab2 = absenceData({ rows: rows.slice(0, 7), names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(8), since: day(7) });
@@ -7459,6 +7465,35 @@ await bridgeChecks(ok, root);
   const x = ww.withWithout(file, "b");
   ok(x.team.line.with.gp === 2 && x.team.line.without.gp === 1 && x.team.line.without.pts === 13 && Math.abs(x.players.find((p) => p.id === "a").with.sd.pts - Math.SQRT1_2) < 1e-9,
     "with / without (0.201.0): the team's own line with and without him, and each teammate's game-to-game spread", JSON.stringify(x.team.line));
+}
+
+// ---------- 0.202.0: the tables made readable (pages, columns, colors, grouped menus) ----------
+{
+  const page = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8");
+  const tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8"), tr = page("trends.html");
+  ok(/const PAGE = 25;/.test(tj) && /data-nopage/.test(tj) && /Show all/.test(tj),
+    "pages (0.202.0; the user, 11/30: \"filter needs to be truncated. use pages to view list\"): any table over 25 rows shows 25 at a time with a pager, Show all to see every row");
+  ok(/<th class="num">Run<\/th><th class="num">Since<\/th><th class="num">This season<\/th><th class="num">Rank<\/th>/.test(tr) && !/<th class="num">His games this season<\/th>/.test(tr) && /id="ststand"/.test(tr),
+    "active streaks (0.202.0; the user: \"you see the duplication in the Games column and the His games this season column\"): one Run column, a rank among active runs of the kind, and the longest of each kind on top");
+  ok(/\["ast30", "30\+ assists"[^\n]*"o"\],\n  \["fg3m15"/.test(tr) && tr.indexOf('["ast30"') < tr.indexOf('["held110"'),
+    "team streaks (0.202.0; the user: \"I can't tell if the 4th column with 30+ assists is offense or defensive\"): the offense columns sit under the offense header");
+  ok(/Array\.from\(\{ length: longest - 9 \}, \(_, i\) => i \+ 10\)/.test(tr) && !/never \(since 1993-94\)/.test(tr),
+    "against one team (0.202.0; \"why not display each number? and we don't need anything less than 10\"): every length from 10; straight starts say \"never\"");
+  ok(/id="spstand"/.test(tr) && /<th class="gl">Now \/ this side<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cpstand"/.test(tr) && /Better without him/.test(tr) && !/His pts \/ reb \/ ast/.test(tr),
+    "splits, more trackers, checkpoints, absences (0.202.0): numbers in columns, changes colored against his own swings, Stands out on top; absences show the team's ranks and teammates, not his own line");
+  const nat = page("national.html");
+  ok(/id="ppg"><option value="0">any<\/option><option value="9" selected>9\+/.test(nat) && /Clear changes only/.test(nat) && /FA \(no team now\)/.test(nat) && /hasn't played a national game yet/.test(nat),
+    "national TV (0.202.0; \"i don't think we need to display any players averaging less than 9 points per game. and why is podziemski listed?\"): a 9+ ppg floor and clear changes by default, every team in the list, dividers between stats");
+  ok(/body\[data-view="matchups"\] \.v-standings, body\[data-view="matchups"\] \.v-unusual/.test(page("matchups.html")) && /\["Tonight's matchups: team records by situation", "matchups\.html"/.test(nav) && /\["Players: hot and cold"/.test(nav) && /<span class="grp-lab">Players<\/span>/.test(page("defenses.html")),
+    "navigation (0.202.0; \"split it into its own page\"; \"group similar categories with each other\"): tonight's matchups on its own page; menu entries say who they are about; the vs-top tabs grouped Teams / Players");
+  const C = await import("../src/situations/concepts.js");
+  const IXT = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
+  const pl = (o) => { const r = Array(19).fill(0); for (const [k, v] of Object.entries(o)) r[IXT[k]] = v; return r; };
+  const rows = Array.from({ length: 40 }, (_, i) => { const d = new Date(Date.UTC(2026, 9, 21 + i)).toISOString().slice(0, 10), late = i >= 30;
+    return { id: `s${i}`, d, h: "AAA", a: "BBB", hs: 110, as: 100, pl: { a: pl({ min: 30, pts: 20, reb: 5 }), b: pl({ min: 30, pts: late ? 30 : 10, reb: late ? 12 : 3 }), c: pl({ side: 1, min: 30, pts: 25, reb: 8 }) } }; });
+  const L = C.sinceLeaderLines({ rows, names: { a: "A", b: "B", c: "C" }, today: "2026-11-30" });
+  ok(L.some((l) => l.cols.mode === "avg" && l.player === "B") && L.some((l) => l.cols.mode === "tot" && l.player === "B" && /leads the league in total /.test(l.text)),
+    "leaders since a date (0.202.0; \"you may have to incorporate league leaders with totals as well\"): a game and in total", JSON.stringify(L.map((l) => l.text)));
 }
 
 const snapDir = path.join(root, "tests", "expected");

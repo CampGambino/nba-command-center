@@ -80,7 +80,9 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       if (!ptsBig && !fgBig) return;
       const chance = Math.min(ptsBig ? gapChance(a.map((x) => x.pts), b.map((x) => x.pts), 4) : 1, fgBig ? rateChance(fa[0], fa[1], fb[0], fb[1]) : 1);
       if (chance > SIT.p) return;
-      cands.push({ cut, chance, small: Math.min(a.length, b.length) < SIT.minSide, text: `${name} ${sayA}: ${r1(pa)} points a game on ${pct(fa[0], fa[1])} shooting (${a.length} games); ${sayB}: ${r1(pb)} on ${pct(fb[0], fb[1])} (${b.length})` });
+      // 0.202.0: both sides as numbers too, for the Splits table's columns
+      const side = (l, f, label) => ({ label, g: l.length, pts: r1(mean(l.map((x) => x.pts))), fgm: f[0], fga: f[1] });
+      cands.push({ cut, chance, small: Math.min(a.length, b.length) < SIT.minSide, sides: [side(a, fa, sayA), side(b, fb, sayB)], text: `${name} ${sayA}: ${r1(pa)} points a game on ${pct(fa[0], fa[1])} shooting (${a.length} games); ${sayB}: ${r1(pb)} on ${pct(fb[0], fb[1])} (${b.length})` });
     };
     for (const [cut, a, b, sayA, sayB] of CUTS) judge(cut, list.filter(a), list.filter(b), sayA, sayB, cut === "b2b" ? SIT.minB2B : SIT.minSide);
     // without a teammate: one of his team's scorers (15+ a game) out of a game he played, for the same team
@@ -101,7 +103,7 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
     const best = cands.sort((a, b) => a.chance - b.chance)[0];
     // three games a side (back-to-backs, a teammate out) is a small sample: ranked a little lower
     const score = 2.8 + Math.min(0.8, -Math.log10(best.chance) / 3) + Math.min(0.6, (ppg - SIT.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (best.small ? 0.3 : 0);
-    out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${best.cut}`, text: best.text, score: Math.round(score * 100) / 100, cut: best.cut.split("|")[0], chance: Number(best.chance.toPrecision(2)), rare: best.chance <= 0.001 });
+    out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${best.cut}`, text: best.text, score: Math.round(score * 100) / 100, cut: best.cut.split("|")[0], chance: Number(best.chance.toPrecision(2)), sides: best.sides, rare: best.chance <= 0.001 });
   }
   // teams: margin a game
   const T = {};
@@ -117,12 +119,13 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       const chance = gapChance(a.map((x) => x.m), b.map((x) => x.m), 8);
       if (chance > SIT.p) continue;
       const wl = (l) => `${l.filter((x) => x.m > 0).length}-${l.filter((x) => x.m < 0).length}`, sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
-      cands.push({ cut, chance, text: `${t} ${sayT[cut][0]}: ${wl(a)}, ${sg(ma)} a game; ${sayT[cut][1]}: ${wl(b)}, ${sg(mb)}` });
+      const tside = (l, label) => ({ label, g: l.length, w: l.filter((x) => x.m > 0).length, l: l.filter((x) => x.m < 0).length, m: r1(mean(l.map((x) => x.m))) });
+      cands.push({ cut, chance, sides: [tside(a, sayT[cut][0]), tside(b, sayT[cut][1])], text: `${t} ${sayT[cut][0]}: ${wl(a)}, ${sg(ma)} a game; ${sayT[cut][1]}: ${wl(b)}, ${sg(mb)}` });
     }
     if (!cands.length) continue;
     const best = cands.sort((a, b) => a.chance - b.chance)[0];
     const score = 2.8 + Math.min(0.8, -Math.log10(best.chance) / 3) + Math.min(0.5, Math.max(0, wp - 0.4)) + (playing.has(t) ? 0.2 : 0);
-    out.push({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${best.cut}`, text: best.text, score: Math.round(score * 100) / 100, cut: best.cut, chance: Number(best.chance.toPrecision(2)), teamLine: true, rare: best.chance <= 0.001 });
+    out.push({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${best.cut}`, text: best.text, score: Math.round(score * 100) / 100, cut: best.cut, chance: Number(best.chance.toPrecision(2)), sides: best.sides, teamLine: true, rare: best.chance <= 0.001 });
   }
   return out.sort((a, b) => b.score - a.score);
 }

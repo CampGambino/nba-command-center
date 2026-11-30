@@ -24,7 +24,10 @@ import { md, nick } from "../text.js";
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
 // team box (hb/ab): fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf
 const BX = { fga: 1, fta: 5, oreb: 6, tov: 11 };
-export const ABSENCE = { ppg: 12, careerPpg: 15, star: 0.5, gp: 3, run: 3, total: 5, returnWindow: 10, sinceMin: 2, sinceMax: 6, beforeMin: 3 };
+// 0.202.0 (the user, 11/30, of Jalen Johnson and Grayson Allen: "he played a bunch, missed 3 games, then returned to the
+// lineup … is any of this information on this tab valuable?"): listed while out now (RUN+ in a row) or back within the team's
+// last BACK_WINDOW games from an absence of BACK_RUN+; a few games missed and long since back is no longer a row.
+export const ABSENCE = { ppg: 12, careerPpg: 15, star: 0.5, gp: 3, run: 3, backRun: 5, returnWindow: 10, sinceMin: 2, sinceMax: 6, beforeMin: 3, mateFloor: { pts: 4, reb: 2, ast: 1.5, min: 3 } };
 const r1 = (x) => Math.round(x * 10) / 10;
 const sgn = (x) => (x >= 0 ? `+${x.toFixed(1)}` : `−${(-x).toFixed(1)}`);
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -46,6 +49,31 @@ function playerSide(gs) {
   return { g: n, min: r1(s("min") / n), pts: r1(s("pts") / n), reb: r1(s("reb") / n), ast: r1(s("ast") / n), fg: [s("fgm"), s("fga")], fg3: [s("fg3m"), s("fg3a")] };
 }
 const fgPct = (x) => (x?.fg?.[1] ? `${((100 * x.fg[0]) / x.fg[1]).toFixed(1)}%` : null);
+
+/** Teammates' points, rebounds, assists and minutes with him and without him, in his stint: the biggest moves each way. */
+function mateMoves(mine, team, id, names = {}) {
+  const F = ABSENCE.mateFloor, stat = Object.keys(F);
+  const by = {};
+  for (const x of mine) for (const [m, r] of Object.entries(x.g.pl)) {
+    if (m === id || (r[0] === 0 ? x.g.h : x.g.a) !== team || !(r[IX.min] > 0)) continue;
+    ((by[m] ??= { w: [], o: [] })[x.played ? "w" : "o"]).push(Object.fromEntries(stat.map((k) => [k, r[IX[k]] || 0])));
+  }
+  const ms = (a, k) => { const n = a.length, m = a.reduce((q, v) => q + v[k], 0) / n; return { m, s: n > 1 ? Math.sqrt(a.reduce((q, v) => q + (v[k] - m) ** 2, 0) / (n - 1)) : 0, n }; };
+  const out = [];
+  for (const [m, { w, o }] of Object.entries(by)) {
+    if (w.length < 2 || o.length < 2) continue;
+    const share = Math.min(1, Math.max(ms(w, "min").m, ms(o, "min").m) / 30);
+    for (const k of stat) {
+      const A = ms(o, k), B = ms(w, k), d = A.m - B.m;
+      if (Math.abs(d) < F[k] / 2) continue;
+      const t = d / Math.sqrt(Math.max(A.s, F[k]) ** 2 / A.n + Math.max(B.s, F[k]) ** 2 / B.n);
+      // minutes say who took his; points, rebounds and assists say who played better or worse: those come first
+      if (Math.abs(t) >= 2) out.push({ id: m, name: names[m] || m, k, without: r1(A.m), with: r1(B.m), d: r1(d), t: Math.round(t * 10) / 10, w: Math.abs(t) * share * (k === "min" ? 0.5 : 1), g: [o.length, w.length] });
+    }
+  }
+  const best = (pos) => out.filter((x) => (x.d > 0) === pos).sort((a, b) => b.w - a.w).filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i).slice(0, 2).map(({ w, ...x }) => x);
+  return { up: best(true), down: best(false) };
+}
 
 export function absenceData({ rows = [], names = {}, reports = {}, careers = {}, stars = {}, today = null, since = null } = {}) {
   const games = [...rows].filter((g) => g.pl && g.hs != null && !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d) || String(a.id).localeCompare(String(b.id)));
@@ -93,10 +121,10 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       const last = mine[mine.length - 1], current = last && !last.played ? runs[runs.length - 1] : null;
       const missed = mine.length - gp.length;
       // the last run of RUN+ that he has come back from, within the window of team games
-      const backFrom = [...runs].reverse().find((r) => r !== current && r.n >= ABSENCE.run);
+      const backFrom = [...runs].reverse().find((r) => r !== current && r.n >= ABSENCE.backRun);
       const backIdx = backFrom ? mine.findIndex((x) => x.d > backFrom.to && x.played) : -1;
       const recent = backIdx >= 0 && mine.length - backIdx <= ABSENCE.returnWindow;
-      if (!((current && current.n >= ABSENCE.run) || missed >= ABSENCE.total || recent)) continue;
+      if (!((current && current.n >= ABSENCE.run) || recent)) continue;
       const withG = mine.filter((x) => x.played), without = mine.filter((x) => !x.played);
       // the reason the report printed on the last night of the run ("Left Hamstring Strain"; the status when it gave none)
       const reasonOf = (r) => (r?.reasons.length ? r.reasons[r.reasons.length - 1] : "not on the injury report");
@@ -106,6 +134,8 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
         runs: runs.map((r) => ({ from: r.from, to: r.to, n: r.n, reason: reasonOf(r) })),
         player: playerSide(gp.map((x) => x.ln)),
         with: teamSide(withG), without: teamSide(without),
+        // 0.202.0: the teammates who moved most with him out (each against his own swings, weighted by minutes)
+        mates: mateMoves(mine, team, id, names),
       };
       if (backFrom && backIdx >= 0) {
         const before = mine.slice(0, mine.findIndex((x) => x.d >= backFrom.from)).filter((x) => x.played).map((x) => x.ln);
@@ -116,6 +146,15 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     }
   }
   players.sort((a, b) => (b.current?.n || 0) - (a.current?.n || 0) || b.missed - a.missed);
+  // 0.202.0 (the user: "team rankings for stats if there is an improvement or dropoff"): where the team's offense, defense
+  // and net rating with him and without him would rank among the 30 teams' season ratings
+  const season = Object.fromEntries(Object.entries(T).map(([t, l]) => [t, teamSide(l)]));
+  // (against the other 29 teams: his team's own season is what's being split)
+  const rankIn = (team, k, v, low) => (v == null ? null : 1 + Object.entries(season).filter(([t, x]) => t !== team && x[k] != null && (low ? x[k] < v : x[k] > v)).length);
+  for (const p of players) for (const side of ["with", "without"]) {
+    const x = p[side];
+    if (x.ortg != null) x.rank = { off: rankIn(p.team, "ortg", x.ortg), def: rankIn(p.team, "drtg", x.drtg, true), net: rankIn(p.team, "net", x.net) };
+  }
 
   // ---------- lines ----------
   const last = [], prep = [];
