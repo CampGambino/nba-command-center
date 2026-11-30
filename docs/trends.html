@@ -58,7 +58,7 @@
   td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 2px 10px; }
-  select, input[type=search] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 14px; }
+  select, input[type=search] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 14px; max-width: 100%; }
   label { color: var(--muted); font-size: 13px; }
   button { background: var(--panel); color: var(--accent); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
   .empty { color: var(--faint); padding: 12px 4px; }
@@ -210,6 +210,14 @@
   <h2 id="absences">Absences</h2>
   <div class="key" id="abkey">Key players who have missed time: games missed in a row now and in all (of the team's games while he was with it), the reason as that day's injury report printed it, his numbers in the games he played, and his team with him and without him. "Back": since his last return from 3+ games out.</div>
   <div class="scroll"><table id="abtab"></table></div>
+
+  <h2 id="concepts">More trackers</h2>
+  <div class="key" id="cokey">Every player, each line judged against his own numbers: no fixed bar. Runs without a stat (against his own rate), usage moves, his team's record at his marks, wins against losses, fourth quarters on the bench in close games, minutes runs, assists to turnovers, team leaders, and league leaders since a date.</div>
+  <div class="controls"><select id="cosel" aria-label="Tracker"></select></div>
+  <div class="scroll"><table id="cotab"></table></div>
+  <h3 id="usage">Usage rate</h3>
+  <div class="key">Share of his team's possessions he used while on the floor (shots, free throws and turnovers), from the box scores. Players with 5+ games and 15+ minutes a game.</div>
+  <div class="scroll"><table id="ustab"></table></div>
 
   <h2 id="form">Hot and cold</h2>
   <div class="controls">
@@ -525,8 +533,20 @@ fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
     + L.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.team)}</td>`
       + `<td>${x.current ? `${x.current.n} straight since ${md(x.current.from)}<div class="small">${esc(x.current.reason)}</div>` : "—"}</td>`
       + `<td class="num">${x.missed} of ${x.teamGames}</td><td>${side(x.with)}</td><td>${side(x.without)}</td><td>${nums(x.player)}</td>`
-      + `<td>${x.back ? `${md(x.back.on)} after ${x.back.n}<div class="small">since: ${x.back.since.pts} pts in ${x.back.since.min} min (${x.back.since.g} g); before: ${x.back.before.pts} in ${x.back.before.min}</div>` : "—"}</td></tr>`).join("");
+      + `<td>${x.back ? `${md(x.back.on)} after ${x.back.n}<div class="small">since: ${x.back.since.pts} pts in ${x.back.since.min} min (${x.back.since.g} g); before: ${x.back.before.g ? `${x.back.before.pts} in ${x.back.before.min}` : "none this season"}</div>` : "—"}</td></tr>`).join("");
 }).catch(() => { $("abkey").textContent = "Couldn't read the absences list."; });
+// 0.199.0 (the user, 11/30: "I don't want to fix any of these to one number or one player")
+fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d || !d.lines) { $("cotab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
+  const NAMES = { zero: "Runs without a stat", usage: "Usage moves", markrec: "Team record at his marks", winloss: "Wins and losses", q4bench: "Fourth quarters on the bench", minutes: "Minutes runs", astto: "Assists to turnovers", teamlead: "Team leaders", since: "League leaders since a date" };
+  const keys = Object.keys(d.lines).filter((k) => NAMES[k]);
+  $("cosel").innerHTML = keys.map((k) => `<option value="${k}">${NAMES[k]} (${d.lines[k].length})</option>`).join("");
+  const show = () => { const L = d.lines[$("cosel").value] || []; $("cotab").innerHTML = L.length ? `<tr><th>Team</th><th>Line</th></tr>` + L.map((x) => `<tr><td>${esc(x.team)}</td><td>${esc(x.text)}</td></tr>`).join("") : `<tr><td class="small" style="color:var(--muted)">None today.</td></tr>`; };
+  $("cosel").addEventListener("change", show); show();
+  const U = Array.isArray(d.usage) ? d.usage : [];
+  $("ustab").innerHTML = U.length ? `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Usage</th><th class="num">G</th><th class="num">Min</th></tr>`
+    + U.map((x) => `<tr><td class="num">${x.rank}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${x.usg.toFixed(1)}%</td><td class="num">${x.g}</td><td class="num">${x.mpg.toFixed(1)}</td></tr>`).join("") : "";
+}).catch(() => { $("cokey").textContent = "Couldn't read the trackers."; });
 fetch("data/splits.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !Array.isArray(d.lines)) { $("spkey").textContent = "Not built yet (it comes with the day's data)."; return; }
   SP = d;

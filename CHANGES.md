@@ -2,6 +2,55 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.199.0 (2026-11-30): the trackers from your posts as concepts: every player, each against his own numbers
+
+The user, 11/30, 12:57 AM: "are the gaps you suggest building faithful to the filters in the screenshot or are they variable and sliding based on the stats? I don't want to fix any of these to one number or one player. proceed if you are not limiting scope." Earlier: "remember that I don't want only these trackers for this specific players. it's a concept."
+
+**New** (src/situations/concepts.js; every line league-wide, its bar set by the player's own numbers, rarity deciding whether it's a line and how high it ranks)
+- **Runs without a stat:** free throw attempts, threes attempted, blocks, steals, assists, rebounds, and no turnovers as the good side. Each is judged against his own rate per minute: his season outside the run (150+ minutes), or his career before this season. A run with neither is no line. One line a player, his rarest (chance 1 in 500 or less): "Andre Drummond hasn't attempted a free throw in 10 straight games (142 minutes)". Plus the most minutes anyone has played this season without one, when his career makes that as unlikely: "Ivica Zubac has no steals in 376 minutes this season…, the most minutes without one".
+- **Usage rate** from the box scores: his shots, 0.44 × free throws and turnovers, over his team's while he was on the floor. It works three ways:
+  - a move over his last 5, 8 or 12 games (whichever span is least likely), at 15+ minutes both sides: "Jrue Holiday's usage rate is 22.6% over his last 12 games (since 11/7), up from 16.4% before";
+  - in every checkpoint's player rows ("usage 18.7% → 24.1%"), and a row of its own when usage moves far while points and minutes don't;
+  - a season table on the Streaks page.
+- **His team's record at his marks**, at whichever stat (points, rebounds, assists, threes, steals, blocks, turnovers) and mark split its games the least likely (Fisher's exact test, 1 in 500): "The Celtics are 0-4 when Mitchell Robinson commits 2+ turnovers and 10-0 when he doesn't". This season, his current team.
+- **Wins and losses:** his points and shooting in wins against losses, when the gap is 3+ standard errors.
+- **Fourth quarters on the bench:** a regular (18+ minutes through three) who sat all of the fourth in close games (within 12 entering it). Measured over whichever recent span is least likely, against how often he sat before, pulled toward the league's rate for regulars (about 1 in 30).
+- **Minutes runs:** the league's longest active run at 30, 32, 34, 36, 38 or 40+ minutes; one line a player, at the highest level he leads alone: "Darius Acuff Jr. has played 32+ minutes in 19 straight games".
+- **Assists to turnovers:** his stretch ending last game (any span from 5 to 15) when it's the best ratio of any stretch that long this season (5+ assists a game).
+- **Team leaders:** a player leading his team a game in points, rebounds and assists, or in 4-5 of points, rebounds, assists, steals and blocks, with how many others do the same.
+- **League leaders since a date:** whoever leads a stat a game over the last 7 to 56 days without leading the season, at the longest stretch he leads. A stretch must leave out 40%+ of the season, and players need 70% of the most games anyone has played in it.
+- **Starting-lineup changes as checkpoints** (src/situations/checkpoints.js `lineupCheckpoints`): every team's latest new five that has started 3-10 straight games after a different one. It's named by who came in ("Since Kingston Flemings moved into the starting lineup (11/22): ATL is 3-0, +11.7 a game; 10-6 before, +2.7"). A change on a season debut's date is the debut's (one change, one card).
+- Tonight's teams' lines go to the briefing with the rest (ranked, not all shown). Every line, and the usage table, goes to docs/data/concepts.json and the Streaks page's new "More trackers" and "Usage rate" sections (Index entries too).
+
+**Not yet**
+- Team record at a mark over a career (Rondo's 7-17 with 15+ assists): this season only. A career version needs the archive's box scores turned into a data file; say if you want it.
+- Play-by-play items (points while trailing by 10+) come later, as you said.
+
+**Fixed on the way**
+- The debut checkpoint's note said "the team's 3th game"; it now uses ordinals (3rd, 21st).
+- The Absences table printed "before: undefined in undefined" for a player out since opening night (Knueppel, Ingram). It now says "none this season". This came from 0.196.0, and that audit missed it.
+- The Streaks page's checkpoint picker ran wider than a phone screen with the new lineup names; pickers now fit the screen.
+- package.json said 0.195.0; now 0.199.0.
+
+**Checked**
+- `node tests/run.js`: 1,073 passed; `node tests/articles-only.js`: 108. Five new tests:
+  - zero runs on his own rate, no turnovers as the good side, no line without a basis;
+  - the usage formula and the Fisher test;
+  - a lineup change found and named, and left to a debut on its date;
+  - team leaders need a number to lead with (not 0 steals), and the minutes level;
+  - the nightly wiring and the page.
+- A full build on today's data: 19 zero runs, 43 usage moves, 1 team-record split, 3 win/loss gaps, 1 fourth-quarter bench, 2 minutes runs, 2 assist-to-turnover stretches, 1 team leader, 7 leaders since a date, 5 lineup changes (3 with lines), and usage for 285 players. No build errors. Tonight's briefing picked up Acuff's minutes run; the rest ranked below its other lines.
+- Read every line type by hand on the real data. Two changes came from that:
+  - A run that was a player's whole season had been judged against the league's rate, so centers who never shoot threes came out as news. It's now judged against his career rate.
+  - The zero bar went from 1 in 100 to 1 in 500 after three-game runs dominated.
+- Lint clean on the changed files. Page checks: all pages OK, after fixing the picker. Site audit: only the 14 known outside-source findings, after fixing the Absences text.
+
+**Self-audit**
+- Nothing is pinned to a player or a number from the screenshots. The fixed numbers left are floors that keep a line from resting on almost nothing: 3+ games in a run, 5+ games a side, 15+ minutes for usage, 18+ minutes through three quarters. The rarity of each result decides the rest.
+- The fourth-quarter count rests on q4 data that lists only players who played in the fourth. A regular missing from it is read as sitting, which is right only when the game's q4 data is complete (q4.ok); games without it are left out.
+- Usage counts possessions the team had while he played as its total times his share of its minutes. It's the standard box-score estimate, not play-by-play.
+- Several trackers can say something about the same player on one night (Kuzma: no steals, and usage up). They are different facts, so both stay; the briefing's ranking and dedupe decide what shows.
+
 ## 0.198.0 (2026-11-30): Basketball-Reference's points list fixed (Schayes), the place check redone, season debuts as checkpoints
 
 The user, 11/30, 12:35 AM, with Basketball-Reference's list before the 11/29 games (71 Isiah Thomas … 73 Kyrie Irving, 74 Zach Randolph, 75 Devin Booker, 76 Mark Aguirre, 77 Dolph Schayes): "booker is clearly 75th before passing Randolph. try to figure out why you were unable to discern the correct placement and reassess your techniques since something like this was able to get past you even on a check." Also: "we'll keep basketball reference numbers … only the NBA column", and "another checkpoint is before and after a season debut for a rotation player … Jusuf Nurkic and Brandon Ingram … AJ Dybantsa".

@@ -7348,6 +7348,40 @@ await bridgeChecks(ok, root);
     "milestones (0.197.0; the user, 11/29: \"why the disconnect?\"): a notes place (the Suns' Randolph No. 74) is checked against the list NBA Live counts (No. 75, Kyrie Irving past him); ours is shown and the printed one flagged (0.198.0 reworked the rule)", JSON.stringify([fixed, same]));
 }
 
+// ---------- 0.199.0: the trackers as concepts (every player, his own bar) ----------
+{
+  const C = await import("../src/situations/concepts.js"), K = await import("../src/situations/checkpoints.js");
+  const IXT = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
+  const pl = (o) => { const r = Array(19).fill(0); for (const [k, v] of Object.entries(o)) r[IXT[k]] = v; return r; };
+  const rows = [];
+  for (let i = 0; i < 20; i++) {
+    const late = i >= 12;
+    rows.push({ id: `c${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 100 + (i % 3 === 0 ? -10 : 5), as: 100,
+      hb: [26, 55, 8, 25, 10, 14, 10, 30, 18, 5, 4, 10, 15], ab: [40, 90, 10, 30, 10, 12, 10, 30, 20, 5, 4, 12, 15],
+      pl: { p1: pl({ starter: 1, min: 34, pts: 20, fgm: 8, fga: 16, fta: late ? 0 : 6, ftm: late ? 0 : 4, tov: 2, ast: 3, reb: 5, stl: 1, blk: 1 }),
+        p2: pl({ starter: 1, min: 30, pts: 10, fgm: 4, fga: 8, ast: 9, tov: late ? 0 : 3, reb: 3, stl: 1 }),
+        p3: pl({ starter: 1, min: 30, pts: 12, fgm: 5, fga: 10, reb: 8, ast: 2, tov: 1, stl: 1, blk: 1 }), p4: pl({ starter: 1, min: 30, pts: 8, fgm: 3, fga: 7, reb: 4, ast: 2, tov: 1 }),
+        p5: pl({ starter: i >= 15 ? 0 : 1, min: 26, pts: 6, fgm: 2, fga: 5, reb: 3, ast: 1, tov: 1 }), p6: pl({ starter: i >= 15 ? 1 : 0, min: 30, pts: 9, fgm: 4, fga: 9, reb: 3, ast: 1, tov: 1 }),
+        q1: pl({ side: 1, starter: 1, min: 48, pts: 30, fgm: 12, fga: 25, reb: 10, ast: 5, tov: 3 }) } });
+  }
+  const names = { p1: "Pat One", p2: "Pat Two", p3: "P3", p4: "P4", p5: "P5", p6: "P6", q1: "Q One" };
+  const z = C.zeroRunLines({ rows, names, careers: {} });
+  ok(z.some((l) => l.player === "Pat One" && /hasn't attempted a free throw in 8 straight games \(272 minutes\)$/.test(l.text)) && z.some((l) => l.player === "Pat Two" && /hasn't committed a turnover in 8 straight/.test(l.text)) && !z.some((l) => l.player === "Q One"),
+    "zero runs (0.199.0; the user, 11/30: \"I don't want to fix any of these to one number or one player\"): judged against his own rate before the run, no turnovers as the good side, and no line without a basis (no season outside the run, no career)", JSON.stringify(z));
+  const u = C.usageOf([{ fga: 16, fta: 6, tov: 2, min: 34, teamMin: 240, tbox: [26, 55, 8, 25, 10, 14, 10, 30, 18, 5, 4, 10, 15] }]);
+  ok(Math.abs(u.usg - (100 * (16 + 0.44 * 6 + 2) * 48) / (34 * (55 + 0.44 * 14 + 10))) < 1e-9 && C.fisher(9, 9, 0, 9) < 0.001 && C.fisher(3, 6, 3, 6) > 0.999,
+    "usage rate is the box-score formula (his shots, free throws and turnovers over his team's while he played); the team-record test is Fisher's exact");
+  const lc = K.lineupCheckpoints({ rows, names });
+  ok(lc.length === 1 && lc[0].date === "2026-11-16" && /^Since P6 moved into the starting lineup \(11\/16\)$/.test(lc[0].say) && /out: P5/.test(lc[0].detail) && K.lineupCheckpoints({ rows, names, debuts: [{ team: "AAA", date: "2026-11-16" }] }).length === 0,
+    "starting-lineup changes (0.199.0; the Knicks' \"6-1 since Jarrett Jack moved into the starting lineup\" as a concept): every team's latest new five as a checkpoint, named by who came in; one on a season debut's date is the debut's", JSON.stringify(lc));
+  const tl = C.teamLeaderLines({ rows, names }), mr = C.minutesRunLines({ rows, names });
+  ok(tl.some((l) => l.player === "Q One" && /in points, rebounds and assists a game/.test(l.text)) && !tl.some((l) => /steals|blocks/.test(l.text)) && mr.some((l) => /^Q One has played 40\+ minutes in 20 straight games, the longest active run/.test(l.text)),
+    "team leaders need a number to lead with (no leading in steals at 0); a minutes run is said at the highest level he leads", JSON.stringify({ tl, mr }));
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
+  ok(/C\.zeroRunLines\(args\), usage: C\.usageLines\(args\), markrec: C\.markRecordLines\(args\)/.test(sj) && /lineupCheckpoints\(\{ rows, names: NAMES, debuts \}\)/.test(sj) && /fetch\("data\/concepts\.json"/.test(th) && /id="ustab"/.test(th),
+    "the trackers run every night (tonight's teams to the briefing, every line and the usage table to the Streaks page)");
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

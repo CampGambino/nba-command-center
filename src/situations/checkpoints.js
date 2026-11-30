@@ -15,8 +15,10 @@
  *
  *   checkpointData({ rows, names, list, today }) -> { checkpoints: [{ ...def, players, record? (team scope), lines }] }
  */
+import { gamesByPlayer, usageOf, USAGE } from "./concepts.js";
+import { normTail } from "./splits.js";
 import { gapChance, rateChance } from "./situational.js";
-import { md } from "../text.js";
+import { md, ord } from "../text.js";
 
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
@@ -62,9 +64,42 @@ export function debutCheckpoints({ rows = [], names = {}, careers = {}, stars = 
     if (!rotation) continue;
     const md = `${+f.d.slice(5, 7)}/${+f.d.slice(8, 10)}`;
     out.push({ id: `debut-${id}`, auto: "debut", date: f.d, label: `${name}'s season debut`, say: `Since ${name}'s season debut (${md})`, scope: "team", team: f.team, player: name,
-      detail: `His first game this season came in the team's ${before + 1}th game; ${f.mins.length} game${f.mins.length === 1 ? "" : "s"} since, ${mpg.toFixed(1)} minutes a game.`, source: "ESPN box scores" });
+      detail: `His first game this season came in the team's ${ord(before + 1)} game; ${f.mins.length} game${f.mins.length === 1 ? "" : "s"} since, ${mpg.toFixed(1)} minutes a game.`, source: "ESPN box scores" });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/**
+ * Starting-lineup changes as checkpoints (0.199.0; the user's "The Knicks are 6-1 since Jarrett Jack moved into the starting
+ * lineup", as a concept): for each team, the five that started its last LINEUP.run+ games in a row, when the five before it
+ * was different. One a team, while recent (LINEUP.recent team games); named by who came in. A change that is a season debut is
+ * left to the debut's checkpoint (one change, one card).
+ */
+export const LINEUP = { run: 3, before: 5, recent: 10 };
+export function lineupCheckpoints({ rows = [], names = {}, debuts = [] } = {}) {
+  const games = [...rows].filter((g) => g.pl && g.hs != null && !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d));
+  const fives = {};
+  for (const g of games) for (const [t, side] of [[g.h, 0], [g.a, 1]]) {
+    const five = Object.entries(g.pl).filter(([, r]) => r[0] === side && r[1] === 1).map(([id]) => id).sort();
+    if (five.length === 5) (fives[t] ??= []).push({ d: g.d, five, key: five.join(",") });
+  }
+  const out = [], debutOn = new Set(debuts.map((d) => `${d.team}|${d.date}`));
+  for (const [t, list] of Object.entries(fives)) {
+    const last = list[list.length - 1];
+    let i = list.length - 1; while (i >= 0 && list[i].key === last.key) i--;
+    const run = list.length - 1 - i, prev = list[i];
+    if (run < LINEUP.run || run > LINEUP.recent || i + 1 < LINEUP.before || !prev) continue;
+    const from = list[i + 1].d;
+    if (debutOn.has(`${t}|${from}`)) continue;
+    const cameIn = last.five.filter((id) => !prev.five.includes(id)), wentOut = prev.five.filter((id) => !last.five.includes(id));
+    const nm = (ids) => ids.map((id) => names[id] || id);
+    const who = nm(cameIn), day = md(from);
+    const lead = who.length === 1 ? `${who[0]} moved into the starting lineup` : `${who.slice(0, -1).join(", ")} and ${who[who.length - 1]} moved into the starting lineup`;
+    out.push({ id: `lineup-${t}-${from}`, auto: "lineup", date: from, team: t, scope: "team", player: who[0] || null,
+      label: `the ${t} starting lineup change (${day})`, say: `Since ${lead} (${day})`,
+      detail: `In: ${nm(cameIn).join(", ")}; out: ${nm(wentOut).join(", ")}. This five has started ${run} straight games.`, source: "ESPN box scores (starters)" });
+  }
+  return out;
 }
 
 export function checkpointData({ rows = [], names = {}, list = [], today = null } = {}) {
@@ -77,7 +112,10 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
     const r = g.pl[id], team = r[0] === 0 ? g.h : g.a;
     (P[id] ??= []).push({ d: g.d, team, ...Object.fromEntries(Object.entries(IX).map(([k, i]) => [k, r[i] || 0])) });
   }
-  const out = [];
+  const out = [], GP = gamesByPlayer(rows);
+  // 0.199.0: his usage rate before and since (concepts.js), said beside his points and minutes, and a line of its own when it
+  // moves far beyond the usual while his points and minutes don't
+  const usg = (id, team, from, since) => usageOf((GP[id] || []).filter((x) => x.team === team && (since ? x.d >= from : x.d < from)));
   for (let cp of list) {
     const after = (x) => x.d >= cp.date;
     const players = [], lines = [];
@@ -94,11 +132,19 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
         players.push({ id, name: names[id] || id, before: slim(b), after: slim(a) });
         if (a.g >= CHECK.teamMinAfter && b.g && (cp.auto !== "debut" || b.g >= DEBUT.mateBefore)) {
           const dm = a.min - b.min, dp = a.pts - b.pts;
-          if (Math.abs(dm) >= CHECK.teamMinGap || Math.abs(dp) >= CHECK.teamPtsGap) {
-            const what = Math.abs(dp) >= CHECK.teamPtsGap ? `${r1(a.pts)} points a game in ${a.g} games, ${dp > 0 ? "up" : "down"} from ${r1(b.pts)} in ${b.g} before (minutes ${r1(b.min)} → ${r1(a.min)})`
-              : `${r1(a.min)} minutes a game in ${a.g} games, ${dm > 0 ? "up" : "down"} from ${r1(b.min)} in ${b.g} before (${r1(b.pts)} → ${r1(a.pts)} points)`;
+          const UA = usg(id, cp.team, cp.date, true), UB = usg(id, cp.team, cp.date, false);
+          let du = 0, usgP = 1;
+          if (UA && UB && UB.avail >= 50 && a.min >= USAGE.minMpg && b.min >= USAGE.minMpg) {
+            const q = UB.used / UB.avail; du = UA.usg - UB.usg;
+            usgP = normTail(Math.abs((UA.used - q * UA.avail) / Math.sqrt(UA.avail * q * (1 - q))));
+          }
+          const usgMoved = Math.abs(du) >= USAGE.gap && usgP <= USAGE.p, usgText = usgMoved ? `; usage ${r1(UB.usg)}% → ${r1(UA.usg)}%` : "";
+          if (Math.abs(dm) >= CHECK.teamMinGap || Math.abs(dp) >= CHECK.teamPtsGap || usgMoved) {
+            const what = Math.abs(dp) >= CHECK.teamPtsGap ? `${r1(a.pts)} points a game in ${a.g} games, ${dp > 0 ? "up" : "down"} from ${r1(b.pts)} in ${b.g} before (minutes ${r1(b.min)} → ${r1(a.min)}${usgText})`
+              : Math.abs(dm) >= CHECK.teamMinGap ? `${r1(a.min)} minutes a game in ${a.g} games, ${dm > 0 ? "up" : "down"} from ${r1(b.min)} in ${b.g} before (${r1(b.pts)} → ${r1(a.pts)} points${usgText})`
+              : `a usage rate of ${r1(UA.usg)}% in ${a.g} games, ${du > 0 ? "up" : "down"} from ${r1(UB.usg)}% in ${b.g} before (${r1(b.pts)} → ${r1(a.pts)} points, ${r1(b.min)} → ${r1(a.min)} minutes)`;
             lines.push({ kind: "checkpoint", team: cp.team, player: names[id] || id, id, key: `checkpoint|${cp.id}|${id}`, text: `${cp.say}: ${names[id] || id}, ${what}`,
-              score: Math.round((3.3 + Math.min(0.6, Math.max(Math.abs(dp) / 15, Math.abs(dm) / 20)) + Math.min(0.4, b.pts / 50)) * 100) / 100 });
+              score: Math.round((3.3 + Math.min(0.6, Math.max(Math.abs(dp) / 15, Math.abs(dm) / 20, Math.abs(du) / 15)) + Math.min(0.4, b.pts / 50)) * 100) / 100 });
           }
         }
       }
@@ -119,7 +165,13 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
           text: `${cp.player} since his season debut (${md(cp.date)}): ${a.pts} points, ${a.reb} rebounds and ${a.ast} assists in ${a.min} minutes (${a.g} game${a.g === 1 ? "" : "s"}); ${cp.team} is ${A.w}-${A.l} since, ${sg(A.pf - A.pa)} a game, after ${B.w}-${B.l} (${sg(B.pf - B.pa)}) without him`,
           score: Math.round((3.2 + Math.min(0.7, Math.abs((A.pf - A.pa) - (B.pf - B.pa)) / 15) + Math.min(0.4, a.pts / 50)) * 100) / 100 });
       }
-      if (A.g && cp.auto !== "debut") {   // a debut's team numbers are in its own line
+      if (cp.auto === "lineup") {
+        lines.splice(0, lines.length);
+        if (notable) lines.push({ kind: "checkpoint", team: cp.team, player: null, id: `team:${cp.team}`, key: `checkpoint|${cp.id}|team`,
+          text: `${cp.say}: ${cp.team} is ${A.w}-${A.l}, ${sg(A.pf - A.pa)} a game; ${B.w}-${B.l} before, ${sg(B.pf - B.pa)}`,
+          score: Math.round((3.4 + Math.min(0.7, Math.abs((A.pf - A.pa) - (B.pf - B.pa)) / 15)) * 100) / 100 });
+      }
+      if (A.g && !cp.auto) {   // a debut's or lineup change's team numbers are in its own line
         lines.push({ kind: "checkpoint", team: cp.team, player: null, id: `team:${cp.team}`, key: `checkpoint|${cp.id}|team`,
           text: `${cp.say}: ${cp.team} is ${A.w}-${A.l}, ${sg(A.pf - A.pa)} a game (${r1(A.pf)}-${r1(A.pa)})${his}; ${B.w}-${B.l} before, ${sg(B.pf - B.pa)} (${r1(B.pf)}-${r1(B.pa)})`,
           score: Math.round((3.6 + Math.min(0.6, Math.abs((A.pf - A.pa) - (B.pf - B.pa)) / 20) + (A.g <= 3 ? 0.3 : 0)) * 100) / 100 });

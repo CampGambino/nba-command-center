@@ -749,6 +749,24 @@ for (const [tri, games] of Object.entries(perTeam)) {
         fs.writeFileSync(path.join(root, "docs", "data", "absences.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, reports: Object.keys(reports).length, players: ab.players }));
         console.log(`absences: ${ab.players.length} key players (${ab.players.filter((x) => x.current?.n >= 3).length} out 3+ straight), ${ab.last.length} return(s) last night, ${ab.prep.length} since-return line(s); ${Object.keys(reports).length} nightly injury reports`);
       } catch (e) { prep.errors.push(`absences: ${e.message}`); }
+      // 0.199.0 (the user, 11/30: "I don't want to fix any of these to one number or one player"): the trackers from the user's
+      // posts as concepts, every player, each line's bar set by his own numbers (src/situations/concepts.js). Tonight's teams'
+      // go to the briefing; every line, and the season's usage rates, to docs/data/concepts.json (the Streaks page).
+      try {
+        const C = await import("../src/situations/concepts.js");
+        const K = Object.fromEntries((seasonsData?.keys || []).map((c, i) => [c, i]));
+        const guide = new Map(Object.entries(seasonsData?.players || {}).map(([n, r]) => [keyFn(n), r]));
+        const careers = {};
+        for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careers[id] = Object.fromEntries(["min", "fta", "fg3a", "blk", "stl", "ast", "reb", "tov"].map((k) => [k, r.reduce((a, x) => a + (x[K[k]] || 0), 0)])); }
+        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, today };
+        const sets = { zero: C.zeroRunLines(args), usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
+          minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args) };
+        for (const L of Object.values(sets)) prep.lines.push(...L);
+        fs.writeFileSync(path.join(root, "docs", "data", "concepts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through,
+          lines: Object.fromEntries(Object.entries(sets).map(([k, L]) => [k, [...L].sort((a, b) => b.score - a.score).map(({ team, player, text, score }) => ({ team, player, text, score }))])),
+          usage: C.usageData(args) }));
+        console.log(`concepts: ${Object.entries(sets).map(([k, L]) => `${L.length} ${k}`).join(", ")}`);
+      } catch (e) { prep.errors.push(`concepts: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }
@@ -780,7 +798,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const { checkpointData, debutCheckpoints } = await import("../src/situations/checkpoints.js");
       // 0.198.0: the dates the user named, then every rotation player's season debut (found in the box scores)
       const named = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints || [];
-      const list = [...named, ...debutCheckpoints({ rows, names: NAMES, stars: prep.stars || {} })];
+      const debuts = debutCheckpoints({ rows, names: NAMES, stars: prep.stars || {} });
+      // 0.199.0: and each team's latest starting-lineup change
+      const { lineupCheckpoints } = await import("../src/situations/checkpoints.js");
+      const list = [...named, ...debuts, ...lineupCheckpoints({ rows, names: NAMES, debuts })];
       const cpd = checkpointData({ rows, names: NAMES, list, today });
       prep.lines.push(...cpd.checkpoints.flatMap((c) => c.lines));
       fs.writeFileSync(path.join(root, "docs", "data", "checkpoints.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, ...cpd }));
