@@ -1,0 +1,167 @@
+{
+ "id": "2026-11-29",
+ "date": "2026-11-29",
+ "generatedAt": "2026-11-30T13:22:13.728Z",
+ "searched": [
+  "AP game recaps for all 10 games of 11/29 (via ESPN's game summaries)",
+  "ESPN scoreboard 11/29",
+  "Web search: NBA.com Starting 5 and roundups for 11/29 (only older seasons came back)"
+ ],
+ "summary": "Ten games, 15 claims checked: 11 hold up, 1 is out of date, 2 are wrong (AP's box details for Keyonte George and Jusuf Nurkić), 1 we can't check. The big misses are completed franchise-list passes (Wembanyama third in Spurs blocks), a tied career high (Scottie Barnes's 41) and team head-to-head skids.",
+ "items": [
+  {
+   "claim": "Giannis Antetokounmpo came off the bench for the first time since 12/16/15, ending 728 straight starts, and still scored 36 in Miami's win at Cleveland.",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA",
+   "source": "AP recap, Heat 124-119 Cavaliers",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910054",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 36 pts in 32 min, starter 0. Career logs show 711 games from 12/18/15 through 2025-26 plus 17 starts this season = 728, matching AP. But our line (briefing/prep) says 727: the 2025-26 archive (season-history) has his run at 710, one short of his games played, so one archived game probably has no starter mark."
+  },
+  {
+   "claim": "Miami has won nine of its last 10.",
+   "team": "MIA",
+   "source": "AP recap, Heat 124-119 Cavaliers",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910054",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "MIA last 10: W W W W W W W L W W (12-7 overall).",
+   "cut": "A team's last-10 record when it is 9-1 or better (or 1-9 or worse) after last night."
+  },
+  {
+   "claim": "Victor Wembanyama's 40-10-7 night was his 14th career game with 30 points, 10 rebounds and 5 blocks, which AP says ties Tim Duncan for sixth all-time.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap, Spurs 126-105 Celtics",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910052",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "His career logs plus this season give 14 games with 30+ pts, 10+ reb, 5+ blk. The all-time rank reaches past our data (Duncan's career began 1997-98), so only the count is checked.",
+   "cut": "Career counts of points-rebounds-blocks combo games (30-10-5, 40-10-5), ranked against every career on file, like the careerLines kinds."
+  },
+  {
+   "claim": "All four of Wembanyama's career 40-point, 10-rebound, 5-block games have come this season.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap, Spurs 126-105 Celtics",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910052",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Logs: 11/4, 11/9, 11/21, 11/29, none before this season. The briefing carries a news headline on his fourth 40-10-5 game."
+  },
+  {
+   "claim": "Wembanyama reached 705 career blocks, passing Artis Gilmore for third in Spurs history behind Duncan and David Robinson.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap, Spurs 126-105 Celtics",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910052",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "627 through 2025-26 (franchise list) plus 78 this season = 705; Gilmore 700, Duncan 3,020, Robinson 2,954. records.json only shows upcoming passes, so nothing says the pass happened.",
+   "cut": "Franchise career-list passes made last night (for example, 'passed Artis Gilmore for 3rd in Spurs blocks'), not just the next one coming up."
+  },
+  {
+   "claim": "Atlanta led wire to wire in a 132-108 win at New York, extending the league's longest active winning streak to six.",
+   "team": "ATL",
+   "source": "AP recap, Hawks 132-108 Knicks",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910056",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ATL has won 6 straight; the next-longest active streak is DAL's 5. Our lines mention ATL's 6-game run and that 132 is the most the Knicks have allowed this season."
+  },
+  {
+   "claim": "Scottie Barnes tied his career high with 41 points (and 10 rebounds) as Toronto beat Denver.",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "AP recap, Raptors 118-105 Nuggets",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910057",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "41 also on 10/30/26; his best before this season was 35 (4/13/25). No line notes the tie; the anomaly lines only say 'ties his career high' for stats far above a player's average.",
+   "cut": "Any player who set or tied his career high in points (and other main stats) last night, whatever his average."
+  },
+  {
+   "claim": "The win ended Toronto's seven-game losing streak against Denver.",
+   "team": "TOR",
+   "source": "AP recap, Raptors 118-105 Nuggets",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910057",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Results history: TOR last beat DEN on 3/14/23, then lost 7 straight (12/20/23 through 11/4/26) before Sunday.",
+   "cut": "Team-vs-team head-to-head streaks (5+) extended or snapped last night; vsruns.json covers players only."
+  },
+  {
+   "claim": "Boston's three previous losses had each been by one point; this 21-point loss was its sixth in seven games.",
+   "team": "BOS",
+   "source": "AP recap, Spurs 126-105 Celtics",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910052",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "BOS losses by 1 on 11/21 (SAC), 11/22 (GSW), 11/27 (ATL); last 7: L L L L W L L.",
+   "cut": "A team's run of consecutive results decided by 1-3 points (three straight one-point losses)."
+  },
+  {
+   "claim": "Luka Dončić leads the league at 36.3 points a game.",
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "source": "AP recap, Lakers 103-95 Grizzlies",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910051",
+   "verdict": "out of date",
+   "ours": "found",
+   "note": "36.3 was his average through 11/28 (617 in 17 games). After his 38 he is at 36.4 (655 in 18), still first ahead of Shai Gilgeous-Alexander's 32.0. prep and records say 36.4."
+  },
+  {
+   "claim": "Dončić also leads the league in first-quarter scoring at 14.2 a game, and had 14 in the first on Sunday.",
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "source": "AP recap, Lakers 103-95 Grizzlies",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910051",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "Our nightly files keep player 4th-quarter and clutch lines only; there are no first-quarter player totals to compare."
+  },
+  {
+   "claim": "Gui Santos's buzzer-beating layup gave Golden State its ninth straight home win and sent the Clippers to their seventh straight loss.",
+   "team": "GSW",
+   "source": "AP recap, Warriors 105-103 Clippers",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910059",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "GSW home: lost 10/23, then 9 straight wins. LAC has lost 7 straight (we have that line), but for GSW we only say '9-1 at home', not the streak.",
+   "cut": "A team's current home or road winning or losing streak once it reaches 5+, with the franchise context."
+  },
+  {
+   "claim": "Charles Bassey scored in double figures for a sixth straight game, the longest run of his career.",
+   "player": "Charles Bassey",
+   "team": "GSW",
+   "source": "AP recap, Warriors 105-103 Clippers",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910059",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Last 6: 10, 16, 13, 10, 12, 17; his longest 10+ run before this season was 2 games, so 6 is a career best.",
+   "cut": "A player's current run of 10+, 20+ or 30+ point games when it ties or sets his career-best run."
+  },
+  {
+   "claim": "Jusuf Nurkić had a triple-double for Utah: 10 points, 12 rebounds and 13 assists.",
+   "player": "Jusuf Nurkić",
+   "team": "UTA",
+   "source": "AP recap, Jazz 112-105 Suns",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910053",
+   "verdict": "wrong",
+   "ours": "missed",
+   "note": "The triple-double holds, but our box and ESPN's both have 13 rebounds (1 off, 12 def), not 12: 10 pts, 13 reb, 13 ast in 21 minutes. No line on it on the site.",
+   "cut": "Every triple-double from last night, with the player's season and career count (we only have triple-double lines for leaders like Jokić and Şengün)."
+  },
+  {
+   "claim": "Keyonte George scored 33 points as Utah ended a four-game losing streak.",
+   "player": "Keyonte George",
+   "team": "UTA",
+   "source": "AP recap, Jazz 112-105 Suns",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910053",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our box and ESPN's: 32 points (12-21 FG, 7-12 3PT, 1-2 FT). The four-game losing streak before this is right (UTA now 4-17, 2-10 at home)."
+  }
+ ]
+}
