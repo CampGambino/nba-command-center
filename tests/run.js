@@ -7309,6 +7309,33 @@ await bridgeChecks(ok, root);
   ok(/absenceData\(\{ rows, names: NAMES, reports, careers/.test(sj) && /"absences\.json"\)/.test(sj) && /id="absences"/.test(th), "absences (0.196.0): built nightly from the stored injury reports into docs/data/absences.json and the Streaks page");
 }
 
+// ---------- 0.198.0: Basketball-Reference's points list, the place check, season debuts ----------
+{
+  const G = fs.readFileSync(path.join(root, "src", "records", "guide.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const deep = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-career-points-deep-2026-11-21.json"), "utf8"));
+  const iDeep = G.indexOf('for (const r of deepPoints?.rows || []) put(r.name, "pts"'), iGuide = G.indexOf('for (const [stat, rows] of Object.entries(guide.alltime || {}))');
+  ok(deep.rows.some((r) => r[1] === "Dolph Schayes" && r[2] === 18438 && r[0] === 77) && iDeep > 0 && iDeep < iGuide && G.split("deepPoints?.rows || []").length === 2,
+    "career points (0.198.0; the user, 11/30: \"booker is clearly 75th before passing Randolph\"): Basketball-Reference's totals go first, so Dolph Schayes is its 18,438 (77th), not the Guide's 19,247 (which put him 67th and everyone from 67th to 76th a place low)");
+  ok(/const rankThen = 1 \+ board\.filter\(\(x\) => x\.rank && x\.then > row\.then\)\.length;/.test(sj) && /if \(activeRank === printed\) \{ i\.passing\.printedActive = true;/.test(sj) && /rec\.problems\.push\(`\$\{d\.passing\}'s place in/.test(sj) && /delete i\.passing\.printed;/.test(sj),
+    "the place check (0.198.0): our list as of the notes' date (tonight's games off), an active-player place recognized, every disagreement on the Records page's problems, and an earlier wrong correction undone");
+  const { tonightCandidates } = await import("../src/anticipate/tonight.js");
+  const it = { player: "Domantas Sabonis", kind: "pass", scope: "nba", stat: "td", label: "triple-doubles", target: 83, current: 69, need: 14, passing: { player: "James Harden", rank: 9, printed: 4, printedBy: "SAC notes", printedActive: true }, importance: 65, publishable: true, pTonight: 0.3 };
+  const c = tonightCandidates({ watch: { today: "2026-11-29", games: [{ id: "1", awayTri: "SAC", homeTri: "UTA" }], teams: [{ team: "SAC", items: [it] }] }, prep: { lines: [] } });
+  const t = (Array.isArray(c) ? c : c.all).find((l) => l.kind === "milestone")?.text;
+  ok(t === "Domantas Sabonis: 14 triple-doubles from passing James Harden (No. 9; No. 4 among active players in the SAC notes) in NBA history (30% tonight)", "the place check (0.198.0): an active-player place in the notes is said as one", t);
+  // season debuts: a rotation player's first game after his team's 3rd
+  const C = await import("../src/situations/checkpoints.js");
+  const prow = (side, min, pts) => [side, 1, min, pts, 5, 10, 1, 3, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 0];
+  const rows = [];
+  for (let i = 1; i <= 10; i++) rows.push({ id: `d${i}`, d: `2026-11-${String(i).padStart(2, "0")}`, h: "LAC", a: "XXX", hs: i <= 6 ? 100 : 115, as: 108, pl: { mate: prow(0, i <= 6 ? 30 : 18, i <= 6 ? 15 : 8), ...(i >= 7 ? { bi: prow(0, 28, 18) } : {}), bench: prow(0, 5, 0) } });
+  const d = C.debutCheckpoints({ rows, names: { bi: "Brandon Ingram", mate: "Kobe Sanders", bench: "Deep Bench" } });
+  const out = C.checkpointData({ rows, names: { bi: "Brandon Ingram", mate: "Kobe Sanders", bench: "Deep Bench" }, list: d, today: "2026-11-11" });
+  const L = out.checkpoints[0]?.lines || [];
+  ok(d.length === 1 && d[0].date === "2026-11-07" && d[0].team === "LAC" && L.some((l) => l.text === "Brandon Ingram since his season debut (11/7): 18 points, 5 rebounds and 3 assists in 28 minutes (4 games); LAC is 4-0 since, +7.0 a game, after 0-6 (−8.0) without him")
+    && L.some((l) => /^Since Brandon Ingram's season debut \(11\/7\): Kobe Sanders, 8\.0 points a game in 4 games, down from 15\.0 in 6 before/.test(l.text)),
+    "season debuts (0.198.0; the user, 11/30: Nurkic, Ingram, Dybantsa): found in the box scores as team checkpoints, with his numbers and the team before and since, and the teammates whose minutes moved most", JSON.stringify({ d, L }));
+}
+
 // ---------- 0.197.0: a notes place checked against the list ----------
 {
   const { tonightCandidates } = await import("../src/anticipate/tonight.js");
@@ -7317,8 +7344,8 @@ await bridgeChecks(ok, root);
   const fixed = run({ player: "Zach Randolph", rank: 75, printed: 74, printedBy: "PHX notes" }), same = run({ player: "Zach Randolph", rank: 75 });
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
   ok(fixed === "Devin Booker: 11 points from passing Zach Randolph (No. 75; the PHX notes say No. 74) in NBA history (88% tonight)" && same === "Devin Booker: 11 points from passing Zach Randolph (No. 75) in NBA history (88% tonight)"
-    && /if \(row\.rank === i\.passing\.rank\) \{ checks\.ranks\.same\+\+; continue; \}/.test(sj) && /const moved = row\.rank > i\.passing\.rank && row\.rank - i\.passing\.rank <= movers;/.test(sj) && /if \(!moved\) continue;/.test(sj) && /i\.passing\.printed = i\.passing\.printed \?\? i\.passing\.rank;\n\s+i\.passing\.rank = row\.rank;/.test(sj),
-    "milestones (0.197.0; the user, 11/29: \"why the disconnect?\"): a notes place (the Suns' Randolph No. 74) is checked against the list NBA Live counts (No. 75, Kyrie Irving past him); ours is shown, the printed one flagged, when players passing him this season explain it (a different list, like Wilt's triple-doubles, is left as printed)", JSON.stringify([fixed, same]));
+    ,
+    "milestones (0.197.0; the user, 11/29: \"why the disconnect?\"): a notes place (the Suns' Randolph No. 74) is checked against the list NBA Live counts (No. 75, Kyrie Irving past him); ours is shown and the printed one flagged (0.198.0 reworked the rule)", JSON.stringify([fixed, same]));
 }
 
 const snapDir = path.join(root, "tests", "expected");

@@ -2,6 +2,42 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.198.0 (2026-11-30): Basketball-Reference's points list fixed (Schayes), the place check redone, season debuts as checkpoints
+
+The user, 11/30, 12:35 AM, with Basketball-Reference's list before the 11/29 games (71 Isiah Thomas … 73 Kyrie Irving, 74 Zach Randolph, 75 Devin Booker, 76 Mark Aguirre, 77 Dolph Schayes): "booker is clearly 75th before passing Randolph. try to figure out why you were unable to discern the correct placement and reassess your techniques since something like this was able to get past you even on a check." Also: "we'll keep basketball reference numbers … only the NBA column", and "another checkpoint is before and after a season debut for a rotation player … Jusuf Nurkic and Brandon Ingram … AJ Dybantsa".
+
+**What went wrong (two mistakes, the second worse)**
+1. **Our points list had one player too many above 77th.** The list takes the first total it's given for each player. The NBA Guide's career scorers (its top 68) went in before Basketball-Reference's deeper list, and the Guide gives Dolph Schayes 19,247, which counts his 1948-49 NBL season. Basketball-Reference gives 18,438. So Schayes sat 67th instead of 77th, and everyone from 67th to 76th was a place low: Randolph "75th", Booker "76th". NBA Live counts that list, which is why its card said "for 75th, into the top 75". The Suns' notes (No. 74) were right.
+2. **0.197.0 "fixed" the right number with the wrong one.** It saw the notes and our list disagree, then explained the gap with a guess: Kyrie Irving passed Randolph this season, so the notes must be stale. Irving passed him before the notes were written; the gap was our list. A disagreement between two sources is a signal to find out which is wrong, and it was explained away instead.
+
+**Fixed**
+- Basketball-Reference's points totals now go first (Schayes added at 18,438 with its note).
+- Our list now matches the screenshot as of 11/29's tip-offs (Thomas, McAdoo, Irving, Randolph, Booker, Aguirre, Schayes, Jokić, Lopez at 71-79). After 11/29's games it reads Booker 74, Randolph 75, Aguirre 76, Jokić 77 (past Schayes with 24), Schayes 78, Lopez 79.
+- The Guide's 19,247 now shows as a problem on the Records page ("Dolph Schayes pts: …18,438 and 19,247"), not as the total.
+- **The place check, redone.** Every notes place is compared with our list as it stood on the notes' date (an active player's games from that day on come off, so tonight's games don't make a false gap):
+  - they agree: nothing;
+  - the notes' number is the player's place among active players: ours is shown, theirs said as that ("No. 9; No. 4 among active players in the SAC notes");
+  - otherwise: ours is shown, the notes' number beside it, and the disagreement goes on the Records page's problems, because one list is wrong and a build can't tell which. No guess explains it away.
+  - 0.197.0's Randolph "No. 75" is undone in place.
+  - Tonight: 8 agree, 2 active-player places (Kings), 2 disagree (Dončić and Kidd in triple-doubles: the notes and the Guide leave out Wilt Chamberlain; Basketball-Reference's 109 stays, as you said).
+- **Triple-doubles:** the list is Basketball-Reference's NBA column. Its top 24 shown in your screenshot match ours name for name and number for number.
+- **Season debuts as checkpoints** (src/situations/checkpoints.js `debutCheckpoints`; the Streaks page's Checkpoints picks them up). Found in the box scores, league-wide: a player whose first game this season came after his team's 3rd, with 18+ minutes a game since (or a 12+ ppg career, or a prominent name). This season that's 13 players, including Nurkic (11/27), Ingram (11/23), Claxton (11/8) and Dybantsa (10/28).
+  - Lines only while it's recent (his team's last 10 games): his numbers with the team before and since, when the team changed by 5+ points a game or he scores 15+. For example: "Brandon Ingram since his season debut (11/23): 16.3 points, 5.7 rebounds and 3.7 assists in 28.3 minutes (3 games); LAC is 0-3 since, −10.3 a game, after 4-11 (−6.5) without him."
+  - Plus the two teammates whose minutes moved most, with 4+ games before: "Kobe Sanders, 2.0 points a game in 3 games, down from 7.9 in 15 before (minutes 21.9 → 6.7)."
+
+**Checked**
+- `node tests/run.js`: 1,068 passed. Four new tests:
+  - Basketball-Reference first, with Schayes in;
+  - the place rule (as-of date, active places, problems, undo);
+  - an active-player place on the card;
+  - an Ingram-like debut with its line and a teammate's.
+- Today's build: ranks 60-80 read through against the screenshot; the place check 8/2/2; 13 debuts, 8 lines.
+
+**Self-audit**
+- The check I added in 0.197.0 made a wrong card where there had been a right one. The lesson is in the code: a disagreement is reported, never resolved by a story about why our side must be right.
+- Our points list is only as right as its sources: the Guide for the top 68, Basketball-Reference below. Schayes was the one Guide/Basketball-Reference split I knew of. A screenshot of Basketball-Reference's top 70 would let me check the rest.
+- The debut bars are mine: after the team's 3rd game, 18 minutes, the last 10 team games, 5 points of margin or 15 points, the top 2 teammates.
+
 ## 0.197.0 (2026-11-30): a notes place checked against the list NBA Live counts
 
 The user, 11/29, 11:52 PM, with the site's card "Devin Booker: 11 points from passing Zach Randolph (No. 74) in NBA history" beside NBA Live's "passes Zach Randolph (18,578) for 75th all-time, into the top 75": "why the disconnect?"

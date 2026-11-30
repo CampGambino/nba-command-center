@@ -427,32 +427,53 @@ for (const [tri, games] of Object.entries(perTeam)) {
           }
         }
       }
-      // 0.197.0 (the user, 11/29: "why the disconnect?"): a team's notes print the place of the player being passed as of
-      // when they were written. The Suns' said Zach Randolph was No. 74 when Kyrie Irving had already passed him (No. 75), so
-      // the site's card said "passing Zach Randolph (No. 74)" and NBA Live, counting everyone's totals, "for 75th". The place
-      // shown is now ours, from the same list NBA Live counts, and the notes' number is kept beside it as printed.
-      checks.ranks = { same: 0, differ: [] };
-      let rankFixed = 0;
+      // 0.197.0/0.198.0 (the user, 11/29: "why the disconnect?"; 11/30: "try to figure out why you were unable to discern the
+      // correct placement"): a team's notes print the place of the player being passed; ours comes from the list NBA Live
+      // counts (Basketball-Reference's, the standard). The two are compared for every milestone:
+      //   the same: nothing to say;
+      //   the notes' number is the player's place among active players only: ours is shown, theirs said as that;
+      //   otherwise they disagree: ours is shown, the notes' number beside it as printed, and the disagreement goes on the
+      //   Records page's problems, because one of the two lists is wrong and the build can't tell which. (0.197.0 decided
+      //   Booker's case for our list with a guess — Kyrie Irving passing Randolph this season — when our list had Dolph
+      //   Schayes one place too high; the disagreement itself was the signal, and it was explained away.)
+      checks.ranks = { same: 0, active: [], differ: [] };
+      // Our list as it stood when the notes were written: an active player's games from that day on come off (a build after
+      // tonight's games has them in; the notes don't).
+      const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"];
+      const gamesOf = new Map();
+      for (const f of Object.values(teamFiles || {})) for (const g of f.games || []) for (const [id, v] of Object.entries(g.pl || {})) {
+        const n = f.names?.[id]; if (!n) continue;
+        const o = Object.fromEntries(KEYS.map((k, j) => [k, v[j] || 0]));
+        o.td = [o.pts, o.reb, o.ast, o.stl, o.blk].filter((x) => x >= 10).length >= 3 ? 1 : 0;
+        const k = strictKey(n); if (!gamesOf.has(k)) gamesOf.set(k, []); gamesOf.get(k).push({ d: g.d, ...o });
+      }
+      const asOf = (x, stat, day) => (x.live ? x.now - (gamesOf.get(strictKey(x.name)) || []).filter((g) => g.d >= day).reduce((a, g) => a + (g[stat] || 0), 0) : x.now);
+      let undone = 0;
       for (const t of watch.teams || []) for (const i of t.items || []) {
         if (i.kind !== "pass" || i.scope !== "nba" || !i.passing?.player || i.passing.rank == null || i.reached || i.stale) continue;
-        const row = (rec.boards[i.stat] || []).find((x) => strictKey(x.name) === strictKey(i.passing.player));
+        const day = t.notesDate || today, board = (rec.boards[i.stat] || []).map((x) => ({ ...x, then: asOf(x, i.stat, day) }));
+        const row = board.find((x) => strictKey(x.name) === strictKey(i.passing.player));
         if (!row?.rank) continue;
-        if (row.rank === i.passing.rank) { checks.ranks.same++; continue; }
-        // Only a place the season has moved: players who passed him this season (live, below him at the start, above now)
-        // account for the difference. A different list is left as printed (the triple-double lists with and without Wilt
-        // Chamberlain's unofficial count; a notes line about active players read as all-time).
-        const movers = (rec.boards[i.stat] || []).filter((x) => x.live && x.base != null && x.base <= row.now && x.now > row.now).length;
-        const moved = row.rank > i.passing.rank && row.rank - i.passing.rank <= movers;
-        checks.ranks.differ.push({ player: i.player, passing: row.name, stat: i.stat, ours: row.rank, theirs: i.passing.rank, source: `${t.team} notes (${t.notesDate})`, shown: moved ? "ours" : "printed" });
-        if (!moved) continue;
-        i.passing.printed = i.passing.printed ?? i.passing.rank;
-        i.passing.rank = row.rank;
+        const rankThen = 1 + board.filter((x) => x.rank && x.then > row.then).length;
+        const printed = i.passing.printed ?? i.passing.rank;
+        if (rankThen === printed) {
+          checks.ranks.same++;
+          // an earlier build's correction that no longer holds (0.197.0's Randolph No. 75) goes back to the printed place
+          if (i.passing.printed != null) { if (Array.isArray(i.why)) i.why = i.why.map((w) => String(w).replace(`#${i.passing.rank})`, `#${printed})`)); i.passing.rank = printed; delete i.passing.printed; delete i.passing.printedBy; delete i.passing.printedActive; undone++; }
+          continue;
+        }
+        const activeRank = row.live ? 1 + board.filter((x) => x.live && x.then > row.then).length : null;
+        const entry = { player: i.player, passing: row.name, stat: i.stat, ours: rankThen, theirs: printed, source: `${t.team} notes (${t.notesDate})` };
+        i.passing.printed = printed;
+        i.passing.rank = rankThen;
         i.passing.printedBy = `${t.team} notes`;
-        if (Array.isArray(i.why)) i.why = i.why.map((w) => String(w).replace(`#${i.passing.printed})`, `#${row.rank})`));
-        rankFixed++;
+        if (activeRank === printed) { i.passing.printedActive = true; checks.ranks.active.push(entry); }
+        else checks.ranks.differ.push(entry);
+        if (Array.isArray(i.why)) i.why = i.why.map((w) => String(w).replace(`#${printed})`, `#${rankThen})`));
       }
-      if (rankFixed) { fs.writeFileSync(path.join(root, "docs", "data", "watch.json"), JSON.stringify(watch)); console.log(`records: ${rankFixed} notes place(s) moved since printed: ${checks.ranks.differ.filter((d) => d.shown === "ours").map((d) => `${d.passing} No. ${d.ours} (${d.source}: ${d.theirs})`).join("; ")}`); }
-      if (checks.ranks.differ.some((d) => d.shown === "printed")) console.log(`records: notes places on a different list, left as printed: ${checks.ranks.differ.filter((d) => d.shown === "printed").map((d) => `${d.passing} ours No. ${d.ours}, ${d.source} No. ${d.theirs}`).join("; ")}`);
+      if (undone || checks.ranks.active.length || checks.ranks.differ.length) fs.writeFileSync(path.join(root, "docs", "data", "watch.json"), JSON.stringify(watch));
+      for (const d of checks.ranks.differ) rec.problems.push(`${d.passing}'s place in ${d.stat}: No. ${d.ours} on our list, No. ${d.theirs} in the ${d.source} (${d.player}'s milestone)`);
+      console.log(`records: notes places: ${checks.ranks.same} agree, ${checks.ranks.active.length} are active-player places, ${checks.ranks.differ.length} disagree${checks.ranks.differ.length ? `: ${checks.ranks.differ.map((d) => `${d.passing} ours No. ${d.ours}, ${d.source} No. ${d.theirs}`).join("; ")}` : ""}`);
     } catch { /* no watch list yet */ }
     // 0.142: the points list to its floor (about 120 ranked names), for the top-100 lines and NBA Live's tier cards; the rest 40.
     const boards = Object.fromEntries(Object.entries(rec.boards).map(([stat, rows]) => [stat, rows.slice(0, stat === "pts" ? Math.max(40, rows.filter((r) => r.rank).length) : 40).map(({ name, team, live, now, base, rank, preRank }) => ({ name, team, live, now, base, rank: rank ?? null, preRank: preRank ?? null }))]));
@@ -756,8 +777,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
     // fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking"):
     // the season split at the dates in src/data/checkpoints.json (src/situations/checkpoints.js)
     try {
-      const { checkpointData } = await import("../src/situations/checkpoints.js");
-      const list = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints || [];
+      const { checkpointData, debutCheckpoints } = await import("../src/situations/checkpoints.js");
+      // 0.198.0: the dates the user named, then every rotation player's season debut (found in the box scores)
+      const named = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints || [];
+      const list = [...named, ...debutCheckpoints({ rows, names: NAMES, stars: prep.stars || {} })];
       const cpd = checkpointData({ rows, names: NAMES, list, today });
       prep.lines.push(...cpd.checkpoints.flatMap((c) => c.lines));
       fs.writeFileSync(path.join(root, "docs", "data", "checkpoints.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, ...cpd }));

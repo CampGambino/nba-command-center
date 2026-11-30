@@ -119,6 +119,10 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
       }
     }
   }
+  // 0.198.0: the Basketball-Reference points list goes before the Guide's (the user, 11/30: Basketball-Reference is the
+  // standard). The first total put wins, and the Guide's 19,247 for Dolph Schayes (with his NBL season) had won over
+  // Basketball-Reference's 18,438, so the list had one player too many above 77th: Booker "76th", NBA Live's "75th".
+  for (const r of deepPoints?.rows || []) put(r.name, "pts", r.pts, null, `career points list through ${deepPoints.asOf}`);
   for (const [stat, rows] of Object.entries(guide.alltime || {})) rows.forEach((r, i) => put(r.name, stat, r.value, i + 1, "all-time list"));
   for (const [stat, rows] of Object.entries(guide.active || {})) rows.forEach((r) => put(r.name, stat, r.value, null, "active list"));
   // Per-game lists: their totals, but not their games (for older players those count only the seasons the stat was kept).
@@ -133,7 +137,6 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
   // 0.142: deeper than the Guide's 68: every retired player down to a floor (src/data/nba-career-points-deep-*.json), and
   // every active player's total through last season (the Guide's year-by-year pages), so the points list is complete above
   // that floor and ranks to about 118 are known.
-  for (const r of deepPoints?.rows || []) put(r.name, "pts", r.pts, null, `career points list through ${deepPoints.asOf}`);
   for (const r of activeTotals || []) put(r.name, r.stat, r.value, null, "NBA Guide year-by-year (active players)");
   if (deepPoints?.floor && (!depth.pts || deepPoints.floor < depth.pts.floor)) depth.pts = { n: null, floor: deepPoints.floor };
   for (const t of guide.targets || []) if (t.scope === "nba") put(t.name, t.stat, t.value, t.rank, `milestone watch p. ${t.page}`);
