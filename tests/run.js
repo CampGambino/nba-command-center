@@ -2652,7 +2652,8 @@ await bridgeChecks(ok, root);
   const day = (n) => new Date(Date.UTC(2023, 9, 25) + n * 864e5).toISOString().slice(0, 10);
   let k = 0;
   for (let i = 0; i < 3; i++) H.games.push([day(k++), "OKC", "AAA", 100, 110, 2]);
-  for (let i = 0; i < 160; i++) H.games.push([day(k++), "OKC", "AAA", i % 2 ? 120 : 100, 110, 2]);
+  // 0.200.0: five seasons of games since (410+): the bar the user set for "first since" (was 150)
+  for (let i = 0; i < 450; i++) H.games.push([day(k++), "OKC", "AAA", i % 2 ? 120 : 100, 110, 2]);
   // DAL allowed 135+ four straight once; nobody else.
   for (let i = 0; i < 4; i++) H.games.push([day(k++), "DAL", "BBB", 120, 140, 2]);
   H.games.push([day(k++), "DAL", "BBB", 120, 100, 2]);
@@ -2661,7 +2662,10 @@ await bridgeChecks(ok, root);
   const W = streakWatch({ history: H, rows, today: "2026-11-14" });
   const okc = W.find((w) => w.team === "OKC" && w.stat === "L"), nop = W.find((w) => w.team === "NOP" && w.stat === "pa135");
   ok(okc && /a loss tonight would be its first 3-game losing streak since 2023-24/.test(okc.text), "streak watch (0.65): a loss tonight would be OKC's first 3-game losing streak since 2023-24", JSON.stringify(W.map((w) => w.text)));
-  ok(nop && /allowed 135\+ in 4 straight: one other team since 2016-17 \(DAL 2023-24\); none went 5/.test(nop.text), "streak watch (0.65): allowing 135+ four straight, with the one other team since 2016-17", nop?.text);
+  { const H2 = { games: H.games.filter((r) => r[1] !== "OKC" || H.games.filter((x) => x[1] === "OKC").indexOf(r) < 163) };
+    const W2 = streakWatch({ history: H2, rows, today: "2026-11-14" });
+    ok(!W2.some((w) => w.team === "OKC" && w.stat === "L"), "streak watch (0.200.0; the user, 11/30: \"how many years apart does it register as noteworthy?\"): a streak last had 160 games ago (two seasons) isn't a first-since line; five seasons of games is the bar", JSON.stringify(W2.filter((w) => w.team === "OKC").map((w) => w.text))); }
+  ok(nop && /allowed 135\+ in 4 straight: one other team since 2016-17 \(DAL 2024-25\); none went 5/.test(nop.text), "streak watch (0.65): allowing 135+ four straight, with the one other team since 2016-17", nop?.text);
   const st = tonightStorylines({ watch: { today: "2026-11-14", games: [{ id: "1", awayTri: "OKC", homeTri: "NOP" }], teams: [] }, trends: { teams: { OKC: { streak: { type: "L", n: 4 } } }, watch: W } });
   const texts = st[0].lines.filter((l) => l.kind === "team").map((l) => l.text);
   ok(texts.some((t) => /first 3-game losing streak/.test(t)) && !texts.some((t) => /^OKC: lost/.test(t)) && texts.some((t) => /^NOP has allowed 135\+/.test(t)), "streak watch (0.65): the storylines carry it in place of the bare 'lost N straight'", JSON.stringify(texts));
@@ -7372,14 +7376,72 @@ await bridgeChecks(ok, root);
   ok(Math.abs(u.usg - (100 * (16 + 0.44 * 6 + 2) * 48) / (34 * (55 + 0.44 * 14 + 10))) < 1e-9 && C.fisher(9, 9, 0, 9) < 0.001 && C.fisher(3, 6, 3, 6) > 0.999,
     "usage rate is the box-score formula (his shots, free throws and turnovers over his team's while he played); the team-record test is Fisher's exact");
   const lc = K.lineupCheckpoints({ rows, names });
-  ok(lc.length === 1 && lc[0].date === "2026-11-16" && /^Since P6 moved into the starting lineup \(11\/16\)$/.test(lc[0].say) && /out: P5/.test(lc[0].detail) && K.lineupCheckpoints({ rows, names, debuts: [{ team: "AAA", date: "2026-11-16" }] }).length === 0,
-    "starting-lineup changes (0.199.0; the Knicks' \"6-1 since Jarrett Jack moved into the starting lineup\" as a concept): every team's latest new five as a checkpoint, named by who came in; one on a season debut's date is the debut's", JSON.stringify(lc));
+  ok(lc.length === 1 && lc[0].date === "2026-11-16" && /^Since P6 moved into the starting lineup \(11\/16\)$/.test(lc[0].say) && /P5 went to the bench/.test(lc[0].detail) && lc[0].starts.g === 5,
+    "moves into the starting lineup (0.199.0; redone 0.200.0): a player's first start after games off the bench, starting every game he has played since, with whoever went to the bench", JSON.stringify(lc));
+  // 0.200.0 (the user, 11/30, of Kingston Flemings: "he made his first start 11/4, but you assumed when he came back from injury
+  // that that was the beginning of his move to the starting lineup"): a starter back from games missed hasn't moved anywhere;
+  // the move is dated from his first start; and filling in for a starter who is out isn't a move
+  const rows2 = rows.map((g, i) => { const pl = { ...g.pl }; if (i >= 17 && i < 19) delete pl.p6; return { ...g, pl }; });
+  const lc2 = K.lineupCheckpoints({ rows: rows2, names });
+  const rows3 = rows.map((g, i) => { const pl = { ...g.pl }; if (i >= 15) delete pl.p5; return { ...g, pl }; });
+  ok(lc2.length === 1 && lc2[0].date === "2026-11-16" && lc2[0].starts.g === 3 && K.lineupCheckpoints({ rows: rows3, names }).length === 0,
+    "moves into the starting lineup (0.200.0): games missed don't move the date or make a new move; a fill-in for a starter who is out is no move", JSON.stringify({ lc2, lc3: K.lineupCheckpoints({ rows: rows3, names }) }));
   const tl = C.teamLeaderLines({ rows, names }), mr = C.minutesRunLines({ rows, names });
   ok(tl.some((l) => l.player === "Q One" && /in points, rebounds and assists a game/.test(l.text)) && !tl.some((l) => /steals|blocks/.test(l.text)) && mr.some((l) => /^Q One has played 40\+ minutes in 20 straight games, the longest active run/.test(l.text)),
     "team leaders need a number to lead with (no leading in steals at 0); a minutes run is said at the highest level he leads", JSON.stringify({ tl, mr }));
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/C\.zeroRunLines\(args\), usage: C\.usageLines\(args\), markrec: C\.markRecordLines\(args\)/.test(sj) && /lineupCheckpoints\(\{ rows, names: NAMES, debuts \}\)/.test(sj) && /fetch\("data\/concepts\.json"/.test(th) && /id="ustab"/.test(th),
+  ok(/C\.zeroRunLines\(args\), usage: C\.usageLines\(args\), markrec: C\.markRecordLines\(args\)/.test(sj) && /lineupCheckpoints\(\{ rows, names: NAMES \}\)/.test(sj) && /fetch\("data\/concepts\.json"/.test(th) && /id="ustab"/.test(th),
     "the trackers run every night (tonight's teams to the briefing, every line and the usage table to the Streaks page)");
+}
+
+// ---------- 0.200.0: notes checked for who, one telling of a fact, rarity weighted by minutes, debuts and starts that matter ----------
+{
+  const F = await import("../src/notes/facts.js"), T = await import("../src/anticipate/tonight.js");
+  // the club line pinned on the wrong Net
+  const box = { keys: ["min", "pts", "reb", "ast", "stl", "blk", "fg3m"], names: { dp: "Drake Powell", mpj: "Michael Porter Jr.", jr: "Julius Randle" },
+    games: Array.from({ length: 5 }, () => ({ pl: { dp: [12, 2, 1, 0, 0, 0, 0], mpj: [34, 20, 7, 2, 1, 0, 3], jr: [34, 23, 7, 5, 1, 0, 1] } })) };
+  const club = (text) => { const l = { text, player: "Drake Powell", playerId: "dp" }; l.facts = F.describe(text, l); return F.checkClubWho([l], box)[0]; };
+  const a = club("Joins Luka Doncic as the only NBA players averaging 19.0 PTS, 6.0 REB and 3.0 3PM per game this season.");
+  const b = club("Drake Powell joins Luka Doncic as the only NBA players averaging 19.0 PTS, 6.0 REB and 3.0 3PM per game this season.");
+  ok(a.player === "Michael Porter Jr." && a.whoFixed?.was === "Drake Powell" && b.player === "Drake Powell" && /^Who check: Drake Powell is averaging 2 points, 1 rebounds, 0 threes, not all of this; Michael Porter Jr\. is\.$/.test(b.hook?.text || "")
+    && JSON.stringify(F.thresholds("averaging 19.0 PTS, 6.0 REB and 3.0 3PM per game, the only players")) === JSON.stringify([{ stat: "pts", min: 19 }, { stat: "reb", min: 6 }, { stat: "fg3m", min: 3 }]),
+    "notes (0.200.0; the user, 11/30: \"you should be able to confirm Drake Powell doesn't possess these markers and that his teammate, Michael Porter Jr., is the correct name\"): a club line is checked against who on the team averages all of it; unnamed in the text, it becomes his; named, it's flagged", JSON.stringify([a.player, b.hook]));
+  const ware = F.dedupe([
+    { text: "Kel'el Ware scored a career-high 30 points to lead the Bucks to a 119-111 victory over the Thunder.", player: "Kel'el Ware", score: 3 },
+    { text: "Kel'el Ware: Scored a career-high 30 points with a career-best 12 FGM on 75% shooting from the field (12-16) and hauled in 13 rebounds.", player: "Kel'el Ware", score: 2 },
+    { text: "Kel'el Ware led the Bucks in Saturday's win with a career-high 30 points, making a career-best 12 field goals en route to his first career 30-point outing.", player: "Kel'el Ware", score: 4 }]);
+  ok(ware.length === 1 && /12-16/.test(ware[0].text), "notes (0.200.0; the user: \"these are all variations of the same thing\"): one player's same personal best is one line, the telling with the most numbers", JSON.stringify(ware.map((l) => l.text)));
+  const st = T.withoutSameStretch([{ kind: "history", team: "HOU", player: "Jabari Smith Jr.", text: "Over the past 5 games, averaging 16.2 ppg (62.5% FGs) after averaging 11.0 (31.7% FGs) the 5 games prior.", score: 5 },
+    { kind: "shift", team: "HOU", player: "Jabari Smith Jr.", key: "shift|1|fg", text: "Jabari Smith Jr. is shooting 62.5% from the field over his last 5 games (30-for-48, since 11/18), up from 28.0% over the 4 games before (14-for-50)", score: 4.2 }]);
+  ok(st.length === 1 && st[0].kind === "shift", "briefing (0.200.0; the user: \"I don't want both versions present\"): a notes line on a recent stretch gives way to ours on the same stat and direction");
+  // the 4th-quarter oddities: minutes weigh it
+  const { stretchOddities } = await import("../src/situations/stretchodd.js");
+  const reg = (id, name, q4min, q4pts, sMin, sPts) => ({ id, name, team: "GSW", gp: 12, min: q4min, pts: q4pts, fgm: q4pts / 2, fga: 6, fg3m: 0, fg3a: 2, ftm: 0, fta: 2, reb: 5, ast: 5, tov: 2, stl: 1, blk: 1,
+    season: { g: 20, min: sMin, pts: sPts, fgm: sPts / 2, fga: sPts, fg3m: 10, fg3a: 30, ftm: 10, fta: 14, reb: 100, ast: 100, tov: 30, stl: 20, blk: 15 } });
+  const others = Array.from({ length: 20 }, (_, i) => reg(`o${i}`, `Other ${i}`, 60, 15, 500, 130));
+  const O = stretchOddities([reg("dg", "Draymond Green", 77.6, 0, 560, 160), reg("sh", "Short Minutes", 6, 0, 560, 160), ...others], "q4");
+  ok(O.some((o) => o.id === "dg" && /^Draymond Green has no points in 77\.6 4th-quarter minutes this season/.test(o.text)) && !O.some((o) => o.id === "sh" && o.stat === "pts"),
+    "the Clutch page (0.200.0; the user, 11/30: \"there has to be a weight formula for actual rotation players\"): no points in 77.6 minutes stands out against his own rate; no points in 6 doesn't", JSON.stringify(O.map((o) => o.text)));
+  // debuts: a rotation player whose return matters
+  const C = await import("../src/situations/checkpoints.js");
+  const prow = (min, pts) => [0, 1, min, pts, 5, 10, 1, 3, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 0];
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `e${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "LAC", a: "XXX", hs: 100, as: 98, pl: { core: prow(30, 15), ...(i >= 5 ? { vet: prow(20, 7), role: prow(20, 6), kid: prow(30, 14) } : {}) } }));
+  const deb = C.debutCheckpoints({ rows, names: { core: "Core", vet: "Scoring Vet", role: "Role Man", kid: "New Kid" }, careers: { vet: { games: 100, pts: 1100 }, role: { games: 100, pts: 700 } } }).map((d) => d.player).sort();
+  ok(JSON.stringify(deb) === JSON.stringify(["New Kid", "Scoring Vet"]), "season debuts (0.200.0; the user: \"i don't need information on season debuts for grant williams, patrick williams…\"): a 10+ ppg career or 12+ since, not minutes alone", JSON.stringify(deb));
+  // the 4th-quarter drop-offs: a small slide needs long odds
+  const S = await import("../src/situations/splits.js");
+  ok(S.SPLITS.bigPts === 0.4 && S.SPLITS.bigFg === 0.15 && /pAdj > SPLITS\.p \* Math\.min\(1, size\) \*\* 8/.test(fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8")),
+    "splits (0.200.0; the user, of Jokić's 4.0 against 5.8: \"is there a threshold that needs to be met to have the discrepancy notable?\"): a 40% slide (or 15 points of FG%) passes at 1 in 10; a smaller one needs 1 in 10 × size^8");
+  // starts: 1.5 SD from .500 and a decade
+  const { streakWatch, START } = await import("../src/situations/streakwatch.js");
+  const H = { games: [] };
+  for (let y = 2010; y <= 2025; y++) for (let i = 0; i < 19; i++) H.games.push([`${y}-11-${String(i + 1).padStart(2, "0")}`, "ATL", "ZZZ", i < (y === 2014 ? 13 : 9) ? 110 : 90, 100, 2]);
+  const cur = (w, n) => Array.from({ length: n }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "ATL", a: "ZZZ", hs: i < w ? 110 : 90, as: 100 }));
+  const best = (w) => streakWatch({ history: H, rows: cur(w, 19), today: "2026-11-20" }).find((l) => l.stat === "start-best")?.text;
+  ok(START.seasons === 10 && START.z === 1.5 && best(13) === "ATL is 13-6: its best start through 19 games since 2014-15, when it was also 13-6" && best(10) === undefined,
+    "streak watch (0.200.0; the user: \"what is the standard deviation that warrants a note? how many years apart\"): a start 1.5+ SD from .500, none as good in 10+ seasons; a match says so", JSON.stringify([best(13), best(10)]));
+  ok(fs.existsSync(path.join(root, "docs", "site", "tables.js")) && /tables\.js/.test(fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8")) && /function leagueRow\(all\)/.test(fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8")),
+    "pages (0.200.0; the user: \"some tables aren't even sortable by column\"): every table sorts by its columns; the Clutch page has a league line and a per-36 view");
 }
 
 const snapDir = path.join(root, "tests", "expected");

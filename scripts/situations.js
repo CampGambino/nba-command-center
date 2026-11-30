@@ -227,12 +227,32 @@ const rosterChanges = await (async () => {
 })();
 /** A league-wide player line with his current team (and where he was, if moved). */
 const nowTeam = (p) => { const c = rosterChanges[p.id]; return c ? { ...p, team: c.team || "FA", was: c.was, moved: c.since || null } : p; };
+// 0.200.0: each player's totals in the same games as his clutch and 4th-quarter ones (every game on file), so the Clutch page can set a stretch
+// against the rest of his games (the user, 11/30, of Draymond Green's 0 points in 77.6 4th-quarter minutes: "there has to
+// be a weight formula for actual rotation players")
+const seasonTot = (() => {
+  const T = {}, K = ["min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], I = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
+  for (const g of rows) if (g.pl && g.hs != null) for (const [id, r] of Object.entries(g.pl)) {
+    if (!(r[2] > 0)) continue;
+    const t = (T[id] ??= Object.fromEntries([["g", 0], ...K.map((k) => [k, 0])]));
+    t.g++; for (const k of K) t[k] += r[I[k]] || 0;
+  }
+  for (const t of Object.values(T)) t.min = Math.round(t.min * 10) / 10;
+  return T;
+})();
+const withSeason = (p) => (seasonTot[p.id] ? { ...p, season: seasonTot[p.id] } : p);
 // Clutch-time player totals for the Clutch page.
-const players = clutchPlayerTotals(rows, NAMES).map(nowTeam);
-fs.writeFileSync(path.join(root, "docs", "data", "clutch-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.cl).length, players, teams: clutchTeamTotals(rows, "cp") }));
+const players = clutchPlayerTotals(rows, NAMES).map(nowTeam).map(withSeason);
+const { stretchOddities } = await import("../src/situations/stretchodd.js");
+const clutchOdd = stretchOddities(players, "clutch");
+fs.writeFileSync(path.join(root, "docs", "data", "clutch-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.cl).length, players, teams: clutchTeamTotals(rows, "cp"), odd: clutchOdd }));
 // 4th-quarter player totals (same shape as clutch).
-const q4 = clutchPlayerTotals(rows, NAMES, "q4").map(nowTeam);
-fs.writeFileSync(path.join(root, "docs", "data", "q4-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.q4).length, players: q4, teams: clutchTeamTotals(rows, "q4") }));
+const q4 = clutchPlayerTotals(rows, NAMES, "q4").map(nowTeam).map(withSeason);
+const q4Odd = stretchOddities(q4, "q4");
+fs.writeFileSync(path.join(root, "docs", "data", "q4-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.q4).length, players: q4, teams: clutchTeamTotals(rows, "q4"), odd: q4Odd }));
+// and to tonight's notes (prep.lines, below): the Clutch page's oddities as lines for the player's team
+const stretchOddLines = [...q4Odd.map((o) => ({ ...o, mode: "q4" })), ...clutchOdd.map((o) => ({ ...o, mode: "clutch" }))]
+  .map((o) => ({ kind: "split", team: o.team, player: o.name, id: o.id, key: `stretchodd|${o.id}|${o.mode}`, text: o.text, chance: o.chance, score: Math.round((3.2 + Math.min(0.8, (-Math.log10(Math.max(o.chance, 1e-9)) - 3) * 0.25)) * 100) / 100 }));
 // Every player's game lines, one file per team, for "with / without a teammate"
 // (computed in the browser). A file is rewritten only when that team has played.
 const teamDir = path.join(root, "docs", "data", "teams");
@@ -768,6 +788,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
         console.log(`concepts: ${Object.entries(sets).map(([k, L]) => `${L.length} ${k}`).join(", ")}`);
       } catch (e) { prep.errors.push(`concepts: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));
+      prep.lines.push(...stretchOddLines);   // 0.200.0: a player's 4th quarters or clutch time against his own rest of the game
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }
     // 0.72.7: a quarter far out of line with a team's other three, and tonight's opponent in that quarter.
@@ -798,10 +819,23 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const { checkpointData, debutCheckpoints } = await import("../src/situations/checkpoints.js");
       // 0.198.0: the dates the user named, then every rotation player's season debut (found in the box scores)
       const named = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints || [];
-      const debuts = debutCheckpoints({ rows, names: NAMES, stars: prep.stars || {} });
+      // 0.200.0: careers before this season (the guides), for whose debut matters; a nickname finds its guide name ("Nic
+      // Claxton" is the guide's "Nicolas Claxton") when exactly one guide player shares the last name and the first name starts the same
+      const debutCareers = (() => {
+        const K = Object.fromEntries((seasonsData?.keys || []).map((c, i) => [c, i])), entries = Object.entries(seasonsData?.players || {});
+        const exact = new Map(entries.map(([n, r]) => [keyFn(n), r])), out = {};
+        const parts = (n) => keyFn(n).split(" ").filter((w) => !/^(?:jr|sr|ii|iii|iv)$/.test(w));
+        for (const [id, n] of Object.entries(NAMES)) {
+          let r = exact.get(keyFn(n));
+          if (!r) { const [f, ...rest] = parts(n), l = rest[rest.length - 1]; const hit = l ? entries.filter(([gn]) => { const [gf, ...gr] = parts(gn); return gr[gr.length - 1] === l && (gf.startsWith(f) || f.startsWith(gf)); }) : []; if (hit.length === 1) r = hit[0][1]; }
+          if (r?.length) out[id] = { games: r.reduce((a, x) => a + (x[K.g] || 0), 0), pts: r.reduce((a, x) => a + (x[K.pts] || 0), 0) };
+        }
+        return out;
+      })();
+      const debuts = debutCheckpoints({ rows, names: NAMES, careers: debutCareers, stars: prep.stars || {} });
       // 0.199.0: and each team's latest starting-lineup change
       const { lineupCheckpoints } = await import("../src/situations/checkpoints.js");
-      const list = [...named, ...debuts, ...lineupCheckpoints({ rows, names: NAMES, debuts })];
+      const list = [...named, ...debuts, ...lineupCheckpoints({ rows, names: NAMES })];
       const cpd = checkpointData({ rows, names: NAMES, list, today });
       prep.lines.push(...cpd.checkpoints.flatMap((c) => c.lines));
       fs.writeFileSync(path.join(root, "docs", "data", "checkpoints.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, ...cpd }));

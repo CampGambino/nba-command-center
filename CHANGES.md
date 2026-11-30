@@ -2,6 +2,72 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.200.0 (2026-11-30): notes checked for who, one telling of each fact, minutes-weighted standouts, real lineup moves, a standard for streak watch, every table sortable
+
+The user, 11/30, 1:56 AM, with eleven screenshots: Drake Powell named on Michael Porter Jr.'s club line; Jokić's 4th-quarter split; two versions of Jabari Smith Jr.'s hot stretch; three Bucks lines on Kel'el Ware's career-high 30; the 4th-quarter table where Draymond Green had 0 points in 77.6 minutes and "Stands out" didn't say so; six minor season debuts; near-identical "best start since" lines; and Kingston Flemings's lineup checkpoint dated 11/22 when his first start was 11/4. "We need to do a better job of highlighting what matters from each table, and get a formula that doesn't treat every player equally… some tables aren't even sortable by column."
+
+**Fixed**
+- **Who a club line is about** (src/notes/facts.js `checkClubWho`). The Nets' "Joins Luka Doncic as the only NBA players averaging 19.0 PTS, 6.0 REB and 3.0 3PM" was pinned on Drake Powell (2.0 / 0.8 / 0.2). Every club line is now checked against who on the team averages all of it. If the line doesn't print a name and one teammate fits, it's his: tonight it reads "Michael Porter Jr." (19.2 / 6.8 / 3.0). If it prints a name that doesn't fit, it's flagged ("Who check: … Michael Porter Jr. is").
+  - Behind it: the reader couldn't read "19.0 PTS" (it took the decimal point for the end of the sentence) or "3.0 3PM", and read numbers without a "+" as no floor. All three are fixed, so club lines like this are now checked for staying in the club as well.
+- **One telling of a fact:**
+  - The same player's personal best with the same number (career-high 30) is one line, and the telling with the most numbers stays. Ware's three lines are now one, with the 12-16 shooting.
+  - A notes line on a recent stretch ("Over the past 5 games… after averaging 11.0… the 5 games prior") gives way to ours on the same stat and direction. Ours stays because our stretches start where his numbers actually changed (src/situations/shifts.js), not at a window chosen for the note. That's why it says 5 games against the 4 before, not 5 against 5.
+- **4th-quarter (and every quarter's) drop-offs: how big before it's news** (src/situations/splits.js). A slide 40% off his own scoring (or 15 points of FG%, or 20 from three) passes at 1 in 10, like Tatum's 1-in-14. A smaller slide needs much longer odds (1 in 10 × size^8, so size 0.75 needs 1 in 100). Jokić's 5.8 → 4.0 (31%, 1 in 31) no longer makes a line. The same standard applies to the 1st-3rd quarters, the halves and clutch time.
+- **Clutch page "Stands out", weighted by minutes** (src/situations/stretchodd.js, written into the data files). Each player's 4th quarters (or clutch time) are set against his own rate the rest of the game, in the minutes he actually played in the stretch. The league's own late-game shift is taken out (everyone shoots more free throws late), and points and free throws are counted in baskets and pairs so their natural swings don't look rarer than they are. One a player, his rarest; chance 1 in 1,000 or less.
+  - "Draymond Green has no points in 77.6 4th-quarter minutes this season (12 games, 0-6 FG); at his rate the rest of the game, about 18" now shows. No points in 6 minutes wouldn't.
+  - Also shown: Naz Reid 8-20 at the line in 4th quarters (84.6% otherwise); Davion Mitchell 127 against about 71; Derrick White 6 rebounds against about 20.
+  - These lines also go to tonight's notes for the player's team.
+- **A league line and a per-36 view on the Clutch page.** The league row shows league FG%, 3P% and FT% and, per 36 minutes, every counting stat. The per-36 view covers players with at least the median player's minutes, so 3 minutes can't top a column.
+- **Every table sorts by its columns** (docs/site/tables.js, loaded by the menu on every page). Click a header, click again to flip. Tables that already sort themselves keep their own sorting.
+- **Season debuts that matter.** A rotation player (15+ minutes a game since) whose return matters: a 10+ ppg career before this season, 12+ ppg since, or a prominent name. Gone: Grant Williams, Patrick Williams, Javon Small, Trendon Watford, Caleb Martin and Micah Peavy, and Mo Bamba by the same rule. Kept: Nurkić, Ingram, Claxton (now matched to the guide's "Nicolas Claxton"), Strus, White and Dybantsa.
+- **Moves into the starting lineup, redone.** 0.199.0 took a new five as the move, so Flemings returning from three games out on 11/22 read as "moved into the starting lineup (11/22)". Now it's read from the player's own games:
+  - a start right after 2+ games off the bench, starting every game he has played since (games he missed don't count either way);
+  - a starter who went to the bench that night and played off it (filling in for an injured starter isn't a move; that's the absences' story);
+  - "moved back into" when he had started earlier in the season.
+  - Flemings is now "Since Kingston Flemings moved into the starting lineup (11/4)… CJ McCollum went to the bench." The line gives the team's record in his starts against before the move.
+  - Our box scores have 8 starts for him; your Basketball-Reference screenshot shows 7 (5 + 2). It was probably taken before 11/29's game.
+- **Streak watch, the standard:**
+  - **Starts:** a best or worst start is a line when it's 1.5+ standard deviations from .500 (what luck alone gives a .500 team: √n/2 wins; 13-6 is 1.6, 9-10 is 0.2) and the team hasn't had one as good (or as bad) in 10+ seasons, or ever on file. A start that matches its comparison says so: "since 2014-15, when it was also 13-6".
+  - **Win/loss streaks:** "first N-game streak since" needs five seasons of games (was about two).
+  - Tonight that drops PHX 9-10, CLE 9-11, DAL 12-7, LAL 16-4, SAS 17-4 (9 seasons), OKC's first 5-game losing streak since 2022-23, and DAL's first 6-game winning streak since 2024-25.
+
+**Answers**
+- Jokić's 4th-quarter line: players need 15+ ppg. The bar is a slide in points (a quarter or more down and 1.5+), shooting (12 points on 15+ shots) or threes (15 points on 10+), with the strongest test at 1 in 10. Jokić met that narrowly; the new size rule above drops him.
+- Jabari Smith: why 5 against 4. The stretch begins where his shooting changed (his 4 games before it were the cold stretch); that's the shift detector's job.
+
+**Not yet**
+- League lines and "what stands out" on the other tables (Streaks, Team leaders, Players, Lineups). The Clutch page is the pattern; each table needs its own "his own normal" (a percentage, a total, a per-game number). I'd do Streaks' Hot and cold and Team leaders next.
+
+**Checked**
+- `node tests/run.js`: 1,083 passed; `node tests/articles-only.js`: 108. New tests:
+  - the club who-check (fixed and flagged) and the decimal and "3PM" reading;
+  - Ware's three lines as one;
+  - our stretch over the notes' stretch;
+  - Draymond's 77.6 minutes against 6 minutes;
+  - debuts by career and since;
+  - the splits size rule;
+  - starts 1.5 SD and a decade (with "when it was also");
+  - streaks at five seasons;
+  - a lineup move dated from the first start, games missed not moving it, and a fill-in not counted;
+  - tables sortable, the league line.
+  - The 0.65 streak test now has five seasons between OKC's streaks, and the 0.199.0 lineup test follows the new rule.
+- A full build with tonight's notes:
+  - the Nets line reads Michael Porter Jr. with its "Stays in it" hook;
+  - one Ware line;
+  - only our Jabari Smith line;
+  - no Jokić 4th-quarter line;
+  - 10 4th-quarter standouts, Draymond 6th, with Murray and White in tonight's briefing;
+  - 9 debuts and 13 lineup moves in the checkpoint picker (Flemings 11/4);
+  - streak watch as listed above.
+- Lint clean. Page checks and site audit: see below.
+
+**Self-audit**
+- The club check uses the team's own box file, so a player traded in mid-season is judged on his games for this team. The notes' numbers are season-wide, so a traded player could be wrongly flagged. No such line today. If it happens, the hook shows his numbers, so it's visible.
+- The personal-best merge keys on the kind of best and its number. Two different career-highs of 30 by one player in one set of notes (points and minutes, say) would merge. Rare, but possible.
+- The lineup rule needs the benched starter to play off the bench the night of the move. A coach who benches a starter who then sits out (DNP-CD) won't register as a move.
+- The 1.5 SD and 10 seasons for starts, five seasons for streaks, and 40% / 15 points for splits are the standards you asked for, written as constants with their reasons beside them.
+- The minutes-weighted standouts use Poisson and binomial chances, which treat a player's games as alike. A role change within the season (more minutes, a new role) can make the rest of his season a poor baseline. The shrinkage toward the league's rate softens that for small samples, not for role changes.
+
 ## 0.199.0 (2026-11-30): the trackers from your posts as concepts: every player, each against his own numbers
 
 The user, 11/30, 12:57 AM: "are the gaps you suggest building faithful to the filters in the screenshot or are they variable and sliding based on the stats? I don't want to fix any of these to one number or one player. proceed if you are not limiting scope." Earlier: "remember that I don't want only these trackers for this specific players. it's a concept."

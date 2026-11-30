@@ -110,4 +110,6 @@ function draw() {
   });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw); else draw();
+// 0.200.0: every table sorts by its columns (site/tables.js), on every page that loads this menu
+{ const s = document.createElement("script"); s.src = (document.currentScript?.src || "site/nav.js").replace(/nav\.js(\?.*)?$/, "tables.js"); s.defer = true; document.head.appendChild(s); }
 })();

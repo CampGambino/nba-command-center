@@ -729,7 +729,34 @@ export function withoutSameStretch(lines) {
   };
   const best = new Map();
   for (const l of lines) { const f = l.player && fam(l); if (!f) continue; const k = `${l.player}|${f.stat}|${f.dir}`; if (!best.has(k) || (l.score || 0) > (best.get(k).score || 0)) best.set(k, l); }
-  return lines.filter((l) => { const f = l.player && fam(l); return !f || best.get(`${l.player}|${f.stat}|${f.dir}`) === l; });
+  // 0.200.0 (the user, 11/30, of the Rockets' "Jabari Smith Jr.: Over the past 5 games, averaging 16.2 ppg (62.5% FGs) after
+  // averaging 11.0 (31.7% FGs) the 5 games prior" beside our "…62.5% from the field over his last 5 games…, up from 28.0% over
+  // the 4 games before": "I don't want both versions present"): a notes line on a player's recent stretch gives way to ours
+  // on any stat it covers, the same way. Ours stays because its stretches are where his numbers changed (shifts.js), not a
+  // window picked for the note.
+  const said = (l) => l.player && l.kind === "history" ? notesStretch(l.text) : null;
+  return lines.filter((l) => {
+    const n = said(l);
+    if (n) return !n.stats.some((st) => best.has(`${l.player}|${st}|${n.dir}`));
+    const f = l.player && fam(l); return !f || best.get(`${l.player}|${f.stat}|${f.dir}`) === l;
+  });
+}
+/** A notes line about a recent stretch against the one before: the stats it covers and which way ({ stats, dir }), or null. */
+export function notesStretch(text) {
+  const t = String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (!/\b(?:over|in) (?:the|his|their) (?:past|last) (?:\w+ )?(?:games|contests|outings)\b|\blast (?:\w+|\d+) games\b/i.test(t)) return null;
+  const parts = t.split(/\b(?:after averaging|after|compared to|compared with|up from|down from|prior to that|before that)\b/i);
+  if (parts.length < 2) return null;
+  const first = (x) => { const m = x.match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : null; };
+  const a = first(parts[0].replace(/\b(?:past|last) (?:\d+|\w+) games\b/i, "")), b = first(parts[1]);
+  if (a == null || b == null || a === b) return null;
+  const stats = [];
+  if (/\bppg\b|\bpoints\b|\bpts\b/i.test(t)) stats.push("pts");
+  if (/\bFGs?\b|\bFG%|from the field|field goal/i.test(t)) stats.push("fg");
+  if (/\b3P|from three|from 3|three-point|3-point/i.test(t)) stats.push("fg3");
+  if (/\brpg\b|\brebounds\b/i.test(t)) stats.push("reb");
+  if (/\bapg\b|\bassists\b/i.test(t)) stats.push("ast");
+  return stats.length ? { stats, dir: a > b ? "hot" : "cold" } : null;
 }
 
 /**

@@ -17,7 +17,9 @@
  * team shares.
  */
 export const WINDOW = "2016-17";
-const GAP_GAMES = 150; // a W/L run is news when the team hasn't had one that long in about two seasons of games (0.69:
+// 0.200.0 (the user, 11/30, of "OKC … its first 5-game losing streak since 2022-23" and "DAL … first 6-game winning streak since
+// 2024-25": "how many years apart does it register as noteworthy?"): five seasons of games (was about two)
+const GAP_GAMES = 410; // a W/L run is news when the team hasn't had one that long in five seasons of games (0.69:
                        // "first 6-game winning streak since March 2025" is recent enough not to need an alert)
 
 export const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 ? `${y}-${String((y + 1) % 100).padStart(2, "0")}` : `${y - 1}-${String(y % 100).padStart(2, "0")}`; };
@@ -81,7 +83,12 @@ function spanMax(games, sign) {
   }
   return out;
 }
-export const START = { games: 5, until: 41, seasons: 5 }; // starts: from the 5th game to the season's midpoint; best or worst in 5+ seasons
+// Starts: from the 5th game to the season's midpoint. 0.200.0 (the user, 11/30, of PHX 9-10 "worst since 2019-20" and ATL 13-6
+// "best since 2014-15 (13-6)": "what is the standard deviation that warrants a note? how many years apart does it register as
+// noteworthy?"): a start is a line when it is 1.5+ standard deviations from .500 (what luck alone gives a .500 team over n
+// games: sqrt(n)/2 wins; 13-6 is 1.6, 9-10 is 0.2) and the team hasn't had one as good (or as bad) in 10+ seasons, or ever in
+// its games on file. A start that matches the one it is measured against says so ("when it was also 13-6").
+export const START = { games: 5, until: 41, seasons: 10, z: 1.5 };
 const RARE = 3; // at most this many team runs as long as tonight's would be, since 2016-17
 
 /**
@@ -118,12 +125,15 @@ export function streakWatch({ history = null, rows = [], today = null, deep = nu
     {
       const cur = seasonOf(last.d), mine = bySeason[team][cur], n = mine.length, w = winsIn(mine, n);
       const prior = Object.keys(bySeason[team]).filter((x) => x < cur).sort().reverse();
+      const zStart = (w - n / 2) / (Math.sqrt(n) / 2);
       if (n >= START.games && n <= START.until && prior.length >= START.seasons) {
         for (const side of ["best", "worst"]) {
+          if (side === "best" ? zStart < START.z : zStart > -START.z) continue;
           const beat = (x) => { const pw = winsIn(bySeason[team][x], n); return pw != null && (side === "best" ? pw >= w : pw <= w); };
           const i = prior.findIndex(beat);
           if (i !== -1 && i < START.seasons) continue;
-          const when = i === -1 ? (wholeOf(team) ? `in franchise history (since ${prior[prior.length - 1]})` : `since at least ${prior[prior.length - 1]}`) : `since ${prior[i]} (${winsIn(bySeason[team][prior[i]], n)}-${n - winsIn(bySeason[team][prior[i]], n)})`;
+          const pw = i === -1 ? null : winsIn(bySeason[team][prior[i]], n);
+          const when = i === -1 ? (wholeOf(team) ? `in franchise history (since ${prior[prior.length - 1]})` : `since at least ${prior[prior.length - 1]}`) : pw === w ? `since ${prior[i]}, when it was also ${pw}-${n - pw}` : `since ${prior[i]} (${pw}-${n - pw})`;
           out.push({ team, kind: "teamwatch", stat: `start-${side}`, n,
             text: `${team} is ${w}-${n - w}: its ${side} start through ${n} games ${when}`, score: 3.1 + Math.min(0.9, (i === -1 ? prior.length : i) * 0.08) });
         }

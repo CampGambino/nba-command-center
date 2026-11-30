@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10 };
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10 };
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -118,7 +118,16 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         // the strongest of the three (the window and the stretch are choices, said in the line), graded as 0.185.0 graded the
         // 4th quarter: leeway, then ranked (the user: resonance is the bar, not rarity alone)
         const pAdj = Math.min(pPts, pFg, p3);
-        if (pAdj > SPLITS.p) continue;
+        // 0.200.0 (the user, 11/30, of Jokić's 4th quarters, 4.0 a game against 5.8: "is there a threshold that needs to be met
+        // to have the discrepancy notable?"): the bigger the slide against his own normal, the less proof it needs. Size 1 is a
+        // big slide (his points a stretch 40% off his own, or 15 points of field-goal percentage on 15+ shots, or 20 from three
+        // on 10+); a slide that big passes at 1 in 10 (Tatum's 1-in-14 4th quarters); a smaller one needs far longer odds
+        // (1 in 10 x size^8: size 0.75 needs 1 in 100). 240 candidates on 11/30 kept 152 at size 1+.
+        const sgn = down ? -1 : 1;   // only the slide the line is about counts
+        const size = Math.max(0, (sgn * (wp - bp)) / Math.max(bp, 1) / SPLITS.bigPts,
+          W.fga >= SPLITS.fgMin * half ? (sgn * (wr - rate)) / SPLITS.bigFg : 0,
+          r3 != null && W.fg3a >= SPLITS.threeMin ? (sgn * (w3 - r3)) / SPLITS.big3 : 0);
+        if (pAdj > SPLITS.p * Math.min(1, size) ** 8) continue;
         if (!best || pAdj < best.pAdj) best = { sk, st, n, W, B, wp, bp, rate, r3, down, pAdj, since: win[0].d };
       }
       if (!best) continue;

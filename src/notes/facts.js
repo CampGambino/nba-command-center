@@ -34,11 +34,13 @@ const statKey = (w) => STAT.find(([, re]) => re.test(w))?.[0] || null;
 /** "averaging 25+ points, 10+ rebounds, 1+ steal and 1+ block per game" / "posting at least 18.0 points, 4.0 assists…". */
 export function thresholds(text) {
   const t = plain(text);
-  const m = t.match(/\b(?:averag\w*|to average|posting|post|put up|putting up)\s+(?:at least\s+)?([^.;]*?)\s*(?:per game|a game|per contest|this season|$)/i);
+  const m = t.match(/\b(?:averag\w*|to average|posting|post|put up|putting up)\s+(?:at least\s+)?((?:[^.;]|\.(?=\d))*?)\s*(?:per game|a game|per contest|this season|$)/i);   // 0.200.0: \"19.0 PTS\" (a decimal point isn't the sentence's end)
   if (!m || !/per game|a game|averag|per contest/i.test(t)) return [];
-  const atLeast = /at least/i.test(m[0]);
+  // 0.200.0: in a club ("the only players averaging 19.0 PTS, 6.0 REB and 3.0 3PM", "one of nine players averaging 22.0 …")
+  // the numbers are floors even without a "+" (the Nets' notes, 11/30)
+  const atLeast = /at least/i.test(m[0]) || /\bas the only\b|\bthe only (?:[\w-]+ ){0,2}(?:players?|rookies?)\b|\bone of (?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) (?:[\w-]+ ){0,2}(?:players|rookies)\b/i.test(t);
   const out = [];
-  for (const x of m[1].matchAll(/(\d+(?:\.\d+)?)(\+|-plus)?\s*(?:or more\s+)?([a-z][a-z0-9-]*(?:\s+shots)?)/gi)) {
+  for (const x of m[1].matchAll(/(\d+(?:\.\d+)?)(\+|-plus)?\s*(?:or more\s+)?((?:[a-z]|3(?=pm|fgm))[a-z0-9-]*(?:\s+shots)?)/gi)) {   // 0.200.0: \"3.0 3PM\"
     const k = statKey(x[3]);
     if (k && (x[2] || atLeast)) out.push({ stat: k, min: Number(x[1]) });
   }
@@ -324,7 +326,7 @@ export function dedupe(lines) {
   const said = (l) => (l.topic && l.text.startsWith(`${l.topic}: `) ? l.text.slice(l.topic.length + 2) : l.text);
   for (const l of [...lines].sort((a, b) => (b.score || 0) - (a.score || 0))) {
     const d = l.facts || describe(l.text, l), b = bag(said(l)), who = l.player || (l.matchup ? "series" : "team");
-    let kin = null;
+    let kin = null, sameBest = false;
     const dup = out.find((o) => {
       // 0.158.0: the same sentence in two places with another opening, even filed under two players ("Hawkins’ effort
       // matched the most points by any Bulls reserve this season (other: …" and "His 19 points off the bench matched the
@@ -334,6 +336,10 @@ export function dedupe(lines) {
       { const A = said(l), B = said(o), na = numbersIn(A), nb = numbersIn(B), [sm, lg] = na.size <= nb.size ? [na, nb] : [nb, na];
         if (sm.size && [...sm].every((x) => lg.has(x)) && commonRun(A, B) >= 45) return true; }
       if ((o.player || (o.matchup ? "series" : "team")) !== who) return false;
+      // 0.200.0 (the user, 11/30, of three Bucks lines on Kel'el Ware's career-high 30: "these are all variations of the same
+      // thing"): one player's same personal best with the same number is one fact, however it is told; the telling with the
+      // most numbers stays (below)
+      { const sa = bests(said(l)), sb = bests(said(o)); if ([...sa].some((x) => sb.has(x))) { sameBest = true; return true; } }
       const od = o.facts, ob = bag(said(o));
       if (d.thresholds.length >= 2 && sig(d.thresholds) === sig(od.thresholds)) return true;
       if (d.streak && d.streak === od.streak) return true;
@@ -354,6 +360,7 @@ export function dedupe(lines) {
       return j >= 0.6 || (alike && !twoBars);
     });
     if (!dup) out.push({ ...l, facts: d, ...(kin ? { kin } : {}) });
+    else if (sameBest && numbersIn(said(l)).size > numbersIn(said(dup)).size) out[out.indexOf(dup)] = { ...l, facts: d };
     // 0.77: the one that says more stays ("He ranks 11th in the NBA with 130 bench points" lost to "Wagner ranks 11 with
     // 130 bench points this season and is 8th in the NBA with a 58.4% FG"; the user, 11/16), whatever their scores.
     else if (numbersIn(said(l)).size > numbersIn(said(dup)).size && sameFact(said(dup), said(l))) out[out.indexOf(dup)] = { ...l, facts: d };
@@ -363,6 +370,11 @@ export function dedupe(lines) {
   return out;
 }
 
+// "a career-high 30 points", "career-best 12 FGM", "his first career 30-point outing": the kind of best and its number
+const bests = (x) => new Set([
+  ...[...plain(x).toLowerCase().matchAll(/\b(career|season|franchise)[- ](?:high|best)(?:-tying)?\s+(?:of\s+)?(\d+)/g)].map((m) => `${m[1]}:${m[2]}`),
+  ...[...plain(x).toLowerCase().matchAll(/\bfirst career (\d+)-point\b/g)].map((m) => `career:${m[1]}`),
+]);
 const opensWithName = (l) => { const t = plain(l.text), n = plain(l.player || "").split(" "); return !!l.player && (t.startsWith(n[0]) || t.startsWith(n[n.length - 1]) || (n.length > 2 && t.startsWith(n[n.length - 2]))); };
 // ---------- The same fact told twice, at two lengths or in other words (0.77) ----------
 const NUM_WORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
@@ -505,7 +517,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const hit = scoped.find((x) => x[1] === m[1] && x[3] === m[2] && [...words(x[4])].filter((w) => mine.has(w)).length >= 2);
     if (hit) { l.text = l.text.replace(new RegExp(`\\bone of ${m[1]} ${m[2]}\\b`), `one of ${m[1]} ${hit[2]} ${m[2]}`); l.facts = describe(l.text, l); }
   }
-  return checkCounts(checkRanksAgree(checkRecordSaid(checkDates(notCalledActive(checkStreaks(dedupe(lines).map((l) => {
+  return checkCounts(checkRanksAgree(checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
     const d = l.facts;
     const names = l.player ? [l.player, l.player.split(" ").slice(-1)[0]] : teamNames;
     l.facts = d;
@@ -793,6 +805,38 @@ export function streakInBox(box, playerId, stated) {
  * 0.176.0: a player's count of games that the reader set against his box scores and found different (l.countCheck, from
  * src/notes/narrative.js). The line says "this season" and the box scores have fewer, or the notes are a game behind.
  */
+/**
+ * Who a club line is about, checked against the box scores (0.200.0; the user, 11/30, of "BKN notes — Drake Powell: 1 of 2
+ * this season · Joins Luka Doncic as the only NBA players averaging 19.0 PTS, 6.0 REB and 3.0 3PM": "you have all the
+ * stats. you should be able to confirm Drake Powell doesn't possess these markers and that his teammate, Michael Porter
+ * Jr., is the correct name"). A club line ("averaging 19+ points, 6+ rebounds and 3+ threes") is pinned to a player by the
+ * reader; when he isn't averaging all of it and the line doesn't print his name:
+ *   one teammate is      the line is his (whoFixed records the change);
+ *   none or several are  it says so ("Who check"), and nobody's name is put on it.
+ * A line that prints the player's name keeps it, with the check said beside it.
+ */
+export function checkClubWho(lines, box) {
+  if (!box?.names) return lines || [];
+  for (const l of lines || []) {
+    const d = l.facts;
+    if (!d || d.type !== "club" || !(d.thresholds?.length >= 2) || !l.playerId) continue;
+    const meets = (id) => stayInClub(d.thresholds, box, id)?.ok === true;
+    const mine = stayInClub(d.thresholds, box, l.playerId);
+    if (!mine || mine.ok) continue;
+    const t = plain(l.text), last = plain(l.player || "").split(" ").filter((w) => !/^(?:jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0] || "";
+    const printed = last && new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(t);
+    const who = Object.keys(box.names).filter((id) => id !== String(l.playerId) && meets(id));
+    const his = mine.need.map((n) => `${n.now} ${WORD[n.stat]}`).join(", ");
+    if (who.length === 1 && !printed) {
+      l.whoFixed = { was: l.player, now: box.names[who[0]] };
+      l.player = box.names[who[0]]; l.playerId = who[0];
+      continue;
+    }
+    l.tag = "Who check";
+    l.hook = { text: `Who check: ${l.player} is averaging ${his}, not all of this${who.length ? `; ${who.map((id) => box.names[id]).join(" and ")} ${who.length === 1 ? "is" : "are"}` : "; nobody on the team is"}.`, live: false };
+  }
+  return lines;
+}
 export function checkCounts(lines) {
   for (const l of lines || []) {
     const c = l.countCheck;
