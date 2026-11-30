@@ -11,13 +11,8 @@
 //
 // Every line counts only games a player played (minutes, or the few seconds the store marks). Nothing here is cut for being
 // small; the score says how much it matters (the user: "rank and grade instead of cutting").
-import { TEAMS } from "../teams.js";
+import { ord, md, mdy, nick, poss } from "../text.js";
 
-const nick = (t) => TEAMS[t]?.nick || t;
-const poss = (t) => { const n = nick(t); return /s$/.test(n) ? `${n}'` : `${n}'s`; };
-const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-const mdy = (d) => `${md(d)}/${d.slice(2, 4)}`;
-const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const r2 = (x) => Math.round(x * 100) / 100;
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const sumMin = (gs) => Math.round(gs.reduce((a, g) => a + (g.min || 0), 0));
@@ -204,10 +199,12 @@ export function mateLines({ rows, hist, names = {}, since }) {
 }
 
 // ---------- 4. ages ----------
+// the age table is usable only whole (tools/night-history.mjs writes every part)
+const ageReady = (hist) => !!(hist?.feats && hist.young && hist.old && hist.teen && hist.over35 && hist.teenHigh?.pts && hist.teenHigh.reb && hist.teenHigh.ast);
 /** This season's games before `since` folded into the archive's lists (youngest and oldest a player, teen and 35+ counts). */
 function ageTables({ hist, pg, dob, since }) {
   const young = {}, old = {}, teen = {}, over35 = {}, teenHigh = { pts: [...hist.teenHigh.pts], reb: [...hist.teenHigh.reb], ast: [...hist.teenHigh.ast] };
-  for (const k of hist.feats) { young[k] = Object.fromEntries(hist.young[k].map((x) => [x[1], x])); old[k] = Object.fromEntries(hist.old[k].map((x) => [x[1], x])); }
+  for (const k of hist.feats) { young[k] = Object.fromEntries((hist.young[k] || []).map((x) => [x[1], x])); old[k] = Object.fromEntries((hist.old[k] || []).map((x) => [x[1], x])); }
   for (const [id, r] of Object.entries(hist.teen)) teen[id] = { ...r };
   for (const [id, r] of Object.entries(hist.over35)) over35[id] = { ...r };
   for (const [id, games] of Object.entries(pg)) {
@@ -232,7 +229,7 @@ const placeWord = (r, word) => (r === 1 ? `the ${word}` : `the ${ord(r)}-${word}
 
 /** Last night's age lines: one a player, his feats together. */
 export function ageLines({ pg, dob, hist, names = {}, since }) {
-  if (!hist?.young || !dob) return [];
+  if (!ageReady(hist) || !dob) return [];
   const T = ageTables({ hist, pg, dob, since }), out = [];
   const nm = (id) => names[id] || hist.names?.[id] || id;
   for (const [id, games] of Object.entries(pg)) {
@@ -294,7 +291,7 @@ export function ageLines({ pg, dob, hist, names = {}, since }) {
 
 /** Tonight: a teenager's points against the list of the most by teenagers since 1993-94, when his next game can move him. */
 export function teenChase({ pg, dob, hist, names = {}, today }) {
-  if (!hist?.teen || !dob) return [];
+  if (!ageReady(hist) || !dob) return [];
   const T = ageTables({ hist, pg, dob, since: today }), nm = (id) => names[id] || hist.names?.[id] || id, out = [];
   const list = Object.entries(T.teen).map(([id, r]) => [id, r.pts]).sort((a, b) => b[1] - a[1]);
   for (const [id, games] of Object.entries(pg)) {

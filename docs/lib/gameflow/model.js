@@ -243,9 +243,8 @@ export function buildStints(pbp, box, opts = {}){
     const opener = [new Set(), new Set()];
 
     for(let side=0; side<2; side++){
-      const tid = teams[side].teamId;
       const roster = [...P.values()].filter(x=>x.side===side);
-      const firstIn={}, firstAny={}, outsAfterNoIn={};
+      const firstIn={}, firstAny={};
       for(const a of A){
         const pl = P.get(a.personId); if(!pl || pl.side!==side) continue;
         if(isSub(a)){

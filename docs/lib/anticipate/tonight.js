@@ -793,10 +793,20 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     });
   // 0.188.0 (the user, 11/28: "continue to assess and calibrate the importance of each and where they land in the pile"):
   // each line weighed beyond its detector's score (src/anticipate/weigh.js); the game cards and the ranked list both read it
-  const all = [...injuryLines(injuries, teams, watch.today), ...others, ...awardLines(elig, teams, watch.today)].map((l) => {
+  const weighed = [...injuryLines(injuries, teams, watch.today), ...others, ...awardLines(elig, teams, watch.today)].map((l) => {
     const w = weigh(l, { pedigree });
     return w.adj ? { ...l, score: Math.round(((l.score || 0) + w.adj) * 100) / 100, weighed: w.why } : l;
   });
+  // 0.194.0 (the audit, 11/29): the same sentence from two teams' detectors ("TOR and UTA are the only teams that haven't held
+  // an opponent under 18 in a quarter", once for each) is one line: the best-scored copy, with the other teams in `also`, so
+  // each team's game card still finds it
+  const at = new Map(), all = [];   // in the order built; a better-scored copy takes the first copy's place
+  for (const l of weighed) {
+    if (!at.has(l.text)) { at.set(l.text, all.length); all.push(l); continue; }
+    const i = at.get(l.text), first = all[i], [keep, drop] = (l.score || 0) > (first.score || 0) ? [l, first] : [first, l];
+    const also = [...new Set([...(first.also || []), ...(l.also || []), drop.team].filter((t) => t && t !== keep.team))];
+    all[i] = also.length ? { ...keep, also } : keep;
+  }
   return { games, all };
 }
 
@@ -808,7 +818,7 @@ export function tonightStorylines(args) {
   const { games, all } = tonightCandidates(args);
   return games.map((g) => {
     const n = {};
-    const ranked = all.filter((l) => (l.team === g.away || l.team === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => b.score - a.score)
+    const ranked = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => b.score - a.score)
       .filter((l) => !PER_GAME[l.kind] || (n[l.kind] = (n[l.kind] || 0) + 1) <= PER_GAME[l.kind]);
     // The user asked for these on the Watch List: the best of each keeps a place even on a crowded night, taking the place
     // of the lowest line that isn't one of them (0.144.0: award eligibility, the user's countdown, joins club and TV).

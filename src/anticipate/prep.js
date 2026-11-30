@@ -13,13 +13,13 @@
  * History: the ESPN game logs of current players (2016-17 on) and the NBA Guide's year-by-year seasons (1979-80 on, active
  * players). The logs hold only current players, so every count from them says "since 2016-17" and is among current players.
  */
+import { md } from "../text.js";
 const STATS = ["min", "pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "tov"];
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? (100 * m) / a : null);
 const ts = (t) => (t.fga + 0.44 * t.fta ? (100 * t.pts) / (2 * (t.fga + 0.44 * t.fta)) : null);
 const short = (season) => `'${season.slice(2, 4)}-${season.slice(5, 7)}`;
 const surname = (n) => n.replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").slice(-1)[0];
-const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 
 function sum(games) {
   const t = { g: games.length };

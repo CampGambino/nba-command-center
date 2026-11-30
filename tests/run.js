@@ -7242,6 +7242,37 @@ await bridgeChecks(ok, root);
     "straight starts for the #lineups post (0.194.0): every player's run, his first start of it and his last game off the bench, in docs/data/starts.json", JSON.stringify(st.all));
 }
 
+// ---------- 0.195.0: the audit ----------
+{
+  const X = await import("../src/text.js"), N = await import("../src/records/nightfeats.js"), F = await import("../src/records/seasonfeats.js"), T = await import("../src/situations/trends.js");
+  ok([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111, 112, 113, 121].map(X.ord).join(" ") === "1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 23rd 101st 111th 112th 113th 121st"
+    && X.md("2026-01-05") === "1/5" && X.mdy("2026-11-29") === "11/29/26" && X.poss("MEM") === "Grizzlies'" && X.poss("UTA") === "Jazz's" && X.nick("XXX") === "XXX",
+    "shared wording helpers (0.195.0, src/text.js): one copy of ord, md, mdy, nick and poss for the modules that wrote their own");
+  // every new line builder with nothing, and with odd games (no box, a 0-minute row, a cameo, a neutral cup final), throws nothing and prints no junk
+  const prow = (side, starter, min, pts) => [side, starter, min, pts, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const rows = [{ id: "a", d: "2026-11-01", h: "AAA", a: "BBB", hs: 100, as: 90 }, { id: "b", d: "2026-11-02", h: "AAA", a: "BBB", hs: 100, as: 100, hb: [], ab: null, pl: {} },
+    { id: "c", d: "2026-11-03", h: "BBB", a: "AAA", hs: 0, as: 0, hb: Array(13).fill(0), ab: Array(13).fill(0), pl: { x: prow(0, 1, 0, 0), y: prow(1, 0, 0, 0) }, z: ["y"] },
+    { id: "d", d: "2026-11-04", h: "AAA", a: "BBB", hs: 110, as: 105, n: true, cupFinal: true, hb: Array(13).fill(1), ab: Array(13).fill(1), pl: { x: prow(0, null, 30, 0) } }];
+  const bad = [];
+  for (const args of [{ rows: [], pg: {}, names: {}, hist: null, since: "2026-11-04", today: "2026-11-05" }, { rows, pg: T.playerGames(rows), names: { x: "X Player" }, hist: {}, since: "2026-11-01", today: "2026-11-05" }]) {
+    const calls = [() => N.scorelessLines(args), () => N.teamMarkLines(args), () => N.mateLines({ ...args, hist: { games: [] } }), () => N.ageLines({ ...args, dob: { x: "2007-02-29" }, hist: { feats: [] } }),
+      () => N.teenChase({ ...args, dob: {}, hist: { teen: {} } }), () => F.startLines(args), () => F.rookieLines({ ...args, rookies: ["x", "nobody"], hist: { rookies: {} } }), () => F.openLines({ ...args, hist: { opens: {} } }),
+      () => F.venueLines({ ...args, hist: { venue: {} } }), () => F.careerLines({ ...args, hist: { careers: {} } }), () => F.prefixLines({ ...args, hist: { prefix: {} } }), () => F.runLines({ ...args, hist: { windows: {} } }), () => F.monthLines(args)];
+    for (const [i, f] of calls.entries()) { try { const r = f(); const lines = [].concat(r?.last || [], r?.prep || [], Array.isArray(r) ? r : []); if (lines.some((l) => /undefined|NaN|\[object|null/.test(l.text || ""))) bad.push(`junk ${i}`); } catch (e) { bad.push(`${i}: ${e.message}`); } }
+  }
+  ok(!bad.length, "the line builders (0.195.0): nothing, missing tables and odd games throw nothing and print no junk (a half-written age table used to throw)", JSON.stringify(bad));
+  // the same sentence from two teams' detectors is one line, and both teams' game cards find it
+  const { tonightCandidates } = await import("../src/anticipate/tonight.js");
+  const twin = (team, score) => ({ kind: "find", team, key: `find|tonly|${team}|qu18`, text: "TOR and UTA are the only teams that haven't held an opponent under 18 in a quarter this season", score });
+  const cand = tonightCandidates({ watch: { today: "2026-11-29", games: [{ id: "1", awayTri: "TOR", homeTri: "DEN" }, { id: "2", awayTri: "UTA", homeTri: "PHX" }], teams: [] }, prep: { lines: [twin("TOR", 3.4), twin("UTA", 3.5)] } });
+  const all = Array.isArray(cand) ? cand : cand.all || [];
+  const one = all.filter((l) => /TOR and UTA are the only teams/.test(l.text));
+  ok(one.length === 1 && one[0].team === "UTA" && JSON.stringify(one[0].also) === JSON.stringify(["TOR"]) && /\[l\.team, \.\.\.\(l\.also \|\| \[\]\)\]\.some/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")),
+    "tonight's lines (0.195.0, the audit): the same sentence from two teams is one line (the better-scored copy, the other team in `also`), and either team's game card finds it", JSON.stringify(one));
+  const sl = fs.readFileSync(path.join(root, "src", "anticipate", "seasonlong.js"), "utf8");
+  ok(/point\$\{t - r\.pts === 1 \? "" : "s"\} from joining the/.test(sl), "rookie clubs (0.195.0): \"1 point from joining\", not \"1 points\" (Meleek Thomas, 11/29)");
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

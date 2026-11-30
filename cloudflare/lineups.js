@@ -173,6 +173,12 @@ export function suspicion(file, injuries, out, inn, tri, ymd, report = null) {
  * report: latestReport's. Returns { lines, names } (names: who has a line, so the older warning doesn't repeat a status).
  */
 export const STARTS_NOTE = 10;
+/** Players out of the five with a run of STARTS_NOTE+ starts whom the site's file doesn't already list as Out. */
+export function longStarters(starts, injuries, out, tri, ymd) {
+  const run = Object.fromEntries(Object.entries(starts?.players || {}).map(([n, v]) => [nameKey(n), v]));
+  const outOnFile = new Set((injuries && (!ymd || injuries.date === ymd) ? injuries.players || [] : []).filter((p) => p.team === tri && /^out$/i.test(p.status || "")).map((p) => nameKey(p.name)));
+  return (out || []).filter((n) => run[nameKey(n)]?.[0] >= STARTS_NOTE && !outOnFile.has(nameKey(n)));
+}
 const mdyOf = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}/${ymd.slice(2, 4)}`;
 export function outNotes(starts, injuries, out, tri, ymd, report = null) {
   const lines = [], names = [];
@@ -180,7 +186,7 @@ export function outNotes(starts, injuries, out, tri, ymd, report = null) {
   const site = (injuries && (!ymd || injuries.date === ymd) ? injuries.players || [] : []).filter((p) => p.team === tri);
   const siteAsOf = injuries?.report?.asOf ? String(injuries.report.asOf).replace(/^\S+\s+/, "").replace(/^0/, "") : null;
   for (const n of out || []) {
-    const pdf = report ? statusOnReport(report, n) : null, mine = site.find((p) => nameKey(p.name) === nameKey(n));
+    const pdf = report ? statusOnReport(report, n) : null, mine = site.find((p) => p.status && nameKey(p.name) === nameKey(n));
     const clean = (r) => String(r || "").replace(/^Injury\/Illness - /, "");   // the category the report puts before every injury
     const st = pdf ? { status: pdf.status, reason: clean(pdf.reason), asOf: report.asOf } : mine ? { status: mine.status, reason: clean(mine.reason), asOf: siteAsOf } : null;
     const status = st ? `${st.status}${st.reason ? ` (${st.reason})` : ""} on the ${st.asOf ? `${st.asOf} ` : ""}injury report` : null;
@@ -461,9 +467,10 @@ export async function lineupCheck(env, now = Date.now(), { dry = false, date = n
         const base = again ? s.posted : last?.names;
         const d = base ? diff(base, names) : null;
         // 0.68: a regular missing who isn't on the site's (older) injury report: read the league's latest first.
-        // 0.194.0: any player out of the five: his status may have changed since the site's file (Giannis, 11/29).
-        if (d?.out?.length && irep === undefined) irep = await latestReport(Date.now(), (u) => tfetch(u, {}, LIMIT_MS.pdf));
+        // 0.194.0: a long-time starter out of the five (Giannis, 11/29): his status may have changed since the site's file, so the
+        // league's latest report is read too. Only then (or for the 0.68 case above): a PDF read is the slowest step of a run.
         if (d?.out?.length && startsFile === undefined) { startsFile = null; try { const r = await tfetch(STARTS_FILE, {}, LIMIT_MS.site); if (r.ok) startsFile = await r.json(); } catch {} }
+        if (d?.out?.length && irep === undefined && longStarters(startsFile, injuries, d.out, tm.tri, ymd).length) irep = await latestReport(Date.now(), (u) => tfetch(u, {}, LIMIT_MS.pdf));
         let outs = { lines: [], names: [] };
         try { if (d) outs = outNotes(startsFile, injuries, d.out, tm.tri, ymd, irep || null); } catch { /* an extra: the post goes out without it */ }
         // the older warning's own status lines (🩹) for players the new lines already cover are dropped, so a status is said once

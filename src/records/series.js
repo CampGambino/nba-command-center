@@ -20,11 +20,10 @@
  * up is marked `bad`.
  */
 import { TEAMS } from "../teams.js";
+import { mdy, nick, poss } from "../text.js";
 
 export const TRUST = 0.75;
 export const SERIES = { tied: 2, lopsided: 0.7, games: 60, round: 100 };
-const nick = (t) => TEAMS[t]?.nick || t;
-const poss = (t) => `${nick(t)}${/s$/.test(nick(t)) ? "'" : "'s"}`;
 const flip = (r) => (r ? { w: r.l, l: r.w, ...(r.streak != null ? { streak: -r.streak } : {}), ...(r.lastL ? { lastW: r.lastL } : {}), ...(r.lastW ? { lastL: r.lastW } : {}) } : null);
 const trusted = (series, t) => { const g = series?.guides?.[t]?.agree; return !!g && g[1] >= 4 && g[0] / g[1] >= TRUST; };
 
@@ -42,7 +41,7 @@ function settledPair(series, a, b) {
   // sends). It names the guide that is right, or stands alone if neither is.
   const V = (series?.verified || []).find((v) => (v.a === a && v.b === b) || (v.a === b && v.b === a));
   if (V && P.status !== "confirmed") {
-    const w = V.a === a ? V.w : V.l, l = V.a === a ? V.l : V.w, same = (r) => !!r && r.w === w && r.l === l, { other: o_, weak: w_, ...keep } = P;
+    const w = V.a === a ? V.w : V.l, l = V.a === a ? V.l : V.w, same = (r) => !!r && r.w === w && r.l === l, { other: _other, weak: _weak, ...keep } = P;
     if (same(P.rec.overall)) return { ...keep, status: "confirmed", source: [P.source[0], "check"], checked: V.by };
     if (P.other && same(P.other.overall)) {
       const O = printedPair({ ...series, teams: { [a]: {}, [b]: {}, [P.other.team]: { [P.other.team === a ? b : a]: series.teams[P.other.team][P.other.team === a ? b : a] } } }, a, b);
@@ -68,7 +67,7 @@ function settledPair(series, a, b) {
   const ca = counts.find((c) => c.by === a), cb = counts.find((c) => c.by === b);
   if (!mine && !theirs && P.status === "differs" && ca && cb && ca.w === cb.w && ca.l === cb.l) return { status: "confirmed", source: ["games"], rec: { overall: { w: ca.w, l: ca.l } }, counted: true, printed: { [a]: series.teams[a][b].overall, [b]: series.teams[b][a].overall } };
   if (mine === theirs) return P;                       // neither, or the two sides' counts back one each
-  const { other, weak, ...rest } = P;
+  const { other, weak: _weak, ...rest } = P;
   if (mine) return { ...rest, status: "confirmed", source: [P.source[0], "games"], counted: true };
   const O = printedPair({ ...series, teams: { [a]: {}, [b]: {}, [other.team]: { [other.team === a ? b : a]: series.teams[other.team][other.team === a ? b : a] } } }, a, b);
   return O ? { status: "confirmed", source: [other.team, "games"], rec: O.rec, counted: true, ...(O.adjusted ? { adjusted: O.adjusted } : {}) } : P;
@@ -173,7 +172,6 @@ export function seriesNow(series, games, a, b, today) {
 }
 
 const wl = (r) => `${r.w}-${r.l}`;
-const mdy = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(2, 4)}`;
 
 /** Tonight's matchup items for one game: the all-time series, and what a result tonight would do to it. */
 export function seriesItems(series, games, away, home, today) {

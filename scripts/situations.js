@@ -162,7 +162,6 @@ const injByDate = {};
 // 0.181.0: a game counts for a player only if he played in it (src/situations/played.js). Every game of the season, on every
 // build, against the league's injury report for that night and NBA.com's check-in times: a 0-minute game either one rules
 // out is not a game, on any page. Said in the build log and on the status line.
-let notPlayed = [];
 try {
   const { auditPlayed } = await import("../src/situations/played.js"), { listedIds } = await import("../src/injuries/history.js");
   const nba = {}, nbaDir = path.join(root, "history", "nbacom", SEASON);
@@ -172,7 +171,6 @@ try {
   const outByDate = {};
   for (const [d, rep] of Object.entries(injByDate)) { const L = listedIds(rep, store.names || {}, teamIdsAll); outByDate[d] = Object.fromEntries(Object.entries(L).map(([tri, xs]) => [tri, new Set(xs.filter((x) => x.status === "Out").map((x) => x.id))])); }
   const a = auditPlayed({ rows, names: store.names || {}, nba, outByDate });
-  notPlayed = a.dropped;
   console.log(`played check: ${a.checked.games} games (${a.checked.inj} with that night's injury report, ${a.checked.nba} with NBA.com's check-in times), ${a.checked.zero} 0-minute games looked at; ${a.dropped.length} taken out${a.dropped.length ? `: ${a.dropped.map((x) => `${x.name} ${x.game} (${x.why})`).join("; ")}` : ""}; ${a.added.length} added from NBA.com's check-in times${a.added.length ? `: ${a.added.map((x) => `${x.name} ${x.game} (${x.sec} seconds)`).join("; ")}` : ""}`);
   for (const x of a.added) warnings.push(`played check: ${x.name} is counted for ${x.game}: ESPN has him not playing, NBA.com has him on the floor for ${x.sec} seconds`);
   for (const x of a.dropped) warnings.push(`played check: ${x.name} is not counted for ${x.game}: 0 minutes and ${x.why}`);
@@ -357,7 +355,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
     let cupOut = null;
     const cupFile = path.join(root, "src", "data", `nba-cup-${season - 1}-${String(season).slice(2)}.json`);
     if (fs.existsSync(cupFile)) {
-      const { cupRecords, cupOnly } = await import("../src/records/cup.js");
+      const { cupRecords } = await import("../src/records/cup.js");
       const cup = JSON.parse(fs.readFileSync(cupFile, "utf8"));
       const c = cupRecords({ cup, teamFiles, tonight, today });
       // Chances from his games this season (all of them: a Cup game is a regular game).
@@ -467,9 +465,12 @@ for (const [tri, games] of Object.entries(perTeam)) {
     }
     // 0.64: every pass (all-time, franchise history, NBA Cup) to a place not worth saying is flagged for the pages.
     { const { isMinorPass, isSiteOnlyPass } = await import("../src/records/notable.js"); for (const i of rec.items) { if (isMinorPass(i)) i.minor = true; else if (isSiteOnlyPass(i)) i.siteOnly = true; } }
-    const recordsOut = { titles, awards, context,
+    // 0.195.0 (the audit): the coach and award maps fill in whatever order the rosters arrive, so a build with nothing new still
+    // rewrote records.json; written in name order
+    const byKey = (o) => (o ? Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b))) : o);
+    const recordsOut = { titles, awards: byKey(awards), context,
       generatedAt: out.generatedAt, through: rec.through, today, source: guide.source, items: rec.items, boards, checks, problems: rec.problems, errata: [...(guide.errata || []), ...settledErrata],
-      coaches: coachTeams, teamRecords: guide.teamRecords, cup: cupOut, franchise: franchiseOut, seasonPace: seasonPaceOut, franchiseGame: franchiseGameOut,
+      coaches: byKey(coachTeams), teamRecords: guide.teamRecords, cup: cupOut, franchise: franchiseOut, seasonPace: seasonPaceOut, franchiseGame: franchiseGameOut,
     };
     // 0.140: every chance tonight in the records (all-time and franchise passes, NBA Cup lists, season pace) is the same
     // simulation as a milestone's, so it gets the same recalibration (src/anticipate/calibrate.js); the raw one is kept.
@@ -551,7 +552,6 @@ for (const [tri, games] of Object.entries(perTeam)) {
   let careers = null, logsData = null, logsFull = null, seasonsData = null, seasonTag = null, keyFn = (n) => n, awardsData = null;
   let shiftAll = null;   // 0.121: every player's shifts, found once for the Watch List lines and the Shifts table
   try {
-    const zlib = await import("node:zlib");
     const { strictKey } = await import("../src/records/guide.js");
     keyFn = strictKey;
     const ends = store.season || Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 8 ? 1 : 0);
@@ -993,12 +993,12 @@ const INJURY_LATE_MIN = 90; // a report in use this far behind the clock (aftern
 // means (team record and teammates with / without him). Read from the league's PDF, newest
 // 15-minute slot first. If no report can be read, the last one written for tonight stays.
 {
-  const { slotsBackFrom, parseReport, isoDate } = await import("../src/injuries/report.js");
+  const { isoDate } = await import("../src/injuries/report.js");
   const { injuryImpacts } = await import("../src/injuries/impact.js");
   const file = path.join(root, "docs", "data", "injuries.json");
   const etNow = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
   const etToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-  const [h, m] = today === etToday ? [etNow.getHours(), etNow.getMinutes()] : [23, 45];
+  const h = today === etToday ? etNow.getHours() : 23;
   // 0.141.5: read once at the start of this script (latestInj, the newest posted report), shared with the record chances.
   let report = latestInj && !latestInj.none ? latestInj : null;
   const slots = { length: latestInj?.slotsTried ?? 0 };
@@ -1019,7 +1019,6 @@ const INJURY_LATE_MIN = 90; // a report in use this far behind the clock (aftern
     try {
       const { comboAbsences } = await import("../src/injuries/impact.js");
       const { pastSeason } = await import("../src/anticipate/replay.js");
-      const zlib = await import("node:zlib");
       const hf = path.join(root, "src", "data", "nba-results-history.json"), pastL = (await pastLogs()).plain;
       const y = Number(today.slice(0, 4)) - (Number(today.slice(5, 7)) < 8 ? 1 : 0);
       const last = `${y - 1}-${String(y % 100).padStart(2, "0")}`;
@@ -1085,10 +1084,8 @@ try {
 // against tonight's opponent, from the 2016-17 to 2025-26 back-fill plus this season's box scores.
 {
   const histFile = path.join(root, "src", "data", "nba-results-history.json");
-  const logFile = path.join(root, "src", "data", "player-logs-history.json.gz");
   try {
     const { matchups } = await import("../src/records/matchup.js");
-    const zlib = await import("node:zlib");
     const history = fs.existsSync(histFile) ? JSON.parse(fs.readFileSync(histFile, "utf8")) : null;
     // 0.172.0 (the user, 11/27: "I thought we had data goin back to 2003 and that nba.com covered the bulls and pelicans
     // missing games"): every current player's whole career from the box-score archive (tools/build-career-logs.mjs), which

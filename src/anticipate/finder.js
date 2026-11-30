@@ -34,6 +34,7 @@
  * Thresholds are first guesses: the votes on these lines are what should move them.
  */
 import { teamFindings } from "./teamfinder.js";
+import { ord } from "../text.js";
 export const QUALIFY = { share: 0.6, games: 5 };       // on the league's lists: 60% of his team's games, at least 5
 export const PART = { top: 10, half: 25, max: 2 };     // a piece that would rank this high; at most two pieces in a line
 export const TEAMS = { min: 24, least: 3 };            // more than this many of the other 29 teams, with at least 3 of his own
@@ -71,7 +72,6 @@ export const MORE = { least: 3, pts: [25, 30, 35, 40, 45, 50], reb: [0, 5, 8, 10
 /** A name as the All-Star list is matched: lower case, no accents, no punctuation, no Jr./III. */
 export const plainName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(?:jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
 
-const ord = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : Math.min(n % 10, 4) % 4]}`;
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 
 const PIECES = [

@@ -2,13 +2,66 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.195.0 (2026-11-29): audit — lint, broken text, duplicates, fuzzing, a fixed build order
+
+The user, 11/29, 8:13 PM: "Run a full audit again. Try to break the system and fill the holes. I want the coding to be professional and airtight. Reduce and redundancy and errors."
+
+**What I ran**
+- **ESLint** over every script and page: names not defined, values never used, duplicate keys, unreachable code, self-comparisons, NaN checks.
+  - It isn't a dependency of the site; tools/lint/ has the two configs and how to run them.
+  - Before: 0 real errors in the site code, 34 unused values, 1 sparse array, 4 unused page variables. After: clean.
+  - The 52 "undefined" names were all in the NBA Live bridge, which uses NBA Live's own functions. NBA Live isn't changed without your go.
+- **Every live data file scanned for broken text**: "undefined", "NaN", "null", "[object", doubled words, stray punctuation, empty parts, long decimals, "1 points"-type plurals.
+  - One real slip: "Meleek Thomas is 1 points from joining the 6 rookies with 200+" (the rookie-club line). Fixed: "1 point".
+  - Left as printed: the league's injury report has "Left Left Calf Strain" and a team's notes table "Most Rebounds Rebounds".
+- **Duplicates** in tonight's lines, the stream, the top ten and last night's lines: no repeated keys. One sentence was there twice: "TOR and UTA are the only teams that haven't held an opponent under 18 in a quarter this season", once from each team.
+- **Fuzzing**: every line builder from 0.192.0 and 0.193.0 and the #lineups notes, fed nothing, missing tables and odd games (no box, 0-minute rows, cameos, a neutral cup final, a 2/29 birthday, an injury entry without a status). It found two:
+  - a half-written age table threw (teenChase);
+  - an injury entry without a status printed "undefined on the injury report".
+- **The build run twice in a row**: records.json changed between identical runs. Its coach and award maps were written in whatever order ESPN's rosters arrived, so every build rewrote the file. Everything else matched to the timestamp.
+- check-pages (all OK) and the site audit (14 findings before and after, all the headless browser's lack of internet on Game Flow); the build's log; every error and warning list in the data. The only one is the guide's own Al Horford 6,949/6,950, already flagged.
+
+**Fixed**
+- "1 point from joining".
+- Tonight's lines: the same sentence from two teams is one line. The better-scored copy is kept, with the other team in `also`, so both teams' game cards still find it. Today: 785 lines → 784.
+- Age tables are used only whole; an injury entry without a status is skipped; records.json's coach and award maps are written in name order.
+- The #lineups post reads the league's report only for a long-time starter out of the five (folded into 0.194.0, not yet deployed).
+- **Less repetition:**
+  - src/text.js holds the ordinal, date, team-name and possessive helpers that 14 modules each wrote out (all 12 ordinal versions were checked first and agree, 11th to 113th).
+  - The page copies and two standalone modules keep their own: shifts.js must import nothing (its test says so).
+- **Dead code removed:**
+  - unused imports in the build script (`zlib` ×3, cupOnly, slotsBackFrom, parseReport);
+  - unused variables (notPlayed, logFile, two counters in watch.js, a `describe()` call whose result was never read, three game-flow constants and two variables, matching page copies);
+  - four page variables.
+- package.json's version said 0.23.0; it's 0.195.0.
+
+**Checked**
+- `node tests/run.js`: 1,058 passed. Four new tests:
+  - the shared helpers, 11th to 121st;
+  - every new builder with nothing and odd games, nothing thrown and no junk;
+  - the two-team sentence kept once and found by both games;
+  - "1 point".
+- `node tests/articles-only.js`: 108 passed (the report-read test now checks who triggers it).
+- Today's build before and after:
+  - the only changed lines are "1 point" and the duplicate gone;
+  - the top ten is unchanged;
+  - two builds in a row now match except for timestamps.
+
+**Self-audit**
+- The shared-helper move touched 14 modules. The before/after build was identical apart from the two fixes, and the tests passed.
+- My first dedupe sorted the list by score and broke a briefing test that reads the build's order. It now keeps the order and swaps in the better copy.
+- The Shifts test caught my import into a module that must stay standalone; reverted.
+- Not changed:
+  - older modules' other small helpers (`fmt`, `pl`) and the page copies' helpers, which differ slightly by module;
+  - the NBA Live bridge (needs your go).
+
 ## 0.194.0 (2026-11-29): the #lineups post says who is out of the five, with his newest injury status and his straight starts
 
 The user, 11/29, 5:49 PM: "The starting lineup streak should also inform the discord post that sends the starting lineup. In tonight's case, there would have been a note on Giannis last time off the bench because he hadn't been ruled out yet but it should also not[e] his questionable status from injury report if it was updated."
 
 **Now** (cloudflare/lineups.js `outNotes`; docs/data/starts.json from the build)
 - Each player who left the five gets a line: since the team's last game for a first post, or since the last post for a change. The line has:
-  - **his newest injury status**. That's the league's latest report when it lists him (now read whenever someone is out of the five, not only for the "check before using" warning); otherwise the site's file. Each says its time.
+  - **his newest injury status**. That's the league's latest report when it lists him, otherwise the site's file. Each says its time. The league's report is now also read when a starter with 10+ straight starts, not listed Out on the site's file, is out of the five. Before, it was read only for the "check before using" warning. It's the slowest read of a run, so not for every changed five.
   - **his straight starts in games he played** (10 or more), and when he was last off the bench. A player listed Out doesn't get this part.
 - Tonight's post would have read: "🪑 **Giannis Antetokounmpo** isn't in the five: Questionable (Left Achilles; Discomfort) on the [newest] injury report; 727 straight starts in games he played (since 12/18/15); last off the bench 12/16/15."
 - The site's 3:00 PM file still had him "Available (Right Groin Tendinitis)". That's why the league's newer report comes first.
@@ -17,13 +70,13 @@ The user, 11/29, 5:49 PM: "The starting lineup streak should also inform the dis
 
 **Unchanged**
 - When the Worker reads NBA.com. The minute-by-minute recheck before tip still follows only the older warning, so a starts note doesn't make it read more often.
-- The extra reads are the site's starts file and the league's report, at most once a run each.
+- The extra reads are the site's starts file (whenever someone is out of the five) and the league's report (for a long-time starter), at most once a run each.
 
 **Deployed after tonight's last tip** (MIN @ SAC, 9:00 PM, plus its tip check), per the rule that the Worker isn't changed while a slate's lineups are coming in.
 
 **Checked**
 - `node tests/articles-only.js`: 108 passed. Two new tests:
-  - Giannis with the league's report over the site's file;
+  - Giannis with the league's report over the site's file, and only he triggers the report read;
   - Herro Out with no run;
   - Adebayo's short run left out;
   - a run with no bench game on file;
@@ -33,7 +86,7 @@ The user, 11/29, 5:49 PM: "The starting lineup streak should also inform the dis
 
 **Self-audit**
 - The 10-start floor for the note is mine.
-- Reading the league's report for every five with a change adds a PDF read on more runs. It's capped at once a run, as before.
+- My first version read the league's report for every five with a change. I narrowed it in the audit (0.195.0) to long-time starters, because a PDF read is the slowest step of a run and a run that runs out of time posts nothing.
 - Before tip the post still can't tell a benching from an absence, so it says "isn't in the five", not "off the bench".
 
 ## 0.193.0 (2026-11-29): straight starts, rookies through N games, season-opening runs, home and road starts, career counts, totals through N, win-streak stretches, a defence's month

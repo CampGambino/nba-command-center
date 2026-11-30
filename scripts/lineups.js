@@ -21,7 +21,6 @@ const { expandFeeds } = await import("../src/gameflow/feeds.js");
 const rotDir = path.join(root, "history", "nbacom", SEASON), flowDir = path.join(root, "docs", "data", "flow", YEAR);
 if (!fs.existsSync(rotDir)) { console.log(`lineups: no rotations on file for ${SEASON}`); process.exit(0); }
 const G = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "games.json"), "utf8")).games || [];
-const ours = new Map(G.map((g) => [`${g.d}|${g.h}`, g]));
 const near = (d, k) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
 const norm = (n) => String(n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/g, "").replace(/[^a-z]/g, "");
 const TRI = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", PHO: "PHX" }, tri = (t) => TRI[t] || t;

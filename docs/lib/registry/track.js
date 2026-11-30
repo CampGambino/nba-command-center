@@ -213,7 +213,7 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
 
     // 1. Roll forward from the notes.
     let delta = 0, unknown = false;
-    for (const { game, box } of boxes) {
+    for (const { box } of boxes) {
       const line = box.players.find((p) => p.id === player.id);
       const v = statFromLine(m.stat, line);
       if (v === null) unknown = true; else delta += v;

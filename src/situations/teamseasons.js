@@ -11,10 +11,10 @@
  *
  * Both are standing lines: nothing about them can change during tonight's game.
  */
+import { ord } from "../text.js";
 export const SINCE = { back: 2004, minSeasons: 3, top: 3 };   // 2004-05: the first season with today's 30 franchises
 export const PACE = { games: 12, minSeason: 50 };
 
-const ord = (n) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : Math.min(n % 10, 4) % 4]}`;
 const startYear = (s) => +String(s).slice(0, 4);
 const pct = (w, l) => (w + l ? w / (w + l) : 0);
 

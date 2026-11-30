@@ -26,6 +26,7 @@
  *   eligibilityLines(file, teams, today)  -> Watch List lines for tonight's teams (kind "awards")
  */
 import { nameKey } from "../injuries/report.js";
+import { md } from "../text.js";
 
 export const NEED = 65, ALT = 62, ALT_SHARE = 0.85, FULL_MIN = 20, SHORT_MIN = 15, SHORT_GAMES = 2, SEASON_GAMES = 82, GRIEVANCE_DAYS = 2;
 export const AWARDS = ["mvp", "dpoy", "mip", "allnba", "alldef"];
@@ -222,7 +223,6 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
 // A line is for someone the market gives a real chance at a covered award, and only once his margin is thin.
 export const LINE_STAKE = 10, LINE_MVP = 3, LINE_MARGIN = 8, LINE_OUT_DAYS = 10;
 export const isCandidate = (p) => !!p.stake && ((p.stake.mvp || 0) >= LINE_MVP || AWARDS.some((k) => (p.stake[k] || 0) >= LINE_STAKE));
-const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 // 0.164.0 (the user, 11/25: "I don't think Kalshi price is needed now"): the award he is in the running for, without the
 // market's price. The prices were mostly not chances: on 11/25, 175 of the 204 award prices on file were last trades in

@@ -14,18 +14,14 @@
  *
  * Everything says its window: "since 2016-17" (the first season on file), or "in his career" when his first game is in it.
  */
-import { TEAMS } from "../teams.js";
 import { seriesItems } from "./series.js";
 import { pairHistory, runsOf, bestMargins } from "./pairs.js";
 import { CUP_TITLE_DATES } from "../situations/results.js";
+import { md, nick, poss } from "../text.js";
 
 const FIRST = "2016-17";
 // The season a date belongs to; the 2020 bubble (July to October 2020) finished 2019-20.
 const seasonOf = (d) => { const y = Number(d.slice(0, 4)) + (Number(d.slice(5, 7)) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? 1 : 0); return `${y - 1}-${String(y).slice(2)}`; };
-const nick = (t) => TEAMS[t]?.nick || t;
-const city = (t) => TEAMS[t]?.city || t;
-const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const avg = (rows, i) => rows.reduce((a, r) => a + (r[i] || 0), 0) / rows.length;
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const C = { date: 0, opp: 1, home: 2, res: 3, type: 4, min: 5, pts: 6, reb: 7, ast: 8, stl: 9, blk: 10, fg3m: 11 };
@@ -56,7 +52,6 @@ export const careerMissing = (logs, id, name, firstSeason) => Boolean(logs?.whol
 const STAT = { pts: ["points", 5], reb: ["rebounds", 3], ast: ["assists", 3] };
 // 0.88: a series streak is placed in the series' history from 5 straight; "last won there" is added from 6 at one site.
 export const STREAK = { context: 5, there: 6 };
-const poss = (t) => { const n = nick(t); return n.endsWith("s") ? `${n}'` : `${n}'s`; };
 
 /** Every game between two teams, oldest first: { d, home, away, hs, as, type, winner }. */
 export function meetings(history, teamFiles, a, b) {

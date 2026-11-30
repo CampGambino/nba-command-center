@@ -84,10 +84,9 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
   async function formOf(id) {
     if (formCache.has(id)) return formCache.get(id);
     const lines = [];
-    let appeared = 0, teamGames = 0;
     for (const { box } of boxes) {
       const l = box.players.find((p) => p.id === id);
-      if (l) { teamGames++; if (l.played) { appeared++; lines.push({ stats: l.stats, started: l.started }); } }
+      if (l?.played) lines.push({ stats: l.stats, started: l.started });
     }
     let source = `${lines.length} games this season`;
     if (lines.length < RECENT) {

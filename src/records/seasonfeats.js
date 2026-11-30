@@ -14,7 +14,7 @@
 //   monthLines      a defence's and an offence's month: no 30-point scorer allowed, the league's best or worst a game (#10)
 //
 // Every count is of games a player played. Ranks and counts, not cuts, decide; a line repeats only when its number moves.
-import { TEAMS } from "../teams.js";
+import { ord, mdy, nick, poss } from "../text.js";
 
 export const STATS6 = ["pts", "reb", "ast", "stl", "blk", "fg3m"];
 const SAY6 = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes" };
@@ -33,11 +33,6 @@ export const CAREER_KINDS = [
 export const PREFIX_BAR = { pts: 22, reb: 9, ast: 6.5, stl: 1.8, blk: 2, fg3m: 3 };
 export const WINDOW_BAR = { pts: 28, reb: 12, ast: 9, stl: 2.5, blk: 3, fg3m: 4.5 };
 
-const nick = (t) => TEAMS[t]?.nick || t;
-const poss = (t) => { const n = nick(t); return /s$/.test(n) ? `${n}'` : `${n}'s`; };
-const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-const mdy = (d) => `${md(d)}/${d.slice(2, 4)}`;
-const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const r2 = (x) => Math.round(x * 100) / 100;
 const fmt = (n) => n.toLocaleString("en-US");
 const played = (g) => g.min > 0 || g.cameo;

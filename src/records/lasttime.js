@@ -17,12 +17,10 @@
  * A feat: { team, by: "team"|"opp", who: "player"|"team", stat, n, last: { date, holder?, value?, opp? } | null,
  *           prev: the time before `last` | null, window?: { from, whole } }
  */
-import { TEAMS } from "../teams.js";
 import { PLAYER_BOX_KEYS, TEAM_BOX_KEYS } from "../espn/parse.js";
+import { mdy, nick } from "../text.js";
 
 export const LAST = { years: 3, live: ["pts", "reb", "ast", "stl", "blk", "fg3m"], scored: [140, 150, 160], low: [70], margin: [40, 50], sane: { low: 30, high: 200 } };
-const nick = (t) => TEAMS[t]?.nick || t;
-const mdy = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(2, 4)}`;
 const years = (a, b) => (Date.parse(b) - Date.parse(a)) / (365.25 * 864e5);
 const PI = Object.fromEntries(PLAYER_BOX_KEYS.map((k, i) => [k, i + 3])), TI = Object.fromEntries(TEAM_BOX_KEYS.map((k, i) => [k, i]));
 

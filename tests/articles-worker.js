@@ -4,7 +4,7 @@
  * deploy (tests/articles-only.js); tests/run.js runs them as part of the full suite.
  */
 import fs from "node:fs";
-import { orderFive, parseLineups, diff as lineupDiff, lastStarters, lineupEmbed, lineupCheck, feedTime, espnStarters, feedDue, suspicion, timingEmbed, lineupContext, parseBoxStarters, outNotes } from "../cloudflare/lineups.js";
+import { orderFive, parseLineups, diff as lineupDiff, lastStarters, lineupEmbed, lineupCheck, feedTime, espnStarters, feedDue, suspicion, timingEmbed, lineupContext, parseBoxStarters, outNotes, longStarters } from "../cloudflare/lineups.js";
 import { dueAt, dueNow, digestCheck } from "../cloudflare/digest.js";
 import { buzzPayloads, buzzCheck } from "../cloudflare/buzz.js";
 import { TEAM_FEEDS, teamFeedGroup, findLiveBlog, parseLiveBlog, LIVE_FEED } from "../cloudflare/articles-worker.js";
@@ -868,7 +868,8 @@ export async function articlesChecks(ok) {
       && a.lines.length === 3 && b.lines[0].includes("Available (Right Groin Tendinitis) on the 3:00 PM injury report"),
       "lineups (0.194.0): a player out of the five gets his newest injury status (the league's report over the site's file) and his straight starts with his last game off the bench; Out gets no run; a short run (5) and no status get nothing", JSON.stringify([a, b]));
     const src = fs.readFileSync(new URL("../cloudflare/lineups.js", import.meta.url), "utf8");
-    ok(/s\.suspect = !!warnRaw/.test(src) && /if \(d\?\.out\?\.length && irep === undefined\) irep = await latestReport/.test(src),
-      "lineups (0.194.0): the newest report is read whenever someone is out of the five; the minute-by-minute recheck still follows only the older warning");
+    ok(/s\.suspect = !!warnRaw/.test(src) && /irep === undefined && longStarters\(startsFile, injuries, d\.out, tm\.tri, ymd\)\.length\) irep = await latestReport/.test(src)
+      && JSON.stringify(longStarters(starts, inj, ["Giannis Antetokounmpo", "Tyler Herro", "Bam Adebayo", "Nobody"], "MIA", "2026-11-29")) === JSON.stringify(["Giannis Antetokounmpo"]),
+      "lineups (0.194.0): the league's newest report is read when a long-time starter (10+) not listed Out on the site's file is out of the five; the minute-by-minute recheck still follows only the older warning");
   }
 }

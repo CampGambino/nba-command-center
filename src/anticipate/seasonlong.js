@@ -17,10 +17,9 @@
  * Inputs: this season's results rows (src/situations/results.js; team box totals hb/ab) and player games (playerGames),
  * plus the logs and the NBA Guide's seasons and awards. Counts from the logs are "since 2016-17" among current players.
  */
+import { md } from "../text.js";
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pctS = (m, a) => (a ? `${r1((100 * m) / a)}%` : "–");
-const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-const short = (season) => `'${season.slice(2, 4)}-${season.slice(5, 7)}`;
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const NICK = { ATL: "Hawk", BOS: "Celtic", BKN: "Net", CHA: "Hornet", CHI: "Bull", CLE: "Cavalier", DAL: "Maverick", DEN: "Nugget", DET: "Piston", GSW: "Warrior", HOU: "Rocket", IND: "Pacer", LAC: "Clipper", LAL: "Laker", MEM: "Grizzly", MIA: "Heat player", MIL: "Buck", MIN: "Timberwolf", NOP: "Pelican", NYK: "Knick", OKC: "Thunder player", ORL: "Magic player", PHI: "76er", PHX: "Sun", POR: "Trail Blazer", SAC: "King", SAS: "Spur", TOR: "Raptor", UTA: "Jazz player", WAS: "Wizard" };
 const SUM = ["min", "pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "tov"];
@@ -478,7 +477,7 @@ export function rookieLines({ pg, logs, seasons, names, nameKey = (n) => n }) {
     if (c.length > 10) break;
     for (const r of R) if (r.pts < t && t - r.pts <= 30 && !named.has(r.id)) {
       named.add(r.id);
-      out.push({ kind: "rookie", team: r.team, player: r.name, id: r.id, key: `rookie|${t}|${r.id}`, text: `${r.name} is ${t - r.pts} points from joining the ${c.length} rookies with ${t}+ this season (${c.map((x) => x.name).join(", ")})`, score: 2.9 + (c.length <= 5 ? 0.2 : 0) });
+      out.push({ kind: "rookie", team: r.team, player: r.name, id: r.id, key: `rookie|${t}|${r.id}`, text: `${r.name} is ${t - r.pts} point${t - r.pts === 1 ? "" : "s"} from joining the ${c.length} rookies with ${t}+ this season (${c.map((x) => x.name).join(", ")})`, score: 2.9 + (c.length <= 5 ? 0.2 : 0) });
     }
   }
   return out;

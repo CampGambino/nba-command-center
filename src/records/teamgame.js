@@ -13,11 +13,9 @@
  *       kept as { doubt: { v, d } } and never becomes the mark.
  *   recordLines(records, since, today)       -> lines for marks set or tied on or after `since`
  */
-import { TEAMS } from "../teams.js";
+import { mdy, nick } from "../text.js";
 
 export const SANE = { low: 30, high: 200 };
-const nick = (t) => TEAMS[t]?.nick || t;
-const mdy = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(2, 4)}`;
 const KINDS = {
   most: [(g) => g.pf, 1, "the most points in a game"], fewest: [(g) => g.pf, -1, "the fewest points in a game"],
   allowed: [(g) => g.pa, 1, "the most points allowed in a game"], held: [(g) => g.pa, -1, "the fewest points allowed in a game"],

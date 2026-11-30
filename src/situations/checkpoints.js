@@ -20,7 +20,6 @@ const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, r
 export const CHECK = { ppg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2 };
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? `${r1((100 * m) / a)}%` : "n/a");
-const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 const sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
 
 function sideOf(games) {

@@ -15,7 +15,6 @@ export const ESPN_TRI = {GS:"GSW", NO:"NOP", NY:"NYK", SA:"SAS", UTAH:"UTA", WSH
 export const espnTri = a => ESPN_TRI[a] || a;
 
 const HOOP_X = 25, HOOP_Y = 0;
-const COURT_W = 50, COURT_L = 94, HOOP_INSET = 5.25;
 
 const SPOT_SX = [-30, 30], SPOT_SY = [-8, 50];
 

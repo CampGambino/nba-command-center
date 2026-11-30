@@ -1149,7 +1149,6 @@ export const agedShare = (ev) => (!ev || ev.recap ? 0 : Math.max(0, Math.min(1, 
 
 export function trimReason(line, { box = null, today, home = null, opp = null } = {}) {
   const t = plain(line.text);
-  const d = line.facts || describe(line.text, line);
   // 0.158.0: a sentence the next column cut off ("Only had more than 6 rebounds once over the past 6 games after.", Houston 11/25)
   if (/\b(?:after|before|and|or|the|of|with|to|for|while|when|than|by|from|a|an|as|but)\.?$/i.test(t.trim()) && !/\b(?:and|or) (?:more|counting|so on)\.?$/i.test(t.trim())) return "garbled (cut off mid-sentence)";
   { const cant = cantBeThisSeason(line.text, { box, playerId: line.playerId }); if (cant) return cant; }

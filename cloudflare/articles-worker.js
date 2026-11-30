@@ -226,7 +226,7 @@ export function parseRss(xml, src) {
     let url = tag("link");
     if (!url) { const r = body.match(/<link\b[^>]*href="([^"]+)"/i); url = r ? r[1] : tag("guid"); }
     // Writers: dc:creator, <author> (may be "email (Name)"), Atom-style <author><name>, or media:credit.
-    const creators = [...tags("dc:creator"), ...tags("atom:name"), ...tags("name"), ...tags("author").map((a) => (a.match(/\(([^)]+)\)/) || [, a])[1]), ...tags("media:credit")]
+    const creators = [...tags("dc:creator"), ...tags("atom:name"), ...tags("name"), ...tags("author").map((a) => (a.match(/\(([^)]+)\)/) || [null, a])[1]), ...tags("media:credit")]
       .map((x) => x.trim()).filter((x, i, a) => x && !/@/.test(x) && a.indexOf(x) === i);
     out.push({ src, key: normUrl(url), id: tag("guid") || url, type: "Article", title: tag("title"), url, byline: creators.join(", "),
       description: tag("description"), published: Date.parse(tag("pubDate") || tag("dc:date")) || null, categories: tags("category") });

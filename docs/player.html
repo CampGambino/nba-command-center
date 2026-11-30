@@ -120,7 +120,6 @@ function show(p) {
   const named = stream.filter((l) => !mine(l.player) && fold(l.text).includes(p.key)).sort((a, b) => b.rank - a.rank);
   const line = (l) => `<div class="row"><div class="k">${esc(KIND[l.kind] || l.kind)}${l.game ? `<br>${esc(l.game.replace("@", " @ "))}` : ""}</div><div>${esc(l.text)}</div></div>`;
   // 2. his team's notes
-  const seen = new Set(his.map((l) => fold(l.text)));
   const notes = Object.entries(D["notes-facts"]?.teams || {}).flatMap(([t, ls]) => (ls || []).filter((l) => (l.playerId ? hasId(l.playerId) : mine(l.player))).map((l) => ({ ...l, _t: t })))
     .sort((a, b) => (b.score || 0) - (a.score || 0));
   const note = (l) => `<div class="row"><div class="k">${esc(l._t)} notes${l.firstSeen ? `<br>first seen ${esc(md(l.firstSeen))}` : ""}</div><div>${l.tag ? `<span class="tag${/over|check/i.test(l.tag) ? " over" : ""}">${esc(l.tag)}</span>` : ""}${esc(l.text)}${l.hook?.text ? `<div class="hook">${esc(l.hook.text)}</div>` : ""}</div></div>`;

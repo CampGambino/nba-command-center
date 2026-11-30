@@ -18,6 +18,7 @@
  * Guide's career seasons: { keys, players: { name: [[season, …keys]] } }), nameKey, positions ({ espnId: label }),
  * posGroup, slate ([{ away, home }]).
  */
+import { ord } from "../text.js";
 export const DETECT = {
   pyth: 14,             // the NBA's usual exponent for points-for / points-against win expectation
   luckWins: 1.8,        // wins above or below the point differential's record to be said
@@ -31,7 +32,6 @@ export const DETECT = {
 };
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pc = (x) => (x * 100).toFixed(1);
-const ord = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 const rec = (w, l) => `${w}-${l}`;
 const an = (w) => (/^(8|11|18)(\D|$)/.test(String(w)) ? "an" : "a");   // "an 8-7 team", "an 11-5 team"
 const listOf = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");

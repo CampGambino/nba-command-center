@@ -161,7 +161,7 @@
 // 0.141.3 (security check, 11/20): text from the data (names, lines) is escaped before it goes into HTML.
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 import { teamGameLines, vsTop, ratings as teamRatings, topSet } from "./lib/situations/ratings.js";
-import { playerGames, vsDefenses, thirtyAllowed, POOL_MIN_PPG, POOL_SHARE, POOL_MIN_SIDE } from "./lib/situations/vsplayers.js";
+import { playerGames, vsDefenses, thirtyAllowed, POOL_MIN_PPG, POOL_MIN_SIDE } from "./lib/situations/vsplayers.js";
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 let D = null, by = q.get("by") === "defense" ? "defense" : "record", dir = "best", lines = [];

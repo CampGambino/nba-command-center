@@ -11,7 +11,7 @@
  *
  * Every count is this season's games plus the file's; this season's games come first in a tie only when they came first.
  */
-import { TEAMS } from "../teams.js";
+import { ord, md, mdy, nick } from "../text.js";
 
 // [key, label, test]: the combined lines; a line with more in each part is a longer label, tested first
 export const COMBOS = [
@@ -28,12 +28,8 @@ export const START_STATS = ["pts", "reb", "ast", "fg3m"];
 export const START_N = 82;
 export const ONFILE = { comboTop: 10, comboMin: 3, startTop: 5, startMinN: 5, depthMin: 8 };
 const LABEL = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes" };
-const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`;
-const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-const ord = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${NUM[n] || n} times`);
-const nick = (t) => TEAMS[t]?.nick || t;
 
 function runsOf(games, test) {
   const out = []; let n = 0, s = 0;
