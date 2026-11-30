@@ -6,6 +6,9 @@
       "source": "Rockstar Games, Take-Two (release date set 11/6/25, reconfirmed 10/15/26)" },
     { "id": "was-keefe", "date": "2026-11-29", "label": "the Wizards firing Brian Keefe", "say": "Since the Wizards fired Brian Keefe (11/28)", "scope": "team", "team": "WAS",
       "detail": "Fired 11/28 after a 116-91 loss to Orlando that left Washington 7-13; assistant Adam Caporn is the interim coach. Before: his 20 games this season.",
-      "source": "ESPN (Shams Charania) and the Wizards, 11/28/26" }
+      "source": "ESPN (Shams Charania) and the Wizards, 11/28/26" },
+    { "id": "nop-murray", "date": "2026-11-13", "label": "Dejounte Murray's trade request", "say": "Since Dejounte Murray asked for a trade (11/13)", "scope": "team", "team": "NOP", "player": "Dejounte Murray", "until": "he is traded",
+      "detail": "His representatives (Klutch Sports) asked the Pelicans for a trade on Friday, 11/13, first reported by ESPN's Shams Charania that afternoon; the team said it would evaluate trades. He was ruled out that night (left ankle sprain), so games that day count as after. Tracked until he's traded.",
+      "source": "ESPN (Shams Charania), the Pelicans' statement and AP, 11/13/26" }
   ]
 }

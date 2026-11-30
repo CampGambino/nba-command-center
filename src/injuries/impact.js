@@ -69,7 +69,8 @@ export function injuryImpacts(rows, teamFiles, { date } = {}) {
     const W = ww.team.without, H = ww.team.with;
     const status = WORD[row.status];
     const why = shortReason(row.reason);
-    const head = `${ww.out.name} ${status}${why ? ` (${why})` : ""}`;
+    // 0.196.0: how long he has been out, when it's a while (the user, 11/29: Curry, Morant, Wilson, Haliburton)
+    const head = `${ww.out.name} ${status}${why ? ` (${why})` : ""}${missedInARow >= 3 ? `, after missing ${missedInARow} straight` : ""}`;
     let body;
     if (ww.games.without === 0) body = `${row.team} hasn't played without him this season (${H.w}-${H.l} with him)`;
     else {

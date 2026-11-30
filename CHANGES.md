@@ -2,6 +2,54 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.196.0 (2026-11-29): absences (player and team numbers), and Dejounte Murray's trade request as a checkpoint
+
+The user, 11/29, 11:33 PM: "another checkpoint in November 13 when Dejounte Murray requested a trade from the Pelicans. it'll be something to track until he's traded. in terms of injuries … players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant time. tracking player numbers and team numbers could be an angle."
+
+**Checkpoint: Murray's trade request (src/data/checkpoints.json)**
+- 11/13 for New Orleans. ESPN's Shams Charania reported it Friday afternoon, the Pelicans confirmed it, and he was ruled out that night (left ankle sprain), so games that day count as after.
+- It's tracked until he's traded, and a team checkpoint can now name a player: "Since Dejounte Murray asked for a trade (11/13): NOP is 2-6, −7.8 a game (109.8-117.6); Dejounte Murray has played 0 of them; 4-8 before, −7.4."
+- Player lines: Jordan Poole 16.9 points in 8 games, up from 7.5; Saddiq Bey 35.6 minutes, up from 26.8.
+
+**Absences (src/situations/absences.js → docs/data/absences.json; the Streaks page, "Absences")**
+- For every key player (12+ points a game this season, 15+ for his career, or a prominent name):
+  - games missed in a row now and in all, out of his team's games while he was with it;
+  - each run's reason as that night's injury report printed it, from the 38 reports stored since 10/20 ("not on the injury report" when he sat unlisted);
+  - his numbers in the games he played;
+  - his team's record, margin and net rating with him and without him (possessions from the box: shots, offensive rebounds, turnovers, free throws).
+- Tonight: 40 players, 23 out 3+ straight. The four you named:
+  - **Haliburton** (IND): 16 straight, 16 of 20 (the report now says Left Hamstring Strain). Pacers 2-2 with him (+1.4 net), 4-12 without (−5.6).
+  - **Morant** (POR): 15 straight (Left Hamstring Strain). Blazers 3-1 with (+8.5), 10-5 without (+6.7).
+  - **Caleb Wilson** (CHI): 9 straight (Right Metacarpal Fracture). Bulls 1-9 with (−14.6), 6-3 without (+4.8).
+  - **Curry** (GSW): 7 straight, 9 of 19 (Right Oblique Tear). Warriors 7-3 with (+8.9), 3-6 without (−12.0).
+- **Lines:**
+  - The morning after a return from 3+ games: "Grayson Allen returned from a 4-game absence (Concussion Protocol): 16 points (5-for-7) in 26 minutes vs BKN. The Hornets went 0-4 (−6.5 a game, −6.7 net rating) without him."
+  - Tonight, for a player 2 to 6 games back whose points (4+) or minutes (5+) moved: "Scottie Barnes since returning from his 4-game absence (11/15): 28.8 points on 53.3% in 36.2 minutes (5 games), up from 23.5 … the Raptors are 2-4 since." Not while he's out again (Murray came back 11/4 and has been out since 11/13).
+- **Tonight's injury line** now says how long he's been out: "…, after missing 16 straight: IND 4-12 without him…". The with/without record was already there, so the length went into that line rather than a second one.
+- Game notes: the injury reports and box scores gave everything needed. No notes text was used.
+
+**Checked**
+- `node tests/run.js`: 1,063 passed. Five new tests:
+  - Curry's made-up absence and return (the reason without "Injury/Illness -", 0-3 without him, the return line);
+  - a run still going;
+  - the injury line's count;
+  - the Murray checkpoint's dates and "has played 0 of them";
+  - the wiring and page.
+- The season replayed night by night: 40 lines (returns and since-returns), each read through.
+- Today's build: absences.json 40 players; the checkpoint has 5 lines; `check-pages.py` all OK including the Streaks page's new table; lint clean.
+
+**Self-audit**
+- My first run:
+  - printed the reason twice ("absence (Out (Personal Reasons))");
+  - said Murray was "since returning" while he was out again;
+  - compared Cameron Johnson's 6 games back with 1 game before.
+  - All three are fixed: the reason alone, nothing while out, and 3+ games before.
+- The bars are mine:
+  - 12 / 15 points or prominence for a key player;
+  - 3 straight or 5 in all;
+  - 2 to 6 games since a return, 4 points or 5 minutes moved.
+- "Until he's traded" is a note in the checkpoint. When he's traded, the Pelicans' before-and-since keeps going; tell me if you want it stopped then instead.
+
 ## 0.195.0 (2026-11-29): audit — lint, broken text, duplicates, fuzzing, a fixed build order
 
 The user, 11/29, 8:13 PM: "Run a full audit again. Try to break the system and fill the holes. I want the coding to be professional and airtight. Reduce and redundancy and errors."

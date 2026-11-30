@@ -11,6 +11,8 @@
  *     before and since; a team line from the first game since, a player line when his minutes move 6+ a game or his
  *     points 5+ (2+ games since).
  *
+ *   A team checkpoint may name a player (Murray, 0.196.0): the team line says how many of the games since he played.
+ *
  *   checkpointData({ rows, names, list, today }) -> { checkpoints: [{ ...def, players, record? (team scope), lines }] }
  */
 import { gapChance, rateChance } from "./situational.js";
@@ -65,9 +67,12 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
           }
         }
       }
+      // 0.196.0: a checkpoint about one player (Murray's trade request) says how many of the games since he has played
+      const who = cp.player ? players.find((x) => x.name === cp.player) : null;
+      const his = cp.player ? `; ${cp.player} has played ${who?.after?.g || 0} of them` : "";
       if (A.g) {
         lines.push({ kind: "checkpoint", team: cp.team, player: null, id: `team:${cp.team}`, key: `checkpoint|${cp.id}|team`,
-          text: `${cp.say}: ${cp.team} is ${A.w}-${A.l}, ${sg(A.pf - A.pa)} a game (${r1(A.pf)}-${r1(A.pa)}); ${B.w}-${B.l} before, ${sg(B.pf - B.pa)} (${r1(B.pf)}-${r1(B.pa)})`,
+          text: `${cp.say}: ${cp.team} is ${A.w}-${A.l}, ${sg(A.pf - A.pa)} a game (${r1(A.pf)}-${r1(A.pa)})${his}; ${B.w}-${B.l} before, ${sg(B.pf - B.pa)} (${r1(B.pf)}-${r1(B.pa)})`,
           score: Math.round((3.6 + Math.min(0.6, Math.abs((A.pf - A.pa) - (B.pf - B.pa)) / 20) + (A.g <= 3 ? 0.3 : 0)) * 100) / 100 });
       }
       players.sort((x, y) => (y.before.min || 0) * (y.before.g || 0) - (x.before.min || 0) * (x.before.g || 0));

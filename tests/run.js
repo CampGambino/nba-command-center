@@ -7273,6 +7273,42 @@ await bridgeChecks(ok, root);
   ok(/point\$\{t - r\.pts === 1 \? "" : "s"\} from joining the/.test(sl), "rookie clubs (0.195.0): \"1 point from joining\", not \"1 points\" (Meleek Thomas, 11/29)");
 }
 
+// ---------- 0.196.0: absences, and the Murray checkpoint ----------
+{
+  const { absenceData } = await import("../src/situations/absences.js");
+  const C = await import("../src/situations/checkpoints.js");
+  // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
+  const prow = (pts) => [0, 1, 32, pts, 10, 20, 2, 6, 3, 4, 5, 6, 3, 1, 0, 1, 4, 2, 0];
+  const box = [40, 88, 12, 34, 16, 20, 10, 34, 25, 8, 5, 13, 19];
+  const day = (i) => `2026-11-${String(i).padStart(2, "0")}`;
+  // Curry: 4 games at 28, out 3 (on the report: Right Oblique Tear), back last night with 24; the Warriors lose the 3 without him
+  const rows = [], reports = {};
+  for (let i = 1; i <= 8; i++) {
+    const out = i >= 5 && i <= 7, back = i === 8;
+    rows.push({ id: `g${i}`, d: day(i), h: "GSW", a: "XXX", hs: out ? 100 : 115, as: out ? 110 : 105, hb: box, ab: box, pl: out ? { mate: prow(20) } : { sc: prow(back ? 24 : 28), mate: prow(15) } });
+    if (out) reports[day(i)] = [{ team: "GSW", name: "Stephen Curry", status: "Out", reason: "Injury/Illness - Right Oblique Tear" }];
+  }
+  const ab = absenceData({ rows, names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(9), since: day(8) });
+  const p = ab.players.find((x) => x.name === "Stephen Curry");
+  ok(p && p.missed === 3 && !p.current && p.with.w === 5 && p.without.l === 3 && p.back?.n === 3 && p.back.reason === "Right Oblique Tear"
+    && ab.last[0]?.text === "Stephen Curry returned from a 3-game absence (Right Oblique Tear): 24 points (10-for-20) in 32 minutes vs XXX. The Warriors went 0-3 (−10.0 a game, −10.0 net rating) without him",
+    "absences (0.196.0; the user, 11/29: Curry, Morant, Wilson, Haliburton): games missed with the report's reason, the team with and without him, and a return line", JSON.stringify({ p, last: ab.last }));
+  // still out: the current run, and no since-return line while he's out
+  const ab2 = absenceData({ rows: rows.slice(0, 7), names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(8), since: day(7) });
+  ok(ab2.players[0]?.current?.n === 3 && ab2.players[0].current.reason === "Right Oblique Tear" && !ab2.last.length && !ab2.prep.length,
+    "absences (0.196.0): a run still going is the current one; nothing said about a return that hasn't happened", JSON.stringify(ab2));
+  const imp = fs.readFileSync(path.join(root, "src", "injuries", "impact.js"), "utf8");
+  ok(/missedInARow >= 3 \? `, after missing \$\{missedInARow\} straight`/.test(imp), "tonight's injury line (0.196.0) says how many straight games he has missed, from 3");
+  // the Murray checkpoint: a team checkpoint naming a player counts his games since
+  const cps = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints, m = cps.find((c) => c.id === "nop-murray");
+  const crow = (d, mp) => ({ id: d, d, h: "NOP", a: "XXX", hs: 100, as: 110, pl: { ...(mp ? { dm: prow(18) } : {}), jp: prow(10) } });
+  const out = C.checkpointData({ rows: [crow("2026-11-10", true), crow("2026-11-11", true), crow("2026-11-13", false), crow("2026-11-15", false)], names: { dm: "Dejounte Murray", jp: "Jordan Poole" }, list: [m], today: "2026-11-16" });
+  ok(m && m.date === "2026-11-13" && m.team === "NOP" && out.checkpoints[0].lines.some((l) => /^Since Dejounte Murray asked for a trade \(11\/13\): NOP is 0-2, .*; Dejounte Murray has played 0 of them; 0-2 before/.test(l.text)),
+    "checkpoints (0.196.0): Dejounte Murray's trade request on 11/13 (games that day after); the team line counts his games since", JSON.stringify(out.checkpoints[0].lines));
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
+  ok(/absenceData\(\{ rows, names: NAMES, reports, careers/.test(sj) && /"absences\.json"\)/.test(sj) && /id="absences"/.test(th), "absences (0.196.0): built nightly from the stored injury reports into docs/data/absences.json and the Streaks page");
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

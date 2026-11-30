@@ -684,6 +684,24 @@ for (const [tri, games] of Object.entries(perTeam)) {
         fs.writeFileSync(path.join(root, "docs", "data", "starts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: yday, note: "name: [straight starts in games played, first of them, last game off the bench (null: none since 1993-94), team]", players: st.all }));
         console.log(`season feats: ${st.last.length} off the bench after a long run, ${st.prep.length} starts line(s); ${rookies.length} rookies, ${rk.length} rookie line(s); ${op.length} opening run(s); ${vn.length} home/road start(s); ${cr.last.length} career count(s), ${cr.prep.length} for tonight; ${px.length} through-N line(s); ${rn.length} win-streak stretch(es); ${mo.length} month defence line(s)`);
       } catch (e) { prep.errors.push(`season feats: ${e.message}`); }
+      // 0.196.0 (the user, 11/29: "players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant
+      // time. tracking player numbers and team numbers could be an angle"): every key player's absences, his team with and
+      // without him, and his numbers since a return (src/situations/absences.js) -> docs/data/absences.json, the Streaks page.
+      try {
+        const { absenceData } = await import("../src/situations/absences.js");
+        const reports = {};
+        const idir = path.join(root, "history", "injuries");
+        if (fs.existsSync(idir)) for (const f of fs.readdirSync(idir).filter((x) => /^\d{4}-\d\d-\d\d\.json$/.test(x))) { try { reports[f.slice(0, 10)] = JSON.parse(fs.readFileSync(path.join(idir, f), "utf8")).rows || []; } catch {} }
+        const K = Object.fromEntries((seasonsData?.keys || []).map((c, i) => [c, i]));
+        const guide = new Map(Object.entries(seasonsData?.players || {}).map(([n, r]) => [keyFn(n), r]));
+        const careers = {};
+        for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careers[id] = { games: r.reduce((a, x) => a + (x[K.g] || 0), 0), pts: r.reduce((a, x) => a + (x[K.pts] || 0), 0) }; }
+        const ab = absenceData({ rows, names: NAMES, reports, careers, stars: prep.stars || {}, today, since: yday });
+        lastNight = [...ab.last, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...ab.prep);
+        fs.writeFileSync(path.join(root, "docs", "data", "absences.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, reports: Object.keys(reports).length, players: ab.players }));
+        console.log(`absences: ${ab.players.length} key players (${ab.players.filter((x) => x.current?.n >= 3).length} out 3+ straight), ${ab.last.length} return(s) last night, ${ab.prep.length} since-return line(s); ${Object.keys(reports).length} nightly injury reports`);
+      } catch (e) { prep.errors.push(`absences: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }

@@ -207,6 +207,10 @@
   <div class="key" id="stkey">Starts in a row in games he played: a game he missed doesn't end it, coming off the bench does. Carried from 1993-94 on.</div>
   <div class="scroll"><table id="sttab"></table></div>
 
+  <h2 id="absences">Absences</h2>
+  <div class="key" id="abkey">Key players who have missed time: games missed in a row now and in all (of the team's games while he was with it), the reason as that day's injury report printed it, his numbers in the games he played, and his team with him and without him. "Back": since his last return from 3+ games out.</div>
+  <div class="scroll"><table id="abtab"></table></div>
+
   <h2 id="form">Hot and cold</h2>
   <div class="controls">
     <span class="toggle" id="fdir"><button data-d="up" class="on">Hot</button><button data-d="down">Cold</button></span>
@@ -509,6 +513,20 @@ fetch("data/prep.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : nu
   $("sttab").innerHTML = `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Starts</th><th>Since</th><th>Last off the bench</th></tr>`
     + L.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${x.run.toLocaleString("en-US")}</td><td>${mdy(x.from)}</td><td>${mdy(x.lastBench)}</td></tr>`).join("");
 }).catch(() => { $("stkey").textContent = "Couldn't read the starts list."; });
+// 0.196.0 (the user, 11/29: "players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant time")
+fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  const L = d && Array.isArray(d.players) ? d.players : null;
+  if (!L || !L.length) { $("abtab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
+  const md = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}` : "");
+  const sg = (x) => (x == null ? "" : x >= 0 ? `+${x.toFixed(1)}` : `−${(-x).toFixed(1)}`);
+  const side = (t) => (t && t.g ? `${t.w}-${t.l}${t.net != null ? ` <span class="small">(${sg(t.net)} net)</span>` : ""}` : "—");
+  const nums = (p) => (p && p.g ? `${p.pts} / ${p.reb} / ${p.ast} <span class="small">in ${p.min} min</span>` : "—");
+  $("abtab").innerHTML = `<tr><th>Player</th><th>Team</th><th>Out now</th><th class="num">Missed</th><th>Team with him</th><th>Without him</th><th>His pts / reb / ast</th><th>Back</th></tr>`
+    + L.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.team)}</td>`
+      + `<td>${x.current ? `${x.current.n} straight since ${md(x.current.from)}<div class="small">${esc(x.current.reason)}</div>` : "—"}</td>`
+      + `<td class="num">${x.missed} of ${x.teamGames}</td><td>${side(x.with)}</td><td>${side(x.without)}</td><td>${nums(x.player)}</td>`
+      + `<td>${x.back ? `${md(x.back.on)} after ${x.back.n}<div class="small">since: ${x.back.since.pts} pts in ${x.back.since.min} min (${x.back.since.g} g); before: ${x.back.before.pts} in ${x.back.before.min}</div>` : "—"}</td></tr>`).join("");
+}).catch(() => { $("abkey").textContent = "Couldn't read the absences list."; });
 fetch("data/splits.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !Array.isArray(d.lines)) { $("spkey").textContent = "Not built yet (it comes with the day's data)."; return; }
   SP = d;
