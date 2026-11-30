@@ -378,7 +378,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 7,
-   "markets": 85
+   "markets": 87
   },
   "KXNBAWFINMVP": {
    "title": "NBA Western Conference Finals MVP",
@@ -533,7 +533,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 7,
-   "markets": 360
+   "markets": 366
   },
   "KXNBAGAMESPECIALS": {
    "title": "Pro Basketball Game Specials",
@@ -563,7 +563,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 7,
-   "markets": 322
+   "markets": 325
   },
   "KXNBA2HTOTAL": {
    "title": "NBA 2nd Half Total",
@@ -653,7 +653,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 7,
-   "markets": 365
+   "markets": 366
   },
   "KXNBAPLAYOFF": {
    "title": "Pro Basketball Playoff Qualifier",
@@ -725,28 +725,28 @@
   "KXNBAEXEC-27": "Zach Kleiman 41%",
   "KXNBA-27": "San Antonio 24%",
   "KXNBACENTRAL-26": "Detroit 71%",
-  "KXNBAMVP-27": "Victor Wembanyama 57%",
+  "KXNBAMVP-27": "Victor Wembanyama 58%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 46%",
   "KXNBAPACIFIC-26": "Los Angeles L 82%",
   "KXNBAFINMVP-27": "Victor Wembanyama 23%",
   "KXNBAWEST-27": "San Antonio 36%",
-  "KXNBAROY-27": "Darius Acuff Jr. 34%",
-  "KXNBADPOY-27": "Victor Wembanyama 79%",
+  "KXNBADPOY-27": "Victor Wembanyama 80%",
   "KXNBANORTHWEST-26": "Minnesota 36%",
-  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBAROY-27": "Darius Acuff Jr. 32%",
   "KXNBACOY-27": "Micah Nori 18%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 23%",
   "KXNBAMIMP-27": "Ty Jerome 32%",
   "KXNBACUP-26": "San Antonio 35%",
   "KXNBACLUTCH-27": "Cooper Flagg 9%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAEAST1SEED-26": "Philadelphia 29%",
-  "KXNBASOUTHEAST-26": "Miami 54%",
+  "KXNBASOUTHWEST-26": "San Antonio 75%",
+  "KXNBASOUTHEAST-26": "Miami 53%",
   "KXNBAEAST-27": "Boston 20%",
-  "KXNBAATLANTIC-26": "Boston 39%",
   "KXNBACUPMVP-27": "Victor Wembanyama 40%",
+  "KXNBAATLANTIC-26": "Boston 39%",
   "KXNBASIXTH-27": "Jrue Holiday 40%",
   "KXNBAWEST1SEED-26": "San Antonio 49%"
  }
