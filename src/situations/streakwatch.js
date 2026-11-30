@@ -17,9 +17,9 @@
  * team shares.
  */
 export const WINDOW = "2016-17";
-// 0.200.0 (the user, 11/30, of "OKC … its first 5-game losing streak since 2022-23" and "DAL … first 6-game winning streak since
-// 2024-25": "how many years apart does it register as noteworthy?"): five seasons of games (was about two)
-const GAP_GAMES = 410; // a W/L run is news when the team hasn't had one that long in five seasons of games (0.69:
+// 0.200.0 raised this to five seasons; 0.201.0 put it back (the user, 11/30: "Revert the win/loss streaks to keep okc and
+// Dallas visible as before the changes were made. I was pointing out the best start being the same.")
+const GAP_GAMES = 150; // a W/L run is news when the team hasn't had one that long in about two seasons of games (0.69:
                        // "first 6-game winning streak since March 2025" is recent enough not to need an alert)
 
 export const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 ? `${y}-${String((y + 1) % 100).padStart(2, "0")}` : `${y - 1}-${String(y % 100).padStart(2, "0")}`; };

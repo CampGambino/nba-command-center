@@ -43,3 +43,10 @@ nav.cc-old { display: none !important; }
   .cc-menus { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .cc-menu > button { padding: 0 10px; white-space: nowrap; }
 }
+
+/* 0.201.0: what matters in a table. A "Stands out" box above it and the league's (or team's) line on top of it, on every page
+   that has them (the user, 11/30: "sometimes I don't even know where to look at in a table or what is different without a
+   league average mark"). */
+.stand { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; font-size: 13.5px; }
+.stand ul { margin: 4px 0 0; padding-left: 18px; } .stand .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--faint); }
+tr.lg td { background: var(--panel2); font-style: italic; border-bottom: 2px solid var(--line); }

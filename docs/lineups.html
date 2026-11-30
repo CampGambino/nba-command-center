@@ -64,6 +64,7 @@
       <label>At least <select id="minMin"></select> min</label>
       <input type="search" id="who" placeholder="Must include a player" list="plist" aria-label="Player"><datalist id="plist"></datalist>
     </div>
+    <div id="stand"></div>
     <div class="key" id="key"></div>
     <div class="scroll"><table id="t"></table></div>
   </section>
@@ -80,11 +81,12 @@
 </main>
 <footer>From NBA.com's rotation data: every check-in and check-out to the tenth of a second, so minutes are exact. Points for and against come from the play-by-play's score at those moments; a point scored at the very moment of a substitution counts for the five who were on before it, which can put a free throw on the wrong side of a substitution (plus-minus matches ESPN's box score for 97% of player-games, off by 1 point in the rest). "Per 48" scales a lineup's margin to a full game; a small number of minutes says little.</footer>
 <script type="module">
+import { marginZ, marginSpread } from "./lib/situations/weight.js";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 const REG = 7200, CLUTCH_FROM = 4 * REG - 3000;
-let D = null, K = 5, sortKey = "min", sortDir = -1, hSort = 2, hDir = -1;
+let D = null, K = 5, sortKey = "min", sortDir = -1, hSort = 2, hDir = -1, WHOLE = { sec: 0, pf: 0, pa: 0 }, SIGMA48 = 13;
 const LEAGUE = "*";                                                 // the team picker's value for every team
 const groups = (ids, k) => { const out = [], pick = (s, acc) => { if (acc.length === k) { out.push(acc); return; } for (let i = s; i < ids.length; i++) pick(i + 1, [...acc, ids[i]]); }; pick(0, []); return out; };
 const sg = (x) => (x > 0 ? "+" : "") + x;
@@ -100,10 +102,13 @@ function rows() {
   const who = $("who").value.trim().toLowerCase();
   const league = team === LEAGUE;                                  // every team's groups in one list, each under its own team
   const U = new Map();
+  WHOLE = { sec: 0, pf: 0, pa: 0 };
   for (const r of D.iv) {
     const g = D.games[r[0]], home = r[1] === 1, mine = home ? g[2] : g[3], them = home ? g[3] : g[2];
     if ((!league && mine !== team) || (opp && them !== opp) || (from && g[1] < from) || (to && g[1] > to) || !cutOk(r[2], r[3], r[11], cut)) continue;
     const on = r.slice(4, 9), sec = (r[3] - r[2]) / 10;
+    // the whole cut, each stretch once (every second of the team's, or the league's, play in it): the line every group is set against
+    WHOLE.sec += sec; WHOLE.pf += r[9]; WHOLE.pa += r[10];
     for (const ids of K === 5 ? [on.slice().sort((a, b) => a - b)] : groups(on.slice().sort((a, b) => a - b), K)) {
       // the team is part of the key: two players traded together are one pair with each team, not one pair across both
       const key = `${mine}:${ids.join("|")}`, u = U.get(key) || { ids, team: mine, sec: 0, pf: 0, pa: 0, g: new Set() };
@@ -113,9 +118,28 @@ function rows() {
   const min = +$("minMin").value || 0;
   let list = [...U.values()].map((u) => ({ ...u, min: u.sec / 60, pm: u.pf - u.pa, gp: u.g.size })).filter((u) => u.min >= min);
   if (who) list = list.filter((u) => u.ids.some((i) => D.players[i][0].toLowerCase().includes(who)));
-  for (const u of list) { u.net48 = u.min ? (u.pm * 48) / u.min : 0; u.off48 = u.min ? (u.pf * 48) / u.min : 0; u.def48 = u.min ? (u.pa * 48) / u.min : 0; }
+  const base = WHOLE.sec ? (WHOLE.pf - WHOLE.pa) / (WHOLE.sec / 60) : 0;   // the cut's own margin a minute
+  for (const u of list) { u.net48 = u.min ? (u.pm * 48) / u.min : 0; u.off48 = u.min ? (u.pf * 48) / u.min : 0; u.def48 = u.min ? (u.pa * 48) / u.min : 0; u.z = marginZ(u.pm - base * u.min, u.min, SIGMA48); }
   list.sort((a, b) => sortDir * ((a[sortKey] ?? 0) - (b[sortKey] ?? 0)) || b.min - a.min || a.team.localeCompare(b.team));
   return list;
+}
+// 0.201.0 (the user, 11/30: "a formula that doesn't treat every player equally … without a league average mark"): every group
+// is set against the whole cut's line (the team's, or the league's, every second of play in it), and its margin is weighed by
+// its minutes: z = its +/- beyond that line, over what chance gives in that many minutes (the league's spread of full-game
+// margins, scaled by the square root of the minutes). +20 per 48 over 12 minutes is noise; over 200 it is a unit. Net per 48
+// is colored at 2+ (it was a flat ±10 whatever the minutes); Stands out lists those, most points beyond the line first.
+function wholeRow(league) {
+  const W = WHOLE, m = W.sec / 60;
+  if (!W.sec) return "";
+  const per = (x) => (x * 48 * 60) / W.sec;
+  return `<tr class="lg">${league ? `<td class="num"></td><td></td>` : ""}<td><b>${league ? "League" : `${esc($("team").value)}, all its minutes`}</b> <small>${league ? "every team, every second in this cut" : "every second in this cut"}</small></td><td class="num"></td><td class="num">${f1(m)}</td><td class="num">${W.pf}</td><td class="num">${W.pa}</td><td class="num">${sg(W.pf - W.pa)}</td><td class="num">${f1(per(W.pf))}</td><td class="num">${f1(per(W.pa))}</td><td class="num">${per(W.pf - W.pa) > 0 ? "+" : ""}${f1(per(W.pf - W.pa))}</td></tr>`;
+}
+function standOut(list, league) {
+  // sure (2+) first, then ranked by the points it is beyond the line: a long-run unit's +93 over 131 minutes outranks a
+  // 20-minute burst's +37, though both clear the bar
+  const base = WHOLE.sec ? (WHOLE.pf - WHOLE.pa) / (WHOLE.sec / 60) : 0, beyond = (u) => Math.abs(u.pm - base * u.min);
+  const so = list.filter((u) => Math.abs(u.z) >= 2).sort((a, b) => beyond(b) - beyond(a)).slice(0, 5);
+  $("stand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((u) => `<li>${league ? `<b>${esc(u.team)}</b> ` : ""}${u.ids.map((i) => esc(D.players[i][0])).join(" · ")}: ${u.net48 > 0 ? "+" : ""}${f1(u.net48)} per 48 in ${f1(u.min)} minutes (${sg(u.pm)}), ${Math.abs(u.z).toFixed(1)} times what chance gives over that long, against the ${league ? "league's" : "team's"} ${(((WHOLE.pf - WHOLE.pa) * 2880) / WHOLE.sec) > 0 ? "+" : ""}${f1(((WHOLE.pf - WHOLE.pa) * 2880) / WHOLE.sec)}</li>`).join("")}</ul></div>` : "";
 }
 const COLS = [["gp", "Games"], ["min", "Min"], ["pf", "Pts for"], ["pa", "Pts against"], ["pm", "+/-"], ["off48", "For per 48"], ["def48", "Against per 48"], ["net48", "Net per 48"]];
 function render() {
@@ -124,10 +148,12 @@ function render() {
   // The league view (the user, 11/28: "can this page also have a league option to compare all lineups against each other?
   // currently, they are sortable only by team"): the same table over every team, with the place in the sort and the team.
   $("t").innerHTML = `<tr>${league ? `<th class="num">#</th><th>Team</th>` : ""}<th>${K === 5 ? "Five on the floor" : `${K} together`}</th>${COLS.map(([k, l]) => `<th class="num sort${sortKey === k ? " on" : ""}" data-k="${k}">${l}${sortKey === k ? (sortDir < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`
+    + wholeRow(league)
     + (list.length ? list.slice(0, 300).map((u, n) => `<tr>${league ? `<td class="num">${n + 1}</td><td>${esc(u.team)}</td>` : ""}<td class="who">${u.ids.map(name).join(" · ")}</td><td class="num">${u.gp}</td><td class="num">${f1(u.min)}</td><td class="num">${u.pf}</td><td class="num">${u.pa}</td>`
-      + `<td class="num ${u.pm > 0 ? "hi" : u.pm < 0 ? "lo" : ""}">${sg(u.pm)}</td><td class="num">${f1(u.off48)}</td><td class="num">${f1(u.def48)}</td><td class="num ${u.net48 >= 10 ? "hi" : u.net48 <= -10 ? "lo" : ""}">${u.net48 > 0 ? "+" : ""}${f1(u.net48)}</td></tr>`).join("")
+      + `<td class="num ${u.pm > 0 ? "hi" : u.pm < 0 ? "lo" : ""}">${sg(u.pm)}</td><td class="num">${f1(u.off48)}</td><td class="num">${f1(u.def48)}</td><td class="num ${u.z >= 2 ? "hi" : u.z <= -2 ? "lo" : ""}" title="${u.z.toFixed(1)} times what chance gives over ${f1(u.min)} minutes, against the ${league ? "league" : "team"}">${u.net48 > 0 ? "+" : ""}${f1(u.net48)}</td></tr>`).join("")
       : `<tr><td colspan="${league ? 11 : 9}" class="empty">No ${K}-man group with that many minutes in this cut.</td></tr>`);
-  $("key").textContent = `${list.length} ${K}-man group${list.length === 1 ? "" : "s"} ${league ? "across the league" : `for ${team}`}${list.length > 300 ? " (the first 300 shown; raise the minutes to narrow)" : ""}. Click a column to sort.`;
+  standOut(list, league);
+  $("key").textContent = `${list.length} ${K}-man group${list.length === 1 ? "" : "s"} ${league ? "across the league" : `for ${team}`}${list.length > 300 ? " (the first 300 shown; raise the minutes to narrow)" : ""}. Click a column to sort. Net per 48 is colored when it is 2+ times what chance gives over its minutes, against the ${league ? "league" : "team"} line on top.`;
   document.querySelectorAll("#t th.sort").forEach((th) => th.onclick = () => { if (sortKey === th.dataset.k) sortDir = -sortDir; else { sortKey = th.dataset.k; sortDir = -1; } render(); });
 }
 const HC = ["Games", "Contested 2s", "Contested 3s", "Deflections", "Charges drawn", "Screen assists", "Screen-assist pts", "Loose balls", "Box-outs"];
@@ -143,6 +169,8 @@ function renderHustle() {
 (async () => {
   try { D = await fetch("data/lineups.json", { cache: "no-store" }).then((r) => r.json()); }
   catch (e) { $("sub").textContent = "Couldn't load the lineups: " + e.message; return; }
+  // the league's spread of full-game margins (each team-game's own stretches added up), for weighing a group's +/- by its minutes
+  if (D?.iv) { const M = new Map(); for (const r of D.iv) { const k = `${r[0]}:${r[1]}`; M.set(k, (M.get(k) || 0) + r[9] - r[10]); } SIGMA48 = marginSpread([...M.values()]); }
   const teams = [...new Set(D.games.flatMap((g) => [g[2], g[3]]))].sort();
   // The league first in the list; the page still opens on the first team, as before.
   $("team").innerHTML = `<option value="${LEAGUE}">League (every team)</option>` + teams.map((t, i) => `<option${i === 0 ? " selected" : ""}>${t}</option>`).join("");

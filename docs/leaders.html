@@ -129,7 +129,8 @@
   <div class="scroll"><table id="cats"></table></div>
 
   <h2>Team leaders, season totals</h2>
-  <div class="controls"><label>Each team's leader in each stat, with his lead over the next player. Click a column to sort teams by that total.</label></div>
+  <div class="controls"><label>Each team's leader in each stat, with his lead over the next player. Click a column to sort teams by that total. The League line: the average team leader's total and lead.</label></div>
+  <div id="gridstand"></div>
   <div class="scroll"><table id="grid" class="grid"></table></div>
 
   <h2>Led his team, game by game</h2>
@@ -198,11 +199,31 @@ function renderGrid() {
   const stats = D.stats.map((s) => s[0]);
   const list = Object.entries(D.season).map(([team, x]) => ({ team, x })).sort((a, b) => gridKey === "team" ? gridDir * a.team.localeCompare(b.team) : gridDir * (b.x.leaders[gridKey].total - a.x.leaders[gridKey].total) || a.team.localeCompare(b.team));
   const th = (k, label) => `<th class="sort ${gridKey === k ? "on" : ""}" data-k="${k}">${label}${gridKey === k ? (gridDir === 1 ? " ▾" : " ▴") : ""}</th>`;
-  $("grid").innerHTML = `<tr>${th("team", "Team")}${stats.map((k) => th(k, SHORT[k])).join("")}</tr>` + list.map(({ team, x }) => `<tr><td><b>${team}</b></td>${stats.map((k) => {
+  const body = list.map(({ team, x }) => `<tr><td><b>${team}</b></td>${stats.map((k) => {
     const L = x.leaders[k];
     if (!L.ids.length) return `<td>–</td>`;
     return `<td>${L.ids.map(short).join(" / ")} <span class="tot">${L.total}</span> ${L.ids.length > 1 ? `<span class="mg">tied</span>` : `<span class="mg" title="ahead of the next player">+${L.margin}</span>`}</td>`;
   }).join("")}</tr>`).join("");
+  // 0.201.0 (the user, 11/30: "highlighting what matters from each table … without a league average mark"): the average team
+  // leader on top, and a Stands out box. Totals are per team game (teams have played different numbers), each set against the
+  // 30 leaders in that stat: a leader 2+ spreads above or below them, or a lead 2.5+ spreads wider than the usual lead.
+  const per = (x, v) => v / Math.max(1, x.teamGames);
+  const m = (a) => a.reduce((q, v) => q + v, 0) / a.length, sdv = (a) => { const mm = m(a); return Math.sqrt(a.reduce((q, v) => q + (v - mm) ** 2, 0) / Math.max(1, a.length - 1)); };
+  const all = Object.entries(D.season), out = [];
+  const lgCells = stats.map((k) => {
+    const tot = all.map(([, x]) => per(x, x.leaders[k].total)), mg = all.filter(([, x]) => x.leaders[k].ids.length === 1).map(([, x]) => per(x, x.leaders[k].margin));
+    const games = m(all.map(([, x]) => x.teamGames)), T = { m: m(tot), s: sdv(tot) }, G = { m: m(mg), s: sdv(mg) };
+    for (const [team, x] of all) {
+      const L = x.leaders[k]; if (!L.ids.length) continue;
+      const zt = T.s ? (per(x, L.total) - T.m) / T.s : 0, zg = G.s && L.ids.length === 1 ? (per(x, L.margin) - G.m) / G.s : 0, who = L.ids.map((i) => name(i)).join(" and "), word = D.stats.find((q) => q[0] === k)[1].toLowerCase();
+      if (zg >= 2.5) out.push({ z: zg, text: `<b>${who}</b> leads ${team} in ${word} by ${L.margin} (${L.total} to ${L.second}): the usual team leader leads by ${Math.round(G.m * x.teamGames)} over as many games` });
+      else if (Math.abs(zt) >= 2) out.push({ z: Math.abs(zt), text: zt > 0 ? `<b>${who}</b> has ${L.total} ${word} for ${team}, far above the usual team leader (${Math.round(T.m * x.teamGames)} over as many games)` : `${team}'s ${word} leader, <b>${who}</b>, has ${L.total}: the usual team leader has ${Math.round(T.m * x.teamGames)} over as many games` });
+    }
+    return `<td><span class="tot">${Math.round(T.m * games)}</span> <span class="mg" title="the average lead over the next player">+${Math.round(G.m * games)}</span></td>`;
+  });
+  $("grid").innerHTML = `<tr>${th("team", "Team")}${stats.map((k) => th(k, SHORT[k])).join("")}</tr><tr class="lg"><td><b>League</b></td>${lgCells.join("")}</tr>` + body;
+  const so = out.sort((a, b) => b.z - a.z).slice(0, 6);
+  $("gridstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x.text}</li>`).join("")}</ul></div>` : "";
   document.querySelectorAll("#grid th.sort").forEach((el) => el.onclick = () => { if (gridKey === el.dataset.k) gridDir = -gridDir; else { gridKey = el.dataset.k; gridDir = 1; } renderGrid(); });
 }
 

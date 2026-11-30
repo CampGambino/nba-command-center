@@ -35,7 +35,17 @@ export function averages(lines) {
     gp: n, starts: s("starter"), min: s("min") / n, pts: s("pts") / n, reb: s("reb") / n, ast: s("ast") / n, stl: s("stl") / n, blk: s("blk") / n, tov: s("tov") / n,
     fga: fga / n, fg3m: s("fg3m") / n, fta: fta / n, pm: s("pm") / n,
     fgp: fga ? s("fgm") / fga : null, fg3p: fg3a ? s("fg3m") / fg3a : null, ftp: fta ? s("ftm") / fta : null,
+    // 0.201.0: the game-to-game spread of each counting stat, so the page can tell a real change from a small sample's noise
+    sd: Object.fromEntries(["min", "pts", "reb", "ast", "fga", "fg3m", "fta", "tov", "pm"].map((k) => { const m = s(k) / n; return [k, n > 1 ? Math.sqrt(lines.reduce((a, l) => a + (l[IX[k]] - m) ** 2, 0) / (n - 1)) : null]; })),
   };
+}
+
+/** The team's own per-game box totals (points, rebounds, assists…) over a set of games, for a "team" line beside its players. */
+export function teamLine(file, games) {
+  if (!games.length) return null;
+  const tot = (k) => games.reduce((a, g) => a + Object.values(g.pl).reduce((q, l) => q + (l[IX[k]] || 0), 0), 0) / games.length;
+  const fga = tot("fga"), fta = tot("fta");
+  return { gp: games.length, min: 240, pts: tot("pts"), reb: tot("reb"), ast: tot("ast"), fga, fgp: fga ? tot("fgm") / fga : null, fg3m: tot("fg3m"), fta, tov: tot("tov"), pm: games.reduce((a, g) => a + g.pf - g.pa, 0) / games.length };
 }
 
 function record(games) {
@@ -75,7 +85,7 @@ export function withWithout(file, outId) {
   return {
     out: { id: outId, name: file.names[outId] || outId, since: first },
     games: { with: withG.length, without: withoutG.length, withoutDates: withoutG.map((g) => g.d), withoutWhy: withoutG.map((g) => g.inj?.[outId] || (outId in g.pl ? "DNP" : "not in box score")) },
-    team: { with: record(withG), without: record(withoutG) },
+    team: { with: record(withG), without: record(withoutG), line: { with: teamLine(file, withG), without: teamLine(file, withoutG) } },
     players,
   };
 }

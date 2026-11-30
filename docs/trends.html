@@ -228,7 +228,9 @@
     <select id="ffloor"></select>
     <select id="fmin"><option value="0">any minutes</option><option value="15">15+ min each</option><option value="20" selected>20+ min each</option><option value="25">25+ min each</option></select>
     <span class="toggle" id="fview"><button data-v="stretch" class="on">Stretches</button><button data-v="runs">Runs</button></span>
+    <span class="toggle" id="forder"><button data-o="stake" class="on">Matters most</button><button data-o="sd">Most SD</button></span>
   </div>
+  <div id="fstand"></div>
   <div class="key" id="fkey"></div>
   <div class="scroll"><table id="ftab"></table></div>
 
@@ -256,7 +258,8 @@
 </main>
 <footer id="foot"></footer>
 <script type="module">
-import { formRows, formRuns, FLOORS, STATS } from "./lib/situations/form.js";
+import { formRows, formRuns, FLOORS, STATS, statOf } from "./lib/situations/form.js";
+import { leagueMark, stake } from "./lib/situations/weight.js";
 // A player's current team; if he has moved since his last game (traded, signed, waived), where he was.
 const teamCell = (x) => x.was ? `${x.team === "FA" ? "<i>no team</i>" : x.team} <span class="team" title="${x.team === "FA" ? "waived" : "moved"}${x.moved ? ` ${x.moved}` : ""}; these numbers are from ${x.was}">from ${x.was}</span>` : x.team;
 const $ = (id) => document.getElementById(id);
@@ -385,7 +388,7 @@ document.querySelectorAll("#sgroup button").forEach((b) => b.onclick = () => { s
 document.querySelectorAll("#tdir button").forEach((b) => b.onclick = () => { tdir = b.dataset.d; sync(); renderTeams(); });
 
 // ---- Hot and cold (GameFlow's hot hand, 0.56): docs/data/form.json ----
-let FD = null, fdir = "up", fview = "stretch";
+let FD = null, fdir = "up", fview = "stretch", forder = "stake";
 function setFloors() {
   const k = $("ffloor"), key = $("fstat").value, want = FLOORS[key] || FLOORS.pts, keep = k.value;
   k.innerHTML = want.map((v) => `<option value="${v}">${v ? `${v}+ ${key === "min" ? "min" : key === "pra" ? "PRA" : STATS[key].split(" ")[0]}` : "no floor"}</option>`).join("");
@@ -400,19 +403,29 @@ function renderForm() {
   const md = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" });
   for (const id of ["flen", "fsd", "ffloor", "fmin"]) $(id).hidden = fview === "runs" && id !== "ffloor" ? true : false;
   if (fview === "runs") {
+    $("fstand").innerHTML = "";
     const rows = formRuns(FD.players, { key, dir: fdir }).filter((r) => !floor || (hot ? r.runAvg : r.baseAvg) >= floor).slice(0, 25);
     $("fkey").innerHTML = `Games in a row, from his latest, each ${hot ? "above" : "below"} his average in ${word} over all the games before them (2+ needed; 5+ games of normal behind it). Longest first.${floor ? ` Floor: ${hot ? "the run" : "his normal"} at ${floor}+.` : ""}`;
     $("ftab").innerHTML = `<tr><th>Player</th><th>Team</th><th class="num">Run</th><th class="num">Run avg</th><th class="num">Normal before</th><th>The games</th><th class="num">Latest</th></tr>` +
       (rows.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${r.team}</td><td class="num"><b>${r.run}</b></td><td class="num">${r.runAvg.toFixed(1)}</td><td class="num">${r.baseAvg.toFixed(1)} <span class="team">${r.baseN} g</span></td><td class="team">${r.values.join(", ")}</td><td class="num">${md(r.last)}</td></tr>`).join("") || `<tr><td class="empty" colspan="7">No runs.</td></tr>`);
     return;
   }
-  const rows = formRows(FD.players, { len, key, dir: fdir, floor, minMinutes }).filter((r) => (hot ? r.z >= k : r.z <= -k));
-  $("fkey").innerHTML = `His last ${len} games played against his <b>normal</b> (his games before them, 5+ needed), in standard deviations of that normal. <b>Real</b>: the middle game of the stretch is also ${hot ? "above" : "below"} normal, so one big night can't carry it; rows that fail it are dimmed. ${floor ? `Floor: ${hot ? "the stretch" : "his normal"} at ${floor}+. ` : ""}${minMinutes ? `Every game of the stretch ${minMinutes}+ minutes. ` : ""}P / R / A: whether points, rebounds and assists all moved the same way. ${hot ? "Hot" : "Cold"} stretches in points also go on the Watch List when he plays that night (1.0+ SD, real, 15+ points, 20+ minutes).`;
-  $("ftab").innerHTML = `<tr><th>Player</th><th>Team</th><th class="num">Last ${len}</th><th class="num">Normal</th><th class="num">Gap</th><th class="num">SD</th><th>The games</th><th class="num">${hot ? "Above" : "Below"}</th><th class="num">Min</th><th class="num">Season</th><th>P / R / A</th><th class="num">Latest</th></tr>` +
+  // 0.201.0 (the user, 11/30: "get a formula that doesn't treat every player equally"): the league's line for the stat among
+  // regulars, and each row's stake: its gap in league spreads times his share of a game (lib/situations/weight.js). "Matters
+  // most" orders by stake; "Most SD" by his own standard deviations, as before.
+  const mark = leagueMark(Object.values(FD.players).map((p) => ({ value: p.g.reduce((a, r) => a + statOf(r, key), 0) / p.g.length, min: p.g.reduce((a, r) => a + statOf(r, "min"), 0) / p.g.length })));
+  const rows = formRows(FD.players, { len, key, dir: fdir, floor, minMinutes }).filter((r) => (hot ? r.z >= k : r.z <= -k)).map((r) => ({ ...r, stake: stake(r.gap, mark.spread, r.minAvg) }));
+  if (forder === "stake") rows.sort((a, b) => b.stake - a.stake);
+  const so = rows.filter((r) => r.real && r.stake >= 1).sort((a, b) => b.stake - a.stake).slice(0, 5);
+  $("fstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((r) => `<li><b>${esc(r.name)}</b> (${esc(r.team)}): ${r.recentAvg.toFixed(1)} ${word} a game over his last ${len}, ${hot ? "up" : "down"} ${Math.abs(r.gap).toFixed(1)} from his ${r.baseAvg.toFixed(1)} (${r.z > 0 ? "+" : ""}${r.z.toFixed(1)} SD) in ${r.minAvg.toFixed(0)} minutes a game</li>`).join("")}</ul></div>` : "";
+  const lgRow = mark.n ? `<tr class="lg"><td><b>League</b></td><td>${mark.n} regulars</td><td class="num"></td><td class="num">${mark.mean.toFixed(1)}</td><td class="num" title="the spread of regulars' averages">±${mark.spread.toFixed(1)}</td><td class="num"></td><td class="team">regulars: 20+ minutes a game</td><td class="num"></td><td class="num">${mark.minMean.toFixed(0)}</td><td class="num">${mark.mean.toFixed(1)}</td><td></td><td class="num"></td></tr>` : "";
+  $("fkey").innerHTML = `His last ${len} games played against his <b>normal</b> (his games before them, 5+ needed), in standard deviations of that normal. ${forder === "stake" ? "Ordered by what matters most: the gap in league spreads (the League line's ±) times his share of a game, so a starter's swing outranks a bench man's of the same SD. " : "Ordered by standard deviations of his own normal. "} <b>Real</b>: the middle game of the stretch is also ${hot ? "above" : "below"} normal, so one big night can't carry it; rows that fail it are dimmed. ${floor ? `Floor: ${hot ? "the stretch" : "his normal"} at ${floor}+. ` : ""}${minMinutes ? `Every game of the stretch ${minMinutes}+ minutes. ` : ""}P / R / A: whether points, rebounds and assists all moved the same way. ${hot ? "Hot" : "Cold"} stretches in points also go on the Watch List when he plays that night (1.0+ SD, real, 15+ points, 20+ minutes).`;
+  $("ftab").innerHTML = `<tr><th>Player</th><th>Team</th><th class="num">Last ${len}</th><th class="num">Normal</th><th class="num">Gap</th><th class="num">SD</th><th>The games</th><th class="num">${hot ? "Above" : "Below"}</th><th class="num">Min</th><th class="num">Season</th><th>P / R / A</th><th class="num">Latest</th></tr>` + lgRow +
     (rows.slice(0, 40).map((r) => `<tr style="${r.real ? "" : "opacity:.5"}"><td><b>${esc(r.name)}</b></td><td>${r.team}</td><td class="num"><b>${r.recentAvg.toFixed(1)}</b></td><td class="num">${r.baseAvg.toFixed(1)} <span class="team">${r.baseN} g</span></td><td class="num ${hot ? "hi" : "lo"}">${r.gap > 0 ? "+" : ""}${r.gap.toFixed(1)}</td><td class="num">${r.z > 0 ? "+" : ""}${r.z.toFixed(1)}</td><td class="team">${r.values.join(", ")}</td><td class="num">${hot ? r.above : r.below} of ${len}</td><td class="num">${r.minAvg.toFixed(0)}</td><td class="num">${r.seasonAvg.toFixed(1)}</td><td>${r.cats.map((c) => `<span class="${c.moved ? (hot ? "hi" : "lo") : "team"}">${c.cat === "pts" ? "P" : c.cat === "reb" ? "R" : "A"}</span>`).join(" ")}</td><td class="num">${md(r.last)}</td></tr>`).join("") || `<tr><td class="empty" colspan="12">Nobody clears this filter.</td></tr>`);
 }
 document.querySelectorAll("#fdir button").forEach((b) => b.onclick = () => { fdir = b.dataset.d; renderForm(); });
 document.querySelectorAll("#fview button").forEach((b) => b.onclick = () => { fview = b.dataset.v; renderForm(); });
+document.querySelectorAll("#forder button").forEach((b) => b.onclick = () => { forder = b.dataset.o; document.querySelectorAll("#forder button").forEach((x) => x.classList.toggle("on", x === b)); renderForm(); });
 $("fstat").onchange = () => { setFloors(); renderForm(); };
 for (const id of ["flen", "fsd", "ffloor", "fmin"]) $(id).onchange = renderForm;
 setFloors();
@@ -544,7 +557,9 @@ fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
   const show = () => { const L = d.lines[$("cosel").value] || []; $("cotab").innerHTML = L.length ? `<tr><th>Team</th><th>Line</th></tr>` + L.map((x) => `<tr><td>${esc(x.team)}</td><td>${esc(x.text)}</td></tr>`).join("") : `<tr><td class="small" style="color:var(--muted)">None today.</td></tr>`; };
   $("cosel").addEventListener("change", show); show();
   const U = Array.isArray(d.usage) ? d.usage : [];
+  const um = U.length ? U.reduce((a, x) => a + x.usg, 0) / U.length : 0, umin = U.length ? U.reduce((a, x) => a + x.mpg, 0) / U.length : 0;
   $("ustab").innerHTML = U.length ? `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Usage</th><th class="num">G</th><th class="num">Min</th></tr>`
+    + `<tr class="lg"><td class="num"></td><td><b>League</b></td><td>${U.length} players</td><td class="num">${um.toFixed(1)}%</td><td class="num"></td><td class="num">${umin.toFixed(1)}</td></tr>`
     + U.map((x) => `<tr><td class="num">${x.rank}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${x.usg.toFixed(1)}%</td><td class="num">${x.g}</td><td class="num">${x.mpg.toFixed(1)}</td></tr>`).join("") : "";
 }).catch(() => { $("cokey").textContent = "Couldn't read the trackers."; });
 fetch("data/splits.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {

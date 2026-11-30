@@ -2,6 +2,53 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.201.0 (2026-11-30): win/loss streaks back as before; a league line and a weighted "Stands out" on Hot and cold, Team leaders, With / without and Lineups
+
+The user, 11/30, 8:30 AM: "Revert the win/loss streaks to keep okc and Dallas visible as before the changes were made. I was pointing out the best start being the same. Complete the still to do section." (0.200.0's "Not yet": a league line and "what stands out" on the other tables.)
+
+**Reverted**
+- Streak watch's win/loss streaks need about two seasons of games again (150), as before 0.200.0. OKC's "first 5-game losing streak since 2022-23" and DAL's "first 6-game winning streak since 2024-25" are back. The starts keep 0.200.0's "when it was also 13-6" wording and its standard (1.5 SD from .500, 10+ seasons).
+
+**New: what matters in a table** (src/situations/weight.js, shared by the pages, browser copy in docs/lib)
+- One rule for weighing rows, so a bench man's swing doesn't rank with a starter's:
+  - **stake** for changes: the gap in league spreads for that stat (the spread of regulars' averages) × his share of a game (minutes / 30, at most 1);
+  - **Welch's t** for two small samples (with / without);
+  - **minutes-scaled z** for a +/-: it's set against what chance gives over that many minutes, using the league's spread of full-game margins (15.9 this season).
+- **Hot and cold** (Streaks page):
+  - a League line (211 regulars at 20+ minutes: 14.2 points, ±5.9);
+  - a new "Matters most" order, now the default (the old order is "Most SD");
+  - a Stands out box with the five biggest real stretches by stake. Tonight's top 3: Svi Mykhailiuk 17.4 against 3.8, Buddy Hield 18.6 against 7.5, James Harden 26.8 against 16.4.
+- **Team leaders grid:**
+  - a League line (the average team leader's total and lead);
+  - Stands out: a lead 2.5+ spreads wider than the usual lead, or a leader 2+ spreads above or below the other 29, per team game. Tonight: Wembanyama leads the Spurs in blocks by 66 (the usual lead is 9); Sion James's 55 assists lead Charlotte (the usual leader has 111).
+- **With / without:**
+  - the team's own line with and without him (points, rebounds, assists, FG%, margin…);
+  - each teammate's change is colored only when it's beyond his own game-to-game swings (t 2+). It used to be a flat 4 points or 5 minutes, whether over 1 game or 15. FG% needs 8+ points of change, 3+ games without and 5+ shots a side.
+  - Stands out ranks those changes by sureness × share of a game. GSW without Curry: Bassey +9.5 minutes (t 3.3), Melton +2.5 assists, Draymond −3.5 assists.
+  - with/without data now carries each stat's spread and a team line (src/situations/withwithout.js `teamLine`).
+- **Lineups:**
+  - the whole cut's line on top: the team's (or the league's) every second in that cut;
+  - each group's net per 48 is colored when its +/- beyond that line is 2+ times what chance gives over its minutes. It used to be a flat ±10 whatever the minutes.
+  - Stands out lists those, most points beyond the line first (Spurs' Fox-Vassell-Wembanyama-Castle-Harper, +93 in 131 minutes).
+- **Clutch:** unchanged since 0.200.0 (League line, per 36, minutes-weighted standouts). Its box styles moved into the shared site/chrome.css, so every page draws "Stands out" and the league line the same way.
+- **Usage rate table:** a League line.
+
+**Checked**
+- `node tests/run.js`: 1,089 passed. New tests:
+  - the league line among regulars and the stake (the same gap weighs 0.5 in 34 minutes, 0.2 in 12);
+  - Welch's t with a one-game side held to the floor;
+  - the minutes-scaled z;
+  - the team line and spreads in with/without;
+  - each page's wiring;
+  - docs/lib weight.js and form.js matching src.
+- Every changed page opened in a headless browser on the published data, with no script errors. The boxes and lines above are what they showed. Lint clean. Page checks: all pages OK. Site audit: 12 findings, all the known outside-source kind (two fewer than before, as the data changed overnight).
+
+**Self-audit**
+- The lineup z uses the spread of whole-game margins, which also carries team quality, so it overstates chance and errs toward fewer colored cells. A 20-minute burst can still clear 2; ranking by points beyond the line keeps long-run units first.
+- The stake's "share of a game" caps at 30 minutes, so 30 and 38 minutes weigh the same. The point is to discount bench minutes, not to rank starters by minutes.
+- The With / without floors (4 points, 2 rebounds, 1.5 assists, 3 minutes…) are the least spread a side is given. One game has no spread of its own, and without a floor a one-game "without" would look certain.
+- The Team leaders standouts compare per team game, so a team with a game fewer isn't marked down; the text scales the usual number to that team's games.
+
 ## 0.200.0 (2026-11-30): notes checked for who, one telling of each fact, minutes-weighted standouts, real lineup moves, a standard for streak watch, every table sortable
 
 The user, 11/30, 1:56 AM, with eleven screenshots: Drake Powell named on Michael Porter Jr.'s club line; Jokić's 4th-quarter split; two versions of Jabari Smith Jr.'s hot stretch; three Bucks lines on Kel'el Ware's career-high 30; the 4th-quarter table where Draymond Green had 0 points in 77.6 minutes and "Stands out" didn't say so; six minor season debuts; near-identical "best start since" lines; and Kingston Flemings's lineup checkpoint dated 11/22 when his first start was 11/4. "We need to do a better job of highlighting what matters from each table, and get a formula that doesn't treat every player equally… some tables aren't even sortable by column."
@@ -59,7 +106,7 @@ The user, 11/30, 1:56 AM, with eleven screenshots: Drake Powell named on Michael
   - 10 4th-quarter standouts, Draymond 6th, with Murray and White in tonight's briefing;
   - 9 debuts and 13 lineup moves in the checkpoint picker (Flemings 11/4);
   - streak watch as listed above.
-- Lint clean. Page checks and site audit: see below.
+- Lint clean. Page checks: all pages OK. Site audit: 12 findings, all the known outside-source kind (two fewer than before, as the data changed overnight).
 
 **Self-audit**
 - The club check uses the team's own box file, so a player traded in mid-season is judged on his games for this team. The notes' numbers are season-wide, so a traded player could be wrongly flagged. No such line today. If it happens, the hook shows his numbers, so it's visible.

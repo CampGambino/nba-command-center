@@ -484,12 +484,12 @@ for (const [team, r] of Object.entries(results)) {
 {
   const docs = path.join(root, "docs");
   if (fs.existsSync(path.join(docs, "lib"))) {
-    for (const rel of ["teams.js", "notes/names.js", "espn/parse.js", "registry/track.js", "nba/movement.js", "situations/ratings.js", "espn/pbp.js", "situations/withwithout.js", "situations/leaders.js", "anticipate/tonight.js"]) {
+    for (const rel of ["teams.js", "notes/names.js", "espn/parse.js", "registry/track.js", "nba/movement.js", "situations/ratings.js", "espn/pbp.js", "situations/withwithout.js", "situations/leaders.js", "anticipate/tonight.js", "situations/weight.js", "situations/form.js"]) {
       const a = fs.readFileSync(path.join(root, "src", rel), "utf8"), b = fs.existsSync(path.join(docs, "lib", rel)) ? fs.readFileSync(path.join(docs, "lib", rel), "utf8") : null;
       ok(a === b, `website: docs/lib/${rel} matches src (run scripts/publish.js after code changes)`);
     }
     // Everything the page imports, followed through its own imports, must run in a browser.
-    const seen = new Set(), stack = ["espn/parse.js", "registry/track.js", "situations/ratings.js", "situations/withwithout.js", "situations/leaders.js", "anticipate/tonight.js"];
+    const seen = new Set(), stack = ["espn/parse.js", "registry/track.js", "situations/ratings.js", "situations/withwithout.js", "situations/leaders.js", "anticipate/tonight.js", "situations/weight.js"];
     while (stack.length) {
       const rel = stack.pop();
       if (seen.has(rel)) continue;
@@ -2652,8 +2652,7 @@ await bridgeChecks(ok, root);
   const day = (n) => new Date(Date.UTC(2023, 9, 25) + n * 864e5).toISOString().slice(0, 10);
   let k = 0;
   for (let i = 0; i < 3; i++) H.games.push([day(k++), "OKC", "AAA", 100, 110, 2]);
-  // 0.200.0: five seasons of games since (410+): the bar the user set for "first since" (was 150)
-  for (let i = 0; i < 450; i++) H.games.push([day(k++), "OKC", "AAA", i % 2 ? 120 : 100, 110, 2]);
+  for (let i = 0; i < 160; i++) H.games.push([day(k++), "OKC", "AAA", i % 2 ? 120 : 100, 110, 2]);
   // DAL allowed 135+ four straight once; nobody else.
   for (let i = 0; i < 4; i++) H.games.push([day(k++), "DAL", "BBB", 120, 140, 2]);
   H.games.push([day(k++), "DAL", "BBB", 120, 100, 2]);
@@ -2662,10 +2661,7 @@ await bridgeChecks(ok, root);
   const W = streakWatch({ history: H, rows, today: "2026-11-14" });
   const okc = W.find((w) => w.team === "OKC" && w.stat === "L"), nop = W.find((w) => w.team === "NOP" && w.stat === "pa135");
   ok(okc && /a loss tonight would be its first 3-game losing streak since 2023-24/.test(okc.text), "streak watch (0.65): a loss tonight would be OKC's first 3-game losing streak since 2023-24", JSON.stringify(W.map((w) => w.text)));
-  { const H2 = { games: H.games.filter((r) => r[1] !== "OKC" || H.games.filter((x) => x[1] === "OKC").indexOf(r) < 163) };
-    const W2 = streakWatch({ history: H2, rows, today: "2026-11-14" });
-    ok(!W2.some((w) => w.team === "OKC" && w.stat === "L"), "streak watch (0.200.0; the user, 11/30: \"how many years apart does it register as noteworthy?\"): a streak last had 160 games ago (two seasons) isn't a first-since line; five seasons of games is the bar", JSON.stringify(W2.filter((w) => w.team === "OKC").map((w) => w.text))); }
-  ok(nop && /allowed 135\+ in 4 straight: one other team since 2016-17 \(DAL 2024-25\); none went 5/.test(nop.text), "streak watch (0.65): allowing 135+ four straight, with the one other team since 2016-17", nop?.text);
+  ok(nop && /allowed 135\+ in 4 straight: one other team since 2016-17 \(DAL 2023-24\); none went 5/.test(nop.text), "streak watch (0.65): allowing 135+ four straight, with the one other team since 2016-17", nop?.text);
   const st = tonightStorylines({ watch: { today: "2026-11-14", games: [{ id: "1", awayTri: "OKC", homeTri: "NOP" }], teams: [] }, trends: { teams: { OKC: { streak: { type: "L", n: 4 } } }, watch: W } });
   const texts = st[0].lines.filter((l) => l.kind === "team").map((l) => l.text);
   ok(texts.some((t) => /first 3-game losing streak/.test(t)) && !texts.some((t) => /^OKC: lost/.test(t)) && texts.some((t) => /^NOP has allowed 135\+/.test(t)), "streak watch (0.65): the storylines carry it in place of the bare 'lost N straight'", JSON.stringify(texts));
@@ -7442,6 +7438,27 @@ await bridgeChecks(ok, root);
     "streak watch (0.200.0; the user: \"what is the standard deviation that warrants a note? how many years apart\"): a start 1.5+ SD from .500, none as good in 10+ seasons; a match says so", JSON.stringify([best(13), best(10)]));
   ok(fs.existsSync(path.join(root, "docs", "site", "tables.js")) && /tables\.js/.test(fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8")) && /function leagueRow\(all\)/.test(fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8")),
     "pages (0.200.0; the user: \"some tables aren't even sortable by column\"): every table sorts by its columns; the Clutch page has a league line and a per-36 view");
+}
+
+// ---------- 0.201.0: what matters in a table (league lines, weighted Stands out) ----------
+{
+  const Wt = await import("../src/situations/weight.js");
+  const mk = Wt.leagueMark([{ value: 20, min: 34 }, { value: 10, min: 25 }, { value: 30, min: 36 }, { value: 50, min: 8 }]);
+  ok(mk.n === 3 && mk.mean === 20 && Math.abs(mk.spread - 10) < 1e-9 && Wt.stake(5, 10, 34) === 0.5 && Wt.stake(5, 10, 12) === 0.2,
+    "weight (0.201.0; the user, 11/30: \"a formula that doesn't treat every player equally\"): the league's line is among regulars (20+ minutes); a change's stake is its size in league spreads times his share of a game, so the same swing weighs less in 12 minutes than in 34", JSON.stringify(mk));
+  ok(Math.abs(Wt.tDiff({ m: 20, s: 4, n: 4 }, { m: 14, s: 4, n: 12 }, 4) - 6 / Math.sqrt(4 + 16 / 12)) < 1e-9 && Wt.tDiff({ m: 20, s: null, n: 1 }, { m: 14, s: 4, n: 12 }, 4) < 2
+    && Math.abs(Wt.marginZ(20, 48, 16) - 1.25) < 1e-9 && Math.abs(Wt.marginZ(20, 12, 16) - 2.5) < 1e-9,
+    "weight: with/without changes are judged against their own swings (one game can't make a story), and a lineup's +/- against what chance gives in its minutes");
+  const page = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8");
+  ok(/class="lg"/.test(page("trends.html")) && /forder/.test(page("trends.html")) && /id="gridstand"/.test(page("leaders.html")) && /tr class="lg"/.test(page("leaders.html"))
+    && /teamRow/.test(page("players.html")) && /tDiff/.test(page("players.html")) && /wholeRow\(league\)/.test(page("lineups.html")) && /marginZ\(/.test(page("lineups.html"))
+    && /\.stand \{/.test(fs.readFileSync(path.join(root, "docs", "site", "chrome.css"), "utf8")),
+    "pages (0.201.0): Hot and cold, Team leaders, With / without and Lineups each have the league's (or team's) line and a Stands out box weighted the same way; the styles are shared");
+  const ww = await import("../src/situations/withwithout.js");
+  const file = { team: "AAA", names: { a: "A", b: "B" }, games: [1, 2, 3].map((i) => ({ id: `g${i}`, d: `2026-11-0${i}`, pf: 100 + i, pa: 100, pl: { a: [1, 30, 10 + i, 4, 9, 1, 3, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 3], ...(i < 3 ? { b: [1, 30, 20, 8, 15, 2, 5, 2, 2, 6, 4, 2, 1, 1, 1, 5, 2, 1] } : {}) } })) };
+  const x = ww.withWithout(file, "b");
+  ok(x.team.line.with.gp === 2 && x.team.line.without.gp === 1 && x.team.line.without.pts === 13 && Math.abs(x.players.find((p) => p.id === "a").with.sd.pts - Math.SQRT1_2) < 1e-9,
+    "with / without (0.201.0): the team's own line with and without him, and each teammate's game-to-game spread", JSON.stringify(x.team.line));
 }
 
 const snapDir = path.join(root, "tests", "expected");
