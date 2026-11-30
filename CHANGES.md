@@ -2,6 +2,23 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.197.0 (2026-11-30): a notes place checked against the list NBA Live counts
+
+The user, 11/29, 11:52 PM, with the site's card "Devin Booker: 11 points from passing Zach Randolph (No. 74) in NBA history" beside NBA Live's "passes Zach Randolph (18,578) for 75th all-time, into the top 75": "why the disconnect?"
+
+**Why.** The site's card took Randolph's place from the Suns' game notes, which said No. 74. That was his place before Kyrie Irving passed him this season (Irving: 18,752). NBA Live counts everyone's totals from the site's all-time list, where Randolph is 75th and Booker was 76th. So NBA Live's "75th, into the top 75" was right, and the card was a place behind.
+
+**Now** (scripts/situations.js, beside the notes-vs-ours totals check)
+- Each notes milestone that passes a player in NBA history is checked against the list.
+- When players who passed him this season explain the difference (live on the list, below him at the start, above him now), the place shown is ours. The notes' number is kept as printed: "passing Zach Randolph (No. 75; the PHX notes say No. 74)". The Milestones page, the player page and the reasons ("passing #75") read the same field.
+- A difference the season doesn't explain is a different list, and it stays as printed (in records.json `checks.ranks`, and the build log). Tonight there were four, all triple-doubles:
+  - The Cavaliers', Lakers' and Kings' notes (and the NBA Guide) don't count Wilt Chamberlain. The Basketball-Reference lists you sent (11/12) count his 109, so Kidd is 7th on ours and 6th in the notes.
+  - The Kings' "Sabonis passing Harden for 4th" and "Simmons passing Green for 7th" look like active-player places. Our all-time places are 9th and 14th.
+
+**Checked:** `node tests/run.js` 1,064 passed (new: the card with and without a printed place, and the rule in the build). Today's build: 1 place corrected (Randolph), 4 left as printed.
+
+**Self-audit:** my first version replaced every place that differed. That would have "corrected" the Wilt and active-list ones too and flagged the notes as wrong when they weren't, so it now corrects only what this season's movement explains.
+
 ## 0.196.0 (2026-11-29): absences (player and team numbers), and Dejounte Murray's trade request as a checkpoint
 
 The user, 11/29, 11:33 PM: "another checkpoint in November 13 when Dejounte Murray requested a trade from the Pelicans. it'll be something to track until he's traded. in terms of injuries … players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant time. tracking player numbers and team numbers could be an angle."

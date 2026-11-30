@@ -60,7 +60,7 @@ function milestoneLines(watch, teams) {
       if (i.injury && /out/i.test(String(i.injury.status || i.injury))) continue;
       const label = i.label || i.stat;
       const what = i.kind === "pass"
-        ? `passing ${i.passing?.player ?? "the next player"}${i.passing?.rank ? ` (No. ${i.passing.rank})` : ""} ${SCOPE[i.scope] || ""}`.trim()
+        ? `passing ${i.passing?.player ?? "the next player"}${i.passing?.rank ? ` (No. ${i.passing.rank}${i.passing.printed != null && i.passing.printed !== i.passing.rank ? `; the ${i.passing.printedBy || "team's notes"} say No. ${i.passing.printed}` : ""})` : ""} ${SCOPE[i.scope] || ""}`.trim()
         : i.scope === "career" || i.scope === "season"
           ? `${Number(i.target).toLocaleString("en-US")} ${i.scope} ${label}`
           : `${Number(i.target).toLocaleString("en-US")} ${label} ${SCOPE[i.scope] || ""}`.trim();

@@ -427,6 +427,32 @@ for (const [tri, games] of Object.entries(perTeam)) {
           }
         }
       }
+      // 0.197.0 (the user, 11/29: "why the disconnect?"): a team's notes print the place of the player being passed as of
+      // when they were written. The Suns' said Zach Randolph was No. 74 when Kyrie Irving had already passed him (No. 75), so
+      // the site's card said "passing Zach Randolph (No. 74)" and NBA Live, counting everyone's totals, "for 75th". The place
+      // shown is now ours, from the same list NBA Live counts, and the notes' number is kept beside it as printed.
+      checks.ranks = { same: 0, differ: [] };
+      let rankFixed = 0;
+      for (const t of watch.teams || []) for (const i of t.items || []) {
+        if (i.kind !== "pass" || i.scope !== "nba" || !i.passing?.player || i.passing.rank == null || i.reached || i.stale) continue;
+        const row = (rec.boards[i.stat] || []).find((x) => strictKey(x.name) === strictKey(i.passing.player));
+        if (!row?.rank) continue;
+        if (row.rank === i.passing.rank) { checks.ranks.same++; continue; }
+        // Only a place the season has moved: players who passed him this season (live, below him at the start, above now)
+        // account for the difference. A different list is left as printed (the triple-double lists with and without Wilt
+        // Chamberlain's unofficial count; a notes line about active players read as all-time).
+        const movers = (rec.boards[i.stat] || []).filter((x) => x.live && x.base != null && x.base <= row.now && x.now > row.now).length;
+        const moved = row.rank > i.passing.rank && row.rank - i.passing.rank <= movers;
+        checks.ranks.differ.push({ player: i.player, passing: row.name, stat: i.stat, ours: row.rank, theirs: i.passing.rank, source: `${t.team} notes (${t.notesDate})`, shown: moved ? "ours" : "printed" });
+        if (!moved) continue;
+        i.passing.printed = i.passing.printed ?? i.passing.rank;
+        i.passing.rank = row.rank;
+        i.passing.printedBy = `${t.team} notes`;
+        if (Array.isArray(i.why)) i.why = i.why.map((w) => String(w).replace(`#${i.passing.printed})`, `#${row.rank})`));
+        rankFixed++;
+      }
+      if (rankFixed) { fs.writeFileSync(path.join(root, "docs", "data", "watch.json"), JSON.stringify(watch)); console.log(`records: ${rankFixed} notes place(s) moved since printed: ${checks.ranks.differ.filter((d) => d.shown === "ours").map((d) => `${d.passing} No. ${d.ours} (${d.source}: ${d.theirs})`).join("; ")}`); }
+      if (checks.ranks.differ.some((d) => d.shown === "printed")) console.log(`records: notes places on a different list, left as printed: ${checks.ranks.differ.filter((d) => d.shown === "printed").map((d) => `${d.passing} ours No. ${d.ours}, ${d.source} No. ${d.theirs}`).join("; ")}`);
     } catch { /* no watch list yet */ }
     // 0.142: the points list to its floor (about 120 ranked names), for the top-100 lines and NBA Live's tier cards; the rest 40.
     const boards = Object.fromEntries(Object.entries(rec.boards).map(([stat, rows]) => [stat, rows.slice(0, stat === "pts" ? Math.max(40, rows.filter((r) => r.rank).length) : 40).map(({ name, team, live, now, base, rank, preRank }) => ({ name, team, live, now, base, rank: rank ?? null, preRank: preRank ?? null }))]));

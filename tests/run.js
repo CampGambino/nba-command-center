@@ -7309,6 +7309,18 @@ await bridgeChecks(ok, root);
   ok(/absenceData\(\{ rows, names: NAMES, reports, careers/.test(sj) && /"absences\.json"\)/.test(sj) && /id="absences"/.test(th), "absences (0.196.0): built nightly from the stored injury reports into docs/data/absences.json and the Streaks page");
 }
 
+// ---------- 0.197.0: a notes place checked against the list ----------
+{
+  const { tonightCandidates } = await import("../src/anticipate/tonight.js");
+  const item = (passing) => ({ player: "Devin Booker", kind: "pass", scope: "nba", stat: "pts", label: "points", target: 18579, current: 18568, need: 11, passing, importance: 65, publishable: true, pTonight: 0.88 });
+  const run = (passing) => { const c = tonightCandidates({ watch: { today: "2026-11-29", games: [{ id: "1", awayTri: "PHX", homeTri: "UTA" }], teams: [{ team: "PHX", items: [item(passing)] }] }, prep: { lines: [] } }); return (Array.isArray(c) ? c : c.all).find((l) => l.kind === "milestone")?.text; };
+  const fixed = run({ player: "Zach Randolph", rank: 75, printed: 74, printedBy: "PHX notes" }), same = run({ player: "Zach Randolph", rank: 75 });
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(fixed === "Devin Booker: 11 points from passing Zach Randolph (No. 75; the PHX notes say No. 74) in NBA history (88% tonight)" && same === "Devin Booker: 11 points from passing Zach Randolph (No. 75) in NBA history (88% tonight)"
+    && /if \(row\.rank === i\.passing\.rank\) \{ checks\.ranks\.same\+\+; continue; \}/.test(sj) && /const moved = row\.rank > i\.passing\.rank && row\.rank - i\.passing\.rank <= movers;/.test(sj) && /if \(!moved\) continue;/.test(sj) && /i\.passing\.printed = i\.passing\.printed \?\? i\.passing\.rank;\n\s+i\.passing\.rank = row\.rank;/.test(sj),
+    "milestones (0.197.0; the user, 11/29: \"why the disconnect?\"): a notes place (the Suns' Randolph No. 74) is checked against the list NBA Live counts (No. 75, Kyrie Irving past him); ours is shown, the printed one flagged, when players passing him this season explain it (a different list, like Wilt's triple-doubles, is left as printed)", JSON.stringify([fixed, same]));
+}
+
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
