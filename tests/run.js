@@ -7599,8 +7599,8 @@ await bridgeChecks(ok, root);
   const au = fs.existsSync(path.join(root, "tools", "audit-notes.mjs"));
   ok(au, "notes audit (0.204.0; \"you are required to run a full audit after every iteration\"): tools/audit-notes.mjs re-checks every kept line", "");
   const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
-  ok(/id="ptabs"/.test(ix) && /data-tab="players"/.test(ix) && /data-tab="teams"/.test(ix) && !/id="seenBox"/.test(ix) && /id="rankedT"/.test(ix),
-    "front page (0.204.0): tabs for Tonight, Players, Teams, Game by game, Team notes and Milestones; \"Did we see it coming?\" no longer shown", "");
+  ok(/id="ptabs"/.test(ix) && /data-tab="players"/.test(ix) && /data-tab="teams"/.test(ix) && !/id="seenBox"/.test(ix) && /id="rankedT"/.test(ix) && !/section\.pt \{ display: none/.test(ix),
+    "front page (0.204.0, 0.204.1; \"where did the rest of the notes go? … why remove everything else?\"): every part stays on the page, players and teams in their own lists, a bar to jump between parts; only \"Did we see it coming?\" is gone", "");
   // the menu keeps every entry the user has had (0.202.0 dropped five without anyone noticing)
   const navS = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
   const need = ["Tonight's games and the Spotlight", "Players, ranked", "Teams, ranked", "Storylines by game", "Matchups tonight", "History in tonight's notes", "Milestones: likely tonight, coming up", "Teams: team streaks", "Teams: streak watch",

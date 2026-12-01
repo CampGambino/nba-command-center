@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.204.1 (2026-12-01): the whole front page back
+
+The user, 12/1, 12:45 AM, of the front page after 0.204.0: "where did the rest of the notes go? I asked that the did we see it coming not be displayed. why remove everything else?"
+
+- 0.204.0 put each part of the front page in a tab and showed one at a time, so the notes, storylines, matchups and milestones looked gone. Every part is on the page again, in one scroll: the Spotlight, Players (ranked), Teams (ranked) and the matchups, the briefing fold, the storylines by game, the history in tonight's notes, the milestones.
+- The bar under tonight's games stays as jump links: it scrolls to a part and marks the one on screen. Old links (./#matchups, ./#history, ./#likely) land on their headings.
+- Only "Did we see it coming?" stays off the page, as asked.
+
+**Checked:** tests 1,118 passed; headless: every section shows on load, the bar's links and old heading links scroll to their parts, no page errors.
+
+**Self-audit:** I took "partition … into their tabs" as hiding the rest, which you hadn't asked for. Players and teams are still split into their own lists, but nothing is hidden behind a tab now.
+
 ## 0.204.0 (2026-11-30): every notes line checked against the player it's credited to, a front page in tabs, NBA Live cards only when near
 
 The user, 11/30, 9:27 PM, with eleven screenshots: Mike Conley's "2 TO GO" repeating NBA Live's own 2,000-3PM card, and Kyrie Irving's "7 TO GO" up from the second quarter ("closer to 3 should produce the alert"); the Burries line ("shouldn't you be able to check based on the game notes which note belongs to the player? it's on the burries page"); dated feats that are past; Zion's career mark ("past season info like this doesn't need to be brought up during the season"); the tabs lost in 0.202.0 ("unacceptable behavior. you are required to run a full audit after every iteration … partition player and team stats into their tabs … the front page, which for now is flooded with text"); "Did we see it coming?" ("does this need to be displayed at all?"); Sharpe 6th and 5th; Queta's "(not this season)" lines; the Wizards' teenager line credited to Trae Young ("What happened to the rule earlier that was suppose to catch this infractions? how many more notes are inaccurate?"); last night's lines; the All teams table paged.

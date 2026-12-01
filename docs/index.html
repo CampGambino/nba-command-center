@@ -155,8 +155,9 @@
   .ptabs a { flex: none; font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); text-decoration: none; white-space: nowrap; }
   .ptabs a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .ptabs a .n { font-size: 11px; opacity: .8; margin-left: 4px; }
-  section.pt { display: none; }
-  section.pt.on { display: block; }
+  /* 0.204.1 (the user, 12/1: "where did the rest of the notes go? … why remove everything else?"): every part stays on the
+     page; the bar jumps to a part and marks the one in view. */
+  section.pt, section.pt h2 { scroll-margin-top: 58px; }
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
@@ -181,7 +182,7 @@
     <a href="#milestones" data-t="milestones">Milestones</a>
   </nav>
 
-  <section class="pt" data-tab="top">
+  <section class="pt" data-tab="top" id="top">
   <section id="spot" aria-labelledby="h-spot">
   <div class="sp-head"><h2 id="h-spot">Spotlight <span class="sp-n" id="spN"></span></h2><p class="key" id="spKey">The night's top lines: at most 2 a player, a fair share for each game and one of each kind of streak. Pick a group or a game to see every line that clears the bar.</p></div>
   <div class="chips" id="spChips" role="group" aria-label="Filter"></div>
@@ -796,21 +797,23 @@ main();
 <script>
 // 0.189.0: a link to the briefing (the Index's "The briefing", "Did we see it coming?") opens its fold
 { const open = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); const f = t && t.closest("details"); if (f) { f.open = true; t.scrollIntoView(); } }; addEventListener("hashchange", open); addEventListener("load", open); }
-// 0.204.0: the page's tabs. "#players" opens a tab; any heading's id (#stream, #matchups, #history, #likely) opens the tab it
-// is in and scrolls to it; nothing (or an id not on the page) is Tonight.
+// 0.204.1: the bar's links jump to their part of the page (all of it is shown; 0.204.0 hid all but one part, which the
+// user read as everything else gone). "#players" goes to the Players list; a heading's id (#matchups, #history) to the
+// heading; the bar marks the part on screen.
 {
-  const tabs = [...document.querySelectorAll("#ptabs a")].map((a) => a.dataset.t);
-  const show = () => {
+  const secs = [...document.querySelectorAll("section.pt")];
+  const go = () => {
     const h = location.hash.slice(1).split("&")[0];
-    let t = tabs.includes(h) ? h : null;
-    const el = !t && h ? document.getElementById(h) : null, sec = el?.closest("section.pt");
-    if (sec) t = sec.dataset.tab;
-    if (!t) t = "top";
-    document.querySelectorAll("section.pt").forEach((x) => x.classList.toggle("on", x.dataset.tab === t));
-    document.querySelectorAll("#ptabs a").forEach((a) => a.classList.toggle("on", a.dataset.t === t));
-    if (sec) setTimeout(() => el.scrollIntoView(), 0);
+    if (!h || h === "top") return;
+    const el = secs.find((x) => x.dataset.tab === h) || document.getElementById(h);
+    if (el && el.closest("section.pt")) setTimeout(() => el.scrollIntoView(), 0);
   };
-  addEventListener("hashchange", show); show();
+  const mark = () => {
+    let cur = "top";
+    for (const x of secs) if (x.getBoundingClientRect().top < 120) cur = x.dataset.tab;
+    document.querySelectorAll("#ptabs a").forEach((a) => a.classList.toggle("on", a.dataset.t === cur));
+  };
+  addEventListener("hashchange", go); addEventListener("load", go); addEventListener("scroll", mark, { passive: true }); mark();
 }
 </script>
 </body>
