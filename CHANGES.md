@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.206.2 (2026-12-01): filters off, a Stands out box on every part, reversals in any team stat
+
+The user, 12/1, 2:10 PM: the filter bars ("excessive and space consuming. get rid of them"); "now that most table have their own page, they should have a summary chart above with the standouts"; the 30-point-scorer check ("this is too narrow. the moment has passed already. I need wider parameters for a team doing or not doing something, then immediately reversing course. nothing will be spotted because every team has allowed a 30-point scorer").
+
+- **Filters:** gone (docs/site/tables.js back to sorting and pages only).
+- **Stands out** above the table on the parts that had none: shifts (the least likely by chance), against one team (the longest runs), straight starts (the longest), absences (the most games missed), more trackers (the least likely by chance). Read from the table as drawn, so a change of tracker or a sort redraws it. Hot and cold, active streaks, splits and checkpoints already had theirs; streak watch and odd lines are lists already.
+- **Reversals** (src/situations/gaps.js, replacing the 30-point-scorer check): every team, each game, yes or no for points scored and allowed (95-135), threes made and allowed, rebounds for and against, turnovers committed and forced, free throws taken and allowed, assists, its own 25-40-point scorer and the one it allowed, a win, a win or loss by 10+. A reversal is a run of one answer (4+ games, 1 in 20 or rarer league-wide) right before the other in its latest 2-5 games (1 in 4 or rarer). Longer than 5 is a new normal, not a turn. Two a team at most, tonight's teams. Tonight: 18 lines, among them "The Knicks made 12+ threes in 15 straight games, then made fewer than 12 threes in each of their last 2" and "The 76ers took 22+ free throws in 12 straight games, then took fewer than 22 free throws in each of their last 3".
+
+**Checked:** tests 1,144 passed; pages OK; site audit 14 known outside-source findings; headless: each part opened from the menu shows its Stands out box and no filter bars, the whole page shows all 13 parts, no page errors.
+
+**Self-audit:** the new boxes were added after the one-part view had sorted the page into parts, so the against-one-team box showed on every part; the view now re-reads its parts when the page adds something.
+
 ## 0.206.1 (2026-12-01): the gaps closed, two pattern checks, filters on every table, one Storylines part at a time
 
 The user, 12/1, 1:24 PM: the list of gaps from 0.206.0 ("were these rectified? does the system check for a team without two straight wins or that hasn't lost two in a row?"); the build-check banner about Alex Karaban ("error"); the Storylines menu ("give each stat that isn't relatable to the others its own page"); the League row's 3.6347305389221556 games; the different-city table ("I don't think this matters anymore"); "are filters allowed on these tables"; "Are patterns observed, like if the Celtics didn't allow a player to score 30 points then allowed it in consecutive games? or if Dylan Harper sets his career high three times this season and does it against the same opponent each time?"

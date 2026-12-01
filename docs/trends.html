@@ -268,20 +268,60 @@
 <footer id="foot"></footer>
 <style>.solo-off { display: none !important; }</style>
 <script>
+// 0.206.2 (the user, 12/1: "now that most table have their own page, they should have a summary chart above with the
+// standouts"): the parts that had no Stands out box (shifts, against one team, straight starts, absences, more trackers) get
+// one above their table, read from the table as drawn: five rows, picked the way each part ranks (the least likely by chance,
+// the longest run, the most games missed), redrawn when the table changes (a filter, a date, a sort).
+(function () {
+  const num = (s) => { const m = String(s || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
+  const chance = (s) => { const m = String(s || "").replace(/,/g, "").match(/1 in (\d+)/); return m ? +m[1] + (/under/.test(s) ? 1 : 0) : 0; };
+  const t = (c) => (c?.textContent || "").trim();
+  const team = (c) => t(c).replace(/\s*tonight$/, "");
+  const e = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const CFG = {
+    htab: { lab: "Stands out: the least likely by chance", rank: (r) => chance(t(r[10])),
+      say: (r) => `<b>${e(t(r[0]))}</b> (${e(team(r[1]))}): ${e(t(r[2]))} ${e(t(r[3]))} over his last ${e(t(r[4]))} games (since ${e(t(r[5]))}), from ${e(t(r[6]))} before` },
+    vtab: { lab: "Stands out: the longest runs", rank: (r) => num(t(r[3])),
+      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[3]).toLowerCase())} straight against ${e(t(r[2]))} with him playing (since ${e(t(r[4]))})` },
+    sttab: { lab: "Stands out: the longest", rank: (r) => num(t(r[3])),
+      say: (r) => `<b>${e(t(r[1]))}</b> (${e(t(r[2]))}): ${e(t(r[3]))} straight starts since ${e(t(r[4]))}` },
+    abtab: { lab: "Stands out: the most games missed", rank: (r) => num(t(r[3])),
+      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): missed ${e(t(r[3]))}; the team is ${e(t(r[4]))} with him, ${e(t(r[5]))} without` },
+    cotab: { lab: "Stands out: the least likely by chance", rank: (r) => chance(t(r[6])),
+      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[2]))} ${/all season/.test(t(r[3])) ? `in all ${num(t(r[3]))} of his games this season` : `in ${e(t(r[3]))} straight games`} (${e(t(r[4]))} minutes)` },
+  };
+  function draw(id) {
+    const tab = document.getElementById(id), c = CFG[id]; if (!tab) return;
+    const anchor = tab.closest(".scroll") || tab;
+    let box = anchor.previousElementSibling?.classList?.contains("autostand") ? anchor.previousElementSibling : null;
+    const rows = [...tab.querySelectorAll("tr")].filter((r) => !r.querySelector("th") && r.children.length > 3).map((r) => [...r.children]);
+    const top = rows.map((r) => [c.rank(r), r]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 5);
+    if (!box) { box = document.createElement("div"); box.className = "autostand"; anchor.before(box); }
+    const html = top.length ? `<div class="stand"><b class="lab">${c.lab}</b><ul>${top.map(([, r]) => `<li>${c.say(r)}</li>`).join("")}</ul></div>` : "";
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+  const start = () => { for (const id of Object.keys(CFG)) { const tab = document.getElementById(id); if (!tab) continue; draw(id); new MutationObserver(() => draw(id)).observe(tab, { childList: true, subtree: true }); } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+<script>
 // 0.206.1 (the user, 12/1, of the Storylines menu: "give each stat that isn't relatable to the others its own page rather
 // than scrolling on the same page … straight starts doesn't really align with anything else"): opened from the menu (a
 // link to one part, trends.html#starts), the page shows that part alone; "Every part" brings the whole page back.
 (function () {
   const main = document.querySelector("main"); if (!main) return;
-  const groups = []; let cur = null;
-  for (const el of [...main.children]) {
-    if (el.tagName === "H2" && el.id) { cur = { id: el.id, title: el.textContent, els: [] }; groups.push(cur); }
-    if (cur) cur.els.push(el);
-  }
+  // the parts are read again on every change of the page's own top level (a Stands out box added above a table joins its part)
+  let groups = [];
+  const regroup = () => { groups = []; let cur = null;
+    for (const el of [...main.children]) {
+      if (el.tagName === "H2" && el.id) { cur = { id: el.id, title: el.textContent, els: [] }; groups.push(cur); }
+      if (cur) cur.els.push(el);
+    } };
   const bar = document.createElement("div");
   bar.className = "key"; bar.id = "solobar"; bar.style.margin = "4px 0 12px";
   const sub = document.getElementById("sub"); (sub || main.firstElementChild).after(bar);
-  function show() {
+  function show(top = true) {
+    regroup();
     const id = decodeURIComponent(location.hash.slice(1));
     const target = id && document.getElementById(id);
     const g = target ? groups.find((x) => x.els.some((e) => e === target || e.contains(target))) : null;
@@ -290,9 +330,10 @@
     bar.innerHTML = g ? `Showing <b>${g.title.replace(/[<&]/g, "")}</b> on its own. <a href="#" id="soloall">Every part of this page</a>`
       : `Every part of this page. Pick one in the Storylines menu to see it on its own.`;
     const all = document.getElementById("soloall"); if (all) all.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search); show(); window.scrollTo(0, 0); };
-    if (g) window.scrollTo(0, 0);
+    if (g && top) window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", show);
+  window.addEventListener("hashchange", () => show());
+  new MutationObserver(() => show(false)).observe(main, { childList: true });
   show();
 })();
 </script>

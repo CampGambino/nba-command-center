@@ -10,8 +10,8 @@
  *   seasonTies     last night: a player who tied his season high (8+ games, above a floor)
  *   closeGames     tonight: both teams' records in close games, when they sit far apart
  *   networkRecord  tonight's national game: a team winless or unbeaten on tonight's network (3+ games)
- *   allowedFlips   a team that went GAP.drought+ games without allowing a 30-point (40-point) scorer, then allowed one in
- *                  each of its last 2+ (and the other way round: its own scorers)
+ *   reversals      a team that did (or didn't do) something in a run of games, then the opposite in each of its latest
+ *                  games: points, threes, rebounds, turnovers, free throws, assists, its scorers and the ones it allowed
  *   sameOpponent   a player who set or tied a career high two or more times this season against the same team
  *
  * rows: season results (pl = { id: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, …] },
@@ -150,24 +150,76 @@ export function networkRecord({ national, today } = {}) {
   return out.filter((l) => !seen.has(l.team) && seen.add(l.team));
 }
 
-/** A team's games with a 30-point (40-point) scorer, allowed or its own: a long run without, then one in each of its last 2+. */
-export function allowedFlips({ rows, names = {}, slate = [] } = {}) {
-  const T = teamGames(rows), out = [], playing = new Set((slate || []).flatMap((g) => [g.home, g.away]));
+/**
+ * Reversals (0.206.2; the user, 12/1, of the 30-point-scorer check: "this is too narrow. the moment has passed already. I
+ * need wider parameters for a team doing or not doing something, then immediately reversing course. nothing will be spotted
+ * because every team has allowed a 30-point scorer"). For every team, a yes/no each game for many things it does or allows,
+ * each at every round mark: points scored and allowed (95-135), threes made and allowed, rebounds and rebounds allowed,
+ * turnovers committed and forced, free throws taken and allowed, assists, a 30-point (or 25-point) scorer of its own or
+ * allowed, a win, a win or loss by 10+. A reversal is a run of one answer (GAP.runMin+ games) right before a run of the other
+ * in its latest games (GAP.flipRun to REV.flipMax: longer is a new normal). It counts when the earlier run was unlikely league-wide (1 in GAP.runOdds or rarer: a
+ * share q of team games gives q^n) and the turn itself was too (the new answer at league share p, p^k, 1 in GAP.flipOdds).
+ * Each team's strongest (by how unlikely both runs were) in each family, the best GAP.perTeam of those.
+ */
+export const REV = { runMin: 4, runOdds: 20, flipOdds: 4, perTeam: 2, flipMax: 5 };   // flipMax: a turn longer than that is a new normal, not a turn
+function revEvents() {
+  const ev = [];
+  const marks = (from, to, step) => { const out = []; for (let m = from; m <= to; m += step) out.push(m); return out; };
+  const add = (fam, list, f, on, off) => { for (const m of list) ev.push({ fam, m, f: (x) => f(x, m), on: on(m), off: off(m) }); };
+  const box = (x, own, i) => { const b = own ? x.b : x.ob; return Array.isArray(b) && Number.isFinite(b[i]) ? b[i] : null; };
+  add("pts", marks(95, 135, 5), (x, m) => x.pf >= m, (m) => `scored ${m}+`, (m) => `scored under ${m}`);
+  add("opp", marks(95, 135, 5), (x, m) => x.pa >= m, (m) => `allowed ${m}+`, (m) => `held opponents under ${m}`);
+  add("fg3", marks(8, 22, 1), (x, m) => { const v = box(x, true, 2); return v == null ? null : v >= m; }, (m) => `made ${m}+ threes`, (m) => `made fewer than ${m} threes`);
+  add("ofg3", marks(8, 22, 1), (x, m) => { const v = box(x, false, 2); return v == null ? null : v >= m; }, (m) => `allowed ${m}+ threes`, (m) => `held opponents under ${m} threes`);
+  add("reb", marks(36, 56, 2), (x, m) => { const a = box(x, true, 6), b = box(x, true, 7); return a == null || b == null ? null : a + b >= m; }, (m) => `grabbed ${m}+ rebounds`, (m) => `grabbed fewer than ${m} rebounds`);
+  add("oreb", marks(36, 56, 2), (x, m) => { const a = box(x, false, 6), b = box(x, false, 7); return a == null || b == null ? null : a + b >= m; }, (m) => `gave up ${m}+ rebounds`, (m) => `held opponents under ${m} rebounds`);
+  add("tov", marks(10, 22, 1), (x, m) => { const v = box(x, true, 11); return v == null ? null : v >= m; }, (m) => `committed ${m}+ turnovers`, (m) => `committed fewer than ${m} turnovers`);
+  add("otov", marks(10, 22, 1), (x, m) => { const v = box(x, false, 11); return v == null ? null : v >= m; }, (m) => `forced ${m}+ turnovers`, (m) => `forced fewer than ${m} turnovers`);
+  add("fta", marks(14, 34, 2), (x, m) => { const v = box(x, true, 5); return v == null ? null : v >= m; }, (m) => `took ${m}+ free throws`, (m) => `took fewer than ${m} free throws`);
+  add("ofta", marks(14, 34, 2), (x, m) => { const v = box(x, false, 5); return v == null ? null : v >= m; }, (m) => `allowed ${m}+ free throws`, (m) => `held opponents under ${m} free throws`);
+  add("ast", marks(20, 34, 1), (x, m) => { const v = box(x, true, 8); return v == null ? null : v >= m; }, (m) => `had ${m}+ assists`, (m) => `had fewer than ${m} assists`);
+  add("scorer", [25, 30, 35, 40], (x, m) => (x.pl ? x.top >= m : null), (m) => `had a ${m}-point scorer`, (m) => `went without a ${m}-point scorer`);
+  add("oscorer", [25, 30, 35, 40], (x, m) => (x.pl ? x.otop >= m : null), (m) => `allowed a ${m}-point scorer`, (m) => `went without allowing a ${m}-point scorer`);
+  add("win", [0], (x) => x.win, () => "won", () => "lost");
+  add("big", [10, 15, 20], (x, m) => x.pf - x.pa >= m, (m) => `won by ${m}+`, (m) => `didn't win by ${m}+`);
+  add("bigl", [10, 15, 20], (x, m) => x.pa - x.pf >= m, (m) => `lost by ${m}+`, (m) => `didn't lose by ${m}+`);
+  return ev;
+}
+export function reversals({ rows, slate = [] } = {}) {
+  const playing = new Set((slate || []).flatMap((g) => [g.home, g.away])), T = {};
+  for (const g of sorted(rows)) for (const me of ["h", "a"]) {
+    const t = me === "h" ? g.h : g.a, side = me === "h" ? 0 : 1;
+    const pts = (own) => Object.values(g.pl || {}).filter((r) => (own ? r[0] === side : r[0] !== side)).map((r) => r[3] || 0);
+    (T[t] ??= []).push({ d: g.d, opp: me === "h" ? g.a : g.h, pf: me === "h" ? g.hs : g.as, pa: me === "h" ? g.as : g.hs, win: me === "h" ? g.hs > g.as : g.as > g.hs,
+      b: me === "h" ? g.hb : g.ab, ob: me === "h" ? g.ab : g.hb, pl: !!g.pl, top: Math.max(0, ...pts(true)), otop: Math.max(0, ...pts(false)) });
+  }
+  const EV = revEvents(), share = new Map();
+  for (const e of EV) { let y = 0, n = 0; for (const gs of Object.values(T)) for (const x of gs) { const v = e.f(x); if (v == null) continue; n++; if (v) y++; } share.set(e, n ? y / n : null); }
+  const out = [];
   for (const [t, gs] of Object.entries(T)) {
-    if (!playing.has(t)) continue;
-    for (const mark of [40, 30]) for (const own of [false, true]) {
-      const who = (x) => Object.entries(x.g.pl || {}).filter(([, r]) => (own ? r[0] === x.side : r[0] !== x.side) && r[3] >= mark).map(([id, r]) => `${names[id] || id} ${r[3]}`);
-      const hits = gs.map((x) => who(x));
-      let k = 0; while (k < hits.length && hits[hits.length - 1 - k].length) k++;
-      if (k < GAP.flipRun) continue;
-      let d = 0; while (k + d < hits.length && !hits[hits.length - 1 - k - d].length) d++;
-      if (d < GAP.drought) continue;
-      const recent = hits.slice(-k).flat();
-      out.push({ kind: "turn", team: t, player: null, key: `flip|${t}|${own ? "own" : "allowed"}|${mark}`,
-        text: own ? `The ${nick(t)} went ${d} games without a ${mark}-point scorer, then had one in each of their last ${k} (${recent.join(", ")})`
-          : `The ${nick(t)} went ${d} games without allowing a ${mark}-point scorer, then allowed one in each of their last ${k} (${recent.join(", ")})`,
-        score: Math.round((2.9 + Math.min(0.6, (d - GAP.drought) / 10) + (mark === 40 ? 0.3 : 0) + Math.min(0.3, (k - 2) * 0.15)) * 100) / 100 });
-      break;   // the bigger mark speaks for the team's side
+    if (!playing.has(t) || gs.length < GAP.minGames) continue;
+    const best = {};
+    for (const e of EV) {
+      const p = share.get(e); if (p == null || p <= 0 || p >= 1) continue;
+      const v = gs.map((x) => e.f(x));
+      if (v[v.length - 1] == null) continue;
+      const now = v[v.length - 1];
+      let k = 0; while (k < v.length && v[v.length - 1 - k] === now) k++;
+      let d = 0; while (k + d < v.length && v[v.length - 1 - k - d] === !now) d++;
+      if (k < GAP.flipRun || k > REV.flipMax || d < REV.runMin) continue;
+      const qBefore = now ? 1 - p : p, qNow = now ? p : 1 - p;
+      const before = -d * Math.log10(qBefore), turn = -k * Math.log10(qNow);
+      if (before < Math.log10(REV.runOdds) || turn < Math.log10(REV.flipOdds)) continue;
+      const sc = before + turn;
+      if (!best[e.fam] || sc > best[e.fam].sc) best[e.fam] = { e, d, k, now, sc, from: gs[gs.length - k].d };
+    }
+    const picks = Object.values(best).sort((a, b) => b.sc - a.sc).slice(0, REV.perTeam);
+    for (const { e, d, k, now, sc } of picks) {
+      const was = now ? e.off : e.on, is = now ? e.on : e.off;
+      const text = e.fam === "win" ? `The ${nick(t)} ${now ? "lost" : "won"} ${d} straight, then ${now ? "won" : "lost"} their last ${k}`
+        : `The ${nick(t)} ${was} in ${d} straight games, then ${is} in each of their last ${k}`;
+      out.push({ kind: "turn", team: t, player: null, key: `rev|${t}|${e.fam}|${e.m}|${now ? 1 : 0}`, text,
+        score: Math.round((2.8 + Math.min(1, (sc - Math.log10(REV.runOdds * REV.flipOdds)) / 3)) * 100) / 100 });
     }
   }
   return out;

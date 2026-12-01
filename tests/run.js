@@ -7735,9 +7735,16 @@ await bridgeChecks(ok, root);
   const nr = G.noRuns({ rows, slate: [{ away: "BKN", home: "NYK" }] });
   ok(nr.some((l) => /^The Nets haven't won two straight games this season \(7-7\)/.test(l.text)) && nr.some((l) => /^The Nets haven't lost two straight/.test(l.text)),
     "gaps (0.206.1; \"does the system check for a team without two straight wins or that hasn't lost two in a row?\"): yes, every team with 10+ games", nr.map((l) => l.text).join(" / "));
-  const fl = G.allowedFlips({ rows, names: { s1: "Celtic Scorer" }, slate: [{ away: "BKN", home: "NYK" }] });
-  ok(fl.some((l) => /^The Nets went 12 games without allowing a 30-point scorer, then allowed one in each of their last 2 \(Celtic Scorer 33, Celtic Scorer 33\)$/.test(l.text)),
-    "patterns (0.206.1; \"if the Celtics didn't allow a player to score 30 points then allowed it in consecutive games\"): a long run without, then one in each of the last 2+", fl.map((l) => l.text).join(" / "));
+  // reversals: half the league's games reach 115; the Celtics scored 120 in 8 straight, then 100 in their last 2
+  const rv = [];
+  for (let i = 1; i <= 10; i++) {
+    const d = `2026-11-${String(i).padStart(2, "0")}`;
+    rv.push({ d, h: "BOS", a: "MIA", hs: i <= 8 ? 120 : 100, as: i % 2 ? 120 : 100 });
+    rv.push({ d, h: "NYK", a: "ORL", hs: i % 2 ? 100 : 120, as: i % 2 ? 120 : 100 });
+  }
+  const fl = G.reversals({ rows: rv, slate: [{ away: "BOS", home: "NYK" }] });
+  ok(fl.some((l) => /^The Celtics scored 1\d\d\+ in 8 straight games, then scored under 1\d\d in each of their last 2$/.test(l.text)),
+    "patterns (0.206.2; \"I need wider parameters for a team doing or not doing something, then immediately reversing course\"): a run of one answer in any of many team stats and marks, then the other in its latest games", fl.map((l) => l.text).join(" / "));
   const qm = G.quarterMarks({ rows });
   ok(qm.some((l) => /^The Spurs allowed 43 in the 1st quarter vs MIL, the most they've allowed in a quarter this season \(previous most: 28\)$/.test(l.text)),
     "gaps (0.206.1, the Bucks' 43-point 1st quarter against the Spurs): last night's quarter that set a team's season mark, scored or allowed", qm.map((l) => l.text).join(" / "));
@@ -7751,8 +7758,8 @@ await bridgeChecks(ok, root);
   ok(so.some((l) => /^Dylan Harper has set or tied his career high in points 2 times this season, every time against DAL \(28 on 11\/2, 31 on 11\/20\); they meet tonight$/.test(l.text)),
     "patterns (0.206.1; \"if Dylan Harper sets his career high three times this season and does it against the same opponent each time\"): career highs against one team", so.map((l) => l.text).join(" / "));
   const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
-  ok(/classList\.toggle\("solo-off"/.test(tr) && /function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav),
-    "pages (0.206.1): a Storylines menu link opens its part alone; every long table has a filter; the different-city table is off the page and the menu", "");
+  ok(/classList\.toggle\("solo-off"/.test(tr) && !/function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav) && /htab: \{ lab: "Stands out/.test(tr),
+    "pages (0.206.1, 0.206.2): a Storylines menu link opens its part alone, with a Stands out box above its table; the filter bars are gone (\"excessive and space consuming\"); the different-city table is off the page and the menu", "");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

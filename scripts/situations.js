@@ -839,12 +839,12 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const GP = await import("../src/situations/gaps.js");
       let national = null; try { national = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "national.json"), "utf8")); } catch { national = null; }
       const seasonStart = rows.reduce((m, g) => (g.d && g.d < m ? g.d : m), "9999");
-      const gapT = [...GP.noRuns({ rows, slate }), ...GP.longWindow({ rows, slate }), ...GP.allowedFlips({ rows, names: NAMES, slate }),
+      const gapT = [...GP.noRuns({ rows, slate }), ...GP.longWindow({ rows, slate }), ...GP.reversals({ rows, slate }),
         ...GP.sameOpponent({ rows, names: NAMES, career: logsFull, seasonStart, slate, teamOf }).map((l) => ({ ...l, kind: "find" })), ...GP.networkRecord({ national, today })];
       const gapL = [...GP.quarterMarks({ rows }), ...GP.seasonTies({ rows, names: NAMES, teamOf })];
       prep.lines.push(...tonightB, ...gapT);
       lastNight = [...lastNight, ...lastB, ...gapL].sort((a, b) => b.score - a.score);
-      console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, scorer droughts that ended, career highs against one team, network records), ${gapL.length} of last night's (quarter marks, season-high ties)`);
+      console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, reversals, career highs against one team, network records), ${gapL.length} of last night's (quarter marks, season-high ties)`);
       fs.writeFileSync(path.join(root, "docs", "data", "tables.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, tables }));
       console.log(`boards: ${tonightB.length} lines for tonight (leaders, team counts, home/road streaks), ${lastB.length} of last night's counts; ${Object.keys(tables).length} tables`);
     } catch (e) { prep.errors.push(`boards: ${e.message}`); console.error(`boards not written: ${e.message}`); }
