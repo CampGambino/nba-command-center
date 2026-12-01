@@ -14,6 +14,7 @@
  * players). The logs hold only current players, so every count from them says "since 2016-17" and is among current players.
  */
 import { md } from "../text.js";
+import { seasonTotalLines } from "../records/seasontotals.js";
 const STATS = ["min", "pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "tov"];
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? (100 * m) / a : null);
@@ -715,7 +716,7 @@ export function prominence(pg, names) {
 
 /** All of it, for scripts/situations.js -> docs/data/prep.json. */
 export function prepLines(args) {
-  const parts = [["season", seasonLines], ["absence", absenceLines], ["run", runLines], ["streak", streakLines], ["broken", brokenLines], ["tbroken", teamEndedLines], ["nbroken", notesEndedLines], ["vsopp", vsOppLines], ["pace", paceLines], ["own", ownStartLines], ["already", alreadyLines], ["slump", slumpLines]];
+  const parts = [["season", seasonLines], ["absence", absenceLines], ["run", runLines], ["streak", streakLines], ["broken", brokenLines], ["tbroken", teamEndedLines], ["nbroken", notesEndedLines], ["vsopp", vsOppLines], ["pace", paceLines], ["own", ownStartLines], ["already", alreadyLines], ["slump", slumpLines], ["totals", seasonTotalLines]];
   const lines = [], errors = [];
   for (const [k, f] of parts) { try { lines.push(...f(args)); } catch (e) { errors.push(`${k}: ${e.message}`); } }
   // A run the box-score finder already said ended (brokenLines) isn't said again from the notes.

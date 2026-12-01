@@ -297,11 +297,17 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
       // 0.72.4: an outside confirmation (src/data/verified-totals.json: Basketball Reference pages the user checked)
       // settles it while one of the two totals still equals its value. The user, 11/15: Anthony Davis, notes 8,751
       // rebounds, ESPN 8,752, Basketball Reference 8,752 before the game: the notes are one short, no count check needed.
-      const v = (verified?.rows || []).find((r) => r.stat === m.stat && r.scope === scope && (scope !== "franchise" || !r.team || r.team === team)
-        && (nameKey(r.player) === nameKey(player.name) || nameKey(r.player) === nameKey(m.player)));
+      // 0.203.0 (the user, 11/30, of Anthony Davis's rebounds, notes 8,808, ESPN 8,809: "this continues to appear.
+      // basketball reference has 8809"): every confirmation for the player and stat is looked at, not just the first one
+      // in the file (his 11/14 row, 8,752, was found every night and never equalled ESPN's total again). A confirmation
+      // that also wrote down the notes' number on that day settles later nights while the notes are off by the same amount.
+      const vs = (verified?.rows || []).filter((r) => r.stat === m.stat && r.scope === scope && (scope !== "franchise" || !r.team || r.team === team)
+        && (nameKey(r.player) === nameKey(player.name) || nameKey(r.player) === nameKey(m.player))).sort((a, b) => String(b.asOf).localeCompare(String(a.asOf)));
+      const v = vs.find((r) => r.value === espnValue) || (vs[0]?.notes != null && espnValue - t.current === vs[0].value - vs[0].notes ? { ...vs[0], value: espnValue, sameGap: true } : null);
+      const vNotes = vs.find((r) => r.value === t.current);
       if (v && v.value === espnValue) {
         t.settled = { value: v.value, asOf: v.asOf, by: "Basketball Reference", notes: t.current };
-        t.notes.push(`the notes say ${t.current}; ESPN and Basketball Reference (through ${v.asOf}) say ${espnValue}`);
+        t.notes.push(v.sameGap ? `the notes say ${t.current}, ESPN ${espnValue}: the notes have been ${espnValue - t.current} off since ${v.asOf}, when Basketball Reference agreed with ESPN` : `the notes say ${t.current}; ESPN and Basketball Reference (through ${v.asOf}) say ${espnValue}`);
         const shift = espnValue - t.current;
         t.current = espnValue;
         t.espn.diff = 0;
@@ -345,7 +351,7 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
       }
       t.status = "disagrees";
       const lagging = boxes.length && t.espn.diff === -delta;
-      t.notes.push(`notes${delta ? " + games since" : ""} say ${t.current}, ESPN says ${espnValue} (${t.espn.diff > 0 ? "+" : ""}${t.espn.diff})${lagging ? "; ESPN may not have added the latest game yet" : ""}${v && v.value === t.current ? `; Basketball Reference (through ${v.asOf}) agrees with the notes` : ""}${t.guide?.backs ? `; the NBA Guide's total plus this season's games (${t.guide.total}) agrees with ${t.guide.backs}, but a difference this small can be a stat correction that hasn't reached every source, so it stays in Review` : ""}`);
+      t.notes.push(`notes${delta ? " + games since" : ""} say ${t.current}, ESPN says ${espnValue} (${t.espn.diff > 0 ? "+" : ""}${t.espn.diff})${lagging ? "; ESPN may not have added the latest game yet" : ""}${vNotes ? `; Basketball Reference (through ${vNotes.asOf}) agrees with the notes` : ""}${t.guide?.backs ? `; the NBA Guide's total plus this season's games (${t.guide.total}) agrees with ${t.guide.backs}, but a difference this small can be a stat correction that hasn't reached every source, so it stays in Review` : ""}`);
     }
   }
 

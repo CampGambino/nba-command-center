@@ -20,7 +20,7 @@ const STAT = [
   ["ast", "assists|ast|asts|dimes"],
   ["stl", "steals|stl|stls"],
   ["blk", "blocks|blocked shots|blk|blks"],
-  ["fg3m", "3-pointers|three-pointers|threes|treys|3PM|3FGM|made 3-pointers|made threes"],
+  ["fg3m", "3-pointers|three-pointers|threes|treys|3PM|3FGM|made 3-pointers|made three-pointers|made threes"],
   ["oreb", "offensive rebounds|offensive boards"],
 ];
 const CLAIM = new RegExp(`(?<![\\d,.+\\-/])${NUM}\\s+(${STAT.map(([, w]) => w).join("|")})\\b(?!\\s*(?:per|a game|in (?:the|a) (?:first|second|third|fourth|quarter|half)|in a quarter|in a half|in an? (?:opening |single )?(?:quarter|half|period)|in the opening|over|through|combined|this season|on the season|in (?:his|their|the) (?:last|first|past)|career|in \\w+ (?:straight|consecutive)|off the bench this))`, "gi");
@@ -113,9 +113,36 @@ export function matchGames(box, claims, { ids = null, dates = null, opps = null 
  *   game:  the matching game, when one
  * A single claim with no date or opponent is too common to decide anything ("20 points").
  */
+// 0.203.0 (the user, 11/30, of the Bucks' "Scored 20 points in back-to-back games for the first time in his career from Nov.
+// 27-28", which was Brayden Burries's and was credited to Tyler Herro, who had exactly 20 on 11/27: "How could the parser get
+// this so wrong … how many more notes from game notes are incorrect because due diligence isn't handled?"): a claim across
+// several games ("in back-to-back games", "in three straight games", "from Nov. 27-28") is a floor in every one of them,
+// and every game in the span has to have it. Exactly 20 in one of the games is not the claim.
+const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+const MULTI = /\b(?:back-to-back|consecutive|straight|successive) (?:games|outings|contests|nights)\b|\bin (?:both|each) (?:of )?(?:the|those|these|his)\b/i;
+function spanDates(box, text) {
+  const out = new Set(), days = (box.games || []).map((g) => g.d);
+  for (const m of text.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\s*(?:[-–]|to|through|and)\s*(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? )?(\d{1,2})\b/gi)) {
+    const m1 = MON[m[1].toLowerCase()], m2 = m[3] ? MON[m[3].toLowerCase()] : m1, d1 = +m[2], d2 = +m[4];
+    for (const d of days) { const mm = +d.slice(5, 7), dd = +d.slice(8, 10), k = mm * 100 + dd; if (k >= m1 * 100 + d1 && k <= m2 * 100 + d2) out.add(d); }
+  }
+  return [...out].sort();
+}
 export function checkLine(box, text, { namedId = null, dates = [] } = {}) {
   const claims = statClaims(text);
   if (!box || !claims.length) return { claims, who: null, named: null, game: null };
+  if (MULTI.test(text)) {
+    const span = spanDates(box, text);
+    if (span.length < 2) return { claims, who: null, named: null, game: null, multi: true };   // a run with no days to check: nothing to decide
+    const idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i]));
+    if (claims.some((c) => idx[c.stat] === undefined)) return { claims, who: null, named: null, game: null, multi: true };
+    const games = box.games.filter((g) => span.includes(g.d));
+    const ok = (id) => games.length === span.length && games.every((g) => { const row = g.pl?.[id]; return row && playedIn(g, id, idx.min) && claims.every((c) => row[idx[c.stat]] >= c.n); });
+    const ids = Object.keys(box.names || {}).filter(ok);
+    const named = namedId && box.games?.some((g) => g.pl && g.pl[namedId]) ? (ok(namedId) ? "yes" : "no") : null;
+    const who = ids.length === 1 ? ids[0] : null;
+    return { claims, who, named, game: who || named === "yes" ? { id: named === "yes" ? namedId : who, d: span[0], opp: games[0]?.opp } : null, multi: true, span };
+  }
   const opps = opponentsIn(text);
   const inSeason = dates.filter((d) => box.games?.some((g) => g.d === d));
   const narrowed = inSeason.length > 0 || opps.length > 0;
@@ -262,4 +289,68 @@ export function countInSeason(box, id, test) {
   let have = 0, played = 0;
   for (const g of box.games || []) { const row = g.pl && g.pl[String(id)]; if (!row || !(row[k.min] > 0)) continue; played++; try { if (test(row, k)) have++; } catch { return null; } }
   return { have, played };
+}
+
+// ---------- When an undated feat happened (0.203.0) ----------
+// The user, 11/30, of "Also tied a career-high with four steals." (Wizards), "His four made three-pointers tied his
+// career-high." (Pelicans), "Queta is the first player in Celtics history with a game of at least 15 points, 10 rebounds,
+// five assists and a perfect FG%." and Tatum's 21-point third quarter: "lacks requisite context" / "this could have been
+// at any point". A one-game feat with no date gets the most recent game of his that has it, from the box scores (and the
+// quarter lines, for a quarter). Null when the line has a date already, isn't one game, or no game of his has it.
+const MONTH_DAY = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b|\b\d{1,2}\/\d{1,2}\b|\b(?:last night|last game|tonight|yesterday|(?:on )?(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/i;
+const ONE_GAME = /\bcareer[- ]high\b|\bin a (?:single |regular[- ]season )?game\b|\b(?:with )?a game of\b|\bquarter\b|\bperfect (?:FG%|field-goal|from the field|shooting)/i;
+const QWORD = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4 };
+const MON_ABBR = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+export const sayGame = (g) => `${MON_ABBR[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}`;
+export function whenFeat(box, id, text, { quarter = null } = {}) {
+  if (!box?.games?.length || !id || !text || MONTH_DAY.test(text) || !ONE_GAME.test(text)) return null;
+  if (/\baverag|\bper game\b|\bthis season\b.*\b(?:total|in all)\b|\bseason[- ]high\b(?![^.]*\bcareer\b)/i.test(text)) return null;
+  const idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i]));
+  const exact = statClaims(text).filter((c) => idx[c.stat] !== undefined);
+  const floors = thresholdClaims(/\bin a (?:single )?game\b/i.test(text) ? text : text.replace(/\b(?:with )?a game of\b/i, "in a game with")).filter((t) => idx[t.stat] !== undefined);
+  const perfect = /\bperfect (?:FG%|field-goal|from the field|shooting from the field)/i.test(text);
+  const q = text.match(/\b(\d{1,2}) points in the (first|second|third|fourth|1st|2nd|3rd|4th) quarter\b/i);
+  // A quarter's points aren't the game's: "21 points in the 3rd quarter" is checked on the quarter alone.
+  const ex = q ? exact.filter((c) => !(c.stat === "pts" && c.n === +q[1])) : exact;
+  if (!ex.length && !floors.length && !perfect && !q) return null;
+  if (q && !quarter) return null;
+  // Joining a club ("became the first…", "one of three…", "the sixth player in NBA history to…") happened the first time he
+  // did it; a career high tied or set is the latest time.
+  const joined = /\b(?:first|one of|became|joins?|joined|\d+(?:st|nd|rd|th)|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:[\w-]+ ){0,4}(?:player|players|rookie|Celtic|Laker|to )/i.test(text) && !/\bcareer[- ]high\b/i.test(text);
+  for (const g of [...box.games].sort((a, b) => (joined ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d)))) {
+    const row = g.pl?.[id];
+    if (!row || !playedIn(g, id, idx.min)) continue;
+    if (!ex.every((c) => row[idx[c.stat]] === c.n) || !floors.every((t) => row[idx[t.stat]] >= t.min)) continue;
+    if (perfect && !(row[idx.fga] > 0 && row[idx.fgm] === row[idx.fga])) continue;
+    if (q) { const line = quarter(g, id, QWORD[q[2].toLowerCase()]); if (!line || line[1] !== +q[1]) continue; }
+    return { d: g.d, opp: g.opp, home: g.home, say: sayGame(g) };
+  }
+  // No game of his this season has it, and the claim is specific enough (two parts or more) to say so: it is from before.
+  // Not said for a player with few of the team's games (one who came in a trade may have done it for his old team).
+  const his = box.games.filter((g) => g.pl?.[id] && playedIn(g, id, idx.min)).length;
+  return ex.length + floors.length + (perfect ? 1 : 0) + (q ? 1 : 0) >= 2 && his >= 0.8 * box.games.length ? { none: true, say: "not this season" } : null;
+}
+
+// ---------- A dated game line against its box score (0.203.0) ----------
+// The Spurs' notes, 11/30: "Victor Wembanyama went for 50 points, to go with 19 rebounds, 5 blocks and 4 steals in a win vs.
+// New Orleans on Nov. 21"; the box score has 18 rebounds. Shown as printed, with the box score's number beside it. Only
+// when the line names one date he played and every other number in it agrees, so it's plainly that game and that one stat.
+const STAT_WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes", oreb: "offensive rebounds", fgm: "field goals made", fga: "field goals tried", fg3a: "threes tried", ftm: "free throws made", fta: "free throws tried" };
+export function boxSays(box, id, text) {
+  if (!box?.games?.length || !id || MULTI.test(text)) return null;
+  const days = new Set();
+  for (const m of text.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b(?!\s*[-–]\s*\d)|\b(\d{1,2})\/(\d{1,2})\b(?!\/)/gi)) {
+    const mo = m[1] ? MON[m[1].toLowerCase()] : +m[3], dd = m[1] ? +m[2] : +m[4];
+    for (const g of box.games) if (+g.d.slice(5, 7) === mo && +g.d.slice(8, 10) === dd) days.add(g.d);
+  }
+  if (days.size !== 1) return null;
+  const g = box.games.find((x) => days.has(x.d)), idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i]));
+  const row = g.pl?.[id];
+  if (!row || !playedIn(g, id, idx.min)) return null;
+  const claims = statClaims(text).filter((c) => idx[c.stat] !== undefined);
+  if (claims.length < 3) return null;
+  const off = claims.filter((c) => row[idx[c.stat]] !== c.n);
+  if (off.length !== 1) return null;
+  const c = off[0];
+  return { d: g.d, stat: c.stat, said: c.n, box: row[idx[c.stat]], text: `Box check: the notes say ${c.n} ${STAT_WORD[c.stat] || c.stat} ${sayGame(g).replace(/^(\w+\.? \d+)/, "on $1")}; the box score has ${row[idx[c.stat]]}.` };
 }

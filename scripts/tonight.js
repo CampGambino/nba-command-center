@@ -24,6 +24,20 @@ const { createNbaStatic } = await import("../src/nba/static.js");
 const { etDate } = await import("../src/espn/parse.js");
 const { checkNotes, versionPath, misprintedDate } = await import("../src/notes/watcher.js");
 const { buildSite } = await import("../src/site/build.js");
+// 0.203.0: a player's line in one quarter of a game, from the results store (history/results), to date a quarter feat the
+// notes print without a date. Loaded once, read only; null when the store isn't here.
+let quarterFn;
+async function quarterLine() {
+  if (quarterFn !== undefined) return quarterFn;
+  try {
+    const { loadStore, allGames } = await import("../src/situations/results.js");
+    const { stretchLine } = await import("../src/situations/splits.js");
+    const store = loadStore(path.join(root, "history", "results"), fs);
+    const byId = new Map(allGames(store).map((g) => [String(g.id), g]));
+    quarterFn = store ? (g, id, k) => { const r = byId.get(String(g.id)); return r ? stretchLine(r, String(id), `q${k}`) : null; } : null;
+  } catch (err) { console.log(`  quarter lines: ${err.message}`); quarterFn = null; }
+  return quarterFn;
+}
 
 const args = process.argv.slice(2);
 const today = args.includes("--today") ? args[args.indexOf("--today") + 1] : etDate(new Date().toISOString());
@@ -157,7 +171,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         const cl = coachLine(crec, e.opp);
         if (cl) hist.push({ page: null, text: cl, kind: "context", player: null, playerId: null, team: true, matchup: true, how: "team", resolved: false, boxGame: null, when: "season", score: 2.6 });
       } catch (err) { console.log(`  ${e.team} coach record: ${err.message}`); }
-      const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers }), gpRuns);   // 0.146.0
+      const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine() }), gpRuns);   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));

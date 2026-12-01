@@ -648,6 +648,13 @@ for (const [tri, games] of Object.entries(perTeam)) {
     let notesFacts = null;
     try { const nf = path.join(root, "docs", "data", "notes-facts.json"); if (fs.existsSync(nf)) notesFacts = JSON.parse(fs.readFileSync(nf, "utf8")); } catch (e) { console.error(`notes facts not read for prep: ${e.message}`); }
     const prep = prepLines({ pg, rows, logs: logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts });
+    // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
+    try {
+      const { seasonTotals } = await import("../src/records/seasontotals.js");
+      const st = seasonTotals({ pg, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag });
+      fs.writeFileSync(path.join(root, "docs", "data", "seasontotals.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: rows.reduce((a, g) => (g.d > a ? g.d : a), ""), near: 0.85, rows: st }));
+      console.log(`season totals: ${st.filter((r) => r.status === "passed").length} past their best season in fewer games, ${st.filter((r) => r.status === "near").length} at 85%+ of it (e.g. ${st[0]?.text || "none"})`);
+    } catch (e) { console.error(`season totals not written: ${e.message}`); }
     // Season-long and morning-after lines (0.70): trades, starter/bench, vs MVP season, lineups, record turns, best
     // since Christmas, who has beaten the best teams, month ratings and totals, rookies, last night's unique lines.
     let lastNight = [], zeros = {};
@@ -780,7 +787,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
         for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careers[id] = Object.fromEntries(["min", "fta", "fg3a", "blk", "stl", "ast", "reb", "tov"].map((k) => [k, r.reduce((a, x) => a + (x[K[k]] || 0), 0)])); }
         const args = { rows, names: NAMES, stars: prep.stars || {}, careers, today };
         const sets = { zero: C.zeroRunLines(args), usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
-          minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args) };
+          minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args), trio: C.trioLines(args) };
         for (const L of Object.values(sets)) prep.lines.push(...L);
         fs.writeFileSync(path.join(root, "docs", "data", "concepts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through,
           lines: Object.fromEntries(Object.entries(sets).map(([k, L]) => [k, [...L].sort((a, b) => b.score - a.score).map(({ team, player, text, score, cols, chance }) => ({ team, player, text, score, cols, chance }))])),
@@ -1046,14 +1053,29 @@ for (const [tri, games] of Object.entries(perTeam)) {
   const ch = Object.values(byDate).flat().filter((a) => a.notes.some((n) => n.careerHigh)).length;
   console.log(`outliers: ${Object.values(byDate).flat().length} over ${dates.length} dates, ${ch} with a career high`);
   // Team streak watch (0.65): what tonight would make of each team's run, against the 2016-17 on history.
-  let watchLines = [];
+  let watchLines = [], cityOut = null;
   try {
     const { streakWatch } = await import("../src/situations/streakwatch.js");
     const hf = path.join(root, "src", "data", "nba-results-history.json");
     // 0.86: each team's games before 2016-17, as far back as its seasons add up to the franchise's record.
     const deep = await loadDeep();
-    watchLines = streakWatch({ history: fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")) : null, rows, today, deep });
+    const histRes = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")) : null;
+    watchLines = streakWatch({ history: histRes, rows, today, deep });
     console.log(`team streak watch: ${watchLines.length} lines`);
+    // 0.203.0: runs of games each in a different city from the last, from ESPN's team schedules (played and to come).
+    try {
+      const { cityRuns, cityLines } = await import("../src/situations/cities.js");
+      const { teamFromText } = await import("../src/teams.js");
+      const ids = (await espn.teams()).data?.ids || {};
+      const schedules = {};
+      for (const [tri, id] of Object.entries(ids)) { const r = await espn.schedule(id); if (r.ok) schedules[tri] = r.data.games; }
+      cityOut = cityRuns({ schedules, through, history: histRes, nameToTri: (n) => teamFromText(n || "") });
+      let w = null; try { w = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "watch.json"), "utf8")); } catch { /* none */ }
+      const slate2 = (w?.today === today ? w.games : []).map((g) => ({ away: g.awayTri, home: g.homeTri }));
+      const cl = cityLines(cityOut, slate2);
+      watchLines.push(...cl);
+      console.log(`different-city runs: ${Object.keys(schedules).length} schedules; longest ${cityOut.teams.slice(0, 5).map((t) => `${t.team} ${t.n}`).join(", ")}; ${cl.length} lines tonight`);
+    } catch (e) { console.error(`different-city runs: ${e.message}`); }
   } catch (e) { console.error(`team streak watch: ${e.message}`); }
   // 0.170.0: the Streaks page's runs, counted from the same box scores as the live cards (the Cup's title game and the play-in
   // left out, this season's too), with each kind's bar; the carry file is the fallback where the history can't be read.
@@ -1064,7 +1086,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
     const hl = (await pastLogs()).logs;
     if (hl) runCarry = seasonCarry({ logs: hl, pg: pgRuns, streaks: STREAKS, tests: STREAK_TESTS, fallback: runCarry });
   } catch (e) { warnings.push(`streak carry: the history logs could not be read (${e.message}); the carry file is used`); }
-  fs.writeFileSync(path.join(root, "docs", "data", "trends.json"), JSON.stringify({ generatedAt: out.generatedAt, through, streaks: activeStreaks(pgRuns, NAMES, { carry: runCarry, bars: runCarry?.bars || null, featlive: (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")); } catch { return null; } })() }).map(nowTeam), ...(() => { const ts = teamStreaks(rows); return { teams: ts, teamBest: ts._best }; })(), watch: watchLines, highsAllowed: careers ? careerHighsAllowed(pg, careers, NAMES) : null, anomalies: byDate, odd: oddByDate }));
+  fs.writeFileSync(path.join(root, "docs", "data", "trends.json"), JSON.stringify({ generatedAt: out.generatedAt, through, streaks: activeStreaks(pgRuns, NAMES, { carry: runCarry, bars: runCarry?.bars || null, featlive: (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")); } catch { return null; } })() }).map(nowTeam), ...(() => { const ts = teamStreaks(rows); return { teams: ts, teamBest: ts._best }; })(), watch: watchLines, cities: cityOut, highsAllowed: careers ? careerHighsAllowed(pg, careers, NAMES) : null, anomalies: byDate, odd: oddByDate }));
   // Hot hand (src/situations/form.js, moved from GameFlow in 0.56): each player's game lines for the form section.
   try {
     const { formData } = await import("../src/situations/form.js");

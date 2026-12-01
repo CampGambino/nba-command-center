@@ -605,14 +605,17 @@ function historyLines(facts, teams, today) {
       const last = f.player ? f.player.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop() : null;
       const who = last && !f.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(last) ? ` — ${f.player}:` : ":";
       if (f.hook?.stale) continue; // a club the box scores say he has left since the notes were written
-      const body = f.text.length > 240 ? f.text.slice(0, 237).replace(/\s+\S*$/, "") + "…" : f.text;
+      // 0.203.0: a long line loses a parenthetical aside before it is cut ("…in clutch situations (score margin within five
+      // five-or-fewer minutes left)." read "…in clutch…" with the point gone).
+      const lean = f.text.length > 240 ? f.text.replace(/\s*\([^()]{20,}\)(?=[.;]?\s*$)/, "") : f.text;
+      const body = lean.length > 240 ? lean.slice(0, 237).replace(/\s+\S*$/, "") + "…" : lean;
       // The tag up front ("1 of 2 this season"), the hook behind ("Stays in it with 18+ points tonight").
       const tag = f.tag && f.tag !== "Notes" ? `${f.tag} · ` : "";
       // 0.125: a streak the box scores say is over ("Streak over") is history, not tonight's storyline: it keeps its place
       // in the notes list and ranks 1.5 lower here (it was #1 in the briefing on 11/19). firstSeen is the notes' own first
       // day for the sentence, so a new tag or check in front of an old sentence does not make it "new today".
       const ended = f.tag === "Streak over";
-      out.push({ team, player: f.player, kind: "history", text: `${team} notes${who} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}`, score: squash(f.score) - (ended ? 1.5 : 0), ...(f.reach ? { reach: f.reach } : {}), isNew: f.isNew, ...(ended ? { ended: true } : {}), ...(f.firstSeen ? { firstSeen: f.firstSeen } : {}) });
+      out.push({ team, player: f.player, kind: "history", text: `${team} notes${who} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}`, score: squash(f.score) - (ended ? 1.5 : 0) - (/^Career mark/.test(f.tag || "") ? 0.5 : 0), ...(f.reach ? { reach: f.reach } : {}), isNew: f.isNew, ...(ended ? { ended: true } : {}), ...(f.firstSeen ? { firstSeen: f.firstSeen } : {}) });
     }
   }
   return out;

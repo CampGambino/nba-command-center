@@ -33,14 +33,14 @@ export function teamSeqs(history, rows) {
   const seen = new Set();
   for (const r of history?.games || []) {
     if (r[5] !== 2) continue; // regular season (the Cup's group games included)
-    add(r[1], { d: r[0], pf: r[3], pa: r[4], opp: r[2] });
-    add(r[2], { d: r[0], pf: r[4], pa: r[3], opp: r[1] });
+    add(r[1], { d: r[0], pf: r[3], pa: r[4], opp: r[2], home: true });
+    add(r[2], { d: r[0], pf: r[4], pa: r[3], opp: r[1], home: false });
     seen.add(`${r[0]}|${r[1]}|${r[2]}`);
   }
   for (const g of rows || []) {
     if (g.hs == null || g.as == null || seen.has(`${g.d}|${g.h}|${g.a}`)) continue;
-    add(g.h, { d: g.d, pf: g.hs, pa: g.as, opp: g.a });
-    add(g.a, { d: g.d, pf: g.as, pa: g.hs, opp: g.h });
+    add(g.h, { d: g.d, pf: g.hs, pa: g.as, opp: g.a, home: !g.n });   // a neutral site is no one's home game
+    add(g.a, { d: g.d, pf: g.as, pa: g.hs, opp: g.h, home: false });
   }
   for (const s of Object.values(seq)) s.sort((a, b) => a.d.localeCompare(b.d));
   return seq;
@@ -67,7 +67,14 @@ const BARS = [
   // 0.72.5 (the user's post, 11/15: "Kings last 4 games: lost by 33, 14, 27, 31, all at home"): margins.
   ...[30, 25, 20, 15].map((x) => ({ key: `lostby${x}`, fam: "lostby", test: (g) => g.pa - g.pf >= x, say: `lost by ${x}+` })),
   ...[30, 25, 20, 15].map((x) => ({ key: `wonby${x}`, fam: "wonby", test: (g) => g.pf - g.pa >= x, say: `won by ${x}+` })),
+  // 0.203.0 (the user, 11/30, of "Warriors have lost 5 straight road games by 20+, tied for 2nd-most in NBA history"): the
+  // same margins over a team's road games alone, and its home games alone ("in N straight road games").
+  ...["road", "home"].flatMap((where) => [
+    ...[30, 25, 20, 15].map((x) => ({ key: `${where}lostby${x}`, fam: `${where}lostby`, where, test: (g) => g.pa - g.pf >= x, say: `lost by ${x}+`, games: `${where} games` })),
+    ...[30, 25, 20, 15].map((x) => ({ key: `${where}wonby${x}`, fam: `${where}wonby`, where, test: (g) => g.pf - g.pa >= x, say: `won by ${x}+`, games: `${where} games` })),
+  ]),
 ];
+const sub = (games, where) => (where === "road" ? games.filter((g) => g.home === false) : where === "home" ? games.filter((g) => g.home === true) : games);
 // Blowouts that aren't in a row: 25+ in three or more of a team's last five games of a season.
 const SPAN = 5, BLOW = 25;
 const blowouts = (games, sign) => games.map((g) => (sign * (g.pf - g.pa) >= BLOW ? Math.abs(g.pf - g.pa) : 0));
@@ -106,7 +113,7 @@ export function streakWatch({ history = null, rows = [], today = null, deep = nu
   const league = {};
   for (const b of BARS) {
     league[b.key] = [];
-    for (const [t, games] of Object.entries(shared)) for (const r of runs(games, b.test)) league[b.key].push({ team: t, n: r.n, end: games[r.end].d, current: r.end === games.length - 1 });
+    for (const [t, all] of Object.entries(shared)) { const games = sub(all, b.where); for (const r of runs(games, b.test)) league[b.key].push({ team: t, n: r.n, end: games[r.end].d, current: r.end === games.length - 1 }); }
   }
   const spans = { "-1": {}, "1": {} };
   for (const [t, games] of Object.entries(shared)) { spans["-1"][t] = spanMax(games, -1); spans["1"][t] = spanMax(games, 1); }
@@ -166,11 +173,13 @@ export function streakWatch({ history = null, rows = [], today = null, deep = nu
       }
     }
     // 2. Scoring and allowing: per family, the bar whose run is rarest one game further (then the longest run).
-    for (const fam of ["pa", "pf", "held", "low", "lostby", "wonby"]) {
+    for (const fam of ["pa", "pf", "held", "low", "lostby", "wonby", "roadlostby", "roadwonby", "homelostby", "homewonby"]) {
       let best = null;
       for (const b of BARS.filter((x) => x.fam === fam)) {
-        const r = runs(shared[team], b.test).pop();
-        if (!r || r.end !== shared[team].length - 1 || r.n < 2) continue;
+        const mine = sub(shared[team], b.where), r = runs(mine, b.test).pop();
+        // A road (home) run is about the team's latest road (home) game; it is "current" only if no other kind of game came after
+        // that broke it, which a home game between two road losses doesn't.
+        if (!r || r.end !== mine.length - 1 || r.n < (b.where ? 3 : 2)) continue;
         const others = league[b.key].filter((x) => !(x.team === team && x.current));
         const atN = others.filter((x) => x.n >= r.n), atNext = others.filter((x) => x.n >= r.n + 1);
         if (atNext.length > RARE) continue;
@@ -178,13 +187,15 @@ export function streakWatch({ history = null, rows = [], today = null, deep = nu
       }
       if (!best) continue;
       const { b, r, atN, atNext } = best;
+      // The same run said for all games already (every game of it on the road): not again for the road alone.
+      if (b.where && out.some((o) => o.team === team && o.stat === b.key.replace(b.where, "") && o.n >= r.n)) continue;
       const name = (list) => list.slice(-3).map((x) => `${x.team} ${seasonOf(x.end)}`).join(", ");
       const n1 = r.n + 1;
       const head = atN.length === 0 ? `no other team has done it since ${LW}`
         : `${atN.length === 1 ? "one other team" : `${atN.length} other teams`} since ${LW}${atN.length <= 3 ? ` (${name(atN)})` : ""}`;
       const tail = atN.length === 0 ? "" : atNext.length === atN.length ? "" : atNext.length ? `; only ${name(atNext)} went ${n1}+` : `; none went ${n1}`;
       out.push({ team, kind: "teamwatch", stat: b.key, n: r.n,
-        text: `${team} has ${b.say} in ${r.n} straight: ${head}${tail}`,
+        text: `${team} has ${b.say} in ${r.n} straight${b.games ? ` ${b.games}` : ""}: ${head}${tail}`,
         score: 3.2 + (atNext.length === 0 ? 0.8 : 0) + (atN.length <= 1 ? 0.4 : 0), then: { n: n1, teams: atNext.map((x) => ({ team: x.team, season: seasonOf(x.end) })) } });
     }
     // 3. Blowouts in a short span (0.72.5): 25+ in three or more of the last five, the latest among them.

@@ -387,3 +387,50 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
   }
   return out;
 }
+
+// ---------- teammate trios (0.203.0) ----------
+// The user, 11/30, of a post ("Memphis: the only trio in the NBA with 40 made threes and 40+% from deep"): "something else
+// that you could be tracking without my input." Three teammates who each reach a bar no other team's three all reach. The
+// bars are round ones (resonance, not rarity): threes made in tens (fives under 20) at 35, 40 or 45% from three, and three
+// 15-, 20- or 25-point scorers. Each player's games for his current team, half its games or more.
+export const TRIO = { share: 0.5, fg3aPg: 2, pcts: [45, 40, 35], ppg: [25, 20, 15] };
+export function trioLines({ rows = [], names = {} } = {}) {
+  const P = gamesByPlayer(rows), byTeam = {}, teamGames = {};
+  for (const g of rows.filter((x) => x.hs != null && !x.cupFinal)) for (const t of [g.h, g.a]) teamGames[t] = (teamGames[t] || 0) + 1;
+  for (const [id, gs] of Object.entries(P)) {
+    const t = gs[gs.length - 1].team, mine = gs.filter((x) => x.team === t);
+    if (!names[id] || mine.length < TRIO.share * (teamGames[t] || 0)) continue;
+    const s = (k) => mine.reduce((a, x) => a + x[k], 0);
+    (byTeam[t] ??= []).push({ id, name: names[id], g: mine.length, fg3m: s("fg3m"), fg3a: s("fg3a"), pts: s("pts") });
+  }
+  const nice = (n) => (n >= 20 ? Math.floor(n / 10) * 10 : Math.floor(n / 5) * 5);
+  const out = [], last = (n) => n.split(" ").slice(-1)[0];
+  const list = (ps, f) => `${ps.slice(0, -1).map((p) => `${p.name} (${f(p)})`).join(", ")} and ${ps[ps.length - 1].name} (${f(ps[ps.length - 1])})`;
+  // Threes: at each round percentage, the third-best total among a team's shooters at it.
+  for (const pct of TRIO.pcts) {
+    const at = Object.entries(byTeam).map(([t, ps]) => {
+      const ok = ps.filter((p) => p.fg3a >= TRIO.fg3aPg * p.g && (100 * p.fg3m) / p.fg3a >= pct).sort((a, b) => b.fg3m - a.fg3m);
+      return { t, three: ok.slice(0, 3), n: ok.length >= 3 ? ok[2].fg3m : 0 };
+    }).filter((x) => x.n >= 10);
+    for (const x of at) {
+      const bar = nice(x.n), others = at.filter((y) => y.t !== x.t && y.n >= bar);
+      if (others.length || out.some((o) => o.team === x.t && o.key.startsWith("trio3|"))) continue;
+      out.push({ kind: "team", team: x.t, key: `trio3|${x.t}`, score: r2(2.7 + bar / 100 + (pct - 35) / 25),
+        cols: { bar: `${bar}+ threes at ${pct}%+`, who: x.three.map((p) => last(p.name)).join(", ") },
+        text: `${list(x.three, (p) => `${p.fg3m}, ${(100 * p.fg3m / p.fg3a).toFixed(1)}%`)} are the only three teammates in the league with ${bar}+ threes each at ${pct}%+ from three this season` });
+    }
+  }
+  // Scorers: three teammates at a round scoring average.
+  for (const ppg of TRIO.ppg) {
+    const at = Object.entries(byTeam).map(([t, ps]) => ({ t, three: ps.filter((p) => p.pts / p.g >= ppg).sort((a, b) => b.pts / b.g - a.pts / a.g) })).filter((x) => x.three.length >= 3);
+    for (const x of at) {
+      if (out.some((o) => o.team === x.t && o.key.startsWith("trioP|"))) continue;
+      const n = at.length;
+      if (n > 3) continue;
+      out.push({ kind: "team", team: x.t, key: `trioP|${x.t}`, score: r2(2.6 + ppg / 25 + (n === 1 ? 0.5 : 0)),
+        cols: { bar: `three ${ppg}-point scorers`, who: x.three.slice(0, 3).map((p) => last(p.name)).join(", ") },
+        text: `${list(x.three.slice(0, 3), (p) => (p.pts / p.g).toFixed(1))}: ${n === 1 ? `the only team with three players averaging ${ppg}+` : `one of ${n} teams with three players averaging ${ppg}+ (${at.filter((y) => y.t !== x.t).map((y) => y.t).join(", ")})`}` });
+    }
+  }
+  return out;
+}

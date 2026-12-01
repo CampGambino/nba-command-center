@@ -2,6 +2,58 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.203.0 (2026-11-30): notes checked against the box scores before they're credited, undated feats dated, season totals vs his best season, three new trackers, the lost menu entries back
+
+The user, 11/30, 7:58 PM, with nineteen screenshots: Kyshawn George "Leads NBA" (he leads third-years); Sharpe 6th and 5th among centers; undated "team history" feats; Anthony Davis's 8,808 vs 8,809 count check again; season totals near a career best; last-name-only notes on the player page; the "Per game" column of 30-point games allowed; Tyler Herro credited with Brayden Burries's back-to-back 20-point games ("How could the parser get this so wrong … how many more notes from game notes are incorrect because due diligence isn't handled?"); Zion's career club shown as this season's; "Rank PLAYER" in Flagg's line; "Also tied a career-high with four steals" with no game; three posts to track ourselves; "am I missing some tabs?"
+
+**The Herro/Burries line, and how many others**
+- The cause: a line with no name was credited to whichever Bucks player's box score had exactly the numbers in it on one date. "20 points in back-to-back games … from Nov. 27-28" was read as "20 points" on one day, and Herro had exactly 20 on 11/27.
+- Now (src/notes/boxscore.js `checkLine`): a claim over several games ("back-to-back", "straight", "consecutive", "in both") is a floor in every game of the span, the date range is read whole ("Nov. 27-28"), and a player is credited only if he alone meets it in every one of those games. Burries 23 and 20: his. Herro 20 and 12: not.
+- The audit: every one of tonight's 215 notes lines with a player was checked again against the box scores. 22 could be checked by numbers; 3 disagreed:
+  - the Herro/Burries line (the only one credited to the wrong player);
+  - Aday Mara's (ours read "20 points and 15 rebounds in a game", the club's bar, as his numbers; the line is right);
+  - Wembanyama's 50-point game, which the Spurs print with 19 rebounds; the box score has 18.
+- **Box check** (new, `boxSays`): a dated game line with three or more numbers, all but one agreeing with his box score that day, is tagged "Box check" with the box score's number beside the notes' (Wembanyama: "the notes say 19 rebounds on Nov. 21 vs. NOP; the box score has 18"). The line stays as printed.
+
+**Notes lines**
+- **Undated feats get their game** (`whenFeat`): a one-game feat with no date ("tied a career-high with four steals", "four made three-pointers tied his career-high", "a game of at least 15/10/5 and a perfect FG%", "21 points in the 3rd quarter") gets the game of his that has it, from the box scores (and the quarter lines for a quarter). Joining a club ("the first…", "one of three…") takes the first such game; a career high tied takes the latest. Sarr: Oct. 28 at CLE; Queen: Nov. 16 vs. GSW; Tatum's quarter: Nov. 15 vs. DAL. A specific feat no game of his this season has says "(not this season)" (both of Queta's). Not said for a player with under 80% of his team's games (he may have done it for another team).
+- **"Also" and table headers:** a leading "Also" comes off; "Rank PLAYER" (a table's header read into the line) comes off. The notes' own wording is kept on the line as `printed`.
+- **Career clubs** (Zion: "the only player in NBA history to average 23-plus points on 59.0% or better shooting"): the club's bars are now read when the sentence ends in a full stop and for shooting ("59.0% or better from the field", from three, from the line). A club line that doesn't say "this season" and whose bars this season's box scores don't reach is tagged **Career mark**, with "he's at 22.1 points, 59.2% from the field this season", and ranks 0.5 lower than the this-season club ("1-of-2 NBA players this season … (min. 15 GP)", which now reads as a club too).
+- **Kyshawn George:** "first among all NBA third-years" is tagged "Leads third-years", not "Leads NBA".
+- **Sharpe 6th / 5th:** when two lines in one team's notes rank a player differently, the one whose numbers match his box scores now (77 assists in 19 games) is the current one; the other is flagged as older.
+- **Long lines** lose a trailing parenthetical before they are cut at 240 characters.
+
+**Anthony Davis 8,808 / 8,809**
+- The cause: each confirmation was added as a new row in src/data/verified-totals.json, but both lookups took the first row for the player and stat (8,752 from 11/14), which never matched again. Both now look at every row (the one that agrees with ours, else the latest).
+- 8,809 added (Basketball Reference and ESPN, 11/30; notes 8,808). A row that writes down the notes' number too settles later nights while the notes stay off by the same amount, and says so. Data side only: the bridge is unchanged (its card fires only for "disagrees").
+
+**Season totals vs his best season** (new, src/records/seasontotals.js)
+- Every player and points, rebounds, assists, steals, blocks and threes, against the most he had in any one past season (the NBA Guide's year by year). Listed at 85% of it with fewer games played than that season took; kept once he passes it in fewer games ("passed in game 19").
+- Records page, This season tab: "Season totals vs his best season" (records.html#seasontotals; a heading's id now opens its sub-tab), with filters for passed / near and stat. Today: 31 past their best season in fewer games, 16 at 85%+.
+- The briefing: a "near" line moves every game; a pass shows only the night after it happens. Only seasons of 20+ games and a quarter of a regular's season in the stat or more go to the briefing (Holmes's 2 steals don't); the page has everyone, ranked by the size of the season being chased.
+
+**New trackers (from the three posts)**
+- **Games in a different city each time** (src/situations/cities.js, trends.html#cities): every team's run of games each in a different city from the last, over the whole schedule (ESPN's team schedules, played and to come; the arena's city, a neutral site its own). Ours: CLE 25 (12/21 to 2/6), MIN 20, ORL 18, SAS 18, MEM 17 (the post: CLE 25, MIN 20, MEM 18, UTA 16, ORL 16; CLE and MIN match). Since 2016-17 the longest was NYK 2017-18, 28. A briefing line when a team playing tonight is in the season's longest run, or within two.
+- **Road and home margins** in the streak watch: "GSW has lost by 20+ in 5 straight road games: no other team has done it since 2016-17". Not repeated when the all-games run is the same.
+- **Teammate trios** (More trackers): three teammates at a round bar no other team's three reach. Today: "Cedric Coward (45, 40.2%), Jaylen Wells (43, 43.4%) and Cam Spencer (41, 50.0%) are the only three teammates in the league with 40+ threes each at 40%+", and PHI the only team with three 20-point scorers.
+
+**Pages**
+- **Menus:** the entries the 0.202.0 rewrite dropped are back: Matchups tonight, Team streaks (trends.html#tstreaks), Streak watch, Lineups: 2- to 5-man units, Career highs allowed; plus Season totals and the different-city runs.
+- **30-point games allowed:** "Per game" (0.58) is now GP and "How often" ("1 every 1.7 games").
+- **Player page:** his team's notes lines that name him by last name only count as his, unless a teammate has the same last name.
+
+**Checked**
+- Tests: 1,107 passed (10 new: the back-to-back span, dating feats, the box check, career clubs and header text, season totals near and passed, city runs, trios, road margins, the confirmation lookup); articles 108.
+- Clean build from origin/main plus this change: tonight.js for 11/30 and situations.js. Burries's line is his (how: box); Zion's is a career mark; Wembanyama's has the box check; Flagg's starts with his name; Queta's say "(not this season)". 30 schedules read.
+- Pages: check-pages all OK; audit-site 14 findings, all the known outside sources; headless: the new tables draw, no page errors.
+
+**Self-audit**
+- The audit counts what could be checked by numbers (22 of 215 named lines). Lines with no numbers, or with numbers only for a career or a season, can't be checked against one box score this way; they rely on the name in the line or its heading.
+- "Not this season" trusts this team's box scores; a player with most of his team's games is assumed to have played all season for it.
+- The different-city counts differ from the post for ORL and MEM by one or two; ESPN's schedule (Cup knockout games, any changes since the post) is the likely reason. History before this season uses the home team's city (no venues on file), so an international game counts as the home team's city there.
+- The career-mark tag needs two or more bars and three or more games; a one-bar career club isn't checked.
+- The trio and season-total bars are mine (round numbers; 85% is yours). Leeway: the page shows everything; only the briefing has a size floor for season totals.
+
 ## 0.202.0 (2026-11-30): tables you can read: pages, numbers in columns, changes colored against each player's own swings, a matchups page, menus grouped by who they're about
 
 The user, 11/30, 2:26 PM, with twenty screenshots: the 285-row usage table; Team streaks' headers; the matchups folded into "Most unusual records"; active streaks hard to read with duplicate columns; the run dropdown skipping numbers; Splits and More trackers as walls of text; bold names on the GTA checkpoint; "show me the outlier or disparate data… all the checkpoint tables"; "since 1993-94" on straight starts; Absences listing short absences and his own line instead of the team; home/road splits; leaders since a date in totals; the 65-game card; National TV dividers, Atlanta missing, sub-9 ppg players and Podziemski; and Players/Teams menus with mixed tabs. "Sometimes I look at the tables and don't even know where to start or know what's important or how it's ordered. I also don't want to be too restrictive."

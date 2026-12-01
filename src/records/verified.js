@@ -9,8 +9,11 @@ import { strictKey } from "./guide.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
-function find(rows, player, stat, scope, team) {
-  return (rows || []).find((r) => strictKey(r.player) === strictKey(player) && r.stat === stat && r.scope === scope && (scope !== "franchise" || !team || r.team === team));
+// 0.203.0: the row that agrees with ours if there is one, else the latest (a player can have several, one per check).
+function find(rows, player, stat, scope, team, ours = null) {
+  const all = (rows || []).filter((r) => strictKey(r.player) === strictKey(player) && r.stat === stat && r.scope === scope && (scope !== "franchise" || !team || r.team === team))
+    .sort((a, b) => String(b.asOf).localeCompare(String(a.asOf)));
+  return (ours != null && all.find((r) => r.value === ours)) || all[0];
 }
 
 /**
@@ -23,7 +26,7 @@ export function settleChecks(checks, verified, today = null) {
   const by = "Basketball Reference";
   const mark = (rows, scope) => {
     for (const x of rows || []) {
-      const v = find(verified?.rows, x.player, x.stat, scope, x.team || (x.source || "").slice(0, 3));
+      const v = find(verified?.rows, x.player, x.stat, scope, x.team || (x.source || "").slice(0, 3), x.ours);
       if (!v) continue;
       if (v.value === x.ours) x.settled = { value: v.value, asOf: v.asOf, by };
       else if (today && today === v.asOf) x.against = { value: v.value, asOf: v.asOf, by };
@@ -46,7 +49,7 @@ export function settleProblems(problems, players, verified) {
     const m = /^(.+?) (\w+): the guide gives ([\d,]+) and ([\d,]+) \((.+)\)$/.exec(line);
     const p = m && byName.get(strictKey(m[1]));
     const t = p?.totals?.[m?.[2]];
-    const v = m && find(verified?.rows, m[1], m[2], "career");
+    const v = m && find(verified?.rows, m[1], m[2], "career", null, t?.now ?? null);
     const a0 = m ? Number(m[3].replace(/,/g, "")) : null, b0 = m ? Number(m[4].replace(/,/g, "")) : null;
     // 0.80: a retired player has no running total; the confirmation equals one of the guide's two figures (Dolph
     // Schayes's free throws: 6,712 on the all-time list and at Basketball Reference, 6,979 in the scorers table).

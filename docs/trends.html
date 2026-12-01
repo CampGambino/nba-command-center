@@ -253,8 +253,11 @@
   <h2 id="watch">Streak watch</h2>
   <div class="key">What the next game would make of a team's current run, against every regular-season game since 2016-17: a win or loss streak a team hasn't had in a season's worth of games, and scoring or allowing runs few teams have matched.</div>
   <div id="watchlist"></div>
+  <h3 id="cities">Games in a different city each time</h3>
+  <div class="key">Each team's longest run this season of games each in a different city from the one before (a home game, then a road game; two road games in two cities), counted over the whole schedule, games played and to come; the Cup's group games are in it. City: ESPN's for the arena. Longest since 2016-17 (home team's city): <span id="cityhist"></span></div>
+  <div class="scroll"><table id="citytab" data-nopage></table></div>
 
-  <h2>Team streaks</h2>
+  <h2 id="tstreaks">Team streaks</h2>
   <div class="controls"><span class="toggle" id="tdir"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span><label>Click a column to sort; click again to flip.</label></div>
   <div class="key">Current runs only. <b>Offense</b> counts the team's own numbers: points, assists, threes, shooting, rebounds (red: scoring under 110, a cold offense). <b>Defense</b> counts what opponents did against them: "Held opp. under 110" means their opponents scored under 110 in each game (red: allowing 120+).</div>
   <div class="scroll" id="tscroll"><table id="teams"></table></div>
@@ -382,6 +385,14 @@ const TCOLS = [
 function renderWatch() {
   const W = (T.watch || []).slice().sort((a, b) => b.score - a.score);
   $("watchlist").innerHTML = W.length ? `<ul class="watch">${W.map((w) => `<li><b>${esc(w.team)}</b> ${esc(w.text.replace(new RegExp(`^${w.team} `), ""))}</li>`).join("")}</ul>` : `<div class="empty">No run worth watching tonight.</div>`;
+}
+function renderCities() {
+  const C = T.cities;
+  if (!C?.teams?.length) { $("citytab").innerHTML = `<tr><td class="empty">No schedules read in this build.</td></tr>`; return; }
+  const md2 = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  $("cityhist").textContent = (C.since?.longest || []).slice(0, 5).map((x) => `${x.team} ${x.season} ${x.n}`).join(", ") || "not read";
+  $("citytab").innerHTML = `<tr><th>Team</th><th class="num">Longest run</th><th>Dates</th><th class="num">Played</th><th class="num">To come</th><th>Now</th></tr>` +
+    C.teams.slice(0, 12).map((t) => `<tr><td><b>${esc(t.team)}</b></td><td class="num"><b>${t.n}</b></td><td>${md2(t.from)} to ${md2(t.to)}</td><td class="num">${t.played}</td><td class="num">${t.left}</td><td>${t.current ? `In it: next game is ${t.now.game} of ${t.n}${t.next ? ` (${t.next.home ? "vs" : "at"} ${esc(t.next.opp || "")}, ${esc(t.next.city)})` : ""}` : t.now ? (t.now.game === 1 ? `Next game starts a run of ${t.now.n}` : `In a shorter run: next game is ${t.now.game} of ${t.now.n}`) : "–"}</td></tr>`).join("");
 }
 function renderTeams() {
   const col = TCOLS.find((c) => c[0] === tkey), sign = tdir === "best" ? 1 : -1;
@@ -617,7 +628,7 @@ fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
 // 0.199.0 (the user, 11/30: "I don't want to fix any of these to one number or one player")
 fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !d.lines) { $("cotab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
-  const NAMES = { zero: "Runs without a stat", usage: "Usage moves", markrec: "Team record at his marks", winloss: "Wins and losses", q4bench: "Fourth quarters on the bench", minutes: "Minutes runs", astto: "Assists to turnovers", teamlead: "Team leaders", since: "League leaders since a date" };
+  const NAMES = { zero: "Runs without a stat", usage: "Usage moves", markrec: "Team record at his marks", winloss: "Wins and losses", q4bench: "Fourth quarters on the bench", minutes: "Minutes runs", astto: "Assists to turnovers", teamlead: "Team leaders", since: "League leaders since a date", trio: "Teammate trios" };
   const keys = Object.keys(d.lines).filter((k) => NAMES[k]);
   $("cosel").innerHTML = keys.map((k) => `<option value="${k}">${NAMES[k]} (${d.lines[k].length})</option>`).join("");
   // 0.202.0 (the user, 11/30: "this is too much text. i think numbers would work better, probably with some columns"): each
@@ -633,6 +644,7 @@ fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
     minutes: [["Minutes", (c) => `${c.level}+`, 1], ["Straight games", (c) => c.games, 1], ["Next longest", (c) => (c.next ? `${esc(c.next)}, ${c.nextGames}` : "")]],
     astto: [["Last", (c) => `${c.games} games`, 1], ["AST", (c) => c.ast, 1], ["TOV", (c) => c.tov, 1], ["Ratio", (c) => `${c.ratio} to 1`, 1]],
     teamlead: [["Leads his team in (a game)", (c) => esc(c.leads)], ["Others in the league", (c) => c.others, 1]],
+    trio: [["Bar", (c) => esc(c.bar)], ["Who", (c) => esc(c.who)]],
     since: [["Leads in", (c) => `${c.stat}${c.mode === "tot" ? " (total)" : " a game"}`], ["Since", (c) => md(c.from), 1], ["His", (c) => c.value, 1], ["Games", (c) => c.games, 1], ["Next", (c) => (c.next ? `${esc(c.next)}, ${c.nextValue}` : "")]],
   };
   const show = () => {
@@ -682,7 +694,7 @@ fetch("data/trends.json", { cache: "no-store" }).then((r) => r.json()).then((d) 
   for (const id of ["cat", "steam"]) $(id).onchange = renderStreaks;
   $("sub").textContent = `Through ${d.through} · from ESPN box scores`;
   $("foot").innerHTML = `Outlier games compare a player's game with his other games this season (5+ needed): how far it is from his average, in units of how much his games usually vary (with a minimum, so a steady player's small change doesn't look huge). Listed when that "strength" is 2.5+; when a regular (15+ points or 20+ minutes a game) is 2.5 below; for a clear season or career high ("career high" replaces "season high": his best in any regular-season game on file — points for everyone, other stats when his whole career is in the 2016-17 on game logs, so a rookie's first big game is a career high); for shooting 25 points off his usual FG% on 10+ shots; or 0-for-6+ from three. A low-minutes game often means injury, fouls or a blowout, so check the minutes. "Most notable" weights a streak's length by how hard it is (30+ points counts 3x a game, 10+ points 0.4x); "Longest" is plain length. Streaks count games played, this season only (a run from last season shows only its this-season part). Built ${new Date(d.generatedAt).toLocaleString()}.`;
-  renderOdd(); renderOddWatch(); renderOutliers(); renderStreaks(); renderWatch(); renderTeams();
+  renderOdd(); renderOddWatch(); renderOutliers(); renderStreaks(); renderWatch(); renderCities(); renderTeams();
 }).catch((e) => { $("sub").textContent = "Couldn't load the data: " + e.message; });
 </script>
 </body>

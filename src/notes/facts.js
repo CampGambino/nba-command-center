@@ -18,6 +18,7 @@ import { SEASON, SEASON_RE } from "../season.js";
 const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far\\b|\\bcurrently\\b|\\b${SEASON_RE}\\b|\\bover the first \\d+ games of the season\\b|\\bwhich leads the league\\b`, "i");
 import { blocks } from "./narrative.js";
 import { TEAMS } from "../teams.js";
+import { whenFeat, boxSays } from "./boxscore.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
@@ -34,15 +35,24 @@ const statKey = (w) => STAT.find(([, re]) => re.test(w))?.[0] || null;
 /** "averaging 25+ points, 10+ rebounds, 1+ steal and 1+ block per game" / "posting at least 18.0 points, 4.0 assists…". */
 export function thresholds(text) {
   const t = plain(text);
-  const m = t.match(/\b(?:averag\w*|to average|posting|post|put up|putting up)\s+(?:at least\s+)?((?:[^.;]|\.(?=\d))*?)\s*(?:per game|a game|per contest|this season|$)/i);   // 0.200.0: \"19.0 PTS\" (a decimal point isn't the sentence's end)
+  // 0.203.0: a sentence's own full stop is its end too ("…to average 23-plus points on 59.0% or better shooting from the field."
+  // read as no thresholds at all, so the Pelicans' career line was never checked against this season)
+  const m = t.match(/\b(?:averag\w*|to average|posting|post|put up|putting up)\s+(?:at least\s+)?((?:[^.;]|\.(?=\d))*?)\s*(?:per game|a game|per contest|this season|\(|,\s*(?:along with|joining|with)\b|\.?\s*$)/i);   // 0.200.0: \"19.0 PTS\" (a decimal point isn't the sentence's end)
   if (!m || !/per game|a game|averag|per contest/i.test(t)) return [];
   // 0.200.0: in a club ("the only players averaging 19.0 PTS, 6.0 REB and 3.0 3PM", "one of nine players averaging 22.0 …")
   // the numbers are floors even without a "+" (the Nets' notes, 11/30)
-  const atLeast = /at least/i.test(m[0]) || /\bas the only\b|\bthe only (?:[\w-]+ ){0,2}(?:players?|rookies?)\b|\bone of (?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) (?:[\w-]+ ){0,2}(?:players|rookies)\b/i.test(t);
+  const atLeast = /at least/i.test(m[0]) || /\b\d+-of-\d+\b|\bas the only\b|\bthe only (?:[\w-]+ ){0,2}(?:players?|rookies?)\b|\bone of (?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) (?:[\w-]+ ){0,2}(?:players|rookies)\b/i.test(t);
   const out = [];
   for (const x of m[1].matchAll(/(\d+(?:\.\d+)?)(\+|-plus)?\s*(?:or more\s+)?((?:[a-z]|3(?=pm|fgm))[a-z0-9-]*(?:\s+shots)?)/gi)) {   // 0.200.0: \"3.0 3PM\"
     const k = statKey(x[3]);
     if (k && (x[2] || atLeast)) out.push({ stat: k, min: Number(x[1]) });
+  }
+  // 0.203.0: shooting floors: "on 59.0% or better shooting from the field", "while shooting 40% or better from three"
+  for (const x of m[1].matchAll(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:or better|or higher|\+|-plus|or more)?\s*(?:shooting\s*)?(from (?:the field|the floor|three|3|deep|beyond the arc|the (?:free-throw |foul )?line)|(?:FG|field[- ]goal|3-?point|three-point|3P|free-throw|FT))?/gi)) {
+    if (!/or better|or higher|\+|-plus|or more/i.test(x[0]) && !atLeast) continue;
+    const w = (x[2] || "field").toLowerCase();
+    const stat = /three|3|deep|arc/.test(w) ? "fg3pct" : /line|free|ft/.test(w) ? "ftpct" : "fgpct";
+    out.push({ stat, min: Number(x[1]) });
   }
   return out;
 }
@@ -63,6 +73,8 @@ function rankOf(t) {
 function clubOf(t) {
   let m = t.match(/\bone of (two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) (?:[\w-]+ ){0,2}(?:players|teams|guards|forwards|centers|rookies|duos|trios|Wizards|franchises)\b/i);
   if (m) return WORDNUM[m[1].toLowerCase()] ?? Number(m[1]);
+  m = t.match(/\b\d+-of-(\d+) (?:[\w-]+ ){0,2}(?:players|teams|rookies|duos|trios)\b/i);   // 0.203.0: "1-of-2 NBA players this season"
+  if (m) return Number(m[1]);
   // "joins Atlanta and Utah as the only teams" -> 3; "joining John Wall (574) as the only players" -> 2
   m = t.match(/\bjoin(?:s|ed|ing)?\s+(.{2,120}?)\s+as the only\b/i);
   if (m) return m[1].split(/,\s*(?:and\s+)?|\s+and\s+/).filter(Boolean).length + 1;
@@ -206,7 +218,9 @@ export function describe(text, meta = {}) {
     if (nb && (type === "franchise" || (type === "rank" && rk && rk.rank > 1 && rk.at > nb.index))) {
       type = "alltime"; tag = /\b(?:tied|ties|tying|matched|matching|equal(?:l?ed|s))\b[^.;,]{0,25}$/i.test(t.slice(0, nb.index)) ? "Ties NBA record" : "NBA record"; why = "The best mark in league history."; } }
   // A ranking within a subset says so ("Amongst all NBA centers, Sharpe ranks fifth…" is "5th among centers", 0.65).
-  const subset = t.match(/\bamong(?:st)? (?:all )?(?:NBA |qualified )?(centers|rookies|guards|forwards|reserves|bench players|point guards|power forwards|sophomores|teenagers)\b/i);
+  // 0.203.0 (the user, 11/30, of "Is first among all NBA third-years with 17.9 points per game", tagged "Leads NBA":
+  // "misinterpretation. he doesn't lead the NBA"): third-years and the like are a subset too
+  const subset = t.match(/\bamong(?:st)? (?:all )?(?:NBA |qualified )?(centers|rookies|guards|forwards|reserves|bench players|point guards|power forwards|sophomores|teenagers|(?:first|second|third|fourth|fifth)-year(?: players)?s?|(?:first|second|third|fourth|fifth)-years)\b/i);
   if (subset && rk && rk.rank === 1 && /^(?:Leads NBA|Most in NBA)$/.test(tag)) tag = `Leads ${subset[1].toLowerCase()}`;
   if (subset && rk && / in (?:NBA|team history)$| all-time$/.test(tag)) tag = tag.replace(/ in NBA$| in team history$| all-time$/, (m) => ` among ${subset[1].toLowerCase().replace(/([^s])$/, "$1s")}${/team/.test(m) ? " (team)" : ""}`);
   // 0.158.0: a rank in a conference isn't a rank in the NBA ("Maxey ranks tied for second most 20-point games in the Eastern
@@ -421,7 +435,7 @@ export function tableFor(line, tables, subjectNames) {
 }
 
 const fmt = (n, like = "") => (Number.isInteger(n) ? n.toLocaleString("en-US") : /^\./.test(like) ? n.toFixed(3).replace(/^0/, "") : String(n));
-const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes" };
+const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes", fgpct: "from the field", fg3pct: "from three", ftpct: "from the line" };
 
 /**
  * "One of five players averaging 18+ points, 4+ assists…": what he needs tonight to still be averaging all of it
@@ -433,12 +447,19 @@ export function stayInClub(thresholdsList, box, playerId) {
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
   const g = (box.games || []).filter((x) => x.pl?.[playerId]?.[k.min] > 0 || (x.z || []).includes(String(playerId)));
   if (g.length < 3) return null;
-  const need = thresholdsList.filter((t) => k[t.stat] != null).map((t) => {
+  const PCT = { fgpct: ["fgm", "fga"], fg3pct: ["fg3m", "fg3a"], ftpct: ["ftm", "fta"] };
+  const sum = (key) => g.reduce((a, x) => a + (x.pl[playerId]?.[k[key]] || 0), 0);
+  const pct = thresholdsList.filter((t) => PCT[t.stat] && k[PCT[t.stat][0]] != null).map((t) => {
+    const [mk, ak] = PCT[t.stat], made = sum(mk), att = sum(ak), now = att ? Math.round((1000 * made) / att) / 10 : 0;
+    return { stat: t.stat, min: t.min, now, need: 0, pct: true };
+  });
+  const need = thresholdsList.filter((t) => !PCT[t.stat] && k[t.stat] != null).map((t) => {
     const tot = g.reduce((a, x) => a + x.pl[playerId][k[t.stat]], 0);
     const now = tot / g.length;
     return { stat: t.stat, min: t.min, now: Math.round(now * 10) / 10, need: Math.max(0, Math.ceil((t.min - 0.05) * (g.length + 1) - tot - 1e-9)) };
   });
-  return { games: g.length, ok: need.every((n) => n.now >= n.min - 0.05), need };
+  const all = [...need, ...pct];
+  return { games: g.length, ok: all.every((n) => n.now >= n.min - 0.05), need: all };
 }
 
 /**
@@ -448,8 +469,13 @@ export function stayInClub(thresholdsList, box, playerId) {
 export function hookFor(line, { race = null, stay = null } = {}) {
   const d = line.facts || describe(line.text, line);
   if (stay) {
+    // 0.203.0 (the user, 11/30, of the Pelicans' "Zion is the only player in NBA history to average 23-plus points on 59.0%
+    // or better": "this definitely isn't from this season"): a club line that doesn't say "this season", whose numbers
+    // this season's box scores don't reach, is a career (or past-season) mark. It is kept, tagged as such, with this
+    // season's numbers beside it; it isn't "no longer true".
+    if (stay.career) return { text: `Career mark, not this season's: he's at ${stay.need.map((n) => `${n.now}${n.pct ? "%" : ""} ${WORD[n.stat]}`).join(", ")} this season.`, live: false };
     if (!stay.ok) {
-      const off = stay.need.filter((n) => n.now < n.min - 0.05).map((n) => `${n.now} ${WORD[n.stat]}`);
+      const off = stay.need.filter((n) => n.now < n.min - 0.05).map((n) => `${n.now}${n.pct ? "%" : ""} ${WORD[n.stat]}`);
       return { text: `No longer true: now ${off.join(", ")} a game.`, live: false, stale: true };
     }
     const tight = stay.need.filter((n) => n.need > 0).sort((a, b) => b.need / (b.min || 1) - a.need / (a.min || 1));
@@ -499,7 +525,20 @@ export function whenWithin(text, seasons) {
 // 0.78: games missed in a row are not a streak he extends by playing ("returned to the court after missing 11 consecutive
 // games due to a left knee contusion" was tagged "Active streak · 11 → 12 if he plays tonight"; the user, 11/16).
 export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|was out|been out|out for|inactive for|absent for|did not play in|unavailable for)\b[^.]{0,40}\b\d+ (?:consecutive|straight)\b|\b\d+ (?:consecutive|straight) (?:games|contests) (?:missed|out|on the sidelines)\b|\b(?:after|following) (?:a|an) \d+-game absence\b/i;
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null } = {}) {
+  // 0.203.0 (the user, 11/30): a table's header read into the line ("Rank PLAYER Cooper Flagg is tied third…") comes off,
+  // and so does a leading "Also" with nothing before it to be "also" to ("Also tied a career-high with four steals.").
+  for (const l of lines || []) {
+    const t0 = l.text;
+    l.text = l.text.replace(/^(?:(?:RANK|Rank|PLAYER|Player|TEAM|Team|GP|MIN|PTS|No\.|#)\s+){2,5}(?=[A-Z][a-z])/, "");
+    l.text = l.text.replace(/^Also,?\s+([a-z])/, (_, c) => c.toUpperCase());
+    // An undated one-game feat gets its game from the box scores, said in our words after the notes' own.
+    const w = box && l.playerId ? whenFeat(box, String(l.playerId), l.text, { quarter }) : null;
+    if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.when = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
+    if (l.text !== t0) { l.printed = t0; l.facts = describe(l.text, l); }
+    const bs = box && l.playerId && !w ? boxSays(box, String(l.playerId), l.text) : null;
+    if (bs) l.boxSays = bs;
+  }
   const T = tables || (doc ? readTables(doc) : []);
   for (const l of lines || []) {
     const w = l.player && careers ? whenWithin(l.text, careers[l.player]) : null;
@@ -517,16 +556,18 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const hit = scoped.find((x) => x[1] === m[1] && x[3] === m[2] && [...words(x[4])].filter((w) => mine.has(w)).length >= 2);
     if (hit) { l.text = l.text.replace(new RegExp(`\\bone of ${m[1]} ${m[2]}\\b`), `one of ${m[1]} ${hit[2]} ${m[2]}`); l.facts = describe(l.text, l); }
   }
-  return checkCounts(checkRanksAgree(checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
+  return checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
     const d = l.facts;
     const names = l.player ? [l.player, l.player.split(" ").slice(-1)[0]] : teamNames;
     l.facts = d;
     const race = d.type === "rank" || d.type === "race" || d.type === "streak" || d.type === "alltime" || d.type === "club" ? tableFor(l, T, names) : null;
-    const stay = d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, box, l.playerId) : null;
+    let stay = d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, box, l.playerId) : null;
+    if (stay && !stay.ok && !/\bthis (?:season|year|campaign)\b|\bso far\b|\bthrough \d+ games\b/i.test(l.text)) stay = { ...stay, career: true };
     const hook = hookFor(l, { race, stay });
     const f = { ...d.features, live: hook?.live ? 1 : 0 };
     const p = model ? score(f, model) : null;
-    return { ...l, features: f, type: d.type, tag: d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
+    if (l.boxSays && !hook) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: { text: l.boxSays.text, live: false } };
+    return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
   }), box)), box), box)));
 }
 // ---------- A game's date against the schedule (0.145.0) ----------
@@ -621,7 +662,8 @@ const REC_SAID = /\b(?:mov(?:ed|ing|es)|improv(?:ed|ing|es)|f(?:ell|alling|alls)
 const RANK_TAG = /^(?:T-)?(\d+)(?:st|nd|rd|th) (among [a-z]+|in NBA)$/;
 const RANK_STATS = [["ast", /\bassists?\b|\bapg\b/i], ["reb", /\brebound|\brpg\b/i], ["pts", /\bpoints?\b|\bppg\b|\bscoring\b/i], ["stl", /\bsteals?\b|\bspg\b/i], ["blk", /\bblocks?\b|\bbpg\b/i],
   ["fg3", /\bthree|\b3-point|\b3pm\b|\b3fg/i], ["fg", /\bfield goal|\bfg%/i], ["ft", /\bfree throw|\bft%/i]];
-export function checkRanksAgree(lines) {
+export function checkRanksAgree(box, lines) {
+  if (lines === undefined && Array.isArray(box)) { lines = box; box = null; }   // older callers: checkRanksAgree(lines)
   const seen = [];
   for (const l of lines || []) {
     const m = l.playerId && RANK_TAG.exec(l.tag || "");
@@ -630,11 +672,30 @@ export function checkRanksAgree(lines) {
     if (stats.length !== 1) continue;
     seen.push({ l, rank: +m[1], key: `${l.playerId}|${m[2]}|${stats[0]}`, figures: new Set(t.match(/\b\d{1,3}\.\d\b/g) || []) });
   }
+  // 0.203.0 (the user, 11/30, of Day'Ron Sharpe's "6th among NBA centers" and "fifth in APG (4.1) and sixth in total assists
+  // (77)": "are you not able to check the stats … if he currently has 77 assists, then that is the most recent"): which line
+  // is current, from the box scores. Each line's figures are set against his numbers now (a game to one decimal, and in all);
+  // the line that matches more of them is the current one, and only the other is flagged, as likely written earlier.
+  const now = (id, stat) => {
+    if (!box?.keys || !box.games) return null;
+    const K = Object.fromEntries(box.keys.map((k, i) => [k, i])), key = { ast: "ast", reb: "reb", pts: "pts", stl: "stl", blk: "blk", fg3: "fg3m" }[stat];
+    if (key == null || K[key] == null) return null;
+    const mine = box.games.map((g) => g.pl?.[id]).filter((r) => r && r[K.min] > 0);
+    if (!mine.length) return null;
+    const tot = mine.reduce((a, r) => a + (r[K[key]] || 0), 0);
+    return { total: tot, avg: (Math.round((tot / mine.length) * 10) / 10).toFixed(1) };
+  };
+  const fresh = (x, stat) => { const n = now(x.l.playerId, stat); if (!n) return 0; const t = plain(x.l.text); return (x.figures.has(n.avg) ? 1 : 0) + (new RegExp(`\\(${n.total}\\)|\\b${n.total} (?:total|assists|rebounds|points|steals|blocks|threes)\\b`, "i").test(t) ? 1 : 0); };
   for (const a of seen) {
     const b = seen.find((x) => x !== a && x.key === a.key && x.rank !== a.rank && [...x.figures].some((f) => a.figures.has(f)));
     if (!b) continue;
-    const note = `Rank check: another line in these notes has this at ${ordinal(b.rank)}, not ${ordinal(a.rank)}.`;
-    a.l.rankCheck = { said: a.rank, other: b.rank };
+    const stat = a.key.split("|")[2], fa = fresh(a, stat), fb = fresh(b, stat);
+    if (fa > fb) continue;   // this one is the current one: the other line carries the flag
+    const n = now(a.l.playerId, stat);
+    const note = fb > fa && n
+      ? `Rank check: another line in these notes has this at ${ordinal(b.rank)}, with his numbers now (${n.avg} a game, ${n.total} in all); this one looks older.`
+      : `Rank check: another line in these notes has this at ${ordinal(b.rank)}, not ${ordinal(a.rank)}.`;
+    a.l.rankCheck = { said: a.rank, other: b.rank, current: fb > fa ? b.rank : null };
     a.l.hook = a.l.hook ? { ...a.l.hook, text: `${a.l.hook.text} ${note}` } : { text: note, live: false };
   }
   return lines;
@@ -826,7 +887,7 @@ export function checkClubWho(lines, box) {
     const t = plain(l.text), last = plain(l.player || "").split(" ").filter((w) => !/^(?:jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0] || "";
     const printed = last && new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(t);
     const who = Object.keys(box.names).filter((id) => id !== String(l.playerId) && meets(id));
-    const his = mine.need.map((n) => `${n.now} ${WORD[n.stat]}`).join(", ");
+    const his = mine.need.map((n) => `${n.now}${n.pct ? "%" : ""} ${WORD[n.stat]}`).join(", ");
     if (who.length === 1 && !printed) {
       l.whoFixed = { was: l.player, now: box.names[who[0]] };
       l.player = box.names[who[0]]; l.playerId = who[0];

@@ -4178,7 +4178,7 @@ await bridgeChecks(ok, root);
   {
     const SW = await import("../src/situations/streakwatch.js");
     const src = fs.readFileSync(path.join(root, "src", "situations", "streakwatch.js"), "utf8");
-    ok((src.match(/\[30, 25, 20, 15\]/g) || []).length === 2 && typeof SW.teamSeqs === "function", "team streak watch (0.79): runs of games won or lost by 15+ join 20, 25 and 30");
+    ok((src.match(/\[30, 25, 20, 15\]/g) || []).length >= 2 && typeof SW.teamSeqs === "function", "team streak watch (0.79): runs of games won or lost by 15+ join 20, 25 and 30");
   }
 
   // Seeded rare game states reach NBA Live through tonight.json; the playoff ones wait.
@@ -7494,6 +7494,74 @@ await bridgeChecks(ok, root);
   const L = C.sinceLeaderLines({ rows, names: { a: "A", b: "B", c: "C" }, today: "2026-11-30" });
   ok(L.some((l) => l.cols.mode === "avg" && l.player === "B") && L.some((l) => l.cols.mode === "tot" && l.player === "B" && /leads the league in total /.test(l.text)),
     "leaders since a date (0.202.0; \"you may have to incorporate league leaders with totals as well\"): a game and in total", JSON.stringify(L.map((l) => l.text)));
+}
+
+// ---------- 0.203.0: the user's 19 screenshots of 11/30 (notes due diligence, season totals, new trackers) ----------
+{
+  const X = await import("../src/notes/boxscore.js");
+  const F = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (o) => keys.map((k) => o[k] ?? 0);
+  // Herro had exactly 20 on 11/27 and 12 on 11/28; Burries 23 and 20: the back-to-back is Burries's.
+  const box = { keys, names: { h: "Tyler Herro", b: "Brayden Burries", s: "Other Guy" }, games: [
+    { d: "2026-11-27", opp: "DET", home: false, pl: { h: row({ min: 30, pts: 20, stl: 1, reb: 5 }), b: row({ min: 28, pts: 23, stl: 4, reb: 6, ast: 2 }), s: row({ min: 20, pts: 8 }) } },
+    { d: "2026-11-28", opp: "OKC", home: true, pl: { h: row({ min: 31, pts: 12 }), b: row({ min: 29, pts: 20, fgm: 7, fga: 7, reb: 11, ast: 5 }), s: row({ min: 22, pts: 9 }) } },
+    { d: "2026-11-29", opp: "NYK", home: true, pl: { h: row({ min: 30, pts: 18 }), b: row({ min: 30, pts: 9, reb: 4 }), s: row({ min: 18, pts: 4 }) } }] };
+  const b2b = "Scored 20 points in back-to-back games for the first time in his career from Nov. 27-28.";
+  const c1 = X.checkLine(box, b2b, {}), c2 = X.checkLine(box, b2b, { namedId: "h" });
+  ok(c1.who === "b" && c1.multi && c1.span.join() === "2026-11-27,2026-11-28" && c2.named === "no",
+    "notes (0.203.0; the Bucks' Burries line credited to Herro): a run over several games is a floor in every game of the span, and the player has to meet it in each; exactly 20 in one of them isn't the claim", JSON.stringify([c1.who, c2.named]));
+  const w1 = X.whenFeat(box, "b", "Tied a career-high with four steals."), w2 = X.whenFeat(box, "b", "He is the first player in team history with a game of at least 15 points, 10 rebounds, five assists and a perfect FG%.");
+  const w3 = X.whenFeat(box, "s", "He is the first player in team history with a game of at least 30 points, 10 rebounds and five assists."), w4 = X.whenFeat(box, "b", "Tied a career-high with four steals on Nov. 27.");
+  ok(w1?.say === "Nov. 27 at DET" && w2?.say === "Nov. 28 vs. OKC" && w3?.none && w4 === null,
+    "notes (0.203.0; \"lacks requisite context\"): an undated one-game feat gets the game of his that has it (a perfect night from the field read from makes and tries); a specific one no game of his has is \"not this season\"; a dated one is left alone", JSON.stringify([w1, w2, w3, w4]));
+  const bs = X.boxSays(box, "b", "Burries had 20 points, 12 rebounds and five assists vs. Oklahoma City on Nov. 28."), bs0 = X.boxSays(box, "b", "Burries had 20 points, 11 rebounds and five assists on Nov. 28.");
+  ok(bs?.stat === "reb" && bs.said === 12 && bs.box === 11 && /^Box check: the notes say 12 rebounds on Nov\. 28 vs\. OKC; the box score has 11\.$/.test(bs.text) && bs0 === null,
+    "notes (0.203.0; Wembanyama's 19 rebounds on 11/21, 18 in the box score): a dated game line with one number off the box score is shown as printed with the box score's beside it", JSON.stringify(bs));
+  const zion = { keys, names: { z: "Zion Williamson" }, games: Array.from({ length: 10 }, (_, i) => ({ d: `2026-11-${String(10 + i).padStart(2, "0")}`, opp: "XXX", pl: { z: row({ min: 30, pts: 22, fgm: 9, fga: 15 }) } })) };
+  const L = F.annotate([{ text: "Zion Williamson is the only player in NBA history to average 23-plus points on 59.0% or better shooting from the field.", player: "Zion Williamson", playerId: "z", kind: "context" },
+    { text: "Williamson is 1-of-2 NBA players this season to average 20-plus points on 59.0% or better from the field (min. 15 GP), along with Giannis Antetokounmpo (MIA).", player: "Zion Williamson", playerId: "z", kind: "context" },
+    { text: "Rank PLAYER Cooper Flagg is tied third in the league in clutch points.", player: "Cooper Flagg", kind: "context" }], { box: zion });
+  ok(/^Career mark/.test(L[0].tag) && /^Career mark, not this season's: he's at 22 points, 60% from the field this season\.$/.test(L[0].hook?.text || "") && !L[0].hook.stale
+    && L[1].tag === "1 of 2 this season" && /^Cooper Flagg is tied third/.test(L[2].text) && L[2].printed.startsWith("Rank PLAYER"),
+    "notes (0.203.0; Zion's \"only player in NBA history to average 23-plus on 59%\": \"this definitely isn't from this season\"): a club whose numbers this season's box scores don't reach, not said to be this season's, is a career mark and is kept; the this-season club stands; a table header read into a line comes off", JSON.stringify(L.map((l) => [l.tag, l.hook?.text, l.text.slice(0, 30)])));
+  const ST = await import("../src/records/seasontotals.js");
+  const pg = { a: Array.from({ length: 18 }, (_, i) => ({ d: `2026-11-${String(1 + i).padStart(2, "0")}`, team: "DET", ast: 6, pts: 10, reb: 2 })) };
+  const seasons = { keys: ["season", "g", "pts", "reb", "ast"], players: { "Ausar Thompson": [["2024-25", 59, 594, 303, 100], ["2025-26", 73, 721, 418, 120]] } };
+  const sr = ST.seasonTotals({ pg, seasons, names: { a: "Ausar Thompson" }, season: "2026-27" });
+  const ast = sr.find((r) => r.stat === "ast"), others = sr.filter((r) => r.stat !== "ast");
+  ok(ast && ast.status === "near" && ast.now === 108 && ast.best.total === 120 && ast.need === 13 && !others.length && /108 assists in 18 games, 90% of his best season \(120 in '25-26, 73 games\); 13 more passes it/.test(ast.text),
+    "season totals (0.203.0; the user: \"once a player is close to 85% of a previous season high in a counting stat while games played doesn't surpass games played of the season\"): 85% of his best season in fewer games is watched, with what passes it", JSON.stringify(sr));
+  pg.a.push({ d: "2026-11-20", team: "DET", ast: 14, pts: 10 });
+  const sr2 = ST.seasonTotals({ pg, seasons, names: { a: "Ausar Thompson" }, season: "2026-27" }).find((r) => r.stat === "ast");
+  const tl = ST.seasonTotalLines({ pg, seasons, names: { a: "Ausar Thompson" }, season: "2026-27" });
+  ok(sr2.status === "passed" && sr2.passedIn === 19 && sr2.passedOn === "2026-11-20" && tl.length === 1 && /already the most of any season of his/.test(tl[0].text),
+    "season totals (0.203.0): a pass in fewer games stays on the page and is a briefing line the night after it happens only", JSON.stringify([sr2, tl]));
+  const CI = await import("../src/situations/cities.js");
+  const g = (date, home, away, city, final) => ({ date, home, away, city, final, seasonType: 2 });
+  const cr = CI.cityRuns({ schedules: { ORL: [g("2026-11-01", "ORL", "BOS", "Orlando", true), g("2026-11-03", "ORL", "NYK", "Orlando", true), g("2026-11-05", "MIA", "ORL", "Miami", true), g("2026-11-07", "ORL", "CHI", "Orlando", true), g("2026-12-01", "DAL", "ORL", "Dallas", false), g("2026-12-03", "HOU", "ORL", "Houston", false), g("2026-12-05", "HOU", "ORL", "Houston", false)] }, through: "2026-11-30" });
+  const o = cr.teams[0];
+  ok(o.n === 5 && o.from === "2026-11-03" && o.to === "2026-12-03" && o.played === 3 && o.left === 2 && o.current && o.now.game === 4 && o.next.city === "Dallas" && o.next.opp === "DAL",
+    "different cities (0.203.0; Orlando's 16 from 11/3 to 12/15): a run of games each in a different city from the last is counted over the whole schedule, played and to come", JSON.stringify(o));
+  const C = await import("../src/situations/concepts.js");
+  const tri = (h, a, pl) => ({ d: "2026-11-01", id: Math.random().toString(36).slice(2), h, a, hs: 110, as: 100, hb: Array(13).fill(0), ab: Array(13).fill(0), pl });
+  const p3 = (side, m, a, pts) => [side, 1, 30, pts, 8, 16, m, a, 2, 2, 5, 3, 1, 1, 0];
+  const rowsT = Array.from({ length: 10 }, () => tri("MEM", "AAA", { m1: p3(0, 4, 9, 18), m2: p3(0, 4, 9, 16), m3: p3(0, 5, 11, 15), a1: p3(1, 5, 11, 25), a2: p3(1, 5, 11, 22), a3: p3(1, 1, 5, 21) }));
+  const T3 = C.trioLines({ rows: rowsT, names: { m1: "Cedric Coward", m2: "Jaylen Wells", m3: "Cam Spencer", a1: "A One", a2: "A Two", a3: "A Three" } });
+  ok(T3.some((l) => l.team === "MEM" && /are the only three teammates in the league with 40\+ threes each at 40%\+ from three/.test(l.text)) && T3.some((l) => l.team === "AAA" && /the only team with three players averaging 20\+/.test(l.text)),
+    "teammate trios (0.203.0; Memphis's 40 threes at 40%): three teammates at a round bar no other team's three reach", JSON.stringify(T3.map((l) => l.text)));
+  const SW = await import("../src/situations/streakwatch.js");
+  const hist = { games: [] }, rws = [];
+  const opp = ["BOS", "NYK", "MIA", "CHI", "DAL"];
+  for (let i = 0; i < 5; i++) { rws.push({ d: `2026-11-${String(2 * i + 1).padStart(2, "0")}`, h: opp[i], a: "GSW", hs: 130, as: 100 }); rws.push({ d: `2026-11-${String(2 * i + 2).padStart(2, "0")}`, h: "GSW", a: "UTA", hs: 120, as: 118 }); }
+  const wl = SW.streakWatch({ history: hist, rows: rws, today: "2026-11-11" }).filter((l) => l.team === "GSW");
+  ok(wl.some((l) => /^GSW has lost by 30\+ in 5 straight road games/.test(l.text)),
+    "streak watch (0.203.0; the Warriors' five straight road losses by 20+): margins over a team's road games alone, with home wins in between", JSON.stringify(wl.map((l) => l.text)));
+  const V = await import("../src/records/verified.js");
+  const chk = { differ: [{ player: "Anthony Davis", stat: "reb", ours: 8809, theirs: 8808, source: "WAS notes" }] };
+  V.settleChecks(chk, { rows: [{ player: "Anthony Davis", stat: "reb", scope: "career", value: 8752, asOf: "2026-11-14" }, { player: "Anthony Davis", stat: "reb", scope: "career", value: 8809, asOf: "2026-11-30" }] });
+  ok(chk.differ[0].settled?.value === 8809,
+    "count check (0.203.0; Anthony Davis 8,809, \"this continues to appear\"): a confirmation is found among all of a player's rows, not only the first in the file", JSON.stringify(chk));
 }
 
 const snapDir = path.join(root, "tests", "expected");
