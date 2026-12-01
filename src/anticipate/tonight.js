@@ -910,7 +910,9 @@ export function tonightStorylines(args) {
     for (const k of KEEP_KINDS) {
       const best = ranked.find((l) => l.kind === k);
       if (!best || lines.includes(best) || !lines.length) continue;
-      let i = lines.length - 1; while (i >= 0 && KEEP_KINDS.includes(lines[i].kind)) i--;
+      // 0.208.4 (the audit of 0.208.3: the title race took the place of "Josh Hart OUT … NYK 3-1 without him" in the Knicks-Bulls
+      // card): an absence tonight isn't the line given up either
+      let i = lines.length - 1; while (i >= 0 && (KEEP_KINDS.includes(lines[i].kind) || lines[i].kind === "injury")) i--;
       if (i >= 0) lines[i] = best;
     }
     return { ...g, lines };

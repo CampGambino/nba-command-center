@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.4 (2026-12-01): a kept line never takes the place of an absence tonight
+
+The audit of 0.208.3 (the build of 6:26 PM): the Knicks-Bulls card gained "Karl-Anthony Towns is tied for 1st in rebounding…" and lost "Josh Hart OUT (left calf tightness): NYK 3-1 without him (+12.5 a game), 9-7 with", the card's lowest line. A line that keeps a place in its game's card (the 50-40-90 club, national TV, award eligibility, now a title race: `KEEP_KINDS`) took the lowest line that wasn't one of them, an absence included. Now it skips absences too.
+
+**Before and after, every game's card on the 12/1 slate** (old and new code on the same published files, the notes and matchups included as the build reads them): one card changed. NYK @ CHI: Josh Hart's absence back in; Jalen Brunson's 4th quarters of his last 10 games (the lowest line that isn't an absence) out. NBA Live's pre-game cards read a game's first three lines, unchanged.
+
+**Checked:** tests 1,459 with `samples/` (1 new: the kept kinds and the absence they never replace); lint clean; notes audit 15 of 15, 0 problems. The game cards (`tonight.json`) are read by the site's game cards, Discord and NBA Live: no field changed.
+
+**Self-audit:** 0.208.3's audit read the Knicks-Bulls card from code run without the notes lines, where both title lines fit on their own; only the live build, with the notes, showed what the kept line pushed out. A card is checked from the build's own files from now on.
+
 ## 0.208.3 (2026-12-01): the full audit of 0.206.3-0.208.2; what it found and fixed
 
 The user, 12/1, 6:10 PM: "remember to conduct a full audit after each implemention to find any errors, omissions, or otherwise". The day's versions each had a self-audit; this one went over all of them against the live site and data, including what those skipped (the headless page look, the site audit, the diagnostic).

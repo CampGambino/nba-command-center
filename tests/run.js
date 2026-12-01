@@ -7764,6 +7764,8 @@ await bridgeChecks(ok, root);
     const miss = kinds.filter((k) => !has(KI, k, (x) => `\\b${x}: \\[`) || (k !== "find" && !has(GR, k, (x) => `"${x}"`)) || !has(WO, k, (x) => `\\b${x}: "`) || !has(PK, k, (x) => `\\b${x}: "`));
     ok(kinds.length > 20 && !miss.length, "pages (0.208.3): every kind on today's ranked list has an icon and link, a group and a word on the front page, and a word on the player hub", JSON.stringify({ kinds: kinds.length, miss }));
   }
+  ok(/const KEEP_KINDS = \["club", "tv", "awards", "title"\]/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /KEEP_KINDS\.includes\(lines\[i\]\.kind\) \|\| lines\[i\]\.kind === "injury"/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")),
+    "game cards (0.208.3, 0.208.4): a title race keeps a place in its game's card, and the line it (or the club, TV or award line) takes the place of is never an absence tonight (Josh Hart's, 12/1)");
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
   ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));
