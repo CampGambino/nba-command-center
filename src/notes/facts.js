@@ -537,8 +537,12 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     if (!v.checks.length) continue;
     const mine = String(l.playerId), why = v.fails[mine];
     if (!why) { if (v.fits.includes(mine)) l.verified = v.checks; continue; }
-    const person = why.some((w) => w !== "the numbers in it");
-    if (l.how === "named") { if (person) l.whoCheck = `the line calls him ${why.filter((w) => w !== "the numbers in it").join(" and ")}; he isn't`; continue; }
+    const person = why.some((w) => w !== "the numbers in it" && w !== "the run in it");
+    // 0.205.0: a run of triple- or double-doubles "this season" that no teammate's box scores have is not this season's
+    // (the Jazz's "Nurkic joins Nikola Jokic as the only other center to record three consecutive triple doubles this
+    // season", printed after he had played two games: last season's notes)
+    if (why.includes("the run in it") && v.runThisSeason && !v.fits.length) { l.notThisSeason = "no player on the team has that run in this season's box scores"; continue; }
+    if (l.how === "named") { if (person) l.whoCheck = `the line calls him ${why.filter((w) => w !== "the numbers in it" && w !== "the run in it").join(" and ")}; he isn't`; continue; }
     if (v.fits.length === 1) { l.creditedFirst = l.player; l.player = box.names[v.fits[0]]; l.playerId = v.fits[0]; l.how = "checked"; l.verified = v.checks; continue; }
     if (person || v.fits.length > 1) l.wrongWho = `credited to ${l.player}, but ${why.join(" and ")} ${why.length > 1 ? "don't" : "doesn't"} fit him; ${v.fits.length ? `${v.fits.length} teammates fit` : "no teammate fits"}`;
   }
@@ -548,6 +552,11 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const t0 = l.text;
     l.text = l.text.replace(/^(?:(?:RANK|Rank|PLAYER|Player|TEAM|Team|GP|MIN|PTS|No\.|#)\s+){2,5}(?=[A-Z][a-z])/, "");
     l.text = l.text.replace(/^Also,?\s+([a-z])/, (_, c) => c.toUpperCase());
+    // 0.205.0 (the user, 12/1, of the Bulls' Hield line running on into "3+ Since Nov. 13, Hield leads the NBA in with 34. 3 F G
+    // M The Bulls bench is averaging…": "might be jumbled"): a table's cells read into a sentence (letters spaced out, "3 F G
+    // M"; a word gone from between "in" and "with") end the line at the sentence before them
+    { const junk = l.text.search(/(?:\b[A-Z0-9] ){2,}[A-Z]\b|\bin with\b|\s\d\+\s+(?=[A-Z])/);
+      if (junk > 0) { const keep = l.text.slice(0, l.text.lastIndexOf(".", junk) + 1).trim(); if (keep.length >= 40) l.text = keep; } }
     // An undated one-game feat gets its game from the box scores, said in our words after the notes' own.
     const w = box && l.playerId ? whenFeat(box, String(l.playerId), l.text, { quarter }) || whenRun(box, String(l.playerId), l.text) : null;
     if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.feat = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
@@ -1074,6 +1083,45 @@ export function eventDate(text, { today, firstGame = null } = {}) {
   return ok.length ? ok[ok.length - 1] : null;
 }
 
+/**
+ * 0.205.0 (the user, 12/1, of the Suns' "Recorded his 17,000th point on Dec. 1 at Lakers" shown on Dec. 1 before the game:
+ * "he couldn't have set this mark today but in a previous season", and the Jazz's "three consecutive triple doubles (1/20-
+ * 1/24)" when Nurkić had played two games): a line whose every date is before this season's first game, or is today or
+ * later with no game played on it, is from another season. Not for a line that looks ahead ("tonight", "will"), and not for
+ * a date after "since" (a reference point, not the feat).
+ */
+export function datedOutside(text, { today, first = null, played = new Set() } = {}) {
+  if (!today || !first) return null;
+  const t = plain(text).replace(/\bsince\s+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:,\s+(?:19|20)\d\d)?|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/gi, "");
+  if (/\btonight\b|\bwill\b|\bupcoming\b|\bnext\b|\benters?\b|\bentering\b/i.test(t)) return null;
+  // a date after "the other time", "the last time", "previously" is the earlier one the line compares with
+  const cmp = t.search(/\b(?:the other (?:time|one)|the (?:last|previous) time|previously|the other came)\b/i);
+  const own = cmp > 0 ? t.slice(0, cmp) : t;
+  const y = Number(today.slice(0, 4)), m0 = Number(today.slice(5, 7));
+  // a month after this one is last calendar year's (December's notes saying "Jan. 20" mean last January)
+  const iso = (mo, d) => `${mo > m0 ? y - 1 : y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const ds = [];
+  for (const m of own.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)) { if (!m[3] && +m[1] <= 12 && +m[2] <= 31) ds.push(iso(+m[1], +m[2])); }
+  for (const m of own.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?![,.]?\s*(?:19|20)\d\d)/gi)) ds.push(iso(MON[m[1].toLowerCase()], +m[2]));
+  if (!ds.length) return null;
+  const inSeason = ds.filter((d) => d >= first && d < today && played.has(d));
+  if (inSeason.length) return null;
+  const late = ds.filter((d) => d >= today);
+  // today or later counts only for a line that says it happened (a schedule note, "in Texas for back-to-back contests (Dec.
+  // 1-2)", is about this week)
+  const past = /\b(?:recorded|scored|became|posted|had|tallied|grabbed|dished|notched|set|reached|hit|made|finished|joined|tied|matched|totaled|went|was)\b/i.test(own);
+  // a week of leeway before the team's first game (a Player of the Week from Oct. 20 when its first game was 10/21)
+  const before = new Date(Date.parse(`${first}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+  return late.length && late.length === ds.length && past ? `dated ${late[0].slice(5).replace("-", "/")}, a day with no game played yet: another season's`
+    : ds.every((d) => d < before) ? `dated ${ds[0].slice(5).replace("-", "/")}, before this season's first game: another season's` : null;
+}
+/** 0.205.0 (the user, 12/1, of the Blazers' "Jrue Holiday ranks highly in several bench categories": "it leaves me having to
+ *  do research instead of telling me"): a line with no number and no mark (first, only, most, record, career, history …). */
+export function vagueLine(text) {
+  const t = plain(text);
+  return !/\d/.test(t) && !/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|only|most|fewest|record|career|history|all-time|leads?|straight|consecutive|best|worst|highest|lowest|never|every|since|triple-double|double-double|once|twice|streak|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand)\b/i.test(t);
+}
+
 /** Rare over a long span: "since 2014", "since 1985-86", "first time in 12 years". */
 export function longSpan(text, today) {
   const y = Number(today.slice(0, 4));
@@ -1400,11 +1448,15 @@ export function trimLines(lines, { box = null, today, home = null, floor = 4, op
   const checked = (l) => {
     if (l.wrongWho) return `credited to the wrong player (${l.wrongWho})`;
     if (l.feat?.none) return "a past season's feat (not this season)";
+    if (l.notThisSeason) return `not this season (${l.notThisSeason})`;
+    const dated = datedOutside(l.text, { today, first: box?.games?.length ? [...box.games].sort((a, b) => a.d.localeCompare(b.d))[0].d : null, played: new Set((box?.games || []).map((g) => g.d)) });
+    if (dated) return dated;
     if (/^Career mark/.test(l.tag || "")) {
       const close = l.stay?.need?.every((n) => n.now >= n.min * 0.95);
       if (!(teamGames >= 60 && close)) return "a career mark, not this season's (back late in the season if he is on course to match it)";
     }
     if (l.rankCheck?.current != null) return `an older rank (${ordinal(l.rankCheck.said)}); another line in these notes has him ${ordinal(l.rankCheck.current)} with his numbers now`;
+    if (vagueLine(l.text)) return "says no number or mark (\"ranks highly in several bench categories\")";
     return null;
   };
   for (const l of lines) { const why = checked(l) || older(l) || lower(l) || passed(l) || trimReason(l, { box, today, home, opp }); (why ? trimmed : keep).push(why ? { ...l, trimmed: why } : l); }

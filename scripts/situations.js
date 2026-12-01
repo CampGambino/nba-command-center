@@ -647,7 +647,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
     // 0.141.15: the game notes' facts (written by tonight.js, earlier in the build), for streaks the notes were following.
     let notesFacts = null;
     try { const nf = path.join(root, "docs", "data", "notes-facts.json"); if (fs.existsSync(nf)) notesFacts = JSON.parse(fs.readFileSync(nf, "utf8")); } catch (e) { console.error(`notes facts not read for prep: ${e.message}`); }
-    const prep = prepLines({ pg, rows, logs: logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts });
+    // 0.205.0: the awards lists, for how well known a player is (prep.js prominence)
+    let awardsEarly = null;
+    try { const hfa = path.join(root, "src", "data", `nba-history-${seasonTag}.json`); if (fs.existsSync(hfa)) awardsEarly = JSON.parse(fs.readFileSync(hfa, "utf8")).awards || null; } catch { /* no awards: this season's role alone */ }
+    const prep = prepLines({ pg, rows, logs: logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
       const { seasonTotals } = await import("../src/records/seasontotals.js");
@@ -813,9 +816,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
       // 0.187.0 (the user, 11/28: "same for teams", "build it"): every quarter, both halves and clutch time, players and
       // teams; and home / road, back-to-backs, teams over .500 and without a teammate (src/situations/situational.js)
       const { situationalLines } = await import("../src/situations/situational.js");
-      const si = situationalLines({ rows, names: NAMES, slate, teamOf });
-      prep.lines.push(...sp, ...si);
-      fs.writeFileSync(path.join(root, "docs", "data", "splits.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, lastSeason: last ? last.season : null, playing: [...new Set(slate.flatMap((g) => [g.home, g.away]))], lines: [...sp, ...si].sort((a, b) => b.score - a.score) }));
+      const si = situationalLines({ rows, names: NAMES, slate, teamOf, today });
+      // 0.205.0: tonight's lines are the cuts that apply tonight, with tonight's side said; the page keeps each one's strongest
+      prep.lines.push(...sp, ...si.filter((l) => l.tonight).map((l) => ({ ...l, text: `${l.text} (${l.tonight})` })));
+      fs.writeFileSync(path.join(root, "docs", "data", "splits.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, lastSeason: last ? last.season : null, playing: [...new Set(slate.flatMap((g) => [g.home, g.away]))], lines: [...sp, ...si.filter((l) => !l.alt)].sort((a, b) => b.score - a.score) }));
       const by = (l, f) => l.filter(f).length;
       console.log(`splits: ${by(sp, (l) => l.player)} lines for ${new Set(sp.filter((l) => l.player).map((l) => l.id)).size} scorers (one a direction) and ${by(sp, (l) => !l.player)} teams with recent quarters, halves or clutch time well off their own (${by(sp, (l) => l.dir === "down")} down, ${by(sp, (l) => l.dir === "up")} up; ${["q1", "q2", "q3", "q4", "h1", "h2", "clutch"].map((w) => `${w} ${by(sp, (l) => l.stretch === w)}`).join(", ")}; ${rows.filter((g) => g.qp).length} of ${rows.length} games with every quarter)${last ? "" : "; no last-season file"}; situations: ${by(si, (l) => l.player)} players and ${by(si, (l) => !l.player)} teams (${["home", "b2b", "above", "without"].map((c) => `${c} ${by(si, (l) => l.cut === c)}`).join(", ")})`);
     } catch (e) { prep.errors.push(`splits: ${e.message}`); console.error(`splits not written: ${e.message}`); }
@@ -936,7 +940,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       try {
         const { allShifts, shiftStoryLines } = await import("../src/situations/shifts.js");
         shiftAll = allShifts(pg, NAMES, (id, last) => nowTeam({ id, team: last }).team);
-        const SL = shiftStoryLines(shiftAll, new Set(slate.flatMap((g) => [g.away, g.home])));
+        const SL = shiftStoryLines(shiftAll, new Set(slate.flatMap((g) => [g.away, g.home])), { past: (logsFull || logsData)?.players || null });
         prep.lines.push(...SL);
         console.log(`shifts for the Watch List: ${SL.length} line(s) on tonight's teams`);
       } catch (e) { prep.errors.push(`shifts: ${e.message}`); }
@@ -1360,7 +1364,7 @@ try {
     // The briefing (0.66): one ranking over every candidate line, with what was already shown on earlier days.
     try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");
-      const { briefing, withoutTonights } = await import("../src/anticipate/briefing.js");
+      const { briefing, withoutTonights, whoWeight } = await import("../src/anticipate/briefing.js");
       const cand = tonightCandidates(args);
       for (const l of cand.all) if (l.player) l.player = ACCENTS.get(l.player) || l.player;   // 0.145.0: one spelling per player (the line's text stays as built)
       const seenFile = path.join(root, "history", "briefing-seen.json");
@@ -1424,11 +1428,12 @@ try {
         // night's lines and the finder's league list in one order).
         stream: [
           ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, status: ledgerFirstRun ? null : l.status || null, from: "tonight" })),
-          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, rank: Math.round(((l.score ?? 3) + 0.3) * 100) / 100, from: "last" })),
+          // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
+          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, rank: Math.round(((l.score ?? 3) + 0.3 + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "last" })),
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
           ...withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
-            rank: Math.round((l.score + boost(l, model, args.prep?.stars || {})) * 100) / 100, from: "find" })),
+            rank: Math.round((l.score + boost(l, model, args.prep?.stars || {}) + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "find" })),
         ].sort((x, y) => y.rank - x.rank),
         news: buzz ? Object.entries(buzz.players).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, n]) => ({ name, n, titles: buzz.titles[name] || [] })) : null }));
       console.log(`briefing: ${cand.all.length} candidates -> top ${b.top.length}, deep cuts ${b.deep.length}; ${model.n} votes, ${Object.keys(model.weights).length} learned weights; ${buzz ? `${Object.keys(buzz.players).length} players and ${Object.keys(buzz.teams).length} teams in the headlines` : "no headlines"}; ${(args.prep?.lastNight || []).length} lines from last night`);

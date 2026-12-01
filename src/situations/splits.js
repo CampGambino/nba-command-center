@@ -104,10 +104,11 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         if (B.g < SPLITS.minBase || B.fga < SPLITS.minBaseFga * half || W.fga < st.minWinFga) continue;
         const wp = W.pts / n, bp = B.pts / B.g, rate = B.fgm / B.fga, wr = W.fgm / W.fga, r3 = B.fg3a ? B.fg3m / B.fg3a : null, w3 = W.fg3a ? W.fg3m / W.fg3a : null;
         const ptsDown = wp <= bp * SPLITS.drop && bp - wp >= SPLITS.dropPts * half, ptsUp = wp >= bp * SPLITS.rise && wp - bp >= SPLITS.risePts * half;
-        const fgDown = W.fga >= SPLITS.fgMin * half && wr <= rate - SPLITS.fgGap, fgUp = W.fga >= SPLITS.fgMin * half && wr >= rate + SPLITS.fgGap;
-        const thDown = r3 != null && B.fg3a >= 20 && W.fg3a >= SPLITS.threeMin && w3 <= r3 - SPLITS.threeGap, thUp = r3 != null && B.fg3a >= 20 && W.fg3a >= SPLITS.threeMin && w3 >= r3 + SPLITS.threeGap;
         // one direction: down needs his points down (or flat) and a shooting slide or the points slide itself; up the same
-        const down = (ptsDown || ((fgDown || thDown) && wp <= bp)), up = (ptsUp || ((fgUp || thUp) && wp >= bp));
+        // 0.205.0 (the user, 12/1, of Quickley's 3rd quarters, 4.9 points a game against 4.4 on hotter threes: "there is
+        // barely any difference. why am I being served this?"): the line leads with his points, so his points have to move
+        // (the drop or rise above); shooting alone, with his points where they were, is no line
+        const down = ptsDown, up = ptsUp;
         if (down === up) continue;
         // the spread of his points a stretch, from this season's earlier games (at least 3 a quarter: few games read small)
         const bpts = before.map((e) => e.x[S.pts]), mean = bpts.length ? bpts.reduce((a, b) => a + b, 0) / bpts.length : bp;

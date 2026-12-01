@@ -7590,7 +7590,7 @@ await bridgeChecks(ok, root);
   ok(V.personChecks("Became a starter in his rookie season.", "2026-11-30").length === 0 && V.personChecks("Is one of two third-year players to…", "2026-11-30")[0]?.kind === "year",
     "notes (0.204.0): \"his rookie season\" isn't a claim he is a rookie now; \"third-year players\" is", "");
   // trims
-  const T = F.trimLines([{ text: "x one", tag: "Career mark · Only one", stay: { need: [{ now: 22.1, min: 23 }] } }, { text: "x two", feat: { none: true } }, { text: "x three", rankCheck: { said: 6, other: 5, current: 5 } }, { text: "x four", wrongWho: "credited to A" }, { text: "x five", tag: "Notes" }], { box: { games: Array.from({ length: 20 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}` })) }, today: "2026-11-30", floor: 0 });
+  const T = F.trimLines([{ text: "x 1", tag: "Career mark · Only one", stay: { need: [{ now: 22.1, min: 23 }] } }, { text: "x 2", feat: { none: true } }, { text: "x 3", rankCheck: { said: 6, other: 5, current: 5 } }, { text: "x 4", wrongWho: "credited to A" }, { text: "x 5", tag: "Notes" }], { box: { games: Array.from({ length: 20 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}` })) }, today: "2026-11-30", floor: 0 });
   ok(T.keep.length === 1 && T.trimmed.map((l) => l.trimmed.split(" (")[0].split(";")[0]).join("|") === "a career mark, not this season's|a past season's feat|an older rank|credited to the wrong player",
     "notes (0.204.0; \"past season info … doesn't need to be brought up during the season\", \"does this need to be displayed at all?\"): career marks (until late in the season), past seasons' feats, an older rank and a line credited to the wrong player are trimmed", JSON.stringify(T.trimmed.map((l) => l.trimmed)));
   const nr = fs.readFileSync(path.join(root, "src", "notes", "narrative.js"), "utf8");
@@ -7607,6 +7607,65 @@ await bridgeChecks(ok, root);
     "Lineups: 2- to 5-man units", "Career highs allowed", "Season totals vs his best season", "Teams: games in a different city each time", "Odd lines and outlier games", "Players: active streaks", "Standings and magic numbers", "One player: everything on him"];
   const missingNav = need.filter((n) => !navS.includes(`["${n}",`));
   ok(!missingNav.length, "menu (0.204.0; \"unacceptable behavior. you are required to run a full audit after every iteration\"): every entry the user has had is still in the menu", missingNav.join(", "));
+}
+
+// ---------- 0.205.0: the user's 20 screenshots of 12/1 (lines in the wrong season or about the wrong player; who matters) ----------
+{
+  const F = await import("../src/notes/facts.js");
+  const V = await import("../src/notes/verify.js");
+  const o = { today: "2026-12-01", first: "2026-10-21", played: new Set(["2026-11-28", "2026-11-29"]) };
+  ok(/a day with no game played yet/.test(F.datedOutside("Recorded his 17,000th point on Dec. 1 at Lakers, becoming third youngest player to reach 17,000 career points", o) || "")
+    && /before this season's first game/.test(F.datedOutside("Nurkic recorded three consecutive triple doubles, over the span of three games (1/20-1/24)", o) || "")
+    && F.datedOutside("Has connected on three-plus in six straight games (11/18-11/28)", o) === null && F.datedOutside("His most since Jan. 20 vs. Utah.", o) === null,
+    "notes (0.205.0; Booker's \"17,000th point on Dec. 1\" shown on Dec. 1, Nurkić's \"(1/20-1/24)\"): a line dated only before this season's first game, or on a day with no game played yet, is another season's; a \"since\" date is a reference, not the feat", "");
+  ok([
+    "Rick Carlisle is 36-34 all-time against the Cavaliers (entering 12/01).",
+    "The Toronto Raptors are in Texas for back-to-back contests (Dec. 1-2), including the first of a two-game season series",
+    "Named Western Conference Player of the Week for games played from Oct. 20-25",
+    "the second time the Warriors have had four consecutive comeback wins, the other time coming from Feb. 26 to Mar. 3, 2023.",
+  ].every((t) => F.datedOutside(t, o) === null),
+    "notes (0.205.0, the season-date rule's own audit): \"entering 12/01\", a schedule note for this week, a Player of the Week from the week before the opener, and the earlier date a line compares with are not another season's", "");
+  ok(F.vagueLine("Coming off the bench in all but one game so far this season, Jrue Holiday ranks highly in several bench categories.") && !F.vagueLine("The Hawks enter Tuesday riding a six-game streak"),
+    "notes (0.205.0; \"it leaves me having to do research instead of telling me\"): a line with no number and no mark is trimmed", "");
+  const L = F.annotate([{ text: "Buddy Hield has connected on three-plus in six straight games (11/18-11/28), the longest active streak in the league. 3+ Since Nov. 13, Hield leads the NBA in with 34. 3 F G M The Bulls bench is averaging 42.1 ppg this season.", player: "Buddy Hield", kind: "history" }]);
+  ok(L[0].text === "Buddy Hield has connected on three-plus in six straight games (11/18-11/28), the longest active streak in the league.", "notes (0.205.0; the Hield line \"might be jumbled\"): a table's cells read into a line end it at the sentence before them", L[0].text);
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (o2) => keys.map((k) => o2[k] ?? 0);
+  const box = { keys, names: { c: "Nic Claxton", g: "Josh Giddey", n: "Jusuf Nurkić" }, games: [
+    { d: "2026-11-22", opp: "DEN", pl: { c: row({ min: 25, pts: 8, ast: 2 }), g: row({ min: 38, pts: 23, reb: 14, ast: 22 }), n: row({ min: 20, pts: 12, reb: 10, ast: 10 }) } },
+    { d: "2026-11-24", opp: "MIA", pl: { c: row({ min: 25, pts: 10, ast: 3 }), g: row({ min: 34, pts: 18, reb: 9, ast: 11 }), n: row({ min: 22, pts: 14, reb: 11, ast: 4 }) } }] };
+  const v1 = V.whoFits({ text: "His 22 assists are the most in an NBA game this season and tied the second-most in a game in team history.", box });
+  const v2 = V.whoFits({ text: "Nurkic joins Nikola Jokic as the only other center to record three consecutive triple doubles this season.", box });
+  ok(v1.fits.join() === "g" && v1.fails.c && v2.fits.length === 0 && v2.runThisSeason,
+    "notes (0.205.0; the Bulls' 22 assists credited to Nic Claxton, Josh Giddey's; \"why is this continually happening?\"): one game's number decides whose a line is when exactly one teammate has had it; a run of triple-doubles is checked against his straight games", JSON.stringify([v1, v2]));
+  const A = F.annotate([{ text: "His 22 assists are the most in an NBA game this season and tied the second-most in a game in team history.", player: "Nic Claxton", playerId: "c", how: "paragraph", kind: "history" },
+    { text: "Nurkic joins Nikola Jokic as the only other center to record three consecutive triple doubles this season.", player: "Jusuf Nurkić", playerId: "n", how: "named", kind: "history" }], { box });
+  ok(A[0].player === "Josh Giddey" && A[0].creditedFirst === "Nic Claxton" && A[1].notThisSeason, "notes (0.205.0): the 22 assists go to Giddey; Nurkić's run, which no Jazz box score has, is marked not this season", JSON.stringify(A.map((l) => [l.player, l.notThisSeason])));
+  const S = await import("../src/situations/situational.js");
+  const g = (d, h, a, hs, as) => ({ d, h, a, hs, as, pl: {} });
+  const rowsS = [];
+  for (let i = 1; i <= 20; i++) rowsS.push(g(`2026-11-${String(i).padStart(2, "0")}`, i % 2 ? "PHX" : "XXX", i % 2 ? "YYY" : "PHX", i % 2 ? 120 : 120, i % 2 ? 100 : 100));
+  rowsS.push(g("2026-11-30", "PHX", "ZZZ", 100, 101));
+  const sl = S.situationalLines({ rows: rowsS, slate: [{ home: "LAC", away: "PHX" }], today: "2026-12-01" }).filter((l) => l.team === "PHX");
+  ok(sl.length && sl.every((l) => l.cut !== "b2b" || !l.tonight) && sl.some((l) => /tonight: on the road/.test(l.tonight || "")),
+    "situations (0.205.0; \"this only makes sense to list if they are playing on the second night of a back-to-back\"): a cut is a line tonight only when tonight falls on one of its sides, and says which", JSON.stringify(sl.map((l) => [l.cut, l.tonight, l.tonightNo])));
+  const C = await import("../src/situations/checkpoints.js");
+  const tr = C.turnIn([1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0].map((w) => ({ pf: w ? 110 : 100, pa: w ? 100 : 110 })));
+  ok(tr && tr.first.w === 8 && tr.first.l === 2 && tr.since.w === 0 && tr.since.l === 3, "checkpoints (0.205.0; \"much more impactful to note when the team was 8-2 since he joined the lineup\"): where the record in his starts turned", JSON.stringify(tr));
+  const SH = await import("../src/situations/shifts.js");
+  const past = Array.from({ length: 82 }, (_, i) => ["2026-01-01", "X", 1, "W", 2, 30, 12, 4, 3, 1, i % 3 === 0 ? 1 : 0, 1, 4, 9, 3, 2, 2]);
+  const rowsH = [{ id: "naw", name: "Nickeil Alexander-Walker", team: "ATL", odds: 50, z: -3, k: "blk", kind: "count", role: false, now: { n: 5, v: 0, min: 30 }, was: { n: 3, v: 1.3, min: 30 }, text: "x" },
+    { id: "naw2", name: "Someone", team: "ATL", odds: 50, z: -3, k: "blk", kind: "count", role: false, now: { n: 6, v: 0, min: 30 }, was: { n: 8, v: 1.3, min: 30 }, text: "y" }];
+  const lines = SH.shiftStoryLines(rowsH, new Set(["ATL"]), { past: { naw: past, naw2: past } });
+  ok(!lines.length && Math.abs(SH.pastNormal(past, "blk") - 0.34) < 0.02, "shifts (0.205.0; \"he had a three-game blip but mostly doesn't block shots … we have years of box score data\"): a stretch set against 3 games is too short; a stretch back to his normal from past seasons is no story", JSON.stringify(lines));
+  const B = await import("../src/anticipate/briefing.js");
+  const star = B.whoWeight({ player: "x", kind: "split" }, 1), bench = B.whoWeight({ player: "y", kind: "split" }, 0.25), vs = B.whoWeight({ player: "z", kind: "vsopp" }, 0.94);
+  ok(star - bench > 1.6 && vs > B.whoWeight({ player: "z", kind: "history" }, 0.94), "briefing (0.205.0; \"star outliers matter more than bench player outliers\"): a star's outlier line ranks well above a reserve's, and a line about tonight's matchup gets more", JSON.stringify([star, bench, vs]));
+  const P = await import("../src/anticipate/prep.js");
+  const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
+  ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));
+  const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
+  ok(/const down = ptsDown, up = ptsUp;/.test(sp), "splits (0.205.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"): his points have to move for a split to be a line", "");
 }
 
 const snapDir = path.join(root, "tests", "expected");

@@ -703,13 +703,38 @@ export function slumpLines({ pg, logs, names }) {
 }
 
 /** Everyone's prominence (0-1) from this season's minutes and points, for the briefing's ranking. */
-export function prominence(pg, names) {
+/**
+ * How well known a player is, 0 to 1: this season's role (points and minutes a game), or his name (0.205.0), whichever is
+ * more. The user, 12/1: "I am looking at the name, star power, and difference in scoring that caught my eye. star outliers
+ * matter more than bench player outliers. buzzy names" (Embiid's threes, Draymond Green's 4th quarters: this season's role
+ * alone had them at 0.74 and 0.25). His name: his career points (16,000 is a full 1), his best season's scoring (a 26-point
+ * season is a full 1) and his awards (an MVP or a Finals MVP 1, Defensive Player of the Year 0.85, Rookie of the Year,
+ * Sixth Man, Most Improved and Clutch Player 0.6), counted at 0.92 of their value so this season still decides between two
+ * well-known names.
+ *   seasons: the NBA Guide's year by year ({ keys, players: { name: rows } }) · awards: nba-history's awards lists
+ */
+export const AWARD_WEIGHT = { "NBA Most Valuable Player": 1, "NBA Finals Most Valuable Player": 1, "NBA Defensive Player Of The Year": 0.85, "NBA Rookie Of The Year": 0.6, "NBA Sixth Man Of The Year": 0.6, "NBA Most Improved Player": 0.6, "NBA Clutch Player Of The Year": 0.6 };
+export function nameValue(name, { seasons = null, nameKey = (n) => n, awards = null } = {}) {
+  const K = Object.fromEntries((seasons?.keys || []).map((k, i) => [k, i]));
+  let v = 0;
+  if (seasons && K.pts != null) {
+    const rows = seasons.byKey?.get(nameKey(name)) || seasons.players?.[name] || [];
+    const career = rows.reduce((a, r) => a + (r[K.pts] || 0), 0);
+    const peak = Math.max(0, ...rows.filter((r) => (r[K.g] || 0) >= 40).map((r) => r[K.pts] / r[K.g]));
+    v = Math.max(v, Math.min(1, career / 16000), Math.min(1, Math.max(0, (peak - 12) / 14)));
+  }
+  for (const [award, w] of Object.entries(AWARD_WEIGHT)) if ((awards?.[award] || []).some((x) => nameKey(x.player) === nameKey(name))) v = Math.max(v, w);
+  return v;
+}
+export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awards = null } = {}) {
   const out = {};
+  const S = seasons ? { ...seasons, byKey: new Map(Object.entries(seasons.players || {}).map(([n, r]) => [nameKey(n), r])) } : null;
   for (const [id, gs] of Object.entries(pg)) {
     const name = names[id];
     if (!name || !gs.length) continue;
     const t = sum(gs);
-    out[name] = Math.round(Math.max(0, Math.min(1, 0.6 * Math.min(1, Math.max(0, (t.pts / t.g - 6) / 22)) + 0.4 * Math.min(1, Math.max(0, (t.min / t.g - 12) / 22)))) * 100) / 100;
+    const role = Math.max(0, Math.min(1, 0.6 * Math.min(1, Math.max(0, (t.pts / t.g - 6) / 22)) + 0.4 * Math.min(1, Math.max(0, (t.min / t.g - 12) / 22))));
+    out[name] = Math.round(Math.max(role, 0.92 * nameValue(name, { seasons: S, nameKey, awards })) * 100) / 100;
   }
   return out;
 }
@@ -721,6 +746,6 @@ export function prepLines(args) {
   for (const [k, f] of parts) { try { lines.push(...f(args)); } catch (e) { errors.push(`${k}: ${e.message}`); } }
   // A run the box-score finder already said ended (brokenLines) isn't said again from the notes.
   const boxEnded = new Set(lines.filter((l) => l.kind === "broken" && !l.fromNotes && l.id).map((l) => l.id));
-  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names) };
+  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards }) };
 }
 export { surname };

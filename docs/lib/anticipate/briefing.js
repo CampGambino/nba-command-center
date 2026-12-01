@@ -4,7 +4,7 @@
  * me for the evening slates… how can we highlight the obscure".
  *
  *   rank = the line's own score (how big / how rare, set by its detector)
- *        + who it's about (prominence: this season's points and minutes, 0-1)
+ *        + who it's about (prominence 0-1: this season's points and minutes, or his name; whoWeight below, 0.205.0)
  *        + a national TV game
  *        + new today (first seen today; a line seen for days fades)
  *        + rare (a detector's "only / first / most since" flag)
@@ -30,6 +30,18 @@ export const STAR_OUT = 0.6;
  */
 export const KIND_CAP = { shift: 1, injury: 2 };   // two absences at most: a full build on 11/19 put three in the ten, two of them on top
 const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
+/**
+ * 0.205.0 (the user, 12/1, going through 600+ ranked lines "which is taking me all morning": "star outliers matter more than
+ * bench player outliers. buzzy names"; "a jalen Brunson note that is tailored to the night's matchup or soon, has more
+ * weight than Duncan Robinson … making his return or Jamison Battle without a free throw"; "I don't want you to completely
+ * rehaul the formula"): who it's about counts for more, and more again the bigger the name (prominence^1.5, so 1.0 gives
+ * WHO.w, 0.5 about a third of it, 0.25 an eighth); an outlier or form line (a stretch, a split, a cut, a run without
+ * something) is worth more for a star and less for a reserve (WHO.outlier × (prominence − 0.6)); and a line about tonight's
+ * opponent or matchup (vsopp, matchup) gets WHO.tonight.
+ */
+export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3 };
+const OUTLIER_KINDS = new Set(["shift", "split", "sit", "pstreak", "slump", "form", "checkpoint", "fourth", "luck", "zero", "zeros"]);
+export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.player && (l.kind === "vsopp" || l.kind === "matchup") ? WHO.tonight : 0);
 const strip = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\d.,%]+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 export const lineKey = (l) => l.key || `${l.kind}|${l.team}|${l.player || ""}|${strip(l.text).slice(0, 90)}`;
 
@@ -71,7 +83,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     const learned = boost(l, model, stars);   // 0.67: the user's votes, by feature
     const news = buzzBoost(l, buzz);
     const led = ledgerAdjust(claim);
-    const rank = (l.score || 0) + 0.9 * prom + (nationalGames.has(game) ? 0.25 : 0) + fresh + rare + learned + news + led;
+    const rank = (l.score || 0) + whoWeight(l, prom) + (nationalGames.has(game) ? 0.25 : 0) + fresh + rare + learned + news + led;
     const inNews = l.player && buzz?.players?.[l.player] ? buzz.players[l.player] : 0;
     scored.push({ ...l, game, prom, age, learned, news: inNews, rank: Math.round(rank * 100) / 100, key, claim: claim?.key || null, status: claim ? (claim.isNew ? "new" : claim.changed ? "updated" : "seen") : null, sources: claim ? claim.kinds.length : 1 });
   }

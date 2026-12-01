@@ -12,7 +12,9 @@
  * a side; teams: 10+ points of margin a game) and the chance that it is luck is 1 in 20 or less (a two-sample test). One
  * line a player or team, its strongest cut; ranked by that chance and how good the player or team is.
  *
- *   situationalLines({ rows, names, slate, teamOf }) -> [{ kind: "sit", team, player, id, key, text, score, cut, chance }]
+ *   situationalLines({ rows, names, slate, teamOf, today }) -> [{ kind: "sit", team, player, id, key, text, score, cut, chance, tonight?, tonightNo?, alt? }]
+ *   0.205.0: `tonight` = which side tonight is on, when the cut applies tonight; `tonightNo` = his strongest cut doesn't
+ *   apply tonight (the page keeps it, the briefing doesn't); `alt` = the strongest cut that does apply (briefing only).
  */
 import { normTail } from "./splits.js";
 
@@ -32,7 +34,7 @@ export function rateChance(m1, a1, m2, a2) {
   return se > 0 ? normTail(Math.abs(m1 / a1 - m2 / a2) / se) : 1;
 }
 
-export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (id, t) => t } = {}) {
+export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today = null } = {}) {
   const playing = new Set((slate || []).flatMap((g) => [g.home, g.away]));
   const games = [...rows].filter((g) => g.pl && g.hs != null).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
   // each team's record before each game, its previous game's date (back-to-backs) and its games in order
@@ -49,6 +51,27 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
     (rec[g.h] ??= { w: 0, l: 0 })[hw ? "w" : "l"]++; (rec[g.a] ??= { w: 0, l: 0 })[hw ? "l" : "w"]++;
     prev[g.h] = day(g.d); prev[g.a] = day(g.d);
   }
+  // 0.205.0 (the user, 12/1, of "PHX on the second night of a back-to-back: 3-0": "this only makes sense to list if they are
+  // playing on the second night of a back-to-back"): what tonight is for each team playing, so a cut is told on a night
+  // it applies, and says which side tonight is on.
+  const tonight = {};
+  for (const g of slate || []) for (const [t, o] of [[g.home, g.away], [g.away, g.home]]) {
+    const ro = rec[o] || { w: 0, l: 0 };
+    tonight[t] = { home: g.neutral ? null : t === g.home, b2b: today != null && prev[t] != null && day(today) - prev[t] === 1, oppAbove: ro.w + ro.l >= 5 ? ro.w > ro.l : null, opp: o };
+  }
+  // a cut applies tonight when tonight falls on one of its sides (a back-to-back only on the second night; a teammate's
+  // absence only when he missed the team's last game too, the nearest sign he is out tonight)
+  const lastGame = {};
+  for (const g of games) { lastGame[g.h] = g; lastGame[g.a] = g; }
+  const applies = (cut, t) => {
+    const n = tonight[t];
+    if (!n) return { ok: false };
+    if (cut === "home") return n.home == null ? { ok: false } : { ok: true, say: n.home ? "tonight: at home" : "tonight: on the road", side: n.home ? 0 : 1 };
+    if (cut === "b2b") return n.b2b ? { ok: true, say: "tonight: the second night of a back-to-back", side: 0 } : { ok: false };
+    if (cut === "above") return n.oppAbove == null ? { ok: false } : { ok: true, say: `tonight: ${n.opp}, ${n.oppAbove ? "over" : "at or under"} .500`, side: n.oppAbove ? 0 : 1 };
+    if (cut.startsWith("without|")) { const m = cut.split("|")[1], lg = lastGame[t]; return lg && !(lg.pl[m] && (lg.pl[m][2] > 0)) ? { ok: true, say: "he missed the last game", side: 0 } : { ok: false }; }
+    return { ok: false };
+  };
   const played = (g, id) => g.pl[id] && (g.pl[id][2] > 0 || (g.z || []).includes(id));
   // players' games: { d, team, pts, fgm, fga, c }
   const P = {};
@@ -100,10 +123,14 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       judge(`without|${m}`, without, withHim, `without ${names[m] || m}`, `with him`, SIT.mateMinOut);
     }
     if (!cands.length) continue;
-    const best = cands.sort((a, b) => a.chance - b.chance)[0];
+    cands.sort((a, b) => a.chance - b.chance);
     // three games a side (back-to-backs, a teammate out) is a small sample: ranked a little lower
-    const score = 2.8 + Math.min(0.8, -Math.log10(best.chance) / 3) + Math.min(0.6, (ppg - SIT.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (best.small ? 0.3 : 0);
-    out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${best.cut}`, text: best.text, score: Math.round(score * 100) / 100, cut: best.cut.split("|")[0], chance: Number(best.chance.toPrecision(2)), sides: best.sides, rare: best.chance <= 0.001 });
+    const scoreOf = (c) => Math.round((2.8 + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.min(0.6, (ppg - SIT.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
+    const push = (c, extra) => out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
+    // the page's line is his strongest cut; tonight's is his strongest cut that applies tonight, told with tonight's side
+    const best = cands[0], bestT = playing.has(tri) ? cands.find((c) => applies(c.cut, tri).ok) : null;
+    if (bestT === best) push(best, { tonight: applies(best.cut, tri).say });
+    else { push(best, { tonightNo: true }); if (bestT) push(bestT, { tonight: applies(bestT.cut, tri).say, alt: true }); }
   }
   // teams: margin a game
   const T = {};
@@ -123,9 +150,12 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       cands.push({ cut, chance, sides: [tside(a, sayT[cut][0]), tside(b, sayT[cut][1])], text: `${t} ${sayT[cut][0]}: ${wl(a)}, ${sg(ma)} a game; ${sayT[cut][1]}: ${wl(b)}, ${sg(mb)}` });
     }
     if (!cands.length) continue;
-    const best = cands.sort((a, b) => a.chance - b.chance)[0];
-    const score = 2.8 + Math.min(0.8, -Math.log10(best.chance) / 3) + Math.min(0.5, Math.max(0, wp - 0.4)) + (playing.has(t) ? 0.2 : 0);
-    out.push({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${best.cut}`, text: best.text, score: Math.round(score * 100) / 100, cut: best.cut, chance: Number(best.chance.toPrecision(2)), sides: best.sides, teamLine: true, rare: best.chance <= 0.001 });
+    cands.sort((a, b) => a.chance - b.chance);
+    const scoreOf = (c) => Math.round((2.8 + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.min(0.5, Math.max(0, wp - 0.4)) + (playing.has(t) ? 0.2 : 0)) * 100) / 100;
+    const push = (c, extra) => out.push({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut, chance: Number(c.chance.toPrecision(2)), sides: c.sides, teamLine: true, rare: c.chance <= 0.001, ...extra });
+    const best = cands[0], bestT = playing.has(t) ? cands.find((c) => applies(c.cut, t).ok) : null;
+    if (bestT === best) push(best, { tonight: applies(best.cut, t).say });
+    else { push(best, { tonightNo: true }); if (bestT) push(bestT, { tonight: applies(bestT.cut, t).say, alt: true }); }
   }
   return out.sort((a, b) => b.score - a.score);
 }

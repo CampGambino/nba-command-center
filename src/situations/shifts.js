@@ -215,11 +215,32 @@ export function chanceCounts(pg, { passes = 2, shuffles = 100, seed = 20261119 }
  *   rows: allShifts() · teams: Set of tonight's teams
  * -> [{ kind: "shift", team, player, id, key, text, score }]
  */
-export const STORY = { odds: 20, min: 20, team: 2, shoot: 1, base: 3.2, top: 4.2, shootBonus: 0.3 };
-export function shiftStoryLines(rows, teams) {
+export const STORY = { odds: 20, min: 20, team: 2, shoot: 1, base: 3.2, top: 4.2, shootBonus: 0.3, wasMin: 5, pastGames: 20 };
+/**
+ * 0.205.0 (the user, 12/1, of Tyrese Proctor's threes, 1.0 over 6 games "down from 4.0 over the 3 games before", and Nickeil
+ * Alexander-Walker's blocks, 0.0 over 5 "down from 1.3 over the 3 games before": "he had a three-game blip but mostly
+ * doesn't block shots … we have years of box score data to properly weight a streak like this for him. we don't only need
+ * to look at this season's results"): his normal is his last 82 games before this season (the career logs), not only this
+ * season. A stretch is a story when it is away from that normal; a return to it after a short flash is not. And the
+ * stretch it is set against has to be STORY.wasMin games or more (or everything before it).
+ *   past: { id: [[date, opp, home, result, type, min, pts, reb, ast, stl, blk, fg3m, fgm, fga, fg3a, ftm, fta], …] }
+ */
+const PAST = { min: 5, pts: 6, reb: 7, ast: 8, stl: 9, blk: 10, fg3m: 11, fgm: 12, fga: 13, fg3a: 14, ftm: 15, fta: 16 };
+const PAST_RATE = { fg: ["fgm", "fga"], fg3: ["fg3m", "fg3a"], ft: ["ftm", "fta"] };
+export function pastNormal(past, k) {
+  const g = (past || []).filter((r) => (r[4] ?? 2) === 2 && r[PAST.min] > 0).slice(-82);
+  if (g.length < STORY.pastGames) return null;
+  if (PAST_RATE[k]) { const [m, a] = PAST_RATE[k], A = g.reduce((x, r) => x + r[PAST[a]], 0); return A >= 20 ? (100 * g.reduce((x, r) => x + r[PAST[m]], 0)) / A : null; }
+  if (k === "fg2") { const A = g.reduce((x, r) => x + r[PAST.fga] - r[PAST.fg3a], 0); return A >= 20 ? (100 * g.reduce((x, r) => x + r[PAST.fgm] - r[PAST.fg3m], 0)) / A : null; }
+  return PAST[k] != null ? g.reduce((x, r) => x + r[PAST[k]], 0) / g.length : null;
+}
+export function shiftStoryLines(rows, teams, { past = null } = {}) {
   const best = new Map();
   for (const r of rows || []) {
     if (!teams.has(r.team) || !(r.odds >= STORY.odds) || r.now.min < STORY.min || (r.role && r.k !== "min")) continue;
+    if (r.was && !r.was.all && r.was.n < STORY.wasMin) continue;
+    const norm = past ? pastNormal(past[r.id], r.k) : null;
+    if (norm != null && r.was && Math.abs(r.now.v - norm) <= Math.abs(r.was.v - norm)) continue;   // back to his normal
     const cur = best.get(r.id);
     if (!cur || r.odds > cur.odds || (r.odds === cur.odds && Math.abs(r.z) > Math.abs(cur.z))) best.set(r.id, r);
   }
@@ -227,6 +248,9 @@ export function shiftStoryLines(rows, teams) {
   const shootBest = new Map();
   for (const r of rows || []) {
     if (r.kind !== "rate" || !teams.has(r.team) || !(r.odds >= STORY.odds) || r.now.min < STORY.min) continue;
+    if (r.was && !r.was.all && r.was.n < STORY.wasMin) continue;
+    const norm = past ? pastNormal(past[r.id], r.k) : null;
+    if (norm != null && r.was && Math.abs(r.now.v - norm) <= Math.abs(r.was.v - norm)) continue;
     const cur = shootBest.get(r.id);
     if (!cur || r.odds > cur.odds) shootBest.set(r.id, r);
   }

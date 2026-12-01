@@ -92,6 +92,22 @@ export function debutCheckpoints({ rows = [], names = {}, careers = {}, stars = 
  * story, not a lineup decision. The team's record in his starts since, against its record before the move.
  */
 export const LINEUP = { bench: 2, starts: 3, recent: 15 };
+/**
+ * 0.205.0 (the user, 12/1, of "Since Oso Ighodaro moved into the starting lineup (11/5): PHX is 8-5 in his 13 starts": "it
+ * would have been much more impactful to note when the team was 8-2 since he joined the lineup. the three-game losing
+ * streak removes a bit of the luster"): where the record in his starts turned, if it did. The split into his first k
+ * starts and the rest (3+ each side) with the widest gap in win share; kept at half a win share or more.
+ * -> { first: { g, w, l }, since: { g, w, l } } or null
+ */
+export function turnIn(games) {
+  let best = null;
+  for (let k = 3; k <= games.length - 3; k++) {
+    const a = games.slice(0, k), b = games.slice(k), w = (l) => l.filter((x) => x.pf > x.pa).length;
+    const gap = Math.abs(w(a) / a.length - w(b) / b.length);
+    if (gap >= 0.5 && (!best || gap > best.gap)) best = { gap, first: { g: a.length, w: w(a), l: a.length - w(a) }, since: { g: b.length, w: w(b), l: b.length - w(b) } };
+  }
+  return best ? { first: best.first, since: best.since } : null;
+}
 const join = (a) => (a.length <= 2 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 export function lineupCheckpoints({ rows = [], names = {} } = {}) {
   const games = [...rows].filter((g) => g.pl && g.hs != null && !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d));
@@ -126,7 +142,7 @@ export function lineupCheckpoints({ rows = [], names = {} } = {}) {
       out.push({ id: `lineup-${t}-${id}`, auto: "lineup", date: list[at].d, team: t, scope: "team", player: name,
         label: `${name} into the ${t} starting lineup (${day})`, say: `Since ${name} moved ${back ? "back " : ""}into the starting lineup (${day})`,
         detail: `${starts} straight starts in the games he has played since; ${join(out_.map((x) => names[x] || x))} went to the bench. Before it: ${bench.length >= LINEUP.bench ? `${mine.slice(0, first).filter((e) => e.s === "b").length} games off the bench` : ""}${back ? ", after starting earlier in the season" : ""}.`,
-        starts: rec(startsSince), before: rec(before), source: "ESPN box scores (starters)" });
+        starts: { ...rec(startsSince), turn: turnIn(startsSince) }, before: rec(before), source: "ESPN box scores (starters)" });
     }
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
@@ -199,7 +215,9 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
         lines.splice(0, lines.length);
         const S = cp.starts, P = cp.before, gap = S && P?.g ? Math.abs((S.pf - S.pa) - (P.pf - P.pa)) : 0;
         if (S?.g >= LINEUP.starts && P?.g >= 3 && gap >= 5) lines.push({ kind: "checkpoint", team: cp.team, player: cp.player, id: `team:${cp.team}`, key: `checkpoint|${cp.id}|team`,
-          text: `${cp.say}: ${cp.team} is ${S.w}-${S.l} in his ${S.g} starts, ${sg(S.pf - S.pa)} a game; ${P.w}-${P.l} before, ${sg(P.pf - P.pa)}`,
+          text: S.turn
+            ? `${cp.say}: ${cp.team} went ${S.turn.first.w}-${S.turn.first.l} in his first ${S.turn.first.g} starts and is ${S.turn.since.w}-${S.turn.since.l} since (${S.w}-${S.l} in all, ${sg(S.pf - S.pa)} a game); ${P.w}-${P.l} before, ${sg(P.pf - P.pa)}`
+            : `${cp.say}: ${cp.team} is ${S.w}-${S.l} in his ${S.g} starts, ${sg(S.pf - S.pa)} a game; ${P.w}-${P.l} before, ${sg(P.pf - P.pa)}`,
           score: Math.round((3.4 + Math.min(0.7, gap / 15)) * 100) / 100 });
       }
       if (A.g && !cp.auto) {   // a debut's or lineup change's team numbers are in its own line

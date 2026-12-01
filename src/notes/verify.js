@@ -13,7 +13,7 @@
  *   personChecks(text, notesDate) -> [{ kind, say, test(person) -> true | false | null }]   (null: nothing on file to say)
  *   whoFits({ text, box, people, notesDate }) -> { checks, fits: [ids], fails: { id: [reasons] } }
  */
-import { checkLine } from "./boxscore.js";
+import { checkLine, statClaims } from "./boxscore.js";
 
 const ORD = { second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
 const ageOn = (dob, d) => { if (!dob || !d) return null; const a = new Date(`${dob}T12:00:00Z`), b = new Date(`${d}T12:00:00Z`); let y = b.getUTCFullYear() - a.getUTCFullYear(); if (b.getUTCMonth() < a.getUTCMonth() || (b.getUTCMonth() === a.getUTCMonth() && b.getUTCDate() < a.getUTCDate())) y--; return y; };
@@ -34,17 +34,46 @@ export function personChecks(text, notesDate) {
 }
 
 /** Every player on the team who fits everything the line says (the numbers only when they can be checked). */
+/**
+ * 0.205.0: the box-score facts a line can be checked by with one number.
+ *   - one number from one game ("His 22 assists are the most in an NBA game this season", credited to Nic Claxton; Josh
+ *     Giddey had them, 11/22): it decides only when exactly one teammate has had a game with that number;
+ *   - a run of triple-doubles or double-doubles ("three consecutive triple doubles this season", credited to Jusuf
+ *     Nurkić, who had played two games): his straight games, each with one.
+ */
+const ORDW = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+function oneNumber(box, text) {
+  const idx = Object.fromEntries((box?.keys || []).map((k, i) => [k, i]));
+  const c = statClaims(text).filter((x) => idx[x.stat] !== undefined);
+  if (c.length !== 1 || !/\bin (?:an? )?(?:NBA )?game\b|\bthis season\b|\bcareer[- ]high\b|\bseason[- ]high\b|\btonight\b/i.test(text)) return null;
+  const has = (id) => (box.games || []).some((g) => g.pl?.[id]?.[idx[c[0].stat]] === c[0].n);
+  const ids = Object.keys(box.names || {}).filter(has);
+  return ids.length === 1 ? { has } : null;
+}
+function multiRun(box, text) {
+  const m = text.match(/\b(\d+|two|three|four|five|six|seven|eight|nine|ten) (?:straight|consecutive|successive) (triple|double)[- ]doubles?\b/i);
+  if (!m) return null;
+  const n = ORDW[m[1].toLowerCase()] ?? +m[1], need = m[2].toLowerCase() === "triple" ? 3 : 2;
+  const idx = Object.fromEntries((box?.keys || []).map((k, i) => [k, i]));
+  const gs = [...(box.games || [])].sort((a, b) => a.d.localeCompare(b.d));
+  const dd = (row) => ["pts", "reb", "ast", "stl", "blk"].filter((k) => idx[k] != null && row[idx[k]] >= 10).length >= need;
+  const has = (id) => { let run = 0; for (const g of gs) { const row = g.pl?.[id]; if (!row || !(row[idx.min] > 0)) continue; run = dd(row) ? run + 1 : 0; if (run >= n) return true; } return false; };
+  return { has, thisSeason: /\bthis season\b/i.test(text) };
+}
 export function whoFits({ text, box = null, people = {}, notesDate = null, dates = [] }) {
   const checks = personChecks(text, notesDate);
   const ids = Object.keys(box?.names || {});
   const fails = {}, fits = [];
   let numeric = false;
+  const one = box ? oneNumber(box, text) : null, run = box ? multiRun(box, text) : null;
   for (const id of ids) {
     const why = [];
     for (const c of checks) if (c.test(people[id]) === false) why.push(c.say);
     const r = box ? checkLine(box, text, { namedId: id, dates }) : null;
     if (r && r.named != null && (r.multi || r.claims.length >= 2 || dates.length)) { numeric = true; if (r.named === "no") why.push("the numbers in it"); }
+    else if (one) { numeric = true; if (!one.has(id)) why.push("the numbers in it"); }
+    if (run) { numeric = true; if (!run.has(id)) why.push("the run in it"); }
     if (why.length) fails[id] = why; else fits.push(id);
   }
-  return { checks: checks.map((c) => c.kind).concat(numeric ? ["numbers"] : []), fits, fails };
+  return { checks: checks.map((c) => c.kind).concat(numeric ? ["numbers"] : []), fits, fails, runThisSeason: !!run?.thisSeason };
 }

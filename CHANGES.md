@@ -2,6 +2,38 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.205.0 (2026-12-01): who a line is about counts more, lines from another season or player caught, outliers judged against his own years
+
+The user, 12/1, 10:57 AM, with twenty screenshots: Booker's "17,000th point on Dec. 1" shown on Dec. 1; "PHX on the second night of a back-to-back" on a night that isn't one; the jumbled Hield line; Barnes's home/road split; "Jrue Holiday ranks highly in several bench categories" ("leaves me having to do research"); Brunson vs. CHI below Duncan Robinson's return and Jamison Battle's free throws ("is it combination of odds, standard deviation, and name recognition?"); Proctor's threes and Alexander-Walker's blocks (three-game blips; "we have years of box score data"); Giannis's paint edge at #109; Ighodaro's 8-2 then 0-3; Embiid's threes; McDaniels over Zach Collins ("I don't want you to completely rehaul the formula, but I want you to understand what matters, who is important"); Claxton's "22 assists" (Giddey's; "why is this continually happening?"); Quickley's Q3 4.9 vs. 4.4; Nurkić's three straight triple-doubles in his second game; Draymond's 4th-quarter zero.
+
+**Who a line is about** (src/anticipate/briefing.js, src/anticipate/prep.js, scripts/situations.js)
+- Rank = the detector's score (how unusual: odds, standard deviations, rarity) + who it's about + national TV, new today, rare, votes, news, as before. Only the "who" part changed.
+- Who = 1.6 × prominence^1.5, so a star counts far more than a bench player (Brunson 0.94 → +1.46; Zach Collins 0.18 → +0.12). For an outlier about a player (a shift, split, slump, streak, luck, zero), a star gets +0.8 × (prominence − 0.6) on top and a bench player loses that much. A line about tonight's opponent or matchup gets +0.3.
+- Prominence = the larger of his role this season (points and minutes) and his name: career points, best season's scoring (40+ games), and awards on file (MVP, Finals MVP, DPOY, ROY, 6MOY, MIP, Clutch). Draymond 0.78, Holiday 0.92, Embiid 0.92.
+- The last-night and finds lists use the same "who".
+
+**Outliers against his own years** (src/situations/shifts.js)
+- A shift is dropped when the stretch before it is under 5 games, or when "now" is no further from his normal (his last 82 regular-season games before this season, from the career logs) than "before" was. Proctor's threes and Alexander-Walker's blocks go; a star back to his usual self isn't news.
+- A player's quarter or half split needs the points to move (src/situations/splits.js); Quickley's 4.9 vs. 4.4 goes.
+
+**Tonight only** (src/situations/situational.js)
+- A home/road, back-to-back, over/under .500 or without-a-teammate split shows only when it applies tonight, and says so: "(tonight: on the road)". PHX's back-to-back line is gone on a night that isn't one.
+
+**A run with its turn** (src/situations/checkpoints.js): "PHX went 8-2 in his first 10 starts and is 0-3 since (8-5 in all)".
+
+**Wrong season, wrong player, no number** (src/notes/facts.js, src/notes/verify.js)
+- A line dated only before this season's first game (a week of leeway), or dated today or later with a verb saying it happened, is another season's and trimmed (Booker's 17,000th). "entering 12/01", "this week (Dec. 1-2)" and the earlier date a line compares with ("the other time coming from Feb. 26") are not.
+- A line naming "N consecutive triple-doubles" is checked against the straight games of every player on the team; no one this season → trimmed (Nurkić).
+- A line with one number "in a game" is checked against every teammate's box scores; if exactly one teammate had it, it's his. Claxton's "22 assists" is Giddey's.
+- A line with no number and no mark is trimmed (Holiday's "ranks highly"); the find "Jrue Holiday off the bench this season: 1st in points, 2nd in assists…" says it with the ranks.
+- Junk from the PDF's columns cut from the end of a line (Hield).
+
+**Where the user's examples moved** (stream of 613, clean build on 12/1): Brunson vs. CHI 45 → 24; Giannis paint edge 63 → 36; Embiid 107 → 26 (his threes 40); Draymond's 4th-quarter zero 242 → 115; McDaniels 75 → 68; Holiday's find 158 (the vague line gone); Zach Collins 183 → 227; Jamison Battle 106 → 191; Proctor, Alexander-Walker's blocks, Quickley's Q3, PHX's back-to-back, Claxton's 22, Nurkić's run and Booker's 17,000th gone. Duncan Robinson's return 124 → 100 (new players' returns rank as news), still below Brunson.
+
+**Checked:** tests 1,130 passed (12 new), articles 108; lint clean; pages OK; site audit 14 known outside-source findings; headless: no page errors; notes audit: 155 kept, 100 credited to a player, 14 of 15 checkable fit, the one left is Hield's first-half assists (a half's numbers the box score can't show).
+
+**Self-audit:** the season-date rule first trimmed four coach lines ("entering 12/01"), the Raptors' trip, Ty Jerome's Player of the Week and a Warriors comparison; the audit caught them and the rule was narrowed before shipping. Draymond's zero rose but is still at 115; if it should be in the first screen, "zero" lines for a known name need a bigger push, which is a weighting call to make on your word.
+
 ## 0.204.1 (2026-12-01): the whole front page back
 
 The user, 12/1, 12:45 AM, of the front page after 0.204.0: "where did the rest of the notes go? I asked that the did we see it coming not be displayed. why remove everything else?"
