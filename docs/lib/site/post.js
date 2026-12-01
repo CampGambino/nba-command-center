@@ -35,7 +35,7 @@ export function postText(text, { player = null } = {}) {
     else t = `${name}: ${body}`;
   } else if ((m = t.match(/^[A-Z]{2,4} notes: (?:[^·]{1,60} · )?(.+)$/s))) t = m[1].trim();
   // a matchup tag in front ("Series streak · 9: ", "Last 23 · 19-4: ", "vs bottom-5 records · Franz Wagner: ")
-  else if ((m = t.match(/^(?:Series streak|Series record|Season series|All-time series|Series margins|Last meeting|Last \d+|Home streak|Road streak|Streak vs [A-Z]{2,4}|\d+-\d+ vs [A-Z]{2,4}|Best vs any team|Worst vs any team|vs (?:top|bottom)-\d+ (?:defenses|records)|(?:Paint|Fast break|Second chance|Off turnovers) edge|Streak vs streak|Same way|Run)(?: · [^:]{1,40})?: (.+)$/s))) t = m[1].trim();
+  else if ((m = t.match(/^(?:Series streak|Series record|Season series|All-time series|Series margins|Last meeting|Last \d+|Home streak|Road streak|Streak vs [A-Z]{2,4}|\d+-\d+ vs [A-Z]{2,4}|Best vs any team|Worst vs any team|vs (?:top|bottom)-\d+ (?:defenses|records)|(?:Paint|Fast break|Second chance|Off turnovers) edge|Streak vs streak|Same way|Run|Close games)(?: · [^:]{1,40})?: (.+)$/s))) t = m[1].trim();
   // a countdown: "Surname: 8 points from 6,000 career points" -> "Full Name is 8 points from 6,000 career points"
   if ((m = t.match(/^([^:]{2,40}): (\d[\d,]* [^:;]{1,40}? from (?:passing |tying )?.+)$/s)) && !/[.!?]$/.test(m[1])) {
     const who = player && player.split(" ").slice(-1)[0] === m[1].trim().split(" ").slice(-1)[0] ? player : m[1].trim();

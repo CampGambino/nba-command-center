@@ -2,6 +2,34 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.206.1 (2026-12-01): the gaps closed, two pattern checks, filters on every table, one Storylines part at a time
+
+The user, 12/1, 1:24 PM: the list of gaps from 0.206.0 ("were these rectified? does the system check for a team without two straight wins or that hasn't lost two in a row?"); the build-check banner about Alex Karaban ("error"); the Storylines menu ("give each stat that isn't relatable to the others its own page"); the League row's 3.6347305389221556 games; the different-city table ("I don't think this matters anymore"); "are filters allowed on these tables"; "Are patterns observed, like if the Celtics didn't allow a player to score 30 points then allowed it in consecutive games? or if Dylan Harper sets his career high three times this season and does it against the same opponent each time?"
+
+**The gaps** (src/situations/gaps.js, new; each a rule for every team and player)
+- **No two-game runs:** a team (10+ games) that hasn't won two straight, or hasn't lost two straight, with how many others share it. Today: the Nets and Kings (no two straight wins), the 76ers and Lakers (no two straight losses).
+- **Windows past the last 10:** a team's last 11-20 games far from even, when the stretch differs from what came before ("The Timberwolves are 12-4 in their last 16 games, after 3-2 before that").
+- **Quarter marks, last night:** a team's most or fewest points in a quarter this season, scored or allowed ("The Spurs allowed 43 in the 1st quarter vs MIL, the most they've allowed in a quarter this season").
+- **Ties of a season high, last night** (8+ games, a floor per stat): "Nikola Jokić tied his season high with 18 rebounds vs DET".
+- **Close games against each other:** both teams' records in games within 3 in the final two minutes, when far apart ("the Warriors are 5-1, the Jazz 2-7").
+- **Record on tonight's network:** a team winless or unbeaten on it (3+ games). None tonight (the Knicks are 1-1 on NBC).
+- Month records, on-pace marks against history and on/off numbers: still no data on file for them.
+
+**The patterns you asked about**
+- **A drought that ended:** a team that went 8+ games without allowing a 30-point (or 40-point) scorer, then allowed one in each of its last 2+; and the same for its own scorers ("The Hornets went 11 games without a 30-point scorer, then had one in each of their last 3").
+- **Career highs against one team:** a player who set or tied a career high two or more times this season against the same team (career logs; 20+ past games), with "they meet tonight" when they do. None today.
+
+**Pages**
+- **One part at a time:** a Storylines menu link opens that part of the page alone, with "Every part of this page" to bring the rest back. The page opened without a part shows everything, as before.
+- **Filters on every table** of 8+ rows (docs/site/tables.js): words to match (a player, a team) and a column at least or at most a number ("GP at least 10"). The filter holds through a redraw or a sort; the pager pages what's left; "Clear" resets it.
+- The League row's games: one decimal (3.6).
+- "Games in a different city each time": off the page and the menu; the data is still built (src/situations/cities.js).
+- The home page's banner no longer shows a zero line that was handled (not counted as a game played); it stays in the build log.
+
+**Checked:** tests 1,144 passed (6 new), articles 108; pages OK; site audit 14 known outside-source findings; headless: #starts shows Straight starts alone and "Every part" shows all 13; filtering the starts table for BOS leaves 2 of 30 rows; the cities part is hidden; the League row reads 3.6; no page errors; notes audit unchanged (Hield's first-half assists).
+
+**Self-audit:** the menu test listed every entry you've had, so it named the city table; that entry is noted as removed on your word. The long-window rule first gave "15-5 in the last 20, after 1-0 before" (nearly the whole season); a stretch now needs 5+ games before it.
+
 ## 0.206.0 (2026-12-01): streak meets streak, a table behind the line, the first of the Screwball list
 
 The user, 12/1, 12:17 PM: the 5-game rule for hot and cold stretches ("that won't always be the case"); field-goal percentage in quarter splits; "what if a checker finds more than one teammate with the number?"; the Warriors-Jazz home streak twice ("these look like duplicates"); Portland against the top 5 defenses at #557 and the Knicks against the bottom 5 at #399 ("the matchup alone being tonight boosts the importance"); the Knicks 1-6 on national TV and not on the home page; "would the program know to highlight the pistons holding teams to less than 110 points in 8 straight games and the lakers scoring less than 100 points in six straight games? … what are we still missing that I have to find on my own"; "proceed with the screwball list"; the Sporting News GTA article.

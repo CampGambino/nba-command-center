@@ -31,7 +31,6 @@ const MENUS = [
     ["Players and teams: checkpoints, before and since", "trends.html#checkpoints", "Streaks"],
     ["Teams: team streaks", "trends.html#tstreaks", "Streaks"],
     ["Teams: streak watch", "trends.html#watch", "Streaks"],
-    ["Teams: games in a different city each time", "trends.html#cities", "Streaks"],
     ["Teams: most unusual records", "situations.html", "Situations"],
   ]],
   ["Players", [

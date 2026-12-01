@@ -253,9 +253,12 @@
   <h2 id="watch">Streak watch</h2>
   <div class="key">What the next game would make of a team's current run, against every regular-season game since 2016-17: a win or loss streak a team hasn't had in a season's worth of games, and scoring or allowing runs few teams have matched.</div>
   <div id="watchlist"></div>
+  <!-- 0.206.1 (the user, 12/1: "I don't think this matters anymore"): kept in the data (src/situations/cities.js), off the page -->
+  <div hidden id="citiesbox">
   <h3 id="cities">Games in a different city each time</h3>
   <div class="key">Each team's longest run this season of games each in a different city from the one before (a home game, then a road game; two road games in two cities), counted over the whole schedule, games played and to come; the Cup's group games are in it. City: ESPN's for the arena. Longest since 2016-17 (home team's city): <span id="cityhist"></span></div>
   <div class="scroll"><table id="citytab" data-nopage></table></div>
+  </div>
 
   <h2 id="tstreaks">Team streaks</h2>
   <div class="controls"><span class="toggle" id="tdir"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span><label>Click a column to sort; click again to flip.</label></div>
@@ -263,6 +266,36 @@
   <div class="scroll" id="tscroll"><table id="teams"></table></div>
 </main>
 <footer id="foot"></footer>
+<style>.solo-off { display: none !important; }</style>
+<script>
+// 0.206.1 (the user, 12/1, of the Storylines menu: "give each stat that isn't relatable to the others its own page rather
+// than scrolling on the same page … straight starts doesn't really align with anything else"): opened from the menu (a
+// link to one part, trends.html#starts), the page shows that part alone; "Every part" brings the whole page back.
+(function () {
+  const main = document.querySelector("main"); if (!main) return;
+  const groups = []; let cur = null;
+  for (const el of [...main.children]) {
+    if (el.tagName === "H2" && el.id) { cur = { id: el.id, title: el.textContent, els: [] }; groups.push(cur); }
+    if (cur) cur.els.push(el);
+  }
+  const bar = document.createElement("div");
+  bar.className = "key"; bar.id = "solobar"; bar.style.margin = "4px 0 12px";
+  const sub = document.getElementById("sub"); (sub || main.firstElementChild).after(bar);
+  function show() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    const g = target ? groups.find((x) => x.els.some((e) => e === target || e.contains(target))) : null;
+    // a class, not the hidden attribute: a part's own script still shows and hides its pieces as its data comes in
+    for (const x of groups) for (const e of x.els) e.classList.toggle("solo-off", !!g && x !== g);
+    bar.innerHTML = g ? `Showing <b>${g.title.replace(/[<&]/g, "")}</b> on its own. <a href="#" id="soloall">Every part of this page</a>`
+      : `Every part of this page. Pick one in the Storylines menu to see it on its own.`;
+    const all = document.getElementById("soloall"); if (all) all.onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search); show(); window.scrollTo(0, 0); };
+    if (g) window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
 <script type="module">
 import { formRows, formRuns, FLOORS, STATS, statOf } from "./lib/situations/form.js";
 import { leagueMark, stake, tDiff } from "./lib/situations/weight.js";

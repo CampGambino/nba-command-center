@@ -835,8 +835,16 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const withTb = (l) => { if (!l.table) return l; const { table, ...rest } = l; const id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
       const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes })].map(withTb);
       const lastB = lastNightCounts({ rows, names: NAMES, teamOf }).map(withTb);
-      prep.lines.push(...tonightB);
-      lastNight = [...lastNight, ...lastB].sort((a, b) => b.score - a.score);
+      // 0.206.1 (the user, 12/1: "were these rectified?"): the gaps named on 12/1 and the patterns asked about (src/situations/gaps.js)
+      const GP = await import("../src/situations/gaps.js");
+      let national = null; try { national = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "national.json"), "utf8")); } catch { national = null; }
+      const seasonStart = rows.reduce((m, g) => (g.d && g.d < m ? g.d : m), "9999");
+      const gapT = [...GP.noRuns({ rows, slate }), ...GP.longWindow({ rows, slate }), ...GP.allowedFlips({ rows, names: NAMES, slate }),
+        ...GP.sameOpponent({ rows, names: NAMES, career: logsFull, seasonStart, slate, teamOf }).map((l) => ({ ...l, kind: "find" })), ...GP.networkRecord({ national, today })];
+      const gapL = [...GP.quarterMarks({ rows }), ...GP.seasonTies({ rows, names: NAMES, teamOf })];
+      prep.lines.push(...tonightB, ...gapT);
+      lastNight = [...lastNight, ...lastB, ...gapL].sort((a, b) => b.score - a.score);
+      console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, scorer droughts that ended, career highs against one team, network records), ${gapL.length} of last night's (quarter marks, season-high ties)`);
       fs.writeFileSync(path.join(root, "docs", "data", "tables.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, tables }));
       console.log(`boards: ${tonightB.length} lines for tonight (leaders, team counts, home/road streaks), ${lastB.length} of last night's counts; ${Object.keys(tables).length} tables`);
     } catch (e) { prep.errors.push(`boards: ${e.message}`); console.error(`boards not written: ${e.message}`); }
@@ -1320,7 +1328,12 @@ try {
       const tf = path.join(root, "docs", "data", "tables.json");
       let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* first table today */ }
       const slimC = (i) => { const { table, runs: _runs, ...rest } = i; if (!table) return rest; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
-      for (const g of m) g.items = [...g.items, ...(C.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).map(slimC)].sort((a, b) => b.score - a.score);
+      // 0.206.1: both teams' records in games close in the last two minutes (Game Flow's l2m table), when far apart
+      let l2m = null; try { l2m = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flowstats.json"), "utf8")).l2m; } catch { l2m = null; }
+      const { closeGames } = await import("../src/situations/gaps.js");
+      const close = closeGames({ l2m, slate: tonight });
+      for (const g of m) g.items = [...g.items, ...(C.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).map(slimC),
+        ...close.filter((x) => x.key === `close|${g.away}|${g.home}`).map((x) => ({ ...x, tag: "Close games" }))].sort((a, b) => b.score - a.score);
       fs.writeFileSync(tf, JSON.stringify(T));
       console.log(`streak vs streak: ${C.games.reduce((a, g) => a + g.items.length, 0)} lines for tonight's games`);
     } catch (e) { console.error(`streak vs streak not written: ${e.message}`); }
@@ -1497,4 +1510,6 @@ console.log(`situations through ${through}: ${rows.length} games (${after - befo
 // 0.132.0: each warning on its own line. A count alone ("1 warnings") hid a game with no box score for a day.
 // 0.136.4 (the user, 11/20, with the banner): a game whose box score is kept while ESPN's plays don't add up is ESPN's gap,
 // not a build problem, and nothing the reader can act on: it goes to the log and the diagnostic, not the build check.
-for (const w of warnings) (/box score kept/.test(w) ? console.log : console.error)(w);   // ci.js names the step
+// 0.206.1 (the user, 12/1, of the banner "ESPN lists Alex Karaban with a line of zeros … not counted as": "error"): a zero
+// line that was handled (not counted as a game played) is a note for the log, not a problem for the home page's banner
+for (const w of warnings) (/box score kept|not counted as a game played/.test(w) ? console.log : console.error)(w);   // ci.js names the step

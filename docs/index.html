@@ -600,7 +600,7 @@ function bigNum(t) {
 // (briefing.json's tb, docs/data/tables.json) has a "table" button that opens it under the line
 let TABLES = null;
 const tbBtn = (l) => (l.tb ? ` <button type="button" class="tbb" data-tb="${esc(l.tb)}" aria-expanded="false">table</button>` : "");
-const tableHtml = (t) => `<div class="tbx"><table><caption>${esc(t.title)}</caption><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
+const tableHtml = (t) => `<div class="tbx"><table data-nofilter><caption>${esc(t.title)}</caption><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
   `<tr${i === t.hi ? ` class="hi"` : ""}>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest?.(".tbb"); if (!btn) return;

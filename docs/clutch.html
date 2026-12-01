@@ -221,7 +221,7 @@ function leagueRow(all) {
   const T = Object.fromEntries([...SCALE, "min"].map((k) => [k, all.reduce((a, p) => a + (Number.isFinite(p[k]) ? p[k] : 0), 0)]));
   const gp = all.reduce((a, p) => a + p.gp, 0);
   if (!T.min || !gp) return "";
-  const L = per36 ? { ...scale36({ ...T }), gp: null, min: null } : { ...Object.fromEntries(SCALE.map((k) => [k, T[k] / all.length])), gp: gp / all.length, min: T.min / all.length };
+  const L = per36 ? { ...scale36({ ...T }), gp: null, min: null } : { ...Object.fromEntries(SCALE.map((k) => [k, T[k] / all.length])), gp: Math.round((10 * gp) / all.length) / 10, min: T.min / all.length };   // 0.206.1: games a player, one decimal (it printed 3.6347305389221556)
   L.pm = null;
   const cell = (c) => (c[0] === "fgp" ? p1(pct(T.fgm, T.fga)) : c[0] === "fg3p" ? p1(pct(T.fg3m, T.fg3a)) : c[0] === "ftp" ? p1(pct(T.ftm, T.fta)) : L[c[0] === "fg" ? "fgm" : c[0] === "fg3" ? "fg3m" : c[0] === "ft" ? "ftm" : c[0]] == null ? "" : c[3](L));
   return `<tr class="lg"><td class="rk"></td><td><b>League</b></td><td class="small">${per36 ? "per 36 min" : "per player"}</td>${PCOLS.map((c) => `<td class="num">${dash(cell(c))}</td>`).join("")}</tr>`;

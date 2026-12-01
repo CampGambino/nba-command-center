@@ -7604,7 +7604,8 @@ await bridgeChecks(ok, root);
   // the menu keeps every entry the user has had (0.202.0 dropped five without anyone noticing)
   const navS = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
   const need = ["Tonight's games and the Spotlight", "Players, ranked", "Teams, ranked", "Storylines by game", "Matchups tonight", "History in tonight's notes", "Milestones: likely tonight, coming up", "Teams: team streaks", "Teams: streak watch",
-    "Lineups: 2- to 5-man units", "Career highs allowed", "Season totals vs his best season", "Teams: games in a different city each time", "Odd lines and outlier games", "Players: active streaks", "Standings and magic numbers", "One player: everything on him"];
+    // 0.206.1: "Teams: games in a different city each time" was taken off by the user (12/1: "I don't think this matters anymore")
+    "Lineups: 2- to 5-man units", "Career highs allowed", "Season totals vs his best season", "Odd lines and outlier games", "Players: active streaks", "Standings and magic numbers", "One player: everything on him"];
   const missingNav = need.filter((n) => !navS.includes(`["${n}",`));
   ok(!missingNav.length, "menu (0.204.0; \"unacceptable behavior. you are required to run a full audit after every iteration\"): every entry the user has had is still in the menu", missingNav.join(", "));
 }
@@ -7717,6 +7718,41 @@ await bridgeChecks(ok, root);
   const vs = B.venueStreaks({ rows: prow, slate: [{ away: "BOS", home: "SAS" }], past });
   ok(vs.some((l) => /^The Spurs have won 9 straight at home \(since 11\/1\), their longest since a 9-game run from 11\/1\/25 to 11\/15\/25$/.test(l.text)) && vs.some((l) => /^The Celtics have lost 9 straight on the road/.test(l.text)),
     "boards (0.206.0, Screwball's \"HOU 7 straight home wins; last 7+ was 12/3/25 to 1/13/26\"): a home or road streak at tonight's venue, with the last time it was that long", vs.map((l) => l.text).join(" / "));
+}
+// ---------- 0.206.1: the gaps named 12/1 and the patterns asked about ----------
+{
+  const G = await import("../src/situations/gaps.js");
+  // BKN never wins two straight; BOS loses its 2nd to 13th games then... ; quarters: SAS allows 43 on the last night
+  const rows = [];
+  const pl = (o) => o;
+  for (let i = 1; i <= 14; i++) {
+    const d = `2026-11-${String(i).padStart(2, "0")}`;
+    rows.push({ d, h: "BKN", a: "BOS", hs: i % 2 ? 110 : 100, as: i % 2 ? 100 : 110, hq: [25, 25, 30, 30], aq: [25, 25, 25, 25],
+      pl: pl({ s1: [1, 1, 30, i >= 13 ? 33 : 20, 0, 0, 0, 0, 0, 0, 5, 3, 1, 1, 0], b1: [0, 1, 30, 18, 0, 0, 0, 0, 0, 0, i === 14 ? 9 : 4, 2, 1, 1, 0] }) });
+    rows.push({ d, h: "SAS", a: "MIL", hs: 120, as: 110, hq: [30, 30, 30, 30], aq: i === 14 ? [43, 20, 25, 22] : [28, 27, 28, 27], pl: {} });
+  }
+  rows[rows.length - 4].pl.b1[10] = 9;   // b1's 9 rebounds on 11/13 too: the 14th ties it
+  const nr = G.noRuns({ rows, slate: [{ away: "BKN", home: "NYK" }] });
+  ok(nr.some((l) => /^The Nets haven't won two straight games this season \(7-7\)/.test(l.text)) && nr.some((l) => /^The Nets haven't lost two straight/.test(l.text)),
+    "gaps (0.206.1; \"does the system check for a team without two straight wins or that hasn't lost two in a row?\"): yes, every team with 10+ games", nr.map((l) => l.text).join(" / "));
+  const fl = G.allowedFlips({ rows, names: { s1: "Celtic Scorer" }, slate: [{ away: "BKN", home: "NYK" }] });
+  ok(fl.some((l) => /^The Nets went 12 games without allowing a 30-point scorer, then allowed one in each of their last 2 \(Celtic Scorer 33, Celtic Scorer 33\)$/.test(l.text)),
+    "patterns (0.206.1; \"if the Celtics didn't allow a player to score 30 points then allowed it in consecutive games\"): a long run without, then one in each of the last 2+", fl.map((l) => l.text).join(" / "));
+  const qm = G.quarterMarks({ rows });
+  ok(qm.some((l) => /^The Spurs allowed 43 in the 1st quarter vs MIL, the most they've allowed in a quarter this season \(previous most: 28\)$/.test(l.text)),
+    "gaps (0.206.1, the Bucks' 43-point 1st quarter against the Spurs): last night's quarter that set a team's season mark, scored or allowed", qm.map((l) => l.text).join(" / "));
+  const ti = G.seasonTies({ rows, names: { b1: "Tie Man", s1: "Celtic Scorer" } });
+  ok(ti.length === 1 && ti[0].text === "Celtic Scorer tied his season high with 33 points vs BKN",
+    "gaps (0.206.1, Jokić's 18 rebounds tying his season high): last night's tie of a season high, above a floor", ti.map((l) => l.text).join(" / "));
+  // career highs against one team: 25 past games at 20, then 28 and 31 against DAL this season
+  const career = { players: { h1: Array.from({ length: 25 }, (_, i) => [`2025-11-${String(i + 1).padStart(2, "0")}`, "BOS", 1, "W", 2, 30, 20, 4, 3, 1, 0, 2]) } };
+  const r2 = [["2026-11-02", "DAL", 28], ["2026-11-05", "BOS", 22], ["2026-11-20", "DAL", 31]].map(([d, o, p]) => ({ d, h: "SAS", a: o, hs: 110, as: 100, pl: { h1: [0, 1, 30, p, 0, 0, 0, 0, 0, 0, 4, 3, 1, 1, 0] } }));
+  const so = G.sameOpponent({ rows: r2, names: { h1: "Dylan Harper" }, career, seasonStart: "2026-10-20", slate: [{ away: "DAL", home: "SAS" }] });
+  ok(so.some((l) => /^Dylan Harper has set or tied his career high in points 2 times this season, every time against DAL \(28 on 11\/2, 31 on 11\/20\); they meet tonight$/.test(l.text)),
+    "patterns (0.206.1; \"if Dylan Harper sets his career high three times this season and does it against the same opponent each time\"): career highs against one team", so.map((l) => l.text).join(" / "));
+  const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
+  ok(/classList\.toggle\("solo-off"/.test(tr) && /function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav),
+    "pages (0.206.1): a Storylines menu link opens its part alone; every long table has a filter; the different-city table is off the page and the menu", "");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
