@@ -7753,6 +7753,17 @@ await bridgeChecks(ok, root);
       && /faces Bam Adebayo, 2nd/.test(now.find((l) => l.player === "Dyson Daniels")?.text || "") && late.map((l) => l.player).sort().join() === "Dyson Daniels,Josh Giddey,Karl-Anthony Towns,Victor Wembanyama",
       "title races (0.208.2): a leader's line before March only when his team meets another race's leader or his own runner-up (Wembanyama's Spurs vs Utah: none); from March 1, every leader on his nights", JSON.stringify({ now: now.map((l) => l.text), late: late.map((l) => l.player) }));
   }
+  // 0.208.3 (the audit of 12/1: the title kind, and four of 0.206.0's, had no icon, group or word on the pages)
+  {
+    const bf = path.join(root, "docs", "data", "briefing.json");
+    const kinds = fs.existsSync(bf) ? [...new Set((JSON.parse(fs.readFileSync(bf, "utf8")).stream || []).map((l) => l.kind))] : [];
+    const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), ph = fs.readFileSync(path.join(root, "docs", "player.html"), "utf8");
+    const block = (src, re) => (src.match(re) || [, ""])[1];
+    const KI = block(ix, /const KIND = \{([\s\S]*?)\};/), GR = block(ix, /const GROUPS = \[([\s\S]*?)\];/), WO = block(ix, /const WORD = \{([\s\S]*?)\};/), PK = block(ph, /const KIND = \{([\s\S]*?)\};/);
+    const has = (b, k, form) => new RegExp(form(k)).test(b);
+    const miss = kinds.filter((k) => !has(KI, k, (x) => `\\b${x}: \\[`) || (k !== "find" && !has(GR, k, (x) => `"${x}"`)) || !has(WO, k, (x) => `\\b${x}: "`) || !has(PK, k, (x) => `\\b${x}: "`));
+    ok(kinds.length > 20 && !miss.length, "pages (0.208.3): every kind on today's ranked list has an icon and link, a group and a word on the front page, and a word on the player hub", JSON.stringify({ kinds: kinds.length, miss }));
+  }
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
   ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));

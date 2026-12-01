@@ -86,7 +86,10 @@ const pct = (p) => (p == null ? "" : p >= 0.995 ? "99%+" : p < 0.005 ? "under 1%
 // what each kind of line on the ranked list is called here
 const KIND = { record: "Record", milestone: "Milestone", streak: "Streak", pstreak: "Streak", feat: "Feat", history: "Notes", find: "Find", awards: "Awards", shift: "Shift", injury: "Injury", matchup: "Matchup", vsopp: "vs opponent",
   season: "Season", month: "Month", monthp: "Month", form: "Form", role: "Role", rookie: "Rookie", club: "Club", shooting: "Shooting", fourth: "4th quarter", foul: "Fouls", span: "Stretch", era: "Era", cup: "NBA Cup", early: "Early", scarce: "Rare",
-  paradox: "Oddity", luck: "Luck", broken: "Streak ended", team: "Team", defpos: "Defense", pace: "Pace", turn: "Turnaround", qtr: "Quarter", lead: "Leads" };
+  paradox: "Oddity", luck: "Luck", broken: "Streak ended", team: "Team", defpos: "Defense", pace: "Pace", turn: "Turnaround", qtr: "Quarter", lead: "Leads",
+  // 0.208.3 (the audit of 12/1): every kind the ranked list carries has a word here (it showed the bare kind before)
+  split: "Splits", sit: "Situation", checkpoint: "Checkpoint", unique: "Last night", tv: "National TV", lineup: "Lineup", beaten: "Beat the best", trade: "Trade", defense: "Defense",
+  context: "Context", clinch: "Clinch", board: "Leader", count: "Count", venue: "Home/road", title: "Title race", oddline: "Odd line", collide: "Matchup", rest: "Rest" };
 const D = {};   // the files, by name
 const FILES = ["eligibility", "briefing", "notes-facts", "watch", "trends", "vsruns"];
 let PLAYERS = [];   // { name, key, team, id }

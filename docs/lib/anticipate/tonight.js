@@ -896,7 +896,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
 
 // At most this many of a kind in one game's card.
 const PER_GAME = { awards: 2, feat: 2, broken: 1,  luck: 1, paradox: 1, scarce: 1, defpos: 1,  injury: 2, history: 2, context: 1, matchup: 2, tv: 2, rest: 2, form: 2, foul: 2, season: 2, span: 2, pstreak: 2, vsopp: 1, pace: 1, trade: 1, role: 1, lineup: 1, turn: 1, beaten: 1, month: 1, monthp: 1, rookie: 1, defense: 1, cup: 1, era: 1, fourth: 2, qtr: 1, clinch: 2, find: 1, split: 1, sit: 1, checkpoint: 1 };
-const KEEP_KINDS = ["club", "tv", "awards"];
+const KEEP_KINDS = ["club", "tv", "awards", "title"];   // 0.208.3: a title race on the night its leaders meet (the user, 12/1: "i like the stat title race because they are playing each other tonight")
 export function tonightStorylines(args) {
   const maxLines = args.maxLines ?? MAX_LINES;
   const { games, all } = tonightCandidates(args);

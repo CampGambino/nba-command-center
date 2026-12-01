@@ -2,6 +2,24 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.3 (2026-12-01): the full audit of 0.206.3-0.208.2; what it found and fixed
+
+The user, 12/1, 6:10 PM: "remember to conduct a full audit after each implemention to find any errors, omissions, or otherwise". The day's versions each had a self-audit; this one went over all of them against the live site and data, including what those skipped (the headless page look, the site audit, the diagnostic).
+
+**Fixed (omissions):**
+- **The new `title` kind had no place on the pages.** The front page showed it with a plain dot and no link, under "Other", labelled "title"; the player hub printed "title". Now: the Records & milestones group, "Title race", 🥇 linking to the records page's season tab (where the races table is). The same check found four kinds from 0.206.0 with no icon or link on the front page (`board`, `count`, `venue`, the career `feat` lines); added. The player hub had words for 36 kinds and the ranked list carries more: 18 added (splits, situations, checkpoints, last night's lines, national TV, lineups and the rest).
+- **The title race missed its own game's card.** In the live 6:07 PM build the Knicks-Bulls card (8 lines, ranked by the detectors' own scores) was filled by three Towns lines, two notes lines, Brunson's 4th quarters, Josh Hart's absence and the national-TV record; both title lines (4.1) were 9th and 10th. The user liked the race "because they are playing each other tonight", so a title line now keeps a place in its game's card like the 50-40-90 club, national TV and award eligibility (`KEEP_KINDS`): the best one takes the card's lowest place. NBA Live's pre-game cards read a game's first three lines and don't change.
+- NBA Live's bridge shows a title line as "📌 STORYLINE" (its default); an icon there is a bridge change, left for the user's go.
+
+**Checked and fine:** tests with `samples/` 1,457; lint (scripts, pages) clean; pages check OK; site audit 57 pages, the 14 known outside-source findings; headless look (front page, player hub for Towns, records, Storylines): no page errors, the title lines and Draymond Green's line shown where ranked, "Title race" on the hub; notes audit on the live data 15 of 15, 0 problems; `coverage.json` on main (61 tables, 35 with lines). Every data change of the day has a reader: the `zero` mark is read only by the ranking (the Storylines page's zero-run table reads `concepts.json`'s own columns, unchanged).
+
+**Found by the diagnostic (`tools/diagnose.mjs --net`), not from today's changes:**
+- **The daily KV backup has failed on 11/30 and 12/1** (and is set to fail every day): the `NCC_BACKUP_KEY` repository secret isn't there, so the job keeps nothing (by design it never keeps an unencrypted copy in this public repository). Only the user can add the secret: directions given.
+- **The Spurs' notes on NBA.com are inconsistent**: "SAN ANTONIO SPURS (17-4) at MILWAUKEE BUCKS (3-18) … Game #22 … Friday, November 29, 2026". November 29 was a Sunday, the Spurs beat Boston that day to reach 17-4, and ESPN has no Spurs game at Milwaukee through 12/5 (12/2 Toronto, 12/4 at Dallas). The NBA's file, not our reading: the build marks a team's notes "conflict" when the opponent disagrees with ESPN; SAS doesn't play tonight. Re-check before the Spurs' 12/2 game.
+- Known and handled: the Karaban line of zeros (logged by design since 0.206.1), milestones and odd-line watch rows for players listed out (kept on purpose), the stale PHX notes tonight (on the banner).
+
+**Self-audit:** the gap in the pages' kind lists went unseen through three versions because no test ties them to the kinds the ranked list carries; a test now does (every kind in today's `briefing.json` stream has a group, a word and an icon on the front page, and a word on the player hub).
+
 ## 0.208.2 (2026-12-01): a zero weighs by its stat and its rarity; reversals by stat and length; title races when leaders meet
 
 The user, 12/1, 5:46 PM: "marcus smart not attempting a free throw is not the same as draymond not scoring a point in the 4th quarter. they are different metrics."; "That grizzlies one is interesting about the scoring and not scoring. I think longer timeframes garner more importance. so name recognition, stat, outlier, and comparison to league average/other teams/other players/past performance are responsible for importance. and you can see that Marcus Smart's history of free throw attempts does make this an isolated incident."; "i like the stat title race because they are playing each other tonight. but on the whole, you can save those for closer to the end of the season".
