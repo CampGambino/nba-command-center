@@ -147,6 +147,17 @@
   ol.ranked li .g { flex: none; font-size: 11.5px; color: var(--faint); min-width: 64px; }
   ol.ranked li .t { overflow-wrap: anywhere; }
 </style>
+<style>
+  /* 0.204.0 (the user, 11/30: "cleanly partition player and team stats into their tabs and keep the page easy to navigate
+     while displaying relevant and interesting notes on the front page, which for now is flooded with text"): one part of
+     the page at a time; the hash keeps the choice (./#players). */
+  .ptabs { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; gap: 6px; overflow-x: auto; padding: 10px 2px 8px; margin: 8px 0 0; border-bottom: 1px solid var(--line); }
+  .ptabs a { flex: none; font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .ptabs a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ptabs a .n { font-size: 11px; opacity: .8; margin-left: 4px; }
+  section.pt { display: none; }
+  section.pt.on { display: block; }
+</style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
 </head>
@@ -161,37 +172,66 @@
   <h2>Tonight's games</h2>
   <div class="games" id="games"></div>
   <div id="notesIssues"></div>
+  <nav class="ptabs" id="ptabs" aria-label="Parts of the page">
+    <a href="#top" data-t="top">Tonight<span class="n" id="n-top"></span></a>
+    <a href="#players" data-t="players">Players<span class="n" id="n-players"></span></a>
+    <a href="#teams" data-t="teams">Teams<span class="n" id="n-teams"></span></a>
+    <a href="#games" data-t="games">Game by game</a>
+    <a href="#notes" data-t="notes">Team notes</a>
+    <a href="#milestones" data-t="milestones">Milestones</a>
+  </nav>
 
+  <section class="pt" data-tab="top">
   <section id="spot" aria-labelledby="h-spot">
   <div class="sp-head"><h2 id="h-spot">Spotlight <span class="sp-n" id="spN"></span></h2><p class="key" id="spKey">The night's top lines: at most 2 a player, a fair share for each game and one of each kind of streak. Pick a group or a game to see every line that clears the bar.</p></div>
   <div class="chips" id="spChips" role="group" aria-label="Filter"></div>
   <div class="tiles" id="tiles"><div class="empty">Loading…</div></div>
   <div id="bygame"></div>
-  <h2 id="stream">Everything else, ranked <span class="sp-n" id="stN"></span></h2>
-  <div class="key">Storylines, matchups, milestones, notes, finds and last night's lines in one order. Same filters as above.</div>
+  </section>
+  </section>
+
+  <section class="pt" data-tab="players">
+  <h2 id="stream">Players, ranked <span class="sp-n" id="stN"></span></h2>
+  <div class="key">Every line about a player that isn't in the Spotlight: storylines, milestones, notes, finds and last night's lines, in one order. The Spotlight's filters apply here too.</div>
   <ol class="ranked" id="ranked"></ol>
   <div class="more-row" id="rankedMore"></div>
   </section>
+
+  <section class="pt" data-tab="teams">
+  <h2 id="streamT">Teams, ranked <span class="sp-n" id="stNT"></span></h2>
+  <div class="key">Every line about a team: records, streaks, last night's team games, the series. The Spotlight's filters apply here too.</div>
+  <ol class="ranked" id="rankedT"></ol>
+  <div class="more-row" id="rankedMoreT"></div>
+  <h2 id="matchups">Matchups tonight</h2>
+  <div class="key">What's active or lopsided between tonight's opponents. <b>Marked lines first</b>: a team at one end of the league in points in the paint, on the fast break, on second chances or off turnovers against a team at the other end.</div>
+  <div class="stories" id="matchupList"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section class="pt" data-tab="top" id="briefTab">
   <details class="fold" id="briefFold"><summary>The briefing as before: the ten biggest, deep cuts, votes and copy</summary>
   <h2 id="briefing">The briefing</h2>
   <div class="key" id="briefKey">The slate's ten biggest storylines, ranked together across every game and every source: how big or rare it is, who it's about, national TV, and whether it's new today. Then the deep cuts: rare or big ones about lesser-known players. Each claim appears once, however many sources found it; <b>new</b> = first seen today, <b>updated</b> = seen before, its numbers have moved (a streak one longer, a mark closer); one already at the top the days before with the same numbers fades.</div>
   <div class="brief" id="brief"><div class="empty">Loading…</div></div>
   </details>
-  <details class="seen" id="seenBox" hidden><summary id="seenSum"></summary><div class="key">Stats other accounts posted, checked against what our lines said the morning before (from the results as they stood then). Each miss is the next thing to build.</div><ul id="seenList"></ul></details>
+  </section>
+  <!-- 0.204.0: "Did we see it coming?" (data/flag-checks.json) is no longer shown here (the user, 11/30: "does this need to be displayed at all?"); the check still runs in the build. -->
 
+  <section class="pt" data-tab="games">
   <h2 id="storylines">Tonight's storylines</h2>
   <div class="key">What could happen or end tonight, per game: 📜 history from the teams' notes, 🩹 regulars on the injury report and what changes without them, milestones in reach, streaks on the line, runs leading the team, shooters a make or two from 50 / 40 / 90, and team streaks. The same lines go to Discord at 3 PM. Here, a line already in the briefing isn't repeated (the game's header counts them), and a team's weaker recent-form shifts fold under the game. Tap a line for the details.<span id="injAsOf"></span></div>
   <div class="stories" id="stories"><div class="empty">Loading…</div></div>
 
-  <h2 id="matchups">Matchups tonight</h2>
-  <div class="key">What's active or lopsided between tonight's opponents. <b>Marked lines first</b>: a team at one end of the league in points in the paint, on the fast break, on second chances or off turnovers against a team at the other end (top 5 against bottom 5), a league leader in one of those against a defense that allows the most of it, and the players and teams whose scoring changes most against the top 5 defenses when they meet one tonight (the full tables are on <a href="defenses.html?view=types">vs top teams</a>). Then: series streaks (however long), the recent meetings when one-sided (the last 10, reaching further back while it stays 80%+), streaks in tonight's arena, season series, last season's playoff series, and each regular against tonight's opponent (his best or worst average against any team, his teams' record, a streak still going). Regular season, 2016-17 on, plus this season's games. Shown first: every marked line, the two strongest series lines, and one player's record against tonight's opponent per team; the rest fold under the game, and a line already in the storylines isn't repeated.</div>
-  <div class="stories" id="matchupList"><div class="empty">Loading…</div></div>
+  </section>
 
+  <section class="pt" data-tab="notes">
   <h2 id="history">History in tonight's notes</h2>
   <div class="key">Lines from each team's game notes, word for word as the team's PR staff wrote them: history made or in reach, league ranks, "one of N" clubs, active streaks, races on a list, and the series. The tag says what kind of fact it is; the line under it is what tonight can change (<b>bold</b> = in play tonight), from the table printed beside it in the notes or this season's box scores. <b>New</b> = not in the team's earlier notes. A player is named only when the sentence names him. <b>Trimmed</b> (listed under each team): closed past one-offs nothing tonight can add to (a season-opener total, a pass made weeks ago) unless rare over 10+ years, filler, a home-only stat on a road night, and lines the page layout garbled; a team with few lines keeps its best ones. Every team playing tonight is listed, lines or not. Each team shows its three strongest lines first (a rank, record, streak or something in play tonight before the rest), none already in tonight's storylines; the others fold under the team. Pick a team or "New today only" to see all of them.</div>
   <div class="controls" style="margin:0 0 8px"><select id="histTeam"><option value="">All of tonight's teams</option></select> <label style="font-size:13px"><input type="checkbox" id="histNew"> New today only</label></div>
   <div class="stories" id="historyList"><div class="empty">Loading…</div></div>
 
+  </section>
+
+  <section class="pt" data-tab="milestones">
   <h2 id="likely">Likely tonight</h2>
   <div class="cards" id="tonight"></div>
   <details class="fold" id="longBox"><summary id="longSum"></summary><div class="cards" id="longshots"></div></details>
@@ -205,6 +245,7 @@
     <label><input type="checkbox" id="showReview"> include review / not live / minor places</label>
   </div>
   <div id="all"></div></details>
+  </section>
 </main>
 <footer>
   Chances are model estimates from recent games, corrected by how past calls came out. Tonight's chance to play follows the NBA injury report (Out 0%, Doubtful at most 25%, Questionable at most 60%), or ESPN's injury list before the day's report is posted; hover an injury tag for which.
@@ -496,7 +537,7 @@ async function vote(l, v) {
   } catch (e) { alertLine(`Vote not saved: ${e.message}`); }
 }
 function renderSeen(f) {
-  if (!f || !f.checks || !f.checks.length) return;
+  if (!f || !f.checks || !f.checks.length || !$("seenBox")) return;   // 0.204.0: not on the page any more
   $("seenBox").hidden = false;
   $("seenSum").innerHTML = `<b>Did we see it coming?</b> ${f.found} of ${f.total} stats other accounts posted were in our lines that morning${f.cantReplay ? ` (${f.cantReplay} more from last season can't be replayed)` : ""}`;
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
@@ -605,16 +646,25 @@ function renderSpotlight(b, injuries) {
     return first.length >= 3 ? first : [...first, ...ls.filter((l) => !first.includes(l))].slice(0, 3).sort((a, b) => ls.indexOf(a) - ls.indexOf(b)); };
   const cards = curated ? games.map((g) => [g, pick3(shown.filter((l) => l.game === g && !l.outTonight && !tiles.includes(l)))]).filter(([, ls]) => ls.length) : [];
   const inCards = new Set(cards.flatMap(([, ls]) => ls));
-  const rest = shown.filter((l) => !tiles.includes(l) && !inCards.has(l));
+  const restAll = shown.filter((l) => !tiles.includes(l) && !inCards.has(l));
+  // 0.204.0: players and teams on their own tabs
+  const rest = restAll.filter((l) => l.player), restT = restAll.filter((l) => !l.player);
   $("bygame").innerHTML = cards.length ? `<h2>Game by game <span class="sp-n">${cards.length}</span></h2><p class="key">Each game's best three lines not already above, a different player each where it can; pick the game in the filters for all of them.</p><div class="tiles">${cards.map(([g, ls]) =>
     `<article class="tile gcard"><div class="meta"><span><b>${esc(g.replace("@", " @ "))}</b></span><span>${shown.filter((l) => l.game === g).length} lines</span></div>${ls.map((l) => `<div class="gl"><b>${place.get(l)}</b>${esc(l.text)}</div>`).join("")}</article>`).join("")}</div>` : "";
 
-  $("spN").textContent = tiles.length; $("stN").textContent = rest.length;
+  $("spN").textContent = tiles.length; $("stN").textContent = rest.length; $("stNT").textContent = restT.length;
+  $("n-top").textContent = tiles.length || ""; $("n-players").textContent = rest.length || ""; $("n-teams").textContent = restT.length || "";
   $("tiles").innerHTML = tiles.length ? tiles.map((l, i) => {
     const n = bigNum(l.text), where = l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ ");
     return `<article class="tile${i < 2 && !SPOT.group && !SPOT.game ? " big" : ""}"><div class="meta"><span><b>${place.get(l)}</b> · ${esc(wordOf(l))} · ${esc(where)}</span>${l.status === "new" ? `<span class="tag">NEW</span>` : l.status === "updated" ? `<span class="tag">UPDATED</span>` : ""}</div>`
       + (n ? `<div class="num">${esc(n[0])}${n[1] ? `<small>${esc(n[1])}</small>` : ""}</div>` : "") + `<div class="txt">${esc(l.text)}</div></article>`;
   }).join("") : `<div class="empty">${!games.length && !SPOT.group ? "No games tonight: last night's lines and the league-wide finds are in the list below." : `Nothing ${SPOT.group || SPOT.game ? "here" : "tonight"} clears the bar; the ranked list below has every line.`}</div>`;
+  const rankedLi = (l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}</span></li>`;
+  const restShownT = restT.slice(0, SPOT.moreT || RANK_PAGE);
+  $("rankedT").innerHTML = restShownT.map(rankedLi).join("");
+  const leftT = restT.length - restShownT.length;
+  $("rankedMoreT").innerHTML = leftT > 0 ? `<button type="button" data-more="${RANK_PAGE}">Show ${Math.min(RANK_PAGE, leftT)} more</button><button type="button" data-more="all">Show all ${restT.length}</button>` : "";
+  $("rankedMoreT").querySelectorAll("button").forEach((x) => x.onclick = () => { SPOT.moreT = x.dataset.more === "all" ? Infinity : (SPOT.moreT || RANK_PAGE) + RANK_PAGE; renderSpotlight(b, injuries); });
   const restShown = rest.slice(0, SPOT.more);
   $("ranked").innerHTML = restShown.map((l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}</span></li>`).join("");
   const left = rest.length - restShown.length;
@@ -746,6 +796,22 @@ main();
 <script>
 // 0.189.0: a link to the briefing (the Index's "The briefing", "Did we see it coming?") opens its fold
 { const open = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); const f = t && t.closest("details"); if (f) { f.open = true; t.scrollIntoView(); } }; addEventListener("hashchange", open); addEventListener("load", open); }
+// 0.204.0: the page's tabs. "#players" opens a tab; any heading's id (#stream, #matchups, #history, #likely) opens the tab it
+// is in and scrolls to it; nothing (or an id not on the page) is Tonight.
+{
+  const tabs = [...document.querySelectorAll("#ptabs a")].map((a) => a.dataset.t);
+  const show = () => {
+    const h = location.hash.slice(1).split("&")[0];
+    let t = tabs.includes(h) ? h : null;
+    const el = !t && h ? document.getElementById(h) : null, sec = el?.closest("section.pt");
+    if (sec) t = sec.dataset.tab;
+    if (!t) t = "top";
+    document.querySelectorAll("section.pt").forEach((x) => x.classList.toggle("on", x.dataset.tab === t));
+    document.querySelectorAll("#ptabs a").forEach((a) => a.classList.toggle("on", a.dataset.t === t));
+    if (sec) setTimeout(() => el.scrollIntoView(), 0);
+  };
+  addEventListener("hashchange", show); show();
+}
 </script>
 </body>
 </html>

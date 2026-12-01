@@ -24,6 +24,20 @@ const { createNbaStatic } = await import("../src/nba/static.js");
 const { etDate } = await import("../src/espn/parse.js");
 const { checkNotes, versionPath, misprintedDate } = await import("../src/notes/watcher.js");
 const { buildSite } = await import("../src/site/build.js");
+// 0.204.0: a player's NBA seasons before this one (the NBA Guide's year by year), for "rookie" and "third-year" in a notes line.
+let priorFn;
+function priorSeasons(name) {
+  if (priorFn === undefined) {
+    try {
+      const f = fs.readdirSync(path.join(root, "src", "data")).filter((x) => /^nba-career-seasons-\d{4}-\d\d\.json$/.test(x)).sort().pop();
+      const j = f ? JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8")) : null;
+      const key = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+(?:jr|sr|ii|iii|iv)$/, "").trim();
+      const m = new Map(Object.entries(j?.players || {}).map(([n, rows]) => [key(n), rows.length]));
+      priorFn = j ? (n) => m.get(key(n)) ?? 0 : null;
+    } catch { priorFn = null; }
+  }
+  return priorFn ? priorFn(name) : undefined;
+}
 // 0.203.0: a player's line in one quarter of a game, from the results store (history/results), to date a quarter feat the
 // notes print without a date. Loaded once, read only; null when the store isn't here.
 let quarterFn;
@@ -171,7 +185,14 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         const cl = coachLine(crec, e.opp);
         if (cl) hist.push({ page: null, text: cl, kind: "context", player: null, playerId: null, team: true, matchup: true, how: "team", resolved: false, boxGame: null, when: "season", score: 2.6 });
       } catch (err) { console.log(`  ${e.team} coach record: ${err.message}`); }
-      const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine() }), gpRuns);   // 0.146.0; 0.203.0 quarter lines
+      // 0.204.0: the team's roster with ages and seasons (ESPN), to check whose a line is (src/notes/verify.js)
+      let people = {};
+      try {
+        const tid = (await espn.teams()).data?.ids?.[e.team];
+        const ro = tid ? await espn.roster(tid) : null;
+        if (ro?.ok) for (const p of ro.data.players) people[p.id] = { ...p, prior: priorSeasons(p.name) };
+      } catch (err) { console.log(`  ${e.team} roster for checks: ${err.message}`); }
+      const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today }), gpRuns);   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));
@@ -221,7 +242,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         const aged = old > 0 ? Math.min(raw, 4.8) - SHELF.penalty * old : raw;   // 4.8: the most a notes line counts for on the Watch List
         const score = far > 0 && aged - far < 4.8 ? aged - far : aged;
         return { aged: old > 0 ? { age: ev.age, days: ev.days, why: ev.why } : undefined, reach: far > 0 ? { ...rc, far, ...(score === aged ? { kept: true } : {}) } : undefined, text: l.text, kind: l.kind, player: named ? l.player : null, playerId: named ? l.playerId : null, how: l.how, game: l.boxGame ? { d: l.boxGame.d, opp: l.boxGame.opp } : undefined, when: l.when, isNew, firstSeen: seen[k], score: Math.round(score * 100) / 100,
-          type: l.type, tag: l.tag, matchup: l.matchup || undefined, gpCheck: l.gpCheck || undefined, hook: l.hook ? { text: l.hook.text, live: !!l.hook.live, stale: !!stale } : undefined, model: l.model, kept: l.kept };
+          type: l.type, tag: l.tag, matchup: l.matchup || undefined, gpCheck: l.gpCheck || undefined, verified: l.verified, feat: l.feat, creditedFirst: l.creditedFirst, printed: l.printed, rankCheck: l.rankCheck, hook: l.hook ? { text: l.hook.text, live: !!l.hook.live, stale: !!stale } : undefined, model: l.model, kept: l.kept };
       }).sort((a, b) => b.score - a.score);
       // Keep 60 days of first-seen dates.
       const cut = new Date(Date.parse(`${today}T12:00:00Z`) - 60 * 864e5).toISOString().slice(0, 10);

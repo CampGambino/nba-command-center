@@ -179,11 +179,15 @@
  */
 (function () {
   "use strict";
-  var VERSION = 42;
+  var VERSION = 43;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
   var MIN_CHANCE = 0.10;      // pre-game chance tonight needed to take a card while live
+  // v43: how close to a mark a player has to be before its card shows while live (3 for threes, the user's number; the
+  // rest scaled to how often each stat comes in a game).
+  var NEAR_LEFT = { fg3m: 3, stl: 2, blk: 2, ast: 4, reb: 5, oreb: 3, dreb: 4, pts: 10, fgm: 4, ftm: 4, tov: 2 };
+  function nearLeft(stat) { return NEAR_LEFT[stat] != null ? NEAR_LEFT[stat] : 3; }
   var MIN_IMPORTANCE = 30;    // round numbers below this never get a card (passes always can). 15 until v11 (the user, 11/15)
   var STAR_IMPORTANCE = 25;   // ...except a big name's, in the six main stats
   var SMALL_CLUB = 10;        // a career-records round number in any other stat: only a club this small
@@ -1258,6 +1262,7 @@ function teamStake(t, g) {
           // closer to the mark… i'll make exceptions for big milestones, but this is pretty run of the mill"): a mark below
           // BIG_IMPORTANCE gets its card only inside NBA Live's own reach for that stat (its MILESTONE_LADDERS).
           if (i.importance < BIG_IMPORTANCE && (i.need - v) > reachOf(i.stat)) return;
+          if ((i.need - v) > nearLeft(i.stat)) return;                   // v43: a big mark too waits until it is near (NEAR_LEFT)
         }                                                                // (a surprise reach always shows)
         picks.push({ i: i, v: v, was: was, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : (i.pTonight || 0) * i.importance });
       });
@@ -1374,6 +1379,12 @@ function teamStake(t, g) {
       var undone = !reached && !!state.hit["cc-rec-" + r.id + "-" + r.stat + "-" + r.kind + "|" + game.id];   // v8: shown as reached, since taken back
       if (game.status === "final" && !reached && !undone) return;
       if (!reached && !undone && ((p.min || 0) < 1 || (r.pTonight || 0) < MIN_CHANCE)) return;
+      // v43 (the user, 11/30, of Mike Conley's "2 TO GO" under NBA Live's own "2,000 3PM WATCH", and Kyrie Irving's "7 TO GO"
+      // in the second quarter: "why are the top two repeated? … he needs seven three-pointers, which means that alert will
+      // stay affixed near the top. I think closer to 3 should produce the alert"): a round number NBA Live already chases
+      // gets no second card, and a card waits until what's left is within NEAR_LEFT of the mark.
+      if (coveredByNbaLive(r)) return;                                 // reached or not: it is NBA Live's card
+      if (!reached && !undone && r.need - v > nearLeft(r.stat)) return;
       picks.push({ r: r, v: v, reached: reached, rank: reached || undone ? 1e9 : (r.pTonight || 0) * (r.score || 1) });
     });
     // One tile per player, stat and list (the user, 11/13): passing two names tonight reads "passes A and B for 8th".

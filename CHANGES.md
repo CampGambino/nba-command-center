@@ -2,6 +2,56 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.204.0 (2026-11-30): every notes line checked against the player it's credited to, a front page in tabs, NBA Live cards only when near
+
+The user, 11/30, 9:27 PM, with eleven screenshots: Mike Conley's "2 TO GO" repeating NBA Live's own 2,000-3PM card, and Kyrie Irving's "7 TO GO" up from the second quarter ("closer to 3 should produce the alert"); the Burries line ("shouldn't you be able to check based on the game notes which note belongs to the player? it's on the burries page"); dated feats that are past; Zion's career mark ("past season info like this doesn't need to be brought up during the season"); the tabs lost in 0.202.0 ("unacceptable behavior. you are required to run a full audit after every iteration … partition player and team stats into their tabs … the front page, which for now is flooded with text"); "Did we see it coming?" ("does this need to be displayed at all?"); Sharpe 6th and 5th; Queta's "(not this season)" lines; the Wizards' teenager line credited to Trae Young ("What happened to the rule earlier that was suppose to catch this infractions? how many more notes are inaccurate?"); last night's lines; the All teams table paged.
+
+**Why the Burries and Trae Young lines went wrong, and the fix for both**
+- **Burries:** the Bucks head each player's page "#0 – BRAYDEN BURRIES". The page reader looked for "#0 BRAYDEN BURRIES"; the dash made it miss the page, so the line had no owner and went to whoever matched one day's numbers (0.203.0 fixed that match). Now the dash is read (src/notes/narrative.js), and the line is Burries's because it's on his page.
+- **Trae Young:** the Wizards' page 1 lists last game's starters as "#20 Alex Sarr", "#0 Bilal Coulibaly", … "#3 Trae Young", one row at a time. Each row was read as the top of that player's page, and the last one, Trae Young, was carried down the page onto every bullet under "AJ DYBANTSA". Now a "#N Name" row near other such rows on the same page is a table row, not a page.
+- **The check that was missing** (src/notes/verify.js, run in annotate): every line credited by its page, section, heading or numbers is checked against what it says about him: his age ("teenager", "under the age of 23"; ESPN birth dates), his seasons ("rookie", "third-year players"; the NBA Guide's year by year), and its numbers against his box scores, for one game or a run of games (a run with no dates is found in his straight team games now). If he doesn't fit and one teammate does, it's that teammate's ("checked"); if no single teammate fits, it's trimmed as credited to the wrong player. A line that names its player and calls him something he isn't is tagged "Check".
+- On tonight's notes, the Wizards' teenager line is gone as its own line: the same fact is in the notes under Dybantsa's name ("…becoming the eighth teenager in NBA history…"), and that's the one shown.
+
+**The audit, every iteration** (tools/audit-notes.mjs)
+- Re-checks every kept notes line from scratch against the box scores and rosters: whose it is, a dated game's numbers, ranks given twice, past-season feats or career marks left in. Exits with an error when a kept line is credited to someone it can't be about.
+- Tonight (clean build): 195 kept lines, 148 credited to a player, 27 with something checkable (age, seasons or numbers), 26 fit their player; the one that doesn't is Wembanyama's 19 rebounds (18 in the box score), which carries its Box check. 0 problems.
+- The other 121 lines credited to a player say nothing that can be checked against him (no age, seasons or one game's numbers); for those the page or name is what there is.
+
+**What's no longer shown** (trimmed, listed under each team's notes)
+- A feat from a past season ("(not this season)": both of Queta's).
+- A career mark (Zion's 23 and 59%), until late in the season (60+ games) when he is within 5% of it.
+- A rank the notes give twice where the other line has his numbers now (Sharpe's 6th; the 5th stays, without the rank-check note).
+- A line credited to the wrong player.
+- Dated feats: once dated, a past one-off ages out by its own date like any other (Sarr's Oct. 28 four steals and Queen's Nov. 16 threes are trimmed tonight).
+
+**Front page in tabs**
+- Tonight (the Spotlight and game cards, the old briefing folded), Players (every player line, ranked), Teams (every team line, ranked, and the matchups), Game by game (the storylines), Team notes, Milestones. The bar stays at the top; a link to any heading (./#matchups, ./#history) opens its tab. Visible text on the first view: about 7,300 characters, from everything at once before.
+- "Did we see it coming?" is off the page; the check still runs in the build (data/flag-checks.json).
+- Menus point to the tabs ("Players, ranked", "Teams, ranked").
+
+**Last night's lines**
+- "+5.4 a game, +5.4 net rating": the net rating only when it differs from the margin by a point or more.
+- "3 points (0-for-0)": a night with no shots from the field says the free throws ("3-for-4 from the line").
+- Injury reasons in a sentence are lower case ("right plantar fasciitis").
+- "a first for the Kings since 1993-94" is "the Kings' first since at least 1993-94".
+
+**Tables:** a table of 32 rows or fewer (every team table) is never paged; All teams shows all 30.
+
+**NBA Live (bridge v43, on the user's word)**
+- A career round number on NBA Live's own ladder (Conley's 2,000 threes) gets no Command Center card, reached or not: NBA Live's own card is the one.
+- A chase's card waits until what's left is near: 3 threes (the user's number), 2 steals or blocks, 4 assists, 5 rebounds, 10 points (my scale for the rest). Irving's 7 threes from J.R. Smith would show at 3.
+
+**Checked**
+- Tests: 1,118 passed (11 new: the menu check, the teenager check and the run of games, reassigning a page's line, the "Check" tag, past-rookie wording, the four trims, the page heading and roster rows, the audit tool, the front page tabs; bridge: the near rule and NBA Live's rung); articles 108; bridge tests 104.
+- Clean build from origin/main plus this change: tonight.js for 11/30, situations.js; the notes audit 0 problems; check-pages all OK; audit-site 14 findings, all the known outside sources; headless: each tab opens by link and by heading id, no page errors, standings shows every team with no pager.
+
+**Self-audit**
+- The nav check that missed 0.202.0's dropped tabs: check-pages counted the menu's links but never compared them with what the user had. Now a test names every entry the user has had (17 of them, the five 0.202.0 dropped among them) and fails if one goes; and this release's menu was diffed against 0.203.0's: four links moved to the new tabs, none dropped.
+- The whose-line check can only say "not him" when the line says something checkable. A bare "Has posted…" under a heading with no age, seasons or numbers still trusts the heading.
+- ESPN's experience counts this season for veterans (Sarr is 3) but is 0 for rookies, so seasons come from the NBA Guide (a player missing from the guide counts as a rookie).
+- The near numbers for stats other than threes are mine; say if any should change.
+- Career marks come back only after 60 team games and within 5% of the bars; that's my reading of "as we get close to end of season and he could do it again".
+
 ## 0.203.0 (2026-11-30): notes checked against the box scores before they're credited, undated feats dated, season totals vs his best season, three new trackers, the lost menu entries back
 
 The user, 11/30, 7:58 PM, with nineteen screenshots: Kyshawn George "Leads NBA" (he leads third-years); Sharpe 6th and 5th among centers; undated "team history" feats; Anthony Davis's 8,808 vs 8,809 count check again; season totals near a career best; last-name-only notes on the player page; the "Per game" column of 30-point games allowed; Tyler Herro credited with Brayden Burries's back-to-back 20-point games ("How could the parser get this so wrong … how many more notes from game notes are incorrect because due diligence isn't handled?"); Zion's career club shown as this season's; "Rank PLAYER" in Flagg's line; "Also tied a career-high with four steals" with no game; three posts to track ourselves; "am I missing some tabs?"

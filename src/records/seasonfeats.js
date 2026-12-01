@@ -158,7 +158,7 @@ export function venueLines({ rows, hist, since }) {
       const lastF = fr.sort((a, b) => b[1].localeCompare(a[1]))[0];
       const recText = `${w}-${l} ${where}`;
       const better = mine === n ? `${good ? "unbeaten" : "winless"} ${where} through ${n}` : `${good ? `${w}-${l} or better` : `${w}-${l} or worse`} ${where} through ${n} games`;
-      const fran = fr.length === 0 ? `a first for the ${nick(t)} since 1993-94` : `the ${poss(t)} first since ${lastF[1]}`;
+      const fran = fr.length === 0 ? `the ${poss(t)} first since at least 1993-94` : `the ${poss(t)} first since ${lastF[1]}`;   // 0.204.0: was "a first for the Kings since 1993-94"
       out.push({ kind: "unique", team: t, player: null, date: g.d, key: `venue|${t}|${home}|${g.d}`, score: r2((lg.length <= 3 ? 4.2 : lg.length <= 8 ? 3.8 : 3.4) + (fr.length === 0 ? 0.3 : 0) - (good ? 0 : 0.1)),
         text: `The ${nick(t)} are ${recText}: ${fran}${lg.length ? `; ${lg.length} team${lg.length === 1 ? "" : "s"} since 1993-94 started ${better} (last: the ${nick(lg.sort((a, b) => b[1].localeCompare(a[1]))[0][0])}, ${lg[0][1]})` : `; no team since 1993-94 started ${better}`}` });
     }

@@ -71,6 +71,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     rec({ id: "32", who: "Far Man", need: 40, pTonight: 0.05 }),                                   // long shot, not reached: none
     rec({ id: "1", who: "P One", stat: "pts", kind: "round", target: 1000, need: 10, text: "One: 10 points from 1,000 career points", passing: null }), // the notes already carry it: none
     rec({ id: "33", who: "Board Man", stat: "oreb", label: "offensive rebounds", kind: "round", target: 4000, need: 1, club: 9, passing: null, text: "Man: 1 offensive rebound from 4,000 career offensive rebounds" }),   // v11: nine players ever: card
+    rec({ id: "2", who: "Three Man", stat: "fg3m", label: "3-pointers", kind: "round", target: 2000, need: 2, passing: null, text: "Man: 2 3-pointers from 2,000 career 3-pointers" }), // v43: NBA Live's own ladder has it: none
     rec({ id: "34", who: "Glass Man", stat: "dreb", label: "defensive rebounds", kind: "round", target: 7000, need: 1, club: 32, passing: null, text: "Man: 1 defensive rebound from 7,000 career defensive rebounds" }), // 32 players: none
   ] };
   const bestsData = { "Regular season": { pts: { floor: 57, games: [{ value: 100 }, { value: 81 }, { value: 60 }, { value: 58 }, { value: 58 }, { value: 57 }] }, fg3m: { floor: 11, games: [{ value: 14 }, { value: 11 }] } },
@@ -115,6 +116,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ok(!has("cc-3-"), "bridge: a minor round number gets no card even when reached", keys.join(" "));
   ok(!has("cc-10-") && !has("cc-11-") && has("cc-12-") && !has("cc-13-") && !has("cc-14-") && has("cc-1-g1"),
     "bridge v11 (0.72.8): a round number needs importance 30 for a card (18 and 14 get none); a big name gets one from 25 in a main stat (26 points), not for made baskets, and nobody else at 26", keys.join(" "));
+  ok(!has("cc-rec-2-fg3m-round"), "bridge v43 (Mike Conley's \"2 TO GO\" under NBA Live's \"2,000 3PM WATCH\"): a round number on NBA Live's own ladder gets no second card from the records", keys.filter((k) => k.startsWith("cc-rec")).join(" "));
   ok(has("cc-rec-33-oreb-round") && !has("cc-rec-34-dreb-round"), "bridge v11 (0.72.8): a career-records round number outside the six main stats gets a card only for a small club (9 players, not 32)", keys.filter((k) => k.startsWith("cc-rec")).join(" "));
   ok(has("cc-9-"), "bridge: a long-shot milestone reached tonight gets a card (the surprise is the story)");
   ok(has("cc-4-") && /passes Old Guy/.test(t.cards.get(keys.find((k) => k.includes("cc-4-"))).text), "bridge: a pass gets a card and is worded 'passes Old Guy' (needed 2, made 3)");
@@ -135,12 +137,17 @@ export async function bridgeChecks(ok, root, deps = {}) {
   }
   // Cap: 9 in-play milestones in one game -> 6 cards.
   const many = { id: "g3", status: "live", away: { tricode: "LAL", score: 1 }, home: { tricode: "ATL", score: 1 }, boxscore: { away: Array.from({ length: 9 }, (_, k) => pl(String(100 + k))), home: [] } };
-  watch.teams[0].items.push(...Array.from({ length: 9 }, (_, k) => item({ espnId: String(100 + k), player: `Many ${k}`, need: 50, importance: 60, pTonight: 0.2 + k / 100 })));
+  watch.teams[0].items.push(...Array.from({ length: 9 }, (_, k) => item({ espnId: String(100 + k), player: `Many ${k}`, need: pl(String(100 + k)).pts + 5, importance: 60, pTonight: 0.2 + k / 100 })));
   // v18: a mark below importance 50 gets a card only inside NBA Live's own reach (10 points); a big one whenever he plays.
   watch.teams[0].items.push(item({ espnId: "150", player: "Far Run", need: pl("150").pts + 11, importance: 35 }), item({ espnId: "151", player: "Near Run", need: pl("151").pts + 10, importance: 35 }));
   many.boxscore.home = [pl("150"), pl("151")];
   const t2 = run({ games: [many] }); await flush(); t2.ctx.runAlertChecks(); await flush();
   ok([...t2.cards.keys()].filter((k) => /cc-1[0-4]\d-/.test(k)).length === 6, "bridge: at most 6 in-play cards per game");
+  // v43 (the user, 11/30: Kyrie Irving's "7 TO GO" in the second quarter): a big mark waits until it's within NEAR_LEFT (10 points).
+  watch.teams[0].items.push(item({ espnId: "160", player: "Big Far", need: pl("160").pts + 11, importance: 90, pTonight: 0.5 }), item({ espnId: "161", player: "Big Near", need: pl("161").pts + 9, importance: 90, pTonight: 0.5 }));
+  const g4 = { id: "g4", status: "live", away: { tricode: "LAL", score: 1 }, home: { tricode: "ATL", score: 1 }, boxscore: { away: [pl("160"), pl("161")], home: [] } };
+  const tNear = run({ games: [g4] }); await flush(); tNear.ctx.runAlertChecks(); await flush();
+  ok(![...tNear.cards.keys()].some((k) => k.startsWith("cc-160-")) && [...tNear.cards.keys()].some((k) => k.startsWith("cc-161-")), "bridge v43: a big mark gets its card only once what's left is near (10 points), not from the opening tip");
   {
     const one = { id: "g4", status: "live", away: { tricode: "LAL", score: 1 }, home: { tricode: "ATL", score: 1 }, boxscore: { away: [pl("150"), pl("151")], home: [] } };
     const t3 = run({ games: [one] }); await flush(); t3.ctx.runAlertChecks(); await flush();

@@ -40,12 +40,14 @@ document.addEventListener("click", (e) => {
 // too many visible rows"): a table longer than PAGE rows shows a page at a time, with a pager under it. Sorting starts again at
 // page 1. Left alone: tables marked data-nopage, tables whose section already has its own pager, and tables with merged or
 // expandable rows (rows that don't line up with the header).
-const PAGE = 25;
+const PAGE = 25, WHOLE = 32;
 const pageable = (t) => {
   if (t.dataset.nopage != null || t.closest("[data-nopage]")) return null;
   const head = [...t.querySelectorAll("tr")].find((r) => r.querySelector("th"));
   const rows = [...t.querySelectorAll("tr")].filter((r) => r !== head && !r.querySelector("th") && !r.classList.contains("lg"));
-  if (rows.length <= PAGE) return null;
+  // 0.204.0 (the user, 11/30, of All teams: "all teams have to be included on the initial table. no pages for team table
+  // rankings"): a table of 32 rows or fewer, every team table, is never paged.
+  if (rows.length <= WHOLE) return null;
   const width = head ? head.children.length : rows[0].children.length;
   if (head && [...head.children].some((c) => c.colSpan > 1)) return null;
   if (rows.some((r) => r.children.length !== width)) return null;

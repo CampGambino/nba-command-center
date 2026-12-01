@@ -633,16 +633,35 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
   let carry = null;
   let prevBlock = null, thisBlock = null;
   let carrySeason = null;
-  for (const b of blocks(doc)) {
+  // 0.204.0: a roster or starters table printed one row per block ("#20 Alex Sarr", "#9 Bilal Coulibaly", … "#3 Trae Young",
+  // the Wizards' page 1): a block that is only a "#N Name" row, next to another such block, is a table row, not the top
+  // of that player's page. The last row listed was carried down the page as the subject of every bullet below it.
+  const BLOCKS = blocks(doc), HEAD = /#\s?\d{1,2}\s*(?:[–—-]\s*)?[A-Za-z][A-Za-z'’.\-]+(?:\s+[A-Za-z][A-Za-z'’.\-]+){1,3}/;
+  const bare = BLOCKS.map((b) => { const m = plain(b.text).match(HEAD); return !!m && plain(b.text).length - m[0].length < 60; });
+  // (its cells can come out as blocks of their own, "6-8", "212", "Metropolitans 92/France", between the rows: a row within
+  // six blocks of another on the same page counts)
+  const near = (i) => BLOCKS.some((o, j) => j !== i && bare[j] && o.page === BLOCKS[i].page && Math.abs(j - i) <= 6);
+  const tableRow = new Set(BLOCKS.filter((b, i) => bare[i] && near(i)));
+  for (const b of BLOCKS) {
     prevBlock = thisBlock; thisBlock = b;
+    if (tableRow.has(b)) { carry = null; continue; }
     if (b.page !== sectionPage) { sectionWho = null; sectionPage = b.page; }
     // Player-bio headers ("# 7 GIANNIS ANTETOKOUNMPO FORWARD…", "#5 Paolo Banchero (F, 6-10…"): everything after one,
     // up to the next, is about that player, however far down the page it runs.
-    const bios = [];
-    for (const m of plain(b.text).matchAll(/#\s?\d{1,2}\s+([A-Za-z][A-Za-z'’.\-]+(?:\s+[A-Za-z][A-Za-z'’.\-]+){1,3})/g)) {
+    // 0.204.0: Milwaukee's player pages read "#0 – BRAYDEN BURRIES (BURR-ees)": a dash between the number and the name (the
+    // Bucks' "Scored 20 points in back-to-back games…", on Burries's page, went to Tyler Herro because this missed it).
+    // And a list of several "#N Name" rows close together is a roster or a starters table, not a page about each player
+    // (the Wizards' "LAST GAME'S STARTERS" on page 1: the bits under "AJ DYBANTSA" further down went to the last starter
+    // listed, Trae Young).
+    let bios = [];
+    for (const m of plain(b.text).matchAll(/#\s?\d{1,2}\s*(?:[–—-]\s*)?([A-Za-z][A-Za-z'’.\-]+(?:\s+[A-Za-z][A-Za-z'’.\-]+){1,3})/g)) {
       const words = m[1].toUpperCase();
       const p = full.find((q) => { const n = caps(q.name).trim().toUpperCase().replace(/ (JR|SR|II|III|IV)$/, ""); return n.length > 4 && caps(words).toUpperCase().startsWith(n); });
       if (p) bios.push({ at: m.index, p });
+    }
+    if (bios.length >= 3) {
+      const gaps = bios.slice(1).map((x, i) => x.at - bios[i].at).sort((a, c) => a - c);
+      if (gaps[Math.floor(gaps.length / 2)] < 300) bios = [];
     }
     const blockBio = bios.length ? bios[bios.length - 1].p : null; // the last player header in this block
     let cursor = 0, bioWho = null;
@@ -900,6 +919,9 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       else if (chk.named === "no") {
         if (how === "named" || how === "heading") boxOld = true;
         else if (chk.who && byId[chk.who]) { who = byId[chk.who]; how = "box"; boxCurrent = true; }
+        // 0.204.0: a run of games two or more teammates have had: the numbers don't say whose; the check of what else the
+        // line says (his age, his seasons; src/notes/verify.js, in annotate) does. It stays, credited for now.
+        else if (chk.multi && chk.fits?.length > 1) boxCurrent = true;
         else { drop("box-mismatch", s); continue; }
       } else if (!who && chk.who && byId[chk.who]) { who = byId[chk.who]; how = "box"; boxCurrent = true; }
       // "The last player named on this page" is right too often to ignore and wrong too often to trust
@@ -909,7 +931,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // "NOV. 1 / VS. TORONTO" heading: Dončić's 45-15-6 with 5 steals and 8 threes that night).
       const sectionGame = how === "section" && chk.named !== "yes" && who && box ? (() => { const ths = thresholdClaims(s); return ths.length >= 2 ? meetsThresholds(box, String(who.id), ths) : null; })() : null;
       if (sectionGame) { boxCurrent = true; chk.game = chk.game || sectionGame; }
-      if (how === "section" && chk.named !== "yes" && !sectionGame) { drop("section-unconfirmed", s); continue; }
+      if (how === "section" && chk.named !== "yes" && !sectionGame && !(chk.multi && chk.fits?.length > 1)) { drop("section-unconfirmed", s); continue; }   // 0.204.0: a run several teammates had goes on to the whose-line check
       // Series lines are about tonight's opponent only (notes keep the last opponent's series page around).
       if (SERIES.test(s) && oppRe && !oppRe.test(plain(s)) && !/\bthis season['’]s series\b/i.test(s)) { drop("other-series", s); continue; }
       // A table row read into prose ("Domantas Sabonis 413 which ranks sixth…").

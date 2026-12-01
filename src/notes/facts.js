@@ -18,7 +18,8 @@ import { SEASON, SEASON_RE } from "../season.js";
 const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far\\b|\\bcurrently\\b|\\b${SEASON_RE}\\b|\\bover the first \\d+ games of the season\\b|\\bwhich leads the league\\b`, "i");
 import { blocks } from "./narrative.js";
 import { TEAMS } from "../teams.js";
-import { whenFeat, boxSays } from "./boxscore.js";
+import { whenFeat, whenRun, boxSays } from "./boxscore.js";
+import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
@@ -525,7 +526,22 @@ export function whenWithin(text, seasons) {
 // 0.78: games missed in a row are not a streak he extends by playing ("returned to the court after missing 11 consecutive
 // games due to a left knee contusion" was tagged "Active streak · 11 → 12 if he plays tonight"; the user, 11/16).
 export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|was out|been out|out for|inactive for|absent for|did not play in|unavailable for)\b[^.]{0,40}\b\d+ (?:consecutive|straight)\b|\b\d+ (?:consecutive|straight) (?:games|contests) (?:missed|out|on the sidelines)\b|\b(?:after|following) (?:a|an) \d+-game absence\b/i;
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null } = {}) {
+  // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
+  // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
+  // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
+  // (trimLines drops it). A line that names its player and calls him something he isn't (a teenager, a rookie) is flagged.
+  if (box) for (const l of lines || []) {
+    if (!l.playerId || !l.text) continue;
+    const v = whoFits({ text: l.text, box, people: people || {}, notesDate });
+    if (!v.checks.length) continue;
+    const mine = String(l.playerId), why = v.fails[mine];
+    if (!why) { if (v.fits.includes(mine)) l.verified = v.checks; continue; }
+    const person = why.some((w) => w !== "the numbers in it");
+    if (l.how === "named") { if (person) l.whoCheck = `the line calls him ${why.filter((w) => w !== "the numbers in it").join(" and ")}; he isn't`; continue; }
+    if (v.fits.length === 1) { l.creditedFirst = l.player; l.player = box.names[v.fits[0]]; l.playerId = v.fits[0]; l.how = "checked"; l.verified = v.checks; continue; }
+    if (person || v.fits.length > 1) l.wrongWho = `credited to ${l.player}, but ${why.join(" and ")} ${why.length > 1 ? "don't" : "doesn't"} fit him; ${v.fits.length ? `${v.fits.length} teammates fit` : "no teammate fits"}`;
+  }
   // 0.203.0 (the user, 11/30): a table's header read into the line ("Rank PLAYER Cooper Flagg is tied third…") comes off,
   // and so does a leading "Also" with nothing before it to be "also" to ("Also tied a career-high with four steals.").
   for (const l of lines || []) {
@@ -533,8 +549,8 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     l.text = l.text.replace(/^(?:(?:RANK|Rank|PLAYER|Player|TEAM|Team|GP|MIN|PTS|No\.|#)\s+){2,5}(?=[A-Z][a-z])/, "");
     l.text = l.text.replace(/^Also,?\s+([a-z])/, (_, c) => c.toUpperCase());
     // An undated one-game feat gets its game from the box scores, said in our words after the notes' own.
-    const w = box && l.playerId ? whenFeat(box, String(l.playerId), l.text, { quarter }) : null;
-    if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.when = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
+    const w = box && l.playerId ? whenFeat(box, String(l.playerId), l.text, { quarter }) || whenRun(box, String(l.playerId), l.text) : null;
+    if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.feat = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
     if (l.text !== t0) { l.printed = t0; l.facts = describe(l.text, l); }
     const bs = box && l.playerId && !w ? boxSays(box, String(l.playerId), l.text) : null;
     if (bs) l.boxSays = bs;
@@ -566,7 +582,9 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const hook = hookFor(l, { race, stay });
     const f = { ...d.features, live: hook?.live ? 1 : 0 };
     const p = model ? score(f, model) : null;
-    if (l.boxSays && !hook) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: { text: l.boxSays.text, live: false } };
+    if (l.whoCheck) return { ...l, features: f, type: d.type, tag: "Check", why: d.why, hook: { text: `Check: ${l.whoCheck}.`, live: false } };
+    // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
+    if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
   }), box)), box), box)));
 }
@@ -1373,7 +1391,23 @@ export function trimLines(lines, { box = null, today, home = null, floor = 4, op
       .filter((x) => x.m != null && x.m > n && x.m <= n + played + 8 && x.shared >= 2).sort((a, b) => b.m - a.m)[0];
     return now ? `the count entering the season (${n}); the same streak is at ${now.m} in another line` : null;
   };
-  for (const l of lines) { const why = older(l) || lower(l) || passed(l) || trimReason(l, { box, today, home, opp }); (why ? trimmed : keep).push(why ? { ...l, trimmed: why } : l); }
+  // 0.204.0 (the user, 11/30): a line credited to someone it can't be about; a feat from a past season ("(not this season)":
+  // "why does this matter for this season, this game, the upcoming games?"); a career mark ("past season info like this
+  // doesn't need to be brought up during the season. maybe as we get close to end of season and he could do it again or
+  // break his record"); a rank the notes give twice where the other one has his numbers now ("does this need to be
+  // displayed at all?"). Each is listed as trimmed, not shown.
+  const teamGames = (box?.games || []).length;
+  const checked = (l) => {
+    if (l.wrongWho) return `credited to the wrong player (${l.wrongWho})`;
+    if (l.feat?.none) return "a past season's feat (not this season)";
+    if (/^Career mark/.test(l.tag || "")) {
+      const close = l.stay?.need?.every((n) => n.now >= n.min * 0.95);
+      if (!(teamGames >= 60 && close)) return "a career mark, not this season's (back late in the season if he is on course to match it)";
+    }
+    if (l.rankCheck?.current != null) return `an older rank (${ordinal(l.rankCheck.said)}); another line in these notes has him ${ordinal(l.rankCheck.current)} with his numbers now`;
+    return null;
+  };
+  for (const l of lines) { const why = checked(l) || older(l) || lower(l) || passed(l) || trimReason(l, { box, today, home, opp }); (why ? trimmed : keep).push(why ? { ...l, trimmed: why } : l); }
   // The same fact told twice, once with its date and once without ("Wilson is the first rookie in Bulls history to…"):
   // when the dated telling is a past one-off, so is the other.
   const firstName = (l) => (l.player || "").split(" ").slice(-1)[0];

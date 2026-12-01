@@ -31,7 +31,8 @@ export const ABSENCE = { ppg: 12, careerPpg: 15, star: 0.5, gp: 3, run: 3, backR
 const r1 = (x) => Math.round(x * 10) / 10;
 const sgn = (x) => (x >= 0 ? `+${x.toFixed(1)}` : `−${(-x).toFixed(1)}`);
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
-const cleanReason = (r) => String(r || "").replace(/^Injury\/Illness - /, "").trim();
+// 0.204.0: "Right Plantar Fasciitis" reads as a title in a sentence; it is said "right plantar fasciitis".
+const cleanReason = (r) => String(r || "").replace(/^Injury\/Illness - /, "").trim().replace(/\b([A-Z])([a-z]+)\b/g, (w, a, b) => a.toLowerCase() + b);
 
 const poss = (b, ob) => (Array.isArray(b) && Array.isArray(ob) ? (b[BX.fga] - b[BX.oreb] + b[BX.tov] + 0.44 * b[BX.fta] + ob[BX.fga] - ob[BX.oreb] + ob[BX.tov] + 0.44 * ob[BX.fta]) / 2 : null);
 /** A team's record, margin and ratings over its games (each { pf, pa, poss }). */
@@ -158,7 +159,9 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
 
   // ---------- lines ----------
   const last = [], prep = [];
-  const recTxt = (s) => `${s.w}-${s.l}${s.margin != null ? ` (${sgn(s.margin)} a game${s.net != null ? `, ${sgn(s.net)} net rating` : ""})` : ""}`;
+  // 0.204.0 (the user, 11/30, of "The Knicks went 4-1 (+5.4 a game, +5.4 net rating)": one stat, one number): the net
+  // rating only when it says something the margin doesn't (a point or more apart).
+  const recTxt = (s) => `${s.w}-${s.l}${s.margin != null ? ` (${sgn(s.margin)} a game${s.net != null && Math.abs(s.net - s.margin) >= 1 ? `, ${sgn(s.net)} net rating` : ""})` : ""}`;
   for (const p of players) {
     if (!p.back) continue;
     const b = p.back, prom = Math.min(1, (stars[p.name] ?? 0) + (p.player.pts || 0) / 30);
@@ -168,7 +171,7 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     if (since && b.on >= since) {
       const g = (T[p.team] || []).find((x) => x.d === b.on), ln = g && line(g.g, p.id);
       if (ln) last.push({ kind: "unique", team: p.team, player: p.name, date: b.on, key: `return|${p.id}|${b.on}`, score: r1(3.3 + 0.9 * prom + Math.min(0.5, b.n / 30)),
-        text: `${p.name} returned from a ${b.n}-game absence (${b.reason}): ${pl(ln.pts, "point")} (${ln.fgm}-for-${ln.fga}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
+        text: `${p.name} returned from a ${b.n}-game absence (${b.reason}): ${pl(ln.pts, "point")} (${ln.fga ? `${ln.fgm}-for-${ln.fga}` : ln.fta ? `${ln.ftm}-for-${ln.fta} from the line` : "no shots"}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
     }
     // tonight: his numbers since, when they've moved
     const S = b.since, B = b.before;

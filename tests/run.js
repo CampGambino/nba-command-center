@@ -5849,7 +5849,7 @@ await bridgeChecks(ok, root);
 {
   const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
   ok(/const SPOT_BASE = 8, SPOT_MAX = 20;/.test(ix) && /PER_GAME = Math\.max\(3, Math\.ceil\(SIZE \/ Math\.max\(1, games\.length\)\)\)/.test(ix) && /\(l\.player && \(byPlayer\[l\.player\] \|\| 0\) >= 2\)/.test(ix)
-    && /id="bygame"/.test(ix) && /id="rankedMore"/.test(ix) && /const RANK_PAGE = 50;/.test(ix) && /const rest = shown\.filter\(\(l\) => !tiles\.includes\(l\) && !inCards\.has\(l\)\);/.test(ix),
+    && /id="bygame"/.test(ix) && /id="rankedMore"/.test(ix) && /const RANK_PAGE = 50;/.test(ix) && /const restAll = shown\.filter\(\(l\) => !tiles\.includes\(l\) && !inCards\.has\(l\)\);/.test(ix) && /const rest = restAll\.filter\(\(l\) => l\.player\), restT = restAll\.filter\(\(l\) => !l\.player\);/.test(ix),
     "Spotlight (0.155.0): with no filter, 8 + 1 a game (at most 20), 2 a player, a share per game, one of each kind of streak; then each game's best 3; then the ranked list 50 at a time; every line still on the page");
 }
 
@@ -7214,7 +7214,7 @@ await bridgeChecks(ok, root);
   // 8-0 on the road: two earlier team-seasons did it, neither Memphis
   const vr = []; for (let i = 1; i <= 8; i++) vr.push({ id: `v${i}`, d: day(i), h: "UTA", a: "MEM", hs: 100, as: 110, pl: {} });
   const vn = F.venueLines({ rows: vr, hist: { venue: { "SAS|2016-17": ["", "WWWWWWWWL"], "GSW|2015-16": ["", "WWWWWWWWWW"], "MEM|2004-05": ["", "WWWWWWWL"] } }, since: day(8) });
-  ok(vn.some((l) => l.text === "The Grizzlies are 8-0 on the road: a first for the Grizzlies since 1993-94; 2 teams since 1993-94 started unbeaten on the road through 8 (last: the Spurs, 2016-17)"),
+  ok(vn.some((l) => l.text === "The Grizzlies are 8-0 on the road: the Grizzlies' first since at least 1993-94; 2 teams since 1993-94 started unbeaten on the road through 8 (last: the Spurs, 2016-17)"),
     "a home or road start (0.193.0, backfill #9: \"Grizzlies 8-0 on the road\"), against every team-season and the franchise's since 1993-94", JSON.stringify(vn));
   // a 26th 50-point game passing Kobe's 25
   const cr = F.careerLines({ pg: T.playerGames([{ id: "c1", d: day(20), h: "CLE", a: "NYK", hs: 130, as: 120, pl: { jh: prow(0, 1, 55) } }]), names: { jh: "James Harden" },
@@ -7295,13 +7295,13 @@ await bridgeChecks(ok, root);
   }
   const ab = absenceData({ rows, names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(11), since: day(10) });
   const p = ab.players.find((x) => x.name === "Stephen Curry");
-  ok(p && p.missed === 5 && !p.current && p.with.w === 5 && p.without.l === 5 && p.back?.n === 5 && p.back.reason === "Right Oblique Tear"
+  ok(p && p.missed === 5 && !p.current && p.with.w === 5 && p.without.l === 5 && p.back?.n === 5 && p.back.reason === "right oblique tear"
     && p.mates.up.some((m) => m.name === "Mate" && m.k === "pts" && m.d === 9) && p.with.rank && p.without.rank
-    && ab.last[0]?.text === "Stephen Curry returned from a 5-game absence (Right Oblique Tear): 24 points (10-for-20) in 32 minutes vs XXX. The Warriors went 0-5 (−10.0 a game, −10.0 net rating) without him",
+    && ab.last[0]?.text === "Stephen Curry returned from a 5-game absence (right oblique tear): 24 points (10-for-20) in 32 minutes vs XXX. The Warriors went 0-5 (−10.0 a game) without him",
     "absences (0.196.0; the user, 11/29: Curry, Morant, Wilson, Haliburton): games missed with the report's reason, the team with and without him, and a return line", JSON.stringify({ p, last: ab.last }));
   // still out: the current run, and no since-return line while he's out
   const ab2 = absenceData({ rows: rows.slice(0, 7), names: { sc: "Stephen Curry", mate: "Mate" }, reports, today: day(8), since: day(7) });
-  ok(ab2.players[0]?.current?.n === 3 && ab2.players[0].current.reason === "Right Oblique Tear" && !ab2.last.length && !ab2.prep.length,
+  ok(ab2.players[0]?.current?.n === 3 && ab2.players[0].current.reason === "right oblique tear" && !ab2.last.length && !ab2.prep.length,
     "absences (0.196.0): a run still going is the current one; nothing said about a return that hasn't happened", JSON.stringify(ab2));
   const imp = fs.readFileSync(path.join(root, "src", "injuries", "impact.js"), "utf8");
   ok(/missedInARow >= 3 \? `, after missing \$\{missedInARow\} straight`/.test(imp), "tonight's injury line (0.196.0) says how many straight games he has missed, from 3");
@@ -7471,7 +7471,7 @@ await bridgeChecks(ok, root);
 {
   const page = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8");
   const tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8"), tr = page("trends.html");
-  ok(/const PAGE = 25;/.test(tj) && /data-nopage/.test(tj) && /Show all/.test(tj),
+  ok(/const PAGE = 25, WHOLE = 32;/.test(tj) && /data-nopage/.test(tj) && /Show all/.test(tj),
     "pages (0.202.0; the user, 11/30: \"filter needs to be truncated. use pages to view list\"): any table over 25 rows shows 25 at a time with a pager, Show all to see every row");
   ok(/<th class="num">Run<\/th><th class="num">Since<\/th><th class="num">This season<\/th><th class="num">Rank<\/th>/.test(tr) && !/<th class="num">His games this season<\/th>/.test(tr) && /id="ststand"/.test(tr),
     "active streaks (0.202.0; the user: \"you see the duplication in the Games column and the His games this season column\"): one Run column, a rank among active runs of the kind, and the longest of each kind on top");
@@ -7562,6 +7562,51 @@ await bridgeChecks(ok, root);
   V.settleChecks(chk, { rows: [{ player: "Anthony Davis", stat: "reb", scope: "career", value: 8752, asOf: "2026-11-14" }, { player: "Anthony Davis", stat: "reb", scope: "career", value: 8809, asOf: "2026-11-30" }] });
   ok(chk.differ[0].settled?.value === 8809,
     "count check (0.203.0; Anthony Davis 8,809, \"this continues to appear\"): a confirmation is found among all of a player's rows, not only the first in the file", JSON.stringify(chk));
+}
+
+// ---------- 0.204.0: whose line is it (the user, 11/30: Burries's page, Trae Young and AJ Dybantsa), and what isn't shown ----------
+{
+  const V = await import("../src/notes/verify.js");
+  const X = await import("../src/notes/boxscore.js");
+  const F = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (o) => keys.map((k) => o[k] ?? 0);
+  const box = { keys, names: { t: "Trae Young", d: "AJ Dybantsa", a: "Anthony Davis" }, games: [
+    { d: "2026-11-18", opp: "TOR", pl: { t: row({ min: 33, pts: 25, reb: 3 }), d: row({ min: 31, pts: 23, reb: 12 }), a: row({ min: 30, pts: 22, reb: 11 }) } },
+    { d: "2026-11-20", opp: "CHI", pl: { t: row({ min: 34, pts: 18, reb: 4 }), d: row({ min: 32, pts: 20, reb: 10 }), a: row({ min: 31, pts: 21, reb: 13 }) } }] };
+  const people = { t: { dob: "1998-09-19", prior: 8 }, d: { dob: "2007-01-29", prior: 0, exp: 0 }, a: { dob: "1993-03-11", prior: 14 } };
+  const teen = "Is one of eight teenagers in NBA history to post a 20-point, 10-rebound double-double in back-to-back games.";
+  const v = V.whoFits({ text: teen, box, people, notesDate: "2026-11-30" });
+  ok(v.fits.join() === "d" && v.fails.t.join() === "a teenager,the numbers in it" && v.fails.a.join() === "a teenager" && v.checks.join() === "teen,numbers",
+    "notes (0.204.0; \"wrongly assigned to Trae Young and likely belongs to AJ Dybantsa\"): what a line says about its player (a teenager, the run of games) is checked against everyone on the team; only Dybantsa fits", JSON.stringify(v));
+  const r = X.checkLine(box, teen, { namedId: "a" });
+  ok(r.multi && r.named === "yes" && r.fits.length === 2 && r.span.join() === "2026-11-18,2026-11-20",
+    "notes (0.204.0): a run with no dates is found in his straight team games (two teammates had this one: the numbers alone don't say whose)", JSON.stringify(r));
+  const L = F.annotate([{ text: teen, player: "Trae Young", playerId: "t", how: "bio", kind: "history" }, { text: "Is the third rookie in team history with 20 and 10 in a game.", player: "Trae Young", playerId: "t", how: "bio", kind: "history" },
+    { text: "Trae Young is one of three rookies in team history to do it.", player: "Trae Young", playerId: "t", how: "named", kind: "history" }], { box, people, notesDate: "2026-11-30" });
+  ok(L[0].player === "AJ Dybantsa" && L[0].creditedFirst === "Trae Young" && L[0].how === "checked" && /\(Nov\. 18 and Nov\. 20\)\.$/.test(L[0].text)
+    && L[1].player === "AJ Dybantsa" && L[2].tag === "Check" && /calls him a rookie; he isn't/.test(L[2].hook.text),
+    "notes (0.204.0): a line credited by the page it sits on goes to the one teammate it fits (and gets its dates); a line that names its player and calls him something he isn't is flagged", JSON.stringify(L.map((l) => [l.player, l.how, l.tag, l.text.slice(-30)])));
+  ok(V.personChecks("Became a starter in his rookie season.", "2026-11-30").length === 0 && V.personChecks("Is one of two third-year players to…", "2026-11-30")[0]?.kind === "year",
+    "notes (0.204.0): \"his rookie season\" isn't a claim he is a rookie now; \"third-year players\" is", "");
+  // trims
+  const T = F.trimLines([{ text: "x one", tag: "Career mark · Only one", stay: { need: [{ now: 22.1, min: 23 }] } }, { text: "x two", feat: { none: true } }, { text: "x three", rankCheck: { said: 6, other: 5, current: 5 } }, { text: "x four", wrongWho: "credited to A" }, { text: "x five", tag: "Notes" }], { box: { games: Array.from({ length: 20 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}` })) }, today: "2026-11-30", floor: 0 });
+  ok(T.keep.length === 1 && T.trimmed.map((l) => l.trimmed.split(" (")[0].split(";")[0]).join("|") === "a career mark, not this season's|a past season's feat|an older rank|credited to the wrong player",
+    "notes (0.204.0; \"past season info … doesn't need to be brought up during the season\", \"does this need to be displayed at all?\"): career marks (until late in the season), past seasons' feats, an older rank and a line credited to the wrong player are trimmed", JSON.stringify(T.trimmed.map((l) => l.trimmed)));
+  const nr = fs.readFileSync(path.join(root, "src", "notes", "narrative.js"), "utf8");
+  ok(/#\\s\?\\d\{1,2\}\\s\*\(\?:\[–—-\]\\s\*\)\?/.test(nr) && /const tableRow = new Set/.test(nr),
+    "notes (0.204.0): a player page headed \"#0 – BRAYDEN BURRIES\" is his page; a roster table's \"#N Name\" rows are not pages", "");
+  const au = fs.existsSync(path.join(root, "tools", "audit-notes.mjs"));
+  ok(au, "notes audit (0.204.0; \"you are required to run a full audit after every iteration\"): tools/audit-notes.mjs re-checks every kept line", "");
+  const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
+  ok(/id="ptabs"/.test(ix) && /data-tab="players"/.test(ix) && /data-tab="teams"/.test(ix) && !/id="seenBox"/.test(ix) && /id="rankedT"/.test(ix),
+    "front page (0.204.0): tabs for Tonight, Players, Teams, Game by game, Team notes and Milestones; \"Did we see it coming?\" no longer shown", "");
+  // the menu keeps every entry the user has had (0.202.0 dropped five without anyone noticing)
+  const navS = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
+  const need = ["Tonight's games and the Spotlight", "Players, ranked", "Teams, ranked", "Storylines by game", "Matchups tonight", "History in tonight's notes", "Milestones: likely tonight, coming up", "Teams: team streaks", "Teams: streak watch",
+    "Lineups: 2- to 5-man units", "Career highs allowed", "Season totals vs his best season", "Teams: games in a different city each time", "Odd lines and outlier games", "Players: active streaks", "Standings and magic numbers", "One player: everything on him"];
+  const missingNav = need.filter((n) => !navS.includes(`["${n}",`));
+  ok(!missingNav.length, "menu (0.204.0; \"unacceptable behavior. you are required to run a full audit after every iteration\"): every entry the user has had is still in the menu", missingNav.join(", "));
 }
 
 const snapDir = path.join(root, "tests", "expected");

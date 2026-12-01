@@ -78,7 +78,7 @@ export function scorelessLines({ pg, names = {}, careers = {}, stars = {}, since
       if (prev.n >= SCORELESS.min) {
         const run = games.slice(prev.from, L), m = sumMin(run);
         last.push({ kind: "unique", team: g.team, player: name, date: g.d, key: `scoreless-end|${id}|${g.d}`, score: r2(weight(prev.n, m) + 0.2),
-          text: `${name} scored for the first time ${prev.before ? `since ${md(prev.before.d)}` : "this season"}: ${pl(g.pts, "point")} (${g.fgm}-for-${g.fga}) in ${pl(Math.round(g.min), "minute")} vs ${g.opp}, after ${prev.n} straight games without a point (${pl(m, "minute")})${career}` });
+          text: `${name} scored for the first time ${prev.before ? `since ${md(prev.before.d)}` : "this season"}: ${pl(g.pts, "point")} (${g.fga ? `${g.fgm}-for-${g.fga}` : g.fta ? `${g.ftm}-for-${g.fta} from the line` : "no shots"}) in ${pl(Math.round(g.min), "minute")} vs ${g.opp}, after ${prev.n} straight games without a point (${pl(m, "minute")})${career}` });
       }
     }
   }

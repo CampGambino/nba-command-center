@@ -8,12 +8,13 @@ const MENUS = [
   // what's on tonight; Storylines: league-wide stories (players and teams, marked); Players and Teams: one kind each; Records.
   ["Tonight", [
     ["Tonight's games and the Spotlight", "./", "Tonight"],
-    ["Everything else, ranked", "./#stream", "Tonight"],
-    ["Storylines by game", "./#storylines", "Tonight"],
+    ["Players, ranked", "./#players", "Tonight"],
+    ["Teams, ranked", "./#teams", "Tonight"],
+    ["Storylines by game", "./#games", "Tonight"],
     ["Matchups tonight", "./#matchups", "Tonight"],
     ["Tonight's matchups: team records by situation", "matchups.html", "Matchups"],
-    ["History in tonight's notes", "./#history", "Tonight"],
-    ["Milestones: likely tonight, coming up", "./#likely", "Tonight"],
+    ["History in tonight's notes", "./#notes", "Tonight"],
+    ["Milestones: likely tonight, coming up", "./#milestones", "Tonight"],
     ["Record chases tonight", "records.html", "Records"],
     ["Odd lines to watch tonight", "trends.html#odd", "Streaks"],
   ]],

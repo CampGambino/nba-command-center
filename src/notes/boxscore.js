@@ -24,7 +24,9 @@ const STAT = [
   ["oreb", "offensive rebounds|offensive boards"],
 ];
 const CLAIM = new RegExp(`(?<![\\d,.+\\-/])${NUM}\\s+(${STAT.map(([, w]) => w).join("|")})\\b(?!\\s*(?:per|a game|in (?:the|a) (?:first|second|third|fourth|quarter|half)|in a quarter|in a half|in an? (?:opening |single )?(?:quarter|half|period)|in the opening|over|through|combined|this season|on the season|in (?:his|their|the) (?:last|first|past)|career|in \\w+ (?:straight|consecutive)|off the bench this))`, "gi");
-const NOT_BEFORE = /(?:at least|more than|fewer than|under|over|averaging|averaged|career|total|totaling|a combined|combined|of his|of the|his \d+(?:st|nd|rd|th)|first|reach|reached|to)\s+(?:(?:career|season)-high\s+)?$/i;
+// 0.204.0: "the first rookie … to post 20 points and 15 rebounds in a game, as he tallied 22 points…": a club's bar after "to
+// post / record / have…" is not his line (Aday Mara's read as 20 and 15, which no game of his had).
+const NOT_BEFORE = /(?:at least|more than|fewer than|under|over|averaging|averaged|career|total|totaling|a combined|combined|of his|of the|his \d+(?:st|nd|rd|th)|first|reach|reached|to|to (?:post|record|have|tally|register|produce|log|put up|notch|score|grab|collect|dish out|hand out))\s+(?:(?:career|season)-high\s+)?$/i;
 const RANGE = [
   [/\b(\d{1,2})-(\d{1,2})\s*(?:3FG|3PT|3P|3-pt|from (?:three|deep|beyond the arc|3-point range))\b/gi, "fg3m", "fg3a"],
   [/\b(\d{1,2})-(\d{1,2})\s*(?:FGs?|from the field)\b/gi, "fgm", "fga"],
@@ -133,15 +135,29 @@ export function checkLine(box, text, { namedId = null, dates = [] } = {}) {
   if (!box || !claims.length) return { claims, who: null, named: null, game: null };
   if (MULTI.test(text)) {
     const span = spanDates(box, text);
-    if (span.length < 2) return { claims, who: null, named: null, game: null, multi: true };   // a run with no days to check: nothing to decide
     const idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i]));
     if (claims.some((c) => idx[c.stat] === undefined)) return { claims, who: null, named: null, game: null, multi: true };
+    if (span.length < 2) {
+      // 0.204.0 (the Wizards' "Is one of eight teenagers in NBA history to post a 20-point, 10-rebound double-double in
+      // back-to-back games", credited to Trae Young; it was AJ Dybantsa's, 11/19 and 11/20): with no dates, the claim is
+      // still checkable: some run of that many straight team games, in each of which he played and reached every number.
+      const nm = text.match(/\bin (\w+) (?:straight|consecutive|successive) (?:games|outings|contests)\b/i);
+      const n = nm ? (WORDS[nm[1].toLowerCase()] ?? +nm[1]) : 2;
+      if (!(n >= 2 && n <= 20)) return { claims, who: null, named: null, game: null, multi: true };
+      const gs = [...box.games].sort((a, b) => a.d.localeCompare(b.d));
+      const hit = (id, g) => { const row = g.pl?.[id]; return row && playedIn(g, id, idx.min) && claims.every((c) => row[idx[c.stat]] >= c.n); };
+      const runOf = (id) => { for (let i = gs.length - n; i >= 0; i--) if (gs.slice(i, i + n).every((g) => hit(id, g))) return gs.slice(i, i + n); return null; };
+      const ids = Object.keys(box.names || {}).filter((id) => runOf(id));
+      const named = namedId && box.games?.some((g) => g.pl && g.pl[namedId]) ? (runOf(namedId) ? "yes" : "no") : null;
+      const who = ids.length === 1 ? ids[0] : null, r = runOf(named === "yes" ? namedId : who);
+      return { claims, who, named, fits: ids, game: r ? { id: named === "yes" ? namedId : who, d: r[0].d, opp: r[0].opp, to: r[r.length - 1].d } : null, multi: true, span: r ? r.map((g) => g.d) : [] };
+    }
     const games = box.games.filter((g) => span.includes(g.d));
     const ok = (id) => games.length === span.length && games.every((g) => { const row = g.pl?.[id]; return row && playedIn(g, id, idx.min) && claims.every((c) => row[idx[c.stat]] >= c.n); });
     const ids = Object.keys(box.names || {}).filter(ok);
     const named = namedId && box.games?.some((g) => g.pl && g.pl[namedId]) ? (ok(namedId) ? "yes" : "no") : null;
     const who = ids.length === 1 ? ids[0] : null;
-    return { claims, who, named, game: who || named === "yes" ? { id: named === "yes" ? namedId : who, d: span[0], opp: games[0]?.opp } : null, multi: true, span };
+    return { claims, who, named, fits: ids, game: who || named === "yes" ? { id: named === "yes" ? namedId : who, d: span[0], opp: games[0]?.opp } : null, multi: true, span };
   }
   const opps = opponentsIn(text);
   const inSeason = dates.filter((d) => box.games?.some((g) => g.d === d));
@@ -353,4 +369,13 @@ export function boxSays(box, id, text) {
   if (off.length !== 1) return null;
   const c = off[0];
   return { d: g.d, stat: c.stat, said: c.n, box: row[idx[c.stat]], text: `Box check: the notes say ${c.n} ${STAT_WORD[c.stat] || c.stat} ${sayGame(g).replace(/^(\w+\.? \d+)/, "on $1")}; the box score has ${row[idx[c.stat]]}.` };
+}
+
+/** 0.204.0: the dates of a run of games a line claims without dates ("…in back-to-back games"), when his box scores have it. */
+export function whenRun(box, id, text) {
+  if (!box || !id || !MULTI.test(text) || MONTH_DAY.test(text)) return null;
+  const r = checkLine(box, text, { namedId: id });
+  if (r.named !== "yes" || !r.span?.length) return null;
+  const day = (d) => `${MON_ABBR[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
+  return { d: r.span[r.span.length - 1], say: r.span.length === 2 ? `${day(r.span[0])} and ${day(r.span[1])}` : `${day(r.span[0])} to ${day(r.span[r.span.length - 1])}` };
 }

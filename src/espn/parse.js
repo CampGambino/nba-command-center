@@ -33,7 +33,10 @@ export function readTeams(json) {
 export function readRoster(json) {
   return (json?.athletes || [])
     .filter((a) => a?.id && (a.fullName || a.displayName))
-    .map((a) => ({ id: String(a.id), name: a.fullName || a.displayName }));
+    // 0.204.0: birth date, NBA seasons before this one (ESPN's experience: 0 for a rookie) and position, to check what a
+    // notes line says about the player it is credited to ("one of eight teenagers…", "the third Wizards rookie…").
+    .map((a) => ({ id: String(a.id), name: a.fullName || a.displayName, ...(a.dateOfBirth ? { dob: String(a.dateOfBirth).slice(0, 10) } : {}),
+      ...(a.experience?.years != null ? { exp: a.experience.years } : {}), ...(a.position?.abbreviation ? { pos: a.position.abbreviation } : {}) }));
 }
 
 /**
