@@ -1468,14 +1468,8 @@ try {
       const tbSrc = [...(args.prep?.lines || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
       const learned = Object.entries(model.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
-      fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, votes: { n: model.n, up: model.up.size, down: model.down.size, learned }, top: b.top.map(slimL), deep: b.deep.map(slimL),
-        lastNight: (args.prep?.lastNight || []).slice(0, 6).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text })),
-        // 0.81: the finder's league list: a line voted down is gone, and the rest are ordered by surprise plus what the votes taught.
-        finds: (args.prep?.finds || []).filter((l) => !model.down.has(l.key)).map((l) => ({ l, r: l.score + boost(l, model, args.prep?.stars || {}) })).sort((a, b) => b.r - a.r)
-          .slice(0, 8).map(({ l }) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text, game: "" })),
-        // 0.147.0: the whole ranked stream for the Spotlight and "Everything else, ranked" (no caps; tonight's lines, last
-        // night's lines and the finder's league list in one order).
-        stream: [
+      // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
+      const stream = [
           ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}) })),
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
           ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}), rank: Math.round(((l.score ?? 3) + 0.3 + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "last" })),
@@ -1483,9 +1477,25 @@ try {
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
           ...withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
             rank: Math.round((l.score + boost(l, model, args.prep?.stars || {}) + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "find" })),
-        ].sort((x, y) => y.rank - x.rank),
+      ].sort((x, y) => y.rank - x.rank);
+      fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, votes: { n: model.n, up: model.up.size, down: model.down.size, learned }, top: b.top.map(slimL), deep: b.deep.map(slimL),
+        lastNight: (args.prep?.lastNight || []).slice(0, 6).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text })),
+        // 0.81: the finder's league list: a line voted down is gone, and the rest are ordered by surprise plus what the votes taught.
+        finds: (args.prep?.finds || []).filter((l) => !model.down.has(l.key)).map((l) => ({ l, r: l.score + boost(l, model, args.prep?.stars || {}) })).sort((a, b) => b.r - a.r)
+          .slice(0, 8).map(({ l }) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text, game: "" })),
+        // 0.147.0: the whole ranked stream for the Spotlight and "Everything else, ranked" (no caps; tonight's lines, last
+        // night's lines and the finder's league list in one order).
+        stream,
         news: buzz ? Object.entries(buzz.players).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, n]) => ({ name, n, titles: buzz.titles[name] || [] })) : null }));
       console.log(`briefing: ${cand.all.length} candidates -> top ${b.top.length}, deep cuts ${b.deep.length}; ${model.n} votes, ${Object.keys(model.weights).length} learned weights; ${buzz ? `${Object.keys(buzz.players).length} players and ${Object.keys(buzz.teams).length} teams in the headlines` : "no headlines"}; ${(args.prep?.lastNight || []).length} lines from last night`);
+      // 0.208.0: what reaches the ranked list, table by table (the handoff of 12/1: nothing built and left hidden)
+      try {
+        const { coverage } = await import("../src/anticipate/coverage.js");
+        const C = coverage(stream);
+        fs.writeFileSync(path.join(root, "docs", "data", "coverage.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, lines: stream.length, tables: C }));
+        const fed = C.filter((c) => c.lines), gaps = C.filter((c) => c.gap);
+        console.log(`coverage: ${C.length} tables; ${fed.length} with lines on today's list; ${gaps.length} built and not on it (${gaps.map((c) => `${c.page}#${c.id}`).join(", ")})`);
+      } catch (e) { console.error(`coverage not written: ${e.message}`); }
     } catch (e) { console.error(`briefing not written: ${e.message}`); }
   } catch (e) { console.error(`tonight's storylines not written: ${e.message}`); }
 }

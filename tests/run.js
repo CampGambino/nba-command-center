@@ -7680,6 +7680,25 @@ await bridgeChecks(ok, root);
   ok(["src/situations/stretchodd.js", "src/records/nightfeats.js", "src/situations/concepts.js", "src/anticipate/zeros.js", "src/situations/absences.js"].every((f) => /zero: true/.test(fs.readFileSync(path.join(root, f), "utf8")))
     && /\.\.\.\(l\.zero \? \{ zero: true \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /\.\.\.\(o\.zero \? \{ zero: true \} : \{\}\)/.test(fs.readFileSync(path.join(root, "scripts/situations.js"), "utf8")),
     "briefing (0.207.0): every detector that writes a none-of-something line marks it zero (stretches, scoreless runs, zero runs, first career zeros, a return with no points, miss runs and droughts), and tonight's notes and the stretch lines carry the mark through");
+  // 0.208.0 (the handoff of 12/1: every table reaches tonight's list or says why not): the coverage list
+  {
+    const CV = await import("../src/anticipate/coverage.js");
+    const onPages = [];
+    for (const f of fs.readdirSync(path.join(root, "docs")).filter((x) => x.endsWith(".html"))) for (const m of fs.readFileSync(path.join(root, "docs", f), "utf8").matchAll(/<table[^>]*\bid="([^"]+)"/g)) onPages.push(`${f.replace(/\.html$/, "")}#${m[1]}`);
+    const listed = CV.COVERAGE.map((c) => `${c.page}#${c.id}`);
+    const missing = onPages.filter((x) => !listed.includes(x)), stale = listed.filter((x) => !onPages.includes(x));
+    ok(!missing.length && !stale.length && new Set(listed).size === listed.length, "coverage (0.208.0): every table on every page is on the list once, and nothing on the list is gone from its page (a new table has to say whether it reaches tonight's list)", JSON.stringify({ missing, stale }));
+    ok(CV.COVERAGE.every((c) => (c.feeds?.length || c.why) && (!c.gap || c.why)), "coverage (0.208.0): each table names the lines that carry it or says why it has none; a gap says why");
+    const code = ["src", "scripts"].flatMap((d) => { const out = []; const walk = (x) => { for (const e of fs.readdirSync(x, { withFileTypes: true })) { const q = path.join(x, e.name); if (e.isDirectory()) walk(q); else if (e.name.endsWith(".js")) out.push(fs.readFileSync(q, "utf8")); } }; walk(path.join(root, d)); return out; }).join("\n");
+    const unknown = [...new Set(CV.COVERAGE.flatMap((c) => c.feeds || []))].filter((k) => !code.includes(`\`${k}|`) && !code.includes(`kind: "${k}"`) && !code.includes(`"${k}|`));
+    ok(!unknown.length, "coverage (0.208.0): every line key a table names is one the code writes (a key's first part, or a kind whose lines take their kind as key)", JSON.stringify(unknown));
+    const cs = CV.coverage([{ key: "usage|1", text: "a" }, { key: "zero|2", text: "b" }, { key: "matchup|NYK|x", text: "has won 5 straight against the Bulls with him playing" }, { key: "matchup|NYK|y", text: "Paint edge: …" }]);
+    const at = (id, page = "trends") => cs.find((c) => c.page === page && c.id === id);
+    ok(at("ustab").lines === 1 && at("ustab").best === 1 && at("cotab").lines === 2 && at("vtab").lines === 1 && at("vtab").best === 3 && at("tytab", "defenses").lines === 1 && at("citytab").lines === 0 && at("citytab").why,
+      "coverage (0.208.0): a table's count is its lines on the ranked list (its keys, narrowed by its words where a key is shared) and the best place among them", JSON.stringify(cs.filter((c) => c.lines).map((c) => [c.page, c.id, c.lines, c.best])));
+    const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(/const C = coverage\(stream\)/.test(sj) && /"coverage\.json"/.test(sj) && /\n {8}stream,\n/.test(sj), "coverage (0.208.0): the build counts the same ranked stream briefing.json publishes and writes docs/data/coverage.json");
+  }
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
   ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));

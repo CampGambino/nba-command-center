@@ -2,6 +2,24 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.0 (2026-12-01): what reaches tonight's list, table by table
+
+The handoff's open item (the user, 12/1: "the point of this command center was gather all the data and display the vital information"): every data table either feeds tonight's ranked list or is listed as not doing so, so nothing gets built and stays hidden.
+
+- **The list** (src/anticipate/coverage.js `COVERAGE`): one entry for each of the 61 `<table id>`s on the 13 pages. Each names the line keys that carry its rows into the ranked list (a key's first part; `text` narrows the count where a key is shared, as `matchup` is by the edges, the runs against one team and the defenses), or says why it has none. `when` for a table that feeds only at times (the Cup, clinching, a round number of starts); `gap` for one built and not on the list that may belong there.
+- **The count, each build** (scripts/situations.js → `docs/data/coverage.json`): each table's lines on that day's ranked list and the best place among them. The stream is now a named variable, so the count reads exactly what `briefing.json` publishes. The build log says how many tables have lines and names the gaps.
+- **Today** (local build of the 12/1 slate): 34 of 61 tables have lines on the list. By design, with a reason: rest and back-to-backs and a player's national-TV split (each game's card), the franchise single-game records and the record book (live, NBA Live's cards), the two-player page (worked out for the pair picked), the 40-point log (its counts reach the list through the finder), the different-city table (off the page on the user's word). Waiting for their time: the Cup tables, magic numbers, straight starts at a round number.
+- **Built and not on the list (gaps, for the user's call):**
+  - *Franchise season records, on pace* (records page): 45 lines today, 19 of them the record itself ("Dončić: 35.8 points a game; over the season that would be the best in Lakers history (record: Kobe Bryant, 35.4 in 2005-06)"). They go out as kind `context`, which the ranking keeps out (game cards only).
+  - *This season vs his career*: 400 rows; the same `context` lines (prep's season-vs-career lines cover part of it).
+  - *Stat title races, in history*: five races; nothing reads them for lines ("Karl-Anthony Towns, 13.3 rebounds a game: would be his first rebounding title"; the Knicks' last was 1953-54. NYK plays CHI tonight, whose Josh Giddey leads in assists).
+  - *Best quarters and halves*: a team's quarter marks reach the list the morning after (`qmark`); a player's best quarter or half doesn't.
+  - *Lineups and hustle stats*: the #lineups post and the page only.
+
+**Checked:** tests 1,450 passed with `samples/` (5 new: every table on every page listed once and none stale; each with keys or a reason; every key one the code writes; the count and its narrowing; the build counting the published stream); the situations step run on the 12/1 slate wrote `coverage.json` (61 tables) and a `briefing.json` whose 682 lines and ranks match the 0.207.0 build exactly (the only differences from the old code are 0.207.0's three zero lines); lint clean.
+
+**Self-audit:** my first list counted player streaks under "Team streaks" (both use the `streak` key) and put the career highs allowed under the player lines' `highs` key; read from tonight.js, the team line is kind `team` with its own words, and the count now narrows to it. A table can show 0 on a night for a fair reason (no Cup game, no team near a magic number), so the count is for reading across days, not a rule that fails a build.
+
 ## 0.207.0 (2026-12-01): a star with a zero ranks higher
 
 The user, 12/1, 4:28 PM, asked whether "star with a zero" lines should rank higher (Draymond Green's no points in 77.6 4th-quarter minutes sat around 108th-136th): "yes to star with zero. im not sure on the reversal weight".
