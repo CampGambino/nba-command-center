@@ -316,7 +316,10 @@ for (const [team, r] of Object.entries(results)) {
     for (const f of fs.readdirSync(fx)) {
       const j = JSON.parse(fs.readFileSync(path.join(fx, f), "utf8"));
       j.fetchedAt = newest;
-      fs.writeFileSync(path.join(tmp, "espn", f), JSON.stringify(j));
+      // 0.206.3: the fixtures were saved on 11/9 as "log-"; 0.145.1 moved the client's game-log key to "log2-"
+      // (so cached logs are re-read with eventNote). None of these logs holds an All-Star or Rising Stars game
+      // (checked by date and event id), so the old copies read the same under the new key.
+      fs.writeFileSync(path.join(tmp, "espn", f.replace(/^log-/, "log2-")), JSON.stringify(j));
     }
     let requests = 0;
     const espn = createEspn({ dataDir: tmp, now: () => newest + 60e3, spacingMs: 0, fetchImpl: async () => { requests++; throw new Error("offline test"); } });

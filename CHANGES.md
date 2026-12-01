@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.206.3 (2026-12-01): the notes-PDF checks run again; five had been failing unseen since 0.145.1
+
+The handoff of 12/1 (open item 1): the 12/1 session ran without `samples/`, so its "1,144 passed" skipped every check that reads the notes PDFs and the frozen ESPN copies. This session staged `samples/` (115 files) from the PC folder and ran the full suite: **1,435 passed, 5 failed**.
+
+- **The cause:** 0.145.1 (11/24) moved the ESPN client's game-log cache key from `log-` to `log2-` (so cached logs are read again with `eventNote` and the All-Star games are left out). The fixtures in `samples/2026-11-09/espn/` were saved on 11/9 under `log-`, so the Watch List test found no cached log for any player's past seasons and asked the network 78 times (refused, as the test intends). Grant Williams' 500th three then had no item at all, which failed the four checks built on it (out tonight → 0%; the NBA report capping tonight; a confirmed starter; ESPN's Out standing) and the "no network requests" check. GitHub's run skips these checks, and no session since 11/24 ran with the PDFs, so it went unseen for a week.
+- **The fix** (tests/run.js, the fixture loader): each `log-` copy is served under the client's `log2-` key. The PC's `samples/` is left as it was.
+- **Why the old copies read the same under the new key:** they were kept without `eventNote`, so the All-Star rule can't see them. Checked in the files: no game in any fixture log falls on the Friday-Sunday of an All-Star weekend (2021 through 2026, ET and UTC dates); the four games nearest one (Grayson Allen 2/16/23; Naz Reid 2/16/23, 2/15/24 and 2/13/25, all Thursday evenings ET; names from `roster-30.json`) sit under ESPN's "Regular Season" in their logs.
+- **Lint:** `src scripts cloudflare docs/lib` clean; the pages had one warning, an unused `up` in docs/trends.html's splits table (since 0.202.0: both gap columns always colour a rise green and a drop red, so the variable was never read). Removed.
+
+**Checked:** tests with `samples/` present 1,440 passed, 0 failed (the 1,435 plus the 5); articles watcher 108 passed; pages OK; site audit 14 known outside-source findings; lint clean.
+
+**Self-audit:** I first took the four mid-February games for non-All-Star games from their event-id range, which was memory, not the files; re-checked against each log's season type and the ET dates of every All-Star weekend before writing the line above. My first draft of that line also named athlete 3135045 as Grant Williams from memory; the roster file says Grayson Allen (and 4396971 Naz Reid). Not yet done this session: the headless page look, the local build and `tools/audit-notes.mjs` (no page or build code changed beyond the one unused variable).
+
 ## 0.206.2 (2026-12-01): filters off, a Stands out box on every part, reversals in any team stat
 
 The user, 12/1, 2:10 PM: the filter bars ("excessive and space consuming. get rid of them"); "now that most table have their own page, they should have a summary chart above with the standouts"; the 30-point-scorer check ("this is too narrow. the moment has passed already. I need wider parameters for a team doing or not doing something, then immediately reversing course. nothing will be spotted because every team has allowed a 30-point scorer").
