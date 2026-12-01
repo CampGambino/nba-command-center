@@ -2,6 +2,21 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.1 (2026-12-01): a notes line about a half or a quarter is checked against that part of the game
+
+The notes audit on 12/1 (0.207.0's run, and the old code's) flagged one kept line: the Bulls' "Buddy Hield totaled seven assists in the first half vs. IND (11/28), matching his career high for assists in a half (other: first half at SAC, 1/18/24) alongside nine points (3-6 3FG), four rebounds and one steal", as "numbers not in his box scores". The line is right. Game Flow's play-by-play for that first half gives him 3 assists in the 1st quarter and 4 in the 2nd, 9 points, 3-6 from three and 4 rebounds; the game's 8 assists match his box score. The check (src/notes/verify.js `whoFits`, used by the build to decide whose a line is, and by the audit) had read "nine points (3-6 3FG), four rebounds" as his whole game (19 points).
+
+- **A part of a game** (src/notes/periods.js `partOfGame`): "in the first half" (periods 1-2), "second-half" (3-4), "in the fourth quarter" (4), or "in a half" / "in a quarter" (any one). Such a line is never checked against the whole game's box score.
+- **Checked against that part where it can be** (`partCheck` in verify.js): its game from the first date in the line that is one of the team's games this season ("(11/28)", "Nov. 28"; a comparison's "1/18/24" carries its year and isn't), Game Flow's compact play-by-play of that game (`flowOf`, docs/data/flow/<season>/<id>.json, read by scripts/tonight.js and tools/audit-notes.mjs; nothing fetched), and every number in the line (with the part's words taken out, so "seven assists in the first half" is read too) against what he had in that part, or in any half or quarter for "in a half", or in the whole game ("40 points, including 20 in the 4th"). Points, field goals, threes, free throws, rebounds, assists and turnovers; steals and blocks aren't in the compact play-by-play and aren't checked.
+- **The standing rule on rebuilt numbers:** a player whose whole-game play-by-play doesn't equal his box score in the stats the line names gets no call from it (not failed).
+- **Without the play-by-play** (no date in the line, or the game not on file): no numbers check at all, rather than a wrong one.
+
+**Before and after, every notes line on file for 12/1** (168, kept and trimmed, all teams; the check as the build runs it, with every player on the team): two verdicts changed. Hield's line now fits him and only him: no Bulls teammate's first half fits it. The other is a team line ("Chicago's 48 bench points in the first half vs. CLE (11/23)…") credited to no player, which the build doesn't check this way. Notes audit: 15 of 15 checkable lines fit their player, 0 problems (was 14 of 15, 1). The notes step of the build (scripts/tonight.js) run on the 12/1 slate: 168 kept lines as before; Hield's line now marked verified by its numbers.
+
+**Checked:** tests 1,454 passed with `samples/` (4 new: reading the part, the Hield line against a half's play-by-play and not a teammate's, no call where play-by-play and box score differ, "in a half" fitting either half, the build and the audit both passing the play-by-play); lint clean.
+
+**Self-audit:** I first looked for a quarter-by-quarter player line in the results store (the 4th-quarter splits use it); it has points and shooting only, not assists or rebounds, so the check reads Game Flow instead. The first-half figures in this entry were recounted from the game file with separate code before writing them.
+
 ## 0.208.0 (2026-12-01): what reaches tonight's list, table by table
 
 The handoff's open item (the user, 12/1: "the point of this command center was gather all the data and display the vital information"): every data table either feeds tonight's ranked list or is listed as not doing so, so nothing gets built and stays hidden.

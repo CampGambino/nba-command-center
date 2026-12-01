@@ -11,9 +11,10 @@
  * his NBA seasons ("rookie", "third-year"), and the numbers in it against his box scores (one game, or a run of games).
  *
  *   personChecks(text, notesDate) -> [{ kind, say, test(person) -> true | false | null }]   (null: nothing on file to say)
- *   whoFits({ text, box, people, notesDate }) -> { checks, fits: [ids], fails: { id: [reasons] } }
+ *   whoFits({ text, box, people, notesDate, flowOf }) -> { checks, fits: [ids], fails: { id: [reasons] } }   (flowOf: 0.208.1, src/notes/periods.js)
  */
 import { checkLine, statClaims } from "./boxscore.js";
+import { partOfGame, partSpans, withoutPart, periodLine, PBP_STATS } from "./periods.js";
 
 const ORD = { second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
 const ageOn = (dob, d) => { if (!dob || !d) return null; const a = new Date(`${dob}T12:00:00Z`), b = new Date(`${d}T12:00:00Z`); let y = b.getUTCFullYear() - a.getUTCFullYear(); if (b.getUTCMonth() < a.getUTCMonth() || (b.getUTCMonth() === a.getUTCMonth() && b.getUTCDate() < a.getUTCDate())) y--; return y; };
@@ -73,17 +74,56 @@ function multiRun(box, text) {
   const has = (id) => { let run = 0; for (const g of gs) { const row = g.pl?.[id]; if (!row || !(row[idx.min] > 0)) continue; run = dd(row) ? run + 1 : 0; if (run >= n) return true; } return false; };
   return { has, thisSeason: /\bthis season\b/i.test(text) };
 }
-export function whoFits({ text, box = null, people = {}, notesDate = null, dates = [] }) {
+/**
+ * 0.208.1: the game a dated line is about ("(11/28)", "Nov. 28"), among the team's games this season; the first date in
+ * the line that is one of them (a comparison's "1/18/24" carries its year and isn't).
+ */
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+function gameOn(box, text, notesDate) {
+  const y = +(notesDate || "").slice(0, 4), nm = +(notesDate || "").slice(5, 7);
+  if (!y) return null;
+  const ds = [...String(text).matchAll(/\b(\d{1,2})\/(\d{1,2})\b(?!\/)|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b/g)]
+    .map((m) => { const mo = m[1] ? +m[1] : MONTHS[m[3].toLowerCase()], d = m[1] ? +m[2] : +m[4]; return `${mo > nm ? y - 1 : y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`; });
+  for (const d of ds) { const g = (box?.games || []).find((x) => x.d === d); if (g) return g; }
+  return null;
+}
+/**
+ * 0.208.1: a line about a half or a quarter ("seven assists in the first half … alongside nine points (3-6 3FG)") is never
+ * read against the whole game. With its game's play-by-play (flowOf(gameId) -> Game Flow's compact game), each number in
+ * it must be what he had in that part (any half or quarter for "in a half", "in a quarter") or in the whole game; a player
+ * whose play-by-play doesn't add up to his box score in those stats can't be judged this way and isn't failed by it.
+ * -> { has(id) -> true | false | null } or null when it can't be checked (no date, no play-by-play, no numbers)
+ */
+function partCheck(box, text, notesDate, flowOf) {
+  const part = partOfGame(text);
+  if (!part) return null;
+  const g = flowOf && box ? gameOn(box, text, notesDate) : null, c = g ? flowOf(g.id) : null;
+  const idx = Object.fromEntries((box?.keys || []).map((k, i) => [k, i]));
+  const claims = c ? statClaims(withoutPart(text)).filter((x) => PBP_STATS.includes(x.stat) && idx[x.stat] !== undefined) : [];
+  if (!claims.length) return { part, has: () => null };
+  const spans = partSpans(part);
+  return { part, has: (id) => {
+    const row = g.pl?.[id];
+    if (!row || !(row[idx.min] > 0)) return false;
+    const whole = periodLine(c, id, null);
+    if (claims.some((x) => whole[x.stat] !== row[idx[x.stat]])) return null;   // his play-by-play and box score differ: no call
+    const lines = spans.map((p) => periodLine(c, id, p));
+    return claims.every((x) => row[idx[x.stat]] === x.n || lines.some((L) => L[x.stat] === x.n));
+  } };
+}
+export function whoFits({ text, box = null, people = {}, notesDate = null, dates = [], flowOf = null }) {
   const checks = personChecks(text, notesDate);
   const ids = Object.keys(box?.names || {});
   const fails = {}, fits = [];
   let numeric = false;
-  const one = box ? oneNumber(box, text) : null, run = box ? multiRun(box, text) : null;
+  const pc = box ? partCheck(box, text, notesDate, flowOf) : null;
+  const one = box && !pc ? oneNumber(box, text) : null, run = box ? multiRun(box, text) : null;
   for (const id of ids) {
     const why = [];
     for (const c of checks) if (c.test(people[id]) === false) why.push(c.say);
-    const r = box ? checkLine(box, text, { namedId: id, dates }) : null;
-    if (r && r.named != null && (r.multi || r.claims.length >= 2 || dates.length)) { numeric = true; if (r.named === "no") why.push("the numbers in it"); }
+    const r = box && !pc ? checkLine(box, text, { namedId: id, dates }) : null;
+    if (pc) { const h = pc.has(id); if (h !== null) numeric = true; if (h === false) why.push("the numbers in it"); }
+    else if (r && r.named != null && (r.multi || r.claims.length >= 2 || dates.length)) { numeric = true; if (r.named === "no") why.push("the numbers in it"); }
     else if (one) { numeric = true; if (!one.has(id)) why.push("the numbers in it"); }
     if (run) { numeric = true; if (!run.has(id)) why.push("the run in it"); }
     if (why.length) fails[id] = why; else fits.push(id);

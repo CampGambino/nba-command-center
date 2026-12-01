@@ -7647,6 +7647,34 @@ await bridgeChecks(ok, root);
   const A = F.annotate([{ text: "His 22 assists are the most in an NBA game this season and tied the second-most in a game in team history.", player: "Nic Claxton", playerId: "c", how: "paragraph", kind: "history" },
     { text: "Nurkic joins Nikola Jokic as the only other center to record three consecutive triple doubles this season.", player: "Jusuf Nurkić", playerId: "n", how: "named", kind: "history" }], { box });
   ok(A[0].player === "Josh Giddey" && A[0].creditedFirst === "Nic Claxton" && A[1].notThisSeason, "notes (0.205.0): the 22 assists go to Giddey; Nurkić's run, which no Jazz box score has, is marked not this season", JSON.stringify(A.map((l) => [l.player, l.notThisSeason])));
+  // 0.208.1: a line about a half or a quarter, checked against that part of the play-by-play, never the whole game
+  {
+    const PD = await import("../src/notes/periods.js");
+    ok(JSON.stringify(PD.partOfGame("seven assists in the first half vs. IND")?.periods) === "[1,2]" && JSON.stringify(PD.partOfGame("20 points in the fourth quarter")?.periods) === "[4]"
+      && JSON.stringify(PD.partOfGame("his second-half scoring")?.periods) === "[3,4]" && PD.partOfGame("his career high for assists in a half").periods === null && PD.partOfGame("in an NBA game this season") === null,
+      "notes (0.208.1): a half or quarter is read from the line (first half 1-2, second half 3-4, a named quarter, or any one for \"in a half\"); a whole game isn't a part");
+    const T = ["2pt", "3pt", "freethrow", "rebound", "turnover"], A = (p, ty, who, made, ast = null) => [p, 600, 1, T.indexOf(ty), 0, who, made, 0, 0, null, null, ast];
+    // Hield-like: 1st half 9 points (three 3s), 4 rebounds, 7 assists; 2nd half 10 points, 2 rebounds, 1 assist. Teammate "m" the shooter he finds.
+    const acts = [A(1, "3pt", "h", 1), A(2, "3pt", "h", 1), A(2, "3pt", "h", 1), A(1, "3pt", "h", 0), A(1, "3pt", "h", 0), A(2, "3pt", "h", 0), A(1, "2pt", "h", 0),
+      ...[1, 1, 1, 2].map((p) => A(p, "rebound", "h", null)), ...[2, 2, 2, 1, 1, 1, 1].map((p) => A(p, "2pt", "m", 1, "h")),
+      A(3, "3pt", "h", 1), A(3, "3pt", "h", 1), A(4, "2pt", "h", 1), A(4, "2pt", "h", 1), A(3, "rebound", "h", null), A(4, "rebound", "h", null), A(4, "2pt", "m", 1, "h"), A(3, "turnover", "h", null)];
+    const flow = { d: T, a: acts };
+    const kb = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"], rw = (o2) => kb.map((k) => o2[k] ?? 0);
+    const pbox = { keys: kb, names: { h: "Buddy Hield", m: "Matas Buzelis" }, games: [{ id: "g1", d: "2026-11-28", opp: "IND", pl: {
+      h: rw({ min: 32, pts: 19, fgm: 7, fga: 11, fg3m: 5, fg3a: 8, reb: 6, ast: 8, tov: 1 }), m: rw({ min: 30, pts: 16, fgm: 8, fga: 8, reb: 0, ast: 0 }) } }] };
+    const text = "Buddy Hield totaled seven assists in the first half vs. IND (11/28), matching his career high for assists in a half (other: first half at SAC, 1/18/24) alongside nine points (3-6 3FG), four rebounds and one steal.";
+    const line = PD.periodLine(flow, "h", [1, 2]);
+    const a1 = V.whoFits({ text, box: pbox, notesDate: "2026-12-01", flowOf: (id) => (id === "g1" ? flow : null) });
+    const a0 = V.whoFits({ text, box: pbox, notesDate: "2026-12-01" });
+    ok(line.ast === 7 && line.pts === 9 && line.fg3m === 3 && line.fg3a === 6 && line.reb === 4 && a1.fits.join() === "h" && a1.fails.m && a1.checks.includes("numbers") && !a0.checks.includes("numbers") && !a0.fails.h,
+      "notes (0.208.1; the Bulls' \"seven assists in the first half vs. IND (11/28) … alongside nine points (3-6 3FG), four rebounds\", flagged on 12/1 though right): checked against that half's play-by-play it is his and not a teammate's; with no play-by-play the whole game isn't held against it", JSON.stringify({ line, a1, a0 }));
+    const bad = { ...pbox, games: [{ ...pbox.games[0], pl: { ...pbox.games[0].pl, h: rw({ min: 32, pts: 19, fgm: 7, fga: 11, fg3m: 5, fg3a: 8, reb: 6, ast: 9, tov: 1 }) } }] };
+    const a2 = V.whoFits({ text, box: bad, notesDate: "2026-12-01", flowOf: () => flow });
+    const a3 = V.whoFits({ text: "Buddy Hield totaled seven assists in a half vs. IND (11/28)", box: pbox, notesDate: "2026-12-01", flowOf: () => flow });
+    ok(!a2.fails.h && a3.fits.includes("h"), "notes (0.208.1): a player whose play-by-play doesn't add up to his box score isn't judged by it (the standing rule); \"in a half\" fits either half", JSON.stringify({ a2: a2.fails, a3: a3.fits }));
+    ok(/flowOf/.test(fs.readFileSync(path.join(root, "scripts", "tonight.js"), "utf8").match(/annotate\(hist, \{[^}]*\}/)?.[0] || "") && /whoFits\(\{ text: l\.text, box, people, notesDate: today, flowOf \}\)/.test(fs.readFileSync(path.join(root, "tools", "audit-notes.mjs"), "utf8")),
+      "notes (0.208.1): the build and the notes audit both hand the check Game Flow's play-by-play");
+  }
   const S = await import("../src/situations/situational.js");
   const g = (d, h, a, hs, as) => ({ d, h, a, hs, as, pl: {} });
   const rowsS = [];

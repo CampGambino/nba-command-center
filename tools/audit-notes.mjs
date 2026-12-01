@@ -24,6 +24,17 @@ const guideF = fs.readdirSync(path.join(root, "src/data")).filter((x) => /^nba-c
 const key = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+(?:jr|sr|ii|iii|iv)$/, "").trim();
 const prior = new Map(Object.entries(guideF ? JSON.parse(fs.readFileSync(path.join(root, "src/data", guideF), "utf8")).players : {}).map(([n, r]) => [key(n), r.length]));
 const rosterOf = (tri) => { try { const people = {}; for (const p of readRoster(JSON.parse(fs.readFileSync(path.join(root, `data/espn/roster-${ids[tri]}.json`), "utf8")).data)) people[p.id] = { ...p, prior: prior.get(key(p.name)) ?? 0 }; return people; } catch { return {}; } };
+// 0.208.1: Game Flow's compact play-by-play of one game (docs/data/flow/<season>/<id>.json), for a notes line about a half
+// or a quarter (src/notes/periods.js). Read only; null when the game isn't on file.
+const flowDirs = (() => { try { return fs.readdirSync(path.join(root, "docs", "data", "flow"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(root, "docs", "data", "flow", e.name)); } catch { return []; } })();
+const flowCache = new Map();
+function flowOf(id) {
+  if (flowCache.has(id)) return flowCache.get(id);
+  let c = null;
+  for (const d of flowDirs) { const f = path.join(d, `${id}.json`); if (fs.existsSync(f)) { try { c = JSON.parse(fs.readFileSync(f, "utf8")); } catch { c = null; } break; } }
+  flowCache.set(id, c);
+  return c;
+}
 const res = { today, lines: 0, withPlayer: 0, checkable: 0, verified: 0, problems: [] };
 const add = (kind, tri, l, why) => res.problems.push({ kind, team: tri, player: l.player, kept: !l.trimmed, why, text: l.text.slice(0, 160) });
 for (const [tri, L] of Object.entries(NF.teams || {})) {
@@ -34,7 +45,7 @@ for (const [tri, L] of Object.entries(NF.teams || {})) {
     res.lines++;
     if (!l.playerId || !box) continue;
     res.withPlayer++;
-    const v = whoFits({ text: l.text, box, people, notesDate: today });
+    const v = whoFits({ text: l.text, box, people, notesDate: today, flowOf });
     if (v.checks.length) {
       res.checkable++;
       const why = v.fails[String(l.playerId)];

@@ -526,14 +526,14 @@ export function whenWithin(text, seasons) {
 // 0.78: games missed in a row are not a streak he extends by playing ("returned to the court after missing 11 consecutive
 // games due to a left knee contusion" was tagged "Active streak · 11 → 12 if he plays tonight"; the user, 11/16).
 export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|was out|been out|out for|inactive for|absent for|did not play in|unavailable for)\b[^.]{0,40}\b\d+ (?:consecutive|straight)\b|\b\d+ (?:consecutive|straight) (?:games|contests) (?:missed|out|on the sidelines)\b|\b(?:after|following) (?:a|an) \d+-game absence\b/i;
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null } = {}) {
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
   // (trimLines drops it). A line that names its player and calls him something he isn't (a teenager, a rookie) is flagged.
   if (box) for (const l of lines || []) {
     if (!l.playerId || !l.text) continue;
-    const v = whoFits({ text: l.text, box, people: people || {}, notesDate });
+    const v = whoFits({ text: l.text, box, people: people || {}, notesDate, flowOf });   // 0.208.1: flowOf, a half or quarter against its play-by-play
     if (!v.checks.length) continue;
     const mine = String(l.playerId), why = v.fails[mine];
     if (!why) { if (v.fits.includes(mine)) l.verified = v.checks; continue; }
