@@ -74,7 +74,7 @@ export function zeroLines({ pg, careersBefore, since, allStar = null, plainName 
         if ((g[k] || 0) !== 0 || p.stats[k].zeros !== 0) continue;
         const n = (p.full ? p.games : p.logGames) + 1, sel = allStar ? allStar[plainName(p.name)] || 0 : 0;
         const rest = k === "pts" ? `${g.fgm}-for-${g.fga} with ${g.ast} assist${g.ast === 1 ? "" : "s"} and ${g.reb} rebound${g.reb === 1 ? "" : "s"}` : `${g.pts} points${k === "reb" ? `, ${g.ast} assists` : `, ${g.reb} rebounds`}`;
-        out.push({ kind: "unique", team: g.team, player: p.name, date: g.d, key: `zero|${id}|${k}|${g.d}`, rare: true, score: 3.9 + Math.min(0.6, n / 1500) + (sel ? 0.3 : 0),
+        out.push({ kind: "unique", team: g.team, player: p.name, date: g.d, key: `zero|${id}|${k}|${g.d}`, rare: true, zero: true, score: 3.9 + Math.min(0.6, n / 1500) + (sel ? 0.3 : 0),
           text: `${p.name}${sel ? ` (${sel}-time All-Star)` : ""} ${k === "pts" ? "was held scoreless" : `finished ${WORD[k][0]}`} for the first time ${p.full ? "in his career" : "since at least 2016-17"} (${n.toLocaleString("en-US")} games): ${rest} in ${Math.round(g.min) >= 1 ? `${Math.round(g.min)} minute${Math.round(g.min) === 1 ? "" : "s"}` : "under a minute"} vs ${g.opp}` });
       }
     }

@@ -2,6 +2,23 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.207.0 (2026-12-01): a star with a zero ranks higher
+
+The user, 12/1, 4:28 PM, asked whether "star with a zero" lines should rank higher (Draymond Green's no points in 77.6 4th-quarter minutes sat around 108th-136th): "yes to star with zero. im not sure on the reversal weight".
+
+- **The mark, set by the detector, never read from the words:** a line whose point is that a player had none of something carries `zero: true`. Reading the words would not work: on today's list a test for "0 points" matched 15 lines, 14 of them "10.0 points" and the like. Marked: a 4th-quarter or clutch stretch with none of a stat (src/situations/stretchodd.js, carried through scripts/situations.js); a scoreless run (src/records/nightfeats.js); a run of games without a free throw attempt, three, block, steal, assist or rebound, or a turnover, and the season's most minutes without one (src/situations/concepts.js); a miss run or drought from the field or the line (src/anticipate/tonight.js); a first career game without a point, rebound or assist (src/anticipate/zeros.js); a return from an absence with no points (src/situations/absences.js). Tonight's notes keep the mark (`prepStoryLines`).
+- **The weight** (src/anticipate/briefing.js `zeroWeight`, inside `whoWeight`, so tonight's lines, last night's and the league finds all get it): WHO.zero (2.0) × (prominence − 0.5) / 0.5. Nothing at 0.5 or below, so a reserve's zero (his normal; "Jamison Battle without a free throw") doesn't climb. +1.12 at 0.78 (Draymond Green), +1.68 at 0.92, +2.0 at 1.0.
+- **Before and after** (two local builds of today's slate on the same 715 candidates, old code and new; neither could reach the votes or headlines, so both ranks are without them): three lines moved and the top ten didn't change.
+  - Marcus Smart hasn't attempted a free throw in 5 straight games (112 minutes): 54th → 10th (his name counts 0.78, as Draymond's; both have a Defensive Player of the Year on file in src/data/nba-history-2026-27.json).
+  - Draymond Green has no points in 77.6 4th-quarter minutes: 136th → 20th.
+  - Matas Buzelis hasn't had an assist in 3 straight games: 111th → 72nd.
+  - Unmoved, as meant: Cody Williams' 10 scoreless games (358th), Bennedict Mathurin's 0-point return, Jamison Battle's 8 games without a free throw, Keaton Wagler's 12 missed threes.
+  - **Each game's first three lines (the NBA Live pre-game cards):** one game changed. UTA @ GSW: Draymond Green's 4th-quarter zero in, Darryn Peterson's usage rate (28% over his last 12 games) out.
+
+**Checked:** tests with `samples/` 1,445 passed (5 new: the weight's shape, the same-score ranking with and without the mark, the stretch mark on Draymond Green's line and not on a line with some of the stat, every zero-run line marked, every detector marking its lines and both pass-throughs); the same suite against the new build's data 1,445 passed; lint clean; pages OK. Notes audit: 1 problem, the same in the old build: the Bulls' "Buddy Hield totaled seven assists in the first half vs. IND (11/28)". The line is right: Game Flow's play-by-play gives him 3 in the 1st quarter and 4 in the 2nd, 8 for the game as in his box score. The audit compares a notes number with whole-game totals only, so a half or a quarter can't fit; teaching it to read Game Flow for those is next.
+
+**Self-audit:** my first pass missed the zero-run lines (src/situations/concepts.js), the biggest source today (Smart, Buzelis); I found them only by listing every moved and unmoved line by key after the first build. I first planned to mark single-game odd lines (src/situations/oddlines.js) too; they don't reach the ranked list (the Odd lines page and NBA Live only), so they're left for the coverage check. Whether Smart belongs 10th on a free-throw drought is a judgment the user may want to make: the weight follows his name value, as for Draymond.
+
 ## 0.206.3 (2026-12-01): the notes-PDF checks run again; five had been failing unseen since 0.145.1
 
 The handoff of 12/1 (open item 1): the 12/1 session ran without `samples/`, so its "1,144 passed" skipped every check that reads the notes PDFs and the frozen ESPN copies. This session staged `samples/` (115 files) from the PC folder and ran the full suite: **1,435 passed, 5 failed**.

@@ -252,7 +252,7 @@ const q4Odd = stretchOddities(q4, "q4");
 fs.writeFileSync(path.join(root, "docs", "data", "q4-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.q4).length, players: q4, teams: clutchTeamTotals(rows, "q4"), odd: q4Odd }));
 // and to tonight's notes (prep.lines, below): the Clutch page's oddities as lines for the player's team
 const stretchOddLines = [...q4Odd.map((o) => ({ ...o, mode: "q4" })), ...clutchOdd.map((o) => ({ ...o, mode: "clutch" }))]
-  .map((o) => ({ kind: "split", team: o.team, player: o.name, id: o.id, key: `stretchodd|${o.id}|${o.mode}`, text: o.text, chance: o.chance, score: Math.round((3.2 + Math.min(0.8, (-Math.log10(Math.max(o.chance, 1e-9)) - 3) * 0.25)) * 100) / 100 }));
+  .map((o) => ({ kind: "split", team: o.team, player: o.name, id: o.id, key: `stretchodd|${o.id}|${o.mode}`, text: o.text, chance: o.chance, ...(o.zero ? { zero: true } : {}), score: Math.round((3.2 + Math.min(0.8, (-Math.log10(Math.max(o.chance, 1e-9)) - 3) * 0.25)) * 100) / 100 }));
 // Every player's game lines, one file per team, for "with / without a teammate"
 // (computed in the browser). A file is rewritten only when that team has played.
 const teamDir = path.join(root, "docs", "data", "teams");

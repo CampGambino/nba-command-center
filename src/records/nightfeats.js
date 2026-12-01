@@ -68,7 +68,7 @@ export function scorelessLines({ pg, names = {}, careers = {}, stars = {}, since
     if (cur.n >= SCORELESS.min) {
       const run = games.slice(cur.from), m = sumMin(run), fga = run.reduce((a, g) => a + (g.fga || 0), 0), fgm = run.reduce((a, g) => a + (g.fgm || 0), 0);
       const all0 = cur.before == null;
-      prep.push({ kind: "pstreak", team: games[L].team, player: name, key: `scoreless|${id}`, score: r2(weight(cur.n, m)),
+      prep.push({ kind: "pstreak", team: games[L].team, player: name, key: `scoreless|${id}`, zero: true, score: r2(weight(cur.n, m)),
         text: `${name} has gone ${cur.n} straight games without a point${all0 ? " (every game he has played this season)" : ""}: ${pl(m, "minute")}, ${fgm}-for-${fga} from the field since ${md(run[0].d)}${career}` });
     }
     // ended last night: he scored, and the games before were 3+ without a point

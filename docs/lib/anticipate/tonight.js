@@ -475,7 +475,7 @@ function shotLines(flow, teams, today, stars = null) {
     // matter "especially for the top players"). With prominence known (prep stats, 0-1), a miss run or drought counts
     // more for a bigger name, and a player who barely shoots needs a longer one (SHOTS.minor).
     const prom = stars ? stars[p.name] ?? 0 : null, minor = prom != null && prom < SHOTS.minorProm;
-    const line = (score, text, key) => out.push({ team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}` });
+    const line = (score, text, key) => out.push({ team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}`, ...(/Miss|dry/.test(key) ? { zero: true } : {}) });   // 0.207.0: a miss run or drought is a zero (briefing.js WHO.zero)
     for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5, `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}`, k);
     // 0.81 (the user, 11/16: a time limit "disregards players who are injured for weeks at a time between games"):
     // the run counts attempts, and it is a line when it fits in SHOTS.fg3Games of his own games or fewer, however
@@ -721,7 +721,7 @@ function prepStoryLines(prep, teams, games, today) {
   const opp = new Map();
   for (const g of games) { opp.set(g.away, g.home); opp.set(g.home, g.away); }
   return prep.lines.filter((l) => PREP_KINDS.has(l.kind) && teams.has(l.team) && (l.kind !== "vsopp" || opp.get(l.team) === l.opp))
-    .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}) }));
+    .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: true } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}) }));
 }
 /** 0.164.0: one run, said once. A line that he has had it in each of his last N games against tonight's opponent goes
  *  when a matchup line says the same run for the same player at least as long ("…a double-double in 23 straight games

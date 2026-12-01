@@ -39,10 +39,19 @@ const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
  * something) is worth more for a star and less for a reserve (WHO.outlier × (prominence − 0.6)); and a line about tonight's
  * opponent or matchup (vsopp, matchup) gets WHO.tonight.
  */
-export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5 };
+/**
+ * 0.207.0 (the user, 12/1, asked whether "star with a zero" lines should rank higher, Draymond Green's no points in 77.6
+ * 4th-quarter minutes being ~108th: "yes to star with zero"): a line whose point is that a player had none of something
+ * (`zero: true`, set by the detector that wrote it, never read from the words: a 4th-quarter or clutch stretch with
+ * none, a scoreless run, a miss run or drought, a first career game without, a return with no points) gets
+ * WHO.zero × (prominence − 0.5) / 0.5: the full amount for the biggest names, nothing for a player at 0.5 or below, so a
+ * reserve's zero (his normal) doesn't climb.
+ */
+export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5, zero: 2.0 };
 export const TEAM_TONIGHT = 0.8;
 const OUTLIER_KINDS = new Set(["shift", "split", "sit", "pstreak", "slump", "form", "checkpoint", "fourth", "luck", "zero", "zeros"]);
-export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.kind === "vsopp" || l.kind === "matchup" || l.kind === "collide" ? WHO.tonight : 0);
+export const zeroWeight = (l, prom) => (l.zero && l.player ? WHO.zero * Math.max(0, prom - 0.5) / 0.5 : 0);
+export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.kind === "vsopp" || l.kind === "matchup" || l.kind === "collide" ? WHO.tonight : 0) + zeroWeight(l, prom);
 const strip = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\d.,%]+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 export const lineKey = (l) => l.key || `${l.kind}|${l.team}|${l.player || ""}|${strip(l.text).slice(0, 90)}`;
 
