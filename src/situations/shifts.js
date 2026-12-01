@@ -215,7 +215,14 @@ export function chanceCounts(pg, { passes = 2, shuffles = 100, seed = 20261119 }
  *   rows: allShifts() · teams: Set of tonight's teams
  * -> [{ kind: "shift", team, player, id, key, text, score }]
  */
-export const STORY = { odds: 20, min: 20, team: 2, shoot: 1, base: 3.2, top: 4.2, shootBonus: 0.3, wasMin: 5, pastGames: 20 };
+export const STORY = { odds: 20, min: 20, team: 2, shoot: 1, base: 3.2, top: 4.2, shootBonus: 0.3, wasMin: 5, pastGames: 20, shortOdds: 100 };
+/**
+ * 0.206.0 (the user, 12/1, of the 5-game rule: "that won't always be the case, especially with players who see significant
+ * drop or increase"): a stretch set against fewer than STORY.wasMin games still counts when it's a big change: his minutes
+ * (a role change shows in a few games), or 1 in STORY.shortOdds by chance and away from his own normal (the past-normal
+ * test below; a rookie with no past has no normal, so a short stretch needs the minutes).
+ */
+const shortOk = (r, norm) => r.k === "min" || (r.odds >= STORY.shortOdds && norm != null);
 /**
  * 0.205.0 (the user, 12/1, of Tyrese Proctor's threes, 1.0 over 6 games "down from 4.0 over the 3 games before", and Nickeil
  * Alexander-Walker's blocks, 0.0 over 5 "down from 1.3 over the 3 games before": "he had a three-game blip but mostly
@@ -238,8 +245,8 @@ export function shiftStoryLines(rows, teams, { past = null } = {}) {
   const best = new Map();
   for (const r of rows || []) {
     if (!teams.has(r.team) || !(r.odds >= STORY.odds) || r.now.min < STORY.min || (r.role && r.k !== "min")) continue;
-    if (r.was && !r.was.all && r.was.n < STORY.wasMin) continue;
     const norm = past ? pastNormal(past[r.id], r.k) : null;
+    if (r.was && !r.was.all && r.was.n < STORY.wasMin && !shortOk(r, norm)) continue;
     if (norm != null && r.was && Math.abs(r.now.v - norm) <= Math.abs(r.was.v - norm)) continue;   // back to his normal
     const cur = best.get(r.id);
     if (!cur || r.odds > cur.odds || (r.odds === cur.odds && Math.abs(r.z) > Math.abs(cur.z))) best.set(r.id, r);
@@ -248,8 +255,8 @@ export function shiftStoryLines(rows, teams, { past = null } = {}) {
   const shootBest = new Map();
   for (const r of rows || []) {
     if (r.kind !== "rate" || !teams.has(r.team) || !(r.odds >= STORY.odds) || r.now.min < STORY.min) continue;
-    if (r.was && !r.was.all && r.was.n < STORY.wasMin) continue;
     const norm = past ? pastNormal(past[r.id], r.k) : null;
+    if (r.was && !r.was.all && r.was.n < STORY.wasMin && !shortOk(r, norm)) continue;
     if (norm != null && r.was && Math.abs(r.now.v - norm) <= Math.abs(r.was.v - norm)) continue;
     const cur = shootBest.get(r.id);
     if (!cur || r.odds > cur.odds) shootBest.set(r.id, r);

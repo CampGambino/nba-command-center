@@ -2,6 +2,43 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.206.0 (2026-12-01): streak meets streak, a table behind the line, the first of the Screwball list
+
+The user, 12/1, 12:17 PM: the 5-game rule for hot and cold stretches ("that won't always be the case"); field-goal percentage in quarter splits; "what if a checker finds more than one teammate with the number?"; the Warriors-Jazz home streak twice ("these look like duplicates"); Portland against the top 5 defenses at #557 and the Knicks against the bottom 5 at #399 ("the matchup alone being tonight boosts the importance"); the Knicks 1-6 on national TV and not on the home page; "would the program know to highlight the pistons holding teams to less than 110 points in 8 straight games and the lakers scoring less than 100 points in six straight games? … what are we still missing that I have to find on my own"; "proceed with the screwball list"; the Sporting News GTA article.
+
+**Streak meets streak** (src/situations/collide.js, new)
+- Each team's active runs in points, threes, rebounds, turnovers, free-throw attempts and assists, what it does and what it allows. A run is at whichever round number makes it least likely league-wide (a mark most games clear, like "under 50 rebounds", 81%, doesn't count).
+- Set against tonight's opponent's mirror: **Something gives** (Rockets 110+ in 11 straight, Pistons holding under 110 in 8), **Both running low/high**, or one long run alone with where the opponent ranks.
+- Season ranks at the ends too: a top-3 offense in a stat against a top-3 or bottom-3 defense in it ("The Trail Blazers make 15.4 threes a game (2nd-most); the Timberwolves allow 12.0 (2nd-fewest)").
+- Each run says whether it's the norm: its place among active runs, the league's share of games past that mark, and for points how many runs that long the last three seasons had ("31 runs that long in the last 3 seasons, 10.3 a season" for the Lakers under 110; "9 … 3.0 a season" for the Pistons holding under 110).
+- Tonight: 7 lines; DET-LAL and HOU-DET, run by hand, give both of your examples.
+
+**Tonight's matchup lines count more** (src/anticipate/briefing.js): a team line about tonight's matchup weighs like a well-known player's; a line that sets one team's numbers against the other's gets +0.5; a matchup line isn't marked down for its age (it's told only on nights the opponent fits); matchup lines a game reaching the ranking 6 → 12. Portland 557 → 125, the Knicks' bottom-5 line 399 → 87.
+
+**National TV** (src/anticipate/tonight.js): a team in tonight's national game whose national record is far from its other games', or the best or worst in the NBA. "The Knicks are 1-6 on national TV this season (the worst national-TV record in the NBA, the most losses) and 11-2 in their other games" at 63.
+
+**Duplicates** (src/anticipate/ledger.js): team lines naming the same two teams and the same run (11 straight, "last 11 meetings", "five-game winning streak") are one claim. The Warriors-Jazz pair is one line.
+
+**Rules**
+- Hot and cold stretches: a stretch set against fewer than 5 games still counts for minutes (a role change), or at 1 in 100 by chance and away from his own normal (src/situations/shifts.js).
+- Quarter and half splits: a field-goal slide or surge of 15 points on 15+ shots a quarter is a line, with his points not the other way; threes alone still aren't (src/situations/splits.js).
+- One number, several teammates: the credited player is checked now; if he never had that number, the line isn't his. If two or more had it, it isn't moved to any of them (src/notes/verify.js).
+- The over/under .500 split says how many early games are in neither side (NYK's 3-3 and 7-2 are 15 of 20).
+
+**The Screwball list** (src/situations/boards.js, new; the front page)
+- **A table behind the line:** a line with a table has a "table" button; it opens the leaderboard under the line (docs/data/tables.json). Today: 15 lines.
+- **Games-over-a-mark leaders** with the gap ("…has 9 games with 5+ blocks; nobody else has more than 2"), players and teams ("The Hawks have 3 wins shooting under 40% … no other team has more than 1").
+- **Last night's counts with a rank** ("Shai Gilgeous-Alexander: 30+ points for the 14th time this season, the most in the NBA").
+- **Home and road streaks with the last time** ("The Rockets have won 7 straight at home (since 11/9), their longest since a 7-game run from 12/3/25 to 1/13/26", Screwball's own example; the Clippers' 11 straight road losses, their longest since at least 2016-17).
+
+**Checked:** tests 1,138 passed (8 new), articles 108; lint clean; pages OK; site audit 14 known outside-source findings; headless: the table button opens and closes, no page errors; notes audit: 158 kept, 14 of 15 checkable fit (Hield's first-half assists, a half the box can't show).
+
+**Self-audit:**
+- An edit put backspace characters into three regexes in verify.js (the Python escape problem again). The new test caught it, and every changed file was checked for them.
+- The national-TV team line was built but kept out of the ranking ("tv" lines were held to the game cards); fixed for team lines.
+- Discord step's import check counted 5 files; src/teams.js (ours, no npm) makes 6.
+- Not done: wire-to-wire wins as a line (the Game Flow table has "never trailed" counts, not each game), game-winners with a career count (no career play-by-play), calendar-month franchise marks, season on-pace marks against history (no league history by season on file).
+
 ## 0.205.0 (2026-12-01): who a line is about counts more, lines from another season or player caught, outliers judged against his own years
 
 The user, 12/1, 10:57 AM, with twenty screenshots: Booker's "17,000th point on Dec. 1" shown on Dec. 1; "PHX on the second night of a back-to-back" on a night that isn't one; the jumbled Hield line; Barnes's home/road split; "Jrue Holiday ranks highly in several bench categories" ("leaves me having to do research"); Brunson vs. CHI below Duncan Robinson's return and Jamison Battle's free throws ("is it combination of odds, standard deviation, and name recognition?"); Proctor's threes and Alexander-Walker's blocks (three-game blips; "we have years of box score data"); Giannis's paint edge at #109; Ighodaro's 8-2 then 0-3; Embiid's threes; McDaniels over Zach Collins ("I don't want you to completely rehaul the formula, but I want you to understand what matters, who is important"); Claxton's "22 assists" (Giddey's; "why is this continually happening?"); Quickley's Q3 4.9 vs. 4.4; Nurkić's three straight triple-doubles in his second game; Draymond's 4th-quarter zero.

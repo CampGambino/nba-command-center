@@ -155,7 +155,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
         const ti = g.diffs.findIndex((x) => x.t === off), td = g.diffs[ti];
         if (td && Math.abs(td.diff) >= EDGE.teamGap && (ti < EDGE.end || ti >= g.diffs.length - EDGE.end)) {
           const fromTop = ti < EDGE.end ? ti : g.diffs.length - 1 - ti;
-          teamHits.push({ g, td, fromTop, word: ti < EDGE.end ? "drop" : "rise", s: 1.8 + Math.min(0.5, Math.abs(td.diff) / 30) });
+          teamHits.push({ g, td, fromTop, word: ti < EDGE.end ? "drop" : "rise", s: 1.8 + Math.min(0.5, Math.abs(td.diff) / 30) + 0.1 * (EDGE.end - 1 - fromTop) });
         }
       }
       const sgn = (v) => `${v > 0 ? "+" : "−"}${r1(Math.abs(v))}`, nth = (i) => (i === 0 ? "" : `${ord(i + 1)}-`);

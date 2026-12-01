@@ -1199,7 +1199,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 5, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 6, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -2318,7 +2318,7 @@ await bridgeChecks(ok, root);
     const by = Object.fromEntries(L.map((l) => [l.player, l]));
     ok(L.length === 3 && by["P Two"]?.score === STORY.top && by["P Two"].chance === "under 1 in 200" && !/by chance/.test(by["P Two"].text) && by["P Three"] && !by["P Four"] && !by["Role Change"] && !by["Bench Guy"] && !by["Weak"] && !by["Other Team"]
       && by["P One"]?.key === "shift|p1|fg3" && by["P One"].text.endsWith("(29-for-68)") && by["P One"].chance === "1 in 67" && by["P One"].score > STORY.base + STORY.shootBonus && L.every((l) => l.kind === "shift" && l.team === "AAA")
-      && /"find", "shift"(?:, "split")?(?:, "sit")?(?:, "team")?(?:, "checkpoint")?\]\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")) && /shift: \["📊", "trends\.html#shifts"\]/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"))
+      && /"find", "shift"(?:, "split")?(?:, "sit")?(?:, "team")?(?:, "checkpoint")?(?:, "[a-z]+")*\]\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")) && /shift: \["📊", "trends\.html#shifts"\]/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"))
       && /shiftStoryLines\(shiftAll/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
       "0.121.0 (the user: \"are the most significant ones posted in the watch list?\"): the strongest shifts on tonight's teams become Watch List lines: one a player, a shooting line and two others a team at most, rotation players only, 1 in 20 or rarer, a stat that moved with his minutes left out",
       JSON.stringify(L.map((l) => [l.player, l.score, l.key])));
@@ -6962,7 +6962,7 @@ await bridgeChecks(ok, root);
   ok(!L.some((l) => /(?<![\d.])0\.0% 3PT \(clutch/.test(l.text)) && new Set(L.map((l) => `${l.id}|${l.dir}`)).size === L.length,
     "splits (0.185.0; 0.187.0: one a direction): a base 3-point rate from fewer than 10 attempts is not printed; one line a player a direction");
   const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?\]\)/.test(tn) && /split: 1(?:, sit: 1)?(?:, checkpoint: 1)? \}/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
+  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?(?:, "[a-z]+")*\]\)/.test(tn) && /split: 1(?:, sit: 1)?(?:, checkpoint: 1)? \}/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
     "splits (0.185.0): the build writes docs/data/splits.json and puts tonight's teams' lines in the briefing (one a game); the home page and the Streaks page show them");
 }
 
@@ -7094,7 +7094,7 @@ await bridgeChecks(ok, root);
     "Index (0.189.0; the user, 11/28: \"I still don't see the information for wagner\"): a search reads every page's data files and lists each line naming it, grouped by page (every link a page that exists); internal keys are not shown", JSON.stringify(srcs));
   ok(/players\.html\?team=\$\{encodeURIComponent\(p\.team \|\| ""\)\}&out=\$\{a\}/.test(ph) && /PEOPLE\.find\(\(p\) => fold\(p\.name\) === fold\(v\)\)/.test(ps) && /get\("out"\)/.test(ps),
     "Player page (0.189.0, the site audit): \"With / without him\" opens his team's view with him picked; the pair view takes a name as well as an ESPN id (it was left empty)");
-  ok(/const f = t && t\.closest\("details"\); if \(f\) \{ f\.open = true;/.test(ix) && /"split", "sit", "team"(?:, "checkpoint")?\]\);/.test(rdS("src", "anticipate", "tonight.js")) && /key: `unusual\|\$\{u\.team\}\|\$\{u\.key\}`/.test(sj) && fs.existsSync(path.join(root, "tools", "audit-site.py")),
+  ok(/const f = t && t\.closest\("details"\); if \(f\) \{ f\.open = true;/.test(ix) && /"split", "sit", "team"(?:, "checkpoint")?(?:, "[a-z]+")*\]\);/.test(rdS("src", "anticipate", "tonight.js")) && /key: `unusual\|\$\{u\.team\}\|\$\{u\.key\}`/.test(sj) && fs.existsSync(path.join(root, "tools", "audit-site.py")),
     "audit (0.189.0; the user, 11/28: \"information that is not considered or looked at for the home page\"): the Team situations page's unusual records for tonight's teams join the ranked list; a link into the folded briefing opens it; tools/audit-site.py keeps the audit");
 }
 
@@ -7120,7 +7120,7 @@ await bridgeChecks(ok, root);
     "checkpoints (0.190.0; the user, 11/28: \"Grand theft auto 6 was released November 19. It may be telling which players perform worse since the release date. Wizards fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking\"): the dates are on file; a scorer's drastic drop since a date is a line; a team's record before and since, and a player whose role moved",
     JSON.stringify(D).slice(0, 1500));
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/checkpointData\(\{ rows, names: NAMES, list, today \}\)/.test(sj) && /"checkpoint"\]\);/.test(tn) && /<h2 id="checkpoints">/.test(tr) && /fetch\("data\/checkpoints\.json"/.test(tr),
+  ok(/checkpointData\(\{ rows, names: NAMES, list, today \}\)/.test(sj) && /"checkpoint"(?:, "[a-z]+")*\]\);/.test(tn) && /<h2 id="checkpoints">/.test(tr) && /fetch\("data\/checkpoints\.json"/.test(tr),
     "checkpoints (0.190.0): the build writes docs/data/checkpoints.json and adds its lines to the ranked list; the Streaks page has the section");
 }
 
@@ -7665,9 +7665,59 @@ await bridgeChecks(ok, root);
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
   ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
-  ok(/const down = ptsDown, up = ptsUp;/.test(sp), "splits (0.205.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"): his points have to move for a split to be a line", "");
+  ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
+    "splits (0.205.0, 0.206.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"; then \"also field goal percentage will be something to monitor\"): his points have to move, or his field-goal percentage by 15 points with his points not the other way; threes alone are no line", "");
 }
 
+// ---------- 0.206.0: streak meets streak, national TV, duplicates, boards, tables (the user, 12/1, 12:17 PM) ----------
+{
+  const C = await import("../src/situations/collide.js");
+  const B = await import("../src/situations/boards.js");
+  const L = await import("../src/anticipate/ledger.js");
+  const V = await import("../src/notes/verify.js");
+  const BR = await import("../src/anticipate/briefing.js");
+  // a league of 6 teams: HOU scores 115+ every game, DET holds everyone under 105 for its last 8, LAL scores 95 its last 6
+  const rows = [];
+  const teams = ["HOU", "DET", "LAL", "BOS", "NYK", "MIA"];
+  const box = (pts) => [40, 88, 12, 34, 15, 20, 10, 34, 25, 8, 7, 5, 14, 18];
+  for (let d = 1; d <= 12; d++) {
+    const day = `2026-11-${String(d).padStart(2, "0")}`;
+    rows.push({ d: day, h: "HOU", a: "BOS", hs: 118, as: 112, hb: box(), ab: box() });
+    rows.push({ d: day, h: "DET", a: "NYK", hs: 110, as: d > 4 ? 98 : 120, hb: box(), ab: box() });
+    rows.push({ d: day, h: "LAL", a: "MIA", hs: d > 6 ? 95 : 121, as: 114, hb: box(), ab: box() });
+  }
+  const R = C.collisions({ rows, tonight: [{ away: "HOU", home: "DET" }, { away: "DET", home: "LAL" }] });
+  const g1 = R.games[0].items.find((i) => i.stat === "pts"), g2 = R.games[1].items.find((i) => i.stat === "pts");
+  ok(g1 && /^Something gives: the Rockets have scored \d+\+ points in 12 straight games/.test(g1.text) && /the Pistons have held opponents under \d+ in 8 straight games/.test(g1.text) && g1.table?.rows?.length,
+    "streak vs streak (0.206.0; \"the rockets have scored 110+ points in 11 straight games while the pistons have not allowed 110+ points in 8 straight\"): one team's run over a mark against the other's run of holding under it is one line, with the table of active runs", g1?.text || "none");
+  ok(g2 && /^Both running low: the Lakers have scored under \d+ points in 6 straight games/.test(g2.text) && /Pistons have held opponents under/.test(g2.text),
+    "streak vs streak (0.206.0; \"the pistons holding teams to less than 110 points in 8 straight games and the lakers scoring less than 100 points in six straight\"): two runs that point the same way tonight are one line", g2?.text || "none");
+  // duplicates: our series streak and the notes' "last 11 meetings" are one claim
+  const led = L.buildLedger([{ kind: "matchup", team: "GSW", text: "Home streak · 11: The Warriors have won 11 straight at home against the Jazz; the Jazz last won there on 1/22/20.", score: 2 },
+    { kind: "history", team: "GSW", text: "GSW notes: Series · The Warriors have won the last 11 meetings against the Jazz at Chase Center - it's tied for the fourth-longest active home winning streak.", score: 1 },
+    { kind: "history", team: "GSW", text: "GSW notes: The Warriors have won 4 straight against the Kings.", score: 1 }], { today: "2026-12-01" });
+  ok(led.claims.length === 2, "duplicates (0.206.0; the Warriors' 11 straight at home against the Jazz, ours and the notes': \"these look like duplicates\"): team lines naming the same two teams and the same run are one claim", led.claims.length);
+  // one number, several teammates
+  const vbox = { keys: ["min", "pts", "reb", "ast"], names: { a: "Nic Claxton", b: "Josh Giddey", c: "Ayo Dosunmu" }, games: [{ d: "2026-11-20", pl: { a: [30, 10, 8, 4], b: [34, 15, 9, 22], c: [30, 22, 3, 5] } }, { d: "2026-11-22", pl: { a: [30, 22, 7, 3], b: [34, 12, 6, 14], c: [28, 9, 2, 22] } }] };
+  const w = V.whoFits({ text: "His 22 assists are the most in an NBA game this season.", box: vbox });
+  ok(w.fits.length === 2 && !w.fits.includes("a") && w.fails.a, "notes (0.206.0; \"what if a checker finds more than one teammate with the number?\"): several teammates had a game with it, so it isn't moved to one of them; the player it's credited to is still checked, and a line he never had is not his", JSON.stringify(w.fits));
+  // tonight's team matchup lines count
+  ok(BR.whoWeight({ kind: "matchup" }, BR.TEAM_TONIGHT) > BR.whoWeight({ kind: "history" }, 0.5) + 0.7,
+    "ranking (0.206.0; Portland against the top 5 defenses at #557 with Minnesota tonight: \"the matchup alone being tonight boosts the importance\"): a team line about tonight's matchup counts like a well-known player's", "");
+  // boards: a wide lead, last night's count, a venue streak with the last time
+  const prow = [];
+  for (let d = 1; d <= 9; d++) prow.push({ d: `2026-11-${String(d).padStart(2, "0")}`, h: "SAS", a: "BOS", hs: 110 + d, as: 100, n: false,
+    pl: { w: [0, 1, 34, 25, 9, 18, 2, 5, 5, 6, 12, 3, 2, 1, d <= 9 ? 5 : 1], x: [1, 1, 30, 26, 8, 17, 1, 4, 3, 4, 12, 2, 2, 1, d <= 2 ? 5 : 1] } });
+  const lead = B.leaderLines({ rows: prow, names: { w: "Victor Wembanyama", x: "Other Center" }, slate: [{ away: "SAS", home: "NYK" }] });
+  ok(lead.some((l) => /^Victor Wembanyama has 9 games with 5\+ blocks this season; nobody else has more than 2$/.test(l.text) && l.table.rows[0][1] === "Victor Wembanyama" && l.table.hi === 0),
+    "boards (0.206.0, Screwball's \"Wemby 9 games with 5+ blocks (nobody else more than 2)\"): a games-over-a-mark lead with the gap, and its leaderboard as the table behind it", lead.map((l) => l.text).join(" / "));
+  const cnt = B.lastNightCounts({ rows: prow, names: { w: "Victor Wembanyama", x: "Other Center" } });
+  ok(cnt.some((l) => /^Victor Wembanyama: .+ for the 9th time this season, the most in the NBA$/.test(l.text)), "boards (0.206.0, Screwball's \"Nth double-double, Kth in the NBA\"): last night's count with its rank", cnt.map((l) => l.text).join(" / "));
+  const past = { games: [["2025-11-01", "SAS", "BOS", 110, 100, 2], ["2025-11-03", "SAS", "BOS", 110, 100, 2], ["2025-11-05", "SAS", "BOS", 110, 100, 2], ["2025-11-07", "SAS", "BOS", 110, 100, 2], ["2025-11-09", "SAS", "BOS", 110, 100, 2], ["2025-11-11", "SAS", "BOS", 110, 100, 2], ["2025-11-13", "SAS", "BOS", 110, 100, 2], ["2025-11-14", "SAS", "BOS", 110, 100, 2], ["2025-11-15", "SAS", "BOS", 110, 100, 2], ["2025-11-17", "SAS", "BOS", 100, 110, 2], ["2026-04-01", "SAS", "BOS", 100, 110, 2]] };
+  const vs = B.venueStreaks({ rows: prow, slate: [{ away: "BOS", home: "SAS" }], past });
+  ok(vs.some((l) => /^The Spurs have won 9 straight at home \(since 11\/1\), their longest since a 9-game run from 11\/1\/25 to 11\/15\/25$/.test(l.text)) && vs.some((l) => /^The Celtics have lost 9 straight on the road/.test(l.text)),
+    "boards (0.206.0, Screwball's \"HOU 7 straight home wins; last 7+ was 12/3/25 to 1/13/26\"): a home or road streak at tonight's venue, with the last time it was that long", vs.map((l) => l.text).join(" / "));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

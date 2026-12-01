@@ -39,6 +39,7 @@
 import { weigh, squash } from "./weigh.js";
 import { cushion, needed } from "../situations/leaders.js";
 import { formRows } from "../situations/form.js";
+import { TEAMS } from "../teams.js";
 
 const SCOPE = { nba: "in NBA history", franchise: "in franchise history", career: "career", season: "this season" };
 const STREAK_WEIGHT = { pts10: 0.4, three: 0.4, pts20: 1.2, threes3: 1.5, reb10: 1.5, ast8: 1.8, dd: 1.8, pts25: 2, pts30: 3 };
@@ -196,12 +197,29 @@ function clubLines(leaders, teams) {
  * and a points gap of 4+ that is also 20%+ of his other-games average. The injury report removes him as it
  * does every line (Out / Doubtful). national: docs/data/national.json.
  */
-export const TV_MIN_GP = 3, TV_MIN_MIN = 20, TV_GAP = 4, TV_REL = 0.2;
+export const TV_MIN_GP = 3, TV_MIN_MIN = 20, TV_GAP = 4, TV_REL = 0.2, TV_TEAM_GP = 5, TV_TEAM_GAP = 0.35;
 function tvLines(national, teams, today) {
   const out = [];
   const games = (national?.upcoming || []).filter((g) => g.d === today && g.status !== "dropped" && teams.has(g.away) && teams.has(g.home));
   for (const g of games) {
     const game = `${g.away}${g.neutral ? " vs " : " @ "}${g.home} on ${g.networks.join(" / ")}`;
+    // 0.206.0 (the user, 12/1, of the National TV table: "knicks have the most losses and worst records on national tv, yet
+    // that fact isn't mentioned on the home page"): a team in tonight's national game whose national record is far from its
+    // other games' (TV_TEAM_GP+ a side, a gap of TV_TEAM_GAP in win share), or the best or worst national record in the NBA
+    const pctOf = (r) => (r.w + r.l ? r.w / (r.w + r.l) : null);
+    const ranked = Object.entries(national.teams || {}).filter(([, r]) => r.nat && r.nat.w + r.nat.l >= TV_TEAM_GP).map(([t, r]) => ({ t, p: pctOf(r.nat), l: r.nat.l, w: r.nat.w }));
+    for (const t of [g.away, g.home]) {
+      const r = national.teams?.[t]; if (!r?.nat || !r?.other) continue;
+      const n = r.nat, o = r.other, pn = pctOf(n), po = pctOf(o);
+      if (n.w + n.l < TV_TEAM_GP || o.w + o.l < TV_TEAM_GP) continue;
+      const worst = ranked.every((x) => x.t === t || x.p > pn || (x.p === pn && x.l < n.l)), best = ranked.every((x) => x.t === t || x.p < pn || (x.p === pn && x.w < n.w));
+      const ends = worst ? "the worst national-TV record in the NBA" : best ? "the best national-TV record in the NBA" : null;
+      const mostL = ranked.every((x) => x.t === t || x.l < n.l), mostW = ranked.every((x) => x.t === t || x.w < n.w);
+      const also = [ends, worst && mostL ? "the most losses" : best && mostW ? "the most wins" : null].filter(Boolean).join(", ");
+      if (Math.abs(pn - po) < TV_TEAM_GAP && !ends) continue;
+      out.push({ team: t, player: null, kind: "tv", score: Math.round((2.6 + Math.min(0.8, Math.abs(pn - po)) + (ends ? 0.3 : 0)) * 100) / 100,
+        text: `The ${TEAMS[t]?.nick || t} are ${n.w}-${n.l} on national TV this season${also ? ` (${also})` : ""} and ${o.w}-${o.l} in their other games · ${game}` });
+    }
     for (const p of national.players || []) {
       if (p.team !== g.away && p.team !== g.home) continue;
       const n = p.nat, o = p.other;
@@ -587,8 +605,9 @@ function matchupLines(matchups, teams, today) {
   const out = [];
   for (const g of matchups.games || []) {
     if (!teams.has(g.away) && !teams.has(g.home)) continue;
-    for (const i of (g.items || []).slice(0, 6)) { const text = labelled(i.tag, i.text), old = `${i.tag}: ${i.text}`;
-      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }
+    // 0.206.0: 12 a game (was 6), so tonight's matchup lines reach the ranking and the ranking decides
+    for (const i of (g.items || []).slice(0, 12)) { const text = labelled(i.tag, i.text), old = `${i.tag}: ${i.text}`;
+      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }
   }
   return out;
 }
@@ -696,7 +715,7 @@ export function injuryStatus(injuries, today) {
  */
 // 0.70 (src/anticipate/seasonlong.js): trade and starter/bench splits, lineups, record turns and "since Christmas",
 // who has beaten the best teams, month ratings and totals, rookies.
-const PREP_KINDS = new Set(["broken", "luck", "paradox", "scarce", "defpos", "season", "span", "pstreak", "vsopp", "pace", "trade", "role", "lineup", "turn", "brothers", "beaten", "month", "monthp", "rookie", "defense", "cup", "era", "qtr", "clinch", "find", "shift", "split", "sit", "team", "checkpoint"]);   // 0.189.0: "team": the Team situations page's unusual records
+const PREP_KINDS = new Set(["broken", "luck", "paradox", "scarce", "defpos", "season", "span", "pstreak", "vsopp", "pace", "trade", "role", "lineup", "turn", "brothers", "beaten", "month", "monthp", "rookie", "defense", "cup", "era", "qtr", "clinch", "find", "shift", "split", "sit", "team", "checkpoint", "board", "venue"]);   // 0.206.0: "board", "venue" (src/situations/boards.js). 0.189.0: "team": the Team situations page's unusual records
 function prepStoryLines(prep, teams, games, today) {
   if (!prep || !Array.isArray(prep.lines) || (prep.today && today && prep.today !== today)) return [];
   const opp = new Map();

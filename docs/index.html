@@ -126,6 +126,15 @@
   @media (max-width: 600px) { .tile.big { grid-column: auto; } }
   .tile .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--faint); }
   .tile .meta b { color: var(--text); }
+  /* 0.206.0: the table behind a line */
+  .tbb { font: 600 11px/1 Inter, sans-serif; color: var(--faint); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }
+  .tbb[aria-expanded="true"] { color: var(--text); border-color: var(--text); }
+  .tbx { margin: 8px 0 4px; font-size: 13px; }
+  .tbx caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+  .tbx table { border-collapse: collapse; }
+  .tbx td, .tbx th { padding: 2px 10px 2px 0; text-align: left; border-bottom: 1px solid var(--line); }
+  .tbx td:last-child, .tbx th:last-child { text-align: right; }
+  .tbx tr.hi td { font-weight: 700; }
   .tile .num { font: 700 30px/1.05 "Space Grotesk", Inter, sans-serif; letter-spacing: -.02em; }
   .tile.big .num { font-size: 44px; }
   .tile .num small { font: 600 14px Inter, sans-serif; color: var(--muted); margin-left: 4px; }
@@ -549,8 +558,8 @@ function alertLine(t) { const el = $("briefNote"); if (el) el.textContent = t; }
 const SPOT_BAR = 5.5;
 const SPOT_BASE = 8, SPOT_MAX = 20;   // 0.155.0: tiles with no filter picked: 8 + 1 a game, at most 20   // a line ranked this high (the briefing's own scale: size, rarity, who, TV, new) is a Spotlight tile
 const GROUPS = [
-  ["Records & milestones", ["record", "milestone", "pace", "era", "feat", "cup", "club", "unique", "awards", "clinch"]],
-  ["Streaks", ["streak", "pstreak", "broken", "team", "turn", "beaten", "lead"]],
+  ["Records & milestones", ["record", "milestone", "pace", "era", "feat", "cup", "club", "unique", "awards", "clinch", "board", "count"]],
+  ["Streaks", ["streak", "pstreak", "broken", "team", "turn", "beaten", "lead", "venue"]],
   ["Form & shifts", ["shift", "form", "shooting", "luck", "season", "span", "role", "fourth", "qtr", "split", "sit", "checkpoint", "month", "monthp", "rookie", "foul", "early", "paradox", "scarce"]],
   ["Matchups", ["matchup", "vsopp", "defense", "defpos", "tv", "rest", "lineup", "trade"]],
   ["From the notes", ["history", "context"]],
@@ -561,7 +570,7 @@ const WORD = { record: "Record", milestone: "Milestone", pace: "Pace", era: "Era
   shift: "Shift", form: "Hot and cold", shooting: "Shooting", luck: "Luck", season: "Season", span: "Stretch", role: "Role", fourth: "Late game",
   qtr: "Quarters", split: "Splits", sit: "Situation", checkpoint: "Checkpoint", month: "Month", monthp: "Month", rookie: "Rookie", foul: "Fouls", early: "Early", paradox: "Paradox", scarce: "Rare", matchup: "Matchup",
   vsopp: "Matchup", defense: "Defense", defpos: "Defense", tv: "National TV", rest: "Rest", lineup: "Lineup", trade: "Trade", history: "Notes",
-  context: "Context", injury: "Injury", find: "Found", oddline: "Odd line" };
+  context: "Context", injury: "Injury", find: "Found", oddline: "Odd line", board: "Leader", count: "Count", venue: "Home/road" };
 // 0.155.0: the ranked list shows RANK_PAGE lines at a time ("Show 50 more", "Show all"); a filter starts it over
 // 0.163.0: "One of one" is a game nobody else has had; a line about a player's next game of a kind is "Next one"
 const wordOf = (l) => (l.kind === "feat" && /\bhis next\b[^.]*\bwould be his\b/.test(l.text) ? "Next one" : WORD[l.kind] || l.kind);
@@ -587,6 +596,21 @@ function bigNum(t) {
   if ((m = t.match(/(?<![\d\/.-])(\d{1,2}-\d{1,2})(?![\d\/.-]|\s*(?:FG|3FG|3PT|FT|3P|from)\b)/))) return [m[1], ""];
   return null;
 }
+// 0.206.0 (the Screwball list: "clicking on a stat brings up a table with the information"): a line with a table behind it
+// (briefing.json's tb, docs/data/tables.json) has a "table" button that opens it under the line
+let TABLES = null;
+const tbBtn = (l) => (l.tb ? ` <button type="button" class="tbb" data-tb="${esc(l.tb)}" aria-expanded="false">table</button>` : "");
+const tableHtml = (t) => `<div class="tbx"><table><caption>${esc(t.title)}</caption><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
+  `<tr${i === t.hi ? ` class="hi"` : ""}>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest?.(".tbb"); if (!btn) return;
+  const host = btn.parentElement, open = host.querySelector(":scope > .tbx");
+  if (open) { open.remove(); btn.setAttribute("aria-expanded", "false"); return; }
+  try { TABLES ??= await fetch("data/tables.json", { cache: "no-store" }).then((r) => r.json()); } catch { TABLES = { tables: {} }; }
+  const t = TABLES?.tables?.[btn.dataset.tb];
+  host.insertAdjacentHTML("beforeend", t ? tableHtml(t) : `<div class="tbx">This table isn't in today's data.</div>`);
+  btn.setAttribute("aria-expanded", "true");
+});
 function renderSpotlight(b, injuries) {
   if (!b?.stream || b.today !== data.today) { $("tiles").innerHTML = `<div class="empty">No ranked lines for tonight yet (they're built with the day's data).</div>`; $("ranked").innerHTML = ""; return; }
   const status = injuryStatus(injuries, data.today);
@@ -651,23 +675,23 @@ function renderSpotlight(b, injuries) {
   // 0.204.0: players and teams on their own tabs
   const rest = restAll.filter((l) => l.player), restT = restAll.filter((l) => !l.player);
   $("bygame").innerHTML = cards.length ? `<h2>Game by game <span class="sp-n">${cards.length}</span></h2><p class="key">Each game's best three lines not already above, a different player each where it can; pick the game in the filters for all of them.</p><div class="tiles">${cards.map(([g, ls]) =>
-    `<article class="tile gcard"><div class="meta"><span><b>${esc(g.replace("@", " @ "))}</b></span><span>${shown.filter((l) => l.game === g).length} lines</span></div>${ls.map((l) => `<div class="gl"><b>${place.get(l)}</b>${esc(l.text)}</div>`).join("")}</article>`).join("")}</div>` : "";
+    `<article class="tile gcard"><div class="meta"><span><b>${esc(g.replace("@", " @ "))}</b></span><span>${shown.filter((l) => l.game === g).length} lines</span></div>${ls.map((l) => `<div class="gl"><b>${place.get(l)}</b>${esc(l.text)}${tbBtn(l)}</div>`).join("")}</article>`).join("")}</div>` : "";
 
   $("spN").textContent = tiles.length; $("stN").textContent = rest.length; $("stNT").textContent = restT.length;
   $("n-top").textContent = tiles.length || ""; $("n-players").textContent = rest.length || ""; $("n-teams").textContent = restT.length || "";
   $("tiles").innerHTML = tiles.length ? tiles.map((l, i) => {
     const n = bigNum(l.text), where = l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ ");
     return `<article class="tile${i < 2 && !SPOT.group && !SPOT.game ? " big" : ""}"><div class="meta"><span><b>${place.get(l)}</b> · ${esc(wordOf(l))} · ${esc(where)}</span>${l.status === "new" ? `<span class="tag">NEW</span>` : l.status === "updated" ? `<span class="tag">UPDATED</span>` : ""}</div>`
-      + (n ? `<div class="num">${esc(n[0])}${n[1] ? `<small>${esc(n[1])}</small>` : ""}</div>` : "") + `<div class="txt">${esc(l.text)}</div></article>`;
+      + (n ? `<div class="num">${esc(n[0])}${n[1] ? `<small>${esc(n[1])}</small>` : ""}</div>` : "") + `<div class="txt">${esc(l.text)}${tbBtn(l)}</div></article>`;
   }).join("") : `<div class="empty">${!games.length && !SPOT.group ? "No games tonight: last night's lines and the league-wide finds are in the list below." : `Nothing ${SPOT.group || SPOT.game ? "here" : "tonight"} clears the bar; the ranked list below has every line.`}</div>`;
-  const rankedLi = (l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}</span></li>`;
+  const rankedLi = (l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}${tbBtn(l)}</span></li>`;
   const restShownT = restT.slice(0, SPOT.moreT || RANK_PAGE);
   $("rankedT").innerHTML = restShownT.map(rankedLi).join("");
   const leftT = restT.length - restShownT.length;
   $("rankedMoreT").innerHTML = leftT > 0 ? `<button type="button" data-more="${RANK_PAGE}">Show ${Math.min(RANK_PAGE, leftT)} more</button><button type="button" data-more="all">Show all ${restT.length}</button>` : "";
   $("rankedMoreT").querySelectorAll("button").forEach((x) => x.onclick = () => { SPOT.moreT = x.dataset.more === "all" ? Infinity : (SPOT.moreT || RANK_PAGE) + RANK_PAGE; renderSpotlight(b, injuries); });
   const restShown = rest.slice(0, SPOT.more);
-  $("ranked").innerHTML = restShown.map((l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}</span></li>`).join("");
+  $("ranked").innerHTML = restShown.map((l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? (l.team || "League") : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}${tbBtn(l)}</span></li>`).join("");
   const left = rest.length - restShown.length;
   $("rankedMore").innerHTML = left > 0 ? `<button type="button" data-more="${RANK_PAGE}">Show ${Math.min(RANK_PAGE, left)} more</button><button type="button" data-more="all">Show all ${rest.length}</button>` : "";
   $("rankedMore").querySelectorAll("button").forEach((x) => x.onclick = () => { SPOT.more = x.dataset.more === "all" ? Infinity : SPOT.more + RANK_PAGE; renderSpotlight(b, injuries); });

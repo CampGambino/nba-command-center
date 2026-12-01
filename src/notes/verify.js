@@ -46,9 +46,22 @@ function oneNumber(box, text) {
   const idx = Object.fromEntries((box?.keys || []).map((k, i) => [k, i]));
   const c = statClaims(text).filter((x) => idx[x.stat] !== undefined);
   if (c.length !== 1 || !/\bin (?:an? )?(?:NBA )?game\b|\bthis season\b|\bcareer[- ]high\b|\bseason[- ]high\b|\btonight\b/i.test(text)) return null;
-  const has = (id) => (box.games || []).some((g) => g.pl?.[id]?.[idx[c[0].stat]] === c[0].n);
+  const col = idx[c[0].stat], n = c[0].n;
+  const has = (id) => (box.games || []).some((g) => g.pl?.[id]?.[col] === n);
   const ids = Object.keys(box.names || {}).filter(has);
-  return ids.length === 1 ? { has } : null;
+  if (ids.length === 1) return { has };
+  // 0.206.0 (the user, 12/1: "what if a checker finds more than one teammate with the number?"): when several teammates had a
+  // game with it, a line that says it's the most this season belongs to the one whose high it is (the team's highest); a line
+  // about one game still can't be his if he never had that number, so the credited player is checked, and stays when he has
+  // it. An average or a total ("averaging", "a game", "per game") isn't one game's number and isn't checked this way.
+  if (ids.length < 2 || /\baverag|\b(?:a|per) game\b|\bppg\b|\brpg\b|\bapg\b|\btotal|\bcombined\b|\bover (?:his|the|their) (?:last|past)\b/i.test(text)
+    || !/\bin (?:an? )?(?:NBA )?game\b|\bcareer[- ]high\b|\bseason[- ]high\b|\btonight\b/i.test(text)) return null;
+  if (/\b(?:most|season[- ]high)\b/i.test(text) && /\bthis season\b|\bseason[- ]high\b/i.test(text)) {
+    const top = Math.max(...Object.keys(box.names || {}).map((id) => Math.max(0, ...(box.games || []).map((g) => g.pl?.[id]?.[col] ?? 0))));
+    if (top === n) return { has };
+    return null;   // the team's high is bigger: the line is about the league or another game, not one we can pin down
+  }
+  return { has };
 }
 function multiRun(box, text) {
   const m = text.match(/\b(\d+|two|three|four|five|six|seven|eight|nine|ten) (?:straight|consecutive|successive) (triple|double)[- ]doubles?\b/i);

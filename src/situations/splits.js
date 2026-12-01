@@ -108,7 +108,11 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         // 0.205.0 (the user, 12/1, of Quickley's 3rd quarters, 4.9 points a game against 4.4 on hotter threes: "there is
         // barely any difference. why am I being served this?"): the line leads with his points, so his points have to move
         // (the drop or rise above); shooting alone, with his points where they were, is no line
-        const down = ptsDown, up = ptsUp;
+        // 0.206.0 (the user, 12/1: "I don't know how different the change has to be, but also field goal percentage will be
+        // something to monitor"): a field-goal slide or surge of SPLITS.bigFg (15 points) on SPLITS.fgMin+ shots a quarter is a
+        // line too, as long as his points didn't go the other way; threes alone (Quickley's) still aren't
+        const fgDown = W.fga >= SPLITS.fgMin * half && wr <= rate - SPLITS.bigFg, fgUp = W.fga >= SPLITS.fgMin * half && wr >= rate + SPLITS.bigFg;
+        const down = ptsDown || (fgDown && wp <= bp), up = ptsUp || (fgUp && wp >= bp);
         if (down === up) continue;
         // the spread of his points a stretch, from this season's earlier games (at least 3 a quarter: few games read small)
         const bpts = before.map((e) => e.x[S.pts]), mean = bpts.length ? bpts.reduce((a, b) => a + b, 0) / bpts.length : bp;

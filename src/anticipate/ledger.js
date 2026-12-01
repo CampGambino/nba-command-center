@@ -18,6 +18,8 @@
  * Pure: no I/O. The build keeps `seen` in history/ledger-seen.json.
  */
 
+import { TEAMS } from "../teams.js";
+
 const plain = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 export const nameKey = (n) => plain(n).toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/, "").replace(/[^a-z]/g, "");
 /** The words of a line with its numbers blanked: the same claim tomorrow, whatever the numbers then. */
@@ -61,6 +63,24 @@ export function buildLedger(lines, { seen = {}, today = null } = {}) {
   for (const list of Object.values(byPlayer)) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     let sh = 0; for (const x of list[i].d) if (list[j].d.has(x)) sh++;
     if (sh >= 2) parent[find(list[j].k)] = find(list[i].k);
+  }
+  // 2b. 0.206.0 (the user, 12/1, of "Home streak · 11: The Warriors have won 11 straight at home against the Jazz" and the
+  //     Warriors' notes "have won the last 11 meetings against the Jazz at Chase Center": "these look like duplicates"): team
+  //     lines naming the same two teams and the same run (a count of 3+ next to straight, consecutive, meetings, in a row or
+  //     a winning/losing streak) are one claim.
+  const runOf = (t) => {
+    const nicks = new Set(Object.values(TEAMS).map((x) => x.nick).filter((n) => new RegExp(`\\b${n}\\b`).test(t)));
+    if (nicks.size !== 2) return null;
+    const W = { three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+    const ns = [...String(t).matchAll(/\b(\d{1,2}|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?=[^.;]{0,40}?\b(?:straight|consecutive|meetings|in a row|(?:winning|losing) streak|games?\b))/gi)]
+      .map((m) => W[m[1].toLowerCase()] ?? +m[1]).filter((n) => n >= 3);
+    const words = /\b(?:straight|consecutive|last \d+ meetings|in a row|(?:winning|losing) streak)\b/i.test(t);
+    return words && ns.length ? { nicks: [...nicks].sort().join("|"), ns } : null;
+  };
+  const runs = [];
+  for (const k of keys) { const l = groups.get(k)[0]; if (l.player) continue; const r = runOf(l.text); if (r) runs.push({ k, ...r }); }
+  for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+    if (runs[i].nicks === runs[j].nicks && runs[i].ns.some((n) => runs[j].ns.includes(n))) parent[find(runs[j].k)] = find(runs[i].k);
   }
   const merged = new Map();
   for (const k of keys) { const r = find(k); if (!merged.has(r)) merged.set(r, []); merged.get(r).push(...groups.get(k)); }

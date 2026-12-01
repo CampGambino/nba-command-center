@@ -39,9 +39,10 @@ const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
  * something) is worth more for a star and less for a reserve (WHO.outlier × (prominence − 0.6)); and a line about tonight's
  * opponent or matchup (vsopp, matchup) gets WHO.tonight.
  */
-export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3 };
+export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5 };
+export const TEAM_TONIGHT = 0.8;
 const OUTLIER_KINDS = new Set(["shift", "split", "sit", "pstreak", "slump", "form", "checkpoint", "fourth", "luck", "zero", "zeros"]);
-export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.player && (l.kind === "vsopp" || l.kind === "matchup") ? WHO.tonight : 0);
+export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.kind === "vsopp" || l.kind === "matchup" || l.kind === "collide" ? WHO.tonight : 0);
 const strip = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\d.,%]+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 export const lineKey = (l) => l.key || `${l.kind}|${l.team}|${l.player || ""}|${strip(l.text).slice(0, 90)}`;
 
@@ -65,7 +66,9 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     // 0.126 (the user was asked on 11/19 whether a star's absence belongs up top; "you can work on the other things"):
     // an injury line is let in when it is about a star listed out or doubtful. Other injury lines stay in the game cards.
     const starOut = l.kind === "injury" && /^(out|doubtful)$/i.test(l.status || "") ? Math.max(0, ...(l.who || []).map((n) => stars[n] ?? 0)) : 0;
-    if ((KEEP_OUT.has(l.kind) && starOut < STAR_OUT) || !gameOf.has(l.team)) continue;
+    // 0.206.0: a team's national-TV record in tonight's national game is a matchup fact (the Knicks 1-6, 12/1); a player's
+    // national-TV split stays in the game card
+    if ((KEEP_OUT.has(l.kind) && starOut < STAR_OUT && !(l.kind === "tv" && !l.player)) || !gameOf.has(l.team)) continue;
     const key = lineKey(l);
     if (model?.down?.has(key)) continue; // the user voted this line down (0.67)
     // 0.139: a claim the user copied to post ("used it") stays out until its numbers move (then it's an update).
@@ -76,14 +79,21 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     next[key] = first;
     // an absence is as old as the games he has already missed (about two days a game), however new the wording
     const age = Math.max(today ? dayDiff(first, today) : 0, l.kind === "injury" ? 2 * (l.missed || 0) : 0);
-    const prom = starOut || (l.player ? (stars[l.player] ?? 0.3) : 0.5);
-    const fresh = age === 0 ? 0.35 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
+    // 0.206.0 (the user, 12/1, of Portland's 16.5-point drop against the top 5 defenses at #557 with Minnesota, the 1st
+    // defense, tonight: "the matchup alone being tonight boosts the importance of the stat"): a team line about tonight's
+    // matchup counts as much as a well-known player's (TEAM_TONIGHT), and every tonight line, team or player, gets WHO.tonight
+    const prom = starOut || (l.player ? (stars[l.player] ?? 0.3) : l.kind === "matchup" || l.kind === "collide" || l.kind === "tv" ? TEAM_TONIGHT : 0.5);
+    // a team line that sets one side's numbers against the other's (an edge, a run against a run) is the matchup itself
+    const edge = l.edge && !l.player ? WHO.edge : 0;
+    // 0.206.0: a matchup line is told only on a night its opponent fits (Portland against a top-5 defense), so its age isn't
+    // a nightly repeat: it isn't marked down for it (#557 on 12/1 with Minnesota, the 1st defense, in town)
+    const fresh = age === 0 ? 0.35 : l.kind === "matchup" ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
     const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
     const game = gameOf.get(l.team);
     const learned = boost(l, model, stars);   // 0.67: the user's votes, by feature
     const news = buzzBoost(l, buzz);
     const led = ledgerAdjust(claim);
-    const rank = (l.score || 0) + whoWeight(l, prom) + (nationalGames.has(game) ? 0.25 : 0) + fresh + rare + learned + news + led;
+    const rank = (l.score || 0) + whoWeight(l, prom) + edge + (nationalGames.has(game) ? 0.25 : 0) + fresh + rare + learned + news + led;
     const inNews = l.player && buzz?.players?.[l.player] ? buzz.players[l.player] : 0;
     scored.push({ ...l, game, prom, age, learned, news: inNews, rank: Math.round(rank * 100) / 100, key, claim: claim?.key || null, status: claim ? (claim.isNew ? "new" : claim.changed ? "updated" : "seen") : null, sources: claim ? claim.kinds.length : 1 });
   }

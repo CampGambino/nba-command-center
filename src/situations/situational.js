@@ -82,6 +82,9 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
   }
   const ppgOf = (id) => mean(P[id].map((x) => x.pts));
   const out = [];
+  // 0.206.0: NYK "3-3 … 7-2" is 15 of its 20 games; the 5 against opponents who hadn't played 5 yet are said, so the two
+  // sides don't read as the whole season
+  const early = (cut, n) => (cut === "above" && n > 0 ? ` (${n} early game${n === 1 ? "" : "s"}, against teams that hadn't played 5 yet, in neither)` : "");
   // [cut, side A, side B]: a game in neither (a neutral site; an opponent with fewer than 5 games) counts on neither side
   const CUTS = [
     ["home", (x) => x.c.home, (x) => x.c.road, "at home", "on the road"],
@@ -105,7 +108,7 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       if (chance > SIT.p) return;
       // 0.202.0: both sides as numbers too, for the Splits table's columns
       const side = (l, f, label) => ({ label, g: l.length, pts: r1(mean(l.map((x) => x.pts))), fgm: f[0], fga: f[1] });
-      cands.push({ cut, chance, small: Math.min(a.length, b.length) < SIT.minSide, sides: [side(a, fa, sayA), side(b, fb, sayB)], text: `${name} ${sayA}: ${r1(pa)} points a game on ${pct(fa[0], fa[1])} shooting (${a.length} games); ${sayB}: ${r1(pb)} on ${pct(fb[0], fb[1])} (${b.length})` });
+      cands.push({ cut, chance, small: Math.min(a.length, b.length) < SIT.minSide, sides: [side(a, fa, sayA), side(b, fb, sayB)], text: `${name} ${sayA}: ${r1(pa)} points a game on ${pct(fa[0], fa[1])} shooting (${a.length} games); ${sayB}: ${r1(pb)} on ${pct(fb[0], fb[1])} (${b.length})${early(cut, list.length - a.length - b.length)}` });
     };
     for (const [cut, a, b, sayA, sayB] of CUTS) judge(cut, list.filter(a), list.filter(b), sayA, sayB, cut === "b2b" ? SIT.minB2B : SIT.minSide);
     // without a teammate: one of his team's scorers (15+ a game) out of a game he played, for the same team
@@ -147,7 +150,7 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       if (chance > SIT.p) continue;
       const wl = (l) => `${l.filter((x) => x.m > 0).length}-${l.filter((x) => x.m < 0).length}`, sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
       const tside = (l, label) => ({ label, g: l.length, w: l.filter((x) => x.m > 0).length, l: l.filter((x) => x.m < 0).length, m: r1(mean(l.map((x) => x.m))) });
-      cands.push({ cut, chance, sides: [tside(a, sayT[cut][0]), tside(b, sayT[cut][1])], text: `${t} ${sayT[cut][0]}: ${wl(a)}, ${sg(ma)} a game; ${sayT[cut][1]}: ${wl(b)}, ${sg(mb)}` });
+      cands.push({ cut, chance, sides: [tside(a, sayT[cut][0]), tside(b, sayT[cut][1])], text: `${t} ${sayT[cut][0]}: ${wl(a)}, ${sg(ma)} a game; ${sayT[cut][1]}: ${wl(b)}, ${sg(mb)}${early(cut, list.length - a.length - b.length)}` });
     }
     if (!cands.length) continue;
     cands.sort((a, b) => a.chance - b.chance);

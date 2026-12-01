@@ -823,6 +823,23 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const by = (l, f) => l.filter(f).length;
       console.log(`splits: ${by(sp, (l) => l.player)} lines for ${new Set(sp.filter((l) => l.player).map((l) => l.id)).size} scorers (one a direction) and ${by(sp, (l) => !l.player)} teams with recent quarters, halves or clutch time well off their own (${by(sp, (l) => l.dir === "down")} down, ${by(sp, (l) => l.dir === "up")} up; ${["q1", "q2", "q3", "q4", "h1", "h2", "clutch"].map((w) => `${w} ${by(sp, (l) => l.stretch === w)}`).join(", ")}; ${rows.filter((g) => g.qp).length} of ${rows.length} games with every quarter)${last ? "" : "; no last-season file"}; situations: ${by(si, (l) => l.player)} players and ${by(si, (l) => !l.player)} teams (${["home", "b2b", "above", "without"].map((c) => `${c} ${by(si, (l) => l.cut === c)}`).join(", ")})`);
     } catch (e) { prep.errors.push(`splits: ${e.message}`); console.error(`splits not written: ${e.message}`); }
+    // 0.206.0 (the Screwball list, the user's go 12/1): games-over-a-mark leaderboards, last night's counts with a rank, and
+    // home/road streaks with the last time (src/situations/boards.js). Each line's table goes to docs/data/tables.json
+    // (one copy of each table, by id); the line keeps the id (tb) so the page can open it.
+    try {
+      const { leaderLines, lastNightCounts, teamLeaderLines, venueStreaks } = await import("../src/situations/boards.js");
+      const { hashKey } = await import("../src/anticipate/ledger.js");
+      let pastRes = null; try { pastRes = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")); } catch { pastRes = null; }
+      const teamOf = (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t);
+      const tables = {};
+      const withTb = (l) => { if (!l.table) return l; const { table, ...rest } = l; const id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
+      const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes })].map(withTb);
+      const lastB = lastNightCounts({ rows, names: NAMES, teamOf }).map(withTb);
+      prep.lines.push(...tonightB);
+      lastNight = [...lastNight, ...lastB].sort((a, b) => b.score - a.score);
+      fs.writeFileSync(path.join(root, "docs", "data", "tables.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, tables }));
+      console.log(`boards: ${tonightB.length} lines for tonight (leaders, team counts, home/road streaks), ${lastB.length} of last night's counts; ${Object.keys(tables).length} tables`);
+    } catch (e) { prep.errors.push(`boards: ${e.message}`); console.error(`boards not written: ${e.message}`); }
     // 0.190.0 (the user, 11/28: "There are two checkpoints worth considering … GTA 6 was released November 19 … Wizards
     // fired coach Keefe after their loss on November 28. All team and player stats before and after are worth tracking"):
     // the season split at the dates in src/data/checkpoints.json (src/situations/checkpoints.js)
@@ -1292,6 +1309,21 @@ try {
       fs.writeFileSync(path.join(root, "docs", "data", "edges.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, ...E }));
       console.log(`edges: ${E.covered} of ${E.total} games have scoring by type; ${E.table.length} teams ranked; ${E.games.reduce((a, g) => a + g.items.length, 0)} lopsided matchups tonight`);
     } catch (e) { console.error(`edges not written: ${e.message}`); }
+    // 0.206.0 (the user, 12/1): each team's active runs, in points, threes, rebounds, turnovers, free throws and assists,
+    // what it does and what it allows, set against tonight's opponent's (src/situations/collide.js)
+    try {
+      const { collisions } = await import("../src/situations/collide.js");
+      let pastRes = null; try { pastRes = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")); } catch { pastRes = null; }
+      const C = collisions({ rows, tonight, past: pastRes });
+      // the run tables join tables.json (written with the boards); an item keeps the table's id
+      const { hashKey } = await import("../src/anticipate/ledger.js");
+      const tf = path.join(root, "docs", "data", "tables.json");
+      let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* first table today */ }
+      const slimC = (i) => { const { table, runs: _runs, ...rest } = i; if (!table) return rest; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
+      for (const g of m) g.items = [...g.items, ...(C.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).map(slimC)].sort((a, b) => b.score - a.score);
+      fs.writeFileSync(tf, JSON.stringify(T));
+      console.log(`streak vs streak: ${C.games.reduce((a, g) => a + g.items.length, 0)} lines for tonight's games`);
+    } catch (e) { console.error(`streak vs streak not written: ${e.message}`); }
     fs.writeFileSync(path.join(root, "docs", "data", "matchups.json"), JSON.stringify({ generatedAt: out.generatedAt, today, window: history?.seasons || null, games: m.map((g) => ({ ...g, items: [...g.items.slice(0, 12), ...g.items.slice(12).filter((i) => i.series || i.edge)] })) }));   // 0.85.1: the all-time series line is kept even on a game with more than twelve items
     console.log(`matchups: ${m.reduce((a, g) => a + g.items.length, 0)} items for ${m.length} games tonight${history ? "" : " (no results back-fill yet)"}${logs ? "" : " (no player logs back-fill yet)"}`);
     // 0.171.0: every current player's run of wins or losses against each team with him playing (the Streaks page's list)
@@ -1418,6 +1450,10 @@ try {
       console.log(`ledger: ${cand.all.length} lines -> ${ledger.claims.length} claims (${ledger.claims.filter((c) => c.kinds.length > 1).length} found by two detectors); ${ledger.claims.filter((c) => status(c) === "new").length} new, ${ledger.claims.filter((c) => status(c) === "updated").length} updated`);
       const firstRun = !Object.keys(seen).length; // the first build has nothing to compare with: nothing is "new"
       const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, learned: l.learned || 0, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [] });
+      // 0.206.0: a line's table (docs/data/tables.json), found by the words it came with (tonight's copy may carry a tag or
+      // a status in front or behind)
+      const tbSrc = [...(args.prep?.lines || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);
+      const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
       const learned = Object.entries(model.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
       fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, votes: { n: model.n, up: model.up.size, down: model.down.size, learned }, top: b.top.map(slimL), deep: b.deep.map(slimL),
         lastNight: (args.prep?.lastNight || []).slice(0, 6).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text })),
@@ -1427,9 +1463,9 @@ try {
         // 0.147.0: the whole ranked stream for the Spotlight and "Everything else, ranked" (no caps; tonight's lines, last
         // night's lines and the finder's league list in one order).
         stream: [
-          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, status: ledgerFirstRun ? null : l.status || null, from: "tonight" })),
+          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}) })),
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
-          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, rank: Math.round(((l.score ?? 3) + 0.3 + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "last" })),
+          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}), rank: Math.round(((l.score ?? 3) + 0.3 + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "last" })),
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
           ...withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
