@@ -70,7 +70,7 @@ export const COVERAGE = [
   { page: "records", id: "pace", title: "Franchise season records, on pace", gap: true, why: "its lines (the record itself, place 1) go to each game's card only: kind context, kept out of the ranked list" },
   { page: "records", id: "ctx", title: "This season vs his career", gap: true, why: "its lines go to each game's card only (kind context); prep's season-vs-career lines cover part of it (season, own, already)" },
   { page: "records", id: "stt", title: "Season totals vs his best season", feeds: ["seasontotal"] },
-  { page: "records", id: "titles", title: "Stat title races, in history", gap: true, why: "not read for lines" },
+  { page: "records", id: "titles", title: "Stat title races, in history", feeds: ["title"], when: "until March 1 only on a night two races' leaders (or a leader and his runner-up) meet; then every leader on his nights (0.208.2, the user's call)" },
   { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark"], gap: true, why: "a team's quarter marks reach the list the morning after (qmark); a player's best quarter or half doesn't (NBA Live's bridge has it live)" },
   { page: "records", id: "leadt", title: "Leads lost and comebacks (15+)", feeds: ["led10", "late15", "blown10", "back10"] },
   { page: "records", id: "cupst", title: "NBA Cup all-time standings", feeds: ["cup"], when: "on Cup nights" },

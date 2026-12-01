@@ -7375,7 +7375,7 @@ await bridgeChecks(ok, root);
   }
   const names = { p1: "Pat One", p2: "Pat Two", p3: "P3", p4: "P4", p5: "P5", p6: "P6", q1: "Q One" };
   const z = C.zeroRunLines({ rows, names, careers: {} });
-  ok(z.length > 0 && z.every((l) => l.zero === true), "zero runs (0.207.0): every zero-run line carries the zero mark the briefing weighs", String(z.length));
+  ok(z.length > 0 && z.every((l) => l.zero && typeof l.zero.stat === "string" && l.zero.chance > 0), "zero runs (0.207.0; 0.208.2 with its stat and chance): every zero-run line carries the zero mark the briefing weighs", String(z.length));
   ok(z.some((l) => l.player === "Pat One" && /hasn't attempted a free throw in 8 straight games \(272 minutes\)$/.test(l.text)) && z.some((l) => l.player === "Pat Two" && /hasn't committed a turnover in 8 straight/.test(l.text)) && !z.some((l) => l.player === "Q One"),
     "zero runs (0.199.0; the user, 11/30: \"I don't want to fix any of these to one number or one player\"): judged against his own rate before the run, no turnovers as the good side, and no line without a basis (no season outside the run, no career)", JSON.stringify(z));
   const u = C.usageOf([{ fga: 16, fta: 6, tov: 2, min: 34, teamMin: 240, tbox: [26, 55, 8, 25, 10, 14, 10, 30, 18, 5, 4, 10, 15] }]);
@@ -7428,7 +7428,7 @@ await bridgeChecks(ok, root);
   const O = stretchOddities([reg("dg", "Draymond Green", 77.6, 0, 560, 160), reg("sh", "Short Minutes", 6, 0, 560, 160), ...others], "q4");
   ok(O.some((o) => o.id === "dg" && /^Draymond Green has no points in 77\.6 4th-quarter minutes this season/.test(o.text)) && !O.some((o) => o.id === "sh" && o.stat === "pts"),
     "the Clutch page (0.200.0; the user, 11/30: \"there has to be a weight formula for actual rotation players\"): no points in 77.6 minutes stands out against his own rate; no points in 6 doesn't", JSON.stringify(O.map((o) => o.text)));
-  ok(O.find((o) => o.id === "dg")?.zero === true && O.filter((o) => !o.zero).every((o) => !/ has no |\b0-\d/.test(o.text)), "stretch oddities (0.207.0): Draymond Green's no points carries the zero mark; a line with some of the stat doesn't", JSON.stringify(O.map((o) => [o.id, o.stat, !!o.zero])));
+  ok(O.find((o) => o.id === "dg")?.zero?.stat === "pts" && O.find((o) => o.id === "dg")?.zero?.chance > 0 && O.filter((o) => !o.zero).every((o) => !/ has no |\b0-\d/.test(o.text)), "stretch oddities (0.207.0): Draymond Green's no points carries the zero mark; a line with some of the stat doesn't", JSON.stringify(O.map((o) => [o.id, o.stat, !!o.zero])));
   // debuts: a rotation player whose return matters
   const C = await import("../src/situations/checkpoints.js");
   const prow = (min, pts) => [0, 1, min, pts, 5, 10, 1, 3, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 0];
@@ -7696,18 +7696,28 @@ await bridgeChecks(ok, root);
   const star = B.whoWeight({ player: "x", kind: "split" }, 1), bench = B.whoWeight({ player: "y", kind: "split" }, 0.25), vs = B.whoWeight({ player: "z", kind: "vsopp" }, 0.94);
   ok(star - bench > 1.6 && vs > B.whoWeight({ player: "z", kind: "history" }, 0.94), "briefing (0.205.0; \"star outliers matter more than bench player outliers\"): a star's outlier line ranks well above a reserve's, and a line about tonight's matchup gets more", JSON.stringify([star, bench, vs]));
   // 0.207.0 (the user, 12/1: "yes to star with zero"): a line marked zero by its detector climbs with the name, not for a reserve
-  const zl = (prom, zero) => B.whoWeight({ player: "x", kind: "split", ...(zero ? { zero: true } : {}) }, prom);
+  const zl = (prom, zero) => B.whoWeight({ player: "x", kind: "split", ...(zero ? { zero: { stat: "pts" } } : {}) }, prom);
   ok(zl(0.78, true) - zl(0.78, false) > 1 && zl(0.92, true) - zl(0.92, false) > zl(0.78, true) - zl(0.78, false) && zl(0.4, true) === zl(0.4, false) && zl(0.5, true) === zl(0.5, false)
-    && B.zeroWeight({ zero: true }, 1) === 0 && B.zeroWeight({ player: "x" }, 1) === 0,
+    && B.zeroWeight({ zero: { stat: "pts" } }, 1) === 0 && B.zeroWeight({ player: "x" }, 1) === 0,
     "briefing (0.207.0; \"yes to star with zero\"): a zero line gains more the bigger the name (Draymond Green at 0.78 over a point), nothing at 0.5 or below, nothing for a team line or a line not marked zero", JSON.stringify([zl(0.78, true), zl(0.78, false), zl(0.4, true)]));
   {
-    const rk = B.briefing({ all: [{ kind: "split", team: "GSW", player: "Draymond Green", key: "z1", text: "Draymond Green has no points in 77.6 4th-quarter minutes", score: 3.9, zero: true },
+    const rk = B.briefing({ all: [{ kind: "split", team: "GSW", player: "Draymond Green", key: "z1", text: "Draymond Green has no points in 77.6 4th-quarter minutes", score: 3.9, zero: { stat: "pts", chance: 1e-7 } },
       { kind: "split", team: "GSW", player: "Draymond Green", key: "z2", text: "Draymond Green in the 3rd quarter of his last 5 games", score: 3.9 }], games: [{ away: "UTA", home: "GSW" }], stars: { "Draymond Green": 0.78 }, today: "2026-12-01" }).ranked;
     ok(rk[0].key === "z1" && rk[0].rank - rk[1].rank > 1, "briefing (0.207.0): the same score, one line his zero: the zero ranks over a point higher for a 0.78 name", JSON.stringify(rk.map((l) => [l.key, l.rank])));
   }
-  ok(["src/situations/stretchodd.js", "src/records/nightfeats.js", "src/situations/concepts.js", "src/anticipate/zeros.js", "src/situations/absences.js"].every((f) => /zero: true/.test(fs.readFileSync(path.join(root, f), "utf8")))
-    && /\.\.\.\(l\.zero \? \{ zero: true \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /\.\.\.\(o\.zero \? \{ zero: true \} : \{\}\)/.test(fs.readFileSync(path.join(root, "scripts/situations.js"), "utf8")),
-    "briefing (0.207.0): every detector that writes a none-of-something line marks it zero (stretches, scoreless runs, zero runs, first career zeros, a return with no points, miss runs and droughts), and tonight's notes and the stretch lines carry the mark through");
+  ok(["src/situations/stretchodd.js", "src/records/nightfeats.js", "src/situations/concepts.js", "src/anticipate/zeros.js", "src/situations/absences.js", "src/anticipate/tonight.js"].every((f) => /zero: \{ stat: /.test(fs.readFileSync(path.join(root, f), "utf8")))
+    && /\.\.\.\(l\.zero \? \{ zero: l\.zero \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /\.\.\.\(o\.zero \? \{ zero: o\.zero \} : \{\}\)/.test(fs.readFileSync(path.join(root, "scripts/situations.js"), "utf8")),
+    "briefing (0.207.0; 0.208.2 with the stat): every detector that writes a none-of-something line marks it with its stat (stretches, scoreless runs, zero runs, first career zeros, a return with no points, miss runs and droughts), and tonight's notes and the stretch lines carry the mark through");
+  // 0.208.2 (the user: "they are different metrics"; "Marcus Smart's history of free throw attempts does make this an isolated incident")
+  ok(B.zeroWeight({ player: "x", zero: { stat: "pts", chance: 0.00027 } }, 0.78) > 1 && B.zeroWeight({ player: "x", zero: { stat: "fta", chance: 0.00097 } }, 0.78) < 0.4
+    && B.zeroWeight({ player: "x", zero: { stat: "pts", chance: 0.005 } }, 0.78) < B.zeroWeight({ player: "x", zero: { stat: "pts", chance: 0.00027 } }, 0.78) / 2 && B.zeroWeight({ player: "x", zero: { stat: "pts", chance: 0.05 } }, 1) === 0,
+    "briefing (0.208.2): a zero's push depends on the stat (Draymond Green's points, 1 in 3,700, over a point; Marcus Smart's free-throw attempts under 0.4) and on how rare it is for him (1 in 100 or commoner adds nothing, 1 in 1,000 the full amount)",
+    JSON.stringify([B.zeroWeight({ player: "x", zero: { stat: "pts", chance: 0.00027 } }, 0.78), B.zeroWeight({ player: "x", zero: { stat: "fta", chance: 0.00097 } }, 0.78)]));
+  {
+    const G = await import("../src/situations/gaps.js");
+    ok(G.revWeight("pts", 5, 5) > G.revWeight("fg3", 15, 2) && G.revWeight("fg3", 15, 2) > G.revWeight("fg3", 5, 2) && G.revWeight("ast", 5, 4) < G.revWeight("pts", 5, 4),
+      "reversals (0.208.2; \"longer timeframes garner more importance\", the Grizzlies' scoring \"interesting\"): scoring over threes over assists, and a longer pair of runs over a shorter", JSON.stringify([G.revWeight("pts", 5, 5), G.revWeight("fg3", 15, 2), G.revWeight("fg3", 5, 2), G.revWeight("ast", 5, 4)]));
+  }
   // 0.208.0 (the handoff of 12/1: every table reaches tonight's list or says why not): the coverage list
   {
     const CV = await import("../src/anticipate/coverage.js");
@@ -7726,6 +7736,22 @@ await bridgeChecks(ok, root);
       "coverage (0.208.0): a table's count is its lines on the ranked list (its keys, narrowed by its words where a key is shared) and the best place among them", JSON.stringify(cs.filter((c) => c.lines).map((c) => [c.page, c.id, c.lines, c.best])));
     const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
     ok(/const C = coverage\(stream\)/.test(sj) && /"coverage\.json"/.test(sj) && /\n {8}stream,\n/.test(sj), "coverage (0.208.0): the build counts the same ranked stream briefing.json publishes and writes docs/data/coverage.json");
+  }
+  // 0.208.2 (the user, 12/1: "i like the stat title race because they are playing each other tonight. but on the whole, you can save those for closer to the end of the season")
+  {
+    const TN = await import("../src/anticipate/tonight.js");
+    const row = (name, team, perGame, note) => ({ name, team, gp: 19, perGame, titles: 0, teamLast: { season: "1953-54" }, note });
+    const titles = [{ stat: "reb", label: "rebounding", rows: [row("Karl-Anthony Towns", "NYK", 13.3, "would be his first rebounding title"), row("Domantas Sabonis", "SAC", 13.3, "x"), row("Giannis Antetokounmpo", "MIA", 13.1, "y")] },
+      { stat: "ast", label: "assists", rows: [row("Josh Giddey", "CHI", 9.2, "would be his first assists title"), row("Nikola Jokić", "DEN", 8.8, "z")] },
+      { stat: "stl", label: "steals", rows: [row("Dyson Daniels", "ATL", 3, "would be his 2nd steals title"), row("Bam Adebayo", "MIA", 2.0, "w")] },
+      { stat: "blk", label: "blocks", rows: [row("Victor Wembanyama", "SAS", 3.9, "v"), row("Myles Turner", "MIL", 2.3, "u")] }];
+    const watch = (today) => ({ today, games: [{ homeTri: "CHI", awayTri: "NYK" }, { homeTri: "MIA", awayTri: "ATL" }, { homeTri: "SAS", awayTri: "UTA" }] });
+    const tl = (today) => TN.tonightCandidates({ watch: watch(today), records: { today, titles }, trends: {}, leaders: {} }).all.filter((l) => l.kind === "title");
+    const now = tl("2026-12-01"), late = tl("2027-03-02");
+    const towns = now.find((l) => l.player === "Karl-Anthony Towns");
+    ok(now.map((l) => l.player).sort().join() === "Dyson Daniels,Josh Giddey,Karl-Anthony Towns" && /tied for 1st in rebounding with Domantas Sabonis/.test(towns?.text || "") && /faces Josh Giddey, 1st in assists/.test(towns?.text || "")
+      && /faces Bam Adebayo, 2nd/.test(now.find((l) => l.player === "Dyson Daniels")?.text || "") && late.map((l) => l.player).sort().join() === "Dyson Daniels,Josh Giddey,Karl-Anthony Towns,Victor Wembanyama",
+      "title races (0.208.2): a leader's line before March only when his team meets another race's leader or his own runner-up (Wembanyama's Spurs vs Utah: none); from March 1, every leader on his nights", JSON.stringify({ now: now.map((l) => l.text), late: late.map((l) => l.player) }));
   }
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });

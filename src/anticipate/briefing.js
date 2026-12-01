@@ -46,11 +46,21 @@ const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
  * none, a scoreless run, a miss run or drought, a first career game without, a return with no points) gets
  * WHO.zero × (prominence − 0.5) / 0.5: the full amount for the biggest names, nothing for a player at 0.5 or below, so a
  * reserve's zero (his normal) doesn't climb.
+ *
+ * 0.208.2 (the user, 12/1, of Marcus Smart's "hasn't attempted a free throw in 5 straight games" rising to 10th beside
+ * Draymond Green's 4th-quarter zero: "they are different metrics"; "name recognition, stat, outlier, and comparison to
+ * league average/other teams/other players/past performance are responsible for importance"; "Marcus Smart's history of
+ * free throw attempts does make this an isolated incident"): the push is also scaled by the stat (ZERO_STAT: points
+ * count fully, a made field goal or three, a rebound or an assist less, an attempt, a steal or a block least) and by how
+ * unusual the zero is against his own past, where the detector measured it (`zero.chance`: 1 in 100 or commoner adds
+ * nothing, 1 in 1,000 or rarer the full amount: the 4th-quarter oddities' own bar). The detector gives `zero: { stat, chance }`.
  */
+export const ZERO_STAT = { pts: 1, fgm: 0.8, fg3m: 0.6, reb: 0.6, ast: 0.6, ftm: 0.4, fta: 0.3, fga: 0.3, fg3a: 0.3, stl: 0.3, blk: 0.3, tov: 0.2 };
+const zeroRare = (chance) => (chance == null ? 1 : Math.max(0, Math.min(1, -Math.log10(Math.max(chance, 1e-12)) - 2)));
 export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5, zero: 2.0 };
 export const TEAM_TONIGHT = 0.8;
 const OUTLIER_KINDS = new Set(["shift", "split", "sit", "pstreak", "slump", "form", "checkpoint", "fourth", "luck", "zero", "zeros"]);
-export const zeroWeight = (l, prom) => (l.zero && l.player ? WHO.zero * Math.max(0, prom - 0.5) / 0.5 : 0);
+export const zeroWeight = (l, prom) => (l.zero && l.player ? WHO.zero * (Math.max(0, prom - 0.5) / 0.5) * (ZERO_STAT[l.zero.stat] ?? 1) * zeroRare(l.zero.chance) : 0);
 export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.kind === "vsopp" || l.kind === "matchup" || l.kind === "collide" ? WHO.tonight : 0) + zeroWeight(l, prom);
 const strip = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\d.,%]+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 export const lineKey = (l) => l.key || `${l.kind}|${l.team}|${l.player || ""}|${strip(l.text).slice(0, 90)}`;

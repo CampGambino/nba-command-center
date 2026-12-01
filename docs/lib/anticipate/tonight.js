@@ -475,7 +475,7 @@ function shotLines(flow, teams, today, stars = null) {
     // matter "especially for the top players"). With prominence known (prep stats, 0-1), a miss run or drought counts
     // more for a bigger name, and a player who barely shoots needs a longer one (SHOTS.minor).
     const prom = stars ? stars[p.name] ?? 0 : null, minor = prom != null && prom < SHOTS.minorProm;
-    const line = (score, text, key) => out.push({ team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}`, ...(/Miss|dry/.test(key) ? { zero: true } : {}) });   // 0.207.0: a miss run or drought is a zero (briefing.js WHO.zero)
+    const line = (score, text, key) => out.push({ team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}`, ...(/Miss|dry/.test(key) ? { zero: { stat: key === "fg3Miss" ? "fg3m" : key === "dryFt" ? "fta" : "fgm" } } : {}) });   // 0.207.0: a miss run or drought is a zero (briefing.js WHO.zero); 0.208.2: which stat
     for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5, `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}`, k);
     // 0.81 (the user, 11/16: a time limit "disregards players who are injured for weeks at a time between games"):
     // the run counts attempts, and it is a line when it fits in SHOTS.fg3Games of his own games or fewer, however
@@ -721,7 +721,7 @@ function prepStoryLines(prep, teams, games, today) {
   const opp = new Map();
   for (const g of games) { opp.set(g.away, g.home); opp.set(g.home, g.away); }
   return prep.lines.filter((l) => PREP_KINDS.has(l.kind) && teams.has(l.team) && (l.kind !== "vsopp" || opp.get(l.team) === l.opp))
-    .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: true } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}) }));
+    .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: l.zero } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}) }));
 }
 /** 0.164.0: one run, said once. A line that he has had it in each of his last N games against tonight's opponent goes
  *  when a matchup line says the same run for the same player at least as long ("…a double-double in 23 straight games
@@ -786,6 +786,41 @@ export function notesStretch(text) {
  * worth noting in the watch list the next time they have a home NBA Cup game"). From records.json cup.standings
  * (the Cup guide's all-time records plus this season's games) and cup.tonight.
  */
+/**
+ * Stat title races (0.208.2; the user, 12/1, of Karl-Anthony Towns (1st in rebounding) and Josh Giddey (1st in assists) on a
+ * night the Knicks play the Bulls: "i like the stat title race because they are playing each other tonight. but on the
+ * whole, you can save those for closer to the end of the season"). From the records page's races (records.json `titles`,
+ * src/records/titles.js): a race's leader (a tie for 1st included) gets a line on a night his team plays the team of
+ * another race's leader or of his own race's runner-up; from TITLE.lateMonth/TITLE.lateDay of the season's second year,
+ * every leader on his team's nights.
+ */
+export const TITLE = { lateMonth: 3, lateDay: 1 };
+function titleLines(records, watch, teams, today) {
+  const R = records?.titles;
+  if (!Array.isArray(R) || !R.length || (records.today && today && records.today !== today)) return [];
+  const opp = new Map();
+  for (const g of watch?.games || []) { opp.set(g.homeTri, g.awayTri); opp.set(g.awayTri, g.homeTri); }
+  const y = +String(today || "").slice(0, 4), m = +String(today || "").slice(5, 7);
+  const late = !!today && today >= `${m >= 8 ? y + 1 : y}-${String(TITLE.lateMonth).padStart(2, "0")}-${String(TITLE.lateDay).padStart(2, "0")}`;
+  const first = (t) => (t.rows || []).filter((r) => t.rows[0] && r.perGame === t.rows[0].perGame);
+  const leaders = R.flatMap((t) => first(t).map((r) => ({ t, r })));
+  const out = [];
+  for (const { t, r } of leaders) {
+    if (!teams.has(r.team) || !opp.has(r.team)) continue;
+    const vs = opp.get(r.team);
+    const met = leaders.filter((x) => x.r.team === vs && x.r.name !== r.name);
+    const ru = t.rows[first(t).length], second = ru && ru.team === vs ? [ru] : [];   // his own race's runner-up, on tonight's opponent
+    if (!late && !met.length && !second.length) continue;
+    const ties = first(t).filter((x) => x !== r);
+    const where = ties.length ? `tied for 1st in ${t.label} with ${ties.map((x) => x.name).join(" and ")}` : `1st in ${t.label}`;
+    const faces = met.length ? ` Tonight he faces ${met.map((x) => `${x.r.name}, 1st in ${x.t.label}`).join(" and ")}.` : second.length ? ` Tonight he faces ${second[0].name}, 2nd (${second[0].perGame}).` : "";
+    const firstTitle = r.titles === 0, old = r.teamLast?.season && y - +r.teamLast.season.slice(0, 4) >= 20;
+    out.push({ kind: "title", team: r.team, player: r.name, key: `title|${t.stat}|${r.name}`,
+      score: Math.round((3.3 + (firstTitle ? 0.2 : 0) + (old ? 0.3 : 0) + (met.length || second.length ? 0.3 : 0) + (late ? 0.4 : 0)) * 100) / 100,
+      text: `${r.name} is ${where} (${r.perGame} a game, ${r.gp} games): it ${r.note}.${faces}` });
+  }
+  return out;
+}
 function cupLines(records, teams, today) {
   const C = records?.cup;
   if (!C || !Array.isArray(C.standings) || !Array.isArray(C.tonight) || !C.tonight.length || (records.today && today && records.today !== today)) return [];
@@ -833,7 +868,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const hist = historyLines(facts, teams, watch.today).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))));
-  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams), ...contextLines(records, teams, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams), ...contextLines(records, teams, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
   const others = withoutSameStretch(withoutSaidRuns(others0))
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;

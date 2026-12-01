@@ -94,7 +94,7 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {} }
       const score = 2.8 + Math.min(1.2, (lg10(p) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0);
       if (!best || score > best.score) best = { score, text: `${name} ${say(n, m)}${i < 0 ? ", every game he has played this season" : ""}`, k, p, whole: i < 0, cols: { stat: k, good, games: n, minutes: m, per36: r1(rate * 36), whole: i < 0 } };
     }
-    if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, zero: true, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)), cols: best.cols }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
+    if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, zero: { stat: best.k, chance: Number(best.p.toPrecision(2)) }, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)), cols: best.cols }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
   }
   // the season zero: the most minutes without one, among the league's big-minute players
   for (const [k] of ZERO_STATS) {
@@ -103,7 +103,7 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {} }
     if (!top || wholeRun.has(`${top[0]}|${k}`)) continue;
     const id = top[0], m = Math.round(totalMin[id]), next = none[1], c = careers[id];
     if (!(c?.min >= ZERO.careerMin) || Math.exp(-(c[k] / c.min) * m) > ZERO.p) continue;   // his career rate makes none this unlikely
-    out.push({ kind: "pstreak", team: top[1][top[1].length - 1].team, player: names[id], key: `zeroseason|${id}|${k}`, zero: true, score: r2(3.0 + Math.min(0.8, (lg10(Math.exp(-(c[k] / c.min) * m)) - 2) * 0.3) + 0.5 * (stars[names[id]] ?? 0)),
+    out.push({ kind: "pstreak", team: top[1][top[1].length - 1].team, player: names[id], key: `zeroseason|${id}|${k}`, zero: { stat: k, chance: Number(Math.exp(-(c[k] / c.min) * m).toPrecision(2)) }, score: r2(3.0 + Math.min(0.8, (lg10(Math.exp(-(c[k] / c.min) * m)) - 2) * 0.3) + 0.5 * (stars[names[id]] ?? 0)),
       cols: { stat: k, games: top[1].length, minutes: m, per36: r1((c[k] / c.min) * 36), whole: true, season: true, next: next ? names[next[0]] || next[0] : null, nextMin: next ? Math.round(totalMin[next[0]]) : null },
       text: `${names[id]} has no ${SEASON_ZERO[k]} in ${fmt(m)} minutes this season (${minRank[id] <= 30 ? `${ord(minRank[id])} in the league in minutes` : `${pl(top[1].length, "game")}`}), the most minutes without one${next ? ` (next: ${names[next[0]] || next[0]}, ${fmt(Math.round(totalMin[next[0]]))})` : ""}` });
   }

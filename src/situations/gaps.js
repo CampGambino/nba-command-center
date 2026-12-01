@@ -162,6 +162,17 @@ export function networkRecord({ national, today } = {}) {
  * Each team's strongest (by how unlikely both runs were) in each family, the best GAP.perTeam of those.
  */
 export const REV = { runMin: 4, runOdds: 20, flipOdds: 4, perTeam: 2, flipMax: 5 };   // flipMax: a turn longer than that is a new normal, not a turn
+/**
+ * 0.208.2 (the user, 12/1, of the reversals at #199-#512: "That grizzlies one is interesting about the scoring and not scoring.
+ * I think longer timeframes garner more importance. so name recognition, stat, outlier, and comparison to league
+ * average/other teams/other players/past performance are responsible for importance"): besides how unlikely both runs were
+ * league-wide (the outlier), a reversal weighs more for what it is about (REV_FAM: scoring, points allowed and winning
+ * most; a 25-40-point scorer next; threes; the rest least) and for how long it has gone (both runs together past 6 games,
+ * REV_LEN.span a game up to REV_LEN.spanMax; the new run past its first 2 games, REV_LEN.flip a game).
+ */
+export const REV_FAM = { pts: 0.6, opp: 0.6, win: 0.6, big: 0.5, bigl: 0.5, scorer: 0.4, oscorer: 0.4, fg3: 0.3, ofg3: 0.3, reb: 0.15, oreb: 0.15, ast: 0.15, tov: 0.15, otov: 0.15, fta: 0.15, ofta: 0.15 };
+export const REV_LEN = { span: 0.04, spanMax: 0.6, flip: 0.1 };
+export const revWeight = (fam, d, k) => (REV_FAM[fam] ?? 0.15) + Math.min(REV_LEN.spanMax, Math.max(0, d + k - 6) * REV_LEN.span) + Math.max(0, k - 2) * REV_LEN.flip;
 function revEvents() {
   const ev = [];
   const marks = (from, to, step) => { const out = []; for (let m = from; m <= to; m += step) out.push(m); return out; };
@@ -219,7 +230,7 @@ export function reversals({ rows, slate = [] } = {}) {
       const text = e.fam === "win" ? `The ${nick(t)} ${now ? "lost" : "won"} ${d} straight, then ${now ? "won" : "lost"} their last ${k}`
         : `The ${nick(t)} ${was} in ${d} straight games, then ${is} in each of their last ${k}`;
       out.push({ kind: "turn", team: t, player: null, key: `rev|${t}|${e.fam}|${e.m}|${now ? 1 : 0}`, text,
-        score: Math.round((2.8 + Math.min(1, (sc - Math.log10(REV.runOdds * REV.flipOdds)) / 3)) * 100) / 100 });
+        score: Math.round((2.8 + Math.min(1, (sc - Math.log10(REV.runOdds * REV.flipOdds)) / 3) + revWeight(e.fam, d, k)) * 100) / 100 });
     }
   }
   return out;

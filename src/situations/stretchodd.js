@@ -43,7 +43,7 @@ export function stretchOddities(players = [], mode = "q4") {
       const xu = Math.round(x / u), mu_ = mu / u, low = poisLE(xu, mu_), high = xu > 0 ? 1 - poisLE(xu - 1, mu_) : 1, chance = Math.min(low, high);
       if (chance > ODD.p) continue;
       const what = x === 0 ? `no ${w}` : `${x} ${x === 1 ? one(w) : w}`, fg = k === "pts" ? `, ${p.fgm}-${p.fga} FG` : "";
-      out.push({ id: p.id, name: p.name, team: p.team, stat: k, chance, ...(x === 0 ? { zero: true } : {}), short: `${what} in ${m} ${where} minutes (${p.gp} games${fg}); at his rate ${rest}, about ${Math.round(mu)}`,
+      out.push({ id: p.id, name: p.name, team: p.team, stat: k, chance, ...(x === 0 ? { zero: { stat: k, chance } } : {}), short: `${what} in ${m} ${where} minutes (${p.gp} games${fg}); at his rate ${rest}, about ${Math.round(mu)}`,
         text: `${p.name} has ${what} in ${m} ${where} minutes this season (${p.gp} games${fg}); at his rate ${rest}, about ${Math.round(mu)}` });
     }
     for (const [mk, ak, w] of RATE) {
@@ -52,7 +52,7 @@ export function stretchOddities(players = [], mode = "q4") {
       if (!(r > 0 && r < 1)) continue;
       const low = binLE(p[mk], p[ak], r), high = p[mk] > 0 ? 1 - binLE(p[mk] - 1, p[ak], r) : 1, chance = Math.min(low, high);
       if (chance > ODD.p) continue;
-      out.push({ id: p.id, name: p.name, team: p.team, stat: mk, chance, ...(p[mk] === 0 ? { zero: true } : {}), short: `${p[mk]}-${p[ak]} ${w} in ${inS} (${p1(p[mk] / p[ak])}%); ${p1(r)}% ${rest}`,
+      out.push({ id: p.id, name: p.name, team: p.team, stat: mk, chance, ...(p[mk] === 0 ? { zero: { stat: mk, chance } } : {}), short: `${p[mk]}-${p[ak]} ${w} in ${inS} (${p1(p[mk] / p[ak])}%); ${p1(r)}% ${rest}`,
         text: `${p.name} is ${p[mk]}-${p[ak]} ${w} in ${inS} this season (${p1(p[mk] / p[ak])}%); ${p1(r)}% ${rest}` });
     }
   }
