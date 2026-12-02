@@ -967,6 +967,25 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
 // detector nor one star fills the card (ranked that way, Giannis Antetokounmpo had 6 of the 8 Hawks-Heat lines on 12/1, Luka
 // Dončić 6 of the Lakers-Grizzlies 8 on 11/29). The per-kind table this replaces (1 or 2 of each of 40 kinds) was mine.
 // (the user, 12/1: "3 is fine. it might need to be loosened on nights with less than 4 games"): 4 about one player then.
+/**
+ * 0.208.13: a line about a chase into the all-time top 5 that one big stretch can finish: the notes' "Klay Thompson … just
+ * eight three-point field goals made short from tying Ray Allen (2,973) for third place on the NBA's all-time …" or our
+ * "Thompson: 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time". Within CHASE5 of the stat (about two big
+ * games: 20 threes, 90 points …); Kevin Durant's "needs 658 points to pass Kobe Bryant for 4th" is weeks away and ranks
+ * like any other line.
+ */
+export const CHASE5 = { fg3m: 20, pts: 90, reb: 40, ast: 30, stl: 12, blk: 14 };
+const NUMW5 = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+export function topChase(l) {
+  const t = String(l?.text || "");
+  if (!/\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth)(?: place)?\b[^.·]{0,40}?\b(?:all-time|in NBA history)/i.test(t)) return false;
+  if (/franchise|team history|in [A-Z][a-z]+ history/.test(t)) return false;
+  const m = t.match(/\b(\d{1,3}|[a-z]+)\s+(three-point field goals?(?: made)?|3-pointers?|threes?|points?|rebounds?|assists?|steals?|blocks?)\b[^.]{0,40}?\b(?:from|short|away|to pass|to tie|shy)/i);
+  if (!m) return false;
+  const n = /^\d+$/.test(m[1]) ? +m[1] : NUMW5[m[1].toLowerCase()];
+  const stat = /three|3-point/i.test(m[2]) ? "fg3m" : /point/i.test(m[2]) ? "pts" : /rebound/i.test(m[2]) ? "reb" : /assist/i.test(m[2]) ? "ast" : /steal/i.test(m[2]) ? "stl" : "blk";
+  return !!n && n <= CHASE5[stat];
+}
 export const CARD_CAP = { kind: 3, player: 3, smallNight: 4, playerSmallNight: 4 };
 const KEEP_KINDS = ["club", "tv", "awards", "title"];   // 0.208.3: a title race on the night its leaders meet (the user, 12/1: "i like the stat title race because they are playing each other tonight")
 export function tonightStorylines(args) {
@@ -981,7 +1000,8 @@ export function tonightStorylines(args) {
   const perPlayer = games.length < CARD_CAP.smallNight ? CARD_CAP.playerSmallNight : CARD_CAP.player;
   return games.map((g) => {
     const n = {}, np = {};
-    const ranked = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => R.get(b) - R.get(a))
+    const pool = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => R.get(b) - R.get(a));
+    const ranked = pool
       .filter((l) => {
         if ((n[l.kind] || 0) >= CARD_CAP.kind || (l.player && (np[l.player] || 0) >= perPlayer)) return false;
         n[l.kind] = (n[l.kind] || 0) + 1; if (l.player) np[l.player] = (np[l.player] || 0) + 1;
@@ -990,20 +1010,18 @@ export function tonightStorylines(args) {
     // The user asked for these on the Watch List: the best of each keeps a place even on a crowded night, taking the place
     // of the lowest line that isn't one of them (0.144.0: award eligibility, the user's countdown, joins club and TV).
     const lines = ranked.slice(0, maxLines);
-    // 0.208.10: each team's best absence line tonight keeps its place, as when the cards ranked by the detectors' scores (an
-    // injury line's own score put it near the top; the home page's rank, which weighs who it is about, put Josh Hart's "OUT …
-    // NYK 3-1 without him" 9th in the Knicks-Bulls card, the line 0.208.4 kept from being given up). Every absence kept
-    // made 18 absence lines on 12/1's eight cards (7 before), so one a team.
-    for (const a of [g.away, g.home].map((t) => ranked.find((l) => l.kind === "injury" && l.team === t)).filter((l) => l && !lines.includes(l))) {
-      let i = lines.length - 1; while (i >= 0 && (KEEP_KINDS.includes(lines[i].kind) || lines[i].kind === "injury")) i--;
-      if (i >= 0 && lines.length >= maxLines) lines[i] = a; else if (lines.length < maxLines) lines.push(a);
-    }
-    for (const k of KEEP_KINDS) {
-      const best = ranked.find((l) => l.kind === k);
+    // 0.208.13 (the user, 12/2, "proceed", after a five-night replay: the absence kept for each team held card places for
+    // long absences and fringe players (Curry "after missing 7 straight", Mo Bamba) while better lines sat out, and the user
+    // 12/1: "I don't think a role player out ranks a player making 9 threes in a row"): absences compete by rank like every
+    // other line (a star's ranks high on its own: Wembanyama's #3 on 11/30), and a kept line may take an absence's place.
+    // A chase into the all-time top 5 (CHASE5) keeps a place, as club, TV, award and title lines do: Klay Thompson's of Ray
+    // Allen left the Heat's card on 11/25, 11/27 and 11/29 (the user, 12/1: "for milestones like this one, i should be
+    // notified earlier").
+    const kept = (l) => KEEP_KINDS.includes(l.kind) || topChase(l);
+    // picked before the caps (the Heat's three notes lines on 11/29 had taken the kind's places, Klay's chase a fourth)
+    for (const best of [pool.find(topChase), ...KEEP_KINDS.map((k) => pool.find((l) => l.kind === k))]) {
       if (!best || lines.includes(best) || !lines.length) continue;
-      // 0.208.4 (the audit of 0.208.3: the title race took the place of "Josh Hart OUT … NYK 3-1 without him" in the Knicks-Bulls
-      // card): an absence tonight isn't the line given up either
-      let i = lines.length - 1; while (i >= 0 && (KEEP_KINDS.includes(lines[i].kind) || lines[i].kind === "injury")) i--;
+      let i = lines.length - 1; while (i >= 0 && kept(lines[i])) i--;
       if (i >= 0) lines[i] = best;
     }
     return { ...g, lines };

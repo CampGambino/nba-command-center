@@ -7772,8 +7772,9 @@ await bridgeChecks(ok, root);
     const miss = kinds.filter((k) => !has(KI, k, (x) => `\\b${x}: \\[`) || (k !== "find" && !has(GR, k, (x) => `"${x}"`)) || !has(WO, k, (x) => `\\b${x}: "`) || !has(PK, k, (x) => `\\b${x}: "`));
     ok(kinds.length > 20 && !miss.length, "pages (0.208.3): every kind on today's ranked list has an icon and link, a group and a word on the front page, and a word on the player hub", JSON.stringify({ kinds: kinds.length, miss }));
   }
-  ok(/const KEEP_KINDS = \["club", "tv", "awards", "title"\]/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /KEEP_KINDS\.includes\(lines\[i\]\.kind\) \|\| lines\[i\]\.kind === "injury"/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")),
-    "game cards (0.208.3, 0.208.4): a title race keeps a place in its game's card, and the line it (or the club, TV or award line) takes the place of is never an absence tonight (Josh Hart's, 12/1)");
+  // 0.208.13 (the user, 12/2, "proceed"): absences compete by rank, so a kept line may take an absence's place (0.208.4's rule is gone)
+  ok(/const KEEP_KINDS = \["club", "tv", "awards", "title"\]/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /const kept = \(l\) => KEEP_KINDS\.includes\(l\.kind\) \|\| topChase\(l\);/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")),
+    "game cards (0.208.3; 0.208.13): a title race, and a chase into the all-time top 5, keep a place in their game's card");
   // 0.208.5 (the user, 12/1: "most pace stuff should wait until close to end of season unless it's a big name or the pace is significantly better than the previous mark")
   {
     const TN = await import("../src/anticipate/tonight.js");
@@ -7867,10 +7868,18 @@ await bridgeChecks(ok, root);
       const stars = { "Giannis Antetokounmpo": 1.0, "Kyle Kuzma": 0.35, "Dyson Daniels": 0.5 };
       const card = TN.tonightStorylines({ candidates: { games: [g], all }, prep: { stars }, maxLines: 8 })[0].lines.map((l) => l.text);
       const viaRank = TN.tonightStorylines({ candidates: { games: [g], all }, rankOf: (l) => (l.text === "D1" ? 99 : 0), maxLines: 8 })[0].lines.map((l) => l.text);
-      const crowd = [...Array.from({ length: 8 }, (_, k) => L0({ player: "Star " + k, kind: ["split", "sit", "shift", "streak", "history", "luck", "feat", "matchup"][k], text: "S" + k, score: 5 })),
+      const crowd = [...Array.from({ length: 8 }, (_, k) => L0({ player: "Star " + k, kind: ["split", "sit", "shift", "streak", "history", "luck", "feat", "turn"][k], text: "S" + k, score: 5 })),
         L0({ kind: "injury", player: undefined, who: ["Josh Hart"], status: "Out", text: "Josh Hart OUT", score: 3 }), L0({ kind: "injury", player: undefined, who: ["Other Guy"], status: "Out", text: "Other Guy OUT", score: 2.9 })];
       const withOut = TN.tonightStorylines({ candidates: { games: [g], all: crowd }, prep: { stars: Object.fromEntries(Array.from({ length: 8 }, (_, k) => ["Star " + k, 1])) }, maxLines: 8 })[0].lines.map((l) => l.text);
-      ok(withOut.length === 8 && withOut.includes("Josh Hart OUT") && !withOut.includes("Other Guy OUT"), "game cards (0.208.10): a team's best absence tonight keeps its place in a card full of stars' lines (Josh Hart, Knicks-Bulls 12/1); its other absences compete by rank", JSON.stringify(withOut));
+      const klay = { team: "MIA", kind: "history", player: "Klay Thompson", score: 2, text: "MIA notes: 3rd all-time · Klay Thompson is now 14 three-point field goals made away from tying Ray Allen (2,973) for third place on the NBA’s all-time list" };
+      const hist3 = [0, 1, 2].map((k) => ({ team: "MIA", kind: "history", player: "H" + k, score: 6, text: "MIA notes: h" + k }));
+      const withKlay3 = TN.tonightStorylines({ candidates: { games: [g], all: [...hist3, klay] }, prep: { stars: {} }, maxLines: 8 })[0].lines.map((l) => l.text);
+      ok(withKlay3.includes(klay.text), "game cards (0.208.13): a top-5 chase keeps its place even when its kind's 3 places are taken (the Heat's card, 11/29)", JSON.stringify(withKlay3));
+      const withKlay = TN.tonightStorylines({ candidates: { games: [g], all: [...crowd, klay] }, prep: { stars: Object.fromEntries(Array.from({ length: 8 }, (_, k) => ["Star " + k, 1])) }, maxLines: 8 })[0].lines.map((l) => l.text);
+      ok(TN.topChase(klay) && !TN.topChase({ text: "HOU notes: 4th all-time · Kevin Durant needs 658 points to pass Kobe Bryant for 4th on the all-time scoring list." }) && !TN.topChase({ text: "Devin Booker: 6 assists from passing Alvan Adams (No. 3) in franchise history" }) && TN.topChase({ text: "Thompson: 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" }),
+        "game cards (0.208.13): a chase into the all-time top 5 within about two big games (Klay Thompson's of Ray Allen); not one weeks away (Durant, 658 points) or on a franchise list");
+      ok(withKlay.length === 8 && withKlay.includes(klay.text), "game cards (0.208.13): Klay Thompson's chase of Ray Allen keeps a place in a card full of stars' lines (it left the Heat's card on 11/25, 11/27 and 11/29)", JSON.stringify(withKlay));
+      ok(withOut.length === 8 && !withOut.includes("Josh Hart OUT"), "game cards (0.208.13; the user, 12/2: \"proceed\", after the replay put long and fringe absences in cards): an absence competes by rank, with no place kept", JSON.stringify(withOut));
       const g2 = [g, { away: "BOS", home: "LAL" }, { away: "DEN", home: "UTA" }, { away: "OKC", home: "SAS" }];
       const big = TN.tonightStorylines({ candidates: { games: g2, all }, prep: { stars }, maxLines: 8 })[0].lines.filter((l) => /^G/.test(l.text)).length;
       ok(big === 3 && card.filter((t) => /^G/.test(t)).length === 4, "game cards (0.208.11; the user, 12/1: \"3 is fine. it might need to be loosened on nights with less than 4 games\"): 3 lines about one player a card on a night of 4+ games, 4 on a smaller night", JSON.stringify({ big, card }));

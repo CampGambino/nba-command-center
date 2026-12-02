@@ -2,6 +2,17 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.13 (2026-12-02): game cards: absences compete by rank; a chase into the all-time top 5 keeps its place
+
+The user, 12/2, 12:04 AM, "proceed", to two suggestions from a five-night replay (11/24-11/29): (1) the absence kept for each team in 0.208.10 held card places for long absences and fringe players (Curry "after missing 7 straight", Anthony Edwards after 14, Mo Bamba, Jaime Jaquez Jr.) while better lines sat out (Giannis's 23-rebound night #39, Dončić's 8-for-48 #15); the user, 12/1: "I don't think a role player out ranks a player making 9 threes in a row"; (2) Klay Thompson's chase of Ray Allen left the Heat's card on 11/25, 11/27 and 11/29.
+
+- src/anticipate/tonight.js: no place kept for absences; a kept line (club, TV, award, title, a top-5 chase) may take an absence's place (0.208.4's protection, mine, is gone). A star's absence ranks high on its own (Wembanyama #3 on 11/30).
+- `topChase`, `CHASE5`: a line about passing or tying a name for 1st to 5th all-time (not franchise or Cup lists), within about two big games (20 threes, 90 points, 40 rebounds, 30 assists, 12 steals, 14 blocks). Klay's (8 to 14 threes) yes; Kevin Durant's "needs 658 points to pass Kobe Bryant" no. The best such line in a game keeps a place, picked before the 3-of-a-kind cap (the Heat's three notes lines on 11/29 had taken that kind's places).
+
+**Replay** (each night's 6 PM data, 0.208.5 and this): Klay's line in the Heat card on 11/25, 11/27 and 11/29. Absence lines in cards 6 → 3 on 11/25 (the Grizzlies' Boozer #331 and #226, the Knicks' Anunoby #193 out); top-30 lines missing from their cards 12 → 4 (11/25), 12 → 5 (11/27), 9 → 2 (11/29), 11 → 3 (11/30).
+
+**Tests:** 1,489 pass (3 new: a top-5 chase within reach, not Durant's or a franchise list's; Klay's line kept in a card of stars' lines; kept when its kind's places are taken; an absence with no place kept). The 0.208.3/0.208.4 source check updated.
+
 ## 0.208.12 (2026-12-02): a run against a team and his rate against it are both kept; "Last meeting" needs "on M/D"
 
 - **The user, 12/1, 11:47 PM**, of "Moussa Diabaté has a double-double in 5 of his last 11 games vs. WAS" (dropped by 0.208.6 beside "… in 5 straight games against the Wizards"): "these are not the same thing". src/anticipate/tonight.js `withoutRepeats` no longer drops a "N of his last M vs." line beside a straight run against the same team (0.164.0's rule for "each of his last N" equal to the run stays).
