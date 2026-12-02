@@ -817,6 +817,16 @@ for (const [tri, games] of Object.entries(perTeam)) {
         prep.lines.push(...W.tonight);
         if (W.lastNight.length || W.tonight.length) console.log(`wire to wire: ${[...W.lastNight, ...W.tonight].map((l) => l.text.slice(0, 60)).join("; ")}`);
       } catch (e) { prep.errors.push(`wire to wire: ${e.message}`); }
+      // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)
+      try {
+        const { onOffLines } = await import("../src/situations/onoff.js");
+        const lf = path.join(root, "docs", "data", "lineups.json");
+        if (fs.existsSync(lf)) {
+          const oo = onOffLines({ lineups: JSON.parse(fs.readFileSync(lf, "utf8")), teams: new Set(slate.flatMap((g) => [g.away, g.home])), nameOf: (id, n) => (id && NAMES[id]) || n });
+          prep.lines.push(...oo);
+          if (oo.length) console.log(`on/off: ${oo.map((l) => l.text.slice(0, 70)).join("; ")}`);
+        }
+      } catch (e) { prep.errors.push(`on/off: ${e.message}`); }
       prep.lines.push(...stretchOddLines);   // 0.200.0: a player's 4th quarters or clutch time against his own rest of the game
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }

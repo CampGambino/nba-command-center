@@ -7919,6 +7919,16 @@ await bridgeChecks(ok, root);
         && W.tonight.length === 1 && W.tonight[0].text === "OKC has 6 wire-to-wire wins this season, the most in the NBA (next: SAS, 4)"
         && !WR.wireLines({ flow, since: "2026-11-30", teams: new Set(["SAS"]) }).tonight.length,
         "wire to wire (0.208.17; the Screwball list): last night's wire-to-wire wins with the season count and the league's most; tonight, the leader by 2+ with 4+ when it plays", JSON.stringify(W)); }
+    { const OO = await import("../src/situations/onoff.js");
+      // one 48-minute game, SAS home: A plays 40 minutes (SAS +20 in them), off for 8 (SAS -4); B plays all 48; a game for HOU too
+      const T = 600, iv = [[0, 1, 0, 2400 * T / 60 * 1, 0, 1, 2, 3, 4, 20, 0, 0], [0, 1, 2400 * T / 60, 28800, 5, 1, 2, 3, 4, 0, 4, 20]];
+      const lin = { games: [["1", "2026-11-01", "SAS", "HOU", 116, 100]], players: { 0: ["Victor Wembanyama", "SAS", "5104157"], 1: ["Dylan Harper", "SAS", "9"], 2: ["X", "SAS", "8"], 3: ["Y", "SAS", "7"], 4: ["Z", "SAS", "6"], 5: ["Sub", "SAS", "5"] }, iv };
+      const save = { ...OO.ONOFF }; Object.assign(OO.ONOFF, { minOn: 1, minOff: 1 });
+      const tab = OO.onOffTable(lin), L = OO.onOffLines({ lineups: lin, teams: new Set(["SAS"]) });
+      Object.assign(OO.ONOFF, save);
+      const w = tab.find((x) => x.name === "Victor Wembanyama");
+      ok(w && Math.abs(w.on - 24) < 1e-9 && Math.abs(w.off - (-24)) < 1e-9 && L.some((l) => l.text === "SAS is +24.0 per 48 minutes with Victor Wembanyama on the floor and −24.0 without him: a 48.0-point swing, the NBA's largest (1+ minutes on, 1+ off)"),
+        "on/off (0.208.18; the Screwball list): a team's margin per 48 minutes with a player on the floor and off it, from the lineups file's stretches; the league's largest swings for tonight's players", JSON.stringify({ w, L: L.map((l) => l.text) })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

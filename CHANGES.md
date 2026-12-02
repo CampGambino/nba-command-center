@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.18 (2026-12-02): on/off
+
+The third of "the bigger builds" (the user, 12/2), from the Screwball list: "On/off net rating and PER (Wemby, Lendeborg)".
+
+- **New src/situations/onoff.js** `onOffTable`, `onOffLines` (kind `lineup`): from docs/data/lineups.json (NBA.com's rotations with the play-by-play's score: every stretch of five), a team's point margin per 48 minutes with a player on the floor and off it (no possessions on file, so per 48 minutes, not per 100 possessions). A line for tonight's players among the league's 3 largest swings and 2 widest the other way, with 400+ minutes on and 150+ off (my numbers; 173 players qualify today). The build reads the previous build's lineups.json.
+- **Today (12/2):** "SAS is +25.5 per 48 minutes with Victor Wembanyama on the floor and −10.3 without him: a 35.8-point swing, the NBA's largest" #78; Jamal Murray (DEN, 26.3) #117; Dylan Harper (SAS, 24.1) #332; "PHX is −11.7 … with Jalen Green … +11.2 without him: a 23.0-point swing the other way, the NBA's 2nd-widest" #364 (the widest, Yaxel Lendeborg's, isn't on tonight's slate). None in a card tonight.
+- **Not built:** PER (no possession or league-pace data to build it from).
+
+**Checked:** a full build of 12/2; lint clean.
+
+**Tests:** 1,494 pass (1 new).
+
 ## 0.208.17 (2026-12-02): wire-to-wire wins
 
 The second of "the bigger builds" (the user, 12/2), from the Screwball list: "wire-to-wire wins with the season count".
