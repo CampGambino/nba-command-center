@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.12 (2026-12-02): a run against a team and his rate against it are both kept; "Last meeting" needs "on M/D"
+
+- **The user, 12/1, 11:47 PM**, of "Moussa Diabaté has a double-double in 5 of his last 11 games vs. WAS" (dropped by 0.208.6 beside "… in 5 straight games against the Wizards"): "these are not the same thing". src/anticipate/tonight.js `withoutRepeats` no longer drops a "N of his last M vs." line beside a straight run against the same team (0.164.0's rule for "each of his last N" equal to the run stays).
+- **"Last meeting"** (found in the five-night replay): the line went when another of the player's lines merely held the date; on 11/29 Bam Adebayo's "… 1 other game since 11/13" took out "Last meeting: Bam Adebayo had 37 points, 14 rebounds against the Cavaliers on 11/13". The other line now has to give the game ("33 on 11/4").
+
+**Tests:** 1,486 pass (the repeats check updated: the N-of-M line stays; a "since" date doesn't count as the game).
+
+**The five-night replay** (11/24, 11/25, 11/27, 11/28, 11/29: each night's 6 PM build, 0.208.5 and this code on its data): reported to the user; no other rule changed here.
+
 ## 0.208.11 (2026-12-01): 4 lines about one player in a game card on a night of fewer than 4 games
 
 The user, 12/1, 11:21 PM, of 0.208.10's 3 lines about one player a card: "3 is fine. it might need to be loosened on nights with less than 4 games".

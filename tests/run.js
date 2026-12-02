@@ -7816,9 +7816,10 @@ await bridgeChecks(ok, root);
       { kind: "vsopp", player: "Josh Giddey", key: "vsopp|4871145|NYK|dd", text: "Josh Giddey has a double-double in 8 of his last 14 games vs. NYK (34% …)" },
       { kind: "vsopp", player: "Jalen Brunson", key: "rep30|3934672|CHI", text: "Jalen Brunson has scored 30+ against CHI both times this season (38 on 10/28, 33 on 11/4)" },
       { kind: "matchup", player: "Jalen Brunson", text: "Last meeting: Jalen Brunson had 33 points against the Bulls on 11/4 (won)." },
-      { kind: "matchup", player: "Ayo Dosunmu", text: "Last meeting: Ayo Dosunmu had 30 points against the Trail Blazers on 11/17 (won)." }]).map((l) => l.text);
-    ok(R.length === 6 && !R.some((t) => /leads the NBA in as|10 of his last 11|Last meeting: Jalen/.test(t)) && R.some((t) => /Last meeting: Ayo/.test(t)) && R.some((t) => /8 of his last 14/.test(t)),
-      "repeats (0.208.6): a title line takes the place of the finder's leader line on the same stat; a straight run against a team that of the same player's N-of-M; a line giving a game that of \"Last meeting\" for it", JSON.stringify(R));
+      { kind: "matchup", player: "Ayo Dosunmu", text: "Last meeting: Ayo Dosunmu had 30 points against the Trail Blazers on 11/17 (won)." },
+      { kind: "split", player: "Ayo Dosunmu", text: "Ayo Dosunmu in the 4th quarter of his last 6 games (he didn't play in the 4th in 1 other game since 11/17)" }]).map((l) => l.text);
+    ok(R.length === 8 && !R.some((t) => /leads the NBA in as|Last meeting: Jalen/.test(t)) && R.some((t) => /10 of his last 11/.test(t)) && R.some((t) => /Last meeting: Ayo/.test(t)) && R.some((t) => /8 of his last 14/.test(t)),
+      "repeats (0.208.6): a title line takes the place of the finder's leader line on the same stat; a line giving a game (\"on 11/4\", not \"since 11/17\") that of \"Last meeting\" for it (0.208.12, the user 12/1: a run against a team and his rate over his last games against it \"are not the same thing\": both stay)", JSON.stringify(R));
     const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), bi = ix.indexOf("function bigNum"), bigNum = new Function(`${ix.slice(bi, ix.indexOf("\n}\n", bi) + 2)}; return bigNum;`)();
     ok(bigNum("TOR notes: Barnes has scored 30+ points in a career-high three straight games (Nov. 23-29) and in four of his last six (Nov. 15-29).") === null && bigNum("The Suns are 8-2 in the last 10 meetings")?.[0] === "8-2",
       "Spotlight tiles (0.208.6): a date range with its month (\"Nov. 23-29\") isn't the tile's number; a record still is");

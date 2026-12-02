@@ -769,20 +769,22 @@ export function prepStoryLines(prep, teams, games, today) {
  */
 export function withoutRepeats(lines) {
   const titled = new Set(lines.filter((l) => l.kind === "title" && l.key).map((l) => `${l.player}|${l.key.split("|")[1]}`));
-  const runs = lines.filter((l) => l.player).map((l) => ({ p: l.player, m: / has (.+?) in (\d+) straight games against /.exec(l.text) })).filter((x) => x.m);
   const mosts = lines.filter((l) => l.player && l.kind === "find").map((l) => ({ p: l.player, m: / has the most (\w+) in the NBA this season \((\d+)\)/.exec(l.text) })).filter((x) => x.m).map((x) => ({ p: x.p, stat: x.m[1], n: x.m[2] }));
   return lines.filter((l) => {
     const f = /^find\|first\|[^|]+\|(\w+)$/.exec(l.key || "");
     if (f && titled.has(`${l.player}|${f[1]}`)) return false;
-    const nm = l.kind === "vsopp" && l.player ? / has (.+?) in \d+ of his last \d+ games vs\. /.exec(l.text) : null;
-    if (nm && runs.some((r) => r.p === l.player && r.m[1] === nm[1])) return false;
+    // 0.208.12 (the user, 12/1, of "Moussa Diabaté has a double-double in 5 of his last 11 games vs. WAS" beside "… in 5
+    // straight games against the Wizards": "these are not the same thing"): a rate over his last games against a team and a
+    // run against it are both kept (0.208.6 had dropped the rate)
     // 0.208.6: a notes line that he leads the league in a stat ("ATL notes: Daniels leads the league with 57 total steals")
     // goes when the finder's line says the same lead with the same number ("Dyson Daniels has the most steals in the NBA this
     // season (57). He ranks 51st in minutes played"), which adds the angle
     const ld = l.player && l.kind === "history" ? /\bleads the (?:league|NBA) with (\d+) (?:total )?(\w+)/.exec(l.text) : null;
     if (ld && mosts.some((m) => m.p === l.player && m.n === ld[1] && m.stat === ld[2])) return false;
     const lm = l.player ? /^Last meeting: .* on (\d{1,2}\/\d{1,2}) \(/.exec(l.text) : null;
-    if (lm && lines.some((o) => o !== l && o.player === l.player && new RegExp(`\\b${lm[1].replace("/", "\\/")}\\b`).test(o.text))) return false;
+    // 0.208.12: the other line has to be about that game ("33 on 11/4"), not merely mention the date (Bam Adebayo's "… since
+    // 11/13" dropped his "Last meeting … on 11/13" in a replay of 11/29)
+    if (lm && lines.some((o) => o !== l && o.player === l.player && new RegExp(`\\bon ${lm[1].replace("/", "\\/")}\\b`).test(o.text))) return false;
     return true;
   });
 }
