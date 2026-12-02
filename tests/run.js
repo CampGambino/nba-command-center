@@ -7940,6 +7940,58 @@ await bridgeChecks(ok, root);
         && hu.length === 1 && hu[0] === "Dyson Daniels has 115 deflections this season, the most in the NBA (next: Matisse Thybulle, 90)"
         && bp[0] === "Brice Sensabaugh scored 25 in the 4th quarter vs LAC: the most points in a quarter this season",
         "coverage gaps (0.208.19): five-man units (100+ minutes) by margin per 48; a hustle leader far ahead (1.25 times the next; loose balls 20 to 19 is not); last night's quarter or half among the season's 3 best", JSON.stringify({ un, hu, bp })); }
+    // 0.209.0: nine concepts from the user's posts (src/records/morefeats.js)
+    { const M = await import("../src/records/morefeats.js");
+      const G = (d, team, opp, x, gid = d) => ({ d, gameId: `${gid}|${team < opp ? team + opp : opp + team}`, team, opp, min: 30, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fg3m: 0, fgm: 0, ftm: 0, oreb: 0, ...x });
+      const days = (n, from = 1) => Array.from({ length: n }, (_, i) => `2026-11-${String(from + i).padStart(2, "0")}`);
+      const names = { r1: "Rook One", s1: "Shooter One", w: "Wemby Like", m: "Murr Ay", n: "Jok Ic", t1: "Trio Man" };
+      // 1. first N games
+      const fn = M.firstNLines({ pg: { r1: days(5).map((d, i) => G(d, "SAC", "PHX", { pts: [26, 26, 26, 10, 27][i] })) }, names, rookies: ["r1"], since: "2026-11-05",
+        hist: { firstN: { pts25: [[], [], [], [], [[3, "h1", "1996-97"]]] }, names: { h1: "Old Rook" } } }).map((l) => l.text);
+      // 2. made-shot runs
+      const runs = M.madeRunLines({ pg: { s1: days(8).map((d) => G(d, "OKC", "BKN", { fgm: 13, pts: 32 })) }, names, since: "2026-11-08",
+        hist: { runs: { fgm12: [[9, "a", "2010-11"], [8, "b", "1999-00"]], fgm10: [[20, "x", "1994-95"]] }, names: { a: "Amare S", b: "Shaq O", x: "Big X" } } });
+      // 3. trios: every pair common, one game before with all three
+      const trios = Object.fromEntries(M.TRIOS.map((t) => { const c = t.map((k) => M.CAPS[k]); return [M.trioId(t), { h: [[c[0], c[1], 0, 9], [c[0], 0, c[2], 9], [0, c[1], c[2], 9]], top: [] }]; }));
+      trios["pts-reb-fg3m"].h.push([55, 20, 6, 1]); trios["pts-reb-fg3m"].top.push([55, 20, 6, "h9", "SAS", "2010-01-01"]);
+      const tr = M.rareTrioLines({ pg: { t1: [G("2026-11-21", "SAS", "NOP", { pts: 50, reb: 18, fg3m: 5 })] }, names, since: "2026-11-21", hist: { trios, names: { h9: "Old Guy" } } }).map((l) => l.text);
+      // 4. a season's count of a multi-stat game
+      const sc = M.seasonComboLines({ pg: { w: days(3).map((d) => G(d, "SAS", "BOS", { pts: 41, reb: 12, blk: 6 })) }, names, since: "2026-11-03",
+        hist: { seasonCombos: { p40r10b5: [[2, "h1", "1994-95"], [2, "h2", "1994-95"]] }, names: { h1: "Hakeem O", h2: "David R" } } }).map((l) => l.text);
+      // 5. teammates
+      const pr = M.pairLines({ pg: { m: [G("2026-11-22", "DEN", "CHI", { pts: 37, reb: 5, ast: 5 })], n: [G("2026-11-22", "DEN", "CHI", { pts: 30, reb: 14, ast: 9 })] }, names, since: "2026-11-22",
+        hist: { pairs: { p30r5a5: { top: [[6, "a|b"]], cur: { "m|n": 6 } } }, names: { a: "Kobe B", b: "Shaq O" } } }).map((l) => l.text);
+      // 6. an age
+      const ag = M.ageCutLines({ pg: { w: [G("2026-11-21", "SAS", "NOP", { pts: 50 })] }, dob: { w: "2004-01-04" }, names, since: "2026-11-21",
+        hist: { ageCut: { pts50: { 22: [[3, "lj"], [3, "db"], [2, "ki"]] }, cur: { pts50: { w: { 22: 2, 23: 2, 24: 2 } } } }, names: { lj: "LeBron James", db: "Devin Booker", ki: "Kyrie Irving" } } }).map((l) => l.text);
+      // 7. position
+      const nm = (id) => ({ a: "Fwd A", b: "Guard B", c: "Guard C" })[id];
+      const p1 = M.posClause([["a", 10], ["b", 9], ["me", 8], ["c", 8]], "me", 8, { a: "F", b: "G", me: "G", c: "G" }, nm), p2 = M.posClause([["a", 9], ["me", 8], ["c", 8]], "me", 8, { a: "F", me: "G", c: "G" }, nm);
+      // 8. what happened next
+      const S = M.seriesOf([["2000-04-20", "LAL", "SAC", 100, 90, 3], ["2000-04-21", "LAL", "SAC", 100, 90, 3], ["2000-04-23", "SAC", "LAL", 90, 100, 3], ["2000-04-24", "SAC", "LAL", 90, 100, 3],
+        ["2000-04-20", "IND", "MIL", 100, 90, 3], ["2000-04-22", "IND", "MIL", 90, 100, 3], ["2000-04-24", "MIL", "IND", 90, 100, 3], ["2000-04-26", "MIL", "IND", 90, 100, 3], ["2000-04-28", "IND", "MIL", 100, 90, 3],
+        ["2000-06-07", "LAL", "IND", 104, 87, 3], ["2000-06-09", "LAL", "IND", 111, 104, 3], ["2000-06-11", "IND", "LAL", 100, 91, 3], ["2000-06-14", "IND", "LAL", 118, 120, 3], ["2000-06-16", "IND", "LAL", 120, 87, 3], ["2000-06-19", "LAL", "IND", 116, 111, 3]]);
+      const older = { games: days(10).map((d) => [d.replace("2026", "2010"), "LAL", "BOS", 110, 100]) };
+      const oc = M.outcomeLines({ rows: days(10).map((d) => ({ d, h: "LAL", a: "MIA", hs: 110, as: 100 })), older, playoffs: { "2010-11": { champion: "LAL", finalist: "BOS", won: { LAL: 4, BOS: 3 } } }, since: "2026-11-10" }).map((l) => l.text);
+      // 9. one night
+      const five = Object.fromEntries(["p1", "p2", "p3", "p4", "p5"].map((id, i) => [id, [G("2026-11-21", ["SAS", "MIA", "DEN", "BOS", "LAL"][i], "NOP", { pts: 45 - i })]]));
+      const nc = M.nightCountLines({ pg: five, names: { p1: "A One", p2: "B Two", p3: "C Three", p4: "D Four", p5: "E Five" }, since: "2026-11-21",
+        hist: { nights: { "2001-02-02": [10, 0, 5, 0, 0, 0, 0, 9], "2003-02-21": [10, 0, 5, 0, 0, 0, 0, 9], "2005-01-01": [12, 0, 3, 0, 0, 0, 0, 8] } },
+        leads: { DAL: { comebacks: [{ down: 21, date: "2026-11-21" }] }, SAS: { comebacks: [{ down: 20, date: "2026-11-21" }] }, ATL: { comebacks: [{ down: 17, date: "2026-11-21" }] }, BOS: { comebacks: [{ down: 16, date: "2026-11-10" }] } } }).map((l) => l.text);
+      ok(fn[0] === "Rook One's 4th 25-point game in his first 5 career games: the most by a player in his first 5 since 1993-94"
+        && runs.last.length === 1 && runs.last[0].text === "Shooter One has 12+ made field goals in 8 straight games: tied for the 2nd-longest run in a season since 1993-94 (with Shaq O in 1999-00)"
+        && runs.prep[0]?.text === "Shooter One has 12+ made field goals in 8 straight games; one more tonight ties Amare S (2010-11) for the longest run in a season since 1993-94"
+        && tr[0] === "Trio Man had 50 points, 18 rebounds and 5 threes vs NOP: the 2nd such game since 1993-94 (Old Guy 1/1/10)"
+        && sc[0] === "Wemby Like's 3rd game this season with 40 points, 10 rebounds and 5 blocks: the most in a season since 1993-94 (passing Hakeem O's 2 in 1994-95 and David R's 2 in 1994-95)"
+        && pr[0] === "Murr Ay and Jok Ic had 30 points, 5 rebounds and 5 assists each vs CHI, the 7th time together: the most by two teammates since 1993-94"
+        && ag[0] === "Wemby Like's 3rd 50-point game at 22 or younger: tied for the most by anyone 22 or younger since 1993-94 (with LeBron James and Devin Booker)"
+        && p1 === "; only one guard has more (Guard B)" && p2 === "; tied for the most by a guard"
+        && S["1999-00"].champion === "LAL" && S["1999-00"].finalist === "IND" && S["1999-00"].won.LAL === 2 && S["1999-00"].won.SAC === 0 && S["1999-00"].won.IND === 1
+        && oc[0] === "LAL is 10-0: since 1993-94 (1999-00 aside), 1 team was 10-0 or better through 10 games; 1 made the playoffs, 1 reached the Finals and 1 won the title; the Lakers' own in 2010-11: won the title"
+        && nc[0] === "Five players scored 40+ last night (A One, B Two, C Three, D Four and E Five): tied for the most on one night since 1993-94 (also 2/21/03 and 2/2/01)"
+        && nc[1] === "Three teams won after trailing by 15+ last night (DAL from 21 down, SAS from 20 down and ATL from 17 down): the most on one night this season",
+        "more feats (0.209.0; the user's posts, 12/2: \"it's more of a concept\"): big games through a debut's first N; made-shot runs and tonight's tie; any three stats done 4 or fewer times; a season's count of a multi-stat game; teammates' count together; counts by an age; rank by position; how such starts ended; one night league-wide",
+        JSON.stringify({ fn, runs, tr, sc, pr, ag, p1, p2, S: S["1999-00"], oc, nc })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

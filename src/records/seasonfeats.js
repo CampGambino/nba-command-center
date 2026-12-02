@@ -15,6 +15,7 @@
 //
 // Every count is of games a player played. Ranks and counts, not cuts, decide; a line repeats only when its number moves.
 import { ord, mdy, nick, poss } from "../text.js";
+import { posClause } from "./morefeats.js";
 
 export const STATS6 = ["pts", "reb", "ast", "stl", "blk", "fg3m"];
 const SAY6 = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes" };
@@ -190,7 +191,7 @@ export function careerLines({ pg, names = {}, hist, since }) {
       if (g?.d >= since && mine > was) {
         const passed = list.filter((x) => x[0] !== id && x[1] >= was && x[1] < mine).map((x) => nm(x[0])), tied = list.filter((x) => x[0] !== id && x[1] === mine).map((x) => nm(x[0]));
         if (passed.length || tied.length || r === 1) last.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `career|${id}|${k}`, score: r2((r <= 3 ? 4.1 : r <= 10 ? 3.7 : 3.3) + (k === "pts50" || k === "td" ? 0.2 : k === "dd" || k === "pts30" ? -0.3 : 0)),
-          text: `${names[id]}'s ${ord(mine)} ${say.replace(/s$/, "")} since 1993-94 ${tied.length ? `ties ${listAnd(tied.slice(0, 3))} for ${ord(r)}` : passed.length ? `passes ${listAnd(passed.slice(0, 3))} for ${r === 1 ? "the most" : ord(r)}` : "adds to the most"} on that list` });
+          text: `${names[id]}'s ${ord(mine)} ${say.replace(/s$/, "")} since 1993-94 ${tied.length ? `ties ${listAnd(tied.slice(0, 3))} for ${ord(r)}` : passed.length ? `passes ${listAnd(passed.slice(0, 3))} for ${r === 1 ? "the most" : ord(r)}` : "adds to the most"} on that list${posClause(list, id, mine, hist.pos, nm)}` });
       }
       // tonight: one more ties or passes someone in the top 25
       const ahead = list.filter((x) => x[0] !== id && x[1] > mine), next = ahead[ahead.length - 1];

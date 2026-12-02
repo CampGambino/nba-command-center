@@ -750,7 +750,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const rk = F.rookieLines({ pg, names: NAMES, hist, rookies, since: yday });
         const op = F.openLines({ pg, names: NAMES, hist, since: yday });
         const vn = F.venueLines({ rows, hist, since: yday });
-        const cr = F.careerLines({ pg, names: NAMES, hist, since: yday });
+        // 0.209.0: a career count's rank among guards, forwards or centers (src/records/morefeats.js posClause)
+        const mf = path.join(root, "src", "data", "morefeats-history-2025-26.json.gz");
+        const more = fs.existsSync(mf) ? JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(mf))) : null;
+        const cr = F.careerLines({ pg, names: NAMES, hist: more ? { ...hist, pos: more.pos } : hist, since: yday });
         const px = F.prefixLines({ pg, names: NAMES, hist, since: yday });
         const rn = F.runLines({ rows, pg, names: NAMES, hist, today });
         const mo = F.monthLines({ rows, today });
@@ -760,6 +763,31 @@ for (const [tri, games] of Object.entries(perTeam)) {
         // 0.194.0: every player's straight starts for the #lineups post (cloudflare/lineups.js outNotes): a starter out of the five
         fs.writeFileSync(path.join(root, "docs", "data", "starts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: yday, note: "name: [straight starts in games played, first of them, last game off the bench (null: none since 1993-94), team]", players: st.all }));
         console.log(`season feats: ${st.last.length} off the bench after a long run, ${st.prep.length} starts line(s); ${rookies.length} rookies, ${rk.length} rookie line(s); ${op.length} opening run(s); ${vn.length} home/road start(s); ${cr.last.length} career count(s), ${cr.prep.length} for tonight; ${px.length} through-N line(s); ${rn.length} win-streak stretch(es); ${mo.length} month defence line(s)`);
+        // 0.209.0 (the user, 12/2: fourteen old posts, "it's more of a concept"; "all nine work"): src/records/morefeats.js
+        // against src/data/morefeats-history-2025-26.json.gz and the playoff results.
+        try {
+          const M = await import("../src/records/morefeats.js");
+          const dob = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8")).dob || {}; } catch { return {}; } })();
+          const fn = M.firstNLines({ pg, names: NAMES, hist: more, rookies, since: yday });
+          const mr = M.madeRunLines({ pg, names: NAMES, hist: more, since: yday });
+          const tr = M.rareTrioLines({ pg, names: NAMES, hist: more, since: yday });
+          const sc = M.seasonComboLines({ pg, names: NAMES, hist: more, since: yday });
+          const pr = M.pairLines({ pg, names: NAMES, hist: more, since: yday });
+          const ag = M.ageCutLines({ pg, dob, names: NAMES, hist: more, since: yday });
+          const zlib = await import("node:zlib"), rd = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? (f.endsWith(".gz") ? JSON.parse(zlib.gunzipSync(fs.readFileSync(p))) : JSON.parse(fs.readFileSync(p, "utf8"))) : null; };
+          const older = rd("nba-results-older.json.gz"), recent = rd("nba-results-history.json"), po = rd("nba-playoffs-older.json.gz");
+          const { PLAY_IN_DATES } = await import("../src/situations/results.js");
+          const poGames = [...(po?.games || []).map((g) => [...g, 3]), ...(recent?.games || []).filter((g) => g[5] === 3 && !PLAY_IN_DATES.has(g[0]))];
+          const oc = M.outcomeLines({ rows, older, recent, playoffs: M.seriesOf(poGames), skip: po?.incomplete || [], since: yday });
+          const flowF = path.join(root, "docs", "data", "flowstats.json"), leads = fs.existsSync(flowF) ? JSON.parse(fs.readFileSync(flowF, "utf8")).leads || null : null;
+          const nc = M.nightCountLines({ pg, hist: more, names: NAMES, leads, since: yday });
+          // one player's night can set off several of these (Wembanyama's 50 on 11/21: three): each after his best ranks 0.4 lower
+          const fresh = [...fn, ...mr.last, ...tr, ...sc, ...pr, ...ag, ...oc, ...nc].sort((a, b) => b.score - a.score), nth = {};
+          for (const l of fresh) { const who = l.player || l.key; const i = (nth[who] = (nth[who] ?? -1) + 1); if (i) l.score = Math.round((l.score - 0.4 * i) * 100) / 100; }
+          lastNight = [...fresh, ...lastNight].sort((a, b) => b.score - a.score);
+          prep.lines.push(...mr.prep);
+          console.log(`more feats: ${fn.length} first-N count(s), ${mr.last.length} made-shot run(s) (${mr.prep.length} for tonight), ${tr.length} rare trio(s), ${sc.length} season combo count(s), ${pr.length} teammate pair(s), ${ag.length} age count(s), ${oc.length} what-happened-next, ${nc.length} one-night count(s)${more ? "" : "; no history file"}`);
+        } catch (e) { prep.errors.push(`more feats: ${e.message}`); }
       } catch (e) { prep.errors.push(`season feats: ${e.message}`); }
       // 0.196.0 (the user, 11/29: "players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant
       // time. tracking player numbers and team numbers could be an angle"): every key player's absences, his team with and

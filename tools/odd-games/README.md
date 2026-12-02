@@ -54,3 +54,8 @@ turnovers and fouls (78 lines today; the fifth box score, CHI at LAL 1/28/16, is
 the ESPN logs' columns. The matchup lines and the Streaks page's "Against one team, with him playing" read it. It also
 prints how the archive compares with the ESPN player logs from 2016-17 on. Run it again once a season, and when the daily
 build warns "career logs: N players with past seasons and no games on file" (a veteran new to this season's box scores).
+
+0.209.0: `node --max-old-space-size=6000 tools/morefeats-history.mjs` (from the repo root; about fifteen seconds) reads the same
+archive and writes `src/data/morefeats-history-2025-26.json.gz`, the tables behind src/records/morefeats.js (big games through a
+debut's first N, runs of made shots, every three-stat combination, a season's count of a multi-stat game, teammates' counts,
+counts by an age, positions, one-night counts). Run it again once a season, after fetching that season's games.
