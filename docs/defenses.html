@@ -118,6 +118,10 @@
        the tabs in two labeled groups, as the menus have them -->
   <div class="controls" id="view"><span class="grp-lab">Teams</span><span class="toggle"><button data-v="teams" class="on">vs the top</button><button data-v="bottom">vs the bottom</button><button data-v="thirty">30-point games allowed</button><button data-v="highs">Career highs allowed</button><button data-v="types">Scoring by type</button></span>
     <span class="grp-lab">Players</span><span class="toggle"><button data-v="players">vs the top</button><button data-v="pbottom">vs the bottom</button></span></div>
+  <!-- 0.216.0 (the user, 12/2: "we may need to have a date filter on these because a team could have a strong stretch or
+       cold spell"): the four vs-the-top / vs-the-bottom tables over a stretch of the season; the groups are ranked on it too -->
+  <div class="controls" id="winRow"><label>Games <select id="win"><option value="">Whole season</option><option value="30">Last 30 days</option><option value="21">Last 21 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label>
+    <label>or since <input type="date" id="since"></label><span class="key" id="winNote" style="margin:0"></span></div>
   <section id="v-teams">
   <div class="controls">
     <span class="toggle" id="by"><button data-b="record" class="on">Best records</button><button data-b="defense">Best defenses</button></span>
@@ -126,6 +130,7 @@
     <label>Sorted by <b id="sortName"></b>. Click a column to sort; click again to flip.</label>
   </div>
   <div class="key" id="topList"></div>
+  <div id="tstand"></div>
   <div class="scroll"><table id="all"></table></div>
   </section>
   <section id="v-players" hidden>
@@ -133,6 +138,7 @@
       <span class="toggle" id="pside"><button data-s="fall" class="on">Falls off most</button><button data-s="hold">Holds up best</button></span>
       <select id="pteam"><option value="">All teams</option></select></div>
     <div class="key" id="pkey"></div>
+    <div id="pstand"></div>
     <div class="scroll"><table id="ptab"></table></div>
   </section>
   <section id="v-thirty" hidden>
@@ -230,6 +236,23 @@ function render() {
     ? `Top ${n} records: ${v.top.map((x) => `<b>${x.team}</b> ${x.w}-${x.l}`).join(" · ")}.${ties} A team in that group is measured against the others in it. Same teams as "vs top ${n}" on Team situations.`
     : `Top ${n} defenses by defensive rating (points allowed per 100 possessions): ${v.top.map((x) => `<b>${x.team}</b> ${x.drtg.toFixed(1)}`).join(" · ")}. A team in that group is measured against the other ${v.top.length - 1}.`;
   const teams = Object.entries(v.teams).map(([code, t]) => ({ code, ...t }));
+  // 0.216.0 (the user, 12/2: "another table that needs a summary table at top with the outliers and takeaways that changes
+  // based on the filter"): the teams whose results lean most on this group, either way, with 4+ games on each side
+  {
+    const grp = `the ${n === "winning" ? "winning teams" : n === "losing" ? "losing teams" : by === "record" ? `${n} ${side === "top" ? "best" : "worst"} records` : `${side === "top" ? "top" : "bottom"} ${n} defenses`}`;
+    const floor = cut() ? 2 : 4, ok = teams.filter((t) => t.vsTop?.games >= floor && t.rest?.games >= floor), so = [];   // a short window has fewer games on each side
+    if (by === "record") {
+      const gap = (t) => t.vsTop.w / t.vsTop.games - t.rest.w / t.rest.games;
+      for (const t of [...ok].sort((a, b) => Math.abs(gap(b)) - Math.abs(gap(a))).filter((t) => Math.abs(gap(t)) >= 0.3).slice(0, 4))
+        so.push(`<b>${t.code}</b> is ${wl(t.vsTop)} against ${grp} and ${wl(t.rest)} against everyone else${t.vsTop.l === 0 ? " (unbeaten against them)" : t.vsTop.w === 0 ? " (winless against them)" : ""}`);
+      const sw = [...ok].filter((t) => t.diff != null && Math.abs(t.diff) >= 10 && !so.some((x) => x.startsWith(`<b>${t.code}</b>`))).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))[0];
+      if (sw) so.push(`<b>${sw.code}</b>: net rating ${signed(sw.vsTop.net)} against ${grp}, ${signed(sw.rest.net)} against the rest (${signed(sw.diff)} per 100)`);
+    } else {
+      for (const t of [...ok].filter((t) => t.diff != null && Math.abs(t.diff) >= 5).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 4))
+        so.push(`<b>${t.code}</b> scores ${f1(t.vsTop.ortg)} per 100 possessions against ${grp} and ${f1(t.rest.ortg)} against the rest (${signed(t.diff)})`);
+    }
+    $("tstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+  }
   const C = cols();
   // League rank in every column (#1 = best, the same direction as "Best first"). Teams whose
   // shown value is the same share a rank; W-L columns rank by win % alone. No value, no rank.
@@ -285,18 +308,54 @@ async function teamFiles() {
   const files = Object.fromEntries(await Promise.all(tris.map((t) => fetch(`data/teams/${t}.json`, { cache: "no-store" }).then((r) => r.json()).then((j) => [t, j]))));
   return (PG = playerGames(files));
 }
+// 0.216.0: the window. `cut` is the first date counted ("" = the whole season); the last-N-days choices count back from the
+// last game date on file. Only the four vs-the-top / vs-the-bottom tables read it.
+const VS_VIEWS = ["teams", "bottom", "players", "pbottom"];
+function cut() {
+  if (!D || !VS_VIEWS.includes(view)) return "";
+  if ($("since").value) return $("since").value;
+  const days = Number($("win").value);
+  if (!days) return "";
+  const t = new Date(`${D.through}T12:00:00Z`); t.setUTCDate(t.getUTCDate() - days + 1);
+  return t.toISOString().slice(0, 10);
+}
+function applyWindow() {
+  const c = cut();
+  lines = teamGameLines(c ? D.games.filter((g) => g.d >= c) : D.games);
+  $("winRow").hidden = !VS_VIEWS.includes(view);
+  $("winNote").textContent = c ? `${lines.length / 2} games since ${Number(c.slice(5, 7))}/${Number(c.slice(8, 10))}: the groups are ranked on these games too` : "";
+}
+async function winPG() {
+  const pg = await teamFiles(), c = cut();
+  if (!c) return pg;
+  const players = {};
+  for (const [id, p] of Object.entries(pg.players)) { const games = p.games.filter((g) => g.d >= c); if (games.length) players[id] = { ...p, games }; }
+  const teamGp = {};
+  for (const l of lines) teamGp[l.team] = (teamGp[l.team] || 0) + 1;
+  return { players, teamGp };
+}
+const rerun = () => { applyWindow(); if (view === "teams" || view === "bottom") render(); else showView(); };
 const fgp = (x) => (x && x.pct != null ? x.pct.toFixed(1) + "%" : "–");
 const sg = (x) => (x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(1));
 async function renderPlayers() {
   // 0.133.1 (the user, 11/20: "I definitely want the player stats as well"): the same split against the worst defenses.
   // 0.135 (the user, 11/20): records as well as defenses, top and bottom.
-  const pb = view === "pbottom", rec = pby === "record", pg = await teamFiles(), N = Number($("pn").value), r = teamRatings(lines), top = topSet(r, N, pby, pb ? "bottom" : "top");
+  const pb = view === "pbottom", rec = pby === "record", pg = await winPG(), N = Number($("pn").value), r = teamRatings(lines), top = topSet(r, N, pby, pb ? "bottom" : "top");
   $("pLead").textContent = pb ? "Worst" : "Top"; $("pWord").textContent = rec ? "records" : "defenses";
   document.querySelectorAll("#pby button").forEach((b) => { b.textContent = `${pb ? "Worst" : "Best"} ${b.dataset.b === "record" ? "records" : "defenses"}`; b.classList.toggle("on", b.dataset.b === pby); });
   document.querySelectorAll("#pside button").forEach((b) => b.textContent = b.dataset.s === "fall" ? (pb ? "Gains least" : "Falls off most") : (pb ? "Feasts most" : "Holds up best"));
   if ($("pteam").options.length === 1) $("pteam").innerHTML += Object.keys(pg.teamGp).sort().map((t) => `<option>${t}</option>`).join("");
   const res = vsDefenses(pg, top), team = $("pteam").value;
   let rows = res.rows.filter((x) => !team || x.tri === team);
+  {   // 0.216.0: the biggest drops and rises against this group, and the coldest shooting against it (the team filter applies)
+    const grp = rec ? `the ${N} ${pb ? "worst" : "best"} records` : `the ${pb ? "bottom" : "top"} ${N} defenses`, so = [];
+    const say = (x) => `<b>${esc(x.name)}</b> (${x.tri}): ${x.vsAvg.toFixed(1)} points a game in ${x.vsGp} against ${grp}, ${x.restAvg.toFixed(1)} in his other ${x.restGp} (${sg(x.gap)})`;
+    rows.filter((x) => x.gap <= -4).slice(0, 3).forEach((x) => so.push(say(x)));
+    rows.filter((x) => x.gap >= 4).slice(-2).reverse().forEach((x) => so.push(say(x)));
+    const cold = rows.filter((x) => x.vsFg.t >= 30 && x.fgGap != null && x.fgGap <= -8 && !so.some((t) => t.includes(`<b>${esc(x.name)}</b>`))).sort((a, b) => a.fgGap - b.fgGap)[0];
+    if (cold) so.push(`<b>${esc(cold.name)}</b> (${cold.tri}) shoots ${fgp(cold.vsFg)} against ${grp} (${cold.vsFg.m}-${cold.vsFg.t}) and ${fgp(cold.restFg)} against the rest`);
+    $("pstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+  }
   if (pside === "hold") rows = rows.slice().reverse();
   const shown = team ? rows : rows.slice(0, 40);
   const rk = rec ? (pb ? "rbrank" : "rrank") : pb ? "dbrank" : "drank", topList = [...top].sort((a, b) => r[a][rk] - r[b][rk] || a.localeCompare(b));
@@ -342,6 +401,7 @@ async function renderHighs() {
 }
 document.querySelectorAll("#hwho button").forEach((b) => b.onclick = () => { hwho = b.dataset.w; document.querySelectorAll("#hwho button").forEach((x) => x.classList.toggle("on", x === b)); renderHighs(); });
 function showView() {
+  if (D) applyWindow();
   document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const sec = view === "bottom" ? "teams" : view === "pbottom" ? "players" : view;
   for (const v of ["teams", "players", "thirty", "highs", "types"]) $(`v-${v}`).hidden = v !== sec;
@@ -389,6 +449,8 @@ document.querySelectorAll("#view button").forEach((b) => b.onclick = () => { vie
 document.querySelectorAll("#pby button").forEach((b) => b.onclick = () => { pby = b.dataset.b; renderPlayers(); });
 document.querySelectorAll("#pside button").forEach((b) => b.onclick = () => { pside = b.dataset.s; document.querySelectorAll("#pside button").forEach((x) => x.classList.toggle("on", x === b)); renderPlayers(); });
 $("pn").onchange = () => renderPlayers(); $("pteam").onchange = () => renderPlayers();
+$("win").onchange = () => { $("since").value = ""; rerun(); };
+$("since").onchange = () => { if ($("since").value) $("win").value = ""; rerun(); };
 syncBy();
 fetch("data/games.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
   D = d; lines = teamGameLines(d.games);

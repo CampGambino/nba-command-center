@@ -597,6 +597,30 @@ function injuryLines(injuries, teams, today) {
   });
 }
 
+/**
+ * 0.216.0 (the user, 12/2, of Julian Champagnie questionable with 207 straight games played, the second-longest active run:
+ * "it should also be notable when a player near the top of the list is questionable … I don't really see it on the main
+ * page"): a player among the IRON.top longest active runs of games played (featlive.json `ironman`, our own count through
+ * last night), IRON.min games or more, who is listed questionable, doubtful or out tonight. Its own line, not a suffix on
+ * another, and kept when he is out (the run ending is the story). IRON's numbers are Claude's.
+ */
+export const IRON = { top: 10, min: 82 };
+export function ironLines(featlive, listed, teams, today) {
+  if (!featlive || (featlive.today && today && featlive.today !== today)) return [];
+  const L = (featlive.ironman || []).filter((x) => !x.broke), out = [];
+  for (const x of L) {
+    if (x.rank > IRON.top || x.n < IRON.min || !teams.has(x.team)) continue;
+    const st = listed.get(`${x.team}|${nameKey(x.name)}`);
+    if (!/^(?:Out|Doubtful|Questionable)$/.test(st || "")) continue;
+    const n = Number(x.n).toLocaleString("en-US"), top = L.find((y) => y.rank === 1), next = L.find((y) => y.rank > x.rank);
+    const place = x.rank === 1 ? `the longest active run in the NBA${next ? ` (next: ${next.name}, ${Number(next.n).toLocaleString("en-US")})` : ""}` : `the ${ordinal(x.rank)}-longest active run in the NBA (longest: ${top.name}, ${Number(top.n).toLocaleString("en-US")})`;
+    out.push({ team: x.team, player: x.name, kind: "streak", key: `iron|${x.id}`, rare: true, iron: st,
+      text: st === "Out" ? `${x.name} is out tonight: his ${n} straight games played, ${place}, end` : `${x.name} is ${st.toLowerCase()} tonight: he has played ${n} straight games, ${place}`,
+      score: Math.round(((x.rank === 1 ? 6 : x.rank <= 3 ? 5.5 : 4.6) + (st === "Questionable" ? 0 : 0.2)) * 100) / 100 });
+  }
+  return out;
+}
+
 /** 0.163.0: a matchup line under its label, said once. "Playoff rematch: Playoff rematch: the Spurs beat…" (the text already
  *  opens with its label) is the text alone; "vs top-5 records · Bam Adebayo: Bam Adebayo has averaged…" (the label ends
  *  with the name the text opens with) is "vs top-5 records: Bam Adebayo has averaged…". */
@@ -772,7 +796,27 @@ export function prepStoryLines(prep, teams, games, today) {
  *     against CHI both times this season (38 on 10/28, 33 on 11/4)" beside "Last meeting: Jalen Brunson had 33 points … on
  *     11/4"): the other line stays
  */
-export function withoutRepeats(lines) {
+/**
+ * 0.216.0 (the user, 12/2, asked whether a pace that is both a franchise record and a top season since 1973-74 should be
+ * one line or two: "can merge both if impressive"): the all-seasons line (history76.js, key seasonpace|id|stat|tot or avg)
+ * takes on the franchise line's claim (recordPaceLines, key recpace|TEAM|player|stat) when both are about the same player,
+ * stat and measure (a total with a total, a per-game average with an average), and the franchise line goes.
+ */
+export function mergePace(lines) {
+  const gone = new Set(), out = [];
+  for (const l of lines) {
+    const m = /^seasonpace\|[^|]+\|(\w+)\|(tot|avg)$/.exec(l.key || "");
+    if (!m || !l.player) { out.push(l); continue; }
+    const f = lines.find((x) => x !== l && !gone.has(x) && x.key === `recpace|${x.team}|${l.player}|${m[1]}` && (m[2] === "tot") === /: on pace for /.test(x.text));
+    const tail = f ? /(?:which|that) would be (the (?:most|best|highest|fewest|lowest)\b.*)$/.exec(f.text) : null;
+    if (!tail) { out.push(l); continue; }
+    gone.add(f);
+    out.push({ ...l, text: `${l.text}, and ${tail[1]}`, score: Math.round((Math.max(l.score || 0, f.score || 0) + 0.2) * 100) / 100, rare: true, merged: f.key });
+  }
+  return out.filter((l) => !gone.has(l));
+}
+export function withoutRepeats(lines0) {
+  const lines = mergePace(lines0);
   const titled = new Set(lines.filter((l) => l.kind === "title" && l.key).map((l) => `${l.player}|${l.key.split("|")[1]}`));
   const mosts = lines.filter((l) => l.player && l.kind === "find").map((l) => ({ p: l.player, m: / has the most (\w+) in the NBA this season \((\d+)\)/.exec(l.text) })).filter((x) => x.m).map((x) => ({ p: x.p, stat: x.m[1], n: x.m[2] }));
   // 0.213.1: a round number within reach said with how fast he'd get there (history76.js milestoneLines, key
@@ -954,7 +998,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     });
   // 0.188.0 (the user, 11/28: "continue to assess and calibrate the importance of each and where they land in the pile"):
   // each line weighed beyond its detector's score (src/anticipate/weigh.js); the game cards and the ranked list both read it
-  const weighed = [...injuryLines(injuries, teams, watch.today), ...others, ...awardLines(elig, teams, watch.today)].map((l) => {
+  const weighed = [...injuryLines(injuries, teams, watch.today), ...ironLines(featlive, listed, teams, watch.today), ...others, ...awardLines(elig, teams, watch.today)].map((l) => {
     const w = weigh(l, { pedigree });
     return w.adj ? { ...l, score: Math.round(((l.score || 0) + w.adj) * 100) / 100, weighed: w.why } : l;
   });

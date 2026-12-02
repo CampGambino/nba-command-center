@@ -104,6 +104,16 @@
   .net .state { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .net.today { border-color: var(--accent); }
   td.chg { font-weight: 650; }
+  /* 0.216.0: the chart view. One stat a row as two marks on a shared scale (open: League Pass, filled: national TV). */
+  .track { position: relative; display: inline-block; width: 260px; max-width: 34vw; height: 16px; vertical-align: middle; }
+  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line); }
+  .track .seg { position: absolute; top: 5px; height: 6px; border-radius: 3px; background: var(--muted); opacity: .55; }
+  .track .seg.hi { background: var(--good); opacity: .8; } .track .seg.lo { background: var(--bad); opacity: .8; }
+  .track .dot { position: absolute; top: 2px; width: 12px; height: 12px; border-radius: 50%; margin-left: -6px; box-sizing: border-box; }
+  .track .dot.lp { background: var(--panel); border: 2px solid var(--muted); } .track .dot.nat { background: var(--text); }
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 1px 4px 1px 0; font-size: 12px; white-space: nowrap; }
+  .chip.hi { color: var(--good); } .chip.lo { color: var(--bad); }
+  td.big { font-size: 16px; font-weight: 700; }
   .small { color: var(--faint); font-size: 12px; }
   .badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--line); margin-left: 4px; white-space: normal; display: inline-block; max-width: 100%; box-sizing: border-box; } /* 0.107.2: a long badge wraps inside its card (it ran over the next one) */
   .badge.confirmed { color: var(--good); border-color: var(--good); }
@@ -141,10 +151,13 @@
     <label>Minutes a game (both) <select id="mpg"><option value="0">any</option><option value="15" selected>15+</option><option value="25">25+</option></select></label>
     <label>Points a game <select id="ppg"><option value="0">any</option><option value="9" selected>9+</option><option value="15">15+</option><option value="20">20+</option></select></label>
     <span class="toggle" id="clear"><button data-c="1" class="on" title="only players with at least one green or red change">Clear changes only</button><button data-c="0">Everyone</button></span>
+    <span class="toggle" id="look"><button data-l="chart" class="on">Chart</button><button data-l="table">Table</button></span>
+    <label id="statLab">Stat <select id="stat"></select></label>
     <span class="toggle" id="dir"><button data-d="up" class="on">Better on national TV first</button><button data-d="down">Worse on national TV first</button></span>
     <input type="search" id="q" placeholder="Player">
   </div>
   <div class="key" id="key"></div>
+  <div id="nstand"></div>
   <div class="tip" id="tip">👆 <b>Click any player's row</b> to open every split (steals, blocks, FG%, 3P%, FT%, attempts) and his game-by-game list with the national games marked. Click again to close.</div>
   <div class="scroll"><table id="players"></table></div>
   <div class="pager" id="ppager" style="display:flex;gap:10px;align-items:center;margin:8px 2px 18px;font-size:13px;flex-wrap:wrap"></div>
@@ -164,6 +177,10 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const STATS = [["pts", "PTS"], ["reb", "REB"], ["ast", "AST"], ["fg3m", "3PM"], ["tsPct", "TS%"], ["pm", "+/-"], ["min", "MIN"]];
 let D = null, sortKey = "pts", dir = "up", tsort = "nat", tdir = 1, onlyClear = true;
+// 0.216.0 (the user, 12/2, of the 21-number rows: "is there a more visually digestible way to present this data?"): the
+// chart view is the default. One stat a row, League Pass and national TV as two marks on one scale with the change beside
+// them, and every other clear change as a chip; the table of every number is one click away.
+let look = new URLSearchParams(location.search).get("look") === "table" ? "table" : "chart";
 const LO = (k) => (k === "pm" ? 3 : k === "tsPct" ? 5 : k === "min" ? 4 : 2);   // a clear change in each stat
 const CONF = Object.fromEntries([..."ATL BOS BKN CHA CHI CLE DET IND MIA MIL NYK ORL PHI TOR WAS".split(" ").map((t) => [t, "E"]), ..."DAL DEN GSW HOU LAC LAL MEM MIN NOP OKC PHX POR SAC SAS UTA".split(" ").map((t) => [t, "W"])]);
 const BADGE = { confirmed: "confirmed on ESPN", added: "added (flexed in)", dropped: "off ESPN's national list (flexed out?)", changed: "network changed", guide: "guide only (not on ESPN yet)" };
@@ -213,8 +230,31 @@ function render() {
   $("ppager").innerHTML = rows.length > PER ? `<button id="pprev"${page ? "" : " disabled"}>‹ Previous</button><span>${page * PER + 1}–${Math.min(rows.length, page * PER + PER)} of ${rows.length} · page ${page + 1} of ${pages}</span><button id="pnext"${page < pages - 1 ? "" : " disabled"}>Next ›</button>` : "";
   if ($("pprev")) $("pprev").onclick = () => { page--; render(); };
   if ($("pnext")) $("pnext").onclick = () => { page++; render(); };
+  // Stands out: the biggest clear changes in the stat shown, both ways, among the players the filters leave
+  {
+    const lab = Object.fromEntries(STATS)[sortKey], lo = LO(sortKey), by = rows.filter((p) => p.nat.gp >= 3 && p.other.gp >= 3).sort((a, b) => (chg(b, sortKey) ?? -1e9) - (chg(a, sortKey) ?? -1e9));   // three games each way to be said here
+    const say = (p) => `<b>${esc(p.name)}</b> (${esc(p.team)}): ${f1(p.nat[sortKey])} ${lab} on national TV (${p.nat.gp} games), ${f1(p.other[sortKey])} in his other ${p.other.gp} (${sgn(chg(p, sortKey))})${onTv.has(p.team) ? " · 📺 on national TV tonight" : ""}`;
+    const up = by.filter((p) => (chg(p, sortKey) ?? 0) >= lo).slice(0, 3), down = by.filter((p) => chg(p, sortKey) != null && chg(p, sortKey) <= -lo).slice(-3).reverse();
+    const so = [...up.map(say), ...down.map(say)];
+    $("nstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+  }
+  $("statLab").hidden = look !== "chart";
+  if (!$("stat").options.length) $("stat").innerHTML = STATS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("stat").value = sortKey;
   const cell = (p, k) => { const c = chg(p, k), lo = LO(k);
     return `<td class="num gl">${f1(p.nat[k])}</td><td class="num">${f1(p.other[k])}</td><td class="num chg ${c == null ? "" : c >= lo ? "hi" : c <= -lo ? "lo" : ""}">${sgn(c)}</td>`; };
+  if (look === "chart") {
+    const shown = rows.slice(page * PER, page * PER + PER), vals = shown.flatMap((p) => [p.nat[sortKey], p.other[sortKey]]).filter((v) => v != null);
+    const lo0 = Math.min(...vals), hi0 = Math.max(...vals), span = hi0 - lo0 || 1, at = (v) => (4 + (92 * (v - lo0)) / span).toFixed(1);
+    const lab = Object.fromEntries(STATS)[sortKey], L = LO(sortKey);
+    const track = (p) => { const a = p.other[sortKey], b = p.nat[sortKey], c = chg(p, sortKey); if (a == null || b == null) return "";
+      return `<span class="track" title="League Pass ${f1(a)} → national TV ${f1(b)}"><i class="seg ${c >= L ? "hi" : c <= -L ? "lo" : ""}" style="left:${Math.min(at(a), at(b))}%;width:${Math.abs(at(b) - at(a)).toFixed(1)}%"></i><i class="dot lp" style="left:${at(a)}%"></i><i class="dot nat" style="left:${at(b)}%"></i></span>`; };
+    const chips = (p) => STATS.filter(([k]) => k !== sortKey).map(([k, l]) => { const c = chg(p, k); return c != null && Math.abs(c) >= LO(k) ? `<span class="chip ${c > 0 ? "hi" : "lo"}" title="${f1(p.other[k])} → ${f1(p.nat[k])}">${l} ${sgn(c)}</span>` : ""; }).join("");
+    $("players").innerHTML = `<tr><th>Player</th><th class="num">GP<br><span class=small>nat / LP</span></th><th class="num">${lab}<br><span class=small>League Pass ○</span></th><th></th><th class="num">${lab}<br><span class=small>national TV ●</span></th><th class="num">Change</th><th>Also changed <span class=small>(clear changes only)</span></th></tr>` +
+      (shown.length ? shown.map((p) => { const c = chg(p, sortKey);
+        return `<tr class="prow" data-id="${esc(p.id)}" title="click for every split and his games"><td><b>${esc(p.name)}</b> <span class="team">${esc(p.team)}</span>${onTv.has(p.team) ? ` <span class="small" title="on national TV tonight">📺 tonight</span>` : ""}<br><span class="more">${open.has(p.id) ? "▾ hide splits & games" : "▸ all splits & games"}</span></td><td class="num">${p.nat.gp} / ${p.other.gp}</td><td class="num">${f1(p.other[sortKey])}</td><td>${track(p)}</td><td class="num"><b>${f1(p.nat[sortKey])}</b></td><td class="num big ${c == null ? "" : c >= L ? "hi" : c <= -L ? "lo" : ""}">${sgn(c)}</td><td>${chips(p)}</td></tr>${open.has(p.id) ? detail(p, 7) : ""}`; }).join("")
+        : `<tr><td colspan=7 class="empty">No players match.</td></tr>`);
+  } else
   $("players").innerHTML = `<tr><th rowspan=2>Player</th><th rowspan=2 class="num">GP<br><span class=small>nat / LP</span></th>${STATS.map(([k, l]) => `<th colspan=3 class="num gl sort${k === sortKey ? " on" : ""}" data-k="${k}" title="sort by the change; click again to flip">${l}${k === sortKey ? (dir === "up" ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>
     <tr>${STATS.map(() => `<th class="num gl">nat</th><th class="num" title="local TV / League Pass">LP</th><th class="num">chg</th>`).join("")}</tr>` +
     (rows.length ? rows.slice(page * PER, page * PER + PER).map((p) => `<tr class="prow" data-id="${esc(p.id)}" title="click for every split and his games"><td><b>${esc(p.name)}</b> <span class="team">${esc(p.team)}</span>${onTv.has(p.team) ? ` <span class="small" title="on national TV tonight">📺 tonight</span>` : ""}<br><span class="more">${open.has(p.id) ? "▾ hide splits & games" : "▸ all splits & games"}</span></td><td class="num">${p.nat.gp} / ${p.other.gp}</td>${STATS.map(([k]) => cell(p, k)).join("")}</tr>${open.has(p.id) ? detail(p, 2 + STATS.length * 3) : ""}`).join("")
@@ -259,6 +299,8 @@ fetch("data/national.json", { cache: "no-store" }).then((r) => r.json()).then((d
   const teams = [...new Set([...Object.keys(CONF), ...d.players.map((p) => p.team)])].filter(Boolean).sort((a, b) => (a === "FA") - (b === "FA") || a.localeCompare(b));
   $("team").innerHTML += teams.map((t) => `<option value="${t}">${t === "FA" ? "FA (no team now)" : t}</option>`).join("");
   ["team", "min", "mpg", "ppg", "q"].forEach((id) => $(id).addEventListener("input", render));
+  document.querySelectorAll("#look button").forEach((b) => { b.classList.toggle("on", b.dataset.l === look); b.onclick = () => { look = b.dataset.l; document.querySelectorAll("#look button").forEach((x) => x.classList.toggle("on", x === b)); render(); }; });
+  $("stat").onchange = () => { sortKey = $("stat").value; render(); };
   document.querySelectorAll("#clear button").forEach((b) => b.onclick = () => { onlyClear = b.dataset.c === "1"; document.querySelectorAll("#clear button").forEach((x) => x.classList.toggle("on", x === b)); render(); });
   document.querySelectorAll("#dir button").forEach((b) => b.onclick = () => { dir = b.dataset.d; syncDir(); render(); });
   $("foot").innerHTML = `National games: the NBA's 2026-27 Tip-Off Guide national schedule (ABC, ESPN, NBC, Peacock incl. the Monday Peacock/NBCSN games, Prime Video; not NBA TV or ESPN Radio), checked against ESPN's broadcast listings for every game played. Regular season; only games a player played count; a traded player's games are combined. Not a forecast: a baseline for who rises (or fades) with the bigger spotlight.`;

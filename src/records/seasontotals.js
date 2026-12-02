@@ -62,11 +62,27 @@ export function seasonTotals({ pg, seasons, names, nameKey = (n) => n, season, n
         : best.total - now === 0
           ? `${name} has ${fmt(now)} ${label} in ${n} games, tied with his best season (${was}); one more passes it`
           : `${name} has ${fmt(now)} ${label} in ${n} games, ${Math.round((100 * now) / best.total)}% of his best season (${was}); ${fmt(best.total - now + 1)} more passes it`;
-      out.push({ id, name, team, stat, label, now, games: n, best, share: Math.round((1000 * now) / best.total) / 1000, status, passedOn, passedIn,
+      const mins = games.map((g) => g.min).filter((m) => m != null);
+      out.push({ id, name, team, stat, label, now, games: n, mpg: mins.length ? Math.round((10 * mins.reduce((a, m) => a + m, 0)) / mins.length) / 10 : null, best, share: Math.round((1000 * now) / best.total) / 1000, status, passedOn, passedIn,
         need: status === "passed" ? 0 : best.total - now + 1, others: others.slice(0, 4), score, text });
     }
   }
   return out.sort((a, b) => b.score - a.score);
+}
+
+/**
+ * 0.216.0 (the user, 12/2, of Jared McCain a block from his season best: "rotation players like jared mccain can get an nba
+ * [live] alert when he passes the block mark. one, he's buzzy … and two he is at 21 games now but his record was with 67
+ * games. minutes played may also be a factor"): the rows NBA Live watches tonight (tonight.json `seasonBest`). A "near" row
+ * of a player whose team plays tonight, who is in the rotation (SBEST.mpg minutes a game this season) or a name
+ * (prominence SBEST.star), in SBEST.share of that season's games or fewer, and within one big game of passing it
+ * (SBEST.reach). No floor on the size of the total: five blocks counts. SBEST's numbers are Claude's.
+ */
+export const SBEST = { mpg: 15, star: 0.6, share: 0.6, reach: { pts: 45, reb: 20, ast: 15, stl: 6, blk: 6, fg3m: 9 } };
+export function seasonBestWatch(rows, { teams = null, stars = {} } = {}) {
+  return (rows || []).filter((r) => r.status === "near" && (!teams || teams.has(r.team)) && ((r.mpg ?? 0) >= SBEST.mpg || (stars[r.name] ?? 0) >= SBEST.star)
+    && r.games + 1 <= SBEST.share * r.best.g && r.need <= (SBEST.reach[r.stat] ?? 0))
+    .map((r) => ({ id: String(r.id), name: r.name, team: r.team, stat: r.stat, label: r.label, now: r.now, need: r.need, games: r.games, best: r.best }));
 }
 
 /**

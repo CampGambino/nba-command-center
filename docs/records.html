@@ -227,6 +227,7 @@
     <input type="search" id="cq" placeholder="Player">
   </div>
   <div class="key">Ordered by how noteworthy: a career high or low over a long career first, then the size of the change and who it's about (his career scoring); minutes count least. Each player's lines sit together under his best one. Shooting needs enough attempts this season (60 FGA, 25 3PA or 2PA, 15 FTA) and in each season compared with.</div>
+  <div id="cstand"></div>
   <div class="scroll"><table id="ctx"></table></div>
   <div class="key">Per game this season (8+ games) against each of his seasons since 1979-80 with 20+ games (the NBA Guide's year-by-year statistics, through 2025-26). Early-season samples are small: read the games column first.</div>
   <h2 id="seasontotals">Season totals vs his best season</h2>
@@ -379,12 +380,43 @@ function ctxGroups(rows) {
   }
   return out;
 }
+// 0.216.0 (the user, 12/2: "is there a more visually appealing way to present this information so the important shifts are
+// obvious, and this is another one where a summary table at top could help"): each line gets a badge saying what it is
+// (career low, lowest since a season, a big change), a bar from last season to now sized by the change relative to last
+// season (so a points drop and a percentage drop read on one scale), and the change in large type; the six most notable
+// lines, one a player, are said above the table and follow the filters.
+const CTX_CSS = document.createElement("style");
+CTX_CSS.textContent = `td.cb{white-space:nowrap}.cbadge{display:inline-block;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;border:1px solid currentColor}
+.cbadge.hi{color:var(--good)}.cbadge.lo{color:var(--bad)}
+.dbar{position:relative;display:inline-block;width:180px;max-width:28vw;height:14px;vertical-align:middle}
+.dbar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
+.dbar i{position:absolute;top:3px;height:8px;border-radius:2px}.dbar i.hi{background:var(--good)}.dbar i.lo{background:var(--bad)}
+td.cbig{font-size:16px;font-weight:700}tr.cstrong td{background:rgba(127,127,127,.07)}`;
+document.head.appendChild(CTX_CSS);
+const CTX_STAT = { pts: "Points a game", reb: "Rebounds a game", ast: "Assists a game", fg3m: "3-pointers a game", min: "Minutes a game", fg: "FG%", fg3: "3P%", fg2: "2P%", ft: "FT%" };
+function ctxBadge(c) {
+  const t = c.text || "", up = /career high/.test(t), down = /career low/.test(t);
+  if (up || down) return `<span class="cbadge ${up ? "hi" : "lo"}">Career ${up ? "high" : "low"}</span>${c.seasonsCompared ? ` <span class="small">of ${c.seasonsCompared + 1} seasons</span>` : ""}`;
+  const upS = c.kind === "high" || (c.kind === "change" && c.delta > 0);
+  if (c.since) return `<span class="cbadge ${upS ? "hi" : "lo"}">${upS ? "Highest" : "Lowest"} since ${esc(c.since)}</span>`;
+  if (c.delta != null) return `<span class="cbadge ${c.delta > 0 ? "hi" : "lo"}">${c.delta > 0 ? "Up" : "Down"} from last season</span>`;
+  return "";
+}
+function ctxBar(c) {
+  if (c.delta == null || !Number(c.last)) return "";
+  const rel = Math.max(-1, Math.min(1, c.delta / Number(c.last) / 0.6)), w = Math.abs(rel) * 50;   // the bar is full at a 60% change
+  return `<span class="dbar" title="${c.last} last season → ${c.now} now (${Math.round((100 * c.delta) / Number(c.last))}%)"><i class="${c.delta > 0 ? "hi" : "lo"}" style="left:${c.delta > 0 ? 50 : 50 - w}%;width:${w.toFixed(1)}%"></i></span>`;
+}
 function renderCtx() {
   const k = $("ckind").value, st = $("cstat").value, tm = $("cteam").value, q = $("cq").value.trim().toLowerCase();
   const rows = (D.context || []).filter((c) => (!k || c.kind === k) && (!st || c.stat === st) && (!tm || c.team === tm) && (!q || c.name.toLowerCase().includes(q)));
-  $("ctx").innerHTML = `<tr><th>Player</th><th>What</th><th class="num">Now</th><th class="num">Last season</th><th class="num">Change</th><th class="num">GP</th></tr>` +
-    (rows.length ? ctxGroups(rows).slice(0, 150).map(({ c, first, span }) => `<tr>${first ? `<td${span > 1 ? ` rowspan="${span}"` : ""}><b>${esc(c.name)}</b> <span class="team">${esc(c.team)}</span>${aw(c.name)}</td>` : ""}<td>${esc(c.text.replace(/^[^:]+: /, ""))}</td><td class="num">${c.now}</td><td class="num">${c.last}</td><td class="num ${c.delta > 0 ? "hi" : c.delta < 0 ? "lo" : ""}">${c.delta == null ? "–" : `${c.delta > 0 ? "+" : ""}${c.delta}`}</td><td class="num">${c.games}</td></tr>`).join("")
-      : `<tr><td colspan=6 class="empty">Nothing matches.</td></tr>`);
+  const seen = new Set(), so = [];
+  for (const c of [...rows].sort((a, b) => (b.score || 0) - (a.score || 0))) { if (seen.has(c.name)) continue; seen.add(c.name); so.push(`<b>${esc(c.name)}</b> (${esc(c.team)}): ${esc(c.text.replace(/^[^:]+: /, ""))} <span class="small">· ${c.games} games</span>`); if (so.length === 6) break; }
+  $("cstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+  const strong = (c) => /career (high|low)/.test(c.text || "") && (c.seasonsCompared || 0) >= 7;   // a career mark over eight seasons or more: shaded
+  $("ctx").innerHTML = `<tr><th>Player</th><th>What</th><th></th><th class="num">Last season</th><th title="how far this season is from last, relative to last season; full at 60%">Less · More</th><th class="num">Now</th><th class="num">Change</th><th class="num">GP</th></tr>` +
+    (rows.length ? ctxGroups(rows).slice(0, 150).map(({ c, first, span }) => `<tr class="${strong(c) ? "cstrong" : ""}">${first ? `<td${span > 1 ? ` rowspan="${span}"` : ""}><b>${esc(c.name)}</b> <span class="team">${esc(c.team)}</span>${aw(c.name)}</td>` : ""}<td title="${esc(c.text)}">${esc(c.stat === "pct" ? c.text.replace(/^[^:]+: /, "") : CTX_STAT[c.stat] || c.label || c.stat)}</td><td class="cb">${ctxBadge(c)}</td><td class="num">${c.last}</td><td>${ctxBar(c)}</td><td class="num"><b>${c.now}</b></td><td class="num cbig ${c.delta > 0 ? "hi" : c.delta < 0 ? "lo" : ""}">${c.delta == null ? "–" : `${c.delta > 0 ? "+" : ""}${c.delta}`}</td><td class="num">${c.games}</td></tr>`).join("")
+      : `<tr><td colspan=8 class="empty">Nothing matches.</td></tr>`);
 }
 const PS_BOOK = { playoffs: "Playoffs", finals: "Finals", playIn: "Play-In", allStar: "All-Star Game", allStarActive: "All-Star Game, active players" };
 function renderBook() {

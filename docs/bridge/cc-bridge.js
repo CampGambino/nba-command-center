@@ -203,7 +203,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 48;
+  var VERSION = 49;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1337,6 +1337,7 @@ function teamStake(t, g) {
       try { featChecks(game, sides, box, tag, scr); } catch (e) { state.featCheckError = String(e && e.message || e); }
       try { streakChecks(game, sides, box, tag, scr); } catch (e) { state.streakCheckError = String(e && e.message || e); }
       try { arenaChecks(game, sides, box, tag, scr); } catch (e) { state.arenaError = String(e && e.message || e); }
+      try { seasonBestChecks(game, sides, box, tag, scr); } catch (e) { state.seasonBestError = String(e && e.message || e); }
       try { lastTimeChecks(game, sides, box, tag, scr); } catch (e) { state.lastTimeError = String(e && e.message || e); }
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
       try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
@@ -1695,6 +1696,33 @@ function teamStake(t, g) {
           statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, "POINTS"]]) : "",
           sub: "Command Center · arena scoring records (a list of 6/9/26 plus every game since)" + unsure,
           live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+        });
+      });
+    });
+  }
+
+  // ---- v49 (the user, 12/2, of Jared McCain a block from his most in a season, in 21 games against 67): a rotation
+  // player passes his best season's total in a counting stat tonight (tonight.json `seasonBest`: the build's list of who is
+  // within one game of it, in far fewer games than that season took). One card a player and stat, when he passes it. ----
+  function seasonBestChecks(game, sides, box, tag, scr) {
+    var S = state.tonight && state.tonight.seasonBest;
+    if (!S || !S.length || (state.data && state.tonight.today !== state.data.today)) return;
+    ["away", "home"].forEach(function (side) {
+      var team = side === "away" ? sides.away : sides.home;
+      (box[side] || []).forEach(function (p) {
+        if (!p || (p.min || 0) < 1) return;
+        S.forEach(function (r) {
+          if (String(r.id) !== String(p.id) || r.team !== team) return;
+          var v = Number(p[FIELD[r.stat]]) || 0;
+          if (v < r.need) return;
+          var name = p.name || p.displayName || r.name, total = r.now + v, g = r.games + 1;
+          fire("cc-sbest-" + game.id + "-" + p.id + "-" + r.stat, {
+            type: "milestone", icon: "📈 SEASON BEST",
+            text: name + " (" + team + ") — " + total + " " + r.label + " this season, already his most in any season (" + r.best.total + " in " + r.best.g + " games, " + r.best.season + "), in his " + g + (g % 100 >= 11 && g % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][g % 10] || "th") + " game",
+            statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, String(r.label).toUpperCase() + " TONIGHT"]]) : "",
+            sub: "Command Center · season totals against his own best season",
+            live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+          });
         });
       });
     });

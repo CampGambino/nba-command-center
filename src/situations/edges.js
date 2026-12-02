@@ -23,6 +23,18 @@ import { playerGames, vsDefenses, sideFloors } from "./vsplayers.js";
 import { ord, nick } from "../text.js";
 
 export const EDGE = { end: 5, players: 10, minGames: 5, share: 0.5, coverage: 0.8, topDef: 5, outliers: 10, gap: 4, teamGap: 5, perGame: 6 };
+// 0.216.0 (the user, 12/2, of the Pistons 7-0 against the 8 worst records and 6-7 against the rest, and of Scottie Barnes
+// against the top 8 defenses: "is there a sliding scale, not just top 5 and bottom 5 … having a hard rule of top/bottom 5
+// misses these matchups"): each group is tried at every size in SLIDE, and a player or team is said at the size where the
+// split is strongest (the gap weighed by the games on both sides). IMBALANCE: a team's record against a group of records
+// set against its record against everyone else, said on a night the opponent is outside the group too (every opponent is
+// on one side of that split): `games` on each side, `pct` of win percentage apart. These numbers are Claude's.
+export const SLIDE = [3, 4, 5, 6, 7, 8, 9, 10];
+export const IMBALANCE = { games: 5, pct: 0.5 };
+// At a size other than the old five, a player must be among the SLID.players biggest drops or rises and a team among the
+// SLID.teams biggest (five and ten at size five, as before): eight sizes of four groups are 32 lists to be on.
+export const SLID = { players: 5, teams: 3 };
+const strength = (gap, a, b) => Math.abs(gap) * Math.sqrt((a * b) / Math.max(1, a + b));
 // 0.135: the groups an opponent can be in. `by`/`side` as in ratings.js topSet; `what` reads after "against the".
 export const GROUPS = [
   { cat: "topdef", by: "defense", side: "top", what: (n) => `top ${n} defenses`, tag: (n) => `vs top-${n} defenses` },
@@ -103,17 +115,19 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
   const lines = teamGameLines(rows), R = ratings(lines);
   const topD = topSet(R, EDGE.topDef, "defense");
   // 0.135: each group's players and teams, ranked by how much they change against it (see GROUPS).
-  const PGs = teamFiles ? playerGames(teamFiles) : null, N = EDGE.topDef;
-  const G = GROUPS.map((g) => {
+  const PGs = teamFiles ? playerGames(teamFiles) : null;
+  const G = GROUPS.flatMap((g) => SLIDE.map((N) => {
     const set = topSet(R, N, g.by, g.side), vs = PGs ? vsDefenses(PGs, set) : { rows: [] };
     const tv = vsTop(lines, N, g.by, g.side).teams, key = g.by === "record" ? "net" : "ortg";
     // 0.161.0, 0.162.0: a team needs three games on each side, and more on the smaller side as the season fills (vsplayers.js sideFloors)
     const floors = sideFloors(Object.values(tv).map((x) => x.vsTop?.games || 0), Object.values(tv).map((x) => x.rest?.games || 0));
     const diffs = Object.entries(tv).filter(([, x]) => x.diff != null && x.vsTop?.games >= floors.vs && x.rest?.games >= floors.rest)
-      .map(([t, x]) => ({ t, diff: x.diff, games: x.vsTop.games, vs: x.vsTop[key], rest: x.rest[key], w: x.vsTop.w, l: x.vsTop.l, rw: x.rest.w, rl: x.rest.l })).sort((a, b) => a.diff - b.diff);
+      .map(([t, x]) => ({ t, diff: x.diff, games: x.vsTop.games, rg: x.rest.games, vs: x.vsTop[key], rest: x.rest[key], w: x.vsTop.w, l: x.vsTop.l, rw: x.rest.w, rl: x.rest.l })).sort((a, b) => a.diff - b.diff);
+    // every team's record against the group and against the rest, whatever the floors (for IMBALANCE)
+    const wl = Object.fromEntries(Object.entries(tv).filter(([, x]) => x.vsTop && x.rest).map(([t, x]) => [t, { w: x.vsTop.w, l: x.vsTop.l, rw: x.rest.w, rl: x.rest.l }]));
     const label = g.what(N) + (set.size > N ? ` (${set.size} teams, ties included)` : "");
-    return { ...g, set, label, drops: vs.rows.filter((x) => x.gap < 0), rises: vs.rows.filter((x) => x.gap > 0).reverse(), diffs, key };
-  });
+    return { ...g, N, set, label, drops: vs.rows.filter((x) => x.gap < 0), rises: vs.rows.filter((x) => x.gap > 0).reverse(), diffs, key, wl };
+  }));
   const oppWord = (g, def) => (g.by === "defense" ? `the ${nick(def)} are ${ord(R[def].drank)} in defensive rating` : `the ${nick(def)} are ${R[def].w}-${R[def].l}`);
   const out = [];
   for (const g of tonight) {
@@ -145,24 +159,46 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
       }
       // 0.135: against a group tonight's opponent is in. One line per player (and per team) naming every group he is an
       // outlier against that includes this opponent, scored on the biggest.
-      const hits = {}, teamHits = [];
+      // 0.216.0: each kind of group at every size in SLIDE; one hit a kind, at the size where the split is strongest
+      const cand = {}, teamCand = {}, lean = {};
       for (const g of G) {
-        if (!g.set.has(def)) continue;
+        if (!g.set.has(def)) {
+          const r = g.by === "record" ? g.wl[off] : null;
+          if (r && r.w + r.l >= IMBALANCE.games && r.rw + r.rl >= IMBALANCE.games) {
+            const d = r.w / (r.w + r.l) - r.rw / (r.rw + r.rl);
+            // a winning record on one side of the split and a losing one on the other (every team does better against the worst)
+            const split = (r.w >= r.l) !== (r.rw >= r.rl);
+            if (split && Math.abs(d) >= IMBALANCE.pct && (!lean[g.cat] || Math.abs(d) > Math.abs(lean[g.cat].d) || (Math.abs(d) === Math.abs(lean[g.cat].d) && g.N > lean[g.cat].g.N))) lean[g.cat] = { g, r, d };
+          }
+          continue;
+        }
         for (const [list, word] of [[g.drops, "drop"], [g.rises, "rise"]]) list.slice(0, EDGE.outliers).forEach((x, i) => {
-          if (x.tri !== off || Math.abs(x.gap) < EDGE.gap) return;
-          (hits[x.name] ??= []).push({ g, x, i, word, s: (1.8 + Math.min(0.6, Math.abs(x.gap) / 20) + 0.02 * (EDGE.outliers - i)) * role(x.avg) });
+          if (x.tri !== off || Math.abs(x.gap) < EDGE.gap || (g.N !== EDGE.topDef && i >= SLID.players)) return;
+          const h = { g, x, i, word, w: strength(x.gap, x.vsGp, x.restGp), s: (1.8 + Math.min(0.6, Math.abs(x.gap) / 20) + 0.02 * (EDGE.outliers - i)) * role(x.avg) };
+          const c = (cand[x.name] ??= {});
+          if (!c[g.cat] || h.w > c[g.cat].w) c[g.cat] = h;
         });
         const ti = g.diffs.findIndex((x) => x.t === off), td = g.diffs[ti];
         if (td && Math.abs(td.diff) >= EDGE.teamGap && (ti < EDGE.end || ti >= g.diffs.length - EDGE.end)) {
           const fromTop = ti < EDGE.end ? ti : g.diffs.length - 1 - ti;
-          teamHits.push({ g, td, fromTop, word: ti < EDGE.end ? "drop" : "rise", s: 1.8 + Math.min(0.5, Math.abs(td.diff) / 30) + 0.1 * (EDGE.end - 1 - fromTop) });
+          if (g.N !== EDGE.topDef && fromTop >= SLID.teams) continue;
+          const h = { g, td, fromTop, word: ti < EDGE.end ? "drop" : "rise", w: strength(td.diff, td.games, td.rg), s: 1.8 + Math.min(0.5, Math.abs(td.diff) / 30) + 0.1 * (EDGE.end - 1 - fromTop) };
+          if (!teamCand[g.cat] || h.w > teamCand[g.cat].w) teamCand[g.cat] = h;
         }
+      }
+      const hits = Object.fromEntries(Object.entries(cand).map(([n, c]) => [n, Object.values(c)])), teamHits = Object.values(teamCand);
+      // a record that leans on one end of the league, on a night the opponent is not in that group (and no line above says it)
+      // one such line a team a game: the stronger of the two ends
+      for (const [cat, { g, r, d }] of Object.entries(lean).sort((a, b) => Math.abs(b[1].d) - Math.abs(a[1].d)).slice(0, 1)) {
+        if (teamCand[cat]) continue;
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat, tag: `${g.tag(g.N)} · ${off}`, score: 1.6 + Math.min(0.6, Math.abs(d) / 1.5),
+          text: `The ${nick(off)} are ${r.w}-${r.l} against the ${g.label} and ${r.rw}-${r.rl} against everyone else; the ${nick(def)} (${R[def].w}-${R[def].l}) are not in that group.` });
       }
       const sgn = (v) => `${v > 0 ? "+" : "−"}${r1(Math.abs(v))}`, nth = (i) => (i === 0 ? "" : `${ord(i + 1)}-`);
       for (const [name, hs] of Object.entries(hits)) {
         hs.sort((a, b) => b.s - a.s);
         const [h, ...more] = hs, x = h.x;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(N)} · ${name}`, score: h.s + 0.15 * more.length,
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, score: h.s + 0.15 * more.length,
           text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` +
             more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}); ${oppWord(y.g, def)}.`).join("") });
       }
@@ -172,7 +208,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
           ? `scored ${r1(t.td.vs)} points per 100 possessions in ${t.td.games} games against the ${t.g.label} and ${r1(t.td.rest)} against everyone else (${sgn(t.td.diff)})`
           : `gone ${t.td.w}-${t.td.l} against the ${t.g.label} (net rating ${sgn(t.td.vs)}) and ${t.td.rw}-${t.td.rl} against everyone else (${sgn(t.td.rest)}), a swing of ${sgn(t.td.diff)} per 100`);
         const [h, ...more] = teamHits;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(N)} · ${off}`, score: h.s + 0.15 * more.length,
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(h.g.N)} · ${off}`, score: h.s + 0.15 * more.length,
           text: `The ${nick(off)} have ${say(h)}, the ${nth(h.fromTop)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` + more.map((t) => ` They have ${say(t)}, the ${nth(t.fromTop)}biggest ${t.word}.`).join("") });
       }
     }

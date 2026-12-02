@@ -630,6 +630,14 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const gm = (o = {}) => [{ id: "rr1", status: "live", period: 3, clock: "5:00", away: { tricode: "AAA", score: 100 }, home: { tricode: "BBB", score: 96 }, boxscore: { away: team(), home: [P("h1", "Home Guy", { pts: 10 })] }, ...o }];
     const rare = (r) => Object.fromEntries([...r.cards].filter(([k]) => k.startsWith("cc-rare-")).map(([k, c]) => [k.replace("cc-rare-rr1-", ""), c]));
     const go = async (games) => { const r = run({ games }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
+    // v49 (0.216.0): a rotation player passes his best season's total tonight (tonight.json `seasonBest`)
+    tonightData.seasonBest = [{ id: "o2", name: "Filler", team: "AAA", stat: "blk", label: "blocks", now: 5, need: 1, games: 21, best: { season: "2025-26", total: 5, g: 67 } },
+      { id: "o1", name: "Plain Guy", team: "AAA", stat: "blk", label: "blocks", now: 9, need: 2, games: 20, best: { season: "2024-25", total: 10, g: 60 } }, { id: "h1", name: "Home Guy", team: "CCC", stat: "pts", label: "points", now: 100, need: 5, games: 10, best: { season: "2025-26", total: 104, g: 40 } }];
+    const rS = await go(gm({ boxscore: { away: [...team().slice(0, 3), P("o1", "Plain Guy", { pts: 31, blk: 1 }), P("o2", "Filler", { pts: 8, blk: 1 })], home: [P("h1", "Home Guy", { pts: 10 })] } }));
+    delete tonightData.seasonBest;
+    const sb = [...rS.cards].filter(([k]) => k.startsWith("cc-sbest-"));
+    ok(sb.length === 1 && sb[0][0] === "cc-sbest-rr1-o2-blk" && sb[0][1].icon === "📈 SEASON BEST" && sb[0][1].text === "Filler (AAA) — 6 blocks this season, already his most in any season (5 in 67 games, 2025-26), in his 22nd game",
+      "bridge v49 (0.216.0): a player on the build's season-best list who passes the total tonight gets one card (not one a block short, not a row for another team's player)", JSON.stringify(sb));
     const r3 = await go(gm()), q3 = rare(r3);
     ok(Object.keys(q3).sort().join(" ") === "v1 w1" && q3.w1.icon === "🦄 ONE OF ONE" && q3.w1.text === "Big Man (AAA) — 52 points and 24 rebounds: no one else has done that since 1973-74"
       && q3.w1.sub === "Command Center · regular season, box scores since 1973-74" && q3.w1.statLine === "52 PTS · 24 REB"

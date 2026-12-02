@@ -661,9 +661,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
     const prep = prepLines({ pg, rows, logs: logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
-      const { seasonTotals } = await import("../src/records/seasontotals.js");
+      const { seasonTotals, NEAR } = await import("../src/records/seasontotals.js");
       const st = seasonTotals({ pg, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag });
-      fs.writeFileSync(path.join(root, "docs", "data", "seasontotals.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: rows.reduce((a, g) => (g.d > a ? g.d : a), ""), near: 0.85, rows: st }));
+      fs.writeFileSync(path.join(root, "docs", "data", "seasontotals.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: rows.reduce((a, g) => (g.d > a ? g.d : a), ""), near: NEAR, rows: st }));
       console.log(`season totals: ${st.filter((r) => r.status === "passed").length} past their best season in fewer games, ${st.filter((r) => r.status === "near").length} at 85%+ of it (e.g. ${st[0]?.text || "none"})`);
     } catch (e) { console.error(`season totals not written: ${e.message}`); }
     // Season-long and morning-after lines (0.70): trades, starter/bench, vs MVP season, lineups, record turns, best
@@ -1518,7 +1518,14 @@ try {
     // BENCH IMPACT card (the user, 11/16: "maybe there is a way to track if this is a common occurrence").
     let bench = null;
     try { const { benchOverStarters } = await import("../src/situations/bench.js"); bench = benchOverStarters(rows); } catch (e) { console.error(`bench counts not made: ${e.message}`); }
-    fs.writeFileSync(path.join(root, "docs", "data", "tonight.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, games, defense, stars, situations, arenas, lasttime: lastTime?.watch || {}, zeros: args.prep?.zeros || {}, bench }));
+    // 0.216.0: season bests within one game, for NBA Live's card (src/records/seasontotals.js seasonBestWatch; bridge v49)
+    let seasonBest = [];
+    try {
+      const { seasonBestWatch } = await import("../src/records/seasontotals.js");
+      seasonBest = seasonBestWatch(rd("seasontotals.json").rows, { teams: new Set((watch.games || []).flatMap((g) => [g.homeTri, g.awayTri])), stars: rd("prep.json").stars || {} });
+      console.log(`season bests within reach tonight (NBA Live): ${seasonBest.map((r) => `${r.name} ${r.need} ${r.label}`).join(", ") || "none"}`);
+    } catch (e) { console.error(`season bests for NBA Live not made: ${e.message}`); }
+    fs.writeFileSync(path.join(root, "docs", "data", "tonight.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, games, defense, stars, situations, arenas, lasttime: lastTime?.watch || {}, zeros: args.prep?.zeros || {}, bench, seasonBest }));
     // The briefing (0.66): one ranking over every candidate line, with what was already shown on earlier days.
     try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");
