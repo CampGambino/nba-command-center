@@ -220,7 +220,8 @@ $("out").onchange = render;
 loadTeam().catch((e) => { $("summary").textContent = "Couldn't load the data: " + e.message; });
 
 // ---- One player with / without another (GameFlow's with / without a teammate, 0.58): any two players in the league ----
-let FILES = null, PEOPLE = [], mode = new URLSearchParams(location.search).get("a") ? "pair" : "team";
+const SUB_TEAM = $("sub").textContent;
+let FILES = null, PEOPLE = [], mode = new URLSearchParams(location.search).has("a") || new URLSearchParams(location.search).get("mode") === "pair" ? "pair" : "team";   // 0.214.0: the menu's "One player with / without another" opens that view (?mode=pair), not the team one
 const byLabel = new Map();
 const labelOf = (p) => `${p.name} · ${p.tri}`;
 async function loadAll() {
@@ -260,9 +261,11 @@ function renderPair() {
 async function showMode() {
   document.querySelectorAll("#mode button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
   $("m-pair").hidden = mode !== "pair"; $("m-team").hidden = mode !== "team";
+  $("sub").textContent = mode === "pair" ? "Pick any two players: one's numbers in the games the other played and the games he missed (teammates), or against him (opponents)." : SUB_TEAM;
+  document.title = `NBA Command Center · ${mode === "pair" ? "One player with / without another" : "With / without"}`;
   if (mode === "pair") { $("pkey").textContent = "Loading every team's box scores…"; await loadAll(); renderPair(); }
 }
-document.querySelectorAll("#mode button").forEach((b) => b.onclick = () => { mode = b.dataset.m; showMode(); });
+document.querySelectorAll("#mode button").forEach((b) => b.onclick = () => { mode = b.dataset.m; const u = new URL(location.href); if (mode === "pair") u.searchParams.set("mode", "pair"); else { u.searchParams.delete("mode"); u.searchParams.delete("a"); u.searchParams.delete("b"); } history.replaceState(null, "", u); showMode(); });
 for (const id of ["pa", "pb"]) $(id).addEventListener("change", renderPair);
 showMode();
 </script>

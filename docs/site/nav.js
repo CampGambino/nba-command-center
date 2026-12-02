@@ -36,9 +36,10 @@ const MENUS = [
   ["Players", [
     ["One player: everything on him", "player.html", "Player"],
     ["With / without · last N games", "players.html", "With / without"],
-    ["One player with / without another", "players.html?a=", "With / without"],
-    ["Clutch: players", "clutch.html", "Clutch"],
-    ["4th quarter · final two minutes", "clutch.html?mode=q4", "Clutch"],
+    ["One player with / without another", "players.html?mode=pair", "With / without"],
+    ["Clutch: players", "clutch.html?who=players", "Clutch"],
+    ["4th quarter: players", "clutch.html?who=players&mode=q4", "Clutch"],
+    ["Final 2 minutes of close games (4th and OT): players", "clutch.html?who=players&mode=l2m", "Clutch"],
     ["Team leaders: categories led, 50-40-90", "leaders.html", "Leaders"],
     ["Players vs the top teams · vs the bottom", "defenses.html?view=players", "vs top teams"],
     ["National TV vs League Pass", "national.html", "National TV"],
@@ -53,8 +54,7 @@ const MENUS = [
     ["Teams vs the top · vs the bottom", "defenses.html", "vs top teams"],
     ["Defense: 30-point games, career highs allowed, scoring by type", "defenses.html?view=thirty", "vs top teams"],
     ["Lineups: a team's best and worst units", "lineups.html", "Lineups"],
-    ["Clutch and 4th quarter: teams", "clutch.html", "Clutch"],
-    ["Team leaders, season totals", "leaders.html", "Leaders"],
+    ["Clutch, 4th quarter, final 2 minutes: teams", "clutch.html?who=teams", "Clutch"],
     ["Record on national TV, by network", "national.html", "National TV"],
   ]],
   ["Records", [
@@ -82,6 +82,20 @@ const MENUS = [
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const here = (location.pathname.split("/").pop() || "index.html").replace(/^$/, "index.html");
 const pageOf = (href) => (href.split(/[?#]/)[0].replace(/^\.\/?$/, "index.html") || "index.html");
+// 0.214.0 (the user, 12/2: two entries of one page both lit, and both opened the same view): an entry is "here" when its
+// page is this one and every ?param it names is in this address; of several such entries only the most exact are marked.
+// A page opened with no params marks its entries that name none.
+const fit = (href) => {
+  if (pageOf(href) !== here) return -1;
+  const q = new URLSearchParams((href.split("?")[1] || "").split("#")[0]), mine = new URLSearchParams(location.search);
+  let n = 0;
+  for (const [k, v] of q) { if (mine.get(k) !== v) return -1; n++; }
+  const h = href.includes("#") ? "#" + href.split("#")[1] : "";
+  if (h) { if (location.hash === h) n++; else if (location.hash) return -1; else n -= 0.5; }
+  return n;
+};
+const BEST = Math.max(-1, ...MENUS.flatMap(([, items]) => items.map(([, h]) => fit(h))));
+const isHere = (href) => (BEST > -1 ? fit(href) === BEST : pageOf(href) === here);
 
 function draw() {
   const old = document.querySelector("header nav:not(.tabs), nav.ccnav");
@@ -94,9 +108,9 @@ function draw() {
   const bar = document.createElement("div");
   bar.className = "cc-bar";
   const groups = MENUS.map(([name, items], gi) => {
-    const on = gi === 0 ? here === "index.html" : items.some(([, href]) => pageOf(href) === here);
+    const on = gi === 0 ? here === "index.html" : items.some(([, href]) => isHere(href));
     return `<div class="cc-menu" data-g="${gi}"><button type="button" aria-expanded="false" class="${on ? "on" : ""}">${esc(name)} ▾</button>`
-      + `<div class="cc-drop" role="menu">${items.map(([l, h, tab]) => `<a role="menuitem" href="${esc(h)}" class="${pageOf(h) === here ? "here" : ""}">${esc(l)}<small>${esc(tab)}</small></a>`).join("")}</div></div>`;
+      + `<div class="cc-drop" role="menu">${items.map(([l, h, tab]) => `<a role="menuitem" href="${esc(h)}" class="${isHere(h) ? "here" : ""}">${esc(l)}<small>${esc(tab)}</small></a>`).join("")}</div></div>`;
   }).join("");
   bar.innerHTML = `<div class="in"><a class="cc-brand" href="./"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></i>Command Center</a>`
     + `<nav class="cc-menus" aria-label="Main">${groups}</nav>`

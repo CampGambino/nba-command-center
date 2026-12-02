@@ -102,6 +102,8 @@
   .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .toggle button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; color: var(--muted); }
   .toggle button.on { background: var(--accent); color: #fff; }
+  .toggle a { padding: 5px 10px; font-size: 13px; color: var(--muted); text-decoration: none; }
+  .toggle a.on { background: var(--accent); color: #fff; }
   .odd { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0; margin: 0; list-style: none; }
   .odd li { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .odd li:last-child { border-bottom: 0; }
@@ -117,24 +119,28 @@
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main>
-  <div class="controls"><span class="toggle" id="mode"><button data-m="clutch" class="on">Clutch time</button><button data-m="l2m" id="l2mBtn">Final 2 minutes</button><button data-m="q4">4th quarter</button></span></div>
+  <div class="controls"><span class="toggle" id="who"><a data-w="players" href="clutch.html?who=players">Players</a><a data-w="teams" href="clutch.html?who=teams">Teams</a></span><span class="toggle" id="mode"><button data-m="clutch" class="on">Clutch time</button><button data-m="l2m" id="l2mBtn">Final 2 min of the 4th and each OT, within 3</button><button data-m="q4">4th quarter</button></span></div>
   <div class="key" id="modeKey"></div>
 
+  <div id="teamsPart">
   <h2>Teams</h2>
   <div class="controls"><span class="toggle" data-t="team"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span><label>Click a column to sort; click again to flip.</label></div>
   <div class="scroll"><table id="teams"></table></div>
+  </div>
 
+  <div id="playersPart">
   <h2>Players</h2>
   <div class="controls">
     <select id="team"><option value="">All teams</option></select>
     <input type="search" id="q" placeholder="Player">
     <label>Min games <select id="mingp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
     <span class="toggle" data-t="player"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span>
-    <span class="toggle" id="per"><button data-p="tot" class="on">Totals</button><button data-p="36">Per 36 min</button></span>
+    <span class="toggle" id="per"><button data-p="tot" class="on">Totals</button><button data-p="game">Per game</button><button data-p="36">Per 36 min</button></span>
   </div>
   <div id="stand"></div>
   <div class="scroll"><table id="players"></table></div>
   <div class="pager" id="pager"></div>
+  </div>
 </main>
 <footer id="foot"></footer>
 <script>
@@ -150,7 +156,7 @@ let P = null, S = null, DATA = {}, mode = "clutch";
 const dash = (v) => (v == null || (typeof v === "number" && Number.isNaN(v)) ? "–" : v);   // the final-two-minutes file has no assists, steals or blocks
 const KEY = {
   clutch: "Clutch time: the last 5 minutes of the 4th quarter or overtime with the score within 5 points (the NBA's definition). Season totals, from ESPN play-by-play.",
-  l2m: "Final 2 minutes: the last two minutes of the 4th quarter and of every overtime period, each counted on its own when the score was within 3 points at some moment of it (the window of the league's Last Two Minute reports). An overtime game can add two minutes per period; the first three minutes of an overtime are not counted. Season totals from the Game Flow files; assists, steals and blocks aren't counted here. Team W-L is those games' results; +/- is points for and against in those stretches.",
+  l2m: "Final 2 minutes, close games only: the last two minutes of the 4th quarter, and the last two minutes of each overtime period, counted only when the score was within 3 points at some moment of those two minutes (the window of the league's Last Two Minute reports). Not every game's final two minutes, and not the same games as clutch time (last 5 minutes, within 5): a game within 5 with four minutes left that is a 9-point game by the two-minute mark is clutch but not here. Overtime is included: each overtime's last two minutes count as their own stretch when within 3 (its first three minutes are not counted), so an overtime game can add two minutes per period. Season totals from the Game Flow files; assists, steals and blocks aren't counted here. Team W-L is those games' results; +/- is points for and against in those stretches.",
   q4: "4th quarter: all of the 4th quarter, any score (overtime not included). Season totals, from ESPN play-by-play. Team W-L is quarters won and lost (ties not shown).",
 };
 const state = { team: { key: "pm", dir: "best" }, player: { key: "pts", dir: "best" } };
@@ -159,7 +165,8 @@ const PER = 25;
 // 0.65 (the user, 11/14: "use pages… highlight any outliers that make it obvious"): the top 3 in a column are marked
 // (bottom 3 for the shooting percentages and turnovers), league-wide, among players with 2+ games; percentages need
 // enough attempts (FG 8, 3P 5, FT 8).
-const ATT = { fgp: (p) => p.fga >= 8, fg3p: (p) => p.fg3a >= 5, ftp: (p) => p.fta >= 8 };
+const raw = (p) => p._raw || p;   // 0.214.0: attempts floors read the season totals in the per-game and per-36 views
+const ATT = { fgp: (p) => raw(p).fga >= 8, fg3p: (p) => raw(p).fg3a >= 5, ftp: (p) => raw(p).fta >= 8 };
 const LOWBAD = new Set(["fgp", "fg3p", "ftp", "pm"]);
 function marks(all) {
   const out = {};
@@ -197,11 +204,11 @@ function standouts(all) {
 }
 // [key, header, value (higher = better), cell]
 const PCOLS = [
-  ["gp", "GP", (p) => p.gp, (p) => p.gp], ["min", "MIN", (p) => p.min, (p) => p.min.toFixed(1)],
+  ["gp", "GP", (p) => p.gp, (p) => p.gp], ["min", "MIN", (p) => p.min, (p) => (p.min == null ? "" : p.min.toFixed(1))],
   ["pts", "PTS", (p) => p.pts, (p) => nf(p.pts)],
-  ["fg", "FGM-A", (p) => p.fgm, (p) => `${nf(p.fgm)}-${nf(p.fga)}`], ["fgp", "FG%", (p) => (p.fga >= 3 ? pct(p.fgm, p.fga) : null), (p) => p1(pct(p.fgm, p.fga))],
-  ["fg3", "3PM-A", (p) => p.fg3m, (p) => `${nf(p.fg3m)}-${nf(p.fg3a)}`], ["fg3p", "3P%", (p) => (p.fg3a >= 3 ? pct(p.fg3m, p.fg3a) : null), (p) => p1(pct(p.fg3m, p.fg3a))],
-  ["ft", "FTM-A", (p) => p.ftm, (p) => `${nf(p.ftm)}-${nf(p.fta)}`], ["ftp", "FT%", (p) => (p.fta >= 3 ? pct(p.ftm, p.fta) : null), (p) => p1(pct(p.ftm, p.fta))],
+  ["fg", "FGM-A", (p) => p.fgm, (p) => `${nf(p.fgm)}-${nf(p.fga)}`], ["fgp", "FG%", (p) => (raw(p).fga >= 3 ? pct(p.fgm, p.fga) : null), (p) => p1(pct(p.fgm, p.fga))],
+  ["fg3", "3PM-A", (p) => p.fg3m, (p) => `${nf(p.fg3m)}-${nf(p.fg3a)}`], ["fg3p", "3P%", (p) => (raw(p).fg3a >= 3 ? pct(p.fg3m, p.fg3a) : null), (p) => p1(pct(p.fg3m, p.fg3a))],
+  ["ft", "FTM-A", (p) => p.ftm, (p) => `${nf(p.ftm)}-${nf(p.fta)}`], ["ftp", "FT%", (p) => (raw(p).fta >= 3 ? pct(p.ftm, p.fta) : null), (p) => p1(pct(p.ftm, p.fta))],
   ["reb", "REB", (p) => p.reb, (p) => nf(p.reb)], ["ast", "AST", (p) => p.ast, (p) => nf(p.ast)], ["tov", "TOV", (p) => -p.tov, (p) => nf(p.tov)],
   ["stl", "STL", (p) => p.stl, (p) => nf(p.stl)], ["blk", "BLK", (p) => p.blk, (p) => nf(p.blk)], ["pm", "+/-", (p) => p.pm, (p) => sg(nf(p.pm))],
 ];
@@ -212,19 +219,21 @@ const TCOLS = [
   ["ftp", "FT%", (t) => pct(t.ftm, t.fta), (t) => p1(pct(t.ftm, t.fta))], ["fta", "FTA", (t) => t.fta, (t) => t.fta],
   ["tov", "TOV", (t) => -t.tov, (t) => t.tov], ["ast", "AST", (t) => t.ast, (t) => t.ast],
 ];
-let per36 = false;
+let per = "tot";   // 0.214.0 (the user, 12/2: "this could use a per game filter as well"): totals, per game, per 36 minutes
 const SCALE = ["pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "pm"];
-const scale36 = (p) => ({ ...p, ...Object.fromEntries(SCALE.map((k) => [k, p.min > 0 && p[k] != null && !Number.isNaN(p[k]) ? (p[k] * 36) / p.min : p[k]])) });
+const scale36 = (p) => ({ ...p, ...Object.fromEntries(SCALE.map((k) => [k, p.min > 0 && p[k] != null && !Number.isNaN(p[k]) ? (p[k] * 36) / p.min : p[k]])), _raw: p });
+const r1 = (x) => Math.round(x * 10) / 10;
+const scaleGame = (p) => ({ ...p, ...Object.fromEntries([...SCALE, "min"].map((k) => [k, p.gp > 0 && p[k] != null && !Number.isNaN(p[k]) ? r1(p[k] / p.gp) : p[k]])), _raw: p });
 const per36Floor = (all) => { const m = all.filter((p) => p.gp >= 2).map((p) => p.min).sort((a, b) => a - b); return m.length ? m[Math.floor(m.length / 2)] : 0; };
 /** The league's line: every player's numbers added up; per 36 minutes in that view, a player's average otherwise. */
 function leagueRow(all) {
   const T = Object.fromEntries([...SCALE, "min"].map((k) => [k, all.reduce((a, p) => a + (Number.isFinite(p[k]) ? p[k] : 0), 0)]));
   const gp = all.reduce((a, p) => a + p.gp, 0);
   if (!T.min || !gp) return "";
-  const L = per36 ? { ...scale36({ ...T }), gp: null, min: null } : { ...Object.fromEntries(SCALE.map((k) => [k, T[k] / all.length])), gp: Math.round((10 * gp) / all.length) / 10, min: T.min / all.length };   // 0.206.1: games a player, one decimal (it printed 3.6347305389221556)
+  const L = per === "36" ? { ...scale36({ ...T }), gp: null, min: null } : per === "game" ? { ...Object.fromEntries(SCALE.map((k) => [k, r1(T[k] / gp)])), gp: null, min: T.min / gp } : { ...Object.fromEntries(SCALE.map((k) => [k, T[k] / all.length])), gp: Math.round((10 * gp) / all.length) / 10, min: T.min / all.length };   // 0.206.1: games a player, one decimal (it printed 3.6347305389221556)
   L.pm = null;
   const cell = (c) => (c[0] === "fgp" ? p1(pct(T.fgm, T.fga)) : c[0] === "fg3p" ? p1(pct(T.fg3m, T.fg3a)) : c[0] === "ftp" ? p1(pct(T.ftm, T.fta)) : L[c[0] === "fg" ? "fgm" : c[0] === "fg3" ? "fg3m" : c[0] === "ft" ? "ftm" : c[0]] == null ? "" : c[3](L));
-  return `<tr class="lg"><td class="rk"></td><td><b>League</b></td><td class="small">${per36 ? "per 36 min" : "per player"}</td>${PCOLS.map((c) => `<td class="num">${dash(cell(c))}</td>`).join("")}</tr>`;
+  return `<tr class="lg"><td class="rk"></td><td><b>League</b></td><td class="small">${per === "36" ? "per 36 min" : per === "game" ? "per game" : "per player"}</td>${PCOLS.map((c) => `<td class="num">${dash(cell(c))}</td>`).join("")}</tr>`;
 }
 function sorted(list, cols, st) {
   const col = cols.find((c) => c[0] === st.key), sign = st.dir === "best" ? 1 : -1;
@@ -252,7 +261,7 @@ function render() {
   const team = $("team").value, q = $("q").value.trim().toLowerCase(), min = Number($("mingp").value);
   // 0.200.0 (the user, 11/30: "sometimes I don't even know where to look at in a table or what is different without a league
   // average mark"): a per-36-minutes view, for players with at least the median player's minutes, and the league's line
-  const view = per36 ? P.players.filter((p) => p.min >= per36Floor(P.players)).map(scale36) : P.players;
+  const view = per === "36" ? P.players.filter((p) => p.min >= per36Floor(P.players)).map(scale36) : per === "game" ? P.players.map(scaleGame) : P.players;
   const list = view.filter((p) => (!team || p.team === team) && (!q || p.name.toLowerCase().includes(q)) && p.gp >= min);
   const M = marks(view);
   const so = standouts(P.players);
@@ -277,19 +286,27 @@ function render() {
 function sync() { document.querySelectorAll(".toggle[data-t]").forEach((tg) => tg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.d === state[tg.dataset.t].dir))); }
 document.querySelectorAll(".toggle[data-t]").forEach((tg) => tg.querySelectorAll("button").forEach((b) => b.onclick = () => { state[tg.dataset.t].dir = b.dataset.d; sync(); render(); }));
 for (const id of ["team", "q", "mingp"]) $(id).oninput = () => { page = 0; render(); };
-document.querySelectorAll("#per button").forEach((b) => b.onclick = () => { per36 = b.dataset.p === "36"; document.querySelectorAll("#per button").forEach((x) => x.classList.toggle("on", x === b)); page = 0; render(); });
+document.querySelectorAll("#per button").forEach((b) => b.onclick = () => { per = b.dataset.p; document.querySelectorAll("#per button").forEach((x) => x.classList.toggle("on", x === b)); page = 0; render(); });
 
 document.querySelectorAll("#mode button").forEach((b) => b.onclick = () => {
   mode = b.dataset.m; P = DATA[mode];
   document.querySelectorAll("#mode button").forEach((x) => x.classList.toggle("on", x === b));
+  whoLinks();
   render();
 });
+const whoLinks = () => document.querySelectorAll("#who a").forEach((a) => { a.href = `clutch.html?who=${a.dataset.w}${mode === "clutch" ? "" : `&mode=${mode}`}`; });
 const get = (f) => fetch(f, { cache: "no-store" }).then((r) => r.json());
 Promise.all([get("data/clutch-players.json"), get("data/q4-players.json"), get("data/situations.json"), get("data/l2m-players.json").catch(() => null)])
   .then(([p, q, s, two]) => {
     DATA = { clutch: p, q4: q }; S = s;
     if (two && Array.isArray(two.players)) DATA.l2m = two; else $("l2mBtn").remove();
     const want = new URLSearchParams(location.search).get("mode");
+    // 0.214.0 (the user, 12/2: "clutch tab under players also has team clutch stats, and the clutch teams subtab under
+    // Teams links back to the same page"): ?who=players or ?who=teams shows that half alone; the switch keeps the mode
+    const who = new URLSearchParams(location.search).get("who");
+    if (who === "players") $("teamsPart").style.display = "none"; else if (who === "teams") $("playersPart").style.display = "none";
+    document.querySelectorAll("#who a").forEach((a) => a.classList.toggle("on", a.dataset.w === who));
+    whoLinks();
     mode = want === "q4" ? "q4" : want === "l2m" && DATA.l2m ? "l2m" : "clutch"; P = DATA[mode];
     document.querySelectorAll("#mode button").forEach((x) => x.classList.toggle("on", x.dataset.m === mode));
     $("team").innerHTML += [...new Set([...p.players, ...q.players].map((x) => x.team))].sort().map((t) => `<option>${t}</option>`).join("");

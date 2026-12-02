@@ -8077,6 +8077,15 @@ await bridgeChecks(ok, root);
       ok(pl.length === 2 && pl[0].kind === "recpace" && pl[1].kind === "milestone" && kept.length === 5 && !kept.some((l) => !l.key && l.stat === "fg3m" && l.target === 1000 && !l.passing),
         "since 1976-77 (0.213.1): a season-pace line (recpace) and a round number within reach (milestone) from the build pass into tonight's lines; the notes' line about the same player, stat and number gives way (another number, another stat or a pass on a list stays)",
         JSON.stringify({ pl: pl.map((l) => l.kind), kept: kept.map((l) => [l.key || "", l.stat || "", l.target || "", l.passing || ""]) })); }
+    { // 0.214.0 (the user's 12/2 page review)
+      const nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8"), cl = fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8"), pl = fs.readFileSync(path.join(root, "docs", "players.html"), "utf8"), rc = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
+      const teamsMenu = nav.slice(nav.indexOf('["Teams", ['), nav.indexOf('["Records", ['));
+      const ST = await import("../src/records/seasontotals.js");
+      ok(!nav.includes('"players.html?a="') && nav.includes('"players.html?mode=pair"') && /get\("mode"\) === "pair"/.test(pl)
+        && nav.includes('"clutch.html?who=players"') && nav.includes('"clutch.html?who=teams"') && !/"clutch\.html"\s*,/.test(nav) && cl.includes('id="teamsPart"') && cl.includes('id="playersPart"')
+        && !teamsMenu.includes("leaders.html") && cl.includes('data-p="game"') && cl.includes("scaleGame") && !/Final 2 minutes<\/button>/.test(cl) && cl.includes("Not every game's final two minutes")
+        && !/\} ties`/.test(rc) && ST.NEAR === 0.9 && rc.includes("At 90%+ of it") && /const isHere = /.test(nav),
+        "pages (0.214.0): the menu's one-player-with/without entry opens that view; clutch opens as players or as teams; team leaders sits under Players only; clutch players have a per-game view; the final-two-minutes tab says close games, 4th and overtime; no \"N ties\" beside a pass; near his best season is 90%; only the menu entry that fits the address is marked"); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

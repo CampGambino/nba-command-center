@@ -231,7 +231,7 @@
   <div class="key">Per game this season (8+ games) against each of his seasons since 1979-80 with 20+ games (the NBA Guide's year-by-year statistics, through 2025-26). Early-season samples are small: read the games column first.</div>
   <h2 id="seasontotals">Season totals vs his best season</h2>
   <div class="controls">
-    <select id="stk"><option value="">Passed and near</option><option value="passed">Already past his best season</option><option value="near">At 85%+ of it</option></select>
+    <select id="stk"><option value="">Passed and near</option><option value="passed">Already past his best season</option><option value="near">At 90%+ of it</option></select>
     <select id="sts"><option value="">All stats</option><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="stl">Steals</option><option value="blk">Blocks</option><option value="fg3m">Threes</option></select>
     <input type="search" id="stq" placeholder="Player or team">
   </div>
@@ -410,7 +410,7 @@ function renderBoard() {
     if (!above.length) return `<span class="small">at the top</span>`;
     const v = Math.min(...above.map((x) => x.now)), who = above.filter((x) => x.now === v);
     const nm = who.map((x) => esc(x.name.split(" ").slice(-1)[0])).join(" / ");
-    return `<b>${fmt(v - r.now + 1)}</b> <span class="small">to pass ${nm}${who.some((x) => x.live) ? " (active)" : ""}${v - r.now > 0 ? `; ${fmt(v - r.now)} ties` : ""}</span>`;
+    return `<b>${fmt(v - r.now + 1)}</b> <span class="small">to pass ${nm}${who.some((x) => x.live) ? " (active)" : ""}</span>`;   // 0.214.0 (the user, 12/2: "I don't need to know how much to tie")
   };
   $("board").innerHTML = `<tr><th class="num">Rank</th><th>Player</th><th class="num">Now</th><th class="num">Start of season</th><th class="num">This season</th><th title="for a player still playing: how many more he needs to pass the next total above his">To pass next</th></tr>` +
     rows.map((r) => `<tr class="${r.live ? "live" : ""}"><td class="num">${r.rank ?? "<span class=small>–</span>"}${r.rank && r.preRank && r.rank !== r.preRank ? ` <span class="small ${r.rank < r.preRank ? "hi" : "lo"}">${r.rank < r.preRank ? "▲" : "▼"}${Math.abs(r.preRank - r.rank)}</span>` : ""}</td>

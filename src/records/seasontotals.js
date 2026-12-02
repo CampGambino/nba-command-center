@@ -14,14 +14,14 @@
  *   seasonTotalLines(args) -> the briefing's lines: players near their best season tonight, and a pass made last game.
  *
  * His best season in the stat is the bar (the NBA Guide's year by year, src/data/nba-career-seasons-<season>.json). A row
- * is kept while this season's total is 85% of that season's or more and he has played fewer games than he did that
+ * is kept while this season's total is 90% of that season's or more (NEAR) and he has played fewer games than he did that
  * season. Nothing is cut for size: the score ranks (how big the season he's chasing was for the stat, how few games
  * this one has taken), and the page sorts by it.
  */
 const STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["stl", "steals"], ["blk", "blocks"], ["fg3m", "threes"]];
 // A typical starter's season in each stat, only to weigh one stat against another in the ranking (not a cut).
 const SCALE = { pts: 1200, reb: 450, ast: 300, stl: 80, blk: 60, fg3m: 140 };
-export const NEAR = 0.85;
+export const NEAR = 0.9;   // 0.214.0 (the user, 12/2: "dial it up to 90% of another season best"); was 0.85, the user's 11/30 number
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const short = (s) => `'${String(s).slice(2, 4)}-${String(s).slice(5, 7)}`;
 

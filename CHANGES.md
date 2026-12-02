@@ -2,6 +2,21 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.214.0 (2026-12-02): the user's page review, the quick ones (menu, clutch page, "ties", 90%)
+
+The user, 12/2, 4:25 PM, with twelve screenshots. This release is the page fixes; the new front-page checks, the two redesigns, the NBA Live alert and the 1973-74 pull follow.
+
+- **Menu (docs/site/nav.js):** "One player with / without another" opened the team view ("leads me back to with/without last N games"): its link carried an empty `?a=`. It now opens that view (`players.html?mode=pair`), which has its own heading and title. "Team leaders" is under Players only ("team leaders is a player page, not a team page"). Only the entry that fits the address is marked (two entries of one page were both bold).
+- **Clutch page:** opens as players (`?who=players`) or as teams (`?who=teams`) from the two menus, with a Players / Teams switch ("clutch tab under players also has team clutch stats, and the clutch teams subtab under Teams links back to the same page"). The Index's links still show both.
+- **"Final 2 minutes" renamed** "Final 2 min of the 4th and each OT, within 3", and its key now leads with the answer to "is this final 2 minutes of any game or of clutch games": only games within 3 points at some moment of the last two minutes of the 4th or of an overtime; each overtime's last two minutes count as their own stretch.
+- **Clutch players: a per-game view** beside Totals and Per 36 min; the attempts floors for the shooting columns read the season totals in every view.
+- **Records, "To pass next":** no "; 583 ties" ("I don't need to know how much to tie").
+- **Season totals vs his best season:** near is 90% of it, was 85% ("dial it up to 90%"; src/records/seasontotals.js `NEAR`, so the briefing's lines too).
+
+**Checked:** a headless look at clutch (players, teams, per game, final two minutes), with/without (both views), leaders, the home page and a Streaks tab: the right half shows, the right menu entry is marked, no page errors; check-pages OK.
+
+**Tests:** 1,502 pass (1 new).
+
 ## 0.213.1 (2026-12-02): 0.213.0's pace and within-reach lines reach tonight's lists
 
 Found in the audit of 0.213.0's first published build (3:49 PM): the build made "Luka Dončić is averaging 35.8 points: over a season that would be the 3rd-highest since 1976-77 (highest: Michael Jordan, 37.1 in 1986-87)" and it was on neither the home page nor the Lakers' card. Its kind (`recpace`) and the within-reach round number's (`milestone`) were not in the list of kinds tonight.js lets through from the build (`PREP_KINDS`); the month lines' kind was, so those showed. The replay had read the lines where they are made, not where they are shown.
