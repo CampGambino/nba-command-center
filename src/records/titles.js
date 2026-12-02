@@ -28,8 +28,9 @@ export function titleRace({ history, teamFiles, top = 3 }) {
   for (const [stat, word] of STATS) {
     const past = history?.leaders?.[stat] || [];
     const rows = L.filter((p) => p.lines.length >= 5 && p.lines.length >= 0.7 * (teamGames[p.team] || 0))
-      .map((p) => ({ name: p.name, team: p.team, gp: p.lines.length, perGame: Math.round((p.lines.reduce((a, l) => a + (l.stats[stat] || 0), 0) / p.lines.length) * 10) / 10 }))
-      .sort((a, b) => b.perGame - a.perGame).slice(0, top);
+      // 0.208.6: the unrounded average decides the order and a tie (Towns 13.316 and Sabonis 13.263 were both "13.3", 12/1)
+      .map((p) => { const avg = p.lines.reduce((a, l) => a + (l.stats[stat] || 0), 0) / p.lines.length; return { name: p.name, team: p.team, gp: p.lines.length, perGame: Math.round(avg * 10) / 10, avg: Math.round(avg * 1e4) / 1e4 }; })
+      .sort((a, b) => b.avg - a.avg).slice(0, top);
     for (const r of rows) {
       const mine = past.filter((e) => nameKey(e.player) === nameKey(r.name));
       const city = CITY[r.team];

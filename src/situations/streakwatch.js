@@ -194,7 +194,8 @@ export function streakWatch({ history = null, rows = [], today = null, deep = nu
       const head = atN.length === 0 ? `no other team has done it since ${LW}`
         : `${atN.length === 1 ? "one other team" : `${atN.length} other teams`} since ${LW}${atN.length <= 3 ? ` (${name(atN)})` : ""}`;
       const tail = atN.length === 0 ? "" : atNext.length === atN.length ? "" : atNext.length ? `; only ${name(atNext)} went ${n1}+` : `; none went ${n1}`;
-      out.push({ team, kind: "teamwatch", stat: b.key, n: r.n,
+      // 0.208.6: `where` (home or road), so tonight's list keeps the run only when the team plays there tonight
+      out.push({ team, kind: "teamwatch", stat: b.key, n: r.n, ...(b.where ? { where: b.where } : {}),
         text: `${team} has ${b.say} in ${r.n} straight${b.games ? ` ${b.games}` : ""}: ${head}${tail}`,
         score: 3.2 + (atNext.length === 0 ? 0.8 : 0) + (atN.length <= 1 ? 0.4 : 0), then: { n: n1, teams: atNext.map((x) => ({ team: x.team, season: seasonOf(x.end) })) } });
     }

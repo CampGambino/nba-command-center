@@ -520,8 +520,11 @@ export function vsOppLines({ pg, logs, names, games: slate, lastN = 20 }) {
     let span = vs, every = null;
     if (best.hit === vs.length) { const test = VS.find((v) => v[0] === best.k)[2]; let n = 0; for (let i = allVs.length - 1; i >= 0 && test(allVs[i]); i--) n++; span = allVs.slice(-n); every = { label: best.label, n }; }
     const t = sum(span);
+    // 0.208.6 (the user's 12/1 review): "(62% of all his games since 2016-17)" read as if those games were 62% of his
+    // career; it is how often he does it against everyone, and now says so. `was` keeps the line's first-seen date.
+    const head = `${name} has ${best.label} in ${every ? `each of his last ${every.n}` : `${best.hit} of his last ${vs.length}`} games vs. ${o}`, pc = Math.round(best.base * 100), tail = `; ${r1(t.pts / t.g)} PPG, ${r1(t.reb / t.g)} RPG, ${r1(t.ast / t.g)} APG in those games`;
     out.push({ kind: "vsopp", team, opp: o, player: name, id, key: `vsopp|${id}|${o}|${best.k}`,
-      text: `${name} has ${best.label} in ${every ? `each of his last ${every.n}` : `${best.hit} of his last ${vs.length}`} games vs. ${o} (${Math.round(best.base * 100)}% of all his games since 2016-17); ${r1(t.pts / t.g)} PPG, ${r1(t.reb / t.g)} RPG, ${r1(t.ast / t.g)} APG in those games`,
+      text: `${head} (he does it in ${pc}% of his games overall since 2016-17)${tail}`, was: `${head} (${pc}% of all his games since 2016-17)${tail}`,
       ...(every ? { every } : {}), score: 2.7 + Math.min(0.9, best.w * 1.5) });
   }
   return out;

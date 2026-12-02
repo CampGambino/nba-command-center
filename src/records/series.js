@@ -197,6 +197,9 @@ export function seriesItems(series, games, away, home, today) {
   }
   if (solid && n >= 40 && Math.abs(o.w - o.l) <= 1) {
     const t = o.w === o.l ? null : o.w < o.l ? home : away;
+    // 0.208.6 (the user's 12/1 review: "A win tonight would tie the all-time series for the 76ers (29-30…)" beside "All-time: the
+    // Grizzlies lead the 76ers 30-29"): the line about tonight says it; the plain record goes
+    if (items[0]?.tag === "All-time series · close") items.shift();
     items.push({ kind: "matchup", team: t || home, tag: "All-time series · the lead", score: 2.2, active: true, series: S.status,
       text: t ? `A win tonight would tie the all-time series for the ${nick(t)} (${wl(t === home ? o : flip(o))} against the ${nick(t === home ? away : home)})` : `The winner tonight takes the lead in the all-time series (tied ${o.w}-${o.l})` });
   }

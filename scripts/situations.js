@@ -926,7 +926,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const tsf = path.join(root, "src", "data", `nba-team-seasons-${seasonTag}.json`);
       if (fs.existsSync(tsf)) {
         const { teamSeasonLines } = await import("../src/situations/teamseasons.js");
-        prep.lines.push(...teamSeasonLines(JSON.parse(fs.readFileSync(tsf, "utf8")), st, tonightTeams, { season: +seasonTag.slice(0, 4) }));
+        prep.lines.push(...teamSeasonLines(JSON.parse(fs.readFileSync(tsf, "utf8")), st, tonightTeams, { season: +seasonTag.slice(0, 4), today }));
       }
       // 0.91: points for and against a game by season, from each team's own games (and the Knicks' printed table
       // before theirs start): the most or fewest a team has scored or allowed in 15 seasons or more.
@@ -1481,7 +1481,9 @@ try {
       fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, votes: { n: model.n, up: model.up.size, down: model.down.size, learned }, top: b.top.map(slimL), deep: b.deep.map(slimL),
         lastNight: (args.prep?.lastNight || []).slice(0, 6).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text })),
         // 0.81: the finder's league list: a line voted down is gone, and the rest are ordered by surprise plus what the votes taught.
-        finds: (args.prep?.finds || []).filter((l) => !model.down.has(l.key)).map((l) => ({ l, r: l.score + boost(l, model, args.prep?.stars || {}) })).sort((a, b) => b.r - a.r)
+        // 0.208.6 (the user's 12/1 review of the home page): what tonight's lines already say (word for word, or a title line
+        // for the same player and stat) is left out of this box too, as it is from the stream
+        finds: withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ l, r: l.score + boost(l, model, args.prep?.stars || {}) })).sort((a, b) => b.r - a.r)
           .slice(0, 8).map(({ l }) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text, game: "" })),
         // 0.147.0: the whole ranked stream for the Spotlight and "Everything else, ranked" (no caps; tonight's lines, last
         // night's lines and the finder's league list in one order).

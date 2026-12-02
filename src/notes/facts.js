@@ -983,9 +983,26 @@ export function statedTeamStreak(text) {
     const m = t.match(re), n = m && countOf(m[1]);
     if (!n) continue;
     const sentence = t.split(/(?<=[.!?])\s+/).find((x) => x.includes(m[0])) || t;
+    // 0.208.6 (the user's 12/1 review: Atlanta's "riding a six-game winning streak, …, with four of their six wins on the
+    // road" was left unchecked): only the clause that holds the run can narrow it to some games; what follows a comma
+    // describes the run ("four of their six wins on the road"), it doesn't make it a run of road games
+    const at = sentence.indexOf(m[0]), from = Math.max(sentence.lastIndexOf(",", at), sentence.lastIndexOf(";", at)) + 1;
+    const after = sentence.slice(at + m[0].length).search(/[,;]/), clause = sentence.slice(from, after < 0 ? sentence.length : at + m[0].length + after);
     const a = t.match(/\bas of (Jan|Feb|Mar|Apr|May|Jun|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b/i);
-    return { kind, n, plain: !SOME_GAMES.test(sentence), asOf: a ? `${String(MONTHS[a[1].toLowerCase()]).padStart(2, "0")}-${a[2].padStart(2, "0")}` : null };
+    return { kind, n, plain: !SOME_GAMES.test(clause), sub: subsetOf(clause), asOf: a ? `${String(MONTHS[a[1].toLowerCase()]).padStart(2, "0")}-${a[2].padStart(2, "0")}` : null };
   }
+  return null;
+}
+/** 0.208.6: a run over one kind of game the results can sort out: against one team ("seven-game winning streak against
+ *  Dallas") or holding the other team to N or fewer ("34 consecutive games when holding opponents to 105 points or
+ *  fewer"). -> { opp } | { held, under } | null when the clause narrows the run any other way (or two ways). */
+export function subsetOf(clause) {
+  const c = String(clause || "").replace(/\bagainst any (?:opponent|other team|team)\b/gi, "");
+  const held = c.match(/\bwhen (?:holding|they hold|it holds) (?:opponents|opposing teams|teams|the opposition|foes) (?:to )?(?:(\d+) (?:points )?or (?:fewer|less)|under (\d+)(?: points)?)\b/i);
+  const vs = c.match(new RegExp(`\\b(?:against|versus|vs\\.?)\\s+(?:the\\s+)?(${TEAM_WORDS.map(([, w]) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((x, y) => y.length - x.length).join("|")})\\b`));
+  const tri = vs ? triOf(vs[1]) : [];
+  if (held && !vs) return SOME_GAMES.test(c.replace(held[0], "")) ? null : { held: +(held[1] || held[2]), under: !!held[2] };
+  if (vs && !held && tri.length === 1) return SOME_GAMES.test(c.replace(vs[0], "")) ? null : { opp: tri[0] };
   return null;
 }
 /** The team's runs of wins and losses, oldest first, from its results (box.games: d, opp, pf, pa). */
@@ -1001,6 +1018,30 @@ function checkTeamStreak(l, box) {
   if (!st || !runs.length) { if (l.hook?.unchecked) notes(); return; }
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, word = st.kind === "W" ? "won" : "lost", cur = runs[runs.length - 1];
   const played = (box.games || []).filter((g) => g.pf != null && g.pa != null).sort((a, b) => (a.d < b.d ? -1 : 1)), lastD = played[played.length - 1].d;
+  if (!st.plain && st.sub) {
+    // 0.208.6: a run over one kind of game (against one team, or holding the other team to N or fewer), set against this
+    // season's games of that kind. A game of that kind that went the other way this season makes the count checkable (or
+    // over); with none, this season's part agrees and the earlier seasons are not on file here.
+    const sub = played.filter((g) => (st.sub.opp ? g.opp === st.sub.opp : st.sub.under ? g.pa < st.sub.held : g.pa <= st.sub.held) && g.pf !== g.pa);
+    const isK = (g) => (st.kind === "W") === (g.pf > g.pa);
+    let tail = 0; for (let i = sub.length - 1; i >= 0 && isK(sub[i]); i--) tail++;
+    const kindWord = st.sub.opp ? `against the ${TEAMS[st.sub.opp]?.nick || st.sub.opp}` : `holding the other team to ${st.sub.under ? `under ${st.sub.held}` : `${st.sub.held} or fewer`}`;
+    const thru = sub.length ? md(sub[sub.length - 1].d) : null;
+    if (!sub.length) { l.tag = `Streak · ${st.n} (notes)`; l.hook = { text: `The notes' count, not checked: no game ${kindWord} this season yet.`, live: false, unchecked: true }; return; }
+    if (tail === sub.length) {
+      l.tag = `Streak · ${st.n} (notes)`;
+      l.hook = { text: `This season agrees: ${word} ${tail === 1 ? "its only game" : `all ${tail} games`} ${kindWord} (through ${thru}); the rest of the count is from earlier seasons, not checked.`, live: false, unchecked: true };
+      return;
+    }
+    if (tail === st.n) { l.tag = `Active streak · ${st.n}`; l.hook = { text: `Checked against the results (games ${kindWord}, through ${thru}).`, live: true }; return; }
+    if (tail > st.n) { l.tag = `Now ${tail} straight`; l.hook = { text: `The notes are behind: the results have it at ${tail} straight ${kindWord} through ${thru}.`, live: true }; return; }
+    const end = sub[sub.length - 1 - tail];
+    l.tag = "Streak over";
+    l.hook = tail === 0
+      ? { text: `No longer true: the run ended on ${md(end.d)} (${end.pf > end.pa ? "beat" : "lost to"} ${end.opp} ${end.pf}-${end.pa})${st.sub.opp ? "" : `, a game ${kindWord}`}.`, live: false, stale: true }
+      : { text: `Does not match the results: the notes say ${word} ${st.n} straight ${kindWord}; the results have ${tail}, since ${end.pf > end.pa ? "a win over" : "a loss to"} ${end.opp} ${end.pf}-${end.pa} on ${md(end.d)} (through ${thru}).`, live: false, stale: true };
+    return;
+  }
   if (!st.plain) {
     // some of the games only: the count cannot be set against the plain run, but its own date can be
     const since = st.asOf ? played.filter((g) => g.d.slice(5) > st.asOf).length : 0;
@@ -1049,6 +1090,49 @@ export function listStat(text) {
   if (!/\bpass(?:ed|es|ing)?\b|\bsurpass|\bmov(?:ed|es|ing) (?:into|past|up|ahead)\b|\bclimb|\bovert(?:ook|ake)|\branks?\b|\bsits\b|\bis now\b/.test(t)) return `own:${t.slice(0, 40)}`;
   for (const [k, re] of [["td", /triple-double/], ["dd", /double-double/], ["fg3", /three|3-point|3fg|3pm|triples/], ["reb", /rebound/], ["ast", /assist/], ["stl", /steal/], ["blk", /block/], ["gp", /games played/], ["pts", /scor|points/]]) if (re.test(t)) return k;
   return "other";
+}
+
+// ---------- One count, the newest (0.208.6) ----------
+/**
+ * The user's 12/1 review of the home page: a team's notes keep older games' sections, so one count shows up several times
+ * with different numbers ("The Knicks dished out 25+ assists for the 10th time", "…for the 11th time", "registered their 16th
+ * game with 25+ assists"; "The Timberwolves currently rank second in the NBA, averaging 48.3% shooting" beside "…rank
+ * fourth…, averaging 47.7% shooting"; "Siakam has scored 20+ points in 14 of his 19 appearances" beside "13 of his 18
+ * games"). The standing rule (11/25): the most recent, usually higher, number is the one shown. Lines are grouped by what
+ * they count: the same player (or the team), the same bar ("25+ assists", "under 40% shooting") and the same kind of count
+ * (Nth game or time, N of his M games, a season average with its rank); the newest first-seen date stays, then the larger count.
+ *   claimOf(text) -> { key, n } | null;  newestClaims(lines) -> { kept, dropped }  (lines carry firstSeen, score, player)
+ */
+const WORDN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20 };
+const numOf = (w) => (/^\d+/.test(w) ? parseInt(w, 10) : WORDN[w.toLowerCase()] ?? null);
+const CNUMW = `(\\d+(?:st|nd|rd|th)?|${Object.keys(WORDN).join("|")})`;
+export function claimOf(text) {
+  const t = String(text || "");
+  const bar = /\b(\d+)\+\s*(points?|rebounds?|assists?|steals?|blocks?|threes|3-pointers|three-pointers|3FGM|free throws)\b/i.exec(t)
+    || /\bunder (\d+)(?:\.0)?% (?:shooting|from the field)\b/i.exec(t);
+  if (bar) {
+    const what = bar[0].replace(/\.0%/, "%").replace(/\s+/g, " ").toLowerCase().replace(/s$/, "");
+    const m = /\b(\d+) of (?:his|their) (\d+) (?:games|appearances|starts|contests)\b/i.exec(t);
+    if (m) return { key: `of|${what}`, n: +m[2] };
+    const c = new RegExp(`\\b${CNUMW}\\s+(?:game|time)s?\\b`, "i").exec(t) || new RegExp(`\\b${CNUMW}\\s+games?\\b(?:\\s+this season)?\\s+(?:of|with)\\b`, "i").exec(t);
+    if (c && numOf(c[1]) != null) return { key: `count|${what}`, n: numOf(c[1]) };
+  }
+  const avg = /\b(?:rank\w*|ranks?)\b[^.]{0,40}\baveraging (\d+(?:\.\d+)?)% shooting\b/i.exec(t);
+  if (avg) return { key: "avg|fg%", n: 0 };
+  return null;
+}
+export function newestClaims(lines) {
+  const best = new Map(), keyOf = (l, c) => `${l.player || "team"}|${c.key}`;
+  for (const l of lines || []) {
+    const c = claimOf(l.text); if (!c) continue;
+    const k = keyOf(l, c), b = best.get(k);
+    const better = !b || (l.firstSeen || "") > (b.l.firstSeen || "") || ((l.firstSeen || "") === (b.l.firstSeen || "") && (c.n > b.n || (c.n === b.n && (l.score || 0) > (b.l.score || 0))));
+    if (better) best.set(k, { l, n: c.n });
+  }
+  const keep = new Set([...best.values()].map((x) => x.l)), kept = [], dropped = [];
+  for (const l of lines || []) { const c = claimOf(l.text); (c && !keep.has(l) ? dropped : kept).push(l); }
+  return { kept, dropped };
 }
 
 // ---------- What to trim (0.49, from the user's review of the 11/13 slate) ----------

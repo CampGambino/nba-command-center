@@ -2,6 +2,33 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.6 (2026-12-01): the user's home-page review: a road line on a home night, repeats, stale notes counts, reader glitches
+
+The user, 12/1 (20 screenshots): "image 1: the warriors have a home game, so this note doesn't matter today [NBA Live: "GSW has lost by 20+ in 5 straight road games…"] / the rest of the screenshots are from the home page. find any issues and correct". Every fix is a rule for all teams.
+
+- **Home or road only** (src/situations/streakwatch.js, src/anticipate/tonight.js `teamLines`): a run over road (or home) games carries `where`, and tonight's lines keep it only when the team plays there tonight. GSW's road line is gone on a home night (UTA's luck line takes the slot).
+- **A lineup with a player out** (src/anticipate/seasonlong.js `needs`, tonight.js): "CHI is 1-7 with Powell, Smith, Buzelis, Giddey, Wilson starting" goes when one of the five is Out or Doubtful.
+- **Spotlight's big number** (docs/index.html `bigNum`): a record is no longer read from a date range ("Nov. 23-29", "Nov. 20-29").
+- **Title ties** (src/records/titles.js): the unrounded average decides; Towns (13.316) "is 1st in rebounding", not tied with Sabonis (13.263).
+- **One claim, said once:**
+  - tonight.js `withoutRepeats`: a never-led-the-league find goes beside the title line for that player and stat; a "has X in K of his last M vs." line goes beside "has X in N straight games against"; a "Last meeting: … on M/D" line goes when another of his lines names that date; a notes "leads the league with N <stat>" goes beside the finder's "has the most <stat> in the NBA this season (N)" (Daniels' 57 steals).
+  - src/anticipate/briefing.js `withoutTonights`: the same title rule for the league finds in the stream and the 🔎 box (Towns, Giddey).
+  - src/records/series.js: the plain "close" all-time record goes when the "a win tonight would tie / take the lead" line is there (MEM–PHI).
+  - src/notes/facts.js `newestClaims` (scripts/tonight.js): one count per claim, the newest (then the larger). NYK 25+ assists (10th, 11th, 16th → 16th), 40+ rebounds (13th, 17th, 18th → 18th), MIN under 40% (5th, 6th), MIN FG% rank (4th, 2nd), Siakam's 13 of 18 vs 14 of 19, Clingan's two lines. Another bar, or the record when doing it ("12-2 when…"), is another claim and stays.
+- **Notes reader** (src/notes/narrative.js): a hyphen between two capitalized halves stays ("Gilgeous-Alexander", was "GilgeousAlexander"; "STATHEAD" still joins); a bio header's second line ("Season" under "• 11th") no longer lands inside a paragraph ("13 of his Season 18 games"); the box check skips "(previous high: …)" comparisons, so Hawkins' 19 off the bench is credited to Hawkins, not Leonard Miller. Checked across 45 notes PDFs: only these changes.
+- **Team streaks in the notes** (facts.js `statedTeamStreak`, `subsetOf`, `checkTeamStreak`): only the clause holding the run narrows it, so Atlanta's "six-game winning streak, …, with four of their six wins on the road" is checked ("Active streak · 6", through 11/29). A run over one kind of game (against one team; holding the other team to N or fewer) is set against this season's games of that kind: Minnesota's "34 consecutive games when holding opponents to 105 or fewer" (dated 11/21) does not match the results (lost to NYK 99-102 on 11/19), so it leaves the page as a streak that's over; its 7 straight against Dallas says "This season agrees: won its only game against the Mavericks (through 11/12); the rest of the count is from earlier seasons, not checked."
+- **Team pace lines wait for March** (src/situations/teamseasons.js): from March 1, or before when 10% past the mark (the user's pace rule of 0.208.5). MIN and MEM 59-23, UTA 16-66 now wait.
+- **On-file team marks keep 10 days** (src/situations/onfile.js `ONFILE.shelf`): the Grizzlies' ten in double figures of 11/13 is gone.
+- **Wording** (src/anticipate/prep.js): "(62% of all his games since 2016-17)" read as if those games were 62% of his career: now "(he does it in 62% of his games overall since 2016-17)". The old words ride along as `was` (prep lines now carry it to the ledger, tonight.js `prepStoryLines`), so the line keeps its first-seen date.
+
+**Checked, not changed:** MIN–POR on both 11/16 and 11/17 (they did play twice); HOU's "last night"; Booker's 11/16 NBA-history note (kept by the existing rule).
+
+**Tests:** 1,477 checks pass (12 new). Four older checks updated to the new rules, each with a note: team seasons (a March date), all-time series and matchups (the "close" line goes), on file (the 10-day shelf). ESLint: no new warnings (the same 10 in tests/run.js).
+
+**Before and after** (two local builds of the 12/1 slate: origin/main and this): 27 ranked lines gone, 7 changed or added, every one of them named above. Game cards: two changes (GSW road line → UTA luck line; Towns "is 1st"). prep.json: the three pace lines and the Grizzlies' depth line. matchups.json: the MEM–PHI "close" line. Every other data file unchanged. audit-notes: 0 problems; check-pages: all OK; audit-site: the known 14; diagnose: the same 12 as before; the front page in a headless browser: none of the 14 screenshot problems found, no new console errors.
+
+**Self-audit:** the subset streak check sees this season only, so a run that began in an earlier season is never confirmed, only shown consistent or broken. `withoutRepeats` and the stream's title rule key on the player's name, as the title lines do. Not done: Towns' "double-double in 23 straight" and "10+ rebounds in 23 straight" (same span) both reach the Spotlight; left for the user's call. The "3rd-best record since 2010-11" lines (start years chosen by the finder) are unchanged, pending the user's view.
+
 ## 0.208.5 (2026-12-01): franchise records on pace: a big name or a wide margin now, the rest from March
 
 The user, 12/1, 6:46 PM (asked whether records on pace should wait like title races): "for names like doncic and kobe, those are superstars and it makes sense to know about that. in most cases, I'd say wait until the end of the year. most pace stuff should wait until close to end of season unless it's a big name or the pace is significantly better than the previous mark."

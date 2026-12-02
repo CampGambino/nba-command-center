@@ -595,7 +595,8 @@ function bigNum(t) {
     if ((body.match(/\d[\d,.]*/g) || []).length < 2) return [m[1], ""];
   }
   // 0.154.0: a record ("9-4"), not a date range ("1/9-1/16/19" gave "9-1") or shooting ("4-7 FG", "2-4 3FG", "6-for-9")
-  if ((m = t.match(/(?<![\d\/.-])(\d{1,2}-\d{1,2})(?![\d\/.-]|\s*(?:FG|3FG|3PT|FT|3P|from)\b)/))) return [m[1], ""];
+  // 0.208.6: nor a date range written with its month ("in a career-high three straight games (Nov. 23-29)" gave "23-29")
+  if ((m = t.match(/(?<![\d\/.-]|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? )(\d{1,2}-\d{1,2})(?![\d\/.-]|\s*(?:FG|3FG|3PT|FT|3P|from)\b)/))) return [m[1], ""];
   return null;
 }
 // 0.206.0 (the Screwball list: "clicking on a stat brings up a table with the information"): a line with a table behind it

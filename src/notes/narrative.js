@@ -69,6 +69,9 @@ export function blocks(doc) {
  */
 export function keepsHyphen(left, right, vocab) {
   if (/\d/.test(left) || /\d/.test(right)) return true;
+  // 0.208.6: two capitalized halves are a name's ("Gilgeous-" / "Alexander", Toronto 12/1, read "GilgeousAlexander"): a word
+  // cut in two goes on in lowercase. Not capitals throughout ("STAT-" / "HEAD" is one word cut).
+  if (/^\p{Lu}\p{Ll}/u.test(left) && /^\p{Lu}\p{Ll}/u.test(right)) return true;
   const l = left.toLowerCase(), r = right.toLowerCase();
   if (vocab.get(l + r)) return false;
   if (vocab.get(`${l}-${r}`) || COMPOUND_FIRST.has(l)) return true;
@@ -230,7 +233,12 @@ export function columnsOf(page) {
   // paragraph landed inside its sentence: "(Nov. 2 and Nov. Season 4)" (Phoenix, 11/25; on 11/16 the same word was at
   // the sentence's end). A line that is only "Season", under a line ending in "• 6th", is that header's.
   const bioSeason = (l, i) => /^Seasons?$/.test(l.text.trim()) && page.lines.slice(Math.max(0, i - 3), i).some((u) => u.cells.some((c) => /•\s*\d{1,2}(?:st|nd|rd|th)\s*$/.test(c.text)));
-  const lines = page.lines.filter((l, i) => !STRAY_HEAD.test(l.text.trim()) && !bioSeason(l, i))
+  // 0.208.6: the same "Season" sharing its line with a schedule and a paragraph (Indiana, 12/1: "…20+ points in 13 of his Season 18
+  // games…"): a cell that is only "Season", starting where a bio header's cell starts a line or two above, is that header's.
+  const HDR = /•\s*\d{1,2}(?:st|nd|rd|th)\s*$/;
+  const bioSeasonCell = (c, i) => /^Seasons?$/.test(c.text.trim()) && page.lines.slice(Math.max(0, i - 3), i).some((u) => u.cells.some((h) => HDR.test(h.text) && Math.abs((h.x0 ?? 0) - (c.x0 ?? -99)) < 3));
+  const lines = page.lines.map((l, i) => (l.cells.length > 1 && l.cells.some((c) => bioSeasonCell(c, i)) ? { ...l, cells: l.cells.filter((c) => !bioSeasonCell(c, i)), text: l.cells.filter((c) => !bioSeasonCell(c, i)).map((c) => c.text).join(" ") } : l))
+    .filter((l, i) => !STRAY_HEAD.test(l.text.trim()) && !bioSeason(l, i))
     .map((l) => (l.y < 45 && l.cells.some((c) => FOOTER.test(c.text.trim())) ? { ...l, cells: l.cells.filter((c) => !FOOTER.test(c.text.trim())) } : l))
     // 0.158.0: a chart's letter-spaced label on the same line as a sentence ("…each on 11/22).   3 F G M", Chicago 11/25)
     // was read into it: "…on 11/22). 3 F G M Jordan Hawkins scored…". A heading alone on its line is left for the topic reader.
@@ -913,7 +921,11 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // The box scores: a line's single-game numbers ("30 points, 14 rebounds… vs. WAS (10/24)") match a game
       // a player of ours had this season → that's who, and it's current. Numbers credited to a player who never
       // had that game → not this season's (if he was named) or not his (if he was inferred).
-      const chk = box ? checkLine(box, s, { namedId: who ? String(who.id) : null, dates: dates.filter((d) => !seasonStart || d >= seasonStart) }) : { named: null, who: null };
+      // 0.208.6 (the Bulls' "His 19 points off the bench matched the most points by any Bulls reserve this season (previous high:
+      // Leonard Miller - 19 points at MIL, 10/23)", credited to Miller by that game; Jordan Hawkins had the 19, 11/23): a
+      // comparison in parentheses ("previous high: …", "prior", "other: …") isn't the line's own game
+      const CMP = /\((?:previous|prior|old|other)\b[^)]*\)/gi, sBox = s.replace(CMP, ""), dBox = CMP.test(s) ? datesOf(core.replace(CMP, "")) : dates;
+      const chk = box ? checkLine(box, sBox, { namedId: who ? String(who.id) : null, dates: dBox.filter((d) => !seasonStart || d >= seasonStart) }) : { named: null, who: null };
       let boxCurrent = false, boxOld = false;
       if (chk.named === "yes") boxCurrent = true;
       else if (chk.named === "no") {

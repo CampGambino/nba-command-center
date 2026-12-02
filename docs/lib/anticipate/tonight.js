@@ -526,10 +526,14 @@ export function seededLines(flow, teams) {
   return out;
 }
 
-function teamLines(trends, teams) {
+function teamLines(trends, teams, venue = null) {
   // 0.65: the streak watch says what tonight would make of a run ("a loss tonight would be OKC's first 3-game losing
   // streak since 2023-24", "NOP has allowed 135+ in 4 straight…"); it replaces the bare "lost N straight".
-  const out = (trends.watch || []).filter((w) => teams.has(w.team)).map((w) => ({ team: w.team, kind: "team", text: w.text, score: w.score }));
+  // 0.208.6 (the user, 12/1, of NBA Live's pre-game card "GSW has lost by 20+ in 5 straight road games" before the Warriors'
+  // home game: "the warriors have a home game, so this note doesn't matter today"): a run over a team's road games alone, or
+  // its home games alone, is a line only on a night it plays there.
+  const out = (trends.watch || []).filter((w) => teams.has(w.team) && (!w.where || !venue?.has(w.team) || venue.get(w.team) === w.where))
+    .map((w) => ({ team: w.team, kind: "team", text: w.text, score: w.score }));
   const wl = new Set((trends.watch || []).filter((w) => w.stat === "W" || w.stat === "L").map((w) => w.team));
   // 0.65: a defense that has let the most opponents set career highs this season (3+, veterans only).
   const HT = (trends.highsAllowed?.teams || []).filter((t) => t.vets >= 3);
@@ -744,12 +748,42 @@ export function injuryStatus(injuries, today) {
 // 0.70 (src/anticipate/seasonlong.js): trade and starter/bench splits, lineups, record turns and "since Christmas",
 // who has beaten the best teams, month ratings and totals, rookies.
 const PREP_KINDS = new Set(["broken", "luck", "paradox", "scarce", "defpos", "season", "span", "pstreak", "vsopp", "pace", "trade", "role", "lineup", "turn", "brothers", "beaten", "month", "monthp", "rookie", "defense", "cup", "era", "qtr", "clinch", "find", "shift", "split", "sit", "team", "checkpoint", "board", "venue", "tv"]);   // 0.206.0: "board", "venue" (src/situations/boards.js). 0.189.0: "team": the Team situations page's unusual records
-function prepStoryLines(prep, teams, games, today) {
+export function prepStoryLines(prep, teams, games, today) {
   if (!prep || !Array.isArray(prep.lines) || (prep.today && today && prep.today !== today)) return [];
   const opp = new Map();
   for (const g of games) { opp.set(g.away, g.home); opp.set(g.home, g.away); }
   return prep.lines.filter((l) => PREP_KINDS.has(l.kind) && teams.has(l.team) && (l.kind !== "vsopp" || opp.get(l.team) === l.opp))
-    .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: l.zero } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}) }));
+    .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: l.zero } : {}), ...(l.needs ? { needs: l.needs } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}), ...(l.was ? { was: l.was } : {}) }));   // 0.208.6: was, so a reworded line keeps its first-seen date
+}
+/**
+ * 0.208.6 (the user's 12/1 review of the home page): one fact, said once, across detectors.
+ *   - a title race (kind title) and the finder's "X leads the NBA in Y … he has never led" for the same player and stat
+ *     ("Josh Giddey leads the NBA in assists (9.2 assists a game): he has never led…" beside "Josh Giddey is 1st in
+ *     assists…: it would be his first assists title"): the title line stays
+ *   - "has <a double-double> in N of his last M games vs. X" beside "has <a double-double> in K straight games against the
+ *     X" for the same player (Joel Embiid's 10 of 11 and 8 straight against Memphis): the straight run stays
+ *   - "Last meeting: P had …  on M/D" when another line about P already gives that game ("Jalen Brunson has scored 30+
+ *     against CHI both times this season (38 on 10/28, 33 on 11/4)" beside "Last meeting: Jalen Brunson had 33 points … on
+ *     11/4"): the other line stays
+ */
+export function withoutRepeats(lines) {
+  const titled = new Set(lines.filter((l) => l.kind === "title" && l.key).map((l) => `${l.player}|${l.key.split("|")[1]}`));
+  const runs = lines.filter((l) => l.player).map((l) => ({ p: l.player, m: / has (.+?) in (\d+) straight games against /.exec(l.text) })).filter((x) => x.m);
+  const mosts = lines.filter((l) => l.player && l.kind === "find").map((l) => ({ p: l.player, m: / has the most (\w+) in the NBA this season \((\d+)\)/.exec(l.text) })).filter((x) => x.m).map((x) => ({ p: x.p, stat: x.m[1], n: x.m[2] }));
+  return lines.filter((l) => {
+    const f = /^find\|first\|[^|]+\|(\w+)$/.exec(l.key || "");
+    if (f && titled.has(`${l.player}|${f[1]}`)) return false;
+    const nm = l.kind === "vsopp" && l.player ? / has (.+?) in \d+ of his last \d+ games vs\. /.exec(l.text) : null;
+    if (nm && runs.some((r) => r.p === l.player && r.m[1] === nm[1])) return false;
+    // 0.208.6: a notes line that he leads the league in a stat ("ATL notes: Daniels leads the league with 57 total steals")
+    // goes when the finder's line says the same lead with the same number ("Dyson Daniels has the most steals in the NBA this
+    // season (57). He ranks 51st in minutes played"), which adds the angle
+    const ld = l.player && l.kind === "history" ? /\bleads the (?:league|NBA) with (\d+) (?:total )?(\w+)/.exec(l.text) : null;
+    if (ld && mosts.some((m) => m.p === l.player && m.n === ld[1] && m.stat === ld[2])) return false;
+    const lm = l.player ? /^Last meeting: .* on (\d{1,2}\/\d{1,2}) \(/.exec(l.text) : null;
+    if (lm && lines.some((o) => o !== l && o.player === l.player && new RegExp(`\\b${lm[1].replace("/", "\\/")}\\b`).test(o.text))) return false;
+    return true;
+  });
 }
 /** 0.164.0: one run, said once. A line that he has had it in each of his last N games against tonight's opponent goes
  *  when a matchup line says the same run for the same player at least as long ("…a double-double in 23 straight games
@@ -830,7 +864,7 @@ function titleLines(records, watch, teams, today) {
   for (const g of watch?.games || []) { opp.set(g.homeTri, g.awayTri); opp.set(g.awayTri, g.homeTri); }
   const y = +String(today || "").slice(0, 4), m = +String(today || "").slice(5, 7);
   const late = !!today && today >= `${m >= 8 ? y + 1 : y}-${String(TITLE.lateMonth).padStart(2, "0")}-${String(TITLE.lateDay).padStart(2, "0")}`;
-  const first = (t) => (t.rows || []).filter((r) => t.rows[0] && r.perGame === t.rows[0].perGame);
+  const first = (t) => (t.rows || []).filter((r) => t.rows[0] && (r.avg ?? r.perGame) === (t.rows[0].avg ?? t.rows[0].perGame));   // 0.208.6: unrounded
   const leaders = R.flatMap((t) => first(t).map((r) => ({ t, r })));
   const out = [];
   for (const { t, r } of leaders) {
@@ -896,11 +930,14 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const hist = historyLines(facts, teams, watch.today).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))));
-  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
-  const others = withoutSameStretch(withoutSaidRuns(others0))
+  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(others0)))
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
       if (st === "Out" || st === "Doubtful") return [];
+      // 0.208.6 (the user's 12/1 review: "CHI is 1-7 with Norman Powell, Jalen Smith, Matas Buzelis, Josh Giddey, Caleb Wilson
+      // starting" with Powell and Wilson out): a line about a group (a starting five) goes when any of them is out tonight
+      if (l.needs?.some((n) => /^(?:Out|Doubtful)$/.test(listed.get(`${l.team}|${nameKey(n)}`) || ""))) return [];
       return [st === "Questionable" ? { ...l, text: `${l.text} · questionable tonight`, ...(l.was ? { was: `${l.was} · questionable tonight` } : {}), score: l.score * 0.8 } : l];
     });
   // 0.188.0 (the user, 11/28: "continue to assess and calibrate the importance of each and where they land in the pile"):

@@ -13,7 +13,7 @@
  */
 import { ord } from "../text.js";
 export const SINCE = { back: 2004, minSeasons: 3, top: 3 };   // 2004-05: the first season with today's 30 franchises
-export const PACE = { games: 12, minSeason: 50 };
+export const PACE = { games: 12, minSeason: 50, margin: 1.1 };
 
 const startYear = (s) => +String(s).slice(0, 4);
 const pct = (w, l) => (w + l ? w / (w + l) : 0);
@@ -30,7 +30,7 @@ export function sinceTable(teams, now, from) {
 }
 
 /** Lines for tonight's teams. `S` is the standings ({ East, West }), `season` this season's start year. */
-export function teamSeasonLines(data, S, teams, { season }) {
+export function teamSeasonLines(data, S, teams, { season, today = null }) {
   const T = data?.teams;
   if (!T || !S) return [];
   const now = {};
@@ -57,9 +57,13 @@ export function teamSeasonLines(data, S, teams, { season }) {
     if (!cur || cur.w + cur.l < PACE.games || hist.length < 10) continue;
     const p = pct(cur.w, cur.l), top = hist.reduce((a, x) => (pct(x[1], x[2]) > pct(a[1], a[2]) ? x : a)), low = hist.reduce((a, x) => (pct(x[1], x[2]) < pct(a[1], a[2]) ? x : a));
     const on = Math.round(p * 82);
-    if (p > pct(top[1], top[2])) out.push({ kind: "era", team: tri, key: `era|pace|${tri}|best`, standing: true, rare: cur.w + cur.l >= 30, score: 3.3,
+    // 0.208.6 (the user, 12/1: "most pace stuff should wait until close to end of season unless it's a big name or the pace is
+    // significantly better than the previous mark"): before March 1 of the season's second year, only a pace PACE.margin past
+    // the franchise mark (win percentage for the best season, loss percentage for the worst)
+    const late = !!today && today >= `${season + 1}-03-01`;
+    if (p > pct(top[1], top[2]) && (late || p >= PACE.margin * pct(top[1], top[2]))) out.push({ kind: "era", team: tri, key: `era|pace|${tri}|best`, standing: true, rare: cur.w + cur.l >= 30, score: 3.3,
       text: `${tri} (${cur.w}-${cur.l}) is on pace for ${on}-${82 - on}; the best season in franchise history is ${top[1]}-${top[2]} (${top[0]})` });
-    else if (p < pct(low[1], low[2])) out.push({ kind: "era", team: tri, key: `era|pace|${tri}|worst`, standing: true, rare: cur.w + cur.l >= 30, score: 3.3,
+    else if (p < pct(low[1], low[2]) && (late || 1 - p >= PACE.margin * (1 - pct(low[1], low[2])))) out.push({ kind: "era", team: tri, key: `era|pace|${tri}|worst`, standing: true, rare: cur.w + cur.l >= 30, score: 3.3,
       text: `${tri} (${cur.w}-${cur.l}) is on pace for ${on}-${82 - on}; the worst season in franchise history is ${low[1]}-${low[2]} (${low[0]})` });
   }
   return out;

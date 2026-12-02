@@ -118,7 +118,7 @@ export function lineupLines({ pg, rows, names, minGames = 6 }) {
     const contrast = po == null ? 0 : Math.abs(pct - po);
     if (!((pct >= 0.85 && L.length >= 10) || ((pct >= 0.75 || pct <= 0.25) && contrast >= 0.3))) continue;
     const who = best[0].split(",").map((id) => names[id] || id);
-    out.push({ kind: "lineup", team, key: `lineup|${team}|${best[0]}`,
+    out.push({ kind: "lineup", team, key: `lineup|${team}|${best[0]}`, needs: who,   // 0.208.6: the five it depends on
       text: `${team} is ${w}-${L.length - w} with ${who.join(", ")} starting${others.length ? ` (${rec(others)} otherwise)` : ""}`,
       score: 2.8 + Math.abs(pct - 0.5) + Math.min(0.4, L.length / 40) + contrast / 2 });
   }

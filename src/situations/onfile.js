@@ -26,7 +26,7 @@ export const COMBOS = [
 ];
 export const START_STATS = ["pts", "reb", "ast", "fg3m"];
 export const START_N = 82;
-export const ONFILE = { comboTop: 10, comboMin: 3, startTop: 5, startMinN: 5, depthMin: 8 };
+export const ONFILE = { comboTop: 10, comboMin: 3, startTop: 5, startMinN: 5, depthMin: 8, shelf: 10 };
 const LABEL = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes" };
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${NUM[n] || n} times`);
@@ -141,6 +141,9 @@ export function depthLines({ rows = [], hist = null, today = null } = {}) {
         ? `${n} ${nick(t)} scored in double figures vs. ${o} on ${mdy(g.d)}: the most in a ${nick(t)} game on file (since ${h.from}; before, ${top}, ${times(count)}${lastD ? `, last on ${mdy(lastD)}` : ""})`
         : `${n} ${nick(t)} scored in double figures vs. ${o} on ${mdy(g.d)}: tied for the most in a ${nick(t)} game on file (since ${h.from}; ${times(count)} before${lastD ? `, last on ${mdy(lastD)}` : ""})`;
       const age = today ? Math.max(0, (Date.parse(today) - Date.parse(g.d)) / 864e5) : 0;
+      // 0.208.6 (the user's 12/1 review: Memphis's 10 in double figures of 11/13 still listed on 12/1): a team-history mark of one
+      // night keeps its place ONFILE.shelf days, as a team-history first in the notes does (src/notes/facts.js SHELF, 11/25)
+      if (age > ONFILE.shelf) { before.push({ n, d: g.d }); continue; }
       out.push({ kind: "pace", team: t, player: null, id: `team:${t}`, key: `depth|${t}|${g.d}`, text, score: Math.round((3.3 + (n > top ? 0.5 : 0) - Math.min(0.8, age * 0.03)) * 100) / 100, rare: n > top, onFile: true, d: g.d });
     }
     before.push({ n, d: g.d });

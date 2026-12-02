@@ -4229,11 +4229,13 @@ await bridgeChecks(ok, root);
     "team seasons (0.80): a record since a season, this season included, ranked against the league", JSON.stringify(tab));
   const hist = { teams: Object.fromEntries(Object.keys(TS.teams).map((t) => [t, TS.teams[t]])) };
   const S0 = { East: [{ tri: "BOS", w: 11, l: 2 }, { tri: "MIL", w: 1, l: 13 }, { tri: "NYK", w: 7, l: 6 }], West: [{ tri: "SAS", w: 12, l: 2 }, { tri: "LAC", w: 5, l: 8 }] };
-  const tl = teamSeasonLines(hist, S0, new Set(["BOS", "MIL", "NYK", "SAS", "LAC"]), { season: 2026 });
+  const tl = teamSeasonLines(hist, S0, new Set(["BOS", "MIL", "NYK", "SAS", "LAC"]), { season: 2026, today: "2027-03-02" });   // 0.208.6: from March 1 every pace line
+  const tlNow = teamSeasonLines(hist, S0, new Set(["BOS", "MIL", "NYK", "SAS", "LAC"]), { season: 2026, today: "2026-11-20" });
   const tx = (k) => tl.find((l) => l.key === k)?.text;
   ok(/^SAS has the NBA's best record since 2004-05 \(\d+-\d+\)$/.test(tx("era|since|SAS|best")) && /^BOS has the NBA's 2nd-best record since 2004-05 \(\d+-\d+\); SAS is first at/.test(tx("era|since|BOS|best"))
     && tx("era|pace|BOS|best") === "BOS (11-2) is on pace for 69-13; the best season in franchise history is 68-14 (1972-73)" && tx("era|pace|MIL|worst") === "MIL (1-13) is on pace for 6-76; the worst season in franchise history is 15-67 (2013-14)"
-    && !tl.some((l) => l.team === "NYK" && /pace/.test(l.key)) && tl.every((l) => l.kind === "era" && l.standing === true),
+    && !tl.some((l) => l.team === "NYK" && /pace/.test(l.key)) && tl.every((l) => l.kind === "era" && l.standing === true)
+    && !tlNow.some((l) => l.key === "era|pace|BOS|best") && tlNow.some((l) => l.key === "era|pace|MIL|worst"),   // before March: BOS 2% past its best waits; MIL 14% past its worst shows
     "team seasons (0.80): any team's record since a season when it ranks in the league's top or bottom three, and a pace past the franchise's best or worst season; standing lines", JSON.stringify(tl.map((l) => l.text)));
 
   // Standings: a made-up finish. Five East teams; the two leaders have a game left with each other.
@@ -4633,10 +4635,11 @@ await bridgeChecks(ok, root);
   ok(N1.added === 1 && N1.rec.overall.w === 100 && N1.rec.overall.l === 100 && N1.rec.overall.streak === 3 && N1.rec.overall.lastW === "2026-11-01" && N1.rec.home.w === 61 && N1.rec.home.streak === 2 && N1.rec.road.w === 39,
     "series: this season's meetings before today are added to the guide's record, streak and last-win date (a later game is not)", JSON.stringify(N1.rec));
   const I0 = seriesItems(SR, [], "LAL", "BOS", "2026-11-17"), I1 = seriesItems(SR, season, "LAL", "BOS", "2026-11-17"), I2 = seriesItems(SR, [], "BOS", "DEN", "2026-11-17"), I3 = seriesItems(SR, [], "DEN", "UTA", "2026-11-17");
-  ok(I0[0].text === "All-time: the Lakers lead the Celtics 100-99 in the regular season; the Celtics are 60-40 at home in it (through 11/16/26; both teams' media guides agree)" && I0[0].score === 2
+  // 0.208.6 (the user's 12/1 review): when tonight would tie or tip the series, that line says it, and the plain "close" record goes
+  ok(!I0.some((i) => /^All-time: the Lakers lead the Celtics 100-99/.test(i.text))
     && I0.some((i) => i.text === "A win tonight would be the Celtics' 100th in the regular season against the Lakers (both teams' media guides agree)" && i.score === 2.3)
     && I0.some((i) => i.text === "A win tonight would tie the all-time series for the Celtics (99-100 against the Lakers)")
-    && I1[0].text.startsWith("All-time: the Celtics and Lakers are tied 100-100") && I1.some((i) => i.text === "The winner tonight takes the lead in the all-time series (tied 100-100)") && I1.every((i) => i.kind === "matchup"),
+    && !I1.some((i) => /^All-time: the Celtics and Lakers are tied 100-100/.test(i.text)) && I1.some((i) => i.text === "The winner tonight takes the lead in the all-time series (tied 100-100)") && I1.every((i) => i.kind === "matchup"),
     "series: tonight's matchup gets the all-time record with its basis, a win that would be a 100th, and a series that tonight would tie or tip", JSON.stringify([...I0, ...I1].map((i) => i.text)));
   ok(I2.length === 1 && I2[0].text === "All-time: the Celtics lead the Nuggets 62-42 in the regular season; the Nuggets are 31-21 at home in it (through 11/16/26; the Celtics' media guide; the Nuggets' has it 62-40)" && I2[0].score === 1
     && I3.length === 1 && I3[0].score === 1 && I3[0].weak && /tied 50-50/.test(I3[0].text) && !seriesItems(SR, [], "NYK", "MIA", "2026-11-17").length,
@@ -5025,7 +5028,7 @@ await bridgeChecks(ok, root);
   // Through matchups(): the series line arrives with the others.
   const { matchups: mu } = await import("../src/records/matchup.js");
   const MU = mu({ history: { games: [] }, logs: null, teamFiles: {}, tonight: [{ id: "g", away: "LAL", home: "BOS" }], today: "2026-11-17", series: SR });
-  ok(MU[0].items.some((i) => /^All-time: the Lakers lead the Celtics 100-99/.test(i.text)) && !mu({ history: { games: [] }, logs: null, teamFiles: {}, tonight: [{ id: "g", away: "LAL", home: "BOS" }], today: "2026-11-17" })[0].items.length,
+  ok(MU[0].items.some((i) => /^A win tonight would tie the all-time series for the Celtics/.test(i.text)) && !mu({ history: { games: [] }, logs: null, teamFiles: {}, tonight: [{ id: "g", away: "LAL", home: "BOS" }], today: "2026-11-17" })[0].items.length,
     "matchups (0.84): the all-time series joins tonight's matchup items when the guides' file is there");
   ok(/g\.items\.slice\(12\)\.filter\(\(i\) => i\.series \|\| i\.edge\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
     "matchups (0.85.1): the all-time series line survives the twelve-item cut (NYK @ TOR on 11/17 had lost it)");
@@ -7025,8 +7028,9 @@ await bridgeChecks(ok, root);
   // 5. on file: the three checks the first buzz report missed, from every regular-season game 1993-94 to 2025-26
   const H = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "onfile-history-2025-26.json"), "utf8"));
   const T2 = await import("../src/situations/trends.js"), pg = T2.playerGames(upTo.filter((x) => !x.cupFinal));
-  const co = ON.comboLines({ pg, names: meta.names, hist: H, season: "2026-27" }), stL = ON.startLines({ pg, names: meta.names, hist: H, season: "2026-27" }), de = ON.depthLines({ rows: upTo, hist: H, today: "2026-11-28" });
+  const co = ON.comboLines({ pg, names: meta.names, hist: H, season: "2026-27" }), stL = ON.startLines({ pg, names: meta.names, hist: H, season: "2026-27" }), de = ON.depthLines({ rows: upTo, hist: H, today: "2026-11-20" }), deLate = ON.depthLines({ rows: upTo, hist: H, today: "2026-11-28" });   // 0.208.6: a one-night team mark keeps 10 days
   const luka = "3945274", c = co.find((l) => l.id === luka), st = stL.find((l) => l.id === luka), m = de.find((l) => l.team === "MEM");
+  ok(!deLate.some((l) => l.team === "MEM" && /11\/13\/26/.test(l.text)), "on file (0.208.6; the user's 12/1 review): Memphis's ten in double figures of 11/13 is gone 15 days later (a one-night team mark keeps 10)");
   const tool = fs.readFileSync(path.join(root, "tools", "onfile-history.mjs"), "utf8"), sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
   ok(H.games === 38949 && H.from === "1993-94" && H.combos.p30r5a5.top.filter((r) => r[0] === 9 && r[1] === luka).length === 3 && JSON.stringify(H.double.teams.MEM.hist[9]) === '[3,"2021-12-02"]'
     && H.start.pts[11][0][0] === 464 && H.start.pts[11][0][2] === "2019-20"
@@ -7787,6 +7791,97 @@ await bridgeChecks(ok, root);
     const at = (k) => r.find((l) => l.key === k)?.rank;
     ok(["matchup", "recpace", "title"].every((k) => B2.AGELESS.has(k)) && Math.abs(at("a1") - at("a2") - 1) < 0.01 && at("a1") === at("a3"),
       "briefing (0.208.5): a record on pace and a title race, like a matchup line, aren't marked down for the days they've been tracked (Klay Thompson's, tracked since 11/22, came in 268th on its first day in the list)", JSON.stringify(r.map((l) => [l.key, l.rank])));
+  }
+  // 0.208.6: the user's 12/1 review of the home page
+  {
+    const TN = await import("../src/anticipate/tonight.js");
+    const w = (home) => ({ today: "2026-12-01", games: [{ homeTri: home ? "GSW" : "UTA", awayTri: home ? "UTA" : "GSW" }] });
+    const run = { team: "GSW", stat: "roadlostby20", where: "road", n: 5, text: "GSW has lost by 20+ in 5 straight road games", score: 3.5 };
+    const has = (home) => TN.tonightCandidates({ watch: w(home), trends: { watch: [run] }, leaders: {} }).all.some((l) => /straight road games/.test(l.text));
+    ok(!has(true) && has(false), "venue (0.208.6; \"the warriors have a home game, so this note doesn't matter today\"): a run over a team's road games is a line only on a night it plays on the road (and home runs at home)");
+    const lu = { kind: "lineup", team: "CHI", key: "lineup|CHI|x", needs: ["Norman Powell", "Jalen Smith"], text: "CHI is 1-7 with Norman Powell, Jalen Smith … starting", score: 3.5 };
+    const wl = { today: "2026-12-01", games: [{ homeTri: "CHI", awayTri: "NYK" }] };
+    const withInj = (st) => TN.tonightCandidates({ watch: wl, prep: { today: "2026-12-01", lines: [lu], stars: {} }, injuries: { date: "2026-12-01", players: [{ team: "CHI", name: "Norman Powell", status: st }] }, trends: {}, leaders: {} }).all.some((l) => l.kind === "lineup");
+    ok(!withInj("Out") && !withInj("Doubtful") && withInj("Questionable"), "lineups (0.208.6): a line about a starting five goes when one of the five is out or doubtful tonight");
+    const R = TN.withoutRepeats([
+      { kind: "title", player: "Josh Giddey", key: "title|ast|Josh Giddey", text: "Josh Giddey is 1st in assists" },
+      { kind: "find", player: "Josh Giddey", key: "find|first|4871145|ast", text: "Josh Giddey leads the NBA in assists (9.2 assists a game): he has never led" },
+      { kind: "find", player: "Josh Giddey", key: "find|first|4871145|reb", text: "Josh Giddey leads in rebounds" },
+      { kind: "matchup", player: "Joel Embiid", text: "Streak vs MEM · 8: Joel Embiid has a double-double in 8 straight games against the Grizzlies." },
+      { kind: "vsopp", player: "Joel Embiid", key: "vsopp|3059318|MEM|dd", text: "Joel Embiid has a double-double in 10 of his last 11 games vs. MEM (62% …)" },
+      { kind: "vsopp", player: "Josh Giddey", key: "vsopp|4871145|NYK|dd", text: "Josh Giddey has a double-double in 8 of his last 14 games vs. NYK (34% …)" },
+      { kind: "vsopp", player: "Jalen Brunson", key: "rep30|3934672|CHI", text: "Jalen Brunson has scored 30+ against CHI both times this season (38 on 10/28, 33 on 11/4)" },
+      { kind: "matchup", player: "Jalen Brunson", text: "Last meeting: Jalen Brunson had 33 points against the Bulls on 11/4 (won)." },
+      { kind: "matchup", player: "Ayo Dosunmu", text: "Last meeting: Ayo Dosunmu had 30 points against the Trail Blazers on 11/17 (won)." }]).map((l) => l.text);
+    ok(R.length === 6 && !R.some((t) => /leads the NBA in as|10 of his last 11|Last meeting: Jalen/.test(t)) && R.some((t) => /Last meeting: Ayo/.test(t)) && R.some((t) => /8 of his last 14/.test(t)),
+      "repeats (0.208.6): a title line takes the place of the finder's leader line on the same stat; a straight run against a team that of the same player's N-of-M; a line giving a game that of \"Last meeting\" for it", JSON.stringify(R));
+    const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), bi = ix.indexOf("function bigNum"), bigNum = new Function(`${ix.slice(bi, ix.indexOf("\n}\n", bi) + 2)}; return bigNum;`)();
+    ok(bigNum("TOR notes: Barnes has scored 30+ points in a career-high three straight games (Nov. 23-29) and in four of his last six (Nov. 15-29).") === null && bigNum("The Suns are 8-2 in the last 10 meetings")?.[0] === "8-2",
+      "Spotlight tiles (0.208.6): a date range with its month (\"Nov. 23-29\") isn't the tile's number; a record still is");
+    const tr = (avg2) => TN.tonightCandidates({ watch: { today: "2026-12-01", games: [{ homeTri: "CHI", awayTri: "NYK" }] }, records: { today: "2026-12-01", titles: [
+      { stat: "reb", label: "rebounding", rows: [{ name: "Karl-Anthony Towns", team: "NYK", gp: 19, perGame: 13.3, avg: 13.3158, titles: 0, note: "would be his first rebounding title" }, { name: "Domantas Sabonis", team: "SAC", gp: 19, perGame: 13.3, avg: avg2, titles: 3, note: "x" }] },
+      { stat: "ast", label: "assists", rows: [{ name: "Josh Giddey", team: "CHI", gp: 18, perGame: 9.2, avg: 9.2, titles: 0, note: "would be his first assists title" }] }] }, trends: {}, leaders: {} }).all.find((l) => l.player === "Karl-Anthony Towns")?.text || "";
+    ok(/is 1st in rebounding \(13\.3/.test(tr(13.2632)) && /tied for 1st in rebounding with Domantas Sabonis/.test(tr(13.3158)), "title races (0.208.6): the unrounded average decides a tie (Towns 13.316, Sabonis 13.263: 1st, not tied)", tr(13.2632));
+    { const BR = await import("../src/anticipate/briefing.js");
+      const tn = [{ kind: "title", key: "title|reb|Karl-Anthony Towns", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns is 1st in rebounding (13.3 a game, 19 games): it would be his first rebounding title" }];
+      const fd = [{ kind: "find", key: "find|first|3136195|reb", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns leads the NBA in rebounding (13.3 rebounds a game): he has never led the league in rebounding" },
+        { kind: "find", key: "find|first|3136195|blk", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns leads the NBA in blocks" },
+        { kind: "find", key: "find|first|4871145|ast", player: "Josh Giddey", text: "Josh Giddey leads the NBA in assists (9.2 assists a game): he has never led the league in assists" }];
+      const wt = BR.withoutTonights(fd, tn).map((l) => l.key);
+      ok(wt.length === 2 && !wt.includes("find|first|3136195|reb"), "home page (0.208.6; the user's 12/1 review): a league find that a player who never led the league leads it goes when tonight's title line says it for that player and stat; another stat, or a player without one, stays", JSON.stringify(wt)); }
+    { const TN = await import("../src/anticipate/tonight.js");
+      const L2 = [{ kind: "history", player: "Dyson Daniels", text: "ATL notes: Daniels leads the league with 57 total steals on the season." },
+        { kind: "find", player: "Dyson Daniels", text: "Dyson Daniels has the most steals in the NBA this season (57). He ranks 51st in minutes played" },
+        { kind: "history", player: "Victor Wembanyama", text: "SAS notes: Wembanyama leads the NBA with 77 blocks." },
+        { kind: "find", player: "Victor Wembanyama", text: "Victor Wembanyama has the most blocks in the NBA this season (78). He ranks 44th in minutes played" }];
+      const k2 = TN.withoutRepeats(L2).map((l) => l.text.slice(0, 24));
+      ok(k2.length === 3 && !k2.some((t) => /^ATL notes/.test(t)), "home page (0.208.6; the user's 12/1 review, Daniels's 57 steals twice): a notes line that he leads the league goes when the finder says the same lead with the same number; an older number stays (not the same claim)", JSON.stringify(k2)); }
+    { const TN = await import("../src/anticipate/tonight.js");
+      const pl = TN.prepStoryLines({ today: "2026-12-01", lines: [{ kind: "vsopp", team: "NYK", opp: "CHI", player: "Jalen Brunson", key: "vsopp|1|CHI|pts30", score: 3, text: "Jalen Brunson has 30+ points in 10 of his last 20 games vs. CHI (he does it in 19% of his games overall since 2016-17)", was: "Jalen Brunson has 30+ points in 10 of his last 20 games vs. CHI (19% of all his games since 2016-17)" }] },
+        new Set(["NYK", "CHI"]), [{ away: "NYK", home: "CHI" }], "2026-12-01");
+      ok(pl.length === 1 && /19% of all his games/.test(pl[0].was || ""), "game lines (0.208.6): a reworded prep line (\"he does it in 19% of his games overall\", was \"19% of all his games\") carries its old words, so it keeps its first-seen date", JSON.stringify(pl).slice(0, 200)); }
+    { const FS = await import("../src/notes/facts.js");
+      const atl = FS.statedTeamStreak("The Hawks enter Tuesday's game riding a six-game winning streak, the longest active winning streak in the league, with four of their six wins on the road and four of their six wins against teams with a winning record.");
+      ok(atl.plain && FS.statedTeamStreak("The Spurs have won 7 straight home games.").plain === false, "notes (0.208.6; Atlanta's six-game streak left unchecked, the user's 12/1 review): only the clause holding the run narrows it; \"with four of their six wins on the road\" after a comma describes it", JSON.stringify(atl));
+      const g = (d, opp, pf, pa) => ({ d, opp, pf, pa });
+      const run = (text, games) => { const l = { type: "streak", text, tag: "Active streak · x" }; FS.checkStreaks([l], { games }); return l; };
+      const held = "the Wolves have now won 34 consecutive games when holding opponents to 105 points or fewer, the longest active streak in the NBA.";
+      const h1 = run(held, [g("2026-10-25", "LAL", 110, 100), g("2026-11-01", "DAL", 99, 112), g("2026-11-21", "MEM", 104, 95)]);
+      const h2 = run(held, [g("2026-10-25", "LAL", 110, 100), g("2026-11-01", "DAL", 99, 104), g("2026-11-21", "MEM", 104, 95), g("2026-11-25", "SAC", 101, 103)]);
+      const d1 = run("The Wolves’ seven-game winning streak against Dallas is the longest active win streak against any opponent.", [g("2026-11-01", "DAL", 120, 101), g("2026-11-05", "LAL", 90, 101)]);
+      ok(/^Streak · 34 \(notes\)$/.test(h1.tag) && /This season agrees: won all 2 games holding the other team to 105 or fewer/.test(h1.hook.text)
+        && run(held, [g("2026-11-01", "DAL", 99, 101), g("2026-11-21", "MEM", 104, 95)]).tag === "Streak over"
+        && h2.tag === "Streak over" && /ended on 11\/25 \(lost to SAC 101-103\)/.test(h2.hook.text)
+        && /This season agrees: won its only game against the Mavericks/.test(d1.hook.text),
+        "notes (0.208.6; Minnesota's 34 straight when holding teams to 105 or fewer, 7 straight against Dallas): a run over one kind of game is set against this season's games of that kind; a loss among them ends it, and with none this season's part agrees", JSON.stringify([h1.hook, h2.hook, d1.hook])); }
+    const NA = await import("../src/notes/narrative.js");
+    ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
+      "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");
+    const page = { width: 612, lines: [
+      { y: 547, text: "11/28 @ Bulls PF • 6-8 • 245 • New Mexico State/Cameroon • 11th points against the Nuggets, 11/7...Has scored 20+ points in 13 of his", cells: [{ x0: 32, x1: 66, text: "11/28 @ Bulls" }, { x0: 203.07, x1: 358.8, text: "PF • 6-8 • 245 • New Mexico State/Cameroon • 11th" }, { x0: 366.2, x1: 564.8, text: "points against the Nuggets, 11/7...Has scored 20+ points in 13 of his" }] },
+      { y: 539, text: "12/1 @ Cavaliers Season 18 games this season for an average of 21.8 points", cells: [{ x0: 32, x1: 77, text: "12/1 @ Cavaliers" }, { x0: 203.07, x1: 226.4, text: "Season" }, { x0: 366.2, x1: 565.3, text: "18 games this season for an average of 21.8 points" }] }] };
+    const cols = JSON.stringify(NA.columnsOf(page));
+    ok(!/"Season"/.test(cols) && /18 games this season/.test(cols), "notes reader (0.208.6; Indiana's \"13 of his Season 18 games\"): the second line of a bio header (\"Season\" under \"• 11th\") is dropped even when a schedule and a paragraph share its line", cols.slice(0, 300));
+    const F = await import("../src/notes/facts.js");
+    const L = [{ text: "The Knicks dished out 25+ assists for the 10th time this season, tying with six other teams for third", firstSeen: "2026-11-17" },
+      { text: "The Knicks registered their 16th game with 25+ assists this season, which ties for second", firstSeen: "2026-11-29" },
+      { text: "The Knicks are 12-2 when recording 25+ assists", firstSeen: "2026-11-17" },
+      { text: "The Timberwolves currently rank fourth in the NBA, averaging 47.7% shooting.", firstSeen: "2026-11-16" },
+      { text: "The Timberwolves currently rank second in the NBA, averaging 48.3% shooting.", firstSeen: "2026-12-01" },
+      { player: "Pascal Siakam", text: "Has scored 20+ points in 13 of his 18 games this season", firstSeen: "2026-12-01", score: 2 },
+      { player: "Pascal Siakam", text: "Siakam has scored 20+ points in 14 of his 19 appearances this season", firstSeen: "2026-12-01", score: 1 },
+      { text: "The Knicks pulled down 50+ rebounds for the sixth time this season", firstSeen: "2026-11-19" }];
+    const NC = F.newestClaims(L), kept = NC.kept.map((l) => l.text);
+    ok(NC.dropped.length === 3 && kept.some((t) => /16th game/.test(t)) && kept.some((t) => /12-2 when/.test(t)) && kept.some((t) => /rank second/.test(t)) && kept.some((t) => /14 of his 19/.test(t)) && kept.some((t) => /50\+ rebounds/.test(t)),
+      "notes (0.208.6; the Knicks' 25+-assist games as the 10th, 11th and 16th, Minnesota's FG% as 4th and 2nd, Siakam's 13 of 18 and 14 of 19): one count, the newest (then the larger); a record when doing it, or another bar, is another claim", JSON.stringify(kept));
+    const TS = await import("../src/situations/teamseasons.js");
+    const hist = Array.from({ length: 12 }, (_, i) => [`${1990 + i}-${String(91 + i).slice(-2)}`, 40, 42]).concat([["2003-04", 58, 24], ["2024-25", 17, 65]]);
+    const tsl = (w, l, today) => TS.teamSeasonLines({ teams: { MIN: hist } }, { East: [], West: [{ tri: "MIN", w, l }] }, new Set(["MIN"]), { season: 2026, today }).filter((x) => /on pace/.test(x.text)).length;
+    ok(tsl(15, 6, "2026-12-01") === 0 && tsl(18, 3, "2026-12-01") === 1 && tsl(15, 6, "2027-03-02") === 1 && tsl(4, 17, "2026-12-01") === 0 && tsl(1, 20, "2026-12-01") === 1,
+      "team pace (0.208.6; \"most pace stuff should wait until close to end of season unless … the pace is significantly better than the previous mark\"): 59 wins against 58 waits for March; 10%+ past the mark shows now, and every one from March 1", JSON.stringify([tsl(15, 6, "2026-12-01"), tsl(18, 3, "2026-12-01"), tsl(15, 6, "2027-03-02"), tsl(4, 17, "2026-12-01"), tsl(1, 20, "2026-12-01")]));
+    const src = (f) => fs.readFileSync(path.join(root, f), "utf8");
+    ok(/if \(items\[0\]\?\.tag === "All-time series · close"\) items\.shift\(\);/.test(src("src/records/series.js")) && /\(\?:previous\|prior\|old\|other\)/.test(src("src/notes/narrative.js")) && /age > ONFILE\.shelf/.test(src("src/situations/onfile.js")) && /needs: who/.test(src("src/anticipate/seasonlong.js")),
+      "the 12/1 review (0.208.6): \"A win tonight would tie the all-time series\" replaces the plain series line; a comparison's parenthesis (\"previous high: …, 10/23\") isn't the line's own game; a one-night team mark keeps 10 days; a lineup line names the five it needs");
   }
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });

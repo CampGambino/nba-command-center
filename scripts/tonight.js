@@ -111,7 +111,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
   const { readPdf } = await import("../src/notes/pdf-layout.js");
   const { whoseNotes } = await import("../src/notes/meta.js");
   const { readHistory } = await import("../src/notes/narrative.js");
-  const { annotate, trimLines, staleCount, staleReach, checkGamesPlayed, closedEvent, agedShare, SHELF, reach, farShare } = await import("../src/notes/facts.js");
+  const { annotate, trimLines, staleCount, staleReach, checkGamesPlayed, closedEvent, agedShare, SHELF, reach, farShare, newestClaims } = await import("../src/notes/facts.js");
   // 0.146.0: every active games-played run, as the last build counted it (docs/data/featlive.json, through last night)
   let gpRuns = null;
   try { gpRuns = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).gpRuns || null; } catch { /* first build: no check */ }
@@ -259,7 +259,10 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
       const cut = new Date(Date.parse(`${today}T12:00:00Z`) - 60 * 864e5).toISOString().slice(0, 10);
       for (const [k, d] of Object.entries(seen)) if (d < cut) delete seen[k];
       fs.writeFileSync(seenFile, JSON.stringify(seen));
-      teams[e.team] = facts.slice(0, 40);
+      // 0.208.6: one count, the newest (src/notes/facts.js newestClaims)
+      const nc = newestClaims(facts);
+      if (nc.dropped.length) (trimmedBy[e.team] ??= []).push(...nc.dropped.map((l) => ({ why: "an older count of the same claim", text: l.text })));
+      teams[e.team] = nc.kept.slice(0, 40);
     } catch (err) { console.log(`  ${e.team} history lines: ${err.message}`); status[e.team].error = err.message; }
   }
   for (const t of Object.keys(status)) teams[t] ??= [];

@@ -147,8 +147,16 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
 
 /** A line's words without the status the storylines add behind it ("… · questionable tonight"). */
 export const sameLine = (text) => String(text || "").replace(/ · (?:questionable|probable|doubtful) tonight$/i, "").trim();
-/** 0.159.0: the league-wide finds that tonight's lines don't already say (same words; tonight's copy carries its game). */
+/** 0.159.0: the league-wide finds that tonight's lines don't already say (same words; tonight's copy carries its game).
+ *  0.208.6 (the user's 12/1 review of the home page): "Karl-Anthony Towns leads the NBA in rebounding … he has never led
+ *  the league" said again what tonight's title line says ("is 1st in rebounding … it would be his first rebounding title");
+ *  a first-time leader find goes when tonight has the title line for that player and stat (the game card's rule, withoutRepeats). */
 export function withoutTonights(finds, tonight) {
   const said = new Set((tonight || []).map((l) => sameLine(l.text)));
-  return (finds || []).filter((l) => !said.has(sameLine(l.text)));
+  const titled = new Set((tonight || []).filter((l) => l.kind === "title" && l.key && l.player).map((l) => `${l.player}|${l.key.split("|")[1]}`));
+  return (finds || []).filter((l) => {
+    if (said.has(sameLine(l.text))) return false;
+    const f = /^find\|first\|[^|]+\|(\w+)$/.exec(l.key || "");
+    return !(f && titled.has(`${l.player}|${f[1]}`));
+  });
 }
