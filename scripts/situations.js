@@ -813,7 +813,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const flowW = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flowstats.json"), "utf8"));
         const since = new Date(Date.parse(`${today}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
         const W = wireLines({ flow: flowW, since, teams: new Set(slate.flatMap((g) => [g.away, g.home])) });
-        lastNight = [...W.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
+        // 0.208.19: last night's quarter or half among the season's 3 best (src/situations/bestperiods.js)
+        const { bestPeriodLines } = await import("../src/situations/bestperiods.js");
+        const BP = bestPeriodLines({ flow: flowW, since, nameOf: (id, n) => (id && NAMES[id]) || n });
+        lastNight = [...W.lastNight, ...BP, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...W.tonight);
         if (W.lastNight.length || W.tonight.length) console.log(`wire to wire: ${[...W.lastNight, ...W.tonight].map((l) => l.text.slice(0, 60)).join("; ")}`);
       } catch (e) { prep.errors.push(`wire to wire: ${e.message}`); }
@@ -822,8 +825,13 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const { onOffLines } = await import("../src/situations/onoff.js");
         const lf = path.join(root, "docs", "data", "lineups.json");
         if (fs.existsSync(lf)) {
-          const oo = onOffLines({ lineups: JSON.parse(fs.readFileSync(lf, "utf8")), teams: new Set(slate.flatMap((g) => [g.away, g.home])), nameOf: (id, n) => (id && NAMES[id]) || n });
-          prep.lines.push(...oo);
+          const LU = JSON.parse(fs.readFileSync(lf, "utf8")), tset = new Set(slate.flatMap((g) => [g.away, g.home])), nameOf = (id, n) => (id && NAMES[id]) || n;
+          const oo = onOffLines({ lineups: LU, teams: tset, nameOf });
+          // 0.208.19: five-man units and hustle leaders, from the same file (the coverage list's two lineups-page gaps)
+          const { unitLines } = await import("../src/situations/onoff.js"), { hustleLines } = await import("../src/situations/hustle.js");
+          const un = unitLines({ lineups: LU, teams: tset, nameOf }), hu = hustleLines({ lineups: LU, teams: tset, nameOf });
+          prep.lines.push(...oo, ...un, ...hu);
+          if (un.length || hu.length) console.log(`units and hustle: ${[...un, ...hu].map((l) => l.text.slice(0, 70)).join("; ")}`);
           if (oo.length) console.log(`on/off: ${oo.map((l) => l.text.slice(0, 70)).join("; ")}`);
         }
       } catch (e) { prep.errors.push(`on/off: ${e.message}`); }

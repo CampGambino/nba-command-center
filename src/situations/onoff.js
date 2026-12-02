@@ -57,3 +57,32 @@ export function onOffLines({ lineups, teams = new Set(), nameOf = (id, n) => n }
   });
   return lines;
 }
+
+/**
+ * 0.208.19: five-man units (the coverage list's "Lineups (two to five together)", a table that fed no line). From the same
+ * stretches: each five's minutes together and its margin per 48 minutes. UNIT (my numbers): units with 100+ minutes; a
+ * line for tonight's teams among the league's 2 best and its worst.
+ *   "DEN's Gordon–Jokić–Murray–Johnson–Braun unit is +15.1 per 48 minutes in 290 minutes together, the NBA's best five
+ *    (100+ minutes)"
+ */
+export const UNIT = { minMin: 100, top: 2, bottom: 1 };
+const last = (n) => { const w = String(n || "").split(" ").filter((x) => !/^(?:Jr\.?|Sr\.?|II|III|IV)$/i.test(x)); return w[w.length - 1] || n; };
+export function unitTable(lineups) {
+  const G = lineups?.games || [], U = new Map();
+  for (const r of lineups?.iv || []) {
+    const [g, home, t0, t1, p1, p2, p3, p4, p5, pf, pa] = r, game = G[g];
+    if (!game) continue;
+    const team = home === 1 ? game[2] : game[3], ps = [p1, p2, p3, p4, p5].sort((a, b) => a - b), k = `${team}|${ps.join(",")}`;
+    const u = U.get(k) || U.set(k, { team, ps, s: 0, pf: 0, pa: 0 }).get(k);
+    u.s += t1 - t0; u.pf += pf; u.pa += pa;
+  }
+  return [...U.values()].filter((u) => u.s >= UNIT.minMin * TICK).map((u) => ({ ...u, min: Math.round(u.s / TICK), m48: ((u.pf - u.pa) / u.s) * PER48 })).sort((a, b) => b.m48 - a.m48);
+}
+export function unitLines({ lineups, teams = new Set(), nameOf = (id, n) => n }) {
+  const T = unitTable(lineups), P = lineups?.players || {}, out = [];
+  const five = (u) => u.ps.map((p) => last(nameOf(P[p]?.[2], P[p]?.[0]))).join("–");
+  const say = (u, tail) => `${u.team}'s ${five(u)} unit is ${sgn(u.m48)} per 48 minutes in ${u.min} minutes together, ${tail} (${UNIT.minMin}+ minutes)`;
+  T.slice(0, UNIT.top).forEach((u, i) => { if (teams.has(u.team) && u.m48 > 0) out.push({ kind: "lineup", team: u.team, key: `unit|${u.team}|${u.ps.join(",")}|top`, score: Math.round((3.3 - 0.25 * i) * 100) / 100, text: say(u, `the NBA's ${i ? `${ord(i + 1)}-best` : "best"} five`) }); });
+  T.slice(-UNIT.bottom).forEach((u) => { if (teams.has(u.team) && u.m48 < 0 && T.length > 1) out.push({ kind: "lineup", team: u.team, key: `unit|${u.team}|${u.ps.join(",")}|bottom`, score: 3.0, text: say(u, "the NBA's worst five") }); });
+  return out;
+}

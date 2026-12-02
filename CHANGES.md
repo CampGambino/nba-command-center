@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.19 (2026-12-02): the coverage gaps: five-man units, hustle leaders, last night's best quarter or half
+
+The fourth of "the bigger builds" (the user, 12/2): tables built but feeding no line (the coverage list of 0.208.0).
+
+- **Five-man units** (src/situations/onoff.js `unitTable`, `unitLines`, kind `lineup`): each five's minutes together and margin per 48 from docs/data/lineups.json; for tonight's teams, the league's 2 best (with a positive margin) and its worst among units with 100+ minutes (my number; 6 units had 150+). Today: SAS's Fox–Vassell–Wembanyama–Castle–Harper, +34.1 in 131 minutes (#368); LAL's Dončić–Thybulle–Reaves–Kessler–LaRavia, +19.9 (#438); PHX's Booker–Brooks–Bridges–Green–Ighodaro, −17.7 in 160 (#453).
+- **Hustle leaders** (new src/situations/hustle.js, kind `board`): deflections, charges drawn, loose balls, shots contested, box outs and screen assists from NBA.com's hustle box scores; a leader with 1.25 times the next player's total and 2+ ahead (my numbers). Today: "Dyson Daniels has 115 deflections this season, the most in the NBA (next: Matisse Thybulle, 90)" #383. Brandin Podziemski's 7 charges (next 5) qualifies on his nights.
+- **Last night's quarter or half** (new src/situations/bestperiods.js, kind `qtr`, to "From last night"): a player's quarter or half among the season's 3 best on Game Flow's lists ("Brice Sensabaugh scored 25 in the 4th quarter vs LAC: the most points in a quarter this season", the line 11/18 would have had). None from 12/1.
+- **src/anticipate/coverage.js**: the lineups page's two tables and the best quarters and halves now feed lines (`unit`, `onoff`, `hustle`, `pmark`). One gap left: "This season vs his career" (its lines stay in the game cards by design, kind `context`).
+
+**Checked:** a full build of 12/2: "coverage: 61 tables; 37 with lines on today's list; 1 built and not on it (records#ctx)"; check-pages OK; lint clean.
+
+**Tests:** 1,495 pass (1 new).
+
 ## 0.208.18 (2026-12-02): on/off
 
 The third of "the bigger builds" (the user, 12/2), from the Screwball list: "On/off net rating and PER (Wemby, Lendeborg)".

@@ -7929,6 +7929,17 @@ await bridgeChecks(ok, root);
       const w = tab.find((x) => x.name === "Victor Wembanyama");
       ok(w && Math.abs(w.on - 24) < 1e-9 && Math.abs(w.off - (-24)) < 1e-9 && L.some((l) => l.text === "SAS is +24.0 per 48 minutes with Victor Wembanyama on the floor and −24.0 without him: a 48.0-point swing, the NBA's largest (1+ minutes on, 1+ off)"),
         "on/off (0.208.18; the Screwball list): a team's margin per 48 minutes with a player on the floor and off it, from the lineups file's stretches; the league's largest swings for tonight's players", JSON.stringify({ w, L: L.map((l) => l.text) })); }
+    { const OO = await import("../src/situations/onoff.js"), HU = await import("../src/situations/hustle.js"), BP = await import("../src/situations/bestperiods.js");
+      const T = 600, unitIv = [[0, 1, 0, 120 * T, 0, 1, 2, 3, 4, 30, 10, 0], [0, 1, 120 * T, 240 * T, 5, 6, 7, 8, 9, 10, 30, 0]];
+      const P = Object.fromEntries(Array.from({ length: 10 }, (_, k) => [k, [`First${k} Last${k}${k === 0 ? " Jr." : ""}`, "DEN", String(100 + k)]]));
+      const un = OO.unitLines({ lineups: { games: [["1", "2026-11-01", "DEN", "UTA", 1, 0]], players: P, iv: unitIv }, teams: new Set(["DEN"]) }).map((l) => l.text);
+      const hu = HU.hustleLines({ lineups: { cols: { hustle: ["games", "contested2", "contested3", "deflections", "charges", "screenAst", "screenAstPts", "looseBalls", "boxOuts"] }, players: { 0: ["Dyson Daniels", "ATL", "1"], 1: ["Matisse Thybulle", "LAL", "2"] },
+        hustle: { 0: [19, 10, 5, 115, 1, 0, 0, 20, 3], 1: [20, 10, 5, 90, 1, 0, 0, 19, 3] } }, teams: new Set(["ATL"]) }).map((l) => l.text);
+      const bp = BP.bestPeriodLines({ flow: { quarters: [{ pts: 25, id: "1", name: "Brice Sensabaugh", team: "UTA", opp: "LAC", q: 4, date: "2026-11-17" }, { pts: 23, id: "2", name: "B", team: "UTA", opp: "DAL", q: 4, date: "2026-11-22" }], halves: [] }, since: "2026-11-17" }).map((l) => l.text);
+      ok(un[0] === "DEN's Last0–Last1–Last2–Last3–Last4 unit is +8.0 per 48 minutes in 120 minutes together, the NBA's best five (100+ minutes)" && un.some((t) => /Last5–Last6–Last7–Last8–Last9 unit is −8\.0 .* the NBA's worst five/.test(t))
+        && hu.length === 1 && hu[0] === "Dyson Daniels has 115 deflections this season, the most in the NBA (next: Matisse Thybulle, 90)"
+        && bp[0] === "Brice Sensabaugh scored 25 in the 4th quarter vs LAC: the most points in a quarter this season",
+        "coverage gaps (0.208.19): five-man units (100+ minutes) by margin per 48; a hustle leader far ahead (1.25 times the next; loose balls 20 to 19 is not); last night's quarter or half among the season's 3 best", JSON.stringify({ un, hu, bp })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

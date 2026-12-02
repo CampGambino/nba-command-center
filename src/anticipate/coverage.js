@@ -50,8 +50,8 @@ export const COVERAGE = [
   { page: "leaders", id: "club", title: "50-40-90 watch", feeds: ["club"] },
   { page: "leaders", id: "shoot", title: "Shooting lines", feeds: ["shooting"] },
   // Lineups
-  { page: "lineups", id: "t", title: "Lineups (two to five together)", gap: true, why: "not read for lines: the units go to this page and the #lineups post only" },
-  { page: "lineups", id: "h", title: "Hustle stats", gap: true, why: "not read for lines" },
+  { page: "lineups", id: "t", title: "Lineups (two to five together)", feeds: ["unit", "onoff"] },   // 0.208.18-19: on/off and five-man units
+  { page: "lineups", id: "h", title: "Hustle stats", feeds: ["hustle"], when: "when a leader is far ahead (1.25 times the next) and plays tonight" },   // 0.208.19
   // Players (with and without)
   { page: "players", id: "pt", title: "Two players: together and apart", why: "worked out in the browser for the two players picked; nothing to rank until a pair is chosen" },
   { page: "players", id: "pg", title: "Two players: game by game", why: "as above" },
@@ -71,7 +71,7 @@ export const COVERAGE = [
   { page: "records", id: "ctx", title: "This season vs his career", gap: true, why: "its lines go to each game's card only (kind context); prep's season-vs-career lines cover part of it (season, own, already)" },
   { page: "records", id: "stt", title: "Season totals vs his best season", feeds: ["seasontotal"] },
   { page: "records", id: "titles", title: "Stat title races, in history", feeds: ["title"], when: "until March 1 only on a night two races' leaders (or a leader and his runner-up) meet; then every leader on his nights (0.208.2, the user's call)" },
-  { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark"], gap: true, why: "a team's quarter marks reach the list the morning after (qmark); a player's best quarter or half doesn't (NBA Live's bridge has it live)" },
+  { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark", "pmark"], when: "the morning after a quarter or half among the season's 3 best" },   // 0.208.19: a player's too (pmark)
   { page: "records", id: "leadt", title: "Leads lost and comebacks (15+)", feeds: ["led10", "late15", "blown10", "back10"] },
   { page: "records", id: "cupst", title: "NBA Cup all-time standings", feeds: ["cup"], when: "on Cup nights" },
   { page: "records", id: "cvtab", title: "Cup games vs the rest of the season: players", feeds: ["cup"], when: "on Cup nights" },
