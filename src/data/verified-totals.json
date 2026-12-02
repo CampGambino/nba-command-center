@@ -85,6 +85,7 @@
     {"player": "Kelly Oubre Jr.", "stat": "pts", "scope": "career", "value": 9529, "asOf": "2026-11-15", "season": 128},
     {"player": "Anthony Davis", "stat": "reb", "scope": "career", "value": 8760, "asOf": "2026-11-15", "season": 123},
     {"player": "Anthony Davis", "stat": "reb", "scope": "career", "value": 8809, "notes": 8808, "asOf": "2026-11-30", "season": 172, "seen": "Basketball Reference 8,809 and ESPN 8,809; the Wizards' notes 8,808 (the user, 11/30)"},
-    {"player": "Dolph Schayes", "stat": "ftm", "scope": "career", "value": 6712, "asOf": "2026-11-16", "season": 0}
+    {"player": "Dolph Schayes", "stat": "ftm", "scope": "career", "value": 6712, "asOf": "2026-11-16", "season": 0},
+    {"player": "Rudy Gobert", "stat": "blk", "scope": "career", "value": 1862, "notes": 1861, "asOf": "2026-12-01", "season": 20, "seen": "Basketball Reference 1,862 (14 seasons, 20 games of 2026-27) and ESPN 1,862; the Timberwolves' notes 1,861 (the user, 12/2, during MIN-POR)"}
   ]
 }

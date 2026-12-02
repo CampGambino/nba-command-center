@@ -373,6 +373,13 @@ for (const [team, r] of Object.entries(results)) {
       const oneOff = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [{ ...typo[0], current: E - 1, need: src.target - (E - 1) }], espn, guideBase: () => E - S })).milestones[0].tracking;
       ok(oneOff.status === "disagrees" && !oneOff.settled && oneOff.guide.backs === "ESPN" && /agrees with ESPN, but a difference this small can be a stat correction/.test(oneOff.notes.join(" ")),
         "notes vs ESPN (0.80): a difference of one or two is never settled by our own count; it stays in Review and says which side the count is on", JSON.stringify([oneOff.status, oneOff.guide, oneOff.notes]));
+      // 0.208.15 (the user, 12/2, Gobert's blocks): once Basketball Reference has confirmed this player's stat, our own count
+      // settles a small difference too, on later nights (the confirmed number itself long gone: E + 40)
+      const conf = { rows: [{ player: src.player, stat: src.stat, scope: "career", value: E + 40, notes: E + 38, asOf: "2026-10-01" }] };
+      const later = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [{ ...typo[0], current: E - 1, need: src.target - (E - 1) }], espn, guideBase: () => E - S, verified: conf })).milestones[0].tracking;
+      const otherStat = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [{ ...typo[0], current: E - 1, need: src.target - (E - 1) }], espn, guideBase: () => E - S, verified: { rows: [{ ...conf.rows[0], stat: "reb" }] } })).milestones[0].tracking;
+      ok(later.status === "corrected" && later.current === E && /confirmed by Basketball Reference on 2026-10-01/.test(later.settled?.by || "") && otherStat.status === "disagrees",
+        "notes vs ESPN (0.208.15; the user, 12/2: \"you no longer need to rely on game notes since you have all the box scores\"): once Basketball Reference has confirmed a player's total in a stat, a small difference our own count agrees with ESPN on is settled on every later night; another stat still waits", JSON.stringify([later.status, later.settled, otherStat.status]));
       ok(none.status === "disagrees" && probe.status === "disagrees" && neither.status === "disagrees" && !neither.settled
         && espnWins.status === "corrected" && espnWins.current === E && espnWins.need === src.target - E && espnWins.settled.right === "ESPN" && espnWins.inconsistent === true && /ESPN's number is used/.test(espnWins.notes.join(" "))
         && notesWin.status === "corrected" && notesWin.current === E - 5 && notesWin.settled.right === "the notes" && notesWin.inconsistent === true && /the notes' number is used/.test(notesWin.notes.join(" ")),

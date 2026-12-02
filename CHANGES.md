@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.15 (2026-12-02): a count check you've settled once stays settled; our own count is trusted after
+
+The user, 12/2, 12:19 AM, with NBA Live's "COUNT CHECK · Rudy Gobert — the team's notes have 1,861 blocks entering tonight; ESPN's total differs" and Basketball Reference's career page (1,862); then, asked whether the card should leave NBA Live when our own count agrees with ESPN: "make it stay so i can send you the bball ref screenshot like i did so it doesnt have to appear again. so yes initially so i can break the tie and you no longer need to rely on game notes since you have all the box scores".
+
+- **The card stays** for a difference of one or two that no one has confirmed (0.80's rule: a stat correction can sit in one source for a day).
+- **Once confirmed** (a row in src/data/verified-totals.json: Basketball Reference pages the user sent), src/registry/track.js trusts our own count (the NBA Guide's career total plus this season's box scores) for that player and stat from then on: when it equals ESPN's, the difference is settled on every later night, whatever the notes say and however long ago the page was sent. Before, a confirmation settled only while ESPN still equaled its number, or while the notes were off by the same amount.
+- **Gobert's** row added: 1,862 blocks, the notes 1,861, seen 12/1 (14 seasons, 20 games of 2026-27).
+
+**Tests:** 1,491 pass (1 new: a confirmation from weeks back settles a one-off difference our count agrees with ESPN on; another stat of the same player still waits).
+
 ## 0.208.14 (2026-12-02): a star's long absence is marked down half as much
 
 The user, 12/2, 12:19 AM: "are you saying Curry's absence and anthony edwards absence get dinged despite their star power?" Yes: a long absence (3+ straight) is cut twice, both rules mine: its score ×0.6 (src/injuries/impact.js, "a player out for a while shows up every night") and the age markdown (two days a game missed: −1). Curry's "OUT, after missing 7 straight" ranked #791 of 891 on 11/29, Edwards's #604; neither reached a game card before or after the 12/1 changes. Offered: no markdowns for stars, or keep them. The user: "compromise on stars and meet in the middle of the two options".

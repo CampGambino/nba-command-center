@@ -331,10 +331,17 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
         // A difference of one or two is not settled this way: a stat correction can sit in one source for a day or two
         // before the others have it (Sabonis, 11/12: our own count was one high, the notes were right). It stays in
         // Review, and the note says which of the two our count agrees with.
-        if ((own === espnValue || own === t.current) && Math.abs(espnValue - t.current) <= SMALL_DIFF) t.guide.backs = own === espnValue ? "ESPN" : "the notes";
+        // 0.208.15 (the user, 12/2, of Rudy Gobert's blocks, notes 1,861, ESPN 1,862, sent with Basketball Reference's 1,862:
+        // "make it stay so i can send you the bball ref screenshot … so it doesnt have to appear again … you no longer need to
+        // rely on game notes since you have all the box scores"): once a Basketball Reference page has confirmed a player's
+        // total for this stat (any row in verified-totals.json), our own count is trusted from then on: when it equals ESPN's,
+        // the difference is settled whatever its size, on every later night. A small difference still waits in Review (a
+        // count check) until that first confirmation.
+        const confirmedOnce = vs.length > 0;
+        if ((own === espnValue || own === t.current) && Math.abs(espnValue - t.current) <= SMALL_DIFF && !(confirmedOnce && own === espnValue)) t.guide.backs = own === espnValue ? "ESPN" : "the notes";
         else if (own === espnValue || own === t.current) {
           const notesSay = t.current, espnRight = own === espnValue;
-          t.settled = { value: own, by: "the NBA Guide's career total plus this season", notes: notesSay, espn: espnValue, right: espnRight ? "ESPN" : "the notes" };
+          t.settled = { value: own, by: confirmedOnce ? `our count (the NBA Guide's career total plus this season's box scores), confirmed by Basketball Reference on ${vs[0].asOf}` : "the NBA Guide's career total plus this season", notes: notesSay, espn: espnValue, right: espnRight ? "ESPN" : "the notes" };
           t.inconsistent = true;
           t.notes.push(espnRight ? `the notes say ${notesSay}; ESPN says ${espnValue}, and so does the NBA Guide's total (${gb}) plus this season's ${seasonNow}: ESPN's number is used`
             : `ESPN says ${espnValue}; the notes say ${notesSay}, and so does the NBA Guide's total (${gb}) plus this season's ${seasonNow}: the notes' number is used`);
