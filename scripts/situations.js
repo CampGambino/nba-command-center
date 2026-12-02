@@ -177,6 +177,14 @@ try {
   for (const w of a.warn) { warnings.push(`played check: ${w}`); console.log(`played check: ${w}`); }
 } catch (e) { warnings.push(`played check: ${e.message}`); console.error(`played check failed: ${e.message}`); }
 
+// 0.213.0: the tables from every box score since 1976-77 (tools/history76.mjs), read once
+let h76 = undefined;
+async function history76() {
+  if (h76 !== undefined) return h76;
+  const f = fs.readdirSync(path.join(root, "src", "data")).filter((x) => /^history76-\d{4}-\d\d\.json\.gz$/.test(x)).sort().pop();
+  h76 = f ? JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "src", "data", f)))) : null;
+  return h76;
+}
 const sit = computeSituations(rows, { through });
 const sb = await espn.scoreboard(today);
 const tonight = sb.ok ? sb.data.games.filter((g) => g.date === today && g.seasonType === 2).map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start })) : [];
@@ -784,7 +792,21 @@ for (const [tri, games] of Object.entries(perTeam)) {
           const flowF = path.join(root, "docs", "data", "flowstats.json"), leads = fs.existsSync(flowF) ? JSON.parse(fs.readFileSync(flowF, "utf8")).leads || null : null;
           const nc = M.nightCountLines({ pg, hist: more, names: NAMES, leads, since: yday });
           // one player's night can set off several of these (Wembanyama's 50 on 11/21: three): each after his best ranks 0.4 lower
-          const fresh = [...fn, ...mr.last, ...tr, ...sc, ...pr, ...ag, ...oc, ...nc].sort((a, b) => b.score - a.score), nth = {};
+          // 0.213.0 (the user, 12/2: "yes to the six suggestion builds with 1976-77"): src/records/history76.js
+          let since76 = [];
+          try {
+            const H = await import("../src/records/history76.js"), H76 = await history76();
+            if (H76) {
+              const fs76 = H.firstSinceLines({ pg, names: NAMES, hist: H76, since: yday });
+              const sp = H.seasonPaceLines({ pg, rows, names: NAMES, hist: H76, stars: prep.stars || {}, today });
+              const pm = H.playerMonthLines({ pg, names: NAMES, hist: H76, today });
+              const ml = H.milestoneLines({ pg, names: NAMES, hist: H76, dob, rookies, since: yday, today });
+              since76 = [...fs76, ...ml.last];
+              prep.lines.push(...sp, ...pm, ...ml.prep);
+              console.log(`since 1976-77: ${fs76.length} first-since line(s), ${sp.length} season pace(s), ${pm.length} player month(s), ${ml.last.length} round number(s) reached, ${ml.prep.length} within reach`);
+            }
+          } catch (e) { prep.errors.push(`since 1976-77: ${e.message}`); }
+          const fresh = [...fn, ...mr.last, ...tr, ...sc, ...pr, ...ag, ...oc, ...nc, ...since76].sort((a, b) => b.score - a.score), nth = {};
           for (const l of fresh) { const who = l.player || l.key; const i = (nth[who] = (nth[who] ?? -1) + 1); if (i) l.score = Math.round((l.score - 0.4 * i) * 100) / 100; }
           lastNight = [...fresh, ...lastNight].sort((a, b) => b.score - a.score);
           prep.lines.push(...mr.prep);
@@ -1187,7 +1209,26 @@ for (const [tri, games] of Object.entries(perTeam)) {
     const hl = (await pastLogs()).logs;
     if (hl) runCarry = seasonCarry({ logs: hl, pg: pgRuns, streaks: STREAKS, tests: STREAK_TESTS, fallback: runCarry });
   } catch (e) { warnings.push(`streak carry: the history logs could not be read (${e.message}); the carry file is used`); }
-  fs.writeFileSync(path.join(root, "docs", "data", "trends.json"), JSON.stringify({ generatedAt: out.generatedAt, through, streaks: activeStreaks(pgRuns, NAMES, { carry: runCarry, bars: runCarry?.bars || null, featlive: (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")); } catch { return null; } })() }).map(nowTeam), ...(() => { const ts = teamStreaks(rows); return { teams: ts, teamBest: ts._best }; })(), watch: watchLines, cities: cityOut, highsAllowed: careers ? careerHighsAllowed(pg, careers, NAMES) : null, anomalies: byDate, odd: oddByDate }));
+  const streaksOut = activeStreaks(pgRuns, NAMES, { carry: runCarry, bars: runCarry?.bars || null, featlive: (() => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")); } catch { return null; } })() }).map(nowTeam);
+  const teamStreaksOut = teamStreaks(rows);
+  // 0.213.0: each run against every run since 1976-77 (src/records/history76.js; the tables: src/data/history76-<season>.json.gz)
+  try {
+    const H76 = await history76();
+    if (H76) {
+      const { streakClause, teamRunClause, STREAK: S76, TEAM_RUN: T76 } = await import("../src/records/history76.js");
+      let n = 0, off = [];
+      for (const s of streaksOut) {
+        const c = streakClause(H76, s.key, s.length, s.id, NAMES); if (c) { s.hist = c.text; s.histRank = c.r; n++; }
+        const mine = H76.carry?.[s.key]?.[s.id]?.[0];
+        if (s.carried && mine != null && mine !== s.carried) off.push(`${s.name} ${s.key}: ${s.carried} carried, the box scores since 1976-77 have ${mine}`);
+      }
+      let m = 0;
+      for (const v of Object.values(teamStreaksOut)) for (const k of Object.keys(H76.teamRuns || {})) { const c = teamRunClause(H76, k, v[k] || 0); if (c) { (v.hist ??= {})[k] = c.text; m++; } }
+      console.log(`runs against 1976-77 on: ${n} player run(s) among the ${S76.top} longest of their kind, ${m} team run(s) among the ${T76.top} longest in a season${off.length ? `; carried counts that differ: ${off.join("; ")}` : ""}`);
+      for (const x of off) warnings.push(`streak carry: ${x}`);
+    }
+  } catch (e) { console.error(`runs against 1976-77 on: ${e.message}`); }
+  fs.writeFileSync(path.join(root, "docs", "data", "trends.json"), JSON.stringify({ generatedAt: out.generatedAt, through, streaks: streaksOut, teams: teamStreaksOut, teamBest: teamStreaksOut._best, watch: watchLines, cities: cityOut, highsAllowed: careers ? careerHighsAllowed(pg, careers, NAMES) : null, anomalies: byDate, odd: oddByDate }));
   // Hot hand (src/situations/form.js, moved from GameFlow in 0.56): each player's game lines for the form section.
   try {
     const { formData } = await import("../src/situations/form.js");

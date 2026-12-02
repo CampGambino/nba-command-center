@@ -119,7 +119,9 @@ function streakLines(trends, teams) {
     const every = s.carried ? `, going back to ${runBack(s)} (every game this season, ${s.thisSeason})` : s.length === s.ofGames ? ", every game this season" : "";
     const head = `${s.name}: ${s.label.toLowerCase()} in ${s.length} straight games`, old = s.carried ? `${head}, going back to last season (every game this season, ${s.thisSeason})` : null;
     // `was`: the wording before 0.170.0, so a line that only names its season now isn't shown as new
-    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}`, ...(old && old !== `${head}${every}` ? { was: old } : {}), score: s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w) });
+    // 0.213.0: his run against every run since 1976-77 (s.hist: the build's clause, src/records/history76.js streakClause)
+    const hist = s.hist || "", up = s.histRank ? (s.histRank <= 3 ? 0.4 : s.histRank <= 10 ? 0.25 : 0.1) : 0;
+    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}`, ...(old && old !== `${head}${every}` ? { was: old } : hist ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
   }
   return out;
 }
@@ -570,9 +572,11 @@ function teamLines(trends, teams, venue = null) {
     for (const [k, say] of Object.entries(BOX_SAY)) {
       const n = t[k] || 0; if (n < 3) continue;
       const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${top.team}` : "";
+      // 0.213.0: against the longest such runs in a season since 1976-77 (t.hist: the build's clause, history76.js teamRunClause)
+      const base = `${team} has ${say} in ${n} straight games${longest ? (top.team === team ? ": the longest such run in the NBA this season" : ": tied for the longest in the NBA this season") : other}`, hist = t.hist?.[k] || "";
       out.push({ team, kind: "team", key: `teamrun|${team}|${k}`, rare: !!longest && n >= 5,
-        text: `${team} has ${say} in ${n} straight games${longest ? (top.team === team ? ": the longest such run in the NBA this season" : ": tied for the longest in the NBA this season") : other}`,
-        score: Math.round((2.9 + 0.25 * (n - 3) + (longest ? 0.5 : 0)) * 100) / 100 });
+        text: `${base}${hist}`, ...(hist ? { was: base } : {}),
+        score: Math.round((2.9 + 0.25 * (n - 3) + (longest ? 0.5 : 0) + (hist ? 0.3 : 0)) * 100) / 100 });
     }
   }
   return out;

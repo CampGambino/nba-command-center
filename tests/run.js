@@ -8035,6 +8035,37 @@ await bridgeChecks(ok, root);
         && m93.score === 4 && m76.score === 4.4 && /the 31st time since 1976-77/.test(m76.text),
         "0.212.0: NBA Live's rare lines check all twenty stat threes (the first five keep their ids; 15 rebounds, 8 threes and 5 steals is no one else's); a line measured against a legend ranks 0.3 higher (Jordan and King, not Wagner; not the line's own player, a legend who is out, or a teammate in the box score); teammates' scoring is graded by times a season (the same 31st time, a team's first: 4.0 on 33 seasons, 4.4 on 50)",
         JSON.stringify({ luka: luka.hits[0], plain, m93: m93?.score, m76: m76?.score, t: m76?.text })); }
+    // 0.213.0: six checks against every box score since 1976-77 (src/records/history76.js)
+    { const H = await import("../src/records/history76.js"), T2 = await import("../src/anticipate/tonight.js");
+      const G = (d, team, opp, x) => ({ d, gameId: d + team, team, opp, min: 30, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fg3m: 0, ...x });
+      const day = (d) => Math.round((Date.parse(d + "T12:00:00Z") - Date.parse(H.DAY0 + "T12:00:00Z")) / 864e5);
+      const names = { a: "Player A", b: "Player B" };
+      const hist = { from: "1976-77", names: { mj: "Michael Jordan", lj: "LeBron James", dr: "David Robinson", cw: "Chris Webber", ai: "Allen Iverson" },
+        streaks: { pts10: [[1297, "lj", "2007-01-06", "2025-12-01", 0, 0], [866, "mj", "1986-03-25", "2001-12-26", 0, 0], [240, "ai", "x", "y", 0, 0], [216, "a", "2023-10-30", "2026-04-12", 1, 0]] },
+        teamRuns: { ast30: [[13, "CHA", "1988-89", "1989-04-23"], [10, "GSW", "2016-17", "2016-11-25"]] },
+        lines: { ids: ["dr", "cw"], teams: ["SAS", "SAC"], rows: [[day("1994-02-21"), 0, 0, 42, 12, 3, 1, 6, 0], [day("2001-01-05"), 1, 1, 51, 26, 5, 3, 2, 0]] },
+        seasons: { pts: { tot: [[3041, "mj", "1986-87", 82], [2500, "lj", "2005-06", 79]], avg: [[37.09, "mj", "1986-87", 82], [30, "lj", "2005-06", 79]] } },
+        months: { pts: { tot: [[600, "mj", "1987-01", 16]], avg: [[43.6, "mj", "2019-01", 14], [35, "lj", "2010-01", 14]], cal: { 11: { tot: [[560, "mj", "1986-11", 15]], avg: [[39.5, "mj", "2019-11", 14]] } } }, team: {} },
+        milestones: { "pts|10000": { n: 300, young: [[8460, "lj", "2008-02-27"]], fast: [[303, "mj", "1988-01-01"]] } }, careers: { a: { g: 357, pts: 9980 } } };
+      const s1 = H.streakClause(hist, "pts10", 236, "a", names), s2 = H.streakClause(hist, "dd", 30, "b", names);
+      const tr = H.teamRunClause(hist, "ast30", 11), tr0 = H.teamRunClause(hist, "oppFg3m10", 30);
+      const fsl = H.firstSinceLines({ pg: { a: [G("2026-11-04", "SAS", "DAL", { pts: 52, reb: 24, blk: 2 })], b: [G("2026-11-04", "SAS", "DAL", { pts: 18, reb: 6 })] }, names, hist, since: "2026-11-04" }).map((l) => l.text);
+      const season = Array.from({ length: 20 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`), rows20 = season.map((d) => ({ d, h: "LAL", a: "UTA" }));
+      const sp = H.seasonPaceLines({ pg: { a: season.map((d) => G(d, "LAL", "UTA", { pts: 38 })), b: season.map((d) => G(d, "LAL", "UTA", { pts: 31 })) }, rows: rows20, names, hist, stars: { "Player B": 0.5 }, today: "2026-11-21" }).map((l) => l.text);
+      const pm = H.playerMonthLines({ pg: { a: season.slice(0, 14).map((d) => G(d, "LAL", "UTA", { pts: 36 })) }, names, hist, today: "2026-12-02" }).map((l) => l.text), pmLate = H.playerMonthLines({ pg: { a: season.slice(0, 14).map((d) => G(d, "LAL", "UTA", { pts: 36 })) }, names, hist, today: "2026-12-09" });
+      const ml = H.milestoneLines({ pg: { a: [G("2026-11-03", "LAL", "UTA", { pts: 12 }), G("2026-11-04", "LAL", "UTA", { pts: 30 })] }, names, hist, dob: { a: "1999-02-28" }, since: "2026-11-04", today: "2026-11-05" });
+      const trends = { streaks: [{ id: "a", name: "Player A", team: "OKC", key: "pts10", label: "10+ points", length: 236, ofGames: 20, hist: s1.text, histRank: s1.r }], teams: {} };
+      const card = T2.prepStoryLines ? null : null;
+      ok(s1.r === 4 && s1.text === "; the 4th-longest such run since 1976-77 (longest: LeBron James, 1,297); 4 more tie Allen Iverson" && s2 === null
+        && tr.text === "; the 2nd-longest such run in a season since 1976-77 (longest: CHA, 13 in 1988-89)" && tr0 === null
+        && fsl.length === 1 && fsl[0] === "Player A had 52 points vs DAL: the first Spurs player with 50+ points in a game since at least 1976-77; the first in the NBA since Chris Webber (1/5/01)"
+        && sp.length === 2 && sp[0] === "Player A is on pace for 3,116 points (760 in 20 team games): the most in a season since 1976-77 (the mark: Michael Jordan, 3,041 in 1986-87)" && /^Player B is on pace for 2,542 points .*the 2nd-most/.test(sp[1])
+        && pm[0] === "Player A averaged 36.0 points in November (14 games): the 2nd-highest in any month since 1976-77 (highest: Michael Jordan, 43.6 in January 2019)" && pmLate.length === 0
+        && ml.last[0]?.text === "Player A reached 10,000 career points in his 359th game: among players who debuted since 1976-77, the 2nd-fewest games (fewest: Michael Jordan, 303); at 27 years, 249 days, the 2nd-youngest (youngest: LeBron James, 23 years, 59 days)" && ml.prep.length === 0
+        && H.notableLine({ pts: 35, reb: 0, ast: 0, stl: 0, blk: 0, fg3m: 0 }) && !H.notableLine({ pts: 34, reb: 14, ast: 9, stl: 5, blk: 5, fg3m: 7 }) && card === null && trends.streaks.length === 1
+        && fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8").includes("${head}${every}${hist}"),
+        "since 1976-77 (0.213.0): a run's place among every run (his own carried run aside) and what the next few games tie; a team-box run's place in a season; the first of his franchise and of the league since whom, in the fewest stats; a season total on pace (a star or a top-three season before March); the month just ended, in a month's first days; a round number in the 2nd-fewest games",
+        JSON.stringify({ s1, tr, fsl, sp, pm, ml })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

@@ -2,6 +2,25 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.213.0 (2026-12-02): six checks on the box scores since 1976-77
+
+The user, 12/2, 2:07 PM: "yes to the six suggestion builds with 1976-77". New tools/history76.mjs reads all 55,548 games and writes src/data/history76-2025-26.json.gz (320 KB: summary tables only; the raw logs stay out of the repo); new src/records/history76.js reads it; the build adds this season's games itself.
+
+- **A run's place among every run** (src/anticipate/tonight.js, the Streaks page's kinds, runs across seasons): "Kevin Durant: 10+ points in 350 straight games …; the 10th-longest such run since 1976-77 (longest: LeBron James, 1,297)"; Stephen Curry's made-three run is the 7th-longest. Said from the 10th place up, with what the next few games tie when that is 5 or fewer away; the line ranks 0.1 to 0.4 higher. The build's log warns if a carried count and the box scores disagree (none do).
+- **A team-box run's place in a season** (30 assists, 50% shooting and the like): said from the 10th-longest in a season since 1976-77. Left out: "under 10 threes allowed", every night before the 2010s.
+- **"The first since"** (last night, kind `unique`): "Victor Wembanyama had 43 points and 6 blocks vs MIN: the first Spurs player with 40+ points and 6+ blocks in a game since David Robinson (2/21/94)"; "Quentin Grimes had 10 threes vs CHA: the first Lakers player with 10+ threes in a game since Kobe Bryant (1/7/03)"; "… the first Spurs player with 50+ points and 22+ rebounds in a game since at least 1976-77; the first in the NBA since Chris Webber (1/5/01)". "In franchise history" only for a team founded since 1976-77; older cities named where the window reaches them. Steals and blocks from 1983-84.
+- **Season pace against every season** (tonight, kind `recpace`): "Luka Dončić is averaging 35.8 points: over a season that would be the 3rd-highest since 1976-77 (highest: Michael Jordan, 37.1 in 1986-87)"; "Victor Wembanyama is on pace for 333 blocks …: the 9th-most in a season since 1983-84". Per the standing ruling, before March 1 only a big name (0.9+) or a top-three season.
+- **The month just ended** (a month's first five days, kind `monthp`): "Luka Dončić averaged 35.7 points in November (14 games): the 4th-highest in a November since 1976-77 (highest: James Harden, 39.5 in November 2019)".
+- **Round numbers, youngest and fastest** (kind `unique` when reached, `milestone` when within reach tonight): "Nikola Jokić reached 200 career triple-doubles in his 814th game: among players who debuted since 1976-77, the fewest games (was: Russell Westbrook, 1,175)"; "LaMelo Ball reached 1,000 career threes in his 311th game: … the fewest games (was: Duncan Robinson, 342)". Only careers that began in 1976-77 or later are ranked (an earlier career's first games aren't on file).
+
+**The numbers are mine** (src/records/history76.js, all named constants): a run in the top 10; a notable line is 35 points, 18 rebounds, 14 assists, 6 steals, 6 blocks, 8 threes, a triple-double, or 25 points with 15 rebounds or 12 assists; a franchise's first in 10 seasons or the league's in 5; a season in the top 10 (top 3 or a 0.9 name before March 1, 15 team games in); a month in the top 10 of all months, top 5 of its calendar month or top 2 of his franchise's, 10 games; a round number said when the place is in the top 10 and either first or in the top third of those who got there.
+
+**Checked:** the season replayed night by night (15 first-since lines, 4 round numbers reached, pace lines on 25 nights, 2 month lines, 2 runs); a first pass was looser and was tightened after reading every line (runs from the top 25 to the top 10; a month's total needs 10 games; a many-stat "first" must include points, or rebounds and assists). Known facts matched: LeBron James 1,297, Michael Jordan 866 and Kareem Abdul-Jabbar 787 straight in double figures; Mark Eaton's 456 blocks; Jordan's 37.1; Jordan's 303 games to 10,000 points. A full build of 12/2 (1 pace line, 2 month lines, Durant's and Curry's runs in trends.json) and a replay of 11/30 (Durant's line 3rd of 713); check-pages OK; lint clean; bundled rules up to date.
+
+**Not proven:** a first-since line has not yet come up on a live morning; the team-run clause has had no run long enough this season to show.
+
+**Tests:** 1,500 pass (1 new).
+
 ## 0.212.0 (2026-12-02): NBA Live checks all twenty stat threes (bridge v48); a legend in the comparison; teammates graded by season
 
 The user, 12/2, 2:07 PM, shown the season replayed with the fifteen new combinations (cards 6 -> 7 in 41 nights; final lines one step short 3 -> 9) and what the 1976-77 data did to the formula: "yes to the nba live cards … go for all the fixes that makes sense".
