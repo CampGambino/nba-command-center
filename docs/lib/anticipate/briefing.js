@@ -75,6 +75,8 @@ const dayDiff = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(
  * -> { top: [line+], deep: [line+], seen }
  */
 /** 0.208.10: how prominent a line's subject is (a star out, a player's prominence, a team line about tonight's matchup). */
+/** 0.208.14: a star's long absence: prominence, games missed in a row, impact.js's cut and the star's, the age floor. */
+export const LONG_OUT = { star: 0.9, missed: 3, fresh: 0.6, starFresh: 0.8, age: -0.5 };
 export function promOf(l, stars = {}, starOut = 0) {
   return starOut || (l.player ? (stars[l.player] ?? 0.3) : l.kind === "matchup" || l.kind === "collide" || l.kind === "tv" ? TEAM_TONIGHT : 0.5);
 }
@@ -85,9 +87,14 @@ export function promOf(l, stars = {}, starOut = 0) {
 export function lineRank(l, { prom = 0.5, age = 0, national = false, learned = 0, news = 0, led = 0 } = {}) {
   // a team line that sets one side's numbers against the other's (an edge, a run against a run) is the matchup itself
   const edge = l.edge && !l.player ? WHO.edge : 0;
-  const fresh = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
+  // 0.208.14 (the user, 12/2, of Stephen Curry's and Anthony Edwards's absences at #791 and #604: "compromise on stars and meet
+  // in the middle of the two options"): a star's long absence (3+ straight) is marked down half as much on both counts: the
+  // absence score's cut for a long absence (src/injuries/impact.js: ×0.6, here ×0.8) and the age markdown (−0.5, not −1)
+  const starLong = l.kind === "injury" && prom >= LONG_OUT.star && (l.missed || 0) >= LONG_OUT.missed;
+  const score = starLong ? (l.score || 0) * (LONG_OUT.starFresh / LONG_OUT.fresh) : (l.score || 0);
+  const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
-  return (l.score || 0) + whoWeight(l, prom) + edge + (national ? 0.25 : 0) + fresh + rare + learned + news + led;
+  return score + whoWeight(l, prom) + edge + (national ? 0.25 : 0) + fresh + rare + learned + news + led;
 }
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, model = null, buzz = null, ledger = null }) {
   const gameOf = new Map();

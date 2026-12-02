@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.14 (2026-12-02): a star's long absence is marked down half as much
+
+The user, 12/2, 12:19 AM: "are you saying Curry's absence and anthony edwards absence get dinged despite their star power?" Yes: a long absence (3+ straight) is cut twice, both rules mine: its score ×0.6 (src/injuries/impact.js, "a player out for a while shows up every night") and the age markdown (two days a game missed: −1). Curry's "OUT, after missing 7 straight" ranked #791 of 891 on 11/29, Edwards's #604; neither reached a game card before or after the 12/1 changes. Offered: no markdowns for stars, or keep them. The user: "compromise on stars and meet in the middle of the two options".
+
+- src/anticipate/briefing.js `lineRank`, `LONG_OUT`: an absence of a star (prominence 0.9+) out 3+ straight is cut ×0.8 instead of ×0.6 and marked down −0.5 instead of −1 for age. A role player's long absence keeps both; a fresh absence is untouched. The ranked list and the game cards both use it.
+- **Replay** (each night's 6 PM data): Edwards #538 → #191 (11/25), #604 → #255 (11/29); Curry #752 → #507, #791 → #486; still outside their game cards (a card's lines rank about #100 and up). Ja Morant #717 → #453.
+
+**Tests:** 1,490 pass (1 new). The 0.126 check's long absence now carries the score impact.js gives one (4.6 × 0.6 = 2.76).
+
 ## 0.208.13 (2026-12-02): game cards: absences compete by rank; a chase into the all-time top 5 keeps its place
 
 The user, 12/2, 12:04 AM, "proceed", to two suggestions from a five-night replay (11/24-11/29): (1) the absence kept for each team in 0.208.10 held card places for long absences and fringe players (Curry "after missing 7 straight", Anthony Edwards after 14, Mo Bamba, Jaime Jaquez Jr.) while better lines sat out (Giannis's 23-rebound night #39, Dončić's 8-for-48 #15); the user, 12/1: "I don't think a role player out ranks a player making 9 threes in a row"; (2) Klay Thompson's chase of Ray Allen left the Heat's card on 11/25, 11/27 and 11/29.
