@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.16 (2026-12-02): a team's month against the same month of its past seasons
+
+The user, 12/2, 12:40 AM: "start on the bigger builds" (the Screwball list of 12/1: "Calendar month: averages and counts in November against franchise records for a month").
+
+- **New src/situations/monthrecords.js** `monthRecordLines` (kind `month`, in the build after the season-long lines): in a month's first 5 days, each team's record in the month just ended against the same calendar month of its seasons since 1993-94 (ESPN's team schedules: src/data/nba-results-older.json.gz and nba-results-history.json, franchises under today's codes; 1999-00 left out, about 23 games missing). A line at .700 or better (.300 or worse) when the team hasn't had a month that good (bad) in that calendar month in 10+ seasons, or ever on file; "and its best (worst) month of any on file" when no month of any kind beats it. A tie says so ("when it also went 13-3"). The numbers (8 games, .700/.300, 10 seasons) are mine.
+- **Today (12/2):** seven lines, five on tonight's slate: "CHA went 2-10 in November: its worst November on file (since 1993-94; 1999-00 not complete)" #182, Sacramento's 2-12 #183, "ATL went 10-2 in November: its best November since 1997-98 (13-2)" #224 (in the Hawks' card), Milwaukee's 3-13 #225, "SAS went 13-3 in November: its best November since 2015-16, when it also went 13-3" #382. No line for the Lakers (12-3) or Minnesota (11-3): each had a better November within 10 seasons.
+- **Not built:** players' months against franchise history (no month-by-month franchise player history on file; career logs for current players start in 2003-04).
+
+**Before and after** (two builds of 12/2): the ranked list adds the five lines and changes nothing else; one card changes (the Hawks': their November in place of a Pacers coach-vs-opponent note). Lint clean.
+
+**Tests:** 1,492 pass (1 new). (The code went out in the commit before this one; this adds its entry and the version.)
+
 ## 0.208.15 (2026-12-02): a count check you've settled once stays settled; our own count is trusted after
 
 The user, 12/2, 12:19 AM, with NBA Live's "COUNT CHECK · Rudy Gobert — the team's notes have 1,861 blocks entering tonight; ESPN's total differs" and Basketball Reference's career page (1,862); then, asked whether the card should leave NBA Live when our own count agrees with ESPN: "make it stay so i can send you the bball ref screenshot like i did so it doesnt have to appear again. so yes initially so i can break the tie and you no longer need to rely on game notes since you have all the box scores".
