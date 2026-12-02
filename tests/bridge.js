@@ -212,6 +212,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
     recordsData.items = [rec({ id: "6475", who: "Klay Thompson", team: "MIA", kind: "pass", stat: "fg3m", label: "3-pointers", now: 2965, need: 9, target: 2974, rank: 3, score: 4.2, pTonight: 0.002,
       passing: { name: "Ray Allen", value: 2973, rank: 3 }, text: "Thompson: 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" })];
     const gK = { id: "gK", status: "live", away: { tricode: "ATL", score: 58 }, home: { tricode: "MIA", score: 67 }, boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", tpm: 5 })] } };
+    // v45: a pass into the all-time top 5 shows from the start of his game; this check is for v44's reach, so the item's place is set past 5 (the board still words it 3rd)
+    recordsData.items[0] = { ...recordsData.items[0], rank: 6 };
     const tk = run({ games: [gK] }); await flush(); tk.ctx.runAlertChecks(); await flush();
     const far = tk.cards.get("cc-rec-6475-fg3m-pass");
     gK.boxscore.home[0].tpm = 6; tk.ctx.runAlertChecks(); await flush();
@@ -226,6 +228,35 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v44 (Klay Thompson and Ray Allen, 12/1): a mark he has come within reach of (3 threes) gets its card whatever the pre-game chance (0.2%); 4 away it still waits; tying the next name on the board is its own card, then the pass",
       JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
     recordsData.items = keep2; recordsData.boards = boards0;
+  }
+  // v45 (the user, 12/1: "for milestones like this one, i should be notified earlier. it's a top-5 all-time mark"): Klay,
+  // 9 threes from 3rd all-time, gets his card from the start of his game: off the bench once he checks in, a starter at tip.
+  {
+    const keep3 = recordsData.items, boards1 = recordsData.boards;
+    recordsData.boards = { fg3m: [{ name: "Stephen Curry", now: 4291 }, { name: "James Harden", now: 3442 }, { name: "Ray Allen", now: 2973 }, { name: "Klay Thompson", now: 2965 }, { name: "Damian Lillard", now: 2860 }],
+      pts: [{ name: "P1", now: 40000 }, { name: "P2", now: 30000 }, { name: "P3", now: 25000 }, { name: "P4", now: 24000 }, { name: "P5", now: 23000 }, { name: "P6", now: 22000 }, { name: "P7", now: 21000 }, { name: "Chaser", now: 20980 }] };
+    const kl = rec({ id: "6475", who: "Klay Thompson", team: "MIA", kind: "pass", stat: "fg3m", label: "3-pointers", now: 2965, need: 9, target: 2974, rank: 3, score: 4.2, pTonight: 0.002,
+      passing: { name: "Ray Allen", value: 2973, rank: 3 }, text: "Thompson: 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" });
+    const ch = rec({ id: "90", who: "Chaser", team: "MIA", kind: "pass", stat: "pts", label: "points", now: 20980, need: 21, target: 21001, rank: 7, score: 3, pTonight: 0.3,
+      passing: { name: "P7", value: 21000, rank: 7 }, text: "Chaser: 21 points from passing P7 (21,000) for 7th all-time" });
+    const lb = rec({ id: "91", who: "LeBron Like", team: "MIA", kind: "pass", stat: "stl", label: "steals", now: 2434, need: 12, target: 2446, rank: 5, score: 4, pTonight: 0.001,
+      passing: { name: "Gary Payton", value: 2445, rank: 5 }, text: "James: 12 steals from passing Gary Payton (2,445) for 5th all-time" });
+    recordsData.boards.stl = [{ name: "S1", now: 3265 }, { name: "S2", now: 2684 }, { name: "S3", now: 2514 }, { name: "S4", now: 2483 }, { name: "Gary Payton", now: 2445 }, { name: "LeBron Like", now: 2434 }];
+    recordsData.items = [kl, ch, lb];
+    const gE = { id: "gE", status: "live", away: { tricode: "ATL", score: 2 }, home: { tricode: "MIA", score: 0 },
+      boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", min: 0, tpm: 0, pts: 0, starter: false }), pl("90", { name: "Chaser", min: 3, pts: 0, tpm: 0, starter: true }), pl("91", { name: "LeBron Like", min: 5, stl: 0, starter: true })] } };
+    const te = run({ games: [gE] }); await flush(); te.ctx.runAlertChecks(); await flush();
+    const before = te.cards.get("cc-rec-6475-fg3m-pass");
+    gE.boxscore.home[0].min = 2; te.ctx.runAlertChecks(); await flush();
+    const after = te.cards.get("cc-rec-6475-fg3m-pass");
+    gE.boxscore.home[0] = { ...gE.boxscore.home[0], min: 0, starter: true }; delete te.ctx.CC_BRIDGE.state.hit;
+    const ts2 = run({ games: [{ ...gE, id: "gE2", boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", min: 0, tpm: 0, pts: 0, starter: true })] } }] }); await flush(); ts2.ctx.runAlertChecks(); await flush();
+    const atTip = ts2.cards.get("cc-rec-6475-fg3m-pass");
+    ok(!before && after && after.text === "Klay Thompson (MIA) — 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" && /9 TO GO/.test(after.icon) && atTip && /9 TO GO/.test(atTip.icon)
+      && !te.cards.get("cc-rec-90-pts-pass") && !te.cards.get("cc-rec-91-stl-pass"),
+      "bridge v45 (Klay Thompson 9 threes from Ray Allen, 12/1): a pass into the all-time top 5 shows from the start of his game (off the bench once he checks in; a starter at tip), however far; a pass into 7th still waits until it is near (21 points away), and so does a top-5 pass no one game reaches (12 steals)",
+      JSON.stringify([before && before.text, after && [after.icon, after.text], atTip && atTip.icon, te.cards.get("cc-rec-90-pts-pass") && te.cards.get("cc-rec-90-pts-pass").text]));
+    recordsData.items = keep3; recordsData.boards = boards1;
   }
   // 0.63: one card per player: two milestones reached in the same game read as one.
   {

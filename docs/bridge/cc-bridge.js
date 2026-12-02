@@ -56,6 +56,13 @@
  *       Live's own QUARTER EXPLOSION card is up for a quarter, the season place and list are added to that card (its
  *       all-time list stays) and the separate season card is not fired; it shows only where NBA Live has no card.
  *       This is the one place the bridge adds to a card of NBA Live's: two fields, on its way through fireStory.
+ *     - (v45, 0.208.8; the user, 12/1, of Klay Thompson's chase of Ray Allen for 3rd in threes: "for milestones like this
+ *       one, i should be notified earlier. it's a top-5 all-time mark, so waiting until he's 3 away doesn't offer much
+ *       prep") a pass into the top 5 of an all-time list in the six main stats (EARLY_PLACE) shows from the start of his
+ *       game (a starter at tip-off, anyone else once he checks in), however far off and whatever the pre-game chance,
+ *       and ranks above the night's other chases, when one big game can get him there (EARLY_REACH: 10 threes, 45 points,
+ *       20 rebounds, 15 assists, 6 steals, 7 blocks; LeBron James's 12 steals from Gary Payton's 5th waits). Every other
+ *       chase still waits until it is near (v43, v44).
  *     - (v44, 0.208.7; the user, 12/1, with Klay Thompson 6-for-11 from three in the 3rd quarter, 3 from passing Ray Allen
  *       for 3rd all-time: "i dont see the alert for klay thompson about to pass ray allen in career threepointers") the
  *       pre-game chance (MIN_CHANCE) no longer holds back a mark the player has come within NEAR_LEFT of: it was 0.2%
@@ -186,7 +193,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 44;
+  var VERSION = 45;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -197,6 +204,11 @@
   function nearLeft(stat) { return NEAR_LEFT[stat] != null ? NEAR_LEFT[stat] : 3; }
   // v44: inside NEAR_LEFT a mark is in play whatever its pre-game chance was, and ranks as if even odds
   var NEAR_RANK = 0.5;
+  // v45: a pass into the all-time top 5 in a main stat is worth knowing from the start of his game (the user: "prep")
+  var EARLY_PLACE = 5;
+  // ...when one big game can get him there (a great night, not the record: LeBron James's 12 steals from Gary Payton waits)
+  var EARLY_REACH = { pts: 45, reb: 20, ast: 15, stl: 6, blk: 7, fg3m: 10 };
+  function earlyMark(kind, scope, stat, place, left) { return kind === "pass" && (scope || "nba") === "nba" && !!MAJOR[stat] && place != null && place <= EARLY_PLACE && left != null && left <= EARLY_REACH[stat]; }
   function inReach(need, v, stat) { return need - v <= nearLeft(stat); }
   function chanceNow(pre, need, v, stat) { return inReach(need, v, stat) ? Math.max(pre || 0, NEAR_RANK) : (pre || 0); }
   var MIN_IMPORTANCE = 30;    // round numbers below this never get a card (passes always can). 15 until v11 (the user, 11/15)
@@ -1266,16 +1278,19 @@ function teamStake(t, g) {
         if (i.kind !== "pass" && i.importance < MIN_IMPORTANCE && !(MAJOR[i.stat] && i.importance >= STAR_IMPORTANCE && bigName(i.player))) return;   // a rung nobody celebrates, reached or not
         if (i.kind === "pass" && (i.minor || i.siteOnly || !worthPlace(i.scope, i.stat, i.passing && i.passing.rank))) return;   // 0.61: a place worth saying (0.64: i.minor also covers lists of unproven scope; v29: siteOnly, points 51st-100th)
         if (game.status === "final" && !reachedTonight && was === null) return;   // a final game: only what fell in it
+        var early = earlyMark(i.kind, i.scope, i.stat, i.passing && i.passing.rank, i.need);   // v45
         if (!reachedTonight && was === null) {
-          if ((p.min || 0) < 1) return;                                  // not a story until he plays
+          if ((p.min || 0) < 1 && !(early && p.starter)) return;         // not a story until he plays (v45: a starter's top-5 chase from tip-off)
+          if (!early) {
           if ((i.pTonight || 0) < MIN_CHANCE && !inReach(i.need, v, i.stat)) return;   // not in play tonight (v44: unless he's near it now)
           // v18 (the user, 11/16, on "11 points from 5,000 points career" in the 1st quarter: "we wait until the player is
           // closer to the mark… i'll make exceptions for big milestones, but this is pretty run of the mill"): a mark below
           // BIG_IMPORTANCE gets its card only inside NBA Live's own reach for that stat (its MILESTONE_LADDERS).
           if (i.importance < BIG_IMPORTANCE && (i.need - v) > reachOf(i.stat)) return;
           if ((i.need - v) > nearLeft(i.stat)) return;                   // v43: a big mark too waits until it is near (NEAR_LEFT)
+          }
         }                                                                // (a surprise reach always shows)
-        picks.push({ i: i, v: v, was: was, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : chanceNow(i.pTonight, i.need, v, i.stat) * i.importance });
+        picks.push({ i: i, v: v, was: was, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : early ? 1e8 : chanceNow(i.pTonight, i.need, v, i.stat) * i.importance });
       });
       picks.sort(function (a, b) { return b.rank - a.rank; });
       var byPlayer = {}, order = [];
@@ -1389,14 +1404,15 @@ function teamStake(t, g) {
       var reached = v >= r.need;
       var undone = !reached && !!state.hit["cc-rec-" + r.id + "-" + r.stat + "-" + r.kind + "|" + game.id];   // v8: shown as reached, since taken back
       if (game.status === "final" && !reached && !undone) return;
-      if (!reached && !undone && ((p.min || 0) < 1 || ((r.pTonight || 0) < MIN_CHANCE && !inReach(r.need, v, r.stat)))) return;   // v44: near it now counts
+      var early = earlyMark(r.kind, SCOPE_OF[r.kind], r.stat, r.rank, r.need);   // v45: a top-5 all-time pass, from the start of his game
+      if (!reached && !undone && (early ? (p.min || 0) < 1 && !p.starter : (p.min || 0) < 1 || ((r.pTonight || 0) < MIN_CHANCE && !inReach(r.need, v, r.stat)))) return;   // v44: near it now counts
       // v43 (the user, 11/30, of Mike Conley's "2 TO GO" under NBA Live's own "2,000 3PM WATCH", and Kyrie Irving's "7 TO GO"
       // in the second quarter: "why are the top two repeated? … he needs seven three-pointers, which means that alert will
       // stay affixed near the top. I think closer to 3 should produce the alert"): a round number NBA Live already chases
       // gets no second card, and a card waits until what's left is within NEAR_LEFT of the mark.
       if (coveredByNbaLive(r)) return;                                 // reached or not: it is NBA Live's card
-      if (!reached && !undone && r.need - v > nearLeft(r.stat)) return;
-      picks.push({ r: r, v: v, reached: reached, rank: reached || undone ? 1e9 : chanceNow(r.pTonight, r.need, v, r.stat) * (r.score || 1) });
+      if (!reached && !undone && !early && r.need - v > nearLeft(r.stat)) return;
+      picks.push({ r: r, v: v, reached: reached, rank: reached || undone ? 1e9 : early ? 1e8 : chanceNow(r.pTonight, r.need, v, r.stat) * (r.score || 1) });
     });
     // One tile per player, stat and list (the user, 11/13): passing two names tonight reads "passes A and B for 8th".
     var groups = {}, picksBy = {};

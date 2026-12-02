@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.8 (2026-12-01): NBA Live bridge v45: a top-5 all-time chase shows from the start of his game
+
+The user, 12/1, 9:26 PM, after v44 put Klay Thompson's card up at 3 threes from Ray Allen: "for milestones like this one, i should be notified earlier. it's a top-5 all-time mark, so waiting until he's 3 away doesn't offer much prep".
+
+- **The rule** (docs/bridge/cc-bridge.js `EARLY_PLACE`, `EARLY_REACH`, `earlyMark`): a pass into the top 5 of an all-time list in points, rebounds, assists, steals, blocks or threes gets its card from the start of his game (a starter at tip-off; off the bench once he checks in), however far off and whatever the pre-game chance, and ranks above the night's other chases (the per-game cap of 6 never cuts it). Klay tonight would have had "📈 9 TO GO" from his first minute.
+- **When one big game can get him there** (my numbers, a great night rather than the record: 45 points, 20 rebounds, 15 assists, 6 steals, 7 blocks, 10 threes). Today's two top-5 chases: Klay's 9 threes (shows) and LeBron James's 12 steals from Gary Payton's 5th (waits: 12 is past the single-game record of 11).
+- **Everything else unchanged:** other chases wait until near (v43: 3 threes, 2 steals or blocks, 10 points …), with v44's reach rule; Kyrie Irving's 11/30 "7 TO GO" (passing J.R. Smith, outside the top 5) would still wait.
+- Both paths: the career-records boards and the notes' chases. Bridge v45.
+
+**Tests:** 1,479 pass (1 new: Klay 9 away gets his card once he checks in, and at tip-off as a starter; a pass into 7th 21 points away waits; a top-5 pass 12 steals away waits). v44's check updated to keep testing the reach rule (its item's place set past 5).
+
+**Self-audit:** the notes' chase path has the same rule but no test of its own (the records path is tested). The pre-game cards are unchanged: every game's pre-game cards still go when the night's first game tips (0.61), so a late game's top-5 chase is on the home page and in its game card before tip-off, and in NBA Live from his first minute.
+
 ## 0.208.7 (2026-12-01): NBA Live bridge v44: a mark in reach shows whatever its pre-game chance; a tie on a board is its own card
 
 The user, 12/1, 9:08 PM, with Klay Thompson 6-for-11 from three in the 3rd quarter at Atlanta–Miami, 3 from passing Ray Allen (2,973) for 3rd all-time: "i dont see the alert for klay thompson about to pass ray allen in career threepointers". Then, on the cause and the fix: "fix it".
