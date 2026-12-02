@@ -1273,3 +1273,50 @@
 {"d":"2026-11-30","team":"SAC","player":"Domantas Sabonis","what":"11000 points","need":25,"got":6,"p":0.091,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
 {"d":"2026-11-30","team":"BOS","player":"Mitchell Robinson","what":"3250 rebounds","need":11,"got":8,"p":0.09,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
 {"d":"2026-11-30","team":"WAS","player":"Khris Middleton","what":"13600 points","need":11,"got":6,"p":0.054,"hit":false,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2026-12-01","team":"LAC","player":"Brook Lopez","what":"1200 games","need":1,"got":1,"p":0.973,"hit":true,"stat":"gp","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"UTA","player":"Keyonte George","what":"3800 points","need":2,"got":18,"p":0.973,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"UTA","player":"Brice Sensabaugh","what":"200 games","need":1,"got":1,"p":0.971,"hit":true,"stat":"gp","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Oso Ighodaro","what":"500 defensive rebounds","need":1,"got":4,"p":0.961,"hit":true,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"MIA","player":"Klay Thompson","what":"record (records): pass Otis Thorpe in points","need":2,"got":27,"p":0.955,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"MIN","player":"Jaden McDaniels","what":"record (records): 1971 rebounds","need":3,"got":7,"p":0.955,"hit":true,"stat":"reb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"HOU","player":"Kevin Durant","what":"record (records): pass Bill Laimbeer in defensive rebounds","need":2,"got":6,"p":0.941,"hit":true,"stat":"dreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"TOR","player":"Immanuel Quickley","what":"6000 points","need":4,"got":15,"p":0.93,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"MIA","player":"Davion Mitchell","what":"record (records): 782 assists","need":3,"got":9,"p":0.924,"hit":true,"stat":"ast","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"POR","player":"Toumani Camara","what":"1000 field goals","need":2,"got":10,"p":0.916,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"TOR","player":"Scottie Barnes","what":"record (records): 6582 points","need":5,"got":39,"p":0.91,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"ATL","player":"Onyeka Okongwu","what":"pass Kevin Willis","need":4,"got":10,"p":0.907,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"POR","player":"Jrue Holiday","what":"record (records): pass Peja Stojaković in 3-pointers","need":1,"got":1,"p":0.868,"hit":true,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"CHI","player":"Matas Buzelis","what":"800 field goals","need":3,"got":9,"p":0.838,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"CHI","player":"Nic Claxton","what":"800 assists","need":1,"got":3,"p":0.822,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"CHI","player":"Buddy Hield","what":"4100 field goals","need":1,"got":2,"p":0.794,"hit":true,"stat":"fgm","pPlay":0.95,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Oso Ighodaro","what":"900 points","need":3,"got":6,"p":0.783,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Ryan Dunn","what":"400 field goals","need":1,"got":0,"p":0.735,"hit":false,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"MIA","player":"Giannis Antetokounmpo","what":"record (records): pass Shawn Marion in defensive rebounds","need":8,"got":7,"p":0.715,"hit":false,"stat":"dreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"LAC","player":"Brook Lopez","what":"record (records): pass Dolph Schayes in points","need":12,"got":6,"p":0.646,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"MIN","player":"Jaden McDaniels","what":"400 blocks","need":1,"got":0,"p":0.64,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Jalen Green","what":"7000 points","need":11,"got":13,"p":0.623,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHI","player":"Joel Embiid","what":"record (records): 1116 offensive rebounds","need":2,"got":2,"p":0.598,"hit":true,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"PHX","player":"Oso Ighodaro","what":"100 blocks","need":1,"got":0,"p":0.589,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHI","player":"Joel Embiid","what":"pass null","need":2,"got":2,"p":0.579,"hit":true,"stat":"oreb","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"CHI","player":"Noa Essengue","what":"100 points","need":5,"got":11,"p":0.578,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"TOR","player":"Scottie Barnes","what":"record (records): 469 steals","need":2,"got":3,"p":0.529,"hit":true,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"HOU","player":"Reed Sheppard","what":"300 defensive rebounds","need":2,"got":1,"p":0.462,"hit":false,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Devin Booker","what":"pass Alvan Adams","need":6,"got":6,"p":0.445,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Devin Booker","what":"record (records): 4013 assists","need":6,"got":6,"p":0.416,"hit":true,"stat":"ast","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"MIN","player":"Cody Williams","what":"200 assists","need":4,"got":0,"p":0.368,"hit":false,"stat":"ast","pPlay":0.95,"played":true}
+{"d":"2026-12-01","team":"PHX","player":"Jordan Goodwin","what":"250 3-pointers","need":3,"got":0,"p":0.31,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"NYK","player":"Dalton Knecht","what":"300 rebounds","need":2,"got":0,"p":0.237,"hit":false,"stat":"reb","pPlay":0.95,"played":false}
+{"d":"2026-12-01","team":"TOR","player":"Scottie Barnes","what":"record (records): 470 steals","need":3,"got":3,"p":0.215,"hit":true,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"CHI","player":"Tre Jones","what":"1400 field goals","need":6,"got":3,"p":0.167,"hit":false,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"HOU","player":"Alperen Şengün","what":"record (records): pass Gary Payton and Antoine Walker and Darrell Walker in triple-doubles","need":1,"got":0,"p":0.159,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"MIA","player":"Klay Thompson","what":"record (records): pass Rolando Blackman in points","need":25,"got":27,"p":0.145,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"UTA","player":"Jusuf Nurkic","what":"1700 assists","need":12,"got":9,"p":0.137,"hit":false,"stat":"ast","pPlay":0.95,"played":true}
+{"d":"2026-12-01","team":"CHI","player":"Matas Buzelis","what":"1750 field goal attempts","need":17,"got":15,"p":0.124,"hit":false,"stat":"fga","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"ATL","player":"Jalen Johnson","what":"record (records): pass Scottie Pippen and Elfrid Payton and Julius Randle in triple-doubles","need":1,"got":0,"p":0.12,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-01","team":"CHI","player":"Josh Giddey","what":"2100 defensive rebounds","need":9,"got":4,"p":0.108,"hit":false,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2026-12-01","team":"CHI","player":"Josh Giddey","what":"record (records): pass Bob Cousy and Draymond Green and Ben Simmons in triple-doubles","need":1,"got":0,"p":0.102,"hit":false,"stat":"td","pPlay":0.97,"played":true,"rivalGot":0,"from":"records"}
+{"d":"2026-12-01","team":"CHI","player":"Buddy Hield","what":"2250 3-pointers","need":7,"got":2,"p":0.083,"hit":false,"stat":"fg3m","pPlay":0.95,"played":true}
+{"d":"2026-12-01","team":"UTA","player":"Mo Bamba","what":"300 3-pointers","need":2,"got":0,"p":0.08,"hit":false,"stat":"fg3m","pPlay":0.97,"played":false}
+{"d":"2026-12-01","team":"PHI","player":"Joel Embiid","what":"record (records): pass Jerry Lucas and Dikembe Mutombo and Pau Gasol and Stephen Curry and Baron Davis and Blake Griffin and Andy Phillip in triple-doubles","need":1,"got":0,"p":0.075,"hit":false,"stat":"td","pPlay":0.97,"played":true,"rivalGot":0,"from":"records"}
+{"d":"2026-12-01","team":"LAC","player":"Kobe Sanders","what":"200 rebounds","need":5,"got":0,"p":0.06,"hit":false,"stat":"reb","pPlay":0.97,"played":false}
+{"d":"2026-12-01","team":"TOR","player":"Jamison Battle","what":"800 points","need":20,"got":6,"p":0.052,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
