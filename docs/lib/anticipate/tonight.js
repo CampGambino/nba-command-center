@@ -685,7 +685,7 @@ function featLines(featlive, teams, today) {
   return (featlive.pre || []).filter((p) => teams.has(p.team)).map((p) => ({ team: p.team, player: p.name, kind: "feat", text: p.line, score: p.score }));
 }
 
-function contextLines(records, teams, today) {
+function contextLines(records, teams, today, stars = null) {
   if (!records || !Array.isArray(records.context) || (records.today && today && records.today !== today)) return [];
   // Regulars only (24+ minutes a game last season), points / rebounds / assists; a swing from last season first.
   return records.context.filter((c) => teams.has(c.team) && c.games >= 8 && (c.lastMin ?? 0) >= 24 && ["pts", "reb", "ast"].includes(c.stat)
@@ -694,9 +694,37 @@ function contextLines(records, teams, today) {
     // 0.71: shooting career highs (or lows) in three or more of FG%, 3P%, 2P%, FT% (Camara, 11/15).
     .concat(records.context.filter((c) => teams.has(c.team) && c.stat === "pct" && c.games >= 8 && (c.lastMin ?? 0) >= 20)
       .map((c) => ({ team: c.team, player: c.name, kind: "context", text: c.text, score: 1.6 })))
-    // A franchise single-season record on pace (src/records/franchiseSeason.js): only the record itself.
-    .concat((records.seasonPace || []).filter((x) => x.place === 1 && teams.has(x.team))
+    // A franchise single-season record on pace (src/records/franchiseSeason.js): only the record itself. 0.208.5: the ones that
+    // reach the ranked list (recordPace) go there instead of here.
+    .concat((records.seasonPace || []).filter((x) => x.place === 1 && teams.has(x.team) && !(records.seasonPace || []).some((y) => y.team === x.team && y.who === x.who && y.stat === x.stat && recordPace(y, stars, today)))
       .map((x) => ({ team: x.team, player: x.who, kind: "context", text: x.text, score: Math.min(1.9, x.score - 0.2 + (["pts", "reb", "ast"].includes(x.stat) ? 0.1 : 0)) })));
+}
+/**
+ * 0.208.5 (the user, 12/1: "for names like doncic and kobe, those are superstars and it makes sense to know about that. in most
+ * cases, I'd say wait until the end of the year. most pace stuff should wait until close to end of season unless it's a big
+ * name or the pace is significantly better than the previous mark"): a franchise single-season record on pace (place 1)
+ * becomes a ranked line (kind recpace) when the player is a big name (prominence PACE.star or more), when his pace beats the
+ * mark by PACE.margin or more (per game, or the season total he is on pace for), or from TITLE's late date (March 1) on.
+ * The rest stay context lines in their game's card. One line a player and stat: the larger margin.
+ */
+export const PACE = { star: 0.9, margin: 1.1 };
+const paceMargin = (x) => { const v = x.kind === "total" ? x.pace : x.avg, r = x.record?.value; return v > 0 && r > 0 ? v / r : null; };
+const lateSeason = (today) => { const y = +String(today || "").slice(0, 4), m = +String(today || "").slice(5, 7); return !!today && today >= `${m >= 8 ? y + 1 : y}-${String(TITLE.lateMonth).padStart(2, "0")}-${String(TITLE.lateDay).padStart(2, "0")}`; };
+function recordPace(x, stars, today) {
+  if (x.place !== 1) return false;
+  const m = paceMargin(x);
+  return lateSeason(today) || (stars?.[x.who] ?? 0) >= PACE.star || (m != null && m >= PACE.margin);
+}
+function recordPaceLines(records, teams, stars, today) {
+  if (!records || !Array.isArray(records.seasonPace) || (records.today && today && records.today !== today)) return [];
+  const best = new Map();
+  for (const x of records.seasonPace) {
+    if (!teams.has(x.team) || !recordPace(x, stars, today)) continue;
+    const k = `${x.team}|${x.who}|${x.stat}`, m = paceMargin(x) ?? 1;
+    if (!best.has(k) || m > best.get(k).m) best.set(k, { x, m });
+  }
+  return [...best.values()].map(({ x, m }) => ({ team: x.team, player: x.who, kind: "recpace", key: `recpace|${x.team}|${x.who}|${x.stat}`, rare: true, text: x.text,
+    score: Math.round((3.4 + Math.min(0.6, Math.max(0, m - 1) * 2) + (["pts", "reb", "ast"].includes(x.stat) ? 0.2 : 0) + (lateSeason(today) ? 0.3 : 0)) * 100) / 100 }));
 }
 
 /**
@@ -868,7 +896,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const hist = historyLines(facts, teams, watch.today).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))));
-  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams), ...contextLines(records, teams, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
   const others = withoutSameStretch(withoutSaidRuns(others0))
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;

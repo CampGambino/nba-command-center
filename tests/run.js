@@ -7766,6 +7766,28 @@ await bridgeChecks(ok, root);
   }
   ok(/const KEEP_KINDS = \["club", "tv", "awards", "title"\]/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /KEEP_KINDS\.includes\(lines\[i\]\.kind\) \|\| lines\[i\]\.kind === "injury"/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")),
     "game cards (0.208.3, 0.208.4): a title race keeps a place in its game's card, and the line it (or the club, TV or award line) takes the place of is never an absence tonight (Josh Hart's, 12/1)");
+  // 0.208.5 (the user, 12/1: "most pace stuff should wait until close to end of season unless it's a big name or the pace is significantly better than the previous mark")
+  {
+    const TN = await import("../src/anticipate/tonight.js");
+    const pg = (who, team, stat, avg, rec) => ({ kind: "perGame", who, team, stat, avg, place: 1, record: { name: "R", value: rec }, score: 2.1, text: `${who} per game ${stat}` });
+    const tot = (who, team, stat, pace, rec) => ({ kind: "total", who, team, stat, pace, place: 1, record: { name: "R", value: rec }, score: 2, text: `${who} total ${stat}` });
+    const seasonPace = [pg("Big Name", "LAL", "pts", 35.8, 35.4), pg("Role Guy", "ATL", "fg3m", 3.5, 3.417), tot("Role Guy", "ATL", "fg3m", 285, 251), pg("Close Call", "MIA", "ast", 8.7, 8.58), { ...pg("Second", "MIA", "pts", 30, 20), place: 2 }];
+    const watch = (today) => ({ today, games: [{ homeTri: "LAL", awayTri: "ATL" }, { homeTri: "MIA", awayTri: "BOS" }] });
+    const run = (today) => TN.tonightCandidates({ watch: watch(today), records: { today, seasonPace, context: [] }, prep: { today, stars: { "Big Name": 1, "Role Guy": 0.76, "Close Call": 0.69 }, lines: [] }, trends: {}, leaders: {} }).all;
+    const now = run("2026-12-01"), late = run("2027-03-02");
+    const rp = (L) => L.filter((l) => l.kind === "recpace").map((l) => l.text).sort().join(" / "), ctx = (L) => L.filter((l) => l.kind === "context").map((l) => l.text).sort().join(" / ");
+    ok(rp(now) === "Big Name per game pts / Role Guy total fg3m" && ctx(now) === "Close Call per game ast" && rp(late) === "Big Name per game pts / Close Call per game ast / Role Guy total fg3m" && !/Second/.test(rp(late) + ctx(late)),
+      "record pace (0.208.5): before March a franchise record on pace reaches the ranked list for a big name (Dončić's 35.8 vs Kobe Bryant's 35.4) or a pace 10%+ past the mark (285 threes vs 251), one line a player and stat with its other form gone from the card; the rest wait for March; only the record itself (place 1)",
+      JSON.stringify({ now: [rp(now), ctx(now)], late: [rp(late), ctx(late)] }));
+  }
+  {
+    const B2 = await import("../src/anticipate/briefing.js");
+    const line = (kind, key) => ({ kind, team: "MIA", player: "Klay Thompson", key, text: `${kind} line`, score: 3.5 });
+    const r = B2.briefing({ all: [line("recpace", "a1"), line("history", "a2"), line("title", "a3")], games: [{ away: "ATL", home: "MIA" }], stars: { "Klay Thompson": 0.92 }, seen: { a1: "2026-11-22", a2: "2026-11-22", a3: "2026-11-22" }, today: "2026-12-01" }).ranked;
+    const at = (k) => r.find((l) => l.key === k)?.rank;
+    ok(["matchup", "recpace", "title"].every((k) => B2.AGELESS.has(k)) && Math.abs(at("a1") - at("a2") - 1) < 0.01 && at("a1") === at("a3"),
+      "briefing (0.208.5): a record on pace and a title race, like a matchup line, aren't marked down for the days they've been tracked (Klay Thompson's, tracked since 11/22, came in 268th on its first day in the list)", JSON.stringify(r.map((l) => [l.key, l.rank])));
+  }
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
   ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));

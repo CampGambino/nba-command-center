@@ -67,7 +67,7 @@ export const COVERAGE = [
   { page: "records", id: "board", title: "All-time lists, now", feeds: ["record", "milestone"], text: /all-time|NBA history/ },
   { page: "records", id: "fboard", title: "Franchise history, now", feeds: ["record", "milestone"], text: /franchise|team history/i },
   { page: "records", id: "fgame", title: "Franchise single-game records", why: "a single-game record is a live matter: NBA Live's bridge cards" },
-  { page: "records", id: "pace", title: "Franchise season records, on pace", gap: true, why: "its lines (the record itself, place 1) go to each game's card only: kind context, kept out of the ranked list" },
+  { page: "records", id: "pace", title: "Franchise season records, on pace", feeds: ["recpace"], when: "until March 1 only a big name (0.9+) or a pace 10%+ past the mark; then every record on pace (0.208.5, the user's call); the rest stay in each game's card" },
   { page: "records", id: "ctx", title: "This season vs his career", gap: true, why: "its lines go to each game's card only (kind context); prep's season-vs-career lines cover part of it (season, own, already)" },
   { page: "records", id: "stt", title: "Season totals vs his best season", feeds: ["seasontotal"] },
   { page: "records", id: "titles", title: "Stat title races, in history", feeds: ["title"], when: "until March 1 only on a night two races' leaders (or a leader and his runner-up) meet; then every leader on his nights (0.208.2, the user's call)" },

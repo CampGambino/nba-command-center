@@ -21,6 +21,8 @@ import { boost } from "./learn.js";
 import { buzzBoost } from "./buzz.js";
 import { ledgerAdjust, hashKey } from "./ledger.js";
 const KEEP_OUT = new Set(["injury", "rest", "tv", "context"]);
+/** Kinds whose age isn't a nightly repeat: a matchup (0.206.0), a record on pace and a title race (0.208.5). */
+export const AGELESS = new Set(["matchup", "recpace", "title"]);
 /** 0.126: an injury line reaches the top ten when one of its players is at least this prominent (tonight.json `stars`). */
 export const STAR_OUT = 0.6;
 /**
@@ -106,7 +108,10 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     const edge = l.edge && !l.player ? WHO.edge : 0;
     // 0.206.0: a matchup line is told only on a night its opponent fits (Portland against a top-5 defense), so its age isn't
     // a nightly repeat: it isn't marked down for it (#557 on 12/1 with Minnesota, the 1st defense, in town)
-    const fresh = age === 0 ? 0.35 : l.kind === "matchup" ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
+    // 0.208.5: nor a franchise record on pace (it gets more real as the season goes; on 12/1 Klay Thompson's, tracked as a game-card
+    // line since 11/22, came in at 268th with a week's markdown on its first day in the list) or a title race (told only on
+    // the nights its leaders meet)
+    const fresh = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
     const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
     const game = gameOf.get(l.team);
     const learned = boost(l, model, stars);   // 0.67: the user's votes, by feature
