@@ -451,7 +451,9 @@ async function poll() {
 // season data it needs. A failure here never stops the rest of the page.
 const KIND = { split: ["⏱️", "trends.html#splits"], sit: ["🧭", "trends.html#splits"], checkpoint: ["📍", "trends.html#checkpoints"], broken: ["⛓️", "trends.html"], luck: ["🎲", "#brief"], paradox: ["🙃", "#brief"], scarce: ["💎", "standings.html"], defpos: ["🛡️", "defenses.html"], find: ["🔎", "#brief"], shift: ["📊", "trends.html#shifts"], matchup: ["🆚", "#matchups"], history: ["📜", "#history"], injury: ["🩹", "players.html"], milestone: ["🎯", "#all"], streak: ["🔥", "trends.html"], lead: ["👑", "leaders.html"], shooting: ["🏹", "leaders.html"], club: ["💯", "leaders.html#club"], tv: ["📺", "national.html"], rest: ["😴", "standings.html#rest"], form: ["♨️", "trends.html#form"], foul: ["⚠️", "gameflow.html"], early: ["🔄", "gameflow.html"], fourth: ["⏳", "clutch.html?mode=l2m"], qtr: ["🕒", "matchups.html"], clinch: ["🔒", "standings.html#standings"], team: ["📈", "trends.html"], season: ["📊", "trends.html"], span: ["🧩", "players.html"], pstreak: ["🔥", "trends.html"], vsopp: ["🆚", "#matchups"], pace: ["⏱️", "records.html#season"], record: ["🏛️", "records.html#reach"], context: ["📊", "records.html"], trade: ["🔁", "players.html"], role: ["🪑", "players.html"], lineup: ["🖐️", "trends.html"], turn: ["↪️", "trends.html"], beaten: ["⚔️", "trends.html"], defense: ["🛡️", "defenses.html?view=thirty"], cup: ["🏆", "records.html#cup"], month: ["🗓️", "trends.html"], monthp: ["🗓️", "players.html"], rookie: ["🌱", "leaders.html"], era: ["📆", "leaders.html"], unique: ["🦄", "players.html"], awards: ["🏅", "awards.html"],
   // 0.208.3 (the audit of 12/1): kinds the ranked list carries that had no icon here (0.206.0's boards, counts, home/road runs; the career feats; 0.208.2's title races)
-  board: ["📋", "leaders.html"], count: ["🔢", "trends.html"], venue: ["🏟️", "trends.html#tstreaks"], feat: ["📊", "records.html#lists"], title: ["🥇", "records.html#season"], recpace: ["🏁", "records.html#franchise"] };
+  board: ["📋", "leaders.html"], count: ["🔢", "trends.html"], venue: ["🏟️", "trends.html#tstreaks"], feat: ["📊", "records.html#lists"], title: ["🥇", "records.html#season"], recpace: ["🏁", "records.html#franchise"],
+  // 0.208.20: brothers in the league (src/anticipate/seasonlong.js brotherLines) reached the ranked list with no icon
+  brothers: ["👬", "players.html"] };
 let FACTS = null;
 let INJ = null;
 let STORY_TEXTS = [], STORY_CLAIMS = new Set(), CLAIMS = null;   // 0.137/0.138: tonight's storylines (words and claims), so other sections don't repeat them
@@ -562,7 +564,7 @@ const SPOT_BASE = 8, SPOT_MAX = 20;   // 0.155.0: tiles with no filter picked: 8
 const GROUPS = [
   ["Records & milestones", ["record", "milestone", "pace", "era", "feat", "cup", "club", "unique", "awards", "clinch", "board", "count", "title", "recpace"]],
   ["Streaks", ["streak", "pstreak", "broken", "team", "turn", "beaten", "lead", "venue"]],
-  ["Form & shifts", ["shift", "form", "shooting", "luck", "season", "span", "role", "fourth", "qtr", "split", "sit", "checkpoint", "month", "monthp", "rookie", "foul", "early", "paradox", "scarce"]],
+  ["Form & shifts", ["shift", "form", "shooting", "luck", "season", "span", "role", "fourth", "qtr", "split", "sit", "checkpoint", "month", "monthp", "rookie", "foul", "early", "paradox", "scarce", "brothers"]],
   ["Matchups", ["matchup", "vsopp", "defense", "defpos", "tv", "rest", "lineup", "trade"]],
   ["From the notes", ["history", "context"]],
   ["Injuries", ["injury"]],
@@ -572,7 +574,7 @@ const WORD = { record: "Record", milestone: "Milestone", pace: "Pace", era: "Era
   shift: "Shift", form: "Hot and cold", shooting: "Shooting", luck: "Luck", season: "Season", span: "Stretch", role: "Role", fourth: "Late game",
   qtr: "Quarters", split: "Splits", sit: "Situation", checkpoint: "Checkpoint", month: "Month", monthp: "Month", rookie: "Rookie", foul: "Fouls", early: "Early", paradox: "Paradox", scarce: "Rare", matchup: "Matchup",
   vsopp: "Matchup", defense: "Defense", defpos: "Defense", tv: "National TV", rest: "Rest", lineup: "Lineup", trade: "Trade", history: "Notes",
-  context: "Context", injury: "Injury", find: "Found", oddline: "Odd line", board: "Leader", count: "Count", venue: "Home/road", title: "Title race", recpace: "Record pace" };
+  context: "Context", injury: "Injury", find: "Found", oddline: "Odd line", board: "Leader", count: "Count", venue: "Home/road", title: "Title race", recpace: "Record pace", brothers: "Brothers" };
 // 0.155.0: the ranked list shows RANK_PAGE lines at a time ("Show 50 more", "Show all"); a filter starts it over
 // 0.163.0: "One of one" is a game nobody else has had; a line about a player's next game of a kind is "Next one"
 const wordOf = (l) => (l.kind === "feat" && /\bhis next\b[^.]*\bwould be his\b/.test(l.text) ? "Next one" : WORD[l.kind] || l.kind);

@@ -2,6 +2,17 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.20 (2026-12-02): the brothers line gets its icon and words
+
+The publish of 12/2's rotations data failed on 0.208.3's check: today's ranked list carried a `brothers` line (Keegan and Kris Murray over their last 3 games) and the pages had no icon, group or word for the kind. The user, 12/2: "Go for it".
+
+- **docs/index.html:** `brothers` gets 👬 (linking players.html), a place in "Form & shifts" and the word "Brothers".
+- **docs/player.html:** the word "Brothers".
+
+**Checked:** 0.208.3's check passes on today's briefing.json.
+
+**Tests:** 1,198 pass here (the notes-PDF checks skipped); no new test, as 0.208.3's check covers it.
+
 ## 0.208.19 (2026-12-02): the coverage gaps: five-man units, hustle leaders, last night's best quarter or half
 
 The fourth of "the bigger builds" (the user, 12/2): tables built but feeding no line (the coverage list of 0.208.0).
