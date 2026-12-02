@@ -8066,6 +8066,17 @@ await bridgeChecks(ok, root);
         && fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8").includes("${head}${every}${hist}"),
         "since 1976-77 (0.213.0): a run's place among every run (his own carried run aside) and what the next few games tie; a team-box run's place in a season; the first of his franchise and of the league since whom, in the fewest stats; a season total on pace (a star or a top-three season before March); the month just ended, in a month's first days; a round number in the 2nd-fewest games",
         JSON.stringify({ s1, tr, fsl, sp, pm, ml })); }
+    { // 0.213.1: the pace and within-reach lines pass into tonight's lines; the notes' line about the same round number goes
+      const T3 = await import("../src/anticipate/tonight.js");
+      const pl = T3.prepStoryLines({ today: "2026-12-02", lines: [
+        { kind: "recpace", team: "LAL", player: "Luka Dončić", key: "seasonpace|1|pts|avg", rare: true, score: 4.1, text: "Luka Dončić is averaging 35.8 points: over a season that would be the 3rd-highest since 1976-77" },
+        { kind: "milestone", team: "CHA", player: "LaMelo Ball", key: "mile76next|2|fg3m|1000", score: 4, text: "LaMelo Ball is 3 threes from 1,000 career threes; tonight would be his 311th game" },
+        { kind: "nosuchkind", team: "LAL", player: "X", key: "x", score: 9, text: "x" }] }, new Set(["LAL", "CHA"]), [{ away: "LAL", home: "CHA" }], "2026-12-02");
+      const notes = (target, extra = {}) => ({ team: "CHA", player: "LaMelo Ball", kind: "milestone", text: `LaMelo Ball: 3 3-pointers from ${target.toLocaleString("en-US")} career 3-pointers (62% tonight)`, score: 3, stat: "fg3m", target, passing: null, ...extra });
+      const kept = T3.withoutRepeats([...pl, notes(1000), notes(1500), notes(1000, { stat: "pts" }), notes(1000, { passing: "Someone" })]);
+      ok(pl.length === 2 && pl[0].kind === "recpace" && pl[1].kind === "milestone" && kept.length === 5 && !kept.some((l) => !l.key && l.stat === "fg3m" && l.target === 1000 && !l.passing),
+        "since 1976-77 (0.213.1): a season-pace line (recpace) and a round number within reach (milestone) from the build pass into tonight's lines; the notes' line about the same player, stat and number gives way (another number, another stat or a pass on a list stays)",
+        JSON.stringify({ pl: pl.map((l) => l.kind), kept: kept.map((l) => [l.key || "", l.stat || "", l.target || "", l.passing || ""]) })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

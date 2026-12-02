@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.213.1 (2026-12-02): 0.213.0's pace and within-reach lines reach tonight's lists
+
+Found in the audit of 0.213.0's first published build (3:49 PM): the build made "Luka Dončić is averaging 35.8 points: over a season that would be the 3rd-highest since 1976-77 (highest: Michael Jordan, 37.1 in 1986-87)" and it was on neither the home page nor the Lakers' card. Its kind (`recpace`) and the within-reach round number's (`milestone`) were not in the list of kinds tonight.js lets through from the build (`PREP_KINDS`); the month lines' kind was, so those showed. The replay had read the lines where they are made, not where they are shown.
+
+- `PREP_KINDS` takes `recpace` and `milestone`. On a rebuild of 12/2 the Dončić line is 8th of 1,013 on the home page and 2nd in LAL-NOP's card.
+- One claim, said once (tonight.js `withoutRepeats`): when a round number within reach is said with how fast he'd get there ("LaMelo Ball is 3 threes from 1,000 career threes; tonight would be his 311th game: … the fewest games"), the notes' line about the same player, stat and number ("3 3-pointers from 1,000 career 3-pointers (62% tonight)") gives way. Another number, another stat, or a pass on an all-time list stays.
+
+**Still two lines when both are true:** a season total on pace for a franchise record ("the most in Lakers history") and the same total's place among all seasons ("the 9th-most since 1976-77") are separate lines. Not merged; the user's call.
+
+**Checked:** a full build of 12/2 (above); check-pages OK; the two copies of tonight.js match.
+
+**Tests:** 1,501 pass (1 new).
+
 ## 0.213.0 (2026-12-02): six checks on the box scores since 1976-77
 
 The user, 12/2, 2:07 PM: "yes to the six suggestion builds with 1976-77". New tools/history76.mjs reads all 55,548 games and writes src/data/history76-2025-26.json.gz (320 KB: summary tables only; the raw logs stay out of the repo); new src/records/history76.js reads it; the build adds this season's games itself.

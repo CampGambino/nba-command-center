@@ -752,7 +752,8 @@ export function injuryStatus(injuries, today) {
  */
 // 0.70 (src/anticipate/seasonlong.js): trade and starter/bench splits, lineups, record turns and "since Christmas",
 // who has beaten the best teams, month ratings and totals, rookies.
-const PREP_KINDS = new Set(["broken", "luck", "paradox", "scarce", "defpos", "season", "span", "pstreak", "vsopp", "pace", "trade", "role", "lineup", "turn", "brothers", "beaten", "month", "monthp", "rookie", "defense", "cup", "era", "qtr", "clinch", "find", "shift", "split", "sit", "team", "checkpoint", "board", "venue", "tv"]);   // 0.206.0: "board", "venue" (src/situations/boards.js). 0.189.0: "team": the Team situations page's unusual records
+const PREP_KINDS = new Set(["broken", "luck", "paradox", "scarce", "defpos", "season", "span", "pstreak", "vsopp", "pace", "trade", "role", "lineup", "turn", "brothers", "beaten", "month", "monthp", "rookie", "defense", "cup", "era", "qtr", "clinch", "find", "shift", "split", "sit", "team", "checkpoint", "board", "venue", "tv", "recpace", "milestone"]);   // 0.213.1: "recpace", "milestone" (src/records/history76.js: a season on pace against every season; a round number within reach)
+//   // 0.206.0: "board", "venue" (src/situations/boards.js). 0.189.0: "team": the Team situations page's unusual records
 export function prepStoryLines(prep, teams, games, today) {
   if (!prep || !Array.isArray(prep.lines) || (prep.today && today && prep.today !== today)) return [];
   const opp = new Map();
@@ -774,7 +775,11 @@ export function prepStoryLines(prep, teams, games, today) {
 export function withoutRepeats(lines) {
   const titled = new Set(lines.filter((l) => l.kind === "title" && l.key).map((l) => `${l.player}|${l.key.split("|")[1]}`));
   const mosts = lines.filter((l) => l.player && l.kind === "find").map((l) => ({ p: l.player, m: / has the most (\w+) in the NBA this season \((\d+)\)/.exec(l.text) })).filter((x) => x.m).map((x) => ({ p: x.p, stat: x.m[1], n: x.m[2] }));
+  // 0.213.1: a round number within reach said with how fast he'd get there (history76.js milestoneLines, key
+  // mile76next|id|stat|N) replaces the notes' line about the same number ("3 3-pointers from 1,000 career 3-pointers")
+  const fast = new Set(lines.filter((l) => l.player && /^mile76next\|/.test(l.key || "")).map((l) => { const k = l.key.split("|"); return `${nameKey(l.player)}|${k[2]}|${k[3]}`; }));
   return lines.filter((l) => {
+    if (l.kind === "milestone" && !l.key && l.player && l.stat && !l.passing && fast.has(`${nameKey(l.player)}|${l.stat}|${Number(l.target)}`)) return false;
     const f = /^find\|first\|[^|]+\|(\w+)$/.exec(l.key || "");
     if (f && titled.has(`${l.player}|${f[1]}`)) return false;
     // 0.208.12 (the user, 12/1, of "Moussa Diabaté has a double-double in 5 of his last 11 games vs. WAS" beside "… in 5
