@@ -1448,6 +1448,14 @@ try {
       const ledger = buildLedger(cand.all, { seen: ledgerSeen, today: watch.today });
       const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, model, buzz, ledger });
       fs.writeFileSync(seenFile, JSON.stringify(b.seen));
+      // 0.208.10 (the user, 12/1: "Yes"): the game cards ranked like the home page. tonight.json was written above with the
+      // detectors' own scores (kept if this step fails); its cards are now rebuilt from the same candidates with the briefing's rank.
+      try {
+        const tf = path.join(root, "docs", "data", "tonight.json"), T = JSON.parse(fs.readFileSync(tf, "utf8"));
+        T.games = tonightStorylines({ ...args, candidates: cand, rankOf: b.rankOf })
+          .map((g) => ({ ...g, lines: g.lines.map(({ kind, team, text, score, standing, siteOnly }) => ({ kind, team, text, score: Math.round(score * 100) / 100, ...(standing ? { bg: 1 } : {}), ...(siteOnly ? { siteOnly: 1 } : {}) })) }));
+        fs.writeFileSync(tf, JSON.stringify(T));
+      } catch (e) { console.error(`game cards not re-ranked (the detectors' order kept): ${e.message}`); }
       const atTop = new Set([...b.top, ...b.deep].map((l) => l.claim).filter(Boolean));
       fs.writeFileSync(ledgerFile, JSON.stringify(markShown(ledger.seen, ledger.claims.filter((c) => atTop.has(c.key)), watch.today)));
       const ledgerFirstRun = !Object.keys(ledgerSeen).length;

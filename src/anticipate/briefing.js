@@ -74,6 +74,21 @@ const dayDiff = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(
  * seen: { key: "YYYY-MM-DD" first seen }; today.
  * -> { top: [line+], deep: [line+], seen }
  */
+/** 0.208.10: how prominent a line's subject is (a star out, a player's prominence, a team line about tonight's matchup). */
+export function promOf(l, stars = {}, starOut = 0) {
+  return starOut || (l.player ? (stars[l.player] ?? 0.3) : l.kind === "matchup" || l.kind === "collide" || l.kind === "tv" ? TEAM_TONIGHT : 0.5);
+}
+/**
+ * 0.208.10: a line's rank, the home page's formula in one place (the ranked list and the game cards both use it): the
+ * detector's score, who it is about, the matchup edge, national TV, new or old, rare, the user's votes, the news, the ledger.
+ */
+export function lineRank(l, { prom = 0.5, age = 0, national = false, learned = 0, news = 0, led = 0 } = {}) {
+  // a team line that sets one side's numbers against the other's (an edge, a run against a run) is the matchup itself
+  const edge = l.edge && !l.player ? WHO.edge : 0;
+  const fresh = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
+  const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
+  return (l.score || 0) + whoWeight(l, prom) + edge + (national ? 0.25 : 0) + fresh + rare + learned + news + led;
+}
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, model = null, buzz = null, ledger = null }) {
   const gameOf = new Map();
   for (const g of games) { gameOf.set(g.away, `${g.away}@${g.home}`); gameOf.set(g.home, `${g.away}@${g.home}`); }
@@ -103,25 +118,31 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     // 0.206.0 (the user, 12/1, of Portland's 16.5-point drop against the top 5 defenses at #557 with Minnesota, the 1st
     // defense, tonight: "the matchup alone being tonight boosts the importance of the stat"): a team line about tonight's
     // matchup counts as much as a well-known player's (TEAM_TONIGHT), and every tonight line, team or player, gets WHO.tonight
-    const prom = starOut || (l.player ? (stars[l.player] ?? 0.3) : l.kind === "matchup" || l.kind === "collide" || l.kind === "tv" ? TEAM_TONIGHT : 0.5);
-    // a team line that sets one side's numbers against the other's (an edge, a run against a run) is the matchup itself
-    const edge = l.edge && !l.player ? WHO.edge : 0;
+    const prom = promOf(l, stars, starOut);
     // 0.206.0: a matchup line is told only on a night its opponent fits (Portland against a top-5 defense), so its age isn't
     // a nightly repeat: it isn't marked down for it (#557 on 12/1 with Minnesota, the 1st defense, in town)
     // 0.208.5: nor a franchise record on pace (it gets more real as the season goes; on 12/1 Klay Thompson's, tracked as a game-card
     // line since 11/22, came in at 268th with a week's markdown on its first day in the list) or a title race (told only on
     // the nights its leaders meet)
-    const fresh = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0;
-    const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
     const game = gameOf.get(l.team);
     const learned = boost(l, model, stars);   // 0.67: the user's votes, by feature
-    const news = buzzBoost(l, buzz);
-    const led = ledgerAdjust(claim);
-    const rank = (l.score || 0) + whoWeight(l, prom) + edge + (nationalGames.has(game) ? 0.25 : 0) + fresh + rare + learned + news + led;
+    const rank = lineRank(l, { prom, age, national: nationalGames.has(game), learned, news: buzzBoost(l, buzz), led: ledgerAdjust(claim) });
     const inNews = l.player && buzz?.players?.[l.player] ? buzz.players[l.player] : 0;
     scored.push({ ...l, game, prom, age, learned, news: inNews, rank: Math.round(rank * 100) / 100, key, claim: claim?.key || null, status: claim ? (claim.isNew ? "new" : claim.changed ? "updated" : "seen") : null, sources: claim ? claim.kinds.length : 1 });
   }
   scored.sort((a, b) => b.rank - a.rank);
+  // 0.208.10: the same rank for every line of tonight's game cards (the user, 12/1, of lines ranked in the home page's top 30
+  // missing from their game's card: "Yes" to ranking the cards like the home page). A line the ranked list leaves out (an
+  // absence of a lesser name, a TV split, a line voted down, a claim's other wordings) is ranked by the same formula here.
+  const byKey = new Map(scored.map((l) => [l.key, l.rank]));
+  const rankOf = (l) => {
+    const key = lineKey(l);
+    if (byKey.has(key)) return byKey.get(key);
+    const starOut = l.kind === "injury" && /^(out|doubtful)$/i.test(l.status || "") ? Math.max(0, ...(l.who || []).map((n) => stars[n] ?? 0)) : 0;
+    const first = [l.firstSeen, next[key] || today].filter(Boolean).sort()[0];
+    const age = Math.max(today ? dayDiff(first, today) : 0, l.kind === "injury" ? 2 * (l.missed || 0) : 0);
+    return Math.round(lineRank(l, { prom: promOf(l, stars, starOut), age, national: nationalGames.has(gameOf.get(l.team)), learned: boost(l, model, stars), news: buzzBoost(l, buzz) }) * 100) / 100;
+  };
   const pick = (list, n, { perGame, perKind }) => {
     const out = [], g = {}, k = {}, p = new Set();
     for (const l of list) {
@@ -142,7 +163,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
   const deep = pick(deepPool, deepN, { perGame: 2, perKind: 2 });
   // 0.147.0: the whole ranked pool, no caps (the user, 11/24: "there shouldn't be a cap regardless of how many games are
   // played a night. the important information should rise to the front"). The Spotlight and the ranked list read it.
-  return { top, deep, seen: next, ranked: live };
+  return { top, deep, seen: next, ranked: live, rankOf };
 }
 
 /** A line's words without the status the storylines add behind it ("… · questionable tonight"). */

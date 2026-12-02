@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.10 (2026-12-01): game cards ranked like the home page
+
+The user, 12/1, 10:23 PM: "Have any of these limitations been an issue on previous days that didn't display something because there were too many games and notes". The builds of 11/24 to 12/1 (the last before tip-off each night) said yes: 8 to 19 lines a night from the home page's top 30 were not in their game's card (Dončić's "first Laker since 1963 with 50 points and 10 assists" #6 on 11/27; Giannis's franchise-record 36 off the bench #12 and Draymond's scoreless 4th quarters #22 on 12/1). The 40-notes-a-team cap was never reached. Two causes: a card ranked its lines by the detectors' own scores (without who the line is about, the matchup, new or old, the votes or the news), and a table of per-kind caps (1 or 2 of each of 40 kinds) was mine. Then, to ranking the cards like the home page: "Yes".
+
+- **One rank** (src/anticipate/briefing.js `lineRank`, `promOf`): the home page's formula in one function; the ranked list uses it unchanged (two builds of 12/1: the same 659 lines in the same order). `briefing()` returns `rankOf` for every line, including those the ranked list leaves out (a lesser name's absence, a TV split, claim duplicates).
+- **Cards** (src/anticipate/tonight.js `tonightStorylines`, `CARD_CAP`): a game's best lines by that rank, at most 3 of one kind and 3 about one player. Ranked that way with no player cap, Giannis had 6 of the 8 Hawks-Heat lines and Dončić 6 of the Lakers-Grizzlies 8 (11/29); the player cap (my number, the Spotlight's "2 a player" for a card of 8) is for the user to confirm. Each team's best absence tonight keeps its place (Josh Hart's, the line 0.208.4 protected, came 9th by the new rank; every absence kept made 18 absence lines on 12/1, 7 before; one a team makes 12, every one the old cards had among them). Club, TV, award and title lines keep their places as before.
+- **The build** (scripts/situations.js): tonight.json is written first as before, then its cards are rebuilt from the briefing's candidates with its rank (if that step fails, the first cards stay). NBA Live's pre-game cards (the first 3 of each card) and the Discord digest (tonight.json) follow.
+
+**Before and after** (12/1, two local builds): top-30 lines missing from their card 9 → 3 (Towns's title line and Giannis's home/road split, each past the 3-a-player cap; Buddy Hield's streak, the Knicks-Bulls card full); top-60 34 → 20. Lines that left the cards were ranked #69 and lower, apart from those two. check-pages: all OK; the home page in a headless browser: no errors, Hart's absence and Giannis's 36 off the bench shown.
+
+**Tests:** 1,485 pass (2 new: a card ranked by the home page's formula with 3 lines at most about one player, the build's rank when passed; a team's best absence keeps its place in a card full of stars' lines). Eight older checks pinned the old per-kind numbers (2 notes lines, 1 career-context line, 2 injury lines, 2 matchups a game, and others): updated to the new caps with notes. scripts/notify.js now loads 10 of our own files (briefing.js with learn, buzz and ledger), still no npm package.
+
+**Self-audit:** old days' cards weren't rebuilt (history stays as published). The default rank when the build's isn't passed (docs/index.html's fallback, scripts/notify.js) has no age, votes, news or ledger terms.
+
 ## 0.208.9 (2026-12-01): NBA Live bridge v46: chase cards show within 3 steals or blocks, 5 threes or assists
 
 The user, 12/1, 10:03 PM, after seeing the chase rules laid out: "For any other chase, move blocks and steals to 3 and threes and assists to 5".

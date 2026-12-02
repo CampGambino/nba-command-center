@@ -1202,7 +1202,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 6, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 10, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -1273,8 +1273,9 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     IND: [F("Haliburton became the first player in franchise history to do X.", "Tyrese Haliburton", 4.4), F("Siakam is the first Pacer in team history to do Y.", "Pascal Siakam", 3.5)] } };
   const st = tonightStorylines({ watch, facts, injuries: { date: "2026-11-11", players: [{ team: "IND", name: "Tyrese Haliburton", status: "Out" }], impact: [] } });
   const hl = st[0].lines.filter((l) => l.kind === "history").map((l) => l.text);
-  ok(hl.length === 2 && hl[0].startsWith("WAS notes — Anthony Davis: Logged his 39th") && hl.some((t) => t.startsWith("IND notes: Siakam")) && hl.some((t) => /Siakam/.test(t)) && !hl.some((t) => /second player in NBA history to do it|Haliburton/.test(t)),
-    "storylines: history lines labelled by team (and player when the line doesn't name him), 2 a game, unnamed pronoun lines and an Out player's lines left out", JSON.stringify(hl));
+  // 0.208.10: up to 3 notes lines a game (CARD_CAP.kind; was 2)
+  ok(hl.length === 3 && hl[0].startsWith("WAS notes — Anthony Davis: Logged his 39th") && hl.some((t) => t.startsWith("IND notes: Siakam")) && hl.some((t) => /Siakam/.test(t)) && !hl.some((t) => /second player in NBA history to do it|Haliburton/.test(t)),
+    "storylines: history lines labelled by team (and player when the line doesn't name him), 3 a game (0.208.10), unnamed pronoun lines and an Out player's lines left out", JSON.stringify(hl));
 }
 
 // ---------- History lines: who, by box score, bio header and paragraph; injuries hide lines ----------
@@ -1675,7 +1676,8 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   ok(ch && ch.text === "Guard: 17 points a game, down 7 from 24 in 2025-26; his lowest since 2020-21 (14.3)", "career context: a big drop from last season, with the last season he was this low", ch && ch.text);
   const watch = { today: "2026-11-11", games: [{ id: "1", awayTri: "BOS", homeTri: "LAC" }], teams: [] };
   const lines = tonightStorylines({ watch, records: { today: "2026-11-11", context: c } })[0].lines.filter((l) => l.kind === "context");
-  ok(lines.length === 1 && /^Guard:/.test(lines[0].text) && c.some((x) => x.name === "Bench Guy"), "career context: at most one line a game, a regular's (10 minutes a game last season isn't storyline material; it stays on the page)", JSON.stringify(lines));
+  // 0.208.10: the one-a-game cap was mine; a card now holds up to 3 of a kind and 3 about one player
+  ok(lines.length === 2 && lines.every((l) => /^Guard:/.test(l.text)) && c.some((x) => x.name === "Bench Guy"), "career context: up to 3 a game (0.208.10), a regular's (10 minutes a game last season isn't storyline material; it stays on the page)", JSON.stringify(lines));
 }
 
 // ---------- Franchise history (NBA Guide team-by-team year-by-year pages) ----------
@@ -1831,8 +1833,8 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     impact: [h, { ...h, text: "two", score: 1 }, { ...h, text: "three", score: 0.5 }] };
   const st = tonightStorylines({ watch, injuries });
   const txt = st[0].lines.map((l) => l.text).join(" | ");
-  ok(!/Haliburton: 5 assists/.test(txt) && /Siakam: 9 points .* · questionable tonight/.test(txt) && st[0].lines.filter((l) => l.kind === "injury").length === 2,
-    "storylines: an Out player loses his other lines, a Questionable one is marked, at most 2 injury lines a game", txt);
+  ok(!/Haliburton: 5 assists/.test(txt) && /Siakam: 9 points .* · questionable tonight/.test(txt) && st[0].lines.filter((l) => l.kind === "injury").length === 3,
+    "storylines: an Out player loses his other lines, a Questionable one is marked, at most 3 injury lines a game (0.208.10; was 2)", txt);
   ok(tonightStorylines({ watch, injuries: { ...injuries, date: "2026-11-10" } })[0].lines.some((l) => /Haliburton: 5 assists/.test(l.text)), "storylines: an injury report for another night is ignored");
 }
 
@@ -2665,8 +2667,9 @@ await bridgeChecks(ok, root);
   const okc = W.find((w) => w.team === "OKC" && w.stat === "L"), nop = W.find((w) => w.team === "NOP" && w.stat === "pa135");
   ok(okc && /a loss tonight would be its first 3-game losing streak since 2023-24/.test(okc.text), "streak watch (0.65): a loss tonight would be OKC's first 3-game losing streak since 2023-24", JSON.stringify(W.map((w) => w.text)));
   ok(nop && /allowed 135\+ in 4 straight: one other team since 2016-17 \(DAL 2023-24\); none went 5/.test(nop.text), "streak watch (0.65): allowing 135+ four straight, with the one other team since 2016-17", nop?.text);
-  const st = tonightStorylines({ watch: { today: "2026-11-14", games: [{ id: "1", awayTri: "OKC", homeTri: "NOP" }], teams: [] }, trends: { teams: { OKC: { streak: { type: "L", n: 4 } } }, watch: W } });
-  const texts = st[0].lines.filter((l) => l.kind === "team").map((l) => l.text);
+  // 0.208.10: read from the game's candidates (its card now holds 3 team lines, and NOP's three outrank OKC's)
+  const { tonightCandidates: TC } = await import("../src/anticipate/tonight.js");
+  const texts = TC({ watch: { today: "2026-11-14", games: [{ id: "1", awayTri: "OKC", homeTri: "NOP" }], teams: [] }, trends: { teams: { OKC: { streak: { type: "L", n: 4 } } }, watch: W } }).all.filter((l) => l.kind === "team").map((l) => l.text);
   ok(texts.some((t) => /first 3-game losing streak/.test(t)) && !texts.some((t) => /^OKC: lost/.test(t)) && texts.some((t) => /^NOP has allowed 135\+/.test(t)), "streak watch (0.65): the storylines carry it in place of the bare 'lost N straight'", JSON.stringify(texts));
 }
 
@@ -3190,8 +3193,8 @@ await bridgeChecks(ok, root);
     "matchups, a player: his best average against any team, a streak still going against them, and this season's big game", JSON.stringify(p.map((i) => i.text)));
   const st = (await import("../src/anticipate/tonight.js")).tonightStorylines({ watch: { today: "2026-11-12", games: [{ id: "1", awayTri: "DET", homeTri: "WAS" }] },
     matchups: { today: "2026-11-12", games: [{ away: "DET", home: "WAS", items: [...t, ...p] }] } });
-  ok(st[0].lines.filter((l) => l.kind === "matchup").length === 2 && st[0].lines.every((l) => /^[^:]+: /.test(l.text)),
-    "matchups in tonight's storylines: at most two a game, tag first", JSON.stringify(st[0].lines.map((l) => l.text)));
+  ok(st[0].lines.filter((l) => l.kind === "matchup").length === 3 && st[0].lines.every((l) => /^[^:]+: /.test(l.text)),
+    "matchups in tonight's storylines: at most three a game (0.208.10; was two), tag first", JSON.stringify(st[0].lines.map((l) => l.text)));
 }
 
 // ---------- Outliers: a career high supersedes a season high (the user, 11/13) ----------
@@ -5272,7 +5275,8 @@ await bridgeChecks(ok, root);
   const crowd = { watch: { today: "2026-11-21", games: [{ awayTri: "BBB", homeTri: "AAA" }], teams: [] }, trends: { watch: Array.from({ length: 10 }, (_, i) => ({ team: "AAA", text: `AAA line ${i}`, score: 4.5 })) },
     elig: { today: "2026-11-21", lines: [{ ...LX }] }, maxLines: 8 };
   const SL = tonightStorylines(crowd)[0].lines;
-  ok(SL.length === 8 && SL.filter((l) => l.kind === "awards").length === 1 && SL.find((l) => l.kind === "awards").siteOnly === true && tonightStorylines({ ...crowd, elig: { today: "2026-11-20", lines: [LX] } })[0].lines.every((l) => l.kind !== "awards"),
+  // 0.208.10: ten lines of one kind fill 3 places now (CARD_CAP.kind), so the card is 4 long and the award line has its place
+  ok(SL.length === 4 && SL.filter((l) => l.kind === "awards").length === 1 && SL.find((l) => l.kind === "awards").siteOnly === true && tonightStorylines({ ...crowd, elig: { today: "2026-11-20", lines: [LX] } })[0].lines.every((l) => l.kind !== "awards"),
     "award eligibility (0.144.0): on a crowded night a game's best award-eligibility line keeps a place among its eight (as club and TV lines do), as a site-only line; a file from another day gives none", JSON.stringify(SL.map((l) => l.kind)));
   const tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), kal = fs.readFileSync(path.join(root, "scripts", "kalshi.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
   const pages = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html") && f !== "awards.html");
@@ -6968,7 +6972,7 @@ await bridgeChecks(ok, root);
   ok(!L.some((l) => /(?<![\d.])0\.0% 3PT \(clutch/.test(l.text)) && new Set(L.map((l) => `${l.id}|${l.dir}`)).size === L.length,
     "splits (0.185.0; 0.187.0: one a direction): a base 3-point rate from fewer than 10 attempts is not printed; one line a player a direction");
   const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?(?:, "[a-z]+")*\]\)/.test(tn) && /split: 1(?:, sit: 1)?(?:, checkpoint: 1)? \}/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
+  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?(?:, "[a-z]+")*\]\)/.test(tn) && /export const CARD_CAP = \{ kind: 3, player: 3 \};/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
     "splits (0.185.0): the build writes docs/data/splits.json and puts tonight's teams' lines in the briefing (one a game); the home page and the Streaks page show them");
 }
 
@@ -7854,6 +7858,20 @@ await bridgeChecks(ok, root);
         && h2.tag === "Streak over" && /ended on 11\/25 \(lost to SAC 101-103\)/.test(h2.hook.text)
         && /This season agrees: won its only game against the Mavericks/.test(d1.hook.text),
         "notes (0.208.6; Minnesota's 34 straight when holding teams to 105 or fewer, 7 straight against Dallas): a run over one kind of game is set against this season's games of that kind; a loss among them ends it, and with none this season's part agrees", JSON.stringify([h1.hook, h2.hook, d1.hook])); }
+    { const TN = await import("../src/anticipate/tonight.js"), BR = await import("../src/anticipate/briefing.js");
+      const g = { away: "ATL", home: "MIA" }, L0 = (o) => ({ team: "MIA", kind: "split", score: 4, text: "x", ...o });
+      const all = [L0({ player: "Giannis Antetokounmpo", kind: "history", text: "G1", score: 4.2 }), L0({ player: "Giannis Antetokounmpo", text: "G2", score: 4.1 }), L0({ player: "Giannis Antetokounmpo", kind: "sit", text: "G3", score: 4.0 }),
+        L0({ player: "Giannis Antetokounmpo", kind: "matchup", text: "G4", score: 3.9 }), L0({ player: "Giannis Antetokounmpo", kind: "feat", text: "G5", score: 3.8 }),
+        L0({ player: "Kyle Kuzma", kind: "luck", team: "ATL", text: "K1", score: 4.3 }), L0({ player: "Dyson Daniels", kind: "history", team: "ATL", text: "D1", score: 3.0 })];
+      const stars = { "Giannis Antetokounmpo": 1.0, "Kyle Kuzma": 0.35, "Dyson Daniels": 0.5 };
+      const card = TN.tonightStorylines({ candidates: { games: [g], all }, prep: { stars }, maxLines: 8 })[0].lines.map((l) => l.text);
+      const viaRank = TN.tonightStorylines({ candidates: { games: [g], all }, rankOf: (l) => (l.text === "D1" ? 99 : 0), maxLines: 8 })[0].lines.map((l) => l.text);
+      const crowd = [...Array.from({ length: 8 }, (_, k) => L0({ player: "Star " + k, kind: ["split", "sit", "shift", "streak", "history", "luck", "feat", "matchup"][k], text: "S" + k, score: 5 })),
+        L0({ kind: "injury", player: undefined, who: ["Josh Hart"], status: "Out", text: "Josh Hart OUT", score: 3 }), L0({ kind: "injury", player: undefined, who: ["Other Guy"], status: "Out", text: "Other Guy OUT", score: 2.9 })];
+      const withOut = TN.tonightStorylines({ candidates: { games: [g], all: crowd }, prep: { stars: Object.fromEntries(Array.from({ length: 8 }, (_, k) => ["Star " + k, 1])) }, maxLines: 8 })[0].lines.map((l) => l.text);
+      ok(withOut.length === 8 && withOut.includes("Josh Hart OUT") && !withOut.includes("Other Guy OUT"), "game cards (0.208.10): a team's best absence tonight keeps its place in a card full of stars' lines (Josh Hart, Knicks-Bulls 12/1); its other absences compete by rank", JSON.stringify(withOut));
+      ok(/^G/.test(card[0]) && card.filter((t) => /^G/.test(t)).length === 3 && card.indexOf("K1") > card.indexOf("G3") && card.includes("D1") && viaRank[0] === "D1" && typeof BR.lineRank === "function",
+        "game cards (0.208.10; the user, 12/1, \"Yes\" to ranking them like the home page): a card is ranked by the home page's formula (a star's line over a role player's with a higher detector score), at most 3 lines about one player, and the build's own rank when it passes one", JSON.stringify({ card, viaRank })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

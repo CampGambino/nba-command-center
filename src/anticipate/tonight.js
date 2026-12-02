@@ -40,6 +40,7 @@ import { weigh, squash } from "./weigh.js";
 import { cushion, needed } from "../situations/leaders.js";
 import { formRows } from "../situations/form.js";
 import { TEAMS } from "../teams.js";
+import { lineRank, promOf } from "./briefing.js";
 
 const SCOPE = { nba: "in NBA history", franchise: "in franchise history", career: "career", season: "this season" };
 const STREAK_WEIGHT = { pts10: 0.4, three: 0.4, pts20: 1.2, threes3: 1.5, reb10: 1.5, ast8: 1.8, dd: 1.8, pts25: 2, pts30: 3 };
@@ -959,19 +960,40 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   return { games, all };
 }
 
-// At most this many of a kind in one game's card.
-const PER_GAME = { awards: 2, feat: 2, broken: 1,  luck: 1, paradox: 1, scarce: 1, defpos: 1,  injury: 2, history: 2, context: 1, matchup: 2, tv: 2, rest: 2, form: 2, foul: 2, season: 2, span: 2, pstreak: 2, vsopp: 1, pace: 1, trade: 1, role: 1, lineup: 1, turn: 1, beaten: 1, month: 1, monthp: 1, rookie: 1, defense: 1, cup: 1, era: 1, fourth: 2, qtr: 1, clinch: 2, find: 1, split: 1, sit: 1, checkpoint: 1 };
+// 0.208.10 (the user, 12/1, "Yes" to ranking the game cards like the home page): a card is its game's best lines by the home
+// page's rank (briefing.js lineRank), at most CARD_CAP.kind of one kind and CARD_CAP.player about one player, so neither one
+// detector nor one star fills the card (ranked that way, Giannis Antetokounmpo had 6 of the 8 Hawks-Heat lines on 12/1, Luka
+// Dončić 6 of the Lakers-Grizzlies 8 on 11/29). The per-kind table this replaces (1 or 2 of each of 40 kinds) was mine.
+export const CARD_CAP = { kind: 3, player: 3 };
 const KEEP_KINDS = ["club", "tv", "awards", "title"];   // 0.208.3: a title race on the night its leaders meet (the user, 12/1: "i like the stat title race because they are playing each other tonight")
 export function tonightStorylines(args) {
   const maxLines = args.maxLines ?? MAX_LINES;
-  const { games, all } = tonightCandidates(args);
+  const { games, all } = args.candidates || tonightCandidates(args);   // 0.208.10: the build passes the briefing's own candidates
+  // the build passes the briefing's own rank (with each line's age, the votes, the news and the ledger); without it, the
+  // same formula from what is at hand (who the line is about, rare, the matchup edge)
+  const stars = args.prep?.stars || {};
+  const starOut = (l) => (l.kind === "injury" && /^(out|doubtful)$/i.test(l.status || "") ? Math.max(0, ...(l.who || []).map((nm) => stars[nm] ?? 0)) : 0);
+  const rankOf = args.rankOf || ((l) => lineRank(l, { prom: promOf(l, stars, starOut(l)) }));
+  const R = new Map(all.map((l) => [l, rankOf(l)]));
   return games.map((g) => {
-    const n = {};
-    const ranked = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => b.score - a.score)
-      .filter((l) => !PER_GAME[l.kind] || (n[l.kind] = (n[l.kind] || 0) + 1) <= PER_GAME[l.kind]);
+    const n = {}, np = {};
+    const ranked = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => R.get(b) - R.get(a))
+      .filter((l) => {
+        if ((n[l.kind] || 0) >= CARD_CAP.kind || (l.player && (np[l.player] || 0) >= CARD_CAP.player)) return false;
+        n[l.kind] = (n[l.kind] || 0) + 1; if (l.player) np[l.player] = (np[l.player] || 0) + 1;
+        return true;
+      });
     // The user asked for these on the Watch List: the best of each keeps a place even on a crowded night, taking the place
     // of the lowest line that isn't one of them (0.144.0: award eligibility, the user's countdown, joins club and TV).
     const lines = ranked.slice(0, maxLines);
+    // 0.208.10: each team's best absence line tonight keeps its place, as when the cards ranked by the detectors' scores (an
+    // injury line's own score put it near the top; the home page's rank, which weighs who it is about, put Josh Hart's "OUT …
+    // NYK 3-1 without him" 9th in the Knicks-Bulls card, the line 0.208.4 kept from being given up). Every absence kept
+    // made 18 absence lines on 12/1's eight cards (7 before), so one a team.
+    for (const a of [g.away, g.home].map((t) => ranked.find((l) => l.kind === "injury" && l.team === t)).filter((l) => l && !lines.includes(l))) {
+      let i = lines.length - 1; while (i >= 0 && (KEEP_KINDS.includes(lines[i].kind) || lines[i].kind === "injury")) i--;
+      if (i >= 0 && lines.length >= maxLines) lines[i] = a; else if (lines.length < maxLines) lines.push(a);
+    }
     for (const k of KEEP_KINDS) {
       const best = ranked.find((l) => l.kind === k);
       if (!best || lines.includes(best) || !lines.length) continue;
