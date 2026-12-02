@@ -798,6 +798,15 @@ for (const [tri, games] of Object.entries(perTeam)) {
         console.log(`concepts: ${Object.entries(sets).map(([k, L]) => `${L.length} ${k}`).join(", ")}`);
       } catch (e) { prep.errors.push(`concepts: ${e.message}`); }
       prep.lines.push(...sl.lines.filter((l) => l.kind !== "unique"));
+      // 0.208.16: a team's record in the month just ended against the same month of its past seasons (src/situations/monthrecords.js)
+      try {
+        const { monthRecordLines } = await import("../src/situations/monthrecords.js"), zlib = await import("node:zlib");
+        const older = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "nba-results-older.json.gz"))).toString("utf8"));
+        const recent = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8"));
+        const mr = monthRecordLines({ rows, older, recent, today });
+        prep.lines.push(...mr);
+        if (mr.length) console.log(`month records: ${mr.map((l) => `${l.team} ${l.w}-${l.l}`).join(", ")}`);
+      } catch (e) { prep.errors.push(`month records: ${e.message}`); }
       prep.lines.push(...stretchOddLines);   // 0.200.0: a player's 4th quarters or clutch time against his own rest of the game
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }

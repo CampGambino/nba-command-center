@@ -7897,6 +7897,17 @@ await bridgeChecks(ok, root);
       const star = BR.lineRank(cur, { prom: 1, age: 14 }), role = BR.lineRank(cur, { prom: 0.5, age: 14 }), full = 2.12 + BR.whoWeight(cur, 1) - 1;
       ok(Math.abs(star - (2.12 * 0.8 / 0.6 + BR.whoWeight(cur, 1) - 0.5)) < 1e-9 && star > full && Math.abs(role - (2.12 + BR.whoWeight(cur, 0.5) - 1)) < 1e-9 && BR.lineRank(fresh, { prom: 1, age: 0 }) === 5.4 + BR.whoWeight(fresh, 1) + 0.35,
         "absences (0.208.14; the user, 12/2: \"compromise on stars and meet in the middle\"): a star's long absence (0.9+, 3+ straight) is marked down half as much (score ×0.8 of ×0.6, age −0.5 not −1); a role player's keeps both; a fresh absence is untouched", JSON.stringify({ star, role, full })); }
+    { const MR = await import("../src/situations/monthrecords.js");
+      const G = (d, h, a, hs, as) => [d, h, a, hs, as];
+      const older = { columns: ["date", "home", "away", "homeScore", "awayScore"], games: [
+        ...Array.from({ length: 10 }, (_, i) => G(`1997-11-${String(i + 2).padStart(2, "0")}`, "ATL", "BOS", 100, i < 9 ? 90 : 110)),   // 9-1
+        ...Array.from({ length: 10 }, (_, i) => G(`1999-11-${String(i + 2).padStart(2, "0")}`, "ATL", "BOS", 100, 90)),                // 10-0, in 1999-00: left out
+        ...Array.from({ length: 10 }, (_, i) => G(`2005-11-${String(i + 2).padStart(2, "0")}`, "ATL", "BOS", 100, i < 6 ? 90 : 110)) ] };   // 6-4
+      const rows = Array.from({ length: 12 }, (_, i) => ({ d: `2026-11-${String(i + 2).padStart(2, "0")}`, h: "ATL", a: "BOS", hs: 100, as: i < 10 ? 90 : 110 }));   // ATL 10-2, BOS 2-10
+      const L = MR.monthRecordLines({ rows, older, recent: null, today: "2026-12-02" }), atl = L.find((l) => l.team === "ATL"), bos = L.find((l) => l.team === "BOS");
+      ok(atl?.text === "ATL went 10-2 in November: its best November since 1997-98 (9-1)" && bos?.text === "BOS went 2-10 in November: its worst November since 1997-98 (1-9)"
+        && !MR.monthRecordLines({ rows, older, recent: null, today: "2026-12-07" }).length,
+        "month records (0.208.16; the Screwball list's \"November against franchise records for a month\"): a month's record against the same month of past seasons since 1993-94 (1999-00 left out: incomplete); a line at .700/.300 when nothing as good or bad in 10+ seasons; only in a month's first 5 days", JSON.stringify(L.map((l) => l.text))); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");
