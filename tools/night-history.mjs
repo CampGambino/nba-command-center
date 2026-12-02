@@ -17,15 +17,15 @@ import { CUP_TITLE_DATES } from "../src/situations/results.js";
 import { AGE_FEATS, ageDays, isTeen } from "../src/records/nightfeats.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const DIR = arg("--dir", "/home/claude/work/full");
+const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older");   // 0.210.0: and NBA.com's 1976-77 to 1992-93
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
-const DOB = JSON.parse(fs.readFileSync("src/data/birthdates.json", "utf8")).dob;
+const DOB = { ...(OLDER ? JSON.parse(fs.readFileSync("src/data/older-ids.json", "utf8")).dob : {}), ...JSON.parse(fs.readFileSync("src/data/birthdates.json", "utf8")).dob };
 const KEEP = 40;   // youngest and oldest kept for each feat
 
 const seen = new Set(), mates = [], young = {}, old = {}, teen = {}, over35 = {}, teenHigh = { pts: [], reb: [], ast: [] };
 let n = 0, through = "";
 const NAME = {};
-for (const f of fs.readdirSync(DIR).filter((x) => /^f-(nba-)?[\d]+\.json$/.test(x)).sort()) {
+for (const f of fs.readdirSync(DIR).filter((x) => (OLDER ? /^f-(nba-|old-)?[\d]+\.json$/ : /^f-(nba-)?[\d]+\.json$/).test(x)).sort()) {
   let g; try { g = JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")); } catch { continue; }
   if (!g?.d || !countedGame(g, seen, CUP_TITLE_DATES)) continue;
   n++; if (g.d > through) through = g.d;
@@ -59,9 +59,9 @@ for (const f of fs.readdirSync(DIR).filter((x) => /^f-(nba-)?[\d]+\.json$/.test(
 // one entry a player (his youngest and his oldest game with the feat), the KEEP youngest and oldest players
 for (const k of Object.keys(young)) { young[k] = Object.values(young[k]).sort((a, b) => a[0] - b[0]).slice(0, KEEP); old[k] = Object.values(old[k]).sort((a, b) => b[0] - a[0]).slice(0, KEEP); }
 for (const k of Object.keys(teenHigh)) { teenHigh[k].sort((a, b) => b[0] - a[0]); teenHigh[k] = teenHigh[k].slice(0, KEEP); }
-const src = "ESPN box scores 1993-94 to 2025-26 (the archive, tools/odd-games/README.md); birthdates from src/data/birthdates.json; tools/night-history.mjs";
+const src = `${OLDER ? "NBA.com's game logs 1976-77 to 1992-93 (tools/older-archive.mjs) and " : ""}ESPN box scores 1993-94 to 2025-26 (the archive, tools/odd-games/README.md); birthdates from src/data/birthdates.json${OLDER ? " and src/data/older-ids.json" : ""}; tools/night-history.mjs`, from = OLDER ? "1976-77" : "1993-94";
 const pick = (ids) => Object.fromEntries([...new Set(ids)].filter((id) => NAME[id]).sort().map((id) => [id, NAME[id]]));
-fs.writeFileSync("src/data/teammates-history-2025-26.json", JSON.stringify({ through, source: src, games: mates, names: pick(mates.flatMap((m) => m[2].map((x) => x[0]))) }));
+fs.writeFileSync("src/data/teammates-history-2025-26.json", JSON.stringify({ from, through, source: src, games: mates, names: pick(mates.flatMap((m) => m[2].map((x) => x[0]))) }));
 const ageIds = [...Object.values(young).flat(), ...Object.values(old).flat()].map((x) => x[1]).concat(Object.keys(teen), Object.keys(over35), Object.values(teenHigh).flat().map((x) => x[1]));
-fs.writeFileSync("src/data/age-history-2025-26.json", JSON.stringify({ through, source: src, feats: AGE_FEATS.map((x) => x[0]), young, old, teen, over35, teenHigh, names: pick(ageIds) }));
+fs.writeFileSync("src/data/age-history-2025-26.json", JSON.stringify({ from, through, source: src, feats: AGE_FEATS.map((x) => x[0]), young, old, teen, over35, teenHigh, names: pick(ageIds) }));
 console.log(`${n} games through ${through}: ${mates.length} team games for teammates; ${Object.keys(teen).length} teenagers, ${Object.keys(over35).length} players at 35+`);

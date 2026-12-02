@@ -17,21 +17,28 @@
 //             (N = 3..30), kept when two of his per-game numbers reach the bars in PREFIX_BAR (so counts at those bars are whole)
 //   windows   { N: [[id, season, date of the last, pts, reb, ast, stl, blk, fg3m]] }: the same for any N games in a row he played
 //             (N = 5..20, within a season), at the higher WINDOW_BAR
+// 0.210.0: --older adds NBA.com's 1976-77 to 1992-93 games (f-old-*.json, tools/older-archive.mjs; ids, debuts and drafts in
+// src/data/older-ids.json); `from` says where the tables start. Steals and blocks count from 1983-84 (src/records/morefeats.js
+// STAT_FROM): the rookies' steal and block lists take debuts from then, and an older season's stretches carry its steals and
+// blocks as null. A 1976-77 debut is a rookie only if drafted in 1976: the ABA's players (David Thompson, drafted 1975) joined that season. ESPN's debut years count the ABA (Moses Malone, 1974).
 import fs from "node:fs";
 import path from "node:path";
 import { countedGame } from "./odd-games/counted.mjs";
 import { CUP_TITLE_DATES } from "../src/situations/results.js";
 import { OPEN_KINDS, CAREER_KINDS, PREFIX_BAR, WINDOW_BAR, STATS6 } from "../src/records/seasonfeats.js";
+import { STAT_FROM } from "../src/records/morefeats.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const DIR = arg("--dir", "/home/claude/work/full");
+const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1976 : 1993;
+const OLD = OLDER ? JSON.parse(fs.readFileSync("src/data/older-ids.json", "utf8")) : { debut: {}, drafted: {} };
+const whole = (k, s) => s >= Math.max(FIRST, STAT_FROM[k] ?? FIRST);   // a stat's season is on file whole
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
-const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 ? y : y - 1; };
+const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
 const tag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 
 const games = [], seen = new Set(), NAME = {};
-const DEBUT = JSON.parse(fs.readFileSync("src/data/birthdates.json", "utf8")).debut || {};
-for (const f of fs.readdirSync(DIR).filter((x) => /^f-(nba-)?\d+\.json$/.test(x))) {
+const DEBUT = { ...(OLD.debut || {}), ...(JSON.parse(fs.readFileSync("src/data/birthdates.json", "utf8")).debut || {}) };
+for (const f of fs.readdirSync(DIR).filter((x) => (OLDER ? /^f-(nba-|old-)?\d+\.json$/ : /^f-(nba-)?\d+\.json$/).test(x))) {
   let g; try { g = JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")); } catch { continue; }
   if (g?.d && countedGame(g, seen, CUP_TITLE_DATES)) games.push(g);
 }
@@ -69,10 +76,10 @@ for (const [id, gs] of Object.entries(P)) {
   if (Object.keys(c).length) careers[id] = c;
   // rookies: a player whose first archive season is his debut season (ESPN's debutYear; without one, a first season from
   // 1994-95, since a player first seen in 1993-94 may have played before it). Michael Jordan's 1994-95 is not a debut.
-  const deb = DEBUT[id];
-  if (deb != null ? deb === gs[0][0] : gs[0][0] >= 1994) {
+  const deb = DEBUT[id], dr = OLD.drafted?.[id], aba = gs[0][0] === 1976 && id.startsWith("n") && dr !== 1976;
+  if (!aba && (deb != null ? deb === gs[0][0] : gs[0][0] >= FIRST + 1)) {
     const tot = Object.fromEntries(STATS6.map((k) => [k, 0]));
-    gs.slice(0, 82).forEach((x, i) => { for (const k of STATS6) { tot[k] += x[3][k]; ((rookies[k] ??= [])[i] ??= []).push([tot[k], id, tag(gs[0][0])]); } });
+    gs.slice(0, 82).forEach((x, i) => { for (const k of STATS6) { if (!whole(k, gs[0][0])) continue; tot[k] += x[3][k] || 0; ((rookies[k] ??= [])[i] ??= []).push([tot[k], id, tag(gs[0][0])]); } });
   }
   // by season
   const bySeason = {};
@@ -81,9 +88,10 @@ for (const [id, gs] of Object.entries(P)) {
     for (const [k, test] of OPEN_KINDS) { let n = 0; while (n < sg.length && test(sg[n][3])) n++; if (n >= 3) push(opens, k, [n, id, tag(+s)]); }
     const cum = [];
     let t = Object.fromEntries(STATS6.map((k) => [k, 0]));
-    sg.forEach((x) => { t = Object.fromEntries(STATS6.map((k) => [k, t[k] + x[3][k]])); cum.push(t); });
+    sg.forEach((x) => { t = Object.fromEntries(STATS6.map((k) => [k, t[k] + (x[3][k] || 0)])); cum.push(t); });
+    const nul = (v) => STATS6.map((k, i) => (whole(k, +s) ? v[i] : null));   // a stat not whole that season: null
     const strong = (v, n, bar) => STATS6.filter((k) => v[k] / n >= bar[k]).length >= 2;
-    for (let n = 3; n <= Math.min(30, sg.length); n++) { const v = cum[n - 1]; if (strong(v, n, PREFIX_BAR)) push(prefix, n, [id, tag(+s), ...STATS6.map((k) => v[k])]); }
+    for (let n = 3; n <= Math.min(30, sg.length); n++) { const v = cum[n - 1]; if (strong(v, n, PREFIX_BAR)) push(prefix, n, [id, tag(+s), ...nul(STATS6.map((k) => v[k]))]); }
     for (let n = 5; n <= Math.min(20, sg.length); n++) {
       // a player's stretches in a season: only those no other stretch of his beats in all six numbers (a count of players
       // reaching given totals needs nothing more)
@@ -95,7 +103,7 @@ for (const [id, gs] of Object.entries(P)) {
         for (let i = keep.length - 1; i >= 0; i--) if (v.every((y, j) => y >= keep[i].v[j])) keep.splice(i, 1);
         keep.push({ v, d: sg[e][1] });
       }
-      for (const x of keep) push(windows, n, [id, tag(+s), x.d, ...x.v]);
+      for (const x of keep) push(windows, n, [id, tag(+s), x.d, ...nul(x.v)]);
     }
   }
 }
@@ -104,7 +112,7 @@ for (const k of Object.keys(opens)) opens[k] = opens[k].sort((a, b) => b[0] - a[
 // windows: one entry a player a season a length at most per distinct totals is still many; keep each player-season's best by
 // the sum of its per-stat shares, plus every window (they are needed for whole counts) — sizes are printed below
 const ids = new Set([...Object.keys(starts), ...Object.values(rookies).flat(2).map((x) => x[1]), ...Object.values(opens).flat().map((x) => x[1]), ...Object.keys(careers).filter((id) => Object.values(careers[id]).some((v) => v >= 3)), ...Object.values(prefix).flat().map((x) => x[0]), ...Object.values(windows).flat().map((x) => x[0])]);
-const out = { through, source: "ESPN box scores 1993-94 to 2025-26 (the archive, tools/odd-games/README.md); tools/season-history.mjs", stats: STATS6, starts, rookies, opens, venue, careers, prefix, windows, ids: Object.keys(P).sort(), names: Object.fromEntries([...ids].filter((id) => NAME[id]).sort().map((id) => [id, NAME[id]])) };
+const out = { from: tag(FIRST), through, source: OLDER ? "NBA.com's game logs 1976-77 to 1992-93 (tools/older-archive.mjs) and ESPN box scores 1993-94 to 2025-26; tools/season-history.mjs" : "ESPN box scores 1993-94 to 2025-26 (the archive, tools/odd-games/README.md); tools/season-history.mjs", stats: STATS6, starts, rookies, opens, venue, careers, prefix, windows, ids: Object.keys(P).sort(), names: Object.fromEntries([...ids].filter((id) => NAME[id]).sort().map((id) => [id, NAME[id]])) };
 const s = JSON.stringify(out);
 fs.writeFileSync("src/data/season-history-2025-26.json", s);
 const size = (o) => (JSON.stringify(o).length / 1e6).toFixed(2);

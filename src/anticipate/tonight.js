@@ -90,7 +90,7 @@ export const streakScore = (x) => { const s0 = x / 5; return s0 <= 4 ? s0 : 4 + 
  */
 export const BAR_SCORE = { at: 4.6, top: 6, fall: 1.5 };
 export const barScore = (length, bar) => { const r = length / bar; return r >= 1 ? BAR_SCORE.at + (BAR_SCORE.top - BAR_SCORE.at) * (1 - 1 / r) : BAR_SCORE.at * r ** BAR_SCORE.fall; };
-const seasonOfDay = (d) => { const y = +d.slice(0, 4), a = +d.slice(5, 7) >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+const seasonOfDay = (d) => { const y = +d.slice(0, 4), a = +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
 /**
  * 0.170.0: where a carried run goes back to. Every one said "going back to last season": Dončić's 221 straight with 10+
  * points began on 1/30/23, Tatum's 143 on 1/13/24, Lillard's made threes on 11/20/24 (he did not play in 2025-26).

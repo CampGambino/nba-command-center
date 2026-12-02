@@ -15,7 +15,7 @@
  */
 export const MONTH_REC = { minGames: 8, seasons: 10, high: 0.7, low: 0.3, days: 5, from: "1993-94", skip: ["1999-00"] };
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); const a = m >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); const a = m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
 
 /** -> Map "TEAM|season|MM" -> { w, l } from [date, home, away, hs, as] games */
 function tally(games, into = new Map()) {
@@ -34,7 +34,7 @@ function tally(games, into = new Map()) {
  * rows: this season's games ({ d, h, a, hs, as }); older, recent: the results files ({ columns, games });
  * today: "YYYY-MM-DD". -> [{ kind: "month", team, key, text, score, month, w, l }]
  */
-export function monthRecordLines({ rows, older = null, recent = null, today }) {
+export function monthRecordLines({ rows, older = null, recent = null, today, from = MONTH_REC.from }) {   // from: 0.210.0, "1976-77" with NBA.com's older results
   const day = +today.slice(8, 10), ym = today.slice(0, 7);
   if (day > MONTH_REC.days) return [];
   const target = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 2, 15)).toISOString().slice(0, 7);
@@ -55,7 +55,7 @@ export function monthRecordLines({ rows, older = null, recent = null, today }) {
     const p = pct(r), hi = p >= MONTH_REC.high, lo = p <= MONTH_REC.low;
     if (!hi && !lo) continue;
     const rowsPast = [...past].map(([kk, v]) => { const [t, s, m] = kk.split("|"); return { t, s, m, ...v }; })
-      .filter((x) => x.t === team && x.s < season && x.s >= MONTH_REC.from && !MONTH_REC.skip.includes(x.s) && x.w + x.l >= MONTH_REC.minGames);
+      .filter((x) => x.t === team && x.s < season && x.s >= from && !MONTH_REC.skip.includes(x.s) && x.w + x.l >= MONTH_REC.minGames);
     if (!rowsPast.length) continue;
     const same = rowsPast.filter((x) => x.m === mm).sort((a, b) => b.s.localeCompare(a.s));
     const beat = (x) => (hi ? pct(x) >= p : pct(x) <= p);
@@ -65,7 +65,7 @@ export function monthRecordLines({ rows, older = null, recent = null, today }) {
     const word = hi ? "best" : "worst";
     const allMonths = rowsPast.every((x) => (hi ? pct(x) < p : pct(x) > p));
     const tie = last && pct(last) === p;
-    const since = !last ? `its ${word} ${month} on file (since ${MONTH_REC.from}; 1999-00 not complete)`
+    const since = !last ? `its ${word} ${month} on file (since ${from}; 1999-00 not complete)`
       : tie ? `its ${word} ${month} since ${last.s}, when it also went ${say(last)}`
       : `its ${word} ${month} since ${last.s} (${say(last)})`;
     out.push({ kind: "month", team, key: `monthrec|${target}|${team}`, month: target, w: r.w, l: r.l,

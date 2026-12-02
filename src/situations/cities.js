@@ -16,7 +16,7 @@
  */
 const r1 = (x) => Math.round(x * 100) / 100;
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 ? `${y}-${String((y + 1) % 100).padStart(2, "0")}` : `${y - 1}-${String(y % 100).padStart(2, "0")}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? `${y}-${String((y + 1) % 100).padStart(2, "0")}` : `${y - 1}-${String(y % 100).padStart(2, "0")}`; };
 
 /** Maximal runs over a list of city keys: [{ start, end, n }]. */
 function runsOf(keys) {

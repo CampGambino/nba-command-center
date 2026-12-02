@@ -111,7 +111,7 @@ function placeOf(games, r, tri) {
 /** How many times a team's points run this long (scored or allowed, over or under t) happened in the last full seasons. */
 export function pastRuns(past, r, seasons = COLLIDE.pastSeasons) {
   if (!past?.games?.length || r.k !== "pts") return null;
-  const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 ? y : y - 1; };
+  const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
   const reg = past.games.filter((g) => g[5] === 2);
   const years = [...new Set(reg.map((g) => seasonOf(g[0])))].sort((a, b) => a - b).slice(-seasons);
   if (!years.length) return null;

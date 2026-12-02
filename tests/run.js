@@ -7992,6 +7992,20 @@ await bridgeChecks(ok, root);
         && nc[1] === "Three teams won after trailing by 15+ last night (DAL from 21 down, SAS from 20 down and ATL from 17 down): the most on one night this season",
         "more feats (0.209.0; the user's posts, 12/2: \"it's more of a concept\"): big games through a debut's first N; made-shot runs and tonight's tie; any three stats done 4 or fewer times; a season's count of a multi-stat game; teammates' count together; counts by an age; rank by position; how such starts ended; one night league-wide",
         JSON.stringify({ fn, runs, tr, sc, pr, ag, p1, p2, S: S["1999-00"], oc, nc })); }
+    // 0.210.0: box scores from 1976-77 (NBA.com's game logs); each line says its stats' first whole season; the 2020 bubble is 2019-20's
+    { const M = await import("../src/records/morefeats.js"), SW = await import("../src/situations/streakwatch.js");
+      const H76 = { from: "1976-77" };
+      const trios = Object.fromEntries(M.TRIOS.map((t) => { const c = t.map((k) => M.CAPS[k]); return [M.trioId(t), { h: [[c[0], c[1], 0, 9], [c[0], 0, c[2], 9], [0, c[1], c[2], 9]], top: [] }]; }));
+      const g = { d: "2026-11-21", gameId: "1", team: "SAS", opp: "NOP", min: 34, pts: 50, reb: 0, ast: 0, stl: 0, blk: 5, fg3m: 5, fgm: 0, ftm: 0, oreb: 0 };
+      const tr = M.rareTrioLines({ pg: { w: [g] }, names: { w: "W" }, hist: { ...H76, trios }, since: "2026-11-21" }).map((l) => l.text);
+      const S = M.seriesOf([["2020-08-18", "LAL", "POR", 100, 93, 3], ["2020-08-20", "LAL", "POR", 111, 88, 3], ["2020-08-22", "POR", "LAL", 108, 116, 3], ["2020-08-24", "POR", "LAL", 115, 135, 3]]);
+      const nm = (id) => id;
+      ok(M.sinceOf(H76, ["pts", "reb"]) === "1976-77" && M.sinceOf(H76, ["pts", "blk"]) === "1983-84" && M.sinceOf({}, ["blk"]) === "1993-94" && M.sinceOf(H76) === "1976-77"
+        && tr[0] === "W had 50 points, 5 threes and 5 blocks vs NOP: no one else has done that in a game since 1983-84"
+        && M.posClause([["mj", 30], ["kobe", 25], ["me", 20]], "me", 20, { mj: "G", kobe: "?", me: "G" }, nm) === "" && M.posClause([["mj", 30], ["x", 25], ["me", 20]], "me", 20, { mj: "G", x: "F", me: "G" }, nm) === "; only one guard has more (mj)"
+        && Object.keys(S).join() === "2019-20" && SW.seasonOf("2020-08-01") === "2019-20" && SW.seasonOf("2020-12-23") === "2020-21",
+        "older box scores (0.210.0): a line with steals or blocks says 1983-84, the rest 1976-77 (or 1993-94 for a table without the older games); no rank by position past a swingman (Kobe Bryant above James Harden); the 2020 bubble's games and playoffs are 2019-20's",
+        JSON.stringify({ tr, S: Object.keys(S) })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

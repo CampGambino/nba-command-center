@@ -2,6 +2,25 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.210.0 (2026-12-02): box scores back to the merger (1976-77), and the 2020 bubble put back in 2019-20
+
+The user, 12/2: "any way to get box scores from before 1993-94?"; told the source (NBA.com's stats site, a new use) and its downsides, "do it". Started with the merger forward (1976-77 to 1992-93), as offered. Only summary tables go in the repo; NBA.com's raw game logs stay in the workspace like the box-score archive.
+
+- **Data:** NBA.com's player and team game logs for 1976-77 to 1992-93 (new tools/fetch-older-logs.mjs; 51 requests with the playoffs). Checked (new tools/older-archive.mjs): every team-season's record matches the NBA Guide's (all 17 seasons); players' points, field goals and free throws add up to the team's in every kept game; 268 team-games of 1984-85 short a player were read again from NBA.com's box score, which adds up; 6 games of 16,605 are left out (five with no minutes on file, one that doesn't add up). Steals, blocks, offensive rebounds and turnovers are whole only from 1983-84 (NBA.com has them for 80-90% of earlier games); threes before 1979-80 are 0 (no three-point line).
+- **Players across the two sources** (new tools/older-ids.mjs, src/data/older-ids.json): 377 of the 378 players whose careers reach 1993-94 matched to their ESPN ids (365 by name and debut year, 12 by hand, each checked by team: Tyrone "Muggsy" Bogues, Fat Lever, Moses Malone's ABA debut …); Ronnie Grandison isn't in ESPN's archive. Birthdates for the 948 others (new tools/older-birthdates.mjs, NBA.com's player pages), and NBA.com's position for 2,975 of the archive's 3,082 players.
+- **Results:** new src/data/nba-results-1976-93.json.gz (tools/older-results.mjs): every regular-season and playoff game; each champion matches the Finals MVP's team. The month records and "what happened next" now start at 1976-77.
+- **Tables rebuilt with the older games** (`--older` on tools/season-history.mjs, night-history.mjs, morefeats-history.mjs): season feats (rookies, season-opening runs, home/road starts, career counts, stretches), teammates, ages, and 0.209.0's nine. NBA Live's tables (rare lines, odd lines, feat boards and runs) stay on 1993-94: their cards change only on the user's go.
+- **Each line says its own start:** 1976-77, or 1983-84 when it counts steals, blocks or offensive rebounds (src/records/morefeats.js `STAT_FROM`, `sinceOf`; a table without the older games still says 1993-94). Double-doubles and triple-doubles before 1983-84 count steals and blocks where NBA.com has them.
+- **Rookies before 1993-94:** NBA.com's debut year; in 1976-77, only players drafted in 1976 (the ABA's players, David Thompson among them, joined the NBA that season).
+- **Position:** a rank by position is said only where ESPN's labels (80%+ one way) and NBA.com's agree, for him and everyone above him. Kobe Bryant (ESPN mostly F, NBA.com "F-G") is a swingman, so 0.209.0's "Harden … only one guard has more" isn't said.
+- **The 2020 bubble** (July-October 2020) was counted as 2020-21 by nine date-to-season rules (any game in August or later went to the next season). Fixed in streakwatch.js, collide.js, monthrecords.js, cities.js, prep.js, tonight.js, morefeats.js, and the season and more-feats tables. What it had done: "what happened next" judged 2020-21's teams by the 2019-20 bubble's playoffs and left 2019-20's out (0.209.0's Lakers line missed their 2019-20 title start); Nikola Jokić's 20 straight double-doubles to open 2020-21 were cut by bubble games. Not fixed (they build NBA Live's or other tables): tools/feat-board-ours.mjs, build-feat-runs.mjs, onfile-history.mjs, outlier-tails.mjs, fetch-box-history.mjs, odd-games/*, backtest.
+
+**Checked against the posts:** "Darius Acuff Jr. … ten 25-point games in his first 20, tied with Michael Jordan and Bernard King for the most by a rookie since the merger" (ours: Jordan 10, King 10); Towns's double-double start (Walton 34, Jokić 20, Giannis 19); "Rookies with 500 points through 20 games" (Jordan 506 the most since 1976-77; Thompson's 522 is an ABA veteran's). A replay of 10/20-12/1 with old and new tables (145 lines); the 11/22 build replayed through the pipeline; a full build of 12/2; check-pages OK; lint clean.
+
+**Unproven:** a double-double or triple-double made with steals or blocks before 1983-84, in a game NBA.com has without them, isn't counted. Positions are two sources' labels, not a ruling.
+
+**Tests:** 1,497 pass (1 new).
+
 ## 0.209.0 (2026-12-02): nine concepts from the user's posts
 
 The user, 12/2, with fourteen old posts (ESPN Insights, NBC Sports California, MSG): "Maybe some of them can help ideate stats worth tracking if they aren't already … it doesn't need to be specific to that player, team, or stat. It's more of a concept"; then "all nine work" (claude/screenshot-ideas-2026-12-02.md). New src/records/morefeats.js; every line goes to "From last night" except the made-shot runs' "one more tonight", which goes to tonight's notes.

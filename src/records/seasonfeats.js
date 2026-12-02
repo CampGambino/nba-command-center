@@ -15,7 +15,7 @@
 //
 // Every count is of games a player played. Ranks and counts, not cuts, decide; a line repeats only when its number moves.
 import { ord, mdy, nick, poss } from "../text.js";
-import { posClause } from "./morefeats.js";
+import { posClause, sinceOf } from "./morefeats.js";
 
 export const STATS6 = ["pts", "reb", "ast", "stl", "blk", "fg3m"];
 const SAY6 = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes" };
@@ -100,14 +100,15 @@ export function rookieLines({ pg, names = {}, hist, rookies, since }) {
         const was = prevMine == null ? null : 1 + prevOthers.filter((x) => x[0] > prevMine).length;
         if (!(ROOKIE.rounds.has(n) || r === 1 || was == null || r < was)) continue;
         const top = others.sort((a, b) => b[0] - a[0])[0];
+        const own = sinceOf(hist, [k]) !== sinceOf(hist) ? ` (since ${sinceOf(hist, [k])})` : "";
         parts.push({ k, r, sc: (r === 1 ? 4.3 : r <= 3 ? 3.9 : r <= 5 ? 3.5 : 3.1) + (k === "pts" ? 0.2 : ["stl", "fg3m"].includes(k) ? -0.2 : 0),
-          text: `${fmt(mine)} ${SAY6[k]}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`}${r > 1 && top ? ` (most: ${nm(top[1])}, ${fmt(top[0])} in ${top[2]})` : top ? ` (next: ${nm(top[1])}, ${fmt(top[0])})` : ""}` });
+          text: `${fmt(mine)} ${SAY6[k]}${own}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`}${r > 1 && top ? ` (most: ${nm(top[1])}, ${fmt(top[0])} in ${top[2]})` : top ? ` (next: ${nm(top[1])}, ${fmt(top[0])})` : ""}` });
       }
     }
     if (!parts.length) continue;
     parts.sort((a, b) => b.sc - a.sc);
     out.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `rookie|${id}|${n}`, score: r2(parts[0].sc + Math.min(0.4, 0.15 * (parts.length - 1))),
-      text: `${names[id]} through his first ${n === 1 ? "career game" : `${n} career games`}, against every rookie since 1993-94: ${parts.slice(0, 3).map((p) => p.text).join("; ")}` });
+      text: `${names[id]} through his first ${n === 1 ? "career game" : `${n} career games`}, against every rookie since ${sinceOf(hist)}: ${parts.slice(0, 3).map((p) => p.text).join("; ")}` });
   }
   return out;
 }
@@ -129,7 +130,7 @@ export function openLines({ pg, names = {}, hist, since }) {
       if (r > 10 || !(tied.length || passed || r === 1)) continue;   // said when it ties or passes a run on the list
       const top = list[0];
       best.push({ k, r, sc: (r === 1 ? 4.3 : r <= 3 ? 3.9 : 3.4) + (["dd", "pts30", "td"].includes(k) ? 0.2 : 0),
-        text: `${name} has ${n} straight ${say} to open the season: ${tied.length ? "tied for " : ""}${r === 1 ? "the longest" : `the ${ord(r)}-longest`} start since 1993-94${tied.length ? ` (with ${listAnd(tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : r > 1 && top ? ` (longest: ${nm(top[1])}, ${top[0]} in ${top[2]})` : ""}` });
+        text: `${name} has ${n} straight ${say} to open the season: ${tied.length ? "tied for " : ""}${r === 1 ? "the longest" : `the ${ord(r)}-longest`} start since ${sinceOf(hist)}${tied.length ? ` (with ${listAnd(tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : r > 1 && top ? ` (longest: ${nm(top[1])}, ${top[0]} in ${top[2]})` : ""}` });
     }
     if (!best.length) continue;
     best.sort((a, b) => b.sc - a.sc);
@@ -159,9 +160,9 @@ export function venueLines({ rows, hist, since }) {
       const lastF = fr.sort((a, b) => b[1].localeCompare(a[1]))[0];
       const recText = `${w}-${l} ${where}`;
       const better = mine === n ? `${good ? "unbeaten" : "winless"} ${where} through ${n}` : `${good ? `${w}-${l} or better` : `${w}-${l} or worse`} ${where} through ${n} games`;
-      const fran = fr.length === 0 ? `the ${poss(t)} first since at least 1993-94` : `the ${poss(t)} first since ${lastF[1]}`;   // 0.204.0: was "a first for the Kings since 1993-94"
+      const fran = fr.length === 0 ? `the ${poss(t)} first since at least ${sinceOf(hist)}` : `the ${poss(t)} first since ${lastF[1]}`;   // 0.204.0: was "a first for the Kings since 1993-94"
       out.push({ kind: "unique", team: t, player: null, date: g.d, key: `venue|${t}|${home}|${g.d}`, score: r2((lg.length <= 3 ? 4.2 : lg.length <= 8 ? 3.8 : 3.4) + (fr.length === 0 ? 0.3 : 0) - (good ? 0 : 0.1)),
-        text: `The ${nick(t)} are ${recText}: ${fran}${lg.length ? `; ${lg.length} team${lg.length === 1 ? "" : "s"} since 1993-94 started ${better} (last: the ${nick(lg.sort((a, b) => b[1].localeCompare(a[1]))[0][0])}, ${lg[0][1]})` : `; no team since 1993-94 started ${better}`}` });
+        text: `The ${nick(t)} are ${recText}: ${fran}${lg.length ? `; ${lg.length} team${lg.length === 1 ? "" : "s"} since ${sinceOf(hist)} started ${better} (last: the ${nick(lg.sort((a, b) => b[1].localeCompare(a[1]))[0][0])}, ${lg[0][1]})` : `; no team since ${sinceOf(hist)} started ${better}`}` });
     }
   }
   return out;
@@ -191,14 +192,14 @@ export function careerLines({ pg, names = {}, hist, since }) {
       if (g?.d >= since && mine > was) {
         const passed = list.filter((x) => x[0] !== id && x[1] >= was && x[1] < mine).map((x) => nm(x[0])), tied = list.filter((x) => x[0] !== id && x[1] === mine).map((x) => nm(x[0]));
         if (passed.length || tied.length || r === 1) last.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `career|${id}|${k}`, score: r2((r <= 3 ? 4.1 : r <= 10 ? 3.7 : 3.3) + (k === "pts50" || k === "td" ? 0.2 : k === "dd" || k === "pts30" ? -0.3 : 0)),
-          text: `${names[id]}'s ${ord(mine)} ${say.replace(/s$/, "")} since 1993-94 ${tied.length ? `ties ${listAnd(tied.slice(0, 3))} for ${ord(r)}` : passed.length ? `passes ${listAnd(passed.slice(0, 3))} for ${r === 1 ? "the most" : ord(r)}` : "adds to the most"} on that list${posClause(list, id, mine, hist.pos, nm)}` });
+          text: `${names[id]}'s ${ord(mine)} ${say.replace(/s$/, "")} since ${sinceOf(hist)} ${tied.length ? `ties ${listAnd(tied.slice(0, 3))} for ${ord(r)}` : passed.length ? `passes ${listAnd(passed.slice(0, 3))} for ${r === 1 ? "the most" : ord(r)}` : "adds to the most"} on that list${posClause(list, id, mine, hist.pos, nm)}` });
       }
       // tonight: one more ties or passes someone in the top 25
       const ahead = list.filter((x) => x[0] !== id && x[1] > mine), next = ahead[ahead.length - 1];
       const season = gs.filter(played), rate = season.length ? season.filter((x) => CAREER_KINDS.find((c) => c[0] === k)[1](x)).length / season.length : 0;
       if (next && next[1] === mine + 1 && ["pts40", "pts50", "td", "p20r20"].includes(k) && rate >= CAREER.rate) {
         prep.push({ kind: "era", team: g?.team, player: names[id], key: `careernext|${id}|${k}`, score: r2(3.0 + (r <= 10 ? 0.4 : 0) + (k === "pts50" ? 0.3 : 0)),
-          text: `${names[id]} has ${mine} ${say} since 1993-94 (${ord(r)}); one more ties ${nm(next[0])} (${next[1]})` });
+          text: `${names[id]} has ${mine} ${say} since ${sinceOf(hist)} (${ord(r)}); one more ties ${nm(next[0])} (${next[1]})` });
       }
     }
   }
@@ -221,14 +222,14 @@ export function prefixLines({ pg, names = {}, hist, since }) {
     for (const c of COMBOS6) {
       const ks = c.map((i) => STATS6[i]), th = ks.map((k) => niceFloor(k, tot[k]));
       if (ks.some((k, i) => th[i] / n < PREFIX_BAR[k] || th[i] === 0)) continue;   // each stat at its bar (the archive is whole there)
-      const hit = pool.filter((x) => ks.every((k, i) => x[2 + STATS6.indexOf(k)] >= th[i]));
-      const cand = { ks, th, hit, score: hit.length - (ks.length === 3 ? 0.5 : 0) };
+      const from = sinceOf(hist, ks), hit = pool.filter((x) => x[1] >= from && ks.every((k, i) => x[2 + STATS6.indexOf(k)] >= th[i]));
+      const cand = { ks, th, hit, from, score: hit.length - (ks.length === 3 ? 0.5 : 0) };
       if (!best || cand.score < best.score) best = cand;
     }
     if (!best || best.hit.length > 5) continue;
     const others = best.hit.sort((a, b) => b[1].localeCompare(a[1])).slice(0, 3).map((x) => `${nm(x[0])} ${x[1]}`);
     out.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `prefix|${id}|${n}`, score: r2(best.hit.length === 0 ? 4.4 : best.hit.length <= 2 ? 4.0 : 3.6),
-      text: `${names[id]} has ${listAnd(best.ks.map((k) => `${fmt(tot[k])} ${SAY6[k]}`))} through his first ${n} games: ${best.hit.length === 0 ? `no one since 1993-94 had ${listAnd(best.th.map((v, i) => `${fmt(v)} ${SAY6[best.ks[i]]}`))} through ${n}` : `the ${ord(best.hit.length + 1)} player-season since 1993-94 with ${listAnd(best.th.map((v, i) => `${fmt(v)}+ ${SAY6[best.ks[i]]}`))} through ${n} (${others.join("; ")})`}` });
+      text: `${names[id]} has ${listAnd(best.ks.map((k) => `${fmt(tot[k])} ${SAY6[k]}`))} through his first ${n} games: ${best.hit.length === 0 ? `no one since ${best.from} had ${listAnd(best.th.map((v, i) => `${fmt(v)} ${SAY6[best.ks[i]]}`))} through ${n}` : `the ${ord(best.hit.length + 1)} player-season since ${best.from} with ${listAnd(best.th.map((v, i) => `${fmt(v)}+ ${SAY6[best.ks[i]]}`))} through ${n} (${others.join("; ")})`}` });
   }
   return out;
 }
@@ -254,13 +255,13 @@ export function runLines({ rows, pg, names = {}, hist, today }) {
       for (const c of COMBOS6) {
         const ks = c.map((i) => STATS6[i]), th = ks.map((k) => niceFloor(k, tot[k]));
         if (ks.some((k, i) => th[i] / n < WINDOW_BAR[k] || th[i] === 0)) continue;
-        const players = new Set(pool.filter((x) => ks.every((k, i) => x[3 + STATS6.indexOf(k)] >= th[i])).map((x) => x[0]));
-        const cand = { ks, th, players, score: players.size - (ks.length === 3 ? 0.5 : 0) };
+        const from = sinceOf(hist, ks), players = new Set(pool.filter((x) => x[1] >= from && ks.every((k, i) => x[3 + STATS6.indexOf(k)] >= th[i])).map((x) => x[0]));
+        const cand = { ks, th, players, from, score: players.size - (ks.length === 3 ? 0.5 : 0) };
         if (!best || cand.score < best.score) best = cand;
       }
       if (!best || best.players.size > 5) continue;
       out.push({ kind: "pstreak", team: t, player: names[id], key: `winrun|${id}`, score: r2(best.players.size === 0 ? 4.3 : best.players.size <= 2 ? 3.9 : 3.5),
-        text: `Over the ${poss(t)} ${ds.length} straight wins, ${names[id]} has ${listAnd(best.ks.map((k) => `${fmt(tot[k])} ${SAY6[k]}`))} in ${n} games: ${best.players.size === 0 ? `no player since 1993-94 had ${listAnd(best.th.map((v, i) => `${fmt(v)} ${SAY6[best.ks[i]]}`))} in any ${n} straight games he played` : `${best.players.size === 1 ? "one player" : `${best.players.size} players`} since 1993-94 had ${listAnd(best.th.map((v, i) => `${fmt(v)}+ ${SAY6[best.ks[i]]}`))} in ${n} straight games (${best.players.size > 3 ? "including " : ""}${listAnd([...best.players].slice(0, 3).map(nm))})`}` });
+        text: `Over the ${poss(t)} ${ds.length} straight wins, ${names[id]} has ${listAnd(best.ks.map((k) => `${fmt(tot[k])} ${SAY6[k]}`))} in ${n} games: ${best.players.size === 0 ? `no player since ${best.from} had ${listAnd(best.th.map((v, i) => `${fmt(v)} ${SAY6[best.ks[i]]}`))} in any ${n} straight games he played` : `${best.players.size === 1 ? "one player" : `${best.players.size} players`} since ${best.from} had ${listAnd(best.th.map((v, i) => `${fmt(v)}+ ${SAY6[best.ks[i]]}`))} in ${n} straight games (${best.players.size > 3 ? "including " : ""}${listAnd([...best.players].slice(0, 3).map(nm))})`}` });
     }
   }
   return out;

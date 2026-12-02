@@ -28,7 +28,17 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const played = (g) => g.min > 0 || g.cameo;
 const listAnd = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const tens = (l) => [l.pts, l.reb, l.ast, l.stl, l.blk].filter((x) => x >= 10).length;
-const seasonTag = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), a = m >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+const seasonTag = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), a = m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+
+/**
+ * 0.210.0: the box scores reach 1976-77 (NBA.com's game logs before the archive), but steals, blocks and offensive rebounds are
+ * whole only from 1983-84. A table says where it starts (`from`); a line says the later of that and its stats' first season.
+ * Threes before 1979-80 are 0 (no three-point line), so they start with the rest. A double-double or triple-double before
+ * 1983-84 counts steals and blocks only where NBA.com has them (most games): its window is the points' and rebounds'.
+ */
+export const STAT_FROM = { pts: 1976, reb: 1976, ast: 1976, fg3m: 1976, fgm: 1976, ftm: 1976, stl: 1983, blk: 1983, oreb: 1983 };
+export const yearTag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+export const sinceOf = (hist, stats = []) => { const base = +String(hist?.from || "1993-94").slice(0, 4); return yearTag(Math.max(base, ...stats.map((k) => STAT_FROM[k] ?? base))); };
 
 /**
  * A rank against a list kept to its top K: { r, tied, passed } or null when the list can't say (it is full and its last entry
@@ -47,10 +57,10 @@ const placeText = (r, tied, what = "most") => `${tied ? "tied for " : ""}${r ===
 
 // ---------- 1. big games through a player's first N career games ----------
 export const FIRSTN_KINDS = [
-  ["td", (l) => tens(l) >= 3, "triple-double", "triple-doubles"], ["pts40", (l) => l.pts >= 40, "40-point game", "40-point games"],
-  ["pts30", (l) => l.pts >= 30, "30-point game", "30-point games"], ["pts25", (l) => l.pts >= 25, "25-point game", "25-point games"],
-  ["dd", (l) => tens(l) >= 2, "double-double", "double-doubles"], ["pts20", (l) => l.pts >= 20, "20-point game", "20-point games"],
-  ["ast10", (l) => l.ast >= 10, "10-assist game", "10-assist games"], ["reb15", (l) => l.reb >= 15, "15-rebound game", "15-rebound games"],
+  ["td", (l) => tens(l) >= 3, "triple-double", "triple-doubles", ["pts", "reb", "ast"]], ["pts40", (l) => l.pts >= 40, "40-point game", "40-point games", ["pts"]],
+  ["pts30", (l) => l.pts >= 30, "30-point game", "30-point games", ["pts"]], ["pts25", (l) => l.pts >= 25, "25-point game", "25-point games", ["pts"]],
+  ["dd", (l) => tens(l) >= 2, "double-double", "double-doubles", ["pts", "reb", "ast"]], ["pts20", (l) => l.pts >= 20, "20-point game", "20-point games", ["pts"]],
+  ["ast10", (l) => l.ast >= 10, "10-assist game", "10-assist games", ["ast"]], ["reb15", (l) => l.reb >= 15, "15-rebound game", "15-rebound games", ["reb"]],
 ];
 export const FIRSTN = { keep: 15, min: 3, top: 3, topTied: 5, rounds: new Set([5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 82]) };
 /** hist.firstN: { kind: [for N = 1..82: [[count, id, season]] the FIRSTN.keep best] }. rookies: this season's debuts (ids). */
@@ -64,7 +74,7 @@ export function firstNLines({ pg, names = {}, hist, rookies = [], since }) {
     const gs = (pg[id] || []).filter(played), n = gs.length, g = gs[n - 1];
     if (!names[id] || !n || n > 82 || g.d < since) continue;
     let best = null;
-    for (const [k, test, one] of FIRSTN_KINDS) {
+    for (const [k, test, one, , st] of FIRSTN_KINDS) {
       if (!test(g)) continue;
       const mine = cnt[id][n - 1][k] || 0;
       if (mine < FIRSTN.min) continue;
@@ -81,7 +91,7 @@ export function firstNLines({ pg, names = {}, hist, rookies = [], since }) {
       const sc = (R.r === 1 ? 4.2 : R.r <= 3 ? 3.8 : 3.4) + (["td", "pts40", "pts30"].includes(k) ? 0.2 : k === "pts20" || k === "dd" ? -0.2 : 0);
       if (best && best.sc >= sc) continue;
       const with_ = R.tied.length ? ` (with ${listAnd(R.tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : R.r > 1 && R.top ? ` (most: ${nm(R.top[1])}, ${R.top[0]} in ${R.top[2]})` : "";
-      best = { sc, k, text: `${names[id]}'s ${ord(mine)} ${one} in his first ${n} career games: ${placeText(R.r, R.tied.length)} by a player in his first ${n} since 1993-94${with_}` };
+      best = { sc, k, text: `${names[id]}'s ${ord(mine)} ${one} in his first ${n} career games: ${placeText(R.r, R.tied.length)} by a player in his first ${n} since ${sinceOf(hist, st)}${with_}` };
     }
     if (best) out.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `firstn|${id}|${best.k}|${n}`, score: r2(best.sc), text: best.text });
   }
@@ -90,8 +100,8 @@ export function firstNLines({ pg, names = {}, hist, rookies = [], since }) {
 
 // ---------- 2. runs on more columns ----------
 export const RUN_KINDS = [
-  ["fgm15", (l) => l.fgm >= 15, "15+ made field goals"], ["fgm12", (l) => l.fgm >= 12, "12+ made field goals"], ["fgm10", (l) => l.fgm >= 10, "10+ made field goals"],
-  ["ftm12", (l) => l.ftm >= 12, "12+ made free throws"], ["ftm10", (l) => l.ftm >= 10, "10+ made free throws"], ["oreb5", (l) => l.oreb >= 5, "5+ offensive rebounds"],
+  ["fgm15", (l) => l.fgm >= 15, "15+ made field goals", ["fgm"]], ["fgm12", (l) => l.fgm >= 12, "12+ made field goals", ["fgm"]], ["fgm10", (l) => l.fgm >= 10, "10+ made field goals", ["fgm"]],
+  ["ftm12", (l) => l.ftm >= 12, "12+ made free throws", ["ftm"]], ["ftm10", (l) => l.ftm >= 10, "10+ made free throws", ["ftm"]], ["oreb5", (l) => l.oreb >= 5, "5+ offensive rebounds", ["oreb"]],
 ];
 export const MADE_RUN = { keep: 30, min: 3, top: 10 };
 /** hist.runs: { kind: [[games, id, season, last date]] } the MADE_RUN.keep longest in a season (one a player-season). -> { last, prep } */
@@ -109,8 +119,8 @@ export function madeRunLines({ pg, names = {}, hist, since }) {
     const gs = gs0.filter(played), g = gs[gs.length - 1];
     if (!names[id] || !g) continue;
     let bestLast = null, bestPrep = null;
-    for (const [k, , say] of RUN_KINDS) {
-      const n = cur[id][k].now;
+    for (const [k, , say, st] of RUN_KINDS) {
+      const n = cur[id][k].now, since = sinceOf(hist, st);
       if (n < MADE_RUN.min) continue;
       const S = seasonTag(g.d), others = [...(hist.runs[k] || []), ...Object.entries(cur).filter(([o, c]) => o !== id && c[k].best >= MADE_RUN.min).map(([o, c]) => [c[k].best, o, S])];
       if (!whole(hist.runs[k], MADE_RUN.keep, n)) continue;
@@ -119,13 +129,13 @@ export function madeRunLines({ pg, names = {}, hist, since }) {
       const sc = (R.r === 1 ? 4.2 : R.r <= 3 ? 3.8 : 3.4) + (k.startsWith("fgm") ? 0.2 : 0) + (k === "fgm15" || k === "ftm12" ? 0.2 : 0);
       if (g.d >= since && (R.r === 1 || R.tied.length || R.passed.length) && !(bestLast && bestLast.sc >= sc)) {
         const tail = R.tied.length ? ` (with ${listAnd(R.tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : R.r > 1 && R.top ? ` (longest: ${nm(R.top[1])}, ${R.top[0]} in ${R.top[2]})` : "";
-        bestLast = { sc, k, text: `${names[id]} has ${say} in ${n} straight games: ${placeText(R.r, R.tied.length, "longest")} run in a season since 1993-94${tail}` };
+        bestLast = { sc, k, text: `${names[id]} has ${say} in ${n} straight games: ${placeText(R.r, R.tied.length, "longest")} run in a season since ${since}${tail}` };
       }
       // tonight: one more ties or passes a run on the list
       const ahead = others.filter((x) => x[0] > n).sort((a, b) => a[0] - b[0])[0], at = others.filter((x) => x[0] === n + 1);
       if (ahead && ahead[0] === n + 1 && !(bestPrep && bestPrep.sc >= sc - 0.4)) {
         const R1 = whole(hist.runs[k], MADE_RUN.keep, n + 1) ? rankOf(others, n + 1, Infinity) : null;
-        if (R1) bestPrep = { sc: sc - 0.4, k, text: `${names[id]} has ${say} in ${n} straight games; one more tonight ties ${listAnd(at.slice(0, 2).map((x) => `${nm(x[1])} (${x[2]})`))} for ${R1.r === 1 ? "the longest" : `the ${ord(R1.r)}-longest`} run in a season since 1993-94` };
+        if (R1) bestPrep = { sc: sc - 0.4, k, text: `${names[id]} has ${say} in ${n} straight games; one more tonight ties ${listAnd(at.slice(0, 2).map((x) => `${nm(x[1])} (${x[2]})`))} for ${R1.r === 1 ? "the longest" : `the ${ord(R1.r)}-longest`} run in a season since ${since}` };
       }
     }
     if (bestLast) last.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `madeRun|${id}|${bestLast.k}`, score: r2(bestLast.sc), text: bestLast.text });
@@ -185,15 +195,16 @@ export function rareTrioLines({ pg, names = {}, hist, since }) {
     if (!best) continue;
     const named = [...(hist.trios[trioId(best.t)]?.top || []).filter((x) => x[0] >= best.c.q[0] && x[1] >= best.c.q[1] && x[2] >= best.c.q[2]).map((x) => [nm(x[3]), x[5]]), ...best.c.who]
       .sort((a, b) => b[1].localeCompare(a[1])).slice(0, 4).map(([w, d]) => `${w} ${mdy(d)}`);
-    const n = best.n;
+    const n = best.n, since = sinceOf(hist, best.t);   // the trio's window: its table counts games from then
     out.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `trio|${id}|${g.d}|${best.keys.join("-")}`, score: r2(n === 0 ? 4.4 : n === 1 ? 4.0 : 3.6),
-      text: `${names[id]} had ${phrase(best.keys, g)} vs ${g.opp}: ${n === 0 ? "no one else has done that in a game since 1993-94" : `the ${ord(n + 1)} such game since 1993-94${named.length === n ? ` (${named.join(", ")})` : ""}`}` });
+      text: `${names[id]} had ${phrase(best.keys, g)} vs ${g.opp}: ${n === 0 ? `no one else has done that in a game since ${since}` : `the ${ord(n + 1)} such game since ${since}${named.length === n ? ` (${named.join(", ")})` : ""}`}` });
   }
   return out;
 }
 
 // ---------- 4. one season's count of a multi-stat game ----------
-const ge = (m) => (l) => Object.entries(m).every(([k, v]) => (l[k] || 0) >= v);
+const ge = (m) => Object.assign((l) => Object.entries(m).every(([k, v]) => (l[k] || 0) >= v), { stats: Object.keys(m) });
+export const statsOf = (test) => test.stats || ["pts", "reb", "ast"];   // a triple-double: the window of points and rebounds
 export const SEASON_COMBOS = [
   ["p40r10b5", ge({ pts: 40, reb: 10, blk: 5 }), "40 points, 10 rebounds and 5 blocks"], ["p30r10b5", ge({ pts: 30, reb: 10, blk: 5 }), "30 points, 10 rebounds and 5 blocks"],
   ["p40r10", ge({ pts: 40, reb: 10 }), "40 points and 10 rebounds"], ["p40a10", ge({ pts: 40, ast: 10 }), "40 points and 10 assists"],
@@ -226,7 +237,7 @@ export function seasonComboLines({ pg, names = {}, hist, since }) {
       const sc = (R.r === 1 ? 4.2 : R.r <= 3 ? 3.8 : 3.4) + (k.startsWith("p40") || k === "p30td" || k === "p30r10b5" ? 0.2 : 0);
       if (best && best.sc >= sc) continue;
       const tail = R.tied.length ? ` (with ${listAnd(R.tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : R.r > 1 && R.top ? ` (most: ${nm(R.top[1])}, ${R.top[0]} in ${R.top[2]})` : R.passed.length ? ` (passing ${listAnd(R.passed.slice(0, 2).map((x) => `${nm(x[1])}'s ${x[0]} in ${x[2]}`))})` : "";
-      best = { sc, k, text: `${names[id]}'s ${ord(mine)} game this season with ${say}: ${placeText(R.r, R.tied.length)} in a season since 1993-94${tail}` };
+      best = { sc, k, text: `${names[id]}'s ${ord(mine)} game this season with ${say}: ${placeText(R.r, R.tied.length)} in a season since ${sinceOf(hist, statsOf(test))}${tail}` };
     }
     if (best) out.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `seasoncombo|${id}|${best.k}`, score: r2(best.sc), text: best.text });
   }
@@ -274,7 +285,7 @@ export function pairLines({ pg, names = {}, hist, since }) {
         const two = (p) => p.split("|").map(nm).join(" and ");
         const tail = R.tied.length ? ` (with ${listAnd(R.tied.slice(0, 2).map((x) => two(x[1])))})` : R.r > 1 && R.top ? ` (most: ${two(R.top[1])}, ${R.top[0]})` : "";
         const [a, b] = [ids[i], ids[j]].sort((x, y) => (G.ls.find((z) => z[0] === y)[1].pts - G.ls.find((z) => z[0] === x)[1].pts));
-        best = { sc, k, pk, text: `${names[a]} and ${names[b]} had ${say} vs ${G.opp}, the ${ord(mine)} time together: ${placeText(R.r, R.tied.length)} by two teammates since 1993-94${tail}` };
+        best = { sc, k, pk, text: `${names[a]} and ${names[b]} had ${say} vs ${G.opp}, the ${ord(mine)} time together: ${placeText(R.r, R.tied.length)} by two teammates since ${sinceOf(hist, statsOf(t))}${tail}` };
       }
     }
     if (best) out.push({ kind: "unique", team: G.team, date: G.d, key: `pair|${best.pk}|${best.k}`, score: r2(best.sc), text: best.text });
@@ -323,7 +334,7 @@ export function ageCutLines({ pg, dob, names = {}, hist, since }) {
       const sc = (R.r === 1 ? 4.1 : R.r <= 3 ? 3.7 : 3.3) + (k === "pts50" || k === "td" ? 0.3 : k === "pts30" ? -0.4 : 0);
       if (best && best.sc >= sc) continue;
       const tail = R.tied.length ? ` (with ${listAnd(R.tied.slice(0, 3).map((x) => nm(x[1])))})` : R.r > 1 && R.top ? ` (most: ${nm(R.top[1])}, ${R.top[0]})` : "";
-      best = { sc, k, text: `${names[id]}'s ${ord(mine)} ${one} at ${age} or younger: ${placeText(R.r, R.tied.length)} by anyone ${age} or younger since 1993-94${tail}` };
+      best = { sc, k, text: `${names[id]}'s ${ord(mine)} ${one} at ${age} or younger: ${placeText(R.r, R.tied.length)} by anyone ${age} or younger since ${sinceOf(hist, ["pts", "reb", "ast"])}${tail}` };
     }
     if (best) out.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `agecut|${id}|${best.k}|${age}`, score: r2(best.sc), text: best.text });
   }
@@ -335,11 +346,13 @@ const POS_WORD = { G: ["guard", "guards"], F: ["forward", "forwards"], C: ["cent
 /**
  * For careerLines (src/records/seasonfeats.js): the clause after "on that list" when his rank among players of his position (the
  * archive's most common ESPN position label, src/data/morefeats-history: pos) is better than his rank overall and in the top 5.
- * list: [[id, count]] best first (everyone); pos: { id: "G" | "F" | "C" }.
+ * list: [[id, count]] best first (everyone); pos: { id: "G" | "F" | "C" | "?" }: nothing is said when he, or anyone above him,
+ * has no clear position (0.210.0: Kobe Bryant, ESPN mostly a forward, NBA.com "F-G", above James Harden).
  */
 export function posClause(list, id, mine, pos, nm) {
   const p = pos?.[id];
-  if (!p) return "";
+  if (!p || p === "?") return "";
+  if (list.some((x) => x[0] !== id && x[1] > mine && (!pos[x[0]] || pos[x[0]] === "?"))) return "";   // a swingman above him: not said
   const same = list.filter((x) => x[0] !== id && pos[x[0]] === p && x[1] > mine);
   const all = list.filter((x) => x[0] !== id && x[1] > mine);
   if (same.length >= all.length || same.length > 4) return "";
@@ -374,7 +387,7 @@ export const OUTCOME = { minGames: 10, maxGames: 60, high: 0.75, low: 0.25, maxM
  * season on file; skip: seasons whose playoffs aren't whole (src/data/nba-playoffs-older.json.gz incomplete: 2000-01). A team that played last night with a record of .750 or better (.250 or worse) after 10-60 games: the
  * team-seasons since 1993-94 at least that good (bad) through as many games, and how their seasons ended.
  */
-export function outcomeLines({ rows, older = null, recent = null, playoffs = {}, skip = [], since }) {
+export function outcomeLines({ rows, older = null, recent = null, playoffs = {}, skip = [], since, from = OUTCOME.from }) {
   const left = [...new Set([...OUTCOME.skip, ...skip])].sort(), aside = left.length ? ` (${listAnd(left)} aside)` : "";
   const pick = (f, typeCol) => {
     if (!f?.games) return [];
@@ -385,7 +398,7 @@ export function outcomeLines({ rows, older = null, recent = null, playoffs = {},
   for (const [d, h, a, hs, as] of [...pick(older), ...pick(recent, true)].sort((x, y) => x[0].localeCompare(y[0]))) {
     if (hs == null || as == null || hs === as) continue;
     const s = seasonTag(d);
-    if (s < OUTCOME.from || left.includes(s)) continue;
+    if (s < from || left.includes(s)) continue;
     for (const [t, w] of [[h, hs > as], [a, as > hs]]) { const L = (seq[`${t}|${s}`] ??= []); L.push((L.length ? L[L.length - 1] : 0) + (w ? 1 : 0)); }
   }
   const now = {};
@@ -417,7 +430,7 @@ export function outcomeLines({ rows, older = null, recent = null, playoffs = {},
         : `; the ${poss(team)} own ${own.length} (${own.map((m) => m.s).join(", ")}): ${c((m) => m.t === team && m.made) === 0 ? "none made the playoffs" : `${c((m) => m.t === team && m.made)} made the playoffs`}`;
     const sc = (match.length <= 10 ? 3.8 : match.length <= 20 ? 3.5 : 3.2) + (own.length >= 2 ? 0.3 : 0);
     out.push({ kind: "team", team, date: last.d, key: `outcome|${team}|${rec}`, score: r2(sc),
-      text: `${team} is ${rec}: since 1993-94${aside}, ${match.length} ${match.length === 1 ? "team was" : "teams were"} ${rec} ${orWord} through ${n} games; ${league}${ownText}` });
+      text: `${team} is ${rec}: since ${from}${aside}, ${match.length} ${match.length === 1 ? "team was" : "teams were"} ${rec} ${orWord} through ${n} games; ${league}${ownText}` });
   }
   return out;
 }
@@ -425,10 +438,10 @@ export function outcomeLines({ rows, older = null, recent = null, playoffs = {},
 // ---------- 9. one night, league-wide ----------
 // [column in hist.nights, test on a player line, what a count says, the least worth a line]
 export const NIGHT_KINDS = [
-  ["p50", (l) => l.pts >= 50, (n) => `${n} players scored 50+`, 2], ["p40", (l) => l.pts >= 40, (n) => `${n} players scored 40+`, 3],
-  ["td", (l) => tens(l) >= 3, (n) => `${n} players had triple-doubles`, 4], ["r20", (l) => l.reb >= 20, (n) => `${n} players had 20+ rebounds`, 3],
-  ["a15", (l) => l.ast >= 15, (n) => `${n} players had 15+ assists`, 3], ["t8", (l) => l.fg3m >= 8, (n) => `${n} players made 8+ threes`, 3],
-  ["p30", (l) => l.pts >= 30, (n) => `${n} players scored 30+`, 10],
+  ["p50", (l) => l.pts >= 50, (n) => `${n} players scored 50+`, 2, ["pts"]], ["p40", (l) => l.pts >= 40, (n) => `${n} players scored 40+`, 3, ["pts"]],
+  ["td", (l) => tens(l) >= 3, (n) => `${n} players had triple-doubles`, 4, ["pts", "reb", "ast"]], ["r20", (l) => l.reb >= 20, (n) => `${n} players had 20+ rebounds`, 3, ["reb"]],
+  ["a15", (l) => l.ast >= 15, (n) => `${n} players had 15+ assists`, 3, ["ast"]], ["t8", (l) => l.fg3m >= 8, (n) => `${n} players made 8+ threes`, 3, ["fg3m"]],
+  ["p30", (l) => l.pts >= 30, (n) => `${n} players scored 30+`, 10, ["pts"]],
 ];
 export const NIGHT_COLS = ["games", ...NIGHT_KINDS.map((k) => k[0])];
 export const NIGHT = { top: 3, comeback: 15, comebackMin: 3 };
@@ -446,7 +459,7 @@ export function nightCountLines({ pg, hist, names = {}, leads = null, since }) {
   const L = nights[since];
   if (L && hist?.nights) {
     let best = null;
-    for (const [k, , say, min] of NIGHT_KINDS) {
+    for (const [k, , say, min, st] of NIGHT_KINDS) {
       const n = (L.who[k] || []).length;
       if (n < min) continue;
       const ci = NIGHT_COLS.indexOf(k), others = [...Object.entries(hist.nights).map(([d, r]) => [r[ci] || 0, d]), ...Object.entries(nights).filter(([d]) => d !== since).map(([d, N]) => [(N.who[k] || []).length, d])];
@@ -456,7 +469,7 @@ export function nightCountLines({ pg, hist, names = {}, leads = null, since }) {
       if (best && best.sc >= sc) continue;
       const when = R.tied.sort((a, b) => b[1].localeCompare(a[1])).slice(0, 3).map((x) => mdy(x[1]));
       const who = L.who[k].sort((a, b) => b[1].pts - a[1].pts).slice(0, 6).map(([w]) => w);
-      best = { sc, k, text: `${cap1(say(nWord(n)))} last night (${listAnd(who)}${n > 6 ? ", …" : ""}): ${placeText(R.r, R.tied.length)} on one night since 1993-94${when.length ? ` (also ${listAnd(when)}${R.tied.length > 3 ? ", …" : ""})` : ""}` };
+      best = { sc, k, text: `${cap1(say(nWord(n)))} last night (${listAnd(who)}${n > 6 ? ", …" : ""}): ${placeText(R.r, R.tied.length)} on one night since ${sinceOf(hist, st)}${when.length ? ` (also ${listAnd(when)}${R.tied.length > 3 ? ", …" : ""})` : ""}` };
     }
     if (best) out.push({ kind: "count", team: null, date: since, key: `night|${best.k}|${since}`, score: r2(best.sc), text: best.text });
   }

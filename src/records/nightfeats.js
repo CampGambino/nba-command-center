@@ -12,6 +12,7 @@
 // Every line counts only games a player played (minutes, or the few seconds the store marks). Nothing here is cut for being
 // small; the score says how much it matters (the user: "rank and grade instead of cutting").
 import { ord, md, mdy, nick, poss } from "../text.js";
+import { sinceOf } from "./morefeats.js";
 
 const r2 = (x) => Math.round(x * 100) / 100;
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -188,7 +189,7 @@ export function mateLines({ rows, hist, names = {}, since }) {
       const f = feats[0], n = f.who.length, lastF = f.fr.sort((a, b) => b[0].localeCompare(a[0]))[0];
       const list = f.who.map(([id, p]) => `${nm(id)} (${p})`), who = n === 2 ? list.join(" and ") : `${list.slice(0, -1).join(", ")} and ${list[n - 1]}`;
       const group = { 2: "teammates", 3: "three teammates", 4: "four teammates" }[n];
-      const league = f.nL === 0 ? `a first for any team since 1993-94` : `the ${ord(f.nL + 1)} time since 1993-94 any team has had ${group} score ${f.lvl}`;
+      const league = f.nL === 0 ? `a first for any team since ${sinceOf(hist)}` : `the ${ord(f.nL + 1)} time since ${sinceOf(hist)} any team has had ${group} score ${f.lvl}`;
       const fran = f.fr.length === 0 ? `the ${poss(T)} first` : `the ${poss(T)} ${ord(f.fr.length + 1)}; last: ${lastF[2].slice(0, n).map((y) => nm(y[0])).join(n === 2 ? " and " : ", ")}, ${mdy(lastF[0])}`;
       const sc = (f.nL <= 5 ? 4.6 : f.nL <= 20 ? 4.2 : f.nL <= 60 ? 3.8 : f.nL <= 150 ? 3.4 : f.nL <= 400 ? 3.0 : 2.7) + (f.fr.length === 0 ? 0.2 : 0);
       out.push({ kind: "unique", team: T, player: null, date: g.d, key: `mates|${T}|${g.d}`, score: r2(sc),
@@ -245,7 +246,7 @@ export function ageLines({ pg, dob, hist, names = {}, since }) {
         // youngest: his first one, against every player's first
         if (first) {
           const r = rankBy(age, ys, (x) => x[0] < age);
-          if (r <= 10) { const top = [...ys].sort((a, c) => a[0] - c[0])[0]; parts.push({ sc: r <= 3 ? 4.4 : 3.8, text: `${placeWord(r, "youngest")} player with ${FEAT_SAY[k][0]} since 1993-94${r > 1 && top ? ` (the youngest: ${nm(top[1])}, ${ageText(dob[top[1]] || b, top[2])})` : ""}` }); fams.add(FAMILY[k]); }
+          if (r <= 10) { const top = [...ys].sort((a, c) => a[0] - c[0])[0]; parts.push({ sc: r <= 3 ? 4.4 : 3.8, text: `${placeWord(r, "youngest")} player with ${FEAT_SAY[k][0]} since ${sinceOf(hist)}${r > 1 && top ? ` (the youngest: ${nm(top[1])}, ${ageText(dob[top[1]] || b, top[2])})` : ""}` }); fams.add(FAMILY[k]); }
         }
         // oldest: against every player's oldest
         // oldest: against every player's oldest, said when the game moves him up (LeBron's 20-point games at 41 aren't a
@@ -253,7 +254,7 @@ export function ageLines({ pg, dob, hist, names = {}, since }) {
         if (!fams.has(FAMILY[k]) && age >= 33 * 365.25) {
           const others = os.filter((x) => x[1] !== id), r = rankBy(age, others, (x) => x[0] > age), prev = T.old[k][id]?.[0];
           const was = prev == null ? null : rankBy(prev, others, (x) => x[0] > prev);
-          if (r <= 10 && (was == null || r < was || (r === 1 && RARE.has(k)))) { const top = [...os].filter((x) => x[1] !== id).sort((a, c) => c[0] - a[0])[0]; parts.push({ sc: r <= 3 ? 4.4 : 3.8, text: `${placeWord(r, "oldest")} player with ${FEAT_SAY[k][0]} since 1993-94${r > 1 && top ? ` (the oldest: ${nm(top[1])}, ${ageText(dob[top[1]] || b, top[2])})` : was === 1 && prev != null ? ` (he already was, at ${ageText(b, T.old[k][id][2])})` : ""}` }); fams.add(FAMILY[k]); }
+          if (r <= 10 && (was == null || r < was || (r === 1 && RARE.has(k)))) { const top = [...os].filter((x) => x[1] !== id).sort((a, c) => c[0] - a[0])[0]; parts.push({ sc: r <= 3 ? 4.4 : 3.8, text: `${placeWord(r, "oldest")} player with ${FEAT_SAY[k][0]} since ${sinceOf(hist)}${r > 1 && top ? ` (the oldest: ${nm(top[1])}, ${ageText(dob[top[1]] || b, top[2])})` : was === 1 && prev != null ? ` (he already was, at ${ageText(b, T.old[k][id][2])})` : ""}` }); fams.add(FAMILY[k]); }
         }
         // a teenager's count, and a 35-and-over count
         for (const [on, tab, when] of [[teen, T.teen, "as a teenager"], [vet, T.over35, "since turning 35"]]) {
@@ -264,7 +265,7 @@ export function ageLines({ pg, dob, hist, names = {}, since }) {
           const passed = others.some((x) => x[1] === n - 1);
           if (n >= 2 && r <= 5 && (tied || passed || (r === 1 && RARE.has(k)))) {
             const withWho = tied ? ` (with ${others.filter((x) => x[1] === n).map((x) => nm(x[0])).join(", ")})` : r > 1 && lead ? ` (${nm(lead[0])} has ${lead[1]})` : lead ? ` (next: ${nm(lead[0])}, ${lead[1]})` : "";
-            parts.push({ sc: r === 1 ? 4.1 : 3.5, text: `his ${ord(n)} ${FEAT_SAY[k][1]} ${when}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`} since 1993-94${withWho}` }); fams.add(FAMILY[k]);
+            parts.push({ sc: r === 1 ? 4.1 : 3.5, text: `his ${ord(n)} ${FEAT_SAY[k][1]} ${when}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`} since ${sinceOf(hist)}${withWho}` }); fams.add(FAMILY[k]);
           }
         }
       }
@@ -272,12 +273,12 @@ export function ageLines({ pg, dob, hist, names = {}, since }) {
       if (teen) for (const k of ["pts", "reb", "ast"]) {
         if ( !((g[k] || 0) >= { pts: 25, reb: 12, ast: 8 }[k])) continue;
         const v = g[k], r = rankBy(v, T.teenHigh[k], (x) => x[0] > v), tied = T.teenHigh[k].some((x) => x[0] === v && x[1] !== id);
-        if (r <= 10) { const top = [...T.teenHigh[k]].sort((a, c) => c[0] - a[0])[0]; parts.push({ sc: r === 1 ? 4.4 : r <= 3 ? 3.9 : 3.4, text: `${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`} ${{ pts: "points", reb: "rebounds", ast: "assists" }[k]} by a teenager in a game since 1993-94${r > 1 && top ? (top[1] === id ? ` (his own ${top[0]} is the most)` : ` (most: ${nm(top[1])}, ${top[0]})`) : tied ? ` (with ${[...new Set(T.teenHigh[k].filter((x) => x[0] === v && x[1] !== id).map((x) => nm(x[1])))].join(", ")})` : ""}` }); }
+        if (r <= 10) { const top = [...T.teenHigh[k]].sort((a, c) => c[0] - a[0])[0]; parts.push({ sc: r === 1 ? 4.4 : r <= 3 ? 3.9 : 3.4, text: `${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`} ${{ pts: "points", reb: "rebounds", ast: "assists" }[k]} by a teenager in a game since ${sinceOf(hist)}${r > 1 && top ? (top[1] === id ? ` (his own ${top[0]} is the most)` : ` (most: ${nm(top[1])}, ${top[0]})`) : tied ? ` (with ${[...new Set(T.teenHigh[k].filter((x) => x[0] === v && x[1] !== id).map((x) => nm(x[1])))].join(", ")})` : ""}` }); }
       }
       // his points as a teenager passing someone's on the list
       if (teen && T.teen[id]) {
         const was = T.teen[id].pts, now = was + (g.pts || 0), passed = Object.entries(T.teen).filter(([x, r]) => x !== id && r.pts >= was && r.pts < now).sort((a, c) => c[1].pts - a[1].pts)[0];
-        if (passed) { const r = 1 + Object.entries(T.teen).filter(([x, q]) => x !== id && q.pts >= now).length; if (r <= 10) parts.push({ sc: r <= 3 ? 4.2 : 3.6, text: `${now.toLocaleString("en-US")} points as a teenager, past ${nm(passed[0])} (${passed[1].pts.toLocaleString("en-US")}) for ${r === 1 ? "the most" : `the ${ord(r)}-most`} since 1993-94` }); }
+        if (passed) { const r = 1 + Object.entries(T.teen).filter(([x, q]) => x !== id && q.pts >= now).length; if (r <= 10) parts.push({ sc: r <= 3 ? 4.2 : 3.6, text: `${now.toLocaleString("en-US")} points as a teenager, past ${nm(passed[0])} (${passed[1].pts.toLocaleString("en-US")}) for ${r === 1 ? "the most" : `the ${ord(r)}-most`} since ${sinceOf(hist)}` }); }
       }
       if (!parts.length) continue;
       parts.sort((a, c) => c.sc - a.sc);
@@ -303,7 +304,7 @@ export function teenChase({ pg, dob, hist, names = {}, today }) {
     if (!next || r > 15 || !(need <= 2 * ppg || (r <= 5 && need <= ppg * left))) continue;
     const last = season[season.length - 1];
     out.push({ kind: "era", team: last?.team, player: nm(id), key: `teenpts|${id}`, score: r2(3.3 + (r <= 5 ? 0.5 : r <= 10 ? 0.2 : 0) + (need <= ppg ? 0.2 : 0)),
-      text: `${nm(id)} has ${mine.toLocaleString("en-US")} points as a teenager, the ${ord(r)}-most since 1993-94; ${need} more passes ${nm(next[0])} (${next[1].toLocaleString("en-US")}) for ${r === 2 ? "the most" : `the ${ord(r - 1)}-most`}. He turns 20 on ${md(birthday(b, 20))}/${birthday(b, 20).slice(0, 4)} and is averaging ${ppg.toFixed(1)} points this season` });
+      text: `${nm(id)} has ${mine.toLocaleString("en-US")} points as a teenager, the ${ord(r)}-most since ${sinceOf(hist)}; ${need} more passes ${nm(next[0])} (${next[1].toLocaleString("en-US")}) for ${r === 2 ? "the most" : `the ${ord(r - 1)}-most`}. He turns 20 on ${md(birthday(b, 20))}/${birthday(b, 20).slice(0, 4)} and is averaging ${ppg.toFixed(1)} points this season` });
   }
   return out;
 }

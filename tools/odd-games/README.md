@@ -59,3 +59,11 @@ build warns "career logs: N players with past seasons and no games on file" (a v
 archive and writes `src/data/morefeats-history-2025-26.json.gz`, the tables behind src/records/morefeats.js (big games through a
 debut's first N, runs of made shots, every three-stat combination, a season's count of a multi-stat game, teammates' counts,
 counts by an age, positions, one-night counts). Run it again once a season, after fetching that season's games.
+
+0.210.0: NBA.com's 1976-77 to 1992-93 games. `NODE_USE_ENV_PROXY=1 node tools/fetch-older-logs.mjs` (51 requests: players, teams, playoffs) writes NBA.com's game
+logs to `/home/claude/work/older`; `node tools/older-ids.mjs` matches its players to ESPN's ids (`src/data/older-ids.json`);
+`NODE_USE_ENV_PROXY=1 node tools/older-birthdates.mjs` adds birthdates (about 950 requests, cached); `NODE_USE_ENV_PROXY=1 node
+tools/older-archive.mjs` checks the logs and writes them into `/home/claude/work/full` as `f-old-<gameId>.json`. With them there,
+`--older` on tools/season-history.mjs, night-history.mjs and morefeats-history.mjs builds the tables from 1976-77. The other tools
+read only `f-<id>.json` and `f-nba-<id>.json` and stay on 1993-94. Then
+`node tools/older-results.mjs`.
