@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.11 (2026-12-01): 4 lines about one player in a game card on a night of fewer than 4 games
+
+The user, 12/1, 11:21 PM, of 0.208.10's 3 lines about one player a card: "3 is fine. it might need to be loosened on nights with less than 4 games".
+
+- src/anticipate/tonight.js `CARD_CAP`: on a night of 1 to 3 games, a card holds up to 4 lines about one player (`playerSmallNight`); 4 games or more, 3 as before. 3 of one kind, each team's best absence and the kept kinds unchanged.
+- Tonight (8 games) is unchanged. On 11/24 (3 games), the last such night, the 4th line would have been open to a team's star.
+
+**Tests:** 1,486 pass (1 new: the same Giannis lines give 3 in a card on a 4-game night, 4 on a 1-game night).
+
 ## 0.208.10 (2026-12-01): game cards ranked like the home page
 
 The user, 12/1, 10:23 PM: "Have any of these limitations been an issue on previous days that didn't display something because there were too many games and notes". The builds of 11/24 to 12/1 (the last before tip-off each night) said yes: 8 to 19 lines a night from the home page's top 30 were not in their game's card (Dončić's "first Laker since 1963 with 50 points and 10 assists" #6 on 11/27; Giannis's franchise-record 36 off the bench #12 and Draymond's scoreless 4th quarters #22 on 12/1). The 40-notes-a-team cap was never reached. Two causes: a card ranked its lines by the detectors' own scores (without who the line is about, the matchup, new or old, the votes or the news), and a table of per-kind caps (1 or 2 of each of 40 kinds) was mine. Then, to ranking the cards like the home page: "Yes".

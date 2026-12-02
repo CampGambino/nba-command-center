@@ -6972,7 +6972,7 @@ await bridgeChecks(ok, root);
   ok(!L.some((l) => /(?<![\d.])0\.0% 3PT \(clutch/.test(l.text)) && new Set(L.map((l) => `${l.id}|${l.dir}`)).size === L.length,
     "splits (0.185.0; 0.187.0: one a direction): a base 3-point rate from fewer than 10 attempts is not printed; one line a player a direction");
   const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?(?:, "[a-z]+")*\]\)/.test(tn) && /export const CARD_CAP = \{ kind: 3, player: 3 \};/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
+  ok(/splitLines\(\{ rows, names: NAMES, last, slate/.test(sit) && /"splits\.json"/.test(sit) && /"shift", "split"(?:, "sit")?(?:, "team")?(?:, "checkpoint")?(?:, "[a-z]+")*\]\)/.test(tn) && /export const CARD_CAP = \{ kind: 3, player: 3, smallNight: 4, playerSmallNight: 4 \};/.test(tn) && /split: \["⏱️", "trends\.html#splits"\]/.test(idx) && /<h2 id="splits">(?:4th quarters and clutch time|Splits: [^<]+)<\/h2>/.test(tr) && /fetch\("data\/splits\.json"/.test(tr),
     "splits (0.185.0): the build writes docs/data/splits.json and puts tonight's teams' lines in the briefing (one a game); the home page and the Streaks page show them");
 }
 
@@ -7870,8 +7870,11 @@ await bridgeChecks(ok, root);
         L0({ kind: "injury", player: undefined, who: ["Josh Hart"], status: "Out", text: "Josh Hart OUT", score: 3 }), L0({ kind: "injury", player: undefined, who: ["Other Guy"], status: "Out", text: "Other Guy OUT", score: 2.9 })];
       const withOut = TN.tonightStorylines({ candidates: { games: [g], all: crowd }, prep: { stars: Object.fromEntries(Array.from({ length: 8 }, (_, k) => ["Star " + k, 1])) }, maxLines: 8 })[0].lines.map((l) => l.text);
       ok(withOut.length === 8 && withOut.includes("Josh Hart OUT") && !withOut.includes("Other Guy OUT"), "game cards (0.208.10): a team's best absence tonight keeps its place in a card full of stars' lines (Josh Hart, Knicks-Bulls 12/1); its other absences compete by rank", JSON.stringify(withOut));
-      ok(/^G/.test(card[0]) && card.filter((t) => /^G/.test(t)).length === 3 && card.indexOf("K1") > card.indexOf("G3") && card.includes("D1") && viaRank[0] === "D1" && typeof BR.lineRank === "function",
-        "game cards (0.208.10; the user, 12/1, \"Yes\" to ranking them like the home page): a card is ranked by the home page's formula (a star's line over a role player's with a higher detector score), at most 3 lines about one player, and the build's own rank when it passes one", JSON.stringify({ card, viaRank })); }
+      const g2 = [g, { away: "BOS", home: "LAL" }, { away: "DEN", home: "UTA" }, { away: "OKC", home: "SAS" }];
+      const big = TN.tonightStorylines({ candidates: { games: g2, all }, prep: { stars }, maxLines: 8 })[0].lines.filter((l) => /^G/.test(l.text)).length;
+      ok(big === 3 && card.filter((t) => /^G/.test(t)).length === 4, "game cards (0.208.11; the user, 12/1: \"3 is fine. it might need to be loosened on nights with less than 4 games\"): 3 lines about one player a card on a night of 4+ games, 4 on a smaller night", JSON.stringify({ big, card }));
+      ok(/^G/.test(card[0]) && card.indexOf("K1") > card.indexOf("G3") && card.includes("D1") && viaRank[0] === "D1" && typeof BR.lineRank === "function",
+        "game cards (0.208.10; the user, 12/1, \"Yes\" to ranking them like the home page): a card is ranked by the home page's formula (a star's line over a role player's with a higher detector score), a cap on lines about one player, and the build's own rank when it passes one", JSON.stringify({ card, viaRank })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

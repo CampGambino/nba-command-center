@@ -964,7 +964,8 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
 // page's rank (briefing.js lineRank), at most CARD_CAP.kind of one kind and CARD_CAP.player about one player, so neither one
 // detector nor one star fills the card (ranked that way, Giannis Antetokounmpo had 6 of the 8 Hawks-Heat lines on 12/1, Luka
 // Dončić 6 of the Lakers-Grizzlies 8 on 11/29). The per-kind table this replaces (1 or 2 of each of 40 kinds) was mine.
-export const CARD_CAP = { kind: 3, player: 3 };
+// (the user, 12/1: "3 is fine. it might need to be loosened on nights with less than 4 games"): 4 about one player then.
+export const CARD_CAP = { kind: 3, player: 3, smallNight: 4, playerSmallNight: 4 };
 const KEEP_KINDS = ["club", "tv", "awards", "title"];   // 0.208.3: a title race on the night its leaders meet (the user, 12/1: "i like the stat title race because they are playing each other tonight")
 export function tonightStorylines(args) {
   const maxLines = args.maxLines ?? MAX_LINES;
@@ -975,11 +976,12 @@ export function tonightStorylines(args) {
   const starOut = (l) => (l.kind === "injury" && /^(out|doubtful)$/i.test(l.status || "") ? Math.max(0, ...(l.who || []).map((nm) => stars[nm] ?? 0)) : 0);
   const rankOf = args.rankOf || ((l) => lineRank(l, { prom: promOf(l, stars, starOut(l)) }));
   const R = new Map(all.map((l) => [l, rankOf(l)]));
+  const perPlayer = games.length < CARD_CAP.smallNight ? CARD_CAP.playerSmallNight : CARD_CAP.player;
   return games.map((g) => {
     const n = {}, np = {};
     const ranked = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => R.get(b) - R.get(a))
       .filter((l) => {
-        if ((n[l.kind] || 0) >= CARD_CAP.kind || (l.player && (np[l.player] || 0) >= CARD_CAP.player)) return false;
+        if ((n[l.kind] || 0) >= CARD_CAP.kind || (l.player && (np[l.player] || 0) >= perPlayer)) return false;
         n[l.kind] = (n[l.kind] || 0) + 1; if (l.player) np[l.player] = (np[l.player] || 0) + 1;
         return true;
       });
