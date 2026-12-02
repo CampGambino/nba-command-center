@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.7 (2026-12-01): NBA Live bridge v44: a mark in reach shows whatever its pre-game chance; a tie on a board is its own card
+
+The user, 12/1, 9:08 PM, with Klay Thompson 6-for-11 from three in the 3rd quarter at Atlanta–Miami, 3 from passing Ray Allen (2,973) for 3rd all-time: "i dont see the alert for klay thompson about to pass ray allen in career threepointers". Then, on the cause and the fix: "fix it".
+
+- **The cause** (docs/bridge/cc-bridge.js): a pass or milestone card during a game needed a pre-game chance of 10% (`MIN_CHANCE`). Klay's was 0.2% (9 threes needed), and it was never looked at again, so 6 threes by the 3rd quarter didn't matter. The v43 rule (the user, 11/30: within 3 threes) was met; the old gate overrode it.
+- **The fix:** inside `NEAR_LEFT` (3 for threes, 2 for steals and blocks, 10 for points …) a mark is in play whatever its pre-game chance, in both paths (the career-records boards and the notes' chases). Further out, the pre-game chance still keeps long shots off the board. A mark in reach ranks as if even odds (`NEAR_RANK` 0.5), so the per-game cap of 6 doesn't cut a surprise night.
+- **A tie on a board** (all-time, franchise, Cup) is its own card: "🤝 TIED · Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 1 more passes him · 2,973 3-pointers".
+- Bridge v44 (`docs/bridge/version.json`); NBA Live picks it up on its next reload, and its status note says a newer version is out until then.
+
+**Tests:** 1,478 pass (1 new: Klay's case on invented data: no card 4 away, "3 TO GO" 3 away, "🤝 TIED" at 8, the pass at 9). The old checks that a long shot far from its mark gets no card ("Low Chance", 50 away; "Far Man", 37 away) still hold. ESLint: clean on the bridge.
+
+**Self-audit:** the tie card is for boards only (livePass); a notes chase or a round number has no tie. Live in NBA Live only after a reload; not seen in the real NBA Live page (the user's PC), only in the stand-in.
+
 ## 0.208.6 (2026-12-01): the user's home-page review: a road line on a home night, repeats, stale notes counts, reader glitches
 
 The user, 12/1 (20 screenshots): "image 1: the warriors have a home game, so this note doesn't matter today [NBA Live: "GSW has lost by 20+ in 5 straight road games…"] / the rest of the screenshots are from the home page. find any issues and correct". Every fix is a rule for all teams.

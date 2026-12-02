@@ -56,6 +56,13 @@
  *       Live's own QUARTER EXPLOSION card is up for a quarter, the season place and list are added to that card (its
  *       all-time list stays) and the separate season card is not fired; it shows only where NBA Live has no card.
  *       This is the one place the bridge adds to a card of NBA Live's: two fields, on its way through fireStory.
+ *     - (v44, 0.208.7; the user, 12/1, with Klay Thompson 6-for-11 from three in the 3rd quarter, 3 from passing Ray Allen
+ *       for 3rd all-time: "i dont see the alert for klay thompson about to pass ray allen in career threepointers") the
+ *       pre-game chance (MIN_CHANCE) no longer holds back a mark the player has come within NEAR_LEFT of: it was 0.2%
+ *       before tip-off (9 threes) and was never looked at again. Further out, it still keeps long shots off the board. A
+ *       mark in reach ranks as if even odds (NEAR_RANK), so a surprise night isn't cut by the per-game cap. On an
+ *       all-time, franchise or Cup board, tying the next name is its own card ("ties Ray Allen (2,973) for 3rd
+ *       all-time · 1 more passes him").
  *     - (v42, 0.180.0; the user, 11/28: "start Jokic alert at 16. keep hart, giddey and doncic at 15"; and of Cooper
  *       Flagg's 34-7-8 with 5 steals and 4 blocks, "About 1.6 a season": "why werent steals and blocks considered") the
  *       own bars are the user's by name (Jokić 16; no rule). An odd line's stat row adds STL, BLK and 3PM when the line
@@ -179,7 +186,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 43;
+  var VERSION = 44;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -188,6 +195,10 @@
   // rest scaled to how often each stat comes in a game).
   var NEAR_LEFT = { fg3m: 3, stl: 2, blk: 2, ast: 4, reb: 5, oreb: 3, dreb: 4, pts: 10, fgm: 4, ftm: 4, tov: 2 };
   function nearLeft(stat) { return NEAR_LEFT[stat] != null ? NEAR_LEFT[stat] : 3; }
+  // v44: inside NEAR_LEFT a mark is in play whatever its pre-game chance was, and ranks as if even odds
+  var NEAR_RANK = 0.5;
+  function inReach(need, v, stat) { return need - v <= nearLeft(stat); }
+  function chanceNow(pre, need, v, stat) { return inReach(need, v, stat) ? Math.max(pre || 0, NEAR_RANK) : (pre || 0); }
   var MIN_IMPORTANCE = 30;    // round numbers below this never get a card (passes always can). 15 until v11 (the user, 11/15)
   var STAR_IMPORTANCE = 25;   // ...except a big name's, in the six main stats
   var SMALL_CLUB = 10;        // a career-records round number in any other stat: only a club this small
@@ -1257,14 +1268,14 @@ function teamStake(t, g) {
         if (game.status === "final" && !reachedTonight && was === null) return;   // a final game: only what fell in it
         if (!reachedTonight && was === null) {
           if ((p.min || 0) < 1) return;                                  // not a story until he plays
-          if ((i.pTonight || 0) < MIN_CHANCE) return;                    // not in play tonight
+          if ((i.pTonight || 0) < MIN_CHANCE && !inReach(i.need, v, i.stat)) return;   // not in play tonight (v44: unless he's near it now)
           // v18 (the user, 11/16, on "11 points from 5,000 points career" in the 1st quarter: "we wait until the player is
           // closer to the mark… i'll make exceptions for big milestones, but this is pretty run of the mill"): a mark below
           // BIG_IMPORTANCE gets its card only inside NBA Live's own reach for that stat (its MILESTONE_LADDERS).
           if (i.importance < BIG_IMPORTANCE && (i.need - v) > reachOf(i.stat)) return;
           if ((i.need - v) > nearLeft(i.stat)) return;                   // v43: a big mark too waits until it is near (NEAR_LEFT)
         }                                                                // (a surprise reach always shows)
-        picks.push({ i: i, v: v, was: was, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : (i.pTonight || 0) * i.importance });
+        picks.push({ i: i, v: v, was: was, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : chanceNow(i.pTonight, i.need, v, i.stat) * i.importance });
       });
       picks.sort(function (a, b) { return b.rank - a.rank; });
       var byPlayer = {}, order = [];
@@ -1378,14 +1389,14 @@ function teamStake(t, g) {
       var reached = v >= r.need;
       var undone = !reached && !!state.hit["cc-rec-" + r.id + "-" + r.stat + "-" + r.kind + "|" + game.id];   // v8: shown as reached, since taken back
       if (game.status === "final" && !reached && !undone) return;
-      if (!reached && !undone && ((p.min || 0) < 1 || (r.pTonight || 0) < MIN_CHANCE)) return;
+      if (!reached && !undone && ((p.min || 0) < 1 || ((r.pTonight || 0) < MIN_CHANCE && !inReach(r.need, v, r.stat)))) return;   // v44: near it now counts
       // v43 (the user, 11/30, of Mike Conley's "2 TO GO" under NBA Live's own "2,000 3PM WATCH", and Kyrie Irving's "7 TO GO"
       // in the second quarter: "why are the top two repeated? … he needs seven three-pointers, which means that alert will
       // stay affixed near the top. I think closer to 3 should produce the alert"): a round number NBA Live already chases
       // gets no second card, and a card waits until what's left is within NEAR_LEFT of the mark.
       if (coveredByNbaLive(r)) return;                                 // reached or not: it is NBA Live's card
       if (!reached && !undone && r.need - v > nearLeft(r.stat)) return;
-      picks.push({ r: r, v: v, reached: reached, rank: reached || undone ? 1e9 : (r.pTonight || 0) * (r.score || 1) });
+      picks.push({ r: r, v: v, reached: reached, rank: reached || undone ? 1e9 : chanceNow(r.pTonight, r.need, v, r.stat) * (r.score || 1) });
     });
     // One tile per player, stat and list (the user, 11/13): passing two names tonight reads "passes A and B for 8th".
     var groups = {}, picksBy = {};
@@ -1426,7 +1437,7 @@ function teamStake(t, g) {
         if (!x.reached) stat2.push([x.need, "TO GO"]);
         fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
           type: "milestone", backHtml: back,
-          icon: undone ? "↩️ TAKEN BACK" : x.reached ? (x.place === 1 ? "🏆 RECORD" : x.tier ? "🎉 TOP " + x.tier : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : "PASSED")) : "📈 " + x.need + " TO GO",
+          icon: undone ? "↩️ TAKEN BACK" : x.tied ? "🤝 TIED" : x.reached ? (x.place === 1 ? "🏆 RECORD" : x.tier ? "🎉 TOP " + x.tier : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : "PASSED")) : "📈 " + x.need + " TO GO",
           text: undo(x.text),
           statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(stat2) : "",
           sub: "Command Center · career records (" + scopeWord + "), live: everyone's totals tonight · pre-game " + pct(r.pTonight),
@@ -1499,12 +1510,15 @@ function teamStake(t, g) {
     // Not yet: the next name above him, live.
     var ahead = rows.filter(function (x) { return x.now >= mine; }).sort(function (a, b) { return a.now - b.now; })[0];
     if (!ahead) return null;
-    var need = ahead.now - mine + 1, placeAfter = 1 + rows.filter(function (x) { return x.now > ahead.now; }).length;
+    var need = ahead.now - mine + 1, placeAfter = 1 + rows.filter(function (x) { return x.now > ahead.now; }).length, tied = ahead.now === mine;
     var tierAfter = tierOf(scope, r.stat, prePlace, placeAfter);
     if (!worthPlace(scope, r.stat, placeAfter) && !tierAfter) return null;
     var tail2 = r.kind === "cup" ? (placeAfter === 1 ? "the NBA Cup record" : ord(placeAfter) + " in NBA Cup history")
       : r.kind === "franchise" ? (function () { var h = (String(r.text).match(/in ([A-Z][\w.' ]+? history)/) || [])[1] || r.team + " history"; return placeAfter === 1 ? "the most in " + h : ord(placeAfter) + " in " + h; })()
       : (placeAfter === 1 ? "the most all-time" : ord(placeAfter) + " all-time");
+    // v44: level with the next name is its own moment ("ties Ray Allen (2,973) for 3rd all-time · 1 more passes him")
+    if (tied) return { r: r, v: v, live: true, reached: false, tied: true, need: 1, rank: Math.max(rank, 1e8), place: place, rows: rows,
+      text: r.who + " (" + r.team + ") — ties " + ahead.name + " (" + ahead.now.toLocaleString() + ") for " + tail2 + " · 1 more passes him · " + mine.toLocaleString() + " " + (r.label || r.stat) };
     return { r: r, v: v, live: true, reached: false, need: need, rank: rank, place: place, rows: rows,
       text: r.who + " (" + r.team + ") — " + need + " " + plural(need, r.label || r.stat) + " from passing " + ahead.name + " (" + ahead.now.toLocaleString() + (ahead.tonight ? ", " + ahead.tonight + " tonight" : "") + ") for " + tail2 + (tierAfter ? ", into the top " + tierAfter : "") };
   }

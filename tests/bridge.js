@@ -204,6 +204,29 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(/— passes Dyson Daniels \(42\) for the NBA Cup record · 43 steals$/.test(ts.cards.get("cc-rec-70-stl-cup").text), "bridge 0.63: …and the pass when it really happens", ts.cards.get("cc-rec-70-stl-cup").text);
     recordsData.items = keep;
   }
+  // v44 (the user, 12/1: "i dont see the alert for klay thompson about to pass ray allen in career threepointers"): Klay at
+  // 2,965 threes needed 9 to pass Ray Allen (2,973), a 0.2% chance before tip-off; 6 made by the 3rd quarter put him 3 away.
+  {
+    const keep2 = recordsData.items, boards0 = recordsData.boards;
+    recordsData.boards = { fg3m: [{ name: "Stephen Curry", now: 4291 }, { name: "James Harden", now: 3442 }, { name: "Ray Allen", now: 2973 }, { name: "Klay Thompson", now: 2965 }, { name: "Damian Lillard", now: 2860 }] };
+    recordsData.items = [rec({ id: "6475", who: "Klay Thompson", team: "MIA", kind: "pass", stat: "fg3m", label: "3-pointers", now: 2965, need: 9, target: 2974, rank: 3, score: 4.2, pTonight: 0.002,
+      passing: { name: "Ray Allen", value: 2973, rank: 3 }, text: "Thompson: 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" })];
+    const gK = { id: "gK", status: "live", away: { tricode: "ATL", score: 58 }, home: { tricode: "MIA", score: 67 }, boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", tpm: 5 })] } };
+    const tk = run({ games: [gK] }); await flush(); tk.ctx.runAlertChecks(); await flush();
+    const far = tk.cards.get("cc-rec-6475-fg3m-pass");
+    gK.boxscore.home[0].tpm = 6; tk.ctx.runAlertChecks(); await flush();
+    const near = tk.cards.get("cc-rec-6475-fg3m-pass");
+    gK.boxscore.home[0].tpm = 8; tk.ctx.runAlertChecks(); await flush();
+    const tie = tk.cards.get("cc-rec-6475-fg3m-pass");
+    gK.boxscore.home[0].tpm = 9; tk.ctx.runAlertChecks(); await flush();
+    const pass = tk.cards.get("cc-rec-6475-fg3m-pass");
+    ok(!far && near && near.text === "Klay Thompson (MIA) — 3 3-pointers from passing Ray Allen (2,973) for 3rd all-time" && /3 TO GO/.test(near.icon)
+      && tie && tie.text === "Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 1 more passes him · 2,973 3-pointers" && tie.icon === "🤝 TIED"
+      && pass && /— passes Ray Allen \(2,973\) for 3rd all-time · 2,974 3-pointers$/.test(pass.text),
+      "bridge v44 (Klay Thompson and Ray Allen, 12/1): a mark he has come within reach of (3 threes) gets its card whatever the pre-game chance (0.2%); 4 away it still waits; tying the next name on the board is its own card, then the pass",
+      JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
+    recordsData.items = keep2; recordsData.boards = boards0;
+  }
   // 0.63: one card per player: two milestones reached in the same game read as one.
   {
     const two = [item({ espnId: "80", player: "Two Marks", target: 2500, need: 3, stat: "pts", label: "points" }), item({ espnId: "80", player: "Two Marks", target: 900, need: 2, stat: "ast", label: "assists" })];
