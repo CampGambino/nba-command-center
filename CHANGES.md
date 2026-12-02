@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.211.0 (2026-12-02): NBA Live's tables back to 1976-77 (bridge v47)
+
+The user, 12/2, 1:09 PM: "I am comfortable moving the year on the cards for more accuracy" (0.210.0 had left NBA Live's tables on 1993-94 for their go).
+
+- **Rare lines** (🦄 ONE OF ONE / RARE LINE / ON THE VERGE): tools/line-rarity-archive.mjs `--older` counts NBA.com's 1976-77 to 1992-93 games too, each combination from its stats' first whole season (`fromBy`: points-rebounds-assists, points-threes-assists and points on few shots 1976-77; the three with steals or blocks 1983-84). 55,548 games, 1,139,178 player lines. The build writes each combination's year into linerare.json; **bridge v47** says it on the card ("no one else has done that since 1976-77") and the back says "box scores since …" (no longer "ESPN box scores": the older games are NBA.com's). The rules (src/situations/linerare.js) are unchanged.
+- **Runs by franchise** (the morning's "would make him the second Thunder player since … to do it 10 straight"): new tools/feat-runs-older.mjs adds 1976-93's runs (4,228, and 20 upper bounds where a night can't be read) to src/data/player-feat-runs-2026-27.json.gz; runs stay within a season, so nothing of 1993-94 on changes. 5+ block runs start 1983-84 (`fromBy`). src/anticipate/prep.js says the file's start and names the older cities its window reaches (`alsoFor`: Kansas City for the Kings, San Diego and Buffalo for the Clippers, New Orleans for the Jazz, New York for the Nets). Today: "Shai Gilgeous-Alexander … one more tonight would make him the second Thunder player since 1976-77 (Seattle included) to do it 10 straight (Kevin Durant '13-14)".
+- **Our feat board** (25 points, 5 threes, 3 blocks): tools/feat-board-ours.mjs `--older`, from 1983-84 (blocks). The same 41 names (no one before 1993-94 had two such games); the board now says "since 1983-84".
+- **Odd lines stay on 1993-94:** their templates turn on positions, starters and minutes, which NBA.com's old logs don't have (positions, starters) or have loosely (minutes).
+- The 2020 bubble's season fixed in tools/feat-board-ours.mjs and line-rarity-archive.mjs too.
+
+**Checked:** a full build of 12/2 (linerare.json: each combination's year; the Thunder line above); check-pages OK; lint clean; the bridge's own tests with the real archive ("52 points and 24 rebounds: no one else has done that since 1976-77"; 40 points on 13 shots is now the 4th time, Rolando Blackman's 2/17/86 added).
+
+**Tests:** 1,498 pass (1 new; 4 updated to the new archive).
+
 ## 0.210.0 (2026-12-02): box scores back to the merger (1976-77), and the 2020 bubble put back in 2019-20
 
 The user, 12/2: "any way to get box scores from before 1993-94?"; told the source (NBA.com's stats site, a new use) and its downsides, "do it". Started with the merger forward (1976-77 to 1992-93), as offered. Only summary tables go in the repo; NBA.com's raw game logs stay in the workspace like the box-score archive.

@@ -5117,9 +5117,9 @@ await bridgeChecks(ok, root);
   const probes = [["pra", [52, 24, 0]], ["pra", [50, 23, 0]], ["pra", [34, 19, 13]], ["rbp", [9, 9, 40]], ["p3a", [52, 8, 10]], ["pra", [40, 10, 10]]];
   const exact = probes.every(([c, v]) => { const keys = LR.COMBOS.find((x) => x.id === c).keys, l = Object.fromEntries(keys.map((k, i) => [k, v[i]])); const w = LR.pastCount(D, c, l), b = brute(c, v); return b <= LR.RARE_MAX ? w && w.length === b : w === null; });
   ok(fs.readFileSync(path.join(root, "src", "situations", "linerare.js"), "utf8") === fs.readFileSync(path.join(root, "docs", "lib", "situations", "linerare.js"), "utf8")
-    && A.games === 38949 && A.first === "1993-11-05" && A.cupTitleGamesLeftOut === 3
+    && A.games === 55548 && A.first === "1976-10-21" && A.from === "1976-77" && A.fromBy.sbp === "1983-84" && A.fromBy.pra === "1976-77" && A.cupTitleGamesLeftOut === 3
     && wemb.hits[0]?.line === "52 points and 24 rebounds" && wemb.hits[0].n === 0 && !bam.hits.length && trivial.hits[0]?.line === "50 points and 23 rebounds" && exact,
-    "rare combinations (0.141.17): the bridge's copy is the build's; 38,949 games since 1993-94 (0.149.0: every regular-season game, All-Star games and Cup title games out); 52 and 24 is no one else's; an 83-point night is the single-game lists' card, not this one; a trivial qualifier (1 block) is never what makes a line rare; the boundary equals a brute-force count",
+    "rare combinations (0.141.17): the bridge's copy is the build's; 55,548 games since 1976-77 (0.149.0: every regular-season game, All-Star games and Cup title games out; 0.211.0: NBA.com's 1976-93, steals and blocks from 1983-84); 52 and 24 is no one else's; an 83-point night is the single-game lists' card, not this one; a trivial qualifier (1 block) is never what makes a line rare; the boundary equals a brute-force count",
     JSON.stringify({ wemb: wemb.hits[0], bam: bam.hits, trivial: trivial.hits[0], exact }));
 }
 
@@ -5359,10 +5359,10 @@ await bridgeChecks(ok, root);
     && F.featNext({ ...b, rows: [{ name: "Me", now: 9 }, { name: "Far Gap", now: 5, atLeast: true }, { name: "Eleven", now: 11 }, { name: "Nine", now: 9 }] }, { name: "Me", now: 9 })?.what === "passing Nine (9) for 2nd since 1993-94",
     "feat boards (0.142.1): a count that may be short (\"8 or more\") is never passed or tied, a place near it isn't said, and a lead over it needs room (2); far below, it doesn't matter");
   const real = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "feat-boards-2026-11-22.json"), "utf8")).boards.p25t5b3;
-  ok(real.since === "1993-94" && real.from === "ours" && real.rows[0][0] === "Victor Wembanyama" && real.rows[0][3] === 15 && real.asOf === "2026-11-23" && real.complete && real.rows.every((r) => r.length === 4)
+  ok(real.since === "1983-84" && real.from === "ours" && real.rows[0][0] === "Victor Wembanyama" && real.rows[0][3] === 15 && real.asOf === "2026-12-01" && real.complete && real.rows.every((r) => r.length === 4)
     && real.rows[1][0] === "Kevin Durant" && real.rows[1][3] === 8
     && real.rows.every((r, i, a) => !i || a[i - 1][3] >= r[3]) && /tools\/feat-board-ours\.mjs/.test(fs.readFileSync(path.join(root, "src", "data", "feat-boards-2026-11-22.json"), "utf8")),
-    "feat boards (0.142.1; 0.149.0: every game on file): the 25-5-3 board is ours, since 1993-94, Wembanyama 15 through 11/23; Durant's 8 is no longer \"at least\"");
+    "feat boards (0.142.1; 0.149.0: every game on file; 0.211.0: since 1983-84, when blocks are whole): the 25-5-3 board is ours, Wembanyama 15 through 12/1; Durant's 8 is no longer \"at least\"");
   const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
   ok(/b\.from === "ours" \? "regular season since "/.test(B) && /atLeast: !!r\.atLeast/.test(B) && /\(r\.al \? "\+" : ""\)/.test(B) && /since: b\.since, rows: rows/.test(B),
     "bridge v29.1: an \"ours\" board's card names our box scores since 1993-94, its back shows \"8+\", and the rules see which counts may be short");
@@ -8006,6 +8006,11 @@ await bridgeChecks(ok, root);
         && Object.keys(S).join() === "2019-20" && SW.seasonOf("2020-08-01") === "2019-20" && SW.seasonOf("2020-12-23") === "2020-21",
         "older box scores (0.210.0): a line with steals or blocks says 1983-84, the rest 1976-77 (or 1993-94 for a table without the older games); no rank by position past a swingman (Kobe Bryant above James Harden); the 2020 bubble's games and playoffs are 2019-20's",
         JSON.stringify({ tr, S: Object.keys(S) })); }
+    // 0.211.0: NBA Live's tables from 1976-77; a franchise run names the older cities its window reaches
+    { const PR = await import("../src/anticipate/prep.js");
+      ok(PR.alsoFor("SAC", "1976-77") === "Kansas City" && PR.alsoFor("LAC", "1976-77") === "San Diego and Buffalo" && PR.alsoFor("LAC", "1983-84") === "San Diego" && PR.alsoFor("UTA", "1976-77") === "New Orleans"
+        && PR.alsoFor("BKN", "1976-77") === "New York and New Jersey" && PR.alsoFor("BKN", "1983-84") === "New Jersey" && PR.alsoFor("OKC", "1976-77") === "Seattle" && PR.alsoFor("SAC", "1993-94") === undefined && PR.alsoFor("UTA", "1983-84") === null,
+        "feat runs (0.211.0): from 1976-77 a Kings run counts Kansas City, a Clippers run San Diego and Buffalo, a Jazz run New Orleans, a Nets run New York; from 1993-94, only Seattle, Vancouver and New Jersey"); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

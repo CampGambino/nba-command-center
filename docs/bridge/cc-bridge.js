@@ -60,6 +60,9 @@
  *       assists to 5") a chase's card shows within 3 steals or blocks (was 2) and 5 threes or assists (was 3 and 4), for
  *       passes and round numbers alike (NEAR_LEFT and REACH). Points (10) and rebounds (5; 4 for a lesser round number)
  *       are unchanged.
+ *     - (v47, 0.211.0; the user, 12/2: "I am comfortable moving the year on the cards for more accuracy"): the rare-line
+ *       cards' counts reach 1976-77 (NBA.com's game logs before the box-score archive); each combination says its own start
+ *       ("since 1976-77", or "since 1983-84" for one with steals or blocks), and the back says "box scores", not "ESPN box scores".
  *     - (v45, 0.208.8; the user, 12/1, of Klay Thompson's chase of Ray Allen for 3rd in threes: "for milestones like this
  *       one, i should be notified earlier. it's a top-5 all-time mark, so waiting until he's 3 away doesn't offer much
  *       prep") a pass into the top 5 of an all-time list in the six main stats (EARLY_PLACE) shows from the start of his
@@ -197,7 +200,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 46;
+  var VERSION = 47;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2060,6 +2063,8 @@ function teamStake(t, g) {
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), when = per >= 5 ? (per === 5 ? "overtime" : (per - 4) + " overtimes in") : "the 4th";
     var from = D.from || "1993-94";
+    // v47 (0.211.0): each combination says its own start (the box scores reach 1976-77; steals and blocks 1983-84)
+    var fromOf = function (id) { var c = id === "few" ? D.few : D.combos && D.combos[id]; return (c && c.from) || from; };
     state.rareEnded = state.rareEnded || {}; state.rareWarn = state.rareWarn || {}; state.rareHit = state.rareHit || {};
     ["away", "home"].forEach(function (side) {
       var ps = (box[side] || []).filter(Boolean), team = sides[side];
@@ -2075,10 +2080,10 @@ function teamStake(t, g) {
           var h = hits[0], standing = live && h.live === "late";
           var also = hits.slice(1, 3).map(function (o) { return o.line + " (" + (o.n === 0 ? "no one else" : R.ordinal(o.n + 1)) + ")"; });
           fire(key, { type: "streak", icon: (h.n === 0 ? "🦄 ONE OF ONE" : "🦄 RARE LINE") + (standing ? " · AS IT STANDS" : ""),
-            text: p.name + " (" + team + ") — " + h.line + ": " + R.countText(h.n, from) + (standing && clock ? ", " + clock + " left in " + when : ""),
+            text: p.name + " (" + team + ") — " + h.line + ": " + R.countText(h.n, fromOf(h.id)) + (standing && clock ? ", " + clock + " left in " + when : ""),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(h.keys.map(function (k) { return [l[k], RARE_LABEL[k] || k]; })) : "",
             sub: "Command Center · " + (h.before.length ? "Before: " + h.before.join("; ") + " · " : "") + (also.length ? "Also: " + also.join("; ") + " · " : "")
-              + (standing ? "stands only if the game ends here · " : "") + "regular season, ESPN box scores since " + from,
+              + (standing ? "stands only if the game ends here · " : "") + "regular season, box scores since " + fromOf(h.id),
             live: live, gameId: game.id, gameTag: tag, gameScore: scr });
           state.rareHit[key] = 1; delete state.rareWarn[key]; delete state.rareEnded[key];
           return;
@@ -2094,9 +2099,9 @@ function teamStake(t, g) {
         // On the verge (the user, 11/21: "should warn ahead of time"): live only; replaced by the card if he gets there.
         if (live && res.warn.length) {
           var w = res.warn[0];
-          fire(key, { type: "streak", icon: "👀 ON THE VERGE", text: p.name + " (" + team + ") — " + R.warnText(w, from),
+          fire(key, { type: "streak", icon: "👀 ON THE VERGE", text: p.name + " (" + team + ") — " + R.warnText(w, fromOf(w.id)),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(w.keys.map(function (k) { return [l[k], RARE_LABEL[k] || k]; })) : "",
-            sub: "Command Center · " + (w.n ? "done " + (w.n === 1 ? "once" : w.n + " times") + " before · " : "") + "regular season, ESPN box scores since " + from,
+            sub: "Command Center · " + (w.n ? "done " + (w.n === 1 ? "once" : w.n + " times") + " before · " : "") + "regular season, box scores since " + fromOf(w.id),
             live: true, gameId: game.id, gameTag: tag, gameScore: scr });
           state.rareWarn[key] = 1;
           return;

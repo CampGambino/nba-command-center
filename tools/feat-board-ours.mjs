@@ -16,7 +16,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
+// 0.211.0: --older counts NBA.com's 1976-77 to 1992-93 games too (f-old-*.json); a board starts at its stats' first whole season
+// (src/records/morefeats.js STAT_FROM: blocks 1983-84), said as `since`. Without --older, 1993-94.
+import { STAT_FROM, yearTag } from "../src/records/morefeats.js";
+const OLDER = process.argv.includes("--older");
+export const sinceOf = (B) => yearTag(Math.max(OLDER ? 1976 : 1993, ...Object.keys(B.min).map((k) => STAT_FROM[k] ?? 1976)));
 const CUP_FINALS = new Set(["2023-12-09", "2024-12-17", "2025-12-16"]);
 import { countedGame } from "./odd-games/counted.mjs";
 const COLS = ["min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pm"];
@@ -24,18 +29,20 @@ export const BOARDS = {
   p25t5b3: { label: "25-point games with 5+ threes and 3+ blocks", one: "25-point game with 5+ threes and 3+ blocks", short: "25 points + 5 threes + 3 blocks", min: { pts: 25, fg3m: 5, blk: 3 } },
 };
 // Each season's regular-season games (NBA.com's season game lists, 0.149.0; 1230 otherwise; 2012-13 had one cancelled)
-const EXPECT = { "1993-94": 1107, "1994-95": 1107, "1995-96": 1189, "1996-97": 1189, "1997-98": 1189, "1998-99": 725, "1999-00": 1189, "2000-01": 1189,
+const EXPECT = { "1983-84": 943, "1984-85": 943, "1985-86": 943, "1986-87": 943, "1987-88": 943, "1988-89": 1025, "1989-90": 1107, "1990-91": 1107, "1991-92": 1107, "1992-93": 1107, "1976-77": 902, "1977-78": 902,
+  "1978-79": 902, "1979-80": 902, "1980-81": 943, "1981-82": 943, "1982-83": 943, "1993-94": 1107, "1994-95": 1107, "1995-96": 1189, "1996-97": 1189, "1997-98": 1189, "1998-99": 725, "1999-00": 1189, "2000-01": 1189,
   "2001-02": 1189, "2002-03": 1189, "2003-04": 1189, "2011-12": 990, "2012-13": 1229 };
 
 export async function boardRows(dir, key) {
-  const B = BOARDS[key], q = (r) => Object.entries(B.min).every(([k, v]) => (r[k] || 0) >= v);
+  const B = BOARDS[key], q = (r) => Object.entries(B.min).every(([k, v]) => (r[k] || 0) >= v), since = sinceOf(B);
   const count = {}, first = {}, last = {}, names = {}, seasonGames = {}, gp = {}, qFirst = {}, qLast = {}, seenGames = new Set();
   const qs = (id, s) => { if (!qFirst[id] || s < qFirst[id]) qFirst[id] = s; if (!qLast[id] || s > qLast[id]) qLast[id] = s; };   // seasons with such a game, as the screenshots give them
   for (const f of fs.readdirSync(dir)) {
-    if (!f.startsWith("f-")) continue;
+    if (!f.startsWith("f-") || (!OLDER && f.startsWith("f-old-"))) continue;
     const g = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
     if (!countedGame(g, seenGames, CUP_FINALS)) continue;   // 0.149.0: All-Star games, empty or broken copies, Cup titles
     const s = seasonOf(g.d);
+    if (s < since) continue;
     for (const t of g.t) for (const p of t.p) {
       // 0.149.0: in the game with 0 minutes but a stat or a start (ESPN rounds a few seconds down to 0 from 2012-13) is a game played
       if (!(p[4] > 0) && !p[3] && !p.slice(5, 20).some((x) => x > 0)) continue;
@@ -78,12 +85,12 @@ export async function boardRows(dir, key) {
       // 0.149.0: a season with every game on file can still have fewer of his games than the Guide when he got in for a few
       // seconds and ESPN's box doesn't list him; such a game can't hold the feat, so only a short season makes it "at least".
       const shortSeason = (s) => short.has(s);
-      atLeast = y.some((r) => { const s = r[ki.season]; if (s < "1993-94" || s === "2019-20" || s === "2020-21") return false; return shortSeason(s) && g(s) < r[ki.g]; })
+      atLeast = y.some((r) => { const s = r[ki.season]; if (s < since || s === "2019-20" || s === "2020-21") return false; return shortSeason(s) && g(s) < r[ki.g]; })
         || ((shortSeason("2019-20") || shortSeason("2020-21")) && g("2019-20") + g("2020-21") < (want["2019-20"] || 0) + (want["2020-21"] || 0));
     } else atLeast = [...short].some((s) => s >= first[id] && s <= last[id]);
     return [names[id], qFirst[id], qLast[id], c, ...(atLeast ? [1] : [])];
   });
-  return { through, short: [...short].sort(), rows };
+  return { since, through, short: [...short].sort(), rows };
 }
 
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {

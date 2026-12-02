@@ -1126,7 +1126,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const zlib = await import("node:zlib"), A = JSON.parse(zlib.gunzipSync(fs.readFileSync(af)));
         const before = rows.filter((g) => !g.cupFinal && g.d < today), pgB = playerGames(before), seasonRows = [];
         for (const [id, gs] of Object.entries(pgB)) for (const g of gs) seasonRows.push({ pts: g.pts, reb: g.reb, ast: g.ast, fg3m: g.fg3m, stl: g.stl, blk: g.blk, fga: g.fga, name: NAMES[id] || id, team: g.team, d: g.d, gid: g.gameId });
-        const R = buildRare({ hist: A.hist, top: A.top, rows: seasonRows, before: today });
+        const R = buildRare({ hist: A.hist, top: A.top, rows: seasonRows, before: today, from: A.from || "1993-94" });
+        // 0.211.0: each combination's own start (steals and blocks: 1983-84), for NBA Live's card ("since …"; bridge v47)
+        for (const [id, f] of Object.entries(A.fromBy || {})) { if (R.combos[id]) R.combos[id].from = f; else if (id === "few" && R.few) R.few.from = f; }
         R.generatedAt = out.generatedAt; R.archive = { first: A.first, last: A.last, games: A.games };
         fs.writeFileSync(path.join(root, "docs", "data", "linerare.json"), JSON.stringify(R));
         console.log(`rare combinations, live file: ${seasonRows.length} of this season's lines added to ${A.playerLines} since ${A.first}; named games ${Object.entries(R.combos).map(([k, c]) => `${k} ${c.games.length}`).join(", ")}, few ${R.few.games.length}`);

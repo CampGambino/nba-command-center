@@ -227,6 +227,13 @@ function runsOf(games, test) {
 // on) a run of two is said only when at most `fewAt2` have: "would be the fourth to do it three straight" is not news.
 export const FRANCHISE = { most: 4, fewAt2: 1 };
 const ALSO = { OKC: "Seattle", MEM: "Vancouver", BKN: "New Jersey" };
+// 0.211.0: the runs reach 1976-77 (NBA.com's game logs), and with them the franchises' older cities
+export const alsoFor = (team, from) => {
+  if (from >= "1993-94") return ALSO[team];
+  const old = { SAC: from <= "1984-85" ? "Kansas City" : null, LAC: from <= "1977-78" ? "San Diego and Buffalo" : from <= "1983-84" ? "San Diego" : null,
+    UTA: from <= "1978-79" ? "New Orleans" : null, BKN: from <= "1976-77" ? "New York and New Jersey" : "New Jersey" };
+  return team in old ? old[team] : ALSO[team];
+};
 const ORD = ["", "first", "second", "third", "fourth", "fifth"];
 const RUN_IX = new WeakMap();
 function runIndex(runs) {
@@ -259,13 +266,14 @@ function franchiseClause({ runs, pg, names, id, team, k, test, n, nick }) {
   // a night we could not read that might hide a longer run by someone not already counted: nothing is said
   if ((ix.maybe.get(key) || []).some((x) => x.n >= n + 1 && !ahead.some((y) => y.id === x.id))) return null;
   const nm = (x) => `${names[x.id] || runs.names?.[x.id] || "a player"} ${x.season === "this season" ? "this season" : short(x.season)}`;
-  const scope = `${nick} player since 1993-94${ALSO[team] ? ` (${ALSO[team]} included)` : ""}`;
+  const from = runs.fromBy?.[k] || runs.from || "1993-94", also = alsoFor(team, from);   // 0.211.0: the file's start (blocks: 1983-84)
+  const scope = `${nick} player since ${from}${also ? ` (${also} included)` : ""}`;
   if (!ahead.length) {
     const at = best(n).filter((x) => x.id !== String(id));
     // someone who may have had n straight on a night we could not read: the claim stands, the list of names is left off
     // 0.170.0: "the longest such run by a Spurs player since 1993-94" read as if one had done it in 1993-94; that season
     // is where the box scores on file begin
-    const floor = scope.replace(" since 1993-94", " since at least 1993-94");
+    const floor = scope.replace(` since ${from}`, ` since at least ${from}`);
     if ((ix.maybe.get(key) || []).some((x) => x.n >= n && !at.some((y) => y.id === x.id) && x.id !== String(id))) return { ahead: 0, text: `one more tonight would be the longest such run by a ${floor}` };
     return { ahead: 0, text: `one more tonight would be the longest such run by a ${floor}${at.length ? ` (${n} straight: ${at.slice(0, 4).map(nm).join(", ")}${at.length > 4 ? ` and ${at.length - 4} more` : ""})` : ` (no one else has had ${n} straight)`}` };
   }

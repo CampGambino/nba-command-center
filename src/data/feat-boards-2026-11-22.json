@@ -1,6 +1,6 @@
 {
-  "source": "Our own box scores, regular season since 1993-94, Cup title games out, counted by tools/feat-board-ours.mjs. Since 0.149.0 (11/24/26) the archive has every regular-season game: ESPN's box score, or NBA.com's where ESPN has none, so no count is at least.",
-  "asOf": "2026-11-23",
+  "source": "Our own box scores, regular season since 1983-84 (NBA.com's game logs to 1992-93, ESPN's box scores from 1993-94), Cup title games out, counted by tools/feat-board-ours.mjs --older",
+  "asOf": "2026-12-01",
   "boards": {
     "p25t5b3": {
       "label": "25-point games with 5+ threes and 3+ blocks",
@@ -11,9 +11,9 @@
         "fg3m": 5,
         "blk": 3
       },
-      "since": "1993-94",
+      "since": "1983-84",
       "from": "ours",
-      "asOf": "2026-11-23",
+      "asOf": "2026-12-01",
       "complete": true,
       "rows": [
         ["Victor Wembanyama", "2023-24", "2026-27", 15],
@@ -58,7 +58,7 @@
         ["Scottie Barnes", "2023-24", "2023-24", 2],
         ["Scottie Pippen", "1995-96", "1998-99", 2]
       ],
-      "note": "0.149.0: every regular-season game since 1993-94 is in the archive (NBA.com box scores where ESPN has none), so no count is at least"
+      "note": "0.211.0: counted from 1983-84, when blocks are whole on file (NBA.com's game logs reach 1976-77; ESPN's box scores 1993-94); every regular-season game since is on file, so no count is at least"
     }
   }
 }
