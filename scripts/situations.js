@@ -810,6 +810,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
           for (const l of fresh) { const who = l.player || l.key; const i = (nth[who] = (nth[who] ?? -1) + 1); if (i) l.score = Math.round((l.score - 0.4 * i) * 100) / 100; }
           lastNight = [...fresh, ...lastNight].sort((a, b) => b.score - a.score);
           prep.lines.push(...mr.prep);
+          prep.madeLive = mr.live;
           console.log(`more feats: ${fn.length} first-N count(s), ${mr.last.length} made-shot run(s) (${mr.prep.length} for tonight), ${tr.length} rare trio(s), ${sc.length} season combo count(s), ${pr.length} teammate pair(s), ${ag.length} age count(s), ${oc.length} what-happened-next, ${nc.length} one-night count(s)${more ? "" : "; no history file"}`);
         } catch (e) { prep.errors.push(`more feats: ${e.message}`); }
       } catch (e) { prep.errors.push(`season feats: ${e.message}`); }
@@ -1067,7 +1068,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
     const byKind = {};
     for (const l of prep.lines) byKind[l.kind] = (byKind[l.kind] || 0) + 1;
     console.log(`prep stats: ${prep.lines.length} lines (${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")})${prep.errors.length ? `; errors: ${prep.errors.join("; ")}` : ""}`);
-    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [] }));
+    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [] }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
   try {
@@ -1518,6 +1519,19 @@ try {
     // BENCH IMPACT card (the user, 11/16: "maybe there is a way to track if this is a common occurrence").
     let bench = null;
     try { const { benchOverStarters } = await import("../src/situations/bench.js"); bench = benchOverStarters(rows); } catch (e) { console.error(`bench counts not made: ${e.message}`); }
+    // 0.217.0 (the user, 12/2: "maybe if it's significant based on previous data"): made-shot runs NBA Live can card.
+    // madeRuns: straight games with 10+ (12+, 15+) made field goals or free throws whose next game would rank among the
+    // longest in a season since 1973-74 (morefeats.js madeRunLines `live`). makeRuns: consecutive makes across games
+    // (flowstats.json `shots`, this season's play-by-play: the only seasons on file) that a perfect night could carry into
+    // this season's three longest (src/gameflow/makeruns.js).
+    let madeRuns = [], makeRuns = [];
+    try {
+      const tn = new Set((watch.games || []).flatMap((g) => [g.homeTri, g.awayTri]));
+      madeRuns = (rd("prep.json").madeLive || []).filter((r) => tn.has(r.team));
+      const { makeRunWatch } = await import("../src/gameflow/makeruns.js");
+      makeRuns = makeRunWatch(opt("flowstats.json")?.shots, tn);
+      console.log(`made-shot runs for NBA Live: ${madeRuns.map((r) => `${r.name} ${r.k} (${r.n}, ${r.r})`).join(", ") || "no game runs"}; ${makeRuns.map((r) => `${r.name} ${r.n} ${r.kind}`).join(", ") || "no makes in a row"}`);
+    } catch (e) { console.error(`made-shot runs for NBA Live not made: ${e.message}`); }
     // 0.216.0: season bests within one game, for NBA Live's card (src/records/seasontotals.js seasonBestWatch; bridge v49)
     let seasonBest = [];
     try {
@@ -1525,7 +1539,7 @@ try {
       seasonBest = seasonBestWatch(rd("seasontotals.json").rows, { teams: new Set((watch.games || []).flatMap((g) => [g.homeTri, g.awayTri])), stars: rd("prep.json").stars || {} });
       console.log(`season bests within reach tonight (NBA Live): ${seasonBest.map((r) => `${r.name} ${r.need} ${r.label}`).join(", ") || "none"}`);
     } catch (e) { console.error(`season bests for NBA Live not made: ${e.message}`); }
-    fs.writeFileSync(path.join(root, "docs", "data", "tonight.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, games, defense, stars, situations, arenas, lasttime: lastTime?.watch || {}, zeros: args.prep?.zeros || {}, bench, seasonBest }));
+    fs.writeFileSync(path.join(root, "docs", "data", "tonight.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, games, defense, stars, situations, arenas, lasttime: lastTime?.watch || {}, zeros: args.prep?.zeros || {}, bench, seasonBest, madeRuns, makeRuns }));
     // The briefing (0.66): one ranking over every candidate line, with what was already shown on earlier days.
     try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");

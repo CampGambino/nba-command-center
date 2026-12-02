@@ -203,7 +203,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 49;
+  var VERSION = 50;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1338,6 +1338,7 @@ function teamStake(t, g) {
       try { streakChecks(game, sides, box, tag, scr); } catch (e) { state.streakCheckError = String(e && e.message || e); }
       try { arenaChecks(game, sides, box, tag, scr); } catch (e) { state.arenaError = String(e && e.message || e); }
       try { seasonBestChecks(game, sides, box, tag, scr); } catch (e) { state.seasonBestError = String(e && e.message || e); }
+      try { madeShotChecks(game, sides, box, tag, scr); } catch (e) { state.madeShotError = String(e && e.message || e); }
       try { lastTimeChecks(game, sides, box, tag, scr); } catch (e) { state.lastTimeError = String(e && e.message || e); }
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
       try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
@@ -1722,6 +1723,52 @@ function teamStake(t, g) {
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, String(r.label).toUpperCase() + " TONIGHT"]]) : "",
             sub: "Command Center · season totals against his own best season",
             live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+          });
+        });
+      });
+    });
+  }
+
+  // ---- v50 (the user, 12/2, asked whether made-shot runs should be cards: "maybe if it's significant based on previous
+  // data"). Two lists from the build, each already cut to what is significant:
+  //   madeRuns: straight games with 10+ (12+, 15+) made field goals or free throws; the card when tonight's box score
+  //     reaches the number, with the run's place among every season's since 1973-74 (the build's sentence).
+  //   makeRuns: consecutive makes across games (this season's play-by-play). His run coming in plus tonight's makes while
+  //     he hasn't missed; a card when it reaches this season's three longest, ties the longest, and passes it. ----
+  var MAKE_WORD = { fg: "field goals", fg3: "threes", ft: "free throws" }, MAKE_FIELDS = { fg: ["fgm", "fga"], fg3: ["tpm", "tpa"], ft: ["ftm", "fta"] };
+  function madeShotChecks(game, sides, box, tag, scr) {
+    var T = state.tonight;
+    if (!T || (state.data && T.today !== state.data.today)) return;
+    var A = T.madeRuns || [], B = T.makeRuns || [];
+    if (!A.length && !B.length) return;
+    ["away", "home"].forEach(function (side) {
+      var team = side === "away" ? sides.away : sides.home;
+      (box[side] || []).forEach(function (p) {
+        if (!p || (p.min || 0) < 1) return;
+        var name = p.name || p.displayName || ("#" + p.id);
+        A.forEach(function (r) {
+          if (String(r.id) !== String(p.id) || r.team !== team) return;
+          var v = Number(p[FIELD[r.stat]]) || 0;
+          if (v < r.min) return;
+          fire("cc-maderun-" + game.id + "-" + p.id + "-" + r.stat, {
+            type: "streak", icon: "🔥 " + r.n + " STRAIGHT GAMES", text: name + " (" + team + ") — " + r.text,
+            statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, r.stat === "fgm" ? "FG MADE" : r.stat === "ftm" ? "FT MADE" : "OFF REB"]]) : "",
+            sub: "Command Center · box scores since 1973-74", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+          });
+        });
+        B.forEach(function (r) {
+          if (String(r.id) !== String(p.id) || r.team !== team) return;
+          var f = MAKE_FIELDS[r.kind], made = Number(p[f[0]]) || 0, att = Number(p[f[1]]) || 0;
+          if (!made || made !== att) return;   // a miss tonight ended the run he brought in; the box score can't order tonight's shots
+          var n = r.n + made;
+          if (n < r.bar) return;
+          var tier = n > r.top.n ? "longest" : n === r.top.n ? "tied" : "top3";
+          fire("cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-" + tier, {
+            type: "streak", icon: "🎯 " + n + " STRAIGHT MAKES",
+            text: name + " (" + team + ") — has made his last " + n + " " + MAKE_WORD[r.kind] + (r.n ? " (" + r.n + " coming in, " + made + "-for-" + att + " tonight)" : "") + ": "
+              + (tier === "longest" ? "the longest run in the NBA this season (was " + r.top.n + ", " + r.top.name + ")" : tier === "tied" ? "ties the longest run in the NBA this season (" + r.top.name + ")" : "one of the three longest runs in the NBA this season (longest: " + r.top.n + ", " + r.top.name + ")"),
+            statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[made + "-" + att, r.kind === "fg" ? "FG" : r.kind === "fg3" ? "3PT" : "FT"]]) : "",
+            sub: "Command Center · consecutive makes across games, from this season's play-by-play", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
         });
       });

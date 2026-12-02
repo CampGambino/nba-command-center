@@ -638,6 +638,17 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const sb = [...rS.cards].filter(([k]) => k.startsWith("cc-sbest-"));
     ok(sb.length === 1 && sb[0][0] === "cc-sbest-rr1-o2-blk" && sb[0][1].icon === "📈 SEASON BEST" && sb[0][1].text === "Filler (AAA) — 6 blocks this season, already his most in any season (5 in 67 games, 2025-26), in his 22nd game",
       "bridge v49 (0.216.0): a player on the build's season-best list who passes the total tonight gets one card (not one a block short, not a row for another team's player)", JSON.stringify(sb));
+    // v50 (0.217.0): made-shot runs, each list already cut by the build to what is significant
+    tonightData.madeRuns = [{ id: "w1", name: "Big Man", team: "AAA", k: "fgm12", stat: "fgm", min: 12, n: 9, r: 6, text: "12+ made field goals in 9 straight games: tied for the 6th-longest run in a season since 1973-74 (with Michael Jordan in 1992-93)" },
+      { id: "v1", name: "Verge Man", team: "AAA", k: "fgm12", stat: "fgm", min: 12, n: 5, r: 9, text: "x" }];
+    tonightData.makeRuns = [{ id: "q1", name: "Quick One", team: "AAA", kind: "fg", n: 9, from: "2026-11-28", bar: 12, top: { n: 13, name: "Robert Williams III" } }, { id: "o1", name: "Plain Guy", team: "AAA", kind: "fg", n: 9, from: "2026-11-28", bar: 12, top: { n: 13, name: "Robert Williams III" } },
+      { id: "o2", name: "Filler", team: "AAA", kind: "ft", n: 30, from: "2026-11-20", bar: 35, top: { n: 51, name: "Stephen Curry" } }];
+    const rM = await go(gm({ boxscore: { away: [P("w1", "Big Man", { pts: 30, fgm: 12, fga: 20 }), P("v1", "Verge Man", { pts: 20, fgm: 9, fga: 15 }), P("q1", "Quick One", { pts: 12, fgm: 5, fga: 5 }), P("o1", "Plain Guy", { pts: 12, fgm: 5, fga: 6 }), P("o2", "Filler", { pts: 4, ftm: 4, fta: 4 })], home: [P("h1", "Home Guy", { pts: 10 })] } }));
+    delete tonightData.madeRuns; delete tonightData.makeRuns;
+    const mc = Object.fromEntries([...rM.cards].filter(([k]) => /^cc-(maderun|makes)-/.test(k)).map(([k, c]) => [k.replace(/^cc-(maderun|makes)-rr1-/, ""), c]));
+    ok(Object.keys(mc).sort().join(" ") === "q1-fg-longest w1-fgm" && mc["w1-fgm"].icon === "🔥 9 STRAIGHT GAMES" && mc["w1-fgm"].text === "Big Man (AAA) — 12+ made field goals in 9 straight games: tied for the 6th-longest run in a season since 1973-74 (with Michael Jordan in 1992-93)"
+      && mc["q1-fg-longest"].icon === "🎯 14 STRAIGHT MAKES" && mc["q1-fg-longest"].text === "Quick One (AAA) — has made his last 14 field goals (9 coming in, 5-for-5 tonight): the longest run in the NBA this season (was 13, Robert Williams III)",
+      "bridge v50 (0.217.0): a run of big made-shot games is carded when tonight's box score reaches the number (not at 9 of 12); makes in a row across games are carded when a perfect night reaches the season's longest (not after a miss tonight, not short of the bar)", JSON.stringify(mc));
     const r3 = await go(gm()), q3 = rare(r3);
     ok(Object.keys(q3).sort().join(" ") === "v1 w1" && q3.w1.icon === "🦄 ONE OF ONE" && q3.w1.text === "Big Man (AAA) — 52 points and 24 rebounds: no one else has done that since 1973-74"
       && q3.w1.sub === "Command Center · regular season, box scores since 1973-74" && q3.w1.statLine === "52 PTS · 24 REB"

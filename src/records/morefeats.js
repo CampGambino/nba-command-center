@@ -106,8 +106,13 @@ export const RUN_KINDS = [
 export const MADE_RUN = { keep: 30, min: 3, top: 10 };
 /** hist.runs: { kind: [[games, id, season, last date]] } the MADE_RUN.keep longest in a season (one a player-season). -> { last, prep } */
 export function madeRunLines({ pg, names = {}, hist, since }) {
-  if (!hist?.runs) return { last: [], prep: [] };
+  if (!hist?.runs) return { last: [], prep: [], live: [] };
   const nm = (id) => names[id] || hist.names?.[id] || id;
+  // 0.217.0 (the user, 12/2, asked whether NBA Live should card these: "maybe if it's significant based on previous data"):
+  // `live` is what one more such game tonight would be, for every active run whose next game ranks in the MADE_RUN.top
+  // longest in a season: { id, name, team, k, stat, min, n, r, text } (one a player and stat, the best place). The bridge
+  // shows the text when his box score reaches `min` in `stat`.
+  const live = [];
   // this season's best run of each kind for every player (others' finished runs count too)
   const cur = {};
   for (const [id, gs0] of Object.entries(pg || {})) {
@@ -118,7 +123,7 @@ export function madeRunLines({ pg, names = {}, hist, since }) {
   for (const [id, gs0] of Object.entries(pg || {})) {
     const gs = gs0.filter(played), g = gs[gs.length - 1];
     if (!names[id] || !g) continue;
-    let bestLast = null, bestPrep = null;
+    let bestLast = null, bestPrep = null; const bestLive = {};
     for (const [k, , say, st] of RUN_KINDS) {
       const n = cur[id][k].now, since = sinceOf(hist, st);
       if (n < MADE_RUN.min) continue;
@@ -131,6 +136,13 @@ export function madeRunLines({ pg, names = {}, hist, since }) {
         const tail = R.tied.length ? ` (with ${listAnd(R.tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : R.r > 1 && R.top ? ` (longest: ${nm(R.top[1])}, ${R.top[0]} in ${R.top[2]})` : "";
         bestLast = { sc, k, text: `${names[id]} has ${say} in ${n} straight games: ${placeText(R.r, R.tied.length, "longest")} run in a season since ${since}${tail}` };
       }
+      if (whole(hist.runs[k], MADE_RUN.keep, n + 1)) {
+        const R1 = rankOf(others, n + 1, Infinity), [, stat, min] = /^([a-z]+)(\d+)$/.exec(k);
+        if (R1 && R1.r <= MADE_RUN.top && !(bestLive[stat] && bestLive[stat].r <= R1.r)) {
+          const tail = R1.tied.length ? ` (with ${listAnd(R1.tied.slice(0, 3).map((x) => `${nm(x[1])} in ${x[2]}`))})` : R1.r > 1 && R1.top ? ` (longest: ${nm(R1.top[1])}, ${R1.top[0]} in ${R1.top[2]})` : "";
+          bestLive[stat] = { id, name: names[id], team: g.team, k, stat, min: Number(min), n: n + 1, r: R1.r, text: `${say} in ${n + 1} straight games: ${placeText(R1.r, R1.tied.length, "longest")} run in a season since ${since}${tail}` };
+        }
+      }
       // tonight: one more ties or passes a run on the list
       const ahead = others.filter((x) => x[0] > n).sort((a, b) => a[0] - b[0])[0], at = others.filter((x) => x[0] === n + 1);
       if (ahead && ahead[0] === n + 1 && !(bestPrep && bestPrep.sc >= sc - 0.4)) {
@@ -140,8 +152,9 @@ export function madeRunLines({ pg, names = {}, hist, since }) {
     }
     if (bestLast) last.push({ kind: "unique", team: g.team, player: names[id], date: g.d, key: `madeRun|${id}|${bestLast.k}`, score: r2(bestLast.sc), text: bestLast.text });
     if (bestPrep) prep.push({ kind: "pstreak", team: g.team, player: names[id], key: `madeRunNext|${id}|${bestPrep.k}`, score: r2(bestPrep.sc), text: bestPrep.text });
+    live.push(...Object.values(bestLive));
   }
-  return { last, prep };
+  return { last, prep, live };
 }
 
 // ---------- 3. any three of the six counting stats ----------

@@ -640,7 +640,7 @@ function matchupLines(matchups, teams, today) {
     if (!teams.has(g.away) && !teams.has(g.home)) continue;
     // 0.206.0: 12 a game (was 6), so tonight's matchup lines reach the ranking and the ranking decides
     for (const i of (g.items || []).slice(0, 12)) { const text = labelled(i.tag, i.text), old = `${i.tag}: ${i.text}`;
-      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }
+      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
   }
   return out;
 }

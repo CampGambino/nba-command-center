@@ -34,6 +34,18 @@ export const IMBALANCE = { games: 5, pct: 0.5 };
 // At a size other than the old five, a player must be among the SLID.players biggest drops or rises and a team among the
 // SLID.teams biggest (five and ten at size five, as before): eight sizes of four groups are 32 lists to be on.
 export const SLID = { players: 5, teams: 3 };
+// 0.217.0 (the user, 12/2, of these lines ranking about 350th: "if it has obvious outlier or lopsided nature, it should pop
+// and be higher"): a split that is obvious scores 3.5 to 4.0 where the others are about 2 (`pop`), enough for its game's
+// card and the first screens of the ranked list. (A first try at 4.3 to 4.9 put four of them in the home page's top seven.) A team's record split pops when one side of it is unbeaten or winless, or the
+// two sides are POP.pct of win percentage apart, with POP.games on each side and the sides on opposite sides of .500. A
+// player's pops when he is among the POP.top biggest drops or rises at that size, a POP.ppg scorer, POP.pts points and
+// POP.share of his average apart, over POP.vsGp games against the group. Claude's numbers.
+export const POP = { pct: 0.65, games: 5, top: 3, ppg: 15, pts: 8, share: 0.3, vsGp: 4 };
+const popRec = (r) => {
+  const a = r.w + r.l, b = r.rw + r.rl; if (a < POP.games || b < POP.games || (r.w >= r.l) === (r.rw >= r.rl)) return 0;
+  const d = Math.abs(r.w / a - r.rw / b);
+  return r.l === 0 || r.w === 0 || r.rl === 0 || r.rw === 0 || d >= POP.pct ? Math.round((3.5 + Math.min(0.5, Math.max(0, d - 0.5))) * 100) / 100 : 0;
+};
 const strength = (gap, a, b) => Math.abs(gap) * Math.sqrt((a * b) / Math.max(1, a + b));
 // 0.135: the groups an opponent can be in. `by`/`side` as in ratings.js topSet; `what` reads after "against the".
 export const GROUPS = [
@@ -175,6 +187,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
         for (const [list, word] of [[g.drops, "drop"], [g.rises, "rise"]]) list.slice(0, EDGE.outliers).forEach((x, i) => {
           if (x.tri !== off || Math.abs(x.gap) < EDGE.gap || (g.N !== EDGE.topDef && i >= SLID.players)) return;
           const h = { g, x, i, word, w: strength(x.gap, x.vsGp, x.restGp), s: (1.8 + Math.min(0.6, Math.abs(x.gap) / 20) + 0.02 * (EDGE.outliers - i)) * role(x.avg) };
+          if (i < POP.top && (x.avg || 0) >= POP.ppg && Math.abs(x.gap) >= POP.pts && Math.abs(x.gap) >= POP.share * x.avg && x.vsGp >= POP.vsGp) { h.s = Math.round((3.5 + Math.min(0.5, Math.abs(x.gap) / 30)) * 100) / 100; h.pop = true; }
           const c = (cand[x.name] ??= {});
           if (!c[g.cat] || h.w > c[g.cat].w) c[g.cat] = h;
         });
@@ -183,6 +196,8 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
           const fromTop = ti < EDGE.end ? ti : g.diffs.length - 1 - ti;
           if (g.N !== EDGE.topDef && fromTop >= SLID.teams) continue;
           const h = { g, td, fromTop, word: ti < EDGE.end ? "drop" : "rise", w: strength(td.diff, td.games, td.rg), s: 1.8 + Math.min(0.5, Math.abs(td.diff) / 30) + 0.1 * (EDGE.end - 1 - fromTop) };
+          const pr = g.by === "record" ? popRec(td) : 0;
+          if (pr) { h.s = pr; h.pop = true; }
           if (!teamCand[g.cat] || h.w > teamCand[g.cat].w) teamCand[g.cat] = h;
         }
       }
@@ -191,14 +206,15 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
       // one such line a team a game: the stronger of the two ends
       for (const [cat, { g, r, d }] of Object.entries(lean).sort((a, b) => Math.abs(b[1].d) - Math.abs(a[1].d)).slice(0, 1)) {
         if (teamCand[cat]) continue;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat, tag: `${g.tag(g.N)} · ${off}`, score: 1.6 + Math.min(0.6, Math.abs(d) / 1.5),
+        const pr = popRec(r);
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat, tag: `${g.tag(g.N)} · ${off}`, ...(pr ? { pop: true } : {}), score: pr || 1.6 + Math.min(0.6, Math.abs(d) / 1.5),
           text: `The ${nick(off)} are ${r.w}-${r.l} against the ${g.label} and ${r.rw}-${r.rl} against everyone else; the ${nick(def)} (${R[def].w}-${R[def].l}) are not in that group.` });
       }
       const sgn = (v) => `${v > 0 ? "+" : "−"}${r1(Math.abs(v))}`, nth = (i) => (i === 0 ? "" : `${ord(i + 1)}-`);
       for (const [name, hs] of Object.entries(hits)) {
         hs.sort((a, b) => b.s - a.s);
         const [h, ...more] = hs, x = h.x;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, score: h.s + 0.15 * more.length,
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
           text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` +
             more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}); ${oppWord(y.g, def)}.`).join("") });
       }
@@ -208,7 +224,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
           ? `scored ${r1(t.td.vs)} points per 100 possessions in ${t.td.games} games against the ${t.g.label} and ${r1(t.td.rest)} against everyone else (${sgn(t.td.diff)})`
           : `gone ${t.td.w}-${t.td.l} against the ${t.g.label} (net rating ${sgn(t.td.vs)}) and ${t.td.rw}-${t.td.rl} against everyone else (${sgn(t.td.rest)}), a swing of ${sgn(t.td.diff)} per 100`);
         const [h, ...more] = teamHits;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(h.g.N)} · ${off}`, score: h.s + 0.15 * more.length,
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(h.g.N)} · ${off}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
           text: `The ${nick(off)} have ${say(h)}, the ${nth(h.fromTop)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` + more.map((t) => ` They have ${say(t)}, the ${nth(t.fromTop)}biggest ${t.word}.`).join("") });
       }
     }

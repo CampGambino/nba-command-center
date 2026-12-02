@@ -2,6 +2,21 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.217.0 (2026-12-02): made-shot cards for NBA Live when the run is significant (bridge v50); an obvious split ranks with the night's lines
+
+The user, 12/2, 6:03 PM, to 0.216.0's two questions: NBA Live cards for made-shot runs "maybe if it's significant based on previous data", and of the record-split lines ranking about 350th, "if it has obvious outlier or lopsided nature, it should pop and be higher".
+
+- **NBA Live, bridge v50, two cards, each from a list the build has already cut to what is significant** (tonight.json `madeRuns`, `makeRuns`):
+  - **Straight games with 10+, 12+ or 15+ made field goals (or 10+, 12+ free throws, 5+ offensive rebounds)**, when one more such game would rank in the ten longest runs in a season since 1973-74 (morefeats.js madeRunLines `live`). The card comes when tonight's box score reaches the number: "🔥 9 STRAIGHT GAMES · Shai Gilgeous-Alexander (OKC) — 12+ made field goals in 9 straight games: tied for the 6th-longest run in a season since 1973-74 (with Michael Jordan in 1992-93, Amar'e Stoudemire in 2010-11 and LeBron James in 2005-06)". That is tonight's only one.
+  - **Consecutive makes across games** (field goals, threes, free throws; new src/gameflow/makeruns.js from flowstats.json's `shots`). The previous data is this season only: the play-by-play starts this season. His run coming in plus tonight's makes while he hasn't missed; a card when it reaches this season's three longest (never below 9 field goals, 6 threes, 25 free throws), when it ties the longest, and when it passes it: "🎯 14 STRAIGHT MAKES · … has made his last 14 field goals (9 coming in, 5-for-5 tonight): the longest run in the NBA this season (was 13, Robert Williams III)". A miss tonight ends it: the box score can't order tonight's shots, so a new run begun after a miss is not followed live. Tonight's nearest: Trayce Jackson-Davis (9 field goals coming in, the bar is 12) and Tyler Herro (34 free throws; the bar is 35).
+- **An obvious split scores 3.5 to 4.0** (edges.js `POP`; the others are about 2): a team's record against a group when one side is unbeaten or winless or the two are .650 apart (5 games each side, opposite sides of .500), whether tonight's opponent is in the group or not; a 15-point scorer among the three biggest drops or rises, 8 points and 30% of his average apart over 4 games against the group. The first try scored them 4.3 to 4.9 and put four in the home page's top seven and first in four cards; that was too much.
+
+**The numbers are mine:** `POP`; makeruns.js `FLOOR` (9, 6, 25) and `REACH` (a perfect night adds at most 8 field goals, 5 threes, 12 free throws: a longer perfect night from a short run is not carded); the ten longest in a season is `MADE_RUN.top`, as on the site.
+
+**Checked:** a full build of 12/2 at the first scores (the lists above; the four record splits read); the bridge's tests with the cards' text; bundled rules up to date. **Not checked before publishing:** a build at the final scores (published before the 7 PM tip; read from main's build after).
+
+**Tests:** 1,506 pass (2 new).
+
 ## 0.216.0 (2026-12-02): the user's page review, the rest: three front-page checks, two easier tables, a date window, NBA Live's season-best card (bridge v49)
 
 The user, 12/2, 4:25 PM (the same twelve screenshots as 0.214.0, and the answers to 0.213.1's questions).
