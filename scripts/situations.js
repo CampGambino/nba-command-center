@@ -807,6 +807,16 @@ for (const [tri, games] of Object.entries(perTeam)) {
         prep.lines.push(...mr);
         if (mr.length) console.log(`month records: ${mr.map((l) => `${l.team} ${l.w}-${l.l}`).join(", ")}`);
       } catch (e) { prep.errors.push(`month records: ${e.message}`); }
+      // 0.208.17: wire-to-wire wins (src/situations/wire.js), from Game Flow's lead table (the previous build's flowstats.json)
+      try {
+        const { wireLines } = await import("../src/situations/wire.js");
+        const flowW = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flowstats.json"), "utf8"));
+        const since = new Date(Date.parse(`${today}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+        const W = wireLines({ flow: flowW, since, teams: new Set(slate.flatMap((g) => [g.away, g.home])) });
+        lastNight = [...W.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...W.tonight);
+        if (W.lastNight.length || W.tonight.length) console.log(`wire to wire: ${[...W.lastNight, ...W.tonight].map((l) => l.text.slice(0, 60)).join("; ")}`);
+      } catch (e) { prep.errors.push(`wire to wire: ${e.message}`); }
       prep.lines.push(...stretchOddLines);   // 0.200.0: a player's 4th quarters or clutch time against his own rest of the game
       prep.errors.push(...sl.errors);
     } catch (e) { prep.errors.push(`season-long: ${e.message}`); }

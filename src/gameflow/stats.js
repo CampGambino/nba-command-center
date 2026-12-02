@@ -388,12 +388,15 @@ export function flowStats(entries, lite = null) {
       if (!t.won && t.maxLead >= LEAD_MIN) L.blown.push({ lead: t.maxLead, lead4: t.lead4 || 0, opp: t.opp, score: t.score + "-" + t.oppScore, ...at });
       if (t.won && t.maxDown >= LEAD_MIN) L.comebacks.push({ down: t.maxDown, down4: t.down4 || 0, opp: t.opp, score: t.score + "-" + t.oppScore, ...at });
       // Game Flow's "Leads & comebacks" table for the full season, the same counts the page makes (renderStreaks).
-      const T = table[t.team] || (table[t.team] = { tri: t.team, gp: 0, pf: 0, pa: 0, neverLed: 0, neverTrailed: 0, held: 0, heldStrict: 0, blown10: 0, comeback10: 0, bigBlown: null, bigComeback: null });
+      const T = table[t.team] || (table[t.team] = { tri: t.team, gp: 0, pf: 0, pa: 0, neverLed: 0, neverTrailed: 0, held: 0, heldStrict: 0, wire: 0, wireGames: [], blown10: 0, comeback10: 0, bigBlown: null, bigComeback: null });
       T.gp++; T.pf += t.score; T.pa += t.oppScore;
       if (t.neverLed) T.neverLed++;
       if (t.neverTrailed) T.neverTrailed++;
       if (t.held) T.held++;
       if (t.heldStrict) T.heldStrict++;
+      // 0.208.17 (the Screwball list: "wire-to-wire wins with the season count"): scored first and was never behind or
+      // level again: never trailed and never tied after going ahead (the model's neverTrailed and heldStrict together)
+      if (t.neverTrailed && t.heldStrict) { T.wire++; T.wireGames.push({ d: F.date, opp: t.opp, home: t.home, score: t.score + "-" + t.oppScore, gameId: F.gameId }); }
       // noon Eastern, so the page's local date is the game's date anywhere in the Americas
       const vs = { opp: t.opp, date: F.date ? F.date + "T17:00:00Z" : null, home: t.home, score: t.score + "-" + t.oppScore };
       if (!t.won && t.maxLead >= 10) { T.blown10++; if (!T.bigBlown || t.maxLead > T.bigBlown.n) T.bigBlown = { n: t.maxLead, ...vs }; }

@@ -7908,6 +7908,17 @@ await bridgeChecks(ok, root);
       ok(atl?.text === "ATL went 10-2 in November: its best November since 1997-98 (9-1)" && bos?.text === "BOS went 2-10 in November: its worst November since 1997-98 (1-9)"
         && !MR.monthRecordLines({ rows, older, recent: null, today: "2026-12-07" }).length,
         "month records (0.208.16; the Screwball list's \"November against franchise records for a month\"): a month's record against the same month of past seasons since 1993-94 (1999-00 left out: incomplete); a line at .700/.300 when nothing as good or bad in 10+ seasons; only in a month's first 5 days", JSON.stringify(L.map((l) => l.text))); }
+    { const WR = await import("../src/situations/wire.js");
+      const g = (d, opp, home, score) => ({ d, opp, home, score });
+      const flow = { leadTable: [{ tri: "OKC", wire: 6, wireGames: [g("2026-11-01", "UTA", true, "120-99"), g("2026-11-05", "SAC", true, "110-90"), g("2026-11-09", "POR", false, "101-95"), g("2026-11-12", "NOP", true, "130-100"), g("2026-11-20", "DAL", false, "115-100"), g("2026-11-30", "PHX", true, "118-102")] },
+        { tri: "SAS", wire: 4, wireGames: [g("2026-11-02", "LAL", true, "1-0"), g("2026-11-08", "LAL", true, "1-0"), g("2026-11-15", "LAL", true, "1-0"), g("2026-11-22", "LAL", true, "1-0")] },
+        { tri: "BOS", wire: 3, wireGames: [g("2026-11-03", "NYK", true, "1-0"), g("2026-11-18", "NYK", true, "1-0"), g("2026-11-30", "DAL", false, "121-98")] }] };
+      const W = WR.wireLines({ flow, since: "2026-11-30", teams: new Set(["OKC", "MEM"]) });
+      ok(W.lastNight.length === 2 && W.lastNight.some((l) => l.text === "BOS led wire to wire in its 121-98 win at DAL: its 3rd wire-to-wire win this season (most: OKC, 6)")
+        && W.lastNight.some((l) => l.text === "OKC led wire to wire in its 118-102 win over PHX: its 6th wire-to-wire win this season (the most in the NBA)")
+        && W.tonight.length === 1 && W.tonight[0].text === "OKC has 6 wire-to-wire wins this season, the most in the NBA (next: SAS, 4)"
+        && !WR.wireLines({ flow, since: "2026-11-30", teams: new Set(["SAS"]) }).tonight.length,
+        "wire to wire (0.208.17; the Screwball list): last night's wire-to-wire wins with the season count and the league's most; tonight, the leader by 2+ with 4+ when it plays", JSON.stringify(W)); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

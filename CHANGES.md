@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.17 (2026-12-02): wire-to-wire wins
+
+The second of "the bigger builds" (the user, 12/2), from the Screwball list: "wire-to-wire wins with the season count".
+
+- **src/gameflow/stats.js**: Game Flow's lead table counts each team's wire-to-wire wins (`wire`: scored first and was never behind or level again, the model's never-trailed and held-strictly together) and lists them (`wireGames`). 21 so far this season; Boston and Miami have 3.
+- **New src/situations/wire.js** `wireLines`: last night's wire-to-wire wins go to "From last night" with the season count and the league's most ("ATL led wire to wire in its 132-108 win at NYK: its 1st wire-to-wire win this season (most: BOS, MIA, 3)", the line 11/30 would have had); and, for tonight, the league leader with 4+ and 2+ ahead of the next team (none yet). The lines read the previous build's flowstats.json (the Game Flow step runs after the lines).
+- **Not built:** game-winners with a career count (no play-by-play before this season on file).
+
+**Checked:** a build of 12/2 (Game Flow, then the lines): no wire-to-wire win on 12/1, so no line today; the 11/29 game gives the line above. check-pages OK; lint clean.
+
+**Tests:** 1,493 pass (1 new).
+
 ## 0.208.16 (2026-12-02): a team's month against the same month of its past seasons
 
 The user, 12/2, 12:40 AM: "start on the bigger builds" (the Screwball list of 12/1: "Calendar month: averages and counts in November against franchise records for a month").
