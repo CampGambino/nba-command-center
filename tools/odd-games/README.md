@@ -68,6 +68,9 @@ tools/older-archive.mjs` checks the logs and writes them into `/home/claude/work
 read only `f-<id>.json` and `f-nba-<id>.json` and stay on 1993-94. Then
 `node tools/older-results.mjs`.
 
+0.215.0: the older seasons start in 1973-74 (`fetch-older-logs.mjs --from 1973 --to 1975` added three; `older-archive.mjs` takes `--from`/`--to` and
+keeps the other seasons' report). `--older` now means from 1973-74; `feat-runs-older.mjs` can be run again over its own output.
+
 0.213.0: `node --max-old-space-size=7000 tools/history76.mjs` (about a minute) reads the whole archive, old games included, and
 writes `src/data/history76-2025-26.json.gz`: the tables behind src/records/history76.js (the longest runs across seasons, the
 notable single-game lines for "the first since", the best seasons and months, the longest team-box runs in a season, who reached

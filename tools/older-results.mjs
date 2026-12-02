@@ -4,7 +4,7 @@
  * fetched t-<season>.json, and tpo-<season>.json is the playoffs' log). The team results behind the month records and "what happened
  * next" (src/situations/monthrecords.js, src/records/morefeats.js outcomeLines) then start at the merger instead of 1993-94.
  *
- *   node tools/older-results.mjs [--logs /home/claude/work/older]   →  src/data/nba-results-1976-93.json.gz
+ *   node tools/older-results.mjs [--logs /home/claude/work/older]   →  src/data/nba-results-1973-93.json.gz
  *
  * Checked: each team-season's regular-season record against the NBA Guide's (src/data/nba-team-seasons-2026-27.json), and each
  * season's champion (the winner of its last series) against the NBA Finals MVP's team (src/data/nba-history-2026-27.json).
@@ -25,7 +25,7 @@ const CITY = { ATL: "Atlanta", BOS: "Boston", BKN: "New Jersey", CHA: "Charlotte
 const tag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 const games = [], problems = [];
 const official = JSON.parse(fs.readFileSync("src/data/nba-team-seasons-2026-27.json", "utf8")).teams;
-for (let y = 1976; y <= 1992; y++) {
+for (let y = 1973; y <= 1992; y++) {   // 0.215.0: from 1973-74
   for (const [file, type] of [[`t-${tag(y)}.json`, 2], [`tpo-${tag(y)}.json`, 3]]) {
     const T = JSON.parse(fs.readFileSync(path.join(LOGS, file), "utf8")).resultSets[0], i = (k) => T.headers.indexOf(k);
     const by = {};
@@ -45,6 +45,6 @@ const fmvp = Object.fromEntries((JSON.parse(fs.readFileSync("src/data/nba-histor
 const S = seriesOf(games);
 for (const [s, x] of Object.entries(S)) if (!(fmvp[s] || "").includes(CITY[x.champion])) problems.push(`${s}: champion ${x.champion}, Finals MVP's team ${fmvp[s]}`);
 games.sort((a, b) => a[0].localeCompare(b[0]));
-fs.writeFileSync("src/data/nba-results-1976-93.json.gz", zlib.gzipSync(JSON.stringify({ source: "stats.nba.com leaguegamelog (teams), regular season and playoffs; tools/older-results.mjs", seasons: "1976-77 to 1992-93", columns: ["date", "home", "away", "homeScore", "awayScore", "type"], games }), { level: 9 }));
+fs.writeFileSync("src/data/nba-results-1973-93.json.gz", zlib.gzipSync(JSON.stringify({ source: "stats.nba.com leaguegamelog (teams), regular season and playoffs; tools/older-results.mjs", seasons: "1973-74 to 1992-93", columns: ["date", "home", "away", "homeScore", "awayScore", "type"], games }), { level: 9 }));
 console.log(`${games.length} games (${games.filter((g) => g[5] === 3).length} playoff); champions: ${Object.entries(S).map(([s, x]) => `${s} ${x.champion} over ${x.finalist}`).join(", ")}`);
 console.log(problems.length ? `problems: ${problems.join("; ")}` : "every record matches the Guide, every champion the Finals MVP's team");

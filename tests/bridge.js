@@ -631,18 +631,18 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const rare = (r) => Object.fromEntries([...r.cards].filter(([k]) => k.startsWith("cc-rare-")).map(([k, c]) => [k.replace("cc-rare-rr1-", ""), c]));
     const go = async (games) => { const r = run({ games }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
     const r3 = await go(gm()), q3 = rare(r3);
-    ok(Object.keys(q3).sort().join(" ") === "v1 w1" && q3.w1.icon === "🦄 ONE OF ONE" && q3.w1.text === "Big Man (AAA) — 52 points and 24 rebounds: no one else has done that since 1976-77"
-      && q3.w1.sub === "Command Center · regular season, box scores since 1976-77" && q3.w1.statLine === "52 PTS · 24 REB"
-      && q3.v1.icon === "👀 ON THE VERGE" && q3.v1.text === "Verge Man (AAA) — 2 more assists would make it 34 points, 19 rebounds and 13 assists: done once since 1976-77",
+    ok(Object.keys(q3).sort().join(" ") === "v1 w1" && q3.w1.icon === "🦄 ONE OF ONE" && q3.w1.text === "Big Man (AAA) — 52 points and 24 rebounds: no one else has done that since 1973-74"
+      && q3.w1.sub === "Command Center · regular season, box scores since 1973-74" && q3.w1.statLine === "52 PTS · 24 REB"
+      && q3.v1.icon === "👀 ON THE VERGE" && q3.v1.text === "Verge Man (AAA) — 2 more assists would make it 34 points, 19 rebounds and 13 assists: done once since 1973-74",
       "bridge v27 (0.141.17): a line matched by no one since 1993-94 is carded at once, naming only the stats that matter (tonight's game, already in the file, not counted against itself); one a small step short is \"on the verge\"; 40 points on 13 shots waits; 31-9-7 says nothing",
       JSON.stringify(Object.entries(q3).map(([k, c]) => [k, c.icon, c.text, c.sub, c.statLine])));
     // He gets there: the card replaces the warning, with who did it before.
     const v1 = r3.ctx.GAMES[0].boxscore.away.find((p) => p.id === "v1"); v1.ast = 13; r3.ctx.runAlertChecks(); await flush();
     const reached = rare(r3).v1;
-    ok(reached?.icon === "🦄 RARE LINE" && reached.text === "Verge Man (AAA) — 34 points, 19 rebounds and 13 assists: the 2nd time since 1976-77" && /^Command Center · Before: [^·]+ \d+\/\d+\/\d\d · regular season/.test(reached.sub),
+    ok(reached?.icon === "🦄 RARE LINE" && reached.text === "Verge Man (AAA) — 34 points, 19 rebounds and 13 assists: the 2nd time since 1973-74" && /^Command Center · Before: [^·]+ \d+\/\d+\/\d\d · regular season/.test(reached.sub),
       "bridge v27: reaching it turns the warning into the card, with who did it before", JSON.stringify(reached));
     const r4 = await go(gm({ period: 4, clock: "4:00" })), q4 = rare(r4);
-    ok(q4.q1?.icon === "🦄 RARE LINE · AS IT STANDS" && q4.q1.text === "Quick One (AAA) — 40 points on 13 shots: the 4th time since 1976-77, 4:00 left in the 4th" && q4.q1.sub.includes("stands only if the game ends here"),
+    ok(q4.q1?.icon === "🦄 RARE LINE · AS IT STANDS" && q4.q1.text === "Quick One (AAA) — 40 points on 13 shots: the 4th time since 1973-74, 4:00 left in the 4th" && q4.q1.sub.includes("stands only if the game ends here"),
       "bridge v27: points on few shots is carded \"as it stands\" in the last five minutes", JSON.stringify(q4.q1));
     const q1 = r4.ctx.GAMES[0].boxscore.away.find((p) => p.id === "q1"); q1.fga = 16; r4.ctx.GAMES[0].clock = "2:00"; r4.ctx.runAlertChecks(); await flush();
     ok(rare(r4).q1?.ended === true && rare(r4).q1.text === "Quick One (AAA) — no longer a rare line: 40 pts on 16 shots, 4 reb, 5 ast",

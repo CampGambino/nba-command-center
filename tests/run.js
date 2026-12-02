@@ -5117,9 +5117,9 @@ await bridgeChecks(ok, root);
   const probes = [["pra", [52, 24, 0]], ["pra", [50, 23, 0]], ["pra", [34, 19, 13]], ["rbp", [9, 9, 40]], ["p3a", [52, 8, 10]], ["pra", [40, 10, 10]]];
   const exact = probes.every(([c, v]) => { const keys = LR.COMBOS.find((x) => x.id === c).keys, l = Object.fromEntries(keys.map((k, i) => [k, v[i]])); const w = LR.pastCount(D, c, l), b = brute(c, v); return b <= LR.RARE_MAX ? w && w.length === b : w === null; });
   ok(fs.readFileSync(path.join(root, "src", "situations", "linerare.js"), "utf8") === fs.readFileSync(path.join(root, "docs", "lib", "situations", "linerare.js"), "utf8")
-    && A.games === 55548 && A.first === "1976-10-21" && A.from === "1976-77" && A.fromBy.sbp === "1983-84" && A.fromBy.pra === "1976-77" && A.cupTitleGamesLeftOut === 3
+    && A.games === 57726 && A.first === "1973-10-09" && A.from === "1973-74" && A.fromBy.sbp === "1983-84" && A.fromBy.pra === "1973-74" && A.cupTitleGamesLeftOut === 3
     && wemb.hits[0]?.line === "52 points and 24 rebounds" && wemb.hits[0].n === 0 && !bam.hits.length && trivial.hits[0]?.line === "50 points and 23 rebounds" && exact,
-    "rare combinations (0.141.17): the bridge's copy is the build's; 55,548 games since 1976-77 (0.149.0: every regular-season game, All-Star games and Cup title games out; 0.211.0: NBA.com's 1976-93, steals and blocks from 1983-84); 52 and 24 is no one else's; an 83-point night is the single-game lists' card, not this one; a trivial qualifier (1 block) is never what makes a line rare; the boundary equals a brute-force count",
+    "rare combinations (0.141.17): the bridge's copy is the build's; 57,726 games since 1973-74 (0.149.0: every regular-season game, All-Star games and Cup title games out; 0.211.0: NBA.com's 1976-93, steals and blocks from 1983-84; 0.215.0: 1973-76); 52 and 24 is no one else's; an 83-point night is the single-game lists' card, not this one; a trivial qualifier (1 block) is never what makes a line rare; the boundary equals a brute-force count",
     JSON.stringify({ wemb: wemb.hits[0], bam: bam.hits, trivial: trivial.hits[0], exact }));
 }
 
@@ -8023,7 +8023,7 @@ await bridgeChecks(ok, root);
       const hist = (from) => ({ from, games: [...Array.from({ length: 30 }, (_, i) => [`2001-01-${String(i + 1).padStart(2, "0")}`, "BOS", [["a", 45], ["b", 35], ["c", 10], ["d", 5]]])], names: {} });
       const night = [{ id: "g1", d: "2026-11-21", h: "LAL", a: "CHA", hs: 120, as: 100, pl: { x1: [0, 1, 36, 47, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0], x2: [0, 1, 36, 36, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0] } }];
       const m93 = NF.mateLines({ rows: night, hist: hist("1993-94"), names: { x1: "A One", x2: "B Two" }, since: "2026-11-21" })[0], m76 = NF.mateLines({ rows: night, hist: hist("1976-77"), names: { x1: "A One", x2: "B Two" }, since: "2026-11-21" })[0];
-      ok(LR.COMBOS.length === 20 && sets.size === 20 && LR.COMBOS.slice(0, 5).map((c) => c.id).join() === "pra,p3a,rbp,sbp,asp" && Object.keys(A.hist).length === 21 && A.fromBy.rts === "1983-84" && A.fromBy.prt === "1976-77"
+      ok(LR.COMBOS.length === 20 && sets.size === 20 && LR.COMBOS.slice(0, 5).map((c) => c.id).join() === "pra,p3a,rbp,sbp,asp" && Object.keys(A.hist).length === 21 && A.fromBy.rts === "1983-84" && A.fromBy.prt === "1973-74"
         && luka.hits[0]?.line === "15 rebounds, 8 threes and 5 steals" && luka.hits[0].n === 0 && !plain.hits.length && !plain.warn.length
         && L("unique", "Darius Acuff Jr.", "Darius Acuff Jr.'s 10th 25-point game in his first 20 career games: tied for the most by a player in his first 20 since 1976-77 (with Michael Jordan in 1984-85 and Bernard King in 1977-78)") === "Michael Jordan"
         && L("unique", "Yaxel Lendeborg", "tied for the most since 1993-94 (with Dajuan Wagner in 2002-03)") === null

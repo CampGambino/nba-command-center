@@ -31,7 +31,11 @@ const TRI = { 1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 161061274
   1610612758: "SAC", 1610612759: "SAS", 1610612760: "OKC", 1610612762: "UTA", 1610612764: "WAS", 1610612765: "DET", 1610612766: "CHA" };
 
 const R = JSON.parse(zlib.gunzipSync(fs.readFileSync(FILE)));
-if (R.from === "1976-77") { console.error("the file already has the older seasons"); process.exit(1); }
+// 0.215.0: run again over a file that has older seasons: they are taken out first and counted afresh (1973-74 on)
+const modern = (L) => (L || []).filter((r) => r[4] >= "1993-94");
+R.runs = modern(R.runs); R.maybe = modern(R.maybe);
+R.unknown = Object.fromEntries(Object.entries(R.unknown || {}).map(([t, o]) => [t, Object.fromEntries(Object.entries(o).filter(([s]) => s >= "1993-94"))]));
+R.source = String(R.source || "").replace(/; \d{4}-\d\d to 1992-93 from NBA\.com.*$/, "");
 // the games on file, and every regular-season game NBA.com's team logs have
 const bySeason = {}, names = {}, have = new Set(), seen = new Set();
 for (const f of fs.readdirSync(DIR).filter((x) => /^f-old-\d+\.json$/.test(x))) {
@@ -67,7 +71,7 @@ for (const [s0, teams] of Object.entries(bySeason)) for (const [team, list] of O
   const ids = new Set(list.flatMap((r) => [...r.lines.keys()]));
   const gaps = list.some((r) => !r.known);
   for (const id of ids) for (const [k, test, stats] of FEATS) {
-    if (+s0 < Math.max(...stats.map((x) => STAT_FROM[x] ?? 1976))) continue;   // blocks before 1983-84: not whole
+    if (+s0 < Math.max(...stats.map((x) => STAT_FROM[x] ?? 1973))) continue;   // blocks before 1983-84: not whole
     const seq = [];
     for (const r of list) { if (!r.known) seq.push([null, r.d]); else if (r.lines.has(id)) seq.push([test(r.lines.get(id)), r.d]); }
     const walk = (wild, out) => {
@@ -81,7 +85,7 @@ for (const [s0, teams] of Object.entries(bySeason)) for (const [team, list] of O
   }
 }
 const byN = (a, b) => b[2] - a[2] || a[5].localeCompare(b[5]);
-const merged = { ...R, source: `${R.source}; 1976-77 to 1992-93 from NBA.com's game logs (tools/older-archive.mjs), added by tools/feat-runs-older.mjs`, from: "1976-77",
+const merged = { ...R, source: `${R.source}; 1973-74 to 1992-93 from NBA.com's game logs (tools/older-archive.mjs), added by tools/feat-runs-older.mjs`, from: "1973-74",
   fromBy: { blk5: "1983-84" }, built: new Date().toISOString().slice(0, 10),
   runs: [...R.runs, ...runs].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]) || byN(a, b)),
   maybe: [...(R.maybe || []), ...maybe].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]) || byN(a, b)),

@@ -21,7 +21,7 @@ const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >=
 // (src/records/morefeats.js STAT_FROM: blocks 1983-84), said as `since`. Without --older, 1993-94.
 import { STAT_FROM, yearTag } from "../src/records/morefeats.js";
 const OLDER = process.argv.includes("--older");
-export const sinceOf = (B) => yearTag(Math.max(OLDER ? 1976 : 1993, ...Object.keys(B.min).map((k) => STAT_FROM[k] ?? 1976)));
+export const sinceOf = (B) => yearTag(Math.max(OLDER ? 1973 : 1993, ...Object.keys(B.min).map((k) => STAT_FROM[k] ?? 1973)));
 const CUP_FINALS = new Set(["2023-12-09", "2024-12-17", "2025-12-16"]);
 import { countedGame } from "./odd-games/counted.mjs";
 const COLS = ["min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf", "pm"];
@@ -29,7 +29,7 @@ export const BOARDS = {
   p25t5b3: { label: "25-point games with 5+ threes and 3+ blocks", one: "25-point game with 5+ threes and 3+ blocks", short: "25 points + 5 threes + 3 blocks", min: { pts: 25, fg3m: 5, blk: 3 } },
 };
 // Each season's regular-season games (NBA.com's season game lists, 0.149.0; 1230 otherwise; 2012-13 had one cancelled)
-const EXPECT = { "1983-84": 943, "1984-85": 943, "1985-86": 943, "1986-87": 943, "1987-88": 943, "1988-89": 1025, "1989-90": 1107, "1990-91": 1107, "1991-92": 1107, "1992-93": 1107, "1976-77": 902, "1977-78": 902,
+const EXPECT = { "1983-84": 943, "1984-85": 943, "1985-86": 943, "1986-87": 943, "1987-88": 943, "1988-89": 1025, "1989-90": 1107, "1990-91": 1107, "1991-92": 1107, "1992-93": 1107, "1973-74": 697, "1974-75": 738, "1975-76": 738, "1976-77": 902, "1977-78": 902,
   "1978-79": 902, "1979-80": 902, "1980-81": 943, "1981-82": 943, "1982-83": 943, "1993-94": 1107, "1994-95": 1107, "1995-96": 1189, "1996-97": 1189, "1997-98": 1189, "1998-99": 725, "1999-00": 1189, "2000-01": 1189,
   "2001-02": 1189, "2002-03": 1189, "2003-04": 1189, "2011-12": 990, "2012-13": 1229 };
 

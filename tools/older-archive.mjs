@@ -22,7 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const LOGS = arg("--logs", "/home/claude/work/older"), OUT = arg("--out", "/home/claude/work/full"), FROM = 1976, TO = 1992;
+const LOGS = arg("--logs", "/home/claude/work/older"), OUT = arg("--out", "/home/claude/work/full"), FROM = +arg("--from", 1973), TO = +arg("--to", 1992);   // 0.215.0: 1973-74 on (the user, 12/2: "pull from 1973-74 to start")
 const HEAD = { Referer: "https://www.nba.com/", Origin: "https://www.nba.com", Accept: "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" };
 const tag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 const TRI = { 1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 1610612741: "CHI", 1610612742: "DAL", 1610612743: "DEN", 1610612744: "GSW", 1610612745: "HOU", 1610612746: "LAC", 1610612747: "LAL",
@@ -35,6 +35,7 @@ const minOf = (m) => (m == null ? 0 : typeof m === "number" ? m : String(m).incl
 const COLS = ["MIN", "PTS", "FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "OREB", "DREB", "REB", "AST", "STL", "BLK", "TOV", "PF"];
 fs.mkdirSync(OUT, { recursive: true });
 const report = { seasons: {}, leftOut: [], refilled: 0, wl: [] };
+const before = fs.existsSync(path.join(LOGS, "report.json")) ? JSON.parse(fs.readFileSync(path.join(LOGS, "report.json"), "utf8")) : null;   // a run over some seasons keeps the others' report
 for (let y = FROM; y <= TO; y++) {
   const s = tag(y);
   const P = JSON.parse(fs.readFileSync(path.join(LOGS, `p-${s}.json`), "utf8")).resultSets[0], T = JSON.parse(fs.readFileSync(path.join(LOGS, `t-${s}.json`), "utf8")).resultSets[0];
@@ -57,7 +58,11 @@ for (let y = FROM; y <= TO; y++) {
       if (!j) { j = await get(`https://stats.nba.com/stats/boxscoretraditionalv2?GameID=${gid}&StartPeriod=0&EndPeriod=10&StartRange=0&EndRange=28800&RangeType=0`); if (j) fs.writeFileSync(f, JSON.stringify(j)); await new Promise((r) => setTimeout(r, 600)); }
       const b = j?.resultSets?.[0], bi = (x) => b?.headers.indexOf(x);
       const B = (b?.rowSet || []).filter((r) => String(r[bi("TEAM_ID")]) === k.split("|")[1] && r[bi("PLAYER_ID")]).map((r) => COLS.reduce((o, c) => ((o[c] = c === "MIN" ? minOf(r[bi(c)]) : r[bi(c)]), o), { id: r[bi("PLAYER_ID")], name: r[bi("PLAYER_NAME")] }));
-      if (B.length && adds(B, t)) { L = B; st.refilled++; report.refilled++; } else { st.leftOut++; report.leftOut.push(`${s} ${t[ti("GAME_DATE")]} ${t[ti("MATCHUP")]}: players ${sum(L, "PTS")} points in ${sum(L, "MIN")} minutes, team ${t[ti("PTS")]} in ${t[ti("MIN")]}`); games[k.split("|")[0]] = null; continue; }
+      // 0.215.0: a team-game whose points add up but whose minutes are missing and whose rebounds or assists don't add up
+      // (1973-74: 30 team-games, most of Atlanta's, Detroit's and Houston's early ones) is kept for its scoring: rebounds and
+      // assists are marked unknown below, like any column that doesn't add up. Leaving it out cost its players a game of points.
+      const scoring = (X) => X.length >= 5 && sum(X, "PTS") === t[ti("PTS")] && sum(X, "FGM") === t[ti("FGM")] && sum(X, "FTM") === t[ti("FTM")];
+      if (B.length && adds(B, t)) { L = B; st.refilled++; report.refilled++; } else if (scoring(L)) { st.scoringOnly = (st.scoringOnly || 0) + 1; } else { st.leftOut++; report.leftOut.push(`${s} ${t[ti("GAME_DATE")]} ${t[ti("MATCHUP")]}: players ${sum(L, "PTS")} points in ${sum(L, "MIN")} minutes, team ${t[ti("PTS")]} in ${t[ti("MIN")]}`); games[k.split("|")[0]] = null; continue; }
     }
     const known = {};
     for (const [c, k2] of [["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["OREB", "oreb"], ["TOV", "tov"]]) known[k2] = t[ti(c)] != null && sum(L, c) === t[ti(c)];
@@ -74,8 +79,9 @@ for (let y = FROM; y <= TO; y++) {
   let n = 0;
   for (const [gid, g] of Object.entries(games)) { if (!g || g.t.length !== 2) continue; fs.writeFileSync(path.join(OUT, `f-old-${gid}.json`), JSON.stringify(g)); n++; }
   report.seasons[s] = { ...st, games: n };
-  console.log(`${s}: ${n} games; ${st.refilled} team-games read again from the box score, ${st.leftOut} left out; unknown: ${Object.entries(st.nulls).map(([k, v]) => `${k} ${v}`).join(", ") || "none"}`);
+  console.log(`${s}: ${n} games; ${st.refilled} team-games read again from the box score, ${st.scoringOnly || 0} kept for scoring only, ${st.leftOut} left out; unknown: ${Object.entries(st.nulls).map(([k, v]) => `${k} ${v}`).join(", ") || "none"}`);
 }
+if (before) { report.seasons = { ...before.seasons, ...report.seasons }; const mine = new Set(Object.keys(report.seasons).filter((s) => +s.slice(0, 4) >= FROM && +s.slice(0, 4) <= TO)); report.leftOut = [...(before.leftOut || []).filter((x) => !mine.has(x.slice(0, 7))), ...report.leftOut]; report.wl = [...(before.wl || []).filter((x) => !mine.has(x.slice(0, 7))), ...report.wl]; }
 fs.writeFileSync(path.join(LOGS, "report.json"), JSON.stringify(report, null, 1));
 console.log(`records against the Guide: ${report.wl.length ? report.wl.join("; ") : "every team-season matches"}; left out: ${report.leftOut.length}`);
 for (const x of report.leftOut.slice(0, 20)) console.log(`  ${x}`);

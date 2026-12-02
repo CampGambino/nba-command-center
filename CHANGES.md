@@ -2,6 +2,23 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.215.0 (2026-12-02): box scores from 1973-74
+
+The user, 12/2, 4:25 PM, asked whether to pull the seasons before 1976-77: "pull from 1973-74 to start". NBA.com's game logs for 1973-74, 1974-75 and 1975-76 (9 requests, and 140 player pages for birthdates), under the same okay as 0.210.0: only summary tables are in the repo.
+
+- **2,173 more games; every table now starts in 1973-74** (57,726 games): season feats, teammates, ages, the nine concepts of 0.209.0, the six checks of 0.213.0, team month records and "what happened next" (results and playoffs: src/data/nba-results-1973-93.json.gz, renamed), franchise runs, and NBA Live's rare-line archive (the card says its own year, so "since 1973-74" with no bridge change). Every team record matches the Guide; the champions match the Finals MVPs' teams (1973-74 BOS, 1974-75 GSW, 1975-76 BOS).
+- **What the three seasons add is points, rebounds, assists, field goals and free throws.** Steals and blocks stay at 1983-84: the league began counting them in 1973-74, but NBA.com's logs have them for only about two thirds of the games before 1983-84 (`STAT_FROM`, unchanged for them).
+- **Games kept for their scoring** (tools/older-archive.mjs): a team-game whose points, field goals and free throws add up but whose minutes are missing and whose rebounds or assists don't add up was left out whole in 0.210.0 (6 games of 1978-82). 1973-74 has 15 such games, most of Atlanta's, Detroit's and Houston's first weeks, which would have cost Pete Maravich and Bob Lanier games of points. They are now kept with rebounds and assists marked unknown, as any column that doesn't add up is; 5 of the 6 older ones come back the same way. One game is still out (4/12/85 DET-WAS, field goals don't add up).
+- **Not whole, said here:** rebounds are unknown for 26 team-games and assists for 45 of the 4,346 in 1973-76 (the readers count an unknown as 0, as they have for 1976-83's few); a count of a rebound or assist feat "since 1973-74" can be short by a game.
+- A rookie of 1973-76, as of 1976-77, is one drafted that year (an ABA player's first NBA season is not a rookie season); the Jazz are "in franchise history" from 1974-75 (`FOUNDED`), New Orleans included.
+- tools/feat-runs-older.mjs can be run again over a file that already has older seasons (it recounts them).
+
+**What changed on today's page:** Towns's 20 straight double-doubles to open the season is tied for the 3rd-longest start since 1973-74 (was 2nd since 1976-77); Gilgeous-Alexander's 8 straight games with 12+ made field goals is tied for the 10th-longest run in a season (was 7th), and one more tonight ties for the 6th (was 4th). Dončić's 35.8 is still the 3rd-highest (Bob McAdoo's 34.5 in 1974-75 is now 5th on that list). Five other lines changed only their year.
+
+**Checked:** spot checks against known seasons (McAdoo 2,831 points and 34.5 in 1974-75; Elvin Hayes 1,463 rebounds in 1973-74; Kareem Abdul-Jabbar 1,383 in 1975-76; the streak and milestone tops unchanged); a full build of 12/2 with every "since" line set against the live page's; check-pages OK; bundled rules up to date.
+
+**Tests:** 1,502 pass (3 updated to the new archive; the bridge's rare-line cards now read "since 1973-74").
+
 ## 0.214.0 (2026-12-02): the user's page review, the quick ones (menu, clutch page, "ties", 90%)
 
 The user, 12/2, 4:25 PM, with twelve screenshots. This release is the page fixes; the new front-page checks, the two redesigns, the NBA Live alert and the 1973-74 pull follow.

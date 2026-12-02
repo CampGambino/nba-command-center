@@ -36,7 +36,7 @@ const seasonTag = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), a = m >
  * Threes before 1979-80 are 0 (no three-point line), so they start with the rest. A double-double or triple-double before
  * 1983-84 counts steals and blocks only where NBA.com has them (most games): its window is the points' and rebounds'.
  */
-export const STAT_FROM = { pts: 1976, reb: 1976, ast: 1976, fg3m: 1976, fgm: 1976, ftm: 1976, stl: 1983, blk: 1983, oreb: 1983 };
+export const STAT_FROM = { pts: 1973, reb: 1973, ast: 1973, fg3m: 1973, fgm: 1973, ftm: 1973, stl: 1983, blk: 1983, oreb: 1983 };   // 0.215.0: 1973-74 (was 1976-77)
 export const yearTag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 export const sinceOf = (hist, stats = []) => { const base = +String(hist?.from || "1993-94").slice(0, 4); return yearTag(Math.max(base, ...stats.map((k) => STAT_FROM[k] ?? base))); };
 

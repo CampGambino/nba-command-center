@@ -29,7 +29,7 @@ import { FIRSTN_KINDS, FIRSTN, RUN_KINDS, MADE_RUN, TRIOS, trioId, trioCell, CAP
   AGE_CUT_FEATS, AGE_CUTS, AGE_CUT, NIGHT_KINDS, NIGHT_COLS, years, STAT_FROM, statsOf } from "../src/records/morefeats.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1976 : 1993;
+const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1973 : 1993;
 const OLD = fs.existsSync("src/data/older-ids.json") ? JSON.parse(fs.readFileSync("src/data/older-ids.json", "utf8")) : {};
 if (!OLDER) for (const k of ["dob", "debut", "drafted", "pos"]) OLD[k] = {};   // NBA.com's positions (posNba) are used either way
 const win = (stats) => Math.max(FIRST, ...stats.map((k) => STAT_FROM[k] ?? FIRST));   // the first season a kind counts
@@ -74,7 +74,7 @@ const recent = new Set();
 for (const [id, gs] of Object.entries(P)) {
   if (gs.some((x) => x[0] >= 2024)) recent.add(id);
   const deb = DEBUT[id], dr = OLD.drafted?.[id];
-  const aba = gs[0][0] === 1976 && id.startsWith("n") && dr !== 1976;   // an ABA player's first NBA season, 1976-77
+  const aba = gs[0][0] <= 1976 && id.startsWith("n") && dr !== gs[0][0];   // an ABA player's first NBA season, 1976-77
   if (!aba && (deb != null ? deb === gs[0][0] : gs[0][0] >= FIRST + 1)) {
     const c = {};
     gs.slice(0, 82).forEach((x, i) => { for (const [k, t] of FIRSTN_KINDS) { if (t(x[2])) c[k] = (c[k] || 0) + 1; if (c[k]) ((firstN[k] ??= [])[i] ??= []).push([c[k], id, tag(gs[0][0])]); } });

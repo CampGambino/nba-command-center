@@ -21,7 +21,7 @@ import { ageText } from "./nightfeats.js";
 import { alsoFor } from "../anticipate/prep.js";
 
 export const STATS = ["pts", "reb", "ast", "stl", "blk", "fg3m"];
-export const DAY0 = "1976-01-01";
+export const DAY0 = "1973-01-01";
 export const STREAK = { keep: 40, top: 10, near: 5 };
 export const SEASON = { keep: 60, share: 0.7, top: 10, early: 3, star: 0.9, minTeamGames: 15, games: 82, lateMonth: 3 };
 export const MONTH = { keep: 40, cal: 10, team: 5, minGames: 10, days: 5, top: 10, calTop: 5, teamTop: 2 };
@@ -31,7 +31,7 @@ export const MILESTONES = { pts: [1000, 2000, 3000, 5000, 10000, 15000, 20000, 2
 export const MILE = { keep: 25, top: 10, share: 3, reach: 1.5 };   // a place is said in the top 10 and the top third of those who got there (or first)
 export const FIRST = { teamYears: 10, leagueYears: 5 };
 // a franchise whose first season is inside the box scores: "in franchise history", not "since at least 1976-77"
-export const FOUNDED = { DAL: 1980, CHA: 1988, MIA: 1988, MIN: 1989, ORL: 1989, TOR: 1995, MEM: 1995, NOP: 2002 };
+export const FOUNDED = { UTA: 1974, DAL: 1980, CHA: 1988, MIA: 1988, MIN: 1989, ORL: 1989, TOR: 1995, MEM: 1995, NOP: 2002 };
 
 const r2 = (x) => Math.round(x * 100) / 100;
 const fmt = (n) => n.toLocaleString("en-US");
@@ -39,7 +39,7 @@ const played = (g) => g.min > 0 || g.cameo;
 const listAnd = (xs) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const tens = (l) => [l.pts, l.reb, l.ast, l.stl, l.blk].filter((x) => x >= 10).length;
 const seasonStart = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
-const sinceBy = (hist, stats = []) => yearTag(Math.max(+String(hist?.from || "1976-77").slice(0, 4), ...stats.map((k) => STAT_FROM[k] ?? 1976)));
+const sinceBy = (hist, stats = []) => yearTag(Math.max(+String(hist?.from || "1973-74").slice(0, 4), ...stats.map((k) => STAT_FROM[k] ?? 1973)));
 const WORD = { pts: ["point", "points"], reb: ["rebound", "rebounds"], ast: ["assist", "assists"], fg3m: ["three", "threes"], stl: ["steal", "steals"], blk: ["block", "blocks"], td: ["triple-double", "triple-doubles"] };
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const place = (r, tied, what) => `${tied ? "tied for " : ""}${r === 1 ? `the ${what}` : `the ${ord(r)}-${what}`}`;
@@ -71,7 +71,7 @@ export const notableLine = (l) => l.pts >= 35 || l.reb >= 18 || l.ast >= 14 || l
 const STEPS = { pts: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80], reb: [10, 12, 15, 18, 20, 22, 25, 30], ast: [10, 12, 14, 15, 18, 20, 22, 25], stl: [4, 5, 6, 7, 8, 9, 10], blk: [4, 5, 6, 7, 8, 9, 10, 12], fg3m: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14] };
 const floorStep = (k, v) => { let out = null; for (const s of STEPS[k]) if (v >= s) out = s; return out; };
 const COLS = { pts: 3, reb: 4, ast: 5, stl: 6, blk: 7, fg3m: 8 };
-const dateOf = (day) => new Date(Date.parse(`${DAY0}T12:00:00Z`) + day * 864e5).toISOString().slice(0, 10);
+const dateOf = (day, day0 = DAY0) => new Date(Date.parse(`${day0}T12:00:00Z`) + day * 864e5).toISOString().slice(0, 10);
 const SAY_ORDER = ["pts", "reb", "ast", "fg3m", "stl", "blk"];
 const sayTh = (th) => listAnd(SAY_ORDER.filter((k) => th[k] != null).map((k) => `${th[k]}+ ${WORD[k][1]}`));
 /**
@@ -104,7 +104,7 @@ export function firstSinceLines({ pg, names = {}, hist, since }) {
       for (let i = T.rows.length - 1; i >= 0 && !(lg && tm); i--) {
         const r = T.rows[i];
         if (!sub.every((k) => r[COLS[k]] >= th[k])) continue;
-        const d = dateOf(r[0]); if (seasonStart(d) < from) break;
+        const d = dateOf(r[0], hist.lines.day0); if (seasonStart(d) < from) break;
         const hit = { d, id: T.ids[r[1]], team: T.teams[r[2]] };
         lg ??= hit; if (!tm && hit.team === me.team) tm = hit;
       }

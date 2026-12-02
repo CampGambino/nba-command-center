@@ -29,7 +29,7 @@ import { OPEN_KINDS, CAREER_KINDS, PREFIX_BAR, WINDOW_BAR, STATS6 } from "../src
 import { STAT_FROM } from "../src/records/morefeats.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1976 : 1993;
+const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1973 : 1993;
 const OLD = OLDER ? JSON.parse(fs.readFileSync("src/data/older-ids.json", "utf8")) : { debut: {}, drafted: {} };
 const whole = (k, s) => s >= Math.max(FIRST, STAT_FROM[k] ?? FIRST);   // a stat's season is on file whole
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
@@ -76,7 +76,7 @@ for (const [id, gs] of Object.entries(P)) {
   if (Object.keys(c).length) careers[id] = c;
   // rookies: a player whose first archive season is his debut season (ESPN's debutYear; without one, a first season from
   // 1994-95, since a player first seen in 1993-94 may have played before it). Michael Jordan's 1994-95 is not a debut.
-  const deb = DEBUT[id], dr = OLD.drafted?.[id], aba = gs[0][0] === 1976 && id.startsWith("n") && dr !== 1976;
+  const deb = DEBUT[id], dr = OLD.drafted?.[id], aba = gs[0][0] <= 1976 && id.startsWith("n") && dr !== gs[0][0];
   if (!aba && (deb != null ? deb === gs[0][0] : gs[0][0] >= FIRST + 1)) {
     const tot = Object.fromEntries(STATS6.map((k) => [k, 0]));
     gs.slice(0, 82).forEach((x, i) => { for (const k of STATS6) { if (!whole(k, gs[0][0])) continue; tot[k] += x[3][k] || 0; ((rookies[k] ??= [])[i] ??= []).push([tot[k], id, tag(gs[0][0])]); } });

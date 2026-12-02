@@ -783,12 +783,12 @@ for (const [tri, games] of Object.entries(perTeam)) {
           const pr = M.pairLines({ pg, names: NAMES, hist: more, since: yday });
           const ag = M.ageCutLines({ pg, dob, names: NAMES, hist: more, since: yday });
           const zlib = await import("node:zlib"), rd = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? (f.endsWith(".gz") ? JSON.parse(zlib.gunzipSync(fs.readFileSync(p))) : JSON.parse(fs.readFileSync(p, "utf8"))) : null; };
-          const older0 = rd("nba-results-older.json.gz"), recent = rd("nba-results-history.json"), po = rd("nba-playoffs-older.json.gz"), r76 = rd("nba-results-1976-93.json.gz");
+          const older0 = rd("nba-results-older.json.gz"), recent = rd("nba-results-history.json"), po = rd("nba-playoffs-older.json.gz"), r76 = rd("nba-results-1973-93.json.gz");
           const { PLAY_IN_DATES } = await import("../src/situations/results.js");
           // 0.210.0: NBA.com's 1976-77 to 1992-93 results and playoffs before ESPN's (tools/older-results.mjs)
           const older = r76 ? { columns: ["date", "home", "away", "homeScore", "awayScore"], games: [...r76.games.filter((g) => g[5] === 2).map((g) => g.slice(0, 5)), ...(older0?.games || [])] } : older0;
           const poGames = [...(r76?.games || []).filter((g) => g[5] === 3), ...(po?.games || []).map((g) => [...g, 3]), ...(recent?.games || []).filter((g) => g[5] === 3 && !PLAY_IN_DATES.has(g[0]))];
-          const oc = M.outcomeLines({ rows, older, recent, playoffs: M.seriesOf(poGames), skip: po?.incomplete || [], since: yday, from: r76 ? "1976-77" : undefined });
+          const oc = M.outcomeLines({ rows, older, recent, playoffs: M.seriesOf(poGames), skip: po?.incomplete || [], since: yday, from: r76 ? String(r76.seasons || "1976-77").slice(0, 7) : undefined });
           const flowF = path.join(root, "docs", "data", "flowstats.json"), leads = fs.existsSync(flowF) ? JSON.parse(fs.readFileSync(flowF, "utf8")).leads || null : null;
           const nc = M.nightCountLines({ pg, hist: more, names: NAMES, leads, since: yday });
           // one player's night can set off several of these (Wembanyama's 50 on 11/21: three): each after his best ranks 0.4 lower
@@ -803,7 +803,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
               const ml = H.milestoneLines({ pg, names: NAMES, hist: H76, dob, rookies, since: yday, today });
               since76 = [...fs76, ...ml.last];
               prep.lines.push(...sp, ...pm, ...ml.prep);
-              console.log(`since 1976-77: ${fs76.length} first-since line(s), ${sp.length} season pace(s), ${pm.length} player month(s), ${ml.last.length} round number(s) reached, ${ml.prep.length} within reach`);
+              console.log(`since ${H76.from}: ${fs76.length} first-since line(s), ${sp.length} season pace(s), ${pm.length} player month(s), ${ml.last.length} round number(s) reached, ${ml.prep.length} within reach`);
             }
           } catch (e) { prep.errors.push(`since 1976-77: ${e.message}`); }
           const fresh = [...fn, ...mr.last, ...tr, ...sc, ...pr, ...ag, ...oc, ...nc, ...since76].sort((a, b) => b.score - a.score), nth = {};
@@ -856,9 +856,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const older = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "nba-results-older.json.gz"))).toString("utf8"));
         const recent = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8"));
         // 0.210.0: and NBA.com's 1976-77 to 1992-93 (src/data/nba-results-1976-93.json.gz, tools/older-results.mjs)
-        const f76 = path.join(root, "src", "data", "nba-results-1976-93.json.gz"), r76 = fs.existsSync(f76) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(f76))) : null;
+        const f76 = path.join(root, "src", "data", "nba-results-1973-93.json.gz"), r76 = fs.existsSync(f76) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(f76))) : null;
         const olderAll = r76 ? { columns: ["date", "home", "away", "homeScore", "awayScore"], games: [...r76.games.filter((g) => g[5] === 2).map((g) => g.slice(0, 5)), ...older.games] } : older;
-        const mr = monthRecordLines({ rows, older: olderAll, recent, today, from: r76 ? "1976-77" : undefined });
+        const mr = monthRecordLines({ rows, older: olderAll, recent, today, from: r76 ? String(r76.seasons || "1976-77").slice(0, 7) : undefined });
         prep.lines.push(...mr);
         if (mr.length) console.log(`month records: ${mr.map((l) => `${l.team} ${l.w}-${l.l}`).join(", ")}`);
       } catch (e) { prep.errors.push(`month records: ${e.message}`); }
@@ -1220,11 +1220,11 @@ for (const [tri, games] of Object.entries(perTeam)) {
       for (const s of streaksOut) {
         const c = streakClause(H76, s.key, s.length, s.id, NAMES); if (c) { s.hist = c.text; s.histRank = c.r; n++; }
         const mine = H76.carry?.[s.key]?.[s.id]?.[0];
-        if (s.carried && mine != null && mine !== s.carried) off.push(`${s.name} ${s.key}: ${s.carried} carried, the box scores since 1976-77 have ${mine}`);
+        if (s.carried && mine != null && mine !== s.carried) off.push(`${s.name} ${s.key}: ${s.carried} carried, the box scores since ${H76.from} have ${mine}`);
       }
       let m = 0;
       for (const v of Object.values(teamStreaksOut)) for (const k of Object.keys(H76.teamRuns || {})) { const c = teamRunClause(H76, k, v[k] || 0); if (c) { (v.hist ??= {})[k] = c.text; m++; } }
-      console.log(`runs against 1976-77 on: ${n} player run(s) among the ${S76.top} longest of their kind, ${m} team run(s) among the ${T76.top} longest in a season${off.length ? `; carried counts that differ: ${off.join("; ")}` : ""}`);
+      console.log(`runs against ${H76.from} on: ${n} player run(s) among the ${S76.top} longest of their kind, ${m} team run(s) among the ${T76.top} longest in a season${off.length ? `; carried counts that differ: ${off.join("; ")}` : ""}`);
       for (const x of off) warnings.push(`streak carry: ${x}`);
     }
   } catch (e) { console.error(`runs against 1976-77 on: ${e.message}`); }

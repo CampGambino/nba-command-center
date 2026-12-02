@@ -31,7 +31,7 @@ import { STAT_FROM } from "../src/records/morefeats.js";
 import { STREAK, SEASON, MONTH, TEAM_RUN, MILESTONES, MILE, notableLine, DAY0, STATS } from "../src/records/history76.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const DIR = arg("--dir", "/home/claude/work/full"), LOGS = arg("--logs", "/home/claude/work/older"), FIRST = 1976;
+const DIR = arg("--dir", "/home/claude/work/full"), LOGS = arg("--logs", "/home/claude/work/older"), FIRST = 1973;   // 0.215.0: from 1973-74 (the name stays)
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
 const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
 const tag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
@@ -155,7 +155,7 @@ for (const [k, test] of Object.entries(KINDS)) {
 const milestones = {}, careers = {};
 const tens = (l) => [l.pts, l.reb, l.ast, l.stl, l.blk].filter((x) => x >= 10).length;
 for (const [id, gs] of Object.entries(P)) {
-  const deb = DEBUT[id], dr = OLD.drafted?.[id], aba = gs[0][0] === 1976 && id.startsWith("n") && dr !== 1976;
+  const deb = DEBUT[id], dr = OLD.drafted?.[id], aba = gs[0][0] <= 1976 && id.startsWith("n") && dr !== gs[0][0];
   if (aba || !(deb != null ? deb === gs[0][0] : gs[0][0] >= FIRST + 1)) continue;
   const tot = {}, next = Object.fromEntries(Object.keys(MILESTONES).map((k) => [k, 0])), dob = DOB[id];
   gs.forEach(([s, d, , l0], i) => {

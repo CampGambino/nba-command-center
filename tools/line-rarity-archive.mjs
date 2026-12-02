@@ -21,7 +21,7 @@ const DIR = arg("--dir"), THROUGH = arg("--through", "2026-07-31");
 // 0.211.0 (the user, 12/2: "I am comfortable moving the year on the cards for more accuracy"): --older adds NBA.com's 1976-77 to
 // 1992-93 games (f-old-*.json, tools/older-archive.mjs). Each combination counts from its stats' first whole season (steals and
 // blocks: 1983-84; points on few shots: field-goal attempts, 1976-77), written to `fromBy`; without --older every one is 1993-94.
-const OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1976 : 1993;
+const OLDER = process.argv.includes("--older"), FIRST = OLDER ? 1973 : 1993;
 const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
 const winOf = (keys) => Math.max(FIRST, ...keys.map((k) => STAT_FROM[k] ?? FIRST));
 if (!DIR) { console.error("usage: node tools/line-rarity-archive.mjs --dir <folder>"); process.exit(2); }
