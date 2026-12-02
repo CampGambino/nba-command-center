@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.208.9 (2026-12-01): NBA Live bridge v46: chase cards show within 3 steals or blocks, 5 threes or assists
+
+The user, 12/1, 10:03 PM, after seeing the chase rules laid out: "For any other chase, move blocks and steals to 3 and threes and assists to 5".
+
+- docs/bridge/cc-bridge.js `NEAR_LEFT` and `REACH`: steals 2 → 3, blocks 2 → 3, threes 3 → 5, assists 4 → 5, for passes and round numbers alike. Points (10) and rebounds (5; 4 for a lesser round number) unchanged. The top-5 all-time rule (v45) and reached cards are untouched. This supersedes the 11/30 "closer to 3" for threes (Kyrie Irving's "7 TO GO" would still wait; at 5 it would show).
+- `REACH` was NBA Live's own windows for its ladders; threes and assists now differ from NBA Live's (the comment says so).
+
+**Tests:** 1,479 pass. Two updated to the new numbers: the source check of v18 (now also pins `NEAR_LEFT`), and v44's "too far" case (6 threes away instead of 4).
+
 ## 0.208.8 (2026-12-01): NBA Live bridge v45: a top-5 all-time chase shows from the start of his game
 
 The user, 12/1, 9:26 PM, after v44 put Klay Thompson's card up at 3 threes from Ray Allen: "for milestones like this one, i should be notified earlier. it's a top-5 all-time mark, so waiting until he's 3 away doesn't offer much prep".

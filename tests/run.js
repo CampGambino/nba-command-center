@@ -4426,8 +4426,8 @@ await bridgeChecks(ok, root);
 {
   const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
   ok(/var VERSION = (?:18|19|[2-9]\d);/.test(br) && /function foulTime\(game, id, n, asPlay\)/.test(br) && /foulTime\(game, p\.id, pf, true\)/.test(br) && /var benchFor = function/.test(br) && /per <= 2 && \(pf >= 2 \|\| state\.ftShown/.test(br)
-    && /var BIG_IMPORTANCE = 50;/.test(br) && /var REACH = \{ pts: 10, fg3m: 3, reb: 4, ast: 4, stl: 3, blk: 3,/.test(br) && /i\.importance < BIG_IMPORTANCE && \(i\.need - v\) > reachOf\(i\.stat\)/.test(br) && /function zeroChecks/.test(br),
-    "bridge v18: a foul's own time from the play-by-play; no bench card for a starter sitting with two fouls in the first half; a milestone below importance 50 only within NBA Live's reach; the still-scoreless card");
+    && /var BIG_IMPORTANCE = 50;/.test(br) && /var REACH = \{ pts: 10, fg3m: 5, reb: 4, ast: 5, stl: 3, blk: 3,/.test(br) && /var NEAR_LEFT = \{ fg3m: 5, stl: 3, blk: 3, ast: 5, reb: 5,/.test(br) && /i\.importance < BIG_IMPORTANCE && \(i\.need - v\) > reachOf\(i\.stat\)/.test(br) && /function zeroChecks/.test(br),
+    "bridge v18: a foul's own time from the play-by-play; no bench card for a starter sitting with two fouls in the first half; a milestone below importance 50 only within NBA Live's reach; the still-scoreless card (v46, the user 12/1: threes and assists within 5, steals and blocks within 3)");
   // The bridge's foul clock, run on a made-up play list (newest first, as NBA Live keeps it).
   {
     const src = br.slice(br.indexOf("  function foulTime(game, id, n, asPlay) {"), br.indexOf("  function feedReached(game, qtr) {"));

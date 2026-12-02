@@ -211,7 +211,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     recordsData.boards = { fg3m: [{ name: "Stephen Curry", now: 4291 }, { name: "James Harden", now: 3442 }, { name: "Ray Allen", now: 2973 }, { name: "Klay Thompson", now: 2965 }, { name: "Damian Lillard", now: 2860 }] };
     recordsData.items = [rec({ id: "6475", who: "Klay Thompson", team: "MIA", kind: "pass", stat: "fg3m", label: "3-pointers", now: 2965, need: 9, target: 2974, rank: 3, score: 4.2, pTonight: 0.002,
       passing: { name: "Ray Allen", value: 2973, rank: 3 }, text: "Thompson: 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" })];
-    const gK = { id: "gK", status: "live", away: { tricode: "ATL", score: 58 }, home: { tricode: "MIA", score: 67 }, boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", tpm: 5 })] } };
+    const gK = { id: "gK", status: "live", away: { tricode: "ATL", score: 58 }, home: { tricode: "MIA", score: 67 }, boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", tpm: 3 })] } };   // v46: 6 away (threes show within 5)
     // v45: a pass into the all-time top 5 shows from the start of his game; this check is for v44's reach, so the item's place is set past 5 (the board still words it 3rd)
     recordsData.items[0] = { ...recordsData.items[0], rank: 6 };
     const tk = run({ games: [gK] }); await flush(); tk.ctx.runAlertChecks(); await flush();
@@ -225,7 +225,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(!far && near && near.text === "Klay Thompson (MIA) — 3 3-pointers from passing Ray Allen (2,973) for 3rd all-time" && /3 TO GO/.test(near.icon)
       && tie && tie.text === "Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 1 more passes him · 2,973 3-pointers" && tie.icon === "🤝 TIED"
       && pass && /— passes Ray Allen \(2,973\) for 3rd all-time · 2,974 3-pointers$/.test(pass.text),
-      "bridge v44 (Klay Thompson and Ray Allen, 12/1): a mark he has come within reach of (3 threes) gets its card whatever the pre-game chance (0.2%); 4 away it still waits; tying the next name on the board is its own card, then the pass",
+      "bridge v44 (Klay Thompson and Ray Allen, 12/1): a mark he has come within reach of (3 threes) gets its card whatever the pre-game chance (0.2%); 6 away it still waits (v46: threes within 5); tying the next name on the board is its own card, then the pass",
       JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
     recordsData.items = keep2; recordsData.boards = boards0;
   }

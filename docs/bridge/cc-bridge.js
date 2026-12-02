@@ -56,6 +56,10 @@
  *       Live's own QUARTER EXPLOSION card is up for a quarter, the season place and list are added to that card (its
  *       all-time list stays) and the separate season card is not fired; it shows only where NBA Live has no card.
  *       This is the one place the bridge adds to a card of NBA Live's: two fields, on its way through fireStory.
+ *     - (v46, 0.208.9; the user, 12/1, of the chase rules: "For any other chase, move blocks and steals to 3 and threes and
+ *       assists to 5") a chase's card shows within 3 steals or blocks (was 2) and 5 threes or assists (was 3 and 4), for
+ *       passes and round numbers alike (NEAR_LEFT and REACH). Points (10) and rebounds (5; 4 for a lesser round number)
+ *       are unchanged.
  *     - (v45, 0.208.8; the user, 12/1, of Klay Thompson's chase of Ray Allen for 3rd in threes: "for milestones like this
  *       one, i should be notified earlier. it's a top-5 all-time mark, so waiting until he's 3 away doesn't offer much
  *       prep") a pass into the top 5 of an all-time list in the six main stats (EARLY_PLACE) shows from the start of his
@@ -193,14 +197,15 @@
  */
 (function () {
   "use strict";
-  var VERSION = 45;
+  var VERSION = 46;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
   var MIN_CHANCE = 0.10;      // pre-game chance tonight needed to take a card while live
   // v43: how close to a mark a player has to be before its card shows while live (3 for threes, the user's number; the
   // rest scaled to how often each stat comes in a game).
-  var NEAR_LEFT = { fg3m: 3, stl: 2, blk: 2, ast: 4, reb: 5, oreb: 3, dreb: 4, pts: 10, fgm: 4, ftm: 4, tov: 2 };
+  // v46 (the user, 12/1: "move blocks and steals to 3 and threes and assists to 5")
+  var NEAR_LEFT = { fg3m: 5, stl: 3, blk: 3, ast: 5, reb: 5, oreb: 3, dreb: 4, pts: 10, fgm: 4, ftm: 4, tov: 2 };
   function nearLeft(stat) { return NEAR_LEFT[stat] != null ? NEAR_LEFT[stat] : 3; }
   // v44: inside NEAR_LEFT a mark is in play whatever its pre-game chance was, and ranks as if even odds
   var NEAR_RANK = 0.5;
@@ -1846,7 +1851,7 @@ function teamStake(t, g) {
   var LEAD = 20;                              // a lead lost is a card from here (v16: 20, was 15: 18 of the season's first 197 games
                                               // had a 15-point lead lost, 8 a 20-point one; the user, 11/16)
   var BIG_IMPORTANCE = 50;                    // v18: a milestone this big shows as soon as he plays; a lesser one only within reach
-  var REACH = { pts: 10, fg3m: 3, reb: 4, ast: 4, stl: 3, blk: 3, fgm: 4, ftm: 4, dreb: 4, oreb: 3, min: 15, tov: 2 };   // the first six are NBA Live's
+  var REACH = { pts: 10, fg3m: 5, reb: 4, ast: 5, stl: 3, blk: 3, fgm: 4, ftm: 4, dreb: 4, oreb: 3, min: 15, tov: 2 };   // the first six were NBA Live's; v46: threes and assists 5 (the user, 12/1)
   var reachOf = function (stat) { return REACH[stat] != null ? REACH[stat] : 1; };   // counts of games (g10ast, dd, td, gp): the next one
   var LATE_LEAD = 15;                         // v17: or a lead this big held in the 4th quarter or overtime (1 lost in 117 such games through 11/15)
   var LEAD_FROM = 20, LEAD_STEP = 5;          // lead context: from a 20-point lead, in steps of 5 (v10)
