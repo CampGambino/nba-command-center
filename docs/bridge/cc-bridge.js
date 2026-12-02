@@ -63,6 +63,9 @@
  *     - (v47, 0.211.0; the user, 12/2: "I am comfortable moving the year on the cards for more accuracy"): the rare-line
  *       cards' counts reach 1976-77 (NBA.com's game logs before the box-score archive); each combination says its own start
  *       ("since 1976-77", or "since 1983-84" for one with steals or blocks), and the back says "box scores", not "ESPN box scores".
+ *     - (v48, 0.212.0; the user, 12/2, shown the season replayed with them: "yes to the nba live cards"): the rare-line card
+ *       checks all twenty threes of points, rebounds, assists, threes, steals and blocks (was five), so "15 rebounds, 8
+ *       threes and 5 steals" is carded. One card a player as before; the rules are linerare.js's (bundled below).
  *     - (v45, 0.208.8; the user, 12/1, of Klay Thompson's chase of Ray Allen for 3rd in threes: "for milestones like this
  *       one, i should be notified earlier. it's a top-5 all-time mark, so waiting until he's 3 away doesn't offer much
  *       prep") a pass into the top 5 of an all-time list in the six main stats (EARLY_PLACE) shows from the start of his
@@ -200,7 +203,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 47;
+  var VERSION = 48;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -734,6 +737,24 @@ const COMBOS = [
   { id: "rbp", keys: ["reb", "blk", "pts"], caps: [40, 15, 100] },
   { id: "sbp", keys: ["stl", "blk", "pts"], caps: [12, 15, 100] },
   { id: "asp", keys: ["ast", "stl", "pts"], caps: [30, 12, 100] },
+  // 0.212.0 (the user, 12/2, after a replay of the season: one more card in 41 nights, warnings 3 -> 9: "yes to the nba live
+  // cards"): the other fifteen threes of the six counting stats, so every combination is checked (Luka Dončić's 15 rebounds,
+  // 8 threes and 5 steals, 11/1/26). The first five keep their ids and their place: on a tie the older combination leads.
+  { id: "prt", keys: ["pts", "reb", "fg3m"], caps: [100, 40, 16] },
+  { id: "prs", keys: ["pts", "reb", "stl"], caps: [100, 40, 12] },
+  { id: "pab", keys: ["pts", "ast", "blk"], caps: [100, 30, 15] },
+  { id: "pts3", keys: ["pts", "fg3m", "stl"], caps: [100, 16, 12] },
+  { id: "ptb", keys: ["pts", "fg3m", "blk"], caps: [100, 16, 15] },
+  { id: "rat", keys: ["reb", "ast", "fg3m"], caps: [40, 30, 16] },
+  { id: "ras", keys: ["reb", "ast", "stl"], caps: [40, 30, 12] },
+  { id: "rab", keys: ["reb", "ast", "blk"], caps: [40, 30, 15] },
+  { id: "rts", keys: ["reb", "fg3m", "stl"], caps: [40, 16, 12] },
+  { id: "rtb", keys: ["reb", "fg3m", "blk"], caps: [40, 16, 15] },
+  { id: "rsb", keys: ["reb", "stl", "blk"], caps: [40, 12, 15] },
+  { id: "ats", keys: ["ast", "fg3m", "stl"], caps: [30, 16, 12] },
+  { id: "atb", keys: ["ast", "fg3m", "blk"], caps: [30, 16, 15] },
+  { id: "asb", keys: ["ast", "stl", "blk"], caps: [30, 12, 15] },
+  { id: "tsb", keys: ["fg3m", "stl", "blk"], caps: [16, 12, 15] },
 ];
 const FEW = { id: "few", minPts: 30, capPts: 100, capFga: 60 };   // points on few shots: can be undone by a miss
 const WORD = { pts: ["point", "points"], reb: ["rebound", "rebounds"], ast: ["assist", "assists"], fg3m: ["three", "threes"], stl: ["steal", "steals"], blk: ["block", "blocks"] };

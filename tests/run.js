@@ -8011,6 +8011,30 @@ await bridgeChecks(ok, root);
       ok(PR.alsoFor("SAC", "1976-77") === "Kansas City" && PR.alsoFor("LAC", "1976-77") === "San Diego and Buffalo" && PR.alsoFor("LAC", "1983-84") === "San Diego" && PR.alsoFor("UTA", "1976-77") === "New Orleans"
         && PR.alsoFor("BKN", "1976-77") === "New York and New Jersey" && PR.alsoFor("BKN", "1983-84") === "New Jersey" && PR.alsoFor("OKC", "1976-77") === "Seattle" && PR.alsoFor("SAC", "1993-94") === undefined && PR.alsoFor("UTA", "1983-84") === null,
         "feat runs (0.211.0): from 1976-77 a Kings run counts Kansas City, a Clippers run San Diego and Buffalo, a Jazz run New Orleans, a Nets run New York; from 1993-94, only Seattle, Vancouver and New Jersey"); }
+    // 0.212.0: all twenty stat threes on NBA Live's rare-line card; teammates graded by season; a legend in the comparison
+    { const zlib = await import("node:zlib"), LR = await import("../src/situations/linerare.js"), LG = await import("../src/anticipate/legends.js"), BR = await import("../src/anticipate/briefing.js"), NF = await import("../src/records/nightfeats.js");
+      const A = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "line-rarity-archive.json.gz"))));
+      const D = LR.buildRare({ hist: A.hist, top: A.top, rows: [] });
+      const luka = LR.liveRare(D, { pts: 41, reb: 15, ast: 7, fg3m: 8, stl: 5, blk: 0, fga: 25 }), plain = LR.liveRare(D, { pts: 24, reb: 9, ast: 6, fg3m: 3, stl: 2, blk: 1, fga: 18 });
+      const sets = new Set(LR.COMBOS.map((c) => [...c.keys].sort().join()));
+      const legends = LG.legendSet({ history: { awards: { "NBA Most Valuable Player": [{ player: "Michael Jordan" }, { player: "Nikola Jokić" }], "NBA Finals Most Valuable Player": [{ player: "Kawhi Leonard" }] } }, scorers: [{ name: "LeBron James", pts: 43000 }], leaders: { lists: { reb: [["Wilt Chamberlain", 23924]], ast: [["John Stockton", 15806]] } }, also: ["Bernard King"] });
+      const L = (kind, player, text) => LG.legendIn({ kind, player, text }, legends);
+      const rk = (l) => BR.lineRank(l, { prom: 0.5 });
+      const hist = (from) => ({ from, games: [...Array.from({ length: 30 }, (_, i) => [`2001-01-${String(i + 1).padStart(2, "0")}`, "BOS", [["a", 45], ["b", 35], ["c", 10], ["d", 5]]])], names: {} });
+      const night = [{ id: "g1", d: "2026-11-21", h: "LAL", a: "CHA", hs: 120, as: 100, pl: { x1: [0, 1, 36, 47, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0], x2: [0, 1, 36, 36, 0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0] } }];
+      const m93 = NF.mateLines({ rows: night, hist: hist("1993-94"), names: { x1: "A One", x2: "B Two" }, since: "2026-11-21" })[0], m76 = NF.mateLines({ rows: night, hist: hist("1976-77"), names: { x1: "A One", x2: "B Two" }, since: "2026-11-21" })[0];
+      ok(LR.COMBOS.length === 20 && sets.size === 20 && LR.COMBOS.slice(0, 5).map((c) => c.id).join() === "pra,p3a,rbp,sbp,asp" && Object.keys(A.hist).length === 21 && A.fromBy.rts === "1983-84" && A.fromBy.prt === "1976-77"
+        && luka.hits[0]?.line === "15 rebounds, 8 threes and 5 steals" && luka.hits[0].n === 0 && !plain.hits.length && !plain.warn.length
+        && L("unique", "Darius Acuff Jr.", "Darius Acuff Jr.'s 10th 25-point game in his first 20 career games: tied for the most by a player in his first 20 since 1976-77 (with Michael Jordan in 1984-85 and Bernard King in 1977-78)") === "Michael Jordan"
+        && L("unique", "Yaxel Lendeborg", "tied for the most since 1993-94 (with Dajuan Wagner in 2002-03)") === null
+        && L("history", "Cooper Flagg", "becoming the first player since Nikola Jokic to record at least 15-5-5-4-2") === "Nikola Jokić"
+        && L("unique", "LeBron James", "LeBron James's 156th double-double since turning 35, the 2nd-most since 1976-77 (Robert Parish has 234)") === null
+        && L("pstreak", "Jamal Murray", "Jamal Murray has played 34+ minutes in 8 straight games, the longest active run in the league (next: LeBron James, 7)") === null
+        && L("injury", "Austin Reaves", "LeBron James OUT: Austin Reaves 27.0 PPG without him (LeBron James 24.1)") === null && L("unique", null, "LeBron James (31) and Luka Doncic (30) scored 30+ each for the Lakers") === null
+        && Math.abs(rk({ kind: "unique", score: 4, legend: "Michael Jordan" }) - rk({ kind: "unique", score: 4 }) - 0.3) < 1e-9
+        && m93.score === 4 && m76.score === 4.4 && /the 31st time since 1976-77/.test(m76.text),
+        "0.212.0: NBA Live's rare lines check all twenty stat threes (the first five keep their ids; 15 rebounds, 8 threes and 5 steals is no one else's); a line measured against a legend ranks 0.3 higher (Jordan and King, not Wagner; not the line's own player, a legend who is out, or a teammate in the box score); teammates' scoring is graded by times a season (the same 31st time, a team's first: 4.0 on 33 seasons, 4.4 on 50)",
+        JSON.stringify({ luka: luka.hits[0], plain, m93: m93?.score, m76: m76?.score, t: m76?.text })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

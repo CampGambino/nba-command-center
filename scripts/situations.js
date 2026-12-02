@@ -1517,6 +1517,14 @@ try {
         for (const l of cand.all) { if (!l.was) continue; const o = { ...l, text: l.was };
           if (!(lineKey(l) in seen) && lineKey(o) in seen) seen[lineKey(l)] = seen[lineKey(o)];
           if (!(claimKeyOf(l) in ledgerSeen) && claimKeyOf(o) in ledgerSeen) ledgerSeen[claimKeyOf(l)] = ledgerSeen[claimKeyOf(o)]; } }
+      // 0.212.0: a line measured against a legend (Michael Jordan, not Dajuan Wagner) ranks 0.3 higher (src/anticipate/legends.js)
+      try {
+        const { legendSet, legendIn } = await import("../src/anticipate/legends.js");
+        const rj = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null; };
+        const legends = legendSet({ history: latestData(/^nba-history-.*\.json$/), scorers: latestData(/^nba-career-scorers-.*\.json$/), leaders: latestData(/^career-leaders-.*\.json$/), also: rj("legends-also.json")?.names || [] });
+        let n = 0; for (const l of cand.all) { const who = legendIn(l, legends); if (who) { l.legend = who; n++; } }
+        console.log(`legends: ${legends.size} names; ${n} of ${cand.all.length} lines are measured against one`);
+      } catch (e) { console.error(`legends not marked: ${e.message}`); }
       const ledger = buildLedger(cand.all, { seen: ledgerSeen, today: watch.today });
       const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, model, buzz, ledger });
       fs.writeFileSync(seenFile, JSON.stringify(b.seen));

@@ -59,7 +59,7 @@ const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
  */
 export const ZERO_STAT = { pts: 1, fgm: 0.8, fg3m: 0.6, reb: 0.6, ast: 0.6, ftm: 0.4, fta: 0.3, fga: 0.3, fg3a: 0.3, stl: 0.3, blk: 0.3, tov: 0.2 };
 const zeroRare = (chance) => (chance == null ? 1 : Math.max(0, Math.min(1, -Math.log10(Math.max(chance, 1e-12)) - 2)));
-export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5, zero: 2.0 };
+export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5, zero: 2.0, legend: 0.3 };   // legend: 0.212.0, a comparison with a legend (src/anticipate/legends.js; the build marks l.legend)
 export const TEAM_TONIGHT = 0.8;
 const OUTLIER_KINDS = new Set(["shift", "split", "sit", "pstreak", "slump", "form", "checkpoint", "fourth", "luck", "zero", "zeros"]);
 export const zeroWeight = (l, prom) => (l.zero && l.player ? WHO.zero * (Math.max(0, prom - 0.5) / 0.5) * (ZERO_STAT[l.zero.stat] ?? 1) * zeroRare(l.zero.chance) : 0);
@@ -94,7 +94,7 @@ export function lineRank(l, { prom = 0.5, age = 0, national = false, learned = 0
   const score = starLong ? (l.score || 0) * (LONG_OUT.starFresh / LONG_OUT.fresh) : (l.score || 0);
   const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
-  return score + whoWeight(l, prom) + edge + (national ? 0.25 : 0) + fresh + rare + learned + news + led;
+  return score + whoWeight(l, prom) + edge + (national ? 0.25 : 0) + fresh + rare + learned + news + led + (l.legend ? WHO.legend : 0);
 }
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, model = null, buzz = null, ledger = null }) {
   const gameOf = new Map();

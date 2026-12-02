@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.212.0 (2026-12-02): NBA Live checks all twenty stat threes (bridge v48); a legend in the comparison; teammates graded by season
+
+The user, 12/2, 2:07 PM, shown the season replayed with the fifteen new combinations (cards 6 -> 7 in 41 nights; final lines one step short 3 -> 9) and what the 1976-77 data did to the formula: "yes to the nba live cards … go for all the fixes that makes sense".
+
+- **NBA Live, bridge v48:** src/situations/linerare.js `COMBOS` holds all twenty threes of points, rebounds, assists, threes, steals and blocks (was five; the first five keep their ids and lead on a tie). The archive (tools/line-rarity-archive.mjs `--older`, 288 KB) and the bridge's bundled rules are rebuilt; linerare.json is about 255 KB (was 66). The card that would have been new this season: "🦄 ONE OF ONE · Luka Dončić (LAL) — 15 rebounds, 8 threes and 5 steals: no one else has done that since 1983-84" (11/1). More "👀 ON THE VERGE" warnings come with it (Tyler Herro one three from 50 points, 11 rebounds and 8 threes on 11/21).
+- **A legend in the comparison** (new src/anticipate/legends.js; briefing.js `WHO.legend` 0.3): a line that ties, passes or is listed with a legend ranks 0.3 higher ("tied with Michael Jordan and Bernard King", not "with Dajuan Wagner"). **The rule for who counts is mine:** an MVP or Finals MVP, or the all-time top 20 in points or top 10 in rebounds or assists (64 names from the Guide's lists), plus any name in src/data/legends-also.json (empty; the user's to add to). Not counted: the line's own player, kinds that don't compare (an injury, a lineup), and a place on this season's list or among active runs. Today 19 lines of 1,067 have one (Gilgeous-Alexander's made-shot run against Michael Jordan's; Dončić's pace against Kobe Bryant's Lakers record; Flagg's "first since Giannis Antetokounmpo").
+- **Teammates' scoring graded by times a season** (src/records/nightfeats.js `mateLines`, `MATES`): the grade's steps (5, 20, 60, 150, 400 times) were set on 33 seasons; on the 50 from 1976-77 the same night had dropped a step (Grimes 47 and Dončić 36: "the 21st time" became "the 30th"). The count is now scaled to 33 seasons before grading; the text still says the real count.
+- **Left as they are:** the fixed-count cutoffs (a rare three: 4 or fewer before; a home or road start: 20 teams; starts and how they ended: 40 teams). On 50 seasons they pass fewer lines, each stronger. A first "since 1976-77" and one "since 1983-84" still score the same: seven seasons of fifty.
+
+**Checked:** a full build of 12/2 (linerare.json with twenty combinations, each with its year; the legends line in the log); the legend-marked lines read one by one (this season's lists and active runs then taken out: Murray's minutes run "next: James Harden", Herro's free throws "this season's longest … Stephen Curry"); check-pages OK; lint clean; the bundled rules match their sources.
+
+**Tests:** 1,499 pass (1 new).
+
 ## 0.211.0 (2026-12-02): NBA Live's tables back to 1976-77 (bridge v47)
 
 The user, 12/2, 1:09 PM: "I am comfortable moving the year on the cards for more accuracy" (0.210.0 had left NBA Live's tables on 1993-94 for their go).

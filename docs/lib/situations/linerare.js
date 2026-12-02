@@ -22,6 +22,24 @@ export const COMBOS = [
   { id: "rbp", keys: ["reb", "blk", "pts"], caps: [40, 15, 100] },
   { id: "sbp", keys: ["stl", "blk", "pts"], caps: [12, 15, 100] },
   { id: "asp", keys: ["ast", "stl", "pts"], caps: [30, 12, 100] },
+  // 0.212.0 (the user, 12/2, after a replay of the season: one more card in 41 nights, warnings 3 -> 9: "yes to the nba live
+  // cards"): the other fifteen threes of the six counting stats, so every combination is checked (Luka Dončić's 15 rebounds,
+  // 8 threes and 5 steals, 11/1/26). The first five keep their ids and their place: on a tie the older combination leads.
+  { id: "prt", keys: ["pts", "reb", "fg3m"], caps: [100, 40, 16] },
+  { id: "prs", keys: ["pts", "reb", "stl"], caps: [100, 40, 12] },
+  { id: "pab", keys: ["pts", "ast", "blk"], caps: [100, 30, 15] },
+  { id: "pts3", keys: ["pts", "fg3m", "stl"], caps: [100, 16, 12] },
+  { id: "ptb", keys: ["pts", "fg3m", "blk"], caps: [100, 16, 15] },
+  { id: "rat", keys: ["reb", "ast", "fg3m"], caps: [40, 30, 16] },
+  { id: "ras", keys: ["reb", "ast", "stl"], caps: [40, 30, 12] },
+  { id: "rab", keys: ["reb", "ast", "blk"], caps: [40, 30, 15] },
+  { id: "rts", keys: ["reb", "fg3m", "stl"], caps: [40, 16, 12] },
+  { id: "rtb", keys: ["reb", "fg3m", "blk"], caps: [40, 16, 15] },
+  { id: "rsb", keys: ["reb", "stl", "blk"], caps: [40, 12, 15] },
+  { id: "ats", keys: ["ast", "fg3m", "stl"], caps: [30, 16, 12] },
+  { id: "atb", keys: ["ast", "fg3m", "blk"], caps: [30, 16, 15] },
+  { id: "asb", keys: ["ast", "stl", "blk"], caps: [30, 12, 15] },
+  { id: "tsb", keys: ["fg3m", "stl", "blk"], caps: [16, 12, 15] },
 ];
 export const FEW = { id: "few", minPts: 30, capPts: 100, capFga: 60 };   // points on few shots: can be undone by a miss
 const WORD = { pts: ["point", "points"], reb: ["rebound", "rebounds"], ast: ["assist", "assists"], fg3m: ["three", "threes"], stl: ["steal", "steals"], blk: ["block", "blocks"] };
