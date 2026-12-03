@@ -18,7 +18,7 @@
 //               MONTH.cal best of each calendar month }, team: { TEAM: { tot, avg } } the MONTH.team best in points }
 //   teamRuns    { kind: [[games, team, season, last date]] } the TEAM_RUN.keep longest runs within a season of each team-box
 //               kind (trends.js BOX_RUNS and scored120), a team's best a season
-//   milestones  { "stat|N": { n, young: [[age in days, id, date]], fast: [[games, id, date]] } } who reached N and how soon:
+//   milestones  { "stat|N": { n, q: [games at the 10th, 25th, 33rd, 50th, 75th percentile], young: [[age in days, id, date]], fast: [[games, id, date]] } } who reached N and how soon:
 //               careers that began in 1976-77 or later (the debut rule of tools/morefeats-history.mjs)
 //   careers     { id: { g, pts, reb, ast, stl, blk, fg3m, td } } those careers' totals through last season (a player of 2022-23 on)
 import fs from "node:fs";
@@ -174,6 +174,9 @@ for (const [id, gs] of Object.entries(P)) {
   });
   if (gs[gs.length - 1][0] >= 2022) careers[id] = { g: gs.length, ...tot };   // totals through last season, for this season's players
 }
+// 0.220.0: the games it took everyone who got there, at the 10th, 25th, 33rd, 50th and 75th percentile (q), so a round number
+// can be judged by games played and not by seasons (the user, 12/2: "it might be a games issue instead of a years in season issue")
+for (const m of Object.values(milestones)) { const g = m.fast.map((x) => x[0]).sort((a, b) => a - b), at = (f) => g[Math.min(g.length - 1, Math.floor(f * g.length))]; m.q = [0.1, 0.25, 1 / 3, 0.5, 0.75].map(at); }
 for (const m of Object.values(milestones)) { m.young = m.young.sort((a, b) => a[0] - b[0]).slice(0, MILE.keep); m.fast = m.fast.sort((a, b) => a[0] - b[0]).slice(0, MILE.keep); }
 
 const used = new Set([...Object.values(streaks).flat().map((x) => x[1]), ...ids, ...Object.values(seasons).flatMap((x) => [...x.tot, ...x.avg]).map((x) => x[1]),

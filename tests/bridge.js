@@ -432,9 +432,9 @@ export async function bridgeChecks(ok, root, deps = {}) {
   const court = { away: new Set(["40", "41", "52"]), home: new Set(["60"]) };
   const t6 = run({ games: [g5], extra: { computeOnCourt: () => court } }); await flush(); t6.ctx.runAlertChecks(); await flush();
   const c6 = (k) => t6.cards.get(k), k6 = [...t6.cards.keys()];
-  ok(c6("cc-sq-40-1") && c6("cc-sq-40-1").text === "P40 (GSW) — 19 points in the 1st quarter: the 4th-most in a quarter this season (most: 22, Jalen Brunson vs CHI 11/4)" && !c6("cc-sq-41-2") && !k6.some((k) => k.startsWith("cc-sq-60")),
+  ok(c6("cc-sq-40-1") && c6("cc-sq-40-1").text === "P40 (GSW) — 19 points in the 1st quarter: the 4th-most in a quarter this season" && !c6("cc-sq-41-2") && !k6.some((k) => k.startsWith("cc-sq-60")),
     "bridge v5: a quarter among the season's 10 best gets a card (tonight's own game left out of the list); 9 and 16-of-a-crowded-list don't", k6.filter((k) => /cc-s[qh]/.test(k)).map((k) => c6(k).text).join(" | "));
-  ok(c6("cc-sh-60-1") && /30 points in the 1st half so far: tied for the 2nd-most in a half this season \(most: 33, Luka Doncic/.test(c6("cc-sh-60-1").text),
+  ok(c6("cc-sh-60-1") && /30 points in the 1st half so far: tied for the 2nd-most in a half this season$/.test(c6("cc-sh-60-1").text) && c6("cc-sh-60-1").sub === "Command Center · Game Flow" && /Luka Doncic/.test(c6("cc-sh-60-1").backHtml || ""),   // v51: the place on the front, the list on the back
     "bridge v5: a half among the season's best ('so far' until it ends)", c6("cc-sh-60-1") && c6("cc-sh-60-1").text);
   ok(c6("cc-tq-g5-GSW-1") && /45 points in the 1st quarter vs HOU: the 3rd-most by a team in a quarter this season/.test(c6("cc-tq-g5-GSW-1").text), "bridge v5: a team quarter among the season's 5 best", c6("cc-tq-g5-GSW-1") && c6("cc-tq-g5-GSW-1").text);
   // v19: the front is who, which foul and when; the season count is on the sub line and the back; a routine card, not a milestone.
@@ -582,7 +582,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         boxscore: { away: [qp("81", { pts: 25, qtrPts: [20, 2, 3, 0] })], home: [] } } ];
     const tD = run({ games: mk() }); await flush(); tD.ctx.runAlertChecks(); await flush();
     const own = tD.cards.get("cc-sq-80-4"), other = tD.cards.get("cc-sq-81-1");
-    ok(own && own.text === "P80 (GSW) — 19 points in the 4th quarter: the 5th-most in a quarter this season (most: 22, Jalen Brunson vs CHI 11/4)"
+    ok(own && own.text === "P80 (GSW) — 19 points in the 4th quarter: the 5th-most in a quarter this season"
       && /tied for the 3rd-most in a quarter this season/.test(other?.text || "")
       && /This season · points in a quarter/.test(own.backHtml) && /P81 \(LAL\) · 1st vs ATL tonight · <strong>20<\/strong>/.test(own.backHtml)
       && /font-weight:700"><span class="abp-time">5\.<\/span> P80 \(GSW\) · 4th vs HOU tonight · <strong>19/.test(own.backHtml) && (own.backHtml.match(/alert-back-play/g) || []).length === 10,
@@ -597,7 +597,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const mid = tE.cards.get("cc-sq-80-4");
     G2[0].status = "final"; tE.ctx.runAlertChecks(); await flush();
     const end = tE.cards.get("cc-sq-80-4");
-    ok(theirs && theirs.icon === "💥 QUARTER EXPLOSION" && theirs.text === "P80 (GS) — 4th quarter explosion" && theirs.sub === "The 5th-most in a quarter this season (most: 22, Jalen Brunson vs CHI 11/4)"
+    ok(theirs && theirs.icon === "💥 QUARTER EXPLOSION" && theirs.text === "P80 (GS) — 4th quarter explosion" && theirs.sub === "The 5th-most in a quarter this season"
       && /^<div class="alert-back-title">🏆 points in a quarter<\/div><div class="alert-back-title">📅 This season/.test(theirs.backHtml) && !dup && !mid && end && end.live === false && tE.cards.get("cc-sq-81-1"),
       "bridge v9 (0.72.3): NBA Live's quarter card gets the season place and list added (its text, icon and all-time list untouched) and no second card fires; ours waits for the final once NBA Live's is gone", [theirs && theirs.sub, !!dup, !!mid, end && end.text].join(" | "));
     const tF = run({ games: mk(), extra: { runAlertChecks: function () { this.fireStory("qexp-gX-80-4", { icon: "💥 QUARTER EXPLOSION", text: "x", sub: "", gameId: "gX" }); this.fireStory("other-key", { icon: "A", text: "b", sub: "c" }); } } });

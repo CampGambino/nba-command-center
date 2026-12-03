@@ -203,7 +203,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 50;
+  var VERSION = 51;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1973,8 +1973,10 @@ function teamStake(t, g) {
     var tied = list.filter(function (x) { return x.pts === v; }).length;
     var best = list[0];
     var when = function (x) { return x.tonight ? "tonight" : md(x.date); };
-    if (!better) return (tied ? "ties the most " : "the most ") + what + " this season" + (tied && best ? " (" + (best.name || best.team) + (best.opp ? " vs " + best.opp : "") + " " + when(best) + ")" : "");
-    return (tied ? "tied for the " : "the ") + ord(better + 1) + "-most " + what + " this season (most: " + best.pts + ", " + (best.name || best.team) + (best.opp ? " vs " + best.opp : "") + " " + when(best) + ")";
+    // v51 (the user, 12/2, of "… tied for the 4th-most in a quarter this season (most: 25, Brice Sensabaugh vs LAC 11/17)": "too
+    // much explainer text. the most is on the back of the alert card"): the front says the place; the list is on the back
+    if (!better) return (tied ? "ties the most " : "the most ") + what + " this season";
+    return (tied ? "tied for the " : "the ") + ord(better + 1) + "-most " + what + " this season";
   }
   // v9: the season's lists as they stand right now: the Game Flow files through last night, plus tonight's quarters,
   // halves and team quarters from every game NBA Live shows (so a 20-point quarter earlier tonight is on the list a
@@ -2495,7 +2497,7 @@ function teamStake(t, g) {
           fire(sqKey, base({ icon: "📅 SEASON-BEST QUARTER",
             text: name + " (" + team + ") — " + v + " points in the " + qName(k) + ": " + placeText(othersQ, v, "in a quarter"),
             backHtml: seasonBack("📅 This season · points in a quarter", S.quarters, ownQ, qRow, 10, allTime(k === 1 ? [["quarter", "NBA record"], ["firstQuarter", "1st-quarter record"]] : [["quarter", "NBA record"]])),
-            statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow files" + through }));
+            statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
         }
         [[1, 2], [3, 4]].forEach(function (h, j) {
           if (lastQ < h[0]) return;
@@ -2506,7 +2508,7 @@ function teamStake(t, g) {
           fire("cc-sh-" + p.id + "-" + (j + 1), base({ icon: "📅 SEASON-BEST HALF",
             backHtml: seasonBack("📅 This season · points in a half", S.halves, ownH, hRow, 10, allTime(j ? [["half", "NBA record"]] : [["half", "NBA record"], ["firstHalf", "1st-half record"]])),
             text: name + " (" + team + ") — " + v + " points in the " + (j ? "2nd" : "1st") + " half" + (live && per <= h[1] ? " so far" : "") + ": " + placeText(othersH, v, "in a half"),
-            statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center · Game Flow files" + through }));
+            statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center · Game Flow" }));
         });
       });
       var ls = (game[side] && game[side].linescores) || [];
@@ -2518,7 +2520,7 @@ function teamStake(t, g) {
         fire("cc-tq-" + game.id + "-" + team + "-" + k, base({ icon: "📅 SEASON-BEST TEAM QUARTER",
           backHtml: seasonBack("📅 This season · team points in a quarter", S.teamQuarters, ownT, qRow, 10, allTime([["teamQuarter", "NBA record"]])),
           text: team + " — " + tv + " points in the " + qName(k) + " vs " + opp + ": " + placeText(othersT, tv, "by a team in a quarter"),
-          statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow files" + through }));
+          statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
       }
       // 2. Foul trouble (live): more fouls than the period number, the coaching rule of thumb Game Flow uses.
       (box[side] || []).forEach(function (p) {
@@ -2533,7 +2535,7 @@ function teamStake(t, g) {
         if (pf >= 6) {
           fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT",
             text: name + " (" + team + ") — fouled out" + (foulTime(game, p.id, 6) ? ", " + foulTime(game, p.id, 6) : at("cc-fo-" + p.id + "-" + game.id) ? " " + at("cc-fo-" + p.id + "-" + game.id) : "") + " · " + (Fo.out ? "his " + ord(Fo.out + 1) + " foul-out this season" : "his first foul-out this season"),
-            statLine: "", sub: "Command Center · Game Flow files" + through }));
+            statLine: "", sub: "Command Center · Game Flow" }));
           return;
         }
         // v18 (the user, 11/16: "alex sarr in foul trouble means that's why he's not in… so both alerts aren't active"):
@@ -2741,7 +2743,7 @@ function teamStake(t, g) {
         }
         fire("cc-blown-" + game.id + "-" + team, base({ type: "clutch", icon: late >= LATE_LEAD ? "📉 4TH-QUARTER LEAD LOST" : "📉 LEAD LOST",
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
-          statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow files" + through }));
+          statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
       }
     });
   }

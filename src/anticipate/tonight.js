@@ -685,7 +685,16 @@ export const NOTE = { rank: 10, starRank: 20, days: 7, big: { points: 10000, reb
 const RANK_STAT = [[/three-point (?:field goal )?(?:percentage|pct)|3-point percentage|3P%|from three|from 3-point/i, "fg3Pct"], [/field goal (?:percentage|pct)|FG%/i, "fgPct"], [/free throw (?:percentage|pct)|FT%/i, "ftPct"],
   [/three-pointers|3-pointers|threes|3-point field goals|three-point field goals made/i, "fg3m"], [/steals/i, "stl"], [/blocks|blocked shots/i, "blk"], [/rebound/i, "reb"], [/assists/i, "ast"], [/points|scoring/i, "pts"]];
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-export function noteCut(f, stars = {}, today = null, who = {}) {
+// 0.220.0: the games by which a share of everyone who reached n in a stat had got there (mileQ[stat]: [[n, half, three quarters]],
+// from the box scores since 1973-74), between two marks by a straight line and under the first in proportion
+const MILE_STAT = { points: "pts", rebounds: "reb", assists: "ast", "3-pointers": "fg3m", threes: "fg3m", steals: "stl", blocks: "blk" };
+function gamesFor(tbl, n, col) {
+  if (!tbl?.length || n > tbl[tbl.length - 1][0]) return null;
+  if (n <= tbl[0][0]) return (tbl[0][col] * n) / tbl[0][0];
+  const i = tbl.findIndex((r) => r[0] >= n), a = tbl[i - 1], b = tbl[i];
+  return a[col] + ((b[col] - a[col]) * (n - a[0])) / (b[0] - a[0]);
+}
+export function noteCut(f, stars = {}, today = null, who = {}, mileQ = {}) {
   const star = f.player ? stars[f.player] ?? 0 : 0, t = f.text || "";
   const rk = f.type === "rank" ? /(\d+)(?:st|nd|rd|th) in NBA/.exec(f.tag || "") : null;
   if (rk && +rk[1] > NOTE.rank) {
@@ -693,15 +702,22 @@ export function noteCut(f, stars = {}, today = null, who = {}) {
     const overTime = ords.size >= 2 && /\b(?:over (?:the|his|their) last|since|to start|through the first|in (?:the|his|their) last)\b/i.test(t);
     // outside his mold: the rank is in a stat he is producing well above anything before (mold.js), so it is news to NOTE.starRank
     const after = (new RegExp(`\\b${rk[1]}(?:st|nd|rd|th)\\b(.{0,80})`).exec(t) || [])[1] || t, stat = (RANK_STAT.find(([re]) => re.test(after)) || RANK_STAT.find(([re]) => re.test(t)) || [])[1];
-    const odd = !!(f.player && stat && (who[f.player] || []).slice(1).includes(stat));
+    const odd = !!(f.player && stat && (who[f.player] || []).slice(2).includes(stat));
     if (!overTime && !(f.player && (star >= 0.9 || odd) && +rk[1] <= NOTE.starRank)) return "rank";
   }
   const nx = /\bneeds? [\d,]+ (?:more )?([a-z0-9 -]+?) \([\d,]+\) (?:for|to reach) ([\d,]+) career/i.exec(t);
   if (nx) {
     const stat = Object.keys(NOTE.big).find((k) => nx[1].toLowerCase().includes(k)), n = +nx[2].replace(/,/g, "");
-    const years = f.player ? (who[f.player] || [])[0] : null;
-    const need = Math.min(NOTE.big[stat] ?? Infinity, years && NOTE.pace[stat] ? NOTE.pace[stat] * years * NOTE.share : Infinity) * (star >= 0.9 ? 0.3 : star >= 0.6 ? 0.6 : 1);
-    if (n < need) return "round number";
+    const [years = null, games = null] = f.player ? who[f.player] || [] : [];
+    // 0.220.0 (the user, 12/2, 9:55 PM: "second year player getting to 1,000 points is notable depending on when they did it … it
+    // might be a games issue instead of a years in season issue"): by games. He gets there sooner than half of everyone who
+    // has since 1973-74 (than three quarters of them for a 0.6 name; a 0.9 name's is always said). 1,000 points: half took 128
+    // games or fewer; 3,000: 280; 1,000 assists: 335. A stat with no such table, or a player with no career games on file,
+    // falls back to seasons (0.219.0).
+    const lim = games != null ? gamesFor(mileQ[MILE_STAT[stat]], n, star >= 0.6 ? 2 : 1) : null;
+    if (n >= (NOTE.big[stat] ?? Infinity) * (star >= 0.9 ? 0.3 : star >= 0.6 ? 0.6 : 1)) return null;
+    if (lim != null) { if (star < 0.9 && games + 1 > lim) return "round number"; }
+    else if (n < (years && NOTE.pace[stat] ? NOTE.pace[stat] * years * NOTE.share : Infinity) * (star >= 0.9 ? 0.3 : star >= 0.6 ? 0.6 : 1)) return "round number";
   }
   if (/\b(?:season|career)[- ](?:high|best)\b/i.test(t) && !/\b(?:first|only|record|history|youngest|oldest|fastest|since \d{4}|consecutive|straight)\b/i.test(t) && today) {
     const d = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b/.exec(t) || null, num = /\((\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\)/.exec(t);
@@ -711,7 +727,7 @@ export function noteCut(f, stars = {}, today = null, who = {}) {
   }
   return null;
 }
-function historyLines(facts, teams, today, stars = {}, who = {}) {
+function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}) {
   if (!facts || (facts.today && today && facts.today !== today)) return [];
   const out = [];
   for (const [team, list] of Object.entries(facts.teams || {})) {
@@ -723,7 +739,7 @@ function historyLines(facts, teams, today, stars = {}, who = {}) {
       const last = f.player ? f.player.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop() : null;
       const who = last && !f.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(last) ? ` — ${f.player}:` : ":";
       if (f.hook?.stale) continue; // a club the box scores say he has left since the notes were written
-      if (noteCut(f, stars, today, who)) continue;   // 0.218.0, 0.219.0
+      if (noteCut(f, stars, today, who, mileQ)) continue;   // 0.218.0 to 0.220.0
       // 0.203.0: a long line loses a parenthetical aside before it is cut ("…in clutch situations (score margin within five
       // five-or-fewer minutes left)." read "…in clutch…" with the point gone).
       const lean = f.text.length > 240 ? f.text.replace(/\s*\([^()]{20,}\)(?=[.;]?\s*$)/, "") : f.text;
@@ -1050,7 +1066,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const miles = milestoneLines(watch, teams);
   const recs = recordLines(records, teams, watch.today, miles);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
-  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
+  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))));
   const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];

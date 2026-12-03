@@ -1,7 +1,12 @@
 /**
  * Who a player is, for rules that turn on it (0.219.0; the user, 12/2, 7:55 PM).
  *
- *   whoTable({ pg, seasons, names, nameKey, season }) -> { [name]: [seasons in the league, ...stats outside his mold] }
+ *   whoTable({ pg, seasons, names, nameKey, season, logs, careers }) -> { [name]: [seasons in the league, career games, ...stats outside his mold] }
+ *
+ * Career games (0.220.0; the user, 12/2, 9:55 PM: "if they played only 5 games rookie season, you penalize the player who
+ * gets it in year two. it might be a games issue instead of a years in season issue"): his games through last season in
+ * the box-score archive (history76 `careers`, players of 2022-23 on) plus this season's; null when he isn't in it and has
+ * earlier seasons (a round number then falls back to seasons).
  *
  * Seasons in the league: his seasons in the NBA Guide's year by year (src/data/nba-career-seasons-<season>.json) before this
  * one, plus this one. "Can't cut a player because it's [his] second year. Figure a way to scale player year with number of
@@ -20,7 +25,7 @@ const seasonOf = (d) => (d >= "2020-07-01" && d <= "2020-10-31" ? 2019 : +d.slic
 const SHOT = { fgPct: ["fgm", "fga"], fg3Pct: ["fg3m", "fg3a"], ftPct: ["ftm", "fta"] };
 
 /** logs: the past game logs by player id ({ columns, players: { id: [[date, …]] } }), for the seasons of a player whose name the Guide spells another way. */
-export function whoTable({ pg, seasons, names = {}, nameKey = (n) => n, season, logs = null }) {
+export function whoTable({ pg, seasons, names = {}, nameKey = (n) => n, season, logs = null, careers = null }) {
   const K = Object.fromEntries((seasons?.keys || []).map((k, i) => [k, i])), out = {};
   if (K.season == null || K.g == null) return out;
   const byName = new Map(Object.entries(seasons?.players || {}).map(([n, rows]) => [nameKey(n), rows])), byLoose = new Map(Object.entries(seasons?.players || {}).map(([n, rows]) => [loose(n), rows]));
@@ -45,7 +50,8 @@ export function whoTable({ pg, seasons, names = {}, nameKey = (n) => n, season, 
         if (na >= MOLD.att[k] && pa >= MOLD.attBefore[k] && (100 * nm) / na >= (100 * pm) / pa + MOLD.pct[k]) mold.push(k);
       }
     }
-    out[name] = [Math.max(past.length, logYears(id)) + 1, ...mold];
+    const years = Math.max(past.length, logYears(id)) + 1, before = careers?.[id]?.g;
+    out[name] = [years, before != null ? before + gs.length : years === 1 ? gs.length : null, ...mold];
   }
   return out;
 }

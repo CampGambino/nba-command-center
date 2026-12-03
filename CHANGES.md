@@ -2,6 +2,32 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.220.0 (2026-12-02): round numbers judged by career games; the season-best cards' front shortened (bridge v51)
+
+The user, 12/2, 9:55 PM.
+
+- **Round numbers by games, not seasons** ("second year player getting to 1,000 points is notable depending on when they did it. if they played only 5 games rookie season, you penalize the player who gets it in year two. it might be a games issue instead of a years in season issue. see what you can find on calibrating for games instead of years"). What the box scores since 1973-74 say about how many games it took everyone who got there (tools/history76.mjs, `milestones[].q`):
+
+  | Mark | Players who reached it | Fastest tenth | Fastest quarter | Half | Three quarters |
+  |---|---|---|---|---|---|
+  | 1,000 points | 1,748 | 73 games | 98 | 128 | 164 |
+  | 2,000 points | 1,365 | 130 | 162 | 212 | 268 |
+  | 3,000 points | 1,132 | 179 | 219 | 280 | 355 |
+  | 5,000 points | 773 | 265 | 315 | 389 | 483 |
+  | 10,000 points | 312 | 444 | 513 | 600 | 697 |
+  | 1,000 rebounds | 1,295 | 135 | 178 | 237 | 317 |
+  | 1,000 assists | 739 | 179 | 248 | 335 | 457 |
+
+  The rule now (tonight.js `noteCut`): a round number coming up is said when he gets there sooner than half of everyone who has; sooner than three quarters of them for a 0.6 name; always for a 0.9 name or a number big for anyone. A number between two marks is read off a straight line between them (4,000 points: 334 games). A second-year player 16 games into his career is no longer set against two seasons of a starter's pace. Career games are the archive's through last season plus this season's (prep.json `who`: [seasons, career games, …]; 482 of 485 players have them). A stat with no such table (field goals made, games) still goes by seasons (0.219.0).
+  Tonight's four are cut either way: Santi Aldama's 3,000 points comes in his 290th game (half had it by 280), Naji Marshall's 4,000 in about his 389th (334), P.J. Washington's 1,000 assists in his 465th (335).
+- **NBA Live, bridge v51: the season-best quarter, half and team-quarter cards say the place and no more** ("too much explainer text. the most is on the back of the alert card"): "Jamal Murray (DEN) — 21 points in the 3rd quarter: tied for the 4th-most in a quarter this season". The "(most: 25, Brice Sensabaugh vs LAC 11/17)" was already the first row of the list on the back; the line under the card is "Command Center · Game Flow" (was "Game Flow files (311 games through last night, and tonight's)").
+
+**The numbers are mine:** half, and three quarters for a name.
+
+**Checked:** a full build of 12/2: the career games of seven players read (LeBron James 1,639, P.J. Washington 464, Naji Marshall 388, Santi Aldama 289, VJ Edgecombe 96, Cooper Flagg 89, Darius Acuff Jr. 20); every "needs N … career" notes line read with its verdict; the bridge's tests with the new wording; bundled rules up to date.
+
+**Tests:** 1,508 pass (2 updated: the round-number test gains the games cases; the bridge's season-best wording).
+
 ## 0.219.0 (2026-12-02): 40 minutes without a point; a rank outside his mold; round numbers scaled by seasons in the league
 
 The user, 12/2, 7:55 PM, on 0.218.0's three loose ends.
