@@ -7445,6 +7445,22 @@ await bridgeChecks(ok, root);
   const out = C.checkpointData({ rows: [crow("2026-11-10", true), crow("2026-11-11", true), crow("2026-11-13", false), crow("2026-11-15", false)], names: { dm: "Dejounte Murray", jp: "Jordan Poole" }, list: [m], today: "2026-11-16" });
   ok(m && m.date === "2026-11-13" && m.team === "NOP" && out.checkpoints[0].lines.some((l) => /^Since Dejounte Murray asked for a trade \(11\/13\): NOP is 0-2, .*; Dejounte Murray has played 0 of them; 0-2 before/.test(l.text)),
     "checkpoints (0.196.0): Dejounte Murray's trade request on 11/13 (games that day after); the team line counts his games since", JSON.stringify(out.checkpoints[0].lines));
+  {
+    // 0.226.0 (the user, 12/3: "a couple more key dates. Doug Christie was fired by the Kings today. Mike Woodson will take over. Also, Jalen Green was traded for Dejounte murray yesterday")
+    const byId = Object.fromEntries(cps.map((c) => [c.id, c]));
+    const rowsE = [crow("2026-11-10", true), crow("2026-11-11", true), crow("2026-11-13", false), crow("2026-11-15", false), crow("2026-12-03", false), crow("2026-12-05", false)];
+    const closed = C.checkpointData({ rows: rowsE, names: { dm: "Dejounte Murray", jp: "Jordan Poole" }, list: [m], today: "2026-12-06" }).checkpoints[0];
+    const stillOpen = C.checkpointData({ rows: rowsE.slice(0, 4), names: { dm: "Dejounte Murray", jp: "Jordan Poole" }, list: [m], today: "2026-12-02" }).checkpoints[0];
+    const newOne = C.checkpointData({ rows: rowsE, names: { dm: "Dejounte Murray", jp: "Jordan Poole", jg: "Jalen Green" }, list: [byId["nop-green"]], today: "2026-12-06" }).checkpoints[0];
+    ok(cps.map((c) => c.id).join() === "gta6,was-keefe,nop-murray,sac-christie,phx-murray,nop-green" && m.end === "2026-12-03"
+      && byId["sac-christie"].date === "2026-12-03" && byId["sac-christie"].team === "SAC" && byId["sac-christie"].say === "Since the Kings fired Doug Christie (12/3)" && /Mike Woodson is the interim coach/.test(byId["sac-christie"].detail)
+      && byId["phx-murray"].team === "PHX" && byId["phx-murray"].player === "Dejounte Murray" && byId["nop-green"].team === "NOP" && byId["nop-green"].player === "Jalen Green" && byId["nop-green"].date === "2026-12-03"
+      && closed.closed === true && closed.lines.length === 0 && closed.record.after.g === 2 && closed.record.before.g === 2 && closed.say === "From Dejounte Murray's trade request to his trade (11/13 to 12/2)"
+      && !stillOpen.closed && stillOpen.lines.length > 0 && stillOpen.say === "Since Dejounte Murray asked for a trade (11/13)"
+      && newOne.record.before.g === 4 && newOne.record.after.g === 2 && newOne.lines.some((l) => /^Since the Pelicans traded Dejounte Murray for Jalen Green \(12\/2\): NOP is 0-2, .*; Jalen Green has played 0 of them; 0-4 before/.test(l.text)),
+      "checkpoints (0.226.0; the user, 12/3: \"a couple more key dates\"): the Kings firing Doug Christie (12/3, Mike Woodson interim) and the Green-for-Murray trade (12/2, a date for each team, games from 12/3 after) are in the list; the trade-request date is closed by the trade: counted to the day before, kept for the page under its closed name, and it makes no more lines",
+      JSON.stringify([cps.map((c) => c.id), closed.closed, closed.lines.length, closed.record, stillOpen.lines.length, newOne.lines.map((l) => l.text)]));
+  }
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
   ok(/absenceData\(\{ rows, names: NAMES, reports, careers/.test(sj) && /"absences\.json"\)/.test(sj) && /id="absences"/.test(th), "absences (0.196.0): built nightly from the stored injury reports into docs/data/absences.json and the Streaks page");
 }

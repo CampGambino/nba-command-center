@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.226.0 (2026-12-03): three key dates (the Kings' coach, the Green-Murray trade), and a key date can close
+
+The user, 12/3, 12:37 PM: "a couple more key dates. Doug Christie was fired by the Kings today. Mike Woodson will take over. Also, Jalen Green was traded for Dejounte murray yesterday". Both checked against the day's reports before going in.
+
+- **The Kings firing Doug Christie (12/3)** (src/data/checkpoints.json `sac-christie`): fired the day after a 116-101 loss in Phoenix, the fifth straight, left Sacramento 2-19 (our results agree); associate coach Mike Woodson is the interim coach (ESPN, 12/3). Games from 12/3 count as after; the Kings' next game is the first.
+- **The Green-for-Murray trade (12/2), a date for each team** (`phx-murray`, `nop-green`): reported late Wednesday after the night's games (ESPN; NBA.com 12/3): Phoenix gets Dejounte Murray, a second-round pick and a second-round swap; New Orleans gets Jalen Green and $3 million. Games from 12/3 count as after. Green's last game for the Suns was 12/1 (he sat out the 12/2 win over Sacramento, which is before); Murray had not played since 11/11. Each team's line will say how many of the games since its new player has played.
+- **Dejounte Murray's trade request (11/13) is closed.** It was "tracked until he's traded". A key date can now have an `end` (checkpoints.js): from that day it is counted to the day before, stays on the Streaks page under a closed name ("From Dejounte Murray's trade request to his trade (11/13 to 12/2)": the Pelicans were 4-8 before it and 3-8 from then to the trade), and makes no more lines.
+- Run on the season's real games: the three new dates have no games since yet and make no lines until each team plays; the page says "nothing since yet".
+
+**Tests:** 1,520 pass (1 new).
+
+**Not built:** a traded player's numbers with his old team set against his new one, as a line. The page shows him under each team's date separately (Jalen Green under the Suns' with nothing since, under the Pelicans' with nothing before).
+
 ## 0.225.0 (2026-12-03): how many different players of a team have done something, and how soon
 
 The user, 12/3, 11:03 AM, of a post ("With Bones dropping 32 tonight, 6 timberwolves players have scored 30 points this season"): "is this something or nothing based on the historical data?" Something: of 1,433 team-seasons since 1973-74, none had six different 30-point scorers through 23 games (ten had five); the soonest before was the 1993-94 Suns, game 29. About one team in ten gets six in a whole season (145; the most is ten, the 2020-21 Raptors), so the story is the pace. It was nowhere on the page. Asked whether to add the general check: "yes".

@@ -12,6 +12,7 @@
  *     points 5+ (2+ games since).
  *
  *   A team checkpoint may name a player (Murray, 0.196.0): the team line says how many of the games since he played.
+ *   A checkpoint may have an `end` (0.226.0): from that day it is closed, counted to the day before, and makes no lines.
  *
  *   checkpointData({ rows, names, list, today }) -> { checkpoints: [{ ...def, players, record? (team scope), lines }] }
  */
@@ -163,6 +164,14 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
   // moves far beyond the usual while his points and minutes don't
   const usg = (id, team, from, since) => usageOf((GP[id] || []).filter((x) => x.team === team && (since ? x.d >= from : x.d < from)));
   for (let cp of list) {
+    // 0.226.0: a chapter that has closed (`end`: the first day no longer counted; Dejounte Murray's trade request ended with
+    // his trade on 12/2/26). Its numbers are the games before `end`, they stay on the page, and it makes no more lines.
+    if (cp.end && (!today || today >= cp.end)) {
+      const { end, ...open } = cp;
+      const done = checkpointData({ rows: rows.filter((g) => g.d < end), names, list: [open], today }).checkpoints[0];
+      if (done) out.push({ ...done, say: cp.sayClosed || done.say, end, closed: true, lines: [] });
+      continue;
+    }
     const after = (x) => x.d >= cp.date;
     const players = [], lines = [];
     if (cp.scope === "team") {
