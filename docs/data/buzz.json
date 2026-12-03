@@ -1,13 +1,13 @@
 {
  "id": "2026-12-02",
  "date": "2026-12-02",
- "generatedAt": "2026-12-03T13:20:50.121Z",
+ "generatedAt": "2026-12-03T14:07:31.101Z",
  "searched": [
   "AP game recaps for all 11 games (ESPN summary API, article.story)",
   "ESPN box scores (summary API)",
   "Web searches: NBA.com Starting 5, Doncic triple-double, SGA 30-point streak, Clippers blown lead, da Silva 7-of-7, Daniss Jenkins (results were mostly from past seasons; nothing from 12/2 beyond AP)"
  ],
- "summary": "11 games: Doncic's 45-12-11, SGA's 10th straight 30-point game, and Minnesota rallying from 23 down at the half to beat the Clippers led the night. 14 claims: 11 true, 1 wrong (AP had Daniss Jenkins at 22 points; the box score says 24), 2 can't check (franchise records older than our data). 11 found, 3 missed.",
+ "summary": "11 games: Doncic's 45-12-11, SGA's 10th straight 30-point game, and Minnesota rallying from 23 down at the half to beat the Clippers led the night. 14 claims: 11 true, 1 wrong (AP had Daniss Jenkins at 22 points; the box score says 24), 2 can't check (franchise records older than our data). 12 found, 2 missed.",
  "items": [
   {
    "claim": "Luka Doncic had 45 points, 12 rebounds and 11 assists (plus 5 steals) for his first triple-double of the season, his 91st career triple-double, his 11th with 40+ points, and his 8th 40-point game this season.",
@@ -133,9 +133,8 @@
    "source": "AP recap",
    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910083",
    "verdict": "true",
-   "ours": "missed",
-   "note": "Team files: SAC 2-19 (next-worst MIL 5-18), losing streak 5 (trends teams table). Results since 2016-17: PHX lost to SAC on 4/13/25, then won 10/22/25, 11/26/25, 1/2/26, 3/3/26, 11/18/26 and 12/2/26: six straight. The site lists player-vs-team runs (vsruns: Booker 7 straight wins over SAC) but has no team head-to-head run.",
-   "cut": "Team head-to-head winning streaks (team vs opponent, from nba-results-history plus this season), alongside the player vsruns."
+   "ours": "found",
+   "note": "Team files: SAC 2-19 (next-worst MIL 5-18), losing streak 5 (trends teams table). Matchup box (series.json, PHX-SAC): current run PHX 6 since 10/22/25 (5 going into the night), overall 153-107; PHX's longest in the series is 12 (1991-94). Results agree: PHX lost to SAC on 4/13/25, then won the next six."
   },
   {
    "claim": "Memphis has lost three straight, matching its longest skid of the season.",
