@@ -7,6 +7,7 @@
  *   mvpLines       "Left is Jokić in his last MVP season. Right is Jokić this season."
  *   lineupLines    "The Hornets are 14-1 with this starting lineup."
  *   turnLines      "OKC went 24-1 in their first 25 games. They are 6-5 since then."
+ *   reversalLines  "MIL has won 3 straight…: more wins than in its first 20 games (2-18)" (0.222.0: a run too short for a turn)
  *   checkpointLines "ATL is 12-1 since the All-Star break (2/19); it was 26-30 before" (New Year's Day, the trade deadline, the break)
  *   sinceLines     "The Phoenix Suns have the best record in the NBA since Christmas."
  *   beatenLines    "Teams with multiple wins vs OKC: Spurs, Timberwolves. That's it."
@@ -226,6 +227,40 @@ export function turnLines({ rows }) {
     out.push({ kind: "turn", team, key: `turn|${team}`, from: cur[0].d, z: +z.toFixed(2), phases: P.map((p) => ({ from: p[0].d, n: p.length, w: p.filter((g) => g.win).length })),
       ...(since ? { since: { from: cur[0].d, ...since } } : {}),
       text: `${text}${said.length ? `. Since then: ${said.join(", ")}` : ""}`, score: 2.2 + 0.4 * Math.min(z, 3.5) + (said.length >= 3 ? 0.3 : 0) });
+  }
+  return out;
+}
+
+// 0.222.0 (the user, 12/3, of "Bucks' first 20 games - 2 wins; Bucks' last 3 games - 3 wins": "this is the kind of lopsided
+// stuff that should be scanned… it needs to be more general and broad to capture things of this nature, not this exactly";
+// and 12/1: a stretch "shouldn't need a fixed 5-game minimum when the change is significant"). turnLines needs TURN.min games
+// on each side of a turn, so a run of two or three games that undoes weeks was not seen until its fourth game. This asks the
+// short question of every team: has it won (lost) more games in the run it is on than in the long stretch before it? The
+// stretch before is as long as that stays true (the whole season when it does), at least REVERSE.ratio times the run and
+// REVERSE.before games, and the gap has to clear the same chance test as a turn at a higher bar (z, mine). Who the run came
+// against is said, with how many of them have winning records. Runs of TURN.min or more are turnLines' own.
+export const REVERSE = { run: 2, ratio: 4, before: 8, z: 2.3, top: 5.4 };
+export function reversalLines({ rows }) {
+  const T = teamGames(rows), out = [], wl = (t) => { const g = T[t] || []; return [g.filter((x) => x.win).length, g.filter((x) => !x.win).length]; };
+  for (const [team, games] of Object.entries(T)) {
+    const n = games.length, won = n ? games[n - 1].win : null;
+    let r = 0; while (r < n && games[n - 1 - r].win === won) r++;
+    if (r < REVERSE.run || r >= TURN.min) continue;
+    const before = games.slice(0, n - r);
+    let m = 0, same = 0;   // the m games before the run, with fewer of its result than the run is long
+    for (let i = before.length - 1, c = 0; i >= 0; i--) { if (before[i].win === won) c++; if (c >= r) break; m = before.length - i; same = c; }
+    if (m < Math.max(REVERSE.before, REVERSE.ratio * r)) continue;
+    const z = (1 - same / m) / (0.5 * Math.sqrt(1 / r + 1 / m));
+    if (z < REVERSE.z) continue;
+    const run = games.slice(n - r), prev = before.slice(before.length - m), whole = m === before.length, word = won ? ["won", "wins"] : ["lost", "losses"];
+    const opps = run.map((g) => { const [w, l] = wl(g.opp); return { t: g.opp, w, l }; }), good = opps.filter((o) => o.w > o.l).length;
+    const names = opps.map((o) => `${o.t} (${o.w}-${o.l})`), vs = `${won ? "beating" : "to"} ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`;
+    const note = good === r ? `; ${r === 2 ? "both" : `all ${r}`} have winning records` : good === 0 && !won ? `; none has a winning record` : "";
+    out.push({ kind: "turn", team, key: `reverse|${team}`, from: run[0].d, date: run[r - 1].d, up: won, z: +z.toFixed(2),
+      text: `${team} has ${word[0]} ${r} straight, ${vs}${note}: more ${word[1]} than in its ${whole ? `first ${m} games` : `${m} games before that`} (${rec(prev)})`,
+      // a team line has no name to lift it in the ranking (briefing.js lineRank), and this is the lopsided kind the user wants high
+      // (12/2: "if it has obvious outlier or lopsided nature, it should pop and be higher"): about the top 20 of a night's page
+      score: Math.round(Math.min(REVERSE.top, 4.0 + 0.4 * Math.min(z, 3.5) + (won && good === r ? 0.2 : 0)) * 100) / 100 });
   }
   return out;
 }
@@ -693,11 +728,16 @@ export function brotherLines({ pg, names = {}, brothers = null, today = null }) 
 }
 
 export function seasonLongLines(args) {
-  const parts = [["trade", tradeLines], ["role", roleLines], ["mvp", mvpLines], ["lineup", lineupLines], ["turn", turnLines], ["check", checkpointLines], ["brothers", brotherLines], ["since", sinceLines], ["beaten", beatenLines], ["month", monthLines], ["unique", uniqueLines], ["odd", oddScoringLines], ["teamnight", teamNightLines], ["rookie", rookieLines], ["monthp", monthPlayerLines], ["defense", defenseLines], ["era", eraLines]];
+  const parts = [["trade", tradeLines], ["role", roleLines], ["mvp", mvpLines], ["lineup", lineupLines], ["turn", turnLines], ["reverse", reversalLines], ["check", checkpointLines], ["brothers", brotherLines], ["since", sinceLines], ["beaten", beatenLines], ["month", monthLines], ["unique", uniqueLines], ["odd", oddScoringLines], ["teamnight", teamNightLines], ["rookie", rookieLines], ["monthp", monthPlayerLines], ["defense", defenseLines], ["era", eraLines]];
   const lines = [], errors = [];
   for (const [k, f] of parts) { try { lines.push(...f(args)); } catch (e) { errors.push(`${k}: ${e.message}`); } }
   // a team's own turn and a named date within a few days of it are one change: keep the named one
   const named = new Map(lines.filter((l) => l.key?.startsWith("check|")).map((l) => [l.team, l.from]));
   const same = (l) => l.key?.startsWith("turn|") && named.has(l.team) && l.from && Math.abs(Date.parse(l.from) - Date.parse(named.get(l.team))) <= CHECK.days * 864e5;
-  return { lines: lines.filter((l) => !same(l)), errors };
+  // 0.222.0: a short run that says the same change more sharply ("won 3 straight: more wins than in its first 20 games")
+  // takes the place of the team's turn line in the same direction ("went 1-16 in its first 17 games; 4-2 since")
+  const rev = new Map(lines.filter((l) => l.key?.startsWith("reverse|")).map((l) => [l.team, l.up]));
+  const up = (l) => { const a = l.phases?.at(-1), b = l.phases?.at(-2); return a && b ? a.w / a.n > b.w / b.n : null; };
+  const sharper = (l) => l.key?.startsWith("turn|") && rev.has(l.team) && up(l) === rev.get(l.team);
+  return { lines: lines.filter((l) => !same(l) && !sharper(l)), errors };
 }

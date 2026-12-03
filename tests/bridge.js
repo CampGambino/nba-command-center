@@ -350,6 +350,15 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const undone = odd(rLate).s1;
     ok(undone?.ended === true && undone.text === "No Trips (AAA) — no longer an odd line: 32 pts, 13-22 FG, 1-2 FT, 4 reb, 3 ast" && odd(rLate).g1.ended !== true,
       "bridge v25: a card whose line is undone (a free throw with two minutes left) is greyed with the line as it now is, not removed; the others stay", JSON.stringify(undone));
+    // v53 (the user, 12/3: "yes wait"): the zero-minute line is true of anyone who has just checked in, so it waits for the final
+    oddData.t["zeromin.1"] = [232, 14.2, "Mikal Bridges", "2026-04-12"];
+    const withIn = (o) => gm({ boxscore: { away: [...away(), P("m0", "Just In", { min: 0, reb: 1 })], home: filler("h") }, ...o });
+    const zLate = odd(await go(withIn({ clock: "2:00" }))), zOt = odd(await go(withIn({ period: 5, clock: "1:00" }))), zFin = odd(await go(withIn({ status: "final", clock: "0:00" })));
+    const MZ = await import("../src/situations/oddlines.js");
+    ok(!zLate.m0 && !zOt.m0 && zLate.s1 && zFin.m0?.icon === "🧩 ODD LINE" && zFin.m0.text === "Just In (AAA) — in the box score without a minute played: 1 rebound" && !/stands only/.test(zFin.m0.sub)
+      && MZ.liveKind("zeromin") === "final" && MZ.LATE.includes("zeromin") && MZ.FINAL.every((id) => MZ.LATE.includes(id)) && MZ.liveKind("noft") === "late" && MZ.liveKind("greb") === "grow",
+      "bridge v53 (0.222.0; the user: \"how odd are these lines really?\", \"yes wait\"): \"in the box score without a minute played\" is no card with two minutes left or in overtime (a player who has just checked in) and is one at the final; the other one-play-can-undo lines still show as it stands",
+      JSON.stringify([zLate.m0?.text, zOt.m0?.text, zFin.m0 && [zFin.m0.icon, zFin.m0.text, zFin.m0.sub]]));
     // NBA Live's own card for the same streak, the playoffs, a game that counts toward no book, and no rules
     const own = odd(await go(gm({ clock: "4:30" }), {}, (r) => r.cards.set("sr-0fg-od1-z1", { icon: "0-FOR", text: "NBA Live's own" })));
     const po = odd(await go(gm({ clock: "4:30" }), { isPlayoffSlate: () => true })), cup = odd(await go(gm({ clock: "4:30", countsForRecords: false })));

@@ -2091,6 +2091,65 @@ await bridgeChecks(ok, root);
       JSON.stringify([tl.map((x) => x.text), fm.map((x) => x.text)]));
   }
   {
+    // 0.222.0: a run too short for a turn that undoes weeks (the Bucks of 12/2/26: 2-18, then three straight)
+    const { reversalLines, turnLines: tl2, REVERSE, TURN: T2 } = await import("../src/anticipate/seasonlong.js");
+    const day = (i) => new Date(Date.UTC(2026, 9, 20 + i)).toISOString().slice(0, 10);
+    // each game against a different opponent; OPP wins say what record that opponent has
+    const run = (team, wins, opps = {}) => wins.map((w, i) => ({ id: `${team}${i}`, d: day(i), h: team, a: opps[i] || `Z${team}${i}`, hs: w ? 110 : 100, as: w ? 100 : 110 }));
+    const other = (t, w, l) => [...Array(w)].map((_, i) => ({ id: `${t}w${i}`, d: day(i), h: t, a: `Y${t}${i}`, hs: 110, as: 100 })).concat([...Array(l)].map((_, i) => ({ id: `${t}l${i}`, d: day(i), h: t, a: `X${t}${i}`, hs: 100, as: 110 })));
+    const mil = "LLLWLLLLLLLLLLLLLWLLWWW".split("").map((c) => c === "W");
+    const rowsR = [...run("MIL", mil, { 20: "OKC", 21: "SAS", 22: "NYK" }), ...other("OKC", 11, 10), ...other("SAS", 18, 4), ...other("NYK", 12, 9),
+      ...run("AAA", "WWWWWWWWWWLL".split("").map((c) => c === "W")), ...run("BBB", "LWLWLWLWLWWW".split("").map((c) => c === "W")), ...run("CCC", "LLLLLLLLLLWWWW".split("").map((c) => c === "W")), ...run("DDD", "LLLLWW".split("").map((c) => c === "W"))];
+    const rl = reversalLines({ rows: rowsR }), by = Object.fromEntries(rl.map((l) => [l.team, l]));
+    const { seasonLongLines: sll } = await import("../src/anticipate/seasonlong.js"), slR = sll({ pg: {}, rows: rowsR, names: {}, slate: [], today: day(23) });
+    ok(rl.length === 2 && by.MIL.text === "MIL has won 3 straight, beating OKC (11-11), SAS (18-5) and NYK (12-10): more wins than in its first 20 games (2-18)" && by.MIL.key === "reverse|MIL" && by.MIL.kind === "turn" && by.MIL.date === day(22) && by.MIL.score === 5.16 && REVERSE.top === 5.4
+      && by.AAA.text.startsWith("AAA has lost 2 straight, to ZAAA10 (1-0) and ZAAA11 (1-0); both have winning records: more losses than in its first 10 games (10-0)")
+      && !by.BBB && !by.CCC && !by.DDD && tl2({ rows: rowsR }).some((l) => l.team === "CCC") && tl2({ rows: rowsR }).some((l) => l.team === "MIL" && /^MIL went 1-16 in its first 17 games; 4-2 since/.test(l.text))
+      && slR.lines.some((l) => l.key === "reverse|MIL") && !slR.lines.some((l) => l.key === "turn|MIL") && slR.lines.some((l) => l.key === "turn|CCC")
+      && REVERSE.run === 2 && REVERSE.ratio === 4 && REVERSE.before === 8 && T2.min === 4,
+      "0.222.0 (the user, 12/3: \"Bucks' first 20 games - 2 wins; Bucks' last 3 games - 3 wins… it needs to be more general and broad\"): a run of two or three games with more wins (or losses) than the long stretch before it is said the morning after, with who it came against; an even team's three straight, a run of four or more (a turn's own line) and a team with too few games before it say nothing; it takes the place of the team's turn line in the same direction (\"1-16, then 4-2\")",
+      JSON.stringify([rl.map((l) => [l.text, l.z, l.score]), slR.lines.map((l) => l.key), slR.errors]));
+  }
+  {
+    // 0.222.0: a player's own back-to-back of something he almost never does (Jalen Brunson, 12/1 and 12/2/26)
+    const { ownRunLines, OWN, OWN_KINDS, careerGames } = await import("../src/anticipate/ownrun.js");
+    const columns = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+    const day = (y, i) => new Date(Date.UTC(y, 0, 1 + i * 2)).toISOString().slice(0, 10);
+    const row = (d, o = {}) => { const g = { min: 34, pts: 24, reb: 4, ast: 6, stl: 1, blk: 0, fg3m: 2, fgm: 9, fga: 18, fg3a: 6, ftm: 4, fta: 5, ...o }; return [d, "OPP", 1, "W", 2, g.min, g.pts, g.reb, g.ast, g.stl, g.blk, g.fg3m, g.fgm, g.fga, g.fg3a, g.ftm, g.fta]; };
+    const careerOf = (zeroAt = [], o = { fta: 0, ftm: 0 }) => [...Array(60)].map((_, i) => row(day(2022, i), zeroAt.includes(i) ? o : {}));
+    const career = { columns, players: { s1: careerOf([29, 30]), s2: careerOf([]), s3: careerOf([29, 30]), s4: careerOf([3, 4, 9, 10, 15, 16, 22, 23, 30, 31, 40, 41]), s5: careerOf([29, 30]), s6: [...careerOf([]), ...[0, 1].map((i) => row(day(2026, 100 + i), { fta: 0, ftm: 0 }))] } };
+    const g = (d, o = {}) => ({ d, team: "AAA", opp: "BBB", min: 35, pts: 22, reb: 3, ast: 7, fg3m: 2, fg3a: 7, fga: 18, fta: 6, ...o });
+    const two = (a, b) => [g("2026-11-20"), g("2026-11-29"), g("2026-12-01", a), g("2026-12-02", b)];
+    const pgO = { s1: two({ fga: 30, fta: 0, pts: 27 }, { fga: 18, fta: 0, pts: 13 }), s2: two({ fga: 20, fta: 0 }, { fga: 12, fta: 0 }), s3: two({ fga: 30, fta: 0 }, { fga: 18, fta: 0 }), s4: two({ fga: 14, fta: 0 }, { fga: 11, fta: 0 }),
+      s5: [g("2026-11-29"), g("2026-11-30", { fga: 30, fta: 0 }), g("2026-12-01", { fga: 18, fta: 0 })], s6: two({ fga: 14, fta: 0 }, { fga: 11, fta: 0 }), s7: two({ fga: 9, fta: 0 }, { fga: 18, fta: 0 }) };
+    career.players.s7 = careerOf([]);
+    const namesO = { s1: "Star One", s2: "Star Two", s3: "Bench Three", s4: "Often Four", s5: "Old News", s6: "Lately Six", s7: "Few Shots" };
+    const starsO = { "Star One": 0.94, "Star Two": 0.8, "Bench Three": 0.1, "Often Four": 0.9, "Old News": 0.9, "Lately Six": 0.9, "Few Shots": 0.9 };
+    const ol = ownRunLines({ pg: pgO, career, names: namesO, stars: starsO, since: "2026-12-02" }), byO = Object.fromEntries(ol.map((l) => [l.player, l]));
+    ok(ol.length === 2 && byO["Star One"].text === "Star One has gone back-to-back games without a free throw attempt (48 shots): the first time since 2/28/22 and 3/2/22" && byO["Star One"].kind === "pstreak" && byO["Star One"].key === "ownrun|s1|nofta" && byO["Star One"].date === "2026-12-02"
+      && byO["Star Two"].text === "Star Two has gone back-to-back games without a free throw attempt (32 shots): the first time in his career (64 games)" && ol.every((l) => l.score <= OWN.top)
+      && careerGames(career, "s1").length === 60 && OWN.share === 0.1 && OWN.run === 2 && OWN_KINDS.map((k) => k.k).join() === "nofta,no3,noast,noreb,under10",
+      "0.222.0 (the user, 12/3, of Jalen Brunson's two games without a free throw attempt: \"is this something that is tracked\"): a known player doing in back-to-back games what he does in a tenth of his games or fewer is said with the last time he did it, or that he never has; a reserve, a player who does it often, one who did it within the year, one whose run ended before last night and a game without the chance (9 shots) say nothing",
+      JSON.stringify(ol.map((l) => [l.text, l.score])));
+    // 0.222.0: the company a young or an old player's whole line keeps (Cooper Flagg's 28 points, 10 assists and 5 steals at 19)
+    const { ageComboLines, AGE_COMBO, comboKeep, ageYears } = await import("../src/records/nightfeats.js");
+    const hr = (age, id, d, pts, reb, ast, stl, blk, fg3m) => [age, id, d, pts, reb, ast, stl, blk, fg3m];
+    const histA = { from: "1973-74", through: "2026-04-12", names: { a: "Teen A", b: "Teen B", c: "Teen C", v: "Old V" },
+      rows: [hr(19, "a", "2004-12-01", 30, 5, 12, 2, 0, 1), hr(19, "b", "2019-12-01", 27, 6, 10, 1, 0, 2), hr(19, "c", "2021-12-01", 26, 4, 11, 3, 0, 0),
+        hr(19, "a", "2005-01-01", 28, 5, 4, 5, 0, 1), hr(19, "b", "2020-01-01", 25, 6, 3, 6, 0, 2), hr(19, "c", "2022-01-01", 31, 4, 2, 5, 0, 0),
+        hr(19, "a", "2005-02-01", 12, 5, 10, 5, 0, 1), hr(19, "b", "2020-02-01", 9, 6, 12, 5, 0, 2), hr(19, "c", "2022-02-01", 14, 4, 10, 6, 0, 0),
+        hr(19, "a", "1980-02-01", 40, 5, 12, -1, -1, 0), hr(20, "x", "2010-02-01", 40, 5, 12, 6, 0, 0),
+        ...[0, 1, 2, 3].map((i) => hr(40, "o", `2025-11-0${i + 1}`, 22, 5, 9, 1, 0, 2)), hr(41, "v", "2003-01-01", 21, 3, 9, 1, 0, 0)] };
+    const pgA = { f: [{ d: "2026-10-26", team: "DAL", opp: "MIA", min: 36, pts: 29, reb: 7, ast: 11, stl: 5, blk: 1, fg3m: 2 }, { d: "2026-12-02", team: "DAL", opp: "ORL", min: 36, pts: 28, reb: 8, ast: 10, stl: 5, blk: 2, fg3m: 1 }],
+      o: [{ d: "2026-12-02", team: "LAL", opp: "NOP", min: 34, pts: 24, reb: 6, ast: 8, stl: 1, blk: 0, fg3m: 2 }], m: [{ d: "2026-12-02", team: "LAL", opp: "NOP", min: 34, pts: 45, reb: 12, ast: 11, stl: 5, blk: 1, fg3m: 7 }] };
+    const al = ageComboLines({ pg: pgA, dob: { f: "2006-12-21", o: "1984-12-30", m: "1999-02-28" }, hist: histA, names: { f: "Cooper Flagg", o: "Old Guard", m: "Mid Career" }, stars: { "Cooper Flagg": 0.9 }, since: "2026-12-02" });
+    ok(al.length === 1 && al[0].text === "Cooper Flagg (19) had 28 points, 10 assists and 5 steals vs ORL: no other teenager has had 25+ points, 10+ assists and 5+ steals in a game since 1983-84; it is his 2nd"
+      && al[0].kind === "unique" && al[0].key === "agecombo|f|2026-12-02" && al[0].score <= AGE_COMBO.top && comboKeep({ pts: 28, ast: 10 }) && !comboKeep({ pts: 28, ast: 7 }) && ageYears("2006-12-21", "2026-12-02") === 19 && ageYears("2006-12-21", "2026-12-21") === 20
+      && AGE_COMBO.others === 2 && AGE_COMBO.young === 22 && AGE_COMBO.old === 35,
+      "0.222.0 (the user, 12/3, of ESPN's \"No other teenager in NBA history has one\": \"find interesting tidbits like this without actually finding this exact parameters\"): a teenager's line is stepped down to round levels and every pair and three of its stats is counted among teenagers since the stats were kept; three other teenagers have each pair, none the three together, so the three are said with his own count; a game before steals were kept isn't counted, a 20-year-old's isn't a teenager's, a 40-year-old's fifth such game is his habit, and a 27-year-old is in no group",
+      JSON.stringify(al.map((l) => [l.text, l.score])));
+  }
+  {
     // 0.110: the games ESPN's logs lack (Bulls and Pelicans, 2016-17 and 2017-18) come from a file of their own and reach
     // only the readers that may use them.
     const { withFill, EXACT } = await import("../src/situations/logfill.js");

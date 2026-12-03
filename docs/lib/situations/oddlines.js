@@ -391,13 +391,19 @@ export function oddWatch({ rows = [], history = null, players = null, names = {}
  * only goes up; a player who has fouled out is finished). It can be said the moment it happens.
  * LATE: a line that one more basket, free throw, rebound or minute can undo (it rests on a zero, a ratio, an exact
  * number, a low total, or few minutes). It is said in the final five minutes while it stands, and at the final.
+ * FINAL (0.222.0): the LATE lines said at the final only (below).
  * Every template is in exactly one list (tested), and no line that only grows can undo a GROW template (tested).
  * This file has no imports: the bridge reads its published copy as text.
  * ------------------------------------------------------------------------------------------------------------- */
 export const GROW = ["fta", "ftmiss", "greb", "cast", "gblk", "c3", "reb3x", "ast3x", "foulout", "tov", "x5", "pair", "bench", "erupt"];
 export const LATE = ["noft", "ftshare", "nofg", "all3", "ofg", "o3", "brick", "perfg", "perft", "empty", "ast0", "reb0", "min0", "noshot", "noshotbig", "tov0", "pts0reb", "blk0reb", "nothing", "quick", "zeromin", "ones", "lowpts", "dud"];
 export const LATE_SECS = 300;
-export const liveKind = (id) => (GROW.includes(id) ? "grow" : "late");
+// 0.222.0 (the user, 12/2, of two "in the box score without a minute played" cards at two minutes to go, on players who
+// had just checked in and finished with 2 minutes each: "how odd are these lines really?"; 12/3, asked whether it should
+// wait for the final: "yes wait"). FINAL: a LATE line that is true of every player in his first seconds on the floor, so
+// "as it stands" says nothing. It is said at the final only.
+export const FINAL = ["zeromin"];
+export const liveKind = (id) => (GROW.includes(id) ? "grow" : FINAL.includes(id) ? "final" : "late");
 
 /* ---------------------------------------------------------------------------------------------------------------
  * A player's own bar on an out-of-role line he makes a habit of.

@@ -168,7 +168,9 @@
  *       ODD LINES: a player's line with an odd shape (30 points and no free throw attempt, no field goal on 10 shots, a
  *       guard with 15 rebounds, 5 blocks and no rebound…), with how often it has happened since 1993-94. A line that can
  *       only grow fires the moment it is true. A line one play can undo fires in the final five minutes of the 4th
- *       quarter (any time in overtime) as "AS IT STANDS", is greyed if it is undone, and stays at the final. The rules
+ *       quarter (any time in overtime) as "AS IT STANDS", is greyed if it is undone, and stays at the final. (v53, the
+ *       user, 12/3: "yes wait": "in the box score without a minute played" is said at the final only; it is true of
+ *       anyone who has just checked in.) The rules
  *       are the Command Center's own (lib/situations/oddlines.js, read as text); the counts are oddlive.json. Not in
  *       the playoffs or a game that counts toward no book. One card a player (his rarest line leads; others follow in the
  *       small print). Where NBA Live has its own card for the same thing (a no-make or no-miss streak near a record,
@@ -203,7 +205,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 52;
+  var VERSION = 53;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -637,13 +639,19 @@ function oddWatch({ rows = [], history = null, players = null, names = {}, pos =
  * only goes up; a player who has fouled out is finished). It can be said the moment it happens.
  * LATE: a line that one more basket, free throw, rebound or minute can undo (it rests on a zero, a ratio, an exact
  * number, a low total, or few minutes). It is said in the final five minutes while it stands, and at the final.
+ * FINAL (0.222.0): the LATE lines said at the final only (below).
  * Every template is in exactly one list (tested), and no line that only grows can undo a GROW template (tested).
  * This file has no imports: the bridge reads its published copy as text.
  * ------------------------------------------------------------------------------------------------------------- */
 const GROW = ["fta", "ftmiss", "greb", "cast", "gblk", "c3", "reb3x", "ast3x", "foulout", "tov", "x5", "pair", "bench", "erupt"];
 const LATE = ["noft", "ftshare", "nofg", "all3", "ofg", "o3", "brick", "perfg", "perft", "empty", "ast0", "reb0", "min0", "noshot", "noshotbig", "tov0", "pts0reb", "blk0reb", "nothing", "quick", "zeromin", "ones", "lowpts", "dud"];
 const LATE_SECS = 300;
-const liveKind = (id) => (GROW.includes(id) ? "grow" : "late");
+// 0.222.0 (the user, 12/2, of two "in the box score without a minute played" cards at two minutes to go, on players who
+// had just checked in and finished with 2 minutes each: "how odd are these lines really?"; 12/3, asked whether it should
+// wait for the final: "yes wait"). FINAL: a LATE line that is true of every player in his first seconds on the floor, so
+// "as it stands" says nothing. It is said at the final only.
+const FINAL = ["zeromin"];
+const liveKind = (id) => (GROW.includes(id) ? "grow" : FINAL.includes(id) ? "final" : "late");
 
 /* ---------------------------------------------------------------------------------------------------------------
  * A player's own bar on an out-of-role line he makes a habit of.
@@ -710,7 +718,7 @@ function liveHits(l, x, table, from = "1993-94", own = null, x5 = null) {
   return Object.values(best).map((h) => ({ ...h, live: liveKind(h.id), note: note(h, { from }) }))
     .sort((a, b) => GRADES.indexOf(a.grade ?? "common") - GRADES.indexOf(b.grade ?? "common") || a.rate - b.rate || a.before - b.before);
 }
-    return { ODD, GRADES, FAMILY, TEMPLATES, TOV_PF, NO_TOV_PF, LATE_NAMES, posGroup, matchLine, rateOf, gradeOf, STARTERS, oddNights, note, sentence, shortNote, RUN_MIN, RUN_MAX, RUNS, runLengths, OWN, oddWatch, GROW, LATE, LATE_SECS, liveKind, OWN_BAR, ownBars, wholeLine, liveHits };
+    return { ODD, GRADES, FAMILY, TEMPLATES, TOV_PF, NO_TOV_PF, LATE_NAMES, posGroup, matchLine, rateOf, gradeOf, STARTERS, oddNights, note, sentence, shortNote, RUN_MIN, RUN_MAX, RUNS, runLengths, OWN, oddWatch, GROW, LATE, LATE_SECS, FINAL, liveKind, OWN_BAR, ownBars, wholeLine, liveHits };
   })();
   var RARE_RULES = (function () {
 /**
@@ -2122,7 +2130,8 @@ function teamStake(t, g) {
         var hits = R.liveHits(l, x, O.t, O.from, (O.own || {})[String(p.id)] || null, O.x5 || null).filter(function (h) {
           if (ODD_SKIP[h.id]) return false;
           var own = ODD_OWN[h.id] && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(ODD_OWN[h.id] + game.id + "-" + p.id);
-          return (h.live === "grow" || closing) && !(own && !own.ended);
+          // v53: a line said at the final only (the zero-minute line: true of anyone in his first seconds on the floor)
+          return (h.live === "grow" || (h.live === "final" ? fin : closing)) && !(own && !own.ended);
         });
         if (!hits.length) {
           // a card that was up and is no longer true (a late line undone, or a stat taken back): grey it with the line as it is now

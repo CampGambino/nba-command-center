@@ -317,3 +317,73 @@ export function teenChase({ pg, dob, hist, names = {}, today }) {
   }
   return out;
 }
+
+// ---------- 0.222.0: the company a young or an old player's line keeps ----------
+// The user, 12/3, of ESPN's "Cooper Flagg recorded his second career game with 25+ PTS, 10 AST and 5 STL. No other teenager
+// in NBA history has one": "i know these are the things I need you to check before it happens, but I can't know these things.
+// you have all the data… to find interesting tidbits like this without actually finding this exact parameters". ageLines
+// asks about a fixed list of feats, one stat at a time (20 points, a triple-double). This asks about the line he had: each
+// stat at its floor is stepped down to a round level, every pair and three of them is counted among the players of his age
+// group since the stats were kept, and the line is said when AGE_COMBO.others or fewer other players of that group have
+// done it and he has not made a habit of it himself (AGE_COMBO.again). The fewest others wins, then the fewest stats, then
+// the narrower group. The table is tools/age-combos.mjs's
+// (src/data/age-combos-2025-26.json.gz); this season's games are counted on top. The floors, steps and groups are mine.
+export const AGE_COMBO = { young: 22, old: 35, others: 2, top: 4.2, again: { alone: 3, shared: 2 },
+  floor: { pts: 20, reb: 10, ast: 8, stl: 4, blk: 4, fg3m: 5 },
+  steps: { pts: [20, 25, 30, 35, 40, 45, 50, 60], reb: [10, 12, 15, 18, 20, 25], ast: [8, 10, 12, 15, 18, 20], stl: [4, 5, 6, 7, 8], blk: [4, 5, 6, 7, 8, 10], fg3m: [5, 6, 7, 8, 9, 10] },
+  // narrowest first: [id, is he in it at this age, "no other … has", "as a …"]
+  groups: [["teen", (a) => a < 20, "teenager", "as a teenager"], ["u22", (a) => a < 22, "player 21 or younger", "at 21 or younger"],
+    ["o40", (a) => a >= 40, "player 40 or older", "at 40 or older"], ["o35", (a) => a >= 35, "player 35 or older", "at 35 or older"]] };
+const COMBO_KEYS = ["pts", "reb", "ast", "fg3m", "stl", "blk"], COMBO_WORD = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks" };
+const COMBO_FROM = { stl: 1983, blk: 1983 };   // morefeats.js STAT_FROM: the first season every game has them
+export const comboKeep = (l) => COMBO_KEYS.filter((k) => (l[k] || 0) >= AGE_COMBO.floor[k]).length >= 2;
+export function ageYears(dob, d) { let y = +d.slice(0, 4) - +dob.slice(0, 4); if (d.slice(5) < dob.slice(5)) y--; return y; }
+const seasonStartOf = (d) => (+d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
+const andList = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a.at(-1)}` : a[0]);
+/** pg: this season's games per player; dob: { id: birthdate }; hist: the age-combos table; since: last night. One line a player. */
+export function ageComboLines({ pg, dob, hist, names = {}, stars = {}, since }) {
+  if (!hist?.rows || !dob) return [];
+  const first = +String(hist.from).slice(0, 4), nm = (id) => names[id] || hist.names?.[id] || "a player";
+  // every line of the young and the old, the table's and this season's: [age, id, date, { stats }]
+  const all = hist.rows.map((r) => [r[0], r[1], r[2], { pts: r[3], reb: r[4], ast: r[5], stl: r[6], blk: r[7], fg3m: r[8] }]);
+  const mine = [];
+  for (const [id, games] of Object.entries(pg || {})) {
+    const b = dob[id]; if (!b) continue;
+    for (const g of games) {
+      if (!(g.min > 0) || !comboKeep(g)) continue;
+      const age = ageYears(b, g.d); if (!(age < AGE_COMBO.young || age >= AGE_COMBO.old)) continue;
+      const row = [age, id, g.d, { pts: g.pts || 0, reb: g.reb || 0, ast: g.ast || 0, stl: g.stl || 0, blk: g.blk || 0, fg3m: g.fg3m || 0 }, g];
+      all.push(row); if (g.d >= since && names[id]) mine.push(row);
+    }
+  }
+  const out = [];
+  for (const [age, id, d, l, g] of mine) {
+    const ks = COMBO_KEYS.filter((k) => l[k] >= AGE_COMBO.floor[k]), th0 = Object.fromEntries(ks.map((k) => [k, AGE_COMBO.steps[k].filter((s) => l[k] >= s).at(-1)]));
+    const subsets = [];
+    for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) { subsets.push([ks[a], ks[b]]); for (let c = b + 1; c < ks.length; c++) subsets.push([ks[a], ks[b], ks[c]]); }
+    let best = null;
+    AGE_COMBO.groups.forEach(([gid, inGroup, noun, asA], gi) => {
+      if (!inGroup(age)) return;
+      for (const sub of subsets) {
+        const from = Math.max(first, ...sub.map((k) => COMBO_FROM[k] || first));
+        const hits = all.filter((r) => inGroup(r[0]) && seasonStartOf(r[2]) >= from && sub.every((k) => r[3][k] >= th0[k]));
+        const others = [...new Set(hits.filter((r) => r[1] !== id).map((r) => r[1]))], own = hits.filter((r) => r[1] === id && r[2] <= d).length;
+        if (others.length > AGE_COMBO.others) continue;
+        // his own habit is not news (LeBron James's 37th game of 20 points and 8 assists at 40 or older, "only John Stockton")
+        if (own > (others.length ? AGE_COMBO.again.shared : AGE_COMBO.again.alone)) continue;
+        const c = { gi, noun, asA, sub, from, others, own };
+        if (!best || c.others.length < best.others.length || (c.others.length === best.others.length && (c.sub.length < best.sub.length || (c.sub.length === best.sub.length && c.gi < best.gi)))) best = c;
+      }
+    });
+    if (!best) continue;
+    const name = nm(id), prom = stars[name] ?? 0, tag = `${best.from}-${String((best.from + 1) % 100).padStart(2, "0")}`;
+    const had = andList(COMBO_KEYS.filter((k) => best.sub.includes(k)).map((k) => `${l[k]} ${l[k] === 1 ? COMBO_WORD[k].slice(0, -1) : COMBO_WORD[k]}`));
+    const bar = andList(COMBO_KEYS.filter((k) => best.sub.includes(k)).map((k) => `${th0[k]}+ ${COMBO_WORD[k]}`));
+    const again = best.own > 1 ? `; it is his ${ord(best.own)}` : "";
+    const text = best.others.length === 0
+      ? `${name} (${age}) had ${had} vs ${g.opp}: no other ${best.noun} has had ${bar} in a game since ${tag}${again}`
+      : `${name} (${age}) had ${had} vs ${g.opp}: only ${andList(best.others.map(nm))} had ${bar} in a game ${best.asA} since ${tag}${again}`;
+    out.push({ kind: "unique", team: g.team, player: name, key: `agecombo|${id}|${d}`, date: d, score: r2(Math.min(AGE_COMBO.top, (best.others.length === 0 ? 3.8 : 3.4) + 0.4 * prom + (best.own > 1 && best.others.length === 0 ? 0.1 : 0))), text });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}

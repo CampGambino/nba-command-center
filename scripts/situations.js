@@ -677,7 +677,10 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const brf = path.join(root, "src", "data", "brothers.json"), brothers = fs.existsSync(brf) ? JSON.parse(fs.readFileSync(brf, "utf8")) : null;
       const sl = seasonLongLines({ pg, rows, logs: logsData, seasons: seasonsData, awards: awardsData, names: NAMES, nameKey: keyFn, season: seasonTag, slate, today, brothers, fullLogs: logsFull });
       const yday = new Date(Date.parse(`${today}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
-      lastNight = sl.lines.filter((l) => l.kind === "unique" && l.date >= yday).sort((a, b) => b.score - a.score);
+      // 0.222.0: a short run that undoes weeks (seasonlong.js reversalLines) is last night's news when the team is off tonight;
+      // when it plays, the line is in tonight's notes with the other turn lines
+      const onSlate = new Set(slate.flatMap((g) => [g.away, g.home]));
+      lastNight = sl.lines.filter((l) => (l.kind === "unique" || (String(l.key).startsWith("reverse|") && !onSlate.has(l.team))) && l.date >= yday).sort((a, b) => b.score - a.score);
       // 0.82: a first career game without a point, a rebound or an assist (the user, 11/16: Trae Young's first scoreless
       // game in 512). Last night's go to "From last night"; the players who have never had one go to NBA Live.
       try {
@@ -740,7 +743,19 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const mates = mateLines({ rows, hist: rdj("teammates-history-2025-26.json"), names: NAMES, since: yday });
         const dob = rdj("birthdates.json")?.dob || null, ageHist = rdj("age-history-2025-26.json");
         const ages = ageLines({ pg, dob, hist: ageHist, names: NAMES, since: yday }), chase = teenChase({ pg, dob, hist: ageHist, names: NAMES, today });
-        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...lastNight].sort((a, b) => b.score - a.score);
+        // 0.222.0: the company a young or an old player's whole line keeps ("no other teenager has had…"), and a player's own
+        // back-to-back of something he almost never does (Jalen Brunson's two games without a free throw attempt)
+        let combo = [], own = [];
+        try {
+          const { ageComboLines } = await import("../src/records/nightfeats.js"), cf = path.join(root, "src", "data", "age-combos-2025-26.json.gz");
+          const { default: zlib } = await import("node:zlib");
+          const older = rdj("older-ids.json")?.dob || {};
+          if (fs.existsSync(cf)) combo = ageComboLines({ pg, dob: { ...older, ...(dob || {}) }, hist: JSON.parse(zlib.gunzipSync(fs.readFileSync(cf)).toString("utf8")), names: NAMES, stars: prep.stars || {}, since: yday });
+          const { ownRunLines } = await import("../src/anticipate/ownrun.js"), careerLogs = (await pastLogs()).career;
+          if (careerLogs) own = ownRunLines({ pg, career: careerLogs, names: NAMES, stars: prep.stars || {}, since: yday });
+          console.log(`age groups: ${combo.length} line(s) from last night${combo.length ? `: ${combo.map((l) => l.text.slice(0, 90)).join("; ")}` : ""}; a player's own back-to-back: ${own.length}${own.length ? `: ${own.map((l) => l.text.slice(0, 90)).join("; ")}` : ""}`);
+        } catch (e) { console.error(`age-group and own-run lines not made: ${e.message}`); }
+        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...own, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...sc.prep, ...chase);
         const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
         console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);
