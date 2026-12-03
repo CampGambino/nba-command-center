@@ -589,7 +589,7 @@ function teamLines(trends, teams, venue = null) {
     if (!teams.has(team)) continue;
     for (const [k, say] of Object.entries(BOX_SAY)) {
       const n = t[k] || 0; if (n < 3) continue;
-      const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${top.team}` : "";
+      const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${[top.team, ...(top.also || [])].join(" and ")}` : "";   // 0.227.0: ties named
       // 0.213.0: against the longest such runs in a season since 1976-77 (t.hist: the build's clause, history76.js teamRunClause)
       const base = `${team} has ${say} in ${n} straight games${longest ? (top.team === team ? ": the longest such run in the NBA this season" : ": tied for the longest in the NBA this season") : other}`, hist = t.hist?.[k] || "";
       out.push({ team, kind: "team", key: `teamrun|${team}|${k}`, rare: !!longest && n >= 5,
@@ -898,6 +898,106 @@ export function mergePace(lines) {
   }
   return out.filter((l) => !gone.has(l));
 }
+/**
+ * 0.227.0 (the 12/3 review; the user, 12/2: "once is good for a note if it's duplicative in more than one spot, but
+ * understand some notes may have partial notes outside of the duplicative note, and we don't want to lose what could be
+ * impactful information"; and 12/3: "be careful when trying to overdo merges that you aren't losing the essence of each
+ * note… will we be able to search by player and receive the same information"). Only lines that make the SAME claim are
+ * merged; the kept line takes the other's extra part, and keeps its team and player, so a search finds it the same way.
+ * Lines that share a number over the same games but are about different things (a team's record since a teammate went
+ * out, and who scores more without him) are not touched.
+ *   1. a team's streak and a turn line whose "since" part is that same unbroken run ("CLE has lost 4 straight…" and "CLE
+ *      went 9-8 in its first 17 games; 0-4 since (11/23 on). Since then: 28th in net rating…"): the streak line, with the
+ *      record before and the ranks;
+ *   2. a notes line and a finder line with the same distinctive number about the same player or team (Clingan's nine games
+ *      of 3+ blocks; Giddey's 178 assists; Chicago's 30.1 4th-quarter points): the notes line, with the finder's angle after
+ *      an arrow, as a hook is;
+ *   3. two notes lines of one team with the same tag and the same decimal number (CLE's 117.0 PPG, twice): the longer;
+ *   4. our home (road) run and a notes line about the same run ("won 7 straight at home" / "won seven-straight at home"):
+ *      the notes line, with ours ("their longest since …") after an arrow;
+ *   5. a series streak and "a win tonight would be the Nth straight" for the same team: one line; and a series streak with
+ *      "W-L in the last M meetings" of the same team: one line;
+ *   6. a span line ("12-3 in their last 15 games (since 10/30)") within 3 days of a turn line's start for the same team:
+ *      the turn line (it has the ranks).
+ */
+const NUMWORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+const digits = (t) => String(t || "").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b(?=[- ](?:straight|games?|consecutive))/gi, (w) => String(NUMWORD[w.toLowerCase()]));
+const STATW = /\b(point|rebound|assist|block|steal|three|3-pointer|turnover|minute)s?\b/gi;
+const statsIn = (t) => new Set([...String(t || "").toLowerCase().matchAll(STATW)].map((m) => m[1].replace("3-pointer", "three")));
+export function mergeSameClaims(lines) {
+  const out = lines.slice(), gone = new Set(), at = new Map(lines.map((l, i) => [l, i]));
+  const folded = new Set();
+  const fold = (keep, extra, from = null) => {
+    const i = at.get(keep); if (i == null) return; const k = out[i], x = extra.replace(/^\s*[;,:]\s*/, "").replace(/\.?$/, "");
+    const text = folded.has(i) ? `${k.text.replace(/\.?\s*$/, "")}; ${x}.` : `${k.text.replace(/\.?\s*$/, "")} → ${x.replace(/^./, (c) => c.toUpperCase())}.`;
+    folded.add(i);
+    // `absorbed`: the merged line's own words, so the league-wide list (briefing.js withoutTonights) doesn't bring it back
+    out[i] = { ...k, text, was: k.was || lines[i].text, ...(from ? { absorbed: [...(k.absorbed || []), from.text] } : {}) };
+  };
+  // 1. a team streak and a turn line over the same unbroken run
+  for (const tl of lines.filter((l) => l.kind === "turn" && /^turn\|/.test(l.key || ""))) {
+    const m = /^(\w{2,3}) went (\d+-\d+) in its first (\d+) games; (\d+)-(\d+) since \((\d+\/\d+) on\)\.?(?: Since then: (.*))?$/.exec(tl.text);
+    if (!m || (+m[4] && +m[5])) continue;
+    const n = +m[4] + +m[5], word = +m[4] ? "won" : "lost";
+    const st = lines.find((l) => l.kind === "team" && l.team === tl.team && new RegExp(`^${tl.team} has ${word} ${n} straight\\b`).test(l.text));
+    if (!st) continue;
+    fold(st, `${m[2]} before the run${m[7] ? `; since ${m[6]}: ${m[7]}` : ""}`, tl);
+    gone.add(tl);
+  }
+  // 2. a notes line and a finder line with the same distinctive number
+  const notes = lines.filter((l) => l.kind === "history");
+  for (const f of lines.filter((l) => l.kind === "find" && !gone.has(l))) {
+    const t = f.text, nums = [...t.matchAll(/(?<![\d.,])(\d{1,3}\.\d)(?![\d])|\((\d{2,4})\)|\bhas (\d{1,2}) games with\b/g)].map((x) => x[1] || x[2] || x[3]);
+    if (!nums.length) continue;
+    const st = statsIn(t);
+    const n = notes.find((h) => !gone.has(h) && h.team === f.team && (f.player ? h.player === f.player : !h.player) && nums.some((v) => new RegExp(`(?<![\\d.,])${v.replace(".", "\\.")}(?![\\d.])`).test(digits(h.text))) && [...st].some((w) => statsIn(h.text).has(w)));
+    if (!n) continue;
+    // the finder's own angle: after its number's parenthesis, or after its first colon
+    const tail = (/\bhas (\d{1,2} games with .+)$/.exec(t) || /\)\.?\s+(He .+)$/.exec(t) || /\)(?: points a game\))?,\s+(.+)$/.exec(t) || /\) and (.+)$/.exec(t) || /:\s+(.+)$/.exec(t) || [])[1];
+    if (!tail) continue;
+    fold(n, tail, f);
+    gone.add(f);
+  }
+  // 3. two notes lines of one team, same tag, same decimal number
+  for (const a of notes) for (const b of notes) {
+    if (a === b || gone.has(a) || gone.has(b) || a.team !== b.team || a.player !== b.player) continue;
+    const tagOf = (l) => (/^\w{2,3} notes(?: — [^:]+)?: ([^·]+) · /.exec(l.text) || [])[1];
+    const dec = (l) => new Set([...l.text.matchAll(/(?<![\d.])(\d{1,3}\.\d)(?!\d)/g)].map((x) => x[1]));
+    const da = dec(a), db = dec(b);
+    if (!tagOf(a) || tagOf(a) !== tagOf(b) || !da.size || ![...da].some((x) => db.has(x))) continue;
+    gone.add(a.text.length >= b.text.length ? b : a);
+  }
+  // 4. our home/road run and the notes' telling of it
+  for (const v of lines.filter((l) => l.kind === "venue" && !gone.has(l))) {
+    const m = /\b(won|lost) (\d+) straight (at home|on the road)\b(?:\s*\([^)]*\))?,?\s*(.*)$/.exec(v.text);
+    if (!m) continue;
+    const n = notes.find((h) => !gone.has(h) && h.team === v.team && new RegExp(`\\b(?:${m[1]}|winning|losing)?\\s*(?:their |its )?(?:next )?${m[2]}[- ](?:straight|consecutive)(?: games)? ${m[3]}\\b`, "i").test(digits(h.text)));
+    if (!n) continue;
+    if (m[4]) fold(n, `${m[2]} straight ${m[3]}: ${m[4]}`, v);
+    gone.add(v);
+  }
+  // 5. series lines of one team
+  for (const s of lines.filter((l) => l.kind === "matchup" && /^Series streak · \d+:/.test(l.text) && !gone.has(l))) {
+    const rec = lines.find((l) => l !== s && !gone.has(l) && l.kind === "matchup" && l.team === s.team && /^Series record: A win tonight would be/.test(l.text));
+    if (rec) { fold(s, rec.text.replace(/^Series record: /, ""), rec); gone.add(rec); }
+    const n = +/^Series streak · (\d+)/.exec(s.text)[1], won = / have won \d+ straight /.test(s.text);
+    const last = lines.find((l) => l !== s && !gone.has(l) && l.kind === "matchup" && l.team === s.team && /^Last (\d+) · \d+-\d+:/.test(l.text));
+    const lm = last && /^Last (\d+) · (\d+)-(\d+): .*?\(since ([\d/]+)\)/.exec(last.text);
+    if (lm && won && n <= +lm[1]) { fold(s, `${lm[2]}-${lm[3]} in the last ${lm[1]} meetings (since ${lm[4]})`, last); gone.add(last); }
+  }
+  // 6. a span line next to a turn line of the same team
+  const dayOf = (md, ref) => { const [mo, d] = md.split("/").map(Number); const y = +String(ref || "2026").slice(0, 4); return Date.UTC(mo >= 8 ? y : y + 1, mo - 1, d); };
+  for (const sp of lines.filter((l) => l.kind === "span" && /^window\|/.test(l.key || "") && !gone.has(l))) {
+    const a = /\(since (\d{1,2}\/\d{1,2})\)/.exec(sp.text);
+    const tl = a && lines.find((l) => l.kind === "turn" && /^turn\|/.test(l.key || "") && l.team === sp.team && !gone.has(l) && /\((\d{1,2}\/\d{1,2}) on\)/.test(l.text));
+    const b = tl && /\((\d{1,2}\/\d{1,2}) on\)/.exec(tl.text);
+    if (b && Math.abs(dayOf(a[1]) - dayOf(b[1])) <= 3 * 864e5) gone.add(sp);
+  }
+  const kept = out.filter((_, i) => !gone.has(lines[i]));
+  Object.defineProperty(kept, "covered", { value: lines.filter((l) => gone.has(l) && l.kind === "history").map((l) => l.text) });
+  return kept;
+}
+
 export function withoutRepeats(lines0) {
   const lines = mergePace(lines0);
   const titled = new Set(lines.filter((l) => l.kind === "title" && l.key).map((l) => `${l.player}|${l.key.split("|")[1]}`));
@@ -1066,11 +1166,14 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const miles = milestoneLines(watch, teams);
   const recs = recordLines(records, teams, watch.today, miles);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
-  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
+  const covered = [];   // 0.227.0: notes lines another line here says (the notes section on the page skips them too)
+  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
-    && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))));
+    && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) && covered.push(h.text)));
   const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
-  const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(others0)))
+  const merged = mergeSameClaims(others0);
+  covered.push(...(merged.covered || []));
+  const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(merged)))
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
       if (st === "Out" || st === "Doubtful") return [];
@@ -1095,7 +1198,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     const also = [...new Set([...(first.also || []), ...(l.also || []), drop.team].filter((t) => t && t !== keep.team))];
     all[i] = also.length ? { ...keep, also } : keep;
   }
-  return { games, all };
+  return { games, all, covered };
 }
 
 // 0.208.10 (the user, 12/1, "Yes" to ranking the game cards like the home page): a card is its game's best lines by the home

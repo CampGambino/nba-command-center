@@ -2,6 +2,88 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.227.0 (2026-12-03): the 12/3 review's fixes: one claim said once (only the same claim), notes read and checked better, leaders since a date by two-thirds of a team's games
+
+The 3:43 PM home page review checked every claim on the 3 PM page (about 330) and found 16 kinds of error (claude/rulings-2026-12-03-review.md). The user, 12/3 evening: "build the 12/3 fixes", with answers to the judgment calls. Their words are quoted with each change.
+
+**Their answers and what they decided**
+- **"be careful when trying to overdo merges that you aren't losing the essence of each note … will we be able to search by player and receive the same information"**: only lines that make the same claim are merged. The kept line keeps its team and player, so a search finds it the same way. The Bulls' three 7-3 lines (their start and last ten, without Caleb Wilson, and Buzelis since Wilson last played), Hield's three 16.8 lines and Buzelis's two lines all stay. "if the numbers are different for buzelis, then both powell and wilson out are valid": they are (21.6 in 5, 19.4 in 10).
+- **"Led the team" streaks with shared leads: "it's fine to say they led"**. Typos in the notes: "leave as quoted". Morant's six-game line: "fine for now".
+- **A teammate also out, named as the one who gains: "skip for the next one or omit if there is no gainer"** (src/injuries/impact.js). A teammate listed Out or Doubtful tonight is never a mover, and never a two-out line's scorer. Markkanen's line now names K. Filipowski (0.7 → 5.2 rebounds) instead of the injured Mykhailiuk.
+- **The Bucks' opponents: "it would be great if you could provide their record after the loss"** (seasonlong.js `reversalLines`). Each opponent's record now runs through that game, the loss included: OKC (10-10), SAS (17-5), NYK (12-10). Today's 11-11 and 18-5 had already moved on.
+- **Essengue's career highs: "that makes sense"** (src/situations/trends.js). The count starts from his high entering the season and counts every raise: "raised his career high 4 times this season (0 → 1 → 4 → 10 → 11)", not "twice (4 → 10 → 11)". Who is listed, and each defense's count of career highs allowed, still need 10+ points (`HIGH_MIN`, unchanged).
+- **Field goal attempts as a milestone: "do field goal attempts matter? find out"**. A round number of attempts or fouls counts tries, not something done. They were on the list only because Chicago's, Boston's and Orlando's notes print them as career-table columns. importance.js already weighted them 0.15 ("rarely news"), yet on a three-game night "Matas Buzelis: 2 field goal attempts from 1,750" at 96% was second under Likely tonight. A round number of field goal, free throw or three-point attempts or fouls (watch.js `ATTEMPTS`, mine) is now `minor`: in the full list, not on Likely tonight, Coming up or the storylines. A pass on an all-time attempts list is unchanged. The games-played rule the user remembered (a round number said when he gets there faster than half of everyone since 1973-74) is the notes lines' rule (tonight.js `noteCut`), not the Watch List's.
+- **"Mixed start years: find out why"**. tools/night-history.mjs wrote "1976-77" as its label after 0.215.0 added the 1973-76 games to the tables. The teammates and age tables have held games from 10/9/1973 since then; only the label lagged. Fixed in the tool and in both tables' `from`. The teammates' per-33-seasons grade now divides by the right span. The lines read "the 1257th time since 1973-74 …".
+- **"Towns's title line: why is he listed today?"** The finder's "leads the NBA in X: he has never led the league" (finder.js `first`) went into Found in the numbers every day he led, whoever was playing. It never passed the title-race rule. Now (finder.js `finderLines`, `TITLE_LATE`) before March 1 such a line is said only on a night the leader's team plays his runner-up's, and never in the league-wide list. Towns's line and Giddey's (Jokić wasn't playing the Bulls) are off today's page.
+- **"Leads … a game since": "does it allow only one missed game or two? what's the threshold over x games?"** It was at least 5 games and 70% of the most games anyone had played. Giannis, in all 4 Heat games since 11/23, was left out. Asked for a bar, the user chose **"Two-thirds"** of his own team's games since the date, rounded up, at least 3 (concepts.js `SINCE`, `sinceNeed`). That works out to: 3 team games, 3; 4, 3; 5, 4; 6, 4; 8, 6; 10, 7; 20, 14. Today "Since 11/23, Donovan Clingan leads the league in rebounds a game (12.8…)" is gone. Clingan still leads in total. The line now says "Since 11/19, Giannis Antetokounmpo leads the league in rebounds a game (13.8 in 4 games; next: Victor Wembanyama, 13.7)".
+
+**The 12/2 rulings built with them**
+- **The leader pair merged** (ruling 1): one player, one stat and one stretch both ways is one line, with both numbers and both runners-up. Example: "Since 11/12, Desmond Bane leads the league in threes: 40 total and 4.4 a game (9 games; next: Buddy Hield, 36 total; Klay Thompson, 3.9 a game)". The same runner-up both ways reads "next: Luka Doncic, 301 and 33.4".
+- **Averages keep their decimal** (fix 9): "8.0 points, 8.7 rebounds and 11.0 assists in 19.7 minutes" (checkpoints.js). The Ingram fixture was the same bug.
+
+**One claim said once** (tonight.js `mergeSameClaims`, before the other repeat checks; mine). Each kept line takes the other's extra part after an arrow, as a hook is written. Six rules:
+1. A team streak and a turn line over the same run: "CLE has lost 4 straight: a loss tonight would be its first 5-game losing streak since 2022-23 (Nov. 2022) → 9-8 before the run; since 11/23: 28th in net rating (-13.6), 29th in defensive rating…". The two had been lines 6 and 8 of the Cavaliers' card.
+2. A notes line and a finder line with the same distinctive number about the same player or team:
+   - Clingan's nine 3-block games;
+   - Giddey's 178 assists and 8 ten-assist games ("→ He ranks 95th in minutes played; 8 games with 10+ assists this season: more than 24 of the other 29 teams have in total");
+   - Chicago's 30.1 fourth-quarter points.
+   The merged line carries what it took in (`absorbed`), so the league-wide finds (briefing.js `withoutTonights`) don't bring it back.
+3. Two notes lines of one team with one tag and one decimal number: CLE's 117.0 PPG, once, the copy with "(2nd in the East)".
+4. Our home or road run and the notes' telling of it: "MIA notes: … seven-straight at home … → 7 straight at home: their longest since a 7-game run from 2/21/26 to 3/12/26."
+5. A series streak with "a win tonight would be the Nth straight" (Portland), and with "W-L in the last M meetings" (Miami: "won 4 straight … → 12-3 in the last 15 meetings (since 11/23/22)").
+6. "12-3 in their last 15 games (since 10/30)" beside the turn line from 10/28: the turn line, which has the ranks.
+
+The notes lines another line already says (the record line's Klay chase, the second 117.0) are listed in tonight.json `covered` (docs/DATA.md). The notes section skips them, as it says it does.
+
+Last night's rarity, said once (seasonlong.js `withoutWeakerRarity`): "No other current player has had 45+ PTS, 10+ AST, 5+ STL, 7+ 3P … since 2016-17" gives way when the night's other lines about that game claim more ("no one else … since 1983-84"; "the first Lakers player … since at least 1973-74") and between them name every stat of its bar.
+
+**The notes, read and checked better**
+- **A sentence that leans on the one before is read with it** (narrative.js `BACK_REF`, the openers):
+  - "those numbers", "six-plus" with no noun, "at least five in game", "recorded six in his NBA debut", "This marked…", "It is the first time…".
+  - Avdija's "the only one to reach those numbers…" (Spotlight #10 on 12/3) is now one line with the 450/100/100 sentence before it.
+  - "scored 20-plus" and "those totals" after his own numbers (Klay's line) are left alone.
+- **Bullets whose marks were lost are split** (narrative.js `splitVerbBullets`). A capitalized verb that opens a bullet ("Has recorded", "Logged", "Tallied") after a word marks a new one, and a doubled "has has" becomes one word. Essengue's five bullets are now separate lines.
+- **More counts checked against the box scores** (boxscore.js `seasonCounts`, `seasonTotals`; facts.js `checkCounts`):
+  - "a steal in N games";
+  - "multiple steals in a game N times";
+  - "N combined steals and blocks";
+  - "0.8 blocks per game", but not a part of a stat ("2.4 assists per game on drives").
+  - Peterson's line now carries "The notes are behind: the box scores have 40 combined steals and blocks this season, not 20."
+- **Undated lines dated from the box scores** (boxscore.js `whenFeat`, `whenRun`): a game's shooting line in parentheses ("Smith (8-9 FG, 5-5 3FG)…" → 11/11 vs SAS), and "N straight X-point games" (Peterson's 11/6-11/13; a run still going is left undated). The 14-day shelf then trims them.
+- **A long span keeps an old line only when it is a first, an only or a record on it** (facts.js `rareSpan`). Trae Young's opening-night 13 assists ("tied for the fourth-most … since 1973-74") and Davis's 11/9 game ("tying Michael Jordan for the seventh-most since 1973-74") are trimmed. "The most … since Dec. 12, 2014" stays.
+- **Tags from the sentence's own rank and span** (facts.js `rankOf`, `describe`):
+  - "ranking fourth" is 4th: Sarr's line was "Leads NBA" from "one of the most efficient players in the league", and now has its race hook (".004 behind K. Maluach (.667) for 3rd").
+  - A team's own span is "on the team since 1973-74": "1 of 3 on the team since 1973-74" was "1 of 3 in NBA history", and "T-4th on the team since 1973-74" was "T-4th in team history".
+  - "1 of 2 since 1970-71" was "1 of 2 in NBA history".
+
+**The other data rules**
+- **A player out tonight leaves the Matchups list too** (scripts/situations.js, before matchups.json is written). Lillard's and Mobley's lines against the weakest teams.
+- **A quarter split can't say "up" when this season's own earlier games (8 or more) were higher** (splits.js `SPLITS.ownMin`, mine). Davion Mitchell's 4th quarters: "2.6 before" was last season's; his first 10 this season were 7.0. Last season stays in the baseline otherwise (the user, 12/1: "judge against his own past seasons").
+- **"One of N teams" counts every team in it** (detectors.js `scarcity`); the floor only decides who gets a line. "CLE is 0-10 when trailing after three quarters: one of 3 teams…" left out SAS (0-4) and HOU (0-2). With them it is five, not scarce.
+- **"The NBA's longest this season" names a tie** (trends.js `_best.also`): "6, DET and BOS".
+- **Margins from unrounded totals** (checkpoints.js `mg`): Utah before Nurkić −7.5 (−143 in 19), not −7.6; the Keefe line −6.6.
+- **The header counts teams whose notes were read**: 6, not 5. Miami had no milestones, which is what it had been counting.
+
+**What changed on the page (the 12/3 slate rebuilt with old and new code on the same inputs and the day's real notes PDFs)**
+- The ranked list went 313 → 297.
+- Every removed line is one of the above. No line was lost without its claim being kept somewhere: checked by diffing every text in briefing, tonight, notes-facts and matchups.
+- The Spotlight lost the "those numbers" tile.
+- The Cavaliers' card has the streak once.
+
+**Tests:** 1,234 pass here (10 new). The 296 checks that read the notes PDFs in samples/ were not run: they are on the user's PC. The build above read the day's six notes PDFs from the NBA, so the reader changes ran on real notes. Lint: no new warnings. check-pages: all OK. audit-site: the 14 known findings.
+
+**Self-audit (what was wrong first):**
+- The season-average check first flagged "Avdija's 2.4 assists per game on drives" against his 5.9 assists. A part of a stat is now left alone.
+- A stricter split rule ("must also clear the bar against this season alone") took out Anthony Davis's and Giannis's quarter lines. It went further than the finding and against the user's 12/1 ruling, so it was put back to direction only.
+- The merge's bookkeeping lost a second fold on the same line until it was keyed by position.
+- The rarity check first matched Dončić's "726 points … through 20 games" as a line about the same game. It now needs the opponent named.
+- The first back-reference list ("those totals") swallowed Giannis's "1,000th career steal … with those totals" fixture. It is now numbers, marks, figures and thresholds only.
+
+**Not built / still open:**
+- A bench player's 1.5 SD Spotlight bar (12/2 ruling 3) and the unfiled-report rule (ruling 4): none came up on 12/3. They are still to build.
+- "CHI: won 4 straight" (a bare streak line).
+- Since-date leaders on 3-game stretches now appear ("Since 11/26, Immanuel Quickley … 12.3 a game (3 games)"). That is the user's two-thirds with my floor of 3. Say if 3 is too short.
+
 ## 0.226.0 (2026-12-03): three key dates (the Kings' coach, the Green-Murray trade), and a key date can close
 
 The user, 12/3, 12:37 PM: "a couple more key dates. Doug Christie was fired by the Kings today. Mike Woodson will take over. Also, Jalen Green was traded for Dejounte murray yesterday". Both checked against the day's reports before going in.

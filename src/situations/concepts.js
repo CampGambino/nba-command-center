@@ -344,29 +344,42 @@ export function fisher(a, n, c, m) {
 }
 
 // ---------- league leaders since a date ----------
-export const SINCE = { days: [7, 10, 14, 21, 28, 35, 42, 56], share: 0.7, games: 5, part: 0.6 };
+// 0.227.0 (the user, 12/3: Giannis and Wembanyama "played 4 games in the five game stretch … both have more rebounds per
+// game over their team's last 5 games even though [they] missed one of the games"; then, asked for the bar, "Two-thirds"):
+// a player counts a game when he played two-thirds of HIS OWN team's games since the date (rounded up), and at least
+// SINCE.games. It was 70% of the most games anyone had played, and at least 5: Giannis, in all 4 of Miami's games since
+// 11/23, was left out of "Since 11/23, Donovan Clingan leads the league in rebounds a game (12.8 …)" with 13.8.
+export const SINCE = { days: [7, 10, 14, 21, 28, 35, 42, 56], share: 2 / 3, games: 3, part: 0.6 };
 const SINCE_STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["stl", "steals"], ["blk", "blocks"], ["fg3m", "threes"]];
+/** Games a player needs to count a game over a stretch in which his team played `teamGames`. */
+export const sinceNeed = (teamGames) => Math.max(SINCE.games, Math.ceil(SINCE.share * teamGames - 1e-9));
 /**
  * A player leading the league in a stat since a date, when he doesn't lead it for the season: the longest stretch back
  * (SINCE.days) he leads it. Two ways (0.202.0; the user, 11/30: "you may have to incorporate league leaders with totals as
- * well, not just averages and percentages"): a game (among players with SINCE.share of the most games anyone has played
- * since) and in total (everyone). One line a player each way.
+ * well, not just averages and percentages"): a game (among players with two-thirds of their own team's games since) and in
+ * total (everyone). When the same player leads the same stat over the same stretch both ways, it is one line with both
+ * numbers and both runners-up (0.227.0; the user, 12/2: "if you can merge the leaders information once without losing from
+ * either, then it could work"). Otherwise one line a player each way.
  */
 export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = null } = {}) {
   const P = gamesByPlayer(rows), out = [], days = rows.map((g) => g.d).filter(Boolean).sort();
   const last = days[days.length - 1];
   if (!last) return out;
+  const teamDays = {};   // team -> its game days
+  for (const g of rows.filter((x) => x.pl && x.hs != null && !x.cupFinal)) for (const t of [g.h, g.a]) (teamDays[t] ??= []).push(g.d);
+  const teamGames = (t, from) => (teamDays[t] || []).filter((d) => d >= from).length;
   const leaderOf = (from, k, mode) => {
     const pool = Object.entries(P).map(([id, gs]) => [id, gs.filter((x) => x.d >= from)]).filter(([, gs]) => gs.length);
-    const most = Math.max(0, ...pool.map(([, gs]) => gs.length)), need = mode === "avg" ? Math.max(SINCE.games, Math.ceil(SINCE.share * most)) : 1;
-    const ranked = pool.filter(([, gs]) => gs.length >= need).map(([id, gs]) => { const t = gs.reduce((a, x) => a + x[k], 0); return [id, mode === "avg" ? t / gs.length : t, gs.length]; }).sort((a, b) => b[1] - a[1]);
+    const ok = ([, gs]) => mode !== "avg" || gs.length >= sinceNeed(teamGames(gs[gs.length - 1].team, from));
+    const ranked = pool.filter(ok).map(([id, gs]) => { const t = gs.reduce((a, x) => a + x[k], 0); return [id, mode === "avg" ? t / gs.length : t, gs.length]; }).sort((a, b) => b[1] - a[1]);
     return ranked[0] && (!ranked[1] || ranked[0][1] > ranked[1][1]) ? { id: ranked[0][0], v: ranked[0][1], g: ranked[0][2], next: ranked[1] } : null;
   };
   const day = (n) => { const d = new Date(`${today || last}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   // a stretch is only "since" when it leaves out a good part of the season (no more than SINCE.part of its days)
   const span = (Date.parse(`${today || last}T12:00:00Z`) - Date.parse(`${days[0]}T12:00:00Z`)) / 864e5;
+  const found = { avg: {}, tot: {} };
   for (const mode of ["avg", "tot"]) {
-    const mine = {};
+    const mine = found[mode];
     for (const [k, noun] of SINCE_STATS) {
       const season = leaderOf("0000", k, mode);
       for (const n of SINCE.days.filter((n) => n <= SINCE.part * span)) {
@@ -376,13 +389,36 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
         if (!prev || n > prev.n) mine[L.id] = { n, k, noun, ...L, from: day(n) };
       }
     }
-    for (const [id, x] of Object.entries(mine)) {
-      const gs = P[id], name = names[id], v = (y) => (mode === "avg" ? y.toFixed(1) : String(Math.round(y)));
-      out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}|${mode}`, score: r2(2.9 + Math.min(0.6, x.n / 50) + 0.6 * (stars[name] ?? 0) - (mode === "tot" ? 0.1 : 0)),
-        cols: { stat: x.noun, mode, from: x.from, value: Number(v(x.v)), games: x.g, next: x.next ? names[x.next[0]] || x.next[0] : null, nextValue: x.next ? Number(v(x.next[1])) : null },
+  }
+  const avg1 = (y) => y.toFixed(1), tot1 = (y) => String(Math.round(y)), nm = (id) => names[id] || id;
+  const scoreOf = (id, n, mode) => r2(2.9 + Math.min(0.6, n / 50) + 0.6 * (stars[names[id]] ?? 0) - (mode === "tot" ? 0.1 : 0));
+  const merged = new Set();
+  // Both ways over one stretch: at the per-game line's stretch first, then at the total's.
+  for (const [id, a] of Object.entries(found.avg)) {
+    const t0 = found.tot[id];
+    if (!t0) continue;
+    let per = null, tot = null;
+    const T1 = leaderOf(a.from, a.k, "tot");
+    if (T1?.id === id) { per = a; tot = T1; }
+    else { const A2 = leaderOf(t0.from, t0.k, "avg"); if (A2?.id === id) { per = { ...A2, n: t0.n, k: t0.k, noun: t0.noun, from: t0.from }; tot = t0; } }
+    if (!per) continue;
+    const gs = P[id], next = [];
+    if (tot.next && per.next && tot.next[0] === per.next[0]) next.push(`${nm(tot.next[0])}, ${tot1(tot.next[1])} and ${avg1(per.next[1])}`);
+    else { if (tot.next) next.push(`${nm(tot.next[0])}, ${tot1(tot.next[1])} total`); if (per.next) next.push(`${nm(per.next[0])}, ${avg1(per.next[1])} a game`); }
+    out.push({ kind: "shift", team: gs[gs.length - 1].team, player: names[id], key: `since|${id}|avg`, score: scoreOf(id, per.n, "avg"),
+      cols: { stat: per.noun, mode: "both", from: per.from, value: Number(avg1(per.v)), total: Math.round(tot.v), games: per.g, next: per.next ? nm(per.next[0]) : null, nextValue: per.next ? Number(avg1(per.next[1])) : null, nextTotal: tot.next ? nm(tot.next[0]) : null, nextTotalValue: tot.next ? Math.round(tot.next[1]) : null },
+      text: `Since ${md(per.from)}, ${names[id]} leads the league in ${per.noun}: ${tot1(tot.v)} total and ${avg1(per.v)} a game (${pl(per.g, "game")}${next.length ? `; next: ${next.join("; ")}` : ""})` });
+    merged.add(id);
+  }
+  for (const mode of ["avg", "tot"]) {
+    for (const [id, x] of Object.entries(found[mode])) {
+      if (merged.has(id)) continue;
+      const gs = P[id], name = names[id], v = mode === "avg" ? avg1 : tot1;
+      out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}|${mode}`, score: scoreOf(id, x.n, mode),
+        cols: { stat: x.noun, mode, from: x.from, value: Number(v(x.v)), games: x.g, next: x.next ? nm(x.next[0]) : null, nextValue: x.next ? Number(v(x.next[1])) : null },
         text: mode === "avg"
-          ? `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${names[x.next[0]] || x.next[0]}, ${v(x.next[1])}` : ""})`
-          : `Since ${md(x.from)}, ${name} leads the league in total ${x.noun} (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${names[x.next[0]] || x.next[0]}, ${v(x.next[1])}` : ""})` });
+          ? `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${nm(x.next[0])}, ${v(x.next[1])}` : ""})`
+          : `Since ${md(x.from)}, ${name} leads the league in total ${x.noun} (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${nm(x.next[0])}, ${v(x.next[1])}` : ""})` });
     }
   }
   return out;

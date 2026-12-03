@@ -177,7 +177,7 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
     if (cp.scope === "team") {
       // the team: record, margin and points before and since
       const tg = games.filter((g) => g.h === cp.team || g.a === cp.team).map((g) => { const home = g.h === cp.team; const pf = home ? g.hs : g.as, pa = home ? g.as : g.hs; return { d: g.d, pf, pa, w: pf > pa }; });
-      const side = (l) => (l.length ? { g: l.length, w: l.filter((x) => x.w).length, l: l.filter((x) => !x.w).length, pf: +r1(l.reduce((a, x) => a + x.pf, 0) / l.length), pa: +r1(l.reduce((a, x) => a + x.pa, 0) / l.length) } : { g: 0, w: 0, l: 0 });
+      const side = (l) => (l.length ? { g: l.length, w: l.filter((x) => x.w).length, l: l.filter((x) => !x.w).length, pf: +r1(l.reduce((a, x) => a + x.pf, 0) / l.length), pa: +r1(l.reduce((a, x) => a + x.pa, 0) / l.length), mg: l.reduce((a, x) => a + x.pf - x.pa, 0) / l.length } : { g: 0, w: 0, l: 0 });   // 0.227.0: mg, the margin unrounded (UTA's −143 in 19 is −7.5, not 107.8 − 115.4 = −7.6)
       const B = side(tg.filter((x) => !after(x))), A = side(tg.filter(after));
       const team = { before: B, after: A };
       for (const [id, gs] of Object.entries(P)) {
@@ -217,7 +217,7 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
       if (cp.auto === "debut" && !cp.quiet && who?.after?.g && (notable || who.after.pts >= 15)) {
         const a = who.after;
         lines.push({ kind: "checkpoint", team: cp.team, player: cp.player, id: who.id, key: `checkpoint|${cp.id}|self`,
-          text: `${cp.player} since his season debut (${md(cp.date)}): ${a.pts} points, ${a.reb} rebounds and ${a.ast} assists in ${a.min} minutes (${a.g} game${a.g === 1 ? "" : "s"}); ${cp.team} is ${A.w}-${A.l} since, ${sg(A.pf - A.pa)} a game, after ${B.w}-${B.l} (${sg(B.pf - B.pa)}) without him`,
+          text: `${cp.player} since his season debut (${md(cp.date)}): ${r1(a.pts)} points, ${r1(a.reb)} rebounds and ${r1(a.ast)} assists in ${r1(a.min)} minutes (${a.g} game${a.g === 1 ? "" : "s"}); ${cp.team} is ${A.w}-${A.l} since, ${sg(A.mg ?? A.pf - A.pa)} a game, after ${B.w}-${B.l} (${sg(B.mg ?? B.pf - B.pa)}) without him`,
           score: Math.round((3.2 + Math.min(0.7, Math.abs((A.pf - A.pa) - (B.pf - B.pa)) / 15) + Math.min(0.4, a.pts / 50)) * 100) / 100 });
       }
       if (cp.auto === "lineup") {   // the team in his starts since, against before the move
@@ -231,7 +231,7 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
       }
       if (A.g && !cp.auto) {   // a debut's or lineup change's team numbers are in its own line
         lines.push({ kind: "checkpoint", team: cp.team, player: null, id: `team:${cp.team}`, key: `checkpoint|${cp.id}|team`,
-          text: `${cp.say}: ${cp.team} is ${A.w}-${A.l}, ${sg(A.pf - A.pa)} a game (${r1(A.pf)}-${r1(A.pa)})${his}; ${B.w}-${B.l} before, ${sg(B.pf - B.pa)} (${r1(B.pf)}-${r1(B.pa)})`,
+          text: `${cp.say}: ${cp.team} is ${A.w}-${A.l}, ${sg(A.mg ?? A.pf - A.pa)} a game (${r1(A.pf)}-${r1(A.pa)})${his}; ${B.w}-${B.l} before, ${sg(B.mg ?? B.pf - B.pa)} (${r1(B.pf)}-${r1(B.pa)})`,
           score: Math.round((3.6 + Math.min(0.6, Math.abs((A.pf - A.pa) - (B.pf - B.pa)) / 20) + (A.g <= 3 ? 0.3 : 0)) * 100) / 100 });
       }
       players.sort((x, y) => (y.before.min || 0) * (y.before.g || 0) - (x.before.min || 0) * (x.before.g || 0));

@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10 };
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 8 };   // ownMin: 0.227.0, mine
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -114,6 +114,12 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         const fgDown = W.fga >= SPLITS.fgMin * half && wr <= rate - SPLITS.bigFg, fgUp = W.fga >= SPLITS.fgMin * half && wr >= rate + SPLITS.bigFg;
         const down = ptsDown || (fgDown && wp <= bp), up = ptsUp || (fgUp && wp >= bp);
         if (down === up) continue;
+        // 0.227.0: with SPLITS.ownMin+ of this season's own earlier games, they must point the same way as the mixed
+        // baseline. 12/3: Davion Mitchell's 4th quarters "6.4 … before that (10 this season, 50 last season): 2.6" called a
+        // rise, while his first 10 this season were 7.0 a game: the 2.6 was last season's.
+        // (Last season stays in the baseline: the user, 12/1, "judge against his own past seasons"; only a direction this
+        // season's games contradict is dropped.)
+        if (before.length >= SPLITS.ownMin) { const own = sum(before, S.pts) / before.length; if ((up && wp <= own) || (down && wp >= own)) continue; }
         // the spread of his points a stretch, from this season's earlier games (at least 3 a quarter: few games read small)
         const bpts = before.map((e) => e.x[S.pts]), mean = bpts.length ? bpts.reduce((a, b) => a + b, 0) / bpts.length : bp;
         const sd = Math.max(SPLITS.sdFloor * Math.sqrt(half), bpts.length >= 4 ? Math.sqrt(bpts.reduce((a, b) => a + (b - mean) ** 2, 0) / (bpts.length - 1)) : 0);

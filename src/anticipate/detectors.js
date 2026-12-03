@@ -113,26 +113,32 @@ export function bigGameLosses({ pg, names = {} }) {
   return out;
 }
 
-/** scarce: conditions only a few teams meet, the teams named. */
+/** scarce: conditions only a few teams meet, the teams named.
+ *  0.227.0: "one of N" counts every team that meets the condition, however few games it has in it; the floor
+ *  (DETECT.scarceMin, 5 for the quarter ones) only decides who gets a line. "CLE is 0-10 when trailing after three
+ *  quarters: one of 3 teams…" (12/3) left out SAS (0-4) and HOU (0-2); with them it is five teams and not scarce. */
 export function scarcity(rows) {
   const T = teamGamesOf(rows), out = [];
+  const allWin = (x, min, tail) => (x.length >= min && x.every((g) => g.win) ? rec(x.length, 0) + tail : null);
+  const noWin = (x, min, tail) => (x.length >= min && !x.some((g) => g.win) ? rec(0, x.length) + tail : null);
   const tests = [
-    ["unbeaten at home", (gs) => { const h = gs.filter((g) => g.home); return h.length >= DETECT.scarceMin && h.every((g) => g.win) ? rec(h.length, 0) + " at home" : null; }],
-    ["unbeaten on the road", (gs) => { const r = gs.filter((g) => g.road); return r.length >= DETECT.scarceMin && r.every((g) => g.win) ? rec(r.length, 0) + " on the road" : null; }],
-    ["without a home win", (gs) => { const h = gs.filter((g) => g.home); return h.length >= DETECT.scarceMin && !h.some((g) => g.win) ? rec(0, h.length) + " at home" : null; }],
-    ["without a road win", (gs) => { const r = gs.filter((g) => g.road); return r.length >= DETECT.scarceMin && !r.some((g) => g.win) ? rec(0, r.length) + " on the road" : null; }],
-    ["unbeaten when leading after three quarters", (gs) => { const x = gs.filter((g) => g.q3 > 0); return x.length >= 5 && x.every((g) => g.win) ? rec(x.length, 0) + " when leading after three quarters" : null; }],
-    ["without a win when trailing after three quarters", (gs) => { const x = gs.filter((g) => g.q3 < 0); return x.length >= 5 && !x.some((g) => g.win) ? rec(0, x.length) + " when trailing after three quarters" : null; }],
-    ["unbeaten in games decided by 5 or fewer", (gs) => { const x = gs.filter((g) => g.close); return x.length >= DETECT.scarceMin && x.every((g) => g.win) ? rec(x.length, 0) + " in games decided by 5 or fewer" : null; }],
-    ["without a win in games decided by 5 or fewer", (gs) => { const x = gs.filter((g) => g.close); return x.length >= DETECT.scarceMin && !x.some((g) => g.win) ? rec(0, x.length) + " in games decided by 5 or fewer" : null; }],
+    ["unbeaten at home", DETECT.scarceMin, (gs, m) => allWin(gs.filter((g) => g.home), m, " at home")],
+    ["unbeaten on the road", DETECT.scarceMin, (gs, m) => allWin(gs.filter((g) => g.road), m, " on the road")],
+    ["without a home win", DETECT.scarceMin, (gs, m) => noWin(gs.filter((g) => g.home), m, " at home")],
+    ["without a road win", DETECT.scarceMin, (gs, m) => noWin(gs.filter((g) => g.road), m, " on the road")],
+    ["unbeaten when leading after three quarters", 5, (gs, m) => allWin(gs.filter((g) => g.q3 > 0), m, " when leading after three quarters")],
+    ["without a win when trailing after three quarters", 5, (gs, m) => noWin(gs.filter((g) => g.q3 < 0), m, " when trailing after three quarters")],
+    ["unbeaten in games decided by 5 or fewer", DETECT.scarceMin, (gs, m) => allWin(gs.filter((g) => g.close), m, " in games decided by 5 or fewer")],
+    ["without a win in games decided by 5 or fewer", DETECT.scarceMin, (gs, m) => noWin(gs.filter((g) => g.close), m, " in games decided by 5 or fewer")],
   ];
-  for (const [label, test] of tests) {
-    const hits = Object.entries(T).map(([t, gs]) => [t, test(gs)]).filter(([, s]) => s);
-    if (!hits.length || hits.length > DETECT.scarceMax) continue;
+  for (const [label, min, test] of tests) {
+    const meet = Object.entries(T).map(([t, gs]) => [t, test(gs, 1)]).filter(([, x]) => x);   // every team in it
+    const hits = Object.entries(T).map(([t, gs]) => [t, test(gs, min)]).filter(([, x]) => x);  // the ones said
+    if (!hits.length || meet.length > DETECT.scarceMax) continue;
     for (const [team, said] of hits) {
-      const others = hits.filter(([t]) => t !== team).map(([t]) => t);
-      out.push({ kind: "scarce", team, player: null, key: `scarce|${label}|${team}`, rare: hits.length === 1, score: 3.6 + (hits.length === 1 ? 0.5 : hits.length === 2 ? 0.25 : 0),
-        text: `${team} is ${said}: ${hits.length === 1 ? `the only team ${label}` : `one of ${hits.length} teams ${label} (${listOf(others)} ${others.length === 1 ? "is the other" : "are the others"})`}` });
+      const others = meet.filter(([t]) => t !== team).map(([t, x]) => (hits.some(([h]) => h === t) ? t : `${t} (${x.split(" ")[0]})`));
+      out.push({ kind: "scarce", team, player: null, key: `scarce|${label}|${team}`, rare: meet.length === 1, score: 3.6 + (meet.length === 1 ? 0.5 : meet.length === 2 ? 0.25 : 0),
+        text: `${team} is ${said}: ${meet.length === 1 ? `the only team ${label}` : `one of ${meet.length} teams ${label} (${listOf(others)} ${others.length === 1 ? "is the other" : "are the others"})`}` });
     }
   }
   return out;

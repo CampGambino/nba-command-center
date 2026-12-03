@@ -174,7 +174,7 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
       const before = past.filter((e) => plainName(e.player) === plainName(top.p.name));
       if (before.length) continue;
       const rookie = !!rookies?.has(top.p.id), last = past[past.length - 1];
-      out.push({ kind: "find", test: "first", team: top.p.team, player: top.p.name, key: `find|first|${top.p.id}|${k}`, surprise: 2.9 + (rookie ? 0.4 : 0), rare: true,       // where the leader's "never an All-Star" line used to sit
+      out.push({ kind: "find", test: "first", team: top.p.team, player: top.p.name, key: `find|first|${top.p.id}|${k}`, surprise: 2.9 + (rookie ? 0.4 : 0), rare: true, runnerUp: L[1]?.p.team || null,       // where the leader's "never an All-Star" line used to sit
         text: `${top.p.name} leads the NBA in ${word} (${r1(top.v)} ${unit} a game)${rookie ? " as a rookie" : `: he has never led the league in ${word}`}${last ? ` (last season's leader: ${spelled(last.player)}, ${r1(last.value)})` : ""}` });   // 0.163.0: the name as our rosters spell it ("Nikola Jokić"; the leaders list has "Jokic")
     }
   }
@@ -305,14 +305,27 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
  * 0.84: with `rows` (the season's games) the team finder (teamfinder.js) runs too, and both kinds share the list:
  * one line a player and one a team, most surprising first.
  */
-export function finderLines(args, teams, { top = 8 } = {}) {
+export function finderLines(args, teams, { top = 8, today = null, opp = null } = {}) {
+  // 0.227.0: "leads the NBA in X: he has never led the league" is a stat title race, and title races wait (the user, 12/1:
+  // "you can save those for closer to the end of the season"): before March 1 (TITLE_LATE) it is said only on a night the
+  // leader's team plays his runner-up's, and never in the league-wide list. Towns's and Giddey's lines of 12/3 were on the
+  // page on nights neither met the man behind him.
+  const late = !today || lateFor(today);   // no date (a test, a replay without one): no wait
+  const titleOk = (f) => f.test !== "first" || late || (!!opp && !!f.runnerUp && opp.get(f.team) === f.runnerUp);
   const all = [...findings(args), ...(args.rows ? teamFindings({ rows: args.rows }) : [])].sort((a, b) => b.surprise - a.surprise);
   const seen = new Set(), said = new Set(), league = [];
   for (const f of all) {
     const who = f.player || f.team;
-    if (seen.has(who) || said.has(f.text)) continue;
+    if (seen.has(who) || said.has(f.text) || (f.test === "first" && !late)) continue;
     seen.add(who); said.add(f.text); league.push(f);
     if (league.length >= top) break;
   }
-  return { lines: all.filter((f) => teams.has(f.team)), league, n: all.length, teamFinds: all.filter((f) => !f.player).length };
+  return { lines: all.filter((f) => teams.has(f.team) && titleOk(f)), league, n: all.length, teamFinds: all.filter((f) => !f.player).length };
+}
+/** March 1 of the season's second year (the same date as tonight.js TITLE), or false without a date. */
+export const TITLE_LATE = { month: 3, day: 1 };
+function lateFor(today) {
+  if (!today) return false;
+  const y = +today.slice(0, 4), m = +today.slice(5, 7);
+  return today >= `${m >= 8 ? y + 1 : y}-${String(TITLE_LATE.month).padStart(2, "0")}-${String(TITLE_LATE.day).padStart(2, "0")}`;
 }

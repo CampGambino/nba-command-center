@@ -180,7 +180,7 @@ export const sameLine = (text) => String(text || "").replace(/ · (?:questionabl
  *  the league" said again what tonight's title line says ("is 1st in rebounding … it would be his first rebounding title");
  *  a first-time leader find goes when tonight has the title line for that player and stat (the game card's rule, withoutRepeats). */
 export function withoutTonights(finds, tonight) {
-  const said = new Set((tonight || []).map((l) => sameLine(l.text)));
+  const said = new Set((tonight || []).flatMap((l) => [l.text, ...(l.absorbed || [])]).map((t) => sameLine(t)));   // 0.227.0: and what a merged line took in
   const titled = new Set((tonight || []).filter((l) => l.kind === "title" && l.key && l.player).map((l) => `${l.player}|${l.key.split("|")[1]}`));
   return (finds || []).filter((l) => {
     if (said.has(sameLine(l.text))) return false;

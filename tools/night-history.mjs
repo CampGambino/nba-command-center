@@ -17,7 +17,7 @@ import { CUP_TITLE_DATES } from "../src/situations/results.js";
 import { AGE_FEATS, ageDays, isTeen } from "../src/records/nightfeats.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older");   // 0.210.0: and NBA.com's 1976-77 to 1992-93
+const DIR = arg("--dir", "/home/claude/work/full"), OLDER = process.argv.includes("--older");   // 0.210.0: and NBA.com's older games (1973-74 on since 0.215.0)
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
 const DOB = { ...(OLDER ? JSON.parse(fs.readFileSync("src/data/older-ids.json", "utf8")).dob : {}), ...JSON.parse(fs.readFileSync("src/data/birthdates.json", "utf8")).dob };
 const KEEP = 40;   // youngest and oldest kept for each feat
@@ -59,7 +59,7 @@ for (const f of fs.readdirSync(DIR).filter((x) => (OLDER ? /^f-(nba-|old-)?[\d]+
 // one entry a player (his youngest and his oldest game with the feat), the KEEP youngest and oldest players
 for (const k of Object.keys(young)) { young[k] = Object.values(young[k]).sort((a, b) => a[0] - b[0]).slice(0, KEEP); old[k] = Object.values(old[k]).sort((a, b) => b[0] - a[0]).slice(0, KEEP); }
 for (const k of Object.keys(teenHigh)) { teenHigh[k].sort((a, b) => b[0] - a[0]); teenHigh[k] = teenHigh[k].slice(0, KEEP); }
-const src = `${OLDER ? "NBA.com's game logs 1976-77 to 1992-93 (tools/older-archive.mjs) and " : ""}ESPN box scores 1993-94 to 2025-26 (the archive, tools/odd-games/README.md); birthdates from src/data/birthdates.json${OLDER ? " and src/data/older-ids.json" : ""}; tools/night-history.mjs`, from = OLDER ? "1976-77" : "1993-94";
+const src = `${OLDER ? "NBA.com's game logs 1973-74 to 1992-93 (tools/older-archive.mjs) and " : ""}ESPN box scores 1993-94 to 2025-26 (the archive, tools/odd-games/README.md); birthdates from src/data/birthdates.json${OLDER ? " and src/data/older-ids.json" : ""}; tools/night-history.mjs`, from = OLDER ? "1973-74" : "1993-94";   // 0.227.0: was "1976-77" after 0.215.0 added 1973-76 to the games (the label alone lagged)
 const pick = (ids) => Object.fromEntries([...new Set(ids)].filter((id) => NAME[id]).sort().map((id) => [id, NAME[id]]));
 fs.writeFileSync("src/data/teammates-history-2025-26.json", JSON.stringify({ from, through, source: src, games: mates, names: pick(mates.flatMap((m) => m[2].map((x) => x[0]))) }));
 const ageIds = [...Object.values(young).flat(), ...Object.values(old).flat()].map((x) => x[1]).concat(Object.keys(teen), Object.keys(over35), Object.values(teenHigh).flat().map((x) => x[1]));

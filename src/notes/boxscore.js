@@ -252,8 +252,21 @@ export function seasonCounts(text) {
     const need = /triple/i.test(m[2]) ? 3 : 2;
     add(num(m[1]), need === 3 ? "triple-doubles" : "double-doubles", (row, k) => ["pts", "reb", "ast", "stl", "blk"].filter((x) => row[k[x]] >= 10).length >= need);
   }
+  // 0.227.0 (Chicago's Essengue box, 12/3: "has a steal in five games" when he had one in six; "has recorded multiple steals
+  // in a game three times"): a stat in N games ("a steal in five games", "at least one three in 15 games") and "multiple X
+  // in a game N times" (2+)
+  const single = { steal: "stl", block: "blk", assist: "ast", rebound: "reb", three: "fg3m", "3-pointer": "fg3m", "three-pointer": "fg3m", point: "pts" };
+  for (const m of t.matchAll(new RegExp(`\\b(?:has|had|have|recorded|registered|logged|with)\\s+(?:recorded\\s+|registered\\s+|tallied\\s+)?(?:a|an|at least one)\\s+(steal|block|assist|rebound|three|3-pointer|three-pointer)\\s+in\\s+${TIMES}\\s+(?:games|contests)\\b`, "gi"))) {
+    const stat = single[m[1].toLowerCase()];
+    if (stat) add(timesOf(m[2]), `games with a ${m[1].toLowerCase()}`, (row, k) => row[k[stat]] >= 1);
+  }
+  for (const m of t.matchAll(new RegExp(`\\bmultiple\\s+(${words})\\s+in\\s+a\\s+game\\s+${TIMES}(?:\\s+times\\b|(?<=once|twice)\\b)`, "gi"))) {
+    const stat = statOf(m[1]);
+    if (stat) add(timesOf(m[2]), `games with 2+ ${stat}`, (row, k) => row[k[stat]] >= 2);
+  }
   // "in his 57 starts", "over 45 appearances": games he started or played
   for (const m of t.matchAll(/\b(?:in|over|across|through) (?:his |her |all )?(\d{1,3}) (starts|games|appearances|contests)\b/gi)) {
+    if (/\b(?:a|an|one)\s+(?:steal|block|assist|rebound|three|3-pointer|three-pointer)\s*$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;   // 0.227.0: "a block in 12 games" is the count above
     if (/starts/i.test(m[2])) add(+m[1], "starts", (row, k) => row[k.starter] === 1 && row[k.min] > 0);
     else add(+m[1], "games played", (row, k) => row[k.min] > 0);
   }
@@ -283,6 +296,29 @@ export function recordWhen(text) {
   m = t.match(new RegExp(`${head}an?\\s+(double|triple)-double\\b`, "i"));
   if (m) { const need = /triple/i.test(m[3]) ? 3 : 2; return { w: +m[1], l: +m[2], what: `when he has a ${need === 3 ? "triple" : "double"}-double`, test: (row, k) => ["pts", "reb", "ast", "stl", "blk"].filter((x) => row[k[x]] >= 10).length >= need }; }
   return null;
+}
+/**
+ * 0.227.0 (Utah's Peterson box, 12/3: "His 0.8 blocks per game rank in the 95th percentile among NBA guards, while his 20
+ * combined steals and blocks…": his numbers after game 10; 22 games in he had 0.68 and 40): totals and averages a sentence
+ * states for his season, which his box scores settle.
+ *   "20 combined steals and blocks" (a sum of two stats), "0.8 blocks per game" / "averaging 4.2 assists" (his average)
+ * -> [{ said, what, have(box, id) -> number | null, avg }]. Nothing for a stretch, a career or a run (NOT_A_SEASON_COUNT).
+ */
+export function seasonTotals(text) {
+  const t = String(text || ""), out = [];
+  if (NOT_A_SEASON_COUNT.test(t)) return out;
+  const statOf = (w) => STAT.find(([, ws]) => new RegExp(`^(?:${ws})$`, "i").test(w))?.[0];
+  const words = STAT.map(([, w]) => w).join("|");
+  const rows = (box, id) => { const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i])); return k.min == null ? null : { k, rs: (box.games || []).map((g) => g.pl && g.pl[String(id)]).filter((r) => r && r[k.min] > 0) }; };
+  for (const m of t.matchAll(new RegExp(`(?<![\\d,.\\-/])(\\d{1,4})\\s+combined\\s+(${words})\\s+and\\s+(${words})\\b`, "gi"))) {
+    const a = statOf(m[2]), b = statOf(m[3]);
+    if (a && b) out.push({ said: +m[1], what: `combined ${m[2].toLowerCase()} and ${m[3].toLowerCase()}`, have: (box, id) => { const R = rows(box, id); return R && R.rs.length ? R.rs.reduce((n, r) => n + (r[R.k[a]] || 0) + (r[R.k[b]] || 0), 0) : null; } });
+  }
+  for (const m of t.matchAll(new RegExp(`(?<![\\d,\\-/])(\\d{1,2}\\.\\d)\\s+(${words})\\s+(?:per game|a game|per contest)\\b(?!\\s+(?:on|off|in|from|as|when|with|against|at|during|over|per|via|after|before|out of)\\b)`, "gi"))) {   // not "2.4 assists per game on drives" (a part of his assists)
+    const a = statOf(m[2]);
+    if (a) out.push({ said: +m[1], avg: true, what: `${m[2].toLowerCase()} a game`, have: (box, id) => { const R = rows(box, id); return R && R.rs.length >= 3 ? Math.round((10 * R.rs.reduce((n, r) => n + (r[R.k[a]] || 0), 0)) / R.rs.length) / 10 : null; } });
+  }
+  return out;
 }
 /** The team's record this season in his games that pass `test`. -> { w, l } or null without his rows or the scores. */
 export function recordInSeason(box, id, test) {
@@ -314,7 +350,9 @@ export function countInSeason(box, id, test) {
 // at any point". A one-game feat with no date gets the most recent game of his that has it, from the box scores (and the
 // quarter lines, for a quarter). Null when the line has a date already, isn't one game, or no game of his has it.
 const MONTH_DAY = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b|\b\d{1,2}\/\d{1,2}\b|\b(?:last night|last game|tonight|yesterday|(?:on )?(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/i;
-const ONE_GAME = /\bcareer[- ]high\b|\bin a (?:single |regular[- ]season )?game\b|\b(?:with )?a game of\b|\bquarter\b|\bperfect (?:FG%|field-goal|from the field|shooting)/i;
+// 0.227.0: or a game's shooting line in parentheses ("Smith (8-9 FG, 5-5 3FG) became the 11th center…", Chicago, undated:
+// 11/11 vs SAS) and "in game"
+const ONE_GAME = /\bcareer[- ]high\b|\bin a (?:single |regular[- ]season )?game\b|\bin game\b|\b(?:with )?a game of\b|\bquarter\b|\bperfect (?:FG%|field-goal|from the field|shooting)|\(\d{1,2}-\d{1,2} (?:FG|3FG|3PT|FT)\b/i;
 const QWORD = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4 };
 const MON_ABBR = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
 export const sayGame = (g) => `${MON_ABBR[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}`;
@@ -372,8 +410,26 @@ export function boxSays(box, id, text) {
 }
 
 /** 0.204.0: the dates of a run of games a line claims without dates ("…in back-to-back games"), when his box scores have it. */
+// 0.227.0 (Utah's "Peterson is also just the 12th teenager in NBA history to record five straight 20-point games", undated:
+// his run was 11/6-11/13 and ended 11/15): "N straight X-point games" is found in his games too: the first such run for a
+// club he joined ("the 12th … to record"), else the latest.
+const RUN_PTS = /\b(\w+) (?:straight|consecutive) (\d{2})-point games\b/i;
 export function whenRun(box, id, text) {
-  if (!box || !id || !MULTI.test(text) || MONTH_DAY.test(text)) return null;
+  if (!box || !id || MONTH_DAY.test(text)) return null;
+  const rp = text.match(RUN_PTS), n = rp ? (WORDS[rp[1].toLowerCase()] ?? +rp[1]) : 0;
+  if (rp && n >= 2 && n <= 30) {
+    const idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i])), min = +rp[2];
+    const gs = [...box.games].sort((a, b) => a.d.localeCompare(b.d)).filter((g) => g.pl?.[id] && playedIn(g, id, idx.min));
+    const runs = [];
+    for (let i = 0; i + n <= gs.length; i++) if (gs.slice(i, i + n).every((g) => g.pl[id][idx.pts] >= min) && (i === 0 || gs[i - 1].pl[id][idx.pts] < min)) runs.push(gs.slice(i, i + n));
+    if (!runs.length) return null;
+    const joined = /\b(?:first|\d+(?:st|nd|rd|th)|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|one of|joins?|joined|became)\b/i.test(text);
+    const r = joined ? runs[0] : runs[runs.length - 1], day = (d) => `${MON_ABBR[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
+    let j = gs.indexOf(r[r.length - 1]); while (j + 1 < gs.length && gs[j + 1].pl[id][idx.pts] >= min) j++;
+    if (j === gs.length - 1) return null;   // still going: a live run, not a past one
+    return { d: r[r.length - 1].d, say: `${day(r[0].d)} to ${day(r[r.length - 1].d)}` };
+  }
+  if (!MULTI.test(text)) return null;
   const r = checkLine(box, text, { namedId: id });
   if (r.named !== "yes" || !r.span?.length) return null;
   const day = (d) => `${MON_ABBR[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;

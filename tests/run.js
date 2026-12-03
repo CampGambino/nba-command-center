@@ -7487,7 +7487,7 @@ await bridgeChecks(ok, root);
   const d = C.debutCheckpoints({ rows, names: { bi: "Brandon Ingram", mate: "Kobe Sanders", bench: "Deep Bench" } });
   const out = C.checkpointData({ rows, names: { bi: "Brandon Ingram", mate: "Kobe Sanders", bench: "Deep Bench" }, list: d, today: "2026-11-11" });
   const L = out.checkpoints[0]?.lines || [];
-  ok(d.length === 1 && d[0].date === "2026-11-07" && d[0].team === "LAC" && L.some((l) => l.text === "Brandon Ingram since his season debut (11/7): 18 points, 5 rebounds and 3 assists in 28 minutes (4 games); LAC is 4-0 since, +7.0 a game, after 0-6 (−8.0) without him")
+  ok(d.length === 1 && d[0].date === "2026-11-07" && d[0].team === "LAC" && L.some((l) => l.text === "Brandon Ingram since his season debut (11/7): 18.0 points, 5.0 rebounds and 3.0 assists in 28.0 minutes (4 games); LAC is 4-0 since, +7.0 a game, after 0-6 (−8.0) without him")
     && L.some((l) => /^Since Brandon Ingram's season debut \(11\/7\): Kobe Sanders, 8\.0 points a game in 4 games, down from 15\.0 in 6 before/.test(l.text)),
     "season debuts (0.198.0; the user, 11/30: Nurkic, Ingram, Dybantsa): found in the box scores as team checkpoints, with his numbers and the team before and since, and the teammates whose minutes moved most", JSON.stringify({ d, L }));
 }
@@ -7644,8 +7644,21 @@ await bridgeChecks(ok, root);
   const rows = Array.from({ length: 40 }, (_, i) => { const d = new Date(Date.UTC(2026, 9, 21 + i)).toISOString().slice(0, 10), late = i >= 30;
     return { id: `s${i}`, d, h: "AAA", a: "BBB", hs: 110, as: 100, pl: { a: pl({ min: 30, pts: 20, reb: 5 }), b: pl({ min: 30, pts: late ? 30 : 10, reb: late ? 12 : 3 }), c: pl({ side: 1, min: 30, pts: 25, reb: 8 }) } }; });
   const L = C.sinceLeaderLines({ rows, names: { a: "A", b: "B", c: "C" }, today: "2026-11-30" });
-  ok(L.some((l) => l.cols.mode === "avg" && l.player === "B") && L.some((l) => l.cols.mode === "tot" && l.player === "B" && /leads the league in total /.test(l.text)),
-    "leaders since a date (0.202.0; \"you may have to incorporate league leaders with totals as well\"): a game and in total", JSON.stringify(L.map((l) => l.text)));
+  ok(L.length === 1 && L[0].cols.mode === "both" && L[0].text === "Since 11/16, B leads the league in rebounds: 132 total and 9.4 a game (14 games; next: C, 112 and 8.0)",
+    "leaders since a date (0.202.0; \"you may have to incorporate league leaders with totals as well\"): a game and in total; 0.227.0 (the user, 12/2: \"if you can merge the leaders information once without losing from either\"): the same player, stat and stretch both ways is one line with both numbers and both runners-up", JSON.stringify(L.map((l) => l.text)));
+  // 0.227.0 (the user, 12/3: Giannis and Wembanyama "played 4 games in the five game stretch … both have more rebounds per
+  // game"; the bar: "Two-thirds"): a player counts a game with two-thirds of HIS team's games since the date. Team AAA plays
+  // every day; team DDD every other day. D (DDD) plays 7 of DDD's 10 games since 11/21 at 15 rebounds; A (AAA) 20 of 20 at 12.
+  {
+    const rows2 = [];
+    for (let i = 0; i < 40; i++) { const d = new Date(Date.UTC(2026, 9, 23 + i)).toISOString().slice(0, 10), late = i >= 20;
+      rows2.push({ id: `a${i}`, d, h: "AAA", a: "BBB", hs: 110, as: 100, pl: { a: pl({ min: 30, pts: 10, reb: late ? 12 : 4 }), z: pl({ side: 1, min: 30, pts: 30, reb: 13 }) } });
+      if (i % 2 === 0) rows2.push({ id: `d${i}`, d, h: "DDD", a: "EEE", hs: 110, as: 100, pl: { ...(late && i % 6 !== 0 ? { dd: pl({ min: 30, pts: 10, reb: 15 }) } : late ? {} : { dd: pl({ min: 30, pts: 10, reb: 2 }) }), e: pl({ side: 1, min: 30, pts: 5, reb: 1 }) } }); }
+    const L2 = C.sinceLeaderLines({ rows: rows2, names: { a: "A", z: "Z", dd: "D", e: "E" }, today: "2026-12-02" });
+    const per = L2.find((l) => /a game/.test(l.text) && /rebounds/.test(l.text));
+    ok(per && per.player === "D" && C.sinceNeed(10) === 7 && C.sinceNeed(6) === 4 && C.sinceNeed(4) === 3 && C.sinceNeed(2) === 3,
+      "leaders since a date (0.227.0): two-thirds of his own team's games (rounded up, 3 at least), so a player who missed some of a shorter schedule still counts", JSON.stringify(L2.map((l) => l.text)));
+  }
 }
 
 // ---------- 0.203.0: the user's 19 screenshots of 11/30 (notes due diligence, season totals, new trackers) ----------
@@ -8432,6 +8445,83 @@ await bridgeChecks(ok, root);
   const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
   ok(/classList\.toggle\("solo-off"/.test(tr) && !/function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav) && /htab: \{ lab: "Stands out/.test(tr),
     "pages (0.206.1, 0.206.2): a Storylines menu link opens its part alone, with a Stands out box above its table; the filter bars are gone (\"excessive and space consuming\"); the different-city table is off the page and the menu", "");
+}
+// ---------- 0.227.0: the 12/3 home page review (every claim checked) and the user's answers ----------
+{
+  const N = await import("../src/notes/narrative.js"), X = await import("../src/notes/boxscore.js"), F = await import("../src/notes/facts.js");
+  const T = await import("../src/anticipate/tonight.js"), SL = await import("../src/anticipate/seasonlong.js");
+  // notes that lean on a sentence not shown; bullets run together
+  ok(N.dangling("Avdija is the only one to reach those numbers while shooting .500+ FG% and .350+ 3FG%.") && N.dangling("Smith joins Nikola Vučević as the only centers in Bulls history to have multiple games of six-plus in a season.")
+    && N.dangling("Tobe Awaka recorded six in his NBA debut at TOR (10/21), becoming the first NBA player since 2012 to record as many.") && !N.dangling("He scored 20-plus in five straight games.")
+    && !N.dangling("Has 10-plus points in six-plus games this season.") && !N.dangling("Recorded 27 points, seven made treys and zero turnovers on Dec 1 vs ATL, becoming just the fifth player in NBA history 36 or older with at least those totals."),
+    "notes (0.227.0; the 12/3 review): \"those numbers\", a \"six-plus\" with no noun and a bare count (\"recorded six in his NBA debut\") lean on the sentence before; \"scored 20-plus\" and \"those totals\" after his own numbers don't");
+  const vb = N.splitVerbBullets("Scored a career-high 11 points vs. NYK (12/1), marking his third double-digit scoring game of his career Has recorded multiple steals in a game three times Logged a career-high seven rebounds at PHI (11/8) Tallied a career-high three steals at MIL (10/23); has has a steal in five games");
+  ok(vb.length === 4 && vb[1] === "Has recorded multiple steals in a game three times." && /; has a steal in five games$/.test(vb[3]) && N.splitVerbBullets("Bulls guard Coby White Scored 30.").length === 1,
+    "notes (0.227.0; Chicago's Essengue box): bullets whose marks were lost are split where a capitalized verb opens the next; a doubled \"has has\" is one word", JSON.stringify(vb));
+  // counts and totals against the box scores
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (o) => keys.map((k) => o[k] ?? (k === "min" ? 30 : 0));
+  const box = { keys, names: { p: "Pat Guard" }, games: [
+    { d: "2026-11-01", opp: "AAA", home: true, pl: { p: row({ pts: 21, stl: 2, blk: 1 }) } }, { d: "2026-11-03", opp: "BBB", home: false, pl: { p: row({ pts: 22, stl: 1 }) } },
+    { d: "2026-11-05", opp: "CCC", home: true, pl: { p: row({ pts: 25, stl: 3, blk: 2, fgm: 8, fga: 9, fg3m: 5, fg3a: 5 }) } }, { d: "2026-11-07", opp: "DDD", home: true, pl: { p: row({ pts: 12, stl: 1 }) } },
+    { d: "2026-11-09", opp: "EEE", home: true, pl: { p: row({ pts: 9, ast: 4 }) } }] };
+  const c1 = X.seasonCounts("has a steal in three games"), c2 = X.seasonCounts("Has recorded multiple steals in a game three times."), t1 = X.seasonTotals("his 0.8 blocks per game rank in the 95th percentile, while his 9 combined steals and blocks highlight it");
+  ok(c1.length === 1 && X.countInSeason(box, "p", c1[0].test).have === 4 && c2.length === 1 && X.countInSeason(box, "p", c2[0].test).have === 2
+    && t1.length === 2 && t1.find((x) => /combined/.test(x.what)).have(box, "p") === 10 && t1.find((x) => x.avg).have(box, "p") === 0.6 && !X.seasonTotals("Avdija's 2.4 assists per game on drives rank fourth").length,
+    "notes (0.227.0; Essengue's \"a steal in five games\", Peterson's \"20 combined steals and blocks\", \"0.8 blocks per game\"): a stat in N games, multiple in a game N times, a combined total and an average are set against the box scores; a part of a stat (\"assists per game on drives\") isn't",
+    JSON.stringify([c1.map((c) => c.what), c2.map((c) => c.what), t1.map((c) => [c.what, c.have(box, "p")])]));
+  const wr = X.whenRun(box, "p", "Pat is just the 12th player in NBA history to record three straight 20-point games."), wf = X.whenFeat(box, "p", "Guard (8-9 FG, 5-5 3FG) became the 11th guard in NBA history to have at least five in game while shooting 1.000 3FG%.");
+  ok(wr?.say === "Nov. 1 to Nov. 5" && wf?.d === "2026-11-05",
+    "notes (0.227.0; Peterson's five straight 20-point games, Smith's 8-9 FG, 5-5 3FG night, both undated): the run and the game are found in his box scores and dated, so the 14-day shelf can read them", JSON.stringify([wr, wf]));
+  // tags from the sentence; a long span keeps only a first, an only or a record
+  const tg = (t) => F.describe(t, {}).tag;
+  ok(tg("Sarr has been one of the most efficient players in the league from inside the arc this season, ranking fourth in two-point percentage among players with at least 80 two-point attempts.") === "4th in NBA"
+    && tg("He is one of three Wizards under the age of 23 to put up at least 30 points and seven assists in a game since 1973-74.") === "1 of 3 on the team since 1973-74"
+    && tg("Young dished out 13 assists in the 2026-27 season-opener on 10/21/26 vs. Milwaukee, tied for the fourth-most by a Wizards in a season opener since 1973-74.") === "T-4th on the team since 1973-74",
+    "notes tags (0.227.0; \"Leads NBA\" on a line that says fourth; \"NBA history\" on a Wizards-since-1973-74 club): the rank and the span come from the sentence");
+  const tr = (t) => F.trimReason({ text: t, kind: "record", facts: F.describe(t, {}) }, { today: "2026-12-03" });
+  ok(tr("Young dished out 13 assists in the 2026-27 season-opener on 10/21/26 vs. Milwaukee, tied for the fourth-most by a Wizards in a season opener since 1973-74.") && tr("Logged his 39th career 40-point double-double on 11/9 at Detroit, tying Michael Jordan for the seventh-most since 1973-74.")
+    && !tr("The Bulls attempted 47 free throws in their season opener at TOR (10/21), the most in a regulation game for the team since Dec. 12, 2014."),
+    "notes shelf (0.227.0): \"since 1973-74\" keeps an old line only when it is a first, an only or a record on that span, not a 4th or 7th place");
+  // one claim said once (and only the same claim)
+  const L0 = [
+    { kind: "team", team: "CLE", text: "CLE has lost 4 straight: a loss tonight would be its first 5-game losing streak since 2022-23 (Nov. 2022)", score: 4 },
+    { kind: "turn", team: "CLE", key: "turn|CLE", text: "CLE went 9-8 in its first 17 games; 0-4 since (11/23 on). Since then: 28th in net rating (-13.6)", score: 3 },
+    { kind: "history", team: "POR", player: "Donovan Clingan", text: "POR notes — Donovan Clingan: Second in NBA with nine games this season of 3+ blocks (including three straight).", score: 4 },
+    { kind: "find", team: "POR", player: "Donovan Clingan", text: "Donovan Clingan has 9 games with 3+ blocks this season: more than 24 of the other 29 teams have in total", score: 3 },
+    { kind: "history", team: "CLE", text: "CLE notes: 5th in NBA · The Cavs are currently averaging 117.0 PPG, the 5th-highest mark in the NBA.", score: 3 },
+    { kind: "history", team: "CLE", text: "CLE notes: 5th in NBA · Cleveland enters Thursday nights game averaging 117.0 PPG on the season, which ranks as the 5th-highest scoring average in the NBA (2nd in the East).", score: 3 },
+    { kind: "venue", team: "MIA", text: "The Heat have won 7 straight at home (since 10/30), their longest since a 7-game run from 2/21/26 to 3/12/26", score: 3 },
+    { kind: "history", team: "MIA", text: "MIA notes: Only one this season · After losing their first three home games to start the season, the HEAT has currently won seven-straight at home, becoming the only team in NBA history to do so.", score: 4 },
+    { kind: "matchup", team: "POR", text: "Series streak · 5: The Trail Blazers have won 5 straight against the Jazz (last: 112-90 on 10/31).", score: 3 },
+    { kind: "matchup", team: "POR", text: "Series record: A win tonight would be the Trail Blazers' 6th straight over the Jazz, matching the longest streak by either team in the series (the Jazz, 1988-89).", score: 3 },
+    { kind: "span", team: "MIA", key: "window|MIA", text: "The Heat are 12-3 in their last 15 games (since 10/30), after 1-4 before that", score: 3 },
+    { kind: "turn", team: "MIA", key: "turn|MIA", text: "MIA went 0-4 in its first 4 games; 13-3 since (10/28 on). Since then: 2nd in offensive rating (116.6)", score: 3 },
+    { kind: "injury", team: "CHI", text: "Caleb Wilson OUT (right metacarpal fracture), after missing 10 straight: CHI 7-3 without him (+5.1 a game), 1-9 with", score: 3 },
+    { kind: "turn", team: "CHI", key: "turn|CHI", text: "CHI went 1-9 in its first 10 games; 7-3 since (11/13 on). Since then: 4th in assist rate (72% of its baskets)", score: 3 }];
+  const M = T.mergeSameClaims(L0), txt = M.map((l) => l.text);
+  ok(M.length === 8 && txt.includes("CLE has lost 4 straight: a loss tonight would be its first 5-game losing streak since 2022-23 (Nov. 2022) → 9-8 before the run; since 11/23: 28th in net rating (-13.6).")
+    && txt.some((t) => /^POR notes — Donovan Clingan: .* → 9 games with 3\+ blocks this season: more than 24 of the other 29 teams have in total\.$/.test(t))
+    && txt.filter((t) => /117\.0 PPG/.test(t)).length === 1 && txt.some((t) => /2nd in the East/.test(t))
+    && txt.some((t) => /^MIA notes: .* → 7 straight at home: their longest since a 7-game run from 2\/21\/26 to 3\/12\/26\.$/.test(t))
+    && txt.some((t) => /^Series streak · 5: .* → A win tonight would be the Trail Blazers' 6th straight/.test(t)) && !txt.some((t) => /^The Heat are 12-3/.test(t))
+    && txt.some((t) => /^Caleb Wilson OUT/.test(t)) && txt.some((t) => /^CHI went 1-9/.test(t)) && M.find((l) => /^CLE has lost/.test(l.text)).was === L0[0].text,
+    "repeats (0.227.0; the user, 12/3: \"be careful when trying to overdo merges that you aren't losing the essence of each note\"): the same claim twice is one line keeping both parts (a streak and its turn line, a notes line and a finder with the same number, two notes lines with one number, a home run and the notes' telling, a series streak and its record); CHI's 7-3 without Wilson and its 7-3 turn stay apart",
+    JSON.stringify(txt));
+  const LN = [{ key: "unique|9|2026-12-02", player: "Luka", date: "2026-12-02", text: "Luka vs. NOP (12/2): 45 PTS, 12 REB, 11 AST, 5 STL, 1 BLK, 7 3P. No other current player has had 45+ PTS, 10+ AST, 5+ STL, 7+ 3P in a game since 2016-17" },
+    { key: "trio|9", player: "Luka", date: "2026-12-02", text: "Luka had 11 assists, 7 threes and 5 steals vs NOP: no one else has done that in a game since 1983-84" },
+    { key: "firstsince|9", player: "Luka", date: "2026-12-02", text: "Luka had 45 points, 12 rebounds and 11 assists vs NOP: the first Lakers player with 45+ points since at least 1973-74" }];
+  ok(SL.withoutWeakerRarity(LN).length === 2 && SL.withoutWeakerRarity(LN.slice(0, 2)).length === 2,
+    "repeats (0.227.0; Dončić's 12/2 game): the current-players rarity line gives way when the night's other lines about that game claim more and name every stat of its bar; not when one of its stats is said nowhere else");
+  // one of N counts every team; title races wait for March unless the leaders meet; attempts aren't milestones
+  const TR = await import("../src/situations/trends.js");
+  const hi = TR.careerHighsAllowed({ e: [{ d: "2026-10-21", pts: 1, team: "CHI", opp: "TOR" }, { d: "2026-10-23", pts: 4, team: "CHI", opp: "MIL" }, { d: "2026-10-30", pts: 10, team: "CHI", opp: "BOS" }, { d: "2026-12-01", pts: 11, team: "CHI", opp: "NYK" }] },
+    { e: { known: new Set(["pts"]), hi: { pts: 0 } } }, { e: "Noa Essengue" });
+  ok(hi.repeat.length === 1 && hi.repeat[0].n === 4 && hi.repeat[0].steps.join() === "0,1,4,10,11" && hi.games.length === 2,
+    "career highs (0.227.0; the user, 12/3, agreeing that \"raised his career high twice (4 → 10 → 11)\" was wrong when the 4 came this season): counted from his high entering the season; who is listed and the defenses' counts still need 10+", JSON.stringify(hi.repeat));
+  const W = await import("../src/anticipate/watch.js");
+  ok(W.ATTEMPTS.has("fga") && W.ATTEMPTS.has("fta") && !W.ATTEMPTS.has("fgm"),
+    "milestones (0.227.0; the user, 12/3: \"do field goal attempts matter? find out\"): a round number of attempts or fouls stays off Likely tonight and Coming up (kept in the full list)");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

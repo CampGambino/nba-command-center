@@ -1077,7 +1077,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       let leaders = null, rookies = null;
       try { const hf2 = path.join(root, "src", "data", `nba-history-${seasonTag}.json`); if (fs.existsSync(hf2)) leaders = JSON.parse(fs.readFileSync(hf2, "utf8")).leaders || null; } catch { /* the leader line is skipped */ }
       try { const careers = new Set(Object.keys(seasonsData?.players || {}).map(keyFn)); rookies = new Set(Object.keys(pg).filter((id) => NAMES[id] && !(logsData?.players?.[id] || []).length && !careers.has(keyFn(NAMES[id])))); } catch { /* no rookie list: nobody is treated as one */ }
-      const F = finderLines({ pg, names: NAMES, qsum, teamGp, allStars, leaders, rookies, rows: rows.filter((g) => !g.cupFinal) }, new Set(slate.flatMap((g) => [g.away, g.home])), { top: 24 });
+      const F = finderLines({ pg, names: NAMES, qsum, teamGp, allStars, leaders, rookies, rows: rows.filter((g) => !g.cupFinal) }, new Set(slate.flatMap((g) => [g.away, g.home])), { top: 24, today, opp: new Map(slate.flatMap((g) => [[g.away, g.home], [g.home, g.away]])) });
       prep.lines.push(...F.lines);
       // 0.121: the strongest shifts on tonight's teams (src/situations/shifts.js), so the Watch List carries them.
       try {
@@ -1101,6 +1101,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       for (const [k, m] of Object.entries(H76w?.milestones || {})) { const [stat, n] = k.split("|"); if (m.q && stat !== "td") (mileQ[stat] ??= []).push([+n, m.q[3], m.q[4]]); }
       for (const L of Object.values(mileQ)) L.sort((a, b) => a[0] - b[0]); console.log(`who: ${Object.keys(who).length} players; outside his mold: ${Object.entries(who).filter(([, v]) => v.length > 2).map(([n, v]) => `${n} (${v.slice(2).join(", ")})`).join("; ") || "nobody"}`); }
     catch (e) { console.error(`who table not made: ${e.message}`); }
+    try { const { withoutWeakerRarity } = await import("../src/anticipate/seasonlong.js"); lastNight = withoutWeakerRarity(lastNight); } catch (e) { prep.errors.push(`weaker rarity: ${e.message}`); }   // 0.227.0
     fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], ownLive: prep.ownLive || [], who, mileQ }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
@@ -1500,6 +1501,17 @@ try {
       fs.writeFileSync(tf, JSON.stringify(T));
       console.log(`streak vs streak: ${C.games.reduce((a, g) => a + g.items.length, 0)} lines for tonight's games`);
     } catch (e) { console.error(`streak vs streak not written: ${e.message}`); }
+    // 0.227.0 (the user, 12/2: "lamelo is out today, so his stats don't matter much unless we're talking teammate stats or
+    // team stat with/without that are jarring"): a line about a player listed Out or Doubtful tonight leaves the matchups
+    // list too (12/3: "Damian Lillard has averaged 25.8 points … against the 3 worst records" with Lillard out).
+    try {
+      const { injuryStatus } = await import("../src/anticipate/tonight.js");
+      const injF = path.join(root, "docs", "data", "injuries.json");
+      const st = injuryStatus(fs.existsSync(injF) ? JSON.parse(fs.readFileSync(injF, "utf8")) : null, today);
+      let gone = 0;
+      for (const g of m) { const n = g.items.length; g.items = g.items.filter((i) => !i.player || !/^(?:Out|Doubtful)$/.test(st(i.team, i.player) || "")); gone += n - g.items.length; }
+      if (gone) console.log(`matchups: ${gone} line(s) about a player out or doubtful tonight left out`);
+    } catch (e) { console.error(`matchups injury filter: ${e.message}`); }
     fs.writeFileSync(path.join(root, "docs", "data", "matchups.json"), JSON.stringify({ generatedAt: out.generatedAt, today, window: history?.seasons || null, games: m.map((g) => ({ ...g, items: [...g.items.slice(0, 12), ...g.items.slice(12).filter((i) => i.series || i.edge)] })) }));   // 0.85.1: the all-time series line is kept even on a game with more than twelve items
     console.log(`matchups: ${m.reduce((a, g) => a + g.items.length, 0)} items for ${m.length} games tonight${history ? "" : " (no results back-fill yet)"}${logs ? "" : " (no player logs back-fill yet)"}`);
     // 0.171.0: every current player's run of wins or losses against each team with him playing (the Streaks page's list)
@@ -1646,6 +1658,7 @@ try {
         const tf = path.join(root, "docs", "data", "tonight.json"), T = JSON.parse(fs.readFileSync(tf, "utf8"));
         T.games = tonightStorylines({ ...args, candidates: cand, rankOf: b.rankOf })
           .map((g) => ({ ...g, lines: g.lines.map(({ kind, team, text, score, standing, siteOnly }) => ({ kind, team, text, score: Math.round(score * 100) / 100, ...(standing ? { bg: 1 } : {}), ...(siteOnly ? { siteOnly: 1 } : {}) })) }));
+        T.covered = cand.covered || [];   // 0.227.0: notes lines another of tonight's lines says (index.html's notes section skips them)
         fs.writeFileSync(tf, JSON.stringify(T));
       } catch (e) { console.error(`game cards not re-ranked (the detectors' order kept): ${e.message}`); }
       const atTop = new Set([...b.top, ...b.deep].map((l) => l.claim).filter(Boolean));

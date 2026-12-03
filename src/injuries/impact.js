@@ -35,6 +35,14 @@ export function matchId(row, file) {
 
 export function injuryImpacts(rows, teamFiles, { date } = {}) {
   const out = [];
+  // 0.227.0 (the user, 12/3, of "S. Mykhailiuk 3.8 → 9.5 pts" in Markkanen's line with Mykhailiuk out too: "skip for the
+  // next one or omit if there is no gainer"): a teammate listed Out or Doubtful tonight is never the one who gains.
+  const outTonight = new Set();
+  for (const row of rows) {
+    if (!/^(?:Out|Doubtful)$/.test(row.status || "") || (date && ymd(row.date) && ymd(row.date) !== date) || !teamFiles[row.team]) continue;
+    const id = matchId(row, teamFiles[row.team]);
+    if (id) outTonight.add(`${row.team}|${id}`);
+  }
   for (const row of rows) {
     if (!WEIGHT[row.status] || /^G League/i.test(row.reason || "")) continue;
     const gameDate = ymd(row.date);
@@ -54,7 +62,7 @@ export function injuryImpacts(rows, teamFiles, { date } = {}) {
     const movers = [];
     if (ww.games.without >= 2) {
       for (const p of ww.players) {
-        if (!p.with || !p.without || p.with.gp < 3 || p.without.gp < 2) continue;
+        if (!p.with || !p.without || p.with.gp < 3 || p.without.gp < 2 || outTonight.has(`${row.team}|${p.id}`)) continue;
         for (const [stat, [min]] of Object.entries(MOVE)) {
           const d = p.without[stat] - p.with[stat];
           if (d >= min) movers.push({ id: p.id, name: p.name, stat, with: p.with[stat], without: p.without[stat], games: p.without.gp, size: d / min });
@@ -86,6 +94,7 @@ export function injuryImpacts(rows, teamFiles, { date } = {}) {
       score: Math.round(WEIGHT[row.status] * Math.min(1.5, r.mpg / 24) * fresh * 3.2 * 100) / 100,
     });
   }
+  Object.defineProperty(out, "outTonight", { value: outTonight });   // for comboAbsences (not written out)
   return out.sort((a, b) => b.score - a.score);
 }
 
@@ -105,7 +114,7 @@ export function comboAbsences(impacts, teamFiles, { prior = null, minGames = 2 }
   for (const x of impacts) if (x.status === "Out" || x.status === "Doubtful") (byTeam[x.team] ??= []).push(x);
   for (const [team, list] of Object.entries(byTeam)) {
     if (list.length < 2 || !teamFiles[team]) continue;
-    const [a, b] = [...list].sort((p, q) => q.mpg - p.mpg);
+    const [a, b] = [...list].sort((p, q) => q.mpg - p.mpg), outIds = new Set([...list.map((x) => x.id), ...[...(impacts.outTonight || [])].filter((k) => k.startsWith(`${team}|`)).map((k) => k.slice(team.length + 1))]);
     const file = teamFiles[team];
     // The team's games, oldest first, each with who played: { d, won, lines: { id: { pts, reb, ast } }, season }.
     const games = [];
@@ -137,7 +146,7 @@ export function comboAbsences(impacts, teamFiles, { prior = null, minGames = 2 }
     const now = new Set(Object.keys(file.games[file.games.length - 1]?.pl || {}));
     let best = null;
     for (const id of new Set(both.flatMap((g) => Object.keys(g.lines)))) {
-      if (id === a.id || id === b.id || !now.has(id)) continue;
+      if (id === a.id || id === b.id || !now.has(id) || outIds.has(id)) continue;   // 0.227.0: never a teammate who is out too
       const mine = both.filter((g) => g.lines[id]), other = rest.filter((g) => g.lines[id]);
       if (mine.length < minGames) continue;
       const avg = (gs, k) => gs.reduce((n, g) => n + g.lines[id][k], 0) / gs.length;

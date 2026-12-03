@@ -37,6 +37,8 @@ What they read is listed below and checked against the real published files on e
 
 Every other file in `docs/data/` is read only by the site's own pages and by later build steps. `tests/run.js` checks those: every file parses, has no merge-conflict marks, and contains no copied notes text. Change them freely, along with the page that reads them.
 
+Since 0.227.0 `data/tonight.json` also has `covered`: the notes lines another of tonight's lines already says (the home page's notes section skips them; nothing else reads it).
+
 Since 0.144.0 `data/tonight.json` lines can be of kind `awards` (award eligibility under the 65-game rule): always `siteOnly`, so the Watch List and the Worker's storyline digest show them and NBA Live doesn't. `data/eligibility.json` is read only by `awards.html`. `history/kalshi/awards.json` (written by `scripts/kalshi.js`) is read only by the build.
 
 ## Not read by anything yet

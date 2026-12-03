@@ -1,4 +1,4 @@
-import { checkLine, statClaims, thresholdClaims, meetsThresholds, seasonCounts, countInSeason, recordWhen, recordInSeason } from "./boxscore.js";
+import { checkLine, statClaims, thresholdClaims, meetsThresholds, seasonCounts, seasonTotals, countInSeason, recordWhen, recordInSeason } from "./boxscore.js";
 import { SEASON, SEASON_RE, SEASON_SHORT } from "../season.js";
 import { normStat, num } from "./stats.js";
 import { TEAMS } from "../teams.js";
@@ -197,7 +197,12 @@ export function readNarrative(doc) {
  * "during the span": only when nothing before the reference in the same sentence names a number of a stat
  * ("…12 points, four rebounds… the first NBA reserve to tally such minimums" says its own).
  */
-const BACK_REF = /\bsuch (?:an? )?(?:instances?|games?|performances?|outings?|contests?|feats?|minimums|totals|numbers|nights?|quarters?|hal(?:f|ves))\b|\bin (?:the|that) group\b|\b(?:during|over|in) th(?:e|at) span\b/i;
+// 0.227.0 (the 12/3 review): also "those/these numbers" ("Avdija is the only one to reach those numbers while shooting
+// .500+ FG%…", Portland, in the Spotlight without the 450/100/100 sentence before it), a "six-plus" with no noun ("multiple
+// games of six-plus in a season", Chicago: six-plus threes) and a bare count ("at least five in game", "recorded six in his
+// NBA debut": five what?).
+const NUMW = String.raw`(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)`;
+const BACK_REF = new RegExp(String.raw`\bsuch (?:an? )?(?:instances?|games?|performances?|outings?|contests?|feats?|minimums|totals|numbers|nights?|quarters?|hal(?:f|ves))\b|\bin (?:the|that) group\b|\b(?:during|over|in) th(?:e|at) span\b|\b(?:those|these) (?:numbers|marks|figures|thresholds)\b|(?<!\bscor\w*\s(?:at least |over |)|\bpoints? (?:of|in) )\b${NUMW}-plus(?=\s+(?:in|on|this|during|over|for|while|with|as)\b|\s*[.,;]|$)|\bat least ${NUMW} in (?:a |the )?game\b|\b(?:recorded|had|grabbed|posted|tallied|logged|made|hit|dished|scored|collected|blocked)(?: out)? ${NUMW} in (?:his|her|a|the|their) \b`, "i");
 const OWN_FEAT = /(?:\d[\d,.]*|\b(?:one|two|three|four|five|six|seven|eight|nine|ten))\+?(?:-plus)?%?[\s-]*(?:or more\s+)?(?:points?|pts|rebounds?|reb|assists?|ast|steals?|stl|blocks?|blk|threes|3-pointers?|3fgm?|3pm|three-pointers?|turnovers?|minutes?|ppg|rpg|apg|fg%?|games?|wins?)\b|\b(?:double|triple)-doubles?\b/i;
 // 0.78 (the user, 11/16): "He is only the second Wizard to do so in the opening game of the season since 1973-74" (do what?)
 // and "He ranks eighth among all rookies in Wizards history over nine career games" (in what?).
@@ -435,6 +440,20 @@ export function splitBullets(s, full = []) {
     return [`${before.trim()}.`, ...splitBullets(s.slice(at), full)];
   }
   return [s];
+}
+
+/**
+ * 0.227.0 (the 12/3 review, Chicago's Noa Essengue box): bullets whose marks the PDF lost run together with no stop:
+ * "…his third double-digit scoring game of his career Has recorded multiple steals in a game three times Logged a
+ * career-high seven rebounds at PHI (11/8) Tallied…". A capitalized verb that opens a bullet ("Has recorded", "Logged",
+ * "Tallied") right after a word, a number or a closing parenthesis, and followed by a lowercase word, starts a new one.
+ * Doubled words a layout leaves ("has has a steal") are made one.
+ */
+const BULLET_VERB = /(?<=[\p{Ll}\d%)])\s+(?=(?:Has|Had|Logged|Tallied|Recorded|Registered|Posted|Notched|Totaled|Totalled|Scored|Grabbed|Dished|Became|Ranks|Leads|Owns|Matched|Tied|Earned|Appeared|Connected|Knocked|Shot|Handed|Swatted|Pulled|Collected|Produced|Reached|Surpassed|Joined)\s+\p{Ll})/u;
+export function splitVerbBullets(s) {
+  const one = s.replace(/\b(has|have|had|is|was|the|a|an|of|to|in|and)\s+\1\b/gi, "$1");
+  const parts = one.split(BULLET_VERB).map((x) => x.trim()).filter(Boolean);
+  return parts.length < 2 ? [one] : parts.map((x, k) => (k < parts.length - 1 && /[\p{L}\d%)]$/u.test(x) ? `${x}.` : x));
 }
 
 function sentences(text) {
@@ -713,7 +732,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
     // and neither does a sentence that itself says "last season" beside this season's.
     const oldBullet = gpNow > 0 && b.text.length <= 1200 && !TABLEY.test(b.text) && sentences(b.text).some((x) => /^\p{Lu}/u.test(x) && !/\blast (?:season|year)\b|\b(?:19|20)\d\d-\d\d\b/i.test(x)
       && (tooBigForSeason(x, gpNow) || (!NOT_SEASON.test(x) && [...x.matchAll(/(?<![\d,\-–])\b(\d{2,3}) times\b/g)].some((m) => +m[1] > gpNow + 2))));
-    for (let s of (sentences(b.text.replace(/\b(LAST|THIS|CURRENT) SEASON:/g, "$1\u2060SEASON:").replace(/\b((?:19|20)\d\d-\d\d)\s+(SEASON HIGHLIGHTS|SEASON|NOTABLES|Season Highlights|Season(?=:)|NOTES|Notes)(?=\b|:)/g, "$1\u2060$2").replace(/(^|\s)((?:19|20)\d\d-\d\d):(?=\s)/g, "$1$2\u2060:")).flatMap((x) => x.split(/\s+(?=(?:19|20)\d\d-\d\d\u2060)|\s+(?=(?:[\p{Lu}0-9\/’'&.\-]{2,}\s+)*[\p{Lu}0-9\/’'&.\-]{3,}:\s+\p{Lu}|#\s?\d{1,2}\s+\p{Lu})/u).flatMap((y) => y.split(/\s*(?:…|\.{3}|[▪●•\u0000-\u0008\u000b\u000c\u000e-\u001f]|\s[o◦▫+]\s(?=[A-Z]))\s*/u).map((z, k, all) => { let w = k > 0 && /^[a-z]/.test(z) ? z[0].toUpperCase() + z.slice(1) : z; if (k < all.length - 1 && /[\p{L}\d%)]$/u.test(w) && !/\b(?:to|the|a|an|of|and|at|in|with|as|by|for|or|his|their|from|on|was|were|who|that|is|are|which)$/i.test(w)) w += "."; return w; }))).map((x) => x.replace(/\s*\*{2,}.*$/, "").trim())).flatMap((x) => splitBullets(x, full))) {
+    for (let s of (sentences(b.text.replace(/\b(LAST|THIS|CURRENT) SEASON:/g, "$1\u2060SEASON:").replace(/\b((?:19|20)\d\d-\d\d)\s+(SEASON HIGHLIGHTS|SEASON|NOTABLES|Season Highlights|Season(?=:)|NOTES|Notes)(?=\b|:)/g, "$1\u2060$2").replace(/(^|\s)((?:19|20)\d\d-\d\d):(?=\s)/g, "$1$2\u2060:")).flatMap((x) => x.split(/\s+(?=(?:19|20)\d\d-\d\d\u2060)|\s+(?=(?:[\p{Lu}0-9\/’'&.\-]{2,}\s+)*[\p{Lu}0-9\/’'&.\-]{3,}:\s+\p{Lu}|#\s?\d{1,2}\s+\p{Lu})/u).flatMap((y) => y.split(/\s*(?:…|\.{3}|[▪●•\u0000-\u0008\u000b\u000c\u000e-\u001f]|\s[o◦▫+]\s(?=[A-Z]))\s*/u).map((z, k, all) => { let w = k > 0 && /^[a-z]/.test(z) ? z[0].toUpperCase() + z.slice(1) : z; if (k < all.length - 1 && /[\p{L}\d%)]$/u.test(w) && !/\b(?:to|the|a|an|of|and|at|in|with|as|by|for|or|his|their|from|on|was|were|who|that|is|are|which)$/i.test(w)) w += "."; return w; }))).map((x) => x.replace(/\s*\*{2,}.*$/, "").trim())).flatMap(splitVerbBullets).flatMap((x) => splitBullets(x, full))) {
       sinceWho += s.length + 1;
       // 0.170.0: Phoenix's player boxes head each season's bullets with the bare season on a line of its own, which reads as
       // the last word of the bullet above ("…in 35 minutes or less 2026-27 + Averaging 15.8 points… + Has knocked down
@@ -786,7 +805,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // (The line before is replaced only if the joined one is kept.)
       let joinedFrom = null;
       // 0.71: "He has the fourth-longest streak in Mavs history." says which streak only with the sentence before.
-      if (prevNow && (/^(?:That['’]s|That is|This is|That ranks|This ranks|That marks|It['’]s)\b/.test(s) || /^(?:He|She|It) (?:has|had|is|was|owns) the [\w-]+ (?:streak|mark|total|run|stretch)\b/.test(s)) && prevNow.length + s.length < 420) {
+      if (prevNow && (/^(?:That['’]s|That is|This is|That ranks|This ranks|That marks|It['’]s|This marked|This marks|That marked|It marked|It marks|This was|That was|It is the (?:first|second|third|only)|It was the (?:first|second|third|only))\b/.test(s) || /^(?:He|She|It) (?:has|had|is|was|owns) the [\w-]+ (?:streak|mark|total|run|stretch)\b/.test(s)) && prevNow.length + s.length < 420) {
         joinedFrom = prevNow;
         s = `${prevNow} ${s}`;
       }
@@ -978,6 +997,8 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
         }
         if (over && !saysNow) { drop("count-not-this-season", s); continue; }
         if (over || under) { const c = over || under; countCheck = { said: c.said, have: c.have, what: c.what }; }
+        // 0.227.0: a season total or average he has moved past (seasonTotals): flagged as behind, or as a different number
+        if (!countCheck) for (const c of seasonTotals(s)) { const have = c.have(box, who.id); if (have != null && have !== c.said) { countCheck = { said: c.said, have, what: c.what, total: true }; break; } }
       }
       // 0.182.0: the team's record when he does something ("Rockets are 9-1 when he scores 10+ points this season") is a
       // count of his games too, and the same box scores settle it. The same: it stands as checked. Different: flagged.

@@ -134,8 +134,11 @@ export function teamStreaks(rows) {
   const best = {};
   for (const [k, [test]] of Object.entries(BOX_RUNS)) {
     let top = { n: 0, team: null, to: null };
-    for (const [t, games] of Object.entries(tg)) { let n = 0; for (const x of games) { n = x.box && x.opp && test(x) ? n + 1 : 0; if (n > top.n) top = { n, team: t, to: x.d }; } }
-    best[k] = top;
+    const each = {};   // each team's longest
+    for (const [t, games] of Object.entries(tg)) { let n = 0; for (const x of games) { n = x.box && x.opp && test(x) ? n + 1 : 0; if (n > top.n) top = { n, team: t, to: x.d }; if (n > (each[t] || 0)) each[t] = n; } }
+    // 0.227.0: every team tied at the longest ("6, DET" left out BOS's 6 on 12/3)
+    const tied = Object.keys(each).filter((t) => t !== top.team && each[t] === top.n && top.n > 0).sort();
+    best[k] = tied.length ? { ...top, also: tied } : top;
   }
   Object.defineProperty(out, "_best", { value: best, enumerable: false });
   return out;
@@ -300,15 +303,18 @@ export function careerHighsAllowed(pg, careers, names = {}) {
     if (!rookie && best == null) continue; // his career before this season isn't on file
     list.forEach((g, k) => {
       if (!(g.pts > 0) || (best != null && g.pts <= best)) return;
-      if (!(rookie && k === 0) && g.pts >= HIGH_MIN) games.push({ id, name: names[id] || id, team: g.team, against: g.opp, home: g.home, d: g.d, pts: g.pts, prev: best, rookie });
+      // 0.227.0: a raise under HIGH_MIN is kept as `small` for the repeat count (below) and nothing else
+      if (!(rookie && k === 0)) games.push({ id, name: names[id] || id, team: g.team, against: g.opp, home: g.home, d: g.d, pts: g.pts, prev: best, rookie, ...(g.pts < HIGH_MIN ? { small: true } : {}) });
       best = g.pts;
     });
   }
   games.sort((a, b) => b.d.localeCompare(a.d) || b.pts - a.pts);
+  const all = games.slice();
+  for (let i = games.length - 1; i >= 0; i--) if (games[i].small) games.splice(i, 1);
   const by = {};
   for (const g of games) { const t = (by[g.against] ??= { tri: g.against, vets: 0, rookies: 0, games: [] }); t[g.rookie ? "rookies" : "vets"]++; t.games.push(g); }
   const teams = Object.values(by).sort((a, b) => b.vets - a.vets || b.rookies - a.rookies || a.tri.localeCompare(b.tri));
-  return { games, teams, repeat: repeatHighs(games) };
+  return { games, teams, repeat: repeatHighs(all) };
 }
 
 /**
@@ -317,10 +323,14 @@ export function careerHighsAllowed(pg, careers, names = {}) {
  * doing it"). Everyone in the league, rookies marked.
  * games: careerHighsAllowed's. -> [{ id, name, team, rookie, n, steps: [high entering, each new high], dates, last }], most first.
  */
+// 0.227.0 (the user, 12/3, agreeing that "Noa Essengue has raised his career high twice this season (4 → 10 → 11)" was
+// wrong beside his notes' "Scored his first NBA points (1) at TOR (10/21)"): the 4 was itself set this season (10/23), so
+// the count starts from his high entering the season and counts every raise (0 → 1 → 4 → 10 → 11: four times). Who is
+// listed is unchanged: two raises of HIGH_MIN or more (`small` marks the ones under it).
 export function repeatHighs(games) {
   const by = {};
   for (const g of games || []) (by[g.id] ??= []).push(g);
-  return Object.values(by).filter((L) => L.length >= 2).map((L) => {
+  return Object.values(by).filter((L) => L.filter((g) => !g.small).length >= 2).map((L) => {
     L = L.slice().sort((a, b) => a.d.localeCompare(b.d));
     const end = L[L.length - 1];
     return { id: end.id, name: end.name, team: end.team, rookie: !!end.rookie, n: L.length, steps: [L[0].prev, ...L.map((g) => g.pts)], dates: L.map((g) => g.d), last: end.d };

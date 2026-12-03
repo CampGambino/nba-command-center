@@ -200,13 +200,19 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
       status: m.status, checks: m.checks || [], tracking: t.status || null,
       publishable: live && m.status === "ok" && t.status !== "disagrees",
       source: m.sources?.[0]?.text || null,
-      ...(isMinorPass({ kind: m.kind, scope: m.scope, stat: m.stat, passing }) ? { minor: true } : {}),   // 0.64
+      ...(isMinorPass({ kind: m.kind, scope: m.scope, stat: m.stat, passing }) || (m.kind === "round" && ATTEMPTS.has(m.stat)) ? { minor: true } : {}),   // 0.64; 0.227.0 attempts
       ...(isSiteOnlyPass({ kind: m.kind, scope: m.scope, stat: m.stat, passing }) ? { siteOnly: true } : {}),   // 0.142: points 51st-100th
     };
   }
 }
 
 const round = (x) => (x == null ? null : Math.round(x * 1000) / 1000);
+// 0.227.0 (the user, 12/3, of "Matas Buzelis: 2 field goal attempts from 1,750" under Likely tonight: "do field goal
+// attempts matter? find out"): a round number of attempts or fouls counts tries, not something done. They came onto the
+// list only because Chicago's, Boston's and Orlando's notes print them as columns of a career table; importance.js already
+// weighted them 0.15 ("rarely news"), yet on a three-game night a 96% chance put one second. Like a minor pass it stays in
+// the full list and off Likely tonight, Coming up and the storylines. A pass on an all-time attempts list is kept.
+export const ATTEMPTS = new Set(["fga", "fta", "fg3a", "pf"]);
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 /** Order for the page: tonight's likely ones by chance x importance, then the rest by when. */

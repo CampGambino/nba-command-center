@@ -62,12 +62,12 @@ function rankOf(t) {
   // "tying Michael Jordan for the seventh-most", "the third-longest active streak", "ranks 4th in the NBA", "T-3rd"
   let m = t.match(/\b(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))[- ](?:most|highest|longest|best|fewest|lowest|least|largest|biggest|mark|in the (?:NBA|league)|among)\b/i);
   if (m) return { rank: ordNum(m[2]), tie: !!m[1] || /\btying\b|\bti(?:ed|es|e) for\b/i.test(t), at: m.index };   // 0.163.0: "which ties for second in the NBA"
-  m = t.match(/\b(?:ranks?\s+|for\s+|into\s+)(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))\b(?:\s+(?:all-time|on the|in (?:NBA|franchise|team|league) history|place))?/i);
+  m = t.match(/\b(?:rank(?:s|ed|ing)?\s+|for\s+|into\s+)(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))\b(?:\s+(?:all-time|on the|in (?:NBA|franchise|team|league) history|place))?/i);
   // 0.163.0: "…which ties for second in the NBA" is a tie (the Knicks' line of 11/25 was tagged "2nd in NBA")
   if (m) return { rank: ordNum(m[2]), tie: !!m[1] || (/^for/i.test(m[0]) && /\b(?:tie[sd]?|tying)\s+(?:(?:him|her|them|it)\s+)?$/i.test(t.slice(0, m.index))), at: m.index };
   m = t.match(/\b(T-)?(\d{1,3}(?:st|nd|rd|th)) in (?:NBA|league) history\b/i);   // 0.159.0: "…, 12th in NBA history"
   if (m && ordNum(m[2]) > 1) return { rank: ordNum(m[2]), tie: !!m[1], at: m.index };
-  if (/\b(?:leads?|led|leading)\s+(?:all\s+|the\s+)?(?:NBA|league)\b|\blead(?:s)? the (?:NBA|league)\b|\b(?:owns|has|holds) the most\b|\bthe (?:most|highest|fewest|least|lowest|best)\b[^.;]{0,90}\b(?:in the (?:NBA|league)|of any (?:team|player))|\bblocked the least\b|\bwhich leads the league\b/i.test(t)) return { rank: 1, tie: false };
+  if (/\b(?:leads?|led|leading)\s+(?:all\s+|the\s+)?(?:NBA|league)\b|\blead(?:s)? the (?:NBA|league)\b|\b(?:owns|has|holds) the most\b|(?<!\bone of )(?<!\bamong )\bthe (?:most|highest|fewest|least|lowest|best)\b[^.;]{0,90}\b(?:in the (?:NBA|league)|of any (?:team|player))|\bblocked the least\b|\bwhich leads the league\b/i.test(t)) return { rank: 1, tie: false };
   return null;
 }
 
@@ -183,7 +183,7 @@ export function describe(text, meta = {}) {
   const sinceYr = (t.match(/\bsince (?:the )?((?:19|20)\d\d(?:-\d\d)?)\b/i) || [])[1] || null;
   const streakN = t.match(/\b(\d{2,}) (?:consecutive|straight) (?:games|starts|contests)\b/i);
   const teamScope = /\b(?:franchise|team|club) (?:history|annals)\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise)\b|\bby any [A-Z][a-z]+s? player\b/.test(t)
-    || (/\b(?:the )?only (?!NBA\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)|\b\d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ ever\b|\bone of \w+ (?!NBA\b|All\b)[A-Z][a-z]+ (?:rookies|players|guards|forwards|centers|reserves)\b/.test(t) && !/\bin (?:NBA|league) history\b/i.test(t)); // "the only Raptors to…" (0.69), "one of three Maverick rookies" (0.71)
+    || (/\b(?:the )?only (?!NBA\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)|\b\d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ ever\b|\bone of \w+ (?!NBA\b|All\b)[A-Z][a-z]+ (?:rookies|players|guards|forwards|centers|reserves)\b|\bone of \w+ (?!NBA\b|All\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)/.test(t) && !/\bin (?:NBA|league) history\b/i.test(t)); // "the only Raptors to…" (0.69), "one of three Maverick rookies" (0.71)
   const scope = teamScope ? "franchise" : f.league ? (f.history || /since/i.test(t) && !f.season ? "nba-history" : "nba") : f.franchise ? "franchise" : null;
   let type = "other", tag = "Notes", why = "";
   // 0.170.0: a run measured against the whole league that names tonight's opponent only as its latest game ("In defeating
@@ -197,11 +197,13 @@ export function describe(text, meta = {}) {
   else if (club != null) {
     type = "club";
     // 0.159.0: "one of 23 players in the NBA … since the 2021-22 campaign" is since 2021-22, not "in NBA history"
-    const where = scope === "franchise" ? " in team history" : seasonNow ? " this season" : f.history ? " in NBA history" : sinceYr ? ` since ${sinceYr}` : scope === "nba-history" ? " in NBA history" : "";
+    // 0.227.0 (the 12/3 review): "one of three Wizards under the age of 23 … since 1973-74" was "1 of 3 in NBA history": a
+    // team's own span since a year is "on the team since" that year, not its history or the league's
+    const where = scope === "franchise" ? (sinceYr ? ` on the team since ${sinceYr}` : " in team history") : seasonNow ? " this season" : sinceYr && !/\bin (?:NBA|league) history\b/i.test(t) ? ` since ${sinceYr}` : f.history ? " in NBA history" : scope === "nba-history" ? " in NBA history" : "";
     tag = club === 1 ? `Only one${where}` : `1 of ${club}${where}`;
     why = seasonNow ? "Rare company this season, and every game moves the averages." : scope === "franchise" ? "A first for the franchise." : "Rare company in league history.";
   } else if (rk && scope === "franchise") {
-    type = "franchise"; tag = `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} in team history`; why = "Team history.";
+    type = "franchise"; tag = `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} ${sinceYr ? `on the team since ${sinceYr}` : "in team history"}`; why = "Team history.";   // 0.227.0: "since 1973-74" is the span said
   } else if (rk && scope !== "franchise" && (f.league || f.season)) {
     type = "rank";
     // 0.163.0: "leads the NBA in free throw percentage (.854) and is on pace to record the best … in NBA history" is a
@@ -935,6 +937,8 @@ export function checkCounts(lines) {
       else { l.tag = "Count check"; l.hook = { text: `Count check: the notes say ${c.said} ${c.what}; the box scores have ${c.have} this season.`, live: false }; }
       continue;
     }
+    // 0.227.0: a season total or average (narrative.js, seasonTotals)
+    if (c.total) { l.hook = { text: `${c.have > c.said ? "The notes are behind" : "Count check"}: the box scores have ${c.have} ${c.what} this season, not ${c.said}.`, live: false }; if (!(c.have > c.said)) l.tag = "Count check"; continue; }
     const what = c.what.replace(/^games with /, "games with ").replace(/(\d+)\+ (\w+)$/, (m, n, st) => `${n}+ ${({ pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes", oreb: "offensive rebounds" })[st] || st}`);
     if (c.said > c.have) { l.tag = "Count check"; l.hook = { text: `Count check: the notes say ${c.said} ${what}; the box scores have ${c.have} this season.`, live: false }; }
     else l.hook = { text: `The notes are behind: the box scores have ${c.have} ${what} this season, not ${c.said}.`, live: false };
@@ -1207,6 +1211,9 @@ export function vagueLine(text) {
 }
 
 /** Rare over a long span: "since 2014", "since 1985-86", "first time in 12 years". */
+/** 0.227.0: rare over a long span, as a reason to keep an old line: the span, and the line a first, an only or a record on
+ *  it, not a 2nd place or lower ("tied for the fourth-most … since 1973-74"). */
+export const rareSpan = (text, today) => longSpan(text, today) && !(rankOf(plain(text))?.rank > 1);
 export function longSpan(text, today) {
   const y = Number(today.slice(0, 4));
   const m = plain(text).match(/\bsince\s+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+)?((?:19|20)\d\d)/i);
@@ -1317,7 +1324,7 @@ export function closedEvent(line, { box = null, today } = {}) {
   const openWords = OPEN.test(pastTelling ? t.replace(/\bgames? (?:this season )?with\b|\bcareer-best\b|\bthis season\b/gi, " ") : t);
   const live = !!line.matchup || line.kind === "pass" || line.kind === "next" || !!line.hook?.live;
   const open = !singleGame && (closedRun ? live : stretch || openWords || /\branks? (?:t-)?\w+ in (?:the )?(?:NBA|league)\b/i.test(t) || d.type === "club" || d.type === "race" || d.type === "streak" || live);
-  if (open || longSpan(t, today)) return null;   // rare over a long span: the user keeps these
+  if (open || rareSpan(t, today)) return null;   // rare over a long span: the user keeps these (0.227.0: a first, an only or a record on it)
   const age = Math.round((Date.parse(today) - Date.parse(when)) / 864e5);
   return { when, age, since, ...shelfLife(t, { star: isStar(box, line.playerId) }) };
 }
@@ -1435,7 +1442,7 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   {
     const first = (box?.games || []).map((g) => g.d).sort()[0] || seasonStart?.replace(/-10-01$/, "-10-20");
     const weeks = first && today ? (Date.parse(today) - Date.parse(first)) / 6048e5 : 0;
-    if (weeks > 3 && /\bseason[- ]open(?:er|ers|ing)\b|\bopening[- ]night\b|\bopening[- ]day\b/i.test(t) && !/\b(?:since|every game since|dating back to)\b[^.]{0,30}\b(?:opener|opening)/i.test(t) && !longSpan(t, today)) return "past one-off (season opener, over three weeks ago)";
+    if (weeks > 3 && /\bseason[- ]open(?:er|ers|ing)\b|\bopening[- ]night\b|\bopening[- ]day\b/i.test(t) && !/\b(?:since|every game since|dating back to)\b[^.]{0,30}\b(?:opener|opening)/i.test(t) && !rareSpan(t, today)) return "past one-off (season opener, over three weeks ago)";
   }
   // A recap written the night of an earlier game and left in ("Gobert had 10 rebounds through three quarters of tonight's
   // game, marking his 37th…", from Oct. 25, read on Nov. 16): "tonight" was that night, and its counts have moved since.
@@ -1472,7 +1479,11 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
     // whatever tense it is told in, because what it counts or where it ranks is as of that date. Left alone: a countdown,
     // a series line, a streak the box scores still carry (a live hook), and anything rare over ten years or more.
     const live = !!line.matchup || line.kind === "pass" || line.kind === "next" || !!line.hook?.live;
-    const own = today && !live && !longSpan(t, today) ? eventDate(ownDates(line.text), { today }) || line.recordCheck?.asOf || null : null;   // 0.163.0: or the day its stated record was true
+    // 0.227.0 (the 12/3 review: Trae Young's 13 opening-night assists "tied for the fourth-most … since 1973-74", 43 days on,
+    // and Davis's 11/9 game "tying Michael Jordan for the seventh-most since 1973-74"): a long span keeps a first, an only
+    // or a record, not a 2nd place or lower on it
+    const placed = rankOf(t)?.rank > 1;
+    const own = today && !live && (placed || !longSpan(t, today)) ? eventDate(ownDates(line.text), { today }) || line.recordCheck?.asOf || null : null;   // 0.163.0: or the day its stated record was true
     if (!own) return null;
     const ageOwn = Math.round((Date.parse(today) - Date.parse(own)) / 864e5);
     const keep = Math.max(SHELF.standing, shelfLife(t, { star: isStar(box, line.playerId) }).days);

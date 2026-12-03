@@ -241,7 +241,7 @@ export function turnLines({ rows }) {
 // against is said, with how many of them have winning records. Runs of TURN.min or more are turnLines' own.
 export const REVERSE = { run: 2, ratio: 4, before: 8, z: 2.3, top: 5.4 };
 export function reversalLines({ rows }) {
-  const T = teamGames(rows), out = [], wl = (t) => { const g = T[t] || []; return [g.filter((x) => x.win).length, g.filter((x) => !x.win).length]; };
+  const T = teamGames(rows), out = [], wl = (t, d = "9999") => { const g = (T[t] || []).filter((x) => x.d <= d); return [g.filter((x) => x.win).length, g.filter((x) => !x.win).length]; };
   for (const [team, games] of Object.entries(T)) {
     const n = games.length, won = n ? games[n - 1].win : null;
     let r = 0; while (r < n && games[n - 1 - r].win === won) r++;
@@ -253,7 +253,9 @@ export function reversalLines({ rows }) {
     const z = (1 - same / m) / (0.5 * Math.sqrt(1 / r + 1 / m));
     if (z < REVERSE.z) continue;
     const run = games.slice(n - r), prev = before.slice(before.length - m), whole = m === before.length, word = won ? ["won", "wins"] : ["lost", "losses"];
-    const opps = run.map((g) => { const [w, l] = wl(g.opp); return { t: g.opp, w, l }; }), good = opps.filter((o) => o.w > o.l).length;
+    // 0.227.0 (the user, 12/3: "it would be great if you could provide their record after the loss"): each opponent's record
+    // through that game, the loss included (OKC 10-10 after 11/28, not today's 11-11)
+    const opps = run.map((g) => { const [w, l] = wl(g.opp, g.d); return { t: g.opp, w, l }; }), good = opps.filter((o) => o.w > o.l).length;
     const names = opps.map((o) => `${o.t} (${o.w}-${o.l})`), vs = `${won ? "beating" : "to"} ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]}`;
     const note = good === r ? `; ${r === 2 ? "both" : `all ${r}`} have winning records` : good === 0 && !won ? `; none has a winning record` : "";
     out.push({ kind: "turn", team, key: `reverse|${team}`, from: run[0].d, date: run[r - 1].d, up: won, z: +z.toFixed(2),
@@ -741,3 +743,23 @@ export function seasonLongLines(args) {
   const sharper = (l) => l.key?.startsWith("turn|") && rev.has(l.team) && up(l) === rev.get(l.team);
   return { lines: lines.filter((l) => !same(l) && !sharper(l)), errors };
 }
+
+/**
+ * 0.227.0 (the 12/3 review: "Luka Dončić vs. NOP (12/2): 45 PTS, 12 REB, 11 AST, 5 STL, 1 BLK, 7 3P. No other current player
+ * has had 45+ PTS, 10+ AST, 5+ STL, 7+ 3P in a game since 2016-17" beside "Luka Dončić had 11 assists, 7 threes and 5 steals
+ * vs NOP: no one else has done that in a game since 1983-84" and "…45 points, 12 rebounds and 11 assists…: the first Lakers
+ * player…"): one game's rarity said once. The whole-line check (current players, since 2016-17) gives way when last night's
+ * other lines about the same player and game claim more (anyone, from an earlier year) and between them name every stat of
+ * its bar; otherwise it stays.
+ */
+export function withoutWeakerRarity(lines) {
+  const SAY = { PTS: /\bpoints\b/, REB: /\brebounds\b/, AST: /\bassists\b/, STL: /\bsteals\b/, BLK: /\bblocks\b/, "3P": /\bthrees\b|3-pointers/ };
+  return (lines || []).filter((l) => {
+    if (!/^unique\|/.test(String(l.key || "")) || !/No other current player has had (.+?) in a game since 2016-17/.test(l.text)) return true;
+    const bar = [...l.text.match(/No other current player has had (.+?) in a game since/)[1].matchAll(/\d+\+ (PTS|REB|AST|STL|BLK|3P)/g)].map((m) => m[1]);
+    const opp = (/ vs\. (\w{2,3}) \(/.exec(l.text) || [])[1];   // the same game: the other line names the opponent
+    const others = (lines || []).filter((o) => o !== l && o.player === l.player && o.date === l.date && !!opp && new RegExp(`\\bvs\\.? ${opp}\\b`).test(o.text) && /\bsince (?:at least )?(19\d\d|200\d|201[0-5])/.test(o.text));
+    return !(others.length && bar.every((k) => others.some((o) => SAY[k]?.test(o.text))));
+  });
+}
+

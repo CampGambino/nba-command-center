@@ -756,7 +756,7 @@ async function renderStories() {
       const [trends, leaders, national, rest, form, prep] = await Promise.all(["data/trends.json", "data/leaders.json", "data/national.json", "data/rest.json", "data/form.json", "data/prep.json"].map(get));
       stories = tonightStorylines({ watch: data, trends, leaders, injuries, facts, matchups, national, rest, form, prep, maxLines: 8 });
     }
-    STORY_TEXTS = stories.flatMap((g) => g.lines.map((l) => l.text));
+    STORY_TEXTS = [...stories.flatMap((g) => g.lines.map((l) => l.text)), ...(built && built.today === data.today && Array.isArray(built.covered) ? built.covered : [])];   // 0.227.0: and notes lines another line says
     STORY_CLAIMS = claimSet(stories.flatMap((g) => g.lines), CLAIMS);
     const BT = briefClaimSet(brief && brief.today === data.today ? brief : null, CLAIMS);
     renderBriefing(brief, injuries);
@@ -814,7 +814,7 @@ async function main() {
   renderHealth(data);
   items = data.teams.flatMap((t) => t.items.map((i) => ({ ...i, team: t.team }))).filter((i) => !i.stale);
   const gen = new Date(data.generatedAt);
-  $("sub").textContent = `${new Date(data.today + "T12:00:00").toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })} · ${gamesList().length} games · ${data.teams.filter((t) => t.items.length).length} teams' notes · updated ${gen.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+  $("sub").textContent = `${new Date(data.today + "T12:00:00").toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })} · ${gamesList().length} games · ${data.teams.filter((t) => t.notesStatus === "current" || t.items.length).length} teams' notes · updated ${gen.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
   const todayLocal = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
   const cup = (data.uncounted || []).map((g) => `<b>${esc(g.note)}</b>: ${esc(g.away)} vs ${esc(g.home)}, ${new Date(g.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
   if (cup.length) $("stale").innerHTML += `<div class="warn-banner">${cup.join("<br>")}. It doesn't count in the standings or in season and career stats, so it isn't tracked here (no milestones, streaks or records from it).</div>`;
