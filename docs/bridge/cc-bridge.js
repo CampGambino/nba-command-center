@@ -203,7 +203,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 51;
+  var VERSION = 52;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1617,22 +1617,22 @@ function teamStake(t, g) {
               var togo = top0 - v;
               fire("cc-list-" + (bk[0] === "NBA Cup" ? "cup-" : "po-") + p.id + "-" + stat + "-record", {
                 type: "milestone", icon: "👀 " + togo + " FROM THE " + (bk[0] === "NBA Cup" ? "CUP" : "PLAYOFF") + " RECORD", backHtml: made ? back : undefined,
-                text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + togo + " from the " + bk[1].replace(/'s$/, "") + " single-game record (" + top0 + (recHolder.player ? ", " + escH(recHolder.player) : "") + (recHolder.date ? ", " + recHolder.date : "") + ")"
+                text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + togo + " from the " + bk[1].replace(/'s$/, "") + " single-game record" + (made ? "" : " (" + top0 + (recHolder.player ? ", " + escH(recHolder.player) : "") + (recHolder.date ? ", " + recHolder.date : "") + ")")   /* v52: with the list on the back (made), the holder is there */
                   + (made ? "; " + (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most on the " + bk[1] + " list" : ""),
                 statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, LIST_WORD[stat].toUpperCase()], [togo, "TO TIE"]]) : "",
-                sub: "Command Center · the NBA Guide's single-game lists (through 2025-26)",
+                sub: "Command Center · NBA Guide",
                 live: true, gameId: game.id, gameTag: tag, gameScore: scr,
               });
               return;
             }
             var text = made
-              ? name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > top ? "the most in a game in " + bk[1].replace(/'s$/, "") + " history" : (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most in a game on the " + bk[1] + " list") + " (" + L.games.length + " games of " + L.floor + "+)"
-              : name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + (L.floor - v) + " from the " + bk[1] + " single-game list (" + L.floor + "+, " + L.games.length + " games)";
+              ? name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > top ? "the most in a game in " + bk[1].replace(/'s$/, "") + " history" : (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most in a game on the " + bk[1] + " list")   /* v52 (the user, 12/2: "treat those alert cards similar if they have the list on the back"): no "(41 games of 50+)" */
+              : name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + (L.floor - v) + " from the " + bk[1] + " single-game list";
             fire("cc-list-" + (bk[0] === "NBA Cup" ? "cup-" : bk[0] === "Playoffs" ? "po-" : "") + p.id + "-" + stat + (made ? "-made" : "-near"), {
               type: "milestone", backHtml: back, icon: made ? (bk[0] !== "Regular season" && v >= top ? "🏆 " + (v > top ? "" : "TIES THE ") + (bk[0] === "NBA Cup" ? "NBA CUP" : "PLAYOFF") + " RECORD" : bk[0] === "NBA Cup" ? "🏆 CUP LIST" : "📜 ALL-TIME LIST") : "👀 " + (L.floor - v) + " FROM THE LIST",
               text: text,
               statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, LIST_WORD[stat].toUpperCase()]]) : "",
-              sub: "Command Center · the NBA Guide's single-game lists (through 2025-26)" + (made && better < 3 ? " · NBA Live's record card covers the record itself" : ""),
+              sub: "Command Center · NBA Guide",
               live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
             });
           });
@@ -2249,7 +2249,7 @@ function teamStake(t, g) {
             var standing = !!b.max && live;
             var h = res.hit;
             fire(k, { type: "milestone", icon: (h.record ? "🏆 CAREER FEAT · RECORD" : "📊 CAREER FEAT") + (standing ? " · AS IT STANDS" : ""),
-              text: row.name + " (" + team + ") — " + h.text + (standing && clock ? ", " + clock + " left" : ""), statLine: statLine,
+              text: row.name + " (" + team + ") — " + String(h.text).replace(/ \([^()]* is next with [^()]*\)/, "") + (standing && clock ? ", " + clock + " left" : ""), statLine: statLine,   /* v52: who is next is on the board on the back */
               backHtml: boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, h.after),
               sub: "Command Center · " + (standing ? "stands only if the game ends here · " : "") + src, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
             state.featHit[k] = 1; delete state.featWarn[k]; delete state.featEnded[k];

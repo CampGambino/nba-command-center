@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.221.0 (2026-12-02): NBA Live, bridge v52: every card with its list on the back says the place on the front and no more
+
+The user, 12/2, 10:20 PM, after 0.220.0 shortened the season-best cards: "treat those alert cards similar if they have the list on the back". (The same ruling as 11/22's of the odd-line cards, v32: "the explanation has way too much text … provide list of names or dates on the reverse".)
+
+- **All-time single-game list cards:** "Big Night (LAL) — 58 points: tied for the 4th-most in a game on the NBA's all-time list" (was "… (6 games of 57+)"); a game nearing the list no longer says "(57+, 6 games)"; a Cup or playoff game on its list and inside the countdown to the record no longer names the record's holder and date (they head the list on the back); when there is no list on the back yet, the holder stays. The line under the card is "Command Center · NBA Guide".
+- **Career-feat cards:** "his 19th 15-15-15 game, adding to his NBA record" (was "… (Oscar Old is next with 14)": the board is on the back). Whom he passes or ties stays: that is the news.
+- Left as they are: cards with no list on the back (made-shot runs, the season best passed, rare lines' "no one else has done that"), and what a card's front says he passed or tied.
+
+**Tests:** 1,508 pass (2 updated).
+
 ## 0.220.0 (2026-12-02): round numbers judged by career games; the season-best cards' front shortened (bridge v51)
 
 The user, 12/2, 9:55 PM.

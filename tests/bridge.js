@@ -273,8 +273,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
   if (!t.cards.get("cc-list-cup-40-pts-record")) console.log("DEBUG keys", [...t.cards.keys()].filter((k) => k.includes("list")).join(" "), JSON.stringify(t.ctx.CC_BRIDGE.state.listError));
   const made = t.cards.get("cc-list-40-pts-made"), near = t.cards.get("cc-list-41-pts-near"), cupMade = t.cards.get("cc-list-cup-40-pts-made");
   const cupRec = t.cards.get("cc-list-cup-40-pts-record") || {};
-  ok(made && made.text === "Big Night (LAL) — 58 points: tied for the 4th-most in a game on the NBA's all-time list (6 games of 57+)" && !near
-    && /^Big Night \(LAL\) — 58 points, 2 from the NBA Cup single-game record \(60[^)]*\); (?:tied for )?the \d+(?:st|nd|rd|th)-most on the NBA Cup's list$/.test(cupRec.text || "") && /FROM THE CUP RECORD/.test(cupRec.icon || "") && /single-game list/.test(cupRec.backHtml || "")
+  ok(made && made.text === "Big Night (LAL) — 58 points: tied for the 4th-most in a game on the NBA's all-time list" && made.sub === "Command Center · NBA Guide"   /* v52 */ && !near
+    && /^Big Night \(LAL\) — 58 points, 2 from the NBA Cup single-game record; (?:tied for )?the \d+(?:st|nd|rd|th)-most on the NBA Cup's list$/.test(cupRec.text || "") && /FROM THE CUP RECORD/.test(cupRec.icon || "") && /single-game list/.test(cupRec.backHtml || "")
     && !cupMade && !t.cards.get("cc-list-40-pts-record"),
     "bridge v3/0.63, v40: making the all-time single-game list (with his place); no 'nearing the list' card; on a Cup night a game that is on the Cup's list and inside the countdown to its record is ONE card (the user, 11/27, of Trey Murphy III's 6 steals as \"CUP LIST\" and \"1 FROM THE CUP RECORD\": \"these are the same thing\"): the countdown, with his place on the list and the list on its back; the regular season's record countdown is NBA Live's own", [made && made.text, near && near.text, cupRec.text, cupMade && cupMade.text].join(" | "));
   ok(!has("cc-list-40-fg3m-near") && !has("cc-list-1-fg3m"), "bridge 0.63: no card for nearing a single-game list");
@@ -725,7 +725,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const go = async (games, date = "20261109") => { const r = run({ games, date }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
     const r3 = await go(gm()), f3 = pick(r3, "cc-feat-");
     ok(f3["p30r10a5-f1-fz1"]?.icon === "📊 CAREER FEAT" && f3["p30r10a5-f1-fz1"].text === "Tie Man (AAA) — his 136th 30-10-5 game, passing Other Tie (135) for 4th all-time"
-      && f3["t15-f2-fz1"]?.icon === "🏆 CAREER FEAT · RECORD" && f3["t15-f2-fz1"].text === "Triple Man (AAA) — his 19th 15-15-15 game, adding to his NBA record (Oscar Old is next with 14)"
+      && f3["t15-f2-fz1"]?.icon === "🏆 CAREER FEAT · RECORD" && f3["t15-f2-fz1"].text === "Triple Man (AAA) — his 19th 15-15-15 game, adding to his NBA record"
       && !f3["lowtd-f3-fz1"] && f3["p30r10a5-f4-fz1"]?.icon === "👀 ON THE VERGE" && f3["p30r10a5-f4-fz1"].text === "Verge Guy (AAA) — 3 points from his 157th 30-10-5 game, tying Old Guard for 2nd all-time"
       && /Basketball-Reference through 2026-11-07 plus box scores since/.test(f3["p30r10a5-f1-fz1"].sub),
       "bridge v29 (0.142.0): a qualifying line that moves him on a career board is carded (a count that already holds tonight's game is taken back first); adding to a record he holds is a record card; one stat a step short from the 3rd quarter is \"on the verge\"; a board with a ceiling (single-digit points) waits for the end",
