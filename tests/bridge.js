@@ -30,7 +30,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     { team: "SAS", items: [ item({ espnId: "20", player: "Final Reach", need: 6 }), item({ espnId: "21", player: "Final Miss", need: 30 }) ] },
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
-  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null;
+  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null;
   function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
@@ -38,7 +38,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -682,6 +682,55 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v27: at the final an unreached warning comes down, the cards stay (points on few shots without \"as it stands\")", JSON.stringify(Object.entries(fin).map(([k, c]) => [k, c.icon, c.text])));
     const po = rare(await go(gm({ countsForRecords: false })));
     ok(!Object.keys(po).length, "bridge v27: nothing for a game that counts toward no book", Object.keys(po).join(" "));
+    // v54 (0.224.0; the user, 12/3: "Whole line check if it makes the line rarer. Sometimes only a few stats increase the rarity.")
+    rareData = LR.buildRare({ hist: A.hist, top: A.top, rows: [], before: "2026-10-01", from: A.from, big: A.big, bigFrom: A.bigFrom });
+    for (const [id, f] of Object.entries(A.fromBy || {})) { if (rareData.combos[id]) rareData.combos[id].from = f; else if (id === "few" && rareData.few) rareData.few.from = f; }
+    const wl = rare(await go(gm({ boxscore: { away: [P("a1", "All Four", { pts: 41, reb: 12, ast: 12, tpm: 4, stl: 4, blk: 1, fga: 25 }), P("a2", "Three Does", { pts: 45, reb: 12, ast: 11, tpm: 7, stl: 5, blk: 1, fga: 25 }), P("a3", "Not Rare", { pts: 29, reb: 13, ast: 13, tpm: 3, stl: 4, fga: 20 })], home: [P("h1", "Home Guy", { pts: 10 })] } })));
+    const three = LR.liveRare(rareData, { pts: 41, reb: 12, ast: 12, fg3m: 4, stl: 4, blk: 1, fga: 25 }).hits, noWhole = LR.liveRare({ ...rareData, whole: null }, { pts: 41, reb: 12, ast: 12, fg3m: 4, stl: 4, blk: 1, fga: 25 }).hits;
+    ok(Object.keys(wl).sort().join(" ") === "a1 a2" && wl.a1.icon === "🦄 RARE LINE" && wl.a1.text === "All Four (AAA) — 41 points, 12 rebounds, 12 assists and 4 steals: the 3rd time since 1983-84"
+      && wl.a1.sub === "Command Center · Before: Luka Doncic 11/29/22; Larry Bird 3/15/92 · regular season, box scores since 1983-84"
+      && three.length === 1 && three[0].id === "all" && three[0].keys.join() === "pts,reb,ast,stl" && noWhole.length === 0
+      && wl.a2.icon === "🦄 ONE OF ONE" && /^Three Does \(AAA\) — 12 rebounds, 7 threes and 5 steals: no one else has done that since 1983-84$/.test(wl.a2.text)
+      && LR.WHOLE.min === 4 && LR.wholeRow({ pts: 41, reb: 12, ast: 12, fg3m: 4, stl: 4, blk: 1, name: "x", team: "T", d: "2026-01-01" }).length === 10 && LR.wholeRow({ pts: 41, reb: 12, ast: 12, fg3m: 4, stl: null, blk: 1 }) === null
+      && Array.isArray(rareData.whole.games) && rareData.whole.games.length === A.big.length && rareData.whole.sb === "1983-84",
+      "bridge v54 (0.224.0; the user: \"Whole line check if it makes the line rarer\"): four notable stats that no three of them make rare are carded together at his own numbers (41-12-12 with 4 steals: Luka Dončić and Larry Bird before), with the fewest stats that give the count; a line a three already makes one of one keeps that card; a line done more than four times gets none",
+      JSON.stringify([Object.entries(wl).map(([k, c]) => [k, c.icon, c.text, c.sub]), three.map((h) => [h.id, h.keys, h.n]), noWhole.length]));
+    // v54: a player's own back-to-back (tonight.json `ownRuns`; the user: "Go on the rare live cards")
+    tonightData.ownRuns = [{ id: "b1", name: "No Trips", team: "AAA", k: "nofta", say: "without a free throw attempt", n: 2, chance: ["fga", 10], zero: ["fta", 0], sum: ["fga", 30], when: "the first time since 3/1/22 and 3/3/22" },
+      { id: "b2", name: "Cold Hand", team: "AAA", k: "no3", say: "without a made three", n: 2, chance: ["tpa", 4], zero: ["tpm", 0], sum: ["tpa", 5], when: "the first time in his career (409 games)" },
+      { id: "b2", name: "Cold Hand", team: "AAA", k: "under10", say: "in single digits", n: 3, chance: ["min", 20], zero: ["pts", 9], pts: [6, 3], when: "the first time since 3 straight ending 1/23/15" },
+      { id: "b3", name: "Few Shots", team: "AAA", k: "nofta", say: "without a free throw attempt", n: 2, chance: ["fga", 10], zero: ["fta", 0], sum: ["fga", 12], when: "x" }, { id: "b4", name: "Other Team", team: "CCC", k: "nofta", say: "y", n: 2, chance: ["fga", 10], zero: ["fta", 0], sum: ["fga", 12], when: "x" }];
+    const ownTeam = () => [P("b1", "No Trips", { pts: 13, fga: 18, fgm: 6 }), P("b2", "Cold Hand", { pts: 9, fga: 12, fgm: 4, tpa: 5, ftm: 1, fta: 1 }), P("b3", "Few Shots", { pts: 4, fga: 9, fgm: 2 }), P("b4", "Other Team", { pts: 20, fga: 15 })];
+    const ownOf = (r) => Object.fromEntries([...r.cards].filter(([k]) => k.startsWith("cc-ownrun-")).map(([k, c]) => [k.replace("cc-ownrun-rr1-", ""), c]));
+    const og = (o) => gm({ boxscore: { away: ownTeam(), home: [P("h1", "Home Guy", { pts: 10 })] }, ...o });
+    const oEarly = ownOf(await go(og({ period: 4, clock: "6:00" }))), rLate = await go(og({ period: 4, clock: "3:10" })), oLate = ownOf(rLate), oFin = ownOf(await go(og({ status: "final", clock: "0:00" })));
+    const b1 = rLate.ctx.GAMES[0].boxscore.away.find((p) => p.id === "b1"); b1.fta = 2; b1.ftm = 2; b1.pts = 15; rLate.ctx.runAlertChecks(); await flush();
+    const oUndone = ownOf(rLate);
+    delete tonightData.ownRuns;
+    ok(!Object.keys(oEarly).length && Object.keys(oLate).sort().join(" ") === "b1 b2" && oLate.b1.icon === "🔁 BACK-TO-BACK · AS IT STANDS"
+      && oLate.b1.text === "No Trips (AAA) — back-to-back games without a free throw attempt: the first time since 3/1/22 and 3/3/22, 3:10 left in the 4th" && oLate.b1.sub === "Command Center · 48 shots over the two games · stands only if the game ends here" && oLate.b1.live === true
+      && oFin.b1.icon === "🔁 BACK-TO-BACK" && oFin.b1.text === "No Trips (AAA) — back-to-back games without a free throw attempt: the first time since 3/1/22 and 3/3/22" && oFin.b1.sub === "Command Center · 48 shots over the two games" && oFin.b1.statLine === "0 FTA · 18 FGA"
+      && oFin.b2.text === "Cold Hand (AAA) — back-to-back games without a made three: the first time in his career (409 games)" && oFin.b2.sub === "Command Center · 10 threes tried over the two games · Also: 3 straight games in single digits, the first time since 3 straight ending 1/23/15"
+      && !oFin.b3 && !oFin.b4 && !oUndone.b1 && !!oUndone.b2,
+      "bridge v54 (0.224.0; the user: \"only if its rare\", \"Go on the rare live cards\"): a player on the build's list whose line tonight has the chance and the zero is carded as it stands inside the last five minutes and at the final, the run and the time before on the front, the count in the small print, one card a player; not before the last five minutes, not short of the chance (9 shots), not another team's player; a free throw attempt takes the card away",
+      JSON.stringify([Object.keys(oEarly), Object.entries(oLate).map(([k, c]) => [k, c.icon, c.text, c.sub]), Object.entries(oFin).map(([k, c]) => [k, c.icon, c.text, c.sub, c.statLine]), Object.keys(oUndone)]));
+    // v54: NBA Live's own "only player(s) ever" lines, corrected from the box scores (combobook.json)
+    comboData = { v: 1, from: "1973-74", lines: { "pts45-reb9-ast6-stl5-blk1": { also: [["Luka Doncic", "2026"], ["Cade Cunningham", "2025"], ["Stephen Curry", "2025"]] }, "pts25-reb13-ast7-stl4-blk3": { also: [["Josh Smith", "2012"], ["LeBron James", "2008"]], more: 5 },
+      "pts50-reb6-ast6-stl2-blk3": { also: [["Giannis Antetokounmpo", "2024"], ["Luka Doncic", "2025"]] } } };
+    const book = () => ({ c1: { holder: "Amar'e Stoudemire (2008)", req: { pts: 45, reb: 9, ast: 6, stl: 5, blk: 1 }, _bookPrev: { holder: "Amar'e Stoudemire (2008)" } }, c2: { holder: "Chris Webber (1995) / Hakeem Olajuwon (1990)", req: { pts: 25, reb: 13, ast: 7, stl: 4, blk: 3 } },
+      c3: { holder: "Luka Dončić (2023)", req: { pts: 50, reb: 6, ast: 6, stl: 2, blk: 3 } }, c4: { holder: "Kobe Bryant (2006)", req: { pts: 71, stl: 1 } }, c5: { holder: "Jamal Murray (2021)", need: () => false }, c6: { holder: "Someone (2020)", req: { pts: 45, reb: 9, ast: 6, stl: 5, blk: 1, min: 30 } } });
+    let seenByLive = null;
+    const rB = run({ games: gm(), extra: { NBA_COMBO_RECORDS: book() } }); await flush();
+    const orig0 = rB.ctx.runAlertChecks; rB.ctx.runAlertChecks(); await flush(); rB.ctx.runAlertChecks(); await flush();
+    const N = rB.ctx.NBA_COMBO_RECORDS; seenByLive = N.c1.holder;
+    const rNo = run({ games: gm(), extra: {} }); await flush(); rNo.ctx.runAlertChecks(); await flush();   // an NBA Live without the list: nothing breaks
+    comboData = null;
+    ok(N.c1.holder === "Amar'e Stoudemire (2008) / Luka Doncic (2026) / Cade Cunningham (2025) / Stephen Curry (2025)" && N.c1._bookPrev.holder === N.c1.holder
+      && N.c2.holder === "Chris Webber (1995) / Hakeem Olajuwon (1990) / Josh Smith (2012) / LeBron James (2008) / 5 more since 1973-74"
+      && N.c3.holder === "Luka Dončić (2023) / Giannis Antetokounmpo (2024)" && N.c4.holder === "Kobe Bryant (2006)" && N.c5.holder === "Jamal Murray (2021)" && N.c6.holder === "Someone (2020)"
+      && rB.ctx.CC_BRIDGE.state.comboFixed === 4 && !rB.ctx.CC_BRIDGE.state.comboError && !rNo.ctx.CC_BRIDGE.state.comboError && typeof orig0 === "function" && seenByLive.includes("Luka Doncic"),
+      "bridge v54 (0.224.0; the user: \"Makes sense to correct Wikipedia if we have more accurate data\"): before NBA Live's own check runs, each of its \"only player\" lines the box scores know more of gets those players added to its holders, once however many times it runs (also in the copy NBA Live keeps for earlier games); a name already there in another spelling is not added again, the names past four are counted, and a line this file has nothing on, one with a condition of its own or one with a stat it doesn't know is left as it is",
+      JSON.stringify([N.c1.holder, N.c1._bookPrev.holder, N.c2.holder, N.c3.holder, N.c4.holder, N.c6.holder, rB.ctx.CC_BRIDGE.state.comboFixed, rB.ctx.CC_BRIDGE.state.comboError]));
     rareData = null; rareRulesText = null;
   }
   {

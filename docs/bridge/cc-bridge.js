@@ -160,6 +160,10 @@
  *       greyed if undone. "👀 ON THE VERGE" while live when a small step would get there (5 points, 2 rebounds or
  *       assists, 1 three, steal or block); the card replaces it, and it is taken down if the game ends first. The counts
  *       are linerare.json, the rules lib/situations/linerare.js (read as text). Not in the playoffs.
+ *       (v54, the user, 12/3: "Whole line check if it makes the line rarer": four or more notable stats are also counted
+ *       together at his own numbers, and lead the card when that is rarer than any three. Also v54: a player's own
+ *       back-to-back, 🔁, from tonight.json `ownRuns`; and NBA Live's own "only player" lines get the players the box
+ *       scores add, from combobook.json. See each function.)
  *     - (v26, 0.123; on the user's go, 11/19) the odd-line card's last words say what its count rests on, per kind of
  *       line: "ESPN and pbpstats box scores, under 1% of games not on file", or, for the six lines that need a turnover
  *       or a foul, "ESPN box scores, about 3% of games not on file" as before. Nothing else about the card changes.
@@ -205,7 +209,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 53;
+  var VERSION = 54;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -772,6 +776,30 @@ const STEP = { pts: 5, reb: 2, ast: 2, fg3m: 1, stl: 1, blk: 1 };   // how close
 // because of the 1 block, which no one would say. Below these it is left out (set to 0) before anything is counted.
 const NOTABLE = { pts: 20, reb: 10, ast: 10, fg3m: 5, stl: 4, blk: 4 };
 function notable(keys, l) { const t = Object.assign({}, l); for (const k of keys) if ((Number(t[k]) || 0) < (NOTABLE[k] || 0)) t[k] = 0; return t; }
+// 0.224.0 (the user, 12/3, of Luka Dončić's 45 points, 12 rebounds, 11 assists and 5 steals, carded as "11 assists, 7 threes
+// and 5 steals": "Whole line check if it makes the line rarer. Sometimes only a few stats increase the rarity."). The
+// combinations above are three stats at a time. WHOLE: when four or more of his stats are notable, the same count is taken
+// over all of them at his own numbers, from a list of every line with WHOLE.min notable stats (594 since 1973-74). It is
+// said only when that count is lower than every three's, and with the fewest stats that give it.
+const WHOLE = { id: "all", min: 4 };
+const WCOL = { pts: 0, reb: 1, ast: 2, fg3m: 3, stl: 4, blk: 5 };
+/** A line as a row of the whole-line list, or null when fewer than WHOLE.min of its stats are notable. -1: not on file. */
+function wholeRow(r) {
+  const v = ORDER.map((k) => (r[k] == null ? -1 : Math.floor(Number(r[k]) || 0)));
+  return ORDER.filter((k, i) => v[i] >= NOTABLE[k]).length >= WHOLE.min ? [...v, r.name, r.team, r.d, r.gid || null] : null;
+}
+function subsets(keys, min) {
+  const out = [];
+  for (let m = 1; m < 1 << keys.length; m++) { const sub = keys.filter((_, i) => m & (1 << i)); if (sub.length >= min) out.push(sub); }
+  return out.sort((a, b) => a.length - b.length || a.map((k) => ORDER.indexOf(k)).join("").localeCompare(b.map((k) => ORDER.indexOf(k)).join("")));
+}
+/** Games before tonight at least his line in every stat of `keys` (steals and blocks: from their first whole season). */
+function wholeCount(data, keys, l, exclude) {
+  const W = data && data.whole;
+  if (!W || !Array.isArray(W.games)) return null;
+  const late = keys.includes("stl") || keys.includes("blk"), start = late && W.sb ? `${String(W.sb).slice(0, 4)}-08-01` : "";
+  return W.games.filter((g) => String(g[8]) >= start && keys.every((k) => g[WCOL[k]] >= (Number(l[k]) || 0)) && !(exclude && g[9] && String(g[9]) === String(exclude)));
+}
 
 // ---------- build side ----------
 /** Histogram of lines: Map key "x,y,z" -> count, capped. */
@@ -781,8 +809,10 @@ function cell(r, c) { return c.keys.map((k, i) => Math.min(c.caps[i], Math.max(0
  * ({ pts, reb, ast, fg3m, stl, blk, fga }), top: { pra: [[x,y,z,name,team,date],…], … } (the archive's games whose own
  * count is small), season: the same for this season's rows (name, team, date, gid on each). -> the published object.
  */
-function buildRare({ hist, top, rows, from = "1993-94", before = null }) {
+function buildRare({ hist, top, rows, from = "1993-94", before = null, big = null, bigFrom = null }) {
   const out = { v: 1, from, before, max: RARE_MAX, combos: {}, few: null };
+  // 0.224.0: every line with WHOLE.min notable stats, the archive's and this season's (the whole-line count)
+  if (Array.isArray(big)) out.whole = { from: (bigFrom && bigFrom.base) || from, sb: (bigFrom && bigFrom.sb) || from, games: [...big, ...rows.map(wholeRow).filter(Boolean)] };
   for (const c of COMBOS) {
     const [A, B, C] = c.caps, ix = (x, y, z) => (x * (B + 1) + y) * (C + 1) + z, G = new Int32Array((A + 1) * (B + 1) * (C + 1));
     for (const [x, y, z, n] of hist[c.id] || []) G[ix(x, y, z)] += n;
@@ -894,6 +924,17 @@ function liveRare(data, l, { exclude = null } = {}) {
   const ci = (id) => { const i = COMBOS.findIndex((c) => c.id === id); return i < 0 ? COMBOS.length : i; };
   const H = hits.filter((h) => h.keys.length >= 2).sort((a, b) => a.n - b.n || a.keys.length - b.keys.length || ci(a.id) - ci(b.id))
     .filter((h) => !seen.has(h.line) && seen.add(h.line));
+  // 0.224.0: the whole line, when it is rarer than any three of its stats; with the fewest stats that give that count.
+  const nk = ORDER.filter((k) => (Number(l[k]) || 0) >= NOTABLE[k]);
+  if (nk.length >= WHOLE.min && data.whole) {
+    const full = wholeCount(data, nk, l, exclude), least = H.length ? H[0].n : Infinity;
+    if (full && full.length <= RARE_MAX && full.length < least) {
+      const keys = subsets(nk, WHOLE.min).find((sub) => wholeCount(data, sub, l, exclude).length === full.length);
+      const w = wholeCount(data, keys, l, exclude), late = keys.includes("stl") || keys.includes("blk");
+      H.unshift({ id: WHOLE.id, keys, n: w.length, live: "grow", line: phrase(keys, l), from: late ? data.whole.sb : data.whole.from,
+        before: w.slice().sort((a, b) => String(b[8]).localeCompare(String(a[8]))).map((g) => who(g, 6)) });
+    }
+  }
   // Warnings only while nothing is a hit yet; the closest first.
   const seenW = new Set();
   const W = H.length ? [] : warn.filter((w) => w.keys.length >= 2).sort((a, b) => a.n - b.n || a.more - b.more).filter((w) => { const k = warnText(w); return !seenW.has(k) && seenW.add(k); });
@@ -906,7 +947,7 @@ function warnText(w, from = "1993-94") {
   const more = `${w.more} more ${WORD[w.stat][w.more === 1 ? 0 : 1]}`;
   return `${more} would make it ${w.line}: ${w.n === 0 ? `no one has done that since ${from}` : `done ${w.n === 1 ? "once" : `${w.n} times`} since ${from}`}`;
 }
-    return { RARE_MAX, COMBOS, FEW, STEP, NOTABLE, buildRare, pastCount, fewCount, phrase, liveRare, ordinal, countText, warnText };
+    return { RARE_MAX, COMBOS, FEW, STEP, NOTABLE, WHOLE, wholeRow, wholeCount, buildRare, pastCount, fewCount, phrase, liveRare, ordinal, countText, warnText };
   })();
   var FEAT_RULES = (function () {
 /**
@@ -1121,6 +1162,8 @@ function teamStake(t, g) {
   var rareUrl = url.replace(/watch\.json(\?.*)?$/, "linerare.json");
   // v29: career feat boards and live streaks.
   var featUrl = url.replace(/watch\.json(\?.*)?$/, "featlive.json");
+  // v54: NBA Live's own "only player" lines, with everyone the box scores show has done them
+  var comboUrl = url.replace(/watch\.json(\?.*)?$/, "combobook.json");
   var bestsUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/nba-single-game-bests.json" : url;
 
   function has(name) { try { return typeof window[name] !== "undefined"; } catch (e) { return false; } }
@@ -1175,6 +1218,9 @@ function teamStake(t, g) {
     // v29: career feats and streaks. Optional: without it, no feat or streak cards.
     if (featUrl !== url) fetch(featUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.feat = d && d.v === 1 && d.boards ? d : null; }).catch(function (e) { state.feat = null; state.featError = String(e && e.message || e); });
+    // v54: the corrected "only player" lines. Optional: without it, NBA Live's list is left as it is.
+    if (comboUrl !== url) fetch(comboUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { state.combos = d && d.v === 1 && d.lines && typeof d.lines === "object" ? d : null; }).catch(function (e) { state.combos = null; state.comboError = String(e && e.message || e); });
     // v5: this season's Game Flow facts. Optional.
     if (flowUrl !== url) fetch(flowUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.flow = d && Array.isArray(d.quarters) ? d : null; }).catch(function (e) { state.flowError = String(e && e.message || e); });
@@ -1347,6 +1393,7 @@ function teamStake(t, g) {
       try { arenaChecks(game, sides, box, tag, scr); } catch (e) { state.arenaError = String(e && e.message || e); }
       try { seasonBestChecks(game, sides, box, tag, scr); } catch (e) { state.seasonBestError = String(e && e.message || e); }
       try { madeShotChecks(game, sides, box, tag, scr); } catch (e) { state.madeShotError = String(e && e.message || e); }
+      try { ownRunChecks(game, sides, box, tag, scr); } catch (e) { state.ownRunError = String(e && e.message || e); }
       try { lastTimeChecks(game, sides, box, tag, scr); } catch (e) { state.lastTimeError = String(e && e.message || e); }
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
       try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
@@ -1783,6 +1830,79 @@ function teamStake(t, g) {
     });
   }
 
+  // ---- v54: a player's own back-to-back (tonight.json `ownRuns`; src/anticipate/ownrun.js ownRunWatch) ----
+  // The user, 12/3, of "Jalen Brunson last two games: 18 FGA, 0 FTA; 30 FGA, 0 FTA. His first time having 0 free throw
+  // attempts in consecutive games since March 2022", asked whether it should be a card: "not sure. only if its rare";
+  // shown the bar that fired 7 times in 37 mornings: "Go on the rare live cards". The build lists the well-known players
+  // whose last game had the chance and the zero (10 shots and no free throw attempt, 4 threes tried and none made, 20
+  // minutes and no assist, no rebound, or single-digit points), who do it in a tenth of their chances or fewer, and for
+  // whom one more would be the first such run of their career or in three years. A zero can be undone, so the card is
+  // "as it stands" inside the last five minutes of the 4th (any time in overtime), goes if it is undone, and stays at
+  // the final. One card a player. The front says the run and the time before; the count is in the small print.
+  var OWN_LABEL = { fga: "FGA", fta: "FTA", tpa: "3PA", tpm: "3PM", min: "MIN", ast: "AST", reb: "REB", pts: "PTS" };
+  function ownRunChecks(game, sides, box, tag, scr) {
+    var T = state.tonight, A = T && T.ownRuns;
+    if (!A || !A.length || (state.data && T.today !== state.data.today)) return;
+    if (game.status !== "live" && game.status !== "final") return;
+    var post = false;
+    try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
+    if (post || game.countsForRecords === false) return;                // his career is regular-season games
+    var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
+    var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
+    var clock = String(game.clock || "").trim(), when = per >= 5 ? (per === 5 ? "overtime" : (per - 4) + " overtimes in") : "the 4th";
+    ["away", "home"].forEach(function (side) {
+      var team = side === "away" ? sides.away : sides.home;
+      (box[side] || []).forEach(function (p) {
+        if (!p || p.id == null) return;
+        var mine = A.filter(function (r) { return String(r.id) === String(p.id) && r.team === team && r.chance && r.zero; });
+        if (!mine.length) return;
+        var key = "cc-ownrun-" + game.id + "-" + p.id, v = function (f) { return Number(p[f]) || 0; };
+        var hits = closing ? mine.filter(function (r) { return v(r.chance[0]) >= r.chance[1] && v(r.zero[0]) <= r.zero[1]; }) : [];
+        if (!hits.length) { if (state.keys[key]) dropCard(key); return; }
+        var r = hits[0], span = function (o) { return o.n === 2 ? "back-to-back games" : o.n + " straight games"; };
+        var detail = r.sum ? (Number(r.sum[1]) + v(r.sum[0])) + (r.sum[0] === "fga" ? " shots" : r.sum[0] === "tpa" ? " threes tried" : " minutes") + " over the " + (r.n === 2 ? "two" : r.n) + " games"
+          : (r.pts || []).concat([v("pts")]).join(" and ") + " points";
+        var also = hits.slice(1).map(function (o) { return span(o) + " " + o.say + ", " + o.when; });
+        fire(key, { type: "streak", icon: "🔁 " + (r.n === 2 ? "BACK-TO-BACK" : r.n + " STRAIGHT GAMES") + (live ? " · AS IT STANDS" : ""),
+          text: (p.name || ("#" + p.id)) + " (" + team + ") — " + span(r) + " " + r.say + ": " + r.when + (live && clock ? ", " + clock + " left in " + when : ""),
+          statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v(r.zero[0]), OWN_LABEL[r.zero[0]] || r.zero[0]], [Math.round(v(r.chance[0])), OWN_LABEL[r.chance[0]] || r.chance[0]]]) : "",
+          sub: "Command Center · " + detail + (also.length ? " · Also: " + also.join("; ") : "") + (live ? " · stands only if the game ends here" : ""),
+          live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+      });
+    });
+  }
+
+  // ---- v54: NBA Live's own "only player(s) ever" lines, corrected from the box scores (combobook.json) ----
+  // The user, 12/2, of "🏛️ HISTORIC LINE … previously only Amar'e Stoudemire (2008)" beside a search showing four others:
+  // "why was amare noted as only"; 12/3: "Makes sense to correct Wikipedia if we have more accurate data". NBA Live's
+  // list of these lines is Wikipedia's, and 41 of its 121 have someone else in the box scores since 1973-74. The build
+  // names them (src/records/combobook.js); this adds them to each line's holders before NBA Live's own check runs, so
+  // its card names them and says "does it again" of a player who has. Nothing is taken away, a name already there is not
+  // added twice, and a line this file doesn't know is left as it is. NBA Live rebuilds its list now and then: this runs
+  // every cycle and changes nothing once the names are in.
+  var COMBO_KEYS = ["pts", "reb", "ast", "stl", "blk", "tpm"];
+  function comboSig(req) { return COMBO_KEYS.filter(function (k) { return req[k] != null; }).map(function (k) { return k + req[k]; }).join("-"); }
+  function comboPlain(s) { var t = String(s || ""); try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* an old browser: as it is */ } return t.toLowerCase(); }
+  function applyComboBook() {
+    var B = state.combos, n = 0;
+    if (!B || !B.lines || typeof NBA_COMBO_RECORDS === "undefined" || !NBA_COMBO_RECORDS) return 0;
+    Object.keys(NBA_COMBO_RECORDS).forEach(function (id) {
+      var e = NBA_COMBO_RECORDS[id];
+      if (!e || !e.req || typeof e.req !== "object" || Object.keys(e.req).some(function (k) { return COMBO_KEYS.indexOf(k) < 0; })) return;
+      var c = B.lines[comboSig(e.req)];
+      if (!c || !Array.isArray(c.also)) return;
+      [e, e._bookPrev].forEach(function (x) {
+        if (!x || typeof x.holder !== "string" || !x.holder) return;
+        var have = comboPlain(x.holder);
+        var add = c.also.filter(function (a) { return a && a[0] && have.indexOf(comboPlain(a[0])) < 0; }).map(function (a) { return a[0] + " (" + a[1] + ")"; });
+        var more = c.more > 0 && have.indexOf("more since") < 0 ? [c.more + " more since " + (B.from || "1973-74")] : [];
+        if (add.length || more.length) { x.holder = x.holder + " / " + add.concat(more).join(" / "); n++; }
+      });
+    });
+    if (n) state.comboFixed = (state.comboFixed || 0) + n;
+    return n;
+  }
+
   // ---- v21: "the first since…" (tonight.json `lasttime`, by team) ----
   // Three guides print "the last time" a player of theirs, or one against them, reached a number (Boston, Washington,
   // Golden State), and a few more print every triple-double. The build counts those forward and sends the ones not
@@ -2187,10 +2307,10 @@ function teamStake(t, g) {
           var h = hits[0], standing = live && h.live === "late";
           var also = hits.slice(1, 3).map(function (o) { return o.line + " (" + (o.n === 0 ? "no one else" : R.ordinal(o.n + 1)) + ")"; });
           fire(key, { type: "streak", icon: (h.n === 0 ? "🦄 ONE OF ONE" : "🦄 RARE LINE") + (standing ? " · AS IT STANDS" : ""),
-            text: p.name + " (" + team + ") — " + h.line + ": " + R.countText(h.n, fromOf(h.id)) + (standing && clock ? ", " + clock + " left in " + when : ""),
+            text: p.name + " (" + team + ") — " + h.line + ": " + R.countText(h.n, h.from || fromOf(h.id)) + (standing && clock ? ", " + clock + " left in " + when : ""),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(h.keys.map(function (k) { return [l[k], RARE_LABEL[k] || k]; })) : "",
             sub: "Command Center · " + (h.before.length ? "Before: " + h.before.join("; ") + " · " : "") + (also.length ? "Also: " + also.join("; ") + " · " : "")
-              + (standing ? "stands only if the game ends here · " : "") + "regular season, box scores since " + fromOf(h.id),
+              + (standing ? "stands only if the game ends here · " : "") + "regular season, box scores since " + (h.from || fromOf(h.id)),
             live: live, gameId: game.id, gameTag: tag, gameScore: scr });
           state.rareHit[key] = 1; delete state.rareWarn[key]; delete state.rareEnded[key];
           return;
@@ -2882,6 +3002,7 @@ function teamStake(t, g) {
     var original = runAlertChecks;
     // Wrap NBA Live's check cycle: its own checks first, ours after, and ours can't break it.
     runAlertChecks = function () {
+      try { applyComboBook(); } catch (e) { state.comboError = String(e && e.message || e); }   // v54: before NBA Live's own check reads its list
       var r = original.apply(this, arguments);
       try { checks(); } catch (e) { state.error = "bridge: " + e.message; status(); if (window.console) console.warn("[cc-bridge]", e); }
       return r;

@@ -2148,6 +2148,34 @@ await bridgeChecks(ok, root);
       && AGE_COMBO.others === 2 && AGE_COMBO.young === 22 && AGE_COMBO.old === 35,
       "0.222.0 (the user, 12/3, of ESPN's \"No other teenager in NBA history has one\": \"find interesting tidbits like this without actually finding this exact parameters\"): a teenager's line is stepped down to round levels and every pair and three of its stats is counted among teenagers since the stats were kept; three other teenagers have each pair, none the three together, so the three are said with his own count; a game before steals were kept isn't counted, a 20-year-old's isn't a teenager's, a 40-year-old's fifth such game is his habit, and a 27-year-old is in no group",
       JSON.stringify(al.map((l) => [l.text, l.score])));
+    // 0.224.0: the same back-to-back, a game before it happens, for NBA Live (the stricter bar: a 0.6 name, never or 3 years)
+    const { ownRunWatch, OWN_CARD } = await import("../src/anticipate/ownrun.js");
+    const one = (o) => [g("2026-11-20"), g("2026-11-29"), g("2026-12-01", o)];
+    const pgW = { s1: one({ fga: 30, fta: 0, pts: 27 }), s2: one({ fga: 20, fta: 0 }), s3: one({ fga: 30, fta: 0 }), s4: one({ fga: 14, fta: 0 }), s6: one({ fga: 14, fta: 0 }), s7: one({ fga: 9, fta: 0 }), s8: one({ fga: 22, fta: 0 }), s9: one({ fga: 22, fta: 4, pts: 8 }) };
+    career.players.s8 = [...careerOf([]).slice(0, 50), ...[0, 1].map((i) => row(day(2024, 150 + i), { fta: 0, ftm: 0 })), ...careerOf([]).slice(0, 8).map((r, i) => [day(2025, i), ...r.slice(1)])];
+    career.players.s9 = careerOf([]);
+    const ow = ownRunWatch({ pg: pgW, career, names: { ...namesO, s8: "Two Years", s9: "Low Night" }, stars: { ...starsO, "Two Years": 0.9, "Low Night": 0.7 }, today: "2026-12-02" }), byW = Object.fromEntries(ow.map((w) => [w.name + "|" + w.k, w]));
+    ok(Object.keys(byW).sort().join() === "Low Night|under10,Star One|nofta,Star Two|nofta"
+      && JSON.stringify(byW["Star One|nofta"]) === JSON.stringify({ id: "s1", name: "Star One", team: "AAA", k: "nofta", say: "without a free throw attempt", n: 2, chance: ["fga", 10], zero: ["fta", 0], sum: ["fga", 30], when: "the first time since 2/28/22 and 3/2/22" })
+      && byW["Star Two|nofta"].when === "the first time in his career (64 games)" && byW["Low Night|under10"].pts.join() === "8" && byW["Low Night|under10"].zero.join() === "pts,9" && OWN_CARD.star === 0.6 && OWN_CARD.years === 3,
+      "0.224.0 (the user, 12/3: \"only if its rare\", \"Go on the rare live cards\"): the watch for NBA Live is a 0.6 name whose last game had the chance and the zero and for whom one more is his first such run ever or in three years, with what the bridge needs to judge tonight's line; a reserve, a player who does it often, one who did it within the year or two years ago, and one whose last game lacked the chance are not on it",
+      JSON.stringify(ow));
+    // 0.224.0: NBA Live's "only player(s) ever" lines against the box scores
+    const CB = await import("../src/records/combobook.js");
+    const listC = [[{ pts: 45, reb: 9, ast: 6, stl: 5, blk: 1 }, "Amar'e Stoudemire (2008)"], [{ reb: 22, ast: 11, stl: 2 }, "Fat Lever (1990)"], [{ pts: 50, reb: 6, ast: 6, stl: 2, blk: 3 }, "Luka Dončić (2023)"], [{ pts: 21, reb: 21, ast: 11, stl: 1 }, "Domantas Sabonis (2024)"], [{ pts: 60, min: 30 }, "Someone (2020)"], [{ ast: 13, tpm: 10 }, "James Harden (2019)"]];
+    const pastC = { "pts45-reb9-ast6-stl5-blk1": [["Amar'e Stoudemire", "2008-11-05"], ["Stephen Curry", "2025-04-01"], ["Cade Cunningham", "2025-11-10"]], "reb22-ast11-stl2": [["Lafayette Lever", "1990-04-20"], ["Domantas Sabonis", "2024-01-03"], ["Nikola Jokic", "2024-12-30"]],
+      "pts50-reb6-ast6-stl2-blk3": [["Luka Doncic", "2023-12-25"], ["Giannis Antetokounmpo", "2024-11-13"]],
+      "pts21-reb21-ast11-stl1": [["Domantas Sabonis", "2024-01-03"], ["Nikola Jokic", "2024-02-02"], ["A One", "2024-03-01"], ["B Two", "2024-03-02"], ["C Three", "2024-03-03"], ["D Four", "2024-03-04"], ["Nikola Jokic", "2025-01-23"], ["Nikola Jokic", "2025-03-07"]] };
+    const rowsC = [{ name: "Luka Doncic", d: "2026-11-01", pts: 45, reb: 15, ast: 6, stl: 5, blk: 1, fg3m: 8 }, { name: "Near Miss", d: "2026-11-02", pts: 45, reb: 9, ast: 6, stl: 5, blk: 0, fg3m: 0 }, { name: "No Steals Kept", d: "2026-11-03", pts: 45, reb: 9, ast: 6, stl: null, blk: 1, fg3m: 0 }, { name: "Deep Guard", d: "2026-11-04", pts: 30, reb: 2, ast: 13, stl: 0, blk: 0, fg3m: 10 }];
+    const bk = CB.comboBook({ list: listC, past: pastC, rows: rowsC }).lines;
+    ok(Object.keys(bk).sort().join() === "ast13-tpm10,pts21-reb21-ast11-stl1,pts45-reb9-ast6-stl5-blk1,pts50-reb6-ast6-stl2-blk3,reb22-ast11-stl2"
+      && JSON.stringify(bk["pts45-reb9-ast6-stl5-blk1"]) === JSON.stringify({ also: [["Luka Doncic", "2026"], ["Cade Cunningham", "2025"], ["Stephen Curry", "2025"]] })
+      && JSON.stringify(bk["reb22-ast11-stl2"].also) === JSON.stringify([["Nikola Jokic", "2024"], ["Domantas Sabonis", "2024"]]) && JSON.stringify(bk["pts50-reb6-ast6-stl2-blk3"].also) === JSON.stringify([["Giannis Antetokounmpo", "2024"]])
+      && JSON.stringify(bk["pts21-reb21-ast11-stl1"]) === JSON.stringify({ also: [["Nikola Jokic", "2024, 2025"], ["D Four", "2024"], ["C Three", "2024"], ["B Two", "2024"]], more: 1 }) && bk["ast13-tpm10"].also[0][0] === "Deep Guard"
+      && CB.comboSig({ blk: 1, pts: 45 }) === "pts45-blk1" && !CB.comboKnown({ pts: 60, min: 30 }) && CB.COMBO.show === 4
+      && JSON.parse(fs.readFileSync(path.join(root, "src", "data", "live-combos.json"), "utf8")).lines.length === 121 && Object.keys(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "combo-holders-2025-26.json"), "utf8")).combos).length === 121,
+      "0.224.0 (the user, 12/3: \"Makes sense to correct Wikipedia if we have more accurate data\"): for each of NBA Live's \"only player\" lines, the players the box scores show and its list doesn't name, newest first, a player's years together, four named and the rest counted; a holder under another first name (Fat Lever) or spelling (Dončić) is the same man; a game a block short or without its steals on file doesn't count; a line with a condition we don't know is left alone",
+      JSON.stringify(bk));
   }
   {
     // 0.110: the games ESPN's logs lack (Bulls and Pelicans, 2016-17 and 2017-18) come from a file of their own and reach

@@ -72,3 +72,41 @@ export function ownRunLines({ pg, career, names = {}, stars = {}, since }) {
   }
   return out.sort((a, b) => b.score - a.score);
 }
+
+// ---------- 0.224.0: the same, for NBA Live, on the night it would happen ----------
+// The user, 12/3, asked whether these should be NBA Live cards: "not sure. only if its rare"; shown a stricter bar that
+// fired 7 times in 37 mornings (a 0.6 name, and never before or 3 years or more): "Go on the rare live cards". The watch
+// is every such player whose last game had the chance and the zero: one more tonight makes the run, and the card says so
+// while it stands late and at the final (a zero can be undone). OWN_CARD is mine; the user approved its rate.
+export const OWN_CARD = { star: 0.6, years: 3 };
+// the live box score's names for a kind's chance and zero: [field, at least] and [field, at most]
+const LIVE = { nofta: [["fga", 10], ["fta", 0], "fga"], no3: [["tpa", 4], ["tpm", 0], "tpa"], noast: [["min", OWN.min], ["ast", 0], "min"], noreb: [["min", OWN.min], ["reb", 0], "min"], under10: [["min", OWN.min], ["pts", 9], "pts"] };
+const OURS = { fga: "fga", tpa: "fg3a", min: "min", pts: "pts" };
+/**
+ * -> [{ id, name, team, k, say, n (the run's length if tonight adds to it), chance: [field, least], zero: [field, most],
+ *       sum: [field, total so far] | pts: [each game's points], when }]   (prep.json `ownLive`; tonight.json `ownRuns`)
+ */
+export function ownRunWatch({ pg, career, names = {}, stars = {}, today }) {
+  const out = [];
+  for (const [id, season] of Object.entries(pg || {})) {
+    const name = names[id], now = (season || []).filter((g) => g.min > 0);
+    if (!name || !now.length || (stars[name] ?? 0) < OWN_CARD.star) continue;
+    const all = [...careerGames(career, id), ...now];
+    for (const K of OWN_KINDS) {
+      const hit = (g) => K.chance(g) && K.zero(g);
+      let r0 = 0; while (r0 < all.length && hit(all[all.length - 1 - r0])) r0++;
+      if (r0 < OWN.run - 1) continue;
+      const r = r0 + 1, before = all.slice(0, all.length - r0), chances = before.filter(K.chance).slice(-OWN.window);
+      if (chances.length < OWN.games || chances.filter(K.zero).length / chances.length > OWN.share) continue;
+      let prev = null;
+      for (let j = before.length - 1, c = 0; j >= 0; j--) { c = hit(before[j]) ? c + 1 : 0; if (c >= r) { prev = before.slice(j, j + r); break; } }
+      if (prev && years(prev[r - 1].d, today) < OWN_CARD.years) continue;
+      const run = all.slice(all.length - r0), L = LIVE[K.k];
+      out.push({ id, name, team: now[now.length - 1].team, k: K.k, say: K.say, n: r, chance: L[0], zero: L[1],
+        ...(K.k === "under10" ? { pts: run.map((g) => g.pts) } : { sum: [L[2], sum(run, OURS[L[2]])] }),
+        when: prev ? `the first time since ${r === 2 ? `${mdy(prev[0].d)} and ${mdy(prev[1].d)}` : `${r} straight ending ${mdy(prev[r - 1].d)}`}` : `the first time in his career (${all.length + 1} games)` });
+    }
+  }
+  return out;
+}
+

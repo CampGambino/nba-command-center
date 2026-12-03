@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { COMBOS, FEW, RARE_MAX } from "../src/situations/linerare.js";
+import { COMBOS, FEW, RARE_MAX, wholeRow } from "../src/situations/linerare.js";
 import { STAT_FROM, yearTag } from "../src/records/morefeats.js";
 import { CUP_TITLE_DATES } from "../src/situations/results.js";
 import { countedGame } from "./odd-games/counted.mjs";
@@ -75,7 +75,9 @@ for (const c of COMBOS) {
   top.few = lines.filter((r) => r.pts >= FEW.minPts && S[ix(Math.min(P, r.pts), Math.min(F, r.fga))] <= RARE_MAX + 1).map((r) => [Math.min(P, r.pts), Math.min(F, r.fga), r.name, r.team, r.d, r.gid]);
 }
 fromBy.few = yearTag(winOf(["pts", "fgm"]));
-const out = { from: yearTag(FIRST), fromBy, made: new Date().toISOString().slice(0, 10), first, last, games, playerLines: lines.length, cupTitleGamesLeftOut: skipped, notGamesLeftOut: notGames, hist, top };
+// 0.224.0: every line with four or more notable stats, for the whole-line count (linerare.js WHOLE). null (not on file) stays null.
+const big = lines.map((r) => wholeRow(r)).filter(Boolean), bigFrom = { base: yearTag(FIRST), sb: yearTag(winOf(["stl", "blk"])) };
+const out = { from: yearTag(FIRST), fromBy, made: new Date().toISOString().slice(0, 10), first, last, games, playerLines: lines.length, cupTitleGamesLeftOut: skipped, notGamesLeftOut: notGames, hist, top, big, bigFrom };
 const file = new URL("../src/data/line-rarity-archive.json.gz", import.meta.url).pathname;
 fs.writeFileSync(file, zlib.gzipSync(JSON.stringify(out), { level: 9 }));
 console.error(`line rarity archive: ${games} games ${first} → ${last} (${skipped} Cup title games and ${notGames} All-Star games or empty or broken copies left out), ${lines.length} player lines; top games ${Object.entries(top).map(([k, v]) => `${k} ${v.length}`).join(", ")}; ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);

@@ -753,6 +753,8 @@ for (const [tri, games] of Object.entries(perTeam)) {
           if (fs.existsSync(cf)) combo = ageComboLines({ pg, dob: { ...older, ...(dob || {}) }, hist: JSON.parse(zlib.gunzipSync(fs.readFileSync(cf)).toString("utf8")), names: NAMES, stars: prep.stars || {}, since: yday });
           const { ownRunLines } = await import("../src/anticipate/ownrun.js"), careerLogs = (await pastLogs()).career;
           if (careerLogs) own = ownRunLines({ pg, career: careerLogs, names: NAMES, stars: prep.stars || {}, since: yday });
+          // 0.224.0: the players a game away from such a run, for NBA Live's card (the stricter bar the user approved)
+          if (careerLogs) { const { ownRunWatch } = await import("../src/anticipate/ownrun.js"); prep.ownLive = ownRunWatch({ pg, career: careerLogs, names: NAMES, stars: prep.stars || {}, today }); }
           console.log(`age groups: ${combo.length} line(s) from last night${combo.length ? `: ${combo.map((l) => l.text.slice(0, 90)).join("; ")}` : ""}; a player's own back-to-back: ${own.length}${own.length ? `: ${own.map((l) => l.text.slice(0, 90)).join("; ")}` : ""}`);
         } catch (e) { console.error(`age-group and own-run lines not made: ${e.message}`); }
         lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...own, ...lastNight].sort((a, b) => b.score - a.score);
@@ -1091,7 +1093,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       for (const [k, m] of Object.entries(H76w?.milestones || {})) { const [stat, n] = k.split("|"); if (m.q && stat !== "td") (mileQ[stat] ??= []).push([+n, m.q[3], m.q[4]]); }
       for (const L of Object.values(mileQ)) L.sort((a, b) => a[0] - b[0]); console.log(`who: ${Object.keys(who).length} players; outside his mold: ${Object.entries(who).filter(([, v]) => v.length > 2).map(([n, v]) => `${n} (${v.slice(2).join(", ")})`).join("; ") || "nobody"}`); }
     catch (e) { console.error(`who table not made: ${e.message}`); }
-    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], who, mileQ }));
+    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], ownLive: prep.ownLive || [], who, mileQ }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
   try {
@@ -1172,7 +1174,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const zlib = await import("node:zlib"), A = JSON.parse(zlib.gunzipSync(fs.readFileSync(af)));
         const before = rows.filter((g) => !g.cupFinal && g.d < today), pgB = playerGames(before), seasonRows = [];
         for (const [id, gs] of Object.entries(pgB)) for (const g of gs) seasonRows.push({ pts: g.pts, reb: g.reb, ast: g.ast, fg3m: g.fg3m, stl: g.stl, blk: g.blk, fga: g.fga, name: NAMES[id] || id, team: g.team, d: g.d, gid: g.gameId });
-        const R = buildRare({ hist: A.hist, top: A.top, rows: seasonRows, before: today, from: A.from || "1993-94" });
+        const R = buildRare({ hist: A.hist, top: A.top, rows: seasonRows, before: today, from: A.from || "1993-94", big: A.big || null, bigFrom: A.bigFrom || null });
         // 0.211.0: each combination's own start (steals and blocks: 1983-84), for NBA Live's card ("since …"; bridge v47)
         for (const [id, f] of Object.entries(A.fromBy || {})) { if (R.combos[id]) R.combos[id].from = f; else if (id === "few" && R.few) R.few.from = f; }
         R.generatedAt = out.generatedAt; R.archive = { first: A.first, last: A.last, games: A.games };
@@ -1180,6 +1182,20 @@ for (const [tri, games] of Object.entries(perTeam)) {
         console.log(`rare combinations, live file: ${seasonRows.length} of this season's lines added to ${A.playerLines} since ${A.first}; named games ${Object.entries(R.combos).map(([k, c]) => `${k} ${c.games.length}`).join(", ")}, few ${R.few.games.length}`);
       }
     } catch (e) { console.error(`rare combinations, live file: ${e.message}`); }
+    // 0.224.0: NBA Live's own "only player(s) ever" lines with everyone the box scores since 1973-74 show has done them
+    // (src/records/combobook.js; the user, 12/3: "Makes sense to correct Wikipedia if we have more accurate data"). Names as
+    // ESPN's box scores spell them, which is how NBA Live looks a player up in a line's holders.
+    try {
+      const { comboBook } = await import("../src/records/combobook.js");
+      const lf = path.join(root, "src", "data", "live-combos.json"), hf = path.join(root, "src", "data", "combo-holders-2025-26.json");
+      if (fs.existsSync(lf) && fs.existsSync(hf)) {
+        const list = JSON.parse(fs.readFileSync(lf, "utf8")).lines, H = JSON.parse(fs.readFileSync(hf, "utf8")), rowsB = [];
+        for (const [id, gs] of Object.entries(playerGames(rows.filter((g) => !g.cupFinal && g.d < today)))) for (const g of gs) rowsB.push({ pts: g.pts, reb: g.reb, ast: g.ast, fg3m: g.fg3m, stl: g.stl, blk: g.blk, name: store.names?.[id] || NAMES[id] || id, d: g.d });
+        const B = comboBook({ list, past: H.combos, rows: rowsB });
+        fs.writeFileSync(path.join(root, "docs", "data", "combobook.json"), JSON.stringify({ v: 1, generatedAt: out.generatedAt, before: today, from: H.from, ...B }));
+        console.log(`NBA Live's "only player" lines: ${Object.keys(B.lines).length} of ${list.length} have someone else in the box scores since ${H.from}`);
+      }
+    } catch (e) { console.error(`NBA Live's "only player" lines: ${e.message}`); }
     // 0.118: tonight's watch lists: who on the slate is a game short of a rare run or repeat, and who tends to produce which line.
     try {
       const { oddWatch } = await import("../src/situations/oddlines.js");
@@ -1549,13 +1565,14 @@ try {
     // longest in a season since 1973-74 (morefeats.js madeRunLines `live`). makeRuns: consecutive makes across games
     // (flowstats.json `shots`, this season's play-by-play: the only seasons on file) that a perfect night could carry into
     // this season's three longest (src/gameflow/makeruns.js).
-    let madeRuns = [], makeRuns = [];
+    let madeRuns = [], makeRuns = [], ownRuns = [];
     try {
       const tn = new Set((watch.games || []).flatMap((g) => [g.homeTri, g.awayTri]));
       madeRuns = (rd("prep.json").madeLive || []).filter((r) => tn.has(r.team));
+      ownRuns = (rd("prep.json").ownLive || []).filter((r) => tn.has(r.team));
       const { makeRunWatch } = await import("../src/gameflow/makeruns.js");
       makeRuns = makeRunWatch(opt("flowstats.json")?.shots, tn);
-      console.log(`made-shot runs for NBA Live: ${madeRuns.map((r) => `${r.name} ${r.k} (${r.n}, ${r.r})`).join(", ") || "no game runs"}; ${makeRuns.map((r) => `${r.name} ${r.n} ${r.kind}`).join(", ") || "no makes in a row"}`);
+      console.log(`made-shot runs for NBA Live: ${madeRuns.map((r) => `${r.name} ${r.k} (${r.n}, ${r.r})`).join(", ") || "no game runs"}; ${makeRuns.map((r) => `${r.name} ${r.n} ${r.kind}`).join(", ") || "no makes in a row"}; a game from his own first back-to-back: ${ownRuns.map((r) => `${r.name} ${r.k}`).join(", ") || "no one"}`);
     } catch (e) { console.error(`made-shot runs for NBA Live not made: ${e.message}`); }
     // 0.216.0: season bests within one game, for NBA Live's card (src/records/seasontotals.js seasonBestWatch; bridge v49)
     let seasonBest = [];
@@ -1564,7 +1581,7 @@ try {
       seasonBest = seasonBestWatch(rd("seasontotals.json").rows, { teams: new Set((watch.games || []).flatMap((g) => [g.homeTri, g.awayTri])), stars: rd("prep.json").stars || {} });
       console.log(`season bests within reach tonight (NBA Live): ${seasonBest.map((r) => `${r.name} ${r.need} ${r.label}`).join(", ") || "none"}`);
     } catch (e) { console.error(`season bests for NBA Live not made: ${e.message}`); }
-    fs.writeFileSync(path.join(root, "docs", "data", "tonight.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, games, defense, stars, situations, arenas, lasttime: lastTime?.watch || {}, zeros: args.prep?.zeros || {}, bench, seasonBest, madeRuns, makeRuns }));
+    fs.writeFileSync(path.join(root, "docs", "data", "tonight.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, games, defense, stars, situations, arenas, lasttime: lastTime?.watch || {}, zeros: args.prep?.zeros || {}, bench, seasonBest, madeRuns, makeRuns, ownRuns }));
     // The briefing (0.66): one ranking over every candidate line, with what was already shown on earlier days.
     try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");

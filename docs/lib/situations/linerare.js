@@ -49,6 +49,30 @@ export const STEP = { pts: 5, reb: 2, ast: 2, fg3m: 1, stl: 1, blk: 1 };   // ho
 // because of the 1 block, which no one would say. Below these it is left out (set to 0) before anything is counted.
 export const NOTABLE = { pts: 20, reb: 10, ast: 10, fg3m: 5, stl: 4, blk: 4 };
 function notable(keys, l) { const t = Object.assign({}, l); for (const k of keys) if ((Number(t[k]) || 0) < (NOTABLE[k] || 0)) t[k] = 0; return t; }
+// 0.224.0 (the user, 12/3, of Luka Dončić's 45 points, 12 rebounds, 11 assists and 5 steals, carded as "11 assists, 7 threes
+// and 5 steals": "Whole line check if it makes the line rarer. Sometimes only a few stats increase the rarity."). The
+// combinations above are three stats at a time. WHOLE: when four or more of his stats are notable, the same count is taken
+// over all of them at his own numbers, from a list of every line with WHOLE.min notable stats (594 since 1973-74). It is
+// said only when that count is lower than every three's, and with the fewest stats that give it.
+export const WHOLE = { id: "all", min: 4 };
+const WCOL = { pts: 0, reb: 1, ast: 2, fg3m: 3, stl: 4, blk: 5 };
+/** A line as a row of the whole-line list, or null when fewer than WHOLE.min of its stats are notable. -1: not on file. */
+export function wholeRow(r) {
+  const v = ORDER.map((k) => (r[k] == null ? -1 : Math.floor(Number(r[k]) || 0)));
+  return ORDER.filter((k, i) => v[i] >= NOTABLE[k]).length >= WHOLE.min ? [...v, r.name, r.team, r.d, r.gid || null] : null;
+}
+function subsets(keys, min) {
+  const out = [];
+  for (let m = 1; m < 1 << keys.length; m++) { const sub = keys.filter((_, i) => m & (1 << i)); if (sub.length >= min) out.push(sub); }
+  return out.sort((a, b) => a.length - b.length || a.map((k) => ORDER.indexOf(k)).join("").localeCompare(b.map((k) => ORDER.indexOf(k)).join("")));
+}
+/** Games before tonight at least his line in every stat of `keys` (steals and blocks: from their first whole season). */
+export function wholeCount(data, keys, l, exclude) {
+  const W = data && data.whole;
+  if (!W || !Array.isArray(W.games)) return null;
+  const late = keys.includes("stl") || keys.includes("blk"), start = late && W.sb ? `${String(W.sb).slice(0, 4)}-08-01` : "";
+  return W.games.filter((g) => String(g[8]) >= start && keys.every((k) => g[WCOL[k]] >= (Number(l[k]) || 0)) && !(exclude && g[9] && String(g[9]) === String(exclude)));
+}
 
 // ---------- build side ----------
 /** Histogram of lines: Map key "x,y,z" -> count, capped. */
@@ -58,8 +82,10 @@ function cell(r, c) { return c.keys.map((k, i) => Math.min(c.caps[i], Math.max(0
  * ({ pts, reb, ast, fg3m, stl, blk, fga }), top: { pra: [[x,y,z,name,team,date],…], … } (the archive's games whose own
  * count is small), season: the same for this season's rows (name, team, date, gid on each). -> the published object.
  */
-export function buildRare({ hist, top, rows, from = "1993-94", before = null }) {
+export function buildRare({ hist, top, rows, from = "1993-94", before = null, big = null, bigFrom = null }) {
   const out = { v: 1, from, before, max: RARE_MAX, combos: {}, few: null };
+  // 0.224.0: every line with WHOLE.min notable stats, the archive's and this season's (the whole-line count)
+  if (Array.isArray(big)) out.whole = { from: (bigFrom && bigFrom.base) || from, sb: (bigFrom && bigFrom.sb) || from, games: [...big, ...rows.map(wholeRow).filter(Boolean)] };
   for (const c of COMBOS) {
     const [A, B, C] = c.caps, ix = (x, y, z) => (x * (B + 1) + y) * (C + 1) + z, G = new Int32Array((A + 1) * (B + 1) * (C + 1));
     for (const [x, y, z, n] of hist[c.id] || []) G[ix(x, y, z)] += n;
@@ -171,6 +197,17 @@ export function liveRare(data, l, { exclude = null } = {}) {
   const ci = (id) => { const i = COMBOS.findIndex((c) => c.id === id); return i < 0 ? COMBOS.length : i; };
   const H = hits.filter((h) => h.keys.length >= 2).sort((a, b) => a.n - b.n || a.keys.length - b.keys.length || ci(a.id) - ci(b.id))
     .filter((h) => !seen.has(h.line) && seen.add(h.line));
+  // 0.224.0: the whole line, when it is rarer than any three of its stats; with the fewest stats that give that count.
+  const nk = ORDER.filter((k) => (Number(l[k]) || 0) >= NOTABLE[k]);
+  if (nk.length >= WHOLE.min && data.whole) {
+    const full = wholeCount(data, nk, l, exclude), least = H.length ? H[0].n : Infinity;
+    if (full && full.length <= RARE_MAX && full.length < least) {
+      const keys = subsets(nk, WHOLE.min).find((sub) => wholeCount(data, sub, l, exclude).length === full.length);
+      const w = wholeCount(data, keys, l, exclude), late = keys.includes("stl") || keys.includes("blk");
+      H.unshift({ id: WHOLE.id, keys, n: w.length, live: "grow", line: phrase(keys, l), from: late ? data.whole.sb : data.whole.from,
+        before: w.slice().sort((a, b) => String(b[8]).localeCompare(String(a[8]))).map((g) => who(g, 6)) });
+    }
+  }
   // Warnings only while nothing is a hit yet; the closest first.
   const seenW = new Set();
   const W = H.length ? [] : warn.filter((w) => w.keys.length >= 2).sort((a, b) => a.n - b.n || a.more - b.more).filter((w) => { const k = warnText(w); return !seenW.has(k) && seenW.add(k); });
