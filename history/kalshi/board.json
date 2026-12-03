@@ -53,7 +53,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 3,
-   "markets": 127
+   "markets": 133
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -138,7 +138,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 3,
-   "markets": 159
+   "markets": 161
   },
   "KXNBA2NDTEAMDEF": {
    "title": "NBA All-Defensive 2nd Team",
@@ -163,7 +163,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 3,
-   "markets": 84
+   "markets": 85
   },
   "KXNBADRAFTPICK": {
    "title": "Pro Basketball Draft Pick",
@@ -343,7 +343,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 3,
-   "markets": 159
+   "markets": 161
   },
   "KXNBASJC": {
    "title": "NBA Social Justice Champion",
@@ -378,7 +378,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 3,
-   "markets": 84
+   "markets": 85
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -438,7 +438,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 3,
-   "markets": 127
+   "markets": 133
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -730,29 +730,29 @@
   "KXNBAWEST-27": "San Antonio 36%",
   "KXNBAFINMVP-27": "Victor Wembanyama 23%",
   "KXNBARECORD-27BEST": "San Antonio 38%",
-  "KXNBARECORD-27WORST": "Sacramento 60%",
+  "KXNBARECORD-27WORST": "Sacramento 63%",
   "KXNBACENTRAL-26": "Detroit 79%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 35%",
   "KXNBAROY-27": "Darius Acuff Jr. 40%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAMIMP-27": "Ty Jerome 32%",
   "KXNBAWEST1SEED-26": "San Antonio 50%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 33%",
   "KXNBACUP-26": "San Antonio 31%",
   "KXNBAATLANTIC-26": "Boston 40%",
-  "KXNBAMVP-27": "Victor Wembanyama 61%",
-  "KXNBASIXTH-27": "Jrue Holiday 45%",
+  "KXNBAMVP-27": "Victor Wembanyama 62%",
   "KXNBAEXEC-27": "Zach Kleiman 41%",
+  "KXNBASIXTH-27": "Jrue Holiday 45%",
   "KXNBA-27": "San Antonio 24%",
   "KXNBAEAST1SEED-26": "Philadelphia 28%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBAPACIFIC-26": "Los Angeles L 82%",
   "KXNBACLUTCH-27": "Cooper Flagg 12%",
-  "KXNBACOY-27": "Chris Finch 23%",
-  "KXNBANORTHWEST-26": "Minnesota 49%",
+  "KXNBAPACIFIC-26": "Los Angeles L 82%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBADPOY-27": "Victor Wembanyama 80%",
+  "KXNBANORTHWEST-26": "Minnesota 50%",
+  "KXNBACOY-27": "Chris Finch 21%",
+  "KXNBADPOY-27": "Victor Wembanyama 78%",
   "KXNBAEAST-27": "Boston 20%"
  }
 }
