@@ -1,161 +1,151 @@
 {
- "id": "2026-12-01",
- "date": "2026-12-01",
- "generatedAt": "2026-12-02T13:19:44.241Z",
+ "id": "2026-12-02",
+ "date": "2026-12-02",
+ "generatedAt": "2026-12-03T13:20:50.121Z",
  "searched": [
-  "AP game recaps for all 8 games of 12/1 (via ESPN's game summaries)",
-  "ESPN scoreboard 12/1",
-  "Web search: NBA.com Starting 5, Klay Thompson / Ray Allen, Karl-Anthony Towns double-double streak (only older pages came back)"
+  "AP game recaps for all 11 games (ESPN summary API, article.story)",
+  "ESPN box scores (summary API)",
+  "Web searches: NBA.com Starting 5, Doncic triple-double, SGA 30-point streak, Clippers blown lead, da Silva 7-of-7, Daniss Jenkins (results were mostly from past seasons; nothing from 12/2 beyond AP)"
  ],
- "summary": "Eight games, 15 claims checked: all 15 hold up in our data. Eleven are already covered (ten on the site, one by NBA Live alone); the four misses are two season highs that beat the old mark by under 4 points (Mikal Bridges, Ace Bailey) and two home streaks that ended without a line (Golden State's 9 straight home wins, the Jazz's 11 straight losses at Chase Center).",
+ "summary": "11 games: Doncic's 45-12-11, SGA's 10th straight 30-point game, and Minnesota rallying from 23 down at the half to beat the Clippers led the night. 14 claims: 11 true, 1 wrong (AP had Daniss Jenkins at 22 points; the box score says 24), 2 can't check (franchise records older than our data). 11 found, 3 missed.",
  "items": [
   {
-   "claim": "Pascal Siakam scored a season-high 38 as Indiana won at Cleveland 124-107.",
-   "player": "Pascal Siakam",
-   "team": "IND",
-   "source": "AP recap, Pacers 124-107 Cavaliers",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910068",
+   "claim": "Luka Doncic had 45 points, 12 rebounds and 11 assists (plus 5 steals) for his first triple-double of the season, his 91st career triple-double, his 11th with 40+ points, and his 8th 40-point game this season.",
+   "player": "Luka Doncic",
+   "team": "LAL",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910081",
    "verdict": "true",
    "ours": "found",
-   "note": "Box: 38 on 17-23 FG in 33 min. Previous season high 31; career high 52, so no career-high card. Streaks & outliers: 38 points, season high (previous 31). NBA Live: 40-PT RADAR fires at 35."
+   "note": "Career logs: 90 regular-season triple-doubles through 2025-26 plus this one = 91; 10 with 40+ points before tonight = 11; this season's 40s: 52, 41, 45, 42, 40, 53, 43, 45 = 8; no earlier triple-double this season. Briefing: first Lakers player with 45/12/10 in a game since 1973-74. NBA Live: TRIPLE-DOUBLE and 40-PT GAME cards. Only his second 40/10/10 game with 5 steals (also 12/18/25)."
   },
   {
-   "claim": "Tyrese Haliburton returned from his hamstring strain with 12 points in limited minutes; the Pacers went 4-12 while he was out.",
-   "player": "Tyrese Haliburton",
-   "team": "IND",
-   "source": "AP recap, Pacers 124-107 Cavaliers",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910068",
+   "claim": "Shai Gilgeous-Alexander scored 33 (13 of 13 at the line) in a loss to Brooklyn, his 10th straight game with 30 or more.",
+   "player": "Shai Gilgeous-Alexander",
+   "team": "OKC",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910082",
    "verdict": "true",
    "ours": "found",
-   "note": "Box: 12 points (3-7 FG), 6 assists in 16 min. Briefing: 'returned from a 16-game absence (left hamstring strain) … The Pacers went 4-12 (−5.7 a game) without him.'"
+   "note": "Box scores over the last 10: 31, 40, 37, 34, 40, 38, 32, 31, 31, 33. It is the longest 30-point run of his regular-season career (previous best 9, career logs). Today's prep: 10 straight; an 11th would tie Kevin Durant's Thunder run (2013-14). NBA Live: 30-point streak card (3+)."
   },
   {
-   "claim": "Klay Thompson made seven threes for Miami, giving him 2,972 for his career, one short of tying Ray Allen for third all-time.",
-   "player": "Klay Thompson",
-   "team": "MIA",
-   "source": "AP recap, Heat 105-100 Hawks",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910070",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Career logs: 2,899 threes through 2025-26, plus 73 this season (7 last night) = 2,972. Records: 'Thompson: 2 3-pointers from passing Ray Allen (2,973) for 3rd all-time.' The bridge's all-time-list pass card shows it within 3 threes."
-  },
-  {
-   "claim": "Miami's win ended Atlanta's six-game winning streak and moved the Heat to 13-3 since an 0-4 start.",
-   "team": "MIA",
-   "source": "AP recap, Heat 105-100 Hawks",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910070",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Results: ATL had won 6 straight (now 13-7); MIA LLLL then 13-3 (13-7). Briefing: 'ATL's 6-game winning streak (the NBA's longest active winning streak) ended 12/1'; prep: 'MIA went 0-4 in its first 4 games; 13-3 since.'"
-  },
-  {
-   "claim": "Karl-Anthony Towns posted 23 points and 13 rebounds, his 20th straight double-double to open the season, extending a Knicks record.",
-   "player": "Karl-Anthony Towns",
-   "team": "NYK",
-   "source": "AP recap, Bulls 123-117 Knicks",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910071",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Box: 23-13-7. He has a double-double in all 20 games he has played (NYK has played 21). Briefing: '20 straight double-doubles to open the season: the longest start since 1993-94'; ledger: 24 straight going back to last season. The franchise-record part before 1993-94 is past our data."
-  },
-  {
-   "claim": "Chicago's Jalen Smith tied his career high with 26 points against the Knicks.",
-   "player": "Jalen Smith",
-   "team": "CHI",
-   "source": "AP recap, Bulls 123-117 Knicks",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910071",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Career logs: high of 23 through 2025-26; he scored 26 on 11/22 vs DEN and 26 again last night (6 threes, also matching the 6 from 11/22). Briefing: 'tied his season high with 26 points and 6 threes vs NYK' (it says season high; it is his career high too). NBA Live's ⭐ card skips ties."
-  },
-  {
-   "claim": "The Bulls came back from 17 down to beat New York for their fourth straight win, and are 7-3 since a 1-9 start.",
-   "team": "CHI",
-   "source": "AP recap, Bulls 123-117 Knicks",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910071",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow: NYK's biggest lead lost this season, 17 (4 in the 4th); CHI comeback from 17. Results: CHI 1-9, then 7-3 with 4 straight wins (8-12). Prep: 'CHI went 1-9 in its first 10 games; 7-3 since (11/13 on).'"
-  },
-  {
-   "claim": "Mikal Bridges scored a season-high 22 points for the Knicks.",
-   "player": "Mikal Bridges",
-   "team": "NYK",
-   "source": "AP recap, Bulls 123-117 Knicks",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910071",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Box: 22 on 10-14 FG; previous season high 19 (averaging 9.3). Streaks & outliers lists his 7 assists (season high, previous 5) and his 71.4% shooting, but not the points: 22 beats 19 by 3, under the list's 4-point margin. Career high 45, so no NBA Live card.",
-   "cut": "In Streaks & outliers, list every new season high in points (and the other counting stats) even when it beats the old mark by less than the 4-point margin, or at least for players averaging under 15."
-  },
-  {
-   "claim": "Scottie Barnes scored 39 in Houston two nights after matching his career high of 41 against Denver.",
-   "player": "Scottie Barnes",
-   "team": "TOR",
-   "source": "AP recap, Rockets 119-114 Raptors",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910072",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Box: 39 on 17-32 FG, 9 assists. His 41 on 11/29 tied the 41 he scored on 10/30 (35 was his high before this season). Notes: 'tying the career-high he set earlier this season (Oct. 30 vs. Orlando)'. Last night was his 4th straight 30-point game (31, 34, 41, 39), so NBA Live's 30-point streak card (3+) fires; the team notes call three straight a career best."
-  },
-  {
-   "claim": "The Clippers won on the road for the first time this season, after an 0-10 start away from home, ending a seven-game losing streak.",
+   "claim": "The Clippers led Minnesota 73-50 at the half and lost 124-122 on Bones Hyland's fallaway with 0.6 seconds left, the largest halftime lead the Clippers have ever lost.",
    "team": "LAC",
-   "source": "AP recap, Clippers 104-94 Suns",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910073",
-   "verdict": "true",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910084",
+   "verdict": "can't check",
    "ours": "found",
-   "note": "Results: LAC road games L×10 then W; 7 straight losses before it (5-15 now). Briefing: 'LAC ended a 7-game losing streak (the NBA's longest active losing streak) 12/1'; 'on the road: 1-10'. No line names it the first road win."
+   "note": "Franchise history goes back past our quarter scores (2026-27 only). Our data confirms the 73-50 half and a 24-point peak lead. Game Flow: LAC's lead-lost list (24, 7 in the 4th) and MIN's comeback list (24); bridge 📉 LEAD LOST at the final."
   },
   {
-   "claim": "Devin Booker went 0 for 8 in the first half (0 for 6 from three) and finished 5 for 16.",
-   "player": "Devin Booker",
-   "team": "PHX",
-   "source": "AP recap, Clippers 104-94 Suns",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910073",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter lines: 0-5 FG in the 1st (0-4 3PT), 0-3 in the 2nd (0-2), 3-5 in the 3rd; 5-16 FG, 2-8 3PT for the game. Eight straight misses to open, so NBA Live: 🧊 COLD STREAK (5+ straight misses). The site's split is over his last 10 first halves (33.7%), not this night."
-  },
-  {
-   "claim": "Utah came back from 21 points down to win at Golden State.",
-   "team": "UTA",
-   "source": "AP recap, Jazz 114-110 Warriors",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910075",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow: UTA's biggest comeback (21), GSW's biggest lead lost (21, none in the 4th); one of 12 comebacks from 20+ down in the league this season. Bridge: 📉 LEAD LOST at the final (20+)."
-  },
-  {
-   "claim": "The loss snapped the Warriors' nine-game home winning streak.",
-   "team": "GSW",
-   "source": "AP recap, Jazz 114-110 Warriors",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910075",
+   "claim": "The 73 points Minnesota gave up in that first half were the most it has allowed in any half this season.",
+   "team": "MIN",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910084",
    "verdict": "true",
    "ours": "missed",
-   "note": "GSW home results: L, then 9 straight wins, then last night's L (9-1 at home before it; 11-10 overall). Streaks has the current home run (L1) only; no line says the 9-game run ended. Streak-end lines cover overall streaks (ATL's 6, LAC's 7).",
-   "cut": "A line when a team's home or road winning or losing streak of 5+ ends, as the site already does for overall streaks."
+   "note": "Quarter scores: 36+37 = 73; MIN's next-most allowed in a half is 65 (NYK, 11/19). NBA Live's RED-HOT HALF fires for the Clippers' 73 (66% true shooting) but says nothing about it being Minnesota's worst; no site line or table has a team's halves allowed.",
+   "cut": "A team's season high for points scored or allowed in a half (from hq/aq), as a morning line."
   },
   {
-   "claim": "Utah won at Chase Center for the first time since January 2020, ending an 11-game losing streak there.",
-   "team": "UTA",
-   "source": "AP recap, Jazz 114-110 Warriors",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910075",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Team results: UTA won at GSW 129-96 on 1/22/20, then lost there 11 straight (3/14/21 to 1/3/26). The pre-game briefing carried it from the Warriors' notes ('won the last 11 meetings against the Jazz at Chase Center'), but nothing this morning says it ended.",
-   "cut": "When a series streak from the pre-game lines (overall, home or road vs an opponent) ends, say so the next morning with its length and the last time."
+   "claim": "Daniss Jenkins scored 22, including 17 Detroit points in a row in the 4th quarter, to pull the Pistons past Memphis 97-89.",
+   "player": "Daniss Jenkins",
+   "team": "DET",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910076",
+   "verdict": "wrong",
+   "ours": "found",
+   "note": "Our box score (and ESPN's) has 24 points (6-18 FG, 10-11 FT), not 22. The 4th-quarter part holds: 17 points in the 4th (5-8 FG, 2-3 3PT). We have no play order, so the 17 in a row isn't checkable here. NBA Live: 💥 QUARTER EXPLOSION (15+ in a quarter) and ⚡ TAKING OVER (15+ straight team points)."
   },
   {
-   "claim": "Ace Bailey scored a season-high 26 in Utah's win.",
-   "player": "Ace Bailey",
-   "team": "UTA",
-   "source": "AP recap, Jazz 114-110 Warriors",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910075",
+   "claim": "Tristan da Silva went 7 for 7 from three off the bench (23 points), a Magic record for threes without a miss, as Orlando came back from 17 down at Dallas.",
+   "player": "Tristan da Silva",
+   "team": "ORL",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910079",
+   "verdict": "can't check",
+   "ours": "found",
+   "note": "The franchise record goes back past our player data (2003-04). Our box: 7-7 3PT, 8-9 FG, 23 points. 7 threes is a career high (previous 6, set this season). Streaks & outliers: 7 threes, career high (previous 6); NBA Live: ⭐ CAREER HIGH. Game Flow lists the 7 straight makes. No line or card checks franchise records for threes without a miss."
+  },
+  {
+   "claim": "Bones Hyland scored 32 off the bench with 8 threes, 11 of them in the 4th, and hit the winner against the Clippers.",
+   "player": "Bones Hyland",
+   "team": "MIN",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910084",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 32 points (11 in the 4th), 8-11 3PT. Career logs: previous best 7 threes; 37 points is his career high. Streaks & outliers: 32 points, season high (previous 24); 8 threes, career high (previous 7). NBA Live: ⭐ CAREER HIGH (threes) and 🆚 BEST EVER vs LAC (32; previous 19)."
+  },
+  {
+   "claim": "Clippers rookie Keaton Wagler scored a career-high 29 off the bench in the loss.",
+   "player": "Keaton Wagler",
+   "team": "LAC",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910084",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Previous high 21 (this season). Streaks & outliers: 29 points, career high (previous 21); 4 threes, career high. NBA Live: ⭐ CAREER HIGH (rookie floor 15). Briefing: one of three Clippers with 25+."
+  },
+  {
+   "claim": "Victor Wembanyama (34 and 11) and Dylan Harper (31, 16 of them in the 4th) led San Antonio's second-half rally past Toronto.",
+   "player": "Dylan Harper",
+   "team": "SAS",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910088",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarter lines: Harper 6/9/0/16, Wembanyama 6/4/16/8. Briefing: Spurs teammates with 30+ each (62nd time for the Spurs since 1976-77). NBA Live: ✌️ DUO GOING OFF, 💥 QUARTER EXPLOSION for both, 🆚 BEST EVER vs TOR for each (Wembanyama 27 before, Harper 15). Not stated anywhere: Harper's 31 ties his career high (11/15/26)."
+  },
+  {
+   "claim": "Cooper Flagg had 28 points, 10 assists, 8 rebounds, 5 steals and 2 blocks in Dallas's loss to Orlando.",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910079",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box matches. 5 steals ties his career high (also 10/26 and 11/27). Briefing: no other teenager has had 25-10-5 steals since 1983-84 (his 2nd), and 5+ steals for the 3rd time this season, tied for 2nd-most in the league."
+  },
+  {
+   "claim": "Michael Porter Jr. scored 35 (6 of 12 from three) as last-place Brooklyn won at Oklahoma City, 119-111.",
+   "player": "Michael Porter Jr.",
+   "team": "BKN",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910082",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 35 points, 12-23 FG, 6-12 3PT. Career high is 39. Streaks & outliers: 35 points, season high (previous 28). NBA Live: 📋 40-PT RADAR at 35."
+  },
+  {
+   "claim": "Indiana scored 67 in the first half, its most in a half this season, and had 40 assists on 45 baskets in a 127-119 win at Atlanta.",
+   "team": "IND",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910085",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarter scores 36/31/36/24; 67 beats IND's previous best first half (66 vs DAL, 11/9); 45 FG, 40 assists. Briefing: 40 assists, the Pacers' most this season. NBA Live: 🔥 RED-HOT HALF (67 at 69% true shooting). The 'most in a half this season' part is in no site line (same gap as the Minnesota item)."
+  },
+  {
+   "claim": "Sacramento lost its 5th straight and is 2-19, the league's worst record, while Phoenix has now beaten the Kings 6 straight times.",
+   "team": "SAC",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910083",
    "verdict": "true",
    "ours": "missed",
-   "note": "Box: 26 on 9-15 FG, 3 steals; previous season high 23 (he's in his 2nd season, career high 37 last season). Not in Streaks & outliers: 26 beats 23 by 3, under the 4-point margin. No NBA Live card (not a career high).",
-   "cut": "Same as Bridges: list every new season high in Streaks & outliers, not only those 4+ points above the old mark."
+   "note": "Team files: SAC 2-19 (next-worst MIL 5-18), losing streak 5 (trends teams table). Results since 2016-17: PHX lost to SAC on 4/13/25, then won 10/22/25, 11/26/25, 1/2/26, 3/3/26, 11/18/26 and 12/2/26: six straight. The site lists player-vs-team runs (vsruns: Booker 7 straight wins over SAC) but has no team head-to-head run.",
+   "cut": "Team head-to-head winning streaks (team vs opponent, from nba-results-history plus this season), alongside the player vsruns."
+  },
+  {
+   "claim": "Memphis has lost three straight, matching its longest skid of the season.",
+   "team": "MEM",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910076",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "MEM is 15-8 and has no earlier losing run longer than 3. The trends teams table shows the current L3 but not that it ties the season's longest.",
+   "cut": "Flag a team's current win or loss streak when it ties or sets its longest of the season."
   }
  ]
 }
