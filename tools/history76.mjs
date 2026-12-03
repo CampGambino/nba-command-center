@@ -10,7 +10,7 @@
 //               Streaks page's kinds (src/situations/trends.js STREAKS), in games played, across seasons. alive: the run
 //               reaches his last game and he played in 2024-25 or 2025-26. maybe: a game NBA.com's logs lack falls inside it.
 //   carry       { key: { id: [games, first date] } } every alive run of 5+, to carry into this season
-//   lines       the notable single-game lines (history76.js NOTABLE_LINE), for "the first since": { ids, teams, rows:
+//   lines       the notable single-game lines (history76.js notableLine, GATE), for "the first since": { ids, teams, rows:
 //               [[day, id index, team index, pts, reb, ast, stl, blk, fg3m]] } (day: days from 1976-01-01; -1: not on file)
 //   seasons     { stat: { tot: [[total, id, season, games]], avg: [[per game, id, season, games]] } } the SEASON.keep best
 //               player-seasons (avg: 70% of the season's games)

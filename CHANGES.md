@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.223.0 (2026-12-03): the "first since" gate made even across the stats
+
+The user, 12/3, 1:35 AM, shown the levels at which each stat is about equally rare today: "even".
+
+- **The gate** (history76.js `GATE`, read by `notableLine`): 40 points, 18 rebounds, 13 assists, 5 steals, 5 blocks, 7 threes, each about one game in ten since 2016-17 (11.1, 8.6, 11.1, 9.1, 7.6 and 12.6 per 100 games). It was 35, 18, 14, 6, 6 and 8, mine and uneven: 28.7 per 100 games for points against 2.2 to 8.6 for the rest, so two of every three games past it were there on points. The combinations after it are unchanged (a triple-double; 25 points with 15 rebounds or 12 assists; 15 rebounds with 10 assists), so a 35-39 point game is still asked about with those. 13 assists is now a step of its own. The table was rebuilt (tools/history76.mjs: 33,396 lines to 40,287; nothing else in the file changed but the names it needs; 394 KB).
+- **With the same wait and as many stats, the combination with his points leads** (the user's "resonance over rarity"). The new gate let "12 rebounds, 11 assists and 7 threes" stand in for Luka Dončić's "45 points, 12 rebounds and 11 assists" of 12/2, because the league had waited longer for it. That rule is mine.
+- **Replayed on this season's 42 mornings:** 16 lines before, 20 after. All 16 are the same; the four new ones are Jeremiah Fears's 22 points, 13 assists and 4 blocks (the first Pelicans player), Desmond Bane's 21 points, 7 threes and 5 steals (the first Magic player), Cooper Flagg's 34 points, 5 steals and 4 blocks (the first Mavericks player since at least 1983-84) and Jusuf Nurkić's 13 rebounds and 13 assists (the first Jazz player since Pete Maravich, 3/5/75). No line was lost: no 35-39 point game had made one on its points alone. Games this season past the gate: 160 to 180.
+
+**Tests:** 1,512 pass (the gate's levels; a 5-steal game is asked about and a 37-point game alone is not; the points tie-break, on a fixture checked to fail without it).
+
 ## 0.222.0 (2026-12-03): the zero-minute line waits for the final (bridge v53); three kinds of line the page was missing
 
 The user, 12/2, 11:24 PM and 11:59 PM.

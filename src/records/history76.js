@@ -67,8 +67,14 @@ export function streakClause(hist, key, n, id, names = {}) {
 
 // ---------- 2. the first since ----------
 /** The lines the table keeps (tools/history76.mjs). A question is asked of the table only when every line that answers it is one of these. */
-export const notableLine = (l) => l.pts >= 35 || l.reb >= 18 || l.ast >= 14 || l.stl >= 6 || l.blk >= 6 || l.fg3m >= 8 || tens(l) >= 3 || (l.pts >= 25 && (l.reb >= 15 || l.ast >= 12)) || (l.reb >= 15 && l.ast >= 10);
-const STEPS = { pts: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80], reb: [10, 12, 15, 18, 20, 22, 25, 30], ast: [10, 12, 14, 15, 18, 20, 22, 25], stl: [4, 5, 6, 7, 8, 9, 10], blk: [4, 5, 6, 7, 8, 9, 10, 12], fg3m: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14] };
+// 0.223.0 (the user, 12/2: "how do stats impact change compared to the current formula?"; shown the levels at which each stat
+// is about equally rare today, 12/3: "even"). The first levels (35 points, 18 rebounds, 14 assists, 6 steals, 6 blocks, 8
+// threes) were mine and uneven: since 2016-17 a 35-point game happens 28.7 times per 100 games against 2.2 to 8.6 for the
+// others, so two of every three games past the gate were there on points. GATE is each stat at about one game in ten over
+// 2016-17 to 2025-26 (11.1, 8.6, 11.1, 9.1, 7.6, 12.6 per 100 games). The combinations after it are unchanged.
+export const GATE = { pts: 40, reb: 18, ast: 13, stl: 5, blk: 5, fg3m: 7 };
+export const notableLine = (l) => l.pts >= GATE.pts || l.reb >= GATE.reb || l.ast >= GATE.ast || l.stl >= GATE.stl || l.blk >= GATE.blk || l.fg3m >= GATE.fg3m || tens(l) >= 3 || (l.pts >= 25 && (l.reb >= 15 || l.ast >= 12)) || (l.reb >= 15 && l.ast >= 10);
+const STEPS = { pts: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80], reb: [10, 12, 15, 18, 20, 22, 25, 30], ast: [10, 12, 13, 14, 15, 18, 20, 22, 25], stl: [4, 5, 6, 7, 8, 9, 10], blk: [4, 5, 6, 7, 8, 9, 10, 12], fg3m: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14] };
 const floorStep = (k, v) => { let out = null; for (const s of STEPS[k]) if (v >= s) out = s; return out; };
 const COLS = { pts: 3, reb: 4, ast: 5, stl: 6, blk: 7, fg3m: 8 };
 const dateOf = (day, day0 = DAY0) => new Date(Date.parse(`${day0}T12:00:00Z`) + day * 864e5).toISOString().slice(0, 10);
@@ -114,7 +120,11 @@ export function firstSinceLines({ pg, names = {}, hist, since }) {
       // the longest wait; then the fewest stats; then the longer wait by the other measure; then the stats in the order they are said
       // (the other measure: a wait with a name to say, "since Chris Webber", before one with none)
       const other = (c, g) => { const v = c[g === "gT" ? "gL" : "gT"]; return v === Infinity ? -1 : v; }, pri = (c) => c.sub.map((k) => SAY_ORDER.indexOf(k)).join("");
-      const better = (a, b, g) => !b || a[g] > b[g] || (a[g] === b[g] && (a.sub.length < b.sub.length || (a.sub.length === b.sub.length && (other(a, g) > other(b, g) || (other(a, g) === other(b, g) && pri(a) < pri(b))))));
+      // 0.223.0: with the same wait and as many stats, the combination with his points leads (the user: resonance over rarity).
+      // The even gate let "12 rebounds, 11 assists and 7 threes" stand in for Luka Dončić's "45 points, 12 rebounds and 11
+      // assists" (12/2/26) because the league had waited longer for it.
+      const withPts = (c) => (c.sub.includes("pts") ? 1 : 0);
+      const better = (a, b, g) => !b || a[g] > b[g] || (a[g] === b[g] && (a.sub.length < b.sub.length || (a.sub.length === b.sub.length && (withPts(a) > withPts(b) || (withPts(a) === withPts(b) && (other(a, g) > other(b, g) || (other(a, g) === other(b, g) && pri(a) < pri(b))))))));
       if (cand.gT >= FIRST.teamYears && better(cand, bestTeam, "gT")) bestTeam = cand;
       if (cand.lg && cand.gL >= FIRST.leagueYears && better(cand, bestLeague, "gL")) bestLeague = cand;
     }
