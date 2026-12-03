@@ -1190,7 +1190,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   ok(/Scorer: 30\+ points in 6 straight games/.test(g1) && !/20\+ points/.test(g1) && !/Short/.test(g1), "tonight: only the biggest streak of a family per player; under 5 games left out", g1);
   ok(/BBB: lost 5 straight/.test(g1) && !/CCC: won 3/.test(g2), "tonight: team streaks of 4+ only", g2);
   ok(/Blocker: has led CCC in blocks 9 straight games, every game he's played/.test(g2) && !/rebounds 4 straight/.test(g2), "tonight: team-lead runs of 5+", g2);
-  ok(/Shooter: 2 straight makes from 50% from the field \(49\.0%, 49-100\)/.test(g2) && /Shooter: one miss drops him below 40% on threes/.test(g2) && !/90%/.test(g2), "tonight: qualified shooters one or two shots from a line (not the unqualified FT line)", g2);
+  ok(!/straight makes from 50%/.test(g2) && !/one miss drops him below 40%/.test(g2) && !/90%/.test(g2), "tonight (0.218.0; the user, 12/2: \"disregard those unless it helps them or removes them from 50/40/90 clubs\"): a shooter one or two shots from one percentage line is not said; the 50-40-90 club's lines are", g2);
   ok(st.every((g) => g.lines.length <= 6) && st[0].lines.every((l, i, a) => !i || a[i - 1].score >= l.score), "tonight: at most 6 lines per game, best first");
   const big = Array.from({ length: 23 }, (_, k) => ({ away: "A" + k, home: "B", start: "2026-11-12T00:00Z", lines: Array.from({ length: 6 }, () => ({ text: "x".repeat(150) })) }));
   const pay = discordDigest(big, { date: "Wed, Nov 11" });
@@ -4079,7 +4079,7 @@ await bridgeChecks(ok, root);
   // Miss runs count more for a bigger name; a player who barely shoots needs a longer one.
   {
     const { tonightCandidates: TC, SHOTS } = await import("../src/anticipate/tonight.js");
-    const P = (name, fga) => ({ name, team: "MIA", last: "2026-11-13", gp: 7, fta: 6, fg: 0, fg3: 0, ft: 0, fgMiss: fga, fg3Miss: 0, dryFg: { sec: 2003, fga, from: "2026-10-28", games: 5 }, dryFt: { sec: 0, fga: 0, from: "2026-11-13", games: 1 } });
+    const P = (name, fga) => ({ name, team: "MIA", last: "2026-11-13", gp: 7, fta: 6, fg: 0, fg3: 0, ft: 0, fgMiss: fga, fg3Miss: 0, dryFg: { sec: 3003, fga, from: "2026-10-28", games: 5 }, dryFt: { sec: 0, fga: 0, from: "2026-11-13", games: 1 } });
     const flow = { shots: { players: { a: P("Dru Smith", 8), b: P("Big Name", 8), c: P("Role Player", 12) }, best: { dryFg: [{ sec: 4476, fga: 13, name: "Terance Mann" }] } } };
     const watch = { today: "2026-11-16", teams: [], games: [{ id: "1", homeTri: "MIA", awayTri: "HOU" }] };
     const shots = (stars) => TC({ watch, fouls: flow, prep: stars ? { lines: [], stars } : null }).all.filter((x) => /^shots\|/.test(x.key || ""));
@@ -7175,10 +7175,10 @@ await bridgeChecks(ok, root);
   const before = T.playerGames(rows.filter((g) => g.d < "2026-11-28"));
   const going = N.scorelessLines({ pg: before, names, careers: { ay: { games: 500, pts: 7500 } }, since: "2026-11-25" }).prep[0];
   const ended = N.scorelessLines({ pg, names, careers: { ay: { games: 500, pts: 7500 } }, since: "2026-11-28" }).last[0];
-  ok(going && going.text === "Deandre Ayton has gone 4 straight games without a point: 30 minutes, 0-for-3 from the field since 11/18; he has averaged 14.8 points for his career"
+  ok(!going && N.SCORELESS.minutes === 48   // 0.218.0: 30 minutes over 4 games is under the 48-minute floor ("that's essentially one game for most players")
     && ended && ended.text === "Deandre Ayton scored for the first time since 11/16: 4 points (2-for-2) in 21 minutes vs ZZZ, after 4 straight games without a point (30 minutes); he has averaged 14.8 points for his career"
-    && going.kind === "pstreak" && ended.kind === "unique",
-    "scoreless runs (0.192.0; WizardsMuse, 11/28: \"Deandre Ayton scored for the first time since November 16th tonight\"): a run of 3+ games played without a point, going (tonight's notes) and ended (last night)", JSON.stringify({ going, ended }));
+    && ended.kind === "unique",
+    "scoreless runs (0.192.0; WizardsMuse, 11/28: \"Deandre Ayton scored for the first time since November 16th tonight\"): a run of 3+ games played without a point is said when it ends (last night); a run still going needs 48 minutes on the floor (0.218.0)", JSON.stringify({ going, ended }));
   // team marks: AAA's 29-for-85 on 11/28 is its worst shooting of the season; 98 is its fewest points
   const tm = N.teamMarkLines({ rows, since: "2026-11-28" }), aaa = tm.find((l) => l.team === "AAA");
   ok(aaa && /^The AAA scored 98 vs the ZZZ \(a 98-105 loss\): their fewest this season; the fewest the ZZZ have allowed this season\. /.test(aaa.text) && /They also shot 34\.1% \(29-for-85\): their worst shooting game this season/.test(aaa.text)
@@ -8125,6 +8125,23 @@ await bridgeChecks(ok, root);
         && ED2.POP.pct === 0.65 && ml3 === 0,
         "0.217.0: NBA Live's made-shot lists hold only what is significant: a run of 12+ made field goals whose next game would rank in the ten longest in a season (not a one-game run); makes in a row a perfect night could carry to the season's third-longest (his own run is not his bar; another team's player is not on tonight's list)",
         JSON.stringify({ lv, mw })); }
+    { // 0.218.0 (the user's 12/2 rulings on the lines Claude would cut)
+      const T6 = await import("../src/anticipate/tonight.js"), stars = { "Stephen Curry": 1, "Santi Aldama": 0.3, "LeBron James": 0.95 }, today = "2026-12-02";
+      const cut = (f) => T6.noteCut(f, stars, today);
+      const tr = (list) => T6.tonightCandidates({ watch: { today, teams: [], games: [{ id: "1", homeTri: "AAA", awayTri: "BBB" }] }, trends: { streaks: list }, leaders: { gameKeys: ["team", "id", "stat", "run", "played"], games: [["AAA", "p1", "pts", 12, 20], ["AAA", "p1", "ast", 6, 20], ["AAA", "p2", "reb", 9, 20], ["AAA", "p1", "reb", 3, 20]], names: { p1: "Luka Dončić", p2: "Big Man" } } }).all;
+      const S = (o) => ({ id: "x", name: "Player X", team: "AAA", key: "three", label: "Made a three", ofGames: 20, ...o });
+      const lines = tr([S({ id: "a", name: "Plain Run", length: 17, bar: 50 }), S({ id: "b", name: "Long Run", length: 55, bar: 50 }), S({ id: "c", name: "Own Best", length: 30, bar: 50, ownBest: 21 }), S({ id: "d", name: "Short Own", length: 20, bar: 50, ownBest: 9 }), S({ id: "e", name: "Has Place", length: 40, bar: 50, hist: "; the 7th-longest such run since 1973-74 (longest: Stephen Curry, 268)", histRank: 7 })]);
+      const st = lines.filter((l) => l.kind === "streak").map((l) => l.text), ld = lines.filter((l) => l.kind === "lead").map((l) => l.text);
+      ok(cut({ type: "rank", tag: "33rd in NBA", player: "Tristan da Silva", text: "As of Dec. 1, ranks 33rd in the NBA in three-point field goal percentage." }) === "rank" && cut({ type: "rank", tag: "11th in NBA", player: null, text: "The Magic rank 11th in the NBA in fast break points allowed." }) === "rank"
+        && cut({ type: "rank", tag: "T-6th in NBA", player: null, text: "The Nets are tied for 6th." }) === null && cut({ type: "rank", tag: "14th in NBA", player: "Stephen Curry", text: "Curry ranks 14th in the NBA in three-point percentage." }) === null && cut({ type: "rank", tag: "25th in NBA", player: "Stephen Curry", text: "Curry ranks 25th." }) === "rank"
+        && cut({ type: "rank", tag: "12th in NBA", player: null, text: "The Hornets were 30th in defensive rating to start the year but rank 12th over their last 10 games." }) === null && cut({ type: "other", tag: "Notes", player: "Jeremiah Fears", text: "Fears became the 12th player in the NBA to post a triple-double this season." }) === null
+        && cut({ kind: "next", player: "Santi Aldama", text: "Santi Aldama needs 30 points (2,970) for 3000 career points." }) === "round number" && cut({ kind: "next", player: "LeBron James", text: "LeBron James needs 30 points (42,970) to reach 43,000 career points." }) === null && cut({ kind: "next", player: "Nobody", text: "Nobody needs 12 points (9,988) for 10,000 career points." }) === null
+        && cut({ player: "VJ Edgecombe", firstSeen: "2026-11-21", text: "Edgecombe recorded a season-high 24 points, including three clutch three-pointers in the fourth quarter to defeat Orlando on Nov. 19." }) === "old high" && cut({ player: "OG Anunoby", firstSeen: "2026-11-15", text: "He also made 11 free throws, which tied his career high." }) === "old high"
+        && cut({ player: "A B", firstSeen: "2026-12-02", text: "B scored a career-high 41 points vs. Utah on Dec. 1." }) === null && cut({ player: "A B", firstSeen: "2026-11-01", text: "B's career-high 51 points on Nov. 2 were a franchise record." }) === null
+        && st.length === 3 && st.some((t) => t === "Long Run: made a three in 55 straight games") && st.some((t) => t === "Own Best: made a three in 30 straight games; the longest run of his career (his longest before: 21)") && st.some((t) => /^Has Place: .*7th-longest/.test(t))
+        && ld.length === 2 && ld.includes("Luka Dončić: has led AAA in points 12 straight games, assists 6 straight") && ld.includes("Big Man: has led AAA in rebounds 9 straight games") && T6.SHOTS.dryFgMin === 48,
+        "0.218.0: a notes rank past 10th goes (not a 0.9 name's to 20th, a rank set against an earlier one, or \"the 12th player to\"); a round number coming up needs a big number or a big name; a season or career high from a week ago or undated goes unless the sentence says more; a streak under its bar is said only with a place in history or as his career-long at half the bar; one team-leader line a player",
+        JSON.stringify({ st, ld })); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

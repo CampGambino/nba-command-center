@@ -81,7 +81,7 @@ const topK = (L, K) => L.sort((a, b) => b[0] - a[0]).slice(0, K);
 const teamAt = (gs, d) => { let t = null; for (const x of gs) { if (x[1] > d) break; t = x[2]; } return t; };
 
 // 1. streaks across seasons
-const streaks = {}, carry = {};
+const streaks = {}, carry = {}, own = {};   // own (0.218.0): each current player's longest finished run of a kind, 5 or more
 for (const [key, , test] of STREAKS) {
   if (key === "start") continue;
   const all = [];
@@ -93,6 +93,7 @@ for (const [key, , test] of STREAKS) {
         const maybe = missing.some(([d, t]) => d > from && d < to && teamAt(gs, d) === t);
         all.push([n, id, from, to, alive ? 1 : 0, maybe ? 1 : 0]);
         if (alive) (carry[key] ??= {})[id] = [n, from];
+        else if (live && n > ((own[key] ??= {})[id] || 0)) own[key][id] = n;
       }
       n = 0; from = null;
     };
@@ -179,7 +180,7 @@ const used = new Set([...Object.values(streaks).flat().map((x) => x[1]), ...ids,
   ...STATS.flatMap((k) => [...months[k].tot, ...months[k].avg, ...Object.values(months[k].cal).flatMap((c) => [...c.tot, ...c.avg])]).map((x) => x[1]), ...Object.values(months.team).flatMap((c) => [...c.tot, ...c.avg]).map((x) => x[1]),
   ...Object.values(milestones).flatMap((m) => [...m.young, ...m.fast]).map((x) => x[1])]);
 const out = { from: tag(FIRST), through, games: games.length, source: "NBA.com's game logs 1976-77 to 1992-93 (tools/older-archive.mjs) and ESPN box scores 1993-94 to 2025-26, NBA.com's where ESPN's are missing or don't add up (the archive, tools/odd-games/README.md); tools/history76.mjs",
-  missing, streaks, carry, lines: { day0: DAY0, ids, teams, rows }, seasons, months, teamRuns, milestones, careers, ids: Object.keys(P).sort(), seasonLen: Object.fromEntries(Object.entries(seasonLen).map(([s, n]) => [tag(+s), n])),
+  missing, streaks, carry, own, lines: { day0: DAY0, ids, teams, rows }, seasons, months, teamRuns, milestones, careers, ids: Object.keys(P).sort(), seasonLen: Object.fromEntries(Object.entries(seasonLen).map(([s, n]) => [tag(+s), n])),
   names: Object.fromEntries([...used].filter((id) => NAME[id]).sort().map((id) => [id, NAME[id]])) };
 const file = "src/data/history76-2025-26.json.gz", str = JSON.stringify(out);
 fs.writeFileSync(file, zlib.gzipSync(str, { level: 9 }));

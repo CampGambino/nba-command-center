@@ -53,7 +53,10 @@ const BIG = ["pts50", "pts40", "td", "reb20", "ast15", "pts30", "reb15", "ast10"
  *   prep: a run of 3+ straight games played without a point that is still going (kind "pstreak", for tonight's notes)
  *   last: a run of 3+ that ended last night ("scored for the first time since 11/16")
  */
-export const SCORELESS = { min: 3 };
+// minutes (0.218.0; the user, 12/2: "three or four straight games without a point but it's less than 25 minutes doesn't need to be
+// marked upon … that's essentially one game for most players. find a good line for minutes without a stat"): a run is said
+// from 48 minutes on the floor, one whole game's length and about two nights of a rotation player's. Claude's number.
+export const SCORELESS = { min: 3, minutes: 48 };
 export function scorelessLines({ pg, names = {}, careers = {}, stars = {}, since }) {
   const prep = [], last = [];
   for (const [id, all] of Object.entries(pg || {})) {
@@ -66,7 +69,7 @@ export function scorelessLines({ pg, names = {}, careers = {}, stars = {}, since
     const weight = (n, min) => 2.4 + Math.min(0.6, (n - SCORELESS.min) * 0.15) + Math.min(1.2, Math.max(0, ppg - 4) * 0.1) + 0.6 * prom + Math.min(0.4, min / 75);
     const career = ppg >= 4 && c.games >= 82 ? `; he has averaged ${ppg.toFixed(1)} points for his career` : "";
     const L = games.length - 1, cur = runBack(L);
-    if (cur.n >= SCORELESS.min) {
+    if (cur.n >= SCORELESS.min && sumMin(games.slice(cur.from)) >= SCORELESS.minutes) {
       const run = games.slice(cur.from), m = sumMin(run), fga = run.reduce((a, g) => a + (g.fga || 0), 0), fgm = run.reduce((a, g) => a + (g.fgm || 0), 0);
       const all0 = cur.before == null;
       prep.push({ kind: "pstreak", team: games[L].team, player: name, key: `scoreless|${id}`, zero: { stat: "pts" }, score: r2(weight(cur.n, m)),

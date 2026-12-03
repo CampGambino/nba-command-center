@@ -2,6 +2,27 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.218.0 (2026-12-02): the user's rulings on the lines Claude would cut
+
+The user, 12/2, 7:13 PM, after reading the sheet of 482 lines Claude flagged on the home page (1,023 lines on an 11-game night). Each rule below is theirs; the numbers that carry it out are Claude's unless said. On a rebuild of 12/2 the list is 925 lines.
+
+- **A shooter a make or two from a percentage line** ("Jamal Murray: 1 make from 50% from the field"): no longer said ("disregard those unless it helps them or removes them from 50/40/90 clubs"). The 50-40-90 club's own lines stay. 19 lines tonight.
+- **Team-leader runs, one line a player** ("these can be merged if its the same player like Luka"): "Luka Dončić: has led LAL in assists 8 straight games, points 6 straight". 11 lines became 7.
+- **Plain streaks** ("do some research and see how common it is for that player and for the league. I don't think a made three in less than 30 straight games is uncommon anymore … scoring 10+ points in less than 50 games seems common too"). Counted over 2018-19 to 2025-26, players a season whose run reached each length: a made three in 20 straight 66, 30 straight 29, 40 straight 13, 50 straight 7; 10+ points in 30 straight 49, 50 straight 24, 75 straight 12, 100 straight 6; 20+ points in 10 straight 25, 17 straight 10; a double-double in 8 straight 9; 10+ rebounds in 9 straight 9; 8+ assists in 6 straight 10; 3+ threes in 9 straight 9. The user's read was right. Each kind already had a bar about where ten players a season get (50 for a made three, 82 for 10+ points; src/records/streakbars.js), used only to score; now a run under its bar is not said, unless it has a place among every run since 1973-74 or is the longest of his own career and at least half the bar ("Victor Wembanyama: 10+ points in 78 straight games …; the longest run of his career"). His longest before comes from a new table in history76 (`own`). 45 streak lines tonight became 10.
+- **Tying a season high** is no longer said ("tieing a season-high doesn't matter much to me"; "the keyonte george career-high in steals last game when the number is four doesn't seem like it matters").
+- **Game-notes lines** (tonight.js `noteCut`):
+  - a league rank past 10th goes ("don't need da silva ranked 33rd in three-point percentage … aim for top 10 but expand for big names"): a 0.9 name's stays to 20th, and a rank set against an earlier one stays ("30th to start the year but 12th over the last x games … don't skip that because of the 12"). "The 12th player to post a triple-double" is a count and is not touched. 9 lines tonight.
+  - a round number coming up ("Santi Aldama needs 30 points for 3000 career points") needs a big number (10,000 points, 5,000 rebounds, 3,000 assists, 4,000 field goals, 1,000 threes, steals or blocks) or a name (60% of that for a 0.6 name, 30% for a 0.9). 4 lines tonight.
+  - a season high or career high from a week or more ago, or with no date, goes unless the sentence says more ("the edgecombe season-high from november 19 … it's outdated and only 24 points"; "the anunoby 11 free throws career high doesn't even say when"). 2 lines tonight.
+- **Minutes without a point or a made field goal** ("three or four straight games without a point but it's less than 25 minutes doesn't need to be marked upon … that's essentially one game for most players. find a good line"): the line is 48 minutes on the floor, one whole game's length and about two nights of a rotation player's (was 3 games at any minutes; 25 minutes for a field goal). Tonight three such lines stay (57, 53 and 52 minutes) and seven go. A run that has just ended ("scored for the first time since") is still said.
+- **Left as they are, at the user's word:** second-year players' counts against all of last season ("some of these are actually interesting"), and a big name's career lows ("the jokic career lows are worth noting because of his stature").
+
+**Not built:** widening the rank rule for "a player who usually doesn't fit the mold of that stat"; the round-number rule's "how many seasons in the league" (name and size of the number only); groups I, J and K of the sheet (low-profile players, a star's 9th line, the bottom of the list), which the user did not rule on.
+
+**Checked:** a full build of 12/2 set against the live page: every streak and leader line read, every notes line the rule cuts read by reason (15), the drought lines read; check-pages OK.
+
+**Tests:** 1,507 pass (1 new; 3 updated: a going scoreless run of 30 minutes is no longer a line, the drought fixture is 50 minutes, the shooter lines are gone).
+
 ## 0.217.0 (2026-12-02): made-shot cards for NBA Live when the run is significant (bridge v50); an obvious split ranks with the night's lines
 
 The user, 12/2, 6:03 PM, to 0.216.0's two questions: NBA Live cards for made-shot runs "maybe if it's significant based on previous data", and of the record-split lines ranking about 350th, "if it has obvious outlier or lopsided nature, it should pop and be higher".

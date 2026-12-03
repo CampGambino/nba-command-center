@@ -934,7 +934,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const seasonStart = rows.reduce((m, g) => (g.d && g.d < m ? g.d : m), "9999");
       const gapT = [...GP.noRuns({ rows, slate }), ...GP.longWindow({ rows, slate }), ...GP.reversals({ rows, slate }),
         ...GP.sameOpponent({ rows, names: NAMES, career: logsFull, seasonStart, slate, teamOf }).map((l) => ({ ...l, kind: "find" })), ...GP.networkRecord({ national, today })];
-      const gapL = [...GP.quarterMarks({ rows }), ...GP.seasonTies({ rows, names: NAMES, teamOf })];
+      const gapL = [...GP.quarterMarks({ rows })];   // 0.218.0 (the user, 12/2: "tieing a season-high doesn't matter much to me"): GP.seasonTies is no longer said
       prep.lines.push(...tonightB, ...gapT);
       lastNight = [...lastNight, ...lastB, ...gapL].sort((a, b) => b.score - a.score);
       console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, reversals, career highs against one team, network records), ${gapL.length} of last night's (quarter marks, season-high ties)`);
@@ -1220,6 +1220,8 @@ for (const [tri, games] of Object.entries(perTeam)) {
       let n = 0, off = [];
       for (const s of streaksOut) {
         const c = streakClause(H76, s.key, s.length, s.id, NAMES); if (c) { s.hist = c.text; s.histRank = c.r; n++; }
+        // 0.218.0: his own longest run of the kind before this one (history76 `own`: finished runs of 5+ through last season; this season's below)
+        if (H76.own) s.ownBest = Math.max(H76.own[s.key]?.[s.id] || 0, s.carried ? 0 : s.seasonBest > s.length ? s.seasonBest : 0);
         const mine = H76.carry?.[s.key]?.[s.id]?.[0];
         if (s.carried && mine != null && mine !== s.carried) off.push(`${s.name} ${s.key}: ${s.carried} carried, the box scores since ${H76.from} have ${mine}`);
       }

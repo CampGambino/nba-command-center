@@ -121,7 +121,15 @@ function streakLines(trends, teams) {
     // `was`: the wording before 0.170.0, so a line that only names its season now isn't shown as new
     // 0.213.0: his run against every run since 1976-77 (s.hist: the build's clause, src/records/history76.js streakClause)
     const hist = s.hist || "", up = s.histRank ? (s.histRank <= 3 ? 0.4 : s.histRank <= 10 ? 0.25 : 0.1) : 0;
-    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}`, ...(old && old !== `${head}${every}` ? { was: old } : hist ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
+    // 0.218.0 (the user, 12/2: "do some research and see how common it is for that player and for the league. I don't think a
+    // made three in less than 30 straight games is uncommon anymore … scoring 10+ points in less than 50 games seems common
+    // too"): counted over 2018-19 to 2025-26, a made three in 30 straight is reached by 29 players a season and 10+ points in
+    // 50 straight by 24. A run's bar (s.bar, src/records/streakbars.js: 50 threes, 82 for 10+ points) is about where ten
+    // players a season get. Under its bar a run is said only with a place among every run since 1973-74, or as the longest
+    // of his own career once it is half the bar (s.ownBest: his longest before).
+    const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
+    if (s.bar && s.length < s.bar && !hist && !mine) continue;
+    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, ...(old && old !== `${head}${every}` ? { was: old } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
   }
   return out;
 }
@@ -134,11 +142,21 @@ function leadLines(leaders, teams) {
     if (!teams.has(team) || run < 5) continue;
     const id = r[K.id], stat = r[K.stat], played = r[K.played];
     const every = run === played ? ", every game he's played" : "";
-    out.push({ team, player: leaders.names?.[id] || id, kind: "lead", text: `${leaders.names?.[id] || id}: has led ${team} in ${STAT_WORD[stat] || stat} ${run} straight games${every}`, score: run / 4 });
+    out.push({ team, player: leaders.names?.[id] || id, kind: "lead", run, stat: STAT_WORD[stat] || stat, text: `${leaders.names?.[id] || id}: has led ${team} in ${STAT_WORD[stat] || stat} ${run} straight games${every}`, score: run / 4 });
   }
-  return out;
+  // 0.218.0 (the user, 12/2: "these can be merged if its the same player like Luka"): one line a player, his longest run first
+  const by = new Map();
+  for (const l of out) (by.get(`${l.team}|${l.player}`) || by.set(`${l.team}|${l.player}`, []).get(`${l.team}|${l.player}`)).push(l);
+  return [...by.values()].map((L) => {
+    L.sort((a, b) => b.run - a.run);
+    if (L.length === 1) return L[0];
+    const rest = L.slice(1).map((l) => `${l.stat} ${l.run} straight`);
+    return { ...L[0], was: L[0].text, text: `${L[0].player}: has led ${L[0].team} in ${L[0].stat} ${L[0].run} straight games, ${rest.length > 1 ? `${rest.slice(0, -1).join(", ")} and ${rest[rest.length - 1]}` : rest[0]}`, score: Math.round((L[0].score + 0.2 * (L.length - 1)) * 100) / 100 };
+  });
 }
 
+// 0.218.0: no longer said (the user, 12/2: "disregard those unless it helps them or removes them from 50/40/90 clubs"; clubLines says those). Kept for the day a line is wanted again.
+// eslint-disable-next-line no-unused-vars
 function shootingLines(leaders, teams) {
   const out = [];
   const K = Object.fromEntries((leaders.shootKeys || []).map((k, i) => [k, i]));
@@ -458,7 +476,7 @@ const ordinalWord = (n) => ["", "first", "second", "third", "fourth", "fifth", "
  * marks once they are a third of the way there. Thresholds come from this season's scale (11/15, 188 games: the longest
  * runs were 13 field goals, 7 threes and 51 free throws; 75 minutes without a field goal; 252 without a free throw).
  */
-export const SHOTS = { fg: 10, fg3: 6, ft: 30, fgMiss: 10, fg3Miss: 12, dryFgMin: 25, dryFgFga: 8, dryFtMin: 50, dryFtFtaPg: 4, dryFtLongMin: 100, dryFtLongFga: 40, dryFtLongPg: 1.5, days: 6, fg3Games: 10, minorProm: 0.25, minor: { fgMiss: 4, fg3Miss: 4, dryFgFga: 4 } };
+export const SHOTS = { fg: 10, fg3: 6, ft: 30, fgMiss: 10, fg3Miss: 12, dryFgMin: 48, dryFgFga: 8, dryFtMin: 50, dryFtFtaPg: 4, dryFtLongMin: 100, dryFtLongFga: 40, dryFtLongPg: 1.5, days: 6, fg3Games: 10, minorProm: 0.25, minor: { fgMiss: 4, fg3Miss: 4, dryFgFga: 4 } };
 export const SHOT_RECORDS = { fg: [35, "Wilt Chamberlain, 1967"], fg3: [13, "Brent Price, Terry Mills and Shake Milton"], ft: [97, "Micheal Williams, 1993"] };
 function shotLines(flow, teams, today, stars = null) {
   const S = flow?.shots;
@@ -645,7 +663,43 @@ function matchupLines(matchups, teams, today) {
   return out;
 }
 
-function historyLines(facts, teams, today) {
+/**
+ * 0.218.0 (the user's 12/2 review of the lines Claude would cut): which notes lines are not worth tonight's list.
+ *   - a league rank outside the top NOTE.rank ("don't need da silva ranked 33rd in three-point percentage … aim for top 10
+ *     but expand for big names"): kept to NOTE.starRank for a 0.9 name, and whenever the sentence sets one rank against
+ *     another over time ("30th to start the year but 12th over the last ten"). "The 12th player to post a triple-double"
+ *     is a count, not a rank, and is not touched (the notes mark a rank as type "rank").
+ *   - a round number coming up ("needs 30 points for 3000 career points") unless the name or the number is big: the number
+ *     has to be NOTE.big for the stat, 60% of it for a 0.6 name, 30% for a 0.9 name.
+ *   - a season high or career high from a game NOTE.days or more ago, or with no date ("recorded a season-high 24 points
+ *     … on Nov. 19"; "made 11 free throws, which tied his career high"), unless the sentence says more (a first, a record).
+ * NOTE's numbers are Claude's. Not built: "a player who usually doesn't fit the mold of that stat"; seasons in the league.
+ */
+export const NOTE = { rank: 10, starRank: 20, days: 7, big: { points: 10000, rebounds: 5000, assists: 3000, "field goals": 4000, "3-pointers": 1000, threes: 1000, steals: 1000, blocks: 1000, games: 800 } };
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+export function noteCut(f, stars = {}, today = null) {
+  const star = f.player ? stars[f.player] ?? 0 : 0, t = f.text || "";
+  const rk = f.type === "rank" ? /(\d+)(?:st|nd|rd|th) in NBA/.exec(f.tag || "") : null;
+  if (rk && +rk[1] > NOTE.rank) {
+    const ords = new Set((t.match(/\b\d+(?:st|nd|rd|th)\b/g) || []));
+    const overTime = ords.size >= 2 && /\b(?:over (?:the|his|their) last|since|to start|through the first|in (?:the|his|their) last)\b/i.test(t);
+    if (!overTime && !(f.player && star >= 0.9 && +rk[1] <= NOTE.starRank)) return "rank";
+  }
+  const nx = /\bneeds? [\d,]+ (?:more )?([a-z0-9 -]+?) \([\d,]+\) (?:for|to reach) ([\d,]+) career/i.exec(t);
+  if (nx) {
+    const stat = Object.keys(NOTE.big).find((k) => nx[1].toLowerCase().includes(k)), n = +nx[2].replace(/,/g, "");
+    const need = (NOTE.big[stat] ?? Infinity) * (star >= 0.9 ? 0.3 : star >= 0.6 ? 0.6 : 1);
+    if (n < need) return "round number";
+  }
+  if (/\b(?:season|career)[- ](?:high|best)\b/i.test(t) && !/\b(?:first|only|record|history|youngest|oldest|fastest|since \d{4}|consecutive|straight)\b/i.test(t) && today) {
+    const d = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b/.exec(t) || null, num = /\((\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\)/.exec(t);
+    const mo = d ? MONTHS[d[1].toLowerCase()] : num ? +num[1] : null, day = d ? +d[2] : num ? +num[2] : null;
+    const y = +today.slice(0, 4), when = mo ? `${mo > +today.slice(5, 7) + 1 ? y - 1 : y}-${String(mo).padStart(2, "0")}-${String(day).padStart(2, "0")}` : f.firstSeen || null;
+    if (when && (Date.parse(`${today}T12:00:00Z`) - Date.parse(`${when}T12:00:00Z`)) / 864e5 >= NOTE.days) return "old high";
+  }
+  return null;
+}
+function historyLines(facts, teams, today, stars = {}) {
   if (!facts || (facts.today && today && facts.today !== today)) return [];
   const out = [];
   for (const [team, list] of Object.entries(facts.teams || {})) {
@@ -657,6 +711,7 @@ function historyLines(facts, teams, today) {
       const last = f.player ? f.player.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop() : null;
       const who = last && !f.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(last) ? ` — ${f.player}:` : ":";
       if (f.hook?.stale) continue; // a club the box scores say he has left since the notes were written
+      if (noteCut(f, stars, today)) continue;   // 0.218.0
       // 0.203.0: a long line loses a parenthetical aside before it is cut ("…in clutch situations (score margin within five
       // five-or-fewer minutes left)." read "…in clutch…" with the point gone).
       const lean = f.text.length > 240 ? f.text.replace(/\s*\([^()]{20,}\)(?=[.;]?\s*$)/, "") : f.text;
@@ -983,10 +1038,10 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const miles = milestoneLines(watch, teams);
   const recs = recordLines(records, teams, watch.today, miles);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
-  const hist = historyLines(facts, teams, watch.today).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
+  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}).filter((h) => !recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))));
-  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...shootingLines(leaders, teams).filter((l) => !clubLines(leaders, teams).some((c) => c.player === l.player)), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
   const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(others0)))
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
