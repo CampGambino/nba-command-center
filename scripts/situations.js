@@ -1068,7 +1068,11 @@ for (const [tri, games] of Object.entries(perTeam)) {
     const byKind = {};
     for (const l of prep.lines) byKind[l.kind] = (byKind[l.kind] || 0) + 1;
     console.log(`prep stats: ${prep.lines.length} lines (${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")})${prep.errors.length ? `; errors: ${prep.errors.join("; ")}` : ""}`);
-    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [] }));
+    // 0.219.0: each player's seasons in the league and the stats he is producing outside his mold (src/anticipate/mold.js), for tonight.js noteCut
+    let who = {};
+    try { const { whoTable } = await import("../src/anticipate/mold.js"); who = whoTable({ pg, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, logs: logsFull || logsData }); console.log(`who: ${Object.keys(who).length} players; outside his mold: ${Object.entries(who).filter(([, v]) => v.length > 1).map(([n, v]) => `${n} (${v.slice(1).join(", ")})`).join("; ") || "nobody"}`); }
+    catch (e) { console.error(`who table not made: ${e.message}`); }
+    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], who }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
   try {

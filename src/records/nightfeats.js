@@ -55,8 +55,9 @@ const BIG = ["pts50", "pts40", "td", "reb20", "ast15", "pts30", "reb15", "ast10"
  */
 // minutes (0.218.0; the user, 12/2: "three or four straight games without a point but it's less than 25 minutes doesn't need to be
 // marked upon … that's essentially one game for most players. find a good line for minutes without a stat"): a run is said
-// from 48 minutes on the floor, one whole game's length and about two nights of a rotation player's. Claude's number.
-export const SCORELESS = { min: 3, minutes: 48 };
+// from 40 minutes on the floor (the user, 12/2, 7:55 PM: "Minutes without point can be checked at 40. A full game for most players
+// is 36 minutes"; 0.218.0 had Claude's 48).
+export const SCORELESS = { min: 3, minutes: 40 };
 export function scorelessLines({ pg, names = {}, careers = {}, stars = {}, since }) {
   const prep = [], last = [];
   for (const [id, all] of Object.entries(pg || {})) {

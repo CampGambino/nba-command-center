@@ -7175,10 +7175,10 @@ await bridgeChecks(ok, root);
   const before = T.playerGames(rows.filter((g) => g.d < "2026-11-28"));
   const going = N.scorelessLines({ pg: before, names, careers: { ay: { games: 500, pts: 7500 } }, since: "2026-11-25" }).prep[0];
   const ended = N.scorelessLines({ pg, names, careers: { ay: { games: 500, pts: 7500 } }, since: "2026-11-28" }).last[0];
-  ok(!going && N.SCORELESS.minutes === 48   // 0.218.0: 30 minutes over 4 games is under the 48-minute floor ("that's essentially one game for most players")
+  ok(!going && N.SCORELESS.minutes === 40   // 0.218.0, 0.219.0: 30 minutes over 4 games is under the 40-minute floor ("that's essentially one game for most players")
     && ended && ended.text === "Deandre Ayton scored for the first time since 11/16: 4 points (2-for-2) in 21 minutes vs ZZZ, after 4 straight games without a point (30 minutes); he has averaged 14.8 points for his career"
     && ended.kind === "unique",
-    "scoreless runs (0.192.0; WizardsMuse, 11/28: \"Deandre Ayton scored for the first time since November 16th tonight\"): a run of 3+ games played without a point is said when it ends (last night); a run still going needs 48 minutes on the floor (0.218.0)", JSON.stringify({ going, ended }));
+    "scoreless runs (0.192.0; WizardsMuse, 11/28: \"Deandre Ayton scored for the first time since November 16th tonight\"): a run of 3+ games played without a point is said when it ends (last night); a run still going needs 40 minutes on the floor (0.219.0; the user: \"A full game for most players is 36 minutes\")", JSON.stringify({ going, ended }));
   // team marks: AAA's 29-for-85 on 11/28 is its worst shooting of the season; 98 is its fewest points
   const tm = N.teamMarkLines({ rows, since: "2026-11-28" }), aaa = tm.find((l) => l.team === "AAA");
   ok(aaa && /^The AAA scored 98 vs the ZZZ \(a 98-105 loss\): their fewest this season; the fewest the ZZZ have allowed this season\. /.test(aaa.text) && /They also shot 34\.1% \(29-for-85\): their worst shooting game this season/.test(aaa.text)
@@ -8139,9 +8139,25 @@ await bridgeChecks(ok, root);
         && cut({ player: "VJ Edgecombe", firstSeen: "2026-11-21", text: "Edgecombe recorded a season-high 24 points, including three clutch three-pointers in the fourth quarter to defeat Orlando on Nov. 19." }) === "old high" && cut({ player: "OG Anunoby", firstSeen: "2026-11-15", text: "He also made 11 free throws, which tied his career high." }) === "old high"
         && cut({ player: "A B", firstSeen: "2026-12-02", text: "B scored a career-high 41 points vs. Utah on Dec. 1." }) === null && cut({ player: "A B", firstSeen: "2026-11-01", text: "B's career-high 51 points on Nov. 2 were a franchise record." }) === null
         && st.length === 3 && st.some((t) => t === "Long Run: made a three in 55 straight games") && st.some((t) => t === "Own Best: made a three in 30 straight games; the longest run of his career (his longest before: 21)") && st.some((t) => /^Has Place: .*7th-longest/.test(t))
-        && ld.length === 2 && ld.includes("Luka Dončić: has led AAA in points 12 straight games, assists 6 straight") && ld.includes("Big Man: has led AAA in rebounds 9 straight games") && T6.SHOTS.dryFgMin === 48,
+        && ld.length === 2 && ld.includes("Luka Dončić: has led AAA in points 12 straight games, assists 6 straight") && ld.includes("Big Man: has led AAA in rebounds 9 straight games") && T6.SHOTS.dryFgMin === 40,
         "0.218.0: a notes rank past 10th goes (not a 0.9 name's to 20th, a rank set against an earlier one, or \"the 12th player to\"); a round number coming up needs a big number or a big name; a season or career high from a week ago or undated goes unless the sentence says more; a streak under its bar is said only with a place in history or as his career-long at half the bar; one team-leader line a player",
         JSON.stringify({ st, ld })); }
+    { // 0.219.0 (the user, 12/2, 7:55 PM): seasons in the league scale a round number; a rank in a stat outside his mold stays to 20th
+      const MO = await import("../src/anticipate/mold.js"), T7 = await import("../src/anticipate/tonight.js");
+      const keys = ["season", "g", "min", "pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"];
+      const yr = (s, g, pts, reb, ast, stl, fg3m, fg3a) => [s, g, g * 30, pts, reb, ast, stl, 10, 300, 650, fg3m, fg3a, 100, 130];
+      const seasons = { keys, players: { "Big Center": [yr("2023-24", 70, 700, 600, 100, 40, 10, 40), yr("2024-25", 72, 800, 650, 110, 45, 12, 50), yr("2025-26", 75, 900, 700, 120, 50, 14, 50)], "Soph More": [yr("2025-26", 70, 1100, 300, 200, 60, 100, 280)] } };
+      const gm = (o) => Array.from({ length: 10 }, (_, i) => ({ d: `2026-11-${10 + i}`, team: "AAA", min: 30, pts: 12, reb: 9, ast: 2, stl: 0.7, blk: 1, fgm: 5, fga: 10, fg3m: 0.2, fg3a: 0.6, ftm: 2, fta: 3, ...o }));
+      const who = MO.whoTable({ pg: { c: gm({ stl: 2, fg3m: 3, fg3a: 7 }), s: gm({}), r: gm({}) }, seasons, names: { c: "Big Center", s: "Soph More", r: "New Rookie" }, season: "2026-27" });
+      const cut = (f) => T7.noteCut(f, {}, "2026-12-02", who);
+      ok(who["Big Center"][0] === 4 && ["stl", "fg3m", "fg3Pct"].every((k) => who["Big Center"].includes(k)) && !who["Big Center"].includes("reb") && !who["Big Center"].includes("pts") && who["Soph More"][0] === 2 && JSON.stringify(who["New Rookie"]) === "[1]"
+        && cut({ type: "rank", tag: "14th in NBA", player: "Big Center", text: "Center ranks 14th in the NBA in steals per game (2.0)." }) === null && cut({ type: "rank", tag: "14th in NBA", player: "Big Center", text: "Center ranks 14th in the NBA in rebounds per game." }) === "rank"
+        && cut({ type: "rank", tag: "25th in NBA", player: "Big Center", text: "Center ranks 25th in the NBA in steals." }) === "rank" && cut({ type: "rank", tag: "12th in NBA", player: "Big Center", text: "As of Dec. 1, ranks 12th in the NBA in three-point field goal percentage and tied for 38th in assists." }) === null
+        && cut({ kind: "next", player: "Soph More", text: "Soph More needs 20 points (1,480) to reach 1,500 career points." }) === null && cut({ kind: "next", player: "Soph More", text: "Soph More needs 20 points (980) to reach 1,000 career points." }) === "round number"
+        && cut({ kind: "next", player: "New Rookie", text: "New Rookie needs 12 points (988) for 1,000 career points." }) === null && cut({ kind: "next", player: "Big Center", text: "Big Center needs 30 points (2,970) for 3000 career points." }) === null
+        && cut({ kind: "next", player: "Big Center", text: "Big Center needs 5 assists (395) to reach 400 career assists." }) === "round number" && T7.NOTE.share === 0.6 && MO.MOLD.ratio === 1.6,
+        "0.219.0: a player's seasons in the league and the stats he is producing well above any earlier season; a rank past 10th in such a stat stays to 20th (not in a stat he has always had); a round number is set against 60% of a starter's pace for his seasons (1,500 points in a second season, 1,000 as a rookie, 3,000 in a fourth; not 1,000 in a second or 400 assists in a fourth)",
+        JSON.stringify(who)); }
     const NA = await import("../src/notes/narrative.js");
     ok(NA.keepsHyphen("Gilgeous", "Alexander", new Map()) && NA.keepsHyphen("Karl", "Anthony", new Map()) && !NA.keepsHyphen("STAT", "HEAD", new Map()) && !NA.keepsHyphen("Fran", "chise", new Map([["franchise", 3]])),
       "notes reader (0.208.6; Toronto's \"GilgeousAlexander\"): a hyphen between two capitalized halves is a name's and stays; a word cut in two, capitals throughout or not, is joined");

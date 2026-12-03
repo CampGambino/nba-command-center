@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.219.0 (2026-12-02): 40 minutes without a point; a rank outside his mold; round numbers scaled by seasons in the league
+
+The user, 12/2, 7:55 PM, on 0.218.0's three loose ends.
+
+- **Minutes without a point or a made field goal: 40** ("Minutes without point can be checked at 40. A full game for most players is 36 minutes"; 0.218.0 had Claude's 48). Royce O'Neale's 3 straight scoreless games in 43 minutes is a line again.
+- **Outside his mold** ("You have player box scores and previous season stats. Check against that for not fitting the mold"; new src/anticipate/mold.js): a stat a player is producing this season well above anything he has done before. Per game, 1.6 times his best earlier season of 20+ games and above a floor (10 points, 5 rebounds, 3 assists, 1 steal, 0.8 blocks, 1.5 threes); shooting, 6 points of percentage above his career mark before this season (8 for free throws) on enough attempts. A notes rank past 10th in such a stat stays to 20th, as a 0.9 name's does. Tonight 48 players have at least one (Evan Mobley's threes, Cooper Flagg's steals, Duncan Robinson's steals, Brook Lopez's three-point percentage, Khaman Maluach's rebounds); no notes rank tonight turned on it. A rookie has no earlier season, so no mold.
+- **Round numbers scaled by seasons in the league** ("Can't cut a player because it's [his] second year. Figure a way to scale player year with number of stat and stat"): a round number coming up is said when it is 60% of a starter's pace for his seasons in the league (a starter's season: 1,200 points, 450 rebounds, 300 assists, 450 field goals, 140 threes, 80 steals, 60 blocks), or big for anyone (10,000 points and the like), and a name still lowers it. 1,500 points in a second season passes (the bar is 1,440), 1,000 as a rookie passes (720); Santi Aldama's 3,000 in his sixth doesn't (4,320), nor Naji Marshall's 4,000 in his seventh (5,040) or P.J. Washington's 1,000 assists in his eighth (1,440). Seasons come from the Guide's year by year and, by player id, from the game logs: the Guide spells him "P.J. Washington Jr.", and by name alone he counted as a rookie on the first build.
+
+**The numbers are mine** but the 40: `MOLD` (1.6 times, the floors, 6 and 8 points, the attempts), `NOTE.pace` and `NOTE.share` (60%).
+
+**Checked:** a full build of 12/2: the seasons of eight players read (LeBron James 24, P.J. Washington 8, Naji Marshall 7, Santi Aldama 6, Cooper Flagg 2); the mold list read (a first pass flagged free-throw percentage for players like Stephen Curry on 30 attempts; the attempts floors were raised); every notes line the rule cuts read (15, the same as 0.218.0); check-pages OK; lint clean.
+
+**Tests:** 1,508 pass (1 new; 2 updated to 40 minutes).
+
 ## 0.218.0 (2026-12-02): the user's rulings on the lines Claude would cut
 
 The user, 12/2, 7:13 PM, after reading the sheet of 482 lines Claude flagged on the home page (1,023 lines on an 11-game night). Each rule below is theirs; the numbers that carry it out are Claude's unless said. On a rebuild of 12/2 the list is 925 lines.
