@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.224.1 (2026-12-03): the Spotlight tile over a short run says the run
+
+The user, 12/3, 10:15 AM, of the tile "11-11" over "MIL has won 3 straight, beating OKC (11-11), SAS (18-5) and NYK (12-10): more wins than in its first 20 games (2-18)": "why is this number 11-11?"
+
+- The tile's number (index.html `bigNum`) is the first figure of a known shape in the line. "won 3 straight," has no noun after it, so the run was missed and the first record in the line stood over it: the Thunder's. A run said as "won N straight" or "lost N straight" is now the number ("3 straight wins"). 0.222.0's line was the only one on the 12/3 page read that way (checked over all 313 lines).
+- **Checked the same morning, in a real browser:** the user's current NBA Live file (version 2026.11.28.2, from the Mac) loaded with bridge v54 and this build's combobook.json. All 41 of the "only player" lines the box scores add to took their names (45-9-6-5-1: "Amar'e Stoudemire (2008) / Luka Doncic (2026) / Cade Cunningham (2025) / Stephen Curry (2025)"), a second cycle added nothing, no page errors. The same on the 11/10 copy (nba-live_14.html). The whole-line and back-to-back cards have not been seen in the real file: they need a live game.
+
+**Tests:** 1,518 pass.
+
 ## 0.224.0 (2026-12-03): NBA Live, bridge v54: the "only player" lines corrected, the whole line when it is rarer, a player's own back-to-back
 
 The user, 12/3, 2:09 AM: "Makes sense to correct Wikipedia if we have more accurate data / Whole line check if it makes the line rarer. Sometimes only a few stats increase the rarity. / Go on the rare live cards".

@@ -2109,6 +2109,12 @@ await bridgeChecks(ok, root);
       && REVERSE.run === 2 && REVERSE.ratio === 4 && REVERSE.before === 8 && T2.min === 4,
       "0.222.0 (the user, 12/3: \"Bucks' first 20 games - 2 wins; Bucks' last 3 games - 3 wins… it needs to be more general and broad\"): a run of two or three games with more wins (or losses) than the long stretch before it is said the morning after, with who it came against; an even team's three straight, a run of four or more (a turn's own line) and a team with too few games before it say nothing; it takes the place of the team's turn line in the same direction (\"1-16, then 4-2\")",
       JSON.stringify([rl.map((l) => [l.text, l.z, l.score]), slR.lines.map((l) => l.key), slR.errors]));
+    // 0.224.1: the Spotlight tile's number for such a line is the run, not the first opponent's record
+    const ixB = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), biB = ixB.indexOf("function bigNum"), bigNumB = new Function(`${ixB.slice(biB, ixB.indexOf("\n}\n", biB) + 2)}; return bigNum;`)();
+    ok(JSON.stringify(bigNumB(by.MIL.text)) === '["3","straight wins"]' && JSON.stringify(bigNumB(by.AAA.text)) === '["2","straight losses"]' && JSON.stringify(bigNumB("UTA has won 2 straight: a win tonight would be its first 3-game winning streak since 11/11")) === '["2","straight wins"]'
+      && bigNumB("DET 1-2 in 3 games")?.[0] === "1-2" && JSON.stringify(bigNumB("OKC has won 12 straight games")) === '["12","straight"]',
+      "0.224.1 (the user, 12/3: \"why is this number 11-11?\"): the tile over \"MIL has won 3 straight, beating OKC (11-11)…\" says 3 straight wins, not the first opponent's record; a plain record line still shows its record",
+      JSON.stringify([bigNumB(by.MIL.text), bigNumB(by.AAA.text)]));
   }
   {
     // 0.222.0: a player's own back-to-back of something he almost never does (Jalen Brunson, 12/1 and 12/2/26)

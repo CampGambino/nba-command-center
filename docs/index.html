@@ -583,6 +583,10 @@ let SPOT = { group: "", game: "", more: RANK_PAGE };
 function bigNum(t) {
   let m;
   if ((m = t.match(/(\d[\d,]*\+?)\s+(straight|consecutive)\s+(games?|wins?|losses|meetings|seasons)/i))) return [m[1], m[2] === "consecutive" ? "straight" : m[2]];
+  // 0.224.1 (the user, 12/3, of the tile over "MIL has won 3 straight, beating OKC (11-11), SAS (18-5) and NYK (12-10): more
+  // wins than in its first 20 games (2-18)": "why is this number 11-11?"): a run said as "won 3 straight" with no noun after it
+  // fell through to the first record in the line, which was an opponent's
+  if ((m = t.match(/\b(won|lost) (\d[\d,]*) straight\b/i))) return [m[2], m[1].toLowerCase() === "won" ? "straight wins" : "straight losses"];
   // 0.170.0: a two-word stat too ("1 free throw from passing…" fell through to its chance, "95%", as the tile's number)
   if ((m = t.match(/:\s*(\d[\d,]*)\s+((?:offensive |defensive )?(?:free throws?|field goals?|[a-z0-9-]+))\s+(?:from|to|away)\b/i))) return [m[1], /^3-pointers?$/i.test(m[2]) ? (m[1] === "1" ? "three" : "threes") : m[2]];   // 0.163.0: "2 threes", not "2 3-pointers" (it read "23-pointers")
   // 0.163.0: an award line's number is the games he can still miss, not the market's price in its label ("99%" stood over
