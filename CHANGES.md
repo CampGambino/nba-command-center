@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.225.0 (2026-12-03): how many different players of a team have done something, and how soon
+
+The user, 12/3, 11:03 AM, of a post ("With Bones dropping 32 tonight, 6 timberwolves players have scored 30 points this season"): "is this something or nothing based on the historical data?" Something: of 1,433 team-seasons since 1973-74, none had six different 30-point scorers through 23 games (ten had five); the soonest before was the 1993-94 Suns, game 29. About one team in ten gets six in a whole season (145; the most is ten, the 2020-21 Raptors), so the story is the pace. It was nowhere on the page. Asked whether to add the general check: "yes".
+
+- **New: a team's k-th different player to reach a mark, against the game in which every team-season got its k-th** (src/records/teamdepth.js `teamDepthLines`, `DEPTH`, `DEPTH_FEATS`; tools/team-depth.mjs → src/data/team-depth-2025-26.json, 25 KB: for each mark and each k, how many team-seasons got their k-th in each game number, the three soonest by name, the most in a season). Ten marks: a 20-, 30- and 40-point game, a triple-double, 15 rebounds, 10 assists, a double-double, 5 threes, 5 steals, 5 blocks (steals and blocks from 1983-84). Said in "From last night" the morning after the k-th player joins, when five or fewer team-seasons had k that soon; one line a team a night, the rarest. "Bones Hyland (32 points vs LAC) is the 6th different MIN player with a 30-point game this season, in the team's 23rd game: no team since 1973-74 had 6 that soon (the 1993-94 Suns had theirs in game 29)". A past team is named as it was then (the 1994-95 SuperSonics).
+- **Replayed on this season: 11 lines in 42 mornings.** Among them, never on the page before: Cam Spencer made it ten different Grizzlies with a 20-point game in 15 games (no team had ten that soon; the 1990-91 Suns in game 18), and Tyrese Maxey four 76ers with a 10-assist game in 8 (the 1990-91 Spurs in game 10).
+- The marks, the five and the floor of two players are mine. Site only: no NBA Live card.
+
+**Tests:** 1,519 pass (1 new). The archive has no team-season split under two codes (checked: every season has its number of teams).
+
+**Unproven:** the line on a published page (replay only until the next build).
+
 ## 0.224.1 (2026-12-03): the Spotlight tile over a short run says the run
 
 The user, 12/3, 10:15 AM, of the tile "11-11" over "MIL has won 3 straight, beating OKC (11-11), SAS (18-5) and NYK (12-10): more wins than in its first 20 games (2-18)": "why is this number 11-11?"

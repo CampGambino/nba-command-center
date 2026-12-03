@@ -2182,6 +2182,29 @@ await bridgeChecks(ok, root);
       && JSON.parse(fs.readFileSync(path.join(root, "src", "data", "live-combos.json"), "utf8")).lines.length === 121 && Object.keys(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "combo-holders-2025-26.json"), "utf8")).combos).length === 121,
       "0.224.0 (the user, 12/3: \"Makes sense to correct Wikipedia if we have more accurate data\"): for each of NBA Live's \"only player\" lines, the players the box scores show and its list doesn't name, newest first, a player's years together, four named and the rest counted; a holder under another first name (Fat Lever) or spelling (Dončić) is the same man; a game a block short or without its steals on file doesn't count; a line with a condition we don't know is left alone",
       JSON.stringify(bk));
+    // 0.225.0: a team's k-th different player to reach a mark, and how soon every team-season got its k-th
+    const TD = await import("../src/records/teamdepth.js");
+    const gT = (d, id, team, o = {}) => ({ d, id, team, opp: "OPP", min: 30, pts: 12, reb: 4, ast: 3, stl: 1, blk: 0, fg3m: 1, ...o });
+    const dayT = (i) => new Date(Date.UTC(2026, 9, 20 + i * 2)).toISOString().slice(0, 10);
+    // MIN: a different player scores 30 in games 1, 3, 5, 8, 18 and (last night) 23; every game has a filler line
+    const firsts = { 1: "a", 3: "b", 5: "c", 8: "d", 18: "e", 23: "f" }, pgT = {};
+    for (let i = 1; i <= 23; i++) { (pgT.z ??= []).push(gT(dayT(i), "z", "MIN")); if (firsts[i]) (pgT[firsts[i]] ??= []).push(gT(dayT(i), firsts[i], "MIN", { pts: i === 23 ? 32 : 34 })); }
+    pgT.a.push(gT(dayT(10), "a", "MIN", { pts: 47 }));   // a second 30 by the same player is no new player
+    for (let i = 1; i <= 23; i++) (pgT.y ??= []).push(gT(dayT(i), "y", "WAS", i === 23 ? { pts: 31 } : {}));   // WAS: its 1st last night (under DEPTH.min)
+    for (let i = 1; i <= 23; i++) (pgT.x ??= []).push(gT(dayT(i), "x", "BOS", {}));
+    pgT.x2 = [gT(dayT(2), "x2", "BOS", { pts: 30 })]; pgT.x3 = [gT(dayT(23), "x3", "BOS", { pts: 30 })];   // BOS: its 2nd in game 23, as soon as hundreds of teams
+    const reach = (pairs, len = 83) => { const a = Array(len).fill(0); for (const [g, n] of pairs) a[g] = n; return a; };
+    const histT = { from: "1973-74", from1983: "1983-84", feats: { pts30: { n: 1433, reach: { 1: reach([[1, 300], [5, 900]]), 2: reach([[4, 200], [20, 800]]), 6: reach([[29, 1], [32, 2], [60, 140]]) }, fast: { 2: [[1, "LAL", "1990-91"]], 6: [[29, "PHX", "1993-94"], [32, "NY", "2008-09"], [32, "CLE", "1989-90"]] }, most: [[10, "TOR", "2020-21"], [9, "MIL", "2025-26"]] } } };
+    const namesT = { a: "Ant", b: "Jaden", c: "Ayo", d: "LaMelo", e: "Terrence", f: "Bones Hyland", y: "Was One", x2: "Bos Two", x3: "Bos Three" };
+    const dl = TD.teamDepthLines({ pg: pgT, names: namesT, hist: histT, since: dayT(23) }), dEarlier = TD.teamDepthLines({ pg: pgT, names: namesT, hist: histT, since: dayT(24) });
+    const minD = TD.depthOf(Object.values(pgT).flat().filter((g) => g.team === "MIN"));
+    ok(dl.length === 1 && dl[0].text === "Bones Hyland (32 points vs OPP) is the 6th different MIN player with a 30-point game this season, in the team's 23rd game: no team since 1973-74 had 6 that soon (the 1993-94 Suns had theirs in game 29)"
+      && dl[0].kind === "unique" && dl[0].team === "MIN" && dl[0].key === "depth|MIN|pts30|6" && dl[0].score === 5.2 && !dEarlier.length
+      && minD.games === 23 && minD.reach.pts30.join() === "1,3,5,8,18,23" && TD.pastTeam("OKC", "1994-95") === "the 1994-95 SuperSonics" && TD.pastTeam("OKC", "2012-13") === "the 2012-13 Thunder" && TD.pastTeam("NY", "2008-09") === "the 2008-09 Knicks" && TD.pastTeam("WSH", "1994-95") === "the 1994-95 Bullets"
+      && TD.DEPTH.max === 5 && TD.DEPTH.min === 2 && TD.DEPTH_FEATS.map((f) => f.id).join() === "pts30,pts40,pts20,td,reb15,ast10,dd,fg3m5,stl5,blk5"
+      && (() => { const H = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "team-depth-2025-26.json"), "utf8")); return H.teamSeasons === 1433 && H.feats.pts30.fast[6][0].join() === "29,PHX,1993-94" && H.feats.pts30.most[0].join() === "10,TOR,2020-21" && H.feats.pts30.reach[6].slice(0, 24).every((n) => !n) && H.feats.stl5.n < H.feats.pts30.n; })(),
+      "0.225.0 (the user, 12/3, of six Timberwolves with a 30-point game: \"is this something or nothing based on the historical data?\"; \"yes\"): the morning after a team's k-th different player reaches a mark, the game it came in is set against every team-season since 1973-74, and it is said when five or fewer had k that soon (six by game 23: none; the 1993-94 Suns in game 29); the same player again is no new player, a team's first is no line, a pace hundreds of teams matched is no line, and it is said once, the morning after",
+      JSON.stringify([dl.map((l) => [l.text, l.score, l.key]), dEarlier.length, minD.reach.pts30]));
   }
   {
     // 0.110: the games ESPN's logs lack (Bulls and Pelicans, 2016-17 and 2017-18) come from a file of their own and reach
