@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
+const NO_BOX = process.argv.includes("--no-box");
 const LOGS = arg("--logs", "/home/claude/work/older"), OUT = arg("--out", "/home/claude/work/full"), FROM = +arg("--from", 1973), TO = +arg("--to", 1992);   // 0.215.0: 1973-74 on (the user, 12/2: "pull from 1973-74 to start")
 const HEAD = { Referer: "https://www.nba.com/", Origin: "https://www.nba.com", Accept: "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" };
 const tag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
@@ -55,7 +56,9 @@ for (let y = FROM; y <= TO; y++) {
     if (!adds(L, t)) {
       const gid = k.split("|")[0], f = path.join(LOGS, `box-${gid}.json`);
       let j = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
-      if (!j) { j = await get(`https://stats.nba.com/stats/boxscoretraditionalv2?GameID=${gid}&StartPeriod=0&EndPeriod=10&StartRange=0&EndRange=28800&RangeType=0`); if (j) fs.writeFileSync(f, JSON.stringify(j)); await new Promise((r) => setTimeout(r, 600)); }
+      // 0.242.0: --no-box skips the box-score request (1956-57 to 1972-73: NBA.com's box scores of those games carry no minutes
+      // and the same missing rebounds and assists as the game logs; 597 tried, 101 had every rebound, 14 every assist)
+      if (!j && !NO_BOX) { j = await get(`https://stats.nba.com/stats/boxscoretraditionalv2?GameID=${gid}&StartPeriod=0&EndPeriod=10&StartRange=0&EndRange=28800&RangeType=0`); if (j) fs.writeFileSync(f, JSON.stringify(j)); await new Promise((r) => setTimeout(r, 600)); }
       const b = j?.resultSets?.[0], bi = (x) => b?.headers.indexOf(x);
       const B = (b?.rowSet || []).filter((r) => String(r[bi("TEAM_ID")]) === k.split("|")[1] && r[bi("PLAYER_ID")]).map((r) => COLS.reduce((o, c) => ((o[c] = c === "MIN" ? minOf(r[bi(c)]) : r[bi(c)]), o), { id: r[bi("PLAYER_ID")], name: r[bi("PLAYER_NAME")] }));
       // 0.215.0: a team-game whose points add up but whose minutes are missing and whose rebounds or assists don't add up

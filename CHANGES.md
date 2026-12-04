@@ -2,6 +2,29 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.241.1 (2026-12-04): NBA.com's 1956-57 to 1972-73 games fetched (not yet in any table)
+
+The user, 12/4: **"seasons before 1973-74: go back to 1956-57 and gather data from there."**
+
+**Fetched** (tools/fetch-older-logs.mjs `--from 1956 --to 1972 --out /home/claude/work/older56`; 51 files: each season's player log, team log and playoff team log; the raw logs stay in the workspace, as before) and **written as archive files** (tools/older-archive.mjs `--from 1956 --to 1972 --no-box --out /home/claude/work/full56`): 7,408 games. Every team-season's record matches the NBA Guide's. 8 games are left out (the players' points don't add up to the team's: 1958-59 BOS @ DET 2/20/59 and seven others, listed in the tool's report).
+
+**New: `--no-box`.** For 1956-73 NBA.com's box scores add nothing to the game logs: of 597 fetched before the flag, none had minutes, 101 had every rebound, 14 every assist. Without the flag the tool asks for one box score per team-game that doesn't add up (thousands in the 1950s and 60s).
+
+**What each season has** (share of team-games where the players' column adds up to the team's):
+
+| Season | Games | Rebounds | Assists | Minutes |
+|---|---|---|---|---|
+| 1956-57 | 288 | 42% | 46% | 27% |
+| 1960-61 | 315 | 69% | 36% | 24% |
+| 1964-65 | 360 | 85% | 78% | 59% |
+| 1967-68 | 492 | 94% | 91% | 81% |
+| 1970-71 | 697 | 98% | 96% | 95% |
+| 1972-73 | 697 | 99% | 98% | 93% |
+
+Points, field goals made and free throws are complete in every game kept. Steals, blocks, turnovers and offensive rebounds were not kept by the league before 1973-74. Field goal attempts are zeros in many early rows (to check before any shooting-percentage use).
+
+**Not done yet:** none of the history tables reads these files. Bringing them in needs each line to say its own first season by stat (points from 1956-57; rebounds and assists only in games where they add up), as 0.215.0 and 0.228.0 did for 1973-74.
+
 ## 0.241.0 (2026-12-04): "already as many as last season" lines weighed by what makes them news
 
 The user, 12/4, of NBA Communications' graphic "Dylan Harper has scored 20+ points eight times this season, matching his total from his rookie year" (on our page at 183rd of 210, not on the SAS @ DAL card): **"go ahead of recalibrate the season to see how much the harper stat should be weighed."**
