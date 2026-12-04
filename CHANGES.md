@@ -2,6 +2,12 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.235.2 (2026-12-04): Scottie Pippen is a forward
+
+The user, 12/4, 1:50 PM: **"Pippen is a SF."** `src/data/positions.json` `ruled` is 28. morefeats-history rebuilt: only `pos` changed, Pippen "?" to F. The odd-lines history did not change (ESPN already had him a forward in every game; rebuilt and compared). Season replay of the career-count lines: 23, the same as 0.235.0. Cooper Flagg's 12/2 line still waits on Luka Dončić (5 such games, no clear position): with Pippen clear, Dončić is the only player in its way.
+
+**Self-audit.** The full suite WITH the notes PDFs (the chat was linked to the PC at 1:46 PM; all 115 files of samples/ copied): 1,562 passed, 0 failed, snapshot unchanged, on 0.235.1 and again on this version. The id (663) was matched by exact name against the archive's unclear list, one candidate. No source code changed.
+
 ## 0.235.1 (2026-12-04): a tip-off time is not a game header (the end-of-day diagnostic)
 
 `tools/diagnose.mjs --net` after 0.235.0 found three things. **Fixed:** Minnesota's 12/2 notes at the Clippers were read as "vs LAL" (ESPN: LAC). The front page's venue line, "INTUIT DOME (LOS ANGELES, CA) • WEDNESDAY, DECEMBER 2, 2026 AT 9:30 P.M. CT • … RADIO: WCCO 830 AM/AUDACY/WOLVES APP", has an "AT" (the tip-off time's), an own-team word (the radio app's) and tonight's date, so it outscored the real header ("MINNESOTA TIMBERWOLVES (16-6) AT LA CLIPPERS (5-15)") and the arena's city was read as the opponent. The rule, for every team (`src/notes/meta.js` `TIME_AT`): an "at" or "@" in front of a clock time joins no teams. It would have recurred for any team whose venue line carries a time and its own name, at an arena in a city that is another team's.
