@@ -86,7 +86,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 const REG = 7200, CLUTCH_FROM = 4 * REG - 3000;
-let D = null, K = 5, sortKey = "min", sortDir = -1, hSort = 2, hDir = -1, WHOLE = { sec: 0, pf: 0, pa: 0 }, SIGMA48 = 13;
+let D = null, K = 5, sortKey = "pm", sortDir = -1,   // 0.239.0 (the user, 12/4: "make the League (every team) the default selection in dropdown, and order by plus/minus initially")
+    hSort = 2, hDir = -1, WHOLE = { sec: 0, pf: 0, pa: 0 }, SIGMA48 = 13;
 const LEAGUE = "*";                                                 // the team picker's value for every team
 const groups = (ids, k) => { const out = [], pick = (s, acc) => { if (acc.length === k) { out.push(acc); return; } for (let i = s; i < ids.length; i++) pick(i + 1, [...acc, ids[i]]); }; pick(0, []); return out; };
 const sg = (x) => (x > 0 ? "+" : "") + x;
@@ -172,8 +173,8 @@ function renderHustle() {
   // the league's spread of full-game margins (each team-game's own stretches added up), for weighing a group's +/- by its minutes
   if (D?.iv) { const M = new Map(); for (const r of D.iv) { const k = `${r[0]}:${r[1]}`; M.set(k, (M.get(k) || 0) + r[9] - r[10]); } SIGMA48 = marginSpread([...M.values()]); }
   const teams = [...new Set(D.games.flatMap((g) => [g[2], g[3]]))].sort();
-  // The league first in the list; the page still opens on the first team, as before.
-  $("team").innerHTML = `<option value="${LEAGUE}">League (every team)</option>` + teams.map((t, i) => `<option${i === 0 ? " selected" : ""}>${t}</option>`).join("");
+  // The league first in the list, and the page opens on it (0.239.0; a ?team= address still opens that team).
+  $("team").innerHTML = `<option value="${LEAGUE}" selected>League (every team)</option>` + teams.map((t) => `<option>${t}</option>`).join("");
   $("hteam").innerHTML += teams.map((t) => `<option>${t}</option>`).join("");
   $("opp").innerHTML += teams.map((t) => `<option>${t}</option>`).join("");
   $("minMin").innerHTML = [0, 1, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300].map((m) => `<option${m === 10 ? " selected" : ""}>${m}</option>`).join("");

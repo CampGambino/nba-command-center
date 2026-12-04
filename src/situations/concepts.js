@@ -75,7 +75,7 @@ export const ZERO = { games: 3, p: 0.002, baseMin: 150, careerMin: 500 };
 // Said when he has `games` games before it (a rookie's longest is no news): the longest of his career, or matching it, or
 // his longest in `years` or more. A career-long run ranks `push` higher, a match half that ("longer timeframes garner more
 // importance"). The three numbers are mine. Turnovers are not in the career file, so that run gets no career clause.
-export const ZERO_CAREER = { games: 82, years: 1, push: 0.3 };
+export const ZERO_CAREER = { games: 82, years: 1, push: 0.15 };   // push: 0.3 in 0.233.0; 0.15 from 0.239.0 (the user, 12/4: "can lower longest of his career to 0.15. again, this is all subjective")
 const yearsApart = (a, b) => (Date.parse(b) - Date.parse(a)) / (365.25 * 864e5);
 /**
  * His games without stat `k` before a run: how many games are on file, the longest run of them without one (`long`, and the

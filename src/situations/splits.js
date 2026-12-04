@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6 };   // ownMin: 0.227.0, mine (8); 6 since 0.238.0 (the 12/4 review: Embiid's 1st quarters, 5.5 in his first 6 this season, read as a drop against a blended 7.6)
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6 };   // ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -99,9 +99,13 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         const win = app.slice(-n), before = app.slice(0, -n);
         const sum = (list, k) => list.reduce((a, e) => a + e.x[k], 0);
         const W = { g: n, pts: sum(win, S.pts), fgm: sum(win, S.fgm), fga: sum(win, S.fga), fg3m: sum(win, S.fg3m), fg3a: sum(win, S.fg3a), ftm: sum(win, S.ftm), fta: sum(win, S.fta) };
-        const B = { g: before.length + (hist?.[0] || 0), pts: sum(before, S.pts) + (hist?.[2] || 0), fgm: sum(before, S.fgm) + (hist?.[3] || 0), fga: sum(before, S.fga) + (hist?.[4] || 0),
-          fg3m: sum(before, S.fg3m) + (hist?.[5] || 0), fg3a: sum(before, S.fg3a) + (hist?.[6] || 0), now: before.length, lastSeason: hist?.[0] || 0 };
-        if (B.g < SPLITS.minBase || B.fga < SPLITS.minBaseFga * half || W.fga < st.minWinFga) continue;
+        // 0.239.0 (the user, 12/4, of Embiid's 1st quarters against a 7.6 that blended 6 games this season with 38 last season:
+        // "can switch to this season"): with SPLITS.ownMin (6) or more of this season's own earlier games, the baseline is this
+        // season alone; with fewer, last season fills it in as before
+        const own = before.length >= SPLITS.ownMin, H = own ? null : hist;
+        const B = { g: before.length + (H?.[0] || 0), pts: sum(before, S.pts) + (H?.[2] || 0), fgm: sum(before, S.fgm) + (H?.[3] || 0), fga: sum(before, S.fga) + (H?.[4] || 0),
+          fg3m: sum(before, S.fg3m) + (H?.[5] || 0), fg3a: sum(before, S.fg3a) + (H?.[6] || 0), now: before.length, lastSeason: H?.[0] || 0 };
+        if (B.g < (own ? SPLITS.ownMin : SPLITS.minBase) || B.fga < SPLITS.minBaseFga * half || W.fga < st.minWinFga) continue;
         const wp = W.pts / n, bp = B.pts / B.g, rate = B.fgm / B.fga, wr = W.fgm / W.fga, r3 = B.fg3a ? B.fg3m / B.fg3a : null, w3 = W.fg3a ? W.fg3m / W.fg3a : null;
         const ptsDown = wp <= bp * SPLITS.drop && bp - wp >= SPLITS.dropPts * half, ptsUp = wp >= bp * SPLITS.rise && wp - bp >= SPLITS.risePts * half;
         // one direction: down needs his points down (or flat) and a shooting slide or the points slide itself; up the same
@@ -119,11 +123,13 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         // rise, while his first 10 this season were 7.0 a game: the 2.6 was last season's.
         // (Last season stays in the baseline: the user, 12/1, "judge against his own past seasons"; only a direction this
         // season's games contradict is dropped.)
-        if (before.length >= SPLITS.ownMin) { const own = sum(before, S.pts) / before.length; if ((up && wp <= own) || (down && wp >= own)) continue; }
+        // (0.227.0's check that this season's own games point the same way is now the baseline itself, 0.239.0)
         // the spread of his points a stretch, from this season's earlier games (at least 3 a quarter: few games read small)
         const bpts = before.map((e) => e.x[S.pts]), mean = bpts.length ? bpts.reduce((a, b) => a + b, 0) / bpts.length : bp;
         const sd = Math.max(SPLITS.sdFloor * Math.sqrt(half), bpts.length >= 4 ? Math.sqrt(bpts.reduce((a, b) => a + (b - mean) ** 2, 0) / (bpts.length - 1)) : 0);
-        const pPts = normTail(Math.abs(wp - bp) / (sd / Math.sqrt(n)));
+        // 0.239.0: the baseline's own uncertainty counts too (a two-sample test): with last season in it (60-80 games) this
+        // barely moved anything; with this season alone (6-17 games) it keeps a small baseline from reading as proof
+        const pPts = normTail(Math.abs(wp - bp) / (sd * Math.sqrt(1 / n + 1 / B.g)));
         const pFg = (down && wr < rate) || (up && wr > rate) ? binomTail(W.fgm, W.fga, rate, up) : 1;
         const p3 = r3 != null && W.fg3a >= SPLITS.threeMin && ((down && w3 < r3) || (up && w3 > r3)) ? binomTail(W.fg3m, W.fg3a, r3, up) : 1;
         // the strongest of the three (the window and the stretch are choices, said in the line), graded as 0.185.0 graded the

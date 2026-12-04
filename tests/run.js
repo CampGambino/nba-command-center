@@ -2241,8 +2241,8 @@ await bridgeChecks(ok, root);
         "0.234.0 (the user, 12/4: \"Magic is a guard and Marion is a forward\"): the position rulings file holds each ruling with the user's words", JSON.stringify(PR));
       const MFP = JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "src", "data", "morefeats-history-2025-26.json.gz"))).toString("utf8")).pos;
       const OH = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-history.json"), "utf8")).t;
-      ok(Object.entries(PR).every(([id, r]) => MFP[id] === r.pos) && OH["gblk.6"].n === 12 && OH["greb.15"].n === 343 && OH["cast.12"].n === 173 && Object.keys(PR).length === 28 && PR["663"]?.pos === "F" && PR["110"]?.pos === "G" && PR["897"]?.pos === "F" && PR["3136195"]?.pos === "C" && Object.keys(PU).length === 14 && Object.keys(PU).every((id) => !PR[id] && MFP[id] === "?") && !JSON.stringify(OH["greb.15"]).includes("Shawn Marion"),
-        "0.234.0: the history tables carry the rulings (morefeats-history pos; the odd lines by position no longer count Marion's games as a guard's: 6+ blocks 18 to 12, 15+ rebounds 417 to 338; 0.235.0: 27 rulings, 343; 0.235.2: Scottie Pippen a forward, 28; the 14 players the user gave two positions stay unclear)",
+      ok(Object.entries(PR).every(([id, r]) => MFP[id] === r.pos) && OH["gblk.6"].n === 13 && OH["greb.15"].n === 343 && OH["cast.12"].n === 173 && Object.keys(PR).length === 30 && PR["3945274"]?.pos === "G" && PR["269"]?.pos === "G" && PR["663"]?.pos === "F" && PR["110"]?.pos === "G" && PR["897"]?.pos === "F" && PR["3136195"]?.pos === "C" && Object.keys(PU).length === 14 && Object.keys(PU).every((id) => !PR[id] && MFP[id] === "?") && !JSON.stringify(OH["greb.15"]).includes("Shawn Marion"),
+        "0.234.0: the history tables carry the rulings (morefeats-history pos; the odd lines by position no longer count Marion's games as a guard's: 6+ blocks 18 to 12, 15+ rebounds 417 to 338; 0.235.0: 27 rulings, 343; 0.235.2: Scottie Pippen a forward, 28; 0.239.0: Luka Dončić and Kendall Gill guards, 30, a guard's 6+ blocks 13; the 14 players the user gave two positions stay unclear)",
         JSON.stringify([Object.keys(PR).map((id) => MFP[id]), OH["gblk.6"].n, OH["greb.15"].n]));
       // the real table: the post's line, counted through 2025-26
       const kf = path.join(root, "src", "data", "combo-lines-2025-26.json.gz");
@@ -2434,7 +2434,7 @@ await bridgeChecks(ok, root);
         // 0.231.0 (the user, 12/4, of "6 blocks by a guard · The 19th since 1993-94": "we have data from 1973. we should be checking across
         // the board instead of limiting us to 1993"): a position line starts with its stat; the counts since 1993-94 are unchanged
         && O2.firstYearOf("greb.15") === 1973 && O2.firstYearOf("cast.15") === 1973 && O2.firstYearOf("gblk.6") === 1983 && O2.firstYearOf("c3.6") === 1979
-        && modern("greb.15") === 252 && HT.t["greb.15"].n === 343 && modern("gblk.5") === 54 && HT.t["gblk.5"].n === 71 && modern("gblk.6") === 11 && HT.t["gblk.6"].n === 12
+        && modern("greb.15") === 252 && HT.t["greb.15"].n === 343 && modern("gblk.5") === 55 && HT.t["gblk.5"].n === 72 && modern("gblk.6") === 12 && HT.t["gblk.6"].n === 13
         && modern("cast.12") === 150 && HT.t["cast.12"].n === 173 && modern("c3.6") === 109 && HT.t["c3.6"].n === 111 && HT.t["gblk.6"].from === "1983-84" && HT.t["gblk.6"].seasons === 43
         && O2.firstYearOf("lowpts.ra") === 1973 && O2.firstYearOf("lowpts.td") === 1983 && O2.firstYearOf("ones.5") === 1983
         && HT.t["cast.15"].n === 39 && modern("cast.15") === 38 && HT.t["bench.40"].n === 37 && HT.t["tov.8"].n === 1384 && HT.again["ftshare.60"][2].n === 14 && HT.runsFrom.half === "1976-77" && HT.runsFrom.st0 === "1993-94"
@@ -7153,9 +7153,9 @@ await bridgeChecks(ok, root);
 
   // The lineups page: every team's groups in one list.
   const lu = fs.readFileSync(path.join(root, "docs", "lineups.html"), "utf8"), cp = fs.readFileSync(path.join(root, "tools", "check-pages.py"), "utf8");
-  ok(/<option value="\$\{LEAGUE\}">League \(every team\)<\/option>/.test(lu) && /\(!league && mine !== team\)/.test(lu) && /const key = `\$\{mine\}:\$\{ids\.join\("\|"\)\}`/.test(lu) && /team: mine/.test(lu)
-    && /<th class="num">#<\/th><th>Team<\/th>/.test(lu) && /across the league/.test(lu) && /i === 0 \? " selected" : ""/.test(lu) && /"lineups\.html\?team=league"/.test(cp),
-    "lineups page (0.182.0; the user, 11/28: \"can this page also have a league option to compare all lineups against each other?\"): League is in the team picker, counts each group under its own team, shows the place and the team, and the page still opens on the first team; the page check opens the league view");
+  ok(/League \(every team\)<\/option>/.test(lu) && /\(!league && mine !== team\)/.test(lu) && /const key = `\$\{mine\}:\$\{ids\.join\("\|"\)\}`/.test(lu) && /team: mine/.test(lu)
+    && /<th class="num">#<\/th><th>Team<\/th>/.test(lu) && /across the league/.test(lu) && /<option value="\$\{LEAGUE\}" selected>League \(every team\)<\/option>/.test(lu) && /sortKey = "pm"/.test(lu) && /"lineups\.html\?team=league"/.test(cp),
+    "lineups page (0.182.0; the user, 11/28: \"can this page also have a league option to compare all lineups against each other?\"): League is in the team picker, counts each group under its own team, shows the place and the team; it opens on the league, ordered by +/- (0.239.0, the user, 12/4); the page check opens the league view");
 }
 
 // ---------- 0.183.0: a veteran's first game of the season finds his career already on file ----------
@@ -7218,6 +7218,24 @@ await bridgeChecks(ok, root);
     "0.184.0: the career-logs tool reads every number in the line (the plus-minus too), the substitution-play file and NBA.com's missing games; the two tools that make those files are in the repo");
 }
 
+// ---------- 0.239.0: the user's answers of 12/4, 5:54 PM (open-items page) ----------
+{
+  const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
+  // a chance past a billion is not printed digit by digit (Kornet's 91-game run: 7.7e-54 printed as 54 digits)
+  const m = tr.match(/const ONE_IN_MAX = 1e9, oneInText = (\(n\) => [^;]+);/), oneInText = m && new Function("ONE_IN_MAX", `return ${m[1]}`)(1e9);
+  ok(oneInText && oneInText(1 / 7.7e-54) === "1 in more than a billion" && oneInText(1.3e9) === "1 in more than a billion" && oneInText(16949153) === "1 in 16,949,153" && oneInText(1.4) === "1 in 2"
+    && !/1 in \$\{Math\.max\(2, Math\.round\(1 \//.test(tr),
+    "0.239.0 (the user, 12/4: \"Fix the kornet chance 54-digit number\"): the Streaks page prints a chance past a billion as \"1 in more than a billion\"", JSON.stringify(oneInText && oneInText(1 / 7.7e-54)));
+  // usage moves: no chance column, biggest change first; hot and cold: league rank first
+  const uCols = (tr.match(/usage: \[\[[^\n]+/)?.[0] || "").split("//")[0];
+  ok(!/Chance/.test(uCols) && /k === "usage" \? \[\.\.\.\(d\.lines\[k\] \|\| \[\]\)\]\.sort/.test(tr) && /Stands out: the biggest changes/.test(tr)
+    && /forder = "rank"/.test(tr) && /<button data-o="rank" class="on">League rank<\/button>/.test(tr),
+    "0.239.0 (the user, 12/4: \"i don't think the chance column is needed for usage change, and it should order by change on initial load\"; \"hot and cold order\"): usage moves have no chance column and open on the biggest change; hot and cold open on league rank");
+  const C = await import("../src/situations/concepts.js"), SPL = await import("../src/situations/splits.js");
+  ok(C.ZERO_CAREER.push === 0.15 && SPL.SPLITS.ownMin === 6,
+    "0.239.0: the career-long zero run's push is 0.15 (\"can lower longest of his career to 0.15\"); a quarter split's baseline is this season alone from 6 earlier games (\"can switch to this season\")");
+}
+
 // ---------- 0.185.0: a star's recent 4th quarters and clutch time against his own (the splits scan) ----------
 {
   const SPL = await import("../src/situations/splits.js");
@@ -7232,9 +7250,11 @@ await bridgeChecks(ok, root);
   const meta = JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")), last = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8"));
   const L = SPL.splitLines({ rows: upTo, names: meta.names, last, slate: [{ home: "BOS", away: "XXX" }] }), tat = L.find((l) => l.id === id && l.dir === "down");   // 0.187.0: a player has a line each way; his slide is the down one
   ok(six.length === 6 && sum(2) === 22 && `${sum(3)}-${sum(4)}` === "6-25" && `${sum(5)}-${sum(6)}` === "1-13" && `${sum(7)}-${sum(8)}` === "9-15"
-    && tat && tat.dir === "down" && tat.stretch === "q4" && /^Jayson Tatum in the 4th quarter of his last \d+ games with a 4th quarter \(he didn't play in the 4th in 3 other games since/.test(tat.text) && / last season\): 5\.5 points a game|15 last season\)/.test(tat.text)
+    && tat && tat.dir === "down" && tat.stretch === "q4" && /^Jayson Tatum in the 4th quarter of his last \d+ games with a 4th quarter \(he didn't play in the 4th in \d+ other games? since/.test(tat.text)
+    // 0.239.0 (the user, 12/4: "can switch to this season"): with 6+ of this season's own earlier 4th quarters, last season leaves the baseline
+    && /\(8 this season\): 4\.3 points a game/.test(tat.text) && !/last season/.test(tat.text) && tat.before.lastSeason === 0
     && L.every((l) => l.kind === "split" && l.chance <= SPL.SPLITS.p && l.team && (l.player || l.teamLine)) && last.games >= 1200 && last.q4[id][0] === 15,
-    "splits (0.185.0; the user, 11/28, of Kalshi's \"Jayson Tatum in the 4th Quarter of his last 6 games: 3.7 PPG, 24.0 FG% (6-25 FG), 7.7 3PT% (1-13 3PT), 60.0 FT% (9-15 FT)\": \"were stats like this sliced up never checked?\"): our store gives the same six 4th quarters (22 points, 6-25, 1-13, 9-15); the scan finds Tatum's slide, says the 4th quarters he sat out, and sets it against his own before (this season and last season's 15)",
+    "splits (0.185.0; the user, 11/28, of Kalshi's \"Jayson Tatum in the 4th Quarter of his last 6 games: 3.7 PPG, 24.0 FG% (6-25 FG), 7.7 3PT% (1-13 3PT), 60.0 FT% (9-15 FT)\": \"were stats like this sliced up never checked?\"): our store gives the same six 4th quarters (22 points, 6-25, 1-13, 9-15); the scan finds Tatum's slide, says the 4th quarters he sat out, and sets it against his own before (this season's 8 alone, 0.239.0; this season and last season's 15 before)",
     JSON.stringify({ six, tat }));
   // a base 3-point rate from a few attempts is not printed; one direction a line
   ok(!L.some((l) => /(?<![\d.])0\.0% 3PT \(clutch/.test(l.text)) && new Set(L.map((l) => `${l.id}|${l.dir}`)).size === L.length,

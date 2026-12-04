@@ -231,7 +231,7 @@
     <select id="ffloor"></select>
     <select id="fmin"><option value="0">any minutes</option><option value="15">15+ min each</option><option value="20" selected>20+ min each</option><option value="25">25+ min each</option></select>
     <span class="toggle" id="fview"><button data-v="stretch" class="on">Stretches</button><button data-v="runs">Runs</button></span>
-    <span class="toggle" id="forder"><button data-o="stake" class="on">Matters most</button><button data-o="sd">Most SD</button></span>
+    <span class="toggle" id="forder"><button data-o="rank" class="on">League rank</button><button data-o="stake">Matters most</button><button data-o="sd">Most SD</button></span>
   </div>
   <div id="fstand"></div>
   <div class="key" id="fkey"></div>
@@ -268,13 +268,18 @@
 <footer id="foot"></footer>
 <style>.solo-off { display: none !important; }</style>
 <script>
+// 0.239.0 (the user, 12/4: "Fix the kornet chance 54-digit number"): every "1 in N" on this page past a billion reads
+// "1 in more than a billion" (a 91-game run across two seasons had a chance of 7.7e-54). Mine: the billion.
+const ONE_IN_MAX = 1e9, oneInText = (n) => (n > ONE_IN_MAX ? "1 in more than a billion" : `1 in ${Math.max(2, Math.round(n)).toLocaleString()}`);
+</script>
+<script>
 // 0.206.2 (the user, 12/1: "now that most table have their own page, they should have a summary chart above with the
 // standouts"): the parts that had no Stands out box (shifts, against one team, straight starts, absences, more trackers) get
 // one above their table, read from the table as drawn: five rows, picked the way each part ranks (the least likely by chance,
 // the longest run, the most games missed), redrawn when the table changes (a filter, a date, a sort).
 (function () {
   const num = (s) => { const m = String(s || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
-  const chance = (s) => { const m = String(s || "").replace(/,/g, "").match(/1 in (\d+)/); return m ? +m[1] + (/under/.test(s) ? 1 : 0) : 0; };
+  const chance = (s) => { if (/more than a billion/.test(s)) return 2e9; const m = String(s || "").replace(/,/g, "").match(/1 in (\d+)/); return m ? +m[1] + (/under/.test(s) ? 1 : 0) : 0; };
   const t = (c) => (c?.textContent || "").trim();
   const team = (c) => t(c).replace(/\s*tonight$/, "");
   const e = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -289,10 +294,14 @@
     abtab: { lab: "Stands out: the team changes most without him", rank: (r) => +(r[0].parentElement.dataset.impact || 0),
       say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): the team is ${e(t(r[4]))} with him, ${e(t(r[5]))} without (he has missed ${e(t(r[3]))})${t(r[9]) ? `; up most: ${e(r[9].firstElementChild ? t(r[9].firstElementChild) : t(r[9]))}` : ""}` },
     cotab: { lab: "Stands out: the least likely by chance", rank: (r) => chance(t(r[6])),
-      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[2]))} ${/all season/.test(t(r[3])) ? `in all ${num(t(r[3]))} of his games this season` : `in ${e(t(r[3]))} straight games`} (${e(t(r[4]))} minutes)` },
+      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[2]))} ${/all season/.test(t(r[3])) ? `in all ${num(t(r[3]))} of his games this season` : `in ${e(t(r[3]))} straight games`} (${e(t(r[4]))} minutes)`,
+      // 0.239.0: usage moves have no chance column; their box takes the biggest changes, as the table does
+      when: () => document.getElementById("cosel")?.value === "usage",
+      alt: { lab: "Stands out: the biggest changes", rank: (r) => num(t(r[6])), say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): usage ${e(t(r[4]))} over his last ${e(t(r[2]))}, from ${e(t(r[5]))} (${e(t(r[6]))})` } },
   };
   function draw(id) {
-    const tab = document.getElementById(id), c = CFG[id]; if (!tab) return;
+    const tab = document.getElementById(id); let c = CFG[id]; if (!tab) return;
+    if (c.when && c.when()) c = c.alt;
     const anchor = tab.closest(".scroll") || tab;
     let box = anchor.previousElementSibling?.classList?.contains("autostand") ? anchor.previousElementSibling : null;
     const rows = [...tab.querySelectorAll("tr")].filter((r) => !r.querySelector("th") && r.children.length > 3).map((r) => [...r.children]);
@@ -402,7 +411,7 @@ function renderOutliers() {
       const extra = n.careerHigh ? ` · <span class="ch">career high</span>${n.prevCareer ? ` (was ${n.prevCareer})` : ""}`
         : n.tiesCareer ? ` · <span class="ch">ties career high</span>`
         : n.seasonHigh ? ` · <span class="sh">season high</span>${n.prevHigh != null ? ` (was ${n.prevHigh})` : ""}` : "";
-      return `<span class="ochip ${cls}${n.careerHigh ? " career" : ""}"><b>${n.value}</b> ${lbl}<small>avg ${n.avg}${extra}${n.oneIn ? ` · 1 in ${n.oneIn.toLocaleString()}` : ""}</small></span>`;
+      return `<span class="ochip ${cls}${n.careerHigh ? " career" : ""}"><b>${n.value}</b> ${lbl}<small>avg ${n.avg}${extra}${n.oneIn ? ` · ${oneInText(n.oneIn)}` : ""}</small></span>`;
     }).join("");
     const shortMin = a.notes.some((n) => n.stat === "min" && n.low);
     return `<li><div class="pl"><b>${esc(a.name)}</b><span class="team">${a.team} ${a.home ? "vs" : "@"} ${a.opp} · ${a.win ? "W" : "L"}</span></div>
@@ -494,7 +503,7 @@ document.querySelectorAll("#sgroup button").forEach((b) => b.onclick = () => { s
 document.querySelectorAll("#tdir button").forEach((b) => b.onclick = () => { tdir = b.dataset.d; sync(); renderTeams(); });
 
 // ---- Hot and cold (GameFlow's hot hand, 0.56): docs/data/form.json ----
-let FD = null, fdir = "up", fview = "stretch", forder = "stake";
+let FD = null, fdir = "up", fview = "stretch", forder = "rank";   // 0.239.0: league rank first (the user, 12/4: "hot and cold order")
 function setFloors() {
   const k = $("ffloor"), key = $("fstat").value, want = FLOORS[key] || FLOORS.pts, keep = k.value;
   k.innerHTML = want.map((v) => `<option value="${v}">${v ? `${v}+ ${key === "min" ? "min" : key === "pra" ? "PRA" : STATS[key].split(" ")[0]}` : "no floor"}</option>`).join("");
@@ -521,8 +530,14 @@ function renderForm() {
   // most" orders by stake; "Most SD" by his own standard deviations, as before.
   const mark = leagueMark(Object.values(FD.players).map((p) => ({ value: p.g.reduce((a, r) => a + statOf(r, key), 0) / p.g.length, min: p.g.reduce((a, r) => a + statOf(r, "min"), 0) / p.g.length })));
   const rows = formRows(FD.players, { len, key, dir: fdir, floor, minMinutes }).filter((r) => (hot ? r.z >= k : r.z <= -k)).map((r) => ({ ...r, stake: stake(r.gap, mark.spread, r.minAvg) }));
+  // 0.239.0 (the user, 12/4, picking "order by league rank" for this table): hot stretches by where the stretch would stand among
+  // the regulars' season averages (the best level first); cold ones by where his normal stands (the best player falling
+  // first). The swing still decides which rows count for the box (stake 1+); the rank decides the order.
+  const regAvg0 = Object.values(FD.players).map((p) => ({ v: p.g.reduce((a, r) => a + statOf(r, key), 0) / p.g.length, m: p.g.reduce((a, r) => a + statOf(r, "min"), 0) / p.g.length })).filter((x) => x.m >= 20).map((x) => x.v);
+  const placeOf = (v) => regAvg0.filter((x) => x > v).length + 1, rankKey = (r) => placeOf(hot ? r.recentAvg : r.baseAvg);
   if (forder === "stake") rows.sort((a, b) => b.stake - a.stake);
-  const so = rows.filter((r) => r.real && r.stake >= 1).sort((a, b) => b.stake - a.stake).slice(0, 5);
+  if (forder === "rank") rows.sort((a, b) => rankKey(a) - rankKey(b) || b.stake - a.stake);
+  const so = rows.filter((r) => r.real && r.stake >= 1).sort(forder === "rank" ? (a, b) => rankKey(a) - rankKey(b) || b.stake - a.stake : (a, b) => b.stake - a.stake).slice(0, 5);
   // 0.228.0 (the user, 12/3, of Barnes "+11.0 from his 23.8 (+1.0 SD)" under Harden's "+10.4 from his 16.4 (+1.6 SD)": "is barnes
   // penalized in standard deviation because his baseline is higher than harden's?... maybe also compared to the league average or
   // some sore of baseline?"). The SD is each man's own game-to-game spread before the stretch (Barnes's 10.7 points, Harden's 6.4),
@@ -534,7 +549,7 @@ function renderForm() {
   // stand among the regulars, and stops. Minutes, league spreads and his own SD are in the table under it.
   $("fstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((r) => `<li><b>${esc(r.name)}</b> (${esc(r.team)}): ${r.recentAvg.toFixed(1)} ${word} over his last ${len}, ${hot ? "up" : "down"} from ${r.baseAvg.toFixed(1)}${regAvgs.length >= 30 ? `. Would rank ${lvl(r.recentAvg)} of ${regAvgs.length} regulars (normally ${lvl(r.baseAvg)})` : ""}.</li>`).join("")}</ul></div>` : "";
   const lgRow = mark.n ? `<tr class="lg"><td><b>League</b></td><td>${mark.n} regulars</td><td class="num"></td><td class="num">${mark.mean.toFixed(1)}</td><td class="num" title="the spread of regulars' averages">±${mark.spread.toFixed(1)}</td><td class="num"></td><td class="team">regulars: 20+ minutes a game</td><td class="num"></td><td class="num">${mark.minMean.toFixed(0)}</td><td class="num">${mark.mean.toFixed(1)}</td><td></td><td class="num"></td></tr>` : "";
-  $("fkey").innerHTML = `His last ${len} games against his <b>normal</b> (his games before them). ${forder === "stake" ? "Ordered by the swing against the league, weighted by minutes." : "Ordered by standard deviations of his own normal."} Dimmed rows: one big night carried it. <details><summary>How it is measured</summary>The normal needs 5+ games; SD is the standard deviation of that normal. ${forder === "stake" ? "Matters most: the gap in league spreads (the League line's ±) times his share of a game, so a starter's swing outranks a bench man's of the same SD. " : ""}<b>Real</b>: the middle game of the stretch is also ${hot ? "above" : "below"} normal; rows that fail it are dimmed. ${floor ? `Floor: ${hot ? "the stretch" : "his normal"} at ${floor}+. ` : ""}${minMinutes ? `Every game of the stretch ${minMinutes}+ minutes. ` : ""}P / R / A: whether points, rebounds and assists all moved the same way. ${hot ? "Hot" : "Cold"} stretches in points also go on the Watch List when he plays that night (1.0+ SD, real, 15+ points, 20+ minutes).</details>`;
+  $("fkey").innerHTML = `His last ${len} games against his <b>normal</b> (his games before them). ${forder === "rank" ? (hot ? "Ordered by where the stretch would rank among the regulars (the best first)." : "Ordered by where his normal ranks among the regulars (the best player first).") : forder === "stake" ? "Ordered by the swing against the league, weighted by minutes." : "Ordered by standard deviations of his own normal."} Dimmed rows: one big night carried it. <details><summary>How it is measured</summary>The normal needs 5+ games; SD is the standard deviation of that normal. ${forder === "stake" ? "Matters most: the gap in league spreads (the League line's ±) times his share of a game, so a starter's swing outranks a bench man's of the same SD. " : ""}<b>Real</b>: the middle game of the stretch is also ${hot ? "above" : "below"} normal; rows that fail it are dimmed. ${floor ? `Floor: ${hot ? "the stretch" : "his normal"} at ${floor}+. ` : ""}${minMinutes ? `Every game of the stretch ${minMinutes}+ minutes. ` : ""}P / R / A: whether points, rebounds and assists all moved the same way. ${hot ? "Hot" : "Cold"} stretches in points also go on the Watch List when he plays that night (1.0+ SD, real, 15+ points, 20+ minutes).</details>`;
   $("ftab").innerHTML = `<tr><th>Player</th><th>Team</th><th class="num">Last ${len}</th><th class="num">Normal</th><th class="num">Gap</th><th class="num">SD</th><th>The games</th><th class="num">${hot ? "Above" : "Below"}</th><th class="num">Min</th><th class="num">Season</th><th>P / R / A</th><th class="num">Latest</th></tr>` + lgRow +
     (rows.slice(0, 40).map((r) => `<tr style="${r.real ? "" : "opacity:.5"}"><td><b>${esc(r.name)}</b></td><td>${r.team}</td><td class="num"><b>${r.recentAvg.toFixed(1)}</b></td><td class="num">${r.baseAvg.toFixed(1)} <span class="team">${r.baseN} g</span></td><td class="num ${hot ? "hi" : "lo"}">${r.gap > 0 ? "+" : ""}${r.gap.toFixed(1)}</td><td class="num">${r.z > 0 ? "+" : ""}${r.z.toFixed(1)}</td><td class="team">${r.values.join(", ")}</td><td class="num">${hot ? r.above : r.below} of ${len}</td><td class="num">${r.minAvg.toFixed(0)}</td><td class="num">${r.seasonAvg.toFixed(1)}</td><td>${r.cats.map((c) => `<span class="${c.moved ? (hot ? "hi" : "lo") : "team"}">${c.cat === "pts" ? "P" : c.cat === "reb" ? "R" : "A"}</span>`).join(" ")}</td><td class="num">${md(r.last)}</td></tr>`).join("") || `<tr><td class="empty" colspan="12">Nobody clears this filter.</td></tr>`);
 }
@@ -627,7 +642,7 @@ function renderSplits() {
   };
   const f1 = (x) => (x == null ? "" : Number(x).toFixed(1)), sg1 = (x) => (x == null ? "" : `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`);
   const gapCell = (a, b, up) => { if (a == null || b == null) return `<td class="num"></td>`; const d = a - b; return `<td class="num ${Math.abs(d) < 0.05 ? "" : (d > 0) === up ? "hi" : "lo"}">${sg1(d)}</td>`; };
-  const odds = (l) => `1 in ${Math.max(2, Math.round(1 / l.chance)).toLocaleString()}`;
+  const odds = (l) => oneInText(1 / l.chance);
   const pick = (on.size ? rows.filter((l) => on.has(l.team)) : rows).slice().sort((a, b) => a.chance - b.chance).slice(0, 5);
   $("spstand").innerHTML = pick.length ? `<div class="stand"><b class="lab">Stands out${on.size ? " tonight" : ""}: the rarest</b><ul>${pick.map((l) => { const x = nums(l) || {};
     return `<li><b>${esc(l.player || l.team)}</b> ${SP_NAME[what(l)] || esc(what(l))}, ${esc(x.a || "")}: ${x.ap != null && x.byPts !== false ? `${f1(x.ap)} pts (${f1(x.bp)} ${esc((x.b || "").split(" (")[0])})` : x.am != null ? `${sg1(x.am)} a game${x.ap != null && x.pa != null ? `, ${f1(x.ap)}-${f1(x.pa)}` : ""} (${sg1(x.bm)} ${esc((x.b || "").split(" (")[0])})` : ""}${x.afg != null && x.bfg != null ? `, ${f1(x.afg)}% FG (${f1(x.bfg)}%)` : ""}${x.a3 ? `, ${x.a3} 3PT` : ""} · ${odds(l)}</li>`; }).join("")}</ul></div>` : "";
@@ -718,11 +733,11 @@ fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
   $("cosel").innerHTML = keys.map((k) => `<option value="${k}">${NAMES[k]} (${d.lines[k].length})</option>`).join("");
   // 0.202.0 (the user, 11/30: "this is too much text. i think numbers would work better, probably with some columns"): each
   // tracker as its own columns; the sentence stays as the row's tooltip
-  const md = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}` : ""), odds = (x) => (x.chance ? `1 in ${Math.max(2, Math.round(1 / x.chance)).toLocaleString()}` : ""), sg = (x) => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}`);
+  const md = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}` : ""), odds = (x) => (x.chance ? oneInText(1 / x.chance) : ""), sg = (x) => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}`);
   const ZW = { fta: "free throw attempts", fg3a: "3-point attempts", blk: "blocks", stl: "steals", ast: "assists", reb: "rebounds", tov: "turnovers" };
   const COLS = {
     zero: [["A run of", (c) => `${c.good ? "" : "no "}${c.good ? "no turnovers" : ZW[c.stat] || c.stat}`], ["Games", (c) => `${c.games}${c.seasonGames != null ? ` (${c.seasonGames} this season, all of them)` : c.whole ? " (all season)" : ""}`, 1], ["Minutes", (c) => c.minutes, 1], ["His rate / 36", (c) => c.per36, 1], ["Longest before", (c) => (c.careerLong == null ? "" : c.careerMost ? `<span class="lo" title="This run is the longest of his career">${c.careerLong}</span>` : c.careerLong), 1], ["Chance", (c, x) => (c.season ? `most in the league${c.next ? `; next ${esc(c.next)} ${c.nextMin}` : ""}` : odds(x)), 1]],
-    usage: [["Last", (c) => `${c.games} games`, 1], ["Since", (c) => md(c.since), 1], ["Usage", (c) => `${c.usg}%`, 1], ["Before", (c) => `${c.before}%`, 1], ["Change", (c) => `<span class="${c.usg > c.before ? "hi" : "lo"}">${sg(c.usg - c.before)}</span>`, 1], ["Min now", (c) => c.mpg, 1], ["Min before", (c) => c.mpgBefore, 1], ["Chance", (c, x) => odds(x), 1]],
+    usage: [["Last", (c) => `${c.games} games`, 1], ["Since", (c) => md(c.since), 1], ["Usage", (c) => `${c.usg}%`, 1], ["Before", (c) => `${c.before}%`, 1], ["Change", (c) => `<span class="${c.usg > c.before ? "hi" : "lo"}">${sg(c.usg - c.before)}</span>`, 1], ["Min now", (c) => c.mpg, 1], ["Min before", (c) => c.mpgBefore, 1]],   // 0.239.0 (the user, 12/4: "i don't think the chance column is needed for usage change, and it should order by change on initial load"): no Chance column; biggest change first
     markrec: [["When he has", (c) => esc(c.mark)], ["Team", (c) => c.hit, 1], ["When he doesn't", (c) => c.miss, 1], ["Chance", (c, x) => odds(x), 1]],
     winloss: [["PTS in wins", (c) => c.wPts, 1], ["FG%", (c) => c.wFg, 1], ["G", (c) => c.wG, 1], ["PTS in losses", (c) => c.lPts, 1], ["FG%", (c) => c.lFg, 1], ["G", (c) => c.lG, 1], ["Gap", (c) => `<span class="${c.gap > 0 ? "hi" : "lo"}">${sg(c.gap)}</span>`, 1]],
     q4bench: [["Sat the 4th", (c) => c.sat, 1], ["Of close games", (c) => c.of, 1], ["Chance", (c, x) => odds(x), 1]],
@@ -733,7 +748,8 @@ fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
     since: [["Leads in", (c) => `${c.stat}${c.mode === "tot" ? " (total)" : " a game"}`], ["Since", (c) => md(c.from), 1], ["His", (c) => c.value, 1], ["Games", (c) => c.games, 1], ["Next", (c) => (c.next ? `${esc(c.next)}, ${c.nextValue}` : "")]],
   };
   const show = () => {
-    const k = $("cosel").value, L = d.lines[k] || [], C = COLS[k];
+    const k = $("cosel").value, C = COLS[k];
+    const L = k === "usage" ? [...(d.lines[k] || [])].sort((a, b) => Math.abs((b.cols?.usg ?? 0) - (b.cols?.before ?? 0)) - Math.abs((a.cols?.usg ?? 0) - (a.cols?.before ?? 0))) : d.lines[k] || [];
     if (!L.length) { $("cotab").innerHTML = `<tr><td class="small" style="color:var(--muted)">None today.</td></tr>`; return; }
     $("cotab").innerHTML = C && L.every((x) => x.cols)
       ? `<tr><th>Player</th><th>Team</th>${C.map(([h, , n]) => `<th${n ? ' class="num"' : ""}>${h}</th>`).join("")}</tr>` + L.map((x) => `<tr title="${esc(x.text)}"><td><b>${esc(x.player || "")}</b></td><td>${esc(x.team)}</td>${C.map(([, f, n]) => `<td${n ? ' class="num"' : ""}>${f(x.cols, x) ?? ""}</td>`).join("")}</tr>`).join("")
