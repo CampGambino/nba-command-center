@@ -2,6 +2,12 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.236.1 (2026-12-04): each notes line carries its PDF page
+
+The user, 12/4, asking that the daily review keep a list of wrong and possibly wrong game-notes items for the teams' PR staffs: **"hopefully with a page number so I can double check."** `docs/data/notes-facts.json` lines now have `page` (the notes PDF's page the sentence was read from, 1 = the first; absent for a line we wrote, such as the coach's record). The reader already knew it (`src/notes/narrative.js`, `pdf-layout.js`); `scripts/tonight.js` dropped it when writing the file. Nothing on the site reads it yet.
+
+**Self-audit.** Suite 1,265 without the notes PDFs. NBA.com refuses this cloud session's requests for the notes PDFs (403), so the field could not be seen from a local build: it is checked on the first published build after this one.
+
 ## 0.236.0 (2026-12-04): a run without a stat that began last season is counted whole
 
 The user, 12/4 (on the daily home page review's finding 13, "Luke Kornet hasn't attempted a three in 23 straight games (349 minutes), every game he has played this season", when he had no three-point attempt in any of his 68 games of 2025-26 either): **"we can fix the zero-run cut off at the season's start."**

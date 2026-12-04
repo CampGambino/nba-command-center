@@ -209,6 +209,8 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));
       const seenFile = path.join(factsDir, `${e.team}.json`);
       const seen = fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {};
+      // 0.236.1 (the user, 12/4, of the game-notes corrections list for the teams' PR staffs: "hopefully with a page number so I
+      // can double check"): each line carries the PDF page it was read from (1 = the first page; none for a line we wrote).
       const facts = lines.map((l) => {
         const k = keyOf(l.text);
         // 0.157.0: the same words in another order aren't a new line. Phoenix's "(Nov. 2 and Nov. Season 4)" on 11/25 was a
@@ -252,7 +254,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         // its score and its place; an ordinary round number far off (Portis, 5.5 -> 4.1) loses the distance.
         const aged = old > 0 ? Math.min(raw, 4.8) - SHELF.penalty * old : raw;   // 4.8: the most a notes line counts for on the Watch List
         const score = far > 0 && aged - far < 4.8 ? aged - far : aged;
-        return { aged: old > 0 ? { age: ev.age, days: ev.days, why: ev.why } : undefined, reach: far > 0 ? { ...rc, far, ...(score === aged ? { kept: true } : {}) } : undefined, text: l.text, kind: l.kind, player: named ? l.player : null, playerId: named ? l.playerId : null, how: l.how, game: l.boxGame ? { d: l.boxGame.d, opp: l.boxGame.opp } : undefined, when: l.when, isNew, firstSeen: seen[k], score: Math.round(score * 100) / 100,
+        return { page: Number.isInteger(l.page) ? l.page : undefined, aged: old > 0 ? { age: ev.age, days: ev.days, why: ev.why } : undefined, reach: far > 0 ? { ...rc, far, ...(score === aged ? { kept: true } : {}) } : undefined, text: l.text, kind: l.kind, player: named ? l.player : null, playerId: named ? l.playerId : null, how: l.how, game: l.boxGame ? { d: l.boxGame.d, opp: l.boxGame.opp } : undefined, when: l.when, isNew, firstSeen: seen[k], score: Math.round(score * 100) / 100,
           type: l.type, tag: l.tag, matchup: l.matchup || undefined, gpCheck: l.gpCheck || undefined, verified: l.verified, feat: l.feat, creditedFirst: l.creditedFirst, printed: l.printed, rankCheck: l.rankCheck, hook: l.hook ? { text: l.hook.text, live: !!l.hook.live, stale: !!stale } : undefined, model: l.model, kept: l.kept };
       }).sort((a, b) => b.score - a.score);
       // Keep 60 days of first-seen dates.
