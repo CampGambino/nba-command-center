@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 8 };   // ownMin: 0.227.0, mine
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6 };   // ownMin: 0.227.0, mine (8); 6 since 0.238.0 (the 12/4 review: Embiid's 1st quarters, 5.5 in his first 6 this season, read as a drop against a blended 7.6)
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -36,7 +36,7 @@ const STRETCH = {
   q4: { ...Q(4, "4th"), minWinFga: 12 },
   h1: { say: (k) => `in the first half of his last ${k} games`, base: "first halves", minWinFga: 20, short: "the first half", has: "a first half", half: true },
   h2: { say: (k) => `in the second half of his last ${k} games`, base: "second halves", minWinFga: 20, short: "the second half", has: "a second half", half: true },
-  clutch: { say: (k) => `in clutch time in his last ${k} games with clutch time`, base: "clutch time", minWinFga: 10, note: "clutch time: the last five minutes of the 4th or overtime, within 5" },
+  clutch: { say: (k) => `in clutch time in his last ${k} games with clutch time`, base: "clutch time", minWinFga: 10 },   // 0.238.0: no explainer (the user, 12/4: "I know what clutch situation is so adding the explainer is a waste of characters")
 };
 export const STRETCHES = Object.keys(STRETCH);
 export const STRETCH_WEIGHT = { q1: 0.3, q2: 0.3, q3: 0.3, h1: 0.15, h2: 0.15, q4: 0, clutch: 0 };

@@ -2,6 +2,40 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.238.0 (2026-12-04): the rest of the 12/4 review's list
+
+The user, of the still-to-build list from the 12/4 home page review (`claude/rulings-2026-12-04-review.md`): **"fix them all"**. Every rule is for every team.
+
+**Ranks and floors**
+- **Coaching places from today's counts** (src/records/guide.js): an active coach on the list counts with his wins and games now, and the place a pass gives is counted from the Guide's rank of the coach passed, moved by the listed coaches who crossed that total since: "Quin Snyder: a win tonight passes Terry Stotts (517) for 39th" (was 38th; Mike Brown is at 519). A total someone else holds is "a share of".
+- **The best (worst) national-TV record says its floor** when a team with fewer games is better (worse): "(the best national-TV record in the NBA among teams with 5+ national games, the most wins; MIN is 4-0 in fewer)". A team is named from 3 national games (tonight.js `tvLines`; the 3 is mine).
+- **Shooting against his career says both floors**: "the furthest below among the 194 players with 40+ attempts this season and 300+ before it" (detectors.js).
+- **Career highs allowed: a tie is said**, and tied teams that meet tonight share one line: "SAS and DAL have each allowed 4 career-high scoring games this season, tied for the most in the NBA (latest: Jamal Shead 23, 12/2 vs SAS; Svi Mykhailiuk 39, 11/22 vs DAL)".
+
+**One claim said once, every part kept** (tonight.js `mergeSameClaims`, steps 7 to 12; folded lines are added to tonight.json `covered`, which the page's notes and Matchups sections skip):
+- two notes tellings of one player's same dated game: the longer, plus what only the other had ("… four rebounds → Also three blocks." for Tacko Fall);
+- a close-game record in a luck line's brackets and in a line of its own: the luck line, with "one of 2 teams unbeaten … (DEN (2-0) is the other)";
+- a clutch split and the notes' clutch line over the same shots (15-19): the split (it compares with last season), with the notes' sentence, explainer dropped;
+- "Last meeting" beside a notes line about that game with its date written out ("Nov. 4 vs. DAL"): the notes line, "→ Last meeting: 52 points, 24 rebounds (won)";
+- one player's same count in two found lines (6 40-point games; 80 blocks): the stronger, with the other's angle;
+- a player's "teams have won N straight against X with him playing" whose games all fall inside his team's series streak (the user: "they are only the same if the player was on the team for those games"; the dates prove it, a team plays one game a day; a day either way for files that date late games by UTC): folded into the series line by name, "→ With him playing: Devin Vassell and Julian Champagnie in all 7; Victor Wembanyama, Dylan Harper (every game of his career) and Stephon Castle in 6." matchup.js items carry the games' `dates`.
+- a notes countdown that a milestone line says for the same player and number ("needs 35 points (1,965) to reach 2,000") is covered, whether or not it made tonight's list.
+- **Not merged, on purpose:** Jalen Johnson's "a double-double in 7 of his last 12 games vs. PHI" beside "7 straight". The user ruled on 12/1 (0.208.12, Moussa Diabaté's 5 of 11 and 5 straight): "these are not the same thing".
+
+**Lines made more accurate**
+- **A run told in part** (the user: "we can use this and display the information more accurately"): "at least 15-5-5-4-2 in back-to-back games" (or "in N straight games") is counted on in the box scores, the dashed numbers in the order the sentence names its stats; when the run now takes in the game the line dates: "Now 3 straight (11/27 to 12/2) by the box scores. 4 if he does it again tonight." (facts.js `partRun`). Its place in history (Basketball-Reference has it tied with Michael Jordan's 1988 run) needs a table of stat-line runs since 1983-84; not built.
+- **A player's own best or worst start counts his whole career** (prep.js `ownStartLines` takes the career logs): LeBron James's 298 points through 17 games tie his 2003-04 start, so "his fewest … since 2016-17" is no longer said beside "17.5 PPG (career-low)".
+- **A quarter split's direction is checked from 6 of this season's games** (was 8, mine; still mine): Embiid's 1st quarters (5.5 in his first 6, 6.2 since) no longer read as a drop against a blended 7.6.
+- **Clutch splits lose their explainer** (the user: "I know what clutch situation is").
+- **One decimal** in concept lines: "43.0% shooting", "usage rate is 31.0% … (30.0 minutes a game)".
+- **A franchise ledger is team history**: "for seventh on the franchise's all-time ledger" is tagged "7th in team history" (was "7th all-time").
+- **"the 1,116 of his career"** reads "the 1,116th" (a raised ending lost in the PDF; the user: "likely correct on missing the 'th'"), narrative.js.
+- **Kyrie Irving's career assists** are on file as 4,445 (src/data/verified-totals.json; the user's Basketball-Reference screenshot; our box scores have 250 in 2015-16, Basketball-Reference 249).
+
+**Replays.** (1) `tonightCandidates` on the committed inputs of 11/25, 11/29, 12/1, 12/2, 12/3 and 12/4, old code beside new: every change is one of the merges or wordings above (12/4: 198 lines to 191, 5 newly covered; earlier days add Şengün's 3 triple-doubles twice, the Knicks' "worst national-TV record" with its floor, PHI's close-game line each day). (2) A full local build of 12/4 against the published 5:53 PM build: the stream went 205 to 190, every difference one of the above (Snyder 39th; Embiid's 1st-quarter split and LeBron's start line gone; the Spurs' and Hawks' series lines carrying their players). The page renders, and its Matchups section now counts the folded lines "in the storylines" (SAS @ DAL: "6 in the storylines").
+
+**Self-audit.** Suite 1,269 without the notes PDFs (new: the six merges with a moved player left alone, the part-told run with a date outside it; updated: the shooting line's floors; the 0.113 test now expects "Not this season"). Found and fixed while building: the first coach rule recounted places from the list alone, which a list of a few coaches (the test's) turns into 1st; the national-TV floor first named 1-0 teams. Not built: a franchise rank checked against the notes' own leader board, and a "He …" sentence dated from the sentence before it (both need a notes PDF to test: NBA.com refuses this cloud session); the Flagg run's place in history (above).
+
 ## 0.237.0 (2026-12-04): notes lines checked against his career, the league and last season
 
 The user's rulings on the 12/4 home page review (`claude/rulings-2026-12-04-review.md`, rulings 1 and 3), then **"proceed"**: "we have the more accurate data, but it's still good to check and display the correct information", "we can override if we know we are right", and "you have the information to check against, both in the game notes to see what season the achievement occurred, and the current history". The notes' words stay as printed; what our data says goes in the tag, a note, or the reason a line is trimmed. Every rule is for every team. New file `src/notes/career.js`; `annotate` (src/notes/facts.js) takes three new inputs, which `scripts/tonight.js` reads once a build: `cbox` (the team's players' games before this season, from src/data/player-logs-career.json.gz), `league` (every player's totals this season, from all thirty teams' box files) and `past` (the team's games last season, from src/data/nba-results-history.json). Without any of them, its checks are skipped.

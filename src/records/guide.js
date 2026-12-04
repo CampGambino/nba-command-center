@@ -296,6 +296,15 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
       ...(c.games >= 900 ? [{ name: c.name, stat: "games", value: Math.floor(c.games / 100) * 100 + 100 }] : []),
     ]);
   }
+  // 0.238.0 (the user, 12/4, of "Quin Snyder: a win tonight passes Terry Stotts (517) for 38th in career coaching wins": Mike
+  // Brown (519) had already passed Stotts, so Snyder, tied with Stotts at 517, would be 39th alone): the list's ranks are the
+  // Guide's from before the season. Every active coach on it counts with his wins and games now, and the places are counted
+  // again from those numbers; the place a pass gives is the one he would hold with that many.
+  const nowOf = new Map(coachWatch.map((c) => { const R = results[c.team] || []; return [c.name, { wins: c.wins == null ? null : c.wins + R.filter((r) => r.win).length, games: c.games == null ? null : c.games + R.length }]; }));
+  const boardNow = (stat) => {
+    const list = coachBoard(stat).map((t) => ({ ...t, value: nowOf.get(t.name)?.[stat] ?? t.value }));
+    return list;
+  };
   for (const c of coachWatch) {
     const R = results[c.team] || [];
     const tw = R.filter((r) => r.win).length, tg = R.length;
@@ -304,13 +313,17 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
       const now = c[stat] + (stat === "wins" ? tw : tg);
       const rate = stat === "games" ? 1 : tg ? tw / tg : 0.5;
       const last = c.name.split(" ").pop();
-      const ahead = coachBoard(stat).filter((t) => t.name !== c.name && t.value >= now).sort((a, b) => a.value - b.value).slice(0, 2);
+      const board = boardNow(stat).filter((t) => t.name !== c.name), guideRank = new Map(coachBoard(stat).map((t) => [t.name, t.rank]));
+      // the list may be only part of the whole (the Guide's 300-win coaches; a test's few): the place starts from the Guide's
+      // rank of the coach he passes and moves by the listed coaches who crossed his new total since
+      const placeAt = (t, v) => { const r0 = guideRank.get(t.name) ?? t.rank; return r0 - board.filter((x) => (guideRank.get(x.name) ?? x.rank) < r0 && x.value <= v).length + board.filter((x) => x !== t && (guideRank.get(x.name) ?? x.rank) >= r0 && x.value > v).length; };
+      const ahead = board.filter((t) => t.value >= now).sort((a, b) => a.value - b.value).slice(0, 2);
       for (const t of ahead) {
-        const need = t.value - now + 1;
+        const need = t.value - now + 1, at = placeAt(t, t.value + 1), tied = board.some((x) => x.value === t.value + 1);
         add({ kind: "coach", who: c.name, last, team: c.team, stat, label: stat === "games" ? "games coached" : "coaching wins", now, target: t.value + 1, need, rate,
-          passing: { name: t.name, value: t.value, rank: t.rank }, rank: t.rank,
-          text: `${last}: ${fmt(need)} ${stat === "games" ? (need === 1 ? "game" : "games") : need === 1 ? "win" : "wins"} from passing ${t.name} (${fmt(t.value)}) for ${ORD(t.rank)} in career ${stat === "games" ? "games coached" : "coaching wins"}`,
-          score: t.rank <= 10 ? 3 : 2.2 });
+          passing: { name: t.name, value: t.value, rank: t.rank }, rank: at, ...(tied ? { tied: true } : {}),
+          text: `${last}: ${fmt(need)} ${stat === "games" ? (need === 1 ? "game" : "games") : need === 1 ? "win" : "wins"} from passing ${t.name} (${fmt(t.value)}) for ${tied ? "a share of " : ""}${ORD(at)} in career ${stat === "games" ? "games coached" : "coaching wins"}`,
+          score: at <= 10 ? 3 : 2.2 });
       }
       for (const r of coachRounds.filter((r) => r.name === c.name && r.stat === stat && r.value > now)) {
         const need = r.value - now;

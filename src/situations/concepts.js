@@ -31,6 +31,8 @@ const IX = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a:
 // team box: fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf
 const BX = { fga: 1, fta: 5, tov: 11 };
 const r1 = (x) => Math.round(x * 10) / 10;
+// 0.238.0 (the 12/4 review: "43% shooting" for 42.98%; standing: averages and percentages keep one decimal): for a line's text
+const d1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const r2 = (x) => Math.round(x * 100) / 100;
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const fmt = (n) => Number(n).toLocaleString("en-US");
@@ -200,7 +202,7 @@ export function usageLines({ rows = [], names = {}, stars = {} } = {}) {
     const up = best.A.usg > best.B.usg, mpgB = gs.slice(0, -best.n).reduce((a, x) => a + x.min, 0) / (gs.length - best.n), mpgA = gs.slice(-best.n).reduce((a, x) => a + x.min, 0) / best.n;
     out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `usage|${id}`, score: r2(3.0 + Math.min(0.9, (lg10(best.p) - 2) * 0.3) + 0.6 * (stars[name] ?? 0)), chance: Number(best.p.toPrecision(2)),
       cols: { games: best.n, since: gs[gs.length - best.n].d, usg: r1(best.A.usg), before: r1(best.B.usg), mpg: r1(mpgA), mpgBefore: r1(mpgB) },
-      text: `${name}'s usage rate is ${r1(best.A.usg)}% over his last ${best.n} games (since ${md(gs[gs.length - best.n].d)}), ${up ? "up" : "down"} from ${r1(best.B.usg)}% before (${r1(mpgA)} minutes a game, ${r1(mpgB)} before)` });
+      text: `${name}'s usage rate is ${d1(best.A.usg)}% over his last ${best.n} games (since ${md(gs[gs.length - best.n].d)}), ${up ? "up" : "down"} from ${d1(best.B.usg)}% before (${d1(mpgA)} minutes a game, ${d1(mpgB)} before)` });
   }
   return out;
 }
@@ -217,11 +219,11 @@ export function winLossLines({ rows = [], names = {}, stars = {} } = {}) {
     if (mean(gs, "pts") < WINLOSS.ppg) continue;
     const z = (mean(W, "pts") - mean(L, "pts")) / Math.sqrt(vr(W, "pts") / W.length + vr(L, "pts") / L.length || 1);
     if (Math.abs(z) < WINLOSS.z) continue;
-    const fg = (a) => { const m = a.reduce((s, x) => s + x.fgm, 0), t = a.reduce((s, x) => s + x.fga, 0); return t ? `${r1((100 * m) / t)}%` : "n/a"; };
+    const fg = (a) => { const m = a.reduce((s, x) => s + x.fgm, 0), t = a.reduce((s, x) => s + x.fga, 0); return t ? `${d1((100 * m) / t)}%` : "n/a"; };
     const t = gs[gs.length - 1].team;
     out.push({ kind: "shift", team: t, player: name, key: `winloss|${id}`, score: r2(2.9 + Math.min(0.8, (Math.abs(z) - WINLOSS.z) * 0.3) + 0.6 * (stars[name] ?? 0)),
       cols: { wG: W.length, wPts: r1(mean(W, "pts")), wFg: fg(W), lG: L.length, lPts: r1(mean(L, "pts")), lFg: fg(L), gap: r1(mean(W, "pts") - mean(L, "pts")) },
-      text: `${name} in ${nick(t)} wins: ${r1(mean(W, "pts"))} points on ${fg(W)} shooting (${pl(W.length, "game")}); in losses: ${r1(mean(L, "pts"))} on ${fg(L)} (${pl(L.length, "game")})${z < 0 ? ": he scores more when they lose" : ""}` });
+      text: `${name} in ${nick(t)} wins: ${d1(mean(W, "pts"))} points on ${fg(W)} shooting (${pl(W.length, "game")}); in losses: ${d1(mean(L, "pts"))} on ${fg(L)} (${pl(L.length, "game")})${z < 0 ? ": he scores more when they lose" : ""}` });
   }
   return out;
 }
@@ -315,7 +317,7 @@ export function astToLines({ rows = [], names = {}, stars = {} } = {}) {
     if (!mine) continue;
     out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `astto|${id}`, score: r2(3.0 + Math.min(0.6, mine.n / 25) + 0.6 * (stars[name] ?? 0)),
       cols: { games: mine.n, ast: mine.a, tov: mine.t, ratio: r1(mine.a / Math.max(mine.t, 1)) },
-      text: `${name} has ${mine.a} assists and ${pl(mine.t, "turnover")} over his last ${mine.n} games, the best ratio of any ${mine.n}-game stretch this season (${mine.a / Math.max(mine.t, 1) >= 10 ? r1(mine.a / Math.max(mine.t, 1)) : (mine.a / Math.max(mine.t, 1)).toFixed(1)} to 1)` });
+      text: `${name} has ${mine.a} assists and ${pl(mine.t, "turnover")} over his last ${mine.n} games, the best ratio of any ${mine.n}-game stretch this season (${mine.a / Math.max(mine.t, 1) >= 10 ? d1(mine.a / Math.max(mine.t, 1)) : (mine.a / Math.max(mine.t, 1)).toFixed(1)} to 1)` });
   }
   return out;
 }

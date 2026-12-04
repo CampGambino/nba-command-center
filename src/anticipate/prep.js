@@ -576,8 +576,12 @@ export function paceLines({ pg, logs, names }) {
 // the league then the line says "since 2016-17".
 const OWN = { games: 8, past: 3, mpg: 20, perGame: { pts: 10, reb: 6, ast: 4, fg3m: 1.8 }, low: { past: 5, mpg: 24, bestPpg: 18 }, keep: 30 };
 const OWN_STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["fg3m", "threes"]];
-export function ownStartLines({ pg, logs, names, seasons = null, nameKey = (n) => n, keep = OWN.keep }) {
-  const L = logRows(logs);
+// 0.238.0 (the 12/4 review: "LeBron James's 298 points through 17 games are his fewest through 17 games of any season since
+// 2016-17", when his rookie season also had 298 and "17.5 PPG (career-low)" was on the page): with the career logs
+// (`career`, every regular-season game since 2003-04), his seasons before 2016-17 count too, and no span is said.
+export function ownStartLines({ pg, logs, career = null, names, seasons = null, nameKey = (n) => n, keep = OWN.keep }) {
+  const L0 = logRows(logs), LC = career ? logRows(career) : null;
+  const L = LC ? new Proxy(L0, { get: (o, id) => { const a = o[id], c = LC[id]; if (!c) return a; if (!a) return c; const first = a.reduce((m, g) => (g.d < m ? g.d : m), "9999"); return [...c.filter((g) => g.d < first), ...a]; } }) : L0;
   const out = [];
   const si = seasons?.keys ? seasons.keys.indexOf("season") : -1;
   const firstByKey = si >= 0 ? new Map(Object.entries(seasons.players || {}).map(([nm, rows]) => [nameKey(nm), rows.map((r) => r[si]).sort()[0]])) : new Map();
@@ -594,7 +598,7 @@ export function ownStartLines({ pg, logs, names, seasons = null, nameKey = (n) =
     const t = sum(gs);
     if (t.min / n < OWN.mpg) continue;
     // The logs start in 2016-17: a player whose career began before then (the NBA Guide's seasons say) gets "since 2016-17".
-    const span = all.some((x) => x.season === "2016-17") && !(firstSeason(name) >= "2016-17") ? " since 2016-17" : "";
+    const span = LC?.[id] ? "" : all.some((x) => x.season === "2016-17") && !(firstSeason(name) >= "2016-17") ? " since 2016-17" : "";
     const through = (rows, k) => rows.slice(0, n).reduce((a, g) => a + (g[k] || 0), 0);
     let best = null;
     for (const [k, label] of OWN_STATS) {

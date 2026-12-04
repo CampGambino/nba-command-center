@@ -665,7 +665,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
     // 0.205.0: the awards lists, for how well known a player is (prep.js prominence)
     let awardsEarly = null;
     try { const hfa = path.join(root, "src", "data", `nba-history-${seasonTag}.json`); if (fs.existsSync(hfa)) awardsEarly = JSON.parse(fs.readFileSync(hfa, "utf8")).awards || null; } catch { /* no awards: this season's role alone */ }
-    const prep = prepLines({ pg, rows, logs: logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
+    // 0.238.0: the career logs too (every game since 2003-04), for a player's own best and worst starts
+    let careerEarly = null; try { careerEarly = (await pastLogs()).career; } catch { /* without it, the starts count from 2016-17 */ }
+    const prep = prepLines({ pg, rows, logs: logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
       const { seasonTotals, NEAR } = await import("../src/records/seasontotals.js");

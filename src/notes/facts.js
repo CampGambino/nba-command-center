@@ -183,7 +183,8 @@ export function describe(text, meta = {}) {
   const tie1 = /\btied (?:with [^.;,]{1,40} )?for (?:the )?(?:first|most|(?:league|NBA) lead|lead)\b|\bT-(?:1st|first)\b/i.test(t);
   const sinceYr = (t.match(/\bsince (?:the )?((?:19|20)\d\d(?:-\d\d)?)\b/i) || [])[1] || null;
   const streakN = t.match(/\b(\d{2,}) (?:consecutive|straight) (?:games|starts|contests)\b/i);
-  const teamScope = /\b(?:franchise|team|club) (?:history|annals)\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise)\b|\bby any [A-Z][a-z]+s? player\b/.test(t)
+  // 0.238.0: "for seventh on the franchise's all-time ledger" (the 76ers' notes, 12/4, tagged "7th all-time") is the team's list
+  const teamScope = /\b(?:franchise|team|club) (?:history|annals)\b|\b(?:franchise|team|club)['’]s (?:all-time|career)\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise)\b|\bby any [A-Z][a-z]+s? player\b/.test(t)
     || (/\b(?:the )?only (?!NBA\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)|\b\d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ ever\b|\bone of \w+ (?!NBA\b|All\b)[A-Z][a-z]+ (?:rookies|players|guards|forwards|centers|reserves)\b|\bone of \w+ (?!NBA\b|All\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)/.test(t) && !/\bin (?:NBA|league) history\b/i.test(t)); // "the only Raptors to…" (0.69), "one of three Maverick rookies" (0.71)
   const scope = teamScope ? "franchise" : f.league ? (f.history || /since/i.test(t) && !f.season ? "nba-history" : "nba") : f.franchise ? "franchise" : null;
   let type = "other", tag = "Notes", why = "";
@@ -1011,6 +1012,31 @@ export function checkCounts(lines) {
   }
   return lines;
 }
+/**
+ * 0.238.0: a run of a stat line told by its length so far ("at least 15-5-5-4-2 in back-to-back games", "… in three straight
+ * games"): -> { said, now, first, last } when his latest games carry it and the run takes in the game the line dates (or the
+ * line has no date). The dashed numbers follow the order the sentence names its stats in, else points-rebounds-assists-
+ * steals-blocks.
+ */
+const PART_STATS = [["pts", /\bpoints?\b/i], ["reb", /\brebounds?\b/i], ["ast", /\bassists?\b/i], ["stl", /\bsteals?\b/i], ["blk", /\bblocks?\b/i]];
+export function partRun(box, playerId, text) {
+  const t = plain(text);
+  const len = /\bin back-to-back (?:games|contests|outings|nights)\b/i.test(t) ? 2 : (() => { const m = new RegExp(`\\bin ${CNT} (?:straight|consecutive) (?:games|contests|outings)\\b`, "i").exec(t); return m ? countOf(m[1]) : null; })();
+  const d = /\bat least (\d{1,2}(?:-\d{1,2}){2,4})\b/.exec(t);
+  if (!len || !d || !box?.keys) return null;
+  const nums = d[1].split("-").map(Number);
+  const named = PART_STATS.map(([k, re]) => ({ k, at: t.search(re) })).filter((x) => x.at >= 0 && x.at < d.index).sort((a, b) => a.at - b.at).map((x) => x.k);
+  const order = named.length === nums.length ? named : PART_STATS.slice(0, nums.length).map(([k]) => k);
+  const k = Object.fromEntries(box.keys.map((x, i) => [x, i]));
+  const played = (box.games || []).filter((g) => g.pl?.[playerId]?.[k.min] > 0).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const ok = (g) => order.every((s, i) => g.pl[playerId][k[s]] >= nums[i]);
+  let n = 0;
+  for (let i = played.length - 1; i >= 0 && ok(played[i]); i--) n++;
+  if (!n) return null;
+  const run = played.slice(-n), dated = eventDate(text, { today: run[n - 1].d });
+  if (dated && !run.some((g) => g.d === dated)) return null;
+  return { said: len, now: n, first: run[0].d, last: run[n - 1].d, stats: order, min: nums };
+}
 const START_RUN = /\bto (?:start|open|begin) (?:a|the|this|his|her) (?:season|campaign|year)\b/i;
 /** The first of his first `st.n` games this season that breaks the run: { game, d } or null (none does, or no games). */
 export function firstMiss(box, playerId, st) {
@@ -1033,6 +1059,18 @@ export function checkStreaks(lines, box) {
       l.notThisSeason = `this season he didn't: the run broke in his ${ordinal(first.game)} game (${md(first.d)})`;
       l.tag = "Not this season";
       l.hook = { text: `Not this season: the notes say ${st.n} straight ${st.label.replace(/^games with /, "with ")} to start a season; this season the run broke in his ${ordinal(first.game)} game (${md(first.d)}).`, live: false };
+      continue;
+    }
+    // 0.238.0 (the user, 12/4, of Flagg's "first player since Giannis Antetokounmpo to record at least 15-5-5-4-2 in
+    // back-to-back games": "the note isn't wrong … but we can use this and display the information more accurately. it even
+    // notes the date (11/30/26), anchoring the event"): a run told in part gets its length now from the box scores
+    if (!st) {
+      const pr = partRun(box, String(l.playerId), l.text);
+      if (pr && pr.now > pr.said) {
+        l.partRun = pr;
+        const note = `Now ${pr.now} straight (${md(pr.first)} to ${md(pr.last)}) by the box scores. ${pr.now + 1} if he does it again tonight.`;
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}`, live: true } : { text: note, live: true };
+      }
       continue;
     }
     const at = st && streakInBox(box, String(l.playerId), st);

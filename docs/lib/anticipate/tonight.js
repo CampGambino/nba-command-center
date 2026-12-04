@@ -234,9 +234,15 @@ function tvLines(national, teams, today) {
       const n = r.nat, o = r.other, pn = pctOf(n), po = pctOf(o);
       if (n.w + n.l < TV_TEAM_GP || o.w + o.l < TV_TEAM_GP) continue;
       const worst = ranked.every((x) => x.t === t || x.p > pn || (x.p === pn && x.l < n.l)), best = ranked.every((x) => x.t === t || x.p < pn || (x.p === pn && x.w < n.w));
-      const ends = worst ? "the worst national-TV record in the NBA" : best ? "the best national-TV record in the NBA" : null;
+      // 0.238.0 (the 12/4 review: "the best national-TV record in the NBA" for PHI at 6-2 while MIN was 4-0): a team below the
+      // TV_TEAM_GP floor that is better (worse) is named with the floor said, as "one of N" lines do since 0.227.0
+      const all = Object.entries(national.teams || {}).filter(([x, r]) => x !== t && r.nat && r.nat.w + r.nat.l > 0).map(([x, r]) => ({ t: x, p: pctOf(r.nat), w: r.nat.w, l: r.nat.l }));
+      const under = worst ? all.filter((x) => x.p < pn) : best ? all.filter((x) => x.p > pn) : [];
+      const floor = under.length ? ` among teams with ${TV_TEAM_GP}+ national games` : "", named = under.filter((x) => x.w + x.l >= 3).sort((a, b) => (best ? b.p - a.p : a.p - b.p) || (b.w + b.l) - (a.w + a.l)),
+        fewer = named.length ? `; ${named.map((x) => `${x.t} is ${x.w}-${x.l}`).join(", ")} in fewer` : "";   // a team with 3+ national games is named
+      const ends = worst ? `the worst national-TV record in the NBA${floor}` : best ? `the best national-TV record in the NBA${floor}` : null;
       const mostL = ranked.every((x) => x.t === t || x.l < n.l), mostW = ranked.every((x) => x.t === t || x.w < n.w);
-      const also = [ends, worst && mostL ? "the most losses" : best && mostW ? "the most wins" : null].filter(Boolean).join(", ");
+      const also = [ends, worst && mostL ? "the most losses" : best && mostW ? "the most wins" : null].filter(Boolean).join(", ") + (ends ? fewer : "");
       if (Math.abs(pn - po) < TV_TEAM_GAP && !ends) continue;
       out.push({ team: t, player: null, kind: "tv", score: Math.round((2.6 + Math.min(0.8, Math.abs(pn - po)) + (ends ? 0.3 : 0)) * 100) / 100,
         text: `The ${TEAMS[t]?.nick || t} are ${n.w}-${n.l} on national TV this season${also ? ` (${also})` : ""} and ${o.w}-${o.l} in their other games · ${game}` });
@@ -559,10 +565,22 @@ function teamLines(trends, teams, venue = null) {
   // 0.65: a defense that has let the most opponents set career highs this season (3+, veterans only).
   const HT = (trends.highsAllowed?.teams || []).filter((t) => t.vets >= 3);
   const most = HT.length ? Math.max(...HT.map((t) => t.vets)) : 0;
-  for (const t of HT) {
-    if (!teams.has(t.tri) || t.vets < most) continue;
-    const last = t.games.filter((g) => !g.rookie)[0];
-    out.push({ team: t.tri, kind: "team", score: 2.4, text: `${t.tri} has allowed ${t.vets} career-high scoring games this season, the most in the NBA${last ? ` (latest: ${last.name} ${last.pts}, ${+last.d.slice(5, 7)}/${+last.d.slice(8, 10)})` : ""}` });
+  // 0.238.0 (the 12/4 review: SAS and DAL each "the most in the NBA" with 4, on the night they met): a tie is said, and
+  // tied teams that both play tonight share one line
+  const tied = HT.filter((t) => t.vets === most), said = new Set();
+  const lastOf = (t) => { const g = t.games.filter((x) => !x.rookie)[0]; return g ? `${g.name} ${g.pts}, ${+g.d.slice(5, 7)}/${+g.d.slice(8, 10)}` : null; };
+  for (const t of tied) {
+    if (!teams.has(t.tri) || said.has(t.tri)) continue;
+    const here = tied.filter((x) => teams.has(x.tri)), away = tied.filter((x) => !teams.has(x.tri)).map((x) => x.tri);
+    const others = away.length ? `, tied with ${away.join(" and ")}` : "";
+    if (here.length > 1) {
+      here.forEach((x) => said.add(x.tri));
+      out.push({ team: t.tri, kind: "team", score: 2.5, text: `${here.map((x) => x.tri).join(" and ")} have each allowed ${t.vets} career-high scoring games this season, ${away.length ? `tied with ${away.join(" and ")} ` : "tied "}for the most in the NBA (latest: ${here.map((x) => `${lastOf(x) || "—"} vs ${x.tri}`).join("; ")})` });
+      continue;
+    }
+    said.add(t.tri);
+    const last = lastOf(t);
+    out.push({ team: t.tri, kind: "team", score: 2.4, text: `${t.tri} has allowed ${t.vets} career-high scoring games this season, the most in the NBA${others}${last ? ` (latest: ${last})` : ""}` });
   }
   // 0.78: anyone past his rookie season who keeps raising his career high (twice or more this season), on the nights
   // he plays; the league's count of such players comes with it.
@@ -658,7 +676,7 @@ function matchupLines(matchups, teams, today) {
     if (!teams.has(g.away) && !teams.has(g.home)) continue;
     // 0.206.0: 12 a game (was 6), so tonight's matchup lines reach the ranking and the ranking decides
     for (const i of (g.items || []).slice(0, 12)) { const text = labelled(i.tag, i.text), old = `${i.tag}: ${i.text}`;
-      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
+      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), ...(Array.isArray(i.dates) ? { dates: i.dates } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
   }
   return out;
 }
@@ -993,8 +1011,86 @@ export function mergeSameClaims(lines) {
     const b = tl && /\((\d{1,2}\/\d{1,2}) on\)/.exec(tl.text);
     if (b && Math.abs(dayOf(a[1]) - dayOf(b[1])) <= 3 * 864e5) gone.add(sp);
   }
+  // ---- 0.238.0 (the 12/4 review; the user: "fix them all"): more of the same claim said twice ----
+  const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+  const SW = "points|rebounds|assists|steals|blocks|threes|3-pointers|three-pointers|turnovers";
+  const toks = (t) => [...String(t).matchAll(new RegExp(`\\b(\\d{1,3}|${Object.keys(WN).join("|")}) (?:[\\w-]+ )?(${SW})\\b`, "gi"))]
+    .map((m) => ({ k: `${WN[m[1].toLowerCase()] ?? +m[1]} ${m[2].toLowerCase().replace(/^three-pointers$|^3-pointers$/, "threes")}`, say: m[0] }));
+  const MONS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const days = (t) => new Set([...String(t).matchAll(/(?<!since )\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b|(?<!since )(?<![\d/])\b(\d{1,2})\/(\d{1,2})\b(?!\/)/g)]
+    .map((m) => (m[1] ? `${MONS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1}/${+m[2]}` : `${+m[3]}/${+m[4]}`)));
+  const body = (t) => String(t).replace(/^\w{2,3} notes(?: — [^:]+)?: (?:[^·]+ · )?/, "").replace(/\s*\((?:score margin|clutch time)[^)]*\)/gi, "");
+  // 7. two notes lines of one team about one player's same dated game, sharing two or more of its numbers (the 76ers' two
+  //    tellings of Tacko Fall's 12/2): the longer, with what only the other had ("three blocks")
+  for (const a of notes) for (const b of notes) {
+    if (a === b || gone.has(a) || gone.has(b) || a.team !== b.team || !a.player || a.player !== b.player) continue;
+    const da = days(a.text), db = days(b.text);
+    if (!da.size || ![...da].some((d) => db.has(d))) continue;
+    const ta = toks(a.text), tb = toks(b.text), kb = new Set(tb.map((x) => x.k));
+    if (ta.filter((x) => kb.has(x.k)).length < 2) continue;
+    const [keep, drop] = a.text.length >= b.text.length ? [a, b] : [b, a];
+    const have = new Set(toks(keep.text).map((x) => x.k)), extra = toks(drop.text).filter((x) => !have.has(x.k)).map((x) => x.say);
+    if (extra.length) fold(keep, `also ${extra.join(", ")}`, drop);
+    gone.add(drop);
+  }
+  // 8. a team's record in close games said in its luck line's brackets and in a line of its own (PHI's 5-0 in games decided
+  //    by 5 or fewer, twice): the luck line, with the other's angle ("one of 2 teams unbeaten …")
+  for (const sc of lines.filter((l) => l.kind === "scarce" && !gone.has(l))) {
+    const m = /^(\w{2,3}) is (\d+-\d+) (in [^:]+): (.+)$/.exec(sc.text);
+    const lk = m && lines.find((l) => l.kind === "luck" && l.team === sc.team && !gone.has(l) && l.text.includes(`(${m[2]} ${m[3]})`));
+    if (!lk) continue;
+    fold(lk, m[4], sc);
+    gone.add(sc);
+  }
+  // 9. a clutch split and the notes' clutch line over the same shots (Flagg's 15-19 in his 8 clutch games, and the notes'
+  //    "third in the league in clutch points … 15-of-19"): the split (it compares with last season), with the notes' words
+  for (const sp of lines.filter((l) => l.kind === "split" && /^split\|[^|]+\|clutch\|/.test(l.key || "") && l.player && !gone.has(l))) {
+    const f = /\b(\d{1,3})-(\d{1,3}) FG\b/.exec(sp.text);
+    const n = f && notes.find((h) => !gone.has(h) && h.player === sp.player && /\bclutch\b/i.test(h.text) && new RegExp(`\\b${f[1]}-(?:of-)?${f[2]}\\b`).test(h.text));
+    if (!n) continue;
+    fold(sp, `${n.team} notes: ${body(n.text)}`, n);
+    gone.add(n);
+  }
+  // 10. "Last meeting" beside a notes line about that game, its date written out ("Nov. 4 vs. DAL"): the notes line, with
+  //     the last meeting's line
+  for (const lm of lines.filter((l) => l.kind === "matchup" && l.player && /^Last meeting: /.test(l.text) && !gone.has(l))) {
+    const m = /^Last meeting: .*? had (.+) against the .+ on (\d{1,2}\/\d{1,2}) \((won|lost)\)\.?$/.exec(lm.text);
+    const n = m && notes.find((h) => !gone.has(h) && h.player === lm.player && days(h.text).has(m[2].replace(/^0/, "")));
+    if (!n) continue;
+    fold(n, `last meeting: ${m[1]} (${m[3]})`, lm);
+    gone.add(lm);
+  }
+  // 11. one player's same count in two found lines ("has 6 40-point games this season: more than 28 of the other 29
+  //     teams…" and "…already more than in all of last season"; "has 80 blocks this season…: more than 3 whole teams" and
+  //     "has the most blocks in the NBA this season (80). He ranks 48th in minutes played"): the stronger, with the other's angle
+  const countOf = (l) => { const t = l.text; let m = /\bhas (\d[\d,]*) ([\w+-]+(?: [\w+-]+)?) (?:in \d+ games )?this season\b/.exec(t); if (m) return { n: m[1].replace(/,/g, ""), what: m[2].replace(/ games$/, "") };
+    m = /\bhas the (?:\d+(?:st|nd|rd|th) )?most ([\w+-]+(?: [\w+-]+)?) in the NBA this season \((\d[\d,]*)\)/.exec(t); return m ? { n: m[2].replace(/,/g, ""), what: m[1] } : null; };
+  const angle = (t) => (/\)\.\s+(He .+)$/.exec(t) || /:\s+(.+)$/.exec(t) || [])[1];
+  const counted = lines.filter((l) => (l.kind === "find" || l.kind === "season") && l.player && !gone.has(l)).map((l) => ({ l, c: countOf(l) })).filter((x) => x.c);
+  for (const x of counted) {
+    if (gone.has(x.l)) continue;
+    const twins = counted.filter((y) => y !== x && !gone.has(y.l) && y.l.player === x.l.player && y.c.n === x.c.n && y.c.what === x.c.what);
+    if (!twins.length) continue;
+    const all = [x, ...twins].sort((p, q) => (q.l.score || 0) - (p.l.score || 0)), keep = all[0];
+    for (const y of all.slice(1)) { const a = angle(y.l.text); if (a) fold(keep.l, a, y.l); gone.add(y.l); }
+  }
+  // 12. a player's "teams have won N straight against X with him playing" over games all inside his team's series streak
+  //     (the user, 12/4: "they are only the same if the player was on the team for those games"; the dates say so: a team
+  //     plays one game a day): folded into the series line, every name kept
+  for (const s of lines.filter((l) => l.kind === "matchup" && /^Series streak · \d+:/.test(l.text) && Array.isArray(l.dates) && !gone.has(l))) {
+    const won = / have won \d+ straight /.test(s.text);
+    const with_ = lines.filter((l) => l.kind === "matchup" && l.player && Array.isArray(l.dates) && l.dates.length && !gone.has(l) && l.team === s.team
+      && (won ? /'s teams have won \d+ straight /.test(l.text) : /'s teams have lost \d+ straight /.test(l.text)) && l.dates.every((d) => s.dates.some((x) => Math.abs(Date.parse(x) - Date.parse(d)) <= 864e5)));   // a day either way: some files date a late game by UTC
+    if (!with_.length) continue;
+    const byN = new Map();
+    for (const l of with_) { const k = l.dates.length; byN.set(k, [...(byN.get(k) || []), `${l.player}${/, every game in his career/.test(l.text) ? " (every game of his career)" : ""}`]); }
+    const say = [...byN].sort((a, b) => b[0] - a[0]).map(([k, ns]) => `${ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}` : ns[0]} ${k === s.dates.length ? `in all ${k}` : `in ${k}`}`).join("; ");
+    fold(s, `with him playing: ${say}`, with_[0]);
+    for (const l of with_) gone.add(l);
+  }
   const kept = out.filter((_, i) => !gone.has(lines[i]));
-  Object.defineProperty(kept, "covered", { value: lines.filter((l) => gone.has(l) && l.kind === "history").map((l) => l.text) });
+  // the notes lines and matchup lines another line now says (the page's notes and Matchups sections skip them too)
+  Object.defineProperty(kept, "covered", { value: lines.filter((l) => gone.has(l) && (l.kind === "history" || l.kind === "matchup")).map((l) => (l.kind === "matchup" ? l.text.replace(/^[^:]{1,40}: /, "") : l.text)) });
   return kept;
 }
 
@@ -1171,6 +1267,13 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) && covered.push(h.text)));
   const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  // 0.238.0 (the 12/4 review: "Cooper Flagg is 35 points from 2,000 career points…" in the Spotlight and the Mavericks' "needs
+  // 35 points (1,965) to reach 2,000 career points" in the notes section): a notes countdown that a milestone line here says
+  // for the same player and number is covered, whether or not the notes line made tonight's list
+  for (const ls of Object.values(facts?.teams || {})) for (const h of ls || []) {
+    const m = h.player ? /\bneeds? (\d[\d,]*) (?:more )?[a-z][\w-]*(?: [a-z][\w-]*)? (?:\([\d,]+\) )?to (?:reach|get to|hit) ([\d,]+)/i.exec(h.text) : null;
+    if (m && others0.some((o) => o.kind === "milestone" && o.player && nameKey(o.player) === nameKey(h.player) && /\bfrom\b/.test(o.text) && o.text.includes(m[2]))) covered.push(h.text);
+  }
   const merged = mergeSameClaims(others0);
   covered.push(...(merged.covered || []));
   const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(merged)))

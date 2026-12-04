@@ -6059,7 +6059,7 @@ await bridgeChecks(ok, root);
     const namesS = { s1: "Hot Hand", s2: "Lone Star", ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`f${k}`, `Steady ${k}`])) };
     const SL = D.shootingLuck({ pg: pgS, names: namesS, seasons: seasonsS });
     const PX = D.bigGameLosses({ pg: pgS, names: namesS });
-    ok(SL.length === 1 && /^Hot Hand is shooting 50\.0% on threes this season \(30-for-60\), against 35\.0% over his career before it \(400 attempts\): 15\.0 points above his own rate, the furthest above among the 7 players with 40\+ attempts$/.test(SL[0].text)
+    ok(SL.length === 1 && /^Hot Hand is shooting 50\.0% on threes this season \(30-for-60\), against 35\.0% over his career before it \(400 attempts\): 15\.0 points above his own rate, the furthest above among the 7 players with 40\+ attempts this season and 300\+ before it$/.test(SL[0].text)
       && PX.length === 1 && /^Lone Star has 4 games of 30\+ points this season \(32\.0 a game in them\), and B is 0-4 in those games \(3-3 in his other 6\)$/.test(PX[0].text),
       "detectors (0.141): a shooter far from his own career rate on volume (players near theirs are not said); a scorer whose team loses his 30-point games", JSON.stringify({ SL: SL.map((l) => l.text), PX: PX.map((l) => l.text) }));
     // Defense by position: centers score 5 over their averages against DEF; tonight OFF (with a center) plays DEF.
@@ -8806,6 +8806,46 @@ await bridgeChecks(ok, root);
     && CR.leagueRankClaim("He owns 70 total offensive rebounds this season, the sixth-most in the league.")?.stat === "oreb" && CR.leagueRankClaim("Zion Williamson is tied for 10th in the NBA in total steals with 32 on the season.")?.said === 10
     && !CR.careerCountClaim("has 12 games with 20+ points this season") && CR.careerCountClaim("now has 89 career games with 20+ points and multiple three-pointers – Second-most").said === 89,
     "notes against his career and the league (0.237.0): what is left alone (a countdown, a season's count, a per-game or group rank, a rank as of a date) and what is read (every mark of a list, a sixth-most in the league, a tie)");
+}
+// 0.238.0 (the 12/4 review's repeats; the user: "fix them all"): one claim said once, with every part kept
+{
+  const TN = await import("../src/anticipate/tonight.js"), F = await import("../src/notes/facts.js");
+  const H = (team, player, text) => ({ kind: "history", team, player, text, score: 3 });
+  const L = [
+    H("PHI", "Tacko Fall", "PHI notes: Tacko Fall posted a career-high eight points on 4-of-5 shooting on Dec. 2 against Denver, while grabbing a season-high four rebounds."),
+    H("PHI", "Tacko Fall", "PHI notes — Tacko Fall: Recorded a career-high eight points on Dec. 2 vs. Denver, along with a season-high four rebounds and three blocks."),
+    { kind: "luck", team: "PHI", text: "PHI is 18-5 with a point differential of +48 (+2.1 a game), which usually makes a 13-10 team: 5.0 wins more than its scoring margin says, the most above it in the NBA (5-0 in games decided by 5 or fewer)", score: 3 },
+    { kind: "scarce", team: "PHI", text: "PHI is 5-0 in games decided by 5 or fewer: one of 2 teams unbeaten in games decided by 5 or fewer (DEN (2-0) is the other)", score: 3 },
+    { kind: "split", key: "split|5041939|clutch|up", team: "DAL", player: "Cooper Flagg", text: "Cooper Flagg in clutch time in his last 8 games with clutch time: 4.9 points a game, 15-19 FG (78.9%), 1-2 3PT, 8-9 FT. In his clutch time before that (39 last season): 2.3 points a game, 43.1% FG, 30.0% 3PT", score: 3 },
+    H("DAL", "Cooper Flagg", "DAL notes: 3rd in NBA · Cooper Flagg is third in the league in clutch points, totaling 39 points in the clutch while shooting a league-best 15-of-19 (.789 FG%) from the field in clutch situations (score margin within five five-or-fewer minutes left)."),
+    { kind: "matchup", team: "SAS", player: "Victor Wembanyama", text: "Last meeting: Victor Wembanyama had 52 points, 24 rebounds against the Mavericks on 11/4 (won).", score: 2 },
+    H("SAS", "Victor Wembanyama", "SAS notes — Victor Wembanyama: Since 1973-74 · He became the first player to record at least 50 points, 20 rebounds and 8 blocks in a game since 1973-74 (Nov. 4 vs. DAL)."),
+    { kind: "find", team: "SAS", player: "Victor Wembanyama", text: "Victor Wembanyama has 6 40-point games this season: more than 28 of the other 29 teams have in total (13 teams have none)", score: 3.5 },
+    { kind: "season", team: "SAS", player: "Victor Wembanyama", text: "Victor Wembanyama has 6 40-point games in 21 games this season: already more than in all of last season (5 in 64 games)", score: 3 },
+    { kind: "matchup", team: "SAS", text: "Series streak · 7: The Spurs have won 7 straight against the Mavericks (last: 112-111 on 11/4).", dates: ["2024-12-25", "2025-01-12", "2025-03-01", "2025-11-10", "2026-01-02", "2026-03-05", "2026-11-04"], score: 4 },
+    { kind: "matchup", team: "SAS", player: "Devin Vassell", text: "Streak vs DAL · 7: Devin Vassell's teams have won 7 straight against the Mavericks with him playing.", dates: ["2024-12-25", "2025-01-12", "2025-03-01", "2025-11-10", "2026-01-02", "2026-03-05", "2026-11-04"], score: 2 },
+    { kind: "matchup", team: "SAS", player: "Dylan Harper", text: "Streak vs DAL · 6: Dylan Harper's teams have won 6 straight against the Mavericks with him playing, every game in his career.", dates: ["2025-01-12", "2025-03-01", "2025-11-10", "2026-01-02", "2026-03-05", "2026-11-05"], score: 2 },
+    { kind: "matchup", team: "SAS", player: "Moved Guy", text: "Streak vs DAL · 6: Moved Guy's teams have won 6 straight against the Mavericks with him playing.", dates: ["2023-01-01", "2025-01-12", "2025-03-01", "2025-11-10", "2026-01-02", "2026-03-05"], score: 2 },
+  ];
+  const M = TN.mergeSameClaims(L), has = (re) => M.find((l) => re.test(l.text));
+  ok(M.length === 7 && /four rebounds → Also three blocks\.$/.test(has(/Tacko Fall posted/).text) && !has(/Recorded a career-high eight/)
+    && /\(5-0 in games decided by 5 or fewer\) → One of 2 teams unbeaten in games decided by 5 or fewer \(DEN \(2-0\) is the other\)\.$/.test(has(/^PHI is 18-5/).text) && !M.some((l) => l.kind === "scarce")
+    && /30\.0% 3PT → DAL notes: Cooper Flagg is third in the league in clutch points, totaling 39 points in the clutch while shooting a league-best 15-of-19 \(\.789 FG%\) from the field in clutch situations\.$/.test(has(/^Cooper Flagg in clutch/).text)
+    && /\(Nov\. 4 vs\. DAL\) → Last meeting: 52 points, 24 rebounds \(won\)\.$/.test(has(/first player to record at least 50/).text) && !has(/^Last meeting/)
+    && /\(13 teams have none\) → Already more than in all of last season \(5 in 64 games\)\.$/.test(has(/6 40-point games this season: more than 28/).text) && !has(/in 21 games this season/)
+    && /→ With him playing: Devin Vassell in all 7; Dylan Harper \(every game of his career\) in 6\.$/.test(has(/^Series streak · 7/).text) && has(/Moved Guy/)
+    && M.covered.some((t) => /Recorded a career-high eight/.test(t)) && M.covered.some((t) => /^Victor Wembanyama had 52 points/.test(t)) && M.covered.some((t) => /^Devin Vassell's teams/.test(t)),
+    "repeats (0.238.0; the 12/4 review): two notes tellings of one dated game; a close-game record said in the luck line's brackets and alone; a clutch split and the notes' clutch rank over the same shots; \"Last meeting\" beside the notes' line on that game; one player's same count in two found lines; a player's team win run inside his team's series streak (not one that began elsewhere). The kept line takes the other's part; the page's notes and Matchups skip what was folded",
+    JSON.stringify(M.map((l) => l.text)));
+  // a run told by its length so far, now longer (Flagg's 15-5-5-4-2, 11/27 to 12/2)
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const R = (o) => KEYS.map((k) => o[k] ?? (k === "min" ? 34 : 0));
+  const box = { keys: KEYS, games: [["2026-11-25", R({ pts: 30, reb: 7, ast: 5, stl: 1, blk: 2 })], ["2026-11-27", R({ pts: 34, reb: 7, ast: 8, stl: 5, blk: 4 })], ["2026-11-30", R({ pts: 17, reb: 7, ast: 5, stl: 4, blk: 2 })], ["2026-12-02", R({ pts: 28, reb: 8, ast: 10, stl: 5, blk: 2 })]].map(([d, r]) => ({ d, opp: "X", pl: { f: r } })) };
+  const text = "Recorded 17 points, 7 rebounds, 5 assists, 4 steals and 2 blocks vs. BOS (11/30/26), becoming the first player since Giannis Antetokounmpo to record at least 15-5-5-4-2 in back-to-back games.";
+  const pr = F.partRun(box, "f", text), line = F.checkStreaks([{ text, player: "Cooper Flagg", playerId: "f", tag: "Since 1973-74" }], box)[0];
+  const off = F.partRun({ ...box, games: box.games.slice(0, 3) }, "f", text.replace("(11/30/26)", "(11/20/26)"));
+  ok(pr?.now === 3 && pr.said === 2 && pr.first === "2026-11-27" && pr.stats.join() === "pts,reb,ast,stl,blk" && line.hook?.text === "Now 3 straight (11/27 to 12/2) by the box scores. 4 if he does it again tonight." && line.hook.live && !off,
+    "a run told in part (0.238.0; the user, 12/4, of Flagg's \"at least 15-5-5-4-2 in back-to-back games\": \"we can use this and display the information more accurately\"): its length now from the box scores, the dashed numbers in the order the sentence names its stats; not when the run doesn't take in the game the line dates", JSON.stringify({ pr, hook: line.hook, off }));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

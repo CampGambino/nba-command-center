@@ -116,7 +116,7 @@ export function teamItems(history, teamFiles, away, home, today, past = null) {
         text: `A win tonight would be the ${poss(w)} ${n + 1}th straight over the ${nick(l)}, ${n === top.n ? "the longest streak by either team in the series" : `matching the longest streak by either team in the series (the ${nick(top.w)}, ${span(top)})`}.` });
     }
     const lastG = reg[reg.length - 1];
-    items.push({ kind: "matchup", team: w, text: `The ${nick(w)} have won ${n} straight against the ${nick(l)}${every}${place} (last: ${lastG.hs > lastG.as ? `${lastG.hs}-${lastG.as}` : `${lastG.as}-${lastG.hs}`} on ${md(lastG.d)}${seasonOf(lastG.d) !== seasonOf(today) ? `/${lastG.d.slice(2, 4)}` : ""}).`, tag: `Series streak · ${n}`, score: 1.5 + 0.3 * Math.min(n, 20) + bump, active: true });
+    items.push({ kind: "matchup", team: w, text: `The ${nick(w)} have won ${n} straight against the ${nick(l)}${every}${place} (last: ${lastG.hs > lastG.as ? `${lastG.hs}-${lastG.as}` : `${lastG.as}-${lastG.hs}`} on ${md(lastG.d)}${seasonOf(lastG.d) !== seasonOf(today) ? `/${lastG.d.slice(2, 4)}` : ""}).`, tag: `Series streak · ${n}`, score: 1.5 + 0.3 * Math.min(n, 20) + bump, active: true, dates: reg.slice(-n).map((g) => String(g.d).slice(0, 10)) });   // dates: 0.238.0, the streak's games (tonight.js mergeSameClaims 12)
   }
   // The recent meetings, when one-sided: at least the last 10, and further back for as long as it stays
   // 80%+ (the user, 11/13: don't cut a longer run off at 10). "13-3 in the last 16 meetings".
@@ -302,7 +302,8 @@ export function playerItems({ id, name, team, opp, logs, teamFiles, today, minGa
     const text = top.what === "a win" ? `${who}'s teams have won ${top.n} straight against the ${nick(opp)} with him playing${top.all ? `, every game ${scope}` : ""}.`
       : top.what === "a loss" ? `${who}'s teams have lost ${top.n} straight against the ${nick(opp)} with him playing${top.all ? `, every game ${scope}` : ""}.`
       : `${who} has ${top.what} in ${top.n} straight games against the ${nick(opp)}${top.all ? `, every game ${scope}` : ""}.`;
-    items.push({ kind: "matchup", team, player: name, text, tag: `Streak vs ${opp} · ${top.n}`, score: top.score, active: true });
+    // dates (0.238.0): a win or loss run's games, so a run inside the team's own series streak can be told with it
+    items.push({ kind: "matchup", team, player: name, text, tag: `Streak vs ${opp} · ${top.n}`, score: top.score, active: true, ...(top.what === "a win" || top.what === "a loss" ? { dates: vsPlayed.slice(-top.n).map((r) => r[C.date]) } : {}) });
   }
   // The last meeting, when big.
   const lastG = vs[vs.length - 1];

@@ -412,6 +412,9 @@ export function repairLayout(s) {
   t = t.replace(/\s*(?:\b\d{1,3}\s+)?(?:Find|Follow) us on\b.*$/i, "");
   // A date from the next table cell after a closing bracket ("(vs. BOS, 11/11/26) 12/22/24 and joins…", 0.69).
   t = t.replace(/\)\s+\d{1,2}\/\d{1,2}\/\d{2,4}(?=\s+[a-z])/g, ")");
+  // 0.238.0 (the 76ers' notes, 12/4: "marking the 1,116 of his career"; the user: "likely correct on missing the 'th'"): a
+  // count "the N of his career" is a place, whatever happened to its raised ending
+  t = t.replace(/\bthe (\d{1,3}(?:,\d{3})+|\d{2,5}) (?=of (?:his|her|their) (?:NBA )?career\b)/g, (m, n) => `the ${ORD(+n.replace(/,/g, "")).replace(/^\d+/, n)} `);
   let stray = 0;
   t = t.replace(/(^|\s)(?:st|nd|rd|th)(?=\s|$)/g, (m, a) => { stray++; return a; });
   if (stray) {

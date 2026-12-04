@@ -94,7 +94,7 @@ export function shootingLuck({ pg, names = {}, seasons = null, nameKey = (n) => 
     const hi = R.filter((x) => x.gap >= bar).sort((a, b) => b.gap - a.gap), lo = R.filter((x) => x.gap <= -bar).sort((a, b) => a.gap - b.gap);
     for (const [list, word] of [[hi, "above"], [lo, "below"]]) list.slice(0, DETECT.shootTop).forEach((x, i) => out.push({ kind: "luck", team: x.team, player: x.name, key: `luck|${what}|${x.id}`, rare: i === 0,
       score: 3.4 + Math.min(1, Math.abs(x.gap) / 20) + (i === 0 ? 0.3 : 0),
-      text: `${x.name} is shooting ${pc(x.pct)}% on ${what === "three" ? "threes" : "free throws"} this season (${x.m}-for-${x.a}), against ${pc(x.cpct)}% over his career before it (${x.ca.toLocaleString("en-US")} attempts): ${r1(Math.abs(x.gap))} points ${word} his own rate, the ${i === 0 ? "" : `${ord(i + 1)}-`}furthest ${word} among the ${R.length} players with ${what === "three" ? DETECT.shootMin3 : DETECT.shootMinFt}+ attempts` }));
+      text: `${x.name} is shooting ${pc(x.pct)}% on ${what === "three" ? "threes" : "free throws"} this season (${x.m}-for-${x.a}), against ${pc(x.cpct)}% over his career before it (${x.ca.toLocaleString("en-US")} attempts): ${r1(Math.abs(x.gap))} points ${word} his own rate, the ${i === 0 ? "" : `${ord(i + 1)}-`}furthest ${word} among the ${R.length} players with ${what === "three" ? DETECT.shootMin3 : DETECT.shootMinFt}+ attempts this season and ${(what === "three" ? DETECT.careerMin3 : DETECT.careerMinFt).toLocaleString("en-US")}+ before it` }));   // 0.238.0: both floors said (the 12/4 review: 240 players had 40+, not 194)
   }
   return out;
 }
