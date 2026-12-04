@@ -3999,7 +3999,9 @@ await bridgeChecks(ok, root);
     const wem = F.checkStreaks([{ text: "Victor Wembanyama became the 7th player in NBA history to have both a block and a steal in 10 straight games to start a season.", player: "Victor Wembanyama", playerId: "5", type: "streak", tag: "Active streak · 10", hook: { text: "11 if he does it again tonight.", live: true } }], spurs)[0];
     const old = F.staleCount({ text: "Has appeared in 176 consecutive games.", player: "A B", playerId: "5", type: "streak", tag: "Active streak · 176", hook: { text: "177 if he plays tonight.", live: true } }, "2026-11-13", spurs);
     const fresh = F.staleCount({ text: "Has appeared in 176 consecutive games.", player: "A B", playerId: "5", type: "streak", tag: "Active streak · 176", hook: { text: "177 if he plays tonight.", live: true } }, "2026-11-18", spurs);
-    ok(wem.tag === "Streak over" && wem.hook.text === "Not active: the notes say 10 straight with a block and a steal; the box scores have 2 through 11/17." && wem.hook.live === false && !wem.hook.stale
+    // 0.237.0 (the user, 12/4: "the start a season is the giveaway"): a run "to start a season" is checked from his first game
+    // this season, which broke it in game 5 (11/9): another season's run, not one that ended (was "Streak over", 0.113)
+    ok(wem.tag === "Not this season" && wem.hook.text === "Not this season: the notes say 10 straight with a block and a steal to start a season; this season the run broke in his 5th game (11/9)." && wem.hook.live === false && /5th game/.test(wem.notThisSeason)
       && old.tag === "Streak · 176 (old count)" && old.hook.text === "Out of date: the notes have printed this count unchanged since 11/13 and he has played 3 games since. It is longer now, or over." && old.hook.stale === true
       && fresh.tag === "Active streak · 176" && fresh.hook.live === true,
       "0.113: a player's streak the box scores have shorter than the notes is not active (the line itself stays true); a count printed unchanged while he played three more games is out of date; one first read today is left alone",
@@ -8749,6 +8751,61 @@ await bridgeChecks(ok, root);
   const W = await import("../src/anticipate/watch.js");
   ok(W.ATTEMPTS.has("fga") && W.ATTEMPTS.has("fta") && !W.ATTEMPTS.has("fgm"),
     "milestones (0.227.0; the user, 12/3: \"do field goal attempts matter? find out\"): a round number of attempts or fouls stays off Likely tonight and Coming up (kept in the full list)");
+}
+// 0.237.0 (the user, 12/4, after the home page review: "we can override if we know we are right"; "you have the information
+// to check against, both in the game notes to see what season the achievement occurred, and the current history"): notes
+// lines against his career, the league's totals and last season's games. Fixtures shaped like the Spurs' and Mavericks'
+// lines of 12/4 (Keldon Johnson, Kornet, Vassell, Harper, Wembanyama, Gafford).
+{
+  const F = await import("../src/notes/facts.js"), CR = await import("../src/notes/career.js");
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (o) => KEYS.map((k) => o[k] ?? (k === "min" ? 30 : 0));
+  const day = (i) => new Date(Date.parse("2026-10-21") + i * 2 * 864e5).toISOString().slice(0, 10);
+  // this season: p1 4 games (no 20-point games), p2 a block and a steal in every game but his 2nd, p3 20-6-8 with 2 turnovers
+  const box = { team: "SAS", keys: KEYS, names: { p1: "Keldon Johnson", p2: "Victor Wembanyama", p3: "Dylan Harper", p4: "Daniel Gafford" },
+    games: Array.from({ length: 12 }, (_, i) => ({ d: day(i), opp: i === 2 ? "POR" : "UTA", home: i % 2 === 0, pf: 110, pa: 100,
+      pl: { p1: row({ pts: 12, fg3m: 2, reb: 5 }), p2: row({ pts: 25, stl: i === 1 ? 0 : 1, blk: 3 }), p3: row({ pts: 20, reb: 6, ast: 8, tov: 2 }), p4: row({ pts: 8, blk: i < 4 ? 1 : 0 }) } })) };
+  // last season (career file): p1 three games with 20+ points and 2+ threes, 1,999 rebounds before his last game, 2 after
+  const COLS = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+  const crow = (d, opp, home, o) => COLS.map((c) => (c === "date" ? d : c === "opp" ? opp : c === "home" ? home : c === "result" ? "W" : c === "type" ? 2 : c === "min" ? 30 : o[c] ?? 0));
+  const career = { columns: COLS, players: {
+    p1: [crow("2025-10-22", "DAL", 1, { pts: 22, fg3m: 3, reb: 1995 }), crow("2025-10-24", "NOP", 0, { pts: 25, fg3m: 2, reb: 9 }), crow("2025-11-26", "POR", 0, { pts: 30, fg3m: 1, reb: 2 }), crow("2026-03-01", "LAL", 1, { pts: 21, fg3m: 2, reb: 2 })],
+    p3: [crow("2025-10-22", "DAL", 1, { pts: 15, reb: 4, ast: 2 }), crow("2025-10-26", "BKN", 1, { pts: 20, reb: 6, ast: 8, stl: 2 }), crow("2026-01-10", "BOS", 0, { pts: 22, reb: 5, ast: 6 })] } };
+  const cbox = CR.careerBox(career, Object.keys(box.names), "2026-08-01");
+  const league = CR.leagueTotals({ SAS: box, OTH: { keys: KEYS, names: { q1: "Clingan", q2: "Turner", q3: "Kessler", q4: "Beringer", q5: "Five" },
+    games: [{ d: "2026-12-03", opp: "SAS", pl: { q1: row({ blk: 50 }), q2: row({ blk: 43 }), q3: row({ blk: 42 }), q4: row({ blk: 35 }), q5: row({ blk: 3 }) } }] } });
+  const past = [{ d: "2025-11-26", opp: "POR" }, { d: "2025-10-22", opp: "DAL" }];
+  const L = (text, id) => ({ text, player: box.names[id], playerId: id, how: "named", kind: "record", score: 3, facts: F.describe(text, {}) });
+  const lines = [
+    L("Keldon Johnson now has 2 career games with 20+ points and multiple three-pointers – Second-most in Spurs history, only Manu Ginobili has more (166).", "p1"),
+    L("Johnson is also just the fifth guard in Spurs history to reach 2k boards.", "p1"),
+    L("Devin Vassell now ranks FOURTH in franchise history in made threes, passing Matt Bonner on 11/26 in Portland.", "p1"),
+    L("He is the youngest guard in NBA history to record a game with at least 20+ points, 5+ rebounds, 5+ assists and 0 turnovers.", "p3"),
+    L("Victor Wembanyama became the 7th player in NBA history to have both a block and a steal in 10 straight games to start a season.", "p2"),
+    L("Is fifth in the league in blocks with 4 (Victor Wembanyama, 36; Donovan Clingan, 48; Myles Turner, 43; Walker Kessler, 42).", "p4"),
+    L("Is sixth in the league in blocks with 4.", "p4"),
+  ];
+  const out = F.annotate(lines.map((l) => ({ ...l })), { box, notesDate: "2026-12-04", cbox, league, past });
+  const by = (re) => out.find((l) => re.test(l.text));
+  const { keep, trimmed } = F.trimLines(out, { box, today: "2026-12-04" });
+  const why = (re) => trimmed.find((l) => re.test(l.text))?.trimmed || "";
+  const count = by(/89|2 career games/), reb = by(/2k boards/), pass = by(/Matt Bonner/), harper = by(/youngest guard/), wemby = by(/start a season/), rank = by(/fifth in the league/), same = by(/sixth in the league/);
+  ok(count.countCheck?.have === 3 && count.countCheck.career && /The notes are behind: the box scores have 3 career games with 20\+ points and 2\+ three-pointers, not 2\./.test(count.hook?.text)
+    && reb.reached?.d === "2025-10-24" && /\(reached Oct\. 24, 2025 at NOP\)\.$/.test(reb.text) && /^a mark reached \d+ days ago/.test(why(/2k boards/))
+    && pass.dateCheck?.lastSeason === "2025-11-26" && /^last season's game \(11\/26\/25 vs\. POR\)/.test(why(/Matt Bonner/))
+    && harper.feat?.past && harper.feat.d === "2025-10-26" && /^a past season's feat \(Oct\. 26, 2025 vs\. BKN\)/.test(why(/youngest guard/))
+    && /broke in his 2nd game/.test(wemby.notThisSeason || "") && /^not this season/.test(why(/start a season/))
+    && rank.leagueRank?.now === 6 && rank.tag === "6th in NBA" && /Rank check: the box scores have him 6th with 4 through 12\/3 \(ahead: Clingan 50, Turner 43, Kessler 42, Victor Wembanyama 36, Beringer 35\); the notes say 5th\./.test(rank.hook?.text)
+    && !same.leagueRank && keep.some((l) => l === same || l.text === same.text),
+    "notes against his career, the league and last season (0.237.0; the user, 12/4: \"we can override if we know we are right\"): a career count behind the box scores says ours; a career mark is dated and aged; a pass on a day the team played that opponent last season (and a day off this season) is last season's; a one-game feat none of this season's games has is dated in an earlier season; a run \"to start a season\" that this season broke in game 2 is another season's; a league rank the totals contradict says the place now, and one they agree with is left alone",
+    JSON.stringify({ count: count.hook, reb: [reb.text, why(/2k boards/)], pass: [pass.hook, why(/Matt Bonner/)], harper: [harper.feat, why(/youngest guard/)], wemby: wemby.notThisSeason, rank: [rank.tag, rank.hook], same: same.leagueRank }));
+  // what the readers leave alone: a countdown, a season count, a dated mark, a per-game rank, a rank "as of" a date, a group's rank
+  ok(!CR.reachedClaim("Kyrie Irving needs 55 assists (4,445) to reach 4,500 career assists.") && !CR.reachedClaim("became the only player age 22 or younger to record 250 3PM in a season")
+    && CR.reachedClaim("Booker is one of four players in league history to tally 18,000 points, 3,900 assists and 1,000 three-pointers before turning 30.").marks.length === 3
+    && !CR.leagueRankClaim("Ranks fifth in the NBA in blocks per game (2.1).") && !CR.leagueRankClaim("As of Nov. 15, ranks 14th in the NBA in steals.") && !CR.leagueRankClaim("Ranks third among NBA rookies in assists with 80.")
+    && CR.leagueRankClaim("He owns 70 total offensive rebounds this season, the sixth-most in the league.")?.stat === "oreb" && CR.leagueRankClaim("Zion Williamson is tied for 10th in the NBA in total steals with 32 on the season.")?.said === 10
+    && !CR.careerCountClaim("has 12 games with 20+ points this season") && CR.careerCountClaim("now has 89 career games with 20+ points and multiple three-pointers – Second-most").said === 89,
+    "notes against his career and the league (0.237.0): what is left alone (a countdown, a season's count, a per-game or group rank, a rank as of a date) and what is read (every mark of a list, a sixth-most in the league, a tie)");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

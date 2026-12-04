@@ -157,6 +157,22 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
   const keyOf = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 160);
   const bagOf = (k) => k.split(" ").sort().join(" ");
   const teams = {}, trimmedBy = {}, status = {};
+  // 0.237.0: what the notes are also checked against (src/notes/career.js): the players' games before this season (the
+  // career logs), every player's totals this season (all thirty teams' box scores), and the teams' games last season
+  // (src/data/nba-results-history.json). Each is optional: without it, those checks are skipped.
+  const { careerBox, leagueTotals, seasonStartOf } = await import("../src/notes/career.js");
+  let careerFile = null, league = null, lastSeason = null;
+  try { const zlib = await import("node:zlib"); careerFile = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))); } catch (err) { console.log(`  notes checks: career logs not read (${err.message})`); }
+  try {
+    const td = path.join(root, "docs", "data", "teams");
+    league = leagueTotals(Object.fromEntries(fs.readdirSync(td).filter((f) => /^[A-Z]{3}\.json$/.test(f)).map((f) => [f.slice(0, 3), JSON.parse(fs.readFileSync(path.join(td, f), "utf8"))])));
+  } catch (err) { console.log(`  notes checks: league totals not read (${err.message})`); }
+  try {
+    const H = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")), HC = Object.fromEntries(H.columns.map((c, i) => [c, i]));
+    const thisStart = seasonStartOf(today), lastStart = `${+thisStart.slice(0, 4) - 1}${thisStart.slice(4)}`;
+    lastSeason = H.games.filter((g) => g[HC.date] >= lastStart && g[HC.date] < thisStart);
+  } catch (err) { console.log(`  notes checks: last season's results not read (${err.message})`); }
+  const pastOf = (tri) => (lastSeason || []).filter((g) => g[1] === tri || g[2] === tri).map((g) => ({ d: g[0], opp: g[1] === tri ? g[2] : g[1], home: g[1] === tri }));
   // Every team playing tonight is listed, with or without lines, so the page shows each one was checked (0.49).
   for (const e of entries) status[e.team] = { opp: e.opp, home: e.home, notes: e.notes.status, why: e.notes.why || e.notes.error || null, read: !!e.buf };
   for (const e of entries) {
@@ -203,7 +219,8 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         const ro = tid ? await espn.roster(tid) : null;
         if (ro?.ok) for (const p of ro.data.players) people[p.id] = { ...p, prior: priorSeasons(p.name) };
       } catch (err) { console.log(`  ${e.team} roster for checks: ${err.message}`); }
-      const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf }), gpRuns);   // 0.146.0; 0.203.0 quarter lines
+      const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf,
+        cbox: careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null, league, past: lastSeason ? pastOf(e.team) : null }), gpRuns);   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));
@@ -234,6 +251,9 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         // the new rule it read as new and went to the top of its game (Minnesota, 11/25). Until every team has played
         // once under the rule, it is dated like the line it was folded into. Removable after 12/5/26.
         if (!(k in seen) && l.kin && today <= "2026-12-05") { const kk = keyOf(l.kin); if (kk in seen) seen[k] = seen[kk]; }
+        // 0.237.0: nor one whose only change is what we added after the notes' words (a date from the box scores: "(reached Oct.
+        // 24, 2025 at NOP)", "(an earlier season's: …)"): it keeps the first-seen day of the words as printed
+        if (!(k in seen) && l.printed) { const pk = keyOf(l.printed); if (pk in seen) seen[k] = seen[pk]; }
         seen[k] ??= today;
         const isNew = seen[k] === today;
         if (!isNew) staleCount(l, seen[k], box);   // 0.113: a streak count printed unchanged while games went by

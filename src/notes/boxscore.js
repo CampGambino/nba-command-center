@@ -352,37 +352,41 @@ export function countInSeason(box, id, test) {
 const MONTH_DAY = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b|\b\d{1,2}\/\d{1,2}\b|\b(?:last night|last game|tonight|yesterday|(?:on )?(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/i;
 // 0.227.0: or a game's shooting line in parentheses ("Smith (8-9 FG, 5-5 3FG) became the 11th center…", Chicago, undated:
 // 11/11 vs SAS) and "in game"
-const ONE_GAME = /\bcareer[- ]high\b|\bin a (?:single |regular[- ]season )?game\b|\bin game\b|\b(?:with )?a game of\b|\bquarter\b|\bperfect (?:FG%|field-goal|from the field|shooting)|\(\d{1,2}-\d{1,2} (?:FG|3FG|3PT|FT)\b/i;
+const ONE_GAME = /\bcareer[- ]high\b|\bin a (?:single |regular[- ]season )?game\b|\bin game\b|\b(?:with )?a game of\b|\b(?:record|post|have|had|recorded|posted|tally|tallied) a game with\b|\bquarter\b|\bperfect (?:FG%|field-goal|from the field|shooting)|\(\d{1,2}-\d{1,2} (?:FG|3FG|3PT|FT)\b/i;
 const QWORD = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4 };
 const MON_ABBR = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
 export const sayGame = (g) => `${MON_ABBR[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}`;
-export function whenFeat(box, id, text, { quarter = null } = {}) {
+export function whenFeat(box, id, text, { quarter = null, anyNone = false } = {}) {
   if (!box?.games?.length || !id || !text || MONTH_DAY.test(text) || !ONE_GAME.test(text)) return null;
   if (/\baverag|\bper game\b|\bthis season\b.*\b(?:total|in all)\b|\bseason[- ]high\b(?![^.]*\bcareer\b)/i.test(text)) return null;
   const idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i]));
   const exact = statClaims(text).filter((c) => idx[c.stat] !== undefined);
-  const floors = thresholdClaims(/\bin a (?:single )?game\b/i.test(text) ? text : text.replace(/\b(?:with )?a game of\b/i, "in a game with")).filter((t) => idx[t.stat] !== undefined);
+  const floors = thresholdClaims(/\bin a (?:single )?game\b/i.test(text) ? text : text.replace(/\b(?:with )?a game (?:of|with)\b/i, "in a game with")).filter((t) => idx[t.stat] !== undefined);
+  // 0.237.0: "… and 0 turnovers" (Harper, 12/4): a game without one; a box with no turnovers on file (the career box) can't say
+  const noTov = /\b(?:0|zero|no) turnovers?\b/i.test(text) && idx.tov !== undefined;
   const perfect = /\bperfect (?:FG%|field-goal|from the field|shooting from the field)/i.test(text);
   const q = text.match(/\b(\d{1,2}) points in the (first|second|third|fourth|1st|2nd|3rd|4th) quarter\b/i);
   // A quarter's points aren't the game's: "21 points in the 3rd quarter" is checked on the quarter alone.
   const ex = q ? exact.filter((c) => !(c.stat === "pts" && c.n === +q[1])) : exact;
-  if (!ex.length && !floors.length && !perfect && !q) return null;
+  if (!ex.length && !floors.length && !perfect && !q && !noTov) return null;
   if (q && !quarter) return null;
   // Joining a club ("became the first…", "one of three…", "the sixth player in NBA history to…") happened the first time he
   // did it; a career high tied or set is the latest time.
-  const joined = /\b(?:first|one of|became|joins?|joined|\d+(?:st|nd|rd|th)|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:[\w-]+ ){0,4}(?:player|players|rookie|Celtic|Laker|to )/i.test(text) && !/\bcareer[- ]high\b/i.test(text);
+  const joined = /\b(?:first|one of|became|joins?|joined|youngest|oldest|fastest|\d+(?:st|nd|rd|th)|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:[\w-]+ ){0,4}(?:player|players|rookie|Celtic|Laker|to )/i.test(text) && !/\bcareer[- ]high\b/i.test(text);
   for (const g of [...box.games].sort((a, b) => (joined ? a.d.localeCompare(b.d) : b.d.localeCompare(a.d)))) {
     const row = g.pl?.[id];
     if (!row || !playedIn(g, id, idx.min)) continue;
     if (!ex.every((c) => row[idx[c.stat]] === c.n) || !floors.every((t) => row[idx[t.stat]] >= t.min)) continue;
     if (perfect && !(row[idx.fga] > 0 && row[idx.fgm] === row[idx.fga])) continue;
+    if (noTov && row[idx.tov] !== 0) continue;
     if (q) { const line = quarter(g, id, QWORD[q[2].toLowerCase()]); if (!line || line[1] !== +q[1]) continue; }
     return { d: g.d, opp: g.opp, home: g.home, say: sayGame(g) };
   }
   // No game of his this season has it, and the claim is specific enough (two parts or more) to say so: it is from before.
   // Not said for a player with few of the team's games (one who came in a trade may have done it for his old team).
   const his = box.games.filter((g) => g.pl?.[id] && playedIn(g, id, idx.min)).length;
-  return ex.length + floors.length + (perfect ? 1 : 0) + (q ? 1 : 0) >= 2 && his >= 0.8 * box.games.length ? { none: true, say: "not this season" } : null;
+  // anyNone (0.237.0): the caller knows he played only for this team this season, so a player who missed games is no reason to doubt it
+  return ex.length + floors.length + (perfect ? 1 : 0) + (q ? 1 : 0) + (noTov ? 1 : 0) >= 2 && (anyNone || his >= 0.8 * box.games.length) ? { none: true, say: "not this season" } : null;
 }
 
 // ---------- A dated game line against its box score (0.203.0) ----------
