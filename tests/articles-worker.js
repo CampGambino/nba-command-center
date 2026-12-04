@@ -390,6 +390,29 @@ export async function articlesChecks(ok) {
           && /\*\*NYK\*\* \(7:30 PM\): from the box score file · seen 30\.0 min · posted 30\.0 min before tip · the lineups file had it 120s later/.test(sum2.description),
           "lineups (0.107): the live box score file is read beside the lineups file from 40 minutes out; a team showing exactly five starters there is posted at once, in the lineups file's PG-to-C order; four starters is not a five; when the lineups file confirms the same five nothing is posted again, and the night's timing says which file had it and how much later the other did",
           JSON.stringify({ c2: c2.read, c3: c3.read, posted: [c1.posted, c2.posted, c3.posted, c4.posted], w2, desc: posts[n0]?.embeds?.[0]?.description?.slice(0, 160), sum: sum2.description }));
+        // 0.230.0 (the user, 12/3: "is there any way to improve it now?"): Cloudflare starts the run about 33 seconds into its
+        // minute, so both slots were past and the two reads ran together. The second now waits 30 seconds after the first.
+        {
+          const run = async (startSec) => {
+            const kv3 = new Map(), env3 = { LINEUPS_WEBHOOK: env.LINEUPS_WEBHOOK, STATE: { get: async (k) => (kv3.has(k) ? JSON.parse(kv3.get(k)) : null), put: async (k, v) => kv3.set(k, v) } };
+            current = feed("Expected"); box = null; reads = 0;
+            let fake = T("18:57") + startSec * 1000; const slept = [], readAt = [];
+            const r = await lineupCheck(env3, T("18:57"), { sleep: async (ms) => { slept.push(Math.round(ms / 1000)); fake += ms; }, clock: () => fake });
+            for (const x of r.read) if (/nba\.com/.test(x)) readAt.push(x);
+            return { slept, reads, n: readAt.length, end: Math.round((fake - T("18:57")) / 1000) };
+          };
+          const veryLate = await run(50);   // past :45: no wait, so the run can't reach into the next one
+          const late = await run(33), onTime = await run(2), invented = await (async () => { current = feed("Expected"); box = null; reads = 0; const slept = []; await lineupCheck({ LINEUPS_WEBHOOK: env.LINEUPS_WEBHOOK, STATE: { get: async () => null, put: async () => {} } }, T("18:57"), { sleep: async (ms) => { slept.push(ms); } }); return { slept, reads }; })();
+          ok(late.reads === 2 && late.slept.join() === "30" && late.end === 63 && onTime.reads === 2 && onTime.slept.join() === "30" && onTime.end === 32 && invented.reads === 2 && invented.slept.length === 0 && veryLate.reads === 2 && veryLate.slept.length === 0,
+            "lineups (0.230.0): the minute's two reads are 30 seconds apart whenever the run starts: a run that starts 33 seconds in reads at :33 and :03 (they had run a second apart), one that starts on time at :02 and :32; a check with an invented time waits for nothing",
+            JSON.stringify({ late, onTime, invented, veryLate }));
+          const both = timingEmbed({ date: "2026-12-03", teams: [
+            { team: "MIA", tip, feedMin: 26, seenMin: 24.4, postedMin: 24.4, lagSec: 94, src: "box", feedLaterSec: 120, changes: [], tipResult: "same" },
+            { team: "WAS", tip, feedMin: 26, seenMin: 24.4, postedMin: 24.4, lagSec: 96, src: "box", feedLaterSec: 120, changes: [], tipResult: "same" },
+            { team: "CLE", tip, feedMin: 35.6, seenMin: 32.4, postedMin: 32.4, lagSec: 189, changes: [], tipResult: "same" }] });
+          ok(/median lag 96s: 2 from the box score file \(95s\), 1 from the lineups file \(189s\)$/.test(both.title) && / · median lag \d+s: 4 from the lineups file \(\d+s\)$/.test(emb.title) && /: 1 from the box score file$/.test(sum2.title),
+            "lineups (0.230.0): the night's summary says how many fives came from each of NBA.com's two files and each one's median lag", JSON.stringify([both.title, emb.title, sum2.title]));
+        }
         const noNames = parseBoxStarters({ game: { homeTeam: { teamTricode: "NYK", players: [1, 2, 3, 4, 5].map(() => ({ starter: "1", position: "G" })) }, awayTeam: { teamTricode: "IND", players: [1, 2, 3, 4, 5].map((k) => ({ starter: "1", firstName: "First" + k, familyName: "Last" + k })) } } });
         ok(noNames.teams.length === 1 && noNames.teams[0].tri === "IND" && noNames.teams[0].starters[0].name === "First1 Last1" && parseBoxStarters(null) === null,
           "lineups (0.107): five starters without five different names are not a five (nothing is posted from them); a name can come from first and family name", JSON.stringify(noNames));

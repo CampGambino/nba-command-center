@@ -350,6 +350,13 @@ export function readSchedule(board) {
 // The 1-minute cron run reads at :00 and :30 of its minute when a game is due.
 export const WINDOW_MIN = 90, FAST_FROM = 35, FAST_TO = 10, TIP_GIVE_UP_MIN = 45;
 export const BURST_EVERY_S = 30;
+// 0.230.0 (the user, 12/3, of a 95-second median: "is there any way to improve it now?"). The two reads a minute were never
+// 30 seconds apart. Cloudflare starts this run about 33 seconds into its minute (seven nights, 11/27 to 12/3: all 110 fives
+// were first seen by a read that ran 33 or 34 seconds after its slot, none by the other), so by then both slots (:00 and
+// :30) were past and the reads ran a second apart: one look a minute, done twice. The second read now waits until
+// BURST_EVERY_S after the first really ran (:33, then :03), so NBA.com's files are looked at every 30 seconds as the user
+// set on 11/14. No more requests than before. The box score files a run may read (BOX_MAX) are shared between its reads,
+// the games this run hasn't read yet first, so each read is worth making.
 
 /** Is NBA.com's file due at time t (ms) for a game tipping at tip (ms)? */
 export function feedDue(tip, t) {
@@ -377,7 +384,7 @@ export function phaseOf(s, tip, now) {
  * opts (the private /lineups endpoint and the checks): { dry: report without posting or saving; date: "YYYYMMDD" reads
  * that day's NBA.com file regardless of timing; test: with date, posts one sample; sleep: (ms) => Promise, for the checks }.
  */
-export async function lineupCheck(env, now = Date.now(), { dry = false, date = null, test = false, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function lineupCheck(env, now = Date.now(), { dry = false, date = null, test = false, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clock = () => Date.now() } = {}) {
   if (!env.LINEUPS_WEBHOOK && !dry) return { skipped: "no LINEUPS_WEBHOOK secret" };
   if (date) return lineupTest(env, date, { dry, test });
   const et = etParts(now);
@@ -407,15 +414,30 @@ export async function lineupCheck(env, now = Date.now(), { dry = false, date = n
   let boxReads = 0;
   let irep; // the league's latest injury report, read at most once a run (0.194.0: when a post has someone out of the five)
   let startsFile; // docs/data/starts.json, read at most once a run (0.194.0)
-  for (const off of [0, BURST_EVERY_S]) {
+  const offs = [0, BURST_EVERY_S].filter((off) => {
     const t = minute0 + off * 1000;
-    const due = st.sched.some((g) => g.teams.some((tri) => phaseOf(st.teams[tri], g.tip, t) === "pregame")
+    return (dry && off === 0) || st.sched.some((g) => g.teams.some((tri) => phaseOf(st.teams[tri], g.tip, t) === "pregame")
       && (feedDue(g.tip, t) || (off === 0 && g.teams.some((tri) => st.teams[tri]?.suspect))));
-    if (!due && !(dry && off === 0)) continue;
-    if (t > Date.now()) await sleep(t - Date.now());
+  });
+  // 0.230.0: a real run, in or just past its own minute (a check with an invented time is not, and waits for nothing)
+  const real = clock() - minute0 >= 0 && clock() - minute0 < 60e3;
+  const boxPerRead = Math.ceil(BOX_MAX / Math.max(1, offs.length)), boxDone = new Set();
+  let lastRead = null;
+  for (const off of offs) {
+    const t = minute0 + off * 1000;
+    // Never sooner than 30 seconds after the read before. Not when the run started so late (past :45) that waiting would
+    // carry it into the next run: then the second read runs at once, as both did before.
+    const at = real && lastRead != null && lastRead - minute0 <= 45e3 ? Math.max(t, lastRead + BURST_EVERY_S * 1000) : t;
+    if (at > clock()) {
+      // what the first read did (a five posted) is written down before the wait, so a run cut short can't lead to a second post
+      if (changed && !dry) { await env.STATE.put("lineups", JSON.stringify(st)); changed = false; }
+      await sleep(at - clock());
+    }
+    lastRead = clock();
     const feed = await readFeed(compact);
     // 0.68: when the read really happened (a run can start late); the slot time if the clock says otherwise.
-    const late = Date.now() - t, readAt = late >= 0 && late < 60e3 ? t + late : t;
+    const late = clock() - t, readAt = late >= 0 && late < 120e3 ? t + late : t;
+    let boxThis = 0;
     report.read.push(`${off}s nba.com ${feed.status}${feed.note ? ` (${feed.note})` : ""}`);
     const games = feed.ok ? parseLineups(feed.json) : [];
     const schedOf = (g) => st.sched.find((x) => x.teams.includes(g.teams[0]?.tri) && x.teams.includes(g.teams[1]?.tri));
@@ -426,12 +448,12 @@ export async function lineupCheck(env, now = Date.now(), { dry = false, date = n
       for (const tm of g.teams) { const s = st.teams[tm.tri]; if (!s || tm.starters.length !== 5) continue; const pos = Object.fromEntries(tm.starters.map((p) => [nameKey(p.name), p.pos])); if (JSON.stringify(pos) !== JSON.stringify(s.pos || null)) { s.pos = pos; changed = true; } }
     }
     // 0.107: the box score file of each game inside 40 minutes with a team still unconfirmed here and in this read
-    for (const sg of st.sched) {
+    for (const sg of [...st.sched].sort((a, b) => (boxDone.has(a.id) ? 1 : 0) - (boxDone.has(b.id) ? 1 : 0))) {   // 0.230.0: games this run hasn't read yet first
       const m = (sg.tip - t) / 60e3;
-      if (!sg.nba || boxReads >= BOX_MAX || m <= 0 || m > BOX_FROM) continue;
+      if (!sg.nba || boxReads >= BOX_MAX || boxThis >= boxPerRead || m <= 0 || m > BOX_FROM) continue;
       const need = sg.teams.filter((tri) => phaseOf(st.teams[tri], sg.tip, t) === "pregame" && !st.teams[tri].posted && !games.some((g) => g.teams.some((tm) => tm.tri === tri && tm.status === "Confirmed")));
       if (!need.length) continue;
-      boxReads++;
+      boxReads++; boxThis++; boxDone.add(sg.id);
       let b = { ok: false, status: 0 };
       try { b = await readBox(sg.nba); } catch { /* the lineups file still covers this game */ }
       report.read.push(`${off}s box ${sg.teams.join("-")} ${b.status}${b.note ? ` (${b.note})` : ""}`);
@@ -582,9 +604,14 @@ export function timingEmbed(timing) {
   const inFast = conf.filter((m) => m <= FAST_FROM && m > FAST_TO).length;
   const lags = timing.teams.filter((r) => r.lagSec != null).map((r) => r.lagSec).sort((a, b) => a - b);
   const lagMid = lags.length ? (lags.length % 2 ? lags[(lags.length - 1) / 2] : (lags[lags.length / 2 - 1] + lags[lags.length / 2]) / 2) : null;
+  // 0.230.0: the lag is decided by which of NBA.com's two files showed the five first, so the summary says the split
+  const medOf = (L) => { const x = L.filter((r) => r.lagSec != null).map((r) => r.lagSec).sort((a, b) => a - b); return x.length ? Math.round(x.length % 2 ? x[(x.length - 1) / 2] : (x[x.length / 2 - 1] + x[x.length / 2]) / 2) : null; };
+  const fromBox = timing.teams.filter((r) => r.postedMin != null && r.src === "box"), fromFeed = timing.teams.filter((r) => r.postedMin != null && r.src !== "box");
+  const part = (L, name) => (L.length ? `${L.length} from the ${name}${medOf(L) != null ? ` (${medOf(L)}s)` : ""}` : null);
+  const split = [part(fromBox, "box score file"), part(fromFeed, "lineups file")].filter(Boolean).join(", ");
   return {
     author: { name: "Lineup timing · tonight" },
-    title: `${timing.date}: median confirmation ${mid == null ? "—" : `${mid.toFixed(1)} min`} before tip (range ${conf.length ? `${conf[0].toFixed(1)}-${conf[conf.length - 1].toFixed(1)}` : "—"}) · ${inFast} of ${conf.length} in the ${FAST_FROM}-${FAST_TO} window · median lag ${lagMid == null ? "—" : `${Math.round(lagMid)}s`}`,
+    title: `${timing.date}: median confirmation ${mid == null ? "—" : `${mid.toFixed(1)} min`} before tip (range ${conf.length ? `${conf[0].toFixed(1)}-${conf[conf.length - 1].toFixed(1)}` : "—"}) · ${inFast} of ${conf.length} in the ${FAST_FROM}-${FAST_TO} window · median lag ${lagMid == null ? "—" : `${Math.round(lagMid)}s`}${split ? `: ${split}` : ""}`,
     description: lines.join("\n").slice(0, 4000),
     color: 0x64748b,
   };

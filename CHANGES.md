@@ -2,6 +2,24 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.230.0 (2026-12-03): the lineups watcher really reads every 30 seconds now
+
+The user, 12/3, 11:16 PM, after seeing that the #lineups lag is set by which NBA.com file shows a five first: **"is there any way to improve it now? you said every 15 seconds?"**
+
+**What the records showed.** Across seven nights (11/27 to 12/3) all 110 confirmed fives were first seen by a read that ran 33 or 34 seconds after its slot, always about 33 seconds past the minute, never about 3. Cloudflare starts the Worker's one-minute run about 33 seconds into its minute. By then both of the minute's slots (:00 and :30) were already past, so the two reads meant to be 30 seconds apart ran a second apart. The watcher has been looking once a minute, twice in a row, not every 30 seconds as the user set on 11/14. The second read was wasted.
+
+**The fix** (cloudflare/lineups.js `lineupCheck`). The second read waits until 30 seconds after the first really ran: :33, then :03. Same number of requests to NBA.com as before. A five now waits 15 seconds on average to be seen once NBA.com shows it, where it waited 30 (up to 30, where it was up to 60).
+- What the first read did is saved before the wait, so a run cut short can't post the same five twice.
+- A run that starts later than :45 doesn't wait (it would reach into the next run).
+- The box score files a run may read (8) are shared between its two reads, games not yet read first: with four or fewer games near tip, each is read twice a minute; with more, once, as before.
+- A check with an invented time waits for nothing (the tests).
+
+**Every 15 seconds: not done.** It would double the requests and the work in each run. The Worker is on Cloudflare's free plan (50 requests and about 10 ms of processor time a run), and a busy 8:00 slate already reads six box score files a run. It needs the paid plan ($5 a month) or a test night to be safe. The user's call.
+
+**The nightly summary** now says the split that decides its number: "median lag 95s: 5 from the box score file (94s), 1 from the lineups file (189s)".
+
+**Tested**: 1,548 checks. New: a run that starts 33 seconds in reads at :33 and :03, one on time at :02 and :32, one past :45 doesn't wait, an invented time doesn't wait; the test fails with the wait removed. **Not proven until a game night**: that Cloudflare lets the run wait 30 seconds every minute (it was written to from 11/14, but the late start meant it never did), and the split of box score reads with five or more games near tip at once (not tested). First check: 12/4's two games; a five first seen about 3 seconds past a minute (a "seen" ending in .9 or .0 in the timing printout) is the proof.
+
 ## 0.229.1 (2026-12-03): the lineup timing printout says which file each five came from
 
 The user, 12/3, 11:02 PM, of the night's #lineups timing summary (median lag 95s): "This might be the smallest median of lag I've seen. Usually it's closer to 200 seconds. Is this process improving at all or is it just doing the same thing every night?" The read-only "lineup timing" workflow printed each team's times but not whether its five was first seen in NBA.com's box score file or its lineups file, which is the thing that decides the lag. It now prints `src` and `feedLaterSec` too (times and team codes only, as before). No change to the watcher itself.
