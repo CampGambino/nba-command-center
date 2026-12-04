@@ -80,14 +80,15 @@ const yearsApart = (a, b) => (Date.parse(b) - Date.parse(a)) / (365.25 * 864e5);
  * most minutes any such run took, `longMin`), and the day the last run of `n` or more ended (`last`).
  *   before  this season's games before the run (gamesByPlayer lines), oldest first
  * A run that is every game he has played this season may have begun last season: the games without one that end the
- * career file are then part of this run, not an earlier one (`tail`), and are left out of the counts.
+ * career file are then part of this run, not an earlier one (`tail`, their minutes `tailMin`, the first of them `tailFrom`),
+ * and are left out of the counts. zeroRunLines adds them to the run (0.236.0).
  */
 export function zeroCareer(career, id, before, k, n) {
   const C = career?.columns ? Object.fromEntries(career.columns.map((c, i) => [c, i])) : null, rows = career?.players?.[id];
   if (!C || C[k] == null || C.min == null || !rows) return null;
   const past = [...rows.filter((r) => r[C.min] > 0).map((r) => ({ d: r[C.date], v: r[C[k]], min: r[C.min] })).sort((a, b) => a.d.localeCompare(b.d)), ...before.map((g) => ({ d: g.d, v: g[k], min: g.min }))];
-  let tail = 0;
-  if (!before.length) while (past.length && !(past[past.length - 1].v > 0)) { past.pop(); tail++; }
+  let tail = 0, tailMin = 0, tailFrom = null;
+  if (!before.length) while (past.length && !(past[past.length - 1].v > 0)) { const g = past.pop(); tail++; tailMin += g.min || 0; tailFrom = g.d; }
   let long = 0, longMin = 0, last = null, cur = 0, curMin = 0;
   for (const g of past) {
     if (g.v > 0) { cur = 0; curMin = 0; continue; }
@@ -96,8 +97,10 @@ export function zeroCareer(career, id, before, k, n) {
     if (curMin > longMin) longMin = curMin;
     if (cur >= n) last = g.d;
   }
-  return { games: past.length, long, longMin: Math.round(longMin), last, tail };
+  return { games: past.length, long, longMin: Math.round(longMin), last, tail, tailMin, tailFrom };
 }
+// The season a date belongs to, by its start year (a season starts in the fall; July-October 2020 is 2019-20's bubble).
+const seasonYear = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 && !(y === 2020 && m <= 10) ? y : y - 1; };
 /**
  * A run: his last games played with 0 of a stat. Its chance from his own rate in the rest of his season (Poisson: e^(-rate x
  * minutes); with too little of a season outside the run, his career rate before this season (the guides' season rows: a
@@ -126,11 +129,18 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, 
       if (p > ZERO.p) continue;
       const prom = stars[name] ?? 0;
       const Z = zeroCareer(career, id, rest, k, n), on = Z && Z.games >= ZERO_CAREER.games;
-      const most = on && n > Z.long, ties = on && !Z.tail && n === Z.long, since = on && !Z.tail && n < Z.long && Z.last && yearsApart(Z.last, run[0].d) >= ZERO_CAREER.years ? Z.last : null;
+      // 0.236.0 (the user, 12/4, of "Luke Kornet hasn't attempted a three in 23 straight games … every game he has played this
+      // season", when he had none in all 68 games of 2025-26 either: "we can fix the zero-run cut off at the season's start"):
+      // a run that is every game this season carries back through the games without one that end his career file, as the
+      // 10+ points runs do. The run's length, minutes, chance and career clause are the whole run's.
+      const back = Z && i < 0 ? Z.tail : 0, N = n + back, M = m + (back ? Math.round(Z.tailMin) : 0), pr = back ? Math.exp(-rate * M) : p;
+      const start = back ? Z.tailFrom : run[0].d, last = back ? zeroCareer(career, id, rest, k, N).last : Z?.last;   // his last run as long as the whole one
+      const most = on && N > Z.long, ties = on && N === Z.long, since = on && N < Z.long && last && yearsApart(last, start) >= ZERO_CAREER.years ? last : null;
       const clause = most ? `, the longest of his career${Z.long >= 2 ? ` (previously ${Z.long})` : ""}` : ties ? ", matching the longest of his career" : since ? `, his longest since ${mdy(since)}` : "";
-      const score = 2.8 + Math.min(1.2, (lg10(p) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0) + (most ? ZERO_CAREER.push : ties ? ZERO_CAREER.push / 2 : 0);
-      if (!best || score > best.score) best = { score, text: `${name} ${say(n, m)}${i < 0 ? ", every game he has played this season" : ""}${clause}`, k, p, whole: i < 0,
-        cols: { stat: k, good, games: n, minutes: m, per36: r1(rate * 36), whole: i < 0, ...(on ? { careerLong: Z.long, careerLongMin: Z.longMin, careerGames: Z.games, ...(most ? { careerMost: true } : {}) } : {}) } };
+      const span = back ? `, going back to ${seasonYear(Z.tailFrom) === seasonYear(run[0].d) - 1 ? "last season" : mdy(Z.tailFrom)} (every game this season, ${n})` : i < 0 ? ", every game he has played this season" : "";
+      const score = 2.8 + Math.min(1.2, (lg10(pr) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0) + (most ? ZERO_CAREER.push : ties ? ZERO_CAREER.push / 2 : 0);
+      if (!best || score > best.score) best = { score, text: `${name} ${say(N, M)}${span}${clause}`, k, p: pr, whole: i < 0,
+        cols: { stat: k, good, games: N, minutes: M, per36: r1(rate * 36), whole: i < 0, ...(back ? { seasonGames: n, seasonMinutes: m, from: Z.tailFrom } : {}), ...(on ? { careerLong: Z.long, careerLongMin: Z.longMin, careerGames: Z.games, ...(most ? { careerMost: true } : {}) } : {}) } };
     }
     if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, zero: { stat: best.k, chance: Number(best.p.toPrecision(2)) }, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)), cols: best.cols }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
   }

@@ -7692,8 +7692,18 @@ await bridgeChecks(ok, root);
     const rowsAll = rows.map((g) => ({ ...g, pl: { ...g.pl, p1: pl({ starter: 1, min: 34, pts: 20, fgm: 8, fga: 16, tov: 2, ast: 3, reb: 5, stl: 1, blk: 1 }) } }));
     const cz = C.zeroCareer(file(mk(120, "2025-01-01", [[10, 4], [117, 3]])), "p1", [], "fta", 20), cz2 = C.zeroCareer(file(mk(120, "2025-01-01", [[10, 4], [117, 3]])), "p1", [{ d: "2026-11-01", fta: 2, min: 30 }], "fta", 3);
     const whole = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-01-01", [[10, 4], [117, 3]])) }).find((l) => l.player === "Pat One");
-    ok(cz.tail === 3 && cz.long === 4 && cz.games === 117 && cz2.tail === 0 && cz2.long === 4 && cz2.last === "2025-04-30" && /in 20 straight games \(680 minutes\), every game he has played this season, the longest of his career \(previously 4\)$/.test(whole.text),
-      "zero runs against his career: a run that is every game this season takes last season's closing games without one as its own, not as an earlier run", JSON.stringify({ cz, cz2, whole: whole?.text }));
+    // 0.236.0 (the user, 12/4: "we can fix the zero-run cut off at the season's start"): those closing games are counted in the
+    // run itself. Career ending 2025-04-30 (two seasons back): dated; ending 10/28/25 (last season): "last season"; a career
+    // whose last game had one: the run stays this season's.
+    const lastSeason = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-07-01", [[10, 4], [117, 3]])) }).find((l) => l.player === "Pat One");
+    const longer = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-07-01", [[10, 30], [117, 3]])) }).find((l) => l.player === "Pat One");
+    const none = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-07-01", [[10, 4]])) }).find((l) => l.player === "Pat One");
+    ok(cz.tail === 3 && cz.tailMin === 90 && cz.tailFrom === "2025-04-28" && cz.long === 4 && cz.games === 117 && cz2.tail === 0 && cz2.long === 4 && cz2.last === "2025-04-30"
+      && /in 23 straight games \(770 minutes\), going back to 4\/28\/25 \(every game this season, 20\), the longest of his career \(previously 4\)$/.test(whole.text) && whole.cols.games === 23 && whole.cols.seasonGames === 20
+      && /in 23 straight games \(770 minutes\), going back to last season \(every game this season, 20\), the longest of his career \(previously 4\)$/.test(lastSeason.text) && lastSeason.score > whole.score - 1e-9
+      && /in 23 straight games \(770 minutes\), going back to last season \(every game this season, 20\)$/.test(longer.text) && longer.cols.careerLong === 30
+      && /in 20 straight games \(680 minutes\), every game he has played this season, the longest of his career \(previously 4\)$/.test(none.text),
+      "zero runs against his career: a run that is every game this season takes last season's closing games without one as its own, counted in the run (0.236.0), not as an earlier run", JSON.stringify({ cz, whole: whole?.text, lastSeason: lastSeason?.text, longer: longer?.text, none: none?.text }));
   }
   const u = C.usageOf([{ fga: 16, fta: 6, tov: 2, min: 34, teamMin: 240, tbox: [26, 55, 8, 25, 10, 14, 10, 30, 18, 5, 4, 10, 15] }]);
   ok(Math.abs(u.usg - (100 * (16 + 0.44 * 6 + 2) * 48) / (34 * (55 + 0.44 * 14 + 10))) < 1e-9 && C.fisher(9, 9, 0, 9) < 0.001 && C.fisher(3, 6, 3, 6) > 0.999,

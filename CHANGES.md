@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.236.0 (2026-12-04): a run without a stat that began last season is counted whole
+
+The user, 12/4 (on the daily home page review's finding 13, "Luke Kornet hasn't attempted a three in 23 straight games (349 minutes), every game he has played this season", when he had no three-point attempt in any of his 68 games of 2025-26 either): **"we can fix the zero-run cut off at the season's start."**
+
+A zero run that is every game he has played this season now carries back through the games without one that end his career file, as the 10+ points runs already do (`src/situations/concepts.js` `zeroRunLines`; `zeroCareer` returns `tailMin` and `tailFrom`). The length, minutes, chance and career clause are the whole run's: "Luke Kornet hasn't attempted a three in 91 straight games (1,777 minutes), going back to last season (every game this season, 23), the longest of his career (previously 59)". A run reaching back past last season names its first day instead ("going back to 4/28/25"). "His longest since" reads his last run as long as the whole one. The Streaks page's zero table says "91 (23 this season, all of them)" (`cols.seasonGames`, `seasonMinutes`, `from`).
+
+**Replay on the 12/4 data (old code beside new, the same 23 lines):** three lines changed and nothing else. Kornet 23 → 91 (score 3.9 → 4.2), Terance Mann's free throw attempts 11 → 12, the longest of his career (previously 8), and Goga Bitadze's threes 18 → 35, the longest of his career (previously 10).
+
+**Self-audit.** The test's new cases (a run back two seasons, dated; back one season, "last season"; a longer earlier run, no clause; a career whose last game had one, unchanged) fail on 0.235.2's concepts.js (checked: 1 failed) and pass here. Suite 1,265 without the notes PDFs (this chat is a cloud session, not linked to the PC, so the 296 checks that read samples/ were skipped; the change touches no notes reading). Kornet's 91 equals the review's count from the career logs (last attempt 4/13/25). Not seen on a published build yet.
+
 ## 0.235.2 (2026-12-04): Scottie Pippen is a forward
 
 The user, 12/4, 1:50 PM: **"Pippen is a SF."** `src/data/positions.json` `ruled` is 28. morefeats-history rebuilt: only `pos` changed, Pippen "?" to F. The odd-lines history did not change (ESPN already had him a forward in every game; rebuilt and compared). Season replay of the career-count lines: 23, the same as 0.235.0. Cooper Flagg's 12/2 line still waits on Luka Dončić (5 such games, no clear position): with Pippen clear, Dončić is the only player in its way.
