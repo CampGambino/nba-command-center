@@ -2,6 +2,22 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.233.0 (2026-12-04): a run without a stat, against every game of his career
+
+The user, 12/4, 11:02 AM, of the home page's "De'Aaron Fox hasn't had a steal in 5 straight games (149 minutes)": **"any way to check these stats to see if it's the longest in their careers? I don't think you can check minutes but games works."**
+
+**Fox, counted:** 603 regular-season games before this season and 15 this season before the run. His longest run of games without a steal had been 3 (seven times, the last 1/22 to 1/28/26; the most minutes any of them took was 107). Five games and 149 minutes is the longest of his career on both counts.
+
+**The concept, built** (`src/situations/concepts.js` `zeroCareer`, `ZERO_CAREER`; `zeroRunLines` takes the career-logs file, `scripts/situations.js` passes it): every "hasn't … in N straight games" line (free throw attempts, 3-point attempts, blocks, steals, assists, rebounds) is set against every regular-season game he played before the run: the career file's (src/data/player-logs-career.json.gz, whole careers from 2003-04) and this season's before it began. It says one of: ", the longest of his career (previously 3)"; ", matching the longest of his career"; ", his longest since 4/2/14" when the last run that long ended a year or more ago; or nothing. It needs 82 games before the run (a rookie's longest is no news). A career-long run ranks 0.3 higher and a match 0.15 ("longer timeframes garner more importance"). **The 82 games, the year and the 0.3 are mine.** Turnovers are not in the career file, so "hasn't committed a turnover" gets no career clause. A run that is every game he has played this season may have begun last season: last season's closing games without one are counted as part of this run, not as an earlier one, and such a run is only ever called the longest, never a match. Minutes can be checked too, by whole games (the table carries the most minutes any earlier run took); the sentence stays with games, as asked.
+
+**The Streaks page** (docs/trends.html, the zero-run table): a "Longest before" column, red when this run has passed it.
+
+**Checked on a local build of 12/4** (23 zero-run lines, the same 23 as on the published page): 6 are the longest of a career (Andre Drummond 10 games without a free throw attempt, previously 8; Goga Bitadze 18 without a 3-point attempt, previously 10; De'Aaron Fox; Adem Bona 6, previously 5; Terance Mann 11, previously 8; Jordan Walsh 19 without a block, previously 16), 6 are a longest since a date (Khris Middleton's 5 games without a free throw attempt: since 4/2/14; Ivica Zubac's 6 without a block: since 12/25/19), 6 have a longer or recent run and say nothing more, 5 are players with under 82 games. **On the ranked list** the Fox line went from 4th (6.69) to 2nd (6.94) and took his place in the top ten from "17 points from 13,000 career points" (one line a player there). The local build has no votes or headlines, so other lines' scores differ a little from the published page for that reason.
+
+**Tests:** 1,558 (two new: the four clauses, the rookie, the stat the file lacks, the score push; a whole-season run and last season's closing games). Lint clean, `tools/check-pages.py` all pages OK, a headless look at trends.html (the column, six red cells, no page errors).
+
+**Not yet seen:** the clause on a published build and in a game card in NBA Live (the card's text is the site's line; no bridge change).
+
 ## 0.232.0 (2026-12-04): how many times a player has had a line, and who has had it more
 
 The user, 12/4, 8:26 AM, of a post ("Cooper Flagg now has the 3rd most games by a forward in NBA HISTORY with 25+ PTS, 10+ AST, 5+ REB, 5+ STL. Only LeBron & Pippen have more"): **"Is this true or even provable? And I'm not saying track this one specifically, but the concept of it."**

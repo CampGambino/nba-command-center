@@ -7637,6 +7637,32 @@ await bridgeChecks(ok, root);
   ok(z.length > 0 && z.every((l) => l.zero && typeof l.zero.stat === "string" && l.zero.chance > 0), "zero runs (0.207.0; 0.208.2 with its stat and chance): every zero-run line carries the zero mark the briefing weighs", String(z.length));
   ok(z.some((l) => l.player === "Pat One" && /hasn't attempted a free throw in 8 straight games \(272 minutes\)$/.test(l.text)) && z.some((l) => l.player === "Pat Two" && /hasn't committed a turnover in 8 straight/.test(l.text)) && !z.some((l) => l.player === "Q One"),
     "zero runs (0.199.0; the user, 11/30: \"I don't want to fix any of these to one number or one player\"): judged against his own rate before the run, no turnovers as the good side, and no line without a basis (no season outside the run, no career)", JSON.stringify(z));
+  // 0.233.0 (the user, 12/4: "any way to check these stats to see if it's the longest in their careers?"): the run against
+  // every game of his career. Pat One's run is 8 games without a free throw attempt, from 11/13/26.
+  {
+    const COLS = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+    // a career of n games from `from`, a day apart, with runs of games without a free throw attempt ([first game, length])
+    const mk = (n, from, runs) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10), none = runs.some(([a, len]) => i >= a && i < a + len);
+      return [d, "BBB", 1, "W", 2, 30, 20, 5, 3, 1, 1, 0, 8, 16, 0, none ? 0 : 4, none ? 0 : 6]; });
+    const file = (rowsOf) => ({ columns: COLS, players: { p1: rowsOf, p2: mk(120, "2025-01-01", []) } });
+    const line = (rowsOf) => C.zeroRunLines({ rows, names, careers: {}, career: file(rowsOf) }).find((l) => l.player === "Pat One");
+    const plain = z.find((l) => l.player === "Pat One");
+    const most = line(mk(120, "2025-01-01", [[10, 3], [60, 2]])), tie = line(mk(120, "2025-01-01", [[10, 8]])), old = line(mk(120, "2024-01-01", [[10, 10]])), recent = line(mk(120, "2026-01-01", [[100, 10]])), rookie = line(mk(60, "2025-01-01", [[10, 3]]));
+    const two = C.zeroRunLines({ rows, names, careers: {}, career: file(mk(120, "2025-01-01", [])) });
+    ok(/272 minutes\), the longest of his career \(previously 3\)$/.test(most.text) && Math.abs(most.score - plain.score - C.ZERO_CAREER.push) < 0.011 && most.cols.careerLong === 3 && most.cols.careerMost === true && most.cols.careerLongMin === 90
+      && /272 minutes\), matching the longest of his career$/.test(tie.text) && Math.abs(tie.score - plain.score - C.ZERO_CAREER.push / 2) < 0.011
+      && /272 minutes\), his longest since 1\/20\/24$/.test(old.text) && old.score === plain.score && /272 minutes\)$/.test(recent.text) && recent.cols.careerLong === 10
+      && /272 minutes\)$/.test(rookie.text) && rookie.cols.careerLong == null && rookie.score === plain.score
+      && /272 minutes\), the longest of his career$/.test(two.find((l) => l.player === "Pat One").text) && /hasn't committed a turnover in 8 straight games \(240 minutes\)$/.test(two.find((l) => l.player === "Pat Two").text),
+      "zero runs against his career (0.233.0; the user, 12/4: \"any way to check these stats to see if it's the longest in their careers?\"): the longest of his career with the old mark, a match, his longest since a day a year or more back; nothing for a run he had within the year, a player with under 82 games before it, or a stat the career file lacks (turnovers)",
+      JSON.stringify({ most: most.text, tie: tie.text, old: old.text, recent: recent.text, rookie: rookie.text, two: two.map((l) => l.text) }));
+    // every game this season: the games without one that end last season belong to this run, so no "matching" from them
+    const rowsAll = rows.map((g) => ({ ...g, pl: { ...g.pl, p1: pl({ starter: 1, min: 34, pts: 20, fgm: 8, fga: 16, tov: 2, ast: 3, reb: 5, stl: 1, blk: 1 }) } }));
+    const cz = C.zeroCareer(file(mk(120, "2025-01-01", [[10, 4], [117, 3]])), "p1", [], "fta", 20), cz2 = C.zeroCareer(file(mk(120, "2025-01-01", [[10, 4], [117, 3]])), "p1", [{ d: "2026-11-01", fta: 2, min: 30 }], "fta", 3);
+    const whole = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-01-01", [[10, 4], [117, 3]])) }).find((l) => l.player === "Pat One");
+    ok(cz.tail === 3 && cz.long === 4 && cz.games === 117 && cz2.tail === 0 && cz2.long === 4 && cz2.last === "2025-04-30" && /in 20 straight games \(680 minutes\), every game he has played this season, the longest of his career \(previously 4\)$/.test(whole.text),
+      "zero runs against his career: a run that is every game this season takes last season's closing games without one as its own, not as an earlier run", JSON.stringify({ cz, cz2, whole: whole?.text }));
+  }
   const u = C.usageOf([{ fga: 16, fta: 6, tov: 2, min: 34, teamMin: 240, tbox: [26, 55, 8, 25, 10, 14, 10, 30, 18, 5, 4, 10, 15] }]);
   ok(Math.abs(u.usg - (100 * (16 + 0.44 * 6 + 2) * 48) / (34 * (55 + 0.44 * 14 + 10))) < 1e-9 && C.fisher(9, 9, 0, 9) < 0.001 && C.fisher(3, 6, 3, 6) > 0.999,
     "usage rate is the box-score formula (his shots, free throws and turnovers over his team's while he played); the team-record test is Fisher's exact");

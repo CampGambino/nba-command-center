@@ -882,7 +882,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const guide = new Map(Object.entries(seasonsData?.players || {}).map(([n, r]) => [keyFn(n), r]));
         const careers = {};
         for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careers[id] = Object.fromEntries(["min", "fta", "fg3a", "blk", "stl", "ast", "reb", "tov"].map((k) => [k, r.reduce((a, x) => a + (x[K[k]] || 0), 0)])); }
-        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, today };
+        // 0.233.0: a zero run is also set against every game of his career (the career-logs file; none without it)
+        let careerFile = null; try { careerFile = (await pastLogs()).career; } catch { /* the lines are said without the career clause */ }
+        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, career: careerFile, today };
         const sets = { zero: C.zeroRunLines(args), usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
           minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args), trio: C.trioLines(args) };
         for (const L of Object.values(sets)) prep.lines.push(...L);

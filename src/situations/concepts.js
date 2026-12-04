@@ -8,7 +8,8 @@
  *
  *   zeroRunLines     a stat he hasn't recorded in N straight games (M minutes), against his own rate: "hasn't attempted a free
  *                    throw in 34 straight games (731 minutes)"; no turnovers is the good side of the same thing; and the most
- *                    minutes anyone has played this season without one ("no blocks in 382 minutes, the most in the league")
+ *                    minutes anyone has played this season without one ("no blocks in 382 minutes, the most in the league");
+ *                    0.233.0: and against every game of his career ("…, the longest of his career (previously 3)")
  *   usageData        usage rate from the box scores (shots, free throws and turnovers, against his team's while he played);
  *   usageLines       a usage move over his last games against before, by how unlikely it is for his own share
  *   winLossLines     a player's numbers in wins and in losses, when the gap is far beyond the usual
@@ -19,10 +20,11 @@
  *   markRecordLines  his team's record when he reaches a mark and when he doesn't, at whichever stat and mark split it most
  *   sinceLeaderLines a player leading the league in a stat a game since a date, when he doesn't for the season
  *
- * Inputs: rows (this season's results), names, stars (prep's prominence), today.
+ * Inputs: rows (this season's results), names, stars (prep's prominence), today; zeroRunLines also takes `career`, the
+ * career-logs file (src/data/player-logs-career.json.gz: { columns, players: { id: [row] } }).
  */
 import { normTail, binomTail } from "./splits.js";
-import { md, nick, ord } from "../text.js";
+import { md, mdy, nick, ord } from "../text.js";
 
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
@@ -65,14 +67,46 @@ export const ZERO_STATS = [
 ];
 const SEASON_ZERO = { fta: "free throw attempts", fg3a: "3-point attempts", blk: "blocks", stl: "steals", ast: "assists", reb: "rebounds", tov: "turnovers" };
 export const ZERO = { games: 3, p: 0.002, baseMin: 150, careerMin: 500 };
+// 0.233.0 (the user, 12/4, of "De'Aaron Fox hasn't had a steal in 5 straight games (149 minutes)": "any way to check these
+// stats to see if it's the longest in their careers? I don't think you can check minutes but games works"). The run is set
+// against every regular-season game he has played before it: the career file's, then this season's before the run began.
+// Said when he has `games` games before it (a rookie's longest is no news): the longest of his career, or matching it, or
+// his longest in `years` or more. A career-long run ranks `push` higher, a match half that ("longer timeframes garner more
+// importance"). The three numbers are mine. Turnovers are not in the career file, so that run gets no career clause.
+export const ZERO_CAREER = { games: 82, years: 1, push: 0.3 };
+const yearsApart = (a, b) => (Date.parse(b) - Date.parse(a)) / (365.25 * 864e5);
+/**
+ * His games without stat `k` before a run: how many games are on file, the longest run of them without one (`long`, and the
+ * most minutes any such run took, `longMin`), and the day the last run of `n` or more ended (`last`).
+ *   before  this season's games before the run (gamesByPlayer lines), oldest first
+ * A run that is every game he has played this season may have begun last season: the games without one that end the
+ * career file are then part of this run, not an earlier one (`tail`), and are left out of the counts.
+ */
+export function zeroCareer(career, id, before, k, n) {
+  const C = career?.columns ? Object.fromEntries(career.columns.map((c, i) => [c, i])) : null, rows = career?.players?.[id];
+  if (!C || C[k] == null || C.min == null || !rows) return null;
+  const past = [...rows.filter((r) => r[C.min] > 0).map((r) => ({ d: r[C.date], v: r[C[k]], min: r[C.min] })).sort((a, b) => a.d.localeCompare(b.d)), ...before.map((g) => ({ d: g.d, v: g[k], min: g.min }))];
+  let tail = 0;
+  if (!before.length) while (past.length && !(past[past.length - 1].v > 0)) { past.pop(); tail++; }
+  let long = 0, longMin = 0, last = null, cur = 0, curMin = 0;
+  for (const g of past) {
+    if (g.v > 0) { cur = 0; curMin = 0; continue; }
+    cur++; curMin += g.min || 0;
+    if (cur > long) long = cur;
+    if (curMin > longMin) longMin = curMin;
+    if (cur >= n) last = g.d;
+  }
+  return { games: past.length, long, longMin: Math.round(longMin), last, tail };
+}
 /**
  * A run: his last games played with 0 of a stat. Its chance from his own rate in the rest of his season (Poisson: e^(-rate x
  * minutes); with too little of a season outside the run, his career rate before this season (the guides' season rows: a
  * center who never shoots threes has a career rate near zero, so his run is nothing). No basis, no line. One line a player
  * (his rarest), tonight's notes. The season zero: the most minutes anyone has played this season with none of a stat, said
  * when his career rate makes none in that many minutes as unlikely as a run (a center with no threes isn't news).
+ * With `career` (0.233.0), the run is also set against every game of his career: see ZERO_CAREER.
  */
-export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {} } = {}) {
+export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, career = null } = {}) {
   const P = gamesByPlayer(rows), out = [], wholeRun = new Set();
   const totalMin = Object.fromEntries(Object.entries(P).map(([id, gs]) => [id, gs.reduce((a, x) => a + x.min, 0)]));
   const minRank = Object.fromEntries(Object.entries(totalMin).sort((a, b) => b[1] - a[1]).map(([id], i) => [id, i + 1]));
@@ -91,8 +125,12 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {} }
       const p = Math.exp(-rate * m);
       if (p > ZERO.p) continue;
       const prom = stars[name] ?? 0;
-      const score = 2.8 + Math.min(1.2, (lg10(p) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0);
-      if (!best || score > best.score) best = { score, text: `${name} ${say(n, m)}${i < 0 ? ", every game he has played this season" : ""}`, k, p, whole: i < 0, cols: { stat: k, good, games: n, minutes: m, per36: r1(rate * 36), whole: i < 0 } };
+      const Z = zeroCareer(career, id, rest, k, n), on = Z && Z.games >= ZERO_CAREER.games;
+      const most = on && n > Z.long, ties = on && !Z.tail && n === Z.long, since = on && !Z.tail && n < Z.long && Z.last && yearsApart(Z.last, run[0].d) >= ZERO_CAREER.years ? Z.last : null;
+      const clause = most ? `, the longest of his career${Z.long >= 2 ? ` (previously ${Z.long})` : ""}` : ties ? ", matching the longest of his career" : since ? `, his longest since ${mdy(since)}` : "";
+      const score = 2.8 + Math.min(1.2, (lg10(p) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0) + (most ? ZERO_CAREER.push : ties ? ZERO_CAREER.push / 2 : 0);
+      if (!best || score > best.score) best = { score, text: `${name} ${say(n, m)}${i < 0 ? ", every game he has played this season" : ""}${clause}`, k, p, whole: i < 0,
+        cols: { stat: k, good, games: n, minutes: m, per36: r1(rate * 36), whole: i < 0, ...(on ? { careerLong: Z.long, careerLongMin: Z.longMin, careerGames: Z.games, ...(most ? { careerMost: true } : {}) } : {}) } };
     }
     if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, zero: { stat: best.k, chance: Number(best.p.toPrecision(2)) }, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)), cols: best.cols }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
   }
