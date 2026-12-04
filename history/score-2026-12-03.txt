@@ -1,0 +1,37 @@
+HIT   97%  MIA Giannis Antetokounmpo: record (records): pass Shawn Marion in defensive rebounds (needed 1, got 11)
+HIT   97%  CHI Matas Buzelis: 1750 field goal attempts (needed 2, got 15)
+HIT   97%  UTA Ace Bailey: 1300 points (needed 2, got 13)
+miss  87%  UTA Jusuf Nurkic: 1700 assists (needed 3, got 2)
+HIT   86%  MIA Klay Thompson: record (records): pass Ray Allen in 3-pointers (needed 2, got 3)
+HIT   82%  CHI Tre Jones: 1400 field goals (needed 3, got 5)
+miss  68%  CHI Isaac Okoro: 400 offensive rebounds (needed 1, got 0)
+miss  58%  UTA Keyonte George: 750 rebounds (needed 4, got 3)
+miss  57%  WAS Khris Middleton: 13600 points (needed 5, got 0)
+miss  57%  CHI Patrick Williams: 1200 field goals (needed 3, got 2)
+HIT   55%  CLE Sam Merrill: 500 3-pointers (needed 2, got 2)
+HIT   43%  WAS Alex Sarr: 100 steals (needed 1, got 1)
+HIT   43%  CHI Josh Giddey: 2100 defensive rebounds (needed 5, got 6)
+HIT   42%  MIA Klay Thompson: record (records): pass Rudy Gay in points (needed 17, got 18)
+miss  39%  WAS Anthony Davis: 400 3-pointers (needed 1, got 0)
+HIT   37%  WAS Kyshawn George: 600 field goals (needed 8, got 11)
+miss  30%  MIA Bam Adebayo: record (records): 1475 offensive rebounds (needed 4, got 2)
+HIT   27%  CLE James Harden: record (records): 9000 assists (needed 8, got 9)
+HIT   25%  CLE James Harden: 9000 assists (needed 8, got 9)
+miss  19%  CLE Donovan Mitchell: pass L. Nance Sr. (needed 7, got 2)
+HIT   15%  CHI Buddy Hield: 2250 3-pointers (needed 5, got 5)
+miss  14%  POR Jrue Holiday: record (records): pass Otis Thorpe in points (needed 22, got 12)
+miss  13%  CHI Jalen Smith: 3100 points (needed 23, got 13)
+HIT   10%  CHI Buddy Hield: record (records): 2250 3-pointers (needed 5, got 5)
+HIT   10%  WAS Tre Johnson: 900 points (needed 16, got 22)
+miss  10%  CHI Josh Giddey: record (records): pass Bob Cousy and Draymond Green and Ben Simmons in triple-doubles (needed 1, got 0)
+miss  10%  UTA Brice Sensabaugh: 400 3-pointers (needed 5, got 2)
+miss   8%  UTA Mo Bamba: 300 3-pointers (needed 2, got 0)
+
+357 calls scored, Brier 0.021 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n=329  predicted 0%  happened 0%
+  5-25%    n=  9  predicted 12%  happened 33%
+  25-50%   n=  8  predicted 36%  happened 75%
+  50-75%   n=  5  predicted 59%  happened 20%
+  75-95%   n=  3  predicted 85%  happened 67%
+  95-100%  n=  3  predicted 97%  happened 100%
+calls given 5%+: 28, happened 15, expected 12.4, Brier 0.272
