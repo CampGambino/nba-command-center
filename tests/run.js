@@ -7643,7 +7643,7 @@ await bridgeChecks(ok, root);
           "team marks (0.228.0): a guide's mark for part of a franchise's years (Oklahoma City since 2008-09) is not doubted by a game before them (Seattle's 154 in 1988); a whole-history print still is", JSON.stringify([scopedM, wholeM]));
       }
       const A = await import("../src/situations/absences.js"), br = fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8");
-      ok(A.ABSENCE.impactMin === 2 && A.ABSENCE.netSd === 13 && /var from = h\.from \|\| O\.from \|\| "1993-94"/.test(br) && /var VERSION = 55;/.test(br),
+      ok(A.ABSENCE.impactMin === 2 && A.ABSENCE.netSd === 13 && /var from = h\.from \|\| O\.from \|\| "1993-94"/.test(br) && +/var VERSION = (\d+);/.exec(br)[1] >= 55,
         "absences and bridge v55 (0.228.0): the page's order has its two numbers in the module; the back of an odd-line card says the line's own first season");
     }
     ok(/data-impact="\$\{x\.impact \?\? 0\}"/.test(tr2) && /Stands out: the team changes most without him/.test(tr2) && /league spreads; /.test(tr2),

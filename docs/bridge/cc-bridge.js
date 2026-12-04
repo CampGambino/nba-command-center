@@ -164,6 +164,13 @@
  *       together at his own numbers, and lead the card when that is rarer than any three. Also v54: a player's own
  *       back-to-back, 🔁, from tonight.json `ownRuns`; and NBA Live's own "only player" lines get the players the box
  *       scores add, from combobook.json. See each function.)
+ *     - (v56, 0.229.0; the user, 12/3, of "James Harden — 2 60-point games from passing Damian Lillard (#3)" in the first
+ *       minute of his game: "this is defintely way too early to display this. yes he is one game away, but it's also 60 points
+ *       in a game and he needs to do it twice. let me know once he's about to pass him, meaning he's one game away and at about
+ *       55 points in that game") a mark counted in games of a feat (60-point games, 10-assist games, triple-doubles, games
+ *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
+ *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
+ *       says how far his line is from the feat. Two or more games away it waits for another night.
  *     - (v55, 0.228.0; the user, 12/3: "we have data back to the 70s. why is this checking only until 1993-94. find where
  *       else that is the case and rectify") an odd-line card counts from its line's own first season on file, 1973-74 at
  *       the earliest, and says that season (oddlive.json: each level's sixth and seventh entries; the rules' shortNote
@@ -213,7 +220,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 55;
+  var VERSION = 56;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -231,6 +238,32 @@
   var EARLY_REACH = { pts: 45, reb: 20, ast: 15, stl: 6, blk: 7, fg3m: 10 };
   function earlyMark(kind, scope, stat, place, left) { return kind === "pass" && (scope || "nba") === "nba" && !!MAJOR[stat] && place != null && place <= EARLY_PLACE && left != null && left <= EARLY_REACH[stat]; }
   function inReach(need, v, stat) { return need - v <= nearLeft(stat); }
+  // v56: marks counted in games. `need` is in games, and one game adds at most one, so "2 from passing" cannot happen tonight
+  // and "1 from passing" is only news once his line is near the feat. GAME_STEP is featlive.js FEAT_STEP (the 5 points are
+  // the user's "at about 55" of 60; the rest were already the 👀 ON THE VERGE card's).
+  var GAME_STEP = { pts: 5, reb: 2, ast: 2, fg3m: 1, stl: 1, blk: 1 };
+  var GAME_FIELD = { pts: "pts", reb: "reb", ast: "ast", stl: "stl", blk: "blk", fg3m: "tpm" };
+  var GAME_WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "3-pointers" };
+  /** "g60pt" -> { k: "pts", n: 60 }; "dd" / "td" -> { tens: 2 | 3 }; "gp" / "gs" -> { play: true }; any other stat -> null. */
+  function gameFeat(stat) {
+    var m = /^g(\d{1,2})(pt|reb|ast|stl|blk|fg3m)$/.exec(stat || "");
+    if (m) return { k: m[2] === "pt" ? "pts" : m[2], n: Number(m[1]) };
+    return stat === "dd" ? { tens: 2 } : stat === "td" ? { tens: 3 } : stat === "gp" || stat === "gs" ? { play: true } : null;
+  }
+  /** How far tonight's line is from the feat, in steps (1 = one GAME_STEP in one stat); 0 when it has it. */
+  function gameSteps(f, p) {
+    var val = function (k) { return Number(p && p[GAME_FIELD[k]]) || 0; };
+    if (f.k) return Math.max(0, f.n - val(f.k)) / (GAME_STEP[f.k] || 1);
+    if (f.tens) return Object.keys(GAME_STEP).filter(function (k) { return k !== "fg3m"; }).map(function (k) { return Math.max(0, 10 - val(k)) / GAME_STEP[k]; })
+      .sort(function (a, b) { return a - b; }).slice(0, f.tens).reduce(function (a, b) { return a + b; }, 0);
+    return 0;
+  }
+  /** May a not-yet-reached mark show now? Always for a stat that isn't a count of games (the other rules decide). */
+  function gameMarkNear(stat, need, p) {
+    var f = gameFeat(stat);
+    if (!f) return true;
+    return need === 1 && gameSteps(f, p) <= 1;
+  }
   function chanceNow(pre, need, v, stat) { return inReach(need, v, stat) ? Math.max(pre || 0, NEAR_RANK) : (pre || 0); }
   var MIN_IMPORTANCE = 30;    // round numbers below this never get a card (passes always can). 15 until v11 (the user, 11/15)
   var STAR_IMPORTANCE = 25;   // ...except a big name's, in the six main stats
@@ -1404,6 +1437,7 @@ function teamStake(t, g) {
         if (game.status === "final" && !reachedTonight && was === null) return;   // a final game: only what fell in it
         var early = earlyMark(i.kind, i.scope, i.stat, i.passing && i.passing.rank, i.need);   // v45
         if (!reachedTonight && was === null) {
+          if (!gameMarkNear(i.stat, i.need, p)) return;                  // v56: a count of games waits for the game, and the line, that can do it
           if ((p.min || 0) < 1 && !(early && p.starter)) return;         // not a story until he plays (v45: a starter's top-5 chase from tip-off)
           if (!early) {
           if ((i.pTonight || 0) < MIN_CHANCE && !inReach(i.need, v, i.stat)) return;   // not in play tonight (v44: unless he's near it now)
@@ -1414,7 +1448,7 @@ function teamStake(t, g) {
           if ((i.need - v) > nearLeft(i.stat)) return;                   // v43: a big mark too waits until it is near (NEAR_LEFT)
           }
         }                                                                // (a surprise reach always shows)
-        picks.push({ i: i, v: v, was: was, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : early ? 1e8 : chanceNow(i.pTonight, i.need, v, i.stat) * i.importance });
+        picks.push({ i: i, v: v, was: was, p: p, reached: reachedTonight, rank: reachedTonight || was !== null ? 1e9 : early ? 1e8 : chanceNow(i.pTonight, i.need, v, i.stat) * i.importance });
       });
       picks.sort(function (a, b) { return b.rank - a.rank; });
       var byPlayer = {}, order = [];
@@ -1531,6 +1565,7 @@ function teamStake(t, g) {
       var reached = v >= r.need;
       var undone = !reached && !!state.hit["cc-rec-" + r.id + "-" + r.stat + "-" + r.kind + "|" + game.id];   // v8: shown as reached, since taken back
       if (game.status === "final" && !reached && !undone) return;
+      if (!reached && !undone && !gameMarkNear(r.stat, r.need, p)) return;      // v56
       var early = earlyMark(r.kind, SCOPE_OF[r.kind], r.stat, r.rank, r.need);   // v45: a top-5 all-time pass, from the start of his game
       if (!reached && !undone && (early ? (p.min || 0) < 1 && !p.starter : (p.min || 0) < 1 || ((r.pTonight || 0) < MIN_CHANCE && !inReach(r.need, v, r.stat)))) return;   // v44: near it now counts
       // v43 (the user, 11/30, of Mike Conley's "2 TO GO" under NBA Live's own "2,000 3PM WATCH", and Kyrie Irving's "7 TO GO"
@@ -2981,9 +3016,11 @@ function teamStake(t, g) {
 
   // One item's part of a player's card (0.63: one card per player and game; the user, 11/13: "try to merge alerts for
   // the same player when possible": Castle reaching 2,500 points and 900 assists in the same minute was two cards).
-  function part(i, v, was) {
+  function part(i, v, was, p) {
     var label = i.label || i.stat;
     var need = i.need - v;
+    // v56: a count of games in play says how far his line is from the feat ("5 points from a 60-point game that would pass…")
+    var gf = gameFeat(i.stat), short = gf && gf.k && need > 0 && was == null && p ? gf.n - (Number(p[GAME_FIELD[gf.k]]) || 0) : 0;
     var goal = Number(i.target).toLocaleString();
     var who = i.kind === "pass"
       ? (i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (#" + i.passing.rank + ")" : "") + " " + (SCOPE[i.scope] || "")
@@ -2996,14 +3033,16 @@ function teamStake(t, g) {
       i: i, v: v, need: need, label: label, reached: need <= 0,
       did: i.kind === "pass" ? "passes " + who + " (" + label + ")" : "reaches " + who,
       undone: need > 0 && was != null,
-      left: (need > 0 && was != null ? "taken back by a stat change (" + label + " tonight " + was + " → " + v + "): " : "") + need + " " + plural(need, label) + " from " + (i.kind === "pass" ? "passing " : "") + who,
-      icon: need <= 0 ? (i.kind === "pass" ? "🎉 PASSED" : "🎉 " + goal) : was != null ? "↩️ TAKEN BACK" : "🎯 " + need + " FROM " + (i.kind === "pass" ? "PASSING" : goal),
+      left: short > 0 ? short + " " + plural(short, GAME_WORD[gf.k]) + " from a " + plural(1, label) + (i.kind === "pass" ? " that would pass " + who : ", which reaches " + who)
+        : (need > 0 && was != null ? "taken back by a stat change (" + label + " tonight " + was + " → " + v + "): " : "") + need + " " + plural(need, label) + " from " + (i.kind === "pass" ? "passing " : "") + who,
+      icon: need <= 0 ? (i.kind === "pass" ? "🎉 PASSED" : "🎉 " + goal) : was != null ? "↩️ TAKEN BACK" : short > 0 ? "👀 ON THE VERGE" : "🎯 " + need + " FROM " + (i.kind === "pass" ? "PASSING" : goal),
+      short: short > 0 ? { n: short, now: gf.n - short, k: gf.k, of: gf.n } : null,
       back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v) : null,
       flag: i.publishable ? "verified" : "review" + (i.review && i.review[0] ? ": " + i.review[0] : ""),
     };
   }
   function playerCard(game, items, tag, scr) {
-    var parts = items.map(function (x) { return part(x.i, x.v, x.was); });
+    var parts = items.map(function (x) { return part(x.i, x.v, x.was, x.p); });
     var done = parts.filter(function (x) { return x.reached; }), todo = parts.filter(function (x) { return !x.reached; }).sort(function (a, b) { return (b.undone ? 1 : 0) - (a.undone ? 1 : 0) || a.need - b.need; });
     var i0 = parts[0].i;
     // "reaches 2,500 points and 900 assists career": rungs of the same kind read as one phrase.
@@ -3015,8 +3054,8 @@ function teamStake(t, g) {
     };
     var text = i0.player + " (" + i0.team + ") — " + (done.length ? phrase(done) + (todo.length ? " · " + todo[0].left : "") : todo.map(function (x) { return x.left; }).join(" · "));
     var stat = [], seen = {};
-    parts.forEach(function (x) { if (!seen[x.label]) { seen[x.label] = 1; stat.push([x.v, String(x.label).toUpperCase() + " TONIGHT"]); } });
-    if (!done.length && todo.length === 1) stat.push([todo[0].need, "TO GO"]);
+    parts.forEach(function (x) { if (!seen[x.label]) { seen[x.label] = 1; stat.push(x.short ? [x.short.now, String(GAME_WORD[x.short.k]).toUpperCase() + " TONIGHT"] : [x.v, String(x.label).toUpperCase() + " TONIGHT"]); } });
+    if (!done.length && todo.length === 1) stat.push(todo[0].short ? [todo[0].short.n, "FROM " + todo[0].short.of] : [todo[0].need, "TO GO"]);
     var lead = todo[0] && todo[0].undone ? todo[0] : (done[0] || todo[0]);
     fire("cc-" + i0.espnId + "-" + game.id + "-watch", {
       type: "milestone", backHtml: (done.concat(todo).find(function (x) { return x.back; }) || {}).back || null,

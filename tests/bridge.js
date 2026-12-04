@@ -229,6 +229,40 @@ export async function bridgeChecks(ok, root, deps = {}) {
       JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
     recordsData.items = keep2; recordsData.boards = boards0;
   }
+  // v56 (the user, 12/3, of "James Harden — 2 60-point games from passing Damian Lillard (#3)" at 11:45 of the 1st quarter:
+  // "way too early… let me know once he's about to pass him, meaning he's one game away and at about 55 points in that game").
+  {
+    const harden = (need) => item({ espnId: "3992", player: "James Harden", team: "CLE", stat: "g60pt", label: "60-point games", kind: "pass", scope: "nba", target: 6, current: 6 - need, need, importance: 90, pTonight: 0, passing: { player: "Damian Lillard", rank: 3 } });
+    const assists = item({ espnId: "3993", player: "Ten Assists", team: "CLE", stat: "g10ast", label: "10-assist games", kind: "round", scope: "career", target: 100, current: 99, need: 1, importance: 60, pTonight: 0.3 });
+    const gH = { id: "gH", status: "live", away: { tricode: "CLE", score: 0 }, home: { tricode: "CHI", score: 3 }, boxscore: { away: [pl("3992", { name: "James Harden", min: 1, pts: 0 }), pl("3993", { name: "Ten Assists", ast: 7 })], home: [] } };
+    const cardAt = async (need, pts, more = {}) => {
+      watch.teams.push({ team: "CLE", items: [harden(need), assists] });
+      Object.assign(gH.boxscore.away[0], { pts }); Object.assign(gH.boxscore.away[1], { ast: 7 }, more);
+      const t = run({ games: [gH] }); await flush(); t.ctx.runAlertChecks(); await flush();
+      watch.teams.pop();
+      return [t.cards.get("cc-3992-gH-watch") || null, t.cards.get("cc-3993-gH-watch") || null];
+    };
+    const [two0] = await cardAt(2, 0), [two58] = await cardAt(2, 58), [one40, ast7] = await cardAt(1, 40), [one54] = await cardAt(1, 54), [one55, ast8] = await cardAt(1, 55, { ast: 8 }), [one60, ast10] = await cardAt(1, 60, { ast: 10 });
+    ok(!two0 && !two58 && !one40 && !one54
+      && one55 && one55.icon === "👀 ON THE VERGE" && one55.text === "James Harden (CLE) — 5 points from a 60-point game that would pass Damian Lillard (#3) in NBA history" && one55.statLine === "55 POINTS TONIGHT · 5 FROM 60"
+      && one60 && one60.icon === "🎉 PASSED" && /— passes Damian Lillard \(#3\) in NBA history \(60-point games\)$/.test(one60.text),
+      "bridge v56 (Harden's 60-point games, 12/3): a mark counted in games shows only when this game is the one that gets him there and his line is a step from the feat: two games away it never shows, even at 58 points; one game away it waits at 40 and at 54, shows at 55 with how far his line is, and says the pass at 60",
+      JSON.stringify([two0 && two0.text, two58 && two58.text, one40 && one40.text, one54 && one54.text, one55 && [one55.icon, one55.text, one55.statLine], one60 && [one60.icon, one60.text]]));
+    ok(!ast7 && ast8 && ast8.icon === "👀 ON THE VERGE" && ast8.text === "Ten Assists (CLE) — 2 assists from a 10-assist game, which reaches 100 10-assist games career" && ast10 && /reaches 100 10-assist games career/.test(ast10.text),
+      "bridge v56: the same for any stat and for a round number (his 100th 10-assist game: nothing at 7 assists, a card at 8, the mark at 10)", JSON.stringify([ast7 && ast7.text, ast8 && [ast8.icon, ast8.text], ast10 && ast10.text]));
+    // the record boards' count of triple-doubles: one away and 10-10-7 is silent, 10-10-8 is a card; two away never
+    const keep3 = recordsData.items, boards3 = recordsData.boards;
+    recordsData.boards = { td: [{ name: "Old One", now: 93 }, { name: "Next Up", now: 92 }, { name: "Triple Man", now: 92 }] };
+    const tdItem = (need) => rec({ id: "7001", who: "Triple Man", team: "MIA", kind: "pass", stat: "td", label: "triple-doubles", now: 93 - need, need, target: 93, rank: 2, score: 4, pTonight: 0.2, passing: { name: "Next Up", value: 92, rank: 2 }, text: `Triple Man: ${need} triple-doubles from passing Next Up (92) for 2nd all-time` });
+    const gT = { id: "gT", status: "live", away: { tricode: "ATL", score: 58 }, home: { tricode: "MIA", score: 67 }, boxscore: { away: [], home: [pl("7001", { name: "Triple Man", pts: 12, reb: 10, ast: 7 })] } };
+    const tdAt = async (need, ast) => { recordsData.items = [tdItem(need)]; gT.boxscore.home[0].ast = ast; const t = run({ games: [gT] }); await flush(); t.ctx.runAlertChecks(); await flush(); return t.cards.get("cc-rec-7001-td-pass") || null; };
+    const td7 = await tdAt(1, 7), td8 = await tdAt(1, 8), td2 = await tdAt(2, 9);
+    ok(!td7 && td8 && !td2, "bridge v56: a triple-double count on a record board waits the same way (one away at 12-10-7: nothing; at 12-10-8: a card; two away at 12-10-9: nothing)", JSON.stringify([td7 && td7.text, td8 && td8.text, td2 && td2.text]));
+    recordsData.items = keep3; recordsData.boards = boards3;
+    const FL = await import("../src/records/featlive.js");
+    ok(/var GAME_STEP = \{ pts: 5, reb: 2, ast: 2, fg3m: 1, stl: 1, blk: 1 \};/.test(code) && JSON.stringify(FL.FEAT_STEP) === JSON.stringify({ pts: 5, reb: 2, ast: 2, fg3m: 1, stl: 1, blk: 1 }),
+      "bridge v56: its step for a count of games is the 👀 ON THE VERGE card's (featlive.js FEAT_STEP)");
+  }
   // v45 (the user, 12/1: "for milestones like this one, i should be notified earlier. it's a top-5 all-time mark"): Klay,
   // 9 threes from 3rd all-time, gets his card from the start of his game: off the bench once he checks in, a starter at tip.
   {

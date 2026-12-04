@@ -2,6 +2,25 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.229.0 (2026-12-03, bridge v56): a mark counted in games waits until tonight's game, and his line, can do it
+
+The user, 12/3, 9:42 PM, of an NBA Live card at 11:45 of the 1st quarter ("🎯 2 FROM PASSING: James Harden (CLE) — 2 60-point games from passing Damian Lillard (#3) in NBA history", importance 90): **"this is defintely way too early to display this. yes he is one game away, but it's also 60 points in a game and he needs to do it twice. let me know once he's about to pass him, meaning he's one game away and at about 55 points in that game"**.
+
+**Why it showed.** The card's distance rule counts what is left to the mark: 10 points, 5 threes, and 3 of anything it has no number for. "60-point games" had no number, so 2 left was "within 3" from the moment he checked in. But what is left here is games, and one night adds at most one.
+
+**The rule now** (docs/bridge/cc-bridge.js `gameFeat`, `gameSteps`, `gameMarkNear`; on the user's instruction). A mark counted in games of a feat (20- to 60-point games, 10-assist games and the like, triple-doubles on the record boards, games played) gets a card only when
+- he is one such game from it, so tonight's is the game, and
+- his line tonight is one step from the feat: 5 points (the user's "about 55" of 60), 2 rebounds or assists, 1 three, steal or block. These are the distances the 👀 ON THE VERGE card already used (featlive.js `FEAT_STEP`); for a triple-double the stats still short must add up to one step (12-10-8).
+Two or more games away it waits for another night, whatever the importance. Reaching the mark always shows, as before.
+
+**The card when it does show** says how far his line is, not "1 to go": "👀 ON THE VERGE: James Harden (CLE) — 5 points from a 60-point game that would pass Damian Lillard (#3) in NBA history", with "55 POINTS TONIGHT · 5 FROM 60" under it. At 60 it becomes "🎉 PASSED" as before.
+
+**Tonight**: of the 144 marks in the Watch List, this changes Harden's card and nothing else. On other nights it also holds back "3 games from passing" cards for games played and "2 triple-doubles from passing" on the record boards.
+
+**Tested**: 1,546 checks (4 new: two games away never shows, even at 58 points; one away waits at 40 and 54, shows at 55, passes at 60; the same for a round number in another stat; a triple-double count at 12-10-7, 12-10-8, and two away). The three behaviour tests fail with the rule switched off. The Mac's NBA Live file loaded v56 in a headless browser with no page errors.
+
+**Still unproven**: the new card has not been seen in a live game (it needs a player one such game from a mark and a step from the feat).
+
 ## 0.228.0 (2026-12-03, bridge v55): counts that stopped at 1993-94 now reach 1973-74; the 7:09 PM page review
 
 The user, 12/3, 7:09 PM, nine notes on nine pages. Their words are quoted with each change.
