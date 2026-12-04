@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.235.1 (2026-12-04): a tip-off time is not a game header (the end-of-day diagnostic)
+
+`tools/diagnose.mjs --net` after 0.235.0 found three things. **Fixed:** Minnesota's 12/2 notes at the Clippers were read as "vs LAL" (ESPN: LAC). The front page's venue line, "INTUIT DOME (LOS ANGELES, CA) • WEDNESDAY, DECEMBER 2, 2026 AT 9:30 P.M. CT • … RADIO: WCCO 830 AM/AUDACY/WOLVES APP", has an "AT" (the tip-off time's), an own-team word (the radio app's) and tonight's date, so it outscored the real header ("MINNESOTA TIMBERWOLVES (16-6) AT LA CLIPPERS (5-15)") and the arena's city was read as the opponent. The rule, for every team (`src/notes/meta.js` `TIME_AT`): an "at" or "@" in front of a clock time joins no teams. It would have recurred for any team whose venue line carries a time and its own name, at an arena in a city that is another team's.
+
+**Not mine to fix:** the daily KV backup still fails for want of the `NCC_BACKUP_KEY` secret (the user's to add); the "lineup timing" run of 12/3, 11:04 PM failed before 0.230.0 was published (a run started without `--ref main`).
+
+**Self-audit.** The front page was read from the PDF itself (first fourteen lines printed) before the rule was written. The new test fails on 0.235.0's meta.js (checked) and covers three ways in: the real page, a line with only a time after the connector (no opponent), and a line with a time and then a real "AT LAKERS" (still read). The diagnostic again with the fix: 30 of 30 teams' notes name the date and opponent ESPN has (29 before; no other team's reading changed sides). Suite 1,265 without the notes PDFs. Lint clean. meta.js has no copy under docs/lib.
+
 ## 0.235.0 (2026-12-04): 25 more position rulings
 
 The user, 12/4, 1:07 PM, of the 40 best-known players ESPN and NBA.com label differently: **"these are the ones I am certain of. some still have multiposition. we may need to come back to them."**

@@ -65,6 +65,7 @@ export function readMeta(doc, team) {
  *   +1  in the first six lines
  * Ties go to the earlier cell.
  */
+const TIME_AT = /(?:@|\bat)\s*(?=\d{1,2}(?::\d\d)?\s*(?:[ap]\.?\s?m\b|[ap]\b|o'clock))/gi;   // "AT 9:30 P.M.", "@ 7pm", "at 7:30 p"
 function readOpponent(doc, team, gameDate) {
   const own = team && TEAMS[team] ? [TEAMS[team].nick, TEAMS[team].city, ...(TEAMS[team].alt || [])].map((w) => w.toLowerCase()) : [];
   let dateRe = null;
@@ -91,6 +92,11 @@ function readOpponent(doc, team, gameDate) {
       }
       // 0.124 (the same night, Minnesota's notes): "TIMBERWOLVES (11-4) VS.NEW YORK KNICKS (8-6)" has no space after
       // "VS.", so the header was skipped and "LAST GAME STARTERS: NOVEMBER 17 VS. PORTLAND" was read as tonight's game.
+      // 0.235.1 (12/4/26, the diagnostic: Minnesota's 12/2 notes at the Clippers read as vs. LAL): "INTUIT DOME (LOS ANGELES,
+      // CA) • WEDNESDAY, DECEMBER 2, 2026 AT 9:30 P.M. CT • … RADIO: …/WOLVES APP" is the venue line. Its "AT" is the
+      // tip-off time's, the own-team word is the radio app's and the date is tonight's, so it outscored the game header and
+      // the arena's city was read as the opponent. An "at" or "@" in front of a clock time joins no teams.
+      t = t.replace(TIME_AT, " ");
       if (!/(\bvs\.\s*|\bvs\s|@|\bat\s)/i.test(t)) continue;
       // 0.72: "November 15, 2012: Knicks ride a 27-11 rally… over the Spurs at…" is an "on this date" line, not
       // tonight's game (the Knicks' 11/15/26 notes were read as vs. SAS and set aside as a conflict).

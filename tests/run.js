@@ -2969,6 +2969,18 @@ await bridgeChecks(ok, root);
     && noJoin.opponent === "MIN" && one.opponent === "DEN",
     "notes (0.124): \"TIMBERWOLVES (11-4) VS.NEW YORK KNICKS\" with no space after VS. and \"NEW YORK KNICKS (8-6) at\" with the opponent two lines down are both read as tonight's game (they were read as vs. Portland and vs. Orlando)",
     JSON.stringify([min.opponent, min.opponentEvidence, nyk.opponent, nyk.opponentEvidence, noJoin.opponent, noJoin.opponentEvidence, one.opponent]));
+  // 0.235.1 (12/4, found by tools/diagnose.mjs --net): Minnesota's 12/2 front page at the Clippers. The venue line has the
+  // tip-off's "AT 9:30", the radio's "WOLVES APP" and tonight's date; the arena's city is not the opponent
+  const minLac = readMeta({ pages: [{ lines: [L("GAME NOTES"), L("MINNESOTA TIMBERWOLVES (16-6) AT LA CLIPPERS (5-15) • REGULAR SEASON GAME #23 • REGULAR SEASON AWAY GAME #10"),
+    L("INTUIT DOME (LOS ANGELES, CA) • WEDNESDAY, DECEMBER 2, 2026 AT 9:30 P.M. CT • TV: DAZN/NBATV • RADIO: WCCO 830 AM/AUDACY/WOLVES APP"),
+    L("TIMBERWOLVES 2026-27 SCHEDULE", "LAST GAME STARTERS: DECEMBER 1 AT PORTLAND TRAIL BLAZERS"), L("10/30 LA CLIPPERS", "W, 127-101")] }] }, "MIN");
+  // a time after the connector joins no teams, in any spelling; a connector before a team still does on the same line
+  const timeOnly = readMeta({ pages: [{ lines: [L("CRYPTO.COM ARENA (LOS ANGELES, CA) • FRIDAY, DECEMBER 4, 2026 @ 7:30pm • WOLVES RADIO"), L("WOLVES at 7 PM tonight, LOS ANGELES")] }] }, "MIN");
+  const both = readMeta({ pages: [{ lines: [L("FRIDAY, DECEMBER 4, 2026 AT 7:00 P.M. CT • TIMBERWOLVES AT LAKERS")] }] }, "MIN");
+  ok(minLac.gameDate === "2026-12-02" && minLac.opponent === "LAC" && /^MINNESOTA TIMBERWOLVES \(16-6\) AT LA CLIPPERS/.test(minLac.opponentEvidence)
+    && timeOnly.opponent === null && both.opponent === "LAL" && min.opponent === "NYK",
+    "notes (0.235.1): an \"at\" or \"@\" before a clock time is the tip-off's, not a game header's: Minnesota's 12/2 notes at the Clippers are read as vs. LAC (the venue line's \"LOS ANGELES\" was read as the Lakers)",
+    JSON.stringify([minLac.opponent, minLac.opponentEvidence, timeOnly.opponent, timeOnly.opponentEvidence, both.opponent]));
   // the guard, with the statuses of 11/19: the 10:48 AM list, the 4:52 PM build as it was read, and a build that really lost a team
   const W = (st, generatedAt = "2026-11-19T15:48:22.252Z") => ({ today: "2026-11-19", generatedAt, teams: Object.entries(st).map(([team, notesStatus]) => ({ team, notesStatus })) });
   const am = W({ GSW: "current", MEM: "stale", POR: "current", MIL: "stale", NYK: "conflict", MIN: "stale", LAC: "current", SAS: "current" });
