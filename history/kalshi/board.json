@@ -108,7 +108,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 2,
-   "markets": 120
+   "markets": 124
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
@@ -518,7 +518,7 @@
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
    "events": 2,
-   "markets": 9
+   "markets": 11
   },
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
@@ -729,25 +729,25 @@
  "favorites": {
   "KXNBAWEST1SEED-26": "San Antonio 50%",
   "KXNBAFINMVP-27": "Victor Wembanyama 23%",
-  "KXNBASIXTH-27": "Jrue Holiday 43%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
+  "KXNBASIXTH-27": "Jrue Holiday 43%",
   "KXNBACUP-26": "San Antonio 34%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACENTRAL-26": "Detroit 79%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBANORTHWEST-26": "Minnesota 50%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEAST1SEED-26": "Philadelphia 29%",
   "KXNBAMIMP-27": "Ty Jerome 33%",
   "KXNBARECORD-27BEST": "San Antonio 39%",
-  "KXNBARECORD-27WORST": "Sacramento 65%",
+  "KXNBARECORD-27WORST": "Sacramento 59%",
   "KXNBAEXEC-27": "Tim Connelly 16%",
   "KXNBASOUTHEAST-26": "Miami 52%",
-  "KXNBACLUTCH-27": "Cooper Flagg 16%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 35%",
-  "KXNBA-27": "San Antonio 23%",
+  "KXNBACLUTCH-27": "Cooper Flagg 13%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 38%",
   "KXNBAATLANTIC-26": "Boston 44%",
-  "KXNBACOY-27": "Chris Finch 22%",
+  "KXNBA-27": "San Antonio 23%",
+  "KXNBACOY-27": "Chris Finch 23%",
   "KXNBAROY-27": "Darius Acuff Jr. 39%",
   "KXNBAMVP-27": "Victor Wembanyama 63%",
   "KXNBAEAST-27": "Boston 20%",
