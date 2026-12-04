@@ -2,6 +2,10 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.229.1 (2026-12-03): the lineup timing printout says which file each five came from
+
+The user, 12/3, 11:02 PM, of the night's #lineups timing summary (median lag 95s): "This might be the smallest median of lag I've seen. Usually it's closer to 200 seconds. Is this process improving at all or is it just doing the same thing every night?" The read-only "lineup timing" workflow printed each team's times but not whether its five was first seen in NBA.com's box score file or its lineups file, which is the thing that decides the lag. It now prints `src` and `feedLaterSec` too (times and team codes only, as before). No change to the watcher itself.
+
 ## 0.229.0 (2026-12-03, bridge v56): a mark counted in games waits until tonight's game, and his line, can do it
 
 The user, 12/3, 9:42 PM, of an NBA Live card at 11:45 of the 1st quarter ("🎯 2 FROM PASSING: James Harden (CLE) — 2 60-point games from passing Damian Lillard (#3) in NBA history", importance 90): **"this is defintely way too early to display this. yes he is one game away, but it's also 60 points in a game and he needs to do it twice. let me know once he's about to pass him, meaning he's one game away and at about 55 points in that game"**.
