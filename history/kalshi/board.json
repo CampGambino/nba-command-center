@@ -478,7 +478,7 @@
   "KXNBACUPMVP": {
    "title": "NBA Cup Tournament MVP",
    "events": 1,
-   "markets": 75
+   "markets": 77
   },
   "KXNBASEATTLE": {
    "title": "Seattle NBA team",
@@ -728,12 +728,12 @@
  },
  "favorites": {
   "KXNBAWEST1SEED-26": "San Antonio 50%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 23%",
-  "KXNBASOUTHWEST-26": "San Antonio 75%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 22%",
   "KXNBASIXTH-27": "Jrue Holiday 43%",
+  "KXNBASOUTHWEST-26": "San Antonio 75%",
+  "KXNBACUP-26": "San Antonio 34%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACENTRAL-26": "Detroit 79%",
-  "KXNBACUP-26": "San Antonio 34%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBANORTHWEST-26": "Minnesota 50%",
@@ -744,15 +744,15 @@
   "KXNBAEXEC-27": "Tim Connelly 16%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBACLUTCH-27": "Cooper Flagg 13%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 38%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 34%",
+  "KXNBA-27": "San Antonio 24%",
   "KXNBAATLANTIC-26": "Boston 44%",
-  "KXNBA-27": "San Antonio 23%",
-  "KXNBACOY-27": "Chris Finch 23%",
+  "KXNBACOY-27": "Chris Finch 24%",
   "KXNBAROY-27": "Darius Acuff Jr. 39%",
-  "KXNBAMVP-27": "Victor Wembanyama 63%",
   "KXNBAEAST-27": "Boston 20%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
+  "KXNBAMVP-27": "Victor Wembanyama 63%",
   "KXNBAWEST-27": "San Antonio 37%"
  }
 }
