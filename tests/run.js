@@ -1551,6 +1551,23 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   ok(okcSt.overall[0] === cup.standings.OKC.overall[0] + 1 && okcSt.road[0] === cup.standings.OKC.road[0] + 1 && okcSt.season.join() === "1,0" && cup.standings.MIL.overall.join() === "14,3",
     "NBA Cup: all-time standings (Bucks 14-3) plus this season's Cup results, home and road", JSON.stringify(okcSt));
   ok(c.boards.pts[0].now === 532 && c.tonight.length === 1 && !c.items.some((i) => i.stat === "gp"), "NBA Cup: his Cup total = the guide's + this season's Cup games; tonight's Cup game; no games-played passes", JSON.stringify(c.boards.pts[0]));
+  // 0.230.1 (the user, 12/3: "make sure to add portis' nba cup stats"): the Cup guide prints "Bobby Portis Jr.", the box
+  // scores "Bobby Portis", so this season's Cup games were never added to his 17.
+  {
+    const { seasonKey, strictKey } = await import("../src/records/guide.js");
+    const mia = { MIA: { team: "MIA", keys, names: { 7: "Bobby Portis", 8: "Gary Payton II" }, games: [
+      { d: "2026-10-30", opp: "IND", home: true, pf: 120, pa: 110, pl: { 7: L({ min: 20, pts: 9 }), 8: L({ min: 10, pts: 2 }) } } ] } };
+    ok(cup.group.some((g) => g.d === "2026-10-30" && g.away === "IND" && g.home === "MIA"), "NBA Cup test: Indiana at Miami on 10/30 is a Cup game");
+    const cm = cupRecords({ cup: { ...cup, leaders: { ...cup.leaders, gp: [...cup.leaders.gp, { name: "Gary Payton", value: 3 }] } }, teamFiles: mia, today: "2026-11-13" });
+    const bp = cm.boards.gp.filter((r) => /Portis/.test(r.name)), gpay = cm.boards.gp.find((r) => r.name === "Gary Payton");
+    ok(bp.length === 1 && bp[0].live && bp[0].now === 18 && bp[0].base === 17 && gpay && !gpay.live && gpay.now === 3,
+      "NBA Cup: the guide's Bobby Portis Jr. is the box scores' Bobby Portis (his Cup games this season count); the guide's Gary Payton is still never Gary Payton II", JSON.stringify([bp, gpay]));
+    const n = (list) => (k) => list.filter((x) => strictKey(x) === k).length;
+    ok(seasonKey("Bobby Portis Jr.", n(["Bobby Portis"])) === "bobby portis" && seasonKey("Gary Payton", n(["Gary Payton II"])) === "gary payton"
+      && seasonKey("Tim Hardaway Jr.", n(["Tim Hardaway Jr.", "Tim Hardaway"])) === "tim hardaway jr" && seasonKey("Bobby Portis Jr.", n(["Bobby Portis", "Bobby Portis"])) === "bobby portis jr"
+      && seasonKey("Glenn Robinson III", n([])) === "glenn robinson iii",
+      "names: a printed suffix nobody this season carries matches the one player with the bare name; never the other way, never two players, never when the suffix is in the box scores");
+  }
 }
 
 // ---------- NBA Guide: coaching rankings and award history (the user, 11/12) ----------
@@ -1719,6 +1736,13 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     "franchise history: last season's total + this season's games with them; the next name ahead, with the place", JSON.stringify(f.items));
   ok(f.boards.AAA.pts.some((r) => r.name === "Club Legend" && !r.live && r.now === 2000) && f.boards.AAA.pts.some((r) => r.name === "Club Legend" && r.live && r.now === 40),
     "franchise history: a new player with a retired player's name is a different player (his own row from zero)", JSON.stringify(f.boards.AAA.pts));
+  // 0.230.1: the Grizzlies guide's "GG Jackson II" is the box scores' "GG Jackson": his threes this season were never added.
+  const c2 = { franchises: { AAA: { name: "Testers", top: { pts: [["Old Star", 1050, "1980-81", "1985-86"], ["Young Wing II", 950, "2023-24", "2025-26"]] },
+    active: { "Young Wing II": { pts: 950, first: "2023-24", last: "2025-26" } } } } };
+  const f2 = franchiseRecords({ careers: c2, teamFiles: { AAA: { team: "AAA", keys, names: { 1: "Young Wing", 2: "Bench Guy" }, games } }, tonight: [] });
+  const yw = f2.boards.AAA.pts.filter((r) => /Young Wing/.test(r.name));
+  ok(yw.length === 1 && yw[0].live && yw[0].now === 1050 && yw[0].name === "Young Wing II",
+    "franchise history: a guide name with a suffix the box scores drop is the same player (one row, this season added)", JSON.stringify(yw));
 }
 
 // ---------- Franchise single-season records, on pace ----------

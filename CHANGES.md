@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.230.1 (2026-12-04): Bobby Portis' Cup games this season count (a "Jr." the box scores drop)
+
+The user, 12/3, 11:56 PM, after I flagged it while counting Cup leaders for a graphic: **"make sure to add portis' nba cup stats."**
+
+**The bug.** The Cup guide prints "Bobby Portis Jr."; the box scores say "Bobby Portis". Name matching keeps suffixes on purpose (the guide's Gary Payton is never this season's Gary Payton II), so the two never matched and his four Cup games this season were not added: the Cup games-played list showed 17 (11th), the true count is 21 (tied with Josh Hart for the most). The same miss hid GG Jackson II's threes this season from Memphis' franchise list (198 shown, 211 true; 22nd, now 20th).
+
+**The fix.** `seasonKey` in `src/records/guide.js`: a printed name with a suffix that nobody this season carries is the one player this season with the same name and no suffix. One way only, and only when exactly one player has the bare name. Used by the league lists, the Cup lists (`currentRecords`), the rival lookup in `addChances`, and the franchise lists (`src/records/franchise.js`).
+
+**Tested.** 4 new checks (1,552 pass): Portis' Cup games count while the guide's Gary Payton still never matches Gary Payton II; the rule's five cases; a franchise list row with a dropped suffix. A full local build for 12/4: across every board on the records file, exactly two rows changed for this reason (Portis' Cup games 17 to 21, GG Jackson II's Memphis threes 198 to 211); no new problem lines. The other names where a suffix differs (Gary Payton, Jaren Jackson, Kevin Porter, Larry Nance, Ron Harper, Tim Hardaway: fathers on old lists) are unchanged.
+
+**Not changed.** P.J. Washington Jr. (Charlotte's lists) and Portis (Milwaukee's lists) play elsewhere now, so those totals stay frozen, as they should. The feat boards and the verified-records file still match names strictly; none of the three names is on them.
+
 ## 0.230.0 (2026-12-03): the lineups watcher really reads every 30 seconds now
 
 The user, 12/3, 11:16 PM, after seeing that the #lineups lag is set by which NBA.com file shows a five first: **"is there any way to improve it now? you said every 15 seconds?"**

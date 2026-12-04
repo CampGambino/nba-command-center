@@ -34,6 +34,20 @@ export const strictKey = (n) => {
   return `${nameKey(n).replace(/\./g, "").replace(/\s+/g, " ").trim()}${suffix ? ` ${suffix[1].replace(/\./, "").toLowerCase()}` : ""}`;
 };
 
+/**
+ * 0.230.1: a printed name matched to this season's players. The Cup guide's "Bobby Portis Jr." is the box scores'
+ * "Bobby Portis", so his four Cup games this season were never added (17 shown, 21 true). A printed name with a suffix
+ * that nobody this season carries is the one player this season with the same name and no suffix.
+ * One way only: the guide's Gary Payton (no suffix) is never this season's Gary Payton II.
+ * `count(key)` -> how many of this season's players have that strict key.
+ */
+export function seasonKey(name, count) {
+  const k = strictKey(name);
+  if (count(k)) return k;
+  const bare = strictKey(String(name || "").replace(/\s+(Jr\.?|Sr\.?|II|III|IV)\s*$/i, ""));
+  return bare !== k && count(bare) === 1 ? bare : k;
+}
+
 export const LABEL = { pts: "points", reb: "rebounds", oreb: "offensive rebounds", dreb: "defensive rebounds", ast: "assists", stl: "steals", blk: "blocks",
   fgm: "field goals", ftm: "free throws", fg3m: "3-pointers", gp: "games", min: "minutes", td: "triple-doubles", wins: "wins", fg2m: "2-point field goals" };
 const SINGULAR = { pts: "point", reb: "rebound", oreb: "offensive rebound", dreb: "defensive rebound", ast: "assist", stl: "steal", blk: "block",
@@ -94,12 +108,13 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
   const lines = seasonLines(teamFiles);
   const byKey = {};
   for (const p of Object.values(lines)) (byKey[strictKey(p.name)] ??= []).push(p);
+  const keyOf = (name) => seasonKey(name, (k) => byKey[k]?.length || 0);   // 0.230.1: "Bobby Portis Jr." in print, "Bobby Portis" in the box scores
   const playing = new Map(); // tri -> { home, opp } tonight
   for (const g of tonight || []) { playing.set(g.home, { home: true, opp: g.away }); playing.set(g.away, { home: false, opp: g.home }); }
 
   // ---- everyone the guide gives a career total (league-wide scope) ----
   const people = new Map(); // key -> { name, totals: { stat: base }, preRank: { stat: n } }
-  const person = (name) => { const k = strictKey(name); if (!people.has(k)) people.set(k, { name, totals: {}, preRank: {} }); return people.get(k); };
+  const person = (name) => { const k = keyOf(name); if (!people.has(k)) people.set(k, { name, totals: {}, preRank: {} }); return people.get(k); };
   const put = (name, stat, value, rank, where) => {
     const p = person(name);
     if (p.totals[stat] != null && p.totals[stat] !== value) problems.push(`${name} ${stat}: the guide gives ${fmt(p.totals[stat])} and ${fmt(value)} (${where})`);
@@ -113,7 +128,7 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
     for (const [stat, rows] of Object.entries(current.lists)) {
       depth[stat] = { n: rows.length, floor: rows[rows.length - 1][1] };
       for (const [name, value] of rows) {
-        const m = byKey[strictKey(name)] || [];
+        const m = byKey[keyOf(name)] || [];
         const through = m.length === 1 ? m[0].lines.filter((l) => l.d <= current.asOf).reduce((a, l) => a + (l.stats[stat] || 0), 0) : 0;
         put(name, stat, value - through, null, `current list through ${current.asOf}`);
       }
@@ -145,7 +160,7 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
 
   // ---- this season, matched by name ----
   for (const p of people.values()) {
-    const m = byKey[strictKey(p.name)] || [];
+    const m = byKey[keyOf(p.name)] || [];
     if (m.length > 1) { problems.push(`${p.name}: ${m.length} players this season with that name; not counted`); continue; }
     p.season = m[0] || null;
   }
@@ -192,7 +207,7 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
   };
   for (const p of players) {
     if (!p.id) continue;
-    const src = people.get(strictKey(p.name)).season;
+    const src = people.get(keyOf(p.name)).season;
     const last = (p.name.replace(/\s+(?:Jr\.|II|III|IV)$/, "").split(" ").pop());
     for (const [stat, T] of Object.entries(p.totals)) {
       if (stat === "min") continue; // box-score minutes are rounded: not exact enough to count down
@@ -236,7 +251,7 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
   // Franchise records: only games for that franchise count.
   for (const w of guide.watch || []) {
     if (w.scope !== "franchise") continue;
-    const m = byKey[strictKey(w.player)] || [];
+    const m = byKey[keyOf(w.player)] || [];
     if (m.length !== 1) { problems.push(`${w.player}: no single match this season (franchise ${w.stat})`); continue; }
     const p = m[0], L = p.lines.filter((l) => l.team === w.team);
     const now = w.value + L.reduce((a, l) => a + (l.stats[w.stat] || 0), 0);
@@ -431,7 +446,7 @@ export function addChances(items, teamFiles, { makeSampler, simulate, sims = 300
     const rivals = [], rivalNames = [];
     if (it.passing?.live && it.passing.name) {
       for (const nm of String(it.passing.name).split(" and ")) {
-        const q = byName.get(strictKey(nm));
+        const q = byName.get(seasonKey(nm, (k) => (byName.get(k) ? 1 : 0)));   // 0.230.1
         if (!q || q.id === it.id) continue;
         if (it.kind === "franchise" && q.team !== it.team) continue; // his total for this franchise is frozen
         const ql = it.kind === "franchise" ? q.lines.filter((l) => l.team === it.team) : q.lines;

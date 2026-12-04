@@ -14,7 +14,7 @@
  * played for them). A pass is listed when it lifts him into the franchise's top 10 (top 20 in points, rebounds, assists) and is within
  * `horizon` games at his rate with that team this season.
  */
-import { strictKey, seasonLines, LABEL, statWord } from "./guide.js";
+import { strictKey, seasonKey, seasonLines, LABEL, statWord } from "./guide.js";
 import { TEAMS } from "../teams.js";
 import { SEASON } from "../season.js";
 
@@ -37,8 +37,12 @@ export function franchiseRecords({ careers, teamFiles, tonight = [], horizon = H
   const boards = {}, items = [];
   for (const [tri, F] of Object.entries(careers?.franchises || {})) {
     const nick = TEAMS[tri]?.nick || F.name || tri;
-    const active = new Map(Object.entries(F.active || {}).map(([n, v]) => [strictKey(n), { name: n, ...v }]));
     const players = withTeam[tri] || [];
+    // 0.230.1: the guide's "GG Jackson II" is the box scores' "GG Jackson" (seasonKey): his games this season count.
+    const named = new Map();
+    for (const p of players) named.set(strictKey(p.name), (named.get(strictKey(p.name)) || 0) + 1);
+    const keyOf = (n) => seasonKey(n, (k) => named.get(k) || 0);
+    const active = new Map(Object.entries(F.active || {}).map(([n, v]) => [keyOf(n), { name: n, ...v }]));
     const live = new Map(); // key -> { name, id, current, base, season, rate }
     for (const p of players) {
       const k = strictKey(p.name);
@@ -51,7 +55,7 @@ export function franchiseRecords({ careers, teamFiles, tonight = [], horizon = H
       if (!hist.length) continue;
       // The list now: retired and inactive names as printed; anyone who has played for them this season, live.
       const rows = new Map();
-      for (const [name, value, first, last] of hist) rows.set(strictKey(name), { name, now: value, first, last, live: false });
+      for (const [name, value, first, last] of hist) rows.set(keyOf(name), { name, now: value, first, last, live: false });
       for (const [k, p] of live) {
         const base = p.base?.[key] || 0;
         const season = p.lines.reduce((a, l) => a + (l.stats[stat] || 0), 0);
