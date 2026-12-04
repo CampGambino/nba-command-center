@@ -2,6 +2,24 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.232.0 (2026-12-04): how many times a player has had a line, and who has had it more
+
+The user, 12/4, 8:26 AM, of a post ("Cooper Flagg now has the 3rd most games by a forward in NBA HISTORY with 25+ PTS, 10+ AST, 5+ REB, 5+ STL. Only LeBron & Pippen have more"): **"Is this true or even provable? And I'm not saying track this one specifically, but the concept of it."**
+
+**The post, counted** (regular season; steals are complete from 1983-84, about three quarters of team-games before): Flagg has two such games (10/26/26 and 12/2/26). Among every player: James Harden and Chris Paul 9, Michael Jordan 8, Russell Westbrook and Magic Johnson 7, Micheal Ray Richardson 6, Baron Davis, Allen Iverson, Luka Dončić and LeBron James 5. "Only LeBron & Pippen have more" among forwards holds only if Magic Johnson (7; ESPN's label is "F", NBA.com's "F-G") and Dončić (5; NBA.com's "F-G") are not forwards, and "3rd most" is two games, level with Charles Barkley, Larry Bird and Rick Barry (the last two could have more: 1973-83 has holes). The count is provable; the "forward" is a ruling on names.
+
+**The concept, built** (site only: "From last night" and the ranked list; no NBA Live card). New `src/records/combocount.js` `countComboLines`: a line from last night with two stats at their floor (20 points, 10 rebounds, 8 assists, 4 steals, 4 blocks, 5 threes), each stat stepped down to a round level; every pair, three and four of them counted for every player since the stats were kept; said when the line has happened 150 times or fewer in all, it is at least his second, and two players or fewer have had it more. A stat under its floor can narrow a line at 5+ or 8+ rebounds, 5+ assists, 3+ steals, blocks or threes (the post's "5+ REB"). One line a player a night: the fewest players ahead, then alone at the top, then the fewest stats, then a line with his points in it, then the rarest. A player the age-group line (0.222.0) already spoke for is left to it. **Every number is mine.**
+
+New `tools/combo-lines.mjs` → `src/data/combo-lines-2025-26.json.gz` (681 KB): every line since 1973-74 with two stats at their floor, any age: 87,371 lines of 57,726 games. Rerun once a season with the archive.
+
+**The season replayed** (10/20 to 12/3): 22 lines on 57 days, never more than two a night. A few: "Luka Dončić's 11th game with 45+ points and 10+ assists, vs NOP: the most (James Harden has 9) since 1973-74 (94 in all)"; "Victor Wembanyama's 3rd game with 40+ points and 7+ blocks, vs BOS: level with Hakeem Olajuwon and David Robinson for the most since 1983-84 (17 in all)"; "Domantas Sabonis's 15th game with 18+ rebounds and 10+ assists, vs POR: only Nikola Jokic (34) has more since 1973-74 (146 in all)".
+
+**Not built: a place by position** ("by a forward"). The same replay with ESPN's and NBA.com's labels put Klay Thompson among forwards and Magic Johnson ahead of LeBron James there. It needs the user's ruling on a short list of names first (Magic Johnson, Shawn Marion, asked 12/4).
+
+**Tested.** 1,556 checks (three new: the rule on fixtures, its two refusals, and the real table's count of the post's line). Lint clean. The build step run for 12/3 on the published data made the Dončić line; it stood 5th in "From last night" and 9th on the ranked list. It was Flagg's night too: the age-group line spoke for him and this check had nothing to add (17 players have had his line more often).
+
+**Unproven.** No line has been made by an automatic build yet (12/3's games had none). A line with threes says "since 1979-80"; before 1983-84 a line with steals or blocks is not counted at all.
+
 ## 0.231.1 (2026-12-04): the hot and cold box says less
 
 The user, 12/4, 1:19 AM, of the "Stands out" box on Hot and cold: **"way too much text."**

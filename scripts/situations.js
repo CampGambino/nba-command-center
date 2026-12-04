@@ -761,6 +761,18 @@ for (const [tri, games] of Object.entries(perTeam)) {
           if (careerLogs) { const { ownRunWatch } = await import("../src/anticipate/ownrun.js"); prep.ownLive = ownRunWatch({ pg, career: careerLogs, names: NAMES, stars: prep.stars || {}, today }); }
           console.log(`age groups: ${combo.length} line(s) from last night${combo.length ? `: ${combo.map((l) => l.text.slice(0, 90)).join("; ")}` : ""}; a player's own back-to-back: ${own.length}${own.length ? `: ${own.map((l) => l.text.slice(0, 90)).join("; ")}` : ""}`);
         } catch (e) { console.error(`age-group and own-run lines not made: ${e.message}`); }
+        // 0.232.0 (the user, 12/4, of a post counting Cooper Flagg's games with 25+ points, 10+ assists, 5+ rebounds and 5+ steals:
+        // "I'm not saying track this one specifically, but the concept of it"): how many times a player has had last night's
+        // line and who has had it more, for a line rare in all (src/records/combocount.js). A player the age-group line already
+        // spoke for is left to it.
+        let counts = [];
+        try {
+          const { countComboLines } = await import("../src/records/combocount.js"), kf = path.join(root, "src", "data", "combo-lines-2025-26.json.gz");
+          const { default: zlib } = await import("node:zlib");
+          if (fs.existsSync(kf)) counts = countComboLines({ pg, hist: JSON.parse(zlib.gunzipSync(fs.readFileSync(kf)).toString("utf8")), names: NAMES, stars: prep.stars || {}, since: yday,
+            skip: new Set(combo.map((l) => String(l.key).replace(/^agecombo\|/, ""))) });
+          console.log(`a line's career count: ${counts.length} line(s) from last night${counts.length ? `: ${counts.map((l) => l.text.slice(0, 120)).join("; ")}` : ""}`);
+        } catch (e) { console.error(`a line's career count, lines not made: ${e.message}`); }
         // 0.225.0: a team's k-th different player to reach a mark, against the game every team-season since 1973-74 got its k-th
         // (src/records/teamdepth.js; the user, 12/3, of six Timberwolves with a 30-point game: "is this something or nothing")
         let depth = [];
@@ -769,7 +781,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
           if (fs.existsSync(df)) depth = teamDepthLines({ pg, names: NAMES, hist: JSON.parse(fs.readFileSync(df, "utf8")), since: yday });
           console.log(`a team's different players: ${depth.length} line(s) from last night${depth.length ? `: ${depth.map((l) => l.text.slice(0, 110)).join("; ")}` : ""}`);
         } catch (e) { console.error(`a team's different players, lines not made: ${e.message}`); }
-        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...own, ...depth, ...lastNight].sort((a, b) => b.score - a.score);
+        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...counts, ...own, ...depth, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...sc.prep, ...chase);
         const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
         console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);

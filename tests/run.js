@@ -2188,6 +2188,53 @@ await bridgeChecks(ok, root);
       && AGE_COMBO.others === 2 && AGE_COMBO.young === 22 && AGE_COMBO.old === 35,
       "0.222.0 (the user, 12/3, of ESPN's \"No other teenager in NBA history has one\": \"find interesting tidbits like this without actually finding this exact parameters\"): a teenager's line is stepped down to round levels and every pair and three of its stats is counted among teenagers since the stats were kept; three other teenagers have each pair, none the three together, so the three are said with his own count; a game before steals were kept isn't counted, a 20-year-old's isn't a teenager's, a 40-year-old's fifth such game is his habit, and a 27-year-old is in no group",
       JSON.stringify(al.map((l) => [l.text, l.score])));
+    // 0.232.0 (the user, 12/4, of "the 3rd most games by a forward in NBA HISTORY with 25+ PTS, 10+ AST, 5+ REB, 5+ STL": "Is this
+    // true or even provable? And I'm not saying track this one specifically, but the concept of it"): how many times a player
+    // has had last night's line, and who has had it more
+    {
+      const { countComboLines, COMBO_COUNT, comboLevel } = await import("../src/records/combocount.js");
+      const row = (id, d, pts, reb, ast, stl, blk, fg3m) => [id, d, pts, reb, ast, stl, blk, fg3m];
+      const histC = { from: "1973-74", through: "2026-04-12", names: { a: "Old Center", b: "Other Center", c: "Third Man", z: "Seventies Man" },
+        rows: [row("a", "1990-01-05", 41, 12, 2, 1, 7, 0), row("a", "1991-02-05", 44, 11, 2, 1, 8, 0), row("a", "1992-03-05", 40, 15, 1, 0, 9, 0), row("b", "1995-01-05", 42, 9, 2, 1, 7, 0),
+          row("z", "1975-01-05", 45, 9, 2, -1, -1, 0),   // blocks not on file: never counted
+          row("w", "2026-01-10", 43, 11, 2, 1, 7, 2), row("c", "2001-01-05", 31, 6, 11, 5, 0, 1), row("c", "2002-01-05", 26, 5, 10, 6, 0, 0), row("c", "2003-01-05", 25, 9, 12, 5, 1, 2),
+          // three players with three games each of 25 points, 10 assists and 5 steals on 4 rebounds: only the 5+ rebounds sets Flagg's line apart
+          ...["d1", "d2", "d3"].flatMap((id) => ["2011-01-05", "2012-01-05", "2013-01-05"].map((d) => row(id, d, 26, 4, 10, 5, 0, 0)))] };
+      const G = (d, o) => ({ d, min: 34, team: "SAS", opp: "BOS", pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fg3m: 0, ...o });
+      const pgC = { w: [G("2026-11-01", { pts: 22, reb: 10 }), G("2026-11-29", { pts: 40, reb: 9, ast: 3, stl: 2, blk: 7, fg3m: 1 })],
+        f: [G("2026-10-26", { team: "DAL", opp: "TOR", pts: 29, reb: 6, ast: 11, stl: 5 }), G("2026-12-02", { team: "DAL", opp: "MIA", pts: 28, reb: 8, ast: 10, stl: 5, blk: 2, fg3m: 1 })],
+        q: [G("2026-12-02", { team: "LAL", opp: "NOP", pts: 45, reb: 12 })] };
+      const namesC = { w: "Victor Wembanyama", f: "Cooper Flagg", q: "First Timer" };
+      const c1 = countComboLines({ pg: pgC, hist: histC, names: namesC, stars: { "Victor Wembanyama": 1 }, since: "2026-11-29" });
+      const cw = c1.find((l) => l.key === "combocount|w|2026-11-29"), cf = c1.find((l) => l.key === "combocount|f|2026-12-02");
+      ok(cw && cw.text === "Victor Wembanyama's 2nd game with 40+ points and 7+ blocks, vs BOS: only Old Center (3) has more since 1983-84 (6 in all)" && cw.kind === "unique" && cw.score <= COMBO_COUNT.top
+        && cf && cf.text === "Cooper Flagg's 2nd game with 25+ points, 5+ rebounds and 10+ assists, vs MIA: only Third Man (3) has more since 1973-74 (5 in all)"
+        && !c1.some((l) => /First Timer/.test(l.text)) && c1.length === 2
+        && !countComboLines({ pg: pgC, hist: histC, names: namesC, since: "2026-11-29", skip: new Set(["f|2026-12-02", "w|2026-11-29"]) }).length
+        && comboLevel("reb", 8) === 8 && comboLevel("reb", 6) === 5 && comboLevel("reb", 4) === null && comboLevel("pts", 28) === 25 && comboLevel("pts", 19) === null && comboLevel("fg3m", 4) === 3
+        && COMBO_COUNT.rare === 150 && COMBO_COUNT.ahead === 2 && COMBO_COUNT.own === 2,
+        "0.232.0 (the user, 12/4: \"not saying track this one specifically, but the concept of it\"): a line from last night is stepped down to round levels, counted for every player since its stats were kept, and said when it is rare in all, at least his second, and two players or fewer have had it more; a stat under its floor can narrow it (5+ rebounds); a first is left to the other lines; a player another line spoke for is skipped",
+        JSON.stringify(c1.map((l) => [l.key, l.text, l.score])));
+      // a habit is not said (a line had more than COMBO_COUNT.rare times), nor a line three players have had more often
+      const many = { ...histC, rows: [...histC.rows, ...Array.from({ length: 160 }, (_, i) => row("m" + (i % 40), `20${String(10 + (i % 10)).padStart(2, "0")}-01-${String(1 + (i % 27)).padStart(2, "0")}`, 41, 5, 2, 0, 7, 0))] };
+      const three = { ...histC, rows: [...histC.rows, row("b", "1996-01-05", 40, 9, 2, 1, 7, 0), row("b", "1997-01-05", 40, 9, 2, 1, 7, 0), row("c", "2004-01-05", 40, 9, 2, 1, 7, 0), row("c", "2005-01-05", 40, 9, 2, 1, 7, 0), row("c", "2006-01-05", 40, 9, 2, 1, 7, 0)] };
+      const onlyW = { w: pgC.w }, tie = { ...histC, rows: histC.rows.filter((r) => !(r[0] === "a" && r[1] > "1991")) };
+      const ct = countComboLines({ pg: onlyW, hist: tie, names: namesC, since: "2026-11-29" });
+      ok(!countComboLines({ pg: onlyW, hist: many, names: namesC, since: "2026-11-29" }).some((l) => /40\+ points and 7\+ blocks/.test(l.text))
+        && !countComboLines({ pg: onlyW, hist: three, names: namesC, since: "2026-11-29" }).some((l) => /40\+ points and 7\+ blocks/.test(l.text))
+        && ct.length === 1 && ct[0].text === "Victor Wembanyama's 2nd game with 40+ points and 7+ blocks, vs BOS: the most (Old Center has 1) since 1983-84 (4 in all)",
+        "a line's career count: a habit (over 150 in all) and a line three players have had more often are not said; alone at the top it names the next man", JSON.stringify(ct.map((l) => l.text)));
+      // the real table: the post's line, counted through 2025-26
+      const kf = path.join(root, "src", "data", "combo-lines-2025-26.json.gz");
+      if (fs.existsSync(kf)) {
+        const KT = JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(kf)).toString("utf8")), cnt = {};
+        for (const r of KT.rows) if (r[1] >= "1983-08" && r[2] >= 25 && r[3] >= 5 && r[4] >= 10 && r[5] >= 5) cnt[KT.names[r[0]]] = (cnt[KT.names[r[0]]] || 0) + 1;
+        ok(KT.from === "1973-74" && KT.through === "2026-04-12" && KT.games === 57726 && KT.rows.length === 87371 && cnt["James Harden"] === 9 && cnt["Chris Paul"] === 9 && cnt["Michael Jordan"] === 8
+          && cnt["LeBron James"] === 5 && cnt["Scottie Pippen"] === 3 && cnt["Charles Barkley"] === 2 && !cnt["Cooper Flagg"],
+          "the table of notable lines (tools/combo-lines.mjs): 87,371 lines of 57,726 games; 25+ points, 10+ assists, 5+ rebounds and 5+ steals since 1983-84: Harden and Paul 9, Jordan 8, LeBron James 5, Pippen 3, Barkley 2, Flagg none before this season",
+          JSON.stringify(Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 12)));
+      }
+    }
     // 0.224.0: the same back-to-back, a game before it happens, for NBA Live (the stricter bar: a 0.6 name, never or 3 years)
     const { ownRunWatch, OWN_CARD } = await import("../src/anticipate/ownrun.js");
     const one = (o) => [g("2026-11-20"), g("2026-11-29"), g("2026-12-01", o)];
