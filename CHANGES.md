@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.241.0 (2026-12-04): "already as many as last season" lines weighed by what makes them news
+
+The user, 12/4, of NBA Communications' graphic "Dylan Harper has scored 20+ points eight times this season, matching his total from his rookie year" (on our page at 183rd of 210, not on the SAS @ DAL card): **"go ahead of recalibrate the season to see how much the harper stat should be weighed."**
+
+**The replay** (every night 10/20 to 12/3 through `alreadyLines`, src/anticipate/prep.js): 29 distinct "already as many as" or "already more than" moments, 30 lines a night by 12/3 (with the "one more matches" ones). The old score, 2.2 + 0.15 × a small rank, put every one between 2.36 and 2.74: Wembanyama's five 40-point games in 18 (as many as in 64 last season) scored 2.44, the same as Duncan Robinson's five 20-point games and a point below most of the page.
+
+**Now** (`ALREADY.base`, `how`, `feat`, `early`, `size`; all mine): 2.4, plus 0.4 for passing last season's count (0.3 matching, 0.15 one short), plus the feat (40-point game 0.9, 30-point or triple-double 0.6, 20-point 0.35, 10-assist 0.3, double-double or 5-three 0.25), plus 1.2 × the share of last season still to come (18 games of 69: 0.89), plus the count over 15 (at most 0.5). The replay's lines now run 3.9 to 4.86: Wembanyama's 40-point games and Scottie Barnes's 30-point games on top, three 5-three games at the bottom.
+
+**On the 12/4 page** (local build at this commit beside 0.240.0's, same inputs): Harper's line 170th → 47th of 194; Wembanyama's "6 40-point games in 21 … more than in all of last season (5 in 64)" comes onto the list at 25th; Flagg's 10-assist games 162nd → 85th. Neither of the night's cards changed. The Spotlight's top 15 did not change.
+
+**Self-audit.** Suite with the notes PDFs 1,571, 0 failed; the new check (the old Brook Lopez case is 4.38 by the formula; a 40-point line outranks a 20-point line at the same point of the season) fails on 0.240.0's prep.js (checked). Lint clean.
+
 ## 0.240.0 (2026-12-04): the 2020 bubble counts with 2019-20 in every history tool
 
 The user, 12/4: **"the 2020 bubble season should be included in the tools."** 0.209.0 had fixed the site's own season rules; fifteen tools still put any game from August on in the next season, so the bubble's seeding games (7/30-8/14/20) were "2020-21". Fixed in tools/build-feat-runs.mjs, onfile-history.mjs, outlier-tails.mjs, fetch-box-history.mjs, backtest/run.mjs, odd-games/build-history.mjs, patch-nbacom.mjs, mk-lines.mjs, late/eval-late.mjs, backfill-matchups.js, check-league-book-vs-guides.mjs, and (for uniformity; they read only 1973-93) feat-runs-older.mjs, older-ids.mjs, fetch-older-playoffs.mjs, fetch-older-results.mjs. A test now reads every tool's date-to-season rule.

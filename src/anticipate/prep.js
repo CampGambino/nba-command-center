@@ -630,7 +630,15 @@ export function ownStartLines({ pg, logs, career = null, names, seasons = null, 
 // 8. Already at last season's count (0.76; the Clippers' notes: "Has recorded 20-point performances in four of 11
 // games this season, after doing so three times during entire 25-26 campaign"). And one short of it, which is the
 // line to have before the game: one more tonight matches all of last season.
-const ALREADY = { games: 8, lastGames: 40, share: 0.5, keep: 30 };
+const ALREADY = { games: 8, lastGames: 40, share: 0.5, keep: 30,
+  // 0.241.0 (the user, 12/4, of NBA Communications' graphic "Dylan Harper has scored 20+ points eight times this season,
+  // matching his total from his rookie year", which ranked 183rd of 210 here: "recalibrate the season to see how much the
+  // harper stat should be weighed"). The old score (2.2 + 0.15 x rank) put every such line between 2.36 and 2.74, so
+  // Wembanyama's five 40-point games in 18 (as many as in 64 last season) scored the same as a role player's three
+  // 5-three games. Now it weighs what makes it news: the feat (a 40-point game is rarer than a 20-point one), how early
+  // (18 games of 69 is a quarter of a season), how many (8 is more than 3), and whether he passed or only matched it.
+  // All numbers mine.
+  base: 2.4, how: { more: 0.4, same: 0.3, one: 0.15 }, feat: { pts40: 0.9, pts30: 0.6, td: 0.6, pts20: 0.35, ast10: 0.3, dd: 0.25, fg3m5: 0.25 }, early: 1.2, size: 15, sizeMax: 0.5 };
 const EVENTS = [
   // family, key, label (plural), test; the first of a family that qualifies is the one said
   ["pts", "pts40", "40-point games", (g) => g.pts >= 40], ["pts", "pts30", "30-point games", (g) => g.pts >= 30], ["pts", "pts20", "20-point games", (g) => g.pts >= 20],
@@ -664,7 +672,8 @@ export function alreadyLines({ pg, logs, names }) {
       : `one more matches all of last season (${best.was} in ${last.length} games)`;
     out.push({ kind: "season", team: gs[n - 1].team, player: name, id, key: `already|${id}|${best.key}`,
       text: `${name} has ${best.c} ${best.label} in ${n} games this season: ${tail}`,
-      score: 2.2 + best.rank * 0.15, ...(best.how === "one" ? { tonight: true } : {}) });
+      score: Math.round(100 * (ALREADY.base + ALREADY.how[best.how] + (ALREADY.feat[best.key] ?? 0.25) + ALREADY.early * Math.max(0, 1 - n / last.length) + Math.min(ALREADY.sizeMax, best.was / ALREADY.size))) / 100,
+      ...(best.how === "one" ? { tonight: true } : {}) });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, ALREADY.keep);
 }

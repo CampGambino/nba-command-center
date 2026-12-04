@@ -4101,6 +4101,15 @@ await bridgeChecks(ok, root);
     const pg2 = { 2: now(11, (i) => (i < 2 ? 21 : 12), "LAC") };
     const one = alreadyLines({ pg: pg2, logs, names });
     ok(/one more matches all of last season \(3 in 76 games\)$/.test(one[0]?.text || "") && one[0].tonight === true, "already: one short of last season's count is said before the game", one.map((l) => l.text).join(" | "));
+    // 0.241.0 (the user, 12/4: "recalibrate the season to see how much the harper stat should be weighed"): the feat, how early,
+    // how many and passed-or-matched weigh the line. 4 20-point games in 11 of 76 last season, passed: 2.4 + 0.4 + 0.35 +
+    // 1.2 x (1 - 11/76) + 3/15 = 4.38. Five 40-point games in 18 of 64, matched, outranks eight 20-point games in 18 of 69.
+    const lop = al.find((l) => l.id === "2");
+    const Lw = { columns, players: { 9: season(2025, 64, (i) => (i < 5 ? 41 : 25)), 8: season(2025, 69, (i) => (i < 8 ? 21 : 12)) } };
+    const w = alreadyLines({ pg: { 9: now(18, (i) => (i < 5 ? 42 : 26), "SAS"), 8: now(18, (i) => (i < 8 ? 22 : 12), "SAS") }, logs: Lw, names: { 9: "Big Man", 8: "Second Year" } });
+    const s9 = w.find((l) => l.id === "9"), s8 = w.find((l) => l.id === "8");
+    ok(lop.score === 4.38 && /5 40-point games in 18 games this season: already as many as in all of last season \(5 in 64 games\)/.test(s9?.text || "") && /8 20-point games in 18 games/.test(s8?.text || "") && s9.score > s8.score && s8.score > 4,
+      "0.241.0: an \"already as many as last season\" line weighs the feat, how early in the season, how many and whether he passed it (it was 2.2 + 0.15 x a rank, 2.36 to 2.74 for every line)", JSON.stringify([lop.score, s9?.score, s8?.score]));
   }
 
   // A list from the notes, counted forward; records against each conference and the team's own division.
