@@ -26,7 +26,10 @@ async function loadDeep() {
     const sf = path.join(root, "src", "data", seasonFile("nba-team-seasons"));
     deepShared.official = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, "utf8")).teams : null;
     const gz = (f) => { const p = path.join(root, "src", "data", f); return fs.existsSync(p) ? JSON.parse(zl.gunzipSync(fs.readFileSync(p))) : null; };
-    const deep = deepSeqs({ older: gz("nba-results-older.json.gz"), guide: gz(seasonFile("guide-games", ".json.gz")), official: deepShared.official });
+    // 0.228.0 (the user, 12/3: "we have data back to the 70s. why is this checking only until 1993-94. find where else that is the
+    // case and rectify"): NBA.com's 1973-74 to 1992-93 results (tools/older-results.mjs), which the month records and the season
+    // outcomes have had since 0.210.0. For those seasons they come before a guide's list (deepseq.js says why).
+    const deep = deepSeqs({ older: gz("nba-results-older.json.gz"), guide: gz(seasonFile("guide-games", ".json.gz")), official: deepShared.official, nba: gz("nba-results-1973-93.json.gz") });
     const fr = {}; for (const [t, s] of Object.entries(deep.from)) (fr[s] ??= []).push(t);
     console.log(`deep history: every team from ${deep.league}; further back: ${Object.entries(fr).filter(([s]) => s < deep.league).sort().map(([s, ts]) => `${ts.join(", ")} from ${s}`).join("; ") || "none"}`);
     deepShared.deep = deep;
@@ -251,7 +254,7 @@ const seasonTot = (() => {
 const withSeason = (p) => (seasonTot[p.id] ? { ...p, season: seasonTot[p.id] } : p);
 // Clutch-time player totals for the Clutch page.
 const players = clutchPlayerTotals(rows, NAMES).map(nowTeam).map(withSeason);
-const { stretchOddities } = await import("../src/situations/stretchodd.js");
+const { stretchOddities, ODD: STRETCH_ODD } = await import("../src/situations/stretchodd.js");
 const clutchOdd = stretchOddities(players, "clutch");
 fs.writeFileSync(path.join(root, "docs", "data", "clutch-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.cl).length, players, teams: clutchTeamTotals(rows, "cp"), odd: clutchOdd }));
 // 4th-quarter player totals (same shape as clutch).
@@ -259,7 +262,8 @@ const q4 = clutchPlayerTotals(rows, NAMES, "q4").map(nowTeam).map(withSeason);
 const q4Odd = stretchOddities(q4, "q4");
 fs.writeFileSync(path.join(root, "docs", "data", "q4-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.q4).length, players: q4, teams: clutchTeamTotals(rows, "q4"), odd: q4Odd }));
 // and to tonight's notes (prep.lines, below): the Clutch page's oddities as lines for the player's team
-const stretchOddLines = [...q4Odd.map((o) => ({ ...o, mode: "q4" })), ...clutchOdd.map((o) => ({ ...o, mode: "clutch" }))]
+// 0.228.0: the Clutch page's box takes clutch time at 1 in 100; the home page's lines stay at 1 in 1,000 for both
+const stretchOddLines = [...q4Odd.map((o) => ({ ...o, mode: "q4" })), ...clutchOdd.filter((o) => o.chance <= STRETCH_ODD.p).map((o) => ({ ...o, mode: "clutch" }))]
   .map((o) => ({ kind: "split", team: o.team, player: o.name, id: o.id, key: `stretchodd|${o.id}|${o.mode}`, text: o.text, chance: o.chance, ...(o.zero ? { zero: o.zero } : {}), score: Math.round((3.2 + Math.min(0.8, (-Math.log10(Math.max(o.chance, 1e-9)) - 3) * 0.25)) * 100) / 100 }));
 // Every player's game lines, one file per team, for "with / without a teammate"
 // (computed in the browser). A file is rewritten only when that team has played.
@@ -1148,7 +1152,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
         // 0.142.4 (the user, 11/22: "make them clickable and provide list of names or dates on the reverse side"): the five
         // most recent, newest first (this season's, then the history's): [name, date, what he did].
         const recent = [...(mine?.recent || []), ...(e.last || [])].slice(0, 5).map((r) => [r[0], r[1], r[3]]);
-        t[k] = [e.n + (mine?.n || 0), Math.round((e.l5 / ODD.recent) * 10) / 10, last ? last[0] : null, last ? last[1] : null, recent];
+        t[k] = [e.n + (mine?.n || 0), Math.round((e.l5 / ODD.recent) * 10) / 10, last ? last[0] : null, last ? last[1] : null, recent, e.from || history.from, e.seasons || history.seasons || 33];   // 0.228.0: [5] its first season, [6] the seasons counted
       }
       for (const [id, gs] of Object.entries(pgBefore)) { const n = gs.length; if (n >= ODD.games) avg[id] = [r2(gs.reduce((a, g) => a + g.pts, 0) / n), r2(gs.reduce((a, g) => a + g.reb, 0) / n), r2(gs.reduce((a, g) => a + g.ast, 0) / n), n]; }
       // 0.179.0: a player's own bar on a line he makes a habit of (Jokić's assists as a center), from every regular-season

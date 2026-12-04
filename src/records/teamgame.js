@@ -41,6 +41,10 @@ export function teamGameRecords({ deep, history, rows, printed = null }) {
   for (const [t, gs] of Object.entries(seq)) {
     gs.sort((a, b) => (a.d < b.d ? -1 : 1));
     const marks = {};
+    // 0.228.0: a guide whose marks cover only some of the franchise's years (Oklahoma City "since 2008-09", Denver "since
+    // 1976-77") can be doubted only by a game inside them. With the games now on file from 1973-74, Seattle's 154 on 12/2/88
+    // was set against the Thunder's 153.
+    const scoped = /since (\d{4})-\d\d/.exec(printed?.scopes?.[t] || ""), scopeFrom = scoped ? `${scoped[1]}-07-01` : null;
     for (const [k, [val, sign]] of Object.entries(KINDS)) {
       let best = null, prev = null, doubt = null;
       const pk = PRINTED[k], pm = newFrom && pk ? (printed.teams?.[t] || []).find((m) => m.stat === "pts" && m.period === "game" && m.kind === pk[1] && (m.side || "team") === pk[0]) : null;
@@ -50,7 +54,7 @@ export function teamGameRecords({ deep, history, rows, printed = null }) {
         // A game before this season that beats the print. From our own results (2016-17 on) it is the mark and the guide
         // is behind (the Hornets' page still says 146 allowed; Milwaukee scored 147 on them on 11/14/25). From the older
         // lists it is a doubt, not a record: those are where the misprints are.
-        if (pm && g.d < newFrom && !(g.d >= OWN && sign * v > sign * best.v)) { if (g.d < OWN && sign * v > sign * pm.value && g.d >= SHOT_CLOCK && (!doubt || sign * v > sign * doubt.v)) doubt = { v, d: g.d }; continue; }
+        if (pm && g.d < newFrom && !(g.d >= OWN && sign * v > sign * best.v)) { if (g.d < OWN && sign * v > sign * pm.value && g.d >= SHOT_CLOCK && (!scopeFrom || g.d >= scopeFrom) && (!doubt || sign * v > sign * doubt.v)) doubt = { v, d: g.d }; continue; }
         if (best === null || sign * v > sign * best.v) { prev = best; best = { v, d: g.d, opp: g.opp, score: `${Math.max(g.pf, g.pa)}-${Math.min(g.pf, g.pa)}` }; }
         else if (v === best.v && g.d !== best.d) { prev = best; best = { v, d: g.d, opp: g.opp, score: `${Math.max(g.pf, g.pa)}-${Math.min(g.pf, g.pa)}`, tied: true }; }
       }

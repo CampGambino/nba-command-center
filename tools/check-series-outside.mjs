@@ -10,7 +10,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), D = 
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(D(f)))), js = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const S = js(D("nba-series-history-2026-27.json")), H = js(D("nba-results-history.json")), official = js(D("nba-team-seasons-2026-27.json")).teams;
 const B = js(path.join(root, "tools", "outside", "bref-head2head.json"));
-S.counted = countedPairs({ deep: deepSeqs({ older: gz("nba-results-older.json.gz"), guide: gz("guide-games-2026-27.json.gz"), official }), history: H, official, through: S.through });
+S.counted = countedPairs({ deep: deepSeqs({ older: gz("nba-results-older.json.gz"), guide: gz("guide-games-2026-27.json.gz"), official, nba: gz("nba-results-1973-93.json.gz") }), history: H, official, through: S.through });
 const T = seriesTable(S, [], "2026-10-01");                                  // through 2025-26, no outside check
 const dir = path.join(root, "history", "results");
 const season = fs.readdirSync(dir).filter((f) => /^2026-(1[0-2])|^2027-/.test(f)).flatMap((f) => { const j = js(path.join(dir, f)); return j.games || j; }).filter((g) => g.hs > 0 && g.as > 0 && !g.cupFinal && (g.type == null || g.type === 2));

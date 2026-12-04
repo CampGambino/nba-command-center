@@ -6,7 +6,10 @@
 //   "Ten Grizzlies scored in double figures, a franchise record" -> players in double figures in one game, by team
 //
 //   node --max-old-space-size=3000 tools/onfile-history.mjs [--dir /home/claude/work/full] [--through 2025-26]
-//        [--out src/data/onfile-history-2025-26.json]
+//        [--out src/data/onfile-history-2025-26.json] [--older]
+// 0.228.0 (the user, 12/3: "we have data back to the 70s. why is this checking only until 1993-94. find where else that is the
+// case and rectify"): --older adds NBA.com's 1973-74 to 1992-93 games (f-old-*.json, tools/older-archive.mjs). All three tables
+// read points, rebounds, assists and threes only, which every one of those games has; `from` becomes 1973-74.
 //
 // The games are the archive's (tools/odd-games/README.md), counted by the one rule every reader uses (counted.mjs): every
 // regular-season game once, with each team's player points adding up to its score. A player's games are the ones he played:
@@ -29,7 +32,8 @@ const line = (p) => ({ min: p[4] || 0, pts: p[5] || 0, fg3m: p[8] || 0, reb: p[1
 const played = (p) => p[4] > 0 || p.slice(5, 21).some((v) => v != null && v !== 0);
 
 const seen = new Set(), games = [];
-for (const f of fs.readdirSync(DIR).filter((x) => /^f-(nba-)?\d+\.json$/.test(x)).sort()) {
+const OLDER = process.argv.includes("--older");
+for (const f of fs.readdirSync(DIR).filter((x) => (OLDER ? /^f-(nba-|old-)?\d+\.json$/ : /^f-(nba-)?\d+\.json$/).test(x)).sort()) {
   let g; try { g = JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")); } catch { continue; }
   if (!g?.d || seasonOf(g.d) > THROUGH || !countedGame(g, seen, CUP_TITLE_DATES)) continue;
   games.push(g);
@@ -93,7 +97,7 @@ for (const st of START_STATS) {
 const used = new Set([...Object.values(combos).flatMap((c) => c.top.map((r) => r[1])), ...Object.values(start).flatMap((a) => a.flatMap((l) => l.map((r) => r[1])))]);
 league.sort((a, b) => b[0] - a[0] || (a[3] < b[3] ? 1 : -1));
 const out = {
-  source: "ESPN box scores (NBA.com's where ESPN's are missing or don't add up), regular season; built by tools/onfile-history.mjs",
+  source: `${OLDER ? "NBA.com's game logs to 1992-93, " : ""}ESPN box scores${OLDER ? " from 1993-94" : ""} (NBA.com's where ESPN's are missing or don't add up), regular season; built by tools/onfile-history.mjs${OLDER ? " --older" : ""}`,
   from: seasonOf(games[0].d), through: THROUGH, games: games.length, built: new Date().toISOString().slice(0, 10),
   note: "combos: { key: { top: [games in a row, ESPN id, season, date of the last], reach: { n: runs of n or more } } }, within one season, his games. start: { stat: [for N = 1, 2, …: the 10 best [total, id, season] through a player's first N games of a season] }. double: { teams: { TRI: { from, games, hist: { count: [games, date of the last] } } } for 7+ players with 10+ points, league: [count, team, opp, date] for 9+ }.",
   combos, start, double: { teams, league: league.slice(0, 60) },

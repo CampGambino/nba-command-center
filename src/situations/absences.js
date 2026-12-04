@@ -27,7 +27,7 @@ const BX = { fga: 1, fta: 5, oreb: 6, tov: 11 };
 // 0.202.0 (the user, 11/30, of Jalen Johnson and Grayson Allen: "he played a bunch, missed 3 games, then returned to the
 // lineup … is any of this information on this tab valuable?"): listed while out now (RUN+ in a row) or back within the team's
 // last BACK_WINDOW games from an absence of BACK_RUN+; a few games missed and long since back is no longer a row.
-export const ABSENCE = { ppg: 12, careerPpg: 15, star: 0.5, gp: 3, run: 3, backRun: 5, returnWindow: 10, sinceMin: 2, sinceMax: 6, beforeMin: 3, mateFloor: { pts: 4, reb: 2, ast: 1.5, min: 3 } };
+export const ABSENCE = { ppg: 12, careerPpg: 15, star: 0.5, gp: 3, run: 3, backRun: 5, returnWindow: 10, sinceMin: 2, sinceMax: 6, beforeMin: 3, impactMin: 2, netSd: 13, mateFloor: { pts: 4, reb: 2, ast: 1.5, min: 3 } };
 const r1 = (x) => Math.round(x * 10) / 10;
 const sgn = (x) => (x >= 0 ? `+${x.toFixed(1)}` : `−${(-x).toFixed(1)}`);
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -146,7 +146,16 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       players.push(entry);
     }
   }
-  players.sort((a, b) => (b.current?.n || 0) - (a.current?.n || 0) || b.missed - a.missed);
+  // 0.228.0 (the user, 12/3, of the page's order: "is there a rhyme or reason? just most missed games but not really how it
+  // impacts the team or teammates?"). It was the longest absence first. `impact`: how far the team's net rating without him
+  // is from its net rating with him, in units of what chance alone would give over that many games on each side (a team's
+  // game-to-game net rating swings about ABSENCE.netSd points), so 25 points over 2 games doesn't outrank 9 over 20. It needs
+  // ABSENCE.impactMin games on each side; a player with fewer keeps the old order after the rest. Both numbers are mine.
+  for (const p of players) {
+    const a = p.with, b = p.without, ok = a?.g >= ABSENCE.impactMin && b?.g >= ABSENCE.impactMin && a.net != null && b.net != null;
+    p.impact = ok ? Math.round((100 * Math.abs(b.net - a.net) * Math.sqrt((a.g * b.g) / (a.g + b.g))) / ABSENCE.netSd) / 100 : null;
+  }
+  players.sort((a, b) => (b.impact ?? -1) - (a.impact ?? -1) || (b.current?.n || 0) - (a.current?.n || 0) || b.missed - a.missed);
   // 0.202.0 (the user: "team rankings for stats if there is an improvement or dropoff"): where the team's offense, defense
   // and net rating with him and without him would rank among the 30 teams' season ratings
   const season = Object.fromEntries(Object.entries(T).map(([t, l]) => [t, teamSide(l)]));

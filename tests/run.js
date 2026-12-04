@@ -2318,10 +2318,33 @@ await bridgeChecks(ok, root);
       "0.117.0: grades are per season over the last five seasons: at most 1 rare, at most 5 a few a season, at most 15 monthly, more common");
     // the committed table: built with these rules, and it holds the study's numbers
     const HT = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-history.json"), "utf8")), all = TEMPLATES.flatMap((t) => t.levels.map((l) => `${t.id}.${l.k}`));
-    ok(HT.games === 38949 && HT.seasons === 33 && all.length === new Set(all).size && all.every((k) => HT.t[k]) && Object.keys(HT.t).length === all.length
-      && HT.t["noft.40"].n === 9 && HT.t["noft.30"].n === 323 && HT.t["ofg.10"].n === 148 && HT.t["lowpts.td"].n === 1 && /Draymond Green/.test(HT.t["lowpts.td"].last[0][0]) && HT.t["ones.6"].last.some((x) => x[0] === "Pervis Ellison")
+    // 0.228.0: the 1973-74 to 1992-93 games are counted too (57,726 games, 53 seasons), each level from its own first season;
+    // the last five eras (1993-94 on) of every level are the counts the table held before
+    const modern = (k) => HT.t[k].era.slice(-5).reduce((a, b) => a + b, 0);
+    ok(HT.games === 57726 && HT.seasons === 53 && HT.from === "1973-74" && HT.older?.games === 18777 && all.length === new Set(all).size && all.every((k) => HT.t[k]) && Object.keys(HT.t).length === all.length
+      && HT.t["noft.40"].n === 15 && modern("noft.40") === 9 && HT.t["noft.30"].n === 428 && modern("noft.30") === 323 && HT.t["ofg.10"].n === 210 && modern("ofg.10") === 148 && HT.t["lowpts.td"].n === 1 && /Draymond Green/.test(HT.t["lowpts.td"].last[0][0]) && HT.t["ones.6"].last.some((x) => x[0] === "Pervis Ellison")
       && HT.t["pair.3oreb8"].n === 0 && HT.t["nothing.20"].n === 0 && Object.values(HT.t).every((e) => e.l5 <= e.n && e.era.reduce((a, b) => a + b, 0) === e.n && e.last.length <= 3),
-      "0.117.0 (0.149.0: every regular-season game since 1993-94, 38,949): the history table has every level of every template, and holds the study's counts (40 points without a free throw 9 times; a triple-double under 10 points once)");
+      "0.117.0 (0.149.0: every regular-season game since 1993-94, 38,949; 0.228.0: and the 18,777 of 1973-74 to 1992-93): the history table has every level of every template, and holds the study's counts for 1993-94 on (40 points without a free throw 9 times, 15 with the older games; a triple-double under 10 points once)");
+    {   // 0.228.0: each level's own first season
+      const O2 = await import("../src/situations/oddlines.js"), yr = (k) => +HT.t[k].from.slice(0, 4);
+      ok(all.every((k) => O2.readsOf(k) !== null && yr(k) === O2.firstYearOf(k) && HT.t[k].seasons === 2026 - yr(k))
+        && O2.firstYearOf("ftshare.60") === 1973 && O2.firstYearOf("quick.25in20") === 1976 && O2.firstYearOf("all3.25") === 1979 && O2.firstYearOf("x5.4") === 1983 && O2.firstYearOf("o3.8") === 1983
+        && ["cast.15", "greb.15", "gblk.5", "c3.6", "bench.40", "tov.8", "tov0.5", "nothing.12", "zeromin.1", "ones.6"].every((k) => O2.firstYearOf(k) === 1993 && HT.t[k].n === modern(k))
+        && O2.firstYearOf("lowpts.ra") === 1973 && O2.firstYearOf("lowpts.td") === 1983 && O2.firstYearOf("ones.5") === 1983
+        && HT.t["cast.15"].n === 38 && HT.t["bench.40"].n === 37 && HT.t["tov.8"].n === 1384 && HT.again["ftshare.60"][2].n === 14 && HT.runsFrom.half === "1976-77" && HT.runsFrom.st0 === "1993-94"
+        && HT.x5.length === 178 && HT.x5.every((r) => r[6] >= "1983-10-01"),
+        "odd lines (0.228.0; the user, 12/3: \"we have data back to the 70s. why is this checking only until 1993-94\"): every level names what it reads and counts from the first season every game has it (free-throw lines 1973-74, minutes 1976-77, threes 1979-80, steals and blocks 1983-84); a line that needs a position, a starter, a turnover or a 0-minute entry is counted as before; two straight games of 15+ points mostly at the line: 14 times, not 9",
+        JSON.stringify(all.filter((k) => O2.readsOf(k) === null || yr(k) !== O2.firstYearOf(k)).slice(0, 5)));
+      // the wording follows the level, not the file
+      const H1 = { from: "1973-74", t: { "noft.30": { what: "30+ points without a free throw attempt", n: 20, l5: 1, from: "1973-74" }, "bench.40": { what: "40+ points off the bench", n: 37, l5: 8, from: "1993-94" } } };
+      const n1 = O2.note({ what: "40+ points off the bench", grade: "few", before: 37, rate: 1.6, from: "1993-94", say: "x" }, H1), n2 = O2.note({ what: "30+ points without a free throw attempt", grade: "rare", before: 20, rate: 0.2, say: "x" }, H1);
+      const lh = O2.liveHits({ starter: 0, min: 30, pts: 41, fgm: 15, fga: 25, fg3m: 2, fg3a: 5, ftm: 9, fta: 10, oreb: 1, dreb: 4, reb: 5, ast: 5, stl: 1, blk: 0, tov: 2, pf: 2 }, { pos: "G", avg: null }, { "bench.40": [37, 1.6, "A", "2026-01-14", [], "1993-94", 33], "bench.35": [147, 6, "B", "2026-01-14", [], "1993-94", 33] }, "1973-74").find((h) => h.id === "bench");
+      const gSkip = [{ d: "1975-01-01", l: { min: 30, pts: 20, ftm: 14, fgm: 3, fga: 9, fta: 15, reb: 2, ast: 1, stl: 0, blk: 0, tov: 0, pf: 1, fg3m: 0, fg3a: 0, oreb: 0 }, x: { pos: null, avg: null } }, { d: "1975-01-03", l: { min: 30, pts: 20, ftm: 14, fgm: 3, fga: 9, fta: 15, reb: 2, ast: 1, stl: 0, blk: 0, tov: 0, pf: 1, fg3m: 0, fg3a: 0, oreb: 0 }, x: { pos: null, avg: null } }];
+      const rAll = O2.runLengths(gSkip), rSkip = O2.runLengths(gSkip.map((g, i) => (i ? { ...g, skip: new Set(["ftshare.60"]) } : g)));
+      ok(/the 38th on file since 1993-94/.test(n1) && /the 21st on file since 1973-74/.test(n2) && lh?.from === "1993-94" && O2.shortNote(lh, "1973-74") === "the 38th since 1993-94" && /since 1993-94/.test(lh.note)
+        && JSON.stringify(rAll.again["ftshare.60"]) === "[1,2]" && JSON.stringify(rSkip.again["ftshare.60"]) === "[1]",
+        "odd lines (0.228.0): a note, a card's few words and a live hit say the level's own first season, whatever the file's; a game left out of a level neither counts for it nor extends its run", JSON.stringify([n1, n2, lh && [lh.from, O2.shortNote(lh, "1973-74")], rAll.again, rSkip.again]));
+    }
     const pageT = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), sitJs = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
     ok(/id="oddlines"/.test(pageT) && /function renderOdd\(\)/.test(pageT) && /On file/.test(pageT) && /odd: oddByDate/.test(sitJs) && /rows\.filter\(\(g\) => !g\.cupFinal\)/.test(sitJs),
       "0.117.0: the Streaks & outliers page lists the odd lines with what \"on file\" leaves out; the build writes them beside the outliers, without the Cup's title game");
@@ -2363,7 +2386,8 @@ await bridgeChecks(ok, root);
     ok(NS.some((o) => o.name === "Sixth Man" && o.hits.some((h) => h.key === "bench.40")) && !NS.some((o) => o.name === "No Flags"),
       "0.118.0: \"off the bench\" is said only when that side's box score marks five starters (ESPN marks none for 482 old team-games, which had counted Dwyane Wade's 40 on 3/8/06 as a reserve's)", JSON.stringify(NS.map((o) => [o.name, o.hits.map((h) => h.key)])));
     const HT = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-history.json"), "utf8")), PT = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-players.json"), "utf8"));
-    ok(HT.t["bench.40"].n === 37 && HT.t["bench.35"].n === 147 && HT.noStarters === 589 && HT.runs.half[3].n === 23 && HT.runs.st0[3].n === 7 && HT.runs.seventy[5].n === 5 && HT.runs.cold[4].n === 10 && HT.again["cast.12"][2].n === 20 && !HT.again["zeromin.1"]
+    // 0.228.0: the runs that read an average count from 1976-77 (half 3 straight: 34, was 23 from 1993-94); a starter's is ESPN's, as before
+    ok(HT.t["bench.40"].n === 37 && HT.t["bench.35"].n === 147 && HT.noStarters === 589 && HT.runs.half[3].n === 34 && HT.runs.st0[3].n === 7 && HT.runs.seventy[5].n === 8 && HT.runs.cold[4].n === 12 && HT.again["cast.12"][2].n === 20 && !HT.again["zeromin.1"]
       && PT.since === "2023-24" && Object.keys(PT.p).length > 300 && Object.values(PT.p).every((e) => e.g > 0 && Object.values(e.k).every(([n, d]) => n >= 1 && /^\d{4}-\d\d-\d\d$/.test(d))),
       "0.118.0: the history holds how often each run reached each length (under half his average three straight: 21 times) and each repeat; 40 points off the bench is 37 on file, not 55; the players' table covers 2023-24 on");
     const pageT = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
@@ -2431,9 +2455,10 @@ await bridgeChecks(ok, root);
     const adds = B.games.every((g) => { const rows = Object.values(g.p); return [["away", rows.slice(0, g.awayPlayers)], ["home", rows.slice(g.awayPlayers)]].every(([side, rs]) => g.totals[side].every((t, i) => rs.reduce((a, r) => a + r[i + 1], 0) + (i === 12 ? g.teamTurnovers[side] : 0) === t)); });
     ok(!leak && M.NO_TOV_PF.every((id) => M.TOV_PF.includes(id)) && M.TOV_PF.filter((k) => !k.includes(".")).every((id) => ids.includes(id))
       // 0.149.0: the games ESPN can't give are in the archive itself from NBA.com's box score (every column), so nothing is set aside
-      && HT.fill?.games === 1134 && /NBA\.com/.test(HT.fill.source) && HT.fill.unnamed <= 20 && HT.fill.notCounted.length === 0 && HT.games === 38949 && HT.allStar === 43 && filledKeys.length === 0
-      && HT.t["ofg.10"].n === 148 && HT.t["noft.30"].n === 323 && HT.t["ones.5"].n === 8 && HT.t["ones.6"].n === 2 && HT.t["ones.6"].last[0][0] === "C.J. Watson" && HT.t["ones.6"].last[0][1] === "2013-04-04"
-      && HT.t["x5.5"].n === 14 && HT.t["empty.20"].n === 39 && HT.t["blk0reb.5"].n === 5 && B.games.length === 5 && Object.values(B.games).reduce((a, g) => a + Object.keys(g.p).length, 0) === 102 && adds,
+      // 0.228.0: 1,133 of them counted (the archive of 12/2 holds ESPN's whole copy of one more); the totals take in 1973-74 to 1992-93
+      && HT.fill?.games === 1133 && /NBA\.com/.test(HT.fill.source) && HT.fill.unnamed <= 20 && HT.fill.notCounted.length === 0 && HT.games - HT.older.games === 38949 && HT.allStar === 43 && filledKeys.length === 0
+      && HT.t["ofg.10"].n === 210 && HT.t["noft.30"].n === 428 && HT.t["ones.5"].n === 12 && HT.t["ones.6"].n === 2 && HT.t["ones.6"].last[0][0] === "C.J. Watson" && HT.t["ones.6"].last[0][1] === "2013-04-04"
+      && HT.t["x5.5"].n === 20 && HT.t["empty.20"].n === 50 && HT.t["blk0reb.5"].n === 6 && B.games.length === 5 && Object.values(B.games).reduce((a, g) => a + Object.keys(g.p).length, 0) === 102 && adds,
       "0.122.0 (the user's five box scores, 11/19): the 971 filled games count as whole lines for every rule that does not need a turnover or a foul (3,000 random lines: turnovers and fouls never change any other rule), every player named to his ESPN id; C.J. Watson's one of everything, turnover included, is the second on file; the five box scores as read add up to their team totals",
       String(leak || JSON.stringify([HT.fill, HT.t["ones.6"].last[0], adds])));
     const S = (o) => ({ id: "p1", name: "P One", team: "AAA", k: "pts", kind: "count", z: -3, odds: 40, role: false, now: { min: 30 }, text: "P One is averaging 8.0 points over his last 5 games (since 11/8), down from 19.0 over the 7 games before", ...o });
@@ -7159,13 +7184,14 @@ await bridgeChecks(ok, root);
   const luka = "3945274", c = co.find((l) => l.id === luka), st = stL.find((l) => l.id === luka), m = de.find((l) => l.team === "MEM");
   ok(!deLate.some((l) => l.team === "MEM" && /11\/13\/26/.test(l.text)), "on file (0.208.6; the user's 12/1 review): Memphis's ten in double figures of 11/13 is gone 15 days later (a one-night team mark keeps 10)");
   const tool = fs.readFileSync(path.join(root, "tools", "onfile-history.mjs"), "utf8"), sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
-  ok(H.games === 38949 && H.from === "1993-94" && H.combos.p30r5a5.top.filter((r) => r[0] === 9 && r[1] === luka).length === 3 && JSON.stringify(H.double.teams.MEM.hist[9]) === '[3,"2021-12-02"]'
+  // 0.228.0: the 1973-74 to 1992-93 games are in the file (tools/onfile-history.mjs --older)
+  ok(H.games === 57726 && H.from === "1973-74" && H.combos.p30r5a5.top.filter((r) => r[0] === 9 && r[1] === luka).length === 3 && JSON.stringify(H.double.teams.MEM.hist[9]) === '[3,"2021-12-02"]'
     && H.start.pts[11][0][0] === 464 && H.start.pts[11][0][2] === "2019-20"
-    && c && /in 9 straight games \(10\/25 to 11\/11\): tied for the longest run on file \(since 1993-94\) with his own runs in 2023-24 \(twice\) and 2025-26$/.test(c.text) && c.kind === "pstreak"
+    && c && /in 9 straight games \(10\/25 to 11\/11\): tied for the longest run on file \(since 1973-74\) with his own runs in 2023-24 \(twice\) and 2025-26$/.test(c.text) && c.kind === "pstreak"
     && st && /his 468 through 12 games \(through 11\/15\) were the most through 12 of any season on file \(passing James Harden's 464, 2019-20\)/.test(st.text) && st.kind === "pace"
     && m && m.text === "10 Grizzlies scored in double figures vs. NOP on 11/13/26: the most in a Grizzlies game on file (since 1995-96; before, 9, three times, last on 12/2/21)"
     && /import \{ COMBOS, START_STATS, START_N \} from "\.\.\/src\/situations\/onfile\.js"/.test(tool) && /startKeys\.has\(l\.key\)/.test(sit),
-    "on file (0.187.0; the first buzz report, 11/28): Dončić's nine straight 30-5-5 games tie the longest run since 1993-94 (his own three); his 468 through 12 games passed Harden's 464 (2019-20); ten Grizzlies in double figures on 11/13 beat the franchise's 9 (three times, last 12/2/21); the tool and the lines share one list; a start line takes the place of the same pace line",
+    "on file (0.187.0; the first buzz report, 11/28): Dončić's nine straight 30-5-5 games tie the longest run since 1973-74 (his own three; 1993-94 before 0.228.0); his 468 through 12 games passed Harden's 464 (2019-20); ten Grizzlies in double figures on 11/13 beat the franchise's 9 (three times, last 12/2/21); the tool and the lines share one list; a start line takes the place of the same pace line",
     JSON.stringify({ c, st, m }));
 }
 
@@ -7576,6 +7602,53 @@ await bridgeChecks(ok, root);
   ok(O.some((o) => o.id === "dg" && /^Draymond Green has no points in 77\.6 4th-quarter minutes this season/.test(o.text)) && !O.some((o) => o.id === "sh" && o.stat === "pts"),
     "the Clutch page (0.200.0; the user, 11/30: \"there has to be a weight formula for actual rotation players\"): no points in 77.6 minutes stands out against his own rate; no points in 6 doesn't", JSON.stringify(O.map((o) => o.text)));
   ok(O.find((o) => o.id === "dg")?.zero?.stat === "pts" && O.find((o) => o.id === "dg")?.zero?.chance > 0 && O.filter((o) => !o.zero).every((o) => !/ has no |\b0-\d/.test(o.text)), "stretch oddities (0.207.0): Draymond Green's no points carries the zero mark; a line with some of the stat doesn't", JSON.stringify(O.map((o) => [o.id, o.stat, !!o.zero])));
+  {   // 0.228.0: the minutes floor and clutch time's own bar
+    const { ODD } = await import("../src/situations/stretchodd.js");
+    const cl = (id, name, min, fta, pts) => ({ ...reg(id, name, min, pts, 560, 160), gp: 8, fta, ftm: fta });
+    const field = Array.from({ length: 20 }, (_, i) => cl(`c${i}`, `Clutch ${i}`, 16, 1, 5));
+    const few = { ...cl("rs", "Four Minutes", 4.2, 5, 4), season: { ...cl("rs", "x", 4.2, 5, 4).season, fta: 3, ftm: 3 } };   // 5 attempts in 4.2 minutes off a rate of about none
+    const cold = { ...cl("ty", "Cold Shooter", 24, 1, 4), fgm: 2, fga: 15, season: { ...cl("ty", "x", 24, 1, 4).season, fgm: 120, fga: 290, pts: 330 } };
+    const Cl = stretchOddities([few, cold, ...field], "clutch"), keep = ODD.ofMedian;
+    ODD.ofMedian = 0; const without = stretchOddities([few, cold, ...field], "clutch"); ODD.ofMedian = keep;   // the same players with no floor: he is in
+    ok(!Cl.some((o) => o.id === "rs") && without.some((o) => o.id === "rs" && o.stat === "fta") && Cl.every((o) => o.chance <= ODD.pClutch) && ODD.pClutch > ODD.p && ODD.ofMedian > 0,
+      "the Clutch page (0.228.0; the user, 12/3: \"reed sheppard taking 5 free throws in 4 minutes is pretty miniscule\"): a stretch under three quarters of the median minutes is not an oddity, whatever its chance", JSON.stringify([Cl.map((o) => o.text), without.map((o) => o.text)]));
+    const sit = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), cp = fs.readFileSync(new URL("../docs/clutch.html", import.meta.url), "utf8");
+    ok(/clutchOdd\.filter\(\(o\) => o\.chance <= STRETCH_ODD\.p\)/.test(sit) && !/if \(!odd\.length\) \{/.test(cp) && /inOdd\.has\(p\.name\)/.test(cp),
+      "the Clutch page (0.228.0; \"i remember trae young used to be in the stand out section. 2-15 FG is pretty bad\"): the coldest shooter is said every time; the home page keeps clutch lines at 1 in 1,000");
+    const ld = fs.readFileSync(new URL("../docs/leaders.html", import.meta.url), "utf8"), nv = fs.readFileSync(new URL("../docs/site/nav.js", import.meta.url), "utf8"), tr2 = fs.readFileSync(new URL("../docs/trends.html", import.meta.url), "utf8");
+    ok(!/a\.led\) \/ a\.played\)\}%\)<\/span>\$\{b \?/.test(ld), "team leaders (0.228.0; the user, 12/3: \"getting reif of the % for each player will create more room in the table\"): no share in brackets in the cell");
+    ok(/addEventListener\("hashchange", \(\) => \{\n    refit\(\);/.test(nv) && /classList\.toggle\("here", isHere\(items\[i\]\[1\]\)\)/.test(nv),
+      "the menus (0.228.0; the user, 12/3: \"when I click active streaks or hot and cold, that text in the dropdown isn't highlighted\"): the mark moves when only the #part changes");
+    ok(/x\.ap != null && x\.byPts !== false \?/.test(tr2) && /byPts: N\.byPts !== false/.test(tr2),
+      "the splits box (0.228.0; the user, 12/3: \"is it really that rare to increase scoring by less than 2 points?\"): a line whose chance is its margin's prints the margin, not the points");
+    {   // 0.228.0: NBA.com's 1973-74 to 1992-93 results reach behind ESPN's, and change no season already on file
+      const { deepSeqs } = await import("../src/situations/deepseq.js");
+      const official = { AAA: [["1991-92", 1, 0], ["1992-93", 1, 1], ["1993-94", 2, 0]], BBB: [["1991-92", 0, 1], ["1992-93", 1, 1], ["1993-94", 0, 2]] };
+      const older = { games: [["1993-11-05", "AAA", "BBB", 100, 90], ["1994-01-05", "BBB", "AAA", 90, 100]] };
+      const nba = { games: [["1991-12-17", "AAA", "BBB", 148, 80, 2], ["1992-11-05", "AAA", "BBB", 100, 90, 2], ["1993-01-05", "BBB", "AAA", 101, 99, 2], ["1993-05-01", "AAA", "BBB", 120, 80, 3]] };
+      // AAA's guide lists its 1991-92 game on the wrong day (the Cavaliers' 148-80 over Miami: printed 1/21/92, played 12/17/91)
+      const guide = { teams: { AAA: [["1992-01-21", "", "BBB", "H", 1, 148, 80]] } };
+      const d0 = deepSeqs({ older, official, guide }), d1 = deepSeqs({ older, official, guide, nba });
+      ok(d0.from.AAA === "1993-94" && d0.league === "1993-94" && d1.from.AAA === "1991-92" && d1.whole.AAA && d1.league === "1991-92" && d1.seq.AAA.length === 5 && d1.nba.AAA.slice().sort().join() === "1991-92,1992-93"
+        && JSON.stringify(d1.seq.AAA.slice(-2)) === JSON.stringify(d0.seq.AAA) && !d1.seq.AAA.some((g) => g.d === "1993-05-01") && d1.seq.AAA[0].d === "1991-12-17" && d1.seq.AAA[0].pf === 148
+        && /nba: gz\("nba-results-1973-93\.json\.gz"\)/.test(sit),
+        "team history (0.228.0; the user, 12/3: \"find where else that is the case and rectify\"): a team's games reach back through NBA.com's 1973-74 to 1992-93 results where they add up to the franchise's record (playoff games left out), ahead of a guide's list for those seasons (its date for the game, not the guide's misprint); ESPN's seasons are untouched; the build passes them",
+        JSON.stringify([d0.from, d1.from, d1.league, d1.nba, d1.seq.AAA[0]]));
+      {
+        const { teamGameRecords } = await import("../src/records/teamgame.js");
+        const dp = { seq: { OKC: [{ d: "1988-12-02", pf: 154, pa: 120, opp: "DEN" }, { d: "2010-01-02", pf: 110, pa: 100, opp: "DEN" }] }, from: { OKC: "1973-74" }, whole: {} };
+        const pr = (scopes) => ({ through: "2025-26", scopes, teams: { OKC: [{ stat: "pts", period: "game", kind: "most", value: 153, games: [{ date: "2023-02-04" }] }] } });
+        const scopedM = teamGameRecords({ deep: dp, history: null, rows: [], printed: pr({ OKC: "in Oklahoma City history (since 2008-09)" }) }).OKC.marks.most, wholeM = teamGameRecords({ deep: dp, history: null, rows: [], printed: pr({}) }).OKC.marks.most;
+        ok(scopedM.v === 153 && !scopedM.doubt && wholeM.doubt?.v === 154,
+          "team marks (0.228.0): a guide's mark for part of a franchise's years (Oklahoma City since 2008-09) is not doubted by a game before them (Seattle's 154 in 1988); a whole-history print still is", JSON.stringify([scopedM, wholeM]));
+      }
+      const A = await import("../src/situations/absences.js"), br = fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8");
+      ok(A.ABSENCE.impactMin === 2 && A.ABSENCE.netSd === 13 && /var from = h\.from \|\| O\.from \|\| "1993-94"/.test(br) && /var VERSION = 55;/.test(br),
+        "absences and bridge v55 (0.228.0): the page's order has its two numbers in the module; the back of an odd-line card says the line's own first season");
+    }
+    ok(/data-impact="\$\{x\.impact \?\? 0\}"/.test(tr2) && /Stands out: the team changes most without him/.test(tr2) && /league spreads; /.test(tr2),
+      "absences and hot and cold (0.228.0): the box ranks by the build's impact; the hot and cold box prints the number it is ordered by");
+  }
   // debuts: a rotation player whose return matters
   const C = await import("../src/situations/checkpoints.js");
   const prow = (min, pts) => [0, 1, min, pts, 5, 10, 1, 3, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 0];
@@ -7629,8 +7702,8 @@ await bridgeChecks(ok, root);
     "active streaks (0.202.0; the user: \"you see the duplication in the Games column and the His games this season column\"): one Run column, a rank among active runs of the kind, and the longest of each kind on top");
   ok(/\["ast30", "30\+ assists"[^\n]*"o"\],\n  \["fg3m15"/.test(tr) && tr.indexOf('["ast30"') < tr.indexOf('["held110"'),
     "team streaks (0.202.0; the user: \"I can't tell if the 4th column with 30+ assists is offense or defensive\"): the offense columns sit under the offense header");
-  ok(/Array\.from\(\{ length: longest - 9 \}, \(_, i\) => i \+ 10\)/.test(tr) && !/never \(since 1993-94\)/.test(tr),
-    "against one team (0.202.0; \"why not display each number? and we don't need anything less than 10\"): every length from 10; straight starts say \"never\"");
+  ok(/Array\.from\(\{ length: Math\.max\(1, Math\.min\(longest, 15\) - 9\) \}, \(_, i\) => i \+ 10\)/.test(tr) && !/never \(since 1993-94\)/.test(tr),
+    "against one team (0.202.0; \"why not display each number? and we don't need anything less than 10\"; 0.228.0, the user, 12/3: \"can cap the dropdown at +15\"): every length from 10 to 15; straight starts say \"never\"");
   ok(/id="spstand"/.test(tr) && /<th class="gl">Now \/ this side<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cpstand"/.test(tr) && /Better without him/.test(tr) && !/His pts \/ reb \/ ast/.test(tr),
     "splits, more trackers, checkpoints, absences (0.202.0): numbers in columns, changes colored against his own swings, Stands out on top; absences show the team's ranks and teammates, not his own line");
   const nat = page("national.html");

@@ -4,10 +4,18 @@
  * The user, 11/17, on lines ending "since at least 2016-17": "I think these can be more accurate now that the full
  * season game-by-game records are mostly known."
  *
- * Two sources reach behind 2016-17:
+ * Three sources reach behind 2016-17 (the third from 0.228.0):
  *   older   ESPN's regular-season results, 1993-94 to 2015-16 (src/data/nba-results-older.json.gz), all teams
  *   guide   every game the team media guides list, by season or against each opponent
  *           (src/data/guide-games-2026-27.json.gz): four guides in 0.86, twenty-two in 0.87
+ *   nba     NBA.com's regular-season results, 1973-74 to 1992-93 (src/data/nba-results-1973-93.json.gz), all teams.
+ *           It takes the five teams with no guide list (Detroit, Houston, New York, Oklahoma City, San Antonio) and the
+ *           league-wide counts from 1993-94 back to 1973-74. For those twenty seasons it is tried FIRST, before a guide's
+ *           list. Measured 12/3: all 18,777 of its results that have a box score on file match it, with the players'
+ *           points adding up to both scores; the guides' lists for the same seasons have 90 games on a date NBA.com has
+ *           no such game (59 of them in the Cavaliers' list, which was read from page images) and 177 with another
+ *           score. Of all 30 teams' six marks, one changed: Cleveland's 148-80 over Miami moved from 1/21/92 to the day
+ *           it was played, 12/17/91.
  *
  * A season is used only if its wins and losses equal the franchise's record (src/data/nba-team-seasons-2026-27.json),
  * from either source, ESPN first. A team's games then start at the earliest season from which every season since is
@@ -25,9 +33,17 @@ const END = "2016-17"; // the main back-fill starts here
 const at = (site) => (site === "H" ? true : site === "A" ? false : null);
 const flip = (h) => (h == null ? null : !h);
 
-export function deepSeqs({ older = null, guide = null, official = null } = {}) {
+export function deepSeqs({ older = null, guide = null, official = null, nba = null } = {}) {
   const out = { seq: {}, from: {}, whole: {}, league: END };
   if (!official) return out;
+  const nbaBy = {}; // team -> season -> games from NBA.com (regular season only: type 2, or no type)
+  for (const [d, h, a, hs, as, type] of nba?.games || []) {
+    if (type != null && type !== 2) continue;
+    const s = seasonOf(d);
+    if (s >= END) continue;
+    (((nbaBy[h] ??= {})[s] ??= [])).push({ d, pf: hs, pa: as, opp: a, h: true }); (((nbaBy[a] ??= {})[s] ??= [])).push({ d, pf: as, pa: hs, opp: h, h: false });
+  }
+  out.nba = {}; // team -> seasons taken from NBA.com
   const cand = {}; // team -> season -> [[games from ESPN], [games from the guide]]
   const put = (t, s, k, g) => ((((cand[t] ??= {})[s] ??= [[], []])[k]).push(g));
   for (const [d, h, a, hs, as] of older?.games || []) {
@@ -99,7 +115,9 @@ export function deepSeqs({ older = null, guide = null, official = null } = {}) {
     const fits = (gs, s) => gs.length && gs.filter((g) => g.pf > g.pa).length === record[s][0] && gs.filter((g) => g.pf < g.pa).length === record[s][1] && gs.length === record[s][0] + record[s][1];
     for (const s of seasons) {
       const [espn = [], own = []] = cand[t]?.[s] || [];
-      let pick = [espn, own, extra[t]?.[s] ? [...espn, ...extra[t][s]] : []].find((gs) => fits(gs, s));
+      const fromNba = fits(nbaBy[t]?.[s] || [], s);
+      let pick = fromNba ? nbaBy[t][s] : [espn, own, extra[t]?.[s] ? [...espn, ...extra[t][s]] : []].find((gs) => fits(gs, s));
+      if (fromNba) (out.nba[t] ??= []).push(s);
       if (!pick) {
         const orders = [["espn", "own", "other"], ["espn", "other", "own"], ["own", "other", "espn"], ["other", "own", "espn"]];
         pick = [...orders.map((o) => [o, true]), ...orders.map((o) => [o, false])].map(([o, most]) => merged(t, s, o, most)).find((gs) => fits(gs, s));

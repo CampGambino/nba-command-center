@@ -164,6 +164,10 @@
  *       together at his own numbers, and lead the card when that is rarer than any three. Also v54: a player's own
  *       back-to-back, 🔁, from tonight.json `ownRuns`; and NBA Live's own "only player" lines get the players the box
  *       scores add, from combobook.json. See each function.)
+ *     - (v55, 0.228.0; the user, 12/3: "we have data back to the 70s. why is this checking only until 1993-94. find where
+ *       else that is the case and rectify") an odd-line card counts from its line's own first season on file, 1973-74 at
+ *       the earliest, and says that season (oddlive.json: each level's sixth and seventh entries; the rules' shortNote
+ *       and note read them). Lines that need a position, a starter, a turnover or a 0-minute entry still say 1993-94.
  *     - (v26, 0.123; on the user's go, 11/19) the odd-line card's last words say what its count rests on, per kind of
  *       line: "ESPN and pbpstats box scores, under 1% of games not on file", or, for the six lines that need a turnover
  *       or a foul, "ESPN box scores, about 3% of games not on file" as before. Nothing else about the card changes.
@@ -209,7 +213,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 54;
+  var VERSION = 55;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -394,6 +398,37 @@ const TEMPLATES = [
  * bulls and pelicans stats. why are the not being included in some searches?")
  */
 const TOV_PF = ["tov", "tov0", "foulout", "nothing", "zeromin", "ones.6"];
+
+/**
+ * 0.228.0 (the user, 12/3, of "15+ points, 60% or more of them free throws in 2 straight games has happened 9 times on file
+ * since 1993-94": "we have data back to the 70s. why is this checking only until 1993-94. find where else that is the case
+ * and rectify"). The history was ESPN's box scores alone. NBA.com's game logs for 1973-74 to 1992-93 are on file too, but
+ * not with every column, so each template now counts from the first season every game on file has what it reads:
+ *   READS: what a template (or one level, "id.k") reads beyond points, field goals made and free throws, which every
+ *          game from 1973-74 has.
+ *   FIRST: the first season (the year it began) each of those is whole. Measured over the 18,777 older games (12/3):
+ *          rebounds, assists, fouls and shot attempts 1973-74 (a team-game without one is left out by itself); minutes
+ *          1976-77 (4 to 7% of lines have none before); threes made 1979-80, the line's first season; three-point attempts,
+ *          steals, blocks and offensive rebounds 1983-84; turnovers 1993-94 (8 to 14% of team-games lack them as late as
+ *          1990-93); positions, starters and a line's seconds (a box-score entry in 0 minutes) are ESPN's, 1993-94.
+ * An average (`avg`) is his other games that season with minutes, so it starts with the minutes.
+ */
+const ODD_FIRST = { base: 1973, fga: 1973, reb: 1973, ast: 1973, pf: 1973, min: 1976, avg: 1976, fg3m: 1979, fg3a: 1983, stl: 1983, blk: 1983, oreb: 1983, tov: 1993, pos: 1993, starter: 1993, sec: 1993 };
+const FIVE = ["reb", "ast", "stl", "blk"];
+const ODD_READS = {
+  noft: [], ftshare: [], nofg: [], all3: ["fg3m"], fta: [], ofg: ["fga"], o3: ["fg3m", "fg3a"], brick: ["fga"], ftmiss: [], perfg: ["fga"], perft: [],
+  empty: FIVE, ast0: ["ast"], reb0: ["reb"], min0: ["min"], noshot: ["fga", "min"], noshotbig: ["fga", ...FIVE], tov0: ["tov"], pts0reb: ["reb"], blk0reb: ["blk", "reb"],
+  nothing: ["min", "fga", "pf", "tov", ...FIVE], greb: ["pos", "reb"], cast: ["pos", "ast"], gblk: ["pos", "blk"], c3: ["pos", "fg3m"], reb3x: ["avg", "reb"], ast3x: ["avg", "ast"],
+  quick: ["min"], foulout: ["pf", "min"], zeromin: ["sec"], tov: ["tov"], ones: FIVE, "ones.6": [...FIVE, "tov"], x5: FIVE,
+  lowpts: ["reb", "ast"], "lowpts.dd2": FIVE, "lowpts.td": FIVE,
+  "pair.3oreb6": ["fg3m", "oreb"], "pair.3oreb8": ["fg3m", "oreb"], "pair.astoreb": ["ast", "oreb"], "pair.astblk10": ["ast", "blk"], "pair.astblk12": ["ast", "blk"],
+  "pair.blk3": ["blk", "fg3m"], "pair.blk36": ["blk", "fg3m"], "pair.reb3": ["reb", "fg3m"], "pair.stlblk": ["stl", "blk"],
+  bench: ["starter"], dud: ["avg", "min"], erupt: ["avg"],
+};
+/** What "id.k" reads: the level's own entry, or its template's. */
+const readsOf = (key) => ODD_READS[key] || ODD_READS[String(key).split(".")[0]] || null;
+/** The year the first season counted for "id.k" began (1973 for 1973-74). An unlisted template counts from ESPN's first. */
+const firstYearOf = (key) => { const r = readsOf(key); return r ? Math.max(ODD_FIRST.base, ...r.map((k) => ODD_FIRST[k] ?? 1993)) : 1993; };
 const NO_TOV_PF = ["nothing", "zeromin"];
 
 /**
@@ -477,7 +512,7 @@ function oddNights({ rows = [], history = null, names = {}, pos = {}, dates = []
         for (const h of hits) {
           const hist = H[h.key] || null, mine = seen[h.key] || [], rate = rateOf(hist), before = (hist?.n || 0) + mine.length;
           const lastOne = mine.length ? mine[mine.length - 1] : hist?.last?.[0] || null;
-          const cand = { ...h, rate: Math.round(rate * 10) / 10, grade: hist ? gradeOf(rate) : null, before, last: lastOne };
+          const cand = { ...h, rate: Math.round(rate * 10) / 10, grade: hist ? gradeOf(rate) : null, before, last: lastOne, ...(hist?.from ? { from: hist.from } : {}) };
           const cur = best[h.id];
           if (!cur || rarer(cand, cur)) best[h.id] = cand;
         }
@@ -501,7 +536,7 @@ function oddNights({ rows = [], history = null, names = {}, pos = {}, dates = []
  */
 function note(h, history) {
   if (h.grade == null) return "";
-  const since = history?.from || "1993-94", cls = `${h.what[0].toUpperCase()}${h.what.slice(1)}`;
+  const since = h.from || history?.from || "1993-94", cls = `${h.what[0].toUpperCase()}${h.what.slice(1)}`;   // 0.228.0: the level's own first season
   const last = h.last ? ` (last: ${h.last[0]}, ${md(h.last[1])}${h.last[3] && h.last[3] !== h.say ? `, ${h.last[3]}` : ""})` : "";
   if (h.before === 0) return `${cls}: the first on file since ${since}.`;
   if (h.before <= ODD.nth) return `${cls}: the ${ord(h.before + 1)} on file since ${since}${last}.`;
@@ -510,7 +545,8 @@ function note(h, history) {
 const sentence = (h, history) => `${h.say}. ${note(h, history)}`.trim();
 /** 0.142.4 (the user, 11/22: "the explanation has way too much text"): the card's few words; the rest is on its back.
  *  "about 23 a season" · "the 10th since 1993-94" · "the first since 1993-94" */
-function shortNote(h, from = "1993-94") {
+function shortNote(h, from0 = "1993-94") {
+  const from = h.from || from0;   // 0.228.0: the level's own first season, when the hit carries one
   if (h.own) return `his ${ord(h.own.times + 1)} game of ${h.own.start}+${h.own.high ? ` (career high ${h.own.high})` : ""}`;
   if (h.whole) return h.whole.n === 0 ? `no one else has matched all five since ${from}` : `the ${ord(h.whole.n + 1)} game matching all five since ${from}`;
   if (h.grade == null) return "";
@@ -530,6 +566,9 @@ function shortNote(h, from = "1993-94") {
  * ------------------------------------------------------------------------------------------------------------- */
 const RUN_MIN = 20;
 const RUN_MAX = 6;
+// 0.228.0: what each run reads (ODD_FIRST), as ODD_READS for the templates
+const RUN_READS = { half: ["avg", "min"], seventy: ["avg", "min"], st0: ["starter", "min"], cold: ["avg", "min", "fga"] };
+const runFirstYear = (id) => Math.max(ODD_FIRST.base, ...(RUN_READS[id] || ["pos"]).map((k) => ODD_FIRST[k] ?? 1993));
 const RUNS = [
   { id: "half", what: "a 20-point scorer under half his average", test: (l, x) => !!x.avg && x.avg.pts >= 20 && l.pts < 0.5 * x.avg.pts, say: "under half his scoring average" },
   { id: "seventy", what: "a 22-point scorer under 70% of his average", test: (l, x) => !!x.avg && x.avg.pts >= 22 && l.pts < 0.7 * x.avg.pts, say: "under 70% of his scoring average" },
@@ -548,9 +587,10 @@ const NOT_AGAIN = new Set(["zeromin.1"]);
 function runLengths(games) {
   const runs = {}, again = {}, cur = {}, curA = {}, hits = [];
   for (const g of games) {
-    if (g.l.min >= RUN_MIN) for (const r of RUNS) { if (r.test(g.l, g.x)) { cur[r.id] = (cur[r.id] || 0) + 1; (runs[r.id] ??= []).push(cur[r.id]); } else cur[r.id] = 0; }
+    // g.skip (0.228.0, the history's older games): the levels and runs ("run.id") this game cannot be counted for
+    if (g.l.min >= RUN_MIN) for (const r of RUNS) { if (r.test(g.l, g.x) && !(g.skip && g.skip.has(`run.${r.id}`))) { cur[r.id] = (cur[r.id] || 0) + 1; (runs[r.id] ??= []).push(cur[r.id]); } else cur[r.id] = 0; }
     if (g.l.min > 0) {
-      const ks = matchLine(g.l, g.x).map((h) => h.key).filter((k) => !NOT_AGAIN.has(k)); hits.push(ks);
+      const ks = matchLine(g.l, g.x).map((h) => h.key).filter((k) => !NOT_AGAIN.has(k) && !(g.skip && g.skip.has(k))); hits.push(ks);
       for (const k of Object.keys(curA)) if (!ks.includes(k)) curA[k] = 0;
       for (const k of ks) { curA[k] = (curA[k] || 0) + 1; (again[k] ??= []).push(curA[k]); }
     } else hits.push([]);
@@ -598,7 +638,7 @@ function oddWatch({ rows = [], history = null, players = null, names = {}, pos =
       const e = history?.runs?.[r.id]?.[k + 1] || null, n = e?.n || 0, rate = e ? Math.round((e.l5 / ODD.recent) * 10) / 10 : 0;
       const lastG = [...m.gs].reverse().find((g) => g.l.min >= RUN_MIN);
       out.runs.push({ ...base, kind: "run", key: r.id, length: k, n, rate, grade: history?.runs ? gradeOf(rate) : null, d: lastG?.d || null,
-        text: `${name} ${k === 1 ? "was" : "has been"} ${r.say} in ${k === 1 ? "his last game" : `${k} straight games`} of ${RUN_MIN}+ minutes (${lastG.l.pts} points on ${lastG.l.fgm}-for-${lastG.l.fga} on ${md(lastG.d)}${lastG.x.avg ? `; averages ${r1(lastG.x.avg.pts)}` : ""}). A ${nthWord(k + 1)} straight for ${r.what} ${times(n)} on file since ${since}${lastOf(e)}.` });
+        text: `${name} ${k === 1 ? "was" : "has been"} ${r.say} in ${k === 1 ? "his last game" : `${k} straight games`} of ${RUN_MIN}+ minutes (${lastG.l.pts} points on ${lastG.l.fgm}-for-${lastG.l.fga} on ${md(lastG.d)}${lastG.x.avg ? `; averages ${r1(lastG.x.avg.pts)}` : ""}). A ${nthWord(k + 1)} straight for ${r.what} ${times(n)} on file since ${history?.runsFrom?.[r.id] || since}${lastOf(e)}.` });
     }
     // the same odd line again: the rarest level of each template that his latest game passed
     const best = {};
@@ -612,7 +652,7 @@ function oddWatch({ rows = [], history = null, players = null, names = {}, pos =
       const e = history?.again?.[c.key]?.[c.k + 1] || null, n = e?.n || 0, rate = e ? Math.round((e.l5 / ODD.recent) * 10) / 10 : 0;
       const hit = matchLine(latest.l, latest.x).find((h) => h.key === c.key);
       out.runs.push({ ...base, kind: "again", key: c.key, length: c.k, n, rate, grade: history?.again ? gradeOf(rate) : null, d: latest.d,
-        text: `${name}: ${hit.say} on ${md(latest.d)}${c.k > 1 ? `, his ${nthWord(c.k)} straight game with ${H[c.key]?.what || hit.what}` : ""}. ${hit.what[0].toUpperCase()}${hit.what.slice(1)} in ${c.k + 1} straight games ${times(n)} on file since ${since}${lastOf(e)}.` });
+        text: `${name}: ${hit.say} on ${md(latest.d)}${c.k > 1 ? `, his ${nthWord(c.k)} straight game with ${H[c.key]?.what || hit.what}` : ""}. ${hit.what[0].toUpperCase()}${hit.what.slice(1)} in ${c.k + 1} straight games ${times(n)} on file since ${H[c.key]?.from || since}${lastOf(e)}.` });
     }
     // what he tends to do: his count since the players' table starts, plus this season
     const P = players?.p?.[id] || null, ownBest = {};
@@ -703,8 +743,9 @@ function wholeLine(l, list) {
 
 /**
  * For one live line: one hit a template (the rarest level it passes), with how rare the class is.
- *   table: docs/data/oddlive.json's `t`: { "id.k": [times before today, per season lately, last name, last date] }
- * -> [{ id, key, f, live: "grow" | "late", what, say, grade, rate, before, last, note }], rarest first.
+ *   table: docs/data/oddlive.json's `t`: { "id.k": [times before today, per season lately, last name, last date, the five
+ *          most recent, its first season (0.228.0), the seasons counted] }
+ * -> [{ id, key, f, live: "grow" | "late", what, say, grade, rate, before, last, from, note }], rarest first.
  */
 function liveHits(l, x, table, from = "1993-94", own = null, x5 = null) {
   const best = {};
@@ -713,16 +754,16 @@ function liveHits(l, x, table, from = "1993-94", own = null, x5 = null) {
     const bar = own && own[h.id] && OWN_BAR.by[h.id] ? own[h.id] : null;
     if (bar && !(l[OWN_BAR.by[h.id]] >= bar[0])) continue;
     if (bar) h.own = { start: bar[0], times: bar[1], high: bar[2] };
-    const e = table?.[h.key] || null, cand = { ...h, rate: e ? e[1] : 0, before: e ? e[0] : 0, grade: e ? gradeOf(e[1]) : null, last: e && e[2] ? [e[2], e[3]] : null, recent: e && Array.isArray(e[4]) ? e[4] : [] };
+    const e = table?.[h.key] || null, cand = { ...h, rate: e ? e[1] : 0, before: e ? e[0] : 0, grade: e ? gradeOf(e[1]) : null, last: e && e[2] ? [e[2], e[3]] : null, recent: e && Array.isArray(e[4]) ? e[4] : [], from: (e && e[5]) || from };
     if (!best[h.id] || rarer(cand, best[h.id])) best[h.id] = cand;
   }
   // 0.180.0: a line with 4+ in all five columns is counted as HIS line (wholeLine), and ranked by that count
-  if (best.x5 && Array.isArray(x5)) { const w = wholeLine(l, x5); const per = Math.round((w.n / 33) * 10) / 10;   // a season, over the 33 on file
+  if (best.x5 && Array.isArray(x5)) { const w = wholeLine(l, x5); const per = Math.round((w.n / ((table?.[best.x5.key] || [])[6] || 33)) * 10) / 10;   // a season, over the seasons counted (33 before 0.228.0)
     best.x5 = { ...best.x5, whole: w, what: `at least ${l.pts} points, ${l.reb} rebounds, ${l.ast} assists, ${l.stl} steals and ${l.blk} blocks`, before: w.n, rate: per, grade: gradeOf(per), recent: w.names, last: w.names[0] ? [w.names[0][0], w.names[0][1]] : null }; }
-  return Object.values(best).map((h) => ({ ...h, live: liveKind(h.id), note: note(h, { from }) }))
+  return Object.values(best).map((h) => ({ ...h, live: liveKind(h.id), note: note(h, { from: h.from || from }) }))
     .sort((a, b) => GRADES.indexOf(a.grade ?? "common") - GRADES.indexOf(b.grade ?? "common") || a.rate - b.rate || a.before - b.before);
 }
-    return { ODD, GRADES, FAMILY, TEMPLATES, TOV_PF, NO_TOV_PF, LATE_NAMES, posGroup, matchLine, rateOf, gradeOf, STARTERS, oddNights, note, sentence, shortNote, RUN_MIN, RUN_MAX, RUNS, runLengths, OWN, oddWatch, GROW, LATE, LATE_SECS, FINAL, liveKind, OWN_BAR, ownBars, wholeLine, liveHits };
+    return { ODD, GRADES, FAMILY, TEMPLATES, TOV_PF, ODD_FIRST, ODD_READS, readsOf, firstYearOf, NO_TOV_PF, LATE_NAMES, posGroup, matchLine, rateOf, gradeOf, STARTERS, oddNights, note, sentence, shortNote, RUN_MIN, RUN_MAX, RUN_READS, runFirstYear, RUNS, runLengths, OWN, oddWatch, GROW, LATE, LATE_SECS, FINAL, liveKind, OWN_BAR, ownBars, wholeLine, liveHits };
   })();
   var RARE_RULES = (function () {
 /**
@@ -2207,7 +2248,7 @@ function teamStake(t, g) {
     var row = function (t, dim) { return '<div class="alert-back-play"' + (dim ? ' style="opacity:.75"' : "") + ">" + t + "</div>"; };
     var what = String(h.what || "");
     var html = '<div class="alert-back-title">🧩 ' + escH(what.charAt(0).toUpperCase() + what.slice(1)) + "</div>";
-    var from = O.from || "1993-94", n = Number(h.before) || 0;
+    var from = h.from || O.from || "1993-94", n = Number(h.before) || 0;   // v55: the line's own first season
     html += row(n === 0 ? "None before tonight since " + escH(from) : "<strong>" + n.toLocaleString() + "</strong> since " + escH(from) + (h.rate ? " · about " + (h.rate >= 10 ? Math.round(h.rate) : h.rate) + " a season lately" : ""));
     var recent = Array.isArray(h.recent) && h.recent.length ? h.recent : h.last ? [[h.last[0], h.last[1], ""]] : [];
     recent.forEach(function (r) {

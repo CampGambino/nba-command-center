@@ -94,7 +94,12 @@ const fit = (href) => {
   if (h) { if (location.hash === h) n++; else if (location.hash) return -1; else n -= 0.5; }
   return n;
 };
-const BEST = Math.max(-1, ...MENUS.flatMap(([, items]) => items.map(([, h]) => fit(h))));
+// 0.228.0 (the user, 12/3: "when I click active streaks or hot and cold, that text in the dropdown isn't highlighted. it's
+// still odd lines and outlier games"): an entry of the page already open changes only the #part, with no reload, and the
+// menu was marked once. It is marked again on every change of the #part.
+let BEST = -1;
+const refit = () => { BEST = Math.max(-1, ...MENUS.flatMap(([, items]) => items.map(([, h]) => fit(h)))); };
+refit();
 const isHere = (href) => (BEST > -1 ? fit(href) === BEST : pageOf(href) === here);
 
 function draw() {
@@ -120,6 +125,15 @@ function draw() {
   old.classList.add("cc-old");
   document.body.classList.add("cc-on");
   const close = () => bar.querySelectorAll(".cc-menu.open").forEach((m) => { m.classList.remove("open"); m.querySelector("button")?.setAttribute("aria-expanded", "false"); });
+  window.addEventListener("hashchange", () => {
+    refit();
+    bar.querySelectorAll(".cc-menu").forEach((m) => {
+      const gi = +m.dataset.g, items = MENUS[gi][1];
+      m.querySelector("button").classList.toggle("on", gi === 0 ? here === "index.html" : items.some(([, h]) => isHere(h)));
+      m.querySelectorAll('a[role="menuitem"]').forEach((a, i) => a.classList.toggle("here", isHere(items[i][1])));
+    });
+    close();
+  });
   bar.querySelectorAll(".cc-menu > button").forEach((b) => b.addEventListener("click", (e) => {
     e.stopPropagation();
     const m = b.parentElement, was = m.classList.contains("open");

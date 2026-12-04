@@ -233,12 +233,12 @@ function renderGameGrid(all) {
   const teams = Object.keys(D.season).filter((t) => !team || t === team).sort();
   const by = {};
   for (const r of all) ((by[r.team] ??= {})[r.stat] ??= []).push(r);
-  $("gkey").innerHTML = `Each cell: who led that team in the stat most often, as games led of the team's games (his share of his own games in brackets), then the next man. <b class="hi">Green</b>: he leads in it right now, game after game (current run 3+).`;
+  $("gkey").innerHTML = `Each cell: who led that team in the stat most often, as games led of the team's games (hover for his share of his own games), then the next man. <b class="hi">Green</b>: he leads in it right now, game after game (current run 3+).`;
   $("games").innerHTML = `<tr><th>Team</th>${stats.map((k) => `<th>${SHORT[k]}</th>`).join("")}</tr>` + teams.map((t) => `<tr><td><b>${t}</b></td>${stats.map((k) => {
     const rows = (by[t]?.[k] || []).sort((a, b) => b.led - a.led || b.sole - a.sole);
     if (!rows.length) return `<td>–</td>`;
     const [a, b] = rows;
-    return `<td><span class="${a.run >= 3 ? "hi" : ""}" title="${esc(D.names[a.id] || a.id)}: led ${a.led} of his ${a.played} games${a.run ? `; current run ${a.run}` : ""}">${short(a.id)}</span> <span class="tot">${a.led}/${a.teamGames}</span> <span class="mg">(${Math.round((100 * a.led) / a.played)}%)</span>${b ? `<br><span class="mg">${short(b.id)} ${b.led}</span>` : ""}</td>`;
+    return `<td><span class="${a.run >= 3 ? "hi" : ""}" title="${esc(D.names[a.id] || a.id)}: led ${a.led} of his ${a.played} games${a.run ? `; current run ${a.run}` : ""}">${short(a.id)}</span> <span class="tot">${a.led}/${a.teamGames}</span>${b ? `<br><span class="mg">${short(b.id)} ${b.led}</span>` : ""}</td>`;
   }).join("")}</tr>`).join("");
 }
 function renderGames() {

@@ -211,7 +211,7 @@
   <div class="scroll"><table id="sttab"></table></div>
 
   <h2 id="absences">Absences</h2>
-  <div class="key" id="abkey">Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out: the reason as that day's injury report printed it, his team's record with him and without him, where its offense, defense and net rating rank among the 30 teams with him → without him (green: 5+ places better without him; red: 5+ worse), and the teammates whose points, rebounds, assists or minutes moved most with him out, beyond their own game-to-game swings. Hover a teammate for both numbers.</div>
+  <div class="key" id="abkey">Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out: the reason as that day's injury report printed it, his team's record with him and without him, where its offense, defense and net rating rank among the 30 teams with him → without him (green: 5+ places better without him; red: 5+ worse), and the teammates whose points, rebounds, assists or minutes moved most with him out, beyond their own game-to-game swings. Hover a teammate for both numbers. <b>Order</b>: the players whose teams change most without them come first: the gap between the team's net rating without him and with him, weighed by the games on each side, so a big swing over 2 games doesn't outrank a steady one over 20 (2+ games on each side needed; the rest follow, longest absence first).</div>
   <div class="scroll"><table id="abtab"></table></div>
 
   <h2 id="concepts">More trackers</h2>
@@ -285,8 +285,9 @@
       say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[3]).toLowerCase())} straight against ${e(t(r[2]))} with him playing (since ${e(t(r[4]))})` },
     sttab: { lab: "Stands out: the longest", rank: (r) => num(t(r[3])),
       say: (r) => `<b>${e(t(r[1]))}</b> (${e(t(r[2]))}): ${e(t(r[3]))} straight starts since ${e(t(r[4]))}` },
-    abtab: { lab: "Stands out: the most games missed", rank: (r) => num(t(r[3])),
-      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): missed ${e(t(r[3]))}; the team is ${e(t(r[4]))} with him, ${e(t(r[5]))} without` },
+    // 0.228.0: the team that changes most without him (the build's `impact`), not the most games missed
+    abtab: { lab: "Stands out: the team changes most without him", rank: (r) => +(r[0].parentElement.dataset.impact || 0),
+      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): the team is ${e(t(r[4]))} with him, ${e(t(r[5]))} without (he has missed ${e(t(r[3]))})${t(r[9]) ? `; up most: ${e(r[9].firstElementChild ? t(r[9].firstElementChild) : t(r[9]))}` : ""}` },
     cotab: { lab: "Stands out: the least likely by chance", rank: (r) => chance(t(r[6])),
       say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[2]))} ${/all season/.test(t(r[3])) ? `in all ${num(t(r[3]))} of his games this season` : `in ${e(t(r[3]))} straight games`} (${e(t(r[4]))} minutes)` },
   };
@@ -352,7 +353,8 @@ const notable = (s) => s.length * (WEIGHT[s.key] ?? 1);
 const OLABEL = { pts: "pts", reb: "reb", ast: "ast", fg3m: "3PM", stl: "stl", blk: "blk", min: "min" };
 const day = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 
-// Odd lines (0.117): the shape of a line, graded by how often it has happened in ESPN's box scores since 1993-94.
+// Odd lines (0.117): the shape of a line, graded by how often it has happened in the box scores on file (0.228.0: 1973-74 on,
+// each kind of line from its own first season).
 let ograde = "all";
 const GRADE = { rare: "Rare: once a season or less", few: "A few a season", monthly: "About monthly", common: "Common" };
 function renderOdd() {
@@ -521,7 +523,14 @@ function renderForm() {
   const rows = formRows(FD.players, { len, key, dir: fdir, floor, minMinutes }).filter((r) => (hot ? r.z >= k : r.z <= -k)).map((r) => ({ ...r, stake: stake(r.gap, mark.spread, r.minAvg) }));
   if (forder === "stake") rows.sort((a, b) => b.stake - a.stake);
   const so = rows.filter((r) => r.real && r.stake >= 1).sort((a, b) => b.stake - a.stake).slice(0, 5);
-  $("fstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((r) => `<li><b>${esc(r.name)}</b> (${esc(r.team)}): ${r.recentAvg.toFixed(1)} ${word} a game over his last ${len}, ${hot ? "up" : "down"} ${Math.abs(r.gap).toFixed(1)} from his ${r.baseAvg.toFixed(1)} (${r.z > 0 ? "+" : ""}${r.z.toFixed(1)} SD) in ${r.minAvg.toFixed(0)} minutes a game</li>`).join("")}</ul></div>` : "";
+  // 0.228.0 (the user, 12/3, of Barnes "+11.0 from his 23.8 (+1.0 SD)" under Harden's "+10.4 from his 16.4 (+1.6 SD)": "is barnes
+  // penalized in standard deviation because his baseline is higher than harden's?... maybe also compared to the league average or
+  // some sore of baseline?"). The SD is each man's own game-to-game spread before the stretch (Barnes's 10.7 points, Harden's 6.4),
+  // so the same jump reads smaller for the man whose games swing more. The box is ordered by league spreads and now prints that
+  // number, his own SD beside it, and where the stretch's level would stand among the regulars' season averages.
+  const regAvgs = Object.values(FD.players).map((p) => ({ v: p.g.reduce((a, r) => a + statOf(r, key), 0) / p.g.length, m: p.g.reduce((a, r) => a + statOf(r, "min"), 0) / p.g.length })).filter((x) => x.m >= 20).map((x) => x.v);
+  const o2 = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"), lvl = (v) => o2(regAvgs.filter((x) => x > v).length + 1);
+  $("fstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((r) => `<li><b>${esc(r.name)}</b> (${esc(r.team)}): ${r.recentAvg.toFixed(1)} ${word} a game over his last ${len}, ${hot ? "up" : "down"} ${Math.abs(r.gap).toFixed(1)} from his ${r.baseAvg.toFixed(1)} in ${r.minAvg.toFixed(0)} minutes a game${regAvgs.length >= 30 ? `: a level that would rank ${lvl(r.recentAvg)} among the ${regAvgs.length} regulars' season averages (his normal: ${lvl(r.baseAvg)})` : ""} <span class="small" style="color:var(--muted)">(${mark.spread > 0 ? `${(Math.abs(r.gap) / mark.spread).toFixed(1)} league spreads; ` : ""}${r.z > 0 ? "+" : ""}${r.z.toFixed(1)} of his own game-to-game SD)</span></li>`).join("")}</ul></div>` : "";
   const lgRow = mark.n ? `<tr class="lg"><td><b>League</b></td><td>${mark.n} regulars</td><td class="num"></td><td class="num">${mark.mean.toFixed(1)}</td><td class="num" title="the spread of regulars' averages">±${mark.spread.toFixed(1)}</td><td class="num"></td><td class="team">regulars: 20+ minutes a game</td><td class="num"></td><td class="num">${mark.minMean.toFixed(0)}</td><td class="num">${mark.mean.toFixed(1)}</td><td></td><td class="num"></td></tr>` : "";
   $("fkey").innerHTML = `His last ${len} games played against his <b>normal</b> (his games before them, 5+ needed), in standard deviations of that normal. ${forder === "stake" ? "Ordered by what matters most: the gap in league spreads (the League line's ±) times his share of a game, so a starter's swing outranks a bench man's of the same SD. " : "Ordered by standard deviations of his own normal. "} <b>Real</b>: the middle game of the stretch is also ${hot ? "above" : "below"} normal, so one big night can't carry it; rows that fail it are dimmed. ${floor ? `Floor: ${hot ? "the stretch" : "his normal"} at ${floor}+. ` : ""}${minMinutes ? `Every game of the stretch ${minMinutes}+ minutes. ` : ""}P / R / A: whether points, rebounds and assists all moved the same way. ${hot ? "Hot" : "Cold"} stretches in points also go on the Watch List when he plays that night (1.0+ SD, real, 15+ points, 20+ minutes).`;
   $("ftab").innerHTML = `<tr><th>Player</th><th>Team</th><th class="num">Last ${len}</th><th class="num">Normal</th><th class="num">Gap</th><th class="num">SD</th><th>The games</th><th class="num">${hot ? "Above" : "Below"}</th><th class="num">Min</th><th class="num">Season</th><th>P / R / A</th><th class="num">Latest</th></tr>` + lgRow +
@@ -583,7 +592,7 @@ fetch("data/vsruns.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : 
   // 0.202.0 (the user, 11/30: "why not display each number? and we don't need anything less than 10"): every length from 10
   // to the longest run on file
   const longest = Math.max(10, ...d.rows.map((r) => r.n));
-  $("vmin").innerHTML = Array.from({ length: longest - 9 }, (_, i) => i + 10).map((n) => `<option value="${n}"${n === 10 ? " selected" : ""}>${n}+ straight</option>`).join("");
+  $("vmin").innerHTML = Array.from({ length: Math.max(1, Math.min(longest, 15) - 9) }, (_, i) => i + 10).map((n) => `<option value="${n}"${n === 10 ? " selected" : ""}>${n}+ straight</option>`).join("");
   $("vteam").innerHTML += [...new Set(d.rows.map((r) => r.team).filter(Boolean))].sort().map((t) => `<option>${t}</option>`).join("");
   $("vopp").innerHTML += [...new Set(d.rows.map((r) => r.opp))].sort().map((t) => `<option>${t}</option>`).join("");
   for (const id of ["vmin", "vteam", "vopp"]) $(id).onchange = renderVs;
@@ -609,7 +618,7 @@ function renderSplits() {
   const nums = (l) => {
     const pc = (m, a) => (a ? (100 * m) / a : null), W = l.window, B = l.before, N = l.nums, S = l.sides;
     if (W && B) return { a: `last ${l.n}`, b: `before (${B.now} + ${B.lastSeason} last season)`, ap: W.pts / W.g, bp: B.pts / B.g, afg: pc(W.fgm, W.fga), bfg: pc(B.fgm, B.fga), a3: W.fg3a ? `${W.fg3m}-${W.fg3a}` : "", b3: pc(B.fg3m, B.fg3a), afgx: `${W.fgm}-${W.fga}` };
-    if (N) return { a: `last ${l.n}`, b: `before (${N.before}${N.lastSeason ? ` + ${N.lastSeason} last season` : ""})`, ap: N.pf, bp: N.bPf, am: N.mg, bm: N.bMg };
+    if (N) return { a: `last ${l.n}`, b: `before (${N.before}${N.lastSeason ? ` + ${N.lastSeason} last season` : ""})`, ap: N.pf, bp: N.bPf, am: N.mg, bm: N.bMg, pa: N.pa, byPts: N.byPts !== false };
     if (S && S[0].w != null) return { a: S[0].label, b: S[1].label, am: S[0].m, bm: S[1].m, arec: `${S[0].w}-${S[0].l}`, brec: `${S[1].w}-${S[1].l}` };
     if (S) return { a: `${S[0].label} (${S[0].g})`, b: `${S[1].label} (${S[1].g})`, ap: S[0].pts, bp: S[1].pts, afg: pc(S[0].fgm, S[0].fga), bfg: pc(S[1].fgm, S[1].fga) };
     return null;
@@ -619,7 +628,7 @@ function renderSplits() {
   const odds = (l) => `1 in ${Math.max(2, Math.round(1 / l.chance)).toLocaleString()}`;
   const pick = (on.size ? rows.filter((l) => on.has(l.team)) : rows).slice().sort((a, b) => a.chance - b.chance).slice(0, 5);
   $("spstand").innerHTML = pick.length ? `<div class="stand"><b class="lab">Stands out${on.size ? " tonight" : ""}: the rarest</b><ul>${pick.map((l) => { const x = nums(l) || {};
-    return `<li><b>${esc(l.player || l.team)}</b> ${SP_NAME[what(l)] || esc(what(l))}, ${esc(x.a || "")}: ${x.ap != null ? `${f1(x.ap)} pts (${f1(x.bp)} ${esc((x.b || "").split(" (")[0])})` : x.am != null ? `${sg1(x.am)} a game (${sg1(x.bm)} ${esc((x.b || "").split(" (")[0])})` : ""}${x.afg != null && x.bfg != null ? `, ${f1(x.afg)}% FG (${f1(x.bfg)}%)` : ""}${x.a3 ? `, ${x.a3} 3PT` : ""} · ${odds(l)}</li>`; }).join("")}</ul></div>` : "";
+    return `<li><b>${esc(l.player || l.team)}</b> ${SP_NAME[what(l)] || esc(what(l))}, ${esc(x.a || "")}: ${x.ap != null && x.byPts !== false ? `${f1(x.ap)} pts (${f1(x.bp)} ${esc((x.b || "").split(" (")[0])})` : x.am != null ? `${sg1(x.am)} a game${x.ap != null && x.pa != null ? `, ${f1(x.ap)}-${f1(x.pa)}` : ""} (${sg1(x.bm)} ${esc((x.b || "").split(" (")[0])})` : ""}${x.afg != null && x.bfg != null ? `, ${f1(x.afg)}% FG (${f1(x.bfg)}%)` : ""}${x.a3 ? `, ${x.a3} 3PT` : ""} · ${odds(l)}</li>`; }).join("")}</ul></div>` : "";
   $("sptab").innerHTML = `<tr><th>Who</th><th>Team</th><th>Split</th><th></th><th class="gl">Now / this side</th><th class="num">PTS</th><th class="num">FG%</th><th class="num">3PT</th><th class="num">Margin</th><th class="gl">Before / other side</th><th class="num">PTS</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">Margin</th><th class="num gl">PTS ±</th><th class="num">FG ±</th><th class="num">Chance</th></tr>` +
     (rows.map((l) => { const x = nums(l) || {};
       return `<tr title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b>${on.has(l.team) ? ` <span class="small" title="plays tonight">🏀</span>` : ""}</td><td>${esc(l.team)}</td><td>${SP_NAME[what(l)] || esc(what(l))}</td><td><b>${l.dir === "down" ? "▼" : l.dir === "up" ? "▲" : ""}</b></td>`
@@ -694,7 +703,7 @@ fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
   const W = { pts: "pts", reb: "reb", ast: "ast", min: "min" };
   const mates = (l, cls) => (l || []).map((m) => `<span class="${cls}" title="${m.without} without him (${m.g[0]} g), ${m.with} with him (${m.g[1]} g)">${esc(d.names?.[m.id] || m.name || m.id)} ${m.d > 0 ? "+" : "−"}${Math.abs(m.d).toFixed(1)} ${W[m.k]}</span>`).join("<br>");
   $("abtab").innerHTML = `<tr><th>Player</th><th>Team</th><th>Status</th><th class="num">Missed</th><th class="gl">Team with him</th><th>Without him</th><th class="num gl" title="offensive rating rank among the 30 teams: with him → without">Off. rank</th><th class="num" title="defensive rating rank">Def. rank</th><th class="num" title="net rating rank">Net rank</th><th class="gl">Better without him</th><th>Worse without him</th></tr>`
-    + L.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.team)}</td>`
+    + L.map((x) => `<tr data-impact="${x.impact ?? 0}"><td><b>${esc(x.name)}</b></td><td>${esc(x.team)}</td>`
       + `<td>${x.current ? `Out ${x.current.n} straight since ${md(x.current.from)}<div class="small">${esc(x.current.reason)}</div>` : x.back ? `Back ${md(x.back.on)} after ${x.back.n}<div class="small">${x.back.team?.g ? `${x.back.team.w}-${x.back.team.l} since` : ""}</div>` : ""}</td>`
       + `<td class="num">${x.missed} of ${x.teamGames}</td><td class="gl">${side(x.with)}</td><td>${side(x.without)}</td>${rk(x.with, x.without, "off").replace('class="num"', 'class="num gl"')}${rk(x.with, x.without, "def")}${rk(x.with, x.without, "net")}`
       + `<td class="gl small">${mates(x.mates?.up, "hi")}</td><td class="small">${mates(x.mates?.down, "lo")}</td></tr>`).join("");
@@ -760,7 +769,7 @@ fetch("data/trends.json", { cache: "no-store" }).then((r) => r.json()).then((d) 
     const od = Object.keys(d.odd.nights).sort().reverse();
     $("odate").innerHTML = od.map((x) => `<option value="${x}">${day(x)} · ${d.odd.nights[x].length} odd line${d.odd.nights[x].length === 1 ? "" : "s"}</option>`).join("");
     $("oddteam").innerHTML += teams.map((t) => `<option>${t}</option>`).join("");
-    $("oddkey").innerHTML = `A line is listed for its <b>shape</b>, not its size: all the points from one source, shots without a make, one column and nothing else, a number out of role for his position or his own average, a lot in a few minutes, or a coincidence. Each is counted with the same rule in the box scores of ${(d.odd.games || 0).toLocaleString()} regular-season games from ${d.odd.from} to ${d.odd.through}, plus this season. "On file" matters. Every regular-season game since 1993-94 is counted (checked against NBA.com's season game lists). Where ESPN has no usable box score (the Bulls' and Pelicans' games of 2012-13 to 2017-18, about 130 others whose box doesn't add up to the score, and 28 it doesn't list), NBA.com's own box score is used, every column included. The grade is how often the line has happened per season over the last five seasons. Positions are ESPN's label for the player; "averages" is his other games this season (10 or more).`;
+    $("oddkey").innerHTML = `A line is listed for its <b>shape</b>, not its size: all the points from one source, shots without a make, one column and nothing else, a number out of role for his position or his own average, a lot in a few minutes, or a coincidence. Each is counted with the same rule in the box scores of ${(d.odd.games || 0).toLocaleString()} regular-season games from ${d.odd.from} to ${d.odd.through}, plus this season. "On file" matters, and each line says the season it counts from: the first one every game on file has what the line reads. Points, shots, free throws, rebounds and assists: 1973-74. Minutes and a player's average: 1976-77. Threes: 1979-80. Steals, blocks, offensive rebounds and three-point attempts: 1983-84. Turnovers, positions, starters and a box-score entry in 0 minutes: 1993-94. Before 1993-94 the games are NBA.com's game logs. From 1993-94 every regular-season game is counted from ESPN's box scores (checked against NBA.com's season game lists). Where ESPN has no usable box score (the Bulls' and Pelicans' games of 2012-13 to 2017-18, about 130 others whose box doesn't add up to the score, and 28 it doesn't list), NBA.com's own box score is used, every column included. The grade is how often the line has happened per season over the last five seasons. Positions are ESPN's label for the player; "averages" is his other games this season (10 or more).`;
   }
   for (const id of ["odate", "oddteam"]) $(id).onchange = () => { renderOdd(); renderOddWatch(); };
   if (d.odd && d.odd.tonight) $("oddwatchkey").innerHTML = `First, players on tonight's teams who are <b>one game short</b>: in a run of bad nights (counted over his games of ${d.odd.tonight.runMin || 20}+ minutes this season), or coming off an odd line that would be a repeat. The grade is how often the next step has happened per season over the last five seasons. Below it, habits: a line he has produced at least twice since ${d.odd.tonight.since || "last season"}, with the league's count over the same games. Injuries are not checked here: a player listed out can appear.`;

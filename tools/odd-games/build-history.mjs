@@ -3,7 +3,25 @@
 //   node tools/odd-games/build-history.mjs [--dir /home/claude/work/full] [--out src/data/odd-lines-history.json] [--through 2025]
 // Only games where the players' points add up to the team's score. Season = the year it started.
 import fs from "node:fs"; import path from "node:path";
-import { TEMPLATES, RUNS, RUN_MAX, STARTERS, NO_TOV_PF, TOV_PF, matchLine, runLengths, posGroup, ODD } from "../../src/situations/oddlines.js";
+import { TEMPLATES, RUNS, RUN_MAX, STARTERS, NO_TOV_PF, TOV_PF, matchLine, runLengths, posGroup, ODD, readsOf, firstYearOf, RUN_READS, runFirstYear } from "../../src/situations/oddlines.js";
+// 0.228.0 (the user, 12/3: "we have data back to the 70s. why is this checking only until 1993-94. find where else that is the
+// case and rectify"): the archive's 1973-74 to 1992-93 games (f-old-*.json, NBA.com's game logs) are counted too, each level
+// from the first season every game has what it reads (oddlines.js ODD_READS, ODD_FIRST), written to each level as `from` and
+// `seasons`. A line of an older game is left out of a level by itself when it lacks a column the level reads (its team's
+// `known` flags; more makes than attempts; no minutes).
+const ALLK = TEMPLATES.flatMap((t) => t.levels.map((lv) => `${t.id}.${lv.k}`)), NONE = new Set(), skipCache = new Map();
+function skipOf(season, miss) {
+  if (season >= 1993 && !miss.length) return NONE;
+  const ck = `${season}|${miss.join(",")}`; let s = skipCache.get(ck);
+  if (!s) {
+    s = new Set(); const m = new Set(miss);
+    for (const k of ALLK) if (season < firstYearOf(k) || (readsOf(k) || []).some((r) => m.has(r))) s.add(k);
+    for (const r of RUNS) if (season < runFirstYear(r.id) || (RUN_READS[r.id] || []).some((x) => m.has(x))) s.add(`run.${r.id}`);
+    skipCache.set(ck, s);
+  }
+  return s;
+}
+let olderGames = 0, olderLines = 0;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const DIR = arg("--dir", "/home/claude/work/full"), OUT = arg("--out", "src/data/odd-lines-history.json"), THROUGH = +arg("--through", "2025");
 const POUT = arg("--players", OUT.replace(/history\.json$/, "players.json")), WINDOW = +arg("--window", "3");   // each player's counts over the last WINDOW seasons
@@ -24,16 +42,22 @@ for (const f of fs.readdirSync(DIR)) {
   if (!g.t.every((t) => t.s != null && t.p.reduce((a, p) => a + (p[5] || 0), 0) === t.s)) { bad++; continue; }
   seen.add(key);   // 0.149.0: only a game that counts claims its date and teams (an empty copy read first used to shut out the real one)
   games++;
-  if (g.src) { nb.games++; for (const t of g.t) for (const p of t.p) { nb.lines++; if (String(p[0]).startsWith("nba:")) nb.unnamed++; } }   // 0.149.0
+  const old = f.startsWith("f-old-");   // 0.228.0: one of NBA.com's 1973-74 to 1992-93 game logs
+  if (g.src && !old) { nb.games++; for (const t of g.t) for (const p of t.p) { nb.lines++; if (String(p[0]).startsWith("nba:")) nb.unnamed++; } }   // 0.149.0
   const season = seasonOf(g.d);
   g.t.forEach((t, i) => {
-    const known = t.p.filter((p) => p[3]).length === STARTERS; if (!known) noStarters++;   // ESPN lists no starters for some old games
+    const known = t.p.filter((p) => p[3]).length === STARTERS; if (!known && !old) noStarters++;   // ESPN lists no starters for some old games
+    const teamMiss = old ? ["reb", "ast", "stl", "blk", "oreb", "tov"].filter((k) => t.known?.[k] !== true) : null;   // an older game: what its log lacks
+    if (teamMiss && i === 0) olderGames++;
     for (const p of t.p) {
       const l = {}; K.forEach((k, j) => { l[k] = p[3 + j] || 0; }); if (!known) l.starter = null;
       if (!(l.min > 0) && !(l.pts + l.reb + l.ast + l.stl + l.blk + l.tov + l.pf + l.fga + l.fta > 0)) continue;
+      const miss = teamMiss ? [...teamMiss] : [];
+      if (teamMiss) { olderLines++; if (l.fgm > l.fga) miss.push("fga"); if (l.fg3m > l.fg3a) miss.push("fg3a"); if (!(l.min > 0)) miss.push("min"); if (p[19] == null) miss.push("pf"); }
+      const skip = skipOf(season, miss.sort());
       const pk = `${p[0]}|${season}`;
       if (l.min > 0) { const s = sum.get(pk) || { n: 0, pts: 0, reb: 0, ast: 0 }; s.n++; s.pts += l.pts; s.reb += l.reb; s.ast += l.ast; sum.set(pk, s); }
-      lines.push({ l, pk, pid: String(p[0]), name: p[1] || String(p[0]), pos: posGroup(p[2]), d: g.d, season, team: t.t, opp: g.t[1 - i].t });
+      lines.push({ l, pk, pid: String(p[0]), name: p[1] || String(p[0]), pos: posGroup(p[2]), d: g.d, season, team: t.t, opp: g.t[1 - i].t, skip });
     }
   });
 }
@@ -106,7 +130,7 @@ if (fs.existsSync(FILL_DIR)) {
 }
 lines.sort((a, b) => a.d.localeCompare(b.d));
 const seasons = [...new Set(lines.map((x) => x.season))].sort(), from = seasons[0], last5 = THROUGH - ODD.recent + 1;
-const ERAS = [[1993, 1999], [2000, 2006], [2007, 2013], [2014, 2020], [2021, THROUGH]];
+const ERAS = [...(from < 1993 ? [[1973, 1979], [1980, 1986], [1987, 1992]] : []), [1993, 1999], [2000, 2006], [2007, 2013], [2014, 2020], [2021, THROUGH]];
 const T = {};
 for (const t of TEMPLATES) for (const lv of t.levels) T[`${t.id}.${lv.k}`] = { what: lv.what, f: t.f, n: 0, l5: 0, era: ERAS.map(() => 0), last: [] };
 const bySeason = new Map();   // pid|season -> his lines in date order, each with its context
@@ -118,7 +142,7 @@ for (const x of lines) {
   const s = sum.get(x.pk), mine = x.l.min > 0 ? 1 : 0, n = (s?.n || 0) - mine;
   const avg = n >= ODD.games ? { pts: (s.pts - mine * x.l.pts) / n, reb: (s.reb - mine * x.l.reb) / n, ast: (s.ast - mine * x.l.ast) / n } : null;
   x.x = { pos: x.pos, avg }; if (!bySeason.has(x.pk)) bySeason.set(x.pk, []); bySeason.get(x.pk).push(x);
-  for (const h of matchLine(x.l, { pos: x.pos, avg })) { if (x.fill && NO_TOV_PF.includes(h.id)) continue; count(h, x); if (x.filled) { T[h.key].filled = (T[h.key].filled || 0) + 1; if (process.env.SHOW_FILLED) console.error(h.key, "|", x.name, x.d, x.team, "|", h.say); } }   // `last` is newest first
+  for (const h of matchLine(x.l, { pos: x.pos, avg })) { if (x.skip && x.skip.has(h.key)) continue; if (x.fill && NO_TOV_PF.includes(h.id)) continue; count(h, x); if (x.filled) { T[h.key].filled = (T[h.key].filled || 0) + 1; if (process.env.SHOW_FILLED) console.error(h.key, "|", x.name, x.d, x.team, "|", h.say); } }   // `last` is newest first
 }
 // Runs and repeats (0.118.0): how often a run reached each length, with the function the site runs on this season.
 const reach = () => Object.fromEntries(Array.from({ length: RUN_MAX - 1 }, (_, i) => [i + 2, { n: 0, l5: 0, last: null }]));
@@ -128,7 +152,7 @@ for (const gs of [...bySeason.values()].sort((a, b) => a[0].d.localeCompare(b[0]
   const R = runLengths(gs), season = gs[0].season, name = gs[0].name;
   // the date of each game that extended a run: walk the season again beside the lengths
   const mark = (table, lens, dates) => lens.forEach((len, i) => { if (len < 2 || len > RUN_MAX) return; const e = table[len]; e.n++; if (season >= last5) e.l5++; if (!e.last || dates[i] >= e.last[1]) e.last = [name, dates[i]]; });
-  for (const r of RUNS) if (R.runs[r.id]) mark(runsT[r.id], R.runs[r.id], gs.filter((g) => g.l.min >= 20 && r.test(g.l, g.x)).map((g) => g.d));
+  for (const r of RUNS) if (R.runs[r.id]) mark(runsT[r.id], R.runs[r.id], gs.filter((g) => g.l.min >= 20 && r.test(g.l, g.x) && !(g.skip && g.skip.has(`run.${r.id}`))).map((g) => g.d));
   const playedGs = gs.filter((g) => g.l.min > 0), hitDates = {};
   gs.forEach((g, i) => { for (const k of R.hits[i]) (hitDates[k] ??= []).push(g.d); });
   for (const [k, lens] of Object.entries(R.again)) mark((againT[k] ??= reach()), lens, hitDates[k]);
@@ -140,8 +164,12 @@ for (const gs of [...bySeason.values()].sort((a, b) => a[0].d.localeCompare(b[0]
 for (const k of Object.keys(againT)) { for (const n of Object.keys(againT[k])) if (!againT[k][n].n) delete againT[k][n]; if (!Object.keys(againT[k]).length) delete againT[k]; }
 for (const id of Object.keys(P)) if (!Object.keys(P[id].k).length) delete P[id];
 const tag = (y) => `${y}-${String(y + 1).slice(2)}`;
+// 0.228.0: each level's own first season, and how many seasons it is counted over
+for (const k of Object.keys(T)) { const y = Math.max(firstYearOf(k), from); T[k].from = tag(y); T[k].seasons = seasons.filter((s) => s >= y).length; }
+const runsFrom = Object.fromEntries(RUNS.map((r) => [r.id, tag(Math.max(runFirstYear(r.id), from))]));
 const out = { v: 1, from: tag(from), through: tag(THROUGH), seasons: seasons.length, recent: ODD.recent, eras: ERAS.map(([a, b]) => `${tag(a)} to ${tag(b)}`), eraSeasons: ERAS.map(([a, b]) => seasons.filter((y) => y >= a && y <= b).length),
   games, lines: lines.filter((x) => !x.filled).length, left: { noPlayerNumbers: zeroed, other: bad, note: "0.149.0: these are ESPN's empty or duplicate copies of games counted under another id; every regular-season game from 1993-94 to 2025-26 is counted (NBA.com's season game lists) except BOS-IND 4/16/13, which was cancelled" }, noStarters,
+  older: olderGames ? { games: olderGames, lines: olderLines, source: "NBA.com's game logs, 1973-74 to 1992-93 (f-old-*.json, tools/older-archive.mjs): no positions, starters or seconds; each level counts from the season in its `from`" } : undefined, runsFrom,
   fill: fill.games ? { ...fill, source: "pbpstats (tools/outside/pbpstats): the Bulls' and Pelicans' games ESPN has no player numbers for; no turnovers or fouls", notCounted: TOV_PF, left: zeroed - fill.games + bad, checked: "five Basketball Reference box scores (tools/outside/bref-screens/box-2026-11-19.json): 102 players, every column the same" }
     : { source: "NBA.com's own box scores (tools/outside/nbacom, written into the archive by tools/odd-games/patch-nbacom.mjs): every game ESPN has without player numbers, whose box doesn't add up to the score, or doesn't list; every column, turnovers and fouls included", games: nb.games, lines: nb.lines, unnamed: nb.unnamed, notCounted: [],
         checked: "pbpstats for 972 of them (20,113 of 20,117 player lines the same) and the user's five Basketball Reference box scores; every ESPN team total against NBA.com's, turnovers aside (team turnovers), 99.9% the same" },

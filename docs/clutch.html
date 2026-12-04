@@ -186,7 +186,7 @@ function marks(all) {
 const oddities = () => (Array.isArray(P.odd) ? P.odd : []).map((o) => ({ ch: o.chance, text: `<b>${esc(o.name)}</b> (${esc(o.team)}): ${esc(o.short)}` }));
 function standouts(all) {
   const names = { pts: "points", pm: "+/-", fg3: "threes (made-tried)", ft: "free throws (made-tried)", ast: "assists", stl: "steals", blk: "blocks", reb: "rebounds" };
-  const odd = oddities(all).slice(0, 7), out = [];
+  const odd = oddities(all).slice(0, 6), out = [];
   for (const [k, w] of Object.entries(names)) {
     const c = PCOLS.find((x) => x[0] === k);
     const L = all.filter((p) => p.gp >= 2).sort((a, b) => c[2](b) - c[2](a));
@@ -194,10 +194,12 @@ function standouts(all) {
     const a = c[2](L[0]), b = c[2](L[1]);
     if (a > 0 && (a >= b * 1.4 || a - b >= (k === "pm" ? 10 : k === "pts" ? 8 : 3))) out.push({ gap: a / Math.max(1, b), text: `<b>${esc(L[0].name)}</b> (${esc(L[0].team)}) leads in ${mode === "clutch" ? "clutch" : mode === "l2m" ? "final-two-minutes" : "4th-quarter"} ${w}: ${c[3](L[0])}, next ${c[3](L[1])} (${esc(L[1].name)})` });
   }
-  if (!odd.length) {   // the final-two-minutes file has no season lines to set a player against: the coldest and the worst +/-
-    const cold = all.filter((p) => p.fga >= 12).sort((a, b) => a.fgm / a.fga - b.fgm / b.fga)[0];
+  {   // 0.228.0: said every time (they showed only when no oddity did, so Trae Young's 2-15 went when one line came in);
+    // a player an oddity already names is not said twice
+    const inOdd = new Set((Array.isArray(P.odd) ? P.odd : []).slice(0, 6).map((o) => o.name));
+    const coldP = all.filter((p) => raw(p).fga >= 12 && !inOdd.has(p.name)).sort((a, b) => a.fgm / a.fga - b.fgm / b.fga)[0], cold = coldP && raw(coldP);
     if (cold && cold.fgm / cold.fga < 0.32) out.push({ gap: 1.5, text: `<b>${esc(cold.name)}</b> (${esc(cold.team)}) is ${cold.fgm}-${cold.fga} from the field in ${mode === "l2m" ? "the final two minutes" : "these minutes"} (${p1(cold.fgm / cold.fga)}%)` });
-    const worst = all.filter((p) => p.gp >= 2).sort((a, b) => a.pm - b.pm)[0];
+    const worst = all.filter((p) => p.gp >= 2 && !inOdd.has(p.name)).sort((a, b) => a.pm - b.pm)[0];
     if (worst && worst.pm <= -15) out.push({ gap: 1.4, text: `<b>${esc(worst.name)}</b> (${esc(worst.team)}) has the worst ${mode === "l2m" ? "final-two-minutes" : ""} +/-: ${sg(worst.pm)}` });
   }
   return [...odd, ...out.sort((a, b) => b.gap - a.gap).slice(0, Math.max(3, 10 - odd.length))];

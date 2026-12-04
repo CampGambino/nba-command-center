@@ -10,7 +10,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), D = 
 const gz = (f) => JSON.parse(zlib.gunzipSync(fs.readFileSync(D(f)))), js = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const args = process.argv.slice(2), file = args.find((a) => a.endsWith(".json")) || D("team-game-records-2026-27.json"), want = args.filter((a) => /^[A-Z]{3}$/.test(a));
 const official = js(D("nba-team-seasons-2026-27.json")).teams;
-const deep = deepSeqs({ older: gz("nba-results-older.json.gz"), guide: gz("guide-games-2026-27.json.gz"), official });
+const deep = deepSeqs({ older: gz("nba-results-older.json.gz"), guide: gz("guide-games-2026-27.json.gz"), official, nba: gz("nba-results-1973-93.json.gz") });
 const dir = path.join(root, "history", "results");
 const rows = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^\d{4}-/.test(f)).flatMap((f) => { const j = js(path.join(dir, f)); return j.games || j; }) : [];
 const T = teamGameRecords({ deep, history: js(D("nba-results-history.json")), rows });      // counted only: no printed marks passed in
