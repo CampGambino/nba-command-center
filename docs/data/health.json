@@ -1,1 +1,1 @@
-{"at":"2026-12-04T16:31:26.001Z","today":"2026-12-04","steps":[{"step":"tonight","ok":true,"sec":62},{"step":"situations","ok":true,"sec":81},{"step":"flow","ok":true,"sec":1},{"step":"fetch-rotations","ok":true,"sec":49},{"step":"lineups","ok":true,"sec":1}]}
+{"at":"2026-12-04T17:57:23.991Z","today":"2026-12-04","steps":[{"step":"tonight","ok":true,"sec":60},{"step":"situations","ok":true,"sec":60},{"step":"flow","ok":true,"sec":1},{"step":"fetch-rotations","ok":true,"sec":49},{"step":"lineups","ok":true,"sec":0}]}
