@@ -28,7 +28,7 @@ const DIR = arg("--dir"), OUT = arg("--out", "/tmp/backtest.json"), FROM = arg("
 const COLS = ["min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf"];
 const CI = Object.fromEntries(COLS.map((c, i) => [c, i + 4]));
 const STATS = ["pts", "reb", "ast", "fg3m", "stl", "blk", "tov", "ftm", "fgm", "oreb", "dreb"];
-const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
 
 // ---------- load ----------
 const t0 = Date.now();

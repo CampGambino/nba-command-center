@@ -11,7 +11,7 @@ for (const f of fs.readdirSync(DIR)) {
   // only games whose players' points add up to the team's score
   if (!g.t.every((t) => t.s != null && t.p.reduce((a, p) => a + (p[5] || 0), 0) === t.s)) { bad++; continue; }
   games++;
-  const y = +g.d.slice(0, 4), m = +g.d.slice(5, 7), season = m >= 8 ? y : y - 1;
+  const y = +g.d.slice(0, 4), m = +g.d.slice(5, 7), season = m >= 8 && !(g.d >= "2020-07-01" && g.d <= "2020-10-31") ? y : y - 1;
   g.t.forEach((t, i) => { const o = g.t[1 - i]; for (const p of t.p) { if (!(p[4] > 0) && !p[5] && !p[18]) continue; rows++; out.write([id, g.d, season, t.t, o.t, t.home, t.s, o.s, p[0], JSON.stringify(p[1] || ""), p[2] || "", ...p.slice(3).map((v) => (v == null ? "" : v))].join(",") + "\n"); } });
 }
 out.end(); console.log({ games, zeroed, bad, rows });

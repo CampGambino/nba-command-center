@@ -18,7 +18,7 @@ import path from "node:path";
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const LOGS = arg("--logs", "/home/claude/work/older"), DIR = arg("--dir", "/home/claude/work/full");
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, "");
-const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 ? y : y - 1; };
+const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
 const DEBUT = JSON.parse(fs.readFileSync("src/data/birthdates.json", "utf8")).debut || {};
 
 // NBA.com: who played 1976-77 to 1992-93, and each one's career years and position

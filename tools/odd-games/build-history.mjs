@@ -26,7 +26,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const DIR = arg("--dir", "/home/claude/work/full"), OUT = arg("--out", "src/data/odd-lines-history.json"), THROUGH = +arg("--through", "2025");
 const POUT = arg("--players", OUT.replace(/history\.json$/, "players.json")), WINDOW = +arg("--window", "3");   // each player's counts over the last WINDOW seasons
 const CUP = new Set(["2023-12-09", "2024-12-17", "2025-12-16"]);
-const seasonOf = (d) => (+d.slice(5, 7) >= 8 ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
+const seasonOf = (d) => (+d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
 const K = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf"]; // p[3..19]
 const nb = { games: 0, lines: 0, unnamed: 0 };   // games in the archive written from NBA.com's box score (patch-nbacom.mjs)
 const EXHIBITION = new Set(["EAST", "WEST", "USA", "WORLD", "LEB", "GIA", "DUR", "STE", "KEN", "CAN", "CHK", "SHQ", "STARS", "STRIPES", "VANCOUVER", "undefined"]);

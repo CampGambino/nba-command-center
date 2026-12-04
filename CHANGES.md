@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.240.0 (2026-12-04): the 2020 bubble counts with 2019-20 in every history tool
+
+The user, 12/4: **"the 2020 bubble season should be included in the tools."** 0.209.0 had fixed the site's own season rules; fifteen tools still put any game from August on in the next season, so the bubble's seeding games (7/30-8/14/20) were "2020-21". Fixed in tools/build-feat-runs.mjs, onfile-history.mjs, outlier-tails.mjs, fetch-box-history.mjs, backtest/run.mjs, odd-games/build-history.mjs, patch-nbacom.mjs, mk-lines.mjs, late/eval-late.mjs, backfill-matchups.js, check-league-book-vs-guides.mjs, and (for uniformity; they read only 1973-93) feat-runs-older.mjs, older-ids.mjs, fetch-older-playoffs.mjs, fetch-older-results.mjs. A test now reads every tool's date-to-season rule.
+
+**Tables rebuilt** (the archive's 57,726 games):
+- `src/data/player-feat-runs-2026-27.json.gz`: the tool was run twice on the same inputs, old rule and new, and only the difference was applied to the committed table (its original ESPN fetch can't be repeated cheaply): 23 runs replaced by 27. Examples: Damian Lillard's bubble runs (three 40-point games, two 50s, 8/11-8/13/20) are 2019-20 now; a run of JJ Redick's 5-three games no longer joins the bubble to 12/23/20; Giannis' 30-point run going into the bubble is 3 (it was split 2 and 2). 13,434 → 13,438 runs.
+- `src/data/odd-lines-history.json`: lines set against a player's own season average moved by one to three (a 3x-his-average rebounding night 876 → 877, a 25-point drop below his average 149 → 151, a 3x-his-average scoring night 1,727 → 1,730); three run tables by one to eight.
+- `src/data/onfile-history-2025-26.json`: combination reach counts moved by one to three (25/5/5 three straight 675 → 676; 20/5/5 three straight 1,589 → 1,592).
+- Not rebuilt: outlier-tails (built from 2022-23), backtest, odd-games studies (not tables on the site).
+
+**Self-audit.** Suite with the notes PDFs 1,570, 0 failed; the new check fails on the old tables (checked). The old-vs-new feat-runs difference has no row outside July-December 2020; each removed row was in the committed table and no added row was already there.
+
 ## 0.239.0 (2026-12-04): the user's answers on the open-items page
 
 The user, 12/4, 5:54 PM, answering the open-items page (https://claude.ai/artifact/6Bb1hDHfr9FLQ2yUnfiyCN):

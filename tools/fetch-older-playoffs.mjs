@@ -22,7 +22,7 @@ const BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
 const FROM = 1994, TO = 2016; // ESPN season = the year it ends
 const get = async (url) => { for (let k = 0; k < 3; k++) { try { const r = await fetch(url, { signal: AbortSignal.timeout(25000) }); if (r.ok) return await r.json(); } catch { /* retry */ } await new Promise((r) => setTimeout(r, 500)); } return null; };
 const etDate = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
-const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 ? `${y}-${String((y + 1) % 100).padStart(2, "0")}` : `${y - 1}-${String(y % 100).padStart(2, "0")}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? `${y}-${String((y + 1) % 100).padStart(2, "0")}` : `${y - 1}-${String(y % 100).padStart(2, "0")}`; };
 
 const tj = await get(`${BASE}/teams`);
 const teams = (tj?.sports?.[0]?.leagues?.[0]?.teams || []).map((x) => x.team);

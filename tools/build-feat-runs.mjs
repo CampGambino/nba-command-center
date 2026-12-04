@@ -22,7 +22,7 @@ const THROUGH = arg("--through", "2025-26"), OUT = arg("--out", "src/data/player
 if (!BOARDS || !DIR) { console.error("usage: build-feat-runs.mjs --boards <dir> --dir <cache> [--no-fetch] [--through 2025-26] [--out file]"); process.exit(1); }
 
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
-const seasonOf = (d) => { const y = +d.slice(0, 4), s = +d.slice(5, 7) >= 8 ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), s = +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; };
 const td = (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((x) => x >= 10).length >= 3;
 // The same feats, with the same keys, as FEATS in src/anticipate/prep.js (a test keeps the two lists equal).
 export const FEATS = [["pts50", (g) => g.pts >= 50], ["pts40", (g) => g.pts >= 40], ["pts35", (g) => g.pts >= 35], ["pts30", (g) => g.pts >= 30], ["reb20", (g) => g.reb >= 20], ["reb15", (g) => g.reb >= 15],

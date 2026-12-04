@@ -16,7 +16,7 @@ const MON = { Jan: 1, Feb: 2, March: 3, Mar: 3, April: 4, Apr: 4, May: 5, June: 
 const date = (s) => { const m = /\b(Jan|Feb|March|Mar|April|Apr|May|June|Oct|Nov|Dec)\.? (\d{1,2}), (\d{4})/.exec(s); return m ? `${m[3]}-${String(MON[m[1]]).padStart(2, "0")}-${m[2].padStart(2, "0")}` : null; };
 // who that city was that season
 const team = (name, d) => {
-  const y = +d.slice(0, 4) + (+d.slice(5, 7) >= 8 ? 1 : 0), n = name.replace(/\s*\(\d+\)/g, "").trim();   // y: the year the season ended
+  const y = +d.slice(0, 4) + (+d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? 1 : 0), n = name.replace(/\s*\(\d+\)/g, "").trim();   // y: the year the season ended
   const fixed = { "Boston": "BOS", "New York": "NYK", "Golden State": "GSW", "San Francisco": "GSW", "Minneapolis": "LAL", "Los Angeles": "LAL", "LA Lakers": "LAL", "L.A. Lakers": "LAL", "LA Clippers": "LAC", "L.A. Clippers": "LAC",
     "Syracuse": "PHI", "Rochester": "SAC", "Cincinnati": "SAC", "Kansas City": "SAC", "Kansas City-Omaha": "SAC", "Sacramento": "SAC", "St. Louis": "ATL", "Atlanta": "ATL", "Fort Wayne": "DET", "Detroit": "DET", "Ft. Wayne": "DET", "Oklahmoa City": "OKC", "Baltimore": "WAS", "Capital": "WAS",
     "Washington": "WAS", "Buffalo": "LAC", "Seattle": "OKC", "Oklahoma City": "OKC", "Vancouver": "MEM", "Memphis": "MEM", "New Jersey": "BKN", "Brooklyn": "BKN", "Denver": "DEN", "Phoenix": "PHX", "Portland": "POR", "Houston": "HOU",

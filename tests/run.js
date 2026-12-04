@@ -7236,6 +7236,23 @@ await bridgeChecks(ok, root);
     "0.239.0: the career-long zero run's push is 0.15 (\"can lower longest of his career to 0.15\"); a quarter split's baseline is this season alone from 6 earlier games (\"can switch to this season\")");
 }
 
+// ---------- 0.240.0: the 2020 bubble is 2019-20 in every history tool ----------
+{
+  // the user, 12/4: "the 2020 bubble season should be included in the tools". Every tool that turns a game's date into its
+  // season must count July-October 2020 with 2019-20 (a rule of "August or later is the next season" put the bubble in 2020-21)
+  const tdir = path.join(root, "tools"), list = [];
+  const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.m?js$/.test(f.name)) list.push(p); } };
+  walk(tdir);
+  const bad = [];
+  for (const f of list) for (const line of fs.readFileSync(f, "utf8").split("\n"))
+    if (/slice\(5, 7\)\)? >= 8/.test(line) && /\b(d|g\.d|r\[0\])\.slice\(5, 7\)/.test(line) && !/2020-07-01|y === 2020/.test(line) && !/first\.slice|today/.test(line)) bad.push(`${path.relative(root, f)}: ${line.trim().slice(0, 90)}`);
+  const FR = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-feat-runs-2026-27.json.gz"))));
+  const wrong = FR.runs.filter((r) => r[4] === "2020-21" && r[5] < "2020-12-01"), dame = FR.runs.find((r) => r[0] === "POR" && r[1] === "pts50" && r[3] === "6606" && r[5] === "2020-08-11");
+  ok(!bad.length && !wrong.length && dame?.[4] === "2019-20" && !FR.runs.some((r) => r[3] === "3024" && r[5] === "2020-12-23" && r[1] === "fg3m5"),
+    "0.240.0 (the user, 12/4: \"the 2020 bubble season should be included in the tools\"): every tool's date-to-season rule puts July-October 2020 in 2019-20; the feat runs have no bubble run filed as 2020-21 (Lillard's 50-point games of 8/11/20 are 2019-20) and no run joining the bubble to the next season (Redick's threes, 12/23/20)",
+    JSON.stringify({ bad, wrong: wrong.slice(0, 3) }));
+}
+
 // ---------- 0.185.0: a star's recent 4th quarters and clutch time against his own (the splits scan) ----------
 {
   const SPL = await import("../src/situations/splits.js");

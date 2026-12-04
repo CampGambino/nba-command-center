@@ -26,7 +26,7 @@ import { COMBOS, START_STATS, START_N } from "../src/situations/onfile.js";
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const DIR = arg("--dir", "/home/claude/work/full"), THROUGH = arg("--through", "2025-26"), OUT = arg("--out", `src/data/onfile-history-${THROUGH}.json`);
 const ALIAS = { GS: "GSW", NO: "NOP", NY: "NYK", SA: "SAS", UTAH: "UTA", WSH: "WAS", VAN: "MEM", SEA: "OKC", NJ: "BKN", NOK: "NOP", NOH: "NOP", PHO: "PHX", CHH: "CHA" }, tri = (a) => ALIAS[a] || a;
-const seasonOf = (d) => { const y = +d.slice(0, 4), s = +d.slice(5, 7) >= 8 ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), s = +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; };
 // archive row: [espnId, name, pos, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, reb, ast, stl, blk, to, pf, +/-]
 const line = (p) => ({ min: p[4] || 0, pts: p[5] || 0, fg3m: p[8] || 0, reb: p[14] || 0, ast: p[15] || 0, stl: p[16] || 0, blk: p[17] || 0 });
 const played = (p) => p[4] > 0 || p.slice(5, 21).some((v) => v != null && v !== 0);

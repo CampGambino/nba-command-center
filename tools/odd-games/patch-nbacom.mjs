@@ -13,7 +13,7 @@ const map = JSON.parse(fs.readFileSync(path.join(NB, "espn-map.json"), "utf8")).
 const box = new Map();
 for (const f of fs.readdirSync(NB).filter((x) => x.endsWith(".jsonl"))) for (const l of fs.readFileSync(path.join(NB, f), "utf8").trim().split("\n").filter(Boolean)) { const g = JSON.parse(l); box.set(g.id, g); }
 const norm = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/g, "").replace(/[^a-z]/g, "");
-const seasonOf = (d) => (+d.slice(5, 7) >= 8 ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
+const seasonOf = (d) => (+d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
 // ESPN's team codes against NBA.com's (old and new)
 const M = { PHI: ["PHL"], DEF: ["DET"], NO: ["NOP", "NOH", "NOK"], SA: ["SAS", "SAN"], NY: ["NYK"], GS: ["GSW", "GOS"], UTAH: ["UTA", "UTH"], WSH: ["WAS", "WSB"], NJ: ["NJN"], CHA: ["CHA", "CHH", "CHO"], PHO: ["PHX"], DEV: ["DEN"] };
 // names NBA.com and ESPN spell differently (the pbpstats list in build-history.mjs, and those found here)

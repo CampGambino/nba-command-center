@@ -84,7 +84,7 @@ async function results() {
   const out = path.join(root, "src", "data", "nba-results-history.json");
   fs.writeFileSync(out, JSON.stringify({ source: "ESPN team schedules (regular season and playoffs)", seasons: `${FROM - 1}-${String(FROM).slice(2)} to ${TO - 1}-${String(TO).slice(2)}`, columns: ["date", "home", "away", "homeScore", "awayScore", "type"], games: rows }) + "\n");
   const bySeason = {};
-  for (const r of rows) { const y = Number(r[0].slice(0, 4)) + (Number(r[0].slice(5, 7)) >= 8 ? 1 : 0); bySeason[y] = (bySeason[y] || 0) + 1; }
+  for (const r of rows) { const y = Number(r[0].slice(0, 4)) + (Number(r[0].slice(5, 7)) >= 8 && !(r[0] >= "2020-07-01" && r[0] <= "2020-10-31") ? 1 : 0); bySeason[y] = (bySeason[y] || 0) + 1; }
   console.log(`results: ${rows.length} games (${rows.filter((r) => r[5] === 3).length} playoff); by season ${JSON.stringify(bySeason)}`);
 }
 

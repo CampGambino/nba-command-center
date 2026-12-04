@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const R = await import(path.join(ROOT, "src", "situations", "oddlines.js"));
 const { MARKS } = await import("./reduce.mjs");
 const DIR = `${WORK}/late/g`, K = ["pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf"];
-const seasonOf = (d) => (+d.slice(5, 7) >= 8 ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
+const seasonOf = (d) => (+d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? +d.slice(0, 4) : +d.slice(0, 4) - 1);
 const files = fs.readdirSync(DIR), games = [], sum = new Map();
 let none = 0, ot = 0, players = 0, clean = 0, floorKnown = 0;
 for (const f of files) { const g = JSON.parse(fs.readFileSync(`${DIR}/${f}`, "utf8")); if (g.none) { none++; continue; } g.id = f.slice(0, -5); games.push(g);

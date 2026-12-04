@@ -33,7 +33,7 @@ async function getJson(url, tries = 4) {
   throw new Error(`gave up on ${url}`);
 }
 
-const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
+const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
 const days = [];
 for (let t = Date.parse(`${FROM}T12:00:00Z`); t <= Date.parse(`${TO}T12:00:00Z`); t += 864e5) days.push(new Date(t).toISOString().slice(0, 10));
 

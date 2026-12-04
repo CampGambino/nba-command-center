@@ -24,7 +24,7 @@ const tens = (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((x) => x >= 10).l
 const FEATS = [["pts50", (g) => g.pts >= 50, ["pts"]], ["pts40", (g) => g.pts >= 40, ["pts"]], ["pts35", (g) => g.pts >= 35, ["pts"]], ["pts30", (g) => g.pts >= 30, ["pts"]],
   ["reb20", (g) => g.reb >= 20, ["reb"]], ["reb15", (g) => g.reb >= 15, ["reb"]], ["ast15", (g) => g.ast >= 15, ["ast"]], ["ast12", (g) => g.ast >= 12, ["ast"]],
   ["fg3m7", (g) => g.fg3m >= 7, ["fg3m"]], ["fg3m5", (g) => g.fg3m >= 5, ["fg3m"]], ["blk5", (g) => g.blk >= 5, ["blk"]], ["td", (g) => tens(g) >= 3, ["pts", "reb", "ast"]]];
-const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 ? y : y - 1; };
+const seasonOf = (d) => { const y = +d.slice(0, 4); return +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
 const tag = (y) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 const TRI = { 1610612737: "ATL", 1610612738: "BOS", 1610612739: "CLE", 1610612741: "CHI", 1610612742: "DAL", 1610612743: "DEN", 1610612744: "GSW", 1610612745: "HOU", 1610612746: "LAC", 1610612747: "LAL",
   1610612748: "MIA", 1610612749: "MIL", 1610612750: "MIN", 1610612751: "BKN", 1610612752: "NYK", 1610612753: "ORL", 1610612754: "IND", 1610612755: "PHI", 1610612756: "PHX", 1610612757: "POR",
