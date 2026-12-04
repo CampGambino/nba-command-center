@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.235.0 (2026-12-04): 25 more position rulings
+
+The user, 12/4, 1:07 PM, of the 40 best-known players ESPN and NBA.com label differently: **"these are the ones I am certain of. some still have multiposition. we may need to come back to them."**
+
+**Ruled (one position given; `src/data/positions.json` `ruled`, 27 with Magic Johnson and Shawn Marion):** guards Kobe Bryant, Dale Ellis, Eddie Jones, Ron Harper, Dell Curry; forwards Clifford Robinson, Glen Rice, Rudy Gay, Chris Webber, Rasheed Wallace, Kevin Love, Shawn Kemp, Julius Randle, Jayson Tatum, Andre Iguodala, Stephen Jackson, Derrick Coleman, Danny Manning, Antonio McDyess; centers Dwight Howard, Otis Thorpe, Karl-Anthony Towns, Amar'e Stoudemire, Sam Perkins, Jermaine O'Neal. SG and PG are a guard, SF and PF a forward (the site ranks by guard, forward, center).
+
+**Left unclear on purpose (`unclear`, 14, each with what the user typed):** DeMar DeRozan, Vince Carter, Tracy McGrady, Klay Thompson, Michael Finley, Jaylen Brown, Jalen Rose, Jim Jackson (SG/SF), Joe Johnson (G/F), Tim Duncan, LaMarcus Aldridge (C/PF), Pau Gasol, Anthony Davis (PF/C), Kevin Willis (blank). Nothing reads `unclear`: it is the record that they were asked about, so they are not asked again. No rank by position is said for them or past them. **Not on the user's list:** Scottie Pippen and Luka Dončić (named above the numbered list in chat, not in it) and Kendall Gill (his row was not in the reply).
+
+**Tables rebuilt** (57,726 games, f-old files present). morefeats-history: only `pos` changed, exactly the 25 players, each "?" to his ruling. odd-lines-history: only `t` changed, three levels: a guard's 15+ rebounds 338 to 343 (Kobe Bryant and Ron Harper in, as guards), a guard's 5+ blocks 67 to 71, a center's 12+ assists 179 to 173 (Chris Webber and Shawn Kemp out, as forwards). 6+ blocks by a guard is still 12.
+
+**Replay, 10/20 to 12/3, career-count lines:** 22 before, 23 now. The new one: "Alperen Sengun's 3rd game with 12+ rebounds, 10+ assists and 3+ blocks, vs MIN: only Nikola Jokic (8) and David Robinson (4) have more among centers since 1983-84 (90 in all)" (Chris Webber, ahead of him, is now a forward). What still stops a line this season, by the unclear player ahead: Luka Dončić 7 nights (Curry 10/28, Markkanen 11/6, Irving 11/14, Tatum 11/24, James and Avdija 11/25, Flagg 12/2), then one each: Scottie Pippen (Flagg), Anthony Davis (Towns 11/22), Domantas Sabonis, Draymond Green, Pau Gasol, Victor Wembanyama, Vince Carter. Dončić's own four nights and Markkanen's wait on their own position.
+
+**Self-audit.** Suite 1,264 (the notes PDFs still not on this machine: the chat was not linked to the PC when checked at 1:07 PM, so those checks were skipped again). The ids were matched by exact name against the archive's unclear list, one candidate each (the script stops otherwise), and each ruling was printed beside both sources' labels and read. The odd-lines test's counts are recounted from the rebuilt file (252/343, 54/71, 11/12, 150/173). A full local build of 12/4 against the published 12:57 PM build: no text changed in trends, briefing, tonight or situations beyond the headlines the cloud can't read; oddlive.json's three counts moved as above (346, 74, 177 with this season's games). No source code changed in this version: data, tests and this entry.
+
 ## 0.234.0 (2026-12-04): the user's position rulings, and a career count by position
 
 The user, 12/4, 12:32 PM: **"Magic is a guard and Marion is a forward."** (Asked because ESPN's label for Magic Johnson is "F" and for Shawn Marion "SG"; NBA.com's are "F-G" and "G-F".) Then, asked how to treat the 639 players the two sources give differently: **"I'll rule on each"** (the 40 with the most points since 1973-74 were sent; the rest on request).

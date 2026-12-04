@@ -1,7 +1,198 @@
 {
-  "source": "The user's rulings on players whose position ESPN and NBA.com give differently (by ESPN id). A ruling wins over both sources everywhere a position is read: the odd lines by position (tools/odd-games/build-history.mjs), the career counts by position (tools/morefeats-history.mjs: pos), the career-count lines (src/records/combocount.js) and tonight's rosters (scripts/situations.js). Add a player here only on the user's word.",
+  "source": "The user's rulings on players whose position ESPN and NBA.com give differently (by ESPN id). A ruling wins over both sources everywhere a position is read: the odd lines by position (tools/odd-games/build-history.mjs), the career counts by position (tools/morefeats-history.mjs: pos), the career-count lines (src/records/combocount.js) and tonight's rosters (scripts/situations.js). `unclear` holds the players the user gave two positions or left blank (\"some still have multiposition. we may need to come back to them\"): they stay without a clear position, so no rank by position is said for them or past them; do not ask about them again unless the user brings them up. Add a player here only on the user's word.",
   "ruled": {
-    "2334": { "name": "Magic Johnson", "pos": "G", "said": "12/4/26: \"Magic is a guard and Marion is a forward\" (ESPN: F; NBA.com: F-G)" },
-    "510": { "name": "Shawn Marion", "pos": "F", "said": "12/4/26: \"Magic is a guard and Marion is a forward\" (ESPN: SG; NBA.com: G-F)" }
+    "2334": {
+      "name": "Magic Johnson",
+      "pos": "G",
+      "said": "12/4/26: \"Magic is a guard and Marion is a forward\" (ESPN: F; NBA.com: F-G)"
+    },
+    "510": {
+      "name": "Shawn Marion",
+      "pos": "F",
+      "said": "12/4/26: \"Magic is a guard and Marion is a forward\" (ESPN: SG; NBA.com: G-F)"
+    },
+    "110": {
+      "name": "Kobe Bryant",
+      "pos": "G",
+      "said": "12/4/26, 1:07 PM: \"SG\" (ESPN: SF; NBA.com: F-G)"
+    },
+    "714": {
+      "name": "Clifford Robinson",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: PF; NBA.com: F-C)"
+    },
+    "2384": {
+      "name": "Dwight Howard",
+      "pos": "C",
+      "said": "12/4/26, 1:07 PM: \"C\" (ESPN: C; NBA.com: C-F)"
+    },
+    "228": {
+      "name": "Dale Ellis",
+      "pos": "G",
+      "said": "12/4/26, 1:07 PM: \"SG\" (ESPN: G; NBA.com: G-F)"
+    },
+    "702": {
+      "name": "Glen Rice",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"SF\" (ESPN: SF; NBA.com: F-G)"
+    },
+    "3005": {
+      "name": "Rudy Gay",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"SF\" (ESPN: SF; NBA.com: F-G)"
+    },
+    "855": {
+      "name": "Otis Thorpe",
+      "pos": "C",
+      "said": "12/4/26, 1:07 PM: \"C\" (ESPN: C; NBA.com: C-F)"
+    },
+    "897": {
+      "name": "Chris Webber",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: C; NBA.com: C-F)"
+    },
+    "3136195": {
+      "name": "Karl-Anthony Towns",
+      "pos": "C",
+      "said": "12/4/26, 1:07 PM: \"C\" (ESPN: C; NBA.com: C-F)"
+    },
+    "883": {
+      "name": "Rasheed Wallace",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: PF; NBA.com: F-C)"
+    },
+    "1727": {
+      "name": "Amar'e Stoudemire",
+      "pos": "C",
+      "said": "12/4/26, 1:07 PM: \"C\" (ESPN: C; NBA.com: F-C)"
+    },
+    "3449": {
+      "name": "Kevin Love",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: F; NBA.com: F-C)"
+    },
+    "420": {
+      "name": "Shawn Kemp",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: C; NBA.com: F)"
+    },
+    "650": {
+      "name": "Sam Perkins",
+      "pos": "C",
+      "said": "12/4/26, 1:07 PM: \"C\" (ESPN: C; NBA.com: C-F)"
+    },
+    "3064514": {
+      "name": "Julius Randle",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: F; NBA.com: F-C)"
+    },
+    "402": {
+      "name": "Eddie Jones",
+      "pos": "G",
+      "said": "12/4/26, 1:07 PM: \"SG\" (ESPN: SG; NBA.com: G-F)"
+    },
+    "4065648": {
+      "name": "Jayson Tatum",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"SF\" (ESPN: F; NBA.com: F-G)"
+    },
+    "2386": {
+      "name": "Andre Iguodala",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"SF\" (ESPN: F; NBA.com: G-F)"
+    },
+    "305": {
+      "name": "Ron Harper",
+      "pos": "G",
+      "said": "12/4/26, 1:07 PM: \"G\" (ESPN: F; NBA.com: G)"
+    },
+    "615": {
+      "name": "Jermaine O'Neal",
+      "pos": "C",
+      "said": "12/4/26, 1:07 PM: \"C\" (ESPN: C; NBA.com: C-F)"
+    },
+    "378": {
+      "name": "Stephen Jackson",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"SF\" (ESPN: SF; NBA.com: F-G)"
+    },
+    "156": {
+      "name": "Derrick Coleman",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: PF; NBA.com: C-F)"
+    },
+    "175": {
+      "name": "Dell Curry",
+      "pos": "G",
+      "said": "12/4/26, 1:07 PM: \"SG\" (ESPN: G; NBA.com: G-F)"
+    },
+    "506": {
+      "name": "Danny Manning",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: F; NBA.com: F-C)"
+    },
+    "530": {
+      "name": "Antonio McDyess",
+      "pos": "F",
+      "said": "12/4/26, 1:07 PM: \"PF\" (ESPN: PF; NBA.com: F-C)"
+    }
+  },
+  "unclear": {
+    "3978": {
+      "name": "DeMar DeRozan",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: G; NBA.com: G-F)"
+    },
+    "215": {
+      "name": "Tim Duncan",
+      "said": "12/4/26, 1:07 PM: \"C/PF\" (ESPN: C; NBA.com: C-F)"
+    },
+    "136": {
+      "name": "Vince Carter",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: G; NBA.com: G-F)"
+    },
+    "996": {
+      "name": "Pau Gasol",
+      "said": "12/4/26, 1:07 PM: \"PF/ C\" (ESPN: PF; NBA.com: C-F)"
+    },
+    "2983": {
+      "name": "LaMarcus Aldridge",
+      "said": "12/4/26, 1:07 PM: \"C/PF\" (ESPN: C; NBA.com: C-F)"
+    },
+    "1007": {
+      "name": "Joe Johnson",
+      "said": "12/4/26, 1:07 PM: \"G/F\" (ESPN: G; NBA.com: G-F)"
+    },
+    "6583": {
+      "name": "Anthony Davis",
+      "said": "12/4/26, 1:07 PM: \"PF/C\" (ESPN: F; NBA.com: F-C)"
+    },
+    "532": {
+      "name": "Tracy McGrady",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: SG; NBA.com: G-F)"
+    },
+    "6475": {
+      "name": "Klay Thompson",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: G; NBA.com: G-F)"
+    },
+    "242": {
+      "name": "Michael Finley",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: G; NBA.com: G-F)"
+    },
+    "937": {
+      "name": "Kevin Willis",
+      "said": "12/4/26, 1:07 PM: left blank (ESPN: C; NBA.com: C-F)"
+    },
+    "3917376": {
+      "name": "Jaylen Brown",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: G; NBA.com: G-F)"
+    },
+    "738": {
+      "name": "Jalen Rose",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: SG; NBA.com: G-F)"
+    },
+    "372": {
+      "name": "Jim Jackson",
+      "said": "12/4/26, 1:07 PM: \"SG/SF\" (ESPN: SF; NBA.com: F-G)"
+    }
   }
 }

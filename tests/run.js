@@ -2235,14 +2235,14 @@ await bridgeChecks(ok, root);
         "0.234.0: a line's career count by position: said among his position when three or more are ahead overall but two or fewer of his position; never past a player with no clear position; a place by position scores 0.2 less",
         JSON.stringify([p1, p0].map((x) => x.map((l) => [l.text, l.score]))));
       // the user's rulings: one file, read wherever a position is (src/data/positions.json)
-      const PR = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "positions.json"), "utf8")).ruled;
+      const PJ = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "positions.json"), "utf8")), PR = PJ.ruled, PU = PJ.unclear || {};
       ok(PR["2334"]?.name === "Magic Johnson" && PR["2334"].pos === "G" && PR["510"]?.name === "Shawn Marion" && PR["510"].pos === "F"
         && Object.values(PR).every((r) => ["G", "F", "C"].includes(r.pos) && r.name && r.said),
         "0.234.0 (the user, 12/4: \"Magic is a guard and Marion is a forward\"): the position rulings file holds each ruling with the user's words", JSON.stringify(PR));
       const MFP = JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "src", "data", "morefeats-history-2025-26.json.gz"))).toString("utf8")).pos;
       const OH = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-history.json"), "utf8")).t;
-      ok(Object.entries(PR).every(([id, r]) => MFP[id] === r.pos) && OH["gblk.6"].n === 12 && OH["greb.15"].n === 338 && !JSON.stringify(OH["greb.15"]).includes("Shawn Marion"),
-        "0.234.0: the history tables carry the rulings (morefeats-history pos; the odd lines by position no longer count Marion's games as a guard's: 6+ blocks 18 to 12, 15+ rebounds 417 to 338)",
+      ok(Object.entries(PR).every(([id, r]) => MFP[id] === r.pos) && OH["gblk.6"].n === 12 && OH["greb.15"].n === 343 && OH["cast.12"].n === 173 && Object.keys(PR).length === 27 && PR["110"]?.pos === "G" && PR["897"]?.pos === "F" && PR["3136195"]?.pos === "C" && Object.keys(PU).length === 14 && Object.keys(PU).every((id) => !PR[id] && MFP[id] === "?") && !JSON.stringify(OH["greb.15"]).includes("Shawn Marion"),
+        "0.234.0: the history tables carry the rulings (morefeats-history pos; the odd lines by position no longer count Marion's games as a guard's: 6+ blocks 18 to 12, 15+ rebounds 417 to 338; 0.235.0: 27 rulings, 343; the 14 players the user gave two positions stay unclear)",
         JSON.stringify([Object.keys(PR).map((id) => MFP[id]), OH["gblk.6"].n, OH["greb.15"].n]));
       // the real table: the post's line, counted through 2025-26
       const kf = path.join(root, "src", "data", "combo-lines-2025-26.json.gz");
@@ -2434,12 +2434,12 @@ await bridgeChecks(ok, root);
         // 0.231.0 (the user, 12/4, of "6 blocks by a guard · The 19th since 1993-94": "we have data from 1973. we should be checking across
         // the board instead of limiting us to 1993"): a position line starts with its stat; the counts since 1993-94 are unchanged
         && O2.firstYearOf("greb.15") === 1973 && O2.firstYearOf("cast.15") === 1973 && O2.firstYearOf("gblk.6") === 1983 && O2.firstYearOf("c3.6") === 1979
-        && modern("greb.15") === 249 && HT.t["greb.15"].n === 338 && modern("gblk.5") === 51 && HT.t["gblk.5"].n === 67 && modern("gblk.6") === 11 && HT.t["gblk.6"].n === 12
-        && modern("cast.12") === 156 && HT.t["cast.12"].n === 179 && modern("c3.6") === 109 && HT.t["c3.6"].n === 111 && HT.t["gblk.6"].from === "1983-84" && HT.t["gblk.6"].seasons === 43
+        && modern("greb.15") === 252 && HT.t["greb.15"].n === 343 && modern("gblk.5") === 54 && HT.t["gblk.5"].n === 71 && modern("gblk.6") === 11 && HT.t["gblk.6"].n === 12
+        && modern("cast.12") === 150 && HT.t["cast.12"].n === 173 && modern("c3.6") === 109 && HT.t["c3.6"].n === 111 && HT.t["gblk.6"].from === "1983-84" && HT.t["gblk.6"].seasons === 43
         && O2.firstYearOf("lowpts.ra") === 1973 && O2.firstYearOf("lowpts.td") === 1983 && O2.firstYearOf("ones.5") === 1983
         && HT.t["cast.15"].n === 39 && modern("cast.15") === 38 && HT.t["bench.40"].n === 37 && HT.t["tov.8"].n === 1384 && HT.again["ftshare.60"][2].n === 14 && HT.runsFrom.half === "1976-77" && HT.runsFrom.st0 === "1993-94"
         && HT.x5.length === 178 && HT.x5.every((r) => r[6] >= "1983-10-01"),
-        "odd lines (0.228.0; the user, 12/3: \"we have data back to the 70s. why is this checking only until 1993-94\"): every level names what it reads and counts from the first season every game has it (free-throw lines 1973-74, minutes 1976-77, threes 1979-80, steals and blocks 1983-84); a line that needs a starter, a turnover or a 0-minute entry is counted as before; a line that needs a position starts with its stat (0.231.0: a guard's 6 blocks 18 times since 1983-84, Michael Jordan's of 12/2/86 the one before 1993-94; 0.234.0, Shawn Marion a forward by the user's ruling: 12); two straight games of 15+ points mostly at the line: 14 times, not 9",
+        "odd lines (0.228.0; the user, 12/3: \"we have data back to the 70s. why is this checking only until 1993-94\"): every level names what it reads and counts from the first season every game has it (free-throw lines 1973-74, minutes 1976-77, threes 1979-80, steals and blocks 1983-84); a line that needs a starter, a turnover or a 0-minute entry is counted as before; a line that needs a position starts with its stat (0.231.0: a guard's 6 blocks 18 times since 1983-84, Michael Jordan's of 12/2/86 the one before 1993-94; 0.234.0, Shawn Marion a forward by the user's ruling: 12; 0.235.0, 25 more rulings: Kobe Bryant and Ron Harper guards, Chris Webber and Shawn Kemp forwards); two straight games of 15+ points mostly at the line: 14 times, not 9",
         JSON.stringify(all.filter((k) => O2.readsOf(k) === null || yr(k) !== O2.firstYearOf(k)).slice(0, 5)));
       // the wording follows the level, not the file
       const H1 = { from: "1973-74", t: { "noft.30": { what: "30+ points without a free throw attempt", n: 20, l5: 1, from: "1973-74" }, "bench.40": { what: "40+ points off the bench", n: 37, l5: 8, from: "1993-94" } } };
