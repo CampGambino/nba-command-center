@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.231.1 (2026-12-04): the hot and cold box says less
+
+The user, 12/4, 1:19 AM, of the "Stands out" box on Hot and cold: **"way too much text."**
+
+A line was "Svi Mykhailiuk (UTA): 17.4 points a game over his last 5, up 13.6 from his 3.8 in 29 minutes a game: a level that would rank 57th among the 210 regulars' season averages (his normal: 211th) (2.3 league spreads; +4.2 of his own game-to-game SD)". It is now "Svi Mykhailiuk (UTA): 17.4 points over his last 5, up from 3.8. Would rank 57th of 210 regulars (normally 211th)." The minutes, the gap and his own SD are columns of the table under it; the league spreads are what the box is ordered by. The paragraph under the box is three short sentences, with the method folded under "How it is measured". The league rank of the level stays: it is the baseline the user asked for on 12/3.
+
+**Tested.** 1,553 checks (the page check now pins the short line and the folded method). `tools/check-pages.py`: all pages OK. A headless look at trends.html#form: five short lines, the fold opens, no page errors.
+
 ## 0.231.0 (2026-12-04), bridge v57: position lines count from before 1993-94; eight printed names that never matched
 
 The user, 12/4, 12:26 AM, with an NBA Live card ("Darryn Peterson (UTA) — 6 blocks by a guard · The 19th since 1993-94"): **"we have data from 1973. we should be checking across the board instead of limiting us to 1993"**, and, after the Portis fix: **"any other discrepancies or full name suffixes that cause issue?"**

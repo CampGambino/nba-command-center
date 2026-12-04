@@ -7685,8 +7685,8 @@ await bridgeChecks(ok, root);
       ok(A.ABSENCE.impactMin === 2 && A.ABSENCE.netSd === 13 && /var from = h\.from \|\| O\.from \|\| "1993-94"/.test(br) && +/var VERSION = (\d+);/.exec(br)[1] >= 55,
         "absences and bridge v55 (0.228.0): the page's order has its two numbers in the module; the back of an odd-line card says the line's own first season");
     }
-    ok(/data-impact="\$\{x\.impact \?\? 0\}"/.test(tr2) && /Stands out: the team changes most without him/.test(tr2) && /league spreads; /.test(tr2),
-      "absences and hot and cold (0.228.0): the box ranks by the build's impact; the hot and cold box prints the number it is ordered by");
+    ok(/data-impact="\$\{x\.impact \?\? 0\}"/.test(tr2) && /Stands out: the team changes most without him/.test(tr2) && /Would rank \$\{lvl\(r\.recentAvg\)\} of/.test(tr2) && !/league spreads; /.test(tr2) && /<summary>How it is measured<\/summary>/.test(tr2),
+      "absences and hot and cold (0.228.0; 0.231.1, the user: \"way too much text\"): the box ranks by the build's impact; a hot and cold line says the stretch, the normal and the league rank of the level, and the method folds away");
   }
   // debuts: a rotation player whose return matters
   const C = await import("../src/situations/checkpoints.js");
