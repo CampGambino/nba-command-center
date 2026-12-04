@@ -224,6 +224,9 @@ const rosterChanges = await (async () => {
     }
     catch (e) { problems.push(`${tri} ${e.name}`); }
   }));
+  // the user's position rulings (src/data/positions.json) win over ESPN's roster label, as they do in the history tables
+  try { for (const [id, r] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "positions.json"), "utf8")).ruled || {})) if (rosterPos[id]) rosterPos[id] = r.pos; }
+  catch (e) { warnings.push(`positions.json: ${e.message}`); }
   let moves = [], movesNote = "";
   try {
     const r = await fetch(MOVES_URL, { headers: { Referer: "https://www.nba.com/", Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
@@ -769,8 +772,14 @@ for (const [tri, games] of Object.entries(perTeam)) {
         try {
           const { countComboLines } = await import("../src/records/combocount.js"), kf = path.join(root, "src", "data", "combo-lines-2025-26.json.gz");
           const { default: zlib } = await import("node:zlib");
+          // 0.234.0: positions for a place by position: the history table's (rulings applied), then this season's newcomers by
+          // tonight's roster label (a newcomer is never "?": one label), then the user's rulings again over both
+          const mfp = path.join(root, "src", "data", "morefeats-history-2025-26.json.gz"), { posGroup } = await import("../src/situations/oddlines.js");
+          const posMap = fs.existsSync(mfp) ? { ...(JSON.parse(zlib.gunzipSync(fs.readFileSync(mfp)).toString("utf8")).pos || {}) } : {};
+          for (const [id, l] of Object.entries(rosterPos)) if (!posMap[id] && posGroup(l)) posMap[id] = posGroup(l);
+          for (const [id, r] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "positions.json"), "utf8")).ruled || {})) posMap[id] = r.pos;
           if (fs.existsSync(kf)) counts = countComboLines({ pg, hist: JSON.parse(zlib.gunzipSync(fs.readFileSync(kf)).toString("utf8")), names: NAMES, stars: prep.stars || {}, since: yday,
-            skip: new Set(combo.map((l) => String(l.key).replace(/^agecombo\|/, ""))) });
+            skip: new Set(combo.map((l) => String(l.key).replace(/^agecombo\|/, ""))), pos: posMap });
           console.log(`a line's career count: ${counts.length} line(s) from last night${counts.length ? `: ${counts.map((l) => l.text.slice(0, 120)).join("; ")}` : ""}`);
         } catch (e) { console.error(`a line's career count, lines not made: ${e.message}`); }
         // 0.225.0: a team's k-th different player to reach a mark, against the game every team-season since 1973-74 got its k-th

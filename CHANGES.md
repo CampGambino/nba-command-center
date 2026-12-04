@@ -2,6 +2,22 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.234.0 (2026-12-04): the user's position rulings, and a career count by position
+
+The user, 12/4, 12:32 PM: **"Magic is a guard and Marion is a forward."** (Asked because ESPN's label for Magic Johnson is "F" and for Shawn Marion "SG"; NBA.com's are "F-G" and "G-F".) Then, asked how to treat the 639 players the two sources give differently: **"I'll rule on each"** (the 40 with the most points since 1973-74 were sent; the rest on request).
+
+**One file of rulings** (`src/data/positions.json`, by ESPN id, each with the user's words): a ruling wins over ESPN's and NBA.com's labels wherever a position is read: the odd lines by position (`tools/odd-games/build-history.mjs`, every season), the career counts by position (`tools/morefeats-history.mjs` `pos`), the career-count lines (`src/records/combocount.js`) and tonight's rosters (`scripts/situations.js` `rosterPos`). Add a player only on the user's word.
+
+**Tables rebuilt** with the archive (57,726 games, the f-old files present): `src/data/morefeats-history-2025-26.json.gz` (only `pos` changed: Magic "?" to G, Marion "?" to F; every other key byte-for-byte the same) and `src/data/odd-lines-history.json` (906 of Magic's lines now a guard's, 1,163 of Marion's a forward's). The levels that moved: a guard's 15+ rebounds 417 to 338 (2000-06 alone 110 to 25), 18+ 69 to 48, 20+ 19 to 14; a guard's 5+ blocks 84 to 67, 6+ 18 to 12; Marion's repeats left `again`. On the 12/4 build that changes one line: Darryn Peterson's 6 blocks of 12/3, "the 20th on file since 1983-84" before, "the 14th" now (and NBA Live's card back the same, oddlive.json).
+
+**A career count by position** (`countComboLines` `pos`; built because 0.232.0 waited on this ruling): when three or more players have had last night's line more often, but two or fewer of his own position have, the line says it among his position ("only LeBron James (5) and Scottie Pippen (3) have more among forwards"; "the most by a forward"). Never past anyone with no clear position ("?", the rule of morefeats.js `posClause`), nor when his own is unclear. A place among everyone is always preferred; a place by position scores 0.2 less (`COMBO_COUNT.byPos`, mine). Positions: morefeats-history's `pos`, this season's newcomers by tonight's roster label, the rulings over both.
+
+**Replay, 10/20 to 12/3 (43 game dates), old code beside new:** 22 lines either way; no position line yet. Why: of the 27 times a position framing was tried, 15 had an unclear player ahead (Luka Dončić in 9; Tatum, Towns, Wembanyama, Kevin Love, Sabonis, Pippen, Webber, Draymond Green, Pau Gasol, Vince Carter, Kobe Bryant, McGrady, Randle, Markkanen, Porziņģis) and 12 were players whose own position is unclear. With every unclear player at ESPN's label (a preview only, not built), six lines appear, among them the post's own: "Cooper Flagg's 2nd game with 25+ points, 5+ rebounds, 10+ assists and 5+ steals, vs ORL: only LeBron James (5) and Scottie Pippen (3) have more among forwards since 1983-84 (147 in all)". So the line waits on the user's rulings, Dončić's and Pippen's first.
+
+**Lineup watcher:** unchanged (the user: "Keep line check timing as it was prior": no 15-second reads).
+
+**Self-audit.** Suite 1,264 (notes PDFs not on this machine: those checks skipped; the chat isn't linked to the PC). The new by-position test fails on 0.233.0's combocount.js (checked). The 0.228.0/0.231.0 odd-lines test's counts are recounted from the rebuilt file, not typed: 249/338, 51/67, 11/12 (modern era / all). Lint clean. Bridge bundle up to date (no bridge change). A full local build of 12/4 (cloud: no votes or headlines) against the published 11:31 AM build: every text in trends, briefing, tonight and situations compared; the only position-related change is Peterson's line; the other differences are the headlines the cloud can't read and one tonight.json card place that follows from them. The roster override reads src/data/positions.json in a try and warns on failure.
+
 ## 0.233.0 (2026-12-04): a run without a stat, against every game of his career
 
 The user, 12/4, 11:02 AM, of the home page's "De'Aaron Fox hasn't had a steal in 5 straight games (149 minutes)": **"any way to check these stats to see if it's the longest in their careers? I don't think you can check minutes but games works."**

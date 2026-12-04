@@ -138,6 +138,11 @@ if (fs.existsSync(FILL_DIR)) {
   let n = 0, fromEspn = 0, fromNba = 0, none = 0;
   for (const x of lines) if (x.old) { n++; const e = espn(x.pid), nb = posGroup(String(OLDPOS[x.pid] || "").split("-")[0]); x.pos = e || nb; if (e) fromEspn++; else if (nb) fromNba++; else none++; }
   if (n) console.log(`older lines' positions: ${fromEspn} ESPN's, ${fromNba} NBA.com's, ${none} with none (of ${n})`);
+  // the user's rulings (src/data/positions.json, 12/4: "Magic is a guard and Marion is a forward") win over both sources,
+  // in every season
+  const RULED = JSON.parse(fs.readFileSync("src/data/positions.json", "utf8")).ruled || {}, moved = {};
+  for (const x of lines) { const r = RULED[x.pid]; if (r && x.pos !== r.pos) { moved[r.name] = (moved[r.name] || 0) + 1; x.pos = r.pos; } }
+  console.log(`positions ruled by the user: ${Object.entries(moved).map(([k, v]) => `${k} ${v} lines`).join(", ") || "none moved"}`);
 }
 lines.sort((a, b) => a.d.localeCompare(b.d));
 const seasons = [...new Set(lines.map((x) => x.season))].sort(), from = seasons[0], last5 = THROUGH - ODD.recent + 1;

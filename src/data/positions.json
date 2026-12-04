@@ -1,0 +1,7 @@
+{
+  "source": "The user's rulings on players whose position ESPN and NBA.com give differently (by ESPN id). A ruling wins over both sources everywhere a position is read: the odd lines by position (tools/odd-games/build-history.mjs), the career counts by position (tools/morefeats-history.mjs: pos), the career-count lines (src/records/combocount.js) and tonight's rosters (scripts/situations.js). Add a player here only on the user's word.",
+  "ruled": {
+    "2334": { "name": "Magic Johnson", "pos": "G", "said": "12/4/26: \"Magic is a guard and Marion is a forward\" (ESPN: F; NBA.com: F-G)" },
+    "510": { "name": "Shawn Marion", "pos": "F", "said": "12/4/26: \"Magic is a guard and Marion is a forward\" (ESPN: SG; NBA.com: G-F)" }
+  }
+}

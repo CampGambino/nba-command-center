@@ -135,6 +135,8 @@ const pos = {};
 // rank by position isn't said, nor anyone's past him (src/records/morefeats.js posClause).
 for (const [id, o] of Object.entries(posN)) { const tot = o.G + o.F + o.C, best = Object.entries(o).sort((a, b) => b[1] - a[1]); if (tot > 0) pos[id] = best[0][1] / tot >= 0.8 ? best[0][0] : "?"; }
 for (const [id, p] of Object.entries({ ...(OLD.posNba || {}), ...(OLD.pos || {}) })) if (P[id]) { const c = p.includes("-") ? "?" : p; pos[id] = !pos[id] ? c : pos[id] !== c ? "?" : c; }
+// the user's rulings win over both sources (src/data/positions.json; 12/4: "Magic is a guard and Marion is a forward")
+for (const [id, r] of Object.entries(JSON.parse(fs.readFileSync("src/data/positions.json", "utf8")).ruled || {})) if (P[id]) pos[id] = r.pos;
 
 const ids = new Set([...Object.values(firstN).flat(2).map((x) => x[1]), ...Object.values(runs).flat().map((x) => x[1]), ...Object.values(seasonCombos).flat().map((x) => x[1]),
   ...Object.values(pairs).flatMap((p) => [...p.top.flatMap((x) => x[1].split("|")), ...Object.keys(p.cur).flatMap((x) => x.split("|"))]),
