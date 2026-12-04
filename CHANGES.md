@@ -2,6 +2,37 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.231.0 (2026-12-04), bridge v57: position lines count from before 1993-94; eight printed names that never matched
+
+The user, 12/4, 12:26 AM, with an NBA Live card ("Darryn Peterson (UTA) — 6 blocks by a guard · The 19th since 1993-94"): **"we have data from 1973. we should be checking across the board instead of limiting us to 1993"**, and, after the Portis fix: **"any other discrepancies or full name suffixes that cause issue?"**
+
+**Position lines.** 0.228.0 left every odd line that needs a position at 1993-94 because the older games (NBA.com's logs) carry no position. The positions were already on hand: `src/data/older-ids.json` `pos` has NBA.com's for every older player (its player index). tools/odd-games/build-history.mjs now gives an older game's line ESPN's position when the player's career reaches 1993-94 (his most common in the archive; 123,483 lines) and NBA.com's otherwise (255,560 lines; 6 with none). `ODD_FIRST.pos` is 1973, so a position level starts with its stat:
+
+| Line | Was (from 1993-94) | Now |
+|---|---|---|
+| a guard with 5+ blocks | 68 | 84 from 1983-84 |
+| a guard with 6+ blocks | 17 | 18 from 1983-84 (Michael Jordan, 12/2/86) |
+| a guard with 15+ / 18+ / 20+ rebounds | 350 / 60 / 15 | 417 / 69 / 19 from 1973-74 (Fat Lever has 20 of the 417) |
+| a center with 12+ / 15+ assists | 156 / 38 | 179 / 39 from 1973-74 (Sam Lacey 8, Alvan Adams 4) |
+| a center with 6+ threes | 109 | 111 from 1979-80 (Jack Sikma, Manute Bol) |
+
+The counts for 1993-94 on are unchanged. The Peterson card would now read "The 20th since 1983-84". A two-position label from NBA.com ("G-F") counts as the first position: **mine**.
+
+**Still 1993-94, and why.** Lines that need a starter ("off the bench", the starter-scoreless run, straight starts): NBA.com's older box scores name no starters (all 354 I have saved are blank). Lines that need a turnover: 8 to 16% of team-games lack them in 1984-85 and 1990-93, so a count would be a floor. A 0-minute entry: ESPN's only.
+
+**Found on the way, not changed: ESPN labels Shawn Marion a guard** ("SG"; NBA.com says "G-F"). He is 6 of the 18 six-block games "by a guard", 17 of the 84 with five, and 101 of the 417 15-rebound games. The user's call whether to count him as a forward.
+
+**Names.** New tools/audit-names.py reads every name-like string in src/data (3,444) against this season's 508 box-score names and lists near misses by suffix, first name, word order, one-letter spelling and unfolded letters. Eight are one player under two spellings; the rest are different people (fathers and sons, Rob Williams of the 1980s, Troy Murphy):
+
+- First name: the Guide's and the team guides' "Nicolas Claxton", "Cam Johnson", "Ron Holland II" are the box scores' "Nic Claxton", "Cameron Johnson", "Ronald Holland II" (`SAME_NAME` in src/notes/names.js and its twin; `nameKey` reads the printed key as the box scores').
+- Suffix: "Bobby Portis Jr.", "GG Jackson II", "P.J. Washington Jr.", "Tolu Smith III" (printed) and "Trey Murphy" (the postseason list) against "Bobby Portis", "GG Jackson", "P.J. Washington", "Tolu Smith", "Trey Murphy III" (`SAME_SUFFIX` in src/records/guide.js; `strictKey`). 0.230.1's `seasonKey` stays as the net for a new one.
+
+What it changes on the site: every reader of the Guide's year by year (career context, career highs, season totals, the zero lines, "outside his mold") now finds these players' past seasons. On the local build Claxton and Cameron Johnson gained career-context lines they could not have before ("Claxton: 4.3 rebounds a game, his career low; 6.9 in 2025-26"). No franchise row changed: Claxton (Chicago), Johnson (Denver) and Portis (Miami) are not with the teams whose lists they are on.
+
+**Tested.** 1,553 checks (one new for the names; the position counts and first seasons pinned in the odd-line history check; the repeat count for a center's 12 assists is 21, Sam Lacey's back-to-back). Bridge bundle rebuilt (`--check` clean), version.json 57. A full local build for 12/4: the live odd-line table carries the new counts; the record boards differ only by the new context lines. Lint clean on the four source files.
+
+**Unproven.** No position card has fired in NBA Live since the change. NBA.com's positions for 1973-93 players are one label a career; a player who changed position mid-career is counted by that label.
+
 ## 0.230.1 (2026-12-04): Bobby Portis' Cup games this season count (a "Jr." the box scores drop)
 
 The user, 12/3, 11:56 PM, after I flagged it while counting Cup leaders for a graphic: **"make sure to add portis' nba cup stats."**

@@ -57,7 +57,7 @@ for (const f of fs.readdirSync(DIR)) {
       const skip = skipOf(season, miss.sort());
       const pk = `${p[0]}|${season}`;
       if (l.min > 0) { const s = sum.get(pk) || { n: 0, pts: 0, reb: 0, ast: 0 }; s.n++; s.pts += l.pts; s.reb += l.reb; s.ast += l.ast; sum.set(pk, s); }
-      lines.push({ l, pk, pid: String(p[0]), name: p[1] || String(p[0]), pos: posGroup(p[2]), d: g.d, season, team: t.t, opp: g.t[1 - i].t, skip });
+      lines.push({ l, pk, pid: String(p[0]), name: p[1] || String(p[0]), pos: posGroup(p[2]), old, d: g.d, season, team: t.t, opp: g.t[1 - i].t, skip });
     }
   });
 }
@@ -128,11 +128,23 @@ if (fs.existsSync(FILL_DIR)) {
     }
   }
 }
+// 0.231.0 (the user, 12/4: "we have data from 1973. we should be checking across the board instead of limiting us to 1993"):
+// an older game's line has no position of its own. He takes ESPN's (his most common in the archive) when his career reaches
+// 1993-94, else NBA.com's (src/data/older-ids.json `pos`, from its player index); "G-F" counts as the first, a guard (mine).
+{
+  const OLDPOS = JSON.parse(fs.readFileSync("src/data/older-ids.json", "utf8")).pos || {}, seen = new Map();
+  for (const x of lines) if (!x.old && x.pos) { const c = seen.get(x.pid) || {}; c[x.pos] = (c[x.pos] || 0) + 1; seen.set(x.pid, c); }
+  const espn = (pid) => { const c = seen.get(pid); return c ? Object.entries(c).sort((a, b) => b[1] - a[1])[0][0] : null; };
+  let n = 0, fromEspn = 0, fromNba = 0, none = 0;
+  for (const x of lines) if (x.old) { n++; const e = espn(x.pid), nb = posGroup(String(OLDPOS[x.pid] || "").split("-")[0]); x.pos = e || nb; if (e) fromEspn++; else if (nb) fromNba++; else none++; }
+  if (n) console.log(`older lines' positions: ${fromEspn} ESPN's, ${fromNba} NBA.com's, ${none} with none (of ${n})`);
+}
 lines.sort((a, b) => a.d.localeCompare(b.d));
 const seasons = [...new Set(lines.map((x) => x.season))].sort(), from = seasons[0], last5 = THROUGH - ODD.recent + 1;
 const ERAS = [...(from < 1993 ? [[1973, 1979], [1980, 1986], [1987, 1992]] : []), [1993, 1999], [2000, 2006], [2007, 2013], [2014, 2020], [2021, THROUGH]];
 const T = {};
 for (const t of TEMPLATES) for (const lv of t.levels) T[`${t.id}.${lv.k}`] = { what: lv.what, f: t.f, n: 0, l5: 0, era: ERAS.map(() => 0), last: [] };
+const SHOW_OLD = (process.env.SHOW_OLD || "").split(",");   // SHOW_OLD=gblk.6,c3.6 prints those levels' lines from the older games (SHOW_ALL=1: from every game)
 const bySeason = new Map();   // pid|season -> his lines in date order, each with its context
 // 0.180.0: every line with 4 or more in all five columns is kept whole (119 of them), so a card can count the games that
 // match tonight's five numbers and not only the rule's floor of 4: [pts, reb, ast, stl, blk, name, date, team]
@@ -142,7 +154,7 @@ for (const x of lines) {
   const s = sum.get(x.pk), mine = x.l.min > 0 ? 1 : 0, n = (s?.n || 0) - mine;
   const avg = n >= ODD.games ? { pts: (s.pts - mine * x.l.pts) / n, reb: (s.reb - mine * x.l.reb) / n, ast: (s.ast - mine * x.l.ast) / n } : null;
   x.x = { pos: x.pos, avg }; if (!bySeason.has(x.pk)) bySeason.set(x.pk, []); bySeason.get(x.pk).push(x);
-  for (const h of matchLine(x.l, { pos: x.pos, avg })) { if (x.skip && x.skip.has(h.key)) continue; if (x.fill && NO_TOV_PF.includes(h.id)) continue; count(h, x); if (x.filled) { T[h.key].filled = (T[h.key].filled || 0) + 1; if (process.env.SHOW_FILLED) console.error(h.key, "|", x.name, x.d, x.team, "|", h.say); } }   // `last` is newest first
+  for (const h of matchLine(x.l, { pos: x.pos, avg })) { if (x.skip && x.skip.has(h.key)) continue; if (x.fill && NO_TOV_PF.includes(h.id)) continue; count(h, x); if ((x.old || process.env.SHOW_ALL) && SHOW_OLD.includes(h.key)) console.error(h.key, "|", x.pid, "|", x.name, x.d, x.team, x.pos, "|", h.say); if (x.filled) { T[h.key].filled = (T[h.key].filled || 0) + 1; if (process.env.SHOW_FILLED) console.error(h.key, "|", x.name, x.d, x.team, "|", h.say); } }   // `last` is newest first
 }
 // Runs and repeats (0.118.0): how often a run reached each length, with the function the site runs on this season.
 const reach = () => Object.fromEntries(Array.from({ length: RUN_MAX - 1 }, (_, i) => [i + 2, { n: 0, l5: 0, last: null }]));
@@ -169,7 +181,7 @@ for (const k of Object.keys(T)) { const y = Math.max(firstYearOf(k), from); T[k]
 const runsFrom = Object.fromEntries(RUNS.map((r) => [r.id, tag(Math.max(runFirstYear(r.id), from))]));
 const out = { v: 1, from: tag(from), through: tag(THROUGH), seasons: seasons.length, recent: ODD.recent, eras: ERAS.map(([a, b]) => `${tag(a)} to ${tag(b)}`), eraSeasons: ERAS.map(([a, b]) => seasons.filter((y) => y >= a && y <= b).length),
   games, lines: lines.filter((x) => !x.filled).length, left: { noPlayerNumbers: zeroed, other: bad, note: "0.149.0: these are ESPN's empty or duplicate copies of games counted under another id; every regular-season game from 1993-94 to 2025-26 is counted (NBA.com's season game lists) except BOS-IND 4/16/13, which was cancelled" }, noStarters,
-  older: olderGames ? { games: olderGames, lines: olderLines, source: "NBA.com's game logs, 1973-74 to 1992-93 (f-old-*.json, tools/older-archive.mjs): no positions, starters or seconds; each level counts from the season in its `from`" } : undefined, runsFrom,
+  older: olderGames ? { games: olderGames, lines: olderLines, source: "NBA.com's game logs, 1973-74 to 1992-93 (f-old-*.json, tools/older-archive.mjs): no starters or seconds; a player's position is ESPN's when his career reaches 1993-94, else NBA.com's (older-ids.json); each level counts from the season in its `from`" } : undefined, runsFrom,
   fill: fill.games ? { ...fill, source: "pbpstats (tools/outside/pbpstats): the Bulls' and Pelicans' games ESPN has no player numbers for; no turnovers or fouls", notCounted: TOV_PF, left: zeroed - fill.games + bad, checked: "five Basketball Reference box scores (tools/outside/bref-screens/box-2026-11-19.json): 102 players, every column the same" }
     : { source: "NBA.com's own box scores (tools/outside/nbacom, written into the archive by tools/odd-games/patch-nbacom.mjs): every game ESPN has without player numbers, whose box doesn't add up to the score, or doesn't list; every column, turnovers and fouls included", games: nb.games, lines: nb.lines, unnamed: nb.unnamed, notCounted: [],
         checked: "pbpstats for 972 of them (20,113 of 20,117 player lines the same) and the user's five Basketball Reference box scores; every ESPN team total against NBA.com's, turnovers aside (team turnovers), 99.9% the same" },

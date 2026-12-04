@@ -154,10 +154,14 @@ export const TOV_PF = ["tov", "tov0", "foulout", "nothing", "zeromin", "ones.6"]
  *          rebounds, assists, fouls and shot attempts 1973-74 (a team-game without one is left out by itself); minutes
  *          1976-77 (4 to 7% of lines have none before); threes made 1979-80, the line's first season; three-point attempts,
  *          steals, blocks and offensive rebounds 1983-84; turnovers 1993-94 (8 to 14% of team-games lack them as late as
- *          1990-93); positions, starters and a line's seconds (a box-score entry in 0 minutes) are ESPN's, 1993-94.
+ *          1990-93); starters and a line's seconds (a box-score entry in 0 minutes) are ESPN's, 1993-94 (NBA.com's old box
+ *          scores name no starters). 0.231.0 (the user, 12/4, of "6 blocks by a guard · The 19th since 1993-94": "we have data
+ *          from 1973. we should be checking across the board"): a position no longer holds a level at 1993-94. An older
+ *          game's player takes ESPN's position when his career reaches 1993-94, else NBA.com's (src/data/older-ids.json
+ *          `pos`; a two-position label counts as the first, mine), so a position level starts with its stat.
  * An average (`avg`) is his other games that season with minutes, so it starts with the minutes.
  */
-export const ODD_FIRST = { base: 1973, fga: 1973, reb: 1973, ast: 1973, pf: 1973, min: 1976, avg: 1976, fg3m: 1979, fg3a: 1983, stl: 1983, blk: 1983, oreb: 1983, tov: 1993, pos: 1993, starter: 1993, sec: 1993 };
+export const ODD_FIRST = { base: 1973, fga: 1973, reb: 1973, ast: 1973, pf: 1973, min: 1976, avg: 1976, fg3m: 1979, fg3a: 1983, stl: 1983, blk: 1983, oreb: 1983, tov: 1993, pos: 1973, starter: 1993, sec: 1993 };
 const FIVE = ["reb", "ast", "stl", "blk"];
 export const ODD_READS = {
   noft: [], ftshare: [], nofg: [], all3: ["fg3m"], fta: [], ofg: ["fga"], o3: ["fg3m", "fg3a"], brick: ["fga"], ftmiss: [], perfg: ["fga"], perft: [],
@@ -312,7 +316,7 @@ export const RUN_MIN = 20;
 export const RUN_MAX = 6;
 // 0.228.0: what each run reads (ODD_FIRST), as ODD_READS for the templates
 export const RUN_READS = { half: ["avg", "min"], seventy: ["avg", "min"], st0: ["starter", "min"], cold: ["avg", "min", "fga"] };
-export const runFirstYear = (id) => Math.max(ODD_FIRST.base, ...(RUN_READS[id] || ["pos"]).map((k) => ODD_FIRST[k] ?? 1993));
+export const runFirstYear = (id) => Math.max(ODD_FIRST.base, ...(RUN_READS[id] || ["sec"]).map((k) => ODD_FIRST[k] ?? 1993));
 export const RUNS = [
   { id: "half", what: "a 20-point scorer under half his average", test: (l, x) => !!x.avg && x.avg.pts >= 20 && l.pts < 0.5 * x.avg.pts, say: "under half his scoring average" },
   { id: "seventy", what: "a 22-point scorer under 70% of his average", test: (l, x) => !!x.avg && x.avg.pts >= 22 && l.pts < 0.7 * x.avg.pts, say: "under 70% of his scoring average" },

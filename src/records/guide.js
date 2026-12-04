@@ -31,8 +31,17 @@ import { playedIn } from "../situations/played.js";
 export const strictKey = (n) => {
   const suffix = /\s+(Jr\.?|Sr\.?|II|III|IV)\s*$/i.exec(String(n || ""));
   // 0.72: "A.J. Green" (the Guide) is "AJ Green" (ESPN): initials match with or without their periods.
-  return `${nameKey(n).replace(/\./g, "").replace(/\s+/g, " ").trim()}${suffix ? ` ${suffix[1].replace(/\./, "").toLowerCase()}` : ""}`;
+  const k = `${nameKey(n).replace(/\./g, "").replace(/\s+/g, " ").trim()}${suffix ? ` ${suffix[1].replace(/\./, "").toLowerCase()}` : ""}`;
+  return SAME_SUFFIX.get(k) || k;
 };
+/**
+ * 0.231.0: one player printed with a suffix in one place and without it in another, by name, so every reader of strictKey
+ * agrees (seasonKey below still catches a new one in the lists it serves). Printed "Bobby Portis Jr.", "GG Jackson II",
+ * "P.J. Washington Jr." and "Tolu Smith III" are the box scores' "Bobby Portis", "GG Jackson", "P.J. Washington" and
+ * "Tolu Smith"; the postseason list's "Trey Murphy" is the box scores' "Trey Murphy III". None has a father or son in the
+ * league's records (Gary Payton and Gary Payton II stay two players). tools/audit-names.py finds them.
+ */
+const SAME_SUFFIX = new Map([["bobby portis jr", "bobby portis"], ["gg jackson ii", "gg jackson"], ["pj washington jr", "pj washington"], ["tolu smith iii", "tolu smith"], ["trey murphy", "trey murphy iii"]]);
 
 /**
  * 0.230.1: a printed name matched to this season's players. The Cup guide's "Bobby Portis Jr." is the box scores'

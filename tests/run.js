@@ -1564,9 +1564,19 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
       "NBA Cup: the guide's Bobby Portis Jr. is the box scores' Bobby Portis (his Cup games this season count); the guide's Gary Payton is still never Gary Payton II", JSON.stringify([bp, gpay]));
     const n = (list) => (k) => list.filter((x) => strictKey(x) === k).length;
     ok(seasonKey("Bobby Portis Jr.", n(["Bobby Portis"])) === "bobby portis" && seasonKey("Gary Payton", n(["Gary Payton II"])) === "gary payton"
-      && seasonKey("Tim Hardaway Jr.", n(["Tim Hardaway Jr.", "Tim Hardaway"])) === "tim hardaway jr" && seasonKey("Bobby Portis Jr.", n(["Bobby Portis", "Bobby Portis"])) === "bobby portis jr"
+      && seasonKey("Tim Hardaway Jr.", n(["Tim Hardaway Jr.", "Tim Hardaway"])) === "tim hardaway jr" && seasonKey("Young Wing II", n(["Young Wing", "Young Wing"])) === "young wing ii" && seasonKey("Young Wing II", n(["Young Wing"])) === "young wing"
       && seasonKey("Glenn Robinson III", n([])) === "glenn robinson iii",
       "names: a printed suffix nobody this season carries matches the one player with the bare name; never the other way, never two players, never when the suffix is in the box scores");
+    // 0.231.0 (the user, 12/4: "any other discrepancies or full name suffixes that cause issue?"): the eight printed names
+    // tools/audit-names.py found, each read as the box scores' name by every reader of nameKey and strictKey
+    const pairs = [["Nicolas Claxton", "Nic Claxton"], ["Cam Johnson", "Cameron Johnson"], ["Ron Holland II", "Ronald Holland II"], ["Bobby Portis Jr.", "Bobby Portis"],
+      ["GG Jackson II", "GG Jackson"], ["P.J. Washington Jr.", "P.J. Washington"], ["Tolu Smith III", "Tolu Smith"], ["Trey Murphy", "Trey Murphy III"]];
+    const cs26 = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-career-seasons-2026-27.json"), "utf8")), fr26 = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-franchise-careers-2026-27.json"), "utf8"));
+    ok(pairs.every(([a, b]) => strictKey(a) === strictKey(b)) && nameKey("Nicolas Claxton") === nameKey("Nic Claxton") && sameName("Cam Johnson", "Cameron Johnson")
+      && strictKey("Gary Payton") !== strictKey("Gary Payton II") && strictKey("Tim Hardaway") !== strictKey("Tim Hardaway Jr.") && strictKey("Troy Murphy") !== strictKey("Trey Murphy III")
+      && nameKey("Cam Thomas") === "cam thomas" && nameKey("Ron Harper") === "ron harper"
+      && cs26.players["Nicolas Claxton"]?.length >= 6 && cs26.players["Cam Johnson"]?.length >= 6 && fr26.franchises.BKN.active["Nicolas Claxton"]?.blk > 400,
+      "names (0.231.0): the Guide's Nicolas Claxton, Cam Johnson and Ron Holland II and five suffix variants read as the box scores' names; fathers and sons, and other players with the short first name, are untouched");
   }
 }
 
@@ -2353,11 +2363,16 @@ await bridgeChecks(ok, root);
       const O2 = await import("../src/situations/oddlines.js"), yr = (k) => +HT.t[k].from.slice(0, 4);
       ok(all.every((k) => O2.readsOf(k) !== null && yr(k) === O2.firstYearOf(k) && HT.t[k].seasons === 2026 - yr(k))
         && O2.firstYearOf("ftshare.60") === 1973 && O2.firstYearOf("quick.25in20") === 1976 && O2.firstYearOf("all3.25") === 1979 && O2.firstYearOf("x5.4") === 1983 && O2.firstYearOf("o3.8") === 1983
-        && ["cast.15", "greb.15", "gblk.5", "c3.6", "bench.40", "tov.8", "tov0.5", "nothing.12", "zeromin.1", "ones.6"].every((k) => O2.firstYearOf(k) === 1993 && HT.t[k].n === modern(k))
+        && ["bench.40", "tov.8", "tov0.5", "nothing.12", "zeromin.1", "ones.6"].every((k) => O2.firstYearOf(k) === 1993 && HT.t[k].n === modern(k))
+        // 0.231.0 (the user, 12/4, of "6 blocks by a guard · The 19th since 1993-94": "we have data from 1973. we should be checking across
+        // the board instead of limiting us to 1993"): a position line starts with its stat; the counts since 1993-94 are unchanged
+        && O2.firstYearOf("greb.15") === 1973 && O2.firstYearOf("cast.15") === 1973 && O2.firstYearOf("gblk.6") === 1983 && O2.firstYearOf("c3.6") === 1979
+        && modern("greb.15") === 350 && HT.t["greb.15"].n === 417 && modern("gblk.5") === 68 && HT.t["gblk.5"].n === 84 && modern("gblk.6") === 17 && HT.t["gblk.6"].n === 18
+        && modern("cast.12") === 156 && HT.t["cast.12"].n === 179 && modern("c3.6") === 109 && HT.t["c3.6"].n === 111 && HT.t["gblk.6"].from === "1983-84" && HT.t["gblk.6"].seasons === 43
         && O2.firstYearOf("lowpts.ra") === 1973 && O2.firstYearOf("lowpts.td") === 1983 && O2.firstYearOf("ones.5") === 1983
-        && HT.t["cast.15"].n === 38 && HT.t["bench.40"].n === 37 && HT.t["tov.8"].n === 1384 && HT.again["ftshare.60"][2].n === 14 && HT.runsFrom.half === "1976-77" && HT.runsFrom.st0 === "1993-94"
+        && HT.t["cast.15"].n === 39 && modern("cast.15") === 38 && HT.t["bench.40"].n === 37 && HT.t["tov.8"].n === 1384 && HT.again["ftshare.60"][2].n === 14 && HT.runsFrom.half === "1976-77" && HT.runsFrom.st0 === "1993-94"
         && HT.x5.length === 178 && HT.x5.every((r) => r[6] >= "1983-10-01"),
-        "odd lines (0.228.0; the user, 12/3: \"we have data back to the 70s. why is this checking only until 1993-94\"): every level names what it reads and counts from the first season every game has it (free-throw lines 1973-74, minutes 1976-77, threes 1979-80, steals and blocks 1983-84); a line that needs a position, a starter, a turnover or a 0-minute entry is counted as before; two straight games of 15+ points mostly at the line: 14 times, not 9",
+        "odd lines (0.228.0; the user, 12/3: \"we have data back to the 70s. why is this checking only until 1993-94\"): every level names what it reads and counts from the first season every game has it (free-throw lines 1973-74, minutes 1976-77, threes 1979-80, steals and blocks 1983-84); a line that needs a starter, a turnover or a 0-minute entry is counted as before; a line that needs a position starts with its stat (0.231.0: a guard's 6 blocks 18 times since 1983-84, Michael Jordan's of 12/2/86 the one before 1993-94); two straight games of 15+ points mostly at the line: 14 times, not 9",
         JSON.stringify(all.filter((k) => O2.readsOf(k) === null || yr(k) !== O2.firstYearOf(k)).slice(0, 5)));
       // the wording follows the level, not the file
       const H1 = { from: "1973-74", t: { "noft.30": { what: "30+ points without a free throw attempt", n: 20, l5: 1, from: "1973-74" }, "bench.40": { what: "40+ points off the bench", n: 37, l5: 8, from: "1993-94" } } };
@@ -2411,7 +2426,7 @@ await bridgeChecks(ok, root);
       "0.118.0: \"off the bench\" is said only when that side's box score marks five starters (ESPN marks none for 482 old team-games, which had counted Dwyane Wade's 40 on 3/8/06 as a reserve's)", JSON.stringify(NS.map((o) => [o.name, o.hits.map((h) => h.key)])));
     const HT = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-history.json"), "utf8")), PT = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-players.json"), "utf8"));
     // 0.228.0: the runs that read an average count from 1976-77 (half 3 straight: 34, was 23 from 1993-94); a starter's is ESPN's, as before
-    ok(HT.t["bench.40"].n === 37 && HT.t["bench.35"].n === 147 && HT.noStarters === 589 && HT.runs.half[3].n === 34 && HT.runs.st0[3].n === 7 && HT.runs.seventy[5].n === 8 && HT.runs.cold[4].n === 12 && HT.again["cast.12"][2].n === 20 && !HT.again["zeromin.1"]
+    ok(HT.t["bench.40"].n === 37 && HT.t["bench.35"].n === 147 && HT.noStarters === 589 && HT.runs.half[3].n === 34 && HT.runs.st0[3].n === 7 && HT.runs.seventy[5].n === 8 && HT.runs.cold[4].n === 12 && HT.again["cast.12"][2].n === 21 && !HT.again["zeromin.1"]
       && PT.since === "2023-24" && Object.keys(PT.p).length > 300 && Object.values(PT.p).every((e) => e.g > 0 && Object.values(e.k).every(([n, d]) => n >= 1 && /^\d{4}-\d\d-\d\d$/.test(d))),
       "0.118.0: the history holds how often each run reached each length (under half his average three straight: 21 times) and each repeat; 40 points off the bench is 37 on file, not 55; the players' table covers 2023-24 on");
     const pageT = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");

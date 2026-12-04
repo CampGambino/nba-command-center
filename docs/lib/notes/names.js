@@ -23,7 +23,21 @@ export function cleanName(s) {
     .trim();
 }
 
+/**
+ * 0.231.0 (the user, 12/4: "any other discrepancies or full name suffixes that cause issue?"): one player under two first
+ * names. The NBA Guide and the team guides print "Nicolas Claxton", "Cam Johnson" and "Ron Holland II"; the box scores say
+ * "Nic Claxton", "Cameron Johnson" and "Ronald Holland II", so their seasons in the Guide and their totals on the franchise
+ * lists never met this season's games. A printed key reads as the box scores' key. tools/audit-names.py finds them:
+ * add a pair here when it finds another.
+ */
+export const SAME_NAME = new Map([["nicolas claxton", "nic claxton"], ["cam johnson", "cameron johnson"], ["ron holland", "ronald holland"]]);
+
 export function nameKey(s) {
+  const k = plainKey(s);
+  return SAME_NAME.get(k) || k;
+}
+
+function plainKey(s) {
   return cleanName(s)
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
