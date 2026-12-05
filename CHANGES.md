@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.247.0 (2026-12-05): 🔄 STILL ON THE BENCH waits 4:30, was 3:00 (bridge v61)
+
+The user, 12/5, on the counts in 0.246.1: **"Can wait 4.5 minutes. Meet in the middle."** (offered: 3:00 now, 6:00). Also: **"Capping might miss something important so no"**, so pre-game cards stay uncapped.
+
+- A starter's card for sitting past his usual first-half return (🔄 STILL ON THE BENCH, and a starter sitting with fouls) now waits 4:30 past it (`LATE_RETURN` 270). 🔄 HASN'T CHECKED IN keeps its 3:00 (`LATE_IN`, new). The user's questions about it (17+ minutes; players who never play) are answered in chat, not yet decided.
+- **On the same five 10+ game nights** (tools/replay): STILL ON THE BENCH goes from 14.2 cards a night to 6.4, and all cards from 128.0 to 120.2.
+- **Tested.** The rotation test's starter is now 4:30 past his usual return, and a new one only 4:00 past gets no card. 1,577 checks pass with the notes PDFs.
+
 ## 0.246.1 (2026-12-05): how often each bridge card fires on a 10+ game night (a count, no threshold changed)
 
 NBA Live (v2026.12.05), step 5: **"Please count how often each bridge card fires on a 10+ game night and show me the list before changing any thresholds."**

@@ -171,6 +171,9 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v61, 0.247.0; the user, 12/5, on how often each card fires: "Can wait 4.5 minutes. Meet in the middle"):
+ *       🔄 STILL ON THE BENCH (and a starter sitting on fouls) waits 4:30 past his usual return, was 3:00 (on five 10+
+ *       game nights: 14.2 cards a night to 6.4). 🔄 HASN'T CHECKED IN keeps 3:00 (LATE_IN).
  *     - (v60, 0.246.0; NBA Live v2026.12.05 asked, for the user's League Alerts: "1. Chase cards … add a field … chase:
  *       { stat, need, name } … NBA Live keeps a chase card on top only while that player is on the floor and the need is
  *       within 10 pts / 5 reb / 4 ast / 3 threes / 2 stl or blk. 2. Then … drop the 'N TO GO' wording … The user's rule
@@ -237,7 +240,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 60;
+  var VERSION = 61;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2186,7 +2189,8 @@ function teamStake(t, g) {
   var SEASON_TOP = 10, TEAM_TOP = 5;         // a place on the season's lists worth a card
   var Q_MIN = 15, H_MIN = 22, TQ_MIN = 40;    // and the least that can make one
   var IRON_GAME = 300, IRON_HALF = 120;        // v15: a player who hasn't sat: from 5:00 left in the game, 2:00 left in a half
-  var LATE_RETURN = 180;                      // seconds past his usual return
+  var LATE_RETURN = 270;                      // seconds past a starter's usual return (v61: 4:30, was 3:00; the user, 12/5: "Can wait 4.5 minutes. Meet in the middle")
+  var LATE_IN = 180;                          // seconds past a reserve's usual first check-in (🔄 HASN'T CHECKED IN)
   var LEAD = 20;                              // a lead lost is a card from here (v16: 20, was 15: 18 of the season's first 197 games
                                               // had a 15-point lead lost, 8 a 20-point one; the user, 11/16)
   var BIG_IMPORTANCE = 50;                    // v18: a milestone this big shows as soon as he plays; a lesser one only within reach
@@ -2822,7 +2826,7 @@ function teamStake(t, g) {
         if (court[side].has(p.id) || court[side].has(String(p.id))) return;
         var R = (F.rotation || {})[p.id];
         if (!R || R.in1 == null || !R.n || R.n.in1 < 5 || R.n.in1 < 0.7 * (R.gp - (R.starts || 0))) return;
-        if (now < R.in1 + LATE_RETURN || now >= 2 * QTR) return;
+        if (now < R.in1 + LATE_IN || now >= 2 * QTR) return;
         var name = p.name || ("#" + p.id);
         fire("cc-in-" + p.id + "-" + game.id, base({ hold: true, icon: "🔄 HASN'T CHECKED IN",
           text: name + " (" + team + ") hasn't played yet · usually checks in by " + clockAt(R.in1) + " (median of " + R.n.in1 + " games off the bench)",
