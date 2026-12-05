@@ -143,6 +143,10 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
       }
       return {
         player: i.player, espnId: i.espnId, nbaId: i.nbaId ?? null, origin: i.origin, stat: i.stat, label: i.label, kind: i.kind, scope: i.scope,
+        // 0.244.0 (the user, 12/4, of Alexander-Walker's "3FGM through 20 games in Hawks history" card with the Hawks' all-time
+        // threes on its back: "why is the back of the card all-time rather than the subset we're looking at?"): the subset
+        // was dropped here, so NBA Live's rule since v31 (no all-time or franchise board for a subset list) never saw it.
+        ...(i.qualifier ? { qualifier: i.qualifier } : {}),
         target: i.target, current: i.current, need: i.need,
         // Some notes print only the rank a pass reaches ("3rd all-time"), not who is passed.
         passing: i.passing ? { player: i.passing.player ?? (i.passing.rank ? `No. ${i.passing.rank}` : null), rank: i.passing.rank ?? null } : null,

@@ -81,6 +81,15 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
 
   const lastSeason = seasonEndYear(today) - 1;
   const formCache = new Map();
+  // Games he has played this season: the box scores read here cover the team's last 20; past that, his ESPN game log.
+  const teamPlayed = regular.filter((g) => g.final && g.date < today).length;
+  async function playedThisSeason(id) {
+    const inBoxes = boxes.filter(({ box }) => box.players.find((p) => p.id === id)?.played).length;
+    if (teamPlayed <= boxes.length) return inBoxes;
+    const log = await (espn.gameLogNow || espn.gameLog)(id, seasonEndYear(today));
+    if (!log.ok) return inBoxes;
+    return log.data.types.filter((t) => /regular season/i.test(t.name) && !t.playIn).flatMap((t) => t.games).filter((g) => g.date == null || String(g.date).slice(0, 10) < today).length;
+  }
   async function formOf(id) {
     if (formCache.has(id)) return formCache.get(id);
     const lines = [];
@@ -130,6 +139,14 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
       continue;
     }
     if (!upcoming.length) { it.note = "no upcoming games"; continue; }
+    // 0.244.0 (the user, 12/4: "he has played 21 games already this season. why is this displaying"): a list of a season's
+    // first N games ("3FGM through 20 games") is a chase only while he has played fewer than N; after that his total on
+    // it is frozen and nothing he does tonight counts.
+    const windowN = gameWindow(m.qualifier);
+    if (windowN != null) {
+      const gp = await playedThisSeason(t.espnId);
+      if (gp >= windowN) { it.stale = true; it.note = `the list counts a season's first ${windowN} games; he has played ${gp}`; continue; }
+    }
     const f = await formOf(t.espnId);
     if (!f.lines.length) { it.note = "no recent games to project from"; continue; }
     const injury = injuries[t.espnId] || null;
@@ -207,6 +224,11 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
 }
 
 const round = (x) => (x == null ? null : Math.round(x * 1000) / 1000);
+/** "through 20 games", "through the first 20 games", "first 20 games" -> 20; any other qualifier -> null. */
+export function gameWindow(q) {
+  const m = /\b(?:through (?:the |his )?(?:first )?|first )(\d+) games\b/i.exec(String(q || ""));
+  return m ? +m[1] : null;
+}
 // 0.227.0 (the user, 12/3, of "Matas Buzelis: 2 field goal attempts from 1,750" under Likely tonight: "do field goal
 // attempts matter? find out"): a round number of attempts or fouls counts tries, not something done. They came onto the
 // list only because Chicago's, Boston's and Orlando's notes print them as columns of a career table; importance.js already

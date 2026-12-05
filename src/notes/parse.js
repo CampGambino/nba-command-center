@@ -245,7 +245,7 @@ const onRoster = (roster, name) => [...roster.values()].some((r) => sameName(r.n
 export function subsetLabel(title, fallback) {
   // A title that took in some prose before it ("…teenager in NBA history (1,762+). MOST POINTS BY A TEEN, NBA HISTORY"): from its last "MOST".
   const raw = String(title || ""), at = raw.search(/\bMOST\s+(?!.*\bMOST\s)/i);
-  const t = (at > 0 ? raw.slice(at) : raw).replace(/\([^)]*\)/g, " ").replace(/^\s*(?:most|career|all[- ]time)\s+/i, "").replace(/,?\s*(?:in\s+)?(?:nba|league|franchise|team)\s+history\b.*$/i, "")
+  const t = (at > 0 ? raw.slice(at) : raw).replace(/\([^)]*\)/g, " ").replace(/^\s*(?:most|career|all[- ]time)\s+/i, "").replace(/,?\s*(?:in\s+)?(?:nba|league|franchise|team|[a-z0-9.'-]+(?: [a-z0-9.'-]+)?)\s+history\b.*$/i, "")
     .replace(/\s+/g, " ").trim().toLowerCase();
   return t && t.length <= 60 ? t : fallback;
 }

@@ -443,6 +443,26 @@ for (const [team, r] of Object.entries(results)) {
       ok(nr && nr.pTonight === 0 && nr.eta?.game >= 7, "watch: Naz Reid needs 7 games -> not tonight, game 7 at the earliest", JSON.stringify(nr && { p: nr.pTonight, eta: nr.eta }));
       const ballW = w1.items.filter((i) => i.player === "LaMelo Ball");
       ok(ballW.length && ballW.every((i) => !i.publishable && i.pTonight == null), "watch: traded players' franchise chases are not projected or published");
+      // 0.244.0 (the user, 12/4, of Alexander-Walker's "3FGM through 20 games in Hawks history" card on his 21st game: "why is
+      // this displaying, and why is the back of the card all-time rather than the subset we're looking at?")
+      {
+        const { gameWindow } = await import("../src/anticipate/watch.js");
+        const pick = cha.find((m) => m.kind === "pass" && wi(m.player, m.stat) && wi(m.player, m.stat).pTonight != null);
+        const sub = (q) => [{ ...pick, qualifier: q, label: `${pick.label} ${q}` }];
+        const done = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("through 2 games"), espn, today: "2026-11-09", sims: 500 })).items[0];
+        const open = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("through 70 games"), espn, today: "2026-11-09", sims: 500 })).items[0];
+        const teen = (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: sub("by a teen"), espn, today: "2026-11-09", sims: 500 })).items[0];
+        const BS = fs.readFileSync(path.join(root, "src", "site", "build.js"), "utf8");
+        ok(gameWindow("through 20 Games") === 20 && gameWindow("THROUGH THE FIRST 15 GAMES") === 15 && gameWindow("first 10 games") === 10 && gameWindow("by a teen") === null
+          && done.stale && /first 2 games; he has played \d+/.test(done.note) && !open.stale && open.pTonight != null && open.qualifier === "through 70 games" && !teen.stale
+          && /\.\.\.\(i\.qualifier \? \{ qualifier: i\.qualifier \} : \{\}\)/.test(BS),
+          "watch (0.244.0): a list of a season's first N games is no chase once he has played N (left out, as a stale item is); the subset reaches watch.json, so NBA Live never puts the all-time or franchise board on its back",
+          JSON.stringify({ pick: pick && [pick.player, pick.stat], done: [done.stale, done.note], open: [open.stale, open.pTonight, open.qualifier], teen: teen.stale }));
+        const { subsetLabel } = await import("../src/notes/parse.js");
+        ok(subsetLabel("3FGM THROUGH 20 GAMES IN HAWKS HISTORY THREES", "3-pointers") === "3fgm through 20 games" && subsetLabel("MOST STEALS BY A ROOKIE, MAVS HISTORY", "steals") === "steals by a rookie"
+          && subsetLabel("MOST POINTS BY A ROOKIE, TRAIL BLAZERS HISTORY", "points") === "points by a rookie",
+          "notes (0.244.0): a subset's label drops \"in Hawks history\" and what follows it, as it did \"NBA history\" (\"3fgm through 20 games in hawks history threes\" was the card's words)");
+      }
       const ranked = rank(w1.items);
       ok(ranked.tonight.every((i) => i.pTonight >= 0.05) && ranked.soon.every((i, k, arr) => k === 0 || arr[k - 1].eta.game <= i.eta.game), "watch: tonight list and upcoming list ordered as documented");
       ok(w1.items.every((i) => i.pPlayTonight == null || i.pPlayTonight <= 0.97), "watch: nobody is ever 100% to play");

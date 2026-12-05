@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.244.0 (2026-12-04): a "first N games" list ends after N games; a subset list's card never shows the all-time board
+
+The user, 12/4, of NBA Live's card "Nickeil Alexander-Walker (ATL) — 2 3fgm through 20 games in hawks history threes from passing Trae Young (#1)", whose back listed the Hawks' all-time threes (Young 1,295 … Alexander-Walker 25th, 71): **"he has played 21 games already this season. why is this displaying, and why is the back of the card all-time rather than the subset we're looking at?"**
+
+**Why it showed.** Atlanta's notes list the most threes through a season's first 20 games in Hawks history (Young 72, Alexander-Walker 68 after his 20th). Nothing knew such a list closes: the Watch List kept it as a chase and NBA Live added tonight's threes (68 + 3 = 71) to a total that can't change any more. **Now** (src/anticipate/watch.js `gameWindow`): a list of a season's first N games ("through 20 games", "through the first 15 games", "first 50 games") is no chase once he has played N games this season (the box scores read for his form; past the team's 20th game, his ESPN game log). It is kept as a stale item with the reason, and NBA Live skips stale items, as before. A window still open (Champagnie's "first 50 games of a season") stays.
+
+**Why the back was all-time.** Since bridge v31 (0.142.3, Flagg's "rebounds by a teen") NBA Live puts no all-time or franchise board on a subset list's card, and the Watch List carries the subset, but the site build (src/site/build.js) left it out of watch.json, so NBA Live never saw it. On 12/4 that touched 16 chases, among them Okongwu's "Hawks centers" lists, Kispert's "Class of 2021", McCollum's "active" threes and Flagg's "by a teen" lists. **Now** watch.json carries `qualifier`; the bridge is unchanged (v57).
+
+**The words.** A subset's label dropped "NBA history" and what followed it but not a team's: "3fgm through 20 games in hawks history threes" is now "3fgm through 20 games" (src/notes/parse.js `subsetLabel`; "steals by a rookie" from "MOST STEALS BY A ROOKIE, MAVS HISTORY").
+
+**Tested.** New: a Charlotte chase given "through 2 games" is stale with its reason, "through 70 games" and "by a teen" are not, and the site build passes the subset; the label cases. 1,574 checks pass with the notes PDFs.
+
+**Still unproven.** The fix reaches NBA Live with the next build of watch.json. The card already fired tonight stays until NBA Live is reloaded.
+
 ## 0.243.0 (2026-12-04): player quarter box scores, 1996-97 to now, from NBA.com's play-by-play (kept on the PC)
 
 The user, 12/4: **"It would be great to get player quarter box scores for nba."** Then: **"My pc should work. Then we'll have an idea about records we can track in nba live."**
