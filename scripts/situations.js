@@ -933,8 +933,25 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const FL = flowLeaderLines({ flow: flowW, hist: fs.existsSync(histF) ? JSON.parse(fs.readFileSync(histF, "utf8")) : null, since,
           teams: new Set(slate.flatMap((g) => [g.away, g.home])), games: slate });
         if (FL.lastNight.length || FL.tonight.length) console.log(`flow leaders: ${[...FL.lastNight, ...FL.tonight].map((l) => l.text.slice(0, 70)).join("; ")}`);
-        lastNight = [...W.lastNight, ...BP, ...FL.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
+        // 0.250.0: the league's top passer-to-scorer duos (src/situations/duos.js)
+        const { duoLines } = await import("../src/situations/duos.js");
+        const DU = duoLines({ flow: flowW, since, teams: new Set(slate.flatMap((g) => [g.away, g.home])) });
+        prep.lines.push(...DU.tonight);
+        if (DU.lastNight.length || DU.tonight.length) console.log(`duos: ${[...DU.lastNight, ...DU.tonight].map((l) => l.text.slice(0, 70)).join("; ")}`);
+        lastNight = [...W.lastNight, ...BP, ...FL.lastNight, ...DU.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...W.tonight, ...FL.tonight);
+        // 0.250.0: on a Cup night, players and teams far from their usual selves in Cup games (src/situations/cupoutliers.js)
+        const recF = path.join(root, "docs", "data", "records.json");
+        const cupOut = fs.existsSync(recF) ? JSON.parse(fs.readFileSync(recF, "utf8")).cup : null;   // written by the records block above
+        if (cupOut?.vsSeason) {
+          const { cupOutlierLines, cupGamesTonight } = await import("../src/situations/cupoutliers.js");
+          const yr = store.season || Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 8 ? 1 : 0);
+          const cupF = path.join(root, "src", "data", `nba-cup-${yr - 1}-${String(yr).slice(2)}.json`);
+          const cupG = fs.existsSync(cupF) ? cupGamesTonight(slate, JSON.parse(fs.readFileSync(cupF, "utf8")), today) : [];
+          const CO = cupOutlierLines({ vsSeason: cupOut.vsSeason, games: cupG });
+          prep.lines.push(...CO);
+          if (CO.length) console.log(`Cup vs season: ${CO.map((l) => l.text.slice(0, 60)).join("; ")}`);
+        }
         if (W.lastNight.length || W.tonight.length) console.log(`wire to wire: ${[...W.lastNight, ...W.tonight].map((l) => l.text.slice(0, 60)).join("; ")}`);
       } catch (e) { prep.errors.push(`wire to wire: ${e.message}`); }
       // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)

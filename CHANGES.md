@@ -2,6 +2,23 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.250.0 (2026-12-05): Cup-night outliers and the NBA's top assist duos as storylines; 🤝 TOP DUO in NBA Live (bridge v64)
+
+The user, 12/5: **"I can't find the nba cup vs season stats in the game flow page. It would be nice to see which players perform much better or worse in either in case any of the few games upcoming have an outlier. Also, the team angle you suggested works. No need for round number on assist network but the rest reads good."**
+
+**1. Cup vs season lines** (src/situations/cupoutliers.js). The comparison lives on Records → NBA Cup (it left Game Flow in 0.57.0) and never reached the storylines. Now, on a Cup night, for the teams playing a Cup game:
+- a player with 3+ Cup games and 8+ others whose Cup average is 2.5+ standard errors from his others, and at least 5 points, 3 rebounds, 3 assists or 1.5 threes apart (his biggest one; two a team at most): "Ronald Holland II: 12.7 points a game in his 3 Cup games, 4.5 in his other 18 (z +3.2)"
+- a team with 4+ Cup games whose margin is 8+ points a game apart: "BOS: 3-1 in Cup games (+16.8 a game), 11-7 in its others (+6.2)"
+- A Cup night is a Group Play game on the guide's schedule, or a knockout date (quarterfinals, semifinals, final).
+
+**2. Assist duos** (src/gameflow/stats.js `duos`, src/situations/duos.js). Every made shot with its assist in the Game Flow files, by passer and scorer; the league's top 40 pairs go in flowstats.json. Lines: the NBA's top pair, or one within 3 of it, on a team playing tonight; last night's pair that took the lead. No round numbers. Today: Stephon Castle to Victor Wembanyama 59, Nikola Jokic to Jamal Murray 58.
+
+**3. NBA Live (bridge v64): 🤝 TOP DUO** when a pair takes the NBA lead during a game: tonight's assists read from the play-by-play text "(Name assists)", matched to the scorer's team's box score by name, added to the pair's count before today. Not for a tie, not for a pair already in front.
+
+**Tested:** 3 new checks (1,582 pass): the Cup lines on a group night, a knockout night and an off night, with a 2-game player, a team off the slate and a small gap left out; duo lines tonight and last night; the bridge card when a pair passes the leader, not on a tie, not when already in front. Run on today's data: tonight's Cup lines are Ronald Holland II and BOS; no duo line tonight (SAS and DEN are off).
+
+**Unproven:** ESPN's play text has to carry "(Name assists)" live, as it does in the archive. If the pair in second place plays the same night, the card names its morning count.
+
 ## 0.249.0 (2026-12-05): Game Flow's team counts as storylines and NBA Live cards, with their history since 1996-97 (bridge v63)
 
 The user, 12/5, with NBA Communications' **"Tonight marks the Hawks' eighth win this season after trailing by double digits, an NBA high."**: **"Was this tracked and identified in the command center?"**

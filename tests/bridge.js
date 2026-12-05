@@ -1006,6 +1006,25 @@ export async function bridgeChecks(ok, root, deps = {}) {
       JSON.stringify({ atl, phi, r2: [...r2.cards.keys()], r3: [...r3.cards.keys()] }));
   }
   {
+    // v64 (0.250.0; the user, 12/5, of Game Flow's assist network: "No need for round number on assist network but the rest
+    // reads good"): a passer-to-scorer pair takes the NBA lead in assisted baskets tonight.
+    const duo = (a, s, aName, sName, team, n, d = "2026-11-07", nd = 2) => ({ a, s, aName, sName, team, n, d, nd });
+    const setFlow = (castle) => { flowData = { season: "2026-27", games: 120, quarters: [], halves: [], teamQuarters: [], fouls: {}, leads: {},
+      duos: [duo("15", "3112335", "Nikola Jokic", "Jamal Murray", "DEN", 58), duo("4845367", "5104157", "Stephon Castle", "Victor Wembanyama", "SAS", castle)] }; };
+    const dime = (k) => ({ badge: "fg", playerId: "5104157", qtr: "Q1", clock: (10 - k) + ":00", desc: "Victor Wembanyama makes 2-foot dunk (Stephon Castle assists)" });
+    const game = (n) => [{ id: "gD", status: "live", period: 2, clock: "6:00", away: { tricode: "SAS", score: 40, linescores: [] }, home: { tricode: "UTA", score: 38, linescores: [] },
+      plays: Array.from({ length: n }, (_, k) => dime(k)).concat([{ badge: "fg", playerId: "5104157", qtr: "Q2", clock: "9:00", desc: "Victor Wembanyama makes 24-foot three point jumper" }]),
+      boxscore: { away: [pl("5104157", { name: "Victor Wembanyama" }), pl("4845367", { name: "Stephon Castle" })], home: [] } }];
+    const go = async (castle, n) => { setFlow(castle); const r = run({ games: game(n) }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards.get("cc-duo-gD-4845367-5104157"); };
+    const took = await go(57, 2), tie = await go(57, 1), already = await go(60, 2);
+    flowData = null;
+    ok(took && took.icon === "🤝 TOP DUO" && took.type === "milestone"
+      && took.text === "Stephon Castle has assisted Victor Wembanyama 2 times tonight: 59 this season, the most of any duo in the NBA (Nikola Jokic to Jamal Murray, 58)"
+      && !tie && !already && !/TO GO/.test(took.text + " " + (took.statLine || "")),
+      "bridge v64 (0.250.0): a passer-to-scorer pair taking the NBA lead tonight (from the play-by-play's \"(Name assists)\", matched to the box score) gets a 🤝 TOP DUO card; not a tie, not a pair already in front",
+      JSON.stringify({ took, tie, already }));
+  }
+  {
     // v59 (0.245.1; the user, 12/4: "disregard the wiggins alert that didn't spawn. that belongs to the nba live tracker"):
     // no Command Center card for a player outscoring the other team; the counts stay for NBA Live's own.
     const Z = { min: 20, pts: 0, tpm: 0, reb: 0, ast: 0, stl: 0, blk: 0, starter: false };

@@ -171,6 +171,11 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v64, 0.250.0; the user, 12/5, of Game Flow's assist network: "No need for round number on assist network but
+ *       the rest reads good"): 🤝 TOP DUO when a passer-to-scorer pair takes the NBA lead in assisted baskets during a
+ *       game (flowstats.json `duos`, the season's top pairs from the Game Flow files, plus tonight's assists read from
+ *       the play-by-play text, "(Name assists)", matched to his team's box score by name). Not for a tie, not for a pair
+ *       already in front.
  *     - (v63, 0.249.0; the user, 12/5, of NBA Communications' "Tonight marks the Hawks' eighth win this season after
  *       trailing by double digits, an NBA high": "Was this tracked and identified in the command center?" It was only
  *       counted on the Game Flow page. "You can build all three suggested"): at the final, a win after trailing by 10+ or a
@@ -253,7 +258,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 63;
+  var VERSION = 64;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1520,6 +1525,7 @@ function teamStake(t, g) {
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
       try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
       try { defenseChecks(game, sides, box, tag, scr); } catch (e) { state.defenseCheckError = String(e && e.message || e); }
+      try { duoChecks(game, sides, box, tag, scr); } catch (e) { state.duoError = String(e && e.message || e); }
     });
     if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + " (rebuild the Watch List; season facts still on)", true);
     status();
@@ -3030,6 +3036,41 @@ function teamStake(t, g) {
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
           statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
       }
+    });
+  }
+  // v64: a passer-to-scorer pair takes the NBA lead in assisted baskets tonight
+  function duoChecks(game, sides, box, tag, scr) {
+    var D = state.flow && state.flow.duos;
+    if (!D || D.length < 2 || (game.status !== "live" && game.status !== "final")) return;
+    var today = state.data && state.data.today, tonight = {};
+    (game.plays || []).forEach(function (pl) {
+      var m = /\(([^()]+?) assists?\)/.exec(String(pl && (pl.desc || pl.text) || ""));
+      if (!m || !pl.playerId) return;
+      ["away", "home"].forEach(function (side) {
+        var roster = box[side] || [];
+        if (!roster.some(function (p) { return String(p.id) === String(pl.playerId); })) return;
+        var k = nameKey(m[1]), by = roster.filter(function (p) { return nameKey(p.name) === k || nameKey(p.displayName) === k; });
+        if (by.length !== 1) return;
+        var key = by[0].id + ">" + pl.playerId;
+        tonight[key] = (tonight[key] || 0) + 1;
+      });
+    });
+    var pairOf = function (d) { return d.aName + " to " + d.sName; };
+    Object.keys(tonight).forEach(function (key) {
+      var a = key.split(">")[0], sId = key.split(">")[1];
+      var d = D.find(function (x) { return String(x.a) === String(a) && String(x.s) === String(sId); });
+      if (!d) return;                                         // not among the season's top pairs: can't be first tonight
+      var base = d.n - (d.d === today ? d.nd : 0), now = base + tonight[key];
+      var rival = D.filter(function (x) { return x !== d; }).sort(function (x, y) { return y.n - x.n; })[0];
+      if (!rival || base > rival.n || now <= rival.n) return; // already in front, or not in front yet
+      var team = String(d.team);
+      fire("cc-duo-" + game.id + "-" + a + "-" + sId, {
+        type: "milestone", icon: "🤝 TOP DUO",
+        text: d.aName + " has assisted " + d.sName + " " + tonight[key] + " time" + (tonight[key] === 1 ? "" : "s") + " tonight: " + now + " this season, the most of any duo in the NBA (" + pairOf(rival) + ", " + rival.n + ")",
+        statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[tonight[key], "TONIGHT"], [now, "SEASON"]]) : "",
+        sub: "Command Center · assisted baskets, from the Game Flow files and tonight's play-by-play",
+        live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+      });
     });
   }
   // v63: tonight's result makes a team's Game Flow count the NBA high, or ties it (the build's lines: src/situations/flowleaders.js)

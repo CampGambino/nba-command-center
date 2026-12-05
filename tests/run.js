@@ -8971,6 +8971,35 @@ await bridgeChecks(ok, root);
     "flow leaders (0.249.0): Game Flow's team counts as lines: two teams near the NBA high meeting tonight in one line, a team one behind, last night's game that made the NBA high with where it stands since 1996-97 (the Hawks' 8th win after trailing by 10+, as NBA Communications said it)",
     JSON.stringify({ t4, t5 }));
 }
+{
+  // 0.250.0 (the user, 12/5: "It would be nice to see which players perform much better or worse in either in case any of
+  // the few games upcoming have an outlier. Also, the team angle you suggested works.")
+  const { cupOutlierLines, cupGamesTonight } = await import("../src/situations/cupoutliers.js");
+  const cup = { group: [{ d: "2026-11-14", away: "BOS", home: "DET" }], knockout: { quarterfinals: ["2026-12-04", "2026-12-05"], semifinals: ["2026-12-08"], championship: "2026-12-11" } };
+  const games = cupGamesTonight([{ away: "BOS", home: "DET" }, { away: "LAL", home: "PHX" }], cup, "2026-11-14");
+  const koNight = cupGamesTonight([{ away: "BOS", home: "DET" }], cup, "2026-12-11"), offNight = cupGamesTonight([{ away: "BOS", home: "DET" }], cup, "2026-11-15");
+  const P = (id, name, tri, cupGp, baseGp, k, cupV, baseV, z) => ({ id, name, tri, cupGp, baseGp, cup: { [k]: cupV }, base: { [k]: baseV }, z: { [k]: z }, gap: { [k]: cupV - baseV } });
+  const vs = { players: [P("1", "Ronald Holland II", "DET", 3, 18, "pts", 12.7, 4.5, 3.2), P("2", "Few Games", "DET", 2, 18, "pts", 30, 10, 5), P("3", "Far Away", "LAL", 4, 18, "pts", 30, 10, 5), P("4", "Small Gap", "BOS", 4, 18, "reb", 9, 7, 3)],
+    teams: [{ tri: "BOS", cup: { n: 4, w: 3, l: 1, mg: 16.8 }, rest: { w: 11, l: 7, mg: 6.2 }, gap: 10.6 }, { tri: "DET", cup: { n: 4, w: 2, l: 2, mg: 1 }, rest: { w: 9, l: 8, mg: 0 }, gap: 1 }] };
+  let L = [], err = null;
+  try { L = cupOutlierLines({ vsSeason: vs, games }); } catch (e) { err = e.message; }
+  ok(games.length === 1 && koNight.length === 1 && offNight.length === 0 && L.some((l) => l.kind === "cup" && /^Ronald Holland II: 12\.7 points a game in his 3 Cup games, 4\.5 in his other 18/.test(l.text))
+    && L.some((l) => /^BOS: 3-1 in Cup games \(\+16\.8 a game\), 11-7 in its others \(\+6\.2\)/.test(l.text))
+    && !L.some((l) => /Few Games|Far Away|Small Gap|^DET:/.test(l.text)),
+    "Cup vs season (0.250.0): on a Cup night (group or knockout), a player far from his usual self in 3+ Cup games and a team 8+ points a game apart get a line; not 2 Cup games, not a team off the Cup slate, not a small gap",
+    JSON.stringify({ games, L, err }));
+  const { duoLines } = await import("../src/situations/duos.js");
+  const d = (a, s, aName, sName, team, n, dt, nd) => ({ a, s, aName, sName, team, n, d: dt, nd });
+  const flow = { duos: [d("1", "2", "Stephon Castle", "Victor Wembanyama", "SAS", 59, "2026-12-04", 4), d("3", "4", "Nikola Jokic", "Jamal Murray", "DEN", 58, "2026-12-02", 5), d("5", "6", "Far Pair", "Behind", "MIA", 52, "2026-12-03", 3)] };
+  const D1 = duoLines({ flow, since: "2026-12-04", teams: new Set(["DEN", "MIA"]) });
+  const D2 = duoLines({ flow, since: "2026-12-03", teams: new Set(["SAS"]) });
+  ok(D1.lastNight.length === 1 && D1.lastNight[0].text === "Stephon Castle assisted Victor Wembanyama 4 times last night, taking the lead among the NBA's passer-to-scorer duos: 59 this season (next: Nikola Jokic to Jamal Murray, 58)"
+    && D1.tonight.length === 1 && D1.tonight[0].text === "Nikola Jokic to Jamal Murray: 58 assisted baskets this season, 1 behind Stephon Castle to Victor Wembanyama (59) for the most of any duo in the NBA"
+    && D2.lastNight.length === 0 && D2.tonight[0].text === "Stephon Castle to Victor Wembanyama: 59 assisted baskets this season, the most of any duo in the NBA (next: Nikola Jokic to Jamal Murray, 58)"
+    && ![...D1.tonight, ...D2.tonight].some((l) => /\b(50|60|100)\b.*(away|to go)/i.test(l.text)),
+    "assist duos (0.250.0): the NBA's top passer-to-scorer pair, or one within 3, on tonight's teams, and last night's pair that took the lead; no round numbers",
+    JSON.stringify({ D1, D2 }));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

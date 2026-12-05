@@ -303,11 +303,24 @@ export function flowStats(entries, lite = null) {
   const l2m = { games: 0, players: {}, teams: {} };
   const L2K = ["sec", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "tov", "pm"];
   let games = 0;
+  const duos = {};
   for (const { row, c } of entries) {
     let F;
     try { F = gameFacts(row, c, lite); } catch { continue; }
     games++;
     const at = { gameId: F.gameId, date: F.date };
+    // 0.250.0: who assisted whom (the user, 12/5, of Game Flow's assist network: "the rest reads good"): every made shot
+    // with its assist, by passer and scorer; the date of each pair's latest game and how many it had that night.
+    if (Array.isArray(c?.a) && Array.isArray(c?.t)) {
+      const nm = {}; for (const t of c.t) for (const p of t.p || []) nm[p[0]] = p[5];
+      for (const r of c.a) {
+        const ty = c.d?.[r[3]], tm = r[2], pid = r[5], ast = r[11];
+        if ((ty !== "2pt" && ty !== "3pt") || !r[6] || !ast || (tm !== 0 && tm !== 1)) continue;
+        const k = ast + ">" + pid, P = duos[k] || (duos[k] = { a: String(ast), s: String(pid), aName: nm[ast] || "", sName: nm[pid] || "", team: c.t[tm].tri, n: 0, d: null, nd: 0 });
+        P.team = c.t[tm].tri; P.n++;
+        if (P.d === F.date) P.nd++; else if (!P.d || F.date > P.d) { P.d = F.date; P.nd = 1; }
+      }
+    }
     // 0.79: full halves and full games, and a team whose five all played a whole half.
     for (const p of F.players) {
       for (const h of [1, 2]) if (p[h === 1 ? "fullH1" : "fullH2"]) full.halves.push({ id: p.id, name: p.name, team: p.team, opp: p.opp, h, min: p.min, pts: p.pts, ...at });
@@ -462,7 +475,10 @@ export function flowStats(entries, lite = null) {
   full.halves.sort(byDate); full.games.sort(byDate); full.fives.sort(byDate);
   const swingTop = Object.values(swing).filter((x) => x.a >= 2).sort((a, b) => b.m - a.m || a.a - b.a).slice(0, 40);
   outscored.sort((a, b) => String(a.date).localeCompare(String(b.date)));
-  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
+  // 0.250.0: the league's top passer-to-scorer pairs (a pair whose count is tied with the 40th stays)
+  const duoList = Object.values(duos).sort((a, b) => b.n - a.n || a.aName.localeCompare(b.aName));
+  const duoTop = duoList.filter((x, i) => i < 40 || x.n === duoList[39]?.n);
+  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
     l2m: { games: l2m.games, teams: l2m.teams, players: Object.values(l2m.players).map((p) => ({ ...p, sec: Math.round(p.sec), min: Math.round(p.sec / 6) / 10, ast: null, stl: null, blk: null })).sort((a, b) => b.pts - a.pts) } };
 }
 
