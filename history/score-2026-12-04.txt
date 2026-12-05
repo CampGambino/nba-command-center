@@ -1,0 +1,29 @@
+HIT   97%  SAS Victor Wembanyama: record (records): 4891 points (needed 2, got 40)
+HIT   97%  ATL Onyeka Okongwu: pass Kevin Willis (needed 1, got 4)
+HIT   96%  DAL Kyrie Irving: record (records): pass Bob McAdoo in points (needed 6, got 16)
+HIT   96%  ATL Onyeka Okongwu: pass Clint Capela (needed 2, got 4)
+HIT   81%  SAS Dylan Harper: 350 assists (needed 3, got 4)
+HIT   78%  DAL Cooper Flagg: 600 rebounds (needed 5, got 7)
+HIT   76%  PHI Joel Embiid: record (records): 1880 assists (needed 2, got 9)
+HIT   59%  DAL P.J. Washington: 1000 assists (needed 1, got 2)
+miss  48%  PHI Dominick Barlow: 100 steals (needed 1, got 0)
+HIT   46%  DAL Kyrie Irving: record (records): 736 assists (needed 5, got 8)
+miss  40%  SAS De'Aaron Fox: 250 blocks (needed 1, got 0)
+miss  35%  SAS Harrison Barnes: 1600 3-pointers (needed 2, got 0)
+HIT   32%  SAS De'Aaron Fox: 13000 points (needed 17, got 19)
+HIT   20%  DAL Daniel Gafford: 250 steals (needed 2, got 3)
+HIT   17%  ATL Onyeka Okongwu: record (records): 427 blocks (needed 2, got 2)
+miss  17%  SAS Devin Vassell: 1500 rebounds (needed 6, got 2)
+miss  11%  DAL Kyrie Irving: record (records): pass J.R. Smith in 3-pointers (needed 6, got 2)
+miss  11%  ATL Jalen Johnson: record (records): pass Scottie Pippen and Elfrid Payton and Julius Randle in triple-doubles (needed 1, got 0)
+HIT    6%  DAL Cooper Flagg: 2000 points (needed 35, got 38)
+miss   5%  PHI Tyrese Maxey: 2000 assists (needed 10, got 4)
+
+100 calls scored, Brier 0.039 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n= 80  predicted 0%  happened 0%
+  5-25%    n=  7  predicted 12%  happened 43%
+  25-50%   n=  5  predicted 40%  happened 40%
+  50-75%   n=  1  predicted 59%  happened 100%
+  75-95%   n=  3  predicted 78%  happened 100%
+  95-100%  n=  4  predicted 97%  happened 100%
+calls given 5%+: 20, happened 13, expected 9.7, Brier 0.193

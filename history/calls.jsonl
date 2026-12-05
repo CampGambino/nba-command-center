@@ -1425,3 +1425,23 @@
 {"d":"2026-12-03","team":"CHI","player":"Josh Giddey","what":"record (records): pass Bob Cousy and Draymond Green and Ben Simmons in triple-doubles","need":1,"got":0,"p":0.102,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
 {"d":"2026-12-03","team":"UTA","player":"Brice Sensabaugh","what":"400 3-pointers","need":5,"got":2,"p":0.096,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
 {"d":"2026-12-03","team":"UTA","player":"Mo Bamba","what":"300 3-pointers","need":2,"got":0,"p":0.082,"hit":false,"stat":"fg3m","pPlay":0.95,"played":false}
+{"d":"2026-12-04","team":"SAS","player":"Victor Wembanyama","what":"record (records): 4891 points","need":2,"got":40,"p":0.972,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"ATL","player":"Onyeka Okongwu","what":"pass Kevin Willis","need":1,"got":4,"p":0.968,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"DAL","player":"Kyrie Irving","what":"record (records): pass Bob McAdoo in points","need":6,"got":16,"p":0.963,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"ATL","player":"Onyeka Okongwu","what":"pass Clint Capela","need":2,"got":4,"p":0.961,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"SAS","player":"Dylan Harper","what":"350 assists","need":3,"got":4,"p":0.812,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"DAL","player":"Cooper Flagg","what":"600 rebounds","need":5,"got":7,"p":0.776,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"PHI","player":"Joel Embiid","what":"record (records): 1880 assists","need":2,"got":9,"p":0.761,"hit":true,"stat":"ast","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"DAL","player":"P.J. Washington","what":"1000 assists","need":1,"got":2,"p":0.585,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"PHI","player":"Dominick Barlow","what":"100 steals","need":1,"got":0,"p":0.477,"hit":false,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"DAL","player":"Kyrie Irving","what":"record (records): 736 assists","need":5,"got":8,"p":0.461,"hit":true,"stat":"ast","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"SAS","player":"De'Aaron Fox","what":"250 blocks","need":1,"got":0,"p":0.401,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"SAS","player":"Harrison Barnes","what":"1600 3-pointers","need":2,"got":0,"p":0.353,"hit":false,"stat":"fg3m","pPlay":0.97,"played":false}
+{"d":"2026-12-04","team":"SAS","player":"De'Aaron Fox","what":"13000 points","need":17,"got":19,"p":0.32,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"DAL","player":"Daniel Gafford","what":"250 steals","need":2,"got":3,"p":0.199,"hit":true,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"ATL","player":"Onyeka Okongwu","what":"record (records): 427 blocks","need":2,"got":2,"p":0.168,"hit":true,"stat":"blk","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"SAS","player":"Devin Vassell","what":"1500 rebounds","need":6,"got":2,"p":0.167,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"DAL","player":"Kyrie Irving","what":"record (records): pass J.R. Smith in 3-pointers","need":6,"got":2,"p":0.108,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"ATL","player":"Jalen Johnson","what":"record (records): pass Scottie Pippen and Elfrid Payton and Julius Randle in triple-doubles","need":1,"got":0,"p":0.106,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-04","team":"DAL","player":"Cooper Flagg","what":"2000 points","need":35,"got":38,"p":0.057,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-04","team":"PHI","player":"Tyrese Maxey","what":"2000 assists","need":10,"got":4,"p":0.05,"hit":false,"stat":"ast","pPlay":0.97,"played":true}
