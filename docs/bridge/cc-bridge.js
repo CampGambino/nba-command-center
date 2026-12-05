@@ -171,6 +171,12 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v62, 0.248.0; the user, 12/5: "Anyone on the injury report as out shouldn't appear as has checked on because
+ *       they wouldn't be able to", and 17+ minutes; "I like the suggestion for foul trouble of spot starts don't count but
+ *       regular starters do"): 🔄 HASN'T CHECKED IN only for a reserve averaging 17+ minutes, and never for one tonight's
+ *       injury report (data/injuries.json, the newest report) lists as Out. ⚠️ FOUL TROUBLE counts a player who starts half
+ *       his games or averages 25+ minutes; starting tonight alone no longer makes him a regular. On five 10+ game nights:
+ *       HASN'T CHECKED IN 29.6 a night to about 5.8, FOUL TROUBLE 20.6 to about 16.8.
  *     - (v61, 0.247.0; the user, 12/5, on how often each card fires: "Can wait 4.5 minutes. Meet in the middle"):
  *       🔄 STILL ON THE BENCH (and a starter sitting on fouls) waits 4:30 past his usual return, was 3:00 (on five 10+
  *       game nights: 14.2 cards a night to 6.4). 🔄 HASN'T CHECKED IN keeps 3:00 (LATE_IN).
@@ -240,7 +246,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 61;
+  var VERSION = 62;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1262,6 +1268,8 @@ function teamStake(t, g) {
   var featUrl = url.replace(/watch\.json(\?.*)?$/, "featlive.json");
   // v54: NBA Live's own "only player" lines, with everyone the box scores show has done them
   var comboUrl = url.replace(/watch\.json(\?.*)?$/, "combobook.json");
+  // v62: tonight's injury report (the newest one the site read), for who can't check in.
+  var injUrl = url.replace(/watch\.json(\?.*)?$/, "injuries.json");
   var bestsUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/nba-single-game-bests.json" : url;
 
   function has(name) { try { return typeof window[name] !== "undefined"; } catch (e) { return false; } }
@@ -1319,6 +1327,9 @@ function teamStake(t, g) {
     // v54: the corrected "only player" lines. Optional: without it, NBA Live's list is left as it is.
     if (comboUrl !== url) fetch(comboUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.combos = d && d.v === 1 && d.lines && typeof d.lines === "object" ? d : null; }).catch(function (e) { state.combos = null; state.comboError = String(e && e.message || e); });
+    // v62: tonight's injury report. Optional: without it no one is ruled out by it.
+    if (injUrl !== url) fetch(injUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { state.inj = d && Array.isArray(d.players) ? d : null; }).catch(function (e) { state.inj = null; state.injError = String(e && e.message || e); });
     // v5: this season's Game Flow facts. Optional.
     if (flowUrl !== url) fetch(flowUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.flow = d && Array.isArray(d.quarters) ? d : null; }).catch(function (e) { state.flowError = String(e && e.message || e); });
@@ -2126,6 +2137,17 @@ function teamStake(t, g) {
     var c = String(game.clock || "").trim(), m = /^(\d+):(\d+)/.exec(c);
     return m ? Number(m[1]) * 60 + Number(m[2]) : (c === "" ? null : Math.round(parseFloat(c) || 0));
   }
+  // v62: is he listed Out on tonight's injury report (by team and name, accents and suffixes ignored)?
+  function nameKey(n) {
+    return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/-/g, " ")
+      .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function listedOut(team, name) {
+    var I = state.inj;
+    if (!I || !I.players || (state.data && I.date && I.date !== state.data.today)) return false;
+    var k = nameKey(name);
+    return I.players.some(function (r) { return r && r.status === "Out" && r.team === team && nameKey(r.name) === k; });
+  }
   function teamMarkChecks(game, sides, box, tag, scr) {
     var M = state.teamMarks;
     if (!M || !M.teams || (game.status !== "live" && game.status !== "final")) return;
@@ -2190,6 +2212,7 @@ function teamStake(t, g) {
   var Q_MIN = 15, H_MIN = 22, TQ_MIN = 40;    // and the least that can make one
   var IRON_GAME = 300, IRON_HALF = 120;        // v15: a player who hasn't sat: from 5:00 left in the game, 2:00 left in a half
   var LATE_RETURN = 270;                      // seconds past a starter's usual return (v61: 4:30, was 3:00; the user, 12/5: "Can wait 4.5 minutes. Meet in the middle")
+  var IN_MPG = 17;                            // v62: and only a reserve who averages 17+ minutes
   var LATE_IN = 180;                          // seconds past a reserve's usual first check-in (🔄 HASN'T CHECKED IN)
   var LEAD = 20;                              // a lead lost is a card from here (v16: 20, was 15: 18 of the season's first 197 games
                                               // had a 15-point lead lost, 8 a 20-point one; the user, 11/16)
@@ -2778,7 +2801,8 @@ function teamStake(t, g) {
           gp: Fo0.gp - ((Fo0.troubleIn || []).concat(Fo0.outIn).some(function (x) { return String(x) === String(game.id); }) ? 1 : 0),
           trouble: (Fo0.troubleIn || []).filter(mine2).length, out: Fo0.outIn.filter(mine2).length };
         // v8 (the user, 11/15): tonight's starters, players who start half their games or more, and 25.0 minutes a game or more.
-        var regular = p.starter || (R && R.gp >= 3 && ((R.starts || 0) * 2 >= R.gp || (R.mpg || 0) >= 25));
+        // v62 (the user, 12/5: "spot starts don't count but regular starters do"): starting tonight alone isn't enough.
+        var regular = !!(R && R.gp >= 3 && ((R.starts || 0) * 2 >= R.gp || (R.mpg || 0) >= 25));
         if (pf >= 6) {
           fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT",
             text: name + " (" + team + ") — fouled out" + (foulTime(game, p.id, 6) ? ", " + foulTime(game, p.id, 6) : at("cc-fo-" + p.id + "-" + game.id) ? " " + at("cc-fo-" + p.id + "-" + game.id) : "") + " · " + (Fo.out ? "his " + ord(Fo.out + 1) + " foul-out this season" : "his first foul-out this season"),
@@ -2826,6 +2850,7 @@ function teamStake(t, g) {
         if (court[side].has(p.id) || court[side].has(String(p.id))) return;
         var R = (F.rotation || {})[p.id];
         if (!R || R.in1 == null || !R.n || R.n.in1 < 5 || R.n.in1 < 0.7 * (R.gp - (R.starts || 0))) return;
+        if ((R.mpg || 0) < IN_MPG || listedOut(team, p.name || R.name)) return;   // v62
         if (now < R.in1 + LATE_IN || now >= 2 * QTR) return;
         var name = p.name || ("#" + p.id);
         fire("cc-in-" + p.id + "-" + game.id, base({ hold: true, icon: "🔄 HASN'T CHECKED IN",

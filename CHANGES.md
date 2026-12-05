@@ -2,6 +2,34 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.248.0 (2026-12-05): 🔄 HASN'T CHECKED IN only for 17+ minute reserves not ruled Out; ⚠️ FOUL TROUBLE without spot starts (bridge v62)
+
+The user, 12/5, after seeing who got these cards on five 10+ game nights: **"Yes. Anyone on the injury report as out shouldn't appear as has checked on because they wouldn't be able to. I like the suggestion for foul trouble of spot starts don't count but regular starters do."**
+
+**🔄 HASN'T CHECKED IN:**
+- The card is now only for a reserve averaging 17+ minutes (`IN_MPG`), and never for one that tonight's injury report lists as Out.
+- The report is data/injuries.json, the newest report the site read, matched by team and name (accents and suffixes ignored). The bridge reads it with its other files.
+- Before this, 8 of 148 cards on the five nights went to players already listed Out, and 72 to coach's-decision DNPs, mostly deep bench.
+
+**⚠️ FOUL TROUBLE:**
+- A regular is now a player who starts half his games or more, or averages 25+ minutes.
+- Starting tonight alone no longer counts, so spot starters (Terrence Shannon Jr. 0 of 16, Goga Bitadze, Kris Murray) are out.
+- Usual starters under 25 minutes (Zach Edey 13 of 13, about 21) stay.
+
+**On the same five nights** (tools/replay, now also fed each night's injury report):
+
+| Card | Per night before | After |
+|---|---|---|
+| HASN'T CHECKED IN | 29.6 | 5.8 |
+| FOUL TROUBLE | 20.6 | 16.8 |
+| STILL ON THE BENCH | 6.4 | 6.4 (0.247.0) |
+| All cards | 120.2 | 92.6 |
+
+**Tested.**
+- The check-in test adds a 12-minute reserve and one listed Out (no cards) and one listed Questionable (still a card).
+- The foul test adds a spot start tonight (1 of 16, no card) and a 21-minute regular starter (card); tonight's starter with no history no longer gets one.
+- 1,577 checks pass with the notes PDFs.
+
 ## 0.247.0 (2026-12-05): 🔄 STILL ON THE BENCH waits 4:30, was 3:00 (bridge v61)
 
 The user, 12/5, on the counts in 0.246.1: **"Can wait 4.5 minutes. Meet in the middle."** (offered: 3:00 now, 6:00). Also: **"Capping might miss something important so no"**, so pre-game cards stay uncapped.

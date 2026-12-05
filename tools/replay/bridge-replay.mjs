@@ -3,7 +3,7 @@
 // at each minute, the bridge's checks run each minute, and every distinct card it fires counted. The Command Center's data
 // files are the ones published before that night's first tip (git history of docs/data).
 //
-//   node tools/replay/bridge-replay.mjs 2026-12-02 [--step 60]     (0.246.1; needs the repo history back to that night: git fetch --shallow-since=…)
+//   node tools/replay/bridge-replay.mjs 2026-12-02 [--step 60]     (0.246.1; needs the repo history back to that night: git fetch --shallow-since=…; BRIDGE=<file> tries another bridge, OUT=<dir> keeps its results apart)
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -35,7 +35,7 @@ const t0 = Math.min(...ids.map((id) => tipOf(S[id]))), t1 = Math.max(...ids.map(
 const commit = git("log", "-1", "--format=%H", `--before=${new Date(t0 - 10 * 60e3).toISOString()}`, "origin/main", "--", "docs/data/watch.json").trim();
 const show = (f) => { try { return JSON.parse(git("show", `${commit}:${f}`)); } catch (e) { return null; } };
 const DATA = {};
-for (const f of ["watch", "tonight", "records", "flowstats", "teammarks", "oddlive", "linerare", "featlive", "combobook"]) DATA[f] = show(`docs/data/${f}.json`);
+for (const f of ["watch", "tonight", "records", "flowstats", "teammarks", "oddlive", "linerare", "featlive", "combobook", "injuries"]) DATA[f] = show(`docs/data/${f}.json`);
 DATA.bests = show("docs/ref/nba-single-game-bests.json");
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/bridge/version.json"), "utf8"));
 
@@ -98,12 +98,12 @@ function gameAt(id, t) {
 }
 
 // ---- the stand-in NBA Live ----
-const code = fs.readFileSync(path.join(ROOT, "docs/bridge/cc-bridge.js"), "utf8");
+const code = fs.readFileSync(process.env.BRIDGE || path.join(ROOT, "docs/bridge/cc-bridge.js"), "utf8");
 const cards = new Map(), firstAt = new Map(), history = [];
 let GAMES = ids.map((id) => gameAt(id, t0 - 30 * 60e3));
 const pick = (u) => {
   u = String(u);
-  for (const [k, f] of [["version.json", () => version], ["tonight.json", "tonight"], ["records.json", "records"], ["flowstats.json", "flowstats"], ["teammarks.json", "teammarks"], ["oddlive.json", "oddlive"], ["linerare.json", "linerare"], ["featlive.json", "featlive"], ["combobook.json", "combobook"], ["single-game-bests", "bests"]])
+  for (const [k, f] of [["version.json", () => version], ["tonight.json", "tonight"], ["records.json", "records"], ["flowstats.json", "flowstats"], ["teammarks.json", "teammarks"], ["oddlive.json", "oddlive"], ["linerare.json", "linerare"], ["featlive.json", "featlive"], ["combobook.json", "combobook"], ["injuries.json", "injuries"], ["single-game-bests", "bests"]])
     if (u.includes(k)) return typeof f === "function" ? f() : DATA[f];
   return DATA.watch;
 };
@@ -151,5 +151,5 @@ for (const id of ids) {
   }
 }
 fs.mkdirSync(path.join(HERE, "out"), { recursive: true });
-fs.writeFileSync(path.join(HERE, "out", D + ".json"), JSON.stringify({ date: D, games: ids.length, commit, firstTip: new Date(t0).toISOString(), cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, type: h.c.type, icon: h.c.icon, text: h.c.text, live: h.c.live, chase: h.c.chase })), errors, boxCheck: { players: n, off: bad } }, null, 1));
+fs.writeFileSync(path.join(HERE, process.env.OUT || "out", D + ".json"), JSON.stringify({ date: D, games: ids.length, commit, firstTip: new Date(t0).toISOString(), cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, type: h.c.type, icon: h.c.icon, text: h.c.text, live: h.c.live, chase: h.c.chase })), errors, boxCheck: { players: n, off: bad } }, null, 1));
 console.log(D, ids.length, "games; data from", commit.slice(0, 8), "; distinct cards", firstAt.size, "; box rebuilt off for", bad, "of", n, "players;", errors.length ? "errors: " + errors.join(" | ") : "no errors");

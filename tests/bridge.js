@@ -30,7 +30,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     { team: "SAS", items: [ item({ espnId: "20", player: "Final Reach", need: 6 }), item({ espnId: "21", player: "Final Miss", need: 30 }) ] },
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
-  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null;
+  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null;
   function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
@@ -38,7 +38,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -468,7 +468,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
     halves: [q(33, "Luka Doncic"), q(30, "Anthony Davis")], teamQuarters: [{ pts: 48, team: "CLE", opp: "MIL", q: 2, gameId: "o", date: "2026-10-31" }, { pts: 47, team: "UTA", opp: "LAL", q: 1, gameId: "o2", date: "2026-10-25" }],
     rotation: { "50": { name: "Sits Long", team: "GSW", gp: 10, starts: 10, open3: 10, back: 690, n: { back: 9 } }, "51": { name: "Back Soon", team: "GSW", gp: 10, starts: 10, open3: 2, back: 1100, n: { back: 8 } },
       "53": { name: "Half Out", team: "GSW", gp: 10, starts: 10, open3: 10, back: 720, n: { back: 9 } },
-      "52": { name: "Foul Guy", team: "GSW", gp: 13, starts: 13, open3: 2, back: 2000, n: { back: 1 } }, "55": { name: "Sixth Man", team: "GSW", gp: 10, starts: 0, in1: 300, n: { in1: 9 } },
+      "52": { name: "Foul Guy", team: "GSW", gp: 13, starts: 13, open3: 2, back: 2000, n: { back: 1 } }, "55": { name: "Sixth Man", team: "GSW", gp: 10, starts: 0, in1: 300, mpg: 22, n: { in1: 9 } }, "58": { name: "Deep Bench", team: "GSW", gp: 10, starts: 0, in1: 300, mpg: 12, n: { in1: 9 } },
+      "59": { name: "Ruled Out", team: "GSW", gp: 10, starts: 0, in1: 300, mpg: 24, n: { in1: 9 } },
       "56": { name: "Rare Sub", team: "GSW", gp: 10, starts: 0, in1: 300, n: { in1: 3 } }, "57": { name: "Four Late", team: "GSW", gp: 10, starts: 10, open3: 10, back: 720, n: { back: 9 } } },
     fouls: { "52": { name: "Foul Guy", team: "GSW", gp: 13, trouble: 9, out: 1, troubleIn: ["a", "b", "c", "d", "e", "f", "g", "h", "g5"], outIn: ["a"] } },
     leads: { GSW: { gp: 12, blown: [{ lead: 22, opp: "MIL", date: "2026-11-03", score: "108-112", gameId: "o3" }, { lead: 16, opp: "TOR", date: "2026-11-07", score: "99-101", gameId: "o4" }], comebacks: [] },
@@ -477,9 +478,11 @@ export async function bridgeChecks(ok, root, deps = {}) {
   const g5 = { id: "g5", status: "live", period: 2, clock: "8:00", away: { tricode: "GS", score: 60, linescores: [45, 15] }, home: { tricode: "HOU", score: 40, linescores: [22, 18] },
     plays: [{ badge: "sub", playerOutId: "50", qtr: "Q1", clock: "4:24" }],
     boxscore: { away: [qp("40", { pts: 20, qtrPts: [19, 1] }), qp("41", { pts: 12, qtrPts: [3, 9] }), qp("50", { name: "Sits Long", min: 8 }), qp("51", { name: "Back Soon", min: 8 }),
-      qp("52", { name: "Foul Guy", pf: 3, pts: 4, min: 9 }), qp("54", { name: "Bench Foul", starter: false, min: 4, pf: 3 }), qp("55", { name: "Sixth Man", starter: false, min: 0, pts: 0 }), qp("56", { name: "Rare Sub", starter: false, min: 0, pts: 0 }), qp("57", { name: "Four Late", min: 8 })], home: [qp("60", { pts: 30, qtrPts: [15, 15] })] } };
+      qp("52", { name: "Foul Guy", pf: 3, pts: 4, min: 9 }), qp("54", { name: "Bench Foul", starter: false, min: 4, pf: 3 }), qp("55", { name: "Sixth Man", starter: false, min: 0, pts: 0 }), qp("56", { name: "Rare Sub", starter: false, min: 0, pts: 0 }), qp("57", { name: "Four Late", min: 8 }), qp("58", { name: "Deep Bench", starter: false, min: 0, pts: 0 }), qp("59", { name: "Ruled Out", starter: false, min: 0, pts: 0 })], home: [qp("60", { pts: 30, qtrPts: [15, 15] })] } };
   const court = { away: new Set(["40", "41", "52"]), home: new Set(["60"]) };
+  injData = { date: "2026-11-09", players: [{ team: "GSW", name: "Ruled Out", status: "Out", reason: "Injury/Illness - Left Ankle Sprain" }, { team: "GSW", name: "Sixth Man", status: "Questionable", reason: "x" }] };
   const t6 = run({ games: [g5], extra: { computeOnCourt: () => court } }); await flush(); t6.ctx.runAlertChecks(); await flush();
+  injData = null;
   const c6 = (k) => t6.cards.get(k), k6 = [...t6.cards.keys()];
   ok(c6("cc-sq-40-1") && c6("cc-sq-40-1").text === "P40 (GSW) — 19 points in the 1st quarter: the 4th-most in a quarter this season" && !c6("cc-sq-41-2") && !k6.some((k) => k.startsWith("cc-sq-60")),
     "bridge v5: a quarter among the season's 10 best gets a card (tonight's own game left out of the list); 9 and 16-of-a-crowded-list don't", k6.filter((k) => /cc-s[qh]/.test(k)).map((k) => c6(k).text).join(" | "));
@@ -508,8 +511,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const tS = run({ games: [gS] }); await flush(); tS.ctx.runAlertChecks(); await flush();
     ok(at20 && !at26 && !back21 && !tS.cards.get("cc-lead-gS-GSW"), "bridge v10 (0.72.4): the lead-context card comes down when the lead outgrows anything lost this season, stays down if it slips back, and an 18-point lead gets none", [at20, at26, back21].join(" "));
   }
-  ok(c6("cc-in-55-g5") && c6("cc-in-55-g5").text === "Sixth Man (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)" && !c6("cc-in-56-g5"),
-    "bridge 0.59.1: a regular reserve 3+ minutes past his usual first check-in gets a card; one who rarely plays doesn't", c6("cc-in-55-g5") && c6("cc-in-55-g5").text);
+  ok(c6("cc-in-55-g5") && c6("cc-in-55-g5").text === "Sixth Man (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)" && !c6("cc-in-56-g5") && !c6("cc-in-58-g5") && !c6("cc-in-59-g5"),
+    "bridge 0.59.1, v62: a regular reserve 3+ minutes past his usual first check-in gets a card (Questionable doesn't stop it); not one who rarely plays, not one under 17 minutes a game, not one tonight's injury report lists as Out (the user, 12/5: \"Anyone on the injury report as out shouldn't appear\")", c6("cc-in-55-g5") && c6("cc-in-55-g5").text);
   const t8 = run({ games: [{ id: "g8", status: "pre", away: { tricode: "GS", score: 0 }, home: { tricode: "HOU", score: 0 }, boxscore: { away: [], home: [] } }] }); await flush(); t8.ctx.runAlertChecks(); await flush();
   ok(t8.cards.get("cc-foulwatch-g8") && t8.cards.get("cc-foulwatch-g8").text === "Foul Guy (GSW) early foul trouble in 9 of 13, fouled out 1x",
     "bridge 0.59.1: before tip-off, a foul-watch card for a regular in early foul trouble in half his games", t8.cards.get("cc-foulwatch-g8") && t8.cards.get("cc-foulwatch-g8").text);
@@ -594,14 +597,15 @@ export async function bridgeChecks(ok, root, deps = {}) {
   // for tonight's starters, players who start half their games or more, and players at 25.0 minutes a game or more.
   {
     flowData = { season: "2026-27", games: 12, quarters: [], halves: [], teamQuarters: [], fouls: {}, leads: {},
-      rotation: { "70": { name: "Usual Starter", team: "GSW", gp: 10, starts: 6, mpg: 24 }, "71": { name: "Big Minutes", team: "GSW", gp: 10, starts: 0, mpg: 26.3 }, "72": { name: "Spot Starter", team: "GSW", gp: 11, starts: 4, mpg: 21.5 } } };
+      rotation: { "70": { name: "Usual Starter", team: "GSW", gp: 10, starts: 6, mpg: 24 }, "71": { name: "Big Minutes", team: "GSW", gp: 10, starts: 0, mpg: 26.3 }, "72": { name: "Spot Starter", team: "GSW", gp: 11, starts: 4, mpg: 21.5 },
+        "75": { name: "Spot Start Tonight", team: "GSW", gp: 16, starts: 1, mpg: 18 }, "76": { name: "Regular Starter", team: "GSW", gp: 13, starts: 13, mpg: 21 } } };
     const gA = { id: "gA", status: "live", period: 3, clock: "9:14", away: { tricode: "GS", score: 67, linescores: [] }, home: { tricode: "HOU", score: 67, linescores: [] }, plays: [],
       boxscore: { away: [qp("70", { name: "Usual Starter", starter: false, pf: 4 }), qp("71", { name: "Big Minutes", starter: false, pf: 4 }), qp("72", { name: "Spot Starter", starter: false, pf: 4, min: 14 }),
-        qp("73", { name: "New Guy", starter: false, pf: 4, min: 18 }), qp("74", { name: "Starts Tonight", pf: 4 })], home: [] } };
+        qp("73", { name: "New Guy", starter: false, pf: 4, min: 18 }), qp("74", { name: "Starts Tonight", pf: 4 }), qp("75", { name: "Spot Start Tonight", pf: 4 }), qp("76", { name: "Regular Starter", pf: 4 })], home: [] } };
     const tA = run({ games: [gA], date: "20261110" }); await flush(); tA.ctx.runAlertChecks(); await flush();
     const ft = (id) => !!tA.cards.get("cc-ft-" + id + "-gA");
-    ok(ft("70") && ft("71") && ft("74") && !ft("72") && !ft("73"),
-      "bridge v8 (0.72.2): foul trouble for tonight's starter, a usual starter off the bench and a 25-minute reserve; not for a spot starter (4 of 11) or a reserve with no history", [...tA.cards.keys()].join(" "));
+    ok(ft("70") && ft("71") && ft("76") && !ft("74") && !ft("75") && !ft("72") && !ft("73"),
+      "bridge v8 (0.72.2), v62: foul trouble for a usual starter (on or off the bench tonight, 21 minutes a game included) and a 25-minute reserve; not for a spot start tonight (1 of 16, or no history: v62, the user, 12/5: \"spot starts don't count but regular starters do\"), a spot starter off the bench (4 of 11) or a reserve with no history", [...tA.cards.keys()].join(" "));
     flowData = null;
     // A milestone and a record this page showed as reached, then undone by a stat change: the card says so, live and final.
     const gB = { id: "gB", status: "live", away: { tricode: "LAL", score: 50 }, home: { tricode: "ATL", score: 48 }, boxscore: { away: [pl("1"), pl("30", { name: "Rec Man", ast: 5 })], home: [] } };
