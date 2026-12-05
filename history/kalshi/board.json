@@ -678,7 +678,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 2,
-   "markets": 40
+   "markets": 41
   },
   "KXNBA": {
    "title": "Pro Basketball Champion",
@@ -727,7 +727,7 @@
   "KXNBAEAST-27": "Boston 20%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 57%",
-  "KXNBACUP-26": "San Antonio 48%",
+  "KXNBACUP-26": "San Antonio 49%",
   "KXNBANORTHWEST-26": "Minnesota 51%",
   "KXNBACUPMVP-27": "Victor Wembanyama 50%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
@@ -735,8 +735,8 @@
   "KXNBAFINMVP-27": "Victor Wembanyama 23%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBASIXTH-27": "Jrue Holiday 44%",
-  "KXNBAATLANTIC-26": "Boston 41%",
-  "KXNBAEAST1SEED-26": "Philadelphia 31%",
+  "KXNBAATLANTIC-26": "Boston 40%",
+  "KXNBAEAST1SEED-26": "Philadelphia 30%",
   "KXNBAWEST-27": "San Antonio 37%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAWEST1SEED-26": "San Antonio 53%",
