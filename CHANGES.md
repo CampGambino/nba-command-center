@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.253.1 (2026-12-05): highs.json gives each player's latest game and ESPN's game count
+
+So NBA Live can tell, player by player, that the file is current before using it:
+- `last`: his latest game in the file.
+- `gpE`: his games as ESPN's game logs and league table count them. NBA Live's own rule: minutes, points, rebounds, assists or a shot attempt; a few-seconds game with none of those isn't one there.
+
+Matches ESPN's count for 490 of 490 players. `gp` stays the NBA's count. Tested (1,588 pass).
+
 ## 0.253.0 (2026-12-05): docs/data/highs.json, season and career highs for NBA Live
 
 The user, 12/5: **"I like option B. with regard to command center going back to 2016-17, I thought we had data going back to 1973. if not, we could still use our information through 2016-17 then default to nba live for all the other data."** Option B: NBA Live keeps its own alerts and takes its numbers from here, instead of asking ESPN for every player's games on each load and scanning Hoops Junkie for the NBA's bests.

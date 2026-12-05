@@ -9072,7 +9072,7 @@ await bridgeChecks(ok, root);
   ok(H.through === "2026-10-26" && p1.gp === 3 && p1.s.pts[0] === 41 && p1.s.pts[2] === "2026-10-24" && p1.s.fga[0] === 25 && p1.s.fga[1] === 2 && p1.s.fga[2] === "2026-10-26"
     && p1.c.pts[0] === 45 && p1.c.pts[2] === "2019-01-05" && p1.c.reb[0] === 15 && p1.cgp === 5 && p1.rk === 0 && !("tov" in p1.c)
     && p1.vs?.NYK?.pts?.[0] === 45 && p1.vs.NYK.pts[2] === "2019-01-05"
-    && p2.gp === 3 && p2.rk === 1 && p2.s.reb[0] === 12 && p2.s.reb[1] === 2
+    && p2.gp === 3 && p2.gpE === 2 && p1.last === "2026-10-26" && p2.rk === 1 && p2.s.reb[0] === 12 && p2.s.reb[1] === 2
     && H.best.player.pts[0] === 41 && H.best.player.pts[1][0][1] === "Star" && H.best.rookie.reb[0] === 12 && H.best.team.pts[0] === 110 && H.best.team.margin[0] === 10 && H.best.team.reb[0] === 44,
     "highs (0.253.0): season highs through last night (the Cup final and today left out; ties counted, latest date kept; a few-seconds game is a game), career highs from the career file plus this season, highs vs tonight's opponent, and the NBA's bests for players, rookies and teams",
     JSON.stringify({ through: H.through, p1, p2: { gp: p2.gp, rk: p2.rk, reb: p2.s.reb }, best: { pts: H.best.player.pts, rookie: H.best.rookie.reb, team: H.best.team.pts } }).slice(0, 1500));

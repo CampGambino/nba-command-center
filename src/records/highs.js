@@ -12,7 +12,7 @@
  *     player's career (2003-04 on, LeBron James's first season, so every career is whole), from the box-score archive.
  *
  * buildHighs({ rows, careerFile, names, today, slate }) -> the file:
- *   { v, through, season, stats, careerStats, players: { espnId: { n, t, gp, rk, s: { stat: [high, times, date, opp] },
+ *   { v, through, season, stats, careerStats, players: { espnId: { n, t, gp, gpE, last, rk, s: { stat: [high, times, date, opp] },
  *     c: { stat: [high, times, date, opp] }, cgp, vs: { opp: { stat: [high, times, date] } } } },
  *     best: { player: { stat: [high, [[id, name, team, date, opp]]] }, rookie: {…}, team: { stat: [high, [[team, date, opp]]] } } }
  *   s: this season through `through` (regular season; the NBA Cup final left out, as the NBA and NBA Live leave it out).
@@ -45,8 +45,9 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
   const mine = {}, team = {};
   for (const g of season) {
     for (const [id, v] of Object.entries(g.pl)) {
-      if (!(v[IX.min] > 0) && !(g.z || []).includes(id)) continue;
-      const home = v[0] === 0, line = { d: g.d, opp: home ? g.a : g.h, team: home ? g.h : g.a };
+      const cameo = !(v[IX.min] > 0) && (g.z || []).includes(id);
+      if (!(v[IX.min] > 0) && !cameo) continue;
+      const home = v[0] === 0, line = { d: g.d, opp: home ? g.a : g.h, team: home ? g.h : g.a, cameo };
       for (const [k, i] of Object.entries(IX)) line[k] = v[i] || 0;
       (mine[id] ??= []).push(line);
     }
@@ -70,7 +71,9 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
     const s = {}, c = {};
     for (const k of SEASON_STATS) s[k] = highOf(G, k);
     for (const k of CAREER_STATS) c[k] = highOf(all, k);
-    const p = { n: names[id] || id, t, gp: G.length, rk: P.length ? 0 : 1, cgp: all.length, s, c };
+    // last: his latest game; gpE: his games as ESPN's game logs and league table count them (a few-seconds game with nothing in
+    // minutes, points, rebounds, assists or shots isn't one there: NBA Live's own rule), so NBA Live can match the two and ask ESPN for anyone who doesn't match
+    const p = { n: names[id] || id, t, gp: G.length, gpE: G.filter((g) => !g.cameo || g.pts || g.reb || g.ast || g.fga || g.fta).length, last: G[G.length - 1].d, rk: P.length ? 0 : 1, cgp: all.length, s, c };
     const opp = tonightOpp.get(t);
     if (opp) { const vsG = all.filter((g) => g.opp === opp); if (vsG.length) p.vs = { [opp]: Object.fromEntries(CAREER_STATS.map((k) => [k, highOf(vsG, k).slice(0, 3)])) }; }
     players[id] = p;
