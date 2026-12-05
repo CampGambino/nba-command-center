@@ -717,23 +717,23 @@
   }
  },
  "favorites": {
-  "KXNBAROY-27": "Darius Acuff Jr. 36%",
+  "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBAMVP-27": "Victor Wembanyama 63%",
-  "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACOY-27": "Chris Finch 22%",
-  "KXNBAEAST-27": "Boston 20%",
-  "KXNBARECORD-27BEST": "San Antonio 44%",
+  "KXNBASOUTHWEST-26": "San Antonio 75%",
+  "KXNBARECORD-27BEST": "San Antonio 45%",
   "KXNBARECORD-27WORST": "Sacramento 57%",
-  "KXNBACUP-26": "San Antonio 49%",
   "KXNBANORTHWEST-26": "Minnesota 51%",
+  "KXNBACUP-26": "San Antonio 49%",
+  "KXNBAEAST-27": "Boston 20%",
   "KXNBACUPMVP-27": "Victor Wembanyama 50%",
-  "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 23%",
+  "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBASIXTH-27": "Jrue Holiday 44%",
   "KXNBAATLANTIC-26": "Boston 40%",
   "KXNBAEAST1SEED-26": "Philadelphia 30%",
@@ -741,8 +741,8 @@
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAWEST1SEED-26": "San Antonio 53%",
   "KXNBACLUTCH-27": "Tyrese Maxey 14%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBA-27": "San Antonio 25%",
-  "KXNBAMIMP-27": "Ty Jerome 33%"
+  "KXNBAMIMP-27": "Ty Jerome 33%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%"
  }
 }
