@@ -2,6 +2,27 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.242.0 (2026-12-04): franchise-run history rebuilt from the box-score archive: Bulls and Pelicans 2012-18 filled in
+
+The user, 12/4: **"You already mentioned bulls and pelicans games are missing from espn."**
+
+**What was wrong.** src/data/player-feat-runs-2026-27.json.gz (the runs behind "one more tonight would make him the fourth Magic player to do it 4 straight") was built from ESPN's own summaries. ESPN has no player numbers for the Bulls' and Pelicans' games of 2012-13 to 2017-18, so those twelve team-seasons were marked **blind** and nothing was said about either franchise's history. 1,183 other nights were "unknown" (a game whose players didn't add up), which made some runs upper bounds (Harden's 32 straight 30s among them).
+
+**What changed.** The table is rebuilt from the box-score archive, which already has NBA.com's box score for every game ESPN's is empty (tools/odd-games/patch-nbacom.mjs). New: tools/feat-runs-from-archive.mjs makes build-feat-runs.mjs's inputs from the archive, one game per real game (ESPN's empty duplicate copies skipped by counted.mjs, the archive readers' own rule). Then build-feat-runs.mjs `--no-fetch` and feat-runs-older.mjs as before.
+
+| | Before | After |
+|---|---|---|
+| Blind team-seasons | 12 (CHI, NOP 2012-18) | 0 |
+| Unknown nights | 1,183 | 2 (CHI's last two of 1999-00) |
+| Games read, 1993-94 on | 39,010 (incl. ESPN's empty duplicates) | 38,949 |
+| Runs (two or more in a row) | 13,438 | 13,753 |
+
+Of the 440 new runs, 109 are the Bulls' and Pelicans' 2012-18 (Anthony Davis's 15+ rebounds in 5 straight, 2016-17; Jimmy Butler, Derrick Rose, DeMarcus Cousins); most of the rest are nights that were unknown (Durant's 30+ in 5 straight for Brooklyn, 12/2021, was 4). 125 runs are gone: upper bounds that the real numbers broke. Harden's 32 straight 30s is now certain.
+
+**Tested.** Three changed runs checked night by night against the career game logs (Davis 5, LaVine 6, Durant 5: all match). The Bulls of 1998-99 and 1999-00 have no runs before or after: checked from the box scores, they had feat nights (Elton Brand eight with 15+ rebounds, five with 30+ points) but never two straight. The tool's inputs, made twice, are identical. The 0.106 real-file test now expects no blind franchise, the Davis run, and Harden's 32 as a run; 1,571 checks pass with the notes PDFs.
+
+**Still unproven.** The two unknown nights (CHI 4/18 and 4/19/2000) stay unknown; one 1999-00 upper bound (PHI) remains.
+
 ## 0.241.1 (2026-12-04): NBA.com's 1956-57 to 1972-73 games fetched (not yet in any table)
 
 The user, 12/4: **"seasons before 1973-74: go back to 1956-57 and gather data from there."**

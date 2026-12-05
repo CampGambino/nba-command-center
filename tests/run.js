@@ -2091,10 +2091,12 @@ await bridgeChecks(ok, root);
     const real = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-feat-runs-2026-27.json.gz"))));
     const prepSrc = fs.readFileSync(path.join(root, "src", "anticipate", "prep.js"), "utf8");
     const four = new Map(); for (const r of real.runs) if (r[0] === "ORL" && r[1] === "pts30" && r[2] >= 4) four.set(r[3], real.names[r[3]]);
-    ok(real.feats.every((k) => prepSrc.includes(`["${k}",`)) && real.feats.length === 12 && real.counts.games > 39000 && real.counts.trusted / real.counts.games > 0.96
-      && JSON.stringify(Object.keys(real.blind).sort()) === '["CHI","NOP"]' && real.blind.CHI.length === 6 && [...four.values()].sort().join(", ") === "Dwight Howard, Paolo Banchero, Shaquille O'Neal, Tracy McGrady"
-      && real.runs.some((r) => r[0] === "LAL" && r[1] === "pts40" && r[2] === 9 && real.names[r[3]] === "Kobe Bryant") && real.runs.some((r) => r[0] === "OKC" && r[1] === "td" && r[2] === 11) && real.maybe.some((r) => r[0] === "HOU" && r[1] === "pts30" && r[2] === 32),
-      "franchise streaks, the real file (0.106): the feats are the morning lines' own; 97% of 39,010 games add up; the Bulls and Pelicans of 2012-13 to 2017-18 are marked blind; the four Magic players with 30+ in four straight are the ones the post of 11/14 implied; McGrady-era and Bryant's 9 straight 40s and Westbrook's 11 straight triple-doubles are there, and Harden's 32 straight 30s is an upper bound (a night in the middle did not add up)", JSON.stringify(real.counts));
+    ok(real.feats.every((k) => prepSrc.includes(`["${k}",`)) && real.feats.length === 12 && real.counts.games > 38900 && real.counts.trusted / real.counts.games > 0.96
+      // 0.242.0: rebuilt from the box-score archive, which has NBA.com's box score for every game ESPN's is empty: no team-season is blind
+      && Object.keys(real.blind).length === 0 && real.counts.unknown <= 5 && real.runs.some((r) => r[0] === "NOP" && r[1] === "reb15" && r[2] === 5 && real.names[r[3]] === "Anthony Davis" && r[4] === "2016-17")
+      && [...four.values()].sort().join(", ") === "Dwight Howard, Paolo Banchero, Shaquille O'Neal, Tracy McGrady"
+      && real.runs.some((r) => r[0] === "LAL" && r[1] === "pts40" && r[2] === 9 && real.names[r[3]] === "Kobe Bryant") && real.runs.some((r) => r[0] === "OKC" && r[1] === "td" && r[2] === 11) && real.runs.some((r) => r[0] === "HOU" && r[1] === "pts30" && r[2] === 32 && real.names[r[3]] === "James Harden"),
+      "franchise streaks, the real file (0.106): the feats are the morning lines' own; all but a handful of 38,949 games add up (ESPN's empty duplicate copies no longer counted, 0.242.0); the Bulls and Pelicans of 2012-13 to 2017-18 were marked blind until 0.242.0 filled them from NBA.com (Anthony Davis's 15 rebounds in 5 straight, 2016-17); the four Magic players with 30+ in four straight are the ones the post of 11/14 implied; McGrady-era and Bryant's 9 straight 40s and Westbrook's 11 straight triple-doubles are there, and Harden's 32 straight 30s is certain now (the night that didn't add up at ESPN comes from NBA.com, 0.242.0)", JSON.stringify(real.counts));
   }
   {
     // 0.106.1 (self-audit): the Cup's title games are in neither past-season file nor the runs file.
