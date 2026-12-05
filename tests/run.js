@@ -8895,6 +8895,43 @@ await bridgeChecks(ok, root);
   ok(pr?.now === 3 && pr.said === 2 && pr.first === "2026-11-27" && pr.stats.join() === "pts,reb,ast,stl,blk" && line.hook?.text === "Now 3 straight (11/27 to 12/2) by the box scores. 4 if he does it again tonight." && line.hook.live && !off,
     "a run told in part (0.238.0; the user, 12/4, of Flagg's \"at least 15-5-5-4-2 in back-to-back games\": \"we can use this and display the information more accurately\"): its length now from the box scores, the dashed numbers in the order the sentence names its stats; not when the run doesn't take in the game the line dates", JSON.stringify({ pr, hook: line.hook, off }));
 }
+{
+  // 0.243.0: quarter box scores rebuilt from NBA.com's plays (tools/quarters/build-quarters.mjs). The user, 12/4: "It would be great to get player quarter box scores for nba."
+  const { execFileSync } = await import("node:child_process");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "qtr-")), S = "2013-14", gd = path.join(tmp, S, "g");
+  fs.mkdirSync(gd, { recursive: true });
+  const H = ["GAME_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ABBREVIATION", "GAME_DATE", "MATCHUP", "PTS", "REB", "AST", "STL", "BLK", "FG3M", "FG3A", "FGM", "FGA", "FTM", "FTA", "TOV", "OREB"];
+  const L = (id, name, team, mu, v) => ["0021300001", id, name, team, "2013-11-01", mu, ...v];
+  // Marcus scores 2 (Markieff assists, written "Mark Morris"), Markieff scores 3 (Marcus assists, "Marc Morris"), Kanter 2 FTs (one a bare "Free Throw 1 of 1" that isn't made), Kanter assists a Burks shot as "Kanter" though the log now says Enes Freedom; Burks's offensive count jumps by 2 on one row and repeats
+  const rows = [
+    L(1, "Marcus Morris Sr.", "PHX", "PHX vs. UTA", [2, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0]),
+    L(2, "Markieff Morris", "PHX", "PHX vs. UTA", [3, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0]),
+    L(3, "Enes Freedom", "UTA", "UTA @ PHX", [1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0]),
+    L(4, "Alec Burks", "UTA", "UTA @ PHX", [2, 3, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 2]),
+  ];
+  fs.writeFileSync(path.join(tmp, S, "log-reg.json"), JSON.stringify({ headers: H, rows }));
+  const cols = ["actionNumber", "period", "clock", "teamTricode", "personId", "playerName", "actionType", "subType", "shotResult", "shotValue", "isFieldGoal", "description", "scoreHome", "scoreAway", "location"];
+  const A = (n, per, team, pid, name, type, desc) => [n, per, "PT05M00.00S", team, pid, name, type, "", "", 0, 0, desc, "", "", ""];
+  const a = [
+    A(1, 1, "PHX", 1, "Morris", "Made Shot", "Morris 5' Layup (2 PTS) (Mark Morris 1 AST)"),
+    A(2, 2, "PHX", 2, "Morris", "Made Shot", "Morris 25' 3PT Jump Shot (3 PTS) (Marc Morris 1 AST)"),
+    A(3, 3, "UTA", 3, "Kanter", "Free Throw", "Kanter Free Throw 1 of 2 (1 PTS)"),
+    A(4, 3, "UTA", 3, "Kanter", "Free Throw", "Free Throw 1 of 1"),
+    A(5, 4, "UTA", 4, "Burks", "Made Shot", "Burks 2' Layup (2 PTS) (Kanter 1 AST)"),
+    A(6, 1, "UTA", 4, "Burks", "Rebound", "Burks REBOUND (Off:0 Def:1)"),
+    A(7, 4, "UTA", 4, "Burks", "Rebound", "Burks REBOUND (Off:2 Def:1)"),
+    A(8, 4, "UTA", 4, "Burks", "Rebound", "Burks REBOUND (Off:2 Def:1)"),
+  ];
+  fs.writeFileSync(path.join(gd, "0021300001.json.gz"), zlib.gzipSync(JSON.stringify({ id: "0021300001", cols, a })));
+  execFileSync(process.execPath, [path.join(root, "tools", "quarters", "build-quarters.mjs"), "--in", tmp, "--season", S, "--out", tmp]);
+  const Q = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(tmp, `quarters-${S}.json.gz`))));
+  const G = Q.games["0021300001"], c = Object.fromEntries(Q.cols.map((k, i) => [k, i]));
+  const at = (pid, per, k) => (G.p[pid].q.find((q) => q[0] === per) || [])[c[k]] || 0;
+  ok(G.ok && G.home === "PHX" && G.away === "UTA" && Q.check.unresolvedAssists === 0 && at(2, 1, "ast") === 1 && at(1, 2, "ast") === 1 && at(1, 1, "pts") === 2 && at(2, 2, "fg3m") === 1
+    && at(3, 3, "ftm") === 1 && at(3, 3, "fta") === 2 && at(3, 4, "ast") === 1 && at(4, 4, "oreb") === 2 && at(4, 4, "reb") === 2 && at(4, 1, "reb") === 1,
+    "quarter box scores (0.243.0): each player's line by period from NBA.com's plays adds up to his full-game line; the Morris twins told apart by \"Mark\"/\"Marc\", Kanter's assists found under Enes Freedom, a bare \"Free Throw 1 of 1\" not counted as made, an offensive-rebound count that jumps by 2 credited twice", JSON.stringify({ G, check: Q.check }));
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

@@ -2,6 +2,27 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.243.0 (2026-12-04): player quarter box scores, 1996-97 to now, from NBA.com's play-by-play (kept on the PC)
+
+The user, 12/4: **"It would be great to get player quarter box scores for nba."** Then: **"My pc should work. Then we'll have an idea about records we can track in nba live."**
+
+**New tools** (tools/quarters/; the data is not in this repo, per the summary-tables-only rule):
+- `fetch-pbp.mjs`: NBA.com's play-by-play (playbyplayv3, one request per game) and each season's player game log (leaguegamelog, regular season and playoffs; the play-in is not included). Resumable. NBA.com answers the cloud session, not GitHub's machines, so it is run by hand.
+- `build-quarters.mjs`: each player's line in each period (points, rebounds, offensive rebounds, assists, steals, blocks, threes made and tried, field goals, free throws, turnovers), checked against NBA.com's own full-game line. A player's stat that doesn't sum to his full-game number is marked `off` and not used.
+- `quarter-records.mjs`: the top marks in a quarter, a half and an overtime period (regular season and playoffs apart), each franchise's top five quarters, team quarter points (most, fewest, margin), each player's best regular-season quarter, and how many quarters a season reach each number (the last five full seasons).
+
+**Fetched:** 38,311 games, 1996-97 to 12/3/2026 (one 2026-27 game had no plays). **Saved on the PC** in data/quarters/: one quarters file per season (~0.5 MB each), quarter-records.json.gz, and the plays themselves by season in data/quarters/plays/ (481 MB in all), so nothing has to be fetched again.
+
+**How well it adds up:** 99.4% of games add up for every player in every stat (38,091 of 38,311); every season from 1997-98 is 97.7% or better, 1996-97 is 94.8%. The rules that got it there:
+- assists are named, not numbered, in the plays: matched to a teammate by the name the plays use for him, then the end of his full name, then a word of it; "B. Thompson"/"Jo. Howard" by the first letters; the Morris twins by "Mark"/"Marc"; names compared with and then without Jr./Sr./III ("Martin Jr." is KJ Martin); Kanter under Enes Freedom, Pöltl as Poeltl
+- a free throw is made only when it carries his running points (a bare "Free Throw 1 of 1" row is not)
+- offensive rebounds from the player's running count, which can jump by 2 on one row
+- team quarter points from the players' points (the running score in the plays can reset mid-game), only when every player's points add up
+
+**Tested.** 12 records checked against NBA.com's own per-quarter box scores (boxscoretraditionalv2 by period): all match (Anthony Davis's 18 free throws in a quarter, Kevin Love's 34-point quarter and 15-rebound quarter, Bam Adebayo's 24 free throws in a half, Isaiah Collier's 17 assists in a half, Jokić's 18 points in an overtime, and others). The top marks match the record book: Klay Thompson's 37 points, 13 field goals and 9 threes in a quarter (1/23/2015), Kobe Bryant's 55 in a half, Steve Blake's 14 assists in a quarter, Dallas's 2-point quarter (4/6/1997). New test: a made-up game through build-quarters.mjs (the twins, Kanter, the bare free throw, the jumping rebound count). 1,572 checks pass with the notes PDFs.
+
+**Not yet:** none of it is in NBA Live or the site. Minutes by quarter are not built (the plays have substitutions but not who starts each period).
+
 ## 0.242.0 (2026-12-04): franchise-run history rebuilt from the box-score archive: Bulls and Pelicans 2012-18 filled in
 
 The user, 12/4: **"You already mentioned bulls and pelicans games are missing from espn."**
