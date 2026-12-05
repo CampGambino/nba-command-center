@@ -7,7 +7,7 @@ Each entry: what changed, how it was tested, and what is still unproven.
 The user, 12/5: **"I can't find the nba cup vs season stats in the game flow page. It would be nice to see which players perform much better or worse in either in case any of the few games upcoming have an outlier. Also, the team angle you suggested works. No need for round number on assist network but the rest reads good."**
 
 **1. Cup vs season lines** (src/situations/cupoutliers.js). The comparison lives on Records → NBA Cup (it left Game Flow in 0.57.0) and never reached the storylines. Now, on a Cup night, for the teams playing a Cup game:
-- a player with 3+ Cup games and 8+ others whose Cup average is 2.5+ standard errors from his others, and at least 5 points, 3 rebounds, 3 assists or 1.5 threes apart (his biggest one; two a team at most): "Ronald Holland II: 12.7 points a game in his 3 Cup games, 4.5 in his other 18 (z +3.2)"
+- a player with 3+ Cup games and 8+ others whose Cup average is 2.5+ standard errors from his others, and at least 5 points, 3 rebounds, 3 assists or 1.5 threes apart (his biggest one; two a team at most): "Ronald Holland II: 12.7 points a game in his 3 Cup games, 4.5 in his other 15 (z +3.2)"
 - a team with 4+ Cup games whose margin is 8+ points a game apart: "BOS: 3-1 in Cup games (+16.8 a game), 11-7 in its others (+6.2)"
 - A Cup night is a Group Play game on the guide's schedule, or a knockout date (quarterfinals, semifinals, final).
 
