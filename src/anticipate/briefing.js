@@ -84,7 +84,15 @@ export function promOf(l, stars = {}, starOut = 0) {
  * 0.208.10: a line's rank, the home page's formula in one place (the ranked list and the game cards both use it): the
  * detector's score, who it is about, the matchup edge, national TV, new or old, rare, the user's votes, the news, the ledger.
  */
-export function lineRank(l, { prom = 0.5, age = 0, national = false, learned = 0, news = 0, led = 0 } = {}) {
+export function lineRank(l, opts = {}) {
+  return Object.values(lineRankParts(l, opts)).reduce((a, b) => a + b, 0);
+}
+/** 0.252.0 (the user, 12/5: "I'd also like to see the score or weight for the notes on the command center"): lineRank's
+ *  pieces, by name, so the page can show what put a line where it is. Their sum is lineRank. */
+export const RANK_PART = { score: "detector score", who: "who it's about", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare", votes: "your votes", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
+/** The non-zero pieces, rounded to hundredths, for the page: { score: 4.2, who: 0.81, … } */
+export const compactParts = (P) => Object.fromEntries(Object.entries(P).filter(([, v]) => Math.abs(v) >= 0.005).map(([k, v]) => [k, Math.round(v * 100) / 100]));
+export function lineRankParts(l, { prom = 0.5, age = 0, national = false, learned = 0, news = 0, led = 0 } = {}) {
   // a team line that sets one side's numbers against the other's (an edge, a run against a run) is the matchup itself
   const edge = l.edge && !l.player ? WHO.edge : 0;
   // 0.208.14 (the user, 12/2, of Stephen Curry's and Anthony Edwards's absences at #791 and #604: "compromise on stars and meet
@@ -94,7 +102,7 @@ export function lineRank(l, { prom = 0.5, age = 0, national = false, learned = 0
   const score = starLong ? (l.score || 0) * (LONG_OUT.starFresh / LONG_OUT.fresh) : (l.score || 0);
   const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
-  return score + whoWeight(l, prom) + edge + (national ? 0.25 : 0) + fresh + rare + learned + news + led + (l.legend ? WHO.legend : 0);
+  return { score, who: whoWeight(l, prom), edge, tv: national ? 0.25 : 0, fresh, rare, votes: learned, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
 }
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, model = null, buzz = null, ledger = null }) {
   const gameOf = new Map();
@@ -133,9 +141,10 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     // the nights its leaders meet)
     const game = gameOf.get(l.team);
     const learned = boost(l, model, stars);   // 0.67: the user's votes, by feature
-    const rank = lineRank(l, { prom, age, national: nationalGames.has(game), learned, news: buzzBoost(l, buzz), led: ledgerAdjust(claim) });
+    const parts = lineRankParts(l, { prom, age, national: nationalGames.has(game), learned, news: buzzBoost(l, buzz), led: ledgerAdjust(claim) });
+    const rank = Object.values(parts).reduce((a, b) => a + b, 0);
     const inNews = l.player && buzz?.players?.[l.player] ? buzz.players[l.player] : 0;
-    scored.push({ ...l, game, prom, age, learned, news: inNews, rank: Math.round(rank * 100) / 100, key, claim: claim?.key || null, status: claim ? (claim.isNew ? "new" : claim.changed ? "updated" : "seen") : null, sources: claim ? claim.kinds.length : 1 });
+    scored.push({ ...l, game, prom, age, learned, news: inNews, rank: Math.round(rank * 100) / 100, w: compactParts(parts), key, claim: claim?.key || null, status: claim ? (claim.isNew ? "new" : claim.changed ? "updated" : "seen") : null, sources: claim ? claim.kinds.length : 1 });
   }
   scored.sort((a, b) => b.rank - a.rank);
   // 0.208.10: the same rank for every line of tonight's game cards (the user, 12/1, of lines ranked in the home page's top 30

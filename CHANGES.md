@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.252.0 (2026-12-05): each line's weights on the home page; league-wide finds labeled "League"
+
+The user, 12/5: **"I'd also like to see the score or weight for the notes on the command center (offline) to see what is the difference."** And of LAL, MIA, SAS and DAL lines on a BOS-DET / MEM-POR night: "do you know why notes that don't apply to tonight's slate appear?"
+
+- **Weights.** A "Show each line's weights" box under the Spotlight's filters (off by default, remembered in that browser). Each tile, game-card line and ranked row then shows what put it there: "6.68 = detector score 5.22 who it's about +1.46 national TV +0.25 new or old −1.00 seen before / updated +0.25 · this page: Streaks +0.50".
+  - src/anticipate/briefing.js `lineRankParts` (lineRank is now its sum).
+  - briefing.json's stream carries `w` for tonight's lines, last night's (+0.30, −0.45 off the slate) and the league finds (votes, −0.45 off the slate).
+  - The page adds its own lifts (group, notes tag), shown after "this page".
+- **League-wide finds** read "League · LAL" instead of "LAL", so a season-wide find (0.159.0: shown every day, slate or not) doesn't look like one of tonight's games.
+- The players list now uses the same row as the teams list.
+
+**Tested:** 1 new check (1,587 pass): the pieces add up to the rank, are published for all three sources and are drawn on the page. Rendered in a headless browser: 188 lines, every piece list adds to its rank, no script errors.
+
 ## 0.251.0 (2026-12-05): shot-zone matchups (within 5 feet, threes, corner threes; team and player) and new closers
 
 The user, 12/5: **"you can build them all. is it possible to separate paint and within five feet of the rim? ill take the player data too to find those outlier matchups of top paint scorers against teams that allow a lot in the paint or even within 5 feet."**

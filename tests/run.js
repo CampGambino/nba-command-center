@@ -9045,6 +9045,17 @@ await bridgeChecks(ok, root);
   ok(/i\.cat === "paint" && rim\.has/.test(sit) && /outP\.has\(`\$\{i\.team\}\|\$\{key\(i\.player\)\}`\)/.test(sit),
     "0.251.0: a points-in-the-paint edge gives way to the within-5-feet line for the same team or player, and a matchup line about a player listed out goes");
 }
+{
+  // 0.252.0 (the user, 12/5: "I'd also like to see the score or weight for the notes on the command center")
+  const { lineRank, lineRankParts, compactParts } = await import("../src/anticipate/briefing.js");
+  const l = { kind: "streak", player: "X", score: 3.4, rare: true, legend: true }, o = { prom: 0.8, age: 4, national: true, learned: 0.2, news: 0.1, led: -0.25 };
+  const P = lineRankParts(l, o), sum = Object.values(P).reduce((a, b) => a + b, 0), C = compactParts(P);
+  const html = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(Math.abs(sum - lineRank(l, o)) < 1e-9 && C.score === 3.4 && C.fresh === -0.5 && C.tv === 0.25 && !("edge" in C)
+    && /id="wtOn"/.test(html) && /wtHtml\(l\)/.test(html) && /rank: l\.rank, w: l\.w/.test(sit) && (sit.match(/w: compactParts\(P\)/g) || []).length === 2,
+    "weights (0.252.0): a line's rank is the sum of its named pieces (lineRankParts), published with every ranked line (tonight, last night, league finds) and shown on the home page when asked for",
+    JSON.stringify({ P, sum }));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

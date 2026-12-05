@@ -1695,7 +1695,7 @@ try {
     // The briefing (0.66): one ranking over every candidate line, with what was already shown on earlier days.
     try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");
-      const { briefing, withoutTonights, whoWeight } = await import("../src/anticipate/briefing.js");
+      const { briefing, withoutTonights, whoWeight, compactParts } = await import("../src/anticipate/briefing.js");
       const cand = tonightCandidates(args);
       for (const l of cand.all) if (l.player) l.player = ACCENTS.get(l.player) || l.player;   // 0.145.0: one spelling per player (the line's text stays as built)
       const seenFile = path.join(root, "history", "briefing-seen.json");
@@ -1773,13 +1773,17 @@ try {
       const learned = Object.entries(model.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const stream = [
-          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}) })),
+          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}) })),
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
-          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}), rank: Math.round(((l.score ?? 3) + 0.3 + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "last" })),
+          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}),
+            // 0.252.0: the pieces too (last night's: +0.3, and −0.45 as the league finds get)
+            ...(() => { const P = { score: l.score ?? 3, who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), lastNight: 0.3, offSlate: -0.45 };
+              return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" })),
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
           ...withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
-            rank: Math.round((l.score + boost(l, model, args.prep?.stars || {}) + whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5) - 0.45) * 100) / 100, from: "find" })),
+            ...(() => { const P = { score: l.score, votes: boost(l, model, args.prep?.stars || {}), who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), offSlate: -0.45 };
+              return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "find" })),
       ].sort((x, y) => y.rank - x.rank);
       fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, votes: { n: model.n, up: model.up.size, down: model.down.size, learned }, top: b.top.map(slimL), deep: b.deep.map(slimL),
         lastNight: (args.prep?.lastNight || []).slice(0, 6).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text })),
