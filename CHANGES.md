@@ -2,6 +2,38 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.246.0 (2026-12-05): bridge v60 fits NBA Live v2026.12.05's League Alerts: `chase` on countdown cards, no "N TO GO", achieved cards as milestones
+
+From NBA Live (v2026.12.05), sent by the user: **"League Alerts changed what stays on top. Please fit the bridge's cards to it."** Steps 1–3 here; step 5 (how often each card fires on a 10+ game night) is a count to show before any threshold changes.
+
+**1. `chase: { stat, need, name }`** on every card counting down to a mark, when its stat is one of NBA Live's six (pts, reb, ast, 3pm, stl, blk). `name` is the box score's. These cards are:
+- career passes and round numbers (records.json, both the morning list and the live board)
+- the notes' chases (Watch List), including a mark counted in games (`need` is how far his line is from the feat: 5 points from a 60-point game)
+- the 👀 ON THE VERGE cards (career feat boards, rare lines)
+- the NBA Cup and playoff single-game records, arena records and team single-game records
+
+A chase in another stat (defensive rebounds, field goals, games) is sent without it. The team-total record card has no player, so it carries no `chase`.
+
+**2. No countdown wording.** Headlines name the mark:
+- "📈 PASSING J.R. SMITH", "📈 23,000 POINTS"
+- "🎯 PASSING TRAE YOUNG", "🎯 1,000 POINTS"
+- "👀 CUP RECORD WATCH", "👀 ARENA RECORD WATCH", "👀 TEAM RECORD WATCH"
+
+The stat line gives tonight, his total and the mark: "2 3-POINTERS TONIGHT · 1,926 CAREER · 1,930 J.R. SMITH (25TH)". A franchise list says "MIA TOTAL", a subset list "ON THE LIST", a record "52 POINTS · 58 TEAM RECORD".
+
+The words follow: "chasing Ray Allen (2,973) for 3rd all-time", "nearing 1,000 points career", "at 55 points: a 60-point game would pass Damian Lillard (#3)". A tie no longer says "1 more passes him".
+
+Left as they were, as asked or for the user to rule on: "N short of" (⚠️ STREAK IN DANGER), and the on-the-verge sentences "2 more rebounds would make it …" (rare lines) and "3 points from his 30th 40-point game" (career feat boards).
+
+**3. Achieved cards.**
+- Passed, record and reached cards were already "milestone".
+- The season-best quarter, half and team quarter cards (📅) were "streak" since v19 and are now "milestone", which NBA Live holds on top for 10 minutes from the play.
+- No `wt` is sent: the bridge doesn't know the play's clock time, and NBA Live stamps a card to the player's latest play.
+
+**4.** Nothing to change.
+
+**Tested.** Updated: the Cup, live-board, Klay Thompson, Harden 60-point, 10-assist, Cup-record, team-record, arena and taken-back checks now expect the new words and `chase`. New: a notes pass, a round number, a defensive-rebound round (no `chase`), an arena record in reach; the season-best quarter card is a milestone. 1,577 checks pass with the notes PDFs.
+
 ## 0.245.1 (2026-12-04): the outscored card taken back out of the bridge (v59); the counts stay
 
 The user, 12/4, minutes after 0.245.0: **"sorry disregard the wiggins alert that didn't spawn. that belongs to the nba live tracker. do you have to undo anything?"**, then **"yes"** to taking out the card and keeping the counts.

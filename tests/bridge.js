@@ -164,7 +164,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ok(recCard && recCard.text === "Rec Man (LAL) — passes Old Passer (100) for 21st all-time" && /all-time/.test(recCard.sub),
     "bridge v3: a career-list pass reached tonight gets a card, re-worded for now", recCard && recCard.text);
   const cupCard = t.cards.get(keys.find((k) => k.startsWith("cc-rec-31-")) || "");
-  ok(cupCard && cupCard.text === "Cup Man (LAL) — 1 3-pointer from passing Cup King (64) for the NBA Cup record", "bridge v3: an NBA Cup mark in a Cup game, counting down live", cupCard && cupCard.text);
+  ok(cupCard && cupCard.text === "Cup Man (LAL) — chasing Cup King (64) for the NBA Cup record" && cupCard.icon === "📈 PASSING CUP KING" && cupCard.chase?.stat === "3pm" && cupCard.chase.need === 1,
+    "bridge v3, v60: an NBA Cup mark in a Cup game, live, with what NBA Live needs to keep it on top (no countdown in the words)", JSON.stringify(cupCard));
   // 0.61: only places worth saying; two names passed tonight make one tile; the list on the card's back.
   {
     const keep = recordsData.items;
@@ -198,7 +199,9 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const gO = { id: "gO", status: "live", away: { tricode: "OKC", score: 50 }, home: { tricode: "LAC", score: 48 }, boxscore: { away: [pl("70", { name: "Shai Gilgeous-Alexander", stl: 1 })], home: [] } };
     const ts = run({ games: [gA, gO] }); await flush(); ts.ctx.runAlertChecks(); await flush();
     const sga = ts.cards.get("cc-rec-70-stl-cup");
-    ok(sga && sga.text === "Shai Gilgeous-Alexander (OKC) — 2 steals from passing Dyson Daniels (42, 2 tonight) for the NBA Cup record" && /1\.<\/span> Dyson Daniels · <strong>42/.test(sga.backHtml) && /2\.<\/span> Shai Gilgeous-Alexander · <strong>41/.test(sga.backHtml),
+    ok(sga && sga.text === "Shai Gilgeous-Alexander (OKC) — chasing Dyson Daniels (42, 2 tonight) for the NBA Cup record" && sga.icon === "📈 PASSING DYSON DANIELS"
+      && sga.statLine === "1 STEALS TONIGHT · 41 NBA CUP TOTAL · 42 DYSON DANIELS (1ST)" && JSON.stringify(sga.chase) === '{"stat":"stl","need":2,"name":"Shai Gilgeous-Alexander"}'
+      && /1\.<\/span> Dyson Daniels · <strong>42/.test(sga.backHtml) && /2\.<\/span> Shai Gilgeous-Alexander · <strong>41/.test(sga.backHtml),
       "bridge 0.63: a pass is judged on everyone's live totals tonight (a rival's earlier game counts): no false 'passes', the countdown and the back agree", sga && [sga.text, sga.backHtml].join(" | "));
     gO.boxscore.away[0].stl = 3; ts.ctx.runAlertChecks(); await flush();
     ok(/— passes Dyson Daniels \(42\) for the NBA Cup record · 43 steals$/.test(ts.cards.get("cc-rec-70-stl-cup").text), "bridge 0.63: …and the pass when it really happens", ts.cards.get("cc-rec-70-stl-cup").text);
@@ -222,8 +225,9 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const tie = tk.cards.get("cc-rec-6475-fg3m-pass");
     gK.boxscore.home[0].tpm = 9; tk.ctx.runAlertChecks(); await flush();
     const pass = tk.cards.get("cc-rec-6475-fg3m-pass");
-    ok(!far && near && near.text === "Klay Thompson (MIA) — 3 3-pointers from passing Ray Allen (2,973) for 3rd all-time" && /3 TO GO/.test(near.icon)
-      && tie && tie.text === "Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 1 more passes him · 2,973 3-pointers" && tie.icon === "🤝 TIED"
+    ok(!far && near && near.text === "Klay Thompson (MIA) — chasing Ray Allen (2,973) for 3rd all-time" && near.icon === "📈 PASSING RAY ALLEN"
+      && near.statLine === "6 3-POINTERS TONIGHT · 2,971 CAREER · 2,973 RAY ALLEN (3RD)" && JSON.stringify(near.chase) === '{"stat":"3pm","need":3,"name":"Klay Thompson"}'
+      && tie && tie.text === "Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 2,973 3-pointers" && tie.icon === "🤝 TIED" && tie.chase?.need === 1 && !/TO GO/.test(tie.statLine)
       && pass && /— passes Ray Allen \(2,973\) for 3rd all-time · 2,974 3-pointers$/.test(pass.text),
       "bridge v44 (Klay Thompson and Ray Allen, 12/1): a mark he has come within reach of (3 threes) gets its card whatever the pre-game chance (0.2%); 6 away it still waits (v46: threes within 5); tying the next name on the board is its own card, then the pass",
       JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
@@ -244,11 +248,12 @@ export async function bridgeChecks(ok, root, deps = {}) {
     };
     const [two0] = await cardAt(2, 0), [two58] = await cardAt(2, 58), [one40, ast7] = await cardAt(1, 40), [one54] = await cardAt(1, 54), [one55, ast8] = await cardAt(1, 55, { ast: 8 }), [one60, ast10] = await cardAt(1, 60, { ast: 10 });
     ok(!two0 && !two58 && !one40 && !one54
-      && one55 && one55.icon === "👀 ON THE VERGE" && one55.text === "James Harden (CLE) — 5 points from a 60-point game that would pass Damian Lillard (#3) in NBA history" && one55.statLine === "55 POINTS TONIGHT · 5 FROM 60"
+      && one55 && one55.icon === "👀 ON THE VERGE" && one55.text === "James Harden (CLE) — at 55 points: a 60-point game would pass Damian Lillard (#3) in NBA history" && one55.statLine === "55 POINTS TONIGHT"
+      && JSON.stringify(one55.chase) === '{"stat":"pts","need":5,"name":"James Harden"}' && !one60.chase
       && one60 && one60.icon === "🎉 PASSED" && /— passes Damian Lillard \(#3\) in NBA history \(60-point games\)$/.test(one60.text),
       "bridge v56 (Harden's 60-point games, 12/3): a mark counted in games shows only when this game is the one that gets him there and his line is a step from the feat: two games away it never shows, even at 58 points; one game away it waits at 40 and at 54, shows at 55 with how far his line is, and says the pass at 60",
       JSON.stringify([two0 && two0.text, two58 && two58.text, one40 && one40.text, one54 && one54.text, one55 && [one55.icon, one55.text, one55.statLine], one60 && [one60.icon, one60.text]]));
-    ok(!ast7 && ast8 && ast8.icon === "👀 ON THE VERGE" && ast8.text === "Ten Assists (CLE) — 2 assists from a 10-assist game, which reaches 100 10-assist games career" && ast10 && /reaches 100 10-assist games career/.test(ast10.text),
+    ok(!ast7 && ast8 && ast8.icon === "👀 ON THE VERGE" && ast8.text === "Ten Assists (CLE) — at 8 assists: a 10-assist game reaches 100 10-assist games career" && ast8.chase?.stat === "ast" && ast8.chase.need === 2 && ast10 && /reaches 100 10-assist games career/.test(ast10.text),
       "bridge v56: the same for any stat and for a round number (his 100th 10-assist game: nothing at 7 assists, a card at 8, the mark at 10)", JSON.stringify([ast7 && ast7.text, ast8 && [ast8.icon, ast8.text], ast10 && ast10.text]));
     // the record boards' count of triple-doubles: one away and 10-10-7 is silent, 10-10-8 is a card; two away never
     const keep3 = recordsData.items, boards3 = recordsData.boards;
@@ -286,7 +291,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     gE.boxscore.home[0] = { ...gE.boxscore.home[0], min: 0, starter: true }; delete te.ctx.CC_BRIDGE.state.hit;
     const ts2 = run({ games: [{ ...gE, id: "gE2", boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", min: 0, tpm: 0, pts: 0, starter: true })] } }] }); await flush(); ts2.ctx.runAlertChecks(); await flush();
     const atTip = ts2.cards.get("cc-rec-6475-fg3m-pass");
-    ok(!before && after && after.text === "Klay Thompson (MIA) — 9 3-pointers from passing Ray Allen (2,973) for 3rd all-time" && /9 TO GO/.test(after.icon) && atTip && /9 TO GO/.test(atTip.icon)
+    ok(!before && after && after.text === "Klay Thompson (MIA) — chasing Ray Allen (2,973) for 3rd all-time" && after.icon === "📈 PASSING RAY ALLEN" && after.chase?.need === 9 && atTip && atTip.icon === "📈 PASSING RAY ALLEN"
       && !te.cards.get("cc-rec-90-pts-pass") && !te.cards.get("cc-rec-91-stl-pass"),
       "bridge v45 (Klay Thompson 9 threes from Ray Allen, 12/1): a pass into the all-time top 5 shows from the start of his game (off the bench once he checks in; a starter at tip), however far; a pass into 7th still waits until it is near (21 points away), and so does a top-5 pass no one game reaches (12 steals)",
       JSON.stringify([before && before.text, after && [after.icon, after.text], atTip && atTip.icon, te.cards.get("cc-rec-90-pts-pass") && te.cards.get("cc-rec-90-pts-pass").text]));
@@ -308,7 +313,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
   const made = t.cards.get("cc-list-40-pts-made"), near = t.cards.get("cc-list-41-pts-near"), cupMade = t.cards.get("cc-list-cup-40-pts-made");
   const cupRec = t.cards.get("cc-list-cup-40-pts-record") || {};
   ok(made && made.text === "Big Night (LAL) — 58 points: tied for the 4th-most in a game on the NBA's all-time list" && made.sub === "Command Center · NBA Guide"   /* v52 */ && !near
-    && /^Big Night \(LAL\) — 58 points, 2 from the NBA Cup single-game record; (?:tied for )?the \d+(?:st|nd|rd|th)-most on the NBA Cup's list$/.test(cupRec.text || "") && /FROM THE CUP RECORD/.test(cupRec.icon || "") && /single-game list/.test(cupRec.backHtml || "")
+    && /^Big Night \(LAL\) — 58 points, chasing the NBA Cup single-game record; (?:tied for )?the \d+(?:st|nd|rd|th)-most on the NBA Cup's list$/.test(cupRec.text || "") && cupRec.icon === "👀 CUP RECORD WATCH"
+    && cupRec.statLine === "58 POINTS · 60 CUP RECORD" && cupRec.chase?.stat === "pts" && cupRec.chase.need === 2 && /single-game list/.test(cupRec.backHtml || "")
     && !cupMade && !t.cards.get("cc-list-40-pts-record"),
     "bridge v3/0.63, v40: making the all-time single-game list (with his place); no 'nearing the list' card; on a Cup night a game that is on the Cup's list and inside the countdown to its record is ONE card (the user, 11/27, of Trey Murphy III's 6 steals as \"CUP LIST\" and \"1 FROM THE CUP RECORD\": \"these are the same thing\"): the countdown, with his place on the list and the list on its back; the regular season's record countdown is NBA Live's own", [made && made.text, near && near.text, cupRec.text, cupMade && cupMade.text].join(" | "));
   ok(!has("cc-list-40-fg3m-near") && !has("cc-list-1-fg3m"), "bridge 0.63: no card for nearing a single-game list");
@@ -328,7 +334,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const few = await go(gm({}, bos, 4)), po = await go(gm(), { isPlayoffSlate: () => true }), fin0 = await go(gm({ status: "final", clock: "0:00" }, { ...bos, blk: 0 }));
     const K = (o) => Object.keys(o).map((k) => k.replace("cc-tm-tm1-", "")).sort().join(" ");
     ok(K(A) === "BOS-most-blk-tied BOS-most-fg3a-near BOS-most-fg3a-opp BOS-most-fg3m-near BOS-most-stl-nba"
-      && A["cc-tm-tm1-BOS-most-fg3m-near"].text === "BOS — 27 threes, 2 from the Celtics record for a game (29, 10/22/24 vs. New York)" && /Celtics media guide · number checked against ESPN's box score$/.test(A["cc-tm-tm1-BOS-most-fg3m-near"].sub)
+      && A["cc-tm-tm1-BOS-most-fg3m-near"].text === "BOS — 27 threes, chasing the Celtics record for a game (29, 10/22/24 vs. New York)" && A["cc-tm-tm1-BOS-most-fg3m-near"].icon === "👀 TEAM RECORD WATCH" && /Celtics media guide · number checked against ESPN's box score$/.test(A["cc-tm-tm1-BOS-most-fg3m-near"].sub)
       && A["cc-tm-tm1-BOS-most-blk-tied"].text === "BOS — 13 blocks: ties the Celtics record for the most in a game (13, 10/22/24 vs. New York)" && /guide only: not checked against a box score$/.test(A["cc-tm-tm1-BOS-most-blk-tied"].sub)
       && A["cc-tm-tm1-BOS-most-stl-nba"].text === "BOS — 28 steals: an NBA record, the most by a team in a game (was 27, Seattle vs. Toronto, Jan. 15, 1997); also the Celtics record (was 20, 10/22/24 vs. New York)"
       && A["cc-tm-tm1-BOS-most-fg3a-opp"].text === "BOS — 51 three-point attempts: the most by an opponent against the Heat (was 50, 1/2/22 vs. Dallas)" && /Heat media guide, since 1988-89 · number checked/.test(A["cc-tm-tm1-BOS-most-fg3a-opp"].sub),
@@ -451,7 +457,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "0.119.0: the live file counts only games before today (a game finished this afternoon does not count itself tonight), and the build publishes the rules beside it");
   }
   const fgTie = t.cards.get("cc-fg-40-pts-tied"), fgNear = t.cards.get("cc-fg-41-pts-near");
-  ok(fgTie && fgTie.text === "Big Night (LAL) — 58 points: ties the Lakers record (58, Old Laker vs. Boston 1/1/60)" && fgNear && /6 from the Lakers record \(58, Old Laker/.test(fgNear.text) && !has("cc-fg-40-fg3m") && /Lakers guide p\. 99/.test(fgTie.sub),
+  ok(fgTie && fgTie.text === "Big Night (LAL) — 58 points: ties the Lakers record (58, Old Laker vs. Boston 1/1/60)" && fgNear && /52 points, chasing the Lakers record \(58, Old Laker/.test(fgNear.text) && fgNear.icon === "👀 TEAM RECORD WATCH" && fgNear.statLine === "52 POINTS · 58 TEAM RECORD" && fgNear.chase?.need === 6 && !fgTie.chase && !has("cc-fg-40-fg3m") && /Lakers guide p\. 99/.test(fgTie.sub),
     "bridge v4: a franchise single-game record tied, one nearing it (52 of 58, window 8); 9 threes isn't near 12 (window 2)", [fgTie && fgTie.text, fgNear && fgNear.text].join(" | "));
   const t5 = run({ games: [{ ...games[1], status: "final" }] }); await flush(); t5.ctx.runAlertChecks(); await flush();
   ok(![...t5.cards.keys()].some((k) => k.startsWith("cc-list-")), "bridge v3: a final game with nobody on a list gets no list card");
@@ -608,8 +614,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
     tB.ctx.runAlertChecks(); await flush();
     const fin = [tB.cards.get("cc-1-gB-watch"), tB.cards.get("cc-rec-30-ast-pass")];
     const tC = run({ games: [gB] }); await flush(); tC.ctx.runAlertChecks(); await flush();
-    ok(/^🎉/.test(first[0]) && /^🎉/.test(first[1]) && live[0].icon === "↩️ TAKEN BACK" && live[0].text === "P One (LAL) — taken back by a stat change (points tonight 12 → 9): 1 point from 1,000 points career"
-      && live[1].icon === "↩️ TAKEN BACK" && /1 assist from passing Old Passer.* · showed as reached earlier tonight; a stat change has taken it back$/.test(live[1].text)
+    ok(/^🎉/.test(first[0]) && /^🎉/.test(first[1]) && live[0].icon === "↩️ TAKEN BACK" && live[0].text === "P One (LAL) — taken back by a stat change (points tonight 12 → 9): nearing 1,000 points career"
+      && live[1].icon === "↩️ TAKEN BACK" && /chasing Old Passer.* · showed as reached earlier tonight; a stat change has taken it back$/.test(live[1].text)
       && fin[0].icon === "↩️ TAKEN BACK" && fin[0].live === false && fin[1].icon === "↩️ TAKEN BACK" && !tC.cards.get("cc-1-gB-watch") && !tC.cards.get("cc-rec-30-ast-pass"),
       "bridge v8 (0.72.2): a milestone and a record shown as reached, then undone by a stat change, say 'taken back' (live and after the final); a page opened afterwards shows neither", [first.join(" "), live[0] && live[0].text, live[1] && live[1].text, fin[0] && fin[0].icon].join(" | "));
   }
@@ -625,7 +631,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         boxscore: { away: [qp("81", { pts: 25, qtrPts: [20, 2, 3, 0] })], home: [] } } ];
     const tD = run({ games: mk() }); await flush(); tD.ctx.runAlertChecks(); await flush();
     const own = tD.cards.get("cc-sq-80-4"), other = tD.cards.get("cc-sq-81-1");
-    ok(own && own.text === "P80 (GSW) — 19 points in the 4th quarter: the 5th-most in a quarter this season"
+    ok(own && own.text === "P80 (GSW) — 19 points in the 4th quarter: the 5th-most in a quarter this season" && own.type === "milestone" /* v60 */
       && /tied for the 3rd-most in a quarter this season/.test(other?.text || "")
       && /This season · points in a quarter/.test(own.backHtml) && /P81 \(LAL\) · 1st vs ATL tonight · <strong>20<\/strong>/.test(own.backHtml)
       && /font-weight:700"><span class="abp-time">5\.<\/span> P80 \(GSW\) · 4th vs HOU tonight · <strong>19/.test(own.backHtml) && (own.backHtml.match(/alert-back-play/g) || []).length === 10,
@@ -943,6 +949,34 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const gs = pick(await go(ir({ status: "final", period: 4, clock: "0:00", plays: [{ badge: "sub", qtr: 4, playerId: "i4", playerOutId: "h9", desc: "Iron Four enters the game" }] })), "cc-streak-");
     ok(!gs["i4-iz1"], "bridge v34: a few seconds on the floor (0 minutes, empty line) counts when the play-by-play shows him: no ends card", JSON.stringify(gs));
     featData = null;
+  }
+  {
+    // v60 (0.246.0; NBA Live v2026.12.05: "chase: { stat, need, name } … drop the 'N TO GO' wording … Show tonight's number
+    // and the mark instead"): the notes' chases (Watch List cards).
+    const it = [item({ espnId: "601", player: "Chase Pass", kind: "pass", scope: "nba", stat: "fg3m", label: "3-pointers", current: 1924, target: 1931, need: 7, importance: 60, pTonight: 0.4, passing: { player: "J.R. Smith", rank: 25, total: 1930 } }),
+      item({ espnId: "602", player: "Chase Round", kind: "round", scope: "career", stat: "pts", label: "points", current: 990, target: 1000, need: 10, importance: 60, pTonight: 0.6 }),
+      item({ espnId: "603", player: "Chase Dreb", kind: "round", scope: "career", stat: "dreb", label: "defensive rebounds", current: 4995, target: 5000, need: 5, importance: 60, pTonight: 0.6 })];
+    watch.teams.push({ team: "NYK", items: it });
+    const g6 = { id: "g6", status: "live", period: 2, clock: "6:00", away: { tricode: "NY", score: 40 }, home: { tricode: "BKN", score: 38 },
+      boxscore: { away: [pl("601", { name: "Chase Pass", tpm: 2 }), pl("602", { name: "Chase Round", pts: 4 }), pl("603", { name: "Chase Dreb", dreb: 2 })], home: [] } };
+    const r6 = run({ games: [g6] }); await flush(); r6.ctx.runAlertChecks(); await flush();
+    watch.teams.pop();
+    // an arena record in reach: tonight's building (ATL), 56 of 62
+    tonightData.arenas = { ATL: { pts: 62, arena: "State Farm Arena", who: "Big Scorer, 2019", check: "ok" } };
+    const gAr = { id: "gAr", status: "live", period: 4, clock: "5:00", away: { tricode: "LAL", score: 100 }, home: { tricode: "ATL", score: 98 }, boxscore: { away: [pl("690", { name: "Hot Hand", pts: 56 })], home: [] } };
+    const rA = run({ games: [gAr] }); await flush(); rA.ctx.runAlertChecks(); await flush();
+    delete tonightData.arenas;
+    const ar = rA.cards.get("cc-arena-gAr-690-near");
+    ok(ar && ar.icon === "👀 ARENA RECORD WATCH" && ar.text === "Hot Hand (LAL) — 56 points, chasing the most ever at State Farm Arena (62, Big Scorer, 2019)" && ar.statLine === "56 POINTS · 62 ARENA RECORD"
+      && JSON.stringify(ar.chase) === '{"stat":"pts","need":6,"name":"Hot Hand"}',
+      "bridge v60: an arena record in reach names the record, not the distance, and carries `chase`", JSON.stringify(ar || [...rA.cards.keys()]));
+    const a = r6.cards.get("cc-601-g6-watch"), b = r6.cards.get("cc-602-g6-watch"), c = r6.cards.get("cc-603-g6-watch");
+    ok(a && a.icon === "🎯 PASSING J.R. SMITH" && a.text === "Chase Pass (NYK) — chasing J.R. Smith (#25) in NBA history" && a.statLine === "2 3-POINTERS TONIGHT · 1,926 CAREER · 1,930 J.R. SMITH (25TH)"
+      && JSON.stringify(a.chase) === '{"stat":"3pm","need":5,"name":"Chase Pass"}'
+      && b && b.icon === "🎯 1,000 POINTS" && b.text === "Chase Round (NYK) — nearing 1,000 points career" && b.statLine === "4 POINTS TONIGHT · 994 CAREER" && b.chase?.stat === "pts" && b.chase.need === 6
+      && c && c.icon === "🎯 5,000 DEFENSIVE REBOUNDS" && c.chase === undefined && [a, b, c].every((x) => !/TO GO|\d FROM /.test(x.icon + " " + x.statLine)),
+      "bridge v60 (0.246.0): a notes chase names the mark in its headline, gives tonight, his total and the mark (\"2 3-POINTERS TONIGHT · 1,926 CAREER · 1,930 J.R. SMITH (25TH)\"), no \"N TO GO\", and carries `chase` for NBA Live when its stat is one of the six (not defensive rebounds)",
+      JSON.stringify([a, b, c].map((x) => x && [x.icon, x.text, x.statLine, x.chase])));
   }
   {
     // v59 (0.245.1; the user, 12/4: "disregard the wiggins alert that didn't spawn. that belongs to the nba live tracker"):

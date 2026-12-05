@@ -171,6 +171,15 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v60, 0.246.0; NBA Live v2026.12.05 asked, for the user's League Alerts: "1. Chase cards … add a field … chase:
+ *       { stat, need, name } … NBA Live keeps a chase card on top only while that player is on the floor and the need is
+ *       within 10 pts / 5 reb / 4 ast / 3 threes / 2 stl or blk. 2. Then … drop the 'N TO GO' wording … The user's rule
+ *       is no 'N to go' text on any card. Show tonight's number and the mark instead"): every card counting down to a
+ *       mark carries `chase` (career passes and round numbers, the notes' chases, a career feat or rare line on the
+ *       verge, the NBA Cup/playoff, arena and team single-game records) when its stat is one of the six; the headline
+ *       names the mark ("📈 PASSING J.R. SMITH", "📈 23,000 POINTS", "👀 ARENA RECORD WATCH") and the stat line gives
+ *       tonight, the total and the mark ("2 3-POINTERS TONIGHT · 1,926 CAREER · 1,930 J.R. SMITH (25TH)"). "N short of"
+ *       (STREAK IN DANGER) and "N more … would make it" (on the verge) are left as they were.
  *     - (v59, 0.245.1; the user, 12/4: "disregard the wiggins alert that didn't spawn. that belongs to the nba live
  *       tracker"): v58's card for a player outscoring the other team in a quarter or half is taken out; NBA Live will have
  *       its own. The counts stay on the site for it: ref/quarter-outscored.json and flowstats.json `outscored`.
@@ -228,7 +237,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 59;
+  var VERSION = 60;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1622,12 +1631,14 @@ function teamStake(t, g) {
       var board = recBoard(r);
       var title = (r.kind === "cup" ? "🏆 NBA Cup" : r.kind === "franchise" ? "🏛️ " + r.team + " history" : "📜 All-time") + " · " + label + (x.live ? " · live tonight" : "");
       var back = board ? boardBack(title, x.rows || liveRows(board, r.stat, r.who), r.who, (Number(r.now) || 0) + x.v) : null;
+      var pl = boxPlayer(box, r.id);
       if (x.live) {
         var stat2 = [[x.v, String(label).toUpperCase() + " TONIGHT"]];
-        if (!x.reached) stat2.push([x.need, "TO GO"]);
+        // v60: no countdown; his total and the mark he is after
+        if (!x.reached && x.ahead) stat2.push([x.mine.toLocaleString(), totalWord(r)], [x.ahead.now.toLocaleString(), upper(x.ahead.name) + " (" + upper(ord(x.placeAfter)) + ")"]);
         fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
-          type: "milestone", backHtml: back,
-          icon: undone ? "↩️ TAKEN BACK" : x.tied ? "🤝 TIED" : x.reached ? (x.place === 1 ? "🏆 RECORD" : x.tier ? "🎉 TOP " + x.tier : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : "PASSED")) : "📈 " + x.need + " TO GO",
+          type: "milestone", backHtml: back, chase: x.reached ? undefined : chaseOf(r.stat, x.need, pl),
+          icon: undone ? "↩️ TAKEN BACK" : x.tied ? "🤝 TIED" : x.reached ? (x.place === 1 ? "🏆 RECORD" : x.tier ? "🎉 TOP " + x.tier : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : "PASSED")) : "📈 PASSING " + upper(x.ahead && x.ahead.name),
           text: undo(x.text),
           statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(stat2) : "",
           sub: "Command Center · career records (" + scopeWord + "), live: everyone's totals tonight · pre-game " + pct(r.pTonight),
@@ -1642,14 +1653,19 @@ function teamStake(t, g) {
         var names = [r.passing.name].concat(x.also.filter(function (n) { return n !== r.passing.name; }));
         what = what.replace(r.passing.name, names.length === 2 ? names[1] + " and " + names[0] : names.slice(1).join(", ") + " and " + names[0]);
       }
+      // v60: "chasing Otis Thorpe (17,600) for 97th all-time" / "nearing 23,000 career points", not "10 points from …"
       var text = left <= 0
         ? r.who + " (" + r.team + ") — " + (r.kind === "round" ? "reaches " + what : what.replace(/^passing /, "passes "))
-        : r.who + " (" + r.team + ") — " + left + " " + plural(left, label) + " from " + what;
+        : r.who + " (" + r.team + ") — " + (r.kind === "round" ? "nearing " + what : what.replace(/^passing /, "chasing "));
       var stat = [[x.v, String(label).toUpperCase() + " TONIGHT"]];
-      if (left > 0) stat.push([left, "TO GO"]);
+      if (left > 0) {
+        stat.push([((Number(r.now) || 0) + x.v).toLocaleString(), totalWord(r)]);
+        if (r.kind !== "round" && r.passing && r.passing.value != null) stat.push([Number(r.passing.value).toLocaleString(), upper(r.passing.name) + (r.rank ? " (" + upper(ord(r.rank)) + ")" : "")]);
+      }
       fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
-        type: "milestone", backHtml: back,
-        icon: undone ? "↩️ TAKEN BACK" : left <= 0 ? (r.rank === 1 ? "🏆 RECORD" : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : r.kind === "round" ? Number(r.target).toLocaleString() : "PASSED")) : "📈 " + left + " TO GO",
+        type: "milestone", backHtml: back, chase: left > 0 ? chaseOf(r.stat, left, pl) : undefined,
+        icon: undone ? "↩️ TAKEN BACK" : left <= 0 ? (r.rank === 1 ? "🏆 RECORD" : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : r.kind === "round" ? Number(r.target).toLocaleString() : "PASSED"))
+          : "📈 " + (r.kind === "round" ? Number(r.target).toLocaleString() + " " + upper(label) : "PASSING " + upper(r.passing && r.passing.name)),
         text: undo(text),
         statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(stat) : "",
         sub: "Command Center · career records (" + scopeWord + ") · pre-game " + pct(r.pTonight),
@@ -1657,6 +1673,13 @@ function teamStake(t, g) {
       });
     });
   }
+
+  // v60: his box line by id, and what his total on a list is called on a card
+  function boxPlayer(box, id) {
+    var all = ((box && box.away) || []).concat((box && box.home) || []);
+    return all.find(function (x) { return x && String(x.id) === String(id); }) || null;
+  }
+  function totalWord(r) { return r.kind === "franchise" ? r.team + " TOTAL" : r.kind === "cup" ? "NBA CUP TOTAL" : "CAREER"; }
 
   // Tonight's box line for anyone on a board, by name (every game in NBA Live, live or final). records.json is through last
   // night (it's used only while its day is NBA Live's), so tonight's numbers are added for everyone, not just the player.
@@ -1707,10 +1730,11 @@ function teamStake(t, g) {
       : r.kind === "franchise" ? (function () { var h = (String(r.text).match(/in ([A-Z][\w.' ]+? history)/) || [])[1] || r.team + " history"; return placeAfter === 1 ? "the most in " + h : ord(placeAfter) + " in " + h; })()
       : (placeAfter === 1 ? "the most all-time" : ord(placeAfter) + " all-time");
     // v44: level with the next name is its own moment ("ties Ray Allen (2,973) for 3rd all-time · 1 more passes him")
-    if (tied) return { r: r, v: v, live: true, reached: false, tied: true, need: 1, rank: Math.max(rank, 1e8), place: place, rows: rows,
-      text: r.who + " (" + r.team + ") — ties " + ahead.name + " (" + ahead.now.toLocaleString() + ") for " + tail2 + " · 1 more passes him · " + mine.toLocaleString() + " " + (r.label || r.stat) };
-    return { r: r, v: v, live: true, reached: false, need: need, rank: rank, place: place, rows: rows,
-      text: r.who + " (" + r.team + ") — " + need + " " + plural(need, r.label || r.stat) + " from passing " + ahead.name + " (" + ahead.now.toLocaleString() + (ahead.tonight ? ", " + ahead.tonight + " tonight" : "") + ") for " + tail2 + (tierAfter ? ", into the top " + tierAfter : "") };
+    // v60: no "1 more passes him" / "N from passing": the stat line has his total and the mark
+    if (tied) return { r: r, v: v, live: true, reached: false, tied: true, need: 1, rank: Math.max(rank, 1e8), place: place, rows: rows, ahead: ahead, mine: mine, placeAfter: placeAfter,
+      text: r.who + " (" + r.team + ") — ties " + ahead.name + " (" + ahead.now.toLocaleString() + ") for " + tail2 + " · " + mine.toLocaleString() + " " + (r.label || r.stat) };
+    return { r: r, v: v, live: true, reached: false, need: need, rank: rank, place: place, rows: rows, ahead: ahead, mine: mine, placeAfter: placeAfter,
+      text: r.who + " (" + r.team + ") — chasing " + ahead.name + " (" + ahead.now.toLocaleString() + (ahead.tonight ? ", " + ahead.tonight + " tonight" : "") + ") for " + tail2 + (tierAfter ? ", into the top " + tierAfter : "") };
   }
 
   // ---- v3: the NBA's all-time single-game lists ----
@@ -1759,10 +1783,10 @@ function teamStake(t, g) {
               // The countdown carries his place on the list and the list on its back; no separate list card beside it.
               var togo = top0 - v;
               fire("cc-list-" + (bk[0] === "NBA Cup" ? "cup-" : "po-") + p.id + "-" + stat + "-record", {
-                type: "milestone", icon: "👀 " + togo + " FROM THE " + (bk[0] === "NBA Cup" ? "CUP" : "PLAYOFF") + " RECORD", backHtml: made ? back : undefined,
-                text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + togo + " from the " + bk[1].replace(/'s$/, "") + " single-game record" + (made ? "" : " (" + top0 + (recHolder.player ? ", " + escH(recHolder.player) : "") + (recHolder.date ? ", " + recHolder.date : "") + ")")   /* v52: with the list on the back (made), the holder is there */
+                type: "milestone", icon: "👀 " + (bk[0] === "NBA Cup" ? "CUP" : "PLAYOFF") + " RECORD WATCH", backHtml: made ? back : undefined, chase: chaseOf(stat, togo, p),
+                text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", chasing the " + bk[1].replace(/'s$/, "") + " single-game record" + (made ? "" : " (" + top0 + (recHolder.player ? ", " + escH(recHolder.player) : "") + (recHolder.date ? ", " + recHolder.date : "") + ")")   /* v52: with the list on the back (made), the holder is there */
                   + (made ? "; " + (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most on the " + bk[1] + " list" : ""),
-                statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, LIST_WORD[stat].toUpperCase()], [togo, "TO TIE"]]) : "",
+                statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, LIST_WORD[stat].toUpperCase()], [top0, (bk[0] === "NBA Cup" ? "CUP" : "PLAYOFF") + " RECORD"]]) : "",
                 sub: "Command Center · NBA Guide",
                 live: true, gameId: game.id, gameTag: tag, gameScore: scr,
               });
@@ -1835,9 +1859,9 @@ function teamStake(t, g) {
         var name = p.name || p.displayName || p.shortName || ("#" + p.id), team = side === "away" ? sides.away : sides.home;
         var unsure = A.check === "unconfirmed" || A.check === "quiz" ? " · this record is from a quiz list, not checked against a league source" : "";
         fire("cc-arena-" + game.id + "-" + p.id + (made ? (v > A.pts ? "-broke" : "-tied") : "-near"), {
-          type: "milestone", icon: made ? (v > A.pts ? "🏟️ ARENA RECORD" : "🏟️ TIES ARENA RECORD") : "👀 " + (A.pts - v) + " FROM ARENA RECORD",
-          text: name + " (" + team + ") — " + v + " points" + (made ? (v > A.pts ? ": the most ever at " : ": ties the most ever at ") : ", " + (A.pts - v) + " from the most ever at ") + A.arena + " (" + A.pts + ", " + A.who + ")",
-          statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, "POINTS"]]) : "",
+          type: "milestone", icon: made ? (v > A.pts ? "🏟️ ARENA RECORD" : "🏟️ TIES ARENA RECORD") : "👀 ARENA RECORD WATCH", chase: made ? undefined : chaseOf("pts", A.pts - v, p),
+          text: name + " (" + team + ") — " + v + " points" + (made ? (v > A.pts ? ": the most ever at " : ": ties the most ever at ") : ", chasing the most ever at ") + A.arena + " (" + A.pts + ", " + A.who + ")",
+          statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(made ? [[v, "POINTS"]] : [[v, "POINTS"], [A.pts, "ARENA RECORD"]]) : "",
           sub: "Command Center · arena scoring records (a list of 6/9/26 plus every game since)" + unsure,
           live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
         });
@@ -2055,11 +2079,11 @@ function teamStake(t, g) {
           var whose = T.name + (T.era ? " (" + T.era + ")" : "") + " record";
           var text = made
             ? name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > rec.value ? "breaks the " + whose + " (" + rec.value + ", " + holder + ")" : "ties the " + whose + " (" + rec.value + ", " + holder + (rec.holders.length > 1 ? " and " + (rec.holders.length - 1) + " more" : "") + ")")
-            : name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + (rec.value - v) + " from the " + whose + " (" + rec.value + ", " + holder + ")";
+            : name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", chasing the " + whose + " (" + rec.value + ", " + holder + ")";
           fire("cc-fg-" + p.id + "-" + stat + (made ? (v > rec.value ? "-broke" : "-tied") : "-near"), {
-            type: "milestone", icon: made ? (v > rec.value ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD") : "👀 " + (rec.value - v) + " FROM TEAM RECORD",
+            type: "milestone", icon: made ? (v > rec.value ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD") : "👀 TEAM RECORD WATCH", chase: made ? undefined : chaseOf(stat, rec.value - v, p),
             text: text,
-            statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, LIST_WORD[stat].toUpperCase()]]) : "",
+            statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(made ? [[v, LIST_WORD[stat].toUpperCase()]] : [[v, LIST_WORD[stat].toUpperCase()], [rec.value, "TEAM RECORD"]]) : "",
             sub: "Command Center · " + (T.src || "team media guide") + " (through 2025-26)",
             live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
@@ -2147,7 +2171,7 @@ function teamStake(t, g) {
                 + (nba ? "; " + (v === L.v ? "ties" : "passes") + " the NBA record too (" + L.v + ")" : ""), backs(T, F)));
           }
           if (F && live && !low && v >= F.v - TM_NEAR[st] && v >= 0.8 * F.v)
-            return only(base + "-near", card("👀 " + (F.v - v) + " FROM TEAM RECORD", team + " — " + v + " " + word + ", " + (F.v - v) + " from the " + T.name + " record for a game (" + F.v + ", " + held(F) + ")", backs(T, F)));
+            return only(base + "-near", card("👀 TEAM RECORD WATCH", team + " — " + v + " " + word + ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ")", backs(T, F)));   // v60: no countdown
           if (F && late && low && (v < F.v || (v === F.v && v > 0 && TM_TIE_FEWEST[st])))
             return only(base + "-watch", card("👀 FEWEST WATCH", team + " — " + v + " " + word + " with " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "")
               + ": the " + T.name + " record for the fewest in a game is " + F.v + " (" + held(F) + ")", backs(T, F)));
@@ -2414,7 +2438,7 @@ function teamStake(t, g) {
         // On the verge (the user, 11/21: "should warn ahead of time"): live only; replaced by the card if he gets there.
         if (live && res.warn.length) {
           var w = res.warn[0];
-          fire(key, { type: "streak", icon: "👀 ON THE VERGE", text: p.name + " (" + team + ") — " + R.warnText(w, fromOf(w.id)),
+          fire(key, { type: "streak", icon: "👀 ON THE VERGE", text: p.name + " (" + team + ") — " + R.warnText(w, fromOf(w.id)), chase: chaseOf(w.stat, w.more, p),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(w.keys.map(function (k) { return [l[k], RARE_LABEL[k] || k]; })) : "",
             sub: "Command Center · " + (w.n ? "done " + (w.n === 1 ? "once" : w.n + " times") + " before · " : "") + "regular season, box scores since " + fromOf(w.id),
             live: true, gameId: game.id, gameTag: tag, gameScore: scr });
@@ -2480,7 +2504,7 @@ function teamStake(t, g) {
           }
           if (state.featHit[k]) return;
           if (live && per >= 3 && res && res.warn) {
-            fire(k, { type: "milestone", icon: "👀 ON THE VERGE", text: row.name + " (" + team + ") — " + R.featWarnText(b, res.warn), statLine: statLine,
+            fire(k, { type: "milestone", icon: "👀 ON THE VERGE", text: row.name + " (" + team + ") — " + R.featWarnText(b, res.warn), statLine: statLine, chase: chaseOf(res.warn.k, res.warn.more, p),
               backHtml: boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, res.warn.move.after),
               sub: "Command Center · career feat board · " + src, live: true, gameId: game.id, gameTag: tag, gameScore: scr });
             state.featWarn[k] = 1;
@@ -2706,12 +2730,14 @@ function teamStake(t, g) {
           var ownQ = (function (k) { return function (x) { return x.tonight && x.id === String(p.id) && x.q === k; }; })(k);
           var othersQ = S.quarters.filter(function (x) { return !ownQ(x); });
           if (v < Q_MIN || placeOnList(othersQ, v) > SEASON_TOP) continue;
+          // v60: a season-best quarter or half is something achieved: "milestone" (rare()), which NBA Live (v2026.12.05) holds
+          // on top for 10 minutes from the play; it was "streak" since v19.
           // v9: while NBA Live's own card for this quarter is up and carries the season place, there is no second card.
           // Once NBA Live has dissolved its card (two quarters on), ours waits for the final rather than pop in mid-game.
           var sqKey = "cc-sq-" + p.id + "-" + k, theirs = "qexp-" + game.id + "-" + p.id + "-" + k;
           if (state.decorated[theirs] && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(theirs)) { state.merged[sqKey] = 1; dropCard(sqKey); continue; }
           if (state.merged[sqKey] && live) continue;
-          fire(sqKey, base({ icon: "📅 SEASON-BEST QUARTER",
+          fire(sqKey, rare({ icon: "📅 SEASON-BEST QUARTER",
             text: name + " (" + team + ") — " + v + " points in the " + qName(k) + ": " + placeText(othersQ, v, "in a quarter"),
             backHtml: seasonBack("📅 This season · points in a quarter", S.quarters, ownQ, qRow, 10, allTime(k === 1 ? [["quarter", "NBA record"], ["firstQuarter", "1st-quarter record"]] : [["quarter", "NBA record"]])),
             statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
@@ -2722,7 +2748,7 @@ function teamStake(t, g) {
           var ownH = function (x) { return x.tonight && x.id === String(p.id) && x.h === j + 1; };
           var othersH = S.halves.filter(function (x) { return !ownH(x); });
           if (v < H_MIN || placeOnList(othersH, v) > SEASON_TOP) return;
-          fire("cc-sh-" + p.id + "-" + (j + 1), base({ icon: "📅 SEASON-BEST HALF",
+          fire("cc-sh-" + p.id + "-" + (j + 1), rare({ icon: "📅 SEASON-BEST HALF",
             backHtml: seasonBack("📅 This season · points in a half", S.halves, ownH, hRow, 10, allTime(j ? [["half", "NBA record"]] : [["half", "NBA record"], ["firstHalf", "1st-half record"]])),
             text: name + " (" + team + ") — " + v + " points in the " + (j ? "2nd" : "1st") + " half" + (live && per <= h[1] ? " so far" : "") + ": " + placeText(othersH, v, "in a half"),
             statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center · Game Flow" }));
@@ -2734,7 +2760,7 @@ function teamStake(t, g) {
         var ownT = (function (k) { return function (x) { return x.tonight && x.team === team && x.gameId === String(game.id) && x.q === k; }; })(k);
         var othersT = S.teamQuarters.filter(function (x) { return !ownT(x); });
         if (tv < TQ_MIN || placeOnList(othersT, tv) > TEAM_TOP) continue;
-        fire("cc-tq-" + game.id + "-" + team + "-" + k, base({ icon: "📅 SEASON-BEST TEAM QUARTER",
+        fire("cc-tq-" + game.id + "-" + team + "-" + k, rare({ icon: "📅 SEASON-BEST TEAM QUARTER",
           backHtml: seasonBack("📅 This season · team points in a quarter", S.teamQuarters, ownT, qRow, 10, allTime([["teamQuarter", "NBA record"]])),
           text: team + " — " + tv + " points in the " + qName(k) + " vs " + opp + ": " + placeText(othersT, tv, "by a team in a quarter"),
           statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
@@ -3024,6 +3050,14 @@ function teamStake(t, g) {
     fireStory(key, card); state.keys[key] = 1; state.fired = Object.keys(state.keys).length;
   }
 
+  // v60: what NBA Live needs to keep a chase card on top (the player on the floor, the need within its reach): the six
+  // stats it knows; a chase in any other stat (defensive rebounds, field goals, games) is sent without it.
+  var CHASE_STAT = { pts: "pts", reb: "reb", ast: "ast", fg3m: "3pm", tpm: "3pm", "3pm": "3pm", stl: "stl", blk: "blk" };
+  function chaseOf(stat, need, p) {
+    var k = CHASE_STAT[stat];
+    return k && need > 0 ? { stat: k, need: need, name: String((p && (p.name || p.displayName || p.shortName)) || "") } : undefined;
+  }
+  var upper = function (x) { return String(x || "").toUpperCase(); };
   var plural = function (n, label) { return n === 1 ? String(label).replace(/s\b(?=[^s]*$)/, "") : label; };
 
   // One item's part of a player's card (0.63: one card per player and game; the user, 11/13: "try to merge alerts for
@@ -3045,10 +3079,14 @@ function teamStake(t, g) {
       i: i, v: v, need: need, label: label, reached: need <= 0,
       did: i.kind === "pass" ? "passes " + who + " (" + label + ")" : "reaches " + who,
       undone: need > 0 && was != null,
-      left: short > 0 ? short + " " + plural(short, GAME_WORD[gf.k]) + " from a " + plural(1, label) + (i.kind === "pass" ? " that would pass " + who : ", which reaches " + who)
-        : (need > 0 && was != null ? "taken back by a stat change (" + label + " tonight " + was + " → " + v + "): " : "") + need + " " + plural(need, label) + " from " + (i.kind === "pass" ? "passing " : "") + who,
-      icon: need <= 0 ? (i.kind === "pass" ? "🎉 PASSED" : "🎉 " + goal) : was != null ? "↩️ TAKEN BACK" : short > 0 ? "👀 ON THE VERGE" : "🎯 " + need + " FROM " + (i.kind === "pass" ? "PASSING" : goal),
+      // v60: no countdown in the words ("chasing Trae Young (#1) in franchise history", "nearing 500 points career");
+      // a mark counted in games says where his line stands ("at 55 points: a 60-point game would pass …")
+      left: short > 0 ? "at " + (gf.n - short) + " " + GAME_WORD[gf.k] + ": a " + plural(1, label) + (i.kind === "pass" ? " would pass " + who : " reaches " + who)
+        : (need > 0 && was != null ? "taken back by a stat change (" + label + " tonight " + was + " → " + v + "): " : "") + (i.kind === "pass" ? "chasing " : "nearing ") + who,
+      icon: need <= 0 ? (i.kind === "pass" ? "🎉 PASSED" : "🎉 " + goal) : was != null ? "↩️ TAKEN BACK" : short > 0 ? "👀 ON THE VERGE" : "🎯 " + (i.kind === "pass" ? "PASSING " + upper(i.passing && i.passing.player) : goal + " " + upper(label)),
       short: short > 0 ? { n: short, now: gf.n - short, k: gf.k, of: gf.n } : null,
+      mark: i.kind === "pass" ? [i.passing && i.passing.total != null ? Number(i.passing.total) : Number(i.target) - 1, upper(i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (" + upper(ord(i.passing.rank)) + ")" : "")] : null,
+      chase: need > 0 && was == null ? (short > 0 ? chaseOf(gf.k, short, p) : gf ? undefined : chaseOf(i.stat, need, p)) : undefined,
       back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v) : null,
       flag: i.publishable ? "verified" : "review" + (i.review && i.review[0] ? ": " + i.review[0] : ""),
     };
@@ -3067,10 +3105,15 @@ function teamStake(t, g) {
     var text = i0.player + " (" + i0.team + ") — " + (done.length ? phrase(done) + (todo.length ? " · " + todo[0].left : "") : todo.map(function (x) { return x.left; }).join(" · "));
     var stat = [], seen = {};
     parts.forEach(function (x) { if (!seen[x.label]) { seen[x.label] = 1; stat.push(x.short ? [x.short.now, String(GAME_WORD[x.short.k]).toUpperCase() + " TONIGHT"] : [x.v, String(x.label).toUpperCase() + " TONIGHT"]); } });
-    if (!done.length && todo.length === 1) stat.push(todo[0].short ? [todo[0].short.n, "FROM " + todo[0].short.of] : [todo[0].need, "TO GO"]);
+    // v60: his total on the list and the mark, not "N TO GO"
+    if (!done.length && todo.length === 1 && !todo[0].short) {
+      stat.push([((Number(todo[0].i.current) || 0) + todo[0].v).toLocaleString(), todo[0].i.qualifier ? "ON THE LIST" : todo[0].i.scope === "franchise" ? todo[0].i.team + " TOTAL" : "CAREER"]);
+      if (todo[0].mark) stat.push([Number(todo[0].mark[0]).toLocaleString(), todo[0].mark[1]]);
+    }
     var lead = todo[0] && todo[0].undone ? todo[0] : (done[0] || todo[0]);
     fire("cc-" + i0.espnId + "-" + game.id + "-watch", {
       type: "milestone", backHtml: (done.concat(todo).find(function (x) { return x.back; }) || {}).back || null,
+      chase: !done.length && todo[0] ? todo[0].chase : undefined,
       icon: lead.undone ? lead.icon : done.length > 1 ? "🎉 MILESTONES" : lead.icon,
       text: text,
       statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(stat) : "",
