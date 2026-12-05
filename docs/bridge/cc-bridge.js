@@ -171,6 +171,13 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v63, 0.249.0; the user, 12/5, of NBA Communications' "Tonight marks the Hawks' eighth win this season after
+ *       trailing by double digits, an NBA high": "Was this tracked and identified in the command center?" It was only
+ *       counted on the Game Flow page. "You can build all three suggested"): at the final, a win after trailing by 10+ or a
+ *       loss after leading by 10+ that gives a team the NBA high in Game Flow's count, or ties it: "🏆 NBA HIGH · ATL won
+ *       after trailing PHI by 13: its 8th win this season after trailing by double digits, the most in the NBA (next: DET,
+ *       PHI, 7)", with where it stands since 1996-97 (ref/team-flow-history.json): "tying PHX (2002-03) for the most
+ *       through 22 games since 1996-97". The margins are NBA Live's (the biggest lead each side had, as the lead cards).
  *     - (v62, 0.248.0; the user, 12/5: "Anyone on the injury report as out shouldn't appear as has checked on because
  *       they wouldn't be able to", and 17+ minutes; "I like the suggestion for foul trouble of spot starts don't count but
  *       regular starters do"): 🔄 HASN'T CHECKED IN only for a reserve averaging 17+ minutes, and never for one tonight's
@@ -246,7 +253,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 62;
+  var VERSION = 63;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1270,6 +1277,8 @@ function teamStake(t, g) {
   var comboUrl = url.replace(/watch\.json(\?.*)?$/, "combobook.json");
   // v62: tonight's injury report (the newest one the site read), for who can't check in.
   var injUrl = url.replace(/watch\.json(\?.*)?$/, "injuries.json");
+  // v63: each Game Flow team count's season record and most through each game number since 1996-97
+  var flowHistUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/team-flow-history.json" : url;
   var bestsUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/nba-single-game-bests.json" : url;
 
   function has(name) { try { return typeof window[name] !== "undefined"; } catch (e) { return false; } }
@@ -1327,6 +1336,9 @@ function teamStake(t, g) {
     // v54: the corrected "only player" lines. Optional: without it, NBA Live's list is left as it is.
     if (comboUrl !== url) fetch(comboUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.combos = d && d.v === 1 && d.lines && typeof d.lines === "object" ? d : null; }).catch(function (e) { state.combos = null; state.comboError = String(e && e.message || e); });
+    // v63: the counts' history since 1996-97. Optional: without it the card says less.
+    if (flowHistUrl !== url && !state.flowHist) fetch(flowHistUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { state.flowHist = d && d.v === 1 && d.keys ? d : null; }).catch(function (e) { state.flowHistError = String(e && e.message || e); });
     // v62: tonight's injury report. Optional: without it no one is ruled out by it.
     if (injUrl !== url) fetch(injUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.inj = d && Array.isArray(d.players) ? d : null; }).catch(function (e) { state.inj = null; state.injError = String(e && e.message || e); });
@@ -2996,6 +3008,7 @@ function teamStake(t, g) {
         else dropCard("cc-lead-" + game.id + "-" + team);     // grown past anything lost or won back this season
       }
       var won = side === "away" ? a > h : h > a;
+      if (game.status === "final") try { flowHighCard(game, team, other, won, M[side === "away" ? "home" : "away"] || 0, M[side] || 0, tag, scr); } catch (e) { state.flowHighError = String(e && e.message || e); }
       // A lead lost (v17): the game's biggest lead at any time from LEAD, or a lead of LATE_LEAD+ held in the 4th quarter
       // or overtime. "Losing a 15-point lead in the 4th quarter is noteworthy, just not one that was created in the
       // 1st quarter" (the user, 11/16). One card for both.
@@ -3017,6 +3030,40 @@ function teamStake(t, g) {
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
           statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
       }
+    });
+  }
+  // v63: tonight's result makes a team's Game Flow count the NBA high, or ties it (the build's lines: src/situations/flowleaders.js)
+  var FLOW_HIGH = {
+    comeback10: { min: 3, what: "win this season after trailing by double digits", did: function (opp, m) { return "won after trailing " + opp + " by " + m; } },
+    blown10: { min: 3, what: "loss this season after leading by double digits", did: function (opp, m) { return "lost after leading " + opp + " by " + m; } },
+  };
+  function flowHighCard(game, team, other, won, down, lead, tag, scr) {
+    var LT = (state.flow && state.flow.leadTable) || [];
+    var row = LT.find(function (t) { return t.tri === team; });
+    if (!row) return;
+    var key = won && down >= 10 ? "comeback10" : !won && lead >= 10 ? "blown10" : null;
+    if (!key) return;
+    var C = FLOW_HIGH[key], today = state.data && state.data.today;
+    // a later build that already has tonight's game counts it once, not twice
+    var counted = ((row.games10 && row.games10[key]) || []).some(function (g) { return g[0] === today && g[1] === other; });
+    var n = (row[key] || 0) + (counted ? 0 : 1);
+    var others = LT.filter(function (t) { return t.tri !== team; });
+    var best = others.reduce(function (m, t) { return Math.max(m, t[key] || 0); }, 0);
+    if (n < C.min || n < best) return;
+    var tied = others.filter(function (t) { return (t[key] || 0) === n; }).map(function (t) { return t.tri; }).sort();
+    var next = others.reduce(function (m, t) { return (t[key] || 0) < n ? Math.max(m, t[key] || 0) : m; }, 0);
+    var nextT = others.filter(function (t) { return next && (t[key] || 0) === next; }).map(function (t) { return t.tri; }).sort();
+    var where = tied.length ? "tied with " + tied.join(", ") + " for the most in the NBA" : "the most in the NBA" + (next ? " (next: " + nextT.join(", ") + ", " + next + ")" : "");
+    // where it stands since 1996-97: the most through this many games
+    var HI = state.flowHist && state.flowHist[key], gp = (row.gp || 0) + (counted ? 0 : 1), b = HI && HI.byGame && HI.byGame[gp - 1], hist = "";
+    if (b && n > b[0]) hist = ", the most through " + gp + " games since " + state.flowHist.since + " (was " + b[0] + ", " + b[1] + " " + b[2] + ")";
+    else if (b && n === b[0]) hist = ", tying " + b[1] + " (" + b[2] + ") for the most through " + gp + " games since " + state.flowHist.since;
+    fire("cc-flowhigh-" + game.id + "-" + team + "-" + key, {
+      type: "milestone", icon: (key === "comeback10" ? "🏆 " : "📉 ") + (tied.length ? "TIES NBA HIGH" : "NBA HIGH"),
+      text: team + " " + C.did(other, key === "comeback10" ? down : lead) + ": its " + ord(n) + " " + C.what + ", " + where + hist,
+      statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[n, key === "comeback10" ? "WINS FROM 10+ DOWN" : "LOSSES AFTER LEADING BY 10+"]]) : "",
+      sub: "Command Center · Game Flow's lead table, tonight's margins from NBA Live",
+      live: false, gameId: game.id, gameTag: tag, gameScore: scr,
     });
   }
   // v6 (0.71): a defense that hadn't allowed a 30-point game (or 40) this season allows one tonight.

@@ -30,7 +30,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     { team: "SAS", items: [ item({ espnId: "20", player: "Final Reach", need: 6 }), item({ espnId: "21", player: "Final Miss", need: 30 }) ] },
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
-  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null;
+  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null, flowHistData = null;
   function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
@@ -38,7 +38,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -981,6 +981,29 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && c && c.icon === "🎯 5,000 DEFENSIVE REBOUNDS" && c.chase === undefined && [a, b, c].every((x) => !/TO GO|\d FROM /.test(x.icon + " " + x.statLine)),
       "bridge v60 (0.246.0): a notes chase names the mark in its headline, gives tonight, his total and the mark (\"2 3-POINTERS TONIGHT · 1,926 CAREER · 1,930 J.R. SMITH (25TH)\"), no \"N TO GO\", and carries `chase` for NBA Live when its stat is one of the six (not defensive rebounds)",
       JSON.stringify([a, b, c].map((x) => x && [x.icon, x.text, x.statLine, x.chase])));
+  }
+  {
+    // v63 (0.249.0; the user, 12/5, of NBA Communications' "Tonight marks the Hawks' eighth win this season after trailing by
+    // double digits, an NBA high": "Was this tracked and identified in the command center?"): the final makes the NBA high.
+    const row = (tri, c, b, gp) => ({ tri, gp, comeback10: c, blown10: b, games10: { comeback10: [], blown10: [], neverTrailed: [], neverLed: [] } });
+    flowData = { season: "2026-27", games: 325, quarters: [], halves: [], teamQuarters: [], fouls: {}, rotation: {}, leads: {}, by10: {},
+      leadTable: [row("ATL", 7, 0, 21), row("DET", 7, 2, 21), row("PHI", 7, 4, 23), row("GSW", 6, 5, 21)] };
+    flowHistData = { v: 1, since: "1996-97", through: "2025-26", keys: ["comeback10", "blown10"], comeback10: { season: [21, "TOR", "2016-17"], byGame: Array.from({ length: 82 }, (_, i) => i === 21 ? [8, "PHX", "2002-03"] : [i < 21 ? 7 : 9, "X", "2000-01"]) },
+      blown10: { season: [22, "MIN", "2016-17"], byGame: Array.from({ length: 82 }, () => [9, "SAS", "2023-24"]) } };
+    const fin = (o) => [{ id: "gF", status: "final", period: 4, clock: "0:00", away: { tricode: "PHI", score: 98, linescores: [28, 31, 23, 16], biggestLead: 13 }, home: { tricode: "ATL", score: 107, linescores: [28, 23, 26, 30], biggestLead: 11 }, plays: [], boxscore: { away: [], home: [] }, ...o }];
+    const r = run({ games: fin() }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const atl = r.cards.get("cc-flowhigh-gF-ATL-comeback10"), phi = r.cards.get("cc-flowhigh-gF-PHI-blown10");
+    // a smaller deficit (9) is no card; a team below the high isn't either
+    const r2 = run({ games: fin({ away: { tricode: "PHI", score: 98, linescores: [], biggestLead: 9 } }) }); await flush(); r2.ctx.runAlertChecks(); await flush();
+    flowData.leadTable[1].comeback10 = 9;
+    const r3 = run({ games: fin() }); await flush(); r3.ctx.runAlertChecks(); await flush();
+    flowData = null; flowHistData = null;
+    ok(atl && atl.icon === "🏆 NBA HIGH" && atl.type === "milestone"
+      && atl.text === "ATL won after trailing PHI by 13: its 8th win this season after trailing by double digits, the most in the NBA (next: DET, PHI, 7), tying PHX (2002-03) for the most through 22 games since 1996-97"
+      && phi && phi.icon === "📉 TIES NBA HIGH" && phi.text === "PHI lost after leading ATL by 13: its 5th loss this season after leading by double digits, tied with GSW for the most in the NBA"
+      && !r2.cards.get("cc-flowhigh-gF-ATL-comeback10") && !r3.cards.get("cc-flowhigh-gF-ATL-comeback10"),
+      "bridge v63 (0.249.0): a win after trailing by 10+ that makes the NBA high gets a card at the final, with where it stands since 1996-97, and a loss after leading by 10+ that ties it; not from 9 down, not below the high",
+      JSON.stringify({ atl, phi, r2: [...r2.cards.keys()], r3: [...r3.cards.keys()] }));
   }
   {
     // v59 (0.245.1; the user, 12/4: "disregard the wiggins alert that didn't spawn. that belongs to the nba live tracker"):

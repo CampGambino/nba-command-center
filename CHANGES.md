@@ -2,6 +2,45 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.249.0 (2026-12-05): Game Flow's team counts as storylines and NBA Live cards, with their history since 1996-97 (bridge v63)
+
+The user, 12/5, with NBA Communications' **"Tonight marks the Hawks' eighth win this season after trailing by double digits, an NBA high."**: **"Was this tracked and identified in the command center?"**
+
+It was counted, not identified. Game Flow's lead table had ATL, DET and PHI tied at 7 going into 12/4, two of them playing each other, and ATL alone at 8 after it. Nothing read the count, though: the Command Center's comeback lines start at 15 points. Then: **"You can build all three suggested and think of ways to incorporate the other game flow items."**
+
+**1. Pre-game and last night's lines** (src/situations/flowleaders.js, from flowstats.json `leadTable`). The counts:
+- wins after trailing by 10+
+- games without trailing at any point
+- games without leading at any point
+- losses after leading by 10+ (last night only: tonight's line for it is tonight.js `led10`)
+
+The lines:
+- **Tonight:** a team at the NBA high, tied for it or one behind gets a line. When two of those meet, it is one line, ranked higher: "PHI and ATL, tied with DET for the most wins after trailing by 10+ in the NBA (7), meet tonight" (what the 12/4 build would have said).
+- **Last night:** the game that made the high: "ATL won after trailing PHI by 13: its 8th win this season after trailing by double digits, the most in the NBA (next: DET, PHI, 7), tying PHX (2002-03) for the most through 22 games since 1996-97".
+- Wire-to-wire wins keep their own lines (wire.js).
+- Game Flow's lead table now keeps each count's games (`games10`).
+
+**2. NBA Live (bridge v63).** At the final, a win after trailing by 10+ (🏆 NBA HIGH / TIES NBA HIGH) or a loss after leading by 10+ (📉) that makes a team's count the NBA high, with the same history. The margins are NBA Live's own (the biggest lead each side had). A later build that already holds tonight's game isn't counted twice.
+
+**3. History since 1996-97.** docs/ref/team-flow-history.json (new tools/quarters/flow-history.mjs) has each count's season record and the most through each number of team games. It covers 35,542 regular-season games from NBA.com's play-by-play (the running score at each scoring play); 4 whose final didn't match the box score are left out. Season records:
+
+| Count | Record | Most through 22 games |
+|---|---|---|
+| Wins after trailing by 10+ | 21, TOR 2016-17 | 8, PHX 2002-03 |
+| Losses after leading by 10+ | 22, MIN 2016-17 | 9, SAS 2023-24 |
+| Games without trailing | 18, DAL 2007-08 | 6, ATL 1997-98 |
+| Games without leading | 17, NYK 2014-15 | 8, MEM 1998-99 |
+| Wire-to-wire wins | 14, MIL 2019-20 | 6, MIL 2019-20 |
+
+The same method gives this season's counts exactly as Game Flow does (DET, PHI, ATL 7 before 12/4).
+
+**Tested.**
+- The lines on the 12/4 and 12/5 builds' data, as above.
+- In a stand-in NBA Live: the Hawks' 107-98 final (🏆 NBA HIGH with the history), PHI's loss after leading by 13 tying GSW's 5 (📉 TIES NBA HIGH), no card from 9 down or below the high.
+- 1,579 checks pass with the notes PDFs.
+
+**Still unproven.** The first build after this rebuilds flowstats.json with `games10`, and the lines appear from the build after that.
+
 ## 0.248.0 (2026-12-05): 🔄 HASN'T CHECKED IN only for 17+ minute reserves not ruled Out; ⚠️ FOUL TROUBLE without spot starts (bridge v62)
 
 The user, 12/5, after seeing who got these cards on five 10+ game nights: **"Yes. Anyone on the injury report as out shouldn't appear as has checked on because they wouldn't be able to. I like the suggestion for foul trouble of spot starts don't count but regular starters do."**

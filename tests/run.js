@@ -8952,6 +8952,25 @@ await bridgeChecks(ok, root);
     "quarter box scores (0.243.0): each player's line by period from NBA.com's plays adds up to his full-game line; the Morris twins told apart by \"Mark\"/\"Marc\", Kanter's assists found under Enes Freedom, a bare \"Free Throw 1 of 1\" not counted as made, an offensive-rebound count that jumps by 2 credited twice", JSON.stringify({ G, check: Q.check }));
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+{
+  // 0.249.0 (the user, 12/5, of NBA Communications' "the Hawks' eighth win this season after trailing by double digits, an
+  // NBA high": "Was this tracked and identified in the command center?" Only on the Game Flow page.)
+  const { flowLeaderLines, historyNote } = await import("../src/situations/flowleaders.js");
+  const g = (d, opp, m) => [d, opp, m, "1-0", true];
+  const row = (tri, gp, c, games = []) => ({ tri, gp, comeback10: c, blown10: 0, neverTrailed: 0, neverLed: 0, games10: { comeback10: games, blown10: [], neverTrailed: [], neverLed: [] } });
+  const hist = { since: "1996-97", comeback10: { byGame: Array.from({ length: 82 }, (_, i) => (i === 21 ? [8, "PHX", "2002-03"] : [9, "X", "2000-01"])) } };
+  const before = { leadTable: [row("ATL", 21, 7), row("DET", 21, 7), row("PHI", 23, 7), row("GSW", 21, 6)] };
+  const t4 = flowLeaderLines({ flow: before, hist, since: "2026-12-03", teams: new Set(["PHI", "ATL", "GSW", "BOS"]), games: [{ away: "PHI", home: "ATL" }, { away: "BOS", home: "GSW" }] });
+  const after = { leadTable: [row("ATL", 22, 8, [g("2026-11-22", "DET", 13), g("2026-12-04", "PHI", 13)]), row("DET", 21, 7), row("PHI", 24, 7), row("GSW", 21, 6)] };
+  const t5 = flowLeaderLines({ flow: after, hist, since: "2026-12-04", teams: new Set(["DET"]), games: [] });
+  ok(t4.tonight.length === 2 && t4.tonight[0].text === "PHI and ATL, tied with DET for the most wins after trailing by 10+ in the NBA (7), meet tonight"
+    && t4.tonight[1].text === "GSW has 6 wins this season after trailing by double digits, one behind the NBA high (ATL, DET, PHI, 7)" && t4.tonight[0].score > t4.tonight[1].score
+    && t5.lastNight.length === 1 && t5.lastNight[0].text === "ATL won after trailing PHI by 13: its 8th win this season after trailing by double digits, the most in the NBA (next: DET, PHI, 7), tying PHX (2002-03) for the most through 22 games since 1996-97"
+    && t5.tonight.length === 1 && /^DET has 7 wins .*one behind the NBA high \(ATL, 8\)$/.test(t5.tonight[0].text)
+    && historyNote(hist, "comeback10", 9, 22).text === ", the most through 22 games since 1996-97 (was 8, PHX 2002-03)" && historyNote(hist, "comeback10", 7, 22).text === "",
+    "flow leaders (0.249.0): Game Flow's team counts as lines: two teams near the NBA high meeting tonight in one line, a team one behind, last night's game that made the NBA high with where it stands since 1996-97 (the Hawks' 8th win after trailing by 10+, as NBA Communications said it)",
+    JSON.stringify({ t4, t5 }));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

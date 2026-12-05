@@ -396,10 +396,15 @@ export function flowStats(entries, lite = null) {
       if (!t.won && t.maxLead >= LEAD_MIN) L.blown.push({ lead: t.maxLead, lead4: t.lead4 || 0, opp: t.opp, score: t.score + "-" + t.oppScore, ...at });
       if (t.won && t.maxDown >= LEAD_MIN) L.comebacks.push({ down: t.maxDown, down4: t.down4 || 0, opp: t.opp, score: t.score + "-" + t.oppScore, ...at });
       // Game Flow's "Leads & comebacks" table for the full season, the same counts the page makes (renderStreaks).
-      const T = table[t.team] || (table[t.team] = { tri: t.team, gp: 0, pf: 0, pa: 0, neverLed: 0, neverTrailed: 0, held: 0, heldStrict: 0, wire: 0, wireGames: [], blown10: 0, comeback10: 0, bigBlown: null, bigComeback: null });
+      const T = table[t.team] || (table[t.team] = { tri: t.team, gp: 0, pf: 0, pa: 0, neverLed: 0, neverTrailed: 0, held: 0, heldStrict: 0, wire: 0, wireGames: [], blown10: 0, comeback10: 0, bigBlown: null, bigComeback: null, games10: { comeback10: [], blown10: [], neverTrailed: [], neverLed: [] } });
       T.gp++; T.pf += t.score; T.pa += t.oppScore;
-      if (t.neverLed) T.neverLed++;
-      if (t.neverTrailed) T.neverTrailed++;
+      // 0.249.0: each count's games, [date, opp, margin, score, home], for "last night made it N, the most in the NBA"
+      // (the user, 12/5, of NBA Communications' "the Hawks' eighth win this season after trailing by double digits, an NBA high")
+      const g10 = (k, m) => T.games10[k].push([F.date, t.opp, m, t.score + "-" + t.oppScore, !!t.home]);
+      if (t.neverLed) { T.neverLed++; g10("neverLed", t.maxDown); }
+      if (t.neverTrailed) { T.neverTrailed++; g10("neverTrailed", t.maxLead); }
+      if (!t.won && t.maxLead >= 10) g10("blown10", t.maxLead);
+      if (t.won && t.maxDown >= 10) g10("comeback10", t.maxDown);
       if (t.held) T.held++;
       if (t.heldStrict) T.heldStrict++;
       // 0.208.17 (the Screwball list: "wire-to-wire wins with the season count"): scored first and was never behind or

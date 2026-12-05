@@ -926,8 +926,15 @@ for (const [tri, games] of Object.entries(perTeam)) {
         // 0.208.19: last night's quarter or half among the season's 3 best (src/situations/bestperiods.js)
         const { bestPeriodLines } = await import("../src/situations/bestperiods.js");
         const BP = bestPeriodLines({ flow: flowW, since, nameOf: (id, n) => (id && NAMES[id]) || n });
-        lastNight = [...W.lastNight, ...BP, ...lastNight].sort((a, b) => b.score - a.score);
-        prep.lines.push(...W.tonight);
+        // 0.249.0: Game Flow's team counts (src/situations/flowleaders.js): an NBA high made last night, and tonight's teams
+        // at or near one, with where it stands since 1996-97 (docs/ref/team-flow-history.json)
+        const { flowLeaderLines } = await import("../src/situations/flowleaders.js");
+        const histF = path.join(root, "docs", "ref", "team-flow-history.json");
+        const FL = flowLeaderLines({ flow: flowW, hist: fs.existsSync(histF) ? JSON.parse(fs.readFileSync(histF, "utf8")) : null, since,
+          teams: new Set(slate.flatMap((g) => [g.away, g.home])), games: slate });
+        if (FL.lastNight.length || FL.tonight.length) console.log(`flow leaders: ${[...FL.lastNight, ...FL.tonight].map((l) => l.text.slice(0, 70)).join("; ")}`);
+        lastNight = [...W.lastNight, ...BP, ...FL.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...W.tonight, ...FL.tonight);
         if (W.lastNight.length || W.tonight.length) console.log(`wire to wire: ${[...W.lastNight, ...W.tonight].map((l) => l.text.slice(0, 60)).join("; ")}`);
       } catch (e) { prep.errors.push(`wire to wire: ${e.message}`); }
       // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)
