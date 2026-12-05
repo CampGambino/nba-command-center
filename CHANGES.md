@@ -2,6 +2,40 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.253.0 (2026-12-05): docs/data/highs.json, season and career highs for NBA Live
+
+The user, 12/5: **"I like option B. with regard to command center going back to 2016-17, I thought we had data going back to 1973. if not, we could still use our information through 2016-17 then default to nba live for all the other data."** Option B: NBA Live keeps its own alerts and takes its numbers from here, instead of asking ESPN for every player's games on each load and scanning Hoops Junkie for the NBA's bests.
+
+**How far back.**
+- The career file (src/data/player-logs-career.json.gz) has every regular-season game of every current player's whole career. LeBron James's first season, 2003-04, is its oldest, so no current career is cut short.
+- The PC's box-score archive reaches 1973-74, and NBA.com's 1956-57 logs are fetched; current players don't need them.
+- "2016-17" was careerHighs' rule for the *other* readers (wholeLogs trims to the ESPN logs' seasons). The highs file reads the career file whole.
+
+**The file** (src/records/highs.js `buildHighs`, written each build):
+- Every player's season highs in 15 stats: points, rebounds, assists, steals, blocks, threes and three-point attempts, field goals and attempts, free throws and attempts, turnovers, offensive and defensive rebounds, minutes. Each with times reached, latest date and opponent.
+- Career highs in the 12 the career file has; turnovers and the rebound split have no career high here, so NBA Live keeps its own.
+- Career highs against tonight's opponent, for the players on tonight's teams.
+- The NBA's single-game bests this season, for players, rookies and teams (team: points, margin, and the box stats).
+- `through`, the last game date in it.
+- Rules: regular season; the Cup final out; today out; a few-seconds game counts as a game.
+- 490 players, 469 KB.
+
+**Checked:**
+- Season highs: 2,940 of 2,940 the same as ESPN's game logs read NBA Live's way.
+- Career highs: 1,199 of 1,200 for 200 younger players. The one is last season's Cup final, which ESPN's log has and both this file and NBA Live leave out.
+- Veterans: 296 of 306. All 10 differences are games ESPN's logs don't have, where this file is right:
+  - Anthony Davis's 59 (2/21/16) and 10 blocks (3/11/18)
+  - Curry's 13 threes (11/7/16)
+  - Draymond Green's 31 at CHI (12/6/14)
+  - Caldwell-Pope's 38 (2/1/17)
+  - Giannis's 7 blocks (12/31/16)
+  - …and one play-in game ESPN files as "Play In Regular Season" (Kyle Anderson's 13 assists, 4/11/23), which both leave out.
+- The user's Basketball-Reference lists: 55 of 55 games, and every double- and triple-double count.
+
+**Tested:** 1 new check (1,588 pass).
+
+**Not done here:** NBA Live reading the file. That is a change on NBA Live's side, in its own chat. Its team codes are ESPN's (GS, NY, NO, SA, UTAH, WSH); this file's are the NBA's (GSW, NYK, NOP, SAS, UTA, WAS), and NBA Live's `toEspnTri` maps them.
+
 ## 0.252.0 (2026-12-05): each line's weights on the home page; league-wide finds labeled "League"
 
 The user, 12/5: **"I'd also like to see the score or weight for the notes on the command center (offline) to see what is the difference."** And of LAL, MIA, SAS and DAL lines on a BOS-DET / MEM-POR night: "do you know why notes that don't apply to tonight's slate appear?"

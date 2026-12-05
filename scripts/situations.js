@@ -626,6 +626,15 @@ for (const [tri, games] of Object.entries(perTeam)) {
     } catch (e) { console.error(`feat boards not written: ${e.message}`); }
   }
 }
+// 0.253.0 (the user, 12/5: "I like option B"): season and career highs for NBA Live (src/records/highs.js)
+try {
+  const zlib = await import("node:zlib"), { buildHighs } = await import("../src/records/highs.js");
+  const cf = path.join(root, "src", "data", "player-logs-career.json.gz");
+  const careerFile = fs.existsSync(cf) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(cf))) : null;
+  const H = buildHighs({ rows, careerFile, names: NAMES, today, slate: (tonight || []).map((g) => ({ away: g.away, home: g.home })) });
+  fs.writeFileSync(path.join(root, "docs", "data", "highs.json"), JSON.stringify({ generatedAt: out.generatedAt, today, ...H }));
+  console.log(`highs: ${Object.keys(H.players).length} players through ${H.through}${careerFile ? "" : " (no career file: career highs are this season's)"}; NBA's best: ${H.best.player.pts?.[0]} points, ${H.best.player.reb?.[0]} rebounds, ${H.best.player.ast?.[0]} assists`);
+} catch (e) { console.error(`highs not written: ${e.message}`); }
 // Streaks and anomalies: active streaks, team streaks, unusual games on each of the last 7 game dates.
 {
   const pg = playerGames(rows);

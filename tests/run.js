@@ -9056,6 +9056,27 @@ await bridgeChecks(ok, root);
     "weights (0.252.0): a line's rank is the sum of its named pieces (lineRankParts), published with every ranked line (tonight, last night, league finds) and shown on the home page when asked for",
     JSON.stringify({ P, sum }));
 }
+{
+  // 0.253.0 (the user, 12/5: "I like option B"): season and career highs for NBA Live
+  const { buildHighs } = await import("../src/records/highs.js");
+  // pl rows: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
+  const L = (pts, reb, fga, min = 30) => [0, 1, min, pts, 10, fga, 2, 5, 3, 4, reb, 5, 2, 1, 1, 2, reb - 2, 2, 0];
+  const g = (d, h, a, pl, extra = {}) => ({ d, id: d + h, h, a, hs: 110, as: 100, hb: [40, 85, 12, 30, 18, 22, 10, 34, 25, 8, 5, 13, 20], ab: [38, 90, 10, 33, 14, 18, 12, 30, 20, 6, 4, 15, 22], pl, ...extra });
+  const rows = [g("2026-10-22", "BOS", "NYK", { 1: L(30, 8, 20), 2: L(10, 12, 9) }), g("2026-10-24", "BOS", "MIA", { 1: L(41, 8, 25), 2: L(12, 12, 11) }),
+    g("2026-10-26", "BOS", "NYK", { 1: L(30, 9, 25), 2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, { z: ["2"] }),
+    g("2026-12-11", "BOS", "NYK", { 1: L(60, 20, 40) }, { cupFinal: true }), g("2026-12-05", "BOS", "NYK", { 1: L(70, 30, 50) })];
+  const careerFile = { columns: ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"],
+    players: { 1: [["2019-01-05", "NYK", 1, "W", 2, 38, 45, 7, 3, 1, 0, 4, 16, 30, 9, 9, 10], ["2020-02-01", "MIA", 0, "L", 2, 36, 33, 15, 2, 0, 1, 1, 12, 22, 3, 8, 9]] } };
+  const H = buildHighs({ rows, careerFile, names: { 1: "Star", 2: "Rook" }, today: "2026-12-05", slate: [{ away: "NYK", home: "BOS" }] });
+  const p1 = H.players[1], p2 = H.players[2];
+  ok(H.through === "2026-10-26" && p1.gp === 3 && p1.s.pts[0] === 41 && p1.s.pts[2] === "2026-10-24" && p1.s.fga[0] === 25 && p1.s.fga[1] === 2 && p1.s.fga[2] === "2026-10-26"
+    && p1.c.pts[0] === 45 && p1.c.pts[2] === "2019-01-05" && p1.c.reb[0] === 15 && p1.cgp === 5 && p1.rk === 0 && !("tov" in p1.c)
+    && p1.vs?.NYK?.pts?.[0] === 45 && p1.vs.NYK.pts[2] === "2019-01-05"
+    && p2.gp === 3 && p2.rk === 1 && p2.s.reb[0] === 12 && p2.s.reb[1] === 2
+    && H.best.player.pts[0] === 41 && H.best.player.pts[1][0][1] === "Star" && H.best.rookie.reb[0] === 12 && H.best.team.pts[0] === 110 && H.best.team.margin[0] === 10 && H.best.team.reb[0] === 44,
+    "highs (0.253.0): season highs through last night (the Cup final and today left out; ties counted, latest date kept; a few-seconds game is a game), career highs from the career file plus this season, highs vs tonight's opponent, and the NBA's bests for players, rookies and teams",
+    JSON.stringify({ through: H.through, p1, p2: { gp: p2.gp, rk: p2.rk, reb: p2.s.reb }, best: { pts: H.best.player.pts, rookie: H.best.rookie.reb, team: H.best.team.pts } }).slice(0, 1500));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
