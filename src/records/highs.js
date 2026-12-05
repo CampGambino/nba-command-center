@@ -12,7 +12,7 @@
  *     player's career (2003-04 on, LeBron James's first season, so every career is whole), from the box-score archive.
  *
  * buildHighs({ rows, careerFile, names, today, slate }) -> the file:
- *   { v, through, season, stats, careerStats, players: { espnId: { n, t, gp, gpE, last, rk, s: { stat: [high, times, date, opp] },
+ *   { v, through, season, stats, careerStats, players: { espnId: { n, t, lo: { pts, reb }, gp, gpE, last, rk, s: { stat: [high, times, date, opp] },
  *     c: { stat: [high, times, date, opp] }, cgp, vs: { opp: { stat: [high, times, date] } } } },
  *     best: { player: { stat: [high, [[id, name, team, date, opp]]] }, rookie: {…}, team: { stat: [high, [[team, date, opp]]] } } }
  *   s: this season through `through` (regular season; the NBA Cup final left out, as the NBA and NBA Live leave it out).
@@ -73,7 +73,10 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
     for (const k of CAREER_STATS) c[k] = highOf(all, k);
     // last: his latest game; gpE: his games as ESPN's game logs and league table count them (a few-seconds game with nothing in
     // minutes, points, rebounds, assists or shots isn't one there: NBA Live's own rule), so NBA Live can match the two and ask ESPN for anyone who doesn't match
-    const p = { n: names[id] || id, t, gp: G.length, gpE: G.filter((g) => !g.cameo || g.pts || g.reb || g.ast || g.fga || g.fta).length, last: G[G.length - 1].d, rk: P.length ? 0 : 1, cgp: all.length, s, c };
+    // lo: his season lows in points and rebounds over the games ESPN counts (NBA Live's star season-low card): [low, latest date, opponent]
+    const E = G.filter((g) => !g.cameo || g.pts || g.reb || g.ast || g.fga || g.fta);
+    const low = (k) => { let v = Infinity, d = null, o = null; for (const g of E) { if (g[k] < v || (g[k] === v && g.d > d)) { v = g[k]; d = g.d; o = g.opp; } } return v === Infinity ? null : [v, d, o]; };
+    const p = { n: names[id] || id, t, lo: { pts: low("pts"), reb: low("reb") }, gp: G.length, gpE: G.filter((g) => !g.cameo || g.pts || g.reb || g.ast || g.fga || g.fta).length, last: G[G.length - 1].d, rk: P.length ? 0 : 1, cgp: all.length, s, c };
     const opp = tonightOpp.get(t);
     if (opp) { const vsG = all.filter((g) => g.opp === opp); if (vsG.length) p.vs = { [opp]: Object.fromEntries(CAREER_STATS.map((k) => [k, highOf(vsG, k).slice(0, 3)])) }; }
     players[id] = p;

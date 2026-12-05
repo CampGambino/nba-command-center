@@ -2,6 +2,10 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.253.2 (2026-12-05): highs.json gives season lows in points and rebounds
+
+For NBA Live's star season-low card: `lo.pts` and `lo.reb`, each [low, latest date, opponent], over the games ESPN counts. Matches ESPN for 980 of 980 (490 players × 2). Tested (1,588 pass). The file is 513 KB.
+
 ## 0.253.1 (2026-12-05): highs.json gives each player's latest game and ESPN's game count
 
 So NBA Live can tell, player by player, that the file is current before using it:
