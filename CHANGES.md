@@ -2,6 +2,17 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.245.1 (2026-12-04): the outscored card taken back out of the bridge (v59); the counts stay
+
+The user, 12/4, minutes after 0.245.0: **"sorry disregard the wiggins alert that didn't spawn. that belongs to the nba live tracker. do you have to undo anything?"**, then **"yes"** to taking out the card and keeping the counts.
+
+- **Removed:** bridge v58's card for a player outscoring the other team in a quarter or half (`outscoredChecks` and the file it read). The bridge is v57's again apart from its version (59, so an NBA Live still holding v58 is asked to refresh) and the note. NBA Live will have its own card. Two would mean the same alert twice.
+- **Kept for NBA Live's version:**
+  - docs/ref/quarter-outscored.json: every regular-season quarter (10+) and half (20+) since 1996-97, about 24 quarters a season, 935 in all, three halves.
+  - flowstats.json `outscored`: this season's list, from the Game Flow files nightly.
+  - tools/quarters/outscored.mjs.
+- **Tested:** a final with Wiggins's 18-16 quarter fires no Command Center card; the counts file is there. 1,575 checks pass with the notes PDFs.
+
 ## 0.245.0 (2026-12-04): NBA Live card for a player who outscores the other team in a quarter or a half (bridge v58)
 
 The user, 12/4, with PHI @ ATL final (Aaron Wiggins 18 in the 4th, the 76ers 16): **"wiggins outscored the 76ers in the 4th quarter. where is the alert?"** There was none: NBA Live's QUARTER EXPLOSION card counts his points, and nothing compared them with the other team's quarter.
