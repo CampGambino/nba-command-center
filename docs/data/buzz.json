@@ -1,140 +1,165 @@
 {
- "id": "2026-12-03",
- "date": "2026-12-03",
- "generatedAt": "2026-12-04T13:18:22.555Z",
+ "id": "2026-12-04",
+ "date": "2026-12-04",
+ "generatedAt": "2026-12-05T13:20:00.372Z",
  "searched": [
-  "AP game recaps for all 3 games (ESPN summary API, article.story)",
-  "ESPN scoreboard for 12/3",
-  "Web searches: Klay Thompson passing Ray Allen, Harden 9,000 assists, Heat-Wizards, Blazers-Jazz (results were mostly older pages: a ClutchPoints Klay piece from 11/17 had him 22 threes short; nothing new from 12/3 beyond AP)"
+  "ESPN scoreboard for 12/4 (2 games, both NBA Cup quarterfinals)",
+  "AP recaps for both games (ESPN summary API, article.story)",
+  "NBA.com Emirates NBA Cup quarterfinals live blog (12/4)",
+  "Yahoo syndications: ClutchPoints (Hawks-76ers), SB Nation (Spurs-Mavericks), Hawks On SI takeaways",
+  "CBS Sports AP recap page for Spurs-Mavericks",
+  "Web searches for Flagg's 2,000 points and the two quarterfinals (rollingout.com and landofbasketball.com could not be read)"
  ],
- "summary": "3 games: Klay Thompson moved past Ray Allen into 3rd on the all-time 3-point list, James Harden reached 9,000 career assists, and Miami came back from 16 down to beat Washington. 13 claims: 11 true, 2 wrong (AP had Ryan Conwell at 12 points, the box has 13; and Chicago at 20 turnovers, the team box has 21). 8 found, 5 missed.",
+ "summary": "Two Cup quarterfinals: Atlanta came back from 13 down to beat Philadelphia behind Aaron Wiggins' 18 fourth-quarter points, and Wembanyama's 40 beat Cooper Flagg's 38 as Flagg reached 2,000 career points before turning 20. 15 claims: 11 true, 1 out of date (the ATL-PHI series is now tied 203-203), 1 wrong (AP's 'Spurs have won 5 of 6'; our results say 4 of 6), 2 can't check. 8 found, 4 missed (Harper tying his career high, Flagg's teenage 30-point games, LeBron's season-high 28 and his best half as a 76er).",
  "items": [
   {
-   "claim": "Klay Thompson hit three 3-pointers against Washington and moved past Ray Allen into 3rd place on the NBA's career 3-point list.",
-   "player": "Klay Thompson",
-   "team": "MIA",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910086",
+   "claim": "Cooper Flagg passed 2,000 career points at 19 years, 348 days; only LeBron James got there younger.",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap; NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
    "verdict": "true",
    "ours": "found",
-   "note": "Career logs plus this season: 2,972 entering the night, 3-for-11 from three, now 2,975. Records board (3-pointers): Thompson 2,975, rank 3 (was 4); Ray Allen 2,973, now 4th. Bridge pass card for all-time lists. Records also has him 25 from 3,000."
+   "note": "Career logs plus this season: 1,965 entering, 38 tonight, 2,003 now, in his 91st game. Briefing (last night): 2nd-youngest to 2,000 among players who debuted since 1973-74, at 19y 348d, behind LeBron (19y 332d)."
   },
   {
-   "claim": "James Harden had 19 points and 9 assists in Cleveland's win at Chicago, which put him at 9,001 career assists.",
-   "player": "James Harden",
-   "team": "CLE",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910087",
+   "claim": "Daniel Gafford set a career high with 32 points, adding 11 rebounds and three 3-pointers.",
+   "player": "Daniel Gafford",
+   "team": "DAL",
+   "source": "AP recap; NBA.com live blog",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
    "verdict": "true",
    "ours": "found",
-   "note": "Career logs plus this season: 8,992 entering, 9 tonight, 9,001 now. NBA Live: assists milestone ladder (every 1,000 from 3,000) reaches 9,000. Records board (assists): 9,001, 11th all-time; next is Isiah Thomas (9,061), 61 away."
+   "note": "Career logs: previous best 31 points; season high was 20. Streaks & outliers: career high in points (previous 31) and threes (3, previous 1). NBA Live: ⭐ CAREER HIGH (32 beats 31, above the 22 floor). Briefing also has Flagg 38 + Gafford 32 as a 35+/30+ teammate pair."
   },
   {
-   "claim": "Miami erased a 16-point deficit (Washington led 67-51 early in the 3rd after a 38-12 burst) and won 125-121.",
-   "team": "MIA",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910086",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow (flowstats leads): MIA comeback from 16 down vs WAS (down 5 entering the 4th); for WAS it is the biggest lead it has lost this season (16) and its 4th lost 10+ lead. The 38-12 run itself needs play-by-play we don't keep."
-  },
-  {
-   "claim": "Rookie AJ Dybantsa had 25 points and 14 rebounds for Washington, both career bests.",
-   "player": "AJ Dybantsa",
-   "team": "WAS",
-   "source": "AP recap (line); career-high framing ours",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910086",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Season box scores: previous bests 23 points and 12 rebounds. Streaks & outliers: career high in points (previous 23) and rebounds (previous 12); highsAllowed lists it for MIA. NBA Live: ⭐ CAREER HIGH (rookie floors 15 and 7)."
-  },
-  {
-   "claim": "Ryan Conwell scored all 12 of his points in the 4th quarter, with two game-tying threes and a four-point play.",
-   "player": "Ryan Conwell",
-   "team": "MIA",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910086",
-   "verdict": "wrong",
-   "ours": "missed",
-   "note": "Box score and quarter lines say 13 points, not 12, and all 13 came in the 4th (3-for-3 from three, 4-for-5 FT, 12 minutes); 0 points in quarters 1-3. Nothing on the site or in NBA Live (under its 15-in-a-quarter bar).",
-   "cut": "A morning line for a player who scored all his points (10+) in one quarter, from the quarter lines (qp/q4)."
-  },
-  {
-   "claim": "Miami has won 14 of its last 17 games.",
-   "team": "MIA",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910086",
+   "claim": "Dylan Harper's 31 points matched his career high for the second straight game; it was his third 31-point game this season.",
+   "player": "Dylan Harper",
+   "team": "SAS",
+   "source": "AP recap; SB Nation",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
    "verdict": "true",
    "ours": "missed",
-   "note": "Team box scores: MIA is 14-3 over its last 17 after an 0-4 start (14-7 overall), 4 straight wins and 8 straight at home (trends.teams). No line states the 14-of-17 window.",
-   "cut": "Trailing-window team records past the last 10 (best stretch of N games), already open on the coverage map."
+   "note": "Season box scores: 31 on 11/15, 12/2 and 12/4; his rookie-year high was 24. The site only mentions his 31 inside the Wembanyama 40+/30+ teammate line; no line calls it a tie of his career high, and NBA Live's ⭐ card fires only when a high is beaten.",
+   "cut": "Streaks & outliers: list every tie of a career high (and a 3rd game at exactly that number), not only when the night is far above the player's average"
   },
   {
-   "claim": "Miami won despite missing 16 of its 35 free throws.",
-   "team": "MIA",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910086",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Team box: 19-for-35 (54.3%). 16 misses are Miami's most in a game this season (previous most 11); 54.3% is its 2nd-lowest FT% (44.4% on 11/8). Adebayo went 5-for-12. No teammark line for MIA.",
-   "cut": "Add missed free throws (and FT% on 20+ attempts) to the game-level team season highs and lows (teammark)."
-  },
-  {
-   "claim": "Portland made 3 of 24 shots and none of its 13 threes in the 1st quarter and trailed 23-13.",
-   "team": "POR",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910089",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter lines: POR Q1 13 points, 3-24 FG, 0-13 3PT, 7-8 FT. Briefing: the Blazers' fewest points in a quarter this season (previous 15), and the fewest the Jazz have allowed. NBA Live: 📉 BAD / TERRIBLE QUARTER (12.5% on 24 shots). Portland then scored 40 in the 2nd."
-  },
-  {
-   "claim": "Portland beat Utah for the 6th straight time.",
-   "team": "POR",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910089",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Matchup box (series.json): POR 6 straight over UTA since 10/29/25; it is Portland's longest run in the series (since 1974-75) and ties Utah's longest (6, 1988-89)."
-  },
-  {
-   "claim": "Chicago committed 20 turnovers (13 in the second half) to Cleveland's 12.",
-   "team": "CHI",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910087",
-   "verdict": "wrong",
-   "ours": "found",
-   "note": "ESPN team box: CHI 21 turnovers (20 charged to players plus 1 team turnover), CLE 12. Briefing: 21 is the most the Cavaliers have forced this season. The half split needs play-by-play we don't keep."
-  },
-  {
-   "claim": "Cleveland ended a 4-game losing streak, and Chicago's 4-game winning streak ended.",
-   "team": "CLE",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910087",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Team box scores: CLE had lost 4 straight (now 10-12), CHI had won 4 straight (now 8-13). trends.teams shows only the new current streaks (CLE W1, CHI L1); no line says a streak ended.",
-   "cut": "A morning line when a team streak of 4+ ends, alongside the pre-game teamwatch lines."
-  },
-  {
-   "claim": "Chicago has won 7 of 11 since a 1-9 start.",
-   "team": "CHI",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910087",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Team box scores: CHI 1-9 through 10 games, 7-4 since (8-13 overall). No line on the site.",
-   "cut": "Record since a team's low point (worst mark under .500 this season), as a team form line."
-  },
-  {
-   "claim": "Scoot Henderson scored 26 off the bench, one short of his season high of 27, with 13 in the 2nd quarter on 5-for-5 shooting.",
-   "player": "Scoot Henderson",
-   "team": "POR",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910089",
-   "verdict": "true",
+   "claim": "Wembanyama (40) and Harper (31) were the first Spurs pair to both score 30+ in back-to-back games since George Gervin and Mike Mitchell in 1984.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "verdict": "can't check",
    "ours": "n/a",
-   "note": "Box score: 26 points, 9-15 FG, 4-7 3PT, off the bench; season high 27, career high 39. Quarter lines: Q2 13 points, 5-5 FG, 3-3 3PT. One short of a season high is not a mark."
+   "note": "Our box scores confirm both games (12/2: Wembanyama 34, Harper 31; 12/4: 40 and 31), but the 'since 1984' part reaches before our data. The site has the 12/4 pair as a 40+/30+ teammate line (Spurs' 14th since 1973-74) and Wembanyama's 16th 40-point game at 22 or younger."
+  },
+  {
+   "claim": "De'Aaron Fox had 19 points, 10 rebounds and 13 assists, his first triple-double since 2018.",
+   "player": "De'Aaron Fox",
+   "team": "SAS",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: his only earlier triple-double was 11/1/2018, so this is his 2nd career. Streaks & outliers: 13 assists, season high (previous 10). NBA Live: in-game triple-double card; NBA Live leaders now list Fox under 'a triple-double'. The 'first since 2018' angle itself is not written anywhere."
+  },
+  {
+   "claim": "Flagg now has 17 30-point games as a teenager, 3 short of LeBron's 20, and is tied with LeBron at 11 for teenage 30-5-5 games.",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs plus this season: Flagg 17 30-point games and 11 30/5/5 games (all before age 20). LeBron before his 20th birthday (12/30/04): 20 30-point games and 11 30/5/5 games. The site has only the 2,000-point age line.",
+   "cut": "Age-split counts: for players under 20 (or 21), count 30-point and 30/5/5 games and rank them against the all-time teen leaders, as the briefing already does for career-point milestones"
+  },
+  {
+   "claim": "Joel Embiid set a career high for assists in a half with 8 in the first half, finishing with 24 points and 9 assists.",
+   "player": "Joel Embiid",
+   "team": "PHI",
+   "source": "AP recap; NBA.com live blog",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909450",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "Box score has 24 points and 9 assists (9 ties his season high, also on 11/21 and 12/1). Our quarter lines carry points and shots but no assists, and no career half data."
+  },
+  {
+   "claim": "LeBron James scored a season-high 28 points and made 5 of 7 threes.",
+   "player": "LeBron James",
+   "team": "PHI",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909450",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Season box scores: previous high 25 (11/25) points and 4 threes (11/23, 11/25). Streaks & outliers lists him for '5 threes (averages 1.4)' but marks neither as a season high, because the margins (+3 points, +1 three) fall under its floors (4 points, 1.2 threes).",
+   "cut": "Streaks & outliers: flag a season high whenever it beats the old one, at least for regular starters (drop or lower the FLOOR margins in src/situations/trends.js)"
+  },
+  {
+   "claim": "LeBron scored 19 first-half points, his most in a half as a 76er.",
+   "player": "LeBron James",
+   "team": "PHI",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Quarter lines (history/results qp), all 18 of his Philadelphia games: 3 in the 1st + 16 in the 2nd = 19; his previous best first half was 16 (11/8, 11/23, 11/25). Game Flow's halves list is league-wide top 30 only.",
+   "cut": "Quarter lines: flag a player's best quarter or half of the season (and with his current team) when it beats his previous best, not only league-top lists"
+  },
+  {
+   "claim": "Aaron Wiggins scored all 18 of his points in the 4th quarter, going 7 of 11 with two threes.",
+   "player": "Aaron Wiggins",
+   "team": "ATL",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909450",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarter lines: 0 points in Q1-Q3 (0-5 FG), 18 in Q4 on 7-11, 2-4 3PT, 2-4 FT. NBA Live: 15+ points in a quarter card."
+  },
+  {
+   "claim": "Atlanta has 8 wins this season after trailing by 10 or more, the most in the NBA (Philadelphia and Detroit next with 7).",
+   "team": "ATL",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow (flowstats by10 and leadTable comeback10): ATL 8-8 when down 10+, most wins; PHI and DET 7. Tonight's comeback was from 13 down, ATL's 3rd straight win from 10+ down (backRun)."
+  },
+  {
+   "claim": "Philadelphia had been 13-0 when leading by double digits before losing a 13-point lead to Atlanta.",
+   "team": "PHI",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow: PHI now 13-1 when up 10+; leadTable has the 13-point lead vs ATL as its biggest lead lost this season (blown10: 1)."
+  },
+  {
+   "claim": "Atlanta outrebounded Philadelphia 49-32 and outscored the 76ers' bench 32-8.",
+   "team": "PHI",
+   "source": "AP recap; Hawks On SI",
+   "url": "https://sports.yahoo.com/nba/articles/instant-takeaways-atlanta-hawks-107-030728443.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: ATL 49 rebounds, PHI 32; bench points 32-8. Briefing: 32 is the 76ers' fewest rebounds this season (previous low 33 on 11/23) and the fewest the Hawks have allowed."
+  },
+  {
+   "claim": "Philadelphia led the all-time series with Atlanta 203-202 coming into the game.",
+   "team": "ATL",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "verdict": "out of date",
+   "ours": "found",
+   "note": "Matchup box (series.json): now tied 203-203 since 1949-50. Also there: ATL has won 10 straight over PHI since 1/10/24, tying the longest run in the series (PHI 10, 1966-67)."
+  },
+  {
+   "claim": "San Antonio has won five of its past six games.",
+   "team": "SAS",
+   "source": "AP recap",
+   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our results (and ESPN's scoreboard): the last six are L at POR 11/25, W LAL, W BOS, L at MIL 11/30 (125-132), W TOR, W at DAL: 4 of 6. They are 19-5."
   }
  ]
 }
