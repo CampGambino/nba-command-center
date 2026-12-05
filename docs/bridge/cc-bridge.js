@@ -171,6 +171,12 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v58, 0.245.0; the user, 12/4: "wiggins outscored the 76ers in the 4th quarter. where is the alert?") A player who
+ *       scores more than the other team in a quarter (10+ points) or a half (20+): 👀 OUTSCORING in the last 3:00 of the
+ *       quarter (a line one basket can undo shows before the horn, as the user asked of odd lines on 11/19), 🔥 OUTSCORED
+ *       when it is over, and "caught up" if the other team draws level. How often: ref/quarter-outscored.json (every
+ *       regular-season quarter and half since 1996-97 from NBA.com's play-by-play, 0.243.0) and this season's from the
+ *       Game Flow files (flowstats.json `outscored`). About 24 quarters a season; three halves since 1996-97.
  *     - (v57, 0.231.0; the user, 12/4, of "Darryn Peterson (UTA) — 6 blocks by a guard · The 19th since 1993-94": "we have
  *       data from 1973. we should be checking across the board instead of limiting us to 1993") a line that needs a
  *       position counts from its stat's first season: a guard's blocks from 1983-84, a guard's rebounds and a center's
@@ -225,7 +231,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 57;
+  var VERSION = 58;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -286,7 +292,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, outUndone: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -1247,6 +1253,7 @@ function teamStake(t, g) {
   var featUrl = url.replace(/watch\.json(\?.*)?$/, "featlive.json");
   // v54: NBA Live's own "only player" lines, with everyone the box scores show has done them
   var comboUrl = url.replace(/watch\.json(\?.*)?$/, "combobook.json");
+  var outUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/quarter-outscored.json" : url;   // v58
   var bestsUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/nba-single-game-bests.json" : url;
 
   function has(name) { try { return typeof window[name] !== "undefined"; } catch (e) { return false; } }
@@ -1288,6 +1295,9 @@ function teamStake(t, g) {
       .catch(function (e) { state.records = null; state.recItems = []; state.recordsError = String(e && e.message || e); });
     if (bestsUrl !== url && !state.bests) fetch(bestsUrl, { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.bests = d; }).catch(function (e) { state.bestsError = String(e && e.message || e); });
+    // v58: every quarter and half a player outscored the other team since 1996-97. Optional: without it the card says less.
+    if (outUrl !== url && !state.outHist) fetch(outUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { state.outHist = d && d.v === 1 && d.q ? d : null; }).catch(function (e) { state.outHistError = String(e && e.message || e); });
     // v24: each team's single-game team marks. Optional.
     if (teamMarksUrl !== url) fetch(teamMarksUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.teamMarks = d && d.v === 1 && d.teams ? d : null; }).catch(function (e) { state.teamMarks = null; state.teamMarksError = String(e && e.message || e); });
@@ -1482,6 +1492,7 @@ function teamStake(t, g) {
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
       try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
       try { defenseChecks(game, sides, box, tag, scr); } catch (e) { state.defenseCheckError = String(e && e.message || e); }
+      try { outscoredChecks(game, sides, box, tag, scr); } catch (e) { state.outscoredError = String(e && e.message || e); }
     });
     if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + " (rebuild the Watch List; season facts still on)", true);
     status();
@@ -2096,6 +2107,79 @@ function teamStake(t, g) {
     var c = String(game.clock || "").trim(), m = /^(\d+):(\d+)/.exec(c);
     return m ? Number(m[1]) * 60 + Number(m[2]) : (c === "" ? null : Math.round(parseFloat(c) || 0));
   }
+  // ---- v58: one player scoring more than the other team in a quarter or a half ----
+  var OUT_Q = 10, OUT_H = 20, OUT_LATE = 180;   // his points at least; and the last 3:00 of the quarter for the live card
+  function outscoredChecks(game, sides, box, tag, scr) {
+    var live = game.status === "live", fin = game.status === "final";
+    if (!live && !fin) return;
+    var per = Number(game.period) || 0, left = secsLeftNow(game), H = state.outHist, F0 = state.flow || {};
+    var post = false;
+    try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
+    var QN = ["1st", "2nd", "3rd", "4th"], mdy = function (d) { return d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + "/" + d.slice(2, 4) : ""; };
+    var stl = function (pairs) { return typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(pairs) : ""; };
+    // This season's, before tonight (Game Flow), in date order.
+    var season = (F0.outscored || []).filter(function (x) { return String(x.gameId) !== String(game.id); });
+    var row = function (t) { return '<div class="alert-back-play">' + t + "</div>"; };
+    var hRow = function (r, half) { return row('<span class="abp-time">' + escH(mdy(r[0])) + "</span> " + escH(r[1]) + " (" + escH(r[2]) + ") · " + (half ? (r[4] === 2 ? "2nd" : "1st") + " half" : QN[r[4] - 1]) + " vs " + escH(r[3]) + " · <strong>" + r[5] + "-" + r[6] + "</strong>"); };
+    ["away", "home"].forEach(function (side) {
+      var team = side === "away" ? sides.away : sides.home, opp = side === "away" ? sides.home : sides.away;
+      var oppSide = side === "away" ? "home" : "away", ols = (game[oppSide] && game[oppSide].linescores) || [];
+      (box[side] || []).forEach(function (p) {
+        if (!p || !p.id || (p.min || 0) < 1) return;
+        var name = p.name || ("#" + p.id);
+        var q = (p.qtrPts || []).slice(0, 4).map(function (v) { return Math.min(Number(v) || 0, Number(p.pts) || 0); });
+        var spans = [[1, 1], [2, 2], [3, 3], [4, 4], [1, 2], [3, 4]];
+        spans.forEach(function (sp) {
+          var half = sp[0] !== sp[1], last = sp[1], min = half ? OUT_H : OUT_Q;
+          if (per < sp[0] && !fin) return;
+          var done = fin || per > last, late = live && per === last && left != null && left <= OUT_LATE;
+          var v = 0, o = 0;
+          for (var k = sp[0]; k <= last; k++) { v += q[k - 1] || 0; o += Number(ols[k - 1]) || 0; }
+          var key = "cc-out" + (half ? "h" : "q") + "-" + game.id + "-" + p.id + "-" + (half ? (last === 2 ? 1 : 2) : last);
+          var what = half ? (last === 2 ? "1st half" : "2nd half") : QN[last - 1] + " quarter";
+          var shown = !!state.keys[key];
+          if (v < min || v <= o) {
+            // The other team drew level or went ahead after the card was up: say so, once the span is over.
+            if (shown && done && !state.outUndone[key]) {
+              state.outUndone[key] = 1;
+              fire(key, { type: "streak", icon: "↩️ " + opp + " CAUGHT UP", text: name + " (" + team + ") — " + v + " points in the " + what + ", " + opp + " " + o,
+                statLine: stl([[v, half ? "PTS IN HALF" : "Q" + last + " PTS"], [o, opp]]), sub: "Command Center · he had been outscoring them late in the " + what,
+                live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+            }
+            return;
+          }
+          if (!done && !late) return;
+          // How often: regular-season counts since 1996-97 and this season's list (not in the playoffs, where the counts aren't the same).
+          var sub = "Command Center", back = "", rare = half;
+          if (!post) {
+            if (half) {
+              var all = (H && H.h && H.h.all) || [], mineH = season.filter(function (x) { return x.h; });
+              sub += " · " + (all.length + mineH.length === 0 ? "the first in a half since 1996-97" : "the " + ord(all.length + mineH.length + 1) + " in a half since 1996-97");
+              back = '<div class="alert-back-title">🔥 Outscored the other team in a half · since 1996-97</div>' + all.map(function (r) { return hRow(r, true); }).join("")
+                + mineH.map(function (x) { return hRow([x.date, x.name, x.team, x.opp, x.h, x.pts, x.oppPts], true); }).join("");
+            } else {
+              var mine = season.filter(function (x) { return x.q; }), nth = mine.length + 1;
+              sub += " · " + (H && H.q ? "about " + Math.round(H.q.recent) + " a season lately (" + H.q.n.toLocaleString() + " since 1996-97); " : "") + "the " + ord(nth) + " this season";
+              back = '<div class="alert-back-title">🔥 Outscored the other team in a quarter · this season</div>'
+                + mine.map(function (x) { return hRow([x.date, x.name, x.team, x.opp, x.q, x.pts, x.oppPts]); }).join("")
+                + row("<strong>" + escH(name) + "</strong> (" + escH(team) + ") · " + QN[last - 1] + " vs " + escH(opp) + " tonight · <strong>" + v + "-" + o + "</strong>");
+              if (H && H.q && H.q.margin) back += '<div class="alert-back-title">Biggest margins since 1996-97</div>' + H.q.margin.map(function (r) { return hRow(r); }).join("");
+            }
+          }
+          fire(key, {
+            type: rare ? "milestone" : "streak",
+            icon: done ? "🔥 OUTSCORED " + opp : "👀 OUTSCORING " + opp,
+            text: name + " (" + team + ") — " + v + " points in the " + what + (done ? ", " : " to ") + opp + (done ? " " : "'s ") + o + (done ? "" : " · " + clockLeft(left) + " left"),
+            statLine: stl([[v, half ? "PTS IN " + (last === 2 ? "1ST" : "2ND") + " HALF" : "Q" + last + " PTS"], [o, opp]]),
+            sub: sub, backHtml: back || null,
+            live: live, gameId: game.id, gameTag: tag, gameScore: scr,
+          });
+          delete state.outUndone[key];
+        });
+      });
+    });
+  }
+  function clockLeft(s) { s = Math.max(0, Math.round(Number(s) || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function teamMarkChecks(game, sides, box, tag, scr) {
     var M = state.teamMarks;
     if (!M || !M.teams || (game.status !== "live" && game.status !== "final")) return;

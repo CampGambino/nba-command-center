@@ -293,7 +293,9 @@ function lastTwo(pbp, G, tri) {
   return out.periods ? out : null;
 }
 
+export const OUT_Q = 10, OUT_H = 20;   // 0.245.0: the least a player's quarter or half needs to count as outscoring a team
 export function flowStats(entries, lite = null) {
+  const outscored = [];   // 0.245.0: a player's quarter (10+) or half (20+) worth more than the other team's whole quarter or half
   const quarters = [], halves = [], teamQuarters = [], rot = {}, fouls = {}, leads = {}, table = {}, early = [], fourth = {};
   const qsum = {}, bigGames = [];
   const full = { halves: [], games: [], fives: [] }, swing = {}, led = {};
@@ -332,6 +334,12 @@ export function flowStats(entries, lite = null) {
       if (p.starter && p.lastOut != null && p.lastOut < 2 * REG_LEN - 1e-6 && !p.fouledOut)
         early.push({ id: p.id, name: p.name, team: p.team, opp: p.opp, out: p.lastOut, min: p.min, pts: p.pts, ...at });
       p.q.forEach((pts, k) => { if (pts >= 10) quarters.push({ pts, id: p.id, name: p.name, team: p.team, opp: p.opp, q: k + 1, ...at }); });
+      // 0.245.0 (the user, 12/4: "wiggins outscored the 76ers in the 4th quarter. where is the alert?")
+      { const O = F.teams.find((t) => t.team === p.opp), oq = O ? O.q : null;
+        if (oq) {
+          p.q.forEach((pts, k) => { if (k < 4 && pts >= OUT_Q && pts > (oq[k] || 0)) outscored.push({ pts, oppPts: oq[k] || 0, id: p.id, name: p.name, team: p.team, opp: p.opp, q: k + 1, ...at }); });
+          [[0, 1], [2, 3]].forEach(([a, b], h) => { const pts = p.q[a] + p.q[b], o = (oq[a] || 0) + (oq[b] || 0); if (pts >= OUT_H && pts > o) outscored.push({ pts, oppPts: o, id: p.id, name: p.name, team: p.team, opp: p.opp, h: h + 1, ...at }); });
+        } }
       [[0, 1], [2, 3]].forEach(([a, b], h) => { const pts = p.q[a] + p.q[b]; if (pts >= 15) halves.push({ pts, id: p.id, name: p.name, team: p.team, opp: p.opp, h: h + 1, ...at }); });
       const R = rot[p.id] || (rot[p.id] = { name: p.name, team: p.team, gp: 0, starts: 0, full1: 0, open3: 0, _min: 0, _o1: [], _b: [], _i1: [], _o3: [] });
       R.team = p.team; R.gp++; R._min += p.mins || 0;
@@ -448,7 +456,8 @@ export function flowStats(entries, lite = null) {
   const byDate = (a, b) => String(b.date).localeCompare(String(a.date));
   full.halves.sort(byDate); full.games.sort(byDate); full.fives.sort(byDate);
   const swingTop = Object.values(swing).filter((x) => x.a >= 2).sort((a, b) => b.m - a.m || a.a - b.a).slice(0, 40);
-  return { games, leadMin: LEAD_MIN, by10, qsum, bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
+  outscored.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
     l2m: { games: l2m.games, teams: l2m.teams, players: Object.values(l2m.players).map((p) => ({ ...p, sec: Math.round(p.sec), min: Math.round(p.sec / 6) / 10, ast: null, stl: null, blk: null })).sort((a, b) => b.pts - a.pts) } };
 }
 

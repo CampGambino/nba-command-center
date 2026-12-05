@@ -30,7 +30,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     { team: "SAS", items: [ item({ espnId: "20", player: "Final Reach", need: 6 }), item({ espnId: "21", player: "Final Miss", need: 30 }) ] },
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
-  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null;
+  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, outData = null;
   function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
@@ -38,7 +38,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("quarter-outscored") ? outData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -943,6 +943,45 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const gs = pick(await go(ir({ status: "final", period: 4, clock: "0:00", plays: [{ badge: "sub", qtr: 4, playerId: "i4", playerOutId: "h9", desc: "Iron Four enters the game" }] })), "cc-streak-");
     ok(!gs["i4-iz1"], "bridge v34: a few seconds on the floor (0 minutes, empty line) counts when the play-by-play shows him: no ends card", JSON.stringify(gs));
     featData = null;
+  }
+  {
+    // v58 (0.245.0; the user, 12/4: "wiggins outscored the 76ers in the 4th quarter. where is the alert?"): Wiggins's 18
+    // in the 4th to Philadelphia's 16, live in the last 3:00 and at the final; a half; a lead that doesn't hold.
+    outData = { v: 1, since: "1996-97", through: "2025-26", q: { n: 935, recent: 23.8, margin: [["2015-01-23", "Klay Thompson", "GSW", "SAC", 3, 37, 22]] },
+      h: { n: 3, all: [["2006-01-22", "Kobe Bryant", "LAL", "TOR", 2, 55, 41]] } };
+    flowData = { season: "2026-27", games: 325, quarters: [], halves: [], teamQuarters: [], fouls: {}, leads: {}, rotation: {},
+      outscored: [{ pts: 25, oppPts: 21, id: "s1", name: "Brice Sensabaugh", team: "UTA", opp: "LAC", q: 4, date: "2026-11-17", gameId: "o1" }, { pts: 11, oppPts: 9, id: "w1", name: "Anthony Davis", team: "WAS", opp: "CHI", q: 3, date: "2026-11-20", gameId: "o2" }] };
+    const Z = { min: 20, pts: 0, tpm: 0, reb: 0, ast: 0, stl: 0, blk: 0, starter: false };
+    const P = (id, name, o) => ({ ...Z, id, name, ...o });
+    const g = (o) => [{ id: "gW", status: "live", period: 4, clock: "1:19", away: { tricode: "PHI", score: 96, linescores: [28, 31, 23, 14] }, home: { tricode: "ATL", score: 105, linescores: [28, 23, 26, 28] }, plays: [],
+      boxscore: { away: [P("e1", "Joel Embiid", { pts: 24, qtrPts: [8, 6, 6, 4] })], home: [P("a1", "Aaron Wiggins", { pts: 16, qtrPts: [0, 0, 0, 16] }), P("a2", "Small Guy", { pts: 9, qtrPts: [0, 0, 0, 9] })] }, ...o }];
+    const go = async (games) => { const r = run({ games }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
+    const r1 = await go(g()), late = r1.cards.get("cc-outq-gW-a1-4");
+    const early = (await go(g({ clock: "4:00" }))).cards.get("cc-outq-gW-a1-4");
+    const fin = g({ status: "final", clock: "0:00", away: { tricode: "PHI", score: 98, linescores: [28, 31, 23, 16] }, home: { tricode: "ATL", score: 107, linescores: [28, 23, 26, 30] } });
+    fin[0].boxscore.home[0] = P("a1", "Aaron Wiggins", { pts: 18, qtrPts: [0, 0, 0, 18] });
+    const r2 = await go(fin), done = r2.cards.get("cc-outq-gW-a1-4");
+    ok(late && late.icon === "👀 OUTSCORING PHI" && late.text === "Aaron Wiggins (ATL) — 16 points in the 4th quarter to PHI's 14 · 1:19 left" && late.live === true
+      && !early && !r1.cards.get("cc-outq-gW-a2-4") && !r1.cards.get("cc-outq-gW-e1-1")
+      && done && done.icon === "🔥 OUTSCORED PHI" && done.text === "Aaron Wiggins (ATL) — 18 points in the 4th quarter, PHI 16" && done.type === "streak"
+      && done.sub === "Command Center · about 24 a season lately (935 since 1996-97); the 3rd this season"
+      && /Outscored the other team in a quarter · this season/.test(done.backHtml) && /Brice Sensabaugh \(UTA\) · 4th vs LAC · <strong>25-21/.test(done.backHtml)
+      && /Aaron Wiggins<\/strong> \(ATL\) · 4th vs PHI tonight · <strong>18-16/.test(done.backHtml) && /Biggest margins since 1996-97/.test(done.backHtml),
+      "bridge v58 (0.245.0): a player outscoring the other team in a quarter (10+ points): 👀 in the quarter's last 3:00, 🔥 when it is over, with how often (about 24 a season, the Nth this season) and this season's list on the back; not before the last 3:00, not under 10 points",
+      JSON.stringify({ late, early: !!early, done }));
+    // The other team catches up after the live card: said once the quarter is over.
+    const r3 = run({ games: g() }); await flush(); r3.ctx.runAlertChecks(); await flush();
+    r3.ctx.GAMES[0].status = "final"; r3.ctx.GAMES[0].away.linescores = [28, 31, 23, 16]; r3.ctx.runAlertChecks(); await flush();
+    const caught = r3.cards.get("cc-outq-gW-a1-4");
+    // A half: 22 in the 1st half to their 20.
+    const hg = g({ period: 2, clock: "0:40", away: { tricode: "PHI", score: 18, linescores: [10, 10] }, home: { tricode: "ATL", score: 30, linescores: [15, 15] } });
+    hg[0].boxscore.home[0] = P("a1", "Aaron Wiggins", { pts: 22, qtrPts: [12, 10] });
+    const half = (await go(hg)).cards.get("cc-outh-gW-a1-1");
+    ok(caught && caught.icon === "↩️ PHI CAUGHT UP" && caught.text === "Aaron Wiggins (ATL) — 16 points in the 4th quarter, PHI 16"
+      && half && half.icon === "👀 OUTSCORING PHI" && half.type === "milestone" && half.text === "Aaron Wiggins (ATL) — 22 points in the 1st half to PHI's 20 · 0:40 left" && half.sub === "Command Center · the 2nd in a half since 1996-97" && /Kobe Bryant \(LAL\) · 2nd half vs TOR · <strong>55-41/.test(half.backHtml),
+      "bridge v58: when the other team draws level after the card was up, the card says they caught up; a half (20+) is its own, rarer card with every one since 1996-97 on the back",
+      JSON.stringify({ caught, half }));
+    outData = null;
   }
   flowData = null;
 }

@@ -2,6 +2,26 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.245.0 (2026-12-04): NBA Live card for a player who outscores the other team in a quarter or a half (bridge v58)
+
+The user, 12/4, with PHI @ ATL final (Aaron Wiggins 18 in the 4th, the 76ers 16): **"wiggins outscored the 76ers in the 4th quarter. where is the alert?"** There was none: NBA Live's QUARTER EXPLOSION card counts his points, and nothing compared them with the other team's quarter.
+
+**The card** (docs/bridge/cc-bridge.js `outscoredChecks`, v58):
+- 👀 OUTSCORING PHI in the quarter's last 3:00 when he is ahead of them (one basket can undo it, so it shows before the horn, as the user asked of odd lines on 11/19): "Aaron Wiggins (ATL) — 16 points in the 4th quarter to PHI's 14 · 1:19 left".
+- 🔥 OUTSCORED PHI when the quarter is over: "Aaron Wiggins (ATL) — 18 points in the 4th quarter, PHI 16".
+- ↩️ PHI CAUGHT UP if they drew level after the card was up.
+- At least 10 points in the quarter. A half (20+ points) gets its own card, filed as rare.
+- How often (regular season): about 24 quarters a season over the last five full seasons, 935 since 1996-97, and its place this season. The back lists this season's and the five biggest margins since 1996-97 (Klay Thompson's 37-22, 1/23/15). For a half, every one since 1996-97 is on the back: only three (McGrady 37-32 in 2003, Kobe Bryant 55-41 in 2006, Wade 29-27 in 2009). In the playoffs the card has no counts.
+
+**Where the counts come from:**
+- docs/ref/quarter-outscored.json (new, tools/quarters/outscored.mjs) covers 1996-97 to 2025-26. It is built from the quarter box scores (0.243.0), in games where every player's points add up.
+- This season's list comes from the Game Flow files every night: flowstats.json `outscored` (src/gameflow/stats.js). On 12/3 it matched NBA.com's quarter data exactly: 7 (Dončić twice, Brunson, White, Grimes, Sensabaugh, Davis).
+- Most often since 1996-97: LeBron James 38, Kobe Bryant 25, Stephen Curry 15.
+
+**Tested.** In a stand-in NBA Live: the Wiggins game live at 1:19 (👀, 16-14), not at 4:00, not for a 9-point quarter; final (🔥, 18-16, "the 3rd this season" on a two-row list); caught up; a 22-20 first half. 1,576 checks pass with the notes PDFs.
+
+**Still unproven.** NBA Live picks up v58 on its next reload (its note asks for a refresh). Tonight's PHI @ ATL is final, so the card shows when NBA Live is reloaded with the game still on screen. Overtime periods are left out (with 10+ points, about 4 a season).
+
 ## 0.244.0 (2026-12-04): a "first N games" list ends after N games; a subset list's card never shows the all-time board
 
 The user, 12/4, of NBA Live's card "Nickeil Alexander-Walker (ATL) — 2 3fgm through 20 games in hawks history threes from passing Trae Young (#1)", whose back listed the Hawks' all-time threes (Young 1,295 … Alexander-Walker 25th, 71): **"he has played 21 games already this season. why is this displaying, and why is the back of the card all-time rather than the subset we're looking at?"**
