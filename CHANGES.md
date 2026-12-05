@@ -2,6 +2,33 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.246.1 (2026-12-05): how often each bridge card fires on a 10+ game night (a count, no threshold changed)
+
+NBA Live (v2026.12.05), step 5: **"Please count how often each bridge card fires on a 10+ game night and show me the list before changing any thresholds."**
+
+**How it was counted.** New tools/replay/bridge-replay.mjs replays a real night through the bridge (v60) in a stand-in NBA Live. Every game's ESPN play-by-play is advanced a minute at a time on the wall clock, so games overlap as they did. The box score, the on-court five, quarter points and line scores are rebuilt from the plays each minute (against ESPN's final box: points, rebounds, assists and minutes within 3 agree for 1,168 of 1,176 players). The Command Center files used are the ones published before that night's first tip (git history). tools/replay/count-cards.mjs groups the cards. Nights: 11/18 (12 games), 11/23 (10), 11/27 (11, Cup night), 11/29 (10), 12/2 (11).
+
+**Per 10+ game night (average of the five):** 128 distinct cards (117–134).
+
+| Card | Per night |
+|---|---|
+| 🔄 HASN'T CHECKED IN | 29.6 |
+| ⚠️ FOUL TROUBLE | 20.6 |
+| pre-game 📜 FROM THE NOTES | 15.8 |
+| 🔄 STILL ON THE BENCH | 14.2 |
+| pre-game 📌 STORYLINE | 6.6 |
+| pre-game 🩹 INJURY | 4.6 |
+| pre-game ⚠️ FOUL WATCH | 3.8 |
+| 🚫 FOULED OUT | 3.6 |
+| 🧩 ODD LINE, 🔥 STREAK EXTENDED | 3.0 each |
+| 📊 LEAD CONTEXT, pre-game 🔥 STREAK | 2.4 each |
+| 🎯 ROUND NUMBER (notes), 📈 PASSING (career lists) | 2.0 each |
+| 👀 ON THE VERGE | 1.8 |
+| 🔄 NOT OUT FOR THE 3RD | 1.4 |
+| everything else (records, Cup, season bests, lead lost, streak ends…) | under 1.3 each |
+
+Of the 148 🔄 HASN'T CHECKED IN cards, 84 were players who never played (76 a coach's decision). The count assumes NBA Live's box lists players who haven't played yet, as ESPN's does.
+
 ## 0.246.0 (2026-12-05): bridge v60 fits NBA Live v2026.12.05's League Alerts: `chase` on countdown cards, no "N TO GO", achieved cards as milestones
 
 From NBA Live (v2026.12.05), sent by the user: **"League Alerts changed what stays on top. Please fit the bridge's cards to it."** Steps 1–3 here; step 5 (how often each card fires on a 10+ game night) is a count to show before any threshold changes.
