@@ -294,6 +294,41 @@ function lastTwo(pbp, G, tri) {
 }
 
 export const OUT_Q = 10, OUT_H = 20;   // 0.245.0: the least a player's quarter or half needs to count as outscoring a team
+// 0.251.0: a shot's zone: 0 within 5 feet of the rim, 1 a three, 2 a corner three (also a three), -1 anything else.
+// Court coordinates: x 0-50 across, the rim at (25, 1); a corner three is within 3 feet of a sideline and 10 of the baseline.
+export function zoneOf(ty, x, y, dist) {
+  if (ty === "3pt") return x != null && y != null && (x <= 3 || x >= 47) && y <= 10 ? 2 : 1;
+  const d = dist != null ? dist : x != null && y != null ? Math.hypot(x - 25, y - 1) : null;
+  return d != null && d <= 5 ? 0 : -1;
+}
+// 0.251.0 (the user, 12/5: "Good think on closing a game (which only matters if a key starter isn't injured, but that's hard
+// to differentiate which non typical closer is replacing the injury common player. Also only matters if the game is close
+// enough for coach to warrant typical rotations to try to win game)"): a player who finished each of his team's last
+// CLOSER.recent close games (within 5 in the last five minutes; on the floor 90+ seconds of the last three) after finishing
+// at most a third of the CLOSER.before or more earlier ones he played in, while every usual closer (CLOSER.usual of the
+// earlier ones) played in all of them, and one of those usual closers played in all of them and finished one at most: a
+// coach's choice, not an injury's. In the season through 12/4, 33 players took over a closing spot; 24 of them while a
+// usual closer was out.
+export const CLOSER = { recent: 3, before: 3, minPlayed: 2, share: 1 / 3, usual: 0.6 };
+export function newClosers(closeG, names = {}) {
+  const out = [];
+  for (const [team, gs] of Object.entries(closeG)) {
+    const G = [...gs].sort((a, b) => a.d.localeCompare(b.d)), recent = G.slice(-CLOSER.recent), before = G.slice(0, -CLOSER.recent);
+    if (recent.length < CLOSER.recent || before.length < CLOSER.before) continue;
+    const usual = [...new Set(before.flatMap((g) => g.fin))].filter((u) => before.filter((g) => g.fin.includes(u)).length >= CLOSER.usual * before.length);
+    if (usual.some((u) => recent.some((g) => !g.played.includes(u)))) continue;             // a usual closer missed one: the injury's choice
+    const displaced = usual.filter((u) => recent.filter((g) => g.fin.includes(u)).length <= 1);
+    if (!displaced.length) continue;
+    for (const id of recent[0].fin) {
+      if (!recent.every((g) => g.fin.includes(id))) continue;
+      const bp = before.filter((g) => g.played.includes(id)), bf = bp.filter((g) => g.fin.includes(id)).length;
+      if (bp.length < CLOSER.minPlayed || bf / bp.length > CLOSER.share) continue;
+      out.push({ team, id, name: names[id] || id, dates: recent.map((g) => g.d), before: [bf, bp.length],
+        displaced: displaced.map((u) => ({ id: u, name: names[u] || u, closed: [before.filter((g) => g.fin.includes(u)).length, before.filter((g) => g.played.includes(u)).length], recent: recent.filter((g) => g.fin.includes(u)).length })) });
+    }
+  }
+  return out;
+}
 export function flowStats(entries, lite = null) {
   const outscored = [];   // 0.245.0: a player's quarter (10+) or half (20+) worth more than the other team's whole quarter or half
   const quarters = [], halves = [], teamQuarters = [], rot = {}, fouls = {}, leads = {}, table = {}, early = [], fourth = {};
@@ -303,7 +338,7 @@ export function flowStats(entries, lite = null) {
   const l2m = { games: 0, players: {}, teams: {} };
   const L2K = ["sec", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "tov", "pm"];
   let games = 0;
-  const duos = {};
+  const duos = {}, zones = { teams: {}, players: {} }, closeG = {}, closeNames = {};
   for (const { row, c } of entries) {
     let F;
     try { F = gameFacts(row, c, lite); } catch { continue; }
@@ -320,6 +355,32 @@ export function flowStats(entries, lite = null) {
         P.team = c.t[tm].tri; P.n++;
         if (P.d === F.date) P.nd++; else if (!P.d || F.date > P.d) { P.d = F.date; P.nd = 1; }
       }
+    }
+    // 0.251.0: who finished each close game, for new closers (closers below)
+    if (F.closeLate) for (const t of F.teams) {
+      const ps = F.players.filter((p) => p.team === t.team);
+      (closeG[t.team] || (closeG[t.team] = [])).push({ d: F.date, fin: ps.filter((p) => p.last3 >= FINISH_SEC).map((p) => p.id), played: ps.filter((p) => p.mins > 0).map((p) => p.id) });
+      for (const p of ps) closeNames[p.id] = p.name;
+    }
+    // 0.251.0: shots by zone (the user, 12/5: "is it possible to separate paint and within five feet of the rim? ill take the
+    // player data too"): made and tried within 5 feet (the play text's distance, else the court coordinates: the rim is at
+    // (25, 1), checked against the text's distance on 24,000 shots, 0.4 ft apart on average), threes and corner threes, each
+    // team's for and against and each player's, game by game.
+    if (Array.isArray(c?.a) && Array.isArray(c?.t) && c.t.length === 2) {
+      const T = c.t.map(() => [0, 0, 0, 0, 0, 0]), P = {};
+      for (const r of c.a) {
+        const ty = c.d?.[r[3]], tm = r[2];
+        if ((ty !== "2pt" && ty !== "3pt") || (tm !== 0 && tm !== 1)) continue;
+        const z = zoneOf(ty, r[9], r[10], r[12]); if (z < 0) continue;
+        const row = P[r[5]] || (P[r[5]] = [0, 0, 0, 0, 0, 0]);
+        for (const o of [T[tm], row]) { o[z * 2 + 1]++; if (r[6]) o[z * 2]++; if (z === 2) { o[3]++; if (r[6]) o[2]++; } }
+      }
+      c.t.forEach((t, i) => {
+        const o = c.t[1 - i].tri;
+        (zones.teams[t.tri] || (zones.teams[t.tri] = [])).push([F.date, o, ...T[i], ...T[1 - i]]);
+        for (const p of t.p || []) if (p[3]) (zones.players[p[0]] || (zones.players[p[0]] = { name: p[5], team: t.tri, g: [] })).g.push([F.date, o, ...(P[p[0]] || [0, 0, 0, 0, 0, 0])]);
+        for (const p of t.p || []) if (p[3] && zones.players[p[0]]) zones.players[p[0]].team = t.tri;
+      });
     }
     // 0.79: full halves and full games, and a team whose five all played a whole half.
     for (const p of F.players) {
@@ -478,7 +539,13 @@ export function flowStats(entries, lite = null) {
   // 0.250.0: the league's top passer-to-scorer pairs (a pair whose count is tied with the 40th stays)
   const duoList = Object.values(duos).sort((a, b) => b.n - a.n || a.aName.localeCompare(b.aName));
   const duoTop = duoList.filter((x, i) => i < 40 || x.n === duoList[39]?.n);
-  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
+  // 0.251.0: zones. Teams: every game [date, opp, rim made, tried, threes made, tried, corner threes made, tried, then the
+  // same six for the opponent]. Players: the 40 with the most makes a game in each zone (10+ games), every game he played.
+  const ZK = ["rim", "fg3", "c3"], zp = Object.entries(zones.players).filter(([, x]) => x.g.length >= 10), keepP = new Set();
+  ZK.forEach((k, z) => zp.map(([id, x]) => [id, x.g.reduce((a, g) => a + g[2 + z * 2], 0) / x.g.length]).sort((a, b) => b[1] - a[1]).slice(0, 40).forEach(([id]) => keepP.add(id)));
+  const zonesOut = { keys: ZK, cols: ["date", "opp", "rimM", "rimA", "fg3M", "fg3A", "c3M", "c3A"], teams: zones.teams,
+    players: Object.fromEntries([...keepP].map((id) => [id, zones.players[id]])) };
+  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, zones: zonesOut, closers: newClosers(closeG, closeNames), bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
     l2m: { games: l2m.games, teams: l2m.teams, players: Object.values(l2m.players).map((p) => ({ ...p, sec: Math.round(p.sec), min: Math.round(p.sec / 6) / 10, ast: null, stl: null, blk: null })).sort((a, b) => b.pts - a.pts) } };
 }
 

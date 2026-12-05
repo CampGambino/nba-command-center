@@ -938,6 +938,13 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const DU = duoLines({ flow: flowW, since, teams: new Set(slate.flatMap((g) => [g.away, g.home])) });
         prep.lines.push(...DU.tonight);
         if (DU.lastNight.length || DU.tonight.length) console.log(`duos: ${[...DU.lastNight, ...DU.tonight].map((l) => l.text.slice(0, 70)).join("; ")}`);
+        // 0.251.0: a coach's new closer, with every usual closer playing (src/situations/closers.js)
+        const { closerLines } = await import("../src/situations/closers.js");
+        let outNow = new Set();
+        try { const inj = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "injuries.json"), "utf8")); if (inj.date === today) outNow = new Set((inj.players || []).filter((p) => /^out$/i.test(p.status || "")).map((p) => `${p.team}|${p.name}`)); } catch { /* no report yet */ }
+        const CL = closerLines({ flow: flowW, today, out: outNow, teams: new Set(slate.flatMap((g) => [g.away, g.home])) });
+        prep.lines.push(...CL);
+        if (CL.length) console.log(`closers: ${CL.map((l) => l.text.slice(0, 80)).join("; ")}`);
         lastNight = [...W.lastNight, ...BP, ...FL.lastNight, ...DU.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...W.tonight, ...FL.tonight);
         // 0.250.0: on a Cup night, players and teams far from their usual selves in Cup games (src/situations/cupoutliers.js)
@@ -1534,6 +1541,36 @@ try {
       fs.writeFileSync(path.join(root, "docs", "data", "edges.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, ...E }));
       console.log(`edges: ${E.covered} of ${E.total} games have scoring by type; ${E.table.length} teams ranked; ${E.games.reduce((a, g) => a + g.items.length, 0)} lopsided matchups tonight`);
     } catch (e) { console.error(`edges not written: ${e.message}`); }
+    // 0.251.0 (the user, 12/5): shots within 5 feet, threes and corner threes, team and player against the defenses that
+    // allow the most or the fewest, said only when this season's games against those defenses bear it out
+    // (src/situations/shotmatch.js, from docs/data/shotzones.json). Within 5 feet is the paint's matchup (the rest of the
+    // paint barely carries over), so a points-in-the-paint edge for the same team or player gives way to it.
+    try {
+      const zf = path.join(root, "docs", "data", "shotzones.json");
+      if (fs.existsSync(zf)) {
+        const { shotMatchups } = await import("../src/situations/shotmatch.js");
+        const SM = shotMatchups({ zones: JSON.parse(fs.readFileSync(zf, "utf8")), games: tonight.map((g) => ({ away: g.away, home: g.home })) });
+        for (const g of m) {
+          const mine = SM.find((x) => x.away === g.away && x.home === g.home)?.items || [];
+          if (!mine.length) continue;
+          const rim = new Set(mine.filter((i) => i.shot === "rim").map((i) => `${i.team}|${i.player || ""}`));
+          g.items = [...g.items.filter((i) => !(i.cat === "paint" && rim.has(`${i.team}|${i.player || ""}`))), ...mine].sort((a, b) => b.score - a.score);
+        }
+        console.log(`shot matchups: ${SM.reduce((a, g) => a + g.items.length, 0)} tonight${SM.length ? ` (${SM.flatMap((g) => g.items).map((i) => i.tag).join("; ")})` : ""}`);
+      }
+    } catch (e) { console.error(`shot matchups not added: ${e.message}`); }
+    // 0.251.0: a matchup line about a player listed Out on today's injury report goes (12/5: Cade Cunningham's line against
+    // the top defenses stood while he was out)
+    try {
+      const inj = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "injuries.json"), "utf8"));
+      const key = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/-/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+      if (inj.date === today) {
+        const outP = new Set((inj.players || []).filter((p) => /^out$/i.test(p.status || "")).map((p) => `${p.team}|${key(p.name)}`));
+        let dropped = 0;
+        for (const g of m) { const n0 = g.items.length; g.items = g.items.filter((i) => !(i.player && outP.has(`${i.team}|${key(i.player)}`))); dropped += n0 - g.items.length; }
+        if (dropped) console.log(`matchups: ${dropped} line${dropped === 1 ? "" : "s"} about players listed out dropped`);
+      }
+    } catch (e) { console.error(`matchups: injury report not read (${e.message})`); }
     // 0.206.0 (the user, 12/1): each team's active runs, in points, threes, rebounds, turnovers, free throws and assists,
     // what it does and what it allows, set against tonight's opponent's (src/situations/collide.js)
     try {

@@ -2,6 +2,33 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.251.0 (2026-12-05): shot-zone matchups (within 5 feet, threes, corner threes; team and player) and new closers
+
+The user, 12/5: **"you can build them all. is it possible to separate paint and within five feet of the rim? ill take the player data too to find those outlier matchups of top paint scorers against teams that allow a lot in the paint or even within 5 feet."**
+
+**Within 5 feet, separated.** The Game Flow files have court coordinates for every shot (the play text's distance is missing on 46% of twos, mostly layups and dunks, which is why it looked unreliable). With the rim at (25, 1) the coordinates match the text's distance within 0.4 feet on average. Of 32,680 twos, 19,535 were within 5 feet. Season check (each game against the offense's and the defense's other games):
+
+| Zone | Defense carries over (slope) | Top-8 offense vs 8 most allowed | vs 8 fewest | Top-25 players vs most / fewest |
+|---|---|---|---|---|
+| Within 5 feet | 0.76 | +2.1 | −1.9 | +0.4 / −0.7 |
+| Rest of the paint | 0.31 | +1.2 | −1.6 | +0.2 / −0.2 |
+| Threes | 0.50 | +1.1 | −1.4 | +0.1 / −0.1 |
+| Corner threes | 0.67 | +1.0 | −1.3 | +0.3 / −0.2 |
+
+The paint's matchup is the rim's; beyond 5 feet barely carries over.
+
+**1. docs/data/shotzones.json** (src/gameflow/stats.js `zoneOf`, written by scripts/flow.js in its own file so NBA Live's load doesn't grow): each team's game-by-game made/tried within 5 feet, threes and corner threes, for and against, and each game of the 40 players with the most makes a game in each zone.
+
+**2. Matchup lines** (src/situations/shotmatch.js), in each game's matchup items: a top-5 offense, or a top-10 player, against a defense that allows the most (top 5) or the fewest (bottom 5) in the zone. Said only when his games this season against the 8 teams that allow the most (or fewest) bear it out: 3+ games, and by 2.0 / 1.5 / 0.8 makes for a team (within 5 feet / threes / corner threes) or 0.6 / 0.5 / 0.3 and 12% of his average for a player. Otherwise it is a small sample or not borne out, and nothing is said. Three a game at most; about 4 a night over the season. Example: "The Trail Blazers make 15.1 threes a game (2nd most, 35%); the Grizzlies allow 11.6 (the fewest, 32%). Against the 8 teams that allow the fewest, the Trail Blazers have made 13.4 in 5 games, 15.6 in their other 17; 12 against the Grizzlies this season."
+- A points-in-the-paint edge (edges.js) for the same team or player gives way to the within-5-feet line.
+- **A matchup line about a player listed Out on today's injury report now goes** (12/5: Cade Cunningham's line against the top defenses stood while he was out).
+
+**3. New closers** (src/gameflow/stats.js `newClosers` → flowstats.json `closers`; src/situations/closers.js). A player who closed each of his team's last 3 close games (within 5 in the last five minutes; on the floor 90+ seconds of the last three) after a third or fewer of the earlier ones he played in, while every usual closer (60%+ of the earlier close games) played in all three and one of them closed one at most: the coach's choice, not an injury's. Said on a night his team plays, within 21 days, not when he is listed out. Through the season it would have said 6 (Miles McBride and Landry Shamet over Josh Hart, Collin Gillespie, Brayden Burries, Svi Mykhailiuk over Ace Bailey); none is current today.
+
+**Tested:** 5 new checks (1,586 pass): zones from distance and coordinates; a team and a player line that hold up and a player who isn't better against the group getting none; a closer with the usual closer playing, none when the usual closer missed a game, none when he is out; the paint give-way and the injury drop are wired. Run on today's data: one shot line (POR threes), the Cunningham line dropped.
+
+**Unproven:** the cut-offs are first guesses; a player's games with a former team count toward his splits.
+
 ## 0.250.0 (2026-12-05): Cup-night outliers and the NBA's top assist duos as storylines; 🤝 TOP DUO in NBA Live (bridge v64)
 
 The user, 12/5: **"I can't find the nba cup vs season stats in the game flow page. It would be nice to see which players perform much better or worse in either in case any of the few games upcoming have an outlier. Also, the team angle you suggested works. No need for round number on assist network but the rest reads good."**

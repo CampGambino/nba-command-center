@@ -9000,6 +9000,51 @@ await bridgeChecks(ok, root);
     "assist duos (0.250.0): the NBA's top passer-to-scorer pair, or one within 3, on tonight's teams, and last night's pair that took the lead; no round numbers",
     JSON.stringify({ D1, D2 }));
 }
+{
+  // 0.251.0 (the user, 12/5: "is it possible to separate paint and within five feet of the rim? ill take the player data too")
+  const { zoneOf, newClosers } = await import("../src/gameflow/stats.js");
+  const { shotMatchups, SHOT } = await import("../src/situations/shotmatch.js");
+  ok(zoneOf("2pt", 25, 1, null) === 0 && zoneOf("2pt", 22, 5, null) === 0 && zoneOf("2pt", 30, 10, null) === -1 && zoneOf("2pt", 40, 40, 4) === 0
+    && zoneOf("3pt", 1, 5, 23) === 2 && zoneOf("3pt", 25, 28, 25) === 1,
+    "shot zones (0.251.0): within 5 feet from the text's distance or the court coordinates (rim at 25, 1); a corner three is a three",
+    JSON.stringify([zoneOf("2pt", 22, 5, null), zoneOf("2pt", 30, 10, null)]));
+  // 30 teams; NOP makes the most within 5 feet, CHI allows the most; BOS allows the fewest. NOP's games: 4 against the most-
+  // allowing 8, 6 against the rest.
+  const T = ["NOP", "CHI", "BOS", ...Array.from({ length: 27 }, (_, k) => "T" + String(k).padStart(2, "0"))];
+  const row = (d, opp, rim, rimA) => [d, opp, rim, rim * 2, 12, 34, 4, 10, rimA, rimA * 2, 12, 34, 4, 10];
+  const teams = Object.fromEntries(T.map((t, k) => [t, Array.from({ length: 10 }, (_, j) => row(`2026-11-${String(j + 1).padStart(2, "0")}`, T[(k + j + 1) % 30], 18, t === "CHI" ? 25 : t === "BOS" ? 12 : 18 + (k % 7) * 0.3))]));
+  const most = ["CHI", ...[...T].filter((t) => /^T/.test(t)).sort((a, b) => teams[b][0][8] - teams[a][0][8]).slice(0, 7)];
+  teams.NOP = Array.from({ length: 10 }, (_, j) => row(`2026-11-${String(j + 1).padStart(2, "0")}`, j < 4 ? most[j] : "BOS", j < 4 ? 28 : 22, 18));
+  const pg = (rim) => Array.from({ length: 12 }, (_, j) => [`2026-11-${String(j + 1).padStart(2, "0")}`, j < 4 ? most[j] : "T20", rim(j), 10, 1, 3, 0, 1]);
+  const players = { 1: { name: "Rim Man", team: "NOP", g: pg((j) => (j < 4 ? 11 : 8)) }, 2: { name: "Flat Man", team: "NOP", g: pg(() => 9) } };
+  for (let k = 3; k < 15; k++) players[k] = { name: "Other " + k, team: "T0" + (k % 9), g: pg(() => 3) };
+  const R = shotMatchups({ zones: { teams, players }, games: [{ away: "NOP", home: "CHI" }] });
+  const items = R[0]?.items || [];
+  const team = items.find((i) => i.shot === "rim" && !i.player), man = items.find((i) => i.player === "Rim Man");
+  ok(team && /^The Pelicans make 24\.4 shots within 5 feet a game \(the most, 50%\); the Bulls allow 25\.0 \(the most, 50%\)\. Against the 8 teams that allow the most, the Pelicans have made 28\.0 in 4 games, 22\.0 in their other 6/.test(team.text)
+    && man && /^Rim Man makes 9\.0 shots within 5 feet a game \(the most in the NBA, 90%\); .*he has made 11\.0 in 4 games, 8\.0 in his other 8/.test(man.text)
+    && !items.some((i) => i.player === "Flat Man") && items.length <= SHOT.perGame && items.every((i) => i.edge && i.kind === "matchup"),
+    "shot matchups (0.251.0): a top offense or top-10 player within 5 feet against a defense that allows the most, said when his games against the 8 that allow the most bear it out (Flat Man, no better against them, gets nothing)",
+    JSON.stringify(items.map((i) => i.text)));
+  // closers: three close games in a row closed by a new man while the usual closer played and sat
+  const g = (d, fin, played) => ({ d, fin, played });
+  const all = ["a", "b", "c", "d", "e", "x", "n"];
+  const G = { NYK: [g("2026-11-01", ["a", "b", "c", "d", "x"], all), g("2026-11-03", ["a", "b", "c", "d", "x"], all), g("2026-11-05", ["a", "b", "c", "n", "x"], all), g("2026-11-07", ["a", "b", "c", "d", "x"], all),
+    g("2026-11-09", ["a", "b", "c", "d", "n"], all), g("2026-11-11", ["a", "b", "c", "d", "n"], all), g("2026-11-13", ["a", "b", "c", "x", "n"], all)],
+    BKN: [g("2026-11-01", ["a", "b", "c", "d", "x"], all), g("2026-11-03", ["a", "b", "c", "d", "x"], all), g("2026-11-05", ["a", "b", "c", "d", "x"], all),
+      g("2026-11-09", ["a", "b", "c", "d", "n"], all), g("2026-11-11", ["a", "b", "c", "d", "n"], all.filter((p) => p !== "x")), g("2026-11-13", ["a", "b", "c", "d", "n"], all)] };
+  const C = newClosers(G, { n: "Landry Shamet", x: "Josh Hart" });
+  const { closerLines } = await import("../src/situations/closers.js");
+  const CL = closerLines({ flow: { closers: C }, teams: new Set(["NYK", "BKN"]), today: "2026-11-15" });
+  ok(C.length === 1 && C[0].team === "NYK" && C[0].name === "Landry Shamet" && CL.length === 1
+    && CL[0].text === "Landry Shamet has closed each of the Knicks' last 3 close games, after 1 of the 4 before he played in; Josh Hart, who closed 4 of 4, played in all three and closed one"
+    && closerLines({ flow: { closers: C }, teams: new Set(["NYK"]), today: "2026-11-15", out: new Set(["NYK|Landry Shamet"]) }).length === 0,
+    "closers (0.251.0): a player closing a team's last 3 close games after a third or fewer before, while the usual closer played in all three; not when the usual closer missed one (BKN), not when he is listed out",
+    JSON.stringify({ C, CL }));
+  const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(/i\.cat === "paint" && rim\.has/.test(sit) && /outP\.has\(`\$\{i\.team\}\|\$\{key\(i\.player\)\}`\)/.test(sit),
+    "0.251.0: a points-in-the-paint edge gives way to the within-5-feet line for the same team or player, and a matchup line about a player listed out goes");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
