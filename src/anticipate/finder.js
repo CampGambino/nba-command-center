@@ -31,7 +31,7 @@
  *
  * Every finding carries a `surprise` number so the page can list the season's most out-of-line facts for the whole
  * league (the suggestions), and the ones about tonight's teams become storyline candidates (kind `find`).
- * Thresholds are first guesses: the votes on these lines are what should move them.
+ * Thresholds are first guesses.
  */
 import { teamFindings } from "./teamfinder.js";
 import { ord } from "../text.js";

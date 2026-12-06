@@ -1229,7 +1229,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 12, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 11, "Discord step: scripts/notify.js loads only Node built-ins and our own files (0.261.0: learn.js is gone with the voting; no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -2136,23 +2136,21 @@ await bridgeChecks(ok, root);
 
 // ---------- 0.67: learning from briefing votes; "did we see it coming?" ----------
 {
-  const { learn, boost, features } = await import("../src/anticipate/learn.js");
-  const { briefing } = await import("../src/anticipate/briefing.js");
-  const stars = { "Star A": 0.9, "Star B": 0.8, "Bench C": 0.2, "Bench D": 0.25 };
-  const votes = [
-    { key: "k1", kind: "season", player: "Star A", text: "Star A this season: 20.0 PPG (career-low)", v: 1 },
-    { key: "k2", kind: "season", player: "Star B", text: "Star B this season: 25.0 PPG (career-low)", v: 1 },
-    { key: "k3", kind: "history", player: "Bench C", text: "CHI notes: Bench C ranked second in deflections", v: -1 },
-    { key: "k4", kind: "history", player: "Bench D", text: "DET notes: Bench D led the team in charges", v: -1 },
-  ];
-  const M = learn(votes, stars);
-  const good = { kind: "season", player: "Star B", text: "Star B this season: 24.0 PPG (career-low)" }, bad = { kind: "history", player: "Bench D", text: "MIA notes: Bench D…" };
-  ok(M.n === 4 && boost(good, M, stars) > 0.5 && boost(bad, M, stars) < -0.5 && features({ kind: "team", text: "x" }).includes("who:team"),
-    "learn (0.67): votes become weights by feature (kind, who, what it says); like lines rise, unlike lines sink", JSON.stringify(M.weights));
-  const all = [{ kind: "history", team: "AAA", player: "Bench D", text: "MIA notes: Bench D…", score: 4 }, { kind: "season", team: "BBB", player: "Star B", text: "Star B this season: 24.0 PPG (career-low)", score: 3 },
-    { kind: "team", team: "AAA", text: "voted down", score: 5, key: "kd" }];
-  const B = briefing({ all, games: [{ away: "AAA", home: "BBB" }], stars, today: "2026-11-15", model: { ...M, down: new Set([...M.down, "kd"]) } });
-  ok(B.top[0].player === "Star B" && !B.top.some((l) => l.key === "kd"), "briefing (0.67): the learned weights reorder it, and a line voted down stays out", JSON.stringify(B.top.map((l) => [l.text, l.learned])));
+  // 0.261.0: the votes and the learning from them are gone (the user, 12/6: "remove the voting. I don't use it because I think
+  // that you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
+  {
+    const { briefing, RANK_PART, lineRankParts } = await import("../src/anticipate/briefing.js");
+    const all = [{ kind: "history", team: "AAA", player: "Bench D", text: "MIA notes: Bench D…", score: 4 }, { kind: "season", team: "BBB", player: "Star B", text: "Star B this season: 24.0 PPG (career-low)", score: 3 },
+      { kind: "team", team: "AAA", text: "a team line", score: 5, key: "kd" }];
+    const args = { all, games: [{ away: "AAA", home: "BBB" }], stars: { "Star B": 0.8, "Bench D": 0.25 }, today: "2026-11-15" };
+    const B = briefing(args), withOld = briefing({ ...args, model: { weights: { "kind:season": 9 }, down: new Set(["kd"]), usedClaims: new Set() } });
+    const home = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), worker = fs.readFileSync(path.join(root, "cloudflare", "articles-worker.js"), "utf8"), build = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(!("votes" in RANK_PART) && !("votes" in lineRankParts(all[0])) && B.top.some((l) => l.key === "kd") && JSON.stringify(B.top.map((l) => [l.key, l.rank])) === JSON.stringify(withOld.top.map((l) => [l.key, l.rank]))
+      && B.ranked.every((l) => !("learned" in l)) && !fs.existsSync(path.join(root, "src", "anticipate", "learn.js")) && !fs.existsSync(path.join(root, "cloudflare", "votes.js"))
+      && !/👍|👎|\/votes?\b|voteKey|MYVOTES/.test(home) && /button class="cp"/.test(home) && !/handleVotes|voteKey|#vote=/.test(worker) && !/workers\.dev\/votes|learn\.js/.test(build),
+      "no voting (0.261.0): the ranking has no votes part and ignores an old model; no line carries a learned weight; no vote buttons, key or vote requests on the home page (the copy button stays); no vote endpoints or voting link in the Worker; the build asks for no votes",
+      JSON.stringify(B.top.map((l) => [l.key, l.rank])));
+  }
   const { runChecks } = await import("../src/anticipate/flagcheck.js");
   const rows = [{ d: "2026-11-10", h: "OKC", a: "AAA", hs: 100, as: 110 }, { d: "2026-11-12", h: "OKC", a: "AAA", hs: 99, as: 104 }, { d: "2026-11-13", h: "OKC", a: "AAA", hs: 90, as: 104 }];
   const H = { games: [] };
@@ -4827,10 +4825,6 @@ await bridgeChecks(ok, root);
       "notes (0.94; the user, 11/17: \"this looks like a merge, but it also doesn't tell me when cade made those free throws\"): a bullet with no full stop that ran into the next player's bullet is cut at his name, each line keeps its own player, and a feat told without a date gets the date of the one box score it matches; a name after 'joining' or 'and' is not a new bullet",
       JSON.stringify(hN));
   }
-  // Votes on finder lines teach it by test and by cut.
-  const { features } = await import("../src/anticipate/learn.js");
-  ok(["kind:find", "find:part", "find:part:q3", "find:part:noft"].every((f) => features(part, {}).includes(f)) && features({ kind: "season", key: "x|y", text: "" }, {}).every((f) => !f.startsWith("find:")),
-    "finder (0.81): a vote on a finder line counts for its kind, its test and each cut it used", JSON.stringify(features(part, {})));
 
   // New Orleans' coach table: three teams' numbers print a line above their names, with another table's row after them.
   const { readCoachRecord, coachLine } = await import("../src/notes/formats/coach-record.js");
@@ -5031,13 +5025,10 @@ await bridgeChecks(ok, root);
     "team finder: last (or first) in a stat by more than the next nine teams are spread; one gap line a team, the widest", JSON.stringify(gapC.map((f) => f.text)));
   ok(TF.every((f) => f.kind === "find" && f.player === null && /^find\|t(?:gap|part|count|only)\|[A-Z]{3}\|/.test(f.key) && f.score >= 2.9 && f.score <= 4) && TEAM.games === 5 && TEAM.count.least === 4 && TEAM.only.others === 28
     && teamFindings({ rows: rowsT.filter((g) => g.d <= "2026-11-04") }).length === 0,
-    "team finder: findings have the player finder's shape (votes and the briefing treat them alike); nothing before a team has five games");
+    "team finder: findings have the player finder's shape (the page and the briefing treat them alike); nothing before a team has five games");
   const FL = finderLines({ pg: {}, rows: rowsT }, new Set(["ATL", "WAS"]), { top: 50 });
   ok(FL.teamFinds === TF.length && FL.lines.length && FL.lines.every((f) => f.team === "ATL" || f.team === "WAS") && new Set(FL.league.map((f) => f.team)).size === FL.league.length && FL.league.some((f) => f.team === "CHA"),
     "finder (0.84): team findings join the players' in one list, one line a team; tonight's teams' findings are candidates", JSON.stringify(FL.league.map((f) => f.key)));
-  const { features } = await import("../src/anticipate/learn.js");
-  ok(features(cntB[0]).includes("find:tcount") && features(cntB[0]).includes("who:team") && features(cntB[0]).some((x) => /^find:tcount:t\d+$/.test(x)),
-    "learn (0.84): a vote on a team finding counts for its test and its cut", JSON.stringify(features(cntB[0])));
 }
 
 // ---------- 0.84: all-time series from the team media guides ----------
@@ -6030,21 +6021,7 @@ await bridgeChecks(ok, root);
     const bad = cases.filter(([t, pl, want]) => P(t, pl) !== want).map(([t, pl, want]) => ({ got: P(t, pl), want }));
     const long = P("A".repeat(10) + " " + "word ".repeat(70) + ". Second sentence " + "more ".repeat(20));
     ok(!bad.length && long.length <= POST_MAX && !/ $/.test(long), "post-ready (0.139): page labels, chances and odds off; a notes sentence gets its subject back (He's → name, a bare verb, One of / As of / Over his…); a countdown says \"is\"; never over 280; nothing added", JSON.stringify(bad));
-    const { learn } = await import("../src/anticipate/learn.js");
-    const M = learn([{ key: "k1", claim: "abc", kind: "record", team: "OKC", player: "P", text: "x record", v: 2 }]);
-    ok(M.used.has("k1") && M.usedClaims.has("abc") && M.up.has("k1") && M.weights["kind:record"] === 0.4, "learn (0.139): a used line counts as two 👍 (a feature weight from one use) and its claim is listed as used", JSON.stringify(M.weights));
-    const { buildLedger, hashKey } = await import("../src/anticipate/ledger.js");
-    const { briefing } = await import("../src/anticipate/briefing.js");
-    const lineA = { kind: "record", team: "OKC", player: "Shai Gilgeous-Alexander", text: "Gilgeous-Alexander: 4 free throws from passing Giannis Antetokounmpo (121) for the NBA Cup record", score: 4 };
-    const lineB = { kind: "streak", team: "OKC", player: "Chet Holmgren", text: "Chet Holmgren: 2+ blocks in 6 straight games", score: 3 };
-    const L0 = buildLedger([lineA, lineB], { today: "2026-11-20" }), usedId = hashKey(L0.of.get(lineA).key);
-    const model = { weights: {}, down: new Set(), up: new Set(), usedClaims: new Set([usedId]) };
-    const B1 = briefing({ all: [lineA, lineB], games: [{ away: "NOP", home: "OKC" }], today: "2026-11-20", ledger: L0, model });
-    const lineA2 = { ...lineA, text: lineA.text.replace("4 free throws", "1 free throw") };
-    const L1 = buildLedger([lineA2, lineB], { seen: L0.seen, today: "2026-11-21" });
-    const B2 = briefing({ all: [lineA2, lineB], games: [{ away: "NOP", home: "OKC" }], today: "2026-11-21", ledger: L1, model });
-    ok(B1.top.map((l) => l.kind).join() === "streak" && B2.top.some((l) => l.kind === "record" && l.status === "updated"),
-      "briefing (0.139): a claim marked used stays out of the briefing; once its numbers move it comes back, as updated", JSON.stringify({ b1: B1.top.map((l) => l.text), b2: B2.top.map((l) => [l.status, l.text]) }));
+    // (0.261.0: the "used" mark rode on the votes and went with them: a copied line stays where its rank puts it.)
   }
   // 0.140.0: milestone chances recalibrated from the scored nights.
   {
@@ -6459,7 +6436,7 @@ await bridgeChecks(ok, root);
   const left = withoutTonights(finds, tonightLines);
   const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
   ok(left.length === 1 && /Luka/.test(left[0].text) && sameLine("x · questionable tonight") === "x" && withoutTonights(finds, []).length === 3
-    && /\.\.\.withoutTonights\(args\.prep\?\.finds \|\| \[\], b\.ranked\)\.filter\(\(l\) => !model\.down\.has\(l\.key\)\)/.test(sj)
+    && /\.\.\.withoutTonights\(args\.prep\?\.finds \|\| \[\], b\.ranked\)\.map\(/.test(sj)
     && /const all = SPOT\.game \? \[\.\.\.all0\]\.sort\(\(a, b\) => place\.get\(a\) - place\.get\(b\)\) : firsts;/.test(ix) && /const place = new Map\(all0\.map\(\(l\) => \[l, placeOfFirst\.get\(saidAt\.get\(wordsOf\(l\)\)\)\]\)\);/.test(ix) && /chip\("g", "", `All \$\{firsts\.length\}`/.test(ix),
     "home page (0.159.0): a league-wide find already in tonight's lines is listed once, under its game (17 were doubled on 11/25); the same words under two games are one line in the list of every game, and each game's filter keeps its own", JSON.stringify(left));
 }

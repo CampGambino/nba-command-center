@@ -62,7 +62,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const md = (d) => (d ? `${+String(d).slice(5, 7)}/${+String(d).slice(8, 10)}` : "");
 // Every view: [title, link, what it holds, data file its freshness is read from, extra words to search by].
 const VIEWS = [
-  ["The briefing", "./#briefing", "Tonight's ten biggest storylines across every game and source, deep cuts, last night, and what the finder turned up league-wide", "briefing.json", "top storylines votes found in the numbers from last night"],
+  ["The briefing", "./#briefing", "Tonight's ten biggest storylines across every game and source, deep cuts, last night, and what the finder turned up league-wide", "briefing.json", "top storylines found in the numbers from last night"],
   ["Did we see it coming?", "./#briefing", "Posts from other accounts replayed against what our lines said that morning", "flag-checks.json", "posts tweets hit rate"],
   ["Tonight's storylines by game", "./", "Each game's lines: milestones, streaks, rest, injuries, leads, fouls", "tonight.json", "game cards"],
   ["Milestones and records in reach tonight", "./", "Every chase with its chance tonight; the full list under it", "watch.json", "milestones passes round numbers chance"],

@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.261.0 (2026-12-06): the briefing's voting is removed
+
+- **What:** the 👍 / 👎 buttons, the vote key and the "Learning from N votes" note are off the home page; the 📋 button stays and only copies. The learning step (`src/anticipate/learn.js`), the votes part of a line's rank, the Worker's `/votes` and `/vote` (`cloudflare/votes.js`) and the review page's voting link are deleted. The build no longer asks the Worker for votes.
+- **Why:** the user, 12/6: "remove the voting. I don't use it because I think that you will receive the note and then fixate on that one stat and apply to all stats when everything is situational".
+- **Test:** 1,597 site checks and 108 Worker checks pass. Tonight's briefing built before and after is the same line for line and rank for rank (0 votes were ever in play since 11/15); the home page opened in a browser shows no vote buttons, makes no request to the Worker, and 📋 still copies.
+- **Unproven:** the Worker's deploy, until its workflow has run. `history/briefing-votes.json` (an empty list) and any old votes in the Worker's storage are left where they are; nothing reads them.
+
 ## 0.260.1 (2026-12-06): GitHub builds keep the ESPN downloads that never change
 
 - **What:** daily.yml restores, and once a day saves, finished games' box scores over 4 days old and last season's game logs (about 350 of a build's 780 requests). Everything else is read fresh as before. `tools/ship.mjs` fetches dev by name and stops if it can't compare it with main (it had read "can't look" as "nothing held").

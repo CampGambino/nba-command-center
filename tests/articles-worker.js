@@ -8,9 +8,8 @@ import { orderFive, parseLineups, diff as lineupDiff, lastStarters, lineupEmbed,
 import { dueAt, dueNow, digestCheck } from "../cloudflare/digest.js";
 import { buzzPayloads, buzzCheck } from "../cloudflare/buzz.js";
 import { TEAM_FEEDS, teamFeedGroup, findLiveBlog, parseLiveBlog, LIVE_FEED } from "../cloudflare/articles-worker.js";
-import articlesWorker, { check as articlesCheck, decide as articleDecide, parseRss, parseEspn, adminKey, voteKey, tagOf as articleTag, embedFor, titleKey } from "../cloudflare/articles-worker.js";
+import articlesWorker, { check as articlesCheck, decide as articleDecide, parseRss, parseEspn, adminKey, tagOf as articleTag, embedFor, titleKey } from "../cloudflare/articles-worker.js";
 
-import { handleVotes, _resetVotesCache } from "../cloudflare/votes.js";
 import { handleHeadlines, _resetHeadlinesCache } from "../cloudflare/headlines.js";
 import { healthProblem, healthCheck } from "../cloudflare/health.js";
 import { tfetch } from "../cloudflare/net.js";
@@ -115,27 +114,24 @@ export async function articlesChecks(ok) {
     const body = await resOk.text();
     ok(res404.status === 404 && resOk.status === 200 && body.includes("Why the Heat are stuck") && body.includes("game recap"), "articles: review page needs the key; lists posted and skipped with reasons");
     {
-      // 0.141.3 (security check, 11/20): a vote-only key; /setup closed once set up; public reads kept a minute.
-      const vkey = await voteKey(env), W = (u, o) => articlesWorker.fetch(new Request(`https://w.example${u}`, o), env);
-      const vote = (k) => W(`/vote?k=${k}`, { method: "POST", body: JSON.stringify({ key: "t|1", v: 1, kind: "t", text: "x" }) });
-      const [byAdmin, byVote, reviewByVote] = [(await vote(key)).status, (await vote(vkey)).status, (await W(`/review?k=${vkey}`)).status];
-      ok(vkey !== key && /^[0-9a-f]{24}$/.test(vkey) && byAdmin === 403 && byVote === 200 && reviewByVote === 404 && body.includes(`#vote=${vkey}`) && !body.includes(`#vote=${key}`),
-        "security (0.141.3): votes take their own key; the admin key can't vote and the vote key can't open the review page; the review page's vote link carries the vote key", JSON.stringify([byAdmin, byVote, reviewByVote]));
+      // 0.141.3 (security check, 11/20): /setup closed once set up; public reads kept a minute.
+      // 0.261.0: no voting (the user, 12/6: "remove the voting"): /votes and /vote answer 404, and the review page has no voting link.
+      const W = (u, o) => articlesWorker.fetch(new Request(`https://w.example${u}`, o), env);
+      const gone = [(await W("/votes")).status, (await W(`/vote?k=${key}`, { method: "POST", body: JSON.stringify({ key: "t|1", v: 1 }) })).status];
+      ok(gone.join() === "404,404" && !/#vote=|Vote on the briefing/.test(body), "no voting (0.261.0): the Worker's /votes and /vote are gone, and the review page links to no voting", JSON.stringify(gone));
       const n0 = posts.length, st = JSON.parse(kv.get("state") || "{}");
       const first = (await W("/setup")).status, n1 = posts.length;
       const again = (await W("/setup")).status, n2 = posts.length, withKey = (await W(`/setup?k=${key}`)).status, n3 = posts.length;
       ok((st.base ? first === 404 && n1 === n0 : first === 200 && n1 === n0 + 1) && again === 404 && n2 === n1 && withKey === 200 && n3 === n2 + 1,
         "security (0.141.3): once set up, /setup needs the key (a stranger's visit posts nothing)", JSON.stringify({ hadBase: !!st.base, first, again, withKey, posts: [n0, n1, n2, n3] }));
-      _resetVotesCache(); _resetHeadlinesCache();
+      _resetHeadlinesCache();
       let gets = 0; const counting = { ...env, STATE: { get: async (k, t) => { gets++; return env.STATE.get(k, t); }, put: env.STATE.put } };
-      for (let i = 0; i < 50; i++) await articlesWorker.fetch(new Request("https://w.example/votes"), counting);
-      const gVotes = gets; gets = 0;
       const t0 = Date.now();
       for (let i = 0; i < 50; i++) await handleHeadlines(new Request("https://w.example/headlines"), counting, new URL("https://w.example/headlines"), t0 + i * 100);
       const gHeads = gets; gets = 0;
       await handleHeadlines(new Request("https://w.example/headlines"), counting, new URL("https://w.example/headlines"), t0 + 61e3);
-      ok(gVotes === 1 && gHeads === 2 && gets === 2, "security (0.141.3): 50 reads of /votes and /headlines in a minute cost one KV read each (headlines: 2), and it refreshes after a minute", JSON.stringify([gVotes, gHeads, gets]));
-      _resetVotesCache(); _resetHeadlinesCache();
+      ok(gHeads === 2 && gets === 2, "security (0.141.3): 50 reads of /headlines in a minute cost two KV reads, and it refreshes after a minute", JSON.stringify([gHeads, gets]));
+      _resetHeadlinesCache();
     }
     ok(/seen \d{1,2}:\d\d [AP]M · \+\d+ min/.test(body), "articles: review page shows when each item was seen and how long after publishing", body.match(/seen[^<]{0,40}/)?.[0]);
     await articlesWorker.fetch(new Request(`https://w.example/act?k=${key}&do=mute-writer&v=Bobby%20Marks`), env);
@@ -720,26 +716,6 @@ export async function articlesChecks(ok) {
         "articles (0.131): with the NBA page still linking an old blog, the season blog's fresh posts are read and posted; when nothing has a post for a day, #articles gets one note (not one a run) and one when posts come back; /headlines says which blog is read and how new its last post is",
         JSON.stringify({ r1, r2, r3, r4, live: hl.live }));
     } finally { globalThis.fetch = realFetch; }
-  }
-  // ---------- 0.67: briefing votes ----------
-  {
-    const kv = new Map();
-    const env = { STATE: { get: async (k) => (kv.has(k) ? JSON.parse(kv.get(k)) : null), put: async (k, v) => kv.set(k, v) } };
-    const req = (method, path, body) => new Request(`https://w.example${path}`, { method, body: body ? JSON.stringify(body) : undefined });
-    const call = async (method, path, body) => { const r = req(method, path, body); return handleVotes(r, env, new URL(r.url), "KEY1"); };
-    const denied = await call("POST", "/vote?k=nope", { key: "a", v: 1 });
-    const up = await call("POST", "/vote?k=KEY1", { key: "season|1|ppg", kind: "season", team: "GSW", player: "Stephen Curry", text: "Curry this season…", d: "2026-11-14", v: 1 });
-    await call("POST", "/vote?k=KEY1", { key: "team|x", kind: "team", text: "x", v: -1 });
-    await call("POST", "/vote?k=KEY1", { key: "season|1|ppg", v: -1, kind: "season" });
-    await call("POST", "/vote?k=KEY1", { key: "team|x", v: 0 });
-    const list = await (await call("GET", "/votes")).json();
-    const bad = await call("POST", "/vote?k=KEY1", { key: "z", v: 5 });
-    const other = await call("GET", "/review");
-    ok(denied.status === 403 && up.status === 200 && up.headers.get("Access-Control-Allow-Origin") === "https://campgambino.github.io" && list.votes.length === 1 && list.votes[0].v === -1 && bad.status === 400 && other === null,
-      "votes (0.67): a vote needs the key; the latest vote per line is kept, 0 takes it back; anyone can read; other paths pass through", JSON.stringify(list));
-    await call("POST", "/vote?k=KEY1", { key: "claim:abc", claim: "abc", kind: "matchup", team: "ORL", text: "The Magic have won 9 straight", v: 2 });
-    const list2 = await (await call("GET", "/votes")).json(), u = list2.votes.find((x) => x.key === "claim:abc");
-    ok(u && u.v === 2 && u.claim === "abc", "votes (0.139): \"used it\" (v = 2) is kept with its claim id", JSON.stringify(u));
   }
   // ---------- 0.70: headlines for the briefing's "in the news" boost ----------
   {

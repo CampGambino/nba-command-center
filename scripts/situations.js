@@ -1740,14 +1740,8 @@ try {
       const seen = noAward(fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {});
       const nat = new Set((args.national?.upcoming || []).filter((g) => g.d === watch.today && g.status !== "dropped").map((g) => `${g.away}@${g.home}`));
       // 0.67: the user's 👍/👎 from the Worker (a copy is kept in history/ in case the Worker can't be reached).
-      const { learn, boost } = await import("../src/anticipate/learn.js");
-      const votesFile = path.join(root, "history", "briefing-votes.json");
-      let votes = fs.existsSync(votesFile) ? JSON.parse(fs.readFileSync(votesFile, "utf8")) : [];
-      try {
-        const r = await fetch("https://ncc-articles.dukie0813.workers.dev/votes", { signal: AbortSignal.timeout(15000) });
-        if (r.ok) { votes = (await r.json()).votes || []; fs.writeFileSync(votesFile, JSON.stringify(votes)); }
-      } catch (e) { console.error(`briefing votes not read (using the saved copy): ${e.message}`); }
-      const model = learn(votes, args.prep?.stars || {});
+      // 0.261.0: no votes (the user, 12/6: "remove the voting. I don't use it because I think that you will receive the note and
+      // then fixate on that one stat and apply to all stats when everything is situational"). Nothing was ever cast.
       // 0.70: what the news is about (the articles watcher's last 72 hours of headlines) moves those lines up.
       let buzz = null;
       try {
@@ -1775,7 +1769,7 @@ try {
         console.log(`legends: ${legends.size} names; ${n} of ${cand.all.length} lines are measured against one`);
       } catch (e) { console.error(`legends not marked: ${e.message}`); }
       const ledger = buildLedger(cand.all, { seen: ledgerSeen, today: watch.today });
-      const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, model, buzz, ledger });
+      const b = briefing({ all: cand.all, games: cand.games, stars: args.prep?.stars || {}, nationalGames: nat, seen, today: watch.today, buzz, ledger });
       fs.writeFileSync(seenFile, JSON.stringify(b.seen));
       // 0.208.10 (the user, 12/1: "Yes"): the game cards ranked like the home page. tonight.json was written above with the
       // detectors' own scores (kept if this step fails); its cards are now rebuilt from the same candidates with the briefing's rank.
@@ -1800,12 +1794,11 @@ try {
       fs.writeFileSync(path.join(root, "docs", "data", "ledger-index.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, pk, who }));
       console.log(`ledger: ${cand.all.length} lines -> ${ledger.claims.length} claims (${ledger.claims.filter((c) => c.kinds.length > 1).length} found by two detectors); ${ledger.claims.filter((c) => status(c) === "new").length} new, ${ledger.claims.filter((c) => status(c) === "updated").length} updated`);
       const firstRun = !Object.keys(seen).length; // the first build has nothing to compare with: nothing is "new"
-      const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, learned: l.learned || 0, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [] });
+      const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [] });
       // 0.206.0: a line's table (docs/data/tables.json), found by the words it came with (tonight's copy may carry a tag or
       // a status in front or behind)
       const tbSrc = [...(args.prep?.lines || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
-      const learned = Object.entries(model.weights).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const stream = [
           ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}) })),
@@ -1816,22 +1809,22 @@ try {
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" })),
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
-          ...withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
-            ...(() => { const P = { score: l.score, votes: boost(l, model, args.prep?.stars || {}), who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), offSlate: -0.45 };
+          ...withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
+            ...(() => { const P = { score: l.score, who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), offSlate: -0.45 };
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "find" })),
       ].sort((x, y) => y.rank - x.rank);
-      fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, votes: { n: model.n, up: model.up.size, down: model.down.size, learned }, top: b.top.map(slimL), deep: b.deep.map(slimL),
+      fs.writeFileSync(path.join(root, "docs", "data", "briefing.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, candidates: cand.all.length, top: b.top.map(slimL), deep: b.deep.map(slimL),
         lastNight: (args.prep?.lastNight || []).slice(0, 6).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text })),
-        // 0.81: the finder's league list: a line voted down is gone, and the rest are ordered by surprise plus what the votes taught.
+        // 0.81: the finder's league list, ordered by surprise.
         // 0.208.6 (the user's 12/1 review of the home page): what tonight's lines already say (word for word, or a title line
         // for the same player and stat) is left out of this box too, as it is from the stream
-        finds: withoutTonights(args.prep?.finds || [], b.ranked).filter((l) => !model.down.has(l.key)).map((l) => ({ l, r: l.score + boost(l, model, args.prep?.stars || {}) })).sort((a, b) => b.r - a.r)
+        finds: withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ l, r: l.score })).sort((a, b) => b.r - a.r)
           .slice(0, 8).map(({ l }) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player, text: l.text, game: "" })),
         // 0.147.0: the whole ranked stream for the Spotlight and "Everything else, ranked" (no caps; tonight's lines, last
         // night's lines and the finder's league list in one order).
         stream,
         news: buzz ? Object.entries(buzz.players).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, n]) => ({ name, n, titles: buzz.titles[name] || [] })) : null }));
-      console.log(`briefing: ${cand.all.length} candidates -> top ${b.top.length}, deep cuts ${b.deep.length}; ${model.n} votes, ${Object.keys(model.weights).length} learned weights; ${buzz ? `${Object.keys(buzz.players).length} players and ${Object.keys(buzz.teams).length} teams in the headlines` : "no headlines"}; ${(args.prep?.lastNight || []).length} lines from last night`);
+      console.log(`briefing: ${cand.all.length} candidates -> top ${b.top.length}, deep cuts ${b.deep.length}; ${buzz ? `${Object.keys(buzz.players).length} players and ${Object.keys(buzz.teams).length} teams in the headlines` : "no headlines"}; ${(args.prep?.lastNight || []).length} lines from last night`);
       // 0.208.0: what reaches the ranked list, table by table (the handoff of 12/1: nothing built and left hidden)
       try {
         // 0.255.0: the weekly news scorecard (src/anticipate/scorecard.js), from the morning buzz check's files
@@ -1866,7 +1859,7 @@ fs.copyFileSync(path.join(root, "src", "names.js"), path.join(root, "docs", "lib
 fs.mkdirSync(path.join(root, "docs", "lib", "records"), { recursive: true });
 fs.copyFileSync(path.join(root, "src", "records", "cuphistory.js"), path.join(root, "docs", "lib", "records", "cuphistory.js"));   // 0.258.0: the Cup tab's records by season and round
 fs.mkdirSync(path.join(root, "docs", "lib", "anticipate"), { recursive: true });
-for (const f of ["tonight.js", "briefing.js", "learn.js", "buzz.js", "ledger.js", "weigh.js", "overlaps.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
+for (const f of ["tonight.js", "briefing.js", "buzz.js", "ledger.js", "weigh.js", "overlaps.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
 fs.mkdirSync(path.join(root, "docs", "lib", "site"), { recursive: true });
 for (const f of ["trim.js", "post.js"]) fs.copyFileSync(path.join(root, "src", "site", f), path.join(root, "docs", "lib", "site", f));   // 0.137/0.139: the Watch List's folding rules and post-ready wording
 fs.mkdirSync(path.join(root, "docs", "lib", "espn"), { recursive: true });

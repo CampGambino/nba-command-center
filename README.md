@@ -27,7 +27,7 @@ Personal use. Runs for $0 on free tiers (GitHub Actions and Pages, Cloudflare Wo
 
 **Kalshi** (`kalshi.yml`): hourly at :17, odds from Kalshi's API only, posted to Discord.
 
-**Discord alerts (Cloudflare Worker `ncc-articles`, `cloudflare/`).** Every 5 minutes: new articles (ESPN, The Athletic, Front Office Sports, NBA.com's power rankings and ladders on their publishing days) to #articles. Every minute: lineups (#lineups), the storyline digests and health alerts (#alerts). Deployed by `deploy-articles.yml` after its own checks. Admin pages need the review key, votes need the separate vote key; neither is in the repo.
+**Discord alerts (Cloudflare Worker `ncc-articles`, `cloudflare/`).** Every 5 minutes: new articles (ESPN, The Athletic, Front Office Sports, NBA.com's power rankings and ladders on their publishing days) to #articles. Every minute: lineups (#lineups), the storyline digests and health alerts (#alerts). Deployed by `deploy-articles.yml` after its own checks. Admin pages need the review key, which is not in the repo.
 
 **NBA Live** stays on the PC only and is never published. It loads `docs/bridge/cc-bridge.js` from the site to add the Command Center's cards to its League Alerts. What it and the Worker read from the published files is written down in [`docs/DATA.md`](docs/DATA.md) and checked on every test run.
 
@@ -65,8 +65,8 @@ Both run offline. On GitHub's servers `tests/run.js` runs 804 checks (no notes P
 | GitHub Actions secrets | `CLOUDFLARE_API_TOKEN` | deploying the Worker (Workers + KV, this account only) |
 | | `CLOUDFLARE_ACCOUNT_ID` | the same |
 | | `DISCORD_WEBHOOK_KALSHI` | Kalshi posts |
-| Cloudflare Worker secrets | `DISCORD_WEBHOOK`, `ALERTS_WEBHOOK`, `LINEUPS_WEBHOOK` | #articles, #alerts, #lineups (the review and vote keys are derived from `DISCORD_WEBHOOK`) |
-| Cloudflare KV | `STATE` | the Worker's memory: seen articles, review rules, votes |
+| Cloudflare Worker secrets | `DISCORD_WEBHOOK`, `ALERTS_WEBHOOK`, `LINEUPS_WEBHOOK` | #articles, #alerts, #lineups (the review key is derived from `DISCORD_WEBHOOK`) |
+| Cloudflare KV | `STATE` | the Worker's memory: seen articles, review rules |
 
 ## Folders
 

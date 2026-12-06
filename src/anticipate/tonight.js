@@ -1370,7 +1370,7 @@ const KEEP_KINDS = ["club", "tv", "awards", "title"];   // 0.208.3: a title race
 export function tonightStorylines(args) {
   const maxLines = args.maxLines ?? MAX_LINES;
   const { games, all } = args.candidates || tonightCandidates(args);   // 0.208.10: the build passes the briefing's own candidates
-  // the build passes the briefing's own rank (with each line's age, the votes, the news and the ledger); without it, the
+  // the build passes the briefing's own rank (with each line's age, the news and the ledger); without it, the
   // same formula from what is at hand (who the line is about, rare, the matchup edge)
   const stars = args.prep?.stars || {};
   const starOut = (l) => (l.kind === "injury" && /^(out|doubtful)$/i.test(l.status || "") ? Math.max(0, ...(l.who || []).map((nm) => stars[nm] ?? 0)) : 0);

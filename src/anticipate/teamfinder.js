@@ -22,7 +22,7 @@
  *           that hasn't held an opponent under 100." Kept when at least TEAM.only.others of the other 29 have one.
  *
  * Every finding has the same shape as a player finding (kind "find", a `surprise`, a key of find|test|TEAM|cut) so
- * the page, the votes and the briefing treat them alike. Thresholds are first guesses, like the players'.
+ * the page and the briefing treat them alike. Thresholds are first guesses, like the players'.
  */
 export const TEAM = {
   games: 5,                              // a team needs this many games before any of it is listed

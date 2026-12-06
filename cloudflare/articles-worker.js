@@ -29,7 +29,6 @@
 import { lineupCheck } from "./lineups.js";
 import { digestCheck } from "./digest.js";
 import { buzzCheck } from "./buzz.js";   // 0.186.0: the morning buzz check to #alerts
-import { handleVotes, SITE } from "./votes.js";
 import { handleHeadlines } from "./headlines.js";
 import { healthCheck } from "./health.js";
 import { tfetch, LIMIT_MS } from "./net.js";
@@ -382,10 +381,6 @@ async function derivedKey(env, label) {
 }
 /** The review page's key: every private address. */
 export const adminKey = (env) => derivedKey(env, "ncc-articles");
-/** 0.141.3 (security check, 11/20): a vote-only key for the Watch List's 👍/👎/📋, kept in the browser. It can add
- *  votes and nothing else, so a browser, a shared link or a page script that gets it can't reach the review page,
- *  its rules or the test posts (before, the browser held the admin key itself). */
-export const voteKey = (env) => derivedKey(env, "ncc-votes");
 
 // ---------- one check ----------
 export async function check(env, now = Date.now(), { feeds = FEEDS } = {}) {
@@ -483,7 +478,7 @@ export async function check(env, now = Date.now(), { feeds = FEEDS } = {}) {
 
 // ---------- review page ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-function page(st, log, rules, key, labels, vkey) {
+function page(st, log, rules, key, labels) {
   const a = (doIt, v, label, extra = "") => `<a class="b" href="/act?k=${key}&do=${doIt}&${extra}v=${encodeURIComponent(v)}">${label}</a>`;
   const ago = (t) => (t ? mins(Date.now() - t) + " ago" : "never");
   const teamOk = TEAM_FEEDS.filter((f) => st.ok?.[f.id] && !st.errors?.[f.id]).length, teamBad = TEAM_FEEDS.filter((f) => st.errors?.[f.id]).map((f) => `${f.team}: ${st.errors[f.id].msg}`);
@@ -504,7 +499,6 @@ function page(st, log, rules, key, labels, vkey) {
 tr.skip td{color:#777}.m{color:#888;font-size:12px}.b{display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border:1px solid #ccc;border-radius:6px;text-decoration:none;font-size:12px;white-space:nowrap}.bad{color:#c00}
 input{padding:5px;font-size:14px}</style>
 <h2>NBA Command Center · Articles watcher</h2>
-<p><a class="b" href="${SITE}/nba-command-center/#vote=${vkey}" target=_blank>👍👎 Vote on the briefing</a> <span class=m>opens the Watch List with voting turned on in that browser (bookmark this review page, not the Watch List link)</span></p>
 <ul>${src}</ul><p class=m>Checks on its Cloudflare schedule (every 5 minutes); saves only when something new arrives, or every 30 minutes to show it's alive. Last saved ${ago(st.lastWrite)}${st.lastWrite && Date.now() - st.lastWrite > 40 * 60e3 ? ` <span class=bad>(over 40 minutes: the 2-minute schedule may not be running)</span>` : ""}.</p>
 ${list("Muted writers", rules.muteBylines, "unmute-writer")}${list("Always-allowed writers", rules.allowBylines, "unallow-writer")}${list("Muted phrases", rules.muteWords, "unmute-word")}
 <form action="/act"><input type=hidden name=k value="${key}"><input type=hidden name=do value="mute-word"><input name=v placeholder="mute a phrase in titles"> <button>Mute</button></form>
@@ -572,14 +566,12 @@ export default {
       const ok = await discord(env, { content: `✅ Articles watcher connected. New ESPN and Athletic NBA articles will post here within a few minutes of going up (every Athletic NBA story; from ESPN, recaps, previews, videos, fantasy and betting are skipped).\nYour private review page, to train what gets posted: ${url.origin}/review?k=${key}` });
       return html(ok ? "<p style='font:16px sans-serif'>Done. Check the Discord channel: a test message with your private review link is there.</p>" : "<p>Discord didn't accept the message. Check the DISCORD_WEBHOOK secret.</p>", ok ? 200 : 502);
     }
-    // Briefing votes (0.67): /votes is public; /vote needs the key (checked inside).
-    const voted = await handleVotes(req, env, url, await voteKey(env));
-    if (voted) return voted;
+    // 0.261.0: the briefing's votes (/votes, /vote) are gone (the user, 12/6: "remove the voting"); both now answer 404.
     // Headlines (0.70): the last 72 hours of headlines, public, for the briefing's "in the news" boost.
     const heads = await handleHeadlines(req, env, url);
     if (heads) return heads;
     if (url.searchParams.get("k") !== key) return new Response("Not found", { status: 404 });
-    if (url.pathname === "/review") return html(page(await load(env, "state", {}), await load(env, "log", []), await load(env, "rules", { muteBylines: [], muteWords: [], allowBylines: [] }), key, await load(env, "labels", []), await voteKey(env)));
+    if (url.pathname === "/review") return html(page(await load(env, "state", {}), await load(env, "log", []), await load(env, "rules", { muteBylines: [], muteWords: [], allowBylines: [] }), key, await load(env, "labels", [])));
     if (url.pathname === "/act") return act(env, url, key);
     if (url.pathname === "/check") return Response.json(await check(env));
     // Build check (0.73), private: what it would say right now, without posting (?send=1 runs it for real).
