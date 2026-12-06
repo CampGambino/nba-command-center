@@ -2,7 +2,8 @@
  * NBA Cup career leaderboards kept current: the Cup media guide's all-time leaders (2023-2025 Cups,
  * src/data/nba-cup-<season>.json) plus this season's Cup games, picked out of the box scores by the
  * guide's Group Play schedule (date + teams). Knockout games (quarterfinals Dec. 4-5, semifinals Dec. 8-9)
- * aren't on the schedule yet: a game on those dates between two teams is counted as a Cup game.
+ * aren't on the schedule yet: a game on those dates between two teams is counted as a Cup game, and on those
+ * dates tonight's games are Cup games (0.256.0).
  * The Championship (Dec. 11) is outside the regular season and never in the box-score files.
  *
  *   cupRecords({ cup, teamFiles, tonight, today }) -> { items (kind "cup"), boards, cupGames, tonight: [games] }
@@ -25,13 +26,29 @@ export function cupOnly(teamFiles, cup) {
   return out;
 }
 
+/** Knockout rounds a team can still play counting from a date's round: quarterfinal 3 (QF, SF, Championship), semifinal 2, Championship 1. */
+export function koRoundsFrom(cup, d) {
+  const k = cup?.knockout || {};
+  return (k.quarterfinals || []).includes(d) ? 3 : (k.semifinals || []).includes(d) ? 2 : d && d === k.championship ? 1 : 0;
+}
+
 export function cupRecords({ cup, teamFiles, tonight = [], today = null }) {
   const keys = cupGameKeys(cup);
-  const cupTonight = (tonight || []).filter((g) => keys.has(`${today}|${g.away}|${g.home}`));
+  // 0.256.0: a game on a knockout date is a Cup game (only Cup games are played then). Until now only the Group
+  // Play schedule counted, so the quarterfinals of 12/4-12/5 had no Cup marks and NBA Live checked no Cup lists.
+  const todayKo = koRoundsFrom(cup, today);
+  const cupTonight = (tonight || []).filter((g) => keys.has(`${today}|${g.away}|${g.home}`) || todayKo > 0);
   const files = cupOnly(teamFiles, cup);
-  // Cup games left for each team: its remaining Group Play games (knockout games come later).
+  // Cup games left for each team: its remaining Group Play games, plus the knockout rounds it can still reach
+  // (tonight's knockout teams from tonight's round; a team that won its last knockout game, the rounds after it).
   const left = {};
   for (const g of cup.group || []) if (!today || g.d >= today) for (const t of [g.away, g.home]) left[t] = (left[t] || 0) + 1;
+  if (todayKo) for (const g of cupTonight) for (const t of [g.away, g.home]) left[t] = Math.max(left[t] || 0, todayKo);
+  for (const [tri, f] of Object.entries(files)) {
+    const ko = (f.games || []).filter((g) => koRoundsFrom(cup, g.d) && g.pf != null && g.pa != null && (!today || g.d < today));
+    const last = ko[ko.length - 1];
+    if (last && last.pf > last.pa) left[tri] = Math.max(left[tri] || 0, koRoundsFrom(cup, last.d) - 1);
+  }
   const guide = { alltime: cup.leaders || {}, active: {}, extra: {}, watch: [], targets: [], rounds: [], coaches: {}, franchises: [], teamRecords: {} };
   const r = currentRecords({ guide, teamFiles: files, today, tonight: cupTonight, where: "in NBA Cup history", record: "the NBA Cup record", rounds: false, kind: "cup", horizon: 4 });
   // Only what can still happen in this season's Cup games.

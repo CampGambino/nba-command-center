@@ -2,6 +2,17 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.255.1 (2026-12-05): NBA Cup knockout games count as Cup games
+
+The user, 12/5: **"are nba cup stats being tracked tonight? … Were the semifinals and quarterfinal games not marked? We should be checking career totals and checking against single game records."**
+
+They weren't. src/records/cup.js took tonight's Cup games only from the Group Play schedule, and counted each team's Cup games left from Group Play alone, so after 11/27 every team had 0 left. So on 12/4 and 12/5: no Cup marks in the morning's lines, records.json `cup.tonight` empty, and NBA Live's bridge (which checks the Cup career lists and the Cup's single-game book only for a game in `cup.tonight`) checked nothing. Box scores of knockout games were already counted in Cup totals.
+
+Now a game on a knockout date is a Cup game, and a team still alive has its rounds left (quarterfinal 3, semifinal 2, Championship 1; a team that won its last knockout game, the rounds after it). Tonight: 20 Cup marks within reach (Damian Lillard 1 3-pointer from passing Luka Dončić for the Cup record; Cade Cunningham, Mitchell Robinson).
+
+Tested: 1,597 checks pass; the real team files give 20 marks on 12/5, 22 on 12/4, 9 on 12/7 (the semifinal teams).
+Unproven: the Championship's box score isn't in our files (it's outside the regular season), so after 12/11 the Cup totals lack that game.
+
 ## 0.255.0 (2026-12-05): coverage map fixed, why a hot or cold line is happening, finds uncapped, shared name and rank helpers, weekly news scorecard
 
 The user, 12/5: **"Start with 1, 3, 4, 5, and 6."**

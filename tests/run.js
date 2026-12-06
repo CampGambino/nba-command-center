@@ -1571,6 +1571,17 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   ok(okcSt.overall[0] === cup.standings.OKC.overall[0] + 1 && okcSt.road[0] === cup.standings.OKC.road[0] + 1 && okcSt.season.join() === "1,0" && cup.standings.MIL.overall.join() === "14,3",
     "NBA Cup: all-time standings (Bucks 14-3) plus this season's Cup results, home and road", JSON.stringify(okcSt));
   ok(c.boards.pts[0].now === 532 && c.tonight.length === 1 && !c.items.some((i) => i.stat === "gp"), "NBA Cup: his Cup total = the guide's + this season's Cup games; tonight's Cup game; no games-played passes", JSON.stringify(c.boards.pts[0]));
+  // 0.256.0 (the user, 12/5: "Were the semifinals and quarterfinal games not marked?"): tonight's games on a knockout date are Cup
+  // games, and a team still alive keeps its knockout rounds (until now, after Group Play every team had 0 Cup games left).
+  {
+    const { koRoundsFrom } = await import("../src/records/cup.js");
+    const ko = cupRecords({ cup, teamFiles: files, tonight: [{ away: "BOS", home: "DET" }, { away: "MEM", home: "POR" }], today: "2026-12-05" });
+    const won = { OKC: { ...files.OKC, games: [...files.OKC.games, { d: "2026-12-04", opp: "DAL", home: false, pf: 110, pa: 100, pl: { 9: L({ min: 34, pts: 30 }) } }] } };
+    const after = cupRecords({ cup, teamFiles: won, tonight: [], today: "2026-12-07" });
+    ok(koRoundsFrom(cup, "2026-12-04") === 3 && koRoundsFrom(cup, "2026-12-09") === 2 && koRoundsFrom(cup, "2026-12-11") === 1 && koRoundsFrom(cup, "2026-11-27") === 0
+      && ko.tonight.length === 2 && cupOnly(won, cup).OKC.games.length === 2 && after.boards.pts.find((r) => r.name === "Shai Gilgeous-Alexander").now === 562,
+      "NBA Cup knockout: tonight's quarterfinals are Cup games; rounds left 3/2/1; a knockout game counts in his Cup total", JSON.stringify(ko.tonight));
+  }
   // 0.230.1 (the user, 12/3: "make sure to add portis' nba cup stats"): the Cup guide prints "Bobby Portis Jr.", the box
   // scores "Bobby Portis", so this season's Cup games were never added to his 17.
   {
