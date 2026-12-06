@@ -46,7 +46,7 @@ export function blocks(doc) {
         .replace(/\s+/g, " ");
       // 0.176.0: Indiana's bullets are "‣", which was not in the list, so this season's bullet and last season's recap
       // under it were one block ("…against the Hawks, 11/2. ‣ Averaged career highs with 9.1 points… over 49 games.")
-      for (const bullet of cleanSidebar(text).split(/\s*[•▪●‣⁃◦▸►■□◆❖➢➤\u0001]\s*/)) {
+      for (const bullet of cleanSidebar(dropPronunciations(text)).split(/\s*[•▪●‣⁃◦▸►■□◆❖➢➤\u0001]\s*/)) {
         // A bullet is a full note even without a final stop ("Has started 97 consecutive regular season games").
         let t = bullet.trim();
         if (t.length >= 40 && /[\p{L}\d%)]$/u.test(t) && !/\b(?:to|the|a|an|of|and|at|in|with|as|by|for|or|his|their|from|on|was|were|who|that|is|are|which)$/i.test(t)) t += ".";
@@ -99,7 +99,19 @@ export function wordCounts(texts) {
    GP 12 PPG 20.9 RPG 6.1 APG 3.6 season; back to…". The sidebar's rows start with GP, GS or MPG and run on in
    label-value pairs; they are taken out, with the box's header ("20th season (2nd w/HOU) Notes/Trends [2026-27
    Video Highlights] 2026-27 Season Stats"), so the sentences read whole. */
+/* 0.262.0: a pronunciation guide read into the sentence after it (Phoenix, 12/6: "Jamaree Bouyea (juh-MAR-ee boo-yay); Oso
+   Ighodaro (ig-uh-DAR-oh); … Drew Timme (TIM-ee) QUICKLY The Suns just snapped a four-game skid…", kept as one line and
+   listed 6th). Two or more names in a row, each followed by its sounds in brackets (letters with a hyphen, no injury or
+   status words), are taken out, with a one-word capital heading left between the guide and the sentence; the note before
+   the guide and the one after it are kept apart. */
+const PRON_SOUNDS = "\\((?=[^)]*[A-Za-z]-[A-Za-z])[A-Za-z' -]{2,40}\\)";
+const PRON_ITEM = `\\p{Lu}[\\p{L}'’.-]+(?: \\p{Lu}[\\p{L}'’.-]+){0,3} ${PRON_SOUNDS}`;
+const PRON_GUIDE = new RegExp(`(?:${PRON_ITEM}\\s*[;,]?\\s*){2,}(?:\\p{Lu}{4,}\\s+(?=\\p{Lu}\\p{Ll}))?`, "gu");
+const NOT_SOUNDS = /\((?:[^)]*\b)?(?:left|right|knee|ankle|foot|hip|back|wrist|hand|illness|soreness|surgery|sprain|strain|injury|rest|management|return|conditioning|two-way|g-league|out|doubtful|questionable|probable)\b[^)]*\)/i;
 const SIDEBAR_ROW = /\b(?:GP|GS|MPG)\s+\d[\d.]*(?:\s+(?:PPG|RPG|APG|SPG|BPG|TPG|FG%|3PT%|FT%|MPG|GS|GP)\s+\.?\d[\d.]*)+(?:\s+bla\b)?/g;
+/** The text with each pronunciation guide replaced by a break (\u0001, read as a bullet), so the words before the guide
+ *  and the sentence after it stay two notes ("…INJURY REPORT Mark Williams (Left Shoulder Surgery) is" | "The Suns just…"). */
+export function dropPronunciations(text) { return text.replace(PRON_GUIDE, (m) => (NOT_SOUNDS.test(m) ? m : " \u0001 ")); }
 export function cleanSidebar(text) {
   return text
     .replace(SIDEBAR_ROW, " ")

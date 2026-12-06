@@ -3516,15 +3516,28 @@ await bridgeChecks(ok, root);
   const left = F.stayInClub([{ stat: "pts", min: 30 }, { stat: "reb", min: 10 }], box, "11");
   ok(left && !left.ok && F.hookFor({ text: "x", facts: F.describe("One of two players averaging 30+ points and 10+ rebounds per game this season.", {}) }, { stay: left }).stale,
     "notes, a club he has since left (the box scores say 25.2, not 30+): marked no longer true, and the storylines skip it");
-  const { train, auc, PRIOR } = await import("../tools/train-fact-model.js");
-  const labels = [{ text: "Leads all NBA third-years with 18.5 points per game this season.", label: 1 }, { text: "Was selected to the 2026 Castrol Rising Stars roster as part of NBA All-Star Weekend.", label: 0 },
-    { text: "Has appeared in 176 consecutive games, the third-longest active streak in the NBA.", label: 1 }, { text: "He ranks seventh among all rookies in Wizards history over eight career games.", label: 0 }];
-  const m = train(labels, { steps: 800 });
-  ok(auc(labels, labels.map((l) => F.score(F.features(l.text, {}), m))) === 1 && F.score(F.features(labels[1].text, {}), PRIOR) < 0.5,
-    "notes, the learned scorer: picks rank above the rest; a roster note (All-Star Weekend selection) scores low on the prior");
+  {
+    // 0.262.0: a pronunciation guide read into the sentence after it is taken out; brackets that aren't sounds stay.
+    const { dropPronunciations } = await import("../src/notes/narrative.js"), cs = (t) => dropPronunciations(t).split("\u0001").map((x) => x.trim()).filter(Boolean).join(" | ");
+    const guide = cs("SUNS INJURY REPORT Mark Williams (Left Shoulder Surgery) is Jamaree Bouyea (juh-MAR-ee boo-yay); Oso Ighodaro (ig-uh-DAR-oh); Khaman Maluach (kah-mahn mahl-oo-ahch); Koa Peat (Koh-uh PEET); Duop Reath (DOO-op REETH); Drew Timme (TIM-ee) QUICKLY The Suns just snapped a four-game skid and improved to 9-6 over their past 15 games.");
+    const keep = ["Jalen Williams (right wrist surgery); Chet Holmgren (non-COVID illness) are out. The Thunder are 5-1 without both.", "Nikola Jokić (YO-kitch) and Jamal Murray have combined for 60+ points in 4 straight games.",
+      "Luka Dončić (36.3) and Austin Reaves (23.8) are averaging 60.1 combined points per game through Dec. 4.", "Keyonte George (two-way) and Walker Kessler (G-League) were recalled."];
+    ok(guide === "SUNS INJURY REPORT Mark Williams (Left Shoulder Surgery) is | The Suns just snapped a four-game skid and improved to 9-6 over their past 15 games." && keep.every((t) => cs(t) === t),
+      "notes (0.262.0): a pronunciation guide glued to the front of a sentence (Phoenix, 12/6) is taken out with the one-word heading after it, and the words before it stay a separate note; an injury list, a lone pronunciation, numbers in brackets and roster notes are left alone", JSON.stringify([guide, keep.filter((t) => cs(t) !== t)]));
+  }
+  // 0.262.0: the scorer's weights are set by hand; nothing is fitted to the user's picks (the user, 12/6: "2 is fine", after
+  // "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
+  const tool = await import("../tools/notes-scorer-weights.js"), { auc, WEIGHTS } = tool;
   const fm = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "fact-model.json"), "utf8"));
-  ok(fm.labels >= 30 && fm.picks >= 22 && typeof fm.priorAuc === "number" && (fm.learned ? Object.values(fm.heldOutAuc).some((a) => a > fm.priorAuc) : fm.weights.club === PRIOR.weights.club),
-    "notes, fact-model.json: trained on the user's picks; learned weights only when they beat the prior on held-out lines", JSON.stringify({ labels: fm.labels, learned: fm.learned, priorAuc: fm.priorAuc, heldOutAuc: fm.heldOutAuc }));
+  const marked = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "fact-labels.json"), "utf8")).labels;
+  const above = auc(marked, marked.map((l) => F.score(F.features(l.text, l.meta || {}), fm)));
+  ok(!("train" in tool) && fm.learned === false && fm.handSet === true && fm.bias === WEIGHTS.bias && JSON.stringify(fm.weights) === JSON.stringify(WEIGHTS.weights)
+    && !/\btrain\(|heldOut|sigma/.test(fs.readFileSync(path.join(root, "tools", "notes-scorer-weights.js"), "utf8").replace(/\/\*\*[\s\S]*?\*\//, "")),
+    "notes scorer (0.262.0): the weights in use are the hand-set ones, exactly; no fitting step exists", JSON.stringify({ learned: fm.learned, bias: fm.bias }));
+  ok(F.score(F.features("Was selected to the 2026 Castrol Rising Stars roster as part of NBA All-Star Weekend.", {}), fm) < 0.5
+    && F.score(F.features("Leads all NBA third-years with 18.5 points per game this season.", {}), fm) > F.score(F.features("He ranks seventh among all rookies in Wizards history over eight career games.", {}), fm)
+    && fm.weights.opener < 0 && fm.weights.pastPass < 0 && fm.weights.oneOff < 0 && fm.weights.longSpan > 0 && fm.weights.bio < 0 && marked.length === 66 && above >= 0.7 && fm.check.picksAboveTheRest === above,
+    "notes scorer: a roster note scores low and a league lead above a deep franchise rank; the rules the user stated on 11/13 hold (openers, old passes and one-offs down; 10+ years of rarity up); the lines the user sent on 11/13 score above the ones they called obsolete 7 times in 10 or more (a check, not training)", JSON.stringify({ above }));
 }
 
 // ---------- Trimming the notes (0.49, the user's review of the 11/13 slate) ----------

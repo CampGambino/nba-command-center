@@ -1,5 +1,5 @@
 {
- "note": "Lines from teams' notes the user picked as interesting (label 1) or that were read from the same notes and not picked (label 0, weight 0.25), plus the user's verdicts on a slate (label 0 weight 1 = 'not needed'; label 1 = 'interesting'; weight 0.5 = 'comfortable including'). tools/train-fact-model.js learns src/data/fact-model.json from these. Venue and layout problems are rules (trimReason), not labels.",
+ "note": "Lines from teams' notes the user marked on 11/13: sent as interesting (label 1), read from the same notes and not sent (label 0, weight 0.25), or judged on a slate (label 0 weight 1 = 'not needed'; label 1 = 'interesting'; weight 0.5 = 'comfortable including'). Since 0.262.0 nothing learns from these: they are a check on the hand-set weights (tools/notes-scorer-weights.js, tests/run.js). Venue and layout problems are rules (trimReason), not labels.",
  "labels": [
   {
    "date": "2026-11-12",

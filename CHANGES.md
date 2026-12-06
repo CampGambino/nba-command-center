@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.262.0 (2026-12-06): the notes scorer goes back to hand-set weights
+
+- **What:** the scorer that rates lines from the teams' notes no longer uses weights fitted to the 66 lines the user marked on 11/13; it uses the hand-set weights alone, and the fitting step is deleted (`tools/train-fact-model.js` is now `tools/notes-scorer-weights.js`). The marked lines stay as a check, not as training. Also: a pronunciation guide read into the sentence after it (Phoenix, 12/6, listed 6th for the Suns) is taken out, for every team.
+- **Why:** the user, 12/6: "2 is fine" (the hand-set weights), after "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational".
+- **Test:** 1,598 checks pass. Tonight's notes built both ways: the same 174 lines apart from the Suns line; the six shown change for 9 of 14 teams (13 lines); notes lines sit about 43 places lower on the home page's ranked list (11 in the first 50, from 16), because the fitted weights had lifted nearly every notes line. The pronunciation rule matched only guides across the 60 notes PDFs on hand.
+- **Unproven:** whether the hand-set order is better; it is only no longer learned. Both versions weigh the wording of a line, not how rare or how alive the fact is (open with the user).
+
 ## 0.261.0 (2026-12-06): the briefing's voting is removed
 
 - **What:** the 👍 / 👎 buttons, the vote key and the "Learning from N votes" note are off the home page; the 📋 button stays and only copies. The learning step (`src/anticipate/learn.js`), the votes part of a line's rank, the Worker's `/votes` and `/vote` (`cloudflare/votes.js`) and the review page's voting link are deleted. The build no longer asks the Worker for votes.

@@ -7,7 +7,7 @@
  *   why         one line on why it matters tonight
  *   rank / of   "third-longest" -> rank 3; "one of five players" -> of 5; "the only team" -> of 1
  *   thresholds  "averaging 25+ points, 10+ rebounds, 1+ steal and 1+ block per game" -> [{ stat: "pts", min: 25 }, ...]
- *   features    the signals the scorer weighs (src/data/fact-model.json, learned from the user's picks)
+ *   features    the signals the scorer weighs (src/data/fact-model.json: weights set by hand, tools/notes-scorer-weights.js)
  *
  * And readTables: the ranked tables printed beside the prose on infographic pages ("TOTAL ASSISTS LEADERS NBA,
  * SINCE 2018-19 SEASON RANK PLAYER ASSISTS 1 NIKOLA JOKIĆ 5,164 2 TRAE YOUNG 4,968 …"), so a line can say who is
@@ -135,7 +135,8 @@ export function features(text, meta = {}) {
 
 export const FEATURES = Object.keys(features("x"));
 
-/** The scorer: a logistic model over the features; weights learned from the user's picks (tools/train-fact-model.js). */
+/** The scorer: each signal's weight added up and squeezed to 0-1. The weights are set by hand (tools/notes-scorer-weights.js);
+ *  nothing is fitted to picks or votes (0.262.0). */
 export function score(f, model) {
   const w = model?.weights || {};
   let z = model?.bias ?? 0;
@@ -510,7 +511,7 @@ export function hookFor(line, { race = null, stay = null } = {}) {
 
 /**
  * A team's lines, read together: duplicates removed, each with type, tag, why, the table printed beside it,
- * the "stay in the club" check, a hook for tonight and the learned score (src/data/fact-model.json).
+ * the "stay in the club" check, a hook for tonight and the scorer's rating (src/data/fact-model.json).
  */
 const ordinalWord = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "10th", "11th", "12th"][n] || `${n}th`;
 const NUMW = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };

@@ -260,7 +260,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         // 0.182.0: a countdown in the notes of an earlier game, against what he has done in that game and since
         if (e.notes.status === "stale" && e.notes.gameDate && e.notes.gameDate < today) staleReach(l, e.notes.gameDate, box);
         const named = l.player && !l.guessed;
-        // The learned scorer (src/data/fact-model.json) weighs in: 0.5 is neutral; a live hook (a race, a club to stay in) adds.
+        // The notes scorer (src/data/fact-model.json, hand-set weights since 0.262.0) weighs in: 0.5 is neutral; a live hook (a race, a club to stay in) adds.
         const stale = l.hook?.stale;
         // 0.157.0 (the user, 11/25: "a balance in time … and how important it is"): a dated happening that is over loses
         // rank as it ages through its shelf life (src/notes/facts.js SHELF), and its "new today" lift with it.
