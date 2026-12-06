@@ -287,8 +287,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 1,
-   "markets": 5
+   "events": 2,
+   "markets": 8
   },
   "KXNBAPLAYIN": {
    "title": "Which Team Will Make the Play-In Tournament",
@@ -477,8 +477,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 1,
-   "markets": 4
+   "events": 2,
+   "markets": 8
   },
   "KXNBAMVP": {
    "title": "NBA MVP",
@@ -518,7 +518,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 7,
-   "markets": 131
+   "markets": 133
   },
   "KXNBAMVPCHAMP": {
    "title": "MVP to Win the NBA Finals",
@@ -672,29 +672,29 @@
   }
  },
  "favorites": {
-  "KXNBACUPMVP-27": "Victor Wembanyama 46%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 45%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBANORTHWEST-26": "Minnesota 52%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBAEAST-27": "Boston 20%",
   "KXNBADPOY-27": "Victor Wembanyama 80%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAATLANTIC-26": "Boston 41%",
+  "KXNBAEAST1SEED-26": "Philadelphia 28%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBAEAST1SEED-26": "Philadelphia 28%",
+  "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAROY-27": "Darius Acuff Jr. 37%",
-  "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBA-27": "San Antonio 25%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
+  "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBACUP-26": "San Antonio 55%",
   "KXNBAMVP-27": "Victor Wembanyama 63%",
   "KXNBACOY-27": "Chris Finch 21%",
   "KXNBAWEST-27": "San Antonio 37%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
-  "KXNBAWEST1SEED-26": "San Antonio 51%",
+  "KXNBAWEST1SEED-26": "San Antonio 52%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBASIXTH-27": "Jrue Holiday 40%",
