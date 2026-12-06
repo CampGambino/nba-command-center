@@ -73,10 +73,10 @@ export const COVERAGE = [
   { page: "records", id: "titles", title: "Stat title races, in history", feeds: ["title"], when: "until March 1 only on a night two races' leaders (or a leader and his runner-up) meet; then every leader on his nights (0.208.2, the user's call)" },
   { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark", "pmark"], when: "the morning after a quarter or half among the season's 3 best" },   // 0.208.19: a player's too (pmark)
   { page: "records", id: "leadt", title: "Leads lost and comebacks (15+)", feeds: ["led10", "late15", "blown10", "back10"] },
-  { page: "records", id: "cupp", title: "NBA Cup records by season and round: players, single game", feeds: [], why: "a reference table; the bridge checks the Cup's single-game book live" },
-  { page: "records", id: "cupt", title: "NBA Cup records by season and round: teams, single game", feeds: [], why: "a reference table" },
-  { page: "records", id: "cuptot", title: "NBA Cup totals by season and round", feeds: [], why: "the career totals' marks within reach are Cup lines (kind cup)" },
-  { page: "records", id: "cupst", title: "NBA Cup all-time standings", feeds: ["cup"], when: "on Cup nights" },
+  { page: "records", id: "cupp", title: "NBA Cup single-game records by round: players", feeds: [], why: "a reference table; the bridge checks the Cup's single-game book live" },
+  { page: "records", id: "cupt", title: "NBA Cup single-game records by round: teams", feeds: [], why: "a reference table" },
+  { page: "records", id: "cuptot", title: "NBA Cup totals, all-time", feeds: [], why: "the career totals' marks within reach are Cup lines (kind cup)" },
+  { page: "records", id: "cupst", title: "NBA Cup standings, all-time or by season", feeds: ["cup"], when: "on Cup nights" },
   // 0.255.0: the Cup lines are keyed cupform (0.250.0), not cup (the Cup records' chases): today's two showed as 0
   { page: "records", id: "cvtab", title: "Cup games vs the rest of the season: players", feeds: ["cupform"], when: "on Cup nights" },
   { page: "records", id: "cvteams", title: "Cup games vs the rest of the season: teams", feeds: ["cupform"], when: "on Cup nights" },

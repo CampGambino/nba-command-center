@@ -249,20 +249,20 @@
   <div class="key" id="pbpkey">From every game's play-by-play (the Game Flow files), through last night. Stat corrections: recent games are re-read for three days, so a total can still move. NBA Live's bridge uses the same lists for its in-game cards. Full breakdowns: <a href="gameflow.html?view=streaks">Leads &amp; comebacks</a>.</div>
   </section>
   <section data-tab="cup">
-  <h2 id="cuprec">NBA Cup records, by season and round</h2>
-  <div class="controls"><select id="cupyr"><option value="">Every Cup</option></select>
-    <select id="cupround"><option value="group">Group play</option><option value="all">Every Cup game, all rounds together</option><option value="ko">Knockout rounds (quarterfinals and semifinals)</option><option value="qf">Quarterfinals</option><option value="sf">Semifinals</option><option value="final">Championship</option></select></div>
-  <div class="key" id="cuprkey"></div>
-  <h3>Players: single game</h3>
-  <div class="scroll"><table id="cupp"></table></div>
-  <h3>Teams: single game</h3>
-  <div class="scroll"><table id="cupt"></table></div>
-  <h2 id="cuptotals">NBA Cup totals</h2>
-  <div class="controls"><select id="cuptst"><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="stl">Steals</option><option value="blk">Blocks</option><option value="fg3m">3-pointers made</option><option value="fgm">Field goals made</option><option value="ftm">Free throws made</option><option value="oreb">Offensive rebounds</option><option value="gp">Games played</option></select> <span class="small">Season and round: the choices above.</span></div>
-  <div class="scroll"><table id="cuptot"></table></div>
-  <h2>NBA Cup all-time standings</h2>
+  <h2 id="cupstand">NBA Cup standings</h2>
+  <div class="controls"><select id="cupsty"><option value="">All-time</option></select></div>
   <div class="scroll"><table id="cupst"></table></div>
   <div class="key" id="cupkey"></div>
+  <h2 id="cupplayers">NBA Cup single-game records: players</h2>
+  <div class="controls"><select id="cupprnd"><option value="group">Group play</option><option value="ko">Knockout rounds (quarterfinals and semifinals)</option><option value="final">Championship</option><option value="all">Every Cup game</option></select></div>
+  <div class="scroll"><table id="cupp"></table></div>
+  <h2 id="cupteams">NBA Cup single-game records: teams</h2>
+  <div class="controls"><select id="cuptrnd"><option value="group">Group play</option><option value="ko">Knockout rounds (quarterfinals and semifinals)</option><option value="final">Championship</option><option value="all">Every Cup game</option></select></div>
+  <div class="scroll"><table id="cupt"></table></div>
+  <div class="key" id="cuprkey"></div>
+  <h2 id="cuptotals">NBA Cup totals, all-time</h2>
+  <div class="controls"><select id="cuptst"><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="stl">Steals</option><option value="blk">Blocks</option><option value="fg3m">3-pointers made</option><option value="fgm">Field goals made</option><option value="ftm">Free throws made</option><option value="oreb">Offensive rebounds</option><option value="gp">Games played</option></select></div>
+  <div class="scroll"><table id="cuptot"></table></div>
   <h2>Cup games vs the rest of the season</h2>
   <div class="controls"><select id="cvstat"><option value="pts">points</option><option value="reb">rebounds</option><option value="ast">assists</option><option value="fg3m">3-pointers</option><option value="min">minutes</option></select>
     <select id="cvz"><option value="2b">|z| 2+, either way</option><option value="2up">z +2, better in the Cup</option><option value="2dn">z −2, worse in the Cup</option><option value="1b">|z| 1+, either way</option><option value="0b">every qualified player</option></select></div>
@@ -514,12 +514,7 @@ Promise.all([fetch("data/records.json", { cache: "no-store" }).then((r) => r.jso
   $("titles").innerHTML = (d.titles || []).length ? `<tr><th>Title</th><th>Leaders now</th><th class="num">Per game</th><th class="num">GP</th><th>What it would mean</th></tr>` +
     d.titles.map((t) => t.rows.map((r, i) => `<tr>${i === 0 ? `<td rowspan=${t.rows.length}><b>${esc(t.label[0].toUpperCase() + t.label.slice(1))}</b></td>` : ""}<td>${i === 0 ? "<b>" : ""}${esc(r.name)}${i === 0 ? "</b>" : ""} <span class="team">${esc(r.team)}</span>${aw(r.name)}</td><td class="num">${r.perGame.toFixed(1)}</td><td class="num">${r.gp}</td><td class="small">${esc(r.note)}</td></tr>`).join("")).join("")
     : `<tr><td class="empty">No title races yet.</td></tr>`;
-  const st = d.cup?.standings || [], wl = (x) => `${x[0]}-${x[1]}`, pct = (x) => (x[0] + x[1] ? (x[0] / (x[0] + x[1])).toFixed(3).replace(/^0/, "") : "–");
-  const nextCup = d.cup?.schedule || [];
-  $("cupst").innerHTML = st.length ? `<tr><th>Team</th><th class="num">All-time</th><th class="num">Pct</th><th class="num">Home</th><th class="num">Road</th><th class="num">This season</th><th>Next Cup game</th></tr>` +
-    st.map((r) => { const g = nextCup.find((x) => x.away === r.team || x.home === r.team);
-      return `<tr><td><b>${r.team}</b></td><td class="num">${wl(r.overall)}</td><td class="num">${pct(r.overall)}</td><td class="num">${wl(r.home)}</td><td class="num">${wl(r.road)}</td><td class="num">${wl(r.season)}</td><td class="small">${g ? `${md(g.d)} ${g.away === r.team ? `at ${g.home}` : `vs ${g.away}`} (${esc(g.group)})` : r.cupGamesLeft ? "" : "group play done"}</td></tr>`; }).join("")
-    : `<tr><td class="empty">No Cup standings.</td></tr>`;
+  // 0.259.0: the Cup standings are drawn with the Cup's game-by-game history below (cupStandings)
   // Cup vs season (GameFlow's NBA Cup vs season, 0.57): records.json cup.vsSeason from src/records/cupform.js
   const renderCupVs = () => {
     const V = d.cup?.vsSeason; if (!V) { $("cvkey").textContent = "Comes with the next build."; return; }
@@ -535,7 +530,6 @@ Promise.all([fetch("data/records.json", { cache: "no-store" }).then((r) => r.jso
   };
   ["cvstat", "cvz"].forEach((id) => $(id).addEventListener("input", renderCupVs));
   renderCupVs();
-  $("cupkey").textContent = "All-time: the Cup media guide's 2023-2025 records (knockout rounds and Championship games included) plus this season's Cup games. Neutral-site games count in all-time only.";
   ["book", "scope", "side", "rq"].forEach((id) => $(id).addEventListener("input", renderBook));
   fetch("ref/nba-postseason-careers.json").then((r) => r.json()).then((ps) => {
     PS = ps;
@@ -581,26 +575,38 @@ Promise.all([fetch("data/cuphistory.json", { cache: "no-store" }).then((r) => r.
   const RW = { group: "group play", qf: "quarterfinal", sf: "semifinal", final: "Championship" };
   const SW = { pts: "Points", reb: "Rebounds", ast: "Assists", stl: "Steals", blk: "Blocks", fg3m: "3-pointers made", fgm: "Field goals made", ftm: "Free throws made", oreb: "Offensive rebounds" };
   const TW = { pts: "Most points", fewest: "Fewest points", margin: "Largest margin of victory", fg3m: "Most 3-pointers made", reb: "Most rebounds", ast: "Most assists", stl: "Most steals", blk: "Most blocks" };
-  const dmy = (d) => `${md(d)}/${d.slice(2, 4)}`;
-  $("cupyr").innerHTML += [...H.seasons].sort((a, b) => b - a).map((y) => `<option value="${y}">${y} Cup${y === 2023 ? " (In-Season Tournament)" : ""}</option>`).join("");
-  const draw = () => {
-    const season = $("cupyr").value ? +$("cupyr").value : null, rounds = $("cupround").value;
-    const R = M.cupRecordsBy(H, { season, rounds, top: 4 });
-    $("cuprkey").innerHTML = `${R.games} Cup games${season ? ` in the ${season} Cup` : `, ${H.seasons[0]} to ${H.seasons[H.seasons.length - 1]}`}. Each round is its own book: group play, the knockout rounds and the Championship are not set against each other (pick one). The Championship counts for no NBA record (it is outside the regular season); it is kept here. From every game's box score (ESPN); this season's through ${md(H.today)}.`;
-    const who = (x) => `<b>${esc(x.name)}</b> <span class="team">${esc(x.team)}</span> vs ${esc(x.opp)}, ${dmy(x.d)}${rounds === "all" || rounds === "ko" ? ` <span class="small">(${RW[x.round]})</span>` : ""}`;
-    const tm = (x) => `<b>${esc(x.team)}</b> vs ${esc(x.opp)}, ${esc(x.score)}, ${dmy(x.d)}${rounds === "all" || rounds === "ko" ? ` <span class="small">(${RW[x.round]})</span>` : ""}`;
-    const row = (label, L, f) => { if (!L.length) return ""; const v = L[0].value, top = L.filter((x) => x.value === v), next = L.filter((x) => x.value !== v).slice(0, 3);
-      return `<tr><td>${label}</td><td class="num"><b>${v}</b></td><td>${top.map(f).join("<br>")}</td><td class="small">${next.map((x) => `${x.value} ${f(x)}`).join("<br>")}</td></tr>`; };
-    $("cupp").innerHTML = `<tr><th>Stat</th><th class="num">Record</th><th>Held by</th><th>Next</th></tr>` + (Object.entries(SW).map(([k, w]) => row(w, R.players[k], who)).join("") || `<tr><td class="empty" colspan=4>No games.</td></tr>`);
-    $("cupt").innerHTML = `<tr><th>Record</th><th class="num">Mark</th><th>Held by</th><th>Next</th></tr>` + (Object.entries(TW).map(([k, w]) => row(w, R.teams[k], tm)).join("") || `<tr><td class="empty" colspan=4>No games.</td></tr>`);
-    const st = $("cuptst").value, T = R.totals.filter((x) => x[st] > 0).sort((a, b) => b[st] - a[st] || a.gp - b.gp).slice(0, 40);
+  const dmy = (d) => `${md(d)}/${d.slice(2, 4)}`, wl = (x) => (x[0] + x[1] ? `${x[0]}-${x[1]}` : ""), pct = (x) => (x[0] + x[1] ? (x[0] / (x[0] + x[1])).toFixed(3).replace(/^0/, "") : "–");
+  const latest = Math.max(...H.seasons);
+  // 0.259.0 (the user, 12/6: "I want the original table with all-time team standings, and I want a filter for the table to view by
+  // year. also, within the all-time table, there should be extra columns for record in the QF, SF, and Final (same for each
+  // season) … remove the next cup game column")
+  $("cupsty").innerHTML += [...H.seasons].sort((a, b) => b - a).map((y) => `<option value="${y}">${y}${y === 2023 ? " (In-Season Tournament)" : ""}</option>`).join("");
+  const drawStand = () => {
+    const y = $("cupsty").value ? +$("cupsty").value : null, S = M.cupStandings(H, y), now = y == null ? Object.fromEntries(M.cupStandings(H, latest).map((t) => [t.team, t])) : null;
+    $("cupst").innerHTML = `<tr><th>Team</th><th class="num">${y == null ? "All-time" : "Record"}</th><th class="num">Pct</th><th class="num">Home</th><th class="num">Road</th><th class="num" title="Las Vegas semifinals and Championships of 2024 and 2025">Neutral</th><th class="num">Quarterfinals</th><th class="num">Semifinals</th><th class="num">Championship</th>${y == null ? `<th class="num">${latest}</th>` : ""}</tr>` +
+      S.map((r) => `<tr><td><b>${r.team}</b></td><td class="num">${wl(r.overall)}</td><td class="num">${pct(r.overall)}</td><td class="num">${wl(r.home)}</td><td class="num">${wl(r.road)}</td><td class="num">${wl(r.neutral)}</td><td class="num">${wl(r.qf)}</td><td class="num">${wl(r.sf)}</td><td class="num">${wl(r.final)}</td>${y == null ? `<td class="num">${now[r.team] ? wl(now[r.team].overall) : ""}</td>` : ""}</tr>`).join("");
+    $("cupkey").textContent = `Every Cup game: group play, the knockout rounds and the Championship (${y == null ? `${H.seasons[0]} to ${latest}` : `the ${y} Cup`}). All-time matches the Cup media guide's standings through 2025 for all 30 teams; this season's games are added as they finish (through ${md(H.today)}). Neutral: the Las Vegas semifinals and Championships of 2024 and 2025, which the guide counts as neither home nor road (2023's count for the home and road teams).`;
+  };
+  const who = (show) => (x) => `<b>${esc(x.name)}</b> <span class="team">${esc(x.team)}</span> vs ${esc(x.opp)}, ${dmy(x.d)}${show ? ` <span class="small">(${RW[x.round]})</span>` : ""}`;
+  const tm = (show) => (x) => `<b>${esc(x.team)}</b> vs ${esc(x.opp)}, ${esc(x.score)}, ${dmy(x.d)}${show ? ` <span class="small">(${RW[x.round]})</span>` : ""}`;
+  const row = (label, L, f) => { if (!L.length) return ""; const v = L[0].value, top = L.filter((x) => x.value === v), next = L.filter((x) => x.value !== v).slice(0, 3);
+    return `<tr><td>${label}</td><td class="num"><b>${v}</b></td><td>${top.map(f).join("<br>")}</td><td class="small">${next.map((x) => `${x.value} ${f(x)}`).join("<br>")}</td></tr>`; };
+  // 0.259.0: single-game records by round only, every season together (the user: "I don't need the filter on player single-game cup
+  // record for each season. give me the round filter for the single-game team records")
+  const drawPlayers = () => { const k = $("cupprnd").value, R = M.cupRecordsBy(H, { rounds: k, top: 4 }), show = k === "all" || k === "ko";
+    $("cupp").innerHTML = `<tr><th>Stat</th><th class="num">Record</th><th>Held by</th><th>Next</th></tr>` + Object.entries(SW).map(([s, w]) => row(w, R.players[s], who(show))).join(""); };
+  const drawTeams = () => { const k = $("cuptrnd").value, R = M.cupRecordsBy(H, { rounds: k, top: 4 }), show = k === "all" || k === "ko";
+    $("cupt").innerHTML = `<tr><th>Record</th><th class="num">Mark</th><th>Held by</th><th>Next</th></tr>` + Object.entries(TW).map(([s, w]) => row(w, R.teams[s], tm(show))).join(""); };
+  $("cuprkey").textContent = `Each round is its own book: group play, the knockout rounds and the Championship (which counts for no NBA record; kept here). "Every Cup game" puts them all together. From every Cup game's box score since ${H.seasons[0]} (ESPN); this season's through ${md(H.today)}. NBA Live's bridge checks a Cup game against its round's record and the record for every Cup game, and says which one fell.`;
+  const drawTotals = () => {
+    const st = $("cuptst").value, T = M.cupRecordsBy(H, {}).totals.filter((x) => x[st] > 0).sort((a, b) => b[st] - a[st] || a.gp - b.gp).slice(0, 40);
     let rank = 0, prev = null;
     $("cuptot").innerHTML = `<tr><th class="num">Rank</th><th>Player</th><th>Team</th><th class="num">${esc(st === "gp" ? "Games" : SW[st])}</th><th class="num">Games</th><th class="num">Per game</th></tr>` +
-      (T.map((x, i) => { if (x[st] !== prev) { rank = i + 1; prev = x[st]; } return `<tr><td class="num">${rank}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.team)}</td><td class="num"><b>${fmt(x[st])}</b></td><td class="num">${x.gp}</td><td class="num">${st === "gp" ? "" : (x[st] / x.gp).toFixed(1)}</td></tr>`; }).join("") || `<tr><td class="empty" colspan=6>No games.</td></tr>`);
+      T.map((x, i) => { if (x[st] !== prev) { rank = i + 1; prev = x[st]; } return `<tr><td class="num">${rank}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.team)}</td><td class="num"><b>${fmt(x[st])}</b></td><td class="num">${x.gp}</td><td class="num">${st === "gp" ? "" : (x[st] / x.gp).toFixed(1)}</td></tr>`; }).join("");
   };
-  ["cupyr", "cupround", "cuptst"].forEach((id) => $(id).addEventListener("input", draw));
-  draw();
-}).catch(() => { $("cupp").innerHTML = `<tr><td class="empty">NBA Cup history not loaded (it comes with the next build).</td></tr>`; });
+  $("cupsty").addEventListener("input", drawStand); $("cupprnd").addEventListener("input", drawPlayers); $("cuptrnd").addEventListener("input", drawTeams); $("cuptst").addEventListener("input", drawTotals);
+  drawStand(); drawPlayers(); drawTeams(); drawTotals();
+}).catch(() => { $("cupst").innerHTML = `<tr><td class="empty">NBA Cup history not loaded (it comes with the next build).</td></tr>`; });
 
 // This season from the play-by-play (data/flowstats.json, src/gameflow/stats.js; 0.60).
 fetch("data/flowstats.json", { cache: "no-store" }).then((r) => r.json()).then((F) => {

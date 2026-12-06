@@ -394,7 +394,8 @@ for (const [tri, games] of Object.entries(perTeam)) {
     if (fs.existsSync(cupFile)) {
       const { cupRecords } = await import("../src/records/cup.js");
       const cup = JSON.parse(fs.readFileSync(cupFile, "utf8"));
-      const c = cupRecords({ cup, teamFiles, tonight, today });
+      const finalTonight = sb.ok ? sb.data.games.filter((g) => g.date === today && g.seasonType === "cup-final").map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start })) : [];
+      const c = cupRecords({ cup, teamFiles, tonight, today, finalTonight });
       // Chances from his games this season (all of them: a Cup game is a regular game).
       addChances(c.items, teamFiles, { makeSampler, simulate, tonightTeams: new Set(c.tonight.flatMap((g) => [g.home, g.away])), tonightStatus });
       rec.items.push(...c.items);
@@ -409,6 +410,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
         const pf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-cup-games-\d{4}-\d{2}\.json$/.test(f)).sort().pop();
         const H = cupHistory({ past: pf ? JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8")) : null, rows: allGames(store).filter((g) => g.pl && g.hs != null), cup, season: season - 1, names: NAMES });
         fs.writeFileSync(path.join(root, "docs", "data", "cuphistory.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, ...H }));
+        // 0.259.0: the single-game marks by round, for NBA Live's bridge (v66), and each season's standings for the Cup tab
+        const { cupBests } = await import("../src/records/cuphistory.js");
+        fs.writeFileSync(path.join(root, "docs", "data", "cupbests.json"), JSON.stringify({ ...cupBests(H), today }));
         console.log(`NBA Cup history: ${H.games.length} games over ${H.seasons.length} Cups (${H.seasons.map((y) => `${y}: ${H.games.filter((g) => g.season === y).length}`).join(", ")}), ${H.lines.length} player lines`);
       } catch (e) { warnings.push(`NBA Cup history: ${e.message}`); }
       cupOut = { vsSeason, played: c.cupGamesPlayed, tonight: c.tonight, boards: Object.fromEntries(Object.entries(c.boards).map(([k, rows]) => [k, rows.slice(0, 25).map(({ name, team, live, now, base, rank, preRank }) => ({ name, team, live, now, base, rank: rank ?? null, preRank: preRank ?? null }))])),

@@ -13,7 +13,7 @@
  * Group Play", "… - Quarterfinals", "… - Semifinals", "NBA Cup Championship"; 2023: "NBA In-Season Tournament …"). This season's
  * Cup games come from the results store at build time (src/records/cuphistory.js), not from here.
  *
- * Output: { source, seasons, columns, games: [{ id, d, season, round, h, a, hs, as }], names: { espnId: name },
+ * Output: { source, seasons, columns, games: [{ id, d, season, round, h, a, hs, as, n? }], names: { espnId: name },
  *           lines: [[game index, espnId, side (0 home, 1 away), ...columns]] }   (round: group | qf | sf | final)
  */
 import fs from "node:fs";
@@ -51,7 +51,9 @@ for (const season of SEASONS) {
       const S = await get(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${e.id}`, `sum-${e.id}.json`);
       const H = c.competitors.find((x) => x.homeAway === "home"), A = c.competitors.find((x) => x.homeAway === "away");
       const gi = games.length;
-      games.push({ id: e.id, d: `${ymd(d).slice(0, 4)}-${ymd(d).slice(4, 6)}-${ymd(d).slice(6, 8)}`, season, round, h: tri(H.team.abbreviation), a: tri(A.team.abbreviation), hs: +H.score, as: +A.score });
+      // n: a neutral site, as the Cup guide's standings count it (0.259.0): ESPN's neutralSite from 2024 on (the Las Vegas
+      // semifinals and Championships); the 2023 tournament's Las Vegas games count for the designated home and road teams there.
+      games.push({ id: e.id, d: `${ymd(d).slice(0, 4)}-${ymd(d).slice(4, 6)}-${ymd(d).slice(6, 8)}`, season, round, h: tri(H.team.abbreviation), a: tri(A.team.abbreviation), hs: +H.score, as: +A.score, ...(c.neutralSite && season >= 2024 ? { n: 1 } : {}) });
       for (const T of S.boxscore?.players || []) {
         const side = tri(T.team.abbreviation) === games[gi].h ? 0 : 1, st = T.statistics?.[0];
         if (!st) continue;

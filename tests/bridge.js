@@ -31,6 +31,13 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
   let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null, flowHistData = null, teamLiveData = null;
+  // v66: the NBA Cup's single-game marks by round (cupbests.json)
+  const cb = (v, name, team, opp, d, round) => [v, name, team, opp, d, round];
+  let cupBestsData = { v: 1, today: "2026-11-09", books: {
+    all: { pts: [cb(60, "Fox Guy", "SAC", "MIN", "2024-11-15", "group"), cb(53, "Luka Guy", "LAL", "POR", "2026-11-06", "group"), cb(51, "Harden Guy", "CLE", "IND", "2026-11-20", "group"), cb(49, "Curry Guy", "GSW", "SAS", "2025-11-14", "group"), cb(46, "Mc Guy", "WAS", "ATL", "2025-11-25", "group"), cb(41, "Randle Guy", "NYK", "MIL", "2023-12-05", "qf"), cb(41, "AD Guy", "LAL", "IND", "2023-12-09", "final")] },
+    group: { pts: [cb(60, "Fox Guy", "SAC", "MIN", "2024-11-15", "group"), cb(53, "Luka Guy", "LAL", "POR", "2026-11-06", "group")] },
+    ko: { pts: [cb(41, "Randle Guy", "NYK", "MIL", "2023-12-05", "qf"), cb(40, "Brunson Guy", "NYK", "ORL", "2025-12-13", "sf")] },
+    final: { pts: [cb(41, "AD Guy", "LAL", "IND", "2023-12-09", "final"), cb(28, "Reaves Guy", "LAL", "IND", "2023-12-09", "final")] } } };
   function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
@@ -38,7 +45,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("teamlive.json") ? teamLiveData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("teamlive.json") ? teamLiveData : String(u).includes("cupbests.json") ? cupBestsData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -313,8 +320,8 @@ export async function bridgeChecks(ok, root, deps = {}) {
   const made = t.cards.get("cc-list-40-pts-made"), near = t.cards.get("cc-list-41-pts-near"), cupMade = t.cards.get("cc-list-cup-40-pts-made");
   const cupRec = t.cards.get("cc-list-cup-40-pts-record") || {};
   ok(made && made.text === "Big Night (LAL) — 58 points: tied for the 4th-most in a game on the NBA's all-time list" && made.sub === "Command Center · NBA Guide"   /* v52 */ && !near
-    && /^Big Night \(LAL\) — 58 points, chasing the NBA Cup single-game record; (?:tied for )?the \d+(?:st|nd|rd|th)-most on the NBA Cup's list$/.test(cupRec.text || "") && cupRec.icon === "👀 CUP RECORD WATCH"
-    && cupRec.statLine === "58 POINTS · 60 CUP RECORD" && cupRec.chase?.stat === "pts" && cupRec.chase.need === 2 && /single-game list/.test(cupRec.backHtml || "")
+    && cupRec.text === "Big Night (LAL) — 58 points, chasing the NBA Cup single-game record (60, Fox Guy (SAC), 11/15/24, group play); the 2nd-most in any NBA Cup game" && cupRec.icon === "👀 CUP RECORD WATCH"
+    && cupRec.statLine === "58 POINTS · 60 CUP RECORD" && cupRec.chase?.stat === "pts" && cupRec.chase.need === 2 && /NBA Cup, every game/.test(cupRec.backHtml || "")
     && !cupMade && !t.cards.get("cc-list-40-pts-record"),
     "bridge v3/0.63, v40: making the all-time single-game list (with his place); no 'nearing the list' card; on a Cup night a game that is on the Cup's list and inside the countdown to its record is ONE card (the user, 11/27, of Trey Murphy III's 6 steals as \"CUP LIST\" and \"1 FROM THE CUP RECORD\": \"these are the same thing\"): the countdown, with his place on the list and the list on its back; the regular season's record countdown is NBA Live's own", [made && made.text, near && near.text, cupRec.text, cupMade && cupMade.text].join(" | "));
   ok(!has("cc-list-40-fg3m-near") && !has("cc-list-1-fg3m"), "bridge 0.63: no card for nearing a single-game list");
@@ -1004,6 +1011,27 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && !r2.cards.get("cc-flowhigh-gF-ATL-comeback10") && !r3.cards.get("cc-flowhigh-gF-ATL-comeback10"),
       "bridge v63 (0.249.0): a win after trailing by 10+ that makes the NBA high gets a card at the final, with where it stands since 1996-97, and a loss after leading by 10+ that ties it; not from 9 down, not below the high",
       JSON.stringify({ atl, phi, r2: [...r2.cards.keys()], r3: [...r3.cards.keys()] }));
+  }
+  {
+    // v66 (0.259.0; the user, 12/6: "a player can set a single game record in the knockout rounds that isn't an overall record
+    // since it doesn't apply to the group play. a level down, a record in the finals may not be an all-time record if it is
+    // outdone by a game in the group or knockout rounds. just make sure to know when an nba cup record is set, whether it's
+    // all-time or just within that group")
+    const game = (id, pts, status = "final") => ({ id, status, period: 4, clock: "0:00", away: { tricode: "SAS", score: 120, linescores: [] }, home: { tricode: "DAL", score: 110, linescores: [] }, plays: [],
+      boxscore: { away: [pl("w1", { name: "Wemby Guy", pts })], home: [] } });
+    const go = async (round, pts, status) => { recordsData.cup.tonight = [{ away: "SAS", home: "DAL", round }]; const r = run({ games: [game("gC" + round + pts, pts, status)] }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
+    const koRec = (await go("qf", 42)).cards.get("cc-list-cup-w1-pts-made"), koTie = (await go("sf", 41)).cards.get("cc-list-cup-w1-pts-made");
+    const finRec = (await go("final", 45)).cards.get("cc-list-cup-w1-pts-made"), allRec = (await go("qf", 61)).cards.get("cc-list-cup-w1-pts-made");
+    const koWatch = (await go("qf", 38, "live")).cards.get("cc-list-cup-w1-pts-record"), grp = (await go("group", 40)).cards.get("cc-list-cup-w1-pts-made");
+    recordsData.cup.tonight = [{ away: "LAL", home: "ATL" }];
+    ok(koRec && koRec.icon === "🏆 CUP KNOCKOUT-ROUND RECORD" && koRec.text === "Wemby Guy (SAS) — 42 points: the most in a Cup knockout-round game (was 41, Randle Guy (NYK), 12/5/23, quarterfinal); not the Cup record, 60 (Fox Guy (SAC), 11/15/24, group play)"
+      && koTie && koTie.icon === "🏆 TIES THE CUP KNOCKOUT-ROUND RECORD"
+      && finRec && finRec.icon === "🏆 CUP CHAMPIONSHIP RECORD" && /the most in a Cup Championship game \(was 41, AD Guy/.test(finRec.text) && /not the Cup record, 60/.test(finRec.text)
+      && allRec && allRec.icon === "🏆 NBA CUP RECORD" && allRec.text === "Wemby Guy (SAS) — 61 points: the most in any NBA Cup game (was 60, Fox Guy (SAC), 11/15/24, group play)"
+      && koWatch && koWatch.icon === "👀 CUP RECORD WATCH" && /chasing the Cup knockout-round record \(41, Randle Guy/.test(koWatch.text) && /the Cup record is 60/.test(koWatch.text)
+      && !grp,
+      "bridge v66 (0.259.0): a Cup game's points against every Cup game and against its own round's book — a knockout-round record that isn't the Cup record, a Championship record that isn't either, the Cup record itself; a countdown to the round's record; 40 in group play is nothing",
+      JSON.stringify({ koRec, koTie, finRec, allRec, koWatch, grp }).slice(0, 3000));
   }
   {
     // v65 (0.254.0; the user, 12/5: "do the worst or best for any team this season … Team streaks ending is fine. I prefer a

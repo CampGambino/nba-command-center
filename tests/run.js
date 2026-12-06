@@ -1627,6 +1627,23 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     "NBA Cup by round: a group game, a knockout game and the Championship each in its own book; a non-Cup game left out; 67 games in the 2025 Cup",
     JSON.stringify({ g: grp.players.pts[0], k: ko.players.pts[0], f: fin.players.pts[0], y25: y25.games }));
 }
+// ---------- 0.259.0: the NBA Cup record book's single-game player records, checked against every Cup box score since 2023 (the
+// user, 12/6, sent Basketball-Reference's box score of Giannis Antetokounmpo's 18 assists, 11/14/25, missing from the book) ----------
+{
+  const book = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-record-book-2026-27.json"), "utf8")).filter((r) => r.book === "NBA Cup" && r.scope === "game" && r.side === "player");
+  const H = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-cup-games-2023-26.json"), "utf8")), C = Object.fromEntries(H.columns.map((c, i) => [c, i + 3]));
+  const STAT = [[/^Most points, game/, "pts"], [/^Most rebounds, game/, "reb"], [/^Most assists, game/, "ast"], [/^Most steals, game/, "stl"], [/^Most blocked shots, game/, "blk"], [/^Most three-point field goals made, game/, "fg3m"], [/^Most three-point field goal attempts, game/, "fg3a"], [/^Most field goals made, game/, "fgm"], [/^Most field goal attempts, game/, "fga"], [/^Most free throws made, game/, "ftm"], [/^Most free throw attempts, game/, "fta"], [/^Most offensive rebounds, game/, "oreb"], [/^Most turnovers, game/, "tov"], [/^Most minutes, game/, "min"]];
+  const bad = [];
+  let n = 0;
+  for (const r of book) {
+    const m = STAT.find(([re]) => re.test(r.title)); if (!m) continue;
+    const fin = /Championship Game/.test(r.title), v = Number(r.entries[0].value);
+    const holders = H.lines.filter((l) => (H.games[l[0]].round === "final") === fin && l[C[m[1]]] === v).length, best = Math.max(...H.lines.filter((l) => (H.games[l[0]].round === "final") === fin).map((l) => l[C[m[1]]]));
+    n++;
+    if (best !== v || holders !== r.entries.filter((e) => Number(e.value) === v).length) bad.push(`${r.title}: book ${v} (${r.entries.filter((e) => Number(e.value) === v).length} holders), box scores ${best} (${holders})`);
+  }
+  ok(n >= 20 && !bad.length, `the NBA Cup record book's single-game player records (${n}, the Championship's apart) match every Cup box score since 2023, record and co-holders`, bad.join(" | "));
+}
 // ---------- NBA Cup career lists from the Cup media guide (the user, 11/12) ----------
 {
   const { cupRecords, cupOnly } = await import("../src/records/cup.js");
@@ -1655,7 +1672,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     const won = { OKC: { ...files.OKC, games: [...files.OKC.games, { d: "2026-12-04", opp: "DAL", home: false, pf: 110, pa: 100, pl: { 9: L({ min: 34, pts: 30 }) } }] } };
     const after = cupRecords({ cup, teamFiles: won, tonight: [], today: "2026-12-07" });
     ok(koRoundsFrom(cup, "2026-12-04") === 3 && koRoundsFrom(cup, "2026-12-09") === 2 && koRoundsFrom(cup, "2026-12-11") === 1 && koRoundsFrom(cup, "2026-11-27") === 0
-      && ko.tonight.length === 2 && cupOnly(won, cup).OKC.games.length === 2 && after.boards.pts.find((r) => r.name === "Shai Gilgeous-Alexander").now === 562,
+      && ko.tonight.length === 2 && ko.tonight.every((g) => g.round === "qf") && cupRecords({ cup, teamFiles: files, tonight: [], today: "2026-12-11", finalTonight: [{ away: "SAS", home: "BOS" }] }).tonight[0]?.round === "final" && cupOnly(won, cup).OKC.games.length === 2 && after.boards.pts.find((r) => r.name === "Shai Gilgeous-Alexander").now === 562,
       "NBA Cup knockout: tonight's quarterfinals are Cup games; rounds left 3/2/1; a knockout game counts in his Cup total", JSON.stringify(ko.tonight));
   }
   // 0.230.1 (the user, 12/3: "make sure to add portis' nba cup stats"): the Cup guide prints "Bobby Portis Jr.", the box

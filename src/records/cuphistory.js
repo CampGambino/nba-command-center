@@ -36,7 +36,7 @@ export function cupHistory({ past, rows = [], cup, season, names = {} }) {
   if (mine.length && !out.seasons.includes(season)) out.seasons.push(season);
   for (const r of mine) {
     const gi = out.games.length;
-    out.games.push({ id: r.id, d: r.d, season, round: cupRoundOf(r, cup, keys), h: r.h, a: r.a, hs: r.hs, as: r.as });
+    out.games.push({ id: r.id, d: r.d, season, round: cupRoundOf(r, cup, keys), h: r.h, a: r.a, hs: r.hs, as: r.as, ...(r.n ? { n: 1 } : {}) });
     for (const [id, v] of Object.entries(r.pl)) {
       if (!(v[PL.min] > 0)) continue;
       if (names[id]) out.names[id] = names[id];
@@ -85,4 +85,43 @@ export function cupRecordsBy(H, { season = null, rounds = "all", top = 5 } = {})
     for (const st of [...CUP_PLAYER_STATS, "min"]) p[st] = (p[st] || 0) + l[C[st]];
   }
   return { players, teams, totals: Object.values(tot), games: inG.filter(Boolean).length };
+}
+
+/**
+ * 0.259.0 (the user, 12/6: "I want the original table with all-time team standings, and I want a filter for the table to view by
+ * year. also, within the all-time table, there should be extra columns for record in the QF, SF, and Final"): each team's Cup
+ * record for one season (or every season: null), overall, at home, on the road, at a neutral site, and in each knockout round.
+ * Over every season it matches the Cup media guide's all-time standings (overall, home and road) for all 30 teams.
+ */
+export function cupStandings(H, season = null) {
+  const T = {}, z = () => [0, 0];
+  for (const g of H.games) {
+    if (season != null && g.season !== season) continue;
+    for (const [t, home] of [[g.h, true], [g.a, false]]) {
+      const x = (T[t] ??= { team: t, overall: z(), home: z(), road: z(), neutral: z(), qf: z(), sf: z(), final: z() });
+      const i = (home ? g.hs > g.as : g.as > g.hs) ? 0 : 1;
+      x.overall[i]++;
+      (g.n ? x.neutral : home ? x.home : x.road)[i]++;
+      if (g.round !== "group") x[g.round][i]++;
+    }
+  }
+  return Object.values(T).sort((a, b) => b.overall[0] / (b.overall[0] + b.overall[1] || 1) - a.overall[0] / (a.overall[0] + a.overall[1] || 1) || b.overall[0] - a.overall[0] || a.team.localeCompare(b.team));
+}
+
+/**
+ * 0.259.0 (the user, 12/6: "a player can set a single game record in the knockout rounds that isn't an overall record since it
+ * doesn't apply to the group play. a level down, a record in the finals may not be an all-time record if it is outdone by a game
+ * in the group or knockout rounds. just make sure to know when an nba cup record is set, whether it's all-time or just within
+ * that group"): the single-game marks NBA Live's bridge checks a Cup game against, in four books: every Cup game ("all"), group
+ * play, the knockout rounds (quarterfinals and semifinals) and the Championship. Each stat's top `top` games, dated, so the
+ * bridge can leave out tonight's own.
+ */
+export const CUP_BEST_STATS = ["pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "ftm"];
+export function cupBests(H, top = 10) {
+  const books = {};
+  for (const [book, rounds] of [["all", "all"], ["group", "group"], ["ko", "ko"], ["final", "final"]]) {
+    const R = cupRecordsBy(H, { rounds, top });
+    books[book] = Object.fromEntries(CUP_BEST_STATS.map((st) => [st, (R.players[st] || []).map((x) => [x.value, x.name, x.team, x.opp, x.d, x.round])]));
+  }
+  return { v: 1, cols: ["value", "name", "team", "opp", "date", "round"], books };
 }

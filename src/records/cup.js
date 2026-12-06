@@ -32,12 +32,16 @@ export function koRoundsFrom(cup, d) {
   return (k.quarterfinals || []).includes(d) ? 3 : (k.semifinals || []).includes(d) ? 2 : d && d === k.championship ? 1 : 0;
 }
 
-export function cupRecords({ cup, teamFiles, tonight = [], today = null }) {
+export function cupRecords({ cup, teamFiles, tonight = [], today = null, finalTonight = [] }) {
   const keys = cupGameKeys(cup);
   // 0.256.0: a game on a knockout date is a Cup game (only Cup games are played then). Until now only the Group
   // Play schedule counted, so the quarterfinals of 12/4-12/5 had no Cup marks and NBA Live checked no Cup lists.
   const todayKo = koRoundsFrom(cup, today);
-  const cupTonight = (tonight || []).filter((g) => keys.has(`${today}|${g.away}|${g.home}`) || todayKo > 0);
+  // 0.259.0: each with its round (group, qf, sf, final), so NBA Live's bridge can say which Cup record a game sets; the
+  // Championship comes from the slate's Cup final (it is outside the regular season, so not in `tonight`)
+  const RND = { 3: "qf", 2: "sf", 1: "final" };
+  const cupTonight = [...(tonight || []).filter((g) => keys.has(`${today}|${g.away}|${g.home}`) || todayKo > 0).map((g) => ({ ...g, round: todayKo ? RND[todayKo] : "group" })),
+    ...(finalTonight || []).map((g) => ({ ...g, round: "final" }))];
   const files = cupOnly(teamFiles, cup);
   // Cup games left for each team: its remaining Group Play games, plus the knockout rounds it can still reach
   // (tonight's knockout teams from tonight's round; a team that won its last knockout game, the rounds after it).

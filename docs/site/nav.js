@@ -54,6 +54,7 @@ const MENUS = [
     ["Full halves and full games played", "find.html#t-full", "Index"],
   ]],
   ["Teams", [
+    ["Tonight's matchups: each team's records by situation (home/road, clutch…)", "matchups.html", "Matchups"],
     ["Standings and magic numbers", "standings.html#standings", "Standings"],
     ["All teams: records by situation", "standings.html", "Standings"],
     ["Rest and back-to-backs", "standings.html#rest", "Standings"],
@@ -62,7 +63,6 @@ const MENUS = [
     ["Lineups: a team's best and worst units", "lineups.html", "Lineups"],
     ["Clutch, 4th quarter, final 2 minutes: teams", "clutch.html?who=teams", "Clutch"],
     ["Record on national TV, by network", "national.html", "National TV"],
-    ["Head-to-head: all-time series between every pair of teams", "find.html#t-series", "Index"],
     ["Record when leading or trailing by 10+", "find.html#t-leads", "Index"],
     ["Benches that outscored their own starters", "find.html#t-bench", "Index"],
   ]],
