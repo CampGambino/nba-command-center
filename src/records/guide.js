@@ -112,7 +112,7 @@ export function teamResults(teamFiles) {
   return out;
 }
 
-export function currentRecords({ guide, teamFiles, today = null, tonight = [], scorers = [], deepPoints = null, activeTotals = null, coachList = null, coachTeams = null, current = null, franchiseStreaks = null, where = "all-time", record = "the NBA record", rounds = true, kind = null, horizon = HORIZON }) {
+export function currentRecords({ guide, teamFiles, today = null, tonight = [], scorers = [], deepPoints = null, activeTotals = null, extraLists = [], coachList = null, coachTeams = null, current = null, franchiseStreaks = null, where = "all-time", record = "the NBA record", rounds = true, kind = null, horizon = HORIZON }) {
   const problems = [];
   const lines = seasonLines(teamFiles);
   const byKey = {};
@@ -143,6 +143,17 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
       }
     }
   }
+  // 0.257.0 (the user, 12/5: "heres list of minutes played alltime. the current list on command center looks incomplete"):
+  // complete lists from Basketball-Reference ({ stat, asOf, rows: [[name, value]] }), counted like the current lists above.
+  for (const L of extraLists || []) {
+    if (!L?.rows?.length) continue;
+    depth[L.stat] = { n: L.rows.length, floor: L.rows[L.rows.length - 1][1] };
+    for (const [name, value] of L.rows) {
+      const m = byKey[keyOf(name)] || [];
+      const through = m.length === 1 ? m[0].lines.filter((l) => l.d <= L.asOf).reduce((a, l) => a + (l.stats[L.stat] || 0), 0) : 0;
+      put(name, L.stat, value - through, null, `${L.stat} list through ${L.asOf}`);
+    }
+  }
   // 0.198.0: the Basketball-Reference points list goes before the Guide's (the user, 11/30: Basketball-Reference is the
   // standard). The first total put wins, and the Guide's 19,247 for Dolph Schayes (with his NBL season) had won over
   // Basketball-Reference's 18,438, so the list had one player too many above 77th: Booker "76th", NBA Live's "75th".
@@ -166,6 +177,28 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
   for (const t of guide.targets || []) if (t.scope === "nba") put(t.name, t.stat, t.value, t.rank, `milestone watch p. ${t.page}`);
   // A rank tie in the top-10 lists ("tied for 29th") is fine; a rank the milestone pages give wins.
   for (const w of [...(guide.watch || []), ...(guide.targets || [])]) if (w.scope === "nba" && w.rank) person(w.player || w.name).preRank[w.stat] = w.rank;
+
+  // 0.257.0 (the user, 12/5, of the blocks list's two 18ths, "George Johnson" and "George T. Johnson", both 2,082, and the
+  // ▼1 beside everyone below them): one player printed with and without a middle initial is one player. Two names that
+  // differ only by a middle initial are merged when they share a total and no total of theirs disagrees (Eddie Johnson
+  // and Eddie A. Johnson, two players, share none).
+  {
+    const bare = (n) => String(n).replace(/\s+[A-Z]\.(?=\s)/g, "");
+    const byBare = new Map();
+    for (const [k, p] of people) { const b = keyOf(bare(p.name)); if (!byBare.has(b)) byBare.set(b, []); byBare.get(b).push(k); }
+    for (const ks of byBare.values()) {
+      if (ks.length < 2) continue;
+      const [k0, ...rest] = ks.sort((x, y) => Object.keys(people.get(y).totals).length - Object.keys(people.get(x).totals).length);
+      const P = people.get(k0);
+      for (const k of rest) {
+        const Q = people.get(k), shared = Object.keys(Q.totals).filter((st) => P.totals[st] != null);
+        if (!shared.length || shared.some((st) => P.totals[st] !== Q.totals[st])) continue;
+        for (const [st, v] of Object.entries(Q.totals)) P.totals[st] ??= v;
+        for (const [st, r] of Object.entries(Q.preRank)) P.preRank[st] = Math.min(P.preRank[st] ?? r, r);
+        people.delete(k);
+      }
+    }
+  }
 
   // ---- this season, matched by name ----
   for (const p of people.values()) {

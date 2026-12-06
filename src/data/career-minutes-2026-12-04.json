@@ -1,0 +1,14 @@
+{
+  "source": "Basketball-Reference career minutes played leaders, the user's screenshot of 12/5/26 (games through 12/4). Minutes are kept since 1951-52.",
+  "asOf": "2026-12-04",
+  "stat": "min",
+  "rows": [
+    ["LeBron James", 61620], ["Kareem Abdul-Jabbar", 57446], ["Karl Malone", 54852], ["Dirk Nowitzki", 51368], ["Kevin Garnett", 50418],
+    ["Jason Kidd", 50111], ["Elvin Hayes", 50000], ["Kobe Bryant", 48637], ["Wilt Chamberlain", 47859], ["John Stockton", 47764],
+    ["Reggie Miller", 47619], ["Tim Duncan", 47368], ["Gary Payton", 47117], ["John Havlicek", 46471], ["Vince Carter", 46367],
+    ["Ray Allen", 46344], ["Paul Pierce", 45880], ["Chris Paul", 45836], ["Robert Parish", 45704], ["Moses Malone", 45071],
+    ["Kevin Durant", 44808], ["Joe Johnson", 44236], ["Hakeem Olajuwon", 44222], ["DeMar DeRozan", 44019], ["Oscar Robertson", 43886],
+    ["Carmelo Anthony", 43514], ["James Harden", 43126], ["Russell Westbrook", 43026], ["Clifford Robinson", 42561], ["Buck Williams", 42464],
+    ["Jason Terry", 42034], ["Shaquille O'Neal", 41918], ["Scottie Pippen", 41069], ["Michael Jordan", 41011], ["Pau Gasol", 41001]
+  ]
+}

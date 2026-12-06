@@ -160,6 +160,52 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, 
   return out;
 }
 
+// ---------- zero runs in one quarter (0.257.0) ----------
+/**
+ * The user, 12/5, of the Runs without a stat table: "is draymonds minutes without a point in the fourth quarter tracked? or is it
+ * only full game stats. and its not draymond specifically, but he hasnt scored in the fourth quarter this season."
+ * A run of his last games that he played in a quarter without scoring in it, against his own scoring: the chance of no scoring
+ * play (a field goal or a trip to the line) in that many minutes at his rate this season (every quarter, so a quarter-only slump
+ * shows). Every player and quarter; one line a player, his rarest. From the results store's quarter lines (row.qp for the 1st to
+ * 3rd, row.q4 for the 4th: [side, then per quarter seconds, points, FGM, FGA, 3PM, 3PA, FTM, FTA]).
+ */
+export const QZERO = { games: 4, p: 0.01, minutes: 30 };
+const QWORD = ["1st", "2nd", "3rd", "4th"];
+export function quarterZeroLines({ rows = [], names = {}, stars = {} } = {}) {
+  const P = gamesByPlayer(rows), out = [];
+  // his line for quarter k; [0, …] when the quarter's lines are on file and he isn't in them (didn't play it); null when they aren't on file
+  const qline = (g, id, k) => { const src = k === 4 ? (g.q4?.ok ? g.q4.p : null) : g.qp?.p; if (!src) return null; const r = src[id]; return r ? (k === 4 ? r.slice(1, 9) : r.slice(1 + (k - 1) * 8, 1 + k * 8)) : [0, 0, 0, 0, 0, 0, 0, 0]; };
+  for (const [id, gs] of Object.entries(P)) {
+    const name = names[id];
+    if (!name || gs.length < QZERO.games) continue;
+    const min = gs.reduce((a, x) => a + x.min, 0);
+    const trips = gs.reduce((a, x) => a + x.fgm + Math.ceil((x.ftm || 0) / 2), 0);   // scoring plays: baskets, and trips that scored
+    if (!(min > 0) || !(trips > 0)) continue;
+    const rate = trips / min;
+    let best = null;
+    for (let k = 1; k <= 4; k++) {
+      // a game whose quarter lines aren't on file ends the run there: he may have scored in it
+      const played = gs.map((x) => ({ x, q: qline(x.g, id, k) })).filter((y) => y.q == null || y.q[0] > 0);
+      if (played.length < QZERO.games) continue;
+      let i = played.length - 1; while (i >= 0 && played[i].q && !(played[i].q[1] > 0)) i--;
+      const whole0 = i < 0 || (played[i].q == null && played.slice(0, i).every((y) => y.q == null));
+      const run = played.slice(i + 1), n = run.length, m = run.reduce((a, y) => a + y.q[0] / 60, 0);
+      if (n < QZERO.games || m < QZERO.minutes) continue;
+      const p = Math.exp(-rate * m);
+      if (p > QZERO.p) continue;
+      const shots = run.reduce((a, y) => a + (y.q[3] || 0), 0), fta = run.reduce((a, y) => a + (y.q[7] || 0), 0);
+      const score = 2.7 + Math.min(1.2, (lg10(p) - 2) * 0.35) + 0.6 * (stars[name] ?? 0) + (k === 4 ? 0.15 : 0);
+      if (!best || score > best.score) best = { k, n, m: Math.round(m), p, score, whole: i < 0 && whole0, shots, fta };
+    }
+    if (!best) continue;
+    const { k, n, m, p, whole, shots, fta } = best;
+    out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `qzero|${id}|${k}`, zero: { stat: `q${k}pts`, chance: Number(p.toPrecision(2)) }, score: r2(best.score), chance: Number(p.toPrecision(2)),
+      text: `${name} hasn't scored in the ${QWORD[k - 1]} quarter in ${n} straight games he played in it (${fmt(m)} minutes; ${pl(shots, "shot")}, ${pl(fta, "free throw")})${whole ? ", every game he has played in it this season" : ""}`,
+      cols: { stat: `q${k}pts`, games: n, minutes: m, per36: r1((36 * gs.reduce((a, x) => a + x.pts, 0)) / min), whole, shots, fta } });
+  }
+  return out;
+}
+
 // ---------- usage ----------
 /** Possessions he used and the team's while he was on the floor (its possessions x his share of its minutes). */
 function usageParts(x) {

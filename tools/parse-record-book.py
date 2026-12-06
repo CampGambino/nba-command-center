@@ -54,5 +54,14 @@ for path in sys.argv[1:]:
             else: last["holder"] += " " + line
         # notes before the first entry are ignored
 out = [r for r in out if r["entries"]]
+# 0.257.0 (the user, 12/5: "the record book for all-star doesnt categorize the stat to the dropdown filter"): the All-Star
+# pages put the scope and side in the section heading ("One Team, One Half"), not in the record's title.
+AS_SCOPE = {"Career": "career", "Single Game": "game", "Full Game": "game", "One Half": "half", "One Quarter": "quarter", "Overtime": "overtime"}
+for r in out:
+    if r["book"] != "All-Star" or not r.get("section"): continue
+    sec = r["section"]
+    if sec.startswith(("One Team", "Both Teams")): r["side"] = "team"
+    r["scope"] = next((v for k, v in AS_SCOPE.items() if sec.endswith(k)), r["scope"])
+    if sec.startswith("Both Teams") and "(both teams)" not in r["title"]: r["title"] += " (both teams)"
 json.dump(out, sys.stdout, ensure_ascii=False, indent=0)
 sys.stderr.write(f"{len(out)} records, {sum(len(r['entries']) for r in out)} entries; " + ", ".join(f"{b}: {sum(1 for r in out if r['book'] == b)}" for _, b in BOOKS) + "\n")

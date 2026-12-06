@@ -370,7 +370,9 @@ for (const [tri, games] of Object.entries(perTeam)) {
         .filter((r) => r.value >= D.floor - 4000);
       console.log(`career points: ${deepPoints.rows.length} retired players from ${deepFile} (complete above ${D.floor.toLocaleString("en-US")}), ${activeTotals.length} active players within 4,000 of that`);
     }
-    const rec = currentRecords({ guide, teamFiles, today, tonight, scorers, deepPoints, activeTotals, coachList, coachTeams: coachList ? coachTeams : null, current, franchiseStreaks });
+    const extraLists = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^career-minutes-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(-1)
+      .map((f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8")));   // 0.257.0: Basketball-Reference's minutes list
+    const rec = currentRecords({ guide, teamFiles, today, tonight, scorers, deepPoints, activeTotals, extraLists, coachList, coachTeams: coachList ? coachTeams : null, current, franchiseStreaks });
     const tonightTeams = new Set((tonight || []).flatMap((g) => [g.home, g.away]));
     // 0.141.1: tonight's injury report caps the chance to play tonight: Out 0, Doubtful 25%, Questionable 60%. 0.141.5:
     // the newest report (latestInj, read at the top); the last saved one only if none could be read.
@@ -905,7 +907,7 @@ try {
         // 0.233.0: a zero run is also set against every game of his career (the career-logs file; none without it)
         let careerFile = null; try { careerFile = (await pastLogs()).career; } catch { /* the lines are said without the career clause */ }
         const args = { rows, names: NAMES, stars: prep.stars || {}, careers, career: careerFile, today };
-        const sets = { zero: C.zeroRunLines(args), usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
+        const sets = { zero: [...C.zeroRunLines(args), ...C.quarterZeroLines(args)], usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
           minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args), trio: C.trioLines(args) };
         for (const L of Object.values(sets)) prep.lines.push(...L);
         fs.writeFileSync(path.join(root, "docs", "data", "concepts.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through,

@@ -1586,6 +1586,28 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     JSON.stringify(M.map((l) => l.text)));
 }
 
+// ---------- 0.257.0: a run without a point in one quarter (the user, 12/5: "is draymonds minutes without a point in the fourth
+// quarter tracked? or is it only full game stats") ----------
+{
+  const C = await import("../src/situations/concepts.js");
+  const pl = (pts, fgm) => [0, 1, 30, pts, fgm, 10, 0, 0, 0, 0, 5, 3, 1, 1, 0, 1, 4, 2, 0];
+  const game = (d, q4pts, q4secs = 400, ok = 1) => ({ id: d, d, h: "GSW", a: "LAL", hs: 110, as: 100, pl: { 7: pl(8, 4) }, q4: { ok, p: q4secs ? { 7: [0, q4secs, q4pts, q4pts ? 1 : 0, 2, 0, 0, 0, 0] } : {} }, qp: { p: { 7: [0, ...Array(24).fill(0)] } } });
+  const rows = [game("2026-10-22", 4), game("2026-10-24", 0), game("2026-10-26", 0, 0), ...["10-28", "10-30", "11-01", "11-03", "11-05", "11-07", "11-09", "11-11", "11-13", "11-15", "11-17", "11-19"].map((d) => game(`2026-${d}`, 0))];
+  const L = C.quarterZeroLines({ rows, names: { 7: "Glue Guy" } });
+  const broken = C.quarterZeroLines({ rows: rows.map((g, i) => (i === 8 ? { ...g, q4: { ok: 0, p: {} } } : g)), names: { 7: "Glue Guy" } });
+  ok(L.length === 1 && /^Glue Guy hasn't scored in the 4th quarter in 13 straight games he played in it \(87 minutes; 26 shots, 0 free throws\)$/.test(L[0].text) && L[0].cols.stat === "q4pts"
+    && broken.every((l) => !/in 13 straight/.test(l.text)),
+    "quarter zero runs: games he sat the quarter skipped; a game whose quarter lines aren't on file ends the run", JSON.stringify([L, broken].map((x) => x.map((l) => l.text))));
+}
+// ---------- 0.257.0: one player printed with and without a middle initial; Basketball-Reference's minutes list ----------
+{
+  const { currentRecords } = await import("../src/records/guide.js");
+  const r = currentRecords({ guide: { alltime: { blk: [{ name: "Manute Bol", value: 2086 }, { name: "George T. Johnson", value: 2082 }, { name: "Eddie A. Johnson", value: 900 }], pts: [{ name: "Eddie Johnson", value: 19202 }, { name: "Eddie A. Johnson", value: 10000 }] } },
+    current: { asOf: "2026-11-11", lists: { blk: [["Manute Bol", 2086], ["George Johnson", 2082], ["Theo Ratliff", 1968]] } }, teamFiles: {}, extraLists: [{ stat: "min", asOf: "2026-12-04", rows: [["A B", 100], ["C D", 90]] }] });
+  ok(r.boards.blk.map((x) => `${x.rank} ${x.name}`).join("|") === "1 Manute Bol|2 George Johnson|3 Theo Ratliff|null Eddie A. Johnson" && r.boards.pts.length === 2 && r.boards.min.map((x) => x.rank).join() === "1,2",
+    "all-time lists: George T. Johnson and George Johnson (2,082 blocks) are one player, Eddie Johnson and Eddie A. Johnson two; a complete minutes list ranks every row",
+    JSON.stringify([r.boards.blk, r.boards.pts, r.boards.min]));
+}
 // ---------- NBA Cup career lists from the Cup media guide (the user, 11/12) ----------
 {
   const { cupRecords, cupOnly } = await import("../src/records/cup.js");
@@ -7839,7 +7861,7 @@ await bridgeChecks(ok, root);
   ok(tl.some((l) => l.player === "Q One" && /in points, rebounds and assists a game/.test(l.text)) && !tl.some((l) => /steals|blocks/.test(l.text)) && mr.some((l) => /^Q One has played 40\+ minutes in 20 straight games, the longest active run/.test(l.text)),
     "team leaders need a number to lead with (no leading in steals at 0); a minutes run is said at the highest level he leads", JSON.stringify({ tl, mr }));
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/C\.zeroRunLines\(args\), usage: C\.usageLines\(args\), markrec: C\.markRecordLines\(args\)/.test(sj) && /lineupCheckpoints\(\{ rows, names: NAMES \}\)/.test(sj) && /fetch\("data\/concepts\.json"/.test(th) && /id="ustab"/.test(th),
+  ok(/C\.zeroRunLines\(args\), \.\.\.C\.quarterZeroLines\(args\)\], usage: C\.usageLines\(args\), markrec: C\.markRecordLines\(args\)/.test(sj) && /lineupCheckpoints\(\{ rows, names: NAMES \}\)/.test(sj) && /fetch\("data\/concepts\.json"/.test(th) && /id="ustab"/.test(th),
     "the trackers run every night (tonight's teams to the briefing, every line and the usage table to the Streaks page)");
 }
 

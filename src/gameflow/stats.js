@@ -7,6 +7,7 @@
  *     quarters:     the season's best single quarters by a player (points, regulation quarters), best first
  *     halves:       the same for halves (Q1+Q2, Q3+Q4)
  *     teamQuarters: the best quarters by a team
+ *     overtime (0.257.0): the best overtime periods by a player (5+ points), best first
  *     full (0.79):  { halves: [{ id, name, team, opp, h, min, pts, gameId, date }], games: [...], fives: [{ team, opp, h, names }] }
  *     by10 (0.79):  { TRI: { gp, upW, upL, downW, downL, run: [{ lead, opp, d }], longest, last } }   leading / trailing by 10+
  *     swing (0.79): [{ id, name, team, m, a, gp }]   shots to tie or take the lead in the last 90 seconds of the 4th / OT
@@ -33,6 +34,8 @@ export const CLOSE_PTS = 5;      // "close late": within 5 in the last five minu
 export const REST_LEAD = 15;     // sat the 4th with his team up this many after three: rest, not a benching
 const FINISH_SEC = 90;           // "finished the game": on the floor for at least half of the last three minutes
 export const TOP_N = 30;
+/** 0.257.0: the Records page lists every quarter of 20+ and half of 28+ by a player (the user, 12/5). */
+export const QUARTER_LIST = 20, HALF_LIST = 28;
 const median = (xs) => {
   if (!xs.length) return null;
   const s = xs.slice().sort((a, b) => a - b), m = s.length >> 1;
@@ -81,7 +84,7 @@ export function gameFacts(row, c, lite) {
     const fullH1 = G.maxP >= 2 && on(0, 2 * REG_LEN) >= 2 * REG_LEN - 1, fullH2 = G.maxP >= 4 && on(2 * REG_LEN, 4 * REG_LEN) >= 2 * REG_LEN - 1;
     const fullGame = G.maxP >= 4 && on(0, gameLen) >= gameLen - 1;
     return { id: String(p.id), name: p.name, team: tri[p.side], opp: tri[1 - p.side], starter: !!p.starter, q4, last3, gone, second, fullH1, fullH2, fullGame,
-      q: [1, 2, 3, 4].map((k) => pp[k] || 0), out1, back, in1, out3, full1, open3, q1n: q1.length,
+      q: [1, 2, 3, 4].map((k) => pp[k] || 0), ot: Array.from({ length: Math.max(0, G.maxP - 4) }, (_, i) => pp[5 + i] || 0), out1, back, in1, out3, full1, open3, q1n: q1.length,
       lastOut: st.length ? st[st.length - 1].et : null, min: Math.round(p.calcMin || 0), mins: p.calcMin || 0, pts: p.boxPts || 0,
       trouble: !!p.troubleFrom, fouledOut: !!p.fouledOut };
   });
@@ -333,7 +336,7 @@ export function newClosers(closeG, names = {}) {
 }
 export function flowStats(entries, lite = null) {
   const outscored = [];   // 0.245.0: a player's quarter (10+) or half (20+) worth more than the other team's whole quarter or half
-  const quarters = [], halves = [], teamQuarters = [], rot = {}, fouls = {}, leads = {}, table = {}, early = [], fourth = {};
+  const quarters = [], halves = [], teamQuarters = [], overtime = [], rot = {}, fouls = {}, leads = {}, table = {}, early = [], fourth = {};
   const qsum = {}, bigGames = [];
   const full = { halves: [], games: [], fives: [] }, swing = {}, led = {};
   const shotGames = [];
@@ -410,6 +413,7 @@ export function flowStats(entries, lite = null) {
       if (p.starter && p.lastOut != null && p.lastOut < 2 * REG_LEN - 1e-6 && !p.fouledOut)
         early.push({ id: p.id, name: p.name, team: p.team, opp: p.opp, out: p.lastOut, min: p.min, pts: p.pts, ...at });
       p.q.forEach((pts, k) => { if (pts >= 10) quarters.push({ pts, id: p.id, name: p.name, team: p.team, opp: p.opp, q: k + 1, ...at }); });
+      (p.ot || []).forEach((pts, k) => { if (pts >= 5) overtime.push({ pts, id: p.id, name: p.name, team: p.team, opp: p.opp, q: k + 5, ...at }); });   // 0.257.0
       // 0.245.0 (the user, 12/4: "wiggins outscored the 76ers in the 4th quarter. where is the alert?")
       { const O = F.teams.find((t) => t.team === p.opp), oq = O ? O.q : null;
         if (oq) {
@@ -493,6 +497,9 @@ export function flowStats(entries, lite = null) {
     }
   }
   const top = (xs) => xs.sort((a, b) => b.pts - a.pts || String(a.date).localeCompare(String(b.date))).slice(0, TOP_N);
+  // 0.257.0 (the user, 12/5: "cap the points in a quarter table at 20 and the points in a half at 28 for players"): every
+  // quarter of 20+ and half of 28+ is kept, however many, besides the top TOP_N that NBA Live's bridge places against.
+  const topOr = (xs, floor) => xs.sort((a, b) => b.pts - a.pts || String(a.date).localeCompare(String(b.date))).filter((x, i) => i < TOP_N || x.pts >= floor);
   const rotation = {};
   for (const [id, R] of Object.entries(rot)) {
     // mpg (0.72.2): the bridge's foul-trouble card is for starters and for 25.0 minutes a game or more.
@@ -547,7 +554,7 @@ export function flowStats(entries, lite = null) {
   ZK.forEach((k, z) => zp.map(([id, x]) => [id, x.g.reduce((a, g) => a + g[2 + z * 2], 0) / x.g.length]).sort((a, b) => b[1] - a[1]).slice(0, 40).forEach(([id]) => keepP.add(id)));
   const zonesOut = { keys: ZK, cols: ["date", "opp", "rimM", "rimA", "fg3M", "fg3A", "c3M", "c3A"], teams: zones.teams,
     players: Object.fromEntries([...keepP].map((id) => [id, zones.players[id]])) };
-  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, zones: zonesOut, closers: newClosers(closeG, closeNames), bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: top(quarters), halves: top(halves), teamQuarters: top(teamQuarters), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
+  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, zones: zonesOut, closers: newClosers(closeG, closeNames), bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: topOr(quarters, QUARTER_LIST), halves: topOr(halves, HALF_LIST), teamQuarters: top(teamQuarters), overtime: top(overtime), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
     l2m: { games: l2m.games, teams: l2m.teams, players: Object.values(l2m.players).map((p) => ({ ...p, sec: Math.round(p.sec), min: Math.round(p.sec / 6) / 10, ast: null, stl: null, blk: null })).sort((a, b) => b.pts - a.pts) } };
 }
 

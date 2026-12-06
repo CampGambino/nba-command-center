@@ -17,6 +17,7 @@ const MENUS = [
     ["Milestones: likely tonight, coming up", "./#milestones", "Tonight"],
     ["Record chases tonight", "records.html", "Records"],
     ["Odd lines to watch tonight", "trends.html#odd", "Streaks"],
+    ["Tonight's players who have never had a scoreless game", "find.html#t-zeros", "Index"],
   ]],
   ["Storylines", [
     ["Odd lines and outlier games", "trends.html#odd", "Streaks"],
@@ -32,6 +33,9 @@ const MENUS = [
     ["Teams: team streaks", "trends.html#tstreaks", "Streaks"],
     ["Teams: streak watch", "trends.html#watch", "Streaks"],
     ["Teams: most unusual records", "situations.html", "Situations"],
+    ["The last time…", "find.html#t-lasttime", "Index"],
+    ["First time in three years or more, this season", "find.html#t-firstsince", "Index"],
+    ["Found in the numbers: the longer list", "find.html#t-finds", "Index"],
   ]],
   ["Players", [
     ["One player: everything on him", "player.html", "Player"],
@@ -46,6 +50,8 @@ const MENUS = [
     ["Lineups: 2- to 5-man units", "lineups.html", "Lineups"],
     ["Hustle stats: deflections, charges, contests", "lineups.html#hustle", "Lineups"],
     ["Award eligibility (65 games)", "awards.html", "Awards"],
+    ["Shots to tie or take the lead, last 90 seconds", "find.html#t-swing", "Index"],
+    ["Full halves and full games played", "find.html#t-full", "Index"],
   ]],
   ["Teams", [
     ["Standings and magic numbers", "standings.html#standings", "Standings"],
@@ -56,6 +62,9 @@ const MENUS = [
     ["Lineups: a team's best and worst units", "lineups.html", "Lineups"],
     ["Clutch, 4th quarter, final 2 minutes: teams", "clutch.html?who=teams", "Clutch"],
     ["Record on national TV, by network", "national.html", "National TV"],
+    ["Head-to-head: all-time series between every pair of teams", "find.html#t-series", "Index"],
+    ["Record when leading or trailing by 10+", "find.html#t-leads", "Index"],
+    ["Benches that outscored their own starters", "find.html#t-bench", "Index"],
   ]],
   ["Records", [
     ["Tonight's record chases", "records.html", "Records"],
@@ -67,6 +76,10 @@ const MENUS = [
     ["NBA Cup", "records.html#cup", "Records"],
     ["Record book and checks", "records.html#book", "Records"],
     ["Career highs allowed", "defenses.html?view=highs", "vs top teams"],
+    ["Team single-game marks this season", "find.html#t-teamgame", "Index"],
+    ["Team single-game records (media guides)", "find.html#t-teambox", "Index"],
+    ["Team records set or tied this season", "find.html#t-teamrec-season", "Index"],
+    ["Most points by a player in each building", "find.html#t-arena", "Index"],
   ]],
   ["Explore", [
     ["Game Flow: a single game", "gameflow.html", "Game Flow"],

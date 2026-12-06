@@ -242,11 +242,11 @@
   <div class="scroll"><table id="titles"></table></div>
   <div class="key">Per game, qualified at 70% of his team's games. History: the NBA Guide's yearly leaders, 1946-47 to 2025-26 (by totals through 1968-69). A team's past leaders are matched by the guide's team names, so a franchise's earlier city doesn't count.</div>
   <h2 id="pbp">Best quarters and halves, this season</h2>
-  <div class="controls"><select id="pbpk"><option value="quarters">Player: points in a quarter</option><option value="halves">Player: points in a half</option><option value="teamQuarters">Team: points in a quarter</option></select></div>
+  <div class="controls"><select id="pbpk"><option value="quarters">Player: points in a quarter (20+)</option><option value="halves">Player: points in a half (28+)</option><option value="overtime">Player: points in an overtime period</option><option value="teamQuarters">Team: points in a quarter</option></select><select id="pbpteam"><option value="">All teams</option></select></div>
   <div class="scroll"><table id="pbpt"></table></div>
   <h2>Leads lost and comebacks (15+), this season</h2>
   <div class="scroll"><table id="leadt"></table></div>
-  <div class="key" id="pbpkey">From every game's play-by-play (the Game Flow files), through last night. Stat corrections: recent games are re-read for three days, so a total can still move. NBA Live's bridge uses the same lists for its in-game cards. Full breakdowns: <a href="gameflow.html?view=highs">Game Flow → Scoring highs</a>, <a href="gameflow.html?view=streaks">Leads &amp; comebacks</a>.</div>
+  <div class="key" id="pbpkey">From every game's play-by-play (the Game Flow files), through last night. Stat corrections: recent games are re-read for three days, so a total can still move. NBA Live's bridge uses the same lists for its in-game cards. Full breakdowns: <a href="gameflow.html?view=streaks">Leads &amp; comebacks</a>.</div>
   </section>
   <section data-tab="cup">
   <h2>NBA Cup all-time standings</h2>
@@ -366,7 +366,7 @@ function renderPace() {
 }
 function renderFranchise() {
   const rows = D.franchise?.[$("fteam").value]?.[$("fstat").value] || [];
-  $("fboard").innerHTML = `<tr><th class="num">Rank</th><th>Player</th><th class="num">Total</th><th>Seasons with them</th></tr>` + (rows.length ? rows.map((r) => `<tr class="${r.live ? "live" : ""}"><td class="num">${r.rank ?? "–"}</td><td>${r.live ? `<b>${esc(r.name)}</b>` : esc(r.name)}${aw(r.name)}</td><td class="num">${fmt(r.now)}</td><td class="small">${r.first ? `${esc(r.first.slice(0, 4))}-${esc(r.last.slice(5))}` : "this season"}</td></tr>`).join("")
+  $("fboard").innerHTML = `<tr><th class="num">Rank</th><th>Player</th><th class="num">Total</th><th>Seasons with them</th></tr>` + (rows.length ? rows.map((r) => `<tr class="${r.live ? "live" : ""}"><td class="num">${r.rank ?? "–"}</td><td>${r.live ? `<b>${esc(r.name)}</b>` : esc(r.name)}${aw(r.name)}</td><td class="num">${fmt(r.now)}</td><td class="small">${r.stints ? r.stints.map(([a, b]) => a === b ? esc(a) : `${esc(a.slice(0, 4))}-${esc(b.slice(5))}`).join(", ") : r.first ? (r.first === r.last ? esc(r.first) : `${esc(r.first.slice(0, 4))}-${esc(r.last.slice(5))}`) : "this season"}</td></tr>`).join("")
     : `<tr><td colspan=4 class="empty">No franchise lists.</td></tr>`);
 }
 // 0.71: ordered by how noteworthy (src/records/yoy.js), one player's lines together under his best one.
@@ -421,7 +421,7 @@ function renderCtx() {
 const PS_BOOK = { playoffs: "Playoffs", finals: "Finals", playIn: "Play-In", allStar: "All-Star Game", allStarActive: "All-Star Game, active players" };
 function renderBook() {
   const book = $("book").value, scope = $("scope").value, side = $("side").value, q = $("rq").value.trim().toLowerCase();
-  const rows = RB.filter((r) => r.book === book && (book === "All-Star" || !scope || r.scope === scope) && r.side === side && (!q || `${r.title} ${r.entries.map((e) => e.holder).join(" ")}`.toLowerCase().includes(q)));
+  const rows = RB.filter((r) => r.book === book && (!scope || r.scope === scope) && r.side === side && (!q || `${r.title} ${r.entries.map((e) => e.holder).join(" ")}`.toLowerCase().includes(q)));
   $("book-t").innerHTML = `<tr><th>Record</th><th class="num">Mark</th><th>Held by</th><th>Next on the list</th></tr>` + (rows.length ? rows.map((r) => {
     const top = r.entries[0].value, held = r.entries.filter((e) => e.value === top), next = r.entries.filter((e) => e.value !== top).slice(0, 3);
     return `<tr><td>${esc(r.title)}</td><td class="num"><b>${esc(top)}</b></td><td>${held.slice(0, 4).map((e) => esc(e.holder)).join("<br>")}${held.length > 4 ? `<br><span class=small>+ ${held.length - 4} more</span>` : ""}</td><td class="small">${next.map((e) => `${esc(e.value)} ${esc(e.holder.split(",")[0])}`).join("<br>")}</td></tr>`;
@@ -567,14 +567,18 @@ fetch("data/flowstats.json", { cache: "no-store" }).then((r) => r.json()).then((
   const md2 = (d) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : "");
   const gf = (id, txt) => `<a href="gameflow.html?game=${encodeURIComponent(id)}">${txt}</a>`;
   const draw = () => {
-    const k = $("pbpk").value, L = (F[k] || []).slice(0, k === "teamQuarters" ? 15 : 25);
-    const team = k === "teamQuarters", unit = k === "halves" ? "Half" : "Quarter";
+    // 0.257.0 (the user, 12/5): every quarter of 20+ and half of 28+, the overtime periods (moved from Game Flow), one team or all
+    const k = $("pbpk").value, tm = $("pbpteam").value, floor = { quarters: 20, halves: 28 }[k];
+    const L = (F[k] || []).filter((x) => (!tm || x.team === tm) && (floor == null || x.pts >= floor)).slice(0, floor ? 999 : k === "teamQuarters" ? 15 : 25);
+    const team = k === "teamQuarters", unit = k === "halves" ? "Half" : k === "overtime" ? "Period" : "Quarter";
     let rank = 0, prev = null;
     $("pbpt").innerHTML = `<tr><th class="num">#</th><th>${team ? "Team" : "Player"}</th>${team ? "" : "<th>Team</th>"}<th class="num">Points</th><th>${unit}</th><th>Game</th></tr>` +
       (L.map((x, i) => { if (x.pts !== prev) { rank = i + 1; prev = x.pts; }
-        return `<tr><td class="num">${rank}</td><td><b>${esc(team ? x.team : x.name)}</b></td>${team ? "" : `<td>${esc(x.team)}</td>`}<td class="num"><b>${x.pts}</b></td><td>${k === "halves" ? (x.h === 1 ? "1st half" : "2nd half") : `Q${x.q}`}</td><td>${gf(x.gameId, `vs ${esc(x.opp)}, ${md2(x.date)}`)}</td></tr>`; }).join("") || `<tr><td class="empty">Nothing yet.</td></tr>`);
+        return `<tr><td class="num">${rank}</td><td><b>${esc(team ? x.team : x.name)}</b></td>${team ? "" : `<td>${esc(x.team)}</td>`}<td class="num"><b>${x.pts}</b></td><td>${k === "halves" ? (x.h === 1 ? "1st half" : "2nd half") : x.q > 4 ? (x.q === 5 ? "OT" : `${x.q - 4}OT`) : `Q${x.q}`}</td><td>${gf(x.gameId, `vs ${esc(x.opp)}, ${md2(x.date)}`)}</td></tr>`; }).join("") || `<tr><td class="empty">Nothing yet.</td></tr>`);
   };
+  $("pbpteam").innerHTML += [...new Set(["quarters", "halves", "overtime", "teamQuarters"].flatMap((k) => (F[k] || []).map((x) => x.team)))].sort().map((t) => `<option>${esc(t)}</option>`).join("");
   $("pbpk").addEventListener("input", draw);
+  $("pbpteam").addEventListener("input", draw);
   draw();
   const T = Object.entries(F.leads || {}).map(([tri, x]) => ({ tri, ...x })).filter((t) => t.blown.length || t.comebacks.length)
     .sort((a, b) => b.blown.length - a.blown.length || b.comebacks.length - a.comebacks.length || a.tri.localeCompare(b.tri));

@@ -16860,7 +16860,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most games played",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "23",
@@ -16881,7 +16881,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most minutes played",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "558",
@@ -16902,7 +16902,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most points",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "449",
@@ -16923,7 +16923,7 @@
 "side": "player",
 "section": "Career",
 "title": "Highest scoring average (min. 60 points)",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "24.9",
@@ -16944,7 +16944,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "187",
@@ -16965,7 +16965,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "366",
@@ -16986,7 +16986,7 @@
 "side": "player",
 "section": "Career",
 "title": "Highest field goal percentage (min. 15 FGM)",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": ".900",
@@ -17007,7 +17007,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "78",
@@ -17028,7 +17028,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "98",
@@ -17045,7 +17045,7 @@
 "side": "player",
 "section": "Career",
 "title": "Highest free throw percentage (min. 10 FTM)",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "1.000",
@@ -17062,7 +17062,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most three-point field goals made",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "57",
@@ -17083,7 +17083,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most three-point field goal attempts",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "145",
@@ -17104,7 +17104,7 @@
 "side": "player",
 "section": "Career",
 "title": "Highest three-point percentage (min. 5 3PM)",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": ".700",
@@ -17125,7 +17125,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "197",
@@ -17146,7 +17146,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most assists",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "128",
@@ -17167,7 +17167,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most steals",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "38",
@@ -17188,7 +17188,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most blocked shots",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "31",
@@ -17209,7 +17209,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most turnovers",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "61",
@@ -17230,7 +17230,7 @@
 "side": "player",
 "section": "Career",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "career",
 "entries": [
 {
 "value": "57",
@@ -17251,7 +17251,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most minutes played",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "42",
@@ -17276,7 +17276,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most points",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "55",
@@ -17301,7 +17301,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "26",
@@ -17322,7 +17322,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "39",
@@ -17343,7 +17343,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "12",
@@ -17364,7 +17364,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "16",
@@ -17393,7 +17393,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most three-point field goals made",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "16",
@@ -17418,7 +17418,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most three-point field goal attempts",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "27",
@@ -17439,7 +17439,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "27",
@@ -17460,7 +17460,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most offensive rebounds",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "10",
@@ -17489,7 +17489,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most defensive rebounds",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "19",
@@ -17510,7 +17510,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most assists",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "22",
@@ -17531,7 +17531,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most steals",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "8",
@@ -17564,7 +17564,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most blocked shots",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "6",
@@ -17589,7 +17589,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most turnovers",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "12",
@@ -17618,7 +17618,7 @@
 "side": "player",
 "section": "Single Game",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "6",
@@ -17631,7 +17631,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most points",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "40",
@@ -17644,7 +17644,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "18",
@@ -17657,7 +17657,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "27",
@@ -17670,7 +17670,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "10",
@@ -17683,7 +17683,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "12",
@@ -17696,7 +17696,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most three-point field goals made",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "9",
@@ -17709,7 +17709,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most three-point field goal attempts",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "16",
@@ -17722,7 +17722,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "16",
@@ -17739,7 +17739,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most assists",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "13",
@@ -17752,7 +17752,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most steals",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "5",
@@ -17765,7 +17765,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most blocked shots",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "4",
@@ -17790,7 +17790,7 @@
 "side": "player",
 "section": "One Half",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "5",
@@ -17807,7 +17807,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most points",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "31",
@@ -17820,7 +17820,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "14",
@@ -17833,7 +17833,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "19",
@@ -17846,7 +17846,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "9",
@@ -17863,7 +17863,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "11",
@@ -17876,7 +17876,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most three-point field goals made",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "7",
@@ -17893,7 +17893,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most three-point field goal attempts",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "11",
@@ -17906,7 +17906,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "10",
@@ -17919,7 +17919,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most assists",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "9",
@@ -17936,7 +17936,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most steals",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "4",
@@ -17957,7 +17957,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most blocked shots",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "4",
@@ -17970,7 +17970,7 @@
 "side": "player",
 "section": "One Quarter",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "4",
@@ -17980,10 +17980,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most points",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "211",
@@ -17993,10 +17993,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "84",
@@ -18006,10 +18006,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "149",
@@ -18019,10 +18019,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "40",
@@ -18032,10 +18032,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "57",
@@ -18045,10 +18045,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most three-point field goals made",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "42",
@@ -18058,10 +18058,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most three-point field goal attempts",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "97",
@@ -18071,10 +18071,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "83",
@@ -18084,10 +18084,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most offensive rebounds",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "33",
@@ -18097,10 +18097,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most defensive rebounds",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "46",
@@ -18122,10 +18122,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Highest rebound percentage",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": ".652",
@@ -18135,10 +18135,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Highest offensive rebound percentage",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": ".500",
@@ -18148,10 +18148,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Highest defensive rebound percentage",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": ".938",
@@ -18161,10 +18161,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most assists",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "60",
@@ -18174,10 +18174,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most steals",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "24",
@@ -18187,10 +18187,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most blocked shots",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "16",
@@ -18204,10 +18204,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "36",
@@ -18217,10 +18217,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, Full Game",
 "title": "Most disqualifications",
-"scope": "other",
+"scope": "game",
 "entries": [
 {
 "value": "2",
@@ -18238,10 +18238,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most points",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "107",
@@ -18251,10 +18251,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "44",
@@ -18264,10 +18264,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "79",
@@ -18277,10 +18277,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "26",
@@ -18290,10 +18290,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "31",
@@ -18303,10 +18303,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "51",
@@ -18316,10 +18316,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most assists",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "35",
@@ -18329,10 +18329,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "18",
@@ -18342,10 +18342,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Half",
 "title": "Most disqualifications",
-"scope": "other",
+"scope": "half",
 "entries": [
 {
 "value": "2",
@@ -18359,10 +18359,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most points",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "60",
@@ -18372,10 +18372,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most field goals made",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "25",
@@ -18385,10 +18385,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most field goal attempts",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "42",
@@ -18398,10 +18398,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most free throws made",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "19",
@@ -18411,10 +18411,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most free throw attempts",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "25",
@@ -18424,10 +18424,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most rebounds",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "29",
@@ -18441,10 +18441,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most assists",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "20",
@@ -18454,10 +18454,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most personal fouls",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "13",
@@ -18467,10 +18467,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "One Team, One Quarter",
 "title": "Most disqualifications",
-"scope": "other",
+"scope": "quarter",
 "entries": [
 {
 "value": "2",
@@ -18484,10 +18484,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most points",
-"scope": "other",
+"title": "Most points (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "397",
@@ -18497,10 +18497,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most field goals made",
-"scope": "other",
+"title": "Most field goals made (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "163",
@@ -18510,10 +18510,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most field goal attempts",
-"scope": "other",
+"title": "Most field goal attempts (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "289",
@@ -18523,10 +18523,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most free throws made",
-"scope": "other",
+"title": "Most free throws made (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "71",
@@ -18540,10 +18540,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most free throw attempts",
-"scope": "other",
+"title": "Most free throw attempts (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "96",
@@ -18553,10 +18553,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most three-point field goals made",
-"scope": "other",
+"title": "Most three-point field goals made (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "67",
@@ -18566,10 +18566,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most three-point field goal attempts",
-"scope": "other",
+"title": "Most three-point field goal attempts (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "168",
@@ -18579,10 +18579,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most rebounds",
-"scope": "other",
+"title": "Most rebounds (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "175",
@@ -18592,10 +18592,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most offensive rebounds",
-"scope": "other",
+"title": "Most offensive rebounds (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "55",
@@ -18613,10 +18613,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most defensive rebounds",
-"scope": "other",
+"title": "Most defensive rebounds (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "91",
@@ -18626,10 +18626,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most assists",
-"scope": "other",
+"title": "Most assists (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "106",
@@ -18639,10 +18639,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most steals",
-"scope": "other",
+"title": "Most steals (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "40",
@@ -18652,10 +18652,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most blocked shots",
-"scope": "other",
+"title": "Most blocked shots (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "25",
@@ -18669,10 +18669,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most personal fouls",
-"scope": "other",
+"title": "Most personal fouls (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "64",
@@ -18682,10 +18682,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, Full Game",
-"title": "Most disqualifications",
-"scope": "other",
+"title": "Most disqualifications (both teams)",
+"scope": "game",
 "entries": [
 {
 "value": "2",
@@ -18695,10 +18695,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most points",
-"scope": "other",
+"title": "Most points (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "204",
@@ -18708,10 +18708,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most field goals made",
-"scope": "other",
+"title": "Most field goals made (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "87",
@@ -18721,10 +18721,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most field goal attempts",
-"scope": "other",
+"title": "Most field goal attempts (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "148",
@@ -18734,10 +18734,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most free throws made",
-"scope": "other",
+"title": "Most free throws made (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "36",
@@ -18747,10 +18747,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most free throw attempts",
-"scope": "other",
+"title": "Most free throw attempts (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "57",
@@ -18760,10 +18760,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most rebounds",
-"scope": "other",
+"title": "Most rebounds (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "98",
@@ -18773,10 +18773,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most assists",
-"scope": "other",
+"title": "Most assists (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "59",
@@ -18786,10 +18786,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most personal fouls",
-"scope": "other",
+"title": "Most personal fouls (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "37",
@@ -18799,10 +18799,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Half",
-"title": "Most disqualifications",
-"scope": "other",
+"title": "Most disqualifications (both teams)",
+"scope": "half",
 "entries": [
 {
 "value": "2",
@@ -18812,10 +18812,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most points",
-"scope": "other",
+"title": "Most points (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "108",
@@ -18825,10 +18825,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most field goals made",
-"scope": "other",
+"title": "Most field goals made (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "44",
@@ -18838,10 +18838,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most field goal attempts",
-"scope": "other",
+"title": "Most field goal attempts (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "77",
@@ -18851,10 +18851,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most free throws made",
-"scope": "other",
+"title": "Most free throws made (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "27",
@@ -18864,10 +18864,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most free throw attempts",
-"scope": "other",
+"title": "Most free throw attempts (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "33",
@@ -18877,10 +18877,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most rebounds",
-"scope": "other",
+"title": "Most rebounds (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "58",
@@ -18890,10 +18890,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most assists",
-"scope": "other",
+"title": "Most assists (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "31",
@@ -18903,10 +18903,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most personal fouls",
-"scope": "other",
+"title": "Most personal fouls (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "21",
@@ -18916,10 +18916,10 @@
 },
 {
 "book": "All-Star",
-"side": "player",
+"side": "team",
 "section": "Both Teams, One Quarter",
-"title": "Most disqualifications",
-"scope": "other",
+"title": "Most disqualifications (both teams)",
+"scope": "quarter",
 "entries": [
 {
 "value": "2",

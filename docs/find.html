@@ -221,6 +221,8 @@ const table = (id, title, words, note, head, rows) => `<details id="${id}" data-
   if (prep && prep.finds) out.push(table("t-finds", "Found in the numbers: the longer list", "finder absurd out of line all-star whole teams through three quarters team only team without combined gap", "the Watch List shows eight", ["Team", "Who", "What"], prep.finds.map((f) => [f.team, f.player || "the team", f.text])));
   if (prep && prep.zeros) out.push(table("t-zeros", "Tonight's players who have never had a scoreless (or rebound-less, assist-less) game", "scoreless zero first career", "for NBA Live's still-scoreless card", ["Player", "Games", "Never without"], Object.values(prep.zeros).sort((a, b) => b.games - a.games).map((z) => [z.name, `${z.games}${z.full ? "" : " since 2016-17"}`, z.stats.map((k) => ({ pts: "a point", reb: "a rebound", ast: "an assist" }[k])).join(", ")])));
   $("tables").innerHTML = out.join("") || `<div class="empty">The season files aren't built yet.</div>`;
+  // 0.257.0: the menu links straight to a table here (find.html#t-series): opened and scrolled to
+  { const h = decodeURIComponent(location.hash.slice(1)), d = /^t-[a-z0-9-]+$/.test(h) ? document.getElementById(h) : null; if (d) { d.open = true; setTimeout(() => d.scrollIntoView(), 0); } }
   renderDir();
 })();
 // 0.189.0 (the user, 11/28: "I still don't see the information for wagner"): a search also reads every page's data
@@ -267,7 +269,7 @@ async function renderEvery() {
 let who1 = null, everyT = null, everyTok = 0;
 $("q").addEventListener("input", renderDir);
 $("q").addEventListener("input", () => { clearTimeout(everyT); everyT = setTimeout(renderEvery, 250); });
-if (location.hash.length > 1) { $("q").value = decodeURIComponent(location.hash.slice(1)); }
+if (location.hash.length > 1 && !/^#t-[a-z0-9-]+$/.test(location.hash)) { $("q").value = decodeURIComponent(location.hash.slice(1)); }
 { const q0 = new URLSearchParams(location.search).get("q"); if (q0) $("q").value = q0; }   // 0.147.0: the menu bar's search box
 renderDir();
 renderEvery();

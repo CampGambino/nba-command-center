@@ -7,7 +7,9 @@ today's 30 franchises (relocations included), 1946-47 to 2025-26.
   the 1980s, "‡" in the 1970s).
 - One name is one player at a franchise, all stints together, unless first to last is more than 22 seasons
   or the pair is listed in TWO_PLAYERS; those are split at gaps of 6+ seasons.
-Output: { stats, franchises: { TRI: { name, top: { stat: [[player, value, first, last]] (top 60) }, active: { player: { stat: value, first, last } } } } }
+Output: { stats, franchises: { TRI: { name, top: { stat: [[player, value, first, last, stints]] (top 60) }, active: { player: { stat: value, first, last, stints } } } } }
+  stints (0.257.0, the user 12/5: "lebron left the cavs for four years before returning. this applies to all players"):
+  [[first, last], ...] his unbroken runs of seasons there, when there is more than one.
 """
 import json, sys, collections
 rows = json.load(open(sys.argv[1]))
@@ -40,9 +42,15 @@ for t, players in per.items():
                 else: cur.append(b)
             groups.append(cur)
         for g in groups:
-            careers.append({"name": name, "first": g[0]["season"], "last": g[-1]["season"], **{k: sum(r.get(k, 0) for r in g) for k in STATS}})
-    top = {k: [[c["name"], c[k], c["first"], c["last"]] for c in sorted(careers, key=lambda c: -c[k])[:60] if c[k] > 0] for k in STATS}
-    active = {c["name"]: {**{k: c[k] for k in STATS}, "first": c["first"], "last": c["last"]} for c in careers if c["name"] in league_active and year(c["first"]) >= 2003}
+            seasons = sorted({r["season"] for r in g}, key=year)
+            stints, cur = [], [seasons[0], seasons[0]]
+            for s in seasons[1:]:
+                if year(s) - year(cur[1]) > 1: stints.append(cur); cur = [s, s]
+                else: cur[1] = s
+            stints.append(cur)
+            careers.append({"name": name, "first": g[0]["season"], "last": g[-1]["season"], "stints": stints if len(stints) > 1 else None, **{k: sum(r.get(k, 0) for r in g) for k in STATS}})
+    top = {k: [[c["name"], c[k], c["first"], c["last"]] + ([c["stints"]] if c["stints"] else []) for c in sorted(careers, key=lambda c: -c[k])[:60] if c[k] > 0] for k in STATS}
+    active = {c["name"]: {**{k: c[k] for k in STATS}, "first": c["first"], "last": c["last"], **({"stints": c["stints"]} if c["stints"] else {})} for c in careers if c["name"] in league_active and year(c["first"]) >= 2003}
     out[t] = {"name": NICK[t], "top": top, "active": active}
 missing = sorted(set(NAMES) - set(out))
 if missing: sys.exit(f"franchises with no rows: {missing}")

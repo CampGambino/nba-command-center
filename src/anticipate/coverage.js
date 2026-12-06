@@ -28,7 +28,7 @@ export const COVERAGE = [
   { page: "trends", id: "cptab", title: "Checkpoints: before and since a date", feeds: ["checkpoint"] },
   { page: "trends", id: "sttab", title: "Straight starts", feeds: ["starts"], when: "when his next start is a round number" },
   { page: "trends", id: "abtab", title: "Absences", feeds: ["absence", "sinceback", "return"] },
-  { page: "trends", id: "cotab", title: "More trackers", feeds: ["zero", "zeroseason", "usage", "winloss", "q4bench", "teamlead", "since", "trio3", "trioP", "markrec", "minrun", "astto"] },
+  { page: "trends", id: "cotab", title: "More trackers", feeds: ["zero", "zeroseason", "qzero", "usage", "winloss", "q4bench", "teamlead", "since", "trio3", "trioP", "markrec", "minrun", "astto"] },
   { page: "trends", id: "ustab", title: "Usage rate", feeds: ["usage"] },
   { page: "trends", id: "ftab", title: "Hot and cold", feeds: ["form"] },
   { page: "trends", id: "htab", title: "Shifts: slumps and hot stretches", feeds: ["shift"] },

@@ -17,6 +17,7 @@
 import { strictKey, seasonKey, seasonLines, LABEL, statWord } from "./guide.js";
 import { TEAMS } from "../teams.js";
 import { SEASON } from "../season.js";
+const PREV_SEASON = `${+SEASON.slice(0, 4) - 1}-${SEASON.slice(2, 4)}`;   // "2025-26"
 
 const STAT = { g: "gp", pts: "pts", reb: "reb", oreb: "oreb", dreb: "dreb", ast: "ast", stl: "stl", blk: "blk", fgm: "fgm", ftm: "ftm", fg3m: "fg3m" };
 const RANKED = { pts: 20, reb: 20, ast: 20 }; // passes for a place in a franchise's top 20 (points, rebounds, assists) or top 10
@@ -55,19 +56,22 @@ export function franchiseRecords({ careers, teamFiles, tonight = [], horizon = H
       if (!hist.length) continue;
       // The list now: retired and inactive names as printed; anyone who has played for them this season, live.
       const rows = new Map();
-      for (const [name, value, first, last] of hist) rows.set(keyOf(name), { name, now: value, first, last, live: false });
+      for (const [name, value, first, last, stints] of hist) rows.set(keyOf(name), { name, now: value, first, last, ...(stints ? { stints } : {}), live: false });
       for (const [k, p] of live) {
         const base = p.base?.[key] || 0;
         const season = p.lines.reduce((a, l) => a + (l.stats[stat] || 0), 0);
         // Same name as a retired player on the list but no total with them before: a different player.
-        rows.set(!p.base && rows.has(k) ? `${k}|now` : k, { name: p.base?.name || p.name, id: p.id, now: base + season, base, season, first: p.base?.first || null, last: SEASON, live: true, current: p.current,
+        // 0.257.0: his stints there; a player back with them this season after time away starts a new one
+        const st = p.base ? (p.base.stints || [[p.base.first, p.base.last]]).map((x) => [...x]) : null;
+        if (st && st[st.length - 1][1] !== PREV_SEASON) st.push([SEASON, SEASON]); else if (st) st[st.length - 1][1] = SEASON;
+        rows.set(!p.base && rows.has(k) ? `${k}|now` : k, { name: p.base?.name || p.name, id: p.id, now: base + season, base, season, first: p.base?.first || null, last: SEASON, ...(st && st.length > 1 ? { stints: st } : {}), live: true, current: p.current,
           rate: p.lines.length ? season / p.lines.length : 0 });
       }
       const sorted = [...rows.values()].sort((a, b) => b.now - a.now);
       // Ranks hold only as deep as the printed list reaches: below its last value someone unlisted may be ahead.
       const floor = hist[hist.length - 1][1];
       for (const r of sorted) r.rank = r.now >= floor || hist.length < 60 ? 1 + sorted.filter((q) => q.now > r.now).length : null;
-      boards[tri][stat] = sorted.slice(0, top).map(({ name, now, rank, live, first, last }) => ({ name, now, rank, live, first, last }));
+      boards[tri][stat] = sorted.slice(0, top).map(({ name, now, rank, live, first, last, stints }) => ({ name, now, rank, live, first, last, ...(stints ? { stints } : {}) }));
       // Passes: a current player with that team, the next one or two names ahead inside the top RANKED.
       for (const r of sorted) {
         if (!r.live || !r.current || stat === "min") continue;
