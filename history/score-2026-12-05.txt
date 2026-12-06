@@ -1,0 +1,25 @@
+HIT   91%  MEM Jaylen Wells: 400 defensive rebounds (needed 1, got 4)
+HIT   84%  BOS Neemias Queta: 1000 field goal attempts (needed 4, got 7)
+miss  67%  BOS Mitchell Robinson: record (records): 60 offensive rebounds (needed 2, got 1)
+HIT   63%  BOS Paul George: 19700 points (needed 15, got 16)
+miss  59%  BOS Paul George: record (records): pass Gus Williams in steals (needed 2, got 0)
+HIT   47%  BOS Jayson Tatum: 400 blocks (needed 1, got 3)
+miss  44%  BOS Sam Hauser: 2800 points (needed 9, got 2)
+HIT   36%  MEM Cam Spencer: 400 field goals (needed 5, got 8)
+miss  32%  BOS Mike Conley: 6800 assists (needed 4, got 0)
+HIT   31%  BOS Payton Pritchard: 4800 points (needed 16, got 23)
+HIT   28%  BOS Neemias Queta: 100 steals (needed 1, got 1)
+miss  22%  BOS Paul George: record (records): pass John Stockton in points (needed 27, got 16)
+miss  20%  MEM Zach Edey: 800 rebounds (needed 13, got 7)
+miss  14%  BOS Jayson Tatum: record (records): 2870 free throws (needed 11, got 3)
+miss  10%  BOS Devin Carter: 500 points (needed 23, got 0)
+miss   7%  BOS Mitchell Robinson: record (records): 63 offensive rebounds (needed 5, got 1)
+miss   5%  BOS Mike Conley: record (records): pass Charles Barkley in steals (needed 3, got 0)
+
+83 calls scored, Brier 0.037 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n= 66  predicted 0%  happened 0%
+  5-25%    n=  6  predicted 13%  happened 0%
+  25-50%   n=  6  predicted 36%  happened 67%
+  50-75%   n=  3  predicted 63%  happened 33%
+  75-95%   n=  2  predicted 87%  happened 100%
+calls given 5%+: 17, happened 7, expected 6.6, Brier 0.181

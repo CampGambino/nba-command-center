@@ -1445,3 +1445,20 @@
 {"d":"2026-12-04","team":"ATL","player":"Jalen Johnson","what":"record (records): pass Scottie Pippen and Elfrid Payton and Julius Randle in triple-doubles","need":1,"got":0,"p":0.106,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
 {"d":"2026-12-04","team":"DAL","player":"Cooper Flagg","what":"2000 points","need":35,"got":38,"p":0.057,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
 {"d":"2026-12-04","team":"PHI","player":"Tyrese Maxey","what":"2000 assists","need":10,"got":4,"p":0.05,"hit":false,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"MEM","player":"Jaylen Wells","what":"400 defensive rebounds","need":1,"got":4,"p":0.905,"hit":true,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Neemias Queta","what":"1000 field goal attempts","need":4,"got":7,"p":0.836,"hit":true,"stat":"fga","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Mitchell Robinson","what":"record (records): 60 offensive rebounds","need":2,"got":1,"p":0.666,"hit":false,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-05","team":"BOS","player":"Paul George","what":"19700 points","need":15,"got":16,"p":0.632,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Paul George","what":"record (records): pass Gus Williams in steals","need":2,"got":0,"p":0.588,"hit":false,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-05","team":"BOS","player":"Jayson Tatum","what":"400 blocks","need":1,"got":3,"p":0.467,"hit":true,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Sam Hauser","what":"2800 points","need":9,"got":2,"p":0.436,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"MEM","player":"Cam Spencer","what":"400 field goals","need":5,"got":8,"p":0.36,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Mike Conley","what":"6800 assists","need":4,"got":0,"p":0.324,"hit":false,"stat":"ast","pPlay":0.95,"played":false}
+{"d":"2026-12-05","team":"BOS","player":"Payton Pritchard","what":"4800 points","need":16,"got":23,"p":0.309,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Neemias Queta","what":"100 steals","need":1,"got":1,"p":0.279,"hit":true,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Paul George","what":"record (records): pass John Stockton in points","need":27,"got":16,"p":0.219,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-05","team":"MEM","player":"Zach Edey","what":"800 rebounds","need":13,"got":7,"p":0.198,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-05","team":"BOS","player":"Jayson Tatum","what":"record (records): 2870 free throws","need":11,"got":3,"p":0.141,"hit":false,"stat":"ftm","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-05","team":"BOS","player":"Devin Carter","what":"500 points","need":23,"got":0,"p":0.099,"hit":false,"stat":"pts","pPlay":0.95,"played":false}
+{"d":"2026-12-05","team":"BOS","player":"Mitchell Robinson","what":"record (records): 63 offensive rebounds","need":5,"got":1,"p":0.07,"hit":false,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-05","team":"BOS","player":"Mike Conley","what":"record (records): pass Charles Barkley in steals","need":3,"got":0,"p":0.05,"hit":false,"stat":"stl","pPlay":0.5,"played":false,"from":"records"}
