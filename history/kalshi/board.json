@@ -528,7 +528,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 7,
-   "markets": 322
+   "markets": 327
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
@@ -588,7 +588,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 7,
-   "markets": 322
+   "markets": 327
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
@@ -672,7 +672,7 @@
   }
  },
  "favorites": {
-  "KXNBACUPMVP-27": "Victor Wembanyama 49%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 48%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBANORTHWEST-26": "Minnesota 53%",
@@ -680,24 +680,24 @@
   "KXNBAEAST-27": "Boston 20%",
   "KXNBADPOY-27": "Victor Wembanyama 76%",
   "KXNBAATLANTIC-26": "Boston 40%",
-  "KXNBAEAST1SEED-26": "Philadelphia 28%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
   "KXNBAROY-27": "Darius Acuff Jr. 38%",
-  "KXNBAMIMP-27": "Davion Mitchell 33%",
+  "KXNBAEAST1SEED-26": "Philadelphia 28%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBA-27": "San Antonio 25%",
+  "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBAFINMVP-27": "Victor Wembanyama 30%",
+  "KXNBA-27": "San Antonio 25%",
   "KXNBACENTRAL-26": "Detroit 79%",
-  "KXNBACUP-26": "San Antonio 51%",
+  "KXNBACUP-26": "San Antonio 52%",
   "KXNBAMVP-27": "Victor Wembanyama 63%",
-  "KXNBACOY-27": "Tuomas Iisalo 24%",
-  "KXNBAPACIFIC-26": "Los Angeles L 84%",
+  "KXNBACOY-27": "Chris Finch 24%",
   "KXNBAWEST-27": "San Antonio 38%",
-  "KXNBASOUTHEAST-26": "Miami 52%",
-  "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBACLUTCH-27": "Tyrese Maxey 14%",
+  "KXNBAPACIFIC-26": "Los Angeles L 84%",
   "KXNBAWEST1SEED-26": "San Antonio 53%",
-  "KXNBASIXTH-27": "Jrue Holiday 35%"
+  "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBACLUTCH-27": "Tyrese Maxey 14%",
+  "KXNBASIXTH-27": "Jrue Holiday 35%",
+  "KXNBAEFINMVP-27": "Tyrese Maxey 20%"
  }
 }
