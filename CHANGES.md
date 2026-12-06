@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.258.0 (2026-12-06): the NBA Cup on one tab, by season and round
+
+The user, 12/5: **"id like to see QF, SF, and championship records. also, all player total and single game records should be displayed here. right now, nba cup totals are held in a dropdown table elsewhere … extract from there to have all nba cup on one page. also, there could be filters to look by season"**, and **"the round robin games cant be compared to knockout round or finals game. quarterfinal and semifinals cant be compared to finals. the finals dont count for any nba record books, but we still track it."**
+
+- **Every Cup game since 2023** with every player's box line: tools/cup-history.mjs reads ESPN (201 games: 60 group, 4 quarterfinals, 2 semifinals and the Championship each year; every box adds up to its score) → src/data/nba-cup-games-2023-26.json. This season's Cup games come from the results store at each build (src/records/cuphistory.js, `cupRoundOf`), the Championship included (results rows with `cupFinal`).
+- **Checked:** the totals match the Cup media guide's all-time leaders in every counting stat where the names line up (89 of 89; minutes differ by 1 or 2, ESPN rounds each game) and the site's Cup career lists (91 of 92; Bobby Portis is "Jr." on one side). The NBA Cup record book's single-game marks agree (Fox 60, Herro and McCollum 10 threes, Mark Williams 24 rebounds, Jokić 18 assists, Lopez 9 blocks), except that ESPN also has Giannis Antetokounmpo with 18 assists against Charlotte on 11/14/25, which the book doesn't list.
+- **The Cup tab** (records.html#cup): a season choice (every Cup, 2026, 2025, 2024, 2023) and a round choice: group play, the knockout rounds (quarterfinals and semifinals), quarterfinals, semifinals, the Championship, or every game together. Players' single-game records (points, rebounds, assists, steals, blocks, threes, field goals, free throws, offensive rebounds) and teams' (most and fewest points, largest margin, threes, rebounds, assists, steals, blocks), each with who holds it and the next three, and the totals for any season and round (top 40). Group play is the default.
+- **The Cup career lists left the All-time lists' dropdown**; they are the Cup tab's totals now.
+
+Tested: 1,602 checks pass (new: a group game, a knockout game and the Championship each in its own book; a non-Cup game left out). Rendered: group play's points record (Fox 60), the Championship's (Anthony Davis 41, 12/9/23), this Cup's knockout rounds (Wembanyama 40, 12/4), the totals (Gilgeous-Alexander 642 in 20 games).
+Unproven: the 2026 Championship (12/11) in the results store; it should arrive with that night's results like any other game.
+
 ## 0.257.0 (2026-12-05 late): the user's review of six screenshots
 
 - **Runs without a stat, by quarter** (the user: "is draymonds minutes without a point in the fourth quarter tracked? or is it only full game stats"). It was full games only. `quarterZeroLines` (src/situations/concepts.js): a player's last games that he played in a quarter without scoring in it, against his scoring rate this season (no scoring play in that many minutes), every player and every quarter, one line a player, at 1 in 100 or rarer. A game whose quarter lines aren't on file ends a run. In the Runs without a stat table: "no points in the 4th quarter". Tonight: Draymond Green, 13 straight games he played the 4th (81 minutes, 7 shots, 2 free throws), every one this season, 1 in 222; Nikola Jović, Fred VanVleet (1st quarter), and four more.

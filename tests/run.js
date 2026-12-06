@@ -1608,6 +1608,25 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     "all-time lists: George T. Johnson and George Johnson (2,082 blocks) are one player, Eddie Johnson and Eddie A. Johnson two; a complete minutes list ranks every row",
     JSON.stringify([r.boards.blk, r.boards.pts, r.boards.min]));
 }
+// ---------- 0.258.0: the NBA Cup by season and round (the user, 12/5: "the round robin games cant be compared to knockout round or
+// finals game. quarterfinal and semifinals cant be compared to finals") ----------
+{
+  const M = await import("../src/records/cuphistory.js");
+  const past = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-cup-games-2023-26.json"), "utf8"));
+  const cupF = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-cup-2026-27.json"), "utf8"));
+  const g0 = cupF.group[0], plRow = (side, pts) => [side, 1, 30, pts, 10, 20, 2, 5, 3, 4, 8, 6, 2, 1, 1, 2, 6, 2, 5];
+  const rows = [{ id: "x1", d: g0.d, h: g0.home, a: g0.away, hs: 100, as: 90, pl: { 1: plRow(0, 61), 2: plRow(1, 30) } },
+    { id: "x2", d: cupF.knockout.quarterfinals[0], h: "SAS", a: "DAL", hs: 120, as: 110, pl: { 3: plRow(0, 45) } },
+    { id: "x3", d: "2026-11-01", h: "BOS", a: "NYK", hs: 99, as: 98, pl: { 4: plRow(0, 70) } }];
+  const H = M.cupHistory({ past, rows, cup: cupF, season: 2026, names: { 1: "Group Star", 3: "Knockout Star", 4: "Not A Cup Game" } });
+  const grp = M.cupRecordsBy(H, { rounds: "group" }), ko = M.cupRecordsBy(H, { rounds: "ko" }), fin = M.cupRecordsBy(H, { rounds: "final" }), y25 = M.cupRecordsBy(H, { season: 2025, rounds: "all" });
+  const tot = M.cupRecordsBy(H, {}).totals.find((x) => x.name === "Shai Gilgeous-Alexander");
+  ok(past.games.length === 201 && H.seasons.join() === "2023,2024,2025,2026" && grp.players.pts[0].name === "Group Star" && grp.players.pts[0].value === 61
+    && ko.players.pts[0].name === "Knockout Star" && fin.players.pts[0].value === 41 && fin.players.pts[0].name === "Anthony Davis"
+    && !H.lines.some((l) => H.names[l[1]] === "Not A Cup Game") && y25.games === 67 && fin.teams.margin.every((x) => x.value > 0) && tot && tot.gp >= 16,
+    "NBA Cup by round: a group game, a knockout game and the Championship each in its own book; a non-Cup game left out; 67 games in the 2025 Cup",
+    JSON.stringify({ g: grp.players.pts[0], k: ko.players.pts[0], f: fin.players.pts[0], y25: y25.games }));
+}
 // ---------- NBA Cup career lists from the Cup media guide (the user, 11/12) ----------
 {
   const { cupRecords, cupOnly } = await import("../src/records/cup.js");

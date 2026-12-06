@@ -402,6 +402,15 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const { cupVsSeason } = await import("../src/records/cupform.js");
       const vsSeason = cupVsSeason({ teamFiles, cup });
       console.log(`NBA Cup vs season: ${vsSeason.players.length} players with 2+ Cup games, ${vsSeason.teams.length} teams`);
+      // 0.258.0 (the user, 12/5: "id like to see QF, SF, and championship records … filters to look by season"): every Cup game of
+      // every season, by round, for the Cup tab's records and totals (src/records/cuphistory.js)
+      try {
+        const { cupHistory } = await import("../src/records/cuphistory.js");
+        const pf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-cup-games-\d{4}-\d{2}\.json$/.test(f)).sort().pop();
+        const H = cupHistory({ past: pf ? JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8")) : null, rows: allGames(store).filter((g) => g.pl && g.hs != null), cup, season: season - 1, names: NAMES });
+        fs.writeFileSync(path.join(root, "docs", "data", "cuphistory.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, ...H }));
+        console.log(`NBA Cup history: ${H.games.length} games over ${H.seasons.length} Cups (${H.seasons.map((y) => `${y}: ${H.games.filter((g) => g.season === y).length}`).join(", ")}), ${H.lines.length} player lines`);
+      } catch (e) { warnings.push(`NBA Cup history: ${e.message}`); }
       cupOut = { vsSeason, played: c.cupGamesPlayed, tonight: c.tonight, boards: Object.fromEntries(Object.entries(c.boards).map(([k, rows]) => [k, rows.slice(0, 25).map(({ name, team, live, now, base, rank, preRank }) => ({ name, team, live, now, base, rank: rank ?? null, preRank: preRank ?? null }))])),
         schedule: cup.group.filter((g) => g.d >= today).slice(0, 15), standings: c.standings, problems: c.problems };
       console.log(`NBA Cup: ${c.cupGamesPlayed} Cup games played this season, ${c.items.length} Cup marks within reach, ${c.tonight.length} Cup games tonight`);
@@ -1850,6 +1859,8 @@ for (const f of ["ratings.js", "withwithout.js", "leaders.js", "oddlines.js", "l
 fs.mkdirSync(path.join(root, "docs", "ref"), { recursive: true });
 for (const f of fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-(record-book|single-game-bests|postseason-careers)-/.test(f))) fs.copyFileSync(path.join(root, "src", "data", f), path.join(root, "docs", "ref", f.replace(/-\d{4}-\d\d\.json$/, ".json")));
 fs.copyFileSync(path.join(root, "src", "names.js"), path.join(root, "docs", "lib", "names.js"));   // 0.255.0: tonight.js imports it
+fs.mkdirSync(path.join(root, "docs", "lib", "records"), { recursive: true });
+fs.copyFileSync(path.join(root, "src", "records", "cuphistory.js"), path.join(root, "docs", "lib", "records", "cuphistory.js"));   // 0.258.0: the Cup tab's records by season and round
 fs.mkdirSync(path.join(root, "docs", "lib", "anticipate"), { recursive: true });
 for (const f of ["tonight.js", "briefing.js", "learn.js", "buzz.js", "ledger.js", "weigh.js", "overlaps.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
 fs.mkdirSync(path.join(root, "docs", "lib", "site"), { recursive: true });
