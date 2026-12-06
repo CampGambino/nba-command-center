@@ -1229,7 +1229,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 11, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 12, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -1549,6 +1549,41 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   const sg = rd("nba-single-game-bests-2026-27.json");
   ok(sg["Regular season"].pts.floor === 57 && sg["Regular season"].fg3m.floor === 11 && sg["NBA Cup"].pts.games[0].value === 60 && sg["Regular season"].pts.games.some((g) => g.player === "Joe Fulks" && g.value === 63),
     "single-game lists: floors (57 points, 11 threes), the Cup's list, a row whose numbers wrapped");
+}
+
+// ---------- 0.256.0: lines that tell one story twice, made one (the user, 12/5: "1 makes sense, 2 only if it's confirmed the
+// stat from the double double streak is the same as the stat streak, 3 works, 4 … if the recent portion is a streak for the
+// current filter, 5 sure") ----------
+{
+  const { mergeOverlaps } = await import("../src/anticipate/overlaps.js");
+  const L = [
+    { key: "own|1|pts", kind: "pace", team: "X", player: "Ty Jerome", id: "1", text: "Ty Jerome's 326 points through 13 games are his most through 13 games of any season (previous: 262, '25-26)", score: 2.9 },
+    { key: "season|1|ppg,fgp", kind: "season", team: "X", player: "Ty Jerome", id: "1", text: "Ty Jerome this season (13 games): 25.1 PPG (career-high), 55.6% FG (career-high)", score: 2.75 },
+    { kind: "streak", team: "NYK", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns: double-double in 20 straight games, going back to last season (every game this season, 16)", score: 3, sr: { k: "dd", n: 20, since: "2026-04-01", last: "2026-11-24", base: "Karl-Anthony Towns: double-double in 20 straight games, going back to last season (every game this season, 16)" } },
+    { kind: "streak", team: "NYK", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns: 10+ rebounds in 20 straight games, going back to last season (every game this season, 16); the 9th-longest such run since 1973-74", score: 3.2, sr: { k: "reb10", n: 20, since: "2026-04-01", last: "2026-11-24", base: "Karl-Anthony Towns: 10+ rebounds in 20 straight games, going back to last season (every game this season, 16)" } },
+    { kind: "streak", team: "SAS", player: "Victor Wembanyama", text: "Victor Wembanyama: double-double in 5 straight games", score: 2, sr: { k: "dd", n: 5, since: "2026-11-15", last: "2026-11-24", base: "Victor Wembanyama: double-double in 5 straight games" } },
+    { kind: "streak", team: "SAS", player: "Victor Wembanyama", text: "Victor Wembanyama: 10+ rebounds in 5 straight games", score: 2, sr: { k: "reb10", n: 5, since: "2026-11-14", last: "2026-11-24", base: "Victor Wembanyama: 10+ rebounds in 5 straight games" } },
+    { kind: "streak", team: "POR", player: "Donovan Clingan", text: "Donovan Clingan: 10+ rebounds in 8 straight games", score: 2.4, sr: { k: "reb10", n: 8, since: "2026-11-10", last: "2026-11-24", base: "Donovan Clingan: 10+ rebounds in 8 straight games" } },
+    { kind: "lead", team: "POR", player: "Donovan Clingan", run: 8, stat: "rebounds", more: ["blocks 6 straight"], text: "Donovan Clingan: has led POR in rebounds 8 straight games, blocks 6 straight", score: 2.2 },
+    { key: "vsopp|9|PHI|dd", kind: "vsopp", team: "ATL", opp: "PHI", player: "Jalen Johnson", text: "Jalen Johnson has a double-double in 7 of his last 12 games vs. PHI (he does it in 36% of his games overall since 2016-17); 15.8 PPG, 7.4 RPG, 4.2 APG in those games", score: 2.5 },
+    { key: "matchup|ATL|Jalen Johnson|x", kind: "matchup", team: "ATL", player: "Jalen Johnson", text: "Streak vs PHI · 7: Jalen Johnson has a double-double in 7 straight games against the 76ers.", score: 2.8 },
+    { key: "vsopp|5|ATL|pts30", kind: "vsopp", team: "NYK", opp: "ATL", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns has 30+ points in 8 of his last 20 games vs. ATL (19% of all his games since 2016-17); 26.1 PPG", score: 2.5 },
+    { key: "matchup|NYK|Karl-Anthony Towns|x", kind: "matchup", team: "NYK", player: "Karl-Anthony Towns", text: "Streak vs ATL · 4: Karl-Anthony Towns has a double-double in 4 straight games against the Hawks.", score: 2.8 },
+    { key: "find|rate|3136195", kind: "find", team: "NYK", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns has the most rebounds in the NBA this season. He ranks 51st in minutes played", score: 3.1 },
+    { key: "find|first|3136195|reb", kind: "find", team: "NYK", player: "Karl-Anthony Towns", text: "Karl-Anthony Towns leads the NBA in rebounding (13.9 rebounds a game): he has never led the league in rebounding (last season's leader: Nikola Jokić, 12.9)", score: 3.4 },
+  ];
+  const M = mergeOverlaps(L), has = (re) => M.filter((l) => re.test(l.text));
+  ok(M.length === 9
+    && has(/^Ty Jerome's 326 points through 13 games .*\(previous: 262, '25-26\): 25\.1 PPG, a career high; also 55\.6% FG \(career-high\)$/).length === 1
+    && has(/^Karl-Anthony Towns: double-double in 20 straight games, with 10\+ rebounds in each, going back to last season .*; as a 10\+ rebounds run, the 9th-longest/).length === 1
+    && has(/^Victor Wembanyama: /).length === 2
+    && has(/^Donovan Clingan: 10\+ rebounds in 8 straight games, leading POR in rebounds in each; he has also led POR in blocks 6 straight$/).length === 1
+    && has(/^Streak vs PHI · 7: Jalen Johnson has a double-double in 7 straight games against the 76ers, and in 7 of his last 12 \(he does it in 36%.*in those games$/).length === 1
+    && has(/Karl-Anthony Towns has 30\+ points in 8 of his last 20/).length === 1 && has(/^Streak vs ATL · 4:/).length === 1
+    && has(/leads the NBA in rebounding \(13\.9 rebounds a game; also the most rebounds in total, though only 51st in minutes played\): he has never led/).length === 1
+    && M.every((l) => !l.merged || (l.absorbed?.length && l.was)),
+    "overlaps: own + season average; a double-double run + the same games' 10+ rebounds (not a run that started a day apart); a run + leading his team in it; a run vs PHI + his last 12 vs PHI (not 30+ points beside double-doubles); two tellings of one NBA lead",
+    JSON.stringify(M.map((l) => l.text)));
 }
 
 // ---------- NBA Cup career lists from the Cup media guide (the user, 11/12) ----------

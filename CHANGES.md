@@ -2,6 +2,21 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.256.0 (2026-12-05): one line for a story told twice
+
+The user, 12/5, on the five overlaps found over 12 nights: **"1 makes sense / 2 only if it's confirmed the stat from the double double streak is the same as the stat streak / 3 works / 4 are you sure that the overall mark and the recent streak are from the same opponent? It makes sense if the recent portion is a streak for the current filter / 5 sure"**.
+
+src/anticipate/overlaps.js `mergeOverlaps`, run on tonight's lines (after mergeSameClaims) and on the league list. The merged line keeps the better-scored line's key and kind, the better score, `was` (so a merge alone isn't "new") and `absorbed` (so the league list doesn't bring the other back). Nothing either line said is dropped.
+1. **"His most <stat> through N games" + the season line's career-high average of that stat** (career-low for fewest points), same N: "Ty Jerome's 401 points through 18 games are his most through 18 games of any season (previous: 226, '24-25): 22.3 PPG, a career high". The season line's other numbers follow ("; also 42.0% FG (career-low)").
+2. **A double-double run + a 10+ rebounds (or 10+/20+/25+/30+ points) run**: only when the two runs are the same games (length, first game and last game all equal, from trends.json), so each double-double of the run had that stat. An 8+ assists run never merges. Streak lines now carry `sr` (their run).
+3. **A run + leading his team in that stat for the same number of straight games** (team-leader lines now carry `more`, the other stats they list).
+4. **His last N games against tonight's opponent + the matchup box's streak against it**: same opponent (the streak line's "Streak vs PHI" and the window's "vs. PHI"), the same feat (a double-double / 30+ points / …), and the streak no longer than the window's count, so the streak is the recent part of that window. "30+ points in 8 of his last 20 vs. ATL" beside "a double-double in 4 straight against the Hawks" stays two lines.
+5. **"Has the most <stat> in the NBA" + "leads the NBA in <stat>"** for the same player and stat.
+
+Tonight: 188 lines → 185 (Tatum, Jerome, Duncan Robinson). Over the 12 nights checked, about 84 pairs.
+
+Tested: 1,599 checks pass (a new one with the five cases, plus Wembanyama's runs a day apart, which stay two lines).
+
 ## 0.255.1 (2026-12-05): NBA Cup knockout games count as Cup games
 
 The user, 12/5: **"are nba cup stats being tracked tonight? … Were the semifinals and quarterfinal games not marked? We should be checking career totals and checking against single game records."**

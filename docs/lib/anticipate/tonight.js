@@ -40,6 +40,7 @@ import { weigh, squash } from "./weigh.js";
 import { cushion, needed } from "../situations/leaders.js";
 import { formRows } from "../situations/form.js";
 import { nameKey } from "../names.js";
+import { mergeOverlaps } from "./overlaps.js";
 import { TEAMS } from "../teams.js";
 import { lineRank, promOf } from "./briefing.js";
 
@@ -130,7 +131,7 @@ function streakLines(trends, teams) {
     // of his own career once it is half the bar (s.ownBest: his longest before).
     const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
     if (s.bar && s.length < s.bar && !hist && !mine) continue;
-    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, ...(old && old !== `${head}${every}` ? { was: old } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
+    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old && old !== `${head}${every}` ? { was: old } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
   }
   return out;
 }
@@ -152,7 +153,7 @@ function leadLines(leaders, teams) {
     L.sort((a, b) => b.run - a.run);
     if (L.length === 1) return L[0];
     const rest = L.slice(1).map((l) => `${l.stat} ${l.run} straight`);
-    return { ...L[0], was: L[0].text, text: `${L[0].player}: has led ${L[0].team} in ${L[0].stat} ${L[0].run} straight games, ${rest.length > 1 ? `${rest.slice(0, -1).join(", ")} and ${rest[rest.length - 1]}` : rest[0]}`, score: Math.round((L[0].score + 0.2 * (L.length - 1)) * 100) / 100 };
+    return { ...L[0], more: rest, was: L[0].text, text: `${L[0].player}: has led ${L[0].team} in ${L[0].stat} ${L[0].run} straight games, ${rest.length > 1 ? `${rest.slice(0, -1).join(", ")} and ${rest[rest.length - 1]}` : rest[0]}`, score: Math.round((L[0].score + 0.2 * (L.length - 1)) * 100) / 100 };
   });
 }
 
@@ -1311,7 +1312,8 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   }
   const merged = mergeSameClaims(others0);
   covered.push(...(merged.covered || []));
-  const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(merged)))
+  // 0.256.0: five kinds of lines that tell one story twice, made one (src/anticipate/overlaps.js)
+  const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(mergeOverlaps(merged))))
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
       if (st === "Out" || st === "Doubtful") return [];

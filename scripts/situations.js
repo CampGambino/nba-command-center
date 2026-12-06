@@ -1714,6 +1714,8 @@ try {
     try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");
       const { briefing, withoutTonights, whoWeight, compactParts } = await import("../src/anticipate/briefing.js");
+      // 0.256.0: the league list's two tellings of one lead ("has the most rebounds…" and "leads the NBA in rebounding…") made one
+      if (Array.isArray(args.prep?.finds)) { const { mergeOverlaps } = await import("../src/anticipate/overlaps.js"); args.prep.finds = mergeOverlaps(args.prep.finds); }
       const cand = tonightCandidates(args);
       for (const l of cand.all) if (l.player) l.player = ACCENTS.get(l.player) || l.player;   // 0.145.0: one spelling per player (the line's text stays as built)
       const seenFile = path.join(root, "history", "briefing-seen.json");
@@ -1847,7 +1849,7 @@ fs.mkdirSync(path.join(root, "docs", "ref"), { recursive: true });
 for (const f of fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-(record-book|single-game-bests|postseason-careers)-/.test(f))) fs.copyFileSync(path.join(root, "src", "data", f), path.join(root, "docs", "ref", f.replace(/-\d{4}-\d\d\.json$/, ".json")));
 fs.copyFileSync(path.join(root, "src", "names.js"), path.join(root, "docs", "lib", "names.js"));   // 0.255.0: tonight.js imports it
 fs.mkdirSync(path.join(root, "docs", "lib", "anticipate"), { recursive: true });
-for (const f of ["tonight.js", "briefing.js", "learn.js", "buzz.js", "ledger.js", "weigh.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
+for (const f of ["tonight.js", "briefing.js", "learn.js", "buzz.js", "ledger.js", "weigh.js", "overlaps.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
 fs.mkdirSync(path.join(root, "docs", "lib", "site"), { recursive: true });
 for (const f of ["trim.js", "post.js"]) fs.copyFileSync(path.join(root, "src", "site", f), path.join(root, "docs", "lib", "site", f));   // 0.137/0.139: the Watch List's folding rules and post-ready wording
 fs.mkdirSync(path.join(root, "docs", "lib", "espn"), { recursive: true });
