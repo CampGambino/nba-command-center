@@ -1,165 +1,124 @@
 {
- "id": "2026-12-04",
- "date": "2026-12-04",
- "generatedAt": "2026-12-05T13:20:00.372Z",
+ "id": "2026-12-05",
+ "date": "2026-12-05",
+ "generatedAt": "2026-12-06T22:04:04.601Z",
  "searched": [
-  "ESPN scoreboard for 12/4 (2 games, both NBA Cup quarterfinals)",
-  "AP recaps for both games (ESPN summary API, article.story)",
-  "NBA.com Emirates NBA Cup quarterfinals live blog (12/4)",
-  "Yahoo syndications: ClutchPoints (Hawks-76ers), SB Nation (Spurs-Mavericks), Hawks On SI takeaways",
-  "CBS Sports AP recap page for Spurs-Mavericks",
-  "Web searches for Flagg's 2,000 points and the two quarterfinals (rollingout.com and landofbasketball.com could not be read)"
+  "ESPN scoreboard for 12/5 (2 games, both NBA Cup quarterfinals)",
+  "AP recaps for both games (ESPN summary API, article.story) and ESPN's Grizzlies-Blazers story",
+  "NBA.com Emirates NBA Cup quarterfinals live blog (12/5)",
+  "Yahoo syndications: ClutchPoints (Ausar Thompson; Spencer and Jerome), MLive (Pistons), SB Nation (Pistons), Commercial Appeal pregame",
+  "ESPN play-by-play for both games (runs, Jenkins' first half)",
+  "talkbasket.net and memesita.com could not be read"
  ],
- "summary": "Two Cup quarterfinals: Atlanta came back from 13 down to beat Philadelphia behind Aaron Wiggins' 18 fourth-quarter points, and Wembanyama's 40 beat Cooper Flagg's 38 as Flagg reached 2,000 career points before turning 20. 15 claims: 11 true, 1 out of date (the ATL-PHI series is now tied 203-203), 1 wrong (AP's 'Spurs have won 5 of 6'; our results say 4 of 6), 2 can't check. 8 found, 4 missed (Harper tying his career high, Flagg's teenage 30-point games, LeBron's season-high 28 and his best half as a 76er).",
+ "summary": "Boston beat short-handed Detroit (no Cunningham or Duren) behind a 38-23 third quarter to reach its first Cup semifinal, and Memphis held Portland to 88 points and 36% shooting while Ja Morant scored 26 against his old team. 11 claims: 10 true, 1 wrong (SB Nation's 20-rebound margin; our box score has 15). 6 found (4 by the site, 1 by NBA Live, 1 by both), 4 missed: Cup knockout firsts, two teammates matching the other team's quarter, Portland's worst free-throw game, and Detroit's count of games outrebounded by 10+.",
  "items": [
   {
-   "claim": "Cooper Flagg passed 2,000 career points at 19 years, 348 days; only LeBron James got there younger.",
-   "player": "Cooper Flagg",
-   "team": "DAL",
-   "source": "AP recap; NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "claim": "Ausar Thompson had 18 points, 13 rebounds and 10 assists, his second triple-double of the season and of his career.",
+   "player": "Ausar Thompson",
+   "team": "DET",
+   "source": "AP recap; ClutchPoints via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/ausar-thompson-records-2nd-career-050054504.html",
    "verdict": "true",
    "ours": "found",
-   "note": "Career logs plus this season: 1,965 entering, 38 tonight, 2,003 now, in his 91st game. Briefing (last night): 2nd-youngest to 2,000 among players who debuted since 1973-74, at 19y 348d, behind LeBron (19y 332d)."
+   "note": "Season box scores: 18-13-10 on 12/5 and 17-11-11 on 11/12; none in his career logs (regular season 2023-24 to 2025-26) or the ESPN logs with playoffs, so both 'season' and 'career' are right. NBA Live: in-game triple-double card. The site's triple-double leaders (featlive.json) list him among four players with one."
   },
   {
-   "claim": "Daniel Gafford set a career high with 32 points, adding 11 rebounds and three 3-pointers.",
-   "player": "Daniel Gafford",
-   "team": "DAL",
-   "source": "AP recap; NBA.com live blog",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Career logs: previous best 31 points; season high was 20. Streaks & outliers: career high in points (previous 31) and threes (3, previous 1). NBA Live: ⭐ CAREER HIGH (32 beats 31, above the 22 floor). Briefing also has Flagg 38 + Gafford 32 as a 35+/30+ teammate pair."
-  },
-  {
-   "claim": "Dylan Harper's 31 points matched his career high for the second straight game; it was his third 31-point game this season.",
-   "player": "Dylan Harper",
-   "team": "SAS",
-   "source": "AP recap; SB Nation",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
+   "claim": "Boston reached the NBA Cup semifinals for the first time in franchise history.",
+   "team": "BOS",
+   "source": "NBA.com Cup live blog",
+   "url": "https://www.nba.com/news/emirates-nba-cup-quarterfinals-celtics-pistons-grizzlies-blazers-live-updates",
    "verdict": "true",
    "ours": "missed",
-   "note": "Season box scores: 31 on 11/15, 12/2 and 12/4; his rookie-year high was 24. The site only mentions his 31 inside the Wembanyama 40+/30+ teammate line; no line calls it a tie of his career high, and NBA Live's ⭐ card fires only when a high is beaten.",
-   "cut": "Streaks & outliers: list every tie of a career high (and a 3rd game at exactly that number), not only when the night is far above the player's average"
+   "note": "Cup history (cuphistory.json, 2023 on): Boston's only earlier knockout game was a 122-112 quarterfinal loss at Indiana on 12/4/23. Memphis had never played a knockout game before 12/5, so it is also in its first semifinal. No line on the site mentions either.",
+   "cut": "Cup knockout firsts from cuphistory.json: flag a team reaching the semifinal or final for the first time (and its first knockout win)"
   },
   {
-   "claim": "Wembanyama (40) and Harper (31) were the first Spurs pair to both score 30+ in back-to-back games since George Gervin and Mike Mitchell in 1984.",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
-   "verdict": "can't check",
-   "ours": "n/a",
-   "note": "Our box scores confirm both games (12/2: Wembanyama 34, Harper 31; 12/4: 40 and 31), but the 'since 1984' part reaches before our data. The site has the 12/4 pair as a 40+/30+ teammate line (Spurs' 14th since 1973-74) and Wembanyama's 16th 40-point game at 22 or younger."
-  },
-  {
-   "claim": "De'Aaron Fox had 19 points, 10 rebounds and 13 assists, his first triple-double since 2018.",
-   "player": "De'Aaron Fox",
-   "team": "SAS",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Career logs: his only earlier triple-double was 11/1/2018, so this is his 2nd career. Streaks & outliers: 13 assists, season high (previous 10). NBA Live: in-game triple-double card; NBA Live leaders now list Fox under 'a triple-double'. The 'first since 2018' angle itself is not written anywhere."
-  },
-  {
-   "claim": "Flagg now has 17 30-point games as a teenager, 3 short of LeBron's 20, and is tied with LeBron at 11 for teenage 30-5-5 games.",
-   "player": "Cooper Flagg",
-   "team": "DAL",
-   "source": "NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
+   "claim": "Boston won the third quarter 38-23, and Derrick White (12) and Jayson Tatum (11) between them scored as many as all of Detroit in it.",
+   "team": "BOS",
+   "source": "AP recap; MLive via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/pistons-bounced-nba-cup-celtics-032051115.html",
    "verdict": "true",
    "ours": "missed",
-   "note": "Career logs plus this season: Flagg 17 30-point games and 11 30/5/5 games (all before age 20). LeBron before his 20th birthday (12/30/04): 20 30-point games and 11 30/5/5 games. The site has only the 2,000-point age line.",
-   "cut": "Age-split counts: for players under 20 (or 21), count 30-point and 30/5/5 games and rank them against the all-time teen leaders, as the briefing already does for career-point milestones"
+   "note": "Results file: quarters BOS 25-26-38-28, DET 28-31-23-21; quarter lines give White 12 (4-of-5) and Tatum 11 (4-of-7) in the 3rd, 23 together. Game Flow's 'outscored' list and NBA Live's card cover one player outscoring a whole team, not two teammates, and 38 is not in the season's top team quarters (the 10th-best is 45).",
+   "cut": "Game Flow: two teammates matching or outscoring the whole opponent in a quarter (from the quarter lines), alongside the one-player list"
   },
   {
-   "claim": "Joel Embiid set a career high for assists in a half with 8 in the first half, finishing with 24 points and 9 assists.",
-   "player": "Joel Embiid",
-   "team": "PHI",
-   "source": "AP recap; NBA.com live blog",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909450",
-   "verdict": "can't check",
-   "ours": "n/a",
-   "note": "Box score has 24 points and 9 assists (9 ties his season high, also on 11/21 and 12/1). Our quarter lines carry points and shots but no assists, and no career half data."
+   "claim": "Ja Morant scored 26 points against Memphis, his former team.",
+   "player": "Ja Morant",
+   "team": "POR",
+   "source": "AP recap; ESPN; ClutchPoints via Yahoo",
+   "url": "https://www.espn.com/nba/story/_/id/50700189/grizzlies-beat-blazers-face-spurs-nba-cup-semifinals",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 26 on 10-of-21, 4 threes. His only earlier game against Memphis was 14 points on 10/29, so 26 is his career best against them: NBA Live: 🆚 BEST EVER vs OPP (20-34 band). Streaks & outliers: 4 threes, season high (previous 2). His 26 points also beat his season high of 24, which no line states."
   },
   {
-   "claim": "LeBron James scored a season-high 28 points and made 5 of 7 threes.",
-   "player": "LeBron James",
-   "team": "PHI",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909450",
+   "claim": "Memphis outrebounded Portland 59-48.",
+   "team": "MEM",
+   "source": "AP recap; ESPN",
+   "url": "https://www.opb.org/article/2026/12/06/grizzlies-beat-trail-blazers-102-88/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: Memphis 59 (11 offensive, 48 defensive). Portland's players had 44; AP's 48 likely counts team rebounds, which we don't keep. After the game: briefing last-night line, 59 is the Grizzlies' most this season and the most the Blazers have allowed. (Memphis' 48 defensive rebounds beat this season's league best of 45 in highs.json.)"
+  },
+  {
+   "claim": "Portland shot 36.2% from the field and scored 88 points.",
+   "team": "POR",
+   "source": "AP recap; ClutchPoints via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/grizzlies-cam-spencer-ty-jerome-064434929.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 34-of-94 (36.2%), 88 points. After the game: briefing last-night line, Portland's fewest points and worst shooting game this season, and the fewest points and worst shooting any team has had against Memphis this season."
+  },
+  {
+   "claim": "Portland made only 5 of its 14 free throws.",
+   "team": "POR",
+   "source": "ClutchPoints via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/grizzlies-cam-spencer-ty-jerome-064434929.html",
    "verdict": "true",
    "ours": "missed",
-   "note": "Season box scores: previous high 25 (11/25) points and 4 threes (11/23, 11/25). Streaks & outliers lists him for '5 threes (averages 1.4)' but marks neither as a season high, because the margins (+3 points, +1 three) fall under its floors (4 points, 1.2 threes).",
-   "cut": "Streaks & outliers: flag a season high whenever it beats the old one, at least for regular starters (drop or lower the FLOOR margins in src/situations/trends.js)"
+   "note": "Box score: 5-of-14 (35.7%). Across this season's team box scores that is the worst free-throw percentage by any team with 10+ attempts (next: Miami 8-of-18 on 11/8). teamlive.json keeps field-goal and 3-point percentage both ways but not free throws, and no line says it.",
+   "cut": "teamlive.json and the briefing's team marks: worst free-throw percentage by a team this season (10+ attempts), with the 📊 WORST THIS SEASON card"
   },
   {
-   "claim": "LeBron scored 19 first-half points, his most in a half as a 76er.",
-   "player": "LeBron James",
-   "team": "PHI",
-   "source": "NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Quarter lines (history/results qp), all 18 of his Philadelphia games: 3 in the 1st + 16 in the 2nd = 19; his previous best first half was 16 (11/8, 11/23, 11/25). Game Flow's halves list is league-wide top 30 only.",
-   "cut": "Quarter lines: flag a player's best quarter or half of the season (and with his current team) when it beats his previous best, not only league-top lists"
-  },
-  {
-   "claim": "Aaron Wiggins scored all 18 of his points in the 4th quarter, going 7 of 11 with two threes.",
-   "player": "Aaron Wiggins",
-   "team": "ATL",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909450",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter lines: 0 points in Q1-Q3 (0-5 FG), 18 in Q4 on 7-11, 2-4 3PT, 2-4 FT. NBA Live: 15+ points in a quarter card."
-  },
-  {
-   "claim": "Atlanta has 8 wins this season after trailing by 10 or more, the most in the NBA (Philadelphia and Detroit next with 7).",
-   "team": "ATL",
-   "source": "NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow (flowstats by10 and leadTable comeback10): ATL 8-8 when down 10+, most wins; PHI and DET 7. Tonight's comeback was from 13 down, ATL's 3rd straight win from 10+ down (backRun)."
-  },
-  {
-   "claim": "Philadelphia had been 13-0 when leading by double digits before losing a 13-point lead to Atlanta.",
-   "team": "PHI",
-   "source": "NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow: PHI now 13-1 when up 10+; leadTable has the 13-point lead vs ATL as its biggest lead lost this season (blown10: 1)."
-  },
-  {
-   "claim": "Atlanta outrebounded Philadelphia 49-32 and outscored the 76ers' bench 32-8.",
-   "team": "PHI",
-   "source": "AP recap; Hawks On SI",
-   "url": "https://sports.yahoo.com/nba/articles/instant-takeaways-atlanta-hawks-107-030728443.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Box scores: ATL 49 rebounds, PHI 32; bench points 32-8. Briefing: 32 is the 76ers' fewest rebounds this season (previous low 33 on 11/23) and the fewest the Hawks have allowed."
-  },
-  {
-   "claim": "Philadelphia led the all-time series with Atlanta 203-202 coming into the game.",
-   "team": "ATL",
-   "source": "NBA.com live blog",
-   "url": "https://www.nba.com/news/emirates-nba-cup-2026-live-updates-quarterfinals-december-4",
-   "verdict": "out of date",
-   "ours": "found",
-   "note": "Matchup box (series.json): now tied 203-203 since 1949-50. Also there: ATL has won 10 straight over PHI since 1/10/24, tying the longest run in the series (PHI 10, 1966-67)."
-  },
-  {
-   "claim": "San Antonio has won five of its past six games.",
-   "team": "SAS",
-   "source": "AP recap",
-   "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909451",
+   "claim": "Detroit was outrebounded by 20, its 4th game this season losing the boards by 19 or more and its 6th by double digits.",
+   "team": "DET",
+   "source": "SB Nation via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/pistons-vs-celtics-final-score-033424007.html",
    "verdict": "wrong",
+   "ours": "missed",
+   "note": "Our box score has Boston 46, Detroit 31: a margin of 15, not 20. Detroit's games outrebounded by 19+: 3 (-19 vs ATL 11/22, -20 vs ORL 11/29, -19 vs MEM 12/2). By 10+: 6 including tonight (also -12 vs CHA 10/28, -11 vs DEN 11/30), so the double-digit count is right. The briefing says only that 31 was the fewest Boston has allowed; no line counts Detroit's lopsided rebounding games.",
+   "cut": "Team form lines: count of games this season outrebounded (or outrebounding) by 10+ and by 15+, with the last few, when the count is high for the league"
+  },
+  {
+   "claim": "Jayson Tatum led everyone with 27 points, adding 6 rebounds, 6 assists, 3 blocks and 4 threes, 12 of the points in the 1st quarter.",
+   "player": "Jayson Tatum",
+   "team": "BOS",
+   "source": "NBA.com Cup live blog; SB Nation; MLive",
+   "url": "https://www.nba.com/news/emirates-nba-cup-quarterfinals-celtics-pistons-grizzlies-blazers-live-updates",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score 27-6-6, 3 blocks, 4-of-6 threes; quarter lines give 12 on 5-of-8 in the 1st. Streaks & outliers: 3 blocks, season high (previous 2)."
+  },
+  {
+   "claim": "Cam Spencer scored 24 off the bench with five 3-pointers (on 8 tries) and 7 assists; Memphis' bench outscored Portland's 51-20.",
+   "player": "Cam Spencer",
+   "team": "MEM",
+   "source": "AP recap; ClutchPoints via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/grizzlies-cam-spencer-ty-jerome-064434929.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 24 points, 5-of-8 from three, 7 assists; bench 51-20 (Memphis' starters also scored exactly 51). Not a career high (27) and 5 threes ties his season high. Streaks & outliers: 5 threes (averages 1.9). Before the game, prep had his usage up to 24.5% over his last 5 games."
+  },
+  {
+   "claim": "Daniss Jenkins had 16 first-half points without a miss, 6-for-6 from the field, then scored only 6 after the break.",
+   "player": "Daniss Jenkins",
+   "team": "DET",
+   "source": "NBA.com Cup live blog; MLive via Yahoo",
+   "url": "https://www.nba.com/news/emirates-nba-cup-quarterfinals-celtics-pistons-grizzlies-blazers-live-updates",
+   "verdict": "true",
    "ours": "n/a",
-   "note": "Our results (and ESPN's scoreboard): the last six are L at POR 11/25, W LAL, W BOS, L at MIL 11/30 (125-132), W TOR, W at DAL: 4 of 6. They are 19-5."
+   "note": "Quarter lines: 8 + 8 in the half, 6-of-7 FG and 2-of-3 from three, 2-of-2 FT; ESPN's play-by-play shows the one miss was a heave at the halftime horn, so the claim holds otherwise. 6 points in the 3rd, 0 in the 4th; 22 total. Not a high, record or NBA Live line (perfect-shooting cards start at 10-for-10)."
   }
  ]
 }
