@@ -169,7 +169,9 @@ function shotLog(pbp, G, tri) {
  *   games: [{ date, shots: gameFacts().shots }], any order.
  */
 export const BIG_QUARTER = 20;
-const plainName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+// 0.255.0: the shared key (src/names.js). This one kept Jr./III, so a notes list's "P.J. Washington" never met the box
+// scores' "P.J. Washington Jr." and his quarters weren't counted forward.
+import { nameKey as plainName } from "../names.js";
 /**
  * Lists seeded from a team's notes (src/data/seeded-lists.json), counted forward (0.76; the user, 11/16, on the Suns'
  * "MOST 20+ POINT QUARTERS IN THE NBA SINCE 2016-17 (STATHEAD)"). Each row's count is the printed one plus the

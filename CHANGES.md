@@ -2,6 +2,30 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.255.0 (2026-12-05): coverage map fixed, why a hot or cold line is happening, finds uncapped, shared name and rank helpers, weekly news scorecard
+
+The user, 12/5: **"Start with 1, 3, 4, 5, and 6."**
+
+**1. Coverage map** (src/anticipate/coverage.js, docs/data/coverage.json):
+- 89 of the 134 line families on the daily list had no table claiming them. Every one is now either fed to a table (the Game Flow sections and the player page's sections were added: lead, cup, highs, hothand, assists, rotation, outliers, pairs, rest, profile, topdef; the player page's tonight, notes, milestones, streaks, vs, awards, named) or listed in LINE_HOMES with where it shows and why (84 families).
+- New test: every Game Flow section file and player-page section must be on the map, and every line family must be claimed or have a home.
+
+**3. Hot and cold lines say why** (src/anticipate/tonight.js `formWhy`):
+- When his minutes moved 20%+ against his season (and 25+ games of history to compare), the line says so: "his minutes went from 16.0 to 31.0 a game".
+- On hot lines, a regular (0.8 of games together) who missed 3+ of the stretch is named: "with Star Mate out for 4 of the 5".
+- Today's slate: 6 of 15 hot/cold lines got the minutes, 4 named a teammate out.
+
+**4. League finds uncapped** (src/anticipate/finder.js `findScore`): the score kept rising past the old 4.0 ceiling, more slowly above surprise 22/7, topping out at 4.6. 2.16 → 3.66, 4 → 4.21, 5.1 → 4.49.
+
+**5. Shared helpers:**
+- src/names.js: one `nameKey` (accents, periods, apostrophes, hyphens, Jr./Sr./II–V), `outKeys` and `isOut` for the injury report's Out list. Injuries, rosters, closers, Game Flow stats and scripts/flow.js all use it. Game Flow's own version kept "Jr." and "III", so a few seeded names didn't match the box scores; fixed (today's counts unchanged).
+- src/text.js `placeWord` ("the most", "3rd most", "2nd fewest") replaces the copies in edges.js and shotmatch.js.
+
+**6. Weekly news scorecard** (src/anticipate/scorecard.js → docs/data/scorecard.json; home page, above the footer): of the stats in the news that our data holds, the share the site or NBA Live had, Monday to Sunday, with last week beside it and two of the misses. Now: 45 of 68 (66.2%) for 11/30–12/6; 51.9% the week before. The buzz check's instructions now count the v64–v65 NBA Live cards (top duo, team season marks, team streak ends) as found.
+
+Tested: 1,596 checks pass. Built locally: coverage.json has 79 tables and 84 homes; scorecard.json as above; the home page renders the line with no errors.
+Unproven: the scorecard's rate over a full week (only 7 nights of buzz files so far).
+
 ## 0.254.0 (2026-12-05): NBA Live (bridge v65): the most or fewest by any team this season, and team streaks ending
 
 The user, 12/5: **"Instead of teams best or worst, do the worst or best for any team this season: similar to player best this season. Team streaks ending is fine. I prefer a heads up if these are alert cards. Maybe on track display in the last 2:30 if current marks meet the criteria."**

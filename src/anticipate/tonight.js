@@ -39,6 +39,7 @@
 import { weigh, squash } from "./weigh.js";
 import { cushion, needed } from "../situations/leaders.js";
 import { formRows } from "../situations/form.js";
+import { nameKey } from "../names.js";
 import { TEAMS } from "../teams.js";
 import { lineRank, promOf } from "./briefing.js";
 
@@ -295,11 +296,46 @@ function formLines(form, teams, today) {
   for (const dir of ["up", "down"]) {
     for (const r of formRows(form.players, { len: FORM_LEN, key: "pts", dir, floor: FORM_FLOOR, minMinutes: FORM_MIN })) {
       if (!teams.has(r.team) || !r.real || (dir === "up" ? r.z < FORM_Z : r.z > -FORM_Z) || !fresh(r.last)) continue;
-      const n = dir === "up" ? r.above : r.below;
-      out.push({ team: r.team, player: r.name, kind: "form", score: 1.4 + Math.min(1.2, (Math.abs(r.z) - 1) * 0.8),
-        text: `${r.name} is ${dir === "up" ? "hot" : "cold"}: ${r.recentAvg.toFixed(1)} points over his last ${FORM_LEN} vs ${r.baseAvg.toFixed(1)} in his ${r.baseN} games before (${r.z > 0 ? "+" : ""}${r.z.toFixed(1)} SD; ${n} of ${FORM_LEN} ${dir === "up" ? "above" : "below"} normal)` });
+      const n = dir === "up" ? r.above : r.below, why = formWhy(form.players, r, dir);
+      out.push({ team: r.team, player: r.name, kind: "form", score: 1.4 + Math.min(1.2, (Math.abs(r.z) - 1) * 0.8), ...(why.minutes ? { minutes: why.minutes } : {}),
+        text: `${r.name} is ${dir === "up" ? "hot" : "cold"}: ${r.recentAvg.toFixed(1)} points over his last ${FORM_LEN} vs ${r.baseAvg.toFixed(1)} in his ${r.baseN} games before (${r.z > 0 ? "+" : ""}${r.z.toFixed(1)} SD; ${n} of ${FORM_LEN} ${dir === "up" ? "above" : "below"} normal)${why.text}` });
     }
   }
+  return out;
+}
+
+/**
+ * Why a hot or cold stretch may not be his shooting (0.255.0; the system audit, 12/5: 11 of 31 hot lines were mostly a
+ * minutes jump, Isaiah Joe 15.0 -> 29.4, and the line didn't say so; the user: "Start with … 3"):
+ *   minutes: his minutes a game moved FORM_WHY.minutes or more the same way (hot with more, cold with fewer);
+ *   out (hot only): a regular teammate (FORM_WHY.regular+ minutes a game in the games they shared before the stretch,
+ *        together in most of them) who missed FORM_WHY.missed or more of the stretch's games.
+ * -> { text: " — his minutes went from 15.0 to 29.4 a game, with Jalen Brunson out for 4 of the 5", minutes: [15.0, 29.4] }
+ */
+export const FORM_WHY = { minutes: 0.2, regular: 25, together: 0.8, missed: 3 };
+export function formWhy(players, r, dir) {
+  const me = players?.[r.id], out = { text: "" };
+  if (!me?.g?.length) return out;
+  const recent = me.g.slice(-FORM_LEN), base = me.g.slice(0, -FORM_LEN), mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+  const rm = mean(recent.map((x) => x[1])), bm = mean(base.map((x) => x[1]));
+  const parts = [];
+  if (bm > 0 && (dir === "up" ? rm >= bm * (1 + FORM_WHY.minutes) : rm <= bm * (1 - FORM_WHY.minutes))) {
+    parts.push(`his minutes went from ${bm.toFixed(1)} to ${rm.toFixed(1)} a game`); out.minutes = [Math.round(bm * 10) / 10, Math.round(rm * 10) / 10];
+  }
+  if (dir === "up") {
+    const rDates = new Set(recent.map((x) => x[0])), bDates = new Set(base.map((x) => x[0]));
+    const gone = [];
+    for (const [id, p] of Object.entries(players)) {
+      if (id === r.id || p.team !== r.team || !p.g?.length) continue;
+      const shared = p.g.filter((x) => bDates.has(x[0]));
+      if (shared.length < FORM_WHY.together * base.length || mean(shared.map((x) => x[1])) < FORM_WHY.regular) continue;
+      const missed = [...rDates].filter((d) => !p.g.some((x) => x[0] === d)).length;
+      if (missed >= FORM_WHY.missed) gone.push({ name: p.name, missed, min: mean(shared.map((x) => x[1])) });
+    }
+    gone.sort((a, b) => b.min - a.min);
+    if (gone.length) parts.push(`with ${gone.slice(0, 2).map((g) => `${g.name} out for ${g.missed === FORM_LEN ? `all ${FORM_LEN}` : `${g.missed} of the ${FORM_LEN}`}`).join(" and ")}`);
+  }
+  if (parts.length) out.text = ` — ${parts.join(", ")}`;
   return out;
 }
 
@@ -618,8 +654,7 @@ function teamLines(trends, teams, venue = null) {
   return out;
 }
 
-// Names compared across sources (accents, punctuation, suffixes, hyphens ignored).
-const nameKey = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'’]/g, "").replace(/-/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+// Names compared across sources (accents, punctuation, suffixes, hyphens ignored): src/names.js (0.255.0)
 
 function injuryLines(injuries, teams, today) {
   if (!injuries || (injuries.date && today && injuries.date !== today)) return [];

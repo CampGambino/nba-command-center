@@ -105,7 +105,7 @@ try {
   try {
     const sf = path.join(root, "src", "data", "seeded-lists.json");
     if (fs.existsSync(sf)) {
-      const plain = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+      const { nameKey: plain } = await import("../src/names.js");   // 0.255.0: the same key seededCounts uses
       const teamOf = Object.fromEntries(Object.values(S.rotation || {}).map((r) => [plain(r.name), r.team]));
       S.seeded = seededCounts(JSON.parse(fs.readFileSync(sf, "utf8")).lists, S.bigQuarters, teamOf, S.bigGames);
     }

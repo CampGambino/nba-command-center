@@ -53,11 +53,9 @@ export function displayName(raw) {
 /** Undo line-break splits: "Jackson- Davis" -> "Jackson-Davis", "Two- Way" -> "Two-Way" (a spaced " - " stays). */
 const joinBreaks = (t) => String(t || "").replace(/(\S)-\s+/g, "$1-").replace(/\s+/g, " ").trim();
 
-/** For matching names across sources: accents, punctuation, suffixes and hyphens removed. */
-export function nameKey(name) {
-  return String(name || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
-    .replace(/[.'’]/g, "").replace(/-/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
-}
+/** For matching names across sources: accents, punctuation, suffixes and hyphens removed (0.255.0: src/names.js, shared). */
+import { nameKey } from "../names.js";
+export { nameKey };
 
 const DEFAULT_COLS = { date: 23, time: 120, matchup: 200, team: 264, player: 425, status: 586, reason: 666 };
 

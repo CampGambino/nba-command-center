@@ -74,14 +74,72 @@ export const COVERAGE = [
   { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark", "pmark"], when: "the morning after a quarter or half among the season's 3 best" },   // 0.208.19: a player's too (pmark)
   { page: "records", id: "leadt", title: "Leads lost and comebacks (15+)", feeds: ["led10", "late15", "blown10", "back10"] },
   { page: "records", id: "cupst", title: "NBA Cup all-time standings", feeds: ["cup"], when: "on Cup nights" },
-  { page: "records", id: "cvtab", title: "Cup games vs the rest of the season: players", feeds: ["cup"], when: "on Cup nights" },
-  { page: "records", id: "cvteams", title: "Cup games vs the rest of the season: teams", feeds: ["cup"], when: "on Cup nights" },
+  // 0.255.0: the Cup lines are keyed cupform (0.250.0), not cup (the Cup records' chases): today's two showed as 0
+  { page: "records", id: "cvtab", title: "Cup games vs the rest of the season: players", feeds: ["cupform"], when: "on Cup nights" },
+  { page: "records", id: "cvteams", title: "Cup games vs the rest of the season: teams", feeds: ["cupform"], when: "on Cup nights" },
   { page: "records", id: "book-t", title: "Record book", why: "all-time single-game records: a live matter (NBA Live's record cards)" },
   // Team situations, Standings, Tonight's matchups (one page template)
   ...STANDINGS("situations"), ...STANDINGS("standings"), ...STANDINGS("matchups"),
   // Awards
   { page: "awards", id: "tbl", title: "Award eligibility", feeds: ["elig"] },
+  // 0.255.0 (the user, 12/5, "Start with 1"): the Game Flow page draws its sections in the browser, so the <table id> check
+  // never saw them (it is how "the Hawks' 8th win after trailing by double digits" sat on the page and nowhere else). One
+  // entry per section file (docs/gameflow/sec-*.js; tests/run.js checks).
+  { page: "gameflow", id: "assists", title: "Assist network", feeds: ["duo"] },
+  { page: "gameflow", id: "cup", title: "The NBA Cup against the rest of the season", feeds: ["cupform"], when: "on Cup nights" },
+  { page: "gameflow", id: "highs", title: "Scoring highs (quarters and halves)", feeds: ["qmark", "pmark"] },
+  { page: "gameflow", id: "hothand", title: "Hot hand", feeds: ["form"] },
+  { page: "gameflow", id: "lead", title: "Leads: held, lost, wire to wire", feeds: ["flow10", "wire", "led10", "late15", "blown10", "back10"] },
+  { page: "gameflow", id: "outliers", title: "Outliers, the assist leaderboard and records boards", why: "drawn in the browser for the team and games picked; the box-score outliers reach the list as the Trends outliers and the night's feats" },
+  { page: "gameflow", id: "pairs", title: "With and without a teammate", why: "worked out in the browser for the pair picked (as Players: two players); a team's record without a player is Players' table t" },
+  { page: "gameflow", id: "profile", title: "3PT range and shot charts", feeds: ["matchup"], text: /within 5 feet|threes a game|corner threes/ },
+  { page: "gameflow", id: "rest", title: "Rest and back-to-backs", why: "rest lines stay in each game's card (kind rest, kept out of the ranked list by design, 0.126)" },
+  { page: "gameflow", id: "rotation", title: "Season rotation heatmap", feeds: ["closer"], when: "when a coach changes who closes close games (NBA Live's HASN'T CHECKED IN reads the same rotations)" },
+  { page: "gameflow", id: "topdef", title: "Against the top defenses", feeds: ["matchup"], text: /defenses|defensive rating/ },
+  // The player page: one player's view of lines and tables listed on their own pages (section ids in docs/player.html).
+  ...["tonight", "notes", "milestones", "streaks", "vs", "awards", "named"].map((id) => ({ page: "player", id, title: `Player page: ${id}`, why: "one player's view of lines and tables listed under their own pages" })),
 ];
+
+/**
+ * 0.255.0 (the user, 12/5, "Start with 1"; the system audit found 89 of the code's 134 line families claimed by no table):
+ * every line family the code writes either feeds a table above or is here, with the table that shows its numbers (`home`)
+ * or why no table does (`why`; `gap: true` where one may belong — the user's call). tests/run.js checks that a new family
+ * can't be added without saying which.
+ */
+const NOTES = "from the team's game notes and the box scores; no table shows it (the notes are on the game cards)";
+const ONEOFF = "a one-night feat, said once; the night's feats are on the Records page's lists";
+export const LINE_HOMES = {
+  // the box scores, against his own seasons (Records: This season vs his career)
+  season: { home: "records#ctx" }, own: { home: "records#ctx" }, start: { home: "records#ctx" }, already: { home: "records#ctx" }, mvp: { home: "records#ctx" }, tie: { home: "records#ctx" },
+  pace: { home: "records#stt" }, seasonpace: { home: "records#pace" },
+  // streaks and runs
+  pstreak: { home: "trends#streaks" }, combo: { home: "trends#streaks" }, madeRun: { home: "trends#streaks" }, madeRunNext: { home: "trends#streaks" }, ownrun: { home: "trends#streaks" },
+  scoreless: { home: "trends#streaks" }, shots: { home: "trends#streaks" }, open: { home: "trends#streaks" }, nbroken: { home: "trends#streaks" }, broken: { home: "trends#streaks" }, winrun: { home: "trends#streaks" },
+  teamrun: { home: "trends#teams" }, venue: { home: "trends#teams" }, tbroken: { home: "trends#teams" }, iron: { home: "trends#cotab" },
+  slump: { home: "trends#htab" }, run: { why: "a player's numbers over his team's current streak; no table", gap: true },
+  // against one opponent
+  vsopp: { home: "trends#vtab" }, rep30: { home: "trends#vtab" }, sameopp: { home: "defenses#hgames" }, beaten: { home: "situations#all" }, defense: { home: "defenses#all" },
+  defpos: { why: "opponents' scoring by position against a team; no table", gap: true },
+  // records and history
+  career: { home: "records#items" }, careernext: { home: "records#items" }, mile76: { home: "records#board" }, mile76next: { home: "records#items" }, month30: { home: "records#items" },
+  teambox: { home: "records#fgame" }, teamgame: { home: "records#fgame" }, league: { home: "records#book-t" },
+  agecut: { why: ONEOFF }, age: { why: ONEOFF }, agecombo: { why: ONEOFF }, firstn: { why: ONEOFF }, firstsince: { why: ONEOFF }, mates: { why: ONEOFF }, teenpts: { why: ONEOFF },
+  trio: { why: ONEOFF }, pair: { why: ONEOFF }, night: { why: ONEOFF }, prefix: { why: ONEOFF }, seasoncombo: { why: ONEOFF }, outcome: { why: ONEOFF }, unique: { why: ONEOFF }, bench: { why: ONEOFF },
+  teammark: { why: "last night's team marks (the most or fewest this season, the team's own or any team's); NBA Live has them live (bridge v65)" },
+  lasttime: { why: "the last time something happened, from the history files; no table", gap: true },
+  combocount: { why: "the finder's league-wide counts (find.html builds its tables in the browser)" }, count: { why: "as above" }, board: { why: "as above" },
+  // teams over a season
+  era: { why: "a team's record over a stretch of seasons; no table", gap: true }, luck: { home: "situations#all" }, paradox: { why: "a team's record in a player's big games; no table", gap: true },
+  turn: { home: "situations#all" }, reverse: { home: "situations#all" }, teamnight: { why: ONEOFF }, odd: { why: ONEOFF },
+  month: { why: "a team's or player's month so far; no table", gap: true }, monthp: { why: "as above", gap: true }, month76: { why: "a month's average against every month since 1973-74; no table", gap: true },
+  monthrec: { why: "a team's best or worst month on file; no table", gap: true }, qtr: { why: "a team's quarter-by-quarter totals this season; Game Flow shows them game by game, no season table", gap: true },
+  depth: { why: "players in double figures, from the box scores; no table", gap: true },
+  // players' roles
+  role: { why: "as a starter and off the bench; no table", gap: true }, lineup: { home: "lineups#t" }, trade: { why: "since a trade; no table" }, rookie: { why: "the rookie class's leaders; no table", gap: true },
+  bro: { why: "brothers' numbers side by side; no table" }, swing: { home: "clutch#players" }, check: { why: NOTES }, of: { why: NOTES }, seed: { why: "the play-in and playoff seeding picture, late in the season" },
+  fullfive: { why: "a lineup that played a whole half; tonight's games only" }, fullgame: { why: "as above" }, fullhalf: { why: "as above" },
+  // 0.250.0–0.251.0 lines whose sections feed through Game Flow above
+};
 
 const prefix = (key) => String(key || "").split("|")[0];
 

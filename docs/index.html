@@ -263,6 +263,7 @@
   <div id="all"></div></details>
   </section>
 </main>
+<p id="scorecard" class="small" style="margin:18px 0 6px;color:var(--faint)" hidden></p>
 <footer>
   Chances are model estimates from recent games, corrected by how past calls came out. Tonight's chance to play follows the NBA injury report (Out 0%, Doubtful at most 25%, Questionable at most 60%), or ESPN's injury list before the day's report is posted; hover an injury tag for which.
   <b>Review</b> means something didn't check out: the sources disagree, the list's scope is unproven, or the notes look stale. Those items are not for publishing as fact.
@@ -614,6 +615,16 @@ function bigNum(t) {
 // 0.206.0 (the Screwball list: "clicking on a stat brings up a table with the information"): a line with a table behind it
 // (briefing.json's tb, docs/data/tables.json) has a "table" button that opens it under the line
 let TABLES = null;
+// 0.255.0: the weekly news scorecard (data/scorecard.json, from the morning buzz check): of the stats last night's coverage
+// talked about that our data holds, how many the site or NBA Live had
+(async () => { try {
+  const S = await fetch("data/scorecard.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)), el = document.getElementById("scorecard");
+  const w = S?.weeks?.[0]; if (!el || !w || !(w.found + w.missed)) return;
+  const prev = S.weeks[1], md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  el.textContent = `In the news this week (${md(w.from)}–${md(w.to)}, ${w.nights} night${w.nights === 1 ? "" : "s"}): we had ${w.found} of the ${w.found + w.missed} stats our data holds (${w.rate}%)`
+    + (prev && prev.rate != null ? `; the week before, ${prev.rate}%` : "") + (w.missed ? `. Missed, for example: ${S.misses.slice(-2).map((m) => { const c = m.claim.replace(/\.$/, ""); return c.length > 90 ? c.slice(0, c.lastIndexOf(" ", 88)) + "…" : c; }).join("; ")}${S.misses.length > 2 ? ` (${S.misses.length} in all)` : ""}.` : ".");
+  el.hidden = false;
+} catch { /* no scorecard yet */ } })();
 // 0.252.0: the weights toggle, remembered in this browser (renderSpotlight sets wtHtml)
 let wtHtml = () => "";
 (() => { const box = document.getElementById("wtOn"); if (!box) return;

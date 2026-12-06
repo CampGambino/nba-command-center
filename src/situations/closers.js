@@ -9,11 +9,11 @@
  * (closed: on the floor for 90+ seconds of the last three minutes of a game within 5 in the last five.)
  */
 import { nick } from "../text.js";
+import { nameKey } from "../names.js";
 
 export const CLOSERS = { days: 21, score: 3.2 };
 const poss = (t) => (/s$/.test(t) ? `${t}'` : `${t}'s`);
-// out: "TRI|name" of players listed out; names compared without accents, punctuation or suffixes
-export const nameKey = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/-/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+// out: "TRI|name" of players listed out; names compared by src/names.js
 const NUM = ["none", "one", "two", "three"];
 
 export function closerLines({ flow, teams = new Set(), today, out = new Set() }) {

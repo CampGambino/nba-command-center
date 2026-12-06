@@ -20,7 +20,7 @@
  */
 import { teamGameLines, vsTop, topSet, ratings } from "./ratings.js";
 import { playerGames, vsDefenses, sideFloors } from "./vsplayers.js";
-import { ord, nick } from "../text.js";
+import { ord, nick, placeWord } from "../text.js";
 
 export const EDGE = { end: 5, players: 10, minGames: 5, share: 0.5, coverage: 0.8, topDef: 5, outliers: 10, gap: 4, teamGap: 5, perGame: 6 };
 // 0.216.0 (the user, 12/2, of the Pistons 7-0 against the 8 worst records and 6-7 against the rest, and of Scottie Barnes
@@ -64,7 +64,7 @@ const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 // A player's line weighs with his role, as the other matchup lines do: 0.8 for a 6-point player, 1.2 at 24+ a game.
 const role = (ppg) => 0.8 + Math.min(0.4, Math.max(0, ((ppg || 0) - 6) / 45));
 /** A rank counted from the highest number, in words: "the most", "4th most", "3rd fewest", "the fewest". */
-export const place = (rank, of) => (rank === 1 ? "the most" : rank === of ? "the fewest" : rank <= of / 2 ? `${ord(rank)} most` : `${ord(of - rank + 1)} fewest`);
+export const place = placeWord;   // 0.255.0: src/text.js, shared with shotmatch.js
 
 /** { tri: { gp, games, f: [per game scored by category], a: [allowed] } }, teams whose games are covered only. */
 export function teamTypes(rows) {

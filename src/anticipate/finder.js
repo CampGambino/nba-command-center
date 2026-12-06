@@ -95,6 +95,9 @@ const COUNTS = [
  * names: { id: name }; qsum: flowstats.json `qsum` ({ id: { gp, q: [4] } }); teamGp: { TRI: games }.
  * → every finding, most surprising first: { kind: "find", test, team, player, key, text, score, surprise, rare }
  */
+export const FIND_TOP = 4.6;
+export const findScore = (surprise) => Math.round(Math.min(FIND_TOP, 2.9 + 0.35 * Math.min(surprise, 22 / 7) + 0.25 * Math.max(0, surprise - 22 / 7)) * 100) / 100;
+
 export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = null, leaders = null, rookies = null }) {
   const P = [];
   for (const [id, gs] of Object.entries(pg || {})) {
@@ -296,7 +299,10 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
   const gapBest = {};
   for (const f of out) if (f.test === "gap" && (!gapBest[f.player] || f.surprise > gapBest[f.player].surprise)) gapBest[f.player] = f;
   for (let i = out.length - 1; i >= 0; i--) if (out[i].test === "gap" && gapBest[out[i].player] !== out[i]) out.splice(i, 1);
-  for (const f of out) f.score = Math.round((2.9 + Math.min(1.1, f.surprise * 0.35)) * 100) / 100;
+  // 0.255.0 (the system audit, 12/5: 19 of 24 finds scored exactly 4.00, so their order came only from who they were about;
+  // the user: "Start with … 4"): the old line up to the old cap, then a gentler slope above it instead of a ceiling, so a
+  // more surprising find ranks higher (5.1 → 4.49, 4.2 → 4.26, 4.0 → 4.21). Never above FIND_TOP.
+  for (const f of out) f.score = findScore(f.surprise);
   return out.sort((a, b) => b.surprise - a.surprise);
 }
 

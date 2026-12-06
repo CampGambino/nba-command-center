@@ -22,7 +22,7 @@
  *            Against the 8 teams that allow the most, he has made 9.6 in 5 games, 7.4 in his other 14."
  * Pure: no I/O. Thresholds are Claude's first guesses.
  */
-import { nick, ord } from "../text.js";
+import { nick, ord, placeWord } from "../text.js";
 
 export const SHOT = { end: 5, players: 10, group: 8, minVs: 3, perGame: 3, minGp: 10,
   gap: { rim: [2.0, 0.6], fg3: [1.5, 0.5], c3: [0.8, 0.3] }, share: 0.12 };
@@ -34,7 +34,7 @@ export const ZONES = [
 const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? `${Math.round((100 * m) / a)}%` : "");
-const place = (rank, of) => (rank === 1 ? "the most" : rank === of ? "the fewest" : rank <= of / 2 ? `${ord(rank)} most` : `${ord(of - rank + 1)} fewest`);
+const place = placeWord;   // 0.255.0: src/text.js, shared with edges.js
 const rankOf = (vals, v) => 1 + vals.filter((x) => x > v + 1e-9).length;
 
 /** Each team's per-game numbers in a zone: { tri: { gp, f, fp, a, ap, fr, ar } } (fr/ar: rank from the most, 1 = most). */

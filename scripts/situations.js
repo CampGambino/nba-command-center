@@ -1581,11 +1581,11 @@ try {
     // the top defenses stood while he was out)
     try {
       const inj = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "injuries.json"), "utf8"));
-      const key = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/-/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+      const { outKeys, isOut } = await import("../src/names.js");   // 0.255.0: the shared Out filter
       if (inj.date === today) {
-        const outP = new Set((inj.players || []).filter((p) => /^out$/i.test(p.status || "")).map((p) => `${p.team}|${key(p.name)}`));
+        const outP = outKeys(inj, today);
         let dropped = 0;
-        for (const g of m) { const n0 = g.items.length; g.items = g.items.filter((i) => !(i.player && outP.has(`${i.team}|${key(i.player)}`))); dropped += n0 - g.items.length; }
+        for (const g of m) { const n0 = g.items.length; g.items = g.items.filter((i) => !(i.player && isOut(outP, i.team, i.player))); dropped += n0 - g.items.length; }
         if (dropped) console.log(`matchups: ${dropped} line${dropped === 1 ? "" : "s"} about players listed out dropped`);
       }
     } catch (e) { console.error(`matchups: injury report not read (${e.message})`); }
@@ -1817,9 +1817,19 @@ try {
       console.log(`briefing: ${cand.all.length} candidates -> top ${b.top.length}, deep cuts ${b.deep.length}; ${model.n} votes, ${Object.keys(model.weights).length} learned weights; ${buzz ? `${Object.keys(buzz.players).length} players and ${Object.keys(buzz.teams).length} teams in the headlines` : "no headlines"}; ${(args.prep?.lastNight || []).length} lines from last night`);
       // 0.208.0: what reaches the ranked list, table by table (the handoff of 12/1: nothing built and left hidden)
       try {
-        const { coverage } = await import("../src/anticipate/coverage.js");
+        // 0.255.0: the weekly news scorecard (src/anticipate/scorecard.js), from the morning buzz check's files
+        try {
+          const { scorecard } = await import("../src/anticipate/scorecard.js"), bd = path.join(root, "history", "buzz");
+          const SC = scorecard(fs.existsSync(bd) ? fs.readdirSync(bd).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(bd, f), "utf8"))) : []);
+          fs.writeFileSync(path.join(root, "docs", "data", "scorecard.json"), JSON.stringify({ generatedAt: out.generatedAt, ...SC }));
+          console.log(`news scorecard: ${SC.weeks.map((w) => `${w.from}: ${w.found} found, ${w.missed} missed (${w.rate}%)`).join("; ") || "no checks yet"}`);
+        } catch (e) { console.error(`news scorecard not written: ${e.message}`); }
+        const { coverage, LINE_HOMES } = await import("../src/anticipate/coverage.js");
         const C = coverage(stream);
-        fs.writeFileSync(path.join(root, "docs", "data", "coverage.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, lines: stream.length, tables: C }));
+        // 0.255.0: the families no table claims, with today's count and where their numbers are (or why nowhere)
+        const fam = {}; for (const l of stream) { const k = String(l.key || l.kind || "").split("|")[0]; fam[k] = (fam[k] || 0) + 1; }
+        const homes = Object.entries(LINE_HOMES).map(([k, h]) => ({ family: k, lines: fam[k] || 0, home: h.home || null, why: h.why || null, gap: !!h.gap }));
+        fs.writeFileSync(path.join(root, "docs", "data", "coverage.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, lines: stream.length, tables: C, homes }));
         const fed = C.filter((c) => c.lines), gaps = C.filter((c) => c.gap);
         console.log(`coverage: ${C.length} tables; ${fed.length} with lines on today's list; ${gaps.length} built and not on it (${gaps.map((c) => `${c.page}#${c.id}`).join(", ")})`);
       } catch (e) { console.error(`coverage not written: ${e.message}`); }
@@ -1835,6 +1845,7 @@ for (const f of ["ratings.js", "withwithout.js", "leaders.js", "oddlines.js", "l
 // The record book and single-game lists (static reference data) for the Records page.
 fs.mkdirSync(path.join(root, "docs", "ref"), { recursive: true });
 for (const f of fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-(record-book|single-game-bests|postseason-careers)-/.test(f))) fs.copyFileSync(path.join(root, "src", "data", f), path.join(root, "docs", "ref", f.replace(/-\d{4}-\d\d\.json$/, ".json")));
+fs.copyFileSync(path.join(root, "src", "names.js"), path.join(root, "docs", "lib", "names.js"));   // 0.255.0: tonight.js imports it
 fs.mkdirSync(path.join(root, "docs", "lib", "anticipate"), { recursive: true });
 for (const f of ["tonight.js", "briefing.js", "learn.js", "buzz.js", "ledger.js", "weigh.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
 fs.mkdirSync(path.join(root, "docs", "lib", "site"), { recursive: true });

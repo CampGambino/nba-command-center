@@ -24,8 +24,8 @@ export const NBA_TEAM_ID = {
 export const MOVES_URL = "https://stats.nba.com/js/data/playermovement/NBA_Player_Movement.json";
 export const ESPN_ROSTER = (tri) => `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/${tri.toLowerCase()}/roster`;
 
-export const nameKey = (n) => String(n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
-  .replace(/[.'’]/g, "").replace(/-/g, " ").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, " ").replace(/\s+/g, " ").trim();
+import { nameKey } from "../names.js";   // 0.255.0: the shared key
+export { nameKey };
 
 /**
  * NBA.com's movement file -> [{ d, type, team, from, key }], newest first, for player moves on or after `since`.

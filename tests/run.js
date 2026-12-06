@@ -1229,7 +1229,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 10, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 11, "Discord step: scripts/notify.js loads only Node built-ins and our own files (no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -4654,7 +4654,7 @@ await bridgeChecks(ok, root);
   ok(part && part.player === "Absurd Scorer" && part.text === "Absurd Scorer is the NBA's leading scorer at 40.0 a game. His scoring through three quarters alone (33.0) would still lead everyone else (next: Scorer ATL, 28.0); his scoring without his free throws (31.0) would still lead everyone else (next: Scorer ATL, 28.0)"
     && teamsF && teamsF.text === "Lone Passer has 10 games with 10+ assists this season: more than any other team has in total (29 teams have none)" && teamsF.rare
     && gapF.length === 1 && /^Absurd Scorer leads the NBA in scoring/.test(gapF[0].text) && /a bigger gap than the one between 2nd and 10th/.test(gapF[0].text)
-    && !FD.some((f) => f.test === "part" && /^Second /.test(f.player)) && FD.every((f) => f.kind === "find" && f.score >= 2.9 && f.score <= 4 && f.key.startsWith("find|")) && PART.top === 10 && FT.min === 24,
+    && !FD.some((f) => f.test === "part" && /^Second /.test(f.player)) && FD.every((f) => f.kind === "find" && f.score >= 2.9 && f.score <= 4.6 && f.key.startsWith("find|")) && PART.top === 10 && FT.min === 24,
     "finder (0.81): a piece of a scorer's game that would still rank among the league's full averages, one player's count against whole teams, and a leader further ahead than 2nd is of 10th; ordinary players produce nothing",
     JSON.stringify(FD.slice(0, 6).map((f) => [f.test, f.surprise, f.text])));
   const FL = finderLines({ pg: pgF, names: namesF, qsum: qsumF, teamGp: teamGpF }, new Set(["UTA"]), { top: 3 });
@@ -8181,12 +8181,26 @@ await bridgeChecks(ok, root);
     const onPages = [];
     for (const f of fs.readdirSync(path.join(root, "docs")).filter((x) => x.endsWith(".html"))) for (const m of fs.readFileSync(path.join(root, "docs", f), "utf8").matchAll(/<table[^>]*\bid="([^"]+)"/g)) onPages.push(`${f.replace(/\.html$/, "")}#${m[1]}`);
     const listed = CV.COVERAGE.map((c) => `${c.page}#${c.id}`);
-    const missing = onPages.filter((x) => !listed.includes(x)), stale = listed.filter((x) => !onPages.includes(x));
+    // 0.255.0: Game Flow's and the player page's sections are drawn in the browser; they are checked below
+    const drawn = (x) => /^(gameflow|player)#/.test(x);
+    const missing = onPages.filter((x) => !listed.includes(x)), stale = listed.filter((x) => !onPages.includes(x) && !drawn(x));
     ok(!missing.length && !stale.length && new Set(listed).size === listed.length, "coverage (0.208.0): every table on every page is on the list once, and nothing on the list is gone from its page (a new table has to say whether it reaches tonight's list)", JSON.stringify({ missing, stale }));
     ok(CV.COVERAGE.every((c) => (c.feeds?.length || c.why) && (!c.gap || c.why)), "coverage (0.208.0): each table names the lines that carry it or says why it has none; a gap says why");
     const code = ["src", "scripts"].flatMap((d) => { const out = []; const walk = (x) => { for (const e of fs.readdirSync(x, { withFileTypes: true })) { const q = path.join(x, e.name); if (e.isDirectory()) walk(q); else if (e.name.endsWith(".js")) out.push(fs.readFileSync(q, "utf8")); } }; walk(path.join(root, d)); return out; }).join("\n");
     const unknown = [...new Set(CV.COVERAGE.flatMap((c) => c.feeds || []))].filter((k) => !code.includes(`\`${k}|`) && !code.includes(`kind: "${k}"`) && !code.includes(`"${k}|`));
     ok(!unknown.length, "coverage (0.208.0): every line key a table names is one the code writes (a key's first part, or a kind whose lines take their kind as key)", JSON.stringify(unknown));
+    // 0.255.0: the pages that draw their sections in the browser (Game Flow's section files, the player page's section ids),
+    // and every line family the code writes: claimed by a table, or given a home table or a reason in LINE_HOMES
+    const gfSecs = fs.readdirSync(path.join(root, "docs", "gameflow")).filter((f) => /^sec-.+\.js$/.test(f)).map((f) => "gameflow#" + f.slice(4, -3));
+    const plSecs = [...fs.readFileSync(path.join(root, "docs", "player.html"), "utf8").matchAll(/section\("([a-z0-9-]+)"/g)].map((m) => "player#" + m[1]);
+    const missing2 = [...gfSecs, ...plSecs].filter((x) => !listed.includes(x)), stale2 = listed.filter((x) => drawn(x) && ![...gfSecs, ...plSecs].includes(x));
+    const fams = new Set(); for (const t of code.split("\n")) for (const m of t.matchAll(/key: `([a-zA-Z0-9]+)\|/g)) fams.add(m[1]);
+    const claimed = new Set(CV.COVERAGE.flatMap((c) => c.feeds || []));
+    const homeless = [...fams].filter((k) => !claimed.has(k) && !CV.LINE_HOMES[k]);
+    const badHome = Object.entries(CV.LINE_HOMES).filter(([, h]) => !(h.home ? listed.includes(h.home) : h.why));
+    ok(gfSecs.length >= 11 && plSecs.length >= 6 && !missing2.length && !stale2.length && !homeless.length && !badHome.length,
+      "coverage (0.255.0): Game Flow's sections and the player page's are on the list, and every line family the code writes feeds a table or has a home table or a reason (LINE_HOMES)",
+      JSON.stringify({ missing2, stale2, homeless, badHome: badHome.map(([k]) => k) }));
     const cs = CV.coverage([{ key: "usage|1", text: "a" }, { key: "zero|2", text: "b" }, { key: "matchup|NYK|x", text: "has won 5 straight against the Bulls with him playing" }, { key: "matchup|NYK|y", text: "Paint edge: …" }]);
     const at = (id, page = "trends") => cs.find((c) => c.page === page && c.id === id);
     ok(at("ustab").lines === 1 && at("ustab").best === 1 && at("cotab").lines === 2 && at("vtab").lines === 1 && at("vtab").best === 3 && at("tytab", "defenses").lines === 1 && at("citytab").lines === 0 && at("citytab").why,
@@ -9042,7 +9056,7 @@ await bridgeChecks(ok, root);
     "closers (0.251.0): a player closing a team's last 3 close games after a third or fewer before, while the usual closer played in all three; not when the usual closer missed one (BKN), not when he is listed out",
     JSON.stringify({ C, CL }));
   const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
-  ok(/i\.cat === "paint" && rim\.has/.test(sit) && /outP\.has\(`\$\{i\.team\}\|\$\{key\(i\.player\)\}`\)/.test(sit),
+  ok(/i\.cat === "paint" && rim\.has/.test(sit) && /isOut\(outP, i\.team, i\.player\)/.test(sit),
     "0.251.0: a points-in-the-paint edge gives way to the within-5-feet line for the same team or player, and a matchup line about a player listed out goes");
 }
 {
@@ -9094,6 +9108,52 @@ await bridgeChecks(ok, root);
     && R("BOS", "all")?.n === 5 && R("BOS", "all").won && R("BOS", "all").last === "2025-01-01" && !R("BOS", "home") && !R("NYK", "vs") && !R("BOS", "vs"),
     "team live (0.254.0): the most and fewest by any team this season (the Cup final out; 3-point percentage on 20+ attempts), and the runs tonight's game can end at their minimums",
     JSON.stringify({ through: T.through, pts: T.marks.pts, fg3: T.marks.fg3Pct, runs: T.runs }).slice(0, 1500));
+}
+{
+  // 0.255.0 (the user, 12/5: "Start with … 3"): a hot or cold line says when his minutes moved or a regular teammate was out
+  const { formWhy } = await import("../src/anticipate/tonight.js");
+  const dates = Array.from({ length: 15 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+  const row = (d, min, pts) => [d, min, pts, 4, 3, 1];
+  const players = { 1: { name: "Bench Guy", team: "OKC", g: dates.map((d, i) => row(d, i < 10 ? 16 : 31, i < 10 ? 10 : 20)) },
+    2: { name: "Star Mate", team: "OKC", g: dates.slice(0, 10).map((d) => row(d, 34, 25)).concat([row(dates[11], 30, 20)]) },
+    3: { name: "Traded Guy", team: "LAL", g: dates.map((d) => row(d, 30, 15)) }, 4: { name: "Steady", team: "OKC", g: dates.map((d) => row(d, 30, 15)) } };
+  const up = formWhy(players, { id: "1", team: "OKC" }, "up"), flat = formWhy(players, { id: "4", team: "OKC" }, "up"), down = formWhy(players, { id: "1", team: "OKC" }, "down");
+  ok(up.text === " — his minutes went from 16.0 to 31.0 a game, with Star Mate out for 4 of the 5" && up.minutes[1] === 31 && flat.text === " — with Star Mate out for 4 of the 5" && down.text === "",
+    "hot and cold (0.255.0): a hot stretch with minutes up 20%+ says so, and names a regular teammate out for 3+ of the 5; a cold one only its minutes, and only when they fell",
+    JSON.stringify({ up, flat, down }));
+}
+{
+  // 0.255.0 (the user, 12/5: "Start with … 4"): a find's score no longer stops at 4.00
+  const { findScore, FIND_TOP } = await import("../src/anticipate/finder.js");
+  ok(findScore(2.16) === 3.66 && findScore(3) === 3.95 && findScore(4) === 4.21 && findScore(5.1) === 4.49 && findScore(4.2) > findScore(4) && findScore(50) === FIND_TOP,
+    "finds (0.255.0): the score climbs with the surprise past the old 4.00 ceiling (unchanged below it), up to FIND_TOP", JSON.stringify([2.16, 3, 4, 4.2, 5.1, 50].map(findScore)));
+}
+{
+  // 0.255.0 (the user, 12/5: "Start with … 5"): one name key, one Out filter, one rank wording
+  const N = await import("../src/names.js"), { placeWord } = await import("../src/text.js"), { seededCounts } = await import("../src/gameflow/stats.js");
+  const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+  const bridgeKey = new Function("return " + /function nameKey\(n\) \{\s*return ([\s\S]*?);\s*\}/.exec(br)[1].replace(/\bn\b/g, "x").replace(/^/, "(x) => "))();
+  const names = ["Luka Dončić", "P.J. Washington Jr.", "Shai Gilgeous-Alexander", "De’Aaron Fox", "Tolu Smith III", "Nikola Jokić", "Kel'el Ware", "Gary Trent Jr", "Marcus Morris Sr."];
+  const inj = { date: "2026-12-05", players: [{ team: "DAL", name: "P.J. Washington", status: "Out" }, { team: "LAL", name: "Luka Doncic", status: "Questionable" }] };
+  const K = N.outKeys(inj, "2026-12-05");
+  const seeded = seededCounts([{ id: "x", what: "20-point quarters", through: "2026-11-01", event: { type: "quarter", min: 20 }, rows: [["P.J. Washington", 3]] }], [{ name: "P.J. Washington Jr.", pts: 21, date: "2026-11-20" }]);
+  ok(names.every((n) => N.nameKey(n) === bridgeKey(n)) && N.nameKey("P.J. Washington Jr.") === N.nameKey("PJ Washington") && N.nameKey("Shai Gilgeous-Alexander") === "shai gilgeous alexander"
+    && N.isOut(K, "DAL", "P.J. Washington Jr.") && !N.isOut(K, "LAL", "Luka Dončić") && N.outKeys(inj, "2026-12-06").size === 0
+    && seeded[0].rows[0].n === 4 && placeWord(1, 30) === "the most" && placeWord(28, 30) === "3rd fewest" && placeWord(30, 30) === "the fewest",
+    "names (0.255.0): one name key (src/names.js) — the bridge's copy agrees, Jr. and hyphens ignored; one Out filter for today's report only; Game Flow's notes lists now meet a Jr. in the box scores; one rank wording",
+    JSON.stringify({ seeded: seeded[0].rows, bridge: names.map(bridgeKey) }));
+}
+{
+  // 0.255.0 (the user, 12/5: "Start with … 6"): the weekly news scorecard
+  const { scorecard } = await import("../src/anticipate/scorecard.js");
+  const it = (ours, claim = "c", cut) => ({ ours, claim, cut });
+  const S = scorecard([{ date: "2026-11-28", items: [it("found"), it("missed", "A"), it("n/a")] }, { date: "2026-11-30", items: [it("found"), it("missed", "B", "check B")] },
+    { date: "2026-12-01", items: [it("found"), it("found"), it("missed", "C")] }, { date: "2026-12-04", items: [it("found")] }]);
+  const html = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
+  ok(S.weeks.length === 2 && S.weeks[0].from === "2026-11-30" && S.weeks[0].to === "2026-12-06" && S.weeks[0].found === 4 && S.weeks[0].missed === 2 && S.weeks[0].rate === 66.7 && S.weeks[0].nights === 3
+    && S.weeks[1].from === "2026-11-23" && S.weeks[1].rate === 50 && S.misses.map((m) => m.claim).join() === "B,C" && S.misses[0].cut === "check B" && S.total.rate === 62.5
+    && /data\/scorecard\.json/.test(html) && /id="scorecard"/.test(html),
+    "news scorecard (0.255.0): the buzz check's found and missed, week by week (Monday to Sunday), with this week's misses, on the home page", JSON.stringify(S));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
