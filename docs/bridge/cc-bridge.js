@@ -171,6 +171,18 @@
  *       played) gets a card only when tonight's game is the one that gets him there and his line is a step from the feat
  *       (GAME_STEP: 5 points, 2 rebounds or assists, 1 three, steal or block: the 👀 ON THE VERGE distances). The card then
  *       says how far his line is from the feat. Two or more games away it waits for another night.
+ *     - (v65, 0.254.0; the user, 12/5: "do the worst or best for any team this season: similar to player best this
+ *       season. Team streaks ending is fine. I prefer a heads up if these are alert cards. Maybe on track display in the
+ *       last 2:30 if current marks meet the criteria"). From data/teamlive.json (src/records/teamlive.js):
+ *       📊 the most or fewest by any team this season in a game (points, rebounds, assists, steals, blocks, threes, field
+ *       goals, free throws, offensive rebounds, turnovers, field-goal and 3-point percentage, margin of victory): 👀 ON
+ *       TRACK in the last 2:30 of the 4th or an overtime when tonight's number already passes or ties the mark, the card at
+ *       the final. Tonight's finished games count toward the mark. Not where a franchise or NBA record card (ours or NBA
+ *       Live's) has the same stat for the same team.
+ *       🧊 TEAM STREAK ENDS for a team's winning or losing streak (5+), home or road streak (6+), streak against tonight's
+ *       opponent (6+) or the road team's streak in tonight's building (5+), with ⏳ STREAK ON THE LINE in the last 2:30 when
+ *       the score says it would end. One card a team; a head-to-head streak told once, by the team ending it; not where
+ *       the game notes' streak card (v29) has the same one. The heads-up comes down if the streak survives.
  *     - (v64, 0.250.0; the user, 12/5, of Game Flow's assist network: "No need for round number on assist network but
  *       the rest reads good"): 🤝 TOP DUO when a passer-to-scorer pair takes the NBA lead in assisted baskets during a
  *       game (flowstats.json `duos`, the season's top pairs from the Game Flow files, plus tonight's assists read from
@@ -258,7 +270,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 64;
+  var VERSION = 65;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1273,6 +1285,8 @@ function teamStake(t, g) {
   var recordsUrl = url.replace(/watch\.json(\?.*)?$/, "records.json");
   var flowUrl = url.replace(/watch\.json(\?.*)?$/, "flowstats.json");
   var teamMarksUrl = url.replace(/watch\.json(\?.*)?$/, "teammarks.json");
+  // v65: the NBA's team marks this season both ways, and the runs tonight's games can end
+  var teamLiveUrl = url.replace(/watch\.json(\?.*)?$/, "teamlive.json");
   var oddUrl = url.replace(/watch\.json(\?.*)?$/, "oddlive.json");
   // v27: rare combinations (linerare.json and the rules, the site's own module read as text, as the odd lines).
   var rareUrl = url.replace(/watch\.json(\?.*)?$/, "linerare.json");
@@ -1326,6 +1340,8 @@ function teamStake(t, g) {
     if (bestsUrl !== url && !state.bests) fetch(bestsUrl, { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.bests = d; }).catch(function (e) { state.bestsError = String(e && e.message || e); });
     // v24: each team's single-game team marks. Optional.
+    if (teamLiveUrl !== url) fetch(teamLiveUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { state.teamLive = d && d.v === 1 && d.marks && Array.isArray(d.runs) ? d : null; }).catch(function (e) { state.teamLive = null; state.teamLiveError = String(e && e.message || e); });
     if (teamMarksUrl !== url) fetch(teamMarksUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { state.teamMarks = d && d.v === 1 && d.teams ? d : null; }).catch(function (e) { state.teamMarks = null; state.teamMarksError = String(e && e.message || e); });
     // v25: odd lines. The counts (oddlive.json) and the rules (the site's own module, read as text so nothing depends on
@@ -1526,6 +1542,8 @@ function teamStake(t, g) {
       try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
       try { defenseChecks(game, sides, box, tag, scr); } catch (e) { state.defenseCheckError = String(e && e.message || e); }
       try { duoChecks(game, sides, box, tag, scr); } catch (e) { state.duoError = String(e && e.message || e); }
+      try { seasonMarkChecks(game, sides, tag, scr); } catch (e) { state.seasonMarkError = String(e && e.message || e); }
+      try { teamRunChecks(game, sides, tag, scr); } catch (e) { state.teamRunError = String(e && e.message || e); }
     });
     if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + " (rebuild the Watch List; season facts still on)", true);
     status();
@@ -3036,6 +3054,131 @@ function teamStake(t, g) {
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
           statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
       }
+    });
+  }
+  // v65: the most or fewest by any team this season in a game
+  var SM_LATE = 150;   // seconds left in the 4th quarter or an overtime: the heads-up
+  var SM_STAT = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes", fgm: "field goals", ftm: "free throws made",
+    oreb: "offensive rebounds", tov: "turnovers", fgPct: "field-goal percentage", fg3Pct: "3-point percentage", margin: "margin of victory" };
+  var SM_PCT = { fgPct: ["fgm", "fga", 40], fg3Pct: ["fg3m", "fg3a", 20] };
+  function smValue(game, side, st, low) {
+    var other = side === "away" ? "home" : "away", us = Number(game[side] && game[side].score), them = Number(game[other] && game[other].score);
+    if (st === "pts") return isFinite(us) ? us : null;
+    if (st === "margin") return isFinite(us) && isFinite(them) ? us - them : null;
+    if (SM_PCT[st]) { var m = teamTotal(game, side, SM_PCT[st][0], low), a = teamTotal(game, side, SM_PCT[st][1], low); return m != null && a >= SM_PCT[st][2] ? m / a : null; }
+    if (st === "stl" || st === "blk" || st === "oreb" || st === "ftm" || st === "fgm" || st === "fg3m" || st === "reb" || st === "ast" || st === "tov") return teamTotal(game, side, st, low);
+    return null;
+  }
+  function smShow(st, v) { return SM_PCT[st] ? (Math.round(v * 1000) / 10).toFixed(1) + "%" : String(v); }
+  function smUnit(st, v) { return SM_PCT[st] ? (st === "fgPct" ? " from the field" : " from three") : st === "margin" ? "-point win" : " " + (v === 1 ? SM_STAT[st].replace(/s$/, "") : SM_STAT[st]); }
+  function seasonMarkChecks(game, sides, tag, scr) {
+    var D = state.teamLive;
+    if (!D || !D.marks || (game.status !== "live" && game.status !== "final")) return;
+    var post = false;
+    try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
+    if (post || (state.data && D.today && state.data.today && D.today !== state.data.today)) return;   // marks through the night before the file's
+    var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
+    var late = live && per >= 4 && left != null && left <= SM_LATE;
+    if (!late && !fin) return;
+    var mdy = function (d) { return d && d.length >= 10 ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) : "tonight"; };
+    var G = games() || [];
+    ["away", "home"].forEach(function (side) {
+      var team = sides[side];
+      Object.keys(D.marks).forEach(function (st) {
+        if (!SM_STAT[st]) return;
+        ["most", "fewest"].forEach(function (k) {
+          var M = D.marks[st][k];
+          if (!M || !Array.isArray(M[1])) return;
+          var low = k === "fewest", base = "cc-sm-" + game.id + "-" + team + "-" + k + "-" + st, watchKey = base + "-ontrack", doneKey = base;
+          var v = smValue(game, side, st, low);
+          if (v == null || (st === "margin" && !(v > 0))) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+          // the mark, with tonight's finished games in it
+          var mark = Number(M[0]), who = M[1].slice();
+          G.forEach(function (g2) {
+            if (!g2 || g2 === game || g2.id === game.id || g2.status !== "final") return;
+            ["away", "home"].forEach(function (s2) {
+              var v2 = smValue(g2, s2, st, low);
+              if (v2 == null || (st === "margin" && !(v2 > 0))) return;
+              var t2 = tri(g2[s2] && g2[s2].tricode), o2 = tri(g2[s2 === "away" ? "home" : "away"] && g2[s2 === "away" ? "home" : "away"].tricode);
+              if (low ? v2 < mark - 1e-9 : v2 > mark + 1e-9) { mark = v2; who = [[t2, "tonight", o2]]; }
+              else if (Math.abs(v2 - mark) < 1e-9) who.unshift([t2, "tonight", o2]);
+            });
+          });
+          var same = Math.abs(v - mark) < 1e-9, meets = same || (low ? v < mark : v > mark);
+          if (!meets || (same && v === 0)) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+          // a record card for the same team and stat says more: ours (franchise or NBA, v18) or NBA Live's own
+          var tmBase = "cc-tm-" + game.id + "-" + team + "-" + k + "-" + st;
+          var liveKey = "trec-" + game.id + "-" + side + "-" + (st === "fg3m" ? "tpm" : st);
+          var owned = ["-nba", "-broke", "-tied"].some(function (x) { return !!state.keys[tmBase + x]; }) || (!low && typeof ALERT_STORIES !== "undefined" && typeof ALERT_STORIES.has === "function" && ALERT_STORIES.has(liveKey));
+          if (owned) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+          var best = SM_PCT[st] || st === "margin" ? (low ? "worst" : "best") : (low ? "fewest" : "most");
+          var what = st === "margin" ? "biggest win" : SM_PCT[st] ? best + " " + SM_STAT[st] : best + " " + SM_STAT[st];
+          var held = who.slice(0, 2).map(function (h) { return h[0] + " " + mdy(h[1]) + (h[2] ? " vs " + h[2] : ""); }).join(", ") + (who.length > 2 ? " and " + (who.length - 2) + " more" : "");
+          var stat = typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[smShow(st, v), (SM_PCT[st] ? (st === "fgPct" ? "FG%" : "3P%") : st === "margin" ? "MARGIN" : SM_STAT[st].toUpperCase())]]) : "";
+          var card = { type: "milestone", statLine: stat, sub: "Command Center · every team's games this season (through " + mdy(D.through) + ") and tonight's finals", live: live, gameId: game.id, gameTag: tag, gameScore: scr };
+          var icon = "📊 " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
+          if (fin) {
+            if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey);
+            card.icon = same ? "📊 TIES " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON" : icon;
+            card.text = team + " — " + smShow(st, v) + smUnit(st, v) + ": " + (same ? "ties the " + what + " by any team this season (" : "the " + what + " by any team this season (was " + smShow(st, mark) + ", ") + held + ")";
+            return fire(doneKey, card);
+          }
+          var when = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "");
+          card.icon = "👀 ON TRACK: " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
+          card.text = team + " — " + smShow(st, v) + smUnit(st, v) + " with " + when + ": the " + what + " by any team this season is " + smShow(st, mark) + " (" + held + ")";
+          fire(watchKey, card);
+        });
+      });
+    });
+  }
+  // v65: team runs tonight can end
+  var TR_LATE = 150;
+  function teamRunChecks(game, sides, tag, scr) {
+    var D = state.teamLive;
+    if (!D || !Array.isArray(D.runs) || (game.status !== "live" && game.status !== "final")) return;
+    var post = false;
+    try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
+    if (post || (state.data && D.today && state.data.today && D.today !== state.data.today)) return;   // the runs are for the file's night
+    var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
+    var late = live && per >= 4 && left != null && left <= TR_LATE;
+    var notes = (state.feat && state.feat.teamStreaks) || [];
+    var mdy = function (d) { return d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + "/" + d.slice(2, 4) : ""; };
+    var mine = D.runs.filter(function (r) { return (r.team === sides.away && r.opp === sides.home) || (r.team === sides.home && r.opp === sides.away); });
+    // a head-to-head streak is one fact: told by the team that would end it (its losing side), once
+    mine = mine.filter(function (r) { return !(r.kind === "vs" && r.won && mine.some(function (x) { return x.kind === "vs" && !x.won && x.team === r.opp; })); });
+    // the game notes' card (v29) has its own head-to-head win streaks
+    mine = mine.filter(function (r) { return !(r.kind === "vs" && notes.some(function (t) { return t.kind === "winVs" && ((t.team === r.team && t.opp === r.opp) || (t.team === r.opp && t.opp === r.team)); })); });
+    ["away", "home"].forEach(function (side) {
+      var team = sides[side], other = side === "away" ? "home" : "away";
+      var R = mine.filter(function (r) { return r.team === team; });
+      if (!R.length) return;
+      var us = Number(game[side].score) || 0, them = Number(game[other].score) || 0;
+      var ending = R.filter(function (r) { return r.won ? us < them : us > them; });
+      var key = "cc-trun-" + game.id + "-" + team, watchKey = key + "-line";
+      var phrase = function (r) {
+        var wl = r.won ? "winning" : "losing";
+        return r.n + "-game " + (r.kind === "home" ? "home " + wl : r.kind === "road" ? "road " + wl : wl) + " streak" + (r.kind === "vs" ? " against " + r.opp : r.kind === "at" ? " at " + r.opp : "");
+      };
+      var since = function (r) {
+        if (r.kind !== "vs" && r.kind !== "at") return "";
+        var what = (r.won ? "first loss " : "first win ") + (r.kind === "at" ? "at " + r.opp : (r.won ? "to " : "over ") + r.opp);
+        return r.atLeast ? what + " in the games on file (since " + (r.window || "2016-17") + ")" : r.last ? what + " since " + mdy(r.last) : "";
+      };
+      if (fin) {
+        if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey);
+        if (!ending.length || us === them) return;
+        var lead = ending.slice().sort(function (a, b) { return ({ vs: 0, at: 1, all: 2, home: 3, road: 3 })[a.kind] - ({ vs: 0, at: 1, all: 2, home: 3, road: 3 })[b.kind] || b.n - a.n; });
+        var s0 = lead.map(since).filter(Boolean)[0];
+        return fire(key, { type: "streak", icon: "🧊 TEAM STREAK ENDS",
+          text: team + " — " + lead.map(phrase).join(" and ") + (lead.length > 1 ? " end" : " ends") + " (" + us + "-" + them + ")" + (s0 ? ": " + s0 : ""),
+          sub: "Command Center · results on file (regular season" + (lead.some(function (r) { return r.kind === "vs" || r.kind === "at"; }) ? ", since " + (R[0].window || "2016-17") : "") + ")",
+          live: false, gameId: game.id, gameTag: tag, gameScore: scr });
+      }
+      if (!late || !ending.length || us === them) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+      var when = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "");
+      fire(watchKey, { type: "streak", icon: "⏳ STREAK ON THE LINE",
+        text: team + " — " + (us > them ? "leads " : "trails ") + us + "-" + them + " with " + when + ": " + ending.map(phrase).join(" and ") + (ending.length > 1 ? " are" : " is") + " on the line",
+        sub: "Command Center · results on file (regular season)", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
     });
   }
   // v64: a passer-to-scorer pair takes the NBA lead in assisted baskets tonight

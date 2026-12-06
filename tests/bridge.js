@@ -30,7 +30,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     { team: "SAS", items: [ item({ espnId: "20", player: "Final Reach", need: 6 }), item({ espnId: "21", player: "Final Miss", need: 30 }) ] },
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
-  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null, flowHistData = null;
+  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null, flowHistData = null, teamLiveData = null;
   function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
@@ -38,7 +38,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("teamlive.json") ? teamLiveData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -1004,6 +1004,34 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && !r2.cards.get("cc-flowhigh-gF-ATL-comeback10") && !r3.cards.get("cc-flowhigh-gF-ATL-comeback10"),
       "bridge v63 (0.249.0): a win after trailing by 10+ that makes the NBA high gets a card at the final, with where it stands since 1996-97, and a loss after leading by 10+ that ties it; not from 9 down, not below the high",
       JSON.stringify({ atl, phi, r2: [...r2.cards.keys()], r3: [...r3.cards.keys()] }));
+  }
+  {
+    // v65 (0.254.0; the user, 12/5: "do the worst or best for any team this season … Team streaks ending is fine. I prefer a
+    // heads up if these are alert cards. Maybe on track display in the last 2:30 if current marks meet the criteria")
+    teamLiveData = { v: 1, today: "2026-11-09", through: "2026-11-08",
+      marks: { pts: { most: [151, [["DEN", "2026-11-01", "CHI"]]], fewest: [75, [["WAS", "2026-11-02", "OKC"]]] }, margin: { most: [51, [["GSW", "2026-11-03", "NOP"]]] }, ast: { most: [60, [["X", "2026-11-01", "Y"]]] } },
+      runs: [{ team: "LAL", opp: "ATL", kind: "all", won: true, n: 6, from: "2026-10-30", last: "2026-10-28" },
+        { team: "ATL", opp: "LAL", kind: "home", won: true, n: 7, from: "2026-10-22", last: "2026-03-01" },
+        { team: "LAL", opp: "ATL", kind: "vs", won: false, n: 6, from: "2024-01-01", last: "2023-12-01", window: "2000-01" },
+        { team: "ATL", opp: "LAL", kind: "vs", won: true, n: 6, from: "2024-01-01", last: "2023-12-01", window: "2000-01" }] };
+    const G = { id: "gTL", status: "live", period: 4, clock: "2:00", away: { tricode: "LAL", score: 152, linescores: [] }, home: { tricode: "ATL", score: 100, linescores: [] }, plays: [], boxscore: { away: [], home: [] } };
+    const r = run({ games: [G] }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const at = (k) => r.cards.get(k);
+    const live = { pts: at("cc-sm-gTL-LAL-most-pts-ontrack"), margin: at("cc-sm-gTL-LAL-most-margin-ontrack"), line: at("cc-trun-gTL-ATL-line"), lalLine: at("cc-trun-gTL-LAL-line"), ast: at("cc-sm-gTL-LAL-most-ast-ontrack") };
+    G.status = "final"; G.clock = "0:00"; r.ctx.runAlertChecks(); await flush();
+    const fin = { pts: at("cc-sm-gTL-LAL-most-pts"), ptsWatch: at("cc-sm-gTL-LAL-most-pts-ontrack"), margin: at("cc-sm-gTL-LAL-most-margin"), atl: at("cc-trun-gTL-ATL"), lal: at("cc-trun-gTL-LAL"), line: at("cc-trun-gTL-ATL-line") };
+    teamLiveData = null;
+    ok(live.pts && live.pts.icon === "👀 ON TRACK: MOST THIS SEASON" && live.pts.text === "LAL — 152 points with 2:00 left: the most points by any team this season is 151 (DEN 11/1 vs CHI)"
+      && live.margin && live.margin.icon === "👀 ON TRACK: BIGGEST WIN THIS SEASON" && !live.ast
+      && live.line && live.line.icon === "⏳ STREAK ON THE LINE" && live.line.text === "ATL — trails 100-152 with 2:00 left: 7-game home winning streak is on the line"
+      && live.lalLine && /LAL — leads 152-100 with 2:00 left: 6-game losing streak against ATL is on the line/.test(live.lalLine.text)
+      && fin.pts && fin.pts.icon === "📊 MOST THIS SEASON" && fin.pts.text === "LAL — 152 points: the most points by any team this season (was 151, DEN 11/1 vs CHI)" && !fin.ptsWatch
+      && fin.margin && /^LAL — 52-point win: the biggest win by any team this season \(was 51, GSW 11\/3 vs NOP\)$/.test(fin.margin.text)
+      && fin.atl && fin.atl.icon === "🧊 TEAM STREAK ENDS" && fin.atl.text === "ATL — 7-game home winning streak ends (100-152)"
+      && fin.lal && fin.lal.text === "LAL — 6-game losing streak against ATL ends (152-100): first win over ATL since 12/1/23" && !fin.line
+      && ![...r.cards.values()].some((c) => /ATL — 6-game winning streak against LAL/.test(c.text) || /TO GO/.test(c.text + " " + (c.statLine || ""))),
+      "bridge v65 (0.254.0): the most or fewest by any team this season — 👀 ON TRACK in the last 2:30, the card at the final, the heads-up gone; a team streak — ⏳ ON THE LINE in the last 2:30, 🧊 ENDS at the final, a head-to-head streak told once by the team ending it",
+      JSON.stringify({ live, fin }).slice(0, 2500));
   }
   {
     // v64 (0.250.0; the user, 12/5, of Game Flow's assist network: "No need for round number on assist network but the rest

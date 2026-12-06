@@ -1303,6 +1303,15 @@ try {
     const histRes = fs.existsSync(hf) ? JSON.parse(fs.readFileSync(hf, "utf8")) : null;
     watchLines = streakWatch({ history: histRes, rows, today, deep });
     console.log(`team streak watch: ${watchLines.length} lines`);
+    // 0.254.0: the NBA's team marks this season both ways, and the runs tonight's games can end, for NBA Live (bridge v65)
+    try {
+      const { teamSeqs } = await import("../src/situations/streakwatch.js"), { buildTeamLive } = await import("../src/records/teamlive.js");
+      const seq = teamSeqs(histRes, rows);
+      if (deep) for (const [t, older] of Object.entries(deep.seq || {})) if (seq[t]) seq[t] = [...older.filter((g) => g.d < seq[t][0].d), ...seq[t]];
+      const TL = buildTeamLive({ rows, seq, slate: tonight, today, fromOf: (t) => deep?.from?.[t] || "2016-17" });
+      fs.writeFileSync(path.join(root, "docs", "data", "teamlive.json"), JSON.stringify({ generatedAt: out.generatedAt, today, ...TL }));
+      console.log(`team live: marks through ${TL.through}; runs tonight: ${TL.runs.map((r) => `${r.team} ${r.n} ${r.won ? "W" : "L"} ${r.kind}${r.kind === "vs" || r.kind === "at" ? " " + r.opp : ""}`).join(", ") || "none"}`);
+    } catch (e) { console.error(`team live not written: ${e.message}`); }
     // 0.203.0: runs of games each in a different city from the last, from ESPN's team schedules (played and to come).
     try {
       const { cityRuns, cityLines } = await import("../src/situations/cities.js");

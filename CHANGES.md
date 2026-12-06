@@ -2,6 +2,53 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.254.0 (2026-12-05): NBA Live (bridge v65): the most or fewest by any team this season, and team streaks ending
+
+The user, 12/5: **"Instead of teams best or worst, do the worst or best for any team this season: similar to player best this season. Team streaks ending is fine. I prefer a heads up if these are alert cards. Maybe on track display in the last 2:30 if current marks meet the criteria."**
+
+NBA Live checked first: it has the all-time team records and the player season bests, but no team season bests or team streaks ending, other than the game notes' head-to-head streaks (bridge v29).
+
+**docs/data/teamlive.json** (src/records/teamlive.js, each build):
+- **marks:** the most and fewest by any team in a game this season, through last night:
+  - both ways: points, rebounds, assists, threes, field goals, turnovers, field-goal percentage, 3-point percentage (20+ attempts)
+  - the most only: steals, blocks, free throws made, offensive rebounds, margin of victory
+- **runs:** for tonight's teams, the streaks tonight's game can end:
+  - winning or losing streak, 5+
+  - home or road streak, 6+
+  - streak against tonight's opponent, 6+
+  - the road team's streak in tonight's building, 5+
+
+  The runs use the results on file back to each team's verified seasons.
+
+**Bridge v65:**
+- **📊 MOST / FEWEST / BEST / WORST / BIGGEST WIN THIS SEASON** at the final, with 👀 ON TRACK in the last 2:30 of the 4th or an overtime when tonight's number already passes or ties the mark.
+  - Tonight's finished games count toward the mark.
+  - Not where a franchise or NBA record card (ours, v18, or NBA Live's own) has the same stat for the same team.
+  - The heads-up comes down if the number falls back.
+- **🧊 TEAM STREAK ENDS** at the final, with ⏳ STREAK ON THE LINE in the last 2:30 when the score says it would end.
+  - One card a team, listing all of its runs that end ("13-game losing streak and 14-game road losing streak end").
+  - Against an opponent or in a building it says since when: "first win at GSW since 1/22/20".
+  - A head-to-head streak is told once, by the team ending it, and not where the notes' card has it.
+  - The heads-up comes down if the streak survives.
+
+**Replayed** (tools/replay; teamlive-for.mjs makes the file for nights before it existed):
+
+| Night | Games | New cards |
+|---|---|---|
+| 11/18 | 12 | 11 |
+| 11/23 | 10 | 4 |
+| 11/27 | 11 | 6 |
+| 11/29 | 10 | 6 |
+| 12/1 | 8 | 10 |
+| 12/2 | 11 | 1 |
+
+Over November, 71 streaks of these lengths ended, about 2.2 a night. The ones the news had this week all fire:
+- TOR's 7-game losing streak against DEN (11/29): "first win over DEN since 3/14/23"
+- GSW's 9-game home winning streak (12/1)
+- UTA's 11-game losing streak at GSW (12/1): "first win at GSW since 1/22/20"
+
+**Tested:** 2 new checks (1,590 pass).
+
 ## 0.253.2 (2026-12-05): highs.json gives season lows in points and rebounds
 
 For NBA Live's star season-low card: `lo.pts` and `lo.reb`, each [low, latest date, opponent], over the games ESPN counts. Matches ESPN for 980 of 980 (490 players × 2). Tested (1,588 pass). The file is 513 KB.

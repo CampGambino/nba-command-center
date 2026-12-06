@@ -9077,6 +9077,24 @@ await bridgeChecks(ok, root);
     "highs (0.253.0): season highs through last night (the Cup final and today left out; ties counted, latest date kept; a few-seconds game is a game), career highs from the career file plus this season, highs vs tonight's opponent, and the NBA's bests for players, rookies and teams",
     JSON.stringify({ through: H.through, p1, p2: { gp: p2.gp, rk: p2.rk, reb: p2.s.reb }, best: { pts: H.best.player.pts, rookie: H.best.rookie.reb, team: H.best.team.pts } }).slice(0, 1500));
 }
+{
+  // 0.254.0: the NBA's team marks this season both ways, and the runs tonight can end (src/records/teamlive.js)
+  const { buildTeamLive } = await import("../src/records/teamlive.js");
+  const box = (fgm, fga, fg3m, fg3a, tov) => [fgm, fga, fg3m, fg3a, 15, 20, 10, 30, 25, 8, 5, tov, 20];
+  const rows = [{ d: "2026-11-01", h: "BOS", a: "NYK", hs: 140, as: 90, hb: box(55, 90, 20, 40, 10), ab: box(30, 95, 8, 35, 20) },
+    { d: "2026-11-02", h: "MIA", a: "BOS", hs: 80, as: 82, hb: box(30, 92, 3, 18, 6), ab: box(31, 80, 10, 30, 4) },
+    { d: "2026-12-11", h: "BOS", a: "MIA", hs: 160, as: 60, hb: box(70, 90, 30, 40, 2), ab: box(20, 90, 2, 30, 30), cupFinal: true }];
+  const G = (d, opp, pf, pa, home) => ({ d, opp, pf, pa, home });
+  const seq = { BOS: [G("2025-01-01", "NYK", 90, 100, true), G("2026-10-25", "NYK", 120, 100, false), G("2026-10-27", "LAL", 110, 100, true), G("2026-10-29", "PHI", 101, 100, true), G("2026-10-31", "ATL", 99, 98, false), G("2026-11-01", "NYK", 140, 90, true)],
+    NYK: [G("2025-01-01", "BOS", 100, 90, false), G("2026-10-25", "BOS", 100, 120, true), G("2026-11-01", "BOS", 90, 140, false)] };
+  const T = buildTeamLive({ rows, seq, slate: [{ away: "NYK", home: "BOS" }], today: "2026-11-03", fromOf: () => "2016-17" });
+  const R = (team, kind) => T.runs.find((r) => r.team === team && r.kind === kind);
+  ok(T.through === "2026-11-02" && T.marks.pts.most[0] === 140 && T.marks.pts.fewest[0] === 80 && T.marks.margin.most[0] === 50 && T.marks.tov.fewest[0] === 4
+    && T.marks.fgPct.most[0] === 0.611 && T.marks.fg3Pct.fewest[1][0][0] === "NYK" && !T.marks.fg3Pct.fewest[1].some((h) => h[0] === "MIA")
+    && R("BOS", "all")?.n === 5 && R("BOS", "all").won && R("BOS", "all").last === "2025-01-01" && !R("BOS", "home") && !R("NYK", "vs") && !R("BOS", "vs"),
+    "team live (0.254.0): the most and fewest by any team this season (the Cup final out; 3-point percentage on 20+ attempts), and the runs tonight's game can end at their minimums",
+    JSON.stringify({ through: T.through, pts: T.marks.pts, fg3: T.marks.fg3Pct, runs: T.runs }).slice(0, 1500));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
