@@ -164,8 +164,12 @@ function situations(today) {
   // 0.151.0: NBA.com's rotations and hustle stats for any new game (history/nbacom), then the lineups. Never fatal; if
   // NBA.com can't be reached from here the last lineups stay.
   if (fs.existsSync(path.join(root, "scripts", "lineups.js"))) {
-    const rr = run(["tools/fetch-rotations.mjs", "--quick", "--max", "40"]);
-    process.stdout.write(rr.stdout || ""); process.stderr.write(rr.stderr || "");
+    // 0.260.0: not on GitHub, where NBA.com never answers and every build waited 49 seconds for the timeout (the 4:23 AM
+    // "NBA.com rotations pull" scheduled task does this from a session that can reach it; standing rules, 11/24).
+    if (!process.env.GITHUB_ACTIONS) {
+      const rr = run(["tools/fetch-rotations.mjs", "--quick", "--max", "40"]);
+      process.stdout.write(rr.stdout || ""); process.stderr.write(rr.stderr || "");
+    } else console.log("rotations: read by the 4:23 AM scheduled task, not from GitHub");
     const lu = run(["scripts/lineups.js"]);
     process.stdout.write(lu.stdout || ""); process.stderr.write(lu.stderr || "");
     if (lu.status !== 0) console.error(`lineups not updated (exit ${lu.status})`);

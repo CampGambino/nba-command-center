@@ -1644,6 +1644,23 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   }
   ok(n >= 20 && !bad.length, `the NBA Cup record book's single-game player records (${n}, the Championship's apart) match every Cup box score since 2023, record and co-holders`, bad.join(" | "));
 }
+// ---------- 0.260.0: what a GitHub build may keep of ESPN's downloads for the next build (tools/espn-cache-prune.mjs) ----------
+{
+  const { pruneEspnCache, KEEP_AFTER_DAYS } = await import("../tools/espn-cache-prune.mjs");
+  const { RECHECK_DAYS } = await import("../src/situations/results.js");
+  const os = await import("node:os");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "espn-"));
+  const box = (id, date, completed) => fs.writeFileSync(path.join(dir, `box-${id}.json`), JSON.stringify({ fetchedAt: 1, data: { header: { competitions: [{ date, status: { type: { completed } } }] } } }));
+  box(1, "2026-11-20T00:30Z", true); box(2, "2026-12-05T00:30Z", true); box(3, "2026-11-20T00:30Z", false); fs.writeFileSync(path.join(dir, "box-4.json"), "{broken");
+  for (const f of ["log2-123-2026.json", "career-123.json", "roster-5.json", "schedule-5.json", "scoreboard-2026-12-06.json", "injuries.json", "detail2-1.json", "lognow-123-2027.json"]) fs.writeFileSync(path.join(dir, f), "{}");
+  const r = pruneEspnCache(dir, "2026-12-06"), left = fs.readdirSync(dir).sort().join();
+  fs.rmSync(dir, { recursive: true, force: true });
+  const ci = fs.readFileSync(path.join(root, "scripts", "ci.js"), "utf8");
+  ok(left === "box-1.json,log2-123-2026.json" && r.kept === 2 && r.removed === 10 && KEEP_AFTER_DAYS > RECHECK_DAYS
+    && /if \(!process\.env\.GITHUB_ACTIONS\) \{\s*const rr = run\(\["tools\/fetch-rotations\.mjs"/.test(ci),
+    "ESPN downloads kept between GitHub builds: only finished games older than the stat-correction window and last season's logs (never career totals, rosters, schedules, the scoreboard, injuries, the re-read summaries or a recent game); the build doesn't wait on NBA.com from GitHub",
+    JSON.stringify({ left, r }));
+}
 // ---------- NBA Cup career lists from the Cup media guide (the user, 11/12) ----------
 {
   const { cupRecords, cupOnly } = await import("../src/records/cup.js");

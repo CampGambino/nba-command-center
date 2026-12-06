@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.260.0 (2026-12-06): a faster build, and one command to publish
+
+- **What:** `eraLines` keeps running totals instead of re-adding every player's games for each debut (the main script: 64 s → 36 s here); the build no longer waits 49 s on NBA.com from GitHub, which never answers (the 4:23 AM scheduled task reads the rotations); `tools/espn-cache-prune.mjs` picks the ESPN downloads safe to keep between builds; `tools/ship.mjs` runs the publish checklist and pushes to `dev`.
+- **Why:** the user, 12/6: "look for tech debt or code that is slowing performance … suggest ways to improve the workflow", then "proceed with all" (project doc `claude/tech-debt-workflow-review-2026-12-06.md`). 0.250.0-0.259.0 had gone straight to main, past the gate.
+- **Test:** prep.json and briefing.json identical before and after (17 era lines among them); 1,605 checks pass (new: the keep-or-refetch rule); lint clean again (a false alarm on trends.html's `oneInText` since 0.239.0, settled in the lint config).
+- **Unproven:** the timings on GitHub, until the next builds; the saved downloads themselves come with 0.260.1 (the workflow file).
+
 ## 0.259.0 (2026-12-06): the Cup tab as asked; NBA Live says which Cup record fell (bridge v66); the matchups page in the Teams menu
 
 The user, 12/6: **"I want the original table with all-time team standings, and I want a filter for the table to view by year. also, within the all-time table, there should be extra columns for record in the QF, SF, and Final (same for each season) … remove the next cup game column. I don't need the filter on player single-game cup record for each season. give me the round filter for the single-game team records. nba cup totals has a disclaimer … that I don't need."**

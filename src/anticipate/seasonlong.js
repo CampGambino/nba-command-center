@@ -635,7 +635,33 @@ export function eraLines({ pg, logs, names, today }) {
   const put = (id, d, row, reg) => { if (!G.has(id)) G.set(id, []); G.get(id).push([d, row, reg]); };
   for (const [id, rows] of Object.entries(logs.players || {})) for (const r of rows) { if (today && r[ix.date] >= today) continue; put(id, r[ix.date], Object.fromEntries(ECATS.map(([c]) => [c, r[ix[c]] || 0])), r[ix.type] === 2); }
   for (const [id, gs] of Object.entries(pg)) for (const g of gs) put(id, g.d, Object.fromEntries(ECATS.map(([c]) => [c, g[c] || 0])), true);
-  const since = (start, regOnly = false) => { const T = new Map(); for (const [id, gs] of G) { const t = { g: 0 }; for (const [c] of ECATS) t[c] = 0; for (const [d, r, reg] of gs) if (d >= start && (reg || !regOnly)) { t.g++; for (const [c] of ECATS) t[c] += r[c]; } if (t.g) T.set(id, t); } return T; };
+  // 0.260.0: running totals per player, added once (it re-added every game of every player for each debut it looked at:
+  // about 20 of the build's 56 seconds). The same sums: each player's games in date order, the total from `start` on is his
+  // whole total less the total before it.
+  const RUN = new Map();
+  for (const [id, gs] of G) {
+    const s = gs.map((x, k) => [x, k]).sort((a, b) => (a[0][0] < b[0][0] ? -1 : a[0][0] > b[0][0] ? 1 : a[1] - b[1])).map((x) => x[0]);
+    const mk = () => { const z = { g: 0 }; for (const [c] of ECATS) z[c] = 0; return z; };
+    const all = [mk()], reg = [mk()];
+    for (const [, r, isReg] of s) {
+      const a = { ...all[all.length - 1] }, b = { ...reg[reg.length - 1] };
+      a.g++; for (const [c] of ECATS) a[c] += r[c];
+      if (isReg) { b.g++; for (const [c] of ECATS) b[c] += r[c]; }
+      all.push(a); reg.push(b);
+    }
+    RUN.set(id, { dates: s.map((x) => x[0]), all, reg });
+  }
+  const since = (start, regOnly = false) => {
+    const T = new Map();
+    for (const [id, R] of RUN) {
+      let lo = 0, hi = R.dates.length;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (R.dates[m] < start) lo = m + 1; else hi = m; }
+      const cum = regOnly ? R.reg : R.all, end = cum[cum.length - 1], at = cum[lo], t = { g: end.g - at.g };
+      for (const [c] of ECATS) t[c] = end[c] - at[c];
+      if (t.g) T.set(id, t);
+    }
+    return T;
+  };
   const board = (T, c) => [...T.entries()].map(([id, t]) => ({ id, v: t[c] })).sort((a, b) => b.v - a.v);
   const nm = (id) => names[id] || id;
   const perGame = (id, c) => { const gs = pg[id] || []; return gs.length ? gs.reduce((a, g) => a + (g[c] || 0), 0) / gs.length : 0; };
