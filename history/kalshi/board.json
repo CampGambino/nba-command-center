@@ -133,7 +133,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 7,
-   "markets": 160
+   "markets": 161
   },
   "KXNBASTADIUM": {
    "title": "NBA Stadium Completion",
@@ -268,7 +268,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 7,
-   "markets": 270
+   "markets": 271
   },
   "KXNBATEAM": {
    "title": "NBA team",
@@ -287,8 +287,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 6,
-   "markets": 21
+   "events": 7,
+   "markets": 24
   },
   "KXNBAPLAYIN": {
    "title": "Which Team Will Make the Play-In Tournament",
@@ -348,7 +348,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 7,
-   "markets": 270
+   "markets": 271
   },
   "KXNBAFINALSOUTCOME": {
    "title": "NBA Finals Outcome",
@@ -477,8 +477,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 6,
-   "markets": 26
+   "events": 7,
+   "markets": 31
   },
   "KXNBAMVP": {
    "title": "NBA MVP",
@@ -672,32 +672,32 @@
   }
  },
  "favorites": {
-  "KXNBACUPMVP-27": "Victor Wembanyama 43%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 44%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBANORTHWEST-26": "Minnesota 52%",
+  "KXNBANORTHWEST-26": "Minnesota 54%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBAEAST-27": "Boston 20%",
-  "KXNBADPOY-27": "Victor Wembanyama 80%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAATLANTIC-26": "Boston 41%",
   "KXNBAEAST1SEED-26": "Philadelphia 28%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
+  "KXNBADPOY-27": "Victor Wembanyama 80%",
   "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBA-27": "San Antonio 25%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
+  "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBACENTRAL-26": "Detroit 79%",
-  "KXNBAMVP-27": "Victor Wembanyama 63%",
-  "KXNBACOY-27": "Tuomas Iisalo 23%",
   "KXNBACUP-26": "San Antonio 53%",
-  "KXNBAWEST-27": "San Antonio 37%",
+  "KXNBAMVP-27": "Victor Wembanyama 63%",
+  "KXNBACOY-27": "Tuomas Iisalo 24%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
-  "KXNBAWEST1SEED-26": "San Antonio 50%",
-  "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBAWEST-27": "San Antonio 37%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBASIXTH-27": "Jrue Holiday 39%",
-  "KXNBACLUTCH-27": "Tyrese Maxey 14%"
+  "KXNBACLUTCH-27": "Tyrese Maxey 14%",
+  "KXNBAWEST1SEED-26": "San Antonio 52%",
+  "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBASIXTH-27": "Jrue Holiday 38%"
  }
 }
