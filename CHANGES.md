@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.260.1 (2026-12-06): GitHub builds keep the ESPN downloads that never change
+
+- **What:** daily.yml restores, and once a day saves, finished games' box scores over 4 days old and last season's game logs (about 350 of a build's 780 requests). Everything else is read fresh as before. `tools/ship.mjs` fetches dev by name and stops if it can't compare it with main (it had read "can't look" as "nothing held").
+- **Why:** the user, 12/6: "proceed with all". Career totals and recent games are deliberately not kept: ESPN corrects box scores after a final and the results store re-reads a game for 3 days.
+- **Test:** 1,605 checks pass; the workflow parses (11 steps).
+- **Unproven:** the saving, until two builds have run (the first only fills the copy).
+
 ## 0.260.0 (2026-12-06): a faster build, and one command to publish
 
 - **What:** `eraLines` keeps running totals instead of re-adding every player's games for each debut (the main script: 64 s → 36 s here); the build no longer waits 49 s on NBA.com from GitHub, which never answers (the 4:23 AM scheduled task reads the rotations); `tools/espn-cache-prune.mjs` picks the ESPN downloads safe to keep between builds; `tools/ship.mjs` runs the publish checklist and pushes to `dev`.

@@ -66,6 +66,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      # 0.260.1: a finished game's box score (once it is over 4 days old) and last season's game logs never change, so one
+      # copy a day is kept and the next builds don't download them again: about 350 of a build's 780 ESPN requests, a
+      # quarter-second apart. Everything else is still read fresh by every build (career totals, rosters, schedules, the
+      # scoreboard, injuries, every game of the last 4 days: ESPN corrects box scores after a final, and
+      # src/situations/results.js re-reads a game for 3 days). tools/espn-cache-prune.mjs decides what is kept.
+      - name: The day (Eastern)
+        id: day
+        run: echo "day=$(TZ=America/New_York date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Finished games already downloaded
+        id: espn
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            data/espn/box-*.json
+            data/espn/log2-*.json
+          key: espn-final-${{ steps.day.outputs.day }}
+          restore-keys: espn-final-
       - name: Pick the job
         id: pick
         run: |
@@ -86,6 +103,18 @@ jobs:
       - name: Score last night
         if: steps.pick.outputs.job == 'score'
         run: node scripts/ci.js score ${{ github.event.inputs.date && format('--date {0}', github.event.inputs.date) || '' }}
+      # The first build of the day saves the copy (a day's key is written once; later builds only read it).
+      - name: Leave only what never changes
+        if: ${{ !cancelled() && steps.pick.outputs.job == 'build' && steps.espn.outputs.cache-hit != 'true' }}
+        run: node tools/espn-cache-prune.mjs data/espn
+      - name: Keep the finished games for the next builds
+        if: ${{ !cancelled() && steps.pick.outputs.job == 'build' && steps.espn.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            data/espn/box-*.json
+            data/espn/log2-*.json
+          key: espn-final-${{ steps.day.outputs.day }}
       # Also after a failed step (0.72): the steps that worked and the health note are still published, and the run stays red.
       - name: Commit and push
         if: ${{ !cancelled() }}

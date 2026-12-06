@@ -30,13 +30,17 @@ const dirty = git("status", "--porcelain").out;
 if (dirty) stop(`uncommitted changes:\n${dirty.split("\n").slice(0, 8).join("\n")}`, "commit them by name, or: git checkout -- docs/data history docs/lib docs/ref && git clean -fdq docs/data history");
 
 // 2. On top of the latest main; dev must not be holding someone else's unpublished commit (a scheduled task's data).
-if (!git("fetch", "-q", "origin", "main", "dev").ok) stop("can't fetch origin");
+// (explicit refs: a clone made for one branch has no origin/dev of its own, and a failed look must not read as "nothing held")
+const fetchBoth = () => git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", "+refs/heads/dev:refs/remotes/origin/dev");
+if (!fetchBoth().ok) stop("can't fetch origin's main and dev");
 for (let i = 0; ; i++) {
-  const held = git("log", "--oneline", "origin/main..origin/dev").out;
+  const look = git("log", "--oneline", "origin/main..origin/dev");
+  if (!look.ok) stop(`can't compare dev with main: ${look.err.split("\n")[0]}`);
+  const held = look.out;
   if (!held) break;
   if (i >= 10) stop(`dev still holds commits that are not on main:\n${held}`, `look at "test and publish" (gh run list -R ${REPO} -w promote.yml -L 3); don't force over it`);
   step(`dev holds ${held.split("\n").length} unpublished commit(s); waiting for the gate (${i + 1}/10)`);
-  sleep(60); git("fetch", "-q", "origin", "main", "dev");
+  sleep(60); fetchBoth();
 }
 if (!git("rebase", "-q", "origin/main").ok) { git("rebase", "--abort"); stop("the commits don't apply on top of main", "git rebase origin/main, settle the conflict, run this again"); }
 const commits = git("log", "--format=%h %s", "origin/main..HEAD").out;
