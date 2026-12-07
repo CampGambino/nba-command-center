@@ -50,7 +50,7 @@ Renaming or removing any name in this section changes or switches off the bridge
 
 ### What it reads from each game in `GAMES`
 
-`id`, `status`, `home`, `away`, `period`, `clock`, `plays`, `boxscore`, `countsForRecords`
+`id`, `status`, `home`, `away`, `period`, `clock`, `plays`, `boxscore`, `countsForRecords`, and `boxAt` when present
 
 A game's `id` is ESPN's game id, the same id Game Flow takes in `?game=`.
 
@@ -64,6 +64,18 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
 
 `displayName` and `shortName` are not asked of NBA Live: the bridge reads them only as backups when a player has no `name`
 (`p.name || p.displayName || p.shortName`), and NBA Live always sets `name`.
+
+**`boxAt` (v72; NBA Live 2026.12.07.1).** `game.boxAt = { status, period, clock, away, home }`: the moment the box score
+and plays are from, taken from the same summary answer. `null` until a game's first summary answer; `away` and `home` are
+numbers, or `null` before tip-off; `status` is never "final" before the game's own. With it the bridge:
+- checks each side's players' points against `boxAt`'s score for that side (v69's check), not the scoreboard's;
+- times every card built on the players' or the teams' box-score numbers by `boxAt`'s `status`, `period` and `clock`
+  (milestones, records, odd and rare lines, feats, streaks, team marks). At the final those cards wait for the final box
+  score (`boxAt.status` "final"), 90 seconds at most, then go by the scoreboard;
+- counts a new `boxAt` (or a new play) as the new read for the second-read rule on those cards.
+The flow cards (quarters, leads, fouls, rotation) keep the scoreboard's score and clock. Without `boxAt`, or with
+`?ccboxat=off`, everything is timed by the scoreboard, as before v72. The bridge reads the game through a shallow copy
+(`Object.assign({}, game)`) with those fields swapped in, so it relies on a game being a plain object.
 
 **What the bridge does not trust (v67, v68).** NBA Live's own check comes first; these are the bridge's:
 

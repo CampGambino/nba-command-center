@@ -43,6 +43,10 @@ export function games(G, n) {
       const m = /^(\d+):(\d+)/.exec(String(g.clock || "")), left = m ? +m[1] * 60 + +m[2] : null; if (left == null || left > 300 || left < 260) continue;
       const old = hist.get(g.id).map((x) => JSON.parse(x)).find((x) => (x.boxscore.home || []).concat(x.boxscore.away || []).some((p) => p && /Keyonte George/.test(p.name || p.displayName || "") && p.pts === 18));
       if (old) g.boxscore = old.boxscore; }
+  } else if (MODE === "boxat" || MODE === "boxlag") {   // NBA Live 2026.12.07.1's boxAt. boxlag: the box score, plays and boxAt are one step older than the scoreboard, as with more than six live games
+    for (const g of G) { const h = hist.get(g.id), old = MODE === "boxlag" && h.length > 1 ? JSON.parse(h[h.length - 2]) : g;
+      if (old !== g) { g.boxscore = old.boxscore; g.plays = old.plays; }
+      g.boxAt = { status: g.status === "final" && old.status !== "final" ? "live" : old.status, period: old.period, clock: old.clock, away: old.away.score, home: old.home.score }; }
   } else if (MODE === "dupes") {
     if (G.length) { G.push(JSON.parse(hist.get(G[0].id).at(-1))); G.push(null); G.push({}); G.push({ id: "x1" }); }
   } else if (MODE === "big") {

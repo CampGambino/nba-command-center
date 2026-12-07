@@ -1213,6 +1213,37 @@ export async function bridgeChecks(ok, root, deps = {}) {
       ok(hk && before === 1 && after === 1 && !R.cards.has(hk),
         "bridge v71: a card NBA Live ends and trims in the same pass, before the bridge's checks, is not sent again (the bridge learns it ended when NBA Live's endStory passes it through with ended: true)",
         JSON.stringify({ hk, before, after, up: R.cards.has(hk) })); }
+    // v72 (NBA Live 2026.12.07.1): game.boxAt = { status, period, clock, away, home } is the moment the box score is from.
+    { const at = (clock, away, status = "live") => ({ status, period: 2, clock, away, home: 48 });
+      const g72 = (id, pts, score, clk, boxAt, over = {}) => live(id, { clock: clk, away: { tricode: "NYK", score, linescores: [] }, boxscore: { away: [pl("702", { name: "Hold Man", pts })], home: [] }, boxAt, ...over });
+      const icons = (r) => [...r.cards.values()].filter((c) => /Hold Man/.test(c.text)).map((c) => c.icon).join("+") || "-";
+      // a. The box is checked against its own score. The scoreboard has run 7 ahead of the box (22 to 15); the box adds up
+      //    to boxAt's 15, so it is used. Against the scoreboard (v69's check) it would have been set aside.
+      const ca = { now: 7e12 }, gA = g72("gA2", 5, 5, "6:00", at("6:00", 5)), ra = run({ games: [gA], hold: true, clock: ca }); await flush();
+      const stepA = async (pts, score, clkS, bAt) => { ca.now += 10000; Object.assign(gA, g72("gA2", pts, score, clkS, bAt)); ra.ctx.runAlertChecks(); await flush(); };
+      await stepA(5, 5, "6:00", at("6:00", 5)); await stepA(15, 22, "5:30", at("5:40", 15)); await stepA(15, 24, "5:20", at("5:30", 15));
+      const usedBox = icons(ra), skipsA = ra.ctx.CC_BRIDGE.state.boxSkips;
+      await stepA(30, 24, "5:10", at("5:20", 15));   // a box that doesn't add up to its own score: set aside
+      const skipsB = ra.ctx.CC_BRIDGE.state.boxSkips;
+      // b. At the final, the box-score cards wait for the final box score: the game is final, boxAt still live, and the
+      //    box is read as a live one (a card for a mark still in play comes up; at a final it would not). If the final
+      //    box never comes, the scoreboard's final is taken after 90 seconds.
+      const two = (withSub) => ({ away: [pl("702", { name: "Hold Man", pts: 4 })].concat(withSub ? [pl("701", { name: "Sub Set", tpm: 3 })] : []), home: [] });
+      const fin72 = (id, clockObj) => { const g = g72(id, 4, 110, "0.0", at("0:20", 4), { status: "final", period: 4 }); return { g, r: run({ games: [g], clock: clockObj }) }; };
+      const has701 = (r) => [...r.cards.values()].some((c) => /Sub Set/.test(c.text));
+      const c1 = { now: 5e12 }, W = fin72("gFw", c1); await flush(); W.r.ctx.runAlertChecks(); await flush(); const waiting = icons(W.r);
+      c1.now += 10000; W.g.boxscore = two(true); W.r.ctx.runAlertChecks(); await flush(); const stillLive = has701(W.r);
+      const c2 = { now: 8e12 }, V = fin72("gFv", c2); await flush(); V.r.ctx.runAlertChecks(); await flush();
+      c2.now += 91000; V.g.boxscore = two(true); V.r.ctx.runAlertChecks(); await flush(); const gaveUp = has701(V.r);
+      const gFo = g72("gFo", 4, 110, "0.0", at("0.0", 4, "final"), { status: "final", period: 4 }), rfo = run({ games: [gFo] }); await flush(); rfo.ctx.runAlertChecks(); await flush();
+      const atFinal = icons(rfo);
+      // c. With the second-read wait on, a new read of the box is a new boxAt: the scoreboard's clock moving on doesn't count.
+      const ck = { now: 6e12 }, gH2 = g72("gH2", 15, 15, "6:00", at("6:00", 15)), rh2 = run({ games: [gH2], hold: true, clock: ck }); await flush();
+      const got = []; const rd = async (clkS, bAt) => { ck.now += 10000; Object.assign(gH2, g72("gH2", 15, 15, clkS, bAt)); rh2.ctx.runAlertChecks(); await flush(); got.push(/🎉/.test(icons(rh2))); };
+      await rd("6:00", at("6:00", 15)); await rd("5:50", at("6:00", 15)); await rd("5:40", at("5:45", 15));
+      ok(/🎉/.test(usedBox) && skipsA === 0 && skipsB === 1 && /🎯/.test(waiting) && stillLive === true && gaveUp === false && atFinal === "-" && got.join() === "false,false,true",
+        "bridge v72: with NBA Live's boxAt, the box score is checked against its own score (a scoreboard 7 points ahead no longer sets it aside; a box that doesn't add up to boxAt's score still does), the box-score cards wait for the final box score (90 seconds at most), and a second read is a new boxAt, not the scoreboard's clock moving on",
+        JSON.stringify({ usedBox, skipsA, skipsB, waiting, stillLive, gaveUp, atFinal, got })); }
     watch.teams.pop();
     // c. A failed download keeps the copy read before (an error page, then no network), and says what went wrong.
     let reload = null; const rk = run({ games: [live("gK")], extra: { setInterval: (f) => { reload = f; } } }); await flush();

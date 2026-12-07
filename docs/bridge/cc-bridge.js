@@ -267,13 +267,14 @@
  *     it shows a small "Command Center: not connected" note and stays idle.
  *
  * Options (URL): ?cc=<watch.json address under the Command Center site, or a relative .json path>   ?cc=off  (disable)
+ *                ?ccboxat=off (v72: don't use NBA Live's game.boxAt; time the box-score cards by the scoreboard, as before v72)
  *                ?ccsend=all  (v70: send every standing card to NBA Live on every cycle, as before v70)
  *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction; v69: nor mind a
  *                              box score that doesn't add up to the score)
  */
 (function () {
   "use strict";
-  var VERSION = 71;
+  var VERSION = 72;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -334,7 +335,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -1483,6 +1484,9 @@ function teamStake(t, g) {
       if (scoreTrouble(game)) return;   // v67: an update with a score the game can't have is not read
       // v68: each read of a game is counted, with what it showed, for the second-read rule (see `confirmed`)
       if (game.id != null) { state.reads[game.id] = (state.reads[game.id] || 0) + 1; state.stamp[game.id] = [game.status, game.period, game.clock, game.away && game.away.score, game.home && game.home.score, (game.plays || []).length].join("|"); }
+      // v72: when NBA Live says which moment the box score is from (game.boxAt), a new read of the box is a new boxAt
+      var bAt = BOXAT_ON && game.boxAt && typeof game.boxAt === "object" ? game.boxAt : null;
+      if (game.id != null) { if (bAt) state.boxStamp[game.id] = [bAt.status, bAt.period, bAt.clock, bAt.away, bAt.home, (game.plays || []).length].join("|"); else delete state.boxStamp[game.id]; }
       state.boxOff[game.id] = boxApart(game, box);   // v69: a box score from another moment than the score
       if (state.boxOff[game.id]) state.boxSkips++;
       // Another night than the Watch List's: only the season facts (v5) still apply.
@@ -1495,6 +1499,16 @@ function teamStake(t, g) {
         return;
       }
       if (game.status !== "live" && game.status !== "final") { if (state.pregameCleared) return; try { foulWatch(game, sides, tag); } catch (e) { state.flowCheckError = String(e && e.message || e); } return pregame(game, sides, tag); }
+      // v72 (NBA Live 2026.12.07.1, its session's proposal of 12/7): NBA Live's score and clock come from ESPN's scoreboard
+      // and its box score and plays from a separate summary answer, read in turns when more than six games are live, so
+      // the box can be a read older than the clock ("Keyonte George, 18 pts on 3-9 FG" said inside the last five minutes,
+      // a line he had held at 6:13). game.boxAt = { status, period, clock, away, home } is that summary answer's own
+      // moment. From here on `game` is the game as the box score saw it: every card built on the players' or the teams'
+      // box-score numbers is timed by boxAt, and waits for the final box score at the final. The flow cards (quarters,
+      // leads, fouls, rotation) keep the scoreboard: they get `real`. Without boxAt, `game` is `real`, as before.
+      var real = game;
+      game = boxView(real);
+      state.useBox = game !== real;
       var picks = [];
       state.items.forEach(function (i) {
         if (i.team !== sides.away && i.team !== sides.home) return;
@@ -1563,7 +1577,9 @@ function teamStake(t, g) {
       try { ownRunChecks(game, sides, box, tag, scr); } catch (e) { state.ownRunError = String(e && e.message || e); }
       try { lastTimeChecks(game, sides, box, tag, scr); } catch (e) { state.lastTimeError = String(e && e.message || e); }
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
-      try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+      state.useBox = false;   // v72: the flow cards go by the scoreboard, and their second read is a scoreboard read
+      try { flowChecks(real, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+      state.useBox = game !== real;
       try { defenseChecks(game, sides, box, tag, scr); } catch (e) { state.defenseCheckError = String(e && e.message || e); }
       try { duoChecks(game, sides, box, tag, scr); } catch (e) { state.duoError = String(e && e.message || e); }
       try { seasonMarkChecks(game, sides, tag, scr); } catch (e) { state.seasonMarkError = String(e && e.message || e); }
@@ -3430,7 +3446,8 @@ function teamStake(t, g) {
   /** Asked for on two reads of the game in a row (or two cycles, for a card of no game)? `store` keeps what is waiting. */
   function confirmed(store, key, claim, gameId) {
     var byGame = gameId != null && state.reads[gameId] != null;
-    var n = byGame ? state.reads[gameId] : (state.cycle || 0), stamp = byGame ? state.stamp[gameId] : null, now = Date.now(), pd = store[key];
+    var n = byGame ? state.reads[gameId] : (state.cycle || 0), now = Date.now(), pd = store[key];
+    var stamp = !byGame ? null : (state.useBox && state.boxStamp[gameId] != null ? state.boxStamp[gameId] : state.stamp[gameId]);   // v72: for a box-score card, a new read is a new boxAt
     if (!pd || pd.claim !== claim || pd.seen < n - 1) { store[key] = { claim: claim, first: n, seen: n, stamp: stamp, at: now }; return false; }
     pd.seen = n;
     if (pd.first === n) return false;                                              // the same read
@@ -3454,13 +3471,34 @@ function teamStake(t, g) {
     if (!HOLD_ON || game.id == null || (game.status !== "live" && game.status !== "final")) return false;
     var worst = -1;
     ["away", "home"].forEach(function (side) {
-      var rows = (box[side] || []).filter(Boolean), sc = game[side] && game[side].score;
+      var at = BOXAT_ON && game.boxAt && typeof game.boxAt === "object" ? game.boxAt[side] : null;   // v72: the box score's own score, when NBA Live gives it
+      var rows = (box[side] || []).filter(Boolean), sc = at != null && isFinite(Number(at)) ? at : game[side] && game[side].score;
       if (!rows.length || sc == null || sc === "" || !isFinite(Number(sc))) return;
       var sum = rows.reduce(function (t, p) { return t + (Number(p.pts) || 0); }, 0);
       worst = Math.max(worst, Math.abs(sum - Number(sc)));
     });
     if (worst === 0) state.boxAgreed[game.id] = 1;
     return !!state.boxAgreed[game.id] && worst >= BOX_GAP;
+  }
+  // v72: the game as its box score saw it (see the per-game loop). boxAt's status is never "final" before the game's
+  // own; the other way round (the game final, the final box not yet read) the box-score cards wait for it, and after
+  // FINAL_BOX_MS without it they go by the scoreboard, as before v72. boxAt is null until the first summary answer.
+  var BOXAT_ON = param("ccboxat") !== "off", FINAL_BOX_MS = 90000;
+  function boxView(game) {
+    var b = BOXAT_ON && game && game.boxAt;
+    if (!b || typeof b !== "object") return game;
+    var st = b.status === "live" || b.status === "final" ? b.status : game.status;
+    if (st === "final" && game.status !== "final") st = game.status;
+    if (game.status === "final" && st !== "final") {
+      var now = Date.now(), t0 = state.finalAt[game.id] || (state.finalAt[game.id] = now);
+      if (now - t0 >= FINAL_BOX_MS) return game;
+    }
+    var v = Object.assign({}, game);
+    v.status = st;
+    if (b.period != null) v.period = b.period;
+    if (b.clock != null) v.clock = b.clock;
+    ["away", "home"].forEach(function (side) { if (game[side] && b[side] != null && isFinite(Number(b[side]))) v[side] = Object.assign({}, game[side], { score: Number(b[side]) }); });
+    return v;
   }
   function boxOffFor(gameId, key) { return gameId != null && !!state.boxOff[gameId] && !HOLD_SKIP.test(key); }
   /** End a card with a "no longer…" line once a second read still says so. True once it is ended. */

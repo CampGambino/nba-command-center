@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.272.0 (2026-12-07): bridge v72: the box-score cards go by NBA Live's `boxAt`
+
+- **What:** when a game carries `boxAt = { status, period, clock, away, home }` (NBA Live 2026.12.07.1: the moment its box score and plays are from), the bridge checks each side's players' points against `boxAt`'s score, not the scoreboard's; times every card built on the players' or the teams' box-score numbers by `boxAt`'s status, period and clock; waits for the final box score at the final (90 seconds at most); and counts a new `boxAt` as the new read for the second-read rule. The flow cards (quarters, leads, fouls, rotation) keep the scoreboard. Without `boxAt`, or with `?ccboxat=off`, nothing changes. `docs/NBA-LIVE.md` lists the field.
+- **Why:** NBA Live's session, 12/7, pasted by the user: "boxAt is built… Your half can be built against it. Please add boxAt to the game fields in NBA-LIVE.md so my contract test picks it up." Its reason: the score and clock come from ESPN's scoreboard and the box from a separate summary answer, read in turns with more than six live games, "so the box can be one read older than the clock", which is how Keyonte George's 18 points on 3-9 was said inside the last five minutes.
+- **Test:** 1,638 checks pass, one new scenario in three parts, which fails on v71. 12/6 replayed five ways (no `boxAt` on v71 and v72, `boxAt` in step, and the box one read behind the scoreboard on v71 and v72): the same 62 cards and final words every time, no errors.
+- **Unproven:** not run inside NBA Live. The replay's `boxAt` is a stand-in built from the replay's own game, and on 12/6 a lagging box made no wrong card on v71 either, so the replay shows v72 does no harm, not that it helps; the unit test shows the three behaviors. The bridge reads the game through a shallow copy, which assumes NBA Live's game is a plain object. Fouls and rotation cards read the plays under the scoreboard's clock, as before.
+
 ## 0.271.0 (2026-12-07): bridge v71: a card NBA Live ends and trims in one pass is not sent again
 
 - **What:** the bridge's `fireStory` wrapper notes when one of its own cards passes through with `ended: true`, which is how NBA Live's `endStory` sends it. A card NBA Live ends and trims in the same pass, before the bridge's checks run, is then known to have ended and stays gone. `docs/NBA-LIVE.md` lists this as a third thing the bridge rests on.
