@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.270.0 (2026-12-07): bridge v70: a card goes to NBA Live when it is new or has changed, not every cycle
+
+- **What:** the bridge calls `fireStory` for a card only when it is new or one of its fields has changed. A card NBA Live no longer has is sent again, unless it had ended there, so an ended card NBA Live has trimmed stays gone. A card the bridge itself ends or takes down can come back. `?ccsend=all` goes back to every cycle. `docs/NBA-LIVE.md` says so, and lists `displayName` and `shortName` as backups for `name`, not as fields NBA Live must provide. The code reached main in commit 9a5977c6, whose title says 0.269.0: that number had been taken an hour earlier by another session's release, and this entry and the version number follow in their own commit.
+- **Why:** NBA Live's session, 12/7, pasted by the user, to Claude's question about sending every standing card each cycle: "not needed. Nothing in NBA Live expires a card that isn't sent again… it's safe to call fireStory only when a card changes. Count a change in any field you send, chase, backHtml and ended included… NBA Live trims the oldest ended cards once there are 120 on screen, and right now any of yours that get trimmed come back on the next cycle." And: "Could the page list them as backups for name rather than as fields NBA Live has to provide?"
+- **Test:** 1,636 checks pass, one new scenario, which fails on v69. Nine nights replayed on v69 and v70: the same 565 cards, every card's final words and ended state the same, and 45,055 calls to NBA Live down to 6,109.
+- **Unproven:** not yet run inside NBA Live. The trimmed-card case is tested against a stand-in for NBA Live's store, which marks an ended story `ended: true`; NBA Live's own trimming has not been seen with it. If NBA Live clears its cards some other way (a change of date and back), the bridge's live cards come back and its ended ones don't.
+
 ## 0.269.0 (2026-12-07): Streaks & outliers lists every new season high
 
 - **What:** a new season high in points, rebounds, assists, threes, steals or blocks is listed in Streaks & outliers (`trends.json` `anomalies`) whatever it beats the old mark by, once the number is 10+ points, 5+ rebounds or assists, or 3+ threes, steals or blocks, and the night is at or above his average (`SEASON_HIGH_MIN` in `src/situations/trends.js`). A high that clears the old one by the `FLOOR` margin counts at any size, as before. Minutes are left out.
