@@ -38,7 +38,7 @@
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
    "events": 5,
-   "markets": 16
+   "markets": 17
   },
   "KXNBAHALLOFFAME": {
    "title": "Pro Basketball Hall of Fame",
@@ -98,7 +98,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 5,
-   "markets": 214
+   "markets": 218
   },
   "KXNBA1HTEAMTOTAL": {
    "title": "NBA 1st Half Team Total",
@@ -183,7 +183,7 @@
   "KXNBA3D": {
    "title": "NBA Player Triple Double",
    "events": 5,
-   "markets": 16
+   "markets": 17
   },
   "KXNBAEUROPEANNOUNCE": {
    "title": "NBA Europe Inaugural Season Being Announced",
@@ -223,7 +223,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 5,
-   "markets": 214
+   "markets": 218
   },
   "KXNBATEAMSALE": {
    "title": "Pro Basketball Team to be Sold",
@@ -243,7 +243,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 5,
-   "markets": 273
+   "markets": 276
   },
   "KXNBAPACIFIC": {
    "title": "Pro Basketball Pacific Division Winner",
@@ -333,7 +333,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 5,
-   "markets": 270
+   "markets": 280
   },
   "KXNBATEAMMATE": {
    "title": "NBA Teammate of the Year",
@@ -433,7 +433,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 5,
-   "markets": 122
+   "markets": 123
   },
   "KXNBANEXTCOACH": {
    "title": "NBA Next Head Coach",
@@ -458,7 +458,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 5,
-   "markets": 273
+   "markets": 276
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -568,7 +568,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 5,
-   "markets": 244
+   "markets": 251
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -618,7 +618,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 5,
-   "markets": 189
+   "markets": 192
   },
   "KXNBACUP1STTEAM": {
    "title": "NBA Cup All-Tournament Team",
@@ -628,7 +628,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 5,
-   "markets": 270
+   "markets": 280
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
@@ -653,7 +653,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 5,
-   "markets": 246
+   "markets": 251
   },
   "KXNBASEEDOU": {
    "title": "NBA Playoff Seed Over/Unders",
@@ -688,7 +688,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 5,
-   "markets": 122
+   "markets": 123
   },
   "KXNBA4QSPREAD": {
    "title": "NBA 4th Quarter Spread",
@@ -708,12 +708,12 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 5,
-   "markets": 189
+   "markets": 192
   },
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 4,
-   "markets": 47
+   "markets": 48
   },
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
@@ -732,23 +732,23 @@
   "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBAFINMVP-27": "Victor Wembanyama 28%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBA-27": "San Antonio 24%",
+  "KXNBA-27": "San Antonio 25%",
   "KXNBACOY-27": "Chris Finch 24%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 47%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 53%",
-  "KXNBAROY-27": "Darius Acuff Jr. 35%",
+  "KXNBAROY-27": "Darius Acuff Jr. 36%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAATLANTIC-26": "Boston 42%",
-  "KXNBANORTHWEST-26": "Minnesota 51%",
+  "KXNBANORTHWEST-26": "Minnesota 55%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
-  "KXNBARECORD-27WORST": "Sacramento 60%",
-  "KXNBAMVP-27": "Victor Wembanyama 64%",
+  "KXNBARECORD-27WORST": "Sacramento 64%",
   "KXNBASIXTH-27": "Jrue Holiday 35%",
+  "KXNBAMVP-27": "Victor Wembanyama 65%",
   "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBAWEST-27": "San Antonio 37%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBACUP-26": "San Antonio 52%",
-  "KXNBAWEST-27": "San Antonio 37%",
   "KXNBACLUTCH-27": "Tyrese Maxey 15%",
   "KXNBAEAST1SEED-26": "Boston 31%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
