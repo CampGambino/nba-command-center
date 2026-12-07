@@ -170,6 +170,8 @@ function renderHustle() {
 (async () => {
   try { D = await fetch("data/lineups.json", { cache: "no-store" }).then((r) => r.json()); }
   catch (e) { $("sub").textContent = "Couldn't load the lineups: " + e.message; return; }
+  // 0.267.0 (the 12/7 stress audit): a file that arrives without its games (a build cut short) is said, not a script error under "Loading…"
+  if (!D || !Array.isArray(D.games)) { $("sub").textContent = "The lineups data is incomplete (the last build may have been cut short)."; return; }
   // the league's spread of full-game margins (each team-game's own stretches added up), for weighing a group's +/- by its minutes
   if (D?.iv) { const M = new Map(); for (const r of D.iv) { const k = `${r[0]}:${r[1]}`; M.set(k, (M.get(k) || 0) + r[9] - r[10]); } SIGMA48 = marginSpread([...M.values()]); }
   const teams = [...new Set(D.games.flatMap((g) => [g[2], g[3]]))].sort();

@@ -277,8 +277,8 @@ async function editDiscord(url, id, payload) {
 /** Who started, by team, from an ESPN game summary -> { TRI: [{ name, pos }] } (only teams with five starters). */
 export function espnStarters(summary) {
   const out = {};
-  for (const t of summary?.boxscore?.players || []) {
-    const a = (t.statistics?.[0]?.athletes || []).filter((x) => x.starter);
+  for (const t of (summary?.boxscore?.players || []).filter(Boolean)) {   // 0.267.0: an empty slot in a feed's list is skipped, not a stop
+    const a = (t.statistics?.[0]?.athletes || []).filter((x) => x && x.starter);
     if (a.length === 5) out[triOf(t.team?.abbreviation)] = a.map((x) => ({ name: x.athlete?.displayName, pos: x.athlete?.position?.abbreviation || "" }))
       .sort((p, q) => (POS_ORDER[p.pos] ?? 9) - (POS_ORDER[q.pos] ?? 9));
   }
@@ -325,7 +325,7 @@ export function parseBoxStarters(json, gameId = null) {
   if (!g) return null;
   const tris = [g.homeTeam?.teamTricode, g.awayTeam?.teamTricode];
   const side = (t, home, i) => {
-    const five = (t?.players || []).filter((p) => String(p.starter) === "1");
+    const five = (t?.players || []).filter((p) => p && String(p.starter) === "1");
     if (!t?.teamTricode || five.length !== 5) return null;
     const starters = five.map((p) => ({ name: String(p.name || `${p.firstName || ""} ${p.familyName || ""}`).trim(), pos: p.position || "" }));
     if (starters.some((p) => p.name.length < 3) || new Set(starters.map((p) => nameKey(p.name))).size !== 5) return null; // a five is five different names, or it is not posted
@@ -336,7 +336,7 @@ export function parseBoxStarters(json, gameId = null) {
 
 /** Today's games from ESPN's scoreboard: [{ id, tip (ms, scheduled), teams: [TRI, TRI] }]. */
 export function readSchedule(board) {
-  return (board?.events || []).map((e) => ({ id: e.id, tip: Date.parse(e.date), teams: (e.competitions?.[0]?.competitors || []).map((c) => triOf(c.team?.abbreviation)) }))
+  return (board?.events || []).filter(Boolean).map((e) => ({ id: e.id, tip: Date.parse(e.date), teams: (e.competitions?.[0]?.competitors || []).map((c) => triOf(c.team?.abbreviation)) }))
     .filter((g) => g.teams.length === 2 && !Number.isNaN(g.tip));
 }
 

@@ -101,6 +101,7 @@ function gameAt(id, t) {
 
 // ---- the stand-in NBA Live ----
 const code = fs.readFileSync(process.env.BRIDGE || path.join(ROOT, "docs/bridge/cc-bridge.js"), "utf8");
+class SimDate extends Date { static now() { return now; } }   // 0.267.0: the bridge's clock is the replay's (v68 waits 20 seconds for a second read of a game standing still)
 const cards = new Map(), firstAt = new Map(), history = [];
 let GAMES = ids.map((id) => gameAt(id, t0 - 30 * 60e3));
 const pick = (u) => {
@@ -111,7 +112,7 @@ const pick = (u) => {
 };
 let now = t0 - 30 * 60e3;
 const ctx = {
-  URLSearchParams, URL, console: { log() {}, warn() {} }, Promise, Object, Number, String, Math, Array, Date, JSON,
+  URLSearchParams, URL, console: { log() {}, warn() {} }, Promise, Object, Number, String, Math, Array, Date: SimDate, JSON,
   location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
   document: { readyState: "complete", getElementById: () => ({ style: {}, textContent: "" }), createElement: () => ({ style: {}, textContent: "" }), body: { appendChild() {} } },
   fetch: async (u) => ({ ok: true, json: async () => JSON.parse(JSON.stringify(pick(u))), text: async () => "" }),
@@ -129,8 +130,8 @@ vm.createContext(ctx);
 vm.runInContext(code, ctx);
 const flush = () => new Promise((r) => setTimeout(r, 20));
 await flush(); await flush();
-// pre-game, then every STEP seconds of wall time to the last final, then the finals once more
-for (now = t0 - 30 * 60e3; now <= t1 + 60e3; now += (now < t0 ? 29 * 60e3 : STEP * 1000)) {
+// pre-game, then every STEP seconds of wall time to the last final, then the finals three times more (0.267.0: v68 sends a card on the second read that asks for it)
+for (now = t0 - 30 * 60e3; now <= t1 + 180e3; now += (now < t0 ? 29 * 60e3 : STEP * 1000)) {
   GAMES = ids.map((id) => gameAt(id, now));
   ctx.runAlertChecks();
   await flush();

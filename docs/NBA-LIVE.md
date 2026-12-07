@@ -54,8 +54,28 @@ Renaming or removing any name in this section changes or switches off the bridge
 
 A game's `id` is ESPN's game id, the same id Game Flow takes in `?game=`.
 
-**A score the game can't have is not read** (v67): an update with a missing score, one side at 0 past the opening minutes,
-or a score 7 or more below one already seen is skipped whole, and the next good update is read as usual.
+Inside a game (added 0.267.0; a rename of any of these changes or switches off cards just as a top-level one does):
+
+| Where | Fields |
+|---|---|
+| `away`, `home` (a team) | `tricode`, `score`, `linescores` (points by period), `biggestLead` (used when present; without it the bridge measures a lead from the scores it has read) |
+| `boxscore.away`, `boxscore.home` (a list of players) | `id`, `name`, `displayName`, `shortName`, `starter`, `min`, `qtrPts` (his points by period), and the stats `pts`, `reb`, `oreb`, `dreb`, `ast`, `stl`, `blk`, `tpm`, `tpa`, `fgm`, `fga`, `ftm`, `fta`, `pf`, `to` or `tov` |
+| `plays` (a list) | `badge` (`sub` for a substitution), `qtr`, `clock`, `playerId`, `playerOutId` (on a substitution), `text` or `desc`, `wallClock` |
+
+**What the bridge does not trust (v67, v68).** NBA Live's own check comes first; these are the bridge's:
+
+- **A score the game can't have is not read** (v67): an update with a missing score, one side at 0 past the opening
+  minutes, or a score 7 or more below one already seen is skipped whole, and the next good update is read as usual.
+- **A stat card waits for a second read** (v68): a card built on the box score, a change of its headline, and a "no longer…"
+  line are sent once two reads of the game in a row say the same. A read is new when the game's status, period, clock,
+  score or number of plays has changed; for a game standing still, 20 seconds on. Fouls, the rotation cards, pre-game
+  cards and lead context don't wait. `?cchold=off` on NBA Live's address switches the wait off.
+- **A card with "undefined", "NaN", "Infinity" or "null" in its words is not sent** (v68).
+- **No rotation card for a game with no play list** (v68), and a lead is not measured from a read in which a side has
+  fewer points than it has already shown.
+- **When the data files are for a later night than the one NBA Live shows** (v68), nothing new is said about that
+  night's games: the files' season counts already hold them. The cards already up stay, and the bridge's note says so.
+- **A failed download keeps the files read before** (v68).
 
 ### The cards it sends
 

@@ -267,10 +267,11 @@
  *     it shows a small "Command Center: not connected" note and stays idle.
  *
  * Options (URL): ?cc=<watch.json address under the Command Center site, or a relative .json path>   ?cc=off  (disable)
+ *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction)
  */
 (function () {
   "use strict";
-  var VERSION = 67;
+  var VERSION = 68;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -331,7 +332,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -1330,47 +1331,51 @@ function teamStake(t, g) {
     fetch(versionUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (v) { state.latest = v && typeof v.version === "number" ? v.version : null; if (state.latest > VERSION) status(); }).catch(function () { state.latest = null; });
   }
+  // v68 (the 12/7 stress audit): a download that fails, or an error page in a file's place, keeps the copy read before.
+  // Until v67 a failed 15-minute refresh set most files to nothing, and their cards waited for the next good one (in a
+  // 40-minute outage, four cards came 7 to 27 minutes late). A file that arrives in the wrong shape still switches its
+  // cards off, as before.
+  function okJson(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
   function load() {
     checkVersion();
     // Tonight's storylines: optional; a missing file just means no pre-game cards.
-    if (tonightUrl !== url) fetch(tonightUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (t) { state.tonight = t && Array.isArray(t.games) ? t : null; }).catch(function (e) { state.tonight = null; state.tonightError = String(e && e.message || e); });
+    if (tonightUrl !== url) fetch(tonightUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.tonightError = null; state.tonight = d && Array.isArray(d.games) ? d : null; }).catch(function (e) { state.tonightError = String(e && e.message || e); });
     // v3: career records (records.json) and the all-time single-game lists. Both optional.
-    if (recordsUrl !== url) fetch(recordsUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.records = d; state.recItems = d && Array.isArray(d.items) ? d.items.filter(function (i) { return i.id && (i.kind === "pass" || i.kind === "round" || i.kind === "franchise" || i.kind === "cup"); }) : []; })
-      .catch(function (e) { state.records = null; state.recItems = []; state.recordsError = String(e && e.message || e); });
-    if (bestsUrl !== url && !state.bests) fetch(bestsUrl, { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.bests = d; }).catch(function (e) { state.bestsError = String(e && e.message || e); });
+    if (recordsUrl !== url) fetch(recordsUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.recordsError = null; state.records = d; state.recItems = d && Array.isArray(d.items) ? d.items.filter(function (i) { return i.id && (i.kind === "pass" || i.kind === "round" || i.kind === "franchise" || i.kind === "cup"); }) : []; }).catch(function (e) { state.recordsError = String(e && e.message || e); });
+    if (bestsUrl !== url && !state.bests) fetch(bestsUrl, { cache: "force-cache" }).then(okJson)
+      .then(function (d) { state.bestsError = null; state.bests = d; }).catch(function (e) { state.bestsError = String(e && e.message || e); });
     // v66: the NBA Cup's single-game marks by round. Optional: without it, no Cup single-game cards.
-    if (cupBestsUrl !== url) fetch(cupBestsUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.cupBests = d && d.v === 1 && d.books && d.books.all ? d : null; }).catch(function (e) { state.cupBests = null; state.cupBestsError = String(e && e.message || e); });
+    if (cupBestsUrl !== url) fetch(cupBestsUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.cupBestsError = null; state.cupBests = d && d.v === 1 && d.books && d.books.all ? d : null; }).catch(function (e) { state.cupBestsError = String(e && e.message || e); });
     // v24: each team's single-game team marks. Optional.
-    if (teamLiveUrl !== url) fetch(teamLiveUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.teamLive = d && d.v === 1 && d.marks && Array.isArray(d.runs) ? d : null; }).catch(function (e) { state.teamLive = null; state.teamLiveError = String(e && e.message || e); });
-    if (teamMarksUrl !== url) fetch(teamMarksUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.teamMarks = d && d.v === 1 && d.teams ? d : null; }).catch(function (e) { state.teamMarks = null; state.teamMarksError = String(e && e.message || e); });
+    if (teamLiveUrl !== url) fetch(teamLiveUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.teamLiveError = null; state.teamLive = d && d.v === 1 && d.marks && Array.isArray(d.runs) ? d : null; }).catch(function (e) { state.teamLiveError = String(e && e.message || e); });
+    if (teamMarksUrl !== url) fetch(teamMarksUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.teamMarksError = null; state.teamMarks = d && d.v === 1 && d.teams ? d : null; }).catch(function (e) { state.teamMarksError = String(e && e.message || e); });
     // v25: odd lines. The counts (oddlive.json) and the rules (the site's own module, read as text so nothing depends on
     // module loading from wherever NBA Live is opened). Both optional: without either, no odd-line cards.
-    if (oddUrl !== url) fetch(oddUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.odd = d && d.v === 1 && d.t ? d : null; }).catch(function (e) { state.odd = null; state.oddError = String(e && e.message || e); });
+    if (oddUrl !== url) fetch(oddUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.oddError = null; state.odd = d && d.v === 1 && d.t ? d : null; }).catch(function (e) { state.oddError = String(e && e.message || e); });
     // v27: rare combinations. Both optional: without either, no rare-combination cards.
-    if (rareUrl !== url) fetch(rareUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.rare = d && d.v === 1 && d.combos ? d : null; }).catch(function (e) { state.rare = null; state.rareError = String(e && e.message || e); });
+    if (rareUrl !== url) fetch(rareUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.rareError = null; state.rare = d && d.v === 1 && d.combos ? d : null; }).catch(function (e) { state.rareError = String(e && e.message || e); });
     // v29: career feats and streaks. Optional: without it, no feat or streak cards.
-    if (featUrl !== url) fetch(featUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.feat = d && d.v === 1 && d.boards ? d : null; }).catch(function (e) { state.feat = null; state.featError = String(e && e.message || e); });
+    if (featUrl !== url) fetch(featUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.featError = null; state.feat = d && d.v === 1 && d.boards ? d : null; }).catch(function (e) { state.featError = String(e && e.message || e); });
     // v54: the corrected "only player" lines. Optional: without it, NBA Live's list is left as it is.
-    if (comboUrl !== url) fetch(comboUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.combos = d && d.v === 1 && d.lines && typeof d.lines === "object" ? d : null; }).catch(function (e) { state.combos = null; state.comboError = String(e && e.message || e); });
+    if (comboUrl !== url) fetch(comboUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.comboError = null; state.combos = d && d.v === 1 && d.lines && typeof d.lines === "object" ? d : null; }).catch(function (e) { state.comboError = String(e && e.message || e); });
     // v63: the counts' history since 1996-97. Optional: without it the card says less.
-    if (flowHistUrl !== url && !state.flowHist) fetch(flowHistUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.flowHist = d && d.v === 1 && d.keys ? d : null; }).catch(function (e) { state.flowHistError = String(e && e.message || e); });
+    if (flowHistUrl !== url && !state.flowHist) fetch(flowHistUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.flowHistError = null; state.flowHist = d && d.v === 1 && d.keys ? d : null; }).catch(function (e) { state.flowHistError = String(e && e.message || e); });
     // v62: tonight's injury report. Optional: without it no one is ruled out by it.
-    if (injUrl !== url) fetch(injUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.inj = d && Array.isArray(d.players) ? d : null; }).catch(function (e) { state.inj = null; state.injError = String(e && e.message || e); });
+    if (injUrl !== url) fetch(injUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.injError = null; state.inj = d && Array.isArray(d.players) ? d : null; }).catch(function (e) { state.injError = String(e && e.message || e); });
     // v5: this season's Game Flow facts. Optional.
-    if (flowUrl !== url) fetch(flowUrl, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { state.flow = d && Array.isArray(d.quarters) ? d : null; }).catch(function (e) { state.flowError = String(e && e.message || e); });
+    if (flowUrl !== url) fetch(flowUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.flowError = null; state.flow = d && Array.isArray(d.quarters) ? d : null; }).catch(function (e) { state.flowError = String(e && e.message || e); });
     return fetch(url, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -1464,6 +1469,8 @@ function teamStake(t, g) {
     var night = nbaLiveNight();
     var otherNight = !!(night && state.data && state.data.today && night !== state.data.today);
     state.wrongNight = otherNight ? night : null;
+    var filesAhead = otherNight && String(state.data.today) > String(night);
+    state.filesAhead = filesAhead;
     if (slateStarted(G)) clearPregame();
     G.forEach(function (game) {
       if (!game) return;
@@ -1472,9 +1479,15 @@ function teamStake(t, g) {
       var box = (game.boxscore || {});
       var scr = game.status === "final" ? "Final" : ((game.away && game.away.score) + "–" + (game.home && game.home.score));
       if (scoreTrouble(game)) return;   // v67: an update with a score the game can't have is not read
+      // v68: each read of a game is counted, with what it showed, for the second-read rule (see `confirmed`)
+      if (game.id != null) { state.reads[game.id] = (state.reads[game.id] || 0) + 1; state.stamp[game.id] = [game.status, game.period, game.clock, game.away && game.away.score, game.home && game.home.score, (game.plays || []).length].join("|"); }
       // Another night than the Watch List's: only the season facts (v5) still apply.
       if (otherNight) {
-        if (game.status === "live" || game.status === "final") try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+        // v68 (the 12/7 stress audit): when the files are for a LATER night than the one on screen, their season counts
+        // already hold these games, and counting tonight on top said one too many ("LAL … its 7th win this season after
+        // trailing by double digits", 12/2 after the 1:54 AM build, when it was the 6th; 5 such cards on 3 of 7 nights).
+        // Nothing new is said about that night then; the cards already up stay. Older files than the night: as before.
+        if (!filesAhead && (game.status === "live" || game.status === "final")) try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
         return;
       }
       if (game.status !== "live" && game.status !== "final") { if (state.pregameCleared) return; try { foulWatch(game, sides, tag); } catch (e) { state.flowCheckError = String(e && e.message || e); } return pregame(game, sides, tag); }
@@ -1552,7 +1565,7 @@ function teamStake(t, g) {
       try { seasonMarkChecks(game, sides, tag, scr); } catch (e) { state.seasonMarkError = String(e && e.message || e); }
       try { teamRunChecks(game, sides, tag, scr); } catch (e) { state.teamRunError = String(e && e.message || e); }
     });
-    if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + " (rebuild the Watch List; season facts still on)", true);
+    if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + (filesAhead ? " (the files have moved on to the next night; the cards for " + night + " stay as they stood)" : " (rebuild the Watch List; season facts still on)"), true);
     status();
   }
 
@@ -2503,9 +2516,7 @@ function teamStake(t, g) {
         if (!hits.length) {
           // a card that was up and is no longer true (a late line undone, or a stat taken back): grey it with the line as it is now
           if (state.keys[key] && !state.oddEnded[key]) {
-            state.oddEnded[key] = 1;
-            if (typeof endStory === "function") endStory(key, p.name + " (" + team + ") — no longer an odd line: " + l.pts + " pts, " + l.fgm + "-" + l.fga + " FG, " + l.ftm + "-" + l.fta + " FT, " + l.reb + " reb, " + l.ast + " ast");
-            else dropCard(key);
+            if (retract(key, p.name + " (" + team + ") — no longer an odd line: " + l.pts + " pts, " + l.fgm + "-" + l.fga + " FG, " + l.ftm + "-" + l.fta + " FT, " + l.reb + " reb, " + l.ast + " ast", game.id)) state.oddEnded[key] = 1;
           }
           return;
         }
@@ -2564,9 +2575,7 @@ function teamStake(t, g) {
         }
         // A late line undone (more shots): greyed with the line as it is now.
         if (state.rareHit[key] && state.keys[key] && !state.rareEnded[key]) {
-          state.rareEnded[key] = 1;
-          if (typeof endStory === "function") endStory(key, p.name + " (" + team + ") — no longer a rare line: " + l.pts + " pts on " + l.fga + " shots, " + l.reb + " reb, " + l.ast + " ast");
-          else dropCard(key);
+          if (retract(key, p.name + " (" + team + ") — no longer a rare line: " + l.pts + " pts on " + l.fga + " shots, " + l.reb + " reb, " + l.ast + " ast", game.id)) state.rareEnded[key] = 1;
           return;
         }
         if (state.rareHit[key]) return;
@@ -2632,9 +2641,8 @@ function teamStake(t, g) {
             return;
           }
           if (state.featHit[k] && state.keys[k] && !state.featEnded[k] && !(res && res.hit)) {
-            state.featEnded[k] = 1;   // taken back: a stat change, or more points on a board with a ceiling
-            if (typeof endStory === "function") endStory(k, row.name + " (" + team + ") — no longer a " + (b.one || b.label) + " (" + stat.map(function (x) { return l[x] + " " + (FEAT_LABEL[x] || x).toLowerCase(); }).join(", ") + ")");
-            else dropCard(k);
+            // taken back: a stat change, or more points on a board with a ceiling
+            if (retract(k, row.name + " (" + team + ") — no longer a " + (b.one || b.label) + " (" + stat.map(function (x) { return l[x] + " " + (FEAT_LABEL[x] || x).toLowerCase(); }).join(", ") + ")", game.id)) state.featEnded[k] = 1;
             return;
           }
           if (state.featHit[k]) return;
@@ -2785,6 +2793,7 @@ function teamStake(t, g) {
     return null;
   }
   function dropCard(key) {
+    delete state.shown[key]; delete state.pending[key];   // v68: a card taken down comes back as a new one
     var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(key);
     if (ex) { if (ex.el) ex.el.remove(); ALERT_STORIES.delete(key); delete state.keys[key]; }
   }
@@ -2963,7 +2972,9 @@ function teamStake(t, g) {
       // 3. Rotation watch (live): a starter still out well past his usual return, or not out for the 3rd.
       // A regular reserve still waiting 3+ minutes past his usual first check-in (DNP or injury news often follows).
       // 0.61 (the user, 11/13: "the alert should go inactive once he returns"): a rotation card ends when he checks in.
-      if (live && court && court[side]) (box[side] || []).forEach(function (p) {
+      // v68 (the 12/7 stress audit): with no play list, who came back can't be read, so no rotation card is made or ended
+      var hasPlays = Array.isArray(game.plays) && game.plays.length > 0;
+      if (live && court && court[side] && hasPlays) (box[side] || []).forEach(function (p) {
         if (!p || !p.id) return;
         var onNow = court[side].has(p.id) || court[side].has(String(p.id));
         if (!onNow) return;
@@ -2974,7 +2985,7 @@ function teamStake(t, g) {
           endStory(k, (p.name || ("#" + p.id)) + " (" + team + ") is back in, " + clockAt(now) + " · " + String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, ""));
         });
       });
-      if (live && court && court[side] && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
+      if (live && court && court[side] && hasPlays && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || p.starter || (p.min || 0) >= 1) return;
         if (court[side].has(p.id) || court[side].has(String(p.id))) return;
         var R = (F.rotation || {})[p.id];
@@ -2986,7 +2997,7 @@ function teamStake(t, g) {
           text: name + " (" + team + ") hasn't played yet · usually checks in by " + clockAt(R.in1) + " (median of " + R.n.in1 + " games off the bench)",
           statLine: stl([[0, "MIN"]]), sub: "Command Center · usual rotation from the Game Flow files · a DNP or injury may follow" }));
       });
-      if (live && court && court[side] && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
+      if (live && court && court[side] && hasPlays && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || !p.starter || (p.min || 0) < 1) return;
         if (court[side].has(p.id) || court[side].has(String(p.id))) return;
         var R = (F.rotation || {})[p.id];
@@ -3095,11 +3106,15 @@ function teamStake(t, g) {
     var L = F.leads || {};
     var a = Number(game.away && game.away.score) || 0, h = Number(game.home && game.home.score) || 0;
     var M = state.maxLead[game.id] || (state.maxLead[game.id] = { away: 0, home: 0 });
-    M.away = Math.max(M.away, a - h, Number(game.away && game.away.biggestLead) || 0);
-    M.home = Math.max(M.home, h - a, Number(game.home && game.home.biggestLead) || 0);
+    // v68 (the 12/7 stress audit): a read in which either side has fewer points than it has already shown (a correction
+    // under way, or a stale read inside v67's allowance) doesn't set the biggest lead: one such read made "DET won after
+    // trailing MEM by 11" out of a 9-point deficit, and its season count with it.
+    var T0 = state.topScore[game.id], lowered = !!T0 && (a < T0.away || h < T0.home);
+    M.away = Math.max(M.away, lowered ? 0 : a - h, Number(game.away && game.away.biggestLead) || 0);
+    M.home = Math.max(M.home, lowered ? 0 : h - a, Number(game.home && game.home.biggestLead) || 0);
     // v17: the biggest lead each side has held in the 4th quarter or overtime, from the score at each update there
     // (the first update of the 4th carries the margin it started with).
-    if ((Number(game.period) || 0) >= 4 && (a + h) > 0) { M.away4 = Math.max(M.away4 || 0, a - h); M.home4 = Math.max(M.home4 || 0, h - a); }
+    if (!lowered && (Number(game.period) || 0) >= 4 && (a + h) > 0) { M.away4 = Math.max(M.away4 || 0, a - h); M.home4 = Math.max(M.home4 || 0, h - a); }
     var sized = function (tri, key, min) { return ((L[tri] && L[tri][key]) || []).filter(function (x) { return (key === "blown" ? x.lead : x.down) >= min; }); };
     var rankOf = function (key, tri, min) {
       var n = sized(tri, key, min).length;
@@ -3386,8 +3401,53 @@ function teamStake(t, g) {
   function placeOnList(list, v) { return (list || []).filter(function (x) { return x.pts > v; }).length + 1; }
 
   // NBA Live updates a card in place when its key repeats; count distinct cards, not calls.
+  // v68 (the 12/7 stress audit; the user: "All if you can manage"). Three rules on what reaches NBA Live:
+  //  1. Broken words: a card with "undefined", "NaN", "Infinity" or "null" in its words is not sent (a junk number in a
+  //     player's row made "MEM — Infinity offensive rebounds: an NBA record"; a field missing from a file made "Cooper
+  //     Flagg (DAL) — undefined in 3 straight games").
+  //  2. The second read: a card built on the box score is sent once two reads of the game in a row ask for it, and the
+  //     same when its headline changes (📈 PASSING → 🏆 RECORD → ↩️ TAKEN BACK). v67 guards the team scores; nothing
+  //     guarded a player's line, and one wrong read made "Kris Murray (MEM) — 40 blocks: the most in a game in NBA's
+  //     all-time history", which stayed up. A read counts as new when the game's status, period, clock, score or play
+  //     count has changed; a game standing still (halftime, the final) is taken on the next cycle after HOLD_MS.
+  //     Not held: pre-game cards, fouls and the rotation cards (read from the plays, and wanted at once), lead context.
+  //  3. A retraction ("no longer a 40-point game") waits the same way: a stale read from minutes earlier had greyed
+  //     Luka Dončić's 40-point card at 37.
+  // ?cchold=off switches 2 and 3 off.
+  var HOLD_ON = param("cchold") !== "off", HOLD_MS = 20000;
+  var HOLD_SKIP = /^cc-(pre|foulwatch|ft|fo|in|ret|ironh|lead|count)-/;
+  var BAD_WORDS = /\bundefined\b|\bNaN\b|\bInfinity\b|\bnull\b/;
+  function brokenWords(card) {
+    if (!card) return true;
+    return BAD_WORDS.test([card.icon, card.text, card.statLine, card.sub, String(card.backHtml || "").replace(/<[^>]*>/g, " ")].map(function (x) { return x == null ? "" : String(x); }).join(" ¦ "));
+  }
+  /** Asked for on two reads of the game in a row (or two cycles, for a card of no game)? `store` keeps what is waiting. */
+  function confirmed(store, key, claim, gameId) {
+    var byGame = gameId != null && state.reads[gameId] != null;
+    var n = byGame ? state.reads[gameId] : (state.cycle || 0), stamp = byGame ? state.stamp[gameId] : null, now = Date.now(), pd = store[key];
+    if (!pd || pd.claim !== claim || pd.seen < n - 1) { store[key] = { claim: claim, first: n, seen: n, stamp: stamp, at: now }; return false; }
+    pd.seen = n;
+    if (pd.first === n) return false;                                              // the same read
+    if (stamp != null && pd.stamp === stamp && now - pd.at < HOLD_MS) return false;   // nothing new has come in yet
+    delete store[key];
+    return true;
+  }
+  /** End a card with a "no longer…" line once a second read still says so. True once it is ended. */
+  function retract(key, text, gameId) {
+    if (typeof endStory !== "function") { dropCard(key); return true; }
+    if (HOLD_ON && !confirmed(state.pendEnd, key, "end", gameId)) return false;
+    endStory(key, text);
+    return true;
+  }
+  var cardLabel = function (x) { return String(x || "").replace(/[\d,]+/g, "#"); };
   function fire(key, card) {
     if (state.done[key]) return;            // a card ended for good (a rotation card once he came back)
+    if (brokenWords(card)) { state.badWords = (state.badWords || 0) + 1; state.badWord = { key: key, text: String(card && card.text).slice(0, 160) }; return; }
+    if (HOLD_ON && !HOLD_SKIP.test(key)) {
+      var claim = cardLabel(card.icon);
+      if (state.shown[key] !== claim && !confirmed(state.pending, key, claim, card.gameId)) return;
+      state.shown[key] = claim;
+    }
     // v20 (the user, 11/16, on v19's blanket rule: "I don't want the first alert to be stuck in the queue even as the
     // player is scoring more points... tell me you didn't completely override the guideline"): NBA Live's own rule
     // stands. A card whose text or numbers change is re-stamped to the player's latest play and moves up: a countdown
@@ -3421,8 +3481,10 @@ function teamStake(t, g) {
     // v56: a count of games in play says how far his line is from the feat ("5 points from a 60-point game that would pass…")
     var gf = gameFeat(i.stat), short = gf && gf.k && need > 0 && was == null && p ? gf.n - (Number(p[GAME_FIELD[gf.k]]) || 0) : 0;
     var goal = Number(i.target).toLocaleString();
+    // v68 (the 12/7 stress audit, of "Nickeil Alexander-Walker (ATL) — chasing Trae Young (#1) in franchise history", a
+    // list of the Hawks' threes through 20 games of a season): a pass on a subset list names the subset beside the scope.
     var who = i.kind === "pass"
-      ? (i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (#" + i.passing.rank + ")" : "") + " " + (SCOPE[i.scope] || "")
+      ? (i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (#" + i.passing.rank + ")" : "") + " " + (SCOPE[i.scope] || "") + (i.qualifier ? " (list: " + String(i.qualifier).toLowerCase() + ")" : "")
       : goal + " " + label + " " + (SCOPE[i.scope] || "");
     // v31 (the user, 11/22: Flagg "passes Andrew Bynum (#5) in NBA history" was a list of teenagers): a subset list
     // (i.qualifier) never gets the all-time or franchise board on its back, and its label carries the subset.

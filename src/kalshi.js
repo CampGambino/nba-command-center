@@ -35,6 +35,9 @@ export function typical(closes) {
   if (d.length < 3) return 1; d.sort((x, y) => x - y); return Math.max(1, d[Math.floor(d.length / 2)]);
 }
 export const threshold = (closes) => Math.max(5, 3 * typical(closes));
+// 0.267.0: a move back within RETURN_H hours to within RETURN_SHARE of the earlier move (or 2 points) is a return; the
+// favorite just replaced needs RETAKE_GAP points to become the favorite again inside that time. The sizes are Claude's.
+export const RETURN_H = 24, RETURN_SHARE = 0.34, RETAKE_GAP = 5;
 const dayOf = (iso) => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().slice(0, 10);      // a day turns over at midnight Eastern (standard time)
 export function look(prev, events, now, opts = {}) {
   const state = { at: now, m: {}, e: {} }, alerts = [], moves = [], counts = { events: 0, markets: 0, game: 0, priced: 0 }, first = !prev?.at, newDay = !first && dayOf(prev.at) !== dayOf(now);
@@ -45,7 +48,7 @@ export function look(prev, events, now, opts = {}) {
       counts.markets++; if (game) counts.game++;
       const { p, how } = priceOf(m), was = prev?.m?.[m.ticker], vol24 = Math.round(Number(m.volume_24h_fp || 0)), name = m.yes_sub_title || m.subtitle || m.title;
       if (p == null) continue; counts.priced++;
-      const s = { p, base: was?.base ?? p, baseAt: was?.baseAt ?? now, d: was?.d ? [...was.d] : [], n: name, e: ev.event_ticker };
+      const s = { p, base: was?.base ?? p, baseAt: was?.baseAt ?? now, d: was?.d ? [...was.d] : [], n: name, e: ev.event_ticker, ...(was?.la ? { la: was.la } : {}) };
       if (newDay && was && !game) s.d = [...s.d, was.p].slice(-15);           // yesterday's last look is the day's close
       const live = how === "mid" || vol24 > 0;
       // logged: every futures move of 2 or more; for games only the winner market (KXNBAGAME), 5 or more, so the log stays small (11,000 of the 17,800 open markets are tied to one game)
@@ -66,14 +69,24 @@ export function look(prev, events, now, opts = {}) {
     }
     // a headline market reports every mover; any other group only its biggest (a win-total ladder moves all its rungs at once)
     found.sort((x, y) => Math.abs(y.a.to - y.a.from) - Math.abs(x.a.to - x.a.from));
-    for (const f of T === 1 ? found : found.slice(0, 1)) { alerts.push(f.a); f.s.base = f.a.to; f.s.baseAt = now; }
+    for (const f of T === 1 ? found : found.slice(0, 1)) {
+      // 0.267.0 (the 12/7 stress audit: 61 of 154 follow-up lines took a market back to about where the line before had
+      // started, "Minnesota, West #3 seed: 2 → 29 → 2" in 1.1 hours): a move that undoes the last line's move within a day
+      // is said as a return. `la` is the last line on this market: [from, to, when].
+      const la = f.s.la, hrs = la ? (Date.parse(now) - Date.parse(la[2])) / 3600e3 : null;
+      if (la && hrs <= RETURN_H && (la[1] - la[0]) * (f.a.to - f.a.from) < 0 && Math.abs(f.a.to - la[0]) <= Math.max(2, RETURN_SHARE * Math.abs(la[1] - la[0]))) { f.a.back = true; f.a.backFrom = la[1]; f.a.backH = Math.round(hrs * 10) / 10; }
+      alerts.push(f.a); f.s.base = f.a.to; f.s.baseAt = now; f.s.la = [f.a.from, f.a.to, now];
+    }
     if (T !== 1 && found.length > 1) alerts[alerts.length - 1].also = found.length - 1;
     // a new favorite, where only one outcome can win
     if (!game && T === 1 && ev.mutually_exclusive && rows.length > 1) {
       const top = rows.filter((r) => r.live).sort((x, y) => y.p - x.p)[0], was = prev?.e?.[ev.event_ticker];
-      if (top) { state.e[ev.event_ticker] = { leader: top.t, name: top.name, p: top.p };
+      // 0.267.0 (the same audit: 17 of 43 new-favorite lines named the favorite of the line before): the favorite it
+      // replaced within the last day needs RETAKE_GAP points to take the spot back; anyone else still needs 2.
+      const retake = !!(top && was && was.prev === top.t && was.prevAt && Date.parse(now) - Date.parse(was.prevAt) < RETURN_H * 3600e3), gap = retake ? RETAKE_GAP : 2;
+      if (top) { state.e[ev.event_ticker] = { leader: top.t, name: top.name, p: top.p, ...(was && was.leader !== top.t ? { prev: was.leader, prevAt: now } : was?.prev ? { prev: was.prev, prevAt: was.prevAt } : {}) };
         const old = was && rows.find((r) => r.t === was.leader);
-        if (was && was.leader !== top.t && old && top.p >= old.p + 2 && !opts.noLeader) alerts.push({ at: now, kind: "leader", tier: 1, series: ev.series_ticker, event: ev.event_ticker, title: ev.title, ticker: top.t, name: top.name, to: top.p, past: was.name, pastTo: old.p });
+        if (was && was.leader !== top.t && old && top.p >= old.p + gap && !opts.noLeader) alerts.push({ at: now, kind: "leader", tier: 1, series: ev.series_ticker, event: ev.event_ticker, title: ev.title, ticker: top.t, name: top.name, to: top.p, past: was.name, pastTo: old.p });
         else if (was && was.leader !== top.t) state.e[ev.event_ticker] = was; }             // within 2 points: the old favorite stays the favorite
       else if (was) state.e[ev.event_ticker] = was;
     }
@@ -86,5 +99,6 @@ export function line(a) {
   const url = `https://kalshi.com/markets/${String(a.series).toLowerCase()}/event/${String(a.event).toLowerCase()}`, what = a.title || a.event;
   if (a.kind === "leader") return `**${what}**: new favorite **${a.name}** ${a.to}% (was ${a.past}, now ${a.pastTo}%) <${url}>`;
   const days = Math.max(0, Math.round((Date.parse(a.at) - Date.parse(a.since)) / 864e5)), span = days >= 1 ? `${days}d ago` : "earlier today";
+  if (a.back) return `**${what}**: ${a.name} ${a.to > a.from ? "▲" : "▼"} **${a.to}%**, back to about where it was (${a.backFrom}% ${a.backH < 1 ? "under an hour" : a.backH < 1.5 ? "an hour" : Math.round(a.backH) + " hours"} ago; ${a.vol24.toLocaleString("en-US")} contracts in 24h${a.also ? `; ${a.also} more in this group moved` : ""}) <${url}>`;
   return `**${what}**: ${a.name} ${a.to > a.from ? "▲" : "▼"} **${a.to}%** (was ${a.from}% ${span}${a.kind === "surge" ? "; from the pack" : ""}; ${a.vol24.toLocaleString("en-US")} contracts in 24h${a.also ? `; ${a.also} more in this group moved` : ""}) <${url}>`;
 }

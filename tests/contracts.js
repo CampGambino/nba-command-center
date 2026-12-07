@@ -85,6 +85,8 @@ export async function contractChecks(ok, root) {
     "flowstats.json": D("data", "flowstats.json"), "teammarks.json": D("data", "teammarks.json"), "oddlive.json": D("data", "oddlive.json"),
     "nba-single-game-bests.json": D("ref", "nba-single-game-bests.json"), "version.json": D("bridge", "version.json"), "oddlines.js": D("lib", "situations", "oddlines.js"),
     "linerare.json": D("data", "linerare.json"), "linerare.js": D("lib", "situations", "linerare.js"), "featlive.json": D("data", "featlive.json"),
+    // 0.267.0 (the 12/7 stress audit): the five files added since this list was written, so the bridge takes every file it downloads here
+    "cupbests.json": D("data", "cupbests.json"), "teamlive.json": D("data", "teamlive.json"), "combobook.json": D("data", "combobook.json"), "injuries.json": D("data", "injuries.json"), "team-flow-history.json": D("ref", "team-flow-history.json"),
   };
   const asked = [];
   const fetchFn = async (u) => {
@@ -97,7 +99,7 @@ export async function contractChecks(ok, root) {
   const el = { style: {}, textContent: "", classList: { add() {}, contains: () => false } };
   const ctx = {
     URLSearchParams, URL, console: { log() {}, warn() {}, error() {} }, Promise, Object, Number, String, Math, Array, Date, JSON, RegExp, Map, Set,
-    location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
+    location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") + "&cchold=off" },   // v68: one read at a time here, so no wait for a second
     document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} }, querySelector: () => null },
     fetch: fetchFn, setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     GAMES: [], MILESTONE_LADDERS: {}, fireStory() {}, runAlertChecks() {}, activeDateYMD: () => String(watch.today || "").replace(/-/g, ""),
@@ -113,6 +115,7 @@ export async function contractChecks(ok, root) {
     "watch.json": !!s.data && (!hasGames || s.items.length > 0), "tonight.json": !!s.tonight, "records.json": !!s.records && s.recItems.length > 0,
     "flowstats.json": !!s.flow, "teammarks.json": !!s.teamMarks, "oddlive.json": !!s.odd, "oddlines.js": !!s.oddRules, "linerare.json": !!s.rare, "linerare.js": !!s.rareRules, "nba-single-game-bests.json": !!s.bests,
     "featlive.json": !!s.feat, "feat rules": !!s.featRules,
+    "cupbests.json": !!s.cupBests, "teamlive.json": !!s.teamLive, "combobook.json": !!s.combos, "injuries.json": !!s.inj, "team-flow-history.json": !!s.flowHist,
   };
   const errors = Object.fromEntries(Object.entries(s).filter(([k, v]) => /Error$/.test(k) && v));
   ok(!crashed && Object.values(accepted).every(Boolean) && !Object.keys(errors).length && !s.error,

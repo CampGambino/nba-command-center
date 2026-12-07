@@ -23,7 +23,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       item({ espnId: "14", player: "Plain Rung", importance: 26 }),              // not a big name: no card
       item({ espnId: "4", player: "Pass Man", kind: "pass", scope: "nba", importance: 15, passing: { player: "Old Guy", rank: 20 }, need: 2, stat: "fg3m", label: "3-pointers" }), // pass: card even below 20
       item({ espnId: "5", player: "Ladder Guy", target: 20000, need: 5 }),        // NBA Live's own ladder: skipped
-      item({ espnId: "6", player: "Count Guy", target: 15000, need: 50, tracking: "disagrees", review: ["notes say 14950, ESPN says 14946"] }), // ladder + disagreement: count note
+      item({ espnId: "6", player: "Count Guy", target: 15000, need: 50, current: 14950, tracking: "disagrees", review: ["notes say 14950, ESPN says 14946"] }), // ladder + disagreement: count note
       item({ espnId: "7", player: "Bench Guy" }),                                // hasn't played: no card
       item({ espnId: "8", player: "Espn Only", origin: "espn" }),                 // ESPN-only: never
     ] },
@@ -38,12 +38,16 @@ export async function bridgeChecks(ok, root, deps = {}) {
     group: { pts: [cb(60, "Fox Guy", "SAC", "MIN", "2024-11-15", "group"), cb(53, "Luka Guy", "LAL", "POR", "2026-11-06", "group")] },
     ko: { pts: [cb(41, "Randle Guy", "NYK", "MIL", "2023-12-05", "qf"), cb(40, "Brunson Guy", "NYK", "ORL", "2025-12-13", "sf")] },
     final: { pts: [cb(41, "AD Guy", "LAL", "IND", "2023-12-09", "final"), cb(28, "Reaves Guy", "LAL", "IND", "2023-12-09", "final")] } } };
-  function run({ date = "20261109", hooks = true, games, extra = {} } = {}) {
+  // v68: the bridge waits for a second read before a stat card or a retraction. The checks below look at one read at a
+  // time, so they run with that wait switched off (?cchold=off), as NBA Live can; the v68 checks pass `hold: true` and
+  // their own clock (`clock.now` in ms).
+  function run({ date = "20261109", hooks = true, games, extra = {}, hold = false, clock = null } = {}) {
+    const BridgeDate = clock ? class extends Date { static now() { return clock.now; } } : Date;
     const cards = new Map(); let original = 0;
     const el = { style: {}, textContent: "" };
     const ctx = {
-      URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
-      location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
+      URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date: BridgeDate, JSON,
+      location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") + (hold ? "" : "&cchold=off") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
       fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("teamlive.json") ? teamLiveData : String(u).includes("cupbests.json") ? cupBestsData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
@@ -539,6 +543,18 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const gT = mk("gT", { period: 1, clock: "9:00", away: { tricode: "ORL", score: 9, linescores: [] }, home: { tricode: "CLE", score: 0, linescores: [] } }), tT = run({ games: [gT] }); await flush(); tT.ctx.runAlertChecks(); await flush();
     Object.assign(gT, { status: "final", period: 4, clock: "0:00", away: { ...gT.away, score: 99 }, home: { ...gT.home, score: 120 } }); tT.ctx.runAlertChecks(); await flush();
     ok(![...tT.cards.keys()].some((k) => /^cc-blown-/.test(k)), "bridge v67: a 9-0 start in the 1st quarter is an ordinary score (read, and no lead of 9 is called lost at the final)");
+    // v68 (the 12/7 stress audit): Orlando leads by 12 in the 4th. One read shows Cleveland 5 lower than it has already
+    // shown (inside v67's allowance), which would make the lead 17. The lead is not measured from that read.
+    const lowered = (drop) => { const g = mk("gL" + drop, { away: { tricode: "ORL", score: 104, linescores: [] }, home: { tricode: "CLE", score: 92, linescores: [] } }), t = run({ games: [g] }); return { g, t }; };
+    const L5 = lowered(5); await flush(); L5.t.ctx.runAlertChecks(); await flush();
+    Object.assign(L5.g, { home: { ...L5.g.home, score: 87 } }); L5.t.ctx.runAlertChecks(); await flush();
+    Object.assign(L5.g, { status: "final", clock: "0:00", away: { ...L5.g.away, score: 108 }, home: { ...L5.g.home, score: 111 } }); L5.t.ctx.runAlertChecks(); await flush();
+    const L0 = lowered(0); await flush(); L0.t.ctx.runAlertChecks(); await flush();
+    Object.assign(L0.g, { away: { ...L0.g.away, score: 109 } }); L0.t.ctx.runAlertChecks(); await flush();   // a real 17-point lead (109-92)
+    Object.assign(L0.g, { status: "final", clock: "0:00", away: { ...L0.g.away, score: 110 }, home: { ...L0.g.home, score: 111 } }); L0.t.ctx.runAlertChecks(); await flush();
+    ok(![...L5.t.cards.keys()].some((k) => /^cc-blown-/.test(k)) && /^ORL lost a 17-point lead to CLE · /.test((L0.t.cards.get("cc-blown-gL0-ORL") || {}).text || ""),
+      "bridge v68: a read in which a side has fewer points than it has already shown doesn't set the biggest lead (a 12-point lead read as 17 for one update is not 'ORL lost a 17-point lead'); a real 17-point lead lost still gets its card",
+      JSON.stringify([[...L5.t.cards.keys()], (L0.t.cards.get("cc-blown-gL0-ORL") || {}).text]));
   }
   ok(c6("cc-in-55-g5") && c6("cc-in-55-g5").text === "Sixth Man (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)" && !c6("cc-in-56-g5") && !c6("cc-in-58-g5") && !c6("cc-in-59-g5"),
     "bridge 0.59.1, v62: a regular reserve 3+ minutes past his usual first check-in gets a card (Questionable doesn't stop it); not one who rarely plays, not one under 17 minutes a game, not one tonight's injury report lists as Out (the user, 12/5: \"Anyone on the injury report as out shouldn't appear\")", c6("cc-in-55-g5") && c6("cc-in-55-g5").text);
@@ -816,7 +832,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const loadWith = async (cc) => {
       const fetched = [], el = { style: {}, textContent: "" };
       const ctx = { URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date, JSON,
-        location: { search: cc == null ? "" : "?cc=" + encodeURIComponent(cc) },
+        location: { search: (cc == null ? "?" : "?cc=" + encodeURIComponent(cc) + "&") + "cchold=off" },
         document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
         fetch: async (u) => { fetched.push(String(u)); return { ok: true, json: async () => (String(u).includes("watch.json") ? watch : null), text: async () => "throw new Error('ran downloaded code')" }; },
         setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
@@ -1024,6 +1040,14 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const atl = r.cards.get("cc-flowhigh-gF-ATL-comeback10"), phi = r.cards.get("cc-flowhigh-gF-PHI-blown10");
     // a smaller deficit (9) is no card; a team below the high isn't either
     const r2 = run({ games: fin({ away: { tricode: "PHI", score: 98, linescores: [], biggestLead: 9 } }) }); await flush(); r2.ctx.runAlertChecks(); await flush();
+    // v68 (the 12/7 stress audit): NBA Live still shows 11/8 and the files are already for 11/9, so their counts hold this
+    // game: nothing new is said about it. Files older than the night on screen: the season facts stay on, as before.
+    const rAhead = run({ games: fin(), date: "20261108" }); await flush(); rAhead.ctx.runAlertChecks(); await flush();
+    const rBehind = run({ games: fin(), date: "20261110" }); await flush(); rBehind.ctx.runAlertChecks(); await flush();
+    ok(![...rAhead.cards.keys()].some((k) => /^cc-flowhigh-/.test(k)) && /Watch List is for 2026-11-09, NBA Live shows 2026-11-08 \(the files have moved on to the next night; the cards for 2026-11-08 stay as they stood\)/.test(rAhead.el.textContent)
+      && rBehind.cards.get("cc-flowhigh-gF-ATL-comeback10") && /NBA Live shows 2026-11-10 \(rebuild the Watch List; season facts still on\)/.test(rBehind.el.textContent),
+      "bridge v68: once the files are for a later night than the one NBA Live shows, no season count is said about that night's games (12/2: 'LAL … its 7th win this season after trailing by double digits' when it was the 6th), and the note says the files have moved on; files older than the night keep the season facts",
+      JSON.stringify({ ahead: [...rAhead.cards.keys()], note: rAhead.el.textContent, behind: [...rBehind.cards.keys()], note2: rBehind.el.textContent }));
     flowData.leadTable[1].comeback10 = 9;
     const r3 = run({ games: fin() }); await flush(); r3.ctx.runAlertChecks(); await flush();
     flowData = null; flowHistData = null;
@@ -1114,4 +1138,40 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v59 (0.245.1): the outscored-the-other-team card is NBA Live's own to build, not the bridge's; the counts since 1996-97 stay on the site for it", JSON.stringify([...r.cards.keys()]));
   }
   flowData = null;
+  {
+    // v68 (the 12/7 stress audit; the user: "All if you can manage").
+    // a. A pass on a subset list names the subset (12/4: "chasing Trae Young (#1) in franchise history" was the Hawks' threes through 20 games).
+    watch.teams.push({ team: "NYK", items: [item({ espnId: "701", player: "Sub Set", kind: "pass", scope: "franchise", stat: "fg3m", label: "3fgm through 20 games", qualifier: "through 20 Games", current: 68, target: 73, need: 5, importance: 49, pTonight: 0.16, publishable: false, review: ['list is limited to a subset ("through 20 Games"): the wording must say so'], passing: { player: "Trae Young", rank: 1, total: 72 } }),
+      item({ espnId: "702", player: "Hold Man", target: 1000, need: 10, current: 990, importance: 60, pTonight: 0.5 })] });
+    const live = (id, over = {}) => ({ id, status: "live", period: 2, clock: "6:00", away: { tricode: "NYK", score: 50, linescores: [] }, home: { tricode: "BOS", score: 48, linescores: [] }, plays: [], boxscore: { away: [pl("701", { name: "Sub Set", tpm: 3 }), pl("702", { name: "Hold Man", pts: 4 })], home: [] }, ...over });
+    const rs = run({ games: [live("gS")] }); await flush(); rs.ctx.runAlertChecks(); await flush();
+    const sub = [...rs.cards.values()].find((c) => /Sub Set/.test(c.text));
+    ok(sub && sub.text === "Sub Set (NYK) — chasing Trae Young (#1) in franchise history (list: through 20 games)", "bridge v68: a chase on a subset list says which list beside 'in franchise history'", sub && sub.text);
+    // b. The second read. Hold Man needs 10 for 1,000 points. One read gives him 44 (a wrong line), the next 5 again: no
+    //    🎉 card, then or later. Then he really gets there: the card comes on the second read that says so, not the first.
+    const clock = { now: 1e12 }, gH = live("gH"), rh = run({ games: [gH], hold: true, clock }); await flush();
+    const holdMan = () => [...rh.cards.values()].filter((c) => /Hold Man/.test(c.text)).map((c) => c.icon), seen = [];
+    const read = async (pts, clk, ms = 10000) => { clock.now += ms; Object.assign(gH, { clock: clk, boxscore: { away: [pl("701", { name: "Sub Set", tpm: 3 }), pl("702", { name: "Hold Man", pts })], home: [] } }); rh.ctx.runAlertChecks(); await flush(); seen.push(holdMan().join("+") || "-"); };
+    await read(4, "6:00"); await read(5, "5:50"); await read(44, "5:40"); await read(5, "5:30"); await read(5, "5:20");
+    const glitch = seen.slice();
+    await read(15, "5:10"); await read(15, "5:00");
+    ok(!glitch.some((x) => /🎉/.test(x)) && glitch[1] === "🎯 1,000 POINTS" && !/🎉/.test(seen[5]) && /🎉/.test(seen[6]),
+      "bridge v68: a stat card waits for a second read of the game that agrees: one wrong read (44 points, then 5 again) never makes the 🎉 card, and a real one shows on the second read that says so (about 10 seconds later)", JSON.stringify(seen));
+    //    A game standing still (the final): taken on a later cycle once 20 seconds have passed.
+    const clockF = { now: 2e12 }, gF2 = live("gF2", { status: "final", period: 4, clock: "0:00", boxscore: { away: [pl("702", { name: "Hold Man", pts: 15 })], home: [] } }), rf = run({ games: [gF2], hold: true, clock: clockF }); await flush();
+    const fin2 = () => [...rf.cards.values()].some((c) => /Hold Man/.test(c.text) && /🎉/.test(c.icon)), still = [];
+    rf.ctx.runAlertChecks(); await flush(); still.push(fin2()); clockF.now += 5000; rf.ctx.runAlertChecks(); await flush(); still.push(fin2()); clockF.now += 16000; rf.ctx.runAlertChecks(); await flush(); still.push(fin2());
+    ok(still.join() === "false,false,true", "bridge v68: for a game that isn't moving (the final), the second read is a later cycle 20 seconds on", still.join());
+    watch.teams.pop();
+    // c. A failed download keeps the copy read before (an error page, then no network), and says what went wrong.
+    let reload = null; const rk = run({ games: [live("gK")], extra: { setInterval: (f) => { reload = f; } } }); await flush();
+    const good = rk.ctx.fetch, st = rk.ctx.CC_BRIDGE.state, had = !!st.tonight && !!st.records;
+    rk.ctx.fetch = async () => ({ ok: false, status: 503, json: async () => null }); reload(); await flush(); await flush();
+    const after503 = !!st.tonight && !!st.records && st.recItems.length > 0, err503 = st.tonightError;
+    rk.ctx.fetch = async () => { throw new Error("net"); }; reload(); await flush(); await flush();
+    const afterNet = !!st.tonight && !!st.records, errNet = st.recordsError;
+    rk.ctx.fetch = good; reload(); await flush(); await flush();
+    ok(had && after503 && err503 === "HTTP 503" && afterNet && errNet === "net" && !!st.tonight && st.tonightError == null && st.recordsError == null,
+      "bridge v68: a failed 15-minute refresh (an error page, or no network) keeps the files read before and notes the error; the next good one clears it", JSON.stringify({ had, after503, err503, afterNet, errNet, cleared: [st.tonightError, st.recordsError] }));
+  }
 }

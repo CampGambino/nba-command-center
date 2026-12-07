@@ -3634,6 +3634,13 @@ await bridgeChecks(ok, root);
     const gameFields = [...new Set([...bj.matchAll(/\bgame\.([A-Za-z_]+)/g)].map((m) => m[1]))], noField = gameFields.filter((f) => !nl.includes("`" + f + "`"));
     ok(gameFields.length >= 9 && !noField.length && /Every key the bridge uses starts with `cc-`/.test(nl),
       `NBA-LIVE.md (0.266.1) lists every field the bridge reads from a game (${gameFields.length}${noField.length ? "; not listed: " + noField.join(", ") : ""})`);
+    // 0.267.0 (the 12/7 stress audit): the fields inside a game too. NBA Live's own contract test checks what this page lists.
+    const sideF = [...new Set([...bj.matchAll(/game\.(?:away|home)\.([A-Za-z]+)/g)].map((m) => m[1]))];
+    const statF = [...new Set([...Object.values(JSON.parse((bj.match(/var TM_FIELD = (\{[^}]+\});/) || [])[1].replace(/(\w+):/g, '"$1":'))), ...Object.values(JSON.parse((bj.match(/var NBA_LIVE_STAT = (\{[^}]+\});/) || [])[1].replace(/(\w+):/g, '"$1":'))), "pts", "min", "starter", "qtrPts", "displayName", "shortName"])];
+    const playF = [...new Set([...bj.matchAll(/\bP\[k\]\.([A-Za-z]+)|\bpl\.([A-Za-z]+)|\bfp\.([A-Za-z]+)/g)].map((m) => m[1] || m[2] || m[3]))];
+    const inner = [...sideF, ...statF, ...playF].filter((f) => !nl.includes("`" + f + "`"));
+    ok(sideF.length >= 3 && nl.includes("`linescores`") && statF.length >= 18 && playF.length >= 6 && !inner.length && /\?cchold=off/.test(nl),
+      `NBA-LIVE.md (0.267.0) lists the fields the bridge reads inside a game: a team's (${sideF.length}), a player's (${statF.length}) and a play's (${playF.length})${inner.length ? "; not listed: " + inner.join(", ") : ""}; and it names ?cchold=off`);
     ok(["{ type: \"gf-ready\" }", "{ type: \"gf-height\", height }", "{ type: \"gf-select\", gameId, date }", "{ type: \"gf-refresh\", gameId }", "event.source === window.parent", "embed=1", "at most once in 30 seconds"].every((t) => nl.includes(t)),
       "NBA-LIVE.md (0.266.1) carries the Game Flow embed's four messages with their fields, as the page's script has them");
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
@@ -3642,6 +3649,48 @@ await bridgeChecks(ok, root);
     ok(tl && tl.v === 1 && tl.marks && Array.isArray(tl.runs) && cb && cb.v === 1 && cb.books && cb.books.all && co && co.v === 1 && co.lines && typeof co.lines === "object"
       && ij && Array.isArray(ij.players) && fh && fh.v === 1 && fh.keys,
       "the published teamlive, cupbests, combobook, injuries and team-flow-history files (0.266.1) each pass the bridge's test for taking them");
+  }
+  {
+    // bridge v68 (0.267.0, the 12/7 stress audit): the three rules under fire(), run alone with the wait on.
+    const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+    let res = null;
+    try {
+      const i = br.indexOf("  var HOLD_ON = param("), src = br.slice(i, br.indexOf("\n  }\n", br.indexOf("  function fire(key, card) {")) + 5);
+      const sent = [], ended = [], dropped = [], state = { done: {}, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: { g: 1 }, stamp: { g: "a" }, cycle: 1 };
+      const f = new Function("state", "ALERT_STORIES", "fireStory", "param", "endStory", "dropCard", "Date", `${src}; return { fire, retract, confirmed, brokenWords, HOLD_SKIP };`)(state, new Map(), (k, c) => sent.push(k), () => null, (k, t) => ended.push(k), (k) => dropped.push(k), { now: () => 1000 });
+      const next = (stamp) => { state.reads.g++; state.stamp.g = stamp; };
+      f.fire("cc-fg-1-blk-broke", { icon: "🏛️ TEAM RECORD", text: "X — 40 blocks: breaks the Grizzlies record", gameId: "g" });   // asked once
+      const one = sent.length; next("b");                                                                                             // the next read doesn't ask
+      next("c"); f.fire("cc-fg-1-blk-broke", { icon: "🏛️ TEAM RECORD", text: "X — 9 blocks", gameId: "g" }); const gap = sent.length;   // asked again two reads later: a first ask
+      next("d"); f.fire("cc-fg-1-blk-broke", { icon: "🏛️ TEAM RECORD", text: "X — 9 blocks", gameId: "g" }); const two = sent.length;   // and on the read after: sent
+      f.fire("cc-fg-1-blk-broke", { icon: "🏛️ TEAM RECORD", text: "X — 10 blocks", gameId: "g" }); const same = sent.length;            // the same headline with new numbers: at once
+      f.fire("cc-ft-1-g", { icon: "⚠️ FOUL TROUBLE", text: "X — 5th foul", gameId: "g" }); const foul = sent.length;                    // fouls don't wait
+      f.fire("cc-fg-2-pts-broke", { icon: "🏛️ TEAM RECORD", text: "MEM — Infinity offensive rebounds: an NBA record", gameId: "g" }); f.fire("cc-ft-2-g", { icon: "⚠️ FOUL TROUBLE", text: "Flagg — undefined in 3 straight games" });
+      f.fire("cc-ft-3-g", { icon: "⚠️ FOUL TROUBLE", text: "ok", sub: "was null, 2/19/74" }); f.fire("cc-ft-4-g", { icon: "⚠️ FOUL TROUBLE", text: "Null Guy nullifies an annulled NaNcy", sub: "infinity pool" }); const words = sent.length;
+      const r1 = f.retract("k", "no longer a 40-point game", "g"), r1b = f.retract("k", "no longer a 40-point game", "g"); next("e"); next("f");
+      const r2 = f.retract("k", "no longer a 40-point game", "g"); next("g"); const r3 = f.retract("k", "no longer a 40-point game", "g");
+      res = { one, gap, two, same, foul, words, bad: state.badWords, r: [r1, r1b, r2, r3], ended: ended.length, skip: ["cc-pre-x", "cc-ft-1", "cc-fo-1", "cc-in-1", "cc-ret-1", "cc-ironh-1", "cc-lead-1", "cc-count-1", "cc-foulwatch-1"].every((k) => f.HOLD_SKIP.test(k)) && !["cc-rec-1", "cc-list-1", "cc-odd-1", "cc-feat-1", "cc-run-1", "cc-1-g-watch", "cc-flowhigh-1"].some((k) => f.HOLD_SKIP.test(k)) };
+    } catch (e) { res = { threw: String(e.message).slice(0, 120) }; }
+    ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip,
+      "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
+      JSON.stringify(res));
+    ok(/var VERSION = 68;/.test(br) && /\{"version": 68\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+      && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
+      "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
+  }
+  {
+    // 0.267.0 (the 12/7 stress audit): an empty slot in a feed's list doesn't stop the lineup watcher's readers, and lineups.html says when its file is incomplete
+    const LW = await import("../cloudflare/lineups.js");
+    let got = null;
+    try {
+      const five = (n) => Array.from({ length: 5 }, (_, i) => ({ starter: "1", name: `${n} ${i}`, position: "G" }));
+      const box = LW.parseBoxStarters({ game: { gameId: "1", homeTeam: { teamTricode: "BOS", players: [null, ...five("B")] }, awayTeam: { teamTricode: "NYK", players: [...five("N"), null, {}] } } }, "1");
+      const es = LW.espnStarters({ boxscore: { players: [null, { team: { abbreviation: "BOS" }, statistics: [{ athletes: [null, ...Array.from({ length: 5 }, (_, i) => ({ starter: true, athlete: { displayName: "E " + i, position: { abbreviation: "G" } } }))] }] }] } });
+      const sch = LW.readSchedule({ events: [null, { id: "9", date: "2026-12-08T00:30Z", competitions: [{ competitors: [{ team: { abbreviation: "NY" } }, { team: { abbreviation: "BOS" } }] }] }] });
+      got = { box: !!box, es: (es.BOS || []).length, sch: sch.length };
+    } catch (e) { got = { threw: String(e.message).slice(0, 100) }; }
+    ok(got.box && got.es === 5 && got.sch === 1 && /if \(!D \|\| !Array\.isArray\(D\.games\)\) \{ \$\("sub"\)\.textContent = "The lineups data is incomplete/.test(fs.readFileSync(path.join(root, "docs", "lineups.html"), "utf8")),
+      "the lineup watcher (0.267.0) reads a box score, ESPN's summary and the schedule past an empty slot in their lists; lineups.html says when its file has no games", JSON.stringify(got));
   }
   // 0.262.0: the scorer's weights are set by hand; nothing is fitted to the user's picks (the user, 12/6: "2 is fine", after
   // "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
@@ -5435,6 +5484,30 @@ await bridgeChecks(ok, root);
         c5 = kLook(c4.state, cup([mk("GA", "Giannis", 5, 16, 7, 137)]), "2026-11-18T08:15:00Z"), c6 = kLook(c5.state, cup([mk("GA", "Giannis", 5, 7, 6, 137)]), "2026-11-18T09:15:00Z");
       ok(c2.alerts.length === 0 && c3.alerts.length === 0 && c4.alerts.length === 1 && c4.alerts[0].from === 7 && c4.alerts[0].to === 13 && c5.alerts.length === 0 && c6.alerts.length === 1 && c6.alerts[0].to === 6,
         "kalshi (0.106.3, self-audit): a rise is a line only when the bid itself is past the bar, a fall only when the ask is; a trade at 13 with the bid still at 5 is nothing, and neither is its return (on 11/18 that was two lines eleven minutes apart)", JSON.stringify([c2, c3, c4, c5, c6].map((x) => x.alerts.map((a) => [a.from, a.to]))));
+      {
+        // 0.267.0 (the 12/7 stress audit): a move that undoes the last line's move within a day is said as a return, and a
+        // favorite that was just replaced needs 5 points, not 2, to take the spot back.
+        const seed = (ms) => [{ series_ticker: "KXNBAWEST", event_ticker: "KXNBAWEST3-27", title: "Western Conference #3 Seed", mutually_exclusive: true, markets: ms }];
+        const t = (h) => `2026-12-01T${String(h).padStart(2, "0")}:17:00Z`;
+        const s1 = kLook({}, seed([mk("MIN", "Minnesota", 2, 3, 2), mk("DEN", "Denver", 40, 42, 41)]), t(1));
+        const s2 = kLook(s1.state, seed([mk("MIN", "Minnesota", 28, 30, 29), mk("DEN", "Denver", 40, 42, 41)]), t(2));
+        const s3 = kLook(s2.state, seed([mk("MIN", "Minnesota", 2, 3, 2), mk("DEN", "Denver", 40, 42, 41)]), t(3));
+        const s4 = kLook(s3.state, seed([mk("MIN", "Minnesota", 14, 16, 15), mk("DEN", "Denver", 40, 42, 41)]), t(4));               // a new move, not a return
+        const far = kLook(kLook(s2.state, seed([mk("MIN", "Minnesota", 28, 30, 29), mk("DEN", "Denver", 40, 42, 41)]), "2026-12-02T03:17:00Z").state, seed([mk("MIN", "Minnesota", 2, 3, 2), mk("DEN", "Denver", 40, 42, 41)]), "2026-12-02T04:17:00Z");   // 26 hours on: an ordinary line
+        const up = s2.alerts.find((x) => x.ticker === "MIN"), back = s3.alerts.find((x) => x.ticker === "MIN"), again = s4.alerts.find((x) => x.ticker === "MIN"), late = far.alerts.find((x) => x.ticker === "MIN");
+        ok(up && !up.back && back && back.back === true && back.backFrom === 29 && back.backH === 1 && /^\*\*Western Conference #3 Seed\*\*: Minnesota ▼ \*\*3%\*\*, back to about where it was \(29% an hour ago; 100 contracts in 24h\) </.test(kLine(back))
+          && again && !again.back && late && !late.back && /\(was 29% /.test(kLine(late)),
+          "kalshi (0.267.0): a move that takes a market back to where the last line started, within a day, is worded as a return (\"Minnesota ▼ 3%, back to about where it was (29% an hour ago…)\"); a fresh move, or the same return a day later, is an ordinary line",
+          JSON.stringify([up, back && kLine(back), again, late && kLine(late)]));
+        const mvp = (a, b) => [{ series_ticker: "KXNBAMVP", event_ticker: "KXNBAMVP-27", title: "NBA MVP", mutually_exclusive: true, markets: [mk("A", "Wemby", a - 1, a + 1, a), mk("B", "Luka", b - 1, b + 1, b)] }];
+        const f1 = kLook({}, mvp(40, 36), t(1)), f2 = kLook(f1.state, mvp(40, 43), t(2));                    // Luka takes it by 3
+        const f3 = kLook(f2.state, mvp(46, 43), t(3)), f4 = kLook(f3.state, mvp(49, 43), t(4));              // Wemby back by 3: not yet; by 6: yes
+        const g3 = kLook(f2.state, mvp(46, 43), "2026-12-02T05:17:00Z");                                     // the same 3 points more than a day later: a line
+        const lead = (r) => r.alerts.filter((x) => x.kind === "leader").map((x) => x.name);
+        ok(lead(f2).join() === "Luka" && !lead(f3).length && f3.state.e["KXNBAMVP-27"].leader === "B" && lead(f4).join() === "Wemby" && lead(g3).join() === "Wemby",
+          "kalshi (0.267.0): the favorite that was just replaced needs 5 points to take the spot back within a day (3 is no line, 6 is); after a day 2 is enough again",
+          JSON.stringify([lead(f2), lead(f3), f3.state.e, lead(f4), lead(g3)]));
+      }
       const kTier = (await import("../src/kalshi.js")).tier, wins = (lo, hi, v) => [{ series_ticker: "KXNBAWINS", event_ticker: "KXNBAWINS-27NYK", title: "New York Total Wins", mutually_exclusive: false, markets: [mk("W45", "45+ wins", lo - 1, lo + 1, lo, v), mk("W50", "50+ wins", hi - 1, hi + 1, hi, v)] }];
       const w1 = kLook({}, wins(70, 50, 900), "2026-11-17T20:00:00Z"), w2 = kLook(w1.state, wins(77, 57, 900), "2026-11-17T21:00:00Z"), w3 = kLook(w2.state, wins(84, 62, 900), "2026-11-17T22:00:00Z"), w4 = kLook(w1.state, wins(84, 62, 300), "2026-11-17T21:00:00Z");
       ok(kTier("KXNBAMVP") === 1 && kTier("KXNBA") === 1 && kTier("KXNBAATLANTIC") === 1 && kTier("KXNBAWINS") === 2 && kTier("KXNBASEED") === 2 && kGame("KXNBARACE-26NOV18MILMIA-30") && !kGame("KXNBAROTM-NOV26WEST")
@@ -5960,10 +6033,11 @@ await bridgeChecks(ok, root);
   // so a card with new numbers goes through with no time of its own and NBA Live moves it up. Only a card marked
   // `hold` keeps the moment it first fired, and only while it is the same card.
   {
-    const i = br.indexOf("  function fire(key, card) {"), src = br.slice(i, br.indexOf("\n  }\n", i) + 5);
+    // v68: fire() sits under its rules for broken words and the second read; they come along, with the wait switched off (?cchold=off)
+    const i = br.indexOf("  var HOLD_ON = param("), src = br.slice(i, br.indexOf("\n  }\n", br.indexOf("  function fire(key, card) {")) + 5);
     const sent = [];
-    const fire = new Function("state", "ALERT_STORIES", "fireStory", `${src}; return fire;`)({ done: { gone: 1 }, keys: {} },
-      new Map([["k", { icon: "🎯 11 FROM 5,000", t: 400, wt: 9000 }], ["b", { icon: "🔄 STILL ON THE BENCH", t: 900, wt: 77 }]]), (k, c) => sent.push([k, c]));
+    const fire = new Function("state", "ALERT_STORIES", "fireStory", "param", `${src}; return fire;`)({ done: { gone: 1 }, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: {}, stamp: {} },
+      new Map([["k", { icon: "🎯 11 FROM 5,000", t: 400, wt: 9000 }], ["b", { icon: "🔄 STILL ON THE BENCH", t: 900, wt: 77 }]]), (k, c) => sent.push([k, c]), () => "off");
     fire("k", { icon: "🎯 9 FROM 5,000", text: "a" }); fire("b", { hold: true, icon: "🔄 STILL ON THE BENCH", text: "later" }); fire("b", { hold: true, icon: "🔄 NOT OUT FOR THE 3RD" });
     fire("b", { hold: true, icon: "🔄 STILL ON THE BENCH", t: 7 }); fire("new", { hold: true, icon: "x" }); fire("gone", { icon: "x" });
     ok(sent.length === 5 && sent[0][1].t === undefined && sent[0][1].wt === undefined && sent[1][1].t === 900 && sent[1][1].wt === 77 && sent[2][1].t === undefined && sent[3][1].t === 7 && sent[3][1].wt === undefined && sent[4][1].t === undefined && sent.every((x) => !("hold" in x[1])),
