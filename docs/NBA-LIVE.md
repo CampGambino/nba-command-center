@@ -76,8 +76,11 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
 - **A box score that doesn't add up to the score is not used** (v69): when a side's players' points are 5 or more away
   from that side's `score`, the two are from different moments, and nothing built on the box is sent, changed, greyed or
   taken down on that read. Only for a game whose box has added up exactly at least once. Fouls, rotation, pre-game and
-  lead-context cards carry on. `?cchold=off` switches this off too. For NBA Live's side: a read whose scoreboard part is
-  held back should hold back its box score as well; they come from the same answer.
+  lead-context cards carry on. `?cchold=off` switches this off too. Why it can happen: NBA Live's score and clock come
+  from ESPN's scoreboard answer and its box score and plays from a separate summary answer, read in turns when more than
+  6 games are live (about every 20 seconds), so the box can be one read older than the clock, or older still when a
+  summary answer is rejected. Measured by NBA Live's side on a live recording (12/5, 630 checks of a side's box against
+  its score): equal 91% of the time, 1 to 3 behind 8%, 4 behind once, never 5 or more.
 - **A card with "undefined", "NaN", "Infinity" or "null" in its words is not sent** (v68).
 - **No rotation card for a game with no play list** (v68), and a lead is not measured from a read in which a side has
   fewer points than it has already shown.

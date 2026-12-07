@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.270.1 (2026-12-07): the cause of the Keyonte George card, the right way round (`docs/NBA-LIVE.md` and a bridge comment)
+
+- **What:** `docs/NBA-LIVE.md` and the comment on bridge v69's box check now say what happened: NBA Live took a scoreboard read and rejected that update's summary answer, so the box score stayed old under a newer clock. The page no longer asks NBA Live to hold the box whenever it holds the scoreboard, and carries NBA Live's measurement of the ordinary gap. No behavior changes; the bridge stays v70.
+- **Why:** NBA Live's session, 12/7, pasted by the user: "the cause was the other way round. NBA Live's score and clock come from ESPN's scoreboard answer, and the box and plays come from a separate summary answer… Holding the box whenever the scoreboard is held wouldn't fix it." Claude had inferred the direction without seeing NBA Live's run.
+- **Test:** 1,636 checks pass. NBA Live's side reports v69 inside NBA Live 2026.12.07 on the 12/6 replay: the same 30 cards as v68, 0 page errors, and with 15% of ESPN's answers spoiled no Command Center card differs from the clean run.
+- **Unproven:** nothing new. The limit of 5 now rests on NBA Live's numbers: in 630 live checks the box was never 5 or more behind the score, and 4 behind once.
+
 ## 0.270.0 (2026-12-07): bridge v70: a card goes to NBA Live when it is new or has changed, not every cycle
 
 - **What:** the bridge calls `fireStory` for a card only when it is new or one of its fields has changed. A card NBA Live no longer has is sent again, unless it had ended there, so an ended card NBA Live has trimmed stays gone. A card the bridge itself ends or takes down can come back. `?ccsend=all` goes back to every cycle. `docs/NBA-LIVE.md` says so, and lists `displayName` and `shortName` as backups for `name`, not as fields NBA Live must provide. The code reached main in commit 9a5977c6, whose title says 0.269.0: that number had been taken an hour earlier by another session's release, and this entry and the version number follow in their own commit.

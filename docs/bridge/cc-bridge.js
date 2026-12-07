@@ -3438,14 +3438,17 @@ function teamStake(t, g) {
     delete store[key];
     return true;
   }
-  // v69 (NBA Live's stress audit, 12/7: with ESPN's answers spoiled, NBA Live held back a scoreboard read and took the box
-  // score that came with it, and the bridge said "ODD LINE … Keyonte George, 18 pts on 3-9 FG" in the last five minutes,
-  // a line he had held from 6:13 to 5:41 and no longer had). The players' points on a side add up to that side's score.
+  // v69 (NBA Live's stress audit, 12/7: with ESPN's answers spoiled, NBA Live took a scoreboard read, 5:00 left, and
+  // rejected that update's summary answer, where its box score and plays come from, so the box stayed as it was, and the
+  // bridge said "ODD LINE … Keyonte George, 18 pts on 3-9 FG" in the last five minutes, a line he had held from 6:13 to
+  // 5:41 and no longer had. Claude first had it the other way round, a held scoreboard read with the box taken; NBA
+  // Live's session put that right). The players' points on a side add up to that side's score.
   // When they are BOX_GAP or more apart, the box score and the score are from different moments, and nothing built on the
   // box is sent, changed, greyed or taken down on that read; the next read that adds up goes on as usual. Only for a game
   // whose box has added up exactly at least once, so a tracker that counts either differently is left alone. Fouls,
   // rotation, pre-game and lead-context cards carry on (HOLD_SKIP). The size is Claude's: a box one or two baskets
-  // behind the score is ordinary; Utah's was 5 or more behind. ?cchold=off switches this off too.
+  // behind the score is ordinary; Utah's was 5 or more behind. NBA Live's side measured it on a live night (12/5, 630
+  // checks): equal 91%, 1 to 3 behind 8%, 4 behind once, never 5 or more. ?cchold=off switches this off too.
   var BOX_GAP = 5;
   function boxApart(game, box) {
     if (!HOLD_ON || game.id == null || (game.status !== "live" && game.status !== "final")) return false;
