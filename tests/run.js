@@ -3660,6 +3660,16 @@ await bridgeChecks(ok, root);
         && Object.keys(JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).boards).filter((k) => /^p\d+$/.test(k)).join() === "p40" && made.length >= 8 && !odd.length
         && /return k && need > 0 \? \{ stat: k, need: need, name: String\(\(p && \(p\.name \|\| p\.displayName \|\| p\.shortName\)\) \|\| ""\) \} : undefined;/.test(bj) && /var CHASE_STAT = \{ pts: "pts",/.test(bj),
         `NBA-LIVE.md (0.274.2, 0.275.1) gives the shape of \`chase\` and says NBA Live's radar matches the 40-point card by key; p40 is the only plain p<number> board published; every chase the bridge sends (${made.length}) is built by chaseOf: { stat, need above 0, name from the box score }${odd.length ? "; not: " + odd.map((l) => l.trim().slice(0, 60)).join(" | ") : ""}`); }
+    // 0.276.1 (NBA Live 2026.12.07.5, the user's call, pasted 12/7: "when your 40-point-game card is up, NBA Live shows no
+    // 40-point card of its own … held while cc-feat-p40-<player id>-<game id> is in ALERT_STORIES, ended or not"). NBA Live
+    // now rests on the key staying there from 40 points through the final, so the page says when the bridge's card exists and
+    // the one case it deletes the key, and the bridge's feat section must still delete it nowhere else.
+    { const feat = bj.slice(bj.indexOf("  function featChecks(game, sides, box, tag, scr) {"), bj.indexOf("  // ---- v29: streaks entering tonight"));
+      const drops = feat.match(/dropCard\(/g) || [];
+      ok(feat.length > 2000 && drops.length === 1 && /if \(state\.featWarn\[k\]\) \{ dropCard\(k\); delete state\.featWarn\[k\]; \}/.test(feat) && /if \(retract\(k, row\.name/.test(feat)
+        && /ended or\s+not/.test(nl) && /2026\.12\.07\.5/.test(nl) && /The bridge deletes the key in one case only/.test(nl) && /would pass or tie a name on the board or add to a record he holds/.test(nl)
+        && /the key stays in `ALERT_STORIES` from 40 points through the final/.test(nl) && /neither card says 40/.test(nl) && !/the user has not decided that one/.test(nl),
+        "NBA-LIVE.md (0.276.1): NBA Live 2026.12.07.5 holds its 40-PT GAME card while the bridge's key is there, ended or not; the page says when the bridge's card exists, that the key is deleted in one case only (a verge card that never got there), and the one read where neither card says 40; the bridge's feat section deletes a card in that one place and takes a 40-point game back with retract", `${drops.length} dropCard calls`); }
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");

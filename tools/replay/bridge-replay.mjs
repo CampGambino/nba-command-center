@@ -121,8 +121,16 @@ const ctx = {
   MILESTONE_LADDERS: {}, runAlertChecks: () => {}, activeDateYMD: () => D.replace(/-/g, ""),
   fmtAlertStatLine: (r) => r.map((x) => x.join(" ")).join(" · "),
   fireStory: (k, c) => { const was = cards.get(k); cards.set(k, c); if (!firstAt.has(k)) { firstAt.set(k, now); history.push({ k, c, t: now }); } else if (was && was.icon !== c.icon) history.push({ k, c, t: now, change: true }); },
-  ALERT_STORIES: { get: (k) => (cards.has(k) ? { ...cards.get(k), el: { remove() {} } } : undefined), delete: (k) => cards.delete(k) },
+  ALERT_STORIES: { get: (k) => (cards.has(k) ? { ...cards.get(k), el: { remove() {} } } : undefined), has: (k) => cards.has(k), delete: (k) => { if (TRACE && k.startsWith(TRACE) && cards.has(k)) trace.push({ t: new Date(now).toISOString(), k, deleted: true }); return cards.delete(k); } },
   endStory: (k, text) => cards.set(k, { ...cards.get(k), text, ended: true }),
+};
+// TRACE=<key prefix> (0.276.1): every change of a matching card (there or not, its icon, ended or not), with the time, in the
+// output's `trace`: what NBA Live sees of one card over a night (its 40-point card stands down on `cc-feat-p40-`).
+const TRACE = process.env.TRACE || "", trace = [], seen = new Map();
+const traceStep = () => {
+  if (!TRACE) return;
+  for (const [k, c] of cards) { if (!k.startsWith(TRACE)) continue; const v = `${c.icon}|${!!c.ended}`; if (seen.get(k) !== v) { seen.set(k, v); trace.push({ t: new Date(now).toISOString(), k, icon: c.icon, ended: !!c.ended, text: c.text, statLine: c.statLine }); } }
+  for (const k of [...seen.keys()]) if (!cards.has(k)) seen.delete(k);
 };
 Object.defineProperty(ctx, "GAMES", { get: () => GAMES, configurable: true });
 ctx.window = ctx;
@@ -135,6 +143,7 @@ for (now = t0 - 30 * 60e3; now <= t1 + 180e3; now += (now < t0 ? 29 * 60e3 : STE
   GAMES = ids.map((id) => gameAt(id, now));
   ctx.runAlertChecks();
   await flush();
+  traceStep();
 }
 const st = ctx.CC_BRIDGE && ctx.CC_BRIDGE.state;
 const errors = st ? Object.keys(st).filter((k) => /Error$/.test(k) && st[k]).map((k) => k + ": " + st[k]) : [];
@@ -154,5 +163,5 @@ for (const id of ids) {
   }
 }
 fs.mkdirSync(path.join(HERE, "out"), { recursive: true });
-fs.writeFileSync(path.join(HERE, process.env.OUT || "out", D + ".json"), JSON.stringify({ date: D, games: ids.length, commit, firstTip: new Date(t0).toISOString(), cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, type: h.c.type, icon: h.c.icon, text: h.c.text, live: h.c.live, chase: h.c.chase })), errors, boxCheck: { players: n, off: bad } }, null, 1));
+fs.writeFileSync(path.join(HERE, process.env.OUT || "out", D + ".json"), JSON.stringify({ date: D, games: ids.length, commit, firstTip: new Date(t0).toISOString(), ...(TRACE ? { trace, atEnd: [...cards].filter(([k]) => k.startsWith(TRACE)).map(([k, c]) => ({ k, icon: c.icon, ended: !!c.ended })) } : {}), cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, type: h.c.type, icon: h.c.icon, text: h.c.text, live: h.c.live, chase: h.c.chase })), errors, boxCheck: { players: n, off: bad } }, null, 1));
 console.log(D, ids.length, "games; data from", commit.slice(0, 8), "; distinct cards", firstAt.size, "; box rebuilt off for", bad, "of", n, "players;", errors.length ? "errors: " + errors.join(" | ") : "no errors");

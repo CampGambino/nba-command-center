@@ -1027,6 +1027,49 @@ export async function bridgeChecks(ok, root, deps = {}) {
     featData = null;
   }
   {
+    // 0.276.1 (NBA Live 2026.12.07.5, pasted by the user 12/7: "JJ's call on the 40-point case: when your 40-point-game card
+    // is up, NBA Live shows no 40-point card of its own for that player … held while cc-feat-p40-<player id>-<game id> is in
+    // ALERT_STORIES, ended or not … If your card is deleted, NBA Live's card comes back at its next alert pass"). So NBA Live
+    // now rests on the bridge's card being there, under one key, from the verge through the final. This holds the bridge to it.
+    featData = { v: 1, today: "2026-11-09", asOf: "2026-11-07", through: "2026-11-08", boards: {
+      p40: { label: "40-point games", one: "40-point game", min: { pts: 40 }, rows: [{ name: "Old Scorer", now: 50 }, { name: "Tie Target", now: 46 }, { name: "Forty Man", id: "q1", team: "AAA", live: true, now: 45, games: [] },
+        { name: "No Move", id: "q3", team: "AAA", live: true, now: 30, games: [] }] } }, streaks: [], teamStreaks: [] };   // No Move's 31st would pass or tie nobody
+    const Z = { pts: 0, tpm: 0, tpa: 0, reb: 0, ast: 0, stl: 0, blk: 0, dreb: 0, oreb: 0, fgm: 0, fga: 0, ftm: 0, fta: 0, to: 0, pf: 0, min: 30, starter: true };
+    const gm = (pts, o = {}) => [{ id: "gz1", status: "live", period: 3, clock: "6:00", away: { tricode: "AAA", score: 96 }, home: { tricode: "BBB", score: 90 },
+      boxscore: { away: [{ ...Z, id: "q1", name: "Forty Man", pts }, { ...Z, id: "q2", name: "Off Board", pts: 41 }, { ...Z, id: "q3", name: "No Move", pts: 42 }], home: [{ ...Z, id: "h9", name: "Home Nine", pts: 10 }] }, ...o }];
+    const K = "cc-feat-p40-q1-gz1", deleted = [];
+    const spy = (r) => { const del = r.ctx.ALERT_STORIES.delete; r.ctx.ALERT_STORIES.delete = (k) => { deleted.push(k); return del(k); }; return r; };
+    const step = async (r, f) => { f(r.ctx.GAMES[0], r.ctx.GAMES[0].boxscore.away[0]); r.ctx.runAlertChecks(); await flush(); return r.cards.get(K); };
+    // one read at a time (the second-read wait off)
+    const r = spy(run({ games: gm(38) })); await flush(); r.ctx.runAlertChecks(); await flush();
+    const verge = r.cards.get(K), offBoard = [...r.cards.keys()].filter((k) => k.startsWith("cc-feat-p40-") && k !== K);
+    const hit = await step(r, (g, p) => { p.pts = 41; });
+    const more = await step(r, (g, p) => { p.pts = 44; g.period = 4; g.clock = "2:00"; });
+    const fin = await step(r, (g) => { g.status = "final"; g.clock = "0:00"; });
+    ok(verge?.icon === "👀 ON THE VERGE" && verge.text === "Forty Man (AAA) — 2 points from his 46th 40-point game, tying Tie Target for 2nd all-time" && verge.chase?.stat === "pts" && verge.chase.need === 2 && !verge.ended && !offBoard.length
+      && hit?.icon === "📊 CAREER FEAT" && hit.text === "Forty Man (AAA) — his 46th 40-point game, tying Tie Target for 2nd all-time" && hit.chase === undefined && !hit.ended
+      && more?.icon === "📊 CAREER FEAT" && more.statLine === "44 PTS" && fin?.icon === "📊 CAREER FEAT" && fin.live === false && !deleted.includes(K),
+      "bridge (NBA Live 2026.12.07.5 holds its 40-PT GAME card while this key is there): the 40-point card keeps one key, cc-feat-p40-<player id>-<game id>, from ON THE VERGE (which carries chase) to CAREER FEAT (which doesn't), stays through more points and the final, and the bridge never deletes it; a 40-point scorer who isn't on the board gets no such key, and neither does a board player whose 40-point game passes or ties nobody",
+      JSON.stringify({ verge: verge && [verge.icon, verge.text, verge.chase], hit: hit && [hit.icon, hit.text], more: more && more.statLine, fin: fin && [fin.icon, fin.live], offBoard, deleted }));
+    // a take-back (a scoring change) is written on the same key and ends it; scoring again brings the card back
+    const back = await (async () => { const x = spy(run({ games: gm(41) })); await flush(); x.ctx.runAlertChecks(); await flush(); const was = x.cards.get(K);
+      const gone = await step(x, (g, p) => { p.pts = 39; }); const again = await step(x, (g, p) => { p.pts = 42; }); return { was, gone, again }; })();
+    ok(back.was?.icon === "📊 CAREER FEAT" && back.gone?.ended === true && /no longer a 40-point game \(39 pts\)/.test(back.gone.text) && back.again?.icon === "📊 CAREER FEAT" && !back.again.ended && !deleted.includes(K),
+      "bridge: a 40-point game taken back (41 to 39) is said on the same key and the card is ended, not deleted, so NBA Live's 37-39 WATCH returns by its own rule; at 42 the card is live again", JSON.stringify(back));
+    // a verge card that no longer applies and never became a 40-point game is the one case the bridge deletes the key
+    const dropped = await (async () => { const x = spy(run({ games: gm(36) })); await flush(); x.ctx.runAlertChecks(); await flush(); const had = !!x.cards.get(K); const n = deleted.length;
+      const after = await step(x, (g, p) => { p.pts = 34; }); return { had, after: !!after, del: deleted.slice(n) }; })();
+    ok(dropped.had && !dropped.after && dropped.del.includes(K), "bridge: the only time the 40-point key is deleted is a verge card whose player is no longer within 5 of 40 and never got there (36 corrected to 34)", JSON.stringify(dropped));
+    // with the second-read wait on (as NBA Live runs it): on the read where he reaches 40 the key still shows the verge words
+    const clock = { now: 5e12 }, w = run({ games: gm(38), hold: true, clock }); await flush();
+    let secs = 360;
+    const tick = async (f) => { const g = w.ctx.GAMES[0]; secs -= 12; g.clock = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0"); if (f) f(g, g.boxscore.away[0]); clock.now += 12e3; w.ctx.runAlertChecks(); await flush(); const c = w.cards.get(K); return c ? c.icon : null; };
+    const seq = [await tick(), await tick(), await tick((g, p) => { p.pts = 41; g.away.score += 3; }), await tick()];
+    ok(seq[0] === null && seq[1] === "👀 ON THE VERGE" && seq[2] === "👀 ON THE VERGE" && seq[3] === "📊 CAREER FEAT",
+      "bridge, with the second-read wait on (as NBA Live runs it): each of the two cards comes on the second read that asks for it, so on the read where he reaches 40 the key still carries the ON THE VERGE words and CAREER FEAT comes one read later (for that one read neither side's card says 40: NBA Live's is held by the key, the bridge's is waiting)", JSON.stringify(seq));
+    featData = null;
+  }
+  {
     // v60 (0.246.0; NBA Live v2026.12.05: "chase: { stat, need, name } … drop the 'N TO GO' wording … Show tonight's number
     // and the mark instead"): the notes' chases (Watch List cards).
     const it = [item({ espnId: "601", player: "Chase Pass", kind: "pass", scope: "nba", stat: "fg3m", label: "3-pointers", current: 1924, target: 1931, need: 7, importance: 60, pTonight: 0.4, passing: { player: "J.R. Smith", rank: 25, total: 1930 } }),
