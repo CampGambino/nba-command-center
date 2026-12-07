@@ -172,7 +172,7 @@ const stSize = (() => { try { return JSON.stringify(st, (k, v) => (v instanceof 
 const out = { date: D, games: ids.length, steps: STEPN, distinct: firstAt.size, fires: FIRES, ends: ENDS.length, errors, thrown: THROWN.slice(0, 5), thrownN: THROWN.length, stateError: st && st.error, badCards: badCards.slice(0, 12), badN: badCards.length,
   cycMs: { med: +CYC[CYC.length >> 1].toFixed(2), p99: +CYC[Math.floor(CYC.length * 0.99)].toFixed(2), max: +CYC[CYC.length - 1].toFixed(2), sum: +CYC.reduce((a, b) => a + b, 0).toFixed(0) }, stateBytes: stSize,
   reloads: RELOADS, note: (ctx.CC_BRIDGE.state.noteText || ""), wrongNight: st && st.wrongNight,
-  dels: DELS.length,
+  dels: DELS.length, boxSkips: st && st.boxSkips, badWords: st && st.badWords,
   topRefires: Object.entries(FIREKEYS).sort((a, b) => b[1] - a[1]).slice(0, 5), scoreSkips: st && st.scoreSkips };
 fs.mkdirSync(process.env.STRESS_OUT || "/tmp/bridge-stress", { recursive: true });
 fs.writeFileSync((process.env.STRESS_OUT || "/tmp/bridge-stress") + "/" + (process.env.OUT || "base") + "-" + D + ".json", JSON.stringify({ ...out, cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, icon: h.c.icon, text: h.c.text, sub: h.c.sub, statLine: h.c.statLine })), endsList: ENDS, delsList: DELS.map((x) => ({ k: x.k, t: new Date(x.t).toISOString() })), live: [...cards.keys()], final: Object.fromEntries([...cards].map(([k, c]) => [k, [c.icon, c.text, !!c.ended]])) }));

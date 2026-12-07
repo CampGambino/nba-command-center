@@ -267,11 +267,12 @@
  *     it shows a small "Command Center: not connected" note and stays idle.
  *
  * Options (URL): ?cc=<watch.json address under the Command Center site, or a relative .json path>   ?cc=off  (disable)
- *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction)
+ *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction; v69: nor mind a
+ *                              box score that doesn't add up to the score)
  */
 (function () {
   "use strict";
-  var VERSION = 68;
+  var VERSION = 69;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -332,7 +333,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -1481,6 +1482,8 @@ function teamStake(t, g) {
       if (scoreTrouble(game)) return;   // v67: an update with a score the game can't have is not read
       // v68: each read of a game is counted, with what it showed, for the second-read rule (see `confirmed`)
       if (game.id != null) { state.reads[game.id] = (state.reads[game.id] || 0) + 1; state.stamp[game.id] = [game.status, game.period, game.clock, game.away && game.away.score, game.home && game.home.score, (game.plays || []).length].join("|"); }
+      state.boxOff[game.id] = boxApart(game, box);   // v69: a box score from another moment than the score
+      if (state.boxOff[game.id]) state.boxSkips++;
       // Another night than the Watch List's: only the season facts (v5) still apply.
       if (otherNight) {
         // v68 (the 12/7 stress audit): when the files are for a LATER night than the one on screen, their season counts
@@ -2793,8 +2796,9 @@ function teamStake(t, g) {
     return null;
   }
   function dropCard(key) {
-    delete state.shown[key]; delete state.pending[key];   // v68: a card taken down comes back as a new one
     var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(key);
+    if (ex && boxOffFor(ex.gameId, key)) return;          // v69: nothing built on the box comes down on a read whose box doesn't add up
+    delete state.shown[key]; delete state.pending[key];   // v68: a card taken down comes back as a new one
     if (ex) { if (ex.el) ex.el.remove(); ALERT_STORIES.delete(key); delete state.keys[key]; }
   }
   function onCourtNow(game) { try { return typeof computeOnCourt === "function" ? computeOnCourt(game) : null; } catch (e) { return null; } }
@@ -3432,8 +3436,31 @@ function teamStake(t, g) {
     delete store[key];
     return true;
   }
+  // v69 (NBA Live's stress audit, 12/7: with ESPN's answers spoiled, NBA Live held back a scoreboard read and took the box
+  // score that came with it, and the bridge said "ODD LINE … Keyonte George, 18 pts on 3-9 FG" in the last five minutes,
+  // a line he had held from 6:13 to 5:41 and no longer had). The players' points on a side add up to that side's score.
+  // When they are BOX_GAP or more apart, the box score and the score are from different moments, and nothing built on the
+  // box is sent, changed, greyed or taken down on that read; the next read that adds up goes on as usual. Only for a game
+  // whose box has added up exactly at least once, so a tracker that counts either differently is left alone. Fouls,
+  // rotation, pre-game and lead-context cards carry on (HOLD_SKIP). The size is Claude's: a box one or two baskets
+  // behind the score is ordinary; Utah's was 5 or more behind. ?cchold=off switches this off too.
+  var BOX_GAP = 5;
+  function boxApart(game, box) {
+    if (!HOLD_ON || game.id == null || (game.status !== "live" && game.status !== "final")) return false;
+    var worst = -1;
+    ["away", "home"].forEach(function (side) {
+      var rows = (box[side] || []).filter(Boolean), sc = game[side] && game[side].score;
+      if (!rows.length || sc == null || sc === "" || !isFinite(Number(sc))) return;
+      var sum = rows.reduce(function (t, p) { return t + (Number(p.pts) || 0); }, 0);
+      worst = Math.max(worst, Math.abs(sum - Number(sc)));
+    });
+    if (worst === 0) state.boxAgreed[game.id] = 1;
+    return !!state.boxAgreed[game.id] && worst >= BOX_GAP;
+  }
+  function boxOffFor(gameId, key) { return gameId != null && !!state.boxOff[gameId] && !HOLD_SKIP.test(key); }
   /** End a card with a "no longer…" line once a second read still says so. True once it is ended. */
   function retract(key, text, gameId) {
+    if (boxOffFor(gameId, key)) return false;
     if (typeof endStory !== "function") { dropCard(key); return true; }
     if (HOLD_ON && !confirmed(state.pendEnd, key, "end", gameId)) return false;
     endStory(key, text);
@@ -3443,6 +3470,7 @@ function teamStake(t, g) {
   function fire(key, card) {
     if (state.done[key]) return;            // a card ended for good (a rotation card once he came back)
     if (brokenWords(card)) { state.badWords = (state.badWords || 0) + 1; state.badWord = { key: key, text: String(card && card.text).slice(0, 160) }; return; }
+    if (boxOffFor(card.gameId, key)) return;   // v69: this read's box score is from another moment than its score
     if (HOLD_ON && !HOLD_SKIP.test(key)) {
       var claim = cardLabel(card.icon);
       if (state.shown[key] !== claim && !confirmed(state.pending, key, claim, card.gameId)) return;

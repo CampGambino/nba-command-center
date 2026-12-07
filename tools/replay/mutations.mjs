@@ -36,6 +36,13 @@ export function games(G, n) {
   } else if (MODE === "strstats") { for (const g of G) for (const ha of ["away", "home"]) for (const p of (g.boxscore && g.boxscore[ha]) || []) for (const k of ["pts", "reb", "ast", "tpm", "stl", "blk", "min", "fgm", "fga", "ftm", "fta", "pf"]) p[k] = String(p[k]);
   } else if (MODE === "strscores") { for (const g of G) { g.away.score = String(g.away.score); g.home.score = String(g.home.score); g.period = String(g.period); }
   } else if (MODE === "strids") { for (const g of G) { for (const ha of ["away", "home"]) for (const p of (g.boxscore && g.boxscore[ha]) || []) p.id = Number(p.id); for (const pl of g.plays || []) { if (pl.playerId) pl.playerId = Number(pl.playerId); } }
+  } else if (MODE === "stalebox") {   // the box score of 4 steps ago under the present score and clock, two reads running (NBA Live's audit, 12/7)
+    for (const g of G) { const h = hist.get(g.id); if ((n % 9 === 3 || n % 9 === 4) && h.length > 5 && g.status === "live") g.boxscore = JSON.parse(h[h.length - 5]).boxscore; }
+  } else if (MODE === "georgebox") {   // NBA Live's 12/7 case: MIL @ UTA (401937097), the box score from when Keyonte George had 18 points, under the score and clock of 5:00 to 4:20 left
+    for (const g of G) { if (String(g.id) !== "401937097" || g.status !== "live" || Number(g.period) !== 4) continue;
+      const m = /^(\d+):(\d+)/.exec(String(g.clock || "")), left = m ? +m[1] * 60 + +m[2] : null; if (left == null || left > 300 || left < 260) continue;
+      const old = hist.get(g.id).map((x) => JSON.parse(x)).find((x) => (x.boxscore.home || []).concat(x.boxscore.away || []).some((p) => p && /Keyonte George/.test(p.name || p.displayName || "") && p.pts === 18));
+      if (old) g.boxscore = old.boxscore; }
   } else if (MODE === "dupes") {
     if (G.length) { G.push(JSON.parse(hist.get(G[0].id).at(-1))); G.push(null); G.push({}); G.push({ id: "x1" }); }
   } else if (MODE === "big") {

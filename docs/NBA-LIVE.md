@@ -70,6 +70,11 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
   line are sent once two reads of the game in a row say the same. A read is new when the game's status, period, clock,
   score or number of plays has changed; for a game standing still, 20 seconds on. Fouls, the rotation cards, pre-game
   cards and lead context don't wait. `?cchold=off` on NBA Live's address switches the wait off.
+- **A box score that doesn't add up to the score is not used** (v69): when a side's players' points are 5 or more away
+  from that side's `score`, the two are from different moments, and nothing built on the box is sent, changed, greyed or
+  taken down on that read. Only for a game whose box has added up exactly at least once. Fouls, rotation, pre-game and
+  lead-context cards carry on. `?cchold=off` switches this off too. For NBA Live's side: a read whose scoreboard part is
+  held back should hold back its box score as well; they come from the same answer.
 - **A card with "undefined", "NaN", "Infinity" or "null" in its words is not sent** (v68).
 - **No rotation card for a game with no play list** (v68), and a lead is not measured from a read in which a side has
   fewer points than it has already shown.

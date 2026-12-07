@@ -1162,6 +1162,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const fin2 = () => [...rf.cards.values()].some((c) => /Hold Man/.test(c.text) && /🎉/.test(c.icon)), still = [];
     rf.ctx.runAlertChecks(); await flush(); still.push(fin2()); clockF.now += 5000; rf.ctx.runAlertChecks(); await flush(); still.push(fin2()); clockF.now += 16000; rf.ctx.runAlertChecks(); await flush(); still.push(fin2());
     ok(still.join() === "false,false,true", "bridge v68: for a game that isn't moving (the final), the second read is a later cycle 20 seconds on", still.join());
+    // v69 (NBA Live's stress audit, 12/7): a box score from another moment than the score. Hold Man has 5 and New York 5.
+    // Two reads in a row then give a box with 15 for him under a score still at 5: the second-read rule alone would
+    // send the 🎉 card. The box doesn't add up to the score, so nothing is sent; when he really has 15 of 15, it is.
+    const one = (pts, score, clk) => ({ clock: clk, away: { tricode: "NYK", score, linescores: [] }, boxscore: { away: [pl("702", { name: "Hold Man", pts })], home: [] } });
+    const clockB = { now: 3e12 }, gB = live("gB", one(5, 5, "6:00")), rb = run({ games: [gB], hold: true, clock: clockB }); await flush();
+    const bMan = () => [...rb.cards.values()].filter((c) => /Hold Man/.test(c.text)).map((c) => c.icon).join("+") || "-", bSeen = [];
+    const bRead = async (pts, score, clk) => { clockB.now += 10000; Object.assign(gB, one(pts, score, clk)); rb.ctx.runAlertChecks(); await flush(); bSeen.push(bMan()); };
+    await bRead(5, 5, "6:00"); await bRead(5, 5, "5:50"); await bRead(15, 5, "5:40"); await bRead(15, 5, "5:30"); await bRead(15, 5, "5:20");
+    const apart = bSeen.slice(), skips = rb.ctx.CC_BRIDGE.state.boxSkips;
+    await bRead(15, 15, "5:10"); await bRead(15, 15, "5:00");
+    // a tracker whose box never adds up to the score (it never has, in this game) is left alone: the card comes on the second read
+    const clockN = { now: 4e12 }, gN = live("gN", one(15, 40, "6:00")), rn = run({ games: [gN], hold: true, clock: clockN }); await flush();
+    rn.ctx.runAlertChecks(); await flush(); clockN.now += 10000; Object.assign(gN, one(15, 40, "5:50")); rn.ctx.runAlertChecks(); await flush();
+    const never = [...rn.cards.values()].some((c) => /Hold Man/.test(c.text) && /🎉/.test(c.icon));
+    ok(!apart.some((x) => /🎉/.test(x)) && apart[1] === "🎯 1,000 POINTS" && apart[4] === "🎯 1,000 POINTS" && skips === 3 && /🎉/.test(bSeen[6]) && never,
+      "bridge v69: when a side's players' points are 5 or more away from its score, the box score is from another moment and nothing built on it is sent or changed (two such reads in a row make no 🎉 card; the card on screen stays as it was); the next read that adds up goes on as usual; a game whose box has never added up is left alone",
+      JSON.stringify({ bSeen, skips, never }));
     watch.teams.pop();
     // c. A failed download keeps the copy read before (an error page, then no network), and says what went wrong.
     let reload = null; const rk = run({ games: [live("gK")], extra: { setInterval: (f) => { reload = f; } } }); await flush();
