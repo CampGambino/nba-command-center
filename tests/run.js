@@ -3656,9 +3656,10 @@ await bridgeChecks(ok, root);
     // 0.274.2: NBA Live 2026.12.07.2 holds its 40-PT RADAR by a card's `chase` (stat "pts", the name, points + need = the
     // mark), so the field's shape is part of the page. Every chase in the bridge comes from chaseOf (or is handed on).
     { const made = bj.split("\n").filter((l) => /\bchase: /.test(l) && !/^\s*(\*|\/\/)/.test(l)), odd = made.filter((l) => !/chaseOf\(|todo\[0\]\.chase/.test(l));
-      ok(/`chase: \{ stat, need, name \}`/.test(nl) && /his points plus `need` equal to the mark/.test(nl) && made.length >= 8 && !odd.length
+      ok(/`chase: \{ stat, need, name \}`/.test(nl) && /The match is by key only/.test(nl) && /`cc-feat-p<number>-<player id>-<game id>`/.test(nl)
+        && Object.keys(JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).boards).filter((k) => /^p\d+$/.test(k)).join() === "p40" && made.length >= 8 && !odd.length
         && /return k && need > 0 \? \{ stat: k, need: need, name: String\(\(p && \(p\.name \|\| p\.displayName \|\| p\.shortName\)\) \|\| ""\) \} : undefined;/.test(bj) && /var CHASE_STAT = \{ pts: "pts",/.test(bj),
-        `NBA-LIVE.md (0.274.2) gives the shape of \`chase\` NBA Live matches on, and every chase the bridge sends (${made.length}) is built by chaseOf: { stat, need above 0, name from the box score }${odd.length ? "; not: " + odd.map((l) => l.trim().slice(0, 60)).join(" | ") : ""}`); }
+        `NBA-LIVE.md (0.274.2, 0.275.1) gives the shape of \`chase\` and says NBA Live's radar matches the 40-point card by key; p40 is the only plain p<number> board published; every chase the bridge sends (${made.length}) is built by chaseOf: { stat, need above 0, name from the box score }${odd.length ? "; not: " + odd.map((l) => l.trim().slice(0, 60)).join(" | ") : ""}`); }
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");

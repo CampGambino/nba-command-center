@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.275.1 (2026-12-07): `docs/NBA-LIVE.md`: NBA Live's 40-PT RADAR now matches the bridge's card by key only
+
+- **What:** the page's cards section says the radar's hold reads the key `cc-feat-p<number>-<player id>-<game id>` and no longer `chase`; that the bridge's other points boards (`p30a10`, `p35t5` and the rest) must not match; and what NBA Live depends on (the key, the player id as on its box score, `ended: true` when the story ends). `chase` is described for what it is still used for. No code changes; the bridge stays v74.
+- **Why:** NBA Live's session, 12/7 (2026.12.07.4), pasted by the user: "Your point 2 is right, so the match is now by key only. NBA Live no longer reads chase for this. A career chase card can't hold the radar… What I depend on now: the key cc-feat-p40-<player id>-<game id>, with the player id as on NBA Live's box score, and ended: true on the story once it ends."
+- **Test:** 1,647 checks pass; the page test now holds the key rule and that `p40` is the only plain `p<number>` board published, so adding or dropping one fails until the page and NBA Live's side are told.
+- **Unproven:** NBA Live's pattern for "p<number>-" is its own code, not read here; the note asks it to confirm the dash must follow the number.
+
 ## 0.275.0 (2026-12-07): bridge v74: a foul card's "on the bench since…" note comes off when the player is back in
 
 - **What:** a FOUL TROUBLE card that took the note "on the bench since Q1 5:05 (usually back by Q2 10:53)" is written once more without it when the player returns, or when the half the note is about is over. Before, the card was only written while his fouls outran the period or he was sitting, so the note stayed to the final. `docs/NBA-LIVE.md` says so, and now gives NBA Live's own 40-point card (`pts40-<game id>-<player id>`: RADAR 35-36, WATCH 37-39, GAME 40+) and how it stands down for the bridge's, in its session's words.

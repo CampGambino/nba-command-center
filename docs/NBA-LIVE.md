@@ -118,25 +118,25 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   changes, say so first.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
-- **`chase`, which NBA Live relies on** (v60; and since NBA Live 2026.12.07.2 for the user's call of 12/7, "the 40 pt
-  radar can stand down"). Every card counting down to a mark carries `chase: { stat, need, name }` when its stat is
-  one of `pts`, `reb`, `ast`, `3pm`, `stl`, `blk`: `need` is how many more he needs, a whole number above 0, and `name`
-  is the player's name as NBA Live's box score has it (`p.name`). The card loses the field once the mark is reached.
-  **The 40-point card (NBA Live 2026.12.07.3, its session's words 12/7).** NBA Live's own card is
-  `pts40-<game id>-<player id>`: RADAR at 35-36 points, WATCH at 37-39, GAME at 40 and up. While the bridge's
-  `cc-feat-p40-<player id>-<game id>` is in `ALERT_STORIES` and has not ended, and he has 35 to 39, NBA Live's card is
-  taken out of `ALERT_STORIES` and off the page (after the bridge's checks, before the browser paints), and put back
-  at NBA Live's next pass once the bridge's card has ended or gone. NBA Live's checks run first and the bridge's card
-  waits for a second read, so the radar can show alone for one read. The 40-PT GAME card at 40 and up is not held: it
-  shows beside the bridge's "CAREER FEAT" (the user has not decided that one). The bridge's card is "ON THE VERGE"
-  within 5 points of 40, for the players on the site's 40-point-games board (26 on 12/7).
-  **Other marks** (a 50-PT WATCH and up) are held the same way through `chase`: a `cc-` card for the same `gameId`
-  with `chase.stat` "pts", the same `name`, and his points plus `need` equal to the mark. `need` is measured from the
-  same box score the card is built on, so with `boxAt` it agrees with NBA Live's box, not with a scoreboard that has
-  run ahead. The bridge will say before the key above is renamed, or `chase` changes shape or comes off a points card.
-  One thing the `chase` match can't tell apart: a career chase carries `chase` too (points still needed for a career
-  mark), and his points plus that `need` are the same all game: what he needed at the tip. On a night that is exactly
-  50, the watch is held for a card that is about the career mark.
+- **`chase`** (v60). Every card counting down to a mark carries `chase: { stat, need, name }` when its stat is one of
+  `pts`, `reb`, `ast`, `3pm`, `stl`, `blk`: `need` is how many more he needs, a whole number above 0, and `name` is the
+  player's name as NBA Live's box score has it (`p.name`). The card loses the field once the mark is reached. NBA Live
+  uses it to keep a chase card on top while the player is on the floor and the need is small. `need` is measured from
+  the same box score the card is built on.
+- **The 40-point card, a key NBA Live relies on** (the user, 12/7: "the 40 pt radar can stand down"; NBA Live
+  2026.12.07.4, its session's words). NBA Live's own card is `pts40-<game id>-<player id>`: RADAR at 35-36 points,
+  WATCH at 37-39, GAME at 40 and up. While the bridge's `cc-feat-p40-<player id>-<game id>` is in `ALERT_STORIES` and
+  has not ended, and he has 35 to 39, NBA Live's card is taken out of `ALERT_STORIES` and off the page (after the
+  bridge's checks, before the browser paints), and put back at NBA Live's next pass once the bridge's card has ended
+  or gone. NBA Live's checks run first and the bridge's card waits for a second read, so the radar can show alone for
+  one read. The match is by key only (not by `chase`, which a career chase carries too): a key of the shape
+  `cc-feat-p<number>-<player id>-<game id>`, so a `p50` board, if the site ever has one, would hold the 50-PT WATCH
+  with no change on NBA Live's side. The bridge's other points boards have letters after the number (`p30a10`,
+  `p35t5`, `p30r10`, `p25r10a5`, `p30r10a5`, `p25t5b3`) and must not match. The 40-PT GAME card at 40 and up is not
+  held: it shows beside the bridge's "CAREER FEAT" (the user has not decided that one). The bridge's card is "ON THE
+  VERGE" within 5 points of 40, for the players on the site's 40-point-games board (26 on 12/7).
+  **What NBA Live depends on:** that key, with the player id as on NBA Live's box score, and `ended: true` on the story
+  once it ends. The bridge will say before the key is renamed or a plain `p<number>` board is added or removed.
 - **A foul card's bench note** (v74): "⚠️ FOUL TROUBLE … · on the bench since Q1 5:05 (usually back by Q2 10:53)" is
   added when a starter with 2+ fouls is 4:30 past his usual first-half return (the user's wait), and comes off when he
   is back in or the half is over.
