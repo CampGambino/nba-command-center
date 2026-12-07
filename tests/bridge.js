@@ -1179,6 +1179,26 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(!apart.some((x) => /🎉/.test(x)) && apart[1] === "🎯 1,000 POINTS" && apart[4] === "🎯 1,000 POINTS" && skips === 3 && /🎉/.test(bSeen[6]) && never,
       "bridge v69: when a side's players' points are 5 or more away from its score, the box score is from another moment and nothing built on it is sent or changed (two such reads in a row make no 🎉 card; the card on screen stays as it was); the next read that adds up goes on as usual; a game whose box has never added up is left alone",
       JSON.stringify({ bSeen, skips, never }));
+    // v70 (NBA Live's session, 12/7: "it's safe to call fireStory only when a card changes… any of yours that get trimmed
+    // come back on the next cycle"). A card goes to NBA Live when it is new or a field changed; one NBA Live has lost is
+    // sent again, unless it had ended there.
+    { let R = null; const calls = [], gC = live("gC");
+      R = run({ games: [gC], extra: { fireStory: (k, c) => { calls.push(k); R.cards.set(k, c); } } }); await flush();
+      const keyOf = (name) => [...R.cards.entries()].find(([, c]) => new RegExp(name).test(c.text))?.[0], n = (k) => calls.filter((x) => x === k).length;
+      R.ctx.runAlertChecks(); await flush();
+      const hk = keyOf("Hold Man"), sk = keyOf("Sub Set"), first = [n(hk), n(sk)];
+      R.ctx.runAlertChecks(); await flush(); R.ctx.runAlertChecks(); await flush();
+      const same = [n(hk), n(sk)];                                                      // nothing changed: no more calls
+      Object.assign(gC, { boxscore: { away: [pl("701", { name: "Sub Set", tpm: 3 }), pl("702", { name: "Hold Man", pts: 6 })], home: [] } }); R.ctx.runAlertChecks(); await flush();
+      const changed = [n(hk), n(sk)];                                                   // his card's numbers moved: one call for it, none for the other
+      R.cards.delete(sk); R.ctx.runAlertChecks(); await flush();
+      const lost = n(sk);                                                               // NBA Live no longer has a live card: sent again
+      R.cards.set(hk, { ...R.cards.get(hk), ended: true }); R.ctx.runAlertChecks(); await flush();
+      R.cards.delete(hk); R.ctx.runAlertChecks(); await flush(); R.ctx.runAlertChecks(); await flush();
+      const trimmed = [n(hk), R.cards.has(hk)];                                         // ended there, then trimmed: stays gone
+      ok(hk && sk && first.join() === "1,1" && same.join() === "1,1" && changed.join() === "2,1" && lost === 2 && trimmed[0] === 2 && trimmed[1] === false,
+        "bridge v70: a card is sent to NBA Live when it is new or a field of it has changed, not on every cycle; a card NBA Live no longer has is sent again; one that had ended there and was trimmed stays gone",
+        JSON.stringify({ hk, sk, first, same, changed, lost, trimmed })); }
     watch.teams.pop();
     // c. A failed download keeps the copy read before (an error page, then no network), and says what went wrong.
     let reload = null; const rk = run({ games: [live("gK")], extra: { setInterval: (f) => { reload = f; } } }); await flush();

@@ -267,12 +267,13 @@
  *     it shows a small "Command Center: not connected" note and stays idle.
  *
  * Options (URL): ?cc=<watch.json address under the Command Center site, or a relative .json path>   ?cc=off  (disable)
+ *                ?ccsend=all  (v70: send every standing card to NBA Live on every cycle, as before v70)
  *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction; v69: nor mind a
  *                              box score that doesn't add up to the score)
  */
 (function () {
   "use strict";
-  var VERSION = 69;
+  var VERSION = 70;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -333,7 +334,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -2798,7 +2799,7 @@ function teamStake(t, g) {
   function dropCard(key) {
     var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(key);
     if (ex && boxOffFor(ex.gameId, key)) return;          // v69: nothing built on the box comes down on a read whose box doesn't add up
-    delete state.shown[key]; delete state.pending[key];   // v68: a card taken down comes back as a new one
+    delete state.shown[key]; delete state.pending[key]; delete state.sent[key];   // v68, v70: a card taken down comes back as a new one
     if (ex) { if (ex.el) ex.el.remove(); ALERT_STORIES.delete(key); delete state.keys[key]; }
   }
   function onCourtNow(game) { try { return typeof computeOnCourt === "function" ? computeOnCourt(game) : null; } catch (e) { return null; } }
@@ -2986,6 +2987,7 @@ function teamStake(t, g) {
           var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(k);
           if (!ex || ex.ended || typeof endStory !== "function") return;
           state.done[k] = 1;
+          delete state.sent[k];   // v70
           endStory(k, (p.name || ("#" + p.id)) + " (" + team + ") is back in, " + clockAt(now) + " · " + String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, ""));
         });
       });
@@ -3046,7 +3048,7 @@ function teamStake(t, g) {
           var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(c[0]);
           if (!ex || ex.ended || typeof endStory !== "function") return;
           var out = subOut(p.id, c[1]);
-          if (out) { state.done[c[0]] = 1; endStory(c[0], (p.name || ("#" + p.id)) + " (" + team + ") came out at " + (out.qtr || "") + " " + (out.clock || "") + " · he had played all of " + c[2] + " until then"); }
+          if (out) { state.done[c[0]] = 1; delete state.sent[c[0]]; endStory(c[0], (p.name || ("#" + p.id)) + " (" + team + ") came out at " + (out.qtr || "") + " " + (out.clock || "") + " · he had played all of " + c[2] + " until then"); }
         });
       });
       if (!hasSubs) return;                                   // no substitutions in the feed: nothing can be said
@@ -3418,7 +3420,7 @@ function teamStake(t, g) {
   //  3. A retraction ("no longer a 40-point game") waits the same way: a stale read from minutes earlier had greyed
   //     Luka Dončić's 40-point card at 37.
   // ?cchold=off switches 2 and 3 off.
-  var HOLD_ON = param("cchold") !== "off", HOLD_MS = 20000;
+  var HOLD_ON = param("cchold") !== "off", HOLD_MS = 20000, SEND_CHANGES = param("ccsend") !== "all";
   var HOLD_SKIP = /^cc-(pre|foulwatch|ft|fo|in|ret|ironh|lead|count)-/;
   var BAD_WORDS = /\bundefined\b|\bNaN\b|\bInfinity\b|\bnull\b/;
   function brokenWords(card) {
@@ -3463,6 +3465,7 @@ function teamStake(t, g) {
     if (boxOffFor(gameId, key)) return false;
     if (typeof endStory !== "function") { dropCard(key); return true; }
     if (HOLD_ON && !confirmed(state.pendEnd, key, "end", gameId)) return false;
+    delete state.sent[key];   // v70: a card the bridge ends is sent afresh if it comes back
     endStory(key, text);
     return true;
   }
@@ -3488,6 +3491,22 @@ function teamStake(t, g) {
       var held = ex && card.t == null && card.wt == null && label(ex.icon) === label(card.icon);
       card = Object.assign({}, card, held ? { t: ex.t, wt: ex.wt } : {}); delete card.hold;
     }
+    // v70 (NBA Live's session, 12/7, asked whether it needs every standing card again each cycle: "not needed. Nothing in
+    // NBA Live expires a card that isn't sent again… it's safe to call fireStory only when a card changes. Count a change
+    // in any field you send, chase, backHtml and ended included… NBA Live trims the oldest ended cards once there are 120
+    // on screen, and right now any of yours that get trimmed come back on the next cycle"). A card goes to NBA Live when
+    // it is new or any field of it has changed (5,156 calls for 93 cards on an 11-game night before this). A card NBA
+    // Live no longer has is sent again, unless it had ended there: that one was trimmed and stays gone. A card the
+    // bridge itself ends or takes down is forgotten here, so it can come back. Without ALERT_STORIES the bridge can't
+    // tell what NBA Live still has, and sends as before. ?ccsend=all switches this off.
+    if (SEND_CHANGES && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function") {
+      var sig = null, was = state.sent[key];
+      try { sig = JSON.stringify(card); } catch (e) { sig = null; }
+      if (was && ex && ex.ended) was.ended = true;
+      if (sig && was && was.sig === sig && (ex || was.ended)) { if (ex) state.keys[key] = 1; return; }
+      if (sig) state.sent[key] = { sig: sig, ended: false }; else delete state.sent[key];
+    }
+    state.sends++;
     fireStory(key, card); state.keys[key] = 1; state.fired = Object.keys(state.keys).length;
   }
 

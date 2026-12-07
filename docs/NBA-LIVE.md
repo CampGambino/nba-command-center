@@ -59,8 +59,11 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
 | Where | Fields |
 |---|---|
 | `away`, `home` (a team) | `tricode`, `score`, `linescores` (points by period), `biggestLead` (used when present; without it the bridge measures a lead from the scores it has read) |
-| `boxscore.away`, `boxscore.home` (a list of players) | `id`, `name`, `displayName`, `shortName`, `starter`, `min`, `qtrPts` (his points by period), and the stats `pts`, `reb`, `oreb`, `dreb`, `ast`, `stl`, `blk`, `tpm`, `tpa`, `fgm`, `fga`, `ftm`, `fta`, `pf`, `to` or `tov` |
+| `boxscore.away`, `boxscore.home` (a list of players) | `id`, `name`, `starter`, `min`, `qtrPts` (his points by period), and the stats `pts`, `reb`, `oreb`, `dreb`, `ast`, `stl`, `blk`, `tpm`, `tpa`, `fgm`, `fga`, `ftm`, `fta`, `pf`, `to` or `tov` |
 | `plays` (a list) | `badge` (`sub` for a substitution), `qtr`, `clock`, `playerId`, `playerOutId` (on a substitution), `text` or `desc`, `wallClock` |
+
+`displayName` and `shortName` are not asked of NBA Live: the bridge reads them only as backups when a player has no `name`
+(`p.name || p.displayName || p.shortName`), and NBA Live always sets `name`.
 
 **What the bridge does not trust (v67, v68).** NBA Live's own check comes first; these are the bridge's:
 
@@ -85,6 +88,12 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
 ### The cards it sends
 
 - Every key the bridge uses starts with `cc-`.
+- **A card is sent when it is new or one of its fields has changed** (v70), not on every cycle. Any field counts,
+  `chase`, `backHtml` and `ended` included. A card NBA Live no longer has is sent again, unless it had ended there: an
+  ended card NBA Live has trimmed stays gone. A card the bridge itself ends or takes down can come back as a new one.
+  `?ccsend=all` on NBA Live's address goes back to sending every standing card each cycle. This rests on NBA Live not
+  expiring a card that isn't sent again, and on a story in `ALERT_STORIES` carrying `ended` once it has ended; if either
+  changes, say so first.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `hold`, `t` and `wt` (where in the game it happened).
 - Its status note is the element with id `cc-bridge-note`.

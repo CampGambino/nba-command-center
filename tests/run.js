@@ -3662,7 +3662,7 @@ await bridgeChecks(ok, root);
     let res = null;
     try {
       const i = br.indexOf("  var HOLD_ON = param("), src = br.slice(i, br.indexOf("\n  }\n", br.indexOf("  function fire(key, card) {")) + 5);
-      const sent = [], ended = [], dropped = [], state = { done: {}, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: { g: 1 }, stamp: { g: "a" }, cycle: 1, boxOff: {}, boxAgreed: {} };
+      const sent = [], ended = [], dropped = [], state = { done: {}, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: { g: 1 }, stamp: { g: "a" }, cycle: 1, boxOff: {}, boxAgreed: {}, sent: {}, sends: 0 };
       const f = new Function("state", "ALERT_STORIES", "fireStory", "param", "endStory", "dropCard", "Date", `${src}; return { fire, retract, confirmed, brokenWords, HOLD_SKIP };`)(state, new Map(), (k, c) => sent.push(k), () => null, (k, t) => ended.push(k), (k) => dropped.push(k), { now: () => 1000 });
       const next = (stamp) => { state.reads.g++; state.stamp.g = stamp; };
       f.fire("cc-fg-1-blk-broke", { icon: "🏛️ TEAM RECORD", text: "X — 40 blocks: breaks the Grizzlies record", gameId: "g" });   // asked once
@@ -3674,13 +3674,15 @@ await bridgeChecks(ok, root);
       f.fire("cc-fg-2-pts-broke", { icon: "🏛️ TEAM RECORD", text: "MEM — Infinity offensive rebounds: an NBA record", gameId: "g" }); f.fire("cc-ft-2-g", { icon: "⚠️ FOUL TROUBLE", text: "Flagg — undefined in 3 straight games" });
       f.fire("cc-ft-3-g", { icon: "⚠️ FOUL TROUBLE", text: "ok", sub: "was null, 2/19/74" }); f.fire("cc-ft-4-g", { icon: "⚠️ FOUL TROUBLE", text: "Null Guy nullifies an annulled NaNcy", sub: "infinity pool" }); const words = sent.length;
       const r1 = f.retract("k", "no longer a 40-point game", "g"), r1b = f.retract("k", "no longer a 40-point game", "g"); next("e"); next("f");
+      state.sent.k = { sig: "x", ended: false };
       const r2 = f.retract("k", "no longer a 40-point game", "g"); next("g"); const r3 = f.retract("k", "no longer a 40-point game", "g");
-      res = { one, gap, two, same, foul, words, bad: state.badWords, r: [r1, r1b, r2, r3], ended: ended.length, skip: ["cc-pre-x", "cc-ft-1", "cc-fo-1", "cc-in-1", "cc-ret-1", "cc-ironh-1", "cc-lead-1", "cc-count-1", "cc-foulwatch-1"].every((k) => f.HOLD_SKIP.test(k)) && !["cc-rec-1", "cc-list-1", "cc-odd-1", "cc-feat-1", "cc-run-1", "cc-1-g-watch", "cc-flowhigh-1"].some((k) => f.HOLD_SKIP.test(k)) };
+      const forgot = !("k" in state.sent);   // v70: a card the bridge ends is forgotten, so it is sent afresh if it comes back
+      res = { one, gap, two, same, foul, words, forgot, sends: state.sends, bad: state.badWords, r: [r1, r1b, r2, r3], ended: ended.length, skip: ["cc-pre-x", "cc-ft-1", "cc-fo-1", "cc-in-1", "cc-ret-1", "cc-ironh-1", "cc-lead-1", "cc-count-1", "cc-foulwatch-1"].every((k) => f.HOLD_SKIP.test(k)) && !["cc-rec-1", "cc-list-1", "cc-odd-1", "cc-feat-1", "cc-run-1", "cc-1-g-watch", "cc-flowhigh-1"].some((k) => f.HOLD_SKIP.test(k)) };
     } catch (e) { res = { threw: String(e.message).slice(0, 120) }; }
-    ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip,
+    ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip && res.forgot && res.sends === 4 && /var SEND_CHANGES = |SEND_CHANGES = param\("ccsend"\) !== "all"/.test(br),
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
-    ok(/var VERSION = 69;/.test(br) && /\{"version": 69\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 70;/.test(br) && /\{"version": 70\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -6042,7 +6044,7 @@ await bridgeChecks(ok, root);
     // v68: fire() sits under its rules for broken words and the second read; they come along, with the wait switched off (?cchold=off)
     const i = br.indexOf("  var HOLD_ON = param("), src = br.slice(i, br.indexOf("\n  }\n", br.indexOf("  function fire(key, card) {")) + 5);
     const sent = [];
-    const fire = new Function("state", "ALERT_STORIES", "fireStory", "param", `${src}; return fire;`)({ done: { gone: 1 }, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: {}, stamp: {}, boxOff: {}, boxAgreed: {} },
+    const fire = new Function("state", "ALERT_STORIES", "fireStory", "param", `${src}; return fire;`)({ done: { gone: 1 }, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: {}, stamp: {}, boxOff: {}, boxAgreed: {}, sent: {}, sends: 0 },
       new Map([["k", { icon: "🎯 11 FROM 5,000", t: 400, wt: 9000 }], ["b", { icon: "🔄 STILL ON THE BENCH", t: 900, wt: 77 }]]), (k, c) => sent.push([k, c]), () => "off");
     fire("k", { icon: "🎯 9 FROM 5,000", text: "a" }); fire("b", { hold: true, icon: "🔄 STILL ON THE BENCH", text: "later" }); fire("b", { hold: true, icon: "🔄 NOT OUT FOR THE 3RD" });
     fire("b", { hold: true, icon: "🔄 STILL ON THE BENCH", t: 7 }); fire("new", { hold: true, icon: "x" }); fire("gone", { icon: "x" });
