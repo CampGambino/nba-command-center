@@ -1199,6 +1199,20 @@ export async function bridgeChecks(ok, root, deps = {}) {
       ok(hk && sk && first.join() === "1,1" && same.join() === "1,1" && changed.join() === "2,1" && lost === 2 && trimmed[0] === 2 && trimmed[1] === false,
         "bridge v70: a card is sent to NBA Live when it is new or a field of it has changed, not on every cycle; a card NBA Live no longer has is sent again; one that had ended there and was trimmed stays gone",
         JSON.stringify({ hk, sk, first, same, changed, lost, trimmed })); }
+    // v71 (NBA Live's session, 12/7): NBA Live ends a card and trims it in one pass, before the bridge's checks run, so the
+    // bridge never finds it in the store with ended: true. Its endStory sends the card through the bridge's fireStory
+    // wrapper with ended: true: that is where the bridge learns of it. Before v71 the card was sent again every cycle.
+    { let R = null, trim = null; const sends = [], gE = live("gE");
+      R = run({ games: [gE], extra: { fireStory: (k, c) => { if (!(c && c.ended)) sends.push(k); R.cards.set(k, c); },
+        runAlertChecks: () => { if (trim && R.cards.has(trim)) { R.ctx.fireStory(trim, { ...R.cards.get(trim), ended: true }); R.cards.delete(trim); } } } }); await flush();
+      R.ctx.runAlertChecks(); await flush();
+      const hk = [...R.cards.entries()].find(([, c]) => /Hold Man/.test(c.text))?.[0], before = sends.filter((x) => x === hk).length;
+      trim = hk;
+      for (let i = 0; i < 4; i++) { R.ctx.runAlertChecks(); await flush(); }
+      const after = sends.filter((x) => x === hk).length;
+      ok(hk && before === 1 && after === 1 && !R.cards.has(hk),
+        "bridge v71: a card NBA Live ends and trims in the same pass, before the bridge's checks, is not sent again (the bridge learns it ended when NBA Live's endStory passes it through with ended: true)",
+        JSON.stringify({ hk, before, after, up: R.cards.has(hk) })); }
     watch.teams.pop();
     // c. A failed download keeps the copy read before (an error page, then no network), and says what went wrong.
     let reload = null; const rk = run({ games: [live("gK")], extra: { setInterval: (f) => { reload = f; } } }); await flush();

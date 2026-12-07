@@ -273,7 +273,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 70;
+  var VERSION = 71;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3595,6 +3595,11 @@ function teamStake(t, g) {
     fireStory = function (key, card) {
       // v36: remember what NBA Live's own cards say about runs ("21 straight double-doubles"), so ours don't repeat them
       try { if (card && String(key).indexOf("cc-") !== 0 && /\bstraight\b|\bconsecutive\b|\bin a row\b/i.test(String(card.text || ""))) (state.ownRuns = state.ownRuns || {})[key] = { gameId: card.gameId, text: String(card.text) }; } catch (e) {}
+      // v71 (NBA Live's session, 12/7, on v70: "NBA Live's runAlertChecks ends a final game's cards and then trims in the
+      // same pass, before your checks run. A card of yours that NBA Live ends and trims in one pass is never seen by you
+      // with ended: true, so you send it again… cc-sq-4566434-4 was sent 5 times in 36 seconds"). NBA Live's endStory
+      // sends the card through here with ended: true; that is where the bridge learns one of its cards has ended.
+      try { if (card && card.ended === true && String(key).indexOf("cc-") === 0 && state.sent[key]) state.sent[key].ended = true; } catch (e) { /* never in NBA Live's way */ }
       var out = card;
       try { out = decorate(key, card) || card; } catch (e) { out = card; state.decorateError = String(e && e.message || e); }
       return fire0.call(this, key, out);

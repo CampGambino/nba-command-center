@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.271.0 (2026-12-07): bridge v71: a card NBA Live ends and trims in one pass is not sent again
+
+- **What:** the bridge's `fireStory` wrapper notes when one of its own cards passes through with `ended: true`, which is how NBA Live's `endStory` sends it. A card NBA Live ends and trims in the same pass, before the bridge's checks run, is then known to have ended and stays gone. `docs/NBA-LIVE.md` lists this as a third thing the bridge rests on.
+- **Why:** NBA Live's session, 12/7, on v70, pasted by the user: "A card of yours that NBA Live ends and trims in one pass is never seen by you with ended: true, so you send it again. NBA Live ends and trims it again, and it loops. In the test, cc-sq-4566434-4 was sent 5 times in 36 seconds. Suggested fix on your side: … When a cc- key passes through with ended: true, mark it ended in state.sent right there."
+- **Test:** 1,637 checks pass, one new, which fails on v70 (the card is sent on every cycle there). NBA Live's side on v70: the same 30 cards as v69 over 680 card readings, 0 page errors, and 28 trimmed ended cards stayed gone over 12 cycles; this hole was the one exception.
+- **Unproven:** v71 has not run inside NBA Live; the test stands in for NBA Live's end-then-trim pass.
+
 ## 0.270.1 (2026-12-07): the cause of the Keyonte George card, the right way round (`docs/NBA-LIVE.md` and a bridge comment)
 
 - **What:** `docs/NBA-LIVE.md` and the comment on bridge v69's box check now say what happened: NBA Live took a scoreboard read and rejected that update's summary answer, so the box score stayed old under a newer clock. The page no longer asks NBA Live to hold the box whenever it holds the scoreboard, and carries NBA Live's measurement of the ordinary gap. No behavior changes; the bridge stays v70.

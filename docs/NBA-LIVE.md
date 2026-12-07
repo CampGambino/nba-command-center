@@ -95,7 +95,9 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
   `chase`, `backHtml` and `ended` included. A card NBA Live no longer has is sent again, unless it had ended there: an
   ended card NBA Live has trimmed stays gone. A card the bridge itself ends or takes down can come back as a new one.
   `?ccsend=all` on NBA Live's address goes back to sending every standing card each cycle. This rests on NBA Live not
-  expiring a card that isn't sent again, and on a story in `ALERT_STORIES` carrying `ended` once it has ended; if either
+  expiring a card that isn't sent again, on a story in `ALERT_STORIES` carrying `ended` once it has ended, and (v71) on
+  NBA Live's `endStory` sending the card through `fireStory` with `ended: true`: the bridge's wrapper notes it there, so a
+  card NBA Live ends and trims in one pass, before the bridge's checks run, is not sent again. If any of the three
   changes, say so first.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `hold`, `t` and `wt` (where in the game it happened).
