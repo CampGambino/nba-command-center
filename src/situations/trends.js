@@ -154,6 +154,10 @@ export const BOX_RUNS = {
 };
 
 const FLOOR = { pts: 4, reb: 2.5, ast: 2, fg3m: 1.2, stl: 1, blk: 1, min: 5 };
+// Every new season high is listed, however little it beats the old one by (the buzz check missed six nights of them,
+// 11/28 to 12/6: Bridges 22 over 19, Davis 16 rebounds over 15), once the number is worth a line: 10 points, 5 rebounds
+// or assists, 3 threes, steals or blocks. Minutes aren't a stat line. Beating the old mark by FLOOR still counts at any size.
+export const SEASON_HIGH_MIN = { pts: 10, reb: 5, ast: 5, fg3m: 3, stl: 3, blk: 3 };
 const LABEL = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks", min: "minutes" };
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, a.length - 1)); };
@@ -245,12 +249,13 @@ export function anomalies(pg, names = {}, { dates = null, minOther = 5, threshol
         const prior = games.slice(0, i).map((o) => o[k]);
         const high = prior.length ? Math.max(...prior) : null;
         const regular = k === "pts" ? m >= 15 : k === "min" ? m >= 20 : false;
-        const seasonHigh = high != null && g[k] > high && g[k] - high >= FLOOR[k];
+        const anyHigh = high != null && g[k] > high && SEASON_HIGH_MIN[k] != null && g[k] >= SEASON_HIGH_MIN[k];
+        const seasonHigh = (high != null && g[k] > high && g[k] - high >= FLOOR[k]) || anyHigh;
         const c = careers?.[id];
         const cPrev = c?.known?.has(k) ? Math.max(c.hi?.[k] ?? 0, high ?? 0) : null;
         const careerHigh = cPrev != null && (high != null || c.hi?.[k] != null) && g[k] > cPrev && g[k] > 0;
         const tiesCareer = !careerHigh && cPrev != null && cPrev > 0 && g[k] === cPrev && (high == null || g[k] > high);
-        if (z >= threshold || (z <= -threshold && regular) || ((seasonHigh || careerHigh) && z >= 1.5)) {
+        if (z >= threshold || (z <= -threshold && regular) || ((seasonHigh || careerHigh) && z >= 1.5) || (anyHigh && z >= 0)) {
           notes.push({ stat: k, value: g[k], avg: Math.round(m * 10) / 10, z: Math.round(z * 100) / 100, seasonHigh: seasonHigh || careerHigh, prevHigh: high, low: z < 0,
             ...(careerHigh ? { careerHigh: true, prevCareer: cPrev } : tiesCareer && z > 0 ? { tiesCareer: true } : {}) });
           best = Math.max(best, Math.abs(z));

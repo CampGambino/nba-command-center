@@ -1170,6 +1170,12 @@ if (HAVE_SAMPLES) { // needs the notes PDFs (samples/): skipped where they are n
     ok(an.length === 1 && an[0].d === "2026-11-08" && an[0].notes.some((n) => n.stat === "pts" && n.seasonHigh && n.prevHigh === 35), "outliers: 50 points against his other games (season high, previous 35) is listed for the latest date", JSON.stringify(an.map((x) => x.text)));
     const quiet = anomalies(pg, {}, { dates: ["2026-11-03"] });
     ok(!quiet.some((x) => x.notes.some((n) => n.stat === "pts" && !n.low)), "outliers: an ordinary 16-point game isn't listed as a scoring outlier", JSON.stringify(quiet.map((x) => x.text)));
+    // Every new season high (the buzz check, 11/28 to 12/6): 24 over 22 is listed though under the 4-point margin; a 7-point "high" isn't.
+    const hiRows = (seq, reb = 4) => seq.map((p, i) => ({ id: `h${i}`, d: `2026-11-1${i}`, h: "AAA", a: "BBB", hs: 110, as: 100, pl: { Q: ln(30, p, reb) } }));
+    const near = anomalies(playerGames(hiRows([20, 22, 19, 21, 18, 24])), { Q: "Player Q" });
+    ok(near.length === 1 && near[0].notes.some((n) => n.stat === "pts" && n.seasonHigh && n.prevHigh === 22) && /season high \(previous 22\)/.test(near[0].text), "outliers: a season high 2 points over the old one is listed", JSON.stringify(near.map((x) => x.text)));
+    const tiny = anomalies(playerGames(hiRows([4, 5, 3, 6, 2, 7])), { Q: "Player Q" });
+    ok(!tiny.some((x) => x.notes.some((n) => n.stat === "pts" && n.seasonHigh)), "outliers: a 7-point season high is under the 10-point minimum", JSON.stringify(tiny.map((x) => x.text)));
     const ts = teamStreaks(rows);
     ok(ts.AAA.streak.type === "W" && ts.AAA.streak.n === 8 && ts.AAA.home.n === 8 && ts.AAA.road === null && ts.BBB.streak.type === "L", "team streaks: wins, home wins, no road games yet, losses", JSON.stringify(ts.AAA));
     ok(ts.AAA.scored110 === 8 && ts.AAA.under110 === 0 && ts.AAA.held110 === 8 && ts.AAA.held100 === 0 && ts.BBB.under110 > 0 && ts.BBB.allowed120 === 0, "team streaks: 110+ scored, opponents held under 110 but not under 100 (100 isn't under), the losers' own scoring held under 110", JSON.stringify([ts.AAA, ts.BBB]));

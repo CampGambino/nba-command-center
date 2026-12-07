@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.269.0 (2026-12-07): Streaks & outliers lists every new season high
+
+- **What:** a new season high in points, rebounds, assists, threes, steals or blocks is listed in Streaks & outliers (`trends.json` `anomalies`) whatever it beats the old mark by, once the number is 10+ points, 5+ rebounds or assists, or 3+ threes, steals or blocks, and the night is at or above his average (`SEASON_HIGH_MIN` in `src/situations/trends.js`). A high that clears the old one by the `FLOOR` margin counts at any size, as before. Minutes are left out.
+- **Why:** the buzz check missed six nights of season highs under the margin (4 points, 2.5 rebounds…): Dieng 11/28, Bridges and Bailey 11/30, LeBron 12/4, and 12/6 Davis's 16 rebounds (old 15) and Brooks's 32 (old 29). The user, 12/7: "Both" (the fix and a backlog of the misses, `claude/buzz-misses-backlog.md` in the project).
+- **Test:** two new checks: 24 points over a 22 is listed as a season high; a 7-point "high" is not. Every check passes. This season's box scores re-run for 11/28 to 12/6: all six misses are now listed, and the list grows by 1 to 9 players a night (12/6: 15 → 17; 12/2: 48 → 57).
+- **Unproven:** whether the longer list crowds the page early in a season, when most players set highs; the minimums (10, 5, 3) are Claude's.
+
 ## 0.268.0 (2026-12-07): bridge v69: a box score that doesn't add up to the score is not used
 
 - **What:** when a side's players' points are 5 or more away from that side's score, the box score and the score are from different moments, and nothing built on the box is sent, changed, greyed or taken down on that read. Only for a game whose box has added up exactly at least once. Fouls, rotation, pre-game and lead-context cards carry on. `?cchold=off` switches it off with the second-read wait. `docs/NBA-LIVE.md` says so, and that a held scoreboard read should hold its box score too.
