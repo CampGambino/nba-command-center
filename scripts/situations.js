@@ -1154,7 +1154,7 @@ try {
         const scoring = scoringBySeason({ deep: await loadDeep(), history: fs.existsSync(rhf) ? JSON.parse(fs.readFileSync(rhf, "utf8")) : null, rows: rows.filter((g) => g.d < today), printed });
         const sl2 = scoringLines(scoring, [...tonightTeams], { season: seasonTag });
         prep.lines.push(...sl2);
-        fs.writeFileSync(path.join(root, "docs", "data", "teamscoring.json"), JSON.stringify({ generatedAt: out.generatedAt, through, teams: Object.fromEntries(Object.entries(scoring).map(([t, v]) => [t, { from: v.from, whole: v.whole, seasons: v.seasons.map((x) => [x.season, x.g, Math.round(x.ppg * 10) / 10, Math.round(x.opp * 10) / 10]) }])) }));
+        // 0.273.0: the table is no longer published as docs/data/teamscoring.json; nothing read it (the lines above carry it).
         console.log(`team scoring by season: ${sl2.length} line(s) for tonight's teams`);
       } catch (e) { prep.errors.push(`team scoring: ${e.message}`); }
     } catch (e) { prep.errors.push(`standings: ${e.message}`); }
@@ -1591,10 +1591,10 @@ try {
     } catch (e) { console.error(`edges not written: ${e.message}`); }
     // 0.251.0 (the user, 12/5): shots within 5 feet, threes and corner threes, team and player against the defenses that
     // allow the most or the fewest, said only when this season's games against those defenses bear it out
-    // (src/situations/shotmatch.js, from docs/data/shotzones.json). Within 5 feet is the paint's matchup (the rest of the
+    // (src/situations/shotmatch.js, from history/shotzones.json). Within 5 feet is the paint's matchup (the rest of the
     // paint barely carries over), so a points-in-the-paint edge for the same team or player gives way to it.
     try {
-      const zf = path.join(root, "docs", "data", "shotzones.json");
+      const zf = path.join(root, "history", "shotzones.json");   // 0.273.0: kept between builds in history/, not published (no page read it)
       if (fs.existsSync(zf)) {
         const { shotMatchups } = await import("../src/situations/shotmatch.js");
         const SM = shotMatchups({ zones: JSON.parse(fs.readFileSync(zf, "utf8")), games: tonight.map((g) => ({ away: g.away, home: g.home })) });

@@ -32,6 +32,10 @@ const RE_VALUE_FIRST = /(?:^|\s{2,})(\d[\d,.]{0,6})\s{2,}(\p{Lu}[\p{L}’'.\- ]*
 const HEADER_NOISE = /^(player|total|no\.?|rank|name|games?|#|rank\s+player.*|rank\s+name.*)$/i;
 // Body text that sometimes sits above a list: sentence breaks, dates, bullets, records.
 const NOT_A_TITLE = /[a-z0-9]\)?\.\s|\)\.|•|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\(\.\d{3}\)|^\s*(T-)?\d{1,2}t?[.,]\s/;
+// 0.273.0: the last line of a paragraph or of a bulleted list is short enough to pass for a title. A line that starts with
+// a dash bullet ("- Michael Jordan (1988) – 151 rebounds, 59 steals") or with a small letter ("turnovers…", "rebounds, and
+// ninth in offensive rebounds.") carries on from the text above it: body copy, never a title.
+const BODY_TAIL = /^\s*[-–—▪■*]\s+\S|^[^\p{L}\d#]*\p{Ll}/u;
 
 function rowsOnLine(line) {
   const found = [];
@@ -146,13 +150,20 @@ function titleAbove(page, t) {
   for (let k = t.firstLine - 1; k >= 0 && k >= t.firstLine - 6; k--) {
     const line = page.lines[k];
     const cells = line.cells.filter((c) => c.cx > t.x - 15 && c.cx < t.xEnd + 10);
+    // 0.273.0: nothing printed above body copy belongs to the title under it. Body copy is a line of the paragraph over
+    // the list, whether it sits in this column or only runs across it from a neighbouring one (the Hawks' notes, 12/1:
+    // the two-line paragraph over "All-Time Hawks Blocks Leaders" was centred left of the list, so the search went past
+    // it and took a bullet from the section above, "- Michael Jordan (1988) – 151 rebounds, 59 steals", into the title;
+    // the title's first stat word made a blocks list a rebounds list).
+    // A short cell with a date or a record in it (a box of season highs set beside the title) is still only skipped.
+    if (parts.length && line.cells.some((c) => (c.x1 > t.x + 5 && c.x0 < t.xEnd - 5 && c.text.trim().length > 60) || (c.cx > t.x - 15 && c.cx < t.xEnd + 10 && BODY_TAIL.test(c.text.trim())))) break;
     if (!cells.length) continue;
     // A data row of a list printed above this one (a bare rank, a value, a
     // "5 Moses Moody .378%" row) means the title search has gone too far.
     if (cells.some((c) => /\.{4,}\s?[\d,.]+$/.test(c.text) || /^[\d,.%\s\-t]+$/i.test(c.text) || (/^\s*(T-|t-)?\d{1,2}t?[.,]?\s+\p{Lu}/u.test(c.text) && /\d\s*\)?\s*$/.test(c.text)))) break;
     // Titles are short; a long cell or sentence-like text is body copy that
     // happens to sit above the list.
-    const words = cells.map((c) => c.text).filter((s) => !HEADER_NOISE.test(s.trim()) && s.length <= 60 && !NOT_A_TITLE.test(s.replace(/\([^)]*\)/g, "")));
+    const words = cells.map((c) => c.text).filter((s) => !HEADER_NOISE.test(s.trim()) && s.length <= 60 && !NOT_A_TITLE.test(s.replace(/\([^)]*\)/g, "")) && !BODY_TAIL.test(s.trim()));
     if (!words.length) continue;
     parts.unshift(words.join(" "));
     if (parts.length >= 3) break;

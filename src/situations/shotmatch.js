@@ -4,7 +4,7 @@
  * even within 5 feet", after "See what you can find in terms of these types of matchups and how they have fared this
  * season to note if they are just small sample size or worth flagging").
  *
- * From docs/data/shotzones.json (src/gameflow/stats.js zones; the Game Flow files): shots made within 5 feet, threes and
+ * From history/shotzones.json (src/gameflow/stats.js zones; the Game Flow files): shots made within 5 feet, threes and
  * corner threes, by team (for and against) and by player, game by game. What the season says (Claude's check, 327 games,
  * each game set against the offense's other games and the defense's other games):
  *   within 5 feet   the defense carries over (slope 0.76): a top-8 offense makes +2.1 against the 8 that allow the most,

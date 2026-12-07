@@ -111,8 +111,9 @@ try {
     }
   } catch (e) { console.error("seeded lists:", e.message); }
   const { l2m, zones, ...rest } = S;
-  // 0.251.0: shots by zone, game by game, in their own file (NBA Live loads flowstats.json and has no use for them)
-  if (zones) fs.writeFileSync(path.join(root, "docs", "data", "shotzones.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...zones }));
+  // 0.251.0: shots by zone, game by game, in their own file (NBA Live loads flowstats.json and has no use for them).
+  // 0.273.0: in history/, which the build commits and the site does not publish: the next build's situations.js reads it.
+  if (zones) fs.writeFileSync(path.join(root, "history", "shotzones.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...zones }));
   fs.writeFileSync(path.join(root, "docs", "data", "l2m-players.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: entries.reduce((d, e) => (e.row?.d > d ? e.row.d : d), ""), games: l2m.games, players: l2m.players, teams: l2m.teams }));
   fs.writeFileSync(path.join(root, "docs", "data", "flowstats.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...rest, l2m: { games: l2m.games, teams: l2m.teams, top: l2m.players.slice(0, 15) } }));
   // Game Flow's Scoring highs and Assist leaderboard read this one file instead of every game's (0.60).

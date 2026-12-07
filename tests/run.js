@@ -4389,6 +4389,65 @@ await bridgeChecks(ok, root);
     ok(importance({ stat: "fgm", kind: "round", target: 5000, scope: "career" }).score === importance({ stat: "ftm", kind: "round", target: 5000, scope: "career" }).score && importance({ stat: "fgm", kind: "round", target: 5000, scope: "career" }).reasons.some((w) => /weighted 0\.45/.test(w)), "importance: field goals and free throws are back at 0.45 (a comment had swallowed them)");
   }
 
+  // 0.273.0: a list's title is the short text over it. Body copy ends it: a paragraph that runs across the list's column,
+  // a bullet, the last words of a sentence. The Hawks' notes of 12/1 put "- Michael Jordan (1988) – 151 rebounds, 59
+  // steals" from the section above into the title of "All-Time Hawks Blocks Leaders", and the first stat word in a title
+  // wins, so Okongwu's blocks (422, passing Kevin Willis) were followed as rebounds. The page below is that section as
+  // the user's screenshot shows it (12/7); the Kings' title and the sentence over it are from their 11/10 notes, where
+  // the list was read as offensive rebounds (its rows here are stand-ins).
+  {
+    const { readLeaderboards } = await import("../src/notes/formats/leaderboards.js");
+    const M = (...cells) => { let text = ""; const charX = [], out = [];
+      cells.forEach(([x, str], k) => { if (k) { text += "   "; charX.push(x - 12, x - 8, x - 4); } text += str; for (let i = 0; i < str.length; i++) charX.push(x + i * 4); out.push({ x0: x, x1: x + str.length * 4, cx: x + str.length * 2, text: str }); });
+      return { text, charX, cells: out }; };
+    const hawks = { page: 12, width: 612, lines: [
+      M([54, "Dyson Daniels is one of two players with 150+ rebounds and 55+ steals through 20 games:"]),
+      M([330, "- Michael Jordan (1988) – 151 rebounds, 59 steals"]),
+      M([54, "SHOT-BLOCKING OKONGWU"]),
+      M([54, "Seventh-year center ONYEKA OKONGWU owns the SECOND-MOST blocks out of the 2020 NBA Draft class and is tied for the 10th-most rejections by a Hawk in franchise"]),
+      M([54, "history … See the 2020 NBA Draft class blocks rankings and the Hawks all-time shot-blocking rankings below:"]),
+      M([117, "2020 NBA Draft Blocks Leaders"], [382, "All-Time Hawks Blocks Leaders"]),
+      M([61, "Rank"], [134, "Player"], [243, "BLK"], [333, "Rank"], [408, "Player"], [509, "BLK"]),
+      M([67, "1"], [124, "Isaiah Stewart"], [243, "445"], [333, "t-10"], [402, "Kevin Willis"], [509, "425"]),
+      M([67, "2"], [115, "ONYEKA OKONGWU"], [243, "425"], [333, "t-10"], [388, "ONYEKA OKONGWU"], [509, "425"]),
+      M([67, "3"], [120, "Jaden McDaniels"], [243, "399"], [337, "12"], [401, "John Collins"], [509, "377"]),
+      M([67, "4"], [119, "Anthony Edwards"], [243, "285"], [337, "13"], [397, "Cliff Livingston"], [509, "371"]),
+      M([67, "5"], [119, "Precious Achiuwa"], [243, "272"], [337, "14"], [401, "Paul Milsap"], [509, "348"]),
+    ] };
+    const hw = readLeaderboards({ pages: [hawks] }), fr = hw.find((l) => l.rows.some((r) => r.player === "Kevin Willis")), dr = hw.find((l) => l.rows.some((r) => r.player === "Isaiah Stewart"));
+    ok(fr?.stat === "blk" && fr.title === "All-Time Hawks Blocks Leaders BLK" && fr.scope === "franchise" && fr.rows.find((r) => /OKONGWU/.test(r.player))?.total === 425,
+      "a list's title: a bullet from the section above is not part of it (the Hawks' all-time blocks list is blocks, not rebounds)", JSON.stringify(fr && { t: fr.title, s: fr.stat }));
+    ok(dr?.stat === "blk" && dr.title === "2020 NBA Draft Blocks Leaders BLK", "a list's title: nothing above the paragraph over a list is part of it (the section's heading stays out)", JSON.stringify(dr && { t: dr.title, s: dr.stat }));
+    const kings = { page: 8, width: 612, lines: [
+      M([40, "Domantas Sabonis ranks 11th on the Kings all-time list in total rebounds, 13th in defensive"]),
+      M([40, "rebounds, and ninth in offensive rebounds."]),
+      M([40, "KINGS ALL-TIME REBOUNDING LIST (10-15)"]),
+      M([40, "10."], [60, "Player A"], [200, "4,061"]), M([40, "11."], [60, "Player B"], [200, "3,998"]), M([40, "12."], [60, "Player C"], [200, "3,992"]), M([40, "13."], [60, "Player D"], [200, "3,301"]),
+    ] };
+    const kg = readLeaderboards({ pages: [kings] })[0];
+    ok(kg?.stat === "reb" && kg.title === "KINGS ALL-TIME REBOUNDING LIST (10-15)", "a list's title: the last words of the sentence over it are not part of it (a rebounding list is rebounds, not offensive rebounds)", JSON.stringify(kg && { t: kg.title, s: kg.stat }));
+    // a title that wraps over two lines, and one with a box of dated season highs beside it, are still read whole
+    const wrap = { page: 17, width: 612, lines: [
+      M([359, "MOST 30+ POINT GAMES,"]), M([94, "SPLASH, PASS AND SWAT"], [333, "PLAYERS AGED 20 OR YOUNGER"]),
+      M([54, "Sarr finished the 2025-26 season with career totals of 291"], [337, "WIZARDS FRANCHISE HISTORY"]),
+      M([54, "assists, 196 blocks on 155 three pointers made. Sarr joins Victor"]),
+      M([323, "RK."], [357, "NAME"], [450, "30+ PT GMS"], [535, "YEARS"]),
+      M([323, "T-1"], [357, "ALEX SARR"], [478, "3"], [524, "2024-26"]), M([323, "T-1"], [357, "BUB CARRINGTON"], [478, "3"], [524, "2024-26"]), M([323, "T-3"], [357, "WILL RILEY"], [478, "2"], [525, "2025-26"]),
+    ] };
+    const wz = readLeaderboards({ pages: [wrap] })[0];
+    ok(wz && /PLAYERS AGED 20 OR YOUNGER WIZARDS FRANCHISE HISTORY/.test(wz.title) && wz.scope === "franchise", "a list's title: a paragraph in the next column, beside the title, does not cut a wrapped title short", JSON.stringify(wz && { t: wz.title, s: wz.scope }));
+  }
+
+  // 0.273.0: three files no page, bridge or Worker read are no longer published; the one the build needs is kept in
+  // history/, where the writer and the reader must agree.
+  {
+    const src = (f) => fs.readFileSync(path.join(root, f), "utf8");
+    const all = ["scripts/tonight.js", "scripts/situations.js", "scripts/flow.js"].map(src).join("\n");
+    ok(!/"docs", "data", "(calibration|teamscoring|shotzones)\.json"/.test(all) && /path\.join\(root, "history", "shotzones\.json"\)/.test(src("scripts/flow.js")) && /path\.join\(root, "history", "shotzones\.json"\)/.test(src("scripts/situations.js"))
+      && !["calibration", "teamscoring", "shotzones"].some((n) => fs.existsSync(path.join(root, "docs", "data", `${n}.json`))),
+      "published files: calibration, teamscoring and shotzones are not written to docs/data; shot zones are written and read at history/shotzones.json");
+  }
+
   // A coach's record against every team.
   {
     const { readCoachRecord, coachLine } = await import("../src/notes/formats/coach-record.js");
