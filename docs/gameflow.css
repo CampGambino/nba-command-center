@@ -7,19 +7,28 @@
   }
   /* A light look to match the rest of the Command Center (0.59): the same palette the other pages switch to.
      Pale team colours are darkened in script (lowerForLight); the posters were always white. */
+  /* 0.266.0: these light rules apply everywhere except the embed (html.embed), which keeps the page's original dark look. */
   @media all{
     :root{ --bg:#f5f6f8; --panel:#fff; --panel2:#f0f2f5; --line:#e1e4ea;
       --text:#161a22; --dim:#5b6474; --dimmer:#8a93a3; --accent:#3b6fd8; }
-    .lane{background:#e9ecf1 !important}
-    .stint.hot,.cell:hover,.amx .acell:hover{outline-color:#161a22 !important}
-    .foul:not(.warn):not(.dq){background:rgba(22,26,34,.55) !important}
-    .pf.warn{border-color:#e3c77a !important;background:#fff6dc !important;color:#7a5a10 !important}
-    .pf.dq{border-color:#efb3ab !important;background:#fdecea !important;color:#9b2b22 !important}
-    table.per tr:nth-child(even) td{background:rgba(0,0,0,.025) !important}
-    #tip{background:#fff !important;box-shadow:0 10px 30px rgba(0,0,0,.18) !important}
-    .amx .acell{background:#eef1f5 !important}
-    .status.err{border-color:#efb3ab !important;background:#fdecea !important;color:#9b2b22 !important}   /* 0.147.0 */
+    html:not(.embed) .lane{background:#e9ecf1 !important}
+    html:not(.embed) .stint.hot, html:not(.embed) .cell:hover, html:not(.embed) .amx .acell:hover{outline-color:#161a22 !important}
+    html:not(.embed) .foul:not(.warn):not(.dq){background:rgba(22,26,34,.55) !important}
+    html:not(.embed) .pf.warn{border-color:#e3c77a !important;background:#fff6dc !important;color:#7a5a10 !important}
+    html:not(.embed) .pf.dq{border-color:#efb3ab !important;background:#fdecea !important;color:#9b2b22 !important}
+    html:not(.embed) table.per tr:nth-child(even) td{background:rgba(0,0,0,.025) !important}
+    html:not(.embed) #tip{background:#fff !important;box-shadow:0 10px 30px rgba(0,0,0,.18) !important}
+    html:not(.embed) .amx .acell{background:#eef1f5 !important}
+    html:not(.embed) .status.err{border-color:#efb3ab !important;background:#fdecea !important;color:#9b2b22 !important}   /* 0.147.0 */
   }
+  /* 0.266.0: embed mode (gameflow.html?embed=1), shown inside NBA Live's Game Flow tab: the single game only, on NBA Live's
+     dark panel (#0a0c10). The site's shared sheet sets the light palette on html:root; this is more specific and wins. */
+  html.embed:root{ color-scheme:dark; --bg:#0a0c10; --panel:#12161d; --panel2:#1a202a; --line:#2a3140;
+    --text:#e8ecf2; --dim:#8d97a8; --dimmer:#5d6675; --muted:#8d97a8; --faint:#8d97a8; --accent:#7aa2f7; }
+  html.embed header.top, html.embed nav.ccnav, html.embed #tabs, html.embed #footnote,
+  html.embed #season, html.embed #team, html.embed #game, html.embed #prev, html.embed #next{display:none !important}
+  html.embed .wrap{max-width:none;padding:8px 10px 10px}
+  html.embed, html.embed body{background:#0a0c10}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
     font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;

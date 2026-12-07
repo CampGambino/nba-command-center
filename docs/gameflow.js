@@ -130,7 +130,11 @@ function liftForDark(hex){
 }
 /* Light look (0.60): the page follows the system setting, and on a white panel the problem is the reverse:
    pale brand colours (gold, white) vanish. Those are darkened toward black until they clear the same bar. */
-const LIGHT_UI = true;   // 0.147.0: the site is light only (the user, 11/24: "I prefer light mode")
+/* Links in (0.60): the Watch List opens a game with ?game=<ESPN id> and the three-point matchups with ?view=range.
+   0.266.0: ?embed=1 is the page inside NBA Live's Game Flow tab (see "Embed mode" near the end): one game, dark, no site menu. */
+const URLP = (()=>{ try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(); } })();
+export const EMBED = URLP.get("embed")==="1";
+const LIGHT_UI = !EMBED;   // 0.147.0: the site is light only (the user, 11/24: "I prefer light mode"); 0.266.0: the embed is dark, as NBA Live is
 const LIGHT_BG=[255,255,255], MIN_LIGHT_CONTRAST=2.2;
 function lowerForLight(hex){
   const c=hexRgb(hex);
@@ -801,9 +805,13 @@ const seasonName = y => { const n=parseInt(y,10);
 /* null means "whatever is current", which is the only value that can use the exact league
    feed: its schedule file is the current season and its game ids are its own. */
 let WANT_SEASON = null;
-/* Links in (0.60): the Watch List opens a game with ?game=<ESPN id> and the three-point matchups with ?view=range. */
-const URLP = (()=>{ try{ return new URLSearchParams(location.search); }catch(e){ return new URLSearchParams(); } })();
 let WANT_GAME = URLP.get("game");
+/* 0.266.0, embed only: ?date=YYYY-MM-DD names the game's day, so a game from an earlier season opens too: the season is read
+   off the date (October on belongs to the season that ends the next year, as thisYear has it) and that season's list is
+   loaded. Without embed=1 the date is not read: NBA Live's ask was that the page stay exactly as it is there. */
+export const seasonOfDate = d => { const m=/^(\d{4})-(\d{2})-\d{2}$/.exec(String(d||"")); if(!m) return null;
+  const y=+m[1], mo=+m[2]; return mo>=10 ? y+1 : y; };
+if(EMBED){ const sy=seasonOfDate(URLP.get("date")); if(sy && sy!==thisYear() && sy>=SEASON_FLOOR && sy<=thisYear()) WANT_SEASON=sy; }
 /** The season as ESPN numbers it ("2026"), for comparisons. */
 export const seasonYear = () => String((SCHED && SCHED.season) || thisYear());
 /** The season as a reader writes it ("2025-26"), for anything on screen. */
@@ -1038,16 +1046,20 @@ function fillGameList(){
     const k=filtered.findIndex(g=>String(g.gameId)===String(WANT_GAME));
     WANT_GAME=null;
     if(k>=0){ load(k); return; }
+    /* 0.266.0: inside NBA Live the frame is about one game; another game in its place would be a wrong answer */
+    if(EMBED){ curIdx=-1; $("#out").innerHTML=""; setStatus(`That game isn't in the ${seasonLabel()} list of games that have started.`, false); return; }
   }
   load(filtered.length-1);
 }
 
-async function load(i){
+async function load(i, quiet){
   curIdx=i;
   const g=filtered[i]; if(!g) return;
   $("#game").value=String(i);
   $("#prev").disabled = i<=0; $("#next").disabled = i>=filtered.length-1;
-  setStatus(`<span class="spin"></span>Loading ${g.away} @ ${g.home}…`);
+  /* quiet (0.266.0): a live game re-read inside NBA Live keeps its drawing until the new one is ready, and on a failed
+     read too, so the panel doesn't blink or jump every half minute */
+  if(!quiet) setStatus(`<span class="spin"></span>Loading ${g.away} @ ${g.home}…`);
   try{
     let pbp, box;
     if(ACTIVE==="espn"){
@@ -1080,6 +1092,7 @@ async function load(i){
     render(window.__G, g);
     hideStatus();
   }catch(e){
+    if(quiet && window.__G) return;
     $("#out").innerHTML="";
     setStatus(`<b>Couldn't load that game.</b><br>${String(e.message||e)}`
       + (S.NO_PBP? `<br><br>Every ${seasonLabel()} game asked for so far has come back the `+
@@ -1296,10 +1309,67 @@ $("#runmode").addEventListener("change",()=>{ if(curIdx>=0) load(curIdx); });
 $("#shade").addEventListener("change",()=>{ if(window.__G) render(window.__G, filtered[curIdx]); });
 addEventListener("keydown",e=>{
   if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT") return;
-  if(viewMode()!=="game") return;
+  if(viewMode()!=="game" || EMBED) return;   // inside NBA Live the game is NBA Live's to choose
   if(e.key==="ArrowLeft"&&curIdx>0) load(curIdx-1);
   if(e.key==="ArrowRight"&&curIdx<filtered.length-1) load(curIdx+1);
 });
 
-{ const v=URLP.get("view"); if(v && [...$("#view").options].some(o=>o.value===v)) $("#view").value=v; }
-boot();
+{ const v=URLP.get("view"); if(!EMBED && v && [...$("#view").options].some(o=>o.value===v)) $("#view").value=v; }
+
+/* ---------- Embed mode (0.266.0): the page inside NBA Live's Game Flow tab ----------
+   The spec is NBA Live's (its session of 12/6/26); the names and fields below are fixed by it and NBA Live's side is built
+   against them. Only with ?embed=1, and only with the window that holds this page (window.parent):
+     out  { type: "gf-ready" }                      once the page can take messages (the season's list is in)
+     out  { type: "gf-height", height }             whenever the page's height changes, so the frame has no scrollbar
+     in   { type: "gf-select", gameId, date }       switch to that game without a reload
+     in   { type: "gf-refresh", gameId }            the live game has new plays: read it again and redraw (at most once
+                                                    in EMB.every ms; NBA Live may ask every 10 seconds)
+   Incoming messages count only from window.parent; the origin isn't checked, because NBA Live is opened as a file on the
+   PC and its origin reads "null", and the target of every post is "*" for the same reason. Nothing private is in them.
+   The page stays frameable: no script or header here stops it being shown inside another page. */
+const EMB = { ready:false, height:0, last:0, every:30000, booting:false, raf:0 };
+const embPost = msg => { try{ if(EMBED && window.parent && window.parent!==window) window.parent.postMessage(msg, "*"); }catch(e){} };
+function embHeight(){
+  const w=document.querySelector(".wrap");
+  const h=Math.ceil(w ? w.getBoundingClientRect().bottom + (window.scrollY||0) : document.body.scrollHeight);
+  if(h>0 && h!==EMB.height){ EMB.height=h; embPost({ type:"gf-height", height:h }); }
+}
+const embHeightSoon = () => { if(EMB.raf) return; EMB.raf=requestAnimationFrame(()=>{ EMB.raf=0; embHeight(); }); };
+async function embBoot(){
+  EMB.booting=true;
+  clearCaches(); $("#out").innerHTML=""; curIdx=-1; filtered=[];
+  setStatus(`<span class="spin"></span>Loading the schedule…`);
+  try{ await boot(); } finally { EMB.booting=false; }
+}
+/* gf-select: the game if it is on the list; another season's list when the date says so; and one fresh read of this
+   season's list when it isn't there (a game that has started since the page was opened). */
+export async function embSelect(gameId, date){
+  if(gameId==null || gameId==="") return;
+  const id=String(gameId), sy=seasonOfDate(date), cur=Number(seasonYear());
+  if(EMB.booting){ WANT_GAME=id; return; }
+  if(sy && sy!==cur && sy>=SEASON_FLOOR && sy<=thisYear()){ WANT_GAME=id; WANT_SEASON = sy===thisYear() ? null : sy; return embBoot(); }
+  const k=filtered.findIndex(g=>String(g.gameId)===id);
+  if(k>=0){ if(k!==curIdx || !window.__G) return load(k); return; }
+  WANT_GAME=id; return embBoot();
+}
+export function embRefresh(gameId, now=Date.now()){
+  const g=filtered[curIdx];
+  if(!g || EMB.booting || (gameId!=null && String(g.gameId)!==String(gameId))) return false;
+  if(now-EMB.last<EMB.every) return false;
+  EMB.last=now; load(curIdx, true); return true;
+}
+if(EMBED){
+  $("#view").value="game";
+  addEventListener("message", e=>{
+    if(e.source!==window.parent || window.parent===window) return;
+    const m=e.data; if(!m || typeof m!=="object") return;
+    if(m.type==="gf-select") embSelect(m.gameId, m.date);
+    else if(m.type==="gf-refresh") embRefresh(m.gameId);
+  });
+  try{ new ResizeObserver(embHeightSoon).observe(document.querySelector(".wrap")); }catch(e){}
+  addEventListener("resize", embHeightSoon);
+  addEventListener("load", embHeightSoon);
+}
+window.__embed = { EMBED, EMB, embSelect, embRefresh, embHeight, seasonOfDate };
+EMB.booting=true;
+boot().finally(()=>{ EMB.booting=false; if(EMBED){ EMB.ready=true; embPost({ type:"gf-ready" }); embHeightSoon(); } });

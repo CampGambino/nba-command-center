@@ -2,6 +2,8 @@
 // of every page listed under one of them (the mockup's "where every section lives"; nothing is removed), and a search
 // box that opens the Index with the words typed. Each page keeps its old tab row as a fallback; it is hidden once this runs.
 (() => {
+// 0.266.0: a page shown inside NBA Live (?embed=1) is the one view asked for: no site menu, no search.
+if (/[?&]embed=1(?:&|$)/.test(location.search)) return;
 const MENUS = [
   // 0.202.0 (the user, 11/30: "we have Player and Team headers, but we also have sub tabs that mix both player and team. is
   // there a way to provide intuitive navigation and group similar categories"): each entry sits under who it is about. Tonight:

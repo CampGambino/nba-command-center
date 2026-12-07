@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.266.0 (2026-12-06): Game Flow has an embed mode for NBA Live (`gameflow.html?embed=1`)
+
+- **What:** with `embed=1` in the link, Game Flow shows one game only: no site header, menu, search, section tabs or season, team and game pickers; the game view's runs list, "shade by +/-" and refresh button stay. Dark on NBA Live's panel color (#0a0c10). `date=YYYY-MM-DD` picks the season's list, so an earlier season's game opens. With the window that holds it, the page posts `{ type: "gf-ready" }` and `{ type: "gf-height", height }` and takes `{ type: "gf-select", gameId, date }` (switch games, no reload) and `{ type: "gf-refresh", gameId }` (re-read and redraw, at most once in 30 seconds). Without `embed=1` nothing changes, and the date is not read.
+- **Why:** NBA Live's session, 12/6: "Please add an "embed" mode to gameflow.html, used only when the link has `embed=1`. Without `embed=1`, the page stays exactly as it is now." NBA Live opens it in a frame under its score-flow chart; its own built-in copy is gone as of NBA Live 2026.12.06.1.
+- **Test:** 1,615 checks pass, three new (the message names and fields, what is hidden and kept, the date). In a browser, inside a frame of a stand-in parent page: BOS @ DET of 12/5/26 drew with no menu or pickers on #0a0c10; `gf-ready` and `gf-height` arrived and sizing the frame to the height left no scrollbar; `gf-select` switched to ORL @ CLE of 12/6 and to SA @ OKC of 12/25/2025 in the same page; a message not from the parent was ignored; of four refresh asks, the two inside 30 seconds or for another game did nothing. The plain page kept its menu, pickers and light colors. `tools/check-pages.py` now opens the embed in a frame on every publish; `tools/check-gameflow-embed.py` is the longer run by hand.
+- **Unproven:** it has not been seen inside NBA Live itself; the stand-in parent was a page from a local server, not a file on the PC, so the "null" origin case rests on the code not checking origin. A live game's refresh was exercised on finals only. A `gf-select` sent before `gf-ready` for another season's game is not honored (the page is still loading its first list).
+
 ## 0.265.0 (2026-12-06): the bridge skips an update whose score the game can't have (v67); the lineup test's schedule is off
 
 - **What:** bridge v67: an update of a game in which a score is missing, one side has 0 past the opening minutes, or a side's score is 7 or more below one already seen is not read at all; the next good update is read as usual. The "lineup sources" test no longer runs nightly (by hand only).

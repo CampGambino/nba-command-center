@@ -44,6 +44,36 @@ async def check(browser, url, width):
     return problems, info
 
 
+async def check_embed(browser):
+    """0.266.0: Game Flow inside another page (?embed=1), as NBA Live's Game Flow tab holds it. The parent here has no origin,
+    like NBA Live opened as a file. Checked: no site menu or pickers, dark, and the two messages a parent waits for. The
+    browser here may not reach ESPN, so the game itself isn't judged (tools/check-gameflow-embed.py does that, by hand)."""
+    pg = await browser.new_page(viewport={"width": 1000, "height": 700})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append("JS: " + str(e)))
+    await pg.set_content('<body style="margin:0"><script>window.msgs=[];addEventListener("message",function(e){window.msgs.push(e.data&&e.data.type+(e.data.height?":"+e.data.height:""))})</script>'
+                         '<iframe id="f" style="width:900px;height:300px;border:0" src="http://localhost:8794/gameflow.html?game=401909452&date=2026-12-05&embed=1&from=nba-live"></iframe></body>')
+    msgs = []
+    for _ in range(40):
+        msgs = await pg.evaluate("window.msgs")
+        if "gf-ready" in msgs and any(str(m).startswith("gf-height:") for m in msgs): break
+        await pg.wait_for_timeout(500)
+    fr = next((f for f in pg.frames if "gameflow.html" in f.url), None)
+    info = await fr.evaluate("""() => { const vis = (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; };
+      return { bar: document.querySelectorAll('.cc-bar').length, shown: ['header.top', 'nav.ccnav', '#tabs', '#season', '#team', '#game', '#prev', '#next', '#footnote'].filter(vis),
+               kept: ['#runmode', '#shade', '#reload'].filter(vis).length, bg: getComputedStyle(document.body).backgroundColor }; }""") if fr else None
+    await pg.close()
+    problems = errs[:3]
+    if not fr or not info: return ["the embed did not load in a frame"]
+    if "gf-ready" not in msgs: problems.append("no gf-ready message reached the parent")
+    if not any(str(m).startswith("gf-height:") for m in msgs): problems.append("no gf-height message reached the parent")
+    if info["bar"]: problems.append("the site menu is in the embed")
+    if info["shown"]: problems.append("still shown in the embed: " + ", ".join(info["shown"]))
+    if info["kept"] != 3: problems.append("the game view's own options (runs, shade, refresh) are not all shown")
+    if info["bg"] != "rgb(10, 12, 16)": problems.append("the embed's background is " + info["bg"])
+    return problems
+
+
 async def main():
     server = subprocess.Popen([sys.executable, "-m", "http.server", "8794", "--directory", DOCS], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -56,6 +86,9 @@ async def main():
                     problems, info = await check(browser, url, width)
                     bad += 1 if problems else 0
                     print(f"{'BAD' if problems else 'OK '} {width:>4} {url:28} rows={info['rows']:<4} {'; '.join(problems)}")
+            problems = await check_embed(browser)
+            bad += 1 if problems else 0
+            print(f"{'BAD' if problems else 'OK '}      gameflow.html?embed=1 inside a frame   {'; '.join(problems)}")
             await browser.close()
     finally:
         server.terminate()

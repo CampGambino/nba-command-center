@@ -3592,6 +3592,27 @@ await bridgeChecks(ok, root);
     ok(/const neutralHome = new Set\(\(sb\.ok \? sb\.data\.games : \[\]\)\.filter\(\(g\) => g\.date === today && g\.neutral\)\.map\(\(g\) => g\.homeTri\)\);/.test(sjN) && /\.\.\.\(neutralHome\.has\(g\.homeTri\) \? \{ neutral: true \} : \{\}\)/.test(sjN) && /home: g\.neutral \? null : g\.home === t/.test(sjN),
       "tonight (0.264.0): a neutral-site game is marked on the slate from the scoreboard, so a home or road record or split is not said to apply there");
   }
+  {
+    // 0.266.0: Game Flow's embed mode, to NBA Live's spec of 12/6: the names and fields are a contract with NBA Live's side.
+    const gj = fs.readFileSync(path.join(root, "docs", "gameflow.js"), "utf8"), gh = fs.readFileSync(path.join(root, "docs", "gameflow.html"), "utf8"), gc = fs.readFileSync(path.join(root, "docs", "gameflow.css"), "utf8"), nj = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
+    const emb = gj.slice(gj.indexOf("/* ---------- Embed mode (0.266.0)"));
+    ok(/export const EMBED = URLP\.get\("embed"\)==="1";/.test(gj) && /const LIGHT_UI = !EMBED;/.test(gj)
+      && /embPost\(\{ type:"gf-ready" \}\)/.test(emb) && /embPost\(\{ type:"gf-height", height:h \}\)/.test(emb) && /window\.parent\.postMessage\(msg, "\*"\)/.test(emb)
+      && /if\(e\.source!==window\.parent \|\| window\.parent===window\) return;/.test(emb) && /m\.type==="gf-select"\) embSelect\(m\.gameId, m\.date\)/.test(emb) && /m\.type==="gf-refresh"\) embRefresh\(m\.gameId\)/.test(emb)
+      && !/e\.origin|event\.origin/.test(emb) && /every:30000/.test(emb) && /if\(now-EMB\.last<EMB\.every\) return false;/.test(emb) && /load\(curIdx, true\)/.test(emb)
+      && /if\(EMBED\)\{\n  \$\("#view"\)\.value="game";\n  addEventListener\("message"/.test(emb) && !/location\.reload|location\.href *=|location\.assign/.test(emb),
+      "Game Flow embed (0.266.0): gf-ready and gf-height go to the parent with target \"*\"; gf-select and gf-refresh are taken only from window.parent, with no origin check, and only in embed mode; a refresh is read at most once in 30 seconds and keeps the drawing; a game is switched without reloading the page");
+    ok(/<script>if \(\/\[\?&\]embed=1\(\?:&\|\$\)\/\.test\(location\.search\)\) document\.documentElement\.classList\.add\("embed"\);<\/script>/.test(gh) && gh.indexOf('classList.add("embed")') < gh.indexOf("gameflow.css")
+      && /html\.embed header\.top, html\.embed nav\.ccnav, html\.embed #tabs, html\.embed #footnote,\n  html\.embed #season, html\.embed #team, html\.embed #game, html\.embed #prev, html\.embed #next\{display:none !important\}/.test(gc)
+      && /html\.embed:root\{ color-scheme:dark; --bg:#0a0c10;/.test(gc) && !/html\.embed[^{]*#(?:runmode|shade|reload)/.test(gc) && /\n    :root\{ --bg:#f5f6f8;/.test(gc)
+      && /if \(\/\[\?&\]embed=1\(\?:&\|\$\)\/\.test\(location\.search\)\) return;/.test(nj)
+      && ![gj, gh, nj].some((t) => /top\.location|self *!== *top|window\.top *!==|frame-ancestors|X-Frame-Options/i.test(t)),
+      "Game Flow embed (0.266.0): the class is set before the styles load; the site header, menu, section tabs, season, team and game pickers and the footnote are hidden and the game view's own options are not; dark on #0a0c10; the site menu script stands down; nothing stops the page being framed; without embed=1 the page's own palette rule is as it was");
+    ok(/export const seasonOfDate = d => \{ const m=\/\^\(\\d\{4\}\)-\(\\d\{2\}\)-\\d\{2\}\$\/\.exec\(String\(d\|\|""\)\); if\(!m\) return null;\n  const y=\+m\[1\], mo=\+m\[2\]; return mo>=10 \? y\+1 : y; \};/.test(gj)
+      && /\nif\(EMBED\)\{ const sy=seasonOfDate\(URLP\.get\("date"\)\); if\(sy && sy!==thisYear\(\) && sy>=SEASON_FLOOR && sy<=thisYear\(\)\) WANT_SEASON=sy; \}/.test(gj)
+      && /if\(EMBED\)\{ curIdx=-1; \$\("#out"\)\.innerHTML=""; setStatus\(`That game isn't in the/.test(gj),
+      "Game Flow embed (0.266.0): date=YYYY-MM-DD picks the season's list to look in, in an embed only (October on is the season that ends the next year), so a game from an earlier season opens; in an embed a game that isn't on the list is said, not replaced by the latest game");
+  }
   // 0.262.0: the scorer's weights are set by hand; nothing is fitted to the user's picks (the user, 12/6: "2 is fine", after
   // "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
   const tool = await import("../tools/notes-scorer-weights.js"), { auc, WEIGHTS } = tool;

@@ -5,6 +5,9 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NBA Command Center · Game Flow</title>
+<!-- 0.266.0: embed mode (?embed=1), for NBA Live's Game Flow tab: one game, no site menu, dark. The class is set before
+     the styles load so the page never shows its full layout first. -->
+<script>if (/[?&]embed=1(?:&|$)/.test(location.search)) document.documentElement.classList.add("embed");</script>
 <link rel="stylesheet" href="gameflow.css">
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
