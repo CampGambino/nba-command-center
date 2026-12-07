@@ -29,7 +29,7 @@ Personal use. Runs for $0 on free tiers (GitHub Actions and Pages, Cloudflare Wo
 
 **Discord alerts (Cloudflare Worker `ncc-articles`, `cloudflare/`).** Every 5 minutes: new articles (ESPN, The Athletic, Front Office Sports, NBA.com's power rankings and ladders on their publishing days) to #articles. Every minute: lineups (#lineups), the storyline digests and health alerts (#alerts). Deployed by `deploy-articles.yml` after its own checks. Admin pages need the review key, which is not in the repo.
 
-**NBA Live** stays on the PC only and is never published. It loads `docs/bridge/cc-bridge.js` from the site to add the Command Center's cards to its League Alerts. What it and the Worker read from the published files is written down in [`docs/DATA.md`](docs/DATA.md) and checked on every test run.
+**NBA Live** stays on the PC only and is never published. It loads `docs/bridge/cc-bridge.js` from the site to add the Command Center's cards to its League Alerts. What it and the Worker read from the published files is written down in [`docs/DATA.md`](docs/DATA.md) and checked on every test run. Everything NBA Live takes from the site, the bridge's needs and the Game Flow embed's messages included, is on one page for whoever works on NBA Live: [`docs/NBA-LIVE.md`](docs/NBA-LIVE.md).
 
 ## Data sources
 

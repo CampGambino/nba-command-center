@@ -3613,6 +3613,31 @@ await bridgeChecks(ok, root);
       && /if\(EMBED\)\{ curIdx=-1; \$\("#out"\)\.innerHTML=""; setStatus\(`That game isn't in the/.test(gj),
       "Game Flow embed (0.266.0): date=YYYY-MM-DD picks the season's list to look in, in an embed only (October on is the season that ends the next year), so a game from an earlier season opens; in an embed a game that isn't on the list is said, not replaced by the latest game");
   }
+  {
+    // 0.266.1: docs/NBA-LIVE.md is what NBA Live's side is built from. It must list what the bridge and the embed really do.
+    const bj = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), nl = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8"), dm = fs.readFileSync(path.join(root, "docs", "DATA.md"), "utf8");
+    const fetched = [...new Set(["data/watch.json", "bridge/version.json",
+      ...[...bj.matchAll(/url\.replace\(\/watch\\\.json\(\\\?\.\*\)\?\$\/, "([a-z]+\.json)"\)/g)].map((m) => `data/${m[1]}`).filter((f) => f !== "data/version.json"),   // a copy beside NBA Live keeps version.json next to its watch.json
+      ...[...bj.matchAll(/\+ "(ref\/[a-z-]+\.json)"/g)].map((m) => m[1])])];
+    const missing = fetched.filter((f) => !nl.includes("`" + f + "`") || !dm.includes("`" + f + "`"));
+    ok(fetched.length === 15 && !missing.length,
+      `NBA-LIVE.md and DATA.md (0.266.1) both name every file the bridge downloads (${fetched.length} of 15 found in the bridge${missing.length ? "; missing: " + missing.join(", ") : ""})`);
+    const tested = [...new Set([...bj.matchAll(/typeof ([A-Za-z_$][A-Za-z0-9_$]*) *[!=]==? *"(?:function|undefined)"/g)].map((m) => m[1]))].filter((n) => /^[a-z]/.test(n) ? !/^(ft0)$/.test(n) : /^(ALERT_STORIES|NBA_[A-Z_]+)$/.test(n));
+    const unnamed = [...tested, "GAMES"].filter((n) => !nl.includes("`" + n + "`") && !nl.includes("`" + n + "("));
+    ok(tested.length >= 12 && !unnamed.length,
+      `NBA-LIVE.md (0.266.1) names every part of NBA Live the bridge tests for before use (${tested.length}${unnamed.length ? "; not named: " + unnamed.join(", ") : ""})`);
+    const gameFields = [...new Set([...bj.matchAll(/\bgame\.([A-Za-z_]+)/g)].map((m) => m[1]))], noField = gameFields.filter((f) => !nl.includes("`" + f + "`"));
+    ok(gameFields.length >= 9 && !noField.length && /Every key the bridge uses starts with `cc-`/.test(nl),
+      `NBA-LIVE.md (0.266.1) lists every field the bridge reads from a game (${gameFields.length}${noField.length ? "; not listed: " + noField.join(", ") : ""})`);
+    ok(["{ type: \"gf-ready\" }", "{ type: \"gf-height\", height }", "{ type: \"gf-select\", gameId, date }", "{ type: \"gf-refresh\", gameId }", "event.source === window.parent", "embed=1", "at most once in 30 seconds"].every((t) => nl.includes(t)),
+      "NBA-LIVE.md (0.266.1) carries the Game Flow embed's four messages with their fields, as the page's script has them");
+    // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
+    const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
+    const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");
+    ok(tl && tl.v === 1 && tl.marks && Array.isArray(tl.runs) && cb && cb.v === 1 && cb.books && cb.books.all && co && co.v === 1 && co.lines && typeof co.lines === "object"
+      && ij && Array.isArray(ij.players) && fh && fh.v === 1 && fh.keys,
+      "the published teamlive, cupbests, combobook, injuries and team-flow-history files (0.266.1) each pass the bridge's test for taking them");
+  }
   // 0.262.0: the scorer's weights are set by hand; nothing is fitted to the user's picks (the user, 12/6: "2 is fine", after
   // "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
   const tool = await import("../tools/notes-scorer-weights.js"), { auc, WEIGHTS } = tool;

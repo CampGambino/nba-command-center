@@ -9,6 +9,8 @@ What they read is listed below and checked against the real published files on e
 
 ## NBA Live (the bridge)
 
+Everything NBA Live takes from this site, the bridge's needs and the Game Flow embed's messages included, is in [NBA-LIVE.md](NBA-LIVE.md).
+
 | File | The bridge takes it when | Fields it reads |
 |---|---|---|
 | `data/watch.json` | always (its main file) | top: `today`, `teams[]`; team: `team`, `items[]`; item: `espnId`, `player`, `stat`, `label`, `kind`, `scope`, `target`, `need`, `importance`, `pTonight`, `publishable`, `tracking`, `review`, `origin`. It skips items with `origin: "espn"`, `stale`, no `espnId` or no `need`. |
@@ -23,6 +25,11 @@ What they read is listed below and checked against the real published files on e
 | (none since v28) | | the rare-combination rules (`src/situations/linerare.js`), compiled in the same way |
 | `data/featlive.json` | `v === 1` and `boards` | (v29, 0.142) `asOf`, `through`; `boards[key]`: `label`, `one`, `min`, `max`, `td`, `caveat`, `rows[]` (`name`, `id`, `team`, `live`, `now`, `games`); `streaks[]`: `id`, `name`, `team`, `tests`, `label`, `n`, `source`, `since`, `list`; `teamStreaks[]`: `team`, `kind`, `n`, `opp`, `home`, `min`, `max`, `label`; (v33) a `streaks[]` entry with `tests: ["play"]` is a games-played run, and `ironman[]` (`id`, `name`, `team`, `n`, `rank`) is the 25 longest; (v34) NBA Live cards those runs on every 50th game only; (v36, 0.166.0) a `streaks[]` entry with `source: "box"` is a player's run counted across seasons, with `bar` (the length at which this kind of run is carded), `start`, and `atLeast` when the run reaches the first game on file; a `source: "notes"` entry is no longer written and the bridge cards none; `bars` (label to bar) and `unweighed` are for reading, not read by the bridge; (v37, 0.168.0) a box run may carry `leader` (the league's longest active run of its kind), `tied`, and `everyGame` (the leader in 10+ or 20+ points: carded every game, its `bar` halved); `leaders` (label to `n`, `names`) is for reading |
 | (none) | | the feat and streak rules (`src/records/featlive.js`), compiled in the same way (FEAT_RULES) |
+| `data/teamlive.json` | `v === 1`, `marks`, and `runs` is a list | (v65) `marks.most`, `marks.fewest`: the NBA's team marks this season; `runs[]`: `team`, `opp`, `kind`, `won`, `n`, `from`, `last`, `atLeast`, `window` |
+| `data/cupbests.json` | `v === 1` and `books.all` | (v66) the NBA Cup's single-game marks: `cols`, and a book for every Cup game and for each round |
+| `data/combobook.json` | `v === 1` and `lines` is an object | (v54) NBA Live's "only player" lines, each with `also` (everyone the box scores show has done it); `before`, `from` |
+| `data/injuries.json` | `players` is a list | (v62) player: `team`, `name`, `status` |
+| `ref/team-flow-history.json` | `v === 1` and `keys` | (v63) leads lost and comebacks by season: `since`, `through`, `keys`, and a table per key |
 | `bridge/version.json` | `version` is a number | tells NBA Live a newer bridge exists |
 
 ## The Worker

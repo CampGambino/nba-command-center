@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.266.1 (2026-12-06): one page for NBA Live's side (`docs/NBA-LIVE.md`)
+
+- **What:** a reference page with everything NBA Live takes from the site: how the bridge loads, the three parts of NBA Live it must have and the twelve it uses when present, the fields it reads from a game, the fifteen files it downloads, and the Game Flow embed's four messages. `docs/DATA.md` gains the five files added since it was written (teamlive, cupbests, combobook, injuries, team-flow-history). No code changes.
+- **Why:** the user, 12/6: "are you and nba live able to chat with each other so I don't have to work as the go between or is it safer for me to copy/paste your message?" The two sessions can't reach each other. Asks still go through him; the details now sit at one link the NBA Live session can read itself.
+- **Test:** 1,620 checks pass, five new: the page and DATA.md name every file the bridge downloads, the page names every part of NBA Live the bridge tests for and every game field it reads, it carries the embed's four messages, and the five newer published files pass the bridge's own test for taking them. Taking one name and one file out of the page failed two of the checks, as it should.
+- **Unproven:** whether the NBA Live session can open the link from where it runs. The card fields listed are the ones found in the bridge's code by reading, not by a test.
+
 ## 0.266.0 (2026-12-06): Game Flow has an embed mode for NBA Live (`gameflow.html?embed=1`)
 
 - **What:** with `embed=1` in the link, Game Flow shows one game only: no site header, menu, search, section tabs or season, team and game pickers; the game view's runs list, "shade by +/-" and refresh button stay. Dark on NBA Live's panel color (#0a0c10). `date=YYYY-MM-DD` picks the season's list, so an earlier season's game opens. With the window that holds it, the page posts `{ type: "gf-ready" }` and `{ type: "gf-height", height }` and takes `{ type: "gf-select", gameId, date }` (switch games, no reload) and `{ type: "gf-refresh", gameId }` (re-read and redraw, at most once in 30 seconds). Without `embed=1` nothing changes, and the date is not read.
