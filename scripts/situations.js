@@ -1118,9 +1118,14 @@ try {
       try {
         const said = new Set(prep.lines.filter((l) => l.kind === "sit" && !l.player).map((l) => `${l.team}|${l.cut}`));
         const cutOf = { home: "home", road: "home", vsAbove: "above" };
-        const ul = (sit.unusual || []).filter((u) => tonightTeams.has(u.team) && !said.has(`${u.team}|${cutOf[u.key] || u.key}`)).map((u) => ({
-          kind: "team", team: u.team, player: null, key: `unusual|${u.team}|${u.key}`, rare: u.p <= 0.02,
-          text: `${u.team} is ${u.text}`, score: Math.round((3.2 + Math.min(1, Math.max(0, -Math.log10(u.p) - 1))) * 100) / 100 }));
+        // 0.263.0: each says where it sits among the league's records in that situation, and whether tonight is one of
+        // those games (src/situations/records.js recordTonight); the ranking reads both (briefing.js: applies, out)
+        const { recordTonight } = await import("../src/situations/records.js");
+        const gameOf = (t) => { const g = slate.find((x) => x.away === t || x.home === t); if (!g) return null; const opp = g.away === t ? g.home : g.away, o = sit.teams[opp]?.splits?.all;
+          return { opp, home: g.neutral ? null : g.home === t, oppRec: o ? { w: o.w, l: o.l } : null, topTeams: sit.topTeams }; };
+        const ul = (sit.unusual || []).filter((u) => tonightTeams.has(u.team) && !said.has(`${u.team}|${cutOf[u.key] || u.key}`)).map((u) => { const T = recordTonight(u, gameOf(u.team)); return {
+          kind: "team", team: u.team, player: null, key: `unusual|${u.team}|${u.key}`, rare: u.p <= 0.02, ...(T.applies ? { applies: true } : {}), ...(T.out ? { out: T.out } : {}),
+          text: T.text, score: Math.round((3.2 + Math.min(1, Math.max(0, -Math.log10(u.p) - 1))) * 100) / 100 }; });
         prep.lines.push(...ul);
         console.log(`team situations: ${ul.length} unusual record(s) for tonight's teams in the ranked list${ul.length ? ` (${ul.map((l) => l.text.slice(0, 40)).join("; ")})` : ""}`);
       } catch (e) { prep.errors.push(`unusual situations: ${e.message}`); console.error(`unusual situations not added: ${e.message}`); }
@@ -1635,6 +1640,16 @@ try {
       for (const g of m) { const n = g.items.length; g.items = g.items.filter((i) => !i.player || !/^(?:Out|Doubtful)$/.test(st(i.team, i.player) || "")); gone += n - g.items.length; }
       if (gone) console.log(`matchups: ${gone} line(s) about a player out or doubtful tonight left out`);
     } catch (e) { console.error(`matchups injury filter: ${e.message}`); }
+    // 0.263.0: a player's run of wins or losses against tonight's opponent says where it sits among every active player's
+    // (the list written below), and carries that place for the ranking (briefing.js: out)
+    let vsRows = null;
+    try {
+      const { teamRunsVs, placeRun } = await import("../src/records/matchup.js");
+      vsRows = logs ? teamRunsVs({ logs, teamFiles, names: NAMES, today, tonight, teamNow: (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t), firstSeason }) : [];
+      let placed = 0;
+      for (const g of m) for (const i of g.items) { const P = i.run ? placeRun(vsRows, i.run) : null; if (!P) continue; i.out = P.out; if (P.say) i.text = `${i.text.replace(/\.$/, "")}: ${P.say}.`; placed++; }
+      if (placed) console.log(`matchups: ${placed} run(s) against tonight's opponent placed among ${vsRows.length} active runs`);
+    } catch (e) { console.error(`matchups: runs not placed: ${e.message}`); }
     fs.writeFileSync(path.join(root, "docs", "data", "matchups.json"), JSON.stringify({ generatedAt: out.generatedAt, today, window: history?.seasons || null, games: m.map((g) => ({ ...g, items: [...g.items.slice(0, 12), ...g.items.slice(12).filter((i) => i.series || i.edge)] })) }));   // 0.85.1: the all-time series line is kept even on a game with more than twelve items
     console.log(`matchups: ${m.reduce((a, g) => a + g.items.length, 0)} items for ${m.length} games tonight${history ? "" : " (no results back-fill yet)"}${logs ? "" : " (no player logs back-fill yet)"}`);
     // 0.171.0: every current player's run of wins or losses against each team with him playing (the Streaks page's list)
@@ -1643,7 +1658,7 @@ try {
       // a veteran new to this season's files since the career logs were built: his past games aren't in them yet
       const short = Object.entries(NAMES).filter(([id, n]) => careerMissing(logs, id, n, firstSeason)).map(([, n]) => n);
       if (short.length) { warnings.push(`career logs: ${short.length} player${short.length === 1 ? "" : "s"} with past seasons and no games on file (run tools/build-career-logs.mjs): ${short.slice(0, 8).join(", ")}`); console.log(`career logs: ${short.length} players with past seasons and no games on file`); }
-      const vs = logs ? teamRunsVs({ logs, teamFiles, names: NAMES, today, tonight, teamNow: (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t), firstSeason }) : [];
+      const vs = vsRows || (logs ? teamRunsVs({ logs, teamFiles, names: NAMES, today, tonight, teamNow: (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t), firstSeason }) : []);
       fs.writeFileSync(path.join(root, "docs", "data", "vsruns.json"), JSON.stringify({ generatedAt: out.generatedAt, today, from: (/^\d{4}-\d{2}/.exec(String(logs?.seasons || "")) || ["2016-17"])[0], whole: Boolean(logs?.whole), min: TEAM_RUN.min, rows: vs }));
       console.log(`runs against a team: ${vs.length} of ${TEAM_RUN.min}+ games (longest: ${vs[0] ? `${vs[0].name} ${vs[0].res}${vs[0].n} vs ${vs[0].opp}` : "none"})`);
     } catch (e) { console.error(`runs against a team not written: ${e.message}`); }

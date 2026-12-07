@@ -113,6 +113,63 @@ const rec = () => ({ w: 0, l: 0 });
 const add = (r, win) => { if (win) r.w++; else r.l++; };
 const pct = (r) => (r.w + r.l ? r.w / (r.w + r.l) : null);
 
+/**
+ * 0.263.0: an unusual record told with where it sits in the league and whether tonight's game is one of those games.
+ *   u: an item of computeSituations().unusual (team, key, short, text, league)
+ *   game: { opp, home (true / false / null at a neutral site), oppRec: { w, l }, topTeams: { 3: [...], 4, 5 } } or null
+ * -> { text, applies, out } : applies only for a situation known before the game (the venue, the opponent's record, its
+ *    conference or division); a clutch, close, overtime or halftime record can't be known to apply. Calendar splits
+ *    (a weekday, a month) are left out on purpose: they "say nothing about tonight" (0.80).
+ */
+export function recordTonight(u, game = null) {
+  const L = u.league, word = u.direction === "worse" ? "worst" : "best", ordW = (n) => (n === 2 ? "2nd-" : n === 3 ? "3rd-" : "");
+  let place = "";
+  const enough = (u.w ?? 0) + (u.l ?? 0) >= LEAGUE_SAY;
+  if (L && enough && L.place <= 3 && L.of >= 10) {
+    const same = L.next.length && L.next.every((r) => r.w === L.next[0].w && r.l === L.next[0].l);
+    const nx = !L.next.length ? "" : same ? `${L.next.length > 2 ? `${L.next.slice(0, -1).map((r) => r.team).join(", ")} and ${L.next.at(-1).team}` : L.next.map((r) => r.team).join(" and ")}, ${L.next[0].w}-${L.next[0].l}` : L.next.map((r) => `${r.team} ${r.w}-${r.l}`).join(", ");
+    place = `, ${L.tied ? "tied for " : ""}the ${ordW(L.place)}${word} such record in the NBA${L.place === 1 && nx ? ` (next: ${nx})` : ""}`;
+  }
+  let on = null;
+  if (game && game.opp) {
+    const o = game.oppRec, rec = o ? `${game.opp}, ${o.w}-${o.l}` : game.opp, k = u.key;
+    const top = /^vsTop(\d)$/.exec(k);
+    if (k === "home") on = game.home === true ? "is at home tonight" : null;
+    else if (k === "road") on = game.home === false ? "is on the road tonight" : null;
+    else if (k === "vsAbove") on = o && o.w > o.l ? `plays one tonight (${rec})` : null;
+    else if (k === "vs500") on = o && o.w === o.l && o.w + o.l > 0 ? `plays one tonight (${rec})` : null;
+    else if (k === "vsBelow") on = o && o.w < o.l ? `plays one tonight (${rec})` : null;
+    else if (top) on = (game.topTeams?.[top[1]] || []).includes(game.opp) ? `plays one tonight (${rec})` : null;
+    else if (k === "vsEast" || k === "vsWest") on = DIV_OF[game.opp] && EAST.has(DIV_OF[game.opp]) === (k === "vsEast") ? `plays ${k === "vsEast" ? "an East" : "a West"} team tonight (${game.opp})` : null;
+    else if (k === "vsDiv") on = DIV_OF[game.opp] && DIV_OF[game.opp] === DIV_OF[u.team] ? `plays a division game tonight (${game.opp})` : null;
+  }
+  const rest = u.text.startsWith(`${u.short}: `) ? u.text.slice(u.short.length + 2) : "";
+  const head = `${u.team} is ${u.short}${place}${on ? `${place ? "," : ""} and ${on}` : ""}`;
+  return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: Boolean(on), out: L && enough ? { place: L.place, of: L.of } : null };
+}
+
+/** Games a team needs in a situation to be counted among the league's records in it. */
+export const LEAGUE_MIN = 3;
+/** Games a team needs in a situation before its place among the league's is said or counted (3-0 is too few to be "the best"). */
+export const LEAGUE_SAY = 5;
+/**
+ * Where a team's record in one situation sits among every team's (0.263.0). The worst is the lowest winning percentage; among
+ * winless teams, the one with the most losses (0-11 is worse than 0-8), and the same at the other end for unbeaten ones.
+ *   -> { place, of, tied, next: [{ team, w, l }] } (place 1 = the worst when direction is "worse", the best when "better";
+ *      next: the team or tied teams just behind it), or null when the team has under LEAGUE_MIN games there.
+ */
+export function leaguePlace(teams, key, team, direction) {
+  const rows = Object.entries(teams).map(([t, x]) => ({ team: t, w: x.splits?.[key]?.w ?? 0, l: x.splits?.[key]?.l ?? 0 })).filter((r) => r.w + r.l >= LEAGUE_MIN);
+  const me = rows.find((r) => r.team === team);
+  if (!me) return null;
+  const worse = direction === "worse", pct = (r) => r.w / (r.w + r.l);
+  // more extreme first: by percentage, then (only at 0 or 1, where the percentage can't separate them) by games
+  const cmp = (a, b) => (worse ? pct(a) - pct(b) : pct(b) - pct(a)) || ((pct(a) === 0 || pct(a) === 1) ? (b.w + b.l) - (a.w + a.l) : 0);
+  const ahead = rows.filter((r) => cmp(r, me) < 0).length, tied = rows.filter((r) => r !== me && cmp(r, me) === 0).length;
+  const behind = rows.filter((r) => cmp(r, me) > 0).sort(cmp), next = behind.filter((r) => cmp(r, behind[0]) === 0).map(({ team: t, w, l }) => ({ team: t, w, l }));
+  return { place: ahead + 1, of: rows.length, tied, next };
+}
+
 export function computeSituations(rows, { through = null } = {}) {
   const tg = teamGames(rows).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const overall = {};
@@ -222,6 +279,9 @@ export function computeSituations(rows, { through = null } = {}) {
   // few reach the 1% bar, and these are the ones closest to it. Each carries
   // its chance of happening by luck, so the page can say how strong it is.
   const unusual = tests.filter((x) => x.p < 0.1).sort((a, b) => a.p - b.p).slice(0, 20);
+  // 0.263.0 (the user, 12/6, of "LAC is 0-11 against teams over .500": "it's clearer the worst mark of any team given the
+  // data"): where each of these records sits among every team's in the same situation (LEAGUE_MIN games or more).
+  for (const u of unusual) u.league = leaguePlace(teams, u.key, u.team, u.direction);
   const topTeams = Object.fromEntries([3, 4, 5].map((n) => [n, [...tops[n]]]));
   return { through, games: rows.length, baseline, teams, unusual, topTeams, labels: LABEL };
 }

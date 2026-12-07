@@ -632,7 +632,7 @@ function renderSpotlight(b, injuries) {
     tag: /NBA history|all-time|Only one/i.test(t) ? 0.6 : /(?:\d(?:st|nd|rd|th) in NBA|Leads NBA|Most in NBA)\s*$/.test(t) ? -1 : /team history/i.test(t) ? -0.3 : 0 }; };
   const imp = (l) => { const P = pageLift(l); return l.rank + P.group + P.tag; };
   // 0.252.0: "5.95 = detector score 4.30 + who it's about 0.85 + … ; this page: Records & milestones +0.8"
-  const WT_WORD = { score: "detector score", who: "who it's about", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare",
+  const WT_WORD = { score: "detector score", who: "who it's about", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare",
     news: "in the news", ledger: "seen before / updated", legend: "vs a legend", lastNight: "last night", offSlate: "not a game tonight" };
   const sg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
   wtHtml = (l) => { const P = pageLift(l), w = l.w || { score: l.rank };

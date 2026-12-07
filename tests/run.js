@@ -3525,6 +3525,39 @@ await bridgeChecks(ok, root);
     ok(guide === "SUNS INJURY REPORT Mark Williams (Left Shoulder Surgery) is | The Suns just snapped a four-game skid and improved to 9-6 over their past 15 games." && keep.every((t) => cs(t) === t),
       "notes (0.262.0): a pronunciation guide glued to the front of a sentence (Phoenix, 12/6) is taken out with the one-word heading after it, and the words before it stay a separate note; an injury list, a lone pronunciation, numbers in brackets and roster notes are left alone", JSON.stringify([guide, keep.filter((t) => cs(t) !== t)]));
   }
+  {
+    // 0.263.0 (the user, 12/6): "applies tonight" and "out of line with the league", asked of every line the same way.
+    const BQ = await import("../src/anticipate/briefing.js"), RQ = await import("../src/situations/records.js"), MQ = await import("../src/records/matchup.js");
+    const ex = (place, of) => BQ.outExtreme({ place, of });
+    ok(ex(1, 30) === 1 && ex(2, 30) === 0.6 && ex(3, 30) === 0.35 && ex(4, 30) === 0 && ex(1, 6) === 0 && ex(8, 740) > 0.9 && ex(37, 740) > 0.2 && ex(37, 740) < 0.4 && ex(74, 740) === 0 && ex(1, 740) === 1 && BQ.outExtreme(null) === 0 && ex(31, 30) === 0,
+      "ranking (0.263.0): out of line with the league: 1st of 30 counts in full, 2nd and 3rd less, 4th nothing; in a big pool the top 1% counts in full and it fades to nothing at 10%; a pool under 10 says nothing", JSON.stringify([ex(1, 30), ex(2, 30), ex(8, 740), ex(37, 740)]));
+    const hart = BQ.lineRankParts({ kind: "matchup", player: "Josh Hart", score: 3.48, out: { place: 8, of: 740 } }, { prom: 0.4 }), plain = BQ.lineRankParts({ kind: "history", player: "Josh Hart", score: 3.48 }, { prom: 0.4 });
+    const lac = BQ.lineRankParts({ kind: "team", score: 3.24, applies: true, out: { place: 1, of: 30 } }, { prom: 0.5 }), lacOff = BQ.lineRankParts({ kind: "team", score: 3.24, out: { place: 1, of: 30 } }, { prom: 0.5 }), season = BQ.lineRankParts({ kind: "season", score: 3, tonight: true }, { prom: 0.5 });
+    ok(hart.applies === BQ.APPLY.w && hart.outlier > 0.5 && hart.outlier <= 0.6 && plain.applies === 0 && plain.outlier === 0 && hart.who === plain.who && lac.applies === 0.6 && lac.outlier === 0.6 && BQ.APPLY.w === 0.6 && BQ.OUT.w === 0.6 && lacOff.applies === 0 && season.applies === 0
+      && "applies" in BQ.RANK_PART && "outlier" in BQ.RANK_PART && !("tonight" in BQ.WHO) && /applies: "applies tonight", outlier: "out of line with the league"/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8")),
+      "ranking (0.263.0; Josh Hart's 14 straight over the Wizards at 201st, the Clippers' 0-11 against winning teams at 207th: \"immediate application due to the matchup\", \"an outlier for active players\", \"the worst mark of any team\"): a matchup line and a line whose condition tonight's game meets get the same share; a mark's place in the league adds its own; a condition tonight doesn't meet gets none; the page names both parts; each is 0.6 at most (\"Start slightly conservative\")", JSON.stringify({ hart, lac }));
+    // a team's record in a situation, among the league's
+    const mk = (w, l, all = [10, 10]) => ({ splits: { vsAbove: { w, l }, home: { w: 6, l: 1 }, vsTop4: { w: 0, l: 0 }, all: { w: all[0], l: all[1] } } });
+    const tm = { LAC: mk(0, 11, [5, 16]), WAS: mk(0, 8), BKN: mk(0, 8), CHA: mk(1, 9), MIN: mk(7, 4, [17, 6]), UTA: mk(2, 15), DET: mk(6, 6), BOS: mk(5, 6), SAS: mk(8, 3), HOU: { splits: { vsAbove: { w: 9, l: 4 }, vsTop4: { w: 3, l: 0 }, home: { w: 12, l: 1 }, all: { w: 16, l: 5 } } }, NYK: mk(4, 5), DEN: mk(6, 5), ORL: mk(1, 1) };
+    const lp = RQ.leaguePlace(tm, "vsAbove", "LAC", "worse"), lpBest = RQ.leaguePlace(tm, "vsAbove", "SAS", "better"), few = RQ.leaguePlace(tm, "vsAbove", "ORL", "worse");
+    const u = { team: "LAC", key: "vsAbove", w: 0, l: 11, direction: "worse", short: "0-11 against teams over .500", text: "0-11 against teams over .500: a team this good would win about 2.1 of 11 (league-wide, teams win 34% of those)", league: lp };
+    const on = RQ.recordTonight(u, { opp: "MIN", home: false, oppRec: { w: 17, l: 6 }, topTeams: {} }), off = RQ.recordTonight(u, { opp: "WAS", home: false, oppRec: { w: 7, l: 15 }, topTeams: {} });
+    const thin = RQ.recordTonight({ team: "HOU", key: "vsTop4", w: 3, l: 0, direction: "better", short: "3-0 against the 4 best records", text: "3-0 against the 4 best records: x", league: { place: 1, of: 17, tied: 0, next: [] } }, { opp: "SAS", home: true, oppRec: { w: 18, l: 4 }, topTeams: { 4: ["SAS"] } });
+    const homeU = RQ.recordTonight({ team: "HOU", key: "home", w: 12, l: 1, direction: "better", short: "12-1 at home", text: "12-1 at home: x", league: RQ.leaguePlace(tm, "home", "HOU", "better") }, { opp: "PHX", home: true, oppRec: null, topTeams: {} });
+    ok(lp.place === 1 && lp.of === 12 && lp.tied === 0 && lp.next.map((r) => r.team).sort().join() === "BKN,WAS" && lpBest.place === 1 && few === null
+      && on.text === "LAC is 0-11 against teams over .500, the worst such record in the NBA (next: WAS and BKN, 0-8), and plays one tonight (MIN, 17-6). A team this good would win about 2.1 of 11 (league-wide, teams win 34% of those)"
+      && on.applies === true && on.out.place === 1 && off.applies === false && !/tonight/.test(off.text) && /the worst such record in the NBA/.test(off.text)
+      && thin.out === null && !/best such record/.test(thin.text) && thin.applies === true && homeU.applies === true && /and is at home tonight/.test(homeU.text),
+      "team records (0.263.0): a record says where it sits among the league's in that situation (0-11 is worse than 0-8; under 3 games isn't counted, and under 5 isn't called the best or worst) and whether tonight's game is one of them, from the opponent's record or the venue, never for a situation that can't be known before the game", JSON.stringify([lp, on.text, off.text, thin.text]));
+    // a player's run against tonight's opponent, among every active run
+    const runs = [...Array.from({ length: 7 }, (_, i) => ({ res: "W", n: 15 + i })), { res: "W", n: 14, tonight: true }, { res: "W", n: 14 }, { res: "W", n: 12, tonight: true }, ...Array.from({ length: 30 }, () => ({ res: "W", n: 6 })), { res: "L", n: 20, tonight: true }];
+    const pr = MQ.placeRun(runs, { res: "W", n: 14 }), prLow = MQ.placeRun(runs, { res: "W", n: 6 }), none = MQ.placeRun(runs.slice(0, 5), { res: "W", n: 14 });
+    ok(pr.out.place === 8 && pr.out.of === 40 && pr.say === "the longest such run of anyone playing tonight (T-8th-longest active in the NBA)" && prLow.say === "" && prLow.out.place === 11 && none === null,
+      "matchups (0.263.0): a player's run of wins against tonight's opponent is placed among every active player's run of wins (losses with losses), and says when it is the longest of anyone playing tonight; with too few to compare it says nothing", JSON.stringify([pr, prLow]));
+    const src = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8");
+    ok(/\.\.\.\(l\.applies === true \|\| \(l\.kind === "sit" && typeof l\.tonight === "string"\) \? \{ applies: true \} : \{\}\), \.\.\.\(l\.out \? \{ out: l\.out \} : \{\}\)/.test(src) && /\.\.\.\(i\.out \? \{ out: i\.out \} : \{\}\)/.test(src),
+      "ranking (0.263.0): a prepared line and a matchup item keep what the two new parts read on their way to the list (a situational split's tonight side counts as applying)");
+  }
   // 0.262.0: the scorer's weights are set by hand; nothing is fitted to the user's picks (the user, 12/6: "2 is fine", after
   // "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
   const tool = await import("../tools/notes-scorer-weights.js"), { auc, WEIGHTS } = tool;
@@ -8262,7 +8295,8 @@ await bridgeChecks(ok, root);
   ok(!lines.length && Math.abs(SH.pastNormal(past, "blk") - 0.34) < 0.02, "shifts (0.205.0; \"he had a three-game blip but mostly doesn't block shots … we have years of box score data\"): a stretch set against 3 games is too short; a stretch back to his normal from past seasons is no story", JSON.stringify(lines));
   const B = await import("../src/anticipate/briefing.js");
   const star = B.whoWeight({ player: "x", kind: "split" }, 1), bench = B.whoWeight({ player: "y", kind: "split" }, 0.25), vs = B.whoWeight({ player: "z", kind: "vsopp" }, 0.94);
-  ok(star - bench > 1.6 && vs > B.whoWeight({ player: "z", kind: "history" }, 0.94), "briefing (0.205.0; \"star outliers matter more than bench player outliers\"): a star's outlier line ranks well above a reserve's, and a line about tonight's matchup gets more", JSON.stringify([star, bench, vs]));
+  const sumW = (l, prom) => { const P = B.lineRankParts(l, { prom }); return P.who + P.applies; };   // 0.263.0: the matchup's share is its own part now
+  ok(star - bench > 1.6 && sumW({ player: "z", kind: "vsopp" }, 0.94) > sumW({ player: "z", kind: "history" }, 0.94) && vs === B.whoWeight({ player: "z", kind: "history" }, 0.94), "briefing (0.205.0; \"star outliers matter more than bench player outliers\"): a star's outlier line ranks well above a reserve's, and a line about tonight's matchup gets more", JSON.stringify([star, bench, vs]));
   // 0.207.0 (the user, 12/1: "yes to star with zero"): a line marked zero by its detector climbs with the name, not for a reserve
   const zl = (prom, zero) => B.whoWeight({ player: "x", kind: "split", ...(zero ? { zero: { stat: "pts" } } : {}) }, prom);
   ok(zl(0.78, true) - zl(0.78, false) > 1 && zl(0.92, true) - zl(0.92, false) > zl(0.78, true) - zl(0.78, false) && zl(0.4, true) === zl(0.4, false) && zl(0.5, true) === zl(0.5, false)
@@ -8810,7 +8844,7 @@ await bridgeChecks(ok, root);
   const w = V.whoFits({ text: "His 22 assists are the most in an NBA game this season.", box: vbox });
   ok(w.fits.length === 2 && !w.fits.includes("a") && w.fails.a, "notes (0.206.0; \"what if a checker finds more than one teammate with the number?\"): several teammates had a game with it, so it isn't moved to one of them; the player it's credited to is still checked, and a line he never had is not his", JSON.stringify(w.fits));
   // tonight's team matchup lines count
-  ok(BR.whoWeight({ kind: "matchup" }, BR.TEAM_TONIGHT) > BR.whoWeight({ kind: "history" }, 0.5) + 0.7,
+  ok((() => { const a = BR.lineRankParts({ kind: "matchup" }, { prom: BR.TEAM_TONIGHT }), b = BR.lineRankParts({ kind: "history" }, { prom: 0.5 }); return a.who + a.applies > b.who + b.applies + 0.7; })(),
     "ranking (0.206.0; Portland against the top 5 defenses at #557 with Minnesota tonight: \"the matchup alone being tonight boosts the importance\"): a team line about tonight's matchup counts like a well-known player's", "");
   // boards: a wide lead, last night's count, a venue streak with the last time
   const prow = [];

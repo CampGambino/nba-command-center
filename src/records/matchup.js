@@ -210,6 +210,23 @@ export function playerGames(id, logs, teamFiles) {
  *   team: the team of his last game this season, or the roster's when he has moved since (teamNow).
  */
 export const TEAM_RUN = { min: 5 };
+/**
+ * 0.263.0 (the user, 12/6, of Josh Hart's 14 straight wins against the Wizards: "compared to other similar streaks, it's an
+ * outlier for active players"): where a player's run of wins or losses against tonight's opponent sits among every active
+ * player's run of the same kind against any team (teamRunsVs's rows), and among those of the players in tonight's games.
+ *   -> { out: { place, of }, say } or null with fewer than 10 runs to compare. say: "the longest such run of anyone playing
+ *      tonight (8th-longest active in the NBA)"; nothing past 10th in the league unless it leads tonight's.
+ */
+export function placeRun(rows, run) {
+  const same = (rows || []).filter((r) => r.res === run.res);
+  if (same.length < 10) return null;
+  const ordW = (n) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+  const place = 1 + same.filter((r) => r.n > run.n).length, tied = same.filter((r) => r.n === run.n).length > 1;
+  const ton = same.filter((r) => r.tonight), tp = 1 + ton.filter((r) => r.n > run.n).length, tt = ton.filter((r) => r.n === run.n).length > 1;
+  const lg = place === 1 ? `${tied ? "tied for " : ""}the longest active in the NBA` : place <= 10 ? `${tied ? "T-" : ""}${ordW(place)}-longest active in the NBA` : null;
+  const tn = ton.length >= 2 && tp === 1 ? `${tt ? "tied for " : ""}the longest such run of anyone playing tonight` : null;
+  return { out: { place, of: same.length }, say: tn && lg ? `${tn} (${lg})` : tn || lg || "" };
+}
 export function teamRunsVs({ logs, teamFiles, names = {}, today, tonight = [], teamNow = null, firstSeason = null }) {
   const oppTonight = new Map();
   for (const g of tonight || []) { oppTonight.set(g.home, g.away); oppTonight.set(g.away, g.home); }
@@ -303,7 +320,7 @@ export function playerItems({ id, name, team, opp, logs, teamFiles, today, minGa
       : top.what === "a loss" ? `${who}'s teams have lost ${top.n} straight against the ${nick(opp)} with him playing${top.all ? `, every game ${scope}` : ""}.`
       : `${who} has ${top.what} in ${top.n} straight games against the ${nick(opp)}${top.all ? `, every game ${scope}` : ""}.`;
     // dates (0.238.0): a win or loss run's games, so a run inside the team's own series streak can be told with it
-    items.push({ kind: "matchup", team, player: name, text, tag: `Streak vs ${opp} · ${top.n}`, score: top.score, active: true, ...(top.what === "a win" || top.what === "a loss" ? { dates: vsPlayed.slice(-top.n).map((r) => r[C.date]) } : {}) });
+    items.push({ kind: "matchup", team, player: name, text, tag: `Streak vs ${opp} · ${top.n}`, score: top.score, active: true, ...(top.what === "a win" || top.what === "a loss" ? { dates: vsPlayed.slice(-top.n).map((r) => r[C.date]), run: { res: top.what === "a win" ? "W" : "L", n: top.n } } : {}) });
   }
   // The last meeting, when big.
   const lastG = vs[vs.length - 1];

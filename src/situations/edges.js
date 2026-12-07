@@ -215,6 +215,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
         hs.sort((a, b) => b.s - a.s);
         const [h, ...more] = hs, x = h.x;
         items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
+          out: { place: h.i + 1, of: h.g.drops.length + h.g.rises.length },   // 0.263.0: the Nth-biggest drop or rise among every qualified player
           text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` +
             more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}); ${oppWord(y.g, def)}.`).join("") });
       }
@@ -225,6 +226,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
           : `gone ${t.td.w}-${t.td.l} against the ${t.g.label} (net rating ${sgn(t.td.vs)}) and ${t.td.rw}-${t.td.rl} against everyone else (${sgn(t.td.rest)}), a swing of ${sgn(t.td.diff)} per 100`);
         const [h, ...more] = teamHits;
         items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(h.g.N)} · ${off}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
+          out: { place: h.fromTop + 1, of: h.g.diffs.length },   // 0.263.0: the Nth-biggest among the teams
           text: `The ${nick(off)} have ${say(h)}, the ${nth(h.fromTop)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` + more.map((t) => ` They have ${say(t)}, the ${nth(t.fromTop)}biggest ${t.word}.`).join("") });
       }
     }

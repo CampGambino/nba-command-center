@@ -187,6 +187,7 @@ export function collisions({ rows = [], tonight = [], past = null } = {}) {
           const text = `${lead}: ${say(A, x)} (${context(x, games, A, past, share)}); ${say(B, y)} (${context(y, games, B, past, share)}).`;
           items.push({ kind: "matchup", collide: true, edge: true, team: A, tag: `${how === "gives" ? "Streak vs streak" : "Same way"} · ${s.unit}`, text: text.charAt(0).toUpperCase() + text.slice(1),
             score: Math.round((1.9 + Math.min(1.3, sur / 6) + (how === "gives" ? 0.2 : 0) + (s.k === "pts" ? 0.2 : 0)) * 100) / 100, runs: [x, y], how, stat: s.k,
+            out: { place: Math.min(placeOf(games, x, A).place, placeOf(games, y, B).place), of: Object.keys(games).length },   // 0.263.0: the longer-standing of the two, among every team's
             table: runTable(games, x, A, runTitle(x)) });
         }
       }
@@ -202,7 +203,8 @@ export function collisions({ rows = [], tonight = [], past = null } = {}) {
       const opp = rk ? `; the ${nick(B)} ${verb} ${rk.v.toFixed(1)} ${s.unit} a game (${(rk.rank <= Math.ceil(rk.of / 2) ? `${ord(rk.rank)}-most` : `${ord(rk.of + 1 - rk.rank)}-fewest`).replace(/^1st-/, "")})` : "";
       const text = `${say(A, r)} (${context(r, games, A, past, share)})${opp}.`;
       items.push({ kind: "matchup", collide: true, edge: true, team: A, tag: `Run · ${s.unit}`, text: text.charAt(0).toUpperCase() + text.slice(1),
-        score: Math.round((1.8 + Math.min(1.2, r.surprise / 5) + (s.k === "pts" ? 0.2 : 0)) * 100) / 100, runs: [r], how: "lone", stat: s.k, table: runTable(games, r, A, runTitle(r)) });
+        score: Math.round((1.8 + Math.min(1.2, r.surprise / 5) + (s.k === "pts" ? 0.2 : 0)) * 100) / 100, runs: [r], how: "lone", stat: s.k, table: runTable(games, r, A, runTitle(r)),
+        out: { place: placeOf(games, r, A).place, of: Object.keys(games).length } });   // 0.263.0: its place among every team's active run of this kind
     }
     // season ranks against each other: one team at an end of a stat (top or bottom COLLIDE.ends) against the other at an end
     // of the mirror (what it allows), both ways round. Three-point percentage too, from the season's totals.

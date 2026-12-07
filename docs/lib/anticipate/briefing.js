@@ -5,6 +5,9 @@
  *
  *   rank = the line's own score (how big / how rare, set by its detector)
  *        + who it's about (prominence 0-1: this season's points and minutes, or his name; whoWeight below, 0.205.0)
+ *        + applies tonight (0.263.0: the line is about tonight's opponent, or its condition is met by tonight's game)
+ *        + out of line with the league (0.263.0: where the mark sits among every team's or player's: the worst of 30, the
+ *          longest of anyone)
  *        + a national TV game
  *        + new today (first seen today; a line seen for days fades)
  *        + rare (a detector's "only / first / most since" flag)
@@ -38,7 +41,7 @@ const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
  * rehaul the formula"): who it's about counts for more, and more again the bigger the name (prominence^1.5, so 1.0 gives
  * WHO.w, 0.5 about a third of it, 0.25 an eighth); an outlier or form line (a stretch, a split, a cut, a run without
  * something) is worth more for a star and less for a reserve (WHO.outlier × (prominence − 0.6)); and a line about tonight's
- * opponent or matchup (vsopp, matchup) gets WHO.tonight.
+ * opponent or matchup (vsopp, matchup) gets WHO.tonight (0.263.0: now the "applies tonight" part, APPLY.w, below).
  */
 /**
  * 0.207.0 (the user, 12/1, asked whether "star with a zero" lines should rank higher, Draymond Green's no points in 77.6
@@ -58,11 +61,39 @@ const RARE_KINDS = new Set(["pstreak", "pace", "record"]);
  */
 export const ZERO_STAT = { pts: 1, fgm: 0.8, fg3m: 0.6, reb: 0.6, ast: 0.6, ftm: 0.4, fta: 0.3, fga: 0.3, fg3a: 0.3, stl: 0.3, blk: 0.3, tov: 0.2 };
 const zeroRare = (chance) => (chance == null ? 1 : Math.max(0, Math.min(1, -Math.log10(Math.max(chance, 1e-12)) - 2)));
-export const WHO = { w: 1.6, outlier: 0.8, tonight: 0.3, edge: 0.5, zero: 2.0, legend: 0.3 };   // legend: 0.212.0, a comparison with a legend (src/anticipate/legends.js; the build marks l.legend)
+export const WHO = { w: 1.6, outlier: 0.8, edge: 0.5, zero: 2.0, legend: 0.3 };   // legend: 0.212.0, a comparison with a legend (src/anticipate/legends.js; the build marks l.legend)
 export const TEAM_TONIGHT = 0.8;
 const OUTLIER_KINDS = new Set(["shift", "split", "sit", "pstreak", "slump", "form", "checkpoint", "fourth", "luck", "zero", "zeros"]);
 export const zeroWeight = (l, prom) => (l.zero && l.player ? WHO.zero * (Math.max(0, prom - 0.5) / 0.5) * (ZERO_STAT[l.zero.stat] ?? 1) * zeroRare(l.zero.chance) : 0);
-export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + (l.kind === "vsopp" || l.kind === "matchup" || l.kind === "collide" ? WHO.tonight : 0) + zeroWeight(l, prom);
+export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) + (l.player && OUTLIER_KINDS.has(l.kind) ? WHO.outlier * (prom - 0.6) : 0) + zeroWeight(l, prom);
+/**
+ * 0.263.0 (the user, 12/6, of "Josh Hart's teams have won 14 straight against the Wizards" at 201st on a night the Knicks
+ * played them, and "LAC is 0-11 against teams over .500" at 207th on a night it played one: "that has immediate application
+ * due to the matchup, and compared to other similar streaks, it's an outlier for active players"; "it's clearer the worst
+ * mark of any team given the data"; "things specific to that day or matchup with data points on the opposite ends that are
+ * interesting"; and 12/1: "name recognition, stat, outlier, and comparison to league average/other teams/other players/past
+ * performance are responsible for importance"). Two parts of a line's rank, asked of every line the same way:
+ *
+ *   applies tonight (APPLY.w): the line is about tonight's opponent (a matchup line: 0.3 inside "who" until now), or its
+ *     condition is met by tonight's game: a record against winning teams on a night the opponent is one, a home or road
+ *     record at that venue, a split on the side tonight falls on. The detector says so (`applies: true`; a situational
+ *     split's `tonight` becomes it in tonight.js). Never read from the words.
+ *   out of line with the league (OUT.w × outExtreme): where the mark sits among its own kind, given by the detector as
+ *     `out: { place, of }`: 1st of 30 teams, 8th of 740 players' runs. First in a pool of OUT.minPool or more counts in
+ *     full, 2nd and 3rd for OUT.byPlace; in a pool of OUT.bigPool or more, the top OUT.pctFull counts in full, fading to
+ *     nothing at OUT.pctNone. Claude proposed 0.8 for each; the user, shown tonight's first 50 before and after: "Start
+ *     slightly conservative", so 0.6 each, and no lift for the page's Matchups group. For the user to move.
+ */
+export const APPLY = { w: 0.6 };
+export const OUT = { w: 0.6, minPool: 10, byPlace: [1, 0.6, 0.35], bigPool: 100, pctFull: 0.01, pctNone: 0.1 };
+const TONIGHT_KINDS = new Set(["matchup", "vsopp", "collide"]);
+export const appliesTonight = (l) => l.applies === true || TONIGHT_KINDS.has(l.kind);
+export function outExtreme(o) {
+  if (!o || !(o.place >= 1) || !(o.of >= OUT.minPool) || o.place > o.of) return 0;
+  const byPlace = OUT.byPlace[o.place - 1] ?? 0;
+  const byPct = o.of >= OUT.bigPool ? Math.max(0, Math.min(1, 1 - Math.log10(o.place / o.of / OUT.pctFull) / Math.log10(OUT.pctNone / OUT.pctFull))) : 0;
+  return Math.round(Math.max(byPlace, byPct) * 100) / 100;
+}
 const strip = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\d.,%]+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 export const lineKey = (l) => l.key || `${l.kind}|${l.team}|${l.player || ""}|${strip(l.text).slice(0, 90)}`;
 
@@ -88,7 +119,7 @@ export function lineRank(l, opts = {}) {
 }
 /** 0.252.0 (the user, 12/5: "I'd also like to see the score or weight for the notes on the command center"): lineRank's
  *  pieces, by name, so the page can show what put a line where it is. Their sum is lineRank. */
-export const RANK_PART = { score: "detector score", who: "who it's about", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
+export const RANK_PART = { score: "detector score", who: "who it's about", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
 /** The non-zero pieces, rounded to hundredths, for the page: { score: 4.2, who: 0.81, … } */
 export const compactParts = (P) => Object.fromEntries(Object.entries(P).filter(([, v]) => Math.abs(v) >= 0.005).map(([k, v]) => [k, Math.round(v * 100) / 100]));
 export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news = 0, led = 0 } = {}) {
@@ -101,7 +132,7 @@ export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news =
   const score = starLong ? (l.score || 0) * (LONG_OUT.starFresh / LONG_OUT.fresh) : (l.score || 0);
   const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
-  return { score, who: whoWeight(l, prom), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
+  return { score, who: whoWeight(l, prom), applies: appliesTonight(l) ? APPLY.w : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
 }
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, buzz = null, ledger = null }) {
   const gameOf = new Map();
@@ -128,7 +159,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     const age = Math.max(today ? dayDiff(first, today) : 0, l.kind === "injury" ? 2 * (l.missed || 0) : 0);
     // 0.206.0 (the user, 12/1, of Portland's 16.5-point drop against the top 5 defenses at #557 with Minnesota, the 1st
     // defense, tonight: "the matchup alone being tonight boosts the importance of the stat"): a team line about tonight's
-    // matchup counts as much as a well-known player's (TEAM_TONIGHT), and every tonight line, team or player, gets WHO.tonight
+    // matchup counts as much as a well-known player's (TEAM_TONIGHT), and every tonight line, team or player, gets the "applies tonight" part (APPLY.w; WHO.tonight until 0.263.0)
     const prom = promOf(l, stars, starOut);
     // 0.206.0: a matchup line is told only on a night its opponent fits (Portland against a top-5 defense), so its age isn't
     // a nightly repeat: it isn't marked down for it (#557 on 12/1 with Minnesota, the 1st defense, in town)
