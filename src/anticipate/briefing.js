@@ -5,6 +5,7 @@
  *
  *   rank = the line's own score (how big / how rare, set by its detector)
  *        + who it's about (prominence 0-1: this season's points and minutes, or his name; whoWeight below, 0.205.0)
+ *        − the kind of stat (0.264.0: a line about blocks or turnovers gets less of its subject's name than one about points)
  *        + applies tonight (0.263.0: the line is about tonight's opponent, or its condition is met by tonight's game)
  *        + out of line with the league (0.263.0: where the mark sits among every team's or player's: the worst of 30, the
  *          longest of anyone)
@@ -84,6 +85,18 @@ export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) +
  *     nothing at OUT.pctNone. Claude proposed 0.8 for each; the user, shown tonight's first 50 before and after: "Start
  *     slightly conservative", so 0.6 each, and no lift for the page's Matchups group. For the user to move.
  */
+/**
+ * 0.264.0 (the user, 12/6: "type of stat where points is way more valuable than something like turnovers"; and of the list,
+ * where "Austin Reaves hasn't blocked a shot in 10 straight games" sat 11th on his name: "Start on all three"): the kind of
+ * stat a line is about, for every line that carries one, not only a star's zero. The scale is the one the user set for zeros
+ * on 12/1 (ZERO_STAT: points 1 … turnovers 0.2). It takes STAT.share of the name's lift off, in proportion to how little the
+ * stat counts: a big name lifts a line about blocks less than a line about points; a reserve's line hardly moves. The
+ * detector names the stat (`stat`, or a zero line's `zero.stat`); a line with none, or about something not on the scale, is
+ * left alone. Never read from the words.
+ */
+export const STAT = { share: 0.4 };
+export const statValue = (l) => { const k = l.stat ?? l.zero?.stat; if (typeof k !== "string") return null; const key = /pts$/.test(k) ? "pts" : k; return key in ZERO_STAT ? ZERO_STAT[key] : null; };
+export const statPart = (l, who) => { const v = statValue(l); return v == null || !(who > 0) ? 0 : -STAT.share * (1 - v) * who; };
 export const APPLY = { w: 0.6 };
 export const OUT = { w: 0.6, minPool: 10, byPlace: [1, 0.6, 0.35], bigPool: 100, pctFull: 0.01, pctNone: 0.1 };
 const TONIGHT_KINDS = new Set(["matchup", "vsopp", "collide"]);
@@ -119,7 +132,7 @@ export function lineRank(l, opts = {}) {
 }
 /** 0.252.0 (the user, 12/5: "I'd also like to see the score or weight for the notes on the command center"): lineRank's
  *  pieces, by name, so the page can show what put a line where it is. Their sum is lineRank. */
-export const RANK_PART = { score: "detector score", who: "who it's about", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
+export const RANK_PART = { score: "detector score", who: "who it's about", stat: "kind of stat", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare", news: "in the news", ledger: "seen before / updated", legend: "vs a legend" };
 /** The non-zero pieces, rounded to hundredths, for the page: { score: 4.2, who: 0.81, … } */
 export const compactParts = (P) => Object.fromEntries(Object.entries(P).filter(([, v]) => Math.abs(v) >= 0.005).map(([k, v]) => [k, Math.round(v * 100) / 100]));
 export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news = 0, led = 0 } = {}) {
@@ -132,7 +145,8 @@ export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news =
   const score = starLong ? (l.score || 0) * (LONG_OUT.starFresh / LONG_OUT.fresh) : (l.score || 0);
   const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
-  return { score, who: whoWeight(l, prom), applies: appliesTonight(l) ? APPLY.w : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
+  const who = whoWeight(l, prom);
+  return { score, who, stat: statPart(l, who), applies: appliesTonight(l) ? APPLY.w : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
 }
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, buzz = null, ledger = null }) {
   const gameOf = new Map();

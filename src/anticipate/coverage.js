@@ -123,6 +123,7 @@ export const LINE_HOMES = {
   // against one opponent
   vsopp: { home: "trends#vtab" }, rep30: { home: "trends#vtab" }, sameopp: { home: "defenses#hgames" }, beaten: { home: "situations#all" }, defense: { home: "defenses#all" },
   defpos: { why: "opponents' scoring by position against a team; no table", gap: true },
+  allowed: { why: "career highs in points a team has given up (0.264.0); the counts are in highs.json, no table yet", gap: true },
   // records and history
   career: { home: "records#items" }, careernext: { home: "records#items" }, mile76: { home: "records#board" }, mile76next: { home: "records#items" }, month30: { home: "records#items" },
   teambox: { home: "records#fgame" }, teamgame: { home: "records#fgame" }, league: { home: "records#book-t" },

@@ -3558,6 +3558,40 @@ await bridgeChecks(ok, root);
     ok(/\.\.\.\(l\.applies === true \|\| \(l\.kind === "sit" && typeof l\.tonight === "string"\) \? \{ applies: true \} : \{\}\), \.\.\.\(l\.out \? \{ out: l\.out \} : \{\}\)/.test(src) && /\.\.\.\(i\.out \? \{ out: i\.out \} : \{\}\)/.test(src),
       "ranking (0.263.0): a prepared line and a matchup item keep what the two new parts read on their way to the list (a situational split's tonight side counts as applying)");
   }
+  {
+    // 0.264.0 (the user, 12/6: "Start on all three"): the kind of stat, the Matchups lift, and career highs a team gives up.
+    const BS = await import("../src/anticipate/briefing.js"), HS = await import("../src/records/highs.js");
+    const reaves = BS.lineRankParts({ kind: "pstreak", player: "Austin Reaves", score: 3.56, zero: { stat: "blk", chance: 0.003 }, rare: true }, { prom: 0.95 });
+    const pts = BS.lineRankParts({ kind: "pstreak", player: "Austin Reaves", score: 3.56, zero: { stat: "pts", chance: 0.003 } }, { prom: 0.95 }), q4 = BS.lineRankParts({ kind: "split", player: "A", score: 3, zero: { stat: "q4pts" } }, { prom: 0.95 });
+    const bench = BS.lineRankParts({ kind: "shift", player: "B", score: 3, stat: "blk" }, { prom: 0.2 }), none = BS.lineRankParts({ kind: "shift", player: "A", score: 3 }, { prom: 0.95 }), odd = BS.lineRankParts({ kind: "shift", player: "A", score: 3, stat: "usage" }, { prom: 0.95 });
+    const tov = BS.lineRankParts({ kind: "shift", player: "A", score: 3, stat: "tov" }, { prom: 0.95 }), reb = BS.lineRankParts({ kind: "shift", player: "A", score: 3, stat: "reb" }, { prom: 0.95 });
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    ok(near(reaves.stat, -BS.STAT.share * 0.7 * reaves.who) && reaves.stat < -0.5 && pts.stat === 0 && q4.stat === 0 && Math.abs(bench.stat) < 0.1 && none.stat === 0 && odd.stat === 0 && tov.stat < reb.stat && reb.stat < 0
+      && BS.STAT.share === 0.4 && "stat" in BS.RANK_PART && /stat: "kind of stat"/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"))
+      && /const stat = \{ fg: "fgm", fg2: "fgm", fg3: "fg3m", ft: "ftm" \}\[r\.k\] \|\| r\.k;/.test(fs.readFileSync(path.join(root, "src", "situations", "shifts.js"), "utf8"))
+      && /\.\.\.\(typeof l\.stat === "string" \? \{ stat: l\.stat \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")),
+      "ranking (0.264.0; \"type of stat where points is way more valuable than something like turnovers\"; Austin Reaves's 10 games without a block at 11th): a line about a lesser stat gets less of its subject's name, by the scale set for zeros on 12/1 (blocks lose 0.7 of the share, rebounds 0.4, points nothing); a reserve's line hardly moves; a line that names no stat, or one off the scale, is left alone", JSON.stringify({ reaves: reaves.stat, bench: bench.stat, tov: tov.stat, reb: reb.stat }));
+    ok(/const LIFT = \{ "Records & milestones": 0\.8, "Last night": 0\.6, Streaks: 0\.5, Matchups: 0\.4, "Form & shifts": 0\.2, Injuries: -0\.5 \};/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8")),
+      "home page (0.264.0): the Matchups group has a lift of its own, a little under Streaks'");
+    // career highs given up: a veteran's 20+ that sets or ties his high counts; a rookie's, a reserve's 12 and a high short of his own don't
+    const Lp = (pts, side = 0) => [side, 1, 30, pts, 10, 20, 2, 5, 3, 4, 8, 5, 2, 1, 1, 2, 6, 2, 0];
+    const gg = (d, h, a, pl) => ({ d, id: d + h, h, a, hs: 110, as: 100, hb: [40, 85, 12, 30, 18, 22, 10, 34, 25, 8, 5, 13, 20], ab: [38, 90, 10, 33, 14, 18, 12, 30, 20, 6, 4, 15, 22], pl });
+    const vet = (hi) => Array.from({ length: 120 }, (_, i) => [`2024-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 27)).padStart(2, "0")}`, "MIA", 1, "W", 2, 30, i === 5 ? hi : 10, 5, 3, 1, 0, 1, 4, 10, 3, 2, 2]);
+    const cfA = { columns: ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"], players: { 11: vet(30), 12: vet(22), 13: vet(40), 14: vet(11), 15: [vet(5)[0]] } };
+    // SAS is home (side 0 = home in a row); the visitors are side 1
+    const rowsA = [gg("2026-11-11", "SAS", "CHI", { 14: Lp(12, 1), 13: Lp(35, 1) }), gg("2026-11-20", "SAS", "MIA", { 15: Lp(44, 1) }), gg("2026-12-02", "SAS", "TOR", { 12: Lp(23, 1) }), gg("2026-12-04", "SAS", "DAL", { 11: Lp(32, 1) }), gg("2026-12-03", "DEN", "UTA", { 13: Lp(40, 1) }),
+      ...["ATL", "BOS", "BKN", "CHA", "CLE", "DET", "IND", "LAC"].map((t, i) => gg(`2026-11-0${i + 1}`, t, "PHX", {}))];
+    const HA = HS.buildHighs({ rows: rowsA, careerFile: cfA, names: { 11: "Daniel Gafford", 12: "Jamal Shead", 13: "Vet Three", 14: "Reserve", 15: "Rookie" }, today: "2026-12-06" }).allowed;
+    const sas = HA.teams.SAS, den = HA.teams.DEN, lines = HS.allowedLines(HA, new Set(["SAS", "DEN", "ATL"]));
+    ok(sas.n === 2 && sas.run === 2 && sas.recent === 2 && sas.place === 1 && !sas.tied && sas.list.map((e) => e.n).join() === "Daniel Gafford,Jamal Shead" && den.n === 1 && den.list[0].tied === true && den.run === 1
+      && lines.length === 1 && lines[0].kind === "team" && lines[0].key === "allowed|SAS" && lines[0].stat === "pts" && lines[0].out.place === 1
+      && lines[0].text === "SAS has allowed a career high in points in 2 straight games (Daniel Gafford 32 on 12/4, Jamal Shead 23 on 12/2); 2 this season, the most in the NBA (next: DEN, 1). Counted: 20+ points by a player with 100+ career games; a tie counts"
+      && !("allowed" in HS.buildHighs({ rows: rowsA, careerFile: null, names: {}, today: "2026-12-06" })),
+      "patterns (0.264.0; \"the Spurs allowing the last two career-highs (December 2 and 4). if that becomes a pattern, then it's worth at least flagging\"): a team that has given up a career high in points in 2 of its last 3 games gets a line, with the season's count and its place in the NBA; a rookie's high, a reserve's 12 and a 35 short of his own 40 don't count, a tie does and says so; with no career file nothing is claimed", JSON.stringify({ sas, den, lines: lines.map((l) => l.text) }));
+    const sjN = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(/const neutralHome = new Set\(\(sb\.ok \? sb\.data\.games : \[\]\)\.filter\(\(g\) => g\.date === today && g\.neutral\)\.map\(\(g\) => g\.homeTri\)\);/.test(sjN) && /\.\.\.\(neutralHome\.has\(g\.homeTri\) \? \{ neutral: true \} : \{\}\)/.test(sjN) && /home: g\.neutral \? null : g\.home === t/.test(sjN),
+      "tonight (0.264.0): a neutral-site game is marked on the slate from the scoreboard, so a home or road record or split is not said to apply there");
+  }
   // 0.262.0: the scorer's weights are set by hand; nothing is fitted to the user's picks (the user, 12/6: "2 is fine", after
   // "you will receive the note and then fixate on that one stat and apply to all stats when everything is situational").
   const tool = await import("../tools/notes-scorer-weights.js"), { auc, WEIGHTS } = tool;

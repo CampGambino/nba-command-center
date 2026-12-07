@@ -642,12 +642,15 @@ for (const [tri, games] of Object.entries(perTeam)) {
   }
 }
 // 0.253.0 (the user, 12/5: "I like option B"): season and career highs for NBA Live (src/records/highs.js)
+let HIGHS_ALLOWED = null;   // 0.264.0: career highs in points given up, team by team (the ranked list's lines are made further down)
 try {
   const zlib = await import("node:zlib"), { buildHighs } = await import("../src/records/highs.js");
   const cf = path.join(root, "src", "data", "player-logs-career.json.gz");
   const careerFile = fs.existsSync(cf) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(cf))) : null;
   const H = buildHighs({ rows, careerFile, names: NAMES, today, slate: (tonight || []).map((g) => ({ away: g.away, home: g.home })) });
   fs.writeFileSync(path.join(root, "docs", "data", "highs.json"), JSON.stringify({ generatedAt: out.generatedAt, today, ...H }));
+  HIGHS_ALLOWED = H.allowed || null;
+  if (HIGHS_ALLOWED) console.log(`career highs allowed: ${Object.entries(HIGHS_ALLOWED.teams).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([t, x]) => `${t} ${x.n}${x.run >= 2 ? ` (${x.run} straight)` : ""}`).join(", ")}`);
   console.log(`highs: ${Object.keys(H.players).length} players through ${H.through}${careerFile ? "" : " (no career file: career highs are this season's)"}; NBA's best: ${H.best.player.pts?.[0]} points, ${H.best.player.reb?.[0]} rebounds, ${H.best.player.ast?.[0]} assists`);
 } catch (e) { console.error(`highs not written: ${e.message}`); }
 // Streaks and anomalies: active streaks, team streaks, unusual games on each of the last 7 game dates.
@@ -676,7 +679,10 @@ try {
     const { prepLines } = await import("../src/anticipate/prep.js");
     const wf = path.join(root, "docs", "data", "watch.json");
     const w = fs.existsSync(wf) ? JSON.parse(fs.readFileSync(wf, "utf8")) : { games: [] };
-    const slate = (w.today === today ? w.games : []).map((g) => ({ away: g.awayTri, home: g.homeTri }));
+    // 0.264.0: a neutral-site game (a Cup semifinal, a game abroad) is marked, so no line says a home or road record or split
+    // applies tonight (situational.js and records.js recordTonight both ask); the scoreboard says which games are
+    const neutralHome = new Set((sb.ok ? sb.data.games : []).filter((g) => g.date === today && g.neutral).map((g) => g.homeTri));
+    const slate = (w.today === today ? w.games : []).map((g) => ({ away: g.awayTri, home: g.homeTri, ...(neutralHome.has(g.homeTri) ? { neutral: true } : {}) }));
     // 0.106: every player's runs by franchise since 1993-94, so a streak line can say where a run stands in his team's history.
     try {
       const rf = path.join(root, "src", "data", seasonFile("player-feat-runs", ".json.gz"));
@@ -1127,6 +1133,10 @@ try {
           kind: "team", team: u.team, player: null, key: `unusual|${u.team}|${u.key}`, rare: u.p <= 0.02, ...(T.applies ? { applies: true } : {}), ...(T.out ? { out: T.out } : {}),
           text: T.text, score: Math.round((3.2 + Math.min(1, Math.max(0, -Math.log10(u.p) - 1))) * 100) / 100 }; });
         prep.lines.push(...ul);
+        // 0.264.0 (the user, 12/6: "the Spurs allowing the last two career-highs … if that becomes a pattern, then it's worth
+        // at least flagging"): tonight's teams that keep giving up career highs in points (src/records/highs.js)
+        try { const { allowedLines } = await import("../src/records/highs.js"); const al = allowedLines(HIGHS_ALLOWED, tonightTeams); prep.lines.push(...al);
+          if (al.length) console.log(`career highs allowed: ${al.length} line(s) for tonight's teams (${al.map((l) => l.text.slice(0, 60)).join("; ")})`); } catch (e) { prep.errors.push(`career highs allowed: ${e.message}`); }
         console.log(`team situations: ${ul.length} unusual record(s) for tonight's teams in the ranked list${ul.length ? ` (${ul.map((l) => l.text.slice(0, 40)).join("; ")})` : ""}`);
       } catch (e) { prep.errors.push(`unusual situations: ${e.message}`); console.error(`unusual situations not added: ${e.message}`); }
       // 0.80: every franchise's season records since 1946-47 (the NBA Guide): record since a season, pace against its own history.

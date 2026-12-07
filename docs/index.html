@@ -627,12 +627,13 @@ function renderSpotlight(b, injuries) {
   // Importance for this page: the briefing's rank, with outliers and milestones lifted and routine league-rank notes lines
   // ("T-4th in NBA in minutes") lowered (the user, 11/24: "the outliers and key milestones require a bigger spotlight").
   const tagOf = (l) => (l.kind === "history" ? (l.text.match(/^[A-Z]{3} notes(?: — [^:]+)?: ([^·]+) ·/) || [])[1] || "" : "");
-  const LIFT = { "Records & milestones": 0.8, "Last night": 0.6, Streaks: 0.5, "Form & shifts": 0.2, Injuries: -0.5 };
+  // 0.264.0 (the user, 12/6: "Start on all three"): Matchups get a lift too, a little under Streaks' ("Start slightly conservative")
+  const LIFT = { "Records & milestones": 0.8, "Last night": 0.6, Streaks: 0.5, Matchups: 0.4, "Form & shifts": 0.2, Injuries: -0.5 };
   const pageLift = (l) => { const t = tagOf(l); return { group: LIFT[groupOf(l)] || 0,
     tag: /NBA history|all-time|Only one/i.test(t) ? 0.6 : /(?:\d(?:st|nd|rd|th) in NBA|Leads NBA|Most in NBA)\s*$/.test(t) ? -1 : /team history/i.test(t) ? -0.3 : 0 }; };
   const imp = (l) => { const P = pageLift(l); return l.rank + P.group + P.tag; };
   // 0.252.0: "5.95 = detector score 4.30 + who it's about 0.85 + … ; this page: Records & milestones +0.8"
-  const WT_WORD = { score: "detector score", who: "who it's about", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare",
+  const WT_WORD = { score: "detector score", who: "who it's about", stat: "kind of stat", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare",
     news: "in the news", ledger: "seen before / updated", legend: "vs a legend", lastNight: "last night", offSlate: "not a game tonight" };
   const sg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
   wtHtml = (l) => { const P = pageLift(l), w = l.w || { score: l.rank };

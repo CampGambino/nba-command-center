@@ -712,7 +712,7 @@ function matchupLines(matchups, teams, today) {
     if (!teams.has(g.away) && !teams.has(g.home)) continue;
     // 0.206.0: 12 a game (was 6), so tonight's matchup lines reach the ranking and the ranking decides
     for (const i of (g.items || []).slice(0, 12)) { const text = labelled(i.tag, i.text), old = `${i.tag}: ${i.text}`;
-      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), ...(Array.isArray(i.dates) ? { dates: i.dates } : {}), ...(i.out ? { out: i.out } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
+      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), ...(Array.isArray(i.dates) ? { dates: i.dates } : {}), ...(i.out ? { out: i.out } : {}), ...(i.collide && typeof i.stat === "string" ? { stat: i.stat } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
   }
   return out;
 }
@@ -923,7 +923,8 @@ export function prepStoryLines(prep, teams, games, today) {
     .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: l.zero } : {}), ...(l.needs ? { needs: l.needs } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}), ...(l.was ? { was: l.was } : {}),
       // 0.263.0: what the ranking's two new parts read (briefing.js): the line's condition is met by tonight's game (a
       // situational split says which side tonight is on: `tonight`), and where its mark sits among the league's
-      ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : {}), ...(l.out ? { out: l.out } : {}) }));   // 0.208.6: was, so a reworded line keeps its first-seen date
+      ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : {}), ...(l.out ? { out: l.out } : {}),
+      ...(typeof l.stat === "string" ? { stat: l.stat } : {}) }));   // 0.264.0: the stat it is about, where the detector names one   // 0.208.6: was, so a reworded line keeps its first-seen date
 }
 /**
  * 0.208.6 (the user's 12/1 review of the home page): one fact, said once, across detectors.

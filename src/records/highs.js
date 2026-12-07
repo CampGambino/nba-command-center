@@ -38,6 +38,42 @@ function highOf(games, k) {
   return v < 0 ? null : [v, n, d, o];
 }
 
+/**
+ * 0.264.0 (the user, 12/6: "even something like the Spurs allowing the last two career-highs (December 2 and 4). if that
+ * becomes a pattern, then it's worth at least flagging"): career highs in points given up, team by team.
+ * A game counts when a player with ALLOWED.career or more career games going in scores ALLOWED.pts or more and sets or
+ * ties his career high (both bars are Claude's: a rookie raises his high most weeks, and a reserve's career-high 12 is
+ * not the pattern meant). Flagged for a team in ALLOWED.of of its last ALLOWED.last games, or when it has given up the
+ * most in the NBA (ALLOWED.season or more).
+ */
+export const ALLOWED = { career: 100, pts: 20, of: 2, last: 3, season: 4, keep: 6 };
+const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const ordW = (n) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
+/**
+ * Tonight's teams with the pattern. allowed: buildHighs().allowed; teams: a Set of tricodes.
+ * -> [{ kind: "team", team, player: null, key, text, score, stat: "pts", out? }]
+ */
+export function allowedLines(allowed, teams) {
+  const out = [];
+  for (const tri of teams || []) {
+    const A = allowed?.teams?.[tri];
+    if (!A || !A.n) continue;
+    const top = A.place === 1 && !A.tied && A.n >= ALLOWED.season;
+    if (!(A.run >= ALLOWED.of || A.recent >= ALLOWED.of || top)) continue;
+    const names = (list) => list.map((e) => `${e.n} ${e.v} on ${md(e.d)}${e.tied ? " (tied)" : ""}`).join(", ");
+    const head = A.run >= ALLOWED.of ? `${tri} has allowed a career high in points in ${A.run} straight games (${names(A.list.slice(0, Math.min(A.run, 4)))})`
+      : A.recent >= ALLOWED.of ? `${tri} has allowed a career high in points in ${A.recent} of its last ${ALLOWED.last} games (${names(A.list.slice(0, A.recent))})`
+      : `${tri} has allowed ${A.n} career highs in points this season (latest: ${names(A.list.slice(0, 1))})`;
+    const nx = !A.next?.length ? "" : A.next.length > 3 ? ` (${A.next.length} teams have ${A.next[0].n})` : ` (next: ${A.next.map((x) => x.team).join(", ")}, ${A.next[0].n})`;
+    const lg = A.place <= 3 ? `, ${A.tied ? "tied for " : ""}the ${A.place === 1 ? "" : `${ordW(A.place)}-`}most in the NBA${A.place === 1 ? nx : ""}` : "";
+    const season = head.includes("this season") ? lg.replace(/^, /, ", ") : `; ${A.n} this season${lg}`;
+    out.push({ kind: "team", team: tri, player: null, key: `allowed|${tri}`, stat: "pts", ...(A.place <= 3 ? { out: { place: A.place, of: allowed.of } } : {}),
+      score: Math.round((3.3 + Math.min(0.6, 0.3 * Math.max(0, A.run - ALLOWED.of)) + (A.place === 1 ? 0.3 : 0)) * 100) / 100,
+      text: `${head}${season}. Counted: ${ALLOWED.pts}+ points by a player with ${ALLOWED.career}+ career games; a tie counts` });
+  }
+  return out;
+}
+
 export function buildHighs({ rows = [], careerFile = null, names = {}, today = null, slate = [] } = {}) {
   const season = rows.filter((g) => g.pl && !g.cupFinal && (!today || g.d < today)).sort((a, b) => a.d.localeCompare(b.d));
   const through = season.length ? season[season.length - 1].d : null;
@@ -65,9 +101,12 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
   const past = (id) => (careerFile?.players?.[id] || []).filter((r) => r[col.date] < start && (col.type == null || r[col.type] === 2))
     .map((r) => { const g = { d: r[col.date], opp: r[col.opp] }; for (const k of CAREER_STATS) g[k] = col[k] != null ? r[col[k]] || 0 : 0; return g; });
   const tonightOpp = new Map(slate.flatMap((g) => [[g.away, g.home], [g.home, g.away]]));
-  const players = {};
+  const players = {}, events = [];
   for (const [id, G] of Object.entries(mine)) {
     const P = past(id), all = [...P, ...G], t = G[G.length - 1].team;
+    // 0.264.0: each game this season in which he set or tied his career high in points, for the teams that gave them up
+    if (P.length) { let hi = P.reduce((m, g) => Math.max(m, Math.round(g.pts || 0)), 0);
+      G.forEach((g, i) => { const v = Math.round(g.pts || 0); if (P.length + i >= ALLOWED.career && v >= ALLOWED.pts && v >= hi) events.push({ id, n: names[id] || id, t: g.team, opp: g.opp, d: g.d, v, tied: v === hi }); if (v > hi) hi = v; }); }
     const s = {}, c = {};
     for (const k of SEASON_STATS) s[k] = highOf(G, k);
     for (const k of CAREER_STATS) c[k] = highOf(all, k);
@@ -94,5 +133,20 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
     rookie: Object.fromEntries(SEASON_STATS.map((k) => [k, bestOf(R, k, pWho)])),
     team: Object.fromEntries(TEAM_STATS.map((k) => [k, bestOf(T, k, tWho)])),
   };
-  return { v: 1, through, stats: SEASON_STATS, careerStats: CAREER_STATS, teamStats: TEAM_STATS, players, best };
+  // career highs in points allowed, by team: the count, the run of games in a row, how many of the last few, the latest ones
+  const allowedTeams = {};
+  for (const [tri, G] of Object.entries(team)) {
+    const mineEv = events.filter((e) => e.opp === tri).sort((a, b) => b.d.localeCompare(a.d) || b.v - a.v), on = new Set(mineEv.map((e) => e.d));
+    const dates = G.map((g) => g.d).sort();
+    let run = 0; for (let i = dates.length - 1; i >= 0 && on.has(dates[i]); i--) run++;
+    allowedTeams[tri] = { n: mineEv.length, run, recent: dates.slice(-ALLOWED.last).filter((d) => on.has(d)).length, list: mineEv.slice(0, ALLOWED.keep).map(({ id, n, t, d, v, tied }) => ({ id, n, t, d, v, ...(tied ? { tied: true } : {}) })) };
+  }
+  for (const [tri, A] of Object.entries(allowedTeams)) {
+    const more = Object.values(allowedTeams).filter((x) => x.n > A.n).length, same = Object.entries(allowedTeams).filter(([t, x]) => t !== tri && x.n === A.n);
+    const behind = Object.entries(allowedTeams).filter(([, x]) => x.n < A.n).sort((a, b) => b[1].n - a[1].n);
+    A.place = more + 1; if (same.length) A.tied = true;
+    A.next = behind.filter(([, x]) => x.n === behind[0][1].n).map(([t2, x]) => ({ team: t2, n: x.n }));
+  }
+  const allowed = { stat: "pts", career: ALLOWED.career, min: ALLOWED.pts, of: Object.keys(allowedTeams).length, teams: allowedTeams };
+  return { v: 1, through, stats: SEASON_STATS, careerStats: CAREER_STATS, teamStats: TEAM_STATS, players, best, ...(careerFile ? { allowed } : {}) };
 }
