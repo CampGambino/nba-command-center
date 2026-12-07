@@ -117,12 +117,20 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   card NBA Live ends and trims in one pass, before the bridge's checks run, is not sent again. If any of the three
   changes, say so first.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
-  (the flip side), `hold`, `t` and `wt` (where in the game it happened).
-- **A key NBA Live may rely on** (the user, 12/7: "the 40 pt radar can stand down"): a player's 40-point-game card is
-  `cc-feat-p40-<player id>-<game id>`. It comes up as "ON THE VERGE" once he is within 5 points of 40 and becomes
-  "CAREER FEAT" when he gets there, for the players on the site's 40-point-games board only (26 on 12/7). While that
-  key is in `ALERT_STORIES` and has not ended, NBA Live's own 40-PT RADAR for that player and game stands down; for
-  everyone else the radar is the only card. The bridge will not rename this key without saying so first.
+  (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+- **`chase`, which NBA Live relies on** (v60; and since NBA Live 2026.12.07.2 for the user's call of 12/7, "the 40 pt
+  radar can stand down"). Every card counting down to a mark carries `chase: { stat, need, name }` when its stat is
+  one of `pts`, `reb`, `ast`, `3pm`, `stl`, `blk`: `need` is how many more he needs, a whole number above 0, and `name`
+  is the player's name as NBA Live's box score has it (`p.name`). The card loses the field once the mark is reached.
+  NBA Live holds its 40-PT RADAR / WATCH (and the 50-point ones and up) while a `cc-` card for the same `gameId` has
+  `chase.stat` "pts", the same `name`, and his points plus `need` equal to the mark, and brings it back if the card
+  goes; its 40-PT GAME card is not held. The bridge's own 40-point-game card is `cc-feat-p40-<player id>-<game id>`
+  ("ON THE VERGE" within 5 points of 40, for the players on the site's 40-point-games board, 26 on 12/7). `need` is
+  measured from the same box score the card is built on, so with `boxAt` it agrees with NBA Live's box, not with a
+  scoreboard that has run ahead. The bridge will say before `chase` changes shape or comes off a points card.
+  One thing the match can't tell apart: a career chase carries `chase` too (points still needed for a career mark),
+  and his points plus that `need` are the same all game: what he needed at the tip. On a night that is exactly 40,
+  the radar is held for a card that is about the career mark.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 

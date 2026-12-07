@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.274.2 (2026-12-07): `docs/NBA-LIVE.md` gives the shape of `chase`, which NBA Live's 40-PT RADAR now stands down on
+
+- **What:** the page's cards section says what `chase: { stat, need, name }` is, which cards carry it, and how NBA Live 2026.12.07.2 uses it: its 40-PT RADAR / WATCH (and 50 and up) is held while a `cc-` card for the same game has `chase.stat` "pts", the same name, and points plus `need` equal to the mark. It replaces 0.274.1's line, which had NBA Live reading the card's key. The page also says the one case the match can't tell apart (a career chase that needed exactly 40 at the tip). No code changes; the bridge stays v73.
+- **Why:** NBA Live's session, 12/7, pasted by the user: "NBA Live finds your card by its cc- key, the same gameId, and chase { stat: "pts", need, name }, where the player's points plus need equals the mark. So this now depends on the chase field staying on your points-chase cards with the right need and the player's name as NBA Live's box score has it. Please tell me before that changes."
+- **Test:** 1,646 checks pass, one new: the page carries the shape and the rule, and every `chase` the bridge sends is built by `chaseOf` (stat, a need above 0, the name from the box score). The feat card's chase was already tested (`{"stat":"pts","need":5,"name":"James Harden"}`).
+- **Unproven:** the two cards together inside NBA Live have not been seen here; NBA Live reports its side built and audited.
+
 ## 0.274.1 (2026-12-07): `docs/NBA-LIVE.md` names the key of the bridge's 40-point-game card, so NBA Live's 40-PT RADAR can stand down for it
 
 - **What:** the page's cards section now gives the key `cc-feat-p40-<player id>-<game id>`, when that card is up ("ON THE VERGE" within 5 points of 40, "CAREER FEAT" at 40, for the 26 players on the 40-point-games board), and that the key won't be renamed without notice. No code changes; the bridge stays v73.
