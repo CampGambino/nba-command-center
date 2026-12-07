@@ -118,6 +118,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   changes, say so first.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `hold`, `t` and `wt` (where in the game it happened).
+- **A key NBA Live may rely on** (the user, 12/7: "the 40 pt radar can stand down"): a player's 40-point-game card is
+  `cc-feat-p40-<player id>-<game id>`. It comes up as "ON THE VERGE" once he is within 5 points of 40 and becomes
+  "CAREER FEAT" when he gets there, for the players on the site's 40-point-games board only (26 on 12/7). While that
+  key is in `ALERT_STORIES` and has not ended, NBA Live's own 40-PT RADAR for that player and game stands down; for
+  everyone else the radar is the only card. The bridge will not rename this key without saying so first.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 

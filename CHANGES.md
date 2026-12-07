@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.274.1 (2026-12-07): `docs/NBA-LIVE.md` names the key of the bridge's 40-point-game card, so NBA Live's 40-PT RADAR can stand down for it
+
+- **What:** the page's cards section now gives the key `cc-feat-p40-<player id>-<game id>`, when that card is up ("ON THE VERGE" within 5 points of 40, "CAREER FEAT" at 40, for the 26 players on the 40-point-games board), and that the key won't be renamed without notice. No code changes; the bridge stays v73.
+- **Why:** NBA Live's audit, 12/6: Anthony Davis had the bridge's "ON THE VERGE · 5 points from his 47th 40-point game" beside NBA Live's own 40-PT RADAR. The user, 12/7: "the 40 pt radar can stand down".
+- **Test:** 1,645 checks pass, one new: the page carries the key, the bridge still builds it that way, and the published board is still `p40`.
+- **Unproven:** nothing changes until NBA Live's side reads the key and stands its radar down; that is its change, not seen here.
+
 ## 0.274.0 (2026-12-07): bridge v73: the foul and rotation cards go by NBA Live's `boxAt` too
 
 - **What:** with `boxAt`, the cards read from the players' rows and the plays (foul trouble, fouling out, "STILL ON THE BENCH", "HASN'T CHECKED IN", "NOT OUT FOR THE 3RD", full halves and games) are timed by the box score's own period and clock, and `computeOnCourt` is asked about the game as of that moment. The cards built on the score alone (quarters and halves, the looked-up game states, leads) keep the scoreboard. Without `boxAt`, or with `?ccboxat=off`, nothing changes. `docs/NBA-LIVE.md` says so, and that the bridge writes nothing onto its copy of a game.

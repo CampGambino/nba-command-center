@@ -3649,6 +3649,10 @@ await bridgeChecks(ok, root);
       `NBA-LIVE.md (0.267.0) lists the fields the bridge reads inside a game: a team's (${sideF.length}), a player's (${statF.length}) and a play's (${playF.length})${inner.length ? "; not listed: " + inner.join(", ") : ""}; and it names ?cchold=off`);
     ok(["{ type: \"gf-ready\" }", "{ type: \"gf-height\", height }", "{ type: \"gf-select\", gameId, date }", "{ type: \"gf-refresh\", gameId }", "event.source === window.parent", "embed=1", "at most once in 30 seconds"].every((t) => nl.includes(t)),
       "NBA-LIVE.md (0.266.1) carries the Game Flow embed's four messages with their fields, as the page's script has them");
+    // 0.274.1: NBA Live's 40-PT RADAR stands down while the bridge's 40-point-game card is up, so that card's key is
+    // part of the page: the bridge must still build it this way, and the published board must still be called p40.
+    ok(/`cc-feat-p40-<player id>-<game id>`/.test(nl) && /var k = "cc-feat-" \+ key \+ "-" \+ p\.id \+ "-" \+ gid;/.test(bj) && JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).boards?.p40?.min?.pts === 40,
+      "NBA-LIVE.md (0.274.1) names the key of the bridge's 40-point-game card (cc-feat-p40-<player id>-<game id>), as the bridge builds it");
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");
