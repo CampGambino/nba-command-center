@@ -274,7 +274,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 73;
+  var VERSION = 74;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -335,7 +335,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, ftNote: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -2989,8 +2989,13 @@ function teamStake(t, g) {
         // v18 (the user, 11/16: "alex sarr in foul trouble means that's why he's not in… so both alerts aren't active"):
         // in the first half a starter with two or more fouls who is sitting past his usual return is on the bench for
         // the fouls. That is this card, with where he has been since; the bench card is not fired for him.
-        var sitting = benchFor(p);
-        if (!live || !regular || per < 1 || (pf <= Math.min(per, 4) && !sitting)) return;
+        // v74 (NBA Live's session, 12/7: Sabonis's card took "on the bench since Q1 5:05 (usually back by Q2 10:53)"
+        // on v72 and "keeps it to the final", though he came back at Q2 6:12): the note says where he is now, so it
+        // comes off when he is back in, or when the half it is about is over. A card that carried the note is written
+        // once more without it; before, a card whose fouls no longer outran the period was never written again.
+        var sitting = benchFor(p), noteKey = game.id + "|" + p.id, noted = !!state.ftNote[noteKey];
+        if (!live || !regular || per < 1 || (pf <= Math.min(per, 4) && !sitting && !noted)) return;
+        if (sitting) state.ftNote[noteKey] = 1; else delete state.ftNote[noteKey];
         state.ftShown[game.id + "|" + p.id] = per;
         // v19 (the user, 11/16: "the text in the foul trouble alerts is too much. the details can go on the back of the
         // card"): the front says who, which foul and when; the season count, tonight's line and the rule are on the back.

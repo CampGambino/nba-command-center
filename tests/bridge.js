@@ -504,6 +504,18 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ok(c6("cc-ft-52-g5") && c6("cc-ft-52-g5").text === "Foul Guy (GSW) — 3rd foul, Q2 8:00" && /8 of 12 games this season/.test(c6("cc-ft-52-g5").sub) && /In early foul trouble in 8 of 12 games this season, fouled out once/.test(c6("cc-ft-52-g5").backHtml) && !/points in \d+ minutes/.test(c6("cc-ft-52-g5").backHtml)
     && c6("cc-ft-52-g5").type === "streak" && !c6("cc-ft-52-g5").statLine && !c6("cc-ft-54-g5"),
     "bridge v5: foul trouble (3 fouls in the 2nd) with his season record, tonight's game left out (a later build can hold it); a bench player with no rotation history doesn't get one", c6("cc-ft-52-g5") && c6("cc-ft-52-g5").text);
+  // v74 (NBA Live's session, 12/7: a foul card took the bench note and "keeps it to the final" after the player was back).
+  // Sits Long, a starter with 2 fouls, is 4:30 past his usual return at 8:00 of the 2nd: his foul card says where he is.
+  // A read later he is on the floor: the note comes off, and the card is otherwise the same.
+  { const g74 = JSON.parse(JSON.stringify({ ...g5, id: "g74" })); g74.boxscore.away.find((p) => p.id === "50").pf = 2;
+    const floor = { away: new Set(court.away), home: new Set(court.home) };
+    const r74 = run({ games: [g74], extra: { computeOnCourt: () => floor } }); await flush(); r74.ctx.runAlertChecks(); await flush();
+    const sat = r74.cards.get("cc-ft-50-g74")?.text;
+    floor.away.add("50"); g74.clock = "7:30"; r74.ctx.runAlertChecks(); await flush();
+    const back = r74.cards.get("cc-ft-50-g74")?.text;
+    g74.clock = "7:00"; r74.ctx.runAlertChecks(); await flush();
+    ok(/^Sits Long \(GSW\) — 2nd foul, Q2 8:00 · on the bench since Q1 4:24 \(usually back by /.test(sat || "") && back === "Sits Long (GSW) — 2nd foul, Q2 8:00" && r74.cards.get("cc-ft-50-g74")?.text === back,
+      "bridge v74: a foul card's \"on the bench since…\" note comes off once the player is back in", JSON.stringify({ sat, back })); }
   // v73 (NBA Live's session, 12/7: with its summary answer one update behind the scoreboard, "STILL ON THE BENCH for one
   // update, then 'is back in, Q2 6:00'. The plays with their return were one read behind the clock"). The foul and
   // rotation cards go by boxAt. Here the scoreboard is at 8:00 of the 2nd and the box and plays are from 9:10: Sits Long

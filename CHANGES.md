@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.275.0 (2026-12-07): bridge v74: a foul card's "on the bench since…" note comes off when the player is back in
+
+- **What:** a FOUL TROUBLE card that took the note "on the bench since Q1 5:05 (usually back by Q2 10:53)" is written once more without it when the player returns, or when the half the note is about is over. Before, the card was only written while his fouls outran the period or he was sitting, so the note stayed to the final. `docs/NBA-LIVE.md` says so, and now gives NBA Live's own 40-point card (`pts40-<game id>-<player id>`: RADAR 35-36, WATCH 37-39, GAME 40+) and how it stands down for the bridge's, in its session's words.
+- **Why:** NBA Live's session, 12/7, pasted by the user, on Sabonis's card: "v72 adds 'on the bench since Q1 5:05 (usually back by Q2 10:53)' at update 19 (Q2 6:00) and keeps it to the final. v73 never adds it. ESPN's plays say he sat at Q1 5:05 and came back at Q2 6:12… Worth a look." v73 was right not to add it (the plays were a read behind the clock on v72). The note staying after a return is the bug, and it would have happened to a true note too.
+- **Test:** 1,647 checks pass, one new, which fails on v73 (the note stays). 12/6 replayed on v73 and v74, clean and with the box a read behind: the same 62 cards, words and times; no card took the note that night, so the replay shows no harm, not the fix.
+- **Unproven:** not run inside NBA Live. "Neither version shows the note while it was true (Q2 10:53 to 6:12)" is the user's 4:30 wait at work, not changed: the note starts 4:30 after the usual return (Q2 6:23), and he was back 11 seconds later.
+
 ## 0.274.2 (2026-12-07): `docs/NBA-LIVE.md` gives the shape of `chase`, which NBA Live's 40-PT RADAR now stands down on
 
 - **What:** the page's cards section says what `chase: { stat, need, name }` is, which cards carry it, and how NBA Live 2026.12.07.2 uses it: its 40-PT RADAR / WATCH (and 50 and up) is held while a `cc-` card for the same game has `chase.stat` "pts", the same name, and points plus `need` equal to the mark. It replaces 0.274.1's line, which had NBA Live reading the card's key. The page also says the one case the match can't tell apart (a career chase that needed exactly 40 at the tip). No code changes; the bridge stays v73.
