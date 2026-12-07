@@ -98,7 +98,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 5,
-   "markets": 189
+   "markets": 197
   },
   "KXNBA1HTEAMTOTAL": {
    "title": "NBA 1st Half Team Total",
@@ -223,7 +223,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 5,
-   "markets": 189
+   "markets": 197
   },
   "KXNBATEAMSALE": {
    "title": "Pro Basketball Team to be Sold",
@@ -243,7 +243,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 5,
-   "markets": 240
+   "markets": 243
   },
   "KXNBAPACIFIC": {
    "title": "Pro Basketball Pacific Division Winner",
@@ -333,7 +333,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 5,
-   "markets": 238
+   "markets": 242
   },
   "KXNBATEAMMATE": {
    "title": "NBA Teammate of the Year",
@@ -433,7 +433,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 4,
-   "markets": 102
+   "markets": 103
   },
   "KXNBANEXTCOACH": {
    "title": "NBA Next Head Coach",
@@ -458,7 +458,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 5,
-   "markets": 240
+   "markets": 243
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -618,7 +618,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 5,
-   "markets": 170
+   "markets": 171
   },
   "KXNBACUP1STTEAM": {
    "title": "NBA Cup All-Tournament Team",
@@ -628,7 +628,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 5,
-   "markets": 238
+   "markets": 242
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
@@ -688,7 +688,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 4,
-   "markets": 97
+   "markets": 103
   },
   "KXNBA4QSPREAD": {
    "title": "NBA 4th Quarter Spread",
@@ -708,7 +708,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 5,
-   "markets": 170
+   "markets": 171
   },
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
@@ -734,9 +734,9 @@
   "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBA-27": "San Antonio 24%",
   "KXNBACOY-27": "Chris Finch 24%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 52%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 53%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
-  "KXNBAROY-27": "Darius Acuff Jr. 37%",
+  "KXNBAROY-27": "Darius Acuff Jr. 35%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAATLANTIC-26": "Boston 42%",
   "KXNBANORTHWEST-26": "Minnesota 51%",
@@ -747,8 +747,8 @@
   "KXNBAMVP-27": "Victor Wembanyama 63%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAWEST-27": "San Antonio 37%",
-  "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBACUP-26": "San Antonio 52%",
+  "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBACLUTCH-27": "Tyrese Maxey 15%",
   "KXNBAEAST1SEED-26": "Boston 31%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
