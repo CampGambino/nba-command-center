@@ -3623,9 +3623,14 @@ await bridgeChecks(ok, root);
     ok(fetched.length === 15 && !missing.length,
       `NBA-LIVE.md and DATA.md (0.266.1) both name every file the bridge downloads (${fetched.length} of 15 found in the bridge${missing.length ? "; missing: " + missing.join(", ") : ""})`);
     const tested = [...new Set([...bj.matchAll(/typeof ([A-Za-z_$][A-Za-z0-9_$]*) *[!=]==? *"(?:function|undefined)"/g)].map((m) => m[1]))].filter((n) => /^[a-z]/.test(n) ? !/^(ft0)$/.test(n) : /^(ALERT_STORIES|NBA_[A-Z_]+)$/.test(n));
-    const unnamed = [...tested, "GAMES"].filter((n) => !nl.includes("`" + n + "`") && !nl.includes("`" + n + "("));
-    ok(tested.length >= 12 && !unnamed.length,
-      `NBA-LIVE.md (0.266.1) names every part of NBA Live the bridge tests for before use (${tested.length}${unnamed.length ? "; not named: " + unnamed.join(", ") : ""})`);
+    // 0.266.2 (NBA Live's session, 12/6: "NBA Live has no top-level dropCard. It's the bridge's own function"): a name the
+    // bridge declares itself is not NBA Live's, whatever it tests for, and must not be on NBA Live's list.
+    const own = (n) => new RegExp(`\\n  function ${n.replace(/\$/g, "\\$")}\\(`).test(bj);
+    const theirs = tested.filter((n) => !own(n)), mine = tested.filter(own);
+    const unnamed = [...theirs, "GAMES"].filter((n) => !nl.includes("`" + n + "`") && !nl.includes("`" + n + "("));
+    const listed = (nl.match(/\*\*Used when present\.\*\*[\s\S]*?\n\n([\s\S]*?)\n\n/) || [])[1] || "", wrongly = mine.filter((n) => listed.includes("`" + n + "`"));
+    ok(theirs.length >= 12 && !unnamed.length && mine.includes("dropCard") && listed.includes("`endStory`") && !wrongly.length,
+      `NBA-LIVE.md (0.266.2) names every part of NBA Live the bridge tests for before use (${theirs.length}), and none the bridge declares itself (${mine.join(", ")}${unnamed.length ? "; not named: " + unnamed.join(", ") : ""}${wrongly.length ? "; wrongly listed as NBA Live's: " + wrongly.join(", ") : ""})`);
     const gameFields = [...new Set([...bj.matchAll(/\bgame\.([A-Za-z_]+)/g)].map((m) => m[1]))], noField = gameFields.filter((f) => !nl.includes("`" + f + "`"));
     ok(gameFields.length >= 9 && !noField.length && /Every key the bridge uses starts with `cc-`/.test(nl),
       `NBA-LIVE.md (0.266.1) lists every field the bridge reads from a game (${gameFields.length}${noField.length ? "; not listed: " + noField.join(", ") : ""})`);

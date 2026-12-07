@@ -39,8 +39,12 @@ One line in NBA Live, just before `</body>`:
 
 **Used when present.** Each is tested for before use; without one, the cards that depend on it say less or are not made:
 
-`fmtAlertStatLine`, `isPlayoffSlate`, `endStory`, `dropCard`, `ALERT_STORIES`, `computeOnCourt`, `playToAbsT`,
+`fmtAlertStatLine`, `isPlayoffSlate`, `endStory`, `ALERT_STORIES`, `computeOnCourt`, `playToAbsT`,
 `teamOfficialTotal`, `NBA_TEAM_RECORDS`, `NBA_TEAM_QUARTER_PTS`, `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
+
+`ALERT_STORIES` is read as a Map keyed by a card's key (`has`, `get`, `delete`). The bridge takes down a card of its own with
+its own function (named `dropCard` inside the bridge; NBA Live has no top-level function of that name and needs none): it
+removes the entry's `el` from the page and deletes the key from `ALERT_STORIES`. It only does this to keys it fired itself.
 
 Renaming or removing any name in this section changes or switches off the bridge's cards. Say so to the user first.
 

@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.266.2 (2026-12-07): `dropCard` is the bridge's own, not NBA Live's (a correction to `docs/NBA-LIVE.md`)
+
+- **What:** `dropCard` comes off the page's list of NBA Live names the bridge uses when present (eleven now). The page says what is true instead: the bridge takes down its own cards with its own function, through `ALERT_STORIES` read as a Map (`has`, `get`, `delete`, and the entry's `el`). No code changes.
+- **Why:** NBA Live's session, 12/6: "NBA Live has no top-level dropCard. It's the bridge's own function (cc-bridge.js, function dropCard(key), around line 2787)... Please move it off the list or mark it as the bridge's own." It is right: the bridge declares it at line 2787. Claude's list was built from every name the bridge tests with `typeof`, and one line tests its own function that way.
+- **Test:** 1,620 checks pass. The check on the list now leaves out any name the bridge declares itself and fails if one is listed as NBA Live's; run against the 0.266.1 page it failed, naming `dropCard`.
+- **Unproven:** nothing new. NBA Live's side reports its own audit now checks this page on every run (`audit/cc-contract-test.js`); that file is NBA Live's and was not read here.
+
 ## 0.266.1 (2026-12-06): one page for NBA Live's side (`docs/NBA-LIVE.md`)
 
 - **What:** a reference page with everything NBA Live takes from the site: how the bridge loads, the three parts of NBA Live it must have and the twelve it uses when present, the fields it reads from a game, the fifteen files it downloads, and the Game Flow embed's four messages. `docs/DATA.md` gains the five files added since it was written (teamlive, cupbests, combobook, injuries, team-flow-history). No code changes.
