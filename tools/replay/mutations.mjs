@@ -6,9 +6,11 @@ const rnd = () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const JUNK = [NaN, "12", -3, 9999, null, undefined, Infinity, "", {}, [], true];
 const hist = new Map();   // id -> array of past states (for rewind)
+const onHist = new Map(); // id -> who was on the floor at each past state (boxlag: NBA Live reads the floor from the plays, so it lags with them)
 export const repeat = MODE === "repeat" ? 2 : 0;
 export function games(G, n) {
-  for (const g of G) { if (!hist.has(g.id)) hist.set(g.id, []); hist.get(g.id).push(JSON.stringify(g, (k, v) => (v instanceof Set ? undefined : v))); }
+  for (const g of G) { if (!hist.has(g.id)) hist.set(g.id, []); hist.get(g.id).push(JSON.stringify(g, (k, v) => (v instanceof Set ? undefined : v)));
+    if (!onHist.has(g.id)) onHist.set(g.id, []); onHist.get(g.id).push(g._on || null); }
   if (MODE === "dropfields") {
     for (const g of G) if (rnd() < 0.12) {
       const k = pick(["as", "hs", "box", "boxa", "plays", "period", "clock", "status", "away", "id", "home.tricode", "lines"]);
@@ -45,7 +47,7 @@ export function games(G, n) {
       if (old) g.boxscore = old.boxscore; }
   } else if (MODE === "boxat" || MODE === "boxlag") {   // NBA Live 2026.12.07.1's boxAt. boxlag: the box score, plays and boxAt are one step older than the scoreboard, as with more than six live games
     for (const g of G) { const h = hist.get(g.id), old = MODE === "boxlag" && h.length > 1 ? JSON.parse(h[h.length - 2]) : g;
-      if (old !== g) { g.boxscore = old.boxscore; g.plays = old.plays; }
+      if (old !== g) { g.boxscore = old.boxscore; g.plays = old.plays; g._on = onHist.get(g.id).at(-2) || null; }
       g.boxAt = { status: g.status === "final" && old.status !== "final" ? "live" : old.status, period: old.period, clock: old.clock, away: old.away.score, home: old.home.score }; }
   } else if (MODE === "dupes") {
     if (G.length) { G.push(JSON.parse(hist.get(G[0].id).at(-1))); G.push(null); G.push({}); G.push({ id: "x1" }); }

@@ -504,6 +504,21 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ok(c6("cc-ft-52-g5") && c6("cc-ft-52-g5").text === "Foul Guy (GSW) — 3rd foul, Q2 8:00" && /8 of 12 games this season/.test(c6("cc-ft-52-g5").sub) && /In early foul trouble in 8 of 12 games this season, fouled out once/.test(c6("cc-ft-52-g5").backHtml) && !/points in \d+ minutes/.test(c6("cc-ft-52-g5").backHtml)
     && c6("cc-ft-52-g5").type === "streak" && !c6("cc-ft-52-g5").statLine && !c6("cc-ft-54-g5"),
     "bridge v5: foul trouble (3 fouls in the 2nd) with his season record, tonight's game left out (a later build can hold it); a bench player with no rotation history doesn't get one", c6("cc-ft-52-g5") && c6("cc-ft-52-g5").text);
+  // v73 (NBA Live's session, 12/7: with its summary answer one update behind the scoreboard, "STILL ON THE BENCH for one
+  // update, then 'is back in, Q2 6:00'. The plays with their return were one read behind the clock"). The foul and
+  // rotation cards go by boxAt. Here the scoreboard is at 8:00 of the 2nd and the box and plays are from 9:10: Sits Long
+  // is usually back by 0:30 of the 2nd and the wait is 4:30, so by the box's clock he is not late yet. The quarter card,
+  // built on the score, is unchanged. With the box at 8:00 too, the bench card comes.
+  { const bAt = (clock) => ({ status: "live", period: 2, clock, away: 60, home: 40 });
+    const asked = [];
+    const g73 = { ...g5, id: "g73", boxAt: bAt("9:10") };
+    const r73 = run({ games: [g73], extra: { computeOnCourt: (g) => { asked.push(g.clock); return court; } } }); await flush(); r73.ctx.runAlertChecks(); await flush();
+    const early = r73.cards.has("cc-ret-50-g73-h1"), ft = r73.cards.get("cc-ft-52-g73")?.text, sq = r73.cards.get("cc-sq-40-1")?.text, askedAt = [...new Set(asked)].join();
+    g73.boxAt = bAt("8:00"); r73.ctx.runAlertChecks(); await flush();
+    const late = r73.cards.get("cc-ret-50-g73-h1")?.icon;
+    ok(early === false && ft === "Foul Guy (GSW) — 3rd foul, Q2 9:10" && /19 points in the 1st quarter/.test(sq || "") && askedAt === "9:10" && late === "🔄 STILL ON THE BENCH",
+      "bridge v73: with NBA Live's boxAt, the foul and rotation cards are timed by the box score's moment, not the scoreboard's clock (no STILL ON THE BENCH while the plays are a read behind; the foul's time is the box's); the quarter card keeps the scoreboard",
+      JSON.stringify({ early, ft, sq, askedAt, late })); }
   ok(c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text === "Sits Long (GSW) hasn't come back in · usually returns by Q1 0:30 (median of 9 starts) · out since Q1 4:24" && !c6("cc-ret-51-g5-h1") && !c6("cc-ret-57-g5-h1"),
     "bridge v5, v61: a starter 4:30 past his usual return gets a rotation card (v61: was 3:00; the user, 12/5: \"Can wait 4.5 minutes\"); one 4:00 past and one whose usual return is later don't", c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text);
   ok(c6("cc-lead-g5-GSW") && c6("cc-lead-g5-GSW").text === "GSW lead HOU by 20 · GSW have lost a 20-point lead once this season (the most in the NBA) (last: 22-point lead vs MIL 11/3, 108-112)" && /leads of 20\+ lost/.test(c6("cc-lead-g5-GSW").sub),

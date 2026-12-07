@@ -65,7 +65,7 @@ Inside a game (added 0.267.0; a rename of any of these changes or switches off c
 `displayName` and `shortName` are not asked of NBA Live: the bridge reads them only as backups when a player has no `name`
 (`p.name || p.displayName || p.shortName`), and NBA Live always sets `name`.
 
-**`boxAt` (v72; NBA Live 2026.12.07.1).** `game.boxAt = { status, period, clock, away, home }`: the moment the box score
+**`boxAt` (v72, v73; NBA Live 2026.12.07.1).** `game.boxAt = { status, period, clock, away, home }`: the moment the box score
 and plays are from, taken from the same summary answer. `null` until a game's first summary answer; `away` and `home` are
 numbers, or `null` before tip-off; `status` is never "final" before the game's own. With it the bridge:
 - checks each side's players' points against `boxAt`'s score for that side (v69's check), not the scoreboard's;
@@ -73,9 +73,14 @@ numbers, or `null` before tip-off; `status` is never "final" before the game's o
   (milestones, records, odd and rare lines, feats, streaks, team marks). At the final those cards wait for the final box
   score (`boxAt.status` "final"), 90 seconds at most, then go by the scoreboard;
 - counts a new `boxAt` (or a new play) as the new read for the second-read rule on those cards.
-The flow cards (quarters, leads, fouls, rotation) keep the scoreboard's score and clock. Without `boxAt`, or with
-`?ccboxat=off`, everything is timed by the scoreboard, as before v72. The bridge reads the game through a shallow copy
-(`Object.assign({}, game)`) with those fields swapped in, so it relies on a game being a plain object.
+- v73: times the cards read from the players' rows and the plays the same way: foul trouble, fouling out, the rotation
+  watch ("STILL ON THE BENCH", "HASN'T CHECKED IN", "NOT OUT FOR THE 3RD") and full halves and games. `computeOnCourt`
+  is called with the copy described below, so who is on the floor is asked as of `boxAt`'s period and clock.
+The cards built on the score alone (quarters and halves, leads, a lead lost or won back) keep the scoreboard's score and
+clock. Without `boxAt`, or with `?ccboxat=off`, everything is timed by the scoreboard, as before v72. The bridge reads
+the game through a shallow copy (`Object.assign({}, game)`) with those fields swapped in, and writes nothing onto it. It
+relies on a game being a plain object, and on `computeOnCourt` and `teamOfficialTotal` only reading the game they are
+given (NBA Live's session, 12/7: both hold, and it will say before either changes).
 
 **What the bridge does not trust (v67, v68).** NBA Live's own check comes first; these are the bridge's:
 

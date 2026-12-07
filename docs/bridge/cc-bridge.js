@@ -274,7 +274,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 72;
+  var VERSION = 73;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1495,7 +1495,7 @@ function teamStake(t, g) {
         // already hold these games, and counting tonight on top said one too many ("LAL … its 7th win this season after
         // trailing by double digits", 12/2 after the 1:54 AM build, when it was the 6th; 5 such cards on 3 of 7 nights).
         // Nothing new is said about that night then; the cards already up stay. Older files than the night: as before.
-        if (!filesAhead && (game.status === "live" || game.status === "final")) try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+        if (!filesAhead && (game.status === "live" || game.status === "final")) flowBoth(game, boxView(game), sides, box, tag, scr);
         return;
       }
       if (game.status !== "live" && game.status !== "final") { if (state.pregameCleared) return; try { foulWatch(game, sides, tag); } catch (e) { state.flowCheckError = String(e && e.message || e); } return pregame(game, sides, tag); }
@@ -1504,8 +1504,9 @@ function teamStake(t, g) {
       // the box can be a read older than the clock ("Keyonte George, 18 pts on 3-9 FG" said inside the last five minutes,
       // a line he had held at 6:13). game.boxAt = { status, period, clock, away, home } is that summary answer's own
       // moment. From here on `game` is the game as the box score saw it: every card built on the players' or the teams'
-      // box-score numbers is timed by boxAt, and waits for the final box score at the final. The flow cards (quarters,
-      // leads, fouls, rotation) keep the scoreboard: they get `real`. Without boxAt, `game` is `real`, as before.
+      // box-score numbers is timed by boxAt, and waits for the final box score at the final. The flow cards built on the
+      // score alone (quarters, leads) keep the scoreboard: they get `real`; v73 moved fouls and the rotation watch, read
+      // from the plays, to boxAt as well. Without boxAt, `game` is `real`, as before.
       var real = game;
       game = boxView(real);
       state.useBox = game !== real;
@@ -1577,8 +1578,7 @@ function teamStake(t, g) {
       try { ownRunChecks(game, sides, box, tag, scr); } catch (e) { state.ownRunError = String(e && e.message || e); }
       try { lastTimeChecks(game, sides, box, tag, scr); } catch (e) { state.lastTimeError = String(e && e.message || e); }
       try { zeroChecks(game, sides, box, tag, scr); } catch (e) { state.zeroError = String(e && e.message || e); }
-      state.useBox = false;   // v72: the flow cards go by the scoreboard, and their second read is a scoreboard read
-      try { flowChecks(real, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+      flowBoth(real, game, sides, box, tag, scr);   // v73: the score's cards on the scoreboard, the plays' cards on the box score's moment
       state.useBox = game !== real;
       try { defenseChecks(game, sides, box, tag, scr); } catch (e) { state.defenseCheckError = String(e && e.message || e); }
       try { duoChecks(game, sides, box, tag, scr); } catch (e) { state.duoError = String(e && e.message || e); }
@@ -2864,9 +2864,26 @@ function teamStake(t, g) {
     return f && f.qtr ? (asPlay ? f : f.qtr + " " + (f.clock || "")) : null;
   }
   function feedReached(game, qtr) { var P = game.plays || []; for (var k = 0; k < P.length; k++) if (P[k] && P[k].qtr === qtr) return true; return false; }
-  function flowChecks(game, sides, box, tag, scr) {
+  /** v73: the flow checks for one game: `real` is the scoreboard's game, `view` the game as its box score saw it. */
+  function flowBoth(real, view, sides, box, tag, scr) {
+    if (view === real) { state.useBox = false; try { flowChecks(real, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); } return; }
+    state.useBox = false;   // v72: the score's cards go by the scoreboard, and their second read is a scoreboard read
+    try { flowChecks(real, sides, box, tag, scr, "score"); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+    state.useBox = true;    // v73: the plays' cards go by boxAt, and their second read is a new boxAt
+    try { flowChecks(view, sides, box, tag, scr, "plays"); } catch (e) { state.flowCheckError = String(e && e.message || e); }
+    state.useBox = false;
+  }
+  // v73 (NBA Live's session, 12/7, on v72 with its summary answer one update behind the scoreboard: "cc-ret-…-h1 (Bane)
+  // … said STILL ON THE BENCH for one update, then 'is back in, Q2 6:00'. The plays with their return were one read
+  // behind the clock… Suggest timing these by boxAt as well, and keeping the scoreboard only for cards built on the score
+  // alone"). `part` splits the checks: "plays" is the ones read from the players' rows and the plays (foul trouble,
+  // fouling out, the rotation watch, full halves and games) and gets the game as its box score saw it; "score" is the
+  // rest (quarters and halves, the looked-up game states, leads) and gets the scoreboard's game. No part: all of them
+  // on one game, as before (a game with no boxAt).
+  function flowChecks(game, sides, box, tag, scr, part) {
     var F0 = state.flow;
     if (!F0) return;
+    var doPlays = part !== "score", doScore = part !== "plays";
     // A later build can already hold tonight's game: never measure it against itself.
     var mine = function (x) { return String(x.gameId) !== String(game.id); };
     var mine2 = function (id) { return String(id) !== String(game.id); };
@@ -2881,7 +2898,7 @@ function teamStake(t, g) {
     var BLOWOUT = 25;
     var live = game.status === "live", per = Number(game.period) || 0;
     var now = live ? elapsedNow(game) : null;
-    var court = live ? onCourtNow(game) : null;
+    var court = live && doPlays ? onCourtNow(game) : null;   // v73: who is on the floor is only asked for the plays' cards, as of their game
     var stl = function (pairs) { return typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(pairs) : ""; };
     // v19 (the user, 11/16: "the command center alerts feel pinned to the top when most should filter in
     // chronologically… when a player got in foul trouble doesn't meet that threshold"): NBA Live sorts by tier before
@@ -2907,7 +2924,7 @@ function teamStake(t, g) {
       var team = side === "away" ? sides.away : sides.home, opp = side === "away" ? sides.home : sides.away;
       // 1. Quarters and halves among the season's best.
       var lastQ = game.status === "final" ? 4 : Math.min(per, 4);
-      (box[side] || []).forEach(function (p) {
+      if (doScore) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || (p.min || 0) < 1) return;
         var name = p.name || ("#" + p.id);
         var q = (p.qtrPts || []).slice(0, 4).map(function (v) { return Math.min(Number(v) || 0, Number(p.pts) || 0); });
@@ -2941,7 +2958,7 @@ function teamStake(t, g) {
         });
       });
       var ls = (game[side] && game[side].linescores) || [];
-      for (var k = 1; k <= lastQ; k++) {
+      for (var k = 1; doScore && k <= lastQ; k++) {
         var tv = Number(ls[k - 1]) || 0;
         var ownT = (function (k) { return function (x) { return x.tonight && x.team === team && x.gameId === String(game.id) && x.q === k; }; })(k);
         var othersT = S.teamQuarters.filter(function (x) { return !ownT(x); });
@@ -2952,6 +2969,7 @@ function teamStake(t, g) {
           statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
       }
       // 2. Foul trouble (live): more fouls than the period number, the coaching rule of thumb Game Flow uses.
+      if (!doPlays) return;
       (box[side] || []).forEach(function (p) {
         if (!p || !p.id || (!live && !(Number(p.pf) >= 6))) return;
         var pf = Number(p.pf) || 0, name = p.name || ("#" + p.id);
@@ -3055,7 +3073,7 @@ function teamStake(t, g) {
     var seasonGames = F0.games || 0;
     var fullGamesText = FULL.games.length ? FULL.games.length + " full game" + (FULL.games.length > 1 ? "s" : "") + " this season (last: " + FULL.games[0].name + ", " + md(FULL.games[0].date) + ")" : "nobody has played a full game this season (" + seasonGames + " games)";
     var fullHalvesText = FULL.halves.length ? FULL.halves.length + " full hal" + (FULL.halves.length > 1 ? "ves" : "f") + " by any player this season (last: " + FULL.halves[0].name + ", " + md(FULL.halves[0].date) + ")" : "nobody has played a full half this season (" + seasonGames + " games)";
-    ["away", "home"].forEach(function (side) {
+    if (doPlays) ["away", "home"].forEach(function (side) {
       var team = side === "away" ? sides.away : sides.home;
       var roster = (box[side] || []).filter(function (p) { return p && p.id; });
       // Cards already up: he came out, or the game ended with him still in.
@@ -3109,6 +3127,7 @@ function teamStake(t, g) {
           statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the play-by-play" }));
       });
     });
+    if (!doScore) return;   // v73: everything below is built on the score alone
     // v15: a game state with a record someone looked up over many seasons (tonight.json `situations`), once a game.
     var a0 = Number(game.away && game.away.score) || 0, h0 = Number(game.home && game.home.score) || 0;
     if (live) ((state.tonight && state.tonight.situations) || []).forEach(function (S0) {
