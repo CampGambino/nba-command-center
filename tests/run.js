@@ -9537,6 +9537,166 @@ await bridgeChecks(ok, root);
     && /data\/scorecard\.json/.test(html) && /id="scorecard"/.test(html),
     "news scorecard (0.255.0): the buzz check's found and missed, week by week (Monday to Sunday), with this week's misses, on the home page", JSON.stringify(S));
 }
+// ---------------------------------------------------------------- 0.276.0: Game 7s (the NBA's 2026 Game 7 Guide + 2026)
+// The user, 12/7: "we'd need to find the play-in, playoff, game 7, and finals information from the 2026 to merge and check
+// against … be thorough as to not misread or misapply data." Three kinds of check: the guide against itself (what its tables
+// must add up to, and its own opening facts), the game list against ESPN's results kept in this repo (an outside source), and
+// the 2026 additions rebuilt here from the stored box-score totals by the same rules.
+{
+  const M = await import("../src/records/game7.js");
+  const GD = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-game7-guide-2026.json"), "utf8"));
+  const J = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-game7.json"), "utf8"));
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // --- the guide against itself
+  const F = M.game7Facts(GD.games);
+  ok(GD.games.length === 155 && F.homeW === 115 && F.homeL === 40 && F.finals.games === 20 && F.finals.homeW === 16 && F.finals.homeL === 4 && F.first.date === "1948-04-06" && F.first.awayPts === 85 && F.first.homePts === 46
+    && eq(GD.games.map((g) => g.date), GD.games.map((g) => g.date).sort()),
+    "Game 7 guide: 155 games in date order, home teams 115-40, 20 in the Finals (home 16-4), the first on 4/6/1948, 85-46 (pp. 3, 5, 17)", JSON.stringify({ n: GD.games.length, F: { h: [F.homeW, F.homeL], fin: F.finals } }));
+  const counted = M.teamRecords(GD.games);
+  const offTable = GD.teamRecords.filter((r) => { const c = counted[r.tri || r.team.replace(" (inactive)", "")]; return !c || ["w", "l", "homeW", "homeL", "roadW", "roadL"].some((k) => c[k] !== r[k]); });
+  ok(GD.teamRecords.length === 31 && !offTable.length && GD.teamRecords.filter((r) => r.tri).length === 30,
+    "Game 7 guide: the team records table (p. 5) is what the game list (pp. 18-36) counts to, for all 30 teams and the Bombers", offTable.map((r) => r.team).join(", "));
+  const P = GD.players, C = GD.coaches, top = (rows) => rows[0];
+  const tdNames = [...new Set(GD.tripleDoubles.map((r) => r.name))], tdFinals = GD.tripleDoubles.filter((r) => r.round === "NBA Finals").map((r) => r.name);
+  const LAL = GD.games.filter((g) => g.homeTri === "LAL" || g.awayTri === "LAL"), lalHomeLoss = LAL.filter((g) => g.homeTri === "LAL" && g.homePts < g.awayPts), lalRoadWin = LAL.filter((g) => g.awayTri === "LAL" && g.awayPts > g.homePts);
+  ok(top(P.unbeaten).name === "Bill Russell" && top(P.unbeaten).n === 10 && P.played.find((r) => r.name === "Bill Russell").n === 10 && top(P.played).name === "Ray Allen" && top(P.played).n === 11
+    && top(GD.playerHighs.pts.any).name === "Jayson Tatum" && top(GD.playerHighs.pts.any).value === 51 && top(GD.playerHighs.pts.finals).name === "Jerry West" && top(GD.playerHighs.pts.finals).value === 42
+    && eq(GD.careers.pts.total.slice(0, 2).map((r) => [r.name, r.value, r.g]), [["LeBron James", 279, 8], ["Jerry West", 278, 9]])
+    && eq(C.coached.slice(0, 3).map((r) => [r.name, r.n]), [["Doc Rivers", 16], ["Pat Riley", 11], ["Larry Brown", 10]])
+    && top(C.unbeaten).name === "Red Auerbach" && top(C.unbeaten).n === 8 && C.unbeaten.slice(1).every((r) => r.n === 2)
+    && GD.tripleDoubles.length === 13 && tdNames.length === 10 && eq(tdFinals, ["Jerry West", "James Worthy", "LeBron James"])
+    && F.mostInRound.n === 5 && eq(F.mostInRound.rounds, [{ season: "2013-14", round: "First Round" }]) && F.mostInDay.n === 3 && eq(F.mostInDay.days, ["2014-05-03"])
+    && F.mostInSeason.n === 5 && eq(F.mostInSeason.seasons, ["1993-94", "2013-14", "2015-16"]) && F.seasonsInARowWith3 === 8 && F.seasonsInARowWithRoadWin === 10
+    && F.mostPlayed.team === "BOS" && F.mostPlayed.played === 37 && F.mostPlayed.w === 27 && F.mostPlayed.l === 10
+    && eq([counted.LAL.w, counted.LAL.l, counted.LAL.homeW, counted.LAL.homeL, counted.LAL.roadW, counted.LAL.roadL], [16, 8, 15, 1, 1, 7])
+    && lalHomeLoss.length === 1 && lalHomeLoss[0].date === "1969-05-05" && lalHomeLoss[0].away === "Boston Celtics" && lalRoadWin.length === 1 && lalRoadWin[0].date === "2002-06-02" && lalRoadWin[0].home === "Sacramento Kings" && lalRoadWin[0].ot === 1,
+    "Game 7 guide: its opening facts (pp. 3-4) are what its tables say: Russell 10-0, Allen 11, Tatum 51, West 42 in the Finals, James 279 in 8 and West 278 in 9, Rivers 16 / Riley 11 / Brown 10, Auerbach 8-0 and nobody else past 2-0, 13 triple-doubles by ten players (three in the Finals), five in the 2014 first round and three on 5/3/2014, five in a season three times, 3+ in eight straight seasons, a road winner in ten straight, Celtics 37 played and 27-10, Lakers 16-8 with one home loss (1969) and one road win (2002, OT)");
+  // every row that names a game names a real one, with the right side at home
+  const gameOf = (r) => GD.games.find((g) => g.date === r.date && (r.where === "home" ? g.home === r.team && g.away === r.opp : g.away === r.team && g.home === r.opp));
+  const rowsWithGames = [...Object.values(GD.playerHighs).flatMap((b) => [...b.any, ...b.finals]).filter((r) => r.name), ...GD.teamHighs.any, ...GD.teamHighs.finals, ...GD.tripleDoubles];
+  const lost = rowsWithGames.filter((r) => { const g = gameOf(r); return !g || g.round !== r.round || ("ot" in r && g.ot !== r.ot); });
+  ok(rowsWithGames.length > 120 && !lost.length, "Game 7 guide: every single-game high, team high and triple-double points at a game in the list, with the right team at home, the right round and the right overtime", lost.slice(0, 3).map((r) => `${r.name || r.team} ${r.date}`).join("; "));
+  const roadG = GD.games.filter((g) => g.awayPts > g.homePts), finG = GD.games.filter((g) => g.round === "NBA Finals");
+  ok(GD.roadWinners.length === 40 && eq(GD.roadWinners.map((r) => r.date), roadG.map((g) => g.date)) && GD.roadWinners.filter((r) => r.neutral).map((r) => r.year).join() === "2020,2020"
+    && GD.finalsGame7s.length === 20 && eq(GD.finalsGame7s.map((r) => [r.date, r.winPts, r.losePts, r.home === "winner"]), finG.map((g) => [g.date, Math.max(g.homePts, g.awayPts), Math.min(g.homePts, g.awayPts), g.homePts > g.awayPts]))
+    && GD.from03.length === 4 && GD.from03.every((r) => { const g = GD.games.find((x) => x.date === r.date && [x.home, x.away].includes(r.team) && [x.home, x.away].includes(r.opp)); return g && (g.homePts < g.awayPts ? g.home : g.away) === r.team; })
+    && GD.memorable.length === 50 && GD.memorable.every((r) => GD.games.some((g) => g.date === r.date && (g.homePts > g.awayPts ? g.home : g.away) === r.result.winner && Math.max(g.homePts, g.awayPts) === r.result.winPts && Math.min(g.homePts, g.awayPts) === r.result.losePts)),
+    "Game 7 guide: the 40 road winners (p. 15) are the games the visitors won, the 20 Finals Game 7s (p. 17) are the Finals games, the four teams that forced a Game 7 from 0-3 (p. 16) all lost it, and the 50 memorable games (pp. 37-39) carry the scores of the game list");
+  const perGameOff = Object.entries(GD.careers).flatMap(([st, b]) => b.perGame.filter((r) => r.name && (Math.abs(M.avg1(r.total, r.g) - r.avg) > 1e-9 || r.g < 2)).map((r) => `${st} ${r.name}`));
+  const bothSides = Object.entries(GD.careers).flatMap(([st, b]) => b.perGame.filter((r) => r.name).map((r) => [r, b.total.find((t) => t.name === r.name)]).filter(([r, t]) => t && (t.value !== r.total || t.g !== r.g)).map(([r]) => `${st} ${r.name}`));
+  const playedOf = Object.fromEntries(P.played.map((r) => [r.name, r.n]));
+  const gamesOff = Object.entries(GD.careers).flatMap(([st, b]) => [...b.total, ...b.perGame].filter((r) => r.name && (r.name in playedOf ? playedOf[r.name] !== r.g : r.g >= 9)).map((r) => `${st} ${r.name} ${r.g}`));
+  ok(Object.keys(GD.careers).join() === M.G7_STATS.join() && !perGameOff.length && !bothSides.length && !gamesOff.length,
+    "Game 7 guide: in the career lists (pp. 12-13) every average is its total over its games to a decimal with two games or more, a player on both sides has one total, and his games are the ones the appearances box gives him", [...perGameOff, ...bothSides, ...gamesOff].slice(0, 4).join("; "));
+  ok(GD.errata.length === 14 && GD.errata.some((e) => e.page === 4 && /2023 Eastern Conference First Round/.test(e.printed) && e.read === "2023 Eastern Conference Finals") && GD.errata.some((e) => /Sacramento Kings overall 2-5 \.400/.test(e.printed)) && GD.errata.some((e) => /2008-09 season: 1977-05-04/.test(e.printed) && /2009-05-17 Conference Semifinals Orlando Magic 101 @ Boston Celtics 82/.test(e.read))
+    && GD.errata.some((e) => /2023 Golden State \(Sacramento\) Eastern/.test(e.printed)) && GD.bySeasonAsPrinted === 155 && GD.games.some((g) => g.date === "2009-05-17" && g.away === "Orlando Magic" && g.homePts === 82),
+    "Game 7 guide: its 14 slips are kept as printed beside the reading used: the Kings' 2-5 printed .400, the 2023 Warriors-Kings road win printed Eastern, p. 4's 2023 Celtics-Heat series called the First Round, and p. 35's 1977 game printed under 2008-09 where Orlando 101 @ Boston 82 (5/17/2009) belongs (it is on both teams' pages and in the records table)", String(GD.errata.length));
+  // --- an outside source: ESPN's playoff results kept in this repo (team schedules; 1993-94 on)
+  {
+    const older = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "nba-playoffs-older.json.gz")))).games.map((g) => [g[0], g[1], g[2], g[3], g[4]]);
+    const recent = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")).games.filter((g) => g[5] === 3).map((g) => [g[0], g[1], g[2], g[3], g[4]]);
+    const all = [...older, ...recent];
+    const mine = J.games.filter((g) => g.date >= "1994-04-01");
+    const notThere = mine.filter((g) => !all.some((e) => e[0] === g.date && e[1] === g.homeTri && e[2] === g.awayTri && e[3] === g.homePts && e[4] === g.awayPts)).map((g) => g.date);
+    // every seventh game of a series in ESPN's results is in our list (a pair of teams meets once a postseason)
+    const series = new Map();
+    for (const e of all) { const k = `${e[0].slice(0, 4)}|${[e[1], e[2]].sort().join("-")}`; (series.get(k) || series.set(k, []).get(k)).push(e); }
+    const sevenths = [...series.values()].filter((gs) => gs.length >= 7).map((gs) => gs.sort((a, b) => a[0].localeCompare(b[0]))[6]);
+    const notOurs = sevenths.filter((e) => !mine.some((g) => g.date === e[0] && g.homeTri === e[1] && g.awayTri === e[2])).map((e) => `${e[0]} ${e[2]} @ ${e[1]}`);
+    // the other way round: a Game 7 of ours whose series ESPN's results hold fewer than seven games of
+    const short = mine.filter((g) => (series.get(`${g.date.slice(0, 4)}|${[g.homeTri, g.awayTri].sort().join("-")}`) || []).length !== 7).map((g) => g.date);
+    ok(mine.length === 96 && eq(notThere, ["2001-06-03"]) && !notOurs.length && sevenths.length === 94 && eq(short, ["2001-05-20", "2001-06-03"]),
+      "Game 7s against an outside source: all 96 since 1994 (the guide's 91 and 2026's five) are in ESPN's results with the same score, bar the one game ESPN's 2000-01 schedule lacks (Milwaukee @ Philadelphia, 6/3/2001); every seventh game of a series in ESPN's results is in the list (94), and the only Game 7s ESPN doesn't hold a full series for are the 2001 Bucks' two (its 2000-01 results are marked incomplete)", JSON.stringify({ n: mine.length, notThere, notOurs, sevenths: sevenths.length, short }));
+  }
+  // --- the 2026 additions
+  const F26 = M.game7Facts(J.games), newG = J.games.filter((g) => g.new);
+  ok(J.games.length === 160 && eq(J.games.slice(0, 155), GD.games) && newG.length === 5 && newG.every((g) => g.season === "2025-26" && g.date > "2026-04-30") && eq(J.facts, F26) && eq(J.factsGuide, F)
+    && F26.homeW === 117 && F26.homeL === 43 && eq(F26.mostInSeason.seasons, ["1993-94", "2013-14", "2015-16", "2025-26"]) && F26.mostRoadWinsInSeason.n === 3 && eq(F26.mostRoadWinsInSeason.seasons, ["2025-26"]) && F.mostRoadWinsInSeason.n === 2
+    && F26.seasonsInARowWith3 === 9 && F26.seasonsInARowWithRoadWin === 11 && F26.finals.games === 20,
+    "Game 7s through 2026: the guide's 155 games untouched plus five from 2026 (160; home teams 117-43); five in 2025-26 ties the most in a season, three road winners is the most in one postseason (never more than two before), no Finals Game 7", JSON.stringify(F26.mostRoadWinsInSeason));
+  const c26 = M.teamRecords(J.games), changed = new Set(newG.flatMap((g) => [g.homeTri, g.awayTri]));
+  ok(J.teamRecords.every((r) => { const c = c26[r.tri || r.team.replace(" (inactive)", "")], g = GD.teamRecords.find((x) => x.team === r.team); return ["w", "l", "homeW", "homeL", "roadW", "roadL"].every((k) => c[k] === r[k]) && (changed.has(r.tri) ? r.was && r.was.w === g.w && r.was.l === g.l : !r.was && r.w === g.w && r.l === g.l); })
+    && eq(["BOS", "CLE", "PHI", "OKC"].map((t) => { const r = J.teamRecords.find((x) => x.tri === t); return [r.w, r.l, r.homeW, r.homeL, r.roadW, r.roadL]; }), [[27, 11, 22, 7, 5, 4], [8, 2, 5, 0, 3, 2], [7, 12, 5, 2, 2, 10], [8, 6, 8, 2, 0, 4]]),
+    "Game 7s through 2026: team records are the 160 games counted; the eight teams of 2026's Game 7s carry what the guide had (Celtics 27-10 → 27-11, Cavaliers 6-2 → 8-2, 76ers 2-10 on the road, Thunder 8-2 at home), the other 23 are the guide's");
+  // the lists, rebuilt here from the stored box-score totals by src/records/game7.js: the stored lists must be exactly these
+  const people = J.career.filter((r) => r.y26);
+  const before = (r, k) => r[k] - r.y26[k];
+  const cnt = (key, val) => M.addToCountList(GD.players[key], people.map((r) => ({ name: r.name, before: val(r, true), after: val(r, false) })), { label: key });
+  const played = cnt("played", (r, b) => (b ? before(r, "g") : r.g)), won = cnt("won", (r, b) => (b ? before(r, "w") : r.w));
+  const unb = cnt("unbeaten", (r, b) => { const g = b ? before(r, "g") : r.g, w = b ? before(r, "w") : r.w; return g === 0 ? 0 : w === g ? w : null; });
+  const strip = (rows) => rows.map(({ inBoxes, alsoPrinted, ...r }) => r), noNames = (rows) => rows.map(({ names, ...r }) => r);
+  const careerOff = M.G7_STATS.filter((st) => {
+    const pp = people.map((r) => ({ name: r.name, before: { total: before(r, st), g: before(r, "g") }, after: { total: r[st], g: r.g } }));
+    const t = M.addToCareerTotals(strip(GD.careers[st].total), pp), p = M.addToCareerPerGame(strip(GD.careers[st].perGame), pp);
+    return t.problems.length || p.problems.length || !eq(t.rows, noNames(J.careers[st].total)) || !eq(p.rows, noNames(J.careers[st].perGame));
+  });
+  ok(people.length > 60 && !played.problems.length && !won.problems.length && !unb.problems.length && eq(played.rows, J.players.played) && eq(won.rows, J.players.won) && eq(unb.rows, J.players.unbeaten) && !careerOff.length
+    && eq(J.players.played.filter((r) => r.new).map((r) => [r.name, r.n, r.was]), [["Jaylen Brown", 9, 8], ["James Harden", 9, 7]]) && J.players.won.every((r) => !r.new) && J.players.unbeaten.every((r) => !r.new),
+    "Game 7s through 2026: the appearance and career lists are the guide's lists plus 2026, rebuilt here from the stored box-score totals by the same rules and found identical; Jaylen Brown (8 → 9) and James Harden (7 → 9) join the most-played list, nobody joins the most-won or unbeaten lists", careerOff.join(", "));
+  const row = (st, kind, name) => J.careers[st][kind].find((r) => r.name === name), tieOf = (st, kind) => J.careers[st][kind].find((r) => r.tied);
+  ok(row("ftm", "total", "James Harden").value === 60 && row("ast", "total", "James Harden").value === 64 && row("stl", "total", "James Harden").value === 21 && J.careers.stl.total[0].name === "James Harden" && J.careers.stl.total[1].name === "Chris Paul"
+    && tieOf("ftm", "total").tied === 1 && tieOf("ftm", "total").was === 2 && row("fgm", "total", "Jaylen Brown").value === 64 && row("fg3m", "total", "Jaylen Brown").value === 15
+    && row("pts", "perGame", "Paolo Banchero").avg === 38 && J.careers.pts.perGame[1].name === "Paolo Banchero" && row("ftm", "perGame", "Paolo Banchero").avg === 10.5 && row("ftm", "perGame", "Shai Gilgeous-Alexander").avg === 8
+    && !row("ftm", "perGame", "Donovan Mitchell") && !row("stl", "perGame", "James Harden") && !row("stl", "perGame", "Alex Caruso")
+    && eq([tieOf("fg3m", "perGame").tied, tieOf("fg3m", "perGame").was], [5, 4]) && eq(tieOf("fg3m", "perGame").names, ["Baron Davis", "De'Aaron Fox", "Daniss Jenkins", "Damon Stoudamire", "Klay Thompson"])
+    && tieOf("stl", "perGame").tied === 6 && tieOf("stl", "perGame").was === undefined && tieOf("blk", "perGame").tied === 5 && tieOf("blk", "perGame").was === 6
+    && eq(tieOf("stl", "total").names, ["Stephen Curry", "Manu Ginóbili", "Kyle Lowry", "Marcus Smart", "P.J. Tucker"]) && eq(tieOf("fgm", "total").names, ["Kevin Durant", "Jayson Tatum"]) && !tieOf("blk", "total").names,
+    "Game 7s through 2026, the career changes: Harden to 60 free throws (he was one of the two tied at 44), 64 assists and a list-leading 21 steals (Paul 20); Brown onto the field-goal (64) and 3-pointer (15) lists; Banchero second in points per game (38.0 in two) and third in free throws per game; Gilgeous-Alexander onto the free-throws-per-game list at 8.0; Mitchell, Harden and Caruso off per-game lists they fell below; the tied rows' counts move with the players who left or joined, and a tied row is named only when ESPN's box scores hold every one of them");
+  const st5 = J.playerHighs.stl.any.find((r) => r.tied);
+  ok(st5.tied === 14 && st5.was === 13 && st5.added.length === 1 && st5.added[0].name === "Anthony Black" && M.G7_STATS.every((st) => ["any", "finals"].every((sc) => J.playerHighs[st][sc].filter((r) => r.name && !r.new).length === GD.playerHighs[st][sc].filter((r) => r.name).length && !J.playerHighs[st][sc].some((r) => r.new)))
+    && M.G7_STATS.every((st) => J.playerBest2026[st].value < J.playerBest2026[st].floor || st === "stl") && M.G7_STATS.every((st) => J.teamBest2026[st].value < J.teamBest2026[st].record) && eq(J.teamHighs, GD.teamHighs)
+    && J.tripleDoubles.length === 13 && J.roadWinners.length === 43 && eq(J.roadWinners.slice(40).map((r) => [r.team, r.opp, r.round]), [["Philadelphia", "Boston", "First Round"], ["Cleveland", "Detroit", "Conference Semifinals"], ["San Antonio", "Oklahoma City", "Conference Finals"]])
+    && J.from03.length === 4 && J.finalsGame7s.length === 20,
+    "Game 7s through 2026, the single-game lists: no 2026 line reaches a list except Anthony Black's five steals (14 tied at five, 13 before); no team high, no triple-double, no Finals Game 7 and no comeback from 0-3; three road winners added (43)");
+  ok(eq(J.coaches.coached, GD.coaches.coached) && eq(J.coaches.won, GD.coaches.won) && J.coaches.unbeaten.some((r) => r.name === "Kenny Atkinson" && r.n === 2 && r.new) && !J.coaches.unbeaten.some((r) => r.name === "Mark Daigneault")
+    && eq(J.coachRecords.find((r) => r.name === "Mark Daigneault"), { name: "Mark Daigneault", before: "2-0", after: "2-1" }) && J.coachRecords.length === 8,
+    "Game 7s through 2026, coaches: Atkinson (2-0, both in 2026) joins the won-without-a-loss list and Daigneault (2-0 in the guide, counted the same from the game list) leaves it; the most-coached and most-won lists are the guide's");
+  // the guide's career rows against the stored box-score totals, wherever the box scores hold every one of his Game 7s
+  const byName = new Map(J.career.map((r) => [r.name, r]));
+  let same = 0; const off = [];
+  for (const [st, b] of Object.entries(GD.careers)) for (const r of [...b.total, ...b.perGame]) {
+    const c = r.name && byName.get(r.name); if (!c) continue;
+    const g = c.g - (c.y26?.g || 0), v = c[st] - (c.y26?.[st] || 0), want = "avg" in r ? r.total : r.value;
+    if (g === r.g) { if (v === want) same++; else off.push(`${st} ${r.name}: guide ${want}, boxes ${v}`); } else if (g > r.g) off.push(`${st} ${r.name}: ${g} games in the boxes, ${r.g} in the guide`);
+  }
+  ok(same === J.checks.boxes.careers && same >= 60 && !off.length && J.checks.scores.agree === 152 && J.checks.scores.notChecked.length === 3 && J.checks.boxes.games === 89 && J.checks.boxes.highs >= 30 && J.checks.boxes.tripleDoubles === 9,
+    "Game 7 guide against ESPN's box scores (1994 on): every career row whose games are all in the box scores has the guide's total (64 rows), 152 of 155 scores agree (1948, 1984's mislabelled visitor and 6/3/2001 can't be checked), and 33 highs and 9 triple-doubles were compared with none differing", `${same} same; ${off.slice(0, 3).join("; ")}`);
+  // --- the rules themselves, on made-up lists
+  {
+    const t = M.addToCareerTotals([{ name: "A One", value: 50, g: 5 }, { name: "B Two", value: 40, g: 4 }, { tied: 2, value: 30, g: 3 }], [
+      { name: "C Three", before: { total: 30, g: 3 }, after: { total: 45, g: 4 } },    // one of the two tied: moves up, the count drops
+      { name: "D Four", before: { total: 20, g: 2 }, after: { total: 30, g: 3 } },     // lands on the tied value: joins as a named row at the floor
+      { name: "E Five", before: { total: 10, g: 1 }, after: { total: 25, g: 2 } },     // still under the floor
+      { name: "B Two", before: { total: 40, g: 4 }, after: { total: 52, g: 5 } }]);
+    const bad = M.addToCareerTotals([{ name: "A One", value: 50, g: 5 }], [{ name: "A One", before: { total: 49, g: 5 }, after: { total: 60, g: 6 } }, { name: "Z Nine", before: { total: 55, g: 5 }, after: { total: 60, g: 6 } }]);
+    const p = M.addToCareerPerGame([{ name: "A One", avg: 30, g: 2, total: 60 }, { name: "B Two", avg: 25, g: 2, total: 50 }, { tied: 3, value: 20 }], [
+      { name: "A One", before: { total: 60, g: 2 }, after: { total: 70, g: 3 } },      // 23.3: stays, above the floor
+      { name: "B Two", before: { total: 50, g: 2 }, after: { total: 55, g: 3 } },      // 18.3: under the floor, leaves
+      { name: "C Three", before: { total: 40, g: 2 }, after: { total: 50, g: 3 } },    // was tied at 20.0, now 16.7: the count drops
+      { name: "D Four", before: { total: 22, g: 1 }, after: { total: 40, g: 2 } },     // first qualifies at exactly 20.0: joins the tie
+      { name: "E Five", before: { total: 35, g: 1 }, after: { total: 70, g: 2 } },     // first qualifies at 35.0: the new leader
+      { name: "F Six", before: { total: 0, g: 0 }, after: { total: 40, g: 1 } }]);     // one game: not yet
+    const h = M.addToHighList([{ name: "A One", value: 9, date: "2001-05-01" }, { name: "B Two", value: 7, date: "2010-05-01" }, { tied: 4, value: 6 }], [
+      { name: "N New", value: 6, date: "2026-05-03" }, { name: "M New", value: 7, date: "2026-05-02" }, { name: "L New", value: 5, date: "2026-05-02" }]);
+    const c = M.addToCountList([{ name: "A One", n: 5 }, { name: "B Two", n: 2 }], [{ name: "B Two", before: 2, after: null }, { name: "C Three", before: 0, after: 2 }, { name: "D Four", before: 1, after: 1 }]);
+    ok(eq(t.rows.map((r) => r.name || `${r.tied} tied`), ["B Two", "A One", "C Three", "D Four", "1 tied"]) && t.rows[4].was === 2 && t.rows[2].new === false && t.rows[3].new === true && !t.problems.length
+      && bad.problems.length === 2 && bad.problems.some((x) => /the guide has A One at 50/.test(x)) && bad.problems.some((x) => /Z Nine had 55 .* doesn't list him/.test(x)) && bad.rows.length === 1 && bad.rows[0].value === 50
+      && eq(p.rows.map((r) => r.name || `${r.tied} tied`), ["E Five", "A One", "3 tied"]) && p.rows[1].avg === 23.3 && p.rows[2].was === undefined && eq(p.rows[2].left, ["C Three"]) && eq(p.rows[2].added, ["D Four"]) && !p.problems.length
+      && eq(h.rows.map((r) => r.name || `${r.tied} tied`), ["A One", "B Two", "M New", "5 tied"]) && h.rows[3].was === 4 && h.rows[2].new
+      && eq(c.rows.map((r) => [r.name, r.n]), [["A One", 5], ["C Three", 2]]) && c.rows[1].new && M.lastNameKey("Metta World Peace") < M.lastNameKey("Paul Pressey") && !M.sameName("Tim Hardaway", "Tim Hardaway Jr.") && M.sameName("Luka Dončić", "Luka Doncic") && M.avg1(279, 8) === 34.9,
+      "Game 7 list rules (src/records/game7.js), on made-up lists: a list keeps the guide's cut and is never cut to ten; a player who was one of an unnamed tie and moved takes the count down, one who lands on it takes it up; a listed player who falls under the cut leaves; two games before a per-game row; a box score that disagrees with the guide about where a player stood is reported, not patched; equal single-game rows go by date; fathers and sons are two players",
+      JSON.stringify({ t: t.rows.map((r) => r.name || r.tied), p: p.rows.map((r) => r.name || r.tied), h: h.rows.map((r) => r.name || r.tied), c: c.rows, bad: bad.problems }));
+  }
+  // --- the page
+  {
+    const html = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), build = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(/data-t="game7"/.test(html) && /<section data-tab="game7">/.test(html) && /fetch\("ref\/nba-game7\.json"\)/.test(html) && /import\("\.\/lib\/records\/game7\.js"\)/.test(html)
+      && /"records", "game7\.js"\)/.test(build) && /"nba-game7\.json"\)/.test(build)
+      && fs.readFileSync(path.join(root, "docs", "ref", "nba-game7.json"), "utf8") === fs.readFileSync(path.join(root, "src", "data", "nba-game7.json"), "utf8")
+      && fs.readFileSync(path.join(root, "docs", "lib", "records", "game7.js"), "utf8") === fs.readFileSync(path.join(root, "src", "records", "game7.js"), "utf8"),
+      "Records page: a Game 7s tab reads ref/nba-game7.json and the page's copy of src/records/game7.js; the build copies both, and the published copies are the source files");
+  }
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

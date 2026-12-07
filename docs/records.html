@@ -166,6 +166,7 @@
     <a href="#franchise" data-t="franchise">Franchise</a>
     <a href="#season" data-t="season">This season</a>
     <a href="#cup" data-t="cup">NBA Cup</a>
+    <a href="#game7" data-t="game7">Game 7s</a>
     <a href="#book" data-t="book">Record book</a>
     <a href="#checks" data-t="checks">Checks</a>
   </div>
@@ -270,6 +271,38 @@
   <div class="scroll"><table id="cvtab"></table></div>
   <div class="scroll" style="margin-top:12px"><table id="cvteams"></table></div>
   <div class="key">Cup marks within reach: <a href="#reach" data-goto="reach" data-kind="cup">Within reach → NBA Cup career</a>.</div>
+  </section>
+  <section data-tab="game7">
+  <h2 id="g7">Game 7s, all-time</h2>
+  <div class="key" id="g7facts">Loading…</div>
+  <h3 class="sub" id="g7new">What the 2026 playoffs changed</h3>
+  <div class="scroll"><table id="g7chg"></table></div>
+  <h2 id="g7teams">Team records in Game 7</h2>
+  <div class="controls"><select id="g7tsort"><option value="team">By team</option><option value="w">Most wins</option><option value="gp">Most played</option><option value="pct">Best percentage (4+ played)</option></select></div>
+  <div class="scroll"><table id="g7team"></table></div>
+  <h2 id="g7people">Most Game 7s played, coached and won</h2>
+  <div class="controls"><select id="g7who"><option value="players">Players</option><option value="coaches">Coaches</option></select></div>
+  <div class="scroll"><table id="g7app"></table></div>
+  <h2 id="g7highs">Game 7 single-game highs</h2>
+  <div class="controls"><select id="g7hstat"></select><select id="g7hscope"><option value="any">Any Game 7</option><option value="finals">NBA Finals Game 7s</option></select></div>
+  <div class="scroll"><table id="g7high"></table></div>
+  <div class="scroll" style="margin-top:12px"><table id="g7thigh"></table></div>
+  <div class="key" id="g7hkey"></div>
+  <h2 id="g7careers">Game 7 career leaders</h2>
+  <div class="controls"><select id="g7cstat"></select></div>
+  <div class="scroll"><table id="g7car"></table></div>
+  <div class="key" id="g7ckey"></div>
+  <h2 id="g7players">Every player's Game 7s, from the box scores</h2>
+  <div class="controls"><select id="g7pshow"><option value="y26">Played a Game 7 in 2026</option><option value="3">3 or more Game 7s</option><option value="all">Everyone</option></select>
+    <select id="g7psort"><option value="g">Most played</option></select><input type="search" id="g7pq" placeholder="Player"></div>
+  <div class="scroll"><table id="g7pl"></table></div>
+  <div class="key" id="g7pkey"></div>
+  <h2 id="g7games">Every Game 7</h2>
+  <div class="controls"><select id="g7gteam"><option value="">Every team</option></select>
+    <select id="g7gshow"><option value="">Every game</option><option value="new">2026</option><option value="road">Road wins</option><option value="finals">NBA Finals</option><option value="ot">Overtime</option><option value="td">Triple-doubles</option><option value="mem">The guide's memorable Game 7s</option></select></div>
+  <div class="key" id="g7gline"></div>
+  <div class="scroll"><table id="g7game"></table></div>
+  <div class="key" id="g7key"></div>
   </section>
   <section data-tab="book">
   <h2>Record book</h2>
@@ -607,6 +640,107 @@ Promise.all([fetch("data/cuphistory.json", { cache: "no-store" }).then((r) => r.
   $("cupsty").addEventListener("input", drawStand); $("cupprnd").addEventListener("input", drawPlayers); $("cuptrnd").addEventListener("input", drawTeams); $("cuptst").addEventListener("input", drawTotals);
   drawStand(); drawPlayers(); drawTeams(); drawTotals();
 }).catch(() => { $("cupst").innerHTML = `<tr><td class="empty">NBA Cup history not loaded (it comes with the next build).</td></tr>`; });
+
+// 0.276.0: Game 7s (ref/nba-game7.json: the NBA's 2026 Game 7 Guide, through 2025, with 2026's five Game 7s added by
+// src/records/game7.js). The user, 12/7: "we'd need to find the play-in, playoff, game 7, and finals information from the 2026
+// to merge and check against … try to capture as many things correctly and be thorough as to not misread or misapply data."
+Promise.all([fetch("ref/nba-game7.json").then((r) => r.json()), import("./lib/records/game7.js")]).then(([J, M]) => {
+  const SW = M.G7_STAT_LABEL, ST = M.G7_STATS;
+  const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const pct = (w, l) => (w + l ? (w / (w + l)).toFixed(3).replace(/^0/, "") : "–");
+  const ot = (n) => (n ? ` (${n > 1 ? `${n} ` : ""}OT)` : "");
+  const NEW = `<span class="tag tonight">2026</span>`;
+  const F = J.facts, G = J.factsGuide, sea = (a) => a.join(", ");
+  const yr = (s) => `${Number(s.slice(0, 4)) + 1}`;
+  $("g7facts").innerHTML = `<b>${F.games}</b> Game 7s since ${day(F.first.date)} (${esc(F.first.away)} ${F.first.awayPts}, ${esc(F.first.home)} ${F.first.homePts}). Home teams are <b>${F.homeW}-${F.homeL}</b> (${pct(F.homeW, F.homeL)}); it was ${G.homeW}-${G.homeL} (${pct(G.homeW, G.homeL)}) before 2026. ` +
+    `${F.finals.games} in the NBA Finals, the home team ${F.finals.homeW}-${F.finals.homeL}; the last was ${day(F.finals.last)}.<br>` +
+    `<b>${F.inLastSeason}</b> in ${F.lastSeason}${F.mostInSeason.seasons.includes(F.lastSeason) ? `, which ties the most in a season (${sea(F.mostInSeason.seasons.filter((x) => x !== F.lastSeason))})` : ` (the most in a season is ${F.mostInSeason.n}: ${sea(F.mostInSeason.seasons)})`}. ` +
+    `<b>${F.roadWinsInLastSeason}</b> road winners in ${yr(F.lastSeason)}${F.mostRoadWinsInSeason.seasons.length === 1 && F.mostRoadWinsInSeason.seasons[0] === F.lastSeason ? `, the most in one postseason (it had never been more than ${G.mostRoadWinsInSeason.n})` : ""}. ` +
+    `A road team has won a Game 7 in each of the last ${F.seasonsInARowWithRoadWin} seasons, and there have been three or more Game 7s in each of the last ${F.seasonsInARowWith3}. ` +
+    `Most in one round of one season: ${F.mostInRound.n} (${F.mostInRound.rounds.map((x) => `${x.round}, ${yr(x.season)}`).join("; ")}); most in one day: ${F.mostInDay.n} (${F.mostInDay.days.map(day).join("; ")}).`;
+  $("g7new").textContent = `What the ${J.through} changed`;
+  const addedRows = J.added.map((g) => `<tr><td>${day(g.date)}</td><td>${esc(g.round)}</td><td><b>${esc(g.awayPts > g.homePts ? g.away : g.home)}</b> ${Math.max(g.awayPts, g.homePts)}, ${esc(g.awayPts > g.homePts ? g.home : g.away)} ${Math.min(g.awayPts, g.homePts)}${ot(g.ot)} <span class="small">${g.awayPts > g.homePts ? "road win" : "at home"}${g.series.from13 ? `; came back from 3-1` : ""}${g.series.from03 ? `; ${esc(g.series.from03)} forced it from 0-3` : ""}</span></td></tr>`).join("");
+  const LISTW = (l) => l.replace(/\b(pts|fgm|fg3m|ftm|reb|ast|stl|blk)\b/, (k) => SW[k].toLowerCase());
+  $("g7chg").innerHTML = `<tr><th>Date</th><th>Round</th><th>Game 7</th></tr>${addedRows}<tr><th colspan="2">List</th><th>Change</th></tr>` +
+    J.changes.map((c) => `<tr><td colspan="2">${esc(LISTW(c.list))}</td><td>${esc(c.text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, day))}</td></tr>`).join("") +
+    J.teamRecords.filter((r) => r.was).map((r) => `<tr><td colspan="2">Team records</td><td>${esc(r.team)} ${r.was.w}-${r.was.l} → <b>${r.w}-${r.l}</b></td></tr>`).join("");
+
+  const drawTeams = () => {
+    const k = $("g7tsort").value, rows = [...J.teamRecords];
+    if (k === "w") rows.sort((a, b) => b.w - a.w || a.l - b.l); else if (k === "gp") rows.sort((a, b) => b.w + b.l - a.w - a.l || b.w - a.w);
+    else if (k === "pct") rows.sort((a, b) => (b.w + b.l >= 4) - (a.w + a.l >= 4) || b.w / (b.w + b.l) - a.w / (a.w + a.l) || b.w - a.w);
+    const cell = (w, l) => `<td class="num">${w}-${l}</td><td class="num">${pct(w, l)}</td>`;
+    const tot = rows.reduce((a, r) => ({ w: a.w + r.w, l: a.l + r.l, hw: a.hw + r.homeW, hl: a.hl + r.homeL, rw: a.rw + r.roadW, rl: a.rl + r.roadL }), { w: 0, l: 0, hw: 0, hl: 0, rw: 0, rl: 0 });
+    $("g7team").innerHTML = `<tr><th>Team</th><th class="num">Overall</th><th class="num">Pct</th><th class="num">Home</th><th class="num">Pct</th><th class="num">Road</th><th class="num">Pct</th><th>Before 2026</th></tr>` +
+      rows.map((r) => `<tr><td><b>${esc(r.team)}</b></td>${cell(r.w, r.l)}${cell(r.homeW, r.homeL)}${cell(r.roadW, r.roadL)}<td class="small">${r.was ? `${r.was.w}-${r.was.l}` : ""}</td></tr>`).join("") +
+      `<tr><td>Totals</td>${cell(tot.w, tot.l)}${cell(tot.hw, tot.hl)}${cell(tot.rw, tot.rl)}<td></td></tr>`;
+  };
+  const drawApp = () => {
+    const k = $("g7who").value, L = J[k], first = k === "players" ? "played" : "coached", unit = k === "players" ? "Player" : "Coach";
+    const col = (rows) => rows.map((r) => `${r.n} <b>${esc(r.name)}</b>${r.new ? ` ${NEW} <span class="small">${r.was} before</span>` : r.was != null ? ` <span class="small">${r.was} before 2026</span>` : ""}`).join("<br>");
+    $("g7app").innerHTML = `<tr><th>Most Game 7s ${first}</th><th>Most Game 7s won</th><th>Most won without a loss</th></tr><tr><td>${col(L[first])}</td><td>${col(L.won)}</td><td>${col(L.unbeaten)}</td></tr>` +
+      (k === "coaches" ? `<tr><td colspan="3" class="small">2026's Game 7 coaches, before → after: ${J.coachRecords.map((r) => `${esc(r.name)} ${r.before} → ${r.after}`).join("; ")}.</td></tr>` : "");
+  };
+  const opts = ST.map((s) => `<option value="${s}">${SW[s]}</option>`).join("");
+  $("g7hstat").innerHTML = opts; $("g7cstat").innerHTML = opts;
+  $("g7psort").innerHTML = `<option value="g">Most played</option><option value="w">Most won</option>` + ST.map((s) => `<option value="${s}">${SW[s]}</option>`).join("") + ST.map((s) => `<option value="${s}pg">${SW[s]} per game (2+ played)</option>`).join("");
+  const where = (r) => `${esc(r.team)} (${r.where === "home" ? "vs." : "at"} ${esc(r.opp)})${ot(r.ot)}`;
+  const drawHighs = () => {
+    const st = $("g7hstat").value, sc = $("g7hscope").value, rows = J.playerHighs[st][sc];
+    $("g7high").innerHTML = `<tr><th class="num">${SW[st]}</th><th>Player</th><th>Team (opponent)</th><th>Date</th><th>Round</th></tr>` +
+      rows.map((r) => (r.tied ? `<tr><td class="num">${r.value}</td><td colspan="4"><b>${r.tied} tied</b>${r.was != null ? ` <span class="small">${r.was} before 2026; added: ${r.added.map((a) => `${esc(a.name)}, ${esc(a.team)}, ${day(a.date)}`).join("; ")}</span>` : ""}</td></tr>`
+        : `<tr><td class="num"><b>${r.value}</b></td><td><b>${esc(r.name)}</b>${r.new ? ` ${NEW}` : ""}</td><td>${where(r)}</td><td>${day(r.date)}</td><td>${esc(r.round)}</td></tr>`)).join("");
+    const T = J.teamHighs[sc];
+    $("g7thigh").innerHTML = `<tr><th>Team high</th><th class="num">Most</th><th>Team (opponent)</th><th>Date</th><th>Round</th><th>Most in 2026</th></tr>` +
+      ST.map((s) => { const rs = T.filter((r) => r.stat === s), b = J.teamBest2026[s];
+        return `<tr><td>${SW[s]}</td><td class="num"><b>${rs[0].value}</b></td><td>${rs.map(where).join("<br>")}</td><td>${rs.map((r) => day(r.date)).join("<br>")}</td><td>${rs.map((r) => esc(r.round)).join("<br>")}</td><td class="small">${sc === "any" ? `${b.value}, ${esc(b.team)}, ${day(b.date)}` : ""}</td></tr>`; }).join("");
+    const b = J.playerBest2026[st];
+    $("g7hkey").textContent = `Everyone at or above the last value the guide prints (${sc === "any" ? b.floor : Math.min(...rows.map((r) => r.value))}). The most ${SW[st].toLowerCase()} in a 2026 Game 7: ${b.value}, ${b.name} (${b.team}, ${day(b.date)}). The guide's team highs are records only, one per category.`;
+  };
+  const drawCareers = () => {
+    const st = $("g7cstat").value, C = J.careers[st];
+    const mark = (r) => (r.new ? ` ${NEW}` : "");
+    const tie = (r, f) => `<b>${r.tied} tied</b>${r.names ? ` <span class="small">${r.names.map(esc).join(", ")}</span>` : ""}${r.was != null ? ` <span class="small">(${r.was} before 2026)</span>` : ""}`;
+    const tot = C.total.map((r) => (r.tied ? `<tr><td class="num">${r.value}</td><td>${tie(r)}</td><td class="num">${r.names ? "" : r.g ?? ""}</td><td></td></tr>`
+      : `<tr><td class="num"><b>${fmt(r.value)}</b></td><td><b>${esc(r.name)}</b>${mark(r)}</td><td class="num">${r.g}</td><td class="small">${r.was && r.was.value !== r.value ? `${r.was.value} in ${r.was.g} before 2026` : ""}</td></tr>`)).join("");
+    const per = C.perGame.map((r) => (r.tied ? `<tr><td class="num">${r.value.toFixed(1)}</td><td>${tie(r)}</td><td></td><td></td><td></td></tr>`
+      : `<tr><td class="num"><b>${r.avg.toFixed(1)}</b></td><td><b>${esc(r.name)}</b>${mark(r)}</td><td class="num">${r.g}</td><td class="num">${r.total}</td><td class="small">${r.was ? `${r.was.avg.toFixed(1)} in ${r.was.g} before 2026` : ""}</td></tr>`)).join("");
+    $("g7car").innerHTML = `<tr><th class="num">${SW[st]}</th><th>Player</th><th class="num">Games</th><th></th></tr>${tot}<tr><th class="num">Per game</th><th>Player</th><th class="num">Games</th><th class="num">${SW[st]}</th><th></th></tr>${per}`;
+    $("g7ckey").textContent = `Per game: two Game 7s minimum (the guide's rule). ${J.rule} Names beside a tied row come from ESPN's box scores, and only when they account for every tied player.`;
+  };
+  const drawPlayers = () => {
+    const show = $("g7pshow").value, k = $("g7psort").value, q = $("g7pq").value.trim().toLowerCase(), pg = k.endsWith("pg"), st = pg ? k.slice(0, -2) : k;
+    let rows = J.career.filter((r) => (q ? r.name.toLowerCase().includes(q) : show === "y26" ? r.y26 : show === "3" ? r.g >= 3 : true) && (!pg || r.g >= 2));
+    const val = (r) => (pg ? r[st] / r.g : r[st]);
+    rows.sort((a, b) => val(b) - val(a) || b.g - a.g || b.pts - a.pts).splice(150);
+    $("g7pl").innerHTML = `<tr><th>Player</th><th class="num">Played</th><th class="num">W-L</th>${ST.map((s) => `<th class="num">${s === "fg3m" ? "3PM" : s.toUpperCase()}</th>`).join("")}<th class="num">PPG</th><th>Years</th><th>2026</th></tr>` +
+      (rows.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.guideGames || r.missing ? ` <span class="small" title="${r.missing ? `no box score for ${r.missing.join(", ")}` : "his Game 7s began before the box scores do"}">†${r.guideGames ? ` ${r.guideGames} in all` : ""}</span>` : ""}</td><td class="num">${r.g}</td><td class="num">${r.w}-${r.g - r.w}</td>${ST.map((s) => `<td class="num">${pg && s === st ? `<b>${(r[s] / r.g).toFixed(1)}</b>` : r[s]}</td>`).join("")}<td class="num">${(r.pts / r.g).toFixed(1)}</td><td class="small">${r.first === r.last ? r.first : `${r.first}–${r.last}`}</td><td class="small">${r.y26 ? `${r.y26.g} g, ${r.y26.w}-${r.y26.g - r.y26.w}: ${r.y26.pts} pts, ${r.y26.reb} reb, ${r.y26.ast} ast` : ""}</td></tr>`).join("") || `<tr><td class="empty" colspan="14">Nobody by that name in a Game 7 box score since 1994.</td></tr>`);
+    $("g7pkey").textContent = `${J.careerNote.split(" y26 ")[0]} † his box scores are short of his real Game 7s (a game with no box score, or games before 1994); the guide's own lists above are complete. Showing up to 150.`;
+  };
+  const tds = new Set(J.tripleDoubles.map((r) => r.date)), mem = new Map(J.memorable.map((r) => [`${r.date}|${r.result.winner}`, r]));
+  const TRI = Object.fromEntries(J.teamRecords.filter((r) => r.tri).map((r) => [r.tri, r]));
+  $("g7gteam").innerHTML += J.teamRecords.filter((r) => r.tri).map((r) => `<option value="${r.tri}">${esc(r.team)}</option>`).join("");
+  const drawGames = () => {
+    const t = $("g7gteam").value, show = $("g7gshow").value;
+    const rows = J.games.filter((g) => (!t || g.homeTri === t || g.awayTri === t) && (show === "new" ? g.new : show === "road" ? g.awayPts > g.homePts : show === "finals" ? g.round === "NBA Finals" : show === "ot" ? g.ot > 0 : show === "td" ? tds.has(g.date) : show === "mem" ? mem.has(`${g.date}|${g.homePts > g.awayPts ? g.home : g.away}`) : true)).reverse();
+    const r = t && TRI[t];
+    $("g7gline").innerHTML = r ? `<b>${esc(r.team)}</b>: ${r.w}-${r.l} in Game 7s (${pct(r.w, r.l)}), ${r.homeW}-${r.homeL} at home, ${r.roadW}-${r.roadL} on the road.` : show === "road" ? `${rows.length} road winners; * the two 2020 games were played at Walt Disney World, with the higher seed as the home team.` : `${rows.length} games.`;
+    $("g7game").innerHTML = `<tr><th>Date</th><th>Round</th><th>Result</th><th>Notes</th></tr>` + (rows.map((g) => {
+      const hw = g.homePts > g.awayPts, m = mem.get(`${g.date}|${hw ? g.home : g.away}`), td = J.tripleDoubles.filter((x) => x.date === g.date && [g.home, g.away].includes(x.team));
+      const res = `${hw ? esc(g.away) : `<b>${esc(g.away)}</b>`} ${g.awayPts} @ ${hw ? `<b>${esc(g.home)}</b>` : esc(g.home)} ${g.homePts}${ot(g.ot)}`;
+      const notes = [g.new ? NEW : "", td.map((x) => `Triple-double: ${esc(x.name)} ${x.pts} pts, ${x.reb} reb, ${x.ast} ast`).join("; "), m ? m.notes.map(esc).join("; ") : "", J.from03.some((x) => x.date === g.date && [g.home, g.away].includes(x.team)) ? `${esc(J.from03.find((x) => x.date === g.date && [g.home, g.away].includes(x.team)).team)} forced it after trailing 3-0` : ""].filter(Boolean).join(" · ");
+      return `<tr><td>${day(g.date)}</td><td>${esc(g.round)}</td><td>${res}</td><td class="small">${notes}</td></tr>`; }).join("") || `<tr><td class="empty" colspan="4">No Game 7s match.</td></tr>`);
+  };
+  const K = J.checks;
+  $("g7key").innerHTML = `Source: the NBA's 2026 Game 7 Guide (Elias Sports Bureau), 39 pages, through the 2025 playoffs, with the ${J.added.length} Game 7s of 2026 added from ESPN's box scores. ${esc(J.rule)}<br>` +
+    `Checked: ${K.scores.agree} of the guide's ${G.games} scores agree with ESPN's (${K.scores.notChecked.length} can't be checked: ${K.scores.notChecked.map((x) => esc(`${x.game.slice(0, 10)}, ${x.why}`)).join("; ")}). In the ${K.boxes.games} Game 7s ESPN has a box score for (${K.boxes.from.slice(0, 4)} on), ${K.boxes.highs} single-game highs, ${K.boxes.careers} career rows, ${K.boxes.tripleDoubles} triple-doubles and ${K.boxes.appearances} appearance counts were compared and none differ; nobody in those box scores stands above a list's last value without being on it.<br>` +
+    `Slips in the guide itself (${J.errata.length}; the page shows the mended reading): ${J.errata.map((e) => `p. ${esc(String(e.page).replace(/^p/, ""))}: “${esc(e.printed)}” ${esc(e.why)}`).join("; ")}.<br>` +
+    `Not known: ${J.gaps.filter((x) => !/score not checked/.test(x)).map(esc).join("; ")}.`;
+  $("g7tsort").addEventListener("input", drawTeams); $("g7who").addEventListener("input", drawApp);
+  ["g7hstat", "g7hscope"].forEach((id) => $(id).addEventListener("input", drawHighs)); $("g7cstat").addEventListener("input", drawCareers);
+  ["g7pshow", "g7psort", "g7pq"].forEach((id) => $(id).addEventListener("input", drawPlayers)); ["g7gteam", "g7gshow"].forEach((id) => $(id).addEventListener("input", drawGames));
+  drawTeams(); drawApp(); drawHighs(); drawCareers(); drawPlayers(); drawGames();
+}).catch((e) => { $("g7facts").textContent = `Game 7 lists not loaded (${e.message}).`; });
 
 // This season from the play-by-play (data/flowstats.json, src/gameflow/stats.js; 0.60).
 fetch("data/flowstats.json", { cache: "no-store" }).then((r) => r.json()).then((F) => {

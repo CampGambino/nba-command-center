@@ -32,6 +32,17 @@ Each is rebuilt from the new season's source with its tool, then saved under the
 
 `career-leaders-<date>.json` is dated, not seasonal: replace it when a new list is sent.
 
+### Postseason guides (spring, not fall)
+
+The NBA posts a guide before each postseason event. Each is read once, and the postseason that follows is added from ESPN's box scores, so the lists are current until the next guide comes out. The next guide is then the check: its lists should equal ours.
+
+| File | Source | Tool |
+|---|---|---|
+| `nba-game7-guide-<year>.json` | the NBA's Game 7 Guide (through the playoffs before it) | `python3 tools/postseason/parse-game7.py <pdf> src/data/nba-game7-guide-<year>.json` (stops on any line it can't read; lists the guide's own slips) |
+| `nba-game7.json` | the guide plus that year's Game 7s | `node tools/postseason/pull-espn.mjs <dir> --dates <the guide's Game 7 dates>`, `node tools/postseason/pull-espn.mjs <dir> --from <play-in> --to <Finals>`, then `node tools/postseason/build-game7.mjs <first dir> <second dir>` (the season, the year and the Game 7 head coaches are set at the top of the build tool) |
+
+The pulls are ESPN's box scores and stay off the repo (the PC keeps a copy under `data/postseason-espn/`).
+
 ## 3. One-off tools that name the season's files
 
 These run only by hand, so they aren't covered by `SEASON`: change their file names when you next use them. `tools/check-league-book-vs-guides.mjs`, `check-team-records.mjs`, `check-team-marks.mjs`, `check-period-points.mjs`, `check-period-marks.mjs`, `check-series-outside.mjs`, `sweep-team-marks.mjs`, `mark-sources.mjs`, `fetch-older-results.mjs`, `build-feat-runs.mjs` (its default output).

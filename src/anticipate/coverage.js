@@ -81,6 +81,15 @@ export const COVERAGE = [
   { page: "records", id: "cvtab", title: "Cup games vs the rest of the season: players", feeds: ["cupform"], when: "on Cup nights" },
   { page: "records", id: "cvteams", title: "Cup games vs the rest of the season: teams", feeds: ["cupform"], when: "on Cup nights" },
   { page: "records", id: "book-t", title: "Record book", why: "all-time single-game records: a live matter (NBA Live's record cards)" },
+  // Game 7s (0.276.0): the NBA's 2026 Game 7 Guide plus 2026. Nothing is built from them yet: there is no Game 7 before the 2027 playoffs.
+  { page: "records", id: "g7chg", title: "Game 7s: what the last playoffs changed", why: "a look back at the last postseason; no line is built from it" },
+  { page: "records", id: "g7team", title: "Team records in Game 7", gap: true, why: "no Game 7 until the 2027 playoffs; on the day of one a team's record could be a line (the user's call)" },
+  { page: "records", id: "g7app", title: "Most Game 7s played, coached and won", gap: true, why: "no Game 7 until the 2027 playoffs; on the day of one a player or coach reaching a list could be a line (the user's call)" },
+  { page: "records", id: "g7high", title: "Game 7 single-game highs: players", why: "all-time single-game highs: a live matter, like the record book" },
+  { page: "records", id: "g7thigh", title: "Game 7 single-game highs: teams", why: "all-time single-game highs: a live matter, like the record book" },
+  { page: "records", id: "g7car", title: "Game 7 career leaders", gap: true, why: "no Game 7 until the 2027 playoffs; on the day of one a career mark within reach could be a line (the user's call)" },
+  { page: "records", id: "g7pl", title: "Every player's Game 7s, from the box scores", gap: true, why: "no Game 7 until the 2027 playoffs; what a player has done in Game 7s could go on his game's card that day (the user's call)" },
+  { page: "records", id: "g7game", title: "Every Game 7", why: "reference: the list of games the other Game 7 tables are counted from" },
   // Team situations, Standings, Tonight's matchups (one page template)
   ...STANDINGS("situations"), ...STANDINGS("standings"), ...STANDINGS("matchups"),
   // Awards
