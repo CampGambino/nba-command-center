@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.265.0 (2026-12-06): the bridge skips an update whose score the game can't have (v67); the lineup test's schedule is off
+
+- **What:** bridge v67: an update of a game in which a score is missing, one side has 0 past the opening minutes, or a side's score is 7 or more below one already seen is not read at all; the next good update is read as usual. The "lineup sources" test no longer runs nightly (by hand only).
+- **Why:** the user, 12/6, with NBA Live's cards for ORL @ CLE, a game Orlando won 118-105 ("CLE lost a 105-point lead to ORL", "ORL lost a 16-point lead to CLE"): "no way this is true". One update at the final carried Cleveland's 105 with Orlando's score missing: the lead tally took it as a 105-point lead and the final check took Orlando for the loser. And of the test: "i like the fix of the lineup test".
+- **Test:** 1,612 checks pass. Replaying the update (Orlando's score 0, missing or empty at the final) on the old bridge writes both wrong cards word for word; on v67 neither appears, then or after the score returns. A real 16-point 4th-quarter lead lost still gets its card, and a 9-0 start is read. ESPN's play-by-play for the game: Cleveland's biggest lead was 7.
+- **Unproven:** where the bad update came from (ESPN's feed for a moment, or NBA Live's reading of it): only its effect was seen. NBA Live's own "TEAM RECORD · 105 MOV" card came from the same update and is not the bridge's to fix. v67 loads when NBA Live is next refreshed.
+
 ## 0.264.1 (2026-12-06): no Kalshi runs from 2 to 8 AM Eastern
 
 - **What:** `kalshi.yml` runs hourly at :17 except 2:17 to 7:17 AM Eastern (18 runs a day, from 24). Nothing else changes.

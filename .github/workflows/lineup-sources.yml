@@ -10,8 +10,9 @@ on:
         description: "the night to watch (YYYY-MM-DD); empty = today, Eastern"
         required: false
         default: ""
-  schedule:
-    - cron: "40 21 * * *"   # 4:40 PM ET in winter: it waits for the first window, 45 minutes before the next tip
+  # 0.265.0 (12/6): the nightly schedule is off. The test was meant for "a few nights" (0.74, 11/15) and ran 21, about four
+  # hours each; #lineups has read both files since 0.107.0 (11/18). Over 20 nights and 258 lineups the box score file had
+  # the five first 87% of the time (median 44 s after the league's stamp, against 178 s). It can still be run by hand.
 
 permissions:
   contents: read

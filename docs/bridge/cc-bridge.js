@@ -270,7 +270,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 66;
+  var VERSION = 67;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -331,7 +331,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -1471,6 +1471,7 @@ function teamStake(t, g) {
       var tag = (game.away && game.away.tricode) + " @ " + (game.home && game.home.tricode);
       var box = (game.boxscore || {});
       var scr = game.status === "final" ? "Final" : ((game.away && game.away.score) + "–" + (game.home && game.home.score));
+      if (scoreTrouble(game)) return;   // v67: an update with a score the game can't have is not read
       // Another night than the Watch List's: only the season facts (v5) still apply.
       if (otherNight) {
         if (game.status === "live" || game.status === "final") try { flowChecks(game, sides, box, tag, scr); } catch (e) { state.flowCheckError = String(e && e.message || e); }
@@ -2761,6 +2762,27 @@ function teamStake(t, g) {
       else if (st.ended) fire(k, { type: "streak", icon: "🧊 TEAM STREAK ENDS", text: t.team + " — " + t.n + " straight " + t.label + " ends (" + us + "-" + them + ")", sub: src, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else if (st.inDanger) fire(k, { type: "streak", icon: "⚠️ TEAM STREAK IN DANGER", text: t.team + " — " + t.n + " straight " + t.label + " on the line: " + us + "-" + them + (clock ? ", " + clock + " left in " + when : ""), sub: src, live: true, gameId: game.id, gameTag: tag, gameScore: scr });
     });
+  }
+  // v67 (the user, 12/6, of "CLE lost a 105-point lead to ORL" and "ORL lost a 16-point lead to CLE" at the final of a game
+  // Orlando won 118-105: "no way this is true"). One update of the page's game had Orlando's score missing or 0 with
+  // Cleveland at its final 105: the biggest-lead tally took it as a 105-point lead, and the final check took Orlando for the
+  // loser. A score the game can't have is not read: an update where a score is missing, where one side has 0 and the other
+  // SCORE_ZERO_Q1 or more in the 1st quarter (anything later), or where a side's score is SCORE_BACK or more below one
+  // this page already saw (a stat correction takes back a basket or two, not ten points) is skipped whole, every check of
+  // it, and the next good update is read as usual.
+  var SCORE_BACK = 7, SCORE_ZERO_Q1 = 25;
+  function scoreTrouble(game) {
+    if (!game || (game.status !== "live" && game.status !== "final")) return null;
+    var ra = game.away && game.away.score, rh = game.home && game.home.score;
+    var a = Number(ra), h = Number(rh), per = Number(game.period) || 0;
+    var S = state.topScore[game.id] || (state.topScore[game.id] = { away: 0, home: 0 });
+    var why = null;
+    if (ra == null || rh == null || ra === "" || rh === "" || !isFinite(a) || !isFinite(h)) why = "a score is missing";
+    else if ((a === 0) !== (h === 0) && (per >= 2 || game.status === "final" || Math.max(a, h) >= SCORE_ZERO_Q1)) why = "one side at 0";
+    else if (a <= S.away - SCORE_BACK || h <= S.home - SCORE_BACK) why = "a score went down";
+    if (why) { state.scoreSkips = (state.scoreSkips || 0) + 1; state.scoreSkip = { game: game.id, why: why, away: ra, home: rh, top: { away: S.away, home: S.home } }; return why; }
+    S.away = Math.max(S.away, a); S.home = Math.max(S.home, h);
+    return null;
   }
   function dropCard(key) {
     var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(key);

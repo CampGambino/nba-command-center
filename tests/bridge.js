@@ -518,6 +518,28 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const tS = run({ games: [gS] }); await flush(); tS.ctx.runAlertChecks(); await flush();
     ok(at20 && !at26 && !back21 && !tS.cards.get("cc-lead-gS-GSW"), "bridge v10 (0.72.4): the lead-context card comes down when the lead outgrows anything lost this season, stays down if it slips back, and an 18-point lead gets none", [at20, at26, back21].join(" "));
   }
+  {
+    // v67 (the user, 12/6: "no way this is true"): ORL @ CLE, Orlando up 16 in the 4th and winning 118-105. One update at the
+    // final has Orlando's score missing: no lead is taken from it and nobody is taken for the loser. A real lost lead still cards.
+    const mk = (id, over = {}) => ({ id, status: "live", period: 4, clock: "6:00", away: { tricode: "ORL", score: 104, linescores: [] }, home: { tricode: "CLE", score: 88, linescores: [] }, plays: [], boxscore: { away: [], home: [] }, ...over });
+    for (const [name, bad] of [["0", 0], ["missing", undefined], ["empty", ""]]) {
+      const gZ = mk("gZ" + name), tZ = run({ games: [gZ] }); await flush(); tZ.ctx.runAlertChecks(); await flush();
+      Object.assign(gZ, { status: "final", clock: "0:00", away: { ...gZ.away, score: bad }, home: { ...gZ.home, score: 105 } }); tZ.ctx.runAlertChecks(); await flush();
+      const during = [...tZ.cards.keys()].filter((k) => /^cc-blown-|^cc-lead-/.test(k));
+      Object.assign(gZ, { away: { ...gZ.away, score: 118 } }); tZ.ctx.runAlertChecks(); await flush();
+      const after = [...tZ.cards.keys()].filter((k) => /^cc-blown-/.test(k));
+      ok(!during.length && !after.length, `bridge v67: an update with Orlando's score ${name} at the final (Cleveland 105) is not read: no "CLE lost a 105-point lead", no "ORL lost a 16-point lead", then or once the score is back (118-105)`, JSON.stringify({ during, after: after.map((k) => tZ.cards.get(k).text) }));
+    }
+    const gD = mk("gD"), tD = run({ games: [gD] }); await flush(); tD.ctx.runAlertChecks(); await flush();
+    Object.assign(gD, { away: { ...gD.away, score: 97 } }); tD.ctx.runAlertChecks(); await flush();      // 7 below what was seen: not read
+    Object.assign(gD, { status: "final", clock: "0:00", away: { ...gD.away, score: 108 }, home: { ...gD.home, score: 111 } }); tD.ctx.runAlertChecks(); await flush();
+    const real = tD.cards.get("cc-blown-gD-ORL");
+    ok(real && /^ORL lost a 16-point lead to CLE · /.test(real.text) && /led by 16 in the 4th quarter/.test(real.text) && !tD.cards.get("cc-blown-gD-CLE"),
+      "bridge v67: a score that goes down by 7 is skipped and the lead seen before it stands; a real 16-point 4th-quarter lead lost still gets its card", real && real.text);
+    const gT = mk("gT", { period: 1, clock: "9:00", away: { tricode: "ORL", score: 9, linescores: [] }, home: { tricode: "CLE", score: 0, linescores: [] } }), tT = run({ games: [gT] }); await flush(); tT.ctx.runAlertChecks(); await flush();
+    Object.assign(gT, { status: "final", period: 4, clock: "0:00", away: { ...gT.away, score: 99 }, home: { ...gT.home, score: 120 } }); tT.ctx.runAlertChecks(); await flush();
+    ok(![...tT.cards.keys()].some((k) => /^cc-blown-/.test(k)), "bridge v67: a 9-0 start in the 1st quarter is an ordinary score (read, and no lead of 9 is called lost at the final)");
+  }
   ok(c6("cc-in-55-g5") && c6("cc-in-55-g5").text === "Sixth Man (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)" && !c6("cc-in-56-g5") && !c6("cc-in-58-g5") && !c6("cc-in-59-g5"),
     "bridge 0.59.1, v62: a regular reserve 3+ minutes past his usual first check-in gets a card (Questionable doesn't stop it); not one who rarely plays, not one under 17 minutes a game, not one tonight's injury report lists as Out (the user, 12/5: \"Anyone on the injury report as out shouldn't appear\")", c6("cc-in-55-g5") && c6("cc-in-55-g5").text);
   const t8 = run({ games: [{ id: "g8", status: "pre", away: { tricode: "GS", score: 0 }, home: { tricode: "HOU", score: 0 }, boxscore: { away: [], home: [] } }] }); await flush(); t8.ctx.runAlertChecks(); await flush();
