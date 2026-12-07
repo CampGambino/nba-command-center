@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.264.1 (2026-12-06): no Kalshi runs from 2 to 8 AM Eastern
+
+- **What:** `kalshi.yml` runs hourly at :17 except 2:17 to 7:17 AM Eastern (18 runs a day, from 24). Nothing else changes.
+- **Why:** the user, 12/6: "I do read Kalshi alerts in discord. Maybe you can run a past checker on when are the quietest times where alerts are close to zero. I don't think I need them 2am et-8am et."
+- **Test:** 19 days of alerts by the hour (history/kalshi): 62 of 350 posted lines came between 2 and 8 AM (18%, about 3 a night), so the window is not near zero; only 5 AM was (0 posts). A move is measured from the price at the last alert, so those lines arrive with the 8:17 AM run instead. 1,607 checks pass; the workflow parses.
+- **Unproven:** the first 8:17 AM run after a skipped night (12/7). A price that moves and moves back between 2 and 8 AM is never reported. In daylight time the quiet stretch is 3 to 9 AM by the clock.
+
 ## 0.264.0 (2026-12-06): the kind of stat, a lift for Matchups, and career highs a team keeps giving up
 
 - **What:** (1) *Kind of stat*: a line about a lesser stat gets less of its subject's name, by the scale the user set for zeros on 12/1 (points 1 … turnovers 0.2), for every line whose detector names its stat (runs without something, shifts, paces, team runs): 0.4 of the name's lift, times how little the stat counts. (2) The page's Matchups group gets a lift of +0.4 (Streaks +0.5, Records +0.8). (3) A new line for a team that has given up a career high in points in 2 of its last 3 games, or the most in the NBA: "SAS has allowed a career high in points in 2 straight games (Daniel Gafford 32 on 12/4, Jamal Shead 23 on 12/2); 3 this season, the most in the NBA". Counted: 20+ points by a player with 100+ career games; a tie counts (both bars are Claude's). Also: a neutral-site game is marked on tonight's slate, so no home or road record or split is said to apply there (asked for nowhere; found checking 0.263.0 ahead of the Cup semifinals).

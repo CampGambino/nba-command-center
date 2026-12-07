@@ -1,10 +1,13 @@
-# Kalshi's NBA markets, about once an hour: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
+# Kalshi's NBA markets, about once an hour, with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
 # logs the moves, and posts the big ones to Discord when the DISCORD_WEBHOOK_KALSHI secret is set. The running state
 # (each market's last price) is kept in the Actions cache, not in the repo, so the repo only grows by the moves.
 name: kalshi
 on:
   schedule:
-    - cron: "17 * * * *"
+    # 0.264.1 (the user, 12/6: "I do read Kalshi alerts in discord … I don't think I need them 2am et-8am et"): no runs from
+    # 2:17 to 7:17 AM Eastern (UTC hours 7-12 in winter; an hour later by the clock in daylight time). A move is measured
+    # from the price at the last alert, not from the last run, so what moves overnight is reported by the 8:17 AM run.
+    - cron: "17 0-6,13-23 * * *"
   push:
     branches: [main]
     paths: ["scripts/kalshi.js", "src/kalshi.js", ".github/workflows/kalshi.yml"]

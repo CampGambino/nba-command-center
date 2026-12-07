@@ -25,7 +25,7 @@ Personal use. Runs for $0 on free tiers (GitHub Actions and Pages, Cloudflare Wo
 
 **Builds (GitHub Actions, `.github/workflows/daily.yml`).** `scripts/ci.js build` runs `scripts/tonight.js` (milestones and the Watch List), `scripts/situations.js` (records, situations, injuries, storylines), `scripts/flow.js`, then writes `docs/data/health.json`, the build's own check of its output. The bot commits the data to `main` and Pages publishes it. Times (Eastern, winter; an hour later in summer): builds at 8:00 AM, 10:30 AM, 1:00 PM, 3:00 PM, 5:30 PM, 6:40 PM (the evening injury report, before 7 PM tips), 12:15 AM, 1:30 AM and 2:45 AM; scoring (how last night's calls came out, `scripts/score.js`) at 3:30 AM and 7:00 AM. A code change also starts a build.
 
-**Kalshi** (`kalshi.yml`): hourly at :17, odds from Kalshi's API only, posted to Discord.
+**Kalshi** (`kalshi.yml`): hourly at :17 except 2-8 AM Eastern, odds from Kalshi's API only, posted to Discord.
 
 **Discord alerts (Cloudflare Worker `ncc-articles`, `cloudflare/`).** Every 5 minutes: new articles (ESPN, The Athletic, Front Office Sports, NBA.com's power rankings and ladders on their publishing days) to #articles. Every minute: lineups (#lineups), the storyline digests and health alerts (#alerts). Deployed by `deploy-articles.yml` after its own checks. Admin pages need the review key, which is not in the repo.
 
