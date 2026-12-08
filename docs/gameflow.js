@@ -28,7 +28,7 @@ import { showLeague } from "./gameflow/sec-cup.js";
 import { renderAssists, showAssists } from "./gameflow/sec-assists.js";
 import { fillSpan, renderSeason, showSeason } from "./gameflow/sec-rotation.js";
 // Sections moved into their own files (0.141.16).
-export const buildStints = (pbp, box) => buildStintsModel(pbp, box, { minTol: MIN_TOL });
+export const buildStints = (pbp, box, more = {}) => buildStintsModel(pbp, box, { minTol: MIN_TOL, ...more });
 /* ============================ config ============================ */
 const CDN = "https://cdn.nba.com/static/json";
 const SCHEDULE_PATHS = ["staticData/scheduleLeagueV2_1.json",
@@ -178,13 +178,26 @@ export function origFill(hex){
   while(k<8 && contrastOf([r,g,b],[16,21,29])<2.4){ r=Math.round(r+(255-r)*0.20); g=Math.round(g+(255-g)*0.20); b=Math.round(b+(255-b)*0.20); k++; }
   return rgbHex([r,g,b]);
 }
-function embedColours(awayTri, homeTri){
-  const a=origFill(brandCol(awayTri));
-  let h=origFill(brandCol(homeTri));
-  if(rgbGap(a,h)<MIN_SIDE_GAP) h=origFill(brandAlt(homeTri));
-  if(rgbGap(a,h)<MIN_SIDE_GAP) h="#c8ced9";
-  return {[awayTri]:a, [homeTri]:h};
+/* 0.281.0 (the user, 12/7, with the frame beside NBA Live's own copy on the same game: "it still looks slight different than
+   the original"): the copy drew a team in ESPN's colour for it, read from ESPN's list of teams each time it loaded. The
+   site's own table differs for most teams (Golden State is gold at ESPN and blue here), so the frame's bars were the wrong
+   colour. This is ESPN's list as read on 12/7/26 (site.api.espn.com … /nba/teams): [first colour, alternate]. */
+export const ESPN_COL = { ATL:["c8102e","fdb927"], BKN:["000000","ffffff"], BOS:["008348","ffffff"], CHA:["008ca8","1d1060"], CHI:["ce1141","000000"], CLE:["860038","bc945c"], DAL:["0064b1","bbc4ca"], DEN:["0e2240","fec524"], DET:["1d428a","c8102e"], GSW:["fdb927","1d428a"], HOU:["ce0e2d","000000"], IND:["0c2340","ffd520"], LAC:["12173f","c8102e"], LAL:["552583","fdb927"], MEM:["5d76a9","12173f"], MIA:["98002e","000000"], MIL:["00471b","eee1c6"], MIN:["266092","79bc43"], NOP:["0a2240","b4975a"], NYK:["1d428a","f58426"], OKC:["007ac1","ef3b24"], ORL:["0150b5","9ca0a3"], PHI:["1d428a","e01234"], PHX:["29127a","e56020"], POR:["e03a3e","000000"], SAC:["5a2d81","6a7a82"], SAS:["000000","c4ced4"], TOR:["d91244","000000"], UTA:["4e008e","79a3dc"], WAS:["e31837","002b5c"] };
+/* bar: the colour of a team's bars, run boxes and swing borders (ESPN's first colour, lifted as the copy lifted it).
+   raw: that colour unlifted, which the copy used for the margin chart's fill.
+   Kept from the site, where the copy had nothing: two teams whose bars would come out alike (Detroit and New York are the
+   same blue at ESPN) are told apart by giving the home team its alternate. */
+export function embedColours(awayTri, homeTri){
+  const e = t => ESPN_COL[t] || [brandCol(t).replace("#",""), brandAlt(t).replace("#","")];
+  const raw = { [awayTri]:"#"+e(awayTri)[0], [homeTri]:"#"+e(homeTri)[0] };
+  const bar = { [awayTri]:origFill(raw[awayTri]), [homeTri]:origFill(raw[homeTri]) };
+  if(rgbGap(bar[awayTri],bar[homeTri])<MIN_SIDE_GAP){ raw[homeTri]="#"+e(homeTri)[1]; bar[homeTri]=origFill(raw[homeTri]); }
+  if(rgbGap(bar[awayTri],bar[homeTri])<MIN_SIDE_GAP){ raw[homeTri]="#c8ced9"; bar[homeTri]="#c8ced9"; }
+  return { bar, raw };
 }
+/* The runs rule inside NBA Live: its own copy's numbers (10 or more unanswered points; a capped swing inside 5 minutes).
+   The site's own page keeps RUN_MIN and SWING_CAP (8 and 4 minutes). */
+export const EMBED_RUNS = { runMin:10, swingCap:300 };
 
 /** A team colour at low opacity, for fills that sit behind text. */
 export function tint(t, alpha){
@@ -352,8 +365,10 @@ function render(G, gameInfo){
   const away=G.box.awayTeam, home=G.box.homeTeam;
   /* One resolver for every colour in this chart, so the two sides can never be drawn the
      same. Everything below asks gc() rather than tcol() directly. */
-  const _gc=EMBED ? embedColours(away.teamTricode, home.teamTricode) : sideColours(away.teamTricode, home.teamTricode);
+  const _ec=EMBED ? embedColours(away.teamTricode, home.teamTricode) : null;
+  const _gc=_ec ? _ec.bar : sideColours(away.teamTricode, home.teamTricode);
   const gc = t => _gc[t] || tcol(t);
+  const rc = t => (_ec && _ec.raw[t]) || gc(t);   // the colour unlifted, for the margin chart's fill inside NBA Live
 
   /* ---------- game header ---------- */
   const gh=el("div","gamehead");
@@ -519,6 +534,30 @@ function render(G, gameInfo){
     return g;
   }
 
+  /* 0.281.0, from NBA Live's own copy: a run or swing box is placed over [t0,t1] and is never narrower than its label
+     needs. Until now a short run got a box 2.2% wide and its "8-0" was cut to a smudge (the user's screenshots, 12/7). */
+  const placeBox = (d, t0, t1, label) => {
+    d.textContent = label;
+    d.style.width = Math.max((t1 - t0) / total * 100, 0) + "%";
+    d.style.minWidth = Math.ceil(label.length * 6.2 + 10) + "px";
+    if (t1 / total > 0.8) { d.style.left = "auto"; d.style.right = (100 - t1 / total * 100) + "%"; }
+    else d.style.left = pct(t0);
+  };
+  /* Boxes widened to fit their labels can overlap when two runs come close together. Once the row is laid out, push each
+     box clear of the one before it, then pull the row back inside the right edge if that pushed it out. Positions stay in
+     % of the row, so they still line up when the window is resized. */
+  const declutter = tr => requestAnimationFrame(() => {
+    const W = tr.clientWidth; if (!W) return;
+    const bx = [...tr.querySelectorAll(".run")].map(e => ({ e, l: e.offsetLeft, w: e.offsetWidth })).sort((a, b) => a.l - b.l);
+    if (bx.length < 2) return;
+    for (let i = 1; i < bx.length; i++) bx[i].l = Math.max(bx[i].l, bx[i - 1].l + bx[i - 1].w + 2);
+    for (let i = bx.length - 1; i >= 0; i--) {
+      const lim = i === bx.length - 1 ? W : bx[i + 1].l - 2;
+      if (bx[i].l + bx[i].w > lim) bx[i].l = Math.max(0, lim - bx[i].w);
+    }
+    for (const b of bx) { b.e.style.right = "auto"; b.e.style.left = (b.l / W * 100) + "%"; }
+  });
+
   function runRow(side){
     const g=gridRow(); g.className="grid runrow";
     const tm = side? home : away;
@@ -527,20 +566,19 @@ function render(G, gameInfo){
     const tr=trackCell();
     const list=(G.runsBy[mode]||[])[side]||[];
     for(const R of list){
-      const w=Math.max((R.t1-R.t0)/total*100, 2.2);
       const d=el("div","run");
-      d.style.left=pct(R.t0); d.style.width=w+"%";
       d.style.background=gc(tm.teamTricode); d.style.color="#fff";
-      d.textContent = R.mine+"-"+R.theirs;
+      placeBox(d, R.t0, R.t1, R.mine+"-"+R.theirs);
       d.addEventListener("mousemove",ev=>showTip(
         `<div class="th">${tm.teamName} run ${R.mine}-${R.theirs}</div>`+
         `<div class="kv"><span>span</span><b>${stamp(R.t0,G.maxP)} → ${stamp(R.t1,G.maxP)}</b></div>`+
-        `<div class="kv"><span>rule</span><b>${RUN_LABEL[mode]}</b></div>`,ev));
+        `<div class="kv"><span>rule</span><b>${EMBED ? `${EMBED_RUNS.runMin}+ unanswered points` : RUN_LABEL[mode]}</b></div>`,ev));
       d.addEventListener("mouseleave",hideTip);
       tr.appendChild(d);
     }
     if(!list.length) tr.appendChild(el("div","runnone","no run by this rule"));
     g.appendChild(tr);
+    declutter(tr);
     ["","",""].forEach(()=>g.appendChild(el("div","st","")));
     return g;
   }
@@ -555,11 +593,9 @@ function render(G, gameInfo){
     const tr=trackCell();
     const R=G.swings[side];
     if(R){
-      const w=Math.max((R.t1-R.t0)/total*100, 2.2);
       const d=el("div","run swing");
-      d.style.left=pct(R.t0); d.style.width=w+"%";
       d.style.borderColor=gc(tm.teamTricode);
-      d.textContent = `${R.mine}-${R.theirs} (${R.swing>0?"+":""}${R.swing})`;
+      placeBox(d, R.t0, R.t1, `${R.mine}-${R.theirs} (${R.swing>0?"+":""}${R.swing})`);
       d.addEventListener("mousemove",ev=>showTip(
         `<div class="th">${tm.teamName} biggest swing +${R.swing}</div>`+
         `<div class="kv"><span>span</span><b>${stamp(R.t0,G.maxP)} → ${stamp(R.t1,G.maxP)}</b></div>`+
@@ -599,7 +635,7 @@ function render(G, gameInfo){
     svg.appendChild(mk("polyline",{points:poly,fill:"none",
       stroke:"#cfd8e6","stroke-width":1.6,"vector-effect":"non-scaling-stroke"}));
     svg.appendChild(mk("polygon",{points:`0,${H/2} `+poly+` ${W},${H/2}`,
-      fill:gc(home.teamTricode),opacity:.13}));
+      fill:rc(home.teamTricode),opacity:.13}));
     svg.appendChild(mk("line",{x1:0,y1:H/2,x2:W,y2:H/2,stroke:"#3a4356",
       "stroke-width":1,"vector-effect":"non-scaling-stroke"}));
     tr.appendChild(svg);
@@ -1105,7 +1141,7 @@ async function load(i, quiet){
       throw new Error("No play-by-play published for this game yet.");
     }
     pbpOutcome(false);
-    window.__G = buildStints(pbp, box);
+    window.__G = buildStints(pbp, box, EMBED ? EMBED_RUNS : {});
     render(window.__G, g);
     hideStatus();
   }catch(e){

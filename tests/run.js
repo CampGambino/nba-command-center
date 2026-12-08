@@ -19,7 +19,7 @@ import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseNotes } from "../src/notes/parse.js";
-import { teamFromSlug, teamFromCode } from "../src/teams.js";
+import { teamFromSlug, teamFromCode, TEAMS } from "../src/teams.js";
 import { normStat, statFromTitle, num, isDecimal, looksLikeThousandsTypo } from "../src/notes/stats.js";
 import { sameName, nameKey, looksLikeNameHeading } from "../src/notes/names.js";
 import { etDate, readCareer } from "../src/espn/parse.js";
@@ -3679,11 +3679,28 @@ await bridgeChecks(ok, root);
         const con = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
         while (k < 8 && con(c, [16, 21, 29]) < 2.4) { c = c.map((v) => Math.round(v + (255 - v) * 0.2)); k++; } return c.join(","); };
       ok(/html\.embed \.grid\{grid-template-columns:var\(--namew\) 1fr;min-width:0;padding-right:26px\}/.test(gc) && /html\.embed \.grid \.st, html\.embed \.grid \.pf\{display:none\}/.test(gc) && /html\.embed \.controls\{display:none !important\}/.test(gc)
-        && /html\.embed:root\{ --namew:120px \}/.test(gc) && /const _gc=EMBED \? embedColours\(away\.teamTricode, home\.teamTricode\) : sideColours\(away\.teamTricode, home\.teamTricode\);/.test(gj)
-        && /while\(k<8 && contrastOf\(\[r,g,b\],\[16,21,29\]\)<2\.4\)\{ r=Math\.round\(r\+\(255-r\)\*0\.20\)/.test(gj) && /if\(rgbGap\(a,h\)<MIN_SIDE_GAP\) h=origFill\(brandAlt\(homeTri\)\);/.test(gj)
+        && /html\.embed:root\{ --namew:120px \}/.test(gc) && /const _ec=EMBED \? embedColours\(away\.teamTricode, home\.teamTricode\) : null;\n  const _gc=_ec \? _ec\.bar : sideColours\(away\.teamTricode, home\.teamTricode\);/.test(gj)
+        && /while\(k<8 && contrastOf\(\[r,g,b\],\[16,21,29\]\)<2\.4\)\{ r=Math\.round\(r\+\(255-r\)\*0\.20\)/.test(gj) && /if\(rgbGap\(bar\[awayTri\],bar\[homeTri\]\)<MIN_SIDE_GAP\)\{ raw\[homeTri\]="#"\+e\(homeTri\)\[1\]; bar\[homeTri\]=origFill\(raw\[homeTri\]\); \}/.test(gj)
         && mix("#98002E") === "173,51,88" && mix("#FDBB30") === "253,187,48" && /<div class="controls">/.test(gh)
         && /Not shown inside the\s+frame: the MIN \/ PTS \/ \+\/- columns, the foul count beside a name/.test(nl) && /the runs rule is always "unanswered"/.test(nl) && !/its runs list, "shade by \+\/-" and the refresh button stay/.test(nl),
-        "Game Flow embed (0.279.0): inside NBA Live the chart is a name and a track as NBA Live's own copy drew it: the three stat columns, the foul count beside a name and the row of controls are not shown, and a bar is the team's colour mixed toward white until it reads on the dark lane (Miami's #98002E comes out the copy's rose, 173,51,88; a colour that already reads is left alone); two like-coloured teams are still told apart; docs/NBA-LIVE.md says what the frame shows"); }
+        "Game Flow embed (0.279.0): inside NBA Live the chart is a name and a track as NBA Live's own copy drew it: the three stat columns, the foul count beside a name and the row of controls are not shown, and a bar is the team's colour mixed toward white until it reads on the dark lane (Miami's #98002E comes out the copy's rose, 173,51,88; a colour that already reads is left alone); two like-coloured teams are still told apart; docs/NBA-LIVE.md says what the frame shows");
+      // 0.281.0 (the user, 12/7, with the frame inside NBA Live beside NBA Live's own copy on the same game: "image 1 and 2 is current
+      // substitution pattern. it still looks slight different than the original. image 3-5 are the previous aesthetics."). What
+      // differed, found by laying the copy's code beside the site's: the team colours (ESPN's in the copy), the runs rule (10 in
+      // the copy, 8 here) and a run's box (as wide as its label in the copy), and a table of quarters under the legend (none
+      // in the copy). The fifth, a game in progress drawn as if it were final, is the reader's and is tested with the fixture.
+      const tbl = (/export const ESPN_COL = \{ ([^}]*) \};/.exec(gj) || [])[1] || "", cols = Object.fromEntries([...tbl.matchAll(/([A-Z]{3}):\["([0-9a-f]{6})","([0-9a-f]{6})"\]/g)].map((m) => [m[1], [m[2], m[3]]]));
+      ok(Object.keys(cols).length === 30 && Object.keys(cols).every((t) => TEAMS[t]) && cols.GSW.join() === "fdb927,1d428a" && cols.NOP.join() === "0a2240,b4975a" && cols.DET[0] === cols.NYK[0]
+        && mix("#fdb927") === "253,185,39" && mix("#0a2240") === "98,113,133" && mix("#000000") === "92,92,92"
+        && /const raw = \{ \[awayTri\]:"#"\+e\(awayTri\)\[0\], \[homeTri\]:"#"\+e\(homeTri\)\[0\] \};\n  const bar = \{ \[awayTri\]:origFill\(raw\[awayTri\]\), \[homeTri\]:origFill\(raw\[homeTri\]\) \};/.test(gj)
+        && /fill:rc\(home\.teamTricode\),opacity:\.13/.test(gj) && /const rc = t => \(_ec && _ec\.raw\[t\]\) \|\| gc\(t\);/.test(gj),
+        "Game Flow embed (0.281.0): inside NBA Live a team is drawn in ESPN's colour for it, as NBA Live's own copy drew it (ESPN's list of 12/7/26, 30 teams: Golden State gold 253,185,39; New Orleans' navy lifted to the copy's slate 98,113,133; a black lifted to 92,92,92); the margin chart is filled with the colour unlifted; two teams with one colour at ESPN (Detroit and New York) still get the home team's alternate");
+      ok(/export const EMBED_RUNS = \{ runMin:10, swingCap:300 \};/.test(gj) && /window\.__G = buildStints\(pbp, box, EMBED \? EMBED_RUNS : \{\}\);/.test(gj)
+        && /export const buildStints = \(pbp, box, more = \{\}\) => buildStintsModel\(pbp, box, \{ minTol: MIN_TOL, \.\.\.more \}\);/.test(gj)
+        && /d\.style\.minWidth = Math\.ceil\(label\.length \* 6\.2 \+ 10\) \+ "px";/.test(gj) && (gj.match(/placeBox\(d, R\.t0, R\.t1, /g) || []).length === 2 && /declutter\(tr\);/.test(gj) && !/Math\.max\(\(R\.t1-R\.t0\)\/total\*100, 2\.2\)/.test(gj)
+        && /\.run\{[^}]*box-sizing:border-box;padding:0 4px;white-space:nowrap\}/.test(gc) && /html\.embed \.card > \.rule, html\.embed table\.per\{display:none\}/.test(gc) && /html\.embed \.grid \.nm\{font-size:11px;padding-right:6px\}/.test(gc)
+        && /10 or more unanswered points/.test(nl) && /charted to its last play/.test(nl) && /ESPN's colour for the team/.test(nl) && /The table\s+of quarters under the legend is not shown/.test(nl),
+        "Game Flow embed (0.281.0): inside NBA Live a run is 10 or more unanswered points (the copy's rule; the site's own page keeps 8), a run's box is never narrower than its label on either page (an \"8-0\" was cut to a smudge), the table of quarters under the legend is not shown in the frame, and docs/NBA-LIVE.md says all of it"); }
     // 0.277.1 (NBA Live's session, pasted by the user 12/7, on the 12/2 replay with the panel past its 120-card cap: "The key is
     // gone from ALERT_STORIES. NBA Live's 40-PT GAME card … does not come back: not at the trim, and not in 12 more alert
     // cycles … You didn't resend the card either. So after a trim nothing in the panel marks the 40-point game."). The page
@@ -4061,6 +4078,31 @@ await bridgeChecks(ok, root);
     }
     const S = await import("../src/gameflow/stats.js");
     const row = { id: c.id, d: "2026-11-12" };
+    // 0.281.0: the reader said every game was final, so the page charted a game in progress out to the end of regulation: the five
+    // on the floor "played" every minute that was left (and moved up the order of rows), and the header never said "in progress"
+    // (the user's screenshots, 12/7, of the frame beside NBA Live's own copy). A game's state is ESPN's now. And the runs rule
+    // can be given: the frame inside NBA Live uses the copy's 10, the site's page its own 8.
+    {
+      const M = await import("../src/gameflow/model.js");
+      const st = (o) => F.espnStatus({ status: { type: o } });
+      const secs = (p) => { const k = String(p.clock?.displayValue ?? "0"); return k.includes(":") ? +k.split(":")[0] * 60 + +k.split(":")[1] : +k; };
+      const live = JSON.parse(JSON.stringify(sum)), lt = live.header.competitions[0].status.type;
+      Object.assign(lt, { state: "in", completed: false, name: "STATUS_IN_PROGRESS" });
+      live.plays = live.plays.filter((p) => p.period.number < 4 || (p.period.number === 4 && secs(p) >= 193));   // as it stood with 3:13 left
+      const fl = F.espnToFeeds(live), Gl = M.buildStints(fl.pbp, fl.box), Gf = M.buildStints(orig.pbp, orig.box);
+      const ends = Gl.players.flatMap((pl) => (pl.stints || []).map((x) => x.et));
+      ok(st({ completed: true, state: "post" }) === 3 && st({ state: "post" }) === 3 && st({ state: "in" }) === 2 && st({ state: "pre" }) === 1 && F.espnStatus({}) === 3 && F.espnStatus(null) === 3
+        && orig.box.game.gameStatus === 3 && Gf.live === false && Gf.total === Gf.scheduled
+        && fl.box.game.gameStatus === 2 && Gl.live === true && Gl.total <= 2880 - 193 + 0.5 && Gl.total > 2880 - 193 - 90 && ends.length > 20 && Math.max(...ends) <= Gl.total + 1e-6,
+        "game flow (0.281.0): a game's state is ESPN's (final 3, in progress 2, not started 1; none given is final, as before); the fixture cut off with 3:13 left and marked in progress is charted to its last play, no stint running past it, where the reader used to call it final and chart all 48 minutes",
+        `${fl.box.game.gameStatus} live ${Gl.live} total ${Gl.total} of ${Gl.scheduled}; last stint end ${Math.max(...ends)}`);
+      const G10 = M.buildStints(orig.pbp, orig.box, { runMin: 10, swingCap: 300 }), un = (G) => G.runsBy.unanswered.map((l) => l.map((r) => [r.t0, r.t1, r.mine, r.theirs]));
+      const base = un(Gf), ten = un(G10);
+      ok(base.flat().every((r) => r[2] - r[3] >= M.RUN_MIN) && M.RUN_MIN === 8 && ten.flat().every((r) => r[2] - r[3] >= 10)
+        && JSON.stringify(ten) === JSON.stringify(base.map((l) => l.filter((r) => r[2] - r[3] >= 10))) && JSON.stringify(un(M.buildStints(orig.pbp, orig.box, {}))) === JSON.stringify(base),
+        "game flow (0.281.0): the runs rule can be given: with 10 the unanswered runs are the site's own (8 or more) less the ones under 10, and with nothing given they are unchanged",
+        `${base.flat().length} runs of 8+, ${ten.flat().length} of 10+`);
+    }
     const Fg = S.gameFacts(row, JSON.parse(JSON.stringify(c)));
     const Gm = (await import("../src/gameflow/model.js")).buildStints(back.pbp, back.box);
     const qSumOk = Fg.players.every((p) => { const pl = Gm.players.find((x) => String(x.id) === p.id); return p.q.reduce((a, b) => a + b, 0) <= pl.boxPts && (Gm.maxP > 4 || p.q.reduce((a, b) => a + b, 0) === pl.boxPts); });

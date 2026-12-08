@@ -29,6 +29,14 @@ function espnShotSpot(p){
   return onCourt(sx,sy) ? {x:+c.x, y:+c.y, sx, sy} : {};
 }
 
+/* 0.281.0: a game's state as ESPN gives it: 3 final, 2 in progress, 1 not started. Until now espnToFeeds said 3 for every
+   game, so a game in progress was charted out to the end of regulation (the five on the floor "played" every minute that
+   was left, which also put them ahead of the bench in the order of rows) and the header never said "in progress". NBA
+   Live's own copy of this function (2026.11.25.2) read the state; the user's screenshots of 12/7 showed the difference.
+   A game with no state at all is taken as final, as before. The nightly build keeps only games ESPN calls final. */
+export const espnStatus = comp => { const t=(comp&&comp.status&&comp.status.type)||{};
+  return (t.completed||t.state==="post") ? 3 : t.state==="in" ? 2 : t.state==="pre" ? 1 : 3; };
+
 export function espnToFeeds(sum){
   const comp = sum.header.competitions[0];
   const home = comp.competitors.find(c=>c.homeAway==="home");
@@ -209,7 +217,7 @@ export function espnToFeeds(sum){
     box:{ meta:{}, game:{
       gameId:String(comp.id),
       gameTimeLocal:comp.date, gameStatusText:(comp.status&&comp.status.type&&comp.status.type.detail)||"Final",
-      gameStatus:3, regulationPeriods:4,
+      gameStatus:espnStatus(comp), regulationPeriods:4,
       attendance:(sum.gameInfo&&sum.gameInfo.attendance)||0,
       arena:{ arenaName:venue.fullName||"", arenaCity:(venue.address&&venue.address.city)||"",
               arenaState:(venue.address&&venue.address.state)||"" },

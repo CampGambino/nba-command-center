@@ -36,7 +36,9 @@
   html.embed:root{ --namew:120px }
   html.embed .grid{grid-template-columns:var(--namew) 1fr;min-width:0;padding-right:26px}   /* room for the margin chart's "+19" */
   html.embed .grid .st, html.embed .grid .pf{display:none}
-  html.embed .grid .nm{font-size:11px}
+  html.embed .grid .nm{font-size:11px;padding-right:6px}
+  /* 0.281.0: NBA Live's own copy ended at the legend; the table of quarters under it is the site's */
+  html.embed .card > .rule, html.embed table.per{display:none}
   html.embed .controls{display:none !important}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
@@ -142,7 +144,8 @@
   .runrow .track{height:19px}
   .run{position:absolute;top:2px;bottom:2px;border-radius:3px;display:flex;align-items:center;
     justify-content:center;font-size:9.5px;font-weight:650;font-variant-numeric:tabular-nums;
-    color:#0d1117;overflow:hidden}
+    color:#0d1117;overflow:hidden;
+    box-sizing:border-box;padding:0 4px;white-space:nowrap}   /* 0.281.0: with placeBox, a box is as wide as its label needs */
   /* the swing is an outline, not a fill: it must not read as the same kind of thing
      as a run sitting directly above it */
   .run.swing{background:transparent!important;border:1.5px dashed;color:var(--dim)}

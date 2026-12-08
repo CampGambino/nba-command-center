@@ -150,6 +150,9 @@ export function boxLine(st){
  * their box-score minutes, preferring whoever finished the prior period.
  */
 export function buildStints(pbp, box, opts = {}){
+  /* 0.281.0: the margin a run must clear and the capped swing's window can be given (the frame inside NBA Live uses the
+     numbers of NBA Live's own copy, 10 and 300 seconds); the site's own page keeps RUN_MIN and SWING_CAP. */
+  const runMin = opts.runMin || RUN_MIN, swingCap = opts.swingCap || SWING_CAP;
   const MIN_TOL = opts.minTol != null ? opts.minTol : 0.6;  // see the page: ESPN publishes whole minutes
   const acts = pbp.game.actions.slice().sort((x,y)=>x.orderNumber-y.orderNumber);
   /* Put every shot into one coordinate space before anything reads it. The two feeds
@@ -520,7 +523,7 @@ export function buildStints(pbp, box, opts = {}){
       }
       let mine=0, theirs=0;
       for(let k=i;k<=lastMine;k++){ const e=evts[k]; if(e.home===forHome) mine+=e.v; else theirs+=e.v; }
-      if(mine-theirs>=RUN_MIN)
+      if(mine-theirs>=runMin)
         out.push({t0:evts[i].t, t1:evts[lastMine].t, mine, theirs});
       i=lastMine+1;
     }
@@ -537,9 +540,9 @@ export function buildStints(pbp, box, opts = {}){
         if(used[i]) continue;
         for(let j=i;j<evts.length;j++){
           if(used[j]) break;
-          if(evts[j].t-evts[i].t>SWING_CAP) break;
+          if(evts[j].t-evts[i].t>swingCap) break;
           const d=(cum[j+1]-cum[i])*(forHome?1:-1);
-          if(d>=RUN_MIN && (!best || d>best.d || (d===best.d && j-i<best.j-best.i)))
+          if(d>=runMin && (!best || d>best.d || (d===best.d && j-i<best.j-best.i)))
             best={i,j,d};
         }
       }

@@ -211,14 +211,26 @@ https://campgambino.github.io/nba-command-center/gameflow.html?game=<ESPN game i
 
 Only `embed=1` turns the embed on. Without it the page is the full site page, and `date=` is not read.
 
-**What shows.** One game, drawn as NBA Live's own copy drew it (0.279.0; the user, 12/7: "the display needs to replicate the
-original substitution pattern … too narrow with all the extra columns and list of fouls next to the name"): a name and a
+**What shows.** One game, drawn as NBA Live's own copy drew it (nba-live 2026.11.25.2; 0.279.0 and 0.281.0; the user, 12/7:
+"the display needs to replicate the original substitution pattern … too narrow with all the extra columns and list of fouls
+next to the name", then, with the frame beside the copy, "it still looks slight different than the original"): a name and a
 track for each player, the lineup, runs and biggest-swing rows, the score-margin chart and the legend. Not shown inside the
 frame: the MIN / PTS / +/- columns, the foul count beside a name (fouls are the ticks on the bars), and the row of controls
-(the runs rule is always "unanswered", there is no "shade by +/-", and the refresh is NBA Live's `gf-refresh`). A bar is the
-team's colour mixed toward white until it reads on the dark lane, as that copy did it; the team colours are the site's own,
-where the copy took ESPN's, so a few teams differ in shade (Indiana is bluer). The site header, menu, search, section
-tabs, the season, team and game pickers and the footnote are hidden. Dark, on #0a0c10.
+(the runs rule is always "unanswered", there is no "shade by +/-", and the refresh is NBA Live's `gf-refresh`). The table
+of quarters under the legend is not shown either: the copy ended at the legend. The site header, menu, search, section tabs,
+the season, team and game pickers and the footnote are hidden. Dark, on #0a0c10.
+
+- **Colours (0.281.0).** A bar is ESPN's colour for the team, mixed toward white until it reads on the dark lane, as the copy
+  did it: Golden State is gold, New Orleans' navy comes out a slate. The copy read ESPN's list of teams each time it loaded;
+  the frame carries that list as it stood on 12/7/26 (`ESPN_COL` in `docs/gameflow.js`), so it asks ESPN for nothing more.
+  The margin chart is filled with the colour unlifted, as in the copy. Two things are not the copy's: the square by a
+  team's name and the legend's swatch show the bar's colour (the copy showed the unlifted one, which is all but invisible
+  for a navy or black team), and two teams with one colour at ESPN (Detroit and New York) are told apart by the home team's
+  alternate.
+- **A game in progress (0.281.0)** is charted to its last play and the header says "in progress — charted to the last play
+  (Q4 3:13)". Until 0.281.0 the page took every game as final and drew a game in progress out to the end of regulation.
+- **Runs (0.281.0).** Inside the frame a run is 10 or more unanswered points, the copy's rule; on the site's own page it is
+  8. A run's box is never narrower than its label.
 
 **`date=`.** The game's day. It picks which season's list to look in (October on belongs to the season that ends the next
 year), so a game from an earlier season opens.
