@@ -1152,7 +1152,7 @@ try {
         const rhf = path.join(root, "src", "data", "nba-results-history.json"), kf = path.join(root, "src", "data", `knicks-team-seasons-${seasonTag}.json`);
         const printed = fs.existsSync(kf) ? { NYK: { ...JSON.parse(fs.readFileSync(kf, "utf8")), whole: true } } : null;
         const scoring = scoringBySeason({ deep: await loadDeep(), history: fs.existsSync(rhf) ? JSON.parse(fs.readFileSync(rhf, "utf8")) : null, rows: rows.filter((g) => g.d < today), printed });
-        const sl2 = scoringLines(scoring, [...tonightTeams], { season: seasonTag });
+        const sl2 = scoringLines(scoring, [...tonightTeams], { season: seasonTag, today });   // 0.285.0: today, for the March 1 rule
         prep.lines.push(...sl2);
         // 0.273.0: the table is no longer published as docs/data/teamscoring.json; nothing read it (the lines above carry it).
         console.log(`team scoring by season: ${sl2.length} line(s) for tonight's teams`);

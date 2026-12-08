@@ -1007,13 +1007,19 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
         for (const c of seasonCounts(s)) {
           const got = countInSeason(box, who.id, c.test);
           if (!got) continue;
-          if (c.said > got.have && !over) over = { ...c, have: got.have };
-          else if (c.said < got.have && !under) under = { ...c, have: got.have };
+          // 0.285.0: a count said of a part of his season (off the bench, as a starter) is counted in that part; when it
+          // differs there and the whole season's count is the one printed, the part was said in passing and it stands.
+          // "More than he has had" (the line is not this season's) then means more than the whole season has, too; a
+          // count between the two is flagged with both, since which one the sentence means can't be told.
+          const all = c.whole ? countInSeason(box, who.id, c.whole)?.have ?? null : null;
+          if (c.whole && got.have !== c.said && all === c.said) continue;
+          if (c.said > got.have && (all == null || c.said > all) && !over) over = { ...c, have: got.have };
+          else if ((c.said < got.have || (all != null && c.said > got.have && c.said <= all)) && !under) under = { ...c, have: got.have, ...(all != null ? { all } : {}) };
         }
         if (over && !saysNow) { drop("count-not-this-season", s); continue; }
-        if (over || under) { const c = over || under; countCheck = { said: c.said, have: c.have, what: c.what }; }
+        if (over || under) { const c = over || under; countCheck = { said: c.said, have: c.have, what: c.what, ...(c.all != null ? { all: c.all } : {}) }; }
         // 0.227.0: a season total or average he has moved past (seasonTotals): flagged as behind, or as a different number
-        if (!countCheck) for (const c of seasonTotals(s)) { const have = c.have(box, who.id); if (have != null && have !== c.said) { countCheck = { said: c.said, have, what: c.what, total: true }; break; } }
+        if (!countCheck) for (const c of seasonTotals(s)) { const have = c.have(box, who.id); if (have != null && have !== c.said) { const all = c.all ? c.all(box, who.id) : null; countCheck = { said: c.said, have, what: c.what, total: true, ...(all != null ? { all } : {}) }; break; } }
       }
       // 0.182.0: the team's record when he does something ("Rockets are 9-1 when he scores 10+ points this season") is a
       // count of his games too, and the same box scores settle it. The same: it stands as checked. Different: flagged.

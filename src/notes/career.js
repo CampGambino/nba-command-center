@@ -9,6 +9,8 @@
  *   whenReached    "to reach 2k boards", "have 300+ blocks", "the most points through 400 games": the day he got there
  *   leagueTotals   every player's season totals, from all thirty teams' box scores
  *   leagueRank     "is fifth in the league in blocks with 32": his place in those totals
+ *   perGameRank    his place in a per-game list, among players in 70% of their team's games (0.285.0)
+ *   careerHighAvg  "averaging a career-high 0.6 blocks per game" against his earlier seasons (0.285.0)
  *
  * The career file has no turnovers, offensive or defensive rebounds: a claim on those is not checked against it.
  */
@@ -150,20 +152,21 @@ export function whenReached(claim, games) {
  * through }. A player traded in the season is one row, his teams' games added up.
  */
 export function leagueTotals(teamBoxes) {
-  const players = {}; let through = null;
+  const players = {}, games = {}; let through = null;
   for (const [tri, B] of Object.entries(teamBoxes || {})) {
     const k = Object.fromEntries((B.keys || []).map((x, i) => [x, i]));
+    games[tri] = (B.games || []).length;   // 0.285.0: each team's games, for who qualifies for a per-game list
     for (const g of B.games || []) {
       if (!through || g.d > through) through = g.d;
       for (const [id, row] of Object.entries(g.pl || {})) {
-        if (!(row[k.min] > 0)) continue;
+        if (!(row[k.min] > 0) && !(g.z || []).includes(String(id))) continue;   // 0.285.0: a few-seconds game (g.z) is a game played
         const p = (players[id] ??= { name: B.names?.[id] || id, team: tri, gp: 0 });
         p.gp++; p.team = tri;
         for (const s of ["pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "ftm", "oreb", "dreb", "tov"]) if (k[s] != null) p[s] = (p[s] || 0) + (row[k[s]] || 0);
       }
     }
   }
-  return { players, through };
+  return { players, through, games };
 }
 
 /**
@@ -173,14 +176,26 @@ export function leagueTotals(teamBoxes) {
  */
 export function leagueRankClaim(text) {
   const t = plain(text);
+  // 0.285.0 (the 12/7 home page review, finding 9: Charlotte's "Diabate currently leads the league in all major offensive
+  // rebounding statistics; total offensive rebounds (90), offensive rebounds per game (5.3) and offensive rebounding
+  // percentage (18.4%)" stood unchecked, tagged "Leads NBA", when Sabonis had 90 too): a total the sentence itself calls a
+  // total and gives in brackets, in a list a "leads the league" opens, is read even with a per-game number beside it.
+  // And `tied` says the sentence itself calls the place shared, so a "leads" that is a tie can be told from "tied for first".
+  const tied = /\btied for\b|\btied (?:atop|with)\b|\bshares? the\b|\bco-leads?\b|\bis tied\b/i.test(t);
+  if (!/\bsince\b|\bover (?:his|the|their) (?:last|past)\b|\bin (?:November|December|January|February|March|April|October)\b|\bamong (?:all )?(?:NBA )?(?:rookies|guards|forwards|centers|reserves|bench|second-year|sophomores|players under|teenagers)|\bclutch\b|\bfourth quarter|\b4th quarter|\bfirst half|\bsecond half|\boff the bench\b|\bbench\b|\bas of\b/i.test(t)) {
+    const lead = t.match(/\bleads? (?:the|all of the|all) (?:league|NBA)\b/i);
+    const m0 = lead && t.slice(lead.index).match(new RegExp(`\\btotal (${STAT_RE})\\s*\\((\\d{1,4}(?:,\\d{3})?)\\)`, "i"));
+    const s0 = m0 && statOf(m0[1]);
+    if (s0) return { said: 1, stat: s0, total: num(m0[2]), tied };
+  }
   if (/\bper game\b|\ba game\b|\baverag|\bpercent|%|\brate\b|\bper 36\b|\bper 100\b|\bsince\b|\bover (?:his|the|their) (?:last|past)\b|\bin (?:November|December|January|February|March|April|October)\b|\bamong (?:all )?(?:NBA )?(?:rookies|guards|forwards|centers|reserves|bench|second-year|sophomores|players under|teenagers)|\bclutch\b|\bon drives\b|\bspot[- ]up\b|\bin the paint\b|\bfourth quarter|\b4th quarter|\bfirst half|\bsecond half|\bdeflections\b|\bcontested\b|\bcharges\b|\bscreen assists\b|\boff the bench\b|\bbench\b|\bas of\b/i.test(t)) return null;
   const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`;
   let m = t.match(new RegExp(`\\b(?:is|ranks?|ranked|sits|stands|currently ranks|currently sits)\\s+(?:tied for\\s+)?${ORD}\\s+in the (?:league|NBA)\\s+in (?:total )?(${STAT_RE})\\b(?:(?:\\s+(?:with|at)\\s+|\\s*\\()(\\d{1,4}(?:,\\d{3})?))?`, "i"));
-  if (m) { const s = statOf(m[2]); return s ? { said: ordNum(m[1]), stat: s, total: m[3] ? num(m[3]) : null } : null; }
+  if (m) { const s = statOf(m[2]); return s ? { said: ordNum(m[1]), stat: s, total: m[3] ? num(m[3]) : null, tied } : null; }
   m = t.match(new RegExp(`\\b(\\d{1,4}(?:,\\d{3})?)\\s+(?:total\\s+)?(${STAT_RE})\\b[^.;]{0,40}?\\bthe ${ORD}[- ](?:most|highest)(?: total)? in the (?:league|NBA)\\b`, "i"));
-  if (m) { const s = statOf(m[2]); return s ? { said: ordNum(m[3]), stat: s, total: num(m[1]) } : null; }
+  if (m) { const s = statOf(m[2]); return s ? { said: ordNum(m[3]), stat: s, total: num(m[1]), tied } : null; }
   m = t.match(new RegExp(`\\bleads? (?:the|all of the|all) (?:league|NBA)(?: players)? in (?:total )?(${STAT_RE})\\b(?:(?:\\s+(?:with|at)\\s+|\\s*\\()(\\d{1,4}(?:,\\d{3})?))?`, "i"));
-  if (m) { const s = statOf(m[1]); return s ? { said: 1, stat: s, total: m[2] ? num(m[2]) : null } : null; }
+  if (m) { const s = statOf(m[1]); return s ? { said: 1, stat: s, total: m[2] ? num(m[2]) : null, tied } : null; }
   return null;
 }
 /** His place in the league's totals of that stat: { rank, tie, total, ahead: [{ name, total }] } or null without him. */
@@ -189,5 +204,68 @@ export function leagueRank(league, id, stat) {
   if (!me || me[stat] == null) return null;
   const mine = me[stat], others = Object.entries(P).filter(([x, p]) => x !== String(id) && p[stat] != null);
   const ahead = others.filter(([, p]) => p[stat] > mine).sort((a, b) => b[1][stat] - a[1][stat]).map(([, p]) => ({ name: p.name, total: p[stat] }));
-  return { rank: ahead.length + 1, tie: others.some(([, p]) => p[stat] === mine), total: mine, ahead };
+  return { rank: ahead.length + 1, tie: others.some(([, p]) => p[stat] === mine), total: mine, ahead, level: others.filter(([, p]) => p[stat] === mine).map(([, p]) => p.name) };
+}
+
+/**
+ * 0.285.0 (the 12/7 home page review, finding 8: Indiana's notes give Nembhard's 7.5 assists a game as seventh in the NBA
+ * on one page and eighth on another, and each line was flagged by the other, "so the reader gets no answer"): his place in
+ * a per-game list by our own count. A player is on the list when he has played in PER_GAME_SHARE of his team's games (the
+ * NBA's leaders need 58 of 82, which is 70.7%; a few-seconds game is a game). -> { rank, shared, avg, ahead: [{ name, avg }] }
+ * or null when he isn't on the list himself or a team's games aren't known.
+ */
+export const PER_GAME_SHARE = 0.7;
+export function perGameRank(league, id, stat) {
+  const P = league?.players || {}, G = league?.games || {}, me = P[String(id)];
+  const on = (p) => !!p && p[stat] != null && p.gp > 0 && G[p.team] > 0 && p.gp >= PER_GAME_SHARE * G[p.team];
+  if (!on(me)) return null;
+  const avg = (p) => p[stat] / p.gp, mine = avg(me), r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+  const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p));
+  const ahead = others.filter(([, p]) => avg(p) > mine + 1e-9).sort((a, b) => avg(b[1]) - avg(a[1])).map(([, p]) => ({ name: p.name, avg: r1(avg(p)) }));
+  return { rank: ahead.length + 1, shared: 1 + others.filter(([, p]) => Math.abs(avg(p) - mine) <= 1e-9).length, avg: r1(mine), ahead };
+}
+
+/**
+ * 0.285.0 (the review's finding 7: Brooklyn's "Ellis is averaging a career-high 0.6 blocks per game" stood unchecked when
+ * the career logs have 0.8 in 2024-25, 63 in 80 games; the user's ruling of 12/4, "we have the more accurate data … it's
+ * still good to check and display the correct information"): an average the sentence calls his career high.
+ *   "is averaging a career-high 0.6 blocks per game", "a career-best 21.3 points a game" -> { said, stat } or null
+ * Not a part of a season or of his game (a month, a stretch, off the bench, a quarter), and not a stat the career file
+ * doesn't carry (turnovers, offensive and defensive rebounds).
+ */
+export const CAREER_AVG_MIN_GAMES = 20;
+export function careerHighAvgClaim(text) {
+  const t = plain(text);
+  if (/\bsince\b|\bover (?:his|the|their) (?:last|past)\b|\b(?:last|past|first) \w+ (?:games|starts|outings)\b|\b(?:stretch|span)\b|\bthis month\b|\bin (?:November|December|January|February|March|April|October)\b|\boff the bench\b|\bas a (?:starter|reserve)\b|\bat home\b|\bon the road\b|\bclutch\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)|\bplayoffs?\b|\bpostseason\b|\bper 36\b|\bper 100\b/i.test(t)) return null;
+  if (/\bwith the [A-Z]|\bas an? [A-Z][a-z]+\b/.test(t)) return null;   // with one team, not his career
+  const m = t.match(new RegExp(`\\bcareer[- ](?:high|best)\\s+(\\d{1,2}\\.\\d)\\s+(${STAT_RE})\\s+(?:per game|a game|per contest)\\b`, "i"))
+    || t.match(new RegExp(`\\baverag(?:es|ing|ed)\\s+(?:a\\s+)?career[- ](?:high|best)\\s+(\\d{1,2}\\.\\d)\\s+(${STAT_RE})\\b`, "i"));
+  if (!m) return null;
+  const stat = statOf(m[2]);
+  return stat && CAREER_KEYS.includes(stat) ? { said: +m[1], stat, word: m[2].toLowerCase() } : null;
+}
+/** The season `d` is in ("2024-25"; Aug 1 on, and the 2020 restart with 2019-20). */
+const seasonTag = (d) => { const y = +d.slice(0, 4), late = +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31"); const a = late ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+/**
+ * His best earlier season in that stat, a game: { season, g, total, avg } (avg to one decimal, as the notes print it), over
+ * his seasons of CAREER_AVG_MIN_GAMES or more in the career box. Null without such a season or when a game lacks the stat.
+ */
+export function bestSeasonAvg(cbox, id, stat) {
+  const k = Object.fromEntries((cbox?.keys || []).map((x, i) => [x, i]));
+  if (k.min == null || k[stat] == null) return null;
+  const by = {};
+  for (const g of cbox.games || []) {
+    const row = g.pl?.[String(id)];
+    if (!row || !(row[k.min] > 0)) continue;
+    if (row[k[stat]] == null) return null;
+    const S = (by[seasonTag(g.d)] ??= { g: 0, total: 0 });
+    S.g++; S.total += row[k[stat]];
+  }
+  let best = null;
+  for (const [season, S] of Object.entries(by)) {
+    if (S.g < CAREER_AVG_MIN_GAMES) continue;
+    const avg = Math.round((10 * S.total) / S.g) / 10;
+    if (!best || avg > best.avg || (avg === best.avg && season > best.season)) best = { season, g: S.g, total: S.total, avg };
+  }
+  return best;
 }

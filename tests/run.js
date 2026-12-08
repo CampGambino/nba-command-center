@@ -5789,10 +5789,10 @@ await bridgeChecks(ok, root);
     const deepS = { seq: { AAA: Array.from({ length: 20 }, (_, k) => mk(1995 + k, 41, 100 + (k === 3 ? 20 : 0), 98 - (k === 5 ? 12 : 0))).flat() }, from: { AAA: "1995-96" }, whole: { AAA: false } };
     const rowsS = Array.from({ length: 12 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 118, as: 80 }));
     const TS2 = scoringBySeason({ deep: deepS, history: null, rows: rowsS, printed: { AAA: { offense: { "1990-91": { g: 82, avg: 119.5 } }, defense: { "1990-91": { g: 82, avg: 101 } }, whole: true } } });
-    const SL2 = scoringLines(TS2, ["AAA", "BBB"], { season: "2026-27" }).map((l) => l.text);
+    const SL2 = scoringLines(TS2, ["AAA", "BBB"], { season: "2026-27", today: "2027-03-01" }).map((l) => l.text);   // 0.285.0: from March 1 (before it, only 10% past the mark)
     const KN = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "knicks-team-seasons-2026-27.json"), "utf8"));
-    ok(TS2.AAA.from === "1990-91" && TS2.AAA.whole && TS2.AAA.seasons.length === 22 && TS2.AAA.seasons[0].src === "guide" && SL2.join(" | ") === "AAA is scoring 118.0 points a game (12 games): its most since 1998-99 (120.0) | AAA is allowing 80.0 points a game (12 games): its fewest in franchise history"
-      && SCORING.back === 15 && scoringLines(TS2, ["AAA"], { season: "2026-27" }).every((l) => l.kind === "era" && l.standing) && Object.keys(KN.offense).length === 80 && Object.keys(KN.defense).length === 78 && KN.offense["1995-96"].avg === 97.2 && KN.defense["1996-97"].avg === 92.2,
+    ok(TS2.AAA.from === "1990-91" && TS2.AAA.whole && TS2.AAA.seasons.length === 22 && TS2.AAA.seasons[0].src === "guide" && SL2.join(" | ") === "AAA is scoring 118.0 points a game (12 games): its most since 1998-99 (120.0); the most in between is 100.0 (1999-00) | AAA is allowing 80.0 points a game (12 games): its fewest in franchise history; the fewest over a full season is 86.0 (2000-01)"
+      && SCORING.back === 15 && scoringLines(TS2, ["AAA"], { season: "2026-27", today: "2027-03-01" }).every((l) => l.kind === "era" && l.standing) && Object.keys(KN.offense).length === 80 && Object.keys(KN.defense).length === 78 && KN.offense["1995-96"].avg === 97.2 && KN.defense["1996-97"].avg === 92.2,
       "team scoring (0.91; the user's Knicks pages, 11/17): every team's points for and against a game by season come from its own games, with a guide's printed table for the seasons before them (the Knicks', 80 seasons); a line when this season's average is the most or fewest in 15 seasons or more, with the season that last beat it",
       JSON.stringify([TS2.AAA.from, TS2.AAA.seasons.length, SL2]));
   }
@@ -10298,6 +10298,198 @@ await bridgeChecks(ok, root);
     ok(/SERIES_HEAD/.test(tool) && /stops the run|sys\.exit\(f"\{where\}/.test(tool) && /def stream\(/.test(lines) && /a photograph/.test(lines) && /sys\.exit/.test(st) && /Finals lists differ between the two guides/.test(st)
       && /<option value="series">Series<\/option>/.test(page) && pub === src,
       "record book: the reader stops at a by-series-type line it does not understand, the guides' reader stops if the Finals lists of the two guides differ, the Record book tab has a Series choice, and the published copy is the source file");
+  }
+}
+// ---------- 0.285.0: the ten numbers and checks the 12/7 home page review found wrong (claude/site-review-2026-12-07.md,
+// findings 1 to 10; the user, 12/8: "Proceed with what you would fix first"). Each rule is for every team; the real lines
+// and numbers of findings 5, 6, 8 and 9 are tests/fixtures/home-review-2026-12-07.json, cut from that build's files. ----------
+{
+  const FX = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "home-review-2026-12-07.json"), "utf8"));
+  const day = (n) => new Date(Date.UTC(2026, 9, 21) + n * 864e5).toISOString().slice(0, 10);
+
+  // 1. "without a teammate" runs through the team's latest game while he is still on its roster
+  {
+    const { situationalLines } = await import("../src/situations/situational.js");
+    // AAA's ten games. The mate plays 1-4, sits 5-7, plays 8-9, sits 10 (the latest). The star: 16 with him, 30 without.
+    const sits = new Set([4, 5, 6, 9]);
+    const mk = (extra = []) => [...Array.from({ length: 10 }, (_, i) => ({ d: day(i), h: "AAA", a: `O${i}`, hs: 110, as: 100,
+      pl: { star: sits.has(i) ? [0, 1, 34, 30, 11, 20] : [0, 1, 34, 16, 6, 15], ...(sits.has(i) ? {} : { mate: [0, 1, 34, 20, 8, 16] }), [`x${i}`]: [1, 1, 30, 10, 4, 10] } })), ...extra];
+    const names = { star: "Star One", mate: "Mate Two" }, slate = [{ home: "AAA", away: "ZZZ" }], today = day(10);
+    const wo = (rows, teamOf) => situationalLines({ rows, names, slate, today, ...(teamOf ? { teamOf } : {}) }).find((l) => l.id === "star" && /^Star One without Mate Two/.test(l.text));
+    const here = wo(mk()), traded = wo(mk(), (id, t) => (id === "mate" ? "CCC" : t));
+    // his own latest game is for another team: he has left, whatever the roster file says
+    const moved = wo(mk([{ d: day(11), h: "CCC", a: "DDD", hs: 100, as: 90, pl: { mate: [0, 1, 30, 20, 8, 16] } }]));
+    ok(here?.text === "Star One without Mate Two: 30.0 points a game on 55.0% shooting (4 games); with him: 16.0 on 40.0% (6)" && here.tonight === "he missed the last game"
+      && /\(3 games\); with him: 16\.0 on 40\.0% \(6\)$/.test(traded?.text || "") && /\(3 games\)/.test(moved?.text || ""),
+      "situational (0.285.0; the review's finding 1, \"Pascal Siakam without Tyrese Haliburton … (15 games) … (he missed the last game)\" when it was 16): the games a teammate has missed since he last played are games without him while he is on the roster (4, the latest included); one who has left, by the roster or by his own latest game, still ends at his last game for the team (3)",
+      JSON.stringify([here?.text, here?.tonight, traded?.text, moved?.text]));
+  }
+
+  // 2. "since X last played": the averages are over the games he played, and the line says how many
+  {
+    const P = await import("../src/anticipate/prep.js");
+    const line = (d, o) => ({ d, team: "MIN", opp: "OPP", home: true, win: true, min: 34, pts: 20, reb: 5, ast: 5, stl: 1, blk: 0, fgm: 7, fga: 15, fg3m: 2, fg3a: 6, ftm: 4, fta: 5, tov: 2, ...o });
+    const build = (guardSits) => { const rows = [], pg = { e: [], g: [] };
+      for (let i = 0; i < 9; i++) { const d = day(i), id = `x${i}`; rows.push({ id, d, h: "MIN", a: "OPP", hs: i % 3 ? 110 : 100, as: 105 });
+        if (i < 3) pg.e.push({ ...line(d, { pts: 25 }), gameId: id });
+        if (!guardSits.includes(i)) pg.g.push({ ...line(d, { pts: i < 3 ? 12 : 21 }), gameId: id }); }
+      return P.absenceLines({ pg, rows, names: { e: "Edwards Star", g: "Guard Guy" } })[0]?.text || ""; };
+    const all = build([]), some = build([4, 7]);
+    ok(/^Guard Guy since Edwards Star last played \(10\/23\), 6 games: 21\.0 PPG.*\(12\.0 PPG before\); MIN's leading scorer, 4-2 in that span$/.test(all)
+      && /^Guard Guy since Edwards Star last played \(10\/23\), 4 of MIN's 6 games: 21\.0 PPG.*\(12\.0 PPG before\); MIN's leading scorer, MIN 4-2 in the 6$/.test(some),
+      "prep (0.285.0; the review's finding 2, \"Scottie Barnes since RJ Barrett last played (11/17), 7 games: 34.8 PPG … 3-4 in that span\" when Barnes sat two of the seven): the line gives his own count when he missed games in the span (\"4 of MIN's 6 games\") and says the record is the team's; with no game missed it reads as before",
+      JSON.stringify([all, some]));
+  }
+
+  // 3. two regulars out: the game a player first plays in is a game he was there for
+  {
+    const { comboAbsences } = await import("../src/injuries/impact.js");
+    const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast"], row = (pts) => [1, 30, pts, 0, 0, 0, 0, 0, 0, 5, 3];
+    // eight games: a and b play the first four (the opener included), then both sit four; h scores 0 in the opener, 10, 10, 10, then 20 a game
+    const games = Array.from({ length: 8 }, (_, i) => ({ d: day(i), pf: 110, pa: 100, pl: { h: row(i === 0 ? 0 : i < 4 ? 10 : 20), ...(i < 4 ? { a: row(22), b: row(21) } : {}) } }));
+    const files = { CHI: { keys, names: { a: "Ay Wilson", b: "Bee Powell", h: "Buddy Shooter" }, games } };
+    const imp = [{ team: "CHI", id: "a", name: "Ay Wilson", status: "Out", mpg: 32, score: 3 }, { team: "CHI", id: "b", name: "Bee Powell", status: "Out", mpg: 30, score: 3 }];
+    const c = comboAbsences(imp, files)[0];
+    ok(c && c.games === 4 && c.best.otherN === 4 && /Buddy Shooter 20\.0 PPG, 5\.0 RPG, 3\.0 APG in them \(7\.5 PPG otherwise\)$/.test(c.text),
+      "injuries (0.285.0; the review's finding 3, Hield's \"(8.8 PPG otherwise)\" when it is 8.1: the opener, in which both played and he scored 0, was in neither list): the game a player first plays in is a game he had arrived for, so it is one of the \"otherwise\" games (7.5 over four, not 10.0 over three)",
+      JSON.stringify([c?.text, c?.best?.otherN]));
+  }
+
+  // 4. a part of the game against everyone's whole games: a tie is a tie
+  {
+    const { teamFindings } = await import("../src/anticipate/teamfinder.js");
+    // twenty teams in ten pairs, six games each. SAC lose every game by 13 and their first halves by 9 or 10 (9.5);
+    // MIL lose by `mil` a game; the other eight pairs by 1 to 8.
+    const league = (mil) => { const rows = []; let n = 0;
+      const pair = (h, a, margins, half = null) => margins.forEach((m, i) => { const hq = [25, 25, 25, 25], aq = [25, 25, 25 + Math.floor(m / 2), 25 + Math.ceil(m / 2)];
+        if (half) { const f = half[i]; aq[0] = 25 + Math.floor(f / 2); aq[1] = 25 + Math.ceil(f / 2); aq[2] = 25 + Math.floor((m - f) / 2); aq[3] = 25 + Math.ceil((m - f) / 2); }
+        rows.push({ id: `g${n++}`, d: day(i), h, a, hs: 100, as: 100 + m, hq, aq, pl: { [`p${n}h`]: [0, 1, 30, 10], [`p${n}a`]: [1, 1, 30, 10] } }); });
+      pair("SAC", "XXX", [13, 13, 13, 13, 13, 13], [9, 10, 9, 10, 9, 10]); pair("MIL", "YYY", mil);
+      for (let k = 1; k <= 8; k++) pair(`L${k}`, `W${k}`, [k, k, k, k, k, k]);
+      return teamFindings({ rows }).find((f) => f.key === "find|tpart|SAC|h1-")?.text || ""; };
+    const tie = league([9, 10, 9, 10, 9, 10]), none = league([9, 9, 9, 10, 9, 10]);
+    ok(tie === "SAC are outscored by 9.5 points in first halves alone: only MIL matches it, and no team has a worse margin over a whole game (SAC's own: -13.0)"
+      && none === "SAC are outscored by 9.5 points in first halves alone: no other team has a worse margin over a whole game (SAC's own: -13.0)",
+      "team finder (0.285.0; the review's finding 4, \"SAC are outscored by 9.5 points in first halves alone: no other team has a worse margin over a whole game\" when MIL's whole games were -9.5 too): a team at the same margin to the decimal printed is named as matching it (the place, and so the ranking, is still the teams beyond it); with nobody level the line reads as before",
+      JSON.stringify([tie, none]));
+  }
+
+  // 5 and 6. a season number said of a part of his season; a few-seconds game is a game
+  {
+    const X = await import("../src/notes/boxscore.js"), { readHistory: RH } = await import("../src/notes/narrative.js"), F = await import("../src/notes/facts.js");
+    const { bey, smith } = FX.lines, nop = FX.box.NOP, ind = FX.box.IND;
+    const b = X.seasonTotals(bey.text), sm = X.seasonTotals(smith.text), kI = Object.fromEntries(ind.keys.map((x, i) => [x, i]));
+    const few = ind.games.filter((g) => (g.z || []).includes(smith.playerId)).map((g) => g.d), withMin = ind.games.filter((g) => g.pl[smith.playerId]?.[kI.min] > 0).length;
+    ok(b.length === 1 && b[0].what === "points a game off the bench" && b[0].have(nop, bey.playerId) === 15.8 && /15\.4 points a game this season, not 15\.8/.test(bey.hook)
+      && sm.length === 1 && sm[0].have(ind, smith.playerId) === 3.5 && /3\.8 assists a game this season, not 3\.5/.test(smith.hook) && few.join() === "2026-10-26" && withMin === 13
+      && X.countInSeason(ind, smith.playerId, () => true).played === 14 && (() => { const c = X.seasonCounts("Smith has appeared in 14 games this season.")[0]; return c?.what === "games played" && c.said === 14 && X.countInSeason(ind, smith.playerId, c.test).have === 14; })(),
+      "notes (0.285.0; the review's findings 5 and 6, on that build's own box scores): Bey's \"off the bench, averaging 15.8 points per game\" is set against his 15 games off the bench (15.8, where all 23 gave 15.4 and a false \"Count check\"); Braden Smith's \"3.5 assists per game\" counts his few-seconds game of 10/26 (14 games, 3.5, where 13 gave 3.8 and a false \"The notes are behind\"), and \"in 14 games\" is 14",
+      JSON.stringify([b.map((c) => [c.what, c.have(nop, bey.playerId)]), sm.map((c) => [c.what, c.have(ind, smith.playerId)]), few, withMin]));
+    // the rule on invented games: five off the bench at 10 points, five starts at 20
+    const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"], row = (o) => keys.map((k) => o[k] ?? (k === "min" ? 30 : 0));
+    const box = { keys, names: { p: "Pat Guard" }, games: Array.from({ length: 10 }, (_, i) => ({ d: day(i), opp: "AAA", home: i % 2 === 0, pf: 100, pa: 90, pl: { p: row({ starter: i < 5 ? 0 : 1, pts: i < 5 ? 10 : 20, ast: 12 }) } })) };
+    const have = (t) => X.seasonTotals(t).map((c) => [c.what, c.have(box, "p")]), cnt = (t) => X.seasonCounts(t).map((c) => [c.what, c.said, X.countInSeason(box, "p", c.test).have, !!c.whole]);
+    ok(JSON.stringify(have("Off the bench, Guard is averaging 10.0 points per game.")) === '[["points a game off the bench",10]]'
+      && JSON.stringify(have("Guard, who has come off the bench five times, is averaging 15.0 points per game.")) === '[["points a game off the bench",15]]'
+      && JSON.stringify(have("Off the bench, Guard is averaging 12.5 points per game.")) === '[["points a game off the bench",10]]' && have("Guard is averaging 12.5 points per game off the bench.").length === 0
+      && JSON.stringify(have("When he starts, Guard is averaging 20.0 points per game.")) === '[["points a game as a starter",20]]'
+      && have("At home, Guard is averaging 20.0 points per game.").length === 0 && have("In wins, Guard is averaging 9.0 points per game.").length === 0 && have("In fourth quarters, Guard is averaging 6.1 points per game.").length === 0
+      && JSON.stringify(have("Guard is averaging 15.0 points per game.")) === '[["points a game",15]]'
+      && JSON.stringify(cnt("Guard has 10 or more assists 5 times off the bench.")) === '[["games with 10+ ast off the bench",5,5,true]]' && JSON.stringify(cnt("Guard has 10 or more assists 10 times.")) === '[["games with 10+ ast",10,10,false]]'
+      && X.recordWhen("Rockets are 5-0 when he scores 10+ points off the bench this season") === null && X.recordWhen("Rockets are 9-1 when he scores 10+ points this season")?.w === 9
+      && X.seasonPart("x") === null && X.seasonPart("off the bench and as a starter") === false,
+      "notes (0.285.0): a number said of his games off the bench or his starts is set against those games, and the check says which; when it differs there but is the whole season's number, the part was said in passing and it stands; a part the box scores can't cut here (at home, in wins, a quarter) is not checked; a count is counted in the part; a record when he does something off the bench is left alone",
+      JSON.stringify([have("Off the bench, Guard is averaging 12.5 points per game."), have("Guard, who has come off the bench five times, is averaging 15.0 points per game."), have("When he starts, Guard is averaging 20.0 points per game."), cnt("Guard has 10 or more assists 5 times off the bench.")]));
+    // and through the reader: the real sentence, on the real box, leaves no count check; a wrong bench number says "off the bench"
+    const Ln = (text) => ({ text, cells: [{ x0: 40, x1: 560, cx: 300, text }], charX: [] });
+    const doc = (t) => ({ pages: [{ page: 19, width: 612, lines: [Ln(t)] }] }), opts = { seasonStart: "2026-10-01", today: "2026-12-07", teamWords: ["New Orleans", "Pelicans"], oppWords: ["Golden State", "Warriors"], box: nop };
+    const players = [{ id: bey.playerId, name: "Saddiq Bey" }];
+    const right = RH(doc(bey.text), players, opts).find((x) => /^Bey has been/.test(x.text)), wrong = RH(doc(bey.text.replace("15.8", "17.1")), players, opts).find((x) => /^Bey has been/.test(x.text));
+    const flagged = wrong ? F.checkCounts([{ ...wrong }])[0] : null;
+    ok(right && right.player === "Saddiq Bey" && !right.countCheck && wrong?.countCheck?.have === 15.8 && wrong.countCheck.total && flagged.tag === "Count check" && wrong.countCheck.all === 15.4 && flagged.hook.text === "Count check: the box scores have 15.8 points a game off the bench this season (15.4 in all his games), not 17.1.",
+      "notes (0.285.0), through the reader: New Orleans's own sentence about Bey stands unflagged on that build's box scores; the same sentence with a number that is neither his bench average nor his season's is flagged with both (\"15.8 points a game off the bench this season (15.4 in all his games), not 17.1\")",
+      JSON.stringify([right?.player, right?.countCheck, wrong?.countCheck, flagged?.hook?.text]));
+  }
+
+  // 7. "a career-high X per game" against his earlier seasons
+  {
+    const C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js"), zl = await import("node:zlib");
+    const file = JSON.parse(zl.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz"))));
+    const id = "4702177", text = "Ellis is averaging a career-high 0.6 blocks per game, which ranks 10th among qualified NBA guards this season.";
+    const cbox = C.careerBox(file, [id], "2026-08-01"), best = C.bestSeasonAvg(cbox, id, "blk");
+    const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"], row = (o) => keys.map((k) => o[k] ?? (k === "min" ? 25 : 0));
+    const box = { keys, names: { [id]: "Keon Ellis" }, games: Array.from({ length: 20 }, (_, i) => ({ d: day(i), opp: "AAA", home: true, pf: 100, pa: 90, pl: { [id]: row({ blk: i < 12 ? 1 : 0 }) } })) };
+    const L = (t) => ({ text: t, player: "Keon Ellis", playerId: id, how: "named", kind: "context", score: 3, facts: F.describe(t, {}) });
+    // (one line a call: three tellings of one sentence would be read as one)
+    const [flag, high, part] = [text, "Ellis is averaging a career-high 0.9 blocks per game.", "Ellis is averaging a career-high 0.6 blocks per game off the bench."].map((t) => F.annotate([L(t)], { box, cbox, notesDate: "2026-12-07" })[0]);
+    ok(C.careerHighAvgClaim(text)?.stat === "blk" && best.season === "2024-25" && best.g === 80 && best.total === 63 && best.avg === 0.8
+      && flag.tag === "Count check" && flag.hook.text === "Count check: the notes call 0.6 blocks a game a career high; the box scores have 0.8 in 2024-25 (63 in 80 games)." && !high.countCheck && !part.countCheck
+      && C.careerHighAvgClaim("Averaging a career-best 21.3 points over his last five games") === null && C.careerHighAvgClaim("a career-high 2.1 turnovers per game") === null
+      && C.careerHighAvgClaim("Since Nov. 1, he is averaging a career-high 21.3 points per game.") === null && C.careerHighAvgClaim("Is averaging a career-high 21.3 points per game with the Nets.") === null && C.careerHighAvgClaim("Is averaging a career-best 21.3 points a game.")?.said === 21.3,
+      "notes (0.285.0; the review's finding 7, Brooklyn's \"Ellis is averaging a career-high 0.6 blocks per game\", against the career logs on file: 63 blocks in 80 games in 2024-25, 0.8): an average the notes call a career high is said with our number when an earlier season of 20+ games is higher; a number above every earlier season stands, and a part of a season, a stretch, or a stat the career file lacks is not checked",
+      JSON.stringify([best, flag.tag, flag.hook?.text, high.countCheck, part.countCheck]));
+  }
+
+  // 8. one number at two places in the same notes: settled by our own per-game list
+  {
+    const C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js");
+    const { nembhard7: n7, nembhard8: n8 } = FX.lines, ind = FX.box.IND, league = FX.league, id = n7.playerId;
+    const r = C.perGameRank(league, id, "ast"), cade = Object.entries(league.players).find(([, p]) => p.name === "Cade Cunningham");
+    const L = (l) => ({ text: l.text, player: l.player, playerId: l.playerId, how: l.how, kind: "context", score: 4, tag: l.tag });
+    const both = F.checkRanksAgree(ind, [L(n7), L(n8)], league), flip = F.checkRanksAgree(ind, [L(n8), L(n7)], league), old = F.checkRanksAgree(ind, [L(n7), L(n8)]);
+    const { keep, trimmed } = F.trimLines(both.map((l) => ({ ...l, facts: F.describe(l.text, {}) })), { box: ind, today: "2026-12-07" });
+    ok(r.rank === 7 && r.shared === 1 && r.avg === "7.5" && r.ahead.map((a) => `${a.name} ${a.avg}`).join(", ") === "Josh Giddey 9.2, Trae Young 9.0, Nikola Jokić 9.0, Davion Mitchell 8.9, Luka Dončić 7.9, Franz Wagner 7.8"
+      && cade && cade[1].ast / cade[1].gp > 8 && cade[1].gp < C.PER_GAME_SHARE * league.games[cade[1].team] && C.perGameRank(league, cade[0], "ast") === null
+      && both[0].hook.text === "Rank check: these notes also give this as 8th; the box scores have him 7th at 7.5 a game, among players in 70% of their team's games, through 12/6 (ahead: Josh Giddey 9.2, Trae Young 9.0, Nikola Jokić 9.0, Davion Mitchell 8.9, Luka Dončić 7.9, Franz Wagner 7.8)."
+      && both[0].tag === "7th in NBA" && !both[1].hook && both[1].rankCheck.twin && flip[1].hook?.text === both[0].hook.text && !flip[0].hook && flip[0].rankCheck.twin
+      && keep.length === 1 && /^Ranks seventh/.test(keep[0].text) && trimmed.length === 1 && trimmed[0].trimmed === "the same number at another place (8th); the line shown has it at 7th, and the box scores have him 7th"
+      && /has this at 8th, not 7th/.test(old[0].hook.text) && /has this at 7th, not 8th/.test(old[1].hook.text) && /has this at 8th, not 7th/.test(n7.hook) && /has this at 7th, not 8th/.test(n8.hook),
+      "notes (0.285.0; the review's finding 8, Indiana's \"Ranks seventh in the NBA in assists with 7.5 per game.\" and \"He currently ranks eighth in the NBA this season with 7.5 assists per game.\", each flagged by the other): one line is kept, the one whose place is ours (7th among players in 70% of their team's games, the six ahead as the review counted them; Cunningham's 8.3 in 15 of 22 is not on the list), and it says the other place; the other copy is listed as trimmed with the reason; without the league's totals both are flagged as before",
+      JSON.stringify([r, both.map((l) => [l.tag, l.hook?.text, l.rankCheck]), trimmed.map((t) => t.trimmed)]));
+    // neither place is ours: the first line is kept and its tag is our place
+    const lg2 = { ...league, players: { ...league.players, zz: { name: "New Guy", team: "IND", gp: 22, ast: 22 * 7.6 } } };
+    const off = F.checkRanksAgree(ind, [L(n7), L(n8)], lg2);
+    // a copy that states a number the other lacks is never dropped (the user, 12/2: "we don't want to lose what could be impactful information")
+    const full = { ...L(n8), text: "He has 12 double-doubles and currently ranks eighth in the NBA this season with 7.5 assists per game." }, full7 = { ...L(n7), text: "Ranks seventh in the NBA in assists with 7.5 per game and has 135 in all." };
+    const fuller = F.checkRanksAgree(ind, [L(n7), { ...full }], league), each = F.checkRanksAgree(ind, [{ ...full7 }, { ...full }], league);
+    ok(off[1].tag === "8th in NBA" && /^Rank check: these notes also give this as 7th; the box scores have him 8th at 7\.5 a game/.test(off[1].hook.text) && off[0].rankCheck.twin && !off[0].hook
+      && (() => { const three = F.checkRanksAgree(ind, [L(n7), L(n8)], { ...lg2, players: { ...lg2.players, yy: { name: "Other Guy", team: "IND", gp: 22, ast: 22 * 7.7 } } }); return three[0].tag === "9th in NBA" && /the box scores have him 9th/.test(three[0].hook.text); })()
+      && fuller[0].rankCheck.twin && !fuller[0].hook && fuller[1].tag === "7th in NBA" && /^Rank check: these notes also give this as 7th; the box scores have him 7th at 7\.5/.test(fuller[1].hook.text)
+      && !each[0].rankCheck.twin && !each[1].rankCheck.twin && /also give this as 8th; the box scores have him 7th/.test(each[0].hook.text) && /also give this as 7th; the box scores have him 7th/.test(each[1].hook.text) && each[1].tag === "7th in NBA",
+      "notes (0.285.0): when the second line's place is ours it is the one kept; when neither is, the first is kept and its tag is the place the box scores give; a copy with a number of its own is the one kept, and when each line has a number the other lacks both stay, each with the answer",
+      JSON.stringify([off.map((l) => [l.tag, l.hook?.text]), fuller.map((l) => [l.tag, !!l.rankCheck?.twin]), each.map((l) => [l.tag, !!l.rankCheck?.twin])]));
+  }
+
+  // 9. "leads the league" when the box scores have a tie
+  {
+    const C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js");
+    const d = FX.lines.diabate, league = FX.league;
+    const L = (text, tag) => ({ text, player: d.player, playerId: d.playerId, how: "named", kind: "context", score: 4, tag });
+    const [lead] = F.checkLeagueRanks([L(d.text, d.tag)], league), [tied] = F.checkLeagueRanks([L("Diabate is tied for first in the league in offensive rebounds with 90.", "T-1st in NBA")], league);
+    const [plain] = F.checkLeagueRanks([L("Diabate leads the NBA in offensive rebounds (90).", "Leads NBA")], league);
+    const alone = { ...league, players: Object.fromEntries(Object.entries(league.players).map(([id, p]) => [id, p.name === "Domantas Sabonis" ? { ...p, oreb: 89 } : p])) };
+    const [solo] = F.checkLeagueRanks([L(d.text, d.tag)], alone);
+    ok(d.tag === "Leads NBA" && d.hook === null && C.leagueRankClaim(d.text)?.stat === "oreb" && C.leagueRankClaim(d.text).total === 90
+      && lead.tag === "T-1st in NBA" && lead.hook.text === "Rank check: the box scores have him tied for 1st with 90 through 12/6 (with Domantas Sabonis); the notes say he leads." && lead.leagueRank.tie
+      && plain.tag === "T-1st in NBA" && /tied for 1st with 90/.test(plain.hook.text) && !tied.hook && tied.tag === "T-1st in NBA" && !solo.hook && solo.tag === "Leads NBA"
+      && C.leagueRankClaim("He leads the league in offensive rebounds per game (5.3) and total offensive rebounds since Nov. 1 (40)") === null,
+      "notes (0.285.0; the review's finding 9, Charlotte's \"Diabate currently leads the league in all major offensive rebounding statistics; total offensive rebounds (90), …\", unchecked and tagged \"Leads NBA\" with Sabonis at 90 too): a total the sentence calls a total is read beside a per-game number; a \"leads\" the box scores have shared is tagged T-1st and says who shares it; \"tied for first\" stands, and so does a lead that is his alone",
+      JSON.stringify([lead.tag, lead.hook?.text, plain.hook?.text, tied.hook, solo.hook]));
+  }
+
+  // 10. a season's scoring average against whole seasons is a pace: March 1, or 10% past the mark, and the mark is named
+  {
+    const { scoringBySeason, scoringLines, SCORING } = await import("../src/situations/teamscoring.js");
+    const mk = (y, n, pf, pa) => Array.from({ length: n }, (_, i) => ({ d: `${y}-11-${String(1 + (i % 28)).padStart(2, "0")}`, pf, pa, opp: "X" }));
+    // twenty seasons at 100 for and 98 against (120 for in 1998-99; 86 against in 2000-01), then 118 for and 80 against after 12 games
+    const deep = { seq: { AAA: Array.from({ length: 20 }, (_, k) => mk(1995 + k, 41, 100 + (k === 3 ? 20 : 0), 98 - (k === 5 ? 12 : 0))).flat() }, from: { AAA: "1995-96" }, whole: { AAA: true } };
+    const rows = Array.from({ length: 12 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 118, as: 80 }));
+    const T = scoringBySeason({ deep, history: null, rows }), say = (today) => scoringLines(T, ["AAA"], { season: "2026-27", today }).map((l) => l.text);
+    ok(SCORING.margin === 1.1 && say("2026-12-08").join(" | ") === "AAA is scoring 118.0 points a game (12 games): its most since 1998-99 (120.0); the most in between is 100.0 (1999-00)"
+      && say("2027-02-28").length === 1 && say(null).length === 1
+      && say("2027-03-01").join(" | ") === "AAA is scoring 118.0 points a game (12 games): its most since 1998-99 (120.0); the most in between is 100.0 (1999-00) | AAA is allowing 80.0 points a game (12 games): its fewest in franchise history; the fewest over a full season is 86.0 (2000-01)",
+      "team scoring (0.285.0; the review's finding 10, \"BKN is allowing 118.1 points a game (21 games): its most in franchise history\", 1.9% past a mark the line didn't give; the user's pace rule of 12/1): before March 1 the line is said only 10% or more past the mark it passes (118 over 100, not 80 under 86); from March 1 always; and it names that mark with its season",
+      JSON.stringify([say("2026-12-08"), say("2027-03-01")]));
   }
 }
 const snapDir = path.join(root, "tests", "expected");

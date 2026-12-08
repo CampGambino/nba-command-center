@@ -163,16 +163,26 @@ export function teamFindings({ rows }) {
       const v = c.v(T[t]);
       if (v == null || !own) continue;
       const others = full.filter((x) => x.t !== t);
-      const better = others.filter((x) => x.v > v).length, worse = others.filter((x) => x.v < v).length;
-      const hit = v > 0 && better < c.cut ? { c, v, rank: better + 1, up: true } : v < 0 && worse < c.cut ? { c, v, rank: worse + 1, up: false } : null;
+      // 0.285.0 (the 12/7 home page review, finding 4: "SAC are outscored by 9.5 points in first halves alone: no other
+      // team has a worse margin over a whole game" when MIL's whole-game margin was -9.5 too): a team whose margin is the
+      // same to the decimal the line prints is a tie, and the line names it. The place (and so which lines are kept and
+      // how they rank) is still the number of teams beyond it, as before: the tie is said, not scored.
+      const same = (x) => r1(x.v) === r1(v);
+      const tied = others.filter(same).map((x) => x.t);
+      const better = others.filter((x) => x.v > v && !same(x)).length, worse = others.filter((x) => x.v < v && !same(x)).length;
+      const hit = v > 0 && better < c.cut ? { c, v, rank: better + 1, beyond: better, tied, up: true } : v < 0 && worse < c.cut ? { c, v, rank: worse + 1, beyond: worse, tied, up: false } : null;
       if (hit && (!best || hit.rank / hit.c.cut < best.rank / best.c.cut)) best = hit;
     }
     if (!best) continue;
-    const n = best.rank - 1, c = best.c;
+    const n = best.rank - 1, c = best.c, word = best.up ? "better" : "worse", ties = best.tied.length;
+    const also = ties ? `${best.tied.length <= 3 ? best.tied.join(" and ") : `${ties} teams`} ${ties === 1 ? "matches" : "match"} it` : "";
+    const place = best.beyond === 0
+      ? (ties ? `only ${also}, and no team has a ${word} margin` : `no other team has a ${word} margin`)
+      : `only ${best.beyond} other team${best.beyond === 1 ? " has" : "s have"} a ${word} margin${ties ? ` (${also})` : ""}`;
     push({ test: "tpart", team: t, key: `find|tpart|${t}|${c.key}${best.up ? "" : "-"}`, surprise: 0.9 + (1 - n / c.cut) * c.w * 1.6, rare: n <= 1,
       text: best.up
-        ? `${t} outscore opponents by ${r1(best.v)} points in ${c.say} alone: ${n === 0 ? "no other team has a better margin" : `only ${n} other team${n === 1 ? " has" : "s have"} a better margin`} over a whole game (${t}'s own: ${signed(own.v)})`
-        : `${t} are outscored by ${r1(-best.v)} points in ${c.say} alone: ${n === 0 ? "no other team has a worse margin" : `only ${n} other team${n === 1 ? " has" : "s have"} a worse margin`} over a whole game (${t}'s own: ${signed(own.v)})` });
+        ? `${t} outscore opponents by ${r1(best.v)} points in ${c.say} alone: ${place} over a whole game (${t}'s own: ${signed(own.v)})`
+        : `${t} are outscored by ${r1(-best.v)} points in ${c.say} alone: ${place} over a whole game (${t}'s own: ${signed(own.v)})` });
   }
 
   // 3. tcount and 4. tonly: a kind of game one team piles up, or is alone without.

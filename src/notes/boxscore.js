@@ -224,6 +224,36 @@ const timesOf = (w) => ({ once: 1, twice: 2 })[w.toLowerCase()] ?? WORDS[w.toLow
 // A count that is not one season's: a career's, a franchise's, a stretch of games, a run, the playoffs.
 const NOT_A_SEASON_COUNT = /\b(?:in|of|over|during|for|throughout|across) (?:his|her) (?:\w+ )?career\b|\bcareer (?:totals?|games?|starts?)\b|\ball-time\b|\bin (?:franchise|team|club|NBA|league) history\b|\bsince (?:19|20)\d\d\b|\b(?:last|past|previous|first|final|next) (?:\w+ )?(?:games?|starts?|outings|contests|appearances|seasons?|months?|weeks?)\b|\bplayoffs?\b|\bpostseason\b|\bstraight\b|\bconsecutive\b|\bin a row\b|\bwith (?:the )?\p{Lu}\w+\b|\bas a (?:member|starter|reserve|\p{Lu})|\b(?:in|during) (?:October|November|December|January|February|March|April)\b/u;
 /**
+ * 0.285.0 (the 12/7 home page review, finding 5: New Orleans's "Bey has been very productive off the bench, averaging 15.8
+ * points per game, which ranks 1 among all NBA bench players (min. 10 GP off the bench)" was flagged "the box scores have
+ * 15.4 points a game this season, not 15.8": 15.4 was all 23 of his games, and his 15 games off the bench were 15.8; the
+ * 12/2 review's fix list, "Apply the line's condition, such as off the bench", built then for the notes' streaks): the
+ * part of his season a sentence's number is about.
+ *   null                    none named: the whole season
+ *   { key, say, test }      a part his box scores can cut: his games off the bench, his starts (test(row, k))
+ *   false                   a part they can't cut here (home or road, wins or losses, a quarter or a half, the clutch,
+ *                           a back-to-back): the number is not checked at all
+ * A part's number is checked against that part. When it differs there but the whole season's number is the one printed,
+ * the part was said in passing and the line stands (seasonTotals' have, and `whole` on a count or a record).
+ */
+const PART_BENCH = /\boff the bench\b|\b(?:as|in) a (?:reserve|bench) role\b|\b(?:among|amongst|of) (?:all )?(?:NBA |league )?(?:bench players|reserves)\b|\bbench players?\b|\bas a sub(?:stitute)?\b/i;
+const PART_STARTS = /\bwhen (?:he |she )?start(?:s|ing)\b|\bin (?:his |her )?(?:\d+ )?starts\b|\bas a starter\b/i;
+const PART_OTHER = /\bat home\b|\bon the road\b|\bin (?:home|road|away) games\b|\bin (?:wins|losses|victories|defeats)\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarters?|hal(?:f|ves))\b|\bin (?:the )?clutch\b|\bclutch (?:time|situations|minutes|points)\b|\bon (?:the )?(?:second night|back-to-backs?)\b|\bon zero days'? rest\b/i;
+export function seasonPart(text) {
+  const t = String(text || "");
+  if (PART_OTHER.test(t)) return false;
+  const bench = PART_BENCH.test(t), starts = PART_STARTS.test(t);
+  if (bench && starts) return false;   // both named: which one the number belongs to can't be told
+  if (bench) return { key: "bench", say: "off the bench", test: (row, k) => row[k.starter] !== 1 };
+  if (starts) return { key: "starts", say: "as a starter", test: (row, k) => row[k.starter] === 1 };
+  return null;
+}
+// 0.285.0 (the review's finding 6: Indiana's "Smith ranks seventh among all NBA rookies with 3.5 assists per game" was
+// flagged "the box scores have 3.8": 49 assists over 13 games, leaving out 10/26, when he played a few seconds; the
+// user's rule of 11/28, "few-seconds appearances count as games played"): the counts, records, totals and averages
+// below take a game he played by playedIn (minutes, or that game's few-seconds list), as the checks above already do.
+
+/**
  * The counts of his own games a sentence states that a season's box scores can settle:
  *   "10 or more assists 14 times", "topped 30+ points twice", "21 games of 20 or more points",
  *   "scored in double figures 47 times", "13 double-doubles", "in his 57 starts"
@@ -232,9 +262,16 @@ const NOT_A_SEASON_COUNT = /\b(?:in|of|over|during|for|throughout|across) (?:his
 export function seasonCounts(text) {
   const t = String(text || ""), out = [];
   if (NOT_A_SEASON_COUNT.test(t)) return out;
+  const part = seasonPart(t);   // 0.285.0: a count said of a part of his season is counted in that part, or not at all
+  if (part === false) return out;
   const statOf = (w) => STAT.find(([, ws]) => new RegExp(`^(?:${ws})$`, "i").test(w))?.[0];
   const words = STAT.map(([, w]) => w).join("|"), num = (w) => WORDS[w.toLowerCase()] ?? +w;
-  const add = (said, what, test) => { if (said >= 1 && !out.some((o) => o.what === what)) out.push({ said, what, test }); };
+  const add = (said, what0, test0) => {
+    // "in his 12 starts" is already a count of starts: the part adds nothing to it
+    const cut = part && !(part.key === "starts" && what0 === "starts");
+    const what = cut ? `${what0} ${part.say}` : what0, test = cut ? (row, k) => part.test(row, k) && test0(row, k) : test0;
+    if (said >= 1 && !out.some((o) => o.what === what)) out.push(cut ? { said, what, test, whole: test0 } : { said, what, test });
+  };
   // "10 or more assists 14 times", "30+ points twice"
   for (const m of t.matchAll(new RegExp(`(?<![\\d,.\\-/])${NUM}(?:\\+|-plus|\\s+or more)\\s+(${words})\\s+(?:on\\s+)?${TIMES}(?:\\s+times\\b|(?<=once|twice)\\b)`, "gi"))) {
     const stat = statOf(m[2]), min = num(m[1]);
@@ -268,7 +305,7 @@ export function seasonCounts(text) {
   for (const m of t.matchAll(/\b(?:in|over|across|through) (?:his |her |all )?(\d{1,3}) (starts|games|appearances|contests)\b/gi)) {
     if (/\b(?:a|an|one)\s+(?:steal|block|assist|rebound|three|3-pointer|three-pointer)\s*$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;   // 0.227.0: "a block in 12 games" is the count above
     if (/starts/i.test(m[2])) add(+m[1], "starts", (row, k) => row[k.starter] === 1 && row[k.min] > 0);
-    else add(+m[1], "games played", (row, k) => row[k.min] > 0);
+    else add(+m[1], "games played", () => true);   // 0.285.0: countInSeason only looks at games he played, a few-seconds game included
   }
   return out;
 }
@@ -284,6 +321,7 @@ const STAT_SAY = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals"
 export function recordWhen(text) {
   const t = String(text || "");
   if (NOT_A_SEASON_COUNT.test(t)) return null;
+  if (seasonPart(t) !== null) return null;   // 0.285.0: a record said of a part of his season (off the bench, at home) is not set against all of it
   const head = `(?<![\\d,.\\-/])(\\d{1,2})-(\\d{1,2})\\s+when\\s+(?:he\\s+|she\\s+)?${WHEN_VERB}\\s+`;
   const words = STAT.map(([, w]) => w).join("|"), num = (w) => WORDS[w.toLowerCase()] ?? +w;
   let m = t.match(new RegExp(`${head}(at least\\s+)?${NUM}(\\+|-plus|\\s+or more)?\\s+(${words})\\b`, "i"));
@@ -307,16 +345,25 @@ export function recordWhen(text) {
 export function seasonTotals(text) {
   const t = String(text || ""), out = [];
   if (NOT_A_SEASON_COUNT.test(t)) return out;
+  const part = seasonPart(t);   // 0.285.0: the part of his season the number is about (off the bench, as a starter), or no check
+  if (part === false) return out;
   const statOf = (w) => STAT.find(([, ws]) => new RegExp(`^(?:${ws})$`, "i").test(w))?.[0];
   const words = STAT.map(([, w]) => w).join("|");
-  const rows = (box, id) => { const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i])); return k.min == null ? null : { k, rs: (box.games || []).map((g) => g.pl && g.pl[String(id)]).filter((r) => r && r[k.min] > 0) }; };
+  // his games (0.285.0: a few-seconds game is a game played), all of them or the part's
+  const rows = (box, id, cut = null) => { const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i])); return k.min == null ? null : { k, rs: (box.games || []).filter((g) => g.pl?.[String(id)] && playedIn(g, String(id), k.min)).map((g) => g.pl[String(id)]).filter((r) => !cut || cut.test(r, k)) }; };
+  // the part's number; when that differs from the one printed and the whole season's is the one printed, the whole season's
+  const settle = (said, of) => (box, id) => { const mine = of(rows(box, id, part)); if (!part || mine === said) return mine; const all = of(rows(box, id)); return all === said ? all : mine; };
+  // for a part: the whole season's number too, said beside the part's when neither is the one printed (which one the
+  // sentence means can't be told, so the reader gets both)
+  const whole = (of) => (part ? { all: (box, id) => of(rows(box, id)) } : {});
+  const say = (what) => (part ? `${what} ${part.say}` : what);
   for (const m of t.matchAll(new RegExp(`(?<![\\d,.\\-/])(\\d{1,4})\\s+combined\\s+(${words})\\s+and\\s+(${words})\\b`, "gi"))) {
     const a = statOf(m[2]), b = statOf(m[3]);
-    if (a && b) out.push({ said: +m[1], what: `combined ${m[2].toLowerCase()} and ${m[3].toLowerCase()}`, have: (box, id) => { const R = rows(box, id); return R && R.rs.length ? R.rs.reduce((n, r) => n + (r[R.k[a]] || 0) + (r[R.k[b]] || 0), 0) : null; } });
+    if (a && b) { const of = (R) => (R && R.rs.length ? R.rs.reduce((n, r) => n + (r[R.k[a]] || 0) + (r[R.k[b]] || 0), 0) : null); out.push({ said: +m[1], what: say(`combined ${m[2].toLowerCase()} and ${m[3].toLowerCase()}`), have: settle(+m[1], of), ...whole(of) }); }
   }
   for (const m of t.matchAll(new RegExp(`(?<![\\d,\\-/])(\\d{1,2}\\.\\d)\\s+(${words})\\s+(?:per game|a game|per contest)\\b(?!\\s+(?:on|off|in|from|as|when|with|against|at|during|over|per|via|after|before|out of)\\b)`, "gi"))) {   // not "2.4 assists per game on drives" (a part of his assists)
     const a = statOf(m[2]);
-    if (a) out.push({ said: +m[1], avg: true, what: `${m[2].toLowerCase()} a game`, have: (box, id) => { const R = rows(box, id); return R && R.rs.length >= 3 ? Math.round((10 * R.rs.reduce((n, r) => n + (r[R.k[a]] || 0), 0)) / R.rs.length) / 10 : null; } });
+    if (a) { const of = (R) => (R && R.rs.length >= 3 ? Math.round((10 * R.rs.reduce((n, r) => n + (r[R.k[a]] || 0), 0)) / R.rs.length) / 10 : null); out.push({ said: +m[1], avg: true, what: say(`${m[2].toLowerCase()} a game`), have: settle(+m[1], of), ...whole(of) }); }
   }
   return out;
 }
@@ -327,7 +374,7 @@ export function recordInSeason(box, id, test) {
   let w = 0, l = 0, rows = 0;
   for (const g of box.games || []) {
     const row = g.pl && g.pl[String(id)];
-    if (!row || !(row[k.min] > 0)) continue;
+    if (!row || !playedIn(g, String(id), k.min)) continue;   // 0.285.0: a few-seconds game is a game played
     rows++;
     if (g.pf == null || g.pa == null) return null;
     try { if (test(row, k)) { if (g.pf > g.pa) w++; else l++; } } catch { return null; }
@@ -339,7 +386,7 @@ export function countInSeason(box, id, test) {
   const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i]));
   if (k.min == null) return null;
   let have = 0, played = 0;
-  for (const g of box.games || []) { const row = g.pl && g.pl[String(id)]; if (!row || !(row[k.min] > 0)) continue; played++; try { if (test(row, k)) have++; } catch { return null; } }
+  for (const g of box.games || []) { const row = g.pl && g.pl[String(id)]; if (!row || !playedIn(g, String(id), k.min)) continue; played++; try { if (test(row, k)) have++; } catch { return null; } }   // 0.285.0: playedIn
   return { have, played };
 }
 

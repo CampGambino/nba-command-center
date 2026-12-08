@@ -134,13 +134,17 @@ export function comboAbsences(impacts, teamFiles, { prior = null, minGames = 2 }
     }
     games.sort((x, y) => x.d.localeCompare(y.d));
     // Without both, once each has played for the team (a game before he arrived isn't a game without him).
+    // 0.285.0 (the 12/7 home page review, finding 3: "Buddy Hield 16.8 PPG … (8.8 PPG otherwise)" when it is 8.1: the
+    // opener, in which Wilson and Powell both played and Hield scored 0, was in neither list, because a player only
+    // counted as arrived from the game AFTER his first): he has arrived in the game he first plays, so that game is one
+    // of the "otherwise" games.
     const here = { [a.id]: false, [b.id]: false };
     const both = [], rest = [];
     for (const g of games) {
       const inA = !!g.lines[a.id], inB = !!g.lines[b.id];
-      if (here[a.id] && here[b.id]) (!inA && !inB ? both : rest).push(g);
       if (inA) here[a.id] = true;
       if (inB) here[b.id] = true;
+      if (here[a.id] && here[b.id]) (!inA && !inB ? both : rest).push(g);
     }
     if (both.length < minGames) continue;
     const now = new Set(Object.keys(file.games[file.games.length - 1]?.pl || {}));

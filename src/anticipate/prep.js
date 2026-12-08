@@ -171,8 +171,12 @@ export function absenceLines({ pg, rows, names, minOut = 3 }) {
       if (!best || best.t.pts / best.t.g < 12 || (best.b && best.up < 3)) continue;
       const who = names[best.oid] || best.oid, out0 = names[id] || id;
       const lead = Object.entries(players).every(([oid, om]) => oid === best.oid || oid === id || span.filter((g) => om.has(g.id)).reduce((s, g) => s + om.get(g.id).pts, 0) / Math.max(1, span.filter((g) => om.has(g.id)).length) <= best.t.pts / best.t.g);
+      // 0.285.0 (the 12/7 home page review, finding 2: "Scottie Barnes since RJ Barrett last played (11/17), 7 games: 34.8
+      // PPG … 3-4 in that span" when Barnes sat two of the seven and 34.8 is his five): the averages are over the games HE
+      // played, so the line gives his count when it is fewer than the team's, and says the record is the team's.
+      const all = best.t.g === n;
       out.push({ kind: "span", team, player: who, id: best.oid, key: `absence|${team}|${id}`,
-        text: `${who} since ${out0} last played (${md(list[list.length - n - 1]?.d || span[0].d)}), ${n} games: ${statLine(best.t)}${best.b ? ` (${r1(best.b.pts / best.b.g)} PPG before)` : ""}${lead ? `; ${team}'s leading scorer` : ""}, ${W}-${n - W} in that span`,
+        text: `${who} since ${out0} last played (${md(list[list.length - n - 1]?.d || span[0].d)}), ${all ? `${n} games` : `${best.t.g} of ${team}'s ${n} games`}: ${statLine(best.t)}${best.b ? ` (${r1(best.b.pts / best.b.g)} PPG before)` : ""}${lead ? `; ${team}'s leading scorer` : ""}, ${all ? "" : `${team} `}${W}-${n - W} in ${all ? "that span" : `the ${n}`}`,
         score: 2.9 + Math.min(0.6, best.up / 15) });
     }
   }

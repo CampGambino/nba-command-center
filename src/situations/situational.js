@@ -119,8 +119,15 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       const mateTeamGames = new Set(P[m].filter((x) => x.team === team).map((x) => x.g));
       if (!mateTeamGames.size) continue;
       const ds = [...mateTeamGames].map((g) => g.d).sort(), first = ds[0], lastD = ds[ds.length - 1];
-      // only games while the teammate was on the team (his first to his last game for it), as the With / without page counts
-      const span = mine.filter((x) => x.g.d >= first && x.g.d <= lastD);
+      // only games while the teammate was on the team: from his first game for it to his last, or, while he is still on its
+      // roster, through the team's latest game.
+      // 0.285.0 (the 12/7 home page review, finding 1: "Pascal Siakam without Tyrese Haliburton … (15 games) … (he missed
+      // the last game)" when it was 16; Haliburton was Out on 12/2 and that game, Siakam's latest, was in neither side;
+      // the user, 12/8: "Proceed with what you would fix first"): the games he has missed since he last played are games
+      // without him. A teammate who has left (teamOf puts him elsewhere, or his own latest game was for another team) still
+      // ends at his last game for the team.
+      const here = (teamOf(m, team) || team) === team && P[m][P[m].length - 1].team === team;
+      const span = mine.filter((x) => x.g.d >= first && (here || x.g.d <= lastD));
       const without = span.filter((x) => !mateTeamGames.has(x.g)), withHim = span.filter((x) => mateTeamGames.has(x.g));
       if (without.length < SIT.mateMinOut) continue;
       judge(`without|${m}`, without, withHim, `without ${names[m] || m}`, `with him`, SIT.mateMinOut);
