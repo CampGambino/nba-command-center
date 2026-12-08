@@ -168,6 +168,7 @@
     <a href="#cup" data-t="cup">NBA Cup</a>
     <a href="#playin" data-t="playin">Play-In</a>
     <a href="#game7" data-t="game7">Game 7s</a>
+    <a href="#finals" data-t="finals">Finals</a>
     <a href="#book" data-t="book">Record book</a>
     <a href="#checks" data-t="checks">Checks</a>
   </div>
@@ -273,6 +274,32 @@
   <div class="scroll" style="margin-top:12px"><table id="cvteams"></table></div>
   <div class="key">Cup marks within reach: <a href="#reach" data-goto="reach" data-kind="cup">Within reach → NBA Cup career</a>.</div>
   </section>
+  <section data-tab="finals">
+  <h2 id="fn">The NBA Finals</h2>
+  <div class="key" id="fnfacts">Loading…</div>
+  <h3 class="sub">What the 2026 Finals changed</h3>
+  <div class="scroll"><table id="fnchg"></table></div>
+  <h2 id="fnyears">Year by year</h2>
+  <div class="controls"><select id="fnrshow"><option value="">Every Finals</option><option value="7">Seven games</option><option value="4">Sweeps</option><option value="best">Won by a team with the best record</option></select></div>
+  <div class="scroll"><table id="fnres"></table></div>
+  <h2 id="fnhighs">Finals single-game bests</h2>
+  <div class="controls"><select id="fnhgroup"><option value="all">All players</option><option value="rookies">Rookies</option><option value="debuts">A player's first Finals game</option></select><select id="fnhstat"></select></div>
+  <div class="scroll"><table id="fnhigh"></table></div>
+  <div class="key" id="fnhkey"></div>
+  <h2 id="fncareers">Finals career leaders</h2>
+  <div class="controls"><select id="fnclist"></select></div>
+  <div class="scroll"><table id="fncar"></table></div>
+  <div class="key" id="fnckey"></div>
+  <h2 id="fnteams">Teams in the Finals</h2>
+  <div class="controls"><select id="fntsort"><option value="series">Best series record</option><option value="titles">Most titles</option><option value="n">Most Finals</option><option value="games">Most games won</option><option value="team">By team</option></select></div>
+  <div class="scroll"><table id="fnteam"></table></div>
+  <h2 id="fncoaches">Coaches in the Finals</h2>
+  <div class="controls"><select id="fncshow"><option value="victories">Most wins</option><option value="pct">Best percentage (15 or more games)</option><option value="games">Most games</option><option value="all">Every coach</option></select></div>
+  <div class="scroll"><table id="fncoach"></table></div>
+  <h2 id="fnchecks">How it was read and checked</h2>
+  <div class="key" id="fnkey"></div>
+  </section>
+
   <section data-tab="playin">
   <h2 id="pi">The Play-In Tournament</h2>
   <div class="key" id="pifacts">Loading…</div>
@@ -667,6 +694,87 @@ Promise.all([fetch("data/cuphistory.json", { cache: "no-store" }).then((r) => r.
   $("cupsty").addEventListener("input", drawStand); $("cupprnd").addEventListener("input", drawPlayers); $("cuptrnd").addEventListener("input", drawTeams); $("cuptst").addEventListener("input", drawTotals);
   drawStand(); drawPlayers(); drawTeams(); drawTotals();
 }).catch(() => { $("cupst").innerHTML = `<tr><td class="empty">NBA Cup history not loaded (it comes with the next build).</td></tr>`; });
+
+// 0.284.0: the NBA Finals (ref/nba-finals.json: the "Finals history" pages of the NBA's 2026 Finals Guide, printed through
+// 2025, with the 2026 Finals added from ESPN's box scores by tools/postseason/build-finals.mjs and checked against the NBA
+// Guide 2026-27). The user, 12/7: "We are looking for baseline of playin playoff game 7 and finals stats prior to last
+// season. Then we need to find all the stats from last season."
+fetch("ref/nba-finals.json").then((r) => r.json()).then((J) => {
+  const NEW = `<span class="tag tonight">${J.through}</span>`, day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const num = (v, c) => (v == null ? "–" : /%$/.test(c) ? v.toFixed(3).replace(/^0/, "") : /PG$/.test(c) ? v.toFixed(/^(BPG|SPG)$/.test(c) ? 2 : 1) : v.toLocaleString("en-US"));
+  const S = Object.fromEntries(J.standings.map((t) => [t.key, t])), H = S.home.totals, R = J.results, L = J.bySeriesLength;
+  $("fnfacts").innerHTML = `<b>${R.length}</b> NBA Finals, ${R.at(-1).year} to ${R[0].year}: ${L[4]} sweeps, ${L[5]} in five games, ${L[6]} in six, ${L[7]} in seven. Home teams are <b>${H.w}-${H.l}</b> (${H.pct}). ` +
+    `Through ${J.through - 1} every number is the NBA's ${J.through} Finals Guide as printed; the ${J.through} Finals are added from the box scores, and the NBA Guide printed after them is the check (foot of the tab).`;
+  $("fnchg").innerHTML = J.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
+  const side = (t) => `${esc(t.team)}${t.best ? "*" : ""} <span class="dim">(${esc(t.coach)})</span>`;
+  function drawResults() {
+    const k = $("fnrshow").value, rows = R.filter((r) => !k || (k === "best" ? r.winner.best : r.games[0] + r.games[1] === +k));
+    $("fnres").innerHTML = `<tr><th>Year</th><th>Dates</th><th>Champion (coach)</th><th>Runner-up (coach)</th><th class="num">Games</th><th>Finals MVP</th></tr>` +
+      rows.map((r) => `<tr><td>${r.year}${r.new ? " " + NEW : ""}</td><td>${esc(r.dates)}</td><td><b>${side(r.winner)}</b></td><td>${side(r.loser)}</td><td class="num">${r.games.join("-")}</td><td>${r.mvp ? `${esc(r.mvp.name)}${r.mvp.team !== r.winner.team ? ` (${esc(r.mvp.team)})` : ""}` : `<span class="dim">–</span>`}</td></tr>`).join("") +
+      `<tr><td colspan="6" class="dim">${rows.length} of ${R.length} Finals. * had the best record in the regular season, or tied for it. The Finals MVP was first named in 1969.</td></tr>`;
+  }
+  $("fnrshow").onchange = drawResults; drawResults();
+  function fillStats() { const g = J.singleGame[$("fnhgroup").value], keep = $("fnhstat").value; $("fnhstat").innerHTML = Object.entries(g).map(([k, l]) => `<option value="${k}">${esc(l.title[0] + l.title.slice(1).toLowerCase())}</option>`).join(""); if (g[keep]) $("fnhstat").value = keep; }
+  function drawHighs() {
+    const grp = $("fnhgroup").value, l = J.singleGame[grp][$("fnhstat").value], cols = l.cols.map((c) => c.toLowerCase());
+    $("fnhigh").innerHTML = `<tr><th>Player</th><th>Game</th><th>Date</th>${l.cols.map((c) => `<th class="num">${c}</th>`).join("")}</tr>` +
+      l.rows.map((r) => `<tr><td>${esc(r.name)}${r.new ? " " + NEW : ""}</td><td>${esc(r.team)} ${r.home ? "vs." : "at"} ${esc(r.opp)}${r.ot ? ` (${r.ot > 1 ? r.ot : ""}OT)` : ""}</td><td>${day(r.date)}</td>${cols.map((c) => `<td class="num">${c === l.stat ? `<b>${num(r[c], "")}</b>` : num(r[c], "")}</td>`).join("")}</tr>`).join("");
+    const n = l.rows.filter((r) => r.new).length, last = l.rows.at(-1)[l.stat];
+    $("fnhkey").textContent = `${l.rows.length} games of ${last} or more, as the Finals Guide lists them${n ? `, ${n} of them from ${J.through}` : `; no game of the ${J.through} Finals reached ${last}`}.` +
+      (grp === "rookies" ? ` Rookies in the ${J.through} Finals: ${J.rookies2026.join(", ") || "none"}.` : grp === "debuts" ? ` ${J.debuts2026} players played their first Finals game in ${J.through}.` : "") +
+      (grp === "all" ? "" : " No second printing checks these lists.");
+  }
+  $("fnhgroup").onchange = () => { fillStats(); drawHighs(); }; $("fnhstat").onchange = drawHighs; fillStats(); drawHighs();
+  const lists = [{ t: "Total points (the full line)", kind: "points" }, ...J.career.averages.map((a, i) => ({ t: a.title[0] + a.title.slice(1).toLowerCase(), kind: "avg", i })), ...J.career.most.map((m, i) => ({ t: m.title[0] + m.title.slice(1).toLowerCase(), kind: "most", i }))];
+  $("fnclist").innerHTML = lists.map((l, i) => `<option value="${i}">${esc(l.t)}</option>`).join("");
+  function drawCareers() {
+    const l = lists[+$("fnclist").value], mark = (r) => (r.new ? " " + NEW : r.was != null ? ` <span class="dim">(was ${r.was})</span>` : "");
+    if (l.kind === "points") {
+      const C = [["yrs", "Yrs"], ["gp", "GP"], ["min", "Min"], ["fgm", "FGM"], ["fga", "FGA"], ["fgPct", "FG%"], ["ftm", "FTM"], ["fta", "FTA"], ["ftPct", "FT%"], ["pts", "Pts"], ["ppg", "PPG"]];
+      $("fncar").innerHTML = `<tr><th class="num">#</th><th>Player</th>${C.map((c) => `<th class="num">${c[1]}</th>`).join("")}</tr>` + J.career.totalPoints.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name)}</td>${C.map(([k, h]) => `<td class="num">${k === "pts" ? `<b>${num(r[k], "")}</b>` : num(r[k], h === "PPG" ? "PPG" : h)}</td>`).join("")}</tr>`).join("");
+      $("fnckey").textContent = `The ${J.career.totalPoints.rows.length} players with ${J.career.totalPoints.rows.at(-1).pts} or more Finals points. Nobody in the ${J.through} Finals is near it. A dash: not kept in his day (Mikan's minutes and attempts lack the 1949 and 1950 Finals).`;
+    } else if (l.kind === "avg") {
+      const a = J.career.averages[l.i];
+      $("fncar").innerHTML = `<tr><th class="num">#</th><th>Player</th>${a.cols.map((c) => `<th class="num">${c}</th>`).join("")}</tr>` + a.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name)}${mark(r)}</td>${a.cols.map((c, j) => `<td class="num">${j === a.cols.length - 1 ? `<b>${num(r[c], c)}</b>` : num(r[c], c)}</td>`).join("")}</tr>`).join("");
+      $("fnckey").textContent = `Minimum: ${a.min.replace(/ minimum$/, "")}. ${/BLOCKED|STEALS/.test(a.title) ? "Games are those since blocks and steals were first kept (1973-74). " : ""}The NBA Guide keeps ten rows; this list keeps everyone at or above the Finals Guide's last value.`;
+    } else {
+      const m = J.career.most[l.i];
+      $("fncar").innerHTML = `<tr><th class="num">#</th><th>Player</th><th class="num">${esc(m.title.replace(/^MOST /, "")[0] + m.title.replace(/^MOST /, "").slice(1).toLowerCase())}</th></tr>` + m.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name || r.tied)}${mark(r)}</td><td class="num"><b>${num(r.value, "")}</b></td></tr>`).join("");
+      $("fnckey").textContent = m.key === "fg3m" ? `Derek Fisher: 48 in the Finals Guide, 43 in the NBA Guide. ${J.booksDiffer.find((d) => /Fisher/.test(d.finalsGuide)).why[0].toUpperCase() + J.booksDiffer.find((d) => /Fisher/.test(d.finalsGuide)).why.slice(1)}.` : `Nobody in the ${J.through} Finals reached this list.`;
+    }
+  }
+  $("fnclist").onchange = drawCareers; drawCareers();
+  const titles = {}, lastT = {}, finalsN = {}, lastF = {};
+  // a team's titles and Finals, from the year-by-year results (the standings name the franchise; the results name the city)
+  for (const r of [...R].reverse()) for (const [t, won] of [[r.winnerFranchise, true], [r.loserFranchise, false]]) { finalsN[t] = (finalsN[t] || 0) + 1; lastF[t] = r.year; if (won) { titles[t] = (titles[t] || 0) + 1; lastT[t] = r.year; } }
+  function drawTeams() {
+    const k = $("fntsort").value, by = (key) => Object.fromEntries(S[key].rows.map((r) => [r.team, r])), G = by("games"), HM = by("home"), RD = by("road");
+    const rows = S.series.rows.map((r, i) => ({ ...r, i, g: G[r.team], h: HM[r.team], rd: RD[r.team] }));
+    rows.sort((a, b) => (k === "team" ? a.team.localeCompare(b.team) : k === "titles" ? b.w - a.w : k === "n" ? b.w + b.l - a.w - a.l : k === "games" ? b.g.w - a.g.w : 0) || a.i - b.i);
+    const c = (r) => `<td class="num">${r.w}-${r.l}${r.was ? ` <span class="dim">(${r.was.join("-")})</span>` : ""}</td><td class="num">${r.pct}</td>`;
+    $("fnteam").innerHTML = `<tr><th>Franchise</th><th class="num">Series</th><th class="num">Pct</th><th class="num">Games</th><th class="num">Pct</th><th class="num">Home</th><th class="num">Pct</th><th class="num">Road</th><th class="num">Pct</th><th class="num">Last title</th><th class="num">Last Finals</th></tr>` +
+      rows.map((r) => `<tr><td>${esc(r.team)}${r.inactive ? ` <span class="dim">(folded)</span>` : ""}${r.was ? " " + NEW : ""}</td>${c(r)}${c(r.g)}${c(r.h)}${c(r.rd)}<td class="num">${lastT[r.team] || "–"}</td><td class="num">${lastF[r.team]}</td></tr>`).join("") +
+      `<tr><td><b>All</b></td><td class="num">${S.series.totals.w}</td><td></td><td class="num">${S.games.totals.w}</td><td></td><td class="num">${H.w}-${H.l}</td><td class="num">${H.pct}</td><td class="num">${S.road.totals.w}-${S.road.totals.l}</td><td class="num">${S.road.totals.pct}</td><td></td><td></td></tr>` +
+      `<tr><td colspan="11" class="dim">A franchise's Finals under every name and city it has had. In brackets: before ${J.through}.</td></tr>`;
+  }
+  $("fntsort").onchange = drawTeams; drawTeams();
+  function drawCoaches() {
+    const k = $("fncshow").value, rows = J.coaches[k], full = k === "all";
+    $("fncoach").innerHTML = `<tr><th class="num">#</th><th>Coach</th><th class="num">Won</th><th class="num">Lost</th><th class="num">Pct</th><th class="num">Games</th>${full ? `<th class="num">Finals</th><th class="num">Titles</th>` : ""}</tr>` +
+      rows.map((c, i) => `<tr><td class="num">${i + 1}</td><td>${esc(c.name)}${R[0].new && [R[0].winner.coach, R[0].loser.coach].includes(c.name) ? " " + NEW : ""}</td><td class="num">${c.w}</td><td class="num">${c.l}</td><td class="num">${c.pct}</td><td class="num">${c.games}</td>${full ? `<td class="num">${c.series}</td><td class="num">${c.titles}</td>` : ""}</tr>`).join("") +
+      `<tr><td colspan="${full ? 8 : 6}" class="dim">${full ? `All ${rows.length} head coaches of a Finals team, counted from the year-by-year results.` : "The NBA's list of ten, counted from the year-by-year results. Equal numbers are in order of the last name, as the NBA prints them."}</td></tr>`;
+  }
+  $("fncshow").onchange = drawCoaches; drawCoaches();
+  const K = J.checks;
+  $("fnkey").innerHTML = `<b>Read:</b> pages 17 to 30 of the NBA's ${J.through} Finals Guide, by where the words sit on the page; a line the reader did not understand stopped it. ` +
+    `<b>The guide against itself:</b> the series, games, home and road tables are the year-by-year results counted for all ${K.standings.franchises} franchises; the three coach lists are the results counted; ${K.careerCross} career numbers are the same wherever they are printed. ` +
+    `<b>Against ESPN:</b> ${K.espn.games} Finals games on the guide's dates (1951 on); ${K.singleGame.box} single-game rows and ${K.career.numbers} career numbers (${K.career.players} players whose whole Finals career is in ESPN's box scores, 1994 on) are the same, and nobody in those box scores stands at or above a list's last value without being on it. ` +
+    `<b>${J.through} against the NBA Guide ${J.through}-${String(J.through + 1).slice(2)}</b>, printed after the Finals: all ${R.length} results, ${K.afterStandings.rows} standings rows, the coach lists, ${K.afterSingleGame} single-game rows, ${K.afterCareer} career rows and ${K.afterAverages} average rows agree.<br>` +
+    `<b>Where the two NBA books differ:</b> ${J.booksDiffer.map((d) => `${esc(d.where)}: ${esc(d.finalsGuide)} in the Finals Guide, ${esc(d.nbaGuide)} in the NBA Guide (${esc(d.why)})`).join("; ")}.<br>` +
+    `<b>Slips in the Finals Guide:</b> ${J.errata.map((e) => `p. ${e.page}, ${esc(e.where.toLowerCase())}: "${esc(e.printed)}" for ${esc(e.read)} (${esc(e.why)})`).join("; ")}.<br>` +
+    `<b>Not proven:</b> the ${J.through} rows of the rookie and first-game lists and of the total points table have no second printing; who was a rookie comes from this site's game logs; ESPN has no record of ${esc(J.espn.missing.join(", "))} and no box score for ${esc(J.espn.noBox.join(", "))}; before 1994 ESPN's rows can have the two teams on the wrong sides (${J.espn.wrongSides.join(", ")}), so for those years only its dates were used. ` +
+    `Not on this tab yet: the guide's facts and figures (pages 50 to 72). Its records by series type and its record book are under Record book.`;
+}).catch(() => { $("fnfacts").textContent = "The Finals tables could not be loaded."; });
 
 // 0.277.0: the Play-In Tournament (ref/nba-playin.json: every table of the NBA's 2026 Play-In guide, counted from ESPN's 37
 // play-in games by tools/postseason/build-playin.mjs; the guide, printed through 2025, and the NBA Guide 2026-27, printed

@@ -82,6 +82,13 @@ export const COVERAGE = [
   { page: "records", id: "cvteams", title: "Cup games vs the rest of the season: teams", feeds: ["cupform"], when: "on Cup nights" },
   { page: "records", id: "book-t", title: "Record book", why: "all-time single-game records: a live matter (NBA Live's record cards)" },
   // Game 7s (0.276.0): the NBA's 2026 Game 7 Guide plus 2026. Nothing is built from them yet: there is no Game 7 before the 2027 playoffs.
+  // The Finals (0.284.0): the NBA's 2026 Finals Guide, "Finals history", plus the 2026 Finals. Nothing is built from them yet: there is no Finals game before June 2027.
+  { page: "records", id: "fnchg", title: "Finals: what the last Finals changed", why: "a look back at the last Finals; no line is built from it" },
+  { page: "records", id: "fnres", title: "Finals year by year", why: "history: champions, coaches and Finals MVPs; the other Finals tables are counted from it" },
+  { page: "records", id: "fnhigh", title: "Finals single-game bests: all players, rookies, first Finals game", why: "all-time single-game highs: a live matter, like the record book" },
+  { page: "records", id: "fncar", title: "Finals career leaders", gap: true, why: "no Finals game until June 2027; on the day of one a career mark within reach could be a line (the user's call)" },
+  { page: "records", id: "fnteam", title: "Teams in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a team's Finals record could be a line (the user's call)" },
+  { page: "records", id: "fncoach", title: "Coaches in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a coach's Finals record could be a line (the user's call)" },
   { page: "records", id: "pichg", title: "Play-In: what the last Play-In changed", why: "a look back at the last Play-In; no line is built from it" },
   { page: "records", id: "piyr", title: "Play-In year by year", why: "reference: the games, standings and seeds the other Play-In tables are counted from" },
   { page: "records", id: "piteam", title: "Teams in the Play-In", gap: true, why: "no play-in game until April 2027; on the day of one a team's Play-In record could be a line (the user's call)" },

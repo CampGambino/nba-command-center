@@ -10059,6 +10059,104 @@ await bridgeChecks(ok, root);
       "Records page: a Play-In tab reads ref/nba-playin.json (summary tables: 37 results, the counted lists, the checks; no box scores); the build copies it, and the published copy is the source file");
   }
 }
+// ---------------------------------------------------------------- 0.284.0: the NBA Finals (the 2026 Finals Guide's "Finals history", plus 2026)
+{
+  // The user, 12/7: "We are looking for baseline of playin playoff game 7 and finals stats prior to last season. Then we need to
+  // find all the stats from last season." and "be thorough as to not misread or misapply data. it's very dense."
+  const FN = await import("../src/records/finals.js");
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const G = rd("nba-finals-guide-2026.json"), A = rd("nba-finals-nbaguide-2026-27.json"), J = rd("nba-finals.json");
+  // 1. the counting rules, on invented rows
+  const R0 = [{ year: 1956, winner: { team: "Philadelphia", coach: "A B" }, loser: { team: "Fort Wayne", coach: "C D" }, games: [4, 1] }, { year: 1967, winner: { team: "Philadelphia", coach: "E Hannum" }, loser: { team: "San Francisco", coach: "A B" }, games: [4, 2] },
+    { year: 1948, winner: { team: "Baltimore", coach: "F G" }, loser: { team: "Philadelphia", coach: "E Cunningham" }, games: [4, 2] }, { year: 1971, winner: { team: "Milwaukee", coach: "H I" }, loser: { team: "Baltimore", coach: "F G" }, games: [4, 0] }];
+  const S0 = FN.seriesCount(R0), C0 = FN.coachLists(R0, { minGames: 6 });
+  const gl = (v, d) => ({ name: "x" + d, date: d, pts: v });
+  const old = FN.addToGameList([gl(50, "1990-06-01"), gl(40, "1980-06-01"), gl(40, "1995-06-01")], [gl(40, "2026-06-03"), gl(39, "2026-06-05"), gl(55, "2026-06-08")], "pts");
+  const nw = FN.addToGameList([gl(50, "1990-06-01"), gl(40, "1995-06-01"), gl(40, "1980-06-01")], [gl(40, "2026-06-03"), gl(40, "2026-06-05")], "pts", { newestFirst: true });
+  const car = FN.addToCareerList([{ name: "A", value: 60 }, { tied: "Two tied", value: 50 }, { name: "B", value: 45 }], [{ name: "B", value: 52 }, { name: "C", value: 50 }, { name: "D", value: 45 }, { name: "E", value: 44 }, { name: "F", value: 99 }], { key: "value", min: (t) => t.name !== "F" });
+  ok(FN.franchiseOf("Philadelphia", 1956) === "Golden State Warriors" && FN.franchiseOf("Philadelphia", 1967) === "Philadelphia 76ers" && FN.franchiseOf("Baltimore", 1948) === "Baltimore Bullets" && FN.franchiseOf("Baltimore", 1971) === "Washington Wizards"
+    && FN.franchiseOf("Chicago", 1947) === "Chicago Stags" && FN.franchiseOf("Washington", 1949) === "Washington Capitols" && FN.franchiseOf("LA Lakers", 2020) === "Los Angeles Lakers" && FN.franchiseOf("Ft. Wayne", 1955) === "Detroit Pistons"
+    && JSON.stringify(S0["Golden State Warriors"]) === JSON.stringify({ series: [1, 2], games: [8, 9] }) && JSON.stringify(S0["Washington Wizards"].series) === "[0,1]" && JSON.stringify(FN.byLength(R0)) === JSON.stringify({ 4: 1, 5: 1, 6: 2 })
+    && FN.pct(6, 0) === "1.000" && FN.pct(14, 4) === ".778" && FN.pct(0, 3) === ".000" && FN.norm("Jimmy Butler III") === "jimmy butler" && FN.norm("Shaquille O’Neal") === FN.norm("Shaquille O'Neal") && FN.sameTeam("Los Angeles Lakers", "L.A. Lakers")
+    // coaches: A B 6-5, F G 4-6, then two at 6 games in order of the last name (Cunningham before Hannum)
+    && C0.victories[0].name === "A B" && C0.victories[0].w === 6 && C0.victories[0].l === 5 && C0.games.map((c) => c.name).slice(1, 4).join() === "F G,E Cunningham,E Hannum" && C0.pct.every((c) => c.games >= 6)
+    // a game list keeps its last value: 40 joins after the older 40s, 39 does not, 55 goes to the top; a rookie or debut list has the newest first
+    && old.rows.map((r) => r.pts + r.date.slice(0, 4)).join() === "552026,501990,401980,401995,402026" && old.added.length === 2 && old.rows[0].new === true
+    && nw.rows.map((r) => r.date).join() === "1990-06-01,2026-06-05,2026-06-03,1995-06-01,1980-06-01"
+    // a career list: B moves up and keeps his old number, D joins at the last value, C lands on a tied row (left as it is), E is short, F is not eligible
+    && car.rows.map((r) => (r.name || r.tied) + r.value).join() === "A60,B52,Two tied50,D45" && car.changed[0].was === 45 && car.joined[0].name === "D" && car.tiedRows[0].name === "C",
+    "finals (0.284.0): a Finals team's franchise by year (Philadelphia's Warriors through 1956, Baltimore's first Bullets, Chicago's Stags, Washington's Capitols), series and games counted from the results, coach lists with equal numbers by last name, and a new Finals added by the guide's rules: a game list keeps its last value, a career list is never cut back",
+    JSON.stringify({ old: old.rows.map((r) => r.pts + r.date.slice(0, 4)), nw: nw.rows.map((r) => r.date), car: car.rows }).slice(0, 600));
+
+  // 2. the guide as printed, against itself: everything on pp. 17-18, 29 and 30 is one count
+  const fix = (n) => n.replace(/^TToronto/, "Toronto").replace(/^Johnny Kundla$/, "John Kundla");
+  const tab = (t) => Object.fromEntries(G.standings.find((x) => x.title === t).rows.map((r) => [fix(r.team), r]));
+  const SG = FN.seriesCount(G.results), ser = tab("SERIES WON-LOST"), gm = tab("GAMES WON-LOST"), hm = tab("HOME GAMES WON-LOST"), rdT = tab("ROAD GAMES WON-LOST");
+  const offS = Object.entries(SG).filter(([f, x]) => !ser[f] || ser[f].w !== x.series[0] || ser[f].l !== x.series[1] || gm[f].w !== x.games[0] || gm[f].l !== x.games[1] || hm[f].w + rdT[f].w !== gm[f].w || hm[f].l + rdT[f].l !== gm[f].l
+    || [ser, gm, hm, rdT].some((T) => FN.pct(T[f].w, T[f].l) !== T[f].pct)).map((x) => x[0]);
+  const CG = FN.coachLists(G.results), pr = (t) => G.coaches.find((x) => x.title === t).rows;
+  const sameC = (a, b, f) => JSON.stringify(a.map(f)) === JSON.stringify(b.map((c) => f({ ...c, name: fix(c.name) })));
+  const nRows = Object.values(G.singleGame).flatMap((g) => Object.values(g)).reduce((n, l) => n + l.rows.length, 0);
+  ok(G.results.length === 79 && G.results[0].year === 2025 && G.results.at(-1).year === 1947 && G.results.every((r, i) => !i || G.results[i - 1].year === r.year + 1) && JSON.stringify(FN.byLength(G.results)) === JSON.stringify(G.bySeriesLength)
+    && Object.keys(SG).length === 28 && !offS.length && G.standings.every((t) => t.rows.length === 28 && t.rows.reduce((s, r) => s + r.w, 0) === t.totals.w && t.rows.reduce((s, r) => s + r.l, 0) === t.totals.l)
+    && sameC(CG.victories, pr("BY VICTORIES"), (c) => [c.name, c.w, c.l, c.pct]) && sameC(CG.pct, pr("BY WINNING PERCENTAGE"), (c) => [c.name, c.w, c.l, c.pct]) && sameC(CG.games, pr("BY GAMES"), (c) => [c.name, c.games])
+    && nRows === 301 && G.career.totalPoints.rows.length === 38 && G.career.averages.length === 8 && G.career.most.length === 19
+    && G.results.filter((r) => r.mvp).length === 57 && G.results.find((r) => r.year === 1969).mvp.team === "L.A. Lakers" && G.results.find((r) => r.year === 1968).mvp === null,
+    `Finals guide (pp. 17-30, as printed through 2025): 79 Finals in an unbroken run of years; the count by series length, the series, games, home and road tables of all 28 franchises (home plus road is a franchise's games; every percentage and totals line) and the three coach lists are the year-by-year results counted${offS.length ? "; off: " + offS.join(", ") : ""}; 301 single-game rows on 24 lists, 38 players on the total points table, 8 average lists, 19 "most" lists`);
+
+  // 3. the built file: the guide plus the 2026 Finals, counted here again from this repo's own results (ESPN's team schedules)
+  const H = rd("nba-results-history.json"), TRI = { NYK: "New York Knicks", SAS: "San Antonio Spurs" };
+  const g26 = H.games.filter((g) => g[5] === 3 && g[0] >= "2026-06-03" && g[0] <= "2026-06-13");
+  const dl = {}; for (const [, h, a, hs, as] of g26) { for (const [t, home, won] of [[h, true, hs > as], [a, false, as > hs]]) { const d = (dl[TRI[t]] ??= { games: [0, 0], home: [0, 0], road: [0, 0] }); d.games[won ? 0 : 1]++; d[home ? "home" : "road"][won ? 0 : 1]++; } }
+  dl["New York Knicks"].series = [1, 0]; dl["San Antonio Spurs"].series = [0, 1];
+  const KT = { series: "SERIES WON-LOST", games: "GAMES WON-LOST", home: "HOME GAMES WON-LOST", road: "ROAD GAMES WON-LOST" };
+  const offB = J.standings.flatMap((t) => { const g0 = tab(KT[t.key]); return t.rows.filter((r) => { const d = dl[r.team]?.[t.key] || [0, 0]; return r.w !== g0[r.team].w + d[0] || r.l !== g0[r.team].l + d[1] || r.pct !== FN.pct(r.w, r.l); }).map((r) => `${t.key} ${r.team}`); });
+  const CJ = FN.coachLists(J.results), slim = (c) => [c.name, c.w, c.l, c.pct, c.games];
+  const keptAll = Object.entries(G.singleGame).every(([grp, lists]) => Object.values(lists).every((L) => { const b = Object.values(J.singleGame[grp]).find((x) => x.title === L.title); return L.rows.every((r) => b.rows.some((x) => x.date === r.date && x.name === r.name && x[b.stat] === r[b.stat] && !x.new)) && b.rows.every((x, i) => !i || b.rows[i - 1][b.stat] >= x[b.stat]) && b.rows.filter((x) => x.new).every((x) => x.date.startsWith("2026") && x[b.stat] >= L.rows.at(-1)[b.stat]) && b.rows.length === L.rows.length + b.rows.filter((x) => x.new).length; }));
+  const newRows = Object.entries(J.singleGame).flatMap(([grp, lists]) => Object.values(lists).flatMap((l) => l.rows.filter((r) => r.new).map((r) => `${grp} ${l.stat} ${r.name} ${r[l.stat]} ${r.date}`)));
+  const og = J.career.averages.find((a) => a.title === "HIGHEST 3-POINT FIELD GOAL PERCENTAGE").rows.find((r) => r.name === "OG Anunoby");
+  ok(g26.length === 5 && J.results.length === 80 && J.results[0].year === 2026 && J.results[0].new === true && J.results[0].winner.team === "New York" && J.results[0].games.join("-") === "4-1" && J.results[0].mvp?.name === "Jalen Brunson"
+    && JSON.stringify(J.bySeriesLength) === JSON.stringify({ 4: 9, 5: 21, 6: 30, 7: 20 }) && !offB.length && J.standings.find((t) => t.key === "home").totals.w === 283 && J.standings.find((t) => t.key === "home").totals.l === 178
+    && JSON.stringify(CJ.victories.map(slim)) === JSON.stringify(J.coaches.victories.map(slim)) && JSON.stringify(CJ.pct.map(slim)) === JSON.stringify(J.coaches.pct.map(slim)) && JSON.stringify(CJ.games.map(slim)) === JSON.stringify(J.coaches.games.map(slim))
+    && J.coaches.all.find((c) => c.name === "Mike Brown").w === 4 && J.coaches.all.find((c) => c.name === "Mike Brown").l === 5 && J.coaches.all.find((c) => c.name === "Mitch Johnson").l === 4
+    && keptAll && newRows.length === 7 && newRows.includes("all pts Jalen Brunson 45 2026-06-13") && newRows.includes("all 3pm OG Anunoby 7 2026-06-10") && newRows.includes("debuts ftm Victor Wembanyama 12 2026-06-03")
+    && og && og.new === true && og["3PM"] === 16 && og["3PA"] === 32 && og["3P%"] === 0.5
+    && JSON.stringify(J) === fs.readFileSync(path.join(root, "docs", "ref", "nba-finals.json"), "utf8"),
+    `Finals through 2026 (nba-finals.json): New York 4, San Antonio 1 is added; every standings row is the guide's plus the five games as this repo's own results have them (home teams 1-4; 283-178 all-time)${offB.length ? "; off: " + offB.join(", ") : ""}; the coach lists are the 80 results counted (Mike Brown 4-5, Mitch Johnson 1-4); every printed single-game row is kept and the 7 new rows are 2026 games at or above a list's last value; OG Anunoby (16 of 32) joins the three-point percentage list; the page's copy is the same file`,
+    JSON.stringify(newRows));
+
+  // 4. the outside checks, kept: the NBA Guide printed after the 2026 Finals, and this repo's game results for the Finals ESPN's schedules cover
+  const cityOf = (t) => t.replace(/^LA /, "L.A. ").replace(/^Ft\. /, "Fort "), eck = (x) => x.replace("Charley Eckman", "Charles Eckman");
+  const flat = (r) => eck([r.year, r.dates.replace(/–/g, "-").replace(/\s/g, ""), cityOf(r.winner.team), r.winner.coach, !!r.winner.best, cityOf(r.loser.team), r.loser.coach, !!r.loser.best, r.games.join("-")].join("|"));
+  const mineR = Object.fromEntries(J.results.map((r) => [r.year, flat(r)])), offR = A.results.filter((r) => mineR[r.year] !== flat(r)).map((r) => r.year);
+  const AT = { "OVERALL SERIES RECORD": "series", "GAMES WON-LOST": "games", "HOME RECORD": "home", "ROAD RECORD": "road" };
+  const offT = A.standings.flatMap((t) => { const b = J.standings.find((x) => x.key === AT[t.title]); return JSON.stringify(t.rows.map((r) => [r.name, r.w, r.l, r.pct])) === JSON.stringify(b.rows.map((r) => [r.team, r.w, r.l, r.pct])) && t.totals.w === b.totals.w && t.totals.l === b.totals.l ? [] : [t.title]; });
+  const AC = { "BY VICTORIES": "victories", "BY WINNING PERCENTAGE": "pct", "BY GAMES": "games" };
+  const offC = A.coaches.filter((t) => JSON.stringify(t.rows.map((c) => [FN.norm(c.name), c.w ?? null, c.l ?? null, c.games ?? null])) !== JSON.stringify(J.coaches[AC[t.title]].map((c) => [FN.norm(c.name), t.title === "BY GAMES" ? null : c.w, t.title === "BY GAMES" ? null : c.l, t.title === "BY GAMES" ? c.games : null]))).map((t) => t.title);
+  const offA = A.averages.filter((t) => { const b = J.career.averages.find((x) => x.title === t.title), k = b.cols.at(-1), cut = t.rows.at(-1).values.at(-1); return JSON.stringify(t.rows.map((r) => [FN.norm(r.name), ...r.values])) !== JSON.stringify(b.rows.filter((r) => r[k] >= cut).map((r) => [FN.norm(r.name), ...b.cols.map((c) => r[c])])); }).map((t) => t.title);
+  const CA = rd("nba-postseason-careers-2026-27.json").careers.finals, SB = rd("nba-single-game-bests-2026-27.json").Finals;
+  const offM = J.career.most.filter((t) => { const B = CA[t.key === "yrs" ? "seasons" : t.key]; return JSON.stringify(B.map((r) => [/tied/i.test(r.name) ? "tied" : FN.norm(r.name), r.value]).map(String).sort()) !== JSON.stringify(t.rows.map((r) => [r.tied ? "tied" : FN.norm(r.name), r.value]).map(String).sort()); }).map((t) => t.key);
+  const MO = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, "Sept.": 9, "Oct.": 10 }, isoD = (s) => { const m = /^(\S+) (\d+), (\d{4})$/.exec(s); return `${m[3]}-${String(MO[m[1]]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`; };
+  const offG = Object.entries(J.singleGame.all).filter(([stat, L]) => { const B = SB[stat === "3pm" ? "fg3m" : stat], cut = Math.max(L.rows.at(-1)[stat], B.floor);
+    return JSON.stringify(B.games.filter((x) => x.value >= cut).map((x) => [FN.norm(x.player), isoD(x.date), x.value, x.home].join("|")).sort()) !== JSON.stringify(L.rows.filter((r) => r[stat] >= cut).map((r) => [FN.norm(r.name), r.date, r[stat], r.home].join("|")).sort()); }).map((x) => x[0]);
+  // this repo's results, 1994 on (not 2001: ESPN's schedules lack four of its games): each Finals has the guide's number of games and its 4 wins
+  const older = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "nba-playoffs-older.json.gz")))).games, allG = [...older, ...H.games.filter((g) => g[5] === 3)];
+  const MN = { Jan: 1, Feb: 2, March: 3, April: 4, May: 5, June: 6, July: 7, Aug: 8, Sept: 9, Oct: 10 }, pad = (n) => String(n).padStart(2, "0");
+  const range = (r) => { let m = /^([A-Z][a-z]+)\.? (\d+)-(\d+)$/.exec(r.dates); if (m) return [`${r.year}-${pad(MN[m[1]])}-${pad(m[2])}`, `${r.year}-${pad(MN[m[1]])}-${pad(m[3])}`]; m = /^([A-Z][a-z]+)\.? (\d+)[–-]([A-Z][a-z]+)\.? (\d+)$/.exec(r.dates); return [`${r.year}-${pad(MN[m[1]])}-${pad(m[2])}`, `${r.year}-${pad(MN[m[3]])}-${pad(m[4])}`]; };
+  const offY = J.results.filter((r) => r.year >= 1994 && r.year !== 2001).filter((r) => { const [a, b] = range(r), gs = allG.filter((g) => g[0] >= a && g[0] <= b), w = {}; for (const g of gs) { const t = g[3] > g[4] ? g[1] : g[2]; w[t] = (w[t] || 0) + 1; }
+    return gs.length !== r.games[0] + r.games[1] || Math.max(...Object.values(w)) !== 4 || Object.keys(w).length > 2; }).map((r) => r.year);
+  ok(A.results.length === 80 && !offR.length && !offT.length && !offC.length && !offA.length && JSON.stringify(offM) === JSON.stringify(["fg3m"]) && !offG.length && !offY.length
+    && CA.fg3m.find((r) => r.name === "Derek Fisher").value === 43 && J.career.most.find((t) => t.key === "fg3m").rows.find((r) => r.name === "Derek Fisher").value === 48 && J.booksDiffer.length === 2 && J.errata.length === 2,
+    `Finals through 2026 against the NBA Guide 2026-27, printed after the 2026 Finals: all 80 results (year, dates, teams, coaches, games, best-record marks; one coach's first name is spelled two ways), the four team tables row for row in its order, the three coach lists, the eight average lists down to its last value, the eight all-player single-game lists and 18 of the 19 "most" lists are the same; the 19th differs on one number (Derek Fisher's three-pointers: 48 in the Finals Guide, 43 in the NBA Guide, 44 already in the box scores ESPN has), which is written down; and each Finals from 1994 on but 2001 has the guide's games in this repo's own results${[offR, offT, offC, offA, offG, offY].flat().length ? "; off: " + JSON.stringify({ offR, offT, offC, offA, offM, offG, offY }) : ""}`);
+
+  // 5. the page and the lists that go with it
+  const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
+  const ids = ["fnchg", "fnres", "fnhigh", "fncar", "fnteam", "fncoach"];
+  ok(/<a href="#finals" data-t="finals">Finals<\/a>/.test(rh) && /<section data-tab="finals">/.test(rh) && /fetch\("ref\/nba-finals\.json"\)/.test(rh) && ids.every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`))
+    && /J\.booksDiffer\.map/.test(rh) && /J\.errata\.map/.test(rh) && /Not proven:/.test(rh) && sm.includes("tools/postseason/build-finals.mjs") && sm.includes("tools/postseason/parse-finals.py") && sm.includes("tools/postseason/parse-finals-after.py"),
+    "Records page (0.284.0): a Finals tab reads ref/nba-finals.json; its six tables are on the coverage list; the foot of the tab gives the checks, where the two NBA books differ, the guide's slips and what is not proven; SEASON.md says how the files are made");
+}
+
 // ---------------------------------------------------------------- 0.280.0: the NBA Guide's record book read by where the words sit, and its "by series type" pages
 // The user, 12/7: "go and publish the re-read with its tests as the next release… Why not read the by series type?" The book was
 // first read from text that does not follow the page's two columns (found by counting the Play-In records, 0.277.0). It is now
