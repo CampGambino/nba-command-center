@@ -43,7 +43,7 @@ if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_US
 }
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { createEspn } = await import("../src/espn/client.js");
-const { collectResults, allGames, loadStore, saveStore, recordCheck, diagnoseRecord } = await import("../src/situations/results.js");
+const { collectResults, allGames, loadStore, saveStore, recordCheck, diagnoseRecord, LOG_ONLY } = await import("../src/situations/results.js");
 const { computeSituations } = await import("../src/situations/records.js");
 const { clutchPlayerTotals, clutchTeamTotals } = await import("../src/situations/clutch.js");
 const { playerGames, activeStreaks, teamStreaks, anomalies, careerHighs, careerHighsAllowed } = await import("../src/situations/trends.js");
@@ -1916,4 +1916,6 @@ console.log(`situations through ${through}: ${rows.length} games (${after - befo
 // not a build problem, and nothing the reader can act on: it goes to the log and the diagnostic, not the build check.
 // 0.206.1 (the user, 12/1, of the banner "ESPN lists Alex Karaban with a line of zeros … not counted as": "error"): a zero
 // line that was handled (not counted as a game played) is a note for the log, not a problem for the home page's banner
-for (const w of warnings) (/box score kept|not counted as a game played/.test(w) ? console.log : console.error)(w);   // ci.js names the step
+// 0.287.1 (the user, 12/8: "i concur with your view"): ESPN's plays short in an early period, with the game counted, is a
+// third note of that kind. The three are named in one place (src/situations/results.js LOG_ONLY).
+for (const w of warnings) (LOG_ONLY.test(w) ? console.log : console.error)(w);   // ci.js names the step

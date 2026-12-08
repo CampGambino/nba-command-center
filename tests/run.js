@@ -10735,6 +10735,23 @@ await bridgeChecks(ok, root);
     "rotations pull (0.287.0): when a rotation it reads is not whole the pull reads NBA.com's box score for that game, tests it (five players' minutes, the final score) and writes Game Flow's stints in its place only if they equal it; the file says where its rotation is from; a game it could not do carries the reason, and the warning box says it; with the stand-in on file the played check says nothing about the game",
     JSON.stringify([w, line.slice(0, 200), clean.warn]));
 }
+// ---------- 0.287.1: a note that was handled where it was raised goes to the log, not the home page's warning box (the
+// user, 12/8, asked whether "ESPN's play-by-play is short in period N" should move to the log "so the box only ever shows
+// what could not be fixed": "i concur with your view"). ----------
+{
+  const { LOG_ONLY } = await import("../src/situations/results.js");
+  const rs = fs.readFileSync(path.join(root, "src", "situations", "results.js"), "utf8"), sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), dg = fs.readFileSync(path.join(root, "tools", "diagnose.mjs"), "utf8");
+  // every warning results.js can raise about one game, as its source writes it
+  const about = [...rs.matchAll(/warnings\.push\(`(game \$\{row\.id\} \(\$\{row\.d\} \$\{row\.a\} @ \$\{row\.h\}\): [^`]+)`\)/g)].map((m) => m[1]);
+  const quiet = about.filter((t) => LOG_ONLY.test(t)), loud = about.filter((t) => !LOG_ONLY.test(t));
+  ok(about.length === 5 && quiet.length === 3 && quiet.some((t) => /play-by-play doesn't add up to the final score; box score kept/.test(t)) && quiet.some((t) => /play-by-play is short in period/.test(t)) && quiet.some((t) => /not counted as a game played/.test(t))
+    && loud.length === 2 && loud.some((t) => /summary incomplete/.test(t)) && loud.some((t) => /box totals/.test(t))
+    && LOG_ONLY.test("game 401910021 (2026-11-19 NYK @ MIN): ESPN's play-by-play is short in period 1 (not the 4th or overtime); counted, the score set back on the line score at each period")
+    && !LOG_ONLY.test("played check: 2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. The nightly pull reads the game again through 12/14")
+    && /for \(const w of warnings\) \(LOG_ONLY\.test\(w\) \? console\.log : console\.error\)\(w\);/.test(sit) && /Array\.isArray\(g\.pq\) && g\.pq\.length/.test(dg),
+    "warning box (0.287.1; the user, 12/8: \"i concur with your view\"): the three notes about a game that are handled where they are raised (the box score kept while ESPN's plays don't add up, a zero line not counted as a game played, ESPN's plays short in an early period with the game counted) go to the build's log, and the two that leave a game without its player lines (a summary not whole, a box score that doesn't add up to the final) still go to the box; the diagnostic lists the games counted with a short period",
+    JSON.stringify([quiet.map((t) => t.slice(48, 110)), loud.map((t) => t.slice(48, 100))]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

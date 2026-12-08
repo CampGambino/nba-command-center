@@ -29,6 +29,16 @@
  * least settled one).
  */
 export const RECHECK_DAYS = 3;
+/**
+ * 0.287.1: the notes about a game that were handled where they were raised, with nothing left for a reader to do. They
+ * go to the build's log and the diagnostic (tools/diagnose.mjs), never to the home page's warning box. The user's
+ * rulings, one a kind: 11/20 (0.136.4), of a game whose box score is kept while ESPN's plays don't add up: "ESPN's gap,
+ * not a build problem"; 12/1 (0.206.1), of a zero line not counted as a game played: "error"; 12/8, of "ESPN's
+ * play-by-play is short in period N" (the game is counted and its score set back on ESPN's own line score), when asked
+ * whether it should move to the log "so the box only ever shows what could not be fixed": "i concur with your view".
+ * scripts/situations.js sends a warning that matches to the log. A test holds each sentence below to it.
+ */
+export const LOG_ONLY = /box score kept|not counted as a game played|counted, the score set back on the line score at each period/;
 export const QP_KEYS = 8;   // 0.187.0: sec, pts, fgm, fga, fg3m, fg3a, ftm, fta, for each of the 1st-3rd quarters (row.qp)
 /**
  * 0.142.7: row.z = players who got in but logged 0 minutes (ESPN gave them a stat line, not a DNP); none → no z.

@@ -57,6 +57,9 @@ const bad = (l) => { found++; return `✗ ${l}`; };
     for (const g of thin) lines.push(bad(`results: ${g.d} ${g.a}@${g.h} (${g.id}) is final ${g.as}-${g.hs} but has no player lines, so its players' season totals are a game short`));
     const pc = rows.filter((g) => g.pl && Object.keys(g.pl).length && !g.x);
     if (pc.length) lines.push(`· ${pc.length} game(s) have box scores but no clutch or 4th-quarter lines yet (play-by-play doesn't add up): ${pc.map((g) => `${g.d} ${g.a}@${g.h}`).join(", ")}`);
+    // 0.287.1: the games whose plays are a basket short before the 4th quarter (row.pq): counted, the score set back on ESPN's line score; said here and in the build's log, not on the home page
+    const sp = rows.filter((g) => Array.isArray(g.pq) && g.pq.length);
+    if (sp.length) lines.push(`· ${sp.length} game(s) are counted with ESPN's play-by-play short in an early period: ${sp.map((g) => `${g.d} ${g.a}@${g.h} (period ${g.pq.join(", ")})`).join(", ")}`);
   } catch (e) { lines.push(bad(`results store could not be read: ${e.message}`)); }
   for (const w of data.situations?.warnings || []) lines.push(`· results step said: ${w}`);
   if (lines.length === 1) lines.push("✓ nothing found");
