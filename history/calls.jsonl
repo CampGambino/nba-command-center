@@ -1509,3 +1509,38 @@
 {"d":"2026-12-06","team":"ORL","player":"Nikola Vučević","what":"record (records): pass Bailey Howell in points","need":11,"got":0,"p":0.079,"hit":false,"stat":"pts","pPlay":0.7,"played":true,"from":"records"}
 {"d":"2026-12-06","team":"ORL","player":"Nikola Vučević","what":"record (records): pass Lenny Wilkens in points","need":13,"got":0,"p":0.077,"hit":false,"stat":"pts","pPlay":0.7,"played":true,"from":"records"}
 {"d":"2026-12-06","team":"UTA","player":"Mo Bamba","what":"300 3-pointers","need":2,"got":0,"p":0.07,"hit":false,"stat":"fg3m","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"CHA","player":"Coby White","what":"7500 points","need":1,"got":20,"p":0.962,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"BKN","player":"Egor Demin","what":"700 points","need":3,"got":6,"p":0.905,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Patrick Williams","what":"1200 field goals","need":1,"got":2,"p":0.87,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"MIA","player":"Bam Adebayo","what":"record (records): 1475 offensive rebounds","need":2,"got":0,"p":0.842,"hit":false,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-07","team":"TOR","player":"Jamison Battle","what":"300 rebounds","need":1,"got":5,"p":0.773,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"TOR","player":"Jamison Battle","what":"800 points","need":4,"got":14,"p":0.768,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Trey Murphy III","what":"record (records): 755 assists","need":2,"got":2,"p":0.757,"hit":true,"stat":"ast","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-07","team":"NOP","player":"Yves Missi","what":"1100 points","need":3,"got":2,"p":0.75,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Jalen Smith","what":"3100 points","need":10,"got":2,"p":0.723,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Isaac Okoro","what":"400 offensive rebounds","need":1,"got":4,"p":0.672,"hit":true,"stat":"oreb","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"CHA","player":"Moussa Diabate","what":"500 field goals","need":3,"got":5,"p":0.668,"hit":true,"stat":"fgm","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"BKN","player":"Egor Demin","what":"200 rebounds","need":2,"got":3,"p":0.617,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"IND","player":"Tyrese Haliburton","what":"3000 assists","need":9,"got":4,"p":0.608,"hit":false,"stat":"ast","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Matas Buzelis","what":"2300 points","need":15,"got":8,"p":0.588,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Trendon Watford","what":"400 free throws","need":2,"got":1,"p":0.582,"hit":false,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Zion Williamson","what":"2700 field goals","need":8,"got":10,"p":0.574,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"IND","player":"T.J. McConnell","what":"6000 points","need":8,"got":5,"p":0.543,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"IND","player":"T.J. McConnell","what":"4000 points","need":8,"got":5,"p":0.543,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"BKN","player":"Danny Wolf","what":"100 3-pointers","need":2,"got":6,"p":0.496,"hit":true,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Yves Missi","what":"200 assists","need":2,"got":0,"p":0.418,"hit":false,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"BKN","player":"Josh Minott","what":"50 blocks","need":1,"got":0,"p":0.412,"hit":false,"stat":"blk","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"IND","player":"Andrew Nembhard","what":"pass Pooh Richardson","need":1,"got":0,"p":0.4,"hit":false,"stat":"g10ast","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Jordan Poole","what":"7700 points","need":15,"got":13,"p":0.324,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"GSW","player":"Stephen Curry","what":"record (records): pass Thaddeus Young in steals","need":2,"got":0,"p":0.277,"hit":false,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-07","team":"TOR","player":"Jamal Shead","what":"900 assists","need":8,"got":8,"p":0.229,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Patrick Williams","what":"2750 field goal attempts","need":10,"got":4,"p":0.186,"hit":false,"stat":"fga","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"TOR","player":"Jakob Poeltl","what":"6000 points","need":16,"got":18,"p":0.182,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Derik Queen","what":"750 rebounds","need":11,"got":4,"p":0.153,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Derik Queen","what":"100 blocks","need":3,"got":1,"p":0.136,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"DeAndre Jordan","what":"record (records): pass Benoit Benjamin in blocks","need":1,"got":0,"p":0.135,"hit":false,"stat":"blk","pPlay":0.3,"played":false,"from":"records"}
+{"d":"2026-12-07","team":"CHI","player":"Zach Collins","what":"2500 field goal attempts","need":9,"got":5,"p":0.129,"hit":false,"stat":"fga","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Leonard Miller","what":"500 points","need":21,"got":2,"p":0.098,"hit":false,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"CHI","player":"Leonard Miller","what":"200 field goals","need":9,"got":0,"p":0.085,"hit":false,"stat":"fgm","pPlay":0.95,"played":true}
+{"d":"2026-12-07","team":"TOR","player":"Jamal Shead","what":"300 rebounds","need":4,"got":3,"p":0.063,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-07","team":"NOP","player":"Trendon Watford","what":"100 blocks","need":2,"got":1,"p":0.055,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
