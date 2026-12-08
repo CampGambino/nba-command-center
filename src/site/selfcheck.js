@@ -27,6 +27,17 @@
  *
  * No imports: scripts/ci.js runs in a bare folder in the tests.
  */
+// 0.285.2: a step's note reaches this file already cut to 220 characters (scripts/ci.js) and gets the step's name in
+// front, and the cut here was 220 again, so a note of 209 or more lost its end on the home page with nothing to say so
+// ("…The nightly pull reads the game again through 12/", 12/8, the first build on 0.285.1). The limit here leaves room
+// for the step's name, and a line that is cut, here or in ci.js, ends in "…".
+export const SAID_MAX = 240;
+export const cutLine = (s, n) => {   // at the last whole word when one ends within 30 characters of the limit
+  s = String(s);
+  if (s.length <= n) return s;
+  const head = s.slice(0, n - 1), sp = head.lastIndexOf(" ");
+  return `${(sp > n - 30 ? head.slice(0, sp) : head).trimEnd()}…`;
+};
 export const CHECK_NAMES = ["stale", "day", "out", "ended", "junk", "empty", "conflict", "copies", "bridge", "said", "agree"];
 // 0.187.1 (the user, 11/28, a screenshot of "buzz.json was not rebuilt by this build"): docs/data files the build doesn't
 // write. The morning buzz check (a scheduled task, 8:13 AM ET, October to June) writes buzz.json once a day.
@@ -104,7 +115,7 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
 
   for (const c of copies || []) if (!c.same) add("copies", `docs/lib/${c.name} is not the same as its source: the pages and NBA Live are reading an older copy`);
   if (bridge && bridge.running !== bridge.published) add("bridge", `the bridge is version ${bridge.running} and bridge/version.json says ${bridge.published}`);
-  for (const s of said || []) add("said", String(s).slice(0, 220));
+  for (const s of said || []) add("said", cutLine(s, SAID_MAX));
   for (const t of agreement(data)) add("agree", t);
   return out;
 }

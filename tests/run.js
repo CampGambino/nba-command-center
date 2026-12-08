@@ -10522,11 +10522,26 @@ await bridgeChecks(ok, root);
   ok(a1.warn.length === 1 && a1.warn[0] === "2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. The nightly pull reads the game again through 12/14"
     && a1.dropped.length === 0 && a1.added.length === 0 && JSON.stringify(g1.z) === '["zz"]' && a1.checked.broken === 1
     && on("2026-12-08")[0] === a1.warn[0] && on("2026-12-14")[0] === a1.warn[0] && on("2026-12-15").length === 1
-    && on("2026-12-15")[0] === "2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. NBA.com had not fixed them by 12/14, the nightly pull's last read (look at this one)"
+    && on("2026-12-15")[0] === "2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. Not fixed by 12/14, the pull's last read (look at this one)"
     && P.ROT_RETRY_DAYS === 7 && /const RETRY_DAYS = 7,/.test(fr0)
     && a2.warn.length === 1 && /^2026-12-07 GSW @ NOP: NBA\.com's check-in times for NOP are missing part of the game and are not used; the box score stands\./.test(a2.warn[0]) && JSON.stringify(g2.z) === '["zz"]' && a2.dropped.length === 1 && a2.dropped[0].name === "No Stint",
     "played check (0.285.1; the home page's Build check box, 12/8: five players ESPN gave 2 to 25 minutes were each said to have \"no check-in in NBA.com's rotations\"): a rotation that is broken, or that the pull has marked as lacking, is not used: the game gets one line saying so and naming the pull's last day (7 days after the game; after it, that NBA.com did not fix it), no player with minutes is questioned, and no few-seconds game is taken out or added by it; the other team's rotation still is used",
     JSON.stringify([a1.warn, on("2026-12-15"), a1.dropped, g1.z, a2.warn, a2.dropped.map((d) => d.name), g2.z]));
+
+  // 0.285.2: the line reaches the home page whole. The build cuts a step's note at 220 characters (scripts/ci.js) and the
+  // self-check puts the step's name in front; its own cut was 220 again, and the first build on 0.285.1 showed
+  // "…reads the game again through 12/". Each wording fits both, and a line that is cut says so.
+  {
+    const S = await import("../src/site/selfcheck.js"), ci = fs.readFileSync(path.join(root, "scripts", "ci.js"), "utf8");
+    const both = [a1.warn[0], on("2026-12-15")[0]].map((w) => `played check: ${w}`), T0 = Date.parse("2026-12-08T15:00:00Z");
+    const shown = both.map((n) => S.selfCheck({ data: {}, buildStart: T0, said: [`situations: ${S.cutLine(n, 220)}`] }).filter((c) => c.check === "said").map((c) => c.text));
+    const long = S.selfCheck({ data: {}, buildStart: T0, said: [`situations: ${"word ".repeat(80)}`] }).filter((c) => c.check === "said")[0].text;
+    ok(both.every((n) => n.length <= 220) && shown[0].length === 1 && shown[0][0] === `situations: ${both[0]}` && /through 12\/14$/.test(shown[0][0]) && shown[1][0] === `situations: ${both[1]}` && /\(look at this one\)$/.test(shown[1][0])
+      && S.SAID_MAX === 240 && long.length <= 240 && /word…$/.test(long) && S.cutLine("short", 220) === "short" && S.cutLine("x".repeat(221), 220).length === 220
+      && /\.map\(\(l\) => cutLine\(l, 220\)\)/.test(ci) && /const \{ cutLine \} = await import\("\.\.\/src\/site\/selfcheck\.js"\)/.test(ci),
+      "build notes (0.285.2; the home page, 12/8: the one line of 0.285.1 ended \"through 12/\"): a step's note is cut at 220 characters and the self-check, which puts the step's name in front, at 240, so a note the build kept whole is shown whole; both wordings of the broken-rotation line fit; a line that is cut ends in \"…\"",
+      JSON.stringify([both.map((n) => n.length), shown, long.slice(-12)]));
+  }
 
   // every rotation on file is whole, or its file says which team's isn't (so the pull reads it again and the checks leave it alone)
   const dir = path.join(root, "history", "nbacom"); let n = 0, wholeN = 0; const unmarked = [];

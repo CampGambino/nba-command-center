@@ -38,7 +38,8 @@ const plain = (n) => String(n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").to
  * a game nor take one away, and the game gets one line, not one a player. The nightly pull (tools/fetch-rotations.mjs)
  * marks a rotation that isn't whole and reads the game again for ROT_RETRY_DAYS (its RETRY_DAYS; a test holds the two
  * equal), so the line says the last day of that, and after it says NBA.com did not fix it. scripts/lineups.js has left a
- * team's game with broken stints out since 0.151.0.
+ * team's game with broken stints out since 0.151.0. The line is kept short: the build cuts a step's note at 220 characters
+ * with "played check: " in front (0.285.2: the first wording lost its last two characters on the home page).
  */
 export const ROT_RETRY_DAYS = 7;
 export const brokenRotation = (stints) => (stints || []).some((s) => s[3] < s[2]);
@@ -77,7 +78,7 @@ export function auditPlayed({ rows, names = {}, nba = {}, outByDate = {}, today 
     if (off.length) {
       checked.broken++;
       const last = new Date(Date.parse(`${g.d}T12:00:00Z`) + ROT_RETRY_DAYS * 864e5).toISOString().slice(0, 10), md = `${+last.slice(5, 7)}/${+last.slice(8, 10)}`;
-      warn.push(`${game}: NBA.com's check-in times for ${off.join(" and ")} ${off.some((t) => brokenRotation(file.rot[t])) ? "are broken (stints end before they begin)" : "are missing part of the game"} and are not used; the box score stands. ${today && today > last ? `NBA.com had not fixed them by ${md}, the nightly pull's last read (look at this one)` : `The nightly pull reads the game again through ${md}`}`);
+      warn.push(`${game}: NBA.com's check-in times for ${off.join(" and ")} ${off.some((t) => brokenRotation(file.rot[t])) ? "are broken (stints end before they begin)" : "are missing part of the game"} and are not used; the box score stands. ${today && today > last ? `Not fixed by ${md}, the pull's last read (look at this one)` : `The nightly pull reads the game again through ${md}`}`);
     }
     for (const side of [0, 1]) {
       const tri = side === 0 ? g.h : g.a, ids = Object.keys(g.pl).filter((id) => g.pl[id][0] === side);

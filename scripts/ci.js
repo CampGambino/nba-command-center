@@ -51,7 +51,7 @@ function run(args) {
   // What went wrong, for the site's health note: the step's own complaints (never more than a few lines).
   // 0.125: every line a step prints as a complaint (stderr), not only the ones worded a certain way: "odd lines not
   // run", "bench counts not made" and six more never matched the old word list, and a normal build prints none at all.
-  const notes = String(r.stderr || "").split("\n").map((l) => l.trim()).filter((l) => l && !/DeprecationWarning|ExperimentalWarning|--trace-(?:deprecation|warnings)|UNDICI-EHPA/.test(l)).slice(0, 8).map((l) => l.slice(0, 220));
+  const notes = String(r.stderr || "").split("\n").map((l) => l.trim()).filter((l) => l && !/DeprecationWarning|ExperimentalWarning|--trace-(?:deprecation|warnings)|UNDICI-EHPA/.test(l)).slice(0, 8).map((l) => cutLine(l, 220));   // 0.285.2: a cut line says so ("…"); cutLine is read below, before any step runs
   steps.push({ step: args[0].replace(/^(?:scripts|tools)\/|\.m?js$/g, ""), ok: r.status === 0, sec: Math.round((Date.now() - t0) / 1000), ...(timedOut ? { error: `stopped after ${LIMIT_MIN[args[0]] || 10} minutes` } : r.status !== 0 ? { error: `exit ${r.status}` } : {}), ...(notes.length ? { notes } : {}) });
   return r;
 }
@@ -84,6 +84,7 @@ function ownChecks(extra) {
 }
 const { notesRead, keepLostTeams } = await import("../src/site/notes-guard.js");
 const { selfCheck } = await import("../src/site/selfcheck.js");
+const { cutLine } = await import("../src/site/selfcheck.js");   // 0.285.2: for run(), which no step calls before this line
 const BUILD_START = Date.now();
 
 if (mode === "build") await build();
