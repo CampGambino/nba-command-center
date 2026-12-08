@@ -130,8 +130,16 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   - **35 to 39 points:** NBA Live's card is held while the bridge's `cc-feat-p40-<player id>-<game id>` is in
     `ALERT_STORIES` and has not ended, and put back at NBA Live's next pass once the bridge's card has ended or gone.
   - **40 to 46 points** (2026.12.07.5): NBA Live's 40-PT GAME card is held while that key is in `ALERT_STORIES`, ended or
-    not, so the bridge's "CAREER FEAT" stands alone during the game and after the final. If the key is deleted, NBA
-    Live's card comes back at its next alert pass.
+    not, so the bridge's "CAREER FEAT" stands alone during the game and after the final. If the key is deleted during
+    the game, NBA Live's card comes back at its next alert pass.
+  - **After the final, a trimmed key takes the 40-point game out of the panel** (NBA Live's session, 12/7, the 12/2
+    replay on v74 with the panel filled past its 120-card cap). The ended `cc-feat-p40-3945274-401910081` was trimmed
+    and left `ALERT_STORIES`. NBA Live's `pts40-401910081-3945274` did not come back, at the trim or in 12 more alert
+    cycles: NBA Live drops its held copy once the game is final, because its 40-point check no longer fires for a
+    finished game. The bridge did not send its card again either, and will not: an ended card NBA Live has trimmed
+    stays gone (v70, v71; sending it again is what made one card go out 5 times in 36 seconds before v71). So with
+    more than 120 cards on screen after a final, no card marks that 40-point game. Nothing is planned for it on
+    either side; the user has been told.
   - NBA Live takes its card out after the bridge's checks, before the browser paints. The match is by key only (not by
     `chase`, which a career chase carries too): a key of the shape `cc-feat-p<number>-<player id>-<game id>`, so a `p50`
     board, if the site ever has one, would hold the 50-PT WATCH with no change on NBA Live's side. The bridge's other
@@ -144,14 +152,18 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
     game that counts for no record (the Cup Championship). "ON THE VERGE" from the third quarter within 5 points of 40;
     "CAREER FEAT" from 40 points, at any time in the game.
   - **One key throughout.** The verge card and the feat card are the same key. The verge card carries `chase`; the feat
-    card does not.
+    card never does (`tests/bridge.js` holds both).
   - **The bridge deletes the key in one case only:** a verge card whose player is no longer within 5 of 40 and never
     got there (a scoring change). A 40-point game taken back is written on the same key ("no longer a 40-point game
     (39 pts)") and ended, not deleted; if he scores again the card is sent afresh.
   - **The wait.** Each of the two cards waits for a second read that agrees (v68). So on the read where he reaches 40
     the key still carries the verge words, and CAREER FEAT comes one read later. For that one read NBA Live's GAME card
     is held by the key and neither card says 40. Where no verge card was up (a 40-point first half), NBA Live's card
-    shows alone for a read or two until the bridge's arrives.
+    shows alone for a read or two until the bridge's arrives. Measured by NBA Live's session on the 12/2 replay
+    (Dončić, 45 points): its WATCH at update 44 (37 points), the bridge's ON THE VERGE at 45, 40 points at 47, CAREER
+    FEAT at 48, so update 47 had no card saying 40. Proposed 12/7 and not built until the user says yes: at 40 to 46
+    NBA Live holds its GAME card only when the card under the bridge's key has no `chase`, so its own card covers that
+    one read. That would rest on the line above: a verge card always carries `chase` and a feat card never does.
   - **What NBA Live depends on:** that key, with the player id as on NBA Live's box score; `ended: true` on the story
     once it ends; and, from 2026.12.07.5, that the key stays in `ALERT_STORIES` from 40 points through the final. The
     bridge will say before the key is renamed, a plain `p<number>` board is added or removed, or a feat card starts

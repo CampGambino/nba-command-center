@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.277.1 (2026-12-07): `docs/NBA-LIVE.md`: after the final, a trimmed 40-point key leaves no card for that game; the one read with no card saying 40, as NBA Live measured it
+
+- **What:** the page's 40-point card section now says what happens after the final: with more than 120 cards on screen NBA Live trims the bridge's ended `cc-feat-p40-…` card, NBA Live's own 40-PT GAME card does not come back (it drops its held copy at the final), and the bridge does not send its card again (an ended card NBA Live has trimmed stays gone, v70 and v71). "If the key is deleted, NBA Live's card comes back" now reads "during the game". The wait is given as NBA Live measured it on the 12/2 replay, with the fix its session proposed and what that fix would rest on. No bridge change; it stays v74
+- **Why:** NBA Live's session, pasted by the user 12/7: "The key is gone from ALERT_STORIES. NBA Live's 40-PT GAME card (pts40-401910081-3945274) does not come back: not at the trim, and not in 12 more alert cycles over 36 seconds… You didn't resend the card either. So after a trim nothing in the panel marks the 40-point game."
+- **Test:** 1,685 checks pass, 1 new: the page against the bridge's sending rule (a card that ended in NBA Live and is gone is not sent again; the wrapper marks a `cc-` card ended as it passes). Run once on the old page: it fails
+- **Unproven:** the trim was seen in NBA Live's replay, not here (the replay tool here is a stand-in with no 120-card cap). The proposed fix for the one read is NBA Live's to build and has not been built
+- **Gives up:** nothing changes in what is shown. Left as it is on purpose: a 40-point game's card can be trimmed after the final like any other ended card
+
 ## 0.277.0 (2026-12-07): the Play-In Tournament: every table of the NBA's 2026 Play-In guide counted from the games, checked against two NBA books, and carried through the 2026 Play-In (Records → Play-In)
 
 - **What:** a Play-In tab on the Records page: the 2026 results and what they changed, every year's standings, games, seeds and playoff runs, each team's appearances and won-lost record, records by seed and by kind of game, eight single-game lists, sixteen team highs and 26 career lists, all through the 2026 Play-In. Nothing is copied from the guide. `tools/postseason/build-playin.mjs` counts every table from ESPN's 37 play-in games (`src/records/playin.js` holds the counting rules), then lays the count through 2025 against the guide (`tools/postseason/parse-playin.py` reads its 23 pages by word position) and the count through 2026 against the NBA Guide 2026-27. `tools/postseason/pbp-lines.mjs` builds a box score by period from ESPN's play-by-play: ESPN lists the six games of 2021 without statistics, and no box score says what a player did in a half or a quarter. `pull-espn.mjs` takes `--plays`

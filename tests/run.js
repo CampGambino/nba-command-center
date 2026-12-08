@@ -3670,6 +3670,16 @@ await bridgeChecks(ok, root);
         && /ended or\s+not/.test(nl) && /2026\.12\.07\.5/.test(nl) && /The bridge deletes the key in one case only/.test(nl) && /would pass or tie a name on the board or add to a record he holds/.test(nl)
         && /the key stays in `ALERT_STORIES` from 40 points through the final/.test(nl) && /neither card says 40/.test(nl) && !/the user has not decided that one/.test(nl),
         "NBA-LIVE.md (0.276.1): NBA Live 2026.12.07.5 holds its 40-PT GAME card while the bridge's key is there, ended or not; the page says when the bridge's card exists, that the key is deleted in one case only (a verge card that never got there), and the one read where neither card says 40; the bridge's feat section deletes a card in that one place and takes a 40-point game back with retract", `${drops.length} dropCard calls`); }
+    // 0.277.1 (NBA Live's session, pasted by the user 12/7, on the 12/2 replay with the panel past its 120-card cap: "The key is
+    // gone from ALERT_STORIES. NBA Live's 40-PT GAME card … does not come back: not at the trim, and not in 12 more alert
+    // cycles … You didn't resend the card either. So after a trim nothing in the panel marks the 40-point game."). The page
+    // says so, and says why the bridge sends nothing: the rule that an ended card NBA Live has trimmed stays gone.
+    { const fireFn = bj.slice(bj.indexOf("    if (SEND_CHANGES && typeof ALERT_STORIES"), bj.indexOf("    state.sends++;"));
+      ok(fireFn.length > 200 && /if \(was && ex && ex\.ended\) was\.ended = true;/.test(fireFn) && /if \(sig && was && was\.sig === sig && \(ex \|\| was\.ended\)\) \{ if \(ex\) state\.keys\[key\] = 1; return; \}/.test(fireFn)
+        && /if \(card && card\.ended === true && String\(key\)\.indexOf\("cc-"\) === 0 && state\.sent\[key\]\) state\.sent\[key\]\.ended = true;/.test(bj)
+        && /After the final, a trimmed key takes the 40-point game out of the panel/.test(nl) && /did not come back, at the trim or in 12 more alert\s+cycles/.test(nl) && /If the key is deleted during\s+the game, NBA Live's card comes back/.test(nl)
+        && /the feat\s+card never does \(`tests\/bridge\.js` holds both\)/.test(nl) && /update 47 had no card saying 40/.test(nl) && /not built until the user says yes/.test(nl),
+        "NBA-LIVE.md (0.277.1): after the final, an ended 40-point key NBA Live has trimmed (a panel past 120 cards) is not sent again by the bridge and NBA Live's own card does not come back, so nothing marks that game; the page says so, gives the one read with no card saying 40 as NBA Live measured it, and the bridge still sends nothing for a card that ended and is gone"); }
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");
