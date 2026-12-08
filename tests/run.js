@@ -9707,6 +9707,154 @@ await bridgeChecks(ok, root);
       "Records page: a Game 7s tab reads ref/nba-game7.json and the page's copy of src/records/game7.js; the build copies both, and the published copies are the source files");
   }
 }
+// ---------------------------------------------------------------- 0.277.0: the Play-In Tournament (the NBA's 2026 Play-In guide + 2026)
+// The user, 12/7: "Proceed with play in guide", under "try to capture as many things correctly and be thorough as to not misread
+// or misapply data. it's very dense." Nothing on the tab is copied from the guide: every table is counted from ESPN's 37 play-in
+// games and the guide (through 2025) and the NBA Guide 2026-27 (through 2026) are laid against the count. The checks kept here:
+// the guide against itself, the count made again from the stored games against the guide, the stored lists against both books,
+// and the rules of the play-by-play box score on made-up plays.
+{
+  const M = await import("../src/records/playin.js"), PB = await import("../tools/postseason/pbp-lines.mjs"), TM = await import("../src/teams.js");
+  const GD = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-playin-guide-2026.json"), "utf8"));
+  const J = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-playin.json"), "utf8"));
+  const BOOK = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-record-book-2026-27.json"), "utf8")).filter((r) => r.book === "Play-In");
+  const NC = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-postseason-careers-2026-27.json"), "utf8")).careers.playIn;
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), tri = (n) => TM.teamFromText(n);
+  const who = (n) => { const f = String(n).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "").replace(/(jr|sr|ii|iii|iv)$/, ""); return { herbjones: "herbertjones", nicolasclaxton: "nicclaxton", cjmccullum: "cjmccollum" }[f] || f; };
+  // --- the guide against itself
+  {
+    const R = GD.records, sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0), games = GD.results.flatMap((b) => b.games);
+    ok(games.length === 31 && GD.results.length === 12 && GD.results.filter((b) => b.none).length === 1
+      && ["overall", "home", "road"].every((k) => sum(R[k].rows, "w") === R[k].total.w && sum(R[k].rows, "l") === R[k].total.l)
+      && R.overall.total.w === 31 && R.overall.total.l === 31 && R.home.total.w === R.road.total.l && R.home.total.l === R.road.total.w && R.home.total.w + R.home.total.l === 31
+      && sum(GD.trends.bySeed, "w") === 31 && sum(GD.trends.bySeed, "l") === 31 && sum(GD.appearances, "n") === sum(GD.trends.advance, "appearances")
+      && sum(GD.trends.advance, "advanced") === GD.playoffResults.length && GD.playoffResults.length === 21 && GD.seedOutcomes.length === 6,
+      "Play-In guide against itself: 31 games on p. 4; each won-lost table adds up to its Totals row, wins equal losses overall, home and road mirror each other; the records by seed hold 31 wins and 31 losses; appearances by team equal appearances by seed; the seeds that advanced are the 21 teams of the playoff-results table",
+      JSON.stringify({ games: games.length, totals: [R.overall.total, R.home.total, R.road.total], app: [sum(GD.appearances, "n"), sum(GD.trends.advance, "appearances")], adv: sum(GD.trends.advance, "advanced"), po: GD.playoffResults.length }));
+    ok(GD.teamHighs.length === 16 && Object.keys(GD.playerHighs).length === 8 && Object.keys(GD.careers).length === 26 && GD.book.length === 128 && GD.book.filter((r) => r.side === "player").length === 50
+      && GD.book.every((r) => r.entries.length && r.section) && GD.book.reduce((a, r) => a + r.entries.length, 0) === 555
+      && eq(GD.teamHighs.find((t) => t.stat === "ftPct").holders.map((h) => [h.team, h.date, h.ot]), [["Minnesota", "2023-04-11", 1], ["Sacramento", "2024-04-16", 0]])
+      && GD.careers["MOST STEALS"].rows.at(-1).tied === 3 && GD.careers["HIGHEST BLOCKED SHOTS AVERAGE"].rows[2].avgPrinted === "2.14",
+      "Play-In guide, what was read: 16 team-high tiles (two holders side by side are two holders), 8 single-game lists, 26 career tables (a \"3 tied\" row is a count), 128 records with 555 entries, every one under a heading",
+      JSON.stringify({ tiles: GD.teamHighs.length, careers: Object.keys(GD.careers).length, book: GD.book.length, entries: GD.book.reduce((a, r) => a + r.entries.length, 0) }));
+  }
+  // --- counted again here from the stored games, against the guide (through 2025)
+  {
+    const g25 = J.games.filter((g) => g.year <= 2025), T = M.playinTables(g25), bad = [];
+    for (const b of GD.results) for (const pg of b.games) {
+      const g = g25.find((x) => x.year === b.year && x.conf === b.conf && x.kind === pg.kind), hw = g && g.homePts > g.awayPts, W = hw ? "home" : "away", L = hw ? "away" : "home";
+      if (!g || g[W] !== tri(pg.winner) || g[L] !== tri(pg.loser) || g[`${W}Pts`] !== pg.winPts || g[`${L}Pts`] !== pg.losePts || g[`${W}Seed`] !== pg.winSeed || g[`${L}Seed`] !== pg.loseSeed || hw !== pg.winnerHome || g.ot !== pg.ot || g.neutral !== pg.neutral) bad.push(`${b.year} ${b.conf} ${pg.kind}`);
+    }
+    ok(g25.length === 31 && !bad.length, "Play-In results: ESPN's 31 games through 2025 are the guide's 31 (p. 4), game by game: winner, loser, both scores, both seeds, who was at home, overtime, and the 2020 game at Walt Disney World. The seeds are worked out, not read: the home team is the higher seed, and the 8-seed game is the loser of 7 against 8 at home to the winner of 9 against 10", bad.join("; "));
+    const A = Object.fromEntries(T.appearances.map((r) => [r.team, r.n])), P = Object.fromEntries(GD.appearances.map((r) => [tri(r.team), r.n]));
+    const wl = (k) => eq(Object.fromEntries(T[k].map((r) => [r.team, [r.w, r.l]]).sort()), Object.fromEntries(GD.records[k].rows.map((r) => [tri(r.team), [r.w, r.l]]).sort()));
+    const kind = (s) => (/^7 vs/.test(s) ? "7-8" : /^9 vs/.test(s) ? "9-10" : /^8-Seed/.test(s) ? "8-seed" : /^2020/.test(s) ? "2020" : "all");
+    ok(eq(Object.entries(A).sort(), Object.entries(P).sort()) && wl("overall") && wl("home") && wl("road")
+      && eq(T.bySeed, GD.trends.bySeed.map(({ seed, w, l }) => ({ seed, w, l }))) && eq(T.advance, GD.trends.advance.map(({ seed, appearances, advanced }) => ({ seed, appearances, advanced })))
+      && eq(T.elimination, GD.trends.elimination) && eq(T.seedOutcomes, GD.seedOutcomes)
+      && ["homeByType", "higherByType"].every((k) => GD.trends[k].every((r) => { const m = T.byType.find((x) => x.kind === kind(r.type)); return m && m.w === r.w && m.l === r.l && M.pct3(r.w, r.l) === r.pct; }))
+      && GD.records.overall.rows.every((r) => M.pct3(r.w, r.l) === r.pct) && GD.trends.bySeed.every((r) => M.pct3(r.w, r.l) === r.pct),
+      "Play-In tables counted from the games (src/records/playin.js) are the guide's, row for row: appearances by team (p. 7), won-lost overall, at home and on the road (p. 8), records, advancement and elimination games by seed, home and higher-seed records by kind of game (p. 9), seed outcomes by year (p. 6); and every printed percentage is its won-lost",
+      JSON.stringify({ bySeed: T.bySeed, advance: T.advance, elim: T.elimination, byType: T.byType }));
+    // standings and playoff runs (p. 5, p. 6) are from this repo's results history, which is ESPN's
+    const st = GD.standings.filter((b) => !b.none).every((b) => { const m = J.years.find((y) => y.year === b.year && y.conf === b.conf); return m && eq(m.final, b.final.map((r) => ({ seed: r.seed, team: tri(r.team), w: r.w, l: r.l }))) && eq(m.spots, b.playoff.map((r) => ({ seed: r.seed, team: tri(r.team) }))); });
+    const po = GD.playoffResults.every((r) => { const m = J.playoffs.find((x) => x.year === r.year && x.team === tri(r.team)); return m && m.seed === r.seed && m.result === r.result && !m.wonLast; });
+    ok(st && po && J.playoffs.filter((p) => p.year <= 2025).length === 21 && J.playoffs.filter((p) => p.year === 2026).map((p) => `${p.team} ${p.seed} ${p.result} ${p.last}`).join("; ") === "POR 7 West First Round SAS; PHX 8 West First Round OKC; PHI 7 East Semifinals NYK; ORL 8 East First Round DET",
+      "Play-In standings and playoff runs: the 44 won-lost records of p. 5 are the results history's (ESPN's), the playoff seeds follow from the games, and the round each of the 21 play-in teams went out in (p. 6) is the number of series it played; 2026 is added the same way", JSON.stringify(J.playoffs.filter((p) => p.year === 2026)));
+  }
+  // --- the stored lists against the guide (through 2025) and the NBA Guide 2026-27 (through 2026)
+  {
+    const bad = [], col = { "3pm": "fg3m", "3pa": "fg3a" };
+    for (const [k, rows] of Object.entries(GD.playerHighs)) {
+      const mine = J.playerHighs[k].filter((r) => !r.new);
+      if (mine.length !== rows.length) bad.push(`${k}: ${rows.length} printed, ${mine.length} counted`);
+      for (const r of rows) { const m = mine.find((x) => who(x.name) === who(r.name) && x.date === r.date); if (!m || Object.entries(r).some(([c, v]) => (col[c] || c) in m && typeof v === "number" && c !== "ot" && m[col[c] || c] !== v) || m.ot !== r.ot || m.team !== tri(r.team)) bad.push(`${k}: ${r.name} ${r.date}`); }
+    }
+    ok(!bad.length && J.playerHighs.pts.filter((r) => r.new).length === 6 && J.playerHighs.pts[0].name === "Jayson Tatum" && J.playerHighs.pts[0].fromPlays && J.playerHighs.pts.find((r) => r.new).name === "Deni Avdija",
+      "Play-In single-game highs: through 2025 the eight lists counted from ESPN are the guide's (pp. 11-13) row for row, every column (Tatum's 50 and the rest of 2021 are built from the plays, ESPN having no box score); 2026 adds six games of 31 or more points, Deni Avdija's 41 the most", bad.join("; "));
+    const TITLE = Object.fromEntries(J.careers.map((c) => [c.title, c])), LABEL = { "HIGHEST SCORING AVERAGE": "Scoring average", "HIGHEST FIELD GOAL PERCENTAGE": "Field goal percentage", "HIGHEST 3-POINT FIELD GOAL PERCENTAGE": "3-point percentage", "HIGHEST FREE THROW PERCENTAGE": "Free throw percentage", "HIGHEST REBOUNDING AVERAGE": "Rebounding average", "HIGHEST ASSISTS AVERAGE": "Assists average", "HIGHEST BLOCKED SHOTS AVERAGE": "Blocks average", "HIGHEST STEALS AVERAGE": "Steals average", "MOST GAMES PLAYED": "Games", "MOST MINUTES PLAYED": "Minutes", "MOST POINTS": "Points", "MOST FIELD GOAL ATTEMPTS": "Field goal attempts", "MOST FIELD GOALS MADE": "Field goals made", "MOST ASSISTS": "Assists", "MOST 3-PT. FIELD GOAL ATTEMPTS": "3-point attempts", "MOST 3-PT. FIELD GOALS MADE": "3-pointers made", "MOST FREE THROW ATTEMPTS": "Free throw attempts", "MOST FREE THROWS MADE": "Free throws made", "MOST REBOUNDS": "Rebounds", "MOST OFFENSIVE REBOUNDS": "Offensive rebounds", "MOST DEFENSIVE REBOUNDS": "Defensive rebounds", "MOST STEALS": "Steals", "MOST BLOCKED SHOTS": "Blocks", "MOST PERSONAL FOULS": "Personal fouls", "MOST TURNOVERS": "Turnovers", "MOST DISQUALIFICATIONS": "Disqualifications" };
+    const off = [];
+    for (const [title, tab] of Object.entries(GD.careers)) {
+      const c = TITLE[LABEL[title]]; if (!c) { off.push(`${title}: no list`); continue; }
+      for (const r of tab.rows.filter((x) => x.name)) {
+        const m = c.at2025.find((x) => who(x.name) === who(r.name)), printed = r.avgPrinted ?? r.pctPrinted ?? String(r.value);
+        if (!m || String(m.value) !== printed) off.push(`${title}: ${r.name} printed ${printed}, counted ${m ? m.value : "nothing"}`);
+      }
+    }
+    ok(eq(off, ["HIGHEST ASSISTS AVERAGE: Dejounte Murray printed 7.3, counted 7.0", "MOST ASSISTS: Dejounte Murray printed 29, counted 28"]),
+      "Play-In career leaders through 2025: every named row of the guide's 26 tables (pp. 14-16) has the counted value, minutes included (the seconds on the floor added up, then rounded), but for Dejounte Murray's assists, where both NBA books print 29 and ESPN's box scores add to 28 (kept as not settled)", off.join("; "));
+    const off26 = [];
+    for (const [k, rows] of Object.entries(NC)) { const c = J.careers.find((x) => x.key === k); if (!c) { off26.push(`${k}: no list`); continue; } for (const r of rows.filter((x) => !/ tied$/i.test(x.name))) { const m = c.rows.find((x) => who(x.name) === who(r.name)); if (!m || Number(m.value) !== r.value) off26.push(`${k}: ${r.name} printed ${r.value}, counted ${m ? m.value : "nothing"}`); } }
+    ok(Object.keys(NC).length === 18 && eq(off26, ["ast: Dejounte Murray printed 29, counted 28"]) && J.careers.find((c) => c.key === "pts").rows[0].name === "Stephen Curry" && J.careers.find((c) => c.key === "pts").rows[0].value === 187,
+      "Play-In career leaders through 2026: every named row of the NBA Guide 2026-27's 18 Play-In lists, printed after the 2026 Play-In, has the counted value (Curry 187 points, Herro 264 minutes), but for the same one assist of Murray's", off26.join("; "));
+    const t25 = Object.fromEntries(J.teamHighs.map((t) => [t.stat, t.was ?? t.value])), tg = Object.fromEntries(GD.teamHighs.map((t) => [t.stat, t.value]));
+    ok(eq(Object.keys(tg).filter((k) => tg[k] !== t25[k]), ["fg3a"]) && t25.fg3a === "47" && tg.fg3a === "45" && GD.book.find((r) => r.title === "Most three-point field goal attempts, one team, game").entries[0].value === "47",
+      "Play-In team highs through 2025: fifteen of the guide's sixteen tiles (p. 10) are the counted value; the three-point attempts tile prints 45 where the guide's own record book (p. 21) and ESPN have Atlanta's 47, and the tab shows 47", JSON.stringify({ t25, tg }));
+  }
+  // --- the two record books against the count (the halves and quarters need the plays, which stay off the repo: the result is kept)
+  {
+    const K = J.checks, G = K.guide, N = K.nbaGuide;
+    ok(G.book.records === 128 && G.book.same === 124 && G.differences.length === 13 && G.differences.every((d) => d.verdict === "slip" || /Dejounte Murray/.test(d.text)) && G.differences.filter((d) => d.verdict === "open").length === 3
+      && N.book.records === 128 && N.book.same === 128 && N.book.entries === 599 && N.differences.length === 1 && /Dejounte Murray/.test(N.differences[0].text) && G.differences.every((d) => d.verdict === "open" || d.why),
+      "Play-In record books against the count: 124 of the guide's 128 records come out the same and the other four are slips of its print, each with what shows it; all 128 of the NBA Guide 2026-27's Play-In records (599 entries, 2026 included) come out the same. The only thing not settled in either book is Murray's assist",
+      JSON.stringify({ guide: G.book, nba: N.book, open: [...G.differences, ...N.differences].filter((d) => d.verdict === "open").map((d) => d.text) }));
+    const P = K.plays, n = Object.values(P.differ).reduce((a, b) => a + b, 0);
+    ok(P.boxed === 31 && P.built === 6 && P.lines === 628 && n === 13 && ["pts", "fgm", "fga", "fg3m", "ftm", "fta", "oreb", "stl", "blk", "tov"].every((k) => P.differ[k] === 0),
+      "Play-by-play box scores (tools/postseason/pbp-lines.mjs) against ESPN's own box scores, the 31 play-in games that have one: 628 player lines, 13 numbers of 9,420 differ (five three-point attempts in 2022 with no word or distance to go by, and two each of assists, defensive rebounds and fouls); points, makes, free throws, steals, blocks and turnovers never differ", JSON.stringify(P.differ));
+    const rec = (t) => BOOK.find((r) => r.side === "player" && r.title === t).entries;
+    ok(rec("Most free throw attempts, one quarter").map((e) => e.value).join(",") === "9,8,8,8,7" && /Gilgeous-Alexander/.test(rec("Most free throw attempts, one quarter")[1].holder)
+      && rec("Most three-point field goals made, one quarter").length === 9 && rec("Most three-point field goals made, one quarter").every((e) => +e.value <= 4)
+      && rec("Most turnovers, game").at(-1).holder === "By many" && rec("Most turnovers, game").at(-1).value === "6" && BOOK.reduce((a, r) => a + r.entries.length, 0) === 599,
+      "NBA Guide record book, Play-In (p. 227): the four lines at the top of the right-hand column (8, 8, 8, 7 by many) belong to \"Most free throw attempts, one quarter\" at the foot of the left-hand column, not to the three-pointers record the reading-order text put them under; and \"Most turnovers, game\" ends with its \"6—By many\"",
+      JSON.stringify({ fta: rec("Most free throw attempts, one quarter").map((e) => e.value), three: rec("Most three-point field goals made, one quarter").map((e) => e.value) }));
+  }
+  // --- the rules, on made-up games and plays
+  {
+    const g = (year, conf, kind, away, home, awayPts, homePts, awaySeed, homeSeed) => ({ year, conf, kind, away, home, awayPts, homePts, awaySeed, homeSeed });
+    const T = M.playinTables([g(2031, "East", "7-8", "BBB", "AAA", 100, 90, 8, 7), g(2031, "East", "9-10", "DDD", "CCC", 80, 95, 10, 9), g(2031, "East", "8-seed", "CCC", "AAA", 99, 101, 9, 7), g(2032, "East", "7-8", "CCC", "AAA", 90, 91, 8, 7)]);
+    ok(eq(T.appearances.map((r) => [r.team, r.n]), [["AAA", 2], ["CCC", 2], ["BBB", 1], ["DDD", 1]]) && eq(T.bySeed, [{ seed: 7, w: 2, l: 1 }, { seed: 8, w: 1, l: 1 }, { seed: 9, w: 1, l: 1 }, { seed: 10, w: 0, l: 1 }])
+      && eq(T.elimination, [{ seed: 7, w: 1, l: 0 }, { seed: 8, w: 0, l: 0 }, { seed: 9, w: 1, l: 1 }, { seed: 10, w: 0, l: 1 }]) && eq(T.advance, [{ seed: 7, appearances: 2, advanced: 2 }, { seed: 8, appearances: 2, advanced: 1 }, { seed: 9, appearances: 1, advanced: 0 }, { seed: 10, appearances: 1, advanced: 0 }])
+      && eq(T.seedOutcomes, [{ year: 2032, west7: null, west8: null, east7: 7, east8: null }, { year: 2031, west7: null, west8: null, east7: 8, east8: 7 }]) && eq(T.totals.home, { w: 3, l: 1 }) && M.pct3(2, 1) === ".667" && M.pct3(3, 0) === "1.000",
+      "Play-In counting rules (src/records/playin.js), on made-up games: an appearance is a tournament, not a game; a 7 seed that loses and then wins the 8-seed game is 1-1 and advanced as a 7 seed taking the 8th spot; the 7-8 game is no elimination game; a rate prints as .667 and 1.000",
+      JSON.stringify(T));
+    const P = (per, clock, type, text, o = {}) => ({ per, clock, type, text, score: false, value: 0, shot: false, tried: 0, team: null, who: [], ...o });
+    const names = { 1: "Ann A", 2: "Bea B", 3: "Cy C", 4: "Di D", 5: "Ed E", 6: "Flo F", 11: "Gus G", 12: "Hal H", 13: "Ida I", 14: "Jo J", 15: "Kit K" };
+    const roster = (ids) => ({ statistics: [{ athletes: ids.map((id) => ({ athlete: { id: String(id), displayName: names[id] } })) }] });
+    const game = { header: { competitions: [{ competitors: [{ homeAway: "home", team: { id: "100" } }, { homeAway: "away", team: { id: "200" } }] }] },
+      boxscore: { players: [{ team: { id: "100" }, ...roster([1, 2, 3, 4, 5, 6]) }, { team: { id: "200" }, ...roster([11, 12, 13, 14, 15]) }] },
+      plays: [
+        P(1, "12:00", "Jumpball", "tip", { who: ["1", "11"] }),
+        P(1, "11:00", "Jump Shot", "Ann A makes 25-foot three point jumper (Bea B assists)", { score: true, value: 3, shot: true, tried: 3, team: "100", who: ["1", "2"] }),
+        P(1, "10:00", "Layup Shot", "Cy C blocks Gus G 's 3-foot layup", { shot: true, tried: 2, team: "200", who: ["11", "3"] }),
+        P(1, "9:58", "Defensive Rebound", "Di D defensive rebound", { team: "100", who: ["4"] }),
+        P(1, "9:00", "Bad Pass Turnover", "Ed E bad pass (Hal H steals)", { team: "100", who: ["5", "12"] }),
+        P(1, "8:00", "Shot Clock Turnover", "shot clock turnover", { team: "200" }),
+        P(1, "6:00", "Substitution", "Flo F enters the game for Ann A", { team: "100", who: ["6", "1"] }),
+        P(1, "5:00", "Shooting Foul", "Ida I shooting foul", { team: "200", who: ["13"] }),
+        P(1, "5:00", "Free Throw - 1 of 2", "Flo F makes free throw 1 of 2", { score: true, value: 1, shot: true, tried: 1, team: "100", who: ["6"] }),
+        P(1, "5:00", "Free Throw - 2 of 2", "Flo F misses free throw 2 of 2", { shot: true, tried: 1, team: "100", who: ["6"] }),
+        P(1, "0:01", "Heave Jump Shot", "Jo J misses heave jump shot", { shot: true, tried: 3, team: "200", who: ["14"] }),
+        P(2, "12:00", "Jump Shot", "Kit K misses 26-foot step back jumpshot", { shot: true, team: "200", who: ["15"] }),
+        P(2, "11:30", "Offensive Rebound", "Kit K offensive rebound", { team: "200", who: ["15"] }),
+        P(2, "11:00", "Jump Shot", "Bea B makes 12-foot jumper", { score: true, value: 2, shot: true, tried: 2, team: "100", who: ["2"] }),
+      ] };
+    const L = PB.periodLines(game), a = (id) => L.players[id].game, q = (id, n) => L.players[id].per[n];
+    ok(a(1).pts === 3 && a(1).fg3m === 1 && a(1).fg3a === 1 && a(1).sec === 360 && a(2).ast === 1 && a(2).pts === 2 && q(2, 2).pts === 2 && a(3).blk === 1 && a(11).fga === 1 && a(11).fgm === 0 && a(4).dreb === 1 && a(4).reb === 1
+      && a(5).tov === 1 && a(12).stl === 1 && a(13).pf === 1 && a(6).ftm === 1 && a(6).fta === 2 && a(6).pts === 1 && a(6).sec === 359 && a(14).fga === 0 && L.heaves.away === 1
+      && a(15).fg3a === 1 && a(15).fga === 1 && a(15).oreb === 1 && L.teams.away.game.tov === 0 && L.teams.away.teamOnly[1].tov === 1 && L.teams.away.teamOnly[1].fga === 1 && L.teams.home.game.pts === 6 && L.teams.home.per[1].pts === 4
+      && PB.sumLines(L.players[2].per, [1, 2]).pts === 2 && eq(L.periods, [1, 2]),
+      "Play-by-play box score rules (pbp-lines.mjs), on made-up plays: a made three with a teammate named is his assist; a blocked miss is a try and a block; a steal goes with a turnover; a shot-clock turnover is the team's and no player's; a missed heave is no player's try; a miss from 26 feet with no word is a three; free throws, rebounds and fouls by type; the seconds stop when a man is taken off",
+      JSON.stringify({ a1: a(1), a6: a(6), a15: a(15), heaves: L.heaves, teamOnly: L.teams.away.teamOnly, home: L.teams.home.game }));
+  }
+  // --- the page
+  {
+    const html = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), build = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(/data-t="playin"/.test(html) && /<section data-tab="playin">/.test(html) && /fetch\("ref\/nba-playin\.json"\)/.test(html) && /"nba-playin\.json"\)/.test(build)
+      && fs.readFileSync(path.join(root, "docs", "ref", "nba-playin.json"), "utf8") === fs.readFileSync(path.join(root, "src", "data", "nba-playin.json"), "utf8")
+      && J.games.length === 37 && J.facts.length >= 10 && J.printSlips.length === 13 && !/"(min|pts|reb)":\s*\d+,\s*"per"/.test(JSON.stringify(J).slice(0, 2000)),
+      "Records page: a Play-In tab reads ref/nba-playin.json (summary tables: 37 results, the counted lists, the checks; no box scores); the build copies it, and the published copy is the source file");
+  }
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

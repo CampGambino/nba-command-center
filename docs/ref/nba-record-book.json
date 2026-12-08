@@ -19466,22 +19466,6 @@
 {
 "value": "3",
 "holder": "By many"
-},
-{
-"value": "8",
-"holder": "Shai Gilgeous-Alexander, Oklahoma City at Minnesota, April 14, 2023 (3rd)"
-},
-{
-"value": "8",
-"holder": "Paolo Banchero, Orlando vs. Atlanta, April 15, 2025 (1st)"
-},
-{
-"value": "8",
-"holder": "Jimmy Butler, Golden State vs. Memphis, April 15, 2025 (3rd)"
-},
-{
-"value": "7",
-"holder": "By many"
 }
 ]
 },
@@ -19974,6 +19958,22 @@
 {
 "value": "9",
 "holder": "Franz Wagner, Orlando vs. Charlotte, April 17, 2026 (3rd)"
+},
+{
+"value": "8",
+"holder": "Shai Gilgeous-Alexander, Oklahoma City at Minnesota, April 14, 2023 (3rd)"
+},
+{
+"value": "8",
+"holder": "Paolo Banchero, Orlando vs. Atlanta, April 15, 2025 (1st)"
+},
+{
+"value": "8",
+"holder": "Jimmy Butler, Golden State vs. Memphis, April 15, 2025 (3rd)"
+},
+{
+"value": "7",
+"holder": "By many"
 }
 ]
 },
@@ -20268,6 +20268,10 @@
 {
 "value": "7",
 "holder": "Coby White, Chicago vs. Miami, April 16, 2025"
+},
+{
+"value": "6",
+"holder": "By many"
 }
 ]
 },

@@ -10,6 +10,10 @@
  * score and the venue) and never asked for again. Writes <out dir>/games.json: one row a game with both teams,
  * the score by period, ESPN's notes (round and game number), and every player's line.
  *
+ * --plays (0.277.0) also keeps each game's play-by-play, reduced to what a box score by period needs
+ * (raw/gameplays-<id>.json; tools/postseason/pbp-lines.mjs reads it). ESPN has no box score for some games
+ * (the six play-in games of 2021, 5/4/2013 Bulls @ Nets): their lines can only come from the plays.
+ *
  * The raw files are not for the repo (only summary tables are); the tools that read them say what they keep.
  */
 import fs from "node:fs";
@@ -51,7 +55,10 @@ async function get(file, url, shrink = (j) => j) {
     }
   }
 }
-const keepGame = (j) => ({ header: j.header, boxscore: j.boxscore, gameInfo: j.gameInfo ? { venue: j.gameInfo.venue, attendance: j.gameInfo.attendance } : null });
+const PLAYS = args.includes("--plays");
+const keepPlay = (p) => ({ per: p.period?.number ?? 0, clock: p.clock?.displayValue ?? null, type: p.type?.text || "", text: p.text || "", score: p.scoringPlay === true, value: Number(p.scoreValue) || 0, shot: p.shootingPlay === true,
+  tried: Number(p.pointsAttempted) || 0, team: p.team?.id != null ? String(p.team.id) : null, who: (p.participants || []).map((x) => String(x?.athlete?.id ?? "")).filter(Boolean), home: p.homeScore, away: p.awayScore });
+const keepGame = (j) => ({ header: j.header, boxscore: j.boxscore, gameInfo: j.gameInfo ? { venue: j.gameInfo.venue, attendance: j.gameInfo.attendance } : null, ...(PLAYS ? { plays: (j.plays || []).map(keepPlay) } : {}) });
 const keepDay = (j) => ({ events: (j.events || []).map((e) => ({ id: e.id, date: e.date, name: e.name, season: e.season, competitions: e.competitions })) });
 
 const games = [];
@@ -65,7 +72,8 @@ for (const d of days) {
     const c = e.competitions?.[0];
     if (c?.status?.type?.completed !== true) { problems.push(`${e.id} ${d}: not final (${c?.status?.type?.name})`); continue; }
     let g;
-    try { g = await get(`game-${e.id}.json`, `${BASE}/summary?event=${e.id}`, keepGame); } catch (err) { problems.push(String(err.message)); continue; }
+    try { g = await get(`${PLAYS ? "gameplays" : "game"}-${e.id}.json`, `${BASE}/summary?event=${e.id}`, keepGame); } catch (err) { problems.push(String(err.message)); continue; }
+    if (PLAYS && !(g.plays || []).length) problems.push(`${e.id} ${d}: no plays`);
     const side = (h) => {
       const k = (c.competitors || []).find((x) => x.homeAway === h) || {};
       return { id: String(k.team?.id ?? ""), name: k.team?.displayName || null, abbr: k.team?.abbreviation || null, score: Number(k.score), q: (k.linescores || []).map((l) => Number(l.value)), winner: k.winner === true, seed: k.curatedRank?.current ?? null };

@@ -1,0 +1,8067 @@
+{
+ "source": "Counted from ESPN's play-in games by tools/postseason/build-playin.mjs; checked against the NBA's 2026 Play-In guide (through 2025) and the NBA Guide 2026-27 (through 2026)",
+ "through": "2026 Play-In",
+ "games": [
+  {
+   "date": "2020-08-15",
+   "year": 2020,
+   "conf": "West",
+   "kind": "2020",
+   "away": "MEM",
+   "home": "POR",
+   "awayPts": 122,
+   "homePts": 126,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": true,
+   "q": {
+    "away": [
+     19,
+     33,
+     42,
+     28
+    ],
+    "home": [
+     31,
+     27,
+     31,
+     37
+    ]
+   }
+  },
+  {
+   "date": "2021-05-18",
+   "year": 2021,
+   "conf": "East",
+   "kind": "9-10",
+   "away": "CHA",
+   "home": "IND",
+   "awayPts": 117,
+   "homePts": 144,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     24,
+     21,
+     33,
+     39
+    ],
+    "home": [
+     40,
+     29,
+     39,
+     36
+    ]
+   }
+  },
+  {
+   "date": "2021-05-18",
+   "year": 2021,
+   "conf": "East",
+   "kind": "7-8",
+   "away": "WAS",
+   "home": "BOS",
+   "awayPts": 100,
+   "homePts": 118,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     21,
+     33,
+     26,
+     20
+    ],
+    "home": [
+     27,
+     25,
+     38,
+     28
+    ]
+   }
+  },
+  {
+   "date": "2021-05-19",
+   "year": 2021,
+   "conf": "West",
+   "kind": "9-10",
+   "away": "SAS",
+   "home": "MEM",
+   "awayPts": 96,
+   "homePts": 100,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     19,
+     30,
+     16,
+     31
+    ],
+    "home": [
+     38,
+     18,
+     16,
+     28
+    ]
+   }
+  },
+  {
+   "date": "2021-05-19",
+   "year": 2021,
+   "conf": "West",
+   "kind": "7-8",
+   "away": "GSW",
+   "home": "LAL",
+   "awayPts": 100,
+   "homePts": 103,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     28,
+     27,
+     24,
+     21
+    ],
+    "home": [
+     22,
+     20,
+     35,
+     26
+    ]
+   }
+  },
+  {
+   "date": "2021-05-20",
+   "year": 2021,
+   "conf": "East",
+   "kind": "8-seed",
+   "away": "IND",
+   "home": "WAS",
+   "awayPts": 115,
+   "homePts": 142,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     29,
+     23,
+     31,
+     32
+    ],
+    "home": [
+     30,
+     36,
+     48,
+     28
+    ]
+   }
+  },
+  {
+   "date": "2021-05-21",
+   "year": 2021,
+   "conf": "West",
+   "kind": "8-seed",
+   "away": "MEM",
+   "home": "GSW",
+   "awayPts": 117,
+   "homePts": 112,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 1,
+   "neutral": false,
+   "q": {
+    "away": [
+     30,
+     32,
+     16,
+     21,
+     18
+    ],
+    "home": [
+     29,
+     20,
+     24,
+     26,
+     13
+    ]
+   }
+  },
+  {
+   "date": "2022-04-12",
+   "year": 2022,
+   "conf": "East",
+   "kind": "7-8",
+   "away": "CLE",
+   "home": "BKN",
+   "awayPts": 108,
+   "homePts": 115,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     20,
+     23,
+     30,
+     35
+    ],
+    "home": [
+     40,
+     17,
+     28,
+     30
+    ]
+   }
+  },
+  {
+   "date": "2022-04-12",
+   "year": 2022,
+   "conf": "West",
+   "kind": "7-8",
+   "away": "LAC",
+   "home": "MIN",
+   "awayPts": 104,
+   "homePts": 109,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     26,
+     25,
+     33,
+     20
+    ],
+    "home": [
+     20,
+     33,
+     25,
+     31
+    ]
+   }
+  },
+  {
+   "date": "2022-04-13",
+   "year": 2022,
+   "conf": "East",
+   "kind": "9-10",
+   "away": "CHA",
+   "home": "ATL",
+   "awayPts": 103,
+   "homePts": 132,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     23,
+     29,
+     24,
+     27
+    ],
+    "home": [
+     32,
+     28,
+     42,
+     30
+    ]
+   }
+  },
+  {
+   "date": "2022-04-13",
+   "year": 2022,
+   "conf": "West",
+   "kind": "9-10",
+   "away": "SAS",
+   "home": "NOP",
+   "awayPts": 103,
+   "homePts": 113,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     22,
+     28,
+     25,
+     28
+    ],
+    "home": [
+     26,
+     35,
+     31,
+     21
+    ]
+   }
+  },
+  {
+   "date": "2022-04-15",
+   "year": 2022,
+   "conf": "East",
+   "kind": "8-seed",
+   "away": "ATL",
+   "home": "CLE",
+   "awayPts": 107,
+   "homePts": 101,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     25,
+     26,
+     33,
+     23
+    ],
+    "home": [
+     36,
+     25,
+     23,
+     17
+    ]
+   }
+  },
+  {
+   "date": "2022-04-15",
+   "year": 2022,
+   "conf": "West",
+   "kind": "8-seed",
+   "away": "NOP",
+   "home": "LAC",
+   "awayPts": 105,
+   "homePts": 101,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     30,
+     26,
+     18,
+     31
+    ],
+    "home": [
+     22,
+     24,
+     38,
+     17
+    ]
+   }
+  },
+  {
+   "date": "2023-04-11",
+   "year": 2023,
+   "conf": "East",
+   "kind": "7-8",
+   "away": "ATL",
+   "home": "MIA",
+   "awayPts": 116,
+   "homePts": 105,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     36,
+     29,
+     26,
+     25
+    ],
+    "home": [
+     27,
+     23,
+     28,
+     27
+    ]
+   }
+  },
+  {
+   "date": "2023-04-11",
+   "year": 2023,
+   "conf": "West",
+   "kind": "7-8",
+   "away": "MIN",
+   "home": "LAL",
+   "awayPts": 102,
+   "homePts": 108,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 1,
+   "neutral": false,
+   "q": {
+    "away": [
+     28,
+     32,
+     26,
+     12,
+     4
+    ],
+    "home": [
+     22,
+     27,
+     30,
+     19,
+     10
+    ]
+   }
+  },
+  {
+   "date": "2023-04-12",
+   "year": 2023,
+   "conf": "East",
+   "kind": "9-10",
+   "away": "CHI",
+   "home": "TOR",
+   "awayPts": 109,
+   "homePts": 105,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     23,
+     24,
+     25,
+     37
+    ],
+    "home": [
+     28,
+     30,
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "date": "2023-04-12",
+   "year": 2023,
+   "conf": "West",
+   "kind": "9-10",
+   "away": "OKC",
+   "home": "NOP",
+   "awayPts": 123,
+   "homePts": 118,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     32,
+     25,
+     39,
+     27
+    ],
+    "home": [
+     29,
+     34,
+     24,
+     31
+    ]
+   }
+  },
+  {
+   "date": "2023-04-14",
+   "year": 2023,
+   "conf": "East",
+   "kind": "8-seed",
+   "away": "CHI",
+   "home": "MIA",
+   "awayPts": 91,
+   "homePts": 102,
+   "awaySeed": 10,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     21,
+     23,
+     24,
+     23
+    ],
+    "home": [
+     29,
+     20,
+     18,
+     35
+    ]
+   }
+  },
+  {
+   "date": "2023-04-14",
+   "year": 2023,
+   "conf": "West",
+   "kind": "8-seed",
+   "away": "OKC",
+   "home": "MIN",
+   "awayPts": 95,
+   "homePts": 120,
+   "awaySeed": 10,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     23,
+     24,
+     31,
+     17
+    ],
+    "home": [
+     24,
+     33,
+     38,
+     25
+    ]
+   }
+  },
+  {
+   "date": "2024-04-16",
+   "year": 2024,
+   "conf": "West",
+   "kind": "7-8",
+   "away": "LAL",
+   "home": "NOP",
+   "awayPts": 110,
+   "homePts": 106,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     26,
+     34,
+     23,
+     27
+    ],
+    "home": [
+     34,
+     16,
+     26,
+     30
+    ]
+   }
+  },
+  {
+   "date": "2024-04-16",
+   "year": 2024,
+   "conf": "West",
+   "kind": "9-10",
+   "away": "GSW",
+   "home": "SAC",
+   "awayPts": 94,
+   "homePts": 118,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     22,
+     28,
+     26,
+     18
+    ],
+    "home": [
+     31,
+     23,
+     37,
+     27
+    ]
+   }
+  },
+  {
+   "date": "2024-04-17",
+   "year": 2024,
+   "conf": "East",
+   "kind": "9-10",
+   "away": "ATL",
+   "home": "CHI",
+   "awayPts": 116,
+   "homePts": 131,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     22,
+     45,
+     25,
+     24
+    ],
+    "home": [
+     40,
+     33,
+     37,
+     21
+    ]
+   }
+  },
+  {
+   "date": "2024-04-17",
+   "year": 2024,
+   "conf": "East",
+   "kind": "7-8",
+   "away": "MIA",
+   "home": "PHI",
+   "awayPts": 104,
+   "homePts": 105,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     23,
+     28,
+     23,
+     30
+    ],
+    "home": [
+     22,
+     17,
+     30,
+     36
+    ]
+   }
+  },
+  {
+   "date": "2024-04-19",
+   "year": 2024,
+   "conf": "East",
+   "kind": "8-seed",
+   "away": "CHI",
+   "home": "MIA",
+   "awayPts": 91,
+   "homePts": 112,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     17,
+     20,
+     23,
+     31
+    ],
+    "home": [
+     34,
+     13,
+     35,
+     30
+    ]
+   }
+  },
+  {
+   "date": "2024-04-19",
+   "year": 2024,
+   "conf": "West",
+   "kind": "8-seed",
+   "away": "SAC",
+   "home": "NOP",
+   "awayPts": 98,
+   "homePts": 105,
+   "awaySeed": 9,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     24,
+     21,
+     29,
+     24
+    ],
+    "home": [
+     22,
+     32,
+     29,
+     22
+    ]
+   }
+  },
+  {
+   "date": "2025-04-15",
+   "year": 2025,
+   "conf": "East",
+   "kind": "7-8",
+   "away": "ATL",
+   "home": "ORL",
+   "awayPts": 95,
+   "homePts": 120,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     17,
+     30,
+     26,
+     22
+    ],
+    "home": [
+     32,
+     29,
+     18,
+     41
+    ]
+   }
+  },
+  {
+   "date": "2025-04-15",
+   "year": 2025,
+   "conf": "West",
+   "kind": "7-8",
+   "away": "MEM",
+   "home": "GSW",
+   "awayPts": 116,
+   "homePts": 121,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     25,
+     30,
+     36,
+     25
+    ],
+    "home": [
+     31,
+     36,
+     27,
+     27
+    ]
+   }
+  },
+  {
+   "date": "2025-04-16",
+   "year": 2025,
+   "conf": "East",
+   "kind": "9-10",
+   "away": "MIA",
+   "home": "CHI",
+   "awayPts": 109,
+   "homePts": 90,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     39,
+     32,
+     17,
+     21
+    ],
+    "home": [
+     28,
+     19,
+     27,
+     16
+    ]
+   }
+  },
+  {
+   "date": "2025-04-16",
+   "year": 2025,
+   "conf": "West",
+   "kind": "9-10",
+   "away": "DAL",
+   "home": "SAC",
+   "awayPts": 120,
+   "homePts": 106,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     27,
+     44,
+     28,
+     21
+    ],
+    "home": [
+     29,
+     19,
+     33,
+     25
+    ]
+   }
+  },
+  {
+   "date": "2025-04-18",
+   "year": 2025,
+   "conf": "East",
+   "kind": "8-seed",
+   "away": "MIA",
+   "home": "ATL",
+   "awayPts": 123,
+   "homePts": 114,
+   "awaySeed": 10,
+   "homeSeed": 8,
+   "ot": 1,
+   "neutral": false,
+   "q": {
+    "away": [
+     33,
+     29,
+     24,
+     20,
+     17
+    ],
+    "home": [
+     24,
+     29,
+     24,
+     29,
+     8
+    ]
+   }
+  },
+  {
+   "date": "2025-04-18",
+   "year": 2025,
+   "conf": "West",
+   "kind": "8-seed",
+   "away": "DAL",
+   "home": "MEM",
+   "awayPts": 106,
+   "homePts": 120,
+   "awaySeed": 10,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     24,
+     25,
+     29,
+     28
+    ],
+    "home": [
+     39,
+     27,
+     30,
+     24
+    ]
+   }
+  },
+  {
+   "date": "2026-04-14",
+   "year": 2026,
+   "conf": "West",
+   "kind": "7-8",
+   "away": "POR",
+   "home": "PHX",
+   "awayPts": 114,
+   "homePts": 110,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     31,
+     34,
+     18,
+     31
+    ],
+    "home": [
+     33,
+     29,
+     20,
+     28
+    ]
+   }
+  },
+  {
+   "date": "2026-04-14",
+   "year": 2026,
+   "conf": "East",
+   "kind": "9-10",
+   "away": "MIA",
+   "home": "CHA",
+   "awayPts": 126,
+   "homePts": 127,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 1,
+   "neutral": false,
+   "q": {
+    "away": [
+     24,
+     30,
+     29,
+     31,
+     12
+    ],
+    "home": [
+     26,
+     26,
+     37,
+     25,
+     13
+    ]
+   }
+  },
+  {
+   "date": "2026-04-15",
+   "year": 2026,
+   "conf": "West",
+   "kind": "9-10",
+   "away": "GSW",
+   "home": "LAC",
+   "awayPts": 126,
+   "homePts": 121,
+   "awaySeed": 10,
+   "homeSeed": 9,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     22,
+     31,
+     30,
+     43
+    ],
+    "home": [
+     31,
+     30,
+     28,
+     32
+    ]
+   }
+  },
+  {
+   "date": "2026-04-15",
+   "year": 2026,
+   "conf": "East",
+   "kind": "7-8",
+   "away": "ORL",
+   "home": "PHI",
+   "awayPts": 97,
+   "homePts": 109,
+   "awaySeed": 8,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     24,
+     31,
+     19,
+     23
+    ],
+    "home": [
+     28,
+     31,
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "date": "2026-04-17",
+   "year": 2026,
+   "conf": "East",
+   "kind": "8-seed",
+   "away": "CHA",
+   "home": "ORL",
+   "awayPts": 90,
+   "homePts": 121,
+   "awaySeed": 9,
+   "homeSeed": 8,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     16,
+     21,
+     34,
+     19
+    ],
+    "home": [
+     38,
+     30,
+     34,
+     19
+    ]
+   }
+  },
+  {
+   "date": "2026-04-17",
+   "year": 2026,
+   "conf": "West",
+   "kind": "8-seed",
+   "away": "GSW",
+   "home": "PHX",
+   "awayPts": 96,
+   "homePts": 111,
+   "awaySeed": 10,
+   "homeSeed": 7,
+   "ot": 0,
+   "neutral": false,
+   "q": {
+    "away": [
+     15,
+     30,
+     24,
+     27
+    ],
+    "home": [
+     33,
+     17,
+     28,
+     33
+    ]
+   }
+  }
+ ],
+ "years": [
+  {
+   "year": 2026,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "PHX",
+     "w": 45,
+     "l": 37
+    },
+    {
+     "seed": 8,
+     "team": "POR",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 9,
+     "team": "LAC",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 10,
+     "team": "GSW",
+     "w": 37,
+     "l": 45
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "POR"
+    },
+    {
+     "seed": 8,
+     "team": "PHX"
+    }
+   ]
+  },
+  {
+   "year": 2026,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "PHI",
+     "w": 45,
+     "l": 37
+    },
+    {
+     "seed": 8,
+     "team": "ORL",
+     "w": 45,
+     "l": 37
+    },
+    {
+     "seed": 9,
+     "team": "CHA",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 10,
+     "team": "MIA",
+     "w": 43,
+     "l": 39
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "PHI"
+    },
+    {
+     "seed": 8,
+     "team": "ORL"
+    }
+   ]
+  },
+  {
+   "year": 2025,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "GSW",
+     "w": 48,
+     "l": 34
+    },
+    {
+     "seed": 8,
+     "team": "MEM",
+     "w": 48,
+     "l": 34
+    },
+    {
+     "seed": 9,
+     "team": "SAC",
+     "w": 40,
+     "l": 42
+    },
+    {
+     "seed": 10,
+     "team": "DAL",
+     "w": 39,
+     "l": 43
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "GSW"
+    },
+    {
+     "seed": 8,
+     "team": "MEM"
+    }
+   ]
+  },
+  {
+   "year": 2025,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "ORL",
+     "w": 41,
+     "l": 41
+    },
+    {
+     "seed": 8,
+     "team": "ATL",
+     "w": 40,
+     "l": 42
+    },
+    {
+     "seed": 9,
+     "team": "CHI",
+     "w": 39,
+     "l": 43
+    },
+    {
+     "seed": 10,
+     "team": "MIA",
+     "w": 37,
+     "l": 45
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "ORL"
+    },
+    {
+     "seed": 8,
+     "team": "MIA"
+    }
+   ]
+  },
+  {
+   "year": 2024,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "NOP",
+     "w": 49,
+     "l": 33
+    },
+    {
+     "seed": 8,
+     "team": "LAL",
+     "w": 47,
+     "l": 35
+    },
+    {
+     "seed": 9,
+     "team": "SAC",
+     "w": 46,
+     "l": 36
+    },
+    {
+     "seed": 10,
+     "team": "GSW",
+     "w": 46,
+     "l": 36
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "LAL"
+    },
+    {
+     "seed": 8,
+     "team": "NOP"
+    }
+   ]
+  },
+  {
+   "year": 2024,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "PHI",
+     "w": 47,
+     "l": 35
+    },
+    {
+     "seed": 8,
+     "team": "MIA",
+     "w": 46,
+     "l": 36
+    },
+    {
+     "seed": 9,
+     "team": "CHI",
+     "w": 39,
+     "l": 43
+    },
+    {
+     "seed": 10,
+     "team": "ATL",
+     "w": 36,
+     "l": 46
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "PHI"
+    },
+    {
+     "seed": 8,
+     "team": "MIA"
+    }
+   ]
+  },
+  {
+   "year": 2023,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "LAL",
+     "w": 43,
+     "l": 39
+    },
+    {
+     "seed": 8,
+     "team": "MIN",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 9,
+     "team": "NOP",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 10,
+     "team": "OKC",
+     "w": 40,
+     "l": 42
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "LAL"
+    },
+    {
+     "seed": 8,
+     "team": "MIN"
+    }
+   ]
+  },
+  {
+   "year": 2023,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "MIA",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 8,
+     "team": "ATL",
+     "w": 41,
+     "l": 41
+    },
+    {
+     "seed": 9,
+     "team": "TOR",
+     "w": 41,
+     "l": 41
+    },
+    {
+     "seed": 10,
+     "team": "CHI",
+     "w": 40,
+     "l": 42
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "ATL"
+    },
+    {
+     "seed": 8,
+     "team": "MIA"
+    }
+   ]
+  },
+  {
+   "year": 2022,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "MIN",
+     "w": 46,
+     "l": 36
+    },
+    {
+     "seed": 8,
+     "team": "LAC",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 9,
+     "team": "NOP",
+     "w": 36,
+     "l": 46
+    },
+    {
+     "seed": 10,
+     "team": "SAS",
+     "w": 34,
+     "l": 48
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "MIN"
+    },
+    {
+     "seed": 8,
+     "team": "NOP"
+    }
+   ]
+  },
+  {
+   "year": 2022,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "BKN",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 8,
+     "team": "CLE",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 9,
+     "team": "ATL",
+     "w": 43,
+     "l": 39
+    },
+    {
+     "seed": 10,
+     "team": "CHA",
+     "w": 43,
+     "l": 39
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "BKN"
+    },
+    {
+     "seed": 8,
+     "team": "ATL"
+    }
+   ]
+  },
+  {
+   "year": 2021,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "LAL",
+     "w": 42,
+     "l": 30
+    },
+    {
+     "seed": 8,
+     "team": "GSW",
+     "w": 39,
+     "l": 33
+    },
+    {
+     "seed": 9,
+     "team": "MEM",
+     "w": 38,
+     "l": 34
+    },
+    {
+     "seed": 10,
+     "team": "SAS",
+     "w": 33,
+     "l": 39
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "LAL"
+    },
+    {
+     "seed": 8,
+     "team": "MEM"
+    }
+   ]
+  },
+  {
+   "year": 2021,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "BOS",
+     "w": 36,
+     "l": 36
+    },
+    {
+     "seed": 8,
+     "team": "WAS",
+     "w": 34,
+     "l": 38
+    },
+    {
+     "seed": 9,
+     "team": "IND",
+     "w": 34,
+     "l": 38
+    },
+    {
+     "seed": 10,
+     "team": "CHA",
+     "w": 33,
+     "l": 39
+    }
+   ],
+   "spots": [
+    {
+     "seed": 7,
+     "team": "BOS"
+    },
+    {
+     "seed": 8,
+     "team": "WAS"
+    }
+   ]
+  },
+  {
+   "year": 2020,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 8,
+     "team": "POR",
+     "w": 35,
+     "l": 39
+    },
+    {
+     "seed": 9,
+     "team": "MEM",
+     "w": 34,
+     "l": 39
+    }
+   ],
+   "spots": [
+    {
+     "seed": 8,
+     "team": "POR"
+    }
+   ]
+  }
+ ],
+ "playoffs": [
+  {
+   "year": 2020,
+   "conf": "West",
+   "team": "POR",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "LAL",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2021,
+   "conf": "East",
+   "team": "BOS",
+   "seed": 7,
+   "result": "East First Round",
+   "last": "BKN",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2021,
+   "conf": "East",
+   "team": "WAS",
+   "seed": 8,
+   "result": "East First Round",
+   "last": "PHI",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2021,
+   "conf": "West",
+   "team": "LAL",
+   "seed": 7,
+   "result": "West First Round",
+   "last": "PHX",
+   "wonLast": false,
+   "lastSeries": "2-4"
+  },
+  {
+   "year": 2021,
+   "conf": "West",
+   "team": "MEM",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "UTA",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2022,
+   "conf": "East",
+   "team": "BKN",
+   "seed": 7,
+   "result": "East First Round",
+   "last": "BOS",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2022,
+   "conf": "East",
+   "team": "ATL",
+   "seed": 8,
+   "result": "East First Round",
+   "last": "MIA",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2022,
+   "conf": "West",
+   "team": "MIN",
+   "seed": 7,
+   "result": "West First Round",
+   "last": "MEM",
+   "wonLast": false,
+   "lastSeries": "2-4"
+  },
+  {
+   "year": 2022,
+   "conf": "West",
+   "team": "NOP",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "PHX",
+   "wonLast": false,
+   "lastSeries": "2-4"
+  },
+  {
+   "year": 2023,
+   "conf": "East",
+   "team": "ATL",
+   "seed": 7,
+   "result": "East First Round",
+   "last": "BOS",
+   "wonLast": false,
+   "lastSeries": "2-4"
+  },
+  {
+   "year": 2023,
+   "conf": "East",
+   "team": "MIA",
+   "seed": 8,
+   "result": "NBA Finals",
+   "last": "DEN",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2023,
+   "conf": "West",
+   "team": "LAL",
+   "seed": 7,
+   "result": "West Finals",
+   "last": "DEN",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2023,
+   "conf": "West",
+   "team": "MIN",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "DEN",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2024,
+   "conf": "West",
+   "team": "LAL",
+   "seed": 7,
+   "result": "West First Round",
+   "last": "DEN",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2024,
+   "conf": "West",
+   "team": "NOP",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "OKC",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2024,
+   "conf": "East",
+   "team": "PHI",
+   "seed": 7,
+   "result": "East First Round",
+   "last": "NYK",
+   "wonLast": false,
+   "lastSeries": "2-4"
+  },
+  {
+   "year": 2024,
+   "conf": "East",
+   "team": "MIA",
+   "seed": 8,
+   "result": "East First Round",
+   "last": "BOS",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2025,
+   "conf": "East",
+   "team": "ORL",
+   "seed": 7,
+   "result": "East First Round",
+   "last": "BOS",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2025,
+   "conf": "East",
+   "team": "MIA",
+   "seed": 8,
+   "result": "East First Round",
+   "last": "CLE",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2025,
+   "conf": "West",
+   "team": "GSW",
+   "seed": 7,
+   "result": "West Semifinals",
+   "last": "MIN",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2025,
+   "conf": "West",
+   "team": "MEM",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "OKC",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2026,
+   "conf": "West",
+   "team": "POR",
+   "seed": 7,
+   "result": "West First Round",
+   "last": "SAS",
+   "wonLast": false,
+   "lastSeries": "1-4"
+  },
+  {
+   "year": 2026,
+   "conf": "West",
+   "team": "PHX",
+   "seed": 8,
+   "result": "West First Round",
+   "last": "OKC",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2026,
+   "conf": "East",
+   "team": "PHI",
+   "seed": 7,
+   "result": "East Semifinals",
+   "last": "NYK",
+   "wonLast": false,
+   "lastSeries": "0-4"
+  },
+  {
+   "year": 2026,
+   "conf": "East",
+   "team": "ORL",
+   "seed": 8,
+   "result": "East First Round",
+   "last": "DET",
+   "wonLast": false,
+   "lastSeries": "3-4"
+  }
+ ],
+ "tables": {
+  "appearances": [
+   {
+    "team": "ATL",
+    "n": 4,
+    "years": [
+     2022,
+     2023,
+     2024,
+     2025
+    ]
+   },
+   {
+    "team": "GSW",
+    "n": 4,
+    "years": [
+     2021,
+     2024,
+     2025,
+     2026
+    ]
+   },
+   {
+    "team": "MIA",
+    "n": 4,
+    "years": [
+     2023,
+     2024,
+     2025,
+     2026
+    ]
+   },
+   {
+    "team": "CHA",
+    "n": 3,
+    "years": [
+     2021,
+     2022,
+     2026
+    ]
+   },
+   {
+    "team": "CHI",
+    "n": 3,
+    "years": [
+     2023,
+     2024,
+     2025
+    ]
+   },
+   {
+    "team": "LAL",
+    "n": 3,
+    "years": [
+     2021,
+     2023,
+     2024
+    ]
+   },
+   {
+    "team": "MEM",
+    "n": 3,
+    "years": [
+     2020,
+     2021,
+     2025
+    ]
+   },
+   {
+    "team": "NOP",
+    "n": 3,
+    "years": [
+     2022,
+     2023,
+     2024
+    ]
+   },
+   {
+    "team": "LAC",
+    "n": 2,
+    "years": [
+     2022,
+     2026
+    ]
+   },
+   {
+    "team": "MIN",
+    "n": 2,
+    "years": [
+     2022,
+     2023
+    ]
+   },
+   {
+    "team": "ORL",
+    "n": 2,
+    "years": [
+     2025,
+     2026
+    ]
+   },
+   {
+    "team": "PHI",
+    "n": 2,
+    "years": [
+     2024,
+     2026
+    ]
+   },
+   {
+    "team": "POR",
+    "n": 2,
+    "years": [
+     2020,
+     2026
+    ]
+   },
+   {
+    "team": "SAC",
+    "n": 2,
+    "years": [
+     2024,
+     2025
+    ]
+   },
+   {
+    "team": "SAS",
+    "n": 2,
+    "years": [
+     2021,
+     2022
+    ]
+   },
+   {
+    "team": "BKN",
+    "n": 1,
+    "years": [
+     2022
+    ]
+   },
+   {
+    "team": "BOS",
+    "n": 1,
+    "years": [
+     2021
+    ]
+   },
+   {
+    "team": "CLE",
+    "n": 1,
+    "years": [
+     2022
+    ]
+   },
+   {
+    "team": "DAL",
+    "n": 1,
+    "years": [
+     2025
+    ]
+   },
+   {
+    "team": "IND",
+    "n": 1,
+    "years": [
+     2021
+    ]
+   },
+   {
+    "team": "OKC",
+    "n": 1,
+    "years": [
+     2023
+    ]
+   },
+   {
+    "team": "PHX",
+    "n": 1,
+    "years": [
+     2026
+    ]
+   },
+   {
+    "team": "TOR",
+    "n": 1,
+    "years": [
+     2023
+    ]
+   },
+   {
+    "team": "WAS",
+    "n": 1,
+    "years": [
+     2021
+    ]
+   }
+  ],
+  "overall": [
+   {
+    "team": "LAL",
+    "w": 3,
+    "l": 0
+   },
+   {
+    "team": "PHI",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "POR",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "BKN",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "BOS",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "MIN",
+    "w": 2,
+    "l": 1
+   },
+   {
+    "team": "ORL",
+    "w": 2,
+    "l": 1
+   },
+   {
+    "team": "MEM",
+    "w": 3,
+    "l": 2
+   },
+   {
+    "team": "NOP",
+    "w": 3,
+    "l": 2
+   },
+   {
+    "team": "MIA",
+    "w": 4,
+    "l": 3
+   },
+   {
+    "team": "ATL",
+    "w": 3,
+    "l": 3
+   },
+   {
+    "team": "DAL",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "IND",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "OKC",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "PHX",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "WAS",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "CHI",
+    "w": 2,
+    "l": 3
+   },
+   {
+    "team": "GSW",
+    "w": 2,
+    "l": 4
+   },
+   {
+    "team": "SAC",
+    "w": 1,
+    "l": 2
+   },
+   {
+    "team": "CHA",
+    "w": 1,
+    "l": 3
+   },
+   {
+    "team": "CLE",
+    "w": 0,
+    "l": 2
+   },
+   {
+    "team": "LAC",
+    "w": 0,
+    "l": 3
+   },
+   {
+    "team": "SAS",
+    "w": 0,
+    "l": 2
+   },
+   {
+    "team": "TOR",
+    "w": 0,
+    "l": 1
+   }
+  ],
+  "home": [
+   {
+    "team": "LAL",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "MEM",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "MIN",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "ORL",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "PHI",
+    "w": 2,
+    "l": 0
+   },
+   {
+    "team": "BKN",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "BOS",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "CHA",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "IND",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "POR",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "WAS",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "MIA",
+    "w": 2,
+    "l": 1
+   },
+   {
+    "team": "NOP",
+    "w": 2,
+    "l": 2
+   },
+   {
+    "team": "ATL",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "CHI",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "GSW",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "PHX",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "SAC",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "CLE",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "LAC",
+    "w": 0,
+    "l": 2
+   },
+   {
+    "team": "TOR",
+    "w": 0,
+    "l": 1
+   }
+  ],
+  "road": [
+   {
+    "team": "LAL",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "NOP",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "POR",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "team": "ATL",
+    "w": 2,
+    "l": 2
+   },
+   {
+    "team": "MIA",
+    "w": 2,
+    "l": 2
+   },
+   {
+    "team": "DAL",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "OKC",
+    "w": 1,
+    "l": 1
+   },
+   {
+    "team": "CHI",
+    "w": 1,
+    "l": 2
+   },
+   {
+    "team": "MEM",
+    "w": 1,
+    "l": 2
+   },
+   {
+    "team": "GSW",
+    "w": 1,
+    "l": 3
+   },
+   {
+    "team": "CHA",
+    "w": 0,
+    "l": 3
+   },
+   {
+    "team": "CLE",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "IND",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "LAC",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "MIN",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "ORL",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "SAC",
+    "w": 0,
+    "l": 1
+   },
+   {
+    "team": "SAS",
+    "w": 0,
+    "l": 2
+   },
+   {
+    "team": "WAS",
+    "w": 0,
+    "l": 1
+   }
+  ],
+  "totals": {
+   "overall": {
+    "w": 37,
+    "l": 37
+   },
+   "home": {
+    "w": 25,
+    "l": 12
+   },
+   "road": {
+    "w": 12,
+    "l": 25
+   }
+  },
+  "bySeed": [
+   {
+    "seed": 7,
+    "w": 12,
+    "l": 3
+   },
+   {
+    "seed": 8,
+    "w": 9,
+    "l": 13
+   },
+   {
+    "seed": 9,
+    "w": 10,
+    "l": 10
+   },
+   {
+    "seed": 10,
+    "w": 6,
+    "l": 11
+   }
+  ],
+  "advance": [
+   {
+    "seed": 7,
+    "appearances": 12,
+    "advanced": 12
+   },
+   {
+    "seed": 8,
+    "appearances": 13,
+    "advanced": 9
+   },
+   {
+    "seed": 9,
+    "appearances": 13,
+    "advanced": 3
+   },
+   {
+    "seed": 10,
+    "appearances": 12,
+    "advanced": 1
+   }
+  ],
+  "elimination": [
+   {
+    "seed": 7,
+    "w": 3,
+    "l": 0
+   },
+   {
+    "seed": 8,
+    "w": 6,
+    "l": 4
+   },
+   {
+    "seed": 9,
+    "w": 10,
+    "l": 10
+   },
+   {
+    "seed": 10,
+    "w": 6,
+    "l": 11
+   }
+  ],
+  "byType": [
+   {
+    "kind": "2020",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "kind": "7-8",
+    "w": 9,
+    "l": 3
+   },
+   {
+    "kind": "9-10",
+    "w": 7,
+    "l": 5
+   },
+   {
+    "kind": "8-seed",
+    "w": 8,
+    "l": 4
+   },
+   {
+    "kind": "all",
+    "w": 25,
+    "l": 12
+   }
+  ],
+  "seedOutcomes": [
+   {
+    "year": 2026,
+    "west7": 8,
+    "west8": 7,
+    "east7": 7,
+    "east8": 8
+   },
+   {
+    "year": 2025,
+    "west7": 7,
+    "west8": 8,
+    "east7": 7,
+    "east8": 10
+   },
+   {
+    "year": 2024,
+    "west7": 8,
+    "west8": 7,
+    "east7": 7,
+    "east8": 8
+   },
+   {
+    "year": 2023,
+    "west7": 7,
+    "west8": 8,
+    "east7": 8,
+    "east8": 7
+   },
+   {
+    "year": 2022,
+    "west7": 7,
+    "west8": 9,
+    "east7": 7,
+    "east8": 9
+   },
+   {
+    "year": 2021,
+    "west7": 7,
+    "west8": 9,
+    "east7": 7,
+    "east8": 8
+   },
+   {
+    "year": 2020,
+    "west7": null,
+    "west8": 8,
+    "east7": null,
+    "east8": null
+   }
+  ]
+ },
+ "tables2025": {
+  "appearances": [
+   {
+    "team": "ATL",
+    "n": 4
+   },
+   {
+    "team": "CHI",
+    "n": 3
+   },
+   {
+    "team": "GSW",
+    "n": 3
+   },
+   {
+    "team": "LAL",
+    "n": 3
+   },
+   {
+    "team": "MEM",
+    "n": 3
+   },
+   {
+    "team": "MIA",
+    "n": 3
+   },
+   {
+    "team": "NOP",
+    "n": 3
+   },
+   {
+    "team": "CHA",
+    "n": 2
+   },
+   {
+    "team": "MIN",
+    "n": 2
+   },
+   {
+    "team": "SAC",
+    "n": 2
+   },
+   {
+    "team": "SAS",
+    "n": 2
+   },
+   {
+    "team": "BKN",
+    "n": 1
+   },
+   {
+    "team": "BOS",
+    "n": 1
+   },
+   {
+    "team": "CLE",
+    "n": 1
+   },
+   {
+    "team": "DAL",
+    "n": 1
+   },
+   {
+    "team": "IND",
+    "n": 1
+   },
+   {
+    "team": "LAC",
+    "n": 1
+   },
+   {
+    "team": "OKC",
+    "n": 1
+   },
+   {
+    "team": "ORL",
+    "n": 1
+   },
+   {
+    "team": "PHI",
+    "n": 1
+   },
+   {
+    "team": "POR",
+    "n": 1
+   },
+   {
+    "team": "TOR",
+    "n": 1
+   },
+   {
+    "team": "WAS",
+    "n": 1
+   }
+  ],
+  "bySeed": [
+   {
+    "seed": 7,
+    "w": 10,
+    "l": 2
+   },
+   {
+    "seed": 8,
+    "w": 7,
+    "l": 12
+   },
+   {
+    "seed": 9,
+    "w": 9,
+    "l": 8
+   },
+   {
+    "seed": 10,
+    "w": 5,
+    "l": 9
+   }
+  ],
+  "advance": [
+   {
+    "seed": 7,
+    "appearances": 10,
+    "advanced": 10
+   },
+   {
+    "seed": 8,
+    "appearances": 11,
+    "advanced": 7
+   },
+   {
+    "seed": 9,
+    "appearances": 11,
+    "advanced": 3
+   },
+   {
+    "seed": 10,
+    "appearances": 10,
+    "advanced": 1
+   }
+  ],
+  "elimination": [
+   {
+    "seed": 7,
+    "w": 2,
+    "l": 0
+   },
+   {
+    "seed": 8,
+    "w": 5,
+    "l": 4
+   },
+   {
+    "seed": 9,
+    "w": 9,
+    "l": 8
+   },
+   {
+    "seed": 10,
+    "w": 5,
+    "l": 9
+   }
+  ],
+  "byType": [
+   {
+    "kind": "2020",
+    "w": 1,
+    "l": 0
+   },
+   {
+    "kind": "7-8",
+    "w": 8,
+    "l": 2
+   },
+   {
+    "kind": "9-10",
+    "w": 6,
+    "l": 4
+   },
+   {
+    "kind": "8-seed",
+    "w": 6,
+    "l": 4
+   },
+   {
+    "kind": "all",
+    "w": 21,
+    "l": 10
+   }
+  ],
+  "totals": {
+   "overall": {
+    "w": 31,
+    "l": 31
+   },
+   "home": {
+    "w": 21,
+    "l": 10
+   },
+   "road": {
+    "w": 10,
+    "l": 21
+   }
+  }
+ },
+ "teamHighs": [
+  {
+   "stat": "pts",
+   "title": "Points",
+   "value": "144",
+   "detail": null,
+   "holders": [
+    {
+     "team": "IND",
+     "opp": "CHA",
+     "where": "home",
+     "date": "2021-05-18",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "fgm",
+   "title": "Field Goals Made",
+   "value": "58",
+   "detail": null,
+   "holders": [
+    {
+     "team": "IND",
+     "opp": "CHA",
+     "where": "home",
+     "date": "2021-05-18",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "fga",
+   "title": "Field Goal Attempts",
+   "value": "113",
+   "detail": null,
+   "holders": [
+    {
+     "team": "CHA",
+     "opp": "MIA",
+     "where": "home",
+     "date": "2026-04-14",
+     "ot": 1,
+     "new": true
+    }
+   ],
+   "was": "105"
+  },
+  {
+   "stat": "fgPct",
+   "title": "Field Goal Percentage",
+   "value": "58.1%",
+   "detail": "54-of-93",
+   "holders": [
+    {
+     "team": "WAS",
+     "opp": "IND",
+     "where": "home",
+     "date": "2021-05-20",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "fg3m",
+   "title": "Three-Point Field Goals Made",
+   "value": "19",
+   "detail": null,
+   "holders": [
+    {
+     "team": "GSW",
+     "opp": "LAC",
+     "where": "road",
+     "date": "2026-04-15",
+     "ot": 0,
+     "new": true
+    }
+   ],
+   "was": "18"
+  },
+  {
+   "stat": "fg3a",
+   "title": "Three-Point Field Goal Attempts",
+   "value": "56",
+   "detail": null,
+   "holders": [
+    {
+     "team": "CHA",
+     "opp": "MIA",
+     "where": "home",
+     "date": "2026-04-14",
+     "ot": 1,
+     "new": true
+    }
+   ],
+   "was": "47"
+  },
+  {
+   "stat": "fg3Pct",
+   "title": "Three-Point Field Goal Percentage",
+   "value": "56.0%",
+   "detail": "14-of-25",
+   "holders": [
+    {
+     "team": "MEM",
+     "opp": "POR",
+     "where": "road",
+     "date": "2020-08-15",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "ftm",
+   "title": "Free Throws Made",
+   "value": "35",
+   "detail": null,
+   "holders": [
+    {
+     "team": "POR",
+     "opp": "MEM",
+     "where": "home",
+     "date": "2020-08-15",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "fta",
+   "title": "Free Throw Attempts",
+   "value": "41",
+   "detail": null,
+   "holders": [
+    {
+     "team": "POR",
+     "opp": "MEM",
+     "where": "home",
+     "date": "2020-08-15",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "ftPct",
+   "title": "Free Throw Percentage",
+   "value": "100.0%",
+   "detail": "9-of-9",
+   "holders": [
+    {
+     "team": "CHA",
+     "opp": "MIA",
+     "where": "home",
+     "date": "2026-04-14",
+     "ot": 1,
+     "new": true
+    },
+    {
+     "team": "LAC",
+     "opp": "GSW",
+     "where": "home",
+     "date": "2026-04-15",
+     "ot": 0,
+     "new": true
+    },
+    {
+     "team": "PHX",
+     "opp": "GSW",
+     "where": "home",
+     "date": "2026-04-17",
+     "ot": 0,
+     "new": true
+    }
+   ],
+   "was": "93.3%"
+  },
+  {
+   "stat": "reb",
+   "title": "Total Rebounds",
+   "value": "63",
+   "detail": null,
+   "holders": [
+    {
+     "team": "ATL",
+     "opp": "MIA",
+     "where": "road",
+     "date": "2023-04-11",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "oreb",
+   "title": "Offensive Rebounds",
+   "value": "22",
+   "detail": null,
+   "holders": [
+    {
+     "team": "ATL",
+     "opp": "MIA",
+     "where": "road",
+     "date": "2023-04-11",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "dreb",
+   "title": "Defensive Rebounds",
+   "value": "45",
+   "detail": null,
+   "holders": [
+    {
+     "team": "MEM",
+     "opp": "SAS",
+     "where": "home",
+     "date": "2021-05-19",
+     "ot": 0
+    },
+    {
+     "team": "WAS",
+     "opp": "IND",
+     "where": "home",
+     "date": "2021-05-20",
+     "ot": 0
+    },
+    {
+     "team": "NOP",
+     "opp": "SAS",
+     "where": "home",
+     "date": "2022-04-13",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "ast",
+   "title": "Assists",
+   "value": "35",
+   "detail": null,
+   "holders": [
+    {
+     "team": "IND",
+     "opp": "CHA",
+     "where": "home",
+     "date": "2021-05-18",
+     "ot": 0
+    }
+   ]
+  },
+  {
+   "stat": "stl",
+   "title": "Steals",
+   "value": "15",
+   "detail": null,
+   "holders": [
+    {
+     "team": "LAL",
+     "opp": "GSW",
+     "where": "home",
+     "date": "2021-05-19",
+     "ot": 0
+    },
+    {
+     "team": "LAC",
+     "opp": "GSW",
+     "where": "home",
+     "date": "2026-04-15",
+     "ot": 0,
+     "new": true
+    }
+   ]
+  },
+  {
+   "stat": "blk",
+   "title": "Blocks",
+   "value": "11",
+   "detail": null,
+   "holders": [
+    {
+     "team": "MEM",
+     "opp": "SAS",
+     "where": "home",
+     "date": "2021-05-19",
+     "ot": 0
+    },
+    {
+     "team": "MIN",
+     "opp": "LAL",
+     "where": "road",
+     "date": "2023-04-11",
+     "ot": 1
+    }
+   ]
+  }
+ ],
+ "playerHighs": {
+  "pts": [
+   {
+    "name": "Jayson Tatum",
+    "team": "BOS",
+    "opp": "WAS",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "fgm": 14,
+    "ftm": 17,
+    "pts": 50,
+    "fromPlays": true
+   },
+   {
+    "name": "Coby White",
+    "team": "CHI",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2024-04-17",
+    "ot": 0,
+    "fgm": 15,
+    "ftm": 9,
+    "pts": 42
+   },
+   {
+    "name": "Deni Avdija",
+    "team": "POR",
+    "opp": "PHX",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 0,
+    "fgm": 15,
+    "ftm": 8,
+    "pts": 41,
+    "new": true
+   },
+   {
+    "name": "Zion Williamson",
+    "team": "NOP",
+    "opp": "LAL",
+    "where": "home",
+    "date": "2024-04-16",
+    "ot": 0,
+    "fgm": 17,
+    "ftm": 6,
+    "pts": 40
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "DAL",
+    "opp": "MEM",
+    "where": "road",
+    "date": "2025-04-18",
+    "ot": 0,
+    "fgm": 16,
+    "ftm": 6,
+    "pts": 40
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2021-05-21",
+    "ot": 1,
+    "fgm": 13,
+    "ftm": 7,
+    "pts": 39,
+    "fromPlays": true
+   },
+   {
+    "name": "Zach LaVine",
+    "team": "CHI",
+    "opp": "TOR",
+    "where": "road",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 13,
+    "pts": 39
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "CLE",
+    "where": "road",
+    "date": "2022-04-15",
+    "ot": 0,
+    "fgm": 13,
+    "ftm": 8,
+    "pts": 38
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 12,
+    "pts": 38
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "road",
+    "date": "2025-04-16",
+    "ot": 0,
+    "fgm": 13,
+    "ftm": 9,
+    "pts": 38
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 7,
+    "pts": 37,
+    "fromPlays": true
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "fgm": 9,
+    "ftm": 13,
+    "pts": 37
+   },
+   {
+    "name": "Jalen Green",
+    "team": "PHX",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-17",
+    "ot": 0,
+    "fgm": 14,
+    "ftm": 0,
+    "pts": 36,
+    "new": true
+   },
+   {
+    "name": "Ja Morant",
+    "team": "MEM",
+    "opp": "POR",
+    "where": "road",
+    "date": "2020-08-15",
+    "ot": 0,
+    "fgm": 13,
+    "ftm": 6,
+    "pts": 35
+   },
+   {
+    "name": "Ja Morant",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2021-05-21",
+    "ot": 1,
+    "fgm": 14,
+    "ftm": 2,
+    "pts": 35,
+    "fromPlays": true
+   },
+   {
+    "name": "De'Aaron Fox",
+    "team": "SAC",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2024-04-19",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 7,
+    "pts": 35
+   },
+   {
+    "name": "Jalen Green",
+    "team": "PHX",
+    "opp": "POR",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 0,
+    "fgm": 14,
+    "ftm": 5,
+    "pts": 35,
+    "new": true
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "LAC",
+    "where": "road",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 4,
+    "pts": 35,
+    "new": true
+   },
+   {
+    "name": "Darius Garland",
+    "team": "CLE",
+    "opp": "BKN",
+    "where": "road",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fgm": 13,
+    "ftm": 5,
+    "pts": 34
+   },
+   {
+    "name": "Kyrie Irving",
+    "team": "BKN",
+    "opp": "CLE",
+    "where": "home",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 7,
+    "pts": 34
+   },
+   {
+    "name": "Paul George",
+    "team": "LAC",
+    "opp": "MIN",
+    "where": "road",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fgm": 10,
+    "ftm": 8,
+    "pts": 34
+   },
+   {
+    "name": "Desmond Bane",
+    "team": "ORL",
+    "opp": "PHI",
+    "where": "road",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fgm": 10,
+    "ftm": 10,
+    "pts": 34,
+    "new": true
+   },
+   {
+    "name": "Kyle Lowry",
+    "team": "MIA",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2023-04-11",
+    "ot": 0,
+    "fgm": 11,
+    "ftm": 5,
+    "pts": 33
+   },
+   {
+    "name": "DeMar DeRozan",
+    "team": "SAC",
+    "opp": "DAL",
+    "where": "home",
+    "date": "2025-04-16",
+    "ot": 0,
+    "fgm": 13,
+    "ftm": 5,
+    "pts": 33
+   },
+   {
+    "name": "CJ McCollum",
+    "team": "NOP",
+    "opp": "SAS",
+    "where": "home",
+    "date": "2022-04-13",
+    "ot": 0,
+    "fgm": 12,
+    "ftm": 5,
+    "pts": 32
+   },
+   {
+    "name": "Pascal Siakam",
+    "team": "TOR",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fgm": 13,
+    "ftm": 5,
+    "pts": 32
+   },
+   {
+    "name": "Shai Gilgeous-Alexander",
+    "team": "OKC",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fgm": 11,
+    "ftm": 8,
+    "pts": 32
+   },
+   {
+    "name": "Keegan Murray",
+    "team": "SAC",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2024-04-16",
+    "ot": 0,
+    "fgm": 10,
+    "ftm": 4,
+    "pts": 32
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "fgm": 6,
+    "ftm": 14,
+    "pts": 31
+   },
+   {
+    "name": "Josh Giddey",
+    "team": "OKC",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fgm": 11,
+    "ftm": 6,
+    "pts": 31
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-14",
+    "ot": 0,
+    "fgm": 11,
+    "ftm": 9,
+    "pts": 31
+   },
+   {
+    "name": "Max Strus",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-14",
+    "ot": 0,
+    "fgm": 8,
+    "ftm": 8,
+    "pts": 31
+   },
+   {
+    "name": "Tyrese Maxey",
+    "team": "PHI",
+    "opp": "ORL",
+    "where": "home",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fgm": 11,
+    "ftm": 6,
+    "pts": 31,
+    "new": true
+   }
+  ],
+  "fgm": [
+   {
+    "name": "Zion Williamson",
+    "team": "NOP",
+    "opp": "LAL",
+    "where": "home",
+    "date": "2024-04-16",
+    "ot": 0,
+    "fgm": 17,
+    "fga": 27
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "DAL",
+    "opp": "MEM",
+    "where": "road",
+    "date": "2025-04-18",
+    "ot": 0,
+    "fgm": 16,
+    "fga": 29
+   },
+   {
+    "name": "Coby White",
+    "team": "CHI",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2024-04-17",
+    "ot": 0,
+    "fgm": 15,
+    "fga": 21
+   },
+   {
+    "name": "Deni Avdija",
+    "team": "POR",
+    "opp": "PHX",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 0,
+    "fgm": 15,
+    "fga": 22,
+    "new": true
+   },
+   {
+    "name": "Jayson Tatum",
+    "team": "BOS",
+    "opp": "WAS",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "fgm": 14,
+    "fga": 32,
+    "fromPlays": true
+   },
+   {
+    "name": "Ja Morant",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2021-05-21",
+    "ot": 1,
+    "fgm": 14,
+    "fga": 29,
+    "fromPlays": true
+   },
+   {
+    "name": "Brandon Ingram",
+    "team": "NOP",
+    "opp": "LAC",
+    "where": "road",
+    "date": "2022-04-15",
+    "ot": 0,
+    "fgm": 14,
+    "fga": 21
+   },
+   {
+    "name": "Jalen Green",
+    "team": "PHX",
+    "opp": "POR",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 0,
+    "fgm": 14,
+    "fga": 29,
+    "new": true
+   },
+   {
+    "name": "Jalen Green",
+    "team": "PHX",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-17",
+    "ot": 0,
+    "fgm": 14,
+    "fga": 20,
+    "new": true
+   },
+   {
+    "name": "Ja Morant",
+    "team": "MEM",
+    "opp": "POR",
+    "where": "road",
+    "date": "2020-08-15",
+    "ot": 0,
+    "fgm": 13,
+    "fga": 28
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2021-05-21",
+    "ot": 1,
+    "fgm": 13,
+    "fga": 28,
+    "fromPlays": true
+   },
+   {
+    "name": "Darius Garland",
+    "team": "CLE",
+    "opp": "BKN",
+    "where": "road",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fgm": 13,
+    "fga": 24
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "CLE",
+    "where": "road",
+    "date": "2022-04-15",
+    "ot": 0,
+    "fgm": 13,
+    "fga": 25
+   },
+   {
+    "name": "Pascal Siakam",
+    "team": "TOR",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fgm": 13,
+    "fga": 22
+   },
+   {
+    "name": "DeMar DeRozan",
+    "team": "SAC",
+    "opp": "DAL",
+    "where": "home",
+    "date": "2025-04-16",
+    "ot": 0,
+    "fgm": 13,
+    "fga": 28
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "road",
+    "date": "2025-04-16",
+    "ot": 0,
+    "fgm": 13,
+    "fga": 19
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 23,
+    "fromPlays": true
+   },
+   {
+    "name": "Kyrie Irving",
+    "team": "BKN",
+    "opp": "CLE",
+    "where": "home",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 15
+   },
+   {
+    "name": "CJ McCollum",
+    "team": "NOP",
+    "opp": "SAS",
+    "where": "home",
+    "date": "2022-04-13",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 23
+   },
+   {
+    "name": "LeBron James",
+    "team": "LAL",
+    "opp": "MIN",
+    "where": "home",
+    "date": "2023-04-11",
+    "ot": 1,
+    "fgm": 12,
+    "fga": 21
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "MIA",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2023-04-11",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 23
+   },
+   {
+    "name": "Zach LaVine",
+    "team": "CHI",
+    "opp": "TOR",
+    "where": "road",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 22
+   },
+   {
+    "name": "De'Aaron Fox",
+    "team": "SAC",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2024-04-19",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 29
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 20
+   },
+   {
+    "name": "Onyeka Okongwu",
+    "team": "ATL",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2025-04-18",
+    "ot": 1,
+    "fgm": 12,
+    "fga": 19
+   },
+   {
+    "name": "Davion Mitchell",
+    "team": "MIA",
+    "opp": "CHA",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 1,
+    "fgm": 12,
+    "fga": 24,
+    "new": true
+   },
+   {
+    "name": "LaMelo Ball",
+    "team": "CHA",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 1,
+    "fgm": 12,
+    "fga": 31,
+    "new": true
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "LAC",
+    "where": "road",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fgm": 12,
+    "fga": 23,
+    "new": true
+   }
+  ],
+  "ftm": [
+   {
+    "name": "Jayson Tatum",
+    "team": "BOS",
+    "opp": "WAS",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "ftm": 17,
+    "fta": 17,
+    "fromPlays": true
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "ftm": 14,
+    "fta": 14
+   },
+   {
+    "name": "Zach LaVine",
+    "team": "CHI",
+    "opp": "TOR",
+    "where": "road",
+    "date": "2023-04-12",
+    "ot": 0,
+    "ftm": 13,
+    "fta": 15
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "ftm": 13,
+    "fta": 13
+   },
+   {
+    "name": "Shai Gilgeous-Alexander",
+    "team": "OKC",
+    "opp": "MIN",
+    "where": "road",
+    "date": "2023-04-14",
+    "ot": 0,
+    "ftm": 12,
+    "fta": 12
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "ftm": 12,
+    "fta": 18
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "CHI",
+    "where": "road",
+    "date": "2024-04-17",
+    "ot": 0,
+    "ftm": 11,
+    "fta": 13
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "ORL",
+    "where": "road",
+    "date": "2025-04-15",
+    "ot": 0,
+    "ftm": 11,
+    "fta": 12
+   },
+   {
+    "name": "Carmelo Anthony",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "ftm": 10,
+    "fta": 10
+   },
+   {
+    "name": "DeMar DeRozan",
+    "team": "SAS",
+    "opp": "MEM",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "ftm": 10,
+    "fta": 11,
+    "fromPlays": true
+   },
+   {
+    "name": "LeBron James",
+    "team": "LAL",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2024-04-16",
+    "ot": 0,
+    "ftm": 10,
+    "fta": 10
+   },
+   {
+    "name": "Kevin Love",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2024-04-19",
+    "ot": 0,
+    "ftm": 10,
+    "fta": 10
+   },
+   {
+    "name": "Desmond Bane",
+    "team": "ORL",
+    "opp": "PHI",
+    "where": "road",
+    "date": "2026-04-15",
+    "ot": 0,
+    "ftm": 10,
+    "fta": 11,
+    "new": true
+   },
+   {
+    "name": "Devin Booker",
+    "team": "PHX",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-17",
+    "ot": 0,
+    "ftm": 10,
+    "fta": 10,
+    "new": true
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "MIA",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2023-04-11",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 11
+   },
+   {
+    "name": "Brandon Ingram",
+    "team": "NOP",
+    "opp": "OKC",
+    "where": "home",
+    "date": "2023-04-12",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 11
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-14",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Rudy Gobert",
+    "team": "MIN",
+    "opp": "OKC",
+    "where": "home",
+    "date": "2023-04-14",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 14
+   },
+   {
+    "name": "Coby White",
+    "team": "CHI",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2024-04-17",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Joel Embiid",
+    "team": "PHI",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2024-04-17",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Paolo Banchero",
+    "team": "ORL",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 11
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "road",
+    "date": "2025-04-16",
+    "ot": 0,
+    "ftm": 9,
+    "fta": 10
+   }
+  ],
+  "fg3m": [
+   {
+    "name": "Keegan Murray",
+    "team": "SAC",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2024-04-16",
+    "ot": 0,
+    "fg3m": 8,
+    "fg3a": 13
+   },
+   {
+    "name": "Jalen Green",
+    "team": "PHX",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-17",
+    "ot": 0,
+    "fg3m": 8,
+    "fg3a": 14,
+    "new": true
+   },
+   {
+    "name": "Devin Vassell",
+    "team": "SAS",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2022-04-13",
+    "ot": 0,
+    "fg3m": 7,
+    "fg3a": 13
+   },
+   {
+    "name": "Fred VanVleet",
+    "team": "TOR",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-12",
+    "ot": 0,
+    "fg3m": 7,
+    "fg3a": 13
+   },
+   {
+    "name": "Max Strus",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-14",
+    "ot": 0,
+    "fg3m": 7,
+    "fg3a": 12
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "LAC",
+    "where": "road",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fg3m": 7,
+    "fg3a": 12,
+    "new": true
+   },
+   {
+    "name": "Kemba Walker",
+    "team": "BOS",
+    "opp": "WAS",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 14,
+    "fromPlays": true
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 9,
+    "fromPlays": true
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2021-05-21",
+    "ot": 1,
+    "fg3m": 6,
+    "fg3a": 15,
+    "fromPlays": true
+   },
+   {
+    "name": "Paul George",
+    "team": "LAC",
+    "opp": "MIN",
+    "where": "road",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 12
+   },
+   {
+    "name": "Lauri Markkanen",
+    "team": "CLE",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2022-04-15",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 12
+   },
+   {
+    "name": "Kyle Lowry",
+    "team": "MIA",
+    "opp": "ATL",
+    "where": "home",
+    "date": "2023-04-11",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 9
+   },
+   {
+    "name": "Mike Conley",
+    "team": "MIN",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2023-04-11",
+    "ot": 1,
+    "fg3m": 6,
+    "fg3a": 8
+   },
+   {
+    "name": "Nicolas Batum",
+    "team": "PHI",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2024-04-17",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 10
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "fg3m": 6,
+    "fg3a": 13
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 14
+   },
+   {
+    "name": "Jayson Tatum",
+    "team": "BOS",
+    "opp": "WAS",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 12,
+    "fromPlays": true
+   },
+   {
+    "name": "Ja Morant",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2021-05-21",
+    "ot": 1,
+    "fg3m": 5,
+    "fg3a": 10,
+    "fromPlays": true
+   },
+   {
+    "name": "Anthony Edwards",
+    "team": "MIN",
+    "opp": "LAC",
+    "where": "home",
+    "date": "2022-04-12",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 11
+   },
+   {
+    "name": "D'Angelo Russell",
+    "team": "LAL",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2024-04-16",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 11
+   },
+   {
+    "name": "Desmond Bane",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2025-04-15",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 8
+   },
+   {
+    "name": "Klay Thompson",
+    "team": "DAL",
+    "opp": "SAC",
+    "where": "road",
+    "date": "2025-04-16",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 7
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "MIA",
+    "opp": "ATL",
+    "where": "road",
+    "date": "2025-04-18",
+    "ot": 1,
+    "fg3m": 5,
+    "fg3a": 10
+   },
+   {
+    "name": "Brandon Miller",
+    "team": "CHA",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 1,
+    "fg3m": 5,
+    "fg3a": 10,
+    "new": true
+   },
+   {
+    "name": "Coby White",
+    "team": "CHA",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 1,
+    "fg3m": 5,
+    "fg3a": 8,
+    "new": true
+   },
+   {
+    "name": "Miles Bridges",
+    "team": "CHA",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 1,
+    "fg3m": 5,
+    "fg3a": 10,
+    "new": true
+   },
+   {
+    "name": "Bennedict Mathurin",
+    "team": "LAC",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 6,
+    "new": true
+   },
+   {
+    "name": "Kelly Oubre Jr.",
+    "team": "PHI",
+    "opp": "ORL",
+    "where": "home",
+    "date": "2026-04-15",
+    "ot": 0,
+    "fg3m": 5,
+    "fg3a": 10,
+    "new": true
+   }
+  ],
+  "reb": [
+   {
+    "name": "Jonas Valanciunas",
+    "team": "MEM",
+    "opp": "SAS",
+    "where": "home",
+    "date": "2021-05-19",
+    "ot": 0,
+    "reb": 23,
+    "fromPlays": true
+   },
+   {
+    "name": "Jusuf Nurkic",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "reb": 21
+   },
+   {
+    "name": "Domantas Sabonis",
+    "team": "IND",
+    "opp": "CHA",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "reb": 21,
+    "fromPlays": true
+   },
+   {
+    "name": "Clint Capela",
+    "team": "ATL",
+    "opp": "MIA",
+    "where": "road",
+    "date": "2023-04-11",
+    "ot": 0,
+    "reb": 21
+   },
+   {
+    "name": "Kel'el Ware",
+    "team": "MIA",
+    "opp": "CHA",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 1,
+    "reb": 19,
+    "new": true
+   },
+   {
+    "name": "Jonas Valanciunas",
+    "team": "NOP",
+    "opp": "OKC",
+    "where": "home",
+    "date": "2023-04-12",
+    "ot": 0,
+    "reb": 18
+   },
+   {
+    "name": "Jonas Valanciunas",
+    "team": "MEM",
+    "opp": "POR",
+    "where": "road",
+    "date": "2020-08-15",
+    "ot": 0,
+    "reb": 17
+   },
+   {
+    "name": "Clint Capela",
+    "team": "ATL",
+    "opp": "CHA",
+    "where": "home",
+    "date": "2022-04-13",
+    "ot": 0,
+    "reb": 17
+   },
+   {
+    "name": "Bam Adebayo",
+    "team": "MIA",
+    "opp": "CHI",
+    "where": "home",
+    "date": "2023-04-14",
+    "ot": 0,
+    "reb": 17
+   },
+   {
+    "name": "Clint Capela",
+    "team": "ATL",
+    "opp": "CHI",
+    "where": "road",
+    "date": "2024-04-17",
+    "ot": 0,
+    "reb": 17
+   },
+   {
+    "name": "Zach Edey",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2025-04-15",
+    "ot": 0,
+    "reb": 17
+   },
+   {
+    "name": "Draymond Green",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2021-05-21",
+    "ot": 1,
+    "reb": 16,
+    "fromPlays": true
+   },
+   {
+    "name": "Larry Nance Jr.",
+    "team": "NOP",
+    "opp": "LAC",
+    "where": "road",
+    "date": "2022-04-15",
+    "ot": 0,
+    "reb": 16
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "LAL",
+    "opp": "MIN",
+    "where": "home",
+    "date": "2023-04-11",
+    "ot": 1,
+    "reb": 15
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "LAL",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2024-04-16",
+    "ot": 0,
+    "reb": 15
+   },
+   {
+    "name": "Joel Embiid",
+    "team": "PHI",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2024-04-17",
+    "ot": 0,
+    "reb": 15
+   }
+  ],
+  "ast": [
+   {
+    "name": "Russell Westbrook",
+    "team": "WAS",
+    "opp": "IND",
+    "where": "home",
+    "date": "2021-05-20",
+    "ot": 0,
+    "ast": 15,
+    "fromPlays": true
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "MIN",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2023-04-11",
+    "ot": 1,
+    "ast": 13
+   },
+   {
+    "name": "Kyrie Irving",
+    "team": "BKN",
+    "opp": "CLE",
+    "where": "home",
+    "date": "2022-04-12",
+    "ot": 0,
+    "ast": 12
+   },
+   {
+    "name": "Deni Avdija",
+    "team": "POR",
+    "opp": "PHX",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 0,
+    "ast": 12,
+    "new": true
+   },
+   {
+    "name": "Dejounte Murray",
+    "team": "SAS",
+    "opp": "MEM",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "ast": 11,
+    "fromPlays": true
+   },
+   {
+    "name": "Kevin Durant",
+    "team": "BKN",
+    "opp": "CLE",
+    "where": "home",
+    "date": "2022-04-12",
+    "ot": 0,
+    "ast": 11
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "CHA",
+    "where": "home",
+    "date": "2022-04-13",
+    "ot": 0,
+    "ast": 11
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2025-04-18",
+    "ot": 1,
+    "ast": 11
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "ast": 10
+   },
+   {
+    "name": "LeBron James",
+    "team": "LAL",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2021-05-19",
+    "ot": 0,
+    "ast": 10,
+    "fromPlays": true
+   },
+   {
+    "name": "Domantas Sabonis",
+    "team": "IND",
+    "opp": "WAS",
+    "where": "road",
+    "date": "2021-05-20",
+    "ot": 0,
+    "ast": 10,
+    "fromPlays": true
+   },
+   {
+    "name": "Draymond Green",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2021-05-21",
+    "ot": 1,
+    "ast": 10,
+    "fromPlays": true
+   },
+   {
+    "name": "Josh Giddey",
+    "team": "OKC",
+    "opp": "NOP",
+    "where": "road",
+    "date": "2023-04-12",
+    "ot": 0,
+    "ast": 10
+   },
+   {
+    "name": "Trae Young",
+    "team": "ATL",
+    "opp": "CHI",
+    "where": "road",
+    "date": "2024-04-17",
+    "ot": 0,
+    "ast": 10
+   },
+   {
+    "name": "Draymond Green",
+    "team": "GSW",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2025-04-15",
+    "ot": 0,
+    "ast": 10
+   },
+   {
+    "name": "LaMelo Ball",
+    "team": "CHA",
+    "opp": "MIA",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 1,
+    "ast": 10,
+    "new": true
+   },
+   {
+    "name": "Kris Dunn",
+    "team": "LAC",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-15",
+    "ot": 0,
+    "ast": 10,
+    "new": true
+   }
+  ],
+  "stl": [
+   {
+    "name": "Jordan Goodwin",
+    "team": "PHX",
+    "opp": "GSW",
+    "where": "home",
+    "date": "2026-04-17",
+    "ot": 0,
+    "stl": 6,
+    "new": true
+   },
+   {
+    "name": "Gary Trent Jr.",
+    "team": "POR",
+    "opp": "MEM",
+    "where": "home",
+    "date": "2020-08-15",
+    "ot": 0,
+    "stl": 5
+   },
+   {
+    "name": "Kent Bazemore",
+    "team": "GSW",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "stl": 5,
+    "fromPlays": true
+   },
+   {
+    "name": "Jimmy Butler III",
+    "team": "MIA",
+    "opp": "PHI",
+    "where": "road",
+    "date": "2024-04-17",
+    "ot": 0,
+    "stl": 5
+   },
+   {
+    "name": "T.J. McConnell",
+    "team": "IND",
+    "opp": "CHA",
+    "where": "home",
+    "date": "2021-05-18",
+    "ot": 0,
+    "stl": 4,
+    "fromPlays": true
+   },
+   {
+    "name": "Grayson Allen",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2021-05-21",
+    "ot": 1,
+    "stl": 4,
+    "fromPlays": true
+   },
+   {
+    "name": "Ja Morant",
+    "team": "MEM",
+    "opp": "GSW",
+    "where": "road",
+    "date": "2021-05-21",
+    "ot": 1,
+    "stl": 4,
+    "fromPlays": true
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "MIN",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2023-04-11",
+    "ot": 1,
+    "stl": 4
+   },
+   {
+    "name": "Dillon Brooks",
+    "team": "PHX",
+    "opp": "POR",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 0,
+    "stl": 4,
+    "new": true
+   },
+   {
+    "name": "Royce O'Neale",
+    "team": "PHX",
+    "opp": "POR",
+    "where": "home",
+    "date": "2026-04-14",
+    "ot": 0,
+    "stl": 4,
+    "new": true
+   },
+   {
+    "name": "Toumani Camara",
+    "team": "POR",
+    "opp": "PHX",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 0,
+    "stl": 4,
+    "new": true
+   },
+   {
+    "name": "Draymond Green",
+    "team": "GSW",
+    "opp": "LAC",
+    "where": "road",
+    "date": "2026-04-15",
+    "ot": 0,
+    "stl": 4,
+    "new": true
+   }
+  ],
+  "blk": [
+   {
+    "name": "Jakob Poeltl",
+    "team": "SAS",
+    "opp": "MEM",
+    "where": "road",
+    "date": "2021-05-19",
+    "ot": 0,
+    "blk": 5,
+    "fromPlays": true
+   },
+   {
+    "name": "Daniel Gafford",
+    "team": "WAS",
+    "opp": "IND",
+    "where": "home",
+    "date": "2021-05-20",
+    "ot": 0,
+    "blk": 5,
+    "fromPlays": true
+   },
+   {
+    "name": "Nic Claxton",
+    "team": "BKN",
+    "opp": "CLE",
+    "where": "home",
+    "date": "2022-04-12",
+    "ot": 0,
+    "blk": 5
+   },
+   {
+    "name": "Bam Adebayo",
+    "team": "MIA",
+    "opp": "ATL",
+    "where": "road",
+    "date": "2025-04-18",
+    "ot": 1,
+    "blk": 5
+   },
+   {
+    "name": "Kel'el Ware",
+    "team": "MIA",
+    "opp": "CHA",
+    "where": "road",
+    "date": "2026-04-14",
+    "ot": 1,
+    "blk": 5,
+    "new": true
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "MEM",
+    "opp": "SAS",
+    "where": "home",
+    "date": "2021-05-19",
+    "ot": 0,
+    "blk": 4,
+    "fromPlays": true
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "MIN",
+    "opp": "LAL",
+    "where": "road",
+    "date": "2023-04-11",
+    "ot": 1,
+    "blk": 4
+   },
+   {
+    "name": "Onyeka Okongwu",
+    "team": "ATL",
+    "opp": "MIA",
+    "where": "road",
+    "date": "2023-04-11",
+    "ot": 0,
+    "blk": 4
+   },
+   {
+    "name": "Goga Bitadze",
+    "team": "ORL",
+    "opp": "CHA",
+    "where": "home",
+    "date": "2026-04-17",
+    "ot": 0,
+    "blk": 4,
+    "new": true
+   }
+  ]
+ },
+ "playerHighFloors": {
+  "pts": 31,
+  "fgm": 12,
+  "ftm": 9,
+  "fg3m": 5,
+  "reb": 15,
+  "ast": 10,
+  "stl": 4,
+  "blk": 4
+ },
+ "careers": [
+  {
+   "key": "ppg",
+   "title": "Scoring average",
+   "min": "4 games minimum",
+   "cols": [
+    "gp",
+    "fgm",
+    "ftm",
+    "pts"
+   ],
+   "floor": "19.0",
+   "rows": [
+    {
+     "name": "Stephen Curry",
+     "value": "31.2",
+     "gp": 6,
+     "fgm": 58,
+     "ftm": 40,
+     "pts": 187,
+     "was": "33.8"
+    },
+    {
+     "name": "Trae Young",
+     "value": "27.7",
+     "gp": 6,
+     "fgm": 50,
+     "ftm": 52,
+     "pts": 166
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": "27.3",
+     "gp": 4,
+     "fgm": 34,
+     "ftm": 37,
+     "pts": 109
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "27.2",
+     "gp": 5,
+     "fgm": 51,
+     "ftm": 28,
+     "pts": 136
+    },
+    {
+     "name": "Ja Morant",
+     "value": "26.8",
+     "gp": 5,
+     "fgm": 51,
+     "ftm": 20,
+     "pts": 134
+    },
+    {
+     "name": "Tyler Herro",
+     "value": "25.4",
+     "gp": 7,
+     "fgm": 64,
+     "ftm": 29,
+     "pts": 178,
+     "was": "25.8"
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": "24.4",
+     "gp": 5,
+     "fgm": 49,
+     "ftm": 21,
+     "pts": 122
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": "24.3",
+     "gp": 6,
+     "fgm": 55,
+     "ftm": 30,
+     "pts": 146
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": "23.3",
+     "gp": 4,
+     "fgm": 30,
+     "ftm": 22,
+     "pts": 93,
+     "new": true
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": "20.3",
+     "gp": 6,
+     "fgm": 50,
+     "ftm": 9,
+     "pts": 122,
+     "was": "19.0"
+    },
+    {
+     "name": "Miles Bridges",
+     "value": "19.5",
+     "gp": 4,
+     "fgm": 30,
+     "ftm": 10,
+     "pts": 78,
+     "new": true
+    },
+    {
+     "name": "Desmond Bane",
+     "value": "19.3",
+     "gp": 6,
+     "fgm": 39,
+     "ftm": 25,
+     "pts": 116,
+     "new": true
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Stephen Curry",
+     "value": "33.8"
+    },
+    {
+     "name": "Trae Young",
+     "value": "27.7"
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": "27.3"
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "27.2"
+    },
+    {
+     "name": "Ja Morant",
+     "value": "26.8"
+    },
+    {
+     "name": "Tyler Herro",
+     "value": "25.8"
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": "24.4"
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": "24.3"
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": "19.0"
+    },
+    {
+     "name": "Coby White",
+     "value": "19.0"
+    }
+   ],
+   "left": [
+    "Coby White"
+   ]
+  },
+  {
+   "key": "fgPct",
+   "title": "Field goal percentage",
+   "min": "20 FGM minimum",
+   "cols": [
+    "fgm",
+    "fga"
+   ],
+   "floor": ".486",
+   "rows": [
+    {
+     "name": "Clint Capela",
+     "value": ".733",
+     "fgm": 22,
+     "fga": 30
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": ".632",
+     "fgm": 24,
+     "fga": 38
+    },
+    {
+     "name": "Andre Drummond",
+     "value": ".583",
+     "fgm": 21,
+     "fga": 36,
+     "new": true
+    },
+    {
+     "name": "Jalen Green",
+     "value": ".571",
+     "fgm": 28,
+     "fga": 49,
+     "new": true
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": ".564",
+     "fgm": 22,
+     "fga": 39
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": ".538",
+     "fgm": 49,
+     "fga": 91
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": ".537",
+     "fgm": 51,
+     "fga": 95
+    },
+    {
+     "name": "Miles Bridges",
+     "value": ".526",
+     "fgm": 30,
+     "fga": 57,
+     "new": true
+    },
+    {
+     "name": "Herbert Jones",
+     "value": ".513",
+     "fgm": 20,
+     "fga": 39
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": ".507",
+     "fgm": 36,
+     "fga": 71
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": ".500",
+     "fgm": 23,
+     "fga": 46
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": ".486",
+     "fgm": 36,
+     "fga": 74
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Clint Capela",
+     "value": ".733"
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": ".632"
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": ".564"
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": ".538"
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": ".537"
+    },
+    {
+     "name": "Herbert Jones",
+     "value": ".513"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": ".507"
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": ".500"
+    },
+    {
+     "name": "Desmond Bane",
+     "value": ".490"
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": ".486"
+    }
+   ],
+   "left": [
+    "Desmond Bane"
+   ]
+  },
+  {
+   "key": "fg3Pct",
+   "title": "3-point percentage",
+   "min": "8 3PM minimum",
+   "cols": [
+    "fg3m",
+    "fg3a"
+   ],
+   "floor": ".458",
+   "rows": [
+    {
+     "name": "Mike Conley",
+     "value": ".667",
+     "fg3m": 8,
+     "fg3a": 12
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": ".615",
+     "fg3m": 8,
+     "fg3a": 13
+    },
+    {
+     "name": "Brandon Miller",
+     "value": ".529",
+     "fg3m": 9,
+     "fg3a": 17,
+     "new": true
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": ".500",
+     "fg3m": 11,
+     "fg3a": 22
+    },
+    {
+     "name": "Kevin Love",
+     "value": ".500",
+     "fg3m": 9,
+     "fg3a": 18
+    },
+    {
+     "name": "Luguentz Dort",
+     "value": ".500",
+     "fg3m": 8,
+     "fg3a": 16
+    },
+    {
+     "name": "Jalen Green",
+     "value": ".476",
+     "fg3m": 10,
+     "fg3a": 21,
+     "new": true
+    },
+    {
+     "name": "Kyle Lowry",
+     "value": ".471",
+     "fg3m": 8,
+     "fg3a": 17
+    },
+    {
+     "name": "Max Strus",
+     "value": ".471",
+     "fg3m": 8,
+     "fg3a": 17
+    },
+    {
+     "name": "Stephen Curry",
+     "value": ".470",
+     "fg3m": 31,
+     "fg3a": 66,
+     "was": ".477"
+    },
+    {
+     "name": "Keegan Murray",
+     "value": ".462",
+     "fg3m": 12,
+     "fg3a": 26
+    },
+    {
+     "name": "Alex Caruso",
+     "value": ".458",
+     "fg3m": 11,
+     "fg3a": 24
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Mike Conley",
+     "value": ".667"
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": ".615"
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": ".500"
+    },
+    {
+     "name": "Kevin Love",
+     "value": ".500"
+    },
+    {
+     "name": "Luguentz Dort",
+     "value": ".500"
+    },
+    {
+     "name": "Stephen Curry",
+     "value": ".477"
+    },
+    {
+     "name": "Kyle Lowry",
+     "value": ".471"
+    },
+    {
+     "name": "Max Strus",
+     "value": ".471"
+    },
+    {
+     "name": "Keegan Murray",
+     "value": ".462"
+    },
+    {
+     "name": "Alex Caruso",
+     "value": ".458"
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "ftPct",
+   "title": "Free throw percentage",
+   "min": "12 FTM minimum",
+   "cols": [
+    "ftm",
+    "fta"
+   ],
+   "floor": ".867",
+   "rows": [
+    {
+     "name": "Damian Lillard",
+     "value": "1.000",
+     "ftm": 14,
+     "fta": 14
+    },
+    {
+     "name": "Jayson Tatum",
+     "value": "1.000",
+     "ftm": 17,
+     "fta": 17
+    },
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "value": "1.000",
+     "ftm": 20,
+     "fta": 20
+    },
+    {
+     "name": "Stephen Curry",
+     "value": ".952",
+     "ftm": 40,
+     "fta": 42,
+     "was": ".968"
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": ".941",
+     "ftm": 16,
+     "fta": 17
+    },
+    {
+     "name": "Kevin Love",
+     "value": ".938",
+     "ftm": 15,
+     "fta": 16
+    },
+    {
+     "name": "Tyler Herro",
+     "value": ".935",
+     "ftm": 29,
+     "fta": 31,
+     "was": ".920"
+    },
+    {
+     "name": "Dillon Brooks",
+     "value": ".933",
+     "ftm": 14,
+     "fta": 15,
+     "new": true
+    },
+    {
+     "name": "Dennis Schroder",
+     "value": ".929",
+     "ftm": 13,
+     "fta": 14
+    },
+    {
+     "name": "Desmond Bane",
+     "value": ".926",
+     "ftm": 25,
+     "fta": 27,
+     "new": true
+    },
+    {
+     "name": "Trae Young",
+     "value": ".881",
+     "ftm": 52,
+     "fta": 59
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": ".867",
+     "ftm": 13,
+     "fta": 15
+    },
+    {
+     "name": "Josh Giddey",
+     "value": ".867",
+     "ftm": 13,
+     "fta": 15
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Damian Lillard",
+     "value": "1.000"
+    },
+    {
+     "name": "Jayson Tatum",
+     "value": "1.000"
+    },
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "value": "1.000"
+    },
+    {
+     "name": "Stephen Curry",
+     "value": ".968"
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": ".941"
+    },
+    {
+     "name": "Kevin Love",
+     "value": ".938"
+    },
+    {
+     "name": "Dennis Schroder",
+     "value": ".929"
+    },
+    {
+     "name": "Tyler Herro",
+     "value": ".920"
+    },
+    {
+     "name": "Trae Young",
+     "value": ".881"
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": ".867"
+    },
+    {
+     "name": "Josh Giddey",
+     "value": ".867"
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "rpg",
+   "title": "Rebounding average",
+   "min": "4 games minimum",
+   "cols": [
+    "gp",
+    "reb"
+   ],
+   "floor": "7.6",
+   "rows": [
+    {
+     "name": "Clint Capela",
+     "value": "15.8",
+     "gp": 4,
+     "reb": 63
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": "14.2",
+     "gp": 5,
+     "reb": 71
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": "12.9",
+     "gp": 9,
+     "reb": 116
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "12.0",
+     "gp": 5,
+     "reb": 60
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": "12.0",
+     "gp": 5,
+     "reb": 60
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": "10.0",
+     "gp": 4,
+     "reb": 40
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": "9.7",
+     "gp": 7,
+     "reb": 68,
+     "was": "10.8"
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": "8.5",
+     "gp": 4,
+     "reb": 34
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": "7.6",
+     "gp": 5,
+     "reb": 38
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Clint Capela",
+     "value": "15.8"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": "14.2"
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": "12.9"
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "12.0"
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": "12.0"
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": "10.8"
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": "10.0"
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": "8.5"
+    },
+    {
+     "name": "Draymond Green",
+     "value": "8.5"
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": "7.6"
+    }
+   ],
+   "left": [
+    "Draymond Green"
+   ]
+  },
+  {
+   "key": "apg",
+   "title": "Assists average",
+   "min": "4 games minimum",
+   "cols": [
+    "gp",
+    "ast"
+   ],
+   "floor": "5.3",
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": "9.0",
+     "gp": 6,
+     "ast": 54
+    },
+    {
+     "name": "Draymond Green",
+     "value": "8.2",
+     "gp": 6,
+     "ast": 49,
+     "was": "8.5"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": "7.6",
+     "gp": 5,
+     "ast": 38
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": "7.0",
+     "gp": 4,
+     "ast": 28
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": "6.8",
+     "gp": 4,
+     "ast": 27,
+     "new": true
+    },
+    {
+     "name": "Ja Morant",
+     "value": "6.4",
+     "gp": 5,
+     "ast": 32
+    },
+    {
+     "name": "Tyler Herro",
+     "value": "6.0",
+     "gp": 7,
+     "ast": 42
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": "5.9",
+     "gp": 7,
+     "ast": 41
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": "5.8",
+     "gp": 4,
+     "ast": 23
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": "5.6",
+     "gp": 5,
+     "ast": 28
+    },
+    {
+     "name": "Caris LeVert",
+     "value": "5.3",
+     "gp": 4,
+     "ast": 21
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Trae Young",
+     "value": "9.0"
+    },
+    {
+     "name": "Draymond Green",
+     "value": "8.5"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": "7.6"
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": "7.0"
+    },
+    {
+     "name": "Ja Morant",
+     "value": "6.4"
+    },
+    {
+     "name": "Tyler Herro",
+     "value": "6.0"
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": "5.9"
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": "5.8"
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": "5.6"
+    },
+    {
+     "name": "Caris LeVert",
+     "value": "5.3"
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "bpg",
+   "title": "Blocks average",
+   "min": "4 games minimum",
+   "cols": [
+    "gp",
+    "blk"
+   ],
+   "floor": "1.17",
+   "rows": [
+    {
+     "name": "Daniel Gafford",
+     "value": "2.50",
+     "gp": 4,
+     "blk": 10
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "2.20",
+     "gp": 5,
+     "blk": 11
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": "2.14",
+     "gp": 7,
+     "blk": 15
+    },
+    {
+     "name": "Goga Bitadze",
+     "value": "1.80",
+     "gp": 5,
+     "blk": 9,
+     "new": true
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": "1.71",
+     "gp": 7,
+     "blk": 12,
+     "was": "2.00"
+    },
+    {
+     "name": "Andre Drummond",
+     "value": "1.43",
+     "gp": 7,
+     "blk": 10,
+     "was": "1.17"
+    },
+    {
+     "name": "Clint Capela",
+     "value": "1.25",
+     "gp": 4,
+     "blk": 5
+    },
+    {
+     "name": "Miles Bridges",
+     "value": "1.25",
+     "gp": 4,
+     "blk": 5,
+     "new": true
+    },
+    {
+     "name": "Alex Caruso",
+     "value": "1.20",
+     "gp": 5,
+     "blk": 6
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": "1.20",
+     "gp": 5,
+     "blk": 6
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Daniel Gafford",
+     "value": "2.50"
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "2.20"
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": "2.14"
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": "2.00"
+    },
+    {
+     "name": "Clint Capela",
+     "value": "1.25"
+    },
+    {
+     "name": "Draymond Green",
+     "value": "1.25"
+    },
+    {
+     "name": "Alex Caruso",
+     "value": "1.20"
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": "1.20"
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": "1.20"
+    },
+    {
+     "name": "Andre Drummond",
+     "value": "1.17"
+    }
+   ],
+   "left": [
+    "Draymond Green",
+    "Andrew Wiggins"
+   ]
+  },
+  {
+   "key": "spg",
+   "title": "Steals average",
+   "min": "4 games minimum",
+   "cols": [
+    "gp",
+    "stl"
+   ],
+   "floor": "1.40",
+   "rows": [
+    {
+     "name": "Jimmy Butler III",
+     "value": "3.00",
+     "gp": 4,
+     "stl": 12
+    },
+    {
+     "name": "Draymond Green",
+     "value": "2.33",
+     "gp": 6,
+     "stl": 14,
+     "was": "2.25"
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": "2.00",
+     "gp": 4,
+     "stl": 8
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": "2.00",
+     "gp": 5,
+     "stl": 10
+    },
+    {
+     "name": "Haywood Highsmith",
+     "value": "2.00",
+     "gp": 5,
+     "stl": 10
+    },
+    {
+     "name": "Dillon Brooks",
+     "value": "1.80",
+     "gp": 5,
+     "stl": 9,
+     "new": true
+    },
+    {
+     "name": "Ja Morant",
+     "value": "1.80",
+     "gp": 5,
+     "stl": 9
+    },
+    {
+     "name": "Caris LeVert",
+     "value": "1.75",
+     "gp": 4,
+     "stl": 7
+    },
+    {
+     "name": "Alex Caruso",
+     "value": "1.60",
+     "gp": 5,
+     "stl": 8
+    },
+    {
+     "name": "Stephen Curry",
+     "value": "1.50",
+     "gp": 6,
+     "stl": 9
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "1.40",
+     "gp": 5,
+     "stl": 7
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jimmy Butler III",
+     "value": "3.00"
+    },
+    {
+     "name": "Draymond Green",
+     "value": "2.25"
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": "2.00"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": "2.00"
+    },
+    {
+     "name": "Haywood Highsmith",
+     "value": "2.00"
+    },
+    {
+     "name": "Ja Morant",
+     "value": "1.80"
+    },
+    {
+     "name": "Caris LeVert",
+     "value": "1.75"
+    },
+    {
+     "name": "Alex Caruso",
+     "value": "1.60"
+    },
+    {
+     "name": "Stephen Curry",
+     "value": "1.50"
+    },
+    {
+     "name": "Anthony Davis",
+     "value": "1.40"
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "gp",
+   "title": "Games",
+   "min": null,
+   "cols": [],
+   "floor": 6,
+   "rows": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 9
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 7,
+     "was": 6
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 7,
+     "was": 6
+    },
+    {
+     "name": "Caleb Martin",
+     "value": 7
+    },
+    {
+     "name": "Coby White",
+     "value": 7,
+     "new": true
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 7
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 7,
+     "was": 6
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 6,
+     "new": true
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 6
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 6
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 6,
+     "new": true
+    },
+    {
+     "name": "Draymond Green",
+     "value": 6,
+     "new": true
+    },
+    {
+     "name": "Kevin Love",
+     "value": 6
+    },
+    {
+     "name": "Naji Marshall",
+     "value": 6
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 6,
+     "new": true
+    },
+    {
+     "name": "Trae Young",
+     "value": 6
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 9
+    },
+    {
+     "name": "Caleb Martin",
+     "value": 7
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 7
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 6
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 6
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 6
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 6
+    },
+    {
+     "name": "Kevin Love",
+     "value": 6
+    },
+    {
+     "name": "Naji Marshall",
+     "value": 6
+    },
+    {
+     "name": "Trae Young",
+     "value": 6
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 6
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "min",
+   "title": "Minutes",
+   "min": null,
+   "cols": [],
+   "floor": 187,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 264,
+     "was": 229
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 246
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 245
+    },
+    {
+     "name": "Trae Young",
+     "value": 237
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 235,
+     "new": true
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 232,
+     "was": 221
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 232
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 229,
+     "was": 187
+    },
+    {
+     "name": "Draymond Green",
+     "value": 223,
+     "new": true
+    },
+    {
+     "name": "Coby White",
+     "value": 220,
+     "new": true
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 209
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 201,
+     "new": true
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 197
+    },
+    {
+     "name": "Ja Morant",
+     "value": 196
+    },
+    {
+     "name": "Dillon Brooks",
+     "value": 189,
+     "new": true
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 246
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 245
+    },
+    {
+     "name": "Trae Young",
+     "value": 237
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 232
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 229
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 221
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 209
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 197
+    },
+    {
+     "name": "Ja Morant",
+     "value": 196
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 187
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "pts",
+   "title": "Points",
+   "min": null,
+   "cols": [],
+   "floor": 109,
+   "rows": [
+    {
+     "name": "Stephen Curry",
+     "value": 187,
+     "was": 135
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 178,
+     "was": 155
+    },
+    {
+     "name": "Trae Young",
+     "value": 166
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 146
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 136
+    },
+    {
+     "name": "Ja Morant",
+     "value": 134
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 127
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 122,
+     "new": true
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 122
+    },
+    {
+     "name": "Coby White",
+     "value": 118,
+     "new": true
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 116,
+     "new": true
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 110
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 109
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Trae Young",
+     "value": 166
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 155
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 146
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 136
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 135
+    },
+    {
+     "name": "Ja Morant",
+     "value": 134
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 127
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 122
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 110
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 109
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "fga",
+   "title": "Field goal attempts",
+   "min": null,
+   "cols": [],
+   "floor": 88,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 137,
+     "was": 119
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 128,
+     "was": 89
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 122
+    },
+    {
+     "name": "Trae Young",
+     "value": 122
+    },
+    {
+     "name": "Ja Morant",
+     "value": 119
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 111
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 106,
+     "was": 88
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 104
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 95
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 91
+    },
+    {
+     "name": "Coby White",
+     "value": 91,
+     "new": true
+    }
+   ],
+   "at2025": [
+    {
+     "name": "DeMar DeRozan",
+     "value": 122
+    },
+    {
+     "name": "Trae Young",
+     "value": 122
+    },
+    {
+     "name": "Ja Morant",
+     "value": 119
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 119
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 111
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 104
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 95
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 91
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 89
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 88
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "fgm",
+   "title": "Field goals made",
+   "min": null,
+   "cols": [],
+   "floor": 40,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 64,
+     "was": 57
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 58,
+     "was": 42
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 55
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 51
+    },
+    {
+     "name": "Ja Morant",
+     "value": 51
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 51
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 50,
+     "was": 40
+    },
+    {
+     "name": "Trae Young",
+     "value": 50
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 49
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 44
+    },
+    {
+     "name": "Coby White",
+     "value": 42,
+     "new": true
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Tyler Herro",
+     "value": 57
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 55
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 51
+    },
+    {
+     "name": "Ja Morant",
+     "value": 51
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 51
+    },
+    {
+     "name": "Trae Young",
+     "value": 50
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 49
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 44
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 42
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 40
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "ast",
+   "title": "Assists",
+   "min": null,
+   "cols": [],
+   "floor": 25,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 54
+    },
+    {
+     "name": "Draymond Green",
+     "value": 49,
+     "was": 34
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 42,
+     "was": 36
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 41
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 38
+    },
+    {
+     "name": "Ja Morant",
+     "value": 32
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 30
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 28
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": 28
+    },
+    {
+     "name": "Coby White",
+     "value": 27,
+     "new": true
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": 27,
+     "new": true
+    },
+    {
+     "name": "LeBron James",
+     "value": 25
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Trae Young",
+     "value": 54
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 41
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 38
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 36
+    },
+    {
+     "name": "Draymond Green",
+     "value": 34
+    },
+    {
+     "name": "Ja Morant",
+     "value": 32
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 30
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 28
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": 28
+    },
+    {
+     "name": "LeBron James",
+     "value": 25
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "fg3a",
+   "title": "3-point attempts",
+   "min": null,
+   "cols": [],
+   "floor": 28,
+   "rows": [
+    {
+     "name": "Stephen Curry",
+     "value": 66,
+     "was": 44
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 60,
+     "was": 54
+    },
+    {
+     "name": "Trae Young",
+     "value": 48
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": 44,
+     "new": true
+    },
+    {
+     "name": "Coby White",
+     "value": 43,
+     "was": 34
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 36,
+     "was": 28
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 35
+    },
+    {
+     "name": "Trey Murphy III",
+     "value": 32
+    },
+    {
+     "name": "Davion Mitchell",
+     "value": 31,
+     "new": true
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 30,
+     "new": true
+    },
+    {
+     "name": "Ja Morant",
+     "value": 29
+    },
+    {
+     "name": "Anthony Edwards",
+     "value": 28
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": 28
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Tyler Herro",
+     "value": 54
+    },
+    {
+     "name": "Trae Young",
+     "value": 48
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 44
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 35
+    },
+    {
+     "name": "Coby White",
+     "value": 34
+    },
+    {
+     "name": "Trey Murphy III",
+     "value": 32
+    },
+    {
+     "name": "Ja Morant",
+     "value": 29
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 28
+    },
+    {
+     "name": "Anthony Edwards",
+     "value": 28
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": 28
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "fg3m",
+   "title": "3-pointers made",
+   "min": null,
+   "cols": [],
+   "floor": 10,
+   "rows": [
+    {
+     "name": "Stephen Curry",
+     "value": 31,
+     "was": 21
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 21,
+     "was": 18
+    },
+    {
+     "name": "Coby White",
+     "value": 18,
+     "was": 13
+    },
+    {
+     "name": "Trae Young",
+     "value": 14
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 13,
+     "new": true
+    },
+    {
+     "name": "Davion Mitchell",
+     "value": 13,
+     "new": true
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 13,
+     "new": true
+    },
+    {
+     "name": "Ja Morant",
+     "value": 12
+    },
+    {
+     "name": "Keegan Murray",
+     "value": 12
+    },
+    {
+     "name": "Trey Murphy III",
+     "value": 12
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 11
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": 11
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": 11,
+     "new": true
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": 10
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 10
+    },
+    {
+     "name": "Jalen Green",
+     "value": 10,
+     "new": true
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Stephen Curry",
+     "value": 21
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 18
+    },
+    {
+     "name": "Trae Young",
+     "value": 14
+    },
+    {
+     "name": "Coby White",
+     "value": 13
+    },
+    {
+     "name": "Ja Morant",
+     "value": 12
+    },
+    {
+     "name": "Keegan Murray",
+     "value": 12
+    },
+    {
+     "name": "Trey Murphy III",
+     "value": 12
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 11
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": 11
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": 10
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 10
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "fta",
+   "title": "Free throw attempts",
+   "min": null,
+   "cols": [],
+   "floor": 22,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 59
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 47
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 42,
+     "was": 31
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 36
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 35
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 34
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 31,
+     "was": 25
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 27,
+     "new": true
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 26
+    },
+    {
+     "name": "Ja Morant",
+     "value": 26
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": 26,
+     "new": true
+    },
+    {
+     "name": "Paolo Banchero",
+     "value": 25,
+     "new": true
+    },
+    {
+     "name": "Devin Booker",
+     "value": 23,
+     "new": true
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 22
+    },
+    {
+     "name": "LeBron James",
+     "value": 22
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Trae Young",
+     "value": 59
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 47
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 36
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 35
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 34
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 31
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 26
+    },
+    {
+     "name": "Ja Morant",
+     "value": 26
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 25
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 22
+    },
+    {
+     "name": "LeBron James",
+     "value": 22
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "ftm",
+   "title": "Free throws made",
+   "min": null,
+   "cols": [],
+   "floor": 20,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 52
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 40,
+     "was": 30
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 37
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 30
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 29,
+     "was": 23
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 28
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 25,
+     "new": true
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 23
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": 22,
+     "new": true
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 21
+    },
+    {
+     "name": "Ja Morant",
+     "value": 20
+    },
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "value": 20
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Trae Young",
+     "value": 52
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 37
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 30
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 30
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 28
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 23
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 23
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 21
+    },
+    {
+     "name": "Ja Morant",
+     "value": 20
+    },
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "value": 20
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "reb",
+   "title": "Rebounds",
+   "min": null,
+   "cols": [],
+   "floor": 36,
+   "rows": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 116
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 71
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 68,
+     "was": 65
+    },
+    {
+     "name": "Clint Capela",
+     "value": 63
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 60
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": 60
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 42,
+     "new": true
+    },
+    {
+     "name": "Draymond Green",
+     "value": 42,
+     "new": true
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 42,
+     "was": 39
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 40,
+     "new": true
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 40
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 38
+    },
+    {
+     "name": "Kel'el Ware",
+     "value": 36,
+     "new": true
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 36
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 116
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 71
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 65
+    },
+    {
+     "name": "Clint Capela",
+     "value": 63
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 60
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": 60
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 40
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 39
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 38
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 36
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "oreb",
+   "title": "Offensive rebounds",
+   "min": null,
+   "cols": [],
+   "floor": 9,
+   "rows": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 39
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 23
+    },
+    {
+     "name": "Clint Capela",
+     "value": 20
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 16
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 14
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 13
+    },
+    {
+     "name": "Zach Edey",
+     "value": 13
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 12,
+     "was": 9
+    },
+    {
+     "name": "Goga Bitadze",
+     "value": 12,
+     "new": true
+    },
+    {
+     "name": "Wendell Carter Jr.",
+     "value": 12,
+     "new": true
+    },
+    {
+     "name": "Keegan Murray",
+     "value": 11
+    },
+    {
+     "name": "Kel'el Ware",
+     "value": 11,
+     "new": true
+    },
+    {
+     "name": "Gui Santos",
+     "value": 10,
+     "new": true
+    },
+    {
+     "name": "Kevon Looney",
+     "value": 10
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 9,
+     "new": true
+    },
+    {
+     "name": "Brandin Podziemski",
+     "value": 9,
+     "new": true
+    },
+    {
+     "name": "Jakob Poeltl",
+     "value": 9
+    },
+    {
+     "name": "Moussa Diabate",
+     "value": 9,
+     "new": true
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 39
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 23
+    },
+    {
+     "name": "Clint Capela",
+     "value": 20
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 16
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 14
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 13
+    },
+    {
+     "name": "Zach Edey",
+     "value": 13
+    },
+    {
+     "name": "Keegan Murray",
+     "value": 11
+    },
+    {
+     "name": "Kevon Looney",
+     "value": 10
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 9
+    },
+    {
+     "name": "Jakob Poeltl",
+     "value": 9
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "dreb",
+   "title": "Defensive rebounds",
+   "min": null,
+   "cols": [],
+   "floor": 30,
+   "rows": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 77
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 57
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": 53
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 52,
+     "was": 49
+    },
+    {
+     "name": "Clint Capela",
+     "value": 43
+    },
+    {
+     "name": "Draymond Green",
+     "value": 40,
+     "was": 32
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 38,
+     "was": 35
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 37
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 31,
+     "new": true
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 30,
+     "new": true
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 30
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 30
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 77
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 57
+    },
+    {
+     "name": "Nikola Vucevic",
+     "value": 53
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 49
+    },
+    {
+     "name": "Clint Capela",
+     "value": 43
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 37
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 35
+    },
+    {
+     "name": "Draymond Green",
+     "value": 32
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 30
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 30
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "stl",
+   "title": "Steals",
+   "min": null,
+   "cols": [],
+   "floor": 7,
+   "rows": [
+    {
+     "name": "Draymond Green",
+     "value": 14,
+     "was": 9
+    },
+    {
+     "name": "Jimmy Butler III",
+     "value": 12
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 10
+    },
+    {
+     "name": "Haywood Highsmith",
+     "value": 10,
+     "was": 8
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 9,
+     "was": 8
+    },
+    {
+     "name": "Dillon Brooks",
+     "value": 9,
+     "new": true
+    },
+    {
+     "name": "Ja Morant",
+     "value": 9
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 9,
+     "new": true
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 8
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": 8
+    },
+    {
+     "name": "Coby White",
+     "value": 8,
+     "new": true
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 8
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 7
+    },
+    {
+     "name": "Caris LeVert",
+     "value": 7
+    },
+    {
+     "name": "Jordan Goodwin",
+     "value": 7,
+     "new": true
+    },
+    {
+     "name": "Kent Bazemore",
+     "value": 7
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jimmy Butler III",
+     "value": 12
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 10
+    },
+    {
+     "name": "Draymond Green",
+     "value": 9
+    },
+    {
+     "name": "Ja Morant",
+     "value": 9
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 8
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 8
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "value": 8
+    },
+    {
+     "name": "Haywood Highsmith",
+     "value": 8
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 8
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 7
+    },
+    {
+     "name": "Caris LeVert",
+     "value": 7
+    },
+    {
+     "name": "Kent Bazemore",
+     "value": 7
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "blk",
+   "title": "Blocks",
+   "min": null,
+   "cols": [],
+   "floor": 6,
+   "rows": [
+    {
+     "name": "Kyle Anderson",
+     "value": 15
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 12
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 11
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 10,
+     "was": 7
+    },
+    {
+     "name": "Daniel Gafford",
+     "value": 10
+    },
+    {
+     "name": "Goga Bitadze",
+     "value": 9,
+     "new": true
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 9
+    },
+    {
+     "name": "Jakob Poeltl",
+     "value": 8
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 6
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 6
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 6
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": 6
+    },
+    {
+     "name": "Kel'el Ware",
+     "value": 6,
+     "new": true
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 6
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Kyle Anderson",
+     "value": 15
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 12
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 11
+    },
+    {
+     "name": "Daniel Gafford",
+     "value": 10
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 9
+    },
+    {
+     "name": "Jakob Poeltl",
+     "value": 8
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 7
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 6
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 6
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 6
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": 6
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 6
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "pf",
+   "title": "Personal fouls",
+   "min": null,
+   "cols": [],
+   "floor": 15,
+   "rows": [
+    {
+     "name": "Draymond Green",
+     "value": 25,
+     "was": 17
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 25
+    },
+    {
+     "name": "Dillon Brooks",
+     "value": 23,
+     "new": true
+    },
+    {
+     "name": "Coby White",
+     "value": 21,
+     "was": 16
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 21
+    },
+    {
+     "name": "Herbert Jones",
+     "value": 20
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 18
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 17
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 16
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 16
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": 15
+    },
+    {
+     "name": "LaMelo Ball",
+     "value": 15,
+     "new": true
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 15
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Jonas Valanciunas",
+     "value": 25
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 21
+    },
+    {
+     "name": "Herbert Jones",
+     "value": 20
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 18
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 17
+    },
+    {
+     "name": "Draymond Green",
+     "value": 17
+    },
+    {
+     "name": "Coby White",
+     "value": 16
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 16
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 16
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": 15
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 15
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "tov",
+   "title": "Turnovers",
+   "min": null,
+   "cols": [],
+   "floor": 14,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 29,
+     "was": 27
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 27,
+     "was": 20
+    },
+    {
+     "name": "Draymond Green",
+     "value": 24,
+     "was": 16
+    },
+    {
+     "name": "Ja Morant",
+     "value": 24
+    },
+    {
+     "name": "Trae Young",
+     "value": 24
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 20
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 17
+    },
+    {
+     "name": "Coby White",
+     "value": 16,
+     "was": 14
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 15
+    },
+    {
+     "name": "Desmond Bane",
+     "value": 15,
+     "new": true
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 14
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 14
+    },
+    {
+     "name": "Zach LaVine",
+     "value": 14
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Tyler Herro",
+     "value": 27
+    },
+    {
+     "name": "Ja Morant",
+     "value": 24
+    },
+    {
+     "name": "Trae Young",
+     "value": 24
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 20
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 20
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 17
+    },
+    {
+     "name": "Draymond Green",
+     "value": 16
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 15
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 14
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 14
+    },
+    {
+     "name": "Coby White",
+     "value": 14
+    },
+    {
+     "name": "Zach LaVine",
+     "value": 14
+    }
+   ],
+   "left": []
+  },
+  {
+   "key": "dq",
+   "title": "Disqualifications",
+   "min": null,
+   "cols": [],
+   "floor": 1,
+   "rows": [
+    {
+     "name": "Draymond Green",
+     "value": 2,
+     "was": 1
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 1
+    },
+    {
+     "name": "Anthony Tolliver",
+     "value": 1
+    },
+    {
+     "name": "Darius Garland",
+     "value": 1,
+     "new": true
+    },
+    {
+     "name": "Dillon Brooks",
+     "value": 1,
+     "new": true
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 1
+    },
+    {
+     "name": "Ivica Zubac",
+     "value": 1
+    },
+    {
+     "name": "Jalen Suggs",
+     "value": 1,
+     "new": true
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 1
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": 1
+    },
+    {
+     "name": "Scotty Pippen Jr.",
+     "value": 1
+    }
+   ],
+   "at2025": [
+    {
+     "name": "Alex Caruso",
+     "value": 1
+    },
+    {
+     "name": "Anthony Tolliver",
+     "value": 1
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 1
+    },
+    {
+     "name": "Draymond Green",
+     "value": 1
+    },
+    {
+     "name": "Ivica Zubac",
+     "value": 1
+    },
+    {
+     "name": "Jonas Valanciunas",
+     "value": 1
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": 1
+    },
+    {
+     "name": "Scotty Pippen Jr.",
+     "value": 1
+    }
+   ],
+   "left": []
+  }
+ ],
+ "checks": {
+  "plays": {
+   "boxed": 31,
+   "built": 6,
+   "lines": 628,
+   "differ": {
+    "pts": 0,
+    "fgm": 0,
+    "fga": 0,
+    "fg3m": 0,
+    "fg3a": 5,
+    "ftm": 0,
+    "fta": 0,
+    "oreb": 0,
+    "dreb": 2,
+    "reb": 2,
+    "ast": 2,
+    "stl": 0,
+    "blk": 0,
+    "tov": 0,
+    "pf": 2
+   },
+   "examples": [
+    "2022-04-13 Terry Rozier: fg3a 8 in the box score, 7 from the plays",
+    "2022-04-13 LaMelo Ball: fg3a 14 in the box score, 12 from the plays",
+    "2022-04-13 Kelly Oubre Jr.: fg3a 4 in the box score, 3 from the plays",
+    "2022-04-13 Lonnie Walker IV: fg3a 4 in the box score, 3 from the plays",
+    "2022-04-13 Brandon Ingram: fg3a 2 in the box score, 1 from the plays",
+    "2025-04-16 Andrew Wiggins: ast 3 in the box score, 2 from the plays",
+    "2025-04-16 Alec Burks: ast 1 in the box score, 2 from the plays",
+    "2025-04-18 Dereck Lively II: dreb 4 in the box score, 3 from the plays",
+    "2025-04-18 Dereck Lively II: reb 6 in the box score, 5 from the plays",
+    "2025-04-18 Klay Thompson: dreb 1 in the box score, 2 from the plays",
+    "2025-04-18 Klay Thompson: reb 2 in the box score, 3 from the plays",
+    "2026-04-17 Draymond Green: pf 6 in the box score, 5 from the plays",
+    "2026-04-17 Haywood Highsmith: pf 2 in the box score, 1 from the plays"
+   ],
+   "lineupNotFive": [
+    "2023-04-12 OKC@NOP"
+   ],
+   "minutesFurthestOff": "2022-04-15 Jarrett Allen: 36 in the box score, 35.49 from the plays"
+  },
+  "guide": {
+   "through": 2025,
+   "differences": [
+    {
+     "against": "Play-In guide",
+     "table": "p10 Three-Point Field Goal Attempts",
+     "text": "printed 45; counted 47 (Atlanta vs. Miami, 2025-04-18)",
+     "verdict": "slip",
+     "why": "p. 10, team high for three-point attempts: the tile prints 45 (Boston in 2021, Atlanta in 2025). The guide's own record book (p. 21) prints 47 for Atlanta on April 18, 2025, and so does ESPN's box score"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "p10 Free Throws Made",
+     "text": "holders printed Portland 2020-04-15; counted Portland vs. Memphis, 2020-08-15",
+     "verdict": "slip",
+     "why": "p. 10, team highs for free throws made and attempted: the tiles date Portland's game April 15, 2020. It was Aug. 15, 2020, as pp. 4 and 20 print it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "p10 Free Throws Made",
+     "text": "printed Portland vs. Memphis, 2020-04-15: no such game",
+     "verdict": "slip",
+     "why": "p. 10, team highs for free throws made and attempted: the tiles date Portland's game April 15, 2020. It was Aug. 15, 2020, as pp. 4 and 20 print it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "p10 Free Throw Attempts",
+     "text": "holders printed Portland 2020-04-15; counted Portland vs. Memphis, 2020-08-15",
+     "verdict": "slip",
+     "why": "p. 10, team highs for free throws made and attempted: the tiles date Portland's game April 15, 2020. It was Aug. 15, 2020, as pp. 4 and 20 print it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "p10 Free Throw Attempts",
+     "text": "printed Portland vs. Memphis, 2020-04-15: no such game",
+     "verdict": "slip",
+     "why": "p. 10, team highs for free throws made and attempted: the tiles date Portland's game April 15, 2020. It was Aug. 15, 2020, as pp. 4 and 20 print it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp14-16 HIGHEST REBOUNDING AVERAGE",
+     "text": "Domantas Sabonis: G printed 4, ESPN 5",
+     "verdict": "slip",
+     "why": "p. 14, rebounding average: the G column says 4 for Domantas Sabonis. 71 rebounds at the printed 14.2 a game is 5 games, which is what the assists table prints for him"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp14-16 HIGHEST ASSISTS AVERAGE",
+     "text": "Dejounte Murray: printed 7.3, ESPN 7.000",
+     "verdict": "open",
+     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp14-16 HIGHEST ASSISTS AVERAGE",
+     "text": "Dejounte Murray: AST printed 29, ESPN 28",
+     "verdict": "open",
+     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp14-16 MOST ASSISTS",
+     "text": "Dejounte Murray: printed 29, ESPN 28",
+     "verdict": "open",
+     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp17-23 player: Most free throws made, one quarter",
+     "text": "printed Shai Gilgeous-Alexander, Oklahoma City vs. Minnesota, April 14, 2023 (3 rd ): Oklahoma City was on the road (at)",
+     "verdict": "slip",
+     "why": "p. 18, most free throws made and attempted in a quarter: \"Oklahoma City vs. Minnesota\" for Shai Gilgeous-Alexander on April 14, 2023. Oklahoma City played at Minnesota; the NBA Guide 2026-27 prints \"at\""
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp17-23 player: Most free throw attempts, one quarter",
+     "text": "printed Shai Gilgeous-Alexander, Oklahoma City vs. Minnesota, April 14, 2023 (3 rd ): Oklahoma City was on the road (at)",
+     "verdict": "slip",
+     "why": "p. 18, most free throws made and attempted in a quarter: \"Oklahoma City vs. Minnesota\" for Shai Gilgeous-Alexander on April 14, 2023. Oklahoma City played at Minnesota; the NBA Guide 2026-27 prints \"at\""
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp17-23 player: Most rebounds, one half",
+     "text": "printed 16—Jonas Valančiūnas, Memphis vs. San Antonio, May 19, 2021 (1 st ): counted 15",
+     "verdict": "slip",
+     "why": "p. 18, most rebounds in a half: 16 for Jonas Valančiūnas (May 19, 2021, first half). The NBA Guide 2026-27, printed after it, has 15, and the plays have 15 (9 in the first quarter, 6 in the second)"
+    },
+    {
+     "against": "Play-In guide",
+     "table": "pp17-23 team: Highest free throw percentage, one team, game",
+     "text": "printed (124/26) for Dallas at Sacramento, April 16, 2025 (124/26): counted 24/26",
+     "verdict": "slip",
+     "why": "p. 21, highest free throw percentage by a team: \"(124/26)\" for Dallas on April 16, 2025. 24 of 26 is the printed .923"
+    }
+   ],
+   "book": {
+    "records": 128,
+    "same": 124,
+    "differ": 4,
+    "entries": 555,
+    "tiesCut": 2
+   }
+  },
+  "nbaGuide": {
+   "through": 2026,
+   "differences": [
+    {
+     "against": "NBA Guide 2026-27",
+     "table": "career leaders ast",
+     "text": "Dejounte Murray: printed 29, ESPN 28",
+     "verdict": "open",
+     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
+    }
+   ],
+   "book": {
+    "records": 128,
+    "same": 128,
+    "differ": 0,
+    "entries": 599,
+    "tiesCut": 0
+   }
+  }
+ },
+ "printSlips": [
+  {
+   "page": "p. 4",
+   "printed": "Playoff spots: Golden State (#7 seed) and Memphis (#8 seed) P",
+   "why": "a stray P after the line (a mark of the layout)"
+  },
+  {
+   "page": "p. 4",
+   "printed": "Playoff spots: Orlando (#7 seed) and Miami (#8 seed) P",
+   "why": "a stray P after the line (a mark of the layout)"
+  },
+  {
+   "page": "p. 4",
+   "printed": "Playoff spots: Philadelphia (#7 seed) and Miami (#8 seed) P",
+   "why": "a stray P after the line (a mark of the layout)"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most minutes, game: Onyeka Okongwu, Atlanta vs, Miami, April 18, 2025 (OT)",
+   "why": "a comma for the full stop in \"vs.\""
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most free throws made, no misses, game: J ayson Tatum, Boston vs. Washington, May 18, 2021",
+   "why": "a space inside the first name"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most free throws made, no misses, game: D amian Lillard, Portland vs. Memphis, Aug. 15, 2020",
+   "why": "a space inside the first name"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most free throws made, no misses, game: S tephen Curry, Golden State vs. Memphis, April 15, 2025",
+   "why": "a space inside the first name"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most offensive rebounds, one half: Clint Capela, Atlanta at Miami April 11, 2023 (2 nd )",
+   "why": "no comma before the date"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most blocked shots, quarter: Onyeka Okongwu, Atlanta at Miami, April, 11, 2023 (3 rd )",
+   "why": "a comma after the month"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most free throw attempts, one team, one quarter: Atlanta at Orlando, April 15, 2025",
+   "why": "the quarter is not printed (it was the 4th)"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most assists, one team, one quarter: Dallas at Sacramento, April 16, 2025",
+   "why": "the quarter is not printed (it was the 2nd)"
+  },
+  {
+   "page": "pp. 17-23",
+   "printed": "Most steals, one team, one quarter: Dallas at Sacramento, April 16, 2025",
+   "why": "the quarter is not printed (it was the 2nd)"
+  },
+  {
+   "page": "p. 15",
+   "printed": "MOST MINUTES PLAYED: CJ McCullum",
+   "why": "CJ McCollum's name is misspelled"
+  }
+ ],
+ "facts": [
+  "The 2026 Play-In: 6 games, home teams 4-2. Through 2026 home teams are 25-12 (.676); it was 21-10 through 2025.",
+  "7 seeds: 12-3 (10-2 through 2025); 12 of 12 reached the playoffs.",
+  "8 seeds: 9-13 (7-12 through 2025); 9 of 13 reached the playoffs.",
+  "9 seeds: 10-10 (9-8 through 2025); 3 of 13 reached the playoffs.",
+  "10 seeds: 6-11 (5-9 through 2025); 1 of 12 reached the playoffs.",
+  "Team high, field goal attempts: 113 (Charlotte vs. Miami, April 14, 2026); it was 105.",
+  "Team high, three-point field goals made: 19 (Golden State at LA Clippers, April 15, 2026); it was 18.",
+  "Team high, three-point field goal attempts: 56 (Charlotte vs. Miami, April 14, 2026); it was 47.",
+  "Team high, free throw percentage: 100.0% (Charlotte vs. Miami, April 14, 2026; LA Clippers vs. Golden State, April 15, 2026; Phoenix vs. Golden State, April 17, 2026); it was 93.3%.",
+  "Career, minutes: Tyler Herro leads with 264; Jonas Valanciunas led through 2025 with 246.",
+  "Career, points: Stephen Curry leads with 187; Trae Young led through 2025 with 166.",
+  "Career, field goal attempts: Tyler Herro leads with 137; DeMar DeRozan and Trae Young led through 2025 with 122.",
+  "Career, 3-point attempts: Stephen Curry leads with 66; Tyler Herro led through 2025 with 54.",
+  "Career, steals: Draymond Green leads with 14; Jimmy Butler III led through 2025 with 12.",
+  "Career, personal fouls: Draymond Green and Jonas Valanciunas are level at 25; Jonas Valanciunas led through 2025 with 25.",
+  "Career, disqualifications: Draymond Green leads with 2; 8 players were level at 1 through 2025.",
+  "Single-game points (31 or more): Deni Avdija 41 (Portland, April 14, 2026); Jalen Green 36 (Phoenix, April 17, 2026); Jalen Green 35 (Phoenix, April 14, 2026); Stephen Curry 35 (Golden State, April 15, 2026); Desmond Bane 34 (Orlando, April 15, 2026); Tyrese Maxey 31 (Philadelphia, April 15, 2026) joined the list.",
+  "Single-game field goals (12 or more): Deni Avdija 15 (Portland, April 14, 2026); Jalen Green 14 (Phoenix, April 14, 2026); Jalen Green 14 (Phoenix, April 17, 2026); Davion Mitchell 12 (Miami, April 14, 2026); LaMelo Ball 12 (Charlotte, April 14, 2026); Stephen Curry 12 (Golden State, April 15, 2026) joined the list.",
+  "Single-game free throws (9 or more): Desmond Bane 10 (Orlando, April 15, 2026); Devin Booker 10 (Phoenix, April 17, 2026) joined the list.",
+  "Single-game 3-pointers (5 or more): Jalen Green 8 (Phoenix, April 17, 2026); Stephen Curry 7 (Golden State, April 15, 2026); Brandon Miller 5 (Charlotte, April 14, 2026); Coby White 5 (Charlotte, April 14, 2026); Miles Bridges 5 (Charlotte, April 14, 2026); Bennedict Mathurin 5 (LA Clippers, April 15, 2026); Kelly Oubre Jr. 5 (Philadelphia, April 15, 2026) joined the list.",
+  "Single-game rebounds (15 or more): Kel'el Ware 19 (Miami, April 14, 2026) joined the list.",
+  "Single-game assists (10 or more): Deni Avdija 12 (Portland, April 14, 2026); LaMelo Ball 10 (Charlotte, April 14, 2026); Kris Dunn 10 (LA Clippers, April 15, 2026) joined the list.",
+  "Single-game steals (4 or more): Jordan Goodwin 6 (Phoenix, April 17, 2026); Dillon Brooks 4 (Phoenix, April 14, 2026); Royce O'Neale 4 (Phoenix, April 14, 2026); Toumani Camara 4 (Portland, April 14, 2026); Draymond Green 4 (Golden State, April 15, 2026) joined the list.",
+  "Single-game blocks (4 or more): Kel'el Ware 5 (Miami, April 14, 2026); Goga Bitadze 4 (Orlando, April 17, 2026) joined the list."
+ ],
+ "notCounted": [
+  "A missed end-of-period heave (a 2025-26 rule) is in no player's line; the guides' team records leave it out as well, and so does this count.",
+  "Halves and quarters are counted from ESPN's play-by-play. In the 31 games that have a box score the plays differ from it on 13 of 9420 numbers."
+ ]
+}

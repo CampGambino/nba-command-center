@@ -1885,6 +1885,7 @@ fs.mkdirSync(path.join(root, "docs", "lib", "records"), { recursive: true });
 fs.copyFileSync(path.join(root, "src", "records", "cuphistory.js"), path.join(root, "docs", "lib", "records", "cuphistory.js"));   // 0.258.0: the Cup tab's records by season and round
 fs.copyFileSync(path.join(root, "src", "records", "game7.js"), path.join(root, "docs", "lib", "records", "game7.js"));   // 0.276.0: the Game 7s tab
 fs.copyFileSync(path.join(root, "src", "data", "nba-game7.json"), path.join(root, "docs", "ref", "nba-game7.json"));
+fs.copyFileSync(path.join(root, "src", "data", "nba-playin.json"), path.join(root, "docs", "ref", "nba-playin.json"));   // 0.277.0: the Play-In tab
 fs.mkdirSync(path.join(root, "docs", "lib", "anticipate"), { recursive: true });
 for (const f of ["tonight.js", "briefing.js", "buzz.js", "ledger.js", "weigh.js", "overlaps.js"]) fs.copyFileSync(path.join(root, "src", "anticipate", f), path.join(root, "docs", "lib", "anticipate", f));
 fs.mkdirSync(path.join(root, "docs", "lib", "site"), { recursive: true });

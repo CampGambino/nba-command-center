@@ -41,7 +41,10 @@ The NBA posts a guide before each postseason event. Each is read once, and the p
 | `nba-game7-guide-<year>.json` | the NBA's Game 7 Guide (through the playoffs before it) | `python3 tools/postseason/parse-game7.py <pdf> src/data/nba-game7-guide-<year>.json` (stops on any line it can't read; lists the guide's own slips) |
 | `nba-game7.json` | the guide plus that year's Game 7s | `node tools/postseason/pull-espn.mjs <dir> --dates <the guide's Game 7 dates>`, `node tools/postseason/pull-espn.mjs <dir> --from <play-in> --to <Finals>`, then `node tools/postseason/build-game7.mjs <first dir> <second dir>` (the season, the year and the Game 7 head coaches are set at the top of the build tool) |
 
-The pulls are ESPN's box scores and stay off the repo (the PC keeps a copy under `data/postseason-espn/`).
+| `nba-playin-guide-<year>.json` | the NBA's Play-In Tournament Information Guide (through the Play-In before it) | `python3 tools/postseason/parse-playin.py <pdf> src/data/nba-playin-guide-<year>.json` (by word position; stops on any line it can't read) |
+| `nba-playin.json` | every table of that guide, counted from ESPN's play-in games through the newest Play-In | `node tools/postseason/pull-espn.mjs <dir> --dates <every play-in date before this year> --plays`, `node tools/postseason/pull-espn.mjs <dir2> --dates <this year's play-in dates> --plays`, then `node tools/postseason/build-playin.mjs <dir> <dir2> --out src/data/nba-playin.json`. The guide is the check on the count through its own year; the NBA Guide's Play-In record book and career leaders are the check on the newest year. What is known about each difference is typed into `KNOWN` at the foot of the build tool; a new difference prints as OPEN |
+
+The pulls are ESPN's box scores and play-by-play and stay off the repo (the PC keeps a copy under `data/postseason-espn/`).
 
 ## 3. One-off tools that name the season's files
 

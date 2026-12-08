@@ -1,0 +1,8320 @@
+{
+ "source": "NBA 2026 Play-In Tournament Information Guide (23 pages), read by tools/postseason/parse-playin.py",
+ "through": "2025 Play-In",
+ "disneyNote": "Game played at Walt Disney World Resort near Orlando, Fla.",
+ "results": [
+  {
+   "year": 2025,
+   "conf": "West",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Golden State",
+     "winSeed": 7,
+     "winPts": 121,
+     "winnerHome": true,
+     "loser": "Memphis",
+     "loseSeed": 8,
+     "losePts": 116,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Dallas",
+     "winSeed": 10,
+     "winPts": 120,
+     "winnerHome": false,
+     "loser": "Sacramento",
+     "loseSeed": 9,
+     "losePts": 106,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Memphis",
+     "winSeed": 8,
+     "winPts": 120,
+     "winnerHome": true,
+     "loser": "Dallas",
+     "loseSeed": 10,
+     "losePts": 106,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Golden State",
+     "seed": 7
+    },
+    {
+     "team": "Memphis",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2025,
+   "conf": "East",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Orlando",
+     "winSeed": 7,
+     "winPts": 120,
+     "winnerHome": true,
+     "loser": "Atlanta",
+     "loseSeed": 8,
+     "losePts": 95,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Miami",
+     "winSeed": 10,
+     "winPts": 109,
+     "winnerHome": false,
+     "loser": "Chicago",
+     "loseSeed": 9,
+     "losePts": 90,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Miami",
+     "winSeed": 10,
+     "winPts": 123,
+     "winnerHome": false,
+     "loser": "Atlanta",
+     "loseSeed": 8,
+     "losePts": 114,
+     "ot": 1,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Orlando",
+     "seed": 7
+    },
+    {
+     "team": "Miami",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2024,
+   "conf": "West",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Los Angeles Lakers",
+     "winSeed": 8,
+     "winPts": 110,
+     "winnerHome": false,
+     "loser": "New Orleans",
+     "loseSeed": 7,
+     "losePts": 106,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Sacramento",
+     "winSeed": 9,
+     "winPts": 118,
+     "winnerHome": true,
+     "loser": "Golden State",
+     "loseSeed": 10,
+     "losePts": 94,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "New Orleans",
+     "winSeed": 7,
+     "winPts": 105,
+     "winnerHome": true,
+     "loser": "Sacramento",
+     "loseSeed": 9,
+     "losePts": 98,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "L.A. Lakers",
+     "seed": 7
+    },
+    {
+     "team": "New Orleans",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2024,
+   "conf": "East",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Philadelphia",
+     "winSeed": 7,
+     "winPts": 105,
+     "winnerHome": true,
+     "loser": "Miami",
+     "loseSeed": 8,
+     "losePts": 104,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Chicago",
+     "winSeed": 9,
+     "winPts": 131,
+     "winnerHome": true,
+     "loser": "Atlanta",
+     "loseSeed": 10,
+     "losePts": 116,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Miami",
+     "winSeed": 8,
+     "winPts": 112,
+     "winnerHome": true,
+     "loser": "Chicago",
+     "loseSeed": 9,
+     "losePts": 91,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Philadelphia",
+     "seed": 7
+    },
+    {
+     "team": "Miami",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2023,
+   "conf": "West",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Los Angeles Lakers",
+     "winSeed": 7,
+     "winPts": 108,
+     "winnerHome": true,
+     "loser": "Minnesota",
+     "loseSeed": 8,
+     "losePts": 102,
+     "ot": 1,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Oklahoma City",
+     "winSeed": 10,
+     "winPts": 123,
+     "winnerHome": false,
+     "loser": "New Orleans",
+     "loseSeed": 9,
+     "losePts": 118,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Minnesota",
+     "winSeed": 8,
+     "winPts": 120,
+     "winnerHome": true,
+     "loser": "Oklahoma City",
+     "loseSeed": 10,
+     "losePts": 95,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "L.A. Lakers",
+     "seed": 7
+    },
+    {
+     "team": "Minnesota",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2023,
+   "conf": "East",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Atlanta",
+     "winSeed": 8,
+     "winPts": 116,
+     "winnerHome": false,
+     "loser": "Miami",
+     "loseSeed": 7,
+     "losePts": 105,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Chicago",
+     "winSeed": 10,
+     "winPts": 109,
+     "winnerHome": false,
+     "loser": "Toronto",
+     "loseSeed": 9,
+     "losePts": 105,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Miami",
+     "winSeed": 7,
+     "winPts": 102,
+     "winnerHome": true,
+     "loser": "Chicago",
+     "loseSeed": 10,
+     "losePts": 91,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Atlanta",
+     "seed": 7
+    },
+    {
+     "team": "Miami",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2022,
+   "conf": "West",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Minnesota",
+     "winSeed": 7,
+     "winPts": 109,
+     "winnerHome": true,
+     "loser": "LA Clippers",
+     "loseSeed": 8,
+     "losePts": 104,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "New Orleans",
+     "winSeed": 9,
+     "winPts": 113,
+     "winnerHome": true,
+     "loser": "San Antonio",
+     "loseSeed": 10,
+     "losePts": 103,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "New Orleans",
+     "winSeed": 9,
+     "winPts": 105,
+     "winnerHome": false,
+     "loser": "LA Clippers",
+     "loseSeed": 8,
+     "losePts": 101,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Minnesota",
+     "seed": 7
+    },
+    {
+     "team": "New Orleans",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2022,
+   "conf": "East",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Brooklyn",
+     "winSeed": 7,
+     "winPts": 115,
+     "winnerHome": true,
+     "loser": "Cleveland",
+     "loseSeed": 8,
+     "losePts": 108,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Atlanta",
+     "winSeed": 9,
+     "winPts": 132,
+     "winnerHome": true,
+     "loser": "Charlotte",
+     "loseSeed": 10,
+     "losePts": 103,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Atlanta",
+     "winSeed": 9,
+     "winPts": 107,
+     "winnerHome": false,
+     "loser": "Cleveland",
+     "loseSeed": 8,
+     "losePts": 101,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Brooklyn",
+     "seed": 7
+    },
+    {
+     "team": "Atlanta",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2021,
+   "conf": "West",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "L.A. Lakers",
+     "winSeed": 7,
+     "winPts": 103,
+     "winnerHome": true,
+     "loser": "Golden State",
+     "loseSeed": 8,
+     "losePts": 100,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Memphis",
+     "winSeed": 9,
+     "winPts": 100,
+     "winnerHome": true,
+     "loser": "San Antonio",
+     "loseSeed": 10,
+     "losePts": 96,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Memphis",
+     "winSeed": 9,
+     "winPts": 117,
+     "winnerHome": false,
+     "loser": "Golden State",
+     "loseSeed": 8,
+     "losePts": 112,
+     "ot": 1,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "L.A. Lakers",
+     "seed": 7
+    },
+    {
+     "team": "Memphis",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2021,
+   "conf": "East",
+   "games": [
+    {
+     "kind": "7-8",
+     "winner": "Boston",
+     "winSeed": 7,
+     "winPts": 118,
+     "winnerHome": true,
+     "loser": "Washington",
+     "loseSeed": 8,
+     "losePts": 100,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "9-10",
+     "winner": "Indiana",
+     "winSeed": 9,
+     "winPts": 144,
+     "winnerHome": true,
+     "loser": "Charlotte",
+     "loseSeed": 10,
+     "losePts": 117,
+     "ot": 0,
+     "neutral": false
+    },
+    {
+     "kind": "8-seed",
+     "winner": "Washington",
+     "winSeed": 8,
+     "winPts": 142,
+     "winnerHome": true,
+     "loser": "Indiana",
+     "loseSeed": 9,
+     "losePts": 115,
+     "ot": 0,
+     "neutral": false
+    }
+   ],
+   "spots": [
+    {
+     "team": "Boston",
+     "seed": 7
+    },
+    {
+     "team": "Washington",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2020,
+   "conf": "West",
+   "games": [
+    {
+     "kind": "2020",
+     "winner": "Portland",
+     "winSeed": 8,
+     "winPts": 126,
+     "winnerHome": true,
+     "loser": "Memphis",
+     "loseSeed": 9,
+     "losePts": 122,
+     "ot": 0,
+     "neutral": true
+    }
+   ],
+   "spots": [
+    {
+     "team": "Portland",
+     "seed": 8
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2020,
+   "conf": "East",
+   "games": [],
+   "spots": [],
+   "none": true
+  }
+ ],
+ "standings": [
+  {
+   "year": 2025,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Golden State Warriors",
+     "w": 48,
+     "l": 34
+    },
+    {
+     "seed": 8,
+     "team": "Memphis Grizzlies",
+     "w": 48,
+     "l": 34
+    },
+    {
+     "seed": 9,
+     "team": "Sacramento Kings",
+     "w": 40,
+     "l": 42
+    },
+    {
+     "seed": 10,
+     "team": "Dallas Mavericks",
+     "w": 39,
+     "l": 43
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Golden State Warriors"
+    },
+    {
+     "seed": 8,
+     "team": "Memphis Grizzlies"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2025,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Orlando Magic",
+     "w": 41,
+     "l": 41
+    },
+    {
+     "seed": 8,
+     "team": "Atlanta Hawks",
+     "w": 40,
+     "l": 42
+    },
+    {
+     "seed": 9,
+     "team": "Chicago Bulls",
+     "w": 39,
+     "l": 43
+    },
+    {
+     "seed": 10,
+     "team": "Miami Heat",
+     "w": 37,
+     "l": 45
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Orlando Magic"
+    },
+    {
+     "seed": 8,
+     "team": "Miami Heat"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2024,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "New Orleans Pelicans",
+     "w": 49,
+     "l": 33
+    },
+    {
+     "seed": 8,
+     "team": "Los Angeles Lakers",
+     "w": 47,
+     "l": 35
+    },
+    {
+     "seed": 9,
+     "team": "Sacramento Kings",
+     "w": 46,
+     "l": 36
+    },
+    {
+     "seed": 10,
+     "team": "Golden State Warriors",
+     "w": 46,
+     "l": 36
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Los Angeles Lakers"
+    },
+    {
+     "seed": 8,
+     "team": "New Orleans Pelicans"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2024,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Philadelphia 76ers",
+     "w": 47,
+     "l": 35
+    },
+    {
+     "seed": 8,
+     "team": "Miami Heat",
+     "w": 46,
+     "l": 36
+    },
+    {
+     "seed": 9,
+     "team": "Chicago Bulls",
+     "w": 39,
+     "l": 43
+    },
+    {
+     "seed": 10,
+     "team": "Atlanta Hawks",
+     "w": 36,
+     "l": 46
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Philadelphia 76ers"
+    },
+    {
+     "seed": 8,
+     "team": "Miami Heat"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2023,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Los Angeles Lakers",
+     "w": 43,
+     "l": 39
+    },
+    {
+     "seed": 8,
+     "team": "Minnesota Timberwolves",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 9,
+     "team": "New Orleans Pelicans",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 10,
+     "team": "Oklahoma City Thunder",
+     "w": 40,
+     "l": 42
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Los Angeles Lakers"
+    },
+    {
+     "seed": 8,
+     "team": "Minnesota Timberwolves"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2023,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Miami Heat",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 8,
+     "team": "Atlanta Hawks",
+     "w": 41,
+     "l": 41
+    },
+    {
+     "seed": 9,
+     "team": "Toronto Raptors",
+     "w": 41,
+     "l": 41
+    },
+    {
+     "seed": 10,
+     "team": "Chicago Bulls",
+     "w": 40,
+     "l": 42
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Atlanta Hawks"
+    },
+    {
+     "seed": 8,
+     "team": "Miami Heat"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2022,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Minnesota Timberwolves",
+     "w": 46,
+     "l": 36
+    },
+    {
+     "seed": 8,
+     "team": "LA Clippers",
+     "w": 42,
+     "l": 40
+    },
+    {
+     "seed": 9,
+     "team": "New Orleans Pelicans",
+     "w": 36,
+     "l": 46
+    },
+    {
+     "seed": 10,
+     "team": "San Antonio Spurs",
+     "w": 34,
+     "l": 48
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Minnesota Timberwolves"
+    },
+    {
+     "seed": 8,
+     "team": "New Orleans Pelicans"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2022,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Brooklyn Nets",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 8,
+     "team": "Cleveland Cavaliers",
+     "w": 44,
+     "l": 38
+    },
+    {
+     "seed": 9,
+     "team": "Atlanta Hawks",
+     "w": 43,
+     "l": 39
+    },
+    {
+     "seed": 10,
+     "team": "Charlotte Hornets",
+     "w": 43,
+     "l": 39
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Brooklyn Nets"
+    },
+    {
+     "seed": 8,
+     "team": "Atlanta Hawks"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2021,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Los Angeles Lakers",
+     "w": 42,
+     "l": 30
+    },
+    {
+     "seed": 8,
+     "team": "Golden State Warriors",
+     "w": 39,
+     "l": 33
+    },
+    {
+     "seed": 9,
+     "team": "Memphis Grizzlies",
+     "w": 38,
+     "l": 34
+    },
+    {
+     "seed": 10,
+     "team": "San Antonio Spurs",
+     "w": 33,
+     "l": 39
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Los Angeles Lakers"
+    },
+    {
+     "seed": 8,
+     "team": "Memphis Grizzlies"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2021,
+   "conf": "East",
+   "final": [
+    {
+     "seed": 7,
+     "team": "Boston Celtics",
+     "w": 36,
+     "l": 36
+    },
+    {
+     "seed": 8,
+     "team": "Washington Wizards",
+     "w": 34,
+     "l": 38
+    },
+    {
+     "seed": 9,
+     "team": "Indiana Pacers",
+     "w": 34,
+     "l": 38
+    },
+    {
+     "seed": 10,
+     "team": "Charlotte Hornets",
+     "w": 33,
+     "l": 39
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 7,
+     "team": "Boston Celtics"
+    },
+    {
+     "seed": 8,
+     "team": "Washington Wizards"
+    }
+   ],
+   "none": false
+  },
+  {
+   "year": 2020,
+   "conf": "East",
+   "final": [],
+   "playoff": [],
+   "none": true
+  },
+  {
+   "year": 2020,
+   "conf": "West",
+   "final": [
+    {
+     "seed": 8,
+     "team": "Portland Trail Blazers",
+     "w": 35,
+     "l": 39
+    },
+    {
+     "seed": 9,
+     "team": "Memphis Grizzlies",
+     "w": 34,
+     "l": 39
+    }
+   ],
+   "playoff": [
+    {
+     "seed": 8,
+     "team": "Portland Trail Blazers"
+    }
+   ],
+   "none": false
+  }
+ ],
+ "seedOutcomes": [
+  {
+   "year": 2025,
+   "west7": 7,
+   "west8": 8,
+   "east7": 7,
+   "east8": 10
+  },
+  {
+   "year": 2024,
+   "west7": 8,
+   "west8": 7,
+   "east7": 7,
+   "east8": 8
+  },
+  {
+   "year": 2023,
+   "west7": 7,
+   "west8": 8,
+   "east7": 8,
+   "east8": 7
+  },
+  {
+   "year": 2022,
+   "west7": 7,
+   "west8": 9,
+   "east7": 7,
+   "east8": 9
+  },
+  {
+   "year": 2021,
+   "west7": 7,
+   "west8": 9,
+   "east7": 7,
+   "east8": 8
+  },
+  {
+   "year": 2020,
+   "west7": null,
+   "west8": 8,
+   "east7": null,
+   "east8": null
+  }
+ ],
+ "playoffResults": [
+  {
+   "year": 2025,
+   "team": "Golden State Warriors",
+   "seed": 7,
+   "result": "West Semifinals"
+  },
+  {
+   "year": 2025,
+   "team": "Orlando Magic",
+   "seed": 7,
+   "result": "East First Round"
+  },
+  {
+   "year": 2025,
+   "team": "Memphis Grizzlies",
+   "seed": 8,
+   "result": "West First Round"
+  },
+  {
+   "year": 2025,
+   "team": "Miami Heat",
+   "seed": 8,
+   "result": "East First Round"
+  },
+  {
+   "year": 2024,
+   "team": "Los Angeles Lakers",
+   "seed": 7,
+   "result": "West First Round"
+  },
+  {
+   "year": 2024,
+   "team": "Philadelphia 76ers",
+   "seed": 7,
+   "result": "East First Round"
+  },
+  {
+   "year": 2024,
+   "team": "New Orleans Pelicans",
+   "seed": 8,
+   "result": "West First Round"
+  },
+  {
+   "year": 2024,
+   "team": "Miami Heat",
+   "seed": 8,
+   "result": "East First Round"
+  },
+  {
+   "year": 2023,
+   "team": "Los Angeles Lakers",
+   "seed": 7,
+   "result": "West Finals"
+  },
+  {
+   "year": 2023,
+   "team": "Atlanta Hawks",
+   "seed": 7,
+   "result": "East First Round"
+  },
+  {
+   "year": 2023,
+   "team": "Minnesota Timberwolves",
+   "seed": 8,
+   "result": "West First Round"
+  },
+  {
+   "year": 2023,
+   "team": "Miami Heat",
+   "seed": 8,
+   "result": "NBA Finals"
+  },
+  {
+   "year": 2022,
+   "team": "Minnesota Timberwolves",
+   "seed": 7,
+   "result": "West First Round"
+  },
+  {
+   "year": 2022,
+   "team": "Brooklyn Nets",
+   "seed": 7,
+   "result": "East First Round"
+  },
+  {
+   "year": 2022,
+   "team": "New Orleans Pelicans",
+   "seed": 8,
+   "result": "West First Round"
+  },
+  {
+   "year": 2022,
+   "team": "Atlanta Hawks",
+   "seed": 8,
+   "result": "East First Round"
+  },
+  {
+   "year": 2021,
+   "team": "Los Angeles Lakers",
+   "seed": 7,
+   "result": "West First Round"
+  },
+  {
+   "year": 2021,
+   "team": "Boston Celtics",
+   "seed": 7,
+   "result": "East First Round"
+  },
+  {
+   "year": 2021,
+   "team": "Memphis Grizzlies",
+   "seed": 8,
+   "result": "West First Round"
+  },
+  {
+   "year": 2021,
+   "team": "Washington Wizards",
+   "seed": 8,
+   "result": "East First Round"
+  },
+  {
+   "year": 2020,
+   "team": "Portland Trail Blazers",
+   "seed": 8,
+   "result": "West First Round"
+  }
+ ],
+ "appearances": [
+  {
+   "team": "Atlanta Hawks",
+   "n": 4
+  },
+  {
+   "team": "Chicago Bulls",
+   "n": 3
+  },
+  {
+   "team": "Golden State Warriors",
+   "n": 3
+  },
+  {
+   "team": "Los Angeles Lakers",
+   "n": 3
+  },
+  {
+   "team": "Memphis Grizzlies",
+   "n": 3
+  },
+  {
+   "team": "Miami Heat",
+   "n": 3
+  },
+  {
+   "team": "New Orleans Pelicans",
+   "n": 3
+  },
+  {
+   "team": "Charlotte Hornets",
+   "n": 2
+  },
+  {
+   "team": "Minnesota Timberwolves",
+   "n": 2
+  },
+  {
+   "team": "Sacramento Kings",
+   "n": 2
+  },
+  {
+   "team": "San Antonio Spurs",
+   "n": 2
+  },
+  {
+   "team": "Boston Celtics",
+   "n": 1
+  },
+  {
+   "team": "Brooklyn Nets",
+   "n": 1
+  },
+  {
+   "team": "Cleveland Cavaliers",
+   "n": 1
+  },
+  {
+   "team": "Dallas Mavericks",
+   "n": 1
+  },
+  {
+   "team": "Indiana Pacers",
+   "n": 1
+  },
+  {
+   "team": "LA Clippers",
+   "n": 1
+  },
+  {
+   "team": "Oklahoma City Thunder",
+   "n": 1
+  },
+  {
+   "team": "Orlando Magic",
+   "n": 1
+  },
+  {
+   "team": "Philadelphia 76ers",
+   "n": 1
+  },
+  {
+   "team": "Portland Trail Blazers",
+   "n": 1
+  },
+  {
+   "team": "Toronto Raptors",
+   "n": 1
+  },
+  {
+   "team": "Washington Wizards",
+   "n": 1
+  }
+ ],
+ "records": {
+  "overall": {
+   "rows": [
+    {
+     "team": "Los Angeles Lakers",
+     "w": 3,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Boston Celtics",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Brooklyn Nets",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Orlando Magic",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Philadelphia 76ers",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Portland Trail Blazers",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Miami Heat",
+     "w": 4,
+     "l": 2,
+     "pct": ".667"
+    },
+    {
+     "team": "Minnesota Timberwolves",
+     "w": 2,
+     "l": 1,
+     "pct": ".667"
+    },
+    {
+     "team": "Memphis Grizzlies",
+     "w": 3,
+     "l": 2,
+     "pct": ".600"
+    },
+    {
+     "team": "New Orleans Pelicans",
+     "w": 3,
+     "l": 2,
+     "pct": ".600"
+    },
+    {
+     "team": "Atlanta Hawks",
+     "w": 3,
+     "l": 3,
+     "pct": ".500"
+    },
+    {
+     "team": "Dallas Mavericks",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Indiana Pacers",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Oklahoma City Thunder",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Washington Wizards",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Chicago Bulls",
+     "w": 2,
+     "l": 3,
+     "pct": ".400"
+    },
+    {
+     "team": "Sacramento Kings",
+     "w": 1,
+     "l": 2,
+     "pct": ".333"
+    },
+    {
+     "team": "Golden State Warriors",
+     "w": 1,
+     "l": 3,
+     "pct": ".250"
+    },
+    {
+     "team": "Toronto Raptors",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Charlotte Hornets",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    },
+    {
+     "team": "LA Clippers",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    },
+    {
+     "team": "San Antonio Spurs",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    }
+   ],
+   "total": {
+    "team": "Totals",
+    "w": 31,
+    "l": 31,
+    "pct": ".500"
+   }
+  },
+  "home": {
+   "rows": [
+    {
+     "team": "Los Angeles Lakers",
+     "w": 2,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Memphis Grizzlies",
+     "w": 2,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Minnesota Timberwolves",
+     "w": 2,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Boston Celtics",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Brooklyn Nets",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Indiana Pacers",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Orlando Magic",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Philadelphia 76ers",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Portland Trail Blazers",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Washington Wizards",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Miami Heat",
+     "w": 2,
+     "l": 1,
+     "pct": ".667"
+    },
+    {
+     "team": "New Orleans Pelicans",
+     "w": 2,
+     "l": 2,
+     "pct": ".500"
+    },
+    {
+     "team": "Atlanta Hawks",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Chicago Bulls",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Golden State Warriors",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Sacramento Kings",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "LA Clippers",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Toronto Raptors",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    }
+   ],
+   "total": {
+    "team": "Totals",
+    "w": 21,
+    "l": 10,
+    "pct": ".677"
+   }
+  },
+  "road": {
+   "rows": [
+    {
+     "team": "Los Angeles Lakers",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "New Orleans Pelicans",
+     "w": 1,
+     "l": 0,
+     "pct": "1.000"
+    },
+    {
+     "team": "Miami Heat",
+     "w": 2,
+     "l": 1,
+     "pct": ".667"
+    },
+    {
+     "team": "Atlanta Hawks",
+     "w": 2,
+     "l": 2,
+     "pct": ".500"
+    },
+    {
+     "team": "Dallas Mavericks",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Oklahoma City Thunder",
+     "w": 1,
+     "l": 1,
+     "pct": ".500"
+    },
+    {
+     "team": "Chicago Bulls",
+     "w": 1,
+     "l": 2,
+     "pct": ".333"
+    },
+    {
+     "team": "Memphis Grizzlies",
+     "w": 1,
+     "l": 2,
+     "pct": ".333"
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Indiana Pacers",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "LA Clippers",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Minnesota Timberwolves",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Sacramento Kings",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Washington Wizards",
+     "w": 0,
+     "l": 1,
+     "pct": ".000"
+    },
+    {
+     "team": "Charlotte Hornets",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    },
+    {
+     "team": "Golden State Warriors",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    },
+    {
+     "team": "San Antonio Spurs",
+     "w": 0,
+     "l": 2,
+     "pct": ".000"
+    }
+   ],
+   "total": {
+    "team": "Totals",
+    "w": 10,
+    "l": 21,
+    "pct": ".323"
+   }
+  }
+ },
+ "trends": {
+  "bySeed": [
+   {
+    "seed": 7,
+    "w": 10,
+    "l": 2,
+    "pct": ".833"
+   },
+   {
+    "seed": 8,
+    "w": 7,
+    "l": 12,
+    "pct": ".368"
+   },
+   {
+    "seed": 9,
+    "w": 9,
+    "l": 8,
+    "pct": ".529"
+   },
+   {
+    "seed": 10,
+    "w": 5,
+    "l": 9,
+    "pct": ".357"
+   }
+  ],
+  "advance": [
+   {
+    "seed": 7,
+    "appearances": 10,
+    "advanced": 10,
+    "pct": "100%"
+   },
+   {
+    "seed": 8,
+    "appearances": 11,
+    "advanced": 7,
+    "pct": "63.6%"
+   },
+   {
+    "seed": 9,
+    "appearances": 11,
+    "advanced": 3,
+    "pct": "27.3%"
+   },
+   {
+    "seed": 10,
+    "appearances": 10,
+    "advanced": 1,
+    "pct": "10%"
+   }
+  ],
+  "elimination": [
+   {
+    "seed": 7,
+    "w": 2,
+    "l": 0
+   },
+   {
+    "seed": 8,
+    "w": 5,
+    "l": 4
+   },
+   {
+    "seed": 9,
+    "w": 9,
+    "l": 8
+   },
+   {
+    "seed": 10,
+    "w": 5,
+    "l": 9
+   }
+  ],
+  "homeByType": [
+   {
+    "type": "7 vs. 8 Game (2021-25)",
+    "w": 8,
+    "l": 2,
+    "pct": ".800"
+   },
+   {
+    "type": "9 vs. 10 Game (2021-25)",
+    "w": 6,
+    "l": 4,
+    "pct": ".600"
+   },
+   {
+    "type": "8-Seed Game (2021-25)",
+    "w": 6,
+    "l": 4,
+    "pct": ".600"
+   },
+   {
+    "type": "2020 Game (8 vs. 9 in West)",
+    "w": 1,
+    "l": 0,
+    "pct": "1.000"
+   },
+   {
+    "type": "All Games (2020-25)",
+    "w": 21,
+    "l": 10,
+    "pct": ".677"
+   }
+  ],
+  "higherByType": [
+   {
+    "type": "7 vs. 8 (2021-25)",
+    "w": 8,
+    "l": 2,
+    "pct": ".800"
+   },
+   {
+    "type": "9 vs. 10 (2021-25)",
+    "w": 6,
+    "l": 4,
+    "pct": ".600"
+   },
+   {
+    "type": "8-Seed Game (2021-25)",
+    "w": 6,
+    "l": 4,
+    "pct": ".600"
+   },
+   {
+    "type": "2020 Game (West 8 vs. 9)",
+    "w": 1,
+    "l": 0,
+    "pct": "1.000"
+   },
+   {
+    "type": "All Games (2020-25)",
+    "w": 21,
+    "l": 10,
+    "pct": ".677"
+   }
+  ]
+ },
+ "teamHighs": [
+  {
+   "stat": "pts",
+   "title": "Points",
+   "value": "144",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Indiana",
+     "where": "home",
+     "opp": "Charlotte",
+     "date": "2021-05-18",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "fgm",
+   "title": "Field Goals Made",
+   "value": "58",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Indiana",
+     "where": "home",
+     "opp": "Charlotte",
+     "date": "2021-05-18",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "fga",
+   "title": "Field Goal Attempts",
+   "value": "105",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Indiana",
+     "where": "home",
+     "opp": "Charlotte",
+     "date": "2021-05-18",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "fgPct",
+   "title": "Field Goal Percentage",
+   "value": "58.1%",
+   "detail": "54-OF-93",
+   "holders": [
+    {
+     "team": "Washington",
+     "where": "home",
+     "opp": "Indiana",
+     "date": "2021-05-20",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "fg3m",
+   "title": "Three-Point Field Goals Made",
+   "value": "18",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Sacramento",
+     "where": "home",
+     "opp": "Golden State",
+     "date": "2024-04-16",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "fg3a",
+   "title": "Three-Point Field Goal Attempts",
+   "value": "45",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Boston",
+     "where": "home",
+     "opp": "Washington",
+     "date": "2021-05-18",
+     "ot": 0,
+     "star": false
+    },
+    {
+     "team": "Atlanta",
+     "where": "home",
+     "opp": "Miami",
+     "date": "2025-04-18",
+     "ot": 1,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "fg3Pct",
+   "title": "Three-Point Field Goal Percentage",
+   "value": "56.0%",
+   "detail": "14-OF-25",
+   "holders": [
+    {
+     "team": "Memphis",
+     "where": "road",
+     "opp": "Portland",
+     "date": "2020-08-15",
+     "ot": 0,
+     "star": true
+    }
+   ]
+  },
+  {
+   "stat": "ftm",
+   "title": "Free Throws Made",
+   "value": "35",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Portland",
+     "where": "home",
+     "opp": "Memphis",
+     "date": "2020-04-15",
+     "ot": 0,
+     "star": true
+    }
+   ]
+  },
+  {
+   "stat": "fta",
+   "title": "Free Throw Attempts",
+   "value": "41",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Portland",
+     "where": "home",
+     "opp": "Memphis",
+     "date": "2020-04-15",
+     "ot": 0,
+     "star": true
+    }
+   ]
+  },
+  {
+   "stat": "ftPct",
+   "title": "Free Throw Percentage",
+   "value": "93.3%",
+   "detail": "14-OF-15",
+   "holders": [
+    {
+     "team": "Minnesota",
+     "where": "road",
+     "opp": "L.A. Lakers",
+     "date": "2023-04-11",
+     "ot": 1,
+     "star": false
+    },
+    {
+     "team": "Sacramento",
+     "where": "home",
+     "opp": "Golden State",
+     "date": "2024-04-16",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "reb",
+   "title": "Total Rebounds",
+   "value": "63",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Atlanta",
+     "where": "road",
+     "opp": "Miami",
+     "date": "2023-04-11",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "oreb",
+   "title": "Offensive Rebounds",
+   "value": "22",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Atlanta",
+     "where": "road",
+     "opp": "Miami",
+     "date": "2023-04-11",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "dreb",
+   "title": "Defensive Rebounds",
+   "value": "45",
+   "detail": null,
+   "holders": [
+    {
+     "multiple": true,
+     "team": "New Orleans",
+     "where": "home",
+     "opp": "San Antonio",
+     "date": "2022-04-13",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "ast",
+   "title": "Assists",
+   "value": "35",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Indiana",
+     "where": "home",
+     "opp": "Charlotte",
+     "date": "2021-05-18",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "stl",
+   "title": "Steals",
+   "value": "15",
+   "detail": null,
+   "holders": [
+    {
+     "team": "L.A. Lakers",
+     "where": "home",
+     "opp": "Golden State",
+     "date": "2021-05-19",
+     "ot": 0,
+     "star": false
+    }
+   ]
+  },
+  {
+   "stat": "blk",
+   "title": "Blocks",
+   "value": "11",
+   "detail": null,
+   "holders": [
+    {
+     "team": "Memphis",
+     "where": "home",
+     "opp": "San Antonio",
+     "date": "2021-05-19",
+     "ot": 0,
+     "star": false
+    },
+    {
+     "team": "Minnesota",
+     "where": "road",
+     "opp": "L.A. Lakers",
+     "date": "2023-04-11",
+     "ot": 1,
+     "star": false
+    }
+   ]
+  }
+ ],
+ "playerHighs": {
+  "pts": [
+   {
+    "name": "Jayson Tatum",
+    "team": "Boston",
+    "where": "home",
+    "opp": "Washington",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 14,
+    "ftm": 17,
+    "pts": 50
+   },
+   {
+    "name": "Coby White",
+    "team": "Chicago",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 15,
+    "ftm": 9,
+    "pts": 42
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "Dallas",
+    "where": "road",
+    "opp": "Memphis",
+    "date": "2025-04-18",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 16,
+    "ftm": 6,
+    "pts": 40
+   },
+   {
+    "name": "Zion Williamson",
+    "team": "New Orleans",
+    "where": "home",
+    "opp": "L.A. Lakers",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 17,
+    "ftm": 6,
+    "pts": 40
+   },
+   {
+    "name": "Zach LaVine",
+    "team": "Chicago",
+    "where": "road",
+    "opp": "Toronto",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "ftm": 13,
+    "pts": 39
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "fgm": 13,
+    "ftm": 7,
+    "pts": 39
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "Miami",
+    "where": "road",
+    "opp": "Chicago",
+    "date": "2025-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "ftm": 9,
+    "pts": 38
+   },
+   {
+    "name": "Jimmy Butler",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "ftm": 12,
+    "pts": 38
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Cleveland",
+    "date": "2022-04-15",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "ftm": 8,
+    "pts": 38
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 9,
+    "ftm": 13,
+    "pts": 37
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "ftm": 7,
+    "pts": 37
+   },
+   {
+    "name": "De’Aaron Fox",
+    "team": "Sacramento",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2024-04-19",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "ftm": 7,
+    "pts": 35
+   },
+   {
+    "name": "Ja Morant",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "fgm": 14,
+    "ftm": 2,
+    "pts": 35
+   },
+   {
+    "name": "Ja Morant",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Portland",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "fgm": 13,
+    "ftm": 6,
+    "pts": 35
+   },
+   {
+    "name": "Paul George",
+    "team": "LA Clippers",
+    "where": "road",
+    "opp": "Minnesota",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 10,
+    "ftm": 8,
+    "pts": 34
+   },
+   {
+    "name": "Kyrie Irving",
+    "team": "Brooklyn",
+    "where": "home",
+    "opp": "Cleveland",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "ftm": 7,
+    "pts": 34
+   },
+   {
+    "name": "Darius Garland",
+    "team": "Cleveland",
+    "where": "road",
+    "opp": "Brooklyn",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "ftm": 5,
+    "pts": 34
+   },
+   {
+    "name": "DeMar DeRozan",
+    "team": "Sacramento",
+    "where": "home",
+    "opp": "Dallas",
+    "date": "2025-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "ftm": 5,
+    "pts": 33
+   },
+   {
+    "name": "Kyle Lowry",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2023-04-11",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 11,
+    "ftm": 5,
+    "pts": 33
+   },
+   {
+    "name": "Keegan Murray",
+    "team": "Sacramento",
+    "where": "home",
+    "opp": "Golden State",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 10,
+    "ftm": 4,
+    "pts": 32
+   },
+   {
+    "name": "Shai Gilgeous-Alexander",
+    "team": "Oklahoma City",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 11,
+    "ftm": 8,
+    "pts": 32
+   },
+   {
+    "name": "Pascal Siakam",
+    "team": "Toronto",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "ftm": 5,
+    "pts": 32
+   },
+   {
+    "name": "CJ McCollum",
+    "team": "New Orleans",
+    "where": "home",
+    "opp": "San Antonio",
+    "date": "2022-04-13",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "ftm": 5,
+    "pts": 32
+   },
+   {
+    "name": "Jimmy Butler",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 11,
+    "ftm": 9,
+    "pts": 31
+   },
+   {
+    "name": "Max Strus",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 8,
+    "ftm": 8,
+    "pts": 31
+   },
+   {
+    "name": "Josh Giddey",
+    "team": "Oklahoma City",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 11,
+    "ftm": 6,
+    "pts": 31
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "fgm": 6,
+    "ftm": 14,
+    "pts": 31
+   }
+  ],
+  "fgm": [
+   {
+    "name": "Zion Williamson",
+    "team": "New Orleans",
+    "where": "home",
+    "opp": "L.A. Lakers",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 17,
+    "fga": 27
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "Dallas",
+    "where": "road",
+    "opp": "Memphis",
+    "date": "2025-04-18",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 16,
+    "fga": 29
+   },
+   {
+    "name": "Coby White",
+    "team": "Chicago",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 15,
+    "fga": 21
+   },
+   {
+    "name": "Brandon Ingram",
+    "team": "New Orleans",
+    "where": "road",
+    "opp": "LA Clippers",
+    "date": "2022-04-15",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 14,
+    "fga": 21
+   },
+   {
+    "name": "Ja Morant",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "fgm": 14,
+    "fga": 29
+   },
+   {
+    "name": "Jayson Tatum",
+    "team": "Boston",
+    "where": "home",
+    "opp": "Washington",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 14,
+    "fga": 32
+   },
+   {
+    "name": "DeMar DeRozan",
+    "team": "Sacramento",
+    "where": "home",
+    "opp": "Dallas",
+    "date": "2025-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "fga": 28
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "Miami",
+    "where": "road",
+    "opp": "Chicago",
+    "date": "2025-04-16",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "fga": 19
+   },
+   {
+    "name": "Pascal Siakam",
+    "team": "Toronto",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "fga": 22
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Cleveland",
+    "date": "2022-04-15",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "fga": 25
+   },
+   {
+    "name": "Darius Garland",
+    "team": "Cleveland",
+    "where": "road",
+    "opp": "Brooklyn",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 13,
+    "fga": 24
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "fgm": 13,
+    "fga": 28
+   },
+   {
+    "name": "Ja Morant",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Portland",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "fgm": 13,
+    "fga": 28
+   },
+   {
+    "name": "Onyeka Okongwu",
+    "team": "Atlanta",
+    "where": "home",
+    "opp": "Miami",
+    "date": "2025-04-18",
+    "ot": 1,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 19
+   },
+   {
+    "name": "Jimmy Butler",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 20
+   },
+   {
+    "name": "De’Aaron Fox",
+    "team": "Sacramento",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2024-04-19",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 29
+   },
+   {
+    "name": "Zach LaVine",
+    "team": "Chicago",
+    "where": "road",
+    "opp": "Toronto",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 22
+   },
+   {
+    "name": "LeBron James",
+    "team": "L.A. Lakers",
+    "where": "home",
+    "opp": "Minnesota",
+    "date": "2023-04-11",
+    "ot": 1,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 21
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2023-04-11",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 23
+   },
+   {
+    "name": "CJ McCollum",
+    "team": "New Orleans",
+    "where": "home",
+    "opp": "San Antonio",
+    "date": "2022-04-13",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 23
+   },
+   {
+    "name": "Kyrie Irving",
+    "team": "Brooklyn",
+    "where": "home",
+    "opp": "Cleveland",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 15
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "fgm": 12,
+    "fga": 23
+   }
+  ],
+  "ftm": [
+   {
+    "name": "Jayson Tatum",
+    "team": "Boston",
+    "where": "home",
+    "opp": "Washington",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 17,
+    "fta": 17
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "ftm": 14,
+    "fta": 14
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 13,
+    "fta": 13
+   },
+   {
+    "name": "Zach LaVine",
+    "team": "Chicago",
+    "where": "road",
+    "opp": "Toronto",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 13,
+    "fta": 15
+   },
+   {
+    "name": "Jimmy Butler",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 12,
+    "fta": 18
+   },
+   {
+    "name": "Shai Gilgeous-Alexander",
+    "team": "Oklahoma City",
+    "where": "road",
+    "opp": "Minnesota",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 12,
+    "fta": 12
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Orlando",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 11,
+    "fta": 12
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Chicago",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 11,
+    "fta": 13
+   },
+   {
+    "name": "Kevin Love",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2024-04-19",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 10,
+    "fta": 10
+   },
+   {
+    "name": "LeBron James",
+    "team": "L.A. Lakers",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 10,
+    "fta": 10
+   },
+   {
+    "name": "DeMar DeRozan",
+    "team": "San Antonio",
+    "where": "road",
+    "opp": "Memphis",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 10,
+    "fta": 11
+   },
+   {
+    "name": "Carmelo Anthony",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "ftm": 10,
+    "fta": 10
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "Miami",
+    "where": "road",
+    "opp": "Chicago",
+    "date": "2025-04-16",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Paolo Banchero",
+    "team": "Orlando",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 11
+   },
+   {
+    "name": "Coby White",
+    "team": "Chicago",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Joel Embiid",
+    "team": "Philadelphia",
+    "where": "home",
+    "opp": "Miami",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Rudy Gobert",
+    "team": "Minnesota",
+    "where": "home",
+    "opp": "Oklahoma City",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 14
+   },
+   {
+    "name": "Jimmy Butler",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 10
+   },
+   {
+    "name": "Brandon Ingram",
+    "team": "New Orleans",
+    "where": "home",
+    "opp": "Oklahoma City",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 11
+   },
+   {
+    "name": "Jimmy Butler",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2023-04-11",
+    "ot": 0,
+    "neutral": false,
+    "ftm": 9,
+    "fta": 11
+   }
+  ],
+  "fg3m": [
+   {
+    "name": "Keegan Murray",
+    "team": "Sacramento",
+    "where": "home",
+    "opp": "Golden State",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 8,
+    "3pa": 13
+   },
+   {
+    "name": "Max Strus",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 7,
+    "3pa": 12
+   },
+   {
+    "name": "Fred VanVleet",
+    "team": "Toronto",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 7,
+    "3pa": 13
+   },
+   {
+    "name": "Devin Vassell",
+    "team": "San Antonio",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2022-04-13",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 7,
+    "3pa": 13
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 13
+   },
+   {
+    "name": "Nicolas Batum",
+    "team": "Philadelphia",
+    "where": "home",
+    "opp": "Miami",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 10
+   },
+   {
+    "name": "Mike Conley",
+    "team": "Minnesota",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2023-04-11",
+    "ot": 1,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 8
+   },
+   {
+    "name": "Kyle Lowry",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2023-04-11",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 9
+   },
+   {
+    "name": "Lauri Markkanen",
+    "team": "Cleveland",
+    "where": "home",
+    "opp": "Atlanta",
+    "date": "2022-04-15",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 12
+   },
+   {
+    "name": "Paul George",
+    "team": "LA Clippers",
+    "where": "road",
+    "opp": "Minnesota",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 12
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 15
+   },
+   {
+    "name": "Stephen Curry",
+    "team": "Golden State",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 9
+   },
+   {
+    "name": "Kemba Walker",
+    "team": "Boston",
+    "where": "home",
+    "opp": "Washington",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 6,
+    "3pa": 14
+   },
+   {
+    "name": "Tyler Herro",
+    "team": "Miami",
+    "where": "road",
+    "opp": "Atlanta",
+    "date": "2025-04-18",
+    "ot": 1,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 10
+   },
+   {
+    "name": "Klay Thompson",
+    "team": "Dallas",
+    "where": "road",
+    "opp": "Sacramento",
+    "date": "2025-04-16",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 7
+   },
+   {
+    "name": "Desmond Bane",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 8
+   },
+   {
+    "name": "D’Angelo Russell",
+    "team": "L.A. Lakers",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 11
+   },
+   {
+    "name": "Anthony Edwards",
+    "team": "Minnesota",
+    "where": "home",
+    "opp": "LA Clippers",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 11
+   },
+   {
+    "name": "Ja Morant",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 10
+   },
+   {
+    "name": "Jayson Tatum",
+    "team": "Boston",
+    "where": "home",
+    "opp": "Washington",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "3pm": 5,
+    "3pa": 12
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "3pm": 5,
+    "3pa": 14
+   }
+  ],
+  "reb": [
+   {
+    "name": "Jonas Valančiūnas",
+    "team": "Memphis",
+    "where": "home",
+    "opp": "San Antonio",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "reb": 23
+   },
+   {
+    "name": "Clint Capela",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Miami",
+    "date": "2023-04-11",
+    "ot": 0,
+    "neutral": false,
+    "reb": 21
+   },
+   {
+    "name": "Domantas Sabonis",
+    "team": "Indiana",
+    "where": "home",
+    "opp": "Charlotte",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "reb": 21
+   },
+   {
+    "name": "Jusuf Nurkić",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "reb": 21
+   },
+   {
+    "name": "Jonas Valančiūnas",
+    "team": "New Orleans",
+    "where": "home",
+    "opp": "Oklahoma City",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "reb": 18
+   },
+   {
+    "name": "Zach Edey",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "reb": 17
+   },
+   {
+    "name": "Clint Capela",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Chicago",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "reb": 17
+   },
+   {
+    "name": "Bam Adebayo",
+    "team": "Miami",
+    "where": "home",
+    "opp": "Chicago",
+    "date": "2023-04-14",
+    "ot": 0,
+    "neutral": false,
+    "reb": 17
+   },
+   {
+    "name": "Clint Capela",
+    "team": "Atlanta",
+    "where": "home",
+    "opp": "Charlotte",
+    "date": "2022-04-13",
+    "ot": 0,
+    "neutral": false,
+    "reb": 17
+   },
+   {
+    "name": "Jonas Valančiūnas",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Portland",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "reb": 17
+   },
+   {
+    "name": "Larry Nance Jr.",
+    "team": "New Orleans",
+    "where": "road",
+    "opp": "LA Clippers",
+    "date": "2022-04-15",
+    "ot": 0,
+    "neutral": false,
+    "reb": 16
+   },
+   {
+    "name": "Draymond Green",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "reb": 16
+   },
+   {
+    "name": "Joel Embiid",
+    "team": "Philadelphia",
+    "where": "home",
+    "opp": "Miami",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "reb": 15
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "L.A. Lakers",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2024-04-16",
+    "ot": 0,
+    "neutral": false,
+    "reb": 15
+   },
+   {
+    "name": "Anthony Davis",
+    "team": "L.A. Lakers",
+    "where": "home",
+    "opp": "Minnesota",
+    "date": "2023-04-11",
+    "ot": 1,
+    "neutral": false,
+    "reb": 15
+   }
+  ],
+  "ast": [
+   {
+    "name": "Russell Westbrook",
+    "team": "Washington",
+    "where": "home",
+    "opp": "Indiana",
+    "date": "2021-05-20",
+    "ot": 0,
+    "neutral": false,
+    "ast": 15
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "Minnesota",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2023-04-11",
+    "ot": 1,
+    "neutral": false,
+    "ast": 13
+   },
+   {
+    "name": "Kyrie Irving",
+    "team": "Brooklyn",
+    "where": "home",
+    "opp": "Cleveland",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "ast": 12
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "home",
+    "opp": "Miami",
+    "date": "2025-04-18",
+    "ot": 1,
+    "neutral": false,
+    "ast": 11
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "home",
+    "opp": "Charlotte",
+    "date": "2022-04-13",
+    "ot": 0,
+    "neutral": false,
+    "ast": 11
+   },
+   {
+    "name": "Kevin Durant",
+    "team": "Brooklyn",
+    "where": "home",
+    "opp": "Cleveland",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "ast": 11
+   },
+   {
+    "name": "Dejounte Murray",
+    "team": "San Antonio",
+    "where": "road",
+    "opp": "Memphis",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "ast": 11
+   },
+   {
+    "name": "Draymond Green",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2025-04-15",
+    "ot": 0,
+    "neutral": false,
+    "ast": 10
+   },
+   {
+    "name": "Trae Young",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Chicago",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "ast": 10
+   },
+   {
+    "name": "Josh Giddey",
+    "team": "Oklahoma City",
+    "where": "road",
+    "opp": "New Orleans",
+    "date": "2023-04-12",
+    "ot": 0,
+    "neutral": false,
+    "ast": 10
+   },
+   {
+    "name": "Draymond Green",
+    "team": "Golden State",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "ast": 10
+   },
+   {
+    "name": "Domantas Sabonis",
+    "team": "Indiana",
+    "where": "road",
+    "opp": "Washington",
+    "date": "2021-05-20",
+    "ot": 0,
+    "neutral": false,
+    "ast": 10
+   },
+   {
+    "name": "LeBron James",
+    "team": "L.A. Lakers",
+    "where": "home",
+    "opp": "Golden State",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "ast": 10
+   },
+   {
+    "name": "Damian Lillard",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "ast": 10
+   }
+  ],
+  "stl": [
+   {
+    "name": "Jimmy Butler",
+    "team": "Miami",
+    "where": "road",
+    "opp": "Philadelphia",
+    "date": "2024-04-17",
+    "ot": 0,
+    "neutral": false,
+    "stl": 5
+   },
+   {
+    "name": "Kent Bazemore",
+    "team": "Golden State",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "stl": 5
+   },
+   {
+    "name": "Gary Trent Jr.",
+    "team": "Portland",
+    "where": "home",
+    "opp": "Memphis",
+    "date": "2020-08-15",
+    "ot": 0,
+    "neutral": true,
+    "stl": 5
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "Minnesota",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2023-04-11",
+    "ot": 1,
+    "neutral": false,
+    "stl": 4
+   },
+   {
+    "name": "Grayson Allen",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "stl": 4
+   },
+   {
+    "name": "Ja Morant",
+    "team": "Memphis",
+    "where": "road",
+    "opp": "Golden State",
+    "date": "2021-05-21",
+    "ot": 1,
+    "neutral": false,
+    "stl": 4
+   },
+   {
+    "name": "T.J. McConnell",
+    "team": "Indiana",
+    "where": "home",
+    "opp": "Charlotte",
+    "date": "2021-05-18",
+    "ot": 0,
+    "neutral": false,
+    "stl": 4
+   }
+  ],
+  "blk": [
+   {
+    "name": "Bam Adebayo",
+    "team": "Miami",
+    "where": "road",
+    "opp": "Atlanta",
+    "date": "2025-04-18",
+    "ot": 1,
+    "neutral": false,
+    "blk": 5
+   },
+   {
+    "name": "Nicolas Claxton",
+    "team": "Brooklyn",
+    "where": "home",
+    "opp": "Cleveland",
+    "date": "2022-04-12",
+    "ot": 0,
+    "neutral": false,
+    "blk": 5
+   },
+   {
+    "name": "Daniel Gafford",
+    "team": "Washington",
+    "where": "home",
+    "opp": "Indiana",
+    "date": "2021-05-20",
+    "ot": 0,
+    "neutral": false,
+    "blk": 5
+   },
+   {
+    "name": "Jakob Poeltl",
+    "team": "San Antonio",
+    "where": "road",
+    "opp": "Memphis",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "blk": 5
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "Minnesota",
+    "where": "road",
+    "opp": "L.A. Lakers",
+    "date": "2023-04-11",
+    "ot": 1,
+    "neutral": false,
+    "blk": 4
+   },
+   {
+    "name": "Onyeka Okongwu",
+    "team": "Atlanta",
+    "where": "road",
+    "opp": "Miami",
+    "date": "2023-04-11",
+    "ot": 0,
+    "neutral": false,
+    "blk": 4
+   },
+   {
+    "name": "Kyle Anderson",
+    "team": "Memphis",
+    "where": "home",
+    "opp": "San Antonio",
+    "date": "2021-05-19",
+    "ot": 0,
+    "neutral": false,
+    "blk": 4
+   }
+  ]
+ },
+ "careers": {
+  "HIGHEST SCORING AVERAGE": {
+   "min": "4 games minimum",
+   "cols": [
+    "G",
+    "FGM",
+    "FTM",
+    "PTS",
+    "AVG"
+   ],
+   "rows": [
+    {
+     "name": "Stephen Curry",
+     "g": 4,
+     "fgm": 42,
+     "ftm": 30,
+     "pts": 135,
+     "avg": 33.8,
+     "avgPrinted": "33.8"
+    },
+    {
+     "name": "Trae Young",
+     "g": 6,
+     "fgm": 50,
+     "ftm": 52,
+     "pts": 166,
+     "avg": 27.7,
+     "avgPrinted": "27.7"
+    },
+    {
+     "name": "Jimmy Butler",
+     "g": 4,
+     "fgm": 34,
+     "ftm": 37,
+     "pts": 109,
+     "avg": 27.3,
+     "avgPrinted": "27.3"
+    },
+    {
+     "name": "Anthony Davis",
+     "g": 5,
+     "fgm": 51,
+     "ftm": 28,
+     "pts": 136,
+     "avg": 27.2,
+     "avgPrinted": "27.2"
+    },
+    {
+     "name": "Ja Morant",
+     "g": 5,
+     "fgm": 51,
+     "ftm": 20,
+     "pts": 134,
+     "avg": 26.8,
+     "avgPrinted": "26.8"
+    },
+    {
+     "name": "Tyler Herro",
+     "g": 6,
+     "fgm": 57,
+     "ftm": 23,
+     "pts": 155,
+     "avg": 25.8,
+     "avgPrinted": "25.8"
+    },
+    {
+     "name": "Brandon Ingram",
+     "g": 5,
+     "fgm": 49,
+     "ftm": 21,
+     "pts": 122,
+     "avg": 24.4,
+     "avgPrinted": "24.4"
+    },
+    {
+     "name": "DeMar DeRozan",
+     "g": 6,
+     "fgm": 55,
+     "ftm": 30,
+     "pts": 146,
+     "avg": 24.3,
+     "avgPrinted": "24.3"
+    },
+    {
+     "name": "Andrew Wiggins",
+     "g": 5,
+     "fgm": 40,
+     "ftm": 6,
+     "pts": 95,
+     "avg": 19.0,
+     "avgPrinted": "19.0"
+    },
+    {
+     "name": "Coby White",
+     "g": 5,
+     "fgm": 34,
+     "ftm": 14,
+     "pts": 95,
+     "avg": 19.0,
+     "avgPrinted": "19.0"
+    }
+   ]
+  },
+  "HIGHEST FIELD GOAL PERCENTAGE": {
+   "min": "20 FGM minimum",
+   "cols": [
+    "FGM",
+    "FGA",
+    "PCT"
+   ],
+   "rows": [
+    {
+     "name": "Clint Capela",
+     "fgm": 22,
+     "fga": 30,
+     "pct": 0.733,
+     "pctPrinted": ".733"
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "fgm": 24,
+     "fga": 38,
+     "pct": 0.632,
+     "pctPrinted": ".632"
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "fgm": 22,
+     "fga": 39,
+     "pct": 0.564,
+     "pctPrinted": ".564"
+    },
+    {
+     "name": "Brandon Ingram",
+     "fgm": 49,
+     "fga": 91,
+     "pct": 0.538,
+     "pctPrinted": ".538"
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "fgm": 51,
+     "fga": 95,
+     "pct": 0.537,
+     "pctPrinted": ".537"
+    },
+    {
+     "name": "Herb Jones",
+     "fgm": 20,
+     "fga": 39,
+     "pct": 0.513,
+     "pctPrinted": ".513"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "fgm": 36,
+     "fga": 71,
+     "pct": 0.507,
+     "pctPrinted": ".507"
+    },
+    {
+     "name": "Bogdan Bogdanović",
+     "fgm": 23,
+     "fga": 46,
+     "pct": 0.5,
+     "pctPrinted": ".500"
+    },
+    {
+     "name": "Desmond Bane",
+     "fgm": 25,
+     "fga": 51,
+     "pct": 0.49,
+     "pctPrinted": ".490"
+    },
+    {
+     "name": "Nikola Vučević",
+     "fgm": 36,
+     "fga": 74,
+     "pct": 0.486,
+     "pctPrinted": ".486"
+    }
+   ]
+  },
+  "HIGHEST 3-POINT FIELD GOAL PERCENTAGE": {
+   "min": "8 3PM minimum",
+   "cols": [
+    "3PM",
+    "3PA",
+    "PCT"
+   ],
+   "rows": [
+    {
+     "name": "Mike Conley",
+     "3pm": 8,
+     "3pa": 12,
+     "pct": 0.667,
+     "pctPrinted": ".667"
+    },
+    {
+     "name": "Kyle Anderson",
+     "3pm": 8,
+     "3pa": 13,
+     "pct": 0.615,
+     "pctPrinted": ".615"
+    },
+    {
+     "name": "Kevin Love",
+     "3pm": 9,
+     "3pa": 18,
+     "pct": 0.5,
+     "pctPrinted": ".500"
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "3pm": 11,
+     "3pa": 22,
+     "pct": 0.5,
+     "pctPrinted": ".500"
+    },
+    {
+     "name": "Luguentz Dort",
+     "3pm": 8,
+     "3pa": 16,
+     "pct": 0.5,
+     "pctPrinted": ".500"
+    },
+    {
+     "name": "Stephen Curry",
+     "3pm": 21,
+     "3pa": 44,
+     "pct": 0.477,
+     "pctPrinted": ".477"
+    },
+    {
+     "name": "Kyle Lowry",
+     "3pm": 8,
+     "3pa": 17,
+     "pct": 0.471,
+     "pctPrinted": ".471"
+    },
+    {
+     "name": "Max Strus",
+     "3pm": 8,
+     "3pa": 17,
+     "pct": 0.471,
+     "pctPrinted": ".471"
+    },
+    {
+     "name": "Keegan Murray",
+     "3pm": 12,
+     "3pa": 26,
+     "pct": 0.462,
+     "pctPrinted": ".462"
+    },
+    {
+     "name": "Alex Caruso",
+     "3pm": 11,
+     "3pa": 24,
+     "pct": 0.458,
+     "pctPrinted": ".458"
+    }
+   ]
+  },
+  "HIGHEST FREE THROW PERCENTAGE": {
+   "min": "12 FTM minimum",
+   "cols": [
+    "FTM",
+    "FTA",
+    "PCT"
+   ],
+   "rows": [
+    {
+     "name": "Damian Lillard",
+     "ftm": 14,
+     "fta": 14,
+     "pct": 1.0,
+     "pctPrinted": "1.000"
+    },
+    {
+     "name": "Jayson Tatum",
+     "ftm": 17,
+     "fta": 17,
+     "pct": 1.0,
+     "pctPrinted": "1.000"
+    },
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "ftm": 20,
+     "fta": 20,
+     "pct": 1.0,
+     "pctPrinted": "1.000"
+    },
+    {
+     "name": "Stephen Curry",
+     "ftm": 30,
+     "fta": 31,
+     "pct": 0.968,
+     "pctPrinted": ".968"
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "ftm": 16,
+     "fta": 17,
+     "pct": 0.941,
+     "pctPrinted": ".941"
+    },
+    {
+     "name": "Kevin Love",
+     "ftm": 15,
+     "fta": 16,
+     "pct": 0.938,
+     "pctPrinted": ".938"
+    },
+    {
+     "name": "Dennis Schröder",
+     "ftm": 13,
+     "fta": 14,
+     "pct": 0.929,
+     "pctPrinted": ".929"
+    },
+    {
+     "name": "Tyler Herro",
+     "ftm": 23,
+     "fta": 25,
+     "pct": 0.92,
+     "pctPrinted": ".920"
+    },
+    {
+     "name": "Trae Young",
+     "ftm": 52,
+     "fta": 59,
+     "pct": 0.881,
+     "pctPrinted": ".881"
+    },
+    {
+     "tied": 2,
+     "ftm": 13,
+     "fta": 15,
+     "pct": 0.867,
+     "pctPrinted": ".867"
+    }
+   ]
+  },
+  "HIGHEST REBOUNDING AVERAGE": {
+   "min": "4 games minimum",
+   "cols": [
+    "G",
+    "REB",
+    "AVG"
+   ],
+   "rows": [
+    {
+     "name": "Clint Capela",
+     "g": 4,
+     "reb": 63,
+     "avg": 15.8,
+     "avgPrinted": "15.8"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "g": 4,
+     "reb": 71,
+     "avg": 14.2,
+     "avgPrinted": "14.2"
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "g": 9,
+     "reb": 116,
+     "avg": 12.9,
+     "avgPrinted": "12.9"
+    },
+    {
+     "name": "Anthony Davis",
+     "g": 5,
+     "reb": 60,
+     "avg": 12.0,
+     "avgPrinted": "12.0"
+    },
+    {
+     "name": "Nikola Vučević",
+     "g": 5,
+     "reb": 60,
+     "avg": 12.0,
+     "avgPrinted": "12.0"
+    },
+    {
+     "name": "Bam Adebayo",
+     "g": 6,
+     "reb": 65,
+     "avg": 10.8,
+     "avgPrinted": "10.8"
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "g": 4,
+     "reb": 40,
+     "avg": 10.0,
+     "avgPrinted": "10.0"
+    },
+    {
+     "name": "Draymond Green",
+     "g": 4,
+     "reb": 34,
+     "avg": 8.5,
+     "avgPrinted": "8.5"
+    },
+    {
+     "name": "Dejounte Murray",
+     "g": 4,
+     "reb": 34,
+     "avg": 8.5,
+     "avgPrinted": "8.5"
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "g": 5,
+     "reb": 38,
+     "avg": 7.6,
+     "avgPrinted": "7.6"
+    }
+   ]
+  },
+  "HIGHEST ASSISTS AVERAGE": {
+   "min": "4 games minimum",
+   "cols": [
+    "G",
+    "AST",
+    "AVG"
+   ],
+   "rows": [
+    {
+     "name": "Trae Young",
+     "g": 6,
+     "ast": 54,
+     "avg": 9.0,
+     "avgPrinted": "9.0"
+    },
+    {
+     "name": "Draymond Green",
+     "g": 4,
+     "ast": 34,
+     "avg": 8.5,
+     "avgPrinted": "8.5"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "g": 5,
+     "ast": 38,
+     "avg": 7.6,
+     "avgPrinted": "7.6"
+    },
+    {
+     "name": "Dejounte Murray",
+     "g": 4,
+     "ast": 29,
+     "avg": 7.3,
+     "avgPrinted": "7.3"
+    },
+    {
+     "name": "Ja Morant",
+     "g": 5,
+     "ast": 32,
+     "avg": 6.4,
+     "avgPrinted": "6.4"
+    },
+    {
+     "name": "Tyler Herro",
+     "g": 6,
+     "ast": 36,
+     "avg": 6.0,
+     "avgPrinted": "6.0"
+    },
+    {
+     "name": "Kyle Anderson",
+     "g": 7,
+     "ast": 41,
+     "avg": 5.9,
+     "avgPrinted": "5.9"
+    },
+    {
+     "name": "Jimmy Butler",
+     "g": 4,
+     "ast": 23,
+     "avg": 5.8,
+     "avgPrinted": "5.8"
+    },
+    {
+     "name": "Brandon Ingram",
+     "g": 5,
+     "ast": 28,
+     "avg": 5.6,
+     "avgPrinted": "5.6"
+    },
+    {
+     "name": "Caris LeVert",
+     "g": 4,
+     "ast": 21,
+     "avg": 5.3,
+     "avgPrinted": "5.3"
+    }
+   ]
+  },
+  "HIGHEST BLOCKED SHOTS AVERAGE": {
+   "min": "4 games minimum",
+   "cols": [
+    "G",
+    "BLK",
+    "AVG"
+   ],
+   "rows": [
+    {
+     "name": "Daniel Gafford",
+     "g": 4,
+     "blk": 10,
+     "avg": 2.5,
+     "avgPrinted": "2.50"
+    },
+    {
+     "name": "Anthony Davis",
+     "g": 5,
+     "blk": 11,
+     "avg": 2.2,
+     "avgPrinted": "2.20"
+    },
+    {
+     "name": "Kyle Anderson",
+     "g": 7,
+     "blk": 15,
+     "avg": 2.14,
+     "avgPrinted": "2.14"
+    },
+    {
+     "name": "Bam Adebayo",
+     "g": 6,
+     "blk": 12,
+     "avg": 2.0,
+     "avgPrinted": "2.00"
+    },
+    {
+     "name": "Draymond Green",
+     "g": 4,
+     "blk": 5,
+     "avg": 1.25,
+     "avgPrinted": "1.25"
+    },
+    {
+     "name": "Clint Capela",
+     "g": 4,
+     "blk": 5,
+     "avg": 1.25,
+     "avgPrinted": "1.25"
+    },
+    {
+     "name": "Andrew Wiggins",
+     "g": 5,
+     "blk": 6,
+     "avg": 1.2,
+     "avgPrinted": "1.20"
+    },
+    {
+     "name": "Alex Caruso",
+     "g": 5,
+     "blk": 6,
+     "avg": 1.2,
+     "avgPrinted": "1.20"
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "g": 5,
+     "blk": 6,
+     "avg": 1.2,
+     "avgPrinted": "1.20"
+    },
+    {
+     "name": "Andre Drummond",
+     "g": 6,
+     "blk": 7,
+     "avg": 1.17,
+     "avgPrinted": "1.17"
+    }
+   ]
+  },
+  "HIGHEST STEALS AVERAGE": {
+   "min": "4 games minimum",
+   "cols": [
+    "G",
+    "STL",
+    "AVG"
+   ],
+   "rows": [
+    {
+     "name": "Jimmy Butler",
+     "g": 4,
+     "stl": 12,
+     "avg": 3.0,
+     "avgPrinted": "3.00"
+    },
+    {
+     "name": "Draymond Green",
+     "g": 4,
+     "stl": 9,
+     "avg": 2.25,
+     "avgPrinted": "2.25"
+    },
+    {
+     "name": "Bogdan Bogdanović",
+     "g": 4,
+     "stl": 8,
+     "avg": 2.0,
+     "avgPrinted": "2.00"
+    },
+    {
+     "name": "Domantas Sabonis",
+     "g": 5,
+     "stl": 10,
+     "avg": 2.0,
+     "avgPrinted": "2.00"
+    },
+    {
+     "name": "Haywood Highsmith",
+     "g": 4,
+     "stl": 8,
+     "avg": 2.0,
+     "avgPrinted": "2.00"
+    },
+    {
+     "name": "Ja Morant",
+     "g": 5,
+     "stl": 9,
+     "avg": 1.8,
+     "avgPrinted": "1.80"
+    },
+    {
+     "name": "Caris LeVert",
+     "g": 4,
+     "stl": 7,
+     "avg": 1.75,
+     "avgPrinted": "1.75"
+    },
+    {
+     "name": "Alex Caruso",
+     "g": 5,
+     "stl": 8,
+     "avg": 1.6,
+     "avgPrinted": "1.60"
+    },
+    {
+     "name": "Stephen Curry",
+     "g": 4,
+     "stl": 6,
+     "avg": 1.5,
+     "avgPrinted": "1.50"
+    },
+    {
+     "name": "Anthony Davis",
+     "g": 5,
+     "stl": 7,
+     "avg": 1.4,
+     "avgPrinted": "1.40"
+    }
+   ]
+  },
+  "MOST GAMES PLAYED": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 9
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 7
+    },
+    {
+     "name": "Caleb Martin",
+     "value": 7
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 6
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 6
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 6
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 6
+    },
+    {
+     "name": "Kevin Love",
+     "value": 6
+    },
+    {
+     "name": "Naji Marshall",
+     "value": 6
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 6
+    },
+    {
+     "name": "Trae Young",
+     "value": 6
+    }
+   ]
+  },
+  "MOST MINUTES PLAYED": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 246
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 245
+    },
+    {
+     "name": "Trae Young",
+     "value": 237
+    },
+    {
+     "name": "CJ McCullum",
+     "value": 232
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 229
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 221
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 209
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 197
+    },
+    {
+     "name": "Ja Morant",
+     "value": 196
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 187
+    }
+   ]
+  },
+  "MOST POINTS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 166
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 155
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 146
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 136
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 135
+    },
+    {
+     "name": "Ja Morant",
+     "value": 134
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 127
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 122
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 110
+    },
+    {
+     "name": "Jimmy Butler",
+     "value": 109
+    }
+   ]
+  },
+  "MOST FIELD GOAL ATTEMPTS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "DeMar DeRozan",
+     "value": 122
+    },
+    {
+     "name": "Trae Young",
+     "value": 122
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 119
+    },
+    {
+     "name": "Ja Morant",
+     "value": 119
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 111
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 104
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 95
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 91
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 89
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 88
+    }
+   ]
+  },
+  "MOST FIELD GOALS MADE": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 57
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 55
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 51
+    },
+    {
+     "name": "Ja Morant",
+     "value": 51
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 51
+    },
+    {
+     "name": "Trae Young",
+     "value": 50
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 49
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 44
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 42
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 40
+    }
+   ]
+  },
+  "MOST ASSISTS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 54
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 41
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 38
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 36
+    },
+    {
+     "name": "Draymond Green",
+     "value": 34
+    },
+    {
+     "name": "Ja Morant",
+     "value": 32
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 30
+    },
+    {
+     "name": "Dejounte Murray",
+     "value": 29
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 28
+    },
+    {
+     "name": "LeBron James",
+     "value": 25
+    }
+   ]
+  },
+  "MOST 3-PT. FIELD GOAL ATTEMPTS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 54
+    },
+    {
+     "name": "Trae Young",
+     "value": 48
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 44
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 35
+    },
+    {
+     "name": "Coby White",
+     "value": 34
+    },
+    {
+     "name": "Trey Murphy III",
+     "value": 32
+    },
+    {
+     "name": "Ja Morant",
+     "value": 29
+    },
+    {
+     "name": "Bogdan Bogdanović",
+     "value": 28
+    },
+    {
+     "name": "Anthony Edwards",
+     "value": 28
+    },
+    {
+     "name": "Andrew Wiggins",
+     "value": 28
+    }
+   ]
+  },
+  "MOST 3-PT. FIELD GOALS MADE": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Stephen Curry",
+     "value": 21
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 18
+    },
+    {
+     "name": "Trae Young",
+     "value": 14
+    },
+    {
+     "name": "Coby White",
+     "value": 13
+    },
+    {
+     "name": "Ja Morant",
+     "value": 12
+    },
+    {
+     "name": "Trey Murphy III",
+     "value": 12
+    },
+    {
+     "name": "Keegan Murray",
+     "value": 12
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 11
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": 11
+    },
+    {
+     "name": "Bogdan Bogdanović",
+     "value": 10
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 10
+    }
+   ]
+  },
+  "MOST FREE THROW ATTEMPTS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 59
+    },
+    {
+     "name": "Jimmy Butler",
+     "value": 47
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 36
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 35
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 34
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 31
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 26
+    },
+    {
+     "name": "Ja Morant",
+     "value": 26
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 25
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 22
+    },
+    {
+     "name": "LeBron James",
+     "value": 22
+    }
+   ]
+  },
+  "MOST FREE THROWS MADE": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Trae Young",
+     "value": 52
+    },
+    {
+     "name": "Jimmy Butler",
+     "value": 37
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 30
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 30
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 28
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 23
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 23
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 21
+    },
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "value": 20
+    },
+    {
+     "name": "Ja Morant",
+     "value": 20
+    }
+   ]
+  },
+  "MOST REBOUNDS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 116
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 71
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 65
+    },
+    {
+     "name": "Clint Capela",
+     "value": 63
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 60
+    },
+    {
+     "name": "Nikola Vučević",
+     "value": 60
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 40
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 39
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 38
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 36
+    }
+   ]
+  },
+  "MOST OFFENSIVE REBOUNDS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 39
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 23
+    },
+    {
+     "name": "Clint Capela",
+     "value": 20
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 16
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 14
+    },
+    {
+     "name": "Zach Edey",
+     "value": 13
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 13
+    },
+    {
+     "name": "Keegan Murray",
+     "value": 11
+    },
+    {
+     "name": "Kevon Looney",
+     "value": 10
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 9
+    },
+    {
+     "name": "Jakob Poeltl",
+     "value": 9
+    }
+   ]
+  },
+  "MOST DEFENSIVE REBOUNDS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 77
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 57
+    },
+    {
+     "name": "Nikola Vučević",
+     "value": 53
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 49
+    },
+    {
+     "name": "Clint Capela",
+     "value": 43
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 37
+    },
+    {
+     "name": "Tyler Herro",
+     "value": 35
+    },
+    {
+     "name": "Draymond Green",
+     "value": 32
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 30
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 30
+    }
+   ]
+  },
+  "MOST STEALS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jimmy Butler",
+     "value": 12
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 10
+    },
+    {
+     "name": "Draymond Green",
+     "value": 9
+    },
+    {
+     "name": "Ja Morant",
+     "value": 9
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 8
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 8
+    },
+    {
+     "name": "Bogdan Bogdanović",
+     "value": 8
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 8
+    },
+    {
+     "name": "Haywood Highsmith",
+     "value": 8
+    },
+    {
+     "tied": 3,
+     "value": 7
+    }
+   ]
+  },
+  "MOST BLOCKED SHOTS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Kyle Anderson",
+     "value": 15
+    },
+    {
+     "name": "Bam Adebayo",
+     "value": 12
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 11
+    },
+    {
+     "name": "Daniel Gafford",
+     "value": 10
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 9
+    },
+    {
+     "name": "Jakob Poeltl",
+     "value": 8
+    },
+    {
+     "name": "Andre Drummond",
+     "value": 7
+    },
+    {
+     "tied": 5,
+     "value": 6
+    }
+   ]
+  },
+  "MOST PERSONAL FOULS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 25
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 21
+    },
+    {
+     "name": "Herb Jones",
+     "value": 20
+    },
+    {
+     "name": "DeMar DeRozan",
+     "value": 18
+    },
+    {
+     "name": "Alex Caruso",
+     "value": 17
+    },
+    {
+     "name": "Draymond Green",
+     "value": 17
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 16
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "value": 16
+    },
+    {
+     "name": "Coby White",
+     "value": 16
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "value": 15
+    },
+    {
+     "name": "Larry Nance Jr.",
+     "value": 15
+    }
+   ]
+  },
+  "MOST TURNOVERS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Tyler Herro",
+     "value": 27
+    },
+    {
+     "name": "Ja Morant",
+     "value": 24
+    },
+    {
+     "name": "Trae Young",
+     "value": 24
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 20
+    },
+    {
+     "name": "Stephen Curry",
+     "value": 20
+    },
+    {
+     "name": "Kyle Anderson",
+     "value": 17
+    },
+    {
+     "name": "Draymond Green",
+     "value": 16
+    },
+    {
+     "name": "Brandon Ingram",
+     "value": 15
+    },
+    {
+     "name": "Coby White",
+     "value": 14
+    },
+    {
+     "name": "CJ McCollum",
+     "value": 14
+    },
+    {
+     "name": "Zach LaVine",
+     "value": 14
+    },
+    {
+     "name": "Anthony Davis",
+     "value": 14
+    }
+   ]
+  },
+  "MOST DISQUALIFICATIONS": {
+   "min": null,
+   "cols": null,
+   "rows": [
+    {
+     "name": "Alex Caruso",
+     "value": 1
+    },
+    {
+     "name": "Draymond Green",
+     "value": 1
+    },
+    {
+     "name": "Scotty Pippen Jr.",
+     "value": 1
+    },
+    {
+     "name": "Domantas Sabonis",
+     "value": 1
+    },
+    {
+     "name": "Anthony Tolliver",
+     "value": 1
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "value": 1
+    },
+    {
+     "name": "Jonas Valančiūnas",
+     "value": 1
+    },
+    {
+     "name": "Ivica Zubac",
+     "value": 1
+    }
+   ]
+  }
+ },
+ "book": [
+  {
+   "side": "player",
+   "section": "Minutes",
+   "title": "Most minutes, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "50",
+     "holder": "Onyeka Okongwu, Atlanta vs, Miami, April 18, 2025 (OT)"
+    },
+    {
+     "value": "47",
+     "holder": "Stephen Curry, Golden State vs. Memphis, May 21, 2021 (OT)"
+    },
+    {
+     "value": "46",
+     "holder": "Ja Morant, Memphis at Golden State, May 21, 2021 (OT)"
+    },
+    {
+     "value": "46",
+     "holder": "Dejounte Murray, Atlanta at Chicago, April 17, 2024"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Scoring",
+   "title": "Most points, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "50",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "42",
+     "holder": "Coby White, Chicago vs. Atlanta, April 17, 2024"
+    },
+    {
+     "value": "40",
+     "holder": "Zion Williamson, New Orleans vs. L.A. Lakers, April 16, 2024"
+    },
+    {
+     "value": "40",
+     "holder": "Anthony Davis, Dallas at Memphis, April 18, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Scoring",
+   "title": "Most points, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "32",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "32",
+     "holder": "Trae Young, Atlanta at Cleveland, April 15, 2022 (2 nd )"
+    },
+    {
+     "value": "30",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "27",
+     "holder": "CJ McCollum, New Orleans vs. San Antonio, April 13, 2022 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Scoring",
+   "title": "Most points, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "23",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "19",
+     "holder": "CJ McCollum, New Orleans vs. San Antonio, April 13, 2022 (2 nd )"
+    },
+    {
+     "value": "17",
+     "holder": "Paul George, LA Clippers at Minnesota, April 12, 2022 (3 rd )"
+    },
+    {
+     "value": "17",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023 (3 rd )"
+    },
+    {
+     "value": "17",
+     "holder": "Shai Gilgeous-Alexander, Oklahoma City at New Orleans, April 12, 2023 (3 rd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goal Percentage",
+   "title": "Highest field goal percentage, game (min. 10 FGM)",
+   "scope": "game",
+   "entries": [
+    {
+     "value": ".800",
+     "holder": "Kyrie Irving, Brooklyn vs. Cleveland, April 12, 2022 (12/15)"
+    },
+    {
+     "value": ".733",
+     "holder": "Clint Capela, Atlanta at Chicago, April 17, 2024 (11/15)"
+    },
+    {
+     "value": ".714",
+     "holder": "Oshae Brissett, Indiana vs. Charlotte, May 18, 2021 (10/14)"
+    },
+    {
+     "value": ".714",
+     "holder": "Coby White, Chicago vs. Atlanta, April 17, 2024 (15/21)"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goal Percentage",
+   "title": "Most field goals made, no misses, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "7",
+     "holder": "Cody Zeller, Charlotte at Indiana, May 18, 2021"
+    },
+    {
+     "value": "6",
+     "holder": "Nicolas Claxton, Brooklyn vs. Cleveland, April 12, 2022"
+    },
+    {
+     "value": "6",
+     "holder": "Kel’el Ware, Miami at Atlanta, April 18, 2025 (OT)"
+    },
+    {
+     "value": "5",
+     "holder": "Mouhamed Gueye, Atlanta at Orlando, April 15, 2025"
+    },
+    {
+     "value": "5",
+     "holder": "Davion Mitchell, Miami at Chicago, April 16, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goal Percentage",
+   "title": "Most field goal attempts, none made, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "Klay Thompson, Golden State at Sacramento, April 16, 2024"
+    },
+    {
+     "value": "5",
+     "holder": "Draymond Green, Golden State at L.A. Lakers, May 19, 2021"
+    },
+    {
+     "value": "5",
+     "holder": "Kessler Edwards, Brooklyn vs. Cleveland, April 12, 2022"
+    },
+    {
+     "value": "5",
+     "holder": "Jordan McLaughlin, Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "5",
+     "holder": "Keon Ellis, Sacramento at New Orleans, April 19, 2024"
+    },
+    {
+     "value": "5",
+     "holder": "Terance Mann, Atlanta at Orlando, April 15, 2025"
+    },
+    {
+     "value": "5",
+     "holder": "P.J. Washington Jr., Dallas at Memphis, April 18, 2025"
+    },
+    {
+     "value": "4",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goals Made",
+   "title": "Most field goals made, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "Zion Williamson, New Orleans vs. L.A. Lakers, April 16, 2024"
+    },
+    {
+     "value": "16",
+     "holder": "Anthony Davis, Dallas at Memphis, April 18, 2025"
+    },
+    {
+     "value": "15",
+     "holder": "Coby White, Chicago vs. Atlanta, April 17, 2024"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goals Made",
+   "title": "Most field goals made, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "CJ McCollum, New Orleans vs. San Antonio, April 13, 2022 (1 st )"
+    },
+    {
+     "value": "10",
+     "holder": "Trae Young, Atlanta at Cleveland, April 15, 2022 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Coby White, Chicago vs. Atlanta, April 17, 2024 (2 nd )"
+    },
+    {
+     "value": "9",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goals Made",
+   "title": "Most field goals made, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Brandon Ingram, New Orleans at LA Clippers, April 15, 2022 (1 st )"
+    },
+    {
+     "value": "7",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "De’Andre Hunter, Atlanta vs. Charlotte, April 13, 2022 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "CJ McCollum, New Orleans vs. San Antonio, April 13, 2022 (2 nd )"
+    },
+    {
+     "value": "7",
+     "holder": "DeMar DeRozan, Sacramento vs. Dallas, April 16, 2025 (3 rd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goal Attempts",
+   "title": "Most field goal attempts, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "32",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "29",
+     "holder": "Ja Morant, Memphis at Golden State, May 21, 2021 (OT)"
+    },
+    {
+     "value": "29",
+     "holder": "De’Aaron Fox, Sacramento at New Orleans, April 19, 2024"
+    },
+    {
+     "value": "29",
+     "holder": "Anthony Davis, Dallas at Memphis, April 18, 2025"
+    },
+    {
+     "value": "28",
+     "holder": "Ja Morant, Memphis at Portland, Aug. 15, 2020"
+    },
+    {
+     "value": "28",
+     "holder": "Stephen Curry, Golden State vs. Memphis, May 21, 2021 (OT)"
+    },
+    {
+     "value": "28",
+     "holder": "DeMar DeRozan, Sacramento vs. Dallas, April 16, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goal Attempts",
+   "title": "Most field goal attempts, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "Ja Morant, Memphis at Portland, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "17",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "17",
+     "holder": "DeMar DeRozan, Sacramento vs. Dallas, April 16, 2025 (2 nd )"
+    },
+    {
+     "value": "16",
+     "holder": "Jimmy Butler, Miami vs. Chicago, April 14, 2023 (2 nd )"
+    },
+    {
+     "value": "16",
+     "holder": "De’Aaron Fox, Sacramento at New Orleans, April 19, 2024 (2 nd )"
+    },
+    {
+     "value": "15",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Field Goal Attempts",
+   "title": "Most field goal attempts, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "12",
+     "holder": "Ja Morant, Memphis at Portland, Aug. 15, 2020 (4 th )"
+    },
+    {
+     "value": "12",
+     "holder": "De’Aaron Fox, Sacramento vs. Golden State, April 16, 2024 (3 rd )"
+    },
+    {
+     "value": "12",
+     "holder": "DeMar DeRozan, Sacramento vs. Dallas, April 16, 2025 (3 rd )"
+    },
+    {
+     "value": "11",
+     "holder": "Bradley Beal, Washington at Boston, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "11",
+     "holder": "Kelan Martin, Indiana vs. Charlotte, May 18, 2021 (4 th )"
+    },
+    {
+     "value": "11",
+     "holder": "Anthony Davis, Dallas at Memphis, April 18, 2025 (3 rd )"
+    },
+    {
+     "value": "10",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "10",
+     "holder": "Keegan Murray, Sacramento vs. Golden State, April 16, 2024 (1 st )"
+    },
+    {
+     "value": "10",
+     "holder": "Tyler Herro, Miami at Philadelphia, April 17, 2024 (4 th )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goal Percentage",
+   "title": "Most three-point field goals made, no misses, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "3",
+     "holder": "Anthony Black, Orlando vs. Atlanta, April 15, 2025"
+    },
+    {
+     "value": "2",
+     "holder": "Kyle Anderson, Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "2",
+     "holder": "Anthony Gill, Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "2",
+     "holder": "Timothe Luwawu-Cabarrot, Atlanta vs. Charlotte, April 13, 2022"
+    },
+    {
+     "value": "2",
+     "holder": "Rui Hachimura, L.A. Lakers at New Orleans, April 16, 2024"
+    },
+    {
+     "value": "2",
+     "holder": "Davion Mitchell, Miami at Chicago, April 16, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goal Percentage",
+   "title": "Most three-point field goal attempts, none made, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "9",
+     "holder": "Terry Rozier, Charlotte at Indiana, May 18, 2021"
+    },
+    {
+     "value": "9",
+     "holder": "Anthony Edwards, Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "7",
+     "holder": "Davis Bertans, Washington at Boston, May 18, 2021"
+    },
+    {
+     "value": "7",
+     "holder": "De’Andre Hunter, Atlanta at Chicago, April 17, 2024"
+    },
+    {
+     "value": "7",
+     "holder": "Zaccharie Risacher, Atlanta vs. Miami, April 18, 2025 (OT)"
+    },
+    {
+     "value": "6",
+     "holder": "Zach LaVine, Chicago at Miami, April 14, 2023"
+    },
+    {
+     "value": "6",
+     "holder": "Klay Thompson, Golden State at Sacramento, April 16, 2024"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goals Made",
+   "title": "Most three-point field goals made, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Keegan Murray, Sacramento vs. Golden State, April 16, 2024"
+    },
+    {
+     "value": "7",
+     "holder": "Devin Vassell, San Antonio at New Orleans, April 13, 2022"
+    },
+    {
+     "value": "7",
+     "holder": "Fred VanVleet, Toronto vs. Chicago, April 12, 2023"
+    },
+    {
+     "value": "7",
+     "holder": "Max Strus, Miami vs. Chicago, April 14, 2023"
+    },
+    {
+     "value": "6",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goals Made",
+   "title": "Most three-point field goals made, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "6",
+     "holder": "Max Strus, Miami vs. Chicago, April 14, 2023 (1 st )"
+    },
+    {
+     "value": "5",
+     "holder": "Kemba Walker, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Paul George, LA Clippers at Minnesota, April 12, 2022 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Lauri Markkanen, Cleveland vs. Atlanta, April 15, 2022 (1 st )"
+    },
+    {
+     "value": "5",
+     "holder": "Nicolas Batum, Philadelphia vs. Miami, April 17, 2024 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goals Made",
+   "title": "Most three-point field goals made, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "4",
+     "holder": "Brandon Clarke, Memphis at Portland, Aug. 15, 2020 (3 rd )"
+    },
+    {
+     "value": "4",
+     "holder": "Doug McDermott, Indiana vs. Charlotte, May 18, 2021 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Kyle Lowry, Miami vs. Atlanta, April 11, 2023 (4 th )"
+    },
+    {
+     "value": "4",
+     "holder": "Max Strus, Miami vs. Chicago, April 14, 2023 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Keegan Murray, Sacramento vs. Golden State, April 16, 2024 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Klay Thompson, Dallas at Sacramento, April 16, 2025 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goal Attempts",
+   "title": "Most three-point field goal attempts, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "16",
+     "holder": "De’Aaron Fox, Sacramento at New Orleans, April 19, 2024"
+    },
+    {
+     "value": "15",
+     "holder": "Stephen Curry, Golden State vs. Memphis, May 21, 2021 (OT)"
+    },
+    {
+     "value": "14",
+     "holder": "Damian Lillard, Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "14",
+     "holder": "Kemba Walker, Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "14",
+     "holder": "LaMelo Ball, Charlotte at Atlanta, April 13, 2022"
+    },
+    {
+     "value": "14",
+     "holder": "Tyler Herro, Miami at Philadelphia, April 17, 2024"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goal Attempts",
+   "title": "Most three-point field goal attempts, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "Kemba Walker, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "De’Aaron Fox, Sacramento at New Orleans, April 19, 2024 (2 nd )"
+    },
+    {
+     "value": "9",
+     "holder": "Paul George, LA Clippers at Minnesota, April 12, 2022 (2 nd )"
+    },
+    {
+     "value": "9",
+     "holder": "Tyler Herro, Miami at Philadelphia, April 17, 2024 (2 nd )"
+    },
+    {
+     "value": "8",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Three-Point Field Goal Attempts",
+   "title": "Most three-point field goal attempts, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "7",
+     "holder": "Keegan Murray, Sacramento vs. Golden State, April 16, 2024 (1 st )"
+    },
+    {
+     "value": "6",
+     "holder": "Tyler Herro, Miami at Philadelphia, April 17, 2024 (4 th )"
+    },
+    {
+     "value": "6",
+     "holder": "De’Aaron Fox, Sacramento at New Orleans, April 19, 2024 (4 th )"
+    },
+    {
+     "value": "5",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throw Percentage",
+   "title": "Most free throws made, no misses, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "J ayson Tatum, Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "14",
+     "holder": "D amian Lillard, Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "13",
+     "holder": "S tephen Curry, Golden State vs. Memphis, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throw Percentage",
+   "title": "Most free throw attempts, none made, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "4",
+     "holder": "Clint Capela, Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "2",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throws Made",
+   "title": "Most free throws made, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "14",
+     "holder": "Damian Lillard, Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "13",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023"
+    },
+    {
+     "value": "13",
+     "holder": "Stephen Curry, Golden State vs. Memphis, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throws Made",
+   "title": "Most free throws made, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "12",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "11",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Damian Lillard, Portland vs. Memphis, Aug. 15, 2020 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throws Made",
+   "title": "Most free throws made, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Shai Gilgeous-Alexander, Oklahoma City vs. Minnesota, April 14, 2023 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "Paolo Banchero, Orlando vs. Atlanta, April 15, 2025 (1 st )"
+    },
+    {
+     "value": "6",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throw Attempts",
+   "title": "Most free throw attempts, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "18",
+     "holder": "Jimmy Butler, Golden State vs. Memphis, April 15, 2025"
+    },
+    {
+     "value": "17",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "15",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throw Attempts",
+   "title": "Most free throw attempts, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "13",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "11",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Damian Lillard, Portland vs. Memphis, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "LaMelo Ball, Charlotte at Atlanta, April 13, 2022 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Rudy Gobert, Minnesota vs. Oklahoma City, April 14, 2023 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Jimmy Butler, Golden State vs. Memphis, April 15, 2025 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Free Throw Attempts",
+   "title": "Most free throw attempts, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Shai Gilgeous-Alexander, Oklahoma City vs. Minnesota, April 14, 2023 (3 rd )"
+    },
+    {
+     "value": "8",
+     "holder": "Paolo Banchero, Orlando vs. Atlanta, April 15, 2025 (1st)"
+    },
+    {
+     "value": "8",
+     "holder": "Jimmy Butler, Golden State vs. Memphis, April 15, 2025 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "Jayson Tatum, Boston vs. Washington, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "LaMelo Ball, Charlotte at Atlanta, April 13, 2022 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "Zach LaVine, Chicago at Toronto, April 12, 2023 (3 rd )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Rebounds",
+   "title": "Most rebounds, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "23",
+     "holder": "Jonas Valančiūnas, Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "21",
+     "holder": "Jusuf Nurkić, Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "21",
+     "holder": "Domantas Sabonis, Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "21",
+     "holder": "Clint Capela, Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "18",
+     "holder": "Jonas Valančiūnas, New Orleans vs. Oklahoma City, April 12, 2023"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Rebounds",
+   "title": "Most rebounds, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "Jusuf Nurkić, Portland vs. Memphis, Aug. 15, 2020 (1 st )"
+    },
+    {
+     "value": "16",
+     "holder": "Jonas Valančiūnas, Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "13",
+     "holder": "Russell Westbrook, Washington at Boston, May 18, 2021 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Rebounds",
+   "title": "Most rebounds, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "9",
+     "holder": "Jusuf Nurkić, Portland vs. Memphis, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "9",
+     "holder": "Domantas Sabonis, Indiana vs. Charlotte, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "9",
+     "holder": "Jonas Valančiūnas, Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "8",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Offensive Rebounds",
+   "title": "Most offensive rebounds, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "9",
+     "holder": "Anthony Davis, L.A. Lakers vs. Minnesota, April 11, 2023 (OT)"
+    },
+    {
+     "value": "8",
+     "holder": "Clint Capela, Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "7",
+     "holder": "Larry Nance Jr., New Orleans at LA Clippers, April 15, 2022"
+    },
+    {
+     "value": "7",
+     "holder": "Zach Edey, Memphis at Golden State, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Offensive Rebounds",
+   "title": "Most offensive rebounds, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "6",
+     "holder": "Goga Bitadze, Indiana vs. Charlotte, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "6",
+     "holder": "Anthony Davis, L.A. Lakers vs. Minnesota, April 11, 2023 (1 st )"
+    },
+    {
+     "value": "6",
+     "holder": "Jonas Valančiūnas, New Orleans vs. Oklahoma City, April 12, 2023 (1 st )"
+    },
+    {
+     "value": "5",
+     "holder": "Tristan Thompson, Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Jonas Valančiūnas, Memphis at Golden State, May 21, 2021 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Clint Capela, Atlanta at Miami April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Anthony Davis, L.A. Lakers at New Orleans, April 16, 2024 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Zach Edey, Memphis vs. Dallas, April 18, 2025 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Offensive Rebounds",
+   "title": "Most offensive rebounds, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "6",
+     "holder": "Goga Bitadze, Indiana vs. Charlotte, May 18, 2021 (4 th )"
+    },
+    {
+     "value": "5",
+     "holder": "Jonas Valančiūnas, New Orleans vs. Oklahoma City, April 12, 2023 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Jonas Valančiūnas, New Orleans at LA Clippers, April 15, 2022 (3 rd )"
+    },
+    {
+     "value": "4",
+     "holder": "Anthony Davis, L.A. Lakers at New Orleans, April 16, 2024 (4 th )"
+    },
+    {
+     "value": "4",
+     "holder": "Tobias Harris, Philadelphia vs. Miami, April 17, 2024 (2 nd )"
+    },
+    {
+     "value": "4",
+     "holder": "Zach Edey, Memphis vs. Dallas, April 18, 2025 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Defensive Rebounds",
+   "title": "Most defensive rebounds, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "20",
+     "holder": "Domantas Sabonis, Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "18",
+     "holder": "Jonas Valančiūnas, Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "15",
+     "holder": "Jusuf Nurkić, Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "15",
+     "holder": "Draymond Green, Golden State vs. Memphis, May 21, 2021 (OT)"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Defensive Rebounds",
+   "title": "Most defensive rebounds, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "13",
+     "holder": "Jusuf Nurkić, Portland vs. Memphis, Aug. 15, 2020 (1 st )"
+    },
+    {
+     "value": "13",
+     "holder": "Jonas Valančiūnas, Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "12",
+     "holder": "Domantas Sabonis, Indiana vs. Charlotte, May 18, 2021 (1 st )"
+    },
+    {
+     "value": "10",
+     "holder": "Nikola Vučević, Chicago at Miami, April 19, 2024 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Defensive Rebounds",
+   "title": "Most defensive rebounds, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Domantas Sabonis, Indiana vs. Charlotte, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "8",
+     "holder": "Nikola Vučević, Chicago at Miami, April 19, 2024 (2 nd )"
+    },
+    {
+     "value": "7",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Assists",
+   "title": "Most assists, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "15",
+     "holder": "Russell Westbrook, Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "13",
+     "holder": "Kyle Anderson, Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "12",
+     "holder": "Kyrie Irving, Brooklyn vs. Cleveland, April 12, 2022"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Assists",
+   "title": "Most assists, half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "9",
+     "holder": "Russell Westbrook, Washington vs. Indiana, May 20, 2021 (1 st )"
+    },
+    {
+     "value": "8",
+     "holder": "Domantas Sabonis, Indiana at Washington, May 20, 2021 (1 st )"
+    },
+    {
+     "value": "8",
+     "holder": "Kyrie Irving, Brooklyn vs. Cleveland, April 12, 2022 (2 nd )"
+    },
+    {
+     "value": "8",
+     "holder": "Rajon Rondo, Cleveland at Brooklyn, April 12, 2022 (2 nd )"
+    },
+    {
+     "value": "7",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Assists",
+   "title": "Most assists, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "7",
+     "holder": "Ja Morant, Memphis at Portland, Aug. 15, 2020 (3 rd )"
+    },
+    {
+     "value": "6",
+     "holder": "Kevin Durant, Brooklyn vs. Cleveland, April 12, 2022 (1 st )"
+    },
+    {
+     "value": "6",
+     "holder": "Jimmy Butler, Miami vs. Atlanta, April 11, 2023 (3 rd )"
+    },
+    {
+     "value": "6",
+     "holder": "Kyle Anderson, Minnesota at L.A. Lakers, April 11, 2023 (3 rd )"
+    },
+    {
+     "value": "5",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Steals",
+   "title": "Most steals, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "5",
+     "holder": "Gary Trent Jr., Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "5",
+     "holder": "Kent Bazemore, Golden State at L.A. Lakers, May 19, 2021"
+    },
+    {
+     "value": "5",
+     "holder": "Jimmy Butler, Miami at Philadelphia, April 17, 2024"
+    },
+    {
+     "value": "4",
+     "holder": "T.J. McConnell, Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "4",
+     "holder": "Grayson Allen, Memphis at Golden State, May 21, 2021 (OT)"
+    },
+    {
+     "value": "4",
+     "holder": "Ja Morant, Memphis at Golden State, May 21, 2021 (OT)"
+    },
+    {
+     "value": "4",
+     "holder": "Kyle Anderson, Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "3",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Steals",
+   "title": "Most steals, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "4",
+     "holder": "Gary Trent Jr., Portland vs. Memphis, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "4",
+     "holder": "Jimmy Butler, Miami at Philadelphia, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "3",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Steals",
+   "title": "Most steals, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "3",
+     "holder": "Gary Trent Jr., Portland vs. Memphis, Aug. 15, 2020 (4 th )"
+    },
+    {
+     "value": "3",
+     "holder": "Xavier Tillman Sr., Memphis at Golden State, May 21, 2021 (2 nd )"
+    },
+    {
+     "value": "3",
+     "holder": "Lauri Markkanen, Cleveland at Brooklyn, April 12, 2022 (3 rd )"
+    },
+    {
+     "value": "3",
+     "holder": "Darius Garland, Cleveland vs. Atlanta, April 15, 2022 (1 st )"
+    },
+    {
+     "value": "3",
+     "holder": "Domantas Sabonis, Sacramento at New Orleans, April 19, 2024 (1 st )"
+    },
+    {
+     "value": "2",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Blocked Shots",
+   "title": "Most blocked shots, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "5",
+     "holder": "Jakob Poeltl, San Antonio at Memphis, May 19, 2021"
+    },
+    {
+     "value": "5",
+     "holder": "Daniel Gafford, Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "5",
+     "holder": "Nicolas Claxton, Brooklyn vs. Cleveland, April 12, 2022"
+    },
+    {
+     "value": "5",
+     "holder": "Bam Adebayo, Miami at Atlanta, April 18, 2025 (OT)"
+    },
+    {
+     "value": "4",
+     "holder": "Kyle Anderson, Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "4",
+     "holder": "Onyeka Okongwu, Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "4",
+     "holder": "Kyle Anderson, Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Blocked Shots",
+   "title": "Most blocked shots, half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "5",
+     "holder": "Daniel Gafford, Washington vs. Indiana, May 20, 2021 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Onyeka Okongwu, Atlanta at Miami, April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "3",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Blocked Shots",
+   "title": "Most blocked shots, quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "4",
+     "holder": "Daniel Gafford, Washington vs. Indiana, May 20, 2021 (2 nd )"
+    },
+    {
+     "value": "3",
+     "holder": "Jakob Poeltl, San Antonio at Memphis, May 19, 2021 (2 nd )"
+    },
+    {
+     "value": "3",
+     "holder": "Onyeka Okongwu, Atlanta at Miami, April, 11, 2023 (3 rd )"
+    },
+    {
+     "value": "2",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Turnovers",
+   "title": "Most turnovers, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Ja Morant, Memphis at Portland, Aug. 15, 2020"
+    },
+    {
+     "value": "7",
+     "holder": "Stephen Curry, Golden State vs. Memphis, May 21, 2021 (OT)"
+    },
+    {
+     "value": "7",
+     "holder": "Tyler Herro, Miami at Chicago, April 16, 2025"
+    },
+    {
+     "value": "7",
+     "holder": "Coby White, Chicago vs. Miami, April 16, 2025"
+    },
+    {
+     "value": "6",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Turnovers",
+   "title": "Most turnovers, half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "6",
+     "holder": "Draymond Green, Golden State at L.A. Lakers, May 19, 2021 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Ja Morant, Memphis at Portland, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "5",
+     "holder": "Trae Young, Atlanta at Chicago, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "player",
+   "section": "Turnovers",
+   "title": "Most turnovers, quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "5",
+     "holder": "Trae Young, Atlanta at Chicago, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Trae Young, Atlanta at Cleveland, April 15, 2022 (1 st )"
+    },
+    {
+     "value": "4",
+     "holder": "Anthony Davis, L.A. Lakers vs. Minnesota, April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "4",
+     "holder": "Tyler Herro, Miami at Chicago, April 16, 2025 (4 th )"
+    },
+    {
+     "value": "4",
+     "holder": "Domantas Sabonis, Sacramento vs. Dallas, April 16, 2025 (2 nd )"
+    },
+    {
+     "value": "3",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Scoring",
+   "title": "Most points, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "144",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "142",
+     "holder": "Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "132",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Scoring",
+   "title": "Fewest points, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "90",
+     "holder": "Chicago vs. Miami, April 16, 2025"
+    },
+    {
+     "value": "91",
+     "holder": "Chicago at Miami, April 14, 2023"
+    },
+    {
+     "value": "91",
+     "holder": "Chicago at Miami, April 19, 2024"
+    },
+    {
+     "value": "94",
+     "holder": "Golden State at Sacramento, April 16, 2024"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Scoring",
+   "title": "Most points, both teams, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "261",
+     "holder": "Indiana (144) vs. Charlotte (117), May 18, 2021"
+    },
+    {
+     "value": "257",
+     "holder": "Washington (142) vs. Indiana (115), May 20, 2021"
+    },
+    {
+     "value": "248",
+     "holder": "Portland (126) vs. Memphis (122), Aug. 15, 2020"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Scoring",
+   "title": "Fewest points, both teams, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "193",
+     "holder": "Chicago (91) at Miami (102), April 14, 2023"
+    },
+    {
+     "value": "196",
+     "holder": "San Antonio (96) at Memphis (100), May 19, 2021"
+    },
+    {
+     "value": "199",
+     "holder": "Chicago (90) vs. Miami (109), April 16, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Scoring",
+   "title": "Most points, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "76",
+     "holder": "Washington vs. Indiana, May 20, 2021 (2 nd )"
+    },
+    {
+     "value": "75",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "73",
+     "holder": "Chicago vs. Atlanta, April 17, 2024 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Scoring",
+   "title": "Most points, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "48",
+     "holder": "Washington vs. Indiana, May 20, 2021 (3 rd )"
+    },
+    {
+     "value": "45",
+     "holder": "Atlanta at Chicago, April 17, 2024 (2 nd )"
+    },
+    {
+     "value": "44",
+     "holder": "Dallas at Sacramento, April 16, 2025 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Percentage",
+   "title": "Highest field goal percentage, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": ".581",
+     "holder": "Washington vs. Indiana, May 20, 2021 (54/93)"
+    },
+    {
+     "value": ".568",
+     "holder": "Chicago vs. Atlanta, April 17, 2024 (54/95)"
+    },
+    {
+     "value": ".552",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (58/105)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Percentage",
+   "title": "Lowest field goal percentage, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": ".351",
+     "holder": "San Antonio at Memphis, May 19, 2021 (34/97)"
+    },
+    {
+     "value": ".360",
+     "holder": "Oklahoma City at Minnesota, April 14, 2023 (32/89)"
+    },
+    {
+     "value": ".378",
+     "holder": "Charlotte at Atlanta, April 13, 2022 (34/90)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Percentage",
+   "title": "Highest field goal percentage, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": ".614",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022 (27/44) (2 nd )"
+    },
+    {
+     "value": ".611",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022 (22/36) (1 st )"
+    },
+    {
+     "value": ".604",
+     "holder": "Chicago vs. Atlanta, April 17, 2024 (29/48) (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Percentage",
+   "title": "Highest field goal percentage, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": ".750",
+     "holder": "Washington vs. Indiana, May 20, 2021 (15/20) (3 rd )"
+    },
+    {
+     "value": ".750",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022 (12/16) (2 nd )"
+    },
+    {
+     "value": ".708",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (17/24) (3 rd )"
+    },
+    {
+     "value": ".708",
+     "holder": "Brooklyn vs. Cleveland, April 12, 2022 (17/24) (1 st )"
+    },
+    {
+     "value": ".696",
+     "holder": "Atlanta at Chicago, April 17, 2024 (16/23) (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goals Made",
+   "title": "Most field goals made, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "58",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "54",
+     "holder": "Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "54",
+     "holder": "Chicago vs. Atlanta, April 17, 2024"
+    },
+    {
+     "value": "49",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goals Made",
+   "title": "Fewest field goals made, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "32",
+     "holder": "Miami vs. Chicago, April 14, 2023"
+    },
+    {
+     "value": "32",
+     "holder": "Oklahoma City at Minnesota, April 14, 2023"
+    },
+    {
+     "value": "32",
+     "holder": "Atlanta at Orlando, April 15, 2025"
+    },
+    {
+     "value": "33",
+     "holder": "Golden State at Sacramento, April 16, 2024"
+    },
+    {
+     "value": "33",
+     "holder": "Chicago vs. Miami, April 16, 2025"
+    },
+    {
+     "value": "34",
+     "holder": "San Antonio at Memphis, May 19, 2021"
+    },
+    {
+     "value": "34",
+     "holder": "LA Clippers at Minnesota, April 12, 2022"
+    },
+    {
+     "value": "34",
+     "holder": "Charlotte at Atlanta, April 13, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goals Made",
+   "title": "Most field goals made, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "32",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "29",
+     "holder": "Chicago vs. Atlanta, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "27",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goals Made",
+   "title": "Most field goals made, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (3 rd )"
+    },
+    {
+     "value": "17",
+     "holder": "Brooklyn vs. Cleveland, April 12, 2022 (1 st )"
+    },
+    {
+     "value": "17",
+     "holder": "Chicago vs. Atlanta, April 17, 2024 (3 rd )"
+    },
+    {
+     "value": "16",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022 (3 rd )"
+    },
+    {
+     "value": "16",
+     "holder": "Chicago vs. Atlanta, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "16",
+     "holder": "Atlanta at Chicago, April 17, 2024 (2 nd )"
+    },
+    {
+     "value": "15",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Attempts",
+   "title": "Most field goal attempts, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "105",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "102",
+     "holder": "Atlanta vs. Miami, April 18, 2025 (OT)"
+    },
+    {
+     "value": "100",
+     "holder": "Indiana at Washington, May 20, 2021"
+    },
+    {
+     "value": "100",
+     "holder": "Memphis vs. Dallas, April 18, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Attempts",
+   "title": "Fewest field goal attempts, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "78",
+     "holder": "LA Clippers at Minnesota, April 12, 2022"
+    },
+    {
+     "value": "78",
+     "holder": "Miami vs. Chicago, April 14, 2023"
+    },
+    {
+     "value": "80",
+     "holder": "Atlanta at Cleveland, April 15, 2022"
+    },
+    {
+     "value": "80",
+     "holder": "Golden State at Sacramento, April 16, 2024"
+    },
+    {
+     "value": "81",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022"
+    },
+    {
+     "value": "81",
+     "holder": "Cleveland vs. Atlanta, April 15, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Attempts",
+   "title": "Most field goal attempts, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "59",
+     "holder": "Indiana at Washington, May 20, 2021 (1 st )"
+    },
+    {
+     "value": "57",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "54",
+     "holder": "San Antonio at Memphis, May 19, 2021 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Field Goal Attempts",
+   "title": "Most field goal attempts, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "33",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (4 th )"
+    },
+    {
+     "value": "30",
+     "holder": "Indiana at Washington, May 20, 2021 (2 nd )"
+    },
+    {
+     "value": "29",
+     "holder": "Indiana at Washington, May 20, 2021 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goal Percentage",
+   "title": "Highest three-point field goal percentage, one team, game (min. 20 attempts)",
+   "scope": "game",
+   "entries": [
+    {
+     "value": ".560",
+     "holder": "Memphis at Portland, Aug. 15, 2020 (14/25)"
+    },
+    {
+     "value": ".500",
+     "holder": "Washington vs. Indiana, May 20, 2021 (14/28)"
+    },
+    {
+     "value": ".500",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022 (16/32)"
+    },
+    {
+     "value": ".500",
+     "holder": "Dallas at Sacramento, April 16, 2025 (14/28)"
+    },
+    {
+     "value": ".462",
+     "holder": "Sacramento vs. Golden State, April 16, 2024 (18/39)"
+    },
+    {
+     "value": ".462",
+     "holder": "Memphis at Golden State, April 15, 2025 (12/26)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goal Percentage",
+   "title": "Highest three-point field goal percentage, one team, one half (min. 10 attempts)",
+   "scope": "half",
+   "entries": [
+    {
+     "value": ".667",
+     "holder": "Memphis at Portland, Aug. 15, 2020 (10/15) (2 nd )"
+    },
+    {
+     "value": ".588",
+     "holder": "Washington vs. Indiana, May 20, 2021 (10/17) (2 nd )"
+    },
+    {
+     "value": ".588",
+     "holder": "Sacramento vs. Golden State, April 16, 2024 (10/17) (2 nd )"
+    },
+    {
+     "value": ".571",
+     "holder": "LA Clippers at Minnesota, April 12, 2022 (8/14) (1 st )"
+    },
+    {
+     "value": ".571",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022 (8/14) (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goal Percentage",
+   "title": "Highest three-point field goal percentage, one team, one quarter (min. 5 attempts)",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": ".833",
+     "holder": "San Antonio at Memphis, May 19, 2021 (5/6) (4 th )"
+    },
+    {
+     "value": ".833",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022 (5/6) (2 nd )"
+    },
+    {
+     "value": ".778",
+     "holder": "Memphis at Portland, Aug. 15, 2020 (7/9) (3 rd )"
+    },
+    {
+     "value": ".778",
+     "holder": "Sacramento vs. Golden State, April 16, 2024 (7/9) (3 rd )"
+    },
+    {
+     "value": ".750",
+     "holder": "Washington vs. Indiana, May 20, 2021 (6/8) (3 rd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Made",
+   "title": "Most three-point field goals made, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "18",
+     "holder": "Sacramento vs. Golden State, April 16, 2024"
+    },
+    {
+     "value": "16",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Made",
+   "title": "Fewest three-point field goals, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "3",
+     "holder": "Washington at Boston, May 18, 2021"
+    },
+    {
+     "value": "4",
+     "holder": "Atlanta at Orlando, April 15, 2025"
+    },
+    {
+     "value": "6",
+     "holder": "New Orleans at LA Clippers, April 15, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Made",
+   "title": "Most three-point field goals made, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Made",
+   "title": "Most three-point field goals made, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Dallas at Sacramento, April 16, 2025 (2 nd )"
+    },
+    {
+     "value": "7",
+     "holder": "Memphis at Portland, Aug. 15, 2020 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (1 st )"
+    },
+    {
+     "value": "7",
+     "holder": "Sacramento vs. Golden State, April 16, 2024 (3 rd )"
+    },
+    {
+     "value": "6",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Attempts",
+   "title": "Most three-point field goal attempts, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "47",
+     "holder": "Atlanta vs. Miami, April 18, 2025 (OT)"
+    },
+    {
+     "value": "45",
+     "holder": "Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "43",
+     "holder": "Chicago at Miami, April 19, 2024"
+    },
+    {
+     "value": "43",
+     "holder": "Golden State vs. Memphis, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Attempts",
+   "title": "Fewest three-point field goal attempts, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "19",
+     "holder": "New Orleans vs. Sacramento, April 19, 2024"
+    },
+    {
+     "value": "20",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022"
+    },
+    {
+     "value": "21",
+     "holder": "Washington at Boston, May 18, 2021"
+    },
+    {
+     "value": "21",
+     "holder": "Atlanta at Orlando, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Attempts",
+   "title": "Most three-point field goal attempts, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "25",
+     "holder": "Atlanta at Miami, April 11, 2023 (1 st )"
+    },
+    {
+     "value": "25",
+     "holder": "Golden State vs. Memphis, April 15, 2025 (1 st )"
+    },
+    {
+     "value": "24",
+     "holder": "Chicago at Miami, April 19, 2024 (1 st )"
+    },
+    {
+     "value": "23",
+     "holder": "Boston vs. Washington, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "23",
+     "holder": "Golden State at L.A. Lakers, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "23",
+     "holder": "Oklahoma City at New Orleans, April 12, 2023 (1 st )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Three-Point Field Goals Attempts",
+   "title": "Most three-point field goal attempts, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "14",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (1 st )"
+    },
+    {
+     "value": "14",
+     "holder": "Sacramento at New Orleans, April 19, 2024 (2nd)"
+    },
+    {
+     "value": "14",
+     "holder": "Golden State vs. Memphis, April 15, 2025 (1st)"
+    },
+    {
+     "value": "13",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Percentage",
+   "title": "Highest free throw percentage, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": ".933",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (OT) (14/15)"
+    },
+    {
+     "value": ".933",
+     "holder": "Sacramento vs. Golden State, April 16, 2024 (14/15)"
+    },
+    {
+     "value": ".923",
+     "holder": "Dallas at Sacramento, April 16, 2025 (124/26)"
+    },
+    {
+     "value": ".917",
+     "holder": "L.A. Lakers vs. Minnesota, April 11, 2023 (OT) (22/24)"
+    },
+    {
+     "value": ".917",
+     "holder": "Miami vs. Chicago, April 19, 2024 (22/24)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Percentage",
+   "title": "Lowest free throw percentage, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": ".500",
+     "holder": "Toronto vs. Chicago, April 12, 2023 (18/36)"
+    },
+    {
+     "value": ".520",
+     "holder": "New Orleans at LA Clippers, April 15, 2022 (13/25)"
+    },
+    {
+     "value": ".542",
+     "holder": "Memphis vs. San Antonio, May 19, 2021 (13/24)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Percentage",
+   "title": "Most free throws made, no misses, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "15",
+     "holder": "Miami vs. Chicago, April 19, 2024 (2 nd )"
+    },
+    {
+     "value": "13",
+     "holder": "L.A. Lakers vs. Minnesota, April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "11",
+     "holder": "Memphis at Golden State, May 21, 2021 (1 st )"
+    },
+    {
+     "value": "11",
+     "holder": "Cleveland at Brooklyn, April 12, 2022 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Percentage",
+   "title": "Most free throws made, no misses, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "12",
+     "holder": "Philadelphia vs. Miami, April 17, 2024 (4 th )"
+    },
+    {
+     "value": "10",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Oklahoma City at Minnesota, April 14, 2023 (3 rd )"
+    },
+    {
+     "value": "9",
+     "holder": "Memphis at Portland, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "9",
+     "holder": "L.A. Lakers at New Orleans, April 16, 2024 (4 th )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throws Made",
+   "title": "Most free throws made, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "35",
+     "holder": "Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "28",
+     "holder": "Oklahoma City at New Orleans, April 12, 2023"
+    },
+    {
+     "value": "28",
+     "holder": "Miami vs. Chicago, April 14, 2023"
+    },
+    {
+     "value": "28",
+     "holder": "Golden State vs. Memphis, April 15, 2025"
+    },
+    {
+     "value": "27",
+     "holder": "Boston vs. Washington, May 18, 2021"
+    },
+    {
+     "value": "27",
+     "holder": "Atlanta at Orlando, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throws Made",
+   "title": "Fewest free throws made, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "8",
+     "holder": "Chicago at Miami, April 19, 2024"
+    },
+    {
+     "value": "10",
+     "holder": "New Orleans vs. Sacramento, April 19, 2024"
+    },
+    {
+     "value": "10",
+     "holder": "Atlanta vs. Miami, April 18, 2025 (OT)"
+    },
+    {
+     "value": "11",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throws Made",
+   "title": "Most free throws made, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "19",
+     "holder": "Oklahoma City at New Orleans, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "19",
+     "holder": "Atlanta at Orlando, April 15, 2025 (2nd)"
+    },
+    {
+     "value": "18",
+     "holder": "Portland vs. Memphis, Aug. 15, 2020 (2 nd )"
+    },
+    {
+     "value": "18",
+     "holder": "Miami vs. Chicago, April 14, 2023 (2 nd )"
+    },
+    {
+     "value": "17",
+     "holder": "Portland vs. Memphis, Aug. 15, 2020 (1 st )"
+    },
+    {
+     "value": "17",
+     "holder": "Indiana at Washington, May 20, 2021 (2 nd )"
+    },
+    {
+     "value": "17",
+     "holder": "Golden State vs. Memphis, April 15, 2025 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throws Made",
+   "title": "Most free throws made, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "14",
+     "holder": "Atlanta at Orlando, April 15, 2025 (4th)"
+    },
+    {
+     "value": "13",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Attempts",
+   "title": "Most free throw attempts, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "41",
+     "holder": "Portland vs. Memphis, Aug. 15, 2020"
+    },
+    {
+     "value": "37",
+     "holder": "Minnesota vs. LA Clippers, April 12, 2022"
+    },
+    {
+     "value": "36",
+     "holder": "Toronto vs. Chicago, April 12, 2023"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Attempts",
+   "title": "Fewest free throw attempts, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "Chicago at Miami, April 19, 2024"
+    },
+    {
+     "value": "12",
+     "holder": "Atlanta vs. Miami, April 18, 2025 (OT)"
+    },
+    {
+     "value": "13",
+     "holder": "New Orleans vs. Sacramento, April 19, 2024"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Attempts",
+   "title": "Most free throw attempts, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "26",
+     "holder": "Minnesota vs. LA Clippers, April 12, 2022 (2 nd )"
+    },
+    {
+     "value": "23",
+     "holder": "LA Clippers vs. New Orleans, April 15, 2022 (2 nd )"
+    },
+    {
+     "value": "22",
+     "holder": "Toronto vs. Chicago, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "22",
+     "holder": "Oklahoma City at New Orleans, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "22",
+     "holder": "Miami vs. Chicago, April 14, 2023 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Free Throw Attempts",
+   "title": "Most free throw attempts, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "17",
+     "holder": "Miami vs. Chicago, April 14, 2023 (4 th )"
+    },
+    {
+     "value": "16",
+     "holder": "Portland vs. Memphis, Aug. 15, 2020 (4 th )"
+    },
+    {
+     "value": "15",
+     "holder": "LA Clippers vs. New Orleans, April 15, 2022 (3 rd )"
+    },
+    {
+     "value": "15",
+     "holder": "Atlanta at Orlando, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Rebounds",
+   "title": "Most rebounds, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "63",
+     "holder": "Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "56",
+     "holder": "Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "55",
+     "holder": "San Antonio at Memphis, May 19, 2021"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Rebounds",
+   "title": "Fewest rebounds, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "34",
+     "holder": "San Antonio at New Orleans, April 13, 2022"
+    },
+    {
+     "value": "34",
+     "holder": "Atlanta at Chicago, April 17, 2024"
+    },
+    {
+     "value": "36",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Rebounds",
+   "title": "Most rebounds, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "34",
+     "holder": "Atlanta at Miami, April 11, 2023 (1 st )"
+    },
+    {
+     "value": "31",
+     "holder": "New Orleans vs. Oklahoma City, April 12, 2023 (1 st )"
+    },
+    {
+     "value": "31",
+     "holder": "Washington at Boston, May 18, 2021 (1 st )"
+    },
+    {
+     "value": "31",
+     "holder": "Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "30",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Rebounds",
+   "title": "Most rebounds, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "21",
+     "holder": "San Antonio at Memphis, May 19, 2021 (2 nd )"
+    },
+    {
+     "value": "20",
+     "holder": "Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "19",
+     "holder": "Atlanta at Miami, April 11, 2023 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Offensive Rebounds",
+   "title": "Most offensive rebounds, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "22",
+     "holder": "Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "18",
+     "holder": "Miami at Philadelphia, April 17, 2024"
+    },
+    {
+     "value": "17",
+     "holder": "New Orleans at LA Clippers, April 15, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Offensive Rebounds",
+   "title": "Fewest offensive rebounds, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "4",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "5",
+     "holder": "Chicago at Miami, April 14, 2023"
+    },
+    {
+     "value": "6",
+     "holder": "Miami vs. Atlanta, April 11, 2023"
+    },
+    {
+     "value": "6",
+     "holder": "L.A. Lakers at New Orleans, April 16, 2024"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Offensive Rebounds",
+   "title": "Most offensive rebounds, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "14",
+     "holder": "Atlanta at Miami, April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "12",
+     "holder": "New Orleans at LA Clippers, April 15, 2022 (2 nd )"
+    },
+    {
+     "value": "12",
+     "holder": "Miami at Philadelphia, April 17, 2024 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "Toronto vs. Chicago, April 12, 2023 (2 nd )"
+    },
+    {
+     "value": "10",
+     "holder": "New Orleans vs. Oklahoma City, April 12, 2023 (1 st )"
+    },
+    {
+     "value": "10",
+     "holder": "Sacramento vs. Dallas, April 16, 2025 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Offensive Rebounds",
+   "title": "Most offensive rebounds, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "9",
+     "holder": "New Orleans at LA Clippers, April 15, 2022 (3 rd )"
+    },
+    {
+     "value": "8",
+     "holder": "Toronto vs. Chicago, April 12, 2023 (4 th )"
+    },
+    {
+     "value": "7",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Defensive Rebounds",
+   "title": "Most defensive rebounds, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "45",
+     "holder": "Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "45",
+     "holder": "Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "45",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022"
+    },
+    {
+     "value": "42",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "42",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022"
+    },
+    {
+     "value": "42",
+     "holder": "Orlando vs. Atlanta, April 15, 2025"
+    },
+    {
+     "value": "41",
+     "holder": "Atlanta at Miami, April 11, 2023"
+    },
+    {
+     "value": "41",
+     "holder": "Miami vs. Chicago, April 14, 2023"
+    },
+    {
+     "value": "41",
+     "holder": "Miami at Atlanta, April 18, 2025 (OT)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Defensive Rebounds",
+   "title": "Fewest defensive rebounds, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "25",
+     "holder": "Oklahoma City at New Orleans, April 12, 2023"
+    },
+    {
+     "value": "26",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Defensive Rebounds",
+   "title": "Most defensive rebounds, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "27",
+     "holder": "Washington vs. Indiana, May 20, 2021 (1 st )"
+    },
+    {
+     "value": "26",
+     "holder": "Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "26",
+     "holder": "Atlanta at Miami, April 11, 2023 (1 st )"
+    },
+    {
+     "value": "25",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (1 st )"
+    },
+    {
+     "value": "25",
+     "holder": "New Orleans vs. San Antonio, April 13, 2022 (2 nd )"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Defensive Rebounds",
+   "title": "Most defensive rebounds, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "15",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (2 nd )"
+    },
+    {
+     "value": "15",
+     "holder": "Memphis vs. San Antonio, May 19, 2021 (1 st )"
+    },
+    {
+     "value": "15",
+     "holder": "San Antonio at Memphis, May 19, 2021 (2 nd )"
+    },
+    {
+     "value": "14",
+     "holder": "Washington vs. Indiana, May 20, 2021 (2 nd )"
+    },
+    {
+     "value": "14",
+     "holder": "Atlanta at Miami, April 11, 2023 (2 nd )"
+    },
+    {
+     "value": "14",
+     "holder": "Miami vs. Chicago, April 19, 2024 (1 st )"
+    },
+    {
+     "value": "13",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Assists",
+   "title": "Most assists, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "35",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "34",
+     "holder": "Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "33",
+     "holder": "Brooklyn vs. Cleveland, April 12, 2022"
+    },
+    {
+     "value": "33",
+     "holder": "Miami at Atlanta, April 18, 2025 (OT)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Assists",
+   "title": "Fewest assists, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "15",
+     "holder": "Atlanta at Cleveland, April 15, 2022"
+    },
+    {
+     "value": "15",
+     "holder": "Chicago vs. Miami, April 16, 2025"
+    },
+    {
+     "value": "17",
+     "holder": "Washington at Boston, May 18, 2021"
+    },
+    {
+     "value": "18",
+     "holder": "Memphis vs. San Antonio, May 19, 2021"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Assists",
+   "title": "Most assists, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "21",
+     "holder": "Miami at Chicago, April 16, 2025 (1st)"
+    },
+    {
+     "value": "20",
+     "holder": "Dallas at Sacramento, April 16, 2025 (1st)"
+    },
+    {
+     "value": "19",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Assists",
+   "title": "Most assists, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "12",
+     "holder": "New Orleans vs. L.A. Lakers, April 16, 2024 (1 st )"
+    },
+    {
+     "value": "12",
+     "holder": "Dallas at Sacramento, April 16, 2025"
+    },
+    {
+     "value": "11",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Steals",
+   "title": "Most steals, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "15",
+     "holder": "L.A. Lakers vs. Golden State, May 19, 2021"
+    },
+    {
+     "value": "14",
+     "holder": "Memphis at Golden State, May 21, 2021 (OT)"
+    },
+    {
+     "value": "13",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "13",
+     "holder": "Golden State vs. Memphis, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Steals",
+   "title": "Fewest steals, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "2",
+     "holder": "New Orleans at LA Clippers, April 15, 2022"
+    },
+    {
+     "value": "4",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Steals",
+   "title": "Most steals, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "L.A. Lakers vs. Golden State, May 19, 2021 (2 nd )"
+    },
+    {
+     "value": "9",
+     "holder": "Miami at Philadelphia, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "8",
+     "holder": "Minnesota vs. Oklahoma City, April 14, 2023 (2 nd )"
+    },
+    {
+     "value": "8",
+     "holder": "Golden State vs. Memphis, April 15, 2025 (1st)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Steals",
+   "title": "Most steals, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "7",
+     "holder": "L.A. Lakers vs. Golden State, May 19, 2021 (3 rd )"
+    },
+    {
+     "value": "7",
+     "holder": "Chicago at Miami, April 19, 2024 (2 nd )"
+    },
+    {
+     "value": "6",
+     "holder": "Cleveland vs. Atlanta, April 15, 2022 (1 st )"
+    },
+    {
+     "value": "6",
+     "holder": "Minnesota vs. Oklahoma City, April 14, 2023 (4 th )"
+    },
+    {
+     "value": "6",
+     "holder": "Dallas at Sacramento, April 16, 2025"
+    },
+    {
+     "value": "5",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Blocked Shots",
+   "title": "Most blocked shots, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "11",
+     "holder": "Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "11",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "10",
+     "holder": "Chicago at Toronto, April 12, 2023"
+    },
+    {
+     "value": "9",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Blocked Shots",
+   "title": "Fewest blocked shots, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "1",
+     "holder": "Memphis at Golden State, April 15, 2025"
+    },
+    {
+     "value": "2",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Blocked Shots",
+   "title": "Most blocked shots, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "7",
+     "holder": "Washington vs. Indiana, May 20, 2021 (1 st )"
+    },
+    {
+     "value": "7",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (1 st )"
+    },
+    {
+     "value": "7",
+     "holder": "New Orleans vs. Sacramento, April 19, 2024 (2 nd )"
+    },
+    {
+     "value": "6",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Blocked Shots",
+   "title": "Most blocked shots, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "6",
+     "holder": "New Orleans vs. Sacramento, April 19, 2024 (4 th )"
+    },
+    {
+     "value": "5",
+     "holder": "Washington vs. Indiana, May 20, 2021 (2 nd )"
+    },
+    {
+     "value": "4",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Turnovers",
+   "title": "Most turnovers, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "24",
+     "holder": "Minnesota at L.A. Lakers, April 11, 2023 (OT)"
+    },
+    {
+     "value": "21",
+     "holder": "Golden State vs. Memphis, May 21, 2021 (OT)"
+    },
+    {
+     "value": "21",
+     "holder": "L.A. Lakers vs. Minnesota, April 11, 2023 (OT)"
+    },
+    {
+     "value": "20",
+     "holder": "Golden State at L.A. Lakers, May 19, 2021"
+    },
+    {
+     "value": "20",
+     "holder": "Memphis at Golden State, April 15, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Turnovers",
+   "title": "Fewest turnovers, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "6",
+     "holder": "San Antonio at New Orleans, April 13, 2022"
+    },
+    {
+     "value": "7",
+     "holder": "Oklahoma City at New Orleans, April 12, 2023"
+    },
+    {
+     "value": "8",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Turnovers",
+   "title": "Most turnovers, one team, one half",
+   "scope": "half",
+   "entries": [
+    {
+     "value": "15",
+     "holder": "Golden State at L.A. Lakers, May 19, 2021 (2 nd )"
+    },
+    {
+     "value": "12",
+     "holder": "Philadelphia vs. Miami, April 17, 2024 (1 st )"
+    },
+    {
+     "value": "12",
+     "holder": "Sacramento vs. Dallas, April 16, 2025 (1st)"
+    },
+    {
+     "value": "11",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Turnovers",
+   "title": "Most turnovers, one team, one quarter",
+   "scope": "quarter",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "Sacramento vs. Dallas, April 16, 2025 (2nd)"
+    },
+    {
+     "value": "8",
+     "holder": "Golden State at L.A. Lakers, May 19, 2021 (3 rd )"
+    },
+    {
+     "value": "8",
+     "holder": "Minnesota vs. LA Clippers, April 12, 2022 (1 st )"
+    },
+    {
+     "value": "7",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Personal Fouls",
+   "title": "Most personal fouls, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "31",
+     "holder": "Washington at Boston, May 18, 2021"
+    },
+    {
+     "value": "28",
+     "holder": "LA Clippers at Minnesota, April 12, 2022"
+    },
+    {
+     "value": "26",
+     "holder": "By many"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Personal Fouls",
+   "title": "Fewest personal fouls, one team, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "11",
+     "holder": "Miami vs. Chicago, April 19, 2024"
+    },
+    {
+     "value": "12",
+     "holder": "L.A. Lakers at New Orleans, April 16, 2024"
+    },
+    {
+     "value": "14",
+     "holder": "Charlotte at Indiana, May 18, 2021"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Leads",
+   "title": "Largest lead at end of first quarter",
+   "scope": "other",
+   "entries": [
+    {
+     "value": "20",
+     "holder": "Brooklyn vs. Cleveland, April 12, 2022"
+    },
+    {
+     "value": "19",
+     "holder": "Memphis vs. San Antonio, May 19, 2021"
+    },
+    {
+     "value": "18",
+     "holder": "Chicago vs. Atlanta, April 17, 2024"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Leads",
+   "title": "Largest lead at halftime",
+   "scope": "other",
+   "entries": [
+    {
+     "value": "24",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "24",
+     "holder": "Miami at Chicago, April 16, 2025"
+    },
+    {
+     "value": "23",
+     "holder": "Dallas at Sacramento, April 16, 2025"
+    },
+    {
+     "value": "17",
+     "holder": "Memphis vs. Dallas, April 18, 2025"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Leads",
+   "title": "Largest lead at end of third quarter",
+   "scope": "other",
+   "entries": [
+    {
+     "value": "31",
+     "holder": "Washington vs. Indiana, May 20, 2021"
+    },
+    {
+     "value": "30",
+     "holder": "Indiana vs. Charlotte, May 18, 2021"
+    },
+    {
+     "value": "26",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Leads",
+   "title": "Largest margin of victory, game",
+   "scope": "game",
+   "entries": [
+    {
+     "value": "29",
+     "holder": "Atlanta vs. Charlotte, April 13, 2022 (132-103)"
+    },
+    {
+     "value": "27",
+     "holder": "Indiana vs. Charlotte, May 18, 2021 (144-117)"
+    },
+    {
+     "value": "27",
+     "holder": "Washington vs. Indiana, May 20, 2021 (142-115)"
+    },
+    {
+     "value": "25",
+     "holder": "Minnesota vs. Oklahoma City, April 14, 2023 (120-95)"
+    },
+    {
+     "value": "25",
+     "holder": "Orlando vs. Atlanta, April 15, 2025 (120-95)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Comebacks",
+   "title": "Largest deficit at end of first quarter overcome to win",
+   "scope": "other",
+   "entries": [
+    {
+     "value": "11",
+     "holder": "Atlanta at Cleveland, April 15, 2022 (trailed 25-36; won 107-101)"
+    },
+    {
+     "value": "8",
+     "holder": "L.A. Lakers at New Orleans, April 16, 2024 (trailed 26-34; won 110-106)"
+    },
+    {
+     "value": "6",
+     "holder": "L.A. Lakers vs. Golden State, May 19, 2021 (trailed 22-28; won 103-100)"
+    },
+    {
+     "value": "6",
+     "holder": "Minnesota vs. LA Clippers, April 12, 2022 (trailed 20-26; won 109-104)"
+    },
+    {
+     "value": "6",
+     "holder": "L.A. Lakers vs. Minnesota, April 11, 2023 (OT) (trailed 22-28; won 108-102)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Comebacks",
+   "title": "Largest deficit at halftime overcome to win",
+   "scope": "other",
+   "entries": [
+    {
+     "value": "13",
+     "holder": "L.A. Lakers vs. Golden State, May 19, 2021 (trailed 42-55; won 103-100)"
+    },
+    {
+     "value": "12",
+     "holder": "Philadelphia vs. Miami, April 17, 2024 (trailed 39-51; won 105-104)"
+    },
+    {
+     "value": "11",
+     "holder": "L.A. Lakers vs. Minnesota, April 11, 2023 (OT) (trailed 49-60; won 108-102)"
+    },
+    {
+     "value": "11",
+     "holder": "Chicago at Toronto, April 12, 2023 (trailed 47-58; won 109-105)"
+    }
+   ]
+  },
+  {
+   "side": "team",
+   "section": "Comebacks",
+   "title": "Largest deficit at end of third quarter overcome to win",
+   "scope": "other",
+   "entries": [
+    {
+     "value": "10",
+     "holder": "New Orleans at LA Clippers, April 15, 2022 (trailed 74-84; won 105-101)"
+    },
+    {
+     "value": "9",
+     "holder": "Chicago at Toronto, April 12, 2023 (trailed 72-81; won 109-105)"
+    },
+    {
+     "value": "7",
+     "holder": "L.A. Lakers vs. Minnesota, April 11, 2023 (OT) (trailed 79-86; won 108-102)"
+    }
+   ]
+  }
+ ],
+ "printNotes": [
+  {
+   "page": 4,
+   "printed": "Playoff spots: Golden State (#7 seed) and Memphis (#8 seed) P",
+   "why": "a stray P after the line (a mark of the layout)"
+  },
+  {
+   "page": 4,
+   "printed": "Playoff spots: Orlando (#7 seed) and Miami (#8 seed) P",
+   "why": "a stray P after the line (a mark of the layout)"
+  },
+  {
+   "page": 4,
+   "printed": "Playoff spots: Philadelphia (#7 seed) and Miami (#8 seed) P",
+   "why": "a stray P after the line (a mark of the layout)"
+  }
+ ]
+}

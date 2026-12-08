@@ -12,6 +12,14 @@ Output: [{ book, section, title, scope, entries: [{ value, holder }] }]
   scope    game | half | quarter | overtime | season | career | other (from the title)
   entries  "60—De'Aaron Fox, Sacramento vs. Minnesota, Nov. 15, 2024 (OT)" -> value "60", holder the rest;
            a line without a value shares the value above (a tie).
+
+Known weakness (found 0.277.0): pdftotext's reading order is not the page's. On p. 227 it put the top of the right-hand column
+(the last four lines of "Most free throw attempts, one quarter", Play-In) under "Most three-point field goals made, one
+quarter", and dropped "6—By many" from "Most turnovers, game". Both were found by counting the Play-In records from the games
+(tools/postseason/build-playin.mjs) and mended in the JSON from the page read by word position; tests/run.js pins them. A run of
+this tool on the reading-order text brings them back. The other five books have had no such count: until the book is read
+column by column (guide-text/record-book-by-position-*.txt on the PC is a first cut), a record that runs over a column
+break may sit under the wrong title.
 """
 import json, re, sys
 
