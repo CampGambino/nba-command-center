@@ -10492,6 +10492,54 @@ await bridgeChecks(ok, root);
       JSON.stringify([say("2026-12-08"), say("2027-03-01")]));
   }
 }
+// ---------- 0.285.1: a rotation NBA.com has broken is not used, and is read again (the user, 12/8, with the home page's
+// Build check box showing five "ESPN gives … minutes, but he is no check-in in NBA.com's rotations" lines for GSW @ NOP of
+// 12/7: "look at command center currently"). tests/fixtures/nbacom-rotation-2026-12-07-GSW-NOP.json is that game's
+// rotation as NBA.com gave it, with its box score row. ----------
+{
+  const P = await import("../src/situations/played.js");
+  const FX = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "nbacom-rotation-2026-12-07-GSW-NOP.json"), "utf8"));
+  // invented: four players for the whole game, a fifth relieved after 15 minutes, and a stint that starts and ends on one tick
+  const five = (end) => [["1", "A", 0, end], ["2", "B", 0, end], ["3", "C", 0, end], ["4", "D", 0, end], ["5", "E", 0, 9000], ["6", "F", 9000, end], ["6", "F", 9000, 9000]];
+  const whole = five(28800), back = [...whole.slice(0, 6), ["7", "G", 20000, 100]], end = P.gameLength(FX.file.rot), { GSW, NOP } = FX.file.rot;
+  ok(P.wholeRotation(whole, 28800) && P.wholeRotation(five(31800), 31800) && !P.wholeRotation(whole.slice(0, 5), 28800) && !P.wholeRotation(whole, 30000) && !P.wholeRotation([], 28800)
+    && !P.brokenRotation(whole) && P.brokenRotation(back) && !P.wholeRotation(back, 28800)
+    && end === 28800 && NOP.length === 12 && new Set(NOP.map((s) => s[1])).size === 8 && NOP.every((s) => s[3] < s[2]) && GSW.length === 42 && GSW.filter((s) => s[3] < s[2]).length === 34
+    && P.brokenRotation(GSW) && P.brokenRotation(NOP) && !P.wholeRotation(GSW, end) && !P.wholeRotation(NOP, end),
+    "rotations (0.285.1): a team's rotation is whole when no stint ends before it begins and its stints add up to five players for the game's length (48 minutes, or more by five-minute overtimes; a stint on one tick is fine); NBA.com's rotation for GSW @ NOP of 12/7/26 is not (46 of its 54 stints end before they begin; New Orleans has 12 stints for 8 players)",
+    JSON.stringify([end, NOP.length, GSW.filter((s) => s[3] < s[2]).length]));
+
+  // the played check: that game's own box score row against that rotation, with one invented few-seconds game beside it
+  const row = () => ({ ...FX.row, pl: { ...FX.row.pl, zz: [0, 0, 0] }, z: ["zz"] }), names = { ...FX.names, zz: "Few Seconds" }, key = `${FX.row.d}|${FX.row.a}|${FX.row.h}`;
+  const g1 = row(), a1 = P.auditPlayed({ rows: [g1], names, nba: { [key]: FX.file }, outByDate: {} });
+  // a rotation the pull has marked as lacking is left alone too, with no backward stint in it; the other team's is still used
+  const jones = Object.keys(FX.names).find((id) => FX.names[id] === "Herbert Jones"), curry = Object.keys(FX.names).find((id) => FX.names[id] === "Stephen Curry");
+  const g2 = { id: "2", d: "2026-12-07", h: "NOP", a: "GSW", z: ["zz", "yy"], pl: { [jones]: [0, 1, 15], zz: [0, 0, 0], [curry]: [1, 1, 31], yy: [1, 0, 0] } };
+  const a2 = P.auditPlayed({ rows: [g2], names: { ...names, yy: "No Stint" }, nba: { [key]: { rot: { NOP: [["1", "Herbert Jones", 0, 9000]], GSW: [["2", "Stephen Curry", 0, 18600]] }, incomplete: ["rot NOP"] } }, outByDate: {} });
+  // the line names the last day the pull reads the game again (7 days after it), and after that day says NBA.com did not fix it
+  const on = (today) => P.auditPlayed({ rows: [row()], names, nba: { [key]: FX.file }, outByDate: {}, today }).warn;
+  const fr0 = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8");
+  ok(a1.warn.length === 1 && a1.warn[0] === "2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. The nightly pull reads the game again through 12/14"
+    && a1.dropped.length === 0 && a1.added.length === 0 && JSON.stringify(g1.z) === '["zz"]' && a1.checked.broken === 1
+    && on("2026-12-08")[0] === a1.warn[0] && on("2026-12-14")[0] === a1.warn[0] && on("2026-12-15").length === 1
+    && on("2026-12-15")[0] === "2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. NBA.com had not fixed them by 12/14, the nightly pull's last read (look at this one)"
+    && P.ROT_RETRY_DAYS === 7 && /const RETRY_DAYS = 7,/.test(fr0)
+    && a2.warn.length === 1 && /^2026-12-07 GSW @ NOP: NBA\.com's check-in times for NOP are missing part of the game and are not used; the box score stands\./.test(a2.warn[0]) && JSON.stringify(g2.z) === '["zz"]' && a2.dropped.length === 1 && a2.dropped[0].name === "No Stint",
+    "played check (0.285.1; the home page's Build check box, 12/8: five players ESPN gave 2 to 25 minutes were each said to have \"no check-in in NBA.com's rotations\"): a rotation that is broken, or that the pull has marked as lacking, is not used: the game gets one line saying so and naming the pull's last day (7 days after the game; after it, that NBA.com did not fix it), no player with minutes is questioned, and no few-seconds game is taken out or added by it; the other team's rotation still is used",
+    JSON.stringify([a1.warn, on("2026-12-15"), a1.dropped, g1.z, a2.warn, a2.dropped.map((d) => d.name), g2.z]));
+
+  // every rotation on file is whole, or its file says which team's isn't (so the pull reads it again and the checks leave it alone)
+  const dir = path.join(root, "history", "nbacom"); let n = 0, wholeN = 0; const unmarked = [];
+  for (const season of fs.readdirSync(dir)) for (const f of fs.readdirSync(path.join(dir, season)).filter((x) => /^g-\d+\.json$/.test(x))) {
+    const j = JSON.parse(fs.readFileSync(path.join(dir, season, f), "utf8")), e = P.gameLength(j.rot);
+    for (const [t, L] of Object.entries(j.rot || {})) { n++; if (P.wholeRotation(L, e)) wholeN++; else if (!(j.incomplete || []).includes(`rot ${t}`)) unmarked.push(`${j.d} ${t}`); }
+  }
+  const fr = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8");
+  ok(n >= 680 && wholeN >= 678 && unmarked.length === 0
+    && /import \{ wholeRotation, gameLength \} from "\.\.\/src\/situations\/played\.js"/.test(fr) && /notWhole\(R, \[g\.home, g\.away\]\)\.map\(\(t\) => `rot \$\{t\}`\)/.test(fr) && /\(j\.incomplete\?\.length \|\| notWhole\(j\.rot, \[g\.home, g\.away\]\)\.length\) && daysSince\(j\.d\) <= RETRY_DAYS/.test(fr) && !/R\[t\]\?\.length >= 5/.test(fr),
+    "rotations pull (0.285.1): every rotation on file is whole or its file says which team's isn't; the pull marks a rotation whose stints don't add up to the whole game (the old bar, five stints or more, let New Orleans's twelve through) and treats a file with one as lacking, so the game is read again for 7 days",
+    `${wholeN} of ${n} whole; not whole and not marked: ${unmarked.join(", ") || "none"}`);
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

@@ -24,6 +24,32 @@
  */
 const plain = (n) => String(n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(?:jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
 
+/**
+ * 0.285.1 (the user, 12/8, with the home page's "Build check" box carrying five lines of "ESPN gives … minutes, but he is
+ * no check-in in NBA.com's rotations" for GSW @ NOP of 12/7: "look at command center currently"): the box score was right
+ * and NBA.com's rotation was broken. 46 of that game's 54 stints end before they begin, and New Orleans has 12 stints for
+ * 8 players where a team has about 40. No other rotation on file has such a stint (678 teams' games), and every one of
+ * those adds up to exactly five players for the game's whole length. So a rotation is judged before it is used:
+ *   brokenRotation(stints)       a stint ends before it begins: a read the game can't have, and it is not believed
+ *   gameLength(rot)              the latest check-out of either team, in tenths of a second
+ *   wholeRotation(stints, end)   no such stint, and the stints add up to five players from the tip to `end` (48 minutes
+ *                                or more by five-minute overtimes), within ROT_SLACK
+ * The played check below leaves a broken rotation alone (and one the pull has marked as lacking): it can neither confirm
+ * a game nor take one away, and the game gets one line, not one a player. The nightly pull (tools/fetch-rotations.mjs)
+ * marks a rotation that isn't whole and reads the game again for ROT_RETRY_DAYS (its RETRY_DAYS; a test holds the two
+ * equal), so the line says the last day of that, and after it says NBA.com did not fix it. scripts/lineups.js has left a
+ * team's game with broken stints out since 0.151.0.
+ */
+export const ROT_RETRY_DAYS = 7;
+export const brokenRotation = (stints) => (stints || []).some((s) => s[3] < s[2]);
+export const gameLength = (rot) => Math.max(0, ...Object.values(rot || {}).flat().map((s) => Math.max(s[2] || 0, s[3] || 0)));
+export const ROT_SLACK = 0.01;
+export function wholeRotation(stints, end) {
+  if (!stints?.length || brokenRotation(stints) || !(end >= 28800) || (end - 28800) % 3000 !== 0) return false;
+  const floor = stints.reduce((a, s) => a + (s[3] - s[2]), 0);
+  return Math.abs(floor - 5 * end) <= ROT_SLACK * 5 * end;
+}
+
 /** Did he play in this game? pl row minutes, or the few-seconds mark (z). minIx: where minutes sit in the row (2 in the store, 1 in a team file). */
 export const playedIn = (g, id, minIx = 2) => g?.pl?.[id]?.[minIx] > 0 || (g?.z || []).includes(String(id));
 
@@ -34,8 +60,8 @@ export const playedIn = (g, id, minIx = 2) => g?.pl?.[id]?.[minIx] > 0 || (g?.z 
  * → { dropped: [{ id, name, d, game, why }], added: [{ id, name, d, game, sec }], warn: [text], checked: { games, nba, inj, zero } }
  * 0.184.0: a player ESPN has not playing whom NBA.com has on the floor (a stint, however short) is added to row.z.
  */
-export function auditPlayed({ rows, names = {}, nba = {}, outByDate = {} }) {
-  const dropped = [], added = [], warn = [], checked = { games: 0, nba: 0, inj: 0, zero: 0 };
+export function auditPlayed({ rows, names = {}, nba = {}, outByDate = {}, today = null }) {
+  const dropped = [], added = [], warn = [], checked = { games: 0, nba: 0, inj: 0, zero: 0, broken: 0 };
   for (const g of rows || []) {
     if (!g.pl) continue;
     checked.games++;
@@ -45,9 +71,17 @@ export function auditPlayed({ rows, names = {}, nba = {}, outByDate = {} }) {
     const file = nba[`${g.d}|${g.a}|${g.h}`] || nba[`${g.d}|${g.h}`] || nba[`${g.d}|${g.a}`];
     if (file) checked.nba++;
     if (outs) checked.inj++;
+    // 0.285.1: a team's rotation that can't be right (a stint ends before it begins), or that the pull marked as lacking,
+    // is not used: said once for the game, and nothing of that team's is confirmed, added or taken out by it
+    const off = file ? [g.h, g.a].filter((t) => file.rot?.[t]?.length && (brokenRotation(file.rot[t]) || (file.incomplete || []).includes(`rot ${t}`))) : [];
+    if (off.length) {
+      checked.broken++;
+      const last = new Date(Date.parse(`${g.d}T12:00:00Z`) + ROT_RETRY_DAYS * 864e5).toISOString().slice(0, 10), md = `${+last.slice(5, 7)}/${+last.slice(8, 10)}`;
+      warn.push(`${game}: NBA.com's check-in times for ${off.join(" and ")} ${off.some((t) => brokenRotation(file.rot[t])) ? "are broken (stints end before they begin)" : "are missing part of the game"} and are not used; the box score stands. ${today && today > last ? `NBA.com had not fixed them by ${md}, the nightly pull's last read (look at this one)` : `The nightly pull reads the game again through ${md}`}`);
+    }
     for (const side of [0, 1]) {
       const tri = side === 0 ? g.h : g.a, ids = Object.keys(g.pl).filter((id) => g.pl[id][0] === side);
-      const rot = file?.rot?.[tri]?.length ? file.rot[tri] : null;
+      const rot = file?.rot?.[tri]?.length && !off.includes(tri) ? file.rot[tri] : null;
       const stint = new Map();                                             // plain NBA.com name → seconds on the floor
       for (const r of rot || []) stint.set(plain(r[1]), (stint.get(plain(r[1])) || 0) + (r[3] - r[2]) / 10);
       const mine = new Set(ids.filter((id) => playedIn(g, id)).map((id) => plain(names[id])));

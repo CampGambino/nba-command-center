@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { SEASON as CURRENT } from "../src/season.js";
+import { wholeRotation, gameLength } from "../src/situations/played.js";   // 0.285.1: a rotation is whole, or the game is read again
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 // 0.154.0: the season comes from src/season.js (it was written in as "2026-27": the daily pull would have kept reading
 // last season's list after the rollover and found nothing new, every day)
@@ -65,8 +66,13 @@ for (const g of games.values()) if (!g.home || !g.away) { const both = g.teams; 
 // (`incomplete`) and is retried for RETRY_DAYS after the game, then left as it is.
 const RETRY_DAYS = 7, todayET = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 const daysSince = (d) => Math.round((Date.parse(`${todayET}T12:00:00Z`) - Date.parse(`${String(d).slice(0, 10)}T12:00:00Z`)) / 864e5);
+// 0.285.1 (GSW @ NOP 12/7: 12 stints for New Orleans, every one ending before it began, passed the old bar of "5 stints
+// or more", so once the hustle stats arrived the game would never have been read again): a team's rotation is whole when
+// its stints add up to five players for the whole game (src/situations/played.js wholeRotation). One that isn't is marked
+// `rot <team>` and retried like a missing one, and a file already on disk with such a rotation counts as lacking too.
+const notWhole = (rot, teams) => { const end = gameLength(rot); return teams.filter((t) => t && !wholeRotation(rot?.[t], end)); };
 const lacking = (g) => { const f = fileOf(g); if (!fs.existsSync(f)) return "new";
-  try { const j = JSON.parse(fs.readFileSync(f, "utf8")); return j.incomplete?.length && daysSince(j.d) <= RETRY_DAYS ? "again" : null; } catch { return "new"; } };
+  try { const j = JSON.parse(fs.readFileSync(f, "utf8")); return (j.incomplete?.length || notWhole(j.rot, [g.home, g.away]).length) && daysSince(j.d) <= RETRY_DAYS ? "again" : null; } catch { return "new"; } };
 // --types r,pi,p: read only those kinds (a backfill or a test of the playoff path)
 const TYPES = arg("--types", null)?.split(",");
 const todo = [...games.values()].filter((g, i) => i % PN === PK && (!TYPES || TYPES.includes(g.type)) && lacking(g)).slice(0, MAX);
@@ -84,12 +90,15 @@ for (const g of todo) {
   if (hus?.boxScoreHustle) for (const side of ["homeTeam", "awayTeam"]) { const T = hus.boxScoreHustle[side]; for (const p of T?.players || []) { const x = p.statistics || {}; if (!p.personId) continue;
     (H[T.teamTricode] ??= []).push([String(p.personId), `${p.firstName} ${p.familyName}`.trim(), x.minutes || null, x.contestedShots2pt ?? 0, x.contestedShots3pt ?? 0, x.deflections ?? 0, x.chargesDrawn ?? 0, x.screenAssists ?? 0, x.screenAssistPoints ?? 0, x.looseBallsRecoveredTotal ?? 0, x.boxOuts ?? 0]); } }
   else for (const r of rows(hus, "PlayerStats")) (H[r.TEAM_ABBREVIATION] ??= []).push([String(r.PLAYER_ID), r.PLAYER_NAME, r.MINUTES || null, r.CONTESTED_SHOTS_2PT ?? 0, r.CONTESTED_SHOTS_3PT ?? 0, r.DEFLECTIONS ?? 0, r.CHARGES_DRAWN ?? 0, r.SCREEN_ASSISTS ?? 0, r.SCREEN_AST_PTS ?? 0, r.LOOSE_BALLS_RECOVERED ?? 0, r.BOX_OUTS ?? 0]);   // 0.154.0: loose balls fell back to box-outs
-  // what NBA.com didn't have: a team with no stints, or no hustle stats for a team
-  const incomplete = [...[g.home, g.away].filter((t) => !(R[t]?.length >= 5)).map((t) => `rot ${t}`), ...[g.home, g.away].filter((t) => !H[t]?.length).map((t) => `hustle ${t}`)];
+  // what NBA.com didn't have: a team whose stints don't add up to a whole game (none at all, or broken), or no hustle stats for a team
+  const incomplete = [...notWhole(R, [g.home, g.away]).map((t) => `rot ${t}`), ...[g.home, g.away].filter((t) => !H[t]?.length).map((t) => `hustle ${t}`)];
   const prev = (() => { try { return JSON.parse(fs.readFileSync(fileOf(g), "utf8")); } catch { return null; } })();
-  // a second read keeps whichever part the first read had and this one lacks
-  const rotOut = Object.keys(R).length ? R : prev?.rot || R, hustleOut = Object.keys(H).length ? H : prev?.hustle || null;
-  const still = incomplete.filter((x) => (x.startsWith("rot") ? !(rotOut[x.slice(4)]?.length >= 5) : !hustleOut?.[x.slice(7)]?.length));
+  // a second read keeps whichever part the first read had and this one lacks (0.285.1: team by team, a whole rotation
+  // already on file is kept over a new one that isn't)
+  const rotOut = Object.keys(R).length ? { ...R } : prev?.rot || R, hustleOut = Object.keys(H).length ? H : prev?.hustle || null;
+  for (const t of notWhole(R, [g.home, g.away])) if (prev?.rot?.[t] && wholeRotation(prev.rot[t], gameLength(prev.rot))) rotOut[t] = prev.rot[t];
+  const lack = new Set(notWhole(rotOut, [g.home, g.away]));
+  const still = incomplete.filter((x) => (x.startsWith("rot") ? lack.has(x.slice(4)) : !hustleOut?.[x.slice(7)]?.length));
   fs.writeFileSync(fileOf(g), JSON.stringify({ id: g.id, d: g.d, home: g.home, away: g.away, ...(g.type !== "r" ? { type: g.type } : {}), rot: rotOut, hustle: hustleOut, ...(still.length ? { incomplete: still } : {}) }));
   if (still.length) console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com lacks ${still.join(", ")} (tried again for ${RETRY_DAYS} days)`);
   if (++n % 20 === 0) console.log(`  ${n} read`);
