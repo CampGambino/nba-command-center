@@ -16,7 +16,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { SEASON as CURRENT } from "../src/season.js";
+import { fileURLToPath } from "node:url";
 import { wholeRotation, gameLength } from "../src/situations/played.js";   // 0.285.1: a rotation is whole, or the game is read again
+import { rotationFromPlays, plainName, clockSeconds } from "../src/gameflow/rotation.js";   // 0.287.0: or it is rebuilt from the play-by-play
+import { expandFeeds } from "../src/gameflow/feeds.js";
+import { buildStints } from "../src/gameflow/model.js";
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 // 0.154.0: the season comes from src/season.js (it was written in as "2026-27": the daily pull would have kept reading
 // last season's list after the rollover and found nothing new, every day)
@@ -73,6 +78,37 @@ const daysSince = (d) => Math.round((Date.parse(`${todayET}T12:00:00Z`) - Date.p
 const notWhole = (rot, teams) => { const end = gameLength(rot); return teams.filter((t) => t && !wholeRotation(rot?.[t], end)); };
 const lacking = (g) => { const f = fileOf(g); if (!fs.existsSync(f)) return "new";
   try { const j = JSON.parse(fs.readFileSync(f, "utf8")); return (j.incomplete?.length || notWhole(j.rot, [g.home, g.away]).length) && daysSince(j.d) <= RETRY_DAYS ? "again" : null; } catch { return "new"; } };
+/**
+ * 0.287.0 (the user, 12/8, of the warning box's one line: "ideally there wouldn't be any issue to resolve … Run a complete
+ * check on the issue and how to resolve before it goes unfixed and requires a warning"): a rotation that is not whole is
+ * rebuilt here, the night it is read, from ESPN's play-by-play (Game Flow's stints), and stands in only if it equals
+ * NBA.com's own box score for the game: every player's seconds and plus-minus (src/gameflow/rotation.js). One more request
+ * to NBA.com, for that game only. The box score is tested first: each team's minutes are five players for the game and
+ * its points are the final score. -> { rot, from } or { why }.
+ */
+async function standIn(g, teams) {
+  let row = null;
+  try { row = JSON.parse(fs.readFileSync(path.join(root, "history", "results", `${g.d}.json`), "utf8")).games.find((x) => (x.h === g.home && x.a === g.away) || (x.h === g.away && x.a === g.home)); } catch { row = null; }
+  if (!row) return { why: "the game is not in our results for that day" };
+  const flowFile = path.join(root, "docs", "data", "flow", String(+SEASON.slice(0, 4) + 1), `${row.id}.json`);
+  if (!fs.existsSync(flowFile)) return { why: "its play-by-play is not on file yet" };
+  const bx = await get(`https://stats.nba.com/stats/boxscoretraditionalv3?GameID=${g.id}&StartPeriod=0&EndPeriod=10&StartRange=0&EndRange=28800&RangeType=0`); await sleep(1500);
+  const B = bx?.boxScoreTraditional;
+  if (!B?.homeTeam?.players?.length || !B?.awayTeam?.players?.length) return { why: "NBA.com's box score for it could not be read" };
+  const box = {}, nbaId = new Map(), want = 5 * (2880 + 300 * (row.ot || 0));
+  for (const T of [B.awayTeam, B.homeTeam]) {
+    const tri = triOf[T.teamId] || T.teamTricode, rowsT = T.players.filter((p) => p.statistics?.minutes && clockSeconds(p.statistics.minutes) > 0);
+    box[tri] = rowsT.map((p) => [`${p.firstName} ${p.familyName}`.trim(), clockSeconds(p.statistics.minutes), p.statistics.plusMinusPoints]);
+    for (const p of rowsT) nbaId.set(plainName(`${p.firstName} ${p.familyName}`), [String(p.personId), `${p.firstName} ${p.familyName}`.trim()]);
+    const sum = box[tri].reduce((a, r) => a + r[1], 0), pts = T.statistics?.points, final = tri === row.h ? row.hs : row.as;
+    if (Math.abs(sum - want) > BOX_SLACK || pts !== final) return { why: `NBA.com's box score does not add up either (${tri}: ${Math.round(sum / 6) / 10} minutes where five players is ${want / 60}, ${pts} points where the final is ${final})` };
+  }
+  let G; try { G = buildStints(...(({ pbp, box: b }) => [pbp, b])(expandFeeds(JSON.parse(fs.readFileSync(flowFile, "utf8"))))); } catch (e) { return { why: `its play-by-play could not be read (${e.message})` }; }
+  const r = rotationFromPlays(G, box, nbaId, teams);
+  if (r.bad.length) return { why: `the play-by-play differs from NBA.com's box score (${r.bad.length} difference${r.bad.length === 1 ? "" : "s"} among ${r.n} players: ${r.bad.slice(0, 2).join("; ")})` };
+  return { rot: r.rot, n: r.n, from: `ESPN play-by-play (Game Flow's stints) for ${teams.join(" and ")}, every player's seconds and plus-minus equal to NBA.com's own box score (boxscoretraditionalv3, read ${todayET})` };
+}
+const BOX_SLACK = 12;   // seconds: NBA.com's box prints each player's whole seconds, so a team's sum can miss five players by a few (mine; it was 0 on 12/7)
 // --types r,pi,p: read only those kinds (a backfill or a test of the playoff path)
 const TYPES = arg("--types", null)?.split(",");
 const todo = [...games.values()].filter((g, i) => i % PN === PK && (!TYPES || TYPES.includes(g.type)) && lacking(g)).slice(0, MAX);
@@ -97,9 +133,17 @@ for (const g of todo) {
   // already on file is kept over a new one that isn't)
   const rotOut = Object.keys(R).length ? { ...R } : prev?.rot || R, hustleOut = Object.keys(H).length ? H : prev?.hustle || null;
   for (const t of notWhole(R, [g.home, g.away])) if (prev?.rot?.[t] && wholeRotation(prev.rot[t], gameLength(prev.rot))) rotOut[t] = prev.rot[t];
-  const lack = new Set(notWhole(rotOut, [g.home, g.away]));
+  // 0.287.0: a stand-in already on file (rotFrom) stays with its rotation; a team still lacking one gets a stand-in now
+  let rotFrom = prev?.rotFrom && [g.home, g.away].some((t) => t && rotOut[t] === prev.rot?.[t]) ? prev.rotFrom : null, fillWhy = null;
+  let lack = new Set(notWhole(rotOut, [g.home, g.away]));
+  if (lack.size) {
+    const was = [...lack].map((t) => `${t} ${rotOut[t]?.length ? "broken" : "missing"}`).join(", ");
+    const s = await standIn(g, [...lack]);
+    if (s.rot) { Object.assign(rotOut, s.rot); rotFrom = `${s.from}; NBA.com's rotation: ${was}`; lack = new Set(notWhole(rotOut, [g.home, g.away])); console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com's rotation is ${was}; rebuilt from the play-by-play, equal to NBA.com's box score for all ${s.n} players`); }
+    else { fillWhy = s.why; console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com's rotation is ${was}; not rebuilt from the play-by-play: ${s.why}`); }
+  }
   const still = incomplete.filter((x) => (x.startsWith("rot") ? lack.has(x.slice(4)) : !hustleOut?.[x.slice(7)]?.length));
-  fs.writeFileSync(fileOf(g), JSON.stringify({ id: g.id, d: g.d, home: g.home, away: g.away, ...(g.type !== "r" ? { type: g.type } : {}), rot: rotOut, hustle: hustleOut, ...(still.length ? { incomplete: still } : {}) }));
+  fs.writeFileSync(fileOf(g), JSON.stringify({ id: g.id, d: g.d, home: g.home, away: g.away, ...(g.type !== "r" ? { type: g.type } : {}), rot: rotOut, hustle: hustleOut, ...(rotFrom ? { rotFrom } : {}), ...(still.length ? { incomplete: still } : {}), ...(fillWhy && lack.size ? { fillWhy } : {}) }));
   if (still.length) console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com lacks ${still.join(", ")} (tried again for ${RETRY_DAYS} days)`);
   if (++n % 20 === 0) console.log(`  ${n} read`);
 }

@@ -10573,8 +10573,8 @@ await bridgeChecks(ok, root);
     const both = [a1.warn[0], on("2026-12-15")[0]].map((w) => `played check: ${w}`), T0 = Date.parse("2026-12-08T15:00:00Z");
     const shown = both.map((n) => S.selfCheck({ data: {}, buildStart: T0, said: [`situations: ${S.cutLine(n, S.SAID_MAX)}`] }).filter((c) => c.check === "said").map((c) => c.text));
     const long = S.selfCheck({ data: {}, buildStart: T0, said: [`situations: a long part: ${"word ".repeat(80)}`] }).filter((c) => c.check === "said")[0].text;
-    ok(shown[0].length === 1 && shown[0][0] === "NBA.com · GSW @ NOP, 12/7: its check-in times for NOP and GSW are broken (stints end before they begin). On the site: ESPN's box score stands. Lineups for that game are missing or short for NOP and GSW. Next: the nightly pull reads the game again through 12/14. Nothing needed from you."
-      && shown[1][0] === "NBA.com · GSW @ NOP, 12/7: its check-in times for NOP and GSW are broken (stints end before they begin). On the site: ESPN's box score stands. Lineups for that game are missing or short for NOP and GSW. Next: NBA.com had not fixed it by 12/14, the pull's last read. It stays until the rotation is filled from the play-by-play, which needs that game's box score from Basketball-Reference. Needs a look."
+    ok(shown[0].length === 1 && shown[0][0] === "NBA.com · GSW @ NOP, 12/7: its check-in times for NOP and GSW are broken (stints end before they begin). On the site: ESPN's box score stands. Lineups for that game are missing or short for NOP and GSW. Next: the nightly pull reads the game again, and tries the stand-in again, through 12/14. Nothing needed from you."
+      && shown[1][0] === "NBA.com · GSW @ NOP, 12/7: its check-in times for NOP and GSW are broken (stints end before they begin). On the site: ESPN's box score stands. Lineups for that game are missing or short for NOP and GSW. Next: NBA.com had not fixed it by 12/14, the pull's last read. It stays until the rotation is filled by hand from the play-by-play, which needs that game's box score from Basketball-Reference. Needs a look."
       && C.isFull(shown[0][0]) && C.isFull(shown[1][0]) && S.SAID_MAX === 1500 && C.isFull(long) && (long.match(/word/g) || []).length === 80 && !/…/.test(long)
       && S.cutLine("short", 220) === "short" && S.cutLine("x".repeat(221), 220).length === 220 && /…$/.test(S.cutLine(`${"word ".repeat(400)}`, S.SAID_MAX))
       && /\.map\(\(l\) => cutLine\(l, SAID_MAX\)\)/.test(ci) && !/cutLine\(l, 220\)/.test(ci) && /const NOTE_MAX = 12;/.test(ci) && /const \{ cutLine, SAID_MAX \} = await import\("\.\.\/src\/site\/selfcheck\.js"\)/.test(ci),
@@ -10690,6 +10690,50 @@ await bridgeChecks(ok, root);
     && /Next: the next build runs that step again\. Needs a look\./.test(ix) && /moves on\. Nothing needed from you\./.test(ix) && (ix.match(/Nothing needed from you unless this is still here after it\./g) || []).length === 2 && /Needs a look if this is still here tomorrow\./.test(ix)
     && (rs.match(/`game \$\{row\.id\} \(\$\{row\.d\} \$\{row\.a\} @ \$\{row\.h\}\): /g) || []).length >= 5 && !/`game \$\{row\.id\}: /.test(rs),
     "warning box (0.286.0): a step's complaint is kept whole, past twelve from one step (twenty in all) the number left out is said, a stack trace's lines are not complaints; the page's own sentences (a step that failed, notes kept, a slate not finished, a late build) say what happens next and whether he is needed; a warning about one game names it by date and teams, not only by ESPN's id");
+}
+// ---------- 0.287.0: a rotation NBA.com has broken is rebuilt from the play-by-play the night it is read, when that equals
+// NBA.com's own box score (the user, 12/8, of the warning box's one line: "ideally there wouldn't be any issue to resolve so
+// those wouldn't be needed. Run a complete check on the issue and how to resolve before it goes unfixed and requires a
+// warning"). The real game: GSW @ NOP of 12/7, its play-by-play as published and NBA.com's box score as read 12/8. ----------
+{
+  const R = await import("../src/gameflow/rotation.js"), P = await import("../src/situations/played.js"), C = await import("../src/site/complaint.js");
+  const { expandFeeds } = await import("../src/gameflow/feeds.js"), { buildStints } = await import("../src/gameflow/model.js");
+  const rebuilt = (boxFile, edit) => {
+    const BX = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "boxchecks", boxFile), "utf8")), J = JSON.parse(fs.readFileSync(path.join(root, "history", "nbacom", "2026-27", `g-${BX.nbaId}.json`), "utf8"));
+    const F = expandFeeds(JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flow", "2027", `${BX.espnId}.json`), "utf8"))), G = buildStints(F.pbp, F.box);
+    const iMP = BX.cols.indexOf("mp"), iPM = BX.cols.indexOf("pm"), box = Object.fromEntries(Object.entries(BX.teams).map(([t, rows]) => [t, rows.map((r) => [r[0], R.clockSeconds(r[iMP]), r[iPM]])]));
+    const ids = new Map(Object.values(J.rot).flat().map((r) => [R.plainName(r[1]), [String(r[0]), r[1]]]));
+    edit?.(box);
+    return { ...R.rotationFromPlays(G, box, ids), J, G, box };
+  };
+  const now = rebuilt("2026-12-07-GSW-NOP.json"), nov = rebuilt("2026-11-18-MIL-MIA.json");
+  const niang = now.G.players.find((p) => p.name === "Georges Niang"), row = (b, name) => Object.values(b).flat().find((r) => r[0] === name);
+  const late = rebuilt("2026-12-07-GSW-NOP.json", (b) => { row(b, "Georges Niang")[1] += 1; }), pm = rebuilt("2026-12-07-GSW-NOP.json", (b) => { row(b, "Stephen Curry")[2] += 1; }), gone = rebuilt("2026-12-07-GSW-NOP.json", (b) => { b.NOP = b.NOP.filter((r) => r[0] !== "Zion Williamson"); });
+  // the eight stints NBA.com's broken file still had right are the rebuilt ones, to the tenth of a second
+  const FX = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "nbacom-rotation-2026-12-07-GSW-NOP.json"), "utf8")), spans = (rows, name) => rows.filter((r) => r[1] === name).map((r) => `${r[2]}-${r[3]}`).sort().join(" ");
+  ok(now.n === 23 && !now.bad.length && JSON.stringify(now.rot) === JSON.stringify(now.J.rot) && /^ESPN play-by-play \(Game Flow's stints\) for NOP and GSW, every player's seconds and plus-minus equal to NBA\.com's own box score/.test(now.J.rotFrom) && !now.J.incomplete
+    && P.wholeRotation(now.J.rot.GSW, P.gameLength(now.J.rot)) && P.wholeRotation(now.J.rot.NOP, P.gameLength(now.J.rot)) && now.J.rot.GSW.length === 63 && now.J.rot.NOP.length === 34
+    && Math.abs(niang.calcMin * 60 - 1506.5) < 1e-6 && row(now.box, "Georges Niang")[1] === 1507 && R.clockSeconds("25:60") === 1560 && R.clockSeconds("PT25M07.00S") === 1507 && R.clockSeconds("7:07") === 427
+    && late.bad.length === 1 && /^GSW Georges Niang: 1506\.5 s rebuilt, 1508 s in the box score$/.test(late.bad[0]) && pm.bad.length === 1 && /^GSW Stephen Curry: plus-minus 12 rebuilt, 13 in the box score$/.test(pm.bad[0])
+    && gone.bad.some((b) => /^NOP Zion Williamson: on the floor in ESPN's play-by-play \(\d+ s\), not in the box score$/.test(b))
+    && spans(FX.file.rot.GSW, "Stephen Curry") === spans(now.rot.GSW, "Stephen Curry") && spans(now.rot.GSW, "Stephen Curry").split(" ").length === 6 && spans(FX.file.rot.GSW, "Al Horford") === spans(now.rot.GSW, "Al Horford")
+    && nov.n === 24 && !nov.bad.length && JSON.stringify(nov.rot) === JSON.stringify(nov.J.rot),
+    "rotations (0.287.0; \"how to resolve before it goes unfixed and requires a warning\"): GSW @ NOP of 12/7 rebuilt from ESPN's play-by-play gives all 23 players NBA.com's box-score seconds and plus-minus, and those stints are the file's rotation now; a time that rounds to the box's second is equal (1,506.5 for 25:07), one second more is not, nor a plus-minus one off, nor a player on the floor the box score lacks; the eight stints NBA.com's broken rotation had right are the rebuilt ones to the tenth; MIL @ MIA of 11/18 rebuilds to the rows written on 11/24",
+    JSON.stringify([now.bad, late.bad, pm.bad, gone.bad.slice(0, 2), nov.bad]));
+
+  // the pull does it itself, with NBA.com's own box score tested first; a game it could not do carries the reason to the warning box
+  const fr = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8"), ft = fs.readFileSync(path.join(root, "tools", "fill-rotation-from-pbp.mjs"), "utf8");
+  const FXr = { ...FX.row, pl: { ...FX.row.pl } }, why = "the play-by-play differs from NBA.com's box score (1 difference among 23 players: GSW Georges Niang: 1506.5 s rebuilt, 1508 s in the box score)";
+  const w = P.auditPlayed({ rows: [FXr], names: FX.names, nba: { [`${FX.row.d}|${FX.row.a}|${FX.row.h}`]: { ...FX.file, incomplete: ["rot NOP", "rot GSW"], fillWhy: why } }, outByDate: {}, today: "2026-12-09" }).warn;
+  const line = C.present("said", `situations: played check: ${w[0]}`);
+  const clean = P.auditPlayed({ rows: [{ ...FX.row, pl: { ...FX.row.pl } }], names: FX.names, nba: { [`${FX.row.d}|${FX.row.a}|${FX.row.h}`]: now.J }, outByDate: {}, today: "2026-12-09" });
+  ok(/async function standIn\(g, teams\)/.test(fr) && /boxscoretraditionalv3\?GameID=\$\{g\.id\}/.test(fr) && /rotationFromPlays\(G, box, nbaId, teams\)/.test(fr) && /Math\.abs\(sum - want\) > BOX_SLACK \|\| pts !== final/.test(fr) && /const BOX_SLACK = 12;/.test(fr)
+    && /\.\.\.\(rotFrom \? \{ rotFrom \} : \{\}\)/.test(fr) && /\.\.\.\(fillWhy && lack\.size \? \{ fillWhy \} : \{\}\)/.test(fr) && /rotationFromPlays\(G, box, nbaId\)/.test(ft)
+    && w.length === 1 && w[0] === `2026-12-07 GSW @ NOP: NBA.com's check-in times for NOP and GSW are broken (stints end before they begin) and are not used; the box score stands. A stand-in from the play-by-play was not made: ${why}. The nightly pull reads the game again through 12/14`
+    && C.isFull(line) && /and a stand-in from the play-by-play was not made: the play-by-play differs from NBA\.com's box score \(1 difference among 23 players/.test(line) && /Next: the nightly pull reads the game again, and tries the stand-in again, through 12\/14\. Nothing needed from you\.$/.test(line)
+    && clean.warn.length === 0 && clean.dropped.length === 0 && clean.added.length === 0 && clean.checked.broken === 0,
+    "rotations pull (0.287.0): when a rotation it reads is not whole the pull reads NBA.com's box score for that game, tests it (five players' minutes, the final score) and writes Game Flow's stints in its place only if they equal it; the file says where its rotation is from; a game it could not do carries the reason, and the warning box says it; with the stand-in on file the played check says nothing about the game",
+    JSON.stringify([w, line.slice(0, 200), clean.warn]));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

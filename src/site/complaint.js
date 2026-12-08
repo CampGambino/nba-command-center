@@ -52,10 +52,11 @@ export function cause(msg) {
  */
 const RULES = [
   // ---- the played check (src/situations/played.js; scripts/situations.js puts "played check: " in front) ----
-  [new RegExp(`^played check: ${DAY} ${GAME}: NBA\\.com's check-in times for (.+?) (are broken \\(stints end before they begin\\)|are missing part of the game) and are not used; the box score stands\\. (?:The nightly pull reads the game again through (\\S+)|Not fixed by (\\S+), the pull's last read \\(look at this one\\))$`),
-    (m) => ({ source: "NBA.com", about: game(m[1], m[2]), what: `its check-in times for ${m[3]} ${m[4]}`,
+  [new RegExp(`^played check: ${DAY} ${GAME}: NBA\\.com's check-in times for (.+?) (are broken \\(stints end before they begin\\)|are missing part of the game) and are not used; the box score stands\\. (?:A stand-in from the play-by-play was not made: (.+?)\\. )?(?:The nightly pull reads the game again through (\\S+)|Not fixed by (\\S+), the pull's last read \\(look at this one\\))$`),
+    // 0.287.0: the pull rebuilds such a rotation from the play-by-play itself; this line is left for a game where it could not, with its reason
+    (m) => ({ source: "NBA.com", about: game(m[1], m[2]), what: `its check-in times for ${m[3]} ${m[4]}${m[5] ? `, and a stand-in from the play-by-play was not made: ${m[5]}` : ""}`,
       effect: `ESPN's box score stands. Lineups for that game are missing or short for ${m[3]}`,
-      next: m[5] ? `the nightly pull reads the game again through ${m[5]}` : `NBA.com had not fixed it by ${m[6]}, the pull's last read. It stays until the rotation is filled from the play-by-play, which needs that game's box score from Basketball-Reference`, you: !m[5] })],
+      next: m[6] ? `the nightly pull reads the game again, and tries the stand-in again, through ${m[6]}` : `NBA.com had not fixed it by ${m[7]}, the pull's last read. It stays until the rotation is filled by hand from the play-by-play, which needs that game's box score from Basketball-Reference`, you: !m[6] })],
   // ESPN's box score against the injury report and NBA.com's rotation. NBA.com's rotation has passed its own test to be
   // used at all (played.js wholeRotation); ESPN's gets one here: the team's minutes against five players for the game.
   [new RegExp(`^played check: ${DAY} ${GAME}: ESPN gives (.+?) (\\d+) minutes, but he is (.+?)(?: \\(ESPN's minutes for (\\w+) add up to (\\d+); five players for the game is (\\d+)\\))?: kept \\(look at this one\\)$`),
