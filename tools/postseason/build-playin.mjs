@@ -11,7 +11,8 @@
  *   2. the count through 2026 is laid against the NBA Guide 2026-27, which was printed after the 2026 Play-In
  *      (its Play-In record book, 128 records, and its Play-In career leaders, 18 lists);
  *   3. every difference is printed and kept in the file (`checks`), with what is known about it.
- * A player's game line is ESPN's box score where it has one, and is built from the play-by-play (pbp-lines.mjs)
+ * A player's game line is ESPN's box score where it has one (but for the rows in NBA_BOX, where the NBA's own box score
+ * says otherwise), and is built from the play-by-play (pbp-lines.mjs)
  * for the six games of 2021, which ESPN lists without statistics. Halves and quarters always come from the plays.
  *
  * A line this tool cannot read stops the run.
@@ -108,6 +109,21 @@ for (const g of games.filter((x) => x.kind === "8-seed")) {
   if (g.home !== loser[1] || g.away !== winner[1]) stop(`${g.date}: ${g.away} at ${g.home} is not the loser of 7-8 (${loser[1]}) at home to the winner of 9-10 (${winner[1]})`);
   g.homeSeed = a[`${loser[0]}Seed`]; g.awaySeed = b[`${winner[0]}Seed`];
 }
+/**
+ * Where the NBA's own box score differs from ESPN's, the NBA's number is used (the guides are counted from the NBA's).
+ * Each row was read off NBA.com's box score. The run stops if ESPN no longer has the number written here.
+ */
+const NBA_BOX = [
+  { date: "2024-04-17", team: "ATL", player: "Dejounte Murray", stat: "ast", espn: 6, nba: 7, source: "NBA.com's box score, the user's screenshot of 12/7/26" },
+  { date: "2024-04-17", team: "ATL", player: "Clint Capela", stat: "ast", espn: 4, nba: 3, source: "NBA.com's box score, the user's screenshot of 12/7/26" },
+];
+const corrections = NBA_BOX.map((c) => {
+  const g = games.find((x) => x.date === c.date && (x.away === c.team || x.home === c.team)) || stop(`NBA_BOX: no game for ${c.team} on ${c.date}`);
+  const p = g.players.find((x) => x.team === c.team && x.key === who(c.player)) || stop(`NBA_BOX: ${c.player} is not in ${g.away} at ${g.home}, ${c.date}`);
+  if (p[c.stat] !== c.espn) stop(`NBA_BOX: ESPN now has ${p[c.stat]} ${c.stat} for ${c.player} on ${c.date}, not ${c.espn}; look again`);
+  p[c.stat] = c.nba;
+  return { date: c.date, game: `${g.away} at ${g.home}`, player: p.name, team: c.team, stat: c.stat, espn: c.espn, nba: c.nba, source: c.source };
+});
 const upTo = (year) => games.filter((g) => g.year <= year);
 const slim = (g) => ({ date: g.date, year: g.year, conf: g.conf, kind: g.kind, away: g.away, home: g.home, awayPts: g.awayPts, homePts: g.homePts, awaySeed: g.awaySeed, homeSeed: g.homeSeed, ot: g.ot, neutral: g.neutral, q: g.q });
 
@@ -502,7 +518,6 @@ const KNOWN = [
   [/^p10 Three-Point Field Goal Attempts/, "slip", "p. 10, team high for three-point attempts: the tile prints 45 (Boston in 2021, Atlanta in 2025). The guide's own record book (p. 21) prints 47 for Atlanta on April 18, 2025, and so does ESPN's box score"],
   [/^p10 Free Throw(s Made| Attempts)/, "slip", "p. 10, team highs for free throws made and attempted: the tiles date Portland's game April 15, 2020. It was Aug. 15, 2020, as pp. 4 and 20 print it"],
   [/^pp14-16 HIGHEST REBOUNDING AVERAGE/, "slip", "p. 14, rebounding average: the G column says 4 for Domantas Sabonis. 71 rebounds at the printed 14.2 a game is 5 games, which is what the assists table prints for him"],
-  [/Dejounte Murray/, "open", "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"],
   [/Shai Gilgeous-Alexander, Oklahoma City vs\. Minnesota/, "slip", "p. 18, most free throws made and attempted in a quarter: \"Oklahoma City vs. Minnesota\" for Shai Gilgeous-Alexander on April 14, 2023. Oklahoma City played at Minnesota; the NBA Guide 2026-27 prints \"at\""],
   [/Most rebounds, one half/, "slip", "p. 18, most rebounds in a half: 16 for Jonas Valančiūnas (May 19, 2021, first half). The NBA Guide 2026-27, printed after it, has 15, and the plays have 15 (9 in the first quarter, 6 in the second)"],
   [/\(124\/26\)/, "slip", "p. 21, highest free throw percentage by a team: \"(124/26)\" for Dallas on April 16, 2025. 24 of 26 is the printed .923"],
@@ -539,6 +554,7 @@ console.log(`\nPlay-In guide (through 2025): ${diffs.length} differences; record
 for (const d of explain(diffs)) console.log(`  ${d.verdict.toUpperCase()} [${d.table}] ${d.text}`);
 console.log(`\nNBA Guide 2026-27 (through 2026): ${diffs26.length} differences; record book ${JSON.stringify(bookSum(book26))}`);
 for (const d of explain(diffs26)) console.log(`  ${d.verdict.toUpperCase()} [${d.table}] ${d.text}`);
+console.log(`\nthe NBA's box score used over ESPN's (${corrections.length}):`); for (const c of corrections) console.log(`  ${c.date} ${c.game}: ${c.player} ${c.stat} ${c.espn} -> ${c.nba}`);
 console.log(`\nsmall slips of the print (${printSlips.length}):`); for (const x of printSlips) console.log(`  ${x.page}: ${x.printed} — ${x.why}`);
 console.log(`\nwhat 2026 changed:`); for (const f of facts) console.log(`  ${f}`);
 if (VERBOSE) { for (const e of plays.examples) console.log("  plays:", e); for (const n of plays.notes) console.log("  note:", n); }
@@ -552,6 +568,7 @@ if (outPath) {
       plays: { boxed: plays.boxed, built: plays.built, lines: plays.lines, differ: plays.differ, examples: plays.examples, lineupNotFive: plays.lineupBad, minutesFurthestOff: plays.minutesOff.who },
       guide: { through: 2025, differences: explain(diffs), book: bookSum(book25) },
       nbaGuide: { through: 2026, differences: explain(diffs26), book: bookSum(book26) },
+      corrections,
     },
     printSlips, facts,
     notCounted: [

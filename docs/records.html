@@ -733,6 +733,7 @@ fetch("ref/nba-playin.json").then((r) => r.json()).then((J) => {
     `Against the NBA Guide 2026-27 (through 2026): ${N.book.same} of ${N.book.records} Play-In records (${N.book.entries} entries) and its 18 career lists.<br>` +
     `Slips in the Play-In guide (${uniq(slips).length}; this tab shows the counted value): ${uniq(slips).map((d) => esc(d.why)).join("; ")}.<br>` +
     `Not settled (${uniq(open).length}): ${uniq(open).map((d) => esc(d.why || `${d.table}: ${d.text}`)).join("; ") || "nothing"}.<br>` +
+    ((K.corrections || []).length ? `Where the NBA's own box score differs from ESPN's, the NBA's number is used (${K.corrections.length}): ${K.corrections.map((c) => esc(`${c.player}, ${c.game}, ${day(c.date)}: ${c.nba} ${c.stat === "ast" ? "assists" : c.stat} (ESPN ${c.espn})`)).join("; ")}. That makes Dejounte Murray's career assists 29, as both NBA books print.<br>` : "") +
     `Small slips of the print that change no fact (${J.printSlips.length}): ${J.printSlips.map((x) => esc(`${x.page}, ${x.why}`)).filter((x, i, a) => a.indexOf(x) === i).join("; ")}.<br>` +
     `${J.notCounted.map(esc).join(" ")} * played at Walt Disney World.`;
   $("piyear").addEventListener("input", drawYears); $("pitsort").addEventListener("input", drawTeams); $("pihstat").addEventListener("input", drawHighs); $("picstat").addEventListener("input", drawCareers);

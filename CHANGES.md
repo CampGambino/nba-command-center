@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.278.0 (2026-12-07): Play-In: Dejounte Murray's assists settled from the NBA's own box scores; nothing is left open against either NBA book
+
+- **What:** on 4/17/2024 (Hawks at Bulls) the NBA's box score gives Murray 7 assists and Clint Capela 3; ESPN's gives 6 and 4, the team's 30 being the same. `tools/postseason/build-playin.mjs` now has a table (`NBA_BOX`) of the rows where the NBA's own box score is used over ESPN's, and stops if ESPN's number is no longer the one written there. Murray's Play-In assists come to 29 and his average to 7.3, as the Play-In guide and the NBA Guide both print. The foot of the Play-In tab names the row; "not settled" is now empty
+- **Why:** the user, 12/7, with three box scores: "image 1 is from 2024. image 2 is from 2023. image 3 is from 2022 for Dejounte Murray."
+- **Test:** 1,686 checks pass, 1 new (the two rows, Murray's 29 and 7.3); three older ones now expect no exception: every named row of the guide's 26 career tables and of the NBA Guide's 18 lists has the counted value. Read against the screenshots: the Hawks' 2024 and 2023 box scores match ESPN's on every other number of all 18 player lines, minutes included
+- **Unproven:** which basket the assist belongs to. The halves and quarters of that game come from ESPN's plays and still give it to Capela; no half or quarter record is near it. The 2022 box score in the screenshot is Google's panel, not NBA.com's (it agrees with ESPN: 5)
+- **Held, not in this release:** the NBA Guide's record book has been read again column by column (47 records change). It is on a branch for the user's look, with the list in the project doc `claude/record-book-reread-2026-12-07.md`
+
 ## 0.277.1 (2026-12-07): `docs/NBA-LIVE.md`: after the final, a trimmed 40-point key leaves no card for that game; the one read with no card saying 40, as NBA Live measured it
 
 - **What:** the page's 40-point card section now says what happens after the final: with more than 120 cards on screen NBA Live trims the bridge's ended `cc-feat-p40-…` card, NBA Live's own 40-PT GAME card does not come back (it drops its held copy at the final), and the bridge does not send its card again (an ended card NBA Live has trimmed stays gone, v70 and v71). "If the key is deleted, NBA Live's card comes back" now reads "during the game". The wait is given as NBA Live measured it on the 12/2 replay, with the fix its session proposed and what that fix would rest on. No bridge change; it stays v74

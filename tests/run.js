@@ -9791,12 +9791,19 @@ await bridgeChecks(ok, root);
         if (!m || String(m.value) !== printed) off.push(`${title}: ${r.name} printed ${printed}, counted ${m ? m.value : "nothing"}`);
       }
     }
-    ok(eq(off, ["HIGHEST ASSISTS AVERAGE: Dejounte Murray printed 7.3, counted 7.0", "MOST ASSISTS: Dejounte Murray printed 29, counted 28"]),
-      "Play-In career leaders through 2025: every named row of the guide's 26 tables (pp. 14-16) has the counted value, minutes included (the seconds on the floor added up, then rounded), but for Dejounte Murray's assists, where both NBA books print 29 and ESPN's box scores add to 28 (kept as not settled)", off.join("; "));
+    ok(eq(off, []),
+      "Play-In career leaders through 2025: every named row of the guide's 26 tables (pp. 14-16) has the counted value, minutes included (the seconds on the floor added up, then rounded)", off.join("; "));
     const off26 = [];
     for (const [k, rows] of Object.entries(NC)) { const c = J.careers.find((x) => x.key === k); if (!c) { off26.push(`${k}: no list`); continue; } for (const r of rows.filter((x) => !/ tied$/i.test(x.name))) { const m = c.rows.find((x) => who(x.name) === who(r.name)); if (!m || Number(m.value) !== r.value) off26.push(`${k}: ${r.name} printed ${r.value}, counted ${m ? m.value : "nothing"}`); } }
-    ok(Object.keys(NC).length === 18 && eq(off26, ["ast: Dejounte Murray printed 29, counted 28"]) && J.careers.find((c) => c.key === "pts").rows[0].name === "Stephen Curry" && J.careers.find((c) => c.key === "pts").rows[0].value === 187,
-      "Play-In career leaders through 2026: every named row of the NBA Guide 2026-27's 18 Play-In lists, printed after the 2026 Play-In, has the counted value (Curry 187 points, Herro 264 minutes), but for the same one assist of Murray's", off26.join("; "));
+    ok(Object.keys(NC).length === 18 && eq(off26, []) && J.careers.find((c) => c.key === "pts").rows[0].name === "Stephen Curry" && J.careers.find((c) => c.key === "pts").rows[0].value === 187,
+      "Play-In career leaders through 2026: every named row of the NBA Guide 2026-27's 18 Play-In lists, printed after the 2026 Play-In, has the counted value (Curry 187 points, Herro 264 minutes)", off26.join("; "));
+    // 0.278.0 (the user, 12/7, with NBA.com's box scores for Murray's three play-in games after 2021: "image 1 is from 2024. image 2 is
+    // from 2023. image 3 is from 2022 for Dejounte Murray."): on 4/17/2024 the NBA gives Murray 7 assists and Capela 3; ESPN has 6
+    // and 4. The NBA's number is used, which makes Murray's 29 and settles the one open difference with both NBA books.
+    const cor = J.checks.corrections || [], murray = J.careers.find((c) => c.key === "ast").rows.find((r) => r.name === "Dejounte Murray"), mavg = J.careers.find((c) => c.key === "apg").at2025.find((r) => r.name === "Dejounte Murray");
+    ok(eq(cor.map((c) => [c.date, c.game, c.player, c.stat, c.espn, c.nba]), [["2024-04-17", "ATL at CHI", "Dejounte Murray", "ast", 6, 7], ["2024-04-17", "ATL at CHI", "Clint Capela", "ast", 4, 3]])
+      && murray && murray.value === 29 && mavg && mavg.value === "7.3" && cor.every((c) => /NBA\.com's box score/.test(c.source)),
+      "Play-In, where ESPN's box score differs from the NBA's: on 4/17/2024 (Hawks at Bulls) the NBA's box score has Murray with 7 assists and Capela with 3, ESPN 6 and 4 (the team's 30 is the same); the NBA's is used, so Murray's career assists are 29 and his average 7.3, as both NBA books print", JSON.stringify({ cor, murray, mavg }));
     const t25 = Object.fromEntries(J.teamHighs.map((t) => [t.stat, t.was ?? t.value])), tg = Object.fromEntries(GD.teamHighs.map((t) => [t.stat, t.value]));
     ok(eq(Object.keys(tg).filter((k) => tg[k] !== t25[k]), ["fg3a"]) && t25.fg3a === "47" && tg.fg3a === "45" && GD.book.find((r) => r.title === "Most three-point field goal attempts, one team, game").entries[0].value === "47",
       "Play-In team highs through 2025: fifteen of the guide's sixteen tiles (p. 10) are the counted value; the three-point attempts tile prints 45 where the guide's own record book (p. 21) and ESPN have Atlanta's 47, and the tab shows 47", JSON.stringify({ t25, tg }));
@@ -9804,9 +9811,9 @@ await bridgeChecks(ok, root);
   // --- the two record books against the count (the halves and quarters need the plays, which stay off the repo: the result is kept)
   {
     const K = J.checks, G = K.guide, N = K.nbaGuide;
-    ok(G.book.records === 128 && G.book.same === 124 && G.differences.length === 13 && G.differences.every((d) => d.verdict === "slip" || /Dejounte Murray/.test(d.text)) && G.differences.filter((d) => d.verdict === "open").length === 3
-      && N.book.records === 128 && N.book.same === 128 && N.book.entries === 599 && N.differences.length === 1 && /Dejounte Murray/.test(N.differences[0].text) && G.differences.every((d) => d.verdict === "open" || d.why),
-      "Play-In record books against the count: 124 of the guide's 128 records come out the same and the other four are slips of its print, each with what shows it; all 128 of the NBA Guide 2026-27's Play-In records (599 entries, 2026 included) come out the same. The only thing not settled in either book is Murray's assist",
+    ok(G.book.records === 128 && G.book.same === 124 && G.differences.length === 10 && G.differences.every((d) => d.verdict === "slip" && d.why)
+      && N.book.records === 128 && N.book.same === 128 && N.book.entries === 599 && N.differences.length === 0,
+      "Play-In record books against the count: 124 of the guide's 128 records come out the same and the other four are slips of its print, each with what shows it; all 128 of the NBA Guide 2026-27's Play-In records (599 entries, 2026 included) come out the same. Nothing is left unsettled in either book",
       JSON.stringify({ guide: G.book, nba: N.book, open: [...G.differences, ...N.differences].filter((d) => d.verdict === "open").map((d) => d.text) }));
     const P = K.plays, n = Object.values(P.differ).reduce((a, b) => a + b, 0);
     ok(P.boxed === 31 && P.built === 6 && P.lines === 628 && n === 13 && ["pts", "fgm", "fga", "fg3m", "ftm", "fta", "oreb", "stl", "blk", "tov"].every((k) => P.differ[k] === 0),

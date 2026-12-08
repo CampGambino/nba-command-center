@@ -5412,9 +5412,9 @@
     },
     {
      "name": "Dejounte Murray",
-     "value": "7.0",
+     "value": "7.3",
      "gp": 4,
-     "ast": 28
+     "ast": 29
     },
     {
      "name": "LaMelo Ball",
@@ -5475,7 +5475,7 @@
     },
     {
      "name": "Dejounte Murray",
-     "value": "7.0"
+     "value": "7.3"
     },
     {
      "name": "Ja Morant",
@@ -6344,11 +6344,11 @@
      "value": 30
     },
     {
-     "name": "Brandon Ingram",
-     "value": 28
+     "name": "Dejounte Murray",
+     "value": 29
     },
     {
-     "name": "Dejounte Murray",
+     "name": "Brandon Ingram",
      "value": 28
     },
     {
@@ -6396,11 +6396,11 @@
      "value": 30
     },
     {
-     "name": "Brandon Ingram",
-     "value": 28
+     "name": "Dejounte Murray",
+     "value": 29
     },
     {
-     "name": "Dejounte Murray",
+     "name": "Brandon Ingram",
      "value": 28
     },
     {
@@ -7891,27 +7891,6 @@
     },
     {
      "against": "Play-In guide",
-     "table": "pp14-16 HIGHEST ASSISTS AVERAGE",
-     "text": "Dejounte Murray: printed 7.3, ESPN 7.000",
-     "verdict": "open",
-     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
-    },
-    {
-     "against": "Play-In guide",
-     "table": "pp14-16 HIGHEST ASSISTS AVERAGE",
-     "text": "Dejounte Murray: AST printed 29, ESPN 28",
-     "verdict": "open",
-     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
-    },
-    {
-     "against": "Play-In guide",
-     "table": "pp14-16 MOST ASSISTS",
-     "text": "Dejounte Murray: printed 29, ESPN 28",
-     "verdict": "open",
-     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
-    },
-    {
-     "against": "Play-In guide",
      "table": "pp17-23 player: Most free throws made, one quarter",
      "text": "printed Shai Gilgeous-Alexander, Oklahoma City vs. Minnesota, April 14, 2023 (3 rd ): Oklahoma City was on the road (at)",
      "verdict": "slip",
@@ -7949,15 +7928,7 @@
   },
   "nbaGuide": {
    "through": 2026,
-   "differences": [
-    {
-     "against": "NBA Guide 2026-27",
-     "table": "career leaders ast",
-     "text": "Dejounte Murray: printed 29, ESPN 28",
-     "verdict": "open",
-     "why": "Dejounte Murray's career assists: both NBA books print 29. ESPN's box scores give him 5, 6 and 6 (2022, 2023, 2024) and the guide's own single-game list gives 11 for 2021, which adds to 28. One of ESPN's three box scores is one short of the NBA's, or the books are one over; the NBA's box scores for those three games would settle it"
-    }
-   ],
+   "differences": [],
    "book": {
     "records": 128,
     "same": 128,
@@ -7965,7 +7936,29 @@
     "entries": 599,
     "tiesCut": 0
    }
-  }
+  },
+  "corrections": [
+   {
+    "date": "2024-04-17",
+    "game": "ATL at CHI",
+    "player": "Dejounte Murray",
+    "team": "ATL",
+    "stat": "ast",
+    "espn": 6,
+    "nba": 7,
+    "source": "NBA.com's box score, the user's screenshot of 12/7/26"
+   },
+   {
+    "date": "2024-04-17",
+    "game": "ATL at CHI",
+    "player": "Clint Capela",
+    "team": "ATL",
+    "stat": "ast",
+    "espn": 4,
+    "nba": 3,
+    "source": "NBA.com's box score, the user's screenshot of 12/7/26"
+   }
+  ]
  },
  "printSlips": [
   {
