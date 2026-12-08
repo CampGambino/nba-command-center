@@ -18,7 +18,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 2,
-   "markets": 131
+   "markets": 135
   },
   "KXNBAMVPCHAMP": {
    "title": "MVP to Win the NBA Finals",
@@ -73,7 +73,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 2,
-   "markets": 29
+   "markets": 30
   },
   "KXNBA3Q": {
    "title": "NBA 3rd Quarter Winner",
@@ -103,7 +103,7 @@
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 2,
-   "markets": 28
+   "markets": 30
   },
   "KXNBAROTM": {
    "title": "NBA Rookie of the Month",
@@ -158,12 +158,12 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 2,
-   "markets": 53
+   "markets": 59
   },
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 2,
-   "markets": 25
+   "markets": 31
   },
   "KXNBAPLAYOFF": {
    "title": "Pro Basketball Playoff Qualifier",
@@ -308,7 +308,7 @@
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
    "events": 2,
-   "markets": 10
+   "markets": 11
   },
   "KXNBATEAMWINSTREAK": {
    "title": "NBA Team with the Longest Winning Streak",
@@ -353,7 +353,7 @@
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 2,
-   "markets": 28
+   "markets": 30
   },
   "KXNBATEAMMATE": {
    "title": "NBA Teammate of the Year",
@@ -378,7 +378,7 @@
   "KXNBA3D": {
    "title": "NBA Player Triple Double",
    "events": 2,
-   "markets": 10
+   "markets": 11
   },
   "KXNBANORTHWEST": {
    "title": "Pro Basketball Northwest Division Winner",
@@ -488,7 +488,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 2,
-   "markets": 53
+   "markets": 59
   },
   "KXNBAWEST1SEED": {
    "title": "NBA Western Conference 1 Seed",
@@ -553,7 +553,7 @@
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
    "events": 2,
-   "markets": 25
+   "markets": 31
   },
   "KXNBACONF": {
    "title": "NBA Conference to Win the Championship",
@@ -728,8 +728,8 @@
  },
  "favorites": {
   "KXNBADPOY-27": "Victor Wembanyama 77%",
-  "KXNBAROY-27": "Darius Acuff Jr. 37%",
-  "KXNBACUP-26": "San Antonio 55%",
+  "KXNBAROY-27": "Darius Acuff Jr. 38%",
+  "KXNBACUP-26": "San Antonio 56%",
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBACENTRAL-26": "Detroit 79%",
@@ -742,9 +742,9 @@
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
   "KXNBA-27": "San Antonio 24%",
-  "KXNBANORTHWEST-26": "Minnesota 57%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAEAST1SEED-26": "Boston 29%",
+  "KXNBANORTHWEST-26": "Minnesota 56%",
   "KXNBAEAST-27": "Boston 21%",
   "KXNBAWEST1SEED-26": "San Antonio 53%",
   "KXNBASOUTHEAST-26": "Miami 52%",
@@ -753,6 +753,6 @@
   "KXNBAMVP-27": "Victor Wembanyama 65%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBACOY-27": "JJ Redick 15%"
+  "KXNBACOY-27": "JJ Redick 18%"
  }
 }
