@@ -4116,6 +4116,25 @@ await bridgeChecks(ok, root);
         && JSON.stringify(ten) === JSON.stringify(base.map((l) => l.filter((r) => r[2] - r[3] >= 10))) && JSON.stringify(un(M.buildStints(orig.pbp, orig.box, {}))) === JSON.stringify(base),
         "game flow (0.281.0): the runs rule can be given: with 10 the unanswered runs are the site's own (8 or more) less the ones under 10, and with nothing given they are unchanged",
         `${base.flat().length} runs of 8+, ${ten.flat().length} of 10+`);
+      // 0.282.0 (NBA Live's watch, pasted by the user 12/7 11:55 PM: "BKN@CHI, start of the 2nd quarter: on my reads at 8:40:42 and
+      // 8:41:03 PM ET the summary's newest play was stamped Q2 0.0 … while the scoreboard clock read 11:57 and then 11:25… If your
+      // chart ends at the newest play's clock, it would have drawn to the end of the 2nd quarter for those 20 to 40 seconds. A
+      // guard that would have caught it: when the newest play reads 0.0 and is not an End Period play, end the chart at the
+      // summary header's own clock."). The fixture cut to the first five plays of its 2nd quarter, the newest stamped 0.0.
+      const startQ2 = (detail, stamp) => { const x = JSON.parse(JSON.stringify(sum)); Object.assign(x.header.competitions[0].status.type, { state: "in", completed: false, detail, shortDetail: detail });
+        const q2 = x.plays.filter((p) => p.period.number === 2); x.plays = x.plays.filter((p) => p.period.number === 1).concat(q2.slice(0, 5));
+        if (stamp) x.plays[x.plays.length - 1].clock.displayValue = "0.0";
+        const f = F.espnToFeeds(x), G = M.buildStints(f.pbp, f.box); return { G, end: Math.max(...G.players.flatMap((pl) => (pl.stints || []).map((y) => y.et))) }; };
+      const honest = startQ2("11:57 - 2nd Quarter", false), bad = startQ2("11:57 - 2nd Quarter", true), blind = startQ2("", true);
+      const half = (() => { const x = JSON.parse(JSON.stringify(sum)); Object.assign(x.header.competitions[0].status.type, { state: "in", completed: false, detail: "Halftime", shortDetail: "Halftime" });
+        x.plays = x.plays.filter((p) => p.period.number <= 2); const f = F.espnToFeeds(x); return M.buildStints(f.pbp, f.box); })();
+      const ck = (d) => JSON.stringify(F.espnClock({ status: { type: { detail: d } } }));
+      ok(ck("11:57 - 2nd Quarter") === '{"period":2,"left":717}' && ck("0.1 - 4th Quarter") === '{"period":4,"left":0.1}' && ck("End of 1st Quarter") === '{"period":1,"left":0}' && ck("Halftime") === '{"period":2,"left":0}'
+        && ck("Final") === "null" && ck("") === "null" && F.espnClock(null) === null && orig.box.game.clockAt === undefined
+        && honest.G.total > 720 && honest.G.total < 760 && honest.end === honest.G.total && bad.G.total === 723 && bad.end === 723 && blind.G.total === 720 && blind.end === 720
+        && half.total === 1440 && half.live === true,
+        "game flow (0.282.0): a play ESPN stamps 0.0 at the start of a quarter is not taken as a game in progress's last play: the chart ends at the game's own clock (11:57 left in the 2nd: 723 seconds, not 1,440) or, with no clock given, at the latest play that can be believed; a quarter that has its end is drawn whole; ESPN's status line is read for the clock",
+        `honest ${honest.G.total}, stamped ${bad.G.total} (stints to ${bad.end}), no clock ${blind.G.total}, half ${half.total}`);
     }
     const Fg = S.gameFacts(row, JSON.parse(JSON.stringify(c)));
     const Gm = (await import("../src/gameflow/model.js")).buildStints(back.pbp, back.box);

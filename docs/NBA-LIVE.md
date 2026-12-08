@@ -236,6 +236,9 @@ the season, team and game pickers and the footnote are hidden. Dark, on #0a0c10.
   alternate.
 - **A game in progress (0.281.0)** is charted to its last play and the header says "in progress — charted to the last play
   (Q4 3:13)". Until 0.281.0 the page took every game as final and drew a game in progress out to the end of regulation.
+  A play ESPN stamps 0.0 at the start of a quarter is not taken as the last play (0.282.0; NBA Live's watch saw the stamp
+  on BKN @ CHI, 12/7, for 20 to 40 seconds): the chart ends at the game's own clock, read from ESPN's status line, or at
+  the latest play that can be believed when there is none.
 - **Runs (0.281.0).** Inside the frame a run is 10 or more unanswered points, the copy's rule; on the site's own page it is
   8. A run's box is never narrower than its label.
 

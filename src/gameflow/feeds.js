@@ -37,6 +37,16 @@ function espnShotSpot(p){
 export const espnStatus = comp => { const t=(comp&&comp.status&&comp.status.type)||{};
   return (t.completed||t.state==="post") ? 3 : t.state==="in" ? 2 : t.state==="pre" ? 1 : 3; };
 
+/* 0.282.0: the game's own clock, read out of ESPN's status line ("11:57 - 2nd Quarter", "0.1 - 4th Quarter", "End of 1st
+   Quarter", "Halftime"): { period, left } with left in seconds, or null when the line is none of those (a final, an
+   overtime, a game not started). The summary gives the clock nowhere else. The model uses it for one thing: where to end
+   the chart of a game in progress when the newest play's own stamp can't be believed (see buildStints). */
+export const espnClock = comp => { const t=(comp&&comp.status&&comp.status.type)||{}, s=String(t.detail||t.shortDetail||"").trim();
+  let m=/^(\d+):(\d\d(?:\.\d+)?)\s*-\s*([1-4])(?:st|nd|rd|th)\b/.exec(s); if(m) return { period:+m[3], left:+m[1]*60 + +m[2] };
+  m=/^(\d+(?:\.\d+)?)\s*-\s*([1-4])(?:st|nd|rd|th)\b/.exec(s); if(m) return { period:+m[2], left:+m[1] };
+  m=/^End of ([1-4])(?:st|nd|rd|th)\b/i.exec(s); if(m) return { period:+m[1], left:0 };
+  return /^Halftime$/i.test(s) ? { period:2, left:0 } : null; };
+
 export function espnToFeeds(sum){
   const comp = sum.header.competitions[0];
   const home = comp.competitors.find(c=>c.homeAway==="home");
@@ -217,7 +227,7 @@ export function espnToFeeds(sum){
     box:{ meta:{}, game:{
       gameId:String(comp.id),
       gameTimeLocal:comp.date, gameStatusText:(comp.status&&comp.status.type&&comp.status.type.detail)||"Final",
-      gameStatus:espnStatus(comp), regulationPeriods:4,
+      gameStatus:espnStatus(comp), regulationPeriods:4, ...(espnClock(comp) ? { clockAt:espnClock(comp) } : {}),
       attendance:(sum.gameInfo&&sum.gameInfo.attendance)||0,
       arena:{ arenaName:venue.fullName||"", arenaCity:(venue.address&&venue.address.city)||"",
               arenaState:(venue.address&&venue.address.state)||"" },

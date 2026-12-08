@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.282.0 (2026-12-07): Game Flow: a play ESPN stamps 0.0 at the start of a quarter no longer draws the whole quarter
+
+- **What:** in a game in progress the chart ends at its latest play. ESPN can stamp the newest play of a quarter that has just begun with clock 0.0 and correct it some seconds later; taken as the last play it drew the whole quarter, the five on the floor playing all of it. Now a play at the horn of the latest period, which is not the period's end and in a period with no end yet, is not believed: the chart ends at the game's own clock (read from ESPN's status line, "11:57 - 2nd Quarter") or, when there is none, at the latest play that can be believed. `src/gameflow/model.js` (`buildStints`), `src/gameflow/feeds.js` (`espnClock`, `box.game.clockAt`), on the site's page and in NBA Live's frame. No message name or field changes
+- **Why:** NBA Live's watch, pasted by the user 12/7: "BKN@CHI, start of the 2nd quarter: on my reads at 8:40:42 and 8:41:03 PM ET the summary's newest play was stamped Q2 0.0 … while the scoreboard clock read 11:57 and then 11:25… it would have drawn to the end of the 2nd quarter for those 20 to 40 seconds. A guard that would have caught it: when the newest play reads 0.0 and is not an End Period play, end the chart at the summary header's own clock."
+- **Test:** 1,708 checks pass, 1 new: the fixture cut to the first five plays of its 2nd quarter with the newest stamped 0.0 ends at 723 seconds with the clock at 11:57 (720 with no clock), where the published code ends it at 1,440; the same cut honestly stamped is unchanged; a quarter that has its end is drawn whole
+- **Unproven:** not seen on a live game: the input was built from NBA Live's description, not from ESPN's answer of that moment (nobody kept it). The status line is read in the four forms seen or well known ("11:57 - 2nd Quarter", "0.1 - 4th Quarter", "End of 1st Quarter", "Halftime"); an overtime's line is not read, so there the chart falls back to the latest believable play
+- **Gives up:** a real play at 0.0 that reaches the page before the period's end play is drawn at the game's clock for one read
+
 ## 0.281.2 (2026-12-07): NBA-LIVE.md: the first live night on bridge v74, as NBA Live watched it
 
 - **What:** `docs/NBA-LIVE.md` says NBA Live is on 2026.12.07.6 with the 40-point rule as 2026.12.07.5 made it; that the rule was seen holding on a live night (Curry, 37 to 46 points); and that a final feat card ("24 offensive rebounds", Hornets at Raptors) showed about 2 minutes after a scoreboard final that came about 2 minutes before ESPN's summary went final. It says how to tell next time whether the 90-second wait ran out or the box went final (`CC_BRIDGE.state.finalAt`, `boxAt.status`). No code changes

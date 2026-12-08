@@ -175,7 +175,25 @@ export function buildStints(pbp, box, opts = {}){
      that would invent minutes for whoever happens to be on the floor. Everything
      is clamped to the last play on record, and the chart simply stops there. */
   const finalized = box.game.gameStatus===3;
-  const lastPlayT = acts.length ? Math.max(...acts.map(a=>a._t)) : 0;
+  let lastPlayT = acts.length ? Math.max(...acts.map(a=>a._t)) : 0;
+  /* 0.282.0: ESPN can stamp the newest play of a quarter that has just begun with clock 0.0 and put it right some seconds
+     later (seen 12/7, BKN @ CHI, by NBA Live's watch: for 20 to 40 seconds the summary's newest play read Q2 0.0 while the
+     scoreboard's clock read 11:57 and then 11:25; about 1 quarter start in 14 that night). Taken as the last play, it
+     draws the whole quarter, with the five on the floor playing all of it. So in a game in progress a play at the horn of
+     the latest period, which is not the period's end and in a period that has no end yet, is not believed: the chart ends
+     at the game's own clock when the reader gives one (box.game.clockAt) and never before the latest play that can be
+     believed, and such a play is drawn at that moment. A real basket at the horn loses nothing: the period's end follows it. */
+  if(!finalized && acts.length){
+    const horn = off[maxP] + plen(maxP), isEnd = a => a.actionType==="period" || a.actionType==="game";
+    const atHorn = a => (a.period||1)===maxP && Math.abs(a._t - horn) < 1e-6 && !isEnd(a);
+    if(acts.some(atHorn) && !acts.some(a => (a.period||1)===maxP && isEnd(a))){
+      const sure = Math.max(0, ...acts.filter(a=>!atHorn(a)).map(a=>a._t));
+      const ck = box.game.clockAt;
+      const now = ck && ck.period===maxP && ck.left>=0 && ck.left<=plen(maxP) ? horn - ck.left : null;
+      lastPlayT = now!=null ? Math.max(sure, now) : sure;
+      for(const a of acts) if(atHorn(a)) a._t = lastPlayT;
+    }
+  }
   const total = finalized ? scheduled : Math.min(scheduled, lastPlayT);
   const endOf = p => Math.min(off[p]+plen(p), total);
 
