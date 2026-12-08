@@ -35,7 +35,7 @@ One line in NBA Live, just before `</body>`:
 | Name | What the bridge does with it |
 |---|---|
 | `fireStory(key, card)` | Sends its cards through it. Also wraps it, to add two fields to NBA Live's own quarter card and to remember what NBA Live's cards say about runs, so its own cards don't repeat them. A failure in the wrapper passes the card through untouched. |
-| `runAlertChecks()` | Wraps it: NBA Live's own checks run first, the bridge's after, and an error in the bridge's cannot stop NBA Live's. |
+| `runAlertChecks()` | Wraps it: NBA Live's own checks run first, the bridge's after, and an error in the bridge's cannot stop NBA Live's. Since v76 the bridge also calls it once itself, each time its files finish loading while no game on the slate has started (see pre-game cards); NBA Live's word (12/8) is that an extra pass before a tip is safe. |
 | `GAMES` | NBA Live's top-level list of games (an array). |
 
 **Used when present.** Each is tested for before use; without one, the cards that depend on it say less or are not made:
@@ -128,6 +128,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   up, at least 3 and at most 8: 1 to 3 games 8 each, 4 games 6, 5 games 5, 6 or 7 games 4, 8 or more 3 (3 a game until
   v75). Rounded up, five games make 25 and seven make 28. `tonight.json` holds 8 lines a game, `siteOnly` ones included, so a
   game with a `siteOnly` line has at most 7. `CC_BRIDGE.prePerGame(n)` gives the number for a slate of `n` games.
+  When they go up (v76, NBA Live's finding of 12/8: on a fresh page NBA Live's first pass ran before the bridge's files were
+  in, and before tip-off NBA Live sleeps until 5 minutes before the first game, so a page opened at 4 PM showed them only from
+  6:55 PM): each time the bridge's files finish loading (on the page's first load, then every 15 minutes) and `GAMES` has
+  games and none is live or final, the bridge calls `runAlertChecks()` once. Cards already up are not sent again (v70), so a
+  later load puts up only lines new in `tonight.json`. `CC_BRIDGE.state.prePasses` counts these passes; `?ccprepass=off`
+  switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
 - **`chase`** (v60). Every card counting down to a mark carries `chase: { stat, need, name }` when its stat is one of

@@ -145,6 +145,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && JSON.stringify(counts.texts) === JSON.stringify(["Line 1", "Line 2", "Line 3", "Line 4", "Line 5", "Line 6", "Line 7", "Line 8"]),
       "bridge v75: pre-game cards a game scale with the slate (1-3 games 8, 4 games 6, 5 games 5, 6-7 games 4, 8 or more 3), every game on the slate counted; best first, a siteOnly or bg line never a card", JSON.stringify(counts));
   }
+  // v76 (NBA Live's session, 12/8, pasted by the user: "On a fresh page the first pass runs before your files have loaded,
+  // so it fires nothing … a fresh page had 0 cc- cards after 75 seconds; one runAlertChecks() by hand put all 15 up"):
+  // when the files are in and no game has started, the bridge runs NBA Live's pass once itself. Nothing is called by hand here.
+  {
+    const pre = games.filter((g) => g.status !== "live" && g.status !== "final");
+    const fresh = run({ games: pre }); await flush();
+    const preKeys = [...fresh.cards.keys()].filter((k) => k.startsWith("cc-pre-"));
+    const live = run({ games }); await flush();
+    const off = run({ games: pre, extra: { location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") + "&cchold=off&ccprepass=off" } } }); await flush();
+    const none = run({ games: [] }); await flush();
+    fresh.ctx.runAlertChecks(); await flush();   // NBA Live's own pass later: the same cards, none twice
+    ok(preKeys.length === 4 && fresh.orig() === 2 && fresh.ctx.CC_BRIDGE.state.prePasses === 1 && fresh.ctx.CC_BRIDGE.version === 76
+      && [...fresh.cards.keys()].filter((k) => k.startsWith("cc-pre-")).length === 4
+      && live.orig() === 0 && live.ctx.CC_BRIDGE.state.prePasses == null && off.orig() === 0 && ![...off.cards.keys()].some((k) => k.startsWith("cc-pre-")) && none.orig() === 0,
+      "bridge v76: once its files are in and no game on the slate has started, the bridge runs NBA Live's checks once itself, so the pre-game cards are up at once (not at NBA Live's next pass); never once a game is live, with no games, or with ?ccprepass=off",
+      JSON.stringify({ preKeys, freshOrig: fresh.orig(), liveOrig: live.orig(), offOrig: off.orig(), noneOrig: none.orig() }));
+  }
   ok(has("cc-1-"), "bridge: an in-play milestone gets a card");
   ok(!has("cc-2-"), "bridge: under 10% tonight and not reached: no card", keys.join(" "));
   ok(!has("cc-3-"), "bridge: a minor round number gets no card even when reached", keys.join(" "));

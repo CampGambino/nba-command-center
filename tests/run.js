@@ -3771,7 +3771,7 @@ await bridgeChecks(ok, root);
     ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip && res.forgot && res.sends === 4 && /var SEND_CHANGES = |SEND_CHANGES = param\("ccsend"\) !== "all"/.test(br),
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
-    ok(/var VERSION = 75;/.test(br) && /\{"version": 75\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8"))   // the running version, moved with each bridge release (v75: 0.289.0) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 76;/.test(br) && /\{"version": 76\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8"))   // the running version, moved with each bridge release (v76: 0.291.0) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -10940,6 +10940,13 @@ await bridgeChecks(ok, root);
   ok(/const args = \{ rows, names: NAMES, stars: prep\.stars \|\| \{\}, careers, career: careerFile, today, after \};/.test(sj) && /LP\.afterLast\(models\.get\(gid\), pid, k, count\)/.test(sj)
     && /c\.lastOn \? `<span title="Counted from his last one, on \$\{md\(c\.lastOn\)\}/.test(th),
     "zero runs (0.290.0): the build reads each run's last game from its Game Flow file, and the Streaks page says where the minutes start");
+}
+// ---------- 0.291.0 (bridge v76): the pre-game cards go up when the files load, not at NBA Live's next pass ----------
+{
+  const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), nl = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  ok(/var PREPASS_ON = param\("ccprepass"\) !== "off";/.test(br) && /Promise\.all\(waits\.concat\(\[main\]\)\)\.then\(prePass, prePass\);/.test(br) && (br.match(/waits\.push\(fetch\(/g) || []).length === 3
+    && /Since v76 the bridge also calls it once itself, each time its files finish loading while no game on the slate has started/.test(nl) && /`CC_BRIDGE\.state\.prePasses` counts these passes; `\?ccprepass=off`/.test(nl),
+    "pre-game pass (0.291.0, bridge v76; NBA Live's finding, pasted 12/8): the bridge runs NBA Live's checks once when tonight's, the injury and the season-facts files and the Watch List are in and no game has started, and NBA Live's page says so (the bridge test runs it)");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

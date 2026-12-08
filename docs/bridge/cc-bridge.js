@@ -269,12 +269,13 @@
  * Options (URL): ?cc=<watch.json address under the Command Center site, or a relative .json path>   ?cc=off  (disable)
  *                ?ccboxat=off (v72: don't use NBA Live's game.boxAt; time the box-score cards by the scoreboard, as before v72)
  *                ?ccsend=all  (v70: send every standing card to NBA Live on every cycle, as before v70)
+ *                ?ccprepass=off (v76: no pass of NBA Live's checks when the files load before the first tip)
  *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction; v69: nor mind a
  *                              box score that doesn't add up to the score)
  */
 (function () {
   "use strict";
-  var VERSION = 75;
+  var VERSION = 76;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1346,9 +1347,10 @@ function teamStake(t, g) {
   function okJson(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
   function load() {
     checkVersion();
+    var waits = [];   // v76: the files a pre-game pass needs (see prePass)
     // Tonight's storylines: optional; a missing file just means no pre-game cards.
-    if (tonightUrl !== url) fetch(tonightUrl, { cache: "no-store" }).then(okJson)
-      .then(function (d) { state.tonightError = null; state.tonight = d && Array.isArray(d.games) ? d : null; }).catch(function (e) { state.tonightError = String(e && e.message || e); });
+    if (tonightUrl !== url) waits.push(fetch(tonightUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.tonightError = null; state.tonight = d && Array.isArray(d.games) ? d : null; }).catch(function (e) { state.tonightError = String(e && e.message || e); }));
     // v3: career records (records.json) and the all-time single-game lists. Both optional.
     if (recordsUrl !== url) fetch(recordsUrl, { cache: "no-store" }).then(okJson)
       .then(function (d) { state.recordsError = null; state.records = d; state.recItems = d && Array.isArray(d.items) ? d.items.filter(function (i) { return i.id && (i.kind === "pass" || i.kind === "round" || i.kind === "franchise" || i.kind === "cup"); }) : []; }).catch(function (e) { state.recordsError = String(e && e.message || e); });
@@ -1379,12 +1381,12 @@ function teamStake(t, g) {
     if (flowHistUrl !== url && !state.flowHist) fetch(flowHistUrl, { cache: "no-store" }).then(okJson)
       .then(function (d) { state.flowHistError = null; state.flowHist = d && d.v === 1 && d.keys ? d : null; }).catch(function (e) { state.flowHistError = String(e && e.message || e); });
     // v62: tonight's injury report. Optional: without it no one is ruled out by it.
-    if (injUrl !== url) fetch(injUrl, { cache: "no-store" }).then(okJson)
-      .then(function (d) { state.injError = null; state.inj = d && Array.isArray(d.players) ? d : null; }).catch(function (e) { state.injError = String(e && e.message || e); });
+    if (injUrl !== url) waits.push(fetch(injUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.injError = null; state.inj = d && Array.isArray(d.players) ? d : null; }).catch(function (e) { state.injError = String(e && e.message || e); }));
     // v5: this season's Game Flow facts. Optional.
-    if (flowUrl !== url) fetch(flowUrl, { cache: "no-store" }).then(okJson)
-      .then(function (d) { state.flowError = null; state.flow = d && Array.isArray(d.quarters) ? d : null; }).catch(function (e) { state.flowError = String(e && e.message || e); });
-    return fetch(url, { cache: "no-store" }).then(function (r) {
+    if (flowUrl !== url) waits.push(fetch(flowUrl, { cache: "no-store" }).then(okJson)
+      .then(function (d) { state.flowError = null; state.flow = d && Array.isArray(d.quarters) ? d : null; }).catch(function (e) { state.flowError = String(e && e.message || e); }));
+    var main = fetch(url, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (d) {
@@ -1400,6 +1402,26 @@ function teamStake(t, g) {
       });
       status();
     }).catch(function (e) { state.error = String(e.message || e); status(); });
+    Promise.all(waits.concat([main])).then(prePass, prePass);
+    return main;
+  }
+
+  // v76 (NBA Live's session, 12/8, pasted by the user: "Pre-game cards only appear on NBA Live's next alert pass, and before
+  // tip-off NBA Live sleeps until 5 minutes before the first game … On a fresh page the first pass runs before your files
+  // have loaded, so it fires nothing … Tonight a page refreshed after 4 PM and left open would show them only from 6:55 PM,
+  // five minutes before they are wiped at the first tip." Its fix, taken as given: "when load() finishes and no game on the
+  // slate has started, call runAlertChecks() once … The same call after each later reload would put up any new tonight.json
+  // lines too"). The call goes through the wrapper below: NBA Live's own checks, then ours; cards already up are not sent
+  // again (v70). Not once the slate has started, nor before NBA Live has games, nor with ?ccprepass=off.
+  var PREPASS_ON = param("ccprepass") !== "off";
+  function prePass() {
+    try {
+      if (!PREPASS_ON || !state.connected || state.pregameCleared) return;
+      var G = games();
+      if (!G || !G.length || slateStarted(G)) return;
+      state.prePasses = (state.prePasses || 0) + 1;
+      runAlertChecks();
+    } catch (e) { state.prePassError = String(e && e.message || e); }
   }
 
   // Pre-game: the top storylines for a game that hasn't tipped off, once per night.
