@@ -9601,6 +9601,86 @@ await bridgeChecks(ok, root);
     JSON.stringify({ through: H.through, p1, p2: { gp: p2.gp, rk: p2.rk, reb: p2.s.reb }, best: { pts: H.best.player.pts, rookie: H.best.rookie.reb, team: H.best.team.pts } }).slice(0, 1500));
 }
 {
+  // 0.283.0 (NBA Live's ask, pasted by the user 12/8 12:22 AM: "JJ says go … a new key in highs.json next to best … Same stat
+  // keys as best, same games as best, sorted high to low, ten rows plus every tie with the tenth. best stays as it is"):
+  // the season's best single games in order. Before it NBA Live had only the top value and filled the lines under it from
+  // the box scores its page had watched (the user, 12/8: "i know season points single game high scorers cant be right").
+  const { buildHighs, TOP_N, SEASON_STATS, TEAM_STATS } = await import("../src/records/highs.js");
+  // pl rows: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]; nobody blocks a shot
+  const L = (pts, stl = 1) => [0, 1, 30, pts, 10, 20, 2, 5, 3, 4, 8, 5, 2, stl, 0, 2, 6, 2, 0];
+  const g = (d, h, a, hs, as, pl, extra = {}) => ({ d, id: d + h, h, a, hs, as, hb: [40, 85, 12, 30, 18, 22, 10, 34, 25, 8, 5, 13, 20], ab: [38, 90, 10, 33, 14, 18, 12, 30, 20, 6, 4, 15, 22], pl, ...extra });
+  const rows = [
+    g("2026-10-22", "BOS", "NYK", 110, 100, { 1: L(50), 2: L(44, 4), 3: L(43), 4: L(42), 5: L(41), 6: L(40) }),
+    g("2026-10-24", "BOS", "MIA", 120, 90, { 1: L(48), 2: L(39), 3: L(38), 4: L(36), 5: L(36), 6: L(36) }),
+    g("2026-10-26", "LAL", "DEN", 105, 104, { 7: L(36, 4), 8: L(36), 9: L(35) }),
+    g("2026-12-11", "BOS", "NYK", 150, 100, { 1: L(99) }, { cupFinal: true }), g("2026-12-05", "BOS", "NYK", 160, 100, { 1: L(98) })];
+  const names = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => [i, `P${i}`]));
+  const H = buildHighs({ rows, careerFile: null, names, today: "2026-12-05" });
+  const T = H.top, pts = T?.player?.pts || [], stl = T?.player?.stl || [], tp = T?.team?.pts || [];
+  const who = (list) => list.map((r) => `${r[0]}:${r[1]}@${r[4].slice(5)}`).join(" ");
+  ok(TOP_N === 10 && !!T && JSON.stringify(Object.keys(T.player)) === JSON.stringify(SEASON_STATS) && JSON.stringify(Object.keys(T.team)) === JSON.stringify(TEAM_STATS)
+    // ten rows, then every game tied with the tenth: five games at 36 (the tenth through the fourteenth), and the 35 is out
+    && who(pts) === "50:1@10-22 48:1@10-24 44:2@10-22 43:3@10-22 42:4@10-22 41:5@10-22 40:6@10-22 39:2@10-24 38:3@10-24 36:7@10-26 36:8@10-26 36:4@10-24 36:5@10-24 36:6@10-24"
+    && JSON.stringify(pts[0]) === JSON.stringify([50, "1", "P1", "BOS", "2026-10-22", "NYK"]) && pts.every((r) => r.length === 6)
+    // the rows at the top value are best's holders in best's order (two tied at 4 steals, the later game first); best itself is as it was
+    && JSON.stringify(stl.filter((r) => r[0] === H.best.player.stl[0]).map((r) => r.slice(1))) === JSON.stringify(H.best.player.stl[1]) && who(stl.slice(0, 2)) === "4:7@10-26 4:2@10-22"
+    && stl.length === 15 && H.best.player.pts[0] === 50 && H.best.player.pts[1].length === 1
+    // a player's row is never a zero; fewer than ten games is every game; a team row is [value, team, date, opponent]
+    && T.player.blk.length === 0 && H.best.player.blk[0] === 0
+    && JSON.stringify(tp) === JSON.stringify([[120, "BOS", "2026-10-24", "MIA"], [110, "BOS", "2026-10-22", "NYK"], [105, "LAL", "2026-10-26", "DEN"], [104, "DEN", "2026-10-26", "LAL"], [100, "NYK", "2026-10-22", "BOS"], [90, "MIA", "2026-10-24", "BOS"]])
+    && T.team.margin.map((r) => r[0]).join(",") === "30,10,1,-1,-10,-30",
+    "highs (0.283.0): top lists the season's best single games in each of best's stats, high to low, ten rows plus every game tied with the tenth, over best's games (the Cup Championship and today left out); a player can be listed twice; the rows at the top value are best's holders in best's order; a player's zero is never a row",
+    JSON.stringify({ pts: who(pts), stl: who(stl), team: tp, blk: T?.player?.blk }).slice(0, 900));
+
+  // The published file. A file built before 0.283.0 has no `top`: allowed until the morning of 12/8, then it must be there.
+  const HF = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "highs.json"), "utf8"));
+  if (!HF.top) {
+    const due = String(HF.generatedAt) >= "2026-12-08T12:00:00";
+    if (due) ok(false, `highs.json (0.283.0): the published file, built ${HF.generatedAt}, has no top lists`);
+    else console.log(`highs.json: the published file was built before 0.283.0 (${HF.generatedAt}) and has no top lists yet; its checks are skipped`);
+  } else {
+    const bad = []; let lists = 0, nrows = 0;
+    for (const side of ["player", "team"]) for (const [k, list] of Object.entries(HF.top[side])) {
+      lists++; nrows += list.length;
+      const B = HF.best[side][k], di = side === "player" ? 4 : 2, tag = `${side}.${k}`;
+      if (!list.every((r, i) => !i || list[i - 1][0] > r[0] || (list[i - 1][0] === r[0] && list[i - 1][di] >= r[di]))) bad.push(`${tag}: not high to low, latest first`);
+      if (list.length > TOP_N && list[TOP_N - 1][0] !== list[list.length - 1][0]) bad.push(`${tag}: rows after the tenth that are not tied with it`);
+      if (list.length && B && B[0] > 0 && JSON.stringify(list.filter((r) => r[0] === B[0]).map((r) => r.slice(1))) !== JSON.stringify(B[1])) bad.push(`${tag}: the rows at the top value are not best's holders`);
+      if (side !== "player") continue;
+      const cut = list.length >= TOP_N ? list[list.length - 1][0] : 1;
+      if (list.some((r) => r[0] <= 0 || !HF.players[r[1]] || r[0] > HF.players[r[1]].s[k][0] || r[2] !== HF.players[r[1]].n)) bad.push(`${tag}: a row that is a zero, an unknown player or above his season high`);
+      // every player whose season high reaches the list's last value is on it, as many times as he has reached his high
+      for (const [id, p] of Object.entries(HF.players)) { const s = p.s?.[k]; if (s && s[0] >= cut && list.filter((r) => r[1] === id && r[0] === s[0]).length !== s[1]) bad.push(`${tag}: ${p.n}'s season high of ${s[0]} (${s[1]} time${s[1] === 1 ? "" : "s"}) is not on the list that often`); }
+    }
+    // the outside check, kept: the rows ESPN's game logs agreed with on 12/8/26 (tools/check-top-espn.mjs --pin), for the games
+    // old enough that neither ESPN nor the build touches them again. A list's last value only rises, so a pinned game can leave a list; it can't change.
+    const fx = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "top-lists-2026-12-07.json"), "utf8"));
+    let pinned = 0;
+    if (HF.through >= fx.through && HF.through <= "2027-07-31") for (const [k, f] of Object.entries(fx.stats)) {
+      const list = HF.top.player[k] || [], cut = Math.max(f.cut, list.length ? list[list.length - 1][0] : 0), key = (r) => `${r[0]}|${r[1]}|${r[2]}`;
+      const ours = list.filter((r) => r[4] < fx.before && r[0] >= cut).map((r) => key([r[0], String(r[1]), r[4]])).sort(), theirs = f.rows.filter((r) => r[0] >= cut).map(key).sort();
+      pinned += theirs.length;
+      if (JSON.stringify(ours) !== JSON.stringify(theirs)) bad.push(`player.${k}: the games before ${fx.before} differ from what ESPN's game logs had on ${fx.checked} (ours not theirs: ${ours.filter((x) => !theirs.includes(x)).join(", ") || "none"}; theirs not ours: ${theirs.filter((x) => !ours.includes(x)).join(", ") || "none"})`);
+    }
+    ok(lists === SEASON_STATS.length + TEAM_STATS.length && !bad.length,
+      `highs.json (0.283.0): the published top lists (${lists} lists, ${nrows} rows, through ${HF.through}) run high to low with only ties after the tenth, start with best's holders, hold every player whose season high reaches a list, and keep the ${pinned} games ESPN's game logs agreed with on ${fx.checked}`,
+      JSON.stringify(bad.slice(0, 6)));
+  }
+
+  // docs/NBA-LIVE.md and docs/DATA.md name the file, its fields and the rows' order as the code writes them
+  const nl = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8"), dm = fs.readFileSync(path.join(root, "docs", "DATA.md"), "utf8");
+  const sec = (nl.split(/\n## 3\. /)[1] || "").split(/\n## 4\. /)[0];
+  const tri = /^[A-Z]{3}$/, day = /^\d{4}-\d\d-\d\d$/;
+  const order = pts.length === 14 && tp.length === 6 && pts.every((r) => typeof r[0] === "number" && H.players[r[1]] && r[2] === H.players[r[1]].n && tri.test(r[3]) && day.test(r[4]) && tri.test(r[5])) && tp.every((r) => typeof r[0] === "number" && tri.test(r[1]) && day.test(r[2]) && tri.test(r[3]));
+  const unnamed = ["generatedAt", "today", ...Object.keys(buildHighs({ rows, careerFile: { columns: [], players: {} }, names, today: "2026-12-05" }))].filter((k) => !new RegExp("`" + k + "[`\\[.]").test(sec));
+  ok(/^The highs file NBA Live reads itself \(`data\/highs\.json`\)/.test(sec) && dm.includes("| `data/highs.json` |") && order && !unnamed.length
+    && sec.includes("| `top.player[stat]` | (0.283.0) `[[value, player id, name, team, date, opponent], …]` |") && sec.includes("| `top.team[stat]` | (0.283.0) `[[value, team, date, opponent], …]` |")
+    && sec.includes("Stat keys: " + SEASON_STATS.map((k) => "`" + k + "`").join(", ") + " for players") && JSON.stringify([...TEAM_STATS].sort()) === JSON.stringify([...SEASON_STATS.filter((k) => k !== "min"), "margin"].sort()) && /the same without `min`, plus `margin`/.test(sec)
+    && /Ten rows, plus every game tied with the tenth \(`TOP_N`/.test(sec) && /Among equal values the latest game is first/.test(sec) && /A player's row is never a zero/.test(sec)
+    && /A row does not say home or road/.test(sec) && /`best` is\s+unchanged/.test(sec) && /NBA Cup\s+Championship left out/.test(sec) && /\n## 4\. What is not here/.test(nl),
+    `NBA-LIVE.md (0.283.0) has the highs file NBA Live reads itself: every top-level field${unnamed.length ? " (not named: " + unnamed.join(", ") + ")" : ""}, the stat keys as the code lists them, and top's rows in the order the code writes them, with the rules NBA Live asked for; DATA.md names the file`);
+}
+{
   // 0.254.0: the NBA's team marks this season both ways, and the runs tonight can end (src/records/teamlive.js)
   const { buildTeamLive } = await import("../src/records/teamlive.js");
   const box = (fgm, fga, fg3m, fg3a, tov) => [fgm, fga, fg3m, fg3a, 15, 20, 10, 30, 25, 8, 5, tov, 20];

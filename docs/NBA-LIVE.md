@@ -1,7 +1,8 @@
 # For NBA Live: what the Command Center gives it, and what it needs back
 
 NBA Live is the user's own live tracker. It stays on his PC and is never published. Two parts of this site run inside it:
-the **bridge**, which adds the Command Center's cards to NBA Live's alerts, and **Game Flow**, shown in a frame. This page is
+the **bridge**, which adds the Command Center's cards to NBA Live's alerts, and **Game Flow**, shown in a frame. NBA Live
+also reads one of the site's files itself: **`data/highs.json`** (section 3). This page is
 the reference for whoever works on NBA Live. It is checked against the code on every test run (`tests/run.js`), so what it
 lists is what the code does.
 
@@ -264,7 +265,54 @@ year), so a game from an earlier season opens.
 
 These names and fields are fixed. A change to one is made on the user's word and written here in the same release.
 
-## 3. What is not here
+## 3. The highs file NBA Live reads itself (`data/highs.json`)
+
+https://campgambino.github.io/nba-command-center/data/highs.json , rebuilt by every build. NBA Live downloads it on its own
+(the bridge does not read it) and takes its season highs, career highs and the NBA's season bests from it (the user's choice
+of 12/5/26). The cards made from it are NBA Live's. Until 0.283.0 the file was on neither this page nor [DATA.md](DATA.md).
+
+| Field | What it holds |
+|---|---|
+| `v` | `1` |
+| `generatedAt`, `today`, `through` | When it was built; the day it was built for; the last game day in it. Every game in the file was played before `today` |
+| `stats`, `careerStats`, `teamStats` | The stat keys of the season, career and team blocks |
+| `players[<ESPN player id>]` | `n` name, `t` team, `gp` and `gpE` games (the NBA's count, ESPN's count), `last`, `rk` (1 = rookie), `cgp`; `s[stat]` and `c[stat]` = `[high, times reached, latest date, opponent]` for the season and the career; `vs[opponent][stat]` = `[high, times, latest date]` for players on tonight's teams; `lo.pts`, `lo.reb` = `[low, latest date, opponent]` |
+| `best.player[stat]`, `best.rookie[stat]` | `[value, [[player id, name, team, date, opponent], …]]`: the NBA's best single game this season and everyone who has it |
+| `best.team[stat]` | `[value, [[team, date, opponent], …]]` |
+| `top.player[stat]` | (0.283.0) `[[value, player id, name, team, date, opponent], …]` |
+| `top.team[stat]` | (0.283.0) `[[value, team, date, opponent], …]` |
+| `allowed` | Career highs in points each team has given up, made for the site's ranked list |
+
+Stat keys: `pts`, `reb`, `ast`, `stl`, `blk`, `fg3m`, `fgm`, `fga`, `fg3a`, `ftm`, `fta`, `tov`, `oreb`, `dreb`, `min` for players
+(`stats`); a team has the same without `min`, plus `margin` (`teamStats`). Team codes are the NBA's (GSW, NYK, NOP, SAS, UTA,
+WAS). A date is the game's day in Eastern time.
+
+**`top`: the season's best single games, in order** (0.283.0; NBA Live's ask, the user's go 12/8/26). Before it the file
+carried only `best`, the one top value, and NBA Live filled the lines under it from the box scores its page had watched, so a
+night's 33 points could read as the season's 3rd-best game.
+
+- The same stat keys and the same games as `best`: this season's regular-season games played before `today`, the NBA Cup
+  Championship left out.
+- High to low. Ten rows, plus every game tied with the tenth (`TOP_N` in `src/records/highs.js`). On 12/7/26 the lists ran
+  from 10 rows to 31 (steals, where 23 games are tied at 5).
+- A row is one game, so a player or a team can be on a list more than once.
+- Among equal values the latest game is first. The rows at the top value are `best`'s holders, in `best`'s order. `best` is
+  unchanged.
+- A player's row is never a zero. Minutes are rounded to the whole minute, as in `best`.
+- **A row does not say home or road** (neither does `best`): the opponent is a team code and nothing more. "vs" or "@" can't
+  be written from it.
+- None of tonight's games are in the file, so the box scores NBA Live watches tonight still have to be added to a list.
+- **The file moves to the next day at the first build after midnight Eastern** (12/8/26: built 12:07 AM, `today` 2026-12-08,
+  `through` 2026-12-07). From then it holds the night's games that had finished by that build, while a late game can still be
+  in progress.
+- Checked 12/8/26 against ESPN's game logs for every player on a list (`tools/check-top-espn.mjs`; 13 of the 15 stats, ESPN's
+  log has no offensive or defensive rebounds): 208 rows, 92 players, none different, no game missing. The team lists were not
+  checked against a second source; they come from the same box scores as `best.team`.
+
+These names and row orders are fixed like the rest of this page: a change is made on the user's word and written here in the
+same release.
+
+## 4. What is not here
 
 - NBA Live's own cards, records and lists are NBA Live's. The Command Center does not change them, except the two fields the
   bridge adds to the quarter card and the "only player" lines it corrects from `data/combobook.json`.

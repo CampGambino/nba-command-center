@@ -2,7 +2,7 @@
 
 The build writes `docs/data/*.json` and GitHub Pages serves it. The website's own pages live in this repo and change with the data, and their checks are in `tests/run.js`. Two readers live **outside** the repo's release cycle, and they break silently if a field they read is renamed or removed:
 
-- **NBA Live**, through the bridge (`docs/bridge/cc-bridge.js`), loaded from the site.
+- **NBA Live**, through the bridge (`docs/bridge/cc-bridge.js`), loaded from the site, and on its own for one file (`data/highs.json`).
 - **The Cloudflare Worker** (`cloudflare/`), which reads three files from `raw.githubusercontent.com`.
 
 What they read is listed below and checked against the real published files on every test run (`tests/contracts.js`, the `CONTRACT` list). **Adding a field is always safe. Renaming or removing one listed here means changing the reader in the same version and updating `CONTRACT`. Bridge changes only on the user's go.**
@@ -32,6 +32,14 @@ Everything NBA Live takes from this site, the bridge's needs and the Game Flow e
 | `ref/team-flow-history.json` | `v === 1` and `keys` | (v63) leads lost and comebacks by season: `since`, `through`, `keys`, and a table per key |
 | `bridge/version.json` | `version` is a number | tells NBA Live a newer bridge exists |
 
+## NBA Live (on its own)
+
+One file NBA Live downloads itself, not through the bridge (0.253.0; first written down here in 0.283.0). Its fields and the rules for `top` are in [NBA-LIVE.md](NBA-LIVE.md), section 3.
+
+| File | NBA Live takes it when | Fields |
+|---|---|---|
+| `data/highs.json` | its own check (NBA Live's file is not read from here) | `today`, `through`, `players[id]` (`n`, `t`, `gp`, `gpE`, `last`, `rk`, `cgp`, `s`, `c`, `vs`, `lo`), `best.player`, `best.rookie`, `best.team`, and from 0.283.0 `top.player`, `top.team` |
+
 ## The Worker
 
 | File | Read by | Fields it reads |
@@ -42,7 +50,7 @@ Everything NBA Live takes from this site, the bridge's needs and the Game Flow e
 
 ## The rest
 
-Every other file in `docs/data/` is read only by the site's own pages and by later build steps. `tests/run.js` checks those: every file parses, has no merge-conflict marks, and contains no copied notes text. Change them freely, along with the page that reads them.
+Every other file in `docs/data/` is read only by the site's own pages and by later build steps (until 0.283.0 this paragraph covered `data/highs.json` too, which NBA Live had read since 12/5/26). `tests/run.js` checks those: every file parses, has no merge-conflict marks, and contains no copied notes text. Change them freely, along with the page that reads them.
 
 Since 0.227.0 `data/tonight.json` also has `covered`: the notes lines another of tonight's lines already says (the home page's notes section skips them; nothing else reads it).
 

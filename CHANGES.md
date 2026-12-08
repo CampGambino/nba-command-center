@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.283.0 (2026-12-08): highs.json: the season's ten best single games in each stat, for NBA Live's season lists
+
+- **What:** `data/highs.json` has a new key, `top`, beside `best`: `top.player[stat]` = `[[value, player id, name, team, date, opponent], …]` and `top.team[stat]` = `[[value, team, date, opponent], …]`, over `best`'s stats and `best`'s games, high to low, ten rows plus every game tied with the tenth (`TOP_N` in `src/records/highs.js`). `best` is unchanged. The file grows by 19 KB (to about 552 KB). `docs/NBA-LIVE.md` (new section 3) and `docs/DATA.md` now describe the file: NBA Live has read it on its own since 12/5 and it was on neither page
+- **Why:** the user, 12/8, with seven of NBA Live's season-best cards: "i know season points single game high scorers cant be right, and it makes me question the rest of the lists". NBA Live's session, pasted by him: "It was never a full ranking, so every line under the top is only the best of what the page happened to see… JJ says go… a new key in highs.json next to best… ten rows plus every tie with the tenth. best stays as it is."
+- **Found:** the gap began on this side. The 12/5 handoff told NBA Live that `best` "replaces the Hoops Junkie scan", and that scan was where the lines under the top came from; `best` carries only the top value
+- **Test:** 1,710 checks pass on the data as published, 1,711 once a build has written `top`; 3 new: the lists on invented games (ties with the tenth, a player twice, `best`'s holders first, no zero for a player); the published file's lists against `best` and every player's season high, and against the 201 games ESPN's game logs agreed with (`tests/fixtures/top-lists-2026-12-07.json`); the page against the code. Outside check, `tools/check-top-espn.mjs`: 208 rows on 13 player lists against 92 players' ESPN game logs, none different, no game missing. Each test was seen to fail (the old code, a list with Harden's 51 swapped for a night's 33, the old page)
+- **Unproven:** not seen in NBA Live. The team lists and the two rebound splits have no second source (ESPN's game log has neither). A row does not say home or road, so "vs" or "@" can't be written from it; offered to NBA Live as an added field. The published-file check starts with the first build after this release
+
 ## 0.282.1 (2026-12-08): Game Flow: the game's clock is read from ESPN's status block first
 
 - **What:** the guard of 0.282.0 ends a live game's chart at the game's own clock. That clock is now taken from the summary's `status.displayClock` and `status.period`, with the status line's text as the backup; before, only the text was read. An overtime's clock is read this way too. `src/gameflow/feeds.js` (`espnClock`) and its copy for the page. No message name or field changes

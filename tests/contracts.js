@@ -40,6 +40,9 @@ export const CONTRACT = {
   // v29: career feat boards and streaks entering tonight
   "featlive.json": { top: ["v", "asOf", "through", "boards", "streaks", "teamStreaks"], v: 1 },
   "flowstats.json": { top: ["quarters", "halves", "teamQuarters"] },
+  // 0.283.0: read by NBA Live itself, not through the bridge (docs/NBA-LIVE.md, section 3). `top` is held to `best` and
+  // to ESPN's game logs in tests/run.js, where a file built before 0.283.0 is allowed to lack it.
+  "highs.json": { top: ["v", "today", "through", "stats", "teamStats", "players", "best"], v: 1 },
 };
 
 export async function contractChecks(ok, root) {

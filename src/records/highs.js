@@ -14,12 +14,17 @@
  * buildHighs({ rows, careerFile, names, today, slate }) -> the file:
  *   { v, through, season, stats, careerStats, players: { espnId: { n, t, lo: { pts, reb }, gp, gpE, last, rk, s: { stat: [high, times, date, opp] },
  *     c: { stat: [high, times, date, opp] }, cgp, vs: { opp: { stat: [high, times, date] } } } },
- *     best: { player: { stat: [high, [[id, name, team, date, opp]]] }, rookie: {…}, team: { stat: [high, [[team, date, opp]]] } } }
+ *     best: { player: { stat: [high, [[id, name, team, date, opp]]] }, rookie: {…}, team: { stat: [high, [[team, date, opp]]] } },
+ *     top: { player: { stat: [[value, id, name, team, date, opp], …] }, team: { stat: [[value, team, date, opp], …] } } }
  *   s: this season through `through` (regular season; the NBA Cup final left out, as the NBA and NBA Live leave it out).
  *   c: his career through `through`, this season included; only stats the career file has (turnovers and the
  *      offensive/defensive split are this season's box scores only, so they have no `c`: NBA Live keeps its own there).
  *   vs: career highs against tonight's opponent, for the players on tonight's teams.
  *   Ties: `times` is how many games reached it; the date and opponent are the latest.
+ *   top (0.283.0; NBA Live's ask, the user's go 12/8): the ten best single games this season in each of `best`'s stats, over
+ *      the same games as `best`, high to low, with every game tied with the tenth (TOP_N). A game is a row, so a player
+ *      or team can be on a list more than once. Among equal values the latest game is first, as in `best`, so the rows
+ *      at the top value are `best`'s holders in `best`'s order. A player's row is never a zero.
  * Pure: no I/O.
  */
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14, oreb: 15, dreb: 16 };
@@ -27,6 +32,9 @@ export const SEASON_STATS = ["pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "
 export const CAREER_STATS = ["pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta", "min"];
 const TEAM_BOX = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"];
 export const TEAM_STATS = ["pts", "reb", "ast", "stl", "blk", "fg3m", "fg3a", "fgm", "fga", "ftm", "fta", "tov", "oreb", "dreb", "margin"];
+
+/** How many rows a `top` list has before ties with the last of them are added. NBA Live's number (its note, 12/8). */
+export const TOP_N = 10;
 
 /** [high, times, latest date, opponent] over games [{ d, opp, [k]: v }] */
 function highOf(games, k) {
@@ -133,6 +141,20 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
     rookie: Object.fromEntries(SEASON_STATS.map((k) => [k, bestOf(R, k, pWho)])),
     team: Object.fromEntries(TEAM_STATS.map((k) => [k, bestOf(T, k, tWho)])),
   };
+  // 0.283.0: the ten best single games in each stat, and every game tied with the tenth, for NBA Live's season lists.
+  // Before this NBA Live had only `best` (the top value) and filled the lines under it from the box scores its page had
+  // watched, so a night's 33 points read as the season's 3rd-best game (the user, 12/8: "i know season points single
+  // game high scorers cant be right"). The date is the row's next-to-last field for a player and for a team.
+  const topOf = (entries, k, who, floor) => {
+    const all = [];
+    for (const [key, G] of entries) for (const g of G) { const x = Math.round(Number(g[k]) || 0); if (floor == null || x > floor) all.push([x, ...who(key, g)]); }
+    all.sort((a, b) => b[0] - a[0] || String(b[b.length - 2]).localeCompare(String(a[a.length - 2])));
+    return all.length <= TOP_N ? all : all.filter((r) => r[0] >= all[TOP_N - 1][0]);
+  };
+  const top = {
+    player: Object.fromEntries(SEASON_STATS.map((k) => [k, topOf(P, k, pWho, 0)])),
+    team: Object.fromEntries(TEAM_STATS.map((k) => [k, topOf(T, k, tWho, null)])),
+  };
   // career highs in points allowed, by team: the count, the run of games in a row, how many of the last few, the latest ones
   const allowedTeams = {};
   for (const [tri, G] of Object.entries(team)) {
@@ -148,5 +170,5 @@ export function buildHighs({ rows = [], careerFile = null, names = {}, today = n
     A.next = behind.filter(([, x]) => x.n === behind[0][1].n).map(([t2, x]) => ({ team: t2, n: x.n }));
   }
   const allowed = { stat: "pts", career: ALLOWED.career, min: ALLOWED.pts, of: Object.keys(allowedTeams).length, teams: allowedTeams };
-  return { v: 1, through, stats: SEASON_STATS, careerStats: CAREER_STATS, teamStats: TEAM_STATS, players, best, ...(careerFile ? { allowed } : {}) };
+  return { v: 1, through, stats: SEASON_STATS, careerStats: CAREER_STATS, teamStats: TEAM_STATS, players, best, top, ...(careerFile ? { allowed } : {}) };
 }
