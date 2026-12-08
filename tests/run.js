@@ -9649,6 +9649,22 @@ await bridgeChecks(ok, root);
     "highs (0.284.1): every game at or above a top list's last value is in the list, counted from the games; and the list with the rows dated on or after an earlier night left out is the list as it stood before that night, down to the block's last value (it can be shorter than ten rows)",
     JSON.stringify({ now: who(pts), cut: who(cutTo("2026-10-24")), stood: who(stood("2026-10-24")) }).slice(0, 500));
 
+  // 0.285.3 (NBA Live 2026.12.08.2, its note pasted by the user 12/8 10:49 AM: "What this rests on at your end: every game at
+  // or above a list's last value is in the block, the block's first value equals best, each row's date is the game's slate
+  // date (ET), and through. … Please say so before any of those change."). The first is held above (0.284.1). Here: through
+  // is the date of the latest game in the file, a row's date is its game's and never after through, and every list starts at
+  // best's value; with a day of games added, yesterday's cut of the list is the list as it stood.
+  const allRows = (X) => [...Object.entries(X.top.player).flatMap(([k, l]) => l.map((r) => [k, r[0], r[3], r[4], r[5], "player"])), ...Object.entries(X.top.team).flatMap(([k, l]) => l.map((r) => [k, r[0], r[1], r[2], r[3], "team"]))];
+  const gameOn = new Set(rows.flatMap((x) => [`${x.h}|${x.d}|${x.a}`, `${x.a}|${x.d}|${x.h}`]));
+  const firstIsBest = (X) => ["player", "team"].every((side) => Object.entries(X.top[side]).every(([k, l]) => !l.length || l[0][0] === X.best[side][k][0]));
+  const later = buildHighs({ rows, careerFile: null, names, today: "2026-12-06" });   // the 12/5 game is in; the Cup Championship (12/11) never is
+  ok(H.through === "2026-10-26" && later.through === "2026-12-05" && buildHighs({ rows, careerFile: null, names, today: "2026-10-24" }).through === "2026-10-22"
+    && allRows(H).length > 40 && allRows(H).every((r) => r[3] <= H.through && gameOn.has(`${r[2]}|${r[3]}|${r[4]}`)) && allRows(later).every((r) => r[3] <= later.through && r[3] !== "2026-12-11")
+    && firstIsBest(H) && firstIsBest(later) && later.top.player.pts[0][0] === 98 && later.best.player.pts[0] === 98
+    && JSON.stringify(later.top.player.pts.filter((r) => r[4] < "2026-12-05")) === JSON.stringify(pts.filter((r) => r[0] >= later.top.player.pts.at(-1)[0])),
+    "highs (0.285.3; what NBA Live 2026.12.08.2 rests on): through is the date of the latest game in the file (before today, the Cup Championship left out); no row is dated after it and each row's team played that opponent that day; every list's first value is best's; a list cut to the day before is the list as it stood, down to the newer list's last value",
+    JSON.stringify([H.through, later.through, who(later.top.player.pts)]).slice(0, 400));
+
   // The published file. A file built before 0.283.0 has no `top`: allowed until the morning of 12/8, then it must be there.
   const HF = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "highs.json"), "utf8"));
   if (!HF.top) {
@@ -9675,7 +9691,17 @@ await bridgeChecks(ok, root);
     const tdir = path.join(root, "docs", "data", "teams"), cupFile = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-cup-\d{4}-\d\d\.json$/.test(f)).sort().pop();
     const champ = JSON.parse(fs.readFileSync(path.join(root, "src", "data", cupFile), "utf8")).knockout?.championship;
     const tl = []; let tkeys = null;
-    for (const f of fs.readdirSync(tdir).filter((x) => x.endsWith(".json"))) { const t = JSON.parse(fs.readFileSync(path.join(tdir, f), "utf8")); tkeys = t.keys; for (const g of t.games) if (g.pl && g.d <= HF.through && g.d !== champ) for (const [id, a] of Object.entries(g.pl)) tl.push([id, g.d, a]); }
+    const playedOn = new Set(); let lastDay = "";   // 0.285.3: team|date|opponent of every game in the team files; the latest game day before the file's today
+    for (const f of fs.readdirSync(tdir).filter((x) => x.endsWith(".json"))) { const t = JSON.parse(fs.readFileSync(path.join(tdir, f), "utf8")); tkeys = t.keys;
+      for (const g of t.games) { if (g.d !== champ) { playedOn.add(`${t.team}|${g.d}|${g.opp}`); if (g.d < HF.today && g.d > lastDay) lastDay = g.d; } if (g.pl && g.d <= HF.through && g.d !== champ) for (const [id, a] of Object.entries(g.pl)) tl.push([id, g.d, a]); } }
+    // 0.285.3 (NBA Live 2026.12.08.2 cuts a list to an earlier night by each row's date and by `through`): through is the last
+    // game day in the file and before today; no row, player's or team's, is dated after it; each row's team played that opponent that day
+    if (HF.through !== lastDay || !(HF.through < HF.today)) bad.push(`through is ${HF.through}: the team files' last game day before today (${HF.today}) is ${lastDay}`);
+    for (const side of ["player", "team"]) for (const [k, list] of Object.entries(HF.top[side])) {
+      const at = side === "player" ? [3, 4, 5] : [1, 2, 3], off = list.filter((r) => r[at[1]] > HF.through || !playedOn.has(`${r[at[0]]}|${r[at[1]]}|${r[at[2]]}`));
+      if (off.length) bad.push(`${side}.${k}: ${off.length} row(s) dated after through or on a day that team did not play that opponent (${off.slice(0, 2).map((r) => at.map((i) => r[i]).join(" ")).join("; ")})`);
+      if (list.length && list[0][0] !== HF.best[side][k]?.[0]) bad.push(`${side}.${k}: the first value is ${list[0][0]} and best's is ${HF.best[side][k]?.[0]}`);
+    }
     let teamRows = 0;
     for (const [k, list] of Object.entries(HF.top.player)) {
       const i = tkeys.indexOf(k), cut = list.length ? list[list.length - 1][0] : Infinity;
@@ -9694,7 +9720,7 @@ await bridgeChecks(ok, root);
       if (JSON.stringify(ours) !== JSON.stringify(theirs)) bad.push(`player.${k}: the games before ${fx.before} differ from what ESPN's game logs had on ${fx.checked} (ours not theirs: ${ours.filter((x) => !theirs.includes(x)).join(", ") || "none"}; theirs not ours: ${theirs.filter((x) => !ours.includes(x)).join(", ") || "none"})`);
     }
     ok(lists === SEASON_STATS.length + TEAM_STATS.length && !bad.length,
-      `highs.json (0.283.0): the published top lists (${lists} lists, ${nrows} rows, through ${HF.through}) run high to low with only ties after the tenth, start with best's holders, hold every player whose season high reaches a list, hold every game at or above a list's last value and nothing else by the per-game team files (${teamRows} rows of ${tl.length} player lines), and keep the ${pinned} games ESPN's game logs agreed with on ${fx.checked}`,
+      `highs.json (0.283.0): the published top lists (${lists} lists, ${nrows} rows, through ${HF.through}) run high to low with only ties after the tenth, start with best's holders, hold every player whose season high reaches a list, hold every game at or above a list's last value and nothing else by the per-game team files (${teamRows} rows of ${tl.length} player lines), and keep the ${pinned} games ESPN's game logs agreed with on ${fx.checked}; 0.285.3: through (${HF.through}) is the last game day before today, no row is dated after it, every row is a game its team played that day against that opponent, and every list's first value is best's`,
       JSON.stringify(bad.slice(0, 6)));
   }
 
@@ -9710,6 +9736,16 @@ await bridgeChecks(ok, root);
     && /Ten rows, plus every game tied with the tenth \(`TOP_N`/.test(sec) && /Among equal values the latest game is first/.test(sec) && /A player's row is never a zero/.test(sec)
     && /A row does not say home or road/.test(sec) && /`best` is\s+unchanged/.test(sec) && /NBA Cup\s+Championship left out/.test(sec) && /\n## 4\. What is not here/.test(nl),
     `NBA-LIVE.md (0.283.0) has the highs file NBA Live reads itself: every top-level field${unnamed.length ? " (not named: " + unnamed.join(", ") + ")" : ""}, the stat keys as the code lists them, and top's rows in the order the code writes them, with the rules NBA Live asked for; DATA.md names the file`);
+  // 0.285.3: how NBA Live 2026.12.08.2 reads the file (its note, pasted by the user 12/8 10:49 AM), and the four things it
+  // says that rests on, each with where it is held. The tool's scoreboard check is the outside source for a row's date.
+  const tool = fs.readFileSync(path.join(root, "tools", "check-top-espn.mjs"), "utf8"), pj = fs.readFileSync(path.join(root, "src", "espn", "parse.js"), "utf8");
+  ok(/2026\.12\.08\.2/.test(sec) && /It reads every row of a list/.test(sec) && !/reads up to 40 rows/.test(sec) && /\*\*A past night\.\*\*/.test(sec) && /leaves out the rows dated that night or later/.test(sec)
+    && /it takes no list from the file/.test(sec) && /fires no season-best card/.test(sec) && /\*\*What that rests on here\.\*\*/.test(sec)
+    && /1\. Every game at or above a list's last value is in the list/.test(sec) && /2\. A list's first value is `best`'s/.test(sec) && /3\. A row's date is the game's day on ESPN's scoreboard, in Eastern time/.test(sec) && /4\. `through` is the date of the latest game in the file/.test(sec)
+    && /told to NBA Live's chat, through the user, before it is made/.test(sec) && /`tools\/check-top-espn\.mjs --slates`/.test(sec)
+    && /args\.includes\("--slates"\)/.test(tool) && /scoreboard\?dates=/.test(tool) && /date: etDate\(e\.date \|\| c\.date\)/.test(pj)
+    && /const through = season\.length \? season\[season\.length - 1\]\.d : null;/.test(fs.readFileSync(path.join(root, "src", "records", "highs.js"), "utf8")),
+    "NBA-LIVE.md (0.285.3): section 3 says how NBA Live 2026.12.08.2 reads the highs file (every row; a past night cut by date; no season-best card without the file) and names the four things that rests on, as the code has them: a row's date is the Eastern day of the tip-off, through is the latest game's date, and the scoreboard check is in the tool");
 }
 {
   // 0.254.0: the NBA's team marks this season both ways, and the runs tonight can end (src/records/teamlive.js)

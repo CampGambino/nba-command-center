@@ -3,6 +3,7 @@
  * The season's top lists (highs.json `top.player`) against ESPN's game logs (0.283.0).
  *
  *   NODE_USE_ENV_PROXY=1 node tools/check-top-espn.mjs [highs.json] [--keep <dir>] [--pin <out.json> --before <date>]
+ *   NODE_USE_ENV_PROXY=1 node tools/check-top-espn.mjs [highs.json] --slates [--keep <dir>]
  *
  * For every player on a list of a stat ESPN's game log has (all but offensive and defensive rebounds):
  *   - each of his rows is a game in ESPN's log on that date, against that opponent, with that number;
@@ -15,6 +16,10 @@
  * --pin <file>  writes the rows played before <date> as a fixture the tests hold the published file to. Use a date
  *               old enough that ESPN no longer corrects the games and the build no longer re-reads them
  *               (src/situations/results.js RECHECK_DAYS).
+ * --slates     (0.285.3; NBA Live 2026.12.08.2 cuts a list to an earlier night by each row's date, and asked that a row's
+ *               date stay the game's slate date in Eastern time) reads ESPN's scoreboard for every day a row is dated,
+ *               player and team lists alike, and says which rows are not a game on that day's scoreboard. The day is
+ *               ESPN's own (`scoreboard?dates=`), so nothing here turns a clock time into a date. It reads no game log.
  * Exit code 1 when a row differs or a game is missing.
  */
 import fs from "node:fs";
@@ -39,6 +44,30 @@ if (!H.top?.player) { console.error(`${file} has no top.player`); process.exit(2
 const season = Number(opt("--season")) || Number(SEASON.slice(0, 4)) + 1;   // ESPN names a season by the year it ends
 const ids = [...new Set(LOG_STATS.flatMap((k) => (H.top.player[k] || []).map((r) => String(r[1]))))];
 if (keep) fs.mkdirSync(keep, { recursive: true });
+
+if (args.includes("--slates")) {
+  const rowsOf = [...Object.values(H.top.player).flat().map((r) => [r[3], r[4], r[5]]), ...Object.values(H.top.team || {}).flat().map((r) => [r[1], r[2], r[3]])];
+  const days = [...new Set(rowsOf.map((r) => r[1]))].sort(), off = [];
+  for (const d of days) {
+    const f = keep ? path.join(keep, `scoreboard-${d}.json`) : null;
+    let j = f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
+    for (let i = 0; !j; i++) {
+      try {
+        const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${d.replace(/-/g, "")}`, { signal: AbortSignal.timeout(30000) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        j = await r.json();
+        if (f) fs.writeFileSync(f, JSON.stringify(j));
+        await new Promise((s) => setTimeout(s, 120));
+      } catch (e) { if (i >= 2) { console.error(`${d}: ${e.message}`); process.exit(2); } await new Promise((s) => setTimeout(s, 1500)); }
+    }
+    const games = new Set((j.events || []).map((e) => (e.competitions?.[0]?.competitors || []).map((c) => ESPN_TRI[c.team?.abbreviation] || c.team?.abbreviation).sort().join("-")));
+    for (const [t, , o] of rowsOf.filter((r) => r[1] === d)) if (!games.has([t, o].sort().join("-"))) off.push(`${t} and ${o} on ${d}`);
+  }
+  const late = rowsOf.filter((r) => r[1] > H.through).length;
+  console.log(`${rowsOf.length} rows (${Object.keys(H.top.player).length} player lists, ${Object.keys(H.top.team || {}).length} team lists) dated on ${days.length} days, through ${H.through}: ${off.length} not a game on ESPN's scoreboard for their date, ${late} dated after through`);
+  for (const x of [...new Set(off)]) console.log(`  ${x}`);
+  process.exit(off.length || late ? 1 : 0);
+}
 
 async function logOf(id) {
   const f = keep ? path.join(keep, `gamelog-${id}-${season}.json`) : null;

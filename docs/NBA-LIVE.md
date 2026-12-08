@@ -306,9 +306,29 @@ night's 33 points could read as the season's 3rd-best game.
   game before it at or above the list's last value. A list cut that way can be shorter than ten rows, and it says nothing
   about games under that value. Checked 12/8/26 on the published file against the site's per-game team files
   (`data/teams/<team>.json`, 8,950 player lines): all 15 player lists, 230 rows, the same; a test repeats it on every run.
-- **How NBA Live reads it** (its session, 12/8, 2026.12.08.1): it takes the block as it is and ignores it if the rows are not
-  high to low, a date is after `through`, or a list's first value is not `best`'s. It reads up to 40 rows of a list. Nothing
-  here caps a list's length (the ties with the tenth are all listed), so a list can pass 40 rows.
+- **How NBA Live reads it** (its session's notes, pasted by the user 12/8/26; NBA Live 2026.12.08.2). It takes the block as
+  it is and ignores it if the rows are not high to low, a date is after `through`, or a list's first value is not `best`'s
+  (2026.12.08.1). It reads every row of a list; until 2026.12.08.2 it stopped at 40. Nothing here caps a list's length (the
+  ties with the tenth are all listed). With no `highs.json` and no Hoops Junkie scan it fires no season-best card.
+- **A past night.** When `through` is on or after the night on screen, NBA Live uses `top` and
+  leaves out the rows dated that night or later. It checks a list's first value against `best` on the whole block before
+  cutting. That night's own games come from the box scores, and it lists nothing below the block's last value. If no row is
+  left after the cut, it takes no list from the file. Team lists are cut the same way; no card shows them.
+- **What that rests on here.** NBA Live's own list (12/8/26). A change to any of the four is
+  told to NBA Live's chat, through the user, before it is made.
+  1. Every game at or above a list's last value is in the list (above).
+  2. A list's first value is `best`'s: the rows at the top value are `best`'s holders.
+  3. A row's date is the game's day on ESPN's scoreboard, in Eastern time. It is the Eastern day of the tip-off (`etDate` in
+     `src/espn/parse.js`), for player and team rows alike. Checked 12/8/26 with `tools/check-top-espn.mjs --slates`, which
+     reads ESPN's scoreboard for each day a row is dated: 435 rows on 46 days, every one a game on that day's scoreboard.
+     NBA Live's session checked the player rows it uses the same morning (157, all there).
+  4. `through` is the date of the latest game in the file. No row is dated after it. Every regular-season game that is
+     final and dated before `today` is in the file (each build checks every team's record against ESPN's, `recordCheck` in
+     `src/situations/results.js`, and says a game it lacks); of the games dated on `through`, the file has those that had
+     finished when it was built (the midnight roll, below).
+
+  The tests hold all four on the published file on every run: the dates and `through` against the site's per-game team
+  files, the first values against `best`, and the games before 12/4/26 against what ESPN's game logs had.
 - None of tonight's games are in the file, so the box scores NBA Live watches tonight still have to be added to a list.
 - **The file moves to the next day at the first build after midnight Eastern** (12/8/26: built 12:07 AM, `today` 2026-12-08,
   `through` 2026-12-07). From then it holds the night's games that had finished by that build, while a late game can still be
