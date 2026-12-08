@@ -2,8 +2,8 @@
 """
 The Elias record book in the NBA's annual guide (2026-27 NBA Guide, pp. 198-268) -> JSON.
 
-  pdftotext -f 198 -l 216 guide.pdf rs.txt; pdftotext -f 217 -l 268 guide.pdf rest.txt   (reading order, no -layout)
-  python3 tools/parse-record-book.py rs.txt rest.txt > src/data/nba-record-book-2026-27.json
+  python3 tools/record-book-lines.py guide.pdf > lines.txt        (the pages' lines in the page's own order, by word position)
+  python3 tools/parse-record-book.py lines.txt > src/data/nba-record-book-2026-27.json
 
 Output: [{ book, section, title, scope, entries: [{ value, holder }] }]
   book     Regular season | NBA Cup | All-Star | Play-In | Playoffs | Finals
@@ -13,20 +13,19 @@ Output: [{ book, section, title, scope, entries: [{ value, holder }] }]
   entries  "60—De'Aaron Fox, Sacramento vs. Minnesota, Nov. 15, 2024 (OT)" -> value "60", holder the rest;
            a line without a value shares the value above (a tie).
 
-Known weakness (found 0.277.0): pdftotext's reading order is not the page's. On p. 227 it put the top of the right-hand column
-(the last four lines of "Most free throw attempts, one quarter", Play-In) under "Most three-point field goals made, one
-quarter", and dropped "6—By many" from "Most turnovers, game". Both were found by counting the Play-In records from the games
-(tools/postseason/build-playin.mjs) and mended in the JSON from the page read by word position; tests/run.js pins them. A run of
-this tool on the reading-order text brings them back. The other five books have had no such count: until the book is read
-column by column (guide-text/record-book-by-position-*.txt on the PC is a first cut), a record that runs over a column
-break may sit under the wrong title.
+Until 0.278.0 the lines came from pdftotext's reading-order text, which does not always follow the page's columns: a record
+that ran over a column break could lose its last lines to another record. tools/record-book-lines.py reads the columns by
+position instead. Not read at all, then or now: the "by series type" pages of the Playoffs and Finals books (pp. 234-242,
+253-260), whose headings are capitals and so open no record here.
 """
 import json, re, sys
 
 BOOKS = [("REGULAR SEASON", "Regular season"), ("EMIRATES NBA CUP", "NBA Cup"), ("ALL-STAR GAME", "All-Star"), ("PLAY-IN TOURNAMENT", "Play-In"),
          ("PLAYOFFS", "Playoffs"), ("NBA FINALS", "Finals")]
 PAGE_JUNK = re.compile(r"^(Records: .*|– \d+ –|\d+|Compiled by Elias.*)$")
-VALUE = re.compile(r"^([\d,]+(?:\.\d+)?|\.\d+|\d+-\d+|[\d,]+ \(.+?\))\s*[—–-]\s*(.+)$")
+# A value is a number and then a long dash. A hyphen is not that dash: the rest of a wrapped line can open with a season
+# ("1995-96—1997-98"), which was read as the value 1995 until 0.278.0. No value in the book is written N-N.
+VALUE = re.compile(r"^([\d,]+(?:\.\d+)?|\.\d+|[\d,]+ \(.+?\))\s*[—–]\s*(.+)$")
 
 def scope_of(t):
     t = re.sub(r"\s*\(.*?\)", "", t.lower())
@@ -44,13 +43,15 @@ for path in sys.argv[1:]:
         if b: book, section, cur = b, None, None; continue
         if line in ("PLAYER RECORDS", "PLAYER AND TEAM RECORDS"): side = "player"; continue
         if line == "TEAM RECORDS": side = "team"; continue
-        if re.fullmatch(r"[A-Z][A-Z0-9 ,'’\-\.()/&]+", line) and len(line) > 3:
+        # an all-capitals heading; it may open with a number ("100-POINT GAMES"), which was read as the value 100 until 0.278.0
+        if (re.fullmatch(r"[A-Z][A-Z0-9 ,'’\-\.()/&]+", line) or (re.fullmatch(r"[0-9][A-Z0-9 ,'’\-\.()/&]+", line) and re.search(r"[A-Z]{4}", line))) and len(line) > 3:
             section, cur = line.title(), None; continue
         if re.match(r"^(Most|Fewest|Highest|Lowest|Largest|Smallest|Longest|Best|Worst|Oldest|Youngest|Earliest|Latest)\b", line) and not VALUE.match(line):
             cur = {"book": book, "side": side, "section": section, "title": line.rstrip(":"), "scope": scope_of(line), "entries": []}
             out.append(cur); continue
         if cur is None: continue
-        if re.match(r"^(Championship Game|Finals|Playoffs)\s*:?$", line):
+        # a sub-label under a record opens a record of its own ("Regulation Game:" was glued to the entry above it until 0.278.0)
+        if re.match(r"^(Championship Game|Regulation Game|Finals|Playoffs)\s*:?$", line):
             cur = {**cur, "title": f"{cur['title']} ({line.rstrip(':')})", "entries": []}; out.append(cur); continue
         m = VALUE.match(line)
         if m: cur["entries"].append({"value": m.group(1), "holder": m.group(2)})
@@ -62,6 +63,17 @@ for path in sys.argv[1:]:
             else: last["holder"] += " " + line
         # notes before the first entry are ignored
 out = [r for r in out if r["entries"]]
+# Entries the Guide's list lacks, added on the user's word. Each says in its own words where it comes from, and goes in
+# after the last entry with the same value (or ahead of the first smaller one).
+ADDED = [
+    ("NBA Cup", "player", "Most assists, game", "18", "Giannis Antetokounmpo, Milwaukee vs. Charlotte, Nov. 14, 2025 (not in the NBA Guide's list; Basketball-Reference's box score, the user's screenshot of 12/6/26)"),
+]
+for book_, side_, title_, value_, holder_ in ADDED:
+    rec = [r for r in out if (r["book"], r["side"], r["title"]) == (book_, side_, title_)]
+    if len(rec) != 1: sys.exit(f"ADDED: {len(rec)} records match {book_} / {title_}")
+    es = rec[0]["entries"]
+    at = max((i + 1 for i, e in enumerate(es) if float(e["value"].replace(",", "")) >= float(value_)), default=0)
+    es.insert(at, {"value": value_, "holder": holder_})
 # 0.257.0 (the user, 12/5: "the record book for all-star doesnt categorize the stat to the dropdown filter"): the All-Star
 # pages put the scope and side in the section heading ("One Team, One Half"), not in the record's title.
 AS_SCOPE = {"Career": "career", "Single Game": "game", "Full Game": "game", "One Half": "half", "One Quarter": "quarter", "Overtime": "overtime"}
