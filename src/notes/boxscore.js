@@ -486,3 +486,82 @@ export function whenRun(box, id, text) {
   const day = (d) => `${MON_ABBR[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}`;
   return { d: r.span[r.span.length - 1], say: r.span.length === 2 ? `${day(r.span[0])} and ${day(r.span[1])}` : `${day(r.span[0])} to ${day(r.span[r.span.length - 1])}` };
 }
+
+/**
+ * 0.288.1: the date of a notes line that has none of its own, from the sentence before it in the notes and from the
+ * team's box scores, each checked against the other.
+ *
+ * The user, 12/8/26 (ruling 4 had left two Golden State lines on the list, "The 17-point win over the Lakers marks the
+ * largest margin of victory after trailing by 25-or-more points since 1997-98 …" and "… the Warriors have had four
+ * consecutive comeback wins after trailing by 10-or-more points …", because neither says when): "we have plenty of box
+ * score information from this season to locate the correct game, but also it's definitely listed in the games notes near
+ * the note itself. you need to be diligent in parsing the correct information". In the notes each is the second or third
+ * sentence of a paragraph whose first sentence has the date ("On October 30 vs. the Lakers … the Warriors overcame a
+ * 25-point deficit to win, 112-95."; "In four consecutive games (Oct. 30 - Nov. 5) the Warriors won after trailing by
+ * 10-or-more points."). The reader drops those first sentences (they name no record), so the date went with them.
+ *
+ * gameClaim(text, team): what a sentence says about one of the team's games: the opponent (one other team named), the
+ *   margin ("17-point win", "a 9-point loss") and the score ("112-95", both numbers 60 to 199). An opponent alone does
+ *   not name a game ("21 of the last 40 meetings with the Pacers"; "tied with the Lakers for third"): a margin or a score
+ *   has to be there.
+ * datedFromNotes({ box, text, near, playerId }): `near` is the latest date of this season in a sentence just before this
+ *   one (src/notes/narrative.js readHistory). When the line names a game, the team's games that fit it are found:
+ *   the paragraph's date is used if it is one of them; with no paragraph date (or one that fits none), a single game that
+ *   fits is used if the line says nothing of another season; otherwise no date. When the line names no game, the
+ *   paragraph's date is used if the team played that day (and, for a line about a player, he played). `before`: the notes'
+ *   own day; a game on it or after is not one they could mean.
+ *   -> { d, how: "paragraph and box score" | "box score" | "paragraph" } or null.
+ */
+const CLAIM_OTHER_SEASON = /\b(?:19|20)\d\d(?:-\d\d)?\b|\blast (?:season|year)\b|\bin (?:the )?(?:playoffs|postseason|Finals)\b/i;
+export function gameClaim(text, team = null) {
+  const t = String(text || "");
+  const others = new Set();
+  for (const [tri, info] of Object.entries(TEAMS)) {
+    if (tri === team) continue;
+    const words = [info.nick, ...(info.alt || [])].filter(Boolean);
+    if (words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(t))) others.add(tri);
+  }
+  const mg = /\b(\d{1,2})-point (win|victory|triumph|loss|defeat)\b/i.exec(t);
+  const sc = [...t.matchAll(/(?<![\d-])(\d{2,3})-(\d{2,3})(?![\d-])/g)].map((m) => [+m[1], +m[2]]).filter(([a, b]) => a >= 60 && a < 200 && b >= 60 && b < 200);
+  return { opp: others.size === 1 ? [...others][0] : null, margin: mg ? +mg[1] : null, won: mg ? /win|victory|triumph/i.test(mg[2]) : null, score: sc.length === 1 ? [Math.max(...sc[0]), Math.min(...sc[0])] : null };
+}
+const FIRST_N_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20 };
+const FIRST_N = /\bin (?:each of )?(?:his|their|her|the) first (\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty) (?:career |NBA |pro |professional )*(?:games|contests|appearances)( (?:this season|of the season|of (?:the|this) campaign))?\b/i;
+
+export function datedFromNotes({ box, text, near = null, playerId = null, before = null } = {}) {
+  const games = (box?.games || []).filter((g) => g.pf != null && g.pa != null && (!before || g.d < before));   // only games the notes could know of
+  // A rookie's feat "in his first four NBA games" was complete in his fourth game: his fourth game this season is his
+  // fourth career game, so the box scores date it ("… the only Warriors rookies to ever have multiple double-doubles in
+  // their first four NBA games": Lendeborg's fourth game, 10/26)
+  // (0.288.1, Aaron Wiggins, Atlanta's notes of 11/9: "Knocked down 3+ three-pointers in each of his first three games
+  // this season" is his third game this season, rookie or not)
+  const fx = playerId ? FIRST_N.exec(text) : null, fn = fx && (fx[2] || /\brookies?\b/i.test(text)) ? fx : null;
+  if (fn) {
+    const n = /^\d+$/.test(fn[1]) ? +fn[1] : FIRST_N_WORDS[fn[1].toLowerCase()], k = (box.keys || []).indexOf("min");
+    const mine = games.filter((g) => playedIn(g, String(playerId), k)).sort((a, b) => a.d.localeCompare(b.d));
+    if (n && mine.length >= n) return { d: mine[n - 1].d, how: near === mine[n - 1].d ? "paragraph and box score" : "box score" };
+    return null;
+  }
+  const c = gameClaim(text, box?.team || null), named = c.margin != null || !!c.score;
+  if (named) {
+    const fits = games.filter((g) => (!c.opp || g.opp === c.opp) && (c.margin == null || (Math.abs(g.pf - g.pa) === c.margin && (g.pf > g.pa) === c.won))
+      && (!c.score || (Math.max(g.pf, g.pa) === c.score[0] && Math.min(g.pf, g.pa) === c.score[1])));
+    if (near && fits.some((g) => g.d === near)) return { d: near, how: "paragraph and box score" };
+    if (fits.length === 1 && !CLAIM_OTHER_SEASON.test(text.replace(/\bsince (?:the )?(?:19|20)\d\d(?:-\d\d)?\b[^.]*/gi, ""))) return { d: fits[0].d, how: "box score" };
+    return null;
+  }
+  if (!near) return null;
+  const g = games.find((x) => x.d === near);
+  if (!g) return null;
+  if (playerId) {
+    // a line about a player: he played that day, and every number the line gives for one game is his that day ("His 13
+    // assists set the single-game assist record for a center …"): otherwise the sentence before was about another game
+    const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i])), row = g.pl?.[String(playerId)];
+    if (!playedIn(g, String(playerId), k.min)) return null;
+    const claims = statClaims(text);
+    if (claims.length && !(row && claims.every((c) => k[c.stat] !== undefined && Math.round(row[k[c.stat]]) === c.n))) return null;
+    return { d: near, how: claims.length ? "paragraph and box score" : "paragraph" };
+  }
+  return { d: near, how: "paragraph" };
+}
+

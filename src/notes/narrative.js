@@ -1,4 +1,6 @@
-import { checkLine, statClaims, thresholdClaims, meetsThresholds, seasonCounts, seasonTotals, countInSeason, recordWhen, recordInSeason } from "./boxscore.js";
+import { checkLine, statClaims, thresholdClaims, meetsThresholds, seasonCounts, seasonTotals, countInSeason, recordWhen, recordInSeason, datedFromNotes } from "./boxscore.js";
+// 0.288.1: how far back a sentence's date reaches a following one with none (one paragraph: the dated sentence and up to two more)
+const NEAR = { chars: 600, sentences: 3 };
 import { SEASON, SEASON_RE, SEASON_SHORT } from "../season.js";
 import { normStat, num } from "./stats.js";
 import { TEAMS } from "../teams.js";
@@ -734,6 +736,10 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
     let prevRaw = null; // the sentence before, for "That's the fifth-most…" and "They have…"
     let sIdx = 0, prevIdx = -9; // prevRaw is the sentence right before only when prevIdx === sIdx - 1
     let paraWho = null, sinceWho = 0, lastWhen = null;
+    // 0.288.1: the latest date of this season in a sentence of this block, where it was and how many sentences ago, for a
+    // following sentence with no date of its own (src/notes/boxscore.js datedFromNotes); dropped at a heading or a bio, or
+    // when a sentence is dated in another season
+    let lastDay = null, nSent = 0;
     let nextHdr = null;   // a season header read at the end of the sentence before (0.170.0)
     let paraHead = false; // paraWho came from a capitals heading (a player's list of bullets), not from a sentence naming him
     if (carry && carry.page === b.page && carry.bio) { bioWho = paraWho = sectionWho = carry.who; sinceWho = 0; paraHead = true; }
@@ -753,11 +759,11 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // the last word of the bullet above ("…in 35 minutes or less 2026-27 + Averaging 15.8 points… + Has knocked down
       // consecutive triples in eight straight games…"). It was cut off and forgotten, and the bullets under it were judged
       // by the date of last season's bullet above them. It is the header of what follows.
-      if (nextHdr) { seasonHdr = nextHdr; lastWhen = null; nextHdr = null; }
+      if (nextHdr) { seasonHdr = nextHdr; lastWhen = null; lastDay = null; nextHdr = null; }
       { const m = /(?:(?<=\))|(?<!\b(?:in|of|since|during|for|from|to|through|and|the|his|their|its|a|by|entering|into|after|before|until|than|vs\.?|season|seasons|campaign|year))(?<=\p{Ll})) ((?:19|20)\d\d-\d\d)\.?$/u.exec(s); if (m) nextHdr = m[1]; }
       { const at = b.text.indexOf(s.slice(0, 25).replace(/\u2060/g, " "), cursor); if (at >= 0) cursor = at; }
       if (oldMeet.some((m) => cursor >= m.at && cursor < m.end)) { drop("last-meeting-old", s); continue; }
-      while (bios.length && bios[0].at <= cursor + 5) { bioWho = paraWho = sectionWho = bios.shift().p; sinceWho = 0; lastWhen = null; seasonHdr = null; }
+      while (bios.length && bios[0].at <= cursor + 5) { bioWho = paraWho = sectionWho = bios.shift().p; sinceWho = 0; lastWhen = null; lastDay = null; seasonHdr = null; }
       if (/#\s?\d{1,2}\s+\p{Lu}/u.test(s)) seasonHdr = null; // another player's box starts in this text
       // 0.71: also "2024-25 SEASON:" and "PROFESSIONAL CAREER: 2024-25 SEASON:" (Boston, Dallas), "2026-27 NOTABLES:" (Atlanta).
       // 0.114 (the user, 11/19: Keldon Johnson's "ranks second in NBA in total bench points (1,081)" shown as "2nd in
@@ -850,6 +856,13 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       const ownDates = seasonStart ? datesOf(core.replace(/\b(?:MINS|PTS|REBS?|TREB|ASTS?|STLS?|BLKS?|DREB|OREB|FGM|FGA|3PM|FTM|FTA)\s+\d+\s+(?:times\s+\([^)]*\)?|(?:at|vs\.?|@)\s+[A-Z]{2,4}\s+\d{1,2}\/\d{1,2}\/\d{2,4})/g, " ").replace(/^\d{1,2}\/\d{1,2}\/\d{2,4}\)\s*|\s\d{1,2}\/\d{1,2}\/\d{2,4}\)\s/g, " ")) : [];
       const prevWhen = lastWhen;
       if (ownDates.length) lastWhen = ownDates.some((d) => d >= seasonStart) ? "current" : "old";
+      nSent++;
+      // a date inside "(first was … on Oct. 23 vs. Memphis)" is an earlier one named for comparison, not this sentence's
+      // (Golden State, 12/7: Lendeborg's "Second double-double (first was … on Oct. 23 …)" was on 10/26)
+      const cmpDays = new Set([...core.matchAll(/\((?:the )?(?:first|previous|prior|other|earlier|last one)\b[^)]*\)/gi)].flatMap((m) => datesOf(m[0])));
+      const curDays = ownDates.filter((d) => d >= seasonStart && (!today || d <= today) && !cmpDays.has(d)).sort();
+      const near = !curDays.length && lastDay && cursor - lastDay.at <= NEAR.chars && nSent - lastDay.n <= NEAR.sentences ? lastDay.d : null;
+      if (ownDates.length) lastDay = curDays.length ? { d: curDays[curDays.length - 1], at: cursor, n: nSent } : null;
       // A capitals heading starting the next item mid-sentence: cut there.
       if (!tableLine) s = s.replace(/\s+(?:[\p{Lu}0-9\/’'&.\-]{2,}\s+)*[\p{Lu}0-9\/’'&.\-]{3,}:\s.*$/u, "").trim();
       if (s.length < 40) continue;
@@ -1075,8 +1088,11 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // with no date, which one box score matches, gets that game's date.
       if (chk.game?.d && !datesOf(s).length && !/\(\d{1,2}\/\d{1,2}\b/.test(s) && /^(?:[\p{Lu}][\p{L}.'’-]+\s+){1,3}(?:made|scored|recorded|grabbed|dished|tallied|poured in|finished with|knocked down|hit|posted|notched|went|shot|blocked|handed out|pulled down|sank|converted)\b/u.test(s))
         s = s.replace(/([.!…]?)$/, ` (${+chk.game.d.slice(5, 7)}/${+chk.game.d.slice(8, 10)}${chk.game.opp ? ` vs. ${chk.game.opp}` : ""})$1`);
-      if (joinedFrom && out.length && out[out.length - 1].text === joinedFrom) out.pop();
-      out.push({ page: b.page, text: topic && !new RegExp(`^${esc(topic)}\\b`).test(s) ? `${topic}: ${s}` : s, topic: topic || undefined, kind, player: who?.name || null, playerId: who?.id || null, countCheck: countCheck || undefined, team: !!team, matchup, how: who ? how : matchup && !team ? "series" : "team", resolved: !subj && !!who, boxGame: chk.game || null, when: "season", score: Math.round(score * 100) / 100 });
+      const popped = joinedFrom && out.length && out[out.length - 1].text === joinedFrom ? out.pop() : null;
+      // 0.288.1: a line with no date of its own takes the one the notes give just before it, once the box scores agree
+      // (or the one game the box scores say it names); a joined line keeps what its first part had
+      const dated = !curDays.length ? datedFromNotes({ box, text: s, near: near || popped?.nearDay || null, playerId: who?.id || null, before: today }) || popped?.dated || null : null;
+      out.push({ page: b.page, text: topic && !new RegExp(`^${esc(topic)}\\b`).test(s) ? `${topic}: ${s}` : s, topic: topic || undefined, kind, player: who?.name || null, playerId: who?.id || null, countCheck: countCheck || undefined, team: !!team, matchup, how: who ? how : matchup && !team ? "series" : "team", resolved: !subj && !!who, boxGame: chk.game || null, when: "season", score: Math.round(score * 100) / 100, ...(dated ? { dated } : {}), ...(near || popped?.nearDay ? { nearDay: near || popped?.nearDay } : {}) });
     }
     // A player's box header printed at the end of the block before his notes ("…W115-108 Center #28 Alperen Sengun 6-11/255"):
     // his notes are the next block, after the header's "•" (Houston, 11/13).

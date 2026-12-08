@@ -1483,11 +1483,32 @@ const PRESENT = /\b(?:has|(?<!to )have|is|are|active|current(?:ly)?|now|averag\w
  * A line about a dated happening that is over: { when, age (days), since (the team's games after it), days, why, recap },
  * or null for anything still going, undated, or rare over ten years or more.
  */
+/**
+ * 0.288.1: a team's run of wins is over once the team has lost: "the Warriors have had four consecutive comeback wins after
+ * trailing by 10-or-more points" (Golden State's notes, 12/7; the run was Oct. 30 - Nov. 5, the sentence before it says)
+ * reads as still going in the present perfect, and the box scores show a loss on 11/11. Only for a line the reader dated
+ * (`dated`, the run's last game), so the loss is after the run.
+ */
+function runOver(line, t, box, today) {
+  if (line.player || !line.dated?.d || !RUN_ANY.test(t) || !/\bwins\b|\bwon\b/i.test(t) || /\blos(?:s|ses|ing)\b/i.test(t)) return false;
+  return (box?.games || []).some((g) => g.d > line.dated.d && g.d < today && g.pf != null && g.pf < g.pa);
+}
 export function closedEvent(line, { box = null, today } = {}) {
   if (!today) return null;
   const t = plain(line.text), d = line.facts || describe(line.text, line);
   const games = (box?.games || []).filter((g) => g.d < today).map((g) => g.d).sort();
-  const when = eventDate(line.text, { today, firstGame: games[0] || null });
+  // 0.288.1: a line with no date of its own takes the one the reader found for it (the sentence before it in the notes,
+  // checked against the box scores, or the one game the box scores say it names: src/notes/boxscore.js datedFromNotes).
+  // Only here, for a happening that is over: a standing line ("ranks third", "has 24 rebounds through …") is not aged by it.
+  // When every date in the text is a comparison ("the other time coming from Feb. 26 to Mar. 3, 2023": ownDates drops it), the
+  // found date is the line's.
+  // Only a date the box scores back (the game the line names, his numbers that day, his Nth game) or a run of wins the box
+  // scores show is over: a date from the sentence before alone would age standing lines the wording doesn't catch
+  // ("Since Chris Finch took over …, the Wolves have held their opponents under 40.0% shooting 63 times, the third most":
+  // Minnesota's notes of 11/10, a count as of that day, trimmed on its own day in the first try).
+  const backed = line.dated?.d && (/box score/.test(line.dated.how || "") || runOver(line, t, box, today));
+  const dated = backed && line.dated.d < today ? line.dated.d : null, inText = eventDate(line.text, { today, firstGame: games[0] || null });
+  const when = (dated && inText && !eventDate(ownDates(line.text), { today }) ? null : inText) || dated;
   if (!when) return null;
   const since = games.filter((g) => g > when).length;
   // A stretch against the start of the season ("averaging 108.0 over the past 5 games after averaging 120.7 the first 7") is now.
@@ -1498,7 +1519,7 @@ export function closedEvent(line, { box = null, today } = {}) {
   // 0.158.0: the past-tense verb can come anywhere ("With 29 points … on Nov. 10th, he recorded his seventh consecutive
   // game with 20+ points and 5+ assists, the second longest streak this season": still shown 15 days later), and then
   // only a series line, a race or a live hook keeps it open.
-  const closedRun = since >= 1 && RUN_ANY.test(t) && PAST_ANY.test(t) && !PRESENT.test(t);
+  const closedRun = (since >= 1 && RUN_ANY.test(t) && PAST_ANY.test(t) && !PRESENT.test(t)) || runOver(line, t, box, today);
   // A happening led by a past-tense verb with its game's date ("Recorded his second game with 20+ points and 10+ assists
   // vs. LAL (11/4), becoming the sixth teenager in NBA history…", 21 days old): "game with" doesn't make it a growing count.
   // 0.159.0: the same when the game itself is the subject ("The Nov. 6 game marked Lyles' seventh career game with 3+

@@ -10824,6 +10824,61 @@ await bridgeChecks(ok, root);
     "all-time lists (0.288.0; Derek Fisher's Finals three-pointers, the user's Basketball-Reference screenshot of 12/8): his eight Finals add up to 48 threes in 43 games (each series' percentage agrees with its makes and attempts); the NBA Guide's 43 is kept as printed with the right total beside it, and the All-time lists tab shows 48 and says why, as the Finals tab does",
     JSON.stringify([fz, fin]));
 }
+// ---------- 0.288.1: a notes line with no date of its own is dated from the sentence before it and the box scores, each
+// checked against the other (the user, 12/8, of the two Golden State lines ruling 4 left on the list: "we have plenty of
+// box score information from this season to locate the correct game, but also it's definitely listed in the games notes
+// near the note itself. you need to be diligent in parsing the correct information"). ----------
+{
+  const B = await import("../src/notes/boxscore.js"), F = await import("../src/notes/facts.js");
+  // invented: a team's five games; player 7 played the first four
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (o) => keys.map((k) => o[k] ?? 0);
+  const G = (d, opp, pf, pa, pl = {}) => ({ d, opp, home: true, pf, pa, pl });
+  const box = { team: "GSW", keys, names: { 7: "Rook Ie" }, games: [G("2026-10-21", "LAC", 110, 100, { 7: row({ min: 30, pts: 20, reb: 10 }) }), G("2026-10-23", "MEM", 101, 99, { 7: row({ min: 28, pts: 18, reb: 13 }) }), G("2026-10-24", "PHX", 90, 99, { 7: row({ min: 25, pts: 9 }) }),
+    G("2026-10-26", "DEN", 120, 110, { 7: row({ min: 33, pts: 31, reb: 12, ast: 6 }) }), G("2026-10-30", "LAL", 112, 95), G("2026-11-11", "HOU", 108, 115)] };
+  const D = (text, near, extra = {}) => B.datedFromNotes({ box, text, near, before: "2026-12-07", ...extra });
+  const win = "The 17-point win over the Lakers marks the largest margin of victory after trailing by 25-or-more points since 1997-98 when play-by-play was officially recorded.";
+  ok(JSON.stringify(B.gameClaim(win, "GSW")) === JSON.stringify({ opp: "LAL", margin: 17, won: true, score: null }) && JSON.stringify(B.gameClaim("the Warriors overcame a 25-point deficit to win, 112-95.", "GSW").score) === "[112,95]"
+    && JSON.stringify(D(win, "2026-10-30")) === JSON.stringify({ d: "2026-10-30", how: "paragraph and box score" })
+    && JSON.stringify(D(win, "2026-10-26")) === JSON.stringify({ d: "2026-10-30", how: "box score" }) && JSON.stringify(D(win, null)) === JSON.stringify({ d: "2026-10-30", how: "box score" })
+    && D(win, "2026-10-30", { before: "2026-10-30" }) === null && D("The 17-point win over the Lakers in 2019 marks the largest.", null) === null
+    && D("The Warriors have won 21 of the last 40 meetings with the Lakers.", null) === null && D("The 30-point win over the Lakers marks the largest.", "2026-10-30") === null
+    && JSON.stringify(D("this is just the second time the Warriors have had four consecutive comeback wins after trailing by 10-or-more points.", "2026-10-30")) === JSON.stringify({ d: "2026-10-30", how: "paragraph" })
+    && D("this is just the second time the Warriors have had four consecutive comeback wins.", "2026-10-29") === null
+    && JSON.stringify(D("Lendeborg joins Barry as the only Warriors rookies to ever have multiple double-doubles in their first four NBA games.", "2026-10-23", { playerId: "7" })) === JSON.stringify({ d: "2026-10-26", how: "box score" })
+    && D("Rook Ie has multiple double-doubles in his first four NBA games.", null, { playerId: "7" }) === null
+    && JSON.stringify(D("Knocked down 20+ points in each of his first two games this season.", null, { playerId: "7" })) === JSON.stringify({ d: "2026-10-23", how: "box score" })
+    && JSON.stringify(D("His 13 rebounds tied a career high.", "2026-10-23", { playerId: "7" })) === JSON.stringify({ d: "2026-10-23", how: "paragraph and box score" }) && D("His 13 rebounds tied a career high.", "2026-10-26", { playerId: "7" }) === null
+    && D("He tied his career high for points in a quarter.", "2026-10-30", { playerId: "7" }) === null,
+    "notes dates (0.288.1): a line that names a game (a margin or a score) takes the sentence before's date when the box scores have that game on it, else the one game that fits, never one on or after the notes' day or one in a line about another season; an opponent alone names no game; a line naming no game takes the sentence before's date if the team played that day; a player's numbers must be his on that day; a feat \"in his first four NBA games\" (a rookie) or \"in his first two games this season\" is his fourth or second game",
+    JSON.stringify([D(win, "2026-10-26"), D("Knocked down 20+ points in each of his first two games this season.", null, { playerId: "7" })]));
+
+  // the shelf: a found date ages a line only when the box scores back it, or a run of wins the box scores show is over
+  const T = (text, dated, today = "2026-12-07") => F.trimReason({ text, kind: "record", dated, facts: F.describe(text, {}) }, { box, today });
+  const run = "According to the Elias Sports Bureau, this is just the second time in the play-by-play era (1997-98) the Warriors have had four consecutive comeback wins after trailing by 10-or-more points, the other time coming from Feb. 26 to Mar. 3, 2023.";
+  const finch = "Since Chris Finch took over as Head Coach, the Wolves have held their opponents under 40.0% shooting 63 times, the third most in the NBA during that span.";
+  ok(/^past one-off \(38 days ago, 1 games since; a mark rare over ten years or more keeps its place 14 days\)$/.test(T(win, { d: "2026-10-30", how: "paragraph and box score" }) || "") && T(win, null) === null
+    && /^past one-off \(38 days ago/.test(T(run, { d: "2026-10-30", how: "paragraph" }) || "") && T(run, { d: "2026-10-30", how: "paragraph" }, "2026-11-10") === null
+    && T(finch, { d: "2026-10-26", how: "paragraph" }) === null,
+    "notes shelf (0.288.1): a happening dated from the sentence before and backed by the box scores is aged like any other (the 17-point win over the Lakers, 38 days on 12/7); a run of wins is over once the team has lost after it, even told in the present perfect (four consecutive comeback wins: over by 12/7, not yet on 11/10); a count dated only by the sentence before is not aged by it (Minnesota's 63 games under 40% shooting)",
+    JSON.stringify([T(win, { d: "2026-10-30", how: "paragraph and box score" }), T(run, { d: "2026-10-30", how: "paragraph" }), T(finch, { d: "2026-10-26", how: "paragraph" })]));
+
+  // the real notes: Golden State's of 11/9 (samples; the same two paragraphs were in its notes of 12/7), read with the reader
+  const pdf = path.join(root, "samples", "2026-11-09-slate", "warriors.pdf");
+  if (fs.existsSync(pdf)) {
+    const { readPdf } = await import("../src/notes/pdf-layout.js"), { readHistory } = await import("../src/notes/narrative.js");
+    const gb = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "teams", "GSW.json"), "utf8")), at = (d) => ({ ...gb, games: gb.games.filter((g) => g.d < d) });
+    const lines = readHistory(await readPdf(fs.readFileSync(pdf)), Object.entries(gb.names).map(([id, name]) => ({ id, name })), { seasonStart: "2026-10-01", today: "2026-11-09", teamWords: ["Warriors", "Golden State"], box: at("2026-11-09"), tris: ["GSW"] });
+    const find = (re) => lines.find((l) => re.test(l.text));
+    const w = find(/^The 17-point win over the Lakers/), r = find(/four consecutive comeback wins/), l = find(/^Lendeborg joins Barry/);
+    const { trimmed } = F.trimLines(F.annotate(lines, { box: at("2026-12-07"), notesDate: "2026-11-09" }), { box: at("2026-12-07"), today: "2026-12-07" });
+    const gone = (x) => trimmed.some((t) => t.text === x?.text);
+    ok(w?.dated?.d === "2026-10-30" && w.dated.how === "paragraph and box score" && r?.dated?.d === "2026-11-05" && r.dated.how === "paragraph" && l?.dated?.d === "2026-10-26" && l.dated.how === "box score" && l.playerId
+      && gone(w) && gone(r) && gone(l) && lines.filter((x) => x.dated).length === 3,
+      "notes dates (0.288.1): in Golden State's notes the 17-point win is dated 10/30 by the sentence before it (\"On October 30 vs. the Lakers … to win, 112-95\") and the box score; the four comeback wins 11/5 by the sentence before (\"(Oct. 30 - Nov. 5)\"); Lendeborg's double-doubles in his first four games 10/26, his fourth game, not 10/23, which the sentence before gives for his first (\"(first was … on Oct. 23 …)\"); judged on 12/7, all three are trimmed",
+      JSON.stringify(lines.filter((x) => x.dated).map((x) => [x.dated, x.text.slice(0, 50)])));
+  }
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
