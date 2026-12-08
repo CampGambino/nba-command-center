@@ -335,7 +335,7 @@
   <h2>Record book</h2>
   <div class="controls">
     <select id="book"><option>Regular season</option><option>NBA Cup</option><option>Play-In</option><option>Playoffs</option><option>Finals</option><option>All-Star</option></select>
-    <select id="scope"><option value="game">Game</option><option value="half">Half</option><option value="quarter">Quarter</option><option value="overtime">Overtime period</option><option value="streak">Streaks</option><option value="season">Season</option><option value="career">Career</option><option value="other">Other</option><option value="">Everything</option></select>
+    <select id="scope"><option value="game">Game</option><option value="half">Half</option><option value="quarter">Quarter</option><option value="overtime">Overtime period</option><option value="streak">Streaks</option><option value="series">Series</option><option value="season">Season</option><option value="career">Career</option><option value="other">Other</option><option value="">Everything</option></select>
     <select id="side"><option value="player">Players</option><option value="team">Teams</option></select>
     <input type="search" id="rq" placeholder="Record or player">
   </div>
@@ -496,7 +496,7 @@ function renderBook() {
   $("book-t").innerHTML = `<tr><th>Record</th><th class="num">Mark</th><th>Held by</th><th>Next on the list</th></tr>` + (rows.length ? rows.map((r) => {
     const top = r.entries[0].value, held = r.entries.filter((e) => e.value === top), next = r.entries.filter((e) => e.value !== top).slice(0, 3);
     return `<tr><td>${esc(r.title)}</td><td class="num"><b>${esc(top)}</b></td><td>${held.slice(0, 4).map((e) => esc(e.holder)).join("<br>")}${held.length > 4 ? `<br><span class=small>+ ${held.length - 4} more</span>` : ""}</td><td class="small">${next.map((e) => `${esc(e.value)} ${esc(e.holder.split(",")[0])}`).join("<br>")}</td></tr>`;
-  }).join("") : `<tr><td colspan=4 class="empty">Nothing matches.</td></tr>`);
+  }).join("") : `<tr><td colspan=4 class="empty">${scope === "series" && !RB.some((r) => r.book === book && r.scope === "series") ? "Records for a series are kept for the Playoffs and the Finals: choose one of those two books." : "Nothing matches."}</td></tr>`);
   const sg = SG?.[book];
   $("lists").innerHTML = sg ? `${book} single-game lists (every game at or above the floor; a game that reaches the floor makes the list): ${Object.entries(sg).map(([k, v]) => `${LABEL[k] || k} ${v.floor}+ (${v.games.length} games, best ${Math.max(...v.games.map((g) => g.value))})`).join(" · ")}` : "";
 }

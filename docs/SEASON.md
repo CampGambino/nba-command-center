@@ -20,7 +20,7 @@ Each is rebuilt from the new season's source with its tool, then saved under the
 
 | File (`src/data/…-SEASON.json`) | Source | Tool |
 |---|---|---|
-| `nba-record-book`, `nba-single-game-bests` | NBA Guide (record book, single-game lists) | `tools/parse-record-book.py`, `tools/parse-single-game-bests.py`, `tools/record-book-md.py` |
+| `nba-record-book`, `nba-single-game-bests` | NBA Guide (record book, single-game lists) | `python3 tools/record-book-lines.py <guide.pdf> > lines.txt` (the record book's pages by word position, column by column), then `python3 tools/parse-record-book.py lines.txt > src/data/nba-record-book-<season>.json` and copy it to `docs/ref/nba-record-book.json`; `tools/parse-single-game-bests.py`, `tools/record-book-md.py`. Check the page numbers at the top of `record-book-lines.py` (198-268 in 2026-27). The tests want every list's values in order and the "by series type" lists equal to the two postseason guides' but for the newest postseason (`src/data/nba-series-type-notes.json` lists every other difference; a new one fails the test until it is looked at and written there) |
 | `nba-guide-reference`, `nba-history`, `nba-coaches`, `nba-postseason-careers`, `nba-career-scorers` | NBA Guide | `parse-guide-reference.py`, `parse-history.py` / `parse-yearly-leaders.py`, `parse-coaches.py`, `parse-postseason-careers.py`, `parse-career-scorers.py` |
 | `nba-career-seasons` | career lines through last season | `build-career-seasons.py` |
 | `tipoff-guide`, `national-tv` | Tip-Off Guide (incl. the national TV schedule) | `parse-tipoff-guide.py`, `parse-national-tv.py` |
@@ -38,6 +38,7 @@ The NBA posts a guide before each postseason event. Each is read once, and the p
 
 | File | Source | Tool |
 |---|---|---|
+| `nba-series-type-guides-<year>.json` | the records "by series type" as the Finals guide and the Playoff guide print them (through the postseason before) | `python3 tools/postseason/parse-series-type.py <Finals guide.pdf> <Playoff guide.pdf> > src/data/nba-series-type-guides-<year>.json` (page numbers are in the tool's `SETS`; stops on any line it can't read and if the two guides' Finals lists differ). `nba-series-type-notes.json` is kept by hand: what the newest postseason changed and every other difference from the NBA Guide's record book, each with its reason |
 | `nba-game7-guide-<year>.json` | the NBA's Game 7 Guide (through the playoffs before it) | `python3 tools/postseason/parse-game7.py <pdf> src/data/nba-game7-guide-<year>.json` (stops on any line it can't read; lists the guide's own slips) |
 | `nba-game7.json` | the guide plus that year's Game 7s | `node tools/postseason/pull-espn.mjs <dir> --dates <the guide's Game 7 dates>`, `node tools/postseason/pull-espn.mjs <dir> --from <play-in> --to <Finals>`, then `node tools/postseason/build-game7.mjs <first dir> <second dir>` (the season, the year and the Game 7 head coaches are set at the top of the build tool) |
 

@@ -9886,6 +9886,118 @@ await bridgeChecks(ok, root);
       "Records page: a Play-In tab reads ref/nba-playin.json (summary tables: 37 results, the counted lists, the checks; no box scores); the build copies it, and the published copy is the source file");
   }
 }
+// ---------------------------------------------------------------- 0.280.0: the NBA Guide's record book read by where the words sit, and its "by series type" pages
+// The user, 12/7: "go and publish the re-read with its tests as the next release… Why not read the by series type?" The book was
+// first read from text that does not follow the page's two columns (found by counting the Play-In records, 0.277.0). It is now
+// read column by column (tools/record-book-lines.py), and the "by series type" pages (pp. 234-242, 253-260), never read before,
+// are in it. The outside check on those pages: the same lists as the 2026 Finals and Playoff guides print them, one postseason
+// earlier (src/data/nba-series-type-guides-2026.json).
+{
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const RB = rd("nba-record-book-2026-27.json"), SG = rd("nba-series-type-guides-2026.json"), SN = rd("nba-series-type-notes.json");
+  const find = (book, title, side) => RB.filter((x) => x.book === book && x.title === title && (!side || x.side === side));
+  const count = (book) => RB.filter((x) => x.book === book).length;
+  // a value as a number; an age ("18 y, 6 d") as days
+  const num = (v) => { const a = /^(\d+) y, (\d+) d$/.exec(v); return a ? +a[1] * 366 + +a[2] : parseFloat(v.replace(/,/g, "")); };
+  const rising = (t) => /^(Fewest|Lowest|Youngest|Smallest)\b/.test(t);
+  const disorder = RB.filter((r) => { const vs = r.entries.map((e) => num(e.value)); return vs.some(Number.isNaN) || vs.some((v, i) => i && (rising(r.title) ? v < vs[i - 1] : v > vs[i - 1])); });
+  ok(RB.length === 1893 && disorder.length === 0,
+    "record book (0.280.0): in all 1,893 records the values run in order, best first (13 lists were out of order when the page was read from reading-order text: someone else's lines were in them)",
+    `${RB.length} records; ${disorder.slice(0, 4).map((r) => `${r.book}: ${r.title} ${r.entries.map((e) => e.value).join(",")}`).join(" | ")}`);
+  ok(count("Regular season") === 446 && count("NBA Cup") === 234 && count("All-Star") === 128 && count("Play-In") === 128 && count("Playoffs") === 531 && count("Finals") === 426
+    && RB.filter((r) => r.book === "Play-In").reduce((n, r) => n + r.entries.length, 0) === 599,
+    "record book: six books (regular season 446, NBA Cup 234, All-Star 128, Play-In 128 with the 599 entries counted from the games in 0.277.0, Playoffs 531, Finals 426)");
+  {
+    const both = find("Regular season", "Fewest turnovers, both teams, game")[0], one = find("Regular season", "Fewest turnovers, one team, game")[0];
+    const lost = find("Playoffs", "Most games lost at home, one year")[0], half = find("Playoffs", "Fewest points, both teams, second half")[0];
+    const home = find("Regular season", "Most consecutive home games won")[0];
+    ok(both?.entries.length === 15 && both.entries.at(-1).holder === "Atlanta (2) at Cleveland (9), Dec. 31, 2021" && one?.entries.length === 7 && one.entries.at(-1).holder === "By many"
+      && lost?.entries.length === 15 && lost.entries.at(-1).holder === "New York, 2025" && half?.entries.length === 2,
+      "record book: a list that runs over a column break stays whole (seven both-teams turnover games are no longer under the one-team record; ten \"games lost at home\" teams are no longer a points record)");
+    ok(home?.entries.length === 3 && home.entries[1].holder === "San Antonio, March 15, 2015—April 2, 2016 (9 games in 2014-15; 39 games in 2015-16)" && !RB.some((r) => r.entries.some((e) => /^(19|20)\d\d$/.test(e.value))),
+      "record book: a wrapped line that opens with a season is the rest of the line above, not an entry worth \"2014\" (no entry's value is a year)");
+  }
+  {
+    const glued = RB.flatMap((r) => r.entries.filter((e) => /Regulation Game|In 2000, Shaquille|Finals-record nine shots|have been compiled|POINT GAMES/.test(e.holder)).map((e) => `${r.title}: ${e.holder}`));
+    const reg = find("Regular season", "Most three-point field goal attempts, one team, game (Regulation Game)")[0], young = find("Regular season", "Youngest player, game (first career regular-season game)")[0];
+    const old = find("Finals", "Oldest player, Finals game (last career Finals game)")[0];
+    ok(glued.length === 0 && reg?.entries.length === 3 && reg.entries.every((e) => e.value === "63") && find("Regular season", "Most three-point field goal attempts, one team, game")[0].entries.at(-1).holder === "Cleveland at Miami, Nov. 10, 2025 (OT)"
+      && young?.entries[0].value === "18 y, 6 d" && /^Andrew Bynum/.test(young.entries[0].holder) && old?.entries[0].value === "42 y, 363 d" && /^Udonis Haslem/.test(old.entries[0].holder),
+      "record book: no photo caption, note or heading is glued to an entry; \"Regulation Game:\" has its own record; the youngest and oldest players are read (an age is a value)", glued.slice(0, 2).join(" | "));
+  }
+  {
+    const moved = ["Most blocked shots, one half", "Most blocked shots, one quarter", "Most turnovers, game", "Most turnovers, one half", "Most turnovers, one quarter"].flatMap((t) => [t, `${t} (Championship Game)`]);
+    const fg = find("NBA Cup", "Most field goals made, game", "player")[0], ast = find("NBA Cup", "Most assists, game", "player")[0];
+    ok(moved.every((t) => find("NBA Cup", t, "player").length === 1) && !RB.some((r) => (r.title.match(/\(Championship Game\)/g) || []).length > 1)
+      && fg?.entries.length === 5 && fg.entries[1].holder === "Jalen Brunson, New York at Milwaukee, Nov. 3, 2023" && fg.entries[1].value === "17"
+      && ast?.entries.filter((e) => e.value === "18").length === 2 && /^Giannis Antetokounmpo, Milwaukee vs\. Charlotte, Nov\. 14, 2025/.test(ast.entries[1].holder),
+      "record book, NBA Cup: ten records that sit above the TEAM RECORDS heading are players' records; no title says \"(Championship Game)\" twice; the 17-field-goal games are under field goals made; Antetokounmpo's 18 assists (the user's addition, 12/6) is kept");
+  }
+  // ----- by series type
+  const ST = RB.filter((r) => r.section === "By Series Type");
+  const parts = (r) => { const m = /^(.+), ([2-7])-game series(?: \(minimum: (.+)\))?$/.exec(r.title); return m && { stat: m[1], games: +m[2], note: m[3] || null }; };
+  {
+    const n = (book, side) => ST.filter((r) => r.book === book && r.side === side).length;
+    const by = new Map();
+    for (const r of ST) { const p = parts(r), k = `${r.book}|${r.side}|${p?.stat}`; by.set(k, [...(by.get(k) || []), p?.games]); }
+    const shape = [...by].filter(([k, g]) => g.join("") !== (k.startsWith("Finals") ? "4567" : k === "Playoffs|team|Highest three-point field goal percentage" ? "34567" : "234567"));
+    const wide = ST.filter((r) => new Set(r.entries.map((e) => e.value)).size > 2), years = ST.flatMap((r) => r.entries.map((e) => +e.holder.slice(-4)));
+    ok(ST.length === 561 && n("Playoffs", "player") === 120 && n("Playoffs", "team") === 209 && n("Finals", "player") === 80 && n("Finals", "team") === 152 && ST.every((r) => r.scope === "series" && parts(r))
+      && shape.length === 0 && wide.length === 0 && Math.min(...years) === 1947 && Math.max(...years) === 2026 && ST.reduce((s, r) => s + r.entries.length, 0) === 1378,
+      "record book, by series type (pp. 234-242, 253-260; never read before 0.280.0): 561 lists, 1,378 entries; every record has every series length in order (2 to 7 games in the playoffs, 4 to 7 in the Finals), each list is the best two marks and their ties, every line ends in a year",
+      `${ST.length}; ${shape.slice(0, 3).map(([k, g]) => `${k} ${g}`).join(" | ")}; ${wide.slice(0, 2).map((r) => r.title).join(" | ")}`);
+    const pts = find("Playoffs", "Most points, 7-game series", "player")[0], dq = find("Playoffs", "Most disqualifications, 4-game series", "player")[0], fg = find("Playoffs", "Highest field goal percentage, 4-game series (minimum: 4 FGM per game)", "player")[0];
+    ok(pts?.entries[0].value === "284" && pts.entries[0].holder === "Elgin Baylor, LA Lakers vs. Boston, 1962" && find("Finals", "Most points, 4-game series", "player")[0]?.entries[0].holder === "Shaquille O’Neal, LA Lakers, 2002"
+      && dq?.entries.length === 2 && dq.entries[0].holder === "Has happened 25 times. Most recent: Vince Carter, Orlando vs. Charlotte, 2010" && dq.entries[1].holder === "Dwight Howard, Orlando vs. Charlotte, 2010"
+      && fg?.entries.some((e) => e.value === ".800" && e.holder === "Isaiah Hartenstein, Oklahoma City vs. LA Lakers, 2026")
+      && RB.filter((r) => r.scope === "series").length === 572 && find("Finals", "Highest scoring average, one championship series")[0]?.scope === "series",
+      "record book, by series type: Baylor's 284 in seven games, O'Neal's 145 in a Finals sweep, a minimum kept in the title, \"Has happened 25 times. Most recent:\" with both names; the 11 one-series averages are under Series with them (572 in all)");
+  }
+  // ----- the same lists as the two guides printed them before the 2026 postseason
+  {
+    const nrm = (h) => h.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/’/g, "'").replace(/L\.A\./g, "LA").replace(/Fort Wayne/g, "Ft. Wayne").replace(/\s+/g, " ").trim();
+    const N = new Map(ST.map((r) => { const p = parts(r); return [`${r.book}|${r.side}|${p.stat}|${p.games}`, r.entries.map((e) => `${e.value}—${nrm(e.holder)}`)]; }));
+    const G = new Map(SG.lists.map((r) => [`${r.book}|${r.side}|${r.stat}|${r.games}`, r.entries.map(([v, h]) => `${v}—${nrm(h)}`)]));
+    const fin = SG.lists.filter((r) => r.book === "Finals"), gOnly = [...G.keys()].filter((k) => !N.has(k)), bOnly = [...N.keys()].filter((k) => !G.has(k));
+    ok(SG.lists.length === 582 && fin.length === 236 && fin.every((r) => r.from === "Finals guide" && /^Playoff guide p\. (89|9[0-6])$/.test(r.alsoOn)) && G.size === 582 && bOnly.length === 0 && gOnly.length === 21
+      && gOnly.every((k) => /Lowest three-point field goal percentage|^Playoffs\|team\|Highest (offensive|defensive) rebound percentage/.test(k)) && SG.printSlips.length === 3,
+      "by series type, the guides before the 2026 postseason: 582 lists (236 Finals lists, printed the same in both guides; 346 playoff lists); every one of the NBA Guide's 561 lists is among them; the guides print 21 the NBA Guide does not",
+      `${SG.lists.length} ${fin.length} ${G.size}; only in the book: ${bOnly.slice(0, 3)}; only in the guides: ${gOnly.length}`);
+    let same = 0; const new26 = {}, other = {};
+    for (const [k, a] of N) {
+      const b = G.get(k) || [], add = a.filter((x) => !b.includes(x)), gone = b.filter((x) => !a.includes(x));
+      if (!add.length && !gone.length) same++;
+      else if (add.length && add.every((x) => x.endsWith("2026"))) new26[k] = { new: add, off: gone };
+      else other[k] = { book: add, guide: gone };
+    }
+    const J = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
+    const known = Object.fromEntries(Object.entries(SN.known).map(([k, v]) => [k, { book: v.book, guide: v.guide }]));
+    ok(same === 540 && J(new26) === J(SN.new2026) && Object.keys(new26).length === 10 && J(other) === J(known) && Object.keys(other).length === 11 && Object.values(SN.known).every((v) => v.kind && v.why),
+      "by series type, the NBA Guide against the two guides (another file, another layout, one postseason earlier; names compared without accents, L.A. as LA, Fort Wayne as Ft. Wayne): 540 of 561 lists are the same line for line; 10 differ by a 2026 line and what it pushed off; the other 11 are each written down with a reason (7 slips in the guides, 2 names, 1 list shortened, 1 different minimum)",
+      `same ${same}; 2026: ${Object.keys(new26).length}; other: ${Object.keys(other).filter((k) => JSON.stringify(other[k]) !== JSON.stringify(known[k])).slice(0, 3).join(" ; ")}`);
+    // a 2026 line pushes off only lines worse than it, and every 2026 line is from a series that was played (the repo's 2026 results)
+    const worse = Object.entries(SN.new2026).every(([k, v]) => { const up = /\|(Fewest|Lowest)/.test(k), nv = num(v.new[0].split("—")[0]); return v.off.every((x) => (up ? num(x.split("—")[0]) > nv : num(x.split("—")[0]) < nv)); });
+    ok(worse && SN.new2026["Finals|player|Most blocked shots|5"].new[0] === "18—Victor Wembanyama, San Antonio, 2026" && SN.new2026["Playoffs|player|Most turnovers|7"].new[0] === "41—Cade Cunningham, Detroit vs. Orlando, 2026"
+      && Object.keys(SN.new2026).filter((k) => k.startsWith("Finals")).every((k) => k.endsWith("|5")),
+      "by series type, what the 2026 postseason changed: ten lists (five Finals lists, all for a 5-game series: Knicks 4, Spurs 1), each new line better than the ones it pushed off (Wembanyama's 18 blocks, Cunningham's 41 turnovers in seven games)");
+    // two lines where the two NBA books name different opponents: both settled against the guides
+    const c = SN.counted[0], sum = (a) => a.reduce((s, x) => s + x, 0), [cha, tor] = c.series;
+    const y07 = SG.lists.filter((r) => r.book === "Finals").flatMap((r) => r.entries.map(([, h]) => h)).filter((h) => h.endsWith(", 2007"));
+    ok(sum(cha.MIA) === 134 && sum(cha.CHA) === 95 && sum(tor.MIA) === 95 && cha.dates.length === 7 && tor.dates.length === 7
+      && N.get("Playoffs|team|Fewest assists|7").includes("95—Miami vs. Toronto, 2016") && N.get("Playoffs|team|Fewest assists|7").includes("95—Charlotte vs. Miami, 2016") && G.get("Playoffs|team|Fewest assists|7").includes("95—Miami vs. Charlotte, 2016")
+      && y07.length === 19 && y07.filter((h) => /Cleveland/.test(h)).length === 17 && y07.filter((h) => /L\.A\. Lakers/.test(h)).length === 1,
+      "by series type, the two lines where the books name different opponents are the guides' slips: Miami's 95 assists in seven games in 2016 were against Toronto (134 against Charlotte, ESPN's box scores); the 2007 Finals were San Antonio and Cleveland (17 of the guide's own 2007 lines say so, one says the Lakers)");
+  }
+  // ----- the tools and the page
+  {
+    const tool = fs.readFileSync(path.join(root, "tools", "parse-record-book.py"), "utf8"), lines = fs.readFileSync(path.join(root, "tools", "record-book-lines.py"), "utf8");
+    const st = fs.readFileSync(path.join(root, "tools", "postseason", "parse-series-type.py"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
+    const pub = fs.readFileSync(path.join(root, "docs", "ref", "nba-record-book.json"), "utf8"), src = fs.readFileSync(path.join(root, "src", "data", "nba-record-book-2026-27.json"), "utf8");
+    ok(/SERIES_HEAD/.test(tool) && /stops the run|sys\.exit\(f"\{where\}/.test(tool) && /def stream\(/.test(lines) && /a photograph/.test(lines) && /sys\.exit/.test(st) && /Finals lists differ between the two guides/.test(st)
+      && /<option value="series">Series<\/option>/.test(page) && pub === src,
+      "record book: the reader stops at a by-series-type line it does not understand, the guides' reader stops if the Finals lists of the two guides differ, the Record book tab has a Series choice, and the published copy is the source file");
+  }
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

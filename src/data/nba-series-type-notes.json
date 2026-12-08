@@ -1,0 +1,280 @@
+{
+ "_about": "Records by series type: where the NBA Guide 2026-27 (the record book, pp. 234-242 and 253-260, printed after the 2026 postseason) and the two guides printed before it (src/data/nba-series-type-guides-2026.json) do not print the same lines. Kept by hand; tests/run.js compares the two files and fails unless every difference is here. Names are compared without accents, with L.A. as LA and Fort Wayne as Ft. Wayne.",
+ "new2026": {
+  "Finals|player|Highest free throw percentage|5": {
+   "new": [
+    "1.000—Karl-Anthony Towns, New York, 2026"
+   ],
+   "off": []
+  },
+  "Finals|player|Most blocked shots|5": {
+   "new": [
+    "18—Victor Wembanyama, San Antonio, 2026"
+   ],
+   "off": [
+    "17—Shaquille O'Neal, LA Lakers, 2001"
+   ]
+  },
+  "Finals|team|Fewest disqualifications|5": {
+   "new": [
+    "0—San Antonio vs. New York, 2026"
+   ],
+   "off": []
+  },
+  "Finals|team|Most defensive rebounds|5": {
+   "new": [
+    "173—New York vs. San Antonio, 2026"
+   ],
+   "off": [
+    "170—Dallas vs. Boston, 2024"
+   ]
+  },
+  "Finals|team|Most three-point field goal attempts|5": {
+   "new": [
+    "186—San Antonio vs. New York, 2026"
+   ],
+   "off": []
+  },
+  "Playoffs|player|Highest field goal percentage|4": {
+   "new": [
+    ".800—Isaiah Hartenstein, Oklahoma City vs. LA Lakers, 2026"
+   ],
+   "off": []
+  },
+  "Playoffs|player|Highest three-point field goal percentage|4": {
+   "new": [
+    ".917—Landry Shamet, New York vs. Cleveland, 2026"
+   ],
+   "off": [
+    ".833—Richard Jefferson, Cleveland vs. Atlanta, 2016"
+   ]
+  },
+  "Playoffs|player|Most turnovers|7": {
+   "new": [
+    "41—Cade Cunningham, Detroit vs. Orlando, 2026"
+   ],
+   "off": [
+    "37—Charles Barkley, Philadelphia vs. Milwaukee, 1986",
+    "37—LeBron James, Cleveland vs. Boston, 2008"
+   ]
+  },
+  "Playoffs|team|Most blocked shots|7": {
+   "new": [
+    "66—Detroit vs. Orlando, 2026"
+   ],
+   "off": []
+  },
+  "Playoffs|team|Most three-point field goal attempts|7": {
+   "new": [
+    "323—Boston vs. Philadelphia, 2026"
+   ],
+   "off": [
+    "302—Golden State vs. Houston, 2025"
+   ]
+  }
+ },
+ "known": {
+  "Finals|team|Fewest field goal attempts|4": {
+   "kind": "guide slip",
+   "why": "the 2007 Finals were San Antonio and Cleveland; every other 2007 line in the guide's own Finals lists says so",
+   "book": [
+    "288—San Antonio vs. Cleveland, 2007"
+   ],
+   "guide": [
+    "288—San Antonio vs. LA Lakers, 2007"
+   ]
+  },
+  "Finals|team|Fewest free throws made|4": {
+   "kind": "guide slip",
+   "why": "\"Milwuakee\"",
+   "book": [
+    "52—Baltimore vs. Milwaukee, 1971"
+   ],
+   "guide": [
+    "52—Baltimore vs. Milwuakee, 1971"
+   ]
+  },
+  "Finals|team|Highest defensive rebound percentage|4": {
+   "kind": "guide slip",
+   "why": "the percentage is printed without its point (\"815\")",
+   "book": [
+    ".815—Cleveland vs. Golden State, 2018"
+   ],
+   "guide": [
+    "815—Cleveland vs. Golden State, 2018"
+   ]
+  },
+  "Playoffs|player|Most disqualifications|4": {
+   "kind": "same list",
+   "why": "the guide names all 25; the NBA Guide prints \"Has happened 25 times. Most recent:\" and the last two",
+   "book": [
+    "2—Has happened 25 times. Most recent: Vince Carter, Orlando vs. Charlotte, 2010"
+   ],
+   "guide": [
+    "2—Walter Dukes, Detroit vs. Cincinnati, 1962",
+    "2—Zelmo Beaty, St. Louis vs. Detroit, 1963",
+    "2—Al Attles, San Francisco vs. LA Lakers, 1968",
+    "2—Bill Turner, San Francisco vs. LA Lakers, 1968",
+    "2—Lou Hudson, Atlanta vs. LA Lakers, 1970",
+    "2—Earl Tatum, LA Lakers vs. Portland, 1977",
+    "2—Dennis Johnson, Phoenix vs. LA Lakers, 1982",
+    "2—Lonnie Shelton, Cleveland vs. Boston, 1985",
+    "2—Ben Poquette, Cleveland vs. Boston, 1985",
+    "2—Sam Bowie, Portland vs. Dallas, 1985",
+    "2—Doc Rivers, Atlanta vs. Detroit, 1986",
+    "2—Alton Lister, Seattle vs. LA Lakers, 1987",
+    "2—Mark Eaton, Utah vs. Portland, 1988",
+    "2—Greg Anderson, Milwaukee vs. Chicago, 1990",
+    "2—Tyrone Hill, Golden State vs. San Antonio, 1991",
+    "2—Zydrunas Ilgauskas, Cleveland vs. Indiana, 1998",
+    "2—Rik Smits, Indiana vs. Cleveland, 1998",
+    "2—Walt Williams, Portland vs. LA Lakers, 1998",
+    "2—Chris Crawford, Atlanta vs. New York, 1999",
+    "2—Vlade Divac, Sacramento vs. Utah, 2002",
+    "2—Antoine Walker, Boston vs. New Jersey, 2003",
+    "2—Jameer Nelson, Orlando vs. Detroit, 2007",
+    "2—Kenyon Martin, Denver vs. LA Lakers, 2008",
+    "2—Vince Carter, Orlando vs. Charlotte, 2010"
+   ]
+  },
+  "Playoffs|player|Most field goal attempts|3": {
+   "kind": "guide slip",
+   "why": "\"196\" under a record of 104: the list is out of order as printed; the NBA Guide has 96",
+   "book": [
+    "96—Wilt Chamberlain, Philadelphia vs. Syracuse, 1961"
+   ],
+   "guide": [
+    "196—Wilt Chamberlain, Philadelphia vs. Syracuse, 1961"
+   ]
+  },
+  "Playoffs|player|Most rebounds|2": {
+   "kind": "name",
+   "why": "John Kerr / Johnny Kerr",
+   "book": [
+    "39—Johnny Kerr, Syracuse vs. Philadelphia, 1957"
+   ],
+   "guide": [
+    "39—John Kerr, Syracuse vs. Philadelphia, 1957"
+   ]
+  },
+  "Playoffs|player|Most turnovers|3": {
+   "kind": "name",
+   "why": "Anfernee Hardaway / Penny Hardaway",
+   "book": [
+    "20—Penny Hardaway, Orlando vs. Indiana, 1994"
+   ],
+   "guide": [
+    "20—Anfernee Hardaway, Orlando vs. Indiana, 1994"
+   ]
+  },
+  "Playoffs|team|Fewest assists|7": {
+   "kind": "guide slip",
+   "why": "Miami had 95 assists in its seven games with Toronto in 2016 and 134 in its seven with Charlotte (ESPN's box scores, counted below)",
+   "book": [
+    "95—Miami vs. Toronto, 2016"
+   ],
+   "guide": [
+    "95—Miami vs. Charlotte, 2016"
+   ]
+  },
+  "Playoffs|team|Fewest field goal attempts|6": {
+   "kind": "guide slip",
+   "why": "\"vs,\"",
+   "book": [
+    "408—San Antonio vs. Utah, 1996"
+   ],
+   "guide": [
+    "408—San Antonio vs, Utah, 1996"
+   ]
+  },
+  "Playoffs|team|Highest three-point field goal percentage|6": {
+   "kind": "different rule",
+   "why": "the guide asks for 40 attempts in a 6-game series, the NBA Guide for 5 a game (30)",
+   "book": [
+    ".526—Dallas vs. LA Lakers, 1986"
+   ],
+   "guide": [
+    ".473—San Antonio vs. LA Lakers, 2003"
+   ]
+  },
+  "Playoffs|team|Most free throw attempts|3": {
+   "kind": "guide slip",
+   "why": "\"Minnneapolis\"",
+   "book": [
+    "173—Minneapolis vs. St. Louis, 1956"
+   ],
+   "guide": [
+    "173—Minnneapolis vs. St. Louis, 1956"
+   ]
+  }
+ },
+ "guideOnly": "21 lists the two guides print and the NBA Guide does not: Lowest three-point field goal percentage (Playoffs 3- to 7-game, Finals 4- to 7-game) and, for the playoffs, Highest offensive and Highest defensive rebound percentage (2- to 7-game)",
+ "counted": [
+  {
+   "list": "Playoffs|team|Fewest assists|7",
+   "from": "ESPN's box scores of Miami's 14 playoff games of 4/17-5/15/2016, each team's players added up (tools/postseason/pull-espn.mjs, 12/7/26)",
+   "series": [
+    {
+     "teams": "Miami vs. Charlotte, 2016",
+     "dates": [
+      "2016-04-17",
+      "2016-04-20",
+      "2016-04-23",
+      "2016-04-25",
+      "2016-04-27",
+      "2016-04-29",
+      "2016-05-01"
+     ],
+     "MIA": [
+      27,
+      19,
+      13,
+      20,
+      17,
+      14,
+      24
+     ],
+     "CHA": [
+      11,
+      9,
+      18,
+      10,
+      21,
+      12,
+      14
+     ]
+    },
+    {
+     "teams": "Miami vs. Toronto, 2016",
+     "dates": [
+      "2016-05-03",
+      "2016-05-05",
+      "2016-05-07",
+      "2016-05-09",
+      "2016-05-11",
+      "2016-05-13",
+      "2016-05-15"
+     ],
+     "MIA": [
+      12,
+      14,
+      11,
+      15,
+      12,
+      15,
+      16
+     ],
+     "TOR": [
+      19,
+      14,
+      16,
+      12,
+      16,
+      10,
+      17
+     ]
+    }
+   ]
+  }
+ ]
+}
