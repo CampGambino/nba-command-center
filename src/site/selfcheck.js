@@ -25,13 +25,18 @@
  *             milestones), a team's record (standings vs situations), a player's games played (hot hand, award eligibility,
  *             national TV), games missing from the 4th-quarter or Game Flow tables, a player spelled two ways
  *
- * No imports: scripts/ci.js runs in a bare folder in the tests.
+ * One import, ./complaint.js (0.286.0: the shape every line goes out in). scripts/ci.js runs in a bare folder in the
+ * tests, which copy this file, that one and notes-guard.js.
  */
+import { present } from "./complaint.js";
 // 0.285.2: a step's note reaches this file already cut to 220 characters (scripts/ci.js) and gets the step's name in
 // front, and the cut here was 220 again, so a note of 209 or more lost its end on the home page with nothing to say so
-// ("…The nightly pull reads the game again through 12/", 12/8, the first build on 0.285.1). The limit here leaves room
-// for the step's name, and a line that is cut, here or in ci.js, ends in "…".
-export const SAID_MAX = 240;
+// ("…The nightly pull reads the game again through 12/", 12/8, the first build on 0.285.1).
+// 0.286.0 (the user, 12/8, to "every line says four things in full": "Yes"): nothing is cut to fit. Ten builds from 11/28
+// to 12/1 showed "ESPN lists Alex Karaban with a line of zeros … not counted as", ended by the 220. The limit is now a
+// guard against a stack trace or a page of output (here and in ci.js), far past any sentence; a line it does cut ends "…".
+// Every line goes out in the four-part shape of src/site/complaint.js, and a line said twice is said once.
+export const SAID_MAX = 1500;
 export const cutLine = (s, n) => {   // at the last whole word when one ends within 30 characters of the limit
   s = String(s);
   if (s.length <= n) return s;
@@ -117,7 +122,9 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
   if (bridge && bridge.running !== bridge.published) add("bridge", `the bridge is version ${bridge.running} and bridge/version.json says ${bridge.published}`);
   for (const s of said || []) add("said", cutLine(s, SAID_MAX));
   for (const t of agreement(data)) add("agree", t);
-  return out;
+  // 0.286.0: each line as the box prints it (whose data, which game or part, what it changes, what happens next)
+  const seen = new Set();
+  return out.map((c) => ({ check: c.check, text: present(c.check, c.text) })).filter((c) => !seen.has(c.text) && seen.add(c.text));
 }
 
 /** 0.145.0: the same fact published twice must say the same thing (see "agree" above). -> sentences, at most a few of each kind. */

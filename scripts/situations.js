@@ -43,7 +43,7 @@ if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_US
 }
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { createEspn } = await import("../src/espn/client.js");
-const { collectResults, allGames, loadStore, saveStore, recordCheck } = await import("../src/situations/results.js");
+const { collectResults, allGames, loadStore, saveStore, recordCheck, diagnoseRecord } = await import("../src/situations/results.js");
 const { computeSituations } = await import("../src/situations/records.js");
 const { clutchPlayerTotals, clutchTeamTotals } = await import("../src/situations/clutch.js");
 const { playerGames, activeStreaks, teamStreaks, anomalies, careerHighs, careerHighsAllowed } = await import("../src/situations/trends.js");
@@ -194,8 +194,24 @@ const tonight = sb.ok ? sb.data.games.filter((g) => g.date === today && g.season
 // 0.72: the results store against ESPN's own team records (a game lost on a bad read would otherwise go unnoticed).
 try {
   const off = sb.ok ? recordCheck(rows, sb.data.games.filter((g) => g.date === today)) : [];
-  for (const x of off) warnings.push(`results store: ${x.team} is ${x.espn} on ESPN but ${x.store} here (a game missing or extra; delete that date's file in history/results to re-read it)`);
-  if (off.length) console.error(`results check: ${off.map((x) => `${x.team} ${x.espn} vs ${x.store}`).join(", ")}`);
+  // 0.286.0: each difference is diagnosed before it is said (src/situations/results.js diagnoseRecord): our results
+  // against themselves, ESPN's schedule against the record its scoreboard prints, then game by game. One line a team, in
+  // the four parts of src/site/complaint.js; the second line that only repeated the records (11/21) is gone.
+  if (off.length) {
+    const { full } = await import("../src/site/complaint.js"), { teamFromText } = await import("../src/teams.js");
+    const ids = (await espn.teams()).data?.ids || {}, md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+    for (const x of off) {
+      let sched = null;
+      try { const r = ids[x.team] ? await espn.schedule(ids[x.team]) : null; if (r?.ok) sched = r.data.games; } catch { sched = null; }
+      const dx = diagnoseRecord(x, rows, sched, teamFromText), list = dx.games.map((g) => `${g.a} @ ${g.h}, ${md(g.d)} (${g.why})`).join("; ");
+      console.log(`results check: ${x.team} ${x.espn} on ESPN's scoreboard, ${x.store} here${dx.sched ? `, ${dx.sched} by ESPN's schedule` : ""}: ${dx.fault === "espn" ? "ESPN's printed record is behind" : dx.fault === "ours" ? list : dx.why}`);
+      warnings.push(dx.fault === "espn"
+        ? full({ source: "ESPN", about: `${x.team}'s record`, what: `its scoreboard prints ${x.espn}; its own schedule adds up to ${dx.sched}, which is what our results have`, effect: "nothing; our results stand", next: "every build checks again", you: false })
+        : dx.fault === "ours"
+          ? full({ source: "Our results", about: `${x.team}'s record`, what: `${x.store} here, ${x.espn} on ESPN's scoreboard${dx.sched ? ` and ${dx.sched} by its schedule` : ""}. The game: ${list}`, effect: `the records, splits and streaks of the teams in that game are a game off`, next: `it stays until that day is read again: ${[...new Set(dx.games.map((g) => `history/results/${g.d}.json`))].join(", ")} has to be deleted (Claude does this)`, you: true })
+          : full({ source: "Our results and ESPN disagree", about: `${x.team}'s record`, what: `${x.store} here, ${x.espn} on ESPN's scoreboard. ${dx.why}`, effect: `${x.team}'s record, splits and streaks may be a game off`, next: "every build checks again", you: true }));
+    }
+  }
 } catch (e) { console.error(`results check skipped: ${e.message}`); }
 
 saveStore(storeDir, store, fs);

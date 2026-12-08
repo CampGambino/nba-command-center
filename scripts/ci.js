@@ -51,7 +51,11 @@ function run(args) {
   // What went wrong, for the site's health note: the step's own complaints (never more than a few lines).
   // 0.125: every line a step prints as a complaint (stderr), not only the ones worded a certain way: "odd lines not
   // run", "bench counts not made" and six more never matched the old word list, and a normal build prints none at all.
-  const notes = String(r.stderr || "").split("\n").map((l) => l.trim()).filter((l) => l && !/DeprecationWarning|ExperimentalWarning|--trace-(?:deprecation|warnings)|UNDICI-EHPA/.test(l)).slice(0, 8).map((l) => cutLine(l, 220));   // 0.285.2: a cut line says so ("…"); cutLine is read below, before any step runs
+  const lines = String(r.stderr || "").split("\n").map((l) => l.trim()).filter((l) => l && !/DeprecationWarning|ExperimentalWarning|--trace-(?:deprecation|warnings)|UNDICI-EHPA/.test(l)).filter((l) => !/^at .+:\d+:\d+\)?$/.test(l));   // 0.286.0: a stack trace's lines are not complaints
+  // 0.286.0 (the user, 12/8: "Yes" to every line "in full"): a complaint is kept whole (it was cut at 220 characters), and
+  // past NOTE_MAX of them the count is said (the ninth and later used to vanish). SAID_MAX guards against a page of output.
+  const more = lines.length - NOTE_MAX;
+  const notes = [...lines.slice(0, NOTE_MAX).map((l) => cutLine(l, SAID_MAX)), ...(more > 0 ? [`and ${more} more: ${more} more complaint${more === 1 ? "" : "s"} from this step are in the build's log on GitHub, not here`] : [])];
   steps.push({ step: args[0].replace(/^(?:scripts|tools)\/|\.m?js$/g, ""), ok: r.status === 0, sec: Math.round((Date.now() - t0) / 1000), ...(timedOut ? { error: `stopped after ${LIMIT_MIN[args[0]] || 10} minutes` } : r.status !== 0 ? { error: `exit ${r.status}` } : {}), ...(notes.length ? { notes } : {}) });
   return r;
 }
@@ -79,12 +83,17 @@ function ownChecks(extra) {
     const found = selfCheck({ data: files, buildStart: BUILD_START, keptFiles: kept, copies, bridge, said: [...unread, ...steps.flatMap((x) => (x.notes || []).map((n) => `${x.step}: ${n}`))] });
     for (const c of found) console.error(`self-check (${c.check}): ${c.text}`);
     if (!found.length) console.log("self-check: nothing found");
-    return found.slice(0, 20);
+    // 0.286.0: past CHECK_MAX lines the count is said, in the same four parts (the twenty-first and later used to vanish)
+    const CHECK_MAX = 20;
+    if (found.length <= CHECK_MAX) return found;
+    return [...found.slice(0, CHECK_MAX), { check: "said", text: full({ source: "The site's build", about: "the self-check", what: `${found.length - CHECK_MAX} more line${found.length - CHECK_MAX === 1 ? "" : "s"} did not fit here`, effect: "not known from here", next: "they are in that build's log on GitHub", you: true }) }];
   } catch (e) { console.error(`self-check not run: ${e.message}`); return [{ check: "said", text: `the build could not check its own output: ${e.message}` }]; }
 }
 const { notesRead, keepLostTeams } = await import("../src/site/notes-guard.js");
 const { selfCheck } = await import("../src/site/selfcheck.js");
-const { cutLine } = await import("../src/site/selfcheck.js");   // 0.285.2: for run(), which no step calls before this line
+const { cutLine, SAID_MAX } = await import("../src/site/selfcheck.js");   // 0.285.2: for run(), which no step calls before this line
+const NOTE_MAX = 12;
+const { full } = await import("../src/site/complaint.js");   // 0.286.0: the four-part line, for the self-check's own overflow
 const BUILD_START = Date.now();
 
 if (mode === "build") await build();

@@ -129,14 +129,14 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
       const r = await espn.detail(row.id);
       if (!r.ok) { warnings.push(r.error); continue; }
       const g = r.data;
-      if (!g.final || !g.home || !g.away || !g.plays) { warnings.push(`game ${row.id}: summary incomplete`); continue; }
-      if (pointsOf(g.home) !== row.hs || pointsOf(g.away) !== row.as) { warnings.push(`game ${row.id}: box totals ${pointsOf(g.home)}-${pointsOf(g.away)} don't match the final ${row.hs}-${row.as}`); continue; }
+      if (!g.final || !g.home || !g.away || !g.plays) { warnings.push(`game ${row.id} (${row.d} ${row.a} @ ${row.h}): summary incomplete`); continue; }   // 0.286.0: the game is named, not only its id
+      if (pointsOf(g.home) !== row.hs || pointsOf(g.away) !== row.as) { warnings.push(`game ${row.id} (${row.d} ${row.a} @ ${row.h}): box totals ${pointsOf(g.home)}-${pointsOf(g.away)} don't match the final ${row.hs}-${row.as}`); continue; }
       // 0.132.0: a play-by-play that doesn't add up used to skip the whole game, box score included (NYK@MIN 11/19 sat
       // with no player lines for a day, so every season total and rank was one game short for 19 players). The box score
       // checks against the final on its own (above), so it is kept; only what the plays feed (clutch, 4th-quarter lines)
       // waits. row.x stays 0, so the game is read again on every build until the plays add up.
       if (!g.scoreOk && !g.tailOk) {
-        warnings.push(`game ${row.id}: play-by-play doesn't add up to the final score; box score kept, clutch and 4th-quarter lines not counted yet`);
+        warnings.push(`game ${row.id} (${row.d} ${row.a} @ ${row.h}): ESPN's play-by-play doesn't add up to the final score; box score kept, clutch and 4th-quarter lines not counted yet`);
         row.hb = g.home; row.ab = g.away;
         if (g.players) { row.pl = {}; for (const [id, x] of Object.entries(g.players)) { row.pl[id] = [x.side === "home" ? 0 : 1, x.starter ? 1 : 0, x.min, ...x.s]; if (x.name) (out.names ??= {})[id] = x.name; } notProven(row, setZero(row, g.players), warnings); }
         if (g.misc) setMisc(row, g.misc);
@@ -144,7 +144,7 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
       }
       // 0.145.0: plays short a basket before the 4th quarter (NYK@MIN 11/19 sat out of every 4th-quarter and clutch table
       // for five days): the score is set back on the line score at each period, and the 4th quarter on is counted.
-      if (!g.scoreOk && g.tailOk) { row.pq = g.badPeriods; warnings.push(`game ${row.id}: play-by-play is short in period ${g.badPeriods.join(", ")} (not the 4th or overtime); counted, the score set back on the line score at each period`); }
+      if (!g.scoreOk && g.tailOk) { row.pq = g.badPeriods; warnings.push(`game ${row.id} (${row.d} ${row.a} @ ${row.h}): ESPN's play-by-play is short in period ${g.badPeriods.join(", ")} (not the 4th or overtime); counted, the score set back on the line score at each period`); }
       else delete row.pq;
       row.hb = g.home; row.ab = g.away;
       row.cl = g.clutch ? [g.clutch.home, g.clutch.away] : 0;
@@ -249,6 +249,45 @@ export function saveStore(dir, store, fsImpl) {
  * team's season record; for today's games not yet started it's the record through yesterday, for a final one it
  * includes that game. Returns [{ team, espn: "10-2", store: "9-2" }] for teams that differ.
  */
+/**
+ * 0.286.0: whose record is wrong, and which game. The user, 12/8/26, of the home page's warning box: "How do we fix the
+ * error banner … so it is able to diagnose and find the right information?"; to "a check that compares two feeds tests
+ * each feed first and names the one that fails … Next would be our results against ESPN's records": "Yes". Until now
+ * recordCheck's finding was printed as "PHI is 13-3 on ESPN but 14-3 here (a game missing or extra; delete that date's
+ * file in history/results to re-read it)" (11/21, with MIL beside it): no game, no telling which side was wrong.
+ *
+ *   our results against themselves   a game counted twice (one id twice, or the same two teams on one day)
+ *   ESPN against itself              the finished regular-season games on its own schedule for the team against the
+ *                                    record its scoreboard prints. When its schedule adds up to our record, the printed
+ *                                    record is the one that is behind, and nothing here is wrong.
+ *   then game by game                in our results and not finished on ESPN's schedule; finished there and not here;
+ *                                    or in both with a different winner
+ *
+ * @param {{team, espn, store}} x   one finding of recordCheck
+ * @param {object[]} rows           the store's games
+ * @param {object[]|null} sched     ESPN's schedule for the team (readSchedule's games), null when it could not be read
+ * @param {(name: string) => string|null} tri   a team's name as ESPN prints it -> our code
+ * @returns {{ fault: "ours"|"espn"|null, sched: string|null, games: Array<{d, a, h, why}>, why?: string }}
+ */
+export function diagnoseRecord(x, rows, sched, tri) {
+  const mine = (rows || []).filter((g) => (g.h === x.team || g.a === x.team) && g.hs != null && g.as != null);
+  const seen = new Set(), twice = [];
+  for (const g of mine) { const keys = [`id ${g.id}`, `${g.d}|${g.a}|${g.h}`]; if (keys.some((k) => seen.has(k))) twice.push({ d: g.d, a: g.a, h: g.h, why: "counted twice here" }); keys.forEach((k) => seen.add(k)); }
+  if (twice.length) return { fault: "ours", sched: null, games: twice };
+  if (!sched) return { fault: null, sched: null, games: [], why: "ESPN's schedule for the team could not be read, so the game is not named" };
+  const fin = sched.filter((e) => e.final && e.seasonType === 2 && e.winner);
+  const w = fin.filter((e) => tri(e.winner) === x.team).length, schedRec = `${w}-${fin.length - w}`;
+  if (schedRec === x.store && schedRec !== x.espn) return { fault: "espn", sched: schedRec, games: [] };
+  const byId = new Map(fin.map((e) => [String(e.id), e])), have = new Set(mine.map((g) => String(g.id)));
+  const games = [
+    ...mine.filter((g) => !byId.has(String(g.id))).map((g) => ({ d: g.d, a: g.a, h: g.h, why: "in our results, not a finished game on ESPN's schedule" })),
+    ...fin.filter((e) => !have.has(String(e.id))).map((e) => ({ d: e.date, a: tri(e.away) || e.away, h: tri(e.home) || e.home, why: "finished on ESPN's schedule, not in our results" })),
+    ...mine.filter((g) => { const e = byId.get(String(g.id)); return e && (tri(e.winner) === x.team) !== ((g.hs > g.as ? g.h : g.a) === x.team); }).map((g) => ({ d: g.d, a: g.a, h: g.h, why: "the winner here is not ESPN's" })),
+  ].sort((p, q) => p.d.localeCompare(q.d));
+  if (games.length) return { fault: "ours", sched: schedRec, games };
+  return { fault: null, sched: schedRec, games: [], why: `ESPN's schedule adds up to ${schedRec} and no one game is in one and not the other` };
+}
+
 export function recordCheck(rows, games) {
   const W = {}, L = {};
   for (const g of rows) { if (g.hs == null || g.as == null) continue; const hw = g.hs > g.as; W[hw ? g.h : g.a] = (W[hw ? g.h : g.a] || 0) + 1; L[hw ? g.a : g.h] = (L[hw ? g.a : g.h] || 0) + 1; }

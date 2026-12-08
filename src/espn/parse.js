@@ -69,6 +69,7 @@ export function readSchedule(json) {
       teams: (c.competitors || []).map((k) => k.team?.displayName).filter(Boolean),
       home: (c.competitors || []).find((k) => k.homeAway === "home")?.team?.displayName || null,
       away: (c.competitors || []).find((k) => k.homeAway === "away")?.team?.displayName || null,
+      winner: (c.competitors || []).find((k) => k.winner === true)?.team?.displayName || null,   // 0.286.0: for the record check's own check of ESPN (results.js diagnoseRecord)
       // 0.203.0: where it is played (the city, and a neutral site), for the runs of games in a different city
       city: c.venue?.address?.city || null,
       neutral: c.neutralSite === true,

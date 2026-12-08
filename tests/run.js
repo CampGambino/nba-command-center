@@ -3167,8 +3167,8 @@ await bridgeChecks(ok, root);
   const empty = run((d) => { d.tonight.games[0].lines = []; d.briefing.top = []; });
   const conflict = run((d) => { d.watch.teams[1].notesStatus = "conflict"; d.watch.teams[1].notesWhy = "notes are dated 2026-11-19 but name POR as the opponent"; });
   const other = run(null, { copies: [{ name: "situations/oddlines.js", same: false }, { name: "anticipate/tonight.js", same: true }], bridge: { running: 26, published: 25 }, said: ["situations: odd lines not run: boom"] });
-  ok(CHECK_NAMES.length === 11 && clean.length === 0 && kinds(stale) === "stale" && /oddlive\.json was not rebuilt by this build: it is from 11\/19, 3:00 PM ET/.test(stale[0].text) && staleKept.length === 0
-    && kinds(day) === "day,day" && kinds(out) === "out,out" && /#1 in the briefing is about Stephen Curry, who is listed out tonight/.test(out[0].text) && /line 1 of GSW at MEM \(a pre-game card in NBA Live\) is about Jimmy Butler, who is listed doubtful/.test(out[1].text)
+  ok(CHECK_NAMES.length === 11 && clean.length === 0 && kinds(stale) === "stale" && /^The site's build · oddlive\.json: this build did not write it again; the copy is from 11\/19, 3:00 PM ET\. On the site: /.test(stale[0].text) && staleKept.length === 0
+    && kinds(day) === "day,day" && kinds(out) === "out,out" && /· Stephen Curry: #1 in the briefing is about him, and he is listed out tonight/.test(out[0].text) && /· Jimmy Butler: line 1 of GSW at MEM \(a pre-game card in NBA Live\) is about him, and he is listed doubtful tonight/.test(out[1].text)
     && quest.length === 0 && kinds(ended) === "ended" && kinds(junk) === "junk" && /MEM averages NaN/.test(junk[0].text) && kinds(empty) === "empty,empty" && kinds(conflict) === "conflict" && kinds(other) === "copies,bridge,said",
     "self-check (0.125): a clean build finds nothing; a file the build did not rewrite, a file for another day, a top line about a player who is out, a streak that is over, a broken value, a game with no lines, notes set aside, a stale copy, a bridge version apart and a step's complaint are each named in a sentence (a file the guard kept and a questionable player are not)",
     JSON.stringify({ clean, stale, day: kinds(day), out: out.map((c) => c.text.slice(0, 70)), quest, ended: kinds(ended), junk: kinds(junk), empty: kinds(empty), conflict: kinds(conflict), other: kinds(other) }));
@@ -3313,7 +3313,7 @@ await bridgeChecks(ok, root);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ncc-ci-"));
   fs.mkdirSync(path.join(tmp, "scripts")); fs.mkdirSync(path.join(tmp, "docs", "data"), { recursive: true });
   fs.copyFileSync(path.join(root, "scripts", "ci.js"), path.join(tmp, "scripts", "ci.js"));
-  fs.mkdirSync(path.join(tmp, "src", "site"), { recursive: true }); for (const f of ["notes-guard.js", "selfcheck.js"]) fs.copyFileSync(path.join(root, "src", "site", f), path.join(tmp, "src", "site", f));   // 0.124, 0.125: the guard's rule and the self-check are modules
+  fs.mkdirSync(path.join(tmp, "src", "site"), { recursive: true }); for (const f of ["notes-guard.js", "selfcheck.js", "complaint.js"]) fs.copyFileSync(path.join(root, "src", "site", f), path.join(tmp, "src", "site", f));   // 0.124, 0.125: the guard's rule and the self-check are modules
   fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
   const watchOld = JSON.stringify({ today: "2026-11-15", teams: [{ notesStatus: "current" }], v: "old" });
   const stub = (name, body) => fs.writeFileSync(path.join(tmp, "scripts", name), body);
@@ -7899,7 +7899,7 @@ await bridgeChecks(ok, root);
   const T0 = Date.parse("2026-11-28T18:41:00Z"), at = (h) => new Date(T0 - h * 36e5).toISOString();
   const chk = (h, t = T0) => selfCheck({ data: { buzz: { generatedAt: at(h) } }, buildStart: t });
   const sum = chk(0.45), late = chk(31), summer = selfCheck({ data: { buzz: { generatedAt: new Date(Date.parse("2026-08-01T12:00:00Z") - 40 * 36e5).toISOString() } }, buildStart: Date.parse("2026-08-01T12:00:00Z") });
-  ok(sum.length === 0 && late.length === 1 && /^buzz\.json is from .*: the morning buzz check \(the 8:13 AM scheduled task\) has not written a new one in 30 hours$/.test(late[0].text) && summer.length === 0,
+  ok(sum.length === 0 && late.length === 1 && /^The morning buzz check \(the 8:13 AM scheduled task\) · buzz\.json: no new copy in 30 hours; the one on the site is from 11\/27, 6:41 AM ET\. On the site: the page that reads it shows older data\. Next: .* Needs a look\.$/.test(late[0].text) && summer.length === 0,
     "build check (0.187.1; the user, 11/28, a screenshot of \"buzz.json was not rebuilt by this build\"): the buzz file is written by the morning task, so a build doesn't flag it; it is flagged only when the task hasn't written one in 30 hours, October to June",
     JSON.stringify({ sum, late }));
 }
@@ -10564,19 +10564,22 @@ await bridgeChecks(ok, root);
     "played check (0.285.1; the home page's Build check box, 12/8: five players ESPN gave 2 to 25 minutes were each said to have \"no check-in in NBA.com's rotations\"): a rotation that is broken, or that the pull has marked as lacking, is not used: the game gets one line saying so and naming the pull's last day (7 days after the game; after it, that NBA.com did not fix it), no player with minutes is questioned, and no few-seconds game is taken out or added by it; the other team's rotation still is used",
     JSON.stringify([a1.warn, on("2026-12-15"), a1.dropped, g1.z, a2.warn, a2.dropped.map((d) => d.name), g2.z]));
 
-  // 0.285.2: the line reaches the home page whole. The build cuts a step's note at 220 characters (scripts/ci.js) and the
-  // self-check puts the step's name in front; its own cut was 220 again, and the first build on 0.285.1 showed
-  // "…reads the game again through 12/". Each wording fits both, and a line that is cut says so.
+  // 0.285.2: the line reaches the home page whole. The build cut a step's note at 220 characters (scripts/ci.js) and the
+  // self-check put the step's name in front and cut at 220 again: the first build on 0.285.1 showed "…reads the game again
+  // through 12/". 0.286.0 (the user, 12/8: "Yes" to every line "in full"): nothing is cut to fit any more. The limit is a
+  // guard against a page of output (1,500), and each wording goes out in the four parts of src/site/complaint.js.
   {
-    const S = await import("../src/site/selfcheck.js"), ci = fs.readFileSync(path.join(root, "scripts", "ci.js"), "utf8");
+    const S = await import("../src/site/selfcheck.js"), C = await import("../src/site/complaint.js"), ci = fs.readFileSync(path.join(root, "scripts", "ci.js"), "utf8");
     const both = [a1.warn[0], on("2026-12-15")[0]].map((w) => `played check: ${w}`), T0 = Date.parse("2026-12-08T15:00:00Z");
-    const shown = both.map((n) => S.selfCheck({ data: {}, buildStart: T0, said: [`situations: ${S.cutLine(n, 220)}`] }).filter((c) => c.check === "said").map((c) => c.text));
-    const long = S.selfCheck({ data: {}, buildStart: T0, said: [`situations: ${"word ".repeat(80)}`] }).filter((c) => c.check === "said")[0].text;
-    ok(both.every((n) => n.length <= 220) && shown[0].length === 1 && shown[0][0] === `situations: ${both[0]}` && /through 12\/14$/.test(shown[0][0]) && shown[1][0] === `situations: ${both[1]}` && /\(look at this one\)$/.test(shown[1][0])
-      && S.SAID_MAX === 240 && long.length <= 240 && /word…$/.test(long) && S.cutLine("short", 220) === "short" && S.cutLine("x".repeat(221), 220).length === 220
-      && /\.map\(\(l\) => cutLine\(l, 220\)\)/.test(ci) && /const \{ cutLine \} = await import\("\.\.\/src\/site\/selfcheck\.js"\)/.test(ci),
-      "build notes (0.285.2; the home page, 12/8: the one line of 0.285.1 ended \"through 12/\"): a step's note is cut at 220 characters and the self-check, which puts the step's name in front, at 240, so a note the build kept whole is shown whole; both wordings of the broken-rotation line fit; a line that is cut ends in \"…\"",
-      JSON.stringify([both.map((n) => n.length), shown, long.slice(-12)]));
+    const shown = both.map((n) => S.selfCheck({ data: {}, buildStart: T0, said: [`situations: ${S.cutLine(n, S.SAID_MAX)}`] }).filter((c) => c.check === "said").map((c) => c.text));
+    const long = S.selfCheck({ data: {}, buildStart: T0, said: [`situations: a long part: ${"word ".repeat(80)}`] }).filter((c) => c.check === "said")[0].text;
+    ok(shown[0].length === 1 && shown[0][0] === "NBA.com · GSW @ NOP, 12/7: its check-in times for NOP and GSW are broken (stints end before they begin). On the site: ESPN's box score stands. Lineups for that game are missing or short for NOP and GSW. Next: the nightly pull reads the game again through 12/14. Nothing needed from you."
+      && shown[1][0] === "NBA.com · GSW @ NOP, 12/7: its check-in times for NOP and GSW are broken (stints end before they begin). On the site: ESPN's box score stands. Lineups for that game are missing or short for NOP and GSW. Next: NBA.com had not fixed it by 12/14, the pull's last read. It stays until the rotation is filled from the play-by-play, which needs that game's box score from Basketball-Reference. Needs a look."
+      && C.isFull(shown[0][0]) && C.isFull(shown[1][0]) && S.SAID_MAX === 1500 && C.isFull(long) && (long.match(/word/g) || []).length === 80 && !/…/.test(long)
+      && S.cutLine("short", 220) === "short" && S.cutLine("x".repeat(221), 220).length === 220 && /…$/.test(S.cutLine(`${"word ".repeat(400)}`, S.SAID_MAX))
+      && /\.map\(\(l\) => cutLine\(l, SAID_MAX\)\)/.test(ci) && !/cutLine\(l, 220\)/.test(ci) && /const NOTE_MAX = 12;/.test(ci) && /const \{ cutLine, SAID_MAX \} = await import\("\.\.\/src\/site\/selfcheck\.js"\)/.test(ci),
+      "build notes (0.285.2, 0.286.0; the home page, 12/8: the one line of 0.285.1 ended \"through 12/\"): a step's complaint reaches the home page whole, in four parts (whose data, which game, what it changes, what happens next and whether he is needed); both wordings of the broken-rotation line do; an 80-word message is not cut; only a page of output is, and it ends in \"…\"",
+      JSON.stringify([shown, long.slice(-60)]));
   }
 
   // every rotation on file is whole, or its file says which team's isn't (so the pull reads it again and the checks leave it alone)
@@ -10590,6 +10593,103 @@ await bridgeChecks(ok, root);
     && /import \{ wholeRotation, gameLength \} from "\.\.\/src\/situations\/played\.js"/.test(fr) && /notWhole\(R, \[g\.home, g\.away\]\)\.map\(\(t\) => `rot \$\{t\}`\)/.test(fr) && /\(j\.incomplete\?\.length \|\| notWhole\(j\.rot, \[g\.home, g\.away\]\)\.length\) && daysSince\(j\.d\) <= RETRY_DAYS/.test(fr) && !/R\[t\]\?\.length >= 5/.test(fr),
     "rotations pull (0.285.1): every rotation on file is whole or its file says which team's isn't; the pull marks a rotation whose stints don't add up to the whole game (the old bar, five stints or more, let New Orleans's twelve through) and treats a file with one as lacking, so the game is read again for 7 days",
     `${wholeN} of ${n} whole; not whole and not marked: ${unmarked.join(", ") || "none"}`);
+}
+// ---------- 0.286.0: the home page's warning box says whose data is at fault, which game, what it changes and what
+// happens next (the user, 12/8, of the box that morning: "How do we fix the error banner at top of command center homepage
+// so it is able to diagnose and find the right information?"; to "every line says four things in full" and "a check that
+// compares two feeds tests each feed first and names the one that fails": "Yes"). ----------
+{
+  const C = await import("../src/site/complaint.js"), S = await import("../src/site/selfcheck.js"), P = await import("../src/situations/played.js");
+  const say = (line, check = "said") => C.present(check, line);
+  // real lines: this morning's, and kinds the box has printed since 11/18 (each as the build wrote it)
+  const L = {
+    five: say("situations: played check: 2026-12-07 GSW @ NOP: ESPN gives Bryce McGowens 15 minutes, but he is no check-in in NBA.com's rotations: kept (look at this one)"),
+    adds: say("situations: played check: 2026-12-07 GSW @ NOP: ESPN gives Bryce McGowens 15 minutes, but he is no check-in in NBA.com's rotations (ESPN's minutes for NOP add up to 241; five players for the game is 240): kept (look at this one)"),
+    off: say("situations: played check: 2026-12-07 GSW @ NOP: ESPN gives Bryce McGowens 15 minutes, but he is no check-in in NBA.com's rotations (ESPN's minutes for NOP add up to 262; five players for the game is 240): kept (look at this one)"),
+    out: say("situations: played check: 2026-11-27 GSW @ POR: ESPN gives Minutes But Out 30 minutes, but he is listed Out on the league's injury report that night: kept (look at this one)"),
+    cameo: say("situations: played check: Sat is counted for 2026-11-27 GSW @ POR: ESPN has him not playing, NBA.com has him on the floor for 30 seconds"),
+    zero: say("situations: played check: No Stint is not counted for 2026-11-27 GSW @ POR: 0 minutes and no check-in in NBA.com's rotations"),
+    career: say("situations: career logs: 1 player with past seasons and no games on file (run tools/build-career-logs.mjs): Jusuf Nurkić"),
+    crash: say("situations: odd lines, tonight: firstSeason is not defined"),
+    feed: say("situations: headlines not read: fetch failed"),
+    twice: say("situations: situations: game 401910021 (2026-11-19 NYK @ MIN): summary incomplete"),
+    box: say("situations: game 401910021 (2026-11-19 NYK @ MIN): box totals 110-98 don't match the final 112-98"),
+    short: say("situations: game 401910021 (2026-11-19 NYK @ MIN): ESPN's play-by-play is short in period 1 (not the 4th or overtime); counted, the score set back on the line score at each period"),
+    inj: say("situations: injury report: none could be read in the last 6 slots; the last one written for today stays"),
+    json: say("watch.json is not valid JSON"),
+    more: say("situations: and 3 more: 3 more complaints from this step are in the build's log on GitHub, not here"),
+    none: say("tonight: something with no colon after it"),
+    buzz: say("buzz.json is from 12/5, 8:20 AM ET: the morning buzz check (the 8:13 AM scheduled task) has not written a new one in 30 hours", "stale"),
+    notes: say("MIN's notes are set aside: notes are dated 2026-12-02 but name LAL as the opponent; the schedule says LAC. Check the notes before using them. Twice this has been a misread header, so read the first lines of the PDF", "conflict"),
+    edwards: say('#7 in the briefing is about Anthony Edwards, who is listed out tonight: "Anthony Edwards (All-NBA 99% on Kalshi): can miss 3 more games"', "out"),
+  };
+  const bad = Object.entries(L).filter(([, t]) => !C.isFull(t)).map(([k]) => k);
+  ok(!bad.length && C.isFull(C.full({ source: "ESPN", about: "a game", what: "x.", effect: "y", next: "z", you: false })) && !C.isFull("situations: played check: a plain line") && C.present("said", L.five) === L.five
+    && /^ESPN and NBA\.com disagree · Bryce McGowens, GSW @ NOP, 12\/7: ESPN's box score gives him 15 minutes; NBA\.com's rotation has no check-in for him\. On the site: his game is counted, as ESPN has it\. Next: .+ Needs a look\.$/.test(L.five)
+    && /^ESPN and NBA\.com disagree · /.test(L.adds) && /ESPN's minutes for NOP add up to 241, and five players for the game is 240, so its box score adds up too/.test(L.adds) && /ESPN's box score adds up and NBA\.com's rotation passed its own test/.test(L.adds)
+    && /^ESPN · Bryce McGowens, GSW @ NOP, 12\/7: /.test(L.off) && /add up to 262, and five players for the game is 240: its box score does not add up/.test(L.off) && C.ESPN_MIN_SLACK === 6
+    && /^ESPN and the league's injury report disagree · Minutes But Out, GSW @ POR, 11\/27: .*the league's injury report listed him Out that night/.test(L.out)
+    && /^ESPN · Sat, GSW @ POR, 11\/27: .* On the site: the game is counted as one he played\. Next: settled\. Nothing needed from you\.$/.test(L.cameo) && /^ESPN · No Stint, GSW @ POR, 11\/27: .* On the site: the game is not counted as one he played\./.test(L.zero)
+    && /^The site's career file · Jusuf Nurkić: he has past seasons and no games on file/.test(L.career) && /Needs a look\.$/.test(L.career)
+    && L.crash === 'The site\'s own code · the results and storylines step, "odd lines, tonight": firstSeason is not defined. On the site: that part is missing from this build\'s pages, or shows the last build\'s version. Next: it fails the same way on every build until the code is fixed. Needs a look.'
+    && /^A feed that did not answer · the results and storylines step, "headlines not read": fetch failed\. .* Next: the next build asks again\. Nothing needed from you\.$/.test(L.feed)
+    && /^ESPN · NYK @ MIN, 11\/19: its summary of the game is not whole yet/.test(L.twice) && /^ESPN · NYK @ MIN, 11\/19: its box score adds up to 110-98 \(home-away\) and its own scoreboard has the final at 112-98/.test(L.box) && /^ESPN · NYK @ MIN, 11\/19: its play-by-play is short of its own line score in period 1\. .* Nothing needed from you\.$/.test(L.short)
+    && /^The league's injury report · tonight's report: none could be read in the last 6 slots/.test(L.inj) && /^The site's build · watch\.json: /.test(L.json) && /^The site's build · the results and storylines step: 3 more complaints from this step did not fit here/.test(L.more)
+    && /^The build's notes and milestones step · a message with no rule of its own: "something with no colon after it"\. On the site: not known from the message\./.test(L.none)
+    && /^The morning buzz check \(the 8:13 AM scheduled task\) · buzz\.json: /.test(L.buzz) && /^MIN's game notes · tonight's notes: notes are dated 2026-12-02 but name LAL as the opponent; the schedule says LAC\. Check the notes before using them\. On the site: none of MIN's notes lines/.test(L.notes)
+    && /^A storyline against the league's injury report · Anthony Edwards: #7 in the briefing is about him, and he is listed out tonight/.test(L.edwards),
+    "warning box (0.286.0; the user, 12/8: \"How do we fix the error banner … so it is able to diagnose and find the right information?\"): every line says whose data is at fault, which game or player, what it changes on the site, what happens next and whether he is needed; this morning's five lines name ESPN and NBA.com as disagreeing, and ESPN alone when its minutes for the team do not add up to five players; a part of the build that fails is told from its error (a feed that did not answer, or the site's own code); a message with no rule says so",
+    JSON.stringify([bad, L.five, L.off.slice(0, 160), L.none]));
+
+  // every complaint the main build step can print when one of its parts fails, and each kind the self-check writes, comes out in the shape
+  const sit = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const labels = [...sit.matchAll(/console\.error\(`([^`$]{3,90}?):? ?\$\{e\.(?:message|stack \|\| e\.message)\}`\)/g)].map((m) => m[1].replace(/[:( ]+$/, ""));
+  const plain = labels.map((l) => say(`situations: ${l}: boom`)).filter((t) => !C.isFull(t) || /a message with no rule of its own/.test(t));
+  const T0 = Date.parse("2026-12-08T15:00:00Z");
+  const mixed = S.selfCheck({ data: { buzz: { generatedAt: new Date(T0 - 40 * 36e5).toISOString() } }, buildStart: T0, copies: [{ name: "espn/parse.js", same: false }], bridge: { running: 74, published: 73 },
+    said: ["situations: splits not written: boom", "situations: splits not written: boom", "flow: seeded lists: fetch failed"] });
+  ok(labels.length >= 55 && !plain.length && mixed.length === 5 && mixed.every((c) => C.isFull(c.text)) && mixed.filter((c) => /splits not written/.test(c.text)).length === 1,
+    "warning box (0.286.0): each of the main step's parts that can fail (its \"… not written: <error>\" lines) and every line the self-check returns comes out in the four parts, never as a bare message; a line said twice is said once",
+    JSON.stringify([labels.length, plain.slice(0, 3), mixed.map((c) => c.text.slice(0, 50))]));
+
+  // ESPN's box score gets its own test in the played check: the team's minutes against five players for the game
+  const zero = [0, 0, 0, 0], q4 = [25, 25, 25, 25];
+  const mk = (extraMin) => ({ id: "1", d: "2026-11-27", h: "POR", a: "GSW", hq: q4, aq: q4, pl: { a: [0, 1, 48, 20], b: [0, 1, 48, 10], c: [0, 1, 48, 8], d: [0, 1, 48, 6], e: [0, 1, 33, 4], f: [0, 0, 15 + extraMin, 2], u: [1, 1, 30, 9] } });
+  const rot = { POR: [["1", "Aa", 0, 28800], ["2", "Bb", 0, 28800], ["3", "Cc", 0, 28800], ["4", "Dd", 0, 28800], ["5", "Ee", 0, 28800]], GSW: [["9", "Uu", 0, 18000]] };
+  const nm = { a: "Aa", b: "Bb", c: "Cc", d: "Dd", e: "Ee", f: "Ff", u: "Uu" };
+  const w1 = P.auditPlayed({ rows: [mk(0)], names: nm, nba: { "2026-11-27|GSW|POR": { rot } }, outByDate: {} }).warn, w2 = P.auditPlayed({ rows: [mk(22)], names: nm, nba: { "2026-11-27|GSW|POR": { rot } }, outByDate: {} }).warn;
+  ok(w1.length === 1 && w1[0] === "2026-11-27 GSW @ POR: ESPN gives Ff 15 minutes, but he is no check-in in NBA.com's rotations (ESPN's minutes for POR add up to 240; five players for the game is 240): kept (look at this one)"
+    && /^ESPN and NBA\.com disagree · Ff, GSW @ POR, 11\/27/.test(say(`situations: played check: ${w1[0]}`)) && /add up to 262; five players for the game is 240\)/.test(w2[0]) && /^ESPN · Ff, GSW @ POR, 11\/27: .*its box score does not add up/.test(say(`situations: played check: ${w2[0]}`)),
+    "played check (0.286.0; \"a check that compares two feeds tests each feed first and names the one that fails\"): when ESPN gives a player minutes and NBA.com's rotation has no check-in for him, ESPN's minutes for the team are added up against five players for the game; the line carries the sum, and names ESPN when it is off",
+    JSON.stringify([w1, w2]));
+
+  // our results against ESPN's records: each side is tested against itself, and the game is named
+  const { diagnoseRecord } = await import("../src/situations/results.js"), { readSchedule } = await import("../src/espn/parse.js"), { teamFromText } = await import("../src/teams.js");
+  const rowsD = [{ id: "1", d: "2026-10-22", h: "BOS", a: "DAL", hs: 110, as: 100 }, { id: "2", d: "2026-10-24", h: "NYK", a: "BOS", hs: 90, as: 99 }];
+  const ev = (id, date, home, away, winner, done = true) => ({ id, date: `${date}T23:30Z`, seasonType: { type: 2 }, competitions: [{ status: { type: { completed: done } }, competitors: [{ homeAway: "home", team: { displayName: home }, winner: winner === home }, { homeAway: "away", team: { displayName: away }, winner: winner === away }] }] });
+  const B = "Boston Celtics", D = "Dallas Mavericks", N = "New York Knicks", M = "Miami Heat";
+  const sch = (...e) => readSchedule({ events: e }), two = [ev("1", "2026-10-22", B, D, B), ev("2", "2026-10-24", N, B, B)];
+  const behind = diagnoseRecord({ team: "BOS", espn: "1-0", store: "2-0" }, rowsD, sch(...two), teamFromText);
+  const missing = diagnoseRecord({ team: "BOS", espn: "2-1", store: "2-0" }, rowsD, sch(...two, ev("3", "2026-10-26", M, B, M), ev("4", "2026-10-28", B, D, null, false)), teamFromText);
+  const extra = diagnoseRecord({ team: "BOS", espn: "1-0", store: "2-0" }, rowsD, sch(two[0]), teamFromText);
+  const flipped = diagnoseRecord({ team: "BOS", espn: "1-1", store: "2-0" }, rowsD, sch(two[0], ev("2", "2026-10-24", N, B, N)), teamFromText);
+  const twiceD = diagnoseRecord({ team: "BOS", espn: "2-0", store: "3-0" }, [...rowsD, { ...rowsD[0] }], sch(...two), teamFromText);
+  const blind = diagnoseRecord({ team: "BOS", espn: "1-0", store: "2-0" }, rowsD, null, teamFromText);
+  ok(sch(...two)[0].winner === B && behind.fault === "espn" && behind.sched === "2-0" && !behind.games.length
+    && missing.fault === "ours" && missing.sched === "2-1" && JSON.stringify(missing.games) === JSON.stringify([{ d: "2026-10-26", a: "BOS", h: "MIA", why: "finished on ESPN's schedule, not in our results" }])
+    && extra.fault === "ours" && extra.games.length === 1 && extra.games[0].d === "2026-10-24" && /in our results, not a finished game on ESPN's schedule/.test(extra.games[0].why)
+    && flipped.fault === "ours" && flipped.games.length === 1 && flipped.games[0].why === "the winner here is not ESPN's" && twiceD.fault === "ours" && twiceD.games[0].why === "counted twice here"
+    && blind.fault === null && /could not be read/.test(blind.why)
+    && /diagnoseRecord\(x, rows, sched, teamFromText\)/.test(sit) && !/delete that date's file in history\/results to re-read it/.test(sit) && !/console\.error\(`results check: \$\{off\.map/.test(sit),
+    "results check (0.286.0; the box on 11/21: \"PHI is 13-3 on ESPN but 14-3 here (a game missing or extra; delete that date's file in history/results to re-read it)\"): a record that differs from ESPN's is diagnosed before it is said: our results against themselves (a game counted twice), ESPN's own schedule against the record its scoreboard prints (ESPN is behind when its schedule adds up to ours), then the game that is in one and not the other or has another winner, by date and teams",
+    JSON.stringify([behind, missing, extra.games, flipped.games, twiceD.games, blind]));
+
+  // the build keeps a complaint whole and says how many it left out; the page's own sentences say what happens next
+  const ci = fs.readFileSync(path.join(root, "scripts", "ci.js"), "utf8"), ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), rs = fs.readFileSync(path.join(root, "src", "situations", "results.js"), "utf8");
+  ok(/const NOTE_MAX = 12;/.test(ci) && /lines\.slice\(0, NOTE_MAX\)\.map\(\(l\) => cutLine\(l, SAID_MAX\)\)/.test(ci) && /`and \$\{more\} more: /.test(ci) && /const CHECK_MAX = 20;/.test(ci) && /\^at \.\+:\\d\+:\\d\+\\\)\?\$/.test(ci)
+    && /Next: the next build runs that step again\. Needs a look\./.test(ix) && /moves on\. Nothing needed from you\./.test(ix) && (ix.match(/Nothing needed from you unless this is still here after it\./g) || []).length === 2 && /Needs a look if this is still here tomorrow\./.test(ix)
+    && (rs.match(/`game \$\{row\.id\} \(\$\{row\.d\} \$\{row\.a\} @ \$\{row\.h\}\): /g) || []).length >= 5 && !/`game \$\{row\.id\}: /.test(rs),
+    "warning box (0.286.0): a step's complaint is kept whole, past twelve from one step (twenty in all) the number left out is said, a stack trace's lines are not complaints; the page's own sentences (a step that failed, notes kept, a slate not finished, a late build) say what happens next and whether he is needed; a warning about one game names it by date and teams, not only by ESPN's id");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

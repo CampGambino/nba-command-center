@@ -107,7 +107,16 @@ export function auditPlayed({ rows, names = {}, nba = {}, outByDate = {}, today 
           if (has === false && !(min > 0)) warn.push(`${game}: ${name} (0 minutes) is not in NBA.com's rotations under that name, and NBA.com has ${unmatched.join(", ")} unmatched: kept, not confirmed`);
           continue;
         }
-        if (min > 0) { warn.push(`${game}: ESPN gives ${name} ${min} minutes, but he is ${why.join(" and has ")}: kept (look at this one)`); continue; }
+        // 0.286.0 (the user, 12/8: "Yes" to "a check that compares two feeds tests each feed first and names the one that
+        // fails"): NBA.com's rotation has passed its own test to get here (0.285.1). ESPN's box score gets one too: a
+        // team's minutes add up to five players for the game's length (whole minutes, so a few either way). The line
+        // carries the sum, and src/site/complaint.js names ESPN when it is off by more than its ESPN_MIN_SLACK.
+        if (min > 0) {
+          const periods = Math.max((g.hq || []).length, (g.aq || []).length), want = periods >= 4 ? 5 * (48 + 5 * (periods - 4)) : null;
+          const sum = ids.reduce((a, x) => a + (g.pl[x][2] > 0 ? g.pl[x][2] : 0), 0);
+          warn.push(`${game}: ESPN gives ${name} ${min} minutes, but he is ${why.join(" and has ")}${want ? ` (ESPN's minutes for ${tri} add up to ${sum}; five players for the game is ${want})` : ""}: kept (look at this one)`);
+          continue;
+        }
         g.z = (g.z || []).filter((x) => x !== String(id));
         if (!g.z.length) delete g.z;
         dropped.push({ id: String(id), name, d: g.d, game, team: tri, why: why.join("; ") });
