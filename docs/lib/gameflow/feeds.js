@@ -114,6 +114,15 @@ export function espnToFeeds(sum){
     return ath[1] || undefined;      // fall back to ESPN's ordering
   };
 
+  /* 0.290.0: who made the steal ("Derrick Jones Jr. lost ball turnover (De'Aaron Fox steals)") and who blocked the shot
+     ("Devin Vassell blocks Darius Garland 's 3-foot driving layup"), read out of the play text by name as the assister is,
+     ESPN's second participant the fallback. The runs without a stat read them (src/gameflow/lastplay.js): until now a steal
+     or a block was only in the box score, so a run's minutes could not start at his last one. */
+  const idOfName = nm => { nm=nm.trim().toLowerCase(); if(byName.has(nm)) return byName.get(nm);
+    const hit=byLast.get(nm.split(" ").slice(-1)[0]); return hit || undefined; };
+  const stealerFrom = (p, ath) => { const m=/\(([^)]+?)\s+steals?\)/i.exec(p.text||""); return m ? (idOfName(m[1]) || ath[1] || undefined) : undefined; };
+  const blockerFrom = (p, ath) => { const m=/^(.+?)\s+blocks\s/i.exec(p.text||""); return m ? (idOfName(m[1]) || ath[1] || undefined) : undefined; };
+
   /* 0.145.0: the running score. ESPN's plays carry a score on each play, but it can run ahead of the final (POR at LAL
      10/27: Portland 138 on a 136 final) or fall short of it (NYK at MIN 11/19: a Minnesota 2 missing in the 1st
      quarter, 102-97 on a 102-99 final): 12 of 258 game files ended on a wrong score. In order:
@@ -167,7 +176,8 @@ export function espnToFeeds(sum){
       push(p,{actionType:kind, subType:T(p), personId:ath[0]||0,
               shotResult:p.scoringPlay?"Made":"Missed",
               ...espnShotSpot(p),
-              assistPersonId: p.scoringPlay ? assisterFrom(p,ath) : undefined});
+              assistPersonId: p.scoringPlay ? assisterFrom(p,ath) : undefined,
+              ...(!p.scoringPlay && blockerFrom(p,ath) ? {blockPersonId: blockerFrom(p,ath)} : {})});
       continue;
     }
     if(kind==="freethrow"){
@@ -178,7 +188,8 @@ export function espnToFeeds(sum){
     if(kind==="period"){ push(p,{actionType:"period", subType:"end", personId:0}); continue; }
     if(kind==="game"){   push(p,{actionType:"game",   subType:"end", personId:0}); continue; }
     if(kind==="review"){ push(p,{actionType:"timeout",subType:"review", personId:0}); continue; }
-    push(p,{actionType:kind, subType:T(p), personId:ath[0]||0});
+    push(p,{actionType:kind, subType:T(p), personId:ath[0]||0,
+            ...(kind==="turnover" && stealerFrom(p,ath) ? {stealPersonId: stealerFrom(p,ath)} : {})});
   }
 
   const mkTeam = (c) => {
@@ -247,7 +258,9 @@ export function espnToFeeds(sum){
 // 2 (0.141.13): last-minute clocks read ("58.8" was 0:00); files of an older version are read again by scripts/flow.js.
 // 3 (0.145.0): the running score rebuilt from the scoring plays (12 of 258 files ended on a wrong score; 3 of 8 others
 // sampled were off the line score at a period's end).
-export const FLOW_VERSION = 3;
+// 4 (0.290.0): who made each steal and blocked each shot (the action's 14th place), for the runs without a stat; every file
+// on hand is read again once.
+export const FLOW_VERSION = 4;
 const STAT_KEYS = ["points", "plusMinusPoints", "foulsPersonal", "assists", "reboundsTotal", "steals", "blocks", "turnovers",
   "fieldGoalsMade", "fieldGoalsAttempted", "threePointersMade", "threePointersAttempted", "freeThrowsMade", "freeThrowsAttempted"];
 const clockNum = (c) => { const m = /PT(\d+)M([\d.]+)S/.exec(c || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : 0; };
@@ -257,7 +270,8 @@ const minNum = (s) => { const m = /PT(\d+)M/.exec(s || ""); return m ? Number(m[
 /**
  * {pbp, box} from espnToFeeds -> a compact game: { v, id, g: game header, t: [away, home] teams, d: [types], s: [subtypes], a: [actions] }.
  * An action is [period, clock seconds left, team (0 away, 1 home, or the raw id), type, subtype, person, result (1 made, 0 missed),
- * home score, away score, x, y, assister, stated distance (shots) or 1 (technical foul)].
+ * home score, away score, x, y, assister, stated distance (shots) or 1 (technical foul), who stole the ball (a turnover) or
+ * blocked the shot (a missed shot), 0.290.0].
  * Kept: everything the Game Flow page reads. Dropped: play text, except a shot's stated distance ("26-foot") and whether
  * a foul was a technical, the only two things the page reads out of it.
  */
@@ -271,7 +285,7 @@ export function compactFeeds({ pbp, box }) {
     const tech = x.actionType === "foul" && /technical/i.test(x.description || "") ? 1 : null;
     const row = [x.period, clockNum(x.clock), teamIx(x.teamId), ti(types, x.actionType), ti(subs, x.subType ?? ""), x.personId ?? 0,
       x.shotResult === "Made" ? 1 : x.shotResult === "Missed" ? 0 : null, Number(x.scoreHome), Number(x.scoreAway),
-      x.x ?? null, x.y ?? null, x.assistPersonId ?? null, dist != null ? Number(dist) : tech];
+      x.x ?? null, x.y ?? null, x.assistPersonId ?? null, dist != null ? Number(dist) : tech, x.stealPersonId ?? x.blockPersonId ?? null];
     while (row.length > 9 && row[row.length - 1] == null) row.pop();
     return row;
   });
@@ -287,7 +301,7 @@ export function expandFeeds(c) {
   const teams = c.t;
   let order = 0;
   const actions = c.a.map((r) => {
-    const [period, clk, tm, ty, st, person, res, sh, sa, x, y, ast, extra] = r;
+    const [period, clk, tm, ty, st, person, res, sh, sa, x, y, ast, extra, other] = r;
     const actionType = c.d[ty], subType = c.s[st];
     order += 100;
     const shot = actionType === "2pt" || actionType === "3pt";
@@ -300,7 +314,9 @@ export function expandFeeds(c) {
     if (shot) {
       if (x != null && y != null) Object.assign(out, { x, y, sx: x - 25, sy: y });
       out.assistPersonId = ast ?? undefined;
+      if (other != null) out.blockPersonId = other;
     }
+    if (other != null && actionType === "turnover") out.stealPersonId = other;
     return out;
   });
   const mkTeam = (t) => ({ teamId: t.id, teamTricode: t.tri, teamCity: t.city, teamName: t.name, score: t.score, statistics: {},

@@ -941,7 +941,13 @@ try {
         for (const id of Object.keys(pg)) { const r = guide.get(keyFn(NAMES[id] || "")); if (r?.length) careers[id] = Object.fromEntries(["min", "fta", "fg3a", "blk", "stl", "ast", "reb", "tov"].map((k) => [k, r.reduce((a, x) => a + (x[K[k]] || 0), 0)])); }
         // 0.233.0: a zero run is also set against every game of his career (the career-logs file; none without it)
         let careerFile = null; try { careerFile = (await pastLogs()).career; } catch { /* the lines are said without the career clause */ }
-        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, career: careerFile, today };
+        // 0.290.0: a zero run's minutes count from his last one, read from that game's Game Flow file (src/gameflow/lastplay.js)
+        const LP = await import("../src/gameflow/lastplay.js"), models = new Map(), flowDir = path.join(root, "docs", "data", "flow", String(store.season || ""));
+        const after = (gid, pid, k, count) => {
+          if (!models.has(gid)) { let mo = null; try { mo = LP.flowModel(JSON.parse(fs.readFileSync(path.join(flowDir, `${gid}.json`), "utf8"))); } catch { /* no file: whole games */ } models.set(gid, mo); }
+          return LP.afterLast(models.get(gid), pid, k, count);
+        };
+        const args = { rows, names: NAMES, stars: prep.stars || {}, careers, career: careerFile, today, after };
         const sets = { zero: [...C.zeroRunLines(args), ...C.quarterZeroLines(args)], usage: C.usageLines(args), markrec: C.markRecordLines(args), winloss: C.winLossLines(args), q4bench: C.q4BenchLines(args),
           minutes: C.minutesRunLines(args), astto: C.astToLines(args), teamlead: C.teamLeaderLines(args), since: C.sinceLeaderLines(args), trio: C.trioLines(args) };
         for (const L of Object.values(sets)) prep.lines.push(...L);

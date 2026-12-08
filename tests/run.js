@@ -10894,6 +10894,53 @@ await bridgeChecks(ok, root);
     "pre-game cards (0.289.0, bridge v75): the self-check's count of NBA Live's pre-game cards is the bridge's for every slate size, so a card about a player listed out is found among all the cards a game gets (it looked at the first 3 lines), siteOnly lines left out as the bridge leaves them; docs/NBA-LIVE.md gives the rule",
     JSON.stringify(out));
 }
+// ---------- 0.290.0: a run without a stat counts its minutes from his last one, out of the play-by-play ----------
+// The user, 12/8, of "De'Aaron Fox hasn't had a steal in 6 straight games (183 minutes)": "he presumably didn't end the game he
+// last recorded a steal at the last second … are we checking for that or just going by box scores?" Box scores only, until now.
+{
+  const F = await import("../src/gameflow/feeds.js"), LP = await import("../src/gameflow/lastplay.js"), C = await import("../src/situations/concepts.js");
+  const sum = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "tests", "fixtures", "espn-summary.json.gz"))));
+  const orig = F.espnToFeeds(sum), c = F.compactFeeds(orig), back = F.expandFeeds(JSON.parse(JSON.stringify(c)));
+  const box = {}; for (const t of [orig.box.game.awayTeam, orig.box.game.homeTeam]) for (const p of t.players) box[p.personId] = p.statistics;
+  const count = (acts, f) => acts.reduce((o, a) => { const id = a[f]; if (id) o[id] = (o[id] || 0) + 1; return o; }, {});
+  const st = count(back.pbp.game.actions, "stealPersonId"), bl = count(back.pbp.game.actions, "blockPersonId");
+  const off = Object.entries(box).filter(([id, x]) => (st[id] || 0) !== (x.steals || 0) || (bl[id] || 0) !== (x.blocks || 0));
+  ok(F.FLOW_VERSION === 4 && Object.values(st).reduce((a, x) => a + x, 0) > 5 && Object.values(bl).reduce((a, x) => a + x, 0) > 2 && !off.length,
+    "game flow (0.290.0): the reader keeps who made each steal and blocked each shot, and they add up to every player's steals and blocks in the box score (file version 4: every file is read again once)", off.map(([id]) => id).join(", "));
+
+  // his time on the floor after his last steal, from his stints; a wrong count, or a file from before steals were kept, gives none
+  const mo = LP.flowModel(c), [sid, sn] = Object.entries(st).sort((a, b) => b[1] - a[1])[0], pl = mo.players.get(sid);
+  const lastT = Math.max(...mo.acts.filter((a) => String(a.stealPersonId) === sid).map((a) => a._t));
+  const want = Math.round(pl.stints.reduce((s, x) => s + Math.max(0, x.et - Math.max(x.st, lastT)), 0));
+  const got = LP.afterLast(mo, sid, "stl", sn);
+  const old = LP.flowModel({ ...c, a: c.a.map((r) => r.slice(0, 13)) });
+  const ftaId = Object.keys(box).find((id) => box[id].freeThrowsAttempted > 0);
+  ok(got && got.sec === want && got.n === sn && got.sec <= pl.calcMin * 60 + 1 && LP.afterLast(mo, sid, "stl", sn + 1) === null && LP.afterLast(old, sid, "stl", sn) === null
+    && LP.afterLast(old, ftaId, "fta", box[ftaId].freeThrowsAttempted) !== null,
+    "zero runs (0.290.0): his seconds on the floor after his last steal are his stints after its time; a count off his box score, or a file without steals, gives none (the run keeps whole games)", JSON.stringify({ got, want }));
+
+  // a kicked ball is not a turnover; an end-of-quarter heave the box score leaves out is set aside when the count is off
+  const fake = (acts) => ({ acts: acts.map((a, i) => ({ actionType: "3pt", personId: "9", _t: a, subType: i === 2 ? "Heave Jump Shot" : "Jump Shot" })), players: new Map([["9", { stints: [{ st: 0, et: 2880 }] }]]) });
+  ok(!LP.PLAY_OF.tov({ actionType: "turnover", subType: "Kicked Ball", personId: "9" }, "9") && LP.PLAY_OF.tov({ actionType: "turnover", subType: "Bad Pass\nTurnover", personId: "9" }, "9")
+    && LP.afterLast(fake([100, 700, 1440]), "9", "fg3a", 2)?.sec === 2180 && LP.afterLast(fake([100, 700, 1440]), "9", "fg3a", 3)?.sec === 1440,
+    "zero runs (0.290.0): a kicked ball (a violation) is not a turnover; threes are counted without a heave when the box score leaves it out");
+
+  // the line: Pat One's 8 games without a free throw attempt are 272 minutes; with 10 more after his last one on 11/12, 282
+  const IXT = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
+  const row = (o) => { const r = Array(19).fill(0); for (const [k, v] of Object.entries(o)) r[IXT[k]] = v; return r; };
+  const rows = Array.from({ length: 20 }, (_, i) => ({ id: `c${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 105, as: 100,
+    pl: { p1: row({ starter: 1, min: 34, pts: 20, fgm: 8, fga: 16, fta: i >= 12 ? 0 : 6, ftm: i >= 12 ? 0 : 4, tov: 2, ast: 3, reb: 5, stl: 1, blk: 1 }), q1: row({ side: 1, starter: 1, min: 48, pts: 30, fgm: 12, fga: 25, fta: 4, reb: 10, ast: 5, tov: 3, stl: 1, blk: 1 }) } }));
+  const asked = [], after = (gid, pid, k, n) => { asked.push(`${gid} ${pid} ${k} ${n}`); return gid === "c11" && pid === "p1" && k === "fta" && n === 6 ? { sec: 600 } : null; };
+  const line = (a) => C.zeroRunLines({ rows, names: { p1: "Pat One", q1: "Q One" }, careers: {}, after: a }).find((l) => l.player === "Pat One");
+  const w = line(after), wo = line(null), none = line(() => null);
+  ok(/hasn't attempted a free throw in 8 straight games \(282 minutes since his last on 11\/12\)$/.test(w?.text) && w.cols.minutes === 282 && w.cols.tail === 10 && w.cols.lastOn === "2026-11-12" && w.chance < wo.chance
+    && /in 8 straight games \(272 minutes\)$/.test(wo?.text) && none?.text === wo.text && asked.includes("c11 p1 fta 6"),
+    "zero runs (0.290.0): the minutes after his last one join the run's (\"282 minutes since his last on 11/12\"), and its chance; with none found, the run's whole games, as before", JSON.stringify([w?.text, wo?.text]));
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), th = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
+  ok(/const args = \{ rows, names: NAMES, stars: prep\.stars \|\| \{\}, careers, career: careerFile, today, after \};/.test(sj) && /LP\.afterLast\(models\.get\(gid\), pid, k, count\)/.test(sj)
+    && /c\.lastOn \? `<span title="Counted from his last one, on \$\{md\(c\.lastOn\)\}/.test(th),
+    "zero runs (0.290.0): the build reads each run's last game from its Game Flow file, and the Streaks page says where the minutes start");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

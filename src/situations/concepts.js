@@ -67,15 +67,18 @@ export function gamesByPlayer(rows) {
 }
 
 // ---------- zero runs ----------
+// 0.290.0: with `on`, the day of his last one, the minutes count from it (see zeroRunLines' `after`): "(211 minutes since his
+// last on 11/19)"; without, the run's whole games, as before.
+const zmin = (m, on) => `(${fmt(m)} minutes${on ? ` since his last on ${md(on)}` : ""})`;
 export const ZERO_STATS = [
   // key, how a run says it, the good side?, weight
-  ["fta", (n, m) => `hasn't attempted a free throw in ${n} straight games (${fmt(m)} minutes)`, false, 0],
-  ["fg3a", (n, m) => `hasn't attempted a three in ${n} straight games (${fmt(m)} minutes)`, false, -0.1],
-  ["blk", (n, m) => `hasn't blocked a shot in ${n} straight games (${fmt(m)} minutes)`, false, -0.1],
-  ["stl", (n, m) => `hasn't had a steal in ${n} straight games (${fmt(m)} minutes)`, false, -0.1],
-  ["ast", (n, m) => `hasn't had an assist in ${n} straight games (${fmt(m)} minutes)`, false, 0],
-  ["reb", (n, m) => `hasn't had a rebound in ${n} straight games (${fmt(m)} minutes)`, false, 0],
-  ["tov", (n, m) => `hasn't committed a turnover in ${n} straight games (${fmt(m)} minutes)`, true, 0],
+  ["fta", (n, m, on) => `hasn't attempted a free throw in ${n} straight games ${zmin(m, on)}`, false, 0],
+  ["fg3a", (n, m, on) => `hasn't attempted a three in ${n} straight games ${zmin(m, on)}`, false, -0.1],
+  ["blk", (n, m, on) => `hasn't blocked a shot in ${n} straight games ${zmin(m, on)}`, false, -0.1],
+  ["stl", (n, m, on) => `hasn't had a steal in ${n} straight games ${zmin(m, on)}`, false, -0.1],
+  ["ast", (n, m, on) => `hasn't had an assist in ${n} straight games ${zmin(m, on)}`, false, 0],
+  ["reb", (n, m, on) => `hasn't had a rebound in ${n} straight games ${zmin(m, on)}`, false, 0],
+  ["tov", (n, m, on) => `hasn't committed a turnover in ${n} straight games ${zmin(m, on)}`, true, 0],
 ];
 const SEASON_ZERO = { fta: "free throw attempts", fg3a: "3-point attempts", blk: "blocks", stl: "steals", ast: "assists", reb: "rebounds", tov: "turnovers" };
 export const ZERO = { games: 3, p: 0.002, baseMin: 150, careerMin: 500 };
@@ -120,8 +123,12 @@ const seasonYear = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return
  * (his rarest), tonight's notes. The season zero: the most minutes anyone has played this season with none of a stat, said
  * when his career rate makes none in that many minutes as unlikely as a run (a center with no threes isn't news).
  * With `career` (0.233.0), the run is also set against every game of his career: see ZERO_CAREER.
+ * With `after` (0.290.0): after(gameId, playerId, stat, count) → { sec } or null, his seconds on the floor after his last one
+ * in the game he had it (src/gameflow/lastplay.js, from the Game Flow files). Those minutes join the run's: its minutes,
+ * chance and text count from his last one, not from the next game. Asked only when the whole of that game could make the
+ * line; the games count and the career clause are unchanged (the career file has no play-by-play).
  */
-export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, career = null } = {}) {
+export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, career = null, after = null } = {}) {
   const P = gamesByPlayer(rows), out = [], wholeRun = new Set();
   const totalMin = Object.fromEntries(Object.entries(P).map(([id, gs]) => [id, gs.reduce((a, x) => a + x.min, 0)]));
   const minRank = Object.fromEntries(Object.entries(totalMin).sort((a, b) => b[1] - a[1]).map(([id], i) => [id, i + 1]));
@@ -131,12 +138,15 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, 
     let best = null;
     for (const [k, say, good, w] of ZERO_STATS) {
       let i = gs.length - 1; while (i >= 0 && !(gs[i][k] > 0)) i--;
-      const run = gs.slice(i + 1), n = run.length, m = Math.round(run.reduce((a, x) => a + x.min, 0));
-      if (n < ZERO.games || !m) continue;
+      const run = gs.slice(i + 1), n = run.length, games = run.reduce((a, x) => a + x.min, 0);
+      if (n < ZERO.games || !Math.round(games)) continue;
       const rest = gs.slice(0, i + 1), rm = rest.reduce((a, x) => a + x.min, 0);
       const c = careers[id], cr = c?.min >= ZERO.careerMin && c[k] != null ? c[k] / c.min : null;
       const rate = rm >= ZERO.baseMin ? rest.reduce((a, x) => a + x[k], 0) / rm : cr;
       if (!rate) continue;
+      // 0.290.0: his minutes after his last one, in that game
+      const lastG = i >= 0 ? gs[i] : null, tail = lastG && after && Math.exp(-rate * (games + lastG.min)) <= ZERO.p ? after(lastG.g.id, id, k, lastG[k]) : null;
+      const tailMin = tail?.sec > 0 ? tail.sec / 60 : 0, m = Math.round(games + tailMin), lastOn = tailMin ? lastG.d : null;
       const p = Math.exp(-rate * m);
       if (p > ZERO.p) continue;
       const prom = stars[name] ?? 0;
@@ -151,8 +161,8 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, 
       const clause = most ? `, the longest of his career${Z.long >= 2 ? ` (previously ${Z.long})` : ""}` : ties ? ", matching the longest of his career" : since ? `, his longest since ${mdy(since)}` : "";
       const span = back ? `, going back to ${seasonYear(Z.tailFrom) === seasonYear(run[0].d) - 1 ? "last season" : mdy(Z.tailFrom)} (every game this season, ${n})` : i < 0 ? ", every game he has played this season" : "";
       const score = 2.8 + Math.min(1.2, (lg10(pr) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0) + (most ? ZERO_CAREER.push : ties ? ZERO_CAREER.push / 2 : 0);
-      if (!best || score > best.score) best = { score, text: `${name} ${say(N, M)}${span}${clause}`, k, p: pr, whole: i < 0,
-        cols: { stat: k, good, games: N, minutes: M, per36: r1(rate * 36), whole: i < 0, ...(back ? { seasonGames: n, seasonMinutes: m, from: Z.tailFrom } : {}), ...(on ? { careerLong: Z.long, careerLongMin: Z.longMin, careerGames: Z.games, ...(most ? { careerMost: true } : {}) } : {}) } };
+      if (!best || score > best.score) best = { score, text: `${name} ${say(N, M, lastOn)}${span}${clause}`, k, p: pr, whole: i < 0,
+        cols: { stat: k, good, games: N, minutes: M, per36: r1(rate * 36), whole: i < 0, ...(lastOn ? { lastOn, tail: Math.round(tailMin) } : {}), ...(back ? { seasonGames: n, seasonMinutes: m, from: Z.tailFrom } : {}), ...(on ? { careerLong: Z.long, careerLongMin: Z.longMin, careerGames: Z.games, ...(most ? { careerMost: true } : {}) } : {}) } };
     }
     if (best) { out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `zero|${id}`, zero: { stat: best.k, chance: Number(best.p.toPrecision(2)) }, score: r2(best.score), text: best.text, chance: Number(best.p.toPrecision(2)), cols: best.cols }); if (best.whole) wholeRun.add(`${id}|${best.k}`); }
   }
