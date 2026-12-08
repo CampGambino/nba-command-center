@@ -252,7 +252,7 @@ year), so a game from an earlier season opens.
 | Direction | Message | When, and what happens |
 |---|---|---|
 | out | `{ type: "gf-ready" }` | Once, after the season's list of games has loaded. Wait for it before sending anything. |
-| out | `{ type: "gf-height", height }` | Whenever the page's height changes. `height` is a number of pixels, sent as measured: the page holds it to no range. Expect a small value while a game loads, then the full one. NBA Live accepts a height from 200 to 8000 px and ignores any other (under 200, over 8000, not a number): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range (its session, 12/7). So a small value while a game loads does nothing. One case follows from that: when the page has only words to show (a game that isn't in the list: 60 px, measured 12/7), the frame stays at its last height with the words at the top. |
+| out | `{ type: "gf-height", height }` | Whenever the page's height changes. `height` is a number of pixels, sent as measured: the page holds it to no range. Expect a small value while a game loads, then the full one. NBA Live accepts a height from 40 to 8000 px (the floor was 200 until NBA Live 2026.12.08) and ignores any other (under 40, over 8000, not a number): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range (its session, 12/7 and 12/8). The page's smallest state is taken now: when it has only words to show (a game that isn't in the list: 60 px, measured 12/7), the frame closes down to the words instead of keeping its last height. |
 | in | `{ type: "gf-select", gameId, date }` | Switches to that game with no reload. A date in another season loads that season's list in the same page (a few seconds). |
 | in | `{ type: "gf-refresh", gameId }` | Reads the game again and redraws. Acted on only when `gameId` is the game on screen, and at most once in 30 seconds. If the read fails, the drawing stays. |
 
@@ -300,11 +300,20 @@ night's 33 points could read as the season's 3rd-best game.
   unchanged.
 - A player's row is never a zero. Minutes are rounded to the whole minute, as in `best`.
 - **A row does not say home or road** (neither does `best`): the opponent is a team code and nothing more. "vs" or "@" can't
-  be written from it.
+  be written from it. NBA Live needs no such mark: a line of its season lists shows the value and the name (its session, 12/8).
+- **Every game at or above a list's last value is in the list.** That is how a list is cut, and NBA Live may rely on it to
+  show a list as it stood before an earlier night: leave out the rows dated on or after that night, and what is left is every
+  game before it at or above the list's last value. A list cut that way can be shorter than ten rows, and it says nothing
+  about games under that value. Checked 12/8/26 on the published file against the site's per-game team files
+  (`data/teams/<team>.json`, 8,950 player lines): all 15 player lists, 230 rows, the same; a test repeats it on every run.
+- **How NBA Live reads it** (its session, 12/8, 2026.12.08.1): it takes the block as it is and ignores it if the rows are not
+  high to low, a date is after `through`, or a list's first value is not `best`'s. It reads up to 40 rows of a list. Nothing
+  here caps a list's length (the ties with the tenth are all listed), so a list can pass 40 rows.
 - None of tonight's games are in the file, so the box scores NBA Live watches tonight still have to be added to a list.
 - **The file moves to the next day at the first build after midnight Eastern** (12/8/26: built 12:07 AM, `today` 2026-12-08,
   `through` 2026-12-07). From then it holds the night's games that had finished by that build, while a late game can still be
-  in progress.
+  in progress. NBA Live 2026.12.08 keeps the earlier copy in memory and uses it for the night it fits; a page opened fresh
+  after the roll has no such copy.
 - Checked 12/8/26 against ESPN's game logs for every player on a list (`tools/check-top-espn.mjs`; 13 of the 15 stats, ESPN's
   log has no offensive or defensive rebounds): 208 rows, 92 players, none different, no game missing. The team lists were not
   checked against a second source; they come from the same box scores as `best.team`.

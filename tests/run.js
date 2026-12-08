@@ -3720,14 +3720,16 @@ await bridgeChecks(ok, root);
       const dep = nl.slice(nl.indexOf("- **What NBA Live depends on:**"), nl.indexOf("- **A foul card's bench note**"));
       ok(/That read stays as it is: closed 12\/7 with no change/.test(nl) && /NBA Live's rule stays as 2026\.12\.07\.5 made it \(2026\.12\.07\.6[^)]*\) and goes by the key only/.test(nl) && /depends on\s+nothing about `chase` here/.test(nl)
         && !/not built until the user says yes/.test(nl) && dep.length > 100 && !/chase/.test(dep)
-        && /NBA Live accepts a height from 200 to 8000 px/.test(nl) && /if\(h>0 && h!==EMB\.height\)\{ EMB\.height=h; embPost\(\{ type:"gf-height", height:h \}\); \}/.test(gfj) && !/Math\.(min|max)\([^)]*(200|8000)/.test(gfj),
-        "NBA-LIVE.md (0.280.1): the one read with no card saying 40 is closed with no change (NBA Live goes by the key only; nothing about chase is on the list of what it depends on), and the frame's height is sent as measured, with NBA Live's range of 200 to 8000 px written beside it"); }
+        && /NBA Live accepts a height from 40 to 8000 px/.test(nl) && /if\(h>0 && h!==EMB\.height\)\{ EMB\.height=h; embPost\(\{ type:"gf-height", height:h \}\); \}/.test(gfj) && !/Math\.(min|max)\([^)]*(200|8000)/.test(gfj),
+        "NBA-LIVE.md (0.280.1): the one read with no card saying 40 is closed with no change (NBA Live goes by the key only; nothing about chase is on the list of what it depends on), and the frame's height is sent as measured, with NBA Live's range written beside it (200 to 8000 px then; 40 to 8000 from NBA Live 2026.12.08, 0.284.1)"); }
     // 0.281.1 (NBA Live's session, pasted by the user 12/7 11:08 PM: "A height under 200 is ignored. The frame keeps the height it
     // already has. That is 900 px when the frame is first made, or the last height you sent that was in range… Same for anything
     // over 8000 or not a number."). The page says so, and says what follows for the one state that is under 200.
-    ok(/ignores any other \(under 200, over 8000, not a number\): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range/.test(nl)
-      && /when the page has only words to show \(a game that isn't in the list: 60 px, measured 12\/7\), the frame stays at its last height/.test(nl),
-      "NBA-LIVE.md (0.281.1): a gf-height outside 200 to 8000 px is ignored by NBA Live and the frame keeps its height (900 px at first, or the last one in range); the page says so and names the one state it sends under 200 for");
+    // 0.284.1 (NBA Live's session, pasted by the user 12/8 8:22 AM: "The gf-height floor is now 40 px (was 200). The ceiling is still
+    // 8000."): the range on the page is 40 to 8000, and the 60 px state is no longer one NBA Live ignores.
+    ok(/ignores any other \(under 40, over 8000, not a number\): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range/.test(nl)
+      && /the floor was 200 until NBA Live 2026\.12\.08/.test(nl) && /when it has only words to show \(a game that isn't in the list: 60 px, measured 12\/7\), the frame closes down to the words/.test(nl) && !/from 200 to 8000 px/.test(nl),
+      "NBA-LIVE.md (0.281.1, 0.284.1): a gf-height outside 40 to 8000 px is ignored by NBA Live and the frame keeps its height (900 px at first, or the last one in range); the floor was 200 until NBA Live 2026.12.08, so the page's 60 px state now closes the frame down to its words");
     // 0.281.2 (NBA Live's session, pasted by the user 12/7 11:45 PM: "2026.12.07.6 is out… Nothing you depend on changed… CHA@TOR:
     // the scoreboard went final about 2 minutes before ESPN's summary did. Your \"24 offensive rebounds\" card showed about 2
     // minutes after the final… I can't tell whether your 90-second fallback fired or the box going final did it."). The page
@@ -9632,6 +9634,21 @@ await bridgeChecks(ok, root);
     "highs (0.283.0): top lists the season's best single games in each of best's stats, high to low, ten rows plus every game tied with the tenth, over best's games (the Cup Championship and today left out); a player can be listed twice; the rows at the top value are best's holders in best's order; a player's zero is never a row",
     JSON.stringify({ pts: who(pts), stl: who(stl), team: tp, blk: T?.player?.blk }).slice(0, 900));
 
+  // 0.284.1 (NBA Live's session, pasted by the user 12/8 8:22 AM: "Your top block could serve past nights if I leave out rows dated
+  // on or after the slate's night. That works only if every game at or above a list's last value is in the block. Please confirm
+  // that holds."). It holds by how a list is cut; here it is counted from the games themselves, and a block cut to an earlier
+  // night is laid against the block as it was built for that night.
+  const playedLines = rows.filter((g) => !g.cupFinal && g.d < "2026-12-05").flatMap((g) => Object.entries(g.pl).map(([id, a]) => ({ id, d: g.d, pts: a[3], stl: a[13] })));
+  const whole = (k, list) => JSON.stringify(playedLines.filter((l) => l[k] >= list.at(-1)[0]).map((l) => `${l.id}|${l.d}|${l[k]}`).sort()) === JSON.stringify(list.map((r) => `${r[1]}|${r[4]}|${r[0]}`).sort());
+  const asOf = (day) => buildHighs({ rows, careerFile: null, names, today: day }).top.player.pts, lastNow = pts.at(-1)?.[0];
+  const cutTo = (day) => pts.filter((r) => r[4] < day), stood = (day) => asOf(day).filter((r) => r[0] >= lastNow);
+  ok(whole("pts", pts) && whole("stl", stl) && pts.length === 14 && lastNow === 36
+    // before 10/26: twelve games at 36 or more, the same rows the block built that morning had; before 10/24: six, fewer than ten
+    && JSON.stringify(cutTo("2026-10-26")) === JSON.stringify(stood("2026-10-26")) && cutTo("2026-10-26").length === 12
+    && JSON.stringify(cutTo("2026-10-24")) === JSON.stringify(stood("2026-10-24")) && cutTo("2026-10-24").length === 6 && asOf("2026-10-24").length === 6,
+    "highs (0.284.1): every game at or above a top list's last value is in the list, counted from the games; and the list with the rows dated on or after an earlier night left out is the list as it stood before that night, down to the block's last value (it can be shorter than ten rows)",
+    JSON.stringify({ now: who(pts), cut: who(cutTo("2026-10-24")), stood: who(stood("2026-10-24")) }).slice(0, 500));
+
   // The published file. A file built before 0.283.0 has no `top`: allowed until the morning of 12/8, then it must be there.
   const HF = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "highs.json"), "utf8"));
   if (!HF.top) {
@@ -9652,6 +9669,20 @@ await bridgeChecks(ok, root);
       // every player whose season high reaches the list's last value is on it, as many times as he has reached his high
       for (const [id, p] of Object.entries(HF.players)) { const s = p.s?.[k]; if (s && s[0] >= cut && list.filter((r) => r[1] === id && r[0] === s[0]).length !== s[1]) bad.push(`${tag}: ${p.n}'s season high of ${s[0]} (${s[1]} time${s[1] === 1 ? "" : "s"}) is not on the list that often`); }
     }
+    // 0.284.1: the same from this site's per-game team files, which another script writes (docs/data/teams/<team>.json): the
+    // player lines at or above each list's last value are that list's rows, no more and no fewer. The Cup Championship's day is
+    // left out of the count, as the highs file leaves the game out.
+    const tdir = path.join(root, "docs", "data", "teams"), cupFile = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-cup-\d{4}-\d\d\.json$/.test(f)).sort().pop();
+    const champ = JSON.parse(fs.readFileSync(path.join(root, "src", "data", cupFile), "utf8")).knockout?.championship;
+    const tl = []; let tkeys = null;
+    for (const f of fs.readdirSync(tdir).filter((x) => x.endsWith(".json"))) { const t = JSON.parse(fs.readFileSync(path.join(tdir, f), "utf8")); tkeys = t.keys; for (const g of t.games) if (g.pl && g.d <= HF.through && g.d !== champ) for (const [id, a] of Object.entries(g.pl)) tl.push([id, g.d, a]); }
+    let teamRows = 0;
+    for (const [k, list] of Object.entries(HF.top.player)) {
+      const i = tkeys.indexOf(k), cut = list.length ? list[list.length - 1][0] : Infinity;
+      const want = tl.filter((l) => Math.round(l[2][i]) >= cut && Math.round(l[2][i]) > 0).map((l) => `${l[0]}|${l[1]}|${Math.round(l[2][i])}`).sort(), have = list.map((r) => `${r[1]}|${r[4]}|${r[0]}`).sort();
+      teamRows += have.length;
+      if (i < 0 || JSON.stringify(want) !== JSON.stringify(have)) bad.push(`player.${k}: ${want.filter((x) => !have.includes(x)).length} game(s) at or above ${cut} in the team files are not on the list, ${have.filter((x) => !want.includes(x)).length} row(s) are not in the team files`);
+    }
     // the outside check, kept: the rows ESPN's game logs agreed with on 12/8/26 (tools/check-top-espn.mjs --pin), for the games
     // old enough that neither ESPN nor the build touches them again. A list's last value only rises, so a pinned game can leave a list; it can't change.
     const fx = JSON.parse(fs.readFileSync(path.join(root, "tests", "fixtures", "top-lists-2026-12-07.json"), "utf8"));
@@ -9663,7 +9694,7 @@ await bridgeChecks(ok, root);
       if (JSON.stringify(ours) !== JSON.stringify(theirs)) bad.push(`player.${k}: the games before ${fx.before} differ from what ESPN's game logs had on ${fx.checked} (ours not theirs: ${ours.filter((x) => !theirs.includes(x)).join(", ") || "none"}; theirs not ours: ${theirs.filter((x) => !ours.includes(x)).join(", ") || "none"})`);
     }
     ok(lists === SEASON_STATS.length + TEAM_STATS.length && !bad.length,
-      `highs.json (0.283.0): the published top lists (${lists} lists, ${nrows} rows, through ${HF.through}) run high to low with only ties after the tenth, start with best's holders, hold every player whose season high reaches a list, and keep the ${pinned} games ESPN's game logs agreed with on ${fx.checked}`,
+      `highs.json (0.283.0): the published top lists (${lists} lists, ${nrows} rows, through ${HF.through}) run high to low with only ties after the tenth, start with best's holders, hold every player whose season high reaches a list, hold every game at or above a list's last value and nothing else by the per-game team files (${teamRows} rows of ${tl.length} player lines), and keep the ${pinned} games ESPN's game logs agreed with on ${fx.checked}`,
       JSON.stringify(bad.slice(0, 6)));
   }
 
