@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.280.1 (2026-12-07): NBA-LIVE.md: the one read with no card saying 40 is closed with no change; the frame's height range
+
+- **What:** `docs/NBA-LIVE.md` no longer says a fix for the read between 40 points and the CAREER FEAT card is waiting on the user's yes. It says the read stays as it is, that NBA Live stays on 2026.12.07.5 and goes by the key only, and that nothing about `chase` is depended on. The Game Flow table gives NBA Live's accepted `gf-height` (200 to 8000 px) beside what the page does (sends its height as measured, any value above 0). No code changes
+- **Why:** NBA Live's session, pasted by the user 12/7: "Point 4 is closed with no change. JJ's rule is that when your 40-point-game card covers a player, NBA Live shows nothing for him… NBA Live still goes by the key only, so there is nothing new for you to add to the dependency list… NBA Live accepts any gf-height from 200 to 8000 px."
+- **Test:** 1,701 checks pass, 1 new (the page's words, no `chase` in the list of what NBA Live depends on, and the page's height line unchanged and unclamped); it fails on the page as it was. The 0.277.1 test no longer asks for "not built until the user says yes"
+- **Unproven:** what NBA Live does with a height outside its range is not known here. The page can send less than 200 while a game loads or when it only says a game isn't on the list; that is NBA Live's side to handle and no problem has been reported
+
 ## 0.280.0 (2026-12-07): The NBA Guide's record book read again column by column, and its "by series type" pages read for the first time
 
 - **What:** the record book (2026-27 NBA Guide, pp. 198-268) is read by where the words sit on the page (`tools/record-book-lines.py`), then by the same reader as before with four small rule fixes. 53 records change: 47 that read wrongly (lines under the wrong record at a column break, a wrapped line read as a value of "2014", a photo caption or "Regulation Game:" glued to an entry) and 6 never read (the youngest and oldest players). Ten NBA Cup records move from team to player and 189 get the right heading. New in the book: the "by series type" pages of the Playoffs and Finals books (pp. 234-242, 253-260), 561 lists and 1,378 entries ("Most points, 4-game series"), found under a new **Series** choice on the Record book tab together with the 11 one-series averages. The same lists as the 2026 Finals and Playoff guides print them, one postseason earlier, are in `src/data/nba-series-type-guides-2026.json` (582 lists, `tools/postseason/parse-series-type.py`)

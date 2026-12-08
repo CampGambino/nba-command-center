@@ -161,9 +161,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
     is held by the key and neither card says 40. Where no verge card was up (a 40-point first half), NBA Live's card
     shows alone for a read or two until the bridge's arrives. Measured by NBA Live's session on the 12/2 replay
     (Dončić, 45 points): its WATCH at update 44 (37 points), the bridge's ON THE VERGE at 45, 40 points at 47, CAREER
-    FEAT at 48, so update 47 had no card saying 40. Proposed 12/7 and not built until the user says yes: at 40 to 46
-    NBA Live holds its GAME card only when the card under the bridge's key has no `chase`, so its own card covers that
-    one read. That would rest on the line above: a verge card always carries `chase` and a feat card never does.
+    FEAT at 48, so update 47 had no card saying 40. That read stays as it is: closed 12/7 with no change, on the
+    user's rule as NBA Live's session gave it ("when your 40-point-game card covers a player, NBA Live shows nothing
+    for him"). NBA Live stays on 2026.12.07.5 and goes by the key only. A rule that looked at `chase` (hold the GAME
+    card only when the card under the key has none) was put forward 12/7 and is not built, so NBA Live depends on
+    nothing about `chase` here, and a 40-point game taken back and reached again needs nothing either.
   - **What NBA Live depends on:** that key, with the player id as on NBA Live's box score; `ended: true` on the story
     once it ends; and, from 2026.12.07.5, that the key stays in `ALERT_STORIES` from 40 points through the final. The
     bridge will say before the key is renamed, a plain `p<number>` board is added or removed, or a feat card starts
@@ -226,7 +228,7 @@ year), so a game from an earlier season opens.
 | Direction | Message | When, and what happens |
 |---|---|---|
 | out | `{ type: "gf-ready" }` | Once, after the season's list of games has loaded. Wait for it before sending anything. |
-| out | `{ type: "gf-height", height }` | Whenever the page's height changes. `height` is a number of pixels. Expect a small value while a game loads, then the full one. |
+| out | `{ type: "gf-height", height }` | Whenever the page's height changes. `height` is a number of pixels, sent as measured: the page holds it to no range. Expect a small value while a game loads, then the full one. NBA Live accepts a height from 200 to 8000 px (its session, 12/7). |
 | in | `{ type: "gf-select", gameId, date }` | Switches to that game with no reload. A date in another season loads that season's list in the same page (a few seconds). |
 | in | `{ type: "gf-refresh", gameId }` | Reads the game again and redraws. Acted on only when `gameId` is the game on screen, and at most once in 30 seconds. If the read fails, the drawing stays. |
 

@@ -3692,8 +3692,19 @@ await bridgeChecks(ok, root);
       ok(fireFn.length > 200 && /if \(was && ex && ex\.ended\) was\.ended = true;/.test(fireFn) && /if \(sig && was && was\.sig === sig && \(ex \|\| was\.ended\)\) \{ if \(ex\) state\.keys\[key\] = 1; return; \}/.test(fireFn)
         && /if \(card && card\.ended === true && String\(key\)\.indexOf\("cc-"\) === 0 && state\.sent\[key\]\) state\.sent\[key\]\.ended = true;/.test(bj)
         && /After the final, a trimmed key takes the 40-point game out of the panel/.test(nl) && /did not come back, at the trim or in 12 more alert\s+cycles/.test(nl) && /If the key is deleted during\s+the game, NBA Live's card comes back/.test(nl)
-        && /the feat\s+card never does \(`tests\/bridge\.js` holds both\)/.test(nl) && /update 47 had no card saying 40/.test(nl) && /not built until the user says yes/.test(nl),
+        && /the feat\s+card never does \(`tests\/bridge\.js` holds both\)/.test(nl) && /update 47 had no card saying 40/.test(nl),
         "NBA-LIVE.md (0.277.1): after the final, an ended 40-point key NBA Live has trimmed (a panel past 120 cards) is not sent again by the bridge and NBA Live's own card does not come back, so nothing marks that game; the page says so, gives the one read with no card saying 40 as NBA Live measured it, and the bridge still sends nothing for a card that ended and is gone"); }
+    // 0.280.1 (NBA Live's session, pasted by the user 12/7 10:08 PM: "Point 4 is closed with no change. JJ's rule is that when your
+    // 40-point-game card covers a player, NBA Live shows nothing for him. NBA Live stays on 2026.12.07.5… NBA Live still goes by
+    // the key only, so there is nothing new for you to add to the dependency list… NBA Live accepts any gf-height from 200 to
+    // 8000 px."). The page no longer says a fix is waiting on the user's yes, and gives the height range next to what the
+    // page really does: send any height above 0, as measured.
+    { const gfj = fs.readFileSync(path.join(root, "docs", "gameflow.js"), "utf8");
+      const dep = nl.slice(nl.indexOf("- **What NBA Live depends on:**"), nl.indexOf("- **A foul card's bench note**"));
+      ok(/That read stays as it is: closed 12\/7 with no change/.test(nl) && /NBA Live stays on 2026\.12\.07\.5 and goes by the key only/.test(nl) && /depends on\s+nothing about `chase` here/.test(nl)
+        && !/not built until the user says yes/.test(nl) && dep.length > 100 && !/chase/.test(dep)
+        && /NBA Live accepts a height from 200 to 8000 px/.test(nl) && /if\(h>0 && h!==EMB\.height\)\{ EMB\.height=h; embPost\(\{ type:"gf-height", height:h \}\); \}/.test(gfj) && !/Math\.(min|max)\([^)]*(200|8000)/.test(gfj),
+        "NBA-LIVE.md (0.280.1): the one read with no card saying 40 is closed with no change (NBA Live goes by the key only; nothing about chase is on the list of what it depends on), and the frame's height is sent as measured, with NBA Live's range of 200 to 8000 px written beside it"); }
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");
