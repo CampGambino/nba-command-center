@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.279.0 (2026-12-07): Game Flow inside NBA Live is drawn as NBA Live's own substitution pattern was: a name and a track, nothing beside them
+
+- **What:** in the frame only (`gameflow.html?embed=1`), the MIN / PTS / +/- columns, the foul count beside each name and the row of controls (runs rule, "shade by +/-", refresh) are not shown, the name column is 120px as in the original, and the bars take the rest of the width. Fouls stay as ticks on the bars. A bar is coloured the original's way: the team's colour mixed toward white until it reads on the dark lane (Miami a rose, not full red). The site's own Game Flow page is unchanged. `docs/NBA-LIVE.md` says what the frame shows. No message name or field changes
+- **Why:** the user, 12/7, with screenshots and then the file of NBA Live's own copy: "the display needs to replicate the original substitution pattern before swapping to this version. this version it too narrow with all the extra columns and list of fouls next to the name. images 2-4 are the preferred display… also, the runs drop down doesn't impact the substitution pattern in the nba live project."
+- **Test:** 1,687 checks pass, 1 new (the frame's rules, the colour rule on two colours, the page). Looked at: tonight's Heat at Pacers in the frame's page at 820px wide: two columns (120px and the track), no stat column, no foul chip, no controls, the margin chart's labels in full, no page error
+- **Unproven:** not seen inside NBA Live itself. Read from the original (nba-live 2026.11.25.2): its frame hid every control, so the runs rule there was always "unanswered"; taking the dropdown out is my reading of his last sentence, and one line of CSS brings it back
+- **Gives up:** inside the frame, the minutes, points and +/- totals and the foul count by the name (the full page has them; "open the full page" is NBA Live's link). One difference from the original that is left: it took team colours from ESPN at run time, the site uses its own table, so some teams differ in shade (Indiana is bluer than the original's slate)
+
 ## 0.278.0 (2026-12-07): Play-In: Dejounte Murray's assists settled from the NBA's own box scores; nothing is left open against either NBA book
 
 - **What:** on 4/17/2024 (Hawks at Bulls) the NBA's box score gives Murray 7 assists and Clint Capela 3; ESPN's gives 6 and 4, the team's 30 being the same. `tools/postseason/build-playin.mjs` now has a table (`NBA_BOX`) of the rows where the NBA's own box score is used over ESPN's, and stops if ESPN's number is no longer the one written there. Murray's Play-In assists come to 29 and his average to 7.3, as the Play-In guide and the NBA Guide both print. The foot of the Play-In tab names the row; "not settled" is now empty

@@ -209,7 +209,13 @@ https://campgambino.github.io/nba-command-center/gameflow.html?game=<ESPN game i
 
 Only `embed=1` turns the embed on. Without it the page is the full site page, and `date=` is not read.
 
-**What shows.** One game: its runs list, "shade by +/-" and the refresh button stay. The site header, menu, search, section
+**What shows.** One game, drawn as NBA Live's own copy drew it (0.279.0; the user, 12/7: "the display needs to replicate the
+original substitution pattern … too narrow with all the extra columns and list of fouls next to the name"): a name and a
+track for each player, the lineup, runs and biggest-swing rows, the score-margin chart and the legend. Not shown inside the
+frame: the MIN / PTS / +/- columns, the foul count beside a name (fouls are the ticks on the bars), and the row of controls
+(the runs rule is always "unanswered", there is no "shade by +/-", and the refresh is NBA Live's `gf-refresh`). A bar is the
+team's colour mixed toward white until it reads on the dark lane, as that copy did it; the team colours are the site's own,
+where the copy took ESPN's, so a few teams differ in shade (Indiana is bluer). The site header, menu, search, section
 tabs, the season, team and game pickers and the footnote are hidden. Dark, on #0a0c10.
 
 **`date=`.** The game's day. It picks which season's list to look in (October on belongs to the season that ends the next

@@ -169,6 +169,23 @@ function sideColours(awayTri, homeTri){
   return {[awayTri]:a, [homeTri]:h};
 }
 
+/* 0.279.0: inside NBA Live the bars are coloured as NBA Live's own copy coloured them (nba-live 2026.11.25.2): the team's
+   colour mixed toward white a fifth at a time until it clears the dark lane (2.4 to 1). That gives Miami a rose and Indiana
+   a slate, where the site's own lift for a dark page keeps the full hue. One thing is kept from the site that the copy
+   lacked: two teams whose colours come out alike (Dallas and Washington) are still told apart. */
+export function origFill(hex){
+  let [r,g,b]=hexRgb(hex), k=0;
+  while(k<8 && contrastOf([r,g,b],[16,21,29])<2.4){ r=Math.round(r+(255-r)*0.20); g=Math.round(g+(255-g)*0.20); b=Math.round(b+(255-b)*0.20); k++; }
+  return rgbHex([r,g,b]);
+}
+function embedColours(awayTri, homeTri){
+  const a=origFill(brandCol(awayTri));
+  let h=origFill(brandCol(homeTri));
+  if(rgbGap(a,h)<MIN_SIDE_GAP) h=origFill(brandAlt(homeTri));
+  if(rgbGap(a,h)<MIN_SIDE_GAP) h="#c8ced9";
+  return {[awayTri]:a, [homeTri]:h};
+}
+
 /** A team colour at low opacity, for fills that sit behind text. */
 export function tint(t, alpha){
   const h=brandCol(t).replace("#","");
@@ -335,7 +352,7 @@ function render(G, gameInfo){
   const away=G.box.awayTeam, home=G.box.homeTeam;
   /* One resolver for every colour in this chart, so the two sides can never be drawn the
      same. Everything below asks gc() rather than tcol() directly. */
-  const _gc=sideColours(away.teamTricode, home.teamTricode);
+  const _gc=EMBED ? embedColours(away.teamTricode, home.teamTricode) : sideColours(away.teamTricode, home.teamTricode);
   const gc = t => _gc[t] || tcol(t);
 
   /* ---------- game header ---------- */

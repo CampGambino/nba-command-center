@@ -3670,6 +3670,20 @@ await bridgeChecks(ok, root);
         && /ended or\s+not/.test(nl) && /2026\.12\.07\.5/.test(nl) && /The bridge deletes the key in one case only/.test(nl) && /would pass or tie a name on the board or add to a record he holds/.test(nl)
         && /the key stays in `ALERT_STORIES` from 40 points through the final/.test(nl) && /neither card says 40/.test(nl) && !/the user has not decided that one/.test(nl),
         "NBA-LIVE.md (0.276.1): NBA Live 2026.12.07.5 holds its 40-PT GAME card while the bridge's key is there, ended or not; the page says when the bridge's card exists, that the key is deleted in one case only (a verge card that never got there), and the one read where neither card says 40; the bridge's feat section deletes a card in that one place and takes a 40-point game back with retract", `${drops.length} dropCard calls`); }
+    // 0.279.0 (the user, 12/7, with screenshots of the frame and of NBA Live's own copy, then that copy's file: "the display needs
+    // to replicate the original substitution pattern before swapping to this version. this version it too narrow with all the
+    // extra columns and list of fouls next to the name. images 2-4 are the preferred display."). Inside the frame: a name and a
+    // track, no stat columns, no foul count by the name, no row of controls, and the copy's way of colouring a bar.
+    { const gj = fs.readFileSync(path.join(root, "docs", "gameflow.js"), "utf8"), gh = fs.readFileSync(path.join(root, "docs", "gameflow.html"), "utf8"), gc = fs.readFileSync(path.join(root, "docs", "gameflow.css"), "utf8");
+      const mix = (hex) => { let c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), k = 0; const lum = (v) => { const f = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+        const con = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+        while (k < 8 && con(c, [16, 21, 29]) < 2.4) { c = c.map((v) => Math.round(v + (255 - v) * 0.2)); k++; } return c.join(","); };
+      ok(/html\.embed \.grid\{grid-template-columns:var\(--namew\) 1fr;min-width:0;padding-right:26px\}/.test(gc) && /html\.embed \.grid \.st, html\.embed \.grid \.pf\{display:none\}/.test(gc) && /html\.embed \.controls\{display:none !important\}/.test(gc)
+        && /html\.embed:root\{ --namew:120px \}/.test(gc) && /const _gc=EMBED \? embedColours\(away\.teamTricode, home\.teamTricode\) : sideColours\(away\.teamTricode, home\.teamTricode\);/.test(gj)
+        && /while\(k<8 && contrastOf\(\[r,g,b\],\[16,21,29\]\)<2\.4\)\{ r=Math\.round\(r\+\(255-r\)\*0\.20\)/.test(gj) && /if\(rgbGap\(a,h\)<MIN_SIDE_GAP\) h=origFill\(brandAlt\(homeTri\)\);/.test(gj)
+        && mix("#98002E") === "173,51,88" && mix("#FDBB30") === "253,187,48" && /<div class="controls">/.test(gh)
+        && /Not shown inside the\s+frame: the MIN \/ PTS \/ \+\/- columns, the foul count beside a name/.test(nl) && /the runs rule is always "unanswered"/.test(nl) && !/its runs list, "shade by \+\/-" and the refresh button stay/.test(nl),
+        "Game Flow embed (0.279.0): inside NBA Live the chart is a name and a track as NBA Live's own copy drew it: the three stat columns, the foul count beside a name and the row of controls are not shown, and a bar is the team's colour mixed toward white until it reads on the dark lane (Miami's #98002E comes out the copy's rose, 173,51,88; a colour that already reads is left alone); two like-coloured teams are still told apart; docs/NBA-LIVE.md says what the frame shows"); }
     // 0.277.1 (NBA Live's session, pasted by the user 12/7, on the 12/2 replay with the panel past its 120-card cap: "The key is
     // gone from ALERT_STORIES. NBA Live's 40-PT GAME card … does not come back: not at the trim, and not in 12 more alert
     // cycles … You didn't resend the card either. So after a trim nothing in the panel marks the 40-point game."). The page

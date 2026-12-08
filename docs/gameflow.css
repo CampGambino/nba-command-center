@@ -29,6 +29,15 @@
   html.embed #season, html.embed #team, html.embed #game, html.embed #prev, html.embed #next{display:none !important}
   html.embed .wrap{max-width:none;padding:8px 10px 10px}
   html.embed, html.embed body{background:#0a0c10}
+  /* 0.279.0 (the user, 12/7, beside screenshots of NBA Live's own copy: "the display needs to replicate the original
+     substitution pattern … this version it too narrow with all the extra columns and list of fouls next to the name"): inside
+     NBA Live the chart is a name and a track, as that copy drew it (nba-live 2026.11.25.2): no MIN / PTS / +/- columns, no
+     foul count beside a name (the fouls stay as ticks on the bars), no row of controls. The site's own page keeps all of them. */
+  html.embed:root{ --namew:120px }
+  html.embed .grid{grid-template-columns:var(--namew) 1fr;min-width:0;padding-right:26px}   /* room for the margin chart's "+19" */
+  html.embed .grid .st, html.embed .grid .pf{display:none}
+  html.embed .grid .nm{font-size:11px}
+  html.embed .controls{display:none !important}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
     font:13px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
