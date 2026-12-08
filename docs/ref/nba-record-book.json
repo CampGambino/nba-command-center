@@ -5186,6 +5186,48 @@
 "book": "Regular season",
 "side": "player",
 "section": "Player Service",
+"title": "Youngest player, game (first career regular-season game)",
+"scope": "game",
+"entries": [
+{
+"value": "18 y, 6 d",
+"holder": "Andrew Bynum (Nov. 2, 2005, LA Lakers at Denver)"
+},
+{
+"value": "18 y, 53 d",
+"holder": "Jermaine O’Neal (Dec. 5, 1996, Portland at Denver)"
+},
+{
+"value": "18 y, 72 d",
+"holder": "Kobe Bryant (Nov. 3, 1996, LA Lakers vs. Minnesota)"
+}
+]
+},
+{
+"book": "Regular season",
+"side": "player",
+"section": "Player Service",
+"title": "Oldest player, game (last career regular-season game)",
+"scope": "game",
+"entries": [
+{
+"value": "45 y, 363 d",
+"holder": "Nat Hickey (Jan. 28, 1948, Providence at New York)"
+},
+{
+"value": "44 y, 224 d",
+"holder": "Kevin Willis (April 18, 2007, Dallas at Seattle)"
+},
+{
+"value": "43 y, 232 d",
+"holder": "Robert Parish (April 19, 1997, Chicago vs. New York)"
+}
+]
+},
+{
+"book": "Regular season",
+"side": "player",
+"section": "Player Service",
 "title": "Most teams played with, career",
 "scope": "career",
 "entries": [
@@ -24071,6 +24113,48 @@
 {
 "book": "Playoffs",
 "side": "player",
+"section": "Player Service",
+"title": "Youngest player, game (first career playoff game)",
+"scope": "game",
+"entries": [
+{
+"value": "18 y, 191 d",
+"holder": "Andrew Bynum (May 6, 2006, LA Lakers at Phoenix)"
+},
+{
+"value": "18 y, 194 d",
+"holder": "Jermaine O’Neal (April 25, 1997, Portland at LA Lakers)"
+},
+{
+"value": "18 y, 245 d",
+"holder": "Kobe Bryant (April 25, 1997, LA Lakers vs. Portland)"
+}
+]
+},
+{
+"book": "Playoffs",
+"side": "player",
+"section": "Player Service",
+"title": "Oldest player, game (last career playoff game)",
+"scope": "game",
+"entries": [
+{
+"value": "43 y, 254 d",
+"holder": "Robert Parish (May 11, 1997, Chicago at Atlanta)"
+},
+{
+"value": "42 y, 363 d",
+"holder": "Udonis Haslem (June 7, 2023, Miami vs. Denver)"
+},
+{
+"value": "42 y, 300 d",
+"holder": "Dikembe Mutombo (April 21, 2009, Houston at Portland)"
+}
+]
+},
+{
+"book": "Playoffs",
+"side": "player",
 "section": "Triple-Doubles",
 "title": "Most triple-doubles, career",
 "scope": "career",
@@ -29074,6 +29158,48 @@
 {
 "value": "48",
 "holder": "Rodney McCray, Houston vs. Boston, June 5, 1986"
+}
+]
+},
+{
+"book": "Finals",
+"side": "player",
+"section": "Player Service",
+"title": "Youngest player, Finals game (first career Finals game)",
+"scope": "game",
+"entries": [
+{
+"value": "18 y, 356 d",
+"holder": "Darko Milicic (June 10, 2004, Detroit vs. LA Lakers)"
+},
+{
+"value": "19 y, 129 d",
+"holder": "Jonathan Bender (June 7, 2000, Indiana at LA Lakers)"
+},
+{
+"value": "19 y, 239 d",
+"holder": "Jonathan Kuminga (June 2, 2022, Golden State vs. Boston)"
+}
+]
+},
+{
+"book": "Finals",
+"side": "player",
+"section": "Player Service",
+"title": "Oldest player, Finals game (last career Finals game)",
+"scope": "game",
+"entries": [
+{
+"value": "42 y, 363 d",
+"holder": "Udonis Haslem (June 7, 2023, Miami vs. Denver)"
+},
+{
+"value": "42 y, 58 d",
+"holder": "Kareem Abdul-Jabbar (June 13, 1989, LA Lakers vs. Detroit)"
+},
+{
+"value": "41 y, 129 d",
+"holder": "Herb Williams (June 25, 1999, New York vs. San Antonio)"
 }
 ]
 },

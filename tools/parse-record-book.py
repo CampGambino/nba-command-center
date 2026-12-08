@@ -25,7 +25,8 @@ BOOKS = [("REGULAR SEASON", "Regular season"), ("EMIRATES NBA CUP", "NBA Cup"), 
 PAGE_JUNK = re.compile(r"^(Records: .*|– \d+ –|\d+|Compiled by Elias.*)$")
 # A value is a number and then a long dash. A hyphen is not that dash: the rest of a wrapped line can open with a season
 # ("1995-96—1997-98"), which was read as the value 1995 until 0.278.0. No value in the book is written N-N.
-VALUE = re.compile(r"^([\d,]+(?:\.\d+)?|\.\d+|[\d,]+ \(.+?\))\s*[—–]\s*(.+)$")
+# An age is a value too ("18 y, 6 d—Andrew Bynum"): the youngest and oldest players were skipped until 0.278.0.
+VALUE = re.compile(r"^([\d,]+(?:\.\d+)?|\.\d+|[\d,]+ \(.+?\)|\d+ y, \d+ d)\s*[—–]\s*(.+)$")
 
 def scope_of(t):
     t = re.sub(r"\s*\(.*?\)", "", t.lower())
