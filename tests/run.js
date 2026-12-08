@@ -3722,6 +3722,12 @@ await bridgeChecks(ok, root);
         && !/not built until the user says yes/.test(nl) && dep.length > 100 && !/chase/.test(dep)
         && /NBA Live accepts a height from 200 to 8000 px/.test(nl) && /if\(h>0 && h!==EMB\.height\)\{ EMB\.height=h; embPost\(\{ type:"gf-height", height:h \}\); \}/.test(gfj) && !/Math\.(min|max)\([^)]*(200|8000)/.test(gfj),
         "NBA-LIVE.md (0.280.1): the one read with no card saying 40 is closed with no change (NBA Live goes by the key only; nothing about chase is on the list of what it depends on), and the frame's height is sent as measured, with NBA Live's range of 200 to 8000 px written beside it"); }
+    // 0.281.1 (NBA Live's session, pasted by the user 12/7 11:08 PM: "A height under 200 is ignored. The frame keeps the height it
+    // already has. That is 900 px when the frame is first made, or the last height you sent that was in range… Same for anything
+    // over 8000 or not a number."). The page says so, and says what follows for the one state that is under 200.
+    ok(/ignores any other \(under 200, over 8000, not a number\): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range/.test(nl)
+      && /when the page has only words to show \(a game that isn't in the list: 60 px, measured 12\/7\), the frame stays at its last height/.test(nl),
+      "NBA-LIVE.md (0.281.1): a gf-height outside 200 to 8000 px is ignored by NBA Live and the frame keeps its height (900 px at first, or the last one in range); the page says so and names the one state it sends under 200 for");
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");

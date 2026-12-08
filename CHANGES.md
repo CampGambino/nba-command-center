@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.281.1 (2026-12-07): NBA-LIVE.md: what NBA Live does with a frame height outside its range
+
+- **What:** the `gf-height` row of the Game Flow table on `docs/NBA-LIVE.md` now says NBA Live ignores a height under 200, over 8000 or not a number, and the frame keeps the height it has (900 px when first made, or the last one in range). It names the one state where the page sends less than 200: when it has only words to show (a game that isn't in the list, 60 px), so the frame stays at its last height with the words at the top. No code changes
+- **Why:** NBA Live's session, pasted by the user 12/7: "A height under 200 is ignored. The frame keeps the height it already has. That is 900 px when the frame is first made, or the last height you sent that was in range… Same for anything over 8000 or not a number."
+- **Test:** 1,706 checks pass, 1 new (the page's words); it fails on the page as it was. Measured in the frame's page: 60 px for a game that isn't in the list, 1,259 px for tonight's Warriors at Pelicans
+- **Unproven:** the small values the page sends while a game loads were not measured one by one; NBA Live ignores them either way. Whether the empty space under the words (a game not in the list) is worth closing is the user's call: the page could send no less than 200, or NBA Live could take smaller heights
+
 ## 0.281.0 (2026-12-07): Game Flow inside NBA Live: ESPN's team colours, a game in progress charted to its last play, the original's runs rule, no table under the legend
 
 - **What:** five things differed from NBA Live's own copy (nba-live 2026.11.25.2), found by laying its code beside the site's. (1) **A game in progress was drawn as if it were final**: the reader said "final" for every game, so the five on the floor were charted to the end of regulation, they moved up the order of rows, and the header never said "in progress". A game's state is ESPN's now, on the site's own page too. (2) In the frame a team is drawn in **ESPN's colour** for it (Golden State gold, New Orleans a slate), from ESPN's list of teams as read 12/7/26; the margin chart is filled with the colour unlifted, as in the copy. (3) In the frame **a run is 10 or more unanswered points**, the copy's rule; the site's page keeps 8. (4) **A run's box is never narrower than its label**, on both pages (an "8-0" was cut to a smudge). (5) The **table of quarters under the legend** is not shown in the frame. `docs/NBA-LIVE.md` says what the frame shows. No message name or field changes

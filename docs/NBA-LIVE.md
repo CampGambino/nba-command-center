@@ -240,7 +240,7 @@ year), so a game from an earlier season opens.
 | Direction | Message | When, and what happens |
 |---|---|---|
 | out | `{ type: "gf-ready" }` | Once, after the season's list of games has loaded. Wait for it before sending anything. |
-| out | `{ type: "gf-height", height }` | Whenever the page's height changes. `height` is a number of pixels, sent as measured: the page holds it to no range. Expect a small value while a game loads, then the full one. NBA Live accepts a height from 200 to 8000 px (its session, 12/7). |
+| out | `{ type: "gf-height", height }` | Whenever the page's height changes. `height` is a number of pixels, sent as measured: the page holds it to no range. Expect a small value while a game loads, then the full one. NBA Live accepts a height from 200 to 8000 px and ignores any other (under 200, over 8000, not a number): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range (its session, 12/7). So a small value while a game loads does nothing. One case follows from that: when the page has only words to show (a game that isn't in the list: 60 px, measured 12/7), the frame stays at its last height with the words at the top. |
 | in | `{ type: "gf-select", gameId, date }` | Switches to that game with no reload. A date in another season loads that season's list in the same page (a few seconds). |
 | in | `{ type: "gf-refresh", gameId }` | Reads the game again and redraws. Acted on only when `gameId` is the game on screen, and at most once in 30 seconds. If the read fails, the drawing stays. |
 
