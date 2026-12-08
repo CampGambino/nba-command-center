@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.281.2 (2026-12-07): NBA-LIVE.md: the first live night on bridge v74, as NBA Live watched it
+
+- **What:** `docs/NBA-LIVE.md` says NBA Live is on 2026.12.07.6 with the 40-point rule as 2026.12.07.5 made it; that the rule was seen holding on a live night (Curry, 37 to 46 points); and that a final feat card ("24 offensive rebounds", Hornets at Raptors) showed about 2 minutes after a scoreboard final that came about 2 minutes before ESPN's summary went final. It says how to tell next time whether the 90-second wait ran out or the box went final (`CC_BRIDGE.state.finalAt`, `boxAt.status`). No code changes
+- **Why:** NBA Live's session, pasted by the user 12/7: "2026.12.07.6 is out… Nothing you depend on changed… I can't tell whether your 90-second fallback fired or the box going final did it."
+- **Test:** 1,707 checks pass, 1 new (the page's words and the two things in the bridge it names). Checked against ESPN's final box score: Charlotte had 24 offensive rebounds, the card's number
+- **Unproven:** which path let the card through. By NBA Live's own timings the wait (90 seconds, plus one read for the card's second read) would end before a summary that went final about 2 minutes later, so the wait running out is the likelier; its samples are 20 seconds apart and nothing here can see the bridge's state on his machine
+- **Found:** NBA Live's fix was for a play ESPN stamps with clock 0.0 at the start of a quarter. The Game Flow frame charts a game in progress to its latest play (0.281.0), so such a play would draw the new quarter in full until ESPN's next answer. Not seen; a guard is the user's call
+
 ## 0.281.1 (2026-12-07): NBA-LIVE.md: what NBA Live does with a frame height outside its range
 
 - **What:** the `gf-height` row of the Game Flow table on `docs/NBA-LIVE.md` now says NBA Live ignores a height under 200, over 8000 or not a number, and the frame keeps the height it has (900 px when first made, or the last one in range). It names the one state where the page sends less than 200: when it has only words to show (a game that isn't in the list, 60 px), so the frame stays at its last height with the words at the top. No code changes

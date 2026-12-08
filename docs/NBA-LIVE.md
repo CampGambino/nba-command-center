@@ -71,7 +71,12 @@ numbers, or `null` before tip-off; `status` is never "final" before the game's o
 - checks each side's players' points against `boxAt`'s score for that side (v69's check), not the scoreboard's;
 - times every card built on the players' or the teams' box-score numbers by `boxAt`'s `status`, `period` and `clock`
   (milestones, records, odd and rare lines, feats, streaks, team marks). At the final those cards wait for the final box
-  score (`boxAt.status` "final"), 90 seconds at most, then go by the scoreboard;
+  score (`boxAt.status` "final"), 90 seconds at most, then go by the scoreboard. Seen once on a live night (12/7, CHA @
+  TOR, NBA Live's watch on v74): the scoreboard went final about 2 minutes before the summary did, and the final feat
+  card ("24 offensive rebounds") showed about 2 minutes after the final, with the number ESPN's final box has. Which of
+  the two let it through was not seen (NBA Live's samples are 20 seconds apart). To tell next time:
+  `CC_BRIDGE.state.finalAt[<game id>]` is when the wait began, and `boxAt.status` on the read where the card shows is
+  "final" if the box did it;
 - counts a new `boxAt` (or a new play) as the new read for the second-read rule on those cards.
 - v73: times the cards read from the players' rows and the plays the same way: foul trouble, fouling out, the rotation
   watch ("STILL ON THE BENCH", "HASN'T CHECKED IN", "NOT OUT FOR THE 3RD") and full halves and games. `computeOnCourt`
@@ -163,7 +168,9 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
     (Dončić, 45 points): its WATCH at update 44 (37 points), the bridge's ON THE VERGE at 45, 40 points at 47, CAREER
     FEAT at 48, so update 47 had no card saying 40. That read stays as it is: closed 12/7 with no change, on the
     user's rule as NBA Live's session gave it ("when your 40-point-game card covers a player, NBA Live shows nothing
-    for him"). NBA Live stays on 2026.12.07.5 and goes by the key only. A rule that looked at `chase` (hold the GAME
+    for him"). NBA Live's rule stays as 2026.12.07.5 made it (2026.12.07.6, a fix to how NBA Live reads a box score at the
+    start of a quarter, left it alone) and goes by the key only. Seen on a live night, 12/7 (NBA Live's watch, v74): Curry's
+    card under the key and NBA Live's points cards were never on screen together from 37 to 46 points. A rule that looked at `chase` (hold the GAME
     card only when the card under the key has none) was put forward 12/7 and is not built, so NBA Live depends on
     nothing about `chase` here, and a 40-point game taken back and reached again needs nothing either.
   - **What NBA Live depends on:** that key, with the player id as on NBA Live's box score; `ended: true` on the story

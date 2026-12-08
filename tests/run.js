@@ -3718,7 +3718,7 @@ await bridgeChecks(ok, root);
     // page really does: send any height above 0, as measured.
     { const gfj = fs.readFileSync(path.join(root, "docs", "gameflow.js"), "utf8");
       const dep = nl.slice(nl.indexOf("- **What NBA Live depends on:**"), nl.indexOf("- **A foul card's bench note**"));
-      ok(/That read stays as it is: closed 12\/7 with no change/.test(nl) && /NBA Live stays on 2026\.12\.07\.5 and goes by the key only/.test(nl) && /depends on\s+nothing about `chase` here/.test(nl)
+      ok(/That read stays as it is: closed 12\/7 with no change/.test(nl) && /NBA Live's rule stays as 2026\.12\.07\.5 made it \(2026\.12\.07\.6[^)]*\) and goes by the key only/.test(nl) && /depends on\s+nothing about `chase` here/.test(nl)
         && !/not built until the user says yes/.test(nl) && dep.length > 100 && !/chase/.test(dep)
         && /NBA Live accepts a height from 200 to 8000 px/.test(nl) && /if\(h>0 && h!==EMB\.height\)\{ EMB\.height=h; embPost\(\{ type:"gf-height", height:h \}\); \}/.test(gfj) && !/Math\.(min|max)\([^)]*(200|8000)/.test(gfj),
         "NBA-LIVE.md (0.280.1): the one read with no card saying 40 is closed with no change (NBA Live goes by the key only; nothing about chase is on the list of what it depends on), and the frame's height is sent as measured, with NBA Live's range of 200 to 8000 px written beside it"); }
@@ -3728,6 +3728,14 @@ await bridgeChecks(ok, root);
     ok(/ignores any other \(under 200, over 8000, not a number\): the frame keeps the height it has, which is 900 px when the frame is first made or the last height in range/.test(nl)
       && /when the page has only words to show \(a game that isn't in the list: 60 px, measured 12\/7\), the frame stays at its last height/.test(nl),
       "NBA-LIVE.md (0.281.1): a gf-height outside 200 to 8000 px is ignored by NBA Live and the frame keeps its height (900 px at first, or the last one in range); the page says so and names the one state it sends under 200 for");
+    // 0.281.2 (NBA Live's session, pasted by the user 12/7 11:45 PM: "2026.12.07.6 is out… Nothing you depend on changed… CHA@TOR:
+    // the scoreboard went final about 2 minutes before ESPN's summary did. Your \"24 offensive rebounds\" card showed about 2
+    // minutes after the final… I can't tell whether your 90-second fallback fired or the box going final did it."). The page
+    // says what was seen and how to tell the two apart, from what the bridge keeps.
+    ok(/2026\.12\.07\.6, a fix to how NBA Live reads a box score at the\s+start of a quarter, left it alone/.test(nl) && /never on screen together from 37 to 46 points/.test(nl)
+      && /`CC_BRIDGE\.state\.finalAt\[<game id>\]` is when the wait began, and `boxAt\.status` on the read where the card shows is\s+"final" if the box did it/.test(nl)
+      && /FINAL_BOX_MS = 90000/.test(bj) && /t0 = state\.finalAt\[game\.id\] \|\| \(state\.finalAt\[game\.id\] = now\);\s+if \(now - t0 >= FINAL_BOX_MS\) return game;/.test(bj),
+      "NBA-LIVE.md (0.281.2): the first live night on v74 (12/7) is written down: the 40-point rule held under the key, and a final feat card came about 2 minutes after a scoreboard final; the page says how to tell the 90-second wait running out from the box going final, and the bridge keeps what it names");
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");
