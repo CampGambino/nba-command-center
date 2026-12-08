@@ -1,157 +1,166 @@
 {
- "id": "2026-12-06",
- "date": "2026-12-06",
- "generatedAt": "2026-12-07T13:21:20.910Z",
+ "id": "2026-12-07",
+ "date": "2026-12-07",
+ "generatedAt": "2026-12-08T13:19:05.132Z",
  "searched": [
-  "ESPN scoreboard for 12/6 (7 games, all regular season)",
-  "AP recaps for all 7 games (ESPN summary API, article.story)",
-  "Yahoo syndications: NY Daily News and NY Post (Knicks-Wizards), Yahoo Sports (Anderson), Orlando Sentinel (Magic-Cavaliers)",
-  "The Sports Encounter (Magic road sweep)",
-  "Web searches for Jokic, Towns, Rockets, Lakers-Thunder and Nuggets-Kings coverage (NBA.com's Starting 5 for 12/6 did not turn up)",
-  "qncnews.com could not be read"
+  "ESPN scoreboard for 12/7 (4 games, all regular season)",
+  "AP recaps for all 4 games (ESPN summary API, article.story)",
+  "NBA.com: Scottie Barnes ties Raptors record with career-high 54 points",
+  "CP24 / Canadian Press: Barnes matches Raptors record, now fourth in NBA scoring",
+  "ESPN: Stephen Curry scores 47 in return as Warriors top Pelicans",
+  "Yahoo Sports: Curry erupts in return from oblique injury",
+  "Bleacher Report: Curry 47 box score and highlights",
+  "Web searches for Barnes, Curry and Pacers-Heat coverage (NBA.com's Starting 5 for 12/8 did not turn up)"
  ],
- "summary": "Washington beat the champion Knicks at the Garden behind Anthony Davis's 37 and 16, handing New York its fifth straight loss; Franz Wagner scored 21 in the 4th to put Orlando over .500, and Jokic's 204th triple-double left him five behind Westbrook. 15 claims: 13 true, 2 wrong (Sengun's rebounds; OKC's last 10). 11 found (10 by the site, 7 by NBA Live, 6 by both), 2 missed: Orlando's first time over .500, and Cleveland's record when Mitchell scores 27+.",
+ "summary": "Scottie Barnes tied the Raptors' scoring record with a career-high 54 (the NBA's best game this season) and 23 field goals; Stephen Curry came back from nine games out with 47 and nine threes as Golden State ended a six-game road skid. 15 claims: 14 true, 1 can't check. 12 found (11 by the site, 5 by NBA Live, 4 by both), 2 missed: Curry's 156 games with 7+ threes, and the Nets' first back-to-back wins of the season.",
  "items": [
   {
-   "claim": "Nikola Jokic had 30 points, 13 rebounds and 10 assists vs Sacramento: his 6th triple-double of the season and the 204th of his career, five behind Russell Westbrook's record.",
-   "player": "Nikola Jokić",
-   "team": "DEN",
+   "claim": "Scottie Barnes scored a career-high 54 against Charlotte, tying Fred VanVleet's Raptors single-game record",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "AP recap / NBA.com",
+   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
+   "verdict": "true",
+   "ours": "found",
+   "note": "TOR box score: 54 pts, 23-38 FG, 1-3 3PT, 7-10 FT, 7 reb, 7 ast in 39 min. His previous career high was 41 (twice this season, last 11/29 vs DEN; career logs through 2025-26 top out at 35). The franchise-record part reaches before our data (Carter, 2000). Streaks & outliers: career high (previous 41); NBA Live: ⭐ CAREER HIGH."
+  },
+  {
+   "claim": "Barnes's 54 points are the most by any player in a game this season",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "NBA.com / Canadian Press",
+   "url": "https://www.cp24.com/news/sports/2026/12/08/staying-hot-barnes-matches-raptors-record-with-54-points-now-fourth-in-nba-scoring/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Before the game the season's best was Luka Doncic's 53 (11/6 vs POR) in highs.json; highs.json now lists Barnes's 54 as the NBA single-game best. NBA Live: 🏅 SEASON BEST (45+ points, beats 53)."
+  },
+  {
+   "claim": "Barnes made 23 field goals (23 of 38), the most by any player this season and a new Raptors record",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "NBA.com / Canadian Press",
+   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
+   "verdict": "true",
+   "ours": "found",
+   "note": "23-38 FG in the box score. Before the game the season's most field goals was Victor Wembanyama's 20 (11/21 vs NOP); highs.json now lists Barnes's 23 as the NBA single-game best. The Raptors-record part (Carter and Villanueva at 20) reaches before our data. Site: highs.json NBA single-game bests (FGM 23)."
+  },
+  {
+   "claim": "Barnes scored 31 points in the first half, tying Chris Bosh and DeMar DeRozan for the Raptors' record for a half",
+   "player": "Scottie Barnes",
+   "team": "TOR",
    "source": "AP recap",
-   "url": "https://abcnews.com/Sports/wireStory/nikola-jokic-30-point-triple-double-lead-nuggets-138714541",
+   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
    "verdict": "true",
    "ours": "found",
-   "note": "Career logs: 198 regular-season triple-doubles through 2025-26, plus 6 this season (10/24, 10/28, 11/4, 11/22, 12/2, 12/6) = 204; Westbrook 209. Before the game: briefing (DEN notes, 203 and the Westbrook chase); after: records.json 'Jokić: 6 triple-doubles from passing Russell Westbrook (209); 5 ties him'. NBA Live: in-game triple-double card."
+   "note": "Quarter lines: 16 in the 1st (8-11 FG), 15 in the 2nd (6-11) = 31. Game Flow halves: 4th-best half in the NBA this season (behind Doncic 33, Gilgeous-Alexander 32, Wembanyama 32). The franchise half record reaches before our data."
   },
   {
-   "claim": "Karl-Anthony Towns posted 20 points and 13 rebounds, a double-double in all 21 of his games to open the season.",
-   "player": "Karl-Anthony Towns",
-   "team": "NYK",
-   "source": "AP recap; NY Post via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/knicks-season-finds-low-losing-020317654.html",
+   "claim": "Barnes has scored 30 or more in five straight games",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "AP recap / Canadian Press",
+   "url": "https://www.cp24.com/news/sports/2026/12/08/staying-hot-barnes-matches-raptors-record-with-54-points-now-fourth-in-nba-scoring/",
    "verdict": "true",
    "ours": "found",
-   "note": "NYK box scores: a double-double in each of the 21 games he played (he missed 2 of the Knicks' 23). Last night: briefing #2 '21 straight double-doubles to open the season: the 3rd-longest start since 1973-74'; before the game: briefing (24 straight going back to last season). NBA Live: double-double streak card (15+)."
+   "note": "TOR logs: 31 (11/23), 34, 41, 39, 54 (he missed 12/2). Before the game: briefing #5 (30+ in 4 straight; one more would make him the third Raptor since 1973-74 to do it 5 straight, after DeRozan '16-17 and Trent '21-22); prep now has the 5-game run. NBA Live: 30-point-game streak (3+)."
   },
   {
-   "claim": "The Knicks lost their fifth straight game, their longest skid of the season, falling to 12-11.",
-   "team": "NYK",
-   "source": "AP recap; NY Daily News via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/knicks-lose-5th-row-time-020200262.html",
+   "claim": "Stephen Curry scored 47 in his return from a nine-game absence, a season high, with 9 of 12 from three",
+   "player": "Stephen Curry",
+   "team": "GSW",
+   "source": "AP recap / Yahoo Sports",
+   "url": "https://www.espn.com/nba/story/_/id/50719655/stephen-curry-scores-47-return-warriors-top-pelicans",
    "verdict": "true",
    "ours": "found",
-   "note": "NYK 12-11, current L5; no earlier losing streak this season longer than 4. Before the game: briefing 'NYK has lost 4 straight: a loss tonight would be its first 5-game losing streak since 2022-23'."
+   "note": "GSW box score: 47 pts, 14-21 FG, 9-12 3PT in 31 min; first game since 11/11 (GSW played 9 without him). Previous season highs: 44 points (10/28 vs MIN), 8 threes (10/30 vs LAL). Streaks & outliers: season high in points (previous 44) and threes (previous 8)."
   },
   {
-   "claim": "Washington's win ended a 12-game losing streak against New York.",
-   "team": "WAS",
+   "claim": "Curry made his first seven 3-point attempts of the game",
+   "player": "Stephen Curry",
+   "team": "GSW",
    "source": "AP recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Matchup box (series.json before tip): NYK 12 straight over WAS since 2/24/23; now WAS 1 since 12/6/26. Before the game: briefing top #9 'The Knicks have won 12 straight against the Wizards, their longest since a run of 15 that ended in 1995'."
+   "url": "https://www.espn.com/nba/story/_/id/50719655/stephen-curry-scores-47-return-warriors-top-pelicans",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "Quarter lines are consistent (2-2 3PT in the 1st, 3-3 in the 2nd, 3-4 in the 3rd, 1-3 in the 4th), but we don't keep the order of shots within the 3rd quarter."
   },
   {
-   "claim": "Anthony Davis had 37 points and 16 rebounds at Madison Square Garden, 25 of the points in the first half (15 in the 1st quarter).",
-   "player": "Anthony Davis",
-   "team": "WAS",
-   "source": "AP recap; Yahoo Sports",
-   "url": "https://sports.yahoo.com/nba/article/wizards-anthony-davis-hand-knicks-fifth-straight-loss-with-upset-in-madison-square-garden-021638845.html",
+   "claim": "Curry had 37 points through three quarters after scoring 21 in the first half",
+   "player": "Stephen Curry",
+   "team": "GSW",
+   "source": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/nba/breaking-news/article/stephen-curry-erupts-in-return-from-oblique-injury-drops-47-points-to-lead-warriors-past-pelicans-034734023.html",
    "verdict": "true",
    "ours": "found",
-   "note": "Quarter lines: 15, 10, 2, 10 = 37; 16 rebounds is a season high (previous 15 on 11/12), which Streaks & outliers leaves off (one over the old mark, under its margin). NBA Live: 📋 40-PT RADAR (35+) and 💥 QUARTER EXPLOSION (15 in the 1st)."
+   "note": "Quarter lines: 9, 12, 16, 10. The 16 in the 3rd (5-7 FG, 3-4 3PT, 4-4 FT) puts him at 37 through three. NBA Live: 15+ points in a quarter."
   },
   {
-   "claim": "Franz Wagner scored 21 of his 37 in the 4th quarter (8 of 9 shooting) at Cleveland, his second 21-point 4th quarter this season after 10/25 at New York.",
-   "player": "Franz Wagner",
-   "team": "ORL",
-   "source": "AP recap; Orlando Sentinel via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/magic-win-fourth-row-behind-023800122.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "4th-quarter lines: 21 pts, 8-9 FG on 12/6; 21 pts, 8-13 on 10/25. Game Flow's top quarters list has both (#4 and #10, tied for the 4th-most in a quarter this season). NBA Live: 💥 QUARTER EXPLOSION (15+). The Sentinel's 'first Magic player to do it twice in a season' reaches past our data."
-  },
-  {
-   "claim": "Jalen Brunson scored 37 for the Knicks, 19 of them in the 4th quarter.",
-   "player": "Jalen Brunson",
-   "team": "NYK",
-   "source": "AP recap; Yahoo Sports",
-   "url": "https://sports.yahoo.com/nba/article/wizards-anthony-davis-hand-knicks-fifth-straight-loss-with-upset-in-madison-square-garden-021638845.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter lines 5, 7, 6, 19 = 37 (season high 38). Game Flow top quarters: #24 (19, 4th quarter). NBA Live: 💥 QUARTER EXPLOSION (15+) and 📋 40-PT RADAR (35+)."
-  },
-  {
-   "claim": "Houston beat Phoenix to finish a 6-0 homestand and own the NBA's best home record at 13-1.",
-   "team": "HOU",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "HOU 13-1 at home (next best GSW 9-2); home games 11/23 to 12/6 all wins; 9 straight home wins, 6 straight overall. Before the game: briefing 'HOU is 12-1 at home' and 'The Rockets have won 8 straight at home (since 11/9)'."
-  },
-  {
-   "claim": "Orlando's fourth straight road win lifted it over .500 (11-10) for the first time this season.",
-   "team": "ORL",
-   "source": "AP recap; Orlando Sentinel via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/magic-win-fourth-row-behind-023800122.html",
+   "claim": "Curry now has 156 career games with seven or more threes, nearly 100 more than anyone else (Klay Thompson, 57)",
+   "player": "Stephen Curry",
+   "team": "GSW",
+   "source": "Bleacher Report",
+   "url": "https://bleacherreport.com/articles/25542865-stephen-curry-scores-47-box-score-stats-highlights-warriors-star-injury-return-vs-pelicans",
    "verdict": "true",
    "ours": "missed",
-   "note": "ORL box scores: never above .500 before 12/6, now 11-10; road wins at WAS, DET, DAL, CLE; 10-4 on the road, 1-6 at home (splits.json has the home/road split, no line on the .500 mark).",
-   "cut": "A team crossing .500 for the first time this season (or falling under it), as a last-night line"
+   "note": "Career logs (regular season): Curry 154 through 2025-26 plus 2 this season (8 on 10/30, 9 tonight) = 156; Thompson 53 plus 4 this season = 57; next among current players Lillard 50. The site's feat line before the game counted his 35-point, 5+-three games (next would be his 158th), not 7+-three games.",
+   "cut": "Career count of games with N+ threes (5, 7, 9...) for the NBA leader, with the gap to the next player, as a feat line when he adds one"
   },
   {
-   "claim": "Alperen Sengun had 35 points on 15-of-25 shooting with 13 rebounds and 8 assists against Phoenix.",
-   "player": "Alperen Şengün",
-   "team": "HOU",
-   "source": "AP recap",
-   "verdict": "wrong",
-   "ours": "n/a",
-   "note": "Our box score (and ESPN's) has 35 points, 15-25 FG, 8 assists but 12 rebounds, not 13."
-  },
-  {
-   "claim": "Sacramento lost its sixth straight in Mike Woodson's debut; the Kings had opened 2-19 under Doug Christie, the worst start in franchise history.",
-   "team": "SAC",
-   "source": "AP recap",
-   "url": "https://abcnews.com/Sports/wireStory/nikola-jokic-30-point-triple-double-lead-nuggets-138714541",
+   "claim": "The Warriors won on the road for the first time in 40 days",
+   "team": "GSW",
+   "source": "Yahoo Sports",
+   "url": "https://sports.yahoo.com/nba/breaking-news/article/stephen-curry-erupts-in-return-from-oblique-injury-drops-47-points-to-lead-warriors-past-pelicans-034734023.html",
    "verdict": "true",
    "ours": "found",
-   "note": "SAC 2-20, current L6. Before the game: briefing 'SAC is 2-19: its worst start through 21 games in franchise history (since 1948-49)' and 'SAC: lost 5 straight'; last night: briefing #4 'SAC is 2-20 … 13 teams were 2-20 or worse through 22 games; none made the playoffs'."
+   "note": "GSW's last road win was 10/28 at MIN (40 days before 12/7), followed by 6 straight road losses (11/11 to 11/27). teamlive.json before the game listed the 6-game road losing streak. NBA Live: 🧊 TEAM STREAK ENDS."
   },
   {
-   "claim": "Oklahoma City (11-12) has lost eight of its last 10.",
-   "team": "OKC",
+   "claim": "Tyrese Haliburton scored a season-high 33 in 21 minutes, going 11 of 15 with six threes",
+   "player": "Tyrese Haliburton",
+   "team": "IND",
    "source": "AP recap",
-   "url": "https://abcnews.com/Sports/wireStory/doncic-reaves-lead-lakers-past-thunder-117-113-138713291",
-   "verdict": "wrong",
-   "ours": "n/a",
-   "note": "OKC's last 10 (11/15 to 12/6): 3-7, seven losses, with wins over SAC 11/15, NOP 11/20 and BKN 11/30; 3-7 before the game too. The site's prep line has OKC 3-10 since 11/10."
+   "url": "https://www.espn.com/nba/recap?gameId=401937103",
+   "verdict": "true",
+   "ours": "found",
+   "note": "IND box score: 33 pts, 11-15 FG, 6-8 3PT in 21 min, his 6th game of the season. Previous season highs 24 points (10/25 vs BKN) and 4 threes. Streaks & outliers: season high in points (previous 24) and threes (previous 4)."
   },
   {
-   "claim": "Cleveland is 1-9 this season when Donovan Mitchell scores 27 or more; he had 31 in the loss to Orlando.",
-   "player": "Donovan Mitchell",
-   "team": "CLE",
-   "source": "Orlando Sentinel via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/magic-win-fourth-row-behind-023800122.html",
+   "claim": "The Pacers' 138 points were their most this season, and the win was their third straight, their longest streak of the season",
+   "team": "IND",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap?gameId=401937103",
+   "verdict": "true",
+   "ours": "found",
+   "note": "IND results: previous high 136; current W3 since 12/1 (Haliburton's return), no earlier run longer than 2. Briefing after the game: 'The Pacers scored 138 vs the Heat: their most this season' (with 58.8% shooting, their best). The season-best streak part is only in the Streaks & outliers team table as W3, without the season-best tag."
+  },
+  {
+   "claim": "The Nets won consecutive games for the first time this season",
+   "team": "BKN",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap?gameId=401937105",
    "verdict": "true",
    "ours": "missed",
-   "note": "CLE box scores: 10 games of 27+, CLE 1-9 (the win: 39 vs CHI 11/16). The site's line uses 30+ only (prep before the game: 'CLE is 1-5 in those games'; now 1-6).",
-   "cut": "Team record when its star scores at a lower bar too (27+ or 25+), not only 30+, when the split is lopsided"
+   "note": "BKN results: W 12/2 at OKC, W 12/7 at CHI; no earlier pair of wins in a row this season (3-11 start, 4-4 since). Streaks & outliers team table shows BKN W2, but no line says it's their first winning streak.",
+   "cut": "A team's first winning streak of the season (or a new season-long win streak) as a team line after the game"
   },
   {
-   "claim": "Dillon Brooks scored 32 against Houston, his former team, to lead Phoenix.",
-   "player": "Dillon Brooks",
-   "team": "PHX",
+   "claim": "Charlotte lost its ninth straight road game",
+   "team": "CHA",
    "source": "AP recap",
+   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
    "verdict": "true",
    "ours": "found",
-   "note": "Career logs: his best against HOU was 29 (11/24/25), so 32 is a new career best against them; also a season high (previous 29). NBA Live: 🆚 BEST EVER vs OPP. Streaks & outliers lists the 32 (averages 15.5) but doesn't call it a season high (3 over the old mark, under its margin)."
+   "note": "CHA results: won the opener at BKN 10/21, then 0-9 on the road. Streaks & outliers team table: CHA road L9."
   },
   {
-   "claim": "Brandon Ingram scored 35, 12 in the 4th, in only his sixth game of the season for the Clippers, who fell to 1-11 on the road.",
-   "player": "Brandon Ingram",
-   "team": "LAC",
+   "claim": "Danny Wolf scored 22 with 10 rebounds, hitting 6 of 8 threes",
+   "player": "Danny Wolf",
+   "team": "BKN",
    "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap?gameId=401937105",
    "verdict": "true",
    "ours": "found",
-   "note": "Quarter lines 8, 5, 10, 12 = 35; season high, previous 18; his 6th game; LAC 1-11 on the road, 1-9 in its last 10. Streaks & outliers: '35 points (averages 15, season high (previous 18))'; prep: 'Brandon Ingram this season (6 games)'; before the game: briefing 'LAC … on the road: 1-10'. NBA Live: 📋 40-PT RADAR (35+)."
+   "note": "BKN box score: 22 pts, 6-8 3PT, 10 reb in 26 min. The 6 threes beat his career high of 5; 22 is a season high (previous 20; career high 23). Streaks & outliers: 6 threes, career high (previous 5); 22 points, season high."
   }
  ]
 }
