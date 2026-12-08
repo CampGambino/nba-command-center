@@ -127,8 +127,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 1,
-   "markets": 6
+   "events": 2,
+   "markets": 10
   },
   "KXNBASTATLEADER": {
    "title": "NBA Regular Season League Leader",
@@ -168,7 +168,7 @@
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
    "events": 30,
-   "markets": 312
+   "markets": 309
   },
   "KXNBA3PT": {
    "title": "NBA Player Threes",
@@ -557,8 +557,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 1,
-   "markets": 6
+   "events": 2,
+   "markets": 10
   },
   "KXNBATEAMTOTAL": {
    "title": "NBA Team Total",
@@ -727,18 +727,18 @@
   }
  },
  "favorites": {
+  "KXNBAFINMVP-27": "Victor Wembanyama 23%",
   "KXNBAMIMP-27": "Davion Mitchell 35%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEAST1SEED-26": "Boston 29%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 52%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 55%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBASIXTH-27": "Jrue Holiday 35%",
-  "KXNBACUP-26": "San Antonio 53%",
+  "KXNBACUP-26": "San Antonio 54%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBANORTHWEST-26": "Minnesota 56%",
+  "KXNBANORTHWEST-26": "Minnesota 57%",
   "KXNBASOUTHWEST-26": "San Antonio 75%",
   "KXNBAPACIFIC-26": "Los Angeles L 84%",
   "KXNBAMVP-27": "Victor Wembanyama 65%",
@@ -746,13 +746,13 @@
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBAEAST-27": "Boston 21%",
-  "KXNBAWEST-27": "San Antonio 38%",
-  "KXNBADPOY-27": "Victor Wembanyama 78%",
   "KXNBACENTRAL-26": "Detroit 79%",
-  "KXNBACLUTCH-27": "Luka Dončić 15%",
-  "KXNBAROY-27": "Darius Acuff Jr. 38%",
+  "KXNBADPOY-27": "Victor Wembanyama 78%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
+  "KXNBAWEST-27": "San Antonio 38%",
+  "KXNBAROY-27": "Darius Acuff Jr. 37%",
   "KXNBAATLANTIC-26": "Boston 42%",
-  "KXNBA-27": "San Antonio 25%",
+  "KXNBA-27": "San Antonio 24%",
   "KXNBAWEST1SEED-26": "San Antonio 53%"
  }
 }
