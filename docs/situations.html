@@ -115,7 +115,7 @@
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
 </head>
-<body data-view="situations">
+<body data-view="situations" data-solo>
 <header>
   <h1>NBA Command Center</h1>
   <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a class="on" href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
@@ -140,7 +140,7 @@
   </div>
   <!-- 0.94 (the user, 11/17): the standings tables have their own tab. standings.html is this same file with data-view="standings"; tests keep the two in step. -->
   <div class="v-standings">
-  <h2>All teams</h2>
+  <h2 id="allteams">All teams</h2>
   <div class="controls">
     <span class="toggle" id="dir"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span>
     <span class="toggle" id="oppMode" title="Which opponent record decides the vs >.500 / .500 / <.500 columns"><button data-m="now" class="on">Opp. record today</button><button data-m="then">At the time</button></span>

@@ -40,7 +40,7 @@
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
 </head>
-<body>
+<body data-solo="name">
 <header>
   <h1 class="keep">Index</h1>
   <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a class="on" href="find.html">Index</a></nav>
@@ -52,8 +52,8 @@
   <h2>Views</h2>
   <ul class="dir" id="dir"></ul>
   <div id="every" hidden><h2>Every line on the site that names it</h2><div class="key" id="everyKey"></div><div id="everyOut"></div></div>
-  <h2>Season tables with no page of their own</h2>
-  <div class="key">Facts that so far showed up only as a Watch List line on the day a team played.</div>
+  <h2>Season tables</h2>
+  <div class="key">Facts that so far showed up only as a Watch List line on the day a team played. Each opens on its own page from the menus (0.293.0); all of them are here together.</div>
   <div id="tables"></div>
 </main>
 <script>
@@ -66,7 +66,7 @@ const VIEWS = [
   ["Did we see it coming?", "./#briefing", "Posts from other accounts replayed against what our lines said that morning", "flag-checks.json", "posts tweets hit rate"],
   ["Tonight's storylines by game", "./", "Each game's lines: milestones, streaks, rest, injuries, leads, fouls", "tonight.json", "game cards"],
   ["Milestones and records in reach tonight", "./", "Every chase with its chance tonight; the full list under it", "watch.json", "milestones passes round numbers chance"],
-  ["Matchups tonight", "./#matchups", "Lopsided matchups first (scoring by type, outliers against a top-5 defense), then head-to-head history with tonight's opponent and players against it", "matchups.json", "series head to head edge lopsided paint"],
+  ["Matchup edges tonight", "./#matchups", "Lopsided matchups first (scoring by type, outliers against a top-5 defense), then head-to-head history with tonight's opponent and players against it", "matchups.json", "series head to head edge lopsided paint"],
   ["History in tonight's notes", "./#history", "What all the team game notes say today, kept or trimmed with the reason", "notes-facts.json", "game notes elias franchise history coach record"],
   ["Tonight's matchups", "matchups.html", "Tonight's two teams' records by situation side by side (home, road, vs .500 teams, trailing at the half, clutch…), with the league's line", "situations.json", "matchups tonight records situation"],
   ["Most unusual records", "situations.html", "Every team's most unusual record by situation (home, road, rest, conference, division, TV, weekday, month), by how rare", "situations.json", "splits records unusual"],
@@ -223,14 +223,14 @@ const table = (id, title, words, note, head, rows) => `<details id="${id}" data-
   if (prep && prep.zeros) out.push(table("t-zeros", "Tonight's players who have never had a scoreless (or rebound-less, assist-less) game", "scoreless zero first career", "for NBA Live's still-scoreless card", ["Player", "Games", "Never without"], Object.values(prep.zeros).sort((a, b) => b.games - a.games).map((z) => [z.name, `${z.games}${z.full ? "" : " since 2016-17"}`, z.stats.map((k) => ({ pts: "a point", reb: "a rebound", ast: "an assist" }[k])).join(", ")])));
   $("tables").innerHTML = out.join("") || `<div class="empty">The season files aren't built yet.</div>`;
   // 0.257.0: the menu links straight to a table here (find.html#t-series): opened and scrolled to
-  { const h = decodeURIComponent(location.hash.slice(1)), d = /^t-[a-z0-9-]+$/.test(h) ? document.getElementById(h) : null; if (d) { d.open = true; setTimeout(() => d.scrollIntoView(), 0); } }
+  { const h = decodeURIComponent(location.hash.slice(1)), d = /^t-[a-z0-9-]+$/.test(h) ? document.getElementById(h) : null; if (d) d.open = true; }   // 0.293.0: shown alone at the top (site/solo.js), so no scrolling to it
   renderDir();
 })();
 // 0.189.0 (the user, 11/28: "I still don't see the information for wagner"): a search also reads every page's data
 // files and lists each line that names what was typed, grouped by the page it is on, with the pages whose tables list it.
 const SOURCES = [
   ["briefing.json", "Home: tonight's ranked list", "./#stream"], ["notes-facts.json", "Home: tonight's team notes", "./#history"],
-  ["matchups.json", "Home: matchups tonight", "./#matchups"], ["edges.json", "Home: matchup edges", "./#matchups"], ["watch.json", "Home: milestones", "./#likely"],
+  ["matchups.json", "Home: matchup edges tonight", "./#matchups"], ["edges.json", "Home: matchup edges", "./#matchups"], ["watch.json", "Home: milestones", "./#likely"],
   ["prep.json", "Home: the build's lines", "./#stream"], ["splits.json", "Streaks: splits", "trends.html#splits"], ["checkpoints.json", "Streaks: checkpoints", "trends.html#checkpoints"], ["shifts.json", "Streaks: recent-form shifts", "trends.html#shifts"],
   ["trends.json", "Streaks", "trends.html"], ["form.json", "Streaks: hot and cold", "trends.html#form"], ["records.json", "Records", "records.html"],
   ["leaders.json", "Leaders", "leaders.html"], ["eligibility.json", "Award eligibility", "awards.html"], ["clutch-players.json", "Clutch", "clutch.html"],

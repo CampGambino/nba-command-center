@@ -48,9 +48,9 @@
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main>
-  <div class="controls">
-    <span class="toggle" id="view"><button data-v="units" class="on">Lineups</button><button data-v="hustle">Hustle stats</button></span>
-  </div>
+  <!-- 0.293.0 (the user, 12/8: "split the lineups and hustle stats into different pages. apply the lineups page to team tab and
+       hustle stats to player tab"): lineups.html is the units, lineups.html#hustle the hustle stats; no switch between them -->
+  <div class="key" id="otherView"></div>
   <section id="v-units">
     <div class="controls">
       <select id="team" aria-label="Team"></select>
@@ -68,7 +68,7 @@
     <div class="key" id="key"></div>
     <div class="scroll"><table id="t"></table></div>
   </section>
-  <section id="v-hustle" hidden>
+  <section id="v-hustle" hidden><span id="hustle"></span>   <!-- 0.293.0: the address lineups.html#hustle names this page -->
     <div class="controls">
       <select id="hteam" aria-label="Team"><option value="">Every team</option></select>
       <span class="toggle" id="hper"><button data-p="tot" class="on">Totals</button><button data-p="pg">Per game</button></span>
@@ -190,11 +190,15 @@ function renderHustle() {
   for (const id of ["team", "cut", "opp", "from", "to", "minMin"]) $(id).onchange = render;
   $("who").oninput = render;
   document.querySelectorAll("#size button").forEach((b) => b.onclick = () => { K = +b.dataset.k; document.querySelectorAll("#size button").forEach((x) => x.classList.toggle("on", x === b)); render(); });
-  document.querySelectorAll("#view button").forEach((b) => b.onclick = () => { document.querySelectorAll("#view button").forEach((x) => x.classList.toggle("on", x === b)); $("v-units").hidden = b.dataset.v !== "units"; $("v-hustle").hidden = b.dataset.v !== "hustle"; if (b.dataset.v === "hustle") renderHustle(); });
+  const showView = () => { const h = location.hash === "#hustle"; $("v-units").hidden = h; $("v-hustle").hidden = !h; $("checks").hidden = h;
+    document.title = `NBA Command Center · ${h ? "Hustle stats" : "Lineups"}`;
+    $("otherView").innerHTML = h ? 'Hustle stats, player by player. A team\'s 2- to 5-man units are on <a href="lineups.html">Lineups</a> (Teams menu).' : 'A team\'s 2- to 5-man units. Hustle stats are on <a href="lineups.html#hustle">their own page</a> (Players menu).';
+    if (h) renderHustle(); };
+  window.addEventListener("hashchange", showView);
   document.querySelectorAll("#hper button").forEach((b) => b.onclick = () => { document.querySelectorAll("#hper button").forEach((x) => x.classList.toggle("on", x === b)); renderHustle(); });
   $("hteam").onchange = renderHustle; $("hgp").onchange = renderHustle;
   render();
-  if (location.hash === "#hustle") document.querySelector('#view button[data-v="hustle"]').click();
+  showView();
 })();
 </script>
 </body>

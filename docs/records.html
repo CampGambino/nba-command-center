@@ -152,7 +152,7 @@
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
 </head>
-<body>
+<body data-solo>
 <header>
   <h1>NBA Command Center</h1>
   <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a class="on" href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
@@ -222,7 +222,7 @@
   <div class="scroll"><table id="pace"></table></div>
   </section>
   <section data-tab="season">
-  <h2>This season vs his career</h2>
+  <h2 id="vscareer">This season vs his career</h2>
   <div class="controls">
     <select id="ckind"><option value="">Everything</option><option value="change">Big changes from last season</option><option value="low">Lowest in years</option><option value="high">Highest in years</option></select>
     <select id="cstat"><option value="">All stats</option><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="fg3m">3-pointers</option><option value="min">Minutes</option><option value="pct">Shooting: 3+ career highs/lows</option><option value="fg">FG%</option><option value="fg3">3P%</option><option value="fg2">2P%</option><option value="ft">FT%</option></select>
@@ -241,15 +241,15 @@
   </div>
   <div class="scroll"><table id="stt"></table></div>
   <div class="key">A player's total this season against the most he had in any one season before (the NBA Guide's year by year, through 2025-26): listed once he is at 85% of it with fewer games played than that season took, and kept once he passes it in fewer games. Ordered by the size of the season he is chasing for the stat, then how few games this one has taken.</div>
-  <h2>Stat title races, in history</h2>
+  <h2 id="titleraces">Stat title races, in history</h2>
   <div class="scroll"><table id="titles"></table></div>
   <div class="key">Per game, qualified at 70% of his team's games. History: the NBA Guide's yearly leaders, 1946-47 to 2025-26 (by totals through 1968-69). A team's past leaders are matched by the guide's team names, so a franchise's earlier city doesn't count.</div>
   <h2 id="pbp">Best quarters and halves, this season</h2>
   <div class="controls"><select id="pbpk"><option value="quarters">Player: points in a quarter (20+)</option><option value="halves">Player: points in a half (28+)</option><option value="overtime">Player: points in an overtime period</option><option value="teamQuarters">Team: points in a quarter</option></select><select id="pbpteam"><option value="">All teams</option></select></div>
   <div class="scroll"><table id="pbpt"></table></div>
-  <h2>Leads lost and comebacks (15+), this season</h2>
-  <div class="scroll"><table id="leadt"></table></div>
   <div class="key" id="pbpkey">From every game's play-by-play (the Game Flow files), through last night. Stat corrections: recent games are re-read for three days, so a total can still move. NBA Live's bridge uses the same lists for its in-game cards. Full breakdowns: <a href="gameflow.html?view=streaks">Leads &amp; comebacks</a>.</div>
+  <h2 id="leadslost">Leads lost and comebacks (15+), this season</h2>
+  <div class="scroll"><table id="leadt"></table></div>
   </section>
   <section data-tab="cup">
   <h2 id="cupstand">NBA Cup standings</h2>
@@ -555,7 +555,7 @@ const TABS = [...document.querySelectorAll("#rtabs a")].map((a) => a.dataset.t);
 function showTab(t) {
   // 0.203.0: a heading's own id inside a tab (records.html#seasontotals, #pbp) opens its tab and scrolls to it.
   const el = !TABS.includes(t) && t ? document.getElementById(t) : null, sec = el?.closest("section[data-tab]");
-  if (sec) { t = sec.dataset.tab; setTimeout(() => el.scrollIntoView(), 0); }
+  if (sec) { t = sec.dataset.tab; if (!el.matches("h2[id]")) setTimeout(() => el.scrollIntoView(), 0); }   // 0.293.0: a heading's part is shown alone at the top (site/solo.js)
   if (!TABS.includes(t)) t = "tonight";
   document.querySelectorAll("section[data-tab]").forEach((x) => x.classList.toggle("on", x.dataset.tab === t));
   document.querySelectorAll("#rtabs a").forEach((a) => a.classList.toggle("on", a.dataset.t === t));

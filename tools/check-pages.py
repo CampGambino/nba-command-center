@@ -74,6 +74,38 @@ async def check_embed(browser):
     return problems
 
 
+def solo_links():
+    """0.293.0: every menu entry that opens one part of a page (site/solo.js): a #part on a page with <body data-solo>."""
+    import json, re
+    nav = open(os.path.join(DOCS, "site", "nav.js"), encoding="utf8").read()
+    out = []
+    for href in re.findall(r'\["[^"\n]+", "([a-z]+\.html(?:\?[^"#]*)?#[a-z0-9-]+)"', nav):
+        page = open(os.path.join(DOCS, href.split("?")[0].split("#")[0]), encoding="utf8").read()
+        part = href.split("#")[1]   # a heading's id, or an Index table's (a Records tab's own name is not a part)
+        if re.search(r'<body[^>]*\bdata-solo\b', page) and (re.search(r'<h2 id="' + part + '"', page) or 'table("' + part + '"' in page) and href not in out: out.append(href)
+    return out
+
+
+async def check_solo(browser, url):
+    """The part named in the address is the only one shown, under the "Showing … on its own" line, and no script fails."""
+    pg = await browser.new_page(viewport={"width": 1400, "height": 900})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append("JS: " + str(e)))
+    await pg.goto("http://localhost:8794/" + url)
+    await pg.wait_for_timeout(2200)
+    info = await pg.evaluate("""(id) => { const vis = (e) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length), main = document.querySelector('main');
+      const parts = [...main.querySelectorAll('h2, details')].filter((e) => vis(e) && !e.parentElement.closest('details'));
+      const bar = document.getElementById('solobar'), t = document.getElementById(id);
+      return { parts: parts.length, bar: !!bar && !bar.hidden, shown: !!t && vis(t), top: window.scrollY }; }""", url.split("#")[1])
+    await pg.close()
+    problems = errs[:3]
+    if not info["bar"]: problems.append("no 'on its own' line")
+    if not info["shown"]: problems.append("the part is not shown")
+    if info["parts"] != 1: problems.append(f"{info['parts']} parts shown")
+    if info["top"] > 0: problems.append(f"scrolled {info['top']} px down")
+    return problems
+
+
 async def main():
     server = subprocess.Popen([sys.executable, "-m", "http.server", "8794", "--directory", DOCS], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -86,6 +118,10 @@ async def main():
                     problems, info = await check(browser, url, width)
                     bad += 1 if problems else 0
                     print(f"{'BAD' if problems else 'OK '} {width:>4} {url:28} rows={info['rows']:<4} {'; '.join(problems)}")
+            for url in solo_links():
+                problems = await check_solo(browser, url)
+                bad += 1 if problems else 0
+                print(f"{'BAD' if problems else 'OK '} solo {url:34} {'; '.join(problems)}")
             problems = await check_embed(browser)
             bad += 1 if problems else 0
             print(f"{'BAD' if problems else 'OK '}      gameflow.html?embed=1 inside a frame   {'; '.join(problems)}")

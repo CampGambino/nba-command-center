@@ -13,8 +13,8 @@ const MENUS = [
     ["Players, ranked", "./#players", "Tonight"],
     ["Teams, ranked", "./#teams", "Tonight"],
     ["Storylines by game", "./#games", "Tonight"],
-    ["Matchups tonight", "./#matchups", "Tonight"],
-    ["Tonight's matchups: team records by situation", "matchups.html", "Matchups"],
+    ["Matchup edges tonight", "./#matchups", "Tonight"],   // 0.293.0: was "Matchups tonight" (the user, 12/8, on renaming it beside "Tonight's matchups": "You may")
+    ["Tonight's matchups", "matchups.html", "Matchups"],   // 0.293.0 (the user, 12/8: "just name the subheader Tonight's matchups")
     ["History in tonight's notes", "./#notes", "Tonight"],
     ["Milestones: likely tonight, coming up", "./#milestones", "Tonight"],
     ["Record chases tonight", "records.html", "Records"],
@@ -43,28 +43,38 @@ const MENUS = [
     ["One player: everything on him", "player.html", "Player"],
     ["With / without · last N games", "players.html", "With / without"],
     ["One player with / without another", "players.html?mode=pair", "With / without"],
+    // 0.293.0 (the user, 12/8: "i don't need three dropdown options for the clutch/4th/close games. make it all clutch on the
+    // dropdown and I can filter in the page as needed"): one entry; clutch time, the 4th quarter and the final 2 minutes are the page's own buttons
     ["Clutch: players", "clutch.html?who=players", "Clutch"],
-    ["4th quarter: players", "clutch.html?who=players&mode=q4", "Clutch"],
-    ["Final 2 minutes of close games (4th and OT): players", "clutch.html?who=players&mode=l2m", "Clutch"],
     ["Team leaders: categories led, 50-40-90", "leaders.html", "Leaders"],
     ["Players vs the top teams · vs the bottom", "defenses.html?view=players", "vs top teams"],
-    ["National TV vs League Pass", "national.html", "National TV"],
-    ["Lineups: 2- to 5-man units", "lineups.html", "Lineups"],
-    ["Hustle stats: deflections, charges, contests", "lineups.html#hustle", "Lineups"],
+    // 0.293.0 (the user, 12/8: "split player national tv and team national tv stats into different pages"; "split the lineups
+    // and hustle stats into different pages. apply the lineups page to team tab and hustle stats to player tab")
+    ["National TV vs League Pass: players", "national.html#nplayers", "National TV"],
+    ["Hustle stats: deflections, charges, contests", "lineups.html#hustle", "Hustle stats"],
     ["Award eligibility (65 games)", "awards.html", "Awards"],
     ["Shots to tie or take the lead (last 90, 60, 30 seconds)", "clutch.html?who=players#swing", "Clutch"],   // 0.292.0: on the Clutch page (the user, 12/8: "i would add it to players clutch page")
     ["Full halves and full games played", "find.html#t-full", "Index"],
+    // 0.293.0 (the user, 12/8, of Records' "This season vs his career · title races": "there are 4 player tables, and they are
+    // all worthy of their own page"): each opens alone on the Records page
+    ["This season vs his career", "records.html#vscareer", "Records"],
+    ["Season totals vs his best season", "records.html#seasontotals", "Records"],
+    ["Stat title races, in history", "records.html#titleraces", "Records"],
+    ["Best quarters and halves, this season", "records.html#pbp", "Records"],
   ]],
   ["Teams", [
-    ["Tonight's matchups: each team's records by situation (home/road, clutch…)", "matchups.html", "Matchups"],
+    ["Tonight's matchups", "matchups.html", "Matchups"],
     ["Standings and magic numbers", "standings.html#standings", "Standings"],
-    ["All teams: records by situation", "standings.html", "Standings"],
+    ["All teams: records by situation", "standings.html#allteams", "Standings"],
     ["Rest and back-to-backs", "standings.html#rest", "Standings"],
     ["Teams vs the top · vs the bottom", "defenses.html", "vs top teams"],
-    ["Defense: 30-point games, career highs allowed, scoring by type", "defenses.html?view=thirty", "vs top teams"],
-    ["Lineups: a team's best and worst units", "lineups.html", "Lineups"],
-    ["Clutch, 4th quarter, final 2 minutes: teams", "clutch.html?who=teams", "Clutch"],
-    ["Record on national TV, by network", "national.html", "National TV"],
+    ["Defense: 30-point games allowed", "defenses.html?view=thirty", "vs top teams"],
+    ["Defense: scoring by type allowed", "defenses.html?view=types", "vs top teams"],
+    ["Lineups: a team's best and worst units (2 to 5 men)", "lineups.html", "Lineups"],
+    ["Clutch: teams", "clutch.html?who=teams", "Clutch"],
+    ["Record on national TV, by network", "national.html#nteams", "National TV"],
+    ["Next national TV games", "national.html#nextgames", "National TV"],
+    ["Leads lost and comebacks (15+), this season", "records.html#leadslost", "Records"],
     ["Record when leading or trailing by 10+", "find.html#t-leads", "Index"],
     ["Benches that outscored their own starters", "find.html#t-bench", "Index"],
   ]],
@@ -73,8 +83,6 @@ const MENUS = [
     ["Within reach · headliners", "records.html#reach", "Records"],
     ["All-time lists", "records.html#lists", "Records"],
     ["Franchise history and records", "records.html#franchise", "Records"],
-    ["This season vs his career · title races", "records.html#season", "Records"],
-    ["Season totals vs his best season", "records.html#seasontotals", "Records"],
     ["NBA Cup", "records.html#cup", "Records"],
     ["Record book and checks", "records.html#book", "Records"],
     ["Career highs allowed", "defenses.html?view=highs", "vs top teams"],
@@ -166,4 +174,6 @@ function draw() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw); else draw();
 // 0.200.0: every table sorts by its columns (site/tables.js), on every page that loads this menu
 { const s = document.createElement("script"); s.src = (document.currentScript?.src || "site/nav.js").replace(/nav\.js(\?.*)?$/, "tables.js"); s.defer = true; document.head.appendChild(s); }
+// 0.293.0: a #part on a page that opts in (<body data-solo>) shows that part alone (site/solo.js)
+{ const s = document.createElement("script"); s.src = (document.currentScript?.src || "site/nav.js").replace(/nav\.js(\?.*)?$/, "solo.js"); s.defer = true; document.head.appendChild(s); }
 })();

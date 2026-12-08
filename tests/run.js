@@ -5760,14 +5760,14 @@ await bridgeChecks(ok, root);
     const sit = fs.readFileSync(path.join(root, "docs", "situations.html"), "utf8"), stn = fs.readFileSync(path.join(root, "docs", "standings.html"), "utf8");
     // 0.202.0: matchups.html is a third copy (data-view="matchups"), kept in step the same way
     const mtc = fs.readFileSync(path.join(root, "docs", "matchups.html"), "utf8");
-    const same = stn.replace('<body data-view="standings">', '<body data-view="situations">').replace("<title>NBA Command Center · Standings</title>", "<title>NBA Command Center · Team situations</title>")
+    const same = stn.replace('<body data-view="standings" data-solo>', '<body data-view="situations" data-solo>').replace("<title>NBA Command Center · Standings</title>", "<title>NBA Command Center · Team situations</title>")
       .replace('<a href="situations.html">Team situations</a><a class="on" href="standings.html">Standings</a>', '<a class="on" href="situations.html">Team situations</a><a href="standings.html">Standings</a>') === sit
-      && mtc.replace('<body data-view="matchups">', '<body data-view="situations">').replace("<title>NBA Command Center · Tonight's matchups</title>", "<title>NBA Command Center · Team situations</title>")
+      && mtc.replace('<body data-view="matchups" data-solo>', '<body data-view="situations" data-solo>').replace("<title>NBA Command Center · Tonight's matchups</title>", "<title>NBA Command Center · Team situations</title>")
       .replace('<a class="on" href="matchups.html">Tonight\'s matchups</a><a href="situations.html">Team situations</a>', '<a href="matchups.html">Tonight\'s matchups</a><a class="on" href="situations.html">Team situations</a>') === sit;
     const pagesH = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")), navOk = pagesH.every((f) => /href="standings\.html"[^>]*>Standings<\/a>/.test(fs.readFileSync(path.join(root, "docs", f), "utf8")));
     const tr2 = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), ldr = fs.readFileSync(path.join(root, "docs", "leaders.html"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
     ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 16   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html */
-      && /body\[data-view="situations"\] \.v-standings, body\[data-view="standings"\] \.v-situations \{ display: none; \}/.test(sit) && sit.indexOf('<div class="v-standings">') < sit.indexOf("<h2>All teams</h2>") && sit.indexOf("Most unusual records") < sit.indexOf('<div class="v-standings">')
+      && /body\[data-view="situations"\] \.v-standings, body\[data-view="standings"\] \.v-situations \{ display: none; \}/.test(sit) && sit.indexOf('<div class="v-standings">') < sit.indexOf('<h2 id="allteams">All teams</h2>') && sit.indexOf("Most unusual records") < sit.indexOf('<div class="v-standings">')
       && /id="sgroup"/.test(tr2) && /sgroup !== "off" && !cat/.test(tr2) && /data-g="player"/.test(tr2) && /const PER = 25/.test(nat) && /id="ppager"/.test(nat) && ldr.indexOf("<h2>50-40-90 watch</h2>") < ldr.indexOf('<details id="shootbox"') && !/<h2>Shooting lines/.test(ldr)
       && /"standings\.html#rest"/.test(idx) && /"standings\.html#standings"/.test(idx),
       "0.94: a game from our own results that beats a guide's printed mark is the mark and the page is noted as behind (Milwaukee's 147 on Charlotte, 11/14/25; the guide still says 146), while an older listed game stays a doubt; the four standings tables are on their own Standings tab (the same file as Team situations, kept in step), every page links to it; the streaks table can show one row a player and stat, the national TV table has pages of 25, and the shooting-lines table is folded away under the 50-40-90 watch",
@@ -8446,7 +8446,7 @@ await bridgeChecks(ok, root);
   const nat = page("national.html");
   ok(/id="ppg"><option value="0">any<\/option><option value="9" selected>9\+/.test(nat) && /Clear changes only/.test(nat) && /FA \(no team now\)/.test(nat) && /hasn't played a national game yet/.test(nat),
     "national TV (0.202.0; \"i don't think we need to display any players averaging less than 9 points per game. and why is podziemski listed?\"): a 9+ ppg floor and clear changes by default, every team in the list, dividers between stats");
-  ok(/body\[data-view="matchups"\] \.v-standings, body\[data-view="matchups"\] \.v-unusual/.test(page("matchups.html")) && /\["Tonight's matchups: team records by situation", "matchups\.html"/.test(nav) && /\["Players: hot and cold"/.test(nav) && /<span class="grp-lab">Players<\/span>/.test(page("defenses.html")),
+  ok(/body\[data-view="matchups"\] \.v-standings, body\[data-view="matchups"\] \.v-unusual/.test(page("matchups.html")) && /\["Tonight's matchups", "matchups\.html"/.test(nav) && /\["Players: hot and cold"/.test(nav) && /<span class="grp-lab">Players<\/span>/.test(page("defenses.html")),
     "navigation (0.202.0; \"split it into its own page\"; \"group similar categories with each other\"): tonight's matchups on its own page; menu entries say who they are about; the vs-top tabs grouped Teams / Players");
   const C = await import("../src/situations/concepts.js");
   const IXT = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
@@ -8576,11 +8576,12 @@ await bridgeChecks(ok, root);
   const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
   ok(/id="ptabs"/.test(ix) && /data-tab="players"/.test(ix) && /data-tab="teams"/.test(ix) && !/id="seenBox"/.test(ix) && /id="rankedT"/.test(ix) && !/section\.pt \{ display: none/.test(ix),
     "front page (0.204.0, 0.204.1; \"where did the rest of the notes go? … why remove everything else?\"): every part stays on the page, players and teams in their own lists, a bar to jump between parts; only \"Did we see it coming?\" is gone", "");
-  // the menu keeps every entry the user has had (0.202.0 dropped five without anyone noticing)
+  // the menu keeps every entry the user has had (0.202.0 dropped five without anyone noticing); 0.293.0 renamed, merged and moved
+  // entries on his word of 12/8 (his 9 screenshots), so two names here follow his renames
   const navS = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
-  const need = ["Tonight's games and the Spotlight", "Players, ranked", "Teams, ranked", "Storylines by game", "Matchups tonight", "History in tonight's notes", "Milestones: likely tonight, coming up", "Teams: team streaks", "Teams: streak watch",
+  const need = ["Tonight's games and the Spotlight", "Players, ranked", "Teams, ranked", "Storylines by game", "Matchup edges tonight", "History in tonight's notes", "Milestones: likely tonight, coming up", "Teams: team streaks", "Teams: streak watch",
     // 0.206.1: "Teams: games in a different city each time" was taken off by the user (12/1: "I don't think this matters anymore")
-    "Lineups: 2- to 5-man units", "Career highs allowed", "Season totals vs his best season", "Odd lines and outlier games", "Players: active streaks", "Standings and magic numbers", "One player: everything on him"];
+    "Lineups: a team's best and worst units (2 to 5 men)", "Career highs allowed", "Season totals vs his best season", "Odd lines and outlier games", "Players: active streaks", "Standings and magic numbers", "One player: everything on him"];
   const missingNav = need.filter((n) => !navS.includes(`["${n}",`));
   ok(!missingNav.length, "menu (0.204.0; \"unacceptable behavior. you are required to run a full audit after every iteration\"): every entry the user has had is still in the menu", missingNav.join(", "));
 }
@@ -10973,6 +10974,38 @@ await bridgeChecks(ok, root);
     && /"clutch\.html\?who=players#swing", "Clutch"\]/.test(nv) && !/find\.html#t-swing/.test(nv) && !/table\("t-swing"/.test(fd) && /"clutch\.html\?who=players#swing", "In the last 90, 60 or 30 seconds/.test(fd)
     && /const \{ l2m, zones, swingLog, \.\.\.rest \} = S;/.test(fl) && /"swing-shots\.json"/.test(fl),
     "shots to tie or take the lead (0.292.0): on the Clutch page's players half with 90/60/30-second and trailing/tied filters and each player's shots under his row; the menu and the Index point there; the file is written beside flowstats.json, not in it");
+}
+// ---------- 0.293.0: every menu link opens its table on its own page ----------
+// The user, 12/8 (9 screenshots): "any link in the player/team/storyline dropdown should have its own page"; "just name the
+// subheader Tonight's matchups"; "split the lineups and hustle stats into different pages. apply the lineups page to team tab
+// and hustle stats to player tab"; "split player national tv and team national tv stats into different pages"; of Records'
+// season tables, "there are 4 player tables, and they are all worthy of their own page"; "make it all clutch on the dropdown and
+// I can filter in the page as needed"; "most points by a player in each building can easily go into the Records tab as its own
+// page". The plan went to him first; his "You may" (12/8, 5:38 PM) answered it and the question on renaming "Matchups tonight".
+{
+  const D = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), nav = D("site/nav.js"), solo = D("site/solo.js");
+  const MENUS = (0, eval)("(" + nav.slice(nav.indexOf("const MENUS = [") + "const MENUS = ".length, nav.indexOf("];\nconst esc") + 1) + ")");
+  const items = (g) => (MENUS.find(([n]) => n === g) || [null, []])[1].map(([l, h]) => [l, h]);
+  const hrefs = (g) => items(g).map(([, h]) => h);
+  // every #part a menu entry names on a page that shows parts alone is a heading's id there, or an Index table's
+  const parts = MENUS.flatMap(([, it]) => it.map(([, h]) => h)).filter((h) => /^[a-z]+\.html(\?[^#]*)?#/.test(h) && /<body[^>]*\bdata-solo\b/.test(D(h.split(/[?#]/)[0])));
+  const bad = parts.filter((h) => { const pg = D(h.split(/[?#]/)[0]), id = h.split("#")[1]; return !(new RegExp(`<h2 id="${id}"`).test(pg) || pg.includes(`table("${id}"`) || pg.includes(`data-tab="${id}"`)); });
+  ok(/solo\.js/.test(nav) && /if \(!document\.body \|\| !\("solo" in document\.body\.dataset\)\) return;/.test(solo) && /target\.matches\("h2\[id\], details\[id\]"\)/.test(solo) && /Every part of this page/.test(solo)
+    && ["records.html", "national.html", "standings.html", "situations.html", "matchups.html", "clutch.html"].every((f) => /<body[^>]*\bdata-solo\b/.test(D(f))) && /<body data-solo="name">/.test(D("find.html"))
+    && parts.length >= 20 && !bad.length,
+    "one part on its own (0.293.0): site/solo.js, loaded by the menu, shows the heading or Index table an address names and sets the rest aside, on the pages that opt in; every menu link to a part names one that exists", bad.join(", "));
+  const P = hrefs("Players"), T = hrefs("Teams"), R = hrefs("Records"), Tn = items("Tonight");
+  ok(P.filter((h) => h.startsWith("clutch.html")).join() === "clutch.html?who=players,clutch.html?who=players#swing" && T.filter((h) => h.startsWith("clutch.html")).join() === "clutch.html?who=teams"
+    && P.includes("lineups.html#hustle") && !P.includes("lineups.html") && T.includes("lineups.html") && !T.includes("lineups.html#hustle")
+    && P.includes("national.html#nplayers") && T.includes("national.html#nteams") && !P.includes("national.html") && !T.includes("national.html")
+    && ["records.html#vscareer", "records.html#seasontotals", "records.html#titleraces", "records.html#pbp"].every((h) => P.includes(h)) && !R.includes("records.html#season") && !R.includes("records.html#seasontotals")
+    && T.includes("records.html#leadslost") && R.includes("find.html#t-arena") && Tn.some(([l, h]) => l === "Tonight's matchups" && h === "matchups.html") && items("Teams").some(([l, h]) => l === "Tonight's matchups" && h === "matchups.html")
+    && Tn.some(([l, h]) => l === "Matchup edges tonight" && h === "./#matchups") && /<h2 id="matchups">Matchup edges tonight<\/h2>/.test(D("index.html")),
+    "menus (0.293.0): one Clutch entry a side (the page's buttons pick clutch time, the 4th or the final 2 minutes); Lineups under Teams and Hustle stats under Players; National TV split players / teams; Records' four player tables under Players; most points in each building a Records page; \"Tonight's matchups\"; the home section is \"Matchup edges tonight\"");
+  const lu = D("lineups.html");
+  ok(!/id="view"/.test(lu) && /const showView = \(\) => \{ const h = location\.hash === "#hustle"; \$\("v-units"\)\.hidden = h; \$\("v-hustle"\)\.hidden = !h;/.test(lu) && /window\.addEventListener\("hashchange", showView\);/.test(lu)
+    && /def solo_links\(\):/.test(fs.readFileSync(path.join(root, "tools", "check-pages.py"), "utf8")),
+    "lineups (0.293.0): lineups.html is a team's units and lineups.html#hustle the hustle stats, two pages with no switch between them; the page check opens every one-part link and fails on more than one part, a part not shown, or a page not at the top");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
