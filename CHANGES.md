@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.287.2 (2026-12-08): "next" behind a leader says how many players are there when it is more than one
+
+- **What:** `src/situations/concepts.js` `nextSay`: a line that names the next player behind a leader names him when he is alone at that number, and says the count when he is not ("next: three players at 14"). Used by the leaders since a date (a game, in total, and the line with both) and by the longest active run of minutes. A tie is judged on the number as printed (a total, or an average to one decimal). `cols.nextTied` / `nextTotalTied` carry the count.
+- **Why:** the user's rulings of 12/8 on the eight judgment calls of the 12/7 home page review (`claude/rulings-2026-12-08-review.md`, his words for each). This is the seventh: the review found "Fears leads the league in total steals (15 in 5 games; next: Donovan Mitchell, 14)" with Kris Murray and Cooper Flagg also at 14; put to him as "say 'next: three players at 14'": "ok". The sixth (a Questionable player counts as playing) needs no change: "this is a non issue". The other six are not in this release.
+- **Found:** today's data built on 0.287.1 and on this at the same minute: 8 lines change and nothing else. Each named one player where two to four were level: Gilgeous-Alexander's total points since 11/10 ("next: Luka Dončić, 360"; Victor Wembanyama also has 360), Jokić's assists (Quickley and Castle, 75), Flagg's steals (Mitchell and Joe, 13), Hield's threes (Bane and Joe, 34), Peterson's blocks (four players at 6), Maxey's steals (three at 7), Porter's and Hyland's threes. A recount of the six totals from the results store with separate code gives the same players and numbers.
+- **Test:** 1,744 checks pass with the notes PDFs. 1 new (one player next, two level, three level, for the line with both numbers; the minutes run with one next and with two). The 0.202.0 test of the one-player wording is unchanged and passes.
+- **Unproven:** the first 50 of the home page were not measured: the change is to words inside a line, and no score or order moved (the same 8 keys before and after). "the most minutes without one (next: …)" keeps its one name: two players level in total minutes is not something the season has had.
+
 ## 0.287.1 (2026-12-08): "ESPN's play-by-play is short in period N" goes to the log, not the home page's warning box
 
 - **What:** `src/situations/results.js` `LOG_ONLY`: the three notes about a game that are handled where they are raised, named in one place (the box score kept while ESPN's plays don't add up; a zero line not counted as a game played; ESPN's plays short in an early period with the game counted). `scripts/situations.js` sends a warning that matches to the build's log. `tools/diagnose.mjs` lists the games counted with a short period.

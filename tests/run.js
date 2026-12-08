@@ -10752,6 +10752,28 @@ await bridgeChecks(ok, root);
     "warning box (0.287.1; the user, 12/8: \"i concur with your view\"): the three notes about a game that are handled where they are raised (the box score kept while ESPN's plays don't add up, a zero line not counted as a game played, ESPN's plays short in an early period with the game counted) go to the build's log, and the two that leave a game without its player lines (a summary not whole, a box score that doesn't add up to the final) still go to the box; the diagnostic lists the games counted with a short period",
     JSON.stringify([quiet.map((t) => t.slice(48, 110)), loud.map((t) => t.slice(48, 100))]));
 }
+// ---------- 0.287.2: "next" behind a leader says how many players are there when it is more than one (the 12/7 home
+// page review's judgment call on "Fears leads the league in total steals (15 in 5 games; next: Donovan Mitchell, 14)",
+// with two others at 14; put to the user as "say 'next: three players at 14'": "ok", 12/8). ----------
+{
+  const C = await import("../src/situations/concepts.js");
+  const IXT = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
+  const row = (o) => { const r = Array(19).fill(0); for (const [k, v] of Object.entries(o)) r[IXT[k]] = v; return r; };
+  // 40 days; B's rebounds jump for the last 10. Behind him since 11/16: C at 8 a game, and A (and D) as set below
+  const mk = (aReb, withD) => Array.from({ length: 40 }, (_, i) => { const d = new Date(Date.UTC(2026, 9, 21 + i)).toISOString().slice(0, 10), late = i >= 30;
+    return { id: `s${i}`, d, h: "AAA", a: "BBB", hs: 110, as: 100, pl: { a: row({ min: 30, pts: 20, reb: aReb }), b: row({ min: 30, pts: late ? 30 : 10, reb: late ? 12 : 3 }), c: row({ side: 1, min: 30, pts: 25, reb: 8 }), ...(withD ? { dd: row({ side: 1, min: 30, pts: 9, reb: 8 }) } : {}) } }; });
+  const names = { a: "A", b: "B", c: "C", dd: "D" }, one = C.sinceLeaderLines({ rows: mk(5, false), names, today: "2026-11-30" }), two = C.sinceLeaderLines({ rows: mk(8, false), names, today: "2026-11-30" }), three = C.sinceLeaderLines({ rows: mk(8, true), names, today: "2026-11-30" });
+  // the longest active run of 36+ minutes: L at 12 straight, then M alone at 9, or M and N both at 9
+  const runs = (nMin) => Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, d: `2026-11-${String(10 + i).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 100, as: 90, pl: { l: row({ min: 37 }), m: row({ min: i >= 3 ? 36 : 20 }), n: row({ side: 1, min: i >= 3 ? nMin : 20 }) } }));
+  const mn = { l: "L", m: "M", n: "N" }, r1 = C.minutesRunLines({ rows: runs(30), names: mn }).map((x) => x.text), r2 = C.minutesRunLines({ rows: runs(36), names: mn }).map((x) => x.text);
+  ok(C.nextSay("Donovan Mitchell", 14, 1) === "Donovan Mitchell, 14" && C.nextSay("Donovan Mitchell", 14, 3) === "three players at 14" && C.nextSay("X", "8.0", 2, " a game") === "two players at 8.0 a game" && C.nextSay("X", 3, 12) === "12 players at 3"
+    && one.length === 1 && one[0].text === "Since 11/16, B leads the league in rebounds: 132 total and 9.4 a game (14 games; next: C, 112 and 8.0)" && one[0].cols.nextTied === undefined
+    && two.length === 1 && two[0].text === "Since 11/16, B leads the league in rebounds: 132 total and 9.4 a game (14 games; next: two players at 112 total; two players at 8.0 a game)" && two[0].cols.nextTied === 2 && two[0].cols.nextTotalTied === 2
+    && three.length === 1 && /next: three players at 112 total; three players at 8\.0 a game\)$/.test(three[0].text)
+    && r1.some((t) => /^L has played 36\+ minutes in 12 straight games, the longest active run in the league \(next: M, 9\)$/.test(t)) && r2.some((t) => /^L has played 36\+ minutes in 12 straight games, the longest active run in the league \(next: two players at 9\)$/.test(t)),
+    "leaders (0.287.2; the 12/7 review: \"Kris Murray and Cooper Flagg also have 14, and the line doesn't say so\"; the user, 12/8: \"ok\"): a line that names the next player behind a leader names him when he is alone at that number and says how many players are there when he is not, for a leader since a date (a game, in total, or both) and for the longest active minutes run",
+    JSON.stringify([one.map((l) => l.text), two.map((l) => l.text), three.map((l) => l.text), r1, r2]).slice(0, 900));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
