@@ -122,6 +122,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   NBA Live's `endStory` sending the card through `fireStory` with `ended: true`: the bridge's wrapper notes it there, so a
   card NBA Live ends and trims in one pass, before the bridge's checks run, is not sent again. If any of the three
   changes, say so first.
+- **Pre-game cards** (`cc-pre-<date>-<away>-<home>-<n>`, `gameScore` "Pre-game"): each game's storylines from
+  `data/tonight.json`, best first, leaving out `bg` and `siteOnly` lines, all taken down when the night's first game tips.
+  How many a game (v75, the user's request of 12/8): a budget of 24 a night shared across every game on the slate, rounded
+  up, at least 3 and at most 8: 1 to 3 games 8 each, 4 games 6, 5 games 5, 6 or 7 games 4, 8 or more 3 (3 a game until
+  v75). Rounded up, five games make 25 and seven make 28. `tonight.json` holds 8 lines a game, `siteOnly` ones included, so a
+  game with a `siteOnly` line has at most 7. `CC_BRIDGE.prePerGame(n)` gives the number for a slate of `n` games.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
 - **`chase`** (v60). Every card counting down to a mark carries `chase: { stat, need, name }` when its stat is one of

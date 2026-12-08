@@ -37,6 +37,8 @@ import { present } from "./complaint.js";
 // guard against a stack trace or a page of output (here and in ci.js), far past any sentence; a line it does cut ends "…".
 // Every line goes out in the four-part shape of src/site/complaint.js, and a line said twice is said once.
 export const SAID_MAX = 1500;
+/** 0.289.0: bridge v75's pre-game cards a game (docs/bridge/cc-bridge.js prePerGame; a test holds the two equal). */
+export const PRE_CARDS = (n) => Math.max(3, Math.min(8, Math.ceil(24 / Math.max(1, n || 0))));
 export const cutLine = (s, n) => {   // at the last whole word when one ends within 30 characters of the limit
   s = String(s);
   if (s.length <= n) return s;
@@ -93,7 +95,10 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
   const spots = [];
   for (const [i, l] of (data.briefing?.top || []).entries()) spots.push([`#${i + 1} in the briefing`, l]);
   for (const [i, l] of (data.briefing?.deep || []).entries()) spots.push([`deep cut ${i + 1}`, l]);
-  for (const g of data.tonight?.games || []) for (const [i, l] of (g.lines || []).slice(0, 3).entries()) spots.push([`line ${i + 1} of ${g.away} at ${g.home} (a pre-game card in NBA Live)`, l]);
+  // 0.289.0 (bridge v75): the lines that become NBA Live's pre-game cards, as the bridge picks them: not bg or siteOnly,
+  // best first, PRE_CARDS(games on the slate) a game (it was the first 3 lines)
+  const nGames = (data.tonight?.games || []).length;
+  for (const g of data.tonight?.games || []) for (const [i, l] of (g.lines || []).filter((x) => !x.bg && !x.siteOnly).slice(0, PRE_CARDS(nGames)).entries()) spots.push([`line ${i + 1} of ${g.away} at ${g.home} (a pre-game card in NBA Live)`, l]);
   for (const [where, l] of spots) {
     const st = isGone(l);
     if (st) add("out", `${where} is about ${l.player}, who is listed ${String(st).toLowerCase()} tonight: "${String(l.text).slice(0, 90)}"`);

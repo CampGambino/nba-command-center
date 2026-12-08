@@ -118,9 +118,32 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const c0 = tp.cards.get(pre[0]);
     const tg = games.find((g) => g.status !== "live" && g.status !== "final"); const st0 = tg.status;
     tg.status = "live"; tp.ctx.runAlertChecks(); await flush(); tg.status = st0;
-    ok(pre.length === 3 && ![...tp.cards.keys()].some((k) => k.startsWith("cc-pre-")), "bridge 0.61: pre-game cards are removed when the first game tips", [...tp.cards.keys()].join(" "));
-    ok(pre.length === 3 && pre.every((k) => k.includes("MIA-BOS")) && c0.text === "Pre one: 30+ points in 8 straight" && /STREAK/.test(c0.icon) && c0.live === false && c0.gameScore === "Pre-game",
-      "bridge v2: a game before tip-off gets its top 3 storylines as cards; a live game gets none of them", pre.join(" ") + " | tonight=" + JSON.stringify(tp.ctx.CC_BRIDGE.state.tonightError));
+    // v75: a two-game slate gives each game up to 8 cards, so MIA @ BOS's four lines are four cards (three before v75)
+    ok(pre.length === 4 && ![...tp.cards.keys()].some((k) => k.startsWith("cc-pre-")), "bridge 0.61: pre-game cards are removed when the first game tips", [...tp.cards.keys()].join(" "));
+    ok(pre.length === 4 && pre.every((k) => k.includes("MIA-BOS")) && c0.text === "Pre one: 30+ points in 8 straight" && /STREAK/.test(c0.icon) && c0.live === false && c0.gameScore === "Pre-game",
+      "bridge v2: a game before tip-off gets its top storylines as cards (v75: as many as the slate allows); a live game gets none of them", pre.join(" ") + " | tonight=" + JSON.stringify(tp.ctx.CC_BRIDGE.state.tonightError));
+  }
+  // v75 (the user's request through NBA Live's session, 12/8: "scale the pre-game card cap to the slate … share a budget of
+  // 24 pre-game cards a night across the slate's games, at least 3 and at most 8 per game. 2 or 3 games: 8 each; 4 games: 6
+  // each; 5 games: 5 each; 6 or 7 games: 4 each; 8 or more: 3 each, as today … Count every game on the slate … keep leaving
+  // out siteOnly lines"): MIA @ BOS with ten lines (one siteOnly, one bg) on slates of 1 to 12 games
+  {
+    const keep = tonightData.games, mia = keep[1];
+    const ten = [...Array.from({ length: 9 }, (_, i) => L("team", `Line ${i + 1}`)), L("team", "Line 10")];
+    ten.splice(2, 0, { ...L("awards", "Site only"), siteOnly: true }); ten.splice(5, 0, { ...L("team", "Standing fact"), bg: true });
+    const counts = {};
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 12]) {
+      tonightData.games = [{ ...mia, lines: ten }, ...Array.from({ length: n - 1 }, (_, i) => ({ away: `A${i}`, home: `H${i}`, lines: [] }))];
+      const tn = run({ games: games.filter((g) => g.status !== "live" && g.status !== "final") }); await flush(); tn.ctx.runAlertChecks(); await flush();
+      const keys = [...tn.cards.keys()].filter((k) => k.startsWith("cc-pre-")).sort((a, b) => +a.split("-").pop() - +b.split("-").pop());
+      counts[n] = keys.length;
+      if (n === 2) counts.texts = keys.map((k) => tn.cards.get(k).text);
+      if (n === 1) counts.fn = [1, 2, 3, 4, 5, 6, 7, 8, 9, 15].map((x) => tn.ctx.CC_BRIDGE.prePerGame(x)).join(",");
+    }
+    tonightData.games = keep;
+    ok(JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9, 12].map((n) => counts[n])) === JSON.stringify([8, 8, 8, 6, 5, 4, 4, 3, 3, 3]) && counts.fn === "8,8,8,6,5,4,4,3,3,3"
+      && JSON.stringify(counts.texts) === JSON.stringify(["Line 1", "Line 2", "Line 3", "Line 4", "Line 5", "Line 6", "Line 7", "Line 8"]),
+      "bridge v75: pre-game cards a game scale with the slate (1-3 games 8, 4 games 6, 5 games 5, 6-7 games 4, 8 or more 3), every game on the slate counted; best first, a siteOnly or bg line never a card", JSON.stringify(counts));
   }
   ok(has("cc-1-"), "bridge: an in-play milestone gets a card");
   ok(!has("cc-2-"), "bridge: under 10% tonight and not reached: no card", keys.join(" "));

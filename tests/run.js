@@ -3771,7 +3771,7 @@ await bridgeChecks(ok, root);
     ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip && res.forgot && res.sends === 4 && /var SEND_CHANGES = |SEND_CHANGES = param\("ccsend"\) !== "all"/.test(br),
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
-    ok(/var VERSION = 74;/.test(br) && /\{"version": 74\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 75;/.test(br) && /\{"version": 75\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8"))   // the running version, moved with each bridge release (v75: 0.289.0) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -10878,6 +10878,21 @@ await bridgeChecks(ok, root);
       "notes dates (0.288.1): in Golden State's notes the 17-point win is dated 10/30 by the sentence before it (\"On October 30 vs. the Lakers … to win, 112-95\") and the box score; the four comeback wins 11/5 by the sentence before (\"(Oct. 30 - Nov. 5)\"); Lendeborg's double-doubles in his first four games 10/26, his fourth game, not 10/23, which the sentence before gives for his first (\"(first was … on Oct. 23 …)\"); judged on 12/7, all three are trimmed",
       JSON.stringify(lines.filter((x) => x.dated).map((x) => [x.dated, x.text.slice(0, 50)])));
   }
+}
+// ---------- 0.289.0 (bridge v75): the self-check and the page for NBA Live go by the same pre-game card count ----------
+{
+  const S = await import("../src/site/selfcheck.js"), br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), nl = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  const m = /var PRE = \{ budget: (\d+), min: (\d+), max: (\d+) \};/.exec(br), bridgeRule = (n) => Math.max(+m[2], Math.min(+m[3], Math.ceil(+m[1] / Math.max(1, n))));
+  const NM = ["", "Ann", "Bob", "Cal", "Dee", "Eve", "Flo", "Gus", "Hal", "Ivy", "Jay"], L = (i, extra = {}) => ({ kind: "team", team: "AAA", player: NM[i], text: `line ${i}`, ...extra });
+  // six of game 1's lines are about players listed out; on a two-game slate the self-check now reaches the 4th to 8th (it stopped at the 3rd)
+  const lines = [L(1), L(2), { ...L(3), siteOnly: true }, L(4), L(5), L(6), L(7), L(8), L(9), L(10)];   // eight card lines, then Jay's
+  const data = { tonight: { games: [{ away: "AAA", home: "BBB", lines }, { away: "CCC", home: "DDD", lines: [] }] }, injuries: { date: "2026-12-08", players: [4, 5, 10].map((i) => ({ team: "AAA", name: NM[i], status: "Out" })) }, watch: { today: "2026-12-08", teams: [], games: [] } };
+  const out = S.selfCheck({ data }).filter((c) => c.check === "out").map((c) => c.text);
+  ok(m && [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 15].every((n) => S.PRE_CARDS(n) === bridgeRule(n)) && [1, 2, 3, 4, 5, 6, 7, 8].map(S.PRE_CARDS).join(",") === "8,8,8,6,5,4,4,3"
+    && out.length === 2 && out.some((t) => /· Dee: line 3 of AAA at BBB \(a pre-game card in NBA Live\) is about him/.test(t)) && out.some((t) => /· Eve: line 4 of AAA at BBB/.test(t)) && !out.some((t) => /Jay/.test(t))
+    && /\*\*Pre-game cards\*\* \(`cc-pre-<date>-<away>-<home>-<n>`/.test(nl) && /1 to 3 games 8 each, 4 games 6, 5 games 5, 6 or 7 games 4, 8 or more 3/.test(nl) && /`CC_BRIDGE\.prePerGame\(n\)`/.test(nl),
+    "pre-game cards (0.289.0, bridge v75): the self-check's count of NBA Live's pre-game cards is the bridge's for every slate size, so a card about a player listed out is found among all the cards a game gets (it looked at the first 3 lines), siteOnly lines left out as the bridge leaves them; docs/NBA-LIVE.md gives the rule",
+    JSON.stringify(out));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
