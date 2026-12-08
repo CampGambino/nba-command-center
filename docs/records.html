@@ -531,7 +531,9 @@ function renderBoard() {
   const stat = $("stat").value;
   // Postseason and All-Star career lists (the NBA Guide, through 2025-26; not updated during the season).
   const ps = /^(allStarActive|allStar|playIn|playoffs|finals):/.exec(stat);
-  const rows = (ps ? (PS?.careers?.[ps[1]]?.[stat.slice(ps[0].length)] || []).map((r, i, a) => ({ name: r.name, now: r.value, rank: 1 + a.filter((q) => q.value > r.value).length, live: false }))
+  // 0.288.0: a printed total the guide has wrong carries the right one (`right`, with `why`); the list shows the right one and says so under it
+  const pv = (r) => r.right ?? r.value;
+  const rows = (ps ? (PS?.careers?.[ps[1]]?.[stat.slice(ps[0].length)] || []).map((r, i, a) => ({ name: r.name, now: pv(r), printed: r.right != null ? r.value : null, why: r.why || "", rank: 1 + a.filter((q) => pv(q) > pv(r)).length, live: false }))
     : stat.startsWith("cup:") ? D.cup?.boards?.[stat.slice(4)] : D.boards[stat]) || [];
   // To pass next: for a player still playing, how many more he needs to get past the next total above his.
   const nextUp = (r) => {
@@ -545,7 +547,7 @@ function renderBoard() {
   $("board").innerHTML = `<tr><th class="num">Rank</th><th>Player</th><th class="num">Now</th><th class="num">Start of season</th><th class="num">This season</th><th title="for a player still playing: how many more he needs to pass the next total above his">To pass next</th></tr>` +
     rows.map((r) => `<tr class="${r.live ? "live" : ""}"><td class="num">${r.rank ?? "<span class=small>–</span>"}${r.rank && r.preRank && r.rank !== r.preRank ? ` <span class="small ${r.rank < r.preRank ? "hi" : "lo"}">${r.rank < r.preRank ? "▲" : "▼"}${Math.abs(r.preRank - r.rank)}</span>` : ""}</td>
       <td>${r.live ? `<b>${esc(r.name)}</b> <span class="team">${esc(r.team || "")}</span>` : esc(r.name)}${aw(r.name)}</td><td class="num">${fmt(r.now)}</td><td class="num">${r.live ? fmt(r.now - (r.season ?? 0)) : ""}</td><td class="num">${r.live && r.season ? `+${fmt(r.season)}` : ""}</td><td class="next">${nextUp(r)}</td></tr>`).join("");
-  $("statkey").textContent = "Bold: playing this season, totals current. A dash: the guide lists the total but not the rank.";
+  $("statkey").textContent = "Bold: playing this season, totals current. A dash: the guide lists the total but not the rank." + rows.filter((r) => r.printed != null).map((r) => ` ${r.name}: ${fmt(r.now)} here, not the guide's ${fmt(r.printed)}. ${r.why}`).join("");
 }
 
 // Sub-tabs: show one section; the hash remembers it (records.html#franchise). Old links to a section id still land.

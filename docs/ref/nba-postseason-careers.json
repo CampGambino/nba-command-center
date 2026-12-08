@@ -2495,7 +2495,9 @@
 },
 {
 "name": "Derek Fisher",
-"value": 43
+"value": 43,
+"right": 48,
+"why": "The NBA Guide prints 43, which is his number of Finals games. The NBA's 2026 Finals Guide prints 48, and his eight Finals on Basketball-Reference add up to 48 in 43 games (7, 10, 8, 6, 3, 7, 2, 5; the user's screenshot, 12/8/26)."
 },
 {
 "name": "Kevin Durant",

@@ -3817,20 +3817,21 @@ await bridgeChecks(ok, root);
     [T("The Indiana Pacers traveled to Mexico City for the first time in team history to face the Denver Nuggets as part of the NBA Mexico City Game 2026 on November 7."), /past event/],
     [T("Giannis Antetokounmpo scored at least 35 points in each of the first two games this season, becoming just the third player in NBA history to score at least 35 points in his first two games with a new team.", { player: "Giannis Antetokounmpo" }), /past one-off/],
     [T("Giannis Antetokounmpo scored a team-high 35 points vs. Minnesota in the season opener on October 21, the second-most in a HEAT season opener in franchise history.", { player: "Giannis Antetokounmpo" }), /past one-off \(season opener/],
+    // 0.288.0 (the user, 12/8: "that's fine" to "off tonight's ranked list after 14 days"): the 2014 free-throw mark was kept here as rare over ten years (11/16); a closed one-off now has 14 days
+    [T("The Bulls attempted 47 free throws in their season opener at TOR (10/21), the most FTA in a regulation game for the team since Dec. 12, 2014."), /past one-off \(season opener/],
     [T("The HEAT are currently in their 39th season in franchise history."), /filler/],
     [T("Chicago recorded 57 rebounds in the season opener at TOR (10/21), which marked the third-highest rebound total in a season opener in franchise history (most: 64 vs. PHI, 10/10/72)."), /past one-off/],
     [T("Scored career-high 45 PTS and set franchise record for Opening Night PTS on Virginia / USA 8th Season 10/21/26 vs UTA.", { player: "Ty Jerome" }), /garbled \(a table row\)/],
     [T("With 38 points at Memphis on Oct 31st, Acuff is also one of six players in NBA history with 30+ points in four of Darius Acuff Jr. notches his second consecutive 30+ point game, joining their first 10 career games, joining Wilt Chamberlain.", { player: "Darius Acuff Jr." }), /garbled \(two columns/],
   ];
   const kept = [
-    T("The Bulls attempted 47 free throws in their season opener at TOR (10/21), the most FTA in a regulation game for the team since Dec. 12, 2014."),
     T("With 29 points and six assists versus Orlando on Nov. 10th, he recorded his seventh consecutive game with 20+ points and 5+ assists, the second longest streak this season.", { player: "Darius Acuff Jr." }),
     T("Jalen Smith logged a career-high five 3FGM en route to matching a career-high 23 points vs. SAS (11/11), joining Nikola Vučević (9x) as the only centers in team history to do it.", { player: "Jalen Smith" }),
     T("Giddey has recorded six games of 15plus assists while with Chicago, which is tied for fourth-most in team history (most: Guy Rodgers, 17).", { player: "Josh Giddey" }),
     T("The Warriors’ franchise-record home sellout streak, the fifth-longest in NBA history, is at 613 consecutive games (7 sellouts in 2026-27).", {}, true),
   ];
   ok(cut.every(([why, re]) => re.test(why || "")) && kept.every((x) => x === null),
-    "notes, trimming (the user's 11/13 review): past one-offs, filler, the other venue and garbled lines cut; the 2014 FTA mark, a live streak, the last game's line and a growing count kept",
+    "notes, trimming (the user's 11/13 review): past one-offs, filler, the other venue and garbled lines cut (0.288.0, his ruling of 12/8: the 2014 FTA mark from the opener too, once it is weeks old); a live streak, the last game's line and a growing count kept",
     JSON.stringify({ cut: cut.map(([w]) => w), kept }));
   const few = F.trimLines([{ text: "Chicago recorded 57 rebounds in the season opener at TOR (10/21), which marked the third-highest rebound total in a season opener in franchise history.", score: 2 }, { text: "The HEAT are currently in their 39th season in franchise history.", score: 3 }], { box, today: "2026-11-13", home: true });
   ok(few.keep.length === 1 && few.keep[0].kept === "few lines tonight" && few.trimmed.length === 1 && few.trimmed[0].trimmed === "filler",
@@ -6882,12 +6883,14 @@ await bridgeChecks(ok, root);
   ok(T("Hawkins’ effort matched the most points by any Bulls reserve this season (other: Leonard Miller - 19 points at MIL, 10/23).", "2026-11-25") === null
     && T("This is just the second time in the play-by-play era the Warriors have had four consecutive comeback wins after trailing by 10-or-more points, the other time coming from Oct. 26 to Nov. 1.", "2026-11-25") === null
     && T("Deni Avdija is shooting 64.1% from the field over his last 4 games (since 10/13).", "2026-11-25") === null
-    && T("The Bulls attempted 47 free throws at TOR (10/21), the most FTA in a regulation game for the team since Dec. 12, 2014.", "2026-11-25") === null
+    // 0.288.0: rare over ten years keeps a closed one-off 14 days (it was kept for good): there on 11/4, gone by 11/25
+    && T("The Bulls attempted 47 free throws at TOR (10/21), the most FTA in a regulation game for the team since Dec. 12, 2014.", "2026-11-04") === null
+    && /^past one-off \(35 days ago, \d+ games since; a mark rare over ten years or more keeps its place 14 days\)$/.test(T("The Bulls attempted 47 free throws at TOR (10/21), the most FTA in a regulation game for the team since Dec. 12, 2014.", "2026-11-25") || "")
     && T("Is 21 assists short from the 1,000th of his career after his five assists on Oct. 28.", "2026-11-25", { kind: "next" }) === null
     && T("Has started 103 consecutive regular season games, the longest active streak on the team (began Oct. 26).", "2026-11-25", { hook: { text: "x", live: true } }) === null
     && F.eventDate("Made his 1,000th-career three-point field goal in win at Minnesota on Nov. 9. 2022, joining Steve Nash.", { today: "2026-11-25" }) === null
     && !/10\/23/.test(F.ownDates("matched the most (other: Leonard Miller - 19 points at MIL, 10/23)")) && /11\/4/.test(F.ownDates("in eight-straight games (10/21-11/4)")),
-    "notes (0.160.0): the age rule goes by the line's own dates, not a comparison's (\"other: … 10/23\", \"the other time coming from…\", \"since 10/13\"); a countdown, a streak the box scores still carry, a mark rare over ten years and another season's date (\"Nov. 9. 2022\") are left alone");
+    "notes (0.160.0): the age rule goes by the line's own dates, not a comparison's (\"other: … 10/23\", \"the other time coming from…\", \"since 10/13\"); a countdown, a streak the box scores still carry and another season's date (\"Nov. 9. 2022\") are left alone; a mark rare over ten years keeps a closed one-off 14 days (0.288.0)");
 }
 
 // ---------- 0.161.0: three games on each side for a line against a group (the user, 11/25) ----------
@@ -9303,8 +9306,11 @@ await bridgeChecks(ok, root);
     "notes tags (0.227.0; \"Leads NBA\" on a line that says fourth; \"NBA history\" on a Wizards-since-1973-74 club): the rank and the span come from the sentence");
   const tr = (t) => F.trimReason({ text: t, kind: "record", facts: F.describe(t, {}) }, { today: "2026-12-03" });
   ok(tr("Young dished out 13 assists in the 2026-27 season-opener on 10/21/26 vs. Milwaukee, tied for the fourth-most by a Wizards in a season opener since 1973-74.") && tr("Logged his 39th career 40-point double-double on 11/9 at Detroit, tying Michael Jordan for the seventh-most since 1973-74.")
-    && !tr("The Bulls attempted 47 free throws in their season opener at TOR (10/21), the most in a regulation game for the team since Dec. 12, 2014."),
-    "notes shelf (0.227.0): \"since 1973-74\" keeps an old line only when it is a first, an only or a record on that span, not a 4th or 7th place");
+    // 0.288.0: and a first, an only or a record on it for 14 days, not for good (the opener's free throws, 43 days on 12/3; a record from 11/25 is 8 days old)
+    && /past one-off/.test(tr("The Bulls attempted 47 free throws in their season opener at TOR (10/21), the most in a regulation game for the team since Dec. 12, 2014.") || "")
+    && !tr("The Bulls attempted 47 free throws at TOR (11/25), the most in a regulation game for the team since Dec. 12, 2014.")
+    && /^past one-off/.test(tr("The Bulls attempted 47 free throws at TOR (11/15), the most in a regulation game for the team since Dec. 12, 2014.") || ""),
+    "notes shelf (0.227.0): \"since 1973-74\" keeps an old line only when it is a first, an only or a record on that span, not a 4th or 7th place; 0.288.0 (the user, 12/8): and then for 14 days, not for good");
   // one claim said once (and only the same claim)
   const L0 = [
     { kind: "team", team: "CLE", text: "CLE has lost 4 straight: a loss tonight would be its first 5-game losing streak since 2022-23 (Nov. 2022)", score: 4 },
@@ -10773,6 +10779,50 @@ await bridgeChecks(ok, root);
     && r1.some((t) => /^L has played 36\+ minutes in 12 straight games, the longest active run in the league \(next: M, 9\)$/.test(t)) && r2.some((t) => /^L has played 36\+ minutes in 12 straight games, the longest active run in the league \(next: two players at 9\)$/.test(t)),
     "leaders (0.287.2; the 12/7 review: \"Kris Murray and Cooper Flagg also have 14, and the line doesn't say so\"; the user, 12/8: \"ok\"): a line that names the next player behind a leader names him when he is alone at that number and says how many players are there when he is not, for a leader since a date (a game, in total, or both) and for the longest active minutes run",
     JSON.stringify([one.map((l) => l.text), two.map((l) => l.text), three.map((l) => l.text), r1, r2]).slice(0, 900));
+}
+// ---------- 0.288.0: two of the user's rulings of 12/8 on the 12/7 home page review (claude/rulings-2026-12-08-review.md),
+// and Derek Fisher's Finals three-pointers from the Basketball-Reference list he sent the same day. ----------
+{
+  const F = await import("../src/notes/facts.js"), SPL = await import("../src/situations/splits.js");
+  // Ruling 4: "Should a closed one-off that is 5 weeks old still rank?" ("off tonight's ranked list after 14 days": "that's fine")
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const days = ["2026-10-30", "2026-11-01", "2026-11-03", "2026-11-05", "2026-11-08", "2026-11-11", "2026-11-14", "2026-11-18", "2026-11-22", "2026-11-26", "2026-11-30", "2026-12-04"];
+  const box = { keys, names: {}, games: days.map((d) => ({ d, opp: "LAL", home: true, pf: 1, pa: 0, pl: {} })) };
+  const comeback = "The Warriors trailed by 25 points before winning by 17 vs. LAL (10/30), the largest such turnaround in the NBA since 1996-97.";
+  const at = (today) => F.trimReason({ text: comeback, kind: "record", facts: F.describe(comeback, {}) }, { box, today });
+  const ev = (today) => F.closedEvent({ text: comeback, kind: "record", facts: F.describe(comeback, {}) }, { box, today });
+  ok(F.SHELF.rare === 14 && F.rareSpan(comeback, "2026-12-07") && at("2026-11-02") === null && at("2026-11-13") === null && ev("2026-11-06")?.rare === true && ev("2026-11-06").days === 14 && ev("2026-11-06").age === 7
+    && /^past one-off \(15 days ago, \d+ games since; a mark rare over ten years or more keeps its place 14 days\)$/.test(at("2026-11-14") || "") && /^past one-off \(38 days ago/.test(at("2026-12-07") || ""),
+    "notes shelf (0.288.0; the user, 12/8, of Golden State's 10/30 comeback still ranked and marked New on 12/7: \"that's fine\" to \"off tonight's ranked list after 14 days\"): a closed one-off that is a mark rare over ten years keeps its place 14 days, ageing like any other, and is trimmed after; it was kept for good",
+    JSON.stringify([at("2026-11-13"), at("2026-11-14"), at("2026-12-07"), ev("2026-11-06")]));
+
+  // Ruling 3: Barnes's 4th quarters on the 12/7 page (games through 12/6), from the results store
+  const rows = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rows.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const meta = JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")), last = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8"));
+  const L = SPL.splitLines({ rows: rows.filter((g) => g.d <= "2026-12-06"), names: meta.names, last, slate: [] });
+  const barnes = L.filter((l) => l.player === "Scottie Barnes"), id = barnes[0]?.id;
+  // his 4th quarters this season through 12/6: the three before his last ten, and the ten
+  const q4 = rows.filter((g) => g.d <= "2026-12-06" && g.q4?.p?.[id]).map((g) => g.q4.p[id][2]), early = q4.slice(0, -10), late = q4.slice(-10);
+  const mostlyLast = L.filter((l) => l.before?.lastSeason > l.before?.now), someLast = L.filter((l) => l.before?.lastSeason > 0);
+  ok(SPL.SPLITS.ownFew === 3 && SPL.SPLITS.ownShare === 0.5 && barnes.length >= 1 && !barnes.some((l) => l.stretch === "q4" && l.dir === "up")
+    && early.length === 3 && Math.abs(early.reduce((a, b) => a + b, 0) / 3 - 7.7) < 0.05 && Math.abs(late.reduce((a, b) => a + b, 0) / 10 - 7.8) < 0.05
+    && barnes.some((l) => l.stretch === "clutch" && / before that, most of them last season \(1 this season, 35 last season\): /.test(l.text))
+    && mostlyLast.length >= 10 && mostlyLast.every((l) => /before that, most of them last season \(/.test(l.text)) && L.filter((l) => !(l.before?.lastSeason > l.before?.now)).every((l) => !/most of them last season/.test(l.text)) && someLast.length >= mostlyLast.length,
+    "splits (0.288.0; the user, 12/8, of Barnes's 4th quarters \"7.8 … before that (3 this season, 76 last season): 4.2\" when his three earlier 4th quarters this season averaged 7.7: \"makes sense\" to \"say 'vs. last season', or require the rise inside this season\"): with three or more earlier games this season a change in points must show against them alone too, so that line is gone; a baseline that is mostly last season says so",
+    JSON.stringify([barnes.map((l) => `${l.stretch} ${l.dir}`), early, late.reduce((a, b) => a + b, 0), mostlyLast.length, someLast.length]));
+
+  // Derek Fisher's Finals three-pointers: the NBA Guide prints 43; Basketball-Reference's eight series (his screenshot) add up to 48 in 43 games
+  const pc = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-postseason-careers-2026-27.json"), "utf8")), fz = pc.careers.finals.fg3m.find((r) => r.name === "Derek Fisher");
+  const bref = [["1999-00", 6, 7, 12], ["2000-01", 5, 10, 19], ["2001-02", 4, 8, 12], ["2003-04", 5, 6, 16], ["2007-08", 6, 3, 16], ["2008-09", 5, 7, 16], ["2009-10", 7, 2, 10], ["2011-12", 5, 5, 14]];   // season, games, threes made, attempted
+  const pcts = [".583", ".526", ".667", ".375", ".188", ".438", ".200", ".357"], rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
+  const fin = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-finals.json"), "utf8")).career.most.find((t) => t.key === "fg3m").rows.find((r) => r.name === "Derek Fisher");
+  ok(bref.reduce((a, r) => a + r[2], 0) === 48 && bref.reduce((a, r) => a + r[1], 0) === 43 && bref.every((r, i) => (r[2] / r[3]).toFixed(3).slice(1) === pcts[i])
+    && fz.value === 43 && fz.right === 48 && /his number of Finals games/.test(fz.why) && fin.value === 48 && pc.careers.finals.fg3m.filter((r) => r.right != null).length === 1
+    && fs.readFileSync(path.join(root, "docs", "ref", "nba-postseason-careers.json"), "utf8") === fs.readFileSync(path.join(root, "src", "data", "nba-postseason-careers-2026-27.json"), "utf8")
+    && /const pv = \(r\) => r\.right \?\? r\.value;/.test(rh) && /rank: 1 \+ a\.filter\(\(q\) => pv\(q\) > pv\(r\)\)\.length/.test(rh) && /here, not the guide's \$\{fmt\(r\.printed\)\}/.test(rh),
+    "all-time lists (0.288.0; Derek Fisher's Finals three-pointers, the user's Basketball-Reference screenshot of 12/8): his eight Finals add up to 48 threes in 43 games (each series' percentage agrees with its makes and attempts); the NBA Guide's 43 is kept as printed with the right total beside it, and the All-time lists tab shows 48 and says why, as the Finals tab does",
+    JSON.stringify([fz, fin]));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

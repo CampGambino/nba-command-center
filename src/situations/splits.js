@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6 };   // ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5 };   // ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -118,6 +118,17 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         const fgDown = W.fga >= SPLITS.fgMin * half && wr <= rate - SPLITS.bigFg, fgUp = W.fga >= SPLITS.fgMin * half && wr >= rate + SPLITS.bigFg;
         const down = ptsDown || (fgDown && wp <= bp), up = ptsUp || (fgUp && wp >= bp);
         if (down === up) continue;
+        // 0.288.0 (the user, 12/8, on the 12/7 review's judgment call: Scottie Barnes's 4th quarters "7.8 … before that (3
+        // this season, 76 last season): 4.2", when his three earlier 4th quarters this season averaged 7.7, "the shape of
+        // the Davion Mitchell case from 12/3"; put to him as "say 'vs. last season', or require the rise inside this
+        // season": "makes sense"). Both. With fewer than ownMin of this season's own earlier games the baseline is still
+        // filled in with last season, but with SPLITS.ownFew (3) or more of them a change in his points has to show against
+        // those games alone too, by SPLITS.ownShare (half) of the gap to the mixed baseline. The 3 and the half are Claude's.
+        // And the sentence says when most of the baseline is last season (below).
+        if (!own && before.length >= SPLITS.ownFew && (ptsUp || ptsDown)) {
+          const op = sum(before, S.pts) / before.length;
+          if ((up ? wp - op : op - wp) < SPLITS.ownShare * Math.abs(wp - bp)) continue;
+        }
         // 0.227.0: with SPLITS.ownMin+ of this season's own earlier games, they must point the same way as the mixed
         // baseline. 12/3: Davion Mitchell's 4th quarters "6.4 … before that (10 this season, 50 last season): 2.6" called a
         // rise, while his first 10 this season were 7.0 a game: the 2.6 was last season's.
@@ -155,7 +166,7 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
       const skipped = st.quarter || st.half ? (played[id] || []).filter((g) => g.d >= best.since && stretchLine(g, id, sk) === null).length : 0;
       const text = `${name} ${st.say(n)}${skipped > 0 ? ` with ${st.has} (he didn't play in ${st.short} in ${skipped} other game${skipped === 1 ? "" : "s"} since ${+best.since.slice(5, 7)}/${+best.since.slice(8, 10)})` : ""}: `
         + `${r1(wp)} points a game, ${W.fgm}-${W.fga} FG (${pct(W.fgm, W.fga)}), ${W.fg3m}-${W.fg3a} 3PT, ${W.ftm}-${W.fta} FT. `
-        + `In his ${st.base} before that (${from}): ${r1(bp)} points a game, ${pct(B.fgm, B.fga)} FG${r3 != null && B.fg3a >= 10 ? `, ${pct(B.fg3m, B.fg3a)} 3PT` : ""}`
+        + `In his ${st.base} before that${B.lastSeason > B.now ? ", most of them last season" : ""} (${from}): ${r1(bp)} points a game, ${pct(B.fgm, B.fga)} FG${r3 != null && B.fg3a >= 10 ? `, ${pct(B.fg3m, B.fg3a)} 3PT` : ""}`
         + (st.note ? ` (${st.note})` : "");
       // the 4th quarter and clutch time are the ones people talk about (Kalshi's Tatum post); the 1st to 3rd quarters a little
       // less, the halves in between

@@ -1440,7 +1440,14 @@ export function cantBeThisSeason(text, { box = null, playerId = null } = {}) {
  * is the line (the user, 11/16). A player averaging SHELF.starPpg or more gets half as long again on the first two.
  * The lengths agree with what the user cut on 11/13: an NBA-history first at 23 days, a team-history first at 11.
  */
-export const SHELF = { nba: 14, team: 10, recap: 7, grace: 2, star: 1.5, starPpg: 20, penalty: 2.5, standing: 14 };
+// 0.288.0 (the user, 12/8, on the 12/7 review's judgment call "Should a closed one-off that is 5 weeks old still rank?",
+// of Golden State's win after trailing by 25 on 10/30, still ranked and marked New on 12/7, and the Bulls' 47 free throws
+// in the opener; put to him as "off tonight's ranked list after 14 days, and never marked New": "that's fine"): a mark
+// rare over ten years or more no longer keeps a closed one-off for good. It keeps its place SHELF.rare days (the 14 is
+// Claude's, the same as a first in NBA history), losing rank as it ages like any other, and then it is trimmed. This
+// takes back the exemption of 11/16 ("the most FTA in a regulation game since Dec. 12, 2014" stays) for a happening
+// that is over; a line about something still going is not a closed one-off and is untouched.
+export const SHELF = { nba: 14, team: 10, recap: 7, grace: 2, star: 1.5, starPpg: 20, penalty: 2.5, standing: 14, rare: 14 };
 // 0.160.0: the dates in a line that are its own, not a comparison's: "(other: Leonard Miller - 19 points at MIL, 10/23)",
 // "the other time coming from Feb. 26 to March 6", "(since 11/13)", "for the first time since 11/2" say when something
 // else happened, or where a span starts.
@@ -1502,9 +1509,15 @@ export function closedEvent(line, { box = null, today } = {}) {
   const openWords = OPEN.test(pastTelling ? t.replace(/\bgames? (?:this season )?with\b|\bcareer-best\b|\bthis season\b/gi, " ") : t);
   const live = !!line.matchup || line.kind === "pass" || line.kind === "next" || !!line.hook?.live;
   const open = !singleGame && (closedRun ? live : stretch || openWords || /\branks? (?:t-)?\w+ in (?:the )?(?:NBA|league)\b/i.test(t) || d.type === "club" || d.type === "race" || d.type === "streak" || live);
-  if (open || rareSpan(t, today)) return null;   // rare over a long span: the user keeps these (0.227.0: a first, an only or a record on it)
-  const age = Math.round((Date.parse(today) - Date.parse(when)) / 864e5);
-  return { when, age, since, ...shelfLife(t, { star: isStar(box, line.playerId) }) };
+  if (open) return null;
+  const star = isStar(box, line.playerId), age = Math.round((Date.parse(today) - Date.parse(when)) / 864e5), life = shelfLife(t, { star });
+  // 0.288.0: rare over a long span (0.227.0: a first, an only or a record on it) is a shelf life of SHELF.rare days, not an
+  // exemption: never a recap's week, never shorter than what the line's own kind gives it, and half as long again for a
+  // star, as every other shelf is (SHELF.star: Wembanyama's 50 points on 11/21, "the first player since 1973-74 to …",
+  // was 17 days old on 12/8 and keeps its place 21)
+  const rareDays = Math.round(SHELF.rare * (star ? SHELF.star : 1));
+  if (rareSpan(t, today)) return { when, age, since, ...life, recap: false, days: Math.max(life.recap ? 0 : life.days || 0, rareDays), why: life.recap || !(life.days >= rareDays) ? "a mark rare over ten years or more" : life.why, rare: true };
+  return { when, age, since, ...life };
 }
 // ---------- How far off a countdown is (0.159.0) ----------
 // The page's own milestone lines are ranked by the chance it happens tonight, and dropped under 25%. A countdown printed
@@ -1620,7 +1633,7 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   {
     const first = (box?.games || []).map((g) => g.d).sort()[0] || seasonStart?.replace(/-10-01$/, "-10-20");
     const weeks = first && today ? (Date.parse(today) - Date.parse(first)) / 6048e5 : 0;
-    if (weeks > 3 && /\bseason[- ]open(?:er|ers|ing)\b|\bopening[- ]night\b|\bopening[- ]day\b/i.test(t) && !/\b(?:since|every game since|dating back to)\b[^.]{0,30}\b(?:opener|opening)/i.test(t) && !rareSpan(t, today)) return "past one-off (season opener, over three weeks ago)";
+    if (weeks > 3 && /\bseason[- ]open(?:er|ers|ing)\b|\bopening[- ]night\b|\bopening[- ]day\b/i.test(t) && !/\b(?:since|every game since|dating back to)\b[^.]{0,30}\b(?:opener|opening)/i.test(t)) return "past one-off (season opener, over three weeks ago)";
   }
   // A recap written the night of an earlier game and left in ("Gobert had 10 rebounds through three quarters of tonight's
   // game, marking his 37th…", from Oct. 25, read on Nov. 16): "tonight" was that night, and its counts have moved since.
@@ -1661,7 +1674,8 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
     // and Davis's 11/9 game "tying Michael Jordan for the seventh-most since 1973-74"): a long span keeps a first, an only
     // or a record, not a 2nd place or lower on it
     const placed = rankOf(t)?.rank > 1;
-    const own = today && !live && (placed || !longSpan(t, today)) ? eventDate(ownDates(line.text), { today }) || line.recordCheck?.asOf || null : null;   // 0.163.0: or the day its stated record was true
+    // 0.288.0: a long span no longer keeps a line whose own latest date is past its shelf (see SHELF.rare): `placed` is moot
+    const own = today && !live ? eventDate(ownDates(line.text), { today }) || line.recordCheck?.asOf || null : null;   // 0.163.0: or the day its stated record was true
     if (!own) return null;
     const ageOwn = Math.round((Date.parse(today) - Date.parse(own)) / 864e5);
     const keep = Math.max(SHELF.standing, shelfLife(t, { star: isStar(box, line.playerId) }).days);
