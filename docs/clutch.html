@@ -108,6 +108,13 @@
   .odd li { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .odd li:last-child { border-bottom: 0; }
   .odd .luck { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  /* 0.292.0: shots to tie or take the lead, each player's shots in a row that opens under his */
+  #swTab button.open { padding: 2px 8px; font-size: 12.5px; }
+  #swTab tr.shots > td { background: var(--panel2); padding: 6px 8px 10px; }
+  #swTab tr.shots table { border: 0; background: var(--panel); }
+  #swTab tr.shots td, #swTab tr.shots th { padding: 5px 8px; font-size: 12.5px; }
+  #swTab td.made { color: var(--good); font-weight: 650; }
+  th.swsort { cursor: pointer; } th.swsort.on { color: var(--accent); }   /* not .sort: the players table's handler takes every th.sort */
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
@@ -140,6 +147,18 @@
   <div id="stand"></div>
   <div class="scroll"><table id="players"></table></div>
   <div class="pager" id="pager"></div>
+
+  <div id="swingPart" style="display:none">
+  <h2 id="swing">Shots to tie or take the lead</h2>
+  <div class="controls">
+    <span class="toggle" id="swWin"><button data-s="90" class="on">Last 90 seconds</button><button data-s="60">Last 60</button><button data-s="30">Last 30</button></span>
+    <span class="toggle" id="swSit"><button data-v="all" class="on">Trailing or tied</button><button data-v="down">Trailing</button><button data-v="tied">Tied</button></span>
+    <label>Min attempts <select id="swMin"><option selected>1</option><option>2</option><option>3</option><option>5</option></select></label>
+  </div>
+  <div class="key" id="swKey"></div>
+  <div class="scroll"><table id="swTab" data-nosort></table></div>
+  <div class="pager" id="swMore"></div>
+  </div>
   </div>
 </main>
 <footer id="foot"></footer>
@@ -296,11 +315,52 @@ document.querySelectorAll("#mode button").forEach((b) => b.onclick = () => {
   whoLinks();
   render();
 });
+// 0.292.0 (the user, 12/8: "shots to tie or take lead can also be chopped up as last 90 seconds, last 60 seconds, last 30
+// seconds, when [trailing], when tied, and provide the actual games details in a dropdown table or something. i would add it to
+// players clutch page"; of the score, "trailing or tied for now"). Every such shot this season (data/swing-shots.json, from the
+// Game Flow files); the team and player filters above apply here too. A player's row opens to his shots, one line each.
+let SW = null, swSort = { key: "m", dir: 1 }, swAll = false;
+const swOpen = new Set();
+const ordW = (n) => (n === 4 ? "4th" : n === 5 ? "OT" : `${n - 4}OT`);
+const leftW = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : `${Number(s).toFixed(1)} sec`);
+const mdW = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const SWC = [["m", "Made", (r) => r.m], ["a", "Att", (r) => r.a], ["p", "Pct", (r) => (r.a >= 3 ? r.m / r.a : null)], ["t", "3PM-A", (r) => r.t3], ["g", "Games", (r) => r.g]];
+function renderSwing() {
+  if (!SW) return;
+  const C = Object.fromEntries(SW.cols.map((c, i) => [c, i]));
+  const win = Number(document.querySelector("#swWin button.on").dataset.s), sit = document.querySelector("#swSit button.on").dataset.v;
+  const team = $("team").value, q = $("q").value.trim().toLowerCase(), min = Number($("swMin").value);
+  const shots = SW.shots.filter((x) => x[C.left] <= win && (sit === "all" || (sit === "tied" ? x[C.behind] === 0 : x[C.behind] > 0)));
+  const by = {};
+  for (const x of shots) {
+    const r = (by[x[C.id]] ??= { id: x[C.id], name: x[C.name], team: x[C.team], m: 0, a: 0, m3: 0, a3: 0, games: new Set(), shots: [] });
+    r.team = x[C.team]; r.a++; r.m += x[C.made]; if (x[C.value] === 3) { r.a3++; r.m3 += x[C.made]; } r.games.add(x[C.gameId]); r.shots.push(x);
+  }
+  const list = Object.values(by).map((r) => ({ ...r, g: r.games.size, t3: r.a3 })).filter((r) => r.a >= min && (!team || r.team === team) && (!q || r.name.toLowerCase().includes(q)));
+  const col = SWC.find((c) => c[0] === swSort.key);
+  list.sort((x, y) => { const a = col[2](x), b = col[2](y); if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1; return swSort.dir * (b - a) || (swSort.key === "m" ? x.a - y.a : 0) || x.name.localeCompare(y.name); });
+  const made = shots.reduce((n, x) => n + x[C.made], 0);
+  $("swKey").innerHTML = `A field goal tried in the last ${win} seconds of the 4th quarter or an overtime by a player whose team was ${sit === "tied" ? "tied, so a make puts it ahead" : sit === "down" ? "behind by 1 to 3, by no more than the shot's value, so a make ties the game or puts his team ahead" : "tied or behind by no more than the shot's value (a two when down 0 to 2, a three when down 0 to 3), so a make ties the game or puts his team ahead"}. Free throws are not counted. League: <b>${made} of ${shots.length}</b>${shots.length ? ` (${(100 * made / shots.length).toFixed(1)}%)` : ""} in ${SW.games} games through ${SW.through}. From ESPN's play-by-play (the Game Flow files). Open a player's row for each shot.`;
+  const head = `<tr><th>#</th><th>Player</th><th>Team</th>${SWC.map((c) => `<th class="num swsort ${swSort.key === c[0] ? "on" : ""}" data-sw="${c[0]}">${c[1]}${swSort.key === c[0] ? (swSort.dir > 0 ? " ▾" : " ▴") : ""}</th>`).join("")}<th></th></tr>`;
+  const shown = swAll ? list : list.slice(0, PER);
+  const sub = (r) => `<tr class="shots"><td colspan="${SWC.length + 4}"><table><tr><th>Date</th><th>Game</th><th>When</th><th>Before the shot</th><th>Shot</th><th>Result</th><th>Final</th></tr>${r.shots.map((x) =>
+    `<tr><td>${mdW(x[C.date])}</td><td>${x[C.home] ? "vs" : "@"} ${esc(x[C.opp])}</td><td>${ordW(x[C.period])}, ${leftW(x[C.left])} left</td><td>${x[C.behind] ? `down ${x[C.behind]}` : "tied"}, ${x[C.score]}-${x[C.oppScore]}</td><td>${x[C.value] === 3 ? "3-pointer" : "2-pointer"}${x[C.feet] != null ? `, ${x[C.feet]} ft` : ""}</td><td class="${x[C.made] ? "made" : ""}">${x[C.made] ? "Made" : "Missed"}</td><td>${x[C.won] ? "W" : "L"} ${x[C.final]}-${x[C.oppFinal]}</td></tr>`).join("")}</table></td></tr>`;
+  $("swTab").innerHTML = head + (shown.map((r, i) => `<tr><td class="rk">${i + 1}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.team)}</td>${SWC.map((c) => `<td class="num">${c[0] === "p" ? (r.a >= 3 ? (100 * r.m / r.a).toFixed(1) : "–") : c[0] === "t" ? `${r.m3}-${r.a3}` : c[2](r)}</td>`).join("")}<td><button class="open" data-id="${esc(r.id)}">${swOpen.has(r.id) ? "Hide" : `Shots (${r.a})`}</button></td></tr>${swOpen.has(r.id) ? sub(r) : ""}`).join("")
+    || `<tr><td class="empty" colspan="${SWC.length + 4}">No shots match.</td></tr>`);
+  $("swMore").innerHTML = list.length > PER ? `<button id="swAllBtn">${swAll ? `Show the first ${PER}` : `Show all ${list.length} players`}</button>` : "";
+  if ($("swAllBtn")) $("swAllBtn").onclick = () => { swAll = !swAll; renderSwing(); };
+  document.querySelectorAll("#swTab button.open").forEach((b) => b.onclick = () => { const id = b.dataset.id; if (swOpen.has(id)) swOpen.delete(id); else swOpen.add(id); renderSwing(); });
+  document.querySelectorAll("#swTab th[data-sw]").forEach((th) => th.onclick = () => { if (swSort.key === th.dataset.sw) swSort.dir = -swSort.dir; else swSort = { key: th.dataset.sw, dir: 1 }; renderSwing(); });
+}
+for (const t of ["swWin", "swSit"]) document.querySelectorAll(`#${t} button`).forEach((b) => b.onclick = () => { document.querySelectorAll(`#${t} button`).forEach((x) => x.classList.toggle("on", x === b)); renderSwing(); });
+$("swMin").oninput = renderSwing;
+for (const id of ["team", "q"]) $(id).addEventListener("input", renderSwing);
 const whoLinks = () => document.querySelectorAll("#who a").forEach((a) => { a.href = `clutch.html?who=${a.dataset.w}${mode === "clutch" ? "" : `&mode=${mode}`}`; });
 const get = (f) => fetch(f, { cache: "no-store" }).then((r) => r.json());
-Promise.all([get("data/clutch-players.json"), get("data/q4-players.json"), get("data/situations.json"), get("data/l2m-players.json").catch(() => null)])
-  .then(([p, q, s, two]) => {
+Promise.all([get("data/clutch-players.json"), get("data/q4-players.json"), get("data/situations.json"), get("data/l2m-players.json").catch(() => null), get("data/swing-shots.json").catch(() => null)])
+  .then(([p, q, s, two, sw]) => {
     DATA = { clutch: p, q4: q }; S = s;
+    if (sw && Array.isArray(sw.shots) && Array.isArray(sw.cols)) { SW = sw; $("swingPart").style.display = ""; }
     if (two && Array.isArray(two.players)) DATA.l2m = two; else $("l2mBtn").remove();
     const want = new URLSearchParams(location.search).get("mode");
     // 0.214.0 (the user, 12/2: "clutch tab under players also has team clutch stats, and the clutch teams subtab under
@@ -314,6 +374,8 @@ Promise.all([get("data/clutch-players.json"), get("data/q4-players.json"), get("
     $("team").innerHTML += [...new Set([...p.players, ...q.players].map((x) => x.team))].sort().map((t) => `<option>${t}</option>`).join("");
     $("foot").innerHTML = `Counted from ESPN play-by-play: a play is clutch when, before it, the game was in the last 5:00 of the 4th or overtime and within 5. Checked against NBA.com's clutch stats on 2026-11-11: team W-L and +/- match for all 30 teams; for players, points, made shots, free throws, assists and blocks match exactly, and a few attempts, rebounds, steals and turnovers differ by 1. Minutes, games and +/- need to know who was on the court, which is inferred from substitutions, so they are approximate (minutes average about 0.25 lower than NBA.com's); * marks a player with games where that couldn't be fully worked out. Percentages sort only with 3+ attempts. Built ${new Date(p.generatedAt).toLocaleString()}.`;
     render();
+    renderSwing();
+    if (location.hash === "#swing" && SW) $("swing").scrollIntoView();
   }).catch((e) => { $("sub").textContent = "Couldn't load the data: " + e.message; });
 </script>
 </body>

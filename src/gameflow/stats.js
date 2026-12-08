@@ -11,6 +11,8 @@
  *     full (0.79):  { halves: [{ id, name, team, opp, h, min, pts, gameId, date }], games: [...], fives: [{ team, opp, h, names }] }
  *     by10 (0.79):  { TRI: { gp, upW, upL, downW, downL, run: [{ lead, opp, d }], longest, last } }   leading / trailing by 10+
  *     swing (0.79): [{ id, name, team, m, a, gp }]   shots to tie or take the lead in the last 90 seconds of the 4th / OT
+ *     swingLog (0.292.0): { cols: SWING_COLS, sec, shots: [[…]] }   each of those shots with its game (scripts/flow.js writes
+ *                   it to docs/data/swing-shots.json, not flowstats.json)
  *     rotation:     { personId: { name, team, gp, starts, out1, back, in1, out3, full1, open3, n } }   median elapsed seconds
  *                   out1  a starter's first check-out in Q1      back  his first return after it, first half
  *                   in1   a reserve's first check-in             out3  a starter's first check-out in Q3
@@ -117,11 +119,17 @@ export function gameFacts(row, c, lite) {
  * Shots to tie or take the lead late (0.79; a post the user sent, 11/16: "6-for-7 when taking a shot to tie or take
  * the lead in the final 90 seconds of the 4th or OT"). A field goal attempt in the last SWING_SEC seconds of the 4th
  * quarter or an overtime, by a team tied or behind, that would tie the game or put it ahead if it went in (a two when
- * down 0-2, a three when down 0-3). Free throws are not counted. -> { id: { m, a } }
+ * down 0-2, a three when down 0-3). Free throws are not counted. -> { id: { m, a, s } }
+ * 0.292.0 (the user, 12/8: "shots to tie or take lead can also be chopped up as last 90 seconds, last 60 seconds, last 30
+ * seconds … and provide the actual games details in a dropdown table … i would add it to players clutch page", and of the
+ * score: "trailing or tied for now"): `s` keeps each shot, [period, seconds left, points behind before it (0 tied), the
+ * shot's value, made 1/0, the distance the play text states or null, his team's score before it, the other team's].
  */
 export const SWING_SEC = 90;
+export const SWING_COLS = ["id", "name", "team", "opp", "home", "date", "gameId", "period", "left", "behind", "value", "made", "feet", "score", "oppScore", "final", "oppFinal", "won"];
 function swingShots(pbp, G) {
   const A = (pbp.game && pbp.game.actions) || pbp.actions || [];
+  const feet = (a) => { const m = /(\d+)-foot/.exec(a.description || ""); return m ? Number(m[1]) : null; };
   const side = {};
   for (const p of G.players) side[String(p.id)] = p.side;
   const out = {};
@@ -135,7 +143,10 @@ function swingShots(pbp, G) {
       let h = home, w = away;
       if (made && a.scoreHome != null && a.scoreHome !== "") { h = Number(a.scoreHome) - (sd === 1 ? v : 0); w = Number(a.scoreAway) - (sd === 0 ? v : 0); }
       const behind = sd === 1 ? w - h : h - w;
-      if (behind >= 0 && behind <= v) { const L = (out[id] ??= { m: 0, a: 0 }); L.a++; if (made) L.m++; }
+      if (behind >= 0 && behind <= v) {
+        const L = (out[id] ??= { m: 0, a: 0, s: [] }); L.a++; if (made) L.m++;
+        L.s.push([Number(a.period), Math.round(left * 10) / 10, behind, v, made ? 1 : 0, feet(a), sd === 1 ? h : w, sd === 1 ? w : h]);
+      }
     }
     if (a.scoreHome != null && a.scoreHome !== "") { home = Number(a.scoreHome); away = Number(a.scoreAway); }
   }
@@ -338,7 +349,7 @@ export function flowStats(entries, lite = null) {
   const outscored = [];   // 0.245.0: a player's quarter (10+) or half (20+) worth more than the other team's whole quarter or half
   const quarters = [], halves = [], teamQuarters = [], overtime = [], rot = {}, fouls = {}, leads = {}, table = {}, early = [], fourth = {};
   const qsum = {}, bigGames = [];
-  const full = { halves: [], games: [], fives: [] }, swing = {}, led = {};
+  const full = { halves: [], games: [], fives: [] }, swing = {}, led = {}, swingLog = [];
   const shotGames = [];
   const l2m = { games: 0, players: {}, teams: {} };
   const L2K = ["sec", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "tov", "pm"];
@@ -407,6 +418,9 @@ export function flowStats(entries, lite = null) {
       const who = F.players.find((p) => p.id === id); if (!who) continue;
       const S = swing[id] || (swing[id] = { id, name: who.name, team: who.team, m: 0, a: 0, gp: 0 });
       S.team = who.team; S.m += x.m; S.a += x.a; S.gp++;
+      // 0.292.0: every such shot, with the game it was in (the Clutch page's list, docs/data/swing-shots.json)
+      const T = F.teams.find((t) => t.team === who.team);
+      for (const z of x.s || []) swingLog.push([id, who.name, who.team, who.opp, T?.home ? 1 : 0, F.date, F.gameId, ...z, T ? T.score : null, T ? T.oppScore : null, T?.won ? 1 : 0]);
     }
     for (const p of F.players) {
       // A starter who left in the first half and never came back (not a foul-out): injury news, more often than not.
@@ -554,7 +568,7 @@ export function flowStats(entries, lite = null) {
   ZK.forEach((k, z) => zp.map(([id, x]) => [id, x.g.reduce((a, g) => a + g[2 + z * 2], 0) / x.g.length]).sort((a, b) => b[1] - a[1]).slice(0, 40).forEach(([id]) => keepP.add(id)));
   const zonesOut = { keys: ZK, cols: ["date", "opp", "rimM", "rimA", "fg3M", "fg3A", "c3M", "c3A"], teams: zones.teams,
     players: Object.fromEntries([...keepP].map((id) => [id, zones.players[id]])) };
-  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, zones: zonesOut, closers: newClosers(closeG, closeNames), bigGames, full, swing: swingTop, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: topOr(quarters, QUARTER_LIST), halves: topOr(halves, HALF_LIST), teamQuarters: top(teamQuarters), overtime: top(overtime), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
+  return { games, leadMin: LEAD_MIN, by10, qsum, outscored, duos: duoTop, zones: zonesOut, closers: newClosers(closeG, closeNames), bigGames, full, swing: swingTop, swingLog: { cols: SWING_COLS, sec: SWING_SEC, shots: swingLog.sort((a, b) => String(a[5]).localeCompare(String(b[5])) || String(a[6]).localeCompare(String(b[6])) || a[7] - b[7] || b[8] - a[8]) }, leadTable: Object.values(table), leftEarly, bigQuarters, quarters: topOr(quarters, QUARTER_LIST), halves: topOr(halves, HALF_LIST), teamQuarters: top(teamQuarters), overtime: top(overtime), rotation, fouls, leads, fourth, shots: shotStreaks(shotGames),
     l2m: { games: l2m.games, teams: l2m.teams, players: Object.values(l2m.players).map((p) => ({ ...p, sec: Math.round(p.sec), min: Math.round(p.sec / 6) / 10, ast: null, stl: null, blk: null })).sort((a, b) => b.pts - a.pts) } };
 }
 

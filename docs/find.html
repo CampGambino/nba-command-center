@@ -75,6 +75,7 @@ const VIEWS = [
   ["Clutch", "clutch.html", "Last five minutes within five: teams and players", "clutch-players.json", "close games late"],
   ["Fourth quarters", "clutch.html?mode=q4", "Fourth-quarter scoring: teams and players", "q4-players.json", "4th quarter"],
   ["Final two minutes", "clutch.html?mode=l2m", "The last two minutes of the 4th and overtime in games within three", "l2m-players.json", "l2m last two minutes"],
+  ["Shots to tie or take the lead", "clutch.html?who=players#swing", "In the last 90, 60 or 30 seconds of the 4th and overtime, trailing or tied, shot by shot", "swing-shots.json", "late shots tie lead clutch go-ahead game-tying go-ahead buzzer"],
   ["With / without", "players.html", "A team with and without a player; one player with or without another", "teams/BOS.json", "on off absence injured out"],
   ["Lineups", "lineups.html", "Every 2-, 3-, 4- and 5-man unit a team has used: minutes, points for and against, net per 48, by quarter, clutch, opponent or dates (NBA.com rotations)", "lineups.json", "lineup unit five-man two-man pair trio net rating on court together minutes rotation"],
   ["Hustle stats", "lineups.html#hustle", "Contested shots, deflections, charges drawn, screen assists, loose balls and box-outs (NBA.com)", "lineups.json", "hustle deflections charges contested screen assists loose balls box outs"],
@@ -164,7 +165,7 @@ const table = (id, title, words, note, head, rows) => `<details id="${id}" data-
       T.map((t) => { const x = B[t]; return [t, `${x.upW}-${x.upL}`, `${x.downW}-${x.downL}`, `${x.lateW ?? 0}-${(x.lateLost || []).length}`, `${(x.run || []).length} / ${x.longest || 0}`, `${(x.backRun || []).length} / ${x.longestBack ?? 0}`,
         [...(x.lateLost || []).map((g) => `lost: ${g.lead} up on ${g.opp} ${md(g.d)}`), ...(x.lateWon || []).map((g) => `won: ${g.down} down to ${g.opp} ${md(g.d)}`)].join("; ")]; })));
   }
-  if (flow && flow.swing) out.push(table("t-swing", "Shots to tie or take the lead in the last 90 seconds", "late shots tie lead clutch go-ahead", asOf, ["Player", "Team", "Made", "Taken", "Games"], flow.swing.map((x) => [x.name, x.team, x.m, x.a, x.gp])));
+  // 0.292.0: shots to tie or take the lead moved to the Clutch page (clutch.html?who=players#swing; VIEWS has it)
   if (flow && flow.full) out.push(table("t-full", "Full halves and full games played", "iron man never sat full half full game", asOf, ["Player", "Team", "What", "Date", "Line"],
     [...(flow.full.games || []).map((x) => [x.name, x.team, `full game${x.ot ? ` (${x.ot} OT)` : ""} vs ${x.opp}`, md(x.date), `${x.pts} pts in ${x.min} min`]), ...(flow.full.halves || []).map((x) => [x.name, x.team, `${x.h === 2 ? "2nd" : "1st"} half vs ${x.opp}`, md(x.date), `${x.pts} pts in ${x.min} min`])]));
   if (tonight && tonight.bench) out.push(table("t-bench", "Benches that outscored their own starters", "bench impact reserves starters", `${tonight.bench.n} of ${tonight.bench.gp} team games this season`, ["Team", "Bench", "Starters", "Opponent", "Date"], (tonight.bench.list || []).map((x) => [x.team, x.bench, x.starters, x.opp, md(x.d)])));

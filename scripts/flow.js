@@ -6,6 +6,7 @@
  *   docs/data/flow/<season>/<gameId>.json   one per game (src/gameflow/feeds.js compactFeeds), written once
  *   docs/data/flow/index.json               { season, v, ids: [gameId], missing: [gameId], updated }
  *   docs/data/flow/<season>-lite.json       per game, the slice of the model Scoring highs and the Assist leaderboard read
+ *   docs/data/swing-shots.json              0.292.0: every shot to tie or take the lead in the last 90 seconds, for the Clutch page
  *   docs/data/flowstats.json                season facts from those files (src/gameflow/stats.js, 0.59.0): best quarters and
  *                                           halves, usual check-in/out times, foul trouble, leads lost and comebacks; read by
  *                                           NBA Live's bridge (v5)
@@ -110,7 +111,9 @@ try {
       S.seeded = seededCounts(JSON.parse(fs.readFileSync(sf, "utf8")).lists, S.bigQuarters, teamOf, S.bigGames);
     }
   } catch (e) { console.error("seeded lists:", e.message); }
-  const { l2m, zones, ...rest } = S;
+  const { l2m, zones, swingLog, ...rest } = S;
+  // 0.292.0: each shot to tie or take the lead late, for the Clutch page (flowstats.json keeps its season totals, `swing`)
+  if (swingLog) fs.writeFileSync(path.join(root, "docs", "data", "swing-shots.json"), JSON.stringify({ v: 1, generatedAt: new Date().toISOString(), through: entries.reduce((d, e) => (e.row?.d > d ? e.row.d : d), ""), games: S.games, ...swingLog }));
   // 0.251.0: shots by zone, game by game, in their own file (NBA Live loads flowstats.json and has no use for them).
   // 0.273.0: in history/, which the build commits and the site does not publish: the next build's situations.js reads it.
   if (zones) fs.writeFileSync(path.join(root, "history", "shotzones.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...zones }));

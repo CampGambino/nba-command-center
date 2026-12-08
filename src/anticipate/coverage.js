@@ -59,6 +59,8 @@ export const COVERAGE = [
   // Clutch
   { page: "clutch", id: "teams", title: "Clutch: teams", feeds: ["unusual", "close"], text: /clutch|within 3|within 5|3 or fewer|5 or fewer|final two minutes|close/i },
   { page: "clutch", id: "players", title: "Clutch and 4th quarters: players", feeds: ["fourth", "stretchodd", "split"], text: /4th|fourth|clutch/i },
+  // 0.292.0: each shot to tie or take the lead late, on the Clutch page (it was the Index's t-swing table)
+  { page: "clutch", id: "swTab", title: "Shots to tie or take the lead, shot by shot", feeds: ["fourth"], text: /to tie or take the lead/ },
   // National TV
   { page: "national", id: "players", title: "Players: national TV vs League Pass", why: "a player's national-TV split stays in his game's card (0.206.0)" },
   { page: "national", id: "teams", title: "Teams: record on national TV", feeds: ["tv", "net"] },
@@ -164,7 +166,7 @@ export const LINE_HOMES = {
   depth: { why: "players in double figures, from the box scores; no table", gap: true },
   // players' roles
   role: { why: "as a starter and off the bench; no table", gap: true }, lineup: { home: "lineups#t" }, trade: { why: "since a trade; no table" }, rookie: { why: "the rookie class's leaders; no table", gap: true },
-  bro: { why: "brothers' numbers side by side; no table" }, swing: { home: "clutch#players" }, check: { why: NOTES }, of: { why: NOTES }, seed: { why: "the play-in and playoff seeding picture, late in the season" },
+  bro: { why: "brothers' numbers side by side; no table" }, swing: { home: "clutch#swTab" }, check: { why: NOTES }, of: { why: NOTES }, seed: { why: "the play-in and playoff seeding picture, late in the season" },
   fullfive: { why: "a lineup that played a whole half; tonight's games only" }, fullgame: { why: "as above" }, fullhalf: { why: "as above" },
   // 0.250.0–0.251.0 lines whose sections feed through Game Flow above
 };

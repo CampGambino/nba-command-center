@@ -10948,6 +10948,32 @@ await bridgeChecks(ok, root);
     && /Since v76 the bridge also calls it once itself, each time its files finish loading while no game on the slate has started/.test(nl) && /`CC_BRIDGE\.state\.prePasses` counts these passes; `\?ccprepass=off`/.test(nl),
     "pre-game pass (0.291.0, bridge v76; NBA Live's finding, pasted 12/8): the bridge runs NBA Live's checks once when tonight's, the injury and the season-facts files and the Watch List are in and no game has started, and NBA Live's page says so (the bridge test runs it)");
 }
+// ---------- 0.292.0: shots to tie or take the lead, shot by shot, on the Clutch page ----------
+// The user, 12/8: "shots to tie or take lead can also be chopped up as last 90 seconds, last 60 seconds, last 30 seconds,
+// when [trailing], when tied, and provide the actual games details in a dropdown table or something. i would add it to players
+// clutch page"; of the score, "trailing or tied for now".
+{
+  const ST = await import("../src/gameflow/stats.js");
+  const row = JSON.parse(fs.readFileSync(path.join(root, "history", "results", "2026-11-15.json"), "utf8")).games.find((g) => String(g.id) === "401909990");
+  const fx = path.join(root, "docs", "data", "flow", "2027", "401909990.json");
+  const S = row && fs.existsSync(fx) ? ST.flowStats([{ row, c: JSON.parse(fs.readFileSync(fx, "utf8")) }]) : null;
+  const C = Object.fromEntries(ST.SWING_COLS.map((c, i) => [c, i]));
+  const barnes = (S?.swingLog?.shots || []).filter((x) => x[C.name] === "Scottie Barnes").map((x) => [x[C.period], x[C.left], x[C.behind], x[C.value], x[C.made], x[C.feet], x[C.score], x[C.oppScore]].join(" "));
+  const one = (S?.swingLog?.shots || []).find((x) => x[C.name] === "Scottie Barnes");
+  // ESPN's play text for the game, read 12/8: 1:03 misses 16-foot at 90-90; 35.1 makes 7-foot (92-92 after); 13.6 makes a 27-foot
+  // three (95-95 after); OT 1:15 makes a 24-foot three (104-104 after); OT 4.6 misses a 24-foot three at 108-111
+  ok(JSON.stringify(barnes) === JSON.stringify(["4 63 0 2 0 16 90 90", "4 35.1 2 2 1 7 90 92", "4 13.6 3 3 1 27 92 95", "5 75 3 3 1 24 101 104", "5 4.6 3 3 0 24 108 111"])
+    && one && one[C.team] === "TOR" && one[C.opp] === "NYK" && one[C.home] === 1 && one[C.date] === "2026-11-15" && one[C.final] === 108 && one[C.oppFinal] === 112 && one[C.won] === 0 && one.length === ST.SWING_COLS.length
+    && S.swing.find((x) => x.name === "Scottie Barnes")?.m === 3 && S.swingLog.sec === 90,
+    "shots to tie or take the lead (0.292.0): each shot is kept with its game, period, time left, points behind, value, result, distance and the score before it (Barnes's five of 11/15, as ESPN's play text has them)", JSON.stringify(barnes));
+  const ch = fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8"), nv = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8"), fd = fs.readFileSync(path.join(root, "docs", "find.html"), "utf8"), fl = fs.readFileSync(path.join(root, "scripts", "flow.js"), "utf8");
+  ok(/<h2 id="swing">Shots to tie or take the lead<\/h2>/.test(ch) && /data-s="90" class="on">Last 90 seconds<\/button><button data-s="60">Last 60<\/button><button data-s="30">Last 30<\/button>/.test(ch)
+    && /data-v="all" class="on">Trailing or tied<\/button><button data-v="down">Trailing<\/button><button data-v="tied">Tied<\/button>/.test(ch) && /get\("data\/swing-shots\.json"\)\.catch\(\(\) => null\)/.test(ch)
+    && /<table id="swTab" data-nosort>/.test(ch) && /x\[C\.left\] <= win && \(sit === "all" \|\| \(sit === "tied" \? x\[C\.behind\] === 0 : x\[C\.behind\] > 0\)\)/.test(ch)
+    && /"clutch\.html\?who=players#swing", "Clutch"\]/.test(nv) && !/find\.html#t-swing/.test(nv) && !/table\("t-swing"/.test(fd) && /"clutch\.html\?who=players#swing", "In the last 90, 60 or 30 seconds/.test(fd)
+    && /const \{ l2m, zones, swingLog, \.\.\.rest \} = S;/.test(fl) && /"swing-shots\.json"/.test(fl),
+    "shots to tie or take the lead (0.292.0): on the Clutch page's players half with 90/60/30-second and trailing/tied filters and each player's shots under his row; the menu and the Index point there; the file is written beside flowstats.json, not in it");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

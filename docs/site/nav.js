@@ -52,7 +52,7 @@ const MENUS = [
     ["Lineups: 2- to 5-man units", "lineups.html", "Lineups"],
     ["Hustle stats: deflections, charges, contests", "lineups.html#hustle", "Lineups"],
     ["Award eligibility (65 games)", "awards.html", "Awards"],
-    ["Shots to tie or take the lead, last 90 seconds", "find.html#t-swing", "Index"],
+    ["Shots to tie or take the lead (last 90, 60, 30 seconds)", "clutch.html?who=players#swing", "Clutch"],   // 0.292.0: on the Clutch page (the user, 12/8: "i would add it to players clutch page")
     ["Full halves and full games played", "find.html#t-full", "Index"],
   ]],
   ["Teams", [
