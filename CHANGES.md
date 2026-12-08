@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.282.1 (2026-12-08): Game Flow: the game's clock is read from ESPN's status block first
+
+- **What:** the guard of 0.282.0 ends a live game's chart at the game's own clock. That clock is now taken from the summary's `status.displayClock` and `status.period`, with the status line's text as the backup; before, only the text was read. An overtime's clock is read this way too. `src/gameflow/feeds.js` (`espnClock`) and its copy for the page. No message name or field changes
+- **Why:** NBA Live's session, pasted by the user 12/8: "boxAt on that read was period 2, clock 11:57, status live. NBA Live builds boxAt from header.competitions[0].status.displayClock and status.period… Read status.displayClock and status.period first, since they need no parsing, and keep the detail text as the backup."
+- **Test:** 1,708 checks pass; the 0.282.0 test now also asks for the block's clock and period first (an overtime included), the line when the block lacks one, and nothing for a final
+- **Unproven:** the two fields were not seen here on a live summary (no game was on); that they are there, and were right on the read in question, is NBA Live's report. NBA Live will keep ESPN's raw summary the next time a play is stamped 0.0 in a running quarter and send the status block
+
 ## 0.282.0 (2026-12-07): Game Flow: a play ESPN stamps 0.0 at the start of a quarter no longer draws the whole quarter
 
 - **What:** in a game in progress the chart ends at its latest play. ESPN can stamp the newest play of a quarter that has just begun with clock 0.0 and correct it some seconds later; taken as the last play it drew the whole quarter, the five on the floor playing all of it. Now a play at the horn of the latest period, which is not the period's end and in a period with no end yet, is not believed: the chart ends at the game's own clock (read from ESPN's status line, "11:57 - 2nd Quarter") or, when there is none, at the latest play that can be believed. `src/gameflow/model.js` (`buildStints`), `src/gameflow/feeds.js` (`espnClock`, `box.game.clockAt`), on the site's page and in NBA Live's frame. No message name or field changes

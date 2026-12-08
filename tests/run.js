@@ -4131,6 +4131,13 @@ await bridgeChecks(ok, root);
       const ck = (d) => JSON.stringify(F.espnClock({ status: { type: { detail: d } } }));
       ok(ck("11:57 - 2nd Quarter") === '{"period":2,"left":717}' && ck("0.1 - 4th Quarter") === '{"period":4,"left":0.1}' && ck("End of 1st Quarter") === '{"period":1,"left":0}' && ck("Halftime") === '{"period":2,"left":0}'
         && ck("Final") === "null" && ck("") === "null" && F.espnClock(null) === null && orig.box.game.clockAt === undefined
+        // 0.282.1 (NBA Live's session, pasted by the user 12/8: "Read status.displayClock and status.period first, since they need no
+        // parsing, and keep the detail text as the backup… on a finished game the summary's status carries only type"): the status
+        // block's own clock and period come first, an overtime included; a block without both falls back to the line; a final has none.
+        && JSON.stringify(F.espnClock({ status: { displayClock: "11:57", period: 2, type: { state: "in", detail: "something else" } } })) === '{"period":2,"left":717}'
+        && JSON.stringify(F.espnClock({ status: { displayClock: "45.2", period: 5, type: { state: "in", detail: "45.2 - OT" } } })) === '{"period":5,"left":45.2}'
+        && JSON.stringify(F.espnClock({ status: { displayClock: "0.0", type: { state: "in", detail: "11:25 - 2nd Quarter" } } })) === '{"period":2,"left":685}'
+        && F.espnClock({ status: { displayClock: "0.0", period: 4, type: { state: "post", completed: true, detail: "Final" } } }) === null
         && honest.G.total > 720 && honest.G.total < 760 && honest.end === honest.G.total && bad.G.total === 723 && bad.end === 723 && blind.G.total === 720 && blind.end === 720
         && half.total === 1440 && half.live === true,
         "game flow (0.282.0): a play ESPN stamps 0.0 at the start of a quarter is not taken as a game in progress's last play: the chart ends at the game's own clock (11:57 left in the 2nd: 723 seconds, not 1,440) or, with no clock given, at the latest play that can be believed; a quarter that has its end is drawn whole; ESPN's status line is read for the clock",

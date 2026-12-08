@@ -37,11 +37,18 @@ function espnShotSpot(p){
 export const espnStatus = comp => { const t=(comp&&comp.status&&comp.status.type)||{};
   return (t.completed||t.state==="post") ? 3 : t.state==="in" ? 2 : t.state==="pre" ? 1 : 3; };
 
-/* 0.282.0: the game's own clock, read out of ESPN's status line ("11:57 - 2nd Quarter", "0.1 - 4th Quarter", "End of 1st
-   Quarter", "Halftime"): { period, left } with left in seconds, or null when the line is none of those (a final, an
-   overtime, a game not started). The summary gives the clock nowhere else. The model uses it for one thing: where to end
-   the chart of a game in progress when the newest play's own stamp can't be believed (see buildStints). */
-export const espnClock = comp => { const t=(comp&&comp.status&&comp.status.type)||{}, s=String(t.detail||t.shortDetail||"").trim();
+/* 0.282.0, 0.282.1: the game's own clock, { period, left } with left in seconds, or null. While a game is on, ESPN's
+   summary carries it in the header's status block as displayClock ("11:57", "45.2") and period; that is read first, as NBA
+   Live reads it for boxAt (its session, 12/8: "Read status.displayClock and status.period first, since they need no
+   parsing, and keep the detail text as the backup"). The backup is the status line ("11:57 - 2nd Quarter", "0.1 - 4th
+   Quarter", "End of 1st Quarter", "Halftime"). A finished game's status has only its type, and gives null. The model uses
+   the clock for one thing: where to end the chart of a game in progress when the newest play's own stamp can't be believed
+   (see buildStints). */
+const clockLeft = c => { const s=String(c==null?"":c).trim(); let m=/^(\d+):(\d\d(?:\.\d+)?)$/.exec(s); if(m) return +m[1]*60 + +m[2];
+  m=/^(\d+(?:\.\d+)?)$/.exec(s); return m ? +m[1] : null; };
+export const espnClock = comp => { const st=(comp&&comp.status)||{}, t=st.type||{}, s=String(t.detail||t.shortDetail||"").trim();
+  const left=clockLeft(st.displayClock), per=Number(st.period);
+  if(left!=null && Number.isInteger(per) && per>=1 && t.state!=="post" && !t.completed) return { period:per, left };
   let m=/^(\d+):(\d\d(?:\.\d+)?)\s*-\s*([1-4])(?:st|nd|rd|th)\b/.exec(s); if(m) return { period:+m[3], left:+m[1]*60 + +m[2] };
   m=/^(\d+(?:\.\d+)?)\s*-\s*([1-4])(?:st|nd|rd|th)\b/.exec(s); if(m) return { period:+m[2], left:+m[1] };
   m=/^End of ([1-4])(?:st|nd|rd|th)\b/i.exec(s); if(m) return { period:+m[1], left:0 };
