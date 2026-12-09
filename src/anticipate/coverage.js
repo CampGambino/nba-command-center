@@ -97,6 +97,9 @@ export const COVERAGE = [
   { page: "records", id: "pocar", title: "Playoff career leaders", gap: true, why: "no playoff game until April 2027; on the day of one a career mark within reach could be a line (the user's call)" },
   { page: "records", id: "poteam", title: "Teams in the playoffs", gap: true, why: "no playoff game until April 2027; on the day of one a team's playoff record could be a line (the user's call)" },
   { page: "records", id: "pocoach", title: "Coaches in the playoffs", gap: true, why: "no playoff game until April 2027; on the day of one a coach's playoff record could be a line (the user's call)" },
+  // The Playoff Guide's facts and figures (0.306.0): pp. 107-168 checked and brought through 2026. History; nothing is built from them.
+  { page: "records", id: "pofchg", title: "Playoff facts and figures: what the last playoffs changed", why: "a look back at the last playoffs; no line is built from it" },
+  { page: "records", id: "poftab", title: "Playoff facts and figures (appearances, seeds, upsets, scenarios, comebacks, Game 7s, players' bests)", why: "history; the series scenarios and seed records could feed a line during the playoffs (no playoff game until April 2027)" },
   // The Finals Guide's facts and figures (0.302.0): pp. 51-72 checked and brought through 2026. History; nothing is built from them.
   { page: "records", id: "fnfchg", title: "Finals facts and figures: what the last Finals changed", why: "a look back at the last Finals; no line is built from it" },
   { page: "records", id: "fnftab", title: "Finals facts and figures (52 tables: titles, seeds, scenarios, comebacks, Game 7s, players, coaches, MVPs)", why: "history; the series scenarios could feed a line during a Finals (no Finals game until June 2027)" },

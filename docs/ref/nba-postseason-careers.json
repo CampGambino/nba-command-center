@@ -132,6 +132,48 @@
 "value": 216
 }
 ],
+"tov": [
+{
+"name": "LeBron James",
+"value": 61
+},
+{
+"name": "Magic Johnson",
+"value": 48
+},
+{
+"name": "Michael Jordan",
+"value": 42
+},
+{
+"name": "Isiah Thomas",
+"value": 41
+},
+{
+"name": "Allen Iverson",
+"value": 38
+},
+{
+"name": "Kobe Bryant",
+"value": 35
+},
+{
+"name": "Larry Bird",
+"value": 31
+},
+{
+"name": "Tim Duncan",
+"value": 31
+},
+{
+"name": "Dwyane Wade",
+"value": 31
+},
+{
+"name": "James Harden",
+"value": 30
+}
+],
 "fga": [
 {
 "name": "LeBron James",
@@ -1585,6 +1627,10 @@
 }
 ],
 "min": [
+{
+"name": "LeBron James",
+"value": 12446
+},
 {
 "name": "Tim Duncan",
 "value": 9370

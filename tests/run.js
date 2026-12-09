@@ -11390,6 +11390,72 @@ await bridgeChecks(ok, root);
     && /J\.errata\.map/.test(rh) && /J\.typed\.map/.test(rh) && /Not proven:/.test(rh) && ["tools/postseason/build-playoffs.mjs", "tools/postseason/parse-playoffs.py", "tools/postseason/parse-playoffs-after.py"].every((t) => sm.includes(t)),
     "Records page (0.305.0): a Playoffs tab reads ref/nba-playoffs.json; its five tables are on the coverage list; the foot gives the checks, the guide's slips, what is typed in and what is not proven; SEASON.md says how the files are made");
 }
+// ---------- 0.306.0: the Playoff Guide's facts and figures (pp. 107-168) and record pages, the playoff results 1947-2026, the careers file mended ----------
+// The user, 12/9: "Go for 1, 2, and 3" (1: the careers file's minutes list; 2: facts and figures; 3: the record pages).
+{
+  const rd3 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const same = (f, r) => fs.readFileSync(path.join(root, "src", "data", f), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", r), "utf8");
+  // 1. the careers file: the playoff minutes list has its first row, the All-Star turnovers list is there
+  const PC = rd3("nba-postseason-careers-2026-27.json").careers, A = rd3("nba-playoffs-nbaguide-2026-27.json");
+  const tool = fs.readFileSync(path.join(root, "tools", "parse-career-lists-bbox.py"), "utf8");
+  ok(PC.playoffs.min.length === 10 && PC.playoffs.min[0].name === "LeBron James" && PC.playoffs.min[0].value === 12446
+    && JSON.stringify(PC.playoffs.min.map((r) => [r.name, r.value])) === JSON.stringify(A.most.min.map((r) => [r.name, r.value]))
+    && PC.allStar.tov?.length === 10 && PC.allStar.tov[0].name === "LeBron James" && PC.allStar.tov[0].value === 61
+    && PC.finals.fg3m.find((r) => r.name === "Derek Fisher")?.right === 48 && /James\.{3,}12,446/.test(tool) && same("nba-postseason-careers-2026-27.json", "nba-postseason-careers.json"),
+    "0.306.0: the NBA Guide's playoff minutes list has LeBron James's 12,446 at the top (the reader now splits a name and number printed with no space) and is the same as p. 175's foot as part 1 read it; the All-Star turnovers list, lost the same way, is there; Fisher's note is kept; the page's copy is the same file");
+  // 2. the playoff results: every series adds up from its games, and the seeds hold
+  const R = rd3("nba-playoff-results-2026-27.json"), S = Object.entries(R.seasons).flatMap(([season, L]) => L.map((x) => ({ season, ...x })));
+  const PO = S.filter((x) => x.round !== "ROUND ROBIN"), gw = (g) => (g[2] > g[4] ? g[1] : g[3]);
+  const offS = PO.filter((x) => { const c = {}; x.g.forEach((g) => { c[gw(g)] = (c[gw(g)] || 0) + 1; }); const v = Object.values(c).sort((a, b) => b - a);
+    return x.g.length !== x.won[1] + x.won[2] || v[0] !== x.won[1] || (v[1] || 0) !== x.won[2] || Object.keys(c).find((t) => c[t] === v[0]) !== x.winner; }).map((x) => `${x.season} ${x.teams}`);
+  const offSeed = Object.entries(R.seasons).filter(([se]) => se >= "1983-84").flatMap(([se, L]) => ["East", "West"].filter((side) => JSON.stringify(L.filter((x) => x.round === "FIRST ROUND" && x.side === side).flatMap((x) => x.seeds).sort((a, b) => a - b)) !== "[1,2,3,4,5,6,7,8]").map((s2) => `${se} ${s2}`));
+  const games = S.reduce((a, x) => a + x.g.length, 0);
+  ok(Object.keys(R.seasons).length === 80 && S.length === 910 && PO.length === 908 && games === 4606 && PO.reduce((a, x) => a + x.g.length, 0) === 4595 && !offS.length && !offSeed.length
+    && R.fixes.length === 30 && R.fixes.some((f) => f.what === "game added" && /Toronto 102 at Cleveland 114/.test(f.game)) && R.fixes.filter((f) => /^seed/.test(f.what)).length === 2 && R.unresolved.length === 3
+    && R.checked["NBA.com"] === 3639,
+    "0.306.0: the NBA Guide's playoff results, 1946-47 to 2025-26: 80 seasons, 908 series and two round robins, 4,606 games (as part 1's standings count them; 11 in the 1954 round robins, where a 12th was canceled); every series' score and winner add up from its games; since 1983-84 each side's first round has seeds 1 to 8 once; 30 mends from NBA.com's and ESPN's box scores (Game 7 of Cleveland-Toronto 2026 added, two 1988 seeds from the guide's own bracket), 3 differences left as printed",
+    JSON.stringify({ offS, offSeed, games, fixes: R.fixes.length }));
+  // 3. a second count, here, of the guide's series tables from the results (through 2025), as the builder counts them
+  const G = rd3("nba-playoffs-facts-guide-2026.json").tables, F = rd3("nba-playoffs-facts.json");
+  const B7 = PO.filter((x) => x.won[1] === 4), yr = (x) => +x.season.slice(0, 4) + 1;
+  const ov = {}; B7.forEach((x) => { const r = ov[x.season] ||= { series: 0, g1: 0, four: 0, seven: 0 }; r.series++; r.g1 += gw(x.g[0]) === x.winner; r.four += x.g.length === 4; r.seven += x.g.length === 7; });
+  const offOv = G.overview.rows.filter((r) => JSON.stringify([r.series, r.g1, r.four, r.seven]) !== JSON.stringify([ov[r.season].series, ov[r.season].g1, ov[r.season].four, ov[r.season].seven])).map((r) => r.season);
+  const after = (x, k) => { const c = {}; x.g.slice(0, k).forEach((g) => { c[gw(g)] = (c[gw(g)] || 0) + 1; }); return c; };
+  const sc = (upto) => { const o = { g1: [0, 0], three: [0, 0], lead31: [0, 0], g7home: [0, 0] };
+    B7.filter((x) => yr(x) <= upto).forEach((x) => { const a = gw(x.g[0]); o.g1[a === x.winner ? 0 : 1]++; const a3 = after(x, 3), t3 = Object.keys(a3).find((t) => a3[t] === 3); if (t3) o.three[t3 === x.winner ? 0 : 1]++;
+      if (x.g.length >= 4) { const a4 = after(x, 4), t4 = Object.keys(a4).find((t) => a4[t] === 3); if (t4 && Object.keys(a4).length === 2) o.lead31[t4 === x.winner ? 0 : 1]++; }
+      if (x.g.length === 7) o.g7home[x.g[6][4] > x.g[6][2] ? 0 : 1]++; }); return o; };
+  const s25 = sc(2025), s26 = sc(2026), pr = (w) => G.scenariosAll.rows.find((r) => r.what === w);
+  const road7 = B7.filter((x) => x.g.length === 7 && x.g[6][2] > x.g[6][4]);
+  ok(!offOv.length && JSON.stringify(s25.g1) === JSON.stringify([pr("Teams that win Game 1 of a best-of-seven series").w, pr("Teams that win Game 1 of a best-of-seven series").l])
+    && JSON.stringify(s25.three) === "[159,0]" && JSON.stringify(s25.lead31) === "[285,13]" && JSON.stringify(s25.g7home) === "[115,40]" && JSON.stringify(s26.three) === "[164,0]" && JSON.stringify(s26.lead31) === "[289,15]"
+    && road7.filter((x) => yr(x) <= 2025).length === G.game7Road.rows.length && road7.length === 43,
+    "0.306.0, recounted here from the results: every season of the series overview (pp. 116-117) as printed; series scenarios through 2025 as printed (Game 1 winners 477-156, 3-0 159-0, 3-1 285-13, home teams in Game 7s 115-40) and through 2026 (164-0, 289-15); 40 Game 7 road winners through 2025, 43 through 2026",
+    JSON.stringify({ offOv, s25, s26 }));
+  // 4. the facts through 2026, what changed, the slips
+  const T = F.tables, row = (k, f) => T[k].rows.find(f);
+  ok(T.overview.totals.series === 648 && T.overview.totals.g1 === 487 && T.overview.totals.seven === 160 && T.comeback31.rows.length === 15 && T.comeback20.rows.length === 29
+    && row("seasonStreak", (r) => r.year === 2026)?.n === 13 && row("bestPct", (r) => r.year === 2026)?.pct === ".842" && row("matchupsPlayoffs", (r) => r.n === 23)?.last === 2026
+    && row("playoffSeasons", (r) => r.player === "LeBron James")?.n === 19 && row("leadPo_bpg", (r) => r.player === "Victor Wembanyama" && r.part === "NBA Finals")?.val === "3.60"
+    && JSON.stringify(T.noPlayoffsActive.off2026) === JSON.stringify(["Keldon Johnson", "Deni Avdija", "Devin Vassell", "Corey Kispert", "Jae’Sean Tate"])
+    && T.upsets.rows.filter((r) => r.year === 2026).length === 3 && F.errata.length === 2 && /one row too high/.test(F.errata[0].what) && F.shared.length === 41 && F.shared.filter((x) => !x.same).length === 5
+    && F.groups.flatMap((g) => g[1]).every((k) => T[k] && T[k].cols && T[k].rows.length) && Object.values(F.checks).flat().every((c) => !/^printed, not counted|^counted, not printed/.test(c) || /lonzoball/.test(c))
+    && same("nba-playoffs-facts.json", "nba-playoffs-facts.json"),
+    "0.306.0: through 2026: 648 best-of-seven series, 160 Game 7s, 15 comebacks from 3-1 (Detroit, Philadelphia) and 29 from 2-0; New York's 16-3 (.842) with 13 straight wins; Boston and Philadelphia's 23rd series; LeBron James's 19th playoff season; Wembanyama's 3.60 blocks a game in the Finals; five players off the active no-playoff list; three upsets; the guide's Game 7 round column set one row too high; 41 tables shared with the Finals Guide, five changed by 2026 between the printings; no count differs from a printed row but Lonzo Ball's (named)",
+    JSON.stringify({ ov: T.overview.totals, n31: T.comeback31.rows.length, n20: T.comeback20.rows.length }));
+  // 5. part 3: the record pages against the NBA Guide's record book, and pp. 51-64 against the Finals Guide
+  const C = rd3("nba-playoff-guide-records-check.json");
+  ok(C.playoffs.entries === 776 && C.playoffs.found + C.playoffs.foundButMark === 725 && C.playoffs.dated2026.length === 17 && C.finals.found + C.finals.foundButMark === 516 && C.finals.dated2026.length === 10
+    && C.finalsHistory.same === true && same("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
+    "0.306.0, part 3: of the NBA Guide's 776 playoff record entries on pp. 78-87, 725 are printed in the Playoff Guide and 17 are from 2026; of its Finals entries on pp. 98-105, 516 are printed and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
+    JSON.stringify({ p: [C.playoffs.found, C.playoffs.foundButMark], f: [C.finals.found, C.finals.foundButMark] }));
+  // 6. the page, the coverage list and SEASON.md
+  const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
+  ok(/<h2 id="pofig">Facts and figures<\/h2>/.test(rh) && /fetch\("ref\/nba-playoffs-facts\.json"\)/.test(rh) && /fetch\("ref\/nba-playoff-guide-records-check\.json"\)/.test(rh)
+    && ["pofchg", "poftab"].every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`)) && !/are not read yet/.test(rh)
+    && ["tools/postseason/parse-playoff-results.py", "tools/postseason/fix-playoff-results.py", "tools/postseason/parse-playoffs-facts.py", "tools/postseason/build-playoffs-facts.py", "tools/postseason/check-playoff-guide-records.py"].every((t) => sm.includes(t)),
+    "Records page (0.306.0): the Playoffs tab's Facts and figures reads ref/nba-playoffs-facts.json and the record-page check; both tables are on the coverage list; SEASON.md says how the files are made");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

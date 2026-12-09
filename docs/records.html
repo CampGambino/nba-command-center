@@ -355,8 +355,18 @@
   <h2 id="pocoaches">Coaches in the playoffs</h2>
   <div class="controls"><select id="pocshow"><option value="victories">Most wins</option><option value="pct">Best percentage (40 or more games)</option><option value="games">Most games</option></select></div>
   <div class="scroll"><table id="pocoach"></table></div>
+  <h2 id="pofig">Facts and figures</h2>
+  <div class="key" id="poffacts">Loading…</div>
+  <h3 class="sub">What the 2026 playoffs changed in them</h3>
+  <div class="scroll"><table id="pofchg"></table></div>
+  <div class="controls"><select id="pofpick" style="max-width:100%"></select></div>
+  <div class="key" id="pofhead"></div>
+  <div class="scroll"><table id="poftab"></table></div>
+  <div class="key" id="pofkey"></div>
   <h2 id="pochecks">How it was read and checked</h2>
   <div class="key" id="pokey"></div>
+  <div class="key" id="pofslips"></div>
+  <div class="key" id="porecs"></div>
   </section>
   <section data-tab="game7">
   <h2 id="g7">Game 7s, all-time</h2>
@@ -880,8 +890,50 @@ fetch("ref/nba-playoffs.json").then((r) => r.json()).then((J) => {
     `<b>Slips in the Playoff Guide:</b> ${J.errata.map((e) => `p. ${e.page}, ${esc(e.where.toLowerCase())}: "${esc(e.printed)}" for ${esc(e.read)} (${esc(e.why)})`).join("; ")}.<br>` +
     `<b>Not proven:</b> the ${J.through} rows of the rookie and first-game lists have no second printing; single-game rows before 1994 have no box score here; the minutes of a ${J.through} player not in the NBA Guide's tables are ESPN's whole minutes added up. ` +
     `<b>Typed in, not read:</b> ${J.typed.map(esc).join("; ")}. ` +
-    `The guide's records by series type are under Record book; its facts and figures (pages 106 to 168) are not read yet.`;
+    `The guide's records by series type and its record pages are under Record book; its facts and figures (pages 107 to 168) are under Facts and figures, below.`;
 }).catch(() => { $("pofacts").textContent = "The playoff tables could not be loaded."; });
+
+// 0.306.0: the Playoff Guide's facts and figures (ref/nba-playoffs-facts.json: pp. 107-168 as printed through 2025, counted again
+// from every playoff series and game since 1947 (the NBA Guide's season reviews, mended from NBA.com's and ESPN's box scores),
+// the NBA Guide's standings and register and NBA.com's play-by-play box scores, and brought through 2026 by
+// tools/postseason/build-playoffs-facts.py). The tables the Finals Guide also prints are named, not drawn twice: they are on the
+// Finals tab through 2026. The user, 12/9: "Go for 1, 2, and 3".
+fetch("ref/nba-playoffs-facts.json").then((r) => r.json()).then((F) => {
+  const T = F.tables, NEW = `<span class="tag tonight">${F.through}</span>`, n = F.groups.reduce((a, [, ks]) => a + ks.length, 0);
+  const fx = F.results;
+  $("poffacts").innerHTML = `${n} tables of the Playoff Guide's facts and figures (pages 107 to 168): appearances and streaks, every series by seed since 1984, upsets, Game 1 winners, home teams, ` +
+    `series scenarios, comebacks, Game 7s, the longest and closest games, players' seasons and best postseasons, 40-point games and triple-doubles, the Finals year by year. ` +
+    `Each is as printed through ${F.through - 1}, counted again from every playoff series and game since 1947 (the NBA Guide's season reviews: ${(fx.checked["NBA.com"] + fx.checked["ESPN only"]).toLocaleString("en-US")} games from 1973-74 on laid against NBA.com's and ESPN's box scores, ` +
+    `${fx.fixes.length} mended), the NBA Guide's standings and register, and NBA.com's play-by-play box scores from 1996-97, with the ${F.through} playoffs added. Each table's checks are under it. ` +
+    `<b>${F.shared.length} more tables</b> (titles and Finals by franchise, seeds in the conference finals and Finals, the Finals' scenarios, comebacks and Game 7s, players', coaches' and MVP lists) are the Finals Guide's, ` +
+    `printed the same in both guides; they are on the Finals tab through ${F.through}. The 2026 playoffs changed ${F.shared.filter((x) => !x.same).length} of them between the two printings: ${F.shared.filter((x) => !x.same).map((x) => esc(x.title)).join("; ")}.`;
+  $("pofchg").innerHTML = F.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
+  $("pofpick").innerHTML = F.groups.map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.map((k) => `<option value="${k}">${esc(T[k].title)}</option>`).join("")}</optgroup>`).join("");
+  const cell = (v) => (v == null || v === "" ? `<span class="dim">–</span>` : esc(String(v)));
+  const was = (r) => (r.was == null ? "" : ` <span class="dim">(was ${esc(Array.isArray(r.was) ? r.was.join("-") : String(r.was))})</span>`);
+  function draw() {
+    const k = $("pofpick").value, t = T[k];
+    $("pofhead").innerHTML = `<b>${esc(t.title)}</b> (p. ${t.page}). ` + [t.intro, ...(t.notes || []), t.note].filter(Boolean).map(esc).join(" ") +
+      (t.off2026 && t.off2026.length ? ` Off since the guide: ${t.off2026.map(esc).join(", ")} (played in the ${F.through} playoffs).` : "") +
+      (k.startsWith("leadPo_") ? ` Minimums (p. 151): ${T.leadMinimums.map(esc).join("; ")}.` : "");
+    $("poftab").innerHTML = `<tr>${t.cols.map(([, h, num]) => `<th${num ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr>` +
+      t.rows.map((r) => `<tr>${t.cols.map(([c, , num], i) => `<td${num ? ' class="num"' : ""}>${cell(r[c])}${i === 0 && r.new ? " " + NEW : ""}${i === t.cols.length - 1 ? was(r) : ""}</td>`).join("")}</tr>`).join("") +
+      (t.totals ? `<tr>${t.cols.map(([c, , num]) => `<td${num ? ' class="num"' : ""}><b>${cell(t.totals[c])}</b></td>`).join("")}</tr>` : "");
+    $("pofkey").innerHTML = t.check.length ? `<b>Checked:</b> ${t.check.map(esc).join(" ")}` : `<b>Not checked:</b> ${t.unchecked ? "no play-by-play margins are on file for every playoff game; as printed, through " + (F.through - 1) : "as printed"}.`;
+  }
+  $("pofpick").onchange = draw; draw();
+  $("pofslips").innerHTML = `<b>Facts and figures (pp. 107-168):</b> each table's checks are under it. <b>Slips in those pages:</b> ${F.errata.map((e) => `p. ${e.page}: ${esc(e.what)}`).join(" ")}<br>` +
+    `<b>The NBA Guide's playoff results, mended:</b> ${fx.fixes.map((x) => `${esc(x.season)}, ${esc(x.game)}: ${esc(x.what)}${x.was !== undefined ? ` ${esc(String(x.was))} to ${esc(String(x.now))}` : ""} (${esc(x.by)})`).join("; ")}. ` +
+    `<b>Left as printed</b> (one other source, a point or a day apart): ${fx.unresolved.map((x) => `${esc(x.game)} (${esc(x.what)})`).join("; ")}.<br>` +
+    `<b>Not proven:</b> ${F.notProven.map(esc).join(" ")}`;
+}).catch(() => { $("poffacts").textContent = "The facts and figures could not be loaded."; });
+fetch("ref/nba-playoff-guide-records-check.json").then((r) => r.json()).then((C) => {
+  const part = (x, b) => `pp. ${x.pages}: of the NBA Guide's ${x.records} ${b} records on these pages (${x.entries} entries, through 2026), <b>${x.found + x.foundButMark}</b> entries are printed here too` +
+    (x.foundButMark ? ` (${x.foundButMark} but for a mark like "(OT)" or "(4th)")` : "") + `, <b>${x.dated2026.length}</b> are from the 2026 playoffs, and ${x.notFound.length} are not found as written ` +
+    `(mostly a list the NBA Guide runs longer, or "By many" where it names every game): ${x.notFound.map((e) => `${esc(e.title)}: ${esc(e.value)}, ${esc(e.holder)}`).join("; ")}.`;
+  $("porecs").innerHTML = `<b>The guide's record pages</b> (part 3), laid against the NBA Guide 2026-27's record book (on the Record book tab, through 2026): ${part(C.playoffs, "playoff")} ` +
+    `${part(C.finals, "Finals")} Pp. 51-64 (Finals history) are ${C.finalsHistory.same ? "the same as" : "not the same as"} the Finals Guide's pp. 17-30, item for item. ${esc(C.seriesType.note)} (pp. ${esc(C.seriesType.pages)}).`;
+}).catch(() => { $("porecs").textContent = "The record-page check could not be loaded."; });
 
 // 0.302.0: the Finals Guide's facts and figures (ref/nba-finals-facts.json: its 52 tables of pp. 51-72 as printed through 2025,
 // each checked against the guide's own results and what this site holds, with the 2026 Finals added by

@@ -1,0 +1,441 @@
+{
+"source": "NBA 2026 Playoff Guide (4/20/26): record pages laid against the NBA Guide 2026-27's record book and the Finals Guide; tools/postseason/check-playoff-guide-records.py",
+"playoffs": {
+"pages": "78-87",
+"records": 174,
+"entries": 776,
+"found": 716,
+"foundButMark": 9,
+"dated2026": [
+{
+"title": "Most points, one half",
+"value": "39",
+"holder": "Donovan Mitchell, Cleveland vs. Detroit, May 11, 2026 (2nd)"
+},
+{
+"title": "Most consecutive games, 10 or more points",
+"value": "171",
+"holder": "Kevin Durant, Oklahoma City/Golden State/Brooklyn/ Phoenix/Houston, April 18, 2010—April 21, 2026 (current)"
+},
+{
+"title": "Most consecutive games, 10 or more points",
+"value": "150",
+"holder": "LeBron James, Miami/Cleveland/LA Lakers, May 30, 2014—May 11, 2026 (current)"
+},
+{
+"title": "Highest field goal percentage, game (minimum: 8 FGM)",
+"value": "1.000",
+"holder": "Joel Embiid, Philadelphia vs. New York, May 10, 2026 (8/8)"
+},
+{
+"title": "Most blocked shots, game",
+"value": "12",
+"holder": "Victor Wembanyama, San Antonio vs. Minnesota, May 4, 2026"
+},
+{
+"title": "Most turnovers, game",
+"value": "11",
+"holder": "Stephon Castle, San Antonio at Oklahoma City, May 18, 2026 (2 OT)"
+},
+{
+"title": "Most consecutive games won, all playoff series",
+"value": "13",
+"holder": "New York, 2026"
+},
+{
+"title": "Most consecutive games won, one year",
+"value": "13",
+"holder": "New York, 2026"
+},
+{
+"title": "Most consecutive games won on road, one year",
+"value": "9",
+"holder": "New York, 2026"
+},
+{
+"title": "Most wins on road, one year",
+"value": "9",
+"holder": "New York, 2026"
+},
+{
+"title": "Fewest points, one team, second half",
+"value": "19",
+"holder": "Orlando vs. Detroit, May 1, 2026"
+},
+{
+"title": "Largest lead at end of first quarter",
+"value": "25",
+"holder": "New York at Atlanta, April 30, 2026 (led 40-15; won 140-89)"
+},
+{
+"title": "Largest lead at halftime",
+"value": "47",
+"holder": "New York at Atlanta, April 30, 2026 (led 83-36; won 140-89)"
+},
+{
+"title": "Largest lead at end of third quarter",
+"value": "53",
+"holder": "New York at Atlanta, April 30, 2026 (led 117-64; won 140-89)"
+},
+{
+"title": "Largest deficit at halftime overcome to win",
+"value": "27",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 49-76; won 107-106)"
+},
+{
+"title": "Fewest steals, one team, game",
+"value": "0",
+"holder": "Philadelphia at Boston, May 2, 2026"
+},
+{
+"title": "Fewest blocked shots, one team, game",
+"value": "0",
+"holder": "100 times. Most recent: Oklahoma City at L.A. Lakers, May 11, 2026"
+}
+],
+"notFound": [
+{
+"title": "Most consecutive games, 40 or more points",
+"value": "3",
+"holder": "Jamal Murray, Denver, Aug. 23—Aug. 30, 2020"
+},
+{
+"title": "Highest field goal percentage, game (minimum: 8 FGM)",
+"value": "1.000",
+"holder": "Hassan Whiteside, Miami vs. Charlotte, April 20, 2016 (8/8)"
+},
+{
+"title": "Most free throws made, none missed, game",
+"value": "19",
+"holder": "Kawhi Leonard, San Antonio vs. Memphis, April 17, 2017"
+},
+{
+"title": "Most free throw attempts, one quarter",
+"value": "16",
+"holder": "Omer Asik, Houston at Oklahoma City, May 1, 2013 (4th)"
+},
+{
+"title": "Most offensive rebounds, game",
+"value": "13",
+"holder": "Moses Malone, Houston at Atlanta, April 13, 1979"
+},
+{
+"title": "Most offensive rebounds, game",
+"value": "13",
+"holder": "Tyson Chandler, Dallas vs. Portland, April 25, 2011"
+},
+{
+"title": "Most offensive rebounds, game",
+"value": "13",
+"holder": "Jonas Valanciunas, New Orleans at Phoenix, April 17, 2022"
+},
+{
+"title": "Fewest minutes played, disqualified player, game",
+"value": "7",
+"holder": "Scot Pollard, Sacramento vs. LA Lakers, April 30, 2000"
+},
+{
+"title": "Fewest minutes played, disqualified player, game",
+"value": "7",
+"holder": "Brian Shaw, LA Lakers vs. Portland, May 30, 2000"
+},
+{
+"title": "Fewest minutes played, disqualified player, game",
+"value": "7",
+"holder": "Aaron Williams, New Jersey vs. LA Lakers, June 9, 2002"
+},
+{
+"title": "Most wins at home, one year",
+"value": "11",
+"holder": "Miami, 2006"
+},
+{
+"title": "Fewest points, both teams, first quarter",
+"value": "26",
+"holder": "Detroit (10) vs. Boston (16), May 30, 1988"
+},
+{
+"title": "Most players, 40 or more points, both teams, game",
+"value": "2",
+"holder": "By many. Most recent: Philadelphia (1) at New York (1), April 30, 2024"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Phoenix vs. Kansas City, April 8, 1981"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Utah at San Antonio, April 28, 1994"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Utah at San Antonio, May 9, 1998"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Detroit at Atlanta, May 8, 1999"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Sacramento at LA Lakers, May 5, 2000"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Orlando at Detroit, April 23, 2003"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "New Orleans at Miami, April 21, 2004"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Detroit at New Jersey, May 11, 2004"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Memphis at Oklahoma City, May 11, 2011"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "New York at Indiana, May 11, 2013"
+},
+{
+"title": "Fewest players, 10 or more points, game",
+"value": "1",
+"holder": "Dallas at Oklahoma City, April 16, 2016"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Detroit at Boston, May 9, 1991"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Detroit at San Antonio, June 16, 2005"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Chicago at Cleveland, April 19, 2010"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Oklahoma City vs. LA Lakers, May 14, 2012"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "San Antonio at Miami, June 6, 2013"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Milwaukee at Chicago, April 20, 2015"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Charlotte vs. Miami, April 23, 2016"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Golden State vs. Cleveland, June 1, 2017"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Phoenix vs. LA Lakers, June 1, 2021"
+},
+{
+"title": "Fewest turnovers, one team, game",
+"value": "4",
+"holder": "Atlanta vs. Philadelphia, June 14, 2021"
+}
+],
+"titlesNotOnPages": [
+"Most three-point field goals, none missed, game",
+"Youngest player, game (first career playoff game)",
+"Oldest player, game (last career playoff game)",
+"Most consecutive games won at home, all playoff series",
+"Most consecutive games won on road, all playoff series",
+"Most consecutive games lost, all playoff series",
+"Most consecutive games lost at home, all playoff series",
+"Most consecutive games lost at home, one year",
+"Most consecutive games lost on road, all playoff series",
+"Most consecutive games lost on road, one year",
+"Most games lost, one year",
+"Most games lost at home, one year",
+"Most games lost on road, one year",
+"Most games won at home without a loss, one year",
+"Highest winning percentage, one year",
+"Most players, 10 or more points, one team, game",
+"Lowest field goal percentage, game",
+"Most three-point field goals, none missed, game",
+"Most three-point field goals, one team, game",
+"Most three-point field goals, both teams, game",
+"Most three-point field goals, one team, one half",
+"Most three-point field goals, one team, one quarter",
+"Highest rebound percentage, game",
+"Most defensive rebounds, both teams, regulation game"
+]
+},
+"finals": {
+"pages": "98-105",
+"records": 164,
+"entries": 536,
+"found": 503,
+"foundButMark": 13,
+"dated2026": [
+{
+"title": "Most consecutive games won on road, one championship series",
+"value": "3",
+"holder": "New York vs. San Antonio, 2026 (5-game series)"
+},
+{
+"title": "Fewest points, one team, second half",
+"value": "30",
+"holder": "San Antonio at New York, June 10, 2026"
+},
+{
+"title": "Fewest points, one team, first quarter",
+"value": "13",
+"holder": "New York at San Antonio, June 13, 2026"
+},
+{
+"title": "Largest deficit at end of first quarter overcome to win",
+"value": "19",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 22-41; won 107-106)"
+},
+{
+"title": "Largest deficit at halftime overcome to win",
+"value": "27",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 49-76; won 107-106)"
+},
+{
+"title": "Largest deficit at end of third quarter overcome to win",
+"value": "15",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 75-90; won 107-106)"
+},
+{
+"title": "Most players, 30 or more points, one team, game",
+"value": "2",
+"holder": "Accomplished 42 times. Most recent: New York vs. San Antonio, June 10, 2026"
+},
+{
+"title": "Most three-point field goals made, one team, one half",
+"value": "14",
+"holder": "San Antonio at New York, June 10, 2026 (1st)"
+},
+{
+"title": "Most three-point field goals made, one team, one quarter",
+"value": "8",
+"holder": "San Antonio at New York, June 10, 2026 (2nd)"
+},
+{
+"title": "Most three-point field goal attempts, one team, one half",
+"value": "26",
+"holder": "San Antonio at New York, June 10, 2026 (1st)"
+}
+],
+"notFound": [
+{
+"title": "Most three-point field goal attempts, one half",
+"value": "10",
+"holder": "J.R. Smith, Cleveland at Golden State, June 14, 2015 (1st)"
+},
+{
+"title": "Most free throw attempts, one quarter",
+"value": "16",
+"holder": "Shaquille O’Neal, LA Lakers vs. New Jersey, June 5, 2002 (4th)"
+},
+{
+"title": "Most consecutive games, 30 or more rebounds",
+"value": "3",
+"holder": "Bill Russell, Boston, April 5, 1959—April 9, 1959"
+},
+{
+"title": "Most consecutive games, 30 or more rebounds",
+"value": "2",
+"holder": "Wilt Chamberlain, Philadelphia, April 14, 1967—April 16, 1967"
+},
+{
+"title": "Most consecutive games, 30 or more rebounds",
+"value": "2",
+"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969 20 or more rebounds in all championship series games Bill Russell, Boston vs. Minneapolis, 1959 (4-game series)"
+},
+{
+"title": "Most consecutive games lost, all championship series",
+"value": "9",
+"holder": "Baltimore/Washington, 1971, 1975, 1978"
+},
+{
+"title": "Most consecutive games lost at home, all championship series",
+"value": "4",
+"holder": "Baltimore/Washington, 1971, 1975"
+},
+{
+"title": "Largest lead at end of first quarter",
+"value": "20",
+"holder": "Cleveland vs. Golden State, June 16, 2016 (led 31-11; won 115-101)"
+},
+{
+"title": "Most players, 40 or more points, both teams, game",
+"value": "2",
+"holder": "Phoenix (1) at Milwaukee (1), July 17, 2021"
+},
+{
+"title": "Most players, 10 or more points, one team, game",
+"value": "7",
+"holder": "Accomplished 20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025"
+}
+],
+"titlesNotOnPages": [
+"Most minutes, game",
+"Most points, game",
+"Most points, rookie, game",
+"Most points, one half",
+"Most points, one quarter",
+"Most points, overtime period",
+"Most consecutive games, 20 or more points",
+"Most consecutive games, 30 or more points",
+"Most consecutive games, 40 or more points",
+"Highest field goal percentage, game (minimum: 8 FGM)",
+"Most field goals made, game",
+"Most field goals made, one half",
+"Most field goals made, one quarter",
+"Most field goal attempts, game",
+"Most field goal attempts, one half",
+"Youngest player, Finals game (first career Finals game)",
+"Oldest player, Finals game (last career Finals game)",
+"Most consecutive games, 100 or more points, all championship series",
+"Most consecutive games, fewer than 100 points, all championship series",
+"Most three-point field goals, none missed, one team, game",
+"Most three-point field goal attempts, none made, one team, game",
+"Most three-point field goal attempts, one team, one quarter",
+"Highest defensive rebound percentage, one team, game"
+]
+},
+"finalsHistory": {
+"pages": "51-64",
+"against": "the Finals Guide's pp. 17-30 as printed (src/data/nba-finals-guide-2026.json)",
+"same": true,
+"differences": []
+},
+"seriesType": {
+"pages": "66-77, 89-97",
+"note": "laid against the Finals Guide and the NBA Guide in 0.280.0 (src/data/nba-series-type-guides-2026.json)"
+}
+}

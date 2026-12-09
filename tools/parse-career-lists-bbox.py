@@ -15,7 +15,16 @@ for spec in ranges.split(","):
     xml = subprocess.run(["pdftotext", "-bbox", "-f", a, "-l", b, pdf, "-"], capture_output=True, text=True).stdout
     lists = {}
     for p in xml.split("<page ")[1:]:
-        words = [(float(x0), float(y0), html.unescape(w)) for x0, y0, w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>([^<]*)</word>', p)]
+        words = []
+        for x0, y0, x1, w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)"[^>]*>([^<]*)</word>', p):
+            w = html.unescape(w)
+            # a name and its number printed with no space ("James.................................12,446", NBA Guide p. 175's
+            # playoff minutes leader) is one word: split it into the name's last word and the number
+            m = re.fullmatch(r"(.*\.{2,})([\d,]+)", w)
+            if m:
+                words.append((float(x0), float(y0), m.group(1)))
+                words.append((float(x1) - 1, float(y0), m.group(2)))
+            else: words.append((float(x0), float(y0), w))
         rows = {}
         for x, y, w in words: rows.setdefault(round(y / 3), []).append((x, y, w))
         titles, entries = [], []
