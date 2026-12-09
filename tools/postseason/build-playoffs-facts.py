@@ -934,18 +934,37 @@ for r in rows:
         bad.append(f"{r['date']}: printed {r['team']} down {r['deficit']} to the {r['opp']} in Game {r['game']}; ESPN's plays {x['winner']} down {x['down']} to {x['loser']} ({x['notes']})")
     else: ok += 1
 cb_floor = min(r["deficit"] for r in rows)
-cb_new = [c for c in CB["rows"] if c["date"] >= "2026" and c["down"] >= cb_floor]
+cb_new = [c for c in CB["rows"] if c["date"] >= "2026" and c["type"] == "playoffs" and c["down"] >= cb_floor]
 p26 = next(p for p in CB["pulls"] if p["from"] >= "2026")
 def _round(n):
     n = n.split(" - ")[0]
     return "NBA Finals" if "Finals" in n and not re.search(r"East|West", n) else ("Conference Finals" if "Finals" in n else "Conference Semifinals" if "Semi" in n else "First Round")
 add = [{"deficit": c["down"], "team": c["winner"].split()[-1], "opp": c["loser"].split()[-1], "date": _long(c["date"]),
         "game": int(re.search(r"game (\d)", c["notes"], re.I).group(1)), "round": _round(c["notes"]), "new": True} for c in cb_new]
+# 0.310.0: every playoff game from 2002 to 2025 read (the user, 12/9: "the full pull should be good")
+old = [p for p in CB["pulls"] if p["from"] < "2026"]
+for p in old:
+    y = int(p["from"][:4]); n = sum(len(s_["g"]) for s_ in SERIES if s_["year"] == y)
+    if p["playoffGames"] != n: bad.append(f"{y}: ESPN has {p['playoffGames']} playoff games, the results {n}")
+if sorted(int(p["from"][:4]) for p in old) != list(range(2002, 2026)): bad.append("the pulls do not cover 2002 to 2025")
+games_old = sum(p["playoffGames"] for p in old)
+short = [x for p in old for x in p["notUsable"] if x["type"] == "playoffs"]
+open_ = sorted((x for x in short if x["bound"] is None or x["bound"] >= cb_floor), key=lambda x: x["game"])
+ruled = [x for x in short if x not in open_]
+others = [c for c in CB["rows"] if c["date"] < "2026" and c["type"] == "playoffs" and c["down"] >= cb_floor and not any(_iso(r["date"]) == c["date"] and c["winner"].split()[-1] == r["team"] for r in rows)]
+if others: bad.append("down " + str(cb_floor) + " or more and not printed: " + "; ".join(f"{c['date']} {c['winner']} over {c['loser']}, down {c['down']}" for c in others))
+nxt = sorted((c for c in CB["rows"] if c["date"] < "2026" and c["type"] == "playoffs" and c["down"] < cb_floor), key=lambda c: -c["down"])
+nxt = [c for c in nxt if c["down"] == nxt[0]["down"]]
+_g = lambda x: f"{_long(x['game'][:10])[:-6]}, {x['game'][:4]}, {x['game'][11:]}"
 check("comebacksPlayoffs", [f"{ok} of {len(rows)} printed rows are ESPN's plays (the deficit, both teams, the date and the game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap)"] + bad + [
+    f"Every playoff game from 2002 to 2025 was read from ESPN ({games_old:,} games, each year's count the results'): in the {games_old - len(short):,} whose plays end on the final score no other winner trailed by {cb_floor} or more "
+    f"(next: {nxt[0]['down']}, " + "; ".join(f"{c['winner'].split()[-1]} over {c['loser'].split()[-1]}, {_long(c['date'])}" for c in nxt) + ")",
+    f"The other {len(short)} have plays that are short of baskets or wrong (most are 2002 to 2006). In {len(ruled)} of them the winner cannot have trailed by {cb_floor}: the gap the plays show plus the points the line score says they lack is {max(x['bound'] for x in ruled)} at most",
+    f"Not ruled out, {len(open_)} games (the largest gap their plays show is in brackets): " + "; ".join(f"{_g(x)} [{x['down'] if x['end'] and x['end'] != '0-0' and x['by'] != 'the line score alone' or (x['down'] and x['down'] < cb_floor) else 'no usable plays'}]" for x in open_),
     f"2026: {p26['usable']} of {p26['games']} postseason games have plays that end on the final score; {len(add)} winner{'' if len(add) == 1 else 's'} trailed by {cb_floor} or more" +
     ("".join(f" ({a['team']}, down {a['deficit']} to the {a['opp']} in Game {a['game']} of the {a['round']}, {a['date']}; the guide's list held no Finals game because none had reached {cb_floor})" for a in add)) +
-    ("; " + "; ".join(p26["notUsable"]) if p26["notUsable"] else ""),
-    "Not proven: that no other playoff game from 1998 to 2025 belongs on the list. Only the printed games' plays were read, and ESPN has none before 2002"])
+    ("; " + "; ".join(f"{x['game']}: the plays stop {x['end']} for a {x['final']} final, and the winner cannot have trailed by more than {x['bound']}" for x in p26["notUsable"]) if p26["notUsable"] else ""),
+    f"Not proven: the {len(open_)} games above, and 1998 to 2001 (ESPN has no plays before 2002)"])
 if add: CHANGED.append("Largest comebacks in a playoff game (p. 131): " + "; ".join(f"the {a['team']} won Game {a['game']} of the {a['round']} after trailing the {a['opp']} by {a['deficit']} ({a['date']})" for a in add) + ".")
 put("comebacksPlayoffs", sorted(rows + add, key=lambda r: (-r["deficit"], 1 if r.get("new") else 0)))
 # ---- p. 133: teams that forced a Game 7 after trailing 3-0 (0.308.0) ----
@@ -1059,7 +1078,7 @@ for k in OUT:
 NOTPROVEN = [
     "Every series and game before 1973-74 rests on the NBA Guide's season reviews alone; the Playoff Guide's own series overview, season by season back to 1946-47, agrees with them.",
     "Two scores of 1994 and 1996 have ESPN as the only other source and differ from the guide by a point (listed with the results); a 1980 date differs from NBA.com's game log by a day. None changes a count here.",
-    "Largest in-game comebacks (p. 131): the ten printed games agree with ESPN's plays and 2026 is added, but no other playoff game from 1998 to 2025 was read, so the list is not proven complete (that takes every playoff game's plays; ESPN has none before 2002).",
+    "Largest in-game comebacks (p. 131): the ten printed games agree with ESPN's plays, and no other game of 2002 to 2025 with whole plays reaches the list. Not proven: 15 games of 2002 to 2011 whose ESPN plays are too short or wrong to rule out (named under the table), and every game of 1998 to 2001 (no plays on ESPN). NBA.com's play-by-play would settle both; that pull is the user's call.",
     "Player rows before 1996-97 rest on the guide; a 2026 season or game is added from ESPN's box scores, checked against NBA.com's play-by-play (one block differs in 1,821 player-games).",
     "Most regular-season games without a playoff game (active): the players moved up rest on the NBA Guide's register and on having no line in NBA.com's play-by-play since 1996-97; a playoff game without a stat leaves no line there.",
     "The players' titles, Finals, brothers, fathers and sons, coaches and MVP tables are the Finals Guide's tables (0.302.0), the same printing; they are not counted again here.",
