@@ -87,7 +87,17 @@ for path in sys.argv[1:]:
         if re.match(r"^(Most|Fewest|Highest|Lowest|Largest|Smallest|Longest|Best|Worst|Oldest|Youngest|Earliest|Latest)\b", line) and not VALUE.match(line):
             cur = {"book": book, "side": side, "section": section, "title": line.rstrip(":"), "scope": scope_of(line), "entries": []}
             out.append(cur); continue
+        # 0.307.0: three lists in the Finals book have a name and no mark ("Scoring 30 or more points in every game of a
+        # championship series", "20 or more rebounds in all championship series games"): every line under one is a player
+        # who did it. Their names don't open with Most or Fewest, so each list was read as more ties of the record above it
+        # (Elgin Baylor's 1962 Finals as a second "2 straight 40-point games").
+        if re.match(r"^(?:Scoring )?\d+ or more [a-z ]+ in (?:every|all) ", line) and not VALUE.match(line):
+            cur = {"book": book, "side": side, "section": section, "title": line.rstrip(":"), "scope": "series", "list": True, "entries": []}
+            out.append(cur); continue
         if cur is None: continue
+        if cur.get("list"):
+            if VALUE.match(line) or not re.search(r"(?:\d{4}|\))$", line): sys.exit(f"{book}, {cur['title']!r}: not a player and a series: {line}")
+            cur["entries"].append({"value": "", "holder": line}); continue
         # a sub-label under a record opens a record of its own ("Regulation Game:" was glued to the entry above it until 0.278.0)
         if re.match(r"^(Championship Game|Regulation Game|Finals|Playoffs)\s*:?$", line):
             cur = {**cur, "title": f"{cur['title']} ({line.rstrip(':')})", "entries": []}; out.append(cur); continue

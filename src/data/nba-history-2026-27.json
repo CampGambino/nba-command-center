@@ -420,6 +420,11 @@
 "team": "Detroit"
 },
 {
+"season": "1974-75",
+"player": "Phil Johnson",
+"team": "Kansas City/Omaha"
+},
+{
 "season": "1975-76",
 "player": "Bill Fitch",
 "team": "Cleveland"
@@ -955,6 +960,11 @@
 "season": "2004-05",
 "player": "Emeka Okafor",
 "team": "Charlotte"
+},
+{
+"season": "2005-06",
+"player": "Chris Paul",
+"team": "New Orleans/OKC"
 },
 {
 "season": "2006-07",
@@ -1783,6 +1793,11 @@
 }
 ],
 "NBA Basketball Executive Of The Year": [
+{
+"season": "1972-73",
+"player": "Joe Axelson",
+"team": "Kansas City/Omaha"
+},
 {
 "season": "1973-74",
 "player": "Eddie Donovan",
@@ -3069,8 +3084,28 @@
 },
 {
 "season": "2019-20",
-"player": "Harrison Barnes (Sacramento)    2022-23 — Brook Lopez",
+"player": "Harrison Barnes",
+"team": "Sacramento"
+},
+{
+"season": "2019-20",
+"player": "Jaylen Brown",
+"team": "Boston"
+},
+{
+"season": "2019-20",
+"player": "George Hill",
 "team": "Milwaukee"
+},
+{
+"season": "2019-20",
+"player": "Chris Paul",
+"team": "Oklahoma City"
+},
+{
+"season": "2019-20",
+"player": "Dwight Powell",
+"team": "Dallas"
 },
 {
 "season": "2020-21",
@@ -3081,6 +3116,11 @@
 "season": "2021-22",
 "player": "Gary Payton II",
 "team": "Golden State"
+},
+{
+"season": "2022-23",
+"player": "Brook Lopez",
+"team": "Milwaukee"
 }
 ],
 "Kareem Abdul-Jabbar Social Justice Champion Award": [
@@ -3447,7 +3487,7 @@
 "season": "1959-60",
 "value": 2707.0,
 "player": "Wilt Chamberlain",
-"team": "Philadelphia *Based on average per game starting in 1969-70"
+"team": "Philadelphia"
 },
 {
 "season": "1960-61",
@@ -3465,7 +3505,7 @@
 "season": "1962-63",
 "value": 3586.0,
 "player": "Wilt Chamberlain",
-"team": "San Francisco Season FG% Player, Team"
+"team": "San Francisco"
 },
 {
 "season": "1963-64",
@@ -4369,13 +4409,13 @@
 "season": "1952-53",
 "value": 0.85,
 "player": "Bill Sharman",
-"team": "Boston 3-POINT FIELD GOAL PERCENTAGE"
+"team": "Boston"
 },
 {
 "season": "1953-54",
 "value": 0.844,
 "player": "Bill Sharman",
-"team": "Boston Season 3P% Player, Team"
+"team": "Boston"
 },
 {
 "season": "1954-55",
@@ -5117,13 +5157,13 @@
 "season": "1954-55",
 "value": 2953.0,
 "player": "Paul Arizin",
-"team": "Philadelphia REBOUNDING"
+"team": "Philadelphia"
 },
 {
 "season": "1955-56",
 "value": 2840.0,
 "player": "Jack George",
-"team": "Philadelphia Season REB Player, Team"
+"team": "Philadelphia"
 },
 {
 "season": "1956-57",
@@ -5141,7 +5181,7 @@
 "season": "1958-59",
 "value": 2979.0,
 "player": "Bill Russell",
-"team": "Boston Mel Hutchins, Milwaukee"
+"team": "Boston"
 },
 {
 "season": "1959-60",
@@ -6051,13 +6091,13 @@
 "season": "1953-54",
 "value": 518.0,
 "player": "Bob Cousy",
-"team": "Boston STEALS"
+"team": "Boston"
 },
 {
 "season": "1954-55",
 "value": 557.0,
 "player": "Bob Cousy",
-"team": "Boston Season SPG Player, Team"
+"team": "Boston"
 },
 {
 "season": "1955-56",
@@ -6719,7 +6759,7 @@
 "season": "2011-12",
 "value": 2.53,
 "player": "Chris Paul",
-"team": "LA Clippers Season PF Player, Team"
+"team": "LA Clippers"
 },
 {
 "season": "2012-13",
@@ -6883,7 +6923,7 @@
 "season": "1985-86",
 "value": 4.96,
 "player": "Manute Bol",
-"team": "Washington Phil Jackson, New York"
+"team": "Washington"
 },
 {
 "season": "1986-87",
@@ -7015,7 +7055,7 @@
 "season": "2007-08",
 "value": 3.61,
 "player": "Marcus Camby",
-"team": "Denver Otis Thorpe, Detroit"
+"team": "Denver"
 },
 {
 "season": "2008-09",
@@ -7563,7 +7603,7 @@
 "season": "2018-19",
 "value": 292.0,
 "player": "Karl-Anthony Towns",
-"team": "Minnesota Lamar Odom, LA Clippers"
+"team": "Minnesota"
 },
 {
 "season": "2019-20",
@@ -7575,13 +7615,13 @@
 "season": "2020-21",
 "value": 237.0,
 "player": "Dillon Brooks",
-"team": "Memphis Michael Doleac, Orlando"
+"team": "Memphis"
 },
 {
 "season": "2021-22",
 "value": 286.0,
 "player": "Jae’Sean Tate",
-"team": "Houston Kenyon Martin, New Jersey"
+"team": "Houston"
 },
 {
 "season": "2022-23",

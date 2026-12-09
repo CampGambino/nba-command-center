@@ -563,8 +563,9 @@ function renderBook() {
   const book = $("book").value, scope = $("scope").value, side = $("side").value, q = $("rq").value.trim().toLowerCase();
   const rows = RB.filter((r) => r.book === book && (!scope || r.scope === scope) && r.side === side && (!q || `${r.title} ${r.entries.map((e) => e.holder).join(" ")}`.toLowerCase().includes(q)));
   $("book-t").innerHTML = `<tr><th>Record</th><th class="num">Mark</th><th>Held by</th><th>Next on the list</th></tr>` + (rows.length ? rows.map((r) => {
-    const top = r.entries[0].value, held = r.entries.filter((e) => e.value === top), next = r.entries.filter((e) => e.value !== top).slice(0, 3);
-    return `<tr><td>${esc(r.title)}</td><td class="num"><b>${esc(top)}</b></td><td>${held.slice(0, 4).map((e) => esc(e.holder)).join("<br>")}${held.length > 4 ? `<br><span class=small>+ ${held.length - 4} more</span>` : ""}</td><td class="small">${next.map((e) => `${esc(e.value)} ${esc(e.holder.split(",")[0])}`).join("<br>")}</td></tr>`;
+    // 0.307.0: a list with no mark (r.list: "Scoring 30 or more points in every game of a championship series") shows everyone on it
+    const top = r.entries[0].value, held = r.entries.filter((e) => e.value === top), next = r.entries.filter((e) => e.value !== top).slice(0, 3), show = r.list ? held.length : 4;
+    return `<tr><td>${esc(r.title)}</td><td class="num">${r.list ? `<span class="small">${held.length} times</span>` : `<b>${esc(top)}</b>`}</td><td>${held.slice(0, show).map((e) => esc(e.holder)).join("<br>")}${held.length > show ? `<br><span class=small>+ ${held.length - show} more</span>` : ""}</td><td class="small">${next.map((e) => `${esc(e.value)} ${esc(e.holder.split(",")[0])}`).join("<br>")}</td></tr>`;
   }).join("") : `<tr><td colspan=4 class="empty">${scope === "series" && !RB.some((r) => r.book === book && r.scope === "series") ? "Records for a series are kept for the Playoffs and the Finals: choose one of those two books." : "Nothing matches."}</td></tr>`);
   const sg = SG?.[book];
   $("lists").innerHTML = sg ? `${book} single-game lists (every game at or above the floor; a game that reaches the floor makes the list): ${Object.entries(sg).map(([k, v]) => `${LABEL[k] || k} ${v.floor}+ (${v.games.length} games, best ${Math.max(...v.games.map((g) => g.value))})`).join(" · ")}` : "";

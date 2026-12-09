@@ -28,7 +28,7 @@ def read(lines):
     def add(name, season):
         name = name.strip()
         if len(name.split()) < 2 or re.search(r"\d", name) or name.isupper(): return   # a page's running head is in capitals
-        if team in ABA and season < "1976-77": return
+        if team in ABA and "1967-68" <= season < "1976-77": return      # the ABA's nine seasons; the first Denver Nuggets (1949-50) were an NBA club
         seasons[name].add((season, team)); teams[team] += 1
     for i, l in enumerate(lines):
         if team and (re.match(r"^\s*Totals\b", l) or (team not in NOW and re.match(r"^\s*– \d+ –\s*$", l))):

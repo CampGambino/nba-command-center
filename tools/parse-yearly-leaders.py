@@ -11,15 +11,23 @@ TITLES = {"SCORING": "pts", "FIELD GOAL PERCENTAGE": "fgPct", "FREE THROW PERCEN
 t = open(sys.argv[1], encoding="utf-8").read()
 out, cat = {}, None
 for p in t.split("<page ")[1:]:
-    words = [(float(a), float(b), html.unescape(w)) for a, b, w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)"[^>]*>([^<]*)</word>', p)]
+    full = [(float(a), float(b), html.unescape(w), float(c)) for a, b, c, w in re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)"[^>]*>([^<]*)</word>', p)]
+    words = [(x, y, w) for x, y, w, _ in full]
+    right = {(x, y): x1 for x, y, _, x1 in full}
     toks = [(x, y, w) for x, y, w in words if re.match(r"^\d{4}-\d{2}[—–-]", w)]
     cols = sorted({round(x / 15) * 15 for x, _, _ in toks})
     colof = lambda x: max([c for c in cols if c <= x + 12] or [cols[0]])
     events = []
     for x, y, w in toks:
-        same = sorted([(wx, ww) for wx, wy, ww in words if abs(wy - y) < 2.5 and wx > x + 5])
+        same = sorted([(wx, ww, right[(wx, wy)]) for wx, wy, ww in words if abs(wy - y) < 2.5 and wx > x + 5])
         nxt = min([tx for tx, ty, _ in toks if abs(ty - y) < 2.5 and tx > x + 5] or [9999])
-        name = " ".join(ww for wx, ww in same if wx < nxt)
+        # 0.307.0: a footnote set beside a row ("*Based on average per game starting in 1969-70") or the next column's heading
+        # on the same line ("Boston" then, 30 points on, "3-POINT FIELD GOAL PERCENTAGE") is not part of the team's name
+        keep, edge = [], None
+        for wx, ww, wx1 in same:
+            if wx >= nxt or ww.startswith("*") or (edge is not None and wx - edge > 15): break
+            keep.append(ww); edge = wx1
+        name = " ".join(keep)
         m = re.match(r"^(\d{4}-\d{2})[—–-]([\d,]*\.?\d+)\*?$", w)
         if m: events.append((colof(x), y, "e", (m.group(1), m.group(2), name)))
     # titles: join uppercase words on the same line into phrases

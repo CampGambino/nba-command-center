@@ -1,0 +1,36 @@
+{
+ "pdfs": {
+  "nbaguide": "2026-27-NBA-Guide-new.pdf (1,010 pages)",
+  "playoff": "2026-NBA-Playoff-Guide-4-20-26.pdf (185 pages)",
+  "finals": "2026-NBA-Finals-Guide-6-2-26.pdf (82 pages)",
+  "game7": "2026-Game-7-Guide.pdf (39 pages)",
+  "playin": "2026-Play-In-Tournament-Information-Guide.pdf (23 pages)",
+  "cup": "Emirates-NBA-Cup-2026-Media-Guide.pdf (53 pages)"
+ },
+ "groups": [
+  {"id": "ref-cup2025", "pdf": "nbaguide", "pages": "27-28", "files": ["nba-guide-reference-2026-27.json#cup2025"], "notRead": "the percentage tables (FG%, 3P%, FT%)"},
+  {"id": "ref-poactive", "pdf": "nbaguide", "pages": "44-45", "files": ["nba-guide-reference-2026-27.json#playoffActive"], "notRead": "the averages and percentages at the top of p. 44; the disqualifications list's \"10 tied\" line"},
+  {"id": "allstar-active", "pdf": "nbaguide", "pages": "34-35", "files": ["nba-postseason-careers-2026-27.json#careers.allStarActive"], "notRead": "the averages and percentages at the top of p. 34"},
+  {"id": "awards", "pdf": "nbaguide", "pages": "100-103", "files": ["nba-history-2026-27.json#awards"]},
+  {"id": "leaders", "pdf": "nbaguide", "pages": "122-127", "files": ["nba-history-2026-27.json#leaders"], "notRead": "the disqualifications leaders (left out on purpose)"},
+  {"id": "sgb-rs", "pdf": "nbaguide", "pages": "128-135", "files": ["nba-single-game-bests-2026-27.json#Regular season"]},
+  {"id": "sgb-cup", "pdf": "nbaguide", "pages": "149-150", "files": ["nba-single-game-bests-2026-27.json#NBA Cup"]},
+  {"id": "scorers", "pdf": "nbaguide", "pages": "136", "files": ["nba-career-scorers-2026-27.json"], "notRead": "columns not kept: attempts, percentages, offensive and defensive rebounds, fouls, average"},
+  {"id": "streaks", "pdf": "nbaguide", "pages": "144-145", "files": ["nba-franchise-streaks-2026-27.json"]},
+  {"id": "coaches", "pdf": "nbaguide", "pages": "146", "files": ["nba-coaches-2026-27.json"], "notRead": "the percentage column and the \"by winning percentage\" list"},
+  {"id": "post-allstar", "pdf": "nbaguide", "pages": "158-161", "files": ["nba-postseason-careers-2026-27.json#careers.allStar", "nba-postseason-careers-2026-27.json#allStarSelections"], "notRead": "the averages and percentages at the top of p. 158"},
+  {"id": "post-playin", "pdf": "nbaguide", "pages": "164-167", "files": ["nba-postseason-careers-2026-27.json#careers.playIn", "nba-single-game-bests-2026-27.json#Play-In"], "notRead": "the averages and percentages at the top of p. 166"},
+  {"id": "post-playoffs", "pdf": "nbaguide", "pages": "171-178", "files": ["nba-postseason-careers-2026-27.json#careers.playoffs", "nba-playoffs-nbaguide-2026-27.json", "nba-single-game-bests-2026-27.json#Playoffs"]},
+  {"id": "post-finals", "pdf": "nbaguide", "pages": "179-188", "files": ["nba-postseason-careers-2026-27.json#careers.finals", "nba-finals-nbaguide-2026-27.json", "nba-single-game-bests-2026-27.json#Finals"], "notRead": "p. 184, Finals career scoring (the same table is read from the Finals Guide)"},
+  {"id": "recordbook", "pdf": "nbaguide", "pages": "198-268", "files": ["nba-record-book-2026-27.json"], "notRead": "the notes on when a stat was first kept (\"Rebounds have been compiled since 1950-51\")"},
+  {"id": "pg-history", "pdf": "playoff", "pages": "37-49", "files": ["nba-playoffs-guide-2026.json"]},
+  {"id": "pg-series-type", "pdf": "playoff", "pages": "66-77,89-96", "files": ["nba-series-type-guides-2026.json"]},
+  {"id": "pg-facts", "pdf": "playoff", "pages": "107-168", "files": ["nba-playoffs-facts-guide-2026.json"], "notRead": "the percentage columns of pp. 127-128; the prose of the Finals recaps, pp. 159-168 (result line and MVP only)"},
+  {"id": "fg-history", "pdf": "finals", "pages": "17-30", "files": ["nba-finals-guide-2026.json"]},
+  {"id": "fg-series-type", "pdf": "finals", "pages": "32-39", "files": ["nba-series-type-guides-2026.json"]},
+  {"id": "fg-facts", "pdf": "finals", "pages": "51-72", "files": ["nba-finals-facts-guide-2026.json"]},
+  {"id": "game7", "pdf": "game7", "pages": "1-39", "files": ["nba-game7-guide-2026.json"], "notRead": "the quick facts in prose, pp. 3-4; the percentage columns of p. 5"},
+  {"id": "playin", "pdf": "playin", "pages": "1-23", "files": ["nba-playin-guide-2026.json"]},
+  {"id": "cup", "pdf": "cup", "pages": "4,8,31-32,39-42", "files": ["nba-cup-2026-27.json"], "notRead": "pp. 39-40 averages and percentages; six of the eighteen counting lists (attempts, turnovers, fouls, disqualifications); the neutral-site records of p. 32; \"Three tied\" lines"}
+ ]
+}

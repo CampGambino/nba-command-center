@@ -56,7 +56,7 @@ def search(text, book):
     B = B if isinstance(B, list) else B["records"]
     res = {"records": 0, "entries": 0, "found": 0, "foundButMark": 0, "dated2026": [], "notFound": [], "titlesNotOnPages": []}
     for r in B:
-        if r["book"] != book or r.get("scope") == "series": continue
+        if r["book"] != book or (r.get("scope") == "series" and not r.get("list")): continue      # 0.307.0: the three lists with no mark are on these pages
         if norm(r["title"]) not in blob:
             res["titlesNotOnPages"].append(r["title"]); continue
         res["records"] += 1

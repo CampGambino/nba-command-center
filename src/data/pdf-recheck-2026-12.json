@@ -1,0 +1,437 @@
+{
+ "source": "A second look at the six league PDFs against what was read from them, made without the readers (0.307.0, 12/9/26): tools/recheck/reconcile.py over tools/recheck/manifest.json, tools/recheck/player-lines.py, tools/recheck/record-book-titles.py, tools/recheck/lint-values.py",
+ "method": [
+  "numbers: every printed number of three or more digits, or with a decimal point, must be in the data read from those pages",
+  "runs: every printed run of numbers, with the words before or after it, must be a row of the data (a row holding one of the words and at least half of the numbers)",
+  "player lines: every name followed by eight or more numbers on the NBA Guide's year-by-year pages must be a stored row of that season with every whole number on the line",
+  "record book titles: every fragment set in bold at 7 points on pp. 198-268 must be a record's title",
+  "glued values: no text value in any data file may hold a column gap, or a season and a dash, or a number inside a name"
+ ],
+ "groups": [
+  {
+   "id": "ref-cup2025",
+   "pdf": "nbaguide",
+   "pages": "27-28",
+   "files": [
+    "nba-guide-reference-2026-27.json#cup2025"
+   ],
+   "numbers": 202,
+   "numbersHeld": 152,
+   "runs": 173,
+   "runsHeld": 112,
+   "notRead": "the percentage tables (FG%, 3P%, FT%)"
+  },
+  {
+   "id": "ref-poactive",
+   "pdf": "nbaguide",
+   "pages": "44-45",
+   "files": [
+    "nba-guide-reference-2026-27.json#playoffActive"
+   ],
+   "numbers": 395,
+   "numbersHeld": 234,
+   "runs": 275,
+   "runsHeld": 183,
+   "notRead": "the averages and percentages at the top of p. 44; the disqualifications list's \"10 tied\" line"
+  },
+  {
+   "id": "allstar-active",
+   "pdf": "nbaguide",
+   "pages": "34-35",
+   "files": [
+    "nba-postseason-careers-2026-27.json#careers.allStarActive"
+   ],
+   "numbers": 136,
+   "numbersHeld": 58,
+   "runs": 228,
+   "runsHeld": 163,
+   "notRead": "the averages and percentages at the top of p. 34"
+  },
+  {
+   "id": "awards",
+   "pdf": "nbaguide",
+   "pages": "100-103",
+   "files": [
+    "nba-history-2026-27.json#awards"
+   ],
+   "numbers": 662,
+   "numbersHeld": 662,
+   "runs": 662,
+   "runsHeld": 661,
+   "notRead": ""
+  },
+  {
+   "id": "leaders",
+   "pdf": "nbaguide",
+   "pages": "122-127",
+   "files": [
+    "nba-history-2026-27.json#leaders"
+   ],
+   "numbers": 1488,
+   "numbersHeld": 1488,
+   "runs": 783,
+   "runsHeld": 751,
+   "notRead": "the disqualifications leaders (left out on purpose)"
+  },
+  {
+   "id": "sgb-rs",
+   "pdf": "nbaguide",
+   "pages": "128-135",
+   "files": [
+    "nba-single-game-bests-2026-27.json#Regular season"
+   ],
+   "numbers": 524,
+   "numbersHeld": 524,
+   "runs": 523,
+   "runsHeld": 523,
+   "notRead": ""
+  },
+  {
+   "id": "sgb-cup",
+   "pdf": "nbaguide",
+   "pages": "149-150",
+   "files": [
+    "nba-single-game-bests-2026-27.json#NBA Cup"
+   ],
+   "numbers": 114,
+   "numbersHeld": 114,
+   "runs": 114,
+   "runsHeld": 114,
+   "notRead": ""
+  },
+  {
+   "id": "scorers",
+   "pdf": "nbaguide",
+   "pages": "136",
+   "files": [
+    "nba-career-scorers-2026-27.json"
+   ],
+   "numbers": 888,
+   "numbersHeld": 494,
+   "runs": 71,
+   "runsHeld": 68,
+   "notRead": "columns not kept: attempts, percentages, offensive and defensive rebounds, fouls, average"
+  },
+  {
+   "id": "streaks",
+   "pdf": "nbaguide",
+   "pages": "144-145",
+   "files": [
+    "nba-franchise-streaks-2026-27.json"
+   ],
+   "numbers": 86,
+   "numbersHeld": 86,
+   "runs": 72,
+   "runsHeld": 72,
+   "notRead": ""
+  },
+  {
+   "id": "coaches",
+   "pdf": "nbaguide",
+   "pages": "146",
+   "files": [
+    "nba-coaches-2026-27.json"
+   ],
+   "numbers": 318,
+   "numbersHeld": 216,
+   "runs": 120,
+   "runsHeld": 118,
+   "notRead": "the percentage column and the \"by winning percentage\" list"
+  },
+  {
+   "id": "post-allstar",
+   "pdf": "nbaguide",
+   "pages": "158-161",
+   "files": [
+    "nba-postseason-careers-2026-27.json#careers.allStar",
+    "nba-postseason-careers-2026-27.json#allStarSelections"
+   ],
+   "numbers": 152,
+   "numbersHeld": 76,
+   "runs": 301,
+   "runsHeld": 223,
+   "notRead": "the averages and percentages at the top of p. 158"
+  },
+  {
+   "id": "post-playin",
+   "pdf": "nbaguide",
+   "pages": "164-167",
+   "files": [
+    "nba-postseason-careers-2026-27.json#careers.playIn",
+    "nba-single-game-bests-2026-27.json#Play-In"
+   ],
+   "numbers": 233,
+   "numbersHeld": 163,
+   "runs": 349,
+   "runsHeld": 274,
+   "notRead": "the averages and percentages at the top of p. 166"
+  },
+  {
+   "id": "post-playoffs",
+   "pdf": "nbaguide",
+   "pages": "171-178",
+   "files": [
+    "nba-postseason-careers-2026-27.json#careers.playoffs",
+    "nba-playoffs-nbaguide-2026-27.json",
+    "nba-single-game-bests-2026-27.json#Playoffs"
+   ],
+   "numbers": 1839,
+   "numbersHeld": 1839,
+   "runs": 756,
+   "runsHeld": 746,
+   "notRead": ""
+  },
+  {
+   "id": "post-finals",
+   "pdf": "nbaguide",
+   "pages": "179-188",
+   "files": [
+    "nba-postseason-careers-2026-27.json#careers.finals",
+    "nba-finals-nbaguide-2026-27.json",
+    "nba-single-game-bests-2026-27.json#Finals"
+   ],
+   "numbers": 1097,
+   "numbersHeld": 865,
+   "runs": 892,
+   "runsHeld": 847,
+   "notRead": "p. 184, Finals career scoring (the same table is read from the Finals Guide)"
+  },
+  {
+   "id": "recordbook",
+   "pdf": "nbaguide",
+   "pages": "198-268",
+   "files": [
+    "nba-record-book-2026-27.json"
+   ],
+   "numbers": 8980,
+   "numbersHeld": 8980,
+   "runs": 10700,
+   "runsHeld": 10685,
+   "notRead": "the notes on when a stat was first kept (\"Rebounds have been compiled since 1950-51\")"
+  },
+  {
+   "id": "pg-history",
+   "pdf": "playoff",
+   "pages": "37-49",
+   "files": [
+    "nba-playoffs-guide-2026.json"
+   ],
+   "numbers": 1547,
+   "numbersHeld": 1547,
+   "runs": 853,
+   "runsHeld": 843,
+   "notRead": ""
+  },
+  {
+   "id": "pg-series-type",
+   "pdf": "playoff",
+   "pages": "66-77,89-96",
+   "files": [
+    "nba-series-type-guides-2026.json"
+   ],
+   "numbers": 2076,
+   "numbersHeld": 2075,
+   "runs": 2284,
+   "runsHeld": 2239,
+   "notRead": ""
+  },
+  {
+   "id": "pg-facts",
+   "pdf": "playoff",
+   "pages": "107-168",
+   "files": [
+    "nba-playoffs-facts-guide-2026.json"
+   ],
+   "numbers": 3912,
+   "numbersHeld": 3590,
+   "runs": 3045,
+   "runsHeld": 2796,
+   "notRead": "the percentage columns of pp. 127-128; the prose of the Finals recaps, pp. 159-168 (result line and MVP only)"
+  },
+  {
+   "id": "fg-history",
+   "pdf": "finals",
+   "pages": "17-30",
+   "files": [
+    "nba-finals-guide-2026.json"
+   ],
+   "numbers": 1126,
+   "numbersHeld": 1126,
+   "runs": 1001,
+   "runsHeld": 987,
+   "notRead": ""
+  },
+  {
+   "id": "fg-series-type",
+   "pdf": "finals",
+   "pages": "32-39",
+   "files": [
+    "nba-series-type-guides-2026.json"
+   ],
+   "numbers": 858,
+   "numbersHeld": 858,
+   "runs": 912,
+   "runsHeld": 892,
+   "notRead": ""
+  },
+  {
+   "id": "fg-facts",
+   "pdf": "finals",
+   "pages": "51-72",
+   "files": [
+    "nba-finals-facts-guide-2026.json"
+   ],
+   "numbers": 1080,
+   "numbersHeld": 1080,
+   "runs": 946,
+   "runsHeld": 922,
+   "notRead": ""
+  },
+  {
+   "id": "game7",
+   "pdf": "game7",
+   "pages": "1-39",
+   "files": [
+    "nba-game7-guide-2026.json"
+   ],
+   "numbers": 1541,
+   "numbersHeld": 1481,
+   "runs": 2357,
+   "runsHeld": 2260,
+   "notRead": "the quick facts in prose, pp. 3-4; the percentage columns of p. 5"
+  },
+  {
+   "id": "playin",
+   "pdf": "playin",
+   "pages": "1-23",
+   "files": [
+    "nba-playin-guide-2026.json"
+   ],
+   "numbers": 1042,
+   "numbersHeld": 1042,
+   "runs": 1376,
+   "runsHeld": 1364,
+   "notRead": ""
+  },
+  {
+   "id": "cup",
+   "pdf": "cup",
+   "pages": "4,8,31-32,39-42",
+   "files": [
+    "nba-cup-2026-27.json"
+   ],
+   "numbers": 314,
+   "numbersHeld": 109,
+   "runs": 444,
+   "runsHeld": 304,
+   "notRead": "pp. 39-40 averages and percentages; six of the eighteen counting lists (attempts, turnovers, fouls, disqualifications); the neutral-site records of p. 32; \"Three tied\" lines"
+  }
+ ],
+ "playerLines": {
+  "pages": "10-19, 270-1010",
+  "printed": 31649,
+  "withARow": {
+   "before": 31438,
+   "after": 31476
+  },
+  "rows": {
+   "before": 34163,
+   "after": 34201
+  },
+  "leftOver": "167 team-statistics lines (a city, not a player), Pete Maravich's 1977-78 line (a stray 8 in the print, known), five team lines named Washington",
+  "secondReader": "the 1979-80-on reader (season-lines.json): 25,554 of 25,554 printed lines have a row"
+ },
+ "recordBookTitles": {
+  "boldFragments": 1895,
+  "insideAHolder": {
+   "before": 3,
+   "after": 0
+  },
+  "nowhere": "three lines of a photograph's caption (p. 263)"
+ },
+ "teamHistory": {
+  "pages": "54-98",
+  "seasonRows": 1696,
+  "note": "each season's won-lost record is the standings' (the ABA seasons and the clubs that folded aside); every coach is in the coach file once the 1949-50 Denver club is let in"
+ },
+ "found": [
+  {
+   "file": "nba-franchise-careers-2026-27.json, nba-franchise-seasons-2026-27.json",
+   "what": "38 player rows of the year-by-year pages were never read: a team's table that runs over a page break lost the rows above the next page's first heading (1975-76 Buffalo, 1961-62 St. Louis, 1958-59 Syracuse), and a row whose dots are set \". . . ....\", or with a stray dot or an empty cell, was passed over (1948-49 Washington Capitols, two seasons of Elvin Hayes, Kuester, Boyd, Guerin, Marshall, Wilson Washington)",
+   "effect": "Elvin Hayes's Washington totals were two seasons short (1976-77 and 1978-79): 11,820 points where he has 15,551, which put Bradley Beal (15,391) ahead of him as the franchise's leading scorer. Also 9,305 rebounds, not 7,282; 731 games, not 567; first in blocks, field goals and free throws. Philadelphia: Al Bianchi 687 games (was 615), Paul Seymour 2,335 assists (was 2,299). Atlanta and Brooklyn: totals below the top ten."
+  },
+  {
+   "file": "nba-history-2026-27.json (awards)",
+   "what": "eight winners missing or wrong: a team printed as two cities was not read (Coach of the Year 1974-75 Phil Johnson, Executive of the Year 1972-73 Joe Axelson, Rookie of the Year 2005-06 Chris Paul); the 2019-20 Community Assist Award's five winners, printed \"Name (Team)\", were read as one winner whose name ran from Harrison Barnes across the column gap into Brook Lopez of 2022-23",
+   "effect": "665 winners become 673; Chris Paul's Rookie of the Year is on his line"
+  },
+  {
+   "file": "nba-history-2026-27.json (leaders)",
+   "what": "15 team names of the yearly leaders carried what stood beside them on the line: a footnote (1959-60 scoring), the next table's heading (\"Boston\" with \"3-POINT FIELD GOAL PERCENTAGE\" after it) or the next column's player (\"Boston Mel Hutchins, Milwaukee\")",
+   "effect": "each names its team alone; a title counts for the right franchise (Wilt Chamberlain's 1959-60 and 1962-63 scoring titles, Bill Russell's 1958-59 minutes, Chris Paul's 2011-12 steals and eleven more)"
+  },
+  {
+   "file": "nba-record-book-2026-27.json",
+   "what": "three Finals lists that have a name and no mark were read as ties of the record above each (pp. 261-262)",
+   "effect": "\"Most consecutive games, 40 or more points\" loses 15 entries that were never its own and \"30 or more rebounds\" loses 5; the three lists are records of their own (7, 10 and 6 players): 1,896 records"
+  },
+  {
+   "file": "nba-coach-seasons-2026-27.json",
+   "what": "the first Denver Nuggets (1949-50, an NBA club) were left out with the ABA Nuggets' seasons",
+   "effect": "Jimmy Darden, one season: 362 coaches"
+  }
+ ],
+ "seenNotChanged": [
+  "the Cup Guide's leaders drop a list's last line when it is \"Three tied\" (three-pointers, offensive rebounds, assists), as the reader was written to do; so does the active playoff disqualifications list (\"10 tied\")",
+  "team guides: one opponent in Sacramento's game list reads \"Denver\", a column gap and a stray \"Will\" (src/data/guide-games-2026-27.json.gz, teams.SAC, row 5601): for the team guides' pass",
+  "the NBA Guide's own print: John Kuester 1978-79, Richie Guerin 1968-69 and Tom Marshall 1957-58 have an empty disqualifications cell; the rows are kept without it"
+ ],
+ "neverRead": {
+  "nbaguide": [
+   "5-9: 2025-26 standings, team statistics, home/road/neutral records, individual leaders",
+   "20-24: 2025-26 single-game highs by player and single-game bests",
+   "25-26: active career leaders, regular season",
+   "29: 2025 Cup results; 30-33: the four 2026 All-Star box scores; 36: 2026 Play-In results",
+   "38-43: 2026 playoff statistics, team by team, and single-game highs by player (p. 37, the results, is read)",
+   "46-51: 2026 Finals box scores and statistics; 52: the 2026 draft",
+   "54-98, team by team: read for the coaches; the finishes, playoff records and retired numbers are not kept",
+   "104-121: All-NBA, All-Rookie and All-Defensive teams and selections by player (the single-winner awards of pp. 100-103 are read)",
+   "137-141: career leaders by category and combined NBA/ABA lists (looked at in v0.40: nothing the career lists lack)",
+   "142-143: all-time team records; 147-148: combined NBA/ABA coaching, attendance",
+   "151-153: the NBA Guide's Cup career leaders and team records (the Cup Guide's are read instead)",
+   "154-157: All-Star results and career points; 162-163: All-Star event results",
+   "168-170: Play-In team records, results and standings (the Play-In Guide's are read instead)",
+   "184: Finals career scoring (the Finals Guide's is read instead)",
+   "189-196: Hall of Fame, the ABA",
+   "270-1010, each season: team statistics, home/road records, individual leaders, Cup and Play-In pages (the standings, the player rows and the playoff results are read)"
+  ],
+  "playoff": [
+   "1-35: trophies, bracket, schedule, tiebreaks, the 16 teams' pages, 2025-26 statistics",
+   "169-185: the 2025 playoffs (results, statistics, Finals box scores)",
+   "78-87 and 98-105, the record pages: searched for the NBA Guide's entries, not read into records"
+  ],
+  "finals": [
+   "1-15: trophy, bracket, 2026 playoff results and leaders, the two finalists, their regular-season games",
+   "40-48: Finals records (the NBA Guide's record book is the later printing)",
+   "50: did you know; 73-82: Finals recaps by year (prose)"
+  ],
+  "game7": [
+   "3-4: quick facts in prose"
+  ],
+  "playin": [],
+  "cup": [
+   "1-3, 5-7, 9-10: format, draw, schedule by network, trophies",
+   "11-30: recaps of the 2023, 2024 and 2025 Cups",
+   "33-38: single-game bests (the NBA Guide's Cup lists are read instead)",
+   "43-53: records (the NBA Guide's record book holds the same entries; spot-checked)"
+  ]
+ },
+ "notRechecked": [
+  "the 2026-27 Tip-Off Guide (its PDF is not in the folder on the PC): src/data/tipoff-guide-2026-27.json, src/data/national-tv-2026-27.json",
+  "the 30 team media guides: a pass of their own"
+ ],
+ "limits": [
+  "a number of one or two digits is only placed when it stands with a name; a right number on the wrong row can pass",
+  "a mistake in the guide's own print needs an outside source; this pass has none"
+ ]
+}

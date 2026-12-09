@@ -294,9 +294,9 @@
 },
 "finals": {
 "pages": "98-105",
-"records": 164,
-"entries": 536,
-"found": 503,
+"records": 165,
+"entries": 537,
+"found": 504,
 "foundButMark": 13,
 "dated2026": [
 {
@@ -374,7 +374,7 @@
 {
 "title": "Most consecutive games, 30 or more rebounds",
 "value": "2",
-"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969 20 or more rebounds in all championship series games Bill Russell, Boston vs. Minneapolis, 1959 (4-game series)"
+"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969"
 },
 {
 "title": "Most consecutive games lost, all championship series",
@@ -412,6 +412,8 @@
 "Most consecutive games, 20 or more points",
 "Most consecutive games, 30 or more points",
 "Most consecutive games, 40 or more points",
+"Scoring 30 or more points in every game of a championship series",
+"Scoring 20 or more points in every game of a 7-game championship series",
 "Highest field goal percentage, game (minimum: 8 FGM)",
 "Most field goals made, game",
 "Most field goals made, one half",

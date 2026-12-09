@@ -10317,13 +10317,14 @@ await bridgeChecks(ok, root);
   // a value as a number; an age ("18 y, 6 d") as days
   const num = (v) => { const a = /^(\d+) y, (\d+) d$/.exec(v); return a ? +a[1] * 366 + +a[2] : parseFloat(v.replace(/,/g, "")); };
   const rising = (t) => /^(Fewest|Lowest|Youngest|Smallest)\b/.test(t);
-  const disorder = RB.filter((r) => { const vs = r.entries.map((e) => num(e.value)); return vs.some(Number.isNaN) || vs.some((v, i) => i && (rising(r.title) ? v < vs[i - 1] : v > vs[i - 1])); });
-  ok(RB.length === 1893 && disorder.length === 0,
-    "record book (0.280.0): in all 1,893 records the values run in order, best first (13 lists were out of order when the page was read from reading-order text: someone else's lines were in them)",
+  // 0.307.0: three Finals lists have a name and no mark (r.list); they are counted apart
+  const disorder = RB.filter((r) => !r.list).filter((r) => { const vs = r.entries.map((e) => num(e.value)); return vs.some(Number.isNaN) || vs.some((v, i) => i && (rising(r.title) ? v < vs[i - 1] : v > vs[i - 1])); });
+  ok(RB.length === 1896 && RB.filter((r) => r.list).length === 3 && disorder.length === 0,
+    "record book (0.280.0, 0.307.0): in all 1,893 records with a mark the values run in order, best first (13 lists were out of order when the page was read from reading-order text: someone else's lines were in them); three more are lists with no mark",
     `${RB.length} records; ${disorder.slice(0, 4).map((r) => `${r.book}: ${r.title} ${r.entries.map((e) => e.value).join(",")}`).join(" | ")}`);
-  ok(count("Regular season") === 446 && count("NBA Cup") === 234 && count("All-Star") === 128 && count("Play-In") === 128 && count("Playoffs") === 531 && count("Finals") === 426
+  ok(count("Regular season") === 446 && count("NBA Cup") === 234 && count("All-Star") === 128 && count("Play-In") === 128 && count("Playoffs") === 531 && count("Finals") === 429
     && RB.filter((r) => r.book === "Play-In").reduce((n, r) => n + r.entries.length, 0) === 599,
-    "record book: six books (regular season 446, NBA Cup 234, All-Star 128, Play-In 128 with the 599 entries counted from the games in 0.277.0, Playoffs 531, Finals 426)");
+    "record book: six books (regular season 446, NBA Cup 234, All-Star 128, Play-In 128 with the 599 entries counted from the games in 0.277.0, Playoffs 531, Finals 429 with the three lists found in 0.307.0)");
   {
     const both = find("Regular season", "Fewest turnovers, both teams, game")[0], one = find("Regular season", "Fewest turnovers, one team, game")[0];
     const lost = find("Playoffs", "Most games lost at home, one year")[0], half = find("Playoffs", "Fewest points, both teams, second half")[0];
@@ -10367,7 +10368,7 @@ await bridgeChecks(ok, root);
     ok(pts?.entries[0].value === "284" && pts.entries[0].holder === "Elgin Baylor, LA Lakers vs. Boston, 1962" && find("Finals", "Most points, 4-game series", "player")[0]?.entries[0].holder === "Shaquille O’Neal, LA Lakers, 2002"
       && dq?.entries.length === 2 && dq.entries[0].holder === "Has happened 25 times. Most recent: Vince Carter, Orlando vs. Charlotte, 2010" && dq.entries[1].holder === "Dwight Howard, Orlando vs. Charlotte, 2010"
       && fg?.entries.some((e) => e.value === ".800" && e.holder === "Isaiah Hartenstein, Oklahoma City vs. LA Lakers, 2026")
-      && RB.filter((r) => r.scope === "series").length === 572 && find("Finals", "Highest scoring average, one championship series")[0]?.scope === "series",
+      && RB.filter((r) => r.scope === "series" && !r.list).length === 572 && find("Finals", "Highest scoring average, one championship series")[0]?.scope === "series",
       "record book, by series type: Baylor's 284 in seven games, O'Neal's 145 in a Finals sweep, a minimum kept in the title, \"Has happened 25 times. Most recent:\" with both names; the 11 one-series averages are under Series with them (572 in all)");
   }
   // ----- the same lists as the two guides printed them before the 2026 postseason
@@ -11445,9 +11446,9 @@ await bridgeChecks(ok, root);
     JSON.stringify({ ov: T.overview.totals, n31: T.comeback31.rows.length, n20: T.comeback20.rows.length }));
   // 5. part 3: the record pages against the NBA Guide's record book, and pp. 51-64 against the Finals Guide
   const C = rd3("nba-playoff-guide-records-check.json");
-  ok(C.playoffs.entries === 776 && C.playoffs.found + C.playoffs.foundButMark === 725 && C.playoffs.dated2026.length === 17 && C.finals.found + C.finals.foundButMark === 516 && C.finals.dated2026.length === 10
+  ok(C.playoffs.entries === 776 && C.playoffs.found + C.playoffs.foundButMark === 725 && C.playoffs.dated2026.length === 17 && C.finals.found + C.finals.foundButMark === 517 && C.finals.dated2026.length === 10
     && C.finalsHistory.same === true && same("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
-    "0.306.0, part 3: of the NBA Guide's 776 playoff record entries on pp. 78-87, 725 are printed in the Playoff Guide and 17 are from 2026; of its Finals entries on pp. 98-105, 516 are printed and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
+    "0.306.0, part 3: of the NBA Guide's 776 playoff record entries on pp. 78-87, 725 are printed in the Playoff Guide and 17 are from 2026; of its Finals entries on pp. 98-105, 517 are printed (516 before 0.307.0 took three lists out of the records they had been read into) and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
     JSON.stringify({ p: [C.playoffs.found, C.playoffs.foundButMark], f: [C.finals.found, C.finals.foundButMark] }));
   // 6. the page, the coverage list and SEASON.md
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
@@ -11455,6 +11456,48 @@ await bridgeChecks(ok, root);
     && ["pofchg", "poftab"].every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`)) && !/are not read yet/.test(rh)
     && ["tools/postseason/parse-playoff-results.py", "tools/postseason/fix-playoff-results.py", "tools/postseason/parse-playoffs-facts.py", "tools/postseason/build-playoffs-facts.py", "tools/postseason/check-playoff-guide-records.py"].every((t) => sm.includes(t)),
     "Records page (0.306.0): the Playoffs tab's Facts and figures reads ref/nba-playoffs-facts.json and the record-page check; both tables are on the coverage list; SEASON.md says how the files are made");
+}
+// ---------- 0.307.0: every league PDF laid against what was read from it, without the readers; what that found, mended ----------
+// The user, 12/9: "a recheck of all the pdfs to what was originally pulled to determine anything that was missed or incorrectly read?" ... "start".
+{
+  const rd4 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const R = rd4("pdf-recheck-2026-12.json"), H = rd4("nba-history-2026-27.json"), RB = rd4("nba-record-book-2026-27.json"), FC = rd4("nba-franchise-careers-2026-27.json").franchises, CS = rd4("nba-coach-seasons-2026-27.json");
+  // 1. the franchise lists: the rows the reader lost are in (Elvin Hayes's 1976-77 and 1978-79 with Washington)
+  const top = (t, stat, name) => FC[t].top[stat].find((r) => r[0] === name);
+  const wpts = FC.WAS.top.pts;
+  ok(wpts[0][0] === "Elvin Hayes" && wpts[0][1] === 15551 && wpts[1][0] === "Bradley Beal" && wpts[1][1] === 15391 && top("WAS", "reb", "Elvin Hayes")[1] === 9305 && top("WAS", "g", "Elvin Hayes")[1] === 731
+    && top("PHI", "g", "Al Bianchi")[1] === 687 && top("PHI", "ast", "Paul Seymour")[1] === 2335 && R.playerLines.rows.after === 34201 && R.playerLines.withARow.after === 31476,
+    "0.307.0: the franchise lists hold the 38 player rows the reader lost at a page break or to an odd run of dots: Elvin Hayes is Washington's leading scorer with 15,551 (his 1976-77 and 1978-79 were missing: 11,820, behind Bradley Beal's 15,391), 9,305 rebounds in 731 games; Al Bianchi 687 games and Paul Seymour 2,335 assists for the 76ers' franchise",
+    JSON.stringify(wpts.slice(0, 2)));
+  // 2. the awards: two-city teams, the five 2019-20 Community Assist winners, no glued name
+  const aw = (k, season) => H.awards[k].filter((e) => e.season === season).map((e) => `${e.player}, ${e.team}`);
+  const all = Object.values(H.awards).flat();
+  ok(all.length === 673 && aw("NBA Rookie Of The Year", "2005-06")[0] === "Chris Paul, New Orleans/OKC" && aw("NBA Coach Of The Year", "1974-75")[0] === "Phil Johnson, Kansas City/Omaha"
+    && aw("NBA Basketball Executive Of The Year", "1972-73")[0] === "Joe Axelson, Kansas City/Omaha" && aw("Bob Lanier Community Assist Award", "2019-20").length === 5
+    && aw("Bob Lanier Community Assist Award", "2022-23")[0] === "Brook Lopez, Milwaukee" && all.every((e) => !/\s{2,}|—|\d|\(/.test(e.player + e.team))
+    && H.leaders.pts.find((e) => e.season === "1959-60").team === "Philadelphia" && H.leaders.min.find((e) => e.season === "1958-59").team === "Boston" && H.leaders.stl.find((e) => e.season === "2011-12").team === "LA Clippers"
+    && Object.values(H.leaders).flat().every((e) => !/\*|\d|%|,|[A-Z]{4,}/.test(e.team)),
+    "0.307.0: the award winners: 673 (665 before): Chris Paul's 2005-06 Rookie of the Year, Phil Johnson's 1974-75 Coach of the Year and Joe Axelson's 1972-73 Executive of the Year (a team printed as two cities was passed over), the five 2019-20 Community Assist winners and Brook Lopez's 2022-23 (read as one name before); no winner's name or team holds a number, a dash or a column gap; the yearly leaders' teams are teams alone (15 carried a footnote, the next table's heading or the next column's player: the 1959-60 scoring title names Philadelphia, the 1958-59 minutes title Boston, the 2011-12 steals title the LA Clippers)",
+    String(all.length));
+  // 3. the record book: the three Finals lists with no mark are records of their own
+  const fin = (t) => RB.find((r) => r.book === "Finals" && r.title === t);
+  const l30 = fin("Scoring 30 or more points in every game of a championship series"), l20 = fin("Scoring 20 or more points in every game of a 7-game championship series"), r20 = fin("20 or more rebounds in all championship series games");
+  ok(l30?.list && l30.entries.length === 7 && l30.entries[0].holder === "Elgin Baylor, LA Lakers vs. Boston, 1962 (7-game series)" && l20?.list && l20.entries.length === 10 && r20?.list && r20.entries.length === 6
+    && fin("Most consecutive games, 40 or more points").entries.length === 10 && fin("Most consecutive games, 30 or more rebounds").entries.length === 4
+    && RB.every((r) => r.entries.every((e) => !/ (Scoring )?\d+ or more [a-z ]+ in (every|all) /.test(e.holder)))
+    && /r\.list \?/.test(fs.readFileSync(path.join(root, "docs", "records.html"), "utf8")) && fs.readFileSync(path.join(root, "src", "data", "nba-record-book-2026-27.json"), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", "nba-record-book.json"), "utf8"),
+    "0.307.0: record book, Finals: \"Scoring 30 or more points in every game of a championship series\" (7 players), \"Scoring 20 or more points in every game of a 7-game championship series\" (10) and \"20 or more rebounds in all championship series games\" (6) are lists of their own; \"Most consecutive games, 40 or more points\" has its 10 entries (25 before) and \"30 or more rebounds\" its 4 (9 before); the Record book tab shows such a list whole");
+  // 4. the coach file and the summary of the pass
+  ok(CS.coaches["Jimmy Darden"]?.[0][0] === "1949-50" && Object.keys(CS.coaches).length === 362,
+    "0.307.0: the coach seasons: Jimmy Darden's 1949-50 with the first Denver Nuggets, an NBA club (left out with the ABA Nuggets before): 362 coaches");
+  const g = Object.fromEntries(R.groups.map((x) => [x.id, x]));
+  const whole = ["awards", "leaders", "sgb-rs", "sgb-cup", "streaks", "post-playoffs", "recordbook", "pg-history", "fg-history", "fg-series-type", "fg-facts", "playin"];
+  ok(R.groups.length === 24 && whole.every((id) => g[id].numbers === g[id].numbersHeld) && g["pg-series-type"].numbers - g["pg-series-type"].numbersHeld === 1 && R.groups.filter((x) => x.numbers !== x.numbersHeld).every((x) => x.notRead || x.id === "pg-series-type")
+    && R.recordBookTitles.insideAHolder.after === 0 && R.found.length === 5 && R.notRechecked.length === 2 && R.neverRead.nbaguide.length >= 12
+    && ["tools/recheck/reconcile.py", "tools/recheck/run.py", "tools/recheck/manifest.json", "tools/recheck/player-lines.py", "tools/recheck/record-book-titles.py", "tools/recheck/lint-values.py"].every((t) => fs.existsSync(path.join(root, t)))
+    && /tools\/recheck\/run\.py/.test(fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8")),
+    "0.307.0: the recheck (src/data/pdf-recheck-2026-12.json): 24 groups of pages across the six league PDFs; in twelve of them every printed number of three or more digits is in the data, and every group that falls short names what on its pages is not read; no record title sits inside a holder; five things found and mended; the Tip-Off Guide and the team guides are named as not rechecked; SEASON.md says how to run it",
+    JSON.stringify(R.groups.filter((x) => x.numbers !== x.numbersHeld).map((x) => x.id)));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

@@ -38694,66 +38694,94 @@
 },
 {
 "value": "2",
-"holder": "Devin Booker, Phoenix, July 14-17, 2021 Scoring 30 or more points in every game of a championship series Elgin Baylor, LA Lakers vs. Boston, 1962 (7-game series)"
+"holder": "Devin Booker, Phoenix, July 14-17, 2021"
+}
+]
 },
 {
-"value": "2",
+"book": "Finals",
+"side": "player",
+"section": "Scoring",
+"title": "Scoring 30 or more points in every game of a championship series",
+"scope": "series",
+"list": true,
+"entries": [
+{
+"value": "",
+"holder": "Elgin Baylor, LA Lakers vs. Boston, 1962 (7-game series)"
+},
+{
+"value": "",
 "holder": "Rick Barry, San Francisco vs. Philadelphia, 1967 (6-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Michael Jordan, Chicago vs. Phoenix, 1993 (6-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Hakeem Olajuwon, Houston vs. Orlando, 1995 (4-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Shaquille O’Neal, LA Lakers vs. Indiana, 2000 (6-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Shaquille O’Neal, LA Lakers vs. New Jersey, 2002 (4-game series)"
 },
 {
-"value": "2",
-"holder": "Kevin Durant, Golden State vs. Cleveland, 2017 (5-game series) Scoring 20 or more points in every game of a 7-game championship series Bob Pettit, St. Louis vs. Boston, 1960"
+"value": "",
+"holder": "Kevin Durant, Golden State vs. Cleveland, 2017 (5-game series)"
+}
+]
 },
 {
-"value": "2",
+"book": "Finals",
+"side": "player",
+"section": "Scoring",
+"title": "Scoring 20 or more points in every game of a 7-game championship series",
+"scope": "series",
+"list": true,
+"entries": [
+{
+"value": "",
+"holder": "Bob Pettit, St. Louis vs. Boston, 1960"
+},
+{
+"value": "",
 "holder": "Elgin Baylor, LA Lakers vs. Boston, 1962"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Jerry West, LA Lakers vs. Boston, 1962"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Jerry West, LA Lakers vs. Boston, 1969"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Jerry West, LA Lakers vs. New York, 1970"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Kareem Abdul-Jabbar, Milwaukee vs. Boston, 1974"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Larry Bird, Boston vs. LA Lakers, 1984"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Hakeem Olajuwon, Houston vs. New York, 1994"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Kobe Bryant, LA Lakers vs. Boston, 2010"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Shai Gilgeous-Alexander, Oklahoma City vs. Indiana, 2025"
 }
 ]
@@ -39294,26 +39322,40 @@
 },
 {
 "value": "2",
-"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969 20 or more rebounds in all championship series games Bill Russell, Boston vs. Minneapolis, 1959 (4-game series)"
+"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969"
+}
+]
 },
 {
-"value": "2",
+"book": "Finals",
+"side": "player",
+"section": "Rebounds",
+"title": "20 or more rebounds in all championship series games",
+"scope": "series",
+"list": true,
+"entries": [
+{
+"value": "",
+"holder": "Bill Russell, Boston vs. Minneapolis, 1959 (4-game series)"
+},
+{
+"value": "",
 "holder": "Bill Russell, Boston vs. St. Louis, 1961 (5-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Bill Russell, Boston vs. LA Lakers, 1962 (7-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Wilt Chamberlain, San Francisco vs. Boston, 1964 (5-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Wilt Chamberlain, Philadelphia vs. San Francisco, 1967 (6-game series)"
 },
 {
-"value": "2",
+"value": "",
 "holder": "Nate Thurmond, San Francisco vs. Philadelphia, 1967 (6-game series)"
 }
 ]
