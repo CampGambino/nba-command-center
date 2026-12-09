@@ -487,8 +487,8 @@
   },
   "KXNBADRAFTPICK": {
    "title": "Pro Basketball Draft Pick",
-   "events": 1,
-   "markets": 15
+   "events": 3,
+   "markets": 75
   },
   "KXNBAROOKIE2NDTEAM": {
    "title": "NBA All-Rookie 2nd Team",
@@ -543,31 +543,31 @@
  },
  "favorites": {
   "KXNBANORTHWEST-26": "Minnesota 56%",
-  "KXNBADPOY-27": "Victor Wembanyama 78%",
+  "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBACOY-27": "Tuomas Iisalo 17%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBAMVP-27": "Victor Wembanyama 66%",
+  "KXNBAMVP-27": "Victor Wembanyama 67%",
   "KXNBAWEST1SEED-26": "San Antonio 53%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 56%",
   "KXNBASOUTHWEST-26": "San Antonio 69%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 55%",
   "KXNBAFINMVP-27": "Victor Wembanyama 20%",
   "KXNBASOUTHEAST-26": "Miami 52%",
-  "KXNBAATLANTIC-26": "Boston 44%",
+  "KXNBAATLANTIC-26": "Boston 45%",
   "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBASIXTH-27": "Jrue Holiday 35%",
   "KXNBACUP-26": "San Antonio 60%",
-  "KXNBAEAST1SEED-26": "Boston 29%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBAROY-27": "Darius Acuff Jr. 37%",
+  "KXNBAEAST1SEED-26": "Boston 29%",
+  "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBAEAST-27": "Boston 21%",
+  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBARECORD-27BEST": "San Antonio 44%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBA-27": "San Antonio 25%",
-  "KXNBACENTRAL-26": "Detroit 79%"
+  "KXNBA-27": "San Antonio 26%"
  }
 }
