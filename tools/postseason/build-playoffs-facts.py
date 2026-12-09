@@ -956,15 +956,33 @@ if others: bad.append("down " + str(cb_floor) + " or more and not printed: " + "
 nxt = sorted((c for c in CB["rows"] if c["date"] < "2026" and c["type"] == "playoffs" and c["down"] < cb_floor), key=lambda c: -c["down"])
 nxt = [c for c in nxt if c["down"] == nxt[0]["down"]]
 _g = lambda x: f"{_long(x['game'][:10])[:-6]}, {x['game'][:4]}, {x['game'][11:]}"
+# 0.311.0: NBA.com's play-by-play (the user, 12/9: "please use nba.com") for the games ESPN could not settle and for 1998-2001
+NB = json.load(open(os.path.join(ROOT, "src", "data", "boxchecks", "playoff-comebacks-nbacom-2026-12-09.json")))
+if NB["notUsable"]: bad.append("NBA.com's plays do not end on the final: " + "; ".join(NB["notUsable"]))
+settled = []
+for x in open_:
+    r = next((r for r in NB["rows"] if r["why"] == "ESPN short" and r["date"] == x["game"][:10] and r["final"] == x["final"]), None)
+    if not r: bad.append(f"{x['game']}: not in NBA.com's plays"); continue
+    if r["down"] >= cb_floor: bad.append(f"{x['game']}: the winner trailed by {r['down']} by NBA.com's plays and is not printed")
+    settled.append((x, r))
+n98 = sum(len(s_["g"]) for s_ in SERIES if 1998 <= s_["year"] <= 2001)
+g98 = NB["groups"]["1998-2001"]
+if (g98["games"], g98["usable"]) != (n98, n98): bad.append(f"1998-2001: NBA.com's plays cover {g98['usable']} of {g98['games']} games, the results have {n98}")
+if g98["most"] >= cb_floor: bad.append(f"1998-2001: a winner trailed by {g98['most']} and is not printed")
+top98 = [r for r in NB["rows"] if r["why"] == "1998-2001" and r["down"] == g98["most"]]
 check("comebacksPlayoffs", [f"{ok} of {len(rows)} printed rows are ESPN's plays (the deficit, both teams, the date and the game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap)"] + bad + [
     f"Every playoff game from 2002 to 2025 was read from ESPN ({games_old:,} games, each year's count the results'): in the {games_old - len(short):,} whose plays end on the final score no other winner trailed by {cb_floor} or more "
     f"(next: {nxt[0]['down']}, " + "; ".join(f"{c['winner'].split()[-1]} over {c['loser'].split()[-1]}, {_long(c['date'])}" for c in nxt) + ")",
     f"The other {len(short)} have plays that are short of baskets or wrong (most are 2002 to 2006). In {len(ruled)} of them the winner cannot have trailed by {cb_floor}: the gap the plays show plus the points the line score says they lack is {max(x['bound'] for x in ruled)} at most",
-    f"Not ruled out, {len(open_)} games (the largest gap their plays show is in brackets): " + "; ".join(f"{_g(x)} [{x['down'] if x['end'] and x['end'] != '0-0' and x['by'] != 'the line score alone' or (x['down'] and x['down'] < cb_floor) else 'no usable plays'}]" for x in open_),
+    f"Not ruled out by ESPN's plays, {len(open_)} games: all settled by NBA.com's play-by-play (read 12/9/26), in which the most a winner trailed by is {max(r['down'] for _, r in settled)} (in brackets): " +
+    "; ".join(f"{_g(x)} [{r['down']}]" for x, r in settled),
+    f"1998 to 2001, which ESPN has no plays for: NBA.com's play-by-play of all {n98} playoff games; the most a winner trailed by is {g98['most']} (" +
+    "; ".join(f"{r['winner']} in {r['game']}, {_long(r['date'])}" for r in top98) + ")",
+    f"So from 1998 to 2025 the ten printed games are the only ones in which the winner trailed by {cb_floor} or more. It rests on ESPN's plays for {games_old - len(short):,} games, ESPN's plays and line scores for {len(ruled)}, and NBA.com's plays for {len(settled) + n98}",
     f"2026: {p26['usable']} of {p26['games']} postseason games have plays that end on the final score; {len(add)} winner{'' if len(add) == 1 else 's'} trailed by {cb_floor} or more" +
     ("".join(f" ({a['team']}, down {a['deficit']} to the {a['opp']} in Game {a['game']} of the {a['round']}, {a['date']}; the guide's list held no Finals game because none had reached {cb_floor})" for a in add)) +
     ("; " + "; ".join(f"{x['game']}: the plays stop {x['end']} for a {x['final']} final, and the winner cannot have trailed by more than {x['bound']}" for x in p26["notUsable"]) if p26["notUsable"] else ""),
-    f"Not proven: the {len(open_)} games above, and 1998 to 2001 (ESPN has no plays before 2002)"])
+    ])
 if add: CHANGED.append("Largest comebacks in a playoff game (p. 131): " + "; ".join(f"the {a['team']} won Game {a['game']} of the {a['round']} after trailing the {a['opp']} by {a['deficit']} ({a['date']})" for a in add) + ".")
 put("comebacksPlayoffs", sorted(rows + add, key=lambda r: (-r["deficit"], 1 if r.get("new") else 0)))
 # ---- p. 133: teams that forced a Game 7 after trailing 3-0 (0.308.0) ----
@@ -1078,7 +1096,6 @@ for k in OUT:
 NOTPROVEN = [
     "Every series and game before 1973-74 rests on the NBA Guide's season reviews alone; the Playoff Guide's own series overview, season by season back to 1946-47, agrees with them.",
     "Two scores of 1994 and 1996 have ESPN as the only other source and differ from the guide by a point (listed with the results); a 1980 date differs from NBA.com's game log by a day. None changes a count here.",
-    "Largest in-game comebacks (p. 131): the ten printed games agree with ESPN's plays, and no other game of 2002 to 2025 with whole plays reaches the list. Not proven: 15 games of 2002 to 2011 whose ESPN plays are too short or wrong to rule out (named under the table), and every game of 1998 to 2001 (no plays on ESPN). NBA.com's play-by-play would settle both; that pull is the user's call.",
     "Player rows before 1996-97 rest on the guide; a 2026 season or game is added from ESPN's box scores, checked against NBA.com's play-by-play (one block differs in 1,821 player-games).",
     "Most regular-season games without a playoff game (active): the players moved up rest on the NBA Guide's register and on having no line in NBA.com's play-by-play since 1996-97; a playoff game without a stat leaves no line there.",
     "The players' titles, Finals, brothers, fathers and sons, coaches and MVP tables are the Finals Guide's tables (0.302.0), the same printing; they are not counted again here.",

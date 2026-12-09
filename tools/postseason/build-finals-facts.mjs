@@ -46,6 +46,8 @@ const say = (s) => { report.push(s); console.log(s); };
 // 0.309.0: the user's Basketball-Reference screenshots of 12/9/26, and the once-printed lists of people laid against the NBA Guide's player rows
 const SHOTS = J(path.join(root, "src", "data", "boxchecks", "record-page-screenshots-2026-12-09.json"));
 const TL = J(path.join(root, "src", "data", "boxchecks", "title-lists-check-2026-12-09.json"));
+// 0.311.0: NBA.com's play-by-play for the playoff games of 1998-2001 and the Finals game of 6/20/2006 (the user, 12/9: "please use nba.com")
+const NB = J(path.join(root, "src", "data", "boxchecks", "playoff-comebacks-nbacom-2026-12-09.json"));
 const bad = (s) => { problems.push(s); console.log("  DIFFERS: " + s); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, "Oct.": 10, November: 11, December: 12 };
@@ -360,6 +362,9 @@ const seriesGames = {};
   const nick = (full) => full.split(" ").at(-1);
   const gameNo = (d) => { const y = +d.slice(0, 4), list = seriesGames[y]; return list ? list.findIndex((x) => x.date === d) + 1 : null; };
   const rows = PT.comebacks.rows, issues = [], unproven = [], outside = [];
+  const nb = (d, deficit) => { const r = NB.rows.find((x) => x.date === d && x.finals); if (!r || r.down !== deficit) { issues.push(`${d}: NBA.com's plays have ${r ? r.down : "no game"}`); return ""; } return `; NBA.com's play-by-play has ${r.down} as the largest gap of the game (${r.at})`; };
+  const f98 = NB.rows.filter((x) => x.why === "1998-2001" && x.finals);
+  if (NB.finalsGames1998to2001 !== 22 || NB.notUsable.length || f98.some((x) => x.down >= Math.min(...rows.map((r) => r.deficit)))) issues.push(`1998-2001 by NBA.com: ${NB.finalsGames1998to2001} Finals games; ${f98.map((x) => `${x.date} down ${x.down}`).join(", ")}`);
   for (const r of rows) {
     const d = iso(r.date), x = deficits[d];
     if (gameNo(d) !== r.game) issues.push(`${r.date}: Game ${gameNo(d)}`);
@@ -368,7 +373,7 @@ const seriesGames = {};
     if (!x.usable) {
       // 0.309.0: Basketball-Reference's play-by-play, from the user's screenshot, where ESPN's plays are short
       const o = SHOTS.games.find((g) => g.date === d && g.down === r.deficit);
-      if (o) outside.push(`${r.date} is Basketball-Reference's play-by-play (the user's screenshot, 12/9/26: ${o.shows.split("play-by-play: ")[1]}); ESPN's plays for that game are short of baskets (they stop ${x.end} for a ${x.final} final) and have their largest gap, ${x.worstRaw}, at the same play`);
+      if (o) outside.push(`${r.date} is Basketball-Reference's play-by-play (the user's screenshot, 12/9/26: ${o.shows.split("play-by-play: ")[1]}); ESPN's plays for that game are short of baskets (they stop ${x.end} for a ${x.final} final) and have their largest gap, ${x.worstRaw}, at the same play${nb(d, r.deficit)}`);
       else unproven.push(`${r.date} (ESPN's plays do not end on the final score)`);
       continue;
     }
@@ -377,8 +382,8 @@ const seriesGames = {};
   const floor = Math.min(...rows.map((r) => r.deficit));
   const missing = Object.entries(deficits).filter(([d, x]) => +d.slice(0, 4) <= PRINTED && x.usable && x.worst >= floor && !rows.some((r) => iso(r.date) === d));
   if (issues.length || missing.length) bad(`comebacks: ${issues.join("; ")}; down ${floor}+ and not listed: ${missing.map(([d, x]) => `${d} ${x.worst}`).join(", ")}`);
-  else say(`comebacks (p. 59): ${rows.length - unproven.length - outside.length} of ${rows.length} rows are ESPN's plays (deficit, teams, game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap); no other Finals game from 2002 to ${PRINTED} with usable plays has a winner who was down ${floor} or more. ${outside.length ? outside.join(". ") + ". " : ""}Not proven: ${unproven.length ? unproven.join("; ") + "; " : ""}ESPN has no plays for 1998-2001`);
-  notProven.push(`Comebacks: ${unproven.length ? unproven.join("; ") + ", and " : ""}1998-2001 (ESPN has no plays before 2002), so a Finals game of those four years with a comeback of ${floor} or more would not be seen.`);
+  else say(`comebacks (p. 59): ${rows.length - unproven.length - outside.length} of ${rows.length} rows are ESPN's plays (deficit, teams, game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap); no other Finals game from 2002 to ${PRINTED} with usable plays has a winner who was down ${floor} or more. ${outside.length ? outside.join(". ") + ". " : ""}The ${NB.finalsGames1998to2001} Finals games of 1998 to 2001, which ESPN has no plays for, are NBA.com's play-by-play (read 12/9/26): no winner trailed by ${floor} or more. So the list is whole from 1998 to ${PRINTED}${unproven.length ? ". Not proven: " + unproven.join("; ") : ""}`);
+  if (unproven.length) notProven.push(`Comebacks: ${unproven.join("; ")}.`);
   const add = fin26.map((g) => ({ g, x: deficits[g.date] })).filter(({ x }) => x && x.usable && x.worst >= floor);
   if (fin26.some((g) => !deficits[g.date]?.usable)) bad(`comebacks: a ${NOW} game without usable plays`);
   const newRows = add.map(({ g, x }) => ({ deficit: x.worst, team: nick(x.winner), opp: nick(x.loser), date: longDate(g.date), game: gameNo(g.date), new: true }));

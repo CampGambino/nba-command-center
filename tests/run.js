@@ -11513,12 +11513,12 @@ await bridgeChecks(ok, root);
   const t = PF.tables.comebacksPlayoffs, printed = PG.tables.comebacksPlayoffs.rows, iso = (s) => new Date(s + " UTC").toISOString().slice(0, 10);
   const held = printed.filter((r) => CB.rows.some((c) => c.date === iso(r.date) && c.down === r.deficit && c.winner.endsWith(r.team) && c.loser.endsWith(r.opp)));
   const add = t.rows.filter((r) => r.new), fin = FF.tables.comebacks.rows.find((r) => r.new && r.deficit >= 25), p26 = CB.pulls.find((p) => p.from >= "2026");
-  ok(held.length === 10 && printed.length === 10 && t.rows.length === 11 && !t.unchecked && /^10 of 10 printed rows/.test(t.check[0]) && t.check.some((c) => /^Not proven/.test(c))
+  ok(held.length === 10 && printed.length === 10 && t.rows.length === 11 && !t.unchecked && /^10 of 10 printed rows/.test(t.check[0]) && t.check.some((c) => /^So from 1998 to 2025 the ten printed games are the only ones/.test(c))
     && add.length === 1 && add[0].deficit === 29 && add[0].team === "Knicks" && add[0].date === "June 10, 2026" && add[0].game === 4 && add[0].round === "NBA Finals" && fin && fin.deficit === 29 && fin.date === add[0].date
     && p26.games === 91 && p26.usable === 90 && p26.notUsable.length === 1 && !CB.rows.some((c) => c.date < "2026" && c.down >= 25 && !printed.some((r) => iso(r.date) === c.date))
-    && PF.notProven.some((x) => /p\. 131/.test(x) && /Not proven: 15 games/.test(x)) && !PF.notProven.some((x) => /not checked, and not brought through 2026/.test(x)) && PF.changed.some((x) => /trailing the Spurs by 29/.test(x))
+    && !PF.notProven.some((x) => /p\. 131/.test(x)) && PF.changed.some((x) => /trailing the Spurs by 29/.test(x))
     && ref5("nba-playoffs-facts.json", "nba-playoffs-facts.json") && fs.existsSync(path.join(root, "tools", "postseason", "comeback-check.mjs")),
-    "0.308.0: the Playoff Guide's largest comebacks in a playoff game (p. 131): all 10 printed rows are ESPN's plays (deficit, teams, date); 2026 adds New York's 29 in Game 4 of the Finals (the Finals tab's row); 90 of 91 games of 2026 have usable plays; the list is still not proven complete for 1998-2025 and says so",
+    "0.308.0: the Playoff Guide's largest comebacks in a playoff game (p. 131): all 10 printed rows are ESPN's plays (deficit, teams, date); 2026 adds New York's 29 in Game 4 of the Finals (the Finals tab's row); 90 of 91 games of 2026 have usable plays; since 0.311.0 the list is shown whole for 1998-2025",
     JSON.stringify({ held: held.length, rows: t.rows.length, add, p26: [p26.games, p26.usable] }));
   // 2. p. 133: the four series forced to a Game 7 from 0-3 are the results', and no other
   ok(/4 of 4 printed/.test(PF.tables.force7.check[0]) && /no other/.test(PF.tables.force7.check[0]) && PF.tables.force7.check.includes("2026: none"),
@@ -11593,11 +11593,30 @@ await bridgeChecks(ok, root);
   const big = CB.rows.filter((c) => c.date < "2026" && c.type === "playoffs" && c.down >= 25).map((c) => c.date).sort(), t = PF.tables.comebacksPlayoffs;
   ok(years.length === 24 && years[0] === 2002 && years[23] === 2025 && old.every((p) => p.playoffGames === want[+p.from.slice(0, 4)]) && old.reduce((a, p) => a + p.playoffGames, 0) === 2000
     && short.length === 85 && open.length === 15 && Math.max(...ruled.map((x) => x.bound)) === 23 && JSON.stringify(big) === JSON.stringify(printed) && big.length === 10
-    && t.check.some((c) => /2,000 games/.test(c) && /1,915 whose plays end on the final score no other winner trailed by 25/.test(c)) && t.check.some((c) => /^Not ruled out, 15 games/.test(c)) && t.rows.length === 11
+    && t.check.some((c) => /2,000 games/.test(c) && /1,915 whose plays end on the final score no other winner trailed by 25/.test(c)) && t.check.some((c) => /^Not ruled out by ESPN's plays, 15 games/.test(c)) && t.rows.length === 11
     && /function atMost/.test(fs.readFileSync(path.join(root, "tools", "postseason", "comeback-check.mjs"), "utf8"))
     && fs.readFileSync(path.join(root, "src", "data", "nba-playoffs-facts.json"), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", "nba-playoffs-facts.json"), "utf8"),
     "0.310.0: the largest comebacks in a playoff game (p. 131): ESPN's plays of all 2,000 playoff games of 2002-2025 (each year's count the results'); in the 1,915 with whole plays the ten printed games are the only winners down 25 or more; of the 85 with short or wrong plays, 70 cannot reach 25 by the plays and the line score (23 at most) and 15 are named as not ruled out",
     JSON.stringify({ years: years.length, games: old.reduce((a, p) => a + p.playoffGames, 0), short: short.length, open: open.length, big }));
+}
+// ---------- 0.311.0: NBA.com's play-by-play closes both comeback lists (Playoff Guide p. 131, Finals Guide p. 59) ----------
+// The user, 12/9, 3:53 PM: "please use nba.com".
+{
+  const rd8 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const NB = rd8("boxchecks/playoff-comebacks-nbacom-2026-12-09.json"), CB = rd8("boxchecks/playoff-comebacks-2026-12-09.json"), PF = rd8("nba-playoffs-facts.json"), FF = rd8("nba-finals-facts.json"), RES = rd8("nba-playoff-results-2026-27.json");
+  const n98 = Object.entries(RES.seasons).filter(([s]) => +s.slice(0, 4) + 1 >= 1998 && +s.slice(0, 4) + 1 <= 2001).reduce((a, [, L]) => a + L.reduce((b, x) => b + x.g.length, 0), 0);
+  const open = CB.pulls.filter((p) => p.from < "2026").flatMap((p) => p.notUsable.filter((x) => x.type === "playoffs" && (x.bound == null || x.bound >= 25)));
+  const got = open.map((x) => NB.rows.find((r) => r.why === "ESPN short" && r.date === x.game.slice(0, 10) && r.final === x.final));
+  const g = NB.groups, t = PF.tables.comebacksPlayoffs, fc = FF.tables.comebacks.check.join(" ");
+  ok(n98 === 283 && g["1998-2001"].games === 283 && g["1998-2001"].usable === 283 && g["1998-2001"].most === 19 && g["ESPN short"].games === 15 && g["ESPN short"].usable === 15 && g["ESPN short"].most === 16
+    && NB.notUsable.length === 0 && open.length === 15 && got.every((r) => r && r.down < 25) && NB.finalsGames1998to2001 === 22 && !NB.rows.some((r) => r.why === "1998-2001" && r.finals)
+    && NB.rows.find((r) => r.date === "2006-06-20").down === 14 && /12-26/.test(NB.rows.find((r) => r.date === "2006-06-20").at)
+    && t.check.some((c) => /^So from 1998 to 2025 the ten printed games are the only ones in which the winner trailed by 25 or more/.test(c) && /NBA\.com's plays for 298/.test(c)) && t.check.some((c) => /all 283 playoff games; the most a winner trailed by is 19/.test(c))
+    && !PF.notProven.some((x) => /p\. 131|comebacks/i.test(x)) && /NBA\.com's play-by-play has 14 as the largest gap of the game/.test(fc) && /So the list is whole from 1998 to 2025/.test(fc) && !FF.notProven.some((x) => /^Comebacks/.test(x))
+    && ["fetch-nbacom-pbp.mjs", "comeback-nbacom.py"].every((f) => fs.existsSync(path.join(root, "tools", "postseason", f)))
+    && fs.readFileSync(path.join(root, "src", "data", "nba-finals-facts.json"), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", "nba-finals-facts.json"), "utf8"),
+    "0.311.0: NBA.com's play-by-play for 299 playoff games: in all 283 of 1998-2001 no winner trailed by more than 19 (none by 14 in the 22 Finals games); in the 15 games ESPN's plays could not settle, 16 at most; Miami's 14 on 6/20/2006 is the largest gap of that game. Both comeback lists are whole from 1998 to 2025 and nothing about them is left under Not proven",
+    JSON.stringify({ n98, g, open: open.length, got: got.map((r) => r && r.down) }));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

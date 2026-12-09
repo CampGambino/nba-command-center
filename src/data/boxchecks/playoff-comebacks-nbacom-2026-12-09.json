@@ -1,0 +1,405 @@
+{
+"_about": "The largest deficit a game's winner overcame, from NBA.com's play-by-play (stats.nba.com playbyplayv3, read 12/9/26 on the user's word; tools/postseason/comeback-nbacom.py): the 283 playoff games of 1998-2001, which ESPN has no plays for, the 15 games of 2002-2011 whose ESPN plays could not rule out a 25-point comeback, and the Finals game of 6/20/2006. Each team's score is taken as the most it has reached; a game counts only when its plays end on the final score in the playoff results.",
+"floor": 14,
+"groups": {
+"1998-2001": {
+"games": 283,
+"usable": 283,
+"most": 19
+},
+"ESPN short": {
+"games": 15,
+"usable": 15,
+"most": 16
+},
+"Finals 2006": {
+"games": 1,
+"usable": 1,
+"most": 14
+}
+},
+"finalsGames1998to2001": 22,
+"notUsable": [],
+"rows": [
+{
+"date": "1998-05-05",
+"game": "NYK @ IND",
+"final": "83-93",
+"winner": "IND",
+"down": 19,
+"at": "period 1, 01:29 left, 28-9",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-02",
+"game": "SAC @ PHX",
+"final": "89-82",
+"winner": "SAC",
+"down": 19,
+"at": "period 2, 08:39 left, 15-34",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "1999-05-31",
+"game": "POR @ SAS",
+"final": "85-86",
+"winner": "SAS",
+"down": 18,
+"at": "period 3, 10:43 left, 52-34",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2000-05-19",
+"game": "MIA @ NYK",
+"final": "70-72",
+"winner": "NYK",
+"down": 18,
+"at": "period 2, 02:02 left, 43-25",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2000-05-31",
+"game": "NYK @ IND",
+"final": "79-88",
+"winner": "IND",
+"down": 18,
+"at": "period 2, 10:42 left, 37-19",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-04-21",
+"game": "IND @ PHI",
+"final": "79-78",
+"winner": "IND",
+"down": 18,
+"at": "period 3, 11:29 left, 36-54",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "1998-04-25",
+"game": "CLE @ IND",
+"final": "86-92",
+"winner": "IND",
+"down": 17,
+"at": "period 2, 05:24 left, 44-27",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-04-29",
+"game": "SAC @ PHX",
+"final": "104-96",
+"winner": "SAC",
+"down": 17,
+"at": "period 1, 00:00 left, 19-36",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-03",
+"game": "DAL @ UTA",
+"final": "84-83",
+"winner": "DAL",
+"down": 17,
+"at": "period 3, 11:43 left, 33-50",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2000-04-26",
+"game": "TOR @ NYK",
+"final": "83-84",
+"winner": "NYK",
+"down": 16,
+"at": "period 3, 07:08 left, 53-37",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2000-06-04",
+"game": "POR @ LAL",
+"final": "84-89",
+"winner": "LAL",
+"down": 16,
+"at": "period 3, 00:20 left, 71-55",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-01",
+"game": "MIL @ ORL",
+"final": "112-104",
+"winner": "MIL",
+"down": 16,
+"at": "period 2, 10:46 left, 24-40",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-30",
+"game": "MIL @ PHI",
+"final": "88-89",
+"winner": "PHI",
+"down": 16,
+"at": "period 2, 05:47 left, 43-27",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2008-04-19",
+"game": "PHX @ SAS",
+"final": "115-117",
+"winner": "SAS",
+"down": 16,
+"at": "period 2, 04:45 left, 43-27",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "1998-04-25",
+"game": "ATL @ CHH",
+"final": "85-92",
+"winner": "CHH",
+"down": 15,
+"at": "period 2, 07:17 left, 41-26",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "1998-05-03",
+"game": "CHH @ CHI",
+"final": "70-83",
+"winner": "CHI",
+"down": 15,
+"at": "period 2, 08:44 left, 30-15",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "1999-05-18",
+"game": "POR @ UTA",
+"final": "83-93",
+"winner": "UTA",
+"down": 15,
+"at": "period 2, 06:11 left, 42-27",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-17",
+"game": "MIL @ CHH",
+"final": "104-97",
+"winner": "MIL",
+"down": 15,
+"at": "period 2, 03:50 left, 33-48",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "1998-04-26",
+"game": "NYK @ MIA",
+"final": "96-86",
+"winner": "NYK",
+"down": 14,
+"at": "period 2, 06:12 left, 27-41",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "1999-06-09",
+"game": "NYK @ IND",
+"final": "101-94",
+"winner": "NYK",
+"down": 14,
+"at": "period 1, 00:03 left, 14-28",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2000-05-26",
+"game": "LAL @ POR",
+"final": "93-91",
+"winner": "LAL",
+"down": 14,
+"at": "period 2, 05:08 left, 33-47",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-09",
+"game": "TOR @ PHI",
+"final": "92-97",
+"winner": "PHI",
+"down": 14,
+"at": "period 2, 10:08 left, 35-21",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2001-05-21",
+"game": "LAL @ SAS",
+"final": "88-81",
+"winner": "LAL",
+"down": 14,
+"at": "period 2, 05:52 left, 23-37",
+"finals": false,
+"why": "1998-2001"
+},
+{
+"date": "2002-05-11",
+"game": "SAC @ DAL",
+"final": "115-113",
+"winner": "SAC",
+"down": 14,
+"at": "period 3, 05:19 left, 65-79",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2006-05-05",
+"game": "CLE @ WAS",
+"final": "114-113",
+"winner": "CLE",
+"down": 14,
+"at": "period 1, 02:17 left, 10-24",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2006-06-20",
+"game": "MIA @ DAL",
+"final": "95-92",
+"winner": "MIA",
+"down": 14,
+"at": "period 1, 02:54 left, 12-26",
+"finals": true,
+"why": "Finals 2006"
+},
+{
+"date": "2006-05-16",
+"game": "NJN @ MIA",
+"final": "105-106",
+"winner": "MIA",
+"down": 12,
+"at": "period 2, 11:09 left, 36-24",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2004-04-30",
+"game": "NOH @ MIA",
+"final": "83-87",
+"winner": "MIA",
+"down": 11,
+"at": "period 2, 08:08 left, 33-22",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2005-04-28",
+"game": "DAL @ HOU",
+"final": "106-102",
+"winner": "DAL",
+"down": 11,
+"at": "period 3, 05:00 left, 61-72",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2006-06-18",
+"game": "DAL @ MIA",
+"final": "100-101",
+"winner": "MIA",
+"down": 11,
+"at": "period 2, 00:53 left, 51-40",
+"finals": true,
+"why": "ESPN short"
+},
+{
+"date": "2008-04-19",
+"game": "WAS @ CLE",
+"final": "86-93",
+"winner": "CLE",
+"down": 11,
+"at": "period 2, 10:28 left, 30-19",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2003-04-30",
+"game": "NOH @ PHI",
+"final": "93-91",
+"winner": "NOH",
+"down": 10,
+"at": "period 3, 09:14 left, 50-60",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2011-04-25",
+"game": "POR @ DAL",
+"final": "82-93",
+"winner": "DAL",
+"down": 8,
+"at": "period 2, 11:20 left, 23-15",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2002-05-01",
+"game": "BOS @ PHI",
+"final": "81-83",
+"winner": "PHI",
+"down": 7,
+"at": "period 3, 08:02 left, 47-40",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2005-04-24",
+"game": "WAS @ CHI",
+"final": "94-103",
+"winner": "CHI",
+"down": 7,
+"at": "period 3, 07:21 left, 67-60",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2002-05-20",
+"game": "LAL @ SAC",
+"final": "90-96",
+"winner": "SAC",
+"down": 5,
+"at": "period 1, 05:45 left, 18-13",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2006-05-23",
+"game": "MIA @ DET",
+"final": "91-86",
+"winner": "MIA",
+"down": 5,
+"at": "period 3, 04:19 left, 55-60",
+"finals": false,
+"why": "ESPN short"
+},
+{
+"date": "2006-05-30",
+"game": "DAL @ PHX",
+"final": "86-106",
+"winner": "PHX",
+"down": 3,
+"at": "period 1, 11:14 left, 4-1",
+"finals": false,
+"why": "ESPN short"
+}
+]
+}
