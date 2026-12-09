@@ -11080,6 +11080,29 @@ await bridgeChecks(ok, root);
   ok(v >= 78 && /var SLIP_CUT = 0\.7;/.test(br) && !/📊 LEAD CONTEXT", *$/m.test(br) && !/icon: "📊 LEAD CONTEXT"/.test(br),
     "0.296.0 (bridge v78): the lead card is the 70% cut (SLIP_CUT 0.7), and the build-up 📊 LEAD CONTEXT card is gone", String(v));
 }
+// ---------- 0.297.0 (ruling 5): one count told two ways is one line ----------
+// The user, 12/8, of Davion Mitchell's "10 games with 10+ assists" told against last season (#25) and against 27 teams
+// (#258): "if the core stats match, then it makes sense to merge". The lines are the 12/7 3 PM build's, word for word.
+{
+  const TN = await import("../src/anticipate/tonight.js"), BR = await import("../src/anticipate/briefing.js");
+  const already = { kind: "season", team: "MIA", player: "Davion Mitchell", id: "4278053", key: "already|4278053|ast10", score: 5.96, text: "Davion Mitchell has 10 games with 10+ assists in 21 games this season: already more than in all of last season (9 in 70 games)" };
+  const find = { kind: "find", test: "teams", team: "MIA", player: "Davion Mitchell", key: "find|teams|4278053|a10", score: 3.63, surprise: 1.4, text: "Davion Mitchell has 10 games with 10+ assists this season: more than 27 of the other 29 teams have in total" };
+  const other = { kind: "find", test: "teams", team: "MIA", player: "Davion Mitchell", key: "find|teams|4278053|a12", score: 3, text: "Davion Mitchell has 4 games with 12+ assists this season: more than 20 of the other 29 teams have in total" };
+  const c = TN.countOfLine(find), c2 = TN.countOfLine(already);
+  // tonight's finder list left the find out (it was only in the league list): it joins tonight's lines and is merged
+  const r = TN.tonightCandidates({ watch: { today: "2026-12-07", games: [{ id: "1", awayTri: "MIA", homeTri: "IND" }] }, prep: { lines: [already], finds: [find, other] } });
+  const mine = r.all.filter((l) => /Mitchell/.test(l.text));
+  const league = BR.withoutTonights([find, other], mine);
+  ok(c?.n === "10" && c?.what === "games with 10+ assists" && JSON.stringify(c) === JSON.stringify(c2)
+    && mine.length === 1 && mine[0].text === "Davion Mitchell has 10 games with 10+ assists in 21 games this season: already more than in all of last season (9 in 70 games) → More than 27 of the other 29 teams have in total."
+    && league.length === 1 && league[0] === other,
+    "0.297.0 (ruling 5): Davion Mitchell's 10 games with 10+ assists, against last season and against 27 teams, are one line keeping both comparisons; the league list doesn't bring the second back; his 4 games with 12+ assists (another count) stay apart",
+    JSON.stringify({ c, mine: mine.map((l) => l.text), league: league.map((l) => l.key) }));
+  // the same when both are tonight's lines (rule 11 alone), and the stronger line is kept whichever comes first
+  const both = TN.mergeSameClaims([find, already]);
+  ok(both.length === 1 && both[0].key === "already|4278053|ast10" && both[0].absorbed?.[0] === find.text,
+    "0.297.0 (ruling 5): rule 11 reads \"games with N+ <stat>\" counts and keeps the better-scored line", JSON.stringify(both.map((l) => l.text)));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

@@ -978,6 +978,18 @@ export function mergePace(lines) {
  *   6. a span line ("12-3 in their last 15 games (since 10/30)") within 3 days of a turn line's start for the same team:
  *      the turn line (it has the ranks).
  */
+/**
+ * The count a found line or a season line is about: "has 10 games with 10+ assists in 21 games this season", "has 6
+ * 40-point games this season", "has the most blocks in the NBA this season (80)" -> { n, what }, else null.
+ * 0.297.0 (ruling 5; the user, 12/8, of Davion Mitchell's "10 games with 10+ assists" told against last season at #25 and
+ * against 27 teams at #258: "if the core stats match, then it makes sense to merge"): a count of "games with N+ <stat>" is
+ * read too. It wasn't (one or two words only), so that pair stayed two lines.
+ */
+export function countOfLine(l) {
+  const t = l.text; let m = /\bhas (\d[\d,]*) (games with \d+\+ [\w-]+(?: [\w-]+)?|[\w+-]+(?: [\w+-]+)?) (?:in \d+ games )?this season\b/.exec(t);
+  if (m) return { n: m[1].replace(/,/g, ""), what: m[2].replace(/ games$/, "") };
+  m = /\bhas the (?:\d+(?:st|nd|rd|th) )?most ([\w+-]+(?: [\w+-]+)?) in the NBA this season \((\d[\d,]*)\)/.exec(t); return m ? { n: m[2].replace(/,/g, ""), what: m[1] } : null;
+}
 const NUMWORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
 const digits = (t) => String(t || "").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b(?=[- ](?:straight|games?|consecutive))/gi, (w) => String(NUMWORD[w.toLowerCase()]));
 const STATW = /\b(point|rebound|assist|block|steal|three|3-pointer|turnover|minute)s?\b/gi;
@@ -1103,8 +1115,7 @@ export function mergeSameClaims(lines) {
   // 11. one player's same count in two found lines ("has 6 40-point games this season: more than 28 of the other 29
   //     teams…" and "…already more than in all of last season"; "has 80 blocks this season…: more than 3 whole teams" and
   //     "has the most blocks in the NBA this season (80). He ranks 48th in minutes played"): the stronger, with the other's angle
-  const countOf = (l) => { const t = l.text; let m = /\bhas (\d[\d,]*) ([\w+-]+(?: [\w+-]+)?) (?:in \d+ games )?this season\b/.exec(t); if (m) return { n: m[1].replace(/,/g, ""), what: m[2].replace(/ games$/, "") };
-    m = /\bhas the (?:\d+(?:st|nd|rd|th) )?most ([\w+-]+(?: [\w+-]+)?) in the NBA this season \((\d[\d,]*)\)/.exec(t); return m ? { n: m[2].replace(/,/g, ""), what: m[1] } : null; };
+  const countOf = countOfLine;
   const angle = (t) => (/\)\.\s+(He .+)$/.exec(t) || /:\s+(.+)$/.exec(t) || [])[1];
   const counted = lines.filter((l) => (l.kind === "find" || l.kind === "season") && l.player && !gone.has(l)).map((l) => ({ l, c: countOf(l) })).filter((x) => x.c);
   for (const x of counted) {
@@ -1314,6 +1325,13 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     const m = h.player ? /\bneeds? (\d[\d,]*) (?:more )?[a-z][\w-]*(?: [a-z][\w-]*)? (?:\([\d,]+\) )?to (?:reach|get to|hit) ([\d,]+)/i.exec(h.text) : null;
     if (m && others0.some((o) => o.kind === "milestone" && o.player && nameKey(o.player) === nameKey(h.player) && /\bfrom\b/.test(o.text) && o.text.includes(m[2]))) covered.push(h.text);
   }
+  // 0.297.0 (ruling 5): a league-wide find whose count one of tonight's lines also tells (same player, same count of the
+  // same thing) joins tonight's lines, so mergeSameClaims makes them one. It stayed in the league list when tonight's own
+  // finder list (its top 24) left it out, which is how Wembanyama's 40-point games and Sengun's triple-doubles (11/25 to
+  // 12/4) and Mitchell's ten 10-assist games (12/7) were each said twice on the page.
+  const twinOf = (l) => { const c = l.player && (l.kind === "find" || l.kind === "season") ? countOfLine(l) : null; return c ? `${l.player}|${c.n}|${c.what}` : null; };
+  const haveKey = new Set(others0.map((l) => l.key)), counts = new Set(others0.map(twinOf).filter(Boolean));
+  others0.push(...(prep?.finds || []).filter((l) => teams.has(l.team) && !haveKey.has(l.key) && counts.has(twinOf(l))));
   const merged = mergeSameClaims(others0);
   covered.push(...(merged.covered || []));
   // 0.256.0: five kinds of lines that tell one story twice, made one (src/anticipate/overlaps.js)
