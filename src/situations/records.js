@@ -145,7 +145,11 @@ export function recordTonight(u, game = null) {
   }
   const rest = u.text.startsWith(`${u.short}: `) ? u.text.slice(u.short.length + 2) : "";
   const head = `${u.team} is ${u.short}${place}${on ? `${place ? "," : ""} and ${on}` : ""}`;
-  return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: Boolean(on), out: L && enough ? { place: L.place, of: L.of } : null };
+  // 0.298.0 (ruling 2): a situation known before the game that tonight is not (a road record at home, a record against
+  // the best teams against a team that isn't one) says so: applies false, which the ranking weighs down (briefing.js
+  // APPLY.no). A clutch, close or overtime record stays unknown (null).
+  const known = game && game.opp && (/^(?:home|road|vsAbove|vs500|vsBelow|vsEast|vsWest|vsDiv)$/.test(u.key) || /^vsTop\d$/.test(u.key));
+  return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: on ? true : known ? false : null, out: L && enough ? { place: L.place, of: L.of } : null };
 }
 
 /** Games a team needs in a situation to be counted among the league's records in it. */

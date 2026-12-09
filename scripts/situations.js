@@ -1154,7 +1154,7 @@ try {
         const gameOf = (t) => { const g = slate.find((x) => x.away === t || x.home === t); if (!g) return null; const opp = g.away === t ? g.home : g.away, o = sit.teams[opp]?.splits?.all;
           return { opp, home: g.neutral ? null : g.home === t, oppRec: o ? { w: o.w, l: o.l } : null, topTeams: sit.topTeams }; };
         const ul = (sit.unusual || []).filter((u) => tonightTeams.has(u.team) && !said.has(`${u.team}|${cutOf[u.key] || u.key}`)).map((u) => { const T = recordTonight(u, gameOf(u.team)); return {
-          kind: "team", team: u.team, player: null, key: `unusual|${u.team}|${u.key}`, rare: u.p <= 0.02, ...(T.applies ? { applies: true } : {}), ...(T.out ? { out: T.out } : {}),
+          kind: "team", team: u.team, player: null, key: `unusual|${u.team}|${u.key}`, rare: u.p <= 0.02, ...(T.applies != null ? { applies: T.applies } : {}), ...(T.out ? { out: T.out } : {}),
           text: T.text, score: Math.round((3.2 + Math.min(1, Math.max(0, -Math.log10(u.p) - 1))) * 100) / 100 }; });
         prep.lines.push(...ul);
         // 0.264.0 (the user, 12/6: "the Spurs allowing the last two career-highs … if that becomes a pattern, then it's worth

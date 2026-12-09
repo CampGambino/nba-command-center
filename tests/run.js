@@ -3561,7 +3561,8 @@ await bridgeChecks(ok, root);
     ok(pr.out.place === 8 && pr.out.of === 40 && pr.say === "the longest such run of anyone playing tonight (T-8th-longest active in the NBA)" && prLow.say === "" && prLow.out.place === 11 && none === null,
       "matchups (0.263.0): a player's run of wins against tonight's opponent is placed among every active player's run of wins (losses with losses), and says when it is the longest of anyone playing tonight; with too few to compare it says nothing", JSON.stringify([pr, prLow]));
     const src = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8");
-    ok(/\.\.\.\(l\.applies === true \|\| \(l\.kind === "sit" && typeof l\.tonight === "string"\) \? \{ applies: true \} : \{\}\), \.\.\.\(l\.out \? \{ out: l\.out \} : \{\}\)/.test(src) && /\.\.\.\(i\.out \? \{ out: i\.out \} : \{\}\)/.test(src),
+    // 0.298.0: and an explicit "doesn't apply" (applies: false) passes through too
+    ok(/\.\.\.\(l\.applies === true \|\| \(l\.kind === "sit" && typeof l\.tonight === "string"\) \? \{ applies: true \} : l\.applies === false \? \{ applies: false \} : \{\}\), \.\.\.\(l\.out \? \{ out: l\.out \} : \{\}\)/.test(src) && /\.\.\.\(i\.out \? \{ out: i\.out \} : \{\}\), \.\.\.\(i\.applies === false \? \{ applies: false \} : \{\}\)/.test(src),
       "ranking (0.263.0): a prepared line and a matchup item keep what the two new parts read on their way to the list (a situational split's tonight side counts as applying)");
   }
   {
@@ -11102,6 +11103,34 @@ await bridgeChecks(ok, root);
   const both = TN.mergeSameClaims([find, already]);
   ok(both.length === 1 && both[0].key === "already|4278053|ast10" && both[0].absorbed?.[0] === find.text,
     "0.297.0 (ruling 5): rule 11 reads \"games with N+ <stat>\" counts and keeps the better-scored line", JSON.stringify(both.map((l) => l.text)));
+}
+// ---------- 0.298.0 (rulings 1 and 2): a split whose condition doesn't hold tonight gets no "applies tonight" part ----------
+// The user, 12/8: of Pascal Siakam without Tyrese Haliburton on a night Haliburton played, "any changes to the formula will
+// likely decrease its point total"; of "TOR 0-7 vs. the 9 best records" against Charlotte, "same as #1". Not cut.
+{
+  const TN = await import("../src/anticipate/tonight.js"), BR = await import("../src/anticipate/briefing.js"), ED = await import("../src/situations/edges.js"), RC = await import("../src/situations/records.js");
+  // the 12/7 3 PM build's line, word for word (prep.json), with the teammate named as the detector now does
+  const sit = { kind: "sit", team: "IND", player: "Pascal Siakam", id: "3149673", key: "sit|3149673|without|4396993", mate: "Tyrese Haliburton", score: 3.83, cut: "without", chance: 0.047, rare: false, tonight: "he missed the last game",
+    text: "Pascal Siakam without Tyrese Haliburton: 21.4 points a game on 48.0% shooting (15 games); with him: 26.4 on 58.2% (5) (he missed the last game)" };
+  const watch = { today: "2026-12-07", games: [{ id: "1", awayTri: "MIA", homeTri: "IND" }] };
+  const one = (players, report = { asOf: "12/07/26 03:45 PM" }) => TN.tonightCandidates({ watch, prep: { today: "2026-12-07", lines: [sit] }, injuries: { date: "2026-12-07", report, players } }).all.find((l) => l.key === sit.key);
+  const plays = one([{ team: "MIA", name: "Norman Powell", status: "Out" }]), out = one([{ team: "IND", name: "Tyrese Haliburton", status: "Out" }]), q = one([{ team: "IND", name: "Tyrese Haliburton", status: "Questionable" }]);
+  const notIn = one([{ team: "IND", name: null, status: "Not yet submitted" }]);
+  const part = (l) => BR.lineRankParts(l).applies;
+  ok(plays?.applies === false && part(plays) === 0 && out?.applies === true && part(out) === BR.APPLY.w && q?.applies === false && notIn?.applies === true && plays.text === sit.text,
+    "0.298.0 (ruling 1): a \"without\" split applies tonight only when the teammate is Out or Doubtful on tonight's report (Siakam without Haliburton, 12/7: Haliburton not listed, so no 0.6); Questionable counts as playing; a team whose report isn't in keeps the detector's sign; the line stays",
+    JSON.stringify([plays?.applies, out?.applies, q?.applies, notIn?.applies]));
+  // ruling 2: Toronto 0-7 against the 9 best and 8-6 against the rest, Charlotte not in the group -> the part that makes the
+  // line is the group: no "applies tonight". Brooklyn 4-1 against the 8 worst and 2-14 against the rest, Chicago not in the
+  // group -> the line is made by the 2-14, which Chicago is part of: it applies.
+  const tor = { kind: "matchup", team: "TOR", edge: true, applies: false, text: "x" }, bkn = { kind: "matchup", team: "BKN", edge: true, text: "y" };
+  ok(ED.groupIsOutlier({ w: 0, l: 7, rw: 8, rl: 6 }) === true && ED.groupIsOutlier({ w: 4, l: 1, rw: 2, rl: 14 }) === false
+    && BR.appliesTonight(tor) === false && BR.appliesTonight(bkn) === true && part(tor) === 0 && part(bkn) === BR.APPLY.w
+    && /groupIsOutlier\(r\)[\s\S]{0,200}\.\.\.\(groupSide \? \{ applies: false \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src", "situations", "edges.js"), "utf8")),
+    "0.298.0 (ruling 2): a record against a group tonight's opponent isn't in gets no \"applies tonight\" part when the group is the side that makes the line (TOR 0-7 vs the 9 best, against CHA), and keeps it when the rest is (BKN 2-14 against everyone but the 8 worst, against CHI)");
+  const rt = (key, opp, home = null) => RC.recordTonight({ key, team: "TOR", short: "x", text: "x", w: 3, l: 4 }, { opp, oppRec: { w: 5, l: 15 }, home, topTeams: { 9: ["OKC"] } }).applies;
+  ok(rt("vsTop9", "CHA") === false && rt("vsTop9", "OKC") === true && rt("road", "CHA", true) === false && rt("home", "CHA", true) === true && rt("clutch", "CHA") === null,
+    "0.298.0 (ruling 2): a record whose situation is known before the game says when tonight is not it (applies false), and stays unknown for a clutch record", JSON.stringify([rt("vsTop9", "CHA"), rt("vsTop9", "OKC"), rt("road", "CHA", true), rt("home", "CHA", true), rt("clutch", "CHA")]));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

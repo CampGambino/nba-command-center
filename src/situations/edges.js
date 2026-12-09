@@ -46,6 +46,10 @@ const popRec = (r) => {
   const d = Math.abs(r.w / a - r.rw / b);
   return r.l === 0 || r.w === 0 || r.rl === 0 || r.rw === 0 || d >= POP.pct ? Math.round((3.5 + Math.min(0.5, Math.max(0, d - 0.5))) * 100) / 100 : 0;
 };
+/** 0.298.0 (ruling 2): is the group side of a record split ({ w, l } against the group, { rw, rl } against the rest) the one
+ *  further from .500, the part that makes the line? (TOR 0-7 against the 9 best and 8-6 against the rest: yes; BKN 4-1
+ *  against the 8 worst and 2-14 against the rest: no.) */
+export const groupIsOutlier = (r) => { const away = (w, l) => Math.abs(w / (w + l) - 0.5); return away(r.w, r.l) >= away(r.rw, r.rl); };
 const strength = (gap, a, b) => Math.abs(gap) * Math.sqrt((a * b) / Math.max(1, a + b));
 // 0.135: the groups an opponent can be in. `by`/`side` as in ratings.js topSet; `what` reads after "against the".
 export const GROUPS = [
@@ -207,7 +211,13 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
       for (const [cat, { g, r, d }] of Object.entries(lean).sort((a, b) => Math.abs(b[1].d) - Math.abs(a[1].d)).slice(0, 1)) {
         if (teamCand[cat]) continue;
         const pr = popRec(r);
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat, tag: `${g.tag(g.N)} · ${off}`, ...(pr ? { pop: true } : {}), score: pr || 1.6 + Math.min(0.6, Math.abs(d) / 1.5),
+        // 0.298.0 (ruling 2; the user, 12/8, of "TOR 0-7 vs. the 9 best records" against Charlotte: "if the matchup doesn't
+        // warrant the outlier portion of the stat, which in this case is saying the Raptors haven't won against a team with a
+        // top 7 record, then the notes potency is less"): the outlier portion is the side further from .500. When that is the
+        // group, which tonight's opponent is not in, the line does not apply tonight (briefing.js APPLY.no). When it is
+        // "everyone else" (the Nets' 2-14 beside 4-1 against the worst), tonight's opponent is on it and the line applies.
+        const groupSide = groupIsOutlier(r);
+        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat, tag: `${g.tag(g.N)} · ${off}`, ...(pr ? { pop: true } : {}), score: pr || 1.6 + Math.min(0.6, Math.abs(d) / 1.5), ...(groupSide ? { applies: false } : {}),
           text: `The ${nick(off)} are ${r.w}-${r.l} against the ${g.label} and ${r.rw}-${r.rl} against everyone else; the ${nick(def)} (${R[def].w}-${R[def].l}) are not in that group.` });
       }
       const sgn = (v) => `${v > 0 ? "+" : "−"}${r1(Math.abs(v))}`, nth = (i) => (i === 0 ? "" : `${ord(i + 1)}-`);

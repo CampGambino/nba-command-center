@@ -136,7 +136,8 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
     cands.sort((a, b) => a.chance - b.chance);
     // three games a side (back-to-backs, a teammate out) is a small sample: ranked a little lower
     const scoreOf = (c) => Math.round((2.8 + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.min(0.6, (ppg - SIT.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
-    const push = (c, extra) => out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
+    // 0.298.0: a "without" split names its teammate (`mate`), so tonight's injury report can say whether it applies
+    const push = (c, extra) => out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}`, ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
     // the page's line is his strongest cut; tonight's is his strongest cut that applies tonight, told with tonight's side
     const best = cands[0], bestT = playing.has(tri) ? cands.find((c) => applies(c.cut, tri).ok) : null;
     if (bestT === best) push(best, { tonight: applies(best.cut, tri).say });

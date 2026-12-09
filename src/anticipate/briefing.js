@@ -97,10 +97,20 @@ export const whoWeight = (l, prom) => WHO.w * Math.pow(Math.max(0, prom), 1.5) +
 export const STAT = { share: 0.4 };
 export const statValue = (l) => { const k = l.stat ?? l.zero?.stat; if (typeof k !== "string") return null; const key = /pts$/.test(k) ? "pts" : k; return key in ZERO_STAT ? ZERO_STAT[key] : null; };
 export const statPart = (l, who) => { const v = statValue(l); return v == null || !(who > 0) ? 0 : -STAT.share * (1 - v) * who; };
-export const APPLY = { w: 0.6 };
+// 0.298.0 (rulings 1 and 2; the user, 12/8, of Pascal Siakam's line without Tyrese Haliburton on a night Haliburton
+// played: "i think it makes sense to weigh things differently. but also, the wide disparity is notable whether the team is
+// playing or not ... not that is needs to ne out of the spotlight entirely, but any changes to the formula will likely
+// decrease its point total"; and of "TOR 0-7 vs. the 9 best records" against Charlotte: "same as #1 ... the notes potency
+// is less since they aren't playing a team that night with a top 7 record"): a line whose condition is known NOT to hold
+// tonight (`applies: false`: the teammate plays; the opponent is not in the group, on the side that makes the line) gets
+// no "applies tonight" part. It is not cut. Both lines had been given the part: Siakam's because Haliburton had missed the
+// team's last game (the detector's sign that he is out), Toronto's because every matchup line got it by its kind. Taking
+// back the 0.6 is the whole change for now (the user, 12/6: "Start slightly conservative"); APPLY.no, a further cut for
+// such a line, starts at 0, for him to move.
+export const APPLY = { w: 0.6, no: 0 };
 export const OUT = { w: 0.6, minPool: 10, byPlace: [1, 0.6, 0.35], bigPool: 100, pctFull: 0.01, pctNone: 0.1 };
 const TONIGHT_KINDS = new Set(["matchup", "vsopp", "collide"]);
-export const appliesTonight = (l) => l.applies === true || TONIGHT_KINDS.has(l.kind);
+export const appliesTonight = (l) => l.applies !== false && (l.applies === true || TONIGHT_KINDS.has(l.kind));
 export function outExtreme(o) {
   if (!o || !(o.place >= 1) || !(o.of >= OUT.minPool) || o.place > o.of) return 0;
   const byPlace = OUT.byPlace[o.place - 1] ?? 0;
@@ -146,7 +156,7 @@ export function lineRankParts(l, { prom = 0.5, age = 0, national = false, news =
   const fresh0 = age === 0 ? 0.35 : AGELESS.has(l.kind) ? 0 : age >= 7 ? -1 : age >= 3 ? -0.5 : 0, fresh = starLong ? Math.max(fresh0, LONG_OUT.age) : fresh0;
   const rare = l.rare || RARE_KINDS.has(l.kind) ? 0.3 : 0;
   const who = whoWeight(l, prom);
-  return { score, who, stat: statPart(l, who), applies: appliesTonight(l) ? APPLY.w : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
+  return { score, who, stat: statPart(l, who), applies: appliesTonight(l) ? APPLY.w : l.applies === false ? -APPLY.no : 0, outlier: OUT.w * outExtreme(l.out), edge, tv: national ? 0.25 : 0, fresh, rare, news, ledger: led, legend: l.legend ? WHO.legend : 0 };
 }
 export function briefing({ all, games = [], stars = {}, nationalGames = new Set(), seen = {}, today, topN = 10, deepN = 5, buzz = null, ledger = null }) {
   const gameOf = new Map();

@@ -712,7 +712,7 @@ function matchupLines(matchups, teams, today) {
     if (!teams.has(g.away) && !teams.has(g.home)) continue;
     // 0.206.0: 12 a game (was 6), so tonight's matchup lines reach the ranking and the ranking decides
     for (const i of (g.items || []).slice(0, 12)) { const text = labelled(i.tag, i.text), old = `${i.tag}: ${i.text}`;
-      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), ...(Array.isArray(i.dates) ? { dates: i.dates } : {}), ...(i.out ? { out: i.out } : {}), ...(i.collide && typeof i.stat === "string" ? { stat: i.stat } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
+      out.push({ team: i.team, player: i.player || null, kind: "matchup", game: `${g.away}@${g.home}`, text, ...(text !== old ? { was: old } : {}), ...(i.edge ? { edge: true } : {}), ...(i.pop ? { pop: true } : {}), ...(Array.isArray(i.dates) ? { dates: i.dates } : {}), ...(i.out ? { out: i.out } : {}), ...(i.applies === false ? { applies: false } : {}), ...(i.collide && typeof i.stat === "string" ? { stat: i.stat } : {}), score: Math.min(4.2, (i.score || 1) + (i.active ? 0.3 : 0)) }); }   // 0.217.0: pop marks an obvious split (edges.js POP), scored 3.5 to 4.0 there
   }
   return out;
 }
@@ -923,7 +923,8 @@ export function prepStoryLines(prep, teams, games, today) {
     .map((l) => ({ team: l.team, player: l.player, kind: l.kind, text: l.text, score: l.score, key: l.key, rare: !!l.rare, ...(l.zero ? { zero: l.zero } : {}), ...(l.needs ? { needs: l.needs } : {}), ...(l.standing ? { standing: true } : {}), ...(l.every ? { every: l.every } : {}), ...(l.was ? { was: l.was } : {}),
       // 0.263.0: what the ranking's two new parts read (briefing.js): the line's condition is met by tonight's game (a
       // situational split says which side tonight is on: `tonight`), and where its mark sits among the league's
-      ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : {}), ...(l.out ? { out: l.out } : {}),
+      ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : l.applies === false ? { applies: false } : {}), ...(l.out ? { out: l.out } : {}),
+      ...(l.mate ? { mate: l.mate } : {}),   // 0.298.0: the teammate a "without" split is about, for tonight's injury report
       ...(typeof l.stat === "string" ? { stat: l.stat } : {}) }));   // 0.264.0: the stat it is about, where the detector names one   // 0.208.6: was, so a reworded line keeps its first-seen date
 }
 /**
@@ -1310,6 +1311,10 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   // (no "54% tonight" for a man who isn't playing); a Questionable one is marked.
   const listed = new Map();
   if (injuries && (!injuries.date || !watch.today || injuries.date === watch.today)) for (const p of injuries.players || []) listed.set(`${p.team}|${nameKey(p.name)}`, p.status);
+  // 0.298.0: whose report is in (a team not yet submitted has one row saying so)
+  const reportOn = injuries && (!injuries.date || !watch.today || injuries.date === watch.today) && (injuries.report || (injuries.players || []).length);
+  const notIn = new Set((injuries?.players || []).filter((p) => /not yet submitted/i.test(p.status || "")).map((p) => p.team));
+  const reportIn = (t) => Boolean(reportOn) && !notIn.has(t);
   const miles = milestoneLines(watch, teams);
   const recs = recordLines(records, teams, watch.today, miles);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
@@ -1342,6 +1347,13 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
       // 0.208.6 (the user's 12/1 review: "CHI is 1-7 with Norman Powell, Jalen Smith, Matas Buzelis, Josh Giddey, Caleb Wilson
       // starting" with Powell and Wilson out): a line about a group (a starting five) goes when any of them is out tonight
       if (l.needs?.some((n) => /^(?:Out|Doubtful)$/.test(listed.get(`${l.team}|${nameKey(n)}`) || ""))) return [];
+      // 0.298.0 (ruling 1; the user, 12/8, of Siakam without Haliburton on a night Haliburton played): a "without" split
+      // applies only when the teammate is Out or Doubtful on tonight's report. The detector's sign (he missed the team's
+      // last game) is the fallback for a team whose report isn't in.
+      if (l.kind === "sit" && l.mate && l.applies === true && reportIn(l.team)) {
+        const ms = listed.get(`${l.team}|${nameKey(l.mate)}`);
+        if (ms !== "Out" && ms !== "Doubtful") l = { ...l, applies: false };
+      }
       return [st === "Questionable" ? { ...l, text: `${l.text} · questionable tonight`, ...(l.was ? { was: `${l.was} · questionable tonight` } : {}), score: l.score * 0.8 } : l];
     });
   // 0.188.0 (the user, 11/28: "continue to assess and calibrate the importance of each and where they land in the pile"):
