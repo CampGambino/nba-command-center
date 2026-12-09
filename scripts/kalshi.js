@@ -1,8 +1,8 @@
 /**
- * Kalshi's NBA markets, read from its public market-data API (no key): every open market in every NBA series, about once
- * an hour from .github/workflows/kalshi.yml.
+ * Kalshi's NBA markets, read from its public market-data API (no key): every open market in every NBA series, about every
+ * half hour from .github/workflows/kalshi.yml (0.299.0; it was about once an hour).
  *
- *   node scripts/kalshi.js [--state file] [--dry]
+ *   node scripts/kalshi.js [--state file] [--dry] [--min-gap minutes]
  *     DISCORD_WEBHOOK_KALSHI=<url>   optional: lines are posted there. It comes ONLY from the environment (a GitHub secret).
  *
  * Kept between runs in the state file (the workflow holds it in the Actions cache, not in the repo): each market's last
@@ -27,6 +27,16 @@ async function get(p) {
 }
 const isNba = (x) => (/\bNBA\b|pro basketball/i.test(`${x.title} ${(x.tags || []).join(" ")}`) || /^KXNBA/i.test(x.ticker)) && !/WNBA|college|NCAA/i.test(`${x.ticker} ${x.title}`);
 const prev = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : {}, now = new Date().toISOString();
+// 0.299.0: --min-gap N (the workflow's scheduled starts, every 10 minutes): read only when the last read is N minutes old
+// or more. A start that doesn't read changes nothing and says so to the workflow (step output read=no: no cache saved).
+{
+  const gap = Number(arg("--min-gap", "0")), last = prev.at ? (Date.parse(now) - Date.parse(prev.at)) / 60e3 : Infinity;
+  if (gap > 0 && last < gap) {
+    console.log(`kalshi: last read ${Math.round(last)} minutes ago (under ${gap}); not read this time`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "read=no\n");
+    process.exit(0);
+  }
+}
 // the series: the whole list once a day (it is 7 MB), the ones that had something open in between
 let series = prev.series || [], listed = prev.seriesAt || "";
 if (!series.length || Date.parse(now) - Date.parse(listed) > 20 * 3600e3) {
@@ -70,7 +80,7 @@ const url = (process.env.DISCORD_WEBHOOK_KALSHI || "").trim();
 if (url) {
   if (!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(url)) { console.error("kalshi: DISCORD_WEBHOOK_KALSHI doesn't look like a Discord webhook; nothing sent"); process.exit(0); }
   const lines = alerts.slice(0, 12).map(line); if (alerts.length > 12) lines.push(`…and ${alerts.length - 12} more`);
-  if (!state.hooked) { lines.unshift(`Kalshi watch is connected: ${counts.markets.toLocaleString("en-US")} open NBA markets read about once an hour. A line appears here when a headline market (MVP, awards, title, conference, division) moves 5+ points or gets a new favorite, or another futures market moves 10+ on real volume. Game-night markets are not posted.`); state.hooked = true; fs.writeFileSync(stateFile, JSON.stringify(state)); }
+  if (!state.hooked) { lines.unshift(`Kalshi watch is connected: ${counts.markets.toLocaleString("en-US")} open NBA markets read about every half hour. A line appears here when a headline market (MVP, awards, title, conference, division) moves 5+ points or gets a new favorite, or another futures market moves 10+ on real volume. Game-night markets are not posted.`); state.hooked = true; fs.writeFileSync(stateFile, JSON.stringify(state)); }
   if (!lines.length) process.exit(0);
   let msg = ""; const posts = []; for (const l of lines) { if ((msg + "\n" + l).length > 1900) { posts.push(msg); msg = l; } else msg = msg ? msg + "\n" + l : l; } if (msg) posts.push(msg);
   const sent = [];

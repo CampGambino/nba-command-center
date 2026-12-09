@@ -7,7 +7,12 @@ on:
     # 0.264.1 (the user, 12/6: "I do read Kalshi alerts in discord … I don't think I need them 2am et-8am et"): no runs from
     # 2:17 to 7:17 AM Eastern (UTC hours 7-12 in winter; an hour later by the clock in daylight time). A move is measured
     # from the price at the last alert, not from the last run, so what moves overnight is reported by the 8:17 AM run.
-    - cron: "17 0-6,13-23 * * *"
+    # 0.299.0 (the user, 12/7: "I am trying to provide alerts quickly"; measured that week: GitHub started 91 of 150
+    # scheduled runs, a median 41 minutes late, so two reads were a median 119 minutes apart; his go, 12/8: "try"): a start
+    # every 10 minutes, and scripts/kalshi.js reads only when the last read is MIN_GAP minutes old or more, so a dropped or
+    # late start is taken up by the next one and the markets are read about every half hour. Same quiet hours (the last
+    # start 1:57 AM ET, the first 8:07 AM).
+    - cron: "7,17,27,37,47,57 0-6,13-23 * * *"
   push:
     branches: [main]
     paths: ["scripts/kalshi.js", "src/kalshi.js", ".github/workflows/kalshi.yml"]
@@ -35,11 +40,13 @@ jobs:
           key: kalshi-state-${{ github.run_id }}
           restore-keys: kalshi-state-
       - name: Read the markets
+        id: read
         env:
           DISCORD_WEBHOOK_KALSHI: ${{ secrets.DISCORD_WEBHOOK_KALSHI }}
-        run: node scripts/kalshi.js
+        # only a scheduled start waits for MIN_GAP; a publish or a start by hand reads at once
+        run: node scripts/kalshi.js ${{ github.event_name == 'schedule' && '--min-gap 25' || '' }}
       - name: Keep the prices for the next run
-        if: ${{ success() }}
+        if: ${{ success() && steps.read.outputs.read != 'no' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/kalshi-state.json

@@ -11132,6 +11132,39 @@ await bridgeChecks(ok, root);
   ok(rt("vsTop9", "CHA") === false && rt("vsTop9", "OKC") === true && rt("road", "CHA", true) === false && rt("home", "CHA", true) === true && rt("clutch", "CHA") === null,
     "0.298.0 (ruling 2): a record whose situation is known before the game says when tonight is not it (applies false), and stays unknown for a clutch record", JSON.stringify([rt("vsTop9", "CHA"), rt("vsTop9", "OKC"), rt("road", "CHA", true), rt("home", "CHA", true), rt("clutch", "CHA")]));
 }
+// ---------- 0.299.0: Kalshi, a move measured from where it began; a start every 10 minutes ----------
+// The user, 12/7: "I am trying to provide alerts quickly, but it also requires having a pulse in the markets and start and
+// stop points"; 12/8: "try". (claude/kalshi-speed-2026-12-07.md has the measurements.)
+{
+  const K = await import("../src/kalshi.js");
+  const mk = (t, name, bid, ask, last, vol = 500) => ({ ticker: t, yes_sub_title: name, yes_bid_dollars: (bid / 100).toFixed(4), yes_ask_dollars: (ask / 100).toFixed(4), last_price_dollars: (last / 100).toFixed(4), volume_24h_fp: String(vol) });
+  const ev = (ms) => [{ series_ticker: "KXNBACUP", event_ticker: "KXNBACUP-26", title: "NBA Cup winner", mutually_exclusive: true, markets: ms }];
+  // Boston, as on 12/4 and 12/5: the last line at 19, a usual daily move of 3 (a bar of 9), then 14 and 25 in 96 minutes
+  const st = { at: "2026-12-06T00:24:00Z", m: { BOS: { p: 19, base: 19, baseAt: "2026-12-05T01:37:00Z", d: [10, 13, 10, 13, 10, 13, 10, 13], n: "Boston", e: "KXNBACUP-26" } }, e: {} };
+  const b1 = K.look(st, ev([mk("BOS", "Boston", 13, 15, 14)]), "2026-12-06T01:24:00Z"), b2 = K.look(b1.state, ev([mk("BOS", "Boston", 24, 26, 25)]), "2026-12-06T03:00:00Z");
+  const old = K.look({ ...st, m: { BOS: { ...st.m.BOS } } }, ev([mk("BOS", "Boston", 24, 26, 25)]), "2026-12-06T03:00:00Z");   // 25 straight from 19: under the bar, as before
+  const a = b2.alerts[0];
+  ok(!b1.alerts.length && b2.alerts.length === 1 && a.from === 14 && a.to === 25 && JSON.stringify(a.line) === JSON.stringify([19, "2026-12-05T01:37:00Z"]) && !old.alerts.length
+    && K.line(a) === "**NBA Cup winner**: Boston ▲ **25%** (was 14% 2 hours ago; 19% at the last line, 1d ago; 500 contracts in 24h) <https://kalshi.com/markets/kxnbacup/event/kxnbacup-26>"
+    && JSON.stringify(b2.state.m.BOS.lo) === JSON.stringify([25, "2026-12-06T03:00:00Z"]),
+    "0.299.0: Kalshi measures a rise from the low since the last line (Boston's Cup price 19 at the last line, then 14 and 25 in 96 minutes: a line at 25, \"was 14% 2 hours ago; 19% at the last line\"; it came 16 hours later as \"19 to 29\")", JSON.stringify([b1.alerts, b2.alerts, a && K.line(a)]));
+  // a swing inside the bar both ways is no line (54 at the last line, 58, then 52: 6 from the high but 2 from the line)
+  const sw = { at: "2026-12-01T00:00:00Z", m: { BOS: { p: 54, base: 54, baseAt: "2026-11-30T20:00:00Z", d: [], n: "Boston", e: "KXNBACUP-26" } }, e: {} };
+  const w1 = K.look(sw, ev([mk("BOS", "Boston", 57, 59, 58)]), "2026-12-01T01:00:00Z"), w2 = K.look(w1.state, ev([mk("BOS", "Boston", 51, 53, 52)]), "2026-12-01T02:00:00Z");
+  // a low older than START_H is forgotten: 14 two days ago, 25 now, from the line's 19 is under the bar
+  const s3 = { ...st, m: { BOS: { ...st.m.BOS, lo: [14, "2026-12-04T01:00:00Z"] } } }, late = K.look(s3, ev([mk("BOS", "Boston", 24, 26, 25)]), "2026-12-06T03:00:00Z");
+  ok(!w1.alerts.length && !w2.alerts.length && !late.alerts.length && K.START_H === 24 && K.NET_SHARE === 0.5,
+    "0.299.0: a market swinging inside its bar is not a line each way (the price must also be half the bar past the last line's), and a low older than a day is no start", JSON.stringify([w1.alerts, w2.alerts, late.alerts]));
+  // a start every 10 minutes; a scheduled one reads only when the last read is 25 minutes old (the step says read=no)
+  const wf = fs.readFileSync(path.join(root, ".github", "workflows", "kalshi.yml"), "utf8");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kal-")), sf = path.join(dir, "s.json"), of = path.join(dir, "out");
+  fs.writeFileSync(sf, JSON.stringify({ at: new Date(Date.now() - 10 * 60e3).toISOString() }));
+  const { spawnSync: run0 } = await import("node:child_process");
+  const r = run0(process.execPath, [path.join(root, "scripts", "kalshi.js"), "--state", sf, "--min-gap", "25", "--dry"], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: of }, timeout: 20000 });
+  ok(/cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf) && /github\.event_name == 'schedule' && '--min-gap 25'/.test(wf) && /steps\.read\.outputs\.read != 'no'/.test(wf)
+    && r.status === 0 && /not read this time/.test(r.stdout) && fs.readFileSync(of, "utf8") === "read=no\n",
+    "0.299.0: Kalshi's workflow starts every 10 minutes in the same hours, and a scheduled start reads only when the last read is 25 minutes old or more (no state saved when it doesn't)", r.stdout + r.stderr);
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
