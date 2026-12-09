@@ -8750,7 +8750,9 @@ await bridgeChecks(ok, root);
     const KI = block(ix, /const KIND = \{([\s\S]*?)\};/), GR = block(ix, /const GROUPS = \[([\s\S]*?)\];/), WO = block(ix, /const WORD = \{([\s\S]*?)\};/), PK = block(ph, /const KIND = \{([\s\S]*?)\};/);
     const has = (b, k, form) => new RegExp(form(k)).test(b);
     const miss = kinds.filter((k) => !has(KI, k, (x) => `\\b${x}: \\[`) || (k !== "find" && !has(GR, k, (x) => `"${x}"`)) || !has(WO, k, (x) => `\\b${x}: "`) || !has(PK, k, (x) => `\\b${x}: "`));
-    ok(kinds.length > 20 && !miss.length, "pages (0.208.3): every kind on today's ranked list has an icon and link, a group and a word on the front page, and a word on the player hub", JSON.stringify({ kinds: kinds.length, miss }));
+    // 0.300.0: a night with no games (12/9's first build) has only last night's few kinds; the count is asked only of a slate
+    const slate = (() => { try { return (JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "watch.json"), "utf8")).games || []).length; } catch { return 1; } })();
+    ok((kinds.length > 20 || !slate) && !miss.length, "pages (0.208.3): every kind on today's ranked list has an icon and link, a group and a word on the front page, and a word on the player hub", JSON.stringify({ kinds: kinds.length, slate, miss }));
   }
   // 0.208.13 (the user, 12/2, "proceed"): absences compete by rank, so a kept line may take an absence's place (0.208.4's rule is gone)
   ok(/const KEEP_KINDS = \["club", "tv", "awards", "title"\]/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")) && /const kept = \(l\) => KEEP_KINDS\.includes\(l\.kind\) \|\| topChase\(l\);/.test(fs.readFileSync(path.join(root, "src/anticipate/tonight.js"), "utf8")),
@@ -10974,7 +10976,7 @@ await bridgeChecks(ok, root);
     && /data-v="all" class="on">Trailing or tied<\/button><button data-v="down">Trailing<\/button><button data-v="tied">Tied<\/button>/.test(ch) && /get\("data\/swing-shots\.json"\)\.catch\(\(\) => null\)/.test(ch)
     && /<table id="swTab" data-nosort>/.test(ch) && /x\[C\.left\] <= win && \(sit === "all" \|\| \(sit === "tied" \? x\[C\.behind\] === 0 : x\[C\.behind\] > 0\)\)/.test(ch)
     && /"clutch\.html\?who=players#swing", "Clutch"\]/.test(nv) && !/find\.html#t-swing/.test(nv) && !/table\("t-swing"/.test(fd) && /"clutch\.html\?who=players#swing", "In the last 90, 60 or 30 seconds/.test(fd)
-    && /const \{ l2m, zones, swingLog, \.\.\.rest \} = S;/.test(fl) && /"swing-shots\.json"/.test(fl),
+    && /const \{ l2m, zones(?:: espnZones)?, swingLog, \.\.\.rest \} = S;/.test(fl) && /"swing-shots\.json"/.test(fl),   // 0.300.0: zones renamed (NBA.com's charts merged in)
     "shots to tie or take the lead (0.292.0): on the Clutch page's players half with 90/60/30-second and trailing/tied filters and each player's shots under his row; the menu and the Index point there; the file is written beside flowstats.json, not in it");
 }
 // ---------- 0.293.0: every menu link opens its table on its own page ----------
@@ -11164,6 +11166,48 @@ await bridgeChecks(ok, root);
   ok(/cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf) && /github\.event_name == 'schedule' && '--min-gap 25'/.test(wf) && /steps\.read\.outputs\.read != 'no'/.test(wf)
     && r.status === 0 && /not read this time/.test(r.stdout) && fs.readFileSync(of, "utf8") === "read=no\n",
     "0.299.0: Kalshi's workflow starts every 10 minutes in the same hours, and a scheduled start reads only when the last read is 25 minutes old or more (no state saved when it doesn't)", r.stdout + r.stderr);
+}
+// ---------- 0.300.0 (ruling 8): points in the paint and shots near the rim from NBA.com ----------
+// The user, 12/8: "best case would be to get these stats straight from nba.com ... i think we also calculated points within
+// 5 feet, and that is entirely dependent on shot chart location"; his go, "try".
+{
+  const NS = await import("../src/nba/scoring.js");
+  // boxscoremiscv3 as NBA.com answers it (12/2 DAL v ORL's numbers for the teams; two players each)
+  const pl = (id, f, l, min, paint, fb, pot, sc) => ({ personId: id, firstName: f, familyName: l, statistics: { minutes: min, pointsPaint: paint, pointsFastBreak: fb, pointsOffTurnovers: pot, pointsSecondChance: sc } });
+  const misc = { boxScoreMisc: { gameId: "0022600330", homeTeam: { teamTricode: "DAL", statistics: { pointsPaint: 52, pointsFastBreak: 15, pointsOffTurnovers: 17, pointsSecondChance: 10 }, players: [pl(1, "Cooper", "Flagg", "36:10", 30, 9, 10, 6), pl(2, "Daniel", "Gafford", "30:00", 22, 6, 7, 4), pl(3, "Bench", "Guy", "", 0, 0, 0, 0)] },
+    awayTeam: { teamTricode: "ORL", statistics: { pointsPaint: 34, pointsFastBreak: 17, pointsOffTurnovers: 8, pointsSecondChance: 14 }, players: [pl(4, "Paolo", "Banchero", "35:00", 20, 10, 5, 8), pl(5, "Jalen", "Suggs", "30:00", 14, 7, 3, 6)] } } };
+  const M = NS.scoringOf(misc);
+  const H = ["GRID_TYPE", "GAME_ID", "GAME_EVENT_ID", "PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_NAME", "PERIOD", "MINUTES_REMAINING", "SECONDS_REMAINING", "EVENT_TYPE", "ACTION_TYPE", "SHOT_TYPE", "SHOT_ZONE_BASIC", "SHOT_ZONE_AREA", "SHOT_ZONE_RANGE", "SHOT_DISTANCE", "LOC_X", "LOC_Y", "SHOT_ATTEMPTED_FLAG", "SHOT_MADE_FLAG", "GAME_DATE", "HTM", "VTM"];
+  const shot = (pid, name, team, type, zone, dist, made) => ["Shot Chart Detail", "0022600330", 1, pid, name, team, "", 1, 0, 0, "", "", type, zone, "", "", dist, 0, 0, 1, made, "20261202", "DAL", "ORL"];
+  const chart = { resultSets: [{ name: "Shot_Chart_Detail", headers: H, rowSet: [shot(1, "Cooper Flagg", 10, "2PT Field Goal", "Restricted Area", 1, 1), shot(1, "Cooper Flagg", 10, "2PT Field Goal", "In The Paint (Non-RA)", 8, 0),
+    shot(1, "Cooper Flagg", 10, "2PT Field Goal", "Restricted Area", 4, 0), shot(1, "Cooper Flagg", 10, "2PT Field Goal", "In The Paint (Non-RA)", 5, 1), shot(1, "Cooper Flagg", 10, "3PT Field Goal", "Left Corner 3", 22, 1),
+    shot(4, "Paolo Banchero", 20, "3PT Field Goal", "Above the Break 3", 25, 0), shot(4, "Paolo Banchero", 20, "2PT Field Goal", "Mid-Range", 15, 1)] }] };
+  const S = NS.shotsOf(chart, { 10: "DAL", 20: "ORL" });
+  ok(JSON.stringify(M.DAL.t) === "[52,15,17,10]" && M.DAL.p.length === 2 && JSON.stringify(M.ORL.p[0]) === JSON.stringify(["4", "Paolo Banchero", 20, 10, 5, 8])
+    && JSON.stringify(S.DAL[0]) === JSON.stringify(["1", "Cooper Flagg", 3, 5, 1, 2, 1, 1, 1, 1, 1, 2, 2, 4]) && JSON.stringify(S.ORL[0].slice(2)) === "[1,2,0,0,0,1,0,0,0,0,0,0]",
+    "0.300.0 (ruling 8): NBA.com's box score by type is read for each team and each player who played (paint, fast break, off turnovers, second chance), and its shot chart counted per player: every shot, less than 5 feet (NBA.com's own bucket: a 4-foot shot is in, a 5-foot one is not), threes, corner threes, the restricted area, the paint", JSON.stringify([M, S]));
+  // onto a results row: names matched to the box score's players (accents and a suffix aside), ESPN ids
+  const row = () => ({ id: "401", d: "2026-12-02", h: "DAL", a: "ORL", hs: 120, as: 110, m: [[50, 14, 17, 11], [33, 17, 8, 14]], mq: 1, mp: { e1: [0, 28, 6, 10] }, hb: [40, 7], ab: [38, 2],
+    pl: { e1: [0, 1, 36, 30], e2: [0, 1, 30, 18], e4: [1, 1, 35, 22], e5: [1, 1, 30, 16], e9: [1, 0, 0, 0] } });
+  const names = { e1: "Cooper Flagg", e2: "Daniel Gafford", e4: "Paolo Banchero", e5: "Jalen Suggs Jr.", e9: "Nobody" };
+  const file = { id: "0022600330", d: "2026-12-03", home: "DAL", away: "ORL", misc: M, shots: S, sv: NS.SHOTS_V };
+  const r1 = row(), A = NS.applyNbaScoring([r1], [file], names);
+  ok(A.rows === 1 && JSON.stringify(r1.m) === "[[52,15,17,10],[34,17,8,14]]" && JSON.stringify(r1.mp.e1) === "[0,30,6,10,9]" && JSON.stringify(r1.mp.e5) === "[1,14,6,3,7]" && r1.ms === "nba" && !A.unmatched.length,
+    "0.300.0 (ruling 8): a results row takes NBA.com's team totals and each player's paint, second-chance, off-turnover and (new) fast-break points, by his name in that game's box score, a day's difference in dates allowed", JSON.stringify([A, r1.m, r1.mp]));
+  // the zones: a chart short of the box score's shots is not used; a whole one is, and takes the place of ESPN's game
+  const short = NS.nbaZones([row()], [file], names);
+  const whole = NS.nbaZones([{ ...row(), hb: [3, 5], ab: [1, 2] }], [file], names);
+  const merged = NS.mergeZones({ teams: { DAL: [["2026-12-02", "ORL", 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], ["2026-11-30", "MIA", 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]] }, players: {} }, whole);
+  ok(!short.games.length && short.short.length === 1 && whole.games.length === 1 && JSON.stringify(whole.teams.DAL[0]) === JSON.stringify(["2026-12-02", "ORL", 1, 2, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0])
+    && JSON.stringify(whole.players.e1.g[0]) === JSON.stringify(["2026-12-02", "ORL", 1, 2, 1, 1, 1, 1]) && JSON.stringify(whole.players.e2.g[0].slice(2)) === "[0,0,0,0,0,0]"
+    && merged.teams.DAL.length === 2 && merged.teams.DAL[1][2] === 1 && merged.teams.DAL[0][2] === 1 && merged.from.nba === 1,
+    "0.300.0 (ruling 8): shot zones come from NBA.com's chart for a game whose chart has every shot of the box score (else the play-by-play's stay), each player who played counted (no shot is zeros), and NBA.com's game takes ESPN's place", JSON.stringify([short, whole.teams, merged.teams]));
+  // the pull reads them for every game, and the season's files have them
+  const fr = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8"), dir = path.join(root, "history", "nbacom", "2026-27");
+  const files = fs.readdirSync(dir).filter((f) => /^g-\d+\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
+  const have = files.filter((j) => j.misc && j.shots && j.sv === NS.SHOTS_V).length;
+  ok(/boxscoremiscv3\?GameID=/.test(fr) && /shotchartdetail\?/.test(fr) && /scoringTried/.test(fr) && have >= files.length - 4,
+    "0.300.0 (ruling 8): the nightly pull reads NBA.com's box score by type and shot chart for every game on file (a game NBA.com hasn't posted them for is tried again for a week), and the season's games have them", `${have} of ${files.length}`);
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

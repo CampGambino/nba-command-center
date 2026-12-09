@@ -1605,12 +1605,23 @@ try {
     // matchup items (EDGE.perGame of them, the page shows them first); the whole table goes to docs/data/edges.json.
     try {
       const { edges, EDGE } = await import("../src/situations/edges.js");
-      const E = edges({ rows, names: NAMES, tonight, teamFiles });
+      // 0.300.0 (ruling 8; the user, 12/8: "best case would be to get these stats straight from nba.com"): NBA.com's own
+      // scoring by type (team and player paint, fast-break, off-turnover and second-chance points) wherever the pull has
+      // read a game (history/nbacom, src/nba/scoring.js), ESPN's and the play-by-play count elsewhere. On copies of the rows,
+      // so nothing NBA.com says is written into history/results.
+      let erows = rows, nbaGames = 0;
+      try {
+        const { applyNbaScoring, readNbaFiles } = await import("../src/nba/scoring.js");
+        erows = rows.map((r) => ({ ...r }));
+        const A = applyNbaScoring(erows, readNbaFiles(path.join(root, "history", "nbacom", SEASON), fs), NAMES); nbaGames = A.rows;
+        console.log(`scoring by type: NBA.com's for ${A.rows} of ${A.of} games${A.unmatched.length ? ` (${A.unmatched.length} player lines not matched to a box score: ${[...new Set(A.unmatched)].slice(0, 5).join(", ")})` : ""}`);
+      } catch (e) { erows = rows; console.error(`NBA.com scoring not used: ${e.message}`); }
+      const E = edges({ rows: erows, names: NAMES, tonight, teamFiles });
       for (const g of m) {
         const mine = (E.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).slice(0, EDGE.perGame);
         g.items = [...g.items, ...mine].sort((a, b) => b.score - a.score);
       }
-      fs.writeFileSync(path.join(root, "docs", "data", "edges.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, ...E }));
+      fs.writeFileSync(path.join(root, "docs", "data", "edges.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, ...E, nba: nbaGames }));
       console.log(`edges: ${E.covered} of ${E.total} games have scoring by type; ${E.table.length} teams ranked; ${E.games.reduce((a, g) => a + g.items.length, 0)} lopsided matchups tonight`);
     } catch (e) { console.error(`edges not written: ${e.message}`); }
     // 0.251.0 (the user, 12/5): shots within 5 feet, threes and corner threes, team and player against the defenses that

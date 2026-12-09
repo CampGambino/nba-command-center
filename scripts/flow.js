@@ -111,7 +111,18 @@ try {
       S.seeded = seededCounts(JSON.parse(fs.readFileSync(sf, "utf8")).lists, S.bigQuarters, teamOf, S.bigGames);
     }
   } catch (e) { console.error("seeded lists:", e.message); }
-  const { l2m, zones, swingLog, ...rest } = S;
+  const { l2m, zones: espnZones, swingLog, ...rest } = S;
+  // 0.300.0 (ruling 8; the user, 12/8: "i think we also calculated points within 5 feet, and that is entirely dependent on
+  // shot chart location, which in itself is faulty"): NBA.com's shot charts (history/nbacom, src/nba/scoring.js) wherever
+  // a game's chart has every shot its box score has; the play-by-play's coordinates elsewhere.
+  let zones = espnZones;
+  try {
+    const { nbaZones, mergeZones, readNbaFiles } = await import("../src/nba/scoring.js");
+    const { SEASON } = await import("../src/season.js");
+    const nz = nbaZones(rows, readNbaFiles(path.join(root, "history", "nbacom", SEASON), fs), store.names || {});
+    zones = mergeZones(espnZones, nz);
+    console.log(`shot zones: NBA.com's charts for ${nz.games.length} of ${entries.length} games${nz.short.length ? `; ${nz.short.length} short of the box score (${nz.short.slice(0, 3).join(", ")}), the play-by-play's used` : ""}`);
+  } catch (e) { console.error("NBA.com shot zones not used:", e.message); }
   // 0.292.0: each shot to tie or take the lead late, for the Clutch page (flowstats.json keeps its season totals, `swing`)
   if (swingLog) fs.writeFileSync(path.join(root, "docs", "data", "swing-shots.json"), JSON.stringify({ v: 1, generatedAt: new Date().toISOString(), through: entries.reduce((d, e) => (e.row?.d > d ? e.row.d : d), ""), games: S.games, ...swingLog }));
   // 0.251.0: shots by zone, game by game, in their own file (NBA Live loads flowstats.json and has no use for them).

@@ -8,6 +8,12 @@
  *     from them), loose balls recovered, box-outs
  * One file a game in <out>/g-<gameId>.json: { id, d, home, away, rot: { TRI: [[personId, name, in, out, pts, ptDiff]] },
  * hustle: { TRI: [[personId, name, min, contested2, contested3, deflections, charges, screenAst, screenAstPts, looseBalls, boxOuts]] } }
+ * 0.300.0 (ruling 8), two more a game, kept as counts in the same file:
+ *   - stats.nba.com boxscoremiscv3: NBA.com's own points in the paint, on the fast break, off turnovers and second-chance
+ *     points, for each team and player: misc: { TRI: { t: [paint, fb, pot, sc], p: [[personId, name, paint, fb, pot, sc]] } }
+ *   - stats.nba.com shotchartdetail: every shot's distance and zone, counted for each player:
+ *     shots: { TRI: [[personId, name, ...SHOT_COLS]] }, sv (made and tried: every shot, less than 5 feet, threes, corner threes, the
+ *     restricted area, the paint)
  * Resumable (games already on file are skipped). 1.5 seconds between requests.
  *   NODE_USE_ENV_PROXY=1 node tools/fetch-rotations.mjs [--out history/nbacom/2026-27] [--season 2026-27] [--max N] [--quick]
  *     [--post] [--types r,pi,p]
@@ -21,6 +27,7 @@ import { wholeRotation, gameLength } from "../src/situations/played.js";   // 0.
 import { rotationFromPlays, plainName, clockSeconds } from "../src/gameflow/rotation.js";   // 0.287.0: or it is rebuilt from the play-by-play
 import { expandFeeds } from "../src/gameflow/feeds.js";
 import { buildStints } from "../src/gameflow/model.js";
+import { scoringOf, shotsOf, SHOTS_V } from "../src/nba/scoring.js";   // 0.300.0: NBA.com's scoring by type and shot chart, counted
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 // 0.154.0: the season comes from src/season.js (it was written in as "2026-27": the daily pull would have kept reading
@@ -148,3 +155,33 @@ for (const g of todo) {
   if (++n % 20 === 0) console.log(`  ${n} read`);
 }
 console.log(`done: ${n} read, ${failed} not read`);
+
+// 0.300.0 (ruling 8; the user, 12/8: "best case would be to get these stats straight from nba.com. right now I think we are
+// fudging the numbers based on shot chart from players to place them in those areas ... i think we also calculated
+// points within 5 feet, and that is entirely dependent on shot chart location"; then "try", 11:34 PM): each game on file
+// gets NBA.com's scoring by type and its shot chart, counted. A game read before this (the season's first 340) gets them
+// on the next run; one whose answer is empty or short is tried again for RETRY_DAYS, then left. --no-scoring skips it.
+if (!process.argv.includes("--no-scoring")) {
+  const SMAX = +arg("--scoring-max", "100000");
+  const read = (g) => { try { return JSON.parse(fs.readFileSync(fileOf(g), "utf8")); } catch { return null; } };
+  const needs = (j) => j && (!j.misc || !j.shots || j.sv !== SHOTS_V) && (!j.scoringTried || daysSince(j.d) <= RETRY_DAYS);
+  const stodo = [...games.values()].filter((g, i) => i % PN === PK && (!TYPES || TYPES.includes(g.type)) && needs(read(g))).slice(0, SMAX);
+  console.log(`scoring by type and shot charts: ${stodo.length} games to read`);
+  let sn = 0, sfail = 0;
+  for (const g of stodo) {
+    const j0 = read(g);   // only what the file lacks is asked for
+    const mj = j0?.misc ? null : await get(`https://stats.nba.com/stats/boxscoremiscv3?GameID=${g.id}&StartPeriod=0&EndPeriod=0&StartRange=0&EndRange=0&RangeType=0`); if (mj) await sleep(1500);
+    const sj = j0?.shots && j0.sv === SHOTS_V ? null : await get(`https://stats.nba.com/stats/shotchartdetail?AheadBehind=&ClutchTime=&ContextFilter=&ContextMeasure=FGA&DateFrom=&DateTo=&EndPeriod=&EndRange=&GameID=${g.id}&GameSegment=&LastNGames=0&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&Period=0&PlayerID=0&PlayerPosition=&RangeType=&RookieYear=&Season=${SEASON}&SeasonSegment=&SeasonType=${{ r: "Regular+Season", pi: "PlayIn", p: "Playoffs" }[g.type] || "Regular+Season"}&StartPeriod=&StartRange=&TeamID=0&VsConference=&VsDivision=`); if (sj) await sleep(1500);
+    const misc = mj ? scoringOf(mj) : null, shots = sj ? shotsOf(sj, triOf) : null;
+    const j = read(g);
+    if (!j) continue;
+    const ok = (x) => x && [g.home, g.away].every((t) => x[t]);
+    if (ok(misc)) j.misc = misc;
+    if (ok(shots)) { j.shots = shots; j.sv = SHOTS_V; }
+    if (!j.misc || !j.shots || j.sv !== SHOTS_V) { j.scoringTried = todayET; sfail++; console.log(`  ${g.d} ${g.away}@${g.home}: NBA.com has no ${[!j.misc && "scoring by type", !j.shots && "shot chart"].filter(Boolean).join(" or ")} yet`); }
+    else delete j.scoringTried;
+    fs.writeFileSync(fileOf(g), JSON.stringify(j));
+    if (++sn % 20 === 0) console.log(`  ${sn} read`);
+  }
+  console.log(`scoring done: ${sn} read, ${sfail} still lacking`);
+}
