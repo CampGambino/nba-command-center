@@ -156,7 +156,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const off = run({ games: pre, extra: { location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") + "&cchold=off&ccprepass=off" } } }); await flush();
     const none = run({ games: [] }); await flush();
     fresh.ctx.runAlertChecks(); await flush();   // NBA Live's own pass later: the same cards, none twice
-    ok(preKeys.length === 4 && fresh.orig() === 2 && fresh.ctx.CC_BRIDGE.state.prePasses === 1 && fresh.ctx.CC_BRIDGE.version === 76
+    ok(preKeys.length === 4 && fresh.orig() === 2 && fresh.ctx.CC_BRIDGE.state.prePasses === 1 && fresh.ctx.CC_BRIDGE.version >= 76
       && [...fresh.cards.keys()].filter((k) => k.startsWith("cc-pre-")).length === 4
       && live.orig() === 0 && live.ctx.CC_BRIDGE.state.prePasses == null && off.orig() === 0 && ![...off.cards.keys()].some((k) => k.startsWith("cc-pre-")) && none.orig() === 0,
       "bridge v76: once its files are in and no game on the slate has started, the bridge runs NBA Live's checks once itself, so the pre-game cards are up at once (not at NBA Live's next pass); never once a game is live, with no games, or with ?ccprepass=off",
@@ -814,6 +814,26 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(Object.keys(mc).sort().join(" ") === "q1-fg-longest w1-fgm" && mc["w1-fgm"].icon === "🔥 9 STRAIGHT GAMES" && mc["w1-fgm"].text === "Big Man (AAA) — 12+ made field goals in 9 straight games: tied for the 6th-longest run in a season since 1973-74 (with Michael Jordan in 1992-93)"
       && mc["q1-fg-longest"].icon === "🎯 14 STRAIGHT MAKES" && mc["q1-fg-longest"].text === "Quick One (AAA) — has made his last 14 field goals (9 coming in, 5-for-5 tonight): the longest run in the NBA this season (was 13, Robert Williams III)",
       "bridge v50 (0.217.0): a run of big made-shot games is carded when tonight's box score reaches the number (not at 9 of 12); makes in a row across games are carded when a perfect night reaches the season's longest (not after a miss tonight, not short of the bar)", JSON.stringify(mc));
+    // v77 (the user, 12/8: "it looks like he missed a free throw tonight yet the alert is stuck on 4-4"): a miss after the card
+    // went up ends it, at the count the plays show; "at least" the count last shown when the plays don't add up to the box score
+    {
+      tonightData.makeRuns = [{ id: "o2", name: "Filler", team: "AAA", kind: "ft", n: 30, from: "2026-11-20", bar: 35, top: { n: 51, name: "Stephen Curry" } }];
+      const ftp = (made) => ({ playerId: "o2", qtr: 2, clock: "5:00", badge: "", text: `Filler ${made ? "makes" : "misses"} free throw 1 of 2` });
+      const box = (ftm, fta) => ({ away: [P("o2", "Filler", { pts: ftm, ftm, fta })], home: [P("h1", "Home Guy", { pts: 10 })] });
+      const G = gm({ boxscore: box(6, 6), plays: [1, 1, 1, 1, 1, 1].map(ftp) });
+      const r = await go(G), up = r.cards.get("cc-makes-rr1-o2-ft-top3");
+      G[0].boxscore = box(7, 8); G[0].plays = [1, 1, 1, 1, 1, 1, 0, 1].map(ftp); r.ctx.runAlertChecks(); await flush();
+      const end = r.cards.get("cc-makes-rr1-o2-ft-top3");
+      const r2 = await go(gm({ boxscore: box(6, 6), plays: [] })); const G2 = r2.ctx.GAMES; G2[0].boxscore = box(7, 8); r2.ctx.runAlertChecks(); await flush();
+      const loose = r2.cards.get("cc-makes-rr1-o2-ft-top3");
+      const r3 = await go(gm({ boxscore: box(3, 4), plays: [] }));   // a miss with no card up: nothing
+      delete tonightData.makeRuns;
+      ok(up?.icon === "🎯 36 STRAIGHT MAKES" && end?.icon === "🧊 RUN ENDS AT 36" && end.text === "Filler (AAA) — his run of 36 straight free throws ended tonight (7-for-8; 30 coming in). This season's longest: 51, Stephen Curry"
+        && end.statLine === "7-8 FT" && loose?.icon === "🧊 RUN ENDS AT 36+" && /his run of at least 36 straight free throws ended tonight \(7-for-8; 30 coming in\)/.test(loose.text)
+        && ![...r3.cards.keys()].some((k) => k.startsWith("cc-makes-")),
+        "bridge v77: a run of makes whose card is up ends with a miss tonight: the card says the count it ended at (his makes before the miss, from the plays), or at least the count it last showed when the plays don't add up; no card for a run that hadn't reached its bar",
+        JSON.stringify([up?.icon, end?.icon, end?.text, loose?.icon, loose?.text]));
+    }
     const r3 = await go(gm()), q3 = rare(r3);
     ok(Object.keys(q3).sort().join(" ") === "v1 w1" && q3.w1.icon === "🦄 ONE OF ONE" && q3.w1.text === "Big Man (AAA) — 52 points and 24 rebounds: no one else has done that since 1973-74"
       && q3.w1.sub === "Command Center · regular season, box scores since 1973-74" && q3.w1.statLine === "52 PTS · 24 REB"

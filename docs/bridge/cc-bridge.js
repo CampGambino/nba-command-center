@@ -275,7 +275,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 76;
+  var VERSION = 77;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2085,6 +2085,31 @@ function teamStake(t, g) {
   //   makeRuns: consecutive makes across games (this season's play-by-play). His run coming in plus tonight's makes while
   //     he hasn't missed; a card when it reaches this season's three longest, ties the longest, and passes it. ----
   var MAKE_WORD = { fg: "field goals", fg3: "threes", ft: "free throws" }, MAKE_FIELDS = { fg: ["fgm", "fga"], fg3: ["tpm", "tpa"], ft: ["ftm", "fta"] };
+  // v77: which of a player's plays are an attempt of this kind, and whether it went in (ESPN's play text, as NBA Live passes it)
+  var MAKE_PLAY = { ft: function (t) { return /free throw/i.test(t); }, fg3: function (t) { return !/free throw/i.test(t) && /three point|3-pt|three-point/i.test(t); },
+    fg: function (t) { return !/free throw/i.test(t); } };
+  function makesBeforeMiss(game, p, kind, made, att) {
+    var mine = (game.plays || []).filter(function (x) { return x && String(x.playerId) === String(p.id); }).map(function (x) { return String(x.text || x.desc || ""); })
+      .filter(function (t) { return /\b(makes|misses)\b/i.test(t) && MAKE_PLAY[kind](t); });
+    var ins = mine.filter(function (t) { return /\bmakes\b/i.test(t); }).length;
+    if (ins !== made || mine.length !== att) return null;          // the plays don't add up to the box score: no exact count
+    var k = 0;
+    for (var i = 0; i < mine.length && /\bmakes\b/i.test(mine[i]); i++) k++;
+    return k;
+  }
+  function makeRunEnded(game, p, name, team, r, made, att, tag, scr) {
+    var base = "cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-", up = ["longest", "tied", "top3"].filter(function (t) { return state.keys[base + t]; });
+    if (!up.length) return;                                        // no card went up for this run tonight: nothing to correct
+    var k = makesBeforeMiss(game, p, r.kind, made, att), shown = state.makeShown && state.makeShown[base];
+    var n = k != null ? r.n + k : shown || r.n, ends = (k != null ? "" : "at least ") + n;
+    fire(base + up[0], {
+      type: "streak", icon: "🧊 RUN ENDS AT " + n + (k != null ? "" : "+"),
+      text: name + " (" + team + ") — his run of " + ends + " straight " + MAKE_WORD[r.kind] + " ended tonight (" + made + "-for-" + att + "; " + r.n + " coming in). This season's longest: " + r.top.n + ", " + r.top.name,
+      statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[made + "-" + att, r.kind === "fg" ? "FG" : r.kind === "fg3" ? "3PT" : "FT"]]) : "",
+      sub: "Command Center · consecutive makes across games, from this season's play-by-play", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+    });
+    up.slice(1).forEach(function (t) { dropCard(base + t); });   // one card for the run: the others it went through go
+  }
   function madeShotChecks(game, sides, box, tag, scr) {
     var T = state.tonight;
     if (!T || (state.data && T.today !== state.data.today)) return;
@@ -2108,9 +2133,16 @@ function teamStake(t, g) {
         B.forEach(function (r) {
           if (String(r.id) !== String(p.id) || r.team !== team) return;
           var f = MAKE_FIELDS[r.kind], made = Number(p[f[0]]) || 0, att = Number(p[f[1]]) || 0;
-          if (!made || made !== att) return;   // a miss tonight ended the run he brought in; the box score can't order tonight's shots
+          // v77 (the user, 12/8, of "36 STRAIGHT MAKES … 4-for-4 tonight" still up with Nickeil Alexander-Walker 6-for-7 at the
+          // line: "it looks like he missed a free throw tonight yet the alert is stuck on 4-4"): a miss tonight ends the run,
+          // and a card already up for it now says so, at the count the plays show (his makes before his first miss tonight),
+          // or "at least" the count the card last showed when the plays don't add up to the box score. Before v77 the miss
+          // only stopped the card from updating.
+          if (made !== att) { makeRunEnded(game, p, name, team, r, made, att, tag, scr); return; }
+          if (!made) return;
           var n = r.n + made;
           if (n < r.bar) return;
+          (state.makeShown = state.makeShown || {})["cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-"] = n;   // v77: the count last shown, should a miss end it
           var tier = n > r.top.n ? "longest" : n === r.top.n ? "tied" : "top3";
           fire("cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-" + tier, {
             type: "streak", icon: "🎯 " + n + " STRAIGHT MAKES",
