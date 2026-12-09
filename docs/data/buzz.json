@@ -1,166 +1,165 @@
 {
- "id": "2026-12-07",
- "date": "2026-12-07",
- "generatedAt": "2026-12-08T13:19:05.132Z",
+ "id": "2026-12-08",
+ "date": "2026-12-08",
+ "generatedAt": "2026-12-09T13:20:04.391Z",
  "searched": [
-  "ESPN scoreboard for 12/7 (4 games, all regular season)",
-  "AP recaps for all 4 games (ESPN summary API, article.story)",
-  "NBA.com: Scottie Barnes ties Raptors record with career-high 54 points",
-  "CP24 / Canadian Press: Barnes matches Raptors record, now fourth in NBA scoring",
-  "ESPN: Stephen Curry scores 47 in return as Warriors top Pelicans",
-  "Yahoo Sports: Curry erupts in return from oblique injury",
-  "Bleacher Report: Curry 47 box score and highlights",
-  "Web searches for Barnes, Curry and Pacers-Heat coverage (NBA.com's Starting 5 for 12/8 did not turn up)"
+  "ESPN summary API: AP recaps for both NBA Cup semifinals (401937079, 401937080)",
+  "ESPN: Wembanyama drops 35 as Spurs steamroll Grizzlies",
+  "ESPN recap: Celtics 111-97 Hawks",
+  "San Antonio Express-News via Yahoo: 3 takeaways",
+  "Yahoo Sports live blogs: Celtics-Hawks and Grizzlies-Spurs",
+  "NBC Sports player news: Wembanyama scores 35",
+  "WSB-TV/AP via Yahoo: Celtics eliminate Hawks"
  ],
- "summary": "Scottie Barnes tied the Raptors' scoring record with a career-high 54 (the NBA's best game this season) and 23 field goals; Stephen Curry came back from nine games out with 47 and nine threes as Golden State ended a six-game road skid. 15 claims: 14 true, 1 can't check. 12 found (11 by the site, 5 by NBA Live, 4 by both), 2 missed: Curry's 156 games with 7+ threes, and the Nets' first back-to-back wins of the season.",
+ "summary": "Both NBA Cup semifinals were blowouts: Victor Wembanyama scored 20 in the first quarter and 35 overall as San Antonio led wire-to-wire at Memphis to reach a second straight Cup final, and Jayson Tatum hit a season-high seven threes as Boston won at Atlanta to reach its first. 15 claims: 11 true, 1 wrong, 3 can't check. 6 found (all 6 by the site, 2 also by NBA Live), 5 missed: four of them Cup bracket history (Spurs' second final, Celtics' first, Hawks' second semifinal loss) or Wembanyama's 2-7 career record vs Memphis, plus Castle's five 20-point games in seven.",
  "items": [
   {
-   "claim": "Scottie Barnes scored a career-high 54 against Charlotte, tying Fred VanVleet's Raptors single-game record",
-   "player": "Scottie Barnes",
-   "team": "TOR",
-   "source": "AP recap / NBA.com",
-   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
-   "verdict": "true",
-   "ours": "found",
-   "note": "TOR box score: 54 pts, 23-38 FG, 1-3 3PT, 7-10 FT, 7 reb, 7 ast in 39 min. His previous career high was 41 (twice this season, last 11/29 vs DEN; career logs through 2025-26 top out at 35). The franchise-record part reaches before our data (Carter, 2000). Streaks & outliers: career high (previous 41); NBA Live: ⭐ CAREER HIGH."
-  },
-  {
-   "claim": "Barnes's 54 points are the most by any player in a game this season",
-   "player": "Scottie Barnes",
-   "team": "TOR",
-   "source": "NBA.com / Canadian Press",
-   "url": "https://www.cp24.com/news/sports/2026/12/08/staying-hot-barnes-matches-raptors-record-with-54-points-now-fourth-in-nba-scoring/",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Before the game the season's best was Luka Doncic's 53 (11/6 vs POR) in highs.json; highs.json now lists Barnes's 54 as the NBA single-game best. NBA Live: 🏅 SEASON BEST (45+ points, beats 53)."
-  },
-  {
-   "claim": "Barnes made 23 field goals (23 of 38), the most by any player this season and a new Raptors record",
-   "player": "Scottie Barnes",
-   "team": "TOR",
-   "source": "NBA.com / Canadian Press",
-   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
-   "verdict": "true",
-   "ours": "found",
-   "note": "23-38 FG in the box score. Before the game the season's most field goals was Victor Wembanyama's 20 (11/21 vs NOP); highs.json now lists Barnes's 23 as the NBA single-game best. The Raptors-record part (Carter and Villanueva at 20) reaches before our data. Site: highs.json NBA single-game bests (FGM 23)."
-  },
-  {
-   "claim": "Barnes scored 31 points in the first half, tying Chris Bosh and DeMar DeRozan for the Raptors' record for a half",
-   "player": "Scottie Barnes",
-   "team": "TOR",
+   "claim": "Jayson Tatum scored 33 with 10 rebounds and made a season-high seven 3-pointers (on 11 tries) as Boston beat Atlanta to reach the NBA Cup final",
+   "player": "Jayson Tatum",
+   "team": "BOS",
    "source": "AP recap",
-   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
+   "url": "https://www.espn.com/nba/recap?gameId=401937079",
    "verdict": "true",
    "ours": "found",
-   "note": "Quarter lines: 16 in the 1st (8-11 FG), 15 in the 2nd (6-11) = 31. Game Flow halves: 4th-best half in the NBA this season (behind Doncic 33, Gilgeous-Alexander 32, Wembanyama 32). The franchise half record reaches before our data."
+   "note": "BOS box score: 33 pts, 10-17 FG, 7-11 3PT, 10 reb. Previous season high 6 threes (11/24 vs WAS); career high is 9, so not a career high. Streaks & outliers: 7 threes, season high (previous 6). Briefing after the game: his 7th game with 30+ points, 10+ rebounds and 7+ threes. NBA Live: 🏆 CUP LIST (7 threes is 2nd-most in any Cup knockout game, behind Marcus Smart's 8, in cupbests.json before tip)."
   },
   {
-   "claim": "Barnes has scored 30 or more in five straight games",
-   "player": "Scottie Barnes",
-   "team": "TOR",
-   "source": "AP recap / Canadian Press",
-   "url": "https://www.cp24.com/news/sports/2026/12/08/staying-hot-barnes-matches-raptors-record-with-54-points-now-fourth-in-nba-scoring/",
+   "claim": "Victor Wembanyama scored 20 points in the first quarter, hitting four threes, on his way to 35 points and 14 rebounds",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "ESPN story; Express-News",
+   "url": "https://www.espn.com/nba/story/_/id/50729150/victor-wembanyama-spurs-steamroll-grizzlies-reach-nba-cup-final",
    "verdict": "true",
    "ours": "found",
-   "note": "TOR logs: 31 (11/23), 34, 41, 39, 54 (he missed 12/2). Before the game: briefing #5 (30+ in 4 straight; one more would make him the third Raptor since 1973-74 to do it 5 straight, after DeRozan '16-17 and Trent '21-22); prep now has the 5-game run. NBA Live: 30-point-game streak (3+)."
+   "note": "Quarter lines: 20 in the 1st (6-9 FG, 4-5 3PT, 4-5 FT), then 4, 8 and 3 = 35; 14 reb in the box score. Game Flow: in the season's top player quarters (quarters and bigQuarters lists, 20 in the 1st vs MEM). NBA Live: 15+ points in a quarter."
   },
   {
-   "claim": "Stephen Curry scored 47 in his return from a nine-game absence, a season high, with 9 of 12 from three",
-   "player": "Stephen Curry",
-   "team": "GSW",
-   "source": "AP recap / Yahoo Sports",
-   "url": "https://www.espn.com/nba/story/_/id/50719655/stephen-curry-scores-47-return-warriors-top-pelicans",
-   "verdict": "true",
-   "ours": "found",
-   "note": "GSW box score: 47 pts, 14-21 FG, 9-12 3PT in 31 min; first game since 11/11 (GSW played 9 without him). Previous season highs: 44 points (10/28 vs MIN), 8 threes (10/30 vs LAL). Streaks & outliers: season high in points (previous 44) and threes (previous 8)."
-  },
-  {
-   "claim": "Curry made his first seven 3-point attempts of the game",
-   "player": "Stephen Curry",
-   "team": "GSW",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/story/_/id/50719655/stephen-curry-scores-47-return-warriors-top-pelicans",
+   "claim": "That was the third 20-point quarter of Wembanyama's career",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "Express-News via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/3-takeaways-wembanyamas-35-points-083211590.html",
    "verdict": "can't check",
    "ours": "n/a",
-   "note": "Quarter lines are consistent (2-2 3PT in the 1st, 3-3 in the 2nd, 3-4 in the 3rd, 1-3 in the 4th), but we don't keep the order of shots within the 3rd quarter."
+   "note": "Game Flow's season quarter list has this as his only 20-point quarter this season; we don't keep player quarter lines from earlier seasons (only last season's 4th quarters)."
   },
   {
-   "claim": "Curry had 37 points through three quarters after scoring 21 in the first half",
-   "player": "Stephen Curry",
-   "team": "GSW",
-   "source": "Yahoo Sports",
-   "url": "https://sports.yahoo.com/nba/breaking-news/article/stephen-curry-erupts-in-return-from-oblique-injury-drops-47-points-to-lead-warriors-past-pelicans-034734023.html",
+   "claim": "Wembanyama has scored 25 or more in 10 straight games",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "NBC Sports player news",
+   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-09/wembanyama-scores-35-spurs-return-to-cup-final",
    "verdict": "true",
    "ours": "found",
-   "note": "Quarter lines: 9, 12, 16, 10. The 16 in the 3rd (5-7 FG, 3-4 3PT, 4-4 FT) puts him at 37 through three. NBA Live: 15+ points in a quarter."
+   "note": "SAS logs since 11/15: 26, 25, 32, 50, 44, 25, 40, 34, 40, 35 (12 on 11/13 before it). Streaks & outliers: 25+ points, 10 straight since 11/15 (his own best before: 5); also 20+ in 10 straight and 30+ in 4 straight."
   },
   {
-   "claim": "Curry now has 156 career games with seven or more threes, nearly 100 more than anyone else (Klay Thompson, 57)",
-   "player": "Stephen Curry",
-   "team": "GSW",
-   "source": "Bleacher Report",
-   "url": "https://bleacherreport.com/articles/25542865-stephen-curry-scores-47-box-score-stats-highlights-warriors-star-injury-return-vs-pelicans",
+   "claim": "Wembanyama came in 2-7 in his career against Memphis, his worst record against any West team, scoring about 21.8 a game against them",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "Express-News via Yahoo",
+   "url": "https://sports.yahoo.com/nba/articles/3-takeaways-wembanyamas-35-points-083211590.html",
    "verdict": "true",
    "ours": "missed",
-   "note": "Career logs (regular season): Curry 154 through 2025-26 plus 2 this season (8 on 10/30, 9 tonight) = 156; Thompson 53 plus 4 this season = 57; next among current players Lillard 50. The site's feat line before the game counted his 35-point, 5+-three games (next would be his 158th), not 7+-three games.",
-   "cut": "Career count of games with N+ threes (5, 7, 9...) for the NBA leader, with the gap to the next player, as a feat line when he adds one"
+   "note": "Career logs: 9 regular-season games vs MEM through 2025-26, 2-7, 196 points (21.8); next-worst West records DEN 2-5 and MIN 3-6. This was the teams' first meeting this season. His 35 is also his most against Memphis (previous 31, 3/22/24). No line on the site gave his record vs MEM.",
+   "cut": "A player's career W-L against tonight's opponent when it is his worst (or best) against any team or conference, from the career logs"
   },
   {
-   "claim": "The Warriors won on the road for the first time in 40 days",
-   "team": "GSW",
-   "source": "Yahoo Sports",
-   "url": "https://sports.yahoo.com/nba/breaking-news/article/stephen-curry-erupts-in-return-from-oblique-injury-drops-47-points-to-lead-warriors-past-pelicans-034734023.html",
+   "claim": "The Spurs led wire-to-wire in their 109-91 win at Memphis",
+   "team": "SAS",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/story/_/id/50729150/victor-wembanyama-spurs-steamroll-grizzlies-reach-nba-cup-final",
    "verdict": "true",
    "ours": "found",
-   "note": "GSW's last road win was 10/28 at MIN (40 days before 12/7), followed by 6 straight road losses (11/11 to 11/27). teamlive.json before the game listed the 6-game road losing streak. NBA Live: 🧊 TEAM STREAK ENDS."
+   "note": "Game Flow leadTable: SAS wireGames lists 12/8 at MEM 109-91, their 2nd wire-to-wire win this season (also 11/13 vs GSW)."
   },
   {
-   "claim": "Tyrese Haliburton scored a season-high 33 in 21 minutes, going 11 of 15 with six threes",
-   "player": "Tyrese Haliburton",
-   "team": "IND",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937103",
-   "verdict": "true",
-   "ours": "found",
-   "note": "IND box score: 33 pts, 11-15 FG, 6-8 3PT in 21 min, his 6th game of the season. Previous season highs 24 points (10/25 vs BKN) and 4 threes. Streaks & outliers: season high in points (previous 24) and threes (previous 4)."
-  },
-  {
-   "claim": "The Pacers' 138 points were their most this season, and the win was their third straight, their longest streak of the season",
-   "team": "IND",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937103",
-   "verdict": "true",
-   "ours": "found",
-   "note": "IND results: previous high 136; current W3 since 12/1 (Haliburton's return), no earlier run longer than 2. Briefing after the game: 'The Pacers scored 138 vs the Heat: their most this season' (with 58.8% shooting, their best). The season-best streak part is only in the Streaks & outliers team table as W3, without the season-best tag."
-  },
-  {
-   "claim": "The Nets won consecutive games for the first time this season",
-   "team": "BKN",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937105",
+   "claim": "San Antonio is the first team to reach two NBA Cup finals, returning for a second straight year after losing last year's to the Knicks",
+   "team": "SAS",
+   "source": "Express-News via Yahoo; AP recap",
+   "url": "https://sports.yahoo.com/nba/articles/3-takeaways-wembanyamas-35-points-083211590.html",
    "verdict": "true",
    "ours": "missed",
-   "note": "BKN results: W 12/2 at OKC, W 12/7 at CHI; no earlier pair of wins in a row this season (3-11 start, 4-4 since). Streaks & outliers team table shows BKN W2, but no line says it's their first winning streak.",
-   "cut": "A team's first winning streak of the season (or a new season-long win streak) as a team line after the game"
+   "note": "cuphistory.json finals: 2023 LAL over IND, 2024 MIL over OKC, 2025 NYK over SAS (124-113); SAS now the only franchise with two final trips. No line on the site said it.",
+   "cut": "A franchise's NBA Cup knockout history after each knockout game (first semifinal/final, Nth final, back-to-back finals, Nth semifinal loss), from cuphistory.json"
   },
   {
-   "claim": "Charlotte lost its ninth straight road game",
-   "team": "CHA",
+   "claim": "The Celtics reached the NBA Cup final for the first time",
+   "team": "BOS",
    "source": "AP recap",
-   "url": "https://www.nba.com/news/scottie-barnes-ties-raptors-record-with-career-high-54-points",
+   "url": "https://www.espn.com/nba/recap?gameId=401937079",
    "verdict": "true",
-   "ours": "found",
-   "note": "CHA results: won the opener at BKN 10/21, then 0-9 on the road. Streaks & outliers team table: CHA road L9."
+   "ours": "missed",
+   "note": "cuphistory.json: BOS had never played in a Cup semifinal or final before (out in the 2023 quarterfinals); the 2026 semifinal was its first. Not on the site.",
+   "cut": "A franchise's NBA Cup knockout history after each knockout game (first semifinal/final, Nth final, Nth semifinal loss), from cuphistory.json"
   },
   {
-   "claim": "Danny Wolf scored 22 with 10 rebounds, hitting 6 of 8 threes",
-   "player": "Danny Wolf",
-   "team": "BKN",
+   "claim": "Atlanta has now lost in the NBA Cup semifinals twice",
+   "team": "ATL",
    "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937105",
+   "url": "https://sports.yahoo.com/nba/articles/boston-celtics-eliminate-atlanta-hawks-112002751.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "cuphistory.json: ATL lost the 2024 semifinal at MIL 110-102 and the 2026 semifinal to BOS 111-97; no other ATL semifinal. Not on the site.",
+   "cut": "A franchise's NBA Cup knockout history after each knockout game (first semifinal/final, Nth final, Nth semifinal loss), from cuphistory.json"
+  },
+  {
+   "claim": "Boston is the first wild-card team to reach a Cup final, and San Antonio became the second hours later",
+   "source": "Yahoo Sports live blog",
+   "url": "https://sports.yahoo.com/nba/live/celtics-hawks-nba-cup-live-updates-score-semifinals-stats-highlights-231713589.html",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "cuphistory.json has every Cup game and round but not group assignments or how each team qualified (BOS, ATL, SAS and MEM all went 3-1 in group play; ATL beat BOS 87-86 on 11/27), so wild-card status can't be confirmed from our files."
+  },
+  {
+   "claim": "Mitchell Robinson led Boston with 15 rebounds off the bench",
+   "player": "Mitchell Robinson",
+   "team": "BOS",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap?gameId=401937079",
    "verdict": "true",
    "ours": "found",
-   "note": "BKN box score: 22 pts, 6-8 3PT, 10 reb in 26 min. The 6 threes beat his career high of 5; 22 is a season high (previous 20; career high 23). Streaks & outliers: 6 threes, career high (previous 5); 22 points, season high."
+   "note": "BOS box score: 15 reb (4 off) in 21 min. Streaks & outliers: 15 rebounds, season high (previous 10; averages 5.5). Career high is 22, so not a career high."
+  },
+  {
+   "claim": "Eight of Robinson's rebounds came in the fourth quarter",
+   "player": "Mitchell Robinson",
+   "team": "BOS",
+   "source": "AP recap",
+   "url": "https://sports.yahoo.com/nba/articles/boston-celtics-eliminate-atlanta-hawks-112002751.html",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our 4th-quarter line (history/results q4) credits him with 9 rebounds in the 4th (8:39, +9), leaving 6 for the first three quarters; the 15 total matches. Likely a scoring difference in ESPN's play-by-play."
+  },
+  {
+   "claim": "Atlanta missed its first eight shots of the fourth quarter",
+   "team": "ATL",
+   "source": "Yahoo Sports live blog",
+   "url": "https://sports.yahoo.com/nba/live/celtics-hawks-nba-cup-live-updates-score-semifinals-stats-highlights-231713589.html",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "We don't keep shot order. Our 4th-quarter lines do have ATL at 3-21 from the field (14.3%) for a 14-point quarter after scoring 38 in the 3rd, which fits; NBA Live's cold-quarter check (30% or worse on 12+ shots) would fire on that."
+  },
+  {
+   "claim": "Onyeka Okongwu had 19 points, 14 rebounds and 8 assists for Atlanta",
+   "player": "Onyeka Okongwu",
+   "team": "ATL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap?gameId=401937079",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ATL box score: 19 pts (5-12 3PT), 14 reb, 8 ast. Streaks & outliers: 8 assists ties his career high (averages 2.4; season high was 7); 5 threes ties his season high."
+  },
+  {
+   "claim": "Stephon Castle scored 20, his ninth 20-point game of the season and fifth in his last seven",
+   "player": "Stephon Castle",
+   "team": "SAS",
+   "source": "NBC Sports player news",
+   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-09/wembanyama-scores-35-spurs-return-to-cup-final",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "SAS logs: 20+ on 10/20, 11/13, 11/15, 11/19, 11/23, 11/25, 11/27, 11/30, 12/8 = 9 of 24; last seven 28, 20, 26, 17, 27, 14, 20 = 5. The site has his three-point run (prep: 37-77 since 11/13) but not the 20-point count.",
+   "cut": "Count of N+ point games in a player's last K games when well above his season rate (e.g. 5 of 7 vs 9 of 24), alongside shifts.json's average shifts"
   }
  ]
 }
