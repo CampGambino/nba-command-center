@@ -2,9 +2,9 @@
 "source": "NBA 2026 Playoff Guide (4/20/26): record pages laid against the NBA Guide 2026-27's record book and the Finals Guide; tools/postseason/check-playoff-guide-records.py",
 "playoffs": {
 "pages": "78-87",
-"records": 174,
-"entries": 776,
-"found": 718,
+"records": 180,
+"entries": 815,
+"found": 756,
 "foundButMark": 9,
 "dated2026": [
 {
@@ -58,6 +58,11 @@
 "holder": "New York, 2026"
 },
 {
+"title": "Most games lost at home, one year",
+"value": "6",
+"holder": "San Antonio, 2026"
+},
+{
 "title": "Fewest points, one team, second half",
 "value": "19",
 "holder": "Orlando vs. Detroit, May 1, 2026"
@@ -108,7 +113,7 @@
 "value": "1.000",
 "holder": "Hassan Whiteside, Miami vs. Charlotte, April 20, 2016 (8/8)",
 "kind": "differs",
-"note": "the Playoff Guide prints \"Miami vs. Oklahoma City, April 20, 2016\"; the NBA Guide's \"vs. Charlotte\" is right (NBA.com's box score: Charlotte at Miami, Whiteside 8-for-8)"
+"note": "the Playoff Guide prints \"Miami vs. Oklahoma City, April 20, 2016\"; the NBA Guide's \"vs. Charlotte\" is right (NBA.com's box score: Charlotte at Miami, Whiteside 8-for-8; Basketball-Reference agrees (the user's screenshot, 12/9/26))"
 },
 {
 "page": 79,
@@ -180,7 +185,7 @@
 "value": "2",
 "holder": "By many. Most recent: Philadelphia (1) at New York (1), April 30, 2024",
 "kind": "differs",
-"note": "the Playoff Guide's \"most recent\" is Phoenix at LA Clippers, April 20, 2023; the NBA Guide's Philadelphia at New York, April 30, 2024 is right (NBA.com's box score: Maxey 46, Brunson 40)"
+"note": "the Playoff Guide's \"most recent\" is Phoenix at LA Clippers, April 20, 2023; the NBA Guide's Philadelphia at New York, April 30, 2024 is right (NBA.com's box score: Maxey 46, Brunson 40; Basketball-Reference agrees (the user's screenshot, 12/9/26))"
 },
 {
 "page": 84,
@@ -359,13 +364,7 @@
 "Most consecutive games won on road, all playoff series",
 "Most consecutive games lost, all playoff series",
 "Most consecutive games lost at home, all playoff series",
-"Most consecutive games lost at home, one year",
 "Most consecutive games lost on road, all playoff series",
-"Most consecutive games lost on road, one year",
-"Most games lost, one year",
-"Most games lost at home, one year",
-"Most games lost on road, one year",
-"Most games won at home without a loss, one year",
 "Highest winning percentage, one year",
 "Most players, 10 or more points, one team, game",
 "Lowest field goal percentage, game",
@@ -376,13 +375,31 @@
 "Most three-point field goals, one team, one quarter",
 "Highest rebound percentage, game",
 "Most defensive rebounds, both teams, regulation game"
+],
+"otherTitles": {
+"titles": 18,
+"entries": 55,
+"found": 48,
+"dated2026": 5,
+"notFound": [
+{
+"title": "Most consecutive games lost at home, all playoff series",
+"value": "11",
+"holder": "Detroit, 2008-09, 2016, 2019, 2025-26"
+},
+{
+"title": "Most defensive rebounds, both teams, regulation game",
+"value": "89",
+"holder": "Chicago (50) vs. Milwaukee (39), April 20, 2015"
+}
 ]
+}
 },
 "finals": {
-"pages": "98-105",
-"records": 165,
-"entries": 537,
-"found": 510,
+"pages": "97-105",
+"records": 180,
+"entries": 588,
+"found": 560,
 "foundButMark": 9,
 "dated2026": [
 {
@@ -438,6 +455,14 @@
 ],
 "notFound": [
 {
+"page": 97,
+"title": "Most consecutive games, 40 or more points",
+"value": "4",
+"holder": "Michael Jordan, June 11, 1993—June 18, 1993",
+"kind": "wording",
+"note": "the guides print \"Michael Jordan, Chicago, June 11, 1993—June 18, 1993\"; the NBA Guide leaves \"Chicago\" out"
+},
+{
 "page": 98,
 "title": "Most three-point field goal attempts, one half",
 "value": "10",
@@ -491,7 +516,7 @@
 "value": "20",
 "holder": "Cleveland vs. Golden State, June 16, 2016 (led 31-11; won 115-101)",
 "kind": "differs",
-"note": "the Playoff Guide prints June 15, 2016; the NBA Guide's June 16, 2016 is right (NBA.com's box score: Cleveland led 31-11 after one on June 16)"
+"note": "the Playoff Guide prints June 15, 2016; the NBA Guide's June 16, 2016 is right (NBA.com's box score: Cleveland led 31-11 after one on June 16; Basketball-Reference agrees (the user's screenshot, 12/9/26))"
 },
 {
 "page": 102,
@@ -503,23 +528,8 @@
 }
 ],
 "titlesNotOnPages": [
-"Most minutes, game",
-"Most points, game",
-"Most points, rookie, game",
-"Most points, one half",
-"Most points, one quarter",
-"Most points, overtime period",
-"Most consecutive games, 20 or more points",
-"Most consecutive games, 30 or more points",
-"Most consecutive games, 40 or more points",
 "Scoring 30 or more points in every game of a championship series",
 "Scoring 20 or more points in every game of a 7-game championship series",
-"Highest field goal percentage, game (minimum: 8 FGM)",
-"Most field goals made, game",
-"Most field goals made, one half",
-"Most field goals made, one quarter",
-"Most field goal attempts, game",
-"Most field goal attempts, one half",
 "Youngest player, Finals game (first career Finals game)",
 "Oldest player, Finals game (last career Finals game)",
 "Most consecutive games, 100 or more points, all championship series",
@@ -528,7 +538,258 @@
 "Most three-point field goal attempts, none made, one team, game",
 "Most three-point field goal attempts, one team, one quarter",
 "Highest defensive rebound percentage, one team, game"
+],
+"otherTitles": {
+"titles": 10,
+"entries": 43,
+"found": 34,
+"dated2026": 0,
+"notFound": [
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "20",
+"holder": "Minneapolis/LA Lakers, 1959, 1962-63, 1965"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "20",
+"holder": "LA Lakers, 1983-85, 1987"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "19",
+"holder": "Boston, 1981, 1984-86"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "19",
+"holder": "Philadelphia, 1977, 1980, 1982-83, 2001"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "17",
+"holder": "Boston, 1960-63"
+},
+{
+"title": "Most consecutive games, fewer than 100 points, all championship series",
+"value": "13",
+"holder": "San Antonio, 2003, 2005, 2007"
+},
+{
+"title": "Most consecutive games, fewer than 100 points, all championship series",
+"value": "12",
+"holder": "New York, 1994, 1999"
+},
+{
+"title": "Most three-point field goal attempts, one team, one quarter",
+"value": "15",
+"holder": "Cleveland vs. Golden State, June 16, 2015 (4th)"
+},
+{
+"title": "Most three-point field goal attempts, one team, one quarter",
+"value": "15",
+"holder": "Boston vs. Dallas, June 9, 2024 (3rd)"
+}
 ]
+}
+},
+"finalsGuide": {
+"pages": "40-48",
+"records": 180,
+"entries": 588,
+"found": 560,
+"foundButMark": 9,
+"dated2026": [
+{
+"title": "Most consecutive games won on road, one championship series",
+"value": "3",
+"holder": "New York vs. San Antonio, 2026 (5-game series)"
+},
+{
+"title": "Fewest points, one team, second half",
+"value": "30",
+"holder": "San Antonio at New York, June 10, 2026"
+},
+{
+"title": "Fewest points, one team, first quarter",
+"value": "13",
+"holder": "New York at San Antonio, June 13, 2026"
+},
+{
+"title": "Largest deficit at end of first quarter overcome to win",
+"value": "19",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 22-41; won 107-106)"
+},
+{
+"title": "Largest deficit at halftime overcome to win",
+"value": "27",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 49-76; won 107-106)"
+},
+{
+"title": "Largest deficit at end of third quarter overcome to win",
+"value": "15",
+"holder": "New York vs. San Antonio, June 10, 2026 (trailed 75-90; won 107-106)"
+},
+{
+"title": "Most players, 30 or more points, one team, game",
+"value": "2",
+"holder": "Accomplished 42 times. Most recent: New York vs. San Antonio, June 10, 2026"
+},
+{
+"title": "Most three-point field goals made, one team, one half",
+"value": "14",
+"holder": "San Antonio at New York, June 10, 2026 (1st)"
+},
+{
+"title": "Most three-point field goals made, one team, one quarter",
+"value": "8",
+"holder": "San Antonio at New York, June 10, 2026 (2nd)"
+},
+{
+"title": "Most three-point field goal attempts, one team, one half",
+"value": "26",
+"holder": "San Antonio at New York, June 10, 2026 (1st)"
+}
+],
+"notFound": [
+{
+"page": 40,
+"title": "Most consecutive games, 40 or more points",
+"value": "4",
+"holder": "Michael Jordan, June 11, 1993—June 18, 1993",
+"kind": "wording",
+"note": "the guides print \"Michael Jordan, Chicago, June 11, 1993—June 18, 1993\"; the NBA Guide leaves \"Chicago\" out"
+},
+{
+"page": 41,
+"title": "Most three-point field goal attempts, one half",
+"value": "10",
+"holder": "J.R. Smith, Cleveland at Golden State, June 14, 2015 (1st)",
+"kind": "differs",
+"note": "the Playoff Guide prints \"Cleveland vs. Golden State, June 14, 2015\"; the NBA Guide's \"at Golden State\" is right (NBA.com's box score: Cleveland at Golden State, Smith 10 threes tried in the first half)"
+},
+{
+"page": 41,
+"title": "Most consecutive games, 30 or more rebounds",
+"value": "3",
+"holder": "Bill Russell, Boston, April 5, 1959—April 9, 1959",
+"kind": "wording",
+"note": "printed \"April 5-9, 1959\", \"April 14-16, 1967\", \"April 29—May 1, 1969\""
+},
+{
+"page": 41,
+"title": "Most consecutive games, 30 or more rebounds",
+"value": "2",
+"holder": "Wilt Chamberlain, Philadelphia, April 14, 1967—April 16, 1967",
+"kind": "wording",
+"note": "printed \"April 5-9, 1959\", \"April 14-16, 1967\", \"April 29—May 1, 1969\""
+},
+{
+"page": 41,
+"title": "Most consecutive games, 30 or more rebounds",
+"value": "2",
+"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969",
+"kind": "wording",
+"note": "printed \"April 5-9, 1959\", \"April 14-16, 1967\", \"April 29—May 1, 1969\""
+},
+{
+"page": 43,
+"title": "Most consecutive games lost, all championship series",
+"value": "9",
+"holder": "Baltimore/Washington, 1971, 1975, 1978",
+"kind": "wording",
+"note": "printed \"1971-78\""
+},
+{
+"page": 43,
+"title": "Most consecutive games lost at home, all championship series",
+"value": "4",
+"holder": "Baltimore/Washington, 1971, 1975",
+"kind": "wording",
+"note": "printed \"1971-75\""
+},
+{
+"page": 44,
+"title": "Largest lead at end of first quarter",
+"value": "20",
+"holder": "Cleveland vs. Golden State, June 16, 2016 (led 31-11; won 115-101)",
+"kind": "differs",
+"note": "the Playoff Guide prints June 15, 2016; the NBA Guide's June 16, 2016 is right (NBA.com's box score: Cleveland led 31-11 after one on June 16; Basketball-Reference agrees (the user's screenshot, 12/9/26))"
+},
+{
+"page": 45,
+"title": "Most players, 10 or more points, one team, game",
+"value": "7",
+"holder": "Accomplished 20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025",
+"kind": "wording",
+"note": "printed \"7—20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025\""
+}
+],
+"titlesNotOnPages": [
+"Scoring 30 or more points in every game of a championship series",
+"Scoring 20 or more points in every game of a 7-game championship series",
+"Youngest player, Finals game (first career Finals game)",
+"Oldest player, Finals game (last career Finals game)",
+"Most consecutive games, 100 or more points, all championship series",
+"Most consecutive games, fewer than 100 points, all championship series",
+"Most three-point field goals, none missed, one team, game",
+"Most three-point field goal attempts, none made, one team, game",
+"Most three-point field goal attempts, one team, one quarter",
+"Highest defensive rebound percentage, one team, game"
+],
+"otherTitles": {
+"titles": 10,
+"entries": 43,
+"found": 34,
+"dated2026": 0,
+"notFound": [
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "20",
+"holder": "Minneapolis/LA Lakers, 1959, 1962-63, 1965"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "20",
+"holder": "LA Lakers, 1983-85, 1987"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "19",
+"holder": "Boston, 1981, 1984-86"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "19",
+"holder": "Philadelphia, 1977, 1980, 1982-83, 2001"
+},
+{
+"title": "Most consecutive games, 100 or more points, all championship series",
+"value": "17",
+"holder": "Boston, 1960-63"
+},
+{
+"title": "Most consecutive games, fewer than 100 points, all championship series",
+"value": "13",
+"holder": "San Antonio, 2003, 2005, 2007"
+},
+{
+"title": "Most consecutive games, fewer than 100 points, all championship series",
+"value": "12",
+"holder": "New York, 1994, 1999"
+},
+{
+"title": "Most three-point field goal attempts, one team, one quarter",
+"value": "15",
+"holder": "Cleveland vs. Golden State, June 16, 2015 (4th)"
+},
+{
+"title": "Most three-point field goal attempts, one team, one quarter",
+"value": "15",
+"holder": "Boston vs. Dallas, June 9, 2024 (3rd)"
+}
+]
+}
 },
 "finalsHistory": {
 "pages": "51-64",

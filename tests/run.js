@@ -11448,9 +11448,9 @@ await bridgeChecks(ok, root);
     JSON.stringify({ ov: T.overview.totals, n31: T.comeback31.rows.length, n20: T.comeback20.rows.length }));
   // 5. part 3: the record pages against the NBA Guide's record book, and pp. 51-64 against the Finals Guide
   const C = rd3("nba-playoff-guide-records-check.json");
-  ok(C.playoffs.entries === 776 && C.playoffs.found + C.playoffs.foundButMark === 727 && C.playoffs.dated2026.length === 17 && C.finals.found + C.finals.foundButMark === 519 && C.finals.dated2026.length === 10
+  ok(C.playoffs.entries === 815 && C.playoffs.found + C.playoffs.foundButMark === 765 && C.playoffs.dated2026.length === 18 && C.finals.found + C.finals.foundButMark === 569 && C.finals.dated2026.length === 10
     && C.finalsHistory.same === true && same("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
-    "0.306.0, part 3: of the NBA Guide's 776 playoff record entries on pp. 78-87, 727 are printed in the Playoff Guide (725 before 0.308.0 read each page's last line) and 17 are from 2026; of its Finals entries on pp. 98-105, 519 are printed (516 before 0.307.0 took three lists out of the records they had been read into; 517 before 0.308.0) and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
+    "0.306.0, part 3: of the NBA Guide's 815 playoff record entries on pp. 78-87 (776 before 0.309.0 found six more titles on the three-column p. 82), 765 are printed in the Playoff Guide and 18 are from 2026; of its 588 Finals entries on pp. 97-105 (537 on pp. 98-105 before 0.309.0), 569 are printed and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
     JSON.stringify({ p: [C.playoffs.found, C.playoffs.foundButMark], f: [C.finals.found, C.finals.foundButMark] }));
   // 6. the page, the coverage list and SEASON.md
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
@@ -11526,10 +11526,10 @@ await bridgeChecks(ok, root);
   // 3. the record pages: every entry not found as written has its page and what the difference is; a page's last line is read
   const nf = [...C.playoffs.notFound.map((e) => ["p", e]), ...C.finals.notFound.map((e) => ["f", e])];
   const n = (b, k) => nf.filter(([x, e]) => x === b && e.kind === k).length;
-  ok(C.playoffs.notFound.length === 32 && C.finals.notFound.length === 8 && nf.every(([b, e]) => ["shorter", "wording", "differs"].includes(e.kind) && e.note && (b === "p" ? e.page >= 78 && e.page <= 87 : e.page >= 98 && e.page <= 105))
-    && n("p", "shorter") === 29 && n("p", "wording") === 1 && n("p", "differs") === 2 && n("f", "shorter") === 0 && n("f", "wording") === 6 && n("f", "differs") === 2
+  ok(C.playoffs.notFound.length === 32 && C.finals.notFound.length === 9 && nf.every(([b, e]) => ["shorter", "wording", "differs"].includes(e.kind) && e.note && (b === "p" ? e.page >= 78 && e.page <= 87 : e.page >= 97 && e.page <= 105))
+    && n("p", "shorter") === 29 && n("p", "wording") === 1 && n("p", "differs") === 2 && n("f", "shorter") === 0 && n("f", "wording") === 7 && n("f", "differs") === 2
     && !nf.some(([, e]) => /Omer Asik|May 30, 1988|June 5, 2002/.test(e.holder)) && ref5("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
-    "0.308.0: the Playoff Guide's record pages: 40 entries of the NBA Guide's are not found as written (44 before: three sat on a page's last line, which the check cut off, and one is the NBA Guide's own slip); each has its page (78-87, 98-105) and its kind: 29 a shorter list, 7 another wording, 4 where the guides differ, each of those settled by a box score",
+    "0.308.0: the Playoff Guide's record pages: 41 entries of the NBA Guide's are not found as written (40 before 0.309.0 added p. 97; 44 before 0.308.0: three sat on a page's last line, which the check cut off, and one is the NBA Guide's own slip); each has its page (78-87, 97-105) and its kind: 29 a shorter list, 8 another wording, 4 where the guides differ, each of those settled by a box score",
     JSON.stringify({ p: C.playoffs.notFound.length, f: C.finals.notFound.length, kinds: [n("p", "shorter"), n("p", "wording"), n("p", "differs"), n("f", "wording"), n("f", "differs")] }));
   // 4. the record book: the Finals' two-players-at-40 game of 2021 is July 14 (the NBA Guide prints July 17), and says so
   const rec = RB.find((r) => r.book === "Finals" && r.title === "Most players, 40 or more points, both teams, game"), e21 = rec.entries.at(-1);
@@ -11540,6 +11540,46 @@ await bridgeChecks(ok, root);
   const page = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
   ok(/NBA\.com/.test(SH.alsoChecked || "") && SH.scores.length === 3 && SH.boxes.length === 2 && /Mended: \$\{esc\(e\.why\)\}/.test(page) && /const KIND = \{ shorter:/.test(page) && /p\. \$\{e\.page\}/.test(page),
     "0.308.0: the typed Game 7 box scores are also NBA.com's, line for line (noted in the file); the Records page shows a mended record-book entry with its reason and each record-page difference with its page number");
+}
+// ---------- 0.309.0: the user's second set of screenshots; the once-printed lists of people; the Finals records' missing page ----------
+// The user, 12/9, 2:55 PM, seventeen images: "heat couldn't have played the thunder that day ... image 13-14: here's the point the Heat were down 14 in this finals game /
+// image 15: family / image 16-17: coaches/players".
+{
+  const rd6 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const ref6 = (f, r) => fs.readFileSync(path.join(root, "src", "data", f), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", r), "utf8");
+  const C = rd6("nba-playoff-guide-records-check.json"), FF = rd6("nba-finals-facts.json"), PF = rd6("nba-playoffs-facts.json"), TL = rd6("boxchecks/title-lists-check-2026-12-09.json"), SH = rd6("boxchecks/record-page-screenshots-2026-12-09.json");
+  // 1. the Finals records start on p. 97; the Finals Guide's own pp. 40-48 print the same records with the same nine differences
+  const hold = (x) => x.notFound.map((e) => `${e.title}|${e.holder}|${e.kind}`).sort().join("\n"), fg = C.finalsGuide, o = (x) => [x.otherTitles.titles, x.otherTitles.entries, x.otherTitles.found, x.otherTitles.dated2026, x.otherTitles.notFound.length].join(" ");
+  ok(C.finals.pages === "97-105" && C.finals.records === 180 && C.finals.entries === 588 && C.finals.notFound.length === 9 && C.finals.notFound.some((e) => e.page === 97 && e.kind === "wording" && /Michael Jordan/.test(e.holder))
+    && fg && fg.pages === "40-48" && fg.records === 180 && fg.entries === 588 && fg.found + fg.foundButMark === 569 && fg.dated2026.length === 10 && hold(fg) === hold(C.finals) && fg.notFound.every((e) => e.page >= 40 && e.page <= 48)
+    && C.playoffs.records === 180 && o(C.playoffs) === "18 55 48 5 2" && o(C.finals) === "10 43 34 0 9" && o(fg) === "10 43 34 0 9" && C.playoffs.notFound.filter((e) => e.kind === "differs").every((e) => /Basketball-Reference agrees/.test(e.note))
+    && ref6("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
+    "0.309.0: the Playoff Guide's Finals records are pp. 97-105 (180 records, 588 entries, 9 not found as written, the ninth a wording on p. 97); the Finals Guide's pp. 40-48 print the same 180 records with the same nine; the records titled another way are looked for by entry (playoffs 48 of 55 printed and 5 from 2026; Finals 34 of 43, the other 9 in three records the guides do not carry)",
+    JSON.stringify({ f: [C.finals.pages, C.finals.records, C.finals.entries, C.finals.notFound.length], fg: fg && [fg.records, fg.entries, fg.notFound.length], o: [o(C.playoffs), o(C.finals)] }));
+  // 2. the once-printed lists of people against the NBA Guide's player rows
+  const tot = (k) => TL[k].people.reduce((a, p) => [a[0] + p.printed.length, a[1] + p.withChampion.length, a[2] + p.noRow.length], [0, 0, 0]).join(" ");
+  ok(tot("brothers") === "9 9 0" && tot("fathersSons") === "17 17 0" && tot("playerAndCoach") === "45 45 0" && TL.brothers.people.length === 7 && TL.fathersSons.people.length === 10 && TL.playerAndCoach.people.length === 14
+    && JSON.stringify(TL.playerAndCoach.people.filter((p) => p.rowNotPrinted.length).map((p) => [p.name, p.rowNotPrinted])) === '[["Tyronn Lue",[2000]]]' && TL.playerAndCoach.championCoaches === 39 && TL.playerAndCoach.otherCoachesWithAChampionLine.length === 0
+    && TL.coachVsPlayedFor.rows.length === 11 && TL.coachVsPlayedFor.rows.every((r) => r.playedThere.length && r.opp) && TL.coachVsPlayedFor.countedNotPrinted.length === 0 && TL.coachVsPlayedFor.in2026.length === 0
+    && TL.threeFranchises.counted.map((x) => x.name).sort().join() === "Danny Green,John Salley,LeBron James,Robert Horry" && fs.existsSync(path.join(root, "tools", "postseason", "check-title-lists.py")),
+    "0.309.0: the Finals Guide's lists of people against the NBA Guide's year-by-year player lines: every printed title year of the 7 brothers (9), 10 fathers and sons (17) and 14 player-coaches (45) has the man's line with that season's champion; Tyronn Lue also has one with the 2000 Lakers; no other of the 39 title-winning coaches has a line with a champion; all 11 coaches of p. 70 played for the other Finals team and no other Finals coach did; four players have lines with champions of three franchises, the four the Playoff Guide names",
+    JSON.stringify({ b: tot("brothers"), f: tot("fathersSons"), p: tot("playerAndCoach"), three: TL.threeFranchises.counted.map((x) => x.name) }));
+  // 3. on the Finals tab every table has a check now, and the 2006 comeback has its outside source
+  const T = FF.tables, cb = T.comebacks.check.join(" ");
+  ok(Object.values(T).every((t) => t.check && t.check.length) && /for all 9 title years/.test(T.brothers.check[0]) && /for all 17 title years/.test(T.fathersSons.check[0]) && /Tyronn Lue also has a line with the 2000 champion/.test(T.playerAndCoach.check[0])
+    && T.coachVsPlayedFor.check.length === 2 && /all 11 printed coaches/.test(T.coachVsPlayedFor.check[1]) && /9 of 10 rows are ESPN's plays/.test(cb) && /June 20, 2006 is Basketball-Reference's play-by-play/.test(cb) && /Dallas led 26-12/.test(cb)
+    && !/June 20, 2006/.test(FF.notProven.join(" ")) && FF.notProven.some((x) => /^Brothers \(p\. 65\)/.test(x)) && ref6("nba-finals-facts.json", "nba-finals-facts.json"),
+    "0.309.0: Finals tab: no table is left without a check (brothers, fathers and sons, player and coach, and the played-for half of p. 70 have one); the 6/20/2006 comeback (Miami down 14) is Basketball-Reference's play-by-play, where ESPN's plays are short of baskets; what is not proven says so (brothers' completeness; 1998-2001)",
+    JSON.stringify({ none: Object.entries(T).filter(([, t]) => !(t.check && t.check.length)).map(([k]) => k), np: FF.notProven.length }));
+  // 4. the Playoff Guide's quick facts all have a check
+  const q = PF.tables.quickFacts.rows;
+  ok(q.every((r) => r.check) && /only players with a regular-season line for champions of three different franchises/.test(q[9].check) && /of 80 champions through 2026/.test(q[14].check) && /same two ages/.test(q[24].check)
+    && !PF.notProven.some((x) => /Quick-fact lines with no check/.test(x)) && ref6("nba-playoffs-facts.json", "nba-playoffs-facts.json"),
+    "0.309.0: Playoff Guide p. 107: the three quick facts that had no check have one (the four three-franchise champions from the player lines; Toronto the only champion outside the United States, of 80; Bynum's and Parish's ages in the record book)", JSON.stringify(q.filter((r) => !r.check).map((r) => r.text.slice(0, 40))));
+  // 5. the screenshots as typed, and the page
+  const page = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
+  ok(SH.games.length === 7 && SH.games.find((g) => g.date === "2006-06-20").down === 14 && /June 14, 2015/.test(SH.games.find((g) => g.date === "2015-06-04").settles) && /C\.finalsGuide \?/.test(page) && /x\.otherTitles \?/.test(page),
+    "0.309.0: the seven games of the user's 12/9 screenshots are typed with what each settles (the 6/4/2015 one settles nothing about the 6/14/2015 record, and says so); the Records page shows the Finals Guide's record pages and the records titled another way");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

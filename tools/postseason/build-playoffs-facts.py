@@ -840,6 +840,19 @@ mvp_loser = [a_["season"] for a_ in fmvp if int(a_["season"]) in fin and code(a_
 franchises_g7 = {t for s in G7 for t in s["teams"]}
 low4 = sorted({(s["year"], s["winner"]) for s in S84 if s["level"] == 4 and s["seed"][s["winner"]] >= 4})
 low7 = sorted({(s["year"], t) for s in S84 if s["level"] == 4 for t in s["teams"] if s["seed"][t] >= 7})
+# 0.309.0: the three quick facts that had no check
+_TL = json.load(open(os.path.join(ROOT, "src", "data", "boxchecks", "title-lists-check-2026-12-09.json")))["threeFranchises"]
+if sorted(x["name"] for x in _TL["counted"]) != sorted(_TL["printed"]): stop(f"three franchises: counted {[x['name'] for x in _TL['counted']]}")
+THREE = ("The NBA Guide's year-by-year player lines and the results: these four are the only players with a regular-season line for champions of three different franchises (" +
+         "; ".join(f"{x['name']}: " + ", ".join(f"{NAME[c].split()[-1]} {'/'.join(str(y) for y in ys)}" for c, ys in x["franchises"].items()) for x in _TL["counted"]) + "). Counted by name, from regular-season lines.")
+_champs = [(season, s_["winner"]) for season, L in RES["seasons"].items() for s_ in L if s_["round"] == "NBA FINALS"]
+if [c for c in _champs if c[1] == "TOR"] != [("2018-19", "TOR")]: stop("Toronto's titles")
+ONLY_OUTSIDE = f"The results: of {len(_champs)} champions through 2026, the 2018-19 Raptors are the only one based outside the United States."
+_RB = D("nba-record-book-2026-27.json")
+_age = lambda t: next(r["entries"][0] for r in _RB if r["book"] == "Playoffs" and r["title"].startswith(t))
+_y, _o = _age("Youngest player, game"), _age("Oldest player, game")
+if not (_y["value"] == "18 y, 191 d" and "Andrew Bynum" in _y["holder"] and _o["value"] == "43 y, 254 d" and "Robert Parish" in _o["holder"]): stop(f"ages: {_y} {_o}")
+AGES = "The NBA Guide's record book has the same two ages (Bynum, May 6, 2006; Parish, May 11, 1997), and so does this guide's p. 81."
 QF = {
     0: ("The titles table (p. 111) and the results: Boston 18, the Lakers 17.", "Still so after 2026 (New York's third title)."),
     1: ("Russell's 11 titles: the players' titles table (p. 140).", None),
@@ -867,6 +880,7 @@ QF = {
     21: (f"The results: {sum(1 for s in G7 if s['year'] <= 2025)} Game 7s through 2025.", f"After 2026: {len(G7)}."),
     22: ("The results: a road team won a Game 7 in every postseason from 2016 to 2025.", f"2026 had three road winners (Philadelphia at Boston, Cleveland at Detroit, San Antonio at Oklahoma City): {run} straight years."),
     23: ("The Finals Game 7s (p. 134).", "Unchanged by 2026."),
+    9: (THREE, None), 14: (ONLY_OUTSIDE, None), 24: (AGES, None),      # 0.309.0
     25: ("The streaks table (p. 110).", None),
     26: ("The title streaks (p. 111).", None),
     27: ("Part 1's averages (Jordan 33.4) and the Finals tab's averages (Barry 36.3).", None),
@@ -1048,7 +1062,6 @@ NOTPROVEN = [
     "Largest in-game comebacks (p. 131): the ten printed games agree with ESPN's plays and 2026 is added, but no other playoff game from 1998 to 2025 was read, so the list is not proven complete (that takes every playoff game's plays; ESPN has none before 2002).",
     "Player rows before 1996-97 rest on the guide; a 2026 season or game is added from ESPN's box scores, checked against NBA.com's play-by-play (one block differs in 1,821 player-games).",
     "Most regular-season games without a playoff game (active): the players moved up rest on the NBA Guide's register and on having no line in NBA.com's play-by-play since 1996-97; a playoff game without a stat leaves no line there.",
-    "Quick-fact lines with no check beside them (Bynum and Parish's ages, the three-franchise champions, the first team outside the United States) are as printed.",
     "The players' titles, Finals, brothers, fathers and sons, coaches and MVP tables are the Finals Guide's tables (0.302.0), the same printing; they are not counted again here.",
 ]
 RESULTS_SUMMARY = {"checked": RES["checked"], "fixes": RES["fixes"], "unresolved": RES["unresolved"]}

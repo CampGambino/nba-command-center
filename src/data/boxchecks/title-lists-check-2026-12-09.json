@@ -1,0 +1,663 @@
+{
+ "_about": "The guides' once-printed lists of people laid against the NBA Guide's year-by-year player rows (tools/postseason/check-title-lists.py). withChampion: the printed title years in which he has a regular-season line with that season's champion; noRow: printed years with no such line; rowNotPrinted: seasons he has a line with the champion that the guide does not count for him (a mid-season move, or a player not on the title roster). A line shows he was with the team that season, not that he was on it when the title was won.",
+ "brothers": {
+  "page": 65,
+  "people": [
+   {
+    "name": "Giannis Antetokounmpo",
+    "printed": [
+     2021
+    ],
+    "withChampion": [
+     2021
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Kostas Antetokounmpo",
+    "printed": [
+     2020
+    ],
+    "withChampion": [
+     2020
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Thanasis Antetokounmpo",
+    "printed": [
+     2021
+    ],
+    "withChampion": [
+     2021
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Marc Gasol",
+    "printed": [
+     2019
+    ],
+    "withChampion": [
+     2019
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Pau Gasol",
+    "printed": [
+     2009,
+     2010
+    ],
+    "withChampion": [
+     2009,
+     2010
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Jrue Holiday",
+    "printed": [
+     2021,
+     2024
+    ],
+    "withChampion": [
+     2021,
+     2024
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Justin Holiday",
+    "printed": [
+     2015
+    ],
+    "withChampion": [
+     2015
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   }
+  ]
+ },
+ "fathersSons": {
+  "page": 65,
+  "people": [
+   {
+    "name": "Rick Barry",
+    "printed": [
+     1975
+    ],
+    "withChampion": [
+     1975
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Brent Barry",
+    "printed": [
+     2005,
+     2007
+    ],
+    "withChampion": [
+     2005,
+     2007
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Bill Walton",
+    "printed": [
+     1977,
+     1986
+    ],
+    "withChampion": [
+     1977,
+     1986
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Luke Walton",
+    "printed": [
+     2009,
+     2010
+    ],
+    "withChampion": [
+     2009,
+     2010
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Matt Guokas Sr.",
+    "printed": [
+     1947
+    ],
+    "withChampion": [
+     1947
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Matt Guokas Jr.",
+    "printed": [
+     1967
+    ],
+    "withChampion": [
+     1967
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Gary Payton",
+    "printed": [
+     2006
+    ],
+    "withChampion": [
+     2006
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Gary Payton II",
+    "printed": [
+     2022
+    ],
+    "withChampion": [
+     2022
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Mychal Thompson",
+    "printed": [
+     1987,
+     1988
+    ],
+    "withChampion": [
+     1987,
+     1988
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Klay Thompson",
+    "printed": [
+     2015,
+     2017,
+     2018,
+     2022
+    ],
+    "withChampion": [
+     2015,
+     2017,
+     2018,
+     2022
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   }
+  ],
+  "note": "The Guokases and the Paytons share a name in the rows: each is told from the other by season."
+ },
+ "playerAndCoach": {
+  "page": 71,
+  "people": [
+   {
+    "name": "Rick Carlisle",
+    "printed": [
+     1986
+    ],
+    "withChampion": [
+     1986
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Larry Costello",
+    "printed": [
+     1967
+    ],
+    "withChampion": [
+     1967
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Billy Cunningham",
+    "printed": [
+     1967
+    ],
+    "withChampion": [
+     1967
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Tom Heinsohn",
+    "printed": [
+     1957,
+     1959,
+     1960,
+     1961,
+     1962,
+     1963,
+     1964,
+     1965
+    ],
+    "withChampion": [
+     1957,
+     1959,
+     1960,
+     1961,
+     1962,
+     1963,
+     1964,
+     1965
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Red Holzman",
+    "printed": [
+     1951
+    ],
+    "withChampion": [
+     1951
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Phil Jackson",
+    "printed": [
+     1973
+    ],
+    "withChampion": [
+     1973
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Buddy Jeannette",
+    "printed": [
+     1948
+    ],
+    "withChampion": [
+     1948
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "K.C. Jones",
+    "printed": [
+     1959,
+     1960,
+     1961,
+     1962,
+     1963,
+     1964,
+     1965,
+     1966
+    ],
+    "withChampion": [
+     1959,
+     1960,
+     1961,
+     1962,
+     1963,
+     1964,
+     1965,
+     1966
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Steve Kerr",
+    "printed": [
+     1996,
+     1997,
+     1998,
+     1999,
+     2003
+    ],
+    "withChampion": [
+     1996,
+     1997,
+     1998,
+     1999,
+     2003
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Tyronn Lue",
+    "printed": [
+     2001
+    ],
+    "withChampion": [
+     2001
+    ],
+    "noRow": [],
+    "rowNotPrinted": [
+     2000
+    ]
+   },
+   {
+    "name": "Pat Riley",
+    "printed": [
+     1972
+    ],
+    "withChampion": [
+     1972
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Bill Russell",
+    "printed": [
+     1957,
+     1959,
+     1960,
+     1961,
+     1962,
+     1963,
+     1964,
+     1965,
+     1966,
+     1968,
+     1969
+    ],
+    "withChampion": [
+     1957,
+     1959,
+     1960,
+     1961,
+     1962,
+     1963,
+     1964,
+     1965,
+     1966,
+     1968,
+     1969
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "George Senesky",
+    "printed": [
+     1947
+    ],
+    "withChampion": [
+     1947
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   },
+   {
+    "name": "Bill Sharman",
+    "printed": [
+     1957,
+     1959,
+     1960,
+     1961
+    ],
+    "withChampion": [
+     1957,
+     1959,
+     1960,
+     1961
+    ],
+    "noRow": [],
+    "rowNotPrinted": []
+   }
+  ],
+  "championCoaches": 39,
+  "otherCoachesWithAChampionLine": []
+ },
+ "coachVsPlayedFor": {
+  "page": 70,
+  "rows": [
+   {
+    "year": 2018,
+    "coach": "Steve Kerr",
+    "opp": "CLE",
+    "playedThere": [
+     "1989-90",
+     "1990-91",
+     "1991-92",
+     "1992-93"
+    ]
+   },
+   {
+    "year": 2017,
+    "coach": "Steve Kerr",
+    "opp": "CLE",
+    "playedThere": [
+     "1989-90",
+     "1990-91",
+     "1991-92",
+     "1992-93"
+    ]
+   },
+   {
+    "year": 2016,
+    "coach": "Steve Kerr",
+    "opp": "CLE",
+    "playedThere": [
+     "1989-90",
+     "1990-91",
+     "1991-92",
+     "1992-93"
+    ]
+   },
+   {
+    "year": 2015,
+    "coach": "Steve Kerr",
+    "opp": "CLE",
+    "playedThere": [
+     "1989-90",
+     "1990-91",
+     "1991-92",
+     "1992-93"
+    ]
+   },
+   {
+    "year": 2002,
+    "coach": "Phil Jackson",
+    "opp": "BKN",
+    "playedThere": [
+     "1978-79",
+     "1979-80"
+    ]
+   },
+   {
+    "year": 2002,
+    "coach": "Byron Scott",
+    "opp": "LAL",
+    "playedThere": [
+     "1983-84",
+     "1984-85",
+     "1985-86",
+     "1986-87",
+     "1987-88",
+     "1988-89",
+     "1989-90",
+     "1990-91",
+     "1991-92",
+     "1992-93",
+     "1996-97"
+    ]
+   },
+   {
+    "year": 1998,
+    "coach": "Jerry Sloan",
+    "opp": "CHI",
+    "playedThere": [
+     "1966-67",
+     "1967-68",
+     "1968-69",
+     "1969-70",
+     "1970-71",
+     "1971-72",
+     "1972-73",
+     "1973-74",
+     "1974-75",
+     "1975-76"
+    ]
+   },
+   {
+    "year": 1997,
+    "coach": "Jerry Sloan",
+    "opp": "CHI",
+    "playedThere": [
+     "1966-67",
+     "1967-68",
+     "1968-69",
+     "1969-70",
+     "1970-71",
+     "1971-72",
+     "1972-73",
+     "1973-74",
+     "1974-75",
+     "1975-76"
+    ]
+   },
+   {
+    "year": 1994,
+    "coach": "Pat Riley",
+    "opp": "HOU",
+    "playedThere": [
+     "1967-68",
+     "1968-69",
+     "1969-70"
+    ]
+   },
+   {
+    "year": 1992,
+    "coach": "Rick Adelman",
+    "opp": "CHI",
+    "playedThere": [
+     "1973-74",
+     "1974-75"
+    ]
+   },
+   {
+    "year": 1960,
+    "coach": "Ed Macauley",
+    "opp": "BOS",
+    "playedThere": [
+     "1950-51",
+     "1951-52",
+     "1952-53",
+     "1953-54",
+     "1954-55",
+     "1955-56"
+    ]
+   }
+  ],
+  "countedNotPrinted": [],
+  "in2026": [],
+  "note": "A coach is matched to player lines by name; two seasons' coaches of one team are both tried."
+ },
+ "threeFranchises": {
+  "page": 107,
+  "printed": [
+   "Danny Green",
+   "Robert Horry",
+   "LeBron James",
+   "John Salley"
+  ],
+  "counted": [
+   {
+    "name": "Danny Green",
+    "franchises": {
+     "LAL": [
+      2020
+     ],
+     "SAS": [
+      2014
+     ],
+     "TOR": [
+      2019
+     ]
+    }
+   },
+   {
+    "name": "John Salley",
+    "franchises": {
+     "CHI": [
+      1996
+     ],
+     "DET": [
+      1989,
+      1990
+     ],
+     "LAL": [
+      2000
+     ]
+    }
+   },
+   {
+    "name": "LeBron James",
+    "franchises": {
+     "CLE": [
+      2016
+     ],
+     "LAL": [
+      2020
+     ],
+     "MIA": [
+      2012,
+      2013
+     ]
+    }
+   },
+   {
+    "name": "Robert Horry",
+    "franchises": {
+     "HOU": [
+      1994,
+      1995
+     ],
+     "LAL": [
+      2000,
+      2001,
+      2002
+     ],
+     "SAS": [
+      2005,
+      2007
+     ]
+    }
+   }
+  ],
+  "note": "Counted by name: two players of one name in different eras would be joined, and a line with a champion is not always a title."
+ }
+}

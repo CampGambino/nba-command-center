@@ -43,6 +43,9 @@ const byYear = Object.fromEntries(R.map((r) => [r.year, r]));
 const season = (y) => `${y - 1}-${String(y).slice(2)}`, yearOf = (s) => +String(s).slice(0, 4) + 1;
 const report = [], problems = [];
 const say = (s) => { report.push(s); console.log(s); };
+// 0.309.0: the user's Basketball-Reference screenshots of 12/9/26, and the once-printed lists of people laid against the NBA Guide's player rows
+const SHOTS = J(path.join(root, "src", "data", "boxchecks", "record-page-screenshots-2026-12-09.json"));
+const TL = J(path.join(root, "src", "data", "boxchecks", "title-lists-check-2026-12-09.json"));
 const bad = (s) => { problems.push(s); console.log("  DIFFERS: " + s); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const MONTHS = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, "Oct.": 10, November: 11, December: 12 };
@@ -352,24 +355,30 @@ const seriesGames = {};
     let ma = 0, mh = 0, worst = 0, worstRaw = 0;
     for (const [a, h] of pts) { ma = Math.max(ma, a); mh = Math.max(mh, h); worst = Math.max(worst, homeWon ? ma - mh : mh - ma); worstRaw = Math.max(worstRaw, homeWon ? a - h : h - a); }
     const down = pts.some((p, i) => i && (p[0] < pts[i - 1][0] || p[1] < pts[i - 1][1]));
-    deficits[g.date] = { usable: fits, worst, worstRaw, down, winner: homeWon ? g.home.name : g.away.name, loser: homeWon ? g.away.name : g.home.name, id: g.id };
+    deficits[g.date] = { usable: fits, worst, worstRaw, down, end: end ? `${end[0]}-${end[1]}` : "", final: `${g.away.score}-${g.home.score}`, winner: homeWon ? g.home.name : g.away.name, loser: homeWon ? g.away.name : g.home.name, id: g.id };
   }
   const nick = (full) => full.split(" ").at(-1);
   const gameNo = (d) => { const y = +d.slice(0, 4), list = seriesGames[y]; return list ? list.findIndex((x) => x.date === d) + 1 : null; };
-  const rows = PT.comebacks.rows, issues = [], unproven = [];
+  const rows = PT.comebacks.rows, issues = [], unproven = [], outside = [];
   for (const r of rows) {
     const d = iso(r.date), x = deficits[d];
     if (gameNo(d) !== r.game) issues.push(`${r.date}: Game ${gameNo(d)}`);
     if (!x) { unproven.push(`${r.date} (no plays)`); continue; }
     if (nick(x.winner) !== r.team || nick(x.loser) !== r.opp) issues.push(`${r.date}: ${x.winner} over ${x.loser}`);
-    if (!x.usable) { unproven.push(`${r.date} (ESPN's plays do not end on the final score)`); continue; }
+    if (!x.usable) {
+      // 0.309.0: Basketball-Reference's play-by-play, from the user's screenshot, where ESPN's plays are short
+      const o = SHOTS.games.find((g) => g.date === d && g.down === r.deficit);
+      if (o) outside.push(`${r.date} is Basketball-Reference's play-by-play (the user's screenshot, 12/9/26: ${o.shows.split("play-by-play: ")[1]}); ESPN's plays for that game are short of baskets (they stop ${x.end} for a ${x.final} final) and have their largest gap, ${x.worstRaw}, at the same play`);
+      else unproven.push(`${r.date} (ESPN's plays do not end on the final score)`);
+      continue;
+    }
     if (x.worst !== r.deficit) issues.push(`${r.date}: down ${x.worst} by ESPN's plays`);
   }
   const floor = Math.min(...rows.map((r) => r.deficit));
   const missing = Object.entries(deficits).filter(([d, x]) => +d.slice(0, 4) <= PRINTED && x.usable && x.worst >= floor && !rows.some((r) => iso(r.date) === d));
   if (issues.length || missing.length) bad(`comebacks: ${issues.join("; ")}; down ${floor}+ and not listed: ${missing.map(([d, x]) => `${d} ${x.worst}`).join(", ")}`);
-  else say(`comebacks (p. 59): ${rows.length - unproven.length} of ${rows.length} rows are ESPN's plays (deficit, teams, game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap); no other Finals game from 2002 to ${PRINTED} with usable plays has a winner who was down ${floor} or more. Not proven: ${unproven.join("; ")}; ESPN has no plays for 1998-2001`);
-  notProven.push(`Comebacks: ${unproven.join("; ")}, and 1998-2001 (ESPN has no plays before 2002).`);
+  else say(`comebacks (p. 59): ${rows.length - unproven.length - outside.length} of ${rows.length} rows are ESPN's plays (deficit, teams, game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap); no other Finals game from 2002 to ${PRINTED} with usable plays has a winner who was down ${floor} or more. ${outside.length ? outside.join(". ") + ". " : ""}Not proven: ${unproven.length ? unproven.join("; ") + "; " : ""}ESPN has no plays for 1998-2001`);
+  notProven.push(`Comebacks: ${unproven.length ? unproven.join("; ") + ", and " : ""}1998-2001 (ESPN has no plays before 2002), so a Finals game of those four years with a comeback of ${floor} or more would not be seen.`);
   const add = fin26.map((g) => ({ g, x: deficits[g.date] })).filter(({ x }) => x && x.usable && x.worst >= floor);
   if (fin26.some((g) => !deficits[g.date]?.usable)) bad(`comebacks: a ${NOW} game without usable plays`);
   const newRows = add.map(({ g, x }) => ({ deficit: x.worst, team: nick(x.winner), opp: nick(x.loser), date: longDate(g.date), game: gameNo(g.date), new: true }));
@@ -558,7 +567,19 @@ const run = (ys) => { let best = [], cur = []; for (const y of ys) { cur = cur.l
   }
   say(`noTitle, noFinals (p. 64): nobody on the four lists has a title or a Finals game in the box scores (1994-${PRINTED}); ${NOW} takes off the players named in "What changed"`);
   for (const k of ["brothers", "fathersSons", "playerAndCoach"]) put(k, { ...base(k), rows: PT[k].rows });
-  notProven.push("Brothers, fathers and sons, and champions as player and coach (pp. 65, 71) have no second printing; 2026 adds no one to them, checked by hand against the Knicks' Finals roster and Mike Brown's career (he did not play in the NBA).");
+  // 0.309.0: each printed title year against the NBA Guide's year-by-year player lines (tools/postseason/check-title-lists.py)
+  const ROWS_SAY = "the NBA Guide's year-by-year pages have the player's regular-season line with that season's champion";
+  for (const [k, what] of [["brothers", "brothers"], ["fathersSons", "fathers and sons"], ["playerAndCoach", "men"]]) {
+    const P = TL[k].people, n = P.reduce((a, p) => a + p.printed.length, 0), ok = P.reduce((a, p) => a + p.withChampion.length, 0);
+    if (P.some((p) => p.noRow.length)) bad(`${k}: no line with the champion: ${P.filter((p) => p.noRow.length).map((p) => `${p.name} ${p.noRow.join(", ")}`).join("; ")}`);
+    if (P.length !== (k === "brothers" ? 7 : k === "fathersSons" ? PT[k].rows.length * 2 : PT[k].rows.length)) bad(`${k}: ${P.length} people checked`);
+    const extra = P.filter((p) => p.rowNotPrinted.length).map((p) => `${p.name} also has a line with the ${p.rowNotPrinted.join(", ")} champion${p.rowNotPrinted.length > 1 ? "s" : ""}, which the guide does not count for him (a line is a regular-season line; it does not show he was on the roster for the title)`);
+    const tail = k === "playerAndCoach"
+      ? `; of the ${TL[k].championCoaches} head coaches with a title, ${TL[k].otherCoachesWithAChampionLine.length ? "these others have a line with a champion: " + TL[k].otherCoachesWithAChampionLine.map((c) => c.coach).join(", ") : "no other has a player's line with a champion, so the list is whole by this count"}`
+      : k === "fathersSons" ? "; outside, ESPN counts five such pairs and Wikipedia's list of fathers and sons names these five (read 12/9/26)" : "; that no other family belongs is not proven: the files do not say who is whose brother";
+    say(`${k} (p. ${TL[k].page}): for all ${n} title years printed for these ${P.length} ${what}, ${ROWS_SAY}${extra.length ? "; " + extra.join("; ") : ""}${tail}`);
+  }
+  notProven.push("Brothers (p. 65): that no other pair of brothers has won titles as players (nothing on file says who is whose brother, and no outside list was found). The people lists of pp. 65 and 71 are checked for who was with which champion from regular-season lines, which do not show a title roster; 2026 adds no one to them, checked by hand against the Knicks' Finals roster and Mike Brown's career (he did not play in the NBA).");
 }
 {
   // single-Finals leaders: the box scores from 1994 (the series 1995 and 2001 lack games, so they are left out of the search)
@@ -728,6 +749,12 @@ const run = (ys) => { let best = [], cur = []; for (const y of ys) { cur = cur.l
   const miss = want.filter((x) => +x.slice(0, 4) <= PRINTED && !got.includes(x)), extra = got.filter((x) => !want.includes(x));
   if (v1.length || v2.length || miss.length || extra.length || want.some((x) => +x.slice(0, 4) > PRINTED)) bad(`coachVs: ${[...v1, ...v2].join("; ")}; coached the other team but not listed: ${miss}; listed but not by the team pages: ${extra}`);
   else say(`coachVsPlayedFor, coachVsCoached (p. 70): every row's team, opponent, result and series is the results'; the coached list is exactly the Finals coaches whose NBA seasons (the team pages) include the other franchise; ${NOW}'s two coaches never coached the other team`);
+  {
+    // 0.309.0: the played-for list from the NBA Guide's player lines
+    const V = TL.coachVsPlayedFor, none = V.rows.filter((r) => !r.playedThere.length);
+    if (none.length || V.rows.length !== PT.coachVsPlayedFor.rows.length) bad(`coachVsPlayedFor: no player line with the opponent for ${none.map((r) => `${r.coach} ${r.year}`).join(", ")}`);
+    say(`coachVsPlayedFor (p. 70): all ${V.rows.length} printed coaches have a player's line with the other Finals team in an earlier season in the NBA Guide's year-by-year pages, and ${V.countedNotPrinted.length ? "these Finals coaches do too and are not printed: " + V.countedNotPrinted.map((r) => `${r.coach} ${r.year}`).join(", ") : "no other Finals coach through " + PRINTED + " does"}; ${NOW}: ${V.in2026.length ? V.in2026.map((r) => r.coach).join(", ") : "none"}`);
+  }
   for (const k of ["coachVsPlayedFor", "coachVsCoached"]) put(k, { ...base(k), rows: PT[k].rows });
   notProven.push(`Head coaches against a team they played for (p. 70) rests on the guide: this repo has no players' teams before 1979-80. ${byYear[NOW].winner.coach} and ${byYear[NOW].loser.coach} did not play in the NBA (by hand).`);
 }
@@ -823,7 +850,7 @@ for (const k of ORDER) {
   tables[k].check = report.filter((l) => { const head = /^(.*?)(?: \(pp?\. [\d-]+\))?: /.exec(l)?.[1] || ""; return tags.some((t) => head === t || head.split(/,\s*/).includes(t)); }).map((l) => l.replace(/^.*?(?: \(pp?\. [\d-]+\))?: /, ""));
 }
 const noCheck = ORDER.filter((k) => !tables[k].check.length);
-if (!same(noCheck, ["brothers", "fathersSons", "playerAndCoach"])) bad(`tables without a check line: ${noCheck}`);
+if (noCheck.length) bad(`tables without a check line: ${noCheck}`);      // 0.309.0: none (brothers, fathers and sons, player and coach have one now)
 if (ORDER.some((k) => !COLS[k]) || !same(GROUPS.flatMap((g) => g[1]).sort(), [...ORDER].sort())) bad("COLS or GROUPS do not cover every table");
 const out = {
   source: `NBA ${PRINTED + 1} Finals Guide (dated 6/2/26), pp. 51-72, as printed (through ${PRINTED}; some pages already have the ${NOW} finalists), with the ${NOW} Finals added; checked against the guide's own results and the NBA Guide ${NOW}-${String(NOW + 1).slice(2)}`,

@@ -1,0 +1,41 @@
+{
+ "_about": "What the user's Basketball-Reference screenshots of 12/9/26 (2:55 PM) show, typed. Each is the second source for a line the Playoff Guide and the NBA Guide print differently, or for a row ESPN's plays could not check. Basketball-Reference is never read by a tool: these are his screenshots.",
+ "games": [
+  {
+   "date": "2016-04-20",
+   "shows": "three NBA games that day: Detroit 90 at Cleveland 107, Portland 81 at LA Clippers 102, Charlotte 103 at Miami 115 (Whiteside 13 rebounds). Miami did not play Oklahoma City.",
+   "settles": "Playoff Guide p. 78, Highest field goal percentage, game: Whiteside's 8-for-8 was against Charlotte, as the NBA Guide prints"
+  },
+  {
+   "date": "2024-04-30",
+   "shows": "Philadelphia 112 at New York 106 (OT): Tyrese Maxey 46 points, Jalen Brunson 40",
+   "settles": "Playoff Guide p. 84, Most players, 40 or more points, both teams, game: the most recent is this game, as the NBA Guide prints"
+  },
+  {
+   "date": "2016-06-15",
+   "shows": "no NBA game that day",
+   "settles": "Playoff Guide p. 101 and Finals Guide p. 44, Largest lead at end of first quarter: the date is June 16, 2016"
+  },
+  {
+   "date": "2016-06-16",
+   "shows": "Golden State 101 at Cleveland 115; first quarter Golden State 11, Cleveland 31",
+   "settles": "the same record: Cleveland led 31-11 after one on June 16, as the NBA Guide prints"
+  },
+  {
+   "date": "2021-07-14",
+   "shows": "Phoenix 103 at Milwaukee 109 (Fiserv Forum): Devin Booker 42 points, Khris Middleton 40",
+   "settles": "NBA Guide record book, Finals, Most players, 40 or more points, both teams, game: July 14, 2021, as the Playoff Guide (p. 101) and the Finals Guide (p. 44) print; the NBA Guide's July 17 is its slip"
+  },
+  {
+   "date": "2015-06-04",
+   "shows": "Cleveland 100 at Golden State 108 (OT); first quarter Cleveland 29, Golden State 19",
+   "settles": "nothing about J.R. Smith's 10 three-point tries in a half, which were on June 14, 2015 (Game 5, also at Golden State by NBA.com's box score); this is Game 1, the 14-point comeback of the guides' Finals list"
+  },
+  {
+   "date": "2006-06-20",
+   "shows": "Miami 95 at Dallas 92; play-by-play: Dallas led 26-12 with 2:54 left in the first quarter (Nowitzki's dunk), then 26-14, 26-16, 26-18",
+   "down": 14,
+   "settles": "Finals Guide p. 59 and Playoff Guide p. 131, largest comebacks in a Finals game: Miami trailed by 14 in Game 6"
+  }
+ ]
+}
