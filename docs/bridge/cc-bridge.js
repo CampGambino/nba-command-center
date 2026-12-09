@@ -270,12 +270,13 @@
  *                ?ccboxat=off (v72: don't use NBA Live's game.boxAt; time the box-score cards by the scoreboard, as before v72)
  *                ?ccsend=all  (v70: send every standing card to NBA Live on every cycle, as before v70)
  *                ?ccprepass=off (v76: no pass of NBA Live's checks when the files load before the first tip)
+ *                ?ccclock=off (v80: don't mind a clock that is minutes past the newest play, nor one that has gone back)
  *                ?cchold=off  (v68: don't wait for a second read before a stat card or a retraction; v69: nor mind a
  *                              box score that doesn't add up to the score)
  */
 (function () {
   "use strict";
-  var VERSION = 79;
+  var VERSION = 80;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -341,7 +342,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, ftNote: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, ftNote: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, clockSkips: 0, clockSkip: null, clockDrops: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state, prePerGame: prePerGame };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -2453,6 +2454,49 @@ function teamStake(t, g) {
     var m = /^(\d+):(\d+)/.exec(c), left = m ? Number(m[1]) * 60 + Number(m[2]) : Math.round(parseFloat(c) || 0);
     return per <= 4 ? (per - 1) * QTR + (QTR - left) : 4 * QTR + (per - 5) * 300 + (300 - left);
   }
+  // v80 (NBA Live's watch of 12/8, pasted by the user 12/9: "A false clock reached your cards. SA @ MEM, long stoppage at
+  // the end of the 1st quarter … for 20 to 40 seconds, both ESPN answers (scoreboard and summary header) said 'Q2 2:41' at
+  // 28-19, then 'End of 1st Quarter' again. Your rotation check put up two STILL ON THE BENCH cards … before the 2nd
+  // quarter had started … When the clock went back they stayed up … Suggested on your side: rotation cards wait for a
+  // second read like stat cards, or come down when the clock moves back").
+  // A clock the plays can't have is not believed. The cards that say time has passed with nothing happening (a starter
+  // still on the bench, a reserve who hasn't checked in, not out for the 3rd, the bench note on a foul card, a player or a
+  // five that hasn't sat) measure the clock against the play list, and a game's clock is never minutes past its newest
+  // play: a possession ends inside 24 seconds. When the clock is more than CLOCK_AHEAD seconds of game time past the newest
+  // play, either the clock is false (that night: 559 seconds past) or the play list has stalled; either way who has sat
+  // for how long can't be read, and none of those cards is made or reworded on that read. NBA Live's own number is the
+  // same three minutes (2026.12.08.4 holds such a read before the bridge sees it), so this sees only what gets past that.
+  // And a card the clock no longer supports comes down: one of the three rotation cards whose own moment (his usual
+  // return plus the wait, and so on) is more than CLOCK_BACK seconds after the clock now was put up on a clock that
+  // has since gone back. Officials put a second or two back on a clock, not half a minute. A second read was the other
+  // suggestion and is not what is done: the false clock stood for 20 to 40 seconds, so two reads 20 seconds apart could
+  // both have had it. Both sizes are Claude's. ?ccclock=off switches both off.
+  var CLOCK_ON = param("ccclock") !== "off", CLOCK_AHEAD = 180, CLOCK_BACK = 30;
+  function playAt(p) {
+    if (!p || !p.qtr || p.clock == null || p.clock === "") return null;
+    var q = /^Q([1-4])$/.exec(String(p.qtr)), o = /^OT(\d+)$/.exec(String(p.qtr)), c = String(p.clock).trim();
+    if (!q && !o) return null;
+    var m = /^(\d+):(\d+)/.exec(c), left = m ? Number(m[1]) * 60 + Number(m[2]) : parseFloat(c);
+    if (!isFinite(left)) return null;
+    var per = q ? Number(q[1]) : 4 + Number(o[1]);
+    return { per: per, left: left, t: q ? (per - 1) * QTR + (QTR - left) : 4 * QTR + (per - 5) * 300 + (300 - left) };
+  }
+  /** Seconds of game time the clock is past the newest play, when that is more than CLOCK_AHEAD; else 0. */
+  function clockAhead(game) {
+    if (!CLOCK_ON || !game || game.status !== "live") return 0;
+    // A play stamped at the horn of the period the clock is in is left out: ESPN stamps the newest play of a quarter that
+    // has just begun "0.0" (0.282.0; NBA Live's watch, 12/8: BOS @ ATL, "Q4 0.0" on the newest play for three minutes
+    // while the clock ran from 11:58 to 9:42), and taken at its word it would put the plays at the quarter's end.
+    var P = game.plays || [], top = null, per = Number(game.period) || 1;
+    for (var k = 0; k < P.length; k++) { var a = playAt(P[k]); if (a && !(a.left === 0 && a.per === per) && (top == null || a.t > top)) top = a.t; }
+    if (top == null) return 0;
+    var gap = elapsedNow(game) - top;
+    if (gap <= CLOCK_AHEAD) return 0;
+    state.clockSkips++; state.clockSkip = { game: game.id, period: game.period, clock: game.clock, newestPlay: clockAt(top), ahead: Math.round(gap) };
+    return gap;
+  }
+  /** Can this game's clock be read at all (a period and a clock with a number in it)? */
+  function clockRead(game) { return !!game && Number(game.period) >= 1 && /\d/.test(String(game.clock == null ? "" : game.clock)); }
   function clockAt(t) {
     if (t == null) return "";
     var q = Math.min(4, Math.floor(t / QTR) + 1), left = q * QTR - t;
@@ -2984,6 +3028,14 @@ function teamStake(t, g) {
     var live = game.status === "live", per = Number(game.period) || 0;
     var now = live ? elapsedNow(game) : null;
     var court = live && doPlays ? onCourtNow(game) : null;   // v73: who is on the floor is only asked for the plays' cards, as of their game
+    var ahead = live && doPlays ? clockAhead(game) : 0;      // v80: a clock minutes past the newest play: nothing is measured against it
+    // v80: a rotation card whose own moment is still to come on the clock as it now reads was put up on a clock that has gone back
+    var early = function (key, need) {
+      if (!CLOCK_ON || !live || need == null || !clockRead(game) || now >= need - CLOCK_BACK) return;
+      var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(key);
+      if (!ex || ex.ended) return;
+      state.clockDrops++; delete state.done[key]; dropCard(key);
+    };
     var stl = function (pairs) { return typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(pairs) : ""; };
     // v19 (the user, 11/16: "the command center alerts feel pinned to the top when most should filter in
     // chronologically… when a player got in foul trouble doesn't meet that threshold"): NBA Live sorts by tier before
@@ -2996,7 +3048,7 @@ function teamStake(t, g) {
     var S = seasonLists();
     // v18: is this starter sitting past his usual first-half return with two or more fouls? (Then the fouls are why.)
     var benchFor = function (p) {
-      if (!live || per > 2 || !p || !p.starter || (Number(p.pf) || 0) < 2 || !court) return null;
+      if (!live || ahead || per > 2 || !p || !p.starter || (Number(p.pf) || 0) < 2 || !court) return null;
       var sd = (box.away || []).indexOf(p) >= 0 ? "away" : "home";
       if (!court[sd] || court[sd].has(p.id) || court[sd].has(String(p.id))) return null;
       var R = (F.rotation || {})[p.id];
@@ -3079,6 +3131,7 @@ function teamStake(t, g) {
         // comes off when he is back in, or when the half it is about is over. A card that carried the note is written
         // once more without it; before, a card whose fouls no longer outran the period was never written again.
         var sitting = benchFor(p), noteKey = game.id + "|" + p.id, noted = !!state.ftNote[noteKey];
+        if (ahead && noted) return;   // v80: where he is can't be read on this clock: the card and its note stay as they are
         if (!live || !regular || per < 1 || (pf <= Math.min(per, 4) && !sitting && !noted)) return;
         if (sitting) state.ftNote[noteKey] = 1; else delete state.ftNote[noteKey];
         state.ftShown[game.id + "|" + p.id] = per;
@@ -3115,7 +3168,16 @@ function teamStake(t, g) {
           endStory(k, (p.name || ("#" + p.id)) + " (" + team + ") is back in, " + clockAt(now) + " · " + String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, ""));
         });
       });
-      if (live && court && court[side] && hasPlays && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
+      // v80: the clock has gone back to before a card's own moment: the card comes down (and can come again in its time)
+      if (live && hasPlays) (box[side] || []).forEach(function (p) {
+        if (!p || !p.id) return;
+        var R = (F.rotation || {})[p.id];
+        if (!R) return;
+        early("cc-in-" + p.id + "-" + game.id, R.in1 == null ? null : R.in1 + LATE_IN);
+        early("cc-ret-" + p.id + "-" + game.id + "-h1", R.back == null ? null : R.back + LATE_RETURN);
+        early("cc-ret-" + p.id + "-" + game.id + "-h2", 2 * QTR + 60);
+      });
+      if (live && court && court[side] && hasPlays && !ahead && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || p.starter || (p.min || 0) >= 1) return;
         if (court[side].has(p.id) || court[side].has(String(p.id))) return;
         var R = (F.rotation || {})[p.id];
@@ -3127,7 +3189,7 @@ function teamStake(t, g) {
           text: name + " (" + team + ") hasn't played yet · usually checks in by " + clockAt(R.in1) + " (median of " + R.n.in1 + " games off the bench)",
           statLine: stl([[0, "MIN"]]), sub: "Command Center · usual rotation from the Game Flow files · a DNP or injury may follow" }));
       });
-      if (live && court && court[side] && hasPlays && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
+      if (live && court && court[side] && hasPlays && !ahead && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || !p.starter || (p.min || 0) < 1) return;
         if (court[side].has(p.id) || court[side].has(String(p.id))) return;
         var R = (F.rotation || {})[p.id];
@@ -3177,7 +3239,7 @@ function teamStake(t, g) {
       });
       if (!hasSubs) return;                                   // no substitutions in the feed: nothing can be said
       var agree = function (p, sec) { return (Number(p.min) || 0) >= sec / 60 - 2; };
-      if (live && court && court[side]) {
+      if (live && court && court[side] && !ahead) {   // v80: not on a clock minutes past the newest play
         var onNow = function (p) { return court[side].has(p.id) || court[side].has(String(p.id)); };
         // The whole game.
         if (per >= 4 && now >= 4 * QTR - IRON_GAME) roster.forEach(function (p) {

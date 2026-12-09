@@ -527,7 +527,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       HOU: { gp: 12, blown: [], comebacks: [{ down: 17, opp: "BOS", date: "2026-11-01", score: "110-104", gameId: "o5" }] }, BOS: { gp: 12, blown: [{ lead: 15, opp: "X", date: "2026-11-01", score: "1-2", gameId: "o6" }], comebacks: [] } } };
   const qp = (id, o) => pl(id, { name: "P" + id, ...o });
   const g5 = { id: "g5", status: "live", period: 2, clock: "8:00", away: { tricode: "GS", score: 60, linescores: [45, 15] }, home: { tricode: "HOU", score: 40, linescores: [22, 18] },
-    plays: [{ badge: "sub", playerOutId: "50", qtr: "Q1", clock: "4:24" }],
+    plays: [{ badge: "rebound", qtr: "Q2", clock: "9:15" }, { badge: "sub", playerOutId: "50", qtr: "Q1", clock: "4:24" }],   // v80: a play list reaches the clock
     boxscore: { away: [qp("40", { pts: 20, qtrPts: [19, 1] }), qp("41", { pts: 12, qtrPts: [3, 9] }), qp("50", { name: "Sits Long", min: 8 }), qp("51", { name: "Back Soon", min: 8 }),
       qp("52", { name: "Foul Guy", pf: 3, pts: 4, min: 9 }), qp("54", { name: "Bench Foul", starter: false, min: 4, pf: 3 }), qp("55", { name: "Sixth Man", starter: false, min: 0, pts: 0 }), qp("56", { name: "Rare Sub", starter: false, min: 0, pts: 0 }), qp("57", { name: "Four Late", min: 8 }), qp("58", { name: "Deep Bench", starter: false, min: 0, pts: 0 }), qp("59", { name: "Ruled Out", starter: false, min: 0, pts: 0 })], home: [qp("60", { pts: 30, qtrPts: [15, 15] })] } };
   const court = { away: new Set(["40", "41", "52"]), home: new Set(["60"]) };
@@ -571,6 +571,70 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(early === false && ft === "Foul Guy (GSW) — 3rd foul, Q2 9:10" && /19 points in the 1st quarter/.test(sq || "") && askedAt === "9:10" && late === "🔄 STILL ON THE BENCH",
       "bridge v73: with NBA Live's boxAt, the foul and rotation cards are timed by the box score's moment, not the scoreboard's clock (no STILL ON THE BENCH while the plays are a read behind; the foul's time is the box's); the quarter card keeps the scoreboard",
       JSON.stringify({ early, ft, sq, askedAt, late })); }
+  // v80 (NBA Live's watch of 12/8, pasted by the user 12/9: "A false clock reached your cards. SA @ MEM, long stoppage at
+  // the end of the 1st quarter … both ESPN answers (scoreboard and summary header) said 'Q2 2:41' at 28-19, then 'End of
+  // 1st Quarter' again. Your rotation check put up two STILL ON THE BENCH cards … before the 2nd quarter had started …
+  // When the clock went back they stayed up"). The same night here: the 1st quarter has ended, Sits Long went out at 4:24
+  // and is usually back by 0:30; the clock reads Q2 2:41 for one read with the newest play still the end of the 1st
+  // (559 seconds of game time behind it), then the end of the 1st again. With ?ccclock=off (the bridge before v80) the
+  // card goes up on the false clock and stays; on v80 it is never made.
+  { const end1 = () => ({ ...g5, period: 1, clock: "0.0", away: { tricode: "GS", score: 28, linescores: [28] }, home: { tricode: "HOU", score: 19, linescores: [19] },
+      plays: [{ badge: "period", qtr: "Q1", clock: "0.0" }, { badge: "sub", playerOutId: "50", qtr: "Q1", clock: "4:24" }] });
+    const off = "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") + "&cchold=off&ccclock=off";
+    const seen = {};
+    for (const [name, extra] of [["v80", {}], ["before", { location: { search: off } }]]) {
+      const g = end1(), r = run({ games: [g], extra: { computeOnCourt: () => court, ...extra } }); await flush(); r.ctx.runAlertChecks(); await flush();
+      const at0 = r.cards.has("cc-ret-50-" + g.id + "-h1");
+      Object.assign(g, { period: 2, clock: "2:41" }); r.ctx.runAlertChecks(); await flush();
+      const falseClock = r.cards.get("cc-ret-50-" + g.id + "-h1")?.text || null, skip = r.ctx.CC_BRIDGE.state.clockSkip;
+      Object.assign(g, { period: 1, clock: "0.0" }); r.ctx.runAlertChecks(); await flush();
+      seen[name] = { at0, falseClock, after: r.cards.has("cc-ret-50-" + g.id + "-h1"), ahead: skip && skip.ahead, newest: skip && skip.newestPlay };
+    }
+    ok(seen.v80.at0 === false && seen.v80.falseClock === null && seen.v80.after === false && seen.v80.ahead === 559
+      && seen.before.falseClock === "Sits Long (GSW) hasn't come back in · usually returns by Q1 0:30 (median of 9 starts) · out since Q1 4:24" && seen.before.after === true && seen.before.ahead == null,
+      "bridge v80: a clock minutes past the newest play is not believed (SA @ MEM, 12/8: 'Q2 2:41' during the break after the 1st put up STILL ON THE BENCH cards that stayed when the clock went back; ?ccclock=off still does)", JSON.stringify(seen)); }
+  // v80: a rotation card the clock no longer supports comes down. Sits Long's card is due at 8:00 of the 2nd (0:30 of the
+  // 1st plus 4:30) and is up. The clock is put back to 8:20 (officials do that): the card stays. It reads 9:00, a minute
+  // before the card's own moment, with the plays at 9:15 so nothing says the clock is ahead: the card comes down. At 7:50
+  // it is put up again as a new card. A card already ended ("is back in") is left alone.
+  { const g = JSON.parse(JSON.stringify({ ...g5, id: "g80" })), floor = { away: new Set(court.away), home: new Set(court.home) };
+    const r = run({ games: [g], extra: { computeOnCourt: () => floor } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const k = "cc-ret-50-g80-h1", st = r.ctx.CC_BRIDGE.state, up = r.cards.has(k);
+    g.clock = "8:20"; r.ctx.runAlertChecks(); await flush(); const small = r.cards.has(k);
+    g.clock = "9:00"; r.ctx.runAlertChecks(); await flush(); const back = r.cards.has(k), drops = st.clockDrops;
+    g.clock = "7:50"; g.plays.unshift({ badge: "rebound", qtr: "Q2", clock: "7:55" }); r.ctx.runAlertChecks(); await flush(); const again = r.cards.get(k)?.icon;
+    floor.away.add("50"); g.clock = "7:30"; r.ctx.runAlertChecks(); await flush(); const ended = r.cards.get(k)?.ended === true, four = r.cards.has("cc-ret-57-g80-h1");   // Four Late's card is due at 7:30
+    g.clock = "9:00"; r.ctx.runAlertChecks(); await flush(); const kept = r.cards.get(k)?.ended === true && /is back in, Q2 7:30/.test(r.cards.get(k).text);
+    ok(up && small && !back && drops === 1 && again === "🔄 STILL ON THE BENCH" && ended && kept && four && !r.cards.has("cc-ret-57-g80-h1") && st.clockDrops === 2,
+      "bridge v80: a rotation card put up on a clock that has since gone back more than 30 seconds before the card's own moment comes down, and comes again in its time (a clock put back 20 seconds changes nothing; an ended card is left alone)",
+      JSON.stringify({ up, small, back, drops, again, ended, kept })); }
+  // v80: ESPN's "0.0" on the newest play of a quarter that has just begun (NBA Live's watch, 12/8, BOS @ ATL: "Q4 0.0" on
+  // the newest play for three minutes while the clock ran from 11:58 to 9:42) is not taken as where the plays have got
+  // to. At 9:42 the play list is 2:18 behind the clock (the end of the 3rd): believed. At 8:30 it is 3:30 behind: not.
+  { const g = { id: "g80q", status: "live", period: 4, clock: "9:42", away: { tricode: "GS", score: 80, linescores: [] }, home: { tricode: "HOU", score: 81, linescores: [] },
+      plays: [{ badge: "violation", qtr: "Q4", clock: "0.0" }, { badge: "period", qtr: "Q3", clock: "0.0" }, { badge: "sub", playerId: "56", playerOutId: "53", qtr: "Q3", clock: "6:53" }], boxscore: { away: [qp("53", { name: "Half Out", min: 20 })], home: [] } };
+    const r = run({ games: [g], date: "20261110", extra: { computeOnCourt: () => ({ away: new Set(), home: new Set() }) } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const st = r.ctx.CC_BRIDGE.state, at942 = st.clockSkips;
+    g.clock = "8:30"; r.ctx.runAlertChecks(); await flush();
+    ok(at942 === 0 && st.clockSkips > 0 && st.clockSkip.ahead === 210 && st.clockSkip.newestPlay === "to open the 4th quarter",
+      "bridge v80: a play ESPN stamps 0.0 in the quarter the clock is in is not where the plays have got to: with the list stopped at the end of the 3rd, a clock at 9:42 of the 4th is believed (2:18 on) and one at 8:30 is not (3:30 on)", JSON.stringify({ at942, skips: st.clockSkips, skip: st.clockSkip })); }
+  // v80: the same for the bench note on a foul card and for a player who "hasn't left the game". The foul card with its
+  // note is left as it is on a clock minutes past the plays (before, the note came off and went back on). And "has played
+  // every second so far (43:30)" is not said from a play list that stops in the 3rd quarter.
+  { const g = JSON.parse(JSON.stringify({ ...g5, id: "g80n" })); g.boxscore.away.find((p) => p.id === "50").pf = 2;
+    const r = run({ games: [g], extra: { computeOnCourt: () => court } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const noted = r.cards.get("cc-ft-50-g80n")?.text;
+    g.clock = "1:00"; r.ctx.runAlertChecks(); await flush(); const held = r.cards.get("cc-ft-50-g80n")?.text;
+    const stale = { id: "g80i", status: "live", period: 4, clock: "4:30", away: { tricode: "GS", score: 100, linescores: [] }, home: { tricode: "HOU", score: 98, linescores: [] },
+      plays: [{ badge: "sub", playerId: "72", playerOutId: "71", qtr: "Q3", clock: "12:00" }, { badge: "fg", playerId: "73", qtr: "Q3", clock: "8:00" }],
+      boxscore: { away: [qp("70", { name: "Iron Man", min: 43, pts: 31 })], home: [] } };
+    const saveFlow = flowData; flowData = { season: "2026-27", games: 197, quarters: [], halves: [], teamQuarters: [], fouls: {}, leads: {}, rotation: {}, full: { halves: [], games: [], fives: [] } };
+    const rI = run({ games: [stale], date: "20261110", extra: { computeOnCourt: () => ({ away: new Set(["70"]), home: new Set() }) } }); await flush(); rI.ctx.runAlertChecks(); await flush();
+    const noIron = !rI.cards.has("cc-iron-70-g80i");
+    stale.plays.unshift({ badge: "rebound", qtr: "Q4", clock: "4:40" }); rI.ctx.runAlertChecks(); await flush();
+    const iron = rI.cards.get("cc-iron-70-g80i")?.icon; flowData = saveFlow;
+    ok(/^Sits Long \(GSW\) — 2nd foul, Q2 8:00 · on the bench since Q1 4:24/.test(noted || "") && held === noted && noIron && iron === "🦾 HASN'T LEFT THE GAME",
+      "bridge v80: on a clock minutes past the newest play a foul card keeps its bench note as it was, and nobody \"hasn't left the game\" until the play list reaches the clock", JSON.stringify({ noted, held, noIron, iron })); }
   ok(c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text === "Sits Long (GSW) hasn't come back in · usually returns by Q1 0:30 (median of 9 starts) · out since Q1 4:24" && !c6("cc-ret-51-g5-h1") && !c6("cc-ret-57-g5-h1"),
     "bridge v5, v61: a starter 4:30 past his usual return gets a rotation card (v61: was 3:00; the user, 12/5: \"Can wait 4.5 minutes\"); one 4:00 past and one whose usual return is later don't", c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text);
   // v78 (the user, 12/8: "ping once a lead is slipping"; "when the lead is cut by 70 percent"): no card while a lead is built
@@ -692,7 +756,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     flowData = { season: "2026-27", games: 197, quarters: [], halves: [], teamQuarters: [], fouls: {}, leads: {}, rotation: {},
       full: { halves: [{ id: "9", name: "Max Christie", team: "DAL", h: 2, date: "2026-10-23", gameId: "old" }], games: [], fives: [] } };
     const mk = (o) => ({ id: "gi", status: "live", period: 4, clock: "4:30", away: { tricode: "GS", score: 100, linescores: [] }, home: { tricode: "HOU", score: 98, linescores: [] },
-      plays: [{ badge: "sub", playerId: "72", playerOutId: "71", qtr: "Q3", clock: "12:00" }, { badge: "sub", playerId: "71", playerOutId: "72", qtr: "Q2", clock: "6:00" }, { badge: "fg", playerId: "73", qtr: "Q3", clock: "8:00" }, { badge: "sub", playerId: "73", playerOutId: "74", qtr: "Q2", clock: "3:00" }],
+      plays: [{ badge: "rebound", qtr: "Q4", clock: "5:40" }, { badge: "sub", playerId: "72", playerOutId: "71", qtr: "Q3", clock: "12:00" }, { badge: "sub", playerId: "71", playerOutId: "72", qtr: "Q2", clock: "6:00" }, { badge: "fg", playerId: "73", qtr: "Q3", clock: "8:00" }, { badge: "sub", playerId: "73", playerOutId: "74", qtr: "Q2", clock: "3:00" }],
       boxscore: { away: [qp("70", { name: "Iron Man", min: 43, pts: 31 }), qp("72", { name: "Sat Once", min: 37 }), qp("75", { name: "Box Says Less", min: 30 }), qp("73", { name: "Second Half", min: 25, starter: false })], home: [] }, ...o });
     const court = { away: new Set(["70", "72", "75", "73"]), home: new Set() };
     const early = mk({ clock: "5:30" });
@@ -703,7 +767,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(![...tE.cards.keys()].some((k) => /^cc-iron/.test(k)) && iron && iron.icon === "🦾 HASN'T LEFT THE GAME" && iron.text === "Iron Man (GSW) has played every second so far (43:30) · nobody has played a full game this season (197 games)"
       && !tI.cards.get("cc-iron-72-gi") && !tI.cards.get("cc-iron-75-gi") && !tI.cards.get("cc-iron-73-gi"),
       "bridge v15: a starter with no substitution out gets a card from 5:00 left in the 4th (not at 5:30; not one who sat, nor one whose box minutes disagree)", [...tI.cards.entries()].filter(([k]) => /iron/.test(k)).map(([k, c]) => k + ": " + c.text).join(" | "));
-    gi.clock = "1:30"; tI.ctx.runAlertChecks(); await flush();
+    gi.plays.unshift({ badge: "rebound", qtr: "Q4", clock: "1:35" }); gi.clock = "1:30"; tI.ctx.runAlertChecks(); await flush();
     const half = tI.cards.get("cc-ironh-73-gi-2");
     ok(half && half.text === "Second Half (GSW) has played the whole second half so far (22:30) · 1 full half by any player this season (last: Max Christie, 10/23)" && !tI.cards.get("cc-ironh-70-gi-2") && !tI.cards.get("cc-ironh-72-gi-2"),
       "bridge v15: from 2:00 left in a half, a player who has played all of it (a reserve who opened the 3rd); not the one with a full-game card, nor one who came in during the half", half && half.text);

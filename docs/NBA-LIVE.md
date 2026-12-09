@@ -75,7 +75,10 @@ numbers, or `null` before tip-off; `status` is never "final" before the game's o
   score (`boxAt.status` "final"), 90 seconds at most, then go by the scoreboard. Seen once on a live night (12/7, CHA @
   TOR, NBA Live's watch on v74): the scoreboard went final about 2 minutes before the summary did, and the final feat
   card ("24 offensive rebounds") showed about 2 minutes after the final, with the number ESPN's final box has. Which of
-  the two let it through was not seen (NBA Live's samples are 20 seconds apart). To tell next time:
+  the two let it through was not seen (NBA Live's samples are 20 seconds apart). Seen on the next watch (12/8, v76 to
+  v78): BOS @ ATL's `boxAt` went final on the same read as the scoreboard, and the three final cards came with it; SA @
+  MEM's went final 120 to 140 seconds after the scoreboard, and no card was due at that final. So the 90-second wait
+  running out has still not been seen on a live night. To tell next time:
   `CC_BRIDGE.state.finalAt[<game id>]` is when the wait began, and `boxAt.status` on the read where the card shows is
   "final" if the box did it;
 - counts a new `boxAt` (or a new play) as the new read for the second-read rule on those cards.
@@ -88,7 +91,7 @@ the game through a shallow copy (`Object.assign({}, game)`) with those fields sw
 relies on a game being a plain object, and on `computeOnCourt` and `teamOfficialTotal` only reading the game they are
 given (NBA Live's session, 12/7: both hold, and it will say before either changes).
 
-**What the bridge does not trust (v67, v68).** NBA Live's own check comes first; these are the bridge's:
+**What the bridge does not trust (v67, v68, v80).** NBA Live's own check comes first; these are the bridge's:
 
 - **A score the game can't have is not read** (v67): an update with a missing score, one side at 0 past the opening
   minutes, or a score 7 or more below one already seen is skipped whole, and the next good update is read as usual.
@@ -104,6 +107,23 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   6 games are live (about every 20 seconds), so the box can be one read older than the clock, or older still when a
   summary answer is rejected. Measured by NBA Live's side on a live recording (12/5, 630 checks of a side's box against
   its score): equal 91% of the time, 1 to 3 behind 8%, 4 behind once, never 5 or more.
+- **A clock minutes past the newest play is not believed, and a rotation card the clock no longer supports comes down**
+  (v80; NBA Live's watch of 12/8, SA @ MEM: both ESPN answers read "Q2 2:41" for 20 to 40 seconds during the break after
+  the 1st quarter, two "STILL ON THE BENCH" cards went up before the 2nd quarter began, and they stayed when the clock
+  went back). When a live game's clock is more than 180 seconds of game time past the newest play in `plays` (each
+  play's `qtr` and `clock`; a play stamped 0.0 in the quarter the clock is in is left out), none of the cards that
+  measure the clock against the plays is made or reworded on that read: "STILL ON THE BENCH", "HASN'T CHECKED IN", "NOT
+  OUT FOR THE 3RD", the bench note on a foul card, and the cards for a player or a five that hasn't sat. Cards already up
+  stay, and a card still ends when he checks in or comes out. And on every read, one of the three rotation cards whose
+  own moment (his usual return plus the wait, and so on) is more than 30 seconds after the clock as it now reads is
+  taken down; it can come again in its time. The rotation cards still do not wait for a second read: the false clock
+  stood for 20 to 40 seconds, so two reads 20 seconds apart could both have had it. NBA Live 2026.12.08.4 holds such a
+  read before the bridge sees it (a scoreboard clock more than 2 minutes ahead of real time since the last good read and
+  more than 3 minutes of game time past the newest play, and a summary answer whose header clock did the same, so
+  `boxAt` never carries it), so this sees only what gets past that. `CC_BRIDGE.state.clockSkips` counts the reads not
+  believed (`clockSkip` is the last: the clock, the newest play, the seconds ahead) and `clockDrops` the cards taken
+  down. `?ccclock=off` switches both off. In the play lists of 147 finished games the longest stretch of game time from
+  one play to the next is 58 seconds.
 - **A card with "undefined", "NaN", "Infinity" or "null" in its words is not sent** (v68).
 - **No rotation card for a game with no play list** (v68), and a lead is not measured from a read in which a side has
   fewer points than it has already shown.
@@ -252,7 +272,10 @@ the season, team and game pickers and the footnote are hidden. Dark, on #0a0c10.
   A play ESPN stamps 0.0 at the start of a quarter is not taken as the last play (0.282.0; NBA Live's watch saw the stamp
   on BKN @ CHI, 12/7, for 20 to 40 seconds): the chart ends at the game's own clock, or at the latest play that can be
   believed when there is none. The clock is the summary's `status.displayClock` and `status.period`, as NBA Live reads
-  them for `boxAt`, with the status line ("11:57 - 2nd Quarter") as the backup (0.282.1).
+  them for `boxAt`, with the status line ("11:57 - 2nd Quarter") as the backup (0.282.1). Seen again on NBA Live's watch
+  of 12/8 (BOS @ ATL, the start of the 4th quarter): the newest play was stamped "Q4 0.0" for three minutes while
+  `header.competitions[0].status.type.detail` read "11:58 - 4th Quarter" down to "9:42 - 4th Quarter" (`shortDetail`
+  "11:58 - 4th"), the form the backup reads.
 - **Runs (0.281.0).** Inside the frame a run is 10 or more unanswered points, the copy's rule; on the site's own page it is
   8. A run's box is never narrower than its label.
 

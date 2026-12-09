@@ -3739,6 +3739,21 @@ await bridgeChecks(ok, root);
       && /`CC_BRIDGE\.state\.finalAt\[<game id>\]` is when the wait began, and `boxAt\.status` on the read where the card shows is\s+"final" if the box did it/.test(nl)
       && /FINAL_BOX_MS = 90000/.test(bj) && /t0 = state\.finalAt\[game\.id\] \|\| \(state\.finalAt\[game\.id\] = now\);\s+if \(now - t0 >= FINAL_BOX_MS\) return game;/.test(bj),
       "NBA-LIVE.md (0.281.2): the first live night on v74 (12/7) is written down: the 40-point rule held under the key, and a final feat card came about 2 minutes after a scoreboard final; the page says how to tell the 90-second wait running out from the box going final, and the bridge keeps what it names");
+    // 0.303.0 (NBA Live's watch of 12/8, pasted by the user 12/9: "A false clock reached your cards … Suggested on your side:
+    // rotation cards wait for a second read like stat cards, or come down when the clock moves back"; "none by the 90-second
+    // fallback"; "status.type.detail read '11:58 - 4th Quarter'"). The page says what v80 does with the sizes the bridge has,
+    // and the Game Flow clock reads the status line NBA Live saw.
+    {
+      const FE = await import("../src/gameflow/feeds.js");
+      const ck = (detail, shortDetail) => FE.espnClock({ status: { type: { detail, shortDetail, state: "in" } } });
+      const a = ck("11:58 - 4th Quarter", "11:58 - 4th"), b = ck("9:42 - 4th Quarter", "9:42 - 4th"), c = ck("", "11:58 - 4th");
+      ok(/var CLOCK_ON = param\("ccclock"\) !== "off", CLOCK_AHEAD = 180, CLOCK_BACK = 30;/.test(bj) && /more than 180 seconds of game time past the newest play in `plays`/.test(nl)
+        && /more than 30 seconds after the clock as it now reads is\s+taken down/.test(nl) && /`\?ccclock=off` switches both off/.test(nl) && /NBA Live 2026\.12\.08\.4 holds such a\s+read before the bridge sees it/.test(nl)
+        && /`CC_BRIDGE\.state\.clockSkips`/.test(nl) && /clockSkips: 0, clockSkip: null, clockDrops: 0/.test(bj) && /the 90-second wait\s+running out has still not been seen on a live night/.test(nl)
+        && a && a.period === 4 && a.left === 718 && b.left === 582 && c && c.period === 4 && c.left === 718 && /"11:58 - 4th Quarter" down to "9:42 - 4th Quarter"/.test(nl),
+        "NBA-LIVE.md (0.303.0, bridge v80): a clock more than 180 seconds of game time past the newest play is not believed and a rotation card more than 30 seconds ahead of the clock comes down, with the bridge's own sizes, its option and what it counts; the 12/8 watch's finals are written down; ESPN's status line as NBA Live saw it (\"11:58 - 4th Quarter\", \"11:58 - 4th\") is read by the Game Flow clock",
+        JSON.stringify({ a, b, c }));
+    }
     // the five newer files, as published, pass the bridge's own test for taking each (docs/DATA.md)
     const real = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "docs", f), "utf8")); } catch { return null; } };
     const tl = real("data/teamlive.json"), cb = real("data/cupbests.json"), co = real("data/combobook.json"), ij = real("data/injuries.json"), fh = real("ref/team-flow-history.json");
@@ -3772,8 +3787,8 @@ await bridgeChecks(ok, root);
     ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip && res.forgot && res.sends === 4 && /var SEND_CHANGES = |SEND_CHANGES = param\("ccsend"\) !== "all"/.test(br),
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
-    // the running version, moved with each bridge release (v79: 0.301.0)
-    ok(/var VERSION = 79;/.test(br) && /\{"version": 79\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    // the running version, moved with each bridge release (v80: 0.303.0)
+    ok(/var VERSION = 80;/.test(br) && /\{"version": 80\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
