@@ -11007,6 +11007,60 @@ await bridgeChecks(ok, root);
     && /def solo_links\(\):/.test(fs.readFileSync(path.join(root, "tools", "check-pages.py"), "utf8")),
     "lineups (0.293.0): lineups.html is a team's units and lineups.html#hustle the hustle stats, two pages with no switch between them; the page check opens every one-part link and fails on more than one part, a part not shown, or a page not at the top");
 }
+// ---------- 0.294.0: the checkers that stopped at 2016-17 use every season on file ----------
+// The user, 12/8: "Use 1973 for this outdated checkers". The player checkers count each current player's whole career (the
+// career logs, 2003-04 on: no current player's career began before); the home/road streaks reach back with every team's
+// verified games (to 1973-74 at least, some to their first season).
+{
+  const LS = await import("../src/situations/logsource.js"), T = await import("../src/situations/trends.js"), Z = await import("../src/anticipate/zeros.js");
+  const SL = await import("../src/anticipate/seasonlong.js"), PR = await import("../src/anticipate/prep.js"), B = await import("../src/situations/boards.js");
+  const COLS = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+  const row = (d, o) => { const r = [d, "BBB", 1, "W", 2, 30, 10, 5, 3, 1, 0, 1, 4, 9, 3, 1, 2]; for (const [k, v] of Object.entries(o || {})) r[COLS.indexOf(k)] = v; return r; };
+  // a veteran from 2010: 22 rebounds in 2012, his high; the ESPN logs (2016-17 on) see only 12
+  const career = { columns: COLS, seasons: "2003-04 to 2025-26", whole: true, players: { v1: [row("2010-11-02"), row("2012-01-05", { reb: 22 }), row("2017-01-03", { reb: 12 }), row("2025-03-01")] } };
+  const espn = { columns: COLS, seasons: "2016-17 to 2025-26", players: { v1: [row("2017-01-03", { reb: 12 }), row("2025-03-01"), row("2025-04-25", { type: 3, reb: 30 })] } };
+  const cut = LS.wholeLogs(espn, career), all = LS.wholeLogs(espn, career, { careers: true });
+  ok(cut.players.v1.length === 3 && !cut.careers && all.players.v1.length === 5 && all.careers === true && all.from === "2003-04" && all.inCareer.has("v1") && all.players.v1.some((r) => r[0] === "2025-04-25"),
+    "career logs (0.294.0): with { careers: true } a current player's whole regular season is kept (the ESPN logs' playoffs too) and the result says so; without it, cut at 2016-17 as before");
+  const seasons = { keys: ["season", "g", "pts", "reb", "ast", "hi"], players: { "Vet One": [["2010-11", 82, 800, 400, 200, 30]] } };
+  const hiCut = T.careerHighs({ logs: cut, seasons, names: { v1: "Vet One" }, ids: ["v1"], season: "2026-27" }).v1, hiAll = T.careerHighs({ logs: all, seasons, names: { v1: "Vet One" }, ids: ["v1"], season: "2026-27" }).v1;
+  ok(!hiCut.known.has("reb") && hiAll.known.has("reb") && hiAll.hi.reb === 22,
+    "career highs (0.294.0): a veteran's whole career is on file with the career logs, so his high in every stat is known (22 rebounds from 2012, not 12 from the ESPN logs)");
+  // the outside check behind it: Giannis Antetokounmpo's regular-season high was 22 rebounds (12/28/22 at Chicago: StatMuse,
+  // Screwball, read 12/8/26); 0.294.0 then called his 23 of 11/27/26 a career high, where 0.293.0 said "season high (previous 18)"
+  {
+    const C = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), ix = C.columns.indexOf("reb");
+    const g = (C.players["3032977"] || []).reduce((m, r) => (r[ix] > (m?.[ix] ?? -1) ? r : m), null);
+    ok(C.whole === true && g && g[ix] === 22 && g[0] === "2022-12-28" && g[1] === "CHI", "career logs (0.294.0): Giannis Antetokounmpo's regular-season high is 22 rebounds at Chicago, 12/28/22, as StatMuse and Screwball have it", JSON.stringify(g));
+  }
+  // first scoreless game: "in his career" with whole careers, "since at least 2016-17" without
+  const pg = { v1: Array.from({ length: 160 }, (_, i) => ({ d: `2026-${String(10 + Math.floor(i / 28)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}`, team: "AAA", opp: "BBB", min: 30, pts: i === 159 ? 0 : 20, reb: 5, ast: 3, fgm: i === 159 ? 0 : 8, fga: 12 })) };
+  const zseasons = { keys: ["season", "g", "pts", "reb", "ast"], players: { "Vet One": [["2010-11", 82, 1600, 400, 200]] } };
+  const zl = (logs) => Z.zeroLines({ pg, careersBefore: Z.zeroCareers({ pg, logs, seasons: zseasons, names: { v1: "Vet One" }, before: pg.v1[159].d }), since: pg.v1[159].d })[0]?.text || "";
+  ok(/held scoreless for the first time in his career \(242 games\)/.test(zl(all)) && /for the first time since at least 2016-17/.test(zl(cut)),
+    "first scoreless game (0.294.0): with whole careers the line says \"in his career\" and counts every game; without them, \"since at least 2016-17\"", `${zl(all)} | ${zl(cut)}`);
+  // the season-long lines and the prep lines say no window with whole careers
+  const mo = { v2: Array.from({ length: 14 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, team: "AAA", opp: "BBB", min: 36, pts: 36, reb: 7, ast: 8, stl: 2, blk: 0, fg3m: 4 })) };
+  const mt = (careers) => SL.monthPlayerLines({ pg: mo, logs: cut, careers, names: { v2: "Two Guy" }, today: "2026-12-02" })[0]?.text || "";
+  ok(/as the only current players with .* in a month$|No other current player has had .* in a month$/.test(mt(all)) && / in a month since 2016-17$/.test(mt(null))
+    && /in a \(\?:regular-season game\|game since 2016-17\)/.test(SL.withoutWeakerRarity.toString())
+    && /const WIN = \(logs\) => \(logs\?\.careers \? "" : " since 2016-17"\);/.test(fs.readFileSync(path.join(root, "src", "anticipate", "prep.js"), "utf8")),
+    "season-long and prep lines (0.294.0): with whole careers a month's totals, a game's line, a run, a start and a shooting stretch are measured against every current player's career and say no window; without them, \"since 2016-17\"", `${mt(all)} | ${mt(null)}`);
+  const slump = (logs) => PR.slumpLines({ pg: { v1: Array.from({ length: 12 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, team: "AAA", opp: "BBB", min: 34, fgm: i >= 6 ? 0 : 3, fga: 6, fg3m: i >= 6 ? 0 : 2, fg3a: 6, ftm: 4, fta: 5, pts: 12, reb: 5, ast: 3 })) },
+    logs: { ...logs, players: { v1: Array.from({ length: 300 }, (_, i) => row(`${2010 + Math.floor(i / 30)}-12-${String(1 + (i % 28)).padStart(2, "0")}`, { fg3m: 2, fg3a: 5, fgm: 5, fga: 10 })) } }, names: { v1: "Vet One" } })[0]?.text || "";
+  ok(/for his career before that(;|$)/.test(slump(all)) && !/since 2016-17/.test(slump(all)) && /\(since 2016-17\)/.test(slump(cut)),
+    "shooting stretches (0.294.0): \"for his career before that\", with no \"(since 2016-17)\", when the logs hold whole careers", `${slump(all)} | ${slump(cut)}`);
+  // home and road streaks: the team's verified games before 2016-17 (deepseq.js) count, and the window is the team's
+  const day = (i) => new Date(Date.UTC(2026, 9, 21) + i * 864e5).toISOString().slice(0, 10);
+  const rows = Array.from({ length: 6 }, (_, i) => ({ d: day(i * 2), h: "AAA", a: "BBB", hs: 110, as: 100 }));
+  const past = { games: [["2017-01-02", "AAA", "CCC", 90, 100, 2], ["2025-03-01", "AAA", "CCC", 90, 100, 2]] };
+  const deep = { seq: { AAA: [...Array.from({ length: 8 }, (_, i) => ({ d: `1990-01-${String(i + 2).padStart(2, "0")}`, pf: 100, pa: 90, opp: "DDD", h: true })), { d: "1990-02-01", pf: 80, pa: 90, opp: "DDD", h: true }] }, from: { AAA: "1973-74" }, whole: {}, league: "1973-74" };
+  const vs = (d) => B.venueStreaks({ rows, slate: [{ home: "AAA", away: "EEE" }], past, deep: d })[0]?.text || "";
+  ok(/won 6 straight at home .*their longest since a 8-game run from 1\/2\/90 to 1\/9\/90/.test(vs(deep)) && /their longest at home since at least 2016-17/.test(vs(null))
+    && /their longest at home since at least 1973-74/.test(vs({ ...deep, seq: { AAA: [] } })) && /in franchise history/.test(vs({ ...deep, seq: { AAA: [] }, whole: { AAA: true } }))
+    && /venueStreaks\(\{ rows, slate, past: pastRes, deep: await loadDeep\(\) \}\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "home and road streaks (0.294.0): a team's verified games back to 1973-74 (or its first season) are searched for the last run as long, and the window said is the team's", `${vs(deep)} | ${vs(null)}`);
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

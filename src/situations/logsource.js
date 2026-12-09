@@ -14,12 +14,16 @@
 // say "since 2016-17", and that stays true), plus the ESPN logs' playoff and play-in lines. Same columns, same shape.
 // Every line is whole: nothing here is a floor, so no reader has to set a filled line apart (src/situations/logfill.js
 // did that for the Bulls and Pelicans games until now).
-export function wholeLogs(espn, career) {
+// 0.294.0 (the user, 12/8: "Use 1973 for this outdated checkers"): with `{ careers: true }` the career logs' regular season is
+// kept whole, not cut at the ESPN logs' first season: every current player's whole career (the career file is `whole`: no
+// current player's career began before its first season, 2003-04). The result says so (`careers`, `from`, `inCareer`), and
+// the readers given it say "in his career" or no window, not "since 2016-17". Readers not given it are as before.
+export function wholeLogs(espn, career, { careers = false } = {}) {
   if (!career?.players || !Array.isArray(career.columns)) return espn || null;
   const columns = espn?.columns?.length ? espn.columns : career.columns;
   if (career.columns.slice(0, columns.length).join() !== columns.slice(0, career.columns.length).join()) return espn || null;   // not the same columns: leave it
   const ti = columns.indexOf("type"), di = columns.indexOf("date");
-  const first = (/^(\d{4})-\d{2}\b/.exec(String(espn?.seasons || "")) || [])[1], start = first ? `${first}-10-01` : "0000";
+  const first = (/^(\d{4})-\d{2}\b/.exec(String(espn?.seasons || "")) || [])[1], start = careers && career.whole ? "0000" : first ? `${first}-10-01` : "0000";
   const players = {};
   for (const id of new Set([...Object.keys(career.players), ...Object.keys(espn?.players || {})])) {
     const reg = (career.players[id] || []).filter((r) => r[di] >= start);
@@ -28,6 +32,8 @@ export function wholeLogs(espn, career) {
     const rows = career.players[id] ? [...reg, ...other] : espn.players[id];
     if (rows.length) players[id] = [...rows].sort((a, b) => (a[di] < b[di] ? -1 : a[di] > b[di] ? 1 : 0));
   }
-  return { ...(espn || {}), source: `${career.source ? "regular season: " + career.source : "regular season: the box-score archive"}; playoffs and play-in: ${espn?.source || "none"}`,
+  const out = { ...(espn || {}), source: `${career.source ? "regular season: " + career.source : "regular season: the box-score archive"}; playoffs and play-in: ${espn?.source || "none"}`,
     seasons: espn?.seasons || career.seasons, columns, whole: true, players };
+  if (careers && career.whole) Object.assign(out, { careers: true, seasons: career.seasons, from: (/^\d{4}-\d{2}/.exec(String(career.seasons || "")) || [null])[0], inCareer: new Set(Object.keys(career.players)) });
+  return out;
 }

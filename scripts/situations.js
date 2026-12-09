@@ -77,9 +77,11 @@ async function pastLogs() {
   const cur = new Set(Object.keys(store.names || {}));
   const mine = (f) => (f?.players ? { ...f, players: Object.fromEntries(Object.entries(f.players).filter(([id]) => cur.has(id))) } : f);
   const espn = mine(rd("player-logs-history.json.gz")), career = mine(rd("player-logs-career.json.gz"));
-  if (career) { const logs = wholeLogs(espn, career); return (pastLogsOnce = { logs, plain: logs, career }); }
+  // 0.294.0: `careers`, every current player's whole regular-season career (from 2003-04), for the checkers that said "since
+  // 2016-17" only because the ESPN logs start there (the user, 12/8: "Use 1973 for this outdated checkers")
+  if (career) { const logs = wholeLogs(espn, career); return (pastLogsOnce = { logs, plain: logs, career, careers: wholeLogs(espn, career, { careers: true }) }); }
   const fill = rd("player-logs-fill.json.gz");
-  return (pastLogsOnce = { logs: espn && fill ? withFill(espn, fill) : espn, plain: espn, career: null });
+  return (pastLogsOnce = { logs: espn && fill ? withFill(espn, fill) : espn, plain: espn, career: null, careers: null });
 }
 // 0.141.5: tonight's NBA injury report, the newest posted one, read once here and used by the record chances and the
 // injuries step below. Before, the record chances (which run first) used the copy the previous build saved: between
@@ -674,7 +676,7 @@ try {
   const pg = playerGames(rows);
   const dates = [...new Set(rows.filter((g) => g.pl).map((g) => g.d))].sort().slice(-7);
   // Career highs before this season (the 2016-17 on back-fill, and the NBA Guide's yearly points highs).
-  let careers = null, logsData = null, logsFull = null, seasonsData = null, seasonTag = null, keyFn = (n) => n, awardsData = null;
+  let careers = null, logsData = null, logsFull = null, logsCareers = null, seasonsData = null, seasonTag = null, keyFn = (n) => n, awardsData = null;
   let shiftAll = null;   // 0.121: every player's shifts, found once for the Watch List lines and the Shifts table
   try {
     const { strictKey } = await import("../src/records/guide.js");
@@ -685,9 +687,9 @@ try {
     const csFile = path.join(root, "src", "data", `nba-career-seasons-${tag}.json`);
     // 0.173.0: one set of past games for every reader (pastLogs above). 0.110 had given the Bulls and Pelicans games of
     // 2016-18 only to the readers that could use a floor; every line is whole now.
-    ({ plain: logsData, logs: logsFull } = await pastLogs());
+    ({ plain: logsData, logs: logsFull, careers: logsCareers } = await pastLogs());
     seasonsData = fs.existsSync(csFile) ? JSON.parse(fs.readFileSync(csFile, "utf8")) : null;
-    careers = careerHighs({ logs: logsFull, seasons: seasonsData, names: NAMES, ids: Object.keys(pg), season: tag, nameKey: strictKey });
+    careers = careerHighs({ logs: logsCareers || logsFull, seasons: seasonsData, names: NAMES, ids: Object.keys(pg), season: tag, nameKey: strictKey });
   } catch (e) { console.error(`career highs not read: ${e.message}`); }
   // Prep stats (0.66): season vs career, spans, player streak watch, vs tonight's opponent, through N games.
   let featRuns = null, teamNicks = null;
@@ -713,7 +715,7 @@ try {
     try { const hfa = path.join(root, "src", "data", `nba-history-${seasonTag}.json`); if (fs.existsSync(hfa)) awardsEarly = JSON.parse(fs.readFileSync(hfa, "utf8")).awards || null; } catch { /* no awards: this season's role alone */ }
     // 0.238.0: the career logs too (every game since 2003-04), for a player's own best and worst starts
     let careerEarly = null; try { careerEarly = (await pastLogs()).career; } catch { /* without it, the starts count from 2016-17 */ }
-    const prep = prepLines({ pg, rows, logs: logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
+    const prep = prepLines({ pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
       const { seasonTotals, NEAR } = await import("../src/records/seasontotals.js");
@@ -730,7 +732,7 @@ try {
       const hf2 = path.join(root, "src", "data", `nba-history-${seasonTag}.json`);
       awardsData = fs.existsSync(hf2) ? JSON.parse(fs.readFileSync(hf2, "utf8")).awards : null;
       const brf = path.join(root, "src", "data", "brothers.json"), brothers = fs.existsSync(brf) ? JSON.parse(fs.readFileSync(brf, "utf8")) : null;
-      const sl = seasonLongLines({ pg, rows, logs: logsData, seasons: seasonsData, awards: awardsData, names: NAMES, nameKey: keyFn, season: seasonTag, slate, today, brothers, fullLogs: logsFull });
+      const sl = seasonLongLines({ pg, rows, logs: logsData, careers: logsCareers, seasons: seasonsData, awards: awardsData, names: NAMES, nameKey: keyFn, season: seasonTag, slate, today, brothers, fullLogs: logsFull });
       const yday = new Date(Date.parse(`${today}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
       // 0.222.0: a short run that undoes weeks (seasonlong.js reversalLines) is last night's news when the team is off tonight;
       // when it plays, the line is in tonight's notes with the other turn lines
@@ -743,7 +745,7 @@ try {
         const { plainName } = await import("../src/anticipate/finder.js");
         const pcf = path.join(root, "src", "data", `nba-postseason-careers-${seasonTag}.json`);
         const allStar = fs.existsSync(pcf) ? Object.fromEntries((JSON.parse(fs.readFileSync(pcf, "utf8")).allStarSelections || []).map((x) => [plainName(x.name), x.selections])) : null;
-        const zargs = { pg, logs: logsFull || logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn };
+        const zargs = { pg, logs: logsCareers || logsFull || logsData, seasons: seasonsData, names: NAMES, nameKey: keyFn };
         const zl = zeroLines({ pg, careersBefore: zeroCareers({ ...zargs, before: yday }), since: yday, allStar, plainName });
         lastNight = [...zl, ...lastNight].sort((a, b) => b.score - a.score);
         zeros = zeroWatch(zeroCareers(zargs), new Set(slate.flatMap((g) => [g.away, g.home])));
@@ -1063,7 +1065,7 @@ try {
       const teamOf = (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t);
       const tables = {};
       const withTb = (l) => { if (!l.table) return l; const { table, ...rest } = l; const id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
-      const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes })].map(withTb);
+      const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes, deep: await loadDeep() })].map(withTb);
       const lastB = lastNightCounts({ rows, names: NAMES, teamOf }).map(withTb);
       // 0.206.1 (the user, 12/1: "were these rectified?"): the gaps named on 12/1 and the patterns asked about (src/situations/gaps.js)
       const GP = await import("../src/situations/gaps.js");

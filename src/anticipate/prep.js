@@ -11,7 +11,8 @@
  *   paceLines    "Most points through the first 10 games of a season: … Luka Dončić 393 (this season)."
  *
  * History: the ESPN game logs of current players (2016-17 on) and the NBA Guide's year-by-year seasons (1979-80 on, active
- * players). The logs hold only current players, so every count from them says "since 2016-17" and is among current players.
+ * players). The logs hold only current players, so every count from them is among current players; since 0.294.0 the build
+ * gives whole careers (from 2003-04) and the lines say no window, where before they said "since 2016-17".
  */
 import { md } from "../text.js";
 import { seasonTotalLines } from "../records/seasontotals.js";
@@ -28,6 +29,10 @@ function sum(games) {
   return t;
 }
 
+// 0.294.0 (the user, 12/8: "Use 1973 for this outdated checkers"): the build now gives these checkers every current player's
+// whole regular-season career (logsource.js `careers`, from 2003-04, when no current player's career began). Their counts
+// are then over whole careers and say no window; with the ESPN logs alone they still say "since 2016-17".
+const WIN = (logs) => (logs?.careers ? "" : " since 2016-17");
 /** A game's line in the logs' column order -> { d, opp, home, win, type, min, pts, … }. */
 // One conversion per logs object (0.72): three detectors ask for it, and every "Did we see it coming?" morning asks again.
 const LOG_ROWS = new WeakMap();
@@ -350,8 +355,8 @@ export function streakLines({ pg, logs, names, runs = null, nicks = null }) {
     const nm = (x) => `${names[x.id] || x.id} ${x.season === "this season" ? "this season" : short(x.season)}`;
     const nobody = !atNext.length;
     const text = `${name} has ${label.replace(/^a /, "")}${/^a /.test(label) ? "s" : ""} in ${r.n} straight games${minutesClause(games, r.n)}: ${nobody
-      ? `no current player has done it ${r.n + 1} straight since 2016-17${atN.length ? ` (${atN.length} did ${r.n}: ${[...new Map(atN.map((x) => [x.id, x])).values()].slice(0, 3).map(nm).join(", ")})` : ""}`
-      : `one more tonight would put him with ${players.slice(0, 4).map(nm).join(", ")} as the only current players to do it ${r.n + 1} straight since 2016-17`}`;
+      ? `no current player has done it ${r.n + 1} straight${WIN(logs)}${atN.length ? ` (${atN.length} did ${r.n}: ${[...new Map(atN.map((x) => [x.id, x])).values()].slice(0, 3).map(nm).join(", ")})` : ""}`
+      : `one more tonight would put him with ${players.slice(0, 4).map(nm).join(", ")} as the only current players to do it ${r.n + 1} straight${WIN(logs)}`}`;
     out.push({ kind: "pstreak", team, player: name, id, key: `pstreak|${id}|${best.k}`, text: fr ? `${text}. For the ${nick}: ${fr.text}` : text, ...(fr ? { franchise: true } : {}),
       score: 3 + (nobody ? 0.9 : 0.4) + Math.min(0.4, r.n * 0.05), rare: true });
   }
@@ -487,7 +492,7 @@ export function brokenLines({ pg, logs, names, runs = null, nicks = null }) {
     const label = f[1].replace(/^a /, "");
     // "one more would have put him with A '18-19, B '23-24" (his own past run reads "his own '25-26 run")
     const withWho = /one more tonight would put him with (.*?) as the only current players/.exec(l.text)?.[1];
-    let more = /no current player has done it/.test(l.text) ? "one more would have been a run no current player has had since 2016-17" : null;
+    let more = /no current player has done it/.test(l.text) ? `one more would have been a run no current player has had${WIN(logs)}` : null;
     if (withWho) {
       const parts = withWho.split(", "), own = parts.filter((x) => x.startsWith(`${l.player} `)), others = parts.filter((x) => !x.startsWith(`${l.player} `));
       const ownTxt = own.map((x) => `his own ${x.slice(l.player.length + 1)} run`);
@@ -536,7 +541,7 @@ export function vsOppLines({ pg, logs, names, games: slate, lastN = 20 }) {
     // career; it is how often he does it against everyone, and now says so. `was` keeps the line's first-seen date.
     const head = `${name} has ${best.label} in ${every ? `each of his last ${every.n}` : `${best.hit} of his last ${vs.length}`} games vs. ${o}`, pc = Math.round(best.base * 100), tail = `; ${r1(t.pts / t.g)} PPG, ${r1(t.reb / t.g)} RPG, ${r1(t.ast / t.g)} APG in those games`;
     out.push({ kind: "vsopp", team, opp: o, player: name, id, key: `vsopp|${id}|${o}|${best.k}`,
-      text: `${head} (he does it in ${pc}% of his games overall since 2016-17)${tail}`, was: `${head} (${pc}% of all his games since 2016-17)${tail}`,
+      text: `${head} (he does it in ${pc}% of his games overall${WIN(logs)})${tail}`, was: `${head} (${pc}% of all his games since 2016-17)${tail}`,
       ...(every ? { every } : {}), score: 2.7 + Math.min(0.9, best.w * 1.5) });
   }
   return out;
@@ -567,7 +572,7 @@ export function paceLines({ pg, logs, names }) {
       const rank = better.length + thisBetter + 1;
       const next = hist.find((h) => h.v < c.v);
       out.push({ kind: "pace", team: pg[c.id][pg[c.id].length - 1].team, player: name, id: c.id, key: `pace|${c.id}|${k}`,
-        text: `${name}'s ${c.v} ${label} through ${c.n} games are ${rank === 1 ? "the most" : `the ${rank === 2 ? "2nd" : "3rd"}-most`} by any current player through ${c.n} games of a season since 2016-17${rank > 1 && better.length ? ` (${better.slice(0, 2).map((h) => `${names[h.id] || h.id} ${h.v}, ${short(h.season)}`).join("; ")})` : next ? ` (next: ${names[next.id] || next.id} ${next.v}, ${short(next.season)})` : ""}`,
+        text: `${name}'s ${c.v} ${label} through ${c.n} games are ${rank === 1 ? "the most" : `the ${rank === 2 ? "2nd" : "3rd"}-most`} by any current player through ${c.n} games of a season${WIN(logs)}${rank > 1 && better.length ? ` (${better.slice(0, 2).map((h) => `${names[h.id] || h.id} ${h.v}, ${short(h.season)}`).join("; ")})` : next ? ` (next: ${names[next.id] || next.id} ${next.v}, ${short(next.season)})` : ""}`,
         score: (rank === 1 ? 3.4 : 2.8) + (k === "pts" ? 0.3 : 0), rare: rank === 1 });
     }
   }
@@ -724,7 +729,7 @@ export function slumpLines({ pg, logs, names }) {
     // A second kind of shot gone the same way ("…and is just 1-for-25 from three over his last nine games").
     const also = Object.values(byType).filter((f) => f.key !== best.key && Math.sign(f.z) === Math.sign(best.z)).sort((x, y) => Math.abs(y.z) - Math.abs(x.z))[0];
     out.push({ kind: "span", team: gs[n - 1].team, player: name, id, key: `slump|${id}|${best.key}|${cold ? "cold" : "hot"}`,
-      text: `${name} is ${best.m}-for-${best.a} ${best.where} over his last ${best.N} games (${r1(pct(best.m, best.a))}%, since ${md(best.from)}); he ${best.career ? "had shot" : "was at"} ${r1(100 * best.p0)}% ${best.career ? `for his career before that${past[0].d < "2017-08-01" ? " (since 2016-17)" : ""}` : "this season before that"}${also ? `; also ${also.m}-for-${also.a} ${also.where} over his last ${also.N} (${r1(100 * also.p0)}% before)` : ""}`,
+      text: `${name} is ${best.m}-for-${best.a} ${best.where} over his last ${best.N} games (${r1(pct(best.m, best.a))}%, since ${md(best.from)}); he ${best.career ? "had shot" : "was at"} ${r1(100 * best.p0)}% ${best.career ? `for his career before that${!logs?.careers && past[0].d < "2017-08-01" ? " (since 2016-17)" : ""}` : "this season before that"}${also ? `; also ${also.m}-for-${also.a} ${also.where} over his last ${also.N} (${r1(100 * also.p0)}% before)` : ""}`,
       score: Math.round((2.5 + Math.min(1, (Math.abs(best.z) - SLUMP.z) * 0.4) + 0.7 * pr) * 100) / 100, rare: Math.abs(best.z) >= 4 });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, SLUMP.keep);

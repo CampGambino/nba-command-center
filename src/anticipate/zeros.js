@@ -42,7 +42,8 @@ export function zeroCareers({ pg, logs, seasons, names = {}, nameKey = (x) => x,
     if (!name || !rows || !rows.length) continue;                       // a rookie, or no career on file
     const past = rows.reduce((a, r) => a + (r[K.g] || 0), 0), career = past + games.length;
     if (career < ZERO.games) continue;
-    const full = String(rows[0][K.season]) >= "2016-17";
+    // 0.294.0: whole careers in the logs (logsource.js `careers`): "in his career" for anyone in them
+    const full = !!logs?.inCareer?.has(String(id)) || String(rows[0][K.season]) >= "2016-17";
     const log = ((logs?.players || {})[id] || []).filter((r) => r[C.type] === 2 && r[C.min] > 0);
     const stats = {};
     for (const k of ["pts", "reb", "ast"]) {

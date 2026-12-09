@@ -191,7 +191,8 @@ export function careerHighs({ logs = null, seasons = null, names = {}, ids = [],
     const hi = {}, known = new Set();
     // Whole career on file: a rookie; the guide's first season is 2016-17 or later; or (not in the guide) the logs begin after
     // 2016-17 (logs that begin in 2016-17 may be the middle of a longer career).
-    const whole = rookie || (past?.length ? first >= "2016-17" && rows.length > 0 : first > "2016-17");
+    // 0.294.0: logs that hold every current player's whole career (logsource.js `careers`) make it whole for anyone in them
+    const whole = rookie || !!logs?.inCareer?.has(String(id)) || (past?.length ? first >= "2016-17" && rows.length > 0 : first > "2016-17");
     if (whole) for (const k of Object.keys(L)) known.add(k);
     for (const [k, i] of Object.entries(L)) for (const r of FROM_FILL.has(k) ? every : rows) hi[k] = Math.max(hi[k] ?? 0, r[i] || 0);
     // The other stats in those games are only a floor (steals run short, rebounds can be one off: 5 against 7 and 15

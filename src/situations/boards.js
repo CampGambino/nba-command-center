@@ -125,8 +125,13 @@ export function teamLeaderLines({ rows, slate = [] } = {}) {
   return out;
 }
 
-/** 3. Home and road streaks at tonight's venue, with the last time the team had one that long (since 2016-17). */
-export function venueStreaks({ rows, slate = [], past = null } = {}) {
+/**
+ * 3. Home and road streaks at tonight's venue, with the last time the team had one that long.
+ * 0.294.0 (the user, 12/8: "Use 1973 for this outdated checkers"): with `deep` (deepseq.js) a team's home and road games
+ * reach back as far as its seasons can be verified (every team to 1973-74, some to their first season), not only to 2016-17:
+ * "their longest at home since at least 1973-74", or "in franchise history" where its games reach the first season.
+ */
+export function venueStreaks({ rows, slate = [], past = null, deep = null } = {}) {
   const out = [];
   const pastGames = (past?.games || []).filter((g) => g[5] === 2).map((g) => ({ d: g[0], h: g[1], a: g[2], hs: g[3], as: g[4] }));
   const now = [...(rows || [])].filter((g) => g.hs != null && !g.n).map((g) => ({ d: g.d, h: g.h, a: g.a, hs: g.hs, as: g.as }));
@@ -135,8 +140,11 @@ export function venueStreaks({ rows, slate = [], past = null } = {}) {
   const from = pastGames.length ? pastGames.reduce((m, g) => (g.d < m ? g.d : m), pastGames[0].d) : cut;
   const fromSeason = (() => { const y = +from.slice(0, 4), m = +from.slice(5, 7); const s = m >= 8 ? y : y - 1; return `${s}-${String(s + 1).slice(2)}`; })();
   // every team's runs at each venue, in order: { win, n, from, to }
+  // a team's verified games before the results above (deepseq.js; a game at a third site is neither home nor road)
+  const older = (tri, home) => (deep?.seq?.[tri] || []).filter((g) => g.h === home && g.d < from)
+    .map((g) => (home ? { d: g.d, h: tri, a: g.opp, hs: g.pf, as: g.pa } : { d: g.d, h: g.opp, a: tri, hs: g.pa, as: g.pf }));
   const runsOf = (tri, home) => {
-    const gs = all.filter((g) => (home ? g.h === tri : g.a === tri)), runs = [];
+    const gs = [...older(tri, home), ...all.filter((g) => (home ? g.h === tri : g.a === tri))], runs = [];
     for (const g of gs) {
       const win = home ? g.hs > g.as : g.as > g.hs, r = runs[runs.length - 1];
       if (r && r.win === win) { r.n++; r.to = g.d; } else runs.push({ win, n: 1, from: g.d, to: g.d });
@@ -151,7 +159,8 @@ export function venueStreaks({ rows, slate = [], past = null } = {}) {
     if (!cur || cur.n < BOARD.venueMin) continue;
     const where = home ? "at home" : "on the road";
     const prev = [...runs.slice(0, -1)].reverse().find((r) => r.win === cur.win && r.n >= cur.n);
-    const since = prev ? `their longest since a ${prev.n}-game run from ${md(prev.from)}/${prev.from.slice(2, 4)} to ${md(prev.to)}/${prev.to.slice(2, 4)}` : `their longest ${where} since at least ${fromSeason}`;
+    const ever = deep?.whole?.[tri] ? `their longest ${where} in franchise history` : `their longest ${where} since at least ${deep?.from?.[tri] && deep.from[tri] < fromSeason ? deep.from[tri] : fromSeason}`;
+    const since = prev ? `their longest since a ${prev.n}-game run from ${md(prev.from)}/${prev.from.slice(2, 4)} to ${md(prev.to)}/${prev.to.slice(2, 4)}` : ever;
     const peers = Object.entries(active).filter(([k, r]) => k.endsWith(`|${home}`) && r.win === cur.win).map(([k, r]) => ({ id: k.split("|")[0], name: k.split("|")[0], team: k.split("|")[0], n: r.n })).sort((a, b) => b.n - a.n);
     const t = tableOf(`Active ${home ? "home" : "road"} ${cur.win ? "winning" : "losing"} streaks`, peers, tri); t.cols = ["#", "Team", "", "Games"];
     out.push({ kind: "venue", team: tri, player: null, key: `venue|${tri}|${home}|${cur.win}`,

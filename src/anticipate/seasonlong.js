@@ -404,7 +404,11 @@ function sharpest(bars, others, mine) {
 // ---------------------------------------------------------------------------------------------------------------
 // The morning after: last night's lines no current player had reached since 2016-17 (or only one or two).
 const CATS = [["pts", "PTS", 30, 5], ["reb", "REB", 10, 5], ["ast", "AST", 5, 5], ["stl", "STL", 3, 1], ["blk", "BLK", 2, 1], ["fg3m", "3P", 5, 1]];
-export function uniqueLines({ pg, logs, names, date = null, history = null }) {
+// 0.294.0 (the user, 12/8: "Use 1973 for this outdated checkers"): with `careers` (every current player's whole regular-season
+// career, logsource.js) these three count whole careers and say no window; without it, as before, "since 2016-17".
+const WIN = (logs) => (logs?.careers ? "" : " since 2016-17");
+export function uniqueLines({ pg, logs: logs0, careers = null, names, date = null, history = null }) {
+  const logs = careers || logs0, reg = careers ? "regular-season " : "";
   const days = Object.values(pg).flat().map((g) => g.d).sort();
   const d = date || days[days.length - 1];
   if (!d) return [];
@@ -426,7 +430,7 @@ export function uniqueLines({ pg, logs, names, date = null, history = null }) {
     const line = CATS.map(([k, l]) => `${g[k]} ${l}`).join(", ");
     const what = best.set.map(([, l, b]) => `${b}+ ${l}`).join(", ");
     out.push({ kind: "unique", team: g.team, player: names[id], id, key: `unique|${id}|${d}`, date: d,
-      text: `${names[id]} vs. ${g.opp} (${md(d)}): ${line}. ${who.length ? `Joins ${who.join(" and ")} as the only current players with ${what} in a game since 2016-17` : `No other current player has had ${what} in a game since 2016-17`}${own ? ` (his second)` : ""}`,
+      text: `${names[id]} vs. ${g.opp} (${md(d)}): ${line}. ${who.length ? `Joins ${who.join(" and ")} as the only current players with ${what} in a ${reg}game${WIN(logs)}` : `No other current player has had ${what} in a ${reg}game${WIN(logs)}`}${own ? ` (his second)` : ""}`,
       score: 3.4 + (who.length ? 0 : 0.5) + 0.1 * (bars.length - 4), rare: true });
   }
   return out;
@@ -444,8 +448,8 @@ const WITHOUT = [
   ["noft", "without a free throw attempt", (g) => g.fta === 0 && g.fga > 0, (g) => `${g.fgm}-of-${g.fga} from the field, ${g.fg3m} threes`, 35],
   ["nomiss", "without a missed shot", (g) => g.fga >= 6 && g.fgm === g.fga && g.ftm === g.fta, (g) => `${g.fgm}-of-${g.fga} from the field${g.fta ? `, ${g.ftm}-of-${g.fta} at the line` : ""}`, 20],
 ];
-export function oddScoringLines({ pg, logs: boxLogs, fullLogs = null, names, date = null }) {
-  const logs = fullLogs || boxLogs;   // 0.110: points and shooting only here, so the games ESPN lacks count (src/situations/logfill.js)
+export function oddScoringLines({ pg, logs: boxLogs, fullLogs = null, careers = null, names, date = null }) {
+  const logs = careers || fullLogs || boxLogs;   // 0.110: points and shooting only here, so the games ESPN lacks count (src/situations/logfill.js)
   const days = Object.values(pg).flat().map((g) => g.d).sort();
   const d = date || days[days.length - 1];
   if (!d) return [];
@@ -465,7 +469,7 @@ export function oddScoringLines({ pg, logs: boxLogs, fullLogs = null, names, dat
       if (better.length > 2) continue;
       const nm = (x) => `${names[x.id] || "a current player"} ${x.pts}, ${md(x.d)}/${x.d.slice(2, 4)}`;
       out.push({ kind: "unique", team: g.team, player: names[id], id, key: `odd|${key}|${id}|${d}`, date: d, rare: true, score: 3.5 + (better.length ? 0 : 0.5),
-        text: `${names[id]} scored ${g.pts} ${say} vs. ${g.opp} (${md(d)}; ${how(g)}): ${!better.length ? `the most by a current player in such a game since 2016-17${top ? ` (was ${nm(top)})` : ""}` : `only ${better.slice(0, 2).map(nm).join(" and ")} had more in such a game among current players since 2016-17`}` });
+        text: `${names[id]} scored ${g.pts} ${say} vs. ${g.opp} (${md(d)}; ${how(g)}): ${!better.length ? `the most by a current player in such a game${WIN(logs)}${top ? ` (was ${nm(top)})` : ""}` : `only ${better.slice(0, 2).map(nm).join(" and ")} had more in such a game among current players${WIN(logs)}`}` });
       break;
     }
   }
@@ -522,7 +526,8 @@ export function rookieLines({ pg, logs, seasons, names, nameKey = (n) => n }) {
 
 /** A month's totals no current player had reached in a month since 2016-17 ("500 points, 35 steals and 50 threes in a month"). */
 const MCATS = [["pts", "points", 300, 50], ["reb", "rebounds", 100, 25], ["ast", "assists", 100, 25], ["stl", "steals", 20, 5], ["blk", "blocks", 20, 5], ["fg3m", "threes", 30, 10]];
-export function monthPlayerLines({ pg, logs, names, today }) {
+export function monthPlayerLines({ pg, logs: logs0, careers = null, names, today }) {
+  const logs = careers || logs0;
   const ym = today.slice(0, 7);
   const day = +today.slice(8, 10);
   const target = day <= 3 ? new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 2, 15)).toISOString().slice(0, 7) : ym;
@@ -555,7 +560,7 @@ export function monthPlayerLines({ pg, logs, names, today }) {
     if (who.length > 2) continue;
     const what = best.set.map(([, l, b]) => `${b} ${l}`).join(", ").replace(/, ([^,]+)$/, " and $1");
     out.push({ kind: "monthp", team: lastTeam(gs), player: names[id], id, key: `monthp|${id}|${target}|${best.set.map((b) => b[2]).join("-")}`,
-      text: `${names[id]} in ${month}${target === ym ? " so far" : ""} (${s.length} games): ${MCATS.filter(([c]) => t[c] >= 10).map(([c, l]) => `${t[c]} ${l}`).join(", ")}. ${who.length ? `Joins ${who.join(" and ")} as the only current players with ${what} in a month since 2016-17` : `No other current player has had ${what} in a month since 2016-17`}`,
+      text: `${names[id]} in ${month}${target === ym ? " so far" : ""} (${s.length} games): ${MCATS.filter(([c]) => t[c] >= 10).map(([c, l]) => `${t[c]} ${l}`).join(", ")}. ${who.length ? `Joins ${who.join(" and ")} as the only current players with ${what} in a month${WIN(logs)}` : `No other current player has had ${what} in a month${WIN(logs)}`}`,
       score: 3.0 + (who.length ? 0 : 0.4), rare: !who.length });
   }
   return out;
@@ -781,8 +786,9 @@ export function seasonLongLines(args) {
 export function withoutWeakerRarity(lines) {
   const SAY = { PTS: /\bpoints\b/, REB: /\brebounds\b/, AST: /\bassists\b/, STL: /\bsteals\b/, BLK: /\bblocks\b/, "3P": /\bthrees\b|3-pointers/ };
   return (lines || []).filter((l) => {
-    if (!/^unique\|/.test(String(l.key || "")) || !/No other current player has had (.+?) in a game since 2016-17/.test(l.text)) return true;
-    const bar = [...l.text.match(/No other current player has had (.+?) in a game since/)[1].matchAll(/\d+\+ (PTS|REB|AST|STL|BLK|3P)/g)].map((m) => m[1]);
+    // 0.294.0: the whole-career wording ("in a regular-season game") as well as the old one ("in a game since 2016-17")
+    if (!/^unique\|/.test(String(l.key || "")) || !/No other current player has had (.+?) in a (?:regular-season game|game since 2016-17)/.test(l.text)) return true;
+    const bar = [...l.text.match(/No other current player has had (.+?) in a (?:regular-season game|game since)/)[1].matchAll(/\d+\+ (PTS|REB|AST|STL|BLK|3P)/g)].map((m) => m[1]);
     const opp = (/ vs\. (\w{2,3}) \(/.exec(l.text) || [])[1];   // the same game: the other line names the opponent
     const others = (lines || []).filter((o) => o !== l && o.player === l.player && o.date === l.date && !!opp && new RegExp(`\\bvs\\.? ${opp}\\b`).test(o.text) && /\bsince (?:at least )?(19\d\d|200\d|201[0-5])/.test(o.text));
     return !(others.length && bar.every((k) => others.some((o) => SAY[k]?.test(o.text))));
