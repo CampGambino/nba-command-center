@@ -3771,7 +3771,8 @@ await bridgeChecks(ok, root);
     ok(res.one === 0 && res.gap === 0 && res.two === 1 && res.same === 2 && res.foul === 3 && res.words === 4 && res.bad === 3 && res.r && res.r.join() === "false,false,false,true" && res.ended === 1 && res.skip && res.forgot && res.sends === 4 && /var SEND_CHANGES = |SEND_CHANGES = param\("ccsend"\) !== "all"/.test(br),
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
-    ok(/var VERSION = 77;/.test(br) && /\{"version": 77\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8"))   // the running version, moved with each bridge release (v77: 0.295.0) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    // the running version, moved with each bridge release (v78: 0.296.0)
+    ok(/var VERSION = 78;/.test(br) && /\{"version": 78\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -9094,14 +9095,14 @@ await bridgeChecks(ok, root);
       const pgm = { a: ["2026-11-20", "2026-11-22", "2026-11-24", "2026-11-26"].map((d) => g(d, 12)), b: ["2026-11-20", "2026-11-22", "2026-11-24", "2026-11-26"].map((d, i) => g(d, i === 3 ? 12 : 4)) };
       const histR = { from: "1973-74", names: { mj: "Michael Jordan" }, runs: { fgm12: Array.from({ length: 30 }, (_, i) => [i < 2 ? 9 : i < 5 ? 5 : 3, i === 0 ? "mj" : `x${i}`, "1988-89", "1989-01-01"]), fgm10: Array.from({ length: 30 }, (_, i) => [20 - Math.floor(i / 3), `y${i}`, "1990-91", "1991-01-01"]) } };
       const lv = MF.madeRunLines({ pg: pgm, names: { a: "Player A", b: "Player B" }, hist: histR, since: "2026-11-26" }).live;
-      const shots = { players: { 1: { name: "Hot Hand", team: "TOR", fg: 9, fgFrom: "2026-12-01", fg3: 1, ft: 3 }, 2: { name: "Cold Hand", team: "TOR", fg: 2, fg3: 0, ft: 30, ftFrom: "2026-11-20" }, 3: { name: "Away Guy", team: "LAL", fg: 12, fgFrom: "2026-11-30" } },
+      const shots = { players: { 1: { name: "Hot Hand", team: "TOR", fg: 9, fgFrom: "2026-12-01", fg3: 1, ft: 3 }, 2: { name: "Cold Hand", team: "TOR", fg: 2, fg3: 0, ft: 36, ftFrom: "2026-11-20" }, 3: { name: "Away Guy", team: "LAL", fg: 12, fgFrom: "2026-11-30" } },
         best: { fg: [{ n: 13, name: "Robert Williams III", from: "2026-10-21" }, { n: 12, name: "Walker Kessler", from: "2026-10-21" }, { n: 12, name: "Domantas Sabonis", from: "2026-10-21" }, { n: 9, name: "Hot Hand", from: "2026-12-01" }], fg3: [{ n: 9, name: "Mike Conley", from: "2026-11-08" }], ft: [{ n: 51, name: "Stephen Curry", from: "2026-10-21" }, { n: 37, name: "Austin Reaves", from: "2026-11-02" }, { n: 35, name: "Jordan Poole", from: "2026-11-16" }] } };
       const mw = MK.makeRunWatch(shots, new Set(["TOR"]));
       const ml3 = T5.withoutRepeats([]).length;   // tonight.js loads
       ok(lv.length === 1 && lv[0].id === "a" && lv[0].k === "fgm12" && lv[0].stat === "fgm" && lv[0].min === 12 && lv[0].n === 5 && lv[0].r === 3 && lv[0].text === "12+ made field goals in 5 straight games: tied for the 3rd-longest run in a season since 1973-74 (with x2 in 1988-89, x3 in 1988-89 and x4 in 1988-89)"
-        && mw.length === 2 && mw[0].name === "Hot Hand" && mw[0].kind === "fg" && mw[0].n === 9 && mw[0].bar === 12 && mw[0].top.n === 13 && mw[1].name === "Cold Hand" && mw[1].kind === "ft" && mw[1].bar === 35 && mw[1].top.name === "Stephen Curry"
+        && mw.length === 2 && mw[0].name === "Hot Hand" && mw[0].kind === "fg" && mw[0].n === 9 && mw[0].bar === 11 && mw[0].top.n === 13 && mw[1].name === "Cold Hand" && mw[1].kind === "ft" && mw[1].bar === 46 && mw[1].top.name === "Stephen Curry"
         && ED2.POP.pct === 0.65 && ml3 === 0,
-        "0.217.0: NBA Live's made-shot lists hold only what is significant: a run of 12+ made field goals whose next game would rank in the ten longest in a season (not a one-game run); makes in a row a perfect night could carry to the season's third-longest (his own run is not his bar; another team's player is not on tonight's list)",
+        "0.217.0: NBA Live's made-shot lists hold only what is significant: a run of 12+ made field goals whose next game would rank in the ten longest in a season (not a one-game run); makes in a row a perfect night could carry to within reach of the season's longest (0.296.0: 2 field goals, 5 free throws; was its third-longest; his own run is not his bar; another team's player is not on tonight's list)",
         JSON.stringify({ lv, mw })); }
     { // 0.218.0 (the user's 12/2 rulings on the lines Claude would cut)
       const T6 = await import("../src/anticipate/tonight.js"), stars = { "Stephen Curry": 1, "Santi Aldama": 0.3, "LeBron James": 0.95 }, today = "2026-12-02";
@@ -11060,6 +11061,24 @@ await bridgeChecks(ok, root);
     && /their longest at home since at least 1973-74/.test(vs({ ...deep, seq: { AAA: [] } })) && /in franchise history/.test(vs({ ...deep, seq: { AAA: [] }, whole: { AAA: true } }))
     && /venueStreaks\(\{ rows, slate, past: pastRes, deep: await loadDeep\(\) \}\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
     "home and road streaks (0.294.0): a team's verified games back to 1973-74 (or its first season) are searched for the last run as long, and the window said is the team's", `${vs(deep)} | ${vs(null)}`);
+}
+// ---------- 0.296.0 (bridge v78): makes in a row near the season's longest; a lead slipping, not a lead built ----------
+// The user, 12/8: "does one of the three longest streaks take into consideration the distance between streaks 1 2 and 3?"
+// (it didn't) and "when the lead is cut by 70 percent, then we can start worrying about an alert".
+{
+  const MK = await import("../src/gameflow/makeruns.js");
+  const shots = { players: { 1: { name: "At 33", team: "TOR", ft: 33, ftFrom: "2026-11-20" }, 2: { name: "At 34", team: "TOR", ft: 34, ftFrom: "2026-11-20" }, 3: { name: "Shooter", team: "TOR", fg3: 3, fg3From: "2026-12-01" } },
+    best: { ft: [{ n: 51, name: "Stephen Curry", from: "2026-10-21" }, { n: 37, name: "Austin Reaves", from: "2026-11-02" }, { n: 36, name: "Tyler Herro", from: "2026-11-02" }], fg3: [{ n: 9, name: "Mike Conley", from: "2026-11-08" }, { n: 8, name: "Quentin Grimes", from: "2026-11-01" }, { n: 8, name: "Stephen Curry", from: "2026-11-01" }], fg: [{ n: 10, name: "Short List", from: "2026-11-01" }] } };
+  const mw = MK.makeRunWatch(shots, new Set(["TOR"]));
+  const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), near = br.match(/var MAKE_NEAR = (\{[^}]*\})/);
+  const nearB = near ? Function("return " + near[1])() : null;
+  ok(mw.map((r) => `${r.name} ${r.kind} ${r.bar}`).join(", ") === "At 34 ft 46, Shooter fg3 7" && JSON.stringify(nearB) === JSON.stringify(MK.NEAR)
+    && MK.FLOOR.fg === 9 && Math.max(MK.FLOOR.fg, 10 - MK.NEAR.fg) === 9,
+    "0.296.0: the build's bar for makes in a row is NEAR short of the season's longest (46 free throws with Curry's 51, not Herro's 36; 7 threes with Conley's 9), never under FLOOR; a run a perfect night can't carry there is left off (33 + 12 < 46); the bridge's MAKE_NEAR matches",
+    JSON.stringify({ mw, nearB }));
+  const v = JSON.parse(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")).version;
+  ok(v >= 78 && /var SLIP_CUT = 0\.7;/.test(br) && !/📊 LEAD CONTEXT", *$/m.test(br) && !/icon: "📊 LEAD CONTEXT"/.test(br),
+    "0.296.0 (bridge v78): the lead card is the 70% cut (SLIP_CUT 0.7), and the build-up 📊 LEAD CONTEXT card is gone", String(v));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

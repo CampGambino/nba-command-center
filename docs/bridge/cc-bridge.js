@@ -275,7 +275,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 77;
+  var VERSION = 78;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2083,8 +2083,15 @@ function teamStake(t, g) {
   //   madeRuns: straight games with 10+ (12+, 15+) made field goals or free throws; the card when tonight's box score
   //     reaches the number, with the run's place among every season's since 1973-74 (the build's sentence).
   //   makeRuns: consecutive makes across games (this season's play-by-play). His run coming in plus tonight's makes while
-  //     he hasn't missed; a card when it reaches this season's three longest, ties the longest, and passes it. ----
+  //     he hasn't missed; a card when it comes within MAKE_NEAR of this season's longest, ties it, and passes it (v78; it
+  //     was when the run reached the season's three longest, however far behind the longest). ----
   var MAKE_WORD = { fg: "field goals", fg3: "threes", ft: "free throws" }, MAKE_FIELDS = { fg: ["fgm", "fga"], fg3: ["tpm", "tpa"], ft: ["ftm", "fta"] };
+  // v78 (the user, 12/8, of Nickeil Alexander-Walker's 36 free throws in a row, up all night as one of the season's three
+  // longest with Stephen Curry's 51 well ahead: "if the first two are 60 and 55, then 36 isn't really notable other than it
+  // is the 3rd longest"). The card comes 5 free throws, or 2 field goals or threes, short of the longest run by anyone else
+  // (src/gameflow/makeruns.js NEAR, which also sets the build's `bar` from 0.296.0); a `bar` from an older build is raised
+  // to it.
+  var MAKE_NEAR = { fg: 2, fg3: 2, ft: 5 };
   // v77: which of a player's plays are an attempt of this kind, and whether it went in (ESPN's play text, as NBA Live passes it)
   var MAKE_PLAY = { ft: function (t) { return /free throw/i.test(t); }, fg3: function (t) { return !/free throw/i.test(t) && /three point|3-pt|three-point/i.test(t); },
     fg: function (t) { return !/free throw/i.test(t); } };
@@ -2098,7 +2105,7 @@ function teamStake(t, g) {
     return k;
   }
   function makeRunEnded(game, p, name, team, r, made, att, tag, scr) {
-    var base = "cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-", up = ["longest", "tied", "top3"].filter(function (t) { return state.keys[base + t]; });
+    var base = "cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-", up = ["longest", "tied", "near"].filter(function (t) { return state.keys[base + t]; });
     if (!up.length) return;                                        // no card went up for this run tonight: nothing to correct
     var k = makesBeforeMiss(game, p, r.kind, made, att), shown = state.makeShown && state.makeShown[base];
     var n = k != null ? r.n + k : shown || r.n, ends = (k != null ? "" : "at least ") + n;
@@ -2141,16 +2148,19 @@ function teamStake(t, g) {
           if (made !== att) { makeRunEnded(game, p, name, team, r, made, att, tag, scr); return; }
           if (!made) return;
           var n = r.n + made;
-          if (n < r.bar) return;
+          if (n < Math.max(Number(r.bar) || 0, r.top.n - (MAKE_NEAR[r.kind] || 0))) return;
           (state.makeShown = state.makeShown || {})["cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-"] = n;   // v77: the count last shown, should a miss end it
-          var tier = n > r.top.n ? "longest" : n === r.top.n ? "tied" : "top3";
+          var tier = n > r.top.n ? "longest" : n === r.top.n ? "tied" : "near";
           fire("cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-" + tier, {
             type: "streak", icon: "🎯 " + n + " STRAIGHT MAKES",
             text: name + " (" + team + ") — has made his last " + n + " " + MAKE_WORD[r.kind] + (r.n ? " (" + r.n + " coming in, " + made + "-for-" + att + " tonight)" : "") + ": "
-              + (tier === "longest" ? "the longest run in the NBA this season (was " + r.top.n + ", " + r.top.name + ")" : tier === "tied" ? "ties the longest run in the NBA this season (" + r.top.name + ")" : "one of the three longest runs in the NBA this season (longest: " + r.top.n + ", " + r.top.name + ")"),
+              + (tier === "longest" ? "the longest run in the NBA this season (was " + r.top.n + ", " + r.top.name + ")" : tier === "tied" ? "ties the longest run in the NBA this season (" + r.top.name + ")" : (r.top.n - n) + " more ties the longest run in the NBA this season (" + r.top.n + ", " + r.top.name + ")"),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[made + "-" + att, r.kind === "fg" ? "FG" : r.kind === "fg3" ? "3PT" : "FT"]]) : "",
             sub: "Command Center · consecutive makes across games, from this season's play-by-play", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
+          // v78: one card a run: once it ties or passes the longest, the card it moved on from comes down
+          var tiers = ["near", "tied", "longest"], base = "cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-";
+          if (state.keys[base + tier]) tiers.slice(0, tiers.indexOf(tier)).forEach(function (t) { if (state.keys[base + t]) dropCard(base + t); });
         });
       });
     });
@@ -2421,6 +2431,7 @@ function teamStake(t, g) {
   var reachOf = function (stat) { return REACH[stat] != null ? REACH[stat] : 1; };   // counts of games (g10ast, dd, td, gp): the next one
   var LATE_LEAD = 15;                         // v17: or a lead this big held in the 4th quarter or overtime (1 lost in 117 such games through 11/15)
   var LEAD_FROM = 20, LEAD_STEP = 5;          // lead context: from a 20-point lead, in steps of 5 (v10)
+  var SLIP_CUT = 0.7;                         // v78: a lead of LEAD_FROM+ is "slipping" once cut by 70% (the user's number, 12/8)
   var qName = function (q) { return ["1st", "2nd", "3rd", "4th"][q - 1] + " quarter"; };
   function elapsedNow(game) {
     var per = Number(game.period) || 1, c = String(game.clock || "").trim();
@@ -3237,12 +3248,40 @@ function teamStake(t, g) {
       var lead = side === "away" ? a - h : h - a;
       // v10: the lead that could be lost is the biggest one of the game, so the step only goes up: 20, 25, 30…
       var step = Math.floor(Math.max(M[side], lead) / LEAD_STEP) * LEAD_STEP;
-      if (live && lead >= LEAD_FROM) {
-        var bits = [record(team, "blown", "lost a " + step + "-point lead", step), record(other, "comebacks", "come back from " + step + " down", step)].filter(Boolean);
-        if (bits.length) fire("cc-lead-" + game.id + "-" + team, base({ icon: "📊 LEAD CONTEXT",
-          text: team + " lead " + other + " by " + lead + (M[side] >= lead + LEAD_STEP ? " (by as many as " + M[side] + ")" : "") + " · " + bits.join(" · "), statLine: stl([[lead, "LEAD"]]),
-          sub: "Command Center · leads of " + step + "+ lost and won back this season, from the Game Flow files" }));
-        else dropCard("cc-lead-" + game.id + "-" + team);     // grown past anything lost or won back this season
+      // v78 (the user, 12/8, of the lead-context card: "I think it would make more sense to ping once a lead is slipping
+      // because right now it doesn't offer much"; then: "when the lead is cut by 70 percent, then we can start worrying
+      // about an alert"). No card while a lead is built (v10 to v77 carded every lead of 20+: 154 of the season's first 340
+      // games). The card comes once a lead of LEAD_FROM+ has been cut by SLIP_CUT or more (to 6 from 20, 7 from 24, 9 from
+      // 30): 45 of those 154 leads, 13 of them lost. It follows the lead down, comes down if the lead grows back to half
+      // its biggest (21 times in those 340 games), and at the final either ends ("held on") or gives way to the lead-lost
+      // card. A v77 build-up card still on the panel comes down.
+      dropCard("cc-lead-" + game.id + "-" + team);
+      var slipKey = "cc-lead-slip-" + game.id + "-" + team, SK = game.id + "-" + team, SL = state.slipLow || (state.slipLow = {});
+      var slipCard = function () {
+        var low = SL[SK] && SL[SK].low, left = now == null ? null : per * QTR - now;
+        var when = per > 4 ? "in overtime" : left == null ? "" : left <= 0 ? (per === 2 ? "at halftime" : "at the end of the " + qName(per)) : mmss(left) + " left in the " + qName(per);
+        var head = lead > 0 ? other + " have cut a " + M[side] + "-point " + team + " lead to " + lead
+          : other + " have erased a " + M[side] + "-point " + team + " lead" + (lead === 0 ? ": tied " + a + "-" + h : " and lead by " + (-lead));
+        var lowNote = low != null && low < lead ? (low > 0 ? "it was down to " + low : low === 0 ? "they were tied" : other + " led by " + (-low)) : "";
+        var n = 0; Object.keys(L).forEach(function (t) { n += sized(t, "blown", step).length; });   // each lead lost is a comeback
+        var bits = [record(team, "blown", "lost a " + step + "-point lead", step) || team + " haven't lost a " + step + "-point lead this season",
+          record(other, "comebacks", "come back from " + step + " down", step) || other + " haven't come back from " + step + " down this season",
+          n ? "NBA teams have come back from " + step + "+ down " + (n === 1 ? "once" : n + " times") + (F.games ? " in " + F.games + " games" : "") + " this season" : "no NBA team has come back from " + step + "+ down this season" + (F.games ? " (" + F.games + " games)" : "")];
+        return base({ type: "clutch", icon: lead > 0 ? "📉 LEAD SLIPPING" : "📉 LEAD ERASED",
+          text: head + (when || lowNote ? " (" + [when, lowNote].filter(Boolean).join("; ") + ")" : "") + " · " + bits.join(" · "),
+          statLine: stl([[M[side], "LED BY"], [lead > 0 ? "+" + lead : lead === 0 ? "TIED" : String(lead), "NOW"]]),
+          sub: "Command Center · a lead of " + LEAD_FROM + "+ cut by " + Math.round(SLIP_CUT * 100) + "% or more · leads of " + step + "+ lost and won back this season, from the Game Flow files" });
+      };
+      // SL: the smallest the lead has been cut to tonight, and whether the card is up
+      if (live && !lowered && M[side] >= LEAD_FROM) {
+        var S1 = SL[SK];
+        if (lead * 100 <= M[side] * Math.round((1 - SLIP_CUT) * 100)) {
+          S1 = SL[SK] = { low: S1 ? Math.min(S1.low, lead) : lead, up: true };
+          fire(slipKey, slipCard());
+        } else if (S1 && S1.up) {
+          if (lead * 2 >= M[side]) { S1.up = false; dropCard(slipKey); }   // grown back to half its biggest: the scare is over
+          else fire(slipKey, slipCard());                                    // still cut: the card keeps the score current
+        }
       }
       var won = side === "away" ? a > h : h > a;
       if (game.status === "final") try { flowHighCard(game, team, other, won, M[side === "away" ? "home" : "away"] || 0, M[side] || 0, tag, scr); } catch (e) { state.flowHighError = String(e && e.message || e); }
@@ -3266,6 +3305,12 @@ function teamStake(t, g) {
         fire("cc-blown-" + game.id + "-" + team, base({ type: "clutch", icon: late >= LATE_LEAD ? "📉 4TH-QUARTER LEAD LOST" : "📉 LEAD LOST",
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
           statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
+      }
+      // v78: the slipping-lead card at the final
+      if (game.status === "final" && SL[SK] && SL[SK].up && !(state.slipEnded || (state.slipEnded = {}))[slipKey]) {
+        var low2 = SL[SK].low, ptsFor = side === "away" ? a : h, ptsAgainst = side === "away" ? h : a;
+        if (won) { if (retract(slipKey, team + " held on to beat " + other + " " + ptsFor + "-" + ptsAgainst + " after leading by " + M[side] + " (" + (low2 > 0 ? "cut to " + low2 : low2 === 0 ? "tied at one point" : "trailed by " + (-low2) + " at one point") + ")", game.id)) state.slipEnded[slipKey] = 1; }
+        else if (state.keys["cc-blown-" + game.id + "-" + team]) { dropCard(slipKey); state.slipEnded[slipKey] = 1; }   // the lead-lost card tells it
       }
     });
   }

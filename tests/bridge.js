@@ -573,21 +573,44 @@ export async function bridgeChecks(ok, root, deps = {}) {
       JSON.stringify({ early, ft, sq, askedAt, late })); }
   ok(c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text === "Sits Long (GSW) hasn't come back in · usually returns by Q1 0:30 (median of 9 starts) · out since Q1 4:24" && !c6("cc-ret-51-g5-h1") && !c6("cc-ret-57-g5-h1"),
     "bridge v5, v61: a starter 4:30 past his usual return gets a rotation card (v61: was 3:00; the user, 12/5: \"Can wait 4.5 minutes\"); one 4:00 past and one whose usual return is later don't", c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text);
-  ok(c6("cc-lead-g5-GSW") && c6("cc-lead-g5-GSW").text === "GSW lead HOU by 20 · GSW have lost a 20-point lead once this season (the most in the NBA) (last: 22-point lead vs MIL 11/3, 108-112)" && /leads of 20\+ lost/.test(c6("cc-lead-g5-GSW").sub),
-    "bridge v10 (0.72.4): lead context from a 20-point lead, at that size: the 22-point lead lost counts, the 16-point one and a comeback from 17 don't", c6("cc-lead-g5-GSW") && c6("cc-lead-g5-GSW").text);
+  // v78 (the user, 12/8: "ping once a lead is slipping"; "when the lead is cut by 70 percent"): no card while a lead is built
+  ok(![...t6.cards.keys()].some((k) => /^cc-lead-/.test(k)), "bridge v78: a 20-point lead being built gets no card (v10 to v77: 📊 LEAD CONTEXT)", [...t6.cards.keys()].filter((k) => /^cc-lead-/.test(k)).join());
   {
-    // The lead balloons: at 26 the question is 25-point leads, nobody has lost one, so the card comes down; and it stays
-    // down when the lead slips back to 21 (the lead that could be lost is still 26). A lead of 18 never gets a card.
+    // GSW go up 26 (60-40, then 66-40). HOU cut it to 7 (cut by 73%): the card. Down to 2, back to 6: the card follows and
+    // remembers the 2. Back to 13 (half of 26): it comes down. Cut to 7 again: back up. A 20-point lead cut to 7 (65%) gets
+    // none; cut to 6 (70%) does. At the final the card ends ("held on"), or gives way to the lead-lost card.
     const gL = { id: "gL", status: "live", period: 2, clock: "8:00", away: { tricode: "GS", score: 60, linescores: [] }, home: { tricode: "HOU", score: 40, linescores: [] }, plays: [], boxscore: { away: [], home: [] } };
-    const tL = run({ games: [gL] }); await flush(); tL.ctx.runAlertChecks(); await flush();
-    const at20 = !!tL.cards.get("cc-lead-gL-GSW");
-    gL.away.score = 66; tL.ctx.runAlertChecks(); await flush();
-    const at26 = !!tL.cards.get("cc-lead-gL-GSW");
-    gL.away.score = 61; tL.ctx.runAlertChecks(); await flush();
-    const back21 = !!tL.cards.get("cc-lead-gL-GSW");
-    const gS = { ...gL, id: "gS", away: { tricode: "GS", score: 58, linescores: [] } };
-    const tS = run({ games: [gS] }); await flush(); tS.ctx.runAlertChecks(); await flush();
-    ok(at20 && !at26 && !back21 && !tS.cards.get("cc-lead-gS-GSW"), "bridge v10 (0.72.4): the lead-context card comes down when the lead outgrows anything lost this season, stays down if it slips back, and an 18-point lead gets none", [at20, at26, back21].join(" "));
+    const tL = run({ games: [gL] }); await flush();
+    const step = async (away, home, o = {}) => { Object.assign(gL, o); gL.away.score = away; gL.home.score = home; tL.ctx.runAlertChecks(); await flush(); return tL.cards.get("cc-lead-slip-gL-GSW"); };
+    const at20 = await step(60, 40), at26 = await step(66, 40), mid = await step(66, 55), at7 = await step(66, 59);
+    const at2 = await step(66, 64), at6 = await step(70, 64), at13 = await step(77, 64), again = await step(77, 70);
+    ok(!at20 && !at26 && !mid && at7?.icon === "📉 LEAD SLIPPING" && at7.type === "clutch"
+      && at7.text === "HOU have cut a 26-point GSW lead to 7 (8:00 left in the 2nd quarter) · GSW haven't lost a 25-point lead this season · HOU haven't come back from 25 down this season · no NBA team has come back from 25+ down this season (174 games)"
+      && at7.statLine === "26 LED BY · +7 NOW" && /cut by 70% or more/.test(at7.sub)
+      && /^HOU have cut a 26-point GSW lead to 2 \(8:00 left/.test(at2?.text || "") && /^HOU have cut a 26-point GSW lead to 6 \(8:00 left in the 2nd quarter; it was down to 2\) · /.test(at6?.text || "")
+      && !at13 && /^HOU have cut a 26-point GSW lead to 7 \(/.test(again?.text || ""),
+      "bridge v78: a lead of 20+ cut by 70% gets a card (not at 26-15), which follows the lead down, comes down once the lead is back to half its biggest, and comes back if it slips again",
+      JSON.stringify({ at7, at2: at2?.text, at6: at6?.text, at13: !!at13, again: again?.text }));
+    const g20 = { ...gL, id: "g20", away: { tricode: "GS", score: 60, linescores: [] }, home: { tricode: "HOU", score: 40, linescores: [] } }, t20 = run({ games: [g20] }); await flush(); t20.ctx.runAlertChecks(); await flush();
+    g20.home.score = 53; t20.ctx.runAlertChecks(); await flush(); const cut65 = t20.cards.get("cc-lead-slip-g20-GSW");
+    g20.home.score = 54; t20.ctx.runAlertChecks(); await flush(); const cut70 = t20.cards.get("cc-lead-slip-g20-GSW");
+    g20.home.score = 62; t20.ctx.runAlertChecks(); await flush(); const erased = t20.cards.get("cc-lead-slip-g20-GSW");
+    g20.away.score = 62; t20.ctx.runAlertChecks(); await flush(); const tied = t20.cards.get("cc-lead-slip-g20-GSW");
+    ok(!cut65 && /^HOU have cut a 20-point GSW lead to 6 \(8:00 left in the 2nd quarter\) · GSW have lost a 20-point lead once this season \(the most in the NBA\) \(last: 22-point lead vs MIL 11\/3, 108-112\) · HOU haven't come back from 20 down this season · NBA teams have come back from 20\+ down once in 174 games this season$/.test(cut70?.text || "")
+      && erased?.icon === "📉 LEAD ERASED" && /^HOU have erased a 20-point GSW lead and lead by 2 \(8:00 left in the 2nd quarter\) · /.test(erased.text) && erased.statLine === "20 LED BY · -2 NOW"
+      && /^HOU have erased a 20-point GSW lead: tied 62-62 \(8:00 left in the 2nd quarter; HOU led by 2\) · /.test(tied?.text || ""),
+      "bridge v78: a 20-point lead cut to 7 (65%) gets no card, cut to 6 (70%) does, with the season's leads of 20+ lost and won back; erased and tied say so",
+      JSON.stringify([!!cut65, cut70?.text, erased?.text, tied?.text]));
+    // the final: GSW (cut to 2) win 101-95: the card ends; a team whose slipping lead is lost gets the lead-lost card instead
+    await step(101, 95, { status: "final", period: 4, clock: "0:00" });
+    const held = tL.cards.get("cc-lead-slip-gL-GSW");
+    Object.assign(g20, { status: "final", period: 4, clock: "0:00" }); g20.away.score = 100; g20.home.score = 104; t20.ctx.runAlertChecks(); await flush(); t20.ctx.runAlertChecks(); await flush();
+    ok(held?.ended && held.text === "GSW held on to beat HOU 101-95 after leading by 26 (cut to 2)" && /^GSW lost a 20-point lead to HOU · /.test(t20.cards.get("cc-blown-g20-GSW")?.text || "") && !t20.cards.get("cc-lead-slip-g20-GSW"),
+      "bridge v78: at the final a slipping-lead card ends (\"held on to beat\") when the team wins, and comes down for the lead-lost card when it loses", JSON.stringify([held, t20.cards.get("cc-blown-g20-GSW")?.text, !!t20.cards.get("cc-lead-slip-g20-GSW")]));
+    // a v77 build-up card still on the panel comes down
+    const gO = { ...gL, id: "gO", status: "live", period: 2, clock: "8:00", away: { tricode: "GS", score: 60, linescores: [] }, home: { tricode: "HOU", score: 40, linescores: [] } }, tO = run({ games: [gO] }); await flush();
+    tO.cards.set("cc-lead-gO-GSW", { icon: "📊 LEAD CONTEXT", text: "old" }); tO.ctx.runAlertChecks(); await flush();
+    ok(!tO.cards.has("cc-lead-gO-GSW"), "bridge v78: a 📊 LEAD CONTEXT card left from v77 comes down");
   }
   {
     // v67 (the user, 12/6: "no way this is true"): ORL @ CLE, Orlando up 16 in the 4th and winning 118-105. One update at the
@@ -817,22 +840,39 @@ export async function bridgeChecks(ok, root, deps = {}) {
     // v77 (the user, 12/8: "it looks like he missed a free throw tonight yet the alert is stuck on 4-4"): a miss after the card
     // went up ends it, at the count the plays show; "at least" the count last shown when the plays don't add up to the box score
     {
-      tonightData.makeRuns = [{ id: "o2", name: "Filler", team: "AAA", kind: "ft", n: 30, from: "2026-11-20", bar: 35, top: { n: 51, name: "Stephen Curry" } }];
+      tonightData.makeRuns = [{ id: "o2", name: "Filler", team: "AAA", kind: "ft", n: 30, from: "2026-11-20", bar: 35, top: { n: 40, name: "Stephen Curry" } }];   // v78: the longest 40, so 36 is near it
       const ftp = (made) => ({ playerId: "o2", qtr: 2, clock: "5:00", badge: "", text: `Filler ${made ? "makes" : "misses"} free throw 1 of 2` });
       const box = (ftm, fta) => ({ away: [P("o2", "Filler", { pts: ftm, ftm, fta })], home: [P("h1", "Home Guy", { pts: 10 })] });
       const G = gm({ boxscore: box(6, 6), plays: [1, 1, 1, 1, 1, 1].map(ftp) });
-      const r = await go(G), up = r.cards.get("cc-makes-rr1-o2-ft-top3");
+      const r = await go(G), up = r.cards.get("cc-makes-rr1-o2-ft-near");
       G[0].boxscore = box(7, 8); G[0].plays = [1, 1, 1, 1, 1, 1, 0, 1].map(ftp); r.ctx.runAlertChecks(); await flush();
-      const end = r.cards.get("cc-makes-rr1-o2-ft-top3");
+      const end = r.cards.get("cc-makes-rr1-o2-ft-near");
       const r2 = await go(gm({ boxscore: box(6, 6), plays: [] })); const G2 = r2.ctx.GAMES; G2[0].boxscore = box(7, 8); r2.ctx.runAlertChecks(); await flush();
-      const loose = r2.cards.get("cc-makes-rr1-o2-ft-top3");
+      const loose = r2.cards.get("cc-makes-rr1-o2-ft-near");
       const r3 = await go(gm({ boxscore: box(3, 4), plays: [] }));   // a miss with no card up: nothing
       delete tonightData.makeRuns;
-      ok(up?.icon === "🎯 36 STRAIGHT MAKES" && end?.icon === "🧊 RUN ENDS AT 36" && end.text === "Filler (AAA) — his run of 36 straight free throws ended tonight (7-for-8; 30 coming in). This season's longest: 51, Stephen Curry"
+      ok(up?.icon === "🎯 36 STRAIGHT MAKES" && end?.icon === "🧊 RUN ENDS AT 36" && end.text === "Filler (AAA) — his run of 36 straight free throws ended tonight (7-for-8; 30 coming in). This season's longest: 40, Stephen Curry"
         && end.statLine === "7-8 FT" && loose?.icon === "🧊 RUN ENDS AT 36+" && /his run of at least 36 straight free throws ended tonight \(7-for-8; 30 coming in\)/.test(loose.text)
         && ![...r3.cards.keys()].some((k) => k.startsWith("cc-makes-")),
         "bridge v77: a run of makes whose card is up ends with a miss tonight: the card says the count it ended at (his makes before the miss, from the plays), or at least the count it last showed when the plays don't add up; no card for a run that hadn't reached its bar",
         JSON.stringify([up?.icon, end?.icon, end?.text, loose?.icon, loose?.text]));
+    }
+    // v78 (the user, 12/8: "if the first two are 60 and 55, then 36 isn't really notable other than it is the 3rd longest"):
+    // with the longest at 51, a free-throw run is a card from 46 (5 short), not at the build's old bar of 36 (third-longest);
+    // it ties, then passes, and keeps one card on the panel
+    {
+      tonightData.makeRuns = [{ id: "o2", name: "Filler", team: "AAA", kind: "ft", n: 32, from: "2026-11-15", bar: 36, top: { n: 51, name: "Stephen Curry" } }];
+      const box = (ftm) => ({ away: [P("o2", "Filler", { pts: ftm, ftm, fta: ftm })], home: [P("h1", "Home Guy", { pts: 10 })] });
+      const G = gm({ boxscore: box(4) }), r = await go(G);
+      const at36 = [...r.cards.keys()].filter((k) => k.startsWith("cc-makes-"));
+      const at = async (m) => { G[0].boxscore = box(m); r.ctx.runAlertChecks(); await flush(); return [...r.cards.keys()].filter((k) => k.startsWith("cc-makes-")); };
+      const k45 = await at(13), k46 = await at(14), near = r.cards.get("cc-makes-rr1-o2-ft-near"), k51 = await at(19), k52 = await at(20), top = r.cards.get("cc-makes-rr1-o2-ft-longest");
+      delete tonightData.makeRuns;
+      ok(!at36.length && !k45.length && k46.join() === "cc-makes-rr1-o2-ft-near"
+        && near?.text === "Filler (AAA) — has made his last 46 free throws (32 coming in, 14-for-14 tonight): 5 more ties the longest run in the NBA this season (51, Stephen Curry)"
+        && k51.join() === "cc-makes-rr1-o2-ft-tied" && k52.join() === "cc-makes-rr1-o2-ft-longest" && /the longest run in the NBA this season \(was 51, Stephen Curry\)$/.test(top?.text || ""),
+        "bridge v78: makes in a row are a card within 5 free throws of the season's longest (not at 36 when the longest is 51, nor at 45), then tied, then passed, one card at a time",
+        JSON.stringify({ at36, k45, k46, near: near?.text, k51, k52 }));
     }
     const r3 = await go(gm()), q3 = rare(r3);
     ok(Object.keys(q3).sort().join(" ") === "v1 w1" && q3.w1.icon === "🦄 ONE OF ONE" && q3.w1.text === "Big Man (AAA) — 52 points and 24 rebounds: no one else has done that since 1973-74"

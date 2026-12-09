@@ -1756,7 +1756,7 @@ try {
     // madeRuns: straight games with 10+ (12+, 15+) made field goals or free throws whose next game would rank among the
     // longest in a season since 1973-74 (morefeats.js madeRunLines `live`). makeRuns: consecutive makes across games
     // (flowstats.json `shots`, this season's play-by-play: the only seasons on file) that a perfect night could carry into
-    // this season's three longest (src/gameflow/makeruns.js).
+    // reach of this season's longest (0.296.0: was its three longest; src/gameflow/makeruns.js).
     let madeRuns = [], makeRuns = [], ownRuns = [];
     try {
       const tn = new Set((watch.games || []).flatMap((g) => [g.homeTri, g.awayTri]));
