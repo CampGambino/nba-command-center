@@ -122,6 +122,15 @@ for book_, side_, title_, value_, holder_ in ADDED:
     es = rec[0]["entries"]
     at = max((i + 1 for i, e in enumerate(es) if float(e["value"].replace(",", "")) >= float(value_)), default=0)
     es.insert(at, {"value": value_, "holder": holder_})
+# 0.308.0: an entry the Guide prints wrong, mended from a box score. The entry keeps the printed text in `printed` and says why.
+MENDED = [
+    ("Finals", "team", "Most players, 40 or more points, both teams, game", "Phoenix (1) at Milwaukee (1), July 17, 2021", "Phoenix (1) at Milwaukee (1), July 14, 2021",
+     "the NBA Guide prints July 17, 2021 (Game 5, at Phoenix, where only Devin Booker scored 40); NBA.com's box score of Game 4, July 14 at Milwaukee, has Booker 42 and Khris Middleton 40, and the 2026 Playoff Guide (p. 101) prints July 14"),
+]
+for book_, side_, title_, printed_, right_, why_ in MENDED:
+    es = [e for r in out if (r["book"], r["side"], r["title"]) == (book_, side_, title_) for e in r["entries"] if e["holder"] == printed_]
+    if len(es) != 1: sys.exit(f"MENDED: {len(es)} entries match {book_} / {title_} / {printed_}")
+    es[0].update({"holder": right_, "printed": printed_, "why": why_})
 # 0.257.0 (the user, 12/5: "the record book for all-star doesnt categorize the stat to the dropdown filter"): the All-Star
 # pages put the scope and side in the section heading ("One Team, One Half"), not in the record's title.
 AS_SCOPE = {"Career": "career", "Single Game": "game", "Full Game": "game", "One Half": "half", "One Quarter": "quarter", "Overtime": "overtime"}

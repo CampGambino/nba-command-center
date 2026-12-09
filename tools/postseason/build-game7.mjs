@@ -29,6 +29,10 @@ const G = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-game7-g
 const H = JSON.parse(fs.readFileSync(path.join(histDir, "games.json"), "utf8")).games;
 const N = JSON.parse(fs.readFileSync(path.join(newDir, "games.json"), "utf8")).games;
 const problems = [], gaps = [];
+// 0.308.0: what ESPN can't check, from Basketball-Reference as the user photographed it (12/9/26): three scores and the two
+// box scores ESPN lacks. src/data/boxchecks/game7-screenshots-2026-12-09.json; typed by hand, each column held to the page's totals.
+const SHOT = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "boxchecks", "game7-screenshots-2026-12-09.json"), "utf8"));
+const SHOT_SRC = "Basketball-Reference (the user's screenshots, 12/9/26)";
 const SEASON = "2025-26", YEAR = 2026;
 
 // ---------------------------------------------------------------- ESPN's teams as ours
@@ -42,12 +46,18 @@ const city = (t) => CITY[t] || TODAY[t].split(" ").slice(0, -1).join(" ");
 const EAST = new Set(["ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "NYK", "ORL", "PHI", "TOR", "WAS"]);
 
 // ---------------------------------------------------------------- 1. the guide's games against ESPN's scores
-const scoreCheck = { agree: 0, notChecked: [] };
+const scoreCheck = { agree: 0, notChecked: [], outside: [] };
 const espnOf = new Map();
 for (const g of G.games) {
   const key = `${g.date} ${g.away} @ ${g.home}`;
   const e = H.find((x) => x.date === g.date && tri(x.away) === g.awayTri && tri(x.home) === g.homeTri);
   if (!e) {
+    const shot = SHOT.scores.find((x) => x.date === g.date);
+    if (shot) {   // the guide's score against the screenshot's: the cities are the page's ("Philadelphia", "St. Louis")
+      if (!g.away.startsWith(shot.away) || !g.home.startsWith(shot.home) || shot.awayPts !== g.awayPts || shot.homePts !== g.homePts) problems.push(`${key}: the guide ${g.awayPts}-${g.homePts}, ${SHOT_SRC} ${shot.away} ${shot.awayPts}, ${shot.home} ${shot.homePts}`);
+      else scoreCheck.outside.push({ game: key, source: SHOT_SRC, note: shot.note });
+      continue;
+    }
     const day = H.filter((x) => x.date === g.date);
     const sameScore = day.find((x) => x.away.score === g.awayPts && x.home.score === g.homePts);
     scoreCheck.notChecked.push({ game: key, why: sameScore ? `ESPN lists ${sameScore.away.name} @ ${sameScore.home.name} that day with the same score (${sameScore.away.score}-${sameScore.home.score})` : day.length ? `ESPN has other games that day: ${day.map((x) => `${x.away.name} @ ${x.home.name}`).join(", ")}` : "ESPN has no game that day" });
@@ -74,12 +84,36 @@ const addLines = (g, e, isNew) => {
       won: (p.side === "home") === homeWon, round: g.round, ot: g.ot, ...Object.fromEntries(G7_STATS.map((s) => [s, p[s]])) });
   }
 };
-const boxed = [], noBox = [];
+const boxed = [], noBox = [], typed = [];
+// A typed box score as one of ESPN's: each player gets his ESPN id where ESPN has him (in that game's own list, or in any
+// other game of the two pulls under the same name, when one player has it), so his Game 7s stay one player's.
+const foldName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/ (jr|sr|ii|iii|iv)$/, "").replace(/\s+/g, " ").trim();
+const idsByName = new Map();
+for (const x of [...H, ...N]) for (const p of x.players) { const k = foldName(p.name); if (!idsByName.has(k)) idsByName.set(k, new Set()); idsByName.get(k).add(p.id); }
+const typedBox = (g, e) => {
+  const b = SHOT.boxes.find((x) => x.date === g.date && x.away === g.away && x.home === g.home);
+  if (!b) return null;
+  const ix = Object.fromEntries(SHOT.cols.map((c, i) => [c, i]));
+  const players = [];
+  for (const side of ["away", "home"]) for (const r of b.teams[side]) {
+    const k = foldName(r[ix.name]);
+    const own = e?.players.find((p) => foldName(p.name) === k), ids = idsByName.get(k);
+    const id = own ? own.id : ids && ids.size === 1 ? [...ids][0] : `typed:${k}`;
+    players.push({ id, name: own?.name || r[ix.name], side, played: true, ...Object.fromEntries(SHOT.cols.filter((c) => !["name", "mp", "pm"].includes(c)).map((c) => [c, r[ix[c]]])) });
+    const sum = (c) => b.teams[side].reduce((a, x) => a + x[ix[c]], 0), t = b.totals[side], tc = SHOT.totalCols;
+    for (const c of tc) if (c !== "tov" && sum(c) !== t[tc.indexOf(c)]) problems.push(`${g.date} ${g[side]}: the typed ${c} add to ${sum(c)}, the page's total is ${t[tc.indexOf(c)]}`);
+  }
+  return { players, typed: true };
+};
 for (const g of G.games) {
   const e = espnOf.get(g);
+  const t = (!e || e.players.filter((p) => p.played).length < 10) && typedBox(g, e);
+  if (t) { boxed.push(g); typed.push(`${g.date} ${g.away} @ ${g.home}`); addLines(g, t, false); continue; }
   if (e && e.players.filter((p) => p.played).length >= 10) { boxed.push(g); addLines(g, e, false); }
   else if (g.date >= "1994-05-01") noBox.push({ game: `${g.date} ${g.away} @ ${g.home}`, listed: e ? e.players.map((p) => p.id) : [] });
 }
+boxed.sort((a, b) => a.date.localeCompare(b.date));
+for (const l of logs.values()) l.games.sort((a, b) => a.date.localeCompare(b.date));
 const firstBox = boxed[0].date;
 const fold = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/\s+/g, " ").trim();
 let index = null, indexSize = -1;
@@ -97,7 +131,7 @@ const tot = (l, st, f = () => true) => l.games.filter(f).reduce((a, x) => a + x[
 const old = (x) => !x.isNew;
 
 // ---------------------------------------------------------------- 2. the guide's lists against the box scores (before 2026 is added)
-const boxCheck = { games: boxed.length, from: firstBox, noBox: noBox.map((x) => x.game), highs: 0, careers: 0, careersOlder: 0, tripleDoubles: 0, appearances: 0 };
+const boxCheck = { games: boxed.length, from: firstBox, noBox: noBox.map((x) => x.game), typed, typedSource: SHOT_SRC, highs: 0, careers: 0, careersOlder: 0, tripleDoubles: 0, appearances: 0 };
 for (const [st, both] of Object.entries(G.playerHighs)) for (const [scope, rows] of Object.entries(both)) {
   const named = rows.filter((r) => r.name), tie = rows.find((r) => r.tied);
   for (const r of named) {
@@ -369,7 +403,7 @@ const out = {
   tripleDoubles, roadWinners, from03, finalsGame7s, memorable: G.memorable, bubbleNote: G.bubbleNote,
   changes,
   checks: { scores: scoreCheck, boxes: boxCheck },
-  career, careerNote: `Every player in ESPN's Game 7 box scores, ${firstBox.slice(0, 4)} to ${YEAR} (${boxed.length + newGames.length} games). y26 is his part in ${YEAR}. "missing" names a Game 7 of his with no box score; "guideGames" is his real number of Game 7s where the guide prints more than the box scores hold.`,
+  career, careerNote: `Every player in the Game 7 box scores, ${firstBox.slice(0, 4)} to ${YEAR} (${boxed.length + newGames.length} games: ESPN's${typed.length ? `, and ${typed.length} typed from ${SHOT_SRC}` : ""}). y26 is his part in ${YEAR}. "missing" names a Game 7 of his with no box score; "guideGames" is his real number of Game 7s where the guide prints more than the box scores hold.`,
   gaps, errata: G.errata,
 };
 console.log(`${G.games.length} + ${newGames.length} = ${games.length} games; scores: ${scoreCheck.agree} agree, ${scoreCheck.notChecked.length} not checked; boxes: ${boxed.length} from ${firstBox}`);

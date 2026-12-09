@@ -30,7 +30,7 @@ lines_of, text_of = _ns["lines_of"], _ns["text_of"]
 def page_text(pdf, first, last, split=300):
     out = []
     for n in range(first, last + 1):
-        ws = [w for w in pdf.pages[n - 1].extract_words(extra_attrs=["size"], x_tolerance=1.5) if 60 <= w["top"] < 760 and 7.5 <= w["size"] <= 12.5]
+        ws = [w for w in pdf.pages[n - 1].extract_words(extra_attrs=["size"], x_tolerance=1.5) if 60 <= w["top"] < 775 and 7.5 <= w["size"] <= 12.5]      # 0.308.0: 775, not 760 (a page's last line sits at 761-767; the page number is 14pt)
         left, right = [], []
         for t, r in lines_of(ws):
             L = [w for w in r if w["x0"] < split]; R = [w for w in r if w["x0"] >= split]
@@ -50,8 +50,35 @@ def norm(s):
 def loose(s): return norm(re.sub(r"\([^)]*\)", "", s))
 
 
-def search(text, book):
+# 0.308.0: what each difference is, by record title (read off the page, 12/9/26). kind: "shorter" (the Playoff Guide's list
+# stops at a higher mark or says "By many" where the NBA Guide names every game), "wording" (the same entry written another
+# way), "differs" (the two guides print different facts; the note says which a box score bears out).
+KIND = {
+    ("Playoffs", "Most consecutive games, 40 or more points"): ("wording", 'printed "Aug. 23-30, 2020"'),
+    ("Playoffs", "Highest field goal percentage, game (minimum: 8 FGM)"): ("differs", 'the Playoff Guide prints "Miami vs. Oklahoma City, April 20, 2016"; the NBA Guide\'s "vs. Charlotte" is right (NBA.com\'s box score: Charlotte at Miami, Whiteside 8-for-8)'),
+    ("Playoffs", "Most free throws made, none missed, game"): ("shorter", "stops at 21"),
+    ("Playoffs", "Most offensive rebounds, game"): ("shorter", "stops at 14"),
+    ("Playoffs", "Fewest minutes played, disqualified player, game"): ("shorter", "names two of the five at 7 minutes; ESPN's box scores have the other three (Pollard, Shaw, Aaron Williams) at 7 minutes and 6 fouls"),
+    ("Playoffs", "Most wins at home, one year"): ("shorter", "stops at 12"),
+    ("Playoffs", "Most players, 40 or more points, both teams, game"): ("differs", 'the Playoff Guide\'s "most recent" is Phoenix at LA Clippers, April 20, 2023; the NBA Guide\'s Philadelphia at New York, April 30, 2024 is right (NBA.com\'s box score: Maxey 46, Brunson 40)'),
+    ("Playoffs", "Fewest players, 10 or more points, game"): ("shorter", '"1—By many"'),
+    ("Playoffs", "Fewest turnovers, one team, game"): ("shorter", '"4—By many. Most recent: Miami vs. Denver, June 7, 2023", the NBA Guide\'s last entry too'),
+    ("Finals", "Most three-point field goal attempts, one half"): ("differs", 'the Playoff Guide prints "Cleveland vs. Golden State, June 14, 2015"; the NBA Guide\'s "at Golden State" is right (NBA.com\'s box score: Cleveland at Golden State, Smith 10 threes tried in the first half)'),
+    ("Finals", "Most consecutive games, 30 or more rebounds"): ("wording", 'printed "April 5-9, 1959", "April 14-16, 1967", "April 29—May 1, 1969"'),
+    ("Finals", "Most consecutive games lost, all championship series"): ("wording", 'printed "1971-78"'),
+    ("Finals", "Most consecutive games lost at home, all championship series"): ("wording", 'printed "1971-75"'),
+    ("Finals", "Largest lead at end of first quarter"): ("differs", 'the Playoff Guide prints June 15, 2016; the NBA Guide\'s June 16, 2016 is right (NBA.com\'s box score: Cleveland led 31-11 after one on June 16)'),
+    ("Finals", "Most players, 10 or more points, one team, game"): ("wording", 'printed "7—20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025"'),
+}
+
+
+def search(pages, book):
+    """pages: {page number: its text}"""
+    text = "\n".join(pages.values())
     blob, lblob = norm(text), loose(text)
+    def page_of(title):
+        t = norm(title)
+        return next((n for n, x in pages.items() if t in norm(x)), None)
     B = json.load(open(os.path.join(ROOT, "src/data/nba-record-book-2026-27.json")))
     B = B if isinstance(B, list) else B["records"]
     res = {"records": 0, "entries": 0, "found": 0, "foundButMark": 0, "dated2026": [], "notFound": [], "titlesNotOnPages": []}
@@ -66,7 +93,9 @@ def search(text, book):
             if norm(h) in blob: res["found"] += 1
             elif "2026" in h: res["dated2026"].append({"title": r["title"], "value": e["value"], "holder": h})
             elif loose(h) in lblob: res["foundButMark"] += 1
-            else: res["notFound"].append({"title": r["title"], "value": e["value"], "holder": h})
+            else:
+                kind, note = KIND.get((book, r["title"]), (None, None))
+                res["notFound"].append({"page": page_of(r["title"]), "title": r["title"], "value": e["value"], "holder": h, "kind": kind, "note": note})
     return res
 
 
@@ -95,8 +124,8 @@ def main(path):
     pdf = pdfplumber.open(path)
     out = {"source": "NBA 2026 Playoff Guide (4/20/26): record pages laid against the NBA Guide 2026-27's record book and the Finals Guide; "
                      "tools/postseason/check-playoff-guide-records.py",
-           "playoffs": {"pages": "78-87", **search(page_text(pdf, 78, 87), "Playoffs")},
-           "finals": {"pages": "98-105", **search(page_text(pdf, 98, 105), "Finals")},
+           "playoffs": {"pages": "78-87", **search({n: page_text(pdf, n, n) for n in range(78, 88)}, "Playoffs")},
+           "finals": {"pages": "98-105", **search({n: page_text(pdf, n, n) for n in range(98, 106)}, "Finals")},
            "finalsHistory": finals_history(path),
            "seriesType": {"pages": "66-77, 89-97", "note": "laid against the Finals Guide and the NBA Guide in 0.280.0 (src/data/nba-series-type-guides-2026.json)"}}
     json.dump(out, sys.stdout, ensure_ascii=False, indent=0)

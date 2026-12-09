@@ -904,7 +904,48 @@ check("recaps", [f"Each year's Finals result against the results and its MVP aga
       ["The recaps' prose is not shown or checked; 2026 (New York 4, San Antonio 1, Finals MVP Jalen Brunson) is on the Finals tab"])
 put("recaps", GUIDE["recaps"]["rows"] + [{"year": 2026, "w": "New York Knicks", "l": "San Antonio Spurs", "ws": 4, "ls": 1, "mvp": "Jalen Brunson", "new": True}])
 
-put("comebacksPlayoffs", GUIDE["comebacksPlayoffs"]["rows"], unchecked=True)
+# ---- p. 131: largest comebacks in a playoff game, laid against ESPN's plays (0.308.0; tools/postseason/comeback-check.mjs) ----
+CB = json.load(open(os.path.join(ROOT, "src", "data", "boxchecks", "playoff-comebacks-2026-12-09.json")))
+_MON = {m: i + 1 for i, m in enumerate("January February March April May June July August September October November December".split())}
+def _iso(s):
+    m = re.match(r"([A-Z][a-z]+) (\d+), (\d{4})$", s)
+    return f"{m.group(3)}-{_MON[m.group(1)]:02d}-{int(m.group(2)):02d}"
+def _long(d): return f"{[k for k, v in _MON.items() if v == int(d[5:7])][0]} {int(d[8:])}, {d[:4]}"
+rows = GUIDE["comebacksPlayoffs"]["rows"]; bad = []; ok = 0
+for r in rows:
+    x = next((c for c in CB["rows"] if c["date"] == _iso(r["date"]) and c["winner"].split()[-1] == r["team"]), None)
+    if not x: bad.append(f"{r['date']} {r['team']}: not in ESPN's plays as a comeback"); continue
+    gm = re.search(r"game (\d)", x["notes"], re.I)
+    if x["down"] != r["deficit"] or x["loser"].split()[-1] != r["opp"] or (gm and int(gm.group(1)) != r["game"]):
+        bad.append(f"{r['date']}: printed {r['team']} down {r['deficit']} to the {r['opp']} in Game {r['game']}; ESPN's plays {x['winner']} down {x['down']} to {x['loser']} ({x['notes']})")
+    else: ok += 1
+cb_floor = min(r["deficit"] for r in rows)
+cb_new = [c for c in CB["rows"] if c["date"] >= "2026" and c["down"] >= cb_floor]
+p26 = next(p for p in CB["pulls"] if p["from"] >= "2026")
+def _round(n):
+    n = n.split(" - ")[0]
+    return "NBA Finals" if "Finals" in n and not re.search(r"East|West", n) else ("Conference Finals" if "Finals" in n else "Conference Semifinals" if "Semi" in n else "First Round")
+add = [{"deficit": c["down"], "team": c["winner"].split()[-1], "opp": c["loser"].split()[-1], "date": _long(c["date"]),
+        "game": int(re.search(r"game (\d)", c["notes"], re.I).group(1)), "round": _round(c["notes"]), "new": True} for c in cb_new]
+check("comebacksPlayoffs", [f"{ok} of {len(rows)} printed rows are ESPN's plays (the deficit, both teams, the date and the game number; each team's score taken as the most it has reached, so a play logged out of order cannot widen a gap)"] + bad + [
+    f"2026: {p26['usable']} of {p26['games']} postseason games have plays that end on the final score; {len(add)} winner{'' if len(add) == 1 else 's'} trailed by {cb_floor} or more" +
+    ("".join(f" ({a['team']}, down {a['deficit']} to the {a['opp']} in Game {a['game']} of the {a['round']}, {a['date']}; the guide's list held no Finals game because none had reached {cb_floor})" for a in add)) +
+    ("; " + "; ".join(p26["notUsable"]) if p26["notUsable"] else ""),
+    "Not proven: that no other playoff game from 1998 to 2025 belongs on the list. Only the printed games' plays were read, and ESPN has none before 2002"])
+if add: CHANGED.append("Largest comebacks in a playoff game (p. 131): " + "; ".join(f"the {a['team']} won Game {a['game']} of the {a['round']} after trailing the {a['opp']} by {a['deficit']} ({a['date']})" for a in add) + ".")
+put("comebacksPlayoffs", sorted(rows + add, key=lambda r: (-r["deficit"], 1 if r.get("new") else 0)))
+# ---- p. 133: teams that forced a Game 7 after trailing 3-0 (0.308.0) ----
+f7 = [s for s in B7 if len(s["g"]) == 7 and max(wins_after(s, 3).values()) == 3]
+bad = []
+printed7 = [{"x": r} if isinstance(r, str) else r for r in GUIDE["force7"]["rows"]]
+for s in [s for s in f7 if s["year"] <= 2025]:
+    g7 = s["g"][6]; sc = f"{max(g7[2], g7[4])}-{min(g7[2], g7[4])}"
+    if not any(r["x"].startswith(str(s["year"])) and sc in r["x"] and (NAME[s["winner"]].split()[-1] in r["x"].replace("-", "") or s["names"][s["winner"]] in r["x"]) for r in printed7):
+        bad.append(f"{s['year']} {NAME[s['loser']]} against {NAME[s['winner']]} (Game 7 {sc}): not printed so")
+n25 = sum(1 for s in f7 if s["year"] <= 2025)
+if n25 != len(printed7): bad.append(f"the results have {n25} such series through 2025, the guide prints {len(printed7)}")
+check("force7", [f"Every best-of-seven series from the results through 2025 in which a team lost the first three games and played a Game 7: {n25 - len([b for b in bad if 'not printed' in b])} of {len(printed7)} printed (the year, the Game 7 winner and its score), and no other"] + bad +
+      [f"2026: {'none' if not any(s['year'] == 2026 for s in f7) else '; '.join(NAME[s['loser']] + ' against ' + NAME[s['winner']] for s in f7 if s['year'] == 2026)}"])
 put("force7", GUIDE["force7"]["rows"])
 OUT["leadMinimums"] = GUIDE["leadMinimums"]
 
@@ -1004,7 +1045,7 @@ for k in OUT:
 NOTPROVEN = [
     "Every series and game before 1973-74 rests on the NBA Guide's season reviews alone; the Playoff Guide's own series overview, season by season back to 1946-47, agrees with them.",
     "Two scores of 1994 and 1996 have ESPN as the only other source and differ from the guide by a point (listed with the results); a 1980 date differs from NBA.com's game log by a day. None changes a count here.",
-    "Largest in-game comebacks (p. 131): not checked, and not brought through 2026 (no play-by-play margins on file for every playoff game); as printed.",
+    "Largest in-game comebacks (p. 131): the ten printed games agree with ESPN's plays and 2026 is added, but no other playoff game from 1998 to 2025 was read, so the list is not proven complete (that takes every playoff game's plays; ESPN has none before 2002).",
     "Player rows before 1996-97 rest on the guide; a 2026 season or game is added from ESPN's box scores, checked against NBA.com's play-by-play (one block differs in 1,821 player-games).",
     "Most regular-season games without a playoff game (active): the players moved up rest on the NBA Guide's register and on having no line in NBA.com's play-by-play since 1996-97; a playoff game without a stat leaves no line there.",
     "Quick-fact lines with no check beside them (Bynum and Parish's ages, the three-franchise champions, the first team outside the United States) are as printed.",

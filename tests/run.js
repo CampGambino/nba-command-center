@@ -9959,8 +9959,10 @@ await bridgeChecks(ok, root);
     const g = c.g - (c.y26?.g || 0), v = c[st] - (c.y26?.[st] || 0), want = "avg" in r ? r.total : r.value;
     if (g === r.g) { if (v === want) same++; else off.push(`${st} ${r.name}: guide ${want}, boxes ${v}`); } else if (g > r.g) off.push(`${st} ${r.name}: ${g} games in the boxes, ${r.g} in the guide`);
   }
-  ok(same === J.checks.boxes.careers && same >= 60 && !off.length && J.checks.scores.agree === 152 && J.checks.scores.notChecked.length === 3 && J.checks.boxes.games === 89 && J.checks.boxes.highs >= 30 && J.checks.boxes.tripleDoubles === 9,
-    "Game 7 guide against ESPN's box scores (1994 on): every career row whose games are all in the box scores has the guide's total (64 rows), 152 of 155 scores agree (1948, 1984's mislabelled visitor and 6/3/2001 can't be checked), and 33 highs and 9 triple-doubles were compared with none differing", `${same} same; ${off.slice(0, 3).join("; ")}`);
+  // 0.308.0: the three scores ESPN can't check and the two box scores it lacks are Basketball-Reference's, from the user's screenshots
+  ok(same === J.checks.boxes.careers && same >= 70 && !off.length && J.checks.scores.agree === 152 && J.checks.scores.notChecked.length === 0 && J.checks.scores.outside.length === 3 && J.checks.boxes.games === 91
+    && J.checks.boxes.noBox.length === 0 && J.checks.boxes.typed.length === 2 && J.checks.boxes.highs >= 36 && J.checks.boxes.tripleDoubles === 9,
+    "Game 7 guide against the box scores (1994 on): every career row whose games are all in the box scores has the guide's total (70 rows; 64 before the two typed boxes), 152 of 155 scores agree with ESPN and the other three (1948, 1984's mislabelled visitor, 6/3/2001) with Basketball-Reference, and 36 highs and 9 triple-doubles were compared with none differing", `${same} same; ${off.slice(0, 3).join("; ")}`);
   // --- the rules themselves, on made-up lists
   {
     const t = M.addToCareerTotals([{ name: "A One", value: 50, g: 5 }, { name: "B Two", value: 40, g: 4 }, { tied: 2, value: 30, g: 3 }], [
@@ -11446,9 +11448,9 @@ await bridgeChecks(ok, root);
     JSON.stringify({ ov: T.overview.totals, n31: T.comeback31.rows.length, n20: T.comeback20.rows.length }));
   // 5. part 3: the record pages against the NBA Guide's record book, and pp. 51-64 against the Finals Guide
   const C = rd3("nba-playoff-guide-records-check.json");
-  ok(C.playoffs.entries === 776 && C.playoffs.found + C.playoffs.foundButMark === 725 && C.playoffs.dated2026.length === 17 && C.finals.found + C.finals.foundButMark === 517 && C.finals.dated2026.length === 10
+  ok(C.playoffs.entries === 776 && C.playoffs.found + C.playoffs.foundButMark === 727 && C.playoffs.dated2026.length === 17 && C.finals.found + C.finals.foundButMark === 519 && C.finals.dated2026.length === 10
     && C.finalsHistory.same === true && same("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
-    "0.306.0, part 3: of the NBA Guide's 776 playoff record entries on pp. 78-87, 725 are printed in the Playoff Guide and 17 are from 2026; of its Finals entries on pp. 98-105, 517 are printed (516 before 0.307.0 took three lists out of the records they had been read into) and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
+    "0.306.0, part 3: of the NBA Guide's 776 playoff record entries on pp. 78-87, 727 are printed in the Playoff Guide (725 before 0.308.0 read each page's last line) and 17 are from 2026; of its Finals entries on pp. 98-105, 519 are printed (516 before 0.307.0 took three lists out of the records they had been read into; 517 before 0.308.0) and 10 are from 2026; pp. 51-64 are the Finals Guide's pp. 17-30 item for item",
     JSON.stringify({ p: [C.playoffs.found, C.playoffs.foundButMark], f: [C.finals.found, C.finals.foundButMark] }));
   // 6. the page, the coverage list and SEASON.md
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
@@ -11498,6 +11500,46 @@ await bridgeChecks(ok, root);
     && /tools\/recheck\/run\.py/.test(fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8")),
     "0.307.0: the recheck (src/data/pdf-recheck-2026-12.json): 24 groups of pages across the six league PDFs; in twelve of them every printed number of three or more digits is in the data, and every group that falls short names what on its pages is not read; no record title sits inside a holder; five things found and mended; the Tip-Off Guide and the team guides are named as not rechecked; SEASON.md says how to run it",
     JSON.stringify(R.groups.filter((x) => x.numbers !== x.numbersHeld).map((x) => x.id)));
+}
+// ---------- 0.308.0: what the postseason guides left unsettled, settled or given a page number ----------
+// The user, 12/9, with eleven screenshots: "image 1-3: should answer 1 / image 4-7: should answer 2 ... image 11: largest in game comebacks /
+// I need page numbers if you are going to give me direction on what you couldn't settle".
+{
+  const rd5 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const ref5 = (f, r) => fs.readFileSync(path.join(root, "src", "data", f), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", r), "utf8");
+  const PF = rd5("nba-playoffs-facts.json"), FF = rd5("nba-finals-facts.json"), CB = rd5("boxchecks/playoff-comebacks-2026-12-09.json"), C = rd5("nba-playoff-guide-records-check.json");
+  const RB = rd5("nba-record-book-2026-27.json"), SH = rd5("boxchecks/game7-screenshots-2026-12-09.json"), PG = rd5("nba-playoffs-facts-guide-2026.json");
+  // 1. p. 131: the ten printed comebacks are ESPN's plays, deficit for deficit; 2026 adds one, the same game the Finals tab added
+  const t = PF.tables.comebacksPlayoffs, printed = PG.tables.comebacksPlayoffs.rows, iso = (s) => new Date(s + " UTC").toISOString().slice(0, 10);
+  const held = printed.filter((r) => CB.rows.some((c) => c.date === iso(r.date) && c.down === r.deficit && c.winner.endsWith(r.team) && c.loser.endsWith(r.opp)));
+  const add = t.rows.filter((r) => r.new), fin = FF.tables.comebacks.rows.find((r) => r.new && r.deficit >= 25), p26 = CB.pulls.find((p) => p.from >= "2026");
+  ok(held.length === 10 && printed.length === 10 && t.rows.length === 11 && !t.unchecked && /^10 of 10 printed rows/.test(t.check[0]) && t.check.some((c) => /^Not proven/.test(c))
+    && add.length === 1 && add[0].deficit === 29 && add[0].team === "Knicks" && add[0].date === "June 10, 2026" && add[0].game === 4 && add[0].round === "NBA Finals" && fin && fin.deficit === 29 && fin.date === add[0].date
+    && p26.games === 91 && p26.usable === 90 && p26.notUsable.length === 1 && !CB.rows.some((c) => c.date < "2026" && c.down >= 25 && !printed.some((r) => iso(r.date) === c.date))
+    && PF.notProven.some((x) => /p\. 131/.test(x) && /not proven complete/.test(x)) && !PF.notProven.some((x) => /not checked, and not brought through 2026/.test(x)) && PF.changed.some((x) => /trailing the Spurs by 29/.test(x))
+    && ref5("nba-playoffs-facts.json", "nba-playoffs-facts.json") && fs.existsSync(path.join(root, "tools", "postseason", "comeback-check.mjs")),
+    "0.308.0: the Playoff Guide's largest comebacks in a playoff game (p. 131): all 10 printed rows are ESPN's plays (deficit, teams, date); 2026 adds New York's 29 in Game 4 of the Finals (the Finals tab's row); 90 of 91 games of 2026 have usable plays; the list is still not proven complete for 1998-2025 and says so",
+    JSON.stringify({ held: held.length, rows: t.rows.length, add, p26: [p26.games, p26.usable] }));
+  // 2. p. 133: the four series forced to a Game 7 from 0-3 are the results', and no other
+  ok(/4 of 4 printed/.test(PF.tables.force7.check[0]) && /no other/.test(PF.tables.force7.check[0]) && PF.tables.force7.check.includes("2026: none"),
+    "0.308.0: teams to force a Game 7 after trailing 3-0 (p. 133): the four printed series are the only ones in the results through 2025 (year, Game 7 winner and score); none in 2026", JSON.stringify(PF.tables.force7.check));
+  // 3. the record pages: every entry not found as written has its page and what the difference is; a page's last line is read
+  const nf = [...C.playoffs.notFound.map((e) => ["p", e]), ...C.finals.notFound.map((e) => ["f", e])];
+  const n = (b, k) => nf.filter(([x, e]) => x === b && e.kind === k).length;
+  ok(C.playoffs.notFound.length === 32 && C.finals.notFound.length === 8 && nf.every(([b, e]) => ["shorter", "wording", "differs"].includes(e.kind) && e.note && (b === "p" ? e.page >= 78 && e.page <= 87 : e.page >= 98 && e.page <= 105))
+    && n("p", "shorter") === 29 && n("p", "wording") === 1 && n("p", "differs") === 2 && n("f", "shorter") === 0 && n("f", "wording") === 6 && n("f", "differs") === 2
+    && !nf.some(([, e]) => /Omer Asik|May 30, 1988|June 5, 2002/.test(e.holder)) && ref5("nba-playoff-guide-records-check.json", "nba-playoff-guide-records-check.json"),
+    "0.308.0: the Playoff Guide's record pages: 40 entries of the NBA Guide's are not found as written (44 before: three sat on a page's last line, which the check cut off, and one is the NBA Guide's own slip); each has its page (78-87, 98-105) and its kind: 29 a shorter list, 7 another wording, 4 where the guides differ, each of those settled by a box score",
+    JSON.stringify({ p: C.playoffs.notFound.length, f: C.finals.notFound.length, kinds: [n("p", "shorter"), n("p", "wording"), n("p", "differs"), n("f", "wording"), n("f", "differs")] }));
+  // 4. the record book: the Finals' two-players-at-40 game of 2021 is July 14 (the NBA Guide prints July 17), and says so
+  const rec = RB.find((r) => r.book === "Finals" && r.title === "Most players, 40 or more points, both teams, game"), e21 = rec.entries.at(-1);
+  ok(e21.holder === "Phoenix (1) at Milwaukee (1), July 14, 2021" && e21.printed === "Phoenix (1) at Milwaukee (1), July 17, 2021" && /NBA\.com/.test(e21.why) && RB.filter((r) => r.entries.some((e) => e.printed)).length === 1
+    && RB.length === 1896 && ref5("nba-record-book-2026-27.json", "nba-record-book.json"),
+    "0.308.0: record book, Finals, \"Most players, 40 or more points, both teams, game\": the 2021 game is July 14 (Booker 42, Middleton 40, at Milwaukee); the NBA Guide's \"July 17\" is kept in `printed` with the reason; no other entry is mended", JSON.stringify(e21));
+  // 5. the Game 7 screenshots file says what else the typed boxes were held to; the page shows the mended entry and the kinds
+  const page = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
+  ok(/NBA\.com/.test(SH.alsoChecked || "") && SH.scores.length === 3 && SH.boxes.length === 2 && /Mended: \$\{esc\(e\.why\)\}/.test(page) && /const KIND = \{ shorter:/.test(page) && /p\. \$\{e\.page\}/.test(page),
+    "0.308.0: the typed Game 7 box scores are also NBA.com's, line for line (noted in the file); the Records page shows a mended record-book entry with its reason and each record-page difference with its page number");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

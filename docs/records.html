@@ -565,7 +565,7 @@ function renderBook() {
   $("book-t").innerHTML = `<tr><th>Record</th><th class="num">Mark</th><th>Held by</th><th>Next on the list</th></tr>` + (rows.length ? rows.map((r) => {
     // 0.307.0: a list with no mark (r.list: "Scoring 30 or more points in every game of a championship series") shows everyone on it
     const top = r.entries[0].value, held = r.entries.filter((e) => e.value === top), next = r.entries.filter((e) => e.value !== top).slice(0, 3), show = r.list ? held.length : 4;
-    return `<tr><td>${esc(r.title)}</td><td class="num">${r.list ? `<span class="small">${held.length} times</span>` : `<b>${esc(top)}</b>`}</td><td>${held.slice(0, show).map((e) => esc(e.holder)).join("<br>")}${held.length > show ? `<br><span class=small>+ ${held.length - show} more</span>` : ""}</td><td class="small">${next.map((e) => `${esc(e.value)} ${esc(e.holder.split(",")[0])}`).join("<br>")}</td></tr>`;
+    return `<tr><td>${esc(r.title)}</td><td class="num">${r.list ? `<span class="small">${held.length} times</span>` : `<b>${esc(top)}</b>`}</td><td>${held.slice(0, show).map((e) => esc(e.holder) + (e.why ? `<br><span class="small">Mended: ${esc(e.why)}.</span>` : "")).join("<br>")}${held.length > show ? `<br><span class=small>+ ${held.length - show} more</span>` : ""}</td><td class="small">${next.map((e) => `${esc(e.value)} ${esc(e.holder.split(",")[0])}`).join("<br>")}</td></tr>`;
   }).join("") : `<tr><td colspan=4 class="empty">${scope === "series" && !RB.some((r) => r.book === book && r.scope === "series") ? "Records for a series are kept for the Playoffs and the Finals: choose one of those two books." : "Nothing matches."}</td></tr>`);
   const sg = SG?.[book];
   $("lists").innerHTML = sg ? `${book} single-game lists (every game at or above the floor; a game that reaches the floor makes the list): ${Object.entries(sg).map(([k, v]) => `${LABEL[k] || k} ${v.floor}+ (${v.games.length} games, best ${Math.max(...v.games.map((g) => g.value))})`).join(" · ")}` : "";
@@ -920,7 +920,7 @@ fetch("ref/nba-playoffs-facts.json").then((r) => r.json()).then((F) => {
     $("poftab").innerHTML = `<tr>${t.cols.map(([, h, num]) => `<th${num ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr>` +
       t.rows.map((r) => `<tr>${t.cols.map(([c, , num], i) => `<td${num ? ' class="num"' : ""}>${cell(r[c])}${i === 0 && r.new ? " " + NEW : ""}${i === t.cols.length - 1 ? was(r) : ""}</td>`).join("")}</tr>`).join("") +
       (t.totals ? `<tr>${t.cols.map(([c, , num]) => `<td${num ? ' class="num"' : ""}><b>${cell(t.totals[c])}</b></td>`).join("")}</tr>` : "");
-    $("pofkey").innerHTML = t.check.length ? `<b>Checked:</b> ${t.check.map(esc).join(" ")}` : `<b>Not checked:</b> ${t.unchecked ? "no play-by-play margins are on file for every playoff game; as printed, through " + (F.through - 1) : "as printed"}.`;
+    $("pofkey").innerHTML = t.check.length ? `<b>Checked:</b> ${t.check.map(esc).join(". ")}.` : `<b>Not checked:</b> ${t.unchecked ? "no play-by-play margins are on file for every playoff game; as printed, through " + (F.through - 1) : "as printed"}.`;
   }
   $("pofpick").onchange = draw; draw();
   $("pofslips").innerHTML = `<b>Facts and figures (pp. 107-168):</b> each table's checks are under it. <b>Slips in those pages:</b> ${F.errata.map((e) => `p. ${e.page}: ${esc(e.what)}`).join(" ")}<br>` +
@@ -929,9 +929,12 @@ fetch("ref/nba-playoffs-facts.json").then((r) => r.json()).then((F) => {
     `<b>Not proven:</b> ${F.notProven.map(esc).join(" ")}`;
 }).catch(() => { $("poffacts").textContent = "The facts and figures could not be loaded."; });
 fetch("ref/nba-playoff-guide-records-check.json").then((r) => r.json()).then((C) => {
+  // 0.308.0: every entry not found as written carries its page and what the difference is
+  const KIND = { shorter: "the Playoff Guide's list stops sooner or says \"By many\"", wording: "the same entry, written another way", differs: "the two guides differ" };
   const part = (x, b) => `pp. ${x.pages}: of the NBA Guide's ${x.records} ${b} records on these pages (${x.entries} entries, through 2026), <b>${x.found + x.foundButMark}</b> entries are printed here too` +
-    (x.foundButMark ? ` (${x.foundButMark} but for a mark like "(OT)" or "(4th)")` : "") + `, <b>${x.dated2026.length}</b> are from the 2026 playoffs, and ${x.notFound.length} are not found as written ` +
-    `(mostly a list the NBA Guide runs longer, or "By many" where it names every game): ${x.notFound.map((e) => `${esc(e.title)}: ${esc(e.value)}, ${esc(e.holder)}`).join("; ")}.`;
+    (x.foundButMark ? ` (${x.foundButMark} but for a mark like "(OT)" or "(4th)")` : "") + `, <b>${x.dated2026.length}</b> are from the 2026 playoffs, and ${x.notFound.length} are not found as written. ` +
+    Object.keys(KIND).filter((k) => x.notFound.some((e) => e.kind === k)).map((k) => { const L = x.notFound.filter((e) => e.kind === k), T = [...new Set(L.map((e) => `p. ${e.page}, ${e.title}`))];
+      return `<b>${L.length}</b>: ${KIND[k]} (${k === "differs" ? L.map((e) => `p. ${e.page}, ${esc(e.title)}: ${esc(e.note)}`).join("; ") : T.map((t) => `${esc(t)}${L.filter((e) => `p. ${e.page}, ${e.title}` === t).length > 1 ? ` [${L.filter((e) => `p. ${e.page}, ${e.title}` === t).length}]` : ""}`).join("; ")}).`; }).join(" ");
   $("porecs").innerHTML = `<b>The guide's record pages</b> (part 3), laid against the NBA Guide 2026-27's record book (on the Record book tab, through 2026): ${part(C.playoffs, "playoff")} ` +
     `${part(C.finals, "Finals")} Pp. 51-64 (Finals history) are ${C.finalsHistory.same ? "the same as" : "not the same as"} the Finals Guide's pp. 17-30, item for item. ${esc(C.seriesType.note)} (pp. ${esc(C.seriesType.pages)}).`;
 }).catch(() => { $("porecs").textContent = "The record-page check could not be loaded."; });
@@ -1136,7 +1139,11 @@ Promise.all([fetch("ref/nba-game7.json").then((r) => r.json()), import("./lib/re
   };
   const K = J.checks;
   $("g7key").innerHTML = `Source: the NBA's 2026 Game 7 Guide (Elias Sports Bureau), 39 pages, through the 2025 playoffs, with the ${J.added.length} Game 7s of 2026 added from ESPN's box scores. ${esc(J.rule)}<br>` +
-    `Checked: ${K.scores.agree} of the guide's ${G.games} scores agree with ESPN's (${K.scores.notChecked.length} can't be checked: ${K.scores.notChecked.map((x) => esc(`${x.game.slice(0, 10)}, ${x.why}`)).join("; ")}). In the ${K.boxes.games} Game 7s ESPN has a box score for (${K.boxes.from.slice(0, 4)} on), ${K.boxes.highs} single-game highs, ${K.boxes.careers} career rows, ${K.boxes.tripleDoubles} triple-doubles and ${K.boxes.appearances} appearance counts were compared and none differ; nobody in those box scores stands above a list's last value without being on it.<br>` +
+    // 0.308.0: what ESPN can't check is checked against Basketball-Reference (K.scores.outside, K.boxes.typed)
+    `Checked: ${K.scores.agree} of the guide's ${G.games} scores agree with ESPN's` +
+    (K.scores.outside?.length ? `, and the ${K.scores.outside.length} ESPN can't check agree with ${esc(K.scores.outside[0].source)}: ${K.scores.outside.map((x) => esc(`${x.game}${x.note ? ` (${x.note})` : ""}`)).join("; ")}` : "") +
+    (K.scores.notChecked.length ? ` (${K.scores.notChecked.length} can't be checked: ${K.scores.notChecked.map((x) => esc(`${x.game.slice(0, 10)}, ${x.why}`)).join("; ")})` : "") +
+    `. In the ${K.boxes.games} Game 7s with a box score (${K.boxes.from.slice(0, 4)} on; ESPN's${K.boxes.typed?.length ? `, and ${K.boxes.typed.length} typed from ${esc(K.boxes.typedSource)}: ${K.boxes.typed.map(esc).join("; ")}` : ""}), ${K.boxes.highs} single-game highs, ${K.boxes.careers} career rows, ${K.boxes.tripleDoubles} triple-doubles and ${K.boxes.appearances} appearance counts were compared and none differ; nobody in those box scores stands above a list's last value without being on it.<br>` +
     `Slips in the guide itself (${J.errata.length}; the page shows the mended reading): ${J.errata.map((e) => `p. ${esc(String(e.page).replace(/^p/, ""))}: “${esc(e.printed)}” ${esc(e.why)}`).join("; ")}.<br>` +
     `Not known: ${J.gaps.filter((x) => !/score not checked/.test(x)).map(esc).join("; ")}.`;
   $("g7tsort").addEventListener("input", drawTeams); $("g7who").addEventListener("input", drawApp);

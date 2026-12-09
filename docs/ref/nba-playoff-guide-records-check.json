@@ -4,7 +4,7 @@
 "pages": "78-87",
 "records": 174,
 "entries": 776,
-"found": 716,
+"found": 718,
 "foundButMark": 9,
 "dated2026": [
 {
@@ -95,174 +95,260 @@
 ],
 "notFound": [
 {
+"page": 78,
 "title": "Most consecutive games, 40 or more points",
 "value": "3",
-"holder": "Jamal Murray, Denver, Aug. 23—Aug. 30, 2020"
+"holder": "Jamal Murray, Denver, Aug. 23—Aug. 30, 2020",
+"kind": "wording",
+"note": "printed \"Aug. 23-30, 2020\""
 },
 {
+"page": 78,
 "title": "Highest field goal percentage, game (minimum: 8 FGM)",
 "value": "1.000",
-"holder": "Hassan Whiteside, Miami vs. Charlotte, April 20, 2016 (8/8)"
+"holder": "Hassan Whiteside, Miami vs. Charlotte, April 20, 2016 (8/8)",
+"kind": "differs",
+"note": "the Playoff Guide prints \"Miami vs. Oklahoma City, April 20, 2016\"; the NBA Guide's \"vs. Charlotte\" is right (NBA.com's box score: Charlotte at Miami, Whiteside 8-for-8)"
 },
 {
+"page": 79,
 "title": "Most free throws made, none missed, game",
 "value": "19",
-"holder": "Kawhi Leonard, San Antonio vs. Memphis, April 17, 2017"
+"holder": "Kawhi Leonard, San Antonio vs. Memphis, April 17, 2017",
+"kind": "shorter",
+"note": "stops at 21"
 },
 {
-"title": "Most free throw attempts, one quarter",
-"value": "16",
-"holder": "Omer Asik, Houston at Oklahoma City, May 1, 2013 (4th)"
-},
-{
+"page": 80,
 "title": "Most offensive rebounds, game",
 "value": "13",
-"holder": "Moses Malone, Houston at Atlanta, April 13, 1979"
+"holder": "Moses Malone, Houston at Atlanta, April 13, 1979",
+"kind": "shorter",
+"note": "stops at 14"
 },
 {
+"page": 80,
 "title": "Most offensive rebounds, game",
 "value": "13",
-"holder": "Tyson Chandler, Dallas vs. Portland, April 25, 2011"
+"holder": "Tyson Chandler, Dallas vs. Portland, April 25, 2011",
+"kind": "shorter",
+"note": "stops at 14"
 },
 {
+"page": 80,
 "title": "Most offensive rebounds, game",
 "value": "13",
-"holder": "Jonas Valanciunas, New Orleans at Phoenix, April 17, 2022"
+"holder": "Jonas Valanciunas, New Orleans at Phoenix, April 17, 2022",
+"kind": "shorter",
+"note": "stops at 14"
 },
 {
+"page": 81,
 "title": "Fewest minutes played, disqualified player, game",
 "value": "7",
-"holder": "Scot Pollard, Sacramento vs. LA Lakers, April 30, 2000"
+"holder": "Scot Pollard, Sacramento vs. LA Lakers, April 30, 2000",
+"kind": "shorter",
+"note": "names two of the five at 7 minutes; ESPN's box scores have the other three (Pollard, Shaw, Aaron Williams) at 7 minutes and 6 fouls"
 },
 {
+"page": 81,
 "title": "Fewest minutes played, disqualified player, game",
 "value": "7",
-"holder": "Brian Shaw, LA Lakers vs. Portland, May 30, 2000"
+"holder": "Brian Shaw, LA Lakers vs. Portland, May 30, 2000",
+"kind": "shorter",
+"note": "names two of the five at 7 minutes; ESPN's box scores have the other three (Pollard, Shaw, Aaron Williams) at 7 minutes and 6 fouls"
 },
 {
+"page": 81,
 "title": "Fewest minutes played, disqualified player, game",
 "value": "7",
-"holder": "Aaron Williams, New Jersey vs. LA Lakers, June 9, 2002"
+"holder": "Aaron Williams, New Jersey vs. LA Lakers, June 9, 2002",
+"kind": "shorter",
+"note": "names two of the five at 7 minutes; ESPN's box scores have the other three (Pollard, Shaw, Aaron Williams) at 7 minutes and 6 fouls"
 },
 {
+"page": 82,
 "title": "Most wins at home, one year",
 "value": "11",
-"holder": "Miami, 2006"
+"holder": "Miami, 2006",
+"kind": "shorter",
+"note": "stops at 12"
 },
 {
-"title": "Fewest points, both teams, first quarter",
-"value": "26",
-"holder": "Detroit (10) vs. Boston (16), May 30, 1988"
-},
-{
+"page": 84,
 "title": "Most players, 40 or more points, both teams, game",
 "value": "2",
-"holder": "By many. Most recent: Philadelphia (1) at New York (1), April 30, 2024"
+"holder": "By many. Most recent: Philadelphia (1) at New York (1), April 30, 2024",
+"kind": "differs",
+"note": "the Playoff Guide's \"most recent\" is Phoenix at LA Clippers, April 20, 2023; the NBA Guide's Philadelphia at New York, April 30, 2024 is right (NBA.com's box score: Maxey 46, Brunson 40)"
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Phoenix vs. Kansas City, April 8, 1981"
+"holder": "Phoenix vs. Kansas City, April 8, 1981",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Utah at San Antonio, April 28, 1994"
+"holder": "Utah at San Antonio, April 28, 1994",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Utah at San Antonio, May 9, 1998"
+"holder": "Utah at San Antonio, May 9, 1998",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Detroit at Atlanta, May 8, 1999"
+"holder": "Detroit at Atlanta, May 8, 1999",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Sacramento at LA Lakers, May 5, 2000"
+"holder": "Sacramento at LA Lakers, May 5, 2000",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Orlando at Detroit, April 23, 2003"
+"holder": "Orlando at Detroit, April 23, 2003",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "New Orleans at Miami, April 21, 2004"
+"holder": "New Orleans at Miami, April 21, 2004",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Detroit at New Jersey, May 11, 2004"
+"holder": "Detroit at New Jersey, May 11, 2004",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Memphis at Oklahoma City, May 11, 2011"
+"holder": "Memphis at Oklahoma City, May 11, 2011",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "New York at Indiana, May 11, 2013"
+"holder": "New York at Indiana, May 11, 2013",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 84,
 "title": "Fewest players, 10 or more points, game",
 "value": "1",
-"holder": "Dallas at Oklahoma City, April 16, 2016"
+"holder": "Dallas at Oklahoma City, April 16, 2016",
+"kind": "shorter",
+"note": "\"1—By many\""
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Detroit at Boston, May 9, 1991"
+"holder": "Detroit at Boston, May 9, 1991",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Detroit at San Antonio, June 16, 2005"
+"holder": "Detroit at San Antonio, June 16, 2005",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Chicago at Cleveland, April 19, 2010"
+"holder": "Chicago at Cleveland, April 19, 2010",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Oklahoma City vs. LA Lakers, May 14, 2012"
+"holder": "Oklahoma City vs. LA Lakers, May 14, 2012",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "San Antonio at Miami, June 6, 2013"
+"holder": "San Antonio at Miami, June 6, 2013",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Milwaukee at Chicago, April 20, 2015"
+"holder": "Milwaukee at Chicago, April 20, 2015",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Charlotte vs. Miami, April 23, 2016"
+"holder": "Charlotte vs. Miami, April 23, 2016",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Golden State vs. Cleveland, June 1, 2017"
+"holder": "Golden State vs. Cleveland, June 1, 2017",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Phoenix vs. LA Lakers, June 1, 2021"
+"holder": "Phoenix vs. LA Lakers, June 1, 2021",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 },
 {
+"page": 87,
 "title": "Fewest turnovers, one team, game",
 "value": "4",
-"holder": "Atlanta vs. Philadelphia, June 14, 2021"
+"holder": "Atlanta vs. Philadelphia, June 14, 2021",
+"kind": "shorter",
+"note": "\"4—By many. Most recent: Miami vs. Denver, June 7, 2023\", the NBA Guide's last entry too"
 }
 ],
 "titlesNotOnPages": [
@@ -296,8 +382,8 @@
 "pages": "98-105",
 "records": 165,
 "entries": 537,
-"found": 504,
-"foundButMark": 13,
+"found": 510,
+"foundButMark": 9,
 "dated2026": [
 {
 "title": "Most consecutive games won on road, one championship series",
@@ -352,54 +438,68 @@
 ],
 "notFound": [
 {
+"page": 98,
 "title": "Most three-point field goal attempts, one half",
 "value": "10",
-"holder": "J.R. Smith, Cleveland at Golden State, June 14, 2015 (1st)"
+"holder": "J.R. Smith, Cleveland at Golden State, June 14, 2015 (1st)",
+"kind": "differs",
+"note": "the Playoff Guide prints \"Cleveland vs. Golden State, June 14, 2015\"; the NBA Guide's \"at Golden State\" is right (NBA.com's box score: Cleveland at Golden State, Smith 10 threes tried in the first half)"
 },
 {
-"title": "Most free throw attempts, one quarter",
-"value": "16",
-"holder": "Shaquille O’Neal, LA Lakers vs. New Jersey, June 5, 2002 (4th)"
-},
-{
+"page": 98,
 "title": "Most consecutive games, 30 or more rebounds",
 "value": "3",
-"holder": "Bill Russell, Boston, April 5, 1959—April 9, 1959"
+"holder": "Bill Russell, Boston, April 5, 1959—April 9, 1959",
+"kind": "wording",
+"note": "printed \"April 5-9, 1959\", \"April 14-16, 1967\", \"April 29—May 1, 1969\""
 },
 {
+"page": 98,
 "title": "Most consecutive games, 30 or more rebounds",
 "value": "2",
-"holder": "Wilt Chamberlain, Philadelphia, April 14, 1967—April 16, 1967"
+"holder": "Wilt Chamberlain, Philadelphia, April 14, 1967—April 16, 1967",
+"kind": "wording",
+"note": "printed \"April 5-9, 1959\", \"April 14-16, 1967\", \"April 29—May 1, 1969\""
 },
 {
+"page": 98,
 "title": "Most consecutive games, 30 or more rebounds",
 "value": "2",
-"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969"
+"holder": "Wilt Chamberlain, LA Lakers, April 29, 1969—May 1, 1969",
+"kind": "wording",
+"note": "printed \"April 5-9, 1959\", \"April 14-16, 1967\", \"April 29—May 1, 1969\""
 },
 {
+"page": 100,
 "title": "Most consecutive games lost, all championship series",
 "value": "9",
-"holder": "Baltimore/Washington, 1971, 1975, 1978"
+"holder": "Baltimore/Washington, 1971, 1975, 1978",
+"kind": "wording",
+"note": "printed \"1971-78\""
 },
 {
+"page": 100,
 "title": "Most consecutive games lost at home, all championship series",
 "value": "4",
-"holder": "Baltimore/Washington, 1971, 1975"
+"holder": "Baltimore/Washington, 1971, 1975",
+"kind": "wording",
+"note": "printed \"1971-75\""
 },
 {
+"page": 101,
 "title": "Largest lead at end of first quarter",
 "value": "20",
-"holder": "Cleveland vs. Golden State, June 16, 2016 (led 31-11; won 115-101)"
+"holder": "Cleveland vs. Golden State, June 16, 2016 (led 31-11; won 115-101)",
+"kind": "differs",
+"note": "the Playoff Guide prints June 15, 2016; the NBA Guide's June 16, 2016 is right (NBA.com's box score: Cleveland led 31-11 after one on June 16)"
 },
 {
-"title": "Most players, 40 or more points, both teams, game",
-"value": "2",
-"holder": "Phoenix (1) at Milwaukee (1), July 17, 2021"
-},
-{
+"page": 102,
 "title": "Most players, 10 or more points, one team, game",
 "value": "7",
-"holder": "Accomplished 20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025"
+"holder": "Accomplished 20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025",
+"kind": "wording",
+"note": "printed \"7—20 times. Most recent: Indiana vs. Oklahoma City, June 8, 2025\""
 }
 ],
 "titlesNotOnPages": [
