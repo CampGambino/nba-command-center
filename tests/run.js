@@ -10137,6 +10137,59 @@ await bridgeChecks(ok, root);
       "Records page: a Play-In tab reads ref/nba-playin.json (summary tables: 37 results, the counted lists, the checks; no box scores); the build copies it, and the published copy is the source file");
   }
 }
+// ---------------------------------------------------------------- 0.302.0: the Finals Guide's facts and figures (pp. 51-72), checked and brought through 2026
+{
+  // The user, 12/9: "you can start on Finals guide pdf"; 12/8: "try to capture as many things correctly and be thorough as to not
+  // misread or misapply data. it's very dense." The ESPN pulls the build reads stay off the repo; these tests recount what can be
+  // recounted from the files that are here.
+  const FN = await import("../src/records/finals.js");
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const P = rd("nba-finals-facts-guide-2026.json"), F = rd("nba-finals-facts.json"), J = rd("nba-finals.json"), CS = rd("nba-coach-seasons-2026-27.json").coaches;
+  const T = P.tables, B = F.tables, R = [...J.results].sort((a, b) => a.year - b.year), season = (y) => `${y - 1}-${String(y).slice(2)}`;
+  const sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
+  // 1. as printed: 52 tables, pp. 51-72; the seed counts are 42 years (1984-2025); every scenario percentage is its own record
+  ok(Object.keys(T).length === 52 && Object.values(T).every((t) => t.page >= 51 && t.page <= 72 && t.rows.length) && T.championsNext.rows.length === 79 && T.since1984.rows.length === 43
+    && sum(T.cfSeeds.rows, "n") === 168 && sum(T.cfMatchups.rows, "n") === 84 && sum(T.finalsSeeds.rows, "n") === 84 && sum(T.finalsSeeds.rows, "champions") === 42 && sum(T.finalsMatchups.rows, "n") === 42
+    && T.scenarios.through === 2025 && T.scenarios.rows.every((r) => Math.abs(r.pct - Math.round((1000 * r.w) / (r.w + r.l)) / 10) < 1e-9) && T.since1984.rows[0].finals.tbd
+    && JSON.stringify(P.leadMinimums.games) === "4" && P.leadMinimums.fgm === 20 && P.leadMinimums.fg3m === 4 && P.leadMinimums.ftm === 10 && T.coachWait.rows.length === 38 && T.mvpInFinals.rows.length === 33,
+    "Finals facts as printed (parse-finals-facts.py): 52 tables of pp. 51-72; 79 champions; the seed tables count 42 years of conference finals and Finals; every scenario percentage is its won-lost record; the 2026 Finals are \"TBD\" on p. 56; the single-Finals minimums are read from p. 67");
+  // 2. the guide against its own results: titles and Finals by franchise, recounted here
+  const cnt = (rs) => { const o = {}; for (const r of rs) for (const [f, won] of [[r.winnerFranchise, 1], [r.loserFranchise, 0]]) { const t = (o[f] ||= { t: 0, f: 0 }); t.f++; t.t += won; } return o; };
+  const c25 = cnt(R.filter((r) => r.year <= 2025)), c26 = cnt(R);
+  const offT = T.titles.rows.filter((r) => c25[r.team]?.t !== r.titles).map((r) => r.team), offF = T.finals.rows.filter((r) => c26[r.team]?.f !== r.finals).map((r) => r.team);
+  const ny = B.titles.rows.find((r) => r.team === "New York Knicks");
+  ok(!offT.length && !offF.length && Object.values(c25).filter((x) => x.t).length === T.titles.rows.length && ny.titles === 3 && ny.last === "2025-26" && ny.coach === "Mike Brown" && ny.was.titles === 2
+    && B.finals.rows.find((r) => r.team === "Portland Trail Blazers").coach === "Rick Adelman" && R.find((r) => r.year === 1992).loser.coach === "Rick Adelman",
+    `Finals facts: the titles (through 2025) and Finals (through 2026, printed with the finalists known) of every franchise are the year-by-year results counted; the Knicks now have 3; p. 52's "Jack Ramsay" for Portland's 1992 coach is read as Rick Adelman${offT.length + offF.length ? "; off: " + [...offT, ...offF].join(", ") : ""}`);
+  // 3. seeds: the four count tables of the built file are the 43 rows of p. 56 counted (2026 filled in from the results)
+  const rows84 = B.since1984.rows, f26 = rows84.find((r) => r.year === 2026).finals, cf = {}, fs8 = {};
+  for (const r of rows84) { for (const c of [r.east, r.west]) for (const s of [c.ws, c.ls]) cf[s] = (cf[s] || 0) + 1; for (const s of [r.finals.ws, r.finals.ls]) fs8[s] = (fs8[s] || 0) + 1; }
+  const offS = B.cfSeeds.rows.filter((r) => (cf[r.seed] || 0) !== r.n).concat(B.finalsSeeds.rows.filter((r) => (fs8[r.seed] || 0) !== r.n));
+  const finalsOk = rows84.every((r) => { const g = R.find((x) => x.year === r.year); return g && r.finals.w === g.winner.team && r.finals.l === g.loser.team; });
+  ok(!offS.length && finalsOk && f26.w === "New York" && f26.ws === 3 && f26.l === "San Antonio" && f26.ls === 2 && B.finalsSeeds.rows[2].champions === 7 && B.finalsMatchups.rows.find((r) => r.m === "2 vs. 3").n === 6
+    && B.lowSeeds.rows.some((r) => r.new && r.team === "Cleveland Cavaliers" && r.seed === 4 && r.season === "2025-26"),
+    "Finals facts: since 1984 (p. 56) every Finals is the results' and 2026 is New York (3) def. San Antonio (2); the seed tables (p. 57) are those 43 years counted; Cleveland, the East's No. 4, joins the lowest seeds (p. 55 stops at 2024-25)", JSON.stringify(offS));
+  // 4. 2026 added: scenarios, comebacks, leaders, lists that lose a player, Mike Brown's seasons from the NBA Guide's team pages
+  const sc = Object.fromEntries(B.scenarios.rows.map((r) => [r.what.replace(/^Teams that /, ""), `${r.w}-${r.l}`]));
+  const brown = new Set(CS["Mike Brown"].map((x) => x[0])).size, waitOff = T.coachWait.rows.filter((r) => new Set((CS[r.coach] || []).filter((x) => x[0] <= season(r.first)).map((x) => x[0])).size !== r.seasons).map((r) => r.coach);
+  const t40 = {}; for (const r of J.singleGame.all.pts.rows) if (r.pts >= 40) t40[FN.norm(r.name)] = (t40[FN.norm(r.name)] || 0) + 1;
+  const off40 = B.pts40.rows.filter((r) => t40[FN.norm(r.player)] !== r.n).map((r) => r.player), miss40 = Object.entries(t40).filter(([k, n]) => n >= 2 && !B.pts40.rows.some((r) => FN.norm(r.player) === k));
+  ok(sc["win Game 1 of the NBA Finals"] === "56-24" && sc["win Game 1 of the NBA Finals on the road"] === "9-11" && sc["lead the NBA Finals 3-1"] === "38-1" && sc["win Game 5 of a 2-2 NBA Finals"] === "24-8" && B.scenarios.through === 2026
+    && B.comebacks.rows[0].deficit === 29 && B.comebacks.rows[0].team === "Knicks" && B.comebacks.rows.filter((r) => r.new).length === 3 && B.comebacks.rows.length === 13
+    && B.lead_bpg.rows.find((r) => r.player === "Victor Wembanyama")?.bpg === "3.60" && B.lead_ftPct.rows.find((r) => r.player === "Karl-Anthony Towns")?.ftm === 13
+    && B.noFinalsActive.rows.length === 8 && B.noFinalsActive.gone.map((r) => r.player).join() === "Jalen Brunson,Landry Shamet"
+    && brown === 12 && !waitOff.length && B.coachWait.rows[1].coach === "Mike Brown" && B.coachWait.rows[1].seasons === 12
+    && !off40.length && !miss40.length && B.pts40.rows.filter((r) => r.added).length === 5 && B.playerFinalsStreak.rows.filter((r) => r.added).map((r) => r.player).sort().join() === "Andre Iguodala,James Jones",
+    `Finals facts through 2026: New York won Games 1 and 2 at San Antonio (scenarios 56-24, road 9-11, 3-1 leads 38-1); the Knicks' 29-point comeback in Game 4 tops p. 59; Wembanyama (3.60 blocks) and Towns (13 of 13) join single-Finals lists; Brunson and Shamet come off "no Finals games (active)"; Mike Brown's 12 seasons, and all 38 printed counts, are the NBA Guide's team pages counted; the 40-point list is the guide's own 40-point games counted (five players with two that p. 68 leaves out are added)${waitOff.length ? "; off: " + waitOff : ""}`,
+    JSON.stringify({ sc, brown, off40, miss40: miss40.map((x) => x[0]) }));
+  // 5. the page, the coverage list and SEASON.md
+  const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
+  ok(/fetch\("ref\/nba-finals-facts\.json"\)/.test(rh) && rh.includes('<table id="fnftab">') && rh.includes('<table id="fnfchg">') && cov.includes('id: "fnftab"') && cov.includes('id: "fnfchg"')
+    && JSON.stringify(F) + "\n" === fs.readFileSync(path.join(root, "docs", "ref", "nba-finals-facts.json"), "utf8") && F.errata.length === 5 && F.groups.flatMap((g) => g[1]).length === 52
+    && Object.values(B).every((t) => t.cols && (t.check.length || ["Brothers to win an NBA championship as players", "Fathers and sons to win an NBA championship as players", "NBA champions as both player and head coach"].includes(t.title)))
+    && sm.includes("tools/postseason/build-finals-facts.mjs") && sm.includes("tools/postseason/parse-finals-facts.py") && sm.includes("tools/postseason/coach-seasons.py") && !/Not on this tab yet/.test(rh),
+    "Records page (0.302.0): the Finals tab's Facts and figures reads ref/nba-finals-facts.json (the source file, copied); every table carries its columns and its checks (three lists have no second printing and say so); the five slips are at the foot; both tables are on the coverage list; SEASON.md says how the files are made");
+}
 // ---------------------------------------------------------------- 0.284.0: the NBA Finals (the 2026 Finals Guide's "Finals history", plus 2026)
 {
   // The user, 12/7: "We are looking for baseline of playin playoff game 7 and finals stats prior to last season. Then we need to

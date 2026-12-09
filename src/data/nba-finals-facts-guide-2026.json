@@ -1,0 +1,5917 @@
+{
+ "source": "NBA 2026 Finals Guide (dated 6/2/26), pp. 51-72, as printed",
+ "pages": [
+  51,
+  72
+ ],
+ "leadMinimums": {
+  "games": 4,
+  "fgm": 20,
+  "fg3m": 4,
+  "ftm": 10,
+  "printed": "Minimums for PPG, RPG, APG, SPG and BPG Minimums for FG%, 3P% and FT% 4 games played FG% : 20 FGM | 3P% : 4 3PM | FT% : 10 FTM"
+ },
+ "tables": {
+  "titles": {
+   "page": 51,
+   "title": "NBA championships by franchise",
+   "rows": [
+    {
+     "team": "Boston Celtics",
+     "titles": 18,
+     "last": "2023-24",
+     "coach": "Joe Mazzulla",
+     "active": true
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "titles": 17,
+     "last": "2019-20",
+     "coach": "Frank Vogel",
+     "active": true
+    },
+    {
+     "team": "Golden State Warriors",
+     "titles": 7,
+     "last": "2021-22",
+     "coach": "Steve Kerr",
+     "active": true
+    },
+    {
+     "team": "Chicago Bulls",
+     "titles": 6,
+     "last": "1997-98",
+     "coach": "Phil Jackson",
+     "active": true
+    },
+    {
+     "team": "San Antonio Spurs",
+     "titles": 5,
+     "last": "2013-14",
+     "coach": "Gregg Popovich",
+     "active": true
+    },
+    {
+     "team": "Detroit Pistons",
+     "titles": 3,
+     "last": "2003-04",
+     "coach": "Larry Brown",
+     "active": true
+    },
+    {
+     "team": "Miami Heat",
+     "titles": 3,
+     "last": "2012-13",
+     "coach": "Erik Spoelstra",
+     "active": true
+    },
+    {
+     "team": "Philadelphia 76ers",
+     "titles": 3,
+     "last": "1982-83",
+     "coach": "Billy Cunningham",
+     "active": true
+    },
+    {
+     "team": "Houston Rockets",
+     "titles": 2,
+     "last": "1994-95",
+     "coach": "Rudy Tomjanovich",
+     "active": true
+    },
+    {
+     "team": "Milwaukee Bucks",
+     "titles": 2,
+     "last": "2020-21",
+     "coach": "Mike Budenholzer",
+     "active": true
+    },
+    {
+     "team": "New York Knicks",
+     "titles": 2,
+     "last": "1972-73",
+     "coach": "Red Holzman",
+     "active": true
+    },
+    {
+     "team": "Oklahoma City Thunder",
+     "titles": 2,
+     "last": "2024-25",
+     "coach": "Mark Daigneault",
+     "active": true
+    },
+    {
+     "team": "Atlanta Hawks",
+     "titles": 1,
+     "last": "1957-58",
+     "coach": "Alex Hannum",
+     "active": true
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "titles": 1,
+     "last": "2015-16",
+     "coach": "Tyronn Lue",
+     "active": true
+    },
+    {
+     "team": "Dallas Mavericks",
+     "titles": 1,
+     "last": "2010-11",
+     "coach": "Rick Carlisle",
+     "active": true
+    },
+    {
+     "team": "Denver Nuggets",
+     "titles": 1,
+     "last": "2022-23",
+     "coach": "Michael Malone",
+     "active": true
+    },
+    {
+     "team": "Portland Trail Blazers",
+     "titles": 1,
+     "last": "1976-77",
+     "coach": "Jack Ramsay",
+     "active": true
+    },
+    {
+     "team": "Sacramento Kings",
+     "titles": 1,
+     "last": "1950-51",
+     "coach": "Lester Harrison",
+     "active": true
+    },
+    {
+     "team": "Toronto Raptors",
+     "titles": 1,
+     "last": "2018-19",
+     "coach": "Nick Nurse",
+     "active": true
+    },
+    {
+     "team": "Washington Wizards",
+     "titles": 1,
+     "last": "1977-78",
+     "coach": "Dick Motta",
+     "active": true
+    },
+    {
+     "team": "Baltimore Bullets",
+     "titles": 1,
+     "last": "1947-48",
+     "coach": "Buddy Jeannette",
+     "active": false
+    }
+   ],
+   "note": "Teams listed may have played in different cities or had different names when they won championships."
+  },
+  "titleStreaks": {
+   "page": 51,
+   "title": "Most consecutive NBA championships",
+   "rows": [
+    {
+     "team": "Boston Celtics",
+     "n": 8,
+     "seasons": [
+      "1958-59",
+      "1965-66"
+     ]
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "n": 3,
+     "seasons": [
+      "1999-00",
+      "2001-02"
+     ]
+    },
+    {
+     "team": "Chicago Bulls",
+     "n": 3,
+     "seasons": [
+      "1995-96",
+      "1997-98"
+     ]
+    },
+    {
+     "team": "Chicago Bulls",
+     "n": 3,
+     "seasons": [
+      "1990-91",
+      "1992-93"
+     ]
+    },
+    {
+     "team": "Minneapolis Lakers",
+     "n": 3,
+     "seasons": [
+      "1951-52",
+      "1953-54"
+     ]
+    },
+    {
+     "team": "Golden State Warriors",
+     "n": 2,
+     "seasons": [
+      "2016-17",
+      "2017-18"
+     ]
+    },
+    {
+     "team": "Miami Heat",
+     "n": 2,
+     "seasons": [
+      "2011-12",
+      "2012-13"
+     ]
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "n": 2,
+     "seasons": [
+      "2008-09",
+      "2009-10"
+     ]
+    },
+    {
+     "team": "Houston Rockets",
+     "n": 2,
+     "seasons": [
+      "1993-94",
+      "1994-95"
+     ]
+    },
+    {
+     "team": "Detroit Pistons",
+     "n": 2,
+     "seasons": [
+      "1988-89",
+      "1989-90"
+     ]
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "n": 2,
+     "seasons": [
+      "1986-87",
+      "1987-88"
+     ]
+    },
+    {
+     "team": "Boston Celtics",
+     "n": 2,
+     "seasons": [
+      "1967-68",
+      "1968-69"
+     ]
+    },
+    {
+     "team": "Minneapolis Lakers",
+     "n": 2,
+     "seasons": [
+      "1948-49",
+      "1949-50"
+     ]
+    }
+   ]
+  },
+  "finals": {
+   "page": 52,
+   "title": "NBA Finals appearances by franchise",
+   "rows": [
+    {
+     "team": "Los Angeles Lakers",
+     "finals": 32,
+     "last": "2019-20",
+     "coach": "Frank Vogel",
+     "active": true
+    },
+    {
+     "team": "Boston Celtics",
+     "finals": 23,
+     "last": "2023-24",
+     "coach": "Joe Mazzulla",
+     "active": true
+    },
+    {
+     "team": "Golden State Warriors",
+     "finals": 12,
+     "last": "2021-22",
+     "coach": "Steve Kerr",
+     "active": true
+    },
+    {
+     "team": "New York Knicks",
+     "finals": 9,
+     "last": "2025-26",
+     "coach": "Mike Brown",
+     "active": true
+    },
+    {
+     "team": "Philadelphia 76ers",
+     "finals": 9,
+     "last": "2000-01",
+     "coach": "Larry Brown",
+     "active": true
+    },
+    {
+     "team": "Detroit Pistons",
+     "finals": 7,
+     "last": "2004-05",
+     "coach": "Larry Brown",
+     "active": true
+    },
+    {
+     "team": "Miami Heat",
+     "finals": 7,
+     "last": "2022-23",
+     "coach": "Erik Spoelstra",
+     "active": true
+    },
+    {
+     "team": "San Antonio Spurs",
+     "finals": 7,
+     "last": "2025-26",
+     "coach": "Mitch Johnson",
+     "active": true
+    },
+    {
+     "team": "Chicago Bulls",
+     "finals": 6,
+     "last": "1997-98",
+     "coach": "Phil Jackson",
+     "active": true
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "finals": 5,
+     "last": "2017-18",
+     "coach": "Tyronn Lue",
+     "active": true
+    },
+    {
+     "team": "Oklahoma City Thunder",
+     "finals": 5,
+     "last": "2024-25",
+     "coach": "Mark Daigneault",
+     "active": true
+    },
+    {
+     "team": "Atlanta Hawks",
+     "finals": 4,
+     "last": "1960-61",
+     "coach": "Paul Seymour",
+     "active": true
+    },
+    {
+     "team": "Houston Rockets",
+     "finals": 4,
+     "last": "1994-95",
+     "coach": "Rudy Tomjanovich",
+     "active": true
+    },
+    {
+     "team": "Washington Wizards",
+     "finals": 4,
+     "last": "1978-79",
+     "coach": "Dick Motta",
+     "active": true
+    },
+    {
+     "team": "Dallas Mavericks",
+     "finals": 3,
+     "last": "2023-24",
+     "coach": "Jason Kidd",
+     "active": true
+    },
+    {
+     "team": "Milwaukee Bucks",
+     "finals": 3,
+     "last": "2020-21",
+     "coach": "Mike Budenholzer",
+     "active": true
+    },
+    {
+     "team": "Phoenix Suns",
+     "finals": 3,
+     "last": "2020-21",
+     "coach": "Monty Williams",
+     "active": true
+    },
+    {
+     "team": "Portland Trail Blazers",
+     "finals": 3,
+     "last": "1991-92",
+     "coach": "Jack Ramsay",
+     "active": true
+    },
+    {
+     "team": "Brooklyn Nets",
+     "finals": 2,
+     "last": "2002-03",
+     "coach": "Byron Scott",
+     "active": true
+    },
+    {
+     "team": "Indiana Pacers",
+     "finals": 2,
+     "last": "2024-25",
+     "coach": "Rick Carlisle",
+     "active": true
+    },
+    {
+     "team": "Orlando Magic",
+     "finals": 2,
+     "last": "2008-09",
+     "coach": "Stan Van Gundy",
+     "active": true
+    },
+    {
+     "team": "Utah Jazz",
+     "finals": 2,
+     "last": "1997-98",
+     "coach": "Jerry Sloan",
+     "active": true
+    },
+    {
+     "team": "Denver Nuggets",
+     "finals": 1,
+     "last": "2022-23",
+     "coach": "Michael Malone",
+     "active": true
+    },
+    {
+     "team": "Sacramento Kings",
+     "finals": 1,
+     "last": "1950-51",
+     "coach": "Lester Harrison",
+     "active": true
+    },
+    {
+     "team": "Toronto Raptors",
+     "finals": 1,
+     "last": "2018-19",
+     "coach": "Nick Nurse",
+     "active": true
+    },
+    {
+     "team": "Baltimore Bullets",
+     "finals": 1,
+     "last": "1947-48",
+     "coach": "Buddy Jeannette",
+     "active": false
+    },
+    {
+     "team": "Chicago Stags",
+     "finals": 1,
+     "last": "1946-47",
+     "coach": "Harold Olsen",
+     "active": false
+    },
+    {
+     "team": "Washington Capitols",
+     "finals": 1,
+     "last": "1948-49",
+     "coach": "Red Auerbach",
+     "active": false
+    }
+   ],
+   "note": "Teams listed may have played in different cities or had different names when they reached the NBA Finals."
+  },
+  "finalsStreaks": {
+   "page": 52,
+   "title": "Most consecutive NBA Finals appearances",
+   "rows": [
+    {
+     "team": "Boston Celtics",
+     "n": 10,
+     "seasons": [
+      "1956-57",
+      "1965-66"
+     ]
+    },
+    {
+     "team": "Golden State Warriors",
+     "n": 5,
+     "seasons": [
+      "2014-15",
+      "2018-19"
+     ]
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "n": 4,
+     "seasons": [
+      "2014-15",
+      "2017-18"
+     ]
+    },
+    {
+     "team": "Miami Heat",
+     "n": 4,
+     "seasons": [
+      "2010-11",
+      "2013-14"
+     ]
+    },
+    {
+     "team": "Boston Celtics",
+     "n": 4,
+     "seasons": [
+      "1983-84",
+      "1986-87"
+     ]
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "n": 4,
+     "seasons": [
+      "1981-82",
+      "1984-85"
+     ]
+    }
+   ]
+  },
+  "championsNext": {
+   "page": 53,
+   "title": "How NBA champions have fared the following season",
+   "rows": [
+    {
+     "season": "2024-25",
+     "champion": "Oklahoma City",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "2023-24",
+     "champion": "Boston",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2022-23",
+     "champion": "Denver",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2021-22",
+     "champion": "Golden State",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2020-21",
+     "champion": "Milwaukee",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2019-20",
+     "champion": "L.A. Lakers",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "2018-19",
+     "champion": "Toronto",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2017-18",
+     "champion": "Golden State",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2016-17",
+     "champion": "Golden State",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2015-16",
+     "champion": "Cleveland",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2014-15",
+     "champion": "Golden State",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2013-14",
+     "champion": "San Antonio",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "2012-13",
+     "champion": "Miami",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2011-12",
+     "champion": "Miami",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2010-11",
+     "champion": "Dallas",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "2009-10",
+     "champion": "L.A. Lakers",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2008-09",
+     "champion": "L.A. Lakers",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2007-08",
+     "champion": "Boston",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2006-07",
+     "champion": "San Antonio",
+     "next": "Lost in Western Finals"
+    },
+    {
+     "season": "2005-06",
+     "champion": "Miami",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "2004-05",
+     "champion": "San Antonio",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2003-04",
+     "champion": "Detroit",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2002-03",
+     "champion": "San Antonio",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2001-02",
+     "champion": "L.A. Lakers",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2000-01",
+     "champion": "L.A. Lakers",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1999-00",
+     "champion": "L.A. Lakers",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1998-99",
+     "champion": "San Antonio",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "1997-98",
+     "champion": "Chicago",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "1996-97",
+     "champion": "Chicago",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1995-96",
+     "champion": "Chicago",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1994-95",
+     "champion": "Houston",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1993-94",
+     "champion": "Houston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1992-93",
+     "champion": "Chicago",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1991-92",
+     "champion": "Chicago",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1990-91",
+     "champion": "Chicago",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1989-90",
+     "champion": "Detroit",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1988-89",
+     "champion": "Detroit",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1987-88",
+     "champion": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1986-87",
+     "champion": "L.A. Lakers",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1985-86",
+     "champion": "Boston",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1984-85",
+     "champion": "L.A. Lakers",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1983-84",
+     "champion": "Boston",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1982-83",
+     "champion": "Philadelphia",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "1981-82",
+     "champion": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1980-81",
+     "champion": "Boston",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1979-80",
+     "champion": "L.A. Lakers",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "1978-79",
+     "champion": "Seattle",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1977-78",
+     "champion": "Washington",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1976-77",
+     "champion": "Portland",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1975-76",
+     "champion": "Boston",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1974-75",
+     "champion": "Golden State",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1973-74",
+     "champion": "Boston",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1972-73",
+     "champion": "New York",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1971-72",
+     "champion": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1970-71",
+     "champion": "Milwaukee",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1969-70",
+     "champion": "New York",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1968-69",
+     "champion": "Boston",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "1967-68",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1966-67",
+     "champion": "Philadelphia",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1965-66",
+     "champion": "Boston",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1964-65",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1963-64",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1962-63",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1961-62",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1960-61",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1959-60",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1958-59",
+     "champion": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1957-58",
+     "champion": "St. Louis",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1956-57",
+     "champion": "Boston",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1955-56",
+     "champion": "Philadelphia",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1954-55",
+     "champion": "Syracuse",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1953-54",
+     "champion": "Minneapolis",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1952-53",
+     "champion": "Minneapolis",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1951-52",
+     "champion": "Minneapolis",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1950-51",
+     "champion": "Rochester",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1949-50",
+     "champion": "Minneapolis",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1948-49",
+     "champion": "Minneapolis",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1947-48",
+     "champion": "Baltimore",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1946-47",
+     "champion": "Philadelphia",
+     "next": "Lost NBA Finals"
+    }
+   ],
+   "intro": "Seven franchises have won NBA championships in consecutive seasons: Golden State Warriors, Miami Heat, Los Angeles/ Minneapolis Lakers, Chicago Bulls, Houston Rockets, Detroit Pistons and Boston Celtics."
+  },
+  "runnersUpNext": {
+   "page": 54,
+   "title": "How the losing team in the NBA Finals has fared the following season",
+   "rows": [
+    {
+     "season": "2024-25",
+     "runnerUp": "Indiana",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "2023-24",
+     "runnerUp": "Dallas",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "2022-23",
+     "runnerUp": "Miami",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "2021-22",
+     "runnerUp": "Boston",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "2020-21",
+     "runnerUp": "Phoenix",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2019-20",
+     "runnerUp": "Miami",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "2018-19",
+     "runnerUp": "Golden State",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "2017-18",
+     "runnerUp": "Cleveland",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "2016-17",
+     "runnerUp": "Cleveland",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2015-16",
+     "runnerUp": "Golden State",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2014-15",
+     "runnerUp": "Cleveland",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2013-14",
+     "runnerUp": "Miami",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "2012-13",
+     "runnerUp": "San Antonio",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2011-12",
+     "runnerUp": "Oklahoma City",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "2010-11",
+     "runnerUp": "Miami",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2009-10",
+     "runnerUp": "Boston",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2008-09",
+     "runnerUp": "Orlando",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "2007-08",
+     "runnerUp": "L.A. Lakers",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "2006-07",
+     "runnerUp": "Cleveland",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2005-06",
+     "runnerUp": "Dallas",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "2004-05",
+     "runnerUp": "Detroit",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "2003-04",
+     "runnerUp": "L.A. Lakers",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "2002-03",
+     "runnerUp": "New Jersey",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "2001-02",
+     "runnerUp": "New Jersey",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "2000-01",
+     "runnerUp": "Philadelphia",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "1999-00",
+     "runnerUp": "Indiana",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "1998-99",
+     "runnerUp": "New York",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1997-98",
+     "runnerUp": "Utah",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1996-97",
+     "runnerUp": "Utah",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1995-96",
+     "runnerUp": "Seattle",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1994-95",
+     "runnerUp": "Orlando",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1993-94",
+     "runnerUp": "New York",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1992-93",
+     "runnerUp": "Phoenix",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1991-92",
+     "runnerUp": "Portland",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "1990-91",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "1989-90",
+     "runnerUp": "Portland",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1988-89",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1987-88",
+     "runnerUp": "Detroit",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1986-87",
+     "runnerUp": "Boston",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1985-86",
+     "runnerUp": "Houston",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1984-85",
+     "runnerUp": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1983-84",
+     "runnerUp": "L.A. Lakers",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1982-83",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1981-82",
+     "runnerUp": "Philadelphia",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1980-81",
+     "runnerUp": "Houston",
+     "next": "Lost Western First Round"
+    },
+    {
+     "season": "1979-80",
+     "runnerUp": "Philadelphia",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1978-79",
+     "runnerUp": "Washington",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "1977-78",
+     "runnerUp": "Seattle",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1976-77",
+     "runnerUp": "Philadelphia",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1975-76",
+     "runnerUp": "Phoenix",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "1974-75",
+     "runnerUp": "Washington",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1973-74",
+     "runnerUp": "Milwaukee",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "1972-73",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1971-72",
+     "runnerUp": "New York",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1970-71",
+     "runnerUp": "Baltimore",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1969-70",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1968-69",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1967-68",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1966-67",
+     "runnerUp": "San Francisco",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1965-66",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1964-65",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1963-64",
+     "runnerUp": "San Francisco",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "1962-63",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1961-62",
+     "runnerUp": "L.A. Lakers",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1960-61",
+     "runnerUp": "St. Louis",
+     "next": "Missed Playoffs"
+    },
+    {
+     "season": "1959-60",
+     "runnerUp": "St. Louis",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1958-59",
+     "runnerUp": "Minneapolis",
+     "next": "Lost Western Finals"
+    },
+    {
+     "season": "1957-58",
+     "runnerUp": "Boston",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1956-57",
+     "runnerUp": "St. Louis",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1955-56",
+     "runnerUp": "Fort Wayne",
+     "next": "Lost Western Semifinals"
+    },
+    {
+     "season": "1954-55",
+     "runnerUp": "Fort Wayne",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1953-54",
+     "runnerUp": "Syracuse",
+     "next": "Won NBA Finals"
+    },
+    {
+     "season": "1952-53",
+     "runnerUp": "New York",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1951-52",
+     "runnerUp": "New York",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1950-51",
+     "runnerUp": "New York",
+     "next": "Lost NBA Finals"
+    },
+    {
+     "season": "1949-50",
+     "runnerUp": "Syracuse",
+     "next": "Lost Eastern Finals"
+    },
+    {
+     "season": "1948-49",
+     "runnerUp": "Washington",
+     "next": "Lost Eastern First Round"
+    },
+    {
+     "season": "1947-48",
+     "runnerUp": "Philadelphia",
+     "next": "Lost Eastern Semifinals"
+    },
+    {
+     "season": "1946-47",
+     "runnerUp": "Chicago",
+     "next": "Lost Western Finals"
+    }
+   ],
+   "intro": "The losing team in the NBA Finals has won the championship the following season 14 times."
+  },
+  "lowSeeds": {
+   "page": 55,
+   "title": "Lowest playoff seeds in the NBA and conference finals since 1984",
+   "rows": [
+    {
+     "stage": "Finals",
+     "seed": 8,
+     "team": "Miami Heat",
+     "season": "2022-23",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 8,
+     "team": "New York Knicks",
+     "season": "1998-99",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 6,
+     "team": "Houston Rockets",
+     "season": "1994-95",
+     "result": "Won"
+    },
+    {
+     "stage": "Finals",
+     "seed": 5,
+     "team": "Dallas Mavericks",
+     "season": "2023-24",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 5,
+     "team": "Miami Heat",
+     "season": "2019-20",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 4,
+     "team": "Indiana Pacers",
+     "season": "2024-25",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 4,
+     "team": "Cleveland Cavaliers",
+     "season": "2017-18",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 4,
+     "team": "Boston Celtics",
+     "season": "2009-10",
+     "result": "Lost"
+    },
+    {
+     "stage": "Finals",
+     "seed": 4,
+     "team": "Dallas Mavericks",
+     "season": "2005-06",
+     "result": "Lost"
+    },
+    {
+     "stage": "East",
+     "seed": 8,
+     "team": "Miami Heat",
+     "season": "2022-23",
+     "result": "Won"
+    },
+    {
+     "stage": "East",
+     "seed": 8,
+     "team": "New York Knicks",
+     "season": "1998-99",
+     "result": "Won"
+    },
+    {
+     "stage": "East",
+     "seed": 6,
+     "team": "Indiana Pacers",
+     "season": "2023-24",
+     "result": "Lost"
+    },
+    {
+     "stage": "East",
+     "seed": 6,
+     "team": "Chicago Bulls",
+     "season": "1988-89",
+     "result": "Lost"
+    },
+    {
+     "stage": "East",
+     "seed": 5,
+     "team": "Atlanta Hawks",
+     "season": "2020-21",
+     "result": "Lost"
+    },
+    {
+     "stage": "East",
+     "seed": 5,
+     "team": "Miami Heat",
+     "season": "2019-20",
+     "result": "Won"
+    },
+    {
+     "stage": "East",
+     "seed": 5,
+     "team": "Indiana Pacers",
+     "season": "1993-94",
+     "result": "Lost"
+    },
+    {
+     "stage": "East",
+     "seed": 4,
+     "team": "Indiana Pacers",
+     "season": "2024-25",
+     "result": "Won"
+    },
+    {
+     "stage": "East",
+     "seed": 4,
+     "team": "Cleveland Cavaliers",
+     "season": "2017-18",
+     "result": "Won"
+    },
+    {
+     "stage": "East",
+     "seed": 4,
+     "team": "Boston Celtics",
+     "season": "2011-12",
+     "result": "Lost"
+    },
+    {
+     "stage": "East",
+     "seed": 4,
+     "team": "Boston Celtics",
+     "season": "2009-10",
+     "result": "Won"
+    },
+    {
+     "stage": "West",
+     "seed": 7,
+     "team": "Los Angeles Lakers",
+     "season": "2022-23",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 7,
+     "team": "Seattle SuperSonics",
+     "season": "1986-87",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 6,
+     "team": "Minnesota Timberwolves",
+     "season": "2024-25",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 6,
+     "team": "Houston Rockets",
+     "season": "1994-95",
+     "result": "Won"
+    },
+    {
+     "stage": "West",
+     "seed": 6,
+     "team": "Phoenix Suns",
+     "season": "1983-84",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 5,
+     "team": "Dallas Mavericks",
+     "season": "2023-24",
+     "result": "Won"
+    },
+    {
+     "stage": "West",
+     "seed": 5,
+     "team": "Memphis Grizzlies",
+     "season": "2012-13",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 5,
+     "team": "Utah Jazz",
+     "season": "1993-94",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 5,
+     "team": "Phoenix Suns",
+     "season": "1989-90",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 4,
+     "team": "Dallas Mavericks",
+     "season": "2021-22",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 4,
+     "team": "LA Clippers",
+     "season": "2020-21",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 4,
+     "team": "Oklahoma City Thunder",
+     "season": "2010-11",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 4,
+     "team": "Utah Jazz",
+     "season": "2006-07",
+     "result": "Lost"
+    },
+    {
+     "stage": "West",
+     "seed": 4,
+     "team": "Dallas Mavericks",
+     "season": "2005-06",
+     "result": "Won"
+    }
+   ]
+  },
+  "since1984": {
+   "page": 56,
+   "title": "Conference finals and NBA Finals results since 1984",
+   "rows": [
+    {
+     "year": 2026,
+     "east": {
+      "w": "New York",
+      "ws": 3,
+      "l": "Cleveland",
+      "ls": 4
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 2,
+      "l": "Oklahoma City",
+      "ls": 1
+     },
+     "finals": {
+      "tbd": [
+       "San Antonio",
+       2,
+       "New York",
+       3
+      ]
+     }
+    },
+    {
+     "year": 2025,
+     "east": {
+      "w": "Indiana",
+      "ws": 4,
+      "l": "New York",
+      "ls": 3
+     },
+     "west": {
+      "w": "Oklahoma City",
+      "ws": 1,
+      "l": "Minnesota",
+      "ls": 6
+     },
+     "finals": {
+      "w": "Oklahoma City",
+      "ws": 1,
+      "l": "Indiana",
+      "ls": 4
+     }
+    },
+    {
+     "year": 2024,
+     "east": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Indiana",
+      "ls": 6
+     },
+     "west": {
+      "w": "Dallas",
+      "ws": 5,
+      "l": "Minnesota",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Dallas",
+      "ls": 5
+     }
+    },
+    {
+     "year": 2023,
+     "east": {
+      "w": "Miami",
+      "ws": 8,
+      "l": "Boston",
+      "ls": 2
+     },
+     "west": {
+      "w": "Denver",
+      "ws": 1,
+      "l": "L.A. Lakers",
+      "ls": 7
+     },
+     "finals": {
+      "w": "Denver",
+      "ws": 1,
+      "l": "Miami",
+      "ls": 8
+     }
+    },
+    {
+     "year": 2022,
+     "east": {
+      "w": "Boston",
+      "ws": 2,
+      "l": "Miami",
+      "ls": 1
+     },
+     "west": {
+      "w": "Golden State",
+      "ws": 3,
+      "l": "Dallas",
+      "ls": 4
+     },
+     "finals": {
+      "w": "Golden State",
+      "ws": 3,
+      "l": "Boston",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2021,
+     "east": {
+      "w": "Milwaukee",
+      "ws": 3,
+      "l": "Atlanta",
+      "ls": 5
+     },
+     "west": {
+      "w": "Phoenix",
+      "ws": 2,
+      "l": "LA Clippers",
+      "ls": 4
+     },
+     "finals": {
+      "w": "Milwaukee",
+      "ws": 3,
+      "l": "Phoenix",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2020,
+     "east": {
+      "w": "Miami",
+      "ws": 5,
+      "l": "Boston",
+      "ls": 3
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Denver",
+      "ls": 3
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Miami",
+      "ls": 5
+     }
+    },
+    {
+     "year": 2019,
+     "east": {
+      "w": "Toronto",
+      "ws": 2,
+      "l": "Milwaukee",
+      "ls": 1
+     },
+     "west": {
+      "w": "Golden State",
+      "ws": 1,
+      "l": "Portland",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Toronto",
+      "ws": 2,
+      "l": "Golden State",
+      "ls": 1
+     }
+    },
+    {
+     "year": 2018,
+     "east": {
+      "w": "Cleveland",
+      "ws": 4,
+      "l": "Boston",
+      "ls": 2
+     },
+     "west": {
+      "w": "Golden State",
+      "ws": 2,
+      "l": "Houston",
+      "ls": 1
+     },
+     "finals": {
+      "w": "Golden State",
+      "ws": 2,
+      "l": "Cleveland",
+      "ls": 4
+     }
+    },
+    {
+     "year": 2017,
+     "east": {
+      "w": "Cleveland",
+      "ws": 2,
+      "l": "Boston",
+      "ls": 1
+     },
+     "west": {
+      "w": "Golden State",
+      "ws": 1,
+      "l": "San Antonio",
+      "ls": 2
+     },
+     "finals": {
+      "w": "Golden State",
+      "ws": 1,
+      "l": "Cleveland",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2016,
+     "east": {
+      "w": "Cleveland",
+      "ws": 1,
+      "l": "Toronto",
+      "ls": 2
+     },
+     "west": {
+      "w": "Golden State",
+      "ws": 1,
+      "l": "Oklahoma City",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Cleveland",
+      "ws": 1,
+      "l": "Golden State",
+      "ls": 1
+     }
+    },
+    {
+     "year": 2015,
+     "east": {
+      "w": "Cleveland",
+      "ws": 2,
+      "l": "Atlanta",
+      "ls": 1
+     },
+     "west": {
+      "w": "Golden State",
+      "ws": 1,
+      "l": "Houston",
+      "ls": 2
+     },
+     "finals": {
+      "w": "Golden State",
+      "ws": 1,
+      "l": "Cleveland",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2014,
+     "east": {
+      "w": "Miami",
+      "ws": 2,
+      "l": "Indiana",
+      "ls": 1
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 1,
+      "l": "Oklahoma City",
+      "ls": 2
+     },
+     "finals": {
+      "w": "San Antonio",
+      "ws": 1,
+      "l": "Miami",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2013,
+     "east": {
+      "w": "Miami",
+      "ws": 1,
+      "l": "Indiana",
+      "ls": 3
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 2,
+      "l": "Memphis",
+      "ls": 5
+     },
+     "finals": {
+      "w": "Miami",
+      "ws": 1,
+      "l": "San Antonio",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2012,
+     "east": {
+      "w": "Miami",
+      "ws": 2,
+      "l": "Boston",
+      "ls": 4
+     },
+     "west": {
+      "w": "Oklahoma City",
+      "ws": 2,
+      "l": "San Antonio",
+      "ls": 1
+     },
+     "finals": {
+      "w": "Miami",
+      "ws": 2,
+      "l": "Oklahoma City",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2011,
+     "east": {
+      "w": "Miami",
+      "ws": 2,
+      "l": "Chicago",
+      "ls": 1
+     },
+     "west": {
+      "w": "Dallas",
+      "ws": 3,
+      "l": "Oklahoma City",
+      "ls": 4
+     },
+     "finals": {
+      "w": "Dallas",
+      "ws": 3,
+      "l": "Miami",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2010,
+     "east": {
+      "w": "Boston",
+      "ws": 4,
+      "l": "Orlando",
+      "ls": 2
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Phoenix",
+      "ls": 3
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Boston",
+      "ls": 4
+     }
+    },
+    {
+     "year": 2009,
+     "east": {
+      "w": "Orlando",
+      "ws": 3,
+      "l": "Cleveland",
+      "ls": 1
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Denver",
+      "ls": 2
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Orlando",
+      "ls": 3
+     }
+    },
+    {
+     "year": 2008,
+     "east": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Detroit",
+      "ls": 2
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "San Antonio",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "L.A. Lakers",
+      "ls": 1
+     }
+    },
+    {
+     "year": 2007,
+     "east": {
+      "w": "Cleveland",
+      "ws": 2,
+      "l": "Detroit",
+      "ls": 1
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 3,
+      "l": "Utah",
+      "ls": 4
+     },
+     "finals": {
+      "w": "San Antonio",
+      "ws": 3,
+      "l": "Cleveland",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2006,
+     "east": {
+      "w": "Miami",
+      "ws": 2,
+      "l": "Detroit",
+      "ls": 1
+     },
+     "west": {
+      "w": "Dallas",
+      "ws": 4,
+      "l": "Phoenix",
+      "ls": 2
+     },
+     "finals": {
+      "w": "Miami",
+      "ws": 2,
+      "l": "Dallas",
+      "ls": 4
+     }
+    },
+    {
+     "year": 2005,
+     "east": {
+      "w": "Detroit",
+      "ws": 2,
+      "l": "Miami",
+      "ls": 1
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 2,
+      "l": "Phoenix",
+      "ls": 1
+     },
+     "finals": {
+      "w": "San Antonio",
+      "ws": 2,
+      "l": "Detroit",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2004,
+     "east": {
+      "w": "Detroit",
+      "ws": 3,
+      "l": "Indiana",
+      "ls": 1
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 2,
+      "l": "Minnesota",
+      "ls": 1
+     },
+     "finals": {
+      "w": "Detroit",
+      "ws": 3,
+      "l": "L.A. Lakers",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2003,
+     "east": {
+      "w": "New Jersey",
+      "ws": 2,
+      "l": "Detroit",
+      "ls": 1
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 1,
+      "l": "Dallas",
+      "ls": 3
+     },
+     "finals": {
+      "w": "San Antonio",
+      "ws": 1,
+      "l": "New Jersey",
+      "ls": 2
+     }
+    },
+    {
+     "year": 2002,
+     "east": {
+      "w": "New Jersey",
+      "ws": 1,
+      "l": "Boston",
+      "ls": 3
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 3,
+      "l": "Sacramento",
+      "ls": 1
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 3,
+      "l": "New Jersey",
+      "ls": 1
+     }
+    },
+    {
+     "year": 2001,
+     "east": {
+      "w": "Philadelphia",
+      "ws": 1,
+      "l": "Milwaukee",
+      "ls": 2
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 2,
+      "l": "San Antonio",
+      "ls": 1
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 2,
+      "l": "Philadelphia",
+      "ls": 1
+     }
+    },
+    {
+     "year": 2000,
+     "east": {
+      "w": "Indiana",
+      "ws": 1,
+      "l": "New York",
+      "ls": 3
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Portland",
+      "ls": 3
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Indiana",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1999,
+     "east": {
+      "w": "New York",
+      "ws": 8,
+      "l": "Indiana",
+      "ls": 2
+     },
+     "west": {
+      "w": "San Antonio",
+      "ws": 1,
+      "l": "Portland",
+      "ls": 2
+     },
+     "finals": {
+      "w": "San Antonio",
+      "ws": 1,
+      "l": "New York",
+      "ls": 8
+     }
+    },
+    {
+     "year": 1998,
+     "east": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Indiana",
+      "ls": 3
+     },
+     "west": {
+      "w": "Utah",
+      "ws": 1,
+      "l": "L.A. Lakers",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Utah",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1997,
+     "east": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Miami",
+      "ls": 2
+     },
+     "west": {
+      "w": "Utah",
+      "ws": 1,
+      "l": "Houston",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Utah",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1996,
+     "east": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Orlando",
+      "ls": 2
+     },
+     "west": {
+      "w": "Seattle",
+      "ws": 1,
+      "l": "Utah",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Seattle",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1995,
+     "east": {
+      "w": "Orlando",
+      "ws": 1,
+      "l": "Indiana",
+      "ls": 2
+     },
+     "west": {
+      "w": "Houston",
+      "ws": 6,
+      "l": "San Antonio",
+      "ls": 1
+     },
+     "finals": {
+      "w": "Houston",
+      "ws": 6,
+      "l": "Orlando",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1994,
+     "east": {
+      "w": "New York",
+      "ws": 2,
+      "l": "Indiana",
+      "ls": 5
+     },
+     "west": {
+      "w": "Houston",
+      "ws": 2,
+      "l": "Utah",
+      "ls": 5
+     },
+     "finals": {
+      "w": "Houston",
+      "ws": 2,
+      "l": "New York",
+      "ls": 2
+     }
+    },
+    {
+     "year": 1993,
+     "east": {
+      "w": "Chicago",
+      "ws": 2,
+      "l": "New York",
+      "ls": 1
+     },
+     "west": {
+      "w": "Phoenix",
+      "ws": 1,
+      "l": "Seattle",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Chicago",
+      "ws": 2,
+      "l": "Phoenix",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1992,
+     "east": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Cleveland",
+      "ls": 3
+     },
+     "west": {
+      "w": "Portland",
+      "ws": 1,
+      "l": "Utah",
+      "ls": 2
+     },
+     "finals": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Portland",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1991,
+     "east": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "Detroit",
+      "ls": 3
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 3,
+      "l": "Portland",
+      "ls": 1
+     },
+     "finals": {
+      "w": "Chicago",
+      "ws": 1,
+      "l": "L.A. Lakers",
+      "ls": 3
+     }
+    },
+    {
+     "year": 1990,
+     "east": {
+      "w": "Detroit",
+      "ws": 1,
+      "l": "Chicago",
+      "ls": 3
+     },
+     "west": {
+      "w": "Portland",
+      "ws": 3,
+      "l": "Phoenix",
+      "ls": 5
+     },
+     "finals": {
+      "w": "Detroit",
+      "ws": 1,
+      "l": "Portland",
+      "ls": 3
+     }
+    },
+    {
+     "year": 1989,
+     "east": {
+      "w": "Detroit",
+      "ws": 1,
+      "l": "Chicago",
+      "ls": 6
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Phoenix",
+      "ls": 3
+     },
+     "finals": {
+      "w": "Detroit",
+      "ws": 1,
+      "l": "L.A. Lakers",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1988,
+     "east": {
+      "w": "Detroit",
+      "ws": 2,
+      "l": "Boston",
+      "ls": 1
+     },
+     "west": {
+      "w": "Lakers",
+      "ws": 1,
+      "l": "Dallas",
+      "ls": 3
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Detroit",
+      "ls": 2
+     }
+    },
+    {
+     "year": 1987,
+     "east": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Detroit",
+      "ls": 3
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Seattle",
+      "ls": 7
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Boston",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1986,
+     "east": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Milwaukee",
+      "ls": 2
+     },
+     "west": {
+      "w": "Houston",
+      "ws": 2,
+      "l": "L.A. Lakers",
+      "ls": 1
+     },
+     "finals": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Houston",
+      "ls": 2
+     }
+    },
+    {
+     "year": 1985,
+     "east": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Philadelphia",
+      "ls": 3
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Denver",
+      "ls": 2
+     },
+     "finals": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Boston",
+      "ls": 1
+     }
+    },
+    {
+     "year": 1984,
+     "east": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "Milwaukee",
+      "ls": 2
+     },
+     "west": {
+      "w": "L.A. Lakers",
+      "ws": 1,
+      "l": "Phoenix",
+      "ls": 6
+     },
+     "finals": {
+      "w": "Boston",
+      "ws": 1,
+      "l": "L.A. Lakers",
+      "ls": 1
+     }
+    }
+   ]
+  },
+  "cfSeeds": {
+   "page": 57,
+   "title": "Conference finals appearances by seed since 1984",
+   "rows": [
+    {
+     "seed": 1,
+     "n": 66
+    },
+    {
+     "seed": 2,
+     "n": 43
+    },
+    {
+     "seed": 3,
+     "n": 34
+    },
+    {
+     "seed": 4,
+     "n": 9
+    },
+    {
+     "seed": 5,
+     "n": 7
+    },
+    {
+     "seed": 6,
+     "n": 5
+    },
+    {
+     "seed": 7,
+     "n": 2
+    },
+    {
+     "seed": 8,
+     "n": 2
+    }
+   ]
+  },
+  "cfMatchups": {
+   "page": 57,
+   "title": "Conference finals matchups by seed since 1984",
+   "rows": [
+    {
+     "m": "1 vs. 2",
+     "n": 33
+    },
+    {
+     "m": "1 vs. 3",
+     "n": 26
+    },
+    {
+     "m": "1 vs. 6",
+     "n": 5
+    },
+    {
+     "m": "2 vs. 4",
+     "n": 5
+    },
+    {
+     "m": "3 vs. 4",
+     "n": 4
+    },
+    {
+     "m": "3 vs. 5",
+     "n": 4
+    },
+    {
+     "m": "2 vs. 5",
+     "n": 3
+    },
+    {
+     "m": "1 vs. 7",
+     "n": 2
+    },
+    {
+     "m": "2 vs. 8",
+     "n": 2
+    }
+   ]
+  },
+  "finalsSeeds": {
+   "page": 57,
+   "title": "NBA Finals appearances by seed since 1984",
+   "rows": [
+    {
+     "seed": 1,
+     "n": 43,
+     "champions": 27,
+     "runnersUp": 16
+    },
+    {
+     "seed": 2,
+     "n": 23,
+     "champions": 8,
+     "runnersUp": 15
+    },
+    {
+     "seed": 3,
+     "n": 9,
+     "champions": 6,
+     "runnersUp": 3
+    },
+    {
+     "seed": 4,
+     "n": 4,
+     "champions": 0,
+     "runnersUp": 4
+    },
+    {
+     "seed": 5,
+     "n": 2,
+     "champions": 0,
+     "runnersUp": 2
+    },
+    {
+     "seed": 6,
+     "n": 1,
+     "champions": 1,
+     "runnersUp": 0
+    },
+    {
+     "seed": 7,
+     "n": 0,
+     "champions": 0,
+     "runnersUp": 0
+    },
+    {
+     "seed": 8,
+     "n": 2,
+     "champions": 0,
+     "runnersUp": 2
+    }
+   ]
+  },
+  "finalsMatchups": {
+   "page": 57,
+   "title": "NBA Finals matchups by seed since 1984",
+   "rows": [
+    {
+     "m": "1 vs. 1",
+     "n": 11
+    },
+    {
+     "m": "1 vs. 2",
+     "n": 10
+    },
+    {
+     "m": "2 vs. 3",
+     "n": 5
+    },
+    {
+     "m": "1 vs. 3",
+     "n": 4
+    },
+    {
+     "m": "2 vs. 2",
+     "n": 3
+    },
+    {
+     "m": "1 vs. 4",
+     "n": 2
+    },
+    {
+     "m": "1 vs. 5",
+     "n": 2
+    },
+    {
+     "m": "1 vs. 8",
+     "n": 2
+    },
+    {
+     "m": "2 vs. 4",
+     "n": 2
+    },
+    {
+     "m": "1 vs. 6",
+     "n": 1
+    }
+   ]
+  },
+  "scenarios": {
+   "page": 58,
+   "title": "NBA Finals series scenarios",
+   "rows": [
+    {
+     "what": "Teams that win Game 1 of the NBA Finals",
+     "pct": 69.6,
+     "w": 55,
+     "l": 24,
+     "text": "Teams that win Game 1 of the NBA Finals go on to win the series 69.6% of the time (55-24)."
+    },
+    {
+     "what": "Teams that win Game 1 of the NBA Finals at home",
+     "pct": 78.3,
+     "w": 47,
+     "l": 13,
+     "text": "Teams that win Game 1 of the NBA Finals at home go on to win the series 78.3% of the time (47-13)."
+    },
+    {
+     "what": "Teams that win Game 1 of the NBA Finals on the road",
+     "pct": 42.1,
+     "w": 8,
+     "l": 11,
+     "text": "Teams that win Game 1 of the NBA Finals on the road go on to win the series 42.1% of the time (8-11)."
+    },
+    {
+     "what": "Teams that win the first two games of the NBA Finals",
+     "pct": 86.5,
+     "w": 32,
+     "l": 5,
+     "text": "Teams that win the first two games of the NBA Finals go on to win the series 86.5% of the time (32-5)."
+    },
+    {
+     "what": "Teams that win the first two games of the NBA Finals at home",
+     "pct": 84.8,
+     "w": 28,
+     "l": 5,
+     "text": "Teams that win the first two games of the NBA Finals at home go on to win the series 84.8% of the time (28-5)."
+    },
+    {
+     "what": "Teams that win the first two games of the NBA Finals on the road",
+     "pct": 100.0,
+     "w": 2,
+     "l": 0,
+     "text": "Teams that win the first two games of the NBA Finals on the road go on to win the series 100% of the time (2-0)."
+    },
+    {
+     "what": "Teams that win Game 3 of a 1-1 NBA Finals",
+     "pct": 78.6,
+     "w": 33,
+     "l": 9,
+     "text": "Teams that win Game 3 of a 1-1 NBA Finals go on to win the series 78.6% of the time (33-9)."
+    },
+    {
+     "what": "Teams that lead the NBA Finals 2-1",
+     "pct": 78.1,
+     "w": 50,
+     "l": 14,
+     "text": "Teams that lead the NBA Finals 2-1 go on to win the series 78.1% of the time (50-14)."
+    },
+    {
+     "what": "Teams that win the first three games of the NBA Finals",
+     "pct": 100.0,
+     "w": 15,
+     "l": 0,
+     "text": "Teams that win the first three games of the NBA Finals go on to win the series 100% of the time (15-0)."
+    },
+    {
+     "what": "Teams that lead the NBA Finals 3-1",
+     "pct": 97.4,
+     "w": 37,
+     "l": 1,
+     "text": "Teams that lead the NBA Finals 3-1 go on to win the series 97.4% of the time (37-1)."
+    },
+    {
+     "what": "Teams that win Game 5 of a 2-2 NBA Finals",
+     "pct": 75.0,
+     "w": 24,
+     "l": 8,
+     "text": "Teams that win Game 5 of a 2-2 NBA Finals go on to win the series 75.0% of the time (24-8)."
+    },
+    {
+     "what": "Teams that lead the NBA Finals 3-2",
+     "pct": 82.0,
+     "w": 41,
+     "l": 9,
+     "text": "Teams that lead the NBA Finals 3-2 go on to win the series 82.0% of the time (41-9)."
+    },
+    {
+     "what": "Home teams",
+     "pct": 80.0,
+     "w": 16,
+     "l": 4,
+     "text": "Home teams win Game 7 of the NBA Finals 80.0% of the time (16-4)."
+    }
+   ],
+   "through": 2025
+  },
+  "comebacks": {
+   "page": 59,
+   "title": "Largest comebacks in an NBA Finals game (since 1998)",
+   "rows": [
+    {
+     "deficit": 24,
+     "team": "Celtics",
+     "opp": "Lakers",
+     "date": "June 12, 2008",
+     "game": 4
+    },
+    {
+     "deficit": 17,
+     "team": "Heat",
+     "opp": "Thunder",
+     "date": "June 19, 2012",
+     "game": 4
+    },
+    {
+     "deficit": 16,
+     "team": "Spurs",
+     "opp": "Heat",
+     "date": "June 15, 2014",
+     "game": 5
+    },
+    {
+     "deficit": 16,
+     "team": "Bucks",
+     "opp": "Suns",
+     "date": "July 17, 2021",
+     "game": 5
+    },
+    {
+     "deficit": 15,
+     "team": "Celtics",
+     "opp": "Warriors",
+     "date": "June 2, 2022",
+     "game": 1
+    },
+    {
+     "deficit": 15,
+     "team": "Heat",
+     "opp": "Nuggets",
+     "date": "June 4, 2023",
+     "game": 2
+    },
+    {
+     "deficit": 15,
+     "team": "Pacers",
+     "opp": "Thunder",
+     "date": "June 5, 2025",
+     "game": 1
+    },
+    {
+     "deficit": 15,
+     "team": "Mavericks",
+     "opp": "Heat",
+     "date": "June 2, 2011",
+     "game": 2
+    },
+    {
+     "deficit": 14,
+     "team": "Warriors",
+     "opp": "Cavaliers",
+     "date": "June 4, 2015",
+     "game": 1
+    },
+    {
+     "deficit": 14,
+     "team": "Heat",
+     "opp": "Mavericks",
+     "date": "June 20, 2006",
+     "game": 6
+    }
+   ]
+  },
+  "longest": {
+   "page": 59,
+   "title": "Longest NBA Finals games",
+   "rows": [
+    {
+     "date": "06/13/1993",
+     "result": "Phoenix def. CHICAGO 129-121",
+     "ots": 3
+    },
+    {
+     "date": "06/04/1976",
+     "result": "BOSTON def. Phoenix 128-126",
+     "ots": 3
+    },
+    {
+     "date": "05/10/1974",
+     "result": "Milwaukee def. BOSTON 102-101",
+     "ots": 2
+    },
+    {
+     "date": "04/13/1957",
+     "result": "BOSTON def. St. Louis 125-123",
+     "ots": 2
+    },
+    {
+     "date": "03/30/1957",
+     "result": "St. Louis def. BOSTON 125-123",
+     "ots": 2
+    }
+   ],
+   "note": "Home team in capitals."
+  },
+  "game7s": {
+   "page": 60,
+   "title": "Game 7s in the NBA Finals",
+   "rows": [
+    {
+     "year": 2025,
+     "result": "OKLAHOMA CITY THUNDER def. Indiana Pacers 103-91"
+    },
+    {
+     "year": 2016,
+     "result": "Cleveland Cavaliers def. GOLDEN STATE WARRIORS 93-89"
+    },
+    {
+     "year": 2013,
+     "result": "MIAMI HEAT defeat San Antonio Spurs 95-88"
+    },
+    {
+     "year": 2010,
+     "result": "LOS ANGELES LAKERS def. Boston Celtics 83-79"
+    },
+    {
+     "year": 2005,
+     "result": "SAN ANTONIO SPURS def. Detroit Pistons 81-74"
+    },
+    {
+     "year": 1994,
+     "result": "HOUSTON ROCKETS def. New York Knicks 90-84"
+    },
+    {
+     "year": 1988,
+     "result": "LOS ANGELES LAKERS def. Detroit Pistons 108-105"
+    },
+    {
+     "year": 1984,
+     "result": "BOSTON CELTICS def. Los Angeles Lakers 111-102"
+    },
+    {
+     "year": 1978,
+     "result": "Washington Bullets def. SEATTLE SUPERSONICS 105-99"
+    },
+    {
+     "year": 1974,
+     "result": "Boston Celtics defeat MILWAUKEE BUCKS 102-87"
+    },
+    {
+     "year": 1970,
+     "result": "NEW YORK KNICKS def. Los Angeles Lakers 113-99"
+    },
+    {
+     "year": 1969,
+     "result": "Boston Celtics def. LOS ANGELES LAKERS 108-106"
+    },
+    {
+     "year": 1966,
+     "result": "BOSTON CELTICS def. Los Angeles Lakers 95-93"
+    },
+    {
+     "year": 1962,
+     "result": "BOSTON CELTICS def. Los Angeles Lakers 110-107 (OT)"
+    },
+    {
+     "year": 1960,
+     "result": "BOSTON CELTICS def. St. Louis Hawks 122-103"
+    },
+    {
+     "year": 1957,
+     "result": "BOSTON CELTICS def. St. Louis Hawks 125-123 (2 OT)"
+    },
+    {
+     "year": 1955,
+     "result": "SYRACUSE NATIONALS def. Fort Wayne Pistons 92-81"
+    },
+    {
+     "year": 1954,
+     "result": "MINNEAPOLIS LAKERS def. Syracuse Nationals 87-80"
+    },
+    {
+     "year": 1952,
+     "result": "MINNEAPOLIS LAKERS def. New York Knicks 82-65"
+    },
+    {
+     "year": 1951,
+     "result": "ROCHESTER ROYALS def. New York Knicks 79-75"
+    }
+   ],
+   "intro": "There have been 20 Game 7s in the NBA Finals. The home team has a 16-4 record.",
+   "note": "Home team in capitals."
+  },
+  "best": {
+   "page": 61,
+   "title": "How the best regular-season teams have fared in the playoffs",
+   "rows": [
+    {
+     "team": "Golden State Warriors",
+     "season": "2015-16",
+     "w": 73,
+     "l": 9,
+     "pct": ".890",
+     "result": "Lost NBA Finals"
+    },
+    {
+     "team": "Chicago Bulls",
+     "season": "1995-96",
+     "w": 72,
+     "l": 10,
+     "pct": ".878",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Chicago Bulls",
+     "season": "1996-97",
+     "w": 69,
+     "l": 13,
+     "pct": ".841",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "season": "1971-72",
+     "w": 69,
+     "l": 13,
+     "pct": ".841",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Philadelphia 76ers",
+     "season": "1966-67",
+     "w": 68,
+     "l": 13,
+     "pct": ".840",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Oklahoma City Thunder",
+     "season": "2024-25",
+     "w": 68,
+     "l": 14,
+     "pct": ".829",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Boston Celtics",
+     "season": "1972-73",
+     "w": 68,
+     "l": 14,
+     "pct": ".829",
+     "result": "Lost Eastern Finals"
+    },
+    {
+     "team": "Golden State Warriors",
+     "season": "2016-17",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "San Antonio Spurs",
+     "season": "2015-16",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Lost Western Semifinals"
+    },
+    {
+     "team": "Golden State Warriors",
+     "season": "2014-15",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Dallas Mavericks",
+     "season": "2006-07",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Lost Western First Round"
+    },
+    {
+     "team": "Los Angeles Lakers",
+     "season": "1999-00",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Chicago Bulls",
+     "season": "1991-92",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Boston Celtics",
+     "season": "1985-86",
+     "w": 67,
+     "l": 15,
+     "pct": ".817",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Washington Capitols",
+     "season": "1946-47",
+     "w": 49,
+     "l": 11,
+     "pct": ".817",
+     "result": "Lost Semifinals"
+    },
+    {
+     "team": "Miami Heat",
+     "season": "2012-13",
+     "w": 66,
+     "l": 16,
+     "pct": ".805",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Cleveland Cavaliers",
+     "season": "2008-09",
+     "w": 66,
+     "l": 16,
+     "pct": ".805",
+     "result": "Lost Eastern Finals"
+    },
+    {
+     "team": "Boston Celtics",
+     "season": "2007-08",
+     "w": 66,
+     "l": 16,
+     "pct": ".805",
+     "result": "Won NBA Finals"
+    },
+    {
+     "team": "Milwaukee Bucks",
+     "season": "1970-71",
+     "w": 66,
+     "l": 16,
+     "pct": ".805",
+     "result": "Won NBA Finals"
+    }
+   ],
+   "intro": "Nineteen teams have finished a regular season with a winning percentage of.800 or better. Of those teams, 13 have gone on to win the NBA championship that season."
+  },
+  "bestMet": {
+   "page": 61,
+   "title": "NBA Finals matchups between teams with the best regular-season records",
+   "rows": [
+    {
+     "year": 1998,
+     "w": "Chicago",
+     "wPlace": 1,
+     "l": "Utah",
+     "lPlace": 1,
+     "tied": true,
+     "games": 6
+    },
+    {
+     "year": 1997,
+     "w": "Chicago",
+     "wPlace": 1,
+     "l": "Utah",
+     "lPlace": 2,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1996,
+     "w": "Chicago",
+     "wPlace": 1,
+     "l": "Seattle",
+     "lPlace": 2,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1992,
+     "w": "Chicago",
+     "wPlace": 1,
+     "l": "Portland",
+     "lPlace": 2,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1989,
+     "w": "Detroit",
+     "wPlace": 1,
+     "l": "L.A. Lakers",
+     "lPlace": 2,
+     "tied": false,
+     "games": 4
+    },
+    {
+     "year": 1987,
+     "w": "L.A. Lakers",
+     "wPlace": 1,
+     "l": "Boston",
+     "lPlace": 2,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1985,
+     "w": "L.A. Lakers",
+     "wPlace": 2,
+     "l": "Boston",
+     "lPlace": 1,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1984,
+     "w": "Boston",
+     "wPlace": 1,
+     "l": "L.A. Lakers",
+     "lPlace": 2,
+     "tied": false,
+     "games": 7
+    },
+    {
+     "year": 1983,
+     "w": "Philadelphia",
+     "wPlace": 1,
+     "l": "L.A. Lakers",
+     "lPlace": 2,
+     "tied": false,
+     "games": 4
+    },
+    {
+     "year": 1979,
+     "w": "Seattle",
+     "wPlace": 2,
+     "l": "Washington",
+     "lPlace": 1,
+     "tied": false,
+     "games": 5
+    },
+    {
+     "year": 1974,
+     "w": "Boston",
+     "wPlace": 2,
+     "l": "Milwaukee",
+     "lPlace": 1,
+     "tied": false,
+     "games": 7
+    },
+    {
+     "year": 1965,
+     "w": "Boston",
+     "wPlace": 1,
+     "l": "L.A. Lakers",
+     "lPlace": 2,
+     "tied": false,
+     "games": 5
+    },
+    {
+     "year": 1963,
+     "w": "Boston",
+     "wPlace": 1,
+     "l": "L.A. Lakers",
+     "lPlace": 2,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1962,
+     "w": "Boston",
+     "wPlace": 1,
+     "l": "L.A. Lakers",
+     "lPlace": 2,
+     "tied": false,
+     "games": 7
+    },
+    {
+     "year": 1961,
+     "w": "Boston",
+     "wPlace": 1,
+     "l": "St. Louis",
+     "lPlace": 2,
+     "tied": false,
+     "games": 5
+    },
+    {
+     "year": 1958,
+     "w": "St. Louis",
+     "wPlace": 2,
+     "l": "Boston",
+     "lPlace": 1,
+     "tied": false,
+     "games": 6
+    },
+    {
+     "year": 1955,
+     "w": "Syracuse",
+     "wPlace": 1,
+     "l": "Fort Wayne",
+     "lPlace": 1,
+     "tied": true,
+     "games": 7
+    },
+    {
+     "year": 1953,
+     "w": "Minneapolis",
+     "wPlace": 1,
+     "l": "New York",
+     "lPlace": 2,
+     "tied": false,
+     "games": 5
+    },
+    {
+     "year": 1950,
+     "w": "Minneapolis",
+     "wPlace": 2,
+     "l": "Syracuse",
+     "lPlace": 1,
+     "tied": false,
+     "games": 6
+    }
+   ],
+   "intro": "Teams that owned or tied for the two best regular-season records have met in the NBA Finals 19 times. The team with the outright best record is 12-5 against the team with the second-best record. Teams that shared the best record have met twice.",
+   "note": "* Teams tied for the NBA's best record."
+  },
+  "matchups": {
+   "page": 62,
+   "title": "Most common series matchups in the NBA Finals",
+   "rows": [
+    {
+     "a": "Boston Celtics",
+     "b": "Los Angeles Lakers*",
+     "n": 12,
+     "first": 1959,
+     "last": 2010
+    },
+    {
+     "a": "Los Angeles Lakers*",
+     "b": "Philadelphia 76ers*",
+     "n": 6,
+     "first": 1950,
+     "last": 2001
+    },
+    {
+     "a": "Los Angeles Lakers*",
+     "b": "New York Knicks",
+     "n": 5,
+     "first": 1952,
+     "last": 1973
+    },
+    {
+     "a": "Boston Celtics",
+     "b": "St. Louis Hawks",
+     "n": 4,
+     "first": 1957,
+     "last": 1961
+    },
+    {
+     "a": "Cleveland Cavaliers",
+     "b": "Golden State Warriors",
+     "n": 4,
+     "first": 2015,
+     "last": 2018
+    },
+    {
+     "a": "Detroit Pistons",
+     "b": "Los Angeles Lakers",
+     "n": 3,
+     "first": 1988,
+     "last": 2004
+    }
+   ],
+   "note": "* Includes series played when the franchise had a different name and home city."
+  },
+  "playerTitles": {
+   "page": 63,
+   "title": "Most NBA championships by player",
+   "rows": [
+    {
+     "player": "Bill Russell",
+     "titles": 11,
+     "teams": "Boston Celtics: 1957, 1959-66, 1968-69"
+    },
+    {
+     "player": "Sam Jones",
+     "titles": 10,
+     "teams": "Boston Celtics: 1959-66, 1968-69"
+    },
+    {
+     "player": "John Havlicek",
+     "titles": 8,
+     "teams": "Boston Celtics: 1963-66, 1968-69, 1974, 1976"
+    },
+    {
+     "player": "Tom Heinsohn",
+     "titles": 8,
+     "teams": "Boston Celtics: 1957, 1959-65"
+    },
+    {
+     "player": "K.C. Jones",
+     "titles": 8,
+     "teams": "Boston Celtics: 1959-66"
+    },
+    {
+     "player": "Satch Sanders",
+     "titles": 8,
+     "teams": "Boston Celtics: 1961-66, 1968-69"
+    },
+    {
+     "player": "Robert Horry",
+     "titles": 7,
+     "teams": "Houston Rockets: 1994-95; Los Angeles Lakers: 2000-02; San Antonio Spurs: 2005, 2007"
+    },
+    {
+     "player": "Jim Loscutoff*",
+     "titles": 7,
+     "teams": "Boston Celtics: 1957, 1959-64"
+    },
+    {
+     "player": "Frank Ramsey",
+     "titles": 7,
+     "teams": "Boston Celtics: 1957, 1959-64"
+    },
+    {
+     "player": "Kareem Abdul-Jabbar",
+     "titles": 6,
+     "teams": "Milwaukee Bucks: 1971; Los Angeles Lakers: 1980, 1982, 1985, 1987-88"
+    },
+    {
+     "player": "Bob Cousy",
+     "titles": 6,
+     "teams": "Boston Celtics: 1957, 1959-1963"
+    },
+    {
+     "player": "Michael Jordan",
+     "titles": 6,
+     "teams": "Chicago Bulls: 1991-93, 1996-98"
+    },
+    {
+     "player": "Scottie Pippen",
+     "titles": 6,
+     "teams": "Chicago Bulls: 1991-93, 1996-98"
+    }
+   ],
+   "note": "* Jim Loscutoff did not play in the NBA Playoffs (including Finals) in 1960 and the NBA Finals in 1964."
+  },
+  "playerFinals": {
+   "page": 63,
+   "title": "Most NBA Finals series played",
+   "rows": [
+    {
+     "player": "Bill Russell",
+     "n": 12
+    },
+    {
+     "player": "Sam Jones",
+     "n": 11
+    },
+    {
+     "player": "Kareem Abdul-Jabbar",
+     "n": 10
+    },
+    {
+     "player": "LeBron James",
+     "n": 10
+    },
+    {
+     "player": "Tom Heinsohn",
+     "n": 9
+    },
+    {
+     "player": "Magic Johnson",
+     "n": 9
+    },
+    {
+     "player": "Jerry West",
+     "n": 9
+    },
+    {
+     "player": "Michael Cooper",
+     "n": 8
+    },
+    {
+     "player": "Derek Fisher",
+     "n": 8
+    },
+    {
+     "player": "John Havlicek",
+     "n": 8
+    },
+    {
+     "player": "K.C. Jones",
+     "n": 8
+    },
+    {
+     "player": "Frank Ramsey",
+     "n": 8
+    },
+    {
+     "player": "Satch Sanders",
+     "n": 8
+    }
+   ]
+  },
+  "playerFinalsStreak": {
+   "page": 63,
+   "title": "Most consecutive NBA Finals series played",
+   "rows": [
+    {
+     "player": "Bill Russell",
+     "team": "Boston",
+     "n": 10,
+     "years": "1957-66"
+    },
+    {
+     "player": "Tom Heinsohn",
+     "team": "Boston",
+     "n": 9,
+     "years": "1957-65"
+    },
+    {
+     "player": "Sam Jones",
+     "team": "Boston",
+     "n": 9,
+     "years": "1958-66"
+    },
+    {
+     "player": "K.C. Jones",
+     "team": "Boston",
+     "n": 8,
+     "years": "1959-66"
+    },
+    {
+     "player": "Frank Ramsey",
+     "team": "Boston",
+     "n": 8,
+     "years": "1957-64"
+    },
+    {
+     "player": "LeBron James",
+     "team": "Miami/Cleveland",
+     "n": 8,
+     "years": "2011-18"
+    },
+    {
+     "player": "Bob Cousy",
+     "team": "Boston",
+     "n": 7,
+     "years": "1957-63"
+    },
+    {
+     "player": "Satch Sanders",
+     "team": "Boston",
+     "n": 6,
+     "years": "1961-66"
+    }
+   ]
+  },
+  "waitTitle": {
+   "page": 64,
+   "title": "Most NBA seasons played before winning a first championship",
+   "rows": [
+    {
+     "player": "Juwan Howard",
+     "mark": null,
+     "seasons": 18,
+     "from": "1994-95",
+     "to": "2011-12",
+     "finals": 2012
+    },
+    {
+     "player": "Kevin Willis",
+     "mark": "*",
+     "seasons": 18,
+     "from": "1984-85",
+     "to": "2002-03",
+     "finals": 2003
+    },
+    {
+     "player": "Al Horford",
+     "mark": null,
+     "seasons": 17,
+     "from": "2007-08",
+     "to": "2023-24",
+     "finals": 2024
+    },
+    {
+     "player": "Jason Kidd",
+     "mark": null,
+     "seasons": 17,
+     "from": "1994-95",
+     "to": "2010-11",
+     "finals": 2011
+    },
+    {
+     "player": "Dwight Howard",
+     "mark": null,
+     "seasons": 16,
+     "from": "2004-05",
+     "to": "2019-20",
+     "finals": 2020
+    },
+    {
+     "player": "Gary Payton",
+     "mark": null,
+     "seasons": 16,
+     "from": "1990-91",
+     "to": "2005-06",
+     "finals": 2006
+    },
+    {
+     "player": "P.J. Brown",
+     "mark": null,
+     "seasons": 15,
+     "from": "1993-94",
+     "to": "2007-08",
+     "finals": 2008
+    },
+    {
+     "player": "Jeff Green",
+     "mark": "^",
+     "seasons": 15,
+     "from": "2007-08",
+     "to": "2022-23",
+     "finals": 2023
+    },
+    {
+     "player": "Richard Jefferson",
+     "mark": null,
+     "seasons": 15,
+     "from": "2001-02",
+     "to": "2015-16",
+     "finals": 2016
+    },
+    {
+     "player": "DeAndre Jordan",
+     "mark": null,
+     "seasons": 15,
+     "from": "2008-09",
+     "to": "2022-23",
+     "finals": 2023
+    },
+    {
+     "player": "Jerome Kersey",
+     "mark": null,
+     "seasons": 15,
+     "from": "1984-85",
+     "to": "1998-99",
+     "finals": 1999
+    },
+    {
+     "player": "Rashard Lewis",
+     "mark": null,
+     "seasons": 15,
+     "from": "1998-99",
+     "to": "2012-13",
+     "finals": 2013
+    }
+   ],
+   "notes": [
+    "* Did not play in the 1988-89 season; played games in 18 seasons before winning a championship.",
+    "^ Did not play in the 2011-12 season; played games in 15 seasons before winning a championship."
+   ]
+  },
+  "waitFinals": {
+   "page": 64,
+   "title": "Most NBA seasons played before playing in a first NBA Finals",
+   "rows": [
+    {
+     "player": "Kevin Willis",
+     "mark": "*",
+     "seasons": 18,
+     "from": "1984-85",
+     "to": "2002-03",
+     "finals": 2003
+    },
+    {
+     "player": "Juwan Howard",
+     "mark": null,
+     "seasons": 17,
+     "from": "1994-95",
+     "to": "2010-11",
+     "finals": 2011
+    },
+    {
+     "player": "James Johnson",
+     "mark": null,
+     "seasons": 16,
+     "from": "2009-10",
+     "to": "2024-25",
+     "finals": 2025
+    },
+    {
+     "player": "Chris Paul",
+     "mark": null,
+     "seasons": 16,
+     "from": "2005-06",
+     "to": "2020-21",
+     "finals": 2021
+    },
+    {
+     "player": "P.J. Brown",
+     "mark": null,
+     "seasons": 15,
+     "from": "1993-94",
+     "to": "2007-08",
+     "finals": 2008
+    },
+    {
+     "player": "Al Horford",
+     "mark": null,
+     "seasons": 15,
+     "from": "2007-08",
+     "to": "2021-22",
+     "finals": 2022
+    },
+    {
+     "player": "DeAndre Jordan",
+     "mark": null,
+     "seasons": 15,
+     "from": "2008-09",
+     "to": "2022-23",
+     "finals": 2023
+    },
+    {
+     "player": "Tracy McGrady",
+     "mark": null,
+     "seasons": 15,
+     "from": "1997-98",
+     "to": "2012-13",
+     "finals": 2013
+    },
+    {
+     "player": "Chris Mullin",
+     "mark": null,
+     "seasons": 15,
+     "from": "1985-86",
+     "to": "1999-00",
+     "finals": 2000
+    }
+   ],
+   "notes": [
+    "* Did not play in the 1988-89 season; played games in 18 seasons before playing in the NBA Finals."
+   ]
+  },
+  "noTitle": {
+   "page": 64,
+   "title": "Most playoff games played, no NBA championship (all time)",
+   "rows": [
+    {
+     "player": "Karl Malone",
+     "games": 193
+    },
+    {
+     "player": "James Harden",
+     "games": 191
+    },
+    {
+     "player": "John Stockton",
+     "games": 182
+    },
+    {
+     "player": "Sam Perkins",
+     "games": 167
+    },
+    {
+     "player": "Chris Paul",
+     "games": 149
+    },
+    {
+     "player": "Kyle Korver",
+     "games": 145
+    },
+    {
+     "player": "George Hill",
+     "games": 144
+    },
+    {
+     "player": "Reggie Miller",
+     "games": 144
+    },
+    {
+     "player": "Charles Oakley",
+     "games": 144
+    },
+    {
+     "player": "Derrick McKey",
+     "games": 142
+    }
+   ]
+  },
+  "noTitleActive": {
+   "page": 64,
+   "title": "Most playoff games played, no NBA championship (active)",
+   "rows": [
+    {
+     "player": "James Harden",
+     "games": 191
+    },
+    {
+     "player": "Russell Westbrook",
+     "games": 135
+    },
+    {
+     "player": "Jimmy Butler",
+     "games": 130
+    },
+    {
+     "player": "Paul George",
+     "games": 125
+    },
+    {
+     "player": "Mike Conley",
+     "games": 120
+    },
+    {
+     "player": "Marcus Smart",
+     "games": 118
+    },
+    {
+     "player": "Rudy Gobert",
+     "games": 96
+    },
+    {
+     "player": "Clint Capela",
+     "games": 91
+    },
+    {
+     "player": "Dennis Schröder",
+     "games": 91
+    },
+    {
+     "player": "Duncan Robinson",
+     "games": 83
+    }
+   ]
+  },
+  "noFinals": {
+   "page": 64,
+   "title": "Most playoff games played, no NBA Finals games (all time)",
+   "rows": [
+    {
+     "player": "Paul Millsap",
+     "games": 130
+    },
+    {
+     "player": "Paul George",
+     "games": 125
+    },
+    {
+     "player": "Mike Conley",
+     "games": 120
+    },
+    {
+     "player": "Joe Johnson",
+     "games": 120
+    },
+    {
+     "player": "Steve Nash",
+     "games": 120
+    },
+    {
+     "player": "Terry Cummings",
+     "games": 110
+    },
+    {
+     "player": "Jermaine O’Neal",
+     "games": 97
+    },
+    {
+     "player": "Ricky Pierce",
+     "games": 97
+    },
+    {
+     "player": "Rudy Gobert",
+     "games": 96
+    },
+    {
+     "player": "Antonio Davis",
+     "games": 93
+    },
+    {
+     "player": "Sidney Moncrief",
+     "games": 93
+    },
+    {
+     "player": "Tree Rollins",
+     "games": 93
+    }
+   ]
+  },
+  "noFinalsActive": {
+   "page": 64,
+   "title": "Most playoff games played, no NBA Finals games (active)",
+   "rows": [
+    {
+     "player": "Paul George",
+     "games": 125
+    },
+    {
+     "player": "Mike Conley",
+     "games": 120
+    },
+    {
+     "player": "Rudy Gobert",
+     "games": 96
+    },
+    {
+     "player": "Clint Capela",
+     "games": 91
+    },
+    {
+     "player": "Dennis Schröder",
+     "games": 91
+    },
+    {
+     "player": "Jalen Brunson",
+     "games": 81
+    },
+    {
+     "player": "Tobias Harris",
+     "games": 81
+    },
+    {
+     "player": "Donovan Mitchell",
+     "games": 81
+    },
+    {
+     "player": "Landry Shamet",
+     "games": 78
+    },
+    {
+     "player": "Kyle Anderson",
+     "games": 76
+    }
+   ]
+  },
+  "brothers": {
+   "page": 65,
+   "title": "Brothers to win an NBA championship as players",
+   "rows": [
+    {
+     "family": "Antetokounmpos",
+     "text": "Giannis Antetokounmpo (2021 with Milwaukee), Kostas Antetokounmpo (2020 with Los Angeles Lakers) and Thanasis Antetokounmpo (2021 with Milwaukee)"
+    },
+    {
+     "family": "Gasols",
+     "text": "Marc Gasol (2019 with Toronto) and Pau Gasol (2009 and 2010 with Los Angeles Lakers)"
+    },
+    {
+     "family": "Holidays",
+     "text": "Jrue Holiday (2021 with Milwaukee and 2024 with Boston) and Justin Holiday (2015 with Golden State)"
+    }
+   ]
+  },
+  "fathersSons": {
+   "page": 65,
+   "title": "Fathers and sons to win an NBA championship as players",
+   "rows": [
+    {
+     "father": "Rick Barry",
+     "fatherTeam": "Golden State (1975)",
+     "son": "Brent Barry",
+     "sonTeam": "San Antonio (2005, 2007)"
+    },
+    {
+     "father": "Bill Walton",
+     "fatherTeam": "Portland (1977) and Boston (1986)",
+     "son": "Luke Walton",
+     "sonTeam": "L.A. Lakers (2009, 2010)"
+    },
+    {
+     "father": "Matt Guokas Sr.",
+     "fatherTeam": "Philadelphia Warriors (1947)",
+     "son": "Matt Guokas Jr.",
+     "sonTeam": "Philadelphia (1967)"
+    },
+    {
+     "father": "Gary Payton",
+     "fatherTeam": "Miami (2006)",
+     "son": "Gary Payton II",
+     "sonTeam": "Golden State (2022)"
+    },
+    {
+     "father": "Mychal Thompson",
+     "fatherTeam": "L.A. Lakers (1987, 1988)",
+     "son": "Klay Thompson",
+     "sonTeam": "Golden State (2015, 2017, 2018, 2022)"
+    }
+   ]
+  },
+  "lead_ppg": {
+   "page": 66,
+   "title": "NBA Finals leaders in a single season: points per game",
+   "rows": [
+    {
+     "player": "Michael Jordan",
+     "team": "CHI",
+     "season": "1992-93",
+     "games": 6,
+     "pts": 246,
+     "ppg": "41.0"
+    },
+    {
+     "player": "Rick Barry",
+     "team": "SFW",
+     "season": "1966-67",
+     "games": 6,
+     "pts": 245,
+     "ppg": "40.8"
+    },
+    {
+     "player": "Elgin Baylor",
+     "team": "LAL",
+     "season": "1961-62",
+     "games": 7,
+     "pts": 284,
+     "ppg": "40.6"
+    },
+    {
+     "player": "Shaquille O’Neal",
+     "team": "LAL",
+     "season": "1999-00",
+     "games": 6,
+     "pts": 228,
+     "ppg": "38.0"
+    },
+    {
+     "player": "Jerry West",
+     "team": "LAL",
+     "season": "1968-69",
+     "games": 7,
+     "pts": 265,
+     "ppg": "37.9"
+    },
+    {
+     "player": "Shaquille O’Neal",
+     "team": "LAL",
+     "season": "2001-02",
+     "games": 4,
+     "pts": 145,
+     "ppg": "36.3"
+    },
+    {
+     "player": "LeBron James",
+     "team": "CLE",
+     "season": "2014-15",
+     "games": 6,
+     "pts": 215,
+     "ppg": "35.8"
+    },
+    {
+     "player": "Michael Jordan",
+     "team": "CHI",
+     "season": "1991-92",
+     "games": 6,
+     "pts": 215,
+     "ppg": "35.8"
+    },
+    {
+     "player": "Allen Iverson",
+     "team": "PHI",
+     "season": "2000-01",
+     "games": 5,
+     "pts": 178,
+     "ppg": "35.6"
+    },
+    {
+     "player": "Kevin Durant",
+     "team": "GSW",
+     "season": "2016-17",
+     "games": 5,
+     "pts": 176,
+     "ppg": "35.2"
+    }
+   ]
+  },
+  "lead_rpg": {
+   "page": 66,
+   "title": "NBA Finals leaders in a single season: rebounds per game",
+   "rows": [
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1958-59",
+     "games": 4,
+     "reb": 118,
+     "rpg": "29.5"
+    },
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1960-61",
+     "games": 5,
+     "reb": 144,
+     "rpg": "28.8"
+    },
+    {
+     "player": "Wilt Chamberlain",
+     "team": "PHI",
+     "season": "1966-67",
+     "games": 6,
+     "reb": 171,
+     "rpg": "28.5"
+    },
+    {
+     "player": "Wilt Chamberlain",
+     "team": "SFW",
+     "season": "1963-64",
+     "games": 5,
+     "reb": 138,
+     "rpg": "27.6"
+    },
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1961-62",
+     "games": 7,
+     "reb": 189,
+     "rpg": "27.0"
+    },
+    {
+     "player": "Nate Thurmond",
+     "team": "SFW",
+     "season": "1966-67",
+     "games": 6,
+     "reb": 160,
+     "rpg": "26.7"
+    },
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1962-63",
+     "games": 6,
+     "reb": 156,
+     "rpg": "26.0"
+    },
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1963-64",
+     "games": 5,
+     "reb": 126,
+     "rpg": "25.2"
+    },
+    {
+     "player": "Wilt Chamberlain",
+     "team": "LAL",
+     "season": "1968-69",
+     "games": 7,
+     "reb": 175,
+     "rpg": "25.0"
+    },
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1964-65",
+     "games": 5,
+     "reb": 125,
+     "rpg": "25.0"
+    }
+   ]
+  },
+  "lead_apg": {
+   "page": 66,
+   "title": "NBA Finals leaders in a single season: assists per game",
+   "rows": [
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1984-85",
+     "games": 6,
+     "ast": 84,
+     "apg": "14.0"
+    },
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1983-84",
+     "games": 7,
+     "ast": 95,
+     "apg": "13.6"
+    },
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1986-87",
+     "games": 6,
+     "ast": 78,
+     "apg": "13.0"
+    },
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1987-88",
+     "games": 7,
+     "ast": 91,
+     "apg": "13.0"
+    },
+    {
+     "player": "Bob Cousy",
+     "team": "BOS",
+     "season": "1958-59",
+     "games": 4,
+     "ast": 51,
+     "apg": "12.8"
+    },
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1982-83",
+     "games": 4,
+     "ast": 50,
+     "apg": "12.5"
+    },
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1990-91",
+     "games": 5,
+     "ast": 62,
+     "apg": "12.4"
+    },
+    {
+     "player": "Michael Jordan",
+     "team": "CHI",
+     "season": "1990-91",
+     "games": 5,
+     "ast": 57,
+     "apg": "11.4"
+    },
+    {
+     "player": "Bob Cousy",
+     "team": "BOS",
+     "season": "1960-61",
+     "games": 5,
+     "ast": 53,
+     "apg": "10.6"
+    },
+    {
+     "player": "Walt Frazier",
+     "team": "NYK",
+     "season": "1969-70",
+     "games": 7,
+     "ast": 73,
+     "apg": "10.4"
+    }
+   ]
+  },
+  "lead_spg": {
+   "page": 66,
+   "title": "NBA Finals leaders in a single season: steals per game",
+   "rows": [
+    {
+     "player": "Rick Barry",
+     "team": "GSW",
+     "season": "1974-75",
+     "games": 4,
+     "stl": 14,
+     "spg": "3.50"
+    },
+    {
+     "player": "Robert Horry",
+     "team": "HOU",
+     "season": "1994-95",
+     "games": 4,
+     "stl": 12,
+     "spg": "3.00"
+    },
+    {
+     "player": "Isiah Thomas",
+     "team": "DET",
+     "season": "1987-88",
+     "games": 7,
+     "stl": 20,
+     "spg": "2.86"
+    },
+    {
+     "player": "Michael Jordan",
+     "team": "CHI",
+     "season": "1990-91",
+     "games": 5,
+     "stl": 14,
+     "spg": "2.80"
+    },
+    {
+     "player": "Maurice Cheeks",
+     "team": "PHI",
+     "season": "1982-83",
+     "games": 4,
+     "stl": 11,
+     "spg": "2.75"
+    },
+    {
+     "player": "Robert Horry",
+     "team": "LAL",
+     "season": "2001-02",
+     "games": 4,
+     "stl": 11,
+     "spg": "2.75"
+    },
+    {
+     "player": "Larry Bird",
+     "team": "BOS",
+     "season": "1985-86",
+     "games": 6,
+     "stl": 16,
+     "spg": "2.67"
+    },
+    {
+     "player": "Kobe Bryant",
+     "team": "LAL",
+     "season": "2007-08",
+     "games": 6,
+     "stl": 16,
+     "spg": "2.67"
+    },
+    {
+     "player": "Julius Erving",
+     "team": "PHI",
+     "season": "1976-77",
+     "games": 6,
+     "stl": 16,
+     "spg": "2.67"
+    },
+    {
+     "player": "Magic Johnson",
+     "team": "LAL",
+     "season": "1979-80",
+     "games": 6,
+     "stl": 16,
+     "spg": "2.67"
+    },
+    {
+     "player": "Dwyane Wade",
+     "team": "MIA",
+     "season": "2005-06",
+     "games": 6,
+     "stl": 16,
+     "spg": "2.67"
+    }
+   ]
+  },
+  "lead_bpg": {
+   "page": 67,
+   "title": "NBA Finals leaders in a single season: blocks per game",
+   "rows": [
+    {
+     "player": "Tim Duncan",
+     "team": "SAS",
+     "season": "2002-03",
+     "games": 6,
+     "blk": 32,
+     "bpg": "5.33"
+    },
+    {
+     "player": "Kareem Abdul-Jabbar",
+     "team": "LAL",
+     "season": "1979-80",
+     "games": 5,
+     "blk": 23,
+     "bpg": "4.60"
+    },
+    {
+     "player": "Patrick Ewing",
+     "team": "NYK",
+     "season": "1993-94",
+     "games": 7,
+     "blk": 30,
+     "bpg": "4.29"
+    },
+    {
+     "player": "Dwight Howard",
+     "team": "ORL",
+     "season": "2008-09",
+     "games": 5,
+     "blk": 20,
+     "bpg": "4.00"
+    },
+    {
+     "player": "Hakeem Olajuwon",
+     "team": "HOU",
+     "season": "1993-94",
+     "games": 7,
+     "blk": 27,
+     "bpg": "3.86"
+    },
+    {
+     "player": "Bill Walton",
+     "team": "POR",
+     "season": "1976-77",
+     "games": 6,
+     "blk": 22,
+     "bpg": "3.67"
+    },
+    {
+     "player": "Shaquille O'Neal",
+     "team": "LAL",
+     "season": "2000-01",
+     "games": 5,
+     "blk": 17,
+     "bpg": "3.40"
+    },
+    {
+     "player": "Jack Sikma",
+     "team": "SEA",
+     "season": "1978-79",
+     "games": 5,
+     "blk": 16,
+     "bpg": "3.20"
+    },
+    {
+     "player": "Kareem Abdul-Jabbar",
+     "team": "LAL",
+     "season": "1981-82",
+     "games": 6,
+     "blk": 19,
+     "bpg": "3.17"
+    },
+    {
+     "player": "Hakeem Olajuwon",
+     "team": "HOU",
+     "season": "1985-86",
+     "games": 6,
+     "blk": 19,
+     "bpg": "3.17"
+    }
+   ]
+  },
+  "lead_fgPct": {
+   "page": 67,
+   "title": "NBA Finals leaders in a single season: field-goal percentage",
+   "rows": [
+    {
+     "player": "Robert Williams III",
+     "team": "BOS",
+     "season": "2021-22",
+     "games": 6,
+     "fgm": 20,
+     "fga": 26,
+     "pct": ".769"
+    },
+    {
+     "player": "Bill Russell",
+     "team": "BOS",
+     "season": "1964-65",
+     "games": 5,
+     "fgm": 33,
+     "fga": 47,
+     "pct": ".702"
+    },
+    {
+     "player": "Bob Gross",
+     "team": "POR",
+     "season": "1976-77",
+     "games": 6,
+     "fgm": 46,
+     "fga": 69,
+     "pct": ".667"
+    },
+    {
+     "player": "John Paxson",
+     "team": "CHI",
+     "season": "1990-91",
+     "games": 5,
+     "fgm": 32,
+     "fga": 49,
+     "pct": ".653"
+    },
+    {
+     "player": "Mario Elie",
+     "team": "HOU",
+     "season": "1994-95",
+     "games": 4,
+     "fgm": 24,
+     "fga": 37,
+     "pct": ".649"
+    },
+    {
+     "player": "James Worthy",
+     "team": "LAL",
+     "season": "1983-84",
+     "games": 7,
+     "fgm": 67,
+     "fga": 105,
+     "pct": ".638"
+    },
+    {
+     "player": "Tristan Thompson",
+     "team": "CLE",
+     "season": "2015-16",
+     "games": 7,
+     "fgm": 28,
+     "fga": 44,
+     "pct": ".636"
+    },
+    {
+     "player": "Shaquille O'Neal",
+     "team": "LAL",
+     "season": "2003-04",
+     "games": 5,
+     "fgm": 53,
+     "fga": 84,
+     "pct": ".631"
+    },
+    {
+     "player": "Kurt Rambis",
+     "team": "LAL",
+     "season": "1983-84",
+     "games": 7,
+     "fgm": 22,
+     "fga": 35,
+     "pct": ".629"
+    },
+    {
+     "player": "Dennis Rodman",
+     "team": "DET",
+     "season": "1987-88",
+     "games": 7,
+     "fgm": 22,
+     "fga": 35,
+     "pct": ".629"
+    }
+   ]
+  },
+  "lead_fg3Pct": {
+   "page": 67,
+   "title": "NBA Finals leaders in a single season: three-point percentage",
+   "rows": [
+    {
+     "player": "Isiah Thomas",
+     "team": "DET",
+     "season": "1989-90",
+     "games": 5,
+     "fg3m": 11,
+     "fg3a": 16,
+     "pct": ".688"
+    },
+    {
+     "player": "Danny Ainge",
+     "team": "PHX",
+     "season": "1992-93",
+     "games": 6,
+     "fg3m": 8,
+     "fg3a": 12,
+     "pct": ".667"
+    },
+    {
+     "player": "Larry Bird",
+     "team": "BOS",
+     "season": "1983-84",
+     "games": 7,
+     "fg3m": 4,
+     "fg3a": 6,
+     "pct": ".667"
+    },
+    {
+     "player": "Danté Exum",
+     "team": "DAL",
+     "season": "2023-24",
+     "games": 5,
+     "fg3m": 4,
+     "fg3a": 6,
+     "pct": ".667"
+    },
+    {
+     "player": "Derek Fisher",
+     "team": "LAL",
+     "season": "2001-02",
+     "games": 4,
+     "fg3m": 8,
+     "fg3a": 12,
+     "pct": ".667"
+    },
+    {
+     "player": "Tyronn Lue",
+     "team": "LAL",
+     "season": "2000-01",
+     "games": 5,
+     "fg3m": 4,
+     "fg3a": 6,
+     "pct": ".667"
+    },
+    {
+     "player": "John Paxson",
+     "team": "CHI",
+     "season": "1992-93",
+     "games": 6,
+     "fg3m": 9,
+     "fg3a": 14,
+     "pct": ".643"
+    },
+    {
+     "player": "Mike Miller",
+     "team": "MIA",
+     "season": "2011-12",
+     "games": 5,
+     "fg3m": 7,
+     "fg3a": 11,
+     "pct": ".636"
+    },
+    {
+     "player": "Scott Wedman",
+     "team": "BOS",
+     "season": "1984-85",
+     "games": 6,
+     "fg3m": 7,
+     "fg3a": 11,
+     "pct": ".636"
+    },
+    {
+     "player": "Glen Rice",
+     "team": "LAL",
+     "season": "1999-00",
+     "games": 6,
+     "fg3m": 12,
+     "fg3a": 19,
+     "pct": ".632"
+    }
+   ]
+  },
+  "lead_ftPct": {
+   "page": 67,
+   "title": "NBA Finals leaders in a single season: free-throw percentage",
+   "rows": [
+    {
+     "player": "Stephen Curry",
+     "team": "GSW",
+     "season": "2017-18",
+     "games": 4,
+     "fta": 14,
+     "ftm": 14,
+     "pct": "1.000"
+    },
+    {
+     "player": "Vlade Divac",
+     "team": "LAL",
+     "season": "1990-91",
+     "games": 5,
+     "fta": 13,
+     "ftm": 13,
+     "pct": "1.000"
+    },
+    {
+     "player": "Jim Krebs",
+     "team": "LAL",
+     "season": "1961-62",
+     "games": 7,
+     "fta": 11,
+     "ftm": 11,
+     "pct": "1.000"
+    },
+    {
+     "player": "Steve Kuberski",
+     "team": "BOS",
+     "season": "1975-76",
+     "games": 6,
+     "fta": 11,
+     "ftm": 11,
+     "pct": "1.000"
+    },
+    {
+     "player": "Bill Laimbeer",
+     "team": "DET",
+     "season": "1989-90",
+     "games": 5,
+     "fta": 10,
+     "ftm": 10,
+     "pct": "1.000"
+    },
+    {
+     "player": "Bill Laimbeer",
+     "team": "DET",
+     "season": "1987-88",
+     "games": 7,
+     "fta": 10,
+     "ftm": 10,
+     "pct": "1.000"
+    },
+    {
+     "player": "Don Nelson",
+     "team": "BOS",
+     "season": "1975-76",
+     "games": 6,
+     "fta": 10,
+     "ftm": 10,
+     "pct": "1.000"
+    },
+    {
+     "player": "James Posey",
+     "team": "BOS",
+     "season": "2007-08",
+     "games": 6,
+     "fta": 12,
+     "ftm": 12,
+     "pct": "1.000"
+    },
+    {
+     "player": "Duncan Robinson",
+     "team": "MIA",
+     "season": "2019-20",
+     "games": 6,
+     "fta": 15,
+     "ftm": 15,
+     "pct": "1.000"
+    },
+    {
+     "player": "Klay Thompson",
+     "team": "GSW",
+     "season": "2021-22",
+     "games": 6,
+     "fta": 10,
+     "ftm": 10,
+     "pct": "1.000"
+    },
+    {
+     "player": "Derrick White",
+     "team": "BOS",
+     "season": "2023-24",
+     "games": 5,
+     "fta": 10,
+     "ftm": 10,
+     "pct": "1.000"
+    }
+   ]
+  },
+  "pts40": {
+   "page": 68,
+   "title": "Most 40-point games in the NBA Finals",
+   "rows": [
+    {
+     "player": "Jerry West",
+     "n": 10,
+     "last": "May 5, 1969"
+    },
+    {
+     "player": "LeBron James",
+     "n": 8,
+     "last": "Oct. 9, 2020"
+    },
+    {
+     "player": "Michael Jordan",
+     "n": 6,
+     "last": "June 14, 1998"
+    },
+    {
+     "player": "Shaquille O’Neal",
+     "n": 5,
+     "last": "June 7, 2002"
+    },
+    {
+     "player": "Elgin Baylor",
+     "n": 4,
+     "last": "April 24, 1966"
+    },
+    {
+     "player": "Giannis Antetokounmpo",
+     "n": 3,
+     "last": "July 20, 2021"
+    },
+    {
+     "player": "Rick Barry",
+     "n": 3,
+     "last": "April 24, 1967"
+    },
+    {
+     "player": "Bob Pettit",
+     "n": 2,
+     "last": "April 9, 1961"
+    },
+    {
+     "player": "Devin Booker",
+     "n": 2,
+     "last": "July 17, 2021"
+    }
+   ]
+  },
+  "pts50": {
+   "page": 68,
+   "title": "Most 50-point games in the NBA Finals",
+   "rows": [
+    {
+     "player": "Bob Pettit",
+     "n": 1,
+     "last": "April 12, 1958"
+    },
+    {
+     "player": "Elgin Baylor",
+     "n": 1,
+     "last": "April 14, 1962"
+    },
+    {
+     "player": "Giannis Antetokounmpo",
+     "n": 1,
+     "last": "July 20, 2021"
+    },
+    {
+     "player": "Jerry West",
+     "n": 1,
+     "last": "April 23, 1969"
+    },
+    {
+     "player": "LeBron James",
+     "n": 1,
+     "last": "May 31, 2018"
+    },
+    {
+     "player": "Michael Jordan",
+     "n": 1,
+     "last": "June 16, 1993"
+    },
+    {
+     "player": "Rick Barry",
+     "n": 1,
+     "last": "April 18, 1967"
+    }
+   ]
+  },
+  "tripleDoubles": {
+   "page": 68,
+   "title": "Most triple-doubles in NBA Finals history",
+   "rows": [
+    {
+     "player": "LeBron James",
+     "n": 11,
+     "last": "Oct. 11, 2020"
+    },
+    {
+     "player": "Magic Johnson",
+     "n": 8,
+     "last": "June 12, 1991"
+    },
+    {
+     "player": "Draymond Green",
+     "n": 3,
+     "last": "June 13, 2019"
+    },
+    {
+     "player": "Bill Russell",
+     "n": 2,
+     "last": "April 19, 1965"
+    },
+    {
+     "player": "Bob Cousy",
+     "n": 2,
+     "last": "April 5, 1959"
+    },
+    {
+     "player": "Jimmy Butler",
+     "n": 2,
+     "last": "Oct. 9, 2020"
+    },
+    {
+     "player": "Larry Bird",
+     "n": 2,
+     "last": "June 8, 1986"
+    },
+    {
+     "player": "Nikola Jokić",
+     "n": 2,
+     "last": "June 7, 2023"
+    },
+    {
+     "player": "Walt Frazier",
+     "n": 2,
+     "last": "April 26, 1972"
+    },
+    {
+     "player": "Wilt Chamberlain",
+     "n": 2,
+     "last": "April 16, 1967"
+    }
+   ]
+  },
+  "tripleDoublesOneFinals": {
+   "page": 68,
+   "title": "Most triple-doubles in a single NBA Finals",
+   "rows": [
+    {
+     "player": "Draymond Green",
+     "n": 2,
+     "year": 2019
+    },
+    {
+     "player": "Jimmy Butler",
+     "n": 2,
+     "year": 2020
+    },
+    {
+     "player": "Larry Bird",
+     "n": 2,
+     "year": 1986
+    },
+    {
+     "player": "LeBron James",
+     "n": 2,
+     "year": 2017
+    },
+    {
+     "player": "LeBron James",
+     "n": 2,
+     "year": 2015
+    },
+    {
+     "player": "LeBron James",
+     "n": 2,
+     "year": 2013
+    },
+    {
+     "player": "Magic Johnson",
+     "n": 2,
+     "year": 1991
+    },
+    {
+     "player": "Magic Johnson",
+     "n": 2,
+     "year": 1985
+    },
+    {
+     "player": "Magic Johnson",
+     "n": 2,
+     "year": 1984
+    },
+    {
+     "player": "Nikola Jokić",
+     "n": 2,
+     "year": 2023
+    },
+    {
+     "player": "Wilt Chamberlain",
+     "n": 2,
+     "year": 1967
+    }
+   ]
+  },
+  "coachTitles": {
+   "page": 69,
+   "title": "Most NBA championships by head coach",
+   "rows": [
+    {
+     "coach": "Phil Jackson",
+     "titles": 11,
+     "teams": "Chicago Bulls: 1991-93, 1996-98; Los Angeles Lakers: 2000-02, 2009-10"
+    },
+    {
+     "coach": "Red Auerbach",
+     "titles": 9,
+     "teams": "Boston Celtics: 1957, 1959-66"
+    },
+    {
+     "coach": "John Kundla",
+     "titles": 5,
+     "teams": "Minneapolis Lakers: 1949-50, 1952-54"
+    },
+    {
+     "coach": "Gregg Popovich",
+     "titles": 5,
+     "teams": "San Antonio Spurs: 1999, 2003, 2005, 2007, 2014"
+    },
+    {
+     "coach": "Pat Riley",
+     "titles": 5,
+     "teams": "Los Angeles Lakers: 1982, 1985, 1987-88; Miami Heat: 2006"
+    },
+    {
+     "coach": "Steve Kerr",
+     "titles": 4,
+     "teams": "Golden State Warriors: 2015, 2017-18, 2022"
+    },
+    {
+     "coach": "Chuck Daly",
+     "titles": 2,
+     "teams": "Detroit Pistons: 1989-90"
+    },
+    {
+     "coach": "Alex Hannum",
+     "titles": 2,
+     "teams": "St. Louis Hawks: 1958; Philadelphia 76ers: 1967"
+    },
+    {
+     "coach": "Tom Heinsohn",
+     "titles": 2,
+     "teams": "Boston Celtics: 1974, 1976"
+    },
+    {
+     "coach": "Red Holzman",
+     "titles": 2,
+     "teams": "New York Knicks: 1970, 1973"
+    },
+    {
+     "coach": "K.C. Jones",
+     "titles": 2,
+     "teams": "Boston Celtics: 1984, 1986"
+    },
+    {
+     "coach": "Bill Russell",
+     "titles": 2,
+     "teams": "Boston Celtics: 1968-69"
+    },
+    {
+     "coach": "Erik Spoelstra",
+     "titles": 2,
+     "teams": "Miami Heat: 2012-13"
+    },
+    {
+     "coach": "Rudy Tomjanovich",
+     "titles": 2,
+     "teams": "Houston Rockets: 1994-95"
+    }
+   ]
+  },
+  "coachFinals": {
+   "page": 69,
+   "title": "Most NBA Finals series coached",
+   "rows": [
+    {
+     "coach": "Phil Jackson",
+     "n": 13
+    },
+    {
+     "coach": "Red Auerbach",
+     "n": 11
+    },
+    {
+     "coach": "Pat Riley",
+     "n": 9
+    },
+    {
+     "coach": "Steve Kerr",
+     "n": 6
+    },
+    {
+     "coach": "John Kundla",
+     "n": 6
+    },
+    {
+     "coach": "Gregg Popovich",
+     "n": 6
+    },
+    {
+     "coach": "Erik Spoelstra",
+     "n": 6
+    },
+    {
+     "coach": "K.C. Jones",
+     "n": 5
+    }
+   ]
+  },
+  "coachFinalsStreak": {
+   "page": 69,
+   "title": "Most consecutive NBA Finals series coached",
+   "rows": [
+    {
+     "coach": "Red Auerbach",
+     "team": "Boston",
+     "n": 10,
+     "years": "1957-66"
+    },
+    {
+     "coach": "Steve Kerr",
+     "team": "Golden State",
+     "n": 5,
+     "years": "2015-19"
+    },
+    {
+     "coach": "K.C. Jones",
+     "team": "Boston",
+     "n": 4,
+     "years": "1984-87"
+    },
+    {
+     "coach": "Pat Riley",
+     "team": "L.A. Lakers",
+     "n": 4,
+     "years": "1982-85"
+    },
+    {
+     "coach": "Erik Spoelstra",
+     "team": "Miami",
+     "n": 4,
+     "years": "2011-14"
+    }
+   ]
+  },
+  "coachWait": {
+   "page": 70,
+   "title": "Seasons as NBA head coach before winning a first championship",
+   "rows": [
+    {
+     "coach": "Larry Brown",
+     "first": 2004,
+     "team": "Detroit Pistons",
+     "seasons": 21
+    },
+    {
+     "coach": "Red Auerbach",
+     "first": 1957,
+     "team": "Boston Celtics",
+     "seasons": 11
+    },
+    {
+     "coach": "Bill Fitch",
+     "first": 1981,
+     "team": "Boston Celtics",
+     "seasons": 11
+    },
+    {
+     "coach": "Michael Malone",
+     "first": 2023,
+     "team": "Denver Nuggets",
+     "seasons": 10
+    },
+    {
+     "coach": "Dick Motta",
+     "first": 1978,
+     "team": "Washington Bullets",
+     "seasons": 10
+    },
+    {
+     "coach": "Rick Carlisle",
+     "first": 2011,
+     "team": "Dallas Mavericks",
+     "seasons": 9
+    },
+    {
+     "coach": "Jack Ramsay",
+     "first": 1977,
+     "team": "Portland Trail Blazers",
+     "seasons": 9
+    },
+    {
+     "coach": "Doc Rivers",
+     "first": 2008,
+     "team": "Boston Celtics",
+     "seasons": 9
+    },
+    {
+     "coach": "Frank Vogel",
+     "first": 2020,
+     "team": "Los Angeles Lakers",
+     "seasons": 9
+    },
+    {
+     "coach": "Mike Budenholzer",
+     "first": 2021,
+     "team": "Milwaukee Bucks",
+     "seasons": 8
+    },
+    {
+     "coach": "Chuck Daly",
+     "first": 1989,
+     "team": "Detroit Pistons",
+     "seasons": 7
+    },
+    {
+     "coach": "Red Holzman",
+     "first": 1970,
+     "team": "New York Knicks",
+     "seasons": 7
+    },
+    {
+     "coach": "Lenny Wilkens",
+     "first": 1979,
+     "team": "Seattle SuperSonics",
+     "seasons": 7
+    },
+    {
+     "coach": "Al Attles",
+     "first": 1975,
+     "team": "Golden State Warriors",
+     "seasons": 6
+    },
+    {
+     "coach": "Al Cervi",
+     "first": 1955,
+     "team": "Syracuse Nationals",
+     "seasons": 6
+    },
+    {
+     "coach": "Billy Cunningham",
+     "first": 1983,
+     "team": "Philadelphia 76ers",
+     "seasons": 6
+    },
+    {
+     "coach": "Mark Daigneault",
+     "first": 2025,
+     "team": "Oklahoma City Thunder",
+     "seasons": 5
+    },
+    {
+     "coach": "Tom Heinsohn",
+     "first": 1974,
+     "team": "Boston Celtics",
+     "seasons": 5
+    },
+    {
+     "coach": "K.C. Jones",
+     "first": 1984,
+     "team": "Boston Celtics",
+     "seasons": 4
+    },
+    {
+     "coach": "Erik Spoelstra",
+     "first": 2012,
+     "team": "Miami Heat",
+     "seasons": 4
+    },
+    {
+     "coach": "Larry Costello",
+     "first": 1971,
+     "team": "Milwaukee Bucks",
+     "seasons": 3
+    },
+    {
+     "coach": "Les Harrison",
+     "first": 1951,
+     "team": "Rochester Royals",
+     "seasons": 3
+    },
+    {
+     "coach": "Gregg Popovich",
+     "first": 1999,
+     "team": "San Antonio Spurs",
+     "seasons": 3
+    },
+    {
+     "coach": "Bill Sharman",
+     "first": 1972,
+     "team": "Los Angeles Lakers",
+     "seasons": 3
+    },
+    {
+     "coach": "Rudy Tomjanovich",
+     "first": 1994,
+     "team": "Houston Rockets",
+     "seasons": 3
+    },
+    {
+     "coach": "Alex Hannum",
+     "first": 1958,
+     "team": "St. Louis Hawks",
+     "seasons": 2
+    },
+    {
+     "coach": "Phil Jackson",
+     "first": 1991,
+     "team": "Chicago Bulls",
+     "seasons": 2
+    },
+    {
+     "coach": "Joe Mazzulla",
+     "first": 2024,
+     "team": "Boston Celtics",
+     "seasons": 2
+    },
+    {
+     "coach": "Bill Russell",
+     "first": 1968,
+     "team": "Boston Celtics",
+     "seasons": 2
+    },
+    {
+     "coach": "Eddie Gottlieb",
+     "first": 1947,
+     "team": "Philadelphia Warriors",
+     "seasons": 1
+    },
+    {
+     "coach": "Buddy Jeannette",
+     "first": 1948,
+     "team": "Baltimore Bullets",
+     "seasons": 1
+    },
+    {
+     "coach": "Steve Kerr",
+     "first": 2015,
+     "team": "Golden State Warriors",
+     "seasons": 1
+    },
+    {
+     "coach": "John Kundla",
+     "first": 1949,
+     "team": "Minneapolis Lakers",
+     "seasons": 1
+    },
+    {
+     "coach": "Tyronn Lue",
+     "first": 2016,
+     "team": "Cleveland Cavaliers",
+     "seasons": 1
+    },
+    {
+     "coach": "Nick Nurse",
+     "first": 2019,
+     "team": "Toronto Raptors",
+     "seasons": 1
+    },
+    {
+     "coach": "Pat Riley",
+     "first": 1982,
+     "team": "Los Angeles Lakers",
+     "seasons": 1
+    },
+    {
+     "coach": "George Senesky",
+     "first": 1956,
+     "team": "Philadelphia Warriors",
+     "seasons": 1
+    },
+    {
+     "coach": "Paul Westhead",
+     "first": 1980,
+     "team": "Los Angeles Lakers",
+     "seasons": 1
+    }
+   ]
+  },
+  "coachVsPlayedFor": {
+   "page": 70,
+   "title": "Head coaches in the NBA Finals against teams for which they played",
+   "rows": [
+    {
+     "year": 2018,
+     "coach": "Steve Kerr",
+     "team": "Golden State",
+     "opp": "Cleveland",
+     "result": "Won",
+     "series": "4-0"
+    },
+    {
+     "year": 2017,
+     "coach": "Steve Kerr",
+     "team": "Golden State",
+     "opp": "Cleveland",
+     "result": "Won",
+     "series": "4-1"
+    },
+    {
+     "year": 2016,
+     "coach": "Steve Kerr",
+     "team": "Golden State",
+     "opp": "Cleveland",
+     "result": "Lost",
+     "series": "4-3"
+    },
+    {
+     "year": 2015,
+     "coach": "Steve Kerr",
+     "team": "Golden State",
+     "opp": "Cleveland",
+     "result": "Won",
+     "series": "4-2"
+    },
+    {
+     "year": 2002,
+     "coach": "Phil Jackson",
+     "team": "L.A. Lakers",
+     "opp": "New Jersey",
+     "result": "Won",
+     "series": "4-0"
+    },
+    {
+     "year": 2002,
+     "coach": "Byron Scott",
+     "team": "New Jersey",
+     "opp": "L.A. Lakers",
+     "result": "Lost",
+     "series": "4-0"
+    },
+    {
+     "year": 1998,
+     "coach": "Jerry Sloan",
+     "team": "Utah",
+     "opp": "Chicago",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1997,
+     "coach": "Jerry Sloan",
+     "team": "Utah",
+     "opp": "Chicago",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1994,
+     "coach": "Pat Riley",
+     "team": "New York",
+     "opp": "Houston",
+     "result": "Lost",
+     "series": "4-3"
+    },
+    {
+     "year": 1992,
+     "coach": "Rick Adelman",
+     "team": "Portland",
+     "opp": "Chicago",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1960,
+     "coach": "Ed Macauley",
+     "team": "St. Louis",
+     "opp": "Boston",
+     "result": "Lost",
+     "series": "4-3"
+    }
+   ]
+  },
+  "coachVsCoached": {
+   "page": 70,
+   "title": "Head coaches in the NBA Finals against teams for which they coached",
+   "rows": [
+    {
+     "year": 2005,
+     "coach": "Larry Brown",
+     "team": "Detroit",
+     "opp": "San Antonio",
+     "result": "Lost",
+     "series": "4-3"
+    },
+    {
+     "year": 1998,
+     "coach": "Jerry Sloan",
+     "team": "Utah",
+     "opp": "Chicago",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1997,
+     "coach": "Jerry Sloan",
+     "team": "Utah",
+     "opp": "Chicago",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1986,
+     "coach": "Bill Fitch",
+     "team": "Houston",
+     "opp": "Boston",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1977,
+     "coach": "Jack Ramsay",
+     "team": "Portland",
+     "opp": "Philadelphia",
+     "result": "Won",
+     "series": "4-2"
+    },
+    {
+     "year": 1967,
+     "coach": "Alex Hannum",
+     "team": "Philadelphia",
+     "opp": "San Francisco",
+     "result": "Won",
+     "series": "4-2"
+    },
+    {
+     "year": 1961,
+     "coach": "Red Auerbach",
+     "team": "Boston",
+     "opp": "St. Louis",
+     "result": "Won",
+     "series": "4-1"
+    },
+    {
+     "year": 1960,
+     "coach": "Red Auerbach",
+     "team": "Boston",
+     "opp": "St. Louis",
+     "result": "Won",
+     "series": "4-3"
+    },
+    {
+     "year": 1958,
+     "coach": "Red Auerbach",
+     "team": "Boston",
+     "opp": "St. Louis",
+     "result": "Lost",
+     "series": "4-2"
+    },
+    {
+     "year": 1957,
+     "coach": "Red Auerbach",
+     "team": "Boston",
+     "opp": "St. Louis",
+     "result": "Won",
+     "series": "4-3"
+    }
+   ],
+   "note": "Note: Red Auerbach coached the Hawks in Tri-Cities before their moves to Milwaukee and St. Louis."
+  },
+  "playerAndCoach": {
+   "page": 71,
+   "title": "NBA champions as both player and head coach",
+   "rows": [
+    {
+     "name": "Rick Carlisle",
+     "player": "Boston Celtics (1986)",
+     "coach": "Dallas Mavericks (2011)"
+    },
+    {
+     "name": "Larry Costello",
+     "player": "Philadelphia 76ers (1967)",
+     "coach": "Milwaukee Bucks (1971)"
+    },
+    {
+     "name": "Billy Cunningham",
+     "player": "Philadelphia 76ers (1967)",
+     "coach": "Philadelphia 76ers (1983)"
+    },
+    {
+     "name": "Tom Heinsohn",
+     "player": "Boston Celtics (1957, 1959-65)",
+     "coach": "Boston Celtics (1974, 1976)"
+    },
+    {
+     "name": "Red Holzman",
+     "player": "Rochester Royals (1951)",
+     "coach": "New York Knicks (1970, 1973)"
+    },
+    {
+     "name": "Phil Jackson",
+     "player": "New York Knicks (1973)",
+     "coach": "Chicago Bulls (1991-93, 1996-98); Los Angeles Lakers (2000-02, 2009-10)"
+    },
+    {
+     "name": "Buddy Jeannette",
+     "player": "Baltimore Bullets (1948)",
+     "coach": "Baltimore Bullets (1948)"
+    },
+    {
+     "name": "K.C. Jones",
+     "player": "Boston Celtics (1959-66)",
+     "coach": "Boston Celtics (1984, 1986)"
+    },
+    {
+     "name": "Steve Kerr",
+     "player": "Chicago Bulls (1996-98); San Antonio Spurs (1999, 2003)",
+     "coach": "Golden State Warriors (2015, 2017-18, 2022)"
+    },
+    {
+     "name": "Tyronn Lue",
+     "player": "Los Angeles Lakers (2001)",
+     "coach": "Cleveland Cavaliers (2016)"
+    },
+    {
+     "name": "Pat Riley",
+     "player": "Los Angeles Lakers (1972)",
+     "coach": "Los Angeles Lakers (1982, 1985, 1987-88); Miami Heat (2006)"
+    },
+    {
+     "name": "Bill Russell",
+     "player": "Boston Celtics (1957, 1959-66, 1968-69)",
+     "coach": "Boston Celtics (1968-69)"
+    },
+    {
+     "name": "George Senesky",
+     "player": "Philadelphia Warriors (1947)",
+     "coach": "Philadelphia Warriors (1956)"
+    },
+    {
+     "name": "Bill Sharman",
+     "player": "Boston Celtics (1957, 1959-61)",
+     "coach": "Los Angeles Lakers (1972)"
+    }
+   ]
+  },
+  "mvpInFinals": {
+   "page": 72,
+   "title": "Regular-season MVPs in the NBA Finals in the same season",
+   "rows": [
+    {
+     "season": "2024-25",
+     "player": "Shai Gilgeous-Alexander",
+     "team": "Oklahoma City Thunder",
+     "result": "Defeated Indiana"
+    },
+    {
+     "season": "2015-16",
+     "player": "Stephen Curry",
+     "team": "Golden State Warriors",
+     "result": "Lost to Cleveland"
+    },
+    {
+     "season": "2014-15",
+     "player": "Stephen Curry",
+     "team": "Golden State Warriors",
+     "result": "Defeated Cleveland"
+    },
+    {
+     "season": "2012-13",
+     "player": "LeBron James",
+     "team": "Miami Heat",
+     "result": "Defeated San Antonio"
+    },
+    {
+     "season": "2011-12",
+     "player": "LeBron James",
+     "team": "Miami Heat",
+     "result": "Defeated Oklahoma City"
+    },
+    {
+     "season": "2007-08",
+     "player": "Kobe Bryant",
+     "team": "Los Angeles Lakers",
+     "result": "Lost to Boston"
+    },
+    {
+     "season": "2002-03",
+     "player": "Tim Duncan",
+     "team": "San Antonio Spurs",
+     "result": "Defeated New Jersey"
+    },
+    {
+     "season": "2000-01",
+     "player": "Allen Iverson",
+     "team": "Philadelphia 76ers",
+     "result": "Lost to L.A. Lakers"
+    },
+    {
+     "season": "1999-00",
+     "player": "Shaquille O’Neal",
+     "team": "Los Angeles Lakers",
+     "result": "Defeated Indiana"
+    },
+    {
+     "season": "1997-98",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls",
+     "result": "Defeated Utah"
+    },
+    {
+     "season": "1996-97",
+     "player": "Karl Malone",
+     "team": "Utah Jazz",
+     "result": "Lost to Chicago"
+    },
+    {
+     "season": "1995-96",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls",
+     "result": "Defeated Seattle"
+    },
+    {
+     "season": "1993-94",
+     "player": "Hakeem Olajuwon",
+     "team": "Houston Rockets",
+     "result": "Defeated New York"
+    },
+    {
+     "season": "1992-93",
+     "player": "Charles Barkley",
+     "team": "Phoenix Suns",
+     "result": "Lost to Chicago"
+    },
+    {
+     "season": "1991-92",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls",
+     "result": "Defeated Portland"
+    },
+    {
+     "season": "1990-91",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1988-89",
+     "player": "Magic Johnson",
+     "team": "Los Angeles Lakers",
+     "result": "Lost to Detroit"
+    },
+    {
+     "season": "1986-87",
+     "player": "Magic Johnson",
+     "team": "Los Angeles Lakers",
+     "result": "Defeated Boston"
+    },
+    {
+     "season": "1985-86",
+     "player": "Larry Bird",
+     "team": "Boston Celtics",
+     "result": "Defeated Houston"
+    },
+    {
+     "season": "1984-85",
+     "player": "Larry Bird",
+     "team": "Boston Celtics",
+     "result": "Lost to L.A. Lakers"
+    },
+    {
+     "season": "1983-84",
+     "player": "Larry Bird",
+     "team": "Boston Celtics",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1982-83",
+     "player": "Moses Malone",
+     "team": "Philadelphia 76ers",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1979-80",
+     "player": "Kareem Abdul-Jabbar",
+     "team": "Los Angeles Lakers",
+     "result": "Defeated Philadelphia"
+    },
+    {
+     "season": "1973-74",
+     "player": "Kareem Abdul-Jabbar",
+     "team": "Milwaukee Bucks",
+     "result": "Lost to Boston"
+    },
+    {
+     "season": "1970-71",
+     "player": "Kareem Abdul-Jabbar",
+     "team": "Milwaukee Bucks",
+     "result": "Defeated Baltimore"
+    },
+    {
+     "season": "1969-70",
+     "player": "Willis Reed",
+     "team": "New York Knicks",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1966-67",
+     "player": "Wilt Chamberlain",
+     "team": "Philadelphia 76ers",
+     "result": "Defeated San Francisco"
+    },
+    {
+     "season": "1964-65",
+     "player": "Bill Russell",
+     "team": "Boston Celtics",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1962-63",
+     "player": "Bill Russell",
+     "team": "Boston Celtics",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1961-62",
+     "player": "Bill Russell",
+     "team": "Boston Celtics",
+     "result": "Defeated L.A. Lakers"
+    },
+    {
+     "season": "1960-61",
+     "player": "Bill Russell",
+     "team": "Boston Celtics",
+     "result": "Defeated St. Louis"
+    },
+    {
+     "season": "1957-58",
+     "player": "Bill Russell",
+     "team": "Boston Celtics",
+     "result": "Lost to St. Louis"
+    },
+    {
+     "season": "1956-57",
+     "player": "Bob Cousy",
+     "team": "Boston Celtics",
+     "result": "Defeated St. Louis"
+    }
+   ],
+   "intro": "The NBA Most Valuable Player Award has been presented annually since the 1955-56 season. The regular-season MVP has reached the NBA Finals 33 times in that span, and those teams are 24-9 in the series."
+  },
+  "mvpBoth": {
+   "page": 72,
+   "title": "Regular-season and NBA Finals MVP in the same season",
+   "rows": [
+    {
+     "season": "2024-25",
+     "player": "Shai Gilgeous-Alexander",
+     "team": "Oklahoma City Thunder"
+    },
+    {
+     "season": "2012-13",
+     "player": "LeBron James",
+     "team": "Miami Heat"
+    },
+    {
+     "season": "2011-12",
+     "player": "LeBron James",
+     "team": "Miami Heat"
+    },
+    {
+     "season": "2002-03",
+     "player": "Tim Duncan",
+     "team": "San Antonio Spurs"
+    },
+    {
+     "season": "1999-00",
+     "player": "Shaquille O’Neal",
+     "team": "Los Angeles Lakers"
+    },
+    {
+     "season": "1997-98",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls"
+    },
+    {
+     "season": "1995-96",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls"
+    },
+    {
+     "season": "1993-94",
+     "player": "Hakeem Olajuwon",
+     "team": "Houston Rockets"
+    },
+    {
+     "season": "1991-92",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls"
+    },
+    {
+     "season": "1990-91",
+     "player": "Michael Jordan",
+     "team": "Chicago Bulls"
+    },
+    {
+     "season": "1986-87",
+     "player": "Magic Johnson",
+     "team": "Los Angeles Lakers"
+    },
+    {
+     "season": "1985-86",
+     "player": "Larry Bird",
+     "team": "Boston Celtics"
+    },
+    {
+     "season": "1983-84",
+     "player": "Larry Bird",
+     "team": "Boston Celtics"
+    },
+    {
+     "season": "1982-83",
+     "player": "Moses Malone",
+     "team": "Philadelphia 76ers"
+    },
+    {
+     "season": "1970-71",
+     "player": "Kareem Abdul-Jabbar",
+     "team": "Milwaukee Bucks"
+    },
+    {
+     "season": "1969-70",
+     "player": "Willis Reed",
+     "team": "New York Knicks"
+    }
+   ]
+  },
+  "finalsMvps": {
+   "page": 72,
+   "title": "Most NBA Finals MVP awards",
+   "rows": [
+    {
+     "player": "Michael Jordan",
+     "n": 6,
+     "years": "1991-93; 1996-98"
+    },
+    {
+     "player": "LeBron James",
+     "n": 4,
+     "years": "2012-13; 2016; 2020"
+    },
+    {
+     "player": "Tim Duncan",
+     "n": 3,
+     "years": "1999, 2003, 2005"
+    },
+    {
+     "player": "Magic Johnson",
+     "n": 3,
+     "years": "1980, 1982, 1987"
+    },
+    {
+     "player": "Shaquille O’Neal",
+     "n": 3,
+     "years": "2000-02"
+    },
+    {
+     "player": "Kareem Abdul-Jabbar",
+     "n": 2,
+     "years": "1971, 1985"
+    },
+    {
+     "player": "Larry Bird",
+     "n": 2,
+     "years": "1984, 1986"
+    },
+    {
+     "player": "Kobe Bryant",
+     "n": 2,
+     "years": "2009-10"
+    },
+    {
+     "player": "Kevin Durant",
+     "n": 2,
+     "years": "2017-18"
+    },
+    {
+     "player": "Kawhi Leonard",
+     "n": 2,
+     "years": "2014, 2019"
+    },
+    {
+     "player": "Hakeem Olajuwon",
+     "n": 2,
+     "years": "1994-95"
+    },
+    {
+     "player": "Willis Reed",
+     "n": 2,
+     "years": "1970, 1973"
+    }
+   ],
+   "note": "Note: The NBA first presented the Finals MVP award in 1969. In 2009, the award was named after Bill Russell, with the winner receiving The Bill Russell Trophy."
+  }
+ }
+}

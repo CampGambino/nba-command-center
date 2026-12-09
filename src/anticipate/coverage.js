@@ -91,6 +91,9 @@ export const COVERAGE = [
   { page: "records", id: "fncar", title: "Finals career leaders", gap: true, why: "no Finals game until June 2027; on the day of one a career mark within reach could be a line (the user's call)" },
   { page: "records", id: "fnteam", title: "Teams in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a team's Finals record could be a line (the user's call)" },
   { page: "records", id: "fncoach", title: "Coaches in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a coach's Finals record could be a line (the user's call)" },
+  // The Finals Guide's facts and figures (0.302.0): pp. 51-72 checked and brought through 2026. History; nothing is built from them.
+  { page: "records", id: "fnfchg", title: "Finals facts and figures: what the last Finals changed", why: "a look back at the last Finals; no line is built from it" },
+  { page: "records", id: "fnftab", title: "Finals facts and figures (52 tables: titles, seeds, scenarios, comebacks, Game 7s, players, coaches, MVPs)", why: "history; the series scenarios could feed a line during a Finals (no Finals game until June 2027)" },
   { page: "records", id: "pichg", title: "Play-In: what the last Play-In changed", why: "a look back at the last Play-In; no line is built from it" },
   { page: "records", id: "piyr", title: "Play-In year by year", why: "reference: the games, standings and seeds the other Play-In tables are counted from" },
   { page: "records", id: "piteam", title: "Teams in the Play-In", gap: true, why: "no play-in game until April 2027; on the day of one a team's Play-In record could be a line (the user's call)" },

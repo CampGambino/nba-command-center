@@ -296,8 +296,17 @@
   <h2 id="fncoaches">Coaches in the Finals</h2>
   <div class="controls"><select id="fncshow"><option value="victories">Most wins</option><option value="pct">Best percentage (15 or more games)</option><option value="games">Most games</option><option value="all">Every coach</option></select></div>
   <div class="scroll"><table id="fncoach"></table></div>
+  <h2 id="fnfig">Facts and figures</h2>
+  <div class="key" id="fnffacts">Loading…</div>
+  <h3 class="sub">What the 2026 Finals changed in them</h3>
+  <div class="scroll"><table id="fnfchg"></table></div>
+  <div class="controls"><select id="fnfpick"></select></div>
+  <div class="key" id="fnfhead"></div>
+  <div class="scroll"><table id="fnftab"></table></div>
+  <div class="key" id="fnfkey"></div>
   <h2 id="fnchecks">How it was read and checked</h2>
   <div class="key" id="fnkey"></div>
+  <div class="key" id="fnfslips"></div>
   </section>
 
   <section data-tab="playin">
@@ -775,8 +784,44 @@ fetch("ref/nba-finals.json").then((r) => r.json()).then((J) => {
     `<b>Where the two NBA books differ:</b> ${J.booksDiffer.map((d) => `${esc(d.where)}: ${esc(d.finalsGuide)} in the Finals Guide, ${esc(d.nbaGuide)} in the NBA Guide (${esc(d.why)})`).join("; ")}.<br>` +
     `<b>Slips in the Finals Guide:</b> ${J.errata.map((e) => `p. ${e.page}, ${esc(e.where.toLowerCase())}: "${esc(e.printed)}" for ${esc(e.read)} (${esc(e.why)})`).join("; ")}.<br>` +
     `<b>Not proven:</b> the ${J.through} rows of the rookie and first-game lists and of the total points table have no second printing; who was a rookie comes from this site's game logs; ESPN has no record of ${esc(J.espn.missing.join(", "))} and no box score for ${esc(J.espn.noBox.join(", "))}; before 1994 ESPN's rows can have the two teams on the wrong sides (${J.espn.wrongSides.join(", ")}), so for those years only its dates were used. ` +
-    `Not on this tab yet: the guide's facts and figures (pages 50 to 72). Its records by series type and its record book are under Record book.`;
+    `The guide's facts and figures (pages 51 to 72) are checked table by table under Facts and figures (above). Its records by series type and its record book are under Record book.`;
 }).catch(() => { $("fnfacts").textContent = "The Finals tables could not be loaded."; });
+
+// 0.302.0: the Finals Guide's facts and figures (ref/nba-finals-facts.json: its 52 tables of pp. 51-72 as printed through 2025,
+// each checked against the guide's own results and what this site holds, with the 2026 Finals added by
+// tools/postseason/build-finals-facts.mjs). The user, 12/9: "you can start on Finals guide pdf"; 12/8: "try to capture as many
+// things correctly and be thorough as to not misread or misapply data. it's very dense."
+fetch("ref/nba-finals-facts.json").then((r) => r.json()).then((F) => {
+  const T = F.tables, NEW = `<span class="tag tonight">${F.through}</span>`, n = Object.keys(T).length;
+  $("fnffacts").innerHTML = `The ${n} tables of the Finals Guide's facts and figures (pages 51 to 72): titles and Finals by franchise, seeds since 1984, series scenarios, comebacks, Game 7s, ` +
+    `the best regular seasons, players' and coaches' lists, single-Finals leaders and MVPs. Each is as printed through ${F.through - 1}, checked against the guide's own year-by-year results and what this site ` +
+    `already holds (ESPN's games, box scores and plays; the NBA Guide's standings, team pages and awards), with the ${F.through} Finals added. Each table's checks are under it; the guide's slips are at the foot of the tab.`;
+  $("fnfchg").innerHTML = F.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
+  $("fnfpick").innerHTML = F.groups.map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.map((k) => `<option value="${k}">${esc(T[k].title)}</option>`).join("")}</optgroup>`).join("");
+  const conf = (c) => (c.tbd ? "TBD" : `${esc(c.w)} (${c.ws}) def. ${esc(c.l)} (${c.ls})`);
+  const cell = (k, v) => (v == null ? `<span class="dim">${k === "next" ? "being played" : "–"}</span>` : Array.isArray(v) ? esc(v.join(" to ")) : typeof v === "object" ? conf(v)
+    : k === "pct" && typeof v === "number" ? v.toFixed(1) : k === "tied" ? (v ? "yes" : "") : esc(String(v)));
+  // what a changed row was before 2026: one number alone, a won-lost record as one, several with their headers
+  const was = (t, r) => {
+    if (!r.was) return "";
+    const ks = t.cols.filter(([c]) => r.was[c] !== undefined && r.was[c] !== r[c] && c !== "pct");
+    const txt = t === T.scenarios ? `${r.was.w}-${r.was.l}` : ks.length === 1 ? r.was[ks[0][0]] : ks.map(([c, h]) => `${h.toLowerCase()} ${r.was[c]}`).join(", ");
+    return ks.length ? ` <span class="dim">(was ${esc(txt)})</span>` : "";
+  };
+  const note = (r) => (r.added ? ` <span class="dim">(${esc(r.added)})</span>` : r.printed ? ` <span class="dim">(printed: ${esc(r.printed)})</span>` : "");
+  function draw() {
+    const k = $("fnfpick").value, t = T[k];
+    $("fnfhead").innerHTML = `<b>${esc(t.title)}</b> (p. ${t.page}). ` + [t.intro, ...(t.notes || []), t.note].filter(Boolean).map(esc).join(" ");
+    $("fnftab").innerHTML = `<tr>${t.cols.map(([, h, num]) => `<th${num ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr>` +
+      t.rows.map((r) => `<tr>${t.cols.map(([c, , num], i) => `<td${num ? ' class="num"' : ""}>${cell(c, r[c])}${i === 0 && r.new ? " " + NEW : ""}${i === t.cols.length - 1 ? was(t, r) + note(r) : ""}</td>`).join("")}</tr>`).join("") +
+      (t.gone || []).map((r) => `<tr class="dim">${t.cols.map(([c, , num], i) => `<td${num ? ' class="num"' : ""}>${i === 0 ? `<s>${esc(r[c])}</s>` : esc(r[c] ?? "")}${i === t.cols.length - 1 ? ` (${esc(r.why)})` : ""}</td>`).join("")}</tr>`).join("");
+    $("fnfkey").innerHTML = (t.check.length ? `<b>Checked:</b> ${t.check.map(esc).join(" ")}` : `<b>Not checked:</b> nothing else prints this list; ${F.through} adds no one to it (by hand, from the Knicks' Finals roster).`) +
+      (t.after ? ` <b>${F.through}:</b> ${esc(t.after.replace(new RegExp(`^${F.through}: `), ""))}` : "");
+  }
+  $("fnfpick").onchange = draw; draw();
+  $("fnfslips").innerHTML = `<b>Facts and figures (pp. 51-72):</b> each table's checks are under it. <b>Slips in those pages:</b> ${F.errata.map((e) => `p. ${e.page}, ${esc(e.where)}: "${esc(e.printed)}" for ${esc(e.read)} (${esc(e.why)})`).join("; ")}.<br>` +
+    `<b>Not proven:</b> ${F.notProven.map(esc).join(" ")}`;
+}).catch(() => { $("fnffacts").textContent = "The facts and figures could not be loaded."; });
 
 // 0.277.0: the Play-In Tournament (ref/nba-playin.json: every table of the NBA's 2026 Play-In guide, counted from ESPN's 37
 // play-in games by tools/postseason/build-playin.mjs; the guide, printed through 2025, and the NBA Guide 2026-27, printed
