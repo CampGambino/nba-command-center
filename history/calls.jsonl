@@ -1544,3 +1544,27 @@
 {"d":"2026-12-07","team":"CHI","player":"Leonard Miller","what":"200 field goals","need":9,"got":0,"p":0.085,"hit":false,"stat":"fgm","pPlay":0.95,"played":true}
 {"d":"2026-12-07","team":"TOR","player":"Jamal Shead","what":"300 rebounds","need":4,"got":3,"p":0.063,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
 {"d":"2026-12-07","team":"NOP","player":"Trendon Watford","what":"100 blocks","need":2,"got":1,"p":0.055,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"ATL","player":"Jalen Johnson","what":"record (records): 175 rebounds","need":4,"got":7,"p":0.968,"hit":true,"stat":"reb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"ATL","player":"Jalen Johnson","what":"record (records): 173 rebounds","need":2,"got":7,"p":0.965,"hit":true,"stat":"reb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"ATL","player":"Jalen Johnson","what":"record (records): 144 defensive rebounds","need":3,"got":4,"p":0.963,"hit":true,"stat":"dreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"SAS","player":"Victor Wembanyama","what":"record (records): 35 blocks","need":2,"got":3,"p":0.863,"hit":true,"stat":"blk","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"BOS","player":"Mitchell Robinson","what":"record (records): 60 offensive rebounds","need":1,"got":4,"p":0.86,"hit":true,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"BOS","player":"Paul George","what":"record (records): pass John Stockton in points","need":11,"got":9,"p":0.777,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"SAS","player":"Devin Vassell","what":"record (records): 51 3-pointers","need":1,"got":3,"p":0.732,"hit":true,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"MEM","player":"Zach Edey","what":"800 rebounds","need":6,"got":11,"p":0.729,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"BOS","player":"Jayson Tatum","what":"14700 points","need":22,"got":33,"p":0.728,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"BOS","player":"Sam Hauser","what":"2800 points","need":7,"got":3,"p":0.617,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"BOS","player":"Paul George","what":"record (records): pass Gus Williams in steals","need":2,"got":3,"p":0.569,"hit":true,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"SAS","player":"De'Aaron Fox","what":"record (records): 27 steals","need":1,"got":0,"p":0.558,"hit":false,"stat":"stl","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"SAS","player":"Devin Vassell","what":"1500 rebounds","need":4,"got":3,"p":0.53,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"SAS","player":"Victor Wembanyama","what":"record (records): 36 blocks","need":3,"got":3,"p":0.525,"hit":true,"stat":"blk","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"SAS","player":"De'Aaron Fox","what":"250 blocks","need":1,"got":0,"p":0.416,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"SAS","player":"Harrison Barnes","what":"1600 3-pointers","need":2,"got":0,"p":0.333,"hit":false,"stat":"fg3m","pPlay":0.95,"played":true}
+{"d":"2026-12-08","team":"BOS","player":"Jayson Tatum","what":"record (records): 2870 free throws","need":8,"got":6,"p":0.333,"hit":false,"stat":"ftm","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"BOS","player":"Mike Conley","what":"6800 assists","need":4,"got":0,"p":0.32,"hit":false,"stat":"ast","pPlay":0.95,"played":false}
+{"d":"2026-12-08","team":"BOS","player":"Mitchell Robinson","what":"record (records): 63 offensive rebounds","need":4,"got":4,"p":0.174,"hit":true,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"SAS","player":"Stephon Castle","what":"800 rebounds","need":10,"got":4,"p":0.144,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-08","team":"SAS","player":"De'Aaron Fox","what":"record (records): 101 free throws","need":6,"got":3,"p":0.141,"hit":false,"stat":"ftm","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"BOS","player":"Devin Carter","what":"500 points","need":23,"got":0,"p":0.096,"hit":false,"stat":"pts","pPlay":0.95,"played":false}
+{"d":"2026-12-08","team":"ATL","player":"Jalen Johnson","what":"record (records): pass Scottie Pippen and Elfrid Payton and Julius Randle in triple-doubles","need":1,"got":0,"p":0.091,"hit":false,"stat":"td","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-08","team":"BOS","player":"Mike Conley","what":"record (records): pass Charles Barkley in steals","need":3,"got":0,"p":0.05,"hit":false,"stat":"stl","pPlay":0.5,"played":false,"from":"records"}
