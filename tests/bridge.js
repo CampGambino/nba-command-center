@@ -1250,6 +1250,29 @@ export async function bridgeChecks(ok, root, deps = {}) {
       JSON.stringify({ koRec, koTie, finRec, allRec, koWatch, grp }).slice(0, 3000));
   }
   {
+    // v79 (the user, 12/9, of Devin Vassell's card in SAS @ MEM: "this is a lot of text. a lot of the names are on the flip
+    // side of the alert"; and of Jayson Tatum's 7 threes at the foot of the back under Sam Hauser's 5: "why does[n't] the
+    // current record get placed correctly on the list"). The two lists as on his cards.
+    const saved = JSON.parse(JSON.stringify(cupBestsData.books));
+    cupBestsData.books.all.blk = [cb(9, "Brook Lopez", "MIL", "NYK", "2023-11-03", "group"), cb(7, "Evan Mobley", "CLE", "ATL", "2023-11-28", "group"), cb(6, "Anthony Davis", "LAL", "MEM", "2023-11-14", "group"), cb(6, "Brook Lopez", "MIL", "CHA", "2023-11-17", "group"), cb(6, "Mitchell Robinson", "NYK", "CHA", "2023-11-28", "group")];
+    cupBestsData.books.ko.blk = [cb(4, "Luke Kornet", "BOS", "IND", "2023-12-04", "qf"), cb(4, "Brook Lopez", "MIL", "IND", "2023-12-07", "sf"), cb(4, "Giannis Antetokounmpo", "MIL", "ORL", "2024-12-10", "qf"), cb(4, "Clint Capela", "ATL", "MIL", "2024-12-14", "sf"), cb(4, "Giannis Antetokounmpo", "MIL", "ATL", "2024-12-14", "sf"), cb(4, "Mitchell Robinson", "NYK", "TOR", "2025-12-13", "sf"), cb(3, "Someone Else", "NYK", "TOR", "2025-12-13", "sf")];
+    cupBestsData.books.all.fg3m = [cb(10, "Tyler Herro", "MIA", "DET", "2024-11-12", "group"), cb(10, "CJ McCollum", "WAS", "ATL", "2025-11-25", "group"), cb(9, "Tyrese Haliburton", "IND", "ATL", "2023-11-21", "group"), cb(9, "Dalton Knecht", "LAL", "UTA", "2024-11-19", "group"), cb(9, "Cameron Johnson", "BKN", "PHI", "2024-11-22", "group")];
+    cupBestsData.books.ko.fg3m = [cb(8, "Marcus Smart", "LAL", "SAS", "2025-12-10", "qf"), cb(6, "Malik Beasley", "MIL", "NYK", "2023-12-05", "qf"), cb(6, "Desmond Bane", "ORL", "MIA", "2025-12-09", "qf"), cb(6, "Jalen Brunson", "NYK", "TOR", "2025-12-09", "qf"), cb(5, "Sam Hauser", "BOS", "IND", "2023-12-04", "qf")];
+    const game = (id, status, p) => ({ id, status, period: 3, clock: "5:47", away: { tricode: "SAS", score: 77, linescores: [] }, home: { tricode: "DAL", score: 58, linescores: [] }, plays: [], boxscore: { away: [p], home: [] } });
+    recordsData.cup.tonight = [{ away: "SAS", home: "DAL", round: "sf" }];
+    const r = run({ games: [game("gV", "live", pl("v1", { name: "Devin Vassell", blk: 2, tpm: 0, pts: 4 })), { ...game("gT", "final", pl("t1", { name: "Jayson Tatum", tpm: 7, blk: 0, pts: 30 })), away: { tricode: "SAS", score: 120, linescores: [] } }] });
+    await flush(); r.ctx.runAlertChecks(); await flush();
+    const w = r.cards.get("cc-list-cup-v1-blk-record"), t = r.cards.get("cc-list-cup-t1-fg3m-made");
+    cupBestsData.books = saved; recordsData.cup.tonight = [{ away: "LAL", home: "ATL" }];
+    const order = (html) => [...String(html || "").matchAll(/<span class="abp-time">(\d+)<\/span> · (?:<strong>)?([^<·]+?)(?:<\/strong>)? [·(t]/g)].map((m) => `${m[1]} ${m[2].trim()}`);
+    const wb = order(w?.backHtml), tb = order(t?.backHtml);
+    ok(w?.text === "Devin Vassell (SAS) — 2 blocks, chasing the Cup knockout-round record (4, shared by 6 players); the Cup record is 9"
+      && wb.length === 12 && wb.slice(5, 11).every((x) => x.startsWith("4 ")) && wb[10] === "4 Mitchell Robinson" && wb[11] === "2 Devin Vassell"
+      && t?.icon === "🏆 CUP LIST" && tb.length === 11 && tb[5] === "8 Marcus Smart" && tb[6] === "7 Jayson Tatum" && tb[7] === "6 Malik Beasley" && tb[10] === "5 Sam Hauser",
+      "bridge v79: a Cup record held by 3 or more says how many (\"shared by 6 players\") and leaves the names to the back; the back lists everyone tied with the 5th (all six at 4 blocks) and puts tonight's line in its place (Tatum's 7 threes second among the knockout rounds), or at the foot when it is below every list",
+      JSON.stringify({ w: w?.text, wb, t: t?.text, tb }));
+  }
+  {
     // v65 (0.254.0; the user, 12/5: "do the worst or best for any team this season … Team streaks ending is fine. I prefer a
     // heads up if these are alert cards. Maybe on track display in the last 2:30 if current marks meet the criteria")
     teamLiveData = { v: 1, today: "2026-11-09", through: "2026-11-08",

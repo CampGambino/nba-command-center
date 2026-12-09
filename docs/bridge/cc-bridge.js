@@ -275,7 +275,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 78;
+  var VERSION = 79;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1945,6 +1945,10 @@ function teamStake(t, g) {
     var mdy = function (d) { return d ? (+d.slice(5, 7)) + "/" + (+d.slice(8, 10)) + "/" + d.slice(2, 4) : ""; };
     var before = function (L) { return (L || []).filter(function (e) { return e[4] < today; }); };
     var who = function (e) { return e ? e[1] + " (" + e[2] + "), " + mdy(e[4]) + ", " + CUP_GAME_WORD[e[5]] : ""; };
+    // v79 (the user, 12/9, of "chasing the Cup knockout-round record (4, Luke Kornet (BOS), 12/4/23, quarterfinal; Brook Lopez
+    // … Mitchell Robinson (NYK), 12/13/25, semifinal)": "this is a lot of text. a lot of the names are on the flip side of
+    // the alert"): a record held by one or two players names them; by three or more, says how many (the back lists them all).
+    var whoAll = function (H) { return H.length <= 2 ? H.map(who).join("; ") : "shared by " + H.length + " players"; };
     ["away", "home"].forEach(function (side) {
       (box[side] || []).forEach(function (p) {
         if (!p || (p.min || 0) < 1) return;
@@ -1955,15 +1959,26 @@ function teamStake(t, g) {
           if (!A.length || v <= 0) return;
           var aTop = A[0][0], bTop = B.length ? B[0][0] : 0, word = LIST_WORD[stat], rw = CUP_ROUND_WORD[bookKey];
           var holdersA = A.filter(function (e) { return e[0] === aTop; }), holdersB = B.filter(function (e) { return e[0] === bTop; });
-          var back = function (L, title) { return '<div class="alert-back-title">' + escH(title) + "</div>" + L.slice(0, 5).map(function (e) { return '<div class="alert-back-play"><span class="abp-time">' + e[0] + "</span> · <strong>" + escH(e[1]) + "</strong> · " + escH(e[2]) + " vs " + escH(e[3]) + ", " + mdy(e[4]) + " · " + CUP_GAME_WORD[e[5]] + "</div>"; }).join(""); };
-          var backs = back(A, "NBA Cup, every game · " + word) + (bookKey !== "group" || bTop !== aTop ? back(B, "NBA Cup " + rw + " games · " + word) : "")
-            + '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight (" + CUP_GAME_WORD[cg.round || "group"] + ")</div>";
+          // v79 (the user, 12/9, of the back of his cards: "why does[n't] the current record get placed correctly on the list"):
+          // tonight's line sits in its place on each list it reaches (Jayson Tatum's 7 threes second among the knockout rounds,
+          // not under Sam Hauser's 5), and a list shows its top 5 and everyone tied with the 5th (Mitchell Robinson's 4 blocks,
+          // the sixth at the knockout-round record, was cut). Below every list, it stays at the foot, as before.
+          var mine = '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight (" + CUP_GAME_WORD[cg.round || "group"] + ")</div>", placed = false;
+          var row = function (e) { return '<div class="alert-back-play"><span class="abp-time">' + e[0] + "</span> · <strong>" + escH(e[1]) + "</strong> · " + escH(e[2]) + " vs " + escH(e[3]) + ", " + mdy(e[4]) + " · " + CUP_GAME_WORD[e[5]] + "</div>"; };
+          var back = function (L, title) {
+            var shown = L.filter(function (e, i) { return i < 5 || (L[4] && e[0] === L[4][0]); }), at = shown.filter(function (e) { return e[0] >= v; }).length;
+            var rows = shown.map(row);
+            if (at < shown.length || (shown.length && v >= shown[shown.length - 1][0])) { rows.splice(at, 0, mine); placed = true; }
+            return '<div class="alert-back-title">' + escH(title) + "</div>" + rows.join("");
+          };
+          var backs = back(A, "NBA Cup, every game · " + word) + (bookKey !== "group" || bTop !== aTop ? back(B, "NBA Cup " + rw + " games · " + word) : "");
+          if (!placed) backs += mine;
           var watchKey = "cc-list-cup-" + p.id + "-" + stat + "-record", madeKey = "cc-list-cup-" + p.id + "-" + stat + "-made";
           var icon = null, text = null;
-          if (v > aTop) { icon = "🏆 NBA CUP RECORD"; text = v + " " + word + ": the most in any NBA Cup game (was " + aTop + ", " + holdersA.map(who).join("; ") + ")"; }
-          else if (v === aTop) { icon = "🏆 TIES THE NBA CUP RECORD"; text = v + " " + word + ": ties the most in any NBA Cup game (" + holdersA.map(who).join("; ") + ")"; }
-          else if (B.length && v > bTop) { icon = "🏆 CUP " + rw.toUpperCase() + " RECORD"; text = v + " " + word + ": the most in a Cup " + rw + " game" + (bTop ? " (was " + bTop + ", " + holdersB.map(who).join("; ") + ")" : "") + "; not the Cup record, " + aTop + " (" + who(holdersA[0]) + ")"; }
-          else if (B.length && v === bTop) { icon = "🏆 TIES THE CUP " + rw.toUpperCase() + " RECORD"; text = v + " " + word + ": ties the most in a Cup " + rw + " game (" + holdersB.map(who).join("; ") + "); the Cup record is " + aTop + " (" + who(holdersA[0]) + ")"; }
+          if (v > aTop) { icon = "🏆 NBA CUP RECORD"; text = v + " " + word + ": the most in any NBA Cup game (was " + aTop + ", " + whoAll(holdersA) + ")"; }
+          else if (v === aTop) { icon = "🏆 TIES THE NBA CUP RECORD"; text = v + " " + word + ": ties the most in any NBA Cup game (" + whoAll(holdersA) + ")"; }
+          else if (B.length && v > bTop) { icon = "🏆 CUP " + rw.toUpperCase() + " RECORD"; text = v + " " + word + ": the most in a Cup " + rw + " game" + (bTop ? " (was " + bTop + ", " + whoAll(holdersB) + ")" : "") + "; not the Cup record, " + aTop + " (" + who(holdersA[0]) + ")"; }
+          else if (B.length && v === bTop) { icon = "🏆 TIES THE CUP " + rw.toUpperCase() + " RECORD"; text = v + " " + word + ": ties the most in a Cup " + rw + " game (" + whoAll(holdersB) + "); the Cup record is " + aTop + " (" + who(holdersA[0]) + ")"; }
           var placeA = 1 + A.filter(function (e) { return e[0] > v; }).length, placeB = 1 + B.filter(function (e) { return e[0] > v; }).length;
           var tiedA = A.some(function (e) { return e[0] === v; }), tiedB = B.some(function (e) { return e[0] === v; });
           var place = placeA <= 5 ? (tiedA ? "tied for " : "") + "the " + ord(placeA) + "-most in any NBA Cup game" : bookKey !== "group" && B.length && placeB <= 3 ? (tiedB ? "tied for " : "") + "the " + ord(placeB) + "-most in a Cup " + rw + " game" : "";
@@ -1973,7 +1988,7 @@ function teamStake(t, g) {
           if (!icon && game.status === "live" && target && v >= target - LIST_GAP[stat]) {
             var tl = same ? "the NBA Cup single-game record" : "the Cup " + rw + " record";
             fire(watchKey, { type: "milestone", icon: "👀 CUP RECORD WATCH", backHtml: backs, chase: chaseOf(stat, target - v, p),
-              text: name + " (" + team + ") — " + v + " " + word + ", chasing " + tl + " (" + target + ", " + (same ? holdersA : holdersB).map(who).join("; ") + ")" + (same ? "" : "; the Cup record is " + aTop) + (place ? "; " + place : ""),
+              text: name + " (" + team + ") — " + v + " " + word + ", chasing " + tl + " (" + target + ", " + whoAll(same ? holdersA : holdersB) + ")" + (same ? "" : "; the Cup record is " + aTop) + (place ? "; " + place : ""),
               statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, word.toUpperCase()], [target, same ? "CUP RECORD" : rw.toUpperCase() + " RECORD"]]) : "",
               sub: "Command Center · NBA Cup box scores since 2023", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
             return;
