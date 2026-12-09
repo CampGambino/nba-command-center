@@ -29,6 +29,7 @@ Each is rebuilt from the new season's source with its tool, then saved under the
 | `nba-team-seasons` | every franchise's season records | `build-team-seasons.py`, `fetch-older-results.mjs` |
 | `player-feat-runs` (`.json.gz`) | box scores through last season | `node tools/build-feat-runs.mjs --through 2026-27 --out src/data/player-feat-runs-2027-28.json.gz` |
 | `knicks-team-seasons` | the Knicks' team stats (the brothers angle) | `parse-knicks-team-stats.py` |
+| `big-quarters.json` (one file, not named by season: its `through` must be the season before `SEASON`, and a test fails until it is) | every regular-season quarter of 20+ points since 1996-97, from NBA.com's play-by-play; last season's games are added by fetching them whole | `NODE_USE_ENV_PROXY=1 node tools/quarters/fetch-pbp.mjs --from 2026 --to 2026 --out <pbp>` (from a session; NBA.com doesn't answer GitHub), `node tools/quarters/build-quarters.mjs --in <pbp> --season 2026-27 --out <data/quarters on the PC>`, then `node tools/quarters/quarter-counts.mjs --in <data/quarters> --through 2026-27 --out src/data/big-quarters.json`. Without it the 20+ and 25+ quarter lists lose last season, since the Game Flow files hold only the current one |
 
 `career-leaders-<date>.json` is dated, not seasonal: replace it when a new list is sent.
 

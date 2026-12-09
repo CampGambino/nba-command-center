@@ -567,6 +567,8 @@ function shotLines(flow, teams, today, stars = null) {
  * next one does. Said only when the next one changes his place (tied with someone, or within two of the name above).
  * flow.seeded: src/gameflow/stats.js seededCounts().
  */
+// 0.304.0: on a whole count, the places a line is said for, and how many tied names it writes out (Claude's numbers).
+export const SEED_TOP = 10, SEED_NAMES = 3;
 export function seededLines(flow, teams) {
   const out = [];
   const ord = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
@@ -578,13 +580,17 @@ export function seededLines(flow, teams) {
       // game this season), and for Devin Booker, James Harden and Damian Lillard (no 20-point quarter this season).
       if (r.season === 0) return;
       const place = L.rows.filter((x) => x.n > r.n).length + 1;
+      // 0.304.0: a whole count (every player since 1996-97, not a notes list's five) speaks only of the top places
+      if (L.whole && place > SEED_TOP) return;
       const tied = L.rows.filter((x) => x !== r && x.n === r.n);
       const above = L.rows.filter((x) => x.n > r.n).sort((a, b) => a.n - b.n)[0] || null;
       if (!tied.length && !(above && above.n - r.n <= 2)) return;
-      const where = tied.length ? `tied with ${tied.map((x) => x.name).join(" and ")} for ${place === 1 ? "the most" : ord(place)}` : place === 1 ? "the most" : `${ord(place)}-most`;
+      const names = tied.map((x) => x.name), who = tied.length > SEED_NAMES ? `${tied.length} others` : names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join(" and ");
+      const where = tied.length ? `tied with ${who} for ${place === 1 ? "the most" : ord(place)}` : place === 1 ? "the most" : `${ord(place)}-most`;
       const next = tied.length ? `the next one puts him alone in ${place === 1 ? "first" : ord(place)}` : above.n - r.n === 1 ? `the next one ties ${above.name} (${above.n})` : `two more tie ${above.name} (${above.n})`;
+      const tail = L.whole ? "" : `. From the ${L.source.replace(/ game notes.*$/, "")}' notes, counted forward here from ${Number(L.through.slice(5, 7))}/${Number(L.through.slice(8, 10))}`;
       out.push({ team: r.team, player: r.name, kind: "era", score: 2.8 + (L.min >= 25 ? 0.2 : 0) + (tied.length || above.n - r.n === 1 ? 0.3 : 0), key: `seed|${L.id}|${r.name}`,
-        text: `${r.name} has ${r.n} ${L.what}${L.since ? ` since ${L.since}` : ""}, ${where}; ${next}. From the ${L.source.replace(/ game notes.*$/, "")}' notes, counted forward here from ${Number(L.through.slice(5, 7))}/${Number(L.through.slice(8, 10))}` });
+        text: `${r.name} has ${r.n} ${L.what}${L.since ? ` since ${L.since}` : ""}${L.whole ? " (regular season)" : ""}, ${where}; ${next}${tail}` });
     });
   }
   return out;

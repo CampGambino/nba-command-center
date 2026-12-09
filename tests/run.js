@@ -11277,6 +11277,64 @@ await bridgeChecks(ok, root);
   ok(/boxscoremiscv3\?GameID=/.test(fr) && /shotchartdetail\?/.test(fr) && /scoringTried/.test(fr) && have >= files.length - 4,
     "0.300.0 (ruling 8): the nightly pull reads NBA.com's box score by type and shot chart for every game on file (a game NBA.com hasn't posted them for is tried again for a week), and the season's games have them", `${have} of ${files.length}`);
 }
+// ---------- 0.304.0: the 20+ point quarters list back to 1996-97, the whole count from NBA.com's play-by-play ----------
+// The user, 12/9: "can you run the 20+ quarters list back to 1996-97?" It replaces the Suns' 11/15 lists (five names each).
+{
+  const G = await import("../src/gameflow/stats.js"), T = await import("../src/anticipate/tonight.js");
+  const big = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "big-quarters.json"), "utf8"));
+  const sd = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8"));
+  const asOf = (min, from, to) => { const c = {}; for (const r of big.q) if (r[5] >= min && r[0] >= from && r[0] <= to) { const n = big.players[r[1]][0]; c[n] = (c[n] || 0) + 1; } return c; };
+  // every regular-season game of 30 seasons: 1,189 a season with 29 teams to 2003-04, 1,230 after; 1998-99, 2011-12, 2012-13 (1,229), 2019-20 (1,059), 2020-21 (1,080)
+  ok(big.since === "1996-97" && big.through === "2025-26" && big.seasons === 30 && big.games === 35546 && big.last === "2026-04-12" && big.q.length === 1047 && big.doubt.length === 2
+    && big.q.every((r) => r[4] >= 1 && r[4] <= 4 && r[5] >= 20 && big.players[r[1]] && /^\d{4}-\d\d-\d\d$/.test(r[0])),
+    "0.304.0: big-quarters.json holds every regular-season quarter (1-4) of 20+ points since 1996-97, from 35,546 games", JSON.stringify({ ...big, q: big.q.length, players: big.players.length, note: "" }));
+  // outside check 1: Stathead's list in a November 2025 post (flag-checks.json curry-20-point-quarters), after the games of 11/12/25
+  const a = asOf(20, "1996-08-01", "2025-11-12"), six = Object.entries(a).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  ok(a["Stephen Curry"] === 43 && a["Kobe Bryant"] === 36 && a["James Harden"] === 31 && a["Devin Booker"] === 28 && a["Damian Lillard"] === 28 && six[5][1] < 28,
+    "0.304.0, outside check: 20+ point quarters since 1996-97 through 11/12/25 are Stathead's five (Curry 43, Bryant 36, Harden 31, Booker 28, Lillard 28)", JSON.stringify(six));
+  // outside check 2: the Suns' notes of 11/15/26 (Stathead), 25+ since 1996-97 through 11/14/26; no one had one this season by then
+  // (Sensabaugh's 25 on 11/17 was the first, by NBA.com's 2026-27 quarters and the Game Flow files alike)
+  const b = Object.entries(asOf(25, "1996-08-01", "2026-11-14")).filter(([, n]) => n >= 4).map(([k, n]) => `${k} ${n}`).sort();
+  ok(JSON.stringify(b) === JSON.stringify(["Damian Lillard 4", "Devin Booker 6", "Joel Embiid 4", "Kobe Bryant 4", "Stephen Curry 8"]),
+    "0.304.0, outside check: 25+ point quarters since 1996-97 are the Suns' notes' five, and no one else has four", JSON.stringify(b));
+  // outside check 3: the same notes' 20+ since 2016-17 through 11/14/26, with this season's before 11/15 (Dončić 10/30 and 11/6; none by the
+  // other four). Four agree; Dončić is 34 where the notes printed 33, and ESPN's plays agree with NBA.com's on all 35 of his (checked 12/9).
+  const c = asOf(20, "2016-08-01", "2026-11-14");
+  ok(c["Stephen Curry"] === 31 && c["Devin Booker"] === 29 && c["James Harden"] === 29 && c["Damian Lillard"] === 24 && c["Luka Dončić"] + 2 === 34,
+    "0.304.0, outside check: 20+ point quarters since 2016-17 are the Suns' notes' (Curry 31, Booker 29, Harden 29, Lillard 24); Dončić 34, the notes 33", JSON.stringify(c).slice(0, 300));
+  // the lists: the whole count, who can still add to it (Lillard missed 2025-26 and is back; Kobe Bryant and Gary Payton can't)
+  const lists = G.quarterLists(sd.lists, big), q20 = lists.find((l) => l.id === "q20-since-1996"), q25 = lists.find((l) => l.id === "q25-since-1996");
+  const live = (L, n) => L.rows.find((r) => r[0] === n)?.[2].live;
+  ok(q20?.whole && q25?.whole && q20.through === "2026-04-12" && q20.rows.length === 299 && q25.rows.length === 57 && !sd.lists.some((l) => /2016/.test(l.id) || /Suns/.test(l.source))
+    && live(q20, "Damian Lillard") === true && live(q20, "Kobe Bryant") === false && live(q20, "Gary Payton") === false && live(q20, "Stephen Curry") === true
+    && G.quarterLists(sd.lists, null).every((l) => l.from !== "big-quarters") && G.seededCounts(sd.lists, []).every((l) => !l.id.startsWith("q2")) && G.LIVE_SEASONS === 4,
+    "0.304.0: the two quarter lists are read from big-quarters.json whole (299 and 57 players); a player out of the last four seasons adds nothing; without the file they are left out", JSON.stringify(lists.map((l) => [l.id, l.rows?.length, l.through])));
+  // counted forward: this season's quarters after the file's last day; a son never takes his father's count; a first-ever one joins the list
+  const ev = [["Luka Doncic", 21, "2026-10-30"], ["Luka Doncic", 20, "2026-11-06"], ["Luka Doncic", 20, "2026-11-15"], ["Gary Payton II", 20, "2026-11-20"], ["Damian Lillard", 20, "2026-11-21"],
+    ["Brice Sensabaugh", 25, "2026-11-17"], ["Kyrie Irving", 22, "2026-11-25"], ["Svi Mykhailiuk", 20, "2026-12-01"]].map(([name, pts, date]) => ({ name, pts, date, q: 1 }));
+  const S = G.seededCounts(lists, ev, { "luka doncic": "LAL", "gary payton": "GSW", "damian lillard": "POR", "kyrie irving": "DAL", "brice sensabaugh": "UTA", "svi mykhailiuk": "BKN" });
+  const s20 = S.find((l) => l.id === "q20-since-1996"), s25 = S.find((l) => l.id === "q25-since-1996"), row = (L, n) => L.rows.find((r) => r.name === n);
+  ok(s20.rows.slice(0, 6).map((r) => `${r.name} ${r.n}`).join(", ") === "Stephen Curry 45, Kobe Bryant 36, Luka Doncic 35, James Harden 32, Damian Lillard 29, Devin Booker 29"
+    && row(s20, "Gary Payton").n === 1 && row(s20, "Gary Payton II").n === 1 && row(s20, "Gary Payton II").team === "GSW" && row(s20, "Svi Mykhailiuk").n === 1
+    && row(s20, "Brice Sensabaugh").n === 3 && row(s25, "Brice Sensabaugh").n === 1 && row(s25, "Brice Sensabaugh").season === 1 && s20.rows.length === 301 && s20.whole,
+    "0.304.0: the whole count goes forward from 4/12/26: Dončić's three make 35 (spelled as this season's box scores spell him); Gary Payton II's first is his own, not his father's second; a first-ever 25 joins the 25+ list", JSON.stringify(s20.rows.slice(0, 8)));
+  const lines = T.seededLines({ seeded: S }, new Set(["LAL", "POR", "DAL", "BKN", "UTA"])).map((l) => l.text);
+  ok(JSON.stringify(lines) === JSON.stringify([
+    "Luka Doncic has 35 quarters of 20+ points since 1996-97 (regular season), 3rd-most; the next one ties Kobe Bryant (36)",
+    "Damian Lillard has 29 quarters of 20+ points since 1996-97 (regular season), tied with Devin Booker for 5th; the next one puts him alone in 5th",
+    "Kyrie Irving has 14 quarters of 20+ points since 1996-97 (regular season), tied with Carmelo Anthony, Zach LaVine and Joel Embiid for 9th; the next one puts him alone in 9th"]),
+    "0.304.0: a line for a top-10 place only (Mykhailiuk's and Sensabaugh's are far down), three tied names written out, no notes source on a count of our own", JSON.stringify(lines));
+  const W = (rows) => T.seededLines({ seeded: [{ id: "w", what: "quarters of 20+ points", since: "1996-97", whole: true, min: 20, rows }] }, new Set(["AAA"])).map((l) => l.text);
+  const many = W([{ name: "A", n: 5, season: 1, team: "AAA" }, ...["B", "C", "D", "E"].map((name) => ({ name, n: 5 }))]);
+  const deep = W([...Array.from({ length: 10 }, (_, k) => ({ name: `P${k}`, n: 20 - k })), { name: "A", n: 10, season: 1, team: "AAA" }]);
+  ok(many.length === 1 && many[0] === "A has 5 quarters of 20+ points since 1996-97 (regular season), tied with 4 others for the most; the next one puts him alone in first" && !deep.length && T.SEED_TOP === 10 && T.SEED_NAMES === 3,
+    "0.304.0: more than three tied are counted, not named; 11th place says nothing", JSON.stringify([many, deep]));
+  const fl = fs.readFileSync(path.join(root, "scripts", "flow.js"), "utf8"), tool = fs.readFileSync(path.join(root, "tools", "quarters", "quarter-counts.mjs"), "utf8");
+  const { SEASON: SZ } = await import("../src/season.js"), prev = `${+SZ.slice(0, 4) - 1}-${SZ.slice(2, 4)}`;
+  ok(/seededCounts\(quarterLists\(/.test(fl) && /big-quarters\.json/.test(fl) && /r\[0\] > 4/.test(tool) && /g\.type !== "reg"/.test(tool)
+    && big.through === prev && /big-quarters\.json/.test(fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8")),
+    "0.304.0: the Game Flow step reads the whole count into the lists; the tool counts quarters 1-4 of regular-season games; the file runs through the season before SEASON (the rollover checklist says how to add it), or the lists would lose a season", `${big.through} vs ${prev}`);
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

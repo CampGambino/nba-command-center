@@ -441,7 +441,7 @@
       "detector": "seasonlong",
       "match": "20-point quarters",
       "replayable": false,
-      "note": "Quarter scoring is kept for this season only; the all-time list would have to be seeded and counted forward."
+      "note": "0.304.0: counted. src/data/big-quarters.json has every regular-season 20+ quarter since 1996-97 (NBA.com's play-by-play), counted forward each night; its count after 11/12/25 is these five exactly (tests/run.js, block 0.304.0)."
     },
     {
       "id": "davis-30-point-half",

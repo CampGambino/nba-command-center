@@ -194,19 +194,60 @@ import { nameKey as plainName } from "../names.js";
  *   -> [{ id, what, since, source, through, min, rows: [{ name, n, added, season, team }] }], rows best first
  */
 export const BIG_GAME = 40;   // every game of 40+ points is kept, for seeded lists of such games (0.82)
+/** The season a date (YYYY-MM-DD) belongs to: August on is the season ending the next year ("2026-11-14" -> "2026-27"). */
+export const seasonOfDay = (d) => { const y = +String(d).slice(0, 4), a = +String(d).slice(5, 7) >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+/**
+ * 0.304.0 (the user, 12/9: "can you run the 20+ quarters list back to 1996-97?"): a list with `from: "big-quarters"` is the
+ * whole count from src/data/big-quarters.json (every regular-season quarter of 20+ points since 1996-97, NBA.com's
+ * play-by-play, through the last full season; tools/quarters/quarter-counts.mjs), not the five names a team's notes print.
+ * Its rows are [name, count, { live }]: `live` is a player who played in one of the file's last four seasons (Damian
+ * Lillard missed all of 2025-26 and is back). Only he can add this season's quarters, so a son who shares his father's
+ * name key (Gary Payton and Gary Payton II; the father last played in 2006-07) never takes the father's count.
+ * `whole`: this season's scorers who are not on it join it (seededCounts). Without the file such a list is left out.
+ */
+export const LIVE_SEASONS = 4;   // Claude's number: a player out three whole seasons and back is still matched by name
+const seasonsBack = (s, k) => { const a = +String(s).slice(0, 4) - k; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+export function quarterLists(lists, file) {
+  return (lists || []).flatMap((l) => {
+    if (l.from !== "big-quarters") return [l];
+    if (!file?.q || !file.players) return [];
+    const since = l.since || file.since, n = new Map();
+    for (const r of file.q) if (r[5] >= l.event.min && seasonOfDay(r[0]) >= since) n.set(r[1], (n.get(r[1]) || 0) + 1);
+    const from = seasonsBack(file.through, LIVE_SEASONS - 1);
+    const rows = [...n].map(([i, c]) => { const [name, , last] = file.players[i]; return [name, c, { live: last >= from }]; });
+    return [{ ...l, through: file.last, whole: true, rows }];
+  });
+}
 export function seededCounts(lists, bigQuarters, teamOf = {}, bigGames = []) {
   // A list counts quarters (20+ points) or whole games (40+ points); `only` in a game list is who can still add to it
   // (the Warriors' "40-point games by players 35+ years old": only the listed players are that old).
-  return (lists || []).filter((l) => (l.event?.type === "quarter" && l.event.min >= BIG_QUARTER) || (l.event?.type === "game" && l.event.min >= BIG_GAME)).map((l) => {
-    const events = l.event.type === "game" ? bigGames : bigQuarters;
-    const rows = l.rows.map(([name, n]) => {
+  // 0.304.0: a list with no rows (a whole count not yet read from its file by quarterLists) is left out
+  return (lists || []).filter((l) => Array.isArray(l.rows) && ((l.event?.type === "quarter" && l.event.min >= BIG_QUARTER) || (l.event?.type === "game" && l.event.min >= BIG_GAME))).map((l) => {
+    const events = (l.event.type === "game" ? bigGames : bigQuarters) || [];
+    const after = (q) => q.pts >= l.event.min && String(q.date).slice(0, 10) > l.through;
+    const rows = l.rows.map(([name, n, o]) => {
       const k = plainName(name);
-      const mine = (events || []).filter((q) => plainName(q.name) === k && q.pts >= l.event.min);
-      const added = mine.filter((q) => String(q.date).slice(0, 10) > l.through).length;
+      // 0.304.0: a player who has not played since an earlier season adds nothing (the key is shared by a son, perhaps)
+      const mine = o?.live === false ? [] : events.filter((q) => plainName(q.name) === k && q.pts >= l.event.min);
+      const added = mine.filter(after).length;
       // 0.163.0: how many he has this season (the events are this season's), for "the next one…" lines (src/anticipate/tonight.js seededLines)
-      return { name, n: n + added, added, season: mine.length, team: teamOf[k] || null };
-    }).sort((a, b) => b.n - a.n);
-    return { id: l.id, what: l.what, since: l.since || null, source: l.source, through: l.through, min: l.event.min, rows };
+      // 0.304.0: on a whole count, the name as this season's box scores spell it, when he has one this season (NBA.com's file
+      // writes "Luka Dončić"); a notes list keeps the name it printed
+      return { name: l.whole && mine.length ? mine[mine.length - 1].name : name, n: n + added, added, season: mine.length, team: teamOf[k] || null };
+    });
+    if (l.whole) {
+      // 0.304.0: on a whole count, a player whose first such quarter (or game) is this season's joins the list
+      const on = new Set(l.rows.filter(([, , o]) => o?.live !== false).map(([name]) => plainName(name))), fresh = new Map();
+      for (const q of events) {
+        const k = plainName(q.name);
+        if (!after(q) || on.has(k)) continue;
+        const f = fresh.get(k) || fresh.set(k, { name: q.name, n: 0 }).get(k);
+        f.n++; f.name = q.name;
+      }
+      for (const [k, f] of fresh) rows.push({ name: f.name, n: f.n, added: f.n, season: f.n, team: teamOf[k] || null });
+    }
+    rows.sort((a, b) => b.n - a.n);
+    return { id: l.id, what: l.what, since: l.since || null, source: l.source, through: l.through, min: l.event.min, ...(l.whole ? { whole: true } : {}), rows };
   });
 }
 

@@ -95,7 +95,7 @@ fs.writeFileSync(idxFile, JSON.stringify({ season, v: FLOW_VERSION, ids, missing
 }
 // Season facts for the bridge. Never fatal: the flow files above are already written.
 try {
-  const { flowStats, seededCounts } = await import("../src/gameflow/stats.js");
+  const { flowStats, seededCounts, quarterLists } = await import("../src/gameflow/stats.js");
   const byId = new Map(rows.map((r) => [String(r.id), r]));
   const entries = ids.map((id) => ({ row: byId.get(id), c: JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) }));
   const lite = {};
@@ -108,7 +108,11 @@ try {
     if (fs.existsSync(sf)) {
       const { nameKey: plain } = await import("../src/names.js");   // 0.255.0: the same key seededCounts uses
       const teamOf = Object.fromEntries(Object.values(S.rotation || {}).map((r) => [plain(r.name), r.team]));
-      S.seeded = seededCounts(JSON.parse(fs.readFileSync(sf, "utf8")).lists, S.bigQuarters, teamOf, S.bigGames);
+      // 0.304.0: the quarter lists are the whole count since 1996-97 (src/data/big-quarters.json), counted forward
+      const bq = path.join(root, "src", "data", "big-quarters.json");
+      const big = fs.existsSync(bq) ? JSON.parse(fs.readFileSync(bq, "utf8")) : null;
+      if (!big) console.error("seeded lists: src/data/big-quarters.json missing, the quarter lists are left out");
+      S.seeded = seededCounts(quarterLists(JSON.parse(fs.readFileSync(sf, "utf8")).lists, big), S.bigQuarters, teamOf, S.bigGames);
     }
   } catch (e) { console.error("seeded lists:", e.message); }
   const { l2m, zones: espnZones, swingLog, ...rest } = S;
