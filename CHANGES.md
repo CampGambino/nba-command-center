@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.312.0 (2026-12-09): Finals Guide p. 71, Tyronn Lue's 1999-2000 season told in full
+
+- **What:** the player-and-coach table's check said Tyronn Lue "also has a line with the 2000 champion, which the guide does not count for him". It now says how much of that season he played: 8 games for the Lakers, the last on November 14, 1999, and none in the 2000 playoffs (NBA.com's box scores). The rule is general: `tools/postseason/check-title-lists.py` takes the quarters folder as a second argument, and any man with a champion's line the guide does not count gets his games, last game and playoff games that season (`thatSeason`). Lue is the only one on the three lists.
+- **Why:** the user, 12/9, 4:10 PM: "tyronn lue didn't finish the 1999-2000 season with the Lakers".
+- **What the files show, and do not:** he stopped playing after 11/14/1999 and has no playoff game, which fits the guide counting 2001 only. They do not show him leaving the team: he has no line with another club that season and 38 games for the Lakers in 2000-01. Outside the NBA's books he is listed as a 2000 champion (RealGM's 1999-2000 Lakers page; lakersuniverse.com), so the guide's rule is narrower than those lists'. Why he stopped playing is not in the files.
+- **Test:** 1,837 checks pass (1 new, block "0.312.0").
+
 ## 0.311.0 (2026-12-09): NBA.com's play-by-play closes both comeback lists (Playoff Guide p. 131, Finals Guide p. 59)
 
 - **What:** NBA.com's play-by-play (stats.nba.com `playbyplayv3`, one request a game, 299 games, all answered) for the playoff games ESPN could not settle: the 283 games of 1998 to 2001, the 15 games of 2002 to 2011 whose ESPN plays were short or wrong, and the Finals game of 6/20/2006. `tools/postseason/fetch-nbacom-pbp.mjs` fetches a named list of games; `tools/postseason/comeback-nbacom.py` works out the largest deficit each winner overcame and holds every game's last score to the playoff results (299 of 299); the summary is `src/data/boxchecks/playoff-comebacks-nbacom-2026-12-09.json`. **Found: nothing missing.** 1998-2001: the most a winner trailed by is 19 (Indiana against New York, 5/5/1998; Sacramento at Phoenix, 5/2/2001), and no winner of the 22 Finals games trailed by 14. The 15 games: 16 at most (San Antonio against Phoenix, 4/19/2008). 6/20/2006: 14 is the largest gap of the game, at 12-26 with 2:54 left in the first quarter, as his screenshot showed. So the ten playoff games and the ten Finals games the guide prints are the whole of both lists from 1998 to 2025; both tables say what each part rests on, and neither is under "Not proven" any more.

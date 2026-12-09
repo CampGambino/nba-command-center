@@ -11618,6 +11618,17 @@ await bridgeChecks(ok, root);
     "0.311.0: NBA.com's play-by-play for 299 playoff games: in all 283 of 1998-2001 no winner trailed by more than 19 (none by 14 in the 22 Finals games); in the 15 games ESPN's plays could not settle, 16 at most; Miami's 14 on 6/20/2006 is the largest gap of that game. Both comeback lists are whole from 1998 to 2025 and nothing about them is left under Not proven",
     JSON.stringify({ n98, g, open: open.length, got: got.map((r) => r && r.down) }));
 }
+// ---------- 0.312.0: a season with the champion that the guide does not count says how much of it the man played ----------
+// The user, 12/9, 4:10 PM: "tyronn lue didn't finish the 1999-2000 season with the Lakers".
+{
+  const rd9 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const TL = rd9("boxchecks/title-lists-check-2026-12-09.json"), FF = rd9("nba-finals-facts.json");
+  const all = ["brothers", "fathersSons", "playerAndCoach"].flatMap((k) => TL[k].people), lue = all.find((p) => p.name === "Tyronn Lue");
+  ok(JSON.stringify(lue.thatSeason) === '[{"year":2000,"games":8,"last":"1999-11-14","playoffGames":0}]' && all.filter((p) => p.thatSeason).length === 1 && all.every((p) => !p.rowNotPrinted.length === !p.thatSeason)
+    && /Tyronn Lue also has a line with the 2000 champion \(2000: 8 games for it, the last on November 14, 1999, and none in that year's playoffs, by NBA\.com's box scores\)/.test(FF.tables.playerAndCoach.check[0])
+    && fs.readFileSync(path.join(root, "src", "data", "nba-finals-facts.json"), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", "nba-finals-facts.json"), "utf8"),
+    "0.312.0: Finals Guide p. 71: Tyronn Lue's uncounted season with the 2000 champions is told in full (8 games, the last on 11/14/1999, no playoff game, by NBA.com's box scores); every man with such a season gets the same line and no one else has one", JSON.stringify(lue));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

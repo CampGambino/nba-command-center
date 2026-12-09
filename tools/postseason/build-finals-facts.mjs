@@ -578,7 +578,10 @@ const run = (ys) => { let best = [], cur = []; for (const y of ys) { cur = cur.l
     const P = TL[k].people, n = P.reduce((a, p) => a + p.printed.length, 0), ok = P.reduce((a, p) => a + p.withChampion.length, 0);
     if (P.some((p) => p.noRow.length)) bad(`${k}: no line with the champion: ${P.filter((p) => p.noRow.length).map((p) => `${p.name} ${p.noRow.join(", ")}`).join("; ")}`);
     if (P.length !== (k === "brothers" ? 7 : k === "fathersSons" ? PT[k].rows.length * 2 : PT[k].rows.length)) bad(`${k}: ${P.length} people checked`);
-    const extra = P.filter((p) => p.rowNotPrinted.length).map((p) => `${p.name} also has a line with the ${p.rowNotPrinted.join(", ")} champion${p.rowNotPrinted.length > 1 ? "s" : ""}, which the guide does not count for him (a line is a regular-season line; it does not show he was on the roster for the title)`);
+    // 0.312.0: how much of that season he played, from NBA.com's box scores
+    const mon = (d) => `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+d.slice(5, 7) - 1]} ${+d.slice(8)}, ${d.slice(0, 4)}`;
+    const how = (p) => (p.thatSeason || []).map((t) => ` (${t.year}: ${t.games} game${t.games === 1 ? "" : "s"} for it, the last on ${mon(t.last)}, and ${t.playoffGames ? t.playoffGames + " in" : "none in"} that year's playoffs, by NBA.com's box scores)`).join("");
+    const extra = P.filter((p) => p.rowNotPrinted.length).map((p) => `${p.name} also has a line with the ${p.rowNotPrinted.join(", ")} champion${p.rowNotPrinted.length > 1 ? "s" : ""}${how(p)}, which the guide does not count for him (a line is a regular-season line; it does not show he was on the roster for the title)`);
     const tail = k === "playerAndCoach"
       ? `; of the ${TL[k].championCoaches} head coaches with a title, ${TL[k].otherCoachesWithAChampionLine.length ? "these others have a line with a champion: " + TL[k].otherCoachesWithAChampionLine.map((c) => c.coach).join(", ") : "no other has a player's line with a champion, so the list is whole by this count"}`
       : k === "fathersSons" ? "; outside, ESPN counts five such pairs and Wikipedia's list of fathers and sons names these five (read 12/9/26)" : "; that no other family belongs is not proven: the files do not say who is whose brother";

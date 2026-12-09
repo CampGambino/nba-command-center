@@ -365,6 +365,14 @@
     "noRow": [],
     "rowNotPrinted": [
      2000
+    ],
+    "thatSeason": [
+     {
+      "year": 2000,
+      "games": 8,
+      "last": "1999-11-14",
+      "playoffGames": 0
+     }
     ]
    },
    {

@@ -4,7 +4,11 @@ The Finals Guide's lists of people (pp. 65, 70, 71) and the Playoff Guide's thre
 the NBA Guide's year-by-year player rows (0.309.0). The guides print each of these lists once; this is a second look
 from another part of the NBA's books, not from the same page.
 
-    python3 tools/postseason/check-title-lists.py <team rows json> > src/data/boxchecks/title-lists-check-2026-12-09.json
+    python3 tools/postseason/check-title-lists.py <team rows json> [<quarters folder>] > src/data/boxchecks/title-lists-check-2026-12-09.json
+
+With the quarters folder (NBA.com's box scores by game, 1996-97 on; on the PC), a season a man has a line with the champion
+that the guide does not count for him also says how many games he played, the date of the last, and how many playoff games
+(0.312.0; the user, 12/9: "tyronn lue didn't finish the 1999-2000 season with the Lakers").
 
 <team rows json> is tools/parse-team-rows.py's output (every player's regular-season line with each team, 1946-47 to
 2025-26; on the PC as guide-text/team-rows-v5.json, not in the repo). Also reads, from src/data: the playoff results
@@ -61,12 +65,28 @@ def years(text):
     return out
 
 
+QDIR = sys.argv[2] if len(sys.argv) > 2 else None
+def season_games(name, y):
+    """-> his games that season in NBA.com's box scores: regular-season games, the last one's date, playoff games"""
+    f = os.path.join(QDIR or "", f"quarters-{season_of(y)}.json.gz")
+    if not QDIR or not os.path.exists(f): return None
+    import gzip
+    Q = json.load(gzip.open(f, "rt"))
+    ids = {i for i, n in Q["names"].items() if key(n) == key(name)}
+    mine = [g for g in Q["games"].values() if ids & set(map(str, g["p"]))]
+    reg = sorted(g["d"] for g in mine if g["type"] == "reg")
+    return {"year": y, "games": len(reg), "last": reg[-1] if reg else None, "playoffGames": sum(1 for g in mine if g["type"] == "po")}
+
+
 def person(name, text):
     """-> one checked person: the printed title years against his rows"""
     k, ys = key(name), years(text)
     have = titles(k)
-    return {"name": name, "printed": ys, "withChampion": [y for y in ys if y in have], "noRow": [y for y in ys if y not in have],
+    out_ = {"name": name, "printed": ys, "withChampion": [y for y in ys if y in have], "noRow": [y for y in ys if y not in have],
             "rowNotPrinted": [y for y in have if y not in ys]}
+    how = [x for x in (season_games(name, y) for y in out_["rowNotPrinted"]) if x]
+    if how: out_["thatSeason"] = how
+    return out_
 
 
 out = {"_about": "The guides' once-printed lists of people laid against the NBA Guide's year-by-year player rows (tools/postseason/check-title-lists.py). "
@@ -85,6 +105,9 @@ for r in FF["fathersSons"]["rows"]:
     f, so = person(r["father"], r["fatherTeam"]), person(r["son"], r["sonTeam"])
     if key(r["father"]) == key(r["son"]):                                                      # one name key for both: each man's years are the other's "not printed"
         f["rowNotPrinted"] = [y for y in f["rowNotPrinted"] if y not in so["printed"]]; so["rowNotPrinted"] = [y for y in so["rowNotPrinted"] if y not in f["printed"]]
+        for x in (f, so):
+            x["thatSeason"] = [t for t in x.get("thatSeason", []) if t["year"] in x["rowNotPrinted"]]
+            if not x["thatSeason"]: x.pop("thatSeason")
     fs += [f, so]
 # the two Matt Guokases share a key: the father's rows are 1946-47, the son's 1966-67 on
 out["fathersSons"] = {"page": 65, "people": fs, "note": "The Guokases and the Paytons share a name in the rows: each is told from the other by season."}
