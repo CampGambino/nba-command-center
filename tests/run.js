@@ -11335,6 +11335,61 @@ await bridgeChecks(ok, root);
     && big.through === prev && /big-quarters\.json/.test(fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8")),
     "0.304.0: the Game Flow step reads the whole count into the lists; the tool counts quarters 1-4 of regular-season games; the file runs through the season before SEASON (the rollover checklist says how to add it), or the lists would lose a season", `${big.through} vs ${prev}`);
 }
+// ---------- 0.305.0: the Playoff Guide's playoff history (pp. 37-49), checked and brought through 2026 ----------
+// The user, 12/9: "can you do The Playoff guide now?"; his standing word on the guides: "be thorough as to not misread or misapply data".
+{
+  const rd2 = (f) => JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8"));
+  const FN = await import("../src/records/finals.js"), nm = FN.norm, pc = FN.pct;
+  const G = rd2("nba-playoffs-guide-2026.json"), A = rd2("nba-playoffs-nbaguide-2026-27.json"), P = rd2("nba-playoffs.json");
+  const CA = rd2("nba-postseason-careers-2026-27.json").careers.playoffs, SB = rd2("nba-single-game-bests-2026-27.json").Playoffs;
+  // 1. the guide as printed, and against itself
+  const SG = G.singleGame, cnt = (g) => Object.values(SG[g]).map((l) => l.rows.length).join(",");
+  const T = Object.fromEntries(G.standings.map((t) => [t.title, t])), rowsOf = (t) => Object.fromEntries(t.rows.map((r) => [r.team, r]));
+  const all = rowsOf(T["GAMES WON-LOST"]), home = rowsOf(T["HOME GAMES WON-LOST"]), road = rowsOf(T["ROAD GAMES WON-LOST"]);
+  const offHR = Object.values(all).filter((r) => home[r.team].w + road[r.team].w !== r.w || home[r.team].l + road[r.team].l !== r.l).map((r) => r.team);
+  const offPct = G.standings.flatMap((t) => t.rows.filter((r) => pc(r.w, r.l) !== r.pct).map((r) => `${t.title} ${r.team}`));
+  const offPts = Object.values(SG).flatMap((L) => L.POINTS.rows.filter((r) => { const x = r.pts - 2 * r.fgm - r.ftm; return x < 0 || x > r.fgm; }).map((r) => `${r.name} ${r.date}`));
+  const jordan = SG.all.POINTS.rows[0], lill = SG.all["THREE-POINTERS MADE"].rows[0];
+  ok(cnt("all") === "51,22,20,18,20,20,8,15" && cnt("rookies") === "10,5,13,5,5,7,9,9" && cnt("debuts") === "12,8,5,10,8,7,9,12" && G.career.totalPoints.rows.length === 52 && G.career.averages.length === 8
+    && G.career.averages.every((a) => a.rows.length === 10) && G.career.most.length === 19 && T["GAMES WON-LOST"].totals.w === 4521 && T["SERIES WON-LOST"].totals.w === 893 && T["HOME GAMES WON-LOST"].totals.w === 2920 && T["ROAD GAMES WON-LOST"].totals.w === 1601
+    && G.coaches.map((c) => c.rows.length).join(",") === "26,15,15" && jordan.name === "Michael Jordan" && jordan.pts === 63 && jordan.date === "1986-04-20" && jordan.ot === 2 && lill.name === "Damian Lillard" && lill["3pm"] === 12
+    && !offHR.length && !offPct.length && !offPts.length,
+    "0.305.0: the Playoff Guide's pp. 37-49 as read: 24 single-game lists (308 rows), 52 total points lines, 8 average lists, 19 'most' lists, four team tables (4,521 games, 893 series, home 2,920-1,601) and three coach lists; every franchise's home and road make its record, every percentage is its record, every points line is possible from its shots",
+    JSON.stringify({ offHR, offPct, offPts }));
+  // 2. through 2026 against the NBA Guide 2026-27, printed after the 2026 playoffs
+  const S = Object.fromEntries(P.standings.map((t) => [t.key, t])), AK = { "OVERALL RECORD": "games", "SERIES WON-LOST": "series", "HOME RECORD": "home", "ROAD RECORD": "road" };
+  const offS = A.standings.flatMap((t) => { const b = S[AK[t.title]]; return [...t.rows.filter((r) => { const x = b.rows.find((y) => y.team === r.team.replace(/^Los Angeles Clippers$/, "LA Clippers")); return !x || x.w !== r.w || x.l !== r.l; }).map((r) => `${t.title} ${r.team}`), ...(t.totals.w === b.totals.w && t.totals.l === b.totals.l ? [] : [`${t.title} totals`])]; });
+  const CK = { "BY VICTORIES": "victories", "BY WINNING PERCENTAGE": "pct", "BY GAMES": "games" };
+  const offC = A.coaches.flatMap((t) => t.rows.filter((r) => { const x = P.coaches[CK[t.title]].find((y) => nm(y.name) === nm(r.name)); return !x || ["w", "l", "pct", "games"].some((k) => r[k] != null && x[k] !== r[k]); }).map((r) => `${t.title} ${r.name}`));
+  const offA = A.averages.filter((t) => { const b = P.career.averages.find((x) => x.title === t.title), cut = Math.max(t.rows.at(-1).values.at(-1), b.cut);
+    return JSON.stringify(t.rows.filter((r) => r.values.at(-1) >= cut).map((r) => [nm(r.name), ...r.values]).map(String).sort()) !== JSON.stringify(b.rows.filter((r) => r[b.key] >= cut).map((r) => [nm(r.name), ...b.cols.map((c) => r[c])]).map(String).sort()); }).map((t) => t.title);
+  const offM = P.career.most.filter((t) => { const B = ["yrs", "gp", "min"].includes(t.key) ? A.most[t.key === "yrs" ? "seasons" : t.key] : CA[t.key], cut = Math.min(...B.map((r) => r.value));
+    return JSON.stringify(B.map((r) => [/tied/i.test(r.name) ? "tied" : nm(r.name), r.value]).map(String).sort()) !== JSON.stringify(t.rows.filter((r) => r.value >= cut).map((r) => [r.tied ? "tied" : nm(r.name), r.value]).map(String).sort()); }).map((t) => t.key);
+  const MO = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, "Aug.": 8, "Sept.": 9 }, isoD = (s) => { const m = /^(\S+) (\d+), (\d{4})$/.exec(s); return `${m[3]}-${String(MO[m[1]]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`; };
+  const offG = Object.entries(P.singleGame.all).filter(([stat, L]) => { const B = SB[stat === "3pm" ? "fg3m" : stat], cut = Math.max(L.rows.at(-1)[stat], Math.min(...B.games.map((x) => x.value)));
+    return JSON.stringify(B.games.filter((x) => x.value >= cut).map((x) => [nm(x.player), isoD(x.date), x.value, x.home].join("|")).sort()) !== JSON.stringify(L.rows.filter((r) => r[stat] >= cut).map((r) => [nm(r.name), r.date, r[stat], r.home].join("|")).sort()); }).map((x) => x[0]);
+  const offT = P.career.totalPoints.rows.flatMap((r) => { const B = A.scoring.find((x) => nm(x.name) === nm(r.name)); return !B ? [] : ["yrs", "gp", "min", "fgm", "fga", "ftm", "fta", "pts", "ppg"].filter((k) => B[k] !== r[k]).map((k) => `${r.name} ${k}`); });
+  ok(!offS.length && !offC.length && !offA.length && !offM.length && !offG.length && !offT.length && A.scoring.length === 72 && A.most.min[0].value === 12446,
+    "0.305.0, outside check: through 2026 the four team tables (152 rows and totals), the three coach lists, the eight average lists above both books' last values, the 19 'most' lists, the eight all-player single-game lists and the 54 shared career scoring lines are the NBA Guide 2026-27's (printed after the 2026 playoffs)",
+    JSON.stringify({ offS, offC, offA, offM, offG, offT }));
+  // 3. what 2026 added, and the rules it was added by
+  const row = (g, s, n) => P.singleGame[g][s].rows.find((r) => r.name === n && r.new);
+  const wemb = P.singleGame.all.blk.rows[0], tp = P.career.totalPoints.rows, joinsA = P.career.averages.flatMap((a) => a.rows.filter((r) => r.new).map((r) => r.name)).sort();
+  const pctJ = P.coaches.pct.filter((c) => c.new).map((c) => `${c.name} ${c.w}-${c.l}`).sort();
+  ok(wemb.name === "Victor Wembanyama" && wemb.blk === 12 && wemb.date === "2026-05-04" && wemb.new && row("rookies", "3pm", "VJ Edgecombe")?.["3pm"] >= 5 && row("rookies", "stl", "Dylan Harper")?.stl === 7
+    && row("debuts", "pts", "Victor Wembanyama")?.pts === 35 && row("debuts", "3pm", "Jamal Shead")?.["3pm"] === 5 && tp.filter((r) => r.new).map((r) => `${r.name} ${r.pts}`).join(", ") === "Donovan Mitchell 2251, Jalen Brunson 2240"
+    && JSON.stringify(joinsA) === JSON.stringify(["Jarrett Allen", "Rui Hachimura"]) && JSON.stringify(pctJ) === JSON.stringify(["Mark Daigneault 33-15", "Mike Brown 66-43"]) && S.games.totals.w === 4606 && S.series.totals.w === 908 && S.home.totals.w === 2967
+    && P.checks.boxRows.notFound === 0 && P.checks.boxCareer.same === P.checks.boxCareer.numbers && P.checks.lines2026.differ.length === 0 && P.errata.length === 3 && P.typed.length === 2
+    && JSON.stringify(P) === fs.readFileSync(path.join(root, "docs", "ref", "nba-playoffs.json"), "utf8"),
+    "0.305.0: 2026 added by the guide's rules: Wembanyama's 12 blocks (5/4) top the list; rookie and first-game rows (Edgecombe, Harper; Wembanyama's 35 and Shead's five threes in their first playoff games); Mitchell and Brunson join the total points table, Allen and Hachimura two percentage lists, Mike Brown and Daigneault the coaches' percentage list; 4,606 games and 908 series; every single-game row from 1994 on found in a box score and every career number checked there the same; the page's copy is the same file",
+    JSON.stringify({ wemb, joinsA, pctJ }));
+  // 4. the page, the coverage list and the rollover checklist
+  const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
+  const ids = ["pochg", "pohigh", "pocar", "poteam", "pocoach"];
+  ok(/<a href="#playoffs" data-t="playoffs">Playoffs<\/a>/.test(rh) && /<section data-tab="playoffs">/.test(rh) && /fetch\("ref\/nba-playoffs\.json"\)/.test(rh) && ids.every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`))
+    && /J\.errata\.map/.test(rh) && /J\.typed\.map/.test(rh) && /Not proven:/.test(rh) && ["tools/postseason/build-playoffs.mjs", "tools/postseason/parse-playoffs.py", "tools/postseason/parse-playoffs-after.py"].every((t) => sm.includes(t)),
+    "Records page (0.305.0): a Playoffs tab reads ref/nba-playoffs.json; its five tables are on the coverage list; the foot gives the checks, the guide's slips, what is typed in and what is not proven; SEASON.md says how the files are made");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

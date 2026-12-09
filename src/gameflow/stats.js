@@ -194,8 +194,9 @@ import { nameKey as plainName } from "../names.js";
  *   -> [{ id, what, since, source, through, min, rows: [{ name, n, added, season, team }] }], rows best first
  */
 export const BIG_GAME = 40;   // every game of 40+ points is kept, for seeded lists of such games (0.82)
-/** The season a date (YYYY-MM-DD) belongs to: August on is the season ending the next year ("2026-11-14" -> "2026-27"). */
-export const seasonOfDay = (d) => { const y = +String(d).slice(0, 4), a = +String(d).slice(5, 7) >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+/** The season a date (YYYY-MM-DD) belongs to: August on is the season ending the next year ("2026-11-14" -> "2026-27"),
+ * but the 2020 bubble (July to October 2020) is 2019-20 (the user, 12/4: "the 2020 bubble season should be included"). */
+export const seasonOfDay = (d) => { const y = +String(d).slice(0, 4), m = +String(d).slice(5, 7), a = y === 2020 && m <= 11 ? 2019 : m >= 8 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
 /**
  * 0.304.0 (the user, 12/9: "can you run the 20+ quarters list back to 1996-97?"): a list with `from: "big-quarters"` is the
  * whole count from src/data/big-quarters.json (every regular-season quarter of 20+ points since 1996-97, NBA.com's

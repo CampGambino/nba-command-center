@@ -91,6 +91,12 @@ export const COVERAGE = [
   { page: "records", id: "fncar", title: "Finals career leaders", gap: true, why: "no Finals game until June 2027; on the day of one a career mark within reach could be a line (the user's call)" },
   { page: "records", id: "fnteam", title: "Teams in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a team's Finals record could be a line (the user's call)" },
   { page: "records", id: "fncoach", title: "Coaches in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a coach's Finals record could be a line (the user's call)" },
+  // The playoffs (0.305.0): the NBA's 2026 Playoff Guide, "Playoff history" (pp. 37-49), plus the 2026 playoffs. History until April 2027.
+  { page: "records", id: "pochg", title: "Playoffs: what the last playoffs changed", why: "a look back at the last playoffs; no line is built from it" },
+  { page: "records", id: "pohigh", title: "Playoff single-game bests: all players, rookies, first playoff game", why: "all-time single-game highs: a live matter, like the record book" },
+  { page: "records", id: "pocar", title: "Playoff career leaders", gap: true, why: "no playoff game until April 2027; on the day of one a career mark within reach could be a line (the user's call)" },
+  { page: "records", id: "poteam", title: "Teams in the playoffs", gap: true, why: "no playoff game until April 2027; on the day of one a team's playoff record could be a line (the user's call)" },
+  { page: "records", id: "pocoach", title: "Coaches in the playoffs", gap: true, why: "no playoff game until April 2027; on the day of one a coach's playoff record could be a line (the user's call)" },
   // The Finals Guide's facts and figures (0.302.0): pp. 51-72 checked and brought through 2026. History; nothing is built from them.
   { page: "records", id: "fnfchg", title: "Finals facts and figures: what the last Finals changed", why: "a look back at the last Finals; no line is built from it" },
   { page: "records", id: "fnftab", title: "Finals facts and figures (52 tables: titles, seeds, scenarios, comebacks, Game 7s, players, coaches, MVPs)", why: "history; the series scenarios could feed a line during a Finals (no Finals game until June 2027)" },

@@ -167,6 +167,7 @@
     <a href="#season" data-t="season">This season</a>
     <a href="#cup" data-t="cup">NBA Cup</a>
     <a href="#playin" data-t="playin">Play-In</a>
+    <a href="#playoffs" data-t="playoffs">Playoffs</a>
     <a href="#game7" data-t="game7">Game 7s</a>
     <a href="#finals" data-t="finals">Finals</a>
     <a href="#book" data-t="book">Record book</a>
@@ -334,6 +335,28 @@
   <div class="key" id="pickey"></div>
   <h2 id="pichecks">How it was counted and checked</h2>
   <div class="key" id="pikey"></div>
+  </section>
+  <section data-tab="playoffs">
+  <h2 id="po">The playoffs, all-time</h2>
+  <div class="key" id="pofacts">Loading…</div>
+  <h3 class="sub">What the 2026 playoffs changed</h3>
+  <div class="scroll"><table id="pochg"></table></div>
+  <h2 id="pohighs">Playoff single-game bests</h2>
+  <div class="controls"><select id="pohgroup"><option value="all">All players</option><option value="rookies">Rookies</option><option value="debuts">A player's first playoff game</option></select><select id="pohstat"></select></div>
+  <div class="scroll"><table id="pohigh"></table></div>
+  <div class="key" id="pohkey"></div>
+  <h2 id="pocareers">Playoff career leaders</h2>
+  <div class="controls"><select id="poclist"></select></div>
+  <div class="scroll"><table id="pocar"></table></div>
+  <div class="key" id="pockey"></div>
+  <h2 id="poteams">Teams in the playoffs</h2>
+  <div class="controls"><select id="potsort"><option value="games">Best games record</option><option value="series">Best series record</option><option value="home">Best home record</option><option value="road">Best road record</option><option value="team">By team</option></select></div>
+  <div class="scroll"><table id="poteam"></table></div>
+  <h2 id="pocoaches">Coaches in the playoffs</h2>
+  <div class="controls"><select id="pocshow"><option value="victories">Most wins</option><option value="pct">Best percentage (40 or more games)</option><option value="games">Most games</option></select></div>
+  <div class="scroll"><table id="pocoach"></table></div>
+  <h2 id="pochecks">How it was read and checked</h2>
+  <div class="key" id="pokey"></div>
   </section>
   <section data-tab="game7">
   <h2 id="g7">Game 7s, all-time</h2>
@@ -786,6 +809,79 @@ fetch("ref/nba-finals.json").then((r) => r.json()).then((J) => {
     `<b>Not proven:</b> the ${J.through} rows of the rookie and first-game lists and of the total points table have no second printing; who was a rookie comes from this site's game logs; ESPN has no record of ${esc(J.espn.missing.join(", "))} and no box score for ${esc(J.espn.noBox.join(", "))}; before 1994 ESPN's rows can have the two teams on the wrong sides (${J.espn.wrongSides.join(", ")}), so for those years only its dates were used. ` +
     `The guide's facts and figures (pages 51 to 72) are checked table by table under Facts and figures (above). Its records by series type and its record book are under Record book.`;
 }).catch(() => { $("fnfacts").textContent = "The Finals tables could not be loaded."; });
+
+// 0.305.0: the playoffs (ref/nba-playoffs.json: the "Playoff history" pages of the NBA's 2026 Playoff Guide, pp. 37-49,
+// printed through 2025, with the 2026 playoffs added from ESPN's box scores by tools/postseason/build-playoffs.mjs and
+// checked against NBA.com's play-by-play and the NBA Guide 2026-27). The user, 12/9: "can you do The Playoff guide now?"
+fetch("ref/nba-playoffs.json").then((r) => r.json()).then((J) => {
+  const NEW = `<span class="tag tonight">${J.through}</span>`, day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const num = (v, c) => (v == null ? "–" : /%$/.test(c) ? v.toFixed(3).replace(/^0/, "") : /PG$/.test(c) ? v.toFixed(/^(BPG|SPG)$/.test(c) ? 2 : 1) : v.toLocaleString("en-US"));
+  const cap = (t) => t[0] + t.slice(1).toLowerCase();
+  const S = Object.fromEntries(J.standings.map((t) => [t.key, t])), H = S.home.totals, Gm = S.games.totals, Se = S.series.totals;
+  $("pofacts").innerHTML = `<b>${Gm.w.toLocaleString("en-US")}</b> playoff games and <b>${Se.w}</b> series since 1947, through ${J.through}. Home teams are <b>${H.w.toLocaleString("en-US")}-${H.l.toLocaleString("en-US")}</b> (${H.pct}). ` +
+    `Through ${J.through - 1} every number is the NBA's ${J.through} Playoff Guide as printed; the ${J.through} playoffs are added from the box scores, and the NBA Guide printed after them is the check (foot of the tab). The NBA Finals have a tab of their own.`;
+  $("pochg").innerHTML = J.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
+  function fillStats() { const g = J.singleGame[$("pohgroup").value], keep = $("pohstat").value; $("pohstat").innerHTML = Object.entries(g).map(([k, l]) => `<option value="${k}">${esc(cap(l.title))}</option>`).join(""); if (g[keep]) $("pohstat").value = keep; }
+  function drawHighs() {
+    const grp = $("pohgroup").value, stat = $("pohstat").value, l = J.singleGame[grp][stat], cols = l.cols.map((c) => c.toLowerCase());
+    $("pohigh").innerHTML = `<tr><th>Player</th><th>Game</th><th>Date</th>${l.cols.map((c) => `<th class="num">${c}</th>`).join("")}</tr>` +
+      l.rows.map((r) => `<tr><td>${esc(r.name)}${r.new ? " " + NEW : ""}</td><td>${esc(r.team)} ${r.home ? "vs." : "at"} ${esc(r.opp)}${r.ot ? ` (${r.ot > 1 ? r.ot : ""}OT)` : ""}${r.bubble ? ` <span class="dim">(Orlando bubble)</span>` : ""}</td><td>${day(r.date)}</td>${cols.map((c) => `<td class="num">${c === stat ? `<b>${num(r[c], "")}</b>` : num(r[c], "")}</td>`).join("")}</tr>`).join("");
+    const n = l.rows.filter((r) => r.new).length, last = l.rows.at(-1)[stat];
+    $("pohkey").textContent = `${l.rows.length} games of ${last} or more, as the Playoff Guide lists them${n ? `, ${n} of them from ${J.through}` : `; no game of the ${J.through} playoffs reached ${last}`}.` +
+      (grp === "all" ? "" : ` A ${grp === "rookies" ? "rookie" : "first game"} of ${J.through} is found from NBA.com's files (a player's first season, or his first playoff game, in them); no second printing checks these lists.`);
+  }
+  $("pohgroup").onchange = () => { fillStats(); drawHighs(); }; $("pohstat").onchange = drawHighs; fillStats(); drawHighs();
+  const lists = [{ t: "Total points (the full line)", kind: "points" }, ...J.career.averages.map((a, i) => ({ t: cap(a.title), kind: "avg", i })), ...J.career.most.map((m, i) => ({ t: cap(m.title), kind: "most", i }))];
+  $("poclist").innerHTML = lists.map((l, i) => `<option value="${i}">${esc(l.t)}</option>`).join("");
+  function drawCareers() {
+    const l = lists[+$("poclist").value];
+    if (l.kind === "points") {
+      const T = J.career.totalPoints, C = [["yrs", "Yrs"], ["gp", "GP"], ["min", "Min"], ["fgm", "FGM"], ["fga", "FGA"], ["fgPct", "FG%"], ["ftm", "FTM"], ["fta", "FTA"], ["ftPct", "FT%"], ["pts", "Pts"], ["ppg", "PPG"]];
+      $("pocar").innerHTML = `<tr><th class="num">#</th><th>Player</th>${C.map((c) => `<th class="num">${c[1]}</th>`).join("")}</tr>` + T.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name)}${r.new ? " " + NEW : r.was ? ` <span class="dim">(was ${num(r.was.pts, "")})</span>` : ""}</td>${C.map(([k, h]) => `<td class="num">${k === "pts" ? `<b>${num(r[k], "")}</b>` : num(r[k], h === "PPG" ? "PPG" : h)}</td>`).join("")}</tr>`).join("");
+      $("pockey").textContent = `Every player with ${J.checks.totalPointsRule.retiredCut.toLocaleString("en-US")} or more playoff points, and active players down to ${T.cut.toLocaleString("en-US")}, as the Playoff Guide sets the table (it leaves out the retired players between: ${J.checks.totalPointsRule.leftOut.join(", ")}). In brackets: before ${J.through}.`;
+    } else if (l.kind === "avg") {
+      const a = J.career.averages[l.i], mark = (r) => (r.new ? " " + NEW : r.was ? ` <span class="dim">(was ${num(r.was[a.key], a.key)})</span>` : "");
+      $("pocar").innerHTML = `<tr><th class="num">#</th><th>Player</th>${a.cols.map((c) => `<th class="num">${c}</th>`).join("")}</tr>` + a.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name)}${mark(r)}</td>${a.cols.map((c, j) => `<td class="num">${j === a.cols.length - 1 ? `<b>${num(r[c], c)}</b>` : num(r[c], c)}</td>`).join("")}</tr>`).join("");
+      $("pockey").textContent = `Minimum: ${a.min.replace(/ minimum$/, "")}. ${/BLOCKED|STEALS/.test(a.title) ? "Games are those since blocks and steals were first kept (1973-74). " : ""}Each book keeps ten rows; this list keeps everyone at or above the Playoff Guide's last value, so a player who falls below it leaves and whoever was eleventh is not known here.`;
+    } else {
+      const m = J.career.most[l.i], mark = (r) => (r.new ? " " + NEW : r.was != null ? ` <span class="dim">(was ${num(r.was, "")})</span>` : "");
+      $("pocar").innerHTML = `<tr><th class="num">#</th><th>Player</th><th class="num">${esc(cap(m.title.replace(/^MOST /, "")))}</th></tr>` + m.rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td>${esc(r.name || r.tied)}${mark(r)}</td><td class="num"><b>${num(r.value, "")}</b></td></tr>`).join("");
+      const n = m.rows.filter((r) => r.new || r.was != null).length;
+      $("pockey").textContent = `${n ? `${n} row${n > 1 ? "s" : ""} changed by the ${J.through} playoffs.` : `Nobody in the ${J.through} playoffs reached this list.`}${m.key === "min" ? " Minutes: ESPN's box scores give whole minutes, so where the NBA Guide prints a 2026 player's exact total (within half a minute a game) its number is used." : ""}`;
+    }
+  }
+  $("poclist").onchange = drawCareers; drawCareers();
+  function drawTeams() {
+    const k = $("potsort").value, by = (key) => Object.fromEntries(S[key].rows.map((r) => [r.team, r])), Sr = by("series"), Hm = by("home"), Rd = by("road");
+    const rows = S.games.rows.map((r, i) => ({ ...r, i, s: Sr[r.team], h: Hm[r.team], rd: Rd[r.team] }));
+    const P = (x) => Number(x.pct);
+    rows.sort((a, b) => (k === "team" ? a.team.localeCompare(b.team) : k === "series" ? P(b.s) - P(a.s) : k === "home" ? P(b.h) - P(a.h) : k === "road" ? P(b.rd) - P(a.rd) : 0) || a.i - b.i);
+    const c = (r) => (r ? `<td class="num">${r.w}-${r.l}${r.was ? ` <span class="dim">(${r.was.join("-")})</span>` : ""}</td><td class="num">${r.pct}</td>` : `<td></td><td></td>`);
+    $("poteam").innerHTML = `<tr><th>Franchise</th><th class="num">Games</th><th class="num">Pct</th><th class="num">Series</th><th class="num">Pct</th><th class="num">Home</th><th class="num">Pct</th><th class="num">Road</th><th class="num">Pct</th></tr>` +
+      rows.map((r) => `<tr><td>${esc(r.team)}${r.inactive ? ` <span class="dim">(folded)</span>` : ""}${r.was ? " " + NEW : ""}</td>${c(r)}${c(r.s)}${c(r.h)}${c(r.rd)}</tr>`).join("") +
+      `<tr><td><b>All</b></td><td class="num">${Gm.w.toLocaleString("en-US")}</td><td></td><td class="num">${Se.w}</td><td></td><td class="num">${H.w.toLocaleString("en-US")}-${H.l.toLocaleString("en-US")}</td><td class="num">${H.pct}</td><td class="num">${S.road.totals.w.toLocaleString("en-US")}-${S.road.totals.l.toLocaleString("en-US")}</td><td class="num">${S.road.totals.pct}</td></tr>` +
+      `<tr><td colspan="9" class="dim">A franchise's playoffs under every name and city it has had. In brackets: before ${J.through}.</td></tr>`;
+  }
+  $("potsort").onchange = drawTeams; drawTeams();
+  function drawCoaches() {
+    const k = $("pocshow").value, rows = J.coaches[k], c26 = new Set(J.coaches2026.map((c) => c.name));
+    const mark = (c) => (c.new ? " " + NEW : c26.has(c.name) && c.was ? ` <span class="dim">(was ${k === "games" ? c.was.games : `${c.was.w}-${c.was.l}`})</span>` : "");
+    $("pocoach").innerHTML = `<tr><th class="num">#</th><th>Coach</th>${k === "games" ? `<th class="num">Games</th>` : `<th class="num">Won</th><th class="num">Lost</th><th class="num">Pct</th>`}</tr>` +
+      rows.map((c, i) => `<tr><td class="num">${i + 1}</td><td>${esc(c.name)}${mark(c)}</td>${k === "games" ? `<td class="num">${c.games}</td>` : `<td class="num">${c.w}</td><td class="num">${c.l}</td><td class="num">${c.pct}</td>`}</tr>`).join("") +
+      `<tr><td colspan="5" class="dim">As the Playoff Guide lists them, with each ${J.through} coach's games added. ${J.through}'s coaches: ${J.coaches2026.map((c) => `${esc(c.name)} ${c.w}-${c.l}`).join(", ")}.</td></tr>`;
+  }
+  $("pocshow").onchange = drawCoaches; drawCoaches();
+  const K = J.checks;
+  $("pokey").innerHTML = `<b>Read:</b> pages 37 to 49 of the NBA's ${J.through} Playoff Guide (dated April 20, ${J.through}), by where the words sit on the page; a line the reader did not understand stopped it. ` +
+    `<b>The guide against itself:</b> ${K.selfSingleGame.rows} single-game rows in order, every points line possible from its shots, every game the same wherever it is printed; ${K.selfCareer.numbers} career numbers of ${K.selfCareer.players} players the same wherever pages 44 to 46 print them, every average and percentage its own sum; every franchise's home and road records make its record, and each table's totals balance; the three coach lists agree. ` +
+    `<b>Against box scores:</b> ${K.boxRows.agree} single-game rows from 1994 on are NBA.com's play-by-play (1997 on) or ESPN's box score (1994 to 1996) in every number, and nobody in NBA.com's play-by-play of 1997 to ${J.through - 1} stands at or above a list's last value without being on it; ${K.boxCareer.same} of ${K.boxCareer.numbers} career numbers of the ${K.boxCareer.players} listed players who came into the league from 1997-98 on are that play-by-play added up. ` +
+    `<b>${J.through}:</b> ESPN's box scores of all ${K.lines2026.games} games, matched line by line with NBA.com's play-by-play (the same in every number). ` +
+    `<b>Against the NBA Guide ${J.through}-${String(J.through + 1).slice(2)}</b>, printed after the ${J.through} playoffs: ${K.afterStandings} standings rows and their totals, the three coach lists, ${K.afterSingleGame} single-game rows, ${K.afterMost} rows of the 19 "most" lists, ${K.afterTotalPoints} career scoring lines and ${K.afterAverages} average rows agree.<br>` +
+    `<b>Slips in the Playoff Guide:</b> ${J.errata.map((e) => `p. ${e.page}, ${esc(e.where.toLowerCase())}: "${esc(e.printed)}" for ${esc(e.read)} (${esc(e.why)})`).join("; ")}.<br>` +
+    `<b>Not proven:</b> the ${J.through} rows of the rookie and first-game lists have no second printing; single-game rows before 1994 have no box score here; the minutes of a ${J.through} player not in the NBA Guide's tables are ESPN's whole minutes added up. ` +
+    `<b>Typed in, not read:</b> ${J.typed.map(esc).join("; ")}. ` +
+    `The guide's records by series type are under Record book; its facts and figures (pages 106 to 168) are not read yet.`;
+}).catch(() => { $("pofacts").textContent = "The playoff tables could not be loaded."; });
 
 // 0.302.0: the Finals Guide's facts and figures (ref/nba-finals-facts.json: its 52 tables of pp. 51-72 as printed through 2025,
 // each checked against the guide's own results and what this site holds, with the 2026 Finals added by
