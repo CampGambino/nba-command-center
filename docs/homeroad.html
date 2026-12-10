@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Command Center · Home / road</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaef; --muted: #9aa3b2; --faint: #6b7383;
+    --accent: #4f9cf7; --good: #3fbf7f; --warn: #e5a93b; --bad: #e5604f; --live: #ff4d6d;
+    --radius: 12px;
+  }
+  @media all {
+    :root { --bg: #f5f6f8; --panel: #fff; --panel2: #f0f2f5; --line: #e1e4ea; --text: #161a22; --muted: #5b6474; --faint: #8a93a3; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 16px 8px; max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  main { max-width: 980px; margin: 0 auto; padding: 0 12px 40px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 22px 4px 10px; }
+  .games { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; }
+  .game { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-width: 170px; }
+  .game .teams { font-weight: 650; }
+  .game .state { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .game.live { border-color: var(--live); }
+  .game.live .state { color: var(--live); font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: grid; grid-template-columns: 58px 1fr; gap: 12px; }
+  .card.hit { border-color: var(--good); }
+  .pct { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px;
+         background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--panel2) 0); position: relative; }
+  .pct::before { content: ""; position: absolute; inset: 6px; background: var(--panel); border-radius: 50%; }
+  .pct span { position: relative; }
+  .card.hit .pct { background: var(--good); }
+  .card.hit .pct::before { background: var(--good); }
+  .card.hit .pct span { color: #fff; }
+  .who { font-weight: 650; }
+  .team { color: var(--faint); font-weight: 500; font-size: 12px; margin-left: 4px; }
+  .what { margin-top: 2px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
+  .chip.review { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+  .chip.out { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+  .chip.dtd { color: var(--warn); }
+  .chip.live { color: var(--live); border-color: var(--live); font-weight: 600; }
+  .chip.hit { color: var(--good); border-color: var(--good); font-weight: 600; }
+  details { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--faint); }
+  details ul { margin: 4px 0 0 16px; padding: 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: var(--panel2); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 2px 10px; }
+  select, input[type=search] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 14px; }
+  label { color: var(--muted); font-size: 13px; }
+  button { background: var(--panel); color: var(--accent); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  .empty { color: var(--faint); padding: 12px 4px; }
+  footer { color: var(--faint); font-size: 12px; max-width: 980px; margin: 0 auto; padding: 0 16px 30px; }
+  .warn-banner { background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; margin: 10px 0; }
+  @media (max-width: 600px) { .hide-sm { display: none; } }
+  nav { display: flex; flex-wrap: wrap; row-gap: 4px; gap: 14px; margin-top: 6px; font-size: 13.5px; }
+  nav a { color: var(--muted); text-decoration: none; padding-bottom: 2px; }
+  nav a.on { color: var(--text); border-bottom: 2px solid var(--accent); }
+  .match { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+  .match h3 { margin: 0 0 6px; font-size: 15px; }
+  .match table { border: 0; background: transparent; table-layout: fixed; }
+  .match td, .match th { padding: 5px 6px; font-size: 13px; }
+  .match col.l { width: 42%; } .match col.t { width: 19%; } .match col.b { width: 20%; }
+  .matches { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+  @media (max-width: 600px) { .match td, .match th { padding: 5px 4px; font-size: 12.5px; } }
+  .match th.c, .match td.c { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .match th.c.team-h { color: var(--text); font-weight: 700; font-size: 13px; }
+  .match td.base, .match th.base { color: var(--faint); }
+  th.num { text-align: right; }
+  .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+  .scroll { overflow-x: auto; border-radius: var(--radius); }
+  .scroll table { min-width: 860px; }
+  th.sort { cursor: pointer; }
+  th.sort.on { color: var(--accent); }
+  .hi { color: var(--good); }
+  .lo { color: var(--bad); }
+  .hi.strong, .lo.strong { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .flag { color: var(--warn); }
+  .key { color: var(--muted); font-size: 12.5px; margin: 0 4px 8px; }
+  .key b.hi, .key b.lo { font-weight: 650; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .toggle button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; color: var(--muted); }
+  .toggle button.on { background: var(--accent); color: #fff; }
+  .odd { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0; margin: 0; list-style: none; }
+  .odd li { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .odd li:last-child { border-bottom: 0; }
+  .odd .luck { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  header, main, footer { max-width: 1180px; }
+  .nets { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; }
+  .net { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; min-width: 175px; }
+  .net .teams { font-weight: 650; }
+  .net .state { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .net.today { border-color: var(--accent); }
+  td.chg { font-weight: 650; }
+  /* 0.216.0: the chart view. One stat a row as two marks on a shared scale (open: League Pass, filled: national TV). */
+  .track { position: relative; display: inline-block; width: 260px; max-width: 34vw; height: 16px; vertical-align: middle; }
+  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line); }
+  .track .seg { position: absolute; top: 5px; height: 6px; border-radius: 3px; background: var(--muted); opacity: .55; }
+  .track .seg.hi { background: var(--good); opacity: .8; } .track .seg.lo { background: var(--bad); opacity: .8; }
+  .track .dot { position: absolute; top: 2px; width: 12px; height: 12px; border-radius: 50%; margin-left: -6px; box-sizing: border-box; }
+  .track .dot.lp { background: var(--panel); border: 2px solid var(--muted); } .track .dot.nat { background: var(--text); }
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 1px 4px 1px 0; font-size: 12px; white-space: nowrap; }
+  .chip.hi { color: var(--good); } .chip.lo { color: var(--bad); }
+  td.big { font-size: 16px; font-weight: 700; }
+  .small { color: var(--faint); font-size: 12px; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--line); margin-left: 4px; white-space: normal; display: inline-block; max-width: 100%; box-sizing: border-box; } /* 0.107.2: a long badge wraps inside its card (it ran over the next one) */
+  .badge.confirmed { color: var(--good); border-color: var(--good); }
+  .badge.added { color: var(--accent); border-color: var(--accent); font-weight: 650; }
+  .badge.dropped { color: var(--bad); border-color: var(--bad); font-weight: 650; }
+  .badge.changed { color: var(--warn); border-color: var(--warn); font-weight: 650; }
+  .badge.guide { color: var(--faint); }
+  .net.dropped { opacity: .65; }
+  .net.dropped .teams { text-decoration: line-through; }
+  #teams th.sort { cursor: pointer; }
+  .flexbox { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: var(--radius); padding: 8px 12px; margin: 8px 0 4px; font-size: 13.5px; }
+  .tip { margin: 8px 0 10px; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 10px; font-size: .95em; } .more { color: var(--accent); font-size: .85em; text-decoration: underline; white-space: nowrap; }
+  tr.prow { cursor: pointer; } tr.prow:hover td { background: rgba(127,127,127,.08); } .caret { display: inline-block; width: 1em; opacity: .6; }
+  tr.detail > td { padding: 10px 14px 16px; background: rgba(127,127,127,.06); } .dwrap { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .dgames { flex: 1; min-width: 520px; overflow-x: auto; } table.mini { border-collapse: collapse; font-size: .92em; width: auto; } table.mini th, table.mini td { padding: 3px 9px; border-bottom: 1px solid rgba(127,127,127,.18); white-space: nowrap; text-align: left; }
+  table.mini th.num, table.mini td.num { text-align: right; } table.mini tr.natg td { background: rgba(56,132,255,.12); }
+  td.rd, th.rd { background: rgba(90, 120, 170, .10); }
+  #players td, #players th { padding-left: 5px; padding-right: 5px; font-size: 12px; }
+  th.gl, td.gl { border-left: 2px solid var(--line); }
+</style>
+<link rel="stylesheet" href="site/chrome.css">
+<script src="site/nav.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>NBA Command Center</h1>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
+  <div class="sub" id="sub">Loading…</div>
+</header>
+<main>
+  <!-- 0.316.0 (the user, 12/10: "are player home/road stats displayed anywhere on the command center? … and do we check all
+       stats?"; then "build those for home/road splits. also, that dropdown menu it's intuituve from the outside to know that
+       was where I could find that information. we may need to make it its own page"): home against road on a page of its own.
+       Part 1: every home / road gap that passes its bar, in every stat checked. Part 2: every player's two sides. -->
+  <h2 id="stands">Stands out: home against road</h2>
+  <div class="controls">
+    <span class="toggle" id="lnight"><button data-n="tonight" class="on">Tonight's teams</button><button data-n="all">Everyone</button></span>
+    <span class="toggle" id="lwho"><button data-w="all" class="on">Players and teams</button><button data-w="p">Players</button><button data-w="t">Teams</button></span>
+    <label>Stat <select id="lstat"><option value="">Every stat</option><option value="pts">Points and FG%</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="fg3">Threes</option><option value="ft">Free throws</option><option value="stl">Steals</option><option value="blk">Blocks</option><option value="tov">Turnovers</option></select></label>
+    <select id="lteam"><option value="">All teams</option></select>
+  </div>
+  <div class="key" id="lkey"></div>
+  <div class="scroll"><table id="lines"></table></div>
+  <h2 id="all">Every player: home and road</h2>
+  <div class="controls">
+    <span class="toggle" id="pshow"><button data-s="both" class="on">Both sides</button><button data-s="gap">Gap (home minus road)</button></span>
+    <span class="toggle" id="pnight"><button data-n="all" class="on">Everyone</button><button data-n="tonight">Tonight's teams</button></span>
+    <select id="pteam"><option value="">All teams</option></select>
+    <label>Games a side <select id="pmin"><option value="1">1+</option><option value="3" selected>3+</option><option value="5">5+</option><option value="8">8+</option></select></label>
+    <label>Minutes a game <select id="pmpg"><option value="0">any</option><option value="15" selected>15+</option><option value="25">25+</option></select></label>
+    <input type="search" id="pq" placeholder="Player">
+  </div>
+  <div class="key" id="pkey"></div>
+  <div class="scroll"><table id="players"></table></div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const f1 = (x) => (x == null || !isFinite(x) ? "–" : (Math.round(x * 10) / 10).toFixed(1));
+const sg1 = (x) => (x == null || !isFinite(x) ? "–" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x * 10) / 10).toFixed(1)}`);
+const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+const oneIn = (c) => { const n = 1 / c; return n >= 10000 ? "under 1 in 10,000" : `1 in ${n >= 100 ? Math.round(n / 10) * 10 : Math.round(n)}`; };
+let D = null, lnight = "tonight", lwho = "all", pshow = "both", pnight = "all";
+const STAT_NAME = { pts: "Points and FG%", reb: "Rebounds", ast: "Assists", fg3: "Threes", ft: "Free throws", stl: "Steals", blk: "Blocks", tov: "Turnovers", team: "Record and margin" };
+const statOf = (l) => (l.teamLine ? "team" : l.hr || "pts");
+const pc = (m, a) => (a ? (100 * m) / a : null);
+// what one side of a line says, and the gap between the two (the number the bar was set on)
+function sideSay(l, s) {
+  if (l.teamLine) return `${s.w}-${s.l}, ${sg1(Number(s.m))} a game`;
+  if (!l.hr) return `${s.pts} pts, ${f1(pc(s.fgm, s.fga))}% FG`;
+  if (l.hr === "fg3") return `${s.v} a game, ${f1(pc(s.m, s.a))}% (${s.m}-${s.a})`;
+  if (l.hr === "ft") return `${f1(pc(s.m, s.a))}% (${s.m}-${s.a})`;
+  return `${s.v} a game`;
+}
+function gapSay(l) {
+  const [h, r] = l.sides;
+  if (l.teamLine) return `${sg1(Number(h.m) - Number(r.m))} a game`;
+  if (!l.hr) return `${sg1(Number(h.pts) - Number(r.pts))} pts, ${sg1(pc(h.fgm, h.fga) - pc(r.fgm, r.fga))} FG%`;
+  if (l.hr === "fg3") return `${sg1(Number(h.v) - Number(r.v))} a game, ${sg1(pc(h.m, h.a) - pc(r.m, r.a))} 3P%`;
+  if (l.hr === "ft") return `${sg1(pc(h.m, h.a) - pc(r.m, r.a))} FT%`;
+  return sg1(Number(h.v) - Number(r.v));
+}
+// is the home side the better one? (turnovers: fewer is better)
+function homeBetter(l) {
+  const [h, r] = l.sides;
+  if (l.teamLine) return Number(h.m) > Number(r.m);
+  if (!l.hr) return Number(h.pts) !== Number(r.pts) ? Number(h.pts) > Number(r.pts) : pc(h.fgm, h.fga) > pc(r.fgm, r.fga);
+  if (l.hr === "ft") return pc(h.m, h.a) > pc(r.m, r.a);
+  if (l.hr === "tov") return Number(h.v) < Number(r.v);
+  return Number(h.v) > Number(r.v);
+}
+function renderLines() {
+  const team = $("lteam").value, stat = $("lstat").value, on = D.tonight || {};
+  for (const [id, k, v] of [["lnight", "n", lnight], ["lwho", "w", lwho]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
+  const rows = D.lines.filter((l) => (lnight === "all" || on[l.team]) && (lwho === "all" || (lwho === "t") === !!l.teamLine) && (!stat || statOf(l) === stat) && (!team || l.team === team));
+  const B = D.bars, H = B.hr, n = (k) => H.count.find((x) => x.k === k);
+  $("lkey").innerHTML = `Every home / road gap this season that passes its bar, rarest first; a player can have more than one row. <span class="hi">Green</span>: the side he or the team has been better on.${Object.keys(on).length ? " 🏀 and bold: tonight's side." : ""} Chance: how often luck alone would give a gap this big.`
+    + `<details style="margin-top:6px"><summary>Who is checked, and the bars (each set by Claude, the newer ones a little tight)</summary><ul>`
+    + `<li><b>Points and FG%</b>: players at ${B.ppg}+ points a game, ${B.minSide}+ games a side; ${B.ptsGap}+ points apart and a quarter of his average, or ${Math.round(B.fgGap * 100)} points of FG% on ${B.fgMin}+ shots a side; chance 1 in ${Math.round(1 / B.p)} or less.</li>`
+    + `<li><b>Every other stat</b>: ${H.minSide}+ games a side, chance 1 in ${Math.round(1 / H.p)} or less, and the gap also a good share of his average. Rebounds: ${n("reb").min}+ a game, ${n("reb").gap}+ apart. Assists: ${n("ast").min}+, ${n("ast").gap}+ apart. Steals, blocks: ${n("stl").min}+, ${n("stl").gap}+ apart. Turnovers: ${n("tov").min}+, ${n("tov").gap}+ apart. Threes: ${H.threes.min}+ made a game and ${H.threes.gap}+ apart, or ${Math.round(H.threes.pctGap * 100)} points of 3P% on ${H.threes.minAtt}+ tries a side. Free throws: ${Math.round(H.ft.gap * 100)} points of FT% on ${H.ft.minAtt}+ tries a side.</li>`
+    + `<li><b>Teams</b>: ${B.teamGap}+ points of margin a game apart, ${B.teamMin}+ games a side, chance 1 in ${Math.round(1 / B.p)} or less.</li>`
+    + `<li><b>Not checked for a gap</b>: minutes and plus-minus (both are in the table below). A neutral-site game is on neither side.</li>`
+    + `<li>With this many players and stats checked, a few rows near 1 in 50 are to be expected by luck alone; the rarer a row, the less likely it is one of them.</li></ul></details>`;
+  $("lines").innerHTML = `<tr><th>Who</th><th>Team</th><th>Stat</th><th>At home</th><th class="num">G</th><th>On the road</th><th class="num">G</th><th>Home minus road</th><th class="num">Chance</th><th>Tonight</th></tr>`
+    + (rows.map((l) => { const [h, r] = l.sides, hb = homeBetter(l), t = on[l.team];
+      return `<tr title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b></td><td>${esc(l.team)}</td><td>${STAT_NAME[statOf(l)]}</td>`
+        + `<td class="${hb ? "hi" : ""}">${t === "home" ? "<b>" : ""}${esc(sideSay(l, h))}${t === "home" ? "</b>" : ""}</td><td class="num">${h.g}</td>`
+        + `<td class="${hb ? "" : "hi"}">${t === "road" ? "<b>" : ""}${esc(sideSay(l, r))}${t === "road" ? "</b>" : ""}</td><td class="num">${r.g}</td>`
+        + `<td>${esc(gapSay(l))}</td><td class="num">${oneIn(l.chance)}</td><td style="white-space:nowrap">${t ? `🏀 ${t === "home" ? "at home" : "on the road"}` : ""}</td></tr>`; }).join("")
+      || `<tr><td colspan="10" class="small" style="color:var(--muted)">${lnight === "tonight" && !Object.keys(on).length ? "No games tonight: choose Everyone." : "Nothing fits these filters."}</td></tr>`);
+}
+// the table: [key, header, value of a side (totals in D.cols order), is a rate]
+const ix = (k) => D.cols.indexOf(k);
+const per = (k) => (s) => (s[0] ? s[ix(k)] / s[0] : null), rate = (m, a) => (s) => (s[ix(a)] ? (100 * s[ix(m)]) / s[ix(a)] : null);
+const COLS = () => [["min", "MIN", per("min")], ["pts", "PTS", per("pts")], ["reb", "REB", per("reb")], ["ast", "AST", per("ast")], ["fg3m", "3PM", per("fg3m")], ["fgp", "FG%", rate("fgm", "fga")], ["fg3p", "3P%", rate("fg3m", "fg3a")], ["ftp", "FT%", rate("ftm", "fta")],
+  ["stl", "STL", per("stl")], ["blk", "BLK", per("blk")], ["tov", "TOV", per("tov")], ["pm", "+/-", per("pm")]];
+function renderPlayers() {
+  const team = $("pteam").value, minG = Number($("pmin").value), mpg = Number($("pmpg").value), q = $("pq").value.trim().toLowerCase(), on = D.tonight || {}, C = COLS(), im = ix("min"), ip = ix("pts");
+  for (const [id, k, v] of [["pshow", "s", pshow], ["pnight", "n", pnight]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
+  const rows = D.players.map(([id, name, tm, h, r]) => ({ id, name, tm, h, r })).filter((p) => p.h[0] >= minG && p.r[0] >= minG && (p.h[im] + p.r[im]) / (p.h[0] + p.r[0]) >= mpg && (!team || p.tm === team) && (pnight === "all" || on[p.tm]) && (!q || p.name.toLowerCase().includes(q)))
+    .sort((a, b) => (b.h[ip] + b.r[ip]) / (b.h[0] + b.r[0]) - (a.h[ip] + a.r[ip]) / (a.h[0] + a.r[0]) || a.name.localeCompare(b.name));
+  $("pkey").innerHTML = `${rows.length} players, per game, this season through ${md(D.through)}, from ESPN's box scores; most points a game first. <b>Click a column to sort</b>; click again to flip. A neutral-site game is on neither side; a traded player's games are combined under his team now.`
+    + (pshow === "gap" ? ` Gap: home minus road. <span class="hi">Green</span>: better at home; <span class="lo">red</span>: better on the road (turnovers the other way round); colored from 2 a game (points, rebounds, assists, minutes), 1 (threes, steals, blocks, turnovers), 5 (a percentage, plus-minus).` : ` The left block is home, the right block (tinted) is the road.${Object.keys(on).length ? " 🏀 and bold: tonight's side." : ""}`);
+  const clear = (k) => (["fgp", "fg3p", "ftp", "pm"].includes(k) ? 5 : ["pts", "reb", "ast", "min"].includes(k) ? 2 : 1);
+  const who = (p) => `<td style="white-space:nowrap"><b>${esc(p.name)}</b></td><td>${esc(p.tm)}</td><td class="small" style="white-space:nowrap" title="${on[p.tm] ? `plays tonight ${on[p.tm] === "home" ? "at home" : "on the road"}` : ""}">${on[p.tm] ? `🏀 ${on[p.tm]}` : ""}</td>`;
+  if (pshow === "gap") {
+    $("players").innerHTML = `<tr><th>Player</th><th>Team</th><th>Tonight</th><th class="num">Home G</th><th class="num">Road G</th>${C.map(([, lab]) => `<th class="num">${lab}</th>`).join("")}</tr>`
+      + (rows.map((p) => `<tr>${who(p)}<td class="num">${p.h[0]}</td><td class="num">${p.r[0]}</td>${C.map(([k, , v]) => { const a = v(p.h), b = v(p.r), d = a == null || b == null ? null : a - b, good = k === "tov" ? d < 0 : d > 0;
+        return `<td class="num ${d == null || Math.abs(d) < clear(k) || k === "min" ? "" : good ? "hi" : "lo"}">${sg1(d)}</td>`; }).join("")}</tr>`).join("") || `<tr><td colspan="${5 + C.length}" class="small" style="color:var(--muted)">Nobody fits these filters.</td></tr>`);
+  } else {
+    const side = (s, cls, mine) => `<td class="num ${cls}">${mine ? "<b>" : ""}${s[0]}${mine ? "</b>" : ""}</td>` + C.map(([, , v]) => `<td class="num${cls === "rd gl" ? " rd" : ""}">${mine ? "<b>" : ""}${f1(v(s))}${mine ? "</b>" : ""}</td>`).join("");
+    $("players").innerHTML = `<tr><th>Player</th><th>Team</th><th>Tonight</th><th class="num gl">Home G</th>${C.map(([, lab]) => `<th class="num">${lab}</th>`).join("")}<th class="num rd gl">Road G</th>${C.map(([, lab]) => `<th class="num rd">${lab}</th>`).join("")}</tr>`
+      + (rows.map((p) => `<tr>${who(p)}${side(p.h, "gl", on[p.tm] === "home")}${side(p.r, "rd gl", on[p.tm] === "road")}</tr>`).join("") || `<tr><td colspan="${5 + 2 * C.length}" class="small" style="color:var(--muted)">Nobody fits these filters.</td></tr>`);
+  }
+}
+fetch("data/homeroad.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not built yet (it comes with the day's data)")))).then((d) => {
+  D = d;
+  const n = Object.keys(d.tonight || {}).length;
+  if (!n) lnight = "all";
+  $("sub").textContent = `Home against road, players and teams · this season through ${md(d.through)} · ${d.lines.length} gaps that stand out · ${d.players.length} players`;
+  const teams = [...new Set(d.players.map((p) => p[2]).concat(d.lines.map((l) => l.team)))].filter((t) => t && t !== "FA").sort();
+  for (const id of ["lteam", "pteam"]) $(id).innerHTML += teams.map((t) => `<option>${esc(t)}</option>`).join("");
+  const want = new URLSearchParams(location.search);
+  if (want.get("team") && teams.includes(want.get("team"))) { $("lteam").value = want.get("team"); $("pteam").value = want.get("team"); lnight = "all"; }
+  for (const id of ["lteam", "lstat"]) $(id).onchange = renderLines;
+  for (const id of ["pteam", "pmin", "pmpg"]) $(id).onchange = renderPlayers;
+  $("pq").oninput = renderPlayers;
+  document.querySelectorAll("#lnight button").forEach((b) => b.onclick = () => { lnight = b.dataset.n; renderLines(); });
+  document.querySelectorAll("#lwho button").forEach((b) => b.onclick = () => { lwho = b.dataset.w; renderLines(); });
+  document.querySelectorAll("#pshow button").forEach((b) => b.onclick = () => { pshow = b.dataset.s; renderPlayers(); });
+  document.querySelectorAll("#pnight button").forEach((b) => b.onclick = () => { pnight = b.dataset.n; renderPlayers(); });
+  $("foot").innerHTML = `Home / road is one of four cuts checked for points and shooting; the others (back-to-backs, teams over .500, without a teammate) and the recent quarters and halves are on <a href="trends.html#splits">Streaks → Splits</a>. Team records at home and on the road: <a href="standings.html#allteams">All teams: records by situation</a>. Built ${new Date(d.generatedAt).toLocaleString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })} ET.`;
+  renderLines(); renderPlayers();
+}).catch((e) => { $("sub").textContent = "Couldn't load the home / road file: " + e.message; });
+</script>
+</body>
+</html>

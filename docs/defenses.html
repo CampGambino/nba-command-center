@@ -122,6 +122,10 @@
        cold spell"): the four vs-the-top / vs-the-bottom tables over a stretch of the season; the groups are ranked on it too -->
   <div class="controls" id="winRow"><label>Games <select id="win"><option value="">Whole season</option><option value="30">Last 30 days</option><option value="21">Last 21 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select></label>
     <label>or since <input type="date" id="since"></label><span class="key" id="winNote" style="margin:0"></span></div>
+  <!-- 0.316.0 (the user, 12/10, of this block on the Scoring by type tab: "is this text in the right spot. it looks out of place
+       and maybe duplicative of information else. this tab is by scoring type. be diligent when placing information in correct
+       pages"): tonight's lopsided matchups, each kind on its own tab and nowhere else on this page -->
+  <div id="vedges"></div>
   <section id="v-teams">
   <div class="controls">
     <span class="toggle" id="by"><button data-b="record" class="on">Best records</button><button data-b="defense">Best defenses</button></span>
@@ -159,7 +163,6 @@
     <div class="controls"><span class="toggle" id="tyside"><button data-s="f" class="on">Scored</button><button data-s="a">Allowed</button></span>
       <label>Sorted by <b id="tysort"></b>. Click a column to sort.</label></div>
     <div class="key" id="tykey"></div>
-    <div id="tyedges"></div>
     <div class="scroll"><table id="tytab"></table></div>
     <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 4px 10px">Players: the league's leaders</h2>
     <div class="key">Counted from the play-by-play (a made two inside the lane; points on a possession after his team's offensive rebound; points on the possession after the other team's turnover). There is no player number for fast-break points: that is a scorer's call the play-by-play does not carry. A player needs half his team's games.</div>
@@ -400,8 +403,31 @@ async function renderHighs() {
     (G.length ? G.map((g) => `<tr><td class="num"><b>${g.pts}</b></td><td class="num">${g.prev ?? "–"}</td><td>${esc(g.name)}${g.rookie ? ` <span class="small">rookie</span>` : ""}${nth[g.id] > 1 ? ` <span class="small" title="His ${g.nth === 1 ? "first" : g.nth === 2 ? "second" : g.nth === 3 ? "third" : g.nth + "th"} new career high of the season">#${g.nth} of ${nth[g.id]}</span>` : ""}</td><td>${g.team}</td><td>${g.home ? "vs" : "at"} ${g.against}</td><td>${md(g.d)}</td></tr>`).join("") : `<tr><td class="empty" colspan="6">None yet.</td></tr>`);
 }
 document.querySelectorAll("#hwho button").forEach((b) => b.onclick = () => { hwho = b.dataset.w; document.querySelectorAll("#hwho button").forEach((x) => x.classList.toggle("on", x === b)); renderHighs(); });
+// 0.316.0: tonight's lopsided matchups (docs/data/edges.json), each kind on the tab it belongs to. The block was written for the
+// Scoring by type tab (0.95) when the file held only scoring-type edges; the file later took the lines against the top and
+// bottom teams (records, defenses; teams and players), and the tab went on printing all of them. A line's kind is its `cat`
+// (paint, fb, pot, sc: a scoring type; topdef, toprec, botdef, botrec: a group of teams) and whether it names a player.
+const TYPE_CATS = ["paint", "fb", "pot", "sc"];
+const EDGE_TAB = {
+  teams: ["teams against the top", (i) => !i.player && /^top/.test(i.cat || "")],
+  bottom: ["teams against the bottom", (i) => !i.player && /^bot/.test(i.cat || "")],
+  players: ["players against the top", (i) => !!i.player && /^top/.test(i.cat || "")],
+  pbottom: ["players against the bottom", (i) => !!i.player && /^bot/.test(i.cat || "")],
+  types: ["scoring by type", (i) => TYPE_CATS.includes(i.cat)],
+};
+async function tonightEdges() {
+  const el = $("vedges"), at = view, t = EDGE_TAB[at];
+  el.innerHTML = "";
+  if (!t) return;
+  try { if (!TY) TY = await fetch("data/edges.json", { cache: "no-store" }).then((r) => r.json()); } catch { return; }
+  if (view !== at) return;
+  const G = (TY.games || []).map((g) => ({ ...g, items: (g.items || []).filter(t[1]) })).filter((g) => g.items.length);
+  const tops = /^(teams|players)$/.test(at) && (TY.topDefenses || []).length ? ` (top ${TY.topDefenses.length} defenses: ${TY.topDefenses.join(", ")})` : "";
+  el.innerHTML = TY.today && G.length ? `<div class="key"><b>Lopsided tonight · ${t[0]}</b>${tops}:<br>${G.map((g) => `<b>${g.away} @ ${g.home}</b>: ${g.items.map((i) => esc(i.text)).join(" ")}`).join("<br>")}<br><span class="small">Every kind of tonight's edges in one place: <a href="./#matchups">Matchup edges tonight</a>.</span></div>` : "";
+}
 function showView() {
   if (D) applyWindow();
+  tonightEdges();
   document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
   const sec = view === "bottom" ? "teams" : view === "pbottom" ? "players" : view;
   for (const v of ["teams", "players", "thirty", "highs", "types"]) $(`v-${v}`).hidden = v !== sec;
@@ -429,7 +455,7 @@ const TYCOLS = ["Paint", "Fast break", "Off turnovers", "Second chance"];
 async function renderTypes() {
   if (!TY) TY = await fetch("data/edges.json", { cache: "no-store" }).then((r) => r.json());
   const of = TY.teams, end = 5;
-  if (!TY.table || !TY.table.length) { $("tykey").textContent = `Scoring by type is still being read: ${TY.covered || 0} of ${TY.total || 0} games so far. It fills in over the next build or two.`; $("tytab").innerHTML = ""; $("typl").innerHTML = ""; $("tyedges").innerHTML = ""; return; }
+  if (!TY.table || !TY.table.length) { $("tykey").textContent = `Scoring by type is still being read: ${TY.covered || 0} of ${TY.total || 0} games so far. It fills in over the next build or two.`; $("tytab").innerHTML = ""; $("typl").innerHTML = ""; return; }
   $("tykey").innerHTML = `Per game through ${TY.through}, ${TY.covered} of ${TY.total} games. ${TY.nba ? `NBA.com's own numbers (its box score by type, for teams and players) in ${TY.nba} of these games${TY.nba < TY.covered ? `; in the rest, paint and fast-break points are ESPN's box-score lines, points off turnovers the other team's "points conceded off turnovers" line and second-chance points counted from the play-by-play` : ""}.` : `Paint and fast-break points are ESPN's box-score lines; points off turnovers are the other team's "points conceded off turnovers" line; second-chance points are counted from the play-by-play (ESPN prints none).`} The small number is the rank counted from the most. <b class="hi">Green</b>: top ${end} for the side shown (${tyside === "f" ? "scores the most" : "allows the fewest"}); <b class="lo">red</b>: bottom ${end}. An edge on the Watch List is a top-${end} offense against a bottom-${end} defense in the same column, or the reverse.`;
   const rows = TY.table.slice().sort((a, b) => (tyside === "f" ? b.f[tykey] - a.f[tykey] : a.a[tykey] - b.a[tykey]) || a.team.localeCompare(b.team));
   $("tysort").textContent = `${TYCOLS[tykey]} ${tyside === "f" ? "scored, most first" : "allowed, fewest first"}`;
@@ -441,8 +467,6 @@ async function renderTypes() {
   const cell = (p) => (p ? `<td>${p.rank}. <b>${esc(p.name)}</b> <span class="team">${p.team}</span></td><td class="num">${p.v.toFixed(1)}</td>` : "<td></td><td></td>");
   $("typl").innerHTML = `<tr><th>Paint</th><th class="num">a game</th><th>Second chance</th><th class="num">a game</th><th>Off turnovers</th><th class="num">a game</th></tr>` +
     Array.from({ length: n }, (_, i) => `<tr>${cell(col("paint")[i])}${cell(col("sc")[i])}${cell(col("pot")[i])}</tr>`).join("");
-  const G = (TY.games || []).filter((g) => g.items.length);
-  $("tyedges").innerHTML = TY.today && G.length ? `<div class="key"><b>Lopsided tonight</b> (top ${TY.topDefenses?.length || 5} defenses: ${(TY.topDefenses || []).join(", ")}):<br>${G.map((g) => `<b>${g.away} @ ${g.home}</b>: ${g.items.map((i) => esc(i.text)).join(" ")}`).join("<br>")}</div>` : "";
 }
 document.querySelectorAll("#tyside button").forEach((b) => b.onclick = () => { tyside = b.dataset.s; document.querySelectorAll("#tyside button").forEach((x) => x.classList.toggle("on", x === b)); renderTypes(); });
 document.querySelectorAll("#view button").forEach((b) => b.onclick = () => { view = b.dataset.v; showView(); });

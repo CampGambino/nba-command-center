@@ -135,15 +135,13 @@
 <script src="site/nav.js" defer></script>
 </head>
 <body data-solo>
+<script>if (location.hash === "#nextgames") history.replaceState(null, "", location.pathname + location.search + "#nteams");</script>
 <header>
   <h1>NBA Command Center</h1>
   <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a class="on" href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
   <div class="sub" id="sub">Loading…</div>
 </header>
 <main>
-  <h2 id="nextgames">Next national games <span class="small" id="nextNote"></span></h2>
-  <div class="nets" id="next"></div>
-  <div id="flexed"></div>
   <h2 id="nplayers">Players: national TV vs League Pass games</h2>
   <div class="controls">
     <select id="team"><option value="">All teams</option></select>
@@ -162,6 +160,12 @@
   <div class="scroll"><table id="players"></table></div>
   <div class="pager" id="ppager" style="display:flex;gap:10px;align-items:center;margin:8px 2px 18px;font-size:13px;flex-wrap:wrap"></div>
   <h2 id="nteams">Teams: record on national TV, by network</h2>
+  <!-- 0.316.0 (the user, 12/10, of the next national games on a page of their own: "this information can be merge back into
+       the record by national tv page, and we don't need two subtabs in the Team dropdown"): the next games are part of the
+       teams' part again (a sub-heading that is not a heading element, so the part is one part and the site audit doesn't read the heading above it as empty; 0.293.0 had split them out) -->
+  <div id="nextgames" style="font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 4px 8px">Next national games <span class="small" id="nextNote" style="text-transform:none;letter-spacing:0;font-weight:400"></span></div>
+  <div class="nets" id="next"></div>
+  <div id="flexed"></div>
   <div class="controls">
     <input type="search" id="tq" placeholder="Team (e.g. NYK, BOS)">
     <select id="tconf"><option value="">East and West</option><option value="E">East</option><option value="W">West</option></select>

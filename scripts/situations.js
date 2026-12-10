@@ -1047,11 +1047,20 @@ try {
       const sp = splitLines({ rows, names: NAMES, last, slate, teamOf });
       // 0.187.0 (the user, 11/28: "same for teams", "build it"): every quarter, both halves and clutch time, players and
       // teams; and home / road, back-to-backs, teams over .500 and without a teammate (src/situations/situational.js)
-      const { situationalLines } = await import("../src/situations/situational.js");
-      const si = situationalLines({ rows, names: NAMES, slate, teamOf, today });
+      const { situationalAll, HR, HR_COLS, SIT } = await import("../src/situations/situational.js");
+      const sAll = situationalAll({ rows, names: NAMES, slate, teamOf, today }), si = sAll.lines;
       // 0.205.0: tonight's lines are the cuts that apply tonight, with tonight's side said; the page keeps each one's strongest
       prep.lines.push(...sp, ...si.filter((l) => l.tonight).map((l) => ({ ...l, text: `${l.text} (${l.tonight})` })));
-      fs.writeFileSync(path.join(root, "docs", "data", "splits.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, lastSeason: last ? last.season : null, playing: [...new Set(slate.flatMap((g) => [g.home, g.away]))], lines: [...sp, ...si.filter((l) => !l.alt)].sort((a, b) => b.score - a.score) }));
+      fs.writeFileSync(path.join(root, "docs", "data", "splits.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, lastSeason: last ? last.season : null, playing: [...new Set(slate.flatMap((g) => [g.home, g.away]))], lines: [...sp, ...si.filter((l) => !l.alt && !l.hr), ...sAll.every.filter((l) => !l.best && !l.hr)].sort((a, b) => b.score - a.score) }));
+      // 0.316.0 (the user, 12/10: "build those for home/road splits … we may need to make it its own page"): the Splits page
+      // lists every cut in points or shooting that passes (above: a player's or team's others, the ones without `best`), and the Home /
+      // road page (docs/homeroad.html) has every home / road cut in every stat that passes and every player's two sides.
+      try {
+        fs.writeFileSync(path.join(root, "docs", "data", "homeroad.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, tonight: sAll.tonight, cols: HR_COLS,
+          bars: { ppg: SIT.ppg, minSide: SIT.minSide, ptsGap: SIT.ptsGap, ptsRel: SIT.ptsRel, fgGap: SIT.fgGap, fgMin: SIT.fgMin, p: SIT.p, teamGap: SIT.teamGap, teamMin: SIT.teamMin, hr: HR },
+          lines: sAll.every.filter((l) => l.cut === "home").map(({ best, score, rare, listOnly, ...l }) => l),
+          players: sAll.table.map((x) => [x.id, x.name, x.team, x.h, x.r]) }));
+      } catch (e) { prep.errors.push(`home / road: ${e.message}`); console.error(`home / road not written: ${e.message}`); }
       const by = (l, f) => l.filter(f).length;
       console.log(`splits: ${by(sp, (l) => l.player)} lines for ${new Set(sp.filter((l) => l.player).map((l) => l.id)).size} scorers (one a direction) and ${by(sp, (l) => !l.player)} teams with recent quarters, halves or clutch time well off their own (${by(sp, (l) => l.dir === "down")} down, ${by(sp, (l) => l.dir === "up")} up; ${["q1", "q2", "q3", "q4", "h1", "h2", "clutch"].map((w) => `${w} ${by(sp, (l) => l.stretch === w)}`).join(", ")}; ${rows.filter((g) => g.qp).length} of ${rows.length} games with every quarter)${last ? "" : "; no last-season file"}; situations: ${by(si, (l) => l.player)} players and ${by(si, (l) => !l.player)} teams (${["home", "b2b", "above", "without"].map((c) => `${c} ${by(si, (l) => l.cut === c)}`).join(", ")})`);
     } catch (e) { prep.errors.push(`splits: ${e.message}`); console.error(`splits not written: ${e.message}`); }

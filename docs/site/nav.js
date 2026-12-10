@@ -41,8 +41,12 @@ const MENUS = [
   ]],
   ["Players", [
     ["One player: everything on him", "player.html", "Player"],
+    // 0.316.0 (the user, 12/10, of home / road sitting under Storylines' "splits": "that dropdown menu it's intuituve from the
+    // outside to know that was where I could find that information. we may need to make it its own page")
+    ["Home / road: what stands out, every player", "homeroad.html", "Home / road"],
     ["With / without · last N games", "players.html", "With / without"],
-    ["One player with / without another", "players.html?mode=pair", "With / without"],
+    // 0.316.0 (the user, 12/10: "can remove the link for one player with/without another. keeping the with/without is fine and
+    // will keep the page findable"): that view is the With / without page's own second button, no menu entry
     // 0.293.0 (the user, 12/8: "i don't need three dropdown options for the clutch/4th/close games. make it all clutch on the
     // dropdown and I can filter in the page as needed"): one entry; clutch time, the 4th quarter and the final 2 minutes are the page's own buttons
     ["Clutch: players", "clutch.html?who=players", "Clutch"],
@@ -73,7 +77,7 @@ const MENUS = [
     ["Lineups: a team's best and worst units (2 to 5 men)", "lineups.html", "Lineups"],
     ["Clutch: teams", "clutch.html?who=teams", "Clutch"],
     ["Record on national TV, by network", "national.html#nteams", "National TV"],
-    ["Next national TV games", "national.html#nextgames", "National TV"],
+    // 0.316.0 (the user, 12/10: "we don't need two subtabs in the Team dropdown"): the next national games are on the entry above
     ["Leads lost and comebacks (15+), this season", "records.html#leadslost", "Records"],
     ["Record when leading or trailing by 10+", "find.html#t-leads", "Index"],
     ["Benches that outscored their own starters", "find.html#t-bench", "Index"],

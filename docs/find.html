@@ -98,6 +98,7 @@ const VIEWS = [
   ["Career highs allowed", "defenses.html?view=highs", "Career highs set against each defense; players who raised theirs more than once", "trends.json", "career high allowed"],
   ["Player: everything on one player", "player.html", "Type a name: his lines on tonight's ranked list, what his team's game notes say about him (with our checks), milestones in reach, active streaks, his teams' runs against one opponent, his count toward the 65-game rule, and the lines about others that name him", "briefing.json", "player hub search by player name profile page one player notes milestones streaks everything"],
   ["Award eligibility (65-game rule)", "awards.html", "Every player's count toward the 65 games MVP, DPOY, Most Improved, All-NBA and All-Defensive need: how many more he can miss, the 20-minute and 15-minute rules, and Kalshi's award odds", "eligibility.json", "65 games 65-game rule games played award eligible eligibility mvp all-nba all-defensive dpoy most improved 20 minutes kalshi odds countdown"],
+  ["Home / road", "homeroad.html", "Every home / road gap that stands out (points, shooting, rebounds, assists, threes, free throws, steals, blocks, turnovers; players and teams) and every player's numbers at home and on the road", "homeroad.json", "home road away splits venue at home on the road"],
   ["National TV", "national.html", "National games confirmed against ESPN, flexes, team records by network", "national.json", "tv flex nbc espn prime peacock"],
   ["Game Flow: a single game", "gameflow.html", "Score flow, rotations and stints for any game", "flow/index.json", "play by play rotation chart"],
   ["Game Flow: season rotation", "gameflow.html?view=season", "A team's usual substitution pattern", "flowstats.json", "rotation minutes check in"],
@@ -235,7 +236,7 @@ const SOURCES = [
   ["trends.json", "Streaks", "trends.html"], ["form.json", "Streaks: hot and cold", "trends.html#form"], ["records.json", "Records", "records.html"],
   ["leaders.json", "Leaders", "leaders.html"], ["eligibility.json", "Award eligibility", "awards.html"], ["clutch-players.json", "Clutch", "clutch.html"],
   ["q4-players.json", "Clutch: 4th quarters", "clutch.html?mode=q4"], ["l2m-players.json", "Clutch: last two minutes", "clutch.html?mode=l2m"],
-  ["rest.json", "Rest and back-to-backs", "standings.html#rest"], ["national.json", "National TV", "national.html"], ["vsruns.json", "Against one team", "player.html"],
+  ["rest.json", "Rest and back-to-backs", "standings.html#rest"], ["national.json", "National TV", "national.html"], ["homeroad.json", "Home / road", "homeroad.html"], ["vsruns.json", "Against one team", "player.html"],
   ["lineups.json", "Lineups", "lineups.html"], ["flowstats.json", "Game Flow", "gameflow.html"], ["lasttime.json", "The last time…", "find.html#t-lasttime"], ["situations.json", "Team situations", "situations.html"], ["situations.json", "Tonight's matchups", "matchups.html"],
 ];
 let EVERY = null;

@@ -5783,7 +5783,7 @@ await bridgeChecks(ok, root);
       .replace('<a class="on" href="matchups.html">Tonight\'s matchups</a><a href="situations.html">Team situations</a>', '<a href="matchups.html">Tonight\'s matchups</a><a class="on" href="situations.html">Team situations</a>') === sit;
     const pagesH = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")), navOk = pagesH.every((f) => /href="standings\.html"[^>]*>Standings<\/a>/.test(fs.readFileSync(path.join(root, "docs", f), "utf8")));
     const tr2 = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), ldr = fs.readFileSync(path.join(root, "docs", "leaders.html"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
-    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 16   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html */
+    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 17   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html; 17 with 0.316.0's homeroad.html */
       && /body\[data-view="situations"\] \.v-standings, body\[data-view="standings"\] \.v-situations \{ display: none; \}/.test(sit) && sit.indexOf('<div class="v-standings">') < sit.indexOf('<h2 id="allteams">All teams</h2>') && sit.indexOf("Most unusual records") < sit.indexOf('<div class="v-standings">')
       && /id="sgroup"/.test(tr2) && /sgroup !== "off" && !cat/.test(tr2) && /data-g="player"/.test(tr2) && /const PER = 25/.test(nat) && /id="ppager"/.test(nat) && ldr.indexOf("<h2>50-40-90 watch</h2>") < ldr.indexOf('<details id="shootbox"') && !/<h2>Shooting lines/.test(ldr)
       && /"standings\.html#rest"/.test(idx) && /"standings\.html#standings"/.test(idx),
@@ -9078,11 +9078,11 @@ await bridgeChecks(ok, root);
       const nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8"), cl = fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8"), pl = fs.readFileSync(path.join(root, "docs", "players.html"), "utf8"), rc = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8");
       const teamsMenu = nav.slice(nav.indexOf('["Teams", ['), nav.indexOf('["Records", ['));
       const ST = await import("../src/records/seasontotals.js");
-      ok(!nav.includes('"players.html?a="') && nav.includes('"players.html?mode=pair"') && /get\("mode"\) === "pair"/.test(pl)
+      ok(!nav.includes('"players.html?a="') && !nav.includes('"players.html?mode=pair"') && nav.includes('"players.html"') && /data-m="pair">One player with \/ without another</.test(pl) && /get\("mode"\) === "pair"/.test(pl)
         && nav.includes('"clutch.html?who=players"') && nav.includes('"clutch.html?who=teams"') && !/"clutch\.html"\s*,/.test(nav) && cl.includes('id="teamsPart"') && cl.includes('id="playersPart"')
         && !teamsMenu.includes("leaders.html") && cl.includes('data-p="game"') && cl.includes("scaleGame") && !/Final 2 minutes<\/button>/.test(cl) && cl.includes("Not every game's final two minutes")
         && !/\} ties`/.test(rc) && ST.NEAR === 0.9 && rc.includes("At 90%+ of it") && /const isHere = /.test(nav),
-        "pages (0.214.0): the menu's one-player-with/without entry opens that view; clutch opens as players or as teams; team leaders sits under Players only; clutch players have a per-game view; the final-two-minutes tab says close games, 4th and overtime; no \"N ties\" beside a pass; near his best season is 90%; only the menu entry that fits the address is marked"); }
+        "pages (0.214.0; 0.316.0, the user, 12/10: \"can remove the link for one player with/without another\"): one player with / without another is the With / without page's own button and no menu entry; clutch opens as players or as teams; team leaders sits under Players only; clutch players have a per-game view; the final-two-minutes tab says close games, 4th and overtime; no \"N ties\" beside a pass; near his best season is 90%; only the menu entry that fits the address is marked"); }
     { // 0.216.0 (the user's 12/2 review): a games-played run at risk; a record that leans on one end of the league, at any group size; one pace line
       const T4 = await import("../src/anticipate/tonight.js"), ED = await import("../src/situations/edges.js");
       const fl = { today: "2026-12-02", ironman: [{ id: "1", name: "Mikal Bridges", team: "NYK", n: 659, rank: 1 }, { id: "2", name: "Julian Champagnie", team: "SAS", n: 207, rank: 2 }, { id: "3", name: "Kris Dunn", team: "LAC", n: 116, rank: 3 }, { id: "4", name: "Short Run", team: "SAS", n: 60, rank: 4 }] };
@@ -11808,6 +11808,74 @@ await bridgeChecks(ok, root);
     && /\.cc-drop \{ overflow-y: auto; overscroll-behavior: contain;/.test(base),
     "site menu (0.315.4; the user, 12/10, with the Players menu running under the bottom of his window: \"the dropdown menu for players and teams gets cutoff\"): a menu is given the room from its top to the window's bottom as it opens and when the window changes size, scrolls inside itself at every width (not only under 700px), and is moved left when it would run past the right edge",
     JSON.stringify([/fitDrop/.test(nav), /\.cc-drop \{[^}]*overflow-y: auto/.test(base)]));
+}
+// ---------- 0.316.0: home against road in more stats, every cut that passes, a page of its own; the menus; the Lopsided tonight block ----------
+{
+  const S = await import("../src/situations/situational.js");
+  // AAA: 7 home games, 7 road games and one at a neutral site. "big" (8 points a game) rebounds 12 or 13 at home and 5 or 6
+  // away; "star" scores 30+ at home and 18+ away on the same shooting, and turns it over 2 times at home and 5 away.
+  const row = (side, min, pts, reb, tov) => [side, 1, min, pts, 10, 20, 1, 3, 2, 2, reb, 6, tov, 1, 0, 1, reb - 1, 2, 0];
+  const games = [];
+  for (let i = 0; i < 15; i++) {
+    const home = i % 2 === 0, neutral = i === 14, at = neutral ? "n" : home ? "h" : "r", opp = ["BBB", "CCC", "DDD"][i % 3];
+    games.push({ id: `g${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: home ? "AAA" : opp, a: home ? opp : "AAA", hs: 110, as: 100, ...(neutral ? { n: 1 } : {}),
+      pl: { big: row(home ? 0 : 1, 25, 8, at === "h" ? 12 + (i % 4 === 0 ? 1 : 0) : at === "r" ? 5 + (i % 3 === 0 ? 1 : 0) : 30, 1), star: row(home ? 0 : 1, 36, at === "h" ? 30 + (i % 4) : at === "r" ? 18 + (i % 3) : 60, 5, at === "h" ? 2 : 5) } });
+  }
+  const args = { rows: games, names: { big: "Big Man", star: "Star Man" }, slate: [{ home: "AAA", away: "BBB" }], today: "2026-11-20" };
+  const lines = S.situationalLines(args), big = lines.filter((l) => l.id === "big"), star = lines.filter((l) => l.id === "star");
+  ok(big.length === 1 && big[0].text === "Big Man at home: 12.6 rebounds a game (7 games); on the road: 5.3 (7)" && big[0].stat === "reb" && big[0].key === "sit|big|home|reb" && big[0].tonight === "tonight: at home"
+    && star.length === 1 && !star[0].stat && star[0].key === "sit|star|home" && /^Star Man at home: 30\.9 points a game on 50\.0% shooting \(7 games\); on the road: 19\.0 on 50\.0% \(7\)$/.test(star[0].text),
+    "home / road in more stats (0.316.0; the user, 12/10: \"are player home/road stats displayed anywhere … and do we check all stats?\", then \"build those for home/road splits\"): a player under 15 points a game whose rebounds are 12.6 at home and 5.3 on the road has a line, told with tonight's side; a scorer with a cut in points keeps that as his one line, though his turnovers pass too; the neutral-site game is on neither side",
+    JSON.stringify([big.map((l) => [l.text, l.stat, l.key, l.tonight]), star.map((l) => [l.text, l.stat || null, l.key])]));
+  if (S.situationalAll) {
+    const all = S.situationalAll(args), ev = all.every.filter((l) => l.id === "star").map((l) => l.hr || "pts").sort(), tb = all.table.find((x) => x.id === "big"), iR = S.HR_COLS.indexOf("reb");
+    const neutral = S.situationalAll({ ...args, slate: [{ home: "AAA", away: "BBB", neutral: true }] }).lines.find((l) => l.id === "big");
+    ok(JSON.stringify(ev) === JSON.stringify(["pts", "tov"]) && all.every.some((l) => l.id === "big" && l.hr === "reb" && l.best && !l.tonight) && tb && tb.h[0] === 7 && tb.r[0] === 7 && tb.h[iR] === 88 && tb.r[iR] === 37 && tb.tonight === "home" && all.tonight.AAA === "home" && all.tonight.BBB === "road"
+      && neutral && neutral.tonightNo === true && !neutral.tonight && S.HR.p < S.SIT.p && S.HR.minSide > S.SIT.minSide,
+      "home / road, every cut and the table (0.316.0): `every` has each cut that passes (the scorer's points and his turnovers), the table has each side's totals (88 rebounds in 7 home games, 37 in 7 road games, the neutral game in neither) and tonight's side; on a neutral-site night the line is not said to apply; the new stats' bars are tighter than points' (5 games a side, 1 in 50)",
+      JSON.stringify([ev, tb, all.tonight, neutral && [neutral.tonight, neutral.tonightNo]]));
+  } else ok(false, "home / road, every cut and the table (0.316.0): situationalAll is not exported");
+  const D = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), nav = D("site/nav.js"), nat = D("national.html"), def = D("defenses.html"), hr = fs.existsSync(path.join(root, "docs", "homeroad.html")) ? D("homeroad.html") : "", fd = D("find.html"), tr = D("trends.html");
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), cp = fs.readFileSync(path.join(root, "tools", "check-pages.py"), "utf8");
+  const playersMenu = nav.slice(nav.indexOf('["Players", ['), nav.indexOf('["Teams", [')), teamsMenu = nav.slice(nav.indexOf('["Teams", ['), nav.indexOf('["Records", ['));
+  ok(/\["Home \/ road[^"]*", "homeroad\.html", "Home \/ road"\]/.test(playersMenu) && /fetch\("data\/homeroad\.json"/.test(hr) && /id="lines"/.test(hr) && /id="players"/.test(hr) && fd.includes('"homeroad.html"') && fd.includes('["homeroad.json", "Home / road", "homeroad.html"]') && cp.includes('"homeroad.html"')
+    && /"docs", "data", "homeroad\.json"/.test(sj) && /si\.filter\(\(l\) => !l\.alt && !l\.hr\), \.\.\.sAll\.every\.filter\(\(l\) => !l\.best && !l\.hr\)/.test(sj) && /href="homeroad\.html"/.test(tr),
+    "home / road page (0.316.0; the user, 12/10: \"we may need to make it its own page\"): the Players menu opens homeroad.html, which reads data/homeroad.json (written by the build with every home / road cut that passes and every player's two sides); the Index lists it and check-pages opens it; the Splits page gets every cut in points or shooting that passes and none of the other stats' (its columns are points and FG%), and links the page");
+  ok(!/One player with \/ without another", "players\.html/.test(nav) && /\["With \/ without · last N games", "players\.html", "With \/ without"\]/.test(playersMenu)
+    && !teamsMenu.includes("nextgames") && (teamsMenu.match(/national\.html/g) || []).length === 1 && !/<h2 id="nextgames"/.test(nat) && nat.indexOf('<h2 id="nteams">') > -1 && nat.indexOf('<h2 id="nteams">') < nat.indexOf('id="nextgames"') && nat.indexOf('id="nextgames"') < nat.indexOf('id="next"') && nat.indexOf('id="next"') < nat.indexOf('<table id="teams">')
+    && /location\.hash === "#nextgames"\) history\.replaceState\(null, "", location\.pathname \+ location\.search \+ "#nteams"\)/.test(nat),
+    "menus (0.316.0; the user, 12/10: \"can remove the link for one player with/without another. keeping the with/without is fine\"; of the next national games: \"this information can be merge back into the record by national tv page, and we don't need two subtabs in the Team dropdown\"): no menu entry for one player with / without another; one National TV entry under Teams, and the next national games sit inside the teams' part of the page (under its heading, above its table), where an old #nextgames link lands");
+  // the Lopsided tonight block: each kind of line on its own tab, judged with the page's own rules on the published file's kinds
+  const tab = /const TYPE_CATS = (\[[^\]]+\]);[\s\S]*?const EDGE_TAB = (\{[\s\S]*?\n\});/.exec(def);
+  let tabsOk = false, said = "";
+  if (tab) {
+    const TYPE_CATS = JSON.parse(tab[1]), EDGE_TAB = new Function("TYPE_CATS", `return ${tab[2]};`)(TYPE_CATS);
+    const items = [{ cat: "paint", t: 1 }, { cat: "fb", t: 2 }, { cat: "pot", player: "X", t: 3 }, { cat: "sc", t: 4 }, { cat: "topdef", t: 5 }, { cat: "toprec", player: "X", t: 6 }, { cat: "botrec", t: 7 }, { cat: "botdef", player: "X", t: 8 }];
+    const got = Object.fromEntries(Object.entries(EDGE_TAB).map(([k, [, f]]) => [k, items.filter(f).map((i) => i.t).join("")]));
+    said = JSON.stringify(got);
+    tabsOk = got.types === "1234" && got.teams === "5" && got.players === "6" && got.bottom === "7" && got.pbottom === "8" && !EDGE_TAB.thirty && !EDGE_TAB.highs;
+  }
+  ok(tabsOk && !/tyedges/.test(def) && /<div id="vedges"><\/div>/.test(def) && /function showView\(\) \{\n  if \(D\) applyWindow\(\);\n  tonightEdges\(\);/.test(def),
+    "vs top teams page (0.316.0; the user, 12/10, of the Lopsided tonight block on the Scoring by type tab: \"is this text in the right spot … this tab is by scoring type. be diligent when placing information in correct pages\"): the block holds only the open tab's kind: scoring-type edges on Scoring by type; teams against the top, teams against the bottom, players against the top and players against the bottom each on their own tab; nothing on the 30-point and career-high tabs",
+    said);
+  // the published file, as the page gets it: every line is a home / road cut, and a player's per-game numbers on a line are his totals in the table
+  const hf = path.join(root, "docs", "data", "homeroad.json");
+  if (fs.existsSync(hf)) {
+    const H = JSON.parse(fs.readFileSync(hf, "utf8")), ix = (k) => H.cols.indexOf(k), r1 = (x) => (Math.round(x * 10) / 10).toFixed(1), by = new Map(H.players.map((p) => [p[0], p])), bad = [];
+    const AT = { reb: "reb", ast: "ast", stl: "stl", blk: "blk", tov: "tov", fg3: "fg3m" };
+    for (const l of H.lines) {
+      if (l.cut !== "home" || l.sides?.length !== 2) { bad.push(`not a home / road line: ${l.key}`); continue; }
+      if (l.teamLine) continue;
+      const p = by.get(l.id); if (!p) { bad.push(`no table row: ${l.player}`); continue; }
+      [p[3], p[4]].forEach((tot, i) => { const s = l.sides[i];
+        if (s.g !== tot[0]) bad.push(`${l.player} ${l.hr || "pts"}: ${s.g} games on the line, ${tot[0]} in the table`);
+        else if (!l.hr && (s.pts !== r1(tot[ix("pts")] / tot[0]) || s.fgm !== tot[ix("fgm")] || s.fga !== tot[ix("fga")])) bad.push(`${l.player} points: ${s.pts} on the line, ${r1(tot[ix("pts")] / tot[0])} from the table`);
+        else if (AT[l.hr] && s.v !== r1(tot[ix(AT[l.hr])] / tot[0])) bad.push(`${l.player} ${l.hr}: ${s.v} on the line, ${r1(tot[ix(AT[l.hr])] / tot[0])} from the table`);
+        else if (l.hr === "ft" && (s.m !== tot[ix("ftm")] || s.a !== tot[ix("fta")])) bad.push(`${l.player} free throws: ${s.m}-${s.a} on the line, ${tot[ix("ftm")]}-${tot[ix("fta")]} in the table`); });
+    }
+    ok(H.lines.length > 0 && H.players.length > 300 && !bad.length && H.cols.join() === S.HR_COLS.join(),
+      `home / road, the published file (0.316.0): ${H.lines.length} lines, each a home / road cut whose games and per-game numbers are the player's own totals in the table beside it (${H.players.length} players)`, bad.slice(0, 6).join("; "));
+  }
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

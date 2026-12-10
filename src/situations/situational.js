@@ -34,7 +34,38 @@ export function rateChance(m1, a1, m2, a2) {
   return se > 0 ? normTail(Math.abs(m1 / a1 - m2 / a2) / se) : 1;
 }
 
-export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today = null } = {}) {
+// 0.316.0 (the user, 12/10: "are player home/road stats displayed anywhere on the command center? … and do we check all
+// stats?", then "build those for home/road splits"): home against road in more than points and field-goal shooting, for
+// every player the stat is a real part of (HR: his season average at least `min`), and every cut that passes kept, not only
+// a player's strongest. Each bar is Claude's, set a little tight (his rule of 12/6 for new weights): `minSide` games a side,
+// a gap of `gap` a game that is also `rel` of his average (threes: or `pctGap` of 3P% on `minAtt` tries a side; free throws:
+// `gap` of FT% on `minAtt` tries a side), and a chance of `p` (1 in 50) or less, where points and FG% keep 1 in 20.
+// `i` is the stat's place in a results row's player line; `stat` is the ranker's name for it (briefing.js ZERO_STAT).
+// Where such a line ranks is set low to start (`base` 1.7 where a cut in points starts at 2.8): measured 12/10 at 2.8, a
+// star's assists at home and away was 6th on the home page and six of these lines took pre-game card places in NBA Live.
+// At 1.7 the first 50 are as they were. A line of this kind is also `listOnly`: on the ranked list and the Home / road page,
+// never in a game's card (src/anticipate/tonight.js), so NBA Live's pre-game cards are untouched (card changes are the
+// user's go).
+export const HR = { minSide: 5, p: 0.02, base: 1.7, count: [
+  { k: "reb", i: 10, words: "rebounds", min: 6, gap: 2.5, rel: 0.25, floor: 2, stat: "reb" },
+  { k: "ast", i: 11, words: "assists", min: 4, gap: 2, rel: 0.25, floor: 1.5, stat: "ast" },
+  { k: "stl", i: 13, words: "steals", min: 1.2, gap: 0.8, rel: 0.4, floor: 0.8, stat: "stl" },
+  { k: "blk", i: 14, words: "blocks", min: 1.2, gap: 0.8, rel: 0.4, floor: 0.8, stat: "blk" },
+  { k: "tov", i: 12, words: "turnovers", min: 2.5, gap: 1.2, rel: 0.3, floor: 1, stat: "tov" },
+], threes: { k: "fg3", min: 1.5, gap: 1.2, rel: 0.3, floor: 1, pctGap: 0.12, minAtt: 40, stat: "fg3m" }, ft: { k: "ft", gap: 0.12, minAtt: 40, stat: "ftm" } };
+// what the Home / road page's table holds for a side: games, minutes, then the box-score columns and plus-minus, as totals
+export const HR_COLS = ["g", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "pm"];
+const HR_AT = { min: 2, pts: 3, reb: 10, ast: 11, stl: 13, blk: 14, tov: 12, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, pm: 18 };
+
+/** One line a player or team: its strongest cut (and, on a slate night, the strongest that applies tonight). */
+export function situationalLines(args) { return core(args).lines; }
+/**
+ * The same, with every cut that passes (`every`: lines with no "tonight" said; a player's or team's strongest among them
+ * is the one `lines` has) and every player's home and road totals (`table`: [{ id, name, team, tonight, h, r }], h and r
+ * in HR_COLS order; a neutral-site game is in neither).
+ */
+export function situationalAll(args) { return core(args); }
+function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today = null } = {}) {
   const playing = new Set((slate || []).flatMap((g) => [g.home, g.away]));
   const games = [...rows].filter((g) => g.pl && g.hs != null).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
   // each team's record before each game, its previous game's date (back-to-backs) and its games in order
@@ -78,10 +109,10 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
   for (const g of games) for (const id of Object.keys(g.pl)) {
     if (!played(g, id)) continue;
     const r = g.pl[id], t = r[0] === 0 ? g.h : g.a;
-    (P[id] ??= []).push({ g, team: t, pts: r[3], fgm: r[4], fga: r[5], c: ctx.get(g)[t] });
+    (P[id] ??= []).push({ g, team: t, pts: r[3], fgm: r[4], fga: r[5], c: ctx.get(g)[t], r });
   }
   const ppgOf = (id) => mean(P[id].map((x) => x.pts));
-  const out = [];
+  const out = [], every = [], table = [];
   // 0.206.0: NYK "3-3 … 7-2" is 15 of its 20 games; the 5 against opponents who hadn't played 5 yet are said, so the two
   // sides don't read as the whole season
   const early = (cut, n) => (cut === "above" && n > 0 ? ` (${n} early game${n === 1 ? "" : "s"}, against teams that hadn't played 5 yet, in neither)` : "");
@@ -92,10 +123,14 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
     ["above", (x) => x.c.oppAbove === true, (x) => x.c.oppAbove === false, "against teams over .500 (their record going in)", "against the rest"],
   ];
   for (const [id, list] of Object.entries(P)) {
-    if (list.length < 8) continue;
-    const ppg = ppgOf(id);
-    if (ppg < SIT.ppg) continue;
     const tri = teamOf(id, list[list.length - 1].team) || list[list.length - 1].team, name = names[id] || id;
+    {
+      const tot = (l) => HR_COLS.map((k) => (k === "g" ? l.length : Math.round(l.reduce((s, x) => s + (Number(x.r[HR_AT[k]]) || 0), 0) * 10) / 10));
+      const n = tonight[tri];
+      table.push({ id, name, team: tri, tonight: n && n.home != null ? (n.home ? "home" : "road") : null, h: tot(list.filter((x) => x.c.home)), r: tot(list.filter((x) => x.c.road)) });
+    }
+    if (list.length < 8) continue;
+    const ppg = ppgOf(id), scorer = ppg >= SIT.ppg;
     const cands = [];
     const judge = (cut, a, b, sayA, sayB, min = SIT.minSide) => {
       if (a.length < min || b.length < SIT.minSide) return;
@@ -110,10 +145,38 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
       const side = (l, f, label) => ({ label, g: l.length, pts: r1(mean(l.map((x) => x.pts))), fgm: f[0], fga: f[1] });
       cands.push({ cut, chance, small: Math.min(a.length, b.length) < SIT.minSide, sides: [side(a, fa, sayA), side(b, fb, sayB)], text: `${name} ${sayA}: ${r1(pa)} points a game on ${pct(fa[0], fa[1])} shooting (${a.length} games); ${sayB}: ${r1(pb)} on ${pct(fb[0], fb[1])} (${b.length})${early(cut, list.length - a.length - b.length)}` });
     };
-    for (const [cut, a, b, sayA, sayB] of CUTS) judge(cut, list.filter(a), list.filter(b), sayA, sayB, cut === "b2b" ? SIT.minB2B : SIT.minSide);
+    if (scorer) for (const [cut, a, b, sayA, sayB] of CUTS) judge(cut, list.filter(a), list.filter(b), sayA, sayB, cut === "b2b" ? SIT.minB2B : SIT.minSide);
+    // 0.316.0: home against road in the other stats (HR, above), for any player the stat is a real part of
+    {
+      const a = list.filter((x) => x.c.home), b = list.filter((x) => x.c.road);
+      if (a.length >= HR.minSide && b.length >= HR.minSide) {
+        const col = (l, i) => l.map((x) => Number(x.r[i]) || 0), sum = (l, i) => col(l, i).reduce((s, v) => s + v, 0);
+        const add = (h, chance, sides, text) => { if (chance <= HR.p) cands.push({ cut: "home", stat: h.stat, hr: h.k, chance, small: false, sides, text }); };
+        for (const h of HR.count) {
+          const va = col(a, h.i), vb = col(b, h.i), all = mean(col(list, h.i)), ma = mean(va), mb = mean(vb);
+          if (all < h.min || Math.abs(ma - mb) < h.gap || Math.abs(ma - mb) < h.rel * all) continue;
+          add(h, gapChance(va, vb, h.floor), [{ label: "at home", g: a.length, v: r1(ma) }, { label: "on the road", g: b.length, v: r1(mb) }],
+            `${name} at home: ${r1(ma)} ${h.words} a game (${a.length} games); on the road: ${r1(mb)} (${b.length})`);
+        }
+        {
+          const h = HR.threes, va = col(a, 6), vb = col(b, 6), all = mean(col(list, 6)), ma = mean(va), mb = mean(vb), ta = [sum(a, 6), sum(a, 7)], tb = [sum(b, 6), sum(b, 7)];
+          const madeBig = all >= h.min && Math.abs(ma - mb) >= h.gap && Math.abs(ma - mb) >= h.rel * all;
+          const pctBig = ta[1] >= h.minAtt && tb[1] >= h.minAtt && Math.abs(ta[0] / ta[1] - tb[0] / tb[1]) >= h.pctGap;
+          if (madeBig || pctBig) add(h, Math.min(madeBig ? gapChance(va, vb, h.floor) : 1, pctBig ? rateChance(ta[0], ta[1], tb[0], tb[1]) : 1),
+            [{ label: "at home", g: a.length, v: r1(ma), m: ta[0], a: ta[1] }, { label: "on the road", g: b.length, v: r1(mb), m: tb[0], a: tb[1] }],
+            `${name} at home: ${r1(ma)} threes a game on ${pct(ta[0], ta[1])} from three (${a.length} games); on the road: ${r1(mb)} on ${pct(tb[0], tb[1])} (${b.length})`);
+        }
+        {
+          const h = HR.ft, ta = [sum(a, 8), sum(a, 9)], tb = [sum(b, 8), sum(b, 9)];
+          if (ta[1] >= h.minAtt && tb[1] >= h.minAtt && Math.abs(ta[0] / ta[1] - tb[0] / tb[1]) >= h.gap) add(h, rateChance(ta[0], ta[1], tb[0], tb[1]),
+            [{ label: "at home", g: a.length, m: ta[0], a: ta[1] }, { label: "on the road", g: b.length, m: tb[0], a: tb[1] }],
+            `${name} at home: ${pct(ta[0], ta[1])} at the line (${ta[0]}-${ta[1]}, ${a.length} games); on the road: ${pct(tb[0], tb[1])} (${tb[0]}-${tb[1]}, ${b.length})`);
+        }
+      }
+    }
     // without a teammate: one of his team's scorers (15+ a game) out of a game he played, for the same team
     const team = list[list.length - 1].team;
-    const mates = Object.keys(P).filter((m) => m !== id && P[m].some((x) => x.team === team) && ppgOf(m) >= SIT.mateMin);
+    const mates = !scorer ? [] : Object.keys(P).filter((m) => m !== id && P[m].some((x) => x.team === team) && ppgOf(m) >= SIT.mateMin);
     for (const m of mates) {
       const mine = list.filter((x) => x.team === team);
       const mateTeamGames = new Set(P[m].filter((x) => x.team === team).map((x) => x.g));
@@ -135,9 +198,15 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
     if (!cands.length) continue;
     cands.sort((a, b) => a.chance - b.chance);
     // three games a side (back-to-backs, a teammate out) is a small sample: ranked a little lower
-    const scoreOf = (c) => Math.round((2.8 + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.min(0.6, (ppg - SIT.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
+    // (0.316.0: a player under 15 a game can have a line now, on another stat; he ranks under a scorer by up to 0.4)
+    const scoreOf = (c) => Math.round(((c.stat ? HR.base : 2.8) + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.max(-0.4, Math.min(0.6, (ppg - SIT.ppg) / 20)) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
     // 0.298.0: a "without" split names its teammate (`mate`), so tonight's injury report can say whether it applies
-    const push = (c, extra) => out.push({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}`, ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
+    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
+    const push = (c, extra) => out.push(line(c, extra));
+    // 0.316.0: his one line stays a cut in points or shooting when he has one (the strongest; tonight, the strongest that
+    // applies); a cut in another stat is his line only when he has none, so no line the page had gives way to a new one
+    cands.sort((a, b) => (a.stat ? 1 : 0) - (b.stat ? 1 : 0) || a.chance - b.chance);
+    for (const c of cands) every.push(line(c, c === cands[0] ? { best: true } : {}));
     // the page's line is his strongest cut; tonight's is his strongest cut that applies tonight, told with tonight's side
     const best = cands[0], bestT = playing.has(tri) ? cands.find((c) => applies(c.cut, tri).ok) : null;
     if (bestT === best) push(best, { tonight: applies(best.cut, tri).say });
@@ -163,10 +232,14 @@ export function situationalLines({ rows = [], names = {}, slate = [], teamOf = (
     if (!cands.length) continue;
     cands.sort((a, b) => a.chance - b.chance);
     const scoreOf = (c) => Math.round((2.8 + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.min(0.5, Math.max(0, wp - 0.4)) + (playing.has(t) ? 0.2 : 0)) * 100) / 100;
-    const push = (c, extra) => out.push({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut, chance: Number(c.chance.toPrecision(2)), sides: c.sides, teamLine: true, rare: c.chance <= 0.001, ...extra });
+    const line = (c, extra) => ({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut, chance: Number(c.chance.toPrecision(2)), sides: c.sides, teamLine: true, rare: c.chance <= 0.001, ...extra });
+    const push = (c, extra) => out.push(line(c, extra));
+    for (const c of cands) every.push(line(c, c === cands[0] ? { best: true } : {}));
     const best = cands[0], bestT = playing.has(t) ? cands.find((c) => applies(c.cut, t).ok) : null;
     if (bestT === best) push(best, { tonight: applies(best.cut, t).say });
     else { push(best, { tonightNo: true }); if (bestT) push(bestT, { tonight: applies(bestT.cut, t).say, alt: true }); }
   }
-  return out.sort((a, b) => b.score - a.score);
+  const home = {};
+  for (const [t, n] of Object.entries(tonight)) if (n.home != null) home[t] = n.home ? "home" : "road";
+  return { lines: out.sort((a, b) => b.score - a.score), every: every.sort((a, b) => a.chance - b.chance), table, tonight: home };
 }

@@ -931,6 +931,7 @@ export function prepStoryLines(prep, teams, games, today) {
       // situational split says which side tonight is on: `tonight`), and where its mark sits among the league's
       ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : l.applies === false ? { applies: false } : {}), ...(l.out ? { out: l.out } : {}),
       ...(l.mate ? { mate: l.mate } : {}),   // 0.298.0: the teammate a "without" split is about, for tonight's injury report
+      ...(l.listOnly ? { listOnly: true } : {}),   // 0.316.0: on the ranked list only, never in a game's card (tonightStorylines)
       ...(typeof l.stat === "string" ? { stat: l.stat } : {}) }));   // 0.264.0: the stat it is about, where the detector names one   // 0.208.6: was, so a reworded line keeps its first-seen date
 }
 /**
@@ -1419,7 +1420,9 @@ export function tonightStorylines(args) {
   const perPlayer = games.length < CARD_CAP.smallNight ? CARD_CAP.playerSmallNight : CARD_CAP.player;
   return games.map((g) => {
     const n = {}, np = {};
-    const pool = all.filter((l) => [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => R.get(b) - R.get(a));
+    // 0.316.0: a line marked listOnly (a home / road cut in a stat other than points, src/situations/situational.js) is on
+    // the ranked list and its own page and takes no place in a game's card, so the pre-game cards NBA Live reads don't change
+    const pool = all.filter((l) => !l.listOnly && [l.team, ...(l.also || [])].some((t) => t === g.away || t === g.home) && (l.kind !== "matchup" || l.game === `${g.away}@${g.home}`)).sort((a, b) => R.get(b) - R.get(a));
     const ranked = pool
       .filter((l) => {
         if ((n[l.kind] || 0) >= CARD_CAP.kind || (l.player && (np[l.player] || 0) >= perPlayer)) return false;
