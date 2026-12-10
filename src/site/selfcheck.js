@@ -91,7 +91,11 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
   if (inj && today && inj.date === today) for (const p of inj.players || []) if (/^(out|doubtful)$/i.test(p.status || "")) gone.set(`${p.team}|${nkey(p.name)}`, p.status);
   // 0.157.0: an award-eligibility line is about the games he misses ("can miss 3 more games and stay award-eligible"):
   // his being out tonight is the story, as with an injury line (11/25: Anthony Edwards' was flagged on the Watch List)
-  const isGone = (l) => l && l.player && l.kind !== "injury" && l.kind !== "awards" && gone.get(`${l.team}|${nkey(l.player)}`);
+  // 0.315.1 (the user's screenshot of the box, 12/10: "What is this?"): the same for the line made because he is out, the
+  // end of a run of games played ("Javonte Green is out tonight: his 108 straight games played, the 5th-longest active
+  // run in the NBA…, end"; src/anticipate/tonight.js ironLines, key "iron|<player id>"). It is a streak line by kind, so
+  // the box said deep cut 1 was about a player listed out and asked for a look. Known by the detector's key, not its words.
+  const isGone = (l) => l && l.player && l.kind !== "injury" && l.kind !== "awards" && !/^iron\|/.test(String(l.key || "")) && gone.get(`${l.team}|${nkey(l.player)}`);
   const spots = [];
   for (const [i, l] of (data.briefing?.top || []).entries()) spots.push([`#${i + 1} in the briefing`, l]);
   for (const [i, l] of (data.briefing?.deep || []).entries()) spots.push([`deep cut ${i + 1}`, l]);

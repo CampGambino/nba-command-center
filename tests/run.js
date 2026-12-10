@@ -11741,6 +11741,21 @@ await bridgeChecks(ok, root);
   ok(cha.dropped.some((d) => d.reason === "cut-off" && /^Third player in NBA history to have F\.?$/.test(d.text)) && !cha.kept.some((t) => /Third player/.test(t)),
     "notes (0.315.0; Charlotte's page 1): what is left of a sentence the page's columns cut in two (\"Third player in NBA history to have F.\", once the schedule row is out) is not shown", JSON.stringify([cha.kept, cha.dropped.map((d) => d.reason + ": " + d.text.slice(0, 60))]));
 }
+// ---------- 0.315.1: the build check does not ask for a look at the line that says a player is out ----------
+// The user's screenshot of the home page's box, 12/10, 11:48 AM: "What is this?"
+{
+  const { selfCheck } = await import("../src/site/selfcheck.js");
+  const T0 = Date.parse("2026-12-10T15:20:00Z"), at = (m) => new Date(T0 + m * 60e3).toISOString();
+  const iron = { key: "iron|2596112", kind: "streak", team: "DET", player: "Javonte Green", game: "DET@PHI", text: "Javonte Green is out tonight: his 108 straight games played, the 5th-longest active run in the NBA (longest: Mikal Bridges, 661), end" };
+  const own = { key: "pstreak|2596112|pts", kind: "streak", team: "DET", player: "Javonte Green", game: "DET@PHI", text: "Javonte Green: 10+ points in 6 straight games" };
+  const data = (deep) => ({ watch: { generatedAt: at(1), today: "2026-12-10", games: [{ awayTri: "DET", homeTri: "PHI" }], teams: [{ team: "DET", notesStatus: "current", items: [] }, { team: "PHI", notesStatus: "current", items: [] }] },
+    briefing: { generatedAt: at(2), today: "2026-12-10", top: [{ kind: "team", team: "PHI", text: "PHI is 18-6" }], deep, lastNight: [] },
+    injuries: { generatedAt: at(2), date: "2026-12-10", players: [{ team: "DET", name: "Javonte Green", status: "Out" }] } });
+  const a = selfCheck({ data: data([iron]), buildStart: T0 }).filter((c) => c.check === "out"), b = selfCheck({ data: data([own]), buildStart: T0 }).filter((c) => c.check === "out");
+  ok(a.length === 0 && b.length === 1 && /Javonte Green: deep cut 1 is about him, and he is listed out tonight/.test(b[0].text),
+    "build check (0.315.1; the box on 12/10: \"Javonte Green: deep cut 1 is about him, and he is listed out tonight (\"Javonte Green is out tonight: his 108 straight games played…\")… Needs a look.\"): the line that is made because a player is out, the end of his run of games played, is not flagged against the injury report (as an injury line and an award-eligibility line are not); a line about his own numbers still is",
+    JSON.stringify([a.map((c) => c.text), b.map((c) => c.text)]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

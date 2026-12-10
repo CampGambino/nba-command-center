@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.315.1 (2026-12-10): the build check does not ask for a look at the line that says a player is out
+
+- **What:** `src/site/selfcheck.js`: the check of the briefing against the injury report leaves out the line made because a player is out, the end of his run of games played (`ironLines` in `src/anticipate/tonight.js`, key `iron|<player id>`), as it already leaves out injury lines (kind `injury`) and award-eligibility lines (0.157.0). It is known by the detector's key, not by its words.
+- **Why:** the user's screenshot of the home page, 12/10, 11:48 AM, "What is this?": the box read "Build check: A storyline against the league's injury report · Javonte Green: deep cut 1 is about him, and he is listed out tonight (\"Javonte Green is out tonight: his 108 straight games played, the 5th-longest active run in\"). … Needs a look." The line is right and is about his being out; the check took it for a line about an absent player's own numbers because its kind is `streak`. Nothing needed a look (his rule of 12/8: a warning is the last resort).
+- **Checked:** the injury report in the build lists Javonte Green (DET) Out, left adductor strain; he has played all 22 of Detroit's games this season; `featlive.json` has his run at 108, 5th among active runs. The 86 games before this season were not recounted here.
+- **Test:** 1 new (block "0.315.1"): the line from the screenshot makes no complaint, and a line about his own numbers (10+ points in 6 straight) still does. On 0.315.0 it fails with the box's own sentence. 1,850 checks pass.
+- **Unproven, and found beside it:** the box goes at the first build on this code. The same check is meant to cover the lines that become NBA Live's pre-game cards, and on the published file it cannot: `tonight.json`'s lines carry no `player` (the test's page had one), so a pre-game card about a player listed out is not caught there. Not changed here.
+
 ## 0.315.0 (2026-12-10): garbled notes lines (finding 14 of the 12/7 review)
 
 - **What:** six causes of a garbled notes line, each a rule for every team (`src/notes/pdf-layout.js`, `src/notes/narrative.js`).
