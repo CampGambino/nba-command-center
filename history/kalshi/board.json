@@ -247,8 +247,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 12,
-   "markets": 49
+   "events": 13,
+   "markets": 54
   },
   "KXNBA3Q": {
    "title": "NBA 3rd Quarter Winner",
@@ -282,8 +282,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 12,
-   "markets": 40
+   "events": 13,
+   "markets": 45
   },
   "KXNBAWHATTEND": {
    "title": "Pro Basketball White House Attend",
@@ -348,7 +348,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 13,
-   "markets": 459
+   "markets": 461
   },
   "KXNBACITYEXPAND": {
    "title": "NBA City Franchise Expansion",
@@ -388,7 +388,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 13,
-   "markets": 520
+   "markets": 521
   },
   "KXNBAFINALSOUTCOME": {
    "title": "NBA Finals Outcome",
@@ -453,7 +453,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 13,
-   "markets": 520
+   "markets": 521
   },
   "KXNBANEWCHAMPION": {
    "title": "Pro Basketball New Champion",
@@ -658,7 +658,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 13,
-   "markets": 460
+   "markets": 461
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -683,7 +683,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 13,
-   "markets": 294
+   "markets": 295
   },
   "KXNBACONF": {
    "title": "NBA Conference to Win the Championship",
@@ -740,18 +740,18 @@
   "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBAFINMVP-27": "Victor Wembanyama 19%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMIMP-27": "Davion Mitchell 32%",
-  "KXNBAATLANTIC-26": "Boston 43%",
+  "KXNBAATLANTIC-26": "Boston 45%",
   "KXNBARECORD-27BEST": "San Antonio 43%",
   "KXNBARECORD-27WORST": "Sacramento 66%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBACUPMVP-27": "Victor Wembanyama 61%",
-  "KXNBACOY-27": "Chris Finch 13%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAROY-27": "Darius Acuff Jr. 37%",
+  "KXNBACOY-27": "Chris Finch 13%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBAEAST1SEED-26": "Boston 29%",
+  "KXNBAEAST1SEED-26": "Boston 33%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACUP-26": "San Antonio 60%"
  }
