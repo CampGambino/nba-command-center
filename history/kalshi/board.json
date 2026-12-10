@@ -113,7 +113,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 13,
-   "markets": 138
+   "markets": 139
   },
   "KXNBASEATTLE": {
    "title": "Seattle NBA team",
@@ -158,7 +158,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 13,
-   "markets": 674
+   "markets": 676
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
@@ -247,8 +247,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 6,
-   "markets": 26
+   "events": 8,
+   "markets": 34
   },
   "KXNBA3Q": {
    "title": "NBA 3rd Quarter Winner",
@@ -282,8 +282,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 6,
-   "markets": 20
+   "events": 8,
+   "markets": 28
   },
   "KXNBAWHATTEND": {
    "title": "Pro Basketball White House Attend",
@@ -323,7 +323,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 13,
-   "markets": 607
+   "markets": 608
   },
   "KXNBA2HTOTAL": {
    "title": "NBA 2nd Half Total",
@@ -332,8 +332,8 @@
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
-   "events": 12,
-   "markets": 156
+   "events": 13,
+   "markets": 169
   },
   "KXNBAPLAYERHIGHSCORE": {
    "title": "NBA Highest Scoring Performance in Regular Season",
@@ -388,7 +388,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 13,
-   "markets": 519
+   "markets": 520
   },
   "KXNBAFINALSOUTCOME": {
    "title": "NBA Finals Outcome",
@@ -418,7 +418,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 13,
-   "markets": 289
+   "markets": 290
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -453,7 +453,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 13,
-   "markets": 519
+   "markets": 520
   },
   "KXNBANEWCHAMPION": {
    "title": "Pro Basketball New Champion",
@@ -658,7 +658,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 13,
-   "markets": 454
+   "markets": 456
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -734,8 +734,8 @@
   "KXNBAMVP-27": "Victor Wembanyama 67%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBASIXTH-27": "Jrue Holiday 33%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBA-27": "San Antonio 26%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBANORTHWEST-26": "Minnesota 58%",
   "KXNBAFINMVP-27": "Victor Wembanyama 19%",
