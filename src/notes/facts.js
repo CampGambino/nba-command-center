@@ -448,6 +448,40 @@ const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", bl
  * (averages print to one decimal, so 24.95 counts as 25.0). From this season's box scores.
  *   -> { games, ok: true|false, need: [{ stat, min, now, need }] }  (need 0 = safe whatever he does)
  */
+/**
+ * 0.315.2 (the user, 12/10, of Dallas's "He is the only player this season to average at least 25.0 points, 5.0 rebounds,
+ * 5.0 assists and 2.0 steals through four NBA Cup Group Stage games. → Stays in it with 19+ points tonight.": "nba cup
+ * games aren't tonight. the final is tomorrow, and we are well out of stage game").
+ * Which NBA Cup games a line counts: "group" (group play), "knockout" (quarterfinals and semifinals), or null. The rounds
+ * are separate books (his ruling of 12/5), and a line about one is about those games only.
+ */
+export function cupScope(text) {
+  const t = plain(text);
+  if (/\bGroup (?:Stage|Play)\b/i.test(t) && /\bCup\b|\bIn-Season Tournament\b/i.test(t) || /\b(?:West|East) Group [A-C]\b/.test(t)) return "group";
+  if (/\b(?:knockout (?:round|rounds|stage)|quarterfinals?|semifinals?)\b/i.test(t) && /\bCup\b|\bIn-Season Tournament\b/i.test(t)) return "knockout";
+  return null;
+}
+/** The days a team plays (or played) Cup games of that kind, oldest first: its group games by the Cup's schedule
+ *  (src/data/nba-cup-<season>.json `group`), and for the knockout round the round's nights the team has a game on. */
+export function cupDays(cup, team, scope, box = null) {
+  if (!cup || !team) return [];
+  if (scope === "group") return (cup.group || []).filter((g) => g.away === team || g.home === team).map((g) => g.d).sort();
+  const nights = [...(cup.knockout?.quarterfinals || []), ...(cup.knockout?.semifinals || [])].sort(), played = new Set((box?.games || []).map((g) => g.d));
+  return nights.filter((d) => played.has(d));
+}
+/**
+ * A line about Cup games of one kind, on a night that is not one of them: null when it has no such scope or tonight is
+ * such a game, else { scope, over, last }: `over` when the team has no game of that kind left (the stretch is closed, and
+ * `last` is the day of its last one); not over, the stretch goes on another night, and only tonight is out of it.
+ */
+export function cupNotTonight(text, { cup = null, team = null, today = null, box = null } = {}) {
+  const scope = cup && team && today ? cupScope(text) : null;
+  if (!scope) return null;
+  const days = cupDays(cup, team, scope, box);
+  if (days.includes(today)) return null;
+  const before = days.filter((d) => d < today), later = scope === "group" ? days.some((d) => d > today) : [...(cup.knockout?.quarterfinals || []), ...(cup.knockout?.semifinals || [])].some((d) => d > today);
+  return { scope, over: !later, last: before.length ? before[before.length - 1] : null };
+}
 export function stayInClub(thresholdsList, box, playerId) {
   if (!box || !playerId || !thresholdsList?.length) return null;
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
@@ -538,7 +572,7 @@ export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|wa
  *   league  every player's totals this season (leagueTotals): a league rank
  *   past    the team's games last season ([{ d, opp }]): a dated game that was last season's
  */
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null } = {}) {
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
@@ -625,7 +659,16 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const names = l.player ? [l.player, l.player.split(" ").slice(-1)[0]] : teamNames;
     l.facts = d;
     const race = d.type === "rank" || d.type === "race" || d.type === "streak" || d.type === "alltime" || d.type === "club" ? tableFor(l, T, names) : null;
-    let stay = d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, box, l.playerId) : null;
+    // 0.315.2: a line about Cup group play (or the knockout round) on a night that is not such a game. Tonight cannot change
+    // it, so it gets no "stays in it tonight" (that hook is worked from every game of the season, which the sentence is not
+    // about); and once the team has no such game left it is a happening that ended with the last one: dated there by the
+    // Cup's schedule, for closedEvent to age like any other.
+    const cupOut = cupNotTonight(l.text, { cup, team: box?.team || l.team || null, today: notesDate, box });
+    if (cupOut?.over) { l.cupOver = cupOut.scope; if (!l.dated && cupOut.last) l.dated = { d: cupOut.last, how: "cup schedule" }; }
+    // On a night that is such a game, the hook is worked from those games alone, not the season's.
+    const cupOn = !cupOut && cup && box ? cupScope(l.text) : null, cupOnDays = cupOn ? new Set(cupDays(cup, box.team || l.team, cupOn, box)) : null;
+    const clubBox = cupOnDays ? { ...box, games: (box.games || []).filter((g) => cupOnDays.has(g.d)) } : box;
+    let stay = !cupOut && d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, clubBox, l.playerId) : null;
     if (stay && !stay.ok && !/\bthis (?:season|year|campaign)\b|\bso far\b|\bthrough \d+ games\b/i.test(l.text)) stay = { ...stay, career: true };
     const hook = hookFor(l, { race, stay });
     const f = { ...d.features, live: hook?.live ? 1 : 0 };
@@ -1506,7 +1549,7 @@ export function closedEvent(line, { box = null, today } = {}) {
   // scores show is over: a date from the sentence before alone would age standing lines the wording doesn't catch
   // ("Since Chris Finch took over …, the Wolves have held their opponents under 40.0% shooting 63 times, the third most":
   // Minnesota's notes of 11/10, a count as of that day, trimmed on its own day in the first try).
-  const backed = line.dated?.d && (/box score/.test(line.dated.how || "") || runOver(line, t, box, today));
+  const backed = line.dated?.d && (/box score|cup schedule/.test(line.dated.how || "") || runOver(line, t, box, today));
   const dated = backed && line.dated.d < today ? line.dated.d : null, inText = eventDate(line.text, { today, firstGame: games[0] || null });
   const when = (dated && inText && !eventDate(ownDates(line.text), { today }) ? null : inText) || dated;
   if (!when) return null;
@@ -1530,7 +1573,9 @@ export function closedEvent(line, { box = null, today } = {}) {
   const openWords = OPEN.test(pastTelling ? t.replace(/\bgames? (?:this season )?with\b|\bcareer-best\b|\bthis season\b/gi, " ") : t);
   const live = !!line.matchup || line.kind === "pass" || line.kind === "next" || !!line.hook?.live;
   const open = !singleGame && (closedRun ? live : stretch || openWords || /\branks? (?:t-)?\w+ in (?:the )?(?:NBA|league)\b/i.test(t) || d.type === "club" || d.type === "race" || d.type === "streak" || live);
-  if (open) return null;
+  // 0.315.2: a line about Cup games of a kind the team has no more of is over, however it is worded ("is the only player
+  // this season to average … through four NBA Cup Group Stage games" reads as a club still open)
+  if (open && !line.cupOver) return null;
   const star = isStar(box, line.playerId), age = Math.round((Date.parse(today) - Date.parse(when)) / 864e5), life = shelfLife(t, { star });
   // 0.288.0: rare over a long span (0.227.0: a first, an only or a record on it) is a shelf life of SHELF.rare days, not an
   // exemption: never a recap's week, never shorter than what the line's own kind gives it, and half as long again for a
@@ -1705,6 +1750,7 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   const { age, since } = ev;
   // An event, not a stat (a trip, a first visit): over once it's past, and not brought back for a team with few lines.
   if (/\btraveled to\b|\bfor the first time in (?:team|franchise) history to (?:face|play|visit|travel)\b/i.test(t) && (since >= 1 || age > 3)) return `past event (${age} days ago)`;
+  if (line.cupOver && (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days)) return `NBA Cup ${line.cupOver === "group" ? "group play" : "knockout round"} is over for this team (its last such game was ${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
   if (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days) return `past one-off (${OPENER.test(t) ? "season opener, " : ""}${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
   return null;
 }

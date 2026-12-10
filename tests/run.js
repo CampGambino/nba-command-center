@@ -11756,6 +11756,39 @@ await bridgeChecks(ok, root);
     "build check (0.315.1; the box on 12/10: \"Javonte Green: deep cut 1 is about him, and he is listed out tonight (\"Javonte Green is out tonight: his 108 straight games played…\")… Needs a look.\"): the line that is made because a player is out, the end of his run of games played, is not flagged against the injury report (as an injury line and an award-eligibility line are not); a line about his own numbers still is",
     JSON.stringify([a.map((c) => c.text), b.map((c) => c.text)]));
 }
+// ---------- 0.315.2: a notes line about NBA Cup group play is not a line about tonight ----------
+// The user, 12/10, 12:21 PM, of the home page's #22 (POR @ DAL): "nba cup games aren't tonight. the final is tomorrow, and we are well out of stage game".
+{
+  const F = await import("../src/notes/facts.js");
+  const cup = { group: [{ d: "2026-10-30", away: "HOU", home: "DAL" }, { d: "2026-11-06", away: "UTA", home: "DAL" }, { d: "2026-11-24", away: "DAL", home: "DEN" }, { d: "2026-11-27", away: "DAL", home: "PHX" }, { d: "2026-11-27", away: "LAL", home: "GSW" }],
+    knockout: { quarterfinals: ["2026-12-04", "2026-12-05"], semifinals: ["2026-12-08", "2026-12-09"], championship: "2026-12-11" } };
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const row = (pts, reb, ast, stl) => keys.map((k) => ({ starter: 1, min: 34, pts, reb, ast, stl, fgm: 9, fga: 18, ftm: 5, fta: 6 }[k] ?? 0));
+  // his four group games as the box scores have them (33-9-6-2, 21-10-7-3, 24-6-12-0, 34-7-8-5: 28.0, 8.0, 8.3 and 2.5 a game), among 21 games
+  const cupGame = { "2026-10-30": row(33, 9, 6, 2), "2026-11-06": row(21, 10, 7, 3), "2026-11-24": row(24, 6, 12, 0), "2026-11-27": row(34, 7, 8, 5) };
+  const days = ["2026-10-21", "2026-10-23", "2026-10-25", "2026-10-28", "2026-10-30", "2026-11-01", "2026-11-03", "2026-11-06", "2026-11-08", "2026-11-10", "2026-11-12", "2026-11-14", "2026-11-16", "2026-11-18", "2026-11-20", "2026-11-22", "2026-11-24", "2026-11-27", "2026-11-30", "2026-12-04", "2026-12-06"];
+  const boxTo = (today) => ({ team: "DAL", keys, names: { 77: "Cooper Flagg" }, games: days.filter((d) => d < today).map((d) => ({ d, opp: "ZZZ", home: true, pf: 110, pa: 100, pl: { 77: cupGame[d] || row(25, 6, 7, 2) } })) });
+  const text = "He is the only player this season to average at least 25.0 points, 5.0 rebounds, 5.0 assists and 2.0 steals through four NBA Cup Group Stage games.";
+  const team = "The Mavericks, who participated in West Group A, became the only team in the NBA Cup Group Stage this season to go undefeated, after beating the Houston Rockets, Utah Jazz, Denver Nuggets and Phoenix Suns.";
+  const line = (t, who = true) => ({ page: 6, text: t, kind: "record", when: "season", score: 5, ...(who ? { player: "Cooper Flagg", playerId: "77" } : {}) });
+  const run = (today, withCup, t = text, who = true) => { const box = boxTo(today); const [l] = F.annotate([line(t, who)], { box, notesDate: today, teamNames: ["Dallas", "Mavericks", "DAL"], ...(withCup ? { cup } : {}) }); return { l, trim: F.trimLines([l], { box, today, home: true, floor: 0 }).trimmed.map((x) => x.trimmed) }; };
+  const before = run("2026-12-10", false), now = run("2026-12-10", true), mid = run("2026-11-10", true), on = run("2026-11-27", true, "He is the only player this season to average at least 25.0 points, 5.0 rebounds and 5.0 assists through three NBA Cup Group Stage games."), teamNow = run("2026-12-10", true, team, false);
+  ok(F.cupScope(text) === "group" && F.cupScope(team) === "group" && F.cupScope("Tied the NBA Cup knockout round record with five steals in the quarterfinal.") === "knockout" && F.cupScope("He is the only player this season to average at least 25.0 points, 5.0 rebounds, 5.0 assists and 2.0 steals.") === null
+    && F.cupScope("Wembanyama is 3 blocks from second place in NBA Cup history.") === null
+    && JSON.stringify(F.cupNotTonight(text, { cup, team: "DAL", today: "2026-12-10" })) === JSON.stringify({ scope: "group", over: true, last: "2026-11-27" }) && F.cupNotTonight(text, { cup, team: "DAL", today: "2026-11-24" }) === null
+    && F.cupNotTonight(text, { cup, team: "DAL", today: "2026-11-10" }).over === false,
+    "notes (0.315.2): a line that counts NBA Cup group play (or the knockout round) is about those games: which games they are for a team comes from the Cup's schedule; a line about the Cup's all-time lists, or with no Cup in it, has no such scope",
+    JSON.stringify([F.cupScope(text), F.cupNotTonight(text, { cup, team: "DAL", today: "2026-12-10" }), F.cupNotTonight(text, { cup, team: "DAL", today: "2026-11-10" })]));
+  ok(/^Stays in it with \d+\+ points tonight\.$/.test(before.l.hook?.text || "") && before.trim.length === 0
+    && !now.l.hook && now.l.cupOver === "group" && now.l.dated?.d === "2026-11-27" && now.l.dated.how === "cup schedule" && /^NBA Cup group play is over for this team \(its last such game was 13 days ago, 3 games since\)$/.test(now.trim[0] || "")
+    && /^NBA Cup group play is over for this team/.test(teamNow.trim[0] || ""),
+    "notes (0.315.2; the user, 12/10, of \"…through four NBA Cup Group Stage games. → Stays in it with 19+ points tonight.\": \"nba cup games aren't tonight. the final is tomorrow, and we are well out of stage game\"): on a night that is not a Cup group game the line gets no \"stays in it tonight\" (that was worked from every game of his season); with no group game left for the team it is dated to the last one by the Cup's schedule and trimmed as a happening that is over, and so is the team's own group-play line; without the schedule the reader is as it was",
+    JSON.stringify([before.l.hook, now.l.hook, now.l.dated, now.trim, teamNow.trim]));
+  ok(!mid.l.hook && !mid.l.cupOver && mid.trim.length === 0 && on.trim.length === 0 && !on.l.cupOver && on.l.stay?.games === 3 && on.l.stay.need.find((x) => x.stat === "pts").now === 26
+    && /^Stays in it with 22\+ points tonight\.$/.test(on.l.hook?.text || ""),
+    "notes (0.315.2): while the team still has group games to play, the line is kept and only the \"tonight\" hook is left off on a night that is not one; on the night of a group game the hook is worked from his group games alone (26.0 points a game in three, so 22+ keeps him at 25.0), not from the season's",
+    JSON.stringify([mid.l.hook, mid.trim, on.l.stay, on.l.hook, on.trim]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
