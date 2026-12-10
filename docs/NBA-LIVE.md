@@ -127,6 +127,18 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
 - **A card with "undefined", "NaN", "Infinity" or "null" in its words is not sent** (v68).
 - **No rotation card for a game with no play list** (v68), and a lead is not measured from a read in which a side has
   fewer points than it has already shown.
+- **NBA Live's own holds on a summary answer** (NBA Live 2026.12.10; its note of 12/10/26, after replaying the season's
+  48 nights and 20 bad-data runs on bridge v80). A summary answer with no plays, for a game that already has plays, is not
+  kept: the score and clock keep coming from the scoreboard and the next read asks again; three empty answers in a row are
+  taken, so a real outage of the play-by-play does not freeze the box. So `boxAt` does not run ahead of the plays NBA Live
+  holds because of an empty answer. Before this NBA Live kept the old plays and took the new box and `boxAt`, and the
+  bridge's rotation check put up false "STILL ON THE BENCH" cards (Dillon Brooks, Miles Bridges and John Collins in the
+  bad-data replays of 12/2). And a final read that changes who won is held: taken at once when the summary has the same
+  final score, otherwise after three reads (one bad answer had swapped a finished game's two scores). Not covered: a play
+  list that lags the box by less than 30 seconds; in the bad-data replay of 11/13 that put up one "STILL ON THE BENCH"
+  card (Peyton Watson), which turned to "is back in" on the next read. The rotation cards do not wait for a second read
+  (above), and plays in a real game can be up to 58 seconds apart, so the bridge cannot tell such a lag from a quiet
+  stretch. No bridge field or name changed for either hold, and nothing in the bridge changed.
 - **When the data files are for a later night than the one NBA Live shows** (v68), nothing new is said about that
   night's games: the files' season counts already hold them. The cards already up stay, and the bridge's note says so.
 - **A failed download keeps the files read before** (v68).

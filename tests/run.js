@@ -11789,6 +11789,14 @@ await bridgeChecks(ok, root);
     "notes (0.315.2): while the team still has group games to play, the line is kept and only the \"tonight\" hook is left off on a night that is not one; on the night of a group game the hook is worked from his group games alone (26.0 points a game in three, so 22+ keeps him at 25.0), not from the season's",
     JSON.stringify([mid.l.hook, mid.trim, on.l.stay, on.l.hook, on.trim]));
 }
+// ---------- 0.315.3: docs/NBA-LIVE.md says what NBA Live 2026.12.10 holds before the bridge sees it ----------
+{
+  const nl = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8"), br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+  ok(/NBA Live's own holds on a summary answer\*\* \(NBA Live 2026\.12\.10;/.test(nl) && /three empty answers in a row are\s+taken/.test(nl) && /a final read that changes who won is held/.test(nl)
+    && /lags the box by less than 30 seconds/.test(nl) && /No bridge field or name changed for either hold/.test(nl) && /var HOLD_SKIP = \/\^cc-\(pre\|foulwatch\|ft\|fo\|in\|ret\|ironh\|lead\|count\)-\//.test(br),
+    "NBA-LIVE.md (0.315.3; NBA Live's note of 12/10, pasted by the user): NBA Live 2026.12.10 does not keep a summary answer with no plays for a game that has plays (three in a row are taken) and holds a final read that changes who won; the case it leaves (plays lagging the box by under 30 seconds) is said, with why the bridge cannot see it: its rotation cards (cc-in-, cc-ret-) still do not wait for a second read",
+    String(nl.match(/NBA Live's own holds[^\n]*/)));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

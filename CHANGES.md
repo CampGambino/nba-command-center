@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.315.3 (2026-12-10): `docs/NBA-LIVE.md` says what NBA Live 2026.12.10 holds
+
+- **What:** `docs/NBA-LIVE.md` only, under "What the bridge does not trust": NBA Live 2026.12.10 does not keep a summary answer with no plays for a game that already has plays (three empty answers in a row are taken), so `boxAt` does not run ahead of the plays it holds; and it holds a final read that changes who won. The case it leaves is written down with why the bridge cannot see it: a play list lagging the box by under 30 seconds (one "STILL ON THE BENCH" card for one read in a bad-data replay of 11/13). No code changed.
+- **Why:** NBA Live's note, pasted by the user 12/10, 1:34 PM ("The fix is in: NBA Live 2026.12.10 (repo 0d70b0a, full audit 31/31) … No bridge field or name changed"). The page is what its side is checked against, and it already said what 2026.12.08.4 holds.
+- **Test:** 1 new (the page's words, and that the bridge's rotation cards are still outside the second-read wait). 1,854 checks pass.
+- **Unproven:** all of it is NBA Live's report; NBA Live is not read here.
+
 ## 0.315.2 (2026-12-10): a notes line about NBA Cup group play is not a line about tonight
 
 - **What:** `src/notes/facts.js`: `cupScope(text)` says which Cup games a notes line counts (group play, or the knockout round), `cupDays` which days those are for a team (its group games from the Cup's schedule, `src/data/nba-cup-<season>.json`; the knockout nights it has a game on), and `cupNotTonight` whether tonight is one. In `annotate` (which now takes `cup`; `scripts/tonight.js` loads the schedule): on a night that is not such a game the line gets no "stays in it tonight"; once the team has no such game left, the line is dated to its last one (`dated.how` "cup schedule", `cupOver`) and `closedEvent` ages it like any happening that is over, however it is worded. On the night of such a game the hook is worked from those games alone. The trimmed line says why: "NBA Cup group play is over for this team (its last such game was 13 days ago, 3 games since)".
