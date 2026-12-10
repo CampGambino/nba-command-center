@@ -112,8 +112,8 @@
   },
   "KXNBATEAMTOTAL": {
    "title": "NBA Team Total",
-   "events": 7,
-   "markets": 266
+   "events": 13,
+   "markets": 494
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -162,8 +162,8 @@
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
-   "events": 7,
-   "markets": 56
+   "events": 13,
+   "markets": 104
   },
   "KXNBA2H": {
    "title": "NBA 2nd Half Winner",
@@ -452,8 +452,8 @@
   },
   "KXNBASPREAD": {
    "title": "NBA Spread",
-   "events": 7,
-   "markets": 231
+   "events": 13,
+   "markets": 429
   },
   "KXNBANEXTTEAM": {
    "title": "Pro Basketball Next Team",
@@ -522,8 +522,8 @@
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
-   "events": 7,
-   "markets": 203
+   "events": 13,
+   "markets": 377
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -544,30 +544,30 @@
  "favorites": {
   "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBACOY-27": "Chris Finch 15%",
+  "KXNBACOY-27": "Chris Finch 14%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBACONF-27": "Western Conference 61%",
+  "KXNBAMVP-27": "Victor Wembanyama 65%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBAMVP-27": "Victor Wembanyama 66%",
   "KXNBAWEST1SEED-26": "San Antonio 53%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBACUPMVP-27": "Victor Wembanyama 57%",
-  "KXNBASOUTHWEST-26": "San Antonio 69%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 16%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 20%",
   "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBAATLANTIC-26": "Boston 44%",
   "KXNBAMIMP-27": "Davion Mitchell 32%",
-  "KXNBAATLANTIC-26": "Boston 46%",
   "KXNBASIXTH-27": "Jrue Holiday 35%",
+  "KXNBACUP-26": "San Antonio 60%",
   "KXNBAEAST1SEED-26": "Boston 29%",
-  "KXNBAROY-27": "Darius Acuff Jr. 38%",
-  "KXNBACUP-26": "San Antonio 59%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACENTRAL-26": "Detroit 79%",
-  "KXNBARECORD-27BEST": "San Antonio 44%",
+  "KXNBAROY-27": "Darius Acuff Jr. 37%",
+  "KXNBAEAST-27": "Boston 22%",
+  "KXNBARECORD-27BEST": "San Antonio 43%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBA-27": "San Antonio 26%",
-  "KXNBAEAST-27": "Boston 22%"
+  "KXNBACENTRAL-26": "Detroit 79%",
+  "KXNBA-27": "San Antonio 26%"
  }
 }
