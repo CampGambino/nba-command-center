@@ -88,7 +88,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 13,
-   "markets": 720
+   "markets": 725
   },
   "KXNBANEXTTEAM": {
    "title": "Pro Basketball Next Team",
@@ -113,7 +113,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 13,
-   "markets": 151
+   "markets": 152
   },
   "KXNBASEATTLE": {
    "title": "Seattle NBA team",
@@ -158,7 +158,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 13,
-   "markets": 691
+   "markets": 704
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
@@ -323,7 +323,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 13,
-   "markets": 634
+   "markets": 638
   },
   "KXNBA2HTOTAL": {
    "title": "NBA 2nd Half Total",
@@ -348,7 +348,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 13,
-   "markets": 475
+   "markets": 476
   },
   "KXNBACITYEXPAND": {
    "title": "NBA City Franchise Expansion",
@@ -363,7 +363,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 13,
-   "markets": 720
+   "markets": 725
   },
   "KXNBANORTHWEST": {
    "title": "Pro Basketball Northwest Division Winner",
@@ -388,7 +388,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 13,
-   "markets": 541
+   "markets": 549
   },
   "KXNBAFINALSOUTCOME": {
    "title": "NBA Finals Outcome",
@@ -453,7 +453,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 13,
-   "markets": 541
+   "markets": 552
   },
   "KXNBANEWCHAMPION": {
    "title": "Pro Basketball New Champion",
@@ -488,7 +488,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 13,
-   "markets": 691
+   "markets": 700
   },
   "KXNBAFRANCHISEOWNER": {
    "title": "NBA Franchise Owner",
@@ -583,7 +583,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 13,
-   "markets": 634
+   "markets": 635
   },
   "KXNBA1QTOTAL": {
    "title": "NBA 1st Quarter Total",
@@ -658,7 +658,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 13,
-   "markets": 475
+   "markets": 478
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -740,19 +740,19 @@
   "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBAFINMVP-27": "Victor Wembanyama 21%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBAATLANTIC-26": "Boston 47%",
   "KXNBARECORD-27BEST": "San Antonio 43%",
   "KXNBARECORD-27WORST": "Sacramento 66%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBACUPMVP-27": "Victor Wembanyama 56%",
   "KXNBACOY-27": "Tuomas Iisalo 18%",
-  "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
-  "KXNBAROY-27": "Darius Acuff Jr. 33%",
+  "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBAROY-27": "Darius Acuff Jr. 34%",
+  "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBAEAST1SEED-26": "Boston 32%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBACUP-26": "San Antonio 57%"
  }
 }
