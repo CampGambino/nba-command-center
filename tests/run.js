@@ -11797,6 +11797,18 @@ await bridgeChecks(ok, root);
     "NBA-LIVE.md (0.315.3; NBA Live's note of 12/10, pasted by the user): NBA Live 2026.12.10 does not keep a summary answer with no plays for a game that has plays (three in a row are taken) and holds a final read that changes who won; the case it leaves (plays lagging the box by under 30 seconds) is said, with why the bridge cannot see it: its rotation cards (cc-in-, cc-ret-) still do not wait for a second read",
     String(nl.match(/NBA Live's own holds[^\n]*/)));
 }
+// ---------- 0.315.4: an open menu stays inside the window (the user, 12/10: "the dropdown menu for players and teams gets cutoff") ----------
+{
+  const nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8"), css = fs.readFileSync(path.join(root, "docs", "site", "chrome.css"), "utf8");
+  const base = css.split("@media")[0];
+  ok(/const fitDrop = \(m\) => \{[\s\S]*?d\.style\.maxHeight = `\$\{Math\.max\(160, window\.innerHeight - r\.top - 10\)\}px`;/.test(nav)
+    && /if \(!was\) \{ m\.classList\.add\("open"\); b\.setAttribute\("aria-expanded", "true"\); fitDrop\(m\); \}/.test(nav)
+    && /window\.addEventListener\("resize", \(\) => bar\.querySelectorAll\("\.cc-menu\.open"\)\.forEach\(fitDrop\)\)/.test(nav)
+    && /const r = d\.getBoundingClientRect\(\), over = r\.right - \(document\.documentElement\.clientWidth - 8\);\s*if \(over > 0\) d\.style\.left = /.test(nav)
+    && /\.cc-drop \{ overflow-y: auto; overscroll-behavior: contain;/.test(base),
+    "site menu (0.315.4; the user, 12/10, with the Players menu running under the bottom of his window: \"the dropdown menu for players and teams gets cutoff\"): a menu is given the room from its top to the window's bottom as it opens and when the window changes size, scrolls inside itself at every width (not only under 700px), and is moved left when it would run past the right edge",
+    JSON.stringify([/fitDrop/.test(nav), /\.cc-drop \{[^}]*overflow-y: auto/.test(base)]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

@@ -157,11 +157,23 @@ function draw() {
     });
     close();
   });
+  // 0.315.4 (the user, 12/10: "the dropdown menu for players and teams gets cutoff"): an open menu stays inside the window.
+  // It is no taller than the room from its top to the window's bottom (it scrolls inside itself; site/chrome.css), and one
+  // that would run past the right edge is moved left by that much. Set as it opens and again when the window changes size.
+  const fitDrop = (m) => {
+    const d = m.querySelector(".cc-drop");
+    d.style.maxHeight = ""; d.style.left = "";
+    const r = d.getBoundingClientRect(), over = r.right - (document.documentElement.clientWidth - 8);
+    if (over > 0) d.style.left = `${-Math.min(over, Math.max(0, r.left - 8))}px`;
+    d.style.maxHeight = `${Math.max(160, window.innerHeight - r.top - 10)}px`;
+    d.scrollTop = 0;
+  };
+  window.addEventListener("resize", () => bar.querySelectorAll(".cc-menu.open").forEach(fitDrop));
   bar.querySelectorAll(".cc-menu > button").forEach((b) => b.addEventListener("click", (e) => {
     e.stopPropagation();
     const m = b.parentElement, was = m.classList.contains("open");
     close();
-    if (!was) { m.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
+    if (!was) { m.classList.add("open"); b.setAttribute("aria-expanded", "true"); fitDrop(m); }
   }));
   document.addEventListener("click", (e) => { if (!bar.contains(e.target)) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
