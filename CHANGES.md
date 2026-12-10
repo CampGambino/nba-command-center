@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.314.1 (2026-12-09): Kalshi's chain tries a failed start again
+
+- **What:** the first hand-off of 0.314.0's chain failed: at 10:02 PM the run's request to start the next one got "HTTP 500" from GitHub's API, the run ended as failed and nothing followed. The last step now tries the start up to six times over about seven minutes, and a run started by hand can take a `wait` (minutes) so the hand-off can be tested in two minutes instead of 26.
+- **Why:** seen while waiting on the first hand-off before telling the user it worked (his "try the other way", 12/9).
+- **Test:** the workflow test follows; 1,841 checks pass. Then a run started by hand with `wait=2`, watched through its hand-off (see the reply and START HERE for what it did).
+- **Unproven:** whether the 500 was a passing fault or what GitHub answers a run that starts its own workflow; the hand test says which.
+
 ## 0.314.0 (2026-12-09): Kalshi's reads start each other, about every 26 minutes
 
 - **What:** `.github/workflows/kalshi.yml`: after its read, a run waits until 26 minutes after it began and starts the workflow again itself (`gh workflow run kalshi.yml -f chain=1` with the run's own token; `actions: write`). The 10-minute cron stays, only as the way a broken chain starts again. The concurrency group (one run at a time, one waiting) keeps it to a single chain: a cron start during a wait either takes the next link's place or is replaced by it. In the quiet hours (2 to 8 AM ET) a link does not read, save or commit: it waits (55 minutes at a time, to 8:01 AM at the latest) and starts the next, so the first read of the morning is at about 8:01. The last step runs even when a read fails, so one bad read does not end the chain. Off switch: the repository variable `KALSHI_CHAIN` = `off`.

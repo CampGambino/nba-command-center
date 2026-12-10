@@ -11668,10 +11668,10 @@ await bridgeChecks(ok, root);
   const wf = fs.readFileSync(path.join(root, ".github", "workflows", "kalshi.yml"), "utf8"), i = (re) => wf.search(re);
   ok(/permissions:\n  contents: write\n  actions: write/.test(wf) && /concurrency:\n  group: kalshi\n  cancel-in-progress: false/.test(wf) && /timeout-minutes: 75/.test(wf)
     && /workflow_dispatch:\n    inputs:\n      chain:/.test(wf) && /cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf)
-    && /if: \$\{\{ !cancelled\(\) && vars\.KALSHI_CHAIN != 'off' \}\}/.test(wf) && /target=\$\(\( T0 \+ 26 \* 60 \)\)/.test(wf) && /gh workflow run kalshi\.yml --ref main -f chain=1\n$/.test(wf)
+    && /if: \$\{\{ !cancelled\(\) && vars\.KALSHI_CHAIN != 'off' \}\}/.test(wf) && /W=26 ;; esac\n            target=\$\(\( T0 \+ W \* 60 \)\)/.test(wf) && /for i in 1 2 3 4 5 6; do\n            if gh workflow run kalshi\.yml --ref main -f chain=1; then/.test(wf) && /\n      wait:\n/.test(wf)
     && /\[ "\$\{\{ inputs\.chain \}\}" = "1" \] && \[ "\$h" -ge 7 \] && \[ "\$h" -le 12 \]/.test(wf) && (wf.match(/steps\.q\.outputs\.quiet != 'yes'/g) || []).length === 4
     && i(/name: Keep the prices for the next run/) < i(/name: Commit/) && i(/name: Commit/) < i(/name: Start the next read/),
-    "0.314.0: Kalshi's workflow starts its own next run 26 minutes after it began (its own token, actions: write), one run at a time, the cron kept as the restart; a link in the quiet hours (UTC 7 to 12) does not read, save or commit; the chain can be switched off with a repository variable; the prices are saved before the wait",
+    "0.314.0: Kalshi's workflow starts its own next run 26 minutes after it began (its own token, actions: write), one run at a time, the cron kept as the restart; a link in the quiet hours (UTC 7 to 12) does not read, save or commit; the chain can be switched off with a repository variable; the prices are saved before the wait; since 0.314.1 a failed start is tried six times, and a run started by hand can be given a short wait to test the hand-off",
     wf.slice(-900));
 }
 const snapDir = path.join(root, "tests", "expected");

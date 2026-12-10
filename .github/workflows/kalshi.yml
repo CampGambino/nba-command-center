@@ -32,6 +32,10 @@ on:
         description: "1 when the run before this one started it (the chain); leave empty when starting by hand"
         required: false
         default: ""
+      wait:
+        description: "minutes after this run began before it starts the next (26 when empty; a small number to test the hand-off)"
+        required: false
+        default: ""
 permissions:
   contents: write
   actions: write      # 0.314.0: to start the next run
@@ -101,8 +105,14 @@ jobs:
             target=$(( now + 55 * 60 )); end=$(date -u -d "today 13:01" +%s)
             if [ "$target" -gt "$end" ]; then target=$end; fi
           else
-            target=$(( T0 + 26 * 60 ))
+            W="${{ inputs.wait }}"; case "$W" in ''|*[!0-9]*) W=26 ;; esac
+            target=$(( T0 + W * 60 ))
           fi
           wait=$(( target - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "waiting $(( wait / 60 )) minutes"; sleep "$wait"; fi
-          gh workflow run kalshi.yml --ref main -f chain=1
+          # 0.314.1: the first hand-off (12/9, 10:02 PM) got "HTTP 500" from GitHub and the chain ended there, so try again
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run kalshi.yml --ref main -f chain=1; then echo "started the next read"; exit 0; fi
+            echo "the start failed (try $i)"; sleep $(( i * 20 ))
+          done
+          echo "could not start the next read; the cron will start the chain again"; exit 1
