@@ -418,7 +418,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 13,
-   "markets": 296
+   "markets": 298
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -683,7 +683,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 13,
-   "markets": 296
+   "markets": 298
   },
   "KXNBACONF": {
    "title": "NBA Conference to Win the Championship",
@@ -737,22 +737,22 @@
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBANORTHWEST-26": "Minnesota 59%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBAFINMVP-27": "Victor Wembanyama 19%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBAMIMP-27": "Davion Mitchell 32%",
+  "KXNBAWEST-27": "San Antonio 39%",
+  "KXNBAMIMP-27": "Davion Mitchell 34%",
+  "KXNBAATLANTIC-26": "Boston 47%",
   "KXNBARECORD-27BEST": "San Antonio 43%",
   "KXNBARECORD-27WORST": "Sacramento 66%",
-  "KXNBAATLANTIC-26": "Boston 46%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBACUPMVP-27": "Victor Wembanyama 56%",
   "KXNBACOY-27": "Chris Finch 13%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAROY-27": "Darius Acuff Jr. 36%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBAEAST1SEED-26": "Boston 32%",
+  "KXNBAEAST1SEED-26": "Boston 31%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACUP-26": "San Antonio 58%"
+  "KXNBACUP-26": "San Antonio 59%"
  }
 }
