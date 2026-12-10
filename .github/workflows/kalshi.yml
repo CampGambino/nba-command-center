@@ -1,4 +1,4 @@
-# Kalshi's NBA markets, about once an hour, with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
+# Kalshi's NBA markets, about every 26 minutes (each run starts the next, 0.314.0), with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
 # logs the moves, and posts the big ones to Discord when the DISCORD_WEBHOOK_KALSHI secret is set. The running state
 # (each market's last price) is kept in the Actions cache, not in the repo, so the repo only grows by the moves.
 name: kalshi
@@ -12,21 +12,43 @@ on:
     # every 10 minutes, and scripts/kalshi.js reads only when the last read is MIN_GAP minutes old or more, so a dropped or
     # late start is taken up by the next one and the markets are read about every half hour. Same quiet hours (the last
     # start 1:57 AM ET, the first 8:07 AM).
+    # 0.314.0 (12/9: GitHub still started this about once an hour, 9:58 AM, 11:48, 1:10 PM, 2:22, 3:41, 4:48, then nothing
+    # for four hours; the user chose the way that needs no token of his: "try the other way"): each run starts the next
+    # one itself. After its read a run waits until 26 minutes after it began and starts this workflow again
+    # (workflow_dispatch with chain=1, which GitHub lets a run's own token do), so the markets are read about every 26
+    # minutes without waiting for GitHub's schedule. The cron below stays as the way a broken chain starts again. The
+    # concurrency group lets one run at a time and keeps one waiting, so a cron start during a wait takes the place of the
+    # next link or is replaced by it; either way one run follows. In the quiet hours a link does not read: it waits (55
+    # minutes at a time, to 8:01 AM ET at the latest) and starts the next. The cost: one of GitHub's machines waits most of
+    # the day (free on a public repo). To stop the chain: set the repository variable KALSHI_CHAIN to "off", or take the
+    # last step out.
     - cron: "7,17,27,37,47,57 0-6,13-23 * * *"
   push:
     branches: [main]
     paths: ["scripts/kalshi.js", "src/kalshi.js", ".github/workflows/kalshi.yml"]
   workflow_dispatch:
+    inputs:
+      chain:
+        description: "1 when the run before this one started it (the chain); leave empty when starting by hand"
+        required: false
+        default: ""
 permissions:
   contents: write
+  actions: write      # 0.314.0: to start the next run
 concurrency:
   group: kalshi
   cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     steps:
+      - name: When this run began, and whether it is a link in the quiet hours
+        id: q
+        run: |
+          echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+          h=$((10#$(date -u +%H)))
+          if [ "${{ inputs.chain }}" = "1" ] && [ "$h" -ge 7 ] && [ "$h" -le 12 ]; then echo "quiet=yes" >> "$GITHUB_OUTPUT"; echo "quiet hours (2 to 8 AM ET): this link does not read"; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -34,6 +56,7 @@ jobs:
         with:
           node-version: 22
       - name: Last run's prices
+        if: ${{ steps.q.outputs.quiet != 'yes' }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/kalshi-state.json
@@ -41,17 +64,19 @@ jobs:
           restore-keys: kalshi-state-
       - name: Read the markets
         id: read
+        if: ${{ steps.q.outputs.quiet != 'yes' }}
         env:
           DISCORD_WEBHOOK_KALSHI: ${{ secrets.DISCORD_WEBHOOK_KALSHI }}
         # only a scheduled start waits for MIN_GAP; a publish or a start by hand reads at once
         run: node scripts/kalshi.js ${{ github.event_name == 'schedule' && '--min-gap 25' || '' }}
       - name: Keep the prices for the next run
-        if: ${{ success() && steps.read.outputs.read != 'no' }}
+        if: ${{ success() && steps.q.outputs.quiet != 'yes' && steps.read.outputs.read != 'no' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/kalshi-state.json
           key: kalshi-state-${{ github.run_id }}
       - name: Commit
+        if: ${{ steps.q.outputs.quiet != 'yes' }}
         run: |
           git config user.name "ncc-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -64,3 +89,20 @@ jobs:
             sleep 10
           done
           echo "push failed"; exit 1
+      # 0.314.0: the chain. Runs even when the read failed, so one bad read does not end it; not when the run was cancelled.
+      - name: Start the next read
+        if: ${{ !cancelled() && vars.KALSHI_CHAIN != 'off' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          now=$(date +%s); h=$((10#$(date -u +%H)))
+          if [ "$h" -ge 7 ] && [ "$h" -le 12 ]; then
+            target=$(( now + 55 * 60 )); end=$(date -u -d "today 13:01" +%s)
+            if [ "$target" -gt "$end" ]; then target=$end; fi
+          else
+            target=$(( T0 + 26 * 60 ))
+          fi
+          wait=$(( target - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "waiting $(( wait / 60 )) minutes"; sleep "$wait"; fi
+          gh workflow run kalshi.yml --ref main -f chain=1

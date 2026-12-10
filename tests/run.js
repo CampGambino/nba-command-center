@@ -11662,6 +11662,18 @@ await bridgeChecks(ok, root);
   ok(lines === 0 && st.m.TOR.p === 73 && st.m.TOR.base >= 70 && st.m.TOR.h.length <= 3 && K.RECENT_H === 24 && K.RECENT_SHARE === 0.5,
     "0.313.0: a market drifting 60 to 73 over nine days, a point or two a day, makes no line and its base follows it (the cost of the rule, said in CHANGES); a market keeps at most the last day's price changes and the one before", JSON.stringify({ lines, m: st.m.TOR }));
 }
+// ---------- 0.314.0: Kalshi's reads start each other (a chain), with GitHub's schedule only as the restart ----------
+// The user, 12/9, 9:29 PM, offered a token for the Worker or a run that restarts itself: "try the other way".
+{
+  const wf = fs.readFileSync(path.join(root, ".github", "workflows", "kalshi.yml"), "utf8"), i = (re) => wf.search(re);
+  ok(/permissions:\n  contents: write\n  actions: write/.test(wf) && /concurrency:\n  group: kalshi\n  cancel-in-progress: false/.test(wf) && /timeout-minutes: 75/.test(wf)
+    && /workflow_dispatch:\n    inputs:\n      chain:/.test(wf) && /cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf)
+    && /if: \$\{\{ !cancelled\(\) && vars\.KALSHI_CHAIN != 'off' \}\}/.test(wf) && /target=\$\(\( T0 \+ 26 \* 60 \)\)/.test(wf) && /gh workflow run kalshi\.yml --ref main -f chain=1\n$/.test(wf)
+    && /\[ "\$\{\{ inputs\.chain \}\}" = "1" \] && \[ "\$h" -ge 7 \] && \[ "\$h" -le 12 \]/.test(wf) && (wf.match(/steps\.q\.outputs\.quiet != 'yes'/g) || []).length === 4
+    && i(/name: Keep the prices for the next run/) < i(/name: Commit/) && i(/name: Commit/) < i(/name: Start the next read/),
+    "0.314.0: Kalshi's workflow starts its own next run 26 minutes after it began (its own token, actions: write), one run at a time, the cron kept as the restart; a link in the quiet hours (UTC 7 to 12) does not read, save or commit; the chain can be switched off with a repository variable; the prices are saved before the wait",
+    wf.slice(-900));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

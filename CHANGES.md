@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.314.0 (2026-12-09): Kalshi's reads start each other, about every 26 minutes
+
+- **What:** `.github/workflows/kalshi.yml`: after its read, a run waits until 26 minutes after it began and starts the workflow again itself (`gh workflow run kalshi.yml -f chain=1` with the run's own token; `actions: write`). The 10-minute cron stays, only as the way a broken chain starts again. The concurrency group (one run at a time, one waiting) keeps it to a single chain: a cron start during a wait either takes the next link's place or is replaced by it. In the quiet hours (2 to 8 AM ET) a link does not read, save or commit: it waits (55 minutes at a time, to 8:01 AM at the latest) and starts the next, so the first read of the morning is at about 8:01. The last step runs even when a read fails, so one bad read does not end the chain. Off switch: the repository variable `KALSHI_CHAIN` = `off`.
+- **Why:** 0.299.0's 10-minute cron did not deliver: on 12/9 GitHub started the job at 9:58 AM, 11:48, 1:10 PM, 2:22, 3:41, 4:48 and then not for four hours. Offered the user two ways (the Worker starting it, which needs a GitHub token he would have to make, or this); 9:27 PM: "i have no idea how to do that"; 9:29 PM: "try the other way".
+- **The cost, told to him:** one of GitHub's machines waits most of the day (free on a public repo). About 55 reads a day instead of 12 to 18, so about 55 Kalshi commits and site deployments a day.
+- **Test:** 1,841 checks pass (1 new, block "0.314.0", on the workflow's text); the wait arithmetic was run for seven clock times by hand (9:55 PM, 2:23 AM, the quiet hours, 8:01 AM, 8:27 AM).
+- **Unproven until seen:** that GitHub starts the next run from the run's own token (its documentation says a workflow_dispatch made that way does start one); the first night through the quiet hours; how GitHub lists the cron starts that are replaced while waiting (cancelled runs in the Actions list, expected and harmless).
+
 ## 0.313.0 (2026-12-09): Kalshi, a line is for a market that re-priced in the last day
 
 - **What:** `src/kalshi.js`: a move or a "from the pack" line now also needs half its bar inside the last 24 hours (`RECENT_H` 24, `RECENT_SHARE` 0.5): the price now against the lowest (for a rise) or highest (for a fall) price of those hours, the price in force when they began included. A market that is a bar away from its base without that is an old move: no line, and its base becomes its price (counted as `rebased` in `history/kalshi/status.json`), so the next line is measured from where it sits. Each market keeps its price changes of the last day (`h`) for this. When a line's anchor is more than a day old, the line also says the price a day ago: "(was 30% 14d ago, 34% a day ago; …)". The bars, the volume floors, the order-book check, the low/high start rule and the favorite lines are unchanged.
