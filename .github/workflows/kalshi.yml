@@ -1,4 +1,4 @@
-# Kalshi's NBA markets, about every 26 minutes (each run starts the next, 0.314.0), with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
+# Kalshi's NBA markets, about every 30 minutes (each run starts the next, 0.314.0; 30 minutes since 0.314.2), with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
 # logs the moves, and posts the big ones to Discord when the DISCORD_WEBHOOK_KALSHI secret is set. The running state
 # (each market's last price) is kept in the Actions cache, not in the repo, so the repo only grows by the moves.
 name: kalshi
@@ -22,6 +22,11 @@ on:
     # minutes at a time, to 8:01 AM ET at the latest) and starts the next. The cost: one of GitHub's machines waits most of
     # the day (free on a public repo). To stop the chain: set the repository variable KALSHI_CHAIN to "off", or take the
     # last step out.
+    # 0.314.2 (the user, 12/9, 10:57 PM: "Do we need to check every 26 minutes? ... I'm concerned about the cap from GitHub and
+    # Kalshi commits that could delay the actual data"; 11:01 PM: "Can change to 30 minutes and check if it's worth it or
+    # can just wait 45 minutes"): the wait is 30 minutes, not 26: two reads an hour on the clock's rhythm, about 36 a
+    # day. Whether the half-hour read earns its commits is to be checked on a week of reads (see CHANGES); 45 or 60 is
+    # the one number W below.
     - cron: "7,17,27,37,47,57 0-6,13-23 * * *"
   push:
     branches: [main]
@@ -33,7 +38,7 @@ on:
         required: false
         default: ""
       wait:
-        description: "minutes after this run began before it starts the next (26 when empty; a small number to test the hand-off)"
+        description: "minutes after this run began before it starts the next (30 when empty; a small number to test the hand-off)"
         required: false
         default: ""
 permissions:
@@ -105,7 +110,7 @@ jobs:
             target=$(( now + 55 * 60 )); end=$(date -u -d "today 13:01" +%s)
             if [ "$target" -gt "$end" ]; then target=$end; fi
           else
-            W="${{ inputs.wait }}"; case "$W" in ''|*[!0-9]*) W=26 ;; esac
+            W="${{ inputs.wait }}"; case "$W" in ''|*[!0-9]*) W=30 ;; esac
             target=$(( T0 + W * 60 ))
           fi
           wait=$(( target - $(date +%s) ))

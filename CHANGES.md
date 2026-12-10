@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.314.2 (2026-12-09): Kalshi's reads are 30 minutes apart, not 26
+
+- **What:** `.github/workflows/kalshi.yml`: a run starts the next one 30 minutes after it began (the one number `W`, 26 until now). Nothing else in the chain changes: the quiet hours, the six tries at a failed start, the cron as the restart, the off switch.
+- **Why:** the user, 12/9, 10:57 PM: "Do we need to check every 26 minutes? Is the original hour fine? I'm concerned about the cap from GitHub and Kalshi commits that could delay the actual data"; told that an hour is fine unless he wants to be early on a move, and that the day's 56 site deployments were at most 6 in an hour against GitHub's soft limit of 10, about 50 seconds each, none failed; 11:01 PM: "Can change to 30 minutes and check if it's worth it or can just wait 45 minutes". Took the first: 30 minutes, with the check below. 45 or 60 is the same one-number change.
+- **The numbers, one of them corrected:** the reads run 18 hours a day (8:01 AM to 2 AM ET), so 26 minutes was about 42 reads a day, not the "about 55" 0.314.0's entry says (that counted the quiet hours). 30 minutes is about 36, 45 is 24, 60 is 18. Each read is one commit and one site deployment. The waiting machine costs the same at any of them (free on a public repo, one of 20 job slots).
+- **The check he asked for (due Wednesday 12/16, on a week of reads):** from `history/kalshi/alerts.jsonl` and the moves log, (1) how many lines were first posted on a read an hourly chain would not have made, so came 30 minutes sooner; (2) of those, how many markets were back inside their bar by the next read, so an hourly chain would never have posted them, and whether those were news or noise; (3) the most site deployments in any hour that week against 10, and any that failed or waited. He decides 30, 45 or 60 on those counts.
+- **Test:** the workflow test now holds `W=30` and that no `W=26` is left; 1,841 checks pass.
+- **Unproven:** pushed while a run was in its wait (after its read and commit), since a chain run is now always in progress; the run then waiting was started from the file before, so it hands off at 26 minutes and the first 30-minute gap is the one after that. Not watched to its end in this reply.
+
 ## 0.314.1 (2026-12-09): Kalshi's chain tries a failed start again
 
 - **What:** the first hand-off of 0.314.0's chain failed: at 10:02 PM the run's request to start the next one got "HTTP 500" from GitHub's API, the run ended as failed and nothing followed. The last step now tries the start up to six times over about seven minutes, and a run started by hand can take a `wait` (minutes) so the hand-off can be tested in two minutes instead of 26.
