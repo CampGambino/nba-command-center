@@ -88,7 +88,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 13,
-   "markets": 719
+   "markets": 720
   },
   "KXNBANEXTTEAM": {
    "title": "Pro Basketball Next Team",
@@ -113,7 +113,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 13,
-   "markets": 147
+   "markets": 151
   },
   "KXNBASEATTLE": {
    "title": "Seattle NBA team",
@@ -363,7 +363,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 13,
-   "markets": 719
+   "markets": 720
   },
   "KXNBANORTHWEST": {
    "title": "Pro Basketball Northwest Division Winner",
@@ -388,7 +388,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 13,
-   "markets": 540
+   "markets": 541
   },
   "KXNBAFINALSOUTCOME": {
    "title": "NBA Finals Outcome",
@@ -453,7 +453,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 13,
-   "markets": 540
+   "markets": 541
   },
   "KXNBANEWCHAMPION": {
    "title": "Pro Basketball New Champion",
@@ -583,7 +583,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 13,
-   "markets": 631
+   "markets": 634
   },
   "KXNBA1QTOTAL": {
    "title": "NBA 1st Quarter Total",
@@ -737,8 +737,8 @@
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 21%",
   "KXNBANORTHWEST-26": "Minnesota 59%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 21%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMIMP-27": "Davion Mitchell 33%",
@@ -746,13 +746,13 @@
   "KXNBARECORD-27BEST": "San Antonio 43%",
   "KXNBARECORD-27WORST": "Sacramento 66%",
   "KXNBACUPMVP-27": "Victor Wembanyama 56%",
-  "KXNBACOY-27": "Chris Finch 13%",
-  "KXNBAPACIFIC-26": "Los Angeles L 85%",
-  "KXNBAROY-27": "Darius Acuff Jr. 35%",
+  "KXNBACOY-27": "Tuomas Iisalo 18%",
   "KXNBASOUTHEAST-26": "Miami 52%",
-  "KXNBAEXEC-27": "Tim Connelly 17%",
+  "KXNBAPACIFIC-26": "Los Angeles L 85%",
+  "KXNBAROY-27": "Darius Acuff Jr. 33%",
   "KXNBAEAST1SEED-26": "Boston 32%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACUP-26": "San Antonio 58%"
+  "KXNBAEXEC-27": "Tim Connelly 17%",
+  "KXNBACUP-26": "San Antonio 57%"
  }
 }
