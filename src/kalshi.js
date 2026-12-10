@@ -18,6 +18,8 @@
  *     traded, and one line per market group in a look (its biggest mover); no favorite lines;
  *   - anything tied to one game, or due to settle within 36 hours: logged (the winner market only), never a line.
  * After a line the market's base is its new price, so one move is reported once.
+ * 0.313.0: a line also needs half its bar inside the last 24 hours; a market a bar from its base without that is an old
+ * move, and its base becomes its price with no line (RECENT_H, RECENT_SHARE below).
  */
 export const HEADLINE = /^KXNBA(MVP|ROY|DPOY|COY|SIXTH|MIMP|CLUTCH|EXEC|FINMVP|EFINMVP|WFINMVP|CUPMVP|CUP|EAST|WEST|CONF|EAST1SEED|WEST1SEED|ATLANTIC|CENTRAL|SOUTHEAST|NORTHWEST|PACIFIC|SOUTHWEST|RECORD)?$/;
 export const tier = (series) => (HEADLINE.test(String(series || "").toUpperCase()) ? 1 : 2);
@@ -50,6 +52,17 @@ export const RETURN_H = 24, RETURN_SHARE = 0.34, RETAKE_GAP = 5;
 // so a market swinging inside its bar (Boston's Atlantic price 54, 58, 52 in a day) is not a line each way. START_H and
 // NET_SHARE are Claude's.
 export const START_H = 24, NET_SHARE = 0.5;
+// 0.313.0 (the user, 12/9, of "Anthony Davis Next Team: Toronto ▲ 18% (was 0% 22d ago)": "Why is that the anchor point?";
+// his go: "try"): a line is for a market that re-priced in the last day. Toronto had gone 0 to 14 on 12/6 on 34 contracts and
+// sat at 14 to 21 since; on 12/9 it moved 14 to 18 and 924 contracts traded, so the volume bar was met for the first time
+// and the line measured from the price at the first read, 22 days back. Of 151 move lines from 12/3 to 12/9, about 36 were
+// such old moves. So: a move or a surge must also have RECENT_SHARE of its bar inside the last RECENT_H hours (the price
+// now against the lowest, for a rise, or the highest, for a fall, of those hours, the price in force at their start
+// included). A market that is a bar away from its base without that is not a line: its base becomes its price, quietly,
+// so the next line is measured from where it sits. Each market keeps its price changes of the last day (`h`: [price, when],
+// and the one before them) for this. What it gives up: a drift of a point a day never makes a line. RECENT_H and
+// RECENT_SHARE are Claude's.
+export const RECENT_H = 24, RECENT_SHARE = 0.5;
 const ago = (from, at) => { const h = (Date.parse(at) - Date.parse(from)) / 3600e3; return h >= 23.5 ? `${Math.max(1, Math.round(h / 24))}d ago` : h >= 1.5 ? `${Math.round(h)} hours ago` : h >= 0.75 ? "an hour ago" : "under an hour ago"; };
 const dayOf = (iso) => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().slice(0, 10);      // a day turns over at midnight Eastern (standard time)
 export function look(prev, events, now, opts = {}) {
@@ -69,12 +82,23 @@ export function look(prev, events, now, opts = {}) {
         if (how === "mid") { if (!lo || p < lo[0]) lo = [p, now]; if (!hi || p > hi[0]) hi = [p, now]; }
         if (lo) s.lo = lo; if (hi) s.hi = hi;
       }
+      // 0.313.0: the price changes of the last RECENT_H hours, and the price in force when they began
+      let lo24 = p, hi24 = p, dayAgo = null;
+      if (!game) {
+        const cut = Date.parse(now) - RECENT_H * 3600e3, all = was?.h?.length ? was.h : was ? [[was.p, prev.at]] : [];
+        const before = all.filter((x) => Date.parse(x[1]) < cut).slice(-1), within = all.filter((x) => Date.parse(x[1]) >= cut);
+        const h = [...before, ...within];
+        for (const x of h) { lo24 = Math.min(lo24, x[0]); hi24 = Math.max(hi24, x[0]); }
+        if (before.length) dayAgo = before[0][0];
+        if (!h.length || h.at(-1)[0] !== p) h.push([p, now]);
+        s.h = h;
+      }
       if (newDay && was && !game) s.d = [...s.d, was.p].slice(-15);           // yesterday's last look is the day's close
       const live = how === "mid" || vol24 > 0;
       // logged: every futures move of 2 or more; for games only the winner market (KXNBAGAME), 5 or more, so the log stays small (11,000 of the 17,800 open markets are tied to one game)
       if (was && Math.abs(p - was.p) >= (game ? 5 : 2) && live && (!game || ev.series_ticker === "KXNBAGAME")) moves.push([now, m.ticker, was.p, p, vol24, ...(game ? [m.expected_expiration_time || ""] : [])]);
       const traded = vol24 >= (T === 1 ? 100 : 500);
-      if (was && !game && traded) {
+      if (was && !game) {
         const thr = Math.max(T === 1 ? 5 : 10, 3 * typical(s.d)), up = p - s.base;
         // 0.299.0: where a rise or a fall began (the last line's price, or the low or high since)
         const rs = s.lo && s.lo[0] < s.base ? s.lo : [s.base, s.baseAt], fs = s.hi && s.hi[0] > s.base ? s.hi : [s.base, s.baseAt];
@@ -86,9 +110,13 @@ export function look(prev, events, now, opts = {}) {
         const bid = cents(m.yes_bid_dollars), ask = cents(m.yes_ask_dollars);
         const backed = (bar, d = up > 0 ? 1 : -1) => (d > 0 ? bid > 0 && bid >= bar : ask != null && ask > 0 && ask < 100 && ask <= bar);
         const surgeBar = Math.max(2 * s.base, s.base + 3, T === 1 ? 5 : 10);
-        const kind = mag >= thr && backed(st[0] + dir * thr, dir) ? "move" : s.base <= 10 && p >= surgeBar && backed(surgeBar) ? "surge" : null;
+        // 0.313.0: half the bar inside the last day, or it is an old move
+        const far = mag >= thr || (s.base <= 10 && p >= surgeBar), recent = mag >= thr ? (dir > 0 ? p - lo24 : hi24 - p) : p - lo24, fresh = recent >= RECENT_SHARE * thr;
+        const kind = !traded || !fresh ? null : mag >= thr && backed(st[0] + dir * thr, dir) ? "move" : s.base <= 10 && p >= surgeBar && backed(surgeBar) ? "surge" : null;
         const [from, since] = kind === "move" ? st : [s.base, s.baseAt];
-        if (kind) found.push({ a: { at: now, kind, tier: T, series: ev.series_ticker, event: ev.event_ticker, title: ev.title, ticker: m.ticker, name, from, to: p, since, ...(from !== s.base || since !== s.baseAt ? { line: [s.base, s.baseAt] } : {}), usual: typical(s.d), vol24, bid, ask, how }, s });
+        if (kind) found.push({ a: { at: now, kind, tier: T, series: ev.series_ticker, event: ev.event_ticker, title: ev.title, ticker: m.ticker, name, from, to: p, since, ...(from !== s.base || since !== s.baseAt ? { line: [s.base, s.baseAt] } : {}),
+          ...(dayAgo != null && Date.parse(now) - Date.parse(since) > RECENT_H * 3600e3 && Math.abs(dayAgo - from) >= 2 ? { day: dayAgo } : {}), usual: typical(s.d), vol24, bid, ask, how }, s });
+        else if (far && !fresh) { s.base = p; s.baseAt = now; s.lo = s.hi = [p, now]; counts.rebased = (counts.rebased || 0) + 1; }     // an old move: measured from here on
       }
       state.m[m.ticker] = s; rows.push({ t: m.ticker, name, p, live: live && traded });
     }
@@ -125,5 +153,6 @@ export function line(a) {
   if (a.kind === "leader") return `**${what}**: new favorite **${a.name}** ${a.to}% (was ${a.past}, now ${a.pastTo}%) <${url}>`;
   const span = ago(a.since, a.at), lastLine = a.line ? `; ${a.line[0]}% at the last line, ${ago(a.line[1], a.at)}` : "";   // 0.299.0: hours, and the last line's price when the move began elsewhere
   if (a.back) return `**${what}**: ${a.name} ${a.to > a.from ? "▲" : "▼"} **${a.to}%**, back to about where it was (${a.backFrom}% ${a.backH < 1 ? "under an hour" : a.backH < 1.5 ? "an hour" : Math.round(a.backH) + " hours"} ago; ${a.vol24.toLocaleString("en-US")} contracts in 24h${a.also ? `; ${a.also} more in this group moved` : ""}) <${url}>`;
-  return `**${what}**: ${a.name} ${a.to > a.from ? "▲" : "▼"} **${a.to}%** (was ${a.from}% ${span}${lastLine}${a.kind === "surge" ? "; from the pack" : ""}; ${a.vol24.toLocaleString("en-US")} contracts in 24h${a.also ? `; ${a.also} more in this group moved` : ""}) <${url}>`;
+  const day = a.day != null ? `, ${a.day}% a day ago` : "";      // 0.313.0: when the anchor is over a day old, how much of the move is the last day's
+  return `**${what}**: ${a.name} ${a.to > a.from ? "▲" : "▼"} **${a.to}%** (was ${a.from}% ${span}${day}${lastLine}${a.kind === "surge" ? "; from the pack" : ""}; ${a.vol24.toLocaleString("en-US")} contracts in 24h${a.also ? `; ${a.also} more in this group moved` : ""}) <${url}>`;
 }

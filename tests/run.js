@@ -11629,6 +11629,39 @@ await bridgeChecks(ok, root);
     && fs.readFileSync(path.join(root, "src", "data", "nba-finals-facts.json"), "utf8") === fs.readFileSync(path.join(root, "docs", "ref", "nba-finals-facts.json"), "utf8"),
     "0.312.0: Finals Guide p. 71: Tyronn Lue's uncounted season with the 2000 champions is told in full (8 games, the last on 11/14/1999, no playoff game, by NBA.com's box scores); every man with such a season gets the same line and no one else has one", JSON.stringify(lue));
 }
+// ---------- 0.313.0: Kalshi, a line is for a market that re-priced in the last day ----------
+// The user, 12/9, 9:10 PM, of "Anthony Davis Next Team: Toronto ▲ 18% (was 0% 22d ago; 924 contracts in 24h)": "Why is that the anchor point? I might be
+// confused on our rules for when to send an alert and based on what change"; 9:15 PM: "try".
+{
+  const K = await import("../src/kalshi.js");
+  const mk = (t, name, bid, ask, last, vol) => ({ ticker: t, yes_sub_title: name, yes_bid_dollars: (bid / 100).toFixed(4), yes_ask_dollars: (ask / 100).toFixed(4), last_price_dollars: (last / 100).toFixed(4), volume_24h_fp: String(vol) });
+  const ev = (ms) => [{ series_ticker: "KXNBANEXTTEAM", event_ticker: "KXNBANEXTTEAM-27ADAVIS23", title: "Anthony Davis Next Team", mutually_exclusive: true, markets: ms }];
+  const run = (st, steps) => { const out = []; for (const [at, bid, ask, last, vol] of steps) { const r = K.look(st, ev([mk("TOR", "Toronto", bid, ask, last, vol)]), at); out.push(r); st = r.state; } return out; };
+  // Toronto as it went (the moves log): first read 0 on 11/17; 14 on 12/6 on 34 contracts; 21 on 12/8 on 212; 17, 14, then 18 on 12/9 with 924
+  const first = { at: "2026-12-06T05:00:00Z", m: { TOR: { p: 0, base: 0, baseAt: "2026-11-18T01:48:00Z", d: [0, 0, 0, 0], n: "Toronto", e: "KXNBANEXTTEAM-27ADAVIS23" } }, e: {} };
+  const steps = [["2026-12-06T06:10:00Z", 12, 16, 14, 34], ["2026-12-08T16:26:00Z", 19, 23, 21, 212], ["2026-12-09T16:49:00Z", 15, 19, 17, 242], ["2026-12-09T18:10:00Z", 12, 16, 14, 3], ["2026-12-09T21:49:00Z", 13, 22, 18, 924]];
+  const R = run(first, steps), last = R.at(-1).state.m.TOR;
+  // the same reads under the rule before (no recency test): simulate by a market whose jump is today's
+  const fresh = run({ at: "2026-12-09T20:00:00Z", m: { TOR: { p: 0, base: 0, baseAt: "2026-11-18T01:48:00Z", d: [0, 0, 0, 0], n: "Toronto", e: "KXNBANEXTTEAM-27ADAVIS23" } }, e: {} }, [["2026-12-09T21:49:00Z", 13, 22, 18, 924]]);
+  ok(R.every((r) => !r.alerts.length) && last.base !== 0 && Math.abs(last.base - 18) <= 4 && last.baseAt >= "2026-12-08" && R.some((r) => r.counts.rebased === 1)
+    && fresh[0].alerts.length === 1 && fresh[0].alerts[0].from === 0 && fresh[0].alerts[0].to === 18
+    && K.line(fresh[0].alerts[0]) === "**Anthony Davis Next Team**: Toronto ▲ **18%** (was 0% 22d ago; 924 contracts in 24h) <https://kalshi.com/markets/kxnbanextteam/event/kxnbanextteam-27adavis23>",
+    "0.313.0: Davis to Toronto as it went: 0 at the first read, 14 on 12/6 on 34 contracts, 21 on 12/8, 18 on 12/9 with 924 contracts: no line (the move was days old; before this it posted \"was 0% 22d ago\"), and the base is now where the market sits; the same 0 to 18 inside one day is still a line",
+    JSON.stringify({ alerts: R.map((r) => r.alerts.length), base: [last.base, last.baseAt], h: last.h, rebased: R.map((r) => r.counts.rebased || 0), fresh: fresh[0].alerts.map((a) => [a.from, a.to]) }));
+  // a move that waits a few hours for its volume is still a line, and says how much of it is the last day's when the anchor is old
+  const W = run({ at: "2026-12-07T12:00:00Z", m: { TOR: { p: 30, base: 30, baseAt: "2026-11-25T12:00:00Z", d: [30, 30, 30, 30], n: "Toronto", e: "KXNBANEXTTEAM-27ADAVIS23" } }, e: {} },
+    [["2026-12-08T13:00:00Z", 33, 35, 34, 50], ["2026-12-09T15:00:00Z", 44, 46, 45, 80], ["2026-12-09T19:00:00Z", 45, 47, 46, 900]]);
+  const w = W[2].alerts[0];
+  ok(!W[0].alerts.length && !W[1].alerts.length && W[2].alerts.length === 1 && w.from === 30 && w.to === 46 && w.day === 34
+    && K.line(w) === "**Anthony Davis Next Team**: Toronto ▲ **46%** (was 30% 14d ago, 34% a day ago; 900 contracts in 24h) <https://kalshi.com/markets/kxnbanextteam/event/kxnbanextteam-27adavis23>"
+    && W[2].state.m.TOR.base === 46 && W[2].state.m.TOR.h.length <= 3,
+    "0.313.0: a rise of 12 in a day (34 to 46) on a market last lined at 30 two weeks ago is a line once 500 contracts have traded, and says \"was 30% 14d ago, 34% a day ago\"", JSON.stringify({ n: W.map((r) => r.alerts.length), w, h: W[2].state.m.TOR.h }));
+  // a drift of a point or two a day never makes a line: the base follows it (what the rule gives up)
+  let st = { at: "2026-12-01T12:00:00Z", m: { TOR: { p: 60, base: 60, baseAt: "2026-12-01T12:00:00Z", d: [60, 60, 60, 60], n: "Toronto", e: "KXNBANEXTTEAM-27ADAVIS23" } }, e: {} }, lines = 0;
+  for (let i = 1; i <= 9; i++) { const pr = 60 + Math.round(i * 1.4), r = K.look(st, ev([mk("TOR", "Toronto", pr - 1, pr + 1, pr, 900)]), `2026-12-${String(1 + i).padStart(2, "0")}T12:00:00Z`); lines += r.alerts.length; st = r.state; }
+  ok(lines === 0 && st.m.TOR.p === 73 && st.m.TOR.base >= 70 && st.m.TOR.h.length <= 3 && K.RECENT_H === 24 && K.RECENT_SHARE === 0.5,
+    "0.313.0: a market drifting 60 to 73 over nine days, a point or two a day, makes no line and its base follows it (the cost of the rule, said in CHANGES); a market keeps at most the last day's price changes and the one before", JSON.stringify({ lines, m: st.m.TOR }));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
