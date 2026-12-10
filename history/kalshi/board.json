@@ -88,7 +88,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 13,
-   "markets": 699
+   "markets": 700
   },
   "KXNBANEXTTEAM": {
    "title": "Pro Basketball Next Team",
@@ -138,7 +138,7 @@
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 13,
-   "markets": 152
+   "markets": 153
   },
   "KXNBA4QSPREAD": {
    "title": "NBA 4th Quarter Spread",
@@ -158,7 +158,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 13,
-   "markets": 679
+   "markets": 681
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
@@ -323,7 +323,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 13,
-   "markets": 618
+   "markets": 619
   },
   "KXNBA2HTOTAL": {
    "title": "NBA 2nd Half Total",
@@ -418,7 +418,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 13,
-   "markets": 295
+   "markets": 296
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -453,7 +453,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 13,
-   "markets": 530
+   "markets": 536
   },
   "KXNBANEWCHAMPION": {
    "title": "Pro Basketball New Champion",
@@ -658,7 +658,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 13,
-   "markets": 461
+   "markets": 467
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -733,26 +733,26 @@
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAMVP-27": "Victor Wembanyama 67%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBASIXTH-27": "Jrue Holiday 31%",
+  "KXNBASIXTH-27": "Jrue Holiday 30%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBA-27": "San Antonio 26%",
-  "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBAWEST-27": "San Antonio 39%",
+  "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBAFINMVP-27": "Victor Wembanyama 19%",
-  "KXNBADPOY-27": "Victor Wembanyama 80%",
+  "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBAMIMP-27": "Davion Mitchell 32%",
   "KXNBAATLANTIC-26": "Boston 45%",
   "KXNBARECORD-27BEST": "San Antonio 43%",
   "KXNBARECORD-27WORST": "Sacramento 66%",
-  "KXNBACUPMVP-27": "Victor Wembanyama 61%",
+  "KXNBAMIMP-27": "Davion Mitchell 32%",
   "KXNBACOY-27": "Chris Finch 15%",
-  "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAROY-27": "Darius Acuff Jr. 37%",
+  "KXNBACUPMVP-27": "Victor Wembanyama 58%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBAEAST1SEED-26": "Boston 31%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACUP-26": "San Antonio 60%"
+  "KXNBAEAST1SEED-26": "Boston 32%",
+  "KXNBACUP-26": "San Antonio 56%",
+  "KXNBACONF-27": "Western Conference 61%"
  }
 }
