@@ -30,9 +30,9 @@ const SEG_ROUND = /^(?:and\s+)?(\d[\d,]*)\s+([a-z0-9][a-z0-9\- ]*?)\s+(?:away\s+
 const SEG_PASS = /^(?:and\s+)?(\d[\d,]*)\s+([a-z0-9][a-z0-9\- ]*?)\s+away\s+from\s+(?:passing|tying)\s+(\p{Lu}[\p{L}.’'\- ]+?)\s+for\s+(.+?)\s+in\s+(franchise|NBA|team|club)\s+history\s*[.,;]?$/iu;
 
 /** Text blocks: every bullet / sentence of every column, in reading order. */
-export function blocks(doc) {
+export function blocks(doc, { marks = false } = {}) {
   const out = [];
-  const cols = doc.pages.map((page) => columnsOf(page).map((col) => col.join("\n")));
+  const cols = doc.pages.map((page) => columnsOf(page, { marks }).map((col) => col.join("\n")));
   const vocab = wordCounts(cols.flat());
   for (const [pi, page] of doc.pages.entries()) {
     for (const col of cols[pi]) {
@@ -239,10 +239,14 @@ export function dangling(s) {
   return !OWN_FEAT.test(before);
 }
 
+const CUT_OFF = /\b(?:to|to have|to be|the|an|and|or|his|their|have|has)\s+\p{Lu}\.?$|\b(?:to|to have|to be|the|an|and|or|his|their)$/u;
 const FOOTER = /^(?:[@#]\w+\s+)?(?:PAGE\s+)?\d{1,3}$|^[@#]\w+$/i;
 const STRAY_HEAD = /^(?:Date|Opponent|Result|Score)$/;
 const SPACED_LABEL = /^(?:[\p{Lu}\d] ){2,}[\p{Lu}\d]$/u;
-export function columnsOf(page) {
+/** Before a season that is a line of its own with prose under it (columnsOf, 0.315.0). Invisible; never shown. */
+export const SEASON_HEAD = "\u2063";
+const HIGHS_LABEL = /^(?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA)$/;
+export function columnsOf(page, { marks = false } = {}) {
   const width = Math.ceil(page.width || 612);
   const cover = new Uint16Array(width + 1);
   // 0.77: the page's own footer (a bare page number, "@nuggets PAGE 5", "@BullsPR PAGE 16") was read as the end of the
@@ -275,6 +279,49 @@ export function columnsOf(page) {
     if (k < 0) continue;
     const cells = base.cells.map((c, n) => (n === k ? { ...c, text: c.text.trim() + sup.text.trim(), x1: sup.x1 } : c));
     lines.splice(i, 2, { ...base, cells });
+  }
+  // 0.315.0: a line that is only a season ("2026-27"), with prose starting under it, is the heading of that prose. Phoenix
+  // heads each season's bullets in a player's box this way, and it read as the last word of the bullet above. 0.170.0 cut
+  // it off by the word before it, and a season can follow "seasons": "…through first 11 career seasons 2026-27." stayed
+  // (the Spotlight and a pre-game card, 12/10). The page says which it is: when asked (readHistory), such a line is
+  // marked (SEASON_HEAD before it), and the two places that cut the season off take the mark as proof.
+  if (marks) for (let i = 0; i + 1 < lines.length; i++) {
+    const l = lines[i], c = l.cells[0];
+    if (l.cells.length !== 1 || !/^(?:19|20)\d\d-\d\d$/.test(c.text.trim())) continue;
+    const under = lines.slice(i + 1, i + 3).flatMap((u) => u.cells).find((d) => (d.x0 ?? 0) - (c.x0 ?? -99) >= -6 && (d.x0 ?? 0) - (c.x0 ?? -99) <= 24);
+    if (!under || under.text.length < 25 || (under.text.match(/\b\p{Ll}{2,}\b/gu) || []).length < 3) continue;
+    // A heading stands off from the line above it (Phoenix: 13pt above, 7 below). A season that is only the last word of
+    // a wrapped sentence ("…for the New Orleans Pelicans in" / "2025-26.", the Lakers' notes) sits at the paragraph's own
+    // spacing and is left alone.
+    const above = i > 0 ? lines[i - 1].y - l.y : Infinity, below = l.y - lines[i + 1].y;
+    if (!(below > 0 && above >= below * 1.4)) continue;
+    lines[i] = { ...l, cells: [{ ...c, text: SEASON_HEAD + c.text.trim() }] };
+  }
+  // 0.315.0: the season-highs table's row labels (MINS, TREB, ASTS, 3FGM…), by where they sit. Three or more different
+  // labels starting at one x are that table's column. When asked (readHistory), a label at that x that ends a longer cell
+  // is the table's, not the sentence's: the sentence ran up to the table and the two were read as one cell ("This is the
+  // first time in ASTS NBA history that a guard…", New Orleans, 12/7 and 12/10). It is taken off the cell, and only on a
+  // row that has the table's values to the right of it: without them the word is the sentence's own ("…in franchise history
+  // without a FTA", Phoenix, where the line happens to end at that x).
+  if (marks) {
+    const at = [];
+    for (const l of lines) for (const c of l.cells) if (HIGHS_LABEL.test(c.text.trim()) && c.x0 != null) at.push({ x: c.x0, t: c.text.trim() });
+    const colX = at.filter((a) => new Set(at.filter((b) => Math.abs(a.x - b.x) <= 1.5).map((b) => b.t)).size >= 3).map((a) => a.x);
+    if (colX.length) {
+      const inCol = (x) => colX.some((v) => Math.abs(v - x) <= 1.5);
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (!(l.charX && l.charX.length && typeof l.text === "string")) continue;
+        let cells = l.cells;
+        for (const m of l.text.matchAll(/(?<=\S )(?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA)(?= |$)/g)) {
+          const x = l.charX[Math.min(m.index, l.charX.length - 1)];
+          if (!inCol(x)) continue;
+          if (!l.cells.some((c) => c.x0 != null && c.x0 > x + 8)) continue;
+          cells = cells.map((c) => (c.x0 != null && x > c.x0 + 2 && x <= c.x1 + 1 && c.text.trim().endsWith(` ${m[0]}`) ? { ...c, text: c.text.trim().slice(0, -m[0].length).trim() } : c));
+        }
+        if (cells !== l.cells && cells.some((c, k) => c !== l.cells[k])) lines[i] = { ...l, cells };
+      }
+    }
   }
   for (const l of lines) for (const c of l.cells) for (let x = Math.max(0, Math.floor(c.x0)); x <= Math.min(width, Math.ceil(c.x1)); x++) cover[x]++;
 
@@ -415,8 +462,20 @@ export function repairLayout(s) {
   // 0.170.0: a row label of the season-highs table printed between two lines of a sentence ("…the second Wizard under the
   // age of 22 to MINS post 30+ points…", "…in the third ASTS quarter", "five- TREB or-more rebounds"; Washington, Boston,
   // Atlanta). Only the table's own spellings, and only between two lower-case words (a count before one is prose: "(282 3FGM)").
-  t = t.replace(/(?<=[\p{Ll}\-]) (?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA) (?=\p{Ll}|(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d)/gu, " ").replace(/(\p{Ll}-) (?=or-more\b)/gu, "$1");
+  // 0.315.0: only the spellings prose does not use (MINS, TREB, ASTS, STLS, BLKS). "3FGM", "FGM", "FTM", "OREB" and the
+  // rest are words the notes write on purpose ("the most 3FGM in a game", "six OREB in his debut"), and taking them out
+  // by their spelling left "the most in a game" and "multiple games of six-plus in a season" (Chicago, 12/10). Also an
+  // unused spelling before a capital, when the word before it cannot take a stat ("the first time in ASTS NBA history").
+  t = t.replace(/(?<=[\p{Ll}\-]) (?:MINS|TREB|ASTS|STLS|BLKS) (?=\p{Ll}|(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d)/gu, " ")
+    .replace(/(?<=\b(?:in|the|of|a|an|to|and|his|their)) (?:MINS|TREB|ASTS|STLS|BLKS) (?=\p{Lu})/gu, " ").replace(/(\p{Ll}-) (?=or-more\b)/gu, "$1");
+  // 0.315.0: a row of the schedule printed beside the paragraph: a game to come ("22 12/10 NYK 7:00 PM WSOC/TV64") or one
+  // played, in Charlotte's form ("21 12/7 @TOR L, 111-117 -6"). Charlotte's page 1, 12/7 and 12/10: "Third player in NBA
+  // history to have 21 12/7 @TOR 7:30 PM WSOC/TV64 20/10/5 with 4 3PM in his franchise debut".
+  t = t.replace(/\s*\b\d{1,2}\s+\d{1,2}\/\d{1,2}\s+@?\s?[A-Z]{2,3}\s+(?:\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+[A-Z][A-Za-z0-9]*(?:\/[A-Za-z0-9]+)+)?|[WL],\s*\d{2,3}-\d{2,3}(?:\s+\(?\d?OT\)?)?(?:\s+[+\-–]\d{1,2})?)(?=\s|[.,;]|$)/g, " ");
+  // and the box's next heading with the position letter from the line beside it, left at the sentence's end ("…in his franchise debut This Season: F.")
+  t = t.replace(/([.!?])?\s+(?:This Season|Last Season|Last Game):\s*(?:\p{Lu}\.?)?$/u, (m, stop) => stop || ".").replace(/([.!?])\s+\.$/, "$1");
   t = t.replace(/^(?:\p{Lu} ){3,}\p{Lu}(?:\s*[\/&]\s*(?:\p{Lu} ){2,}\p{Lu})*\s+(?=\p{Lu}\p{Ll})/u, ""); // a letter-spaced heading before the sentence ("S T E A L S / B L O C K S With five assists…", Chicago; 0.78)
+  t = t.replace(/ \u2063(?:19|20)\d\d-\d\d\.?$/, ".").replace(/\u2063/g, ""); // 0.315.0: a season the page shows as a heading (columnsOf)
   t = t.replace(/(\))\s+20\d\d-\d\d\.?$/, "$1."); // the next header's season after the last bullet ("…(70 on 3/24/17) 2026-27.", Phoenix)
   // 0.170.0: the same after a word that can't lead into a season ("…in 35 minutes or less 2026-27.", Phoenix 11/27)
   t = t.replace(/(?<!\b(?:in|of|since|during|for|from|to|through|and|the|his|their|its|a|by|entering|into|after|before|until|than|vs\.?|season|seasons|campaign|year))(?<=\p{Ll}) 20\d\d-\d\d\.?$/u, ".");
@@ -680,7 +739,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
   // 0.204.0: a roster or starters table printed one row per block ("#20 Alex Sarr", "#9 Bilal Coulibaly", … "#3 Trae Young",
   // the Wizards' page 1): a block that is only a "#N Name" row, next to another such block, is a table row, not the top
   // of that player's page. The last row listed was carried down the page as the subject of every bullet below it.
-  const BLOCKS = blocks(doc), HEAD = /#\s?\d{1,2}\s*(?:[–—-]\s*)?[A-Za-z][A-Za-z'’.\-]+(?:\s+[A-Za-z][A-Za-z'’.\-]+){1,3}/;
+  const BLOCKS = blocks(doc, { marks: true }), HEAD = /#\s?\d{1,2}\s*(?:[–—-]\s*)?[A-Za-z][A-Za-z'’.\-]+(?:\s+[A-Za-z][A-Za-z'’.\-]+){1,3}/;
   const bare = BLOCKS.map((b) => { const m = plain(b.text).match(HEAD); return !!m && plain(b.text).length - m[0].length < 60; });
   // (its cells can come out as blocks of their own, "6-8", "212", "Metropolitans 92/France", between the rows: a row within
   // six blocks of another on the same page counts)
@@ -753,14 +812,14 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
     // and neither does a sentence that itself says "last season" beside this season's.
     const oldBullet = gpNow > 0 && b.text.length <= 1200 && !TABLEY.test(b.text) && sentences(b.text).some((x) => /^\p{Lu}/u.test(x) && !/\blast (?:season|year)\b|\b(?:19|20)\d\d-\d\d\b/i.test(x)
       && (tooBigForSeason(x, gpNow) || (!NOT_SEASON.test(x) && [...x.matchAll(/(?<![\d,\-–])\b(\d{2,3}) times\b/g)].some((m) => +m[1] > gpNow + 2))));
-    for (let s of (sentences(b.text.replace(/\b(LAST|THIS|CURRENT) SEASON:/g, "$1\u2060SEASON:").replace(/\b((?:19|20)\d\d-\d\d)\s+(SEASON HIGHLIGHTS|SEASON|NOTABLES|Season Highlights|Season(?=:)|NOTES|Notes)(?=\b|:)/g, "$1\u2060$2").replace(/(^|\s)((?:19|20)\d\d-\d\d):(?=\s)/g, "$1$2\u2060:")).flatMap((x) => x.split(/\s+(?=(?:19|20)\d\d-\d\d\u2060)|\s+(?=(?:[\p{Lu}0-9\/’'&.\-]{2,}\s+)*[\p{Lu}0-9\/’'&.\-]{3,}:\s+\p{Lu}|#\s?\d{1,2}\s+\p{Lu})/u).flatMap((y) => y.split(/\s*(?:…|\.{3}|[▪●•\u0000-\u0008\u000b\u000c\u000e-\u001f]|\s[o◦▫+]\s(?=[A-Z]))\s*/u).map((z, k, all) => { let w = k > 0 && /^[a-z]/.test(z) ? z[0].toUpperCase() + z.slice(1) : z; if (k < all.length - 1 && /[\p{L}\d%)]$/u.test(w) && !/\b(?:to|the|a|an|of|and|at|in|with|as|by|for|or|his|their|from|on|was|were|who|that|is|are|which)$/i.test(w)) w += "."; return w; }))).map((x) => x.replace(/\s*\*{2,}.*$/, "").trim())).flatMap(splitVerbBullets).flatMap((x) => splitBullets(x, full))) {
+    for (let s of (sentences(b.text.replace(/\b(LAST|THIS|CURRENT) SEASON:/g, "$1\u2060SEASON:").replace(/\b((?:19|20)\d\d-\d\d)\s+(SEASON HIGHLIGHTS|SEASON|NOTABLES|Season Highlights|Season(?=:)|NOTES|Notes)(?=\b|:)/g, "$1\u2060$2").replace(/(^|\s)((?:19|20)\d\d-\d\d):(?=\s)/g, "$1$2\u2060:")).flatMap((x) => x.split(/\s+(?=(?:19|20)\d\d-\d\d\u2060)|\s+(?=(?:[\p{Lu}0-9\/’'&.\-]{2,}\s+)*[\p{Lu}0-9\/’'&.\-]{3,}:\s+\p{Lu}|#\s?\d{1,2}\s+\p{Lu})/u).flatMap((y) => y.split(/\s*(?:…|\.{3}|[▪●•\u0000-\u0008\u000b\u000c\u000e-\u001f]|\s[o◦▫+]\s(?=[A-Z]))\s*/u).map((z, k, all) => { if (k > 0) z = z.replace(/^[o◦▫]\s+(?=\p{Lu})/u, ""); /* 0.315.0: after "In this span…" the split took the space before the bullet's mark, so the mark stayed and was given a capital: "O Brooklyn's net rating…". Only there (k > 0), and only the letter marks. */ let w = k > 0 && /^[a-z]/.test(z) ? z[0].toUpperCase() + z.slice(1) : z; if (k < all.length - 1 && /[\p{L}\d%)]$/u.test(w) && !/\b(?:to|the|a|an|of|and|at|in|with|as|by|for|or|his|their|from|on|was|were|who|that|is|are|which)$/i.test(w)) w += "."; return w; }))).map((x) => x.replace(/\s*\*{2,}.*$/, "").trim())).flatMap(splitVerbBullets).flatMap((x) => splitBullets(x, full))) {
       sinceWho += s.length + 1;
       // 0.170.0: Phoenix's player boxes head each season's bullets with the bare season on a line of its own, which reads as
       // the last word of the bullet above ("…in 35 minutes or less 2026-27 + Averaging 15.8 points… + Has knocked down
       // consecutive triples in eight straight games…"). It was cut off and forgotten, and the bullets under it were judged
       // by the date of last season's bullet above them. It is the header of what follows.
       if (nextHdr) { seasonHdr = nextHdr; lastWhen = null; lastDay = null; nextHdr = null; }
-      { const m = /(?:(?<=\))|(?<!\b(?:in|of|since|during|for|from|to|through|and|the|his|their|its|a|by|entering|into|after|before|until|than|vs\.?|season|seasons|campaign|year))(?<=\p{Ll})) ((?:19|20)\d\d-\d\d)\.?$/u.exec(s); if (m) nextHdr = m[1]; }
+      { const m = /(?:(?<=\))|(?<!\b(?:in|of|since|during|for|from|to|through|and|the|his|their|its|a|by|entering|into|after|before|until|than|vs\.?|season|seasons|campaign|year))(?<=\p{Ll})) ((?:19|20)\d\d-\d\d)\.?$/u.exec(s); if (m) nextHdr = m[1]; else { const h = / \u2063((?:19|20)\d\d-\d\d)\.?$/.exec(s); if (h) nextHdr = h[1]; } }
       { const at = b.text.indexOf(s.slice(0, 25).replace(/\u2060/g, " "), cursor); if (at >= 0) cursor = at; }
       if (oldMeet.some((m) => cursor >= m.at && cursor < m.end)) { drop("last-meeting-old", s); continue; }
       while (bios.length && bios[0].at <= cursor + 5) { bioWho = paraWho = sectionWho = bios.shift().p; sinceWho = 0; lastWhen = null; lastDay = null; seasonHdr = null; }
@@ -797,6 +856,10 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       s = s.replace(/^[-–]\s+(?=\p{Lu}\p{Ll})/u, "");
       s = s.replace(/(?:\s+[@#][A-Za-z0-9_]{3,})+$/, ""); // the PR account's handle at the end of an infographic page
       s = repairLayout(s);   // 0.65: game-log rows spliced in, stray ordinal suffixes, the page footer
+      // 0.315.0: what is left of a sentence the page's columns cut in two ("Third player in NBA history to have F.",
+      // Charlotte's page 1 once the schedule row is out) says nothing: a line that stops at "to", "to have", "the", "and"…,
+      // with or without one stray capital after it, is not shown.
+      if (CUT_OFF.test(s)) { drop("cut-off", s); continue; }
       s = s.replace(/\b(joining|joins|joined) (\p{Lu}\p{Ll}+), (\p{Lu}\p{Ll}+) and (?=\p{Lu})/u, "$1 $2 $3 and "); // "joining Moussa, Cisse and Popeye Jones" (0.71)
       if (seasonHdr && curSeason && seasonHdr !== curSeason) { drop("past-season", `${seasonHdr}: ${s}`); continue; }
       // A feature box's table, read into one line (0.62).

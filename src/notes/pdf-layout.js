@@ -229,11 +229,25 @@ export function lowerSuperscripts(rows) {
   for (let i = 0; i < rows.length - 1; i++) {
     const up = rows[i], base = rows[i + 1];
     const sup = up.items.filter((it) => !it.space);
-    if (!sup.length || !sup.every((it) => /^(?:st|nd|rd|th)$/.test(it.str.trim()))) continue;
-    const rise = up.y - base.y;
-    if (!(rise > 0 && rise <= base.h * 0.7 && up.h <= base.h * 0.85)) continue;
+    if (!sup.length) continue;
     const ends = base.items.filter((it) => !it.space && /\d\s*$/.test(it.str));
     const home = (it) => ends.some((b) => Math.abs(it.x - (b.x + b.w)) <= Math.max(2, base.h * 0.35));
+    if (!sup.every((it) => /^(?:st|nd|rd|th)$/.test(it.str.trim()))) {
+      // 0.315.0: the ending can share its raised row with something that is not one. Denver's notes, 12/10: a stray "Date"
+      // (13pt, a table header printed inside the paragraph) sits 2pt above the small "th" of "15th-most", so the two made
+      // one row, "Dateth", and the Spotlight read "…tying Hakeem Olajuwon Dateth (26,946) for 15 -most points". Each
+      // ending on such a row is judged by itself (its own height and rise) and put back; the rest of the row stays.
+      const mine = sup.filter((it) => /^(?:st|nd|rd|th)$/.test(it.str.trim()) && it.h <= base.h * 0.85 && it.y - base.y > 0 && it.y - base.y <= base.h * 0.7 && home(it));
+      if (!mine.length) continue;
+      for (const it of mine) base.items.push({ ...it, str: it.str.trim(), y: base.y });
+      up.items = up.items.filter((it) => !mine.includes(it));
+      const rest = up.items.filter((it) => !it.space);
+      if (rest.length) { up.h = Math.max(...rest.map((it) => it.h)); up.y = Math.max(...rest.map((it) => it.y)); } else rows.splice(i--, 1);
+      n += mine.length;
+      continue;
+    }
+    const rise = up.y - base.y;
+    if (!(rise > 0 && rise <= base.h * 0.7 && up.h <= base.h * 0.85)) continue;
     if (!sup.every(home)) continue;
     for (const it of sup) base.items.push({ ...it, str: it.str.trim(), y: base.y });
     rows.splice(i--, 1);

@@ -11674,6 +11674,73 @@ await bridgeChecks(ok, root);
     "0.314.0: Kalshi's workflow starts its own next run 30 minutes after it began (26 until 0.314.2; its own token, actions: write), one run at a time, the cron kept as the restart; a link in the quiet hours (UTC 7 to 12) does not read, save or commit; the chain can be switched off with a repository variable; the prices are saved before the wait; since 0.314.1 a failed start is tried six times, and a run started by hand can be given a short wait to test the hand-off",
     wf.slice(-900));
 }
+// ---------- 0.315.0: garbled notes lines (finding 14 of the 12/7 review, and what was on the page on 12/10) ----------
+// The user, 12/10, 9:30 AM, to "Fix the garbled lines now?": "yes to 1". Each case is a line that was on the page, with the
+// positions the PDF gave where the layout is the cause.
+{
+  const P = await import("../src/notes/pdf-layout.js");
+  const N = await import("../src/notes/narrative.js");
+  // Denver p. 5, 12/10: a stray "Date" (13pt) 2pt above the raised "th" of "15th-most"; the two made one row, "Dateth"
+  const den = P.buildLines([
+    { x: 58.8, y: 403.2, w: 304.7, h: 13.4, str: "is 47 points away from tying Hakeem Olajuwon" },
+    { x: 118.4, y: 392.5, w: 27.8, h: 13.2, str: "Date" }, { x: 146.7, y: 390.4, w: 6.7, h: 8.0, str: "th" },
+    { x: 58.8, y: 384.5, w: 87.9, h: 13.4, str: "(26,946) for 15" }, { x: 153.4, y: 384.5, w: 163.6, h: 13.4, str: "-most points in NBA history." }]).map((l) => l.text);
+  ok(den.includes("(26,946) for 15th-most points in NBA history.") && den.includes("Date") && !den.some((t) => /Dateth|15 -most/.test(t)),
+    "notes (0.315.0; Denver 12/10, the Spotlight: \"…tying Hakeem Olajuwon Dateth (26,946) for 15 -most points\"): a raised ordinal ending that shares its row with other text is put back on its number, and the other text stays a line of its own (a lone \"Date\" is dropped by the column reader)",
+    JSON.stringify(den));
+  // the text rules
+  const rl = N.repairLayout;
+  ok(rl("Smith joins Nikola Vučević as the only centers in Bulls history to have multiple games of six-plus 3FGM in a season.") === "Smith joins Nikola Vučević as the only centers in Bulls history to have multiple games of six-plus 3FGM in a season."
+    && /the most 3FGM in a game/.test(rl("matching a franchise record for the most 3FGM in a game (3x previously).")) && /six OREB in his NBA debut/.test(rl("Tobe Awaka recorded six OREB in his NBA debut at TOR (10/21)."))
+    && /13th place in FGM with his/.test(rl("passed Jim Chones (2,456 FGM) for 13th place in FGM with his 1st basket vs. Brooklyn on Oct. 24."))
+    && rl("the second Wizard under the age of 22 to MINS post 30+ points in a game") === "the second Wizard under the age of 22 to post 30+ points in a game" && rl("scored 12 in the third ASTS quarter of the win") === "scored 12 in the third quarter of the win"
+    && rl("This is the first time in ASTS NBA history that a guard has posted these numbers in a single game.") === "This is the first time in NBA history that a guard has posted these numbers in a single game.",
+    "notes (0.315.0; Chicago 12/10: \"multiple games of six-plus in a season\", \"record 2,000-plus on .390 3FG% shooting\"): a stat abbreviation the notes write on purpose (3FGM, FGM, FTM, FTA, OREB, DREB) is not taken out of a sentence; the season-highs table's own spellings (MINS, TREB, ASTS, STLS, BLKS) still are, now also before a capital (\"the first time in ASTS NBA history\", New Orleans)",
+    JSON.stringify([rl("multiple games of six-plus 3FGM in a season."), rl("This is the first time in ASTS NBA history that a guard has posted these numbers.")]));
+  ok(rl("Third player in NBA history to have 21 12/7 @TOR 7:30 PM WSOC/TV64 20/10/5 with 4 3PM in his franchise debut 22 12/10 NYK 7:00 PM WSOC/TV64 This Season: F.") === "Third player in NBA history to have 20/10/5 with 4 3PM in his franchise debut."
+    && rl("T-18th in the league in total blocks (11). 32 12/29 ORL 7:00 PM WSOC/TV64.") === "T-18th in the league in total blocks (11)." && rl("He scored 21 12/7 @TOR L, 111-117 -6 points in the win.") === "He scored points in the win."
+    && rl("Booker is averaging 25.1 points this season...") === "Booker is averaging 25.1 points this season..." && rl("He had 21 points on 12/7 at TOR in 30 minutes.") === "He had 21 points on 12/7 at TOR in 30 minutes.",
+    "notes (0.315.0; Charlotte's page 1, 12/7, on the page near #82: \"Third player in NBA history to have 21 12/7 @TOR 7:30 PM WSOC/TV64 20/10/5 with 4 3PM in his franchise debut 22 12/10 NYK 7:00 PM WSOC/TV64 This Season: F.\"): a schedule row inside a sentence (a game to come with its time and TV, or one played as \"L, 111-117 -6\") is cut out, and the box's next heading with a stray letter is cut off its end; a date in prose is not a schedule row",
+    JSON.stringify(rl("Third player in NBA history to have 21 12/7 @TOR 7:30 PM WSOC/TV64 20/10/5 with 4 3PM in his franchise debut 22 12/10 NYK 7:00 PM WSOC/TV64 This Season: F.")));
+  // pages: one cell a line unless given
+  const L = (text, y, x0 = 29, x1 = 560) => ({ y, h: 6, text, cells: [{ x0, x1, cx: (x0 + x1) / 2, text }], charX: [] });
+  const read = (lines, players, words) => { const dropped = []; const h = N.readHistory({ pages: [{ page: 13, width: 612, lines }] }, players, { seasonStart: "2026-10-01", today: "2026-12-10", teamWords: words, oppWords: ["Thunder", "Oklahoma City"], dropped }); return { kept: h.map((x) => x.text), all: [...h.map((x) => x.text), ...dropped.map((d) => d.text)], dropped }; };
+  // Phoenix p. 13, 12/10: the bare season heads this season's bullets, 13pt under the last career bullet and 7pt above the next
+  const phx = read([L("#1 DEVIN BOOKER Guard • 6-6 • 206 • Kentucky/USA • 12th Season", 470), L("+ Tied for the fifth-highest scoring game by any active NBA player (70 on March 24, 2017)", 442.7),
+    L("+ Joined Kevin Durant and Larry Bird as only players in NBA history to average 24+ points on 45+ FG%, while also shooting 35%+ 3FG% and 85+ FT% through first 11 career seasons", 436.1),
+    L("2026-27", 422.8, 29, 49), L("+ Surpassed all-time Suns great Alvan Adams (4,012) for third on the franchise's career assists leaderboard on Dec. 1", 416.2),
+    L("+ Has eight 30+ point games, tied for the fifth-most in the NBA this season", 409.5)], [{ id: "1", name: "Devin Booker" }], ["Phoenix", "Suns"]);
+  // the Lakers' notes: the same word as the end of a wrapped sentence, at the paragraph's own spacing
+  const lal = read([L("#9 JOHN DOE Forward • 6-9 • 230 • Duke/USA • 5th Season", 470), L("+ Averaged 2.8 points, 5.6 rebounds and 1.6 assists in 14.7 minutes for the New Orleans Pelicans in", 436.1), L("2025-26", 429.5, 29, 49),
+    L("+ Has scored in double figures in four of his last five games, the best such stretch of his career this season", 422.9)], [{ id: "9", name: "John Doe" }], ["Los Angeles", "Lakers"]);
+  ok(!phx.all.some((t) => /career seasons 2026-27/.test(t)) && phx.all.some((t) => /through first 11 career seasons\.$/.test(t)) && !phx.kept.some((t) => /Joined Kevin Durant/.test(t)) && phx.kept.some((t) => /^Has eight 30\+ point games/.test(t))
+    && lal.all.some((t) => /Pelicans in 2025-26\.?$/.test(t)) && !lal.all.some((t) => /Pelicans in\.?$/.test(t)),
+    "notes (0.315.0; Phoenix 12/10, the Spotlight and a pre-game card: \"…through first 11 career seasons 2026-27.\"): a season on a line of its own that stands off from the line above, with prose under it, is the heading of that prose, not the end of the bullet above, whatever word that bullet ends in; the career bullet above it is then judged without it (not kept: it follows an old date), and this season's bullets under it are read; a season that only ends a wrapped sentence at the paragraph's own spacing stays in it",
+    JSON.stringify([phx.kept, phx.dropped.map((d) => d.reason + ": " + d.text.slice(0, 70)), lal.all]));
+  // Brooklyn p. 5, 12/10: the letter that marks a second-level bullet, after "In this span…"
+  const bkn = read([L("• In this span…", 136.9, 41), L("o Brooklyn's net rating is up 11.3 points since Nov. 25, from -9.2 to +2.1, which ranks 14th in the NBA.", 125.2, 77),
+    L("o The Nets rank seventh in the NBA with a 116.0 offensive rating.", 112.8, 77)], [], ["Brooklyn", "Nets"]);
+  ok(bkn.kept.some((t) => /^Brooklyn's net rating is up 11\.3 points/.test(t)) && !bkn.all.some((t) => /^O Brooklyn/.test(t)),
+    "notes (0.315.0; Brooklyn 12/10: \"O Brooklyn's net rating is up 11.3 points since Nov. 25…\"): the letter that marks a bullet is not kept as the sentence's first word when the split before it took its space", JSON.stringify(bkn.all));
+  // New Orleans p. 27, 12/10: the sentence runs up to the season-highs table, whose label starts at x 413 on every row
+  const cx = (text, parts) => { const a = new Array(text.length).fill(0); for (const [word, x] of parts) { const i = text.indexOf(word); for (let k = 0; k < word.length; k++) a[i + k] = x + k * 4; } return a; };
+  const row = (y, cells) => { const text = cells.map((c) => c.text).join("  "); return { y, h: 7.9, text, cells: cells.map((c) => ({ ...c, cx: (c.x0 + c.x1) / 2 })), charX: cx(text, cells.flatMap((c) => (c.at || []).concat([[c.text.split(" ")[0], c.x0]]))) }; };
+  const nopPage = (tail, values) => ({ page: 27, width: 612, lines: [
+    row(526.0, [{ x0: 39, x1: 400, text: "11/27 at LAC W 28:19 4-14 0-4 3-4 0 1 1 4 2 3 4 0 11" }, { x0: 413, x1: 431, text: "DREB" }, { x0: 438, x1: 497, text: "9 vs. GSW 11/16/26" }]),
+    row(515.5, [{ x0: 31, x1: 57, text: "2026-27:" }, { x0: 413, x1: 430, text: "TREB" }, { x0: 438, x1: 500, text: "10 vs. GSW 11/16/26" }]),
+    row(504.9, [{ x0: 31, x1: 430, text: `On 10/29 vs. SAC, Jeremiah Fears posted 22 points, 13 assists, eight rebounds, two steals and four blocks. This is the first time in ${tail}`, at: [[tail, 413]] }, ...(values ? [{ x0: 438, x1: 498, text: "13 vs. SAC 10/29/26" }] : [])]),
+    row(495.3, [{ x0: 31, x1: 393, text: "NBA history that a guard has posted these numbers in a single game." }, { x0: 413, x1: 429, text: "STLS" }, { x0: 438, x1: 492, text: "6 at POR 11/29/26" }])] });
+  const colText = (pg) => N.columnsOf(pg, { marks: true }).map((c) => c.join(" ")).join(" ");
+  ok(/first time in NBA history that a guard/.test(colText(nopPage("ASTS", true)).replace(/\s+/g, " ")) && /first time in FGM NBA history/.test(colText(nopPage("FGM", false)).replace(/\s+/g, " "))
+    && /first time in ASTS NBA history/.test(N.columnsOf(nopPage("ASTS", true)).map((c) => c.join(" ")).join(" ").replace(/\s+/g, " ")),
+    "notes (0.315.0; New Orleans 12/7 and 12/10: \"This is the first time in ASTS NBA history that a guard…\"): a label of the season-highs table at that table's x (three or more of its labels start there), ending a longer cell on a row that has the table's values beside it, is taken off the sentence; with no values beside it the word is the sentence's own and stays; a reader that does not ask (only the history reader does) gets the page as before",
+    JSON.stringify([colText(nopPage("ASTS", true)), colText(nopPage("FGM", false))]));
+  // Charlotte p. 1: what is left of a sentence the page's columns cut in two
+  const cha = read([L("#2 COBY WHITE Guard • 6-5 • 195 • North Carolina/USA • 8th Season", 470), L("• Third player in NBA history to have 23 12/12 @WAS 7:00 PM WSOC/TV64 F", 440),
+    L("• Leads the Hornets in scoring this season at 21.4 points per game, a career high", 430)], [{ id: "2", name: "Coby White" }], ["Charlotte", "Hornets"]);
+  ok(cha.dropped.some((d) => d.reason === "cut-off" && /^Third player in NBA history to have F\.?$/.test(d.text)) && !cha.kept.some((t) => /Third player/.test(t)),
+    "notes (0.315.0; Charlotte's page 1): what is left of a sentence the page's columns cut in two (\"Third player in NBA history to have F.\", once the schedule row is out) is not shown", JSON.stringify([cha.kept, cha.dropped.map((d) => d.reason + ": " + d.text.slice(0, 60))]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
