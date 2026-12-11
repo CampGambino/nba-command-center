@@ -247,11 +247,22 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
     already the most steals by any team this season (was 18, NOP 10/29 vs SAC)". A tie, a percentage, a margin and
     every "fewest" read "👀 ON TRACK: …", since the rest of the game can still undo them.
   - **At the final** the bridge sends the final words ("LAL — 19 steals: the most steals by any team this season (was
-    18, …)") to the same key, with the `t` and `wt` the story had in `ALERT_STORIES`, so the card stays where it was.
-    NBA Live has ended the card by then (it ends a finished game's cards before the bridge's checks), so this is an
-    update to an ended story. **What the bridge assumes:** `fireStory` on an ended key replaces its words and back.
-    If the story in `ALERT_STORIES` still has the heads-up words one pass later, the bridge deletes the key once and
-    sends the final card as a new one (the count is `smRetries` in the bridge's state).
+    18, …)") to the same key, with the `t` and `wt` the story had in `ALERT_STORIES`. NBA Live has ended the card by
+    then (it ends a finished game's cards before the bridge's checks), so this is an update to an ended story.
+    **What NBA Live does with it** (its answer, pasted by the user 12/11): `fireStory` on an ended key of a final game
+    replaces `text`, `icon`, `statLine`, `sub`, `backHtml` and the tap hint and redraws the card; the card stays ended
+    (NBA Live never un-ends a card once its game is final) and can still be flipped; it takes the `t` and `wt` sent,
+    and its last-update time becomes now, so it moves to the top of the ended cards (they are ordered by last update)
+    and does not keep its exact place. The bridge depends on that replacing. Where the heading does not change
+    ("already the most" to the final words) the final words go on the read the box goes final; where it does
+    ("ON TRACK" to the final heading) they wait for a second read. With the wait for a final box (up to 90 seconds)
+    that can be about two minutes after the scoreboard's final.
+  - **If NBA Live has trimmed the ended heads-up before the final words arrive**, the bridge sends them as a new card
+    under the same key (the change-only rule keeps back only a card equal to the one last sent, and the final words
+    differ), which NBA Live then ends like any card of a finished game. Once that card is trimmed it stays gone.
+  - **If the story still has the heads-up words one pass after the final words were sent**, the bridge deletes the key
+    once and sends the final card as a new one (the count is `smRetries` in the bridge's state). By NBA Live's answer
+    this should never happen.
   - **The back** (`backHtml`): the season's list for that stat from `teamlive.json` `lists` (about eight games and
     ties), tonight's finished games that belong on it, and this game's line in its place, bold. A `teamlive.json`
     without `lists` gives a card with no back.

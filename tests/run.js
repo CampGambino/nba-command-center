@@ -11954,8 +11954,8 @@ await bridgeChecks(ok, root);
 {
   // 0.317.0 (the user, 12/11, of a season-mark card: "I can't find the alert … no reverse side showing me the season highs"; "go"): bridge v81's key, its assumption about an ended story, and the lists are on NBA Live's page and the data page
   const nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8"), dm = fs.readFileSync(new URL("../docs/DATA.md", import.meta.url), "utf8");
-  ok(/cc-sm-<game id>-<team>-<most\|fewest>-<stat>/.test(nl) && /The `-ontrack` key of v65 to v80 is no longer sent/.test(nl) && /`fireStory` on an ended key replaces its words and back/.test(nl) && /`teamlive\.json` `lists`/.test(nl) && /`lists\[stat\]\.most`/.test(dm),
-    "docs (0.317.0): NBA Live's page has the season-mark card's one key, what the bridge assumes of an ended story and the fallback, and the lists behind the back; the data page has the lists", "");
+  ok(/cc-sm-<game id>-<team>-<most\|fewest>-<stat>/.test(nl) && /The `-ontrack` key of v65 to v80 is no longer sent/.test(nl) && /`fireStory` on an ended key of a final game\s+replaces `text`, `icon`, `statLine`, `sub`, `backHtml`/.test(nl) && /moves to the top of the ended cards/.test(nl) && /sends them as a new card\s+under the same key/.test(nl) && /`teamlive\.json` `lists`/.test(nl) && /`lists\[stat\]\.most`/.test(dm),
+    "docs (0.317.0; 0.317.1: with NBA Live's answer of 12/11): NBA Live's page has the season-mark card's one key, what NBA Live does with words for an ended story (replaced, still ended, top of the ended cards), the trimmed case and the fallback, and the lists behind the back; the data page has the lists", "");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

@@ -1356,11 +1356,14 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const fin = { pts: snap("cc-sm-gTL-LAL-most-pts"), ptsWatch: at("cc-sm-gTL-LAL-most-pts-ontrack"), margin: snap("cc-sm-gTL-LAL-most-margin"), atl: at("cc-trun-gTL-ATL"), lal: at("cc-trun-gTL-LAL"), line: at("cc-trun-gTL-ATL-line") };
     const smKeys = [...r.cards.keys()].filter((k) => k.startsWith("cc-sm-")).sort();
     // v81: NBA Live as it runs: it stamps a time on a card that comes without one, and ends a finished game's cards before the bridge's checks
-    const live2 = async (takes) => {
+    const live2 = async (how) => {
+      const takes = how !== "refuses", trims = how === "trims"; let trimmed = false;
       const g2 = JSON.parse(JSON.stringify({ ...G, status: "live", clock: "2:00" })); let clock = 100, R2; const sends = [], dels = [];
       R2 = run({ games: [g2], extra: {
         fireStory: (k, c) => { if (!c.ended) sends.push(k); if (!takes && R2.cards.get(k)?.ended && !c.ended) return; R2.cards.set(k, { ...c, t: c.t ?? ++clock, wt: c.wt ?? "w" + clock }); },
-        runAlertChecks: () => { if (g2.status === "final") for (const [k, c] of R2.cards) if (!c.ended) R2.cards.set(k, { ...c, ended: true }); } } });
+        // "trims": NBA Live ends the heads-up through fireStory (its endStory, v71) and its 120-card cap takes it out in the same pass, before the bridge's checks
+        runAlertChecks: () => { if (g2.status !== "final") return; const first = trims && !trimmed; trimmed = true;
+          for (const [k, c] of [...R2.cards]) if (!c.ended) { if (trims) R2.ctx.fireStory(k, { ...c, ended: true }); else R2.cards.set(k, { ...c, ended: true }); if (first) R2.cards.delete(k); } } } });
       const del = R2.ctx.ALERT_STORIES.delete; R2.ctx.ALERT_STORIES.delete = (k) => { dels.push(k); return del(k); };
       await flush(); R2.ctx.runAlertChecks(); await flush();
       const k = "cc-sm-gTL-LAL-most-pts", up = { ...R2.cards.get(k) };
@@ -1369,7 +1372,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       for (let i = 0; i < 4; i++) { R2.ctx.runAlertChecks(); await flush(); const c = R2.cards.get(k); passes.push(c ? [c.text.includes(" left: ") ? "heads-up" : "final", c.t] : null); }
       return { up: [up.text?.includes(" left: ") ? "heads-up" : "?", up.t], passes, sends: sends.filter((x) => x === k).length, dels: dels.filter((x) => x === k).length };
     };
-    const takes = await live2(true), refuses = await live2(false);
+    const takes = await live2("takes"), refuses = await live2("refuses"), trims = await live2("trims");
     teamLiveData = null;
     const backRows = (html) => [...String(html || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">(\d+)\.<\/span> ([^<]+) · <strong>([^<]+)<\/strong>/g)].map((m) => `${m[2]}. ${m[3]} · ${m[4]}${m[1] ? " *" : ""}`);
     // v81: a count already past the mark is said as done under the final's own heading; a margin, which the last two minutes can undo, stays "on track"
@@ -1396,6 +1399,12 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && refuses.passes[0]?.[0] === "heads-up" && refuses.passes.slice(1).every((x) => x && x[0] === "final" && x[1] !== refuses.up[1] && x[1] === refuses.passes[1][1]) && refuses.sends === 3 && refuses.dels === 1,
       "bridge v81: at the final the heads-up NBA Live has already ended gets the final words under the same key and keeps its time (two sends in all, nothing taken down, nothing sent again on later passes); if NBA Live does not take words for a card it has ended, the card is taken down once and sent as a new one, and that is the end of it",
       JSON.stringify({ takes, refuses }));
+    // 0.317.1 (NBA Live's answer, pasted by the user 12/11, 1:21 AM: "if the ended heads-up card is trimmed (120-card cap) before the final words arrive, the
+    // update has nothing to land on, and your v70 rule won't resend a card you saw end, so the final words are lost"): checked in the code, they are not lost.
+    // v70 keeps back only a card that is the same as the one sent; the final words differ from the heads-up's, so they go out as a new card.
+    ok(trims.up[0] === "heads-up" && trims.passes.every((x) => x && x[0] === "final" && x[1] !== trims.up[1] && x[1] === trims.passes[0][1]) && trims.sends === 2 && trims.dels === 0,
+      "bridge v81, the trimmed heads-up (0.317.1): when NBA Live ends the heads-up and trims it before the final words arrive, the final words still go out, once, as a new card",
+      JSON.stringify({ trims }));
   }
   {
     // v64 (0.250.0; the user, 12/5, of Game Flow's assist network: "No need for round number on assist network but the rest

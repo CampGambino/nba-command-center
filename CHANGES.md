@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.317.1 (2026-12-11): `docs/NBA-LIVE.md` has NBA Live's answer on bridge v81's final words; a trimmed heads-up does not lose them
+
+- **What:** the season-mark bullet of `docs/NBA-LIVE.md` now says what NBA Live does with the final words for a card it has ended, and what the bridge does when the ended heads-up was trimmed first. One bridge test added. No bridge change (v81).
+- **Why:** NBA Live's answer, pasted by the user 12/11, 1:21 AM: "fireStory on an existing ended key, for a game that's final, replaces text, icon, statLine, sub, backHtml and the tap hint, and redraws the card. The card stays ended … its last-update time becomes now. NBA Live orders the ended cards by last update, so it moves to the top of the ended pile instead of keeping its exact place." And: "if the ended heads-up card is trimmed (120-card cap) before the final words arrive, the update has nothing to land on, and your v70 rule won't resend a card you saw end, so the final words are lost."
+- **Correction to 0.317.0:** its entry and the reply to the user said the card "keeps its spot". By NBA Live's answer it stays one card and stays ended, but moves to the top of the ended cards when its words change.
+- **The trimmed case, checked in the code:** the final words are not lost. v70 keeps back a card only when it equals the one last sent; the final words differ from the heads-up's, so they go out as a new card under the same key. The new test has a stand-in NBA Live end the heads-up through `fireStory` and trim it in the same pass: the final card arrives once, nothing is sent again on three later passes. It passes on v81 as published, so no change was needed.
+- **Test:** the new bridge test; the 0.317.0 page test asks for the new words (fails on 0.317.0's page). 1,870 checks on a slate day's data (1,869 on 12/11's, the published Watch List has no games yet).
+- **Unproven:** not seen in NBA Live. How late the final words can be is read from the bridge's waits (up to 90 seconds for a final box, then a second read where the heading changes), not measured for this card; on 12/7 a final feat card showed about 2 minutes after the final (NBA Live's watch).
+
 ## 0.317.0 (2026-12-11): a season-mark card in NBA Live is one card with a back, and says "already the most" when it is (bridge v81)
 
 - **What (bridge v81, on the user's go):** three changes to the "most or fewest by any team this season" cards.
