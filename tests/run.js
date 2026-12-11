@@ -393,6 +393,22 @@ for (const [team, r] of Object.entries(results)) {
           && without.status === "disagrees" && without.guide?.backs === "ESPN" && far.status === "disagrees" && !far.settled && !far.guide && far.current === E - 500,
           "notes vs ESPN (0.316.2; the user, 12/10, LeBron James's steals, notes 2,435, ESPN and Basketball Reference 2,436: \"clarification on James steals\"): a total on the NBA's all-time list (\"10 from passing Gary Payton\") is the player's career total, so a career confirmation settles it as it does his round-number item, and with no confirmation our count says whose side it is on; a list far from his career total is left as it was (Trae Young's 513 against 5,074 career assists)", JSON.stringify([withConf.status, withConf.current, withConf.need, exact.status, exact.settled, without.status, without.guide, far.status, far.current, far.guide || null]));
       }
+      // 0.316.3 (the user, 12/10, Myles Turner's blocks, notes 1,570, ESPN 1,571, Basketball Reference 1,570): the other way
+      // round. The notes are one under ESPN and right. With no confirmation it stays in Review (our count on the notes' side);
+      // a confirmation with the notes' number settles it for the notes, with or without the NBA Guide's count; and on a later
+      // night, the confirmed number long gone, our count on the notes' side settles it too.
+      {
+        const one = [{ ...typo[0], current: E - 1, need: src.target - (E - 1) }], notesSide = () => E - 1 - S;
+        const T = async (extra) => (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: one, espn, ...extra })).milestones[0].tracking;
+        const bare = await T({ guideBase: notesSide });
+        const row = { player: src.player, stat: src.stat, scope: "career", value: E - 1, notes: E - 1, espn: E, asOf: "2026-11-08" };
+        const sameNight = await T({ guideBase: notesSide, verified: { rows: [row] } }), noGuide = await T({ verified: { rows: [row] } });
+        const laterNight = await T({ guideBase: notesSide, verified: { rows: [{ ...row, value: E - 41, notes: E - 41, espn: E - 40, asOf: "2026-10-01" }] } });
+        const settledForNotes = (x) => x.status === "corrected" && x.current === E - 1 && x.need === src.target - (E - 1) && x.settled?.right === "the notes" && x.inconsistent === true;
+        ok(bare.status === "disagrees" && bare.guide?.backs === "the notes" && settledForNotes(sameNight) && sameNight.settled.by === "Basketball Reference" && /the notes and Basketball Reference \(through 2026-11-08\) say/.test(sameNight.notes.join(" "))
+          && settledForNotes(noGuide) && settledForNotes(laterNight) && /confirmed by Basketball Reference on 2026-10-01/.test(laterNight.settled.by),
+          "notes vs ESPN (0.316.3; the user, 12/10, Myles Turner's blocks, notes 1,570, ESPN 1,571, with Basketball Reference's 1,570: \"here's turner's blocks\"): a Basketball Reference confirmation of the notes' number settles it for the notes (their number stays, the difference is kept on the item), and on later nights our own count on the notes' side does; with no confirmation it still waits in Review", JSON.stringify([bare.status, bare.guide, sameNight.status, sameNight.settled, noGuide.status, laterNight.status, laterNight.settled]));
+      }
       ok(none.status === "disagrees" && probe.status === "disagrees" && neither.status === "disagrees" && !neither.settled
         && espnWins.status === "corrected" && espnWins.current === E && espnWins.need === src.target - E && espnWins.settled.right === "ESPN" && espnWins.inconsistent === true && /ESPN's number is used/.test(espnWins.notes.join(" "))
         && notesWin.status === "corrected" && notesWin.current === E - 5 && notesWin.settled.right === "the notes" && notesWin.inconsistent === true && /the notes' number is used/.test(notesWin.notes.join(" ")),
@@ -810,7 +826,9 @@ if (HAVE_SAMPLES) { // needs the notes PDFs (samples/): skipped where they are n
   ok(d1.tracking.status === "corrected" && d1.tracking.current === 8752 && d1.tracking.need === 248 && d1.status !== "review" && /ESPN and Basketball Reference \(through 2026-11-14\) say 8752/.test(d1.tracking.notes.join(" "))
     && o1.tracking.status === "disagrees" && d3.tracking.status === "disagrees" && d3.status === "review" && d4.tracking.status === "disagrees",
     "tracking 0.72.4: notes one short of ESPN, and Basketball Reference with ESPN: ESPN's total is used and it isn't a disagreement; no confirmation, an old one, or another player's row settles nothing", JSON.stringify([d1.tracking.status, d1.tracking.current, d1.status, o1.tracking.status, d3.tracking.status, d4.tracking.status]));
-  ok(d2.tracking.status === "disagrees" && /Basketball Reference \(through 2026-11-14\) agrees with the notes/.test(d2.checks.join(" ")), "tracking 0.72.4: when Basketball Reference sides with the notes, the difference stays flagged and says so", d2.checks.join(" | "));
+  // 0.316.3 (the user, 12/10, Myles Turner's blocks): this case stayed flagged from 0.72.4 until then; now it is settled for the notes
+  ok(d2.tracking.status === "corrected" && d2.tracking.current === 8751 && d2.tracking.need === 249 && d2.status !== "review" && d2.tracking.settled?.right === "the notes" && d2.tracking.settled.espn === 8752 && /ESPN says 8752; the notes and Basketball Reference \(through 2026-11-14\) say 8751: the notes' number is used/.test(d2.tracking.notes.join(" ")),
+    "tracking 0.72.4, changed by 0.316.3 (the user, 12/10, Myles Turner's blocks): when Basketball Reference sides with the notes, the notes' total stands, the item isn't a disagreement, and the difference from ESPN is kept in its notes", JSON.stringify([d2.tracking.status, d2.tracking.current, d2.status, d2.tracking.settled, d2.checks]));
 }
 
 // ---------- ESPN-only discovery never repeats a notes milestone (site showed "J. Tatum" and "Jayson Tatum") ----------

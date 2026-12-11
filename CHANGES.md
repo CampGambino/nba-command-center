@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.316.3 (2026-12-10): a Basketball Reference total that agrees with the notes settles it for the notes (Myles Turner's blocks, 1,570)
+
+- **What:** a row in `src/data/verified-totals.json` (Myles Turner, career blocks, 1,570 through 12/9, 43 this season; the notes 1,570, ESPN 1,571), and `src/registry/track.js`: when the notes and ESPN differ and a confirmation on file has the notes' number, the notes' total stands and the item is "corrected", not "disagrees"; on later nights, once a player's stat has been confirmed, our own count (the NBA Guide's total plus this season's box scores) settles a difference of one or two on whichever side it lands, where it did so only on ESPN's side (0.208.15).
+- **Why:** the user, 12/10, 8:11 PM, with Basketball Reference's page for Turner (1,570): "here's turner's blocks", after being told that item was the reverse of LeBron James's (our count with the notes, ESPN one higher). Since 0.72.4 (11/15) a confirmation on the notes' side only added "Basketball Reference agrees with the notes" to the line and left the item in Review with a count check every night. That was Claude's choice then, not a ruling of his; the test that held it is changed and says so.
+- **Where ESPN is off:** its career page for Turner has 173 blocks in 2016-17; Basketball Reference has 172, and the other eleven seasons are the same in both. So ESPN's total stays one high, and so does anything that counts from it.
+- **Measured, the notes step on the 8:00 PM build's code and on this code, tonight's 26 teams, 437 notes items:** 436 the same; Turner's "12 from passing" item goes from "disagrees" to "corrected" at 1,570.
+- **Test:** 1 new beside 0.208.15's (no confirmation: still in Review with our count's side said; a confirmation with the notes' number: settled for the notes, with or without the NBA Guide's count; a later night: settled by our count) and 0.72.4's own case changed to the new outcome. Both fail on 0.316.2. 1,864 checks pass.
+- **What it gives up:** NBA Live's own ladder counts from ESPN's total, so for Turner's blocks it is one high, and the count check that said "ESPN's total differs" no longer fires to say so. A note for NBA Live's chat was given to the user; nothing on the bridge was changed.
+
 ## 0.316.2 (2026-12-10): a confirmed career total settles the player's place on the NBA's all-time list too
 
 - **What:** `src/registry/track.js`. A notes item on the NBA's all-time list ("N from passing X", scope "nba") is the player's career total, so a Basketball Reference confirmation on file for his career settles it, as it already did his round-number item; and when the notes and ESPN are a stat correction apart (1 or 2), the NBA Guide's total plus this season's box scores is asked for such an item too and the Review line says whose side it is on.

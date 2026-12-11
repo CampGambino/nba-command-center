@@ -321,6 +321,19 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
         t.status = boxesComplete ? "corrected" : "partial";
         continue;
       }
+      // 0.316.3 (the user, 12/10, Myles Turner's blocks: the Bucks' notes 1,570, ESPN 1,571, sent with Basketball Reference's
+      // 1,570: "here's turner's blocks"): a confirmation that has the notes' number settles it for the notes. Until now only a
+      // confirmation of ESPN's number settled anything; one for the notes was written on the line and the item stayed in
+      // Review with a count check every night. ESPN's career total is the one that is off (its 2016-17 line has 173, the
+      // NBA's and Basketball Reference's 172), so the notes' number stays and the difference is kept on the item.
+      if (vNotes) {
+        t.settled = { value: t.current, asOf: vNotes.asOf, by: "Basketball Reference", notes: t.current, espn: espnValue, right: "the notes" };
+        t.inconsistent = true;
+        t.notes.push(`ESPN says ${espnValue}; the notes and Basketball Reference (through ${vNotes.asOf}) say ${t.current}: the notes' number is used`);
+        t.espn.diff = 0;
+        t.status = boxesComplete ? "corrected" : "partial";
+        continue;
+      }
       // 0.80 (the user, 11/16: "have notes or espn been the correct choice every time? if one is always matching
       // basketball reference, then that is likely the right option. I'd still like to be notified of any
       // inconsistencies"). In every case with a Basketball Reference page so far, the NBA Guide's career total plus
@@ -346,7 +359,9 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
         // the difference is settled whatever its size, on every later night. A small difference still waits in Review (a
         // count check) until that first confirmation.
         const confirmedOnce = vs.length > 0;
-        if ((own === espnValue || own === t.current) && Math.abs(espnValue - t.current) <= SMALL_DIFF && !(confirmedOnce && own === espnValue)) t.guide.backs = own === espnValue ? "ESPN" : "the notes";
+        // 0.316.3: and on whichever side it lands. On a later night the confirmed number is long gone (he has blocked more
+        // shots), ESPN is still one high, and our count equals the notes: that is settled for the notes the same way.
+        if ((own === espnValue || own === t.current) && Math.abs(espnValue - t.current) <= SMALL_DIFF && !confirmedOnce) t.guide.backs = own === espnValue ? "ESPN" : "the notes";
         else if (own === espnValue || own === t.current) {
           const notesSay = t.current, espnRight = own === espnValue;
           t.settled = { value: own, by: confirmedOnce ? `our count (the NBA Guide's career total plus this season's box scores), confirmed by Basketball Reference on ${vs[0].asOf}` : "the NBA Guide's career total plus this season", notes: notesSay, espn: espnValue, right: espnRight ? "ESPN" : "the notes" };
