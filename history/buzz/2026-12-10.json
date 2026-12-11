@@ -1,0 +1,142 @@
+{
+ "id": "2026-12-10",
+ "date": "2026-12-10",
+ "generatedAt": "2026-12-11T13:18:41.148Z",
+ "searched": [
+  "AP game recaps for all 13 games, via ESPN's summary API (article.story)",
+  "Web search: NBA.com Starting 5 for 12/10/26 (not indexed yet), Rockets-Clippers and Wizards-Pacers coverage",
+  "landofbasketball.com daily summary 12/10/26 (declined by the site)"
+ ],
+ "summary": "13 games; the night's biggest numbers were Washington's 20 blocks, Miami's 50-point win and the end of Scottie Barnes's 30-point run. 14 of 15 claims check out (the AP headline calling Warriors-Nuggets the season's highest-scoring game is wrong); 12 were on the site or NBA Live, and 2 went unsaid: Miami's margin was the season's second-biggest, and Daniel Gafford is 7-for-7 from three this season.",
+ "items": [
+  {
+   "claim": "Washington blocked 20 shots against Indiana, tying the franchise mark from the Bullets' 20 against the Pacers in Feb. 1987; no NBA team had blocked 20 since the Lakers in Jan. 2020.",
+   "team": "WAS",
+   "source": "AP recap (Pacers at Wizards)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: WAS 20 blocks (K. George 6, A. Davis 5, A. Sarr 4). Site: 'WAS had 20 blocks on 12/10 (IND): tying the most in a game in franchise history, by its media guide (also 20, 2/26/87)' and 'the most by any team in a game this season (was MIA 14, 11/14)'. NBA Live: 📊 MOST BLOCKS THIS SEASON (teamlive mark 14 before tip). The 'since 2020' part is beyond our team data (team blocks kept for this season only)."
+  },
+  {
+   "claim": "Miami's 139-89 rout of Cleveland, a 50-point margin, is the NBA's second-largest win this season, behind Golden State's 51-point win over New Orleans on Nov. 9.",
+   "team": "MIA",
+   "source": "AP recap (Cavaliers at Heat)",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Season results: biggest margins are GSW 138-87 NOP (11/9, 51), then MIA 139-89 CLE (12/10, 50), then ATL 128-81 CHA (47). The site has the Cavaliers' side ('first loss by 50 or more since 1/11/11'), Miami's 39 assists and the wire-to-wire win, but not the margin's season rank. NBA Live's 📊 BIGGEST WIN THIS SEASON fires only above 51. AP's franchise claim (2nd-biggest ever, behind 142-82 vs POR 3/29/24) holds in our results since 2016-17; earlier seasons are beyond our data.",
+   "cut": "Margin of victory in the season's top 3 (not only a new best): a morning line from the season's results, e.g. 'the 2nd-biggest win in the NBA this season'."
+  },
+  {
+   "claim": "AP's headline called Warriors 142, Nuggets 117 the highest-scoring game of the season.",
+   "team": "GSW",
+   "source": "AP recap headline (Nuggets at Warriors)",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "259 combined points. Higher this season: DEN 151-145 CHI on 11/22 (296), DET 144-140 WAS on 11/12 (284), DEN 141-135 NOP on 10/24 (276). The 142 is Golden State's own season high (previous 138), not the league's (DEN 151). The story's text says it right ('a season high in points')."
+  },
+  {
+   "claim": "Golden State had a season-best 40 assists against Denver.",
+   "team": "GSW",
+   "source": "AP recap (Nuggets at Warriors)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 40 assists (previous season high 37). Site: 'They also had 40 assists: their most this season; the most the Nuggets have allowed this season' (team marks line, with 55 field goals, the most by any team this season)."
+  },
+  {
+   "claim": "Brandin Podziemski didn't miss from the field: 23 points on 9-for-9 shooting.",
+   "player": "Brandin Podziemski",
+   "team": "GSW",
+   "source": "AP recap (Nuggets at Warriors)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 9-9 FG, 3-3 3PT, 23 points, 7 rebounds, 7 assists. Site: Streaks & outliers odd lines, '9-for-9 from the field' (8+ field goals without a miss; last: Zion Williamson 9-for-9, 11/8)."
+  },
+  {
+   "claim": "Milwaukee held Scottie Barnes to 27, ending his run of five straight 30-point games, which had matched the Raptors' record shared with Gary Trent Jr. (2021-22).",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "AP recap (Raptors at Bucks)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "His games: 31, 34, 41, 39 (missed 12/2), 54, then 27 last night. Before the game: briefing and prep, 'Scottie Barnes has 30+ points in 5 straight games … one more tonight would be the longest such run by a Raptors player since at least 1973-74 (5 straight: DeMar DeRozan '16-17, Gary Trent Jr. …)'. After: 'Scottie Barnes's run of 5 straight games with 30+ points ended 12/10 (27 points)'."
+  },
+  {
+   "claim": "The Knicks rallied from 13 down to win at Charlotte, ending a five-game losing streak, their longest since 2022-23.",
+   "team": "NYK",
+   "source": "AP recap (Knicks at Hornets)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: NYK lost 5 straight from 11/27; their last losing streak of 5+ was 5 games from 12/21/22. NBA Live: 🧊 TEAM STREAK ENDS (teamlive runs had NYK's 5-game skid before tip). Site: 'NYK ended a 5-game losing streak 12/10: won at CHA 114-103'."
+  },
+  {
+   "claim": "Sacramento (now 3-20) beat Minnesota 109-106, ending a six-game losing streak and winning for the first time under interim coach Mike Woodson.",
+   "team": "SAC",
+   "source": "AP recap (Timberwolves at Kings)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: SAC now 3-20, after 6 straight losses. Site: 'SAC ended a 6-game losing streak (the NBA's longest active losing streak) 12/10: beat MIN 109-106'. NBA Live: 🧊 TEAM STREAK ENDS (SAC's 6-game skid was in teamlive runs before tip). Before the game, prep also had 'The Kings haven't won two straight games this season'."
+  },
+  {
+   "claim": "Houston won its seventh straight game and is 13-1 at home, the NBA's best home record.",
+   "team": "HOU",
+   "source": "AP recap (Rockets at Clippers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: HOU has won 7 straight (19-5); home 13-1 (next best: GSW 10-2); road 6-4. Site: Streaks & outliers team streaks, HOU W7 (home W9)."
+  },
+  {
+   "claim": "Kevin Durant scored a season-high 33, with 18 of them in the first quarter.",
+   "player": "Kevin Durant",
+   "team": "HOU",
+   "source": "AP recap (Rockets at Clippers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 33 points (previous season high 32), 5 threes; quarter lines: 18 points in the 1st. Site: Streaks & outliers, season high (previous 32) and season-high 5 threes; also 'his 80th 30-point game since turning 35, tied for the 2nd-most since 1973-74'. NBA Live: 💥 QUARTER EXPLOSION (15+ in a quarter)."
+  },
+  {
+   "claim": "Alperen Sengun had a triple-double, 21 points, 10 rebounds and 11 assists, in the win at the Clippers.",
+   "player": "Alperen Şengün",
+   "team": "HOU",
+   "source": "AP recap (Rockets at Clippers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 21-10-11. Site: 'a triple-double for the 4th time this season, 2nd-most in the NBA' and 'already as many as in all of last season (4 in 72 games)'. NBA Live: in-game triple-double card."
+  },
+  {
+   "claim": "Rookie Mikel Brown Jr. scored a career-high 29 in Brooklyn's overtime win over New Orleans.",
+   "player": "Mikel Brown Jr.",
+   "team": "BKN",
+   "source": "AP recap (Pelicans at Nets)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 29 points, 5 threes (previous career high 24; no seasons before this one). Site: Streaks & outliers, career high (previous 24). NBA Live: ⭐ CAREER HIGH (rookie floor 15)."
+  },
+  {
+   "claim": "Daniel Gafford hit both of his threes and is 7-for-7 from deep this season; before this season he had never made a 3-pointer (one career attempt).",
+   "player": "Daniel Gafford",
+   "team": "DAL",
+   "source": "AP recap (Trail Blazers at Mavericks)",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 2-2 3PT last night, 7-7 on the season. Career logs: 0-for-1 from three in 433 games before 2026-27. The site has only 'averaging 1.7 threes over his last 3 games … up from 0.1' (shifts), not the perfect season mark or the career first. NBA Live's no-miss cards are single-game only.",
+   "cut": "Season-long perfect shooting: a player's most makes this season without a miss by shot type (3PT, FT), e.g. 'X is 7-for-7 from three this season', with the career mark when he had few makes before."
+  },
+  {
+   "claim": "Deni Avdija scored 27 but committed 11 turnovers, as Portland turned it over a season-high 26 times.",
+   "player": "Deni Avdija",
+   "team": "POR",
+   "source": "AP recap (Trail Blazers at Mavericks)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 11 turnovers, tying the most by any player this season (Luka Dončić, 11 on 10/23). Portland's 26 turnovers beat their previous season high of 24. Site: season highs table, NBA single-game bests, turnovers 11 (Avdija 12/10, Dončić 10/23)."
+  },
+  {
+   "claim": "Philadelphia missed 17 of 20 threes in a 110-93 home loss to Cunningham- and Duren-less Detroit.",
+   "team": "PHI",
+   "source": "AP recap (Pistons at 76ers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: PHI 3-for-20 from three. Site: 'The 76ers made 3 threes vs the Pistons: the fewest by any team this season.' NBA Live: 📊 FEWEST THREES THIS SEASON (teamlive mark before tip: 4)."
+  }
+ ]
+}

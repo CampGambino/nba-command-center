@@ -1,165 +1,142 @@
 {
- "id": "2026-12-08",
- "date": "2026-12-08",
- "generatedAt": "2026-12-09T13:20:04.391Z",
+ "id": "2026-12-10",
+ "date": "2026-12-10",
+ "generatedAt": "2026-12-11T13:18:41.148Z",
  "searched": [
-  "ESPN summary API: AP recaps for both NBA Cup semifinals (401937079, 401937080)",
-  "ESPN: Wembanyama drops 35 as Spurs steamroll Grizzlies",
-  "ESPN recap: Celtics 111-97 Hawks",
-  "San Antonio Express-News via Yahoo: 3 takeaways",
-  "Yahoo Sports live blogs: Celtics-Hawks and Grizzlies-Spurs",
-  "NBC Sports player news: Wembanyama scores 35",
-  "WSB-TV/AP via Yahoo: Celtics eliminate Hawks"
+  "AP game recaps for all 13 games, via ESPN's summary API (article.story)",
+  "Web search: NBA.com Starting 5 for 12/10/26 (not indexed yet), Rockets-Clippers and Wizards-Pacers coverage",
+  "landofbasketball.com daily summary 12/10/26 (declined by the site)"
  ],
- "summary": "Both NBA Cup semifinals were blowouts: Victor Wembanyama scored 20 in the first quarter and 35 overall as San Antonio led wire-to-wire at Memphis to reach a second straight Cup final, and Jayson Tatum hit a season-high seven threes as Boston won at Atlanta to reach its first. 15 claims: 11 true, 1 wrong, 3 can't check. 6 found (all 6 by the site, 2 also by NBA Live), 5 missed: four of them Cup bracket history (Spurs' second final, Celtics' first, Hawks' second semifinal loss) or Wembanyama's 2-7 career record vs Memphis, plus Castle's five 20-point games in seven.",
+ "summary": "13 games; the night's biggest numbers were Washington's 20 blocks, Miami's 50-point win and the end of Scottie Barnes's 30-point run. 14 of 15 claims check out (the AP headline calling Warriors-Nuggets the season's highest-scoring game is wrong); 12 were on the site or NBA Live, and 2 went unsaid: Miami's margin was the season's second-biggest, and Daniel Gafford is 7-for-7 from three this season.",
  "items": [
   {
-   "claim": "Jayson Tatum scored 33 with 10 rebounds and made a season-high seven 3-pointers (on 11 tries) as Boston beat Atlanta to reach the NBA Cup final",
-   "player": "Jayson Tatum",
-   "team": "BOS",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937079",
+   "claim": "Washington blocked 20 shots against Indiana, tying the franchise mark from the Bullets' 20 against the Pacers in Feb. 1987; no NBA team had blocked 20 since the Lakers in Jan. 2020.",
+   "team": "WAS",
+   "source": "AP recap (Pacers at Wizards)",
    "verdict": "true",
    "ours": "found",
-   "note": "BOS box score: 33 pts, 10-17 FG, 7-11 3PT, 10 reb. Previous season high 6 threes (11/24 vs WAS); career high is 9, so not a career high. Streaks & outliers: 7 threes, season high (previous 6). Briefing after the game: his 7th game with 30+ points, 10+ rebounds and 7+ threes. NBA Live: 🏆 CUP LIST (7 threes is 2nd-most in any Cup knockout game, behind Marcus Smart's 8, in cupbests.json before tip)."
+   "note": "Box score: WAS 20 blocks (K. George 6, A. Davis 5, A. Sarr 4). Site: 'WAS had 20 blocks on 12/10 (IND): tying the most in a game in franchise history, by its media guide (also 20, 2/26/87)' and 'the most by any team in a game this season (was MIA 14, 11/14)'. NBA Live: 📊 MOST BLOCKS THIS SEASON (teamlive mark 14 before tip). The 'since 2020' part is beyond our team data (team blocks kept for this season only)."
   },
   {
-   "claim": "Victor Wembanyama scored 20 points in the first quarter, hitting four threes, on his way to 35 points and 14 rebounds",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "ESPN story; Express-News",
-   "url": "https://www.espn.com/nba/story/_/id/50729150/victor-wembanyama-spurs-steamroll-grizzlies-reach-nba-cup-final",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter lines: 20 in the 1st (6-9 FG, 4-5 3PT, 4-5 FT), then 4, 8 and 3 = 35; 14 reb in the box score. Game Flow: in the season's top player quarters (quarters and bigQuarters lists, 20 in the 1st vs MEM). NBA Live: 15+ points in a quarter."
-  },
-  {
-   "claim": "That was the third 20-point quarter of Wembanyama's career",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "Express-News via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/3-takeaways-wembanyamas-35-points-083211590.html",
-   "verdict": "can't check",
-   "ours": "n/a",
-   "note": "Game Flow's season quarter list has this as his only 20-point quarter this season; we don't keep player quarter lines from earlier seasons (only last season's 4th quarters)."
-  },
-  {
-   "claim": "Wembanyama has scored 25 or more in 10 straight games",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "NBC Sports player news",
-   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-09/wembanyama-scores-35-spurs-return-to-cup-final",
-   "verdict": "true",
-   "ours": "found",
-   "note": "SAS logs since 11/15: 26, 25, 32, 50, 44, 25, 40, 34, 40, 35 (12 on 11/13 before it). Streaks & outliers: 25+ points, 10 straight since 11/15 (his own best before: 5); also 20+ in 10 straight and 30+ in 4 straight."
-  },
-  {
-   "claim": "Wembanyama came in 2-7 in his career against Memphis, his worst record against any West team, scoring about 21.8 a game against them",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "Express-News via Yahoo",
-   "url": "https://sports.yahoo.com/nba/articles/3-takeaways-wembanyamas-35-points-083211590.html",
+   "claim": "Miami's 139-89 rout of Cleveland, a 50-point margin, is the NBA's second-largest win this season, behind Golden State's 51-point win over New Orleans on Nov. 9.",
+   "team": "MIA",
+   "source": "AP recap (Cavaliers at Heat)",
    "verdict": "true",
    "ours": "missed",
-   "note": "Career logs: 9 regular-season games vs MEM through 2025-26, 2-7, 196 points (21.8); next-worst West records DEN 2-5 and MIN 3-6. This was the teams' first meeting this season. His 35 is also his most against Memphis (previous 31, 3/22/24). No line on the site gave his record vs MEM.",
-   "cut": "A player's career W-L against tonight's opponent when it is his worst (or best) against any team or conference, from the career logs"
+   "note": "Season results: biggest margins are GSW 138-87 NOP (11/9, 51), then MIA 139-89 CLE (12/10, 50), then ATL 128-81 CHA (47). The site has the Cavaliers' side ('first loss by 50 or more since 1/11/11'), Miami's 39 assists and the wire-to-wire win, but not the margin's season rank. NBA Live's 📊 BIGGEST WIN THIS SEASON fires only above 51. AP's franchise claim (2nd-biggest ever, behind 142-82 vs POR 3/29/24) holds in our results since 2016-17; earlier seasons are beyond our data.",
+   "cut": "Margin of victory in the season's top 3 (not only a new best): a morning line from the season's results, e.g. 'the 2nd-biggest win in the NBA this season'."
   },
   {
-   "claim": "The Spurs led wire-to-wire in their 109-91 win at Memphis",
-   "team": "SAS",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/story/_/id/50729150/victor-wembanyama-spurs-steamroll-grizzlies-reach-nba-cup-final",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow leadTable: SAS wireGames lists 12/8 at MEM 109-91, their 2nd wire-to-wire win this season (also 11/13 vs GSW)."
-  },
-  {
-   "claim": "San Antonio is the first team to reach two NBA Cup finals, returning for a second straight year after losing last year's to the Knicks",
-   "team": "SAS",
-   "source": "Express-News via Yahoo; AP recap",
-   "url": "https://sports.yahoo.com/nba/articles/3-takeaways-wembanyamas-35-points-083211590.html",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "cuphistory.json finals: 2023 LAL over IND, 2024 MIL over OKC, 2025 NYK over SAS (124-113); SAS now the only franchise with two final trips. No line on the site said it.",
-   "cut": "A franchise's NBA Cup knockout history after each knockout game (first semifinal/final, Nth final, back-to-back finals, Nth semifinal loss), from cuphistory.json"
-  },
-  {
-   "claim": "The Celtics reached the NBA Cup final for the first time",
-   "team": "BOS",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937079",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "cuphistory.json: BOS had never played in a Cup semifinal or final before (out in the 2023 quarterfinals); the 2026 semifinal was its first. Not on the site.",
-   "cut": "A franchise's NBA Cup knockout history after each knockout game (first semifinal/final, Nth final, Nth semifinal loss), from cuphistory.json"
-  },
-  {
-   "claim": "Atlanta has now lost in the NBA Cup semifinals twice",
-   "team": "ATL",
-   "source": "AP recap",
-   "url": "https://sports.yahoo.com/nba/articles/boston-celtics-eliminate-atlanta-hawks-112002751.html",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "cuphistory.json: ATL lost the 2024 semifinal at MIL 110-102 and the 2026 semifinal to BOS 111-97; no other ATL semifinal. Not on the site.",
-   "cut": "A franchise's NBA Cup knockout history after each knockout game (first semifinal/final, Nth final, Nth semifinal loss), from cuphistory.json"
-  },
-  {
-   "claim": "Boston is the first wild-card team to reach a Cup final, and San Antonio became the second hours later",
-   "source": "Yahoo Sports live blog",
-   "url": "https://sports.yahoo.com/nba/live/celtics-hawks-nba-cup-live-updates-score-semifinals-stats-highlights-231713589.html",
-   "verdict": "can't check",
-   "ours": "n/a",
-   "note": "cuphistory.json has every Cup game and round but not group assignments or how each team qualified (BOS, ATL, SAS and MEM all went 3-1 in group play; ATL beat BOS 87-86 on 11/27), so wild-card status can't be confirmed from our files."
-  },
-  {
-   "claim": "Mitchell Robinson led Boston with 15 rebounds off the bench",
-   "player": "Mitchell Robinson",
-   "team": "BOS",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937079",
-   "verdict": "true",
-   "ours": "found",
-   "note": "BOS box score: 15 reb (4 off) in 21 min. Streaks & outliers: 15 rebounds, season high (previous 10; averages 5.5). Career high is 22, so not a career high."
-  },
-  {
-   "claim": "Eight of Robinson's rebounds came in the fourth quarter",
-   "player": "Mitchell Robinson",
-   "team": "BOS",
-   "source": "AP recap",
-   "url": "https://sports.yahoo.com/nba/articles/boston-celtics-eliminate-atlanta-hawks-112002751.html",
+   "claim": "AP's headline called Warriors 142, Nuggets 117 the highest-scoring game of the season.",
+   "team": "GSW",
+   "source": "AP recap headline (Nuggets at Warriors)",
    "verdict": "wrong",
    "ours": "n/a",
-   "note": "Our 4th-quarter line (history/results q4) credits him with 9 rebounds in the 4th (8:39, +9), leaving 6 for the first three quarters; the 15 total matches. Likely a scoring difference in ESPN's play-by-play."
+   "note": "259 combined points. Higher this season: DEN 151-145 CHI on 11/22 (296), DET 144-140 WAS on 11/12 (284), DEN 141-135 NOP on 10/24 (276). The 142 is Golden State's own season high (previous 138), not the league's (DEN 151). The story's text says it right ('a season high in points')."
   },
   {
-   "claim": "Atlanta missed its first eight shots of the fourth quarter",
-   "team": "ATL",
-   "source": "Yahoo Sports live blog",
-   "url": "https://sports.yahoo.com/nba/live/celtics-hawks-nba-cup-live-updates-score-semifinals-stats-highlights-231713589.html",
-   "verdict": "can't check",
-   "ours": "n/a",
-   "note": "We don't keep shot order. Our 4th-quarter lines do have ATL at 3-21 from the field (14.3%) for a 14-point quarter after scoring 38 in the 3rd, which fits; NBA Live's cold-quarter check (30% or worse on 12+ shots) would fire on that."
-  },
-  {
-   "claim": "Onyeka Okongwu had 19 points, 14 rebounds and 8 assists for Atlanta",
-   "player": "Onyeka Okongwu",
-   "team": "ATL",
-   "source": "AP recap",
-   "url": "https://www.espn.com/nba/recap?gameId=401937079",
+   "claim": "Golden State had a season-best 40 assists against Denver.",
+   "team": "GSW",
+   "source": "AP recap (Nuggets at Warriors)",
    "verdict": "true",
    "ours": "found",
-   "note": "ATL box score: 19 pts (5-12 3PT), 14 reb, 8 ast. Streaks & outliers: 8 assists ties his career high (averages 2.4; season high was 7); 5 threes ties his season high."
+   "note": "Box score: 40 assists (previous season high 37). Site: 'They also had 40 assists: their most this season; the most the Nuggets have allowed this season' (team marks line, with 55 field goals, the most by any team this season)."
   },
   {
-   "claim": "Stephon Castle scored 20, his ninth 20-point game of the season and fifth in his last seven",
-   "player": "Stephon Castle",
-   "team": "SAS",
-   "source": "NBC Sports player news",
-   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-09/wembanyama-scores-35-spurs-return-to-cup-final",
+   "claim": "Brandin Podziemski didn't miss from the field: 23 points on 9-for-9 shooting.",
+   "player": "Brandin Podziemski",
+   "team": "GSW",
+   "source": "AP recap (Nuggets at Warriors)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 9-9 FG, 3-3 3PT, 23 points, 7 rebounds, 7 assists. Site: Streaks & outliers odd lines, '9-for-9 from the field' (8+ field goals without a miss; last: Zion Williamson 9-for-9, 11/8)."
+  },
+  {
+   "claim": "Milwaukee held Scottie Barnes to 27, ending his run of five straight 30-point games, which had matched the Raptors' record shared with Gary Trent Jr. (2021-22).",
+   "player": "Scottie Barnes",
+   "team": "TOR",
+   "source": "AP recap (Raptors at Bucks)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "His games: 31, 34, 41, 39 (missed 12/2), 54, then 27 last night. Before the game: briefing and prep, 'Scottie Barnes has 30+ points in 5 straight games … one more tonight would be the longest such run by a Raptors player since at least 1973-74 (5 straight: DeMar DeRozan '16-17, Gary Trent Jr. …)'. After: 'Scottie Barnes's run of 5 straight games with 30+ points ended 12/10 (27 points)'."
+  },
+  {
+   "claim": "The Knicks rallied from 13 down to win at Charlotte, ending a five-game losing streak, their longest since 2022-23.",
+   "team": "NYK",
+   "source": "AP recap (Knicks at Hornets)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: NYK lost 5 straight from 11/27; their last losing streak of 5+ was 5 games from 12/21/22. NBA Live: 🧊 TEAM STREAK ENDS (teamlive runs had NYK's 5-game skid before tip). Site: 'NYK ended a 5-game losing streak 12/10: won at CHA 114-103'."
+  },
+  {
+   "claim": "Sacramento (now 3-20) beat Minnesota 109-106, ending a six-game losing streak and winning for the first time under interim coach Mike Woodson.",
+   "team": "SAC",
+   "source": "AP recap (Timberwolves at Kings)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: SAC now 3-20, after 6 straight losses. Site: 'SAC ended a 6-game losing streak (the NBA's longest active losing streak) 12/10: beat MIN 109-106'. NBA Live: 🧊 TEAM STREAK ENDS (SAC's 6-game skid was in teamlive runs before tip). Before the game, prep also had 'The Kings haven't won two straight games this season'."
+  },
+  {
+   "claim": "Houston won its seventh straight game and is 13-1 at home, the NBA's best home record.",
+   "team": "HOU",
+   "source": "AP recap (Rockets at Clippers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: HOU has won 7 straight (19-5); home 13-1 (next best: GSW 10-2); road 6-4. Site: Streaks & outliers team streaks, HOU W7 (home W9)."
+  },
+  {
+   "claim": "Kevin Durant scored a season-high 33, with 18 of them in the first quarter.",
+   "player": "Kevin Durant",
+   "team": "HOU",
+   "source": "AP recap (Rockets at Clippers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 33 points (previous season high 32), 5 threes; quarter lines: 18 points in the 1st. Site: Streaks & outliers, season high (previous 32) and season-high 5 threes; also 'his 80th 30-point game since turning 35, tied for the 2nd-most since 1973-74'. NBA Live: 💥 QUARTER EXPLOSION (15+ in a quarter)."
+  },
+  {
+   "claim": "Alperen Sengun had a triple-double, 21 points, 10 rebounds and 11 assists, in the win at the Clippers.",
+   "player": "Alperen Şengün",
+   "team": "HOU",
+   "source": "AP recap (Rockets at Clippers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 21-10-11. Site: 'a triple-double for the 4th time this season, 2nd-most in the NBA' and 'already as many as in all of last season (4 in 72 games)'. NBA Live: in-game triple-double card."
+  },
+  {
+   "claim": "Rookie Mikel Brown Jr. scored a career-high 29 in Brooklyn's overtime win over New Orleans.",
+   "player": "Mikel Brown Jr.",
+   "team": "BKN",
+   "source": "AP recap (Pelicans at Nets)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 29 points, 5 threes (previous career high 24; no seasons before this one). Site: Streaks & outliers, career high (previous 24). NBA Live: ⭐ CAREER HIGH (rookie floor 15)."
+  },
+  {
+   "claim": "Daniel Gafford hit both of his threes and is 7-for-7 from deep this season; before this season he had never made a 3-pointer (one career attempt).",
+   "player": "Daniel Gafford",
+   "team": "DAL",
+   "source": "AP recap (Trail Blazers at Mavericks)",
    "verdict": "true",
    "ours": "missed",
-   "note": "SAS logs: 20+ on 10/20, 11/13, 11/15, 11/19, 11/23, 11/25, 11/27, 11/30, 12/8 = 9 of 24; last seven 28, 20, 26, 17, 27, 14, 20 = 5. The site has his three-point run (prep: 37-77 since 11/13) but not the 20-point count.",
-   "cut": "Count of N+ point games in a player's last K games when well above his season rate (e.g. 5 of 7 vs 9 of 24), alongside shifts.json's average shifts"
+   "note": "Box scores: 2-2 3PT last night, 7-7 on the season. Career logs: 0-for-1 from three in 433 games before 2026-27. The site has only 'averaging 1.7 threes over his last 3 games … up from 0.1' (shifts), not the perfect season mark or the career first. NBA Live's no-miss cards are single-game only.",
+   "cut": "Season-long perfect shooting: a player's most makes this season without a miss by shot type (3PT, FT), e.g. 'X is 7-for-7 from three this season', with the career mark when he had few makes before."
+  },
+  {
+   "claim": "Deni Avdija scored 27 but committed 11 turnovers, as Portland turned it over a season-high 26 times.",
+   "player": "Deni Avdija",
+   "team": "POR",
+   "source": "AP recap (Trail Blazers at Mavericks)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: 11 turnovers, tying the most by any player this season (Luka Dončić, 11 on 10/23). Portland's 26 turnovers beat their previous season high of 24. Site: season highs table, NBA single-game bests, turnovers 11 (Avdija 12/10, Dončić 10/23)."
+  },
+  {
+   "claim": "Philadelphia missed 17 of 20 threes in a 110-93 home loss to Cunningham- and Duren-less Detroit.",
+   "team": "PHI",
+   "source": "AP recap (Pistons at 76ers)",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: PHI 3-for-20 from three. Site: 'The 76ers made 3 threes vs the Pistons: the fewest by any team this season.' NBA Live: 📊 FEWEST THREES THIS SEASON (teamlive mark before tip: 4)."
   }
  ]
 }
