@@ -27,8 +27,8 @@
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
-   "events": 9,
-   "markets": 27
+   "events": 10,
+   "markets": 30
   },
   "KXNBATRADE": {
    "title": "Pro Basketball Trade",
@@ -127,8 +127,8 @@
   },
   "KXNBAOT": {
    "title": "NBA Overtime",
-   "events": 9,
-   "markets": 9
+   "events": 10,
+   "markets": 10
   },
   "KXNBASTATAVG": {
    "title": "NBA Player Stat Average",
@@ -202,8 +202,8 @@
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
-   "events": 9,
-   "markets": 27
+   "events": 10,
+   "markets": 30
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -267,8 +267,8 @@
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
-   "events": 27,
-   "markets": 54
+   "events": 30,
+   "markets": 60
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -277,8 +277,8 @@
   },
   "KXNBA1Q": {
    "title": "NBA 1st Quarter Winner",
-   "events": 9,
-   "markets": 27
+   "events": 10,
+   "markets": 30
   },
   "KXNBAH2HPTS": {
    "title": "NBA Head-to-Head Points",
@@ -287,8 +287,8 @@
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
-   "events": 9,
-   "markets": 27
+   "events": 10,
+   "markets": 30
   },
   "KXNBADRAFTPICK": {
    "title": "NBA Draft Pick",
@@ -307,8 +307,8 @@
   },
   "KXNBATOTALPRECISE": {
    "title": "NBA Total Points Range",
-   "events": 9,
-   "markets": 2358
+   "events": 10,
+   "markets": 2620
   },
   "KXNBA1STTEAM": {
    "title": "All-NBA 1st Team",
@@ -377,8 +377,8 @@
   },
   "KXNBA3Q": {
    "title": "NBA 3rd Quarter Winner",
-   "events": 9,
-   "markets": 27
+   "events": 10,
+   "markets": 30
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -462,8 +462,8 @@
   },
   "KXNBA2H": {
    "title": "NBA 2nd Half Winner",
-   "events": 9,
-   "markets": 27
+   "events": 10,
+   "markets": 30
   },
   "KXNBA": {
    "title": "Pro Basketball Champion",
@@ -559,25 +559,25 @@
   "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMVP-27": "Victor Wembanyama 68%",
-  "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
+  "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBASIXTH-27": "Jrue Holiday 30%",
-  "KXNBAATLANTIC-26": "Boston 50%",
   "KXNBADPOY-27": "Victor Wembanyama 81%",
   "KXNBARECORD-27BEST": "San Antonio 47%",
-  "KXNBARECORD-27WORST": "Sacramento 73%",
+  "KXNBARECORD-27WORST": "Sacramento 72%",
   "KXNBACOY-27": "Tuomas Iisalo 18%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBAATLANTIC-26": "Boston 55%",
+  "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBANORTHWEST-26": "Minnesota 55%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
+  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBACUP-26": "San Antonio 56%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBACUP-26": "San Antonio 57%",
-  "KXNBAEAST-27": "Boston 22%",
-  "KXNBAEFINMVP-27": "Tyrese Maxey 20%"
+  "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
+  "KXNBAEAST-27": "Boston 22%"
  }
 }
