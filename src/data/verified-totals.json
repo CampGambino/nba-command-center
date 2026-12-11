@@ -87,6 +87,7 @@
     {"player": "Anthony Davis", "stat": "reb", "scope": "career", "value": 8809, "notes": 8808, "asOf": "2026-11-30", "season": 172, "seen": "Basketball Reference 8,809 and ESPN 8,809; the Wizards' notes 8,808 (the user, 11/30)"},
     {"player": "Dolph Schayes", "stat": "ftm", "scope": "career", "value": 6712, "asOf": "2026-11-16", "season": 0},
     {"player": "Rudy Gobert", "stat": "blk", "scope": "career", "value": 1862, "notes": 1861, "asOf": "2026-12-01", "season": 20, "seen": "Basketball Reference 1,862 (14 seasons, 20 games of 2026-27) and ESPN 1,862; the Timberwolves' notes 1,861 (the user, 12/2, during MIN-POR)"},
-    {"player": "Kyrie Irving", "stat": "ast", "scope": "career", "value": 4445, "notes": 4445, "asOf": "2026-12-04", "season": 81, "seen": "Basketball Reference 4,445 (2026-27: 81) and the Mavericks' notes 4,445; our box scores 4,446 (2015-16: 250 in ours, 249 on Basketball Reference). The user, 12/4."}
+    {"player": "Kyrie Irving", "stat": "ast", "scope": "career", "value": 4445, "notes": 4445, "asOf": "2026-12-04", "season": 81, "seen": "Basketball Reference 4,445 (2026-27: 81) and the Mavericks' notes 4,445; our box scores 4,446 (2015-16: 250 in ours, 249 on Basketball Reference). The user, 12/4."},
+    {"player": "LeBron James", "stat": "stl", "scope": "career", "value": 2436, "notes": 2435, "asOf": "2026-12-09", "season": 19, "seen": "Basketball Reference 2,436 (24 seasons; 2026-27: 19 in 18 games, every column of that row equal to our box scores) and ESPN 2,436; the 76ers' notes for DET-PHI: the milestone tracker needs 11 for 2,446 and 65 for 2,500 (2,435), while the same notes' all-time steals list has him at 2,436. The user, 12/10, during DET-PHI."}
   ]
 }

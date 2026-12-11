@@ -11877,6 +11877,22 @@ await bridgeChecks(ok, root);
       `home / road, the published file (0.316.0): ${H.lines.length} lines, each a home / road cut whose games and per-game numbers are the player's own totals in the table beside it (${H.players.length} players)`, bad.slice(0, 6).join("; "));
   }
 }
+// ---------- 0.316.1: LeBron James's steals, confirmed by Basketball Reference (the user's screenshot, 12/10) ----------
+{
+  const V = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "verified-totals.json"), "utf8")).rows.filter((r) => r.player === "LeBron James" && r.stat === "stl" && r.scope === "career");
+  // this season's steals in his games through the row's date, from the results store (a different road from the row: ESPN's box scores)
+  const dir = path.join(root, "history", "results");
+  let season = null, games = 0;
+  if (fs.existsSync(path.join(dir, "meta.json"))) {
+    const { allGames, loadStore } = await import("../src/situations/results.js");
+    const store = loadStore(dir, fs), names = JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf8")).names || {}, id = Object.keys(names).find((k) => names[k] === "LeBron James");
+    const mine = allGames(store).filter((g) => g.pl?.[id] && g.pl[id][2] > 0 && g.d >= "2026-10-01" && g.d <= (V[0]?.asOf || ""));
+    season = mine.reduce((s, g) => s + g.pl[id][13], 0); games = mine.length;
+  }
+  ok(V.length === 1 && V[0].value === 2436 && V[0].notes === 2435 && V[0].asOf === "2026-12-09" && V[0].season === 19 && (season == null || (season === 19 && games === 18)),
+    "verified totals (0.316.1; the user, 12/10, with Basketball Reference's page beside NBA Live's COUNT CHECK card, notes 2,435, ESPN 2,436: \"clarification on James steals\"): LeBron James's 2,436 career steals through 12/9 are on file as confirmed, with the notes' 2,435 beside them, and the row's 19 this season are his 19 in 18 games in our box scores",
+    JSON.stringify([V, season, games]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
