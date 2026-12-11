@@ -34,6 +34,13 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: grid; grid-template-columns: 74px 1fr; gap: 12px; }
   .card.out { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
   .card.thin { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+  .outs { grid-column: 1 / -1; background: var(--panel); border: 1px solid color-mix(in srgb, var(--bad) 55%, var(--line)); border-radius: var(--radius); padding: 10px 12px; }
+  .outs .oh { font-weight: 700; } .outs .oh b { color: var(--bad); font-weight: 800; margin-right: 6px; }
+  .outs .ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 0 18px; margin-top: 4px; }
+  .outs details { border-top: 1px solid var(--line); padding: 6px 0; }
+  .outs summary { cursor: pointer; font-size: 13.5px; line-height: 1.5; }
+  .outs summary .os { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+  .outs summary .chip { margin-left: 4px; vertical-align: 1px; }
   .big { text-align: center; }
   .big .n { font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
   .big .w { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.2; }
@@ -172,6 +179,14 @@ function card(p) {
     ${p.check ? `<div class="meta" style="color:var(--warn)">${p.check} game${p.check === 1 ? "" : "s"} at ESPN's 20 or 15 still to check against the play-by-play.</div>` : ""}
   </div></div>`;
 }
+// 0.321.0 (the user, 12/11: "Can you merge the disqualified players so more non disqualified players appear"): every candidate out of reach of 65
+// in one card, a line each, the latest first; a tap opens what his own card said.
+function outsCard(list) {
+  if (!list.length) return "";
+  const rows = list.slice().sort((a, b) => String(b.outSince || "").localeCompare(String(a.outSince || "")) || a.name.localeCompare(b.name)).map((p) => `<details><summary><span class="who">${esc(p.name)}</span><span class="team">${esc(teamOf(p))}</span>${awardChips(p)} <span class="os">${p.outSince ? `since ${md(p.outSince)} · ` : ""}${p.q} of ${p.teamGames} counted${p.alt ? " · 62 path open" : ""}</span></summary>
+    <div class="meta">${p.q} counted of ${p.teamGames} team games · ${p.left ?? "?"} left · needs ${p.need}.${p.alt ? ` 62-game path still open (needs a season-ending injury after his 62nd game; he has played ${Math.round((p.share || 0) * 100)}% of his team's games, 85% needed).` : " Can't reach 62 either."}${p.grievanceBy ? ` Grievance window closed ${md(p.grievanceBy)}.` : ""}${missedText(p) ? ` Not counted: ${esc(missedText(p))}.` : ""}</div></details>`).join("");
+  return `<div class="outs" id="outs"><div class="oh"><b>OUT</b>${list.length} award candidate${list.length === 1 ? "" : "s"} can't reach 65 games</div><div class="ol">${rows}</div></div>`;
+}
 const COLS = [
   ["name", "Player"], ["team", "Team"], ["stake", "Award"], ["q", "Counted", 1], ["teamGames", "Team games", 1], ["left", "Left", 1], ["need", "Needs", 1],
   ["canMiss", "Can miss", 1], ["shortUsed", "15-19 used", 1], ["pace", "On pace for", 1], ["missedN", "Not counted", 1], ["status", "Status"],
@@ -213,10 +228,11 @@ async function main() {
   if (later) notes.push(`${later} player-game${later === 1 ? "" : "s"} at ESPN's 20 or 15 minutes ${later === 1 ? "hasn't" : "haven't"} been checked against the play-by-play yet (ESPN rounds to the nearest minute, so a "20" can be 19:30): ${later === 1 ? "its" : "their"} Game Flow file comes with the next build. Counted as ESPN shows until then.`);
   if (stuck) { const who = D.players.filter((p) => p.border.some((b) => b.why === "miss")).map((p) => `${p.name} ${p.border.filter((b) => b.why === "miss").map((b) => md(b.d)).join(", ")}`); notes.push(`${stuck} player-game${stuck === 1 ? "" : "s"} at ESPN's 20 or 15 minutes couldn't be settled from the play-by-play (the rebuilt minutes don't match ESPN's): counted as ESPN shows, which may be 30 seconds generous. ${who.slice(0, 6).join("; ")}.`); }
   $("banner").innerHTML = notes.map((n) => `<div class="warn-banner">${esc(n)}</div>`).join("");
-  // the cards: candidates (or rotation players before the prices arrive), out of reach first, then the thinnest margins
+  // the cards: candidates (or rotation players before the prices arrive): those out of reach in one card, then the 12 thinnest margins
   const pool = D.players.filter((p) => hasOdds ? isCand(p) : isRot(p) && p.status !== "in");
-  const top = pool.filter((p) => p.status === "out" || p.status === "alive").sort((a, b) => (a.status === "out" ? -1 : 0) - (b.status === "out" ? -1 : 0) || a.canMiss - b.canMiss || a.name.localeCompare(b.name)).slice(0, 12);
-  $("cards").innerHTML = top.length ? top.map(card).join("") : `<div class="empty">Nobody tracking for an award is near the line.</div>`;
+  const outs = pool.filter((p) => p.status === "out");
+  const top = pool.filter((p) => p.status === "alive").sort((a, b) => a.canMiss - b.canMiss || a.name.localeCompare(b.name)).slice(0, 12);
+  $("cards").innerHTML = outs.length || top.length ? outsCard(outs) + top.map(card).join("") : `<div class="empty">Nobody tracking for an award is near the line.</div>`;
   const teams = [...new Set(D.players.map((p) => p.team).filter(Boolean))].sort();
   $("team").innerHTML += teams.map((t) => `<option>${t}</option>`).join("");
   ["team", "q", "tn"].forEach((id) => $(id).addEventListener("input", renderTable));

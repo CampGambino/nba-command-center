@@ -12106,6 +12106,17 @@ await bridgeChecks(ok, root);
     "checkpoints (0.320.1): the Nets-Pelicans trade of 12/10 (Michael Porter Jr. and Terance Mann for Trey Murphy III and Jordan Poole) splits both teams' seasons from 12/11, the game they played against each other that night counting as before",
     JSON.stringify([b && b.say, n && n.say]));
 }
+{
+  // 0.321.0 (the user, 12/11, with a phone screenshot of four OUT cards in a row: "Can you merge the disqualified players so more non disqualified players appear")
+  const pg = fs.readFileSync(new URL("../docs/awards.html", import.meta.url), "utf8");
+  const top = (pg.match(/const top = pool[^\n]+/) || [""])[0], put = (pg.match(/\$\("cards"\)\.innerHTML = [^\n]+/) || [""])[0], fn = (pg.match(/function outsCard\(list\) \{[\s\S]*?\n\}/) || [""])[0];
+  ok(/p\.status === "alive"\)/.test(top) && !/"out"/.test(top) && /\.slice\(0, 12\)/.test(top)
+    && /const outs = pool\.filter\(\(p\) => p\.status === "out"\);/.test(pg) && /outsCard\(outs\) \+ top\.map\(card\)/.test(put)
+    && /<details><summary>/.test(fn) && /p\.outSince/.test(fn) && /62 path open/.test(fn) && /Grievance window closed/.test(fn) && /Not counted:/.test(fn) && /can't reach 65 games/.test(fn)
+    && /\.outs \{ grid-column: 1 \/ -1;/.test(pg),
+    "awards page (0.321.0): the candidates out of reach of 65 share one card, a line each that opens to what his own card said, and the 12 cards are the 12 players still able to qualify with the fewest games to miss",
+    JSON.stringify([top.slice(0, 160), put.slice(0, 120), fn.length]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

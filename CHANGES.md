@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.321.0 (2026-12-11): the Awards page puts every ruled-out candidate in one card
+
+- **What:** `docs/awards.html`: the candidates who can no longer reach 65 games are one card at the top of "Closest to the line", a line each (name, team, award, the date he was ruled out, games counted, "62 path open" where it is), the latest first. A tap on a line opens what his own card said (games left and needed, the 62-game path, the grievance window, why games were not counted). The 12 cards under it are now all players who can still qualify, fewest games to miss first.
+- **Why:** the user, 12/11, with a phone screenshot of four OUT cards filling the screen: "Can you merge the disqualified players so more non disqualified players appear". With 0.320.0's wider list 7 of the 12 cards were ruled-out players.
+- **Seen (headless Chrome on 12/11's data):** at 390 px the 7 take 506 px where seven cards took about 2,100, and the first card under them is Haliburton (0 to miss); the 12 run to Joel Embiid (10), where they stopped at Alex Caruso (6). At 1280 px the lines sit three across. No page errors, no sideways scroll.
+- **Test:** one in a block "0.321.0" (the page's code: the merged card, the 12 from players still alive); it fails on 0.320.1's page. 1,886 checks pass.
+- **What it gives up:** a ruled-out player's bar is no longer shown (his counts are in the line and the table), and his detail is a tap away, not on the page.
+- **Unproven:** not seen on his phone; the card with 20 or more names late in the season (it grows a line a player; no cap).
+
 ## 0.320.1 (2026-12-11): a checkpoint for the Nets-Pelicans trade (Michael Porter Jr. for Trey Murphy III)
 
 - **What:** two entries in `src/data/checkpoints.json`, `bkn-murphy` and `nop-porter`, both from 12/11: each team's record, margin and players before and since the trade, with lines from each team's first game after it.
