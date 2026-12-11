@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.316.6 (2026-12-11): `docs/NBA-LIVE.md`: Kyrie Irving's assists line is in NBA Live 2026.12.10.3
+
+- **What:** two lines of the "ESPN's season lines that are wrong" bullet on `docs/NBA-LIVE.md`: Irving's line is no longer "given to the user" but in NBA Live. No code.
+- **Why:** NBA Live's note, pasted by the user 12/11, 12:10 AM: "NBA Live 2026.12.10.3 is in the repo. Kyrie Irving's career assists are one fewer than ESPN's total. We took one off ESPN's 2015-16 line (250 to 249). Checked on ESPN tonight: that season reads 250, and the career total is 4,454, so NBA Live shows 4,453."
+- **Checked against this side's numbers:** Basketball Reference had 4,445 through 12/4 with 81 this season, so 4,364 before it; ESPN's page tonight had 89 this season; 4,364 + 89 = 4,453, NBA Live's number.
+- **Test:** the 0.316.4 page test asks for the new words (fails on 0.316.5's page). 1,866 checks pass.
+
 ## 0.316.5 (2026-12-11): the buzz file is not called late the day after a night with no games
 
 - **What:** `src/site/selfcheck.js`. The morning buzz check writes `buzz.json` the morning after a night of games. The build's check called it late whenever the copy on the site was more than 30 hours old. Now it is late only when a night with games has gone by that the file doesn't cover (its `date` is before the latest game day, `highs.json`'s `through`) and that night's morning is over (8:13 AM ET plus 6 hours, which is what 30 hours came to on an ordinary day). Without both dates the 30 hours stand.

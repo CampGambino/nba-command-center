@@ -150,9 +150,9 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   ESPN's number. **What this side owes:** when a count is settled for the notes against ESPN (a Basketball Reference page
   the user sent agrees with the notes, 0.316.3), find the season where ESPN's line differs and give the user those five
   things for NBA Live's chat. The bridge sends no COUNT CHECK card for a settled count, so until NBA Live has the line its
-  ladder is the only thing still wrong. Sent so far: Turner (in 2026.12.10.2); Kyrie Irving's assists, ESPN id 6442,
-  2015-16, ESPN 250, right 249 (given to the user 12/10; ESPN's career total is one high, 4,365 through 2025-26 where
-  Basketball Reference has 4,364). No name the bridge uses changed.
+  ladder is the only thing still wrong. In NBA Live so far: Turner's blocks (2026.12.10.2) and Kyrie Irving's assists (2026.12.10.3: ESPN id 6442,
+  2015-16, ESPN 250, right 249; ESPN's career total is one high, 4,365 through 2025-26 where Basketball Reference has
+  4,364; on 12/10 ESPN's 4,454 read 4,453 in NBA Live). No name the bridge uses changed.
 - **When the data files are for a later night than the one NBA Live shows** (v68), nothing new is said about that
   night's games: the files' season counts already hold them. The cards already up stay, and the bridge's note says so.
 - **A failed download keeps the files read before** (v68).
