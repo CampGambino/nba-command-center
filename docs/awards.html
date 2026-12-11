@@ -126,13 +126,18 @@ const MISSED = { injury: "injury", rest: "rest", personal: "personal / not with 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 let D = null, VIEW = null, SORT = { k: "canMiss", dir: 1 }, OPEN = new Set();
 
-const isCand = (p) => !!p.stake && ((p.stake.mvp || 0) >= 3 || AWS.some((k) => (p.stake[k] || 0) >= 10));
+// 0.320.0 (the user, 12/11: "I want to keep stars"): who is a candidate is decided by the build and written on each row
+// (`cand`): an All-Star of the last three seasons, the markets' bar, 23 points a game, or listed earlier this season;
+// never before his first game of the season. A file from before 0.320.0 has no `cand` and is read by the markets' bar.
+const marketBar = (p) => !!p.stake && ((p.stake.mvp || 0) >= 3 || AWS.some((k) => (p.stake[k] || 0) >= 10));
+const isCand = (p) => (p.cand != null ? !!p.cand : marketBar(p));
 const isRot = (p) => p.teamGames >= 5 && p.full >= p.teamGames * 0.5;
 // 0.165.0 (the user, 11/25: "You can remove Kalshi odds from awards page"): the awards he is in the running for, by name.
 // No price is shown anywhere on this page; the markets still decide who is listed as a candidate (isCand).
 // Only the awards that make him a candidate (the same bar as isCand): with the number gone, a chip for a 1-cent price would
 // read as a real chance.
-const awardNames = (p) => p.stake ? AWS.filter((k) => (p.stake[k] || 0) >= (k === "mvp" ? 3 : 10)).sort((a, b) => p.stake[b] - p.stake[a]).map((k) => AW[k]) : [];
+// 0.320.0: a candidate the markets do not carry says what put him on the list (All-Star 2026, 25.1 points a game, or the award he was listed for earlier).
+const awardNames = (p) => { const a = p.stake ? AWS.filter((k) => (p.stake[k] || 0) >= (k === "mvp" ? 3 : 10)).sort((x, y) => p.stake[y] - p.stake[x]).map((k) => AW[k]) : []; return a.length || !p.cand ? a : p.allStar && p.allStar.length ? [`All-Star ${Math.max(...p.allStar)}`] : p.ppg != null ? [`${p.ppg.toFixed(1)} points a game`] : p.listedAs ? [p.listedAs] : []; };
 const awardChips = (p) => awardNames(p).map((n) => `<span class="chip aw">${n}</span>`).join("");
 const tnChip = (p) => p.tonight ? `<span class="chip ${/Out|Doubtful/i.test(p.tonight.status) ? "out" : "dtd"}" title="${esc(p.tonight.reason || "")}">${esc(p.tonight.status)} tonight</span>` : p.plays ? `<span class="chip tn">plays tonight</span>` : "";
 // 0.146.0: a released player reads "FA", as on every other page (national TV, clutch, 4th quarter).
@@ -190,7 +195,7 @@ function renderTable() {
     <tr class="prow" data-id="${p.id}"><td>${esc(p.name)}</td><td>${esc(teamOf(p) || "–")}</td><td>${awardChips(p) || '<span class="small">–</span>'}</td><td class="num">${p.q}</td><td class="num">${p.teamGames}</td><td class="num">${p.left ?? "–"}</td><td class="num">${p.need}</td>
     <td class="num">${p.status === "alive" ? p.canMiss : "–"}</td><td class="num">${p.shortUsed}/2</td><td class="num">${p.status === "alive" && !p.noGames ? p.pace : "–"}</td><td class="num">${p.teamGames - p.q}</td><td>${statusCell(p)} ${tnChip(p)}</td></tr>
     ${OPEN.has(p.id) ? `<tr class="detail"><td colspan="${COLS.length}">${esc(missedText(p) ? `Not counted: ${missedText(p)}.` : "Counted in every team game.")} ${p.under || p.short ? esc(`Games he played: ${p.full} at 20+ minutes, ${p.short} at 15-19 (${p.shortUsed} of them counted), ${p.under} under 15.`) : ""}${p.border.length ? `<br>Close calls on minutes: ${esc(borderText(p))}` : ""}${p.status === "out" && p.grievanceBy ? `<br>Out of reach since ${md(p.outSince)}; a grievance had to be filed by ${md(p.grievanceBy)}.` : ""}</td></tr>` : ""}`).join("")}</tbody>`;
-  $("tblNote").textContent = `${L.length} player${L.length === 1 ? "" : "s"}. ${VIEW === "cand" ? "Award candidates: players Kalshi's award markets have in the running for MVP, DPOY, Most Improved, All-NBA or All-Defensive." : VIEW === "rot" ? "Rotation players: 20+ minutes in at least half his team's games." : ""} Click a row for the games he didn't count in.`;
+  $("tblNote").textContent = `${L.length} player${L.length === 1 ? "" : "s"}. ${VIEW === "cand" ? "Award candidates: an All-Star in any of the last three seasons, a player Kalshi's award markets have in the running for MVP, DPOY, Most Improved, All-NBA or All-Defensive, or one averaging 23 points in at least half his team's games. Once listed, he stays listed for the season; nobody is listed before his first game." : VIEW === "rot" ? "Rotation players: 20+ minutes in at least half his team's games." : ""} Click a row for the games he didn't count in.`;
   document.querySelectorAll("#tbl th").forEach((th) => th.onclick = () => { const k = th.dataset.k; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: ["q", "pace"].includes(k) ? -1 : 1 }; renderTable(); });
   document.querySelectorAll("#tbl tr.prow").forEach((tr) => tr.onclick = () => { const id = tr.dataset.id; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); renderTable(); });
 }
@@ -200,7 +205,7 @@ async function main() {
   if (window.matchMedia("(max-width: 600px)").matches) $("rule").open = false;   // on a phone the cards come first
   D = await fetch("data/eligibility.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
   if (!D?.players) { $("sub").textContent = "No eligibility data yet: it appears with the next build."; return; }
-  const hasOdds = D.players.some((p) => p.stake);
+  const hasOdds = D.players.some((p) => p.stake || p.cand);   // 0.320.0: or a candidate by another way in
   $("sub").textContent = `Through ${md(D.through)} · ${D.players.length} players · ${hasOdds ? "" : "no award candidates on file yet · "}built ${new Date(D.generatedAt).toLocaleString([], { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
   const notes = [];
   if (!hasOdds) notes.push("The list of award candidates isn't on file yet (it comes with the hourly Kalshi read). Until then the cards show rotation players and the table starts on them.");
@@ -223,7 +228,7 @@ async function main() {
   const recent = D.players.filter((p) => p.status === "out" && p.outSince && isCand(p)).sort((a, b) => b.outSince.localeCompare(a.outSince));
   for (const p of recent) dl.push(`<li>${esc(p.name)} (${esc(p.team)}): 65 out of reach since ${md(p.outSince)}; grievance window to ${md(p.grievanceBy)}.</li>`);
   $("dateList").innerHTML = dl.join("") || `<li class="small">No dates yet.</li>`;
-  $("foot").innerHTML = `Minutes from ESPN's box scores. ESPN rounds to the nearest minute, so its 20s and 15s are settled from the play-by-play (Game Flow rebuilds each player's seconds from the substitutions). Team games left = 82 minus games played; a traded player's count runs across his teams. Who counts as an award candidate comes from Kalshi's award markets (its API); no prices are shown. The league's own count decides.`;
+  $("foot").innerHTML = `Minutes from ESPN's box scores. ESPN rounds to the nearest minute, so its 20s and 15s are settled from the play-by-play (Game Flow rebuilds each player's seconds from the substitutions). Team games left = 82 minus games played; a traded player's count runs across his teams. Who counts as an award candidate: an All-Star in any of the last three seasons (ESPN's All-Star rosters), a player Kalshi's award markets (its API) have in the running, or one averaging 23 points in at least half his team's games; once listed he stays listed for the season, and nobody is listed before his first game. The markets' prices decide only who is in the running there, and no prices are shown. The league's own count decides.`;
 }
 main();
 </script>

@@ -1560,7 +1560,7 @@ const INJURY_LATE_MIN = 90; // a report in use this far behind the clock (aftern
 // in those awards (history/kalshi/awards.json). ESPN rounds minutes, so its 20s and 15s are settled from Game Flow's
 // play-by-play seconds (a game without its Game Flow file yet is "to check" until the next build).
 try {
-  const { eligibility, eligibilityLines } = await import("../src/situations/eligibility.js");
+  const { eligibility, eligibilityLines, starsFor, keepListed } = await import("../src/situations/eligibility.js");
   const { listedIds } = await import("../src/injuries/history.js");
   const { expandFeeds } = await import("../src/gameflow/feeds.js");
   const { buildStints } = await import("../src/gameflow/model.js");
@@ -1589,14 +1589,20 @@ try {
   const nbaSeconds = {};
   { const LU = rdOpt(path.join(root, "docs", "data", "lineups.json"));
     if (LU?.secs) for (const [pi, list] of Object.entries(LU.secs)) { const espn = LU.players[pi]?.[2]; if (!espn) continue; for (const [gi, sec] of list) { const gid = LU.games[gi]?.[0]; if (gid) (nbaSeconds[gid] ??= {})[String(espn)] = sec; } } }
+  const seasonEndYear = store.season || Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 8 ? 1 : 0);
+  const candPath = path.join(root, "history", "award-candidates.json"), candMemo = rdOpt(candPath);
   const E = eligibility({ rows, names: NAMES, current: rosterChanges, seconds, checked, nbaSeconds, listings, tonight: rdOpt(path.join(root, "docs", "data", "injuries.json")), awards, today, through,
     seasonEnd: cal.length ? cal[cal.length - 1] : null, tonightTeams: new Set(tonight.flatMap((g) => [g.home, g.away])),
-    reports: Object.fromEntries(Object.entries(injByDate).map(([d, r]) => [d, r.rows || []])) });
+    reports: Object.fromEntries(Object.entries(injByDate).map(([d, r]) => [d, r.rows || []])),
+    // 0.320.0: the All-Stars of the last three seasons, and everyone listed so far this season
+    stars: starsFor(rdOpt(path.join(root, "src", "data", "all-stars.json")), seasonEndYear), listed: (candMemo && candMemo.season === seasonEndYear ? candMemo.listed : {}) });
+  { const next = keepListed(candMemo, E.players, today, seasonEndYear), text = JSON.stringify(next);
+    if (!candMemo || JSON.stringify(candMemo) !== text) fs.writeFileSync(candPath, text); }
   // the Watch List's lines (src/anticipate/tonight.js reads `lines`; it imports nothing from here, so the page's copy works alone)
   const lines = eligibilityLines({ ...E, today }, new Set(tonight.flatMap((g) => [g.home, g.away])), today);
   fs.writeFileSync(path.join(root, "docs", "data", "eligibility.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, awardsAt: awards?.at || null, ...E, lines }));
   const cand = E.players.filter((p) => p.stake);
-  console.log(`award eligibility: ${E.players.length} players; ${cand.length} priced in a covered award on Kalshi${awards ? "" : " (no Kalshi award prices on file yet)"}, ${E.counts.candidatesOut} of them out of reach of 65; borderline minutes: ${rebuilt} games rebuilt from play-by-play, ${noFile} without a Game Flow file yet, ${E.counts.toCheck} player-games still to check`);
+  console.log(`award eligibility: ${E.players.length} players; ${E.counts.candidates} award candidates (${cand.length} priced in a covered award on Kalshi${awards ? "" : ", no Kalshi award prices on file yet"}), ${E.counts.candidatesOut} of them out of reach of 65; borderline minutes: ${rebuilt} games rebuilt from play-by-play, ${noFile} without a Game Flow file yet, ${E.counts.toCheck} player-games still to check`);
 } catch (e) { warnings.push(`award eligibility: ${e.message}`); console.error(`award eligibility: ${e.stack || e.message}`); }
 // Tonight's matchups (src/records/matchup.js, 0.48): what's active or lopsided between the two teams and for each regular
 // against tonight's opponent, from the 2016-17 to 2025-26 back-fill plus this season's box scores.

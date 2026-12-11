@@ -12047,6 +12047,54 @@ await bridgeChecks(ok, root);
     && /stat-changes\.json/.test(dm) && /leaguedashplayerstats/.test(fr) && /season-totals\.json/.test(fr),
     "docs (0.319.0): NBA Live's page has stat-changes.json field by field (the scopes, old and new, a reversal, the team ids, the flags that are never applied, what a team row holds); the data page lists it; the NBA.com pull writes season-totals.json", "");
 }
+{
+  // 0.320.0 (the user, 12/11: "I want to keep stars. Maybe incorporate anyone who was an all star the last two seasons?"; "we should also account for
+  // rookies this season like cam boozer"; "What about anyone averaging 23 points per game"; "Yes" to the five-part rule): who is an award candidate
+  const EL = await import("../src/situations/eligibility.js");
+  const day = (i) => `2026-11-${String(i).padStart(2, "0")}`, rows = [];
+  // 20 team games. S: an All-Star who played twice and was hurt; M: the market's man; P: 25 a game in 12 games; H: 30 a game in 3 games (under half);
+  // L: listed earlier this season, nothing now; R: a role player; N: an All-Star with a price and no game (the row made from the market)
+  for (let i = 1; i <= 20; i++) {
+    const pl = { B1: [1, 1, 30, 10], M: [0, 1, 32, 18], R: [0, 0, 22, 8], L: [0, 1, 30, 14] };
+    if (i <= 2) pl.S = [0, 1, 30, 20];
+    if (i <= 12) pl.P = [0, 1, 34, 25];
+    if (i <= 3) pl.H = [0, 1, 34, 30];
+    rows.push({ id: `g${i}`, d: day(i), h: "AAA", a: "BBB", pl });
+  }
+  const names = { S: "Star Player", M: "Market Man", P: "Points Guy", H: "Hot Start", L: "Listed Once", R: "Role Player", B1: "Other Side" };
+  const awards = { series: { KXNBA1STTEAM: [{ name: "Market Man", p: 12 }, { name: "Star Player", p: 5 }, { name: "No Games", p: 40 }], KXNBAMVP: [{ name: "Listed Once", p: 1 }] } };
+  const starsFile = { players: { S: { name: "Star Player", years: [2026] }, OLD: { name: "Old Star", years: [2023] }, N: { name: "No Games", years: [2024, 2025] }, FUT: { name: "Next Year", years: [2027] } } };
+  const stars = EL.starsFor(starsFile, 2027), memo = { season: 2027, listed: { L: { name: "Listed Once", since: "2026-11-05", label: "All-Defensive" } } };
+  const E = EL.eligibility({ rows, names, awards, today: "2026-11-21", through: "2026-11-20", seasonEnd: "2027-04-11", tonightTeams: new Set(["AAA"]), stars, listed: memo.listed, reports: { [day(20)]: [{ team: "AAA", name: "No Games", status: "Out", reason: "Injury/Illness - Knee" }] } });
+  const P = (id) => E.players.find((p) => p.id === id), ng = E.players.find((p) => p.name === "No Games");
+  ok(JSON.stringify(stars) === JSON.stringify({ S: [2026], N: [2024, 2025] }) && JSON.stringify(EL.starsFor(starsFile, 2028)) === JSON.stringify({ S: [2026], N: [2025], FUT: [2027] }) && EL.STAR_SEASONS === 3 && EL.SCORING_PPG === 23
+    && P("S").cand === 1 && JSON.stringify(P("S").why) === '["allstar"]' && JSON.stringify(P("S").allStar) === "[2026]" && P("S").status === "out"
+    && JSON.stringify(P("M").why) === '["market"]' && JSON.stringify(P("P").why) === '["scoring"]' && P("P").ppg === 25
+    && P("H").cand === 0 && !P("H").why && P("R").cand === 0
+    && JSON.stringify(P("L").why) === '["listed"]' && P("L").listedAs === "All-Defensive" && P("L").listedSince === "2026-11-05"
+    && ng && ng.noGames === 1 && ng.cand === 0 && !EL.isCandidate(ng) && EL.marketBar(ng)
+    && E.counts.candidates === 4 && E.counts.candidatesOut === 1 && EL.isCandidate({ stake: { allnba: 12 } }) && !EL.isCandidate({ stake: { allnba: 12 }, cand: 0 }),
+    "award candidates (0.320.0): an All-Star of the last three seasons, the market's bar, or 23 points a game in at least half his team's games; once listed this season he stays listed; nobody is listed before his first game (a priced All-Star with no game is not); 30 a game in 3 of 20 games is not; a file from before the change is read by the market's bar",
+    JSON.stringify(E.players.filter((p) => "SMPHLR".includes(p.id) || p.noGames).map((p) => [p.id, p.cand, p.why, p.ppg, p.status])));
+  const next = EL.keepListed(memo, E.players, "2026-11-21", 2027), fresh = EL.keepListed(memo, E.players, "2027-10-25", 2028);
+  const lines = EL.eligibilityLines({ ...E, today: "2026-11-21" }, new Set(["AAA"]), "2026-11-21");
+  ok(Object.keys(next.listed).sort().join() === "L,M,P,S" && next.listed.L.since === "2026-11-05" && next.listed.S.since === "2026-11-21" && next.listed.S.label === "All-Star 2026" && next.listed.M.label === "All-NBA" && next.listed.P.label === "25.0 points a game"
+    && fresh.season === 2028 && fresh.listed.L.since === "2027-10-25" && fresh.listed.S.since === "2027-10-25"
+    && EL.stakeText(P("S")) === "All-Star 2026" && EL.stakeText(P("L")) === "All-Defensive" && EL.stakeText({ best: "mvp", stake: { mvp: 20 } }) === "MVP"
+    && lines.some((l) => /^Star Player \(All-Star 2026\) can no longer reach 65 games/.test(l.text)) && lines.every((l) => !/\(\)/.test(l.text) && Number.isFinite(l.score)),
+    "award candidates (0.320.0): the season's list keeps the day each player was first listed and what for, takes today's new names, and starts over in a new season; a candidate the market does not carry is labelled by what put him on the list (\"Star Player (All-Star 2026) can no longer reach 65 games\")",
+    JSON.stringify({ next, lines: lines.map((l) => l.text.slice(0, 80)) }));
+  // the All-Star file as read from ESPN, the page and the season page
+  const AS = JSON.parse(fs.readFileSync(new URL("../src/data/all-stars.json", import.meta.url), "utf8")), pg = fs.readFileSync(new URL("../docs/awards.html", import.meta.url), "utf8"), sm = fs.readFileSync(new URL("../docs/SEASON.md", import.meta.url), "utf8");
+  const nm = (n) => Object.values(AS.players).find((p) => p.name === n), cnt = (y) => Object.values(AS.players).filter((p) => p.years.includes(y)).length;
+  ok(cnt(2024) === 26 && cnt(2025) === 26 && cnt(2026) === 28 && AS.games[2025].teams["Team Candace"] === "left out" && !nm("Stephon Castle") && !nm("Zach Edey")
+    && JSON.stringify(nm("Kawhi Leonard")?.years) === "[2024,2026]" && JSON.stringify(nm("Paolo Banchero")?.years) === "[2024]" && JSON.stringify(nm("Giannis Antetokounmpo")?.years) === "[2024,2025,2026]"
+    && nm("Julius Randle") && nm("Joel Embiid") && Object.keys(AS.byHand[2024]).length === 2 && /from memory/.test(AS.byHand.why)
+    && /p\.cand != null \? !!p\.cand : marketBar\(p\)/.test(pg) && /an All-Star in any of the last three seasons/.test(pg) && /23 points/.test(pg) && /nobody is listed before his first game/.test(pg) && !/comes from Kalshi's award markets \(its API\); no prices/.test(pg)
+    && /tools\/all-stars\.mjs/.test(sm),
+    "award candidates (0.320.0): the All-Star rosters of 2024 to 2026 as ESPN's box scores have them (those who sat out included; the 2025 Rising Stars team left out; two 2024 selections typed by hand and marked so); the Awards page reads who is a candidate from the file and says the rule; the season page has the yearly step",
+    JSON.stringify({ c: [cnt(2024), cnt(2025), cnt(2026)], kawhi: nm("Kawhi Leonard"), byHand: AS.byHand && Object.keys(AS.byHand) }));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

@@ -1,0 +1,361 @@
+{
+ "source": "ESPN's box scores of the All-Star game: every player on a roster, those who sat out included",
+ "games": {
+  "2024": {
+   "day": "2024-02-18",
+   "events": [
+    "401623259"
+   ],
+   "teams": {
+    "Western Conf All-Stars": 12,
+    "Eastern Conf All-Stars": 12
+   },
+   "players": 24,
+   "byHand": 2
+  },
+  "2025": {
+   "day": "2025-02-16",
+   "events": [
+    "401752955",
+    "401752956",
+    "401752957"
+   ],
+   "teams": {
+    "Team Kenny": 8,
+    "Team Chuck": 9,
+    "Team Candace": "left out",
+    "Team Shaq": 9
+   },
+   "players": 26
+  },
+  "2026": {
+   "day": "2026-02-15",
+   "events": [
+    "401838140",
+    "401838141",
+    "401838142",
+    "401838143"
+   ],
+   "teams": {
+    "World": 11,
+    "Team Stars": 8,
+    "Team Stripes": 9
+   },
+   "players": 28
+  }
+ },
+ "players": {
+  "1966": {
+   "name": "LeBron James",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3202": {
+   "name": "Kevin Durant",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3975": {
+   "name": "Stephen Curry",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3992": {
+   "name": "James Harden",
+   "years": [
+    2025
+   ]
+  },
+  "4251": {
+   "name": "Paul George",
+   "years": [
+    2024
+   ]
+  },
+  "6442": {
+   "name": "Kyrie Irving",
+   "years": [
+    2025
+   ]
+  },
+  "6450": {
+   "name": "Kawhi Leonard",
+   "years": [
+    2024,
+    2026
+   ]
+  },
+  "6583": {
+   "name": "Anthony Davis",
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  "6606": {
+   "name": "Damian Lillard",
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  "2595516": {
+   "name": "Norman Powell",
+   "years": [
+    2026
+   ]
+  },
+  "3032977": {
+   "name": "Giannis Antetokounmpo",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3112335": {
+   "name": "Nikola Jokic",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3136193": {
+   "name": "Devin Booker",
+   "years": [
+    2024,
+    2026
+   ]
+  },
+  "3136195": {
+   "name": "Karl-Anthony Towns",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3149673": {
+   "name": "Pascal Siakam",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "3908809": {
+   "name": "Donovan Mitchell",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3913176": {
+   "name": "Brandon Ingram",
+   "years": [
+    2026
+   ]
+  },
+  "3917376": {
+   "name": "Jaylen Brown",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3934672": {
+   "name": "Jalen Brunson",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "3936299": {
+   "name": "Jamal Murray",
+   "years": [
+    2026
+   ]
+  },
+  "3945274": {
+   "name": "Luka Doncic",
+   "years": [
+    2024,
+    2026
+   ]
+  },
+  "4065648": {
+   "name": "Jayson Tatum",
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  "4066259": {
+   "name": "De'Aaron Fox",
+   "years": [
+    2026
+   ]
+  },
+  "4066261": {
+   "name": "Bam Adebayo",
+   "years": [
+    2024
+   ]
+  },
+  "4277905": {
+   "name": "Trae Young",
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  "4277961": {
+   "name": "Jaren Jackson Jr.",
+   "years": [
+    2025
+   ]
+  },
+  "4278073": {
+   "name": "Shai Gilgeous-Alexander",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "4395725": {
+   "name": "Tyler Herro",
+   "years": [
+    2025
+   ]
+  },
+  "4396907": {
+   "name": "Darius Garland",
+   "years": [
+    2025
+   ]
+  },
+  "4396993": {
+   "name": "Tyrese Haliburton",
+   "years": [
+    2024
+   ]
+  },
+  "4431678": {
+   "name": "Tyrese Maxey",
+   "years": [
+    2024,
+    2026
+   ]
+  },
+  "4432158": {
+   "name": "Evan Mobley",
+   "years": [
+    2025
+   ]
+  },
+  "4432166": {
+   "name": "Cade Cunningham",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "4432573": {
+   "name": "Paolo Banchero",
+   "years": [
+    2024
+   ]
+  },
+  "4433134": {
+   "name": "Scottie Barnes",
+   "years": [
+    2024,
+    2026
+   ]
+  },
+  "4433255": {
+   "name": "Chet Holmgren",
+   "years": [
+    2026
+   ]
+  },
+  "4433621": {
+   "name": "Jalen Duren",
+   "years": [
+    2026
+   ]
+  },
+  "4593803": {
+   "name": "Jalen Williams",
+   "years": [
+    2025
+   ]
+  },
+  "4594268": {
+   "name": "Anthony Edwards",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "4683021": {
+   "name": "Deni Avdija",
+   "years": [
+    2026
+   ]
+  },
+  "4701230": {
+   "name": "Jalen Johnson",
+   "years": [
+    2026
+   ]
+  },
+  "4871144": {
+   "name": "Alperen Sengun",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "5104157": {
+   "name": "Victor Wembanyama",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "3059318": {
+   "name": "Joel Embiid",
+   "years": [
+    2024
+   ]
+  },
+  "3064514": {
+   "name": "Julius Randle",
+   "years": [
+    2024
+   ]
+  }
+ },
+ "byHand": {
+  "2024": {
+   "3059318": "Joel Embiid",
+   "3064514": "Julius Randle"
+  },
+  "why": "Selected for the 2024 game, replaced before it through injury (by Trae Young and Scottie Barnes), and not on ESPN's box score. Typed from memory by Claude on 12/11/26; put to the user to confirm."
+ }
+}

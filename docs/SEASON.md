@@ -73,3 +73,13 @@ These run only by hand, so they aren't covered by `SEASON`: change their file na
 - [ ] Run a full local build, read `docs/data/health.json` and the Watch List, then push to `dev`.
 - [ ] Update the page footers that name a guide's season (`docs/records.html`, `docs/national.html`).
 - [ ] Update the README's counts and this checklist's "now".
+
+## All-Star rosters (0.320.0)
+
+An award candidate is, among other ways in, an All-Star of any of the last three seasons (`src/situations/eligibility.js`, `STAR_SEASONS`). The rosters are in `src/data/all-stars.json`, read from ESPN's box scores of the All-Star game.
+
+- **After each All-Star game:** `NODE_USE_ENV_PROXY=1 node tools/all-stars.mjs <the game's date>`. It adds that year. If the format has a team that is not an All-Star team (2025: the Rising Stars winners, "Team Candace"), name it in `NOT_ALL_STARS` in the tool first.
+- ESPN lists players who were selected and sat out when they stayed on a roster (2025, 2026). It did not list the two 2024 selections who were replaced before the game (Joel Embiid, Julius Randle): those are in the file's `byHand`. Check each new year for the same.
+- The window moves by itself: for the season ending in year Y it is the games of Y-1, Y-2 and Y-3.
+- `history/award-candidates.json` (everyone listed so far this season) starts over by itself when the season changes.
+

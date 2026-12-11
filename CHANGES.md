@@ -2,6 +2,22 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.320.0 (2026-12-11): who is an award candidate: stars, scorers and the market, and once listed a player stays
+
+- **What:** on the Awards page and in the Watch List's 65-game lines, an award candidate is now anyone who
+  1. was an All-Star in any of the last three seasons (`src/data/all-stars.json`, from ESPN's All-Star box scores, by `tools/all-stars.mjs`), or
+  2. meets the market's bar as before (Kalshi: MVP 3, any other covered award 10), or
+  3. averages 23 or more points with at least half his team's games played;
+  4. once listed this season by any of those, he stays listed (`history/award-candidates.json`, seeded with the 54 players the market had listed since 11/24);
+  5. nobody is listed before his first game of the season.
+  The build writes the answer on each row of `eligibility.json` (`cand`, `why`, `allStar`, `ppg`, `listedAs`); the page reads it, and a candidate the market does not carry is labelled by what put him there ("All-Star 2026", "25.1 points a game").
+- **Why:** the user, 12/11: "What was the verdict on paolo showing up on the 65-game rule page? How does someone like Kawhi Leonard figure? How is it determined which players are tracked?" The list was the market alone, and it lost the players the page is for. Paolo Banchero counted down 2, 1, 0 unseen (All-NBA price 8, the bar 10) and first showed already out; Kawhi Leonard was never listed; Stephen Curry fell off on 12/9 with five games to spare when a quote went from 18 to 5. **Claude's answer of 12/10, that Banchero had been "9th to 14th of the 12 cards", was wrong.** His words for the rule: "I want to keep stars. Maybe incorporate anyone who was an all star the last two seasons?"; "we should also account for rookies this season like cam boozer"; "What about anyone averaging 23 points per game"; and "Yes" to the five parts above. Three seasons (two would have missed Banchero and Tyrese Haliburton), the half of his team's games and "stays listed" were Claude's, put to him in those words.
+- **On 12/11's data:** 48 candidates become 73 (45 All-Stars, 48 by the market, 21 at 23 points, 4 only because they were listed earlier: Alex Caruso, Cameron Boozer, Ty Jerome, Nickeil Alexander-Walker; Zion Williamson and Darius Acuff Jr. only by scoring). Out of reach: 2 become 7 (Jalen Duren, Jaren Jackson Jr., Chet Holmgren, Jalen Williams and Kawhi Leonard join Anthony Edwards and Banchero). The cards: those seven, then Haliburton (can miss 0), Brandon Ingram (1), Curry (5), Zach Edey (5), Caruso (6). Jimmy Butler III (priced, no game) is not listed.
+- **Measured on 12/10's 13 games, published code against new:** the Watch List's 65-game lines go from 3 to 12; the list 1,139 to 1,148 lines; the first 50, the Spotlight and Dig deeper unchanged (the new lines sit from #132); in 6 of 13 games the card's last line is now a 65-game line (Haliburton "can't miss another game" for "since returning from his 16-game absence"); NBA Live's pre-game cards (three a game that night) unchanged in all 13.
+- **Test:** three in a block "0.320.0": the five parts on invented games (a priced All-Star with no game is not listed; 30 a game in 3 of 20 games is not); the season's list (first day kept, new names, a new season starts over) and the label on a line; the All-Star file (26, 26, 28; the Rising Stars team out; Kawhi 2024 and 2026, Banchero 2024), the page and the season page. They cannot load on 0.319.0 (`starsFor` is not there). 1,884 checks pass.
+- **What this gives up:** a name that touched the market's bar once on a thin quote, or spent one day at 23 points, stays all season. More 65-game lines at a margin of 5 to 8 reach a game's card on the site.
+- **Unproven:** Joel Embiid and Julius Randle (2024 selections, replaced before the game, not on ESPN's box score) are in the file by hand, from Claude's memory, marked so, for the user to confirm. Whether ESPN's 2025 and 2026 box scores list every selected player was not checked against a second source. The Awards page was looked at in a headless browser at desktop width. Seen there and not looked into: Kawhi Leonard's card says "20 injury, 1 G League" for his missed games.
+
 ## 0.319.0 (2026-12-11): stat lines corrected after a game are found, applied and published (`stat-changes.json`)
 
 - **What:**

@@ -89,7 +89,7 @@ export function awardStakes(awardsFile) {
  * reports:  { date: [{ team, name, status, reason }] } each night's injury report rows, for a priced player with no game
  *           this season (0.144.1: Jimmy Butler III, out all season, had a Kalshi price and no row): his team and reasons
  */
-export function eligibility({ rows, names = {}, current = {}, seconds = {}, checked = {}, nbaSeconds = null, listings = {}, tonight = null, awards = null, today, through, seasonEnd = null, tonightTeams = new Set(), reports = {} }) {
+export function eligibility({ rows, names = {}, current = {}, seconds = {}, checked = {}, nbaSeconds = null, listings = {}, tonight = null, awards = null, today, through, seasonEnd = null, tonightTeams = new Set(), reports = {}, stars = {}, listed = {} }) {
   const games = rows.filter((g) => g.pl && g.d <= through).sort((a, b) => a.d.localeCompare(b.d) || String(a.id).localeCompare(String(b.id)));
   const teamDates = {};            // tri -> [date of each game played]
   for (const g of games) for (const t of [g.h, g.a]) (teamDates[t] ??= []).push(g.d);
@@ -105,7 +105,7 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
       const ref = checked[g.id]?.[id]?.sec, nba = nbaSeconds?.[g.id]?.[id];
       const pick = Number.isFinite(ref) ? [ref, "ref"] : Number.isFinite(nba) ? [nba, "nba"] : null;
       const c = zero ? { kind: "under", how: "box" } : pick && (min === FULL_MIN || min === SHORT_MIN || pick[1] === "ref") ? { kind: pick[0] >= FULL_MIN * 60 ? "full" : pick[0] >= SHORT_MIN * 60 ? "short" : "under", how: pick[1], sec: pick[0] } : classify(min, seconds[g.id]?.[id]);
-      (P[id] ??= []).push({ d: g.d, id: g.id, team, opp: v[0] === 0 ? g.a : g.h, min, ...c });
+      (P[id] ??= []).push({ d: g.d, id: g.id, team, opp: v[0] === 0 ? g.a : g.h, min, pts: v[3] || 0, ...c });
     }
   }
   const stakes = awardStakes(awards);
@@ -171,6 +171,11 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
     const pace = left == null ? null : Math.min(q + left, Math.round(q + rate * left));
     const stake = stakes[nameKey(name)] || null;
     const best = stake ? AWARDS.filter((k) => stake[k]).sort((x, y) => stake[y] - stake[x])[0] : null;
+    // 0.320.0: who is an award candidate (the rule is above WAYS_IN, below). He has played, or he would not be in P.
+    const ppg = apps.length ? apps.reduce((n, a) => n + (a.pts || 0), 0) / apps.length : 0;
+    const starYears = Array.isArray(stars[id]) ? stars[id] : [];
+    const why = [...(starYears.length ? ["allstar"] : []), ...(marketBar({ stake }) ? ["market"] : []), ...(ppg >= SCORING_PPG && apps.length * 2 >= totalAvail ? ["scoring"] : [])];
+    if (!why.length && listed[id]) why.push("listed");
     const inj = team ? tonightBy[`${team}|${nameKey(name)}`] || null : null;
     const row = {
       id, name, team, q, full, short, shortUsed: Math.min(short, SHORT_GAMES), under, check, checkLater, apps: apps.length, teamGames: totalAvail,
@@ -180,6 +185,11 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
       ...(status === "out" ? { alt: q + left >= ALT, share: totalAvail ? Math.round((q / totalAvail) * 1000) / 1000 : null } : {}),
       ...(moved ? { was: moved.was || null, moved: moved.since || null } : {}),
       ...(stake ? { stake, best } : {}),
+      cand: why.length ? 1 : 0,
+      ...(why.length ? { why } : {}),
+      ...(starYears.length ? { allStar: starYears } : {}),
+      ...(why.includes("scoring") ? { ppg: Math.round(ppg * 10) / 10 } : {}),
+      ...(why[0] === "listed" ? { listedAs: listed[id].label || "", listedSince: listed[id].since || null } : {}),
       ...(inj && !/Available/i.test(inj.status) ? { tonight: inj } : {}),
       ...(team && tonightTeams.has(team) ? { plays: 1 } : {}),
       border,
@@ -204,7 +214,7 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
     const best = AWARDS.filter((a) => stake[a]).sort((x, y) => stake[y] - stake[x])[0];
     const inj = team ? tonightBy[`${team}|${k}`] || null : null;
     players.push({ id: `kalshi:${k}`, name, team, q: 0, full: 0, short: 0, shortUsed: 0, under: 0, check: 0, checkLater: 0, apps: 0, teamGames: L.length,
-      left, need: NEED, canMiss, status, pace: left == null ? null : 0, rate: 0, missed, noGames: 1,
+      left, need: NEED, canMiss, status, pace: left == null ? null : 0, rate: 0, missed, noGames: 1, cand: 0,   // 0.320.0: no game this season, no place on the list
       ...(outSince ? { outSince, grievanceBy: addDays(outSince, GRIEVANCE_DAYS) } : {}),
       ...(status === "out" ? { alt: left >= ALT, share: L.length ? 0 : null } : {}),
       stake, best, ...(inj && !/Available/i.test(inj.status) ? { tonight: inj } : {}), ...(team && tonightTeams.has(team) ? { plays: 1 } : {}), border: [] });
@@ -212,7 +222,7 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
   const tier = (p) => (p.status === "out" ? 0 : p.status === "alive" ? 1 : 2);
   players.sort((a, b) => tier(a) - tier(b) || (a.canMiss ?? 99) - (b.canMiss ?? 99) || b.q - a.q);
   const teams = Object.fromEntries(Object.entries(teamDates).map(([t, L]) => [t, { gp: L.length, left: SEASON_GAMES - L.length }]));
-  const cand = players.filter((p) => p.stake);
+  const cand = players.filter(isCandidate);
   return {
     players, teams, seasonEnd,
     challengeWindow: seasonEnd ? { from: `${seasonEnd} 12:00 PM ET`, to: `${addDays(seasonEnd, 1)} 11:59 PM ET` } : null,
@@ -220,15 +230,49 @@ export function eligibility({ rows, names = {}, current = {}, seconds = {}, chec
   };
 }
 
-// A line is for someone the market gives a real chance at a covered award, and only once his margin is thin.
+// A line is for an award candidate, and only once his margin is thin.
 export const LINE_STAKE = 10, LINE_MVP = 3, LINE_MARGIN = 8, LINE_OUT_DAYS = 10;
-export const isCandidate = (p) => !!p.stake && ((p.stake.mvp || 0) >= LINE_MVP || AWARDS.some((k) => (p.stake[k] || 0) >= LINE_STAKE));
+/**
+ * Who is an award candidate (0.320.0). Until 12/11/26 it was the market alone, and the page lost the players it is for:
+ * Paolo Banchero counted down 2, 1, 0 unseen (his All-NBA price was 8, the bar 10), Kawhi Leonard was never listed, and
+ * Stephen Curry fell off on 12/9 with five games to spare when a quote went from 18 to 5. The user, 12/11: "I want to keep
+ * stars. Maybe incorporate anyone who was an all star the last two seasons?"; "we should also account for rookies this
+ * season like cam boozer who wouldn't have been an allstar previous season and is battling for all nba"; "What about
+ * anyone averaging 23 points per game"; and "Yes" to the rule as put to him:
+ *   1. an All-Star in any of the last three seasons (src/data/all-stars.json; STAR_SEASONS), or
+ *   2. the market's bar as before (MVP 3, any other covered award 10), or
+ *   3. 23 or more points a game with at least half his team's games played (SCORING_PPG), and
+ *   4. once listed this season by any of those he stays listed (history/award-candidates.json), and
+ *   5. nobody is listed until he has played a game this season.
+ * Three seasons, the half of his team's games and "stays listed" were Claude's, put to him in those words.
+ */
+export const SCORING_PPG = 23, STAR_SEASONS = 3;
+export const marketBar = (p) => !!p?.stake && ((p.stake.mvp || 0) >= LINE_MVP || AWARDS.some((k) => (p.stake[k] || 0) >= LINE_STAKE));
+export const isCandidate = (p) => (p.cand != null ? !!p.cand : marketBar(p));   // a file from before 0.320.0 has no `cand`
+/** The All-Stars of the window for a season: { espn id: [years] } from src/data/all-stars.json. `seasonEnd` is the year the season ends. */
+export function starsFor(file, seasonEnd) {
+  const out = {};
+  for (const [id, p] of Object.entries(file?.players || {})) { const y = (p.years || []).filter((x) => x < seasonEnd && x >= seasonEnd - STAR_SEASONS); if (y.length) out[id] = y; }
+  return out;
+}
+/** The season's list of everyone listed so far, with today's new names: { season, listed: { id: { name, since, label } } }. */
+export function keepListed(memo, players, today, seasonEnd) {
+  const out = memo && memo.season === seasonEnd ? { ...memo, listed: { ...memo.listed } } : { season: seasonEnd, listed: {} };
+  for (const p of players || []) if (p.cand && !out.listed[p.id]) out.listed[p.id] = { name: p.name, since: today, label: stakeText(p) };
+  return out;
+}
 const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 // 0.164.0 (the user, 11/25: "I don't think Kalshi price is needed now"): the award he is in the running for, without the
 // market's price. The prices were mostly not chances: on 11/25, 175 of the 204 award prices on file were last trades in
 // markets with no live quote (Alex Caruso's "All-Defensive 90%": bid 0, ask 100, no volume), and none of the All-NBA or
 // All-Defensive team prices was a live quote. The price still decides who is listed (isCandidate) and is on the Awards page.
-export const stakeText = (p) => (p.best ? AWARD_LABEL[p.best] : "");
+// 0.320.0: for a candidate the market does not carry, what put him on the list.
+export const stakeText = (p) => {
+  if (p.best && (p.cand == null || marketBar(p))) return AWARD_LABEL[p.best];
+  if (p.allStar?.length) return `All-Star ${Math.max(...p.allStar)}`;
+  if (p.ppg != null && (p.why || []).includes("scoring")) return `${p.ppg.toFixed(1)} points a game`;
+  return p.listedAs || (p.best ? AWARD_LABEL[p.best] : "");
+};
 
 /** Watch List lines for tonight's teams. */
 export function eligibilityLines(file, teams, today) {
@@ -236,7 +280,7 @@ export function eligibilityLines(file, teams, today) {
   const out = [];
   for (const p of file.players) {
     if (!p.team || !teams.has(p.team) || !isCandidate(p)) continue;
-    const s = Math.max(...AWARDS.map((k) => p.stake[k] || 0)) / 100;
+    const s = p.stake ? Math.max(...AWARDS.map((k) => p.stake[k] || 0)) / 100 : 0;   // 0.320.0: a candidate can have no price
     const sitting = p.tonight && /Out|Doubtful/i.test(p.tonight.status);
     const tn = p.tonight ? ` · ${p.tonight.status.toLowerCase()} tonight${p.tonight.reason ? ` (${p.tonight.reason.replace(/^Injury\/Illness - /, "")})` : ""}` : "";
     if (p.status === "alive" && p.canMiss <= LINE_MARGIN) {
