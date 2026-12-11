@@ -11924,6 +11924,16 @@ await bridgeChecks(ok, root);
     "verified totals (0.316.1; the user, 12/10, with Basketball Reference's page beside NBA Live's COUNT CHECK card, notes 2,435, ESPN 2,436: \"clarification on James steals\"): LeBron James's 2,436 career steals through 12/9 are on file as confirmed, with the notes' 2,435 beside them, and the row's 19 this season are his 19 in 18 games in our box scores",
     JSON.stringify([V, season, games]));
 }
+// ---------- 0.316.4: docs/NBA-LIVE.md says how NBA Live 2026.12.10.2 corrects an ESPN season line, and what this side sends ----------
+{
+  const nl = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8"), V = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "verified-totals.json"), "utf8")).rows;
+  const turner = V.find((r) => r.player === "Myles Turner" && r.stat === "blk"), kyrie = V.find((r) => r.player === "Kyrie Irving" && r.stat === "ast");
+  ok(/ESPN's season lines that are wrong\*\* \(NBA Live 2026\.12\.10\.2;/.test(nl) && /the player's ESPN id, the season, the\s+stat, ESPN's number, the right number/.test(nl) && /only while ESPN still shows the wrong number/.test(nl)
+    && /It does not read\s+`src\/data\/verified-totals\.json`/.test(nl) && /173 in 2016-17/.test(nl) && /ESPN id 6442,\s+2015-16, ESPN 250, right 249/.test(nl)
+    && turner?.espn === 1571 && turner.value === 1570 && kyrie?.value === 4445 && /2015-16: 250 in ours, 249 on Basketball Reference/.test(kyrie.seen),
+    "NBA-LIVE.md (0.316.4; NBA Live's note of 12/10, pasted by the user: \"If you find another ESPN season-line error, send the player's ESPN id, the season, the stat, ESPN's number and the right number\"): the page says NBA Live 2026.12.10.2 takes a wrong ESPN season line off its count while ESPN still shows it, that it does not read the confirmations file, what this side sends for one, and the two sent so far (Turner's blocks, Irving's assists), each resting on a row of the confirmations file",
+    String(nl.match(/ESPN's season lines that are wrong[^\n]*/)));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

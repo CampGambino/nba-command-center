@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.316.4 (2026-12-10): `docs/NBA-LIVE.md` says how NBA Live corrects a wrong ESPN season line, and what this side sends for one
+
+- **What:** one bullet on `docs/NBA-LIVE.md` under "What the bridge does not trust". No code, no bridge change.
+- **Why:** NBA Live's note, pasted by the user 12/10, 9:32 PM: "NBA Live 2026.12.10.2 is in the repo. Myles Turner's career blocks now read 1,570. We took one block off ESPN's 2016-17 line (173 to 172) instead of reading verified-totals.json … If you find another ESPN season-line error, send the player's ESPN id, the season, the stat, ESPN's number and the right number, and we'll add it as one line." This answers what 0.316.3 gave up (NBA Live's ladder one high for Turner's blocks with no card saying so).
+- **Found on the way, and given to the user for NBA Live's chat:** Kyrie Irving's assists are the same kind of error. ESPN's career page (read 12/10, 9:33 PM) has 250 assists in 2015-16 and 4,365 through 2025-26; Basketball Reference, from the user's screenshot of 12/4 as kept in `src/data/verified-totals.json`, has 249 and 4,364 (4,445 through 12/4 with 81 this season). ESPN id 6442. The 249 rests on that row's note, not on a page read today.
+- **Test:** 1 new (block "0.316.4"): the page's words and the two rows of the confirmations file they rest on. On 0.316.3 it fails (no bullet). 1,865 checks pass.
+- **Unproven:** NBA Live is not read here; what 2026.12.10.2 does is as its note says. The other players with a confirmation on file were not searched for a wrong ESPN line: in the other rows that name ESPN's number (Davis's rebounds, Gobert's blocks, James's steals) ESPN agreed with Basketball Reference.
+
 ## 0.316.3 (2026-12-10): a Basketball Reference total that agrees with the notes settles it for the notes (Myles Turner's blocks, 1,570)
 
 - **What:** a row in `src/data/verified-totals.json` (Myles Turner, career blocks, 1,570 through 12/9, 43 this season; the notes 1,570, ESPN 1,571), and `src/registry/track.js`: when the notes and ESPN differ and a confirmation on file has the notes' number, the notes' total stands and the item is "corrected", not "disagrees"; on later nights, once a player's stat has been confirmed, our own count (the NBA Guide's total plus this season's box scores) settles a difference of one or two on whichever side it lands, where it did so only on ESPN's side (0.208.15).

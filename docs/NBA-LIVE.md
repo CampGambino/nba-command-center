@@ -139,6 +139,20 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   card (Peyton Watson), which turned to "is back in" on the next read. The rotation cards do not wait for a second read
   (above), and plays in a real game can be up to 58 seconds apart, so the bridge cannot tell such a lag from a quiet
   stretch. No bridge field or name changed for either hold, and nothing in the bridge changed.
+- **ESPN's season lines that are wrong** (NBA Live 2026.12.10.2; its note of 12/10/26, pasted by the user). ESPN's career
+  page can carry an old season line that is one off from the NBA's count, and its career total then stays one off for good:
+  Myles Turner's blocks, 173 in 2016-17 where Basketball Reference and the Bucks' notes have 172 (ESPN 1,571, right 1,570).
+  NBA Live counts its ladders from ESPN's total, so it reached each of his blocks marks one block early. NBA Live 2026.12.10.2
+  keeps its own list of such lines and takes the difference off: one line per error (the player's ESPN id, the season, the
+  stat, ESPN's number, the right number). A correction applies only while ESPN still shows the wrong number for that
+  season, so if ESPN mends its line NBA Live is back on ESPN's total by itself. It does not read
+  `src/data/verified-totals.json`: that file is not on the site, its rows are totals as of one day, and only some carry
+  ESPN's number. **What this side owes:** when a count is settled for the notes against ESPN (a Basketball Reference page
+  the user sent agrees with the notes, 0.316.3), find the season where ESPN's line differs and give the user those five
+  things for NBA Live's chat. The bridge sends no COUNT CHECK card for a settled count, so until NBA Live has the line its
+  ladder is the only thing still wrong. Sent so far: Turner (in 2026.12.10.2); Kyrie Irving's assists, ESPN id 6442,
+  2015-16, ESPN 250, right 249 (given to the user 12/10; ESPN's career total is one high, 4,365 through 2025-26 where
+  Basketball Reference has 4,364). No name the bridge uses changed.
 - **When the data files are for a later night than the one NBA Live shows** (v68), nothing new is said about that
   night's games: the files' season counts already hold them. The cards already up stay, and the bridge's note says so.
 - **A failed download keeps the files read before** (v68).
