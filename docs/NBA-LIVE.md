@@ -239,6 +239,22 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
 - **A foul card's bench note** (v74): "⚠️ FOUL TROUBLE … · on the bench since Q1 5:05 (usually back by Q2 10:53)" is
   added when a starter with 2+ fouls is 4:30 past his usual first-half return (the user's wait), and comes off when he
   is back in or the half is over.
+- **The most or fewest by any team this season: one card, one key** (v81; the user, 12/11, after two of these went grey
+  at the final and the final card came up as a second card: "I can't find the alert … no reverse side showing me the
+  season highs", then "go"). The key is `cc-sm-<game id>-<team>-<most|fewest>-<stat>` for the heads-up in the last 2:30
+  and for the final card. The `-ontrack` key of v65 to v80 is no longer sent.
+  - **During the game.** A count already past the mark reads "📊 MOST THIS SEASON · LAL — 19 steals with 0:09 left:
+    already the most steals by any team this season (was 18, NOP 10/29 vs SAC)". A tie, a percentage, a margin and
+    every "fewest" read "👀 ON TRACK: …", since the rest of the game can still undo them.
+  - **At the final** the bridge sends the final words ("LAL — 19 steals: the most steals by any team this season (was
+    18, …)") to the same key, with the `t` and `wt` the story had in `ALERT_STORIES`, so the card stays where it was.
+    NBA Live has ended the card by then (it ends a finished game's cards before the bridge's checks), so this is an
+    update to an ended story. **What the bridge assumes:** `fireStory` on an ended key replaces its words and back.
+    If the story in `ALERT_STORIES` still has the heads-up words one pass later, the bridge deletes the key once and
+    sends the final card as a new one (the count is `smRetries` in the bridge's state).
+  - **The back** (`backHtml`): the season's list for that stat from `teamlive.json` `lists` (about eight games and
+    ties), tonight's finished games that belong on it, and this game's line in its place, bold. A `teamlive.json`
+    without `lists` gives a card with no back.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 
@@ -254,7 +270,7 @@ cards built on it are not made. The fields read from each are in [DATA.md](DATA.
 | `data/records.json` | Career records: all-time lists, round numbers, franchise and NBA Cup marks |
 | `data/flowstats.json` | This season's best quarters and halves, foul trouble, leads lost |
 | `data/teammarks.json` | Each franchise's single-game team marks |
-| `data/teamlive.json` | The NBA's team marks this season, and the runs tonight's games can end |
+| `data/teamlive.json` | The NBA's team marks this season with the list behind each (`lists`, v81: the back of a season-mark card), and the runs tonight's games can end |
 | `data/cupbests.json` | The NBA Cup's single-game marks, by round |
 | `data/oddlive.json` | Odd stat lines: the counts |
 | `data/linerare.json` | Rare stat combinations |

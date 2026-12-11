@@ -32,6 +32,7 @@ export const TEAM_MARKS = [
   { k: "fg3Pct", most: "3-point percentage", fewest: "3-point percentage", pct: ["fg3m", "fg3a"], minA: 20 },
   { k: "margin", most: "margin of victory" },
 ];
+export const LIST_N = 8, LIST_MAX = 14;
 export const RUN_MIN = { all: 5, home: 6, road: 6, vs: 6, at: 5 };
 
 /** One team's line in one game: the box stats, points, margin and the two percentages (null below its attempts). */
@@ -47,7 +48,11 @@ export function buildTeamLive({ rows = [], seq = {}, slate = [], today = null, f
   const games = rows.filter((g) => !g.cupFinal && (!today || g.d < today) && g.hs != null && Array.isArray(g.hb) && Array.isArray(g.ab));
   const through = games.reduce((a, g) => (g.d > a ? g.d : a), "") || null;
   const lines = games.flatMap((g) => [{ team: g.h, opp: g.a, d: g.d, ...teamLine(g.hb, g.hs, g.as) }, { team: g.a, opp: g.h, d: g.d, ...teamLine(g.ab, g.as, g.hs) }]);
-  const marks = {};
+  // 0.317.0 (the user, 12/11, of a season-mark card in NBA Live: "when I click on it, there is no reverse side showing me the
+  // season highs"): the season's list behind each mark, for the card's back: LIST_N rows and everyone tied with the last
+  // (if that makes more than LIST_MAX, the last tied group is left off whole), best first, the latest first among
+  // equals: [value, team, date, opponent].
+  const marks = {}, lists = {};
   for (const m of TEAM_MARKS) {
     const vals = lines.filter((l) => l[m.k] != null && (m.k !== "margin" || l.margin > 0));
     const pick = (better) => {
@@ -56,8 +61,18 @@ export function buildTeamLive({ rows = [], seq = {}, slate = [], today = null, f
       const who = vals.filter((l) => Math.abs(l[m.k] - v) < 1e-9).sort((a, b) => b.d.localeCompare(a.d)).map((l) => [l.team, l.d, l.opp]);
       return [m.pct ? Math.round(v * 1000) / 1000 : v, who];
     };
+    const list = (asc) => {
+      const s = vals.slice().sort((a, b) => (asc ? a[m.k] - b[m.k] : b[m.k] - a[m.k]) || b.d.localeCompare(a.d));
+      if (!s.length) return [];
+      const cut = s[Math.min(LIST_N, s.length) - 1][m.k];
+      let rows = s.filter((l) => (asc ? l[m.k] <= cut + 1e-9 : l[m.k] >= cut - 1e-9));
+      // too many tied for the last place: that whole group is left off, so the list never stops partway through a tie
+      while (rows.length > LIST_MAX && Math.abs(rows[0][m.k] - rows[rows.length - 1][m.k]) > 1e-9) { const end = rows[rows.length - 1][m.k]; rows = rows.filter((l) => Math.abs(l[m.k] - end) > 1e-9); }
+      return rows.slice(0, LIST_MAX).map((l) => [m.pct ? Math.round(l[m.k] * 1000) / 1000 : l[m.k], l.team, l.d, l.opp]);
+    };
     marks[m.k] = { most: pick((x, a) => x > a) };
-    if (m.fewest) marks[m.k].fewest = pick((x, a) => x < a);
+    lists[m.k] = { most: list(false) };
+    if (m.fewest) { marks[m.k].fewest = pick((x, a) => x < a); lists[m.k].fewest = list(true); }
   }
   // runs tonight's games can end
   const runs = [];
@@ -81,5 +96,5 @@ export function buildTeamLive({ rows = [], seq = {}, slate = [], today = null, f
       if (!atHome) run(G.filter((g) => g.opp === opp && !homeOf(g)), "at");
     }
   }
-  return { v: 1, through, marks, runs };
+  return { v: 1, through, marks, lists, runs };
 }

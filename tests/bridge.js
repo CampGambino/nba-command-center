@@ -1341,6 +1341,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     // heads up if these are alert cards. Maybe on track display in the last 2:30 if current marks meet the criteria")
     teamLiveData = { v: 1, today: "2026-11-09", through: "2026-11-08",
       marks: { pts: { most: [151, [["DEN", "2026-11-01", "CHI"]]], fewest: [75, [["WAS", "2026-11-02", "OKC"]]] }, margin: { most: [51, [["GSW", "2026-11-03", "NOP"]]] }, ast: { most: [60, [["X", "2026-11-01", "Y"]]] } },
+      lists: { pts: { most: [[151, "DEN", "2026-11-01", "CHI"], [149, "BOS", "2026-11-05", "NYK"], [149, "MIA", "2026-10-30", "IND"]] } },   // v81: the back's list (none for margin here)
       runs: [{ team: "LAL", opp: "ATL", kind: "all", won: true, n: 6, from: "2026-10-30", last: "2026-10-28" },
         { team: "ATL", opp: "LAL", kind: "home", won: true, n: 7, from: "2026-10-22", last: "2026-03-01" },
         { team: "LAL", opp: "ATL", kind: "vs", won: false, n: 6, from: "2024-01-01", last: "2023-12-01", window: "2000-01" },
@@ -1348,21 +1349,53 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const G = { id: "gTL", status: "live", period: 4, clock: "2:00", away: { tricode: "LAL", score: 152, linescores: [] }, home: { tricode: "ATL", score: 100, linescores: [] }, plays: [], boxscore: { away: [], home: [] } };
     const r = run({ games: [G] }); await flush(); r.ctx.runAlertChecks(); await flush();
     const at = (k) => r.cards.get(k);
-    const live = { pts: at("cc-sm-gTL-LAL-most-pts-ontrack"), margin: at("cc-sm-gTL-LAL-most-margin-ontrack"), line: at("cc-trun-gTL-ATL-line"), lalLine: at("cc-trun-gTL-LAL-line"), ast: at("cc-sm-gTL-LAL-most-ast-ontrack") };
+    const snap = (k) => { const c = at(k); return c ? { icon: c.icon, text: c.text, backHtml: c.backHtml, t: c.t, wt: c.wt } : null; };
+    const live = { pts: snap("cc-sm-gTL-LAL-most-pts"), margin: snap("cc-sm-gTL-LAL-most-margin"), line: at("cc-trun-gTL-ATL-line"), lalLine: at("cc-trun-gTL-LAL-line"), ast: at("cc-sm-gTL-LAL-most-ast"), old: at("cc-sm-gTL-LAL-most-pts-ontrack") };
+    const liveCount = r.cards.size;
     G.status = "final"; G.clock = "0:00"; r.ctx.runAlertChecks(); await flush();
-    const fin = { pts: at("cc-sm-gTL-LAL-most-pts"), ptsWatch: at("cc-sm-gTL-LAL-most-pts-ontrack"), margin: at("cc-sm-gTL-LAL-most-margin"), atl: at("cc-trun-gTL-ATL"), lal: at("cc-trun-gTL-LAL"), line: at("cc-trun-gTL-ATL-line") };
+    const fin = { pts: snap("cc-sm-gTL-LAL-most-pts"), ptsWatch: at("cc-sm-gTL-LAL-most-pts-ontrack"), margin: snap("cc-sm-gTL-LAL-most-margin"), atl: at("cc-trun-gTL-ATL"), lal: at("cc-trun-gTL-LAL"), line: at("cc-trun-gTL-ATL-line") };
+    const smKeys = [...r.cards.keys()].filter((k) => k.startsWith("cc-sm-")).sort();
+    // v81: NBA Live as it runs: it stamps a time on a card that comes without one, and ends a finished game's cards before the bridge's checks
+    const live2 = async (takes) => {
+      const g2 = JSON.parse(JSON.stringify({ ...G, status: "live", clock: "2:00" })); let clock = 100, R2; const sends = [], dels = [];
+      R2 = run({ games: [g2], extra: {
+        fireStory: (k, c) => { if (!c.ended) sends.push(k); if (!takes && R2.cards.get(k)?.ended && !c.ended) return; R2.cards.set(k, { ...c, t: c.t ?? ++clock, wt: c.wt ?? "w" + clock }); },
+        runAlertChecks: () => { if (g2.status === "final") for (const [k, c] of R2.cards) if (!c.ended) R2.cards.set(k, { ...c, ended: true }); } } });
+      const del = R2.ctx.ALERT_STORIES.delete; R2.ctx.ALERT_STORIES.delete = (k) => { dels.push(k); return del(k); };
+      await flush(); R2.ctx.runAlertChecks(); await flush();
+      const k = "cc-sm-gTL-LAL-most-pts", up = { ...R2.cards.get(k) };
+      g2.status = "final"; g2.clock = "0:00";
+      const passes = [];
+      for (let i = 0; i < 4; i++) { R2.ctx.runAlertChecks(); await flush(); const c = R2.cards.get(k); passes.push(c ? [c.text.includes(" left: ") ? "heads-up" : "final", c.t] : null); }
+      return { up: [up.text?.includes(" left: ") ? "heads-up" : "?", up.t], passes, sends: sends.filter((x) => x === k).length, dels: dels.filter((x) => x === k).length };
+    };
+    const takes = await live2(true), refuses = await live2(false);
     teamLiveData = null;
-    ok(live.pts && live.pts.icon === "👀 ON TRACK: MOST THIS SEASON" && live.pts.text === "LAL — 152 points with 2:00 left: the most points by any team this season is 151 (DEN 11/1 vs CHI)"
-      && live.margin && live.margin.icon === "👀 ON TRACK: BIGGEST WIN THIS SEASON" && !live.ast
+    const backRows = (html) => [...String(html || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">(\d+)\.<\/span> ([^<]+) · <strong>([^<]+)<\/strong>/g)].map((m) => `${m[2]}. ${m[3]} · ${m[4]}${m[1] ? " *" : ""}`);
+    // v81: a count already past the mark is said as done under the final's own heading; a margin, which the last two minutes can undo, stays "on track"
+    ok(live.pts && live.pts.icon === "📊 MOST THIS SEASON" && live.pts.text === "LAL — 152 points with 2:00 left: already the most points by any team this season (was 151, DEN 11/1 vs CHI)" && !live.old
+      && live.margin && live.margin.icon === "👀 ON TRACK: BIGGEST WIN THIS SEASON" && live.margin.text === "LAL — 52-point win with 2:00 left: the biggest win by any team this season is 51 (GSW 11/3 vs NOP)" && !live.ast
       && live.line && live.line.icon === "⏳ STREAK ON THE LINE" && live.line.text === "ATL — trails 100-152 with 2:00 left: 7-game home winning streak is on the line"
       && live.lalLine && /LAL — leads 152-100 with 2:00 left: 6-game losing streak against ATL is on the line/.test(live.lalLine.text)
       && fin.pts && fin.pts.icon === "📊 MOST THIS SEASON" && fin.pts.text === "LAL — 152 points: the most points by any team this season (was 151, DEN 11/1 vs CHI)" && !fin.ptsWatch
-      && fin.margin && /^LAL — 52-point win: the biggest win by any team this season \(was 51, GSW 11\/3 vs NOP\)$/.test(fin.margin.text)
+      && fin.margin && fin.margin.icon === "📊 BIGGEST WIN THIS SEASON" && /^LAL — 52-point win: the biggest win by any team this season \(was 51, GSW 11\/3 vs NOP\)$/.test(fin.margin.text)
       && fin.atl && fin.atl.icon === "🧊 TEAM STREAK ENDS" && fin.atl.text === "ATL — 7-game home winning streak ends (100-152)"
       && fin.lal && fin.lal.text === "LAL — 6-game losing streak against ATL ends (152-100): first win over ATL since 12/1/23" && !fin.line
       && ![...r.cards.values()].some((c) => /ATL — 6-game winning streak against LAL/.test(c.text) || /TO GO/.test(c.text + " " + (c.statLine || ""))),
-      "bridge v65 (0.254.0): the most or fewest by any team this season — 👀 ON TRACK in the last 2:30, the card at the final, the heads-up gone; a team streak — ⏳ ON THE LINE in the last 2:30, 🧊 ENDS at the final, a head-to-head streak told once by the team ending it",
+      "bridge v65 (0.254.0), as changed by v81: the most or fewest by any team this season — in the last 2:30 a count already past the mark is said as done (\"already the most\"), anything the game can still undo is 👀 ON TRACK; the final words at the final; a team streak — ⏳ ON THE LINE in the last 2:30, 🧊 ENDS at the final, a head-to-head streak told once by the team ending it",
       JSON.stringify({ live, fin }).slice(0, 2500));
+    // v81 (the user, 12/11: "it looks like it changed header at a certain point after the game concluded … no reverse side showing me the season highs"; "go")
+    ok(JSON.stringify(smKeys) === JSON.stringify(["cc-sm-gTL-LAL-most-margin", "cc-sm-gTL-LAL-most-pts"]) && !smKeys.some((k) => /-ontrack$/.test(k))
+      && live.pts && live.margin && fin.pts && fin.margin && fin.pts.t === live.pts.t && fin.pts.wt === live.pts.wt && fin.margin.t === live.margin.t
+      && JSON.stringify(backRows(live.pts.backHtml)) === JSON.stringify(["1. LAL vs ATL tonight, still playing · 152 *", "2. DEN vs CHI 11/1 · 151", "3. BOS vs NYK 11/5 · 149", "3. MIA vs IND 10/30 · 149"])
+      && JSON.stringify(backRows(fin.pts.backHtml)) === JSON.stringify(["1. LAL vs ATL tonight · 152 *", "2. DEN vs CHI 11/1 · 151", "3. BOS vs NYK 11/5 · 149", "3. MIA vs IND 10/30 · 149"])
+      && /This season · most points by a team in a game/.test(fin.pts.backHtml) && /Through 11\/8 and tonight's finals/.test(fin.pts.backHtml) && !fin.margin.backHtml,
+      "bridge v81 (the user, 12/11, after DEN @ GSW and UTA @ LAL: \"did this not fire correctly? … I can't find the alert … no reverse side showing me the season highs\"): the heads-up and the final card are one card under one key, changed in place at the final and kept at the time it went up; its back lists the season's best with tonight's line in its place, bold (no list in the file for a stat: no back)",
+      JSON.stringify({ smKeys, t: [live.pts?.t, fin.pts?.t, live.pts?.wt, fin.pts?.wt], liveBack: backRows(live.pts?.backHtml), finBack: backRows(fin.pts?.backHtml), marginBack: fin.margin?.backHtml || null }).slice(0, 2000));
+    ok(takes.up[0] === "heads-up" && takes.passes.every((x) => x && x[0] === "final" && x[1] === takes.up[1]) && takes.sends === 2 && takes.dels === 0
+      && refuses.passes[0]?.[0] === "heads-up" && refuses.passes.slice(1).every((x) => x && x[0] === "final" && x[1] !== refuses.up[1] && x[1] === refuses.passes[1][1]) && refuses.sends === 3 && refuses.dels === 1,
+      "bridge v81: at the final the heads-up NBA Live has already ended gets the final words under the same key and keeps its time (two sends in all, nothing taken down, nothing sent again on later passes); if NBA Live does not take words for a card it has ended, the card is taken down once and sent as a new one, and that is the end of it",
+      JSON.stringify({ takes, refuses }));
   }
   {
     // v64 (0.250.0; the user, 12/5, of Game Flow's assist network: "No need for round number on assist network but the rest

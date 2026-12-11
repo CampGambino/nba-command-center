@@ -179,6 +179,11 @@
  *       TRACK in the last 2:30 of the 4th or an overtime when tonight's number already passes or ties the mark, the card at
  *       the final. Tonight's finished games count toward the mark. Not where a franchise or NBA record card (ours or NBA
  *       Live's) has the same stat for the same team.
+ *       (v81, 0.317.0; the user, 12/11, after two of these on a 13-game night: "did this not fire correctly? … I can't find
+ *       the alert … there is no reverse side showing me the season highs", then "go"): the heads-up and the final card
+ *       are ONE card under one key (cc-sm-<game>-<team>-<most|fewest>-<stat>; the "-ontrack" key is gone), changed in
+ *       place at the final and kept where it went up; a count already past the mark says "already the most …" under
+ *       📊, not 👀 ON TRACK; and the back lists the season's best with tonight's line in its place (teamlive.json `lists`).
  *       🧊 TEAM STREAK ENDS for a team's winning or losing streak (5+), home or road streak (6+), streak against tonight's
  *       opponent (6+) or the road team's streak in tonight's building (5+), with ⏳ STREAK ON THE LINE in the last 2:30 when
  *       the score says it would end. One card a team; a head-to-head streak told once, by the team ending it; not where
@@ -276,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 80;
+  var VERSION = 81;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3406,6 +3411,35 @@ function teamStake(t, g) {
   }
   function smShow(st, v) { return SM_PCT[st] ? (Math.round(v * 1000) / 10).toFixed(1) + "%" : String(v); }
   function smUnit(st, v) { return SM_PCT[st] ? (st === "fgPct" ? " from the field" : " from three") : st === "margin" ? "-point win" : " " + (v === 1 ? SM_STAT[st].replace(/s$/, "") : SM_STAT[st]); }
+  var SM_LEFT = / left(?: in overtime)?: /;   // v81: the words only a heads-up has ("with 0:09 left: …")
+  // v81 (the user, 12/11: "when I click on it, there is no reverse side showing me the season highs"): the back of a
+  // season-mark card. The season's list behind the mark (teamlive.json `lists`: eight rows and ties), tonight's finished
+  // games that belong on it, and this game's line in its place, bold. No list in the file, no back.
+  function smBack(D, G, game, side, team, st, k, v, fin, mdy) {
+    var L = D.lists && D.lists[st] && D.lists[st][k];
+    if (!Array.isArray(L) || !L.length) return "";
+    var low = k === "fewest", rows = L.map(function (r) { return { v: Number(r[0]), team: r[1], d: r[2], opp: r[3] }; });
+    var cut = rows[rows.length - 1].v, onList = function (x) { return low ? x <= cut + 1e-9 : x >= cut - 1e-9; };
+    (G || []).forEach(function (g2) {
+      if (!g2 || g2.id === game.id || g2.status !== "final") return;
+      ["away", "home"].forEach(function (s2) {
+        var v2 = smValue(g2, s2, st, low), o2 = s2 === "away" ? "home" : "away";
+        if (v2 == null || (st === "margin" && !(v2 > 0)) || !onList(v2)) return;
+        rows.push({ v: v2, team: tri(g2[s2] && g2[s2].tricode), opp: tri(g2[o2] && g2[o2].tricode), tonight: true });
+      });
+    });
+    var other = side === "away" ? "home" : "away";
+    rows.push({ v: v, team: team, opp: tri(game[other] && game[other].tricode), tonight: true, me: true });
+    rows.sort(function (a, b) { return (low ? a.v - b.v : b.v - a.v) || (b.me ? 1 : 0) - (a.me ? 1 : 0) || (b.tonight ? 1 : 0) - (a.tonight ? 1 : 0) || String(b.d || "").localeCompare(String(a.d || "")); });
+    var place = function (x) { return rows.filter(function (y) { return low ? y.v < x.v - 1e-9 : y.v > x.v + 1e-9; }).length + 1; };
+    var best = SM_PCT[st] || st === "margin" ? (low ? "worst" : "best") : (low ? "fewest" : "most");
+    var title = "📅 This season · " + (st === "margin" ? "biggest wins" : best + " " + SM_STAT[st] + " by a team in a game");
+    var html = '<div class="alert-back-title">' + escH(title) + "</div>" + rows.map(function (x) {
+      var when = x.tonight ? (x.me && !fin ? "tonight, still playing" : "tonight") : mdy(x.d);
+      return '<div class="alert-back-play"' + (x.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(x.team + (x.opp ? " vs " + x.opp : "") + " " + when) + " · <strong>" + escH(smShow(st, x.v)) + "</strong></div>";
+    }).join("");
+    return html + '<div class="alert-back-play" style="opacity:.75">' + escH("Through " + mdy(D.through) + " and tonight's finals") + "</div>";
+  }
   function seasonMarkChecks(game, sides, tag, scr) {
     var D = state.teamLive;
     if (!D || !D.marks || (game.status !== "live" && game.status !== "final")) return;
@@ -3424,9 +3458,16 @@ function teamStake(t, g) {
         ["most", "fewest"].forEach(function (k) {
           var M = D.marks[st][k];
           if (!M || !Array.isArray(M[1])) return;
-          var low = k === "fewest", base = "cc-sm-" + game.id + "-" + team + "-" + k + "-" + st, watchKey = base + "-ontrack", doneKey = base;
+          // v81 (the user, 12/11, after DEN @ GSW: the heads-up greyed and gone, the final card a new card further down the
+          // panel: "it looks like it changed header at a certain point after the game concluded"; his "go" to one card
+          // instead of two): the heads-up and the final card are one card under one key. At the final its words change in
+          // place and it keeps the time it went up at, so it stays where he saw it.
+          var low = k === "fewest", base = "cc-sm-" + game.id + "-" + team + "-" + k + "-" + st;
+          var exS = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" ? ALERT_STORIES.get(base) : null;
+          var headsUp = !!exS && SM_LEFT.test(String(exS.text || ""));   // the card on screen is still the heads-up, not the final
+          var down = function () { if (state.keys[base] && !state.done[base] && (headsUp || !exS)) dropCard(base); };   // a final card stays: it was true when it went up
           var v = smValue(game, side, st, low);
-          if (v == null || (st === "margin" && !(v > 0))) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+          if (v == null || (st === "margin" && !(v > 0))) { down(); return; }
           // the mark, with tonight's finished games in it
           var mark = Number(M[0]), who = M[1].slice();
           G.forEach(function (g2) {
@@ -3440,28 +3481,46 @@ function teamStake(t, g) {
             });
           });
           var same = Math.abs(v - mark) < 1e-9, meets = same || (low ? v < mark : v > mark);
-          if (!meets || (same && v === 0)) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+          if (!meets || (same && v === 0)) { down(); return; }
           // a record card for the same team and stat says more: ours (franchise or NBA, v18) or NBA Live's own
           var tmBase = "cc-tm-" + game.id + "-" + team + "-" + k + "-" + st;
           var liveKey = "trec-" + game.id + "-" + side + "-" + (st === "fg3m" ? "tpm" : st);
           var owned = ["-nba", "-broke", "-tied"].some(function (x) { return !!state.keys[tmBase + x]; }) || (!low && typeof ALERT_STORIES !== "undefined" && typeof ALERT_STORIES.has === "function" && ALERT_STORIES.has(liveKey));
-          if (owned) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
+          if (owned) { down(); return; }
           var best = SM_PCT[st] || st === "margin" ? (low ? "worst" : "best") : (low ? "fewest" : "most");
           var what = st === "margin" ? "biggest win" : SM_PCT[st] ? best + " " + SM_STAT[st] : best + " " + SM_STAT[st];
           var held = who.slice(0, 2).map(function (h) { return h[0] + " " + mdy(h[1]) + (h[2] ? " vs " + h[2] : ""); }).join(", ") + (who.length > 2 ? " and " + (who.length - 2) + " more" : "");
           var stat = typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[smShow(st, v), (SM_PCT[st] ? (st === "fgPct" ? "FG%" : "3P%") : st === "margin" ? "MARGIN" : SM_STAT[st].toUpperCase())]]) : "";
           var card = { type: "milestone", statLine: stat, sub: "Command Center · every team's games this season (through " + mdy(D.through) + ") and tonight's finals", live: live, gameId: game.id, gameTag: tag, gameScore: scr };
+          var back = smBack(D, G, game, side, team, st, k, v, fin, mdy);   // v81: the season's list, tonight's line in its place
+          if (back) card.backHtml = back;
           var icon = "📊 " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
           if (fin) {
-            if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey);
             card.icon = same ? "📊 TIES " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON" : icon;
             card.text = team + " — " + smShow(st, v) + smUnit(st, v) + ": " + (same ? "ties the " + what + " by any team this season (" : "the " + what + " by any team this season (was " + smShow(st, mark) + ", ") + held + ")";
-            return fire(doneKey, card);
+            // NBA Live has usually ended the heads-up by now (it ends a finished game's cards before these checks run). The
+            // final words go to the same key with the time the card had on screen, read once and kept, so every later
+            // pass sends the same card (one that differed would be sent again and move). If NBA Live still shows the
+            // heads-up on a later pass, it did not take words for a card it had ended: once, the card is taken down
+            // and sent as a new one with a new time (v80's two-card way).
+            var keep = state.smAt || (state.smAt = {});
+            var sentFinal = !!(state.sent[base] && state.sent[base].sig && state.sent[base].sig.indexOf('"text":' + JSON.stringify(card.text)) >= 0);
+            if (headsUp && sentFinal && !(state.smRetry || (state.smRetry = {}))[base]) { state.smRetry[base] = 1; state.smRetries = (state.smRetries || 0) + 1; dropCard(base); keep[base] = {}; }
+            var at = keep[base] || (keep[base] = exS && exS.t != null ? { t: exS.t, wt: exS.wt } : {});
+            if (at.t != null) card.t = at.t;
+            if (at.wt != null) card.wt = at.wt;
+            return fire(base, card);
           }
           var when = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "");
-          card.icon = "👀 ON TRACK: " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
-          card.text = team + " — " + smShow(st, v) + smUnit(st, v) + " with " + when + ": the " + what + " by any team this season is " + smShow(st, mark) + " (" + held + ")";
-          fire(watchKey, card);
+          // v81 (the user, 12/11, of "LAL — 19 steals with 0:09 left: the most steals by any team this season is 18" under
+          // "ON TRACK": "did this not fire correctly?"): a count that can only go up and is already past the mark is the
+          // season's most whatever the last seconds bring, and the card says so. "On track" stays for a tie, a
+          // percentage, a margin and every "fewest", which the rest of the game can still undo.
+          var passed = !same && !low && !SM_PCT[st] && st !== "margin";
+          card.icon = passed ? icon : "👀 ON TRACK: " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
+          card.text = team + " — " + smShow(st, v) + smUnit(st, v) + " with " + when + (passed ? ": already the " + what + " by any team this season (was " + smShow(st, mark) + ", " + held + ")"
+            : ": the " + what + " by any team this season is " + smShow(st, mark) + " (" + held + ")");
+          fire(base, card);
         });
       });
     });

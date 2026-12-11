@@ -3819,7 +3819,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 80;/.test(br) && /\{"version": 80\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 81;/.test(br) && /\{"version": 81\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -9818,8 +9818,11 @@ await bridgeChecks(ok, root);
   const R = (team, kind) => T.runs.find((r) => r.team === team && r.kind === kind);
   ok(T.through === "2026-11-02" && T.marks.pts.most[0] === 140 && T.marks.pts.fewest[0] === 80 && T.marks.margin.most[0] === 50 && T.marks.tov.fewest[0] === 4
     && T.marks.fgPct.most[0] === 0.611 && T.marks.fg3Pct.fewest[1][0][0] === "NYK" && !T.marks.fg3Pct.fewest[1].some((h) => h[0] === "MIA")
-    && R("BOS", "all")?.n === 5 && R("BOS", "all").won && R("BOS", "all").last === "2025-01-01" && !R("BOS", "home") && !R("NYK", "vs") && !R("BOS", "vs"),
-    "team live (0.254.0): the most and fewest by any team this season (the Cup final out; 3-point percentage on 20+ attempts), and the runs tonight's game can end at their minimums",
+    && R("BOS", "all")?.n === 5 && R("BOS", "all").won && R("BOS", "all").last === "2025-01-01" && !R("BOS", "home") && !R("NYK", "vs") && !R("BOS", "vs")
+    // 0.317.0: the season's list behind each mark, best first, for the card's back
+    && JSON.stringify(T.lists?.pts?.most) === JSON.stringify([[140, "BOS", "2026-11-01", "NYK"], [90, "NYK", "2026-11-01", "BOS"], [82, "BOS", "2026-11-02", "MIA"], [80, "MIA", "2026-11-02", "BOS"]])
+    && JSON.stringify(T.lists.pts.fewest?.[0]) === JSON.stringify([80, "MIA", "2026-11-02", "BOS"]) && T.lists.margin.most.length === 2 && !T.lists.stl.fewest && T.lists.fgPct.most[0][0] === 0.611,
+    "team live (0.254.0; 0.317.0: with the season's list behind each mark): the most and fewest by any team this season (the Cup final out; 3-point percentage on 20+ attempts), and the runs tonight's game can end at their minimums",
     JSON.stringify({ through: T.through, pts: T.marks.pts, fg3: T.marks.fg3Pct, runs: T.runs }).slice(0, 1500));
 }
 {
@@ -11947,6 +11950,12 @@ await bridgeChecks(ok, root);
   ok(offDay.length === 0 && overnight.length === 0 && morning.length === 0 && done.length === 0 && late.length === 1 && /buzz\.json: no new copy in 54 hours; the one on the site is from 12\/9, 8:20 AM ET\./.test(late[0]),
     "build check (0.316.5; the user, 12/10, a screenshot of \"buzz.json: no new copy in 30 hours … Needs a look\": \"what is this?\"): the morning buzz file is late only when a night with games has gone by that it doesn't cover and that night's morning is over; the day after a night with no games (12/9, the Cup's off day) it is not flagged, however old it is",
     JSON.stringify({ offDay, overnight, morning, late, done }));
+}
+{
+  // 0.317.0 (the user, 12/11, of a season-mark card: "I can't find the alert … no reverse side showing me the season highs"; "go"): bridge v81's key, its assumption about an ended story, and the lists are on NBA Live's page and the data page
+  const nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8"), dm = fs.readFileSync(new URL("../docs/DATA.md", import.meta.url), "utf8");
+  ok(/cc-sm-<game id>-<team>-<most\|fewest>-<stat>/.test(nl) && /The `-ontrack` key of v65 to v80 is no longer sent/.test(nl) && /`fireStory` on an ended key replaces its words and back/.test(nl) && /`teamlive\.json` `lists`/.test(nl) && /`lists\[stat\]\.most`/.test(dm),
+    "docs (0.317.0): NBA Live's page has the season-mark card's one key, what the bridge assumes of an ended story and the fallback, and the lists behind the back; the data page has the lists", "");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
