@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 81;
+  var VERSION = 82;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1595,7 +1595,7 @@ function teamStake(t, g) {
         if (!byPlayer[x.i.espnId]) { byPlayer[x.i.espnId] = []; order.push(x.i.espnId); }
         byPlayer[x.i.espnId].push(x);
       });
-      order.forEach(function (id) { playerCard(game, byPlayer[id], tag, scr); });
+      if (!uncounted(game, sides)) order.forEach(function (id) { playerCard(game, byPlayer[id], tag, scr); });   // v82: no milestone moves in the Cup Championship
       try { recordChecks(game, sides, box, tag, scr); } catch (e) { state.recError = String(e && e.message || e); }
       try { listChecks(game, sides, box, tag, scr); } catch (e) { state.listError = String(e && e.message || e); }
       try { cupChecks(game, sides, box, tag, scr); } catch (e) { state.cupError = String(e && e.message || e); }
@@ -1696,10 +1696,11 @@ function teamStake(t, g) {
     if (!R || !state.recItems.length) return;
     if (state.data && R.today && state.data.today && R.today !== state.data.today) return;
     var cupTonight = R.cup && Array.isArray(R.cup.tonight) && R.cup.tonight.some(function (g) { return g.away === sides.away && g.home === sides.home; });
-    var picks = [];
+    var picks = [], unc = uncounted(game, sides);
     state.recItems.forEach(function (r) {
       if (r.team !== sides.away && r.team !== sides.home) return;
       if (r.kind === "cup" && !cupTonight) return;                       // Cup marks count only in Cup games
+      if (unc && r.kind !== "cup") return;                               // v82: the Championship moves no career, franchise or coaching count; the Cup's own career lists stay
       if (r.kind === "round" && !MAJOR[r.stat] && !(r.club && r.club <= SMALL_CLUB)) return;   // v11: 7,000 defensive rebounds (32 players) isn't a card
       if (inNotes(r)) return;
       var side = r.team === sides.away ? "away" : "home";
@@ -1866,6 +1867,7 @@ function teamStake(t, g) {
   var LIST_GAP = { pts: 6, fgm: 3, ftm: 3, fg3m: 2, reb: 4, ast: 3, stl: 2, blk: 2 }; // "nearing the list" window, live only
   var ord = function (n) { return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
   function listChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var B = state.bests;
     if (!B) return;
     var R = state.records;
@@ -1941,6 +1943,7 @@ function teamStake(t, g) {
   // Championship (cupbests.json, from every Cup game's box score since 2023). The card says which record it is.
   var CUP_BOOK = { group: "group", qf: "ko", sf: "ko", final: "final" };
   var CUP_ROUND_WORD = { group: "group-play", ko: "knockout-round", final: "Championship" };
+  var CUP_REACH = 4, CUP_LEVEL = 3;   // v82, Claude's numbers: a chase starts within a quarter of the record; a place needs fewer than 3 earlier lines level with it
   var CUP_GAME_WORD = { group: "group play", qf: "quarterfinal", sf: "semifinal", final: "Championship" };
   function cupChecks(game, sides, box, tag, scr) {
     var C = state.cupBests, R = state.records;
@@ -1962,6 +1965,10 @@ function teamStake(t, g) {
         Object.keys(LIST_FIELD).forEach(function (stat) {
           var A = before(C.books.all && C.books.all[stat]), B = before(C.books[bookKey] && C.books[bookKey][stat]);
           var v = Number(p[LIST_FIELD[stat]]) || 0;
+          // v82 (the user, 12/11: "The only single game stat comparisons should be to previous nba cup championships"): in the
+          // Championship the book is the earlier Championships and nothing else. No word of the record of every Cup game.
+          var only = bookKey === "final";
+          if (only) A = B;
           if (!A.length || v <= 0) return;
           var aTop = A[0][0], bTop = B.length ? B[0][0] : 0, word = LIST_WORD[stat], rw = CUP_ROUND_WORD[bookKey];
           var holdersA = A.filter(function (e) { return e[0] === aTop; }), holdersB = B.filter(function (e) { return e[0] === bTop; });
@@ -1977,24 +1984,36 @@ function teamStake(t, g) {
             if (at < shown.length || (shown.length && v >= shown[shown.length - 1][0])) { rows.splice(at, 0, mine); placed = true; }
             return '<div class="alert-back-title">' + escH(title) + "</div>" + rows.join("");
           };
-          var backs = back(A, "NBA Cup, every game · " + word) + (bookKey !== "group" || bTop !== aTop ? back(B, "NBA Cup " + rw + " games · " + word) : "");
+          var backs = only ? back(B, "NBA Cup Championship games · " + word) : back(A, "NBA Cup, every game · " + word) + (bookKey !== "group" || bTop !== aTop ? back(B, "NBA Cup " + rw + " games · " + word) : "");
           if (!placed) backs += mine;
           var watchKey = "cc-list-cup-" + p.id + "-" + stat + "-record", madeKey = "cc-list-cup-" + p.id + "-" + stat + "-made";
           var icon = null, text = null;
-          if (v > aTop) { icon = "🏆 NBA CUP RECORD"; text = v + " " + word + ": the most in any NBA Cup game (was " + aTop + ", " + whoAll(holdersA) + ")"; }
+          if (only) {
+            if (v > bTop) { icon = "🏆 CUP CHAMPIONSHIP RECORD"; text = v + " " + word + ": the most in a Cup Championship game (was " + bTop + ", " + whoAll(holdersB) + ")"; }
+            else if (v === bTop) { icon = "🏆 TIES THE CUP CHAMPIONSHIP RECORD"; text = v + " " + word + ": ties the most in a Cup Championship game (" + whoAll(holdersB) + ")"; }
+          }
+          else if (v > aTop) { icon = "🏆 NBA CUP RECORD"; text = v + " " + word + ": the most in any NBA Cup game (was " + aTop + ", " + whoAll(holdersA) + ")"; }
           else if (v === aTop) { icon = "🏆 TIES THE NBA CUP RECORD"; text = v + " " + word + ": ties the most in any NBA Cup game (" + whoAll(holdersA) + ")"; }
           else if (B.length && v > bTop) { icon = "🏆 CUP " + rw.toUpperCase() + " RECORD"; text = v + " " + word + ": the most in a Cup " + rw + " game" + (bTop ? " (was " + bTop + ", " + whoAll(holdersB) + ")" : "") + "; not the Cup record, " + aTop + " (" + who(holdersA[0]) + ")"; }
           else if (B.length && v === bTop) { icon = "🏆 TIES THE CUP " + rw.toUpperCase() + " RECORD"; text = v + " " + word + ": ties the most in a Cup " + rw + " game (" + whoAll(holdersB) + "); the Cup record is " + aTop + " (" + who(holdersA[0]) + ")"; }
           var placeA = 1 + A.filter(function (e) { return e[0] > v; }).length, placeB = 1 + B.filter(function (e) { return e[0] > v; }).length;
           var tiedA = A.some(function (e) { return e[0] === v; }), tiedB = B.some(function (e) { return e[0] === v; });
-          var place = placeA <= 5 ? (tiedA ? "tied for " : "") + "the " + ord(placeA) + "-most in any NBA Cup game" : bookKey !== "group" && B.length && placeB <= 3 ? (tiedB ? "tied for " : "") + "the " + ord(placeB) + "-most in a Cup " + rw + " game" : "";
+          // v82: a small book makes small numbers look like places. Replayed as the Championship (three earlier games in its
+          // book), BOS @ SAS of 11/29 gave "2 steals: tied for the 3rd-most in a Cup Championship game" three times. A place
+          // in a round's book is said only while fewer than CUP_LEVEL earlier lines sit level with it.
+          var levelB = B.filter(function (e) { return e[0] === v; }).length, roundPlace = B.length && placeB <= 3 && levelB < CUP_LEVEL;
+          var place = only ? (roundPlace ? (tiedB ? "tied for " : "") + "the " + ord(placeB) + "-most in a Cup Championship game" : "") : placeA <= 5 ? (tiedA ? "tied for " : "") + "the " + ord(placeA) + "-most in any NBA Cup game" : bookKey !== "group" && roundPlace ? (tiedB ? "tied for " : "") + "the " + ord(placeB) + "-most in a Cup " + rw + " game" : "";
           // live, close to the record of his game's book (the all-time Cup record when the two are the same): one countdown card,
           // with his place on the lists (v40: "these are the same thing"); no number to go on it
-          var same = !B.length || bTop === aTop, target = same ? aTop : bTop;
-          if (!icon && game.status === "live" && target && v >= target - LIST_GAP[stat]) {
+          var same = !only && (!B.length || bTop === aTop), target = same ? aTop : bTop;
+          // v82: the same replay put "1 steals, chasing the Cup Championship record (3, …)" on twelve players. The reach is
+          // the list's own (LIST_GAP, made for the NBA's lists) or a quarter of the record, whichever is smaller, never
+          // under one: 2 steals for a record of 3, 3 blocks for 4, 4 threes for 5, 35 points for 41.
+          var reach = Math.min(LIST_GAP[stat], Math.max(1, Math.floor(target / CUP_REACH)));
+          if (!icon && game.status === "live" && target && v >= target - reach) {
             var tl = same ? "the NBA Cup single-game record" : "the Cup " + rw + " record";
             fire(watchKey, { type: "milestone", icon: "👀 CUP RECORD WATCH", backHtml: backs, chase: chaseOf(stat, target - v, p),
-              text: name + " (" + team + ") — " + v + " " + word + ", chasing " + tl + " (" + target + ", " + whoAll(same ? holdersA : holdersB) + ")" + (same ? "" : "; the Cup record is " + aTop) + (place ? "; " + place : ""),
+              text: name + " (" + team + ") — " + v + " " + word + ", chasing " + tl + " (" + target + ", " + whoAll(same ? holdersA : holdersB) + ")" + (same || only ? "" : "; the Cup record is " + aTop) + (place ? "; " + place : ""),
               statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, word.toUpperCase()], [target, same ? "CUP RECORD" : rw.toUpperCase() + " RECORD"]]) : "",
               sub: "Command Center · NBA Cup box scores since 2023", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
             return;
@@ -2018,6 +2037,7 @@ function teamStake(t, g) {
   var ZERO_MIN = 15;
   var ZERO_SAY = { pts: ["points", "SCORELESS", "been held scoreless"], reb: ["rebounds", "NO REBOUNDS", "finished without a rebound"], ast: ["assists", "NO ASSISTS", "finished without an assist"] };
   function zeroChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var T = state.tonight, Z = T && T.zeros;
     if (!Z) return;
     var per = Number(game.period) || 0, live = game.status === "live", fin = game.status === "final";
@@ -2052,6 +2072,7 @@ function teamStake(t, g) {
   // (so a neutral-site game, which is left out of `arenas`, never gets one).
   var ARENA_GAP = 8;
   function arenaChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var T = state.tonight, A = T && T.arenas && T.arenas[sides.home];
     if (!A || !A.pts || !T.games.some(function (x) { return x.away === sides.away && x.home === sides.home; })) return;
     ["away", "home"].forEach(function (side) {
@@ -2076,6 +2097,7 @@ function teamStake(t, g) {
   // player passes his best season's total in a counting stat tonight (tonight.json `seasonBest`: the build's list of who is
   // within one game of it, in far fewer games than that season took). One card a player and stat, when he passes it. ----
   function seasonBestChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var S = state.tonight && state.tonight.seasonBest;
     if (!S || !S.length || (state.data && state.tonight.today !== state.data.today)) return;
     ["away", "home"].forEach(function (side) {
@@ -2139,6 +2161,7 @@ function teamStake(t, g) {
     up.slice(1).forEach(function (t) { dropCard(base + t); });   // one card for the run: the others it went through go
   }
   function madeShotChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var T = state.tonight;
     if (!T || (state.data && T.today !== state.data.today)) return;
     var A = T.madeRuns || [], B = T.makeRuns || [];
@@ -2203,7 +2226,7 @@ function teamStake(t, g) {
     if (game.status !== "live" && game.status !== "final") return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                // his career is regular-season games
+    if (post || uncounted(game, sides)) return;                // his career is regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), when = per >= 5 ? (per === 5 ? "overtime" : (per - 4) + " overtimes in") : "the 4th";
@@ -2266,6 +2289,7 @@ function teamStake(t, g) {
   // done in three years or more, with the sentence already written. A player who gets there tonight gets one card
   // per stat, for the highest bar he has cleared.
   function lastTimeChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var L = state.tonight && state.tonight.lasttime;
     if (!L) return;
     var post = false;
@@ -2301,6 +2325,7 @@ function teamStake(t, g) {
   // ---- v4: each franchise's single-game records (the 29 team media guides; records.json franchiseGame) ----
   var FG_GAP = { pts: 8, reb: 5, ast: 4, stl: 2, blk: 2, fg3m: 2 }; // "nearing the team record" window, live only
   function franchiseGameChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var R = state.records;
     var F = R && R.franchiseGame;
     if (!F || !F.teams) return;
@@ -2380,6 +2405,7 @@ function teamStake(t, g) {
     return I.players.some(function (r) { return r && r.status === "Out" && r.team === team && nameKey(r.name) === k; });
   }
   function teamMarkChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var M = state.teamMarks;
     if (!M || !M.teams || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
@@ -2644,7 +2670,7 @@ function teamStake(t, g) {
     if (!O || !R || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                // the counts are regular-season games
+    if (post || uncounted(game, sides)) return;                // the counts are regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var lateSecs = R.LATE_SECS || 300;
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= lateSecs)));
@@ -2697,7 +2723,7 @@ function teamStake(t, g) {
     if (!D || !R || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                // the counts are regular-season games
+    if (post || uncounted(game, sides)) return;                // the counts are regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), when = per >= 5 ? (per === 5 ? "overtime" : (per - 4) + " overtimes in") : "the 4th";
@@ -2757,7 +2783,7 @@ function teamStake(t, g) {
     if (!D || !R || !D.boards || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                 // the boards are regular-season games
+    if (post || uncounted(game, sides)) return;                 // the boards are regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), gid = String(game.id), idx = tonightIndex();
@@ -2814,6 +2840,7 @@ function teamStake(t, g) {
   }
   // ---- v29: streaks entering tonight (featlive.json streaks, teamStreaks) ----
   function streakChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.feat, R = state.featRules;
     if (!D || !R || (game.status !== "live" && game.status !== "final")) return;
     var night = nbaLiveNight();
@@ -3018,6 +3045,12 @@ function teamStake(t, g) {
     var F0 = state.flow;
     if (!F0) return;
     var doPlays = part !== "score", doScore = part !== "plays";
+    // v82 (the user, 12/11: "Cup championship should not be treated like a regular season game. The only single game stat
+    // comparisons should be to previous nba cup championships."): in a game that counts for nothing, this function keeps
+    // the cards about the game itself (foul trouble, a foul-out, the rotation, a player who hasn't sat) and says nothing
+    // that sets tonight beside the season: no season-best quarter or half, no "his 2nd foul-out this season", no "the 3rd
+    // full game by any player this season", no ALMOST NEVER, no lead cards (their words are the season's lost leads).
+    var unc = uncounted(game, sides), ssn = function (t) { return unc ? "" : " · " + t; };
     // A later build can already hold tonight's game: never measure it against itself.
     var mine = function (x) { return String(x.gameId) !== String(game.id); };
     var mine2 = function (id) { return String(id) !== String(game.id); };
@@ -3066,7 +3099,7 @@ function teamStake(t, g) {
       var team = side === "away" ? sides.away : sides.home, opp = side === "away" ? sides.home : sides.away;
       // 1. Quarters and halves among the season's best.
       var lastQ = game.status === "final" ? 4 : Math.min(per, 4);
-      if (doScore) (box[side] || []).forEach(function (p) {
+      if (doScore && !unc) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || (p.min || 0) < 1) return;
         var name = p.name || ("#" + p.id);
         var q = (p.qtrPts || []).slice(0, 4).map(function (v) { return Math.min(Number(v) || 0, Number(p.pts) || 0); });
@@ -3100,7 +3133,7 @@ function teamStake(t, g) {
         });
       });
       var ls = (game[side] && game[side].linescores) || [];
-      for (var k = 1; doScore && k <= lastQ; k++) {
+      for (var k = 1; doScore && !unc && k <= lastQ; k++) {
         var tv = Number(ls[k - 1]) || 0;
         var ownT = (function (k) { return function (x) { return x.tonight && x.team === team && x.gameId === String(game.id) && x.q === k; }; })(k);
         var othersT = S.teamQuarters.filter(function (x) { return !ownT(x); });
@@ -3124,7 +3157,7 @@ function teamStake(t, g) {
         var regular = !!(R && R.gp >= 3 && ((R.starts || 0) * 2 >= R.gp || (R.mpg || 0) >= 25));
         if (pf >= 6) {
           fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT",
-            text: name + " (" + team + ") — fouled out" + (foulTime(game, p.id, 6) ? ", " + foulTime(game, p.id, 6) : at("cc-fo-" + p.id + "-" + game.id) ? " " + at("cc-fo-" + p.id + "-" + game.id) : "") + " · " + (Fo.out ? "his " + ord(Fo.out + 1) + " foul-out this season" : "his first foul-out this season"),
+            text: name + " (" + team + ") — fouled out" + (foulTime(game, p.id, 6) ? ", " + foulTime(game, p.id, 6) : at("cc-fo-" + p.id + "-" + game.id) ? " " + at("cc-fo-" + p.id + "-" + game.id) : "") + ssn(Fo.out ? "his " + ord(Fo.out + 1) + " foul-out this season" : "his first foul-out this season"),
             statLine: "", sub: "Command Center · Game Flow" }));
           return;
         }
@@ -3250,7 +3283,7 @@ function teamStake(t, g) {
         if (per >= 4 && now >= 4 * QTR - IRON_GAME) roster.forEach(function (p) {
           if (!p.starter || !onNow(p) || subOut(p.id, null) || !agree(p, now)) return;
           fire("cc-iron-" + p.id + "-" + game.id, rare({ icon: "🦾 HASN'T LEFT THE GAME",
-            text: (p.name || ("#" + p.id)) + " (" + team + ") has played every second so far (" + mmss(now) + ")" + (per > 4 ? ", overtime included" : "") + " · " + fullGamesText,
+            text: (p.name || ("#" + p.id)) + " (" + team + ") has played every second so far (" + mmss(now) + ")" + (per > 4 ? ", overtime included" : "") + ssn(fullGamesText),
             statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the play-by-play · ends when he comes out" }));
         });
         // A half: the last two minutes of the 2nd or 4th quarter.
@@ -3263,14 +3296,14 @@ function teamStake(t, g) {
           var sofar = mmss(now - h[3]);
           if (whole.length >= 5) {
             fire("cc-iron5-" + team + "-" + game.id + "-" + h[0], base({ icon: "🦾 SAME FIVE ALL HALF",
-              text: team + " have played the same five for the whole " + h[2] + " half so far (" + sofar + "): " + whole.map(function (p) { return p.name; }).join(", ") + " · " + (FULL.fives.length ? FULL.fives.length + " time" + (FULL.fives.length > 1 ? "s" : "") + " a team has done it this season" : "no team has done it this season (" + seasonGames + " games)"),
+              text: team + " have played the same five for the whole " + h[2] + " half so far (" + sofar + "): " + whole.map(function (p) { return p.name; }).join(", ") + ssn(FULL.fives.length ? FULL.fives.length + " time" + (FULL.fives.length > 1 ? "s" : "") + " a team has done it this season" : "no team has done it this season (" + seasonGames + " games)"),
               statLine: "", sub: "Command Center · no substitution in the half in the play-by-play" }));
             return;
           }
           whole.forEach(function (p) {
             if (state.keys["cc-iron-" + p.id + "-" + game.id] && !state.done["cc-iron-" + p.id + "-" + game.id]) return;   // the full-game card says more
             fire("cc-ironh-" + p.id + "-" + game.id + "-" + (h[0] === 2 ? 1 : 2), base({ icon: "🦾 HASN'T SAT THIS HALF",
-              text: (p.name || ("#" + p.id)) + " (" + team + ") has played the whole " + h[2] + " half so far (" + sofar + ") · " + fullHalvesText,
+              text: (p.name || ("#" + p.id)) + " (" + team + ") has played the whole " + h[2] + " half so far (" + sofar + ")" + ssn(fullHalvesText),
               statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the half in the play-by-play · ends when he comes out" }));
           });
         });
@@ -3280,11 +3313,12 @@ function teamStake(t, g) {
         var k = "cc-iron-" + p.id + "-" + game.id;
         if (!state.keys[k] || state.done[k] || subOut(p.id, null)) return;
         fire(k, rare({ icon: "🦾 FULL GAME",
-          text: (p.name || ("#" + p.id)) + " (" + team + ") played every second of the game (" + Math.round(p.min || 0) + " minutes) · " + (FULL.games.length ? "the " + ord(FULL.games.length + 1) + " full game by any player this season" : "the first full game by any player this season (" + seasonGames + " games before tonight)"),
+          text: (p.name || ("#" + p.id)) + " (" + team + ") played every second of the game (" + Math.round(p.min || 0) + " minutes)" + ssn(FULL.games.length ? "the " + ord(FULL.games.length + 1) + " full game by any player this season" : "the first full game by any player this season (" + seasonGames + " games before tonight)"),
           statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the play-by-play" }));
       });
     });
     if (!doScore) return;   // v73: everything below is built on the score alone
+    if (unc) return;        // v82: ALMOST NEVER and the lead cards are the season's numbers
     // v15: a game state with a record someone looked up over many seasons (tonight.json `situations`), once a game.
     var a0 = Number(game.away && game.away.score) || 0, h0 = Number(game.home && game.home.score) || 0;
     if (live) ((state.tonight && state.tonight.situations) || []).forEach(function (S0) {
@@ -3411,6 +3445,18 @@ function teamStake(t, g) {
   }
   function smShow(st, v) { return SM_PCT[st] ? (Math.round(v * 1000) / 10).toFixed(1) + "%" : String(v); }
   function smUnit(st, v) { return SM_PCT[st] ? (st === "fgPct" ? " from the field" : " from three") : st === "margin" ? "-point win" : " " + (v === 1 ? SM_STAT[st].replace(/s$/, "") : SM_STAT[st]); }
+  // v82 (found by the overnight audit of 12/11, built on the user's go): the NBA Cup Championship counts in no season, career
+  // or franchise number (the site leaves it out of the results store, 0.111; the home page says "it isn't tracked here"),
+  // but only four of the bridge's checks stood down for it, and only on NBA Live's flag. Replayed as the Championship
+  // with the day's files, BOS @ SAS of 11/29 gave "2+ blocks in 8 straight games" and "62 this season, the most of any
+  // duo". A game is uncounted when NBA Live says so (countsForRecords false) or when today's records.json lists it as
+  // the Cup's final. The Cup's own cards (cupChecks) and the cards about the game itself (fouls, rotations) stay.
+  function uncounted(game, sides) {
+    if (game && game.countsForRecords === false) return true;
+    var R = state.records, T = R && R.cup && Array.isArray(R.cup.tonight) ? R.cup.tonight : [];
+    if (state.data && R && R.today && state.data.today && R.today !== state.data.today) return false;
+    return T.some(function (g) { return g && g.round === "final" && ((game && g.id != null && String(g.id) === String(game.id)) || (sides && g.away === sides.away && g.home === sides.home)); });
+  }
   var SM_LEFT = / left(?: in overtime)?: /;   // v81: the words only a heads-up has ("with 0:09 left: …")
   // v81 (the user, 12/11: "when I click on it, there is no reverse side showing me the season highs"): the back of a
   // season-mark card. The season's list behind the mark (teamlive.json `lists`: eight rows and ties), tonight's finished
@@ -3441,6 +3487,7 @@ function teamStake(t, g) {
     return html + '<div class="alert-back-play" style="opacity:.75">' + escH("Through " + mdy(D.through) + " and tonight's finals") + "</div>";
   }
   function seasonMarkChecks(game, sides, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.teamLive;
     if (!D || !D.marks || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
@@ -3528,6 +3575,7 @@ function teamStake(t, g) {
   // v65: team runs tonight can end
   var TR_LATE = 150;
   function teamRunChecks(game, sides, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.teamLive;
     if (!D || !Array.isArray(D.runs) || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
@@ -3577,6 +3625,7 @@ function teamStake(t, g) {
   }
   // v64: a passer-to-scorer pair takes the NBA lead in assisted baskets tonight
   function duoChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.flow && state.flow.duos;
     if (!D || D.length < 2 || (game.status !== "live" && game.status !== "final")) return;
     var today = state.data && state.data.today, tonight = {};
@@ -3646,6 +3695,7 @@ function teamStake(t, g) {
   }
   // v6 (0.71): a defense that hadn't allowed a 30-point game (or 40) this season allows one tonight.
   function defenseChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.tonight && state.tonight.defense;
     if (!D || !D.teams) return;
     var T = D.teams, tris = Object.keys(T);

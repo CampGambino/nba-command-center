@@ -3819,7 +3819,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 81;/.test(br) && /\{"version": 81\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 82;/.test(br) && /\{"version": 82\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -11956,6 +11956,16 @@ await bridgeChecks(ok, root);
   const nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8"), dm = fs.readFileSync(new URL("../docs/DATA.md", import.meta.url), "utf8");
   ok(/cc-sm-<game id>-<team>-<most\|fewest>-<stat>/.test(nl) && /The `-ontrack` key of v65 to v80 is no longer sent/.test(nl) && /`fireStory` on an ended key of a final game\s+replaces `text`, `icon`, `statLine`, `sub`, `backHtml`/.test(nl) && /moves to the top of the ended cards/.test(nl) && /sends them as a new card\s+under the same key/.test(nl) && /`teamlive\.json` `lists`/.test(nl) && /`lists\[stat\]\.most`/.test(dm),
     "docs (0.317.0; 0.317.1: with NBA Live's answer of 12/11): NBA Live's page has the season-mark card's one key, what NBA Live does with words for an ended story (replaced, still ended, top of the ended cards), the trimmed case and the fallback, and the lists behind the back; the data page has the lists", "");
+}
+{
+  // 0.318.0 (the user, 12/11: "Cup championship should not be treated like a regular season game. The only single game stat comparisons should be to previous nba cup championships."):
+  // bridge v82's rule is on NBA Live's page, and the replay tools answer the two files they had been answering with watch.json
+  const nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8"), br = fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8");
+  const rp = fs.readFileSync(new URL("../tools/replay/bridge-replay.mjs", import.meta.url), "utf8"), stz = fs.readFileSync(new URL("../tools/replay/bridge-stress.mjs", import.meta.url), "utf8");
+  ok(/The NBA Cup Championship is no season game/.test(nl) && /`game\.countsForRecords === false`/.test(nl) && /`cup\.tonight` with `round: "final"`/.test(nl) && /measured against earlier Championships only/.test(nl) && /within a quarter of the record/.test(nl)
+    && /function uncounted\(game, sides\)/.test(br) && (br.match(/uncounted\(game, sides\)/g) || []).length >= 20
+    && [rp, stz].every((t) => /\["cupbests\.json", "cupbests"\]/.test(t) && /\["nba-single-game-bests\.json", "bests"\]/.test(t)),
+    "docs and tools (0.318.0): NBA Live's page says how the bridge knows the Cup Championship, what stands down, what stays and how the Cup's own cards read there; both replay tools serve cupbests.json and the NBA single-game lists, so a replay runs the Cup record cards", "");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

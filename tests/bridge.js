@@ -276,6 +276,13 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const tie = tk.cards.get("cc-rec-6475-fg3m-pass");
     gK.boxscore.home[0].tpm = 9; tk.ctx.runAlertChecks(); await flush();
     const pass = tk.cards.get("cc-rec-6475-fg3m-pass");
+    {
+      // v82 (the user, 12/11: "Cup championship should not be treated like a regular season game"): the same nine threes in a game that counts for nothing pass nobody
+      const tkU = run({ games: [{ ...gK, id: "gKu", countsForRecords: false }] }); await flush(); tkU.ctx.runAlertChecks(); await flush();
+      ok(pass && !tkU.cards.get("cc-rec-6475-fg3m-pass") && ![...tkU.cards.keys()].some((k) => k.startsWith("cc-rec-")),
+        "bridge v82: a career list is not passed in a game that counts for nothing (NBA Live's countsForRecords false): no record-chase card, where the same line in a season game passes Ray Allen",
+        JSON.stringify([...tkU.cards.keys()]));
+    }
     ok(!far && near && near.text === "Klay Thompson (MIA) — chasing Ray Allen (2,973) for 3rd all-time" && near.icon === "📈 PASSING RAY ALLEN"
       && near.statLine === "6 3-POINTERS TONIGHT · 2,971 CAREER · 2,973 RAY ALLEN (3RD)" && JSON.stringify(near.chase) === '{"stat":"3pm","need":3,"name":"Klay Thompson"}'
       && tie && tie.text === "Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 2,973 3-pointers" && tie.icon === "🤝 TIED" && tie.chase?.need === 1 && !/TO GO/.test(tie.statLine)
@@ -535,6 +542,14 @@ export async function bridgeChecks(ok, root, deps = {}) {
   const t6 = run({ games: [g5], extra: { computeOnCourt: () => court } }); await flush(); t6.ctx.runAlertChecks(); await flush();
   injData = null;
   const c6 = (k) => t6.cards.get(k), k6 = [...t6.cards.keys()];
+  {
+    const t6c = run({ games: [{ ...g5 }], extra: { computeOnCourt: () => court } }); await flush(); t6c.ctx.runAlertChecks(); await flush();
+    const t6u = run({ games: [{ ...g5, countsForRecords: false }], extra: { computeOnCourt: () => court } }); await flush(); t6u.ctx.runAlertChecks(); await flush();
+    const kc = [...t6c.cards.keys()], ku = [...t6u.cards.keys()], own = (ks) => ks.filter((k) => /^cc-(ft|fo|in|ret|iron|ironh|iron5)-/.test(k)).sort().join();
+    ok(kc.some((k) => /^cc-(sq|sh|tq)-/.test(k)) && !ku.some((k) => /^cc-(sq|sh|tq|sit|lead|blown)-/.test(k)) && own(ku) && own(ku) === own(kc) && ![...t6u.cards.values()].some((c) => /this season/.test(c.text) && /^(🚫|🦾|📅|🧮)/.test(c.icon)),
+      "bridge v82: in a game that counts for nothing the flow cards say nothing that sets tonight beside the season (no season-best quarter or half, no lead or ALMOST NEVER card, no \"this season\" on a foul-out or a full half), and the cards about the game itself (foul trouble, rotation, hasn't sat) are the same ones",
+      JSON.stringify({ counted: kc.filter((k) => /^cc-(sq|sh|tq|sit|lead|blown|ft|fo|in|ret|iron)/.test(k)), uncounted: ku }));
+  }
   ok(c6("cc-sq-40-1") && c6("cc-sq-40-1").text === "P40 (GSW) — 19 points in the 1st quarter: the 4th-most in a quarter this season" && !c6("cc-sq-41-2") && !k6.some((k) => k.startsWith("cc-sq-60")),
     "bridge v5: a quarter among the season's 10 best gets a card (tonight's own game left out of the list); 9 and 16-of-a-crowded-list don't", k6.filter((k) => /cc-s[qh]/.test(k)).map((k) => c6(k).text).join(" | "));
   ok(c6("cc-sh-60-1") && /30 points in the 1st half so far: tied for the 2nd-most in a half this season$/.test(c6("cc-sh-60-1").text) && c6("cc-sh-60-1").sub === "Command Center · Game Flow" && /Luka Doncic/.test(c6("cc-sh-60-1").backHtml || ""),   // v51: the place on the front, the list on the back
@@ -1303,15 +1318,24 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const koRec = (await go("qf", 42)).cards.get("cc-list-cup-w1-pts-made"), koTie = (await go("sf", 41)).cards.get("cc-list-cup-w1-pts-made");
     const finRec = (await go("final", 45)).cards.get("cc-list-cup-w1-pts-made"), allRec = (await go("qf", 61)).cards.get("cc-list-cup-w1-pts-made");
     const koWatch = (await go("qf", 38, "live")).cards.get("cc-list-cup-w1-pts-record"), grp = (await go("group", 40)).cards.get("cc-list-cup-w1-pts-made");
+    const finWatch = (await go("final", 38, "live")).cards.get("cc-list-cup-w1-pts-record"), finTie = (await go("final", 41)).cards.get("cc-list-cup-w1-pts-made"), finAll = (await go("final", 61)).cards.get("cc-list-cup-w1-pts-made");
     recordsData.cup.tonight = [{ away: "LAL", home: "ATL" }];
     ok(koRec && koRec.icon === "🏆 CUP KNOCKOUT-ROUND RECORD" && koRec.text === "Wemby Guy (SAS) — 42 points: the most in a Cup knockout-round game (was 41, Randle Guy (NYK), 12/5/23, quarterfinal); not the Cup record, 60 (Fox Guy (SAC), 11/15/24, group play)"
       && koTie && koTie.icon === "🏆 TIES THE CUP KNOCKOUT-ROUND RECORD"
-      && finRec && finRec.icon === "🏆 CUP CHAMPIONSHIP RECORD" && /the most in a Cup Championship game \(was 41, AD Guy/.test(finRec.text) && /not the Cup record, 60/.test(finRec.text)
+      && finRec && finRec.icon === "🏆 CUP CHAMPIONSHIP RECORD" && finRec.text === "Wemby Guy (SAS) — 45 points: the most in a Cup Championship game (was 41, AD Guy (LAL), 12/9/23, Championship)"
       && allRec && allRec.icon === "🏆 NBA CUP RECORD" && allRec.text === "Wemby Guy (SAS) — 61 points: the most in any NBA Cup game (was 60, Fox Guy (SAC), 11/15/24, group play)"
       && koWatch && koWatch.icon === "👀 CUP RECORD WATCH" && /chasing the Cup knockout-round record \(41, Randle Guy/.test(koWatch.text) && /the Cup record is 60/.test(koWatch.text)
       && !grp,
-      "bridge v66 (0.259.0): a Cup game's points against every Cup game and against its own round's book — a knockout-round record that isn't the Cup record, a Championship record that isn't either, the Cup record itself; a countdown to the round's record; 40 in group play is nothing",
+      "bridge v66 (0.259.0), as changed by v82 for the Championship: a Cup game's points against every Cup game and against its own round's book — a knockout-round record that isn't the Cup record, the Cup record itself; a countdown to the round's record; 40 in group play is nothing; a Championship record is told against earlier Championships alone",
       JSON.stringify({ koRec, koTie, finRec, allRec, koWatch, grp }).slice(0, 3000));
+    // v82 (the user, 12/11: "The only single game stat comparisons should be to previous nba cup championships")
+    const titles = (c) => [...String(c?.backHtml || "").matchAll(/alert-back-title">([^<]+)</g)].map((m) => m[1]);
+    ok(finRec && JSON.stringify(titles(finRec)) === JSON.stringify(["NBA Cup Championship games · points"]) && !/every game|knockout|group play|quarterfinal|semifinal/.test(finRec.backHtml)
+      && finWatch && finWatch.icon === "👀 CUP RECORD WATCH" && finWatch.text === "Wemby Guy (SAS) — 38 points, chasing the Cup Championship record (41, AD Guy (LAL), 12/9/23, Championship); the 2nd-most in a Cup Championship game" && /CHAMPIONSHIP RECORD/.test(finWatch.statLine || "CHAMPIONSHIP RECORD")
+      && finTie && finTie.icon === "🏆 TIES THE CUP CHAMPIONSHIP RECORD" && finTie.text === "Wemby Guy (SAS) — 41 points: ties the most in a Cup Championship game (AD Guy (LAL), 12/9/23, Championship)"
+      && finAll && finAll.icon === "🏆 CUP CHAMPIONSHIP RECORD" && !/any NBA Cup game|Cup record/.test(finAll.text.replace("Cup Championship", "")),
+      "bridge v82: in the Cup Championship a line is set beside earlier Championships and nothing else — the record, a tie and the chase name the Championship's book only, the back lists only Championship games, and 61 points (more than any Cup game ever) is still told as the Championship record",
+      JSON.stringify({ finRec: finRec?.text, back: titles(finRec), finWatch: finWatch?.text, finTie: finTie?.text, finAll: finAll?.text }));
   }
   {
     // v79 (the user, 12/9, of Devin Vassell's card in SAS @ MEM: "this is a lot of text. a lot of the names are on the flip
@@ -1324,14 +1348,18 @@ export async function bridgeChecks(ok, root, deps = {}) {
     cupBestsData.books.ko.fg3m = [cb(8, "Marcus Smart", "LAL", "SAS", "2025-12-10", "qf"), cb(6, "Malik Beasley", "MIL", "NYK", "2023-12-05", "qf"), cb(6, "Desmond Bane", "ORL", "MIA", "2025-12-09", "qf"), cb(6, "Jalen Brunson", "NYK", "TOR", "2025-12-09", "qf"), cb(5, "Sam Hauser", "BOS", "IND", "2023-12-04", "qf")];
     const game = (id, status, p) => ({ id, status, period: 3, clock: "5:47", away: { tricode: "SAS", score: 77, linescores: [] }, home: { tricode: "DAL", score: 58, linescores: [] }, plays: [], boxscore: { away: [p], home: [] } });
     recordsData.cup.tonight = [{ away: "SAS", home: "DAL", round: "sf" }];
-    const r = run({ games: [game("gV", "live", pl("v1", { name: "Devin Vassell", blk: 2, tpm: 0, pts: 4 })), { ...game("gT", "final", pl("t1", { name: "Jayson Tatum", tpm: 7, blk: 0, pts: 30 })), away: { tricode: "SAS", score: 120, linescores: [] } }] });
+    const r = run({ games: [game("gV", "live", pl("v1", { name: "Devin Vassell", blk: 3, tpm: 0, pts: 4 })), { ...game("gT", "final", pl("t1", { name: "Jayson Tatum", tpm: 7, blk: 0, pts: 30 })), away: { tricode: "SAS", score: 120, linescores: [] } },
+      game("gV2", "live", pl("v2", { name: "Two Blocks", blk: 2, tpm: 0, pts: 4 })), { ...game("gU", "final", pl("u1", { name: "Six Threes", tpm: 6, blk: 0, pts: 20 })) }] });
     await flush(); r.ctx.runAlertChecks(); await flush();
     const w = r.cards.get("cc-list-cup-v1-blk-record"), t = r.cards.get("cc-list-cup-t1-fg3m-made");
     cupBestsData.books = saved; recordsData.cup.tonight = [{ away: "LAL", home: "ATL" }];
     const order = (html) => [...String(html || "").matchAll(/<span class="abp-time">(\d+)<\/span> · (?:<strong>)?([^<·]+?)(?:<\/strong>)? [·(t]/g)].map((m) => `${m[1]} ${m[2].trim()}`);
     const wb = order(w?.backHtml), tb = order(t?.backHtml);
-    ok(w?.text === "Devin Vassell (SAS) — 2 blocks, chasing the Cup knockout-round record (4, shared by 6 players); the Cup record is 9"
-      && wb.length === 12 && wb.slice(5, 11).every((x) => x.startsWith("4 ")) && wb[10] === "4 Mitchell Robinson" && wb[11] === "2 Devin Vassell"
+    // v82: the chase starts within a quarter of the record (3 blocks for a record of 4, where v79 started at 2), and a place is said only while fewer than 3 earlier lines sit level with it (6 threes: three already there)
+    const early = r.cards.get("cc-list-cup-v2-blk-record"), crowd = r.cards.get("cc-list-cup-u1-fg3m-made");
+    ok(!early && !crowd, "bridge v82: a Cup chase card waits until the line is within a quarter of the record (2 blocks against a record of 4 is no card; 3 is), and \"tied for the 2nd-most\" is not said of 6 threes when three lines are already there", JSON.stringify({ early: early?.text, crowd: crowd?.text }));
+    ok(w?.text === "Devin Vassell (SAS) — 3 blocks, chasing the Cup knockout-round record (4, shared by 6 players); the Cup record is 9"
+      && wb.length === 12 && wb.slice(5, 11).every((x) => x.startsWith("4 ")) && wb[10] === "4 Mitchell Robinson" && wb[11] === "3 Devin Vassell"
       && t?.icon === "🏆 CUP LIST" && tb.length === 11 && tb[5] === "8 Marcus Smart" && tb[6] === "7 Jayson Tatum" && tb[7] === "6 Malik Beasley" && tb[10] === "5 Sam Hauser",
       "bridge v79: a Cup record held by 3 or more says how many (\"shared by 6 players\") and leaves the names to the back; the back lists everyone tied with the 5th (all six at 4 blocks) and puts tonight's line in its place (Tatum's 7 threes second among the knockout rounds), or at the foot when it is below every list",
       JSON.stringify({ w: w?.text, wb, t: t?.text, tb }));
@@ -1373,6 +1401,16 @@ export async function bridgeChecks(ok, root, deps = {}) {
       return { up: [up.text?.includes(" left: ") ? "heads-up" : "?", up.t], passes, sends: sends.filter((x) => x === k).length, dels: dels.filter((x) => x === k).length };
     };
     const takes = await live2("takes"), refuses = await live2("refuses"), trims = await live2("trims");
+    // v82: the NBA Cup Championship is no season game: NBA Live's flag, or today's records.json naming it the Cup's final
+    const cupRun = async (flag, round) => {
+      const was = recordsData.cup.tonight; recordsData.cup.tonight = [{ away: "LAL", home: "ATL", ...(round ? { round } : {}) }];
+      const g3 = JSON.parse(JSON.stringify({ ...G, status: "live", clock: "2:00" })); if (flag === false) g3.countsForRecords = false;
+      const R3 = run({ games: [g3] }); await flush(); R3.ctx.runAlertChecks(); await flush();
+      const live3 = [...R3.cards.keys()].filter((k) => /^cc-(sm|trun)-/.test(k)).length;
+      g3.status = "final"; g3.clock = "0:00"; R3.ctx.runAlertChecks(); await flush(); recordsData.cup.tonight = was;
+      return [live3, [...R3.cards.keys()].filter((k) => /^cc-(sm|trun)-/.test(k)).length];
+    };
+    const cup = { counted: await cupRun(), semi: await cupRun(undefined, "sf"), flag: await cupRun(false), final: await cupRun(undefined, "final") };
     teamLiveData = null;
     const backRows = (html) => [...String(html || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">(\d+)\.<\/span> ([^<]+) · <strong>([^<]+)<\/strong>/g)].map((m) => `${m[2]}. ${m[3]} · ${m[4]}${m[1] ? " *" : ""}`);
     // v81: a count already past the mark is said as done under the final's own heading; a margin, which the last two minutes can undo, stays "on track"
@@ -1399,6 +1437,9 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && refuses.passes[0]?.[0] === "heads-up" && refuses.passes.slice(1).every((x) => x && x[0] === "final" && x[1] !== refuses.up[1] && x[1] === refuses.passes[1][1]) && refuses.sends === 3 && refuses.dels === 1,
       "bridge v81: at the final the heads-up NBA Live has already ended gets the final words under the same key and keeps its time (two sends in all, nothing taken down, nothing sent again on later passes); if NBA Live does not take words for a card it has ended, the card is taken down once and sent as a new one, and that is the end of it",
       JSON.stringify({ takes, refuses }));
+    ok(cup.counted[0] >= 4 && cup.counted[1] >= 4 && JSON.stringify(cup.semi) === JSON.stringify(cup.counted) && JSON.stringify(cup.flag) === "[0,0]" && JSON.stringify(cup.final) === "[0,0]",
+      "bridge v82: the NBA Cup Championship gets no season-mark or team-streak card, whether NBA Live flags the game (countsForRecords false) or today's records.json names it the Cup's final; a semifinal and an ordinary game get theirs",
+      JSON.stringify(cup));
     // 0.317.1 (NBA Live's answer, pasted by the user 12/11, 1:21 AM: "if the ended heads-up card is trimmed (120-card cap) before the final words arrive, the
     // update has nothing to land on, and your v70 rule won't resend a card you saw end, so the final words are lost"): checked in the code, they are not lost.
     // v70 keeps back only a card that is the same as the one sent; the final words differ from the heads-up's, so they go out as a new card.

@@ -35,7 +35,9 @@ const t0 = Math.min(...ids.map((id) => tipOf(S[id]))), t1 = Math.max(...ids.map(
 const commit = git("log", "-1", "--format=%H", `--before=${new Date(t0 - 10 * 60e3).toISOString()}`, "origin/main", "--", "docs/data/watch.json").trim();
 const show = (f) => { try { return JSON.parse(git("show", `${commit}:${f}`)); } catch (e) { return null; } };
 const DATA = {};
-for (const f of ["watch", "tonight", "records", "flowstats", "teammarks", "oddlive", "linerare", "featlive", "combobook", "injuries", "teamlive"]) DATA[f] = show(`docs/data/${f}.json`);
+for (const f of ["watch", "tonight", "records", "flowstats", "teammarks", "oddlive", "linerare", "featlive", "combobook", "injuries", "teamlive", "cupbests"]) DATA[f] = show(`docs/data/${f}.json`);
+// 0.318.0: the two files the stand-in answered with watch.json, so no replay had ever run the Cup record cards (cupChecks) or the NBA single-game lists (listChecks)
+DATA.bests = show("docs/ref/nba-single-game-bests.json");
 // v65 (0.254.0): a night before teamlive.json was published gets one made for it (TEAMLIVE_DIR/<date>.json, tools/replay/teamlive-for.mjs)
 if (process.env.TEAMLIVE_DIR && fs.existsSync(path.join(process.env.TEAMLIVE_DIR, D + ".json"))) DATA.teamlive = JSON.parse(fs.readFileSync(path.join(process.env.TEAMLIVE_DIR, D + ".json"), "utf8"));
 DATA.bests = show("docs/ref/nba-single-game-bests.json");
@@ -106,7 +108,7 @@ const cards = new Map(), firstAt = new Map(), history = [];
 let GAMES = ids.map((id) => gameAt(id, t0 - 30 * 60e3));
 const pick = (u) => {
   u = String(u);
-  for (const [k, f] of [["version.json", () => version], ["tonight.json", "tonight"], ["records.json", "records"], ["flowstats.json", "flowstats"], ["teammarks.json", "teammarks"], ["oddlive.json", "oddlive"], ["linerare.json", "linerare"], ["featlive.json", "featlive"], ["combobook.json", "combobook"], ["injuries.json", "injuries"], ["teamlive.json", "teamlive"], ["single-game-bests", "bests"]])
+  for (const [k, f] of [["version.json", () => version], ["cupbests.json", "cupbests"], ["nba-single-game-bests.json", "bests"], ["tonight.json", "tonight"], ["records.json", "records"], ["flowstats.json", "flowstats"], ["teammarks.json", "teammarks"], ["oddlive.json", "oddlive"], ["linerare.json", "linerare"], ["featlive.json", "featlive"], ["combobook.json", "combobook"], ["injuries.json", "injuries"], ["teamlive.json", "teamlive"], ["single-game-bests", "bests"]])
     if (u.includes(k)) return typeof f === "function" ? f() : DATA[f];
   return DATA.watch;
 };

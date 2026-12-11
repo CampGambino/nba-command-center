@@ -266,6 +266,26 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   - **The back** (`backHtml`): the season's list for that stat from `teamlive.json` `lists` (about eight games and
     ties), tonight's finished games that belong on it, and this game's line in its place, bold. A `teamlive.json`
     without `lists` gives a card with no back.
+- **The NBA Cup Championship is no season game** (v82; the user, 12/11: "Cup championship should not be treated like a
+  regular season game. The only single game stat comparisons should be to previous nba cup championships.").
+  - **How the bridge knows:** `game.countsForRecords === false` (NBA Live's own flag), or today's `records.json` lists
+    the game in `cup.tonight` with `round: "final"` (matched by game id or by the two teams). Either is enough, so the
+    bridge does not depend on NBA Live setting the flag.
+  - **What stands down for that game:** every card that counts the game into a season, career or franchise number or
+    sets it beside one: milestones, career and franchise record chases, the NBA's single-game lists, team and
+    franchise game records, odd and rare lines, career feats, streaks (a player's and a team's), season highs, the top
+    duo, the season's team marks, the season-best quarter and half, ALMOST NEVER, and the lead cards.
+  - **What stays:** the Cup's own cards, the Cup's career lists (`records.json` items of kind `cup`), FOUL TROUBLE,
+    FOULED OUT, the rotation cards and the hasn't-sat cards. FOULED OUT and the hasn't-sat cards lose their closing
+    clause ("his 2nd foul-out this season", "3 full games this season").
+  - **The Cup's own cards in the Championship** (`cc-list-cup-…`) are measured against earlier Championships only:
+    "🏆 CUP CHAMPIONSHIP RECORD", "🏆 TIES THE CUP CHAMPIONSHIP RECORD", "👀 CUP RECORD WATCH … chasing the Cup
+    Championship record (41, …)", "🏆 CUP LIST … the 2nd-most in a Cup Championship game". They no longer name the
+    record of every Cup game, and the back lists Championship games only. Group-play and knockout-round games are as
+    before.
+  - **For every Cup book (v82):** a chase card starts within a quarter of the record or the list's usual reach,
+    whichever is smaller, never under one (2 steals for a record of 3, 35 points for 41); a place in a round's book
+    is said only while fewer than 3 earlier lines sit level with it.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 
