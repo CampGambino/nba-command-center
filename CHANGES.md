@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.316.5 (2026-12-11): the buzz file is not called late the day after a night with no games
+
+- **What:** `src/site/selfcheck.js`. The morning buzz check writes `buzz.json` the morning after a night of games. The build's check called it late whenever the copy on the site was more than 30 hours old. Now it is late only when a night with games has gone by that the file doesn't cover (its `date` is before the latest game day, `highs.json`'s `through`) and that night's morning is over (8:13 AM ET plus 6 hours, which is what 30 hours came to on an ordinary day). Without both dates the 30 hours stand.
+- **Why:** the user, 12/10, 11:55 PM, a screenshot of the home page's box, "Build check: The morning buzz check (the 8:13 AM scheduled task) · buzz.json: no new copy in 30 hours; the one on the site is from 12/9, 8:20 AM ET … Needs a look": "what is this?" A false alarm: 12/9 had no NBA games (ESPN's scoreboard for the day: none; the NBA Cup's off day), so on the morning of 12/10 the task had no night to check and wrote nothing, as it should. The box had been on every build since the 5:45 PM one. His rule of 12/8: a warning is the last resort.
+- **Test:** 1 new (block "0.316.5"), on the real file's dates: not flagged on the build he saw, nor overnight once tonight's games are in, nor the next morning inside the 6 hours, nor two no-game days after a file that covers the last night; flagged at 3 PM the day after a night of games with no new file ("no new copy in 54 hours"). On 0.316.4 it fails. The 30-hour test of 0.187.1 still passes (a file with no dates). 1,866 checks pass.
+- **Unproven:** read from the code and the commits (no buzz commit on 12/10; the last is 12/9, 8:20 AM), not from the task's own run log, which was not opened. If the task one day skips a morning it should have written, the box now says so about six hours after 8:13 AM, where before it said so 30 hours after the last file: the same hour on an ordinary day.
+
 ## 0.316.4 (2026-12-10): `docs/NBA-LIVE.md` says how NBA Live corrects a wrong ESPN season line, and what this side sends for one
 
 - **What:** one bullet on `docs/NBA-LIVE.md` under "What the bridge does not trust". No code, no bridge change.

@@ -11934,6 +11934,20 @@ await bridgeChecks(ok, root);
     "NBA-LIVE.md (0.316.4; NBA Live's note of 12/10, pasted by the user: \"If you find another ESPN season-line error, send the player's ESPN id, the season, the stat, ESPN's number and the right number\"): the page says NBA Live 2026.12.10.2 takes a wrong ESPN season line off its count while ESPN still shows it, that it does not read the confirmations file, what this side sends for one, and the two sent so far (Turner's blocks, Irving's assists), each resting on a row of the confirmations file",
     String(nl.match(/ESPN's season lines that are wrong[^\n]*/)));
 }
+// ---------- 0.316.5: the buzz file isn't late when there was no night of games for it to cover ----------
+{
+  const { selfCheck } = await import("../src/site/selfcheck.js");
+  const buzz = { generatedAt: "2026-12-09T13:20:04.391Z", date: "2026-12-08" };   // the real file of 12/10: written 12/9, 8:20 AM ET, about the night of 12/8
+  const chk = (through, when) => selfCheck({ data: { buzz, highs: { through } }, buildStart: Date.parse(when) }).map((c) => c.text);
+  const offDay = chk("2026-12-08", "2026-12-11T01:22:14Z");        // 12/10, 8:22 PM ET: no games on 12/9, tonight's not in the store yet (the build he saw)
+  const overnight = chk("2026-12-10", "2026-12-11T09:00:00Z");     // 12/11, 4 AM ET: tonight's games are in; their morning hasn't come
+  const morning = chk("2026-12-10", "2026-12-11T15:00:00Z");       // 12/11, 10 AM ET: inside the morning's grace
+  const late = chk("2026-12-10", "2026-12-11T20:00:00Z");          // 12/11, 3 PM ET: the morning after a night of games has gone by with no file
+  const done = selfCheck({ data: { buzz: { generatedAt: "2026-12-11T13:20:00Z", date: "2026-12-10" }, highs: { through: "2026-12-10" } }, buildStart: Date.parse("2026-12-13T20:00:00Z") });   // two days with no games after it: still not late
+  ok(offDay.length === 0 && overnight.length === 0 && morning.length === 0 && done.length === 0 && late.length === 1 && /buzz\.json: no new copy in 54 hours; the one on the site is from 12\/9, 8:20 AM ET\./.test(late[0]),
+    "build check (0.316.5; the user, 12/10, a screenshot of \"buzz.json: no new copy in 30 hours … Needs a look\": \"what is this?\"): the morning buzz file is late only when a night with games has gone by that it doesn't cover and that night's morning is over; the day after a night with no games (12/9, the Cup's off day) it is not flagged, however old it is",
+    JSON.stringify({ offDay, overnight, morning, late, done }));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

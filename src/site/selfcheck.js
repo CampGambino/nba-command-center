@@ -48,7 +48,13 @@ export const cutLine = (s, n) => {   // at the last whole word when one ends wit
 export const CHECK_NAMES = ["stale", "day", "out", "ended", "junk", "empty", "conflict", "copies", "bridge", "said", "agree"];
 // 0.187.1 (the user, 11/28, a screenshot of "buzz.json was not rebuilt by this build"): docs/data files the build doesn't
 // write. The morning buzz check (a scheduled task, 8:13 AM ET, October to June) writes buzz.json once a day.
-export const OTHER_WRITERS = { buzz: { who: "the morning buzz check (the 8:13 AM scheduled task)", hours: 30, season: (d) => ![7, 8, 9].includes(d.getUTCMonth() + 1) } };
+// 0.316.5 (the user, 12/10, 11:55 PM, a screenshot of "buzz.json: no new copy in 30 hours; the one on the site is from 12/9,
+// 8:20 AM ET … Needs a look": "what is this?"): a false alarm. The task writes a file the morning after a night of games,
+// and 12/9 had none (the NBA Cup's off day), so on 12/10 there was nothing to write and the 30-hour clock ran out. A file
+// written after a night of games (`night`) is late only when a night with games has gone by that it doesn't cover (its
+// `date` is before the latest game day, highs.json's `through`) and the morning after that night is over (the task's hour,
+// `due`, plus `grace` hours; 6 is what the 30 hours came to on an ordinary day). Without both dates the 30 hours stand.
+export const OTHER_WRITERS = { buzz: { who: "the morning buzz check (the 8:13 AM scheduled task)", hours: 30, night: { due: "T13:13:00Z", grace: 6 }, season: (d) => ![7, 8, 9].includes(d.getUTCMonth() + 1) } };
 const SAME_DAY = ["briefing", "tonight", "notes-facts", "prep", "shifts", "matchups", "edges"];
 const JUNK = /\bundefined\b|\bNaN\b|\[object Object\]/;
 const nkey = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/, "").replace(/[^a-z]/g, "");
@@ -77,7 +83,12 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
   // a file another job writes is checked against that job's own schedule, not against the build
   for (const [name, w] of Object.entries(OTHER_WRITERS)) {
     const j = data[name], at = Date.parse(j?.generatedAt || "");
-    if (buildStart && Number.isFinite(at) && buildStart - at > w.hours * 36e5 && w.season(new Date(buildStart))) add("stale", `${name}.json is from ${clockET(j.generatedAt)}: ${w.who} has not written a new one in ${w.hours} hours`);
+    if (!(buildStart && Number.isFinite(at) && w.season(new Date(buildStart)))) continue;
+    const isDay = (x) => /^\d{4}-\d\d-\d\d$/.test(String(x || "")), last = w.night && isDay(data.highs?.through) && isDay(j.date) ? data.highs.through : null;
+    if (last) {
+      if (j.date >= last || buildStart <= Date.parse(`${last}${w.night.due}`) + 864e5 + w.night.grace * 36e5) continue;
+      add("stale", `${name}.json is from ${clockET(j.generatedAt)}: ${w.who} has not written a new one in ${Math.floor((buildStart - at) / 36e5)} hours`);
+    } else if (buildStart - at > w.hours * 36e5) add("stale", `${name}.json is from ${clockET(j.generatedAt)}: ${w.who} has not written a new one in ${w.hours} hours`);
   }
 
   if (today) {
