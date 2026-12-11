@@ -380,6 +380,19 @@ for (const [team, r] of Object.entries(results)) {
       const otherStat = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [{ ...typo[0], current: E - 1, need: src.target - (E - 1) }], espn, guideBase: () => E - S, verified: { rows: [{ ...conf.rows[0], stat: "reb" }] } })).milestones[0].tracking;
       ok(later.status === "corrected" && later.current === E && /confirmed by Basketball Reference on 2026-10-01/.test(later.settled?.by || "") && otherStat.status === "disagrees",
         "notes vs ESPN (0.208.15; the user, 12/2: \"you no longer need to rely on game notes since you have all the box scores\"): once Basketball Reference has confirmed a player's total in a stat, a small difference our own count agrees with ESPN on is settled on every later night; another stat still waits", JSON.stringify([later.status, later.settled, otherStat.status]));
+      // 0.316.2 (the user, 12/10, LeBron James's steals): the same total as an item on the NBA's all-time list (scope "nba",
+      // "N from passing X") is settled the same way: by a career confirmation, and without one our count still says whose side it is on
+      {
+        const pass = { ...typo[0], kind: "pass", scope: "nba", current: E - 1, target: E + 9, need: 10 };
+        const withConf = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [pass], espn, guideBase: () => E - S, verified: conf })).milestones[0].tracking;
+        const without = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [pass], espn, guideBase: () => E - S })).milestones[0].tracking;
+        const exact = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [pass], espn, guideBase: () => E - S, verified: { rows: [{ player: src.player, stat: src.stat, scope: "career", value: E, notes: E - 1, asOf: "2026-11-08" }] } })).milestones[0].tracking;
+        // far apart, the list is likely not his career total: our count is not asked, and nothing is "corrected" to ESPN's career number
+        const far = (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: [{ ...pass, current: E - 500, target: E - 490 }], espn, guideBase: () => E - S })).milestones[0].tracking;
+        ok(withConf.status === "corrected" && withConf.current === E && withConf.need === 9 && exact.status === "corrected" && exact.current === E && exact.settled?.by === "Basketball Reference"
+          && without.status === "disagrees" && without.guide?.backs === "ESPN" && far.status === "disagrees" && !far.settled && !far.guide && far.current === E - 500,
+          "notes vs ESPN (0.316.2; the user, 12/10, LeBron James's steals, notes 2,435, ESPN and Basketball Reference 2,436: \"clarification on James steals\"): a total on the NBA's all-time list (\"10 from passing Gary Payton\") is the player's career total, so a career confirmation settles it as it does his round-number item, and with no confirmation our count says whose side it is on; a list far from his career total is left as it was (Trae Young's 513 against 5,074 career assists)", JSON.stringify([withConf.status, withConf.current, withConf.need, exact.status, exact.settled, without.status, without.guide, far.status, far.current, far.guide || null]));
+      }
       ok(none.status === "disagrees" && probe.status === "disagrees" && neither.status === "disagrees" && !neither.settled
         && espnWins.status === "corrected" && espnWins.current === E && espnWins.need === src.target - E && espnWins.settled.right === "ESPN" && espnWins.inconsistent === true && /ESPN's number is used/.test(espnWins.notes.join(" "))
         && notesWin.status === "corrected" && notesWin.current === E - 5 && notesWin.settled.right === "the notes" && notesWin.inconsistent === true && /the notes' number is used/.test(notesWin.notes.join(" ")),

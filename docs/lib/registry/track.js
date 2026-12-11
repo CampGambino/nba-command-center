@@ -301,7 +301,12 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
       // basketball reference has 8809"): every confirmation for the player and stat is looked at, not just the first one
       // in the file (his 11/14 row, 8,752, was found every night and never equalled ESPN's total again). A confirmation
       // that also wrote down the notes' number on that day settles later nights while the notes are off by the same amount.
-      const vs = (verified?.rows || []).filter((r) => r.stat === m.stat && r.scope === scope && (scope !== "franchise" || !r.team || r.team === team)
+      // 0.316.2 (the user, 12/10, LeBron James's steals: the 76ers' notes 2,435, ESPN and Basketball Reference 2,436). His
+      // screenshot settled the "2,500 steals" item and not "10 from passing Gary Payton for 5th all-time", the same total: an
+      // item on the NBA's all-time list has scope "nba", and both the confirmations and the NBA Guide's count asked for
+      // "career". A player's place on the NBA's list is his career total, so both are looked up as career.
+      const whole = scope === "nba" ? "career" : scope;
+      const vs = (verified?.rows || []).filter((r) => r.stat === m.stat && r.scope === whole && (scope !== "franchise" || !r.team || r.team === team)
         && (nameKey(r.player) === nameKey(player.name) || nameKey(r.player) === nameKey(m.player))).sort((a, b) => String(b.asOf).localeCompare(String(a.asOf)));
       const v = vs.find((r) => r.value === espnValue) || (vs[0]?.notes != null && espnValue - t.current === vs[0].value - vs[0].notes ? { ...vs[0], value: espnValue, sameGap: true } : null);
       const vNotes = vs.find((r) => r.value === t.current);
@@ -321,7 +326,10 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
       // inconsistencies"). In every case with a Basketball Reference page so far, the NBA Guide's career total plus
       // this season's games gave Basketball Reference's number. So that count breaks the tie: whichever of the notes
       // and ESPN it equals is used, and the difference stays written on the item.
-      const gb = scope === "career" && guideBase ? guideBase(player.name, m.stat) ?? guideBase(m.player, m.stat) : null;
+      // (0.316.2: for an item on the NBA's list our own count is asked only when the two totals are a correction apart. Far
+      // apart, the notes' list is likely not his career total at all: Trae Young, 12/10, a list of his 513 of something read
+      // as assists, would have been "corrected" to his 5,074 career assists and marked reached.)
+      const gb = (scope === "career" || (scope === "nba" && Math.abs(espnValue - t.current) <= SMALL_DIFF)) && guideBase ? guideBase(player.name, m.stat) ?? guideBase(m.player, m.stat) : null;
       if (gb != null) {
         const seasons = c.data.rows.map((r) => r.season).filter(Boolean);
         const latest = seasons.length ? seasons[seasons.length - 1] : null;
