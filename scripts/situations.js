@@ -110,6 +110,46 @@ if (seasonBefore && store.season && seasonBefore !== store.season) {
 // Stat corrections: recent games are re-read for a few days (src/situations/results.js RECHECK_DAYS).
 if (store.corrected?.length) console.log(`stat corrections: ${store.corrected.length} recent game(s) changed on a re-read: ${store.corrected.join(", ")}`);
 if (store.requartered?.length) console.log(`quarter scores: ${store.requartered.length} game(s) changed on a re-read: ${store.requartered.map((x) => `${x.d} ${x.a}@${x.h}`).join(", ")}`);
+// 0.319.0 (the user, 12/11, "Yes on both"): stat changes after a game. What the re-reads above changed, the nightly
+// check of every player's season totals against ESPN's own list (no age limit: a player who differs has his game log
+// read and the games that differ read again), and NBA.com's season totals as a second source whose disagreements are
+// flagged and never applied. All of it goes to docs/data/stat-changes.json, which NBA Live reads (docs/NBA-LIVE.md).
+try {
+  const SC = await import("../src/situations/statchanges.js");
+  const scPath = path.join(root, "docs", "data", "stat-changes.json"), memoPath = path.join(root, "history", "statcheck.json");
+  const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
+  const prevFile = readJson(scPath);
+  let memo = readJson(memoPath) || {};
+  const fresh = [...(store.changes || [])];
+  const etHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  const seasonEnd = store.season || Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 8 ? 1 : 0);   // the year the season ends
+  // Once for each day's games, and not before 6 AM ET: ESPN's list is behind its box scores in the hours after a game.
+  if (memo.totals !== through && (etHour >= 6 || args.includes("--totals")) && espn.seasonTotals && !args.includes("--no-totals")) {
+    const t = await espn.seasonTotals(seasonEnd);
+    if (!t.ok) warnings.push(`stat changes: ESPN's season totals list could not be read (${t.error}); the totals check waits for the next build`);
+    else {
+      const games = allGames(store).filter((g) => g.d <= through), diff = SC.totalsDiff(SC.storeTotals(games), t.data.players);
+      const force = new Set(), unplaced = {};
+      for (const p of diff.slice(0, SC.TOTALS_MAX)) {
+        const sig = p.stats.map((x) => `${x.stat}:${x.ours}:${x.espn}`).join(",");
+        if (memo.unplaced?.[p.id] === sig) { unplaced[p.id] = sig; continue; }   // looked at before, no game found: ESPN's list and its box scores differ
+        const lg = await espn.gameLogNow(p.id, seasonEnd);
+        const ids = lg.ok ? SC.logDiff(p.id, lg.data.types.filter((x) => /regular season/i.test(x.name) && !x.playIn).flatMap((x) => x.games), games) : [];
+        if (ids.length) ids.forEach((id) => force.add(id)); else unplaced[p.id] = sig;
+      }
+      if (force.size) { store = await collectResults({ espn, store, through, warnings, force }); fresh.push(...(store.changes || [])); }
+      memo = { totals: through, differ: diff.length, reread: [...force].sort(), unplaced };
+      fs.writeFileSync(memoPath, JSON.stringify(memo));
+      console.log(`stat changes: season totals checked against ESPN's list for ${Object.keys(t.data.players).length} players; ${diff.length} differ, ${force.size} game(s) read again${Object.keys(unplaced).length ? `, ${Object.keys(unplaced).length} with no game found` : ""}`);
+    }
+  }
+  const nbaTotals = readJson(path.join(root, "history", "nbacom", SEASON, "season-totals.json"));
+  const flags = nbaTotals ? SC.nbaFlags(SC.storeTotals(allGames(store).filter((g) => g.d <= through)), store.names || {}, nbaTotals) : null;
+  const file = SC.mergeChanges(prevFile, fresh, today, { through, generatedAt: new Date().toISOString(), flags });
+  if (nbaTotals?.asOf) file.nbaAsOf = nbaTotals.asOf;
+  fs.writeFileSync(scPath, JSON.stringify(file));
+  if (fresh.length) console.log(`stat changes: ${fresh.length} line(s) changed on a re-read; ${file.changes.length} in stat-changes.json${file.flags.length ? `, ${file.flags.length} ESPN / NBA.com disagreement(s) flagged` : ""}`);
+} catch (e) { warnings.push(`stat changes: ${e.message}`); }
 // 0.154.0: only games through yesterday. The store holds every date read so far; a build for an earlier date (a
 // re-run, or the replays of 11/24) would otherwise count games after it: PHI "14-4" on 11/2, when they were 6-1.
 const rows = allGames(store).filter((g) => !g.d || g.d <= through);

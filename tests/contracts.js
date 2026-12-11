@@ -43,6 +43,9 @@ export const CONTRACT = {
   // 0.283.0: read by NBA Live itself, not through the bridge (docs/NBA-LIVE.md, section 3). `top` is held to `best` and
   // to ESPN's game logs in tests/run.js, where a file built before 0.283.0 is allowed to lack it.
   "highs.json": { top: ["v", "today", "through", "stats", "teamStats", "players", "best"], v: 1 },
+  // 0.319.0: read by NBA Live itself (docs/NBA-LIVE.md, section 3): stat lines that changed after a game, and season
+  // totals where ESPN and NBA.com disagree. Agreed field by field with NBA Live's session, 12/11/26.
+  "stat-changes.json": { top: ["v", "generatedAt", "through", "changes", "flags"], v: 1 },
 };
 
 export async function contractChecks(ok, root) {

@@ -185,3 +185,18 @@ if (!process.argv.includes("--no-scoring")) {
   }
   console.log(`scoring done: ${sn} read, ${sfail} still lacking`);
 }
+
+// 0.319.0 (the user, 12/11/26, to NBA.com's season totals as a nightly second source: "Yes on both"): every player's
+// season totals in one request, kept as <OUT>/season-totals.json. The build lays the store's sums (ESPN's box scores)
+// against it and lists the disagreements in docs/data/stat-changes.json `flags`; nothing is changed from it.
+{
+  const { NBA_COLS } = await import("../src/situations/statchanges.js");
+  const Q = `College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&ISTRound=&LastNGames=0&LeagueID=00&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=Totals&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season=${SEASON}&SeasonSegment=&SeasonType=Regular%20Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight=`;
+  const j = await get(`https://stats.nba.com/stats/leaguedashplayerstats?${Q}`, QUICK ? 1 : 3);
+  const rs = rows(j, "LeagueDashPlayerStats");
+  const F = { id: "PLAYER_ID", name: "PLAYER_NAME", team: "TEAM_ABBREVIATION", gp: "GP", pts: "PTS", reb: "REB", oreb: "OREB", dreb: "DREB", ast: "AST", stl: "STL", blk: "BLK", tov: "TOV", fgm: "FGM", fga: "FGA", fg3m: "FG3M", fg3a: "FG3A", ftm: "FTM", fta: "FTA", pf: "PF" };
+  if (rs.length >= 100 && NBA_COLS.every((c) => F[c] in rs[0])) {
+    fs.writeFileSync(path.join(OUT, "season-totals.json"), JSON.stringify({ asOf: new Date().toISOString(), season: SEASON, cols: NBA_COLS, players: rs.map((r) => NBA_COLS.map((c) => (c === "id" ? String(r[F[c]]) : r[F[c]]))) }));
+    console.log(`season totals: ${rs.length} players from NBA.com`);
+  } else console.log("season totals: NBA.com's list could not be read; the last copy stands");
+}

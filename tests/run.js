@@ -895,9 +895,9 @@ if (HAVE_SAMPLES) { // needs the notes PDFs (samples/): skipped where they are n
     const oncePerDay = reads === again;
     fail = true; st = await collectResults({ espn: det, store: st, through: "2026-10-22" });
     const kept = r0.pl[7][3] === 22 && !st.corrected.length;
-    fail = false; const r4 = reads; await collectResults({ espn: det, store: st, through: "2026-10-24" });
+    fail = false; const r4 = reads; await collectResults({ espn: det, store: st, through: "2026-10-28" });   // 0.319.0: the window is 7 days (3 until then); 10/28 is the 8th
     ok(r0.x && same && fixed && oncePerDay && kept && reads === r4,
-      "results (0.60, 0.181.0): stat corrections: last night's game is re-read on every build, then a recent game once a day (changes noted, a failed read keeps the old line), not past 3 days", JSON.stringify({ same, fixed, oncePerDay, kept, reads, r4 }));
+      "results (0.60, 0.181.0; 0.319.0: 7 days): stat corrections: last night's game is re-read on every build, then a recent game once a day (changes noted, a failed read keeps the old line), not past 7 days", JSON.stringify({ same, fixed, oncePerDay, kept, reads, r4 }));
   }
   // 0.132.0: plays that don't add up hold back clutch only; the box score that matches the final is kept (NYK@MIN 11/19).
   {
@@ -11966,6 +11966,86 @@ await bridgeChecks(ok, root);
     && /function uncounted\(game, sides\)/.test(br) && (br.match(/uncounted\(game, sides\)/g) || []).length >= 20
     && [rp, stz].every((t) => /\["cupbests\.json", "cupbests"\]/.test(t) && /\["nba-single-game-bests\.json", "bests"\]/.test(t)),
     "docs and tools (0.318.0): NBA Live's page says how the bridge knows the Cup Championship, what stands down, what stays and how the Cup's own cards read there; both replay tools serve cupbests.json and the NBA single-game lists, so a replay runs the Cup record cards", "");
+}
+{
+  // 0.319.0 (the user, 12/11, on NBA Live's proposal for late stat corrections and on NBA.com's season totals as a second source: "Yes on both")
+  const SC = await import("../src/situations/statchanges.js");
+  const { collectResults: collect, RECHECK_DAYS: RD } = await import("../src/situations/results.js");
+  const { PLAYER_BOX_KEYS: PK } = await import("../src/espn/parse.js");
+  const line = (o) => PK.map((k) => o[k] || 0);
+  // 1. what a re-read changed: Javonte Green's steals in ORL @ DET of 11/29/26 (3 as first read, 2 on ESPN and NBA.com by 12/11)
+  const row0 = { id: "401910055", d: "2026-11-29", h: "DET", a: "ORL", hs: 110, as: 104, hb: [40, 85, 10, 30, 20, 25, 9, 33, 24, 9, 5, 12, 20], ab: [38, 88, 9, 33, 19, 24, 10, 30, 22, 6, 4, 21, 22], pl: { 111: [0, 0, 22, ...line({ pts: 8, stl: 3, reb: 4 })], 222: [1, 1, 34, ...line({ pts: 21, tov: 3 })] } };
+  const before = SC.snapshot(row0);
+  row0.pl[111] = [0, 0, 22, ...line({ pts: 8, stl: 2, reb: 4 })]; row0.hb[9] = 8; row0.pl[222] = [1, 1, 34, ...line({ pts: 21, tov: 2 })]; row0.ab[11] = 20;
+  const d1 = SC.diffRow(before, row0, { 111: "Javonte Green", 222: "Desmond Bane" }), find = (a, f) => a.find((c) => Object.entries(f).every(([k, v]) => c[k] === v));
+  const gScore = SC.diffRow({ hs: 110, as: 108, pl: {} }, { id: "9", d: "2026-12-01", h: "DET", a: "ORL", hs: 108, as: 112, pl: {} });
+  ok(d1.length === 4 && JSON.stringify(find(d1, { scope: "player", player: "111" })) === JSON.stringify({ scope: "player", game: "401910055", date: "2026-11-29", away: "ORL", home: "DET", away_id: "19", home_id: "8", player: "111", name: "Javonte Green", team: "DET", team_id: "8", stat: "stl", old: 3, new: 2 })
+    && find(d1, { scope: "team", team: "DET", stat: "stl" })?.new === 8 && find(d1, { scope: "team", team: "ORL", stat: "tov" })?.old === 21 && find(d1, { scope: "player", player: "222", stat: "tov" })?.team_id === "19"
+    && gScore.length === 1 && gScore[0].scope === "game" && gScore[0].away_pts === 112 && gScore[0].home_pts === 108 && gScore[0].old_away_pts === 108 && gScore[0].old_home_pts === 110
+    && Object.keys(SC.ESPN_TEAM_ID).length === 30 && SC.ESPN_TEAM_ID.GSW === "9" && SC.ESPN_TEAM_ID.SAS === "24" && SC.ESPN_TEAM_ID.UTA === "26" && SC.ESPN_TEAM_ID.WAS === "27" && SC.ESPN_TEAM_ID.NOP === "3" && SC.ESPN_TEAM_ID.NYK === "18",
+    "stat changes (0.319.0): a re-read is laid against the stored game — a row for each player line, team total and final score that changed, with the old and new value, the NBA's team codes and ESPN's team ids (Javonte Green's steals in ORL @ DET, 3 then 2)",
+    JSON.stringify({ d1, gScore }).slice(0, 1500));
+  // 2. the published file over several builds
+  let F = SC.mergeChanges(null, d1, "2026-12-11", { through: "2026-12-10", generatedAt: "x", flags: [{ player: "5", stat: "reb", name: "A", team: "CHI", espn: 56, nba: 55, scope: "season" }] });
+  const first = find(F.changes, { player: "111" });
+  F = SC.mergeChanges(F, [], "2026-12-12", { flags: [{ player: "5", stat: "reb", name: "A", team: "CHI", espn: 57, nba: 56, scope: "season" }] });
+  const quiet = JSON.stringify(find(F.changes, { player: "111" })) === JSON.stringify(first) && F.flags[0].seen === "2026-12-11" && F.flags[0].espn === 57;
+  F = SC.mergeChanges(F, [{ ...find(d1, { player: "111" }), old: 2, new: 4 }], "2026-12-14", { flags: null });
+  const again = find(F.changes, { player: "111" }), keptFlags = F.flags.length === 1;
+  F = SC.mergeChanges(F, [{ ...find(d1, { player: "111" }), old: 4, new: 3 }], "2026-12-15", { flags: [] });
+  const back = find(F.changes, { player: "111" });
+  const gone = SC.mergeChanges(F, [], "2027-01-13", {}).changes.map((c) => c.player || c.team), stay = SC.mergeChanges(F, [], "2027-01-10", {}).changes.length;
+  ok(first.old === 3 && first.new === 2 && first.seen === "2026-12-11" && first.source === "espn-box" && !("last" in first) && quiet
+    && again.old === 3 && again.new === 4 && again.seen === "2026-12-11" && again.last === "2026-12-14" && keptFlags
+    && back.old === 3 && back.new === 3 && back.last === "2026-12-15" && F.flags.length === 0
+    && stay === 4 && JSON.stringify(gone) === JSON.stringify(["111"]) && F.v === 1 && SC.CHANGE_DAYS === 30,
+    "stat changes (0.319.0): the file NBA Live reads — the old value is the one stored before the first change and stays; a second change updates the new value and adds the day; a change that goes back keeps its row with new equal to old; a row leaves 30 days after it last changed; a flag keeps the day it was first seen",
+    JSON.stringify({ first, again, back, gone, stay }));
+  // 3. the season-totals check: ESPN's list against the store's sums, then the player's game log
+  const page = { pagination: { pages: 1, count: 2 }, categories: [{ name: "general", names: ["gamesPlayed", "avgMinutes", "rebounds", "fouls"] }, { name: "offensive", names: ["points", "assists", "turnovers"] }, { name: "defensive", names: ["steals", "blocks"] }],
+    athletes: [{ athlete: { id: "111" }, categories: [{ name: "general", totals: ["2", "22.0", "9", "3"] }, { name: "offensive", totals: ["18", "4", "2"] }, { name: "defensive", totals: ["4", "0"] }] },
+      { athlete: { id: "222" }, categories: [{ name: "general", totals: ["1", "30.0", "5", "2"] }, { name: "offensive", totals: ["21", "6", "2"] }, { name: "defensive", totals: ["1", "0"] }] }] };
+  const games3 = [{ id: "g1", d: "2026-11-29", h: "DET", a: "ORL", hs: 1, as: 0, pl: { 111: [0, 0, 22, ...line({ pts: 8, stl: 3, reb: 4, ast: 2, tov: 1, pf: 2 })], 222: [1, 1, 34, ...line({ pts: 21, reb: 5, ast: 6, tov: 2, stl: 1, pf: 2 })] } },
+    { id: "g2", d: "2026-12-01", h: "DET", a: "MIA", hs: 1, as: 0, pl: { 111: [0, 0, 20, ...line({ pts: 10, stl: 2, reb: 5, ast: 2, tov: 1, pf: 1 })], 333: [0, 0, 0, ...line({})] } },
+    { id: "g3", d: "2026-12-03", h: "ORL", a: "NYK", hs: 1, as: 0, pl: { 222: [0, 1, 30, ...line({ pts: 30, reb: 1, ast: 1, tov: 1, pf: 1 })] } }];
+  const E = SC.readByAthlete(page).players, mine = SC.storeTotals(games3), td = SC.totalsDiff(mine, E);
+  const ld = SC.logDiff("111", [{ id: "g1", stats: { pts: 8, stl: 2, reb: 4, ast: 2, tov: 1, pf: 2 } }, { id: "g2", stats: { pts: 10, stl: 2, reb: 5, ast: 2, tov: 1, pf: 1 } }, { id: "zz", stats: { pts: 99 } }], games3);
+  ok(E[111].gp === 2 && E[111].stl === 4 && E[111].reb === 9 && E[222].pts === 21 && mine[111].gp === 2 && mine[111].stl === 5 && mine[111].team === "DET" && mine[222].gp === 2 && !mine[333]
+    && td.length === 1 && td[0].id === "111" && JSON.stringify(td[0].stats) === JSON.stringify([{ stat: "stl", ours: 5, espn: 4 }]) && JSON.stringify(ld) === JSON.stringify(["g1"]),
+    "stat changes (0.319.0): every player's season totals on ESPN's list against the stored games — a player a steal apart is found and his game log names the game; a player whose games played differ (ESPN's list is a game behind) waits for another night",
+    JSON.stringify({ E, td, ld }));
+  // 4. NBA.com's season totals: flagged, never applied
+  const nbaT = { asOf: "x", cols: SC.NBA_COLS, players: [["9001", "Javonte Green", "DET", 2, 18, 9, 2, 7, 4, 4, 0, 2, 0, 0, 0, 0, 0, 0, 3], ["9002", "Desmond Bane", "ORL", 1, 21, 5, 0, 5, 6, 1, 0, 2, 0, 0, 0, 0, 0, 0, 2], ["9003", "Twin Name", "BOS", 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ["9004", "Twin Name", "LAL", 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] };
+  const fl = SC.nbaFlags({ ...mine, 444: { gp: 1, team: "BOS", pts: 5 } }, { 111: "Javonte Green", 222: "Desmond Bane", 444: "Twin Name" }, nbaT);
+  ok(fl.length === 3 && fl.every((f) => f.player === "111" && f.scope === "season" && f.team_id === "8") && JSON.stringify(fl.map((f) => [f.stat, f.espn, f.nba])) === JSON.stringify([["dreb", 0, 7], ["oreb", 0, 2], ["stl", 5, 4]])
+    && SC.nbaFlags(mine, {}, null).length === 0,
+    "stat changes (0.319.0): NBA.com's season totals as a second source — a total that differs from the stored box scores is a flag with both numbers; a player whose games played differ, or whose name two players share, is left out; with no NBA.com file there are no flags",
+    JSON.stringify(fl));
+  // 5. the store: a game six days old is read again (never from the saved copy), and a forced game of any age
+  {
+    let stl = 3; const asked = [];
+    const sbd = (d) => ({ ok: true, warnings: [], data: { season: 2027, calendar: ["2026-11-01", "2026-11-29"], games: d === "2026-11-01" || d === "2026-11-29" ? [{ id: "G" + d, date: d, seasonType: 2, final: true, homeTri: "DET", awayTri: "ORL", homeScore: 100, awayScore: 99, homeQ: [25, 25, 25, 25], awayQ: [25, 25, 25, 24], periods: 4 }] : [] } });
+    const det = (kind) => async (id) => { asked.push(kind + ":" + id); return { ok: true, data: { final: true, plays: [1], scoreOk: true, home: [40, 80, 10, 30, 10, 12, 0, 0, 0, stl], away: [40, 80, 9, 30, 10, 12, 0], players: { 111: { side: "home", starter: false, min: 22, s: line({ pts: 8, stl }), name: "Javonte Green" } } } }; };
+    const fake = { scoreboard: async (d) => sbd(d), detail: det("saved"), detailFresh: det("fresh") };
+    let st = await collect({ espn: fake, store: null, through: "2026-11-29" });
+    st = await collect({ espn: fake, store: st, through: "2026-11-30" });
+    asked.length = 0; stl = 2;
+    st = await collect({ espn: fake, store: st, through: "2026-12-05" });
+    const day6 = asked.join(), c6 = st.changes.filter((c) => c.scope === "player").map((c) => [c.game, c.name, c.stat, c.old, c.new].join(" "));
+    asked.length = 0; st = await collect({ espn: fake, store: st, through: "2026-12-07" });
+    const day8 = asked.join();
+    asked.length = 0; st = await collect({ espn: fake, store: st, through: "2026-12-07", force: new Set(["G2026-11-01"]) });
+    const forced = asked.join(), cF = st.changes.filter((c) => c.scope === "player").map((c) => [c.game, c.stat, c.old, c.new].join(" "));
+    ok(RD === 7 && day6 === "fresh:G2026-11-29" && JSON.stringify(c6) === JSON.stringify(["G2026-11-29 Javonte Green stl 3 2"]) && day8 === ""
+      && forced === "fresh:G2026-11-01" && JSON.stringify(cF) === JSON.stringify(["G2026-11-01 stl 3 2"]) && st.dates["2026-11-01"].games[0].pl[111][3 + PK.indexOf("stl")] === 2,
+      "stat changes (0.319.0): a finished game is read again for 7 days, never from the saved copy, and what the read changed is listed; after that it is left alone unless the totals check names it, and then a game of any age is read again",
+      JSON.stringify({ RD, day6, c6, day8, forced, cF }));
+  }
+  // 6. the contract: NBA Live's page, the data page and the two tools
+  const nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8"), dm = fs.readFileSync(new URL("../docs/DATA.md", import.meta.url), "utf8"), fr = fs.readFileSync(new URL("../tools/fetch-rotations.mjs", import.meta.url), "utf8");
+  ok(/`data\/stat-changes\.json`/.test(nl) && /"scope": "player"/.test(nl) && /`new` equal to `old`/.test(nl) && /ESPN's team ids/.test(nl) && /never\s+applied/.test(nl) && /team\s+turnovers/.test(nl)
+    && /stat-changes\.json/.test(dm) && /leaguedashplayerstats/.test(fr) && /season-totals\.json/.test(fr),
+    "docs (0.319.0): NBA Live's page has stat-changes.json field by field (the scopes, old and new, a reversal, the team ids, the flags that are never applied, what a team row holds); the data page lists it; the NBA.com pull writes season-totals.json", "");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

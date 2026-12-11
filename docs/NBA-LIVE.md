@@ -449,6 +449,54 @@ night's 33 points could read as the season's 3rd-best game.
 These names and row orders are fixed like the rest of this page: a change is made on the user's word and written here in the
 same release.
 
+### `data/stat-changes.json`: stat lines that changed after a game (0.319.0)
+
+The user, 12/11, on NBA Live's proposal: "Yes on both". NBA Live reads this file on its own to post a STAT CORRECTION
+card the next day and to fix any record-book mark a change affects. Agreed field by field with NBA Live's session on
+12/11; tell its chat through the user before a field changes.
+
+```
+{ "v": 1, "generatedAt": "…", "through": "2026-12-10", "nbaAsOf": "…",
+  "changes": [
+    { "scope": "player", "game": "401910055", "date": "2026-11-29", "away": "ORL", "home": "DET", "away_id": "19", "home_id": "8",
+      "player": "<ESPN id>", "name": "Javonte Green", "team": "DET", "team_id": "8", "stat": "stl", "old": 3, "new": 2,
+      "source": "espn-box", "seen": "2026-12-11" },
+    { "scope": "team", "game": "…", "date": "…", "away": "…", "home": "…", "away_id": "…", "home_id": "…",
+      "team": "DET", "team_id": "8", "stat": "stl", "old": 9, "new": 8, "source": "espn-box", "seen": "…" },
+    { "scope": "game", "game": "…", "date": "…", "away": "…", "home": "…", "away_id": "…", "home_id": "…",
+      "away_pts": 112, "home_pts": 108, "old_away_pts": 112, "old_home_pts": 110, "source": "espn-box", "seen": "…" } ],
+  "flags": [ { "player": "<ESPN id>", "name": "…", "team": "CHI", "team_id": "4", "stat": "reb", "espn": 56, "nba": 55, "scope": "season", "seen": "…" } ] }
+```
+
+- **What a row is:** a line of a finished game that ESPN's box score now shows differently from what the site had
+  stored. `old` is the value stored before the first change seen; `new` is ESPN's now. The site's own season totals
+  and lists already use `new`.
+- **`"scope": "player"`:** one row per player, game and stat. Stats: pts, reb, oreb, dreb, ast, stl, blk, tov, fgm,
+  fga, fg3m, fg3a, ftm, fta, pf.
+- **`"scope": "team"`:** one row per team, game and stat, for the 13 team totals the site stores (fgm, fga, fg3m,
+  fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf). No player field. **What a team row holds** (counted on 710
+  team-games, 12/11): the rebound totals are the players' rebounds added up and do not include team rebounds; the
+  turnover total does include team turnovers (it is above the players' sum in 392 of the 710). So the team-only share
+  can be had for turnovers (team row minus player rows) and not for rebounds. A team row can be missing when ESPN
+  changed a player's line and not its own team total.
+- **`"scope": "game"`:** only when a final score changes: both new scores and both old ones.
+- **Teams:** `team`, `away` and `home` are the NBA's three-letter codes (GSW, SAS, NOP, NYK, UTA, WAS, PHX); every
+  row carries ESPN's team ids (`team_id`, `away_id`, `home_id`). Match a game by `game`, ESPN's game id.
+- **A row that changes again** keeps `old`, updates `new` and gains `last`, the Eastern date of the latest change.
+  **A change that goes back keeps its row with `new` equal to `old`**, so a card can be taken back.
+- **`seen`** is the Eastern date the build first noticed the change, not the date the league made it.
+- **A row stays 30 days** after `seen` (or `last`).
+- **`flags`:** season totals where ESPN's box scores and NBA.com disagree, for the user to look at. They are never
+  applied: the site stores ESPN's number. `espn` is the site's sum of ESPN's box scores, `nba` is NBA.com's total as
+  of `nbaAsOf` (read once a night). Only players whose games played agree on both sides are compared.
+- **How a change is found:** every finished game is read again once a day for 7 days (3 until 0.319.0); and once a
+  day every player's season totals on ESPN's own list are laid against the stored games, with no age limit (a player
+  who differs has his game log read, and the games that differ are read again). Last night's games are also read
+  again on every build of the day, so a change in the first hours after a final appears here too; NBA Live skips the
+  ones it already showed.
+- **What it does not hold:** a wrong line in an earlier season, and a line where ESPN and NBA.com still disagree in
+  one game (that shows only as a season `flag`).
+
 ## 4. What is not here
 
 - NBA Live's own cards, records and lists are NBA Live's. The Command Center does not change them, except the two fields the

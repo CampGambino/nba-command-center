@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.319.0 (2026-12-11): stat lines corrected after a game are found, applied and published (`stat-changes.json`)
+
+- **What:**
+  1. **A finished game is read again for 7 days** (3 until now; `RECHECK_DAYS`), never from the saved copy (`espn.detailFresh`).
+  2. **Once a day, every player's season totals on ESPN's own list are laid against the stored games** (`statistics/byathlete`, 10 requests). A player who differs has his game log read and the games that differ are read again, whatever their age (`collectResults` takes `force`). A player whose games played differ waits a night: ESPN's list runs behind its box scores after a game.
+  3. **`docs/data/stat-changes.json`**: every line a re-read changed (player, team total, final score) with the old and the new value, kept 30 days. NBA Live reads it for a next-day STAT CORRECTION card and to fix record-book marks. The fields were agreed with NBA Live's session and are on `docs/NBA-LIVE.md`.
+  4. **NBA.com's season totals as a second source** (one request, `leaguedashplayerstats`, made by the 4:23 AM pull; `history/nbacom/<season>/season-totals.json`). Where they differ from the stored box scores the line is a `flag` in the file for the user. Nothing is changed from NBA.com.
+- **Why:** the overnight audit of 12/11 found 8 stored lines in 4 games that ESPN corrected after the last read (Javonte Green's steals in ORL @ DET of 11/29: 3, then 2). The user asked NBA Live how late a correction can be caught; its proposal, pasted here: "each night, re-read ESPN's box score … compare it with what you stored … publish the changes in a file". The user, 12/11, 9:53 AM, to the ESPN part and to NBA.com's totals nightly: "Yes on both".
+- **Run in the workspace on 12/11's store** (not committed; GitHub's build writes the real file): 3 of last night's games had changed since their first read; the totals check found 14 players apart, read 8 games again and found no game for 5; 32 rows in all, among them the 8 lines of the audit, and four more that ESPN had changed since the audit ran at 2 AM (Kris Dunn 10/23, Jerami Grant 11/13, Ty Jerome 11/29, Walter Clayton Jr. 12/2). 7 flags for 5 players, the same 5 the totals check could not place: ESPN's list has NBA.com's number and ESPN's box score has not.
+- **For NBA Live's question** (counted on 710 team-games): ESPN's team rebound totals are the players' rebounds added up, with no team rebounds; its team turnover total includes team turnovers (above the players' sum in 392 of 710).
+- **Test:** five in a block "0.319.0" (what a re-read changed, with ids; the file over several builds: old stays, a second change, a reversal, 30 days, a flag's first day; the totals check and the game log; NBA.com's flags; the store reading a 6-day-old game fresh, not an 8-day-old one, and a forced one of any age) and one for the pages and tools. The 0.181.0 test's "not past 3 days" is now 7. `tests/contracts.js` holds the file's top-level fields. `KEEP_AFTER_DAYS` 4 to 8 (saved box scores stay a day past the window).
+- **What this costs:** about 50 box scores on the first build of a day (22 before), 10 requests for the list, one game log for each player who differs (40 at most a night), and one NBA.com request at 4:23 AM.
+- **Unproven:** not yet run on GitHub (the first build after this release writes the first real file); not seen by NBA Live. Whether ESPN's "up to 7 days" holds is not known; the totals check is what has no limit, and it sees only the 13 stats on ESPN's list (no rebound split) and only once ESPN's list and box score agree. A player matched to NBA.com by name: two players with one name are skipped. Old seasons are not covered (Turner's 2016-17 blocks was found by the career sweep, which is run by hand).
+
 ## 0.318.0 (2026-12-11): the NBA Cup Championship is no season game in NBA Live (bridge v82)
 
 - **What (bridge v82):** in the Cup Championship the bridge sends the Cup's own cards and the cards about the game itself, and nothing that counts the game into a season, career or franchise number or sets it beside one.

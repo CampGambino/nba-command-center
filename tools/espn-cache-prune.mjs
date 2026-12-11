@@ -9,12 +9,12 @@
  * build still downloads it fresh: career totals, rosters, schedules, the scoreboard, injuries, and every game of the last
  * few days. That last part matters: ESPN corrects box scores after a final (11/27/26: a line of zeros for a player who was
  * out, a three on the wrong player, both put right within the hour), and the results store re-reads a game for
- * RECHECK_DAYS = 3 days (src/situations/results.js). A saved copy of a recent game would hide those corrections.
+ * RECHECK_DAYS = 7 days (src/situations/results.js; 3 until 0.319.0). A saved copy of a recent game would hide those corrections.
  */
 import fs from "node:fs";
 import path from "node:path";
 
-export const KEEP_AFTER_DAYS = 4;
+export const KEEP_AFTER_DAYS = 8;   // 0.319.0: 4 while the store re-read a game for 3 days; it stays a day past RECHECK_DAYS
 
 export function pruneEspnCache(dir, today) {
   const out = { kept: 0, removed: 0 };

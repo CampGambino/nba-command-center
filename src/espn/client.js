@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readTeams, readRoster, readSchedule, readBox, readCareer, readGameLog, readInjuries, readScoreboard, readGameDetail } from "./parse.js";
 import { readGameMisc } from "./misc.js";
+import { readByAthlete } from "../situations/statchanges.js";
 
 /**
  * ESPN client with an on-disk cache under <dataDir>/espn/.
@@ -112,6 +113,19 @@ export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(),
       const r = await wrap(`detail2-${eventId}`, `${BASE}/summary?event=${eventId}`, Infinity, (d) => d, readGameDetail);
       if (r.ok && !r.data.final && r.fromCache) return wrap(`detail2-${eventId}`, `${BASE}/summary?event=${eventId}`, 60e3, (d) => d, readGameDetail);
       return r;
+    },
+    // 0.319.0: the same, never from the saved copy: a finished game read again for corrections (src/situations/results.js)
+    detailFresh: (eventId) => wrap(`detail2-${eventId}`, `${BASE}/summary?event=${eventId}`, 0, (d) => d, readGameDetail),
+    // 0.319.0: every player's season totals in one list (10 pages of 50 on 12/11/26), for the nightly check of the
+    // store's sums (src/situations/statchanges.js). `season` is the ending year.
+    seasonTotals: async (season) => {
+      const players = {}, warnings = [];
+      for (let page = 1, pages = 1; page <= pages && page <= 30; page++) {
+        const r = await wrap(`totals-${season}-${page}`, `${WEB}/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&page=${page}&limit=50&sort=offensive.avgPoints%3Adesc&season=${season}&seasontype=2`, 3 * HOUR, readByAthlete, (j) => ({ pagination: j.pagination, categories: (j.categories || []).map((c) => ({ name: c.name, names: c.names })), athletes: (j.athletes || []).map((a) => ({ athlete: { id: a.athlete?.id }, categories: (a.categories || []).map((c) => ({ name: c.name, totals: c.totals })) })) }));
+        if (!r.ok) return { ok: false, data: null, error: r.error, warnings };
+        Object.assign(players, r.data.players); pages = r.data.pages; warnings.push(...(r.warnings || []));
+      }
+      return { ok: true, data: { players }, warnings };
     },
     // 0.95: scoring by type for a game whose detail was kept before that was read (the same summary, its own cache
     // key: a cached detail is the reduced one and has no play-by-play left to read again).

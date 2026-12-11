@@ -28,7 +28,8 @@
  * 0.181.0: and on every build of the day after it was played (the first reading, minutes after the final, is the
  * least settled one).
  */
-export const RECHECK_DAYS = 3;
+import { snapshot, diffRow } from "./statchanges.js";
+export const RECHECK_DAYS = 7;   // 0.319.0: 3 until 12/11/26. Four games were corrected by ESPN after their last read (the overnight audit); ESPN says a league adjustment can show up to 7 days after a game
 /**
  * 0.287.1: the notes about a game that were handled where they were raised, with nothing left for a reader to do. They
  * go to the build's log and the diagnostic (tools/diagnose.mjs), never to the home page's warning box. The user's
@@ -78,7 +79,7 @@ export function rowFromGame(g) {
   };
 }
 
-export async function collectResults({ espn, store, through, warnings = [] }) {
+export async function collectResults({ espn, store, through, warnings = [], force = null }) {
   const out = store && store.dates ? store : { season: null, dates: {} };
   const probe = await espn.scoreboard(through);
   if (!probe.ok) { warnings.push(probe.error); return out; }
@@ -100,6 +101,9 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
   // each build, and the whole season once (out.qsweep).
   out.corrected = [];
   out.requartered = [];
+  // 0.319.0: what each re-read changed (players, team totals, the final score), for docs/data/stat-changes.json.
+  // `force` is a set of game ids to read again whatever their age (the season-totals check found a line that differs).
+  out.changes = [];
   {
     const sweep = out.qsweep !== 1;
     let allOk = true;
@@ -117,7 +121,10 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
         if (JSON.stringify([row.hq, row.aq, row.hs, row.as]) === JSON.stringify([now.hq, now.aq, now.hs, now.as])) continue;
         out.requartered.push({ id: row.id, d, h: row.h, a: row.a, was: [row.aq, row.hq], now: [now.aq, now.hq] });
         row.hq = now.hq; row.aq = now.aq; row.ot = now.ot;
-        if (row.hs !== now.hs || row.as !== now.as) { row.hs = now.hs; row.as = now.as; row.x = 0; } // a changed final: read the box again
+        if (row.hs !== now.hs || row.as !== now.as) {   // a changed final: read the box again
+          out.changes.push(...diffRow({ hs: row.hs, as: row.as, pl: {} }, { id: row.id, d: row.d, h: row.h, a: row.a, hs: now.hs, as: now.as, pl: {} }));
+          row.hs = now.hs; row.as = now.as; row.x = 0;
+        }
       }
     }
     if (sweep && allOk) out.qsweep = 1;
@@ -134,9 +141,13 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
       // 0.181.0: a row whose few-seconds marks (z) were set before they needed proof is read once more.
       // 0.187.0: and a row read before every quarter was kept (row.qpv) is read once more, to keep its 1st-3rd quarters.
       const zsweep = !!(row.x && ((row.z && !row.zp) || !row.qpv));
-      if (row.x && !recheck && !zsweep) continue;
-      const before = recheck || zsweep ? JSON.stringify([row.hb, row.ab, row.pl, [...(row.z || [])].sort()]) : null;
-      const r = await espn.detail(row.id);
+      const forced = !!(row.x && force && force.has(String(row.id)));
+      if (row.x && !recheck && !zsweep && !forced) continue;
+      const prev = snapshot(row);   // 0.319.0: the game as stored, to say what this read changes
+      const before = recheck || zsweep || forced ? JSON.stringify([row.hb, row.ab, row.pl, [...(row.z || [])].sort()]) : null;
+      // 0.319.0: a re-read of an earlier night never takes the saved copy (the 7-day window no longer rests on the
+      // saved copies being cleared first; a forced game can be any age)
+      const r = await (((recheck && !fresh) || forced) && espn.detailFresh ? espn.detailFresh : espn.detail)(row.id);
       if (!r.ok) { warnings.push(r.error); continue; }
       const g = r.data;
       if (!g.final || !g.home || !g.away || !g.plays) { warnings.push(`game ${row.id} (${row.d} ${row.a} @ ${row.h}): summary incomplete`); continue; }   // 0.286.0: the game is named, not only its id
@@ -150,6 +161,7 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
         row.hb = g.home; row.ab = g.away;
         if (g.players) { row.pl = {}; for (const [id, x] of Object.entries(g.players)) { row.pl[id] = [x.side === "home" ? 0 : 1, x.starter ? 1 : 0, x.min, ...x.s]; if (x.name) (out.names ??= {})[id] = x.name; } notProven(row, setZero(row, g.players), warnings); }
         if (g.misc) setMisc(row, g.misc);
+        out.changes.push(...diffRow(prev, row, out.names || {}));
         continue;
       }
       // 0.145.0: plays short a basket before the 4th quarter (NYK@MIN 11/19 sat out of every 4th-quarter and clutch table
@@ -193,7 +205,8 @@ export async function collectResults({ espn, store, through, warnings = [] }) {
       }
       if (g.misc) setMisc(row, g.misc);
       row.x = 1;
-      if (recheck || zsweep) { if (recheck) row.xd = through; if (JSON.stringify([row.hb, row.ab, row.pl, [...(row.z || [])].sort()]) !== before) out.corrected.push(row.id); }
+      out.changes.push(...diffRow(prev, row, out.names || {}));
+      if (recheck || zsweep || forced) { if (recheck) row.xd = through; if (JSON.stringify([row.hb, row.ab, row.pl, [...(row.z || [])].sort()]) !== before) out.corrected.push(row.id); }
       else row.xd = through;
     }
   }
