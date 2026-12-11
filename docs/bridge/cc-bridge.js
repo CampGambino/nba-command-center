@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 81;
+  var VERSION = 82;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2203,7 +2203,7 @@ function teamStake(t, g) {
     if (game.status !== "live" && game.status !== "final") return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                // his career is regular-season games
+    if (post || uncounted(game, sides)) return;                // his career is regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), when = per >= 5 ? (per === 5 ? "overtime" : (per - 4) + " overtimes in") : "the 4th";
@@ -2301,6 +2301,7 @@ function teamStake(t, g) {
   // ---- v4: each franchise's single-game records (the 29 team media guides; records.json franchiseGame) ----
   var FG_GAP = { pts: 8, reb: 5, ast: 4, stl: 2, blk: 2, fg3m: 2 }; // "nearing the team record" window, live only
   function franchiseGameChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var R = state.records;
     var F = R && R.franchiseGame;
     if (!F || !F.teams) return;
@@ -2380,6 +2381,7 @@ function teamStake(t, g) {
     return I.players.some(function (r) { return r && r.status === "Out" && r.team === team && nameKey(r.name) === k; });
   }
   function teamMarkChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var M = state.teamMarks;
     if (!M || !M.teams || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
@@ -2644,7 +2646,7 @@ function teamStake(t, g) {
     if (!O || !R || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                // the counts are regular-season games
+    if (post || uncounted(game, sides)) return;                // the counts are regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var lateSecs = R.LATE_SECS || 300;
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= lateSecs)));
@@ -2697,7 +2699,7 @@ function teamStake(t, g) {
     if (!D || !R || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                // the counts are regular-season games
+    if (post || uncounted(game, sides)) return;                // the counts are regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), when = per >= 5 ? (per === 5 ? "overtime" : (per - 4) + " overtimes in") : "the 4th";
@@ -2757,7 +2759,7 @@ function teamStake(t, g) {
     if (!D || !R || !D.boards || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
     try { post = typeof isPlayoffSlate === "function" && !!isPlayoffSlate(); } catch (e) { post = false; }
-    if (post || game.countsForRecords === false) return;                 // the boards are regular-season games
+    if (post || uncounted(game, sides)) return;                 // the boards are regular-season games
     var live = game.status === "live", fin = game.status === "final", per = Number(game.period) || 0, left = secsLeftNow(game);
     var closing = fin || (live && (per >= 5 || (per === 4 && left != null && left <= 300)));
     var clock = String(game.clock || "").trim(), gid = String(game.id), idx = tonightIndex();
@@ -2814,6 +2816,7 @@ function teamStake(t, g) {
   }
   // ---- v29: streaks entering tonight (featlive.json streaks, teamStreaks) ----
   function streakChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.feat, R = state.featRules;
     if (!D || !R || (game.status !== "live" && game.status !== "final")) return;
     var night = nbaLiveNight();
@@ -3411,6 +3414,18 @@ function teamStake(t, g) {
   }
   function smShow(st, v) { return SM_PCT[st] ? (Math.round(v * 1000) / 10).toFixed(1) + "%" : String(v); }
   function smUnit(st, v) { return SM_PCT[st] ? (st === "fgPct" ? " from the field" : " from three") : st === "margin" ? "-point win" : " " + (v === 1 ? SM_STAT[st].replace(/s$/, "") : SM_STAT[st]); }
+  // v82 (found by the overnight audit of 12/11, built on the user's go): the NBA Cup Championship counts in no season, career
+  // or franchise number (the site leaves it out of the results store, 0.111; the home page says "it isn't tracked here"),
+  // but only four of the bridge's checks stood down for it, and only on NBA Live's flag. Replayed as the Championship
+  // with the day's files, BOS @ SAS of 11/29 gave "2+ blocks in 8 straight games" and "62 this season, the most of any
+  // duo". A game is uncounted when NBA Live says so (countsForRecords false) or when today's records.json lists it as
+  // the Cup's final. The Cup's own cards (cupChecks) and the cards about the game itself (fouls, rotations) stay.
+  function uncounted(game, sides) {
+    if (game && game.countsForRecords === false) return true;
+    var R = state.records, T = R && R.cup && Array.isArray(R.cup.tonight) ? R.cup.tonight : [];
+    if (state.data && R && R.today && state.data.today && R.today !== state.data.today) return false;
+    return T.some(function (g) { return g && g.round === "final" && ((game && g.id != null && String(g.id) === String(game.id)) || (sides && g.away === sides.away && g.home === sides.home)); });
+  }
   var SM_LEFT = / left(?: in overtime)?: /;   // v81: the words only a heads-up has ("with 0:09 left: …")
   // v81 (the user, 12/11: "when I click on it, there is no reverse side showing me the season highs"): the back of a
   // season-mark card. The season's list behind the mark (teamlive.json `lists`: eight rows and ties), tonight's finished
@@ -3441,6 +3456,7 @@ function teamStake(t, g) {
     return html + '<div class="alert-back-play" style="opacity:.75">' + escH("Through " + mdy(D.through) + " and tonight's finals") + "</div>";
   }
   function seasonMarkChecks(game, sides, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.teamLive;
     if (!D || !D.marks || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
@@ -3528,6 +3544,7 @@ function teamStake(t, g) {
   // v65: team runs tonight can end
   var TR_LATE = 150;
   function teamRunChecks(game, sides, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.teamLive;
     if (!D || !Array.isArray(D.runs) || (game.status !== "live" && game.status !== "final")) return;
     var post = false;
@@ -3577,6 +3594,7 @@ function teamStake(t, g) {
   }
   // v64: a passer-to-scorer pair takes the NBA lead in assisted baskets tonight
   function duoChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.flow && state.flow.duos;
     if (!D || D.length < 2 || (game.status !== "live" && game.status !== "final")) return;
     var today = state.data && state.data.today, tonight = {};
@@ -3646,6 +3664,7 @@ function teamStake(t, g) {
   }
   // v6 (0.71): a defense that hadn't allowed a 30-point game (or 40) this season allows one tonight.
   function defenseChecks(game, sides, box, tag, scr) {
+    if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.tonight && state.tonight.defense;
     if (!D || !D.teams) return;
     var T = D.teams, tris = Object.keys(T);

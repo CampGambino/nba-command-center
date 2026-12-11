@@ -1373,6 +1373,16 @@ export async function bridgeChecks(ok, root, deps = {}) {
       return { up: [up.text?.includes(" left: ") ? "heads-up" : "?", up.t], passes, sends: sends.filter((x) => x === k).length, dels: dels.filter((x) => x === k).length };
     };
     const takes = await live2("takes"), refuses = await live2("refuses"), trims = await live2("trims");
+    // v82: the NBA Cup Championship is no season game: NBA Live's flag, or today's records.json naming it the Cup's final
+    const cupRun = async (flag, round) => {
+      const was = recordsData.cup.tonight; recordsData.cup.tonight = [{ away: "LAL", home: "ATL", ...(round ? { round } : {}) }];
+      const g3 = JSON.parse(JSON.stringify({ ...G, status: "live", clock: "2:00" })); if (flag === false) g3.countsForRecords = false;
+      const R3 = run({ games: [g3] }); await flush(); R3.ctx.runAlertChecks(); await flush();
+      const live3 = [...R3.cards.keys()].filter((k) => /^cc-(sm|trun)-/.test(k)).length;
+      g3.status = "final"; g3.clock = "0:00"; R3.ctx.runAlertChecks(); await flush(); recordsData.cup.tonight = was;
+      return [live3, [...R3.cards.keys()].filter((k) => /^cc-(sm|trun)-/.test(k)).length];
+    };
+    const cup = { counted: await cupRun(), semi: await cupRun(undefined, "sf"), flag: await cupRun(false), final: await cupRun(undefined, "final") };
     teamLiveData = null;
     const backRows = (html) => [...String(html || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">(\d+)\.<\/span> ([^<]+) · <strong>([^<]+)<\/strong>/g)].map((m) => `${m[2]}. ${m[3]} · ${m[4]}${m[1] ? " *" : ""}`);
     // v81: a count already past the mark is said as done under the final's own heading; a margin, which the last two minutes can undo, stays "on track"
@@ -1399,6 +1409,9 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && refuses.passes[0]?.[0] === "heads-up" && refuses.passes.slice(1).every((x) => x && x[0] === "final" && x[1] !== refuses.up[1] && x[1] === refuses.passes[1][1]) && refuses.sends === 3 && refuses.dels === 1,
       "bridge v81: at the final the heads-up NBA Live has already ended gets the final words under the same key and keeps its time (two sends in all, nothing taken down, nothing sent again on later passes); if NBA Live does not take words for a card it has ended, the card is taken down once and sent as a new one, and that is the end of it",
       JSON.stringify({ takes, refuses }));
+    ok(cup.counted[0] >= 4 && cup.counted[1] >= 4 && JSON.stringify(cup.semi) === JSON.stringify(cup.counted) && JSON.stringify(cup.flag) === "[0,0]" && JSON.stringify(cup.final) === "[0,0]",
+      "bridge v82: the NBA Cup Championship gets no season-mark or team-streak card, whether NBA Live flags the game (countsForRecords false) or today's records.json names it the Cup's final; a semifinal and an ordinary game get theirs",
+      JSON.stringify(cup));
     // 0.317.1 (NBA Live's answer, pasted by the user 12/11, 1:21 AM: "if the ended heads-up card is trimmed (120-card cap) before the final words arrive, the
     // update has nothing to land on, and your v70 rule won't resend a card you saw end, so the final words are lost"): checked in the code, they are not lost.
     // v70 keeps back only a card that is the same as the one sent; the final words differ from the heads-up's, so they go out as a new card.
