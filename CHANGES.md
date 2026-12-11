@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.320.1 (2026-12-11): a checkpoint for the Nets-Pelicans trade (Michael Porter Jr. for Trey Murphy III)
+
+- **What:** two entries in `src/data/checkpoints.json`, `bkn-murphy` and `nop-porter`, both from 12/11: each team's record, margin and players before and since the trade, with lines from each team's first game after it.
+- **Why:** the user, 12/11: "Michael porter jr was traded for Trey Murphy III today. There were some other player filler. This'll be a checkpoint to add". The trade as reported late 12/10: Brooklyn sends Porter, Terance Mann, two first-round picks and two second-round picks to New Orleans for Murphy and Jordan Poole (ESPN, NBA.com, RealGM for the picks). The two teams played each other that night (Nets 121, Pelicans 116, overtime) with Porter and Murphy both playing, so that game counts as before.
+- **From the stored box scores:** Porter 22 games for the Nets (20.3 points a game), Mann 12; Murphy 16 for the Pelicans (17.3), Poole 19 (12.6). Before the trade: BKN 8-15, NOP 7-18.
+- **Test:** one in a block "0.320.1" (the two entries, their date and what they say). The 0.226.0 test named the whole list of six; it now names the first six, so a new date does not fail it. A build in the workspace reads both: 0 games since, no line yet. 1,885 checks pass.
+- **Unproven:** the trade was a report when this was written, not yet announced by the teams. If it changes or a player is rerouted, the entries need editing. No line can be seen until each team plays (neither plays on 12/11).
+
 ## 0.320.0 (2026-12-11): who is an award candidate: stars, scorers and the market, and once listed a player stays
 
 - **What:** on the Awards page and in the Watch List's 65-game lines, an award candidate is now anyone who

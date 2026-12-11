@@ -8227,7 +8227,7 @@ await bridgeChecks(ok, root);
     const closed = C.checkpointData({ rows: rowsE, names: { dm: "Dejounte Murray", jp: "Jordan Poole" }, list: [m], today: "2026-12-06" }).checkpoints[0];
     const stillOpen = C.checkpointData({ rows: rowsE.slice(0, 4), names: { dm: "Dejounte Murray", jp: "Jordan Poole" }, list: [m], today: "2026-12-02" }).checkpoints[0];
     const newOne = C.checkpointData({ rows: rowsE, names: { dm: "Dejounte Murray", jp: "Jordan Poole", jg: "Jalen Green" }, list: [byId["nop-green"]], today: "2026-12-06" }).checkpoints[0];
-    ok(cps.map((c) => c.id).join() === "gta6,was-keefe,nop-murray,sac-christie,phx-murray,nop-green" && m.end === "2026-12-03"
+    ok(cps.map((c) => c.id).slice(0, 6).join() === "gta6,was-keefe,nop-murray,sac-christie,phx-murray,nop-green" && m.end === "2026-12-03"
       && byId["sac-christie"].date === "2026-12-03" && byId["sac-christie"].team === "SAC" && byId["sac-christie"].say === "Since the Kings fired Doug Christie (12/3)" && /Mike Woodson is the interim coach/.test(byId["sac-christie"].detail)
       && byId["phx-murray"].team === "PHX" && byId["phx-murray"].player === "Dejounte Murray" && byId["nop-green"].team === "NOP" && byId["nop-green"].player === "Jalen Green" && byId["nop-green"].date === "2026-12-03"
       && closed.closed === true && closed.lines.length === 0 && closed.record.after.g === 2 && closed.record.before.g === 2 && closed.say === "From Dejounte Murray's trade request to his trade (11/13 to 12/2)"
@@ -12094,6 +12094,17 @@ await bridgeChecks(ok, root);
     && /tools\/all-stars\.mjs/.test(sm),
     "award candidates (0.320.0): the All-Star rosters of 2024 to 2026 as ESPN's box scores have them (those who sat out included; the 2025 Rising Stars team left out; two 2024 selections typed by hand and marked so); the Awards page reads who is a candidate from the file and says the rule; the season page has the yearly step",
     JSON.stringify({ c: [cnt(2024), cnt(2025), cnt(2026)], kawhi: nm("Kawhi Leonard"), byHand: AS.byHand && Object.keys(AS.byHand) }));
+}
+{
+  // 0.320.1 (the user, 12/11: "Michael porter jr was traded for Trey Murphy III today. There were some other player filler. This'll be a checkpoint to add")
+  const cps = JSON.parse(fs.readFileSync(new URL("../src/data/checkpoints.json", import.meta.url), "utf8")).checkpoints, by = Object.fromEntries(cps.map((c) => [c.id, c]));
+  const b = by["bkn-murphy"], n = by["nop-porter"];
+  ok(b && n && b.date === "2026-12-11" && n.date === "2026-12-11" && b.scope === "team" && n.scope === "team" && b.team === "BKN" && n.team === "NOP" && b.player === "Trey Murphy III" && n.player === "Michael Porter Jr."
+    && b.say === "Since the Nets traded Michael Porter Jr. for Trey Murphy III (12/10)" && n.say === "Since the Pelicans traded Trey Murphy III for Michael Porter Jr. (12/10)"
+    && /Terance Mann/.test(b.detail) && /Jordan Poole/.test(b.detail) && /121-116 in overtime/.test(b.detail) && /counts as before/.test(n.detail) && /the user, 12\/11/.test(b.source) && !b.end && !n.end
+    && new Set(cps.map((c) => c.id)).size === cps.length,
+    "checkpoints (0.320.1): the Nets-Pelicans trade of 12/10 (Michael Porter Jr. and Terance Mann for Trey Murphy III and Jordan Poole) splits both teams' seasons from 12/11, the game they played against each other that night counting as before",
+    JSON.stringify([b && b.say, n && n.say]));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
