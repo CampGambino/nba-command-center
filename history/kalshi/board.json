@@ -27,8 +27,8 @@
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
-   "events": 15,
-   "markets": 45
+   "events": 14,
+   "markets": 42
   },
   "KXNBATRADE": {
    "title": "Pro Basketball Trade",
@@ -202,8 +202,8 @@
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
-   "events": 15,
-   "markets": 45
+   "events": 14,
+   "markets": 42
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -552,32 +552,32 @@
   }
  },
  "favorites": {
-  "KXNBACUPMVP-27": "Jayson Tatum 62%",
+  "KXNBACUPMVP-27": "Jayson Tatum 82%",
   "KXNBAFINMVP-27": "Victor Wembanyama 23%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
-  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBAMIMP-27": "Davion Mitchell 36%",
+  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMVP-27": "Victor Wembanyama 66%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBASIXTH-27": "Jrue Holiday 30%",
-  "KXNBAATLANTIC-26": "Boston 53%",
   "KXNBADPOY-27": "Victor Wembanyama 81%",
+  "KXNBAATLANTIC-26": "Boston 53%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 71%",
-  "KXNBACOY-27": "Tuomas Iisalo 20%",
-  "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBACOY-27": "Tuomas Iisalo 20%",
   "KXNBAROY-27": "Darius Acuff Jr. 38%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBANORTHWEST-26": "Minnesota 55%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBACUP-26": "Boston 70%",
-  "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
+  "KXNBACUP-26": "Boston 76%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
+  "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAEAST-27": "Boston 22%"
  }
 }
