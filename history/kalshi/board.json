@@ -60,11 +60,6 @@
    "events": 3,
    "markets": 6
   },
-  "KXNBACUPMVP": {
-   "title": "NBA Cup Tournament MVP",
-   "events": 1,
-   "markets": 88
-  },
   "KXNBA4D": {
    "title": "Any Player to Record a Quadruple Double",
    "events": 1,
@@ -527,31 +522,30 @@
   }
  },
  "favorites": {
-  "KXNBACUPMVP-27": "Jayson Tatum 99%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBAMIMP-27": "Davion Mitchell 37%",
-  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBACENTRAL-26": "Detroit 79%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMVP-27": "Victor Wembanyama 66%",
-  "KXNBASIXTH-27": "Jrue Holiday 30%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
-  "KXNBAATLANTIC-26": "Boston 53%",
+  "KXNBASIXTH-27": "Jrue Holiday 29%",
   "KXNBADPOY-27": "Victor Wembanyama 81%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
-  "KXNBARECORD-27WORST": "Sacramento 71%",
-  "KXNBAWEST-27": "San Antonio 39%",
+  "KXNBARECORD-27WORST": "Sacramento 70%",
   "KXNBACOY-27": "Tuomas Iisalo 20%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAEAST1SEED-26": "Boston 34%",
+  "KXNBAWEST-27": "San Antonio 39%",
+  "KXNBAATLANTIC-26": "Boston 52%",
   "KXNBAROY-27": "Darius Acuff Jr. 39%",
+  "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBAEXEC-27": "Tim Connelly 17%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBA-27": "San Antonio 26%",
-  "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBANORTHWEST-26": "Minnesota 55%",
-  "KXNBAEAST-27": "Boston 22%"
+  "KXNBAEXEC-27": "Tim Connelly 17%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%",
+  "KXNBAEAST-27": "Boston 22%",
+  "KXNBAEFINMVP-27": "Tyrese Maxey 20%"
  }
 }
