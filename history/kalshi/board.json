@@ -62,8 +62,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 4,
-   "markets": 18
+   "events": 5,
+   "markets": 23
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
@@ -142,8 +142,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 4,
-   "markets": 13
+   "events": 5,
+   "markets": 17
   },
   "KXNBAEAST": {
    "title": "Pro Basketball Eastern Conference Champion",
@@ -716,13 +716,13 @@
   "KXNBAMIMP-27": "Davion Mitchell 36%",
   "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAROY-27": "Darius Acuff Jr. 37%",
-  "KXNBADPOY-27": "Victor Wembanyama 81%",
   "KXNBAEAST-27": "Boston 22%",
+  "KXNBADPOY-27": "Victor Wembanyama 81%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBACOY-27": "Tuomas Iisalo 20%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 70%",
-  "KXNBACOY-27": "Tuomas Iisalo 20%",
   "KXNBAATLANTIC-26": "Boston 52%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
@@ -731,8 +731,8 @@
   "KXNBASIXTH-27": "Jrue Holiday 29%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAEAST1SEED-26": "Boston 34%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBANORTHWEST-26": "Minnesota 55%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBACENTRAL-26": "Detroit 79%",
