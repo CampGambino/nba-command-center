@@ -53,7 +53,7 @@
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 8,
-   "markets": 45
+   "markets": 46
   },
   "KXNBA1STTEAM": {
    "title": "All-NBA 1st Team",
@@ -68,7 +68,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 8,
-   "markets": 424
+   "markets": 425
   },
   "KXNBA2NDTEAM": {
    "title": "All-NBA 2nd Team",
@@ -123,7 +123,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 8,
-   "markets": 424
+   "markets": 425
   },
   "KXNBASOUTHEAST": {
    "title": "Pro Basketball Southeast Division Winner",
@@ -398,7 +398,7 @@
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 8,
-   "markets": 45
+   "markets": 46
   },
   "KXNBA1Q": {
    "title": "NBA 1st Quarter Winner",
@@ -643,7 +643,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 8,
-   "markets": 389
+   "markets": 392
   },
   "KXNBA2H": {
    "title": "NBA 2nd Half Winner",
@@ -708,7 +708,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 8,
-   "markets": 389
+   "markets": 392
   }
  },
  "favorites": {
@@ -721,7 +721,7 @@
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
-  "KXNBARECORD-27WORST": "Sacramento 68%",
+  "KXNBARECORD-27WORST": "Sacramento 69%",
   "KXNBACOY-27": "Tuomas Iisalo 20%",
   "KXNBAATLANTIC-26": "Boston 52%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
@@ -734,8 +734,8 @@
   "KXNBANORTHWEST-26": "Minnesota 55%",
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
+  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBA-27": "San Antonio 26%"
  }
 }
