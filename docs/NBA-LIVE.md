@@ -286,6 +286,19 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   - **For every Cup book (v82):** a chase card starts within a quarter of the record or the list's usual reach,
     whichever is smaller, never under one (2 steals for a record of 3, 35 points for 41); a place in a round's book
     is said only while fewer than 3 earlier lines sit level with it.
+  - **Seen live (NBA Live's watch of the 2026 Championship, SAS vs BOS, 12/11, NBA Live 2026.12.10.3 on v82; its note,
+    pasted 12/12):** 575 samples, 0 page errors, 0 held reads, `boxAt` final on the scoreboard's own read. Only the Cup
+    history, Cup list, Cup record watch, foul trouble, fouled out and still-on-the-bench cards came through, each with
+    the "does not count" note; nothing about the season, a career, a streak, a run or a lead. NBA Live's watch does not
+    record `CC_BRIDGE.state`, so `clockSkips`, `clockDrops` and `smRetries` were not measured.
+- **An ended rotation card says one thing** (v83; from the same watch: an ended STILL ON THE BENCH card read "Jordan
+  Walsh (BOS) is back in, Q2 0:03 · hasn't come back in · usually returns by Q2 6:08", "with both phrases at once").
+  When he checks in, the card ends as "<name> (<team>) is back in, Q2 0:03 · usually returns by Q2 6:08 (median of N
+  starts)": the words "hasn't come back in" (and a foul count beside them) are dropped, as is "out since …". A reserve
+  whose card was HASN'T CHECKED IN ends as "<name> (<team>) checked in, Q3 5:00 · usually checks in by Q1 4:43 (median
+  of N games off the bench)", not "is back in". A NOT OUT FOR THE 3RD card is unchanged ("is back in, Q3 9:30 · didn't
+  start the 3rd quarter · he opened the 3rd in 10 of 10 starts this season"). Keys, icons and when a card ends are as
+  before; only the ended card's words differ.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 

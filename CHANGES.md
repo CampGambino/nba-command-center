@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.322.0 (2026-12-12): bridge v83, an ended rotation card says one thing
+
+- **What:** `docs/bridge/cc-bridge.js` v83. When a player with a STILL ON THE BENCH card checks in, the ended card reads "Jordan Walsh (BOS) is back in, Q2 0:03 · usually returns by Q2 6:08 (median of N starts)"; "hasn't come back in" (with a foul count beside it) no longer follows "is back in". A reserve whose card was HASN'T CHECKED IN ends as "checked in, Q3 5:00 · usually checks in by Q1 4:43 (…)", where it said "is back in" of a player who had not been in. NOT OUT FOR THE 3RD is unchanged. No key, icon or timing changes.
+- **Why:** NBA Live's watch of the Cup Championship (SAS vs BOS, 12/11), pasted by the user 12/12: "an ended STILL ON THE BENCH card read 'Jordan Walsh (BOS) is back in, Q2 0:03 · hasn't come back in · usually returns by Q2 6:08', with both phrases at once". The words had been built that way since 0.61 (the ended card kept the whole of the old sentence).
+- **Also from the watch, written on `docs/NBA-LIVE.md`:** v82 held on its one live game: 575 samples, 0 page errors, only Cup, foul and bench cards, each with the "does not count" note, nothing about the season, a career, a streak, a run or a lead.
+- **Test:** one in `tests/bridge.js` (both kinds of card, their words before and after he checks in); it fails on v82. The version pin moves to 83. 1,887 checks pass.
+- **Replay, 12/10's 13 games, v82 against v83:** the same 134 cards; of 9 STILL ON THE BENCH / NOT OUT FOR THE 3RD keys, 7 ended with both phrases on v82 and none on v83 (Desmond Bane: "is back in, Q2 6:21 · usually returns by Q2 10:59 (median of 20 starts)"); three reserves' cards end "checked in".
+- **What it gives up:** the ended card no longer carries the foul count that sat beside "hasn't come back in" (in the first half a starter with 2+ fouls gets the foul card, not this one, so it was rare).
+- **Unproven:** not seen in NBA Live (needs a refresh to v83). NBA Live's watch does not record `CC_BRIDGE.state`, so `clockSkips`, `clockDrops` and `smRetries` are still unmeasured on a live night.
+
 ## 0.321.0 (2026-12-11): the Awards page puts every ruled-out candidate in one card
 
 - **What:** `docs/awards.html`: the candidates who can no longer reach 65 games are one card at the top of "Closest to the line", a line each (name, team, award, the date he was ruled out, games counted, "62 path open" where it is), the latest first. A tap on a line opens what his own card said (games left and needed, the 62-game path, the grievance window, why games were not counted). The 12 cards under it are now all players who can still qualify, fewest games to miss first.

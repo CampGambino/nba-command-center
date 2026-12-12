@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 82;
+  var VERSION = 83;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3203,7 +3203,12 @@ function teamStake(t, g) {
           if (!ex || ex.ended || typeof endStory !== "function") return;
           state.done[k] = 1;
           delete state.sent[k];   // v70
-          endStory(k, (p.name || ("#" + p.id)) + " (" + team + ") is back in, " + clockAt(now) + " · " + String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, ""));
+          // v83 (NBA Live's watch of the Cup Championship, 12/11, pasted by the user: an ended card read "Jordan Walsh (BOS)
+          // is back in, Q2 0:03 · hasn't come back in · usually returns by Q2 6:08", "with both phrases at once"): the ended
+          // card keeps what is still true (when he usually returns or checks in; that he didn't start the 3rd) and drops
+          // "hasn't come back in" / "hasn't played yet" with its foul count. A reserve who had not played "checked in".
+          var kept = String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, "").replace(/^hasn't (?:come back in|played yet)(?: \(\d+ fouls?\))?(?: · |$)/, "");
+          endStory(k, (p.name || ("#" + p.id)) + " (" + team + ") " + (/^cc-in-/.test(k) ? "checked in, " : "is back in, ") + clockAt(now) + (kept ? " · " + kept : ""));
         });
       });
       // v80: the clock has gone back to before a card's own moment: the card comes down (and can come again in its time)

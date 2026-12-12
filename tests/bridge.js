@@ -623,6 +623,21 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(up && small && !back && drops === 1 && again === "🔄 STILL ON THE BENCH" && ended && kept && four && !r.cards.has("cc-ret-57-g80-h1") && st.clockDrops === 2,
       "bridge v80: a rotation card put up on a clock that has since gone back more than 30 seconds before the card's own moment comes down, and comes again in its time (a clock put back 20 seconds changes nothing; an ended card is left alone)",
       JSON.stringify({ up, small, back, drops, again, ended, kept })); }
+  // v83 (NBA Live's watch of the Cup Championship, 12/11, pasted by the user: an ended STILL ON THE BENCH card read "Jordan
+  // Walsh (BOS) is back in, Q2 0:03 · hasn't come back in · usually returns by Q2 6:08", "with both phrases at once").
+  // The ended card no longer says he hasn't come back; a reserve who had not played "checked in", he is not "back".
+  { const g = JSON.parse(JSON.stringify({ ...g5, id: "g83" })), floor = { away: new Set(court.away), home: new Set(court.home) };
+    const r = run({ games: [g], extra: { computeOnCourt: () => floor } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const kr = "cc-ret-50-g83-h1", ki = "cc-in-55-g83", up = [r.cards.get(kr)?.text, r.cards.get(ki)?.text];
+    floor.away.add("50"); floor.away.add("55"); g.clock = "7:30"; r.ctx.runAlertChecks(); await flush();
+    const ret = r.cards.get(kr), inn = r.cards.get(ki);
+    ok(/hasn't come back in · usually returns by Q1 0:30/.test(up[0] || "") && /hasn't played yet · usually checks in by Q1 7:00/.test(up[1] || "")
+      && ret && ret.ended === true && ret.text === "Sits Long (GSW) is back in, Q2 7:30 · usually returns by Q1 0:30 (median of 9 starts)"
+      && inn && inn.ended === true && inn.text === "Sixth Man (GSW) checked in, Q2 7:30 · usually checks in by Q1 7:00 (median of 9 games off the bench)"
+      && r.ctx.CC_BRIDGE.version === 83,
+      "bridge v83: an ended rotation card doesn't say both things at once (no \"is back in … · hasn't come back in\"): it keeps when he usually returns, and a reserve who had not played \"checked in\"",
+      JSON.stringify([up, ret && ret.text, inn && inn.text]));
+  }
   // v80: ESPN's "0.0" on the newest play of a quarter that has just begun (NBA Live's watch, 12/8, BOS @ ATL: "Q4 0.0" on
   // the newest play for three minutes while the clock ran from 11:58 to 9:42) is not taken as where the plays have got
   // to. At 9:42 the play list is 2:18 behind the clock (the end of the 3rd): believed. At 8:30 it is 3:30 behind: not.
