@@ -1,0 +1,138 @@
+{
+ "id": "2026-12-11",
+ "date": "2026-12-11",
+ "generatedAt": "2026-12-12T13:19:52.304Z",
+ "searched": [
+  "AP recap via ESPN summary API (game 401909456)",
+  "NBA.com Emirates NBA Cup Championship recap and live updates",
+  "ESPN NBA Cup final live updates",
+  "Boston.com 8 takeaways",
+  "NBC Sports Boston via Yahoo",
+  "San Antonio Express-News via Yahoo (3 takeaways)",
+  "Field Level Media via TPR",
+  "ESPN play-by-play (quarter points, runs)"
+ ],
+ "summary": "One game: Boston beat San Antonio 94-84 in the NBA Cup Championship at Hinkle Fieldhouse. 12 claims, all true; 7 found (3 said before the game, 4 by NBA Live cards), 5 missed. The Championship is not in the results store (history/results/2026-12-11.json is empty by design, CUP_TITLE_DATES), so the Cup tables and cuphistory.json do not have it yet.",
+ "items": [
+  {
+   "claim": "Wembanyama's 30 in the final gave him 216 points in this Cup run, the most by anyone in one NBA Cup, past Shai Gilgeous-Alexander's 214 in 2024.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "NBA.com Cup Championship recap",
+   "url": "https://www.nba.com/news/emirates-nba-cup-championship-spurs-celtics-live-updates",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "cuphistory.json: 186 points in his 6 Cup games before the final, plus 30 = 216; the best single-Cup totals on file are SGA 214 (2024, 7 games), Brunson 199 (2025), SGA 195 (2025). Nothing on the site or in NBA Live totals one season's Cup games.",
+   "cut": "A single-Cup-run totals list (points, rebounds, assists by season, all rounds) with a pass/record card; it also needs the Championship kept in the results store."
+  },
+  {
+   "claim": "Tatum was named Cup MVP after averaging about 28 points, 9 rebounds and 6.4 assists over Boston's 7 Cup games.",
+   "player": "Jayson Tatum",
+   "team": "BOS",
+   "source": "NBA.com / Field Level Media",
+   "url": "https://www.tpr.org/spurs-vs-celtics-nba-cup-final-2026-score-results",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "cuphistory.json, 6 games before the final: 181 pts, 46 reb, 38 ast; with the final (14-18-7) that is 195/64/45 in 7 = 27.9, 9.1, 6.4. Before the game the Records page's Cup vs season table had his 6-game Cup line (30.2 points, 7.7 rebounds, 6.3 assists), not the 7-game one.",
+   "cut": "Keep the Cup Championship in the results store (it is dropped by CUP_TITLE_DATES) so the Cup tables and Cup averages include it."
+  },
+  {
+   "claim": "Tatum shot 5-for-21 with 14 points but grabbed 18 rebounds and added 7 assists in the final.",
+   "player": "Jayson Tatum",
+   "team": "BOS",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ESPN box: 14 pts, 5-21 FG, 0-7 3PT, 18 reb, 7 ast. Against cupbests.json's Championship book before tip (Davis 20, Giannis 19, Robinson 15), 18 is 3rd-most in a Cup final. NBA Live: CUP LIST (top 3 in a Championship game). His regular-season career high is 19; the final counts in no stats."
+  },
+  {
+   "claim": "Wembanyama finished with 30 points and 14 rebounds in the loss, shooting 12-for-22.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ESPN box: 30 pts, 12-22 FG, 14 reb in 39 min. cupbests.json Championship book before tip: Davis 41, Reaves 28, Anunoby 28; 30 is the 2nd-most in a Cup final. NBA Live: CUP LIST (top 3 in a Championship game)."
+  },
+  {
+   "claim": "Wembanyama came into the final on a run of four straight 30-point games.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "ESPN live updates (pregame)",
+   "url": "https://www.espn.com/nba/story/_/id/50744972/nba-cup-final-live-updates-highlights",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Before the game: prep.json said 30+ in 4 straight, and that a 5th would make him the 4th Spurs player since 1973-74 to do it. The final counts in no stats, so the official run stays at 4 into Sunday's game vs LAC; that prep line should not have called the final 'tonight' for the streak."
+  },
+  {
+   "claim": "Wembanyama entered averaging a career-best 31.6 points, with 12.3 rebounds and 3.7 blocks.",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "ESPN live updates (pregame)",
+   "url": "https://www.espn.com/nba/story/_/id/50744972/nba-cup-final-live-updates-highlights",
+   "verdict": "true",
+   "ours": "found",
+   "note": "SAS box scores: 726 pts, 85 blk in 23 games = 31.6 and 3.7. Before the game: prep.json '31.6 PPG (career-high), 12.3 RPG (career-high)'; records.json season lines; briefing: most blocks in the NBA (85)."
+  },
+  {
+   "claim": "Paul George, 36, scored 15 of his 22 points in the fourth quarter to hold off the Spurs.",
+   "player": "Paul George",
+   "team": "BOS",
+   "source": "NBA.com recap (NBC Sports had 15 of 22 in the 4th)",
+   "url": "https://www.nba.com/news/emirates-nba-cup-championship-spurs-celtics-live-updates",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ESPN play-by-play: George 2, 5, 0, 15 by quarter. The stored data has no quarter lines for this game (not in the results store). NBA Live: 15+ points in a quarter card."
+  },
+  {
+   "claim": "Boston broke the game open with an 11-0 run bridging the first and second quarters.",
+   "team": "BOS",
+   "source": "NBA.com live updates",
+   "url": "https://www.nba.com/news/emirates-nba-cup-championship-spurs-celtics-live-updates",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ESPN play-by-play: 11 straight Boston points, 24-21 with 43 seconds left in the 1st to 35-21 at 10:17 of the 2nd; the longest run of the game. NBA Live: team run of 11-0 or more."
+  },
+  {
+   "claim": "Boston won the offensive glass 17-5, with Mitchell Robinson and Neemias Queta grabbing four each.",
+   "player": "Mitchell Robinson",
+   "team": "BOS",
+   "source": "Boston.com takeaways / AP",
+   "url": "https://www.boston.com/sports/boston-celtics/2026/12/12/nba-cup-celtics-spurs-highlights-takeaways/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ESPN box: BOS 17 OREB, SAS 5; Robinson 4, Queta 4. Before the game: records.json 'Robinson: 2 offensive rebounds from passing Anthony Davis (64) for 3rd in NBA Cup history'; his 4 take him from 63 to 67. NBA Live: Cup list pass. 17 is not a final record (NYK 23 in 2025)."
+  },
+  {
+   "claim": "Mitchell Robinson became the second player to win two NBA Cups, joining Taurean Prince.",
+   "player": "Mitchell Robinson",
+   "team": "BOS",
+   "source": "NBA.com live updates (pregame note)",
+   "url": "https://www.nba.com/news/emirates-nba-cup-championship-spurs-celtics-live-updates",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "cuphistory.json: of players who played Cup games for a champion, only Prince (LAL 2023, MIL 2024) and Robinson (NYK 2025, and BOS 2026: 26 min in the final) have two.",
+   "cut": "A Cup champions-by-player list (titles won, teams) with a card when a player in the Championship can join it."
+  },
+  {
+   "claim": "The Spurs lost the Cup final for the second year in a row, while Boston became the fourth different champion in four Cups.",
+   "team": "SAS",
+   "source": "AP recap / Field Level Media",
+   "url": "https://www.tpr.org/spurs-vs-celtics-nba-cup-final-2026-score-results",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "cuphistory.json finals: LAL over IND 2023, MIL over OKC 2024, NYK over SAS 2025; SAS is the first team to reach two Cup finals and to lose two. The 2026 final is not in cuphistory.json yet.",
+   "cut": "Cup team history (finals reached and won by team), with the Championship kept in the results store."
+  },
+  {
+   "claim": "Boston came in allowing the fewest points per game in the NBA (102.7) and making the most threes (15.8 a game).",
+   "team": "BOS",
+   "source": "NBA.com live updates (pregame)",
+   "url": "https://www.nba.com/news/emirates-nba-cup-championship-spurs-celtics-live-updates",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Team box scores before the final: BOS 102.7 allowed (next DET 105.5) and 15.8 threes a game (next GSW 15.2), both 1st. The Defenses page ranks by defensive rating, where BOS is about 2nd behind MIN; no page states per-game points allowed or threes made with a league rank.",
+   "cut": "League ranks for team per-game stats (points allowed, threes made) on the matchup box or standings."
+  }
+ ]
+}
