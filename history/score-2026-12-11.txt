@@ -1,0 +1,6 @@
+miss  68%  SAS De'Aaron Fox: record (records): 101 free throws (needed 3, got 0)
+HIT   66%  BOS Mitchell Robinson: record (records): 65 offensive rebounds (needed 2, got 4)
+
+2 calls scored, Brier 0.288 (lower is better; always guessing 50% scores 0.250)
+  50-75%   n=  2  predicted 67%  happened 50%
+calls given 5%+: 2, happened 1, expected 1.3, Brier 0.288

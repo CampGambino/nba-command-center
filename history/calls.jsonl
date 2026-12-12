@@ -1664,3 +1664,5 @@
 {"d":"2026-12-10","team":"PHX","player":"Jordan Goodwin","what":"1000 rebounds","need":8,"got":8,"p":0.052,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
 {"d":"2026-12-10","team":"SAC","player":"Nique Clifford","what":"200 assists","need":8,"got":0,"p":0.051,"hit":false,"stat":"ast","pPlay":0.9,"played":false}
 {"d":"2026-12-10","team":"SAC","player":"Domantas Sabonis","what":"pass Vlade Divac","need":8,"got":4,"p":0.051,"hit":false,"stat":"oreb","pPlay":0.97,"played":true}
+{"d":"2026-12-11","team":"SAS","player":"De'Aaron Fox","what":"record (records): 101 free throws","need":3,"got":0,"p":0.678,"hit":false,"stat":"ftm","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-11","team":"BOS","player":"Mitchell Robinson","what":"record (records): 65 offensive rebounds","need":2,"got":4,"p":0.66,"hit":true,"stat":"oreb","pPlay":0.97,"played":true,"from":"records"}
