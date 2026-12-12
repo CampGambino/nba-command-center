@@ -267,8 +267,8 @@
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
-   "events": 41,
-   "markets": 82
+   "events": 39,
+   "markets": 78
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -277,8 +277,8 @@
   },
   "KXNBA1Q": {
    "title": "NBA 1st Quarter Winner",
-   "events": 14,
-   "markets": 42
+   "events": 13,
+   "markets": 39
   },
   "KXNBAH2HPTS": {
    "title": "NBA Head-to-Head Points",
@@ -307,8 +307,8 @@
   },
   "KXNBATOTALPRECISE": {
    "title": "NBA Total Points Range",
-   "events": 14,
-   "markets": 3668
+   "events": 15,
+   "markets": 3930
   },
   "KXNBA1STTEAM": {
    "title": "All-NBA 1st Team",
@@ -559,25 +559,25 @@
   "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAMVP-27": "Victor Wembanyama 66%",
-  "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
+  "KXNBASOUTHEAST-26": "Miami 52%",
   "KXNBASIXTH-27": "Jrue Holiday 30%",
   "KXNBADPOY-27": "Victor Wembanyama 81%",
   "KXNBAATLANTIC-26": "Boston 53%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 71%",
   "KXNBACOY-27": "Tuomas Iisalo 20%",
-  "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBAROY-27": "Darius Acuff Jr. 38%",
+  "KXNBAWEST-27": "San Antonio 39%",
+  "KXNBAEAST1SEED-26": "Boston 34%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBANORTHWEST-26": "Minnesota 55%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBACUP-26": "Boston 52%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBAEAST-27": "Boston 22%"
+  "KXNBACUP-26": "Boston 52%",
+  "KXNBAEAST-27": "Boston 22%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%"
  }
 }
