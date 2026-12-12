@@ -12117,6 +12117,27 @@ await bridgeChecks(ok, root);
     "awards page (0.321.0): the candidates out of reach of 65 share one card, a line each that opens to what his own card said, and the 12 cards are the 12 players still able to qualify with the fewest games to miss",
     JSON.stringify([top.slice(0, 160), put.slice(0, 120), fn.length]));
 }
+{
+  // 0.322.1 (the user, 12/12, of "Shai Gilgeous-Alexander: 25+ points for the 20th time this season, tied for the most in the NBA"
+  // under Last night: "this did not happen last night"). The published list that morning: 14 lines, all dated 12/10.
+  const { lastNightOnly, dayBefore } = await import("../src/situations/lastnight.js");
+  const lines = [
+    { key: "count|4278073|pts|25", date: "2026-12-10", text: "Shai Gilgeous-Alexander: 25+ points for the 20th time this season, tied for the most in the NBA" },
+    { key: "qmark|OKC|for|hi|2026-12-10|3", date: "2026-12-10", text: "a quarter mark of two nights ago" },
+    { key: "count|1|reb|10", date: "2026-12-11", text: "a count of last night" },
+    { key: "teamgame|x", text: "a line with no date" },
+  ];
+  const sat = lastNightOnly(lines, "2026-12-12"), fri = lastNightOnly(lines, "2026-12-11"), jan = lastNightOnly([{ date: "2026-12-31" }, { date: "2026-12-30" }], "2027-01-01");
+  const scr = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8");
+  ok(dayBefore("2026-12-12") === "2026-12-11" && dayBefore("2027-01-01") === "2026-12-31" && dayBefore("2027-03-01") === "2027-02-28"
+    && sat.keep.map((l) => l.key).join() === "count|1|reb|10,teamgame|x" && sat.old.length === 2 && sat.undated === 1
+    && fri.keep.length === 4 && fri.old.length === 0
+    && jan.keep.length === 1 && jan.old.length === 1
+    && lastNightOnly(null, "2026-12-12").keep.length === 0
+    && /lastNight = LN\.keep;[\s\S]{0,900}fs\.writeFileSync\(path\.join\(root, "docs", "data", "prep\.json"\)/.test(scr),
+    "last night (0.322.1): a line dated before yesterday is not under Last night, whichever detector made it (on 12/12 the counts and quarter marks of 12/10 are left out; on 12/11 they are in), and the build applies the rule just before it writes the list",
+    JSON.stringify([sat.keep.map((l) => l.key), sat.old.length, fri.keep.length, jan.keep.length]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

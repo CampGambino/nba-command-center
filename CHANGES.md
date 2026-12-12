@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.322.1 (2026-12-12): "Last night" means the night before today
+
+- **What:** new `src/situations/lastnight.js` (`lastNightOnly`), called in `scripts/situations.js` just before the list is written: a line dated before yesterday is not put under Last night, whichever detector made it. A line with no date stays (none today) and is counted in the build log.
+- **Why:** the user, 12/12, of "Shai Gilgeous-Alexander: 25+ points for the 20th time this season, tied for the most in the NBA" under Last night: "this did not happen last night". He is right: Oklahoma City last played 12/10; the only game of 12/11 was the Cup Championship, which the season's store leaves out. Most detectors that feed Last night take yesterday's date; two took "the latest night in the store" (the counts with a rank, `src/situations/boards.js` `lastNightCounts`, and the quarter marks, `src/situations/gaps.js`), which is yesterday only on the morning after a night with games. Wrong on every day after a day off since those lines were built (the All-Star break and the days after Thanksgiving and Christmas Eve would have shown it too).
+- **Before and after, 12/12's data, same minute:** 14 lines leave (12 counts, 2 quarter marks, all dated 12/10); the other 697 lines are the same, in the same order, with the same scores; the Spotlight and Dig deeper are unchanged; the first of the 14 was 106th on the page, so the first 50 do not move. The home page's "From last night" block had 6 of them and is now empty today.
+- **Test:** one in a block "0.322.1" (12/12 leaves the 12/10 lines out, 12/11 keeps them, a year's end, and that the build applies the rule before it writes). 1,889 checks pass on a slate day.
+- **What it gives up:** after a night with no games, the last game night's counts and quarter marks are no longer shown at all (they were shown the morning after). Showing them under their date ("Thu 12/10") is the other way; not built.
+- **Unproven:** other pages were not read for the same habit (a "latest night" told as last night); this fixes the home page's list and the block.
+
 ## 0.322.0 (2026-12-12): bridge v83, an ended rotation card says one thing
 
 - **What:** `docs/bridge/cc-bridge.js` v83. When a player with a STILL ON THE BENCH card checks in, the ended card reads "Jordan Walsh (BOS) is back in, Q2 0:03 · usually returns by Q2 6:08 (median of N starts)"; "hasn't come back in" (with a foul count beside it) no longer follows "is back in". A reserve whose card was HASN'T CHECKED IN ends as "checked in, Q3 5:00 · usually checks in by Q1 4:43 (…)", where it said "is back in" of a player who had not been in. NOT OUT FOR THE 3RD is unchanged. No key, icon or timing changes.
