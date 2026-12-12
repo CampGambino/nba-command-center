@@ -3,7 +3,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 8,
-   "markets": 309
+   "markets": 318
   },
   "KXNBATEAMWINSTREAK": {
    "title": "NBA Team with the Longest Winning Streak",
@@ -33,7 +33,7 @@
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
    "events": 6,
-   "markets": 19
+   "markets": 20
   },
   "KXNBAONE3PT": {
    "title": "NBA Players to Make One Three",
@@ -53,7 +53,7 @@
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 8,
-   "markets": 87
+   "markets": 95
   },
   "KXNBA1STTEAM": {
    "title": "All-NBA 1st Team",
@@ -68,7 +68,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 8,
-   "markets": 431
+   "markets": 430
   },
   "KXNBA2NDTEAM": {
    "title": "All-NBA 2nd Team",
@@ -123,7 +123,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 8,
-   "markets": 430
+   "markets": 429
   },
   "KXNBASOUTHEAST": {
    "title": "Pro Basketball Southeast Division Winner",
@@ -208,7 +208,7 @@
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
    "events": 8,
-   "markets": 96
+   "markets": 104
   },
   "KXNBAOT": {
    "title": "NBA Overtime",
@@ -217,8 +217,8 @@
   },
   "KXNBA1HTEAMTOTAL": {
    "title": "NBA 1st Half Team Total",
-   "events": 8,
-   "markets": 176
+   "events": 7,
+   "markets": 154
   },
   "KXNBAGAME": {
    "title": "NBA Game",
@@ -262,8 +262,8 @@
   },
   "KXNBA2QTOTAL": {
    "title": "NBA 2nd Quarter Total",
-   "events": 8,
-   "markets": 104
+   "events": 7,
+   "markets": 91
   },
   "KXNBAEXEC": {
    "title": "NBA Executive of the Year",
@@ -273,7 +273,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 8,
-   "markets": 309
+   "markets": 317
   },
   "KXNBASEED": {
    "title": "NBA Playoff Seed",
@@ -312,8 +312,8 @@
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
-   "events": 14,
-   "markets": 42
+   "events": 13,
+   "markets": 39
   },
   "KXNBAFINMVP": {
    "title": "NBA Finals MVP",
@@ -358,12 +358,12 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 8,
-   "markets": 108
+   "markets": 109
   },
   "KXNBA1HSPREAD": {
    "title": "NBA 1st Half Spread",
-   "events": 8,
-   "markets": 152
+   "events": 7,
+   "markets": 133
   },
   "KXNBAFINALSOUTCOME": {
    "title": "NBA Finals Outcome",
@@ -383,7 +383,7 @@
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 8,
-   "markets": 96
+   "markets": 104
   },
   "KXNBAROTM": {
    "title": "NBA Rookie of the Month",
@@ -393,12 +393,12 @@
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 8,
-   "markets": 93
+   "markets": 94
   },
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 8,
-   "markets": 87
+   "markets": 95
   },
   "KXNBA1Q": {
    "title": "NBA 1st Quarter Winner",
@@ -422,8 +422,8 @@
   },
   "KXNBA1HTOTAL": {
    "title": "NBA 1st Half Total",
-   "events": 8,
-   "markets": 152
+   "events": 7,
+   "markets": 133
   },
   "KXNBAEAST1SEED": {
    "title": "NBA Eastern Conference 1 Seed",
@@ -432,8 +432,8 @@
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
-   "events": 14,
-   "markets": 42
+   "events": 13,
+   "markets": 39
   },
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
@@ -442,8 +442,8 @@
   },
   "KXNBA2QSPREAD": {
    "title": "NBA 2nd Quarter Spread",
-   "events": 8,
-   "markets": 104
+   "events": 7,
+   "markets": 91
   },
   "KXNBANORTHWEST": {
    "title": "Pro Basketball Northwest Division Winner",
@@ -508,7 +508,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 8,
-   "markets": 345
+   "markets": 352
   },
   "KXCOACHOUTNBADATE": {
    "title": "NBA Coach Out Date",
@@ -528,12 +528,12 @@
   "KXNBA3D": {
    "title": "NBA Player Triple Double",
    "events": 6,
-   "markets": 19
+   "markets": 20
   },
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 8,
-   "markets": 346
+   "markets": 353
   },
   "KXNBAPLAYOFF": {
    "title": "Pro Basketball Playoff Qualifier",
@@ -553,7 +553,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 8,
-   "markets": 474
+   "markets": 473
   },
   "KXNBASJC": {
    "title": "NBA Social Justice Champion",
@@ -593,7 +593,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 8,
-   "markets": 475
+   "markets": 473
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
@@ -633,7 +633,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 8,
-   "markets": 93
+   "markets": 94
   },
   "KXNBASPORTSMANSHIP": {
    "title": "NBA Sportsmanship Award",
@@ -643,7 +643,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 8,
-   "markets": 397
+   "markets": 395
   },
   "KXNBA2H": {
    "title": "NBA 2nd Half Winner",
@@ -708,17 +708,17 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 8,
-   "markets": 399
+   "markets": 396
   }
  },
  "favorites": {
   "KXNBAMVP-27": "Victor Wembanyama 68%",
   "KXNBAMIMP-27": "Davion Mitchell 38%",
-  "KXNBASOUTHEAST-26": "Miami 52%",
+  "KXNBASOUTHEAST-26": "Miami 55%",
   "KXNBAROY-27": "Darius Acuff Jr. 38%",
   "KXNBAEAST-27": "Boston 22%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 68%",
@@ -734,8 +734,8 @@
   "KXNBANORTHWEST-26": "Minnesota 55%",
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
+  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBA-27": "San Antonio 26%"
  }
 }
