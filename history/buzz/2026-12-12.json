@@ -1,0 +1,149 @@
+{
+ "id": "2026-12-12",
+ "date": "2026-12-12",
+ "generatedAt": "2026-12-13T13:18:48.774Z",
+ "searched": [
+  "AP game recaps via ESPN summary API (all 8 games)",
+  "Field Level Media: Bones Hyland, Timberwolves overwhelm Suns",
+  "SI Timberwolves On SI: 4 unexpected developments from win vs. Suns",
+  "DAZN: Zyon Pullin making the most of his opportunity",
+  "Philadelphia Inquirer: Maxey shooting slump (12/11)",
+  "Web search (NBA.com Starting 5 for 12/12 not yet indexed; landofbasketball and Brightside of the Sun declined)"
+ ],
+ "summary": "Eight games; the buzz was Minnesota's three 25-point scorers led by Zyon Pullin's career night, rookie Kingston Flemings's 17 assists, Charlotte's 23-point comeback in Washington and the slides in Cleveland, New York and Philadelphia. 15 claims: 14 true, 1 wrong (AP had Giannis at 15 rebounds; the box says 16); 12 of the 14 true were on the site or in NBA Live, 2 missed (Cavs 7 losses in 8, Heat 16-4 in 20).",
+ "items": [
+  {
+   "claim": "Zyon Pullin scored a career-high 25 off the bench on 8-of-9 shooting; his old best was 19",
+   "player": "Zyon Pullin",
+   "team": "MIN",
+   "source": "AP recap; SI; DAZN",
+   "url": "https://www.dazn.com/en-US/news/basketball/zyon-pullin-minnesota-timberwolves-chris-finch-career-high/1nylfye4g2e8u1xqb1n8nxa1n8",
+   "verdict": "true",
+   "ours": "found",
+   "note": "25 pts, 8-9 FG in 25 min; career high before 19 (career logs), season high before 12. Streaks & outliers: career high (previous 19); briefing: Hyland 28, Kuminga 25, Pullin 25 as three 25-point teammates; NBA Live: ⭐ CAREER HIGH (25 beats 19, over the 22 floor)"
+  },
+  {
+   "claim": "Rookie Kingston Flemings had 16 points and 17 assists as Atlanta won at Portland",
+   "player": "Kingston Flemings",
+   "team": "ATL",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "16 pts, 17 ast, 39 min; previous best 9 assists. Briefing (last night #1): youngest player with a 15-assist game since 1973-74, most assists by a teenager; Streaks & outliers: career high (previous 9); NBA Live: ⭐ CAREER HIGH (rookie floor 6)"
+  },
+  {
+   "claim": "Jonathan Kuminga set season highs with 25 points and five 3-pointers",
+   "player": "Jonathan Kuminga",
+   "team": "MIN",
+   "source": "Field Level Media",
+   "url": "https://fieldlevelmedia.com/nba/bones-hyland-timberwolves-overwhelm-suns/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "25 pts (season high before 23) and 5-7 3PT; the five threes are a career high (previous 4 in 294 games). Streaks & outliers: season high (previous 23) and career-high threes (previous 4); NBA Live: ⭐ CAREER HIGH (threes, floor 5)"
+  },
+  {
+   "claim": "Minnesota scored 43 in the first quarter and led Phoenix 43-20 after one",
+   "team": "MIN",
+   "source": "AP recap; Field Level Media",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarter scores 43-20. Briefing: the Timberwolves' most in a quarter this season (previous high 42). Not in Game Flow's season top quarters (43 ties for 21st and the list stops at 30)"
+  },
+  {
+   "claim": "Bones Hyland hit seven 3s for 28 points and is 34-of-65 from deep over his last seven games",
+   "player": "Bones Hyland",
+   "team": "MIN",
+   "source": "Field Level Media",
+   "url": "https://fieldlevelmedia.com/nba/bones-hyland-timberwolves-overwhelm-suns/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "28 pts, 7-14 3PT; last 7 games 34-65 from three. Streaks & outliers: 3+ threes in 7 straight games; prep: leads the NBA in threes since 11/22 (39 before last night). The 34-of-65 itself is not on the site"
+  },
+  {
+   "claim": "Dillon Brooks scored 28 and has 20 or more in five straight games",
+   "player": "Dillon Brooks",
+   "team": "PHX",
+   "source": "Field Level Media",
+   "verdict": "true",
+   "ours": "found",
+   "note": "25, 20, 32, 33, 28 since 12/1. Streaks & outliers: 20+ points, 5 straight (and 25+ in 3 straight); prep: 55-for-88 from the field over his last 5 (before last night)"
+  },
+  {
+   "claim": "Brice Sensabaugh scored 35, 27 of them in the first half, against Denver",
+   "player": "Brice Sensabaugh",
+   "team": "UTA",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "35 pts (12-17 FG, 6-10 3PT); 27 in the first half. Game Flow: on the season's top halves list (27, 1st half vs DEN); Streaks & outliers: far above his 11.4 average (season high 40, career 43)"
+  },
+  {
+   "claim": "Charlotte came back from 23 down early and 11 down late to win in Washington, closing on a 20-3 run",
+   "team": "CHA",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow leads: WAS blew a 23-point lead (11 in the 4th), 90-96. NBA Live: 📉 LEAD LOST at the final (20+ lead). Briefing: 90 is the fewest the Hornets have allowed this season"
+  },
+  {
+   "claim": "Atlanta erased a 16-point deficit to beat Portland 121-114",
+   "team": "ATL",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow leads: POR blown lead of 16 (0 in the 4th) vs ATL, 114-121. Under the bridge's 20+ bar, so no NBA Live card"
+  },
+  {
+   "claim": "Tyrese Maxey went 0-for-5 from three and had missed 40 of 50 threes over the nine games before",
+   "player": "Tyrese Maxey",
+   "team": "PHI",
+   "source": "AP recap; Philadelphia Inquirer",
+   "verdict": "true",
+   "ours": "found",
+   "note": "0-5 3PT last night; 10-of-50 in the 9 games before. Briefing (last night #3): 3 straight games without a three (0-for-15), the first time in his career (412 games); prep: 5-for-40 over his last 7"
+  },
+  {
+   "claim": "The 76ers lost a third straight game, their longest skid of the season",
+   "team": "PHI",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "PHI L-L-L since 12/4; longest skid before was 2. Streaks & outliers team table: losing streak 3; prep: 16-4 in first 20, 2-4 since. 'Longest of the season' is not said in words"
+  },
+  {
+   "claim": "Cleveland lost for the seventh time in eight games",
+   "team": "CLE",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "CLE is 1-7 in its last 8 (L-L-L-L-W-L-L-L). The site has a 1-6 line for NYK and a 1-7 for PHX, none for CLE; trends.json teams shows only the 3-game losing streak",
+   "cut": "Team form line for any team that has lost 7 of its last 8 (or won 7 of 8), without needing a contrasting stretch before it"
+  },
+  {
+   "claim": "The defending champion Knicks are 1-6 in their last seven",
+   "team": "NYK",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "found",
+   "note": "NYK W-L last 7: L-L-L-L-L-W-L. Prep: NYK is 1-6 since 11/27 after 10-2 in the 12 games before"
+  },
+  {
+   "claim": "Miami is 16-4 in its last 20 games",
+   "team": "MIA",
+   "source": "AP recap",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "MIA 16-4 over its last 20 (24 games, 16-8 overall). Not on the site; pre-game briefing had the 9-game home win streak only",
+   "cut": "Trailing-window team records past the last 10 (e.g. 'MIA is 16-4 in its last 20'), coverage map open item 5"
+  },
+  {
+   "claim": "Giannis Antetokounmpo had 23 points, 15 rebounds and seven assists against the Knicks",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA",
+   "source": "AP recap",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our box (and ESPN's) has 23 pts, 16 reb (8 offensive), 7 ast, 6 turnovers in 33 min"
+  }
+ ]
+}
