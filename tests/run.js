@@ -409,6 +409,25 @@ for (const [team, r] of Object.entries(results)) {
           && settledForNotes(noGuide) && settledForNotes(laterNight) && /confirmed by Basketball Reference on 2026-10-01/.test(laterNight.settled.by),
           "notes vs ESPN (0.316.3; the user, 12/10, Myles Turner's blocks, notes 1,570, ESPN 1,571, with Basketball Reference's 1,570: \"here's turner's blocks\"): a Basketball Reference confirmation of the notes' number settles it for the notes (their number stays, the difference is kept on the item), and on later nights our own count on the notes' side does; with no confirmation it still waits in Review", JSON.stringify([bare.status, bare.guide, sameNight.status, sameNight.settled, noGuide.status, laterNight.status, laterNight.settled]));
       }
+      // 0.324.1 (the user, 12/13, Ivica Zubac's rebounds: the Pacers' notes and Basketball Reference 5,440; ESPN, NBA.com's
+      // season line and Yahoo's stat-corrections page, "Dec 10 · REB · 1", 5,441): a confirmation that is not a Basketball
+      // Reference page says whose it is, the same night and on later nights; a row with no `by` reads as before.
+      {
+        const one = [{ ...typo[0], current: E - 1, need: src.target - (E - 1) }], by = "NBA.com and Yahoo's stat corrections";
+        const T = async (rows) => (await trackMilestones({ team: "CHA", notesDate: "2026-11-09", milestones: one, espn, guideBase: () => E - S, verified: { rows } })).milestones[0].tracking;
+        const row = { player: src.player, stat: src.stat, scope: "career", value: E, notes: E - 1, asOf: "2026-11-08", by };
+        const same = await T([row]), gap = await T([{ ...row, value: E - 40, notes: E - 41, asOf: "2026-10-01" }]), plain = await T([{ ...row, by: undefined }]);
+        const real = JSON.parse(fs.readFileSync(new URL("../src/data/verified-totals.json", import.meta.url), "utf8")).rows, z = real.find((r) => r.player === "Ivica Zubac" && r.stat === "reb");
+        const { settleChecks } = await import("../src/records/verified.js");
+        const chk = settleChecks({ differ: [{ player: "Ivica Zubac", stat: "reb", ours: 5441, theirs: 5440, source: "IND notes" }, { player: "Myles Turner", stat: "blk", ours: 1570, theirs: 1571, source: "MIL notes" }] }, { rows: real });
+        ok(same.status === "corrected" && same.current === E && same.settled.by === by && /ESPN and NBA\.com and Yahoo's stat corrections \(through 2026-11-08\) say/.test(same.notes.join(" ")) && !/Basketball Reference/.test(same.notes.join(" "))
+          && gap.status === "corrected" && gap.current === E && /when NBA\.com and Yahoo's stat corrections agreed with ESPN/.test(gap.notes.join(" "))
+          && plain.settled.by === "Basketball Reference"
+          && z && z.value === 5441 && z.notes === 5440 && z.asOf === "2026-12-12" && z.season === 190 && z.by === by && real.filter((r) => r.by).length === 1
+          && chk.differ[0].settled?.by === by && chk.differ[1].settled?.by === "Basketball Reference",
+          "notes vs ESPN (0.324.1; the user, 12/13, Ivica Zubac's rebounds, with Yahoo's stat-corrections page): a confirmation names its own source (`by`), so a total settled by NBA.com and Yahoo's correction is not said to be Basketball Reference's; the notes one short are settled for ESPN the same night and while they stay one short",
+          JSON.stringify([same.status, same.settled, same.notes, gap.notes, plain.settled, z && z.by]));
+      }
       ok(none.status === "disagrees" && probe.status === "disagrees" && neither.status === "disagrees" && !neither.settled
         && espnWins.status === "corrected" && espnWins.current === E && espnWins.need === src.target - E && espnWins.settled.right === "ESPN" && espnWins.inconsistent === true && /ESPN's number is used/.test(espnWins.notes.join(" "))
         && notesWin.status === "corrected" && notesWin.current === E - 5 && notesWin.settled.right === "the notes" && notesWin.inconsistent === true && /the notes' number is used/.test(notesWin.notes.join(" ")),

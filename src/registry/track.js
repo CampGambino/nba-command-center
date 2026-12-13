@@ -308,11 +308,15 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
       const whole = scope === "nba" ? "career" : scope;
       const vs = (verified?.rows || []).filter((r) => r.stat === m.stat && r.scope === whole && (scope !== "franchise" || !r.team || r.team === team)
         && (nameKey(r.player) === nameKey(player.name) || nameKey(r.player) === nameKey(m.player))).sort((a, b) => String(b.asOf).localeCompare(String(a.asOf)));
+      // 0.324.1 (the user, 12/13, Ivica Zubac's rebounds: the Pacers' notes and Basketball Reference 5,440; ESPN, NBA.com's season
+      // line and Yahoo's stat-corrections page, "Dec 10 · REB · 1", 5,441): a confirmation is not always Basketball Reference.
+      // A row names its source in `by`; without one it is a Basketball Reference page, as every row before this one.
+      const src = (r) => r?.by || "Basketball Reference";
       const v = vs.find((r) => r.value === espnValue) || (vs[0]?.notes != null && espnValue - t.current === vs[0].value - vs[0].notes ? { ...vs[0], value: espnValue, sameGap: true } : null);
       const vNotes = vs.find((r) => r.value === t.current);
       if (v && v.value === espnValue) {
-        t.settled = { value: v.value, asOf: v.asOf, by: "Basketball Reference", notes: t.current };
-        t.notes.push(v.sameGap ? `the notes say ${t.current}, ESPN ${espnValue}: the notes have been ${espnValue - t.current} off since ${v.asOf}, when Basketball Reference agreed with ESPN` : `the notes say ${t.current}; ESPN and Basketball Reference (through ${v.asOf}) say ${espnValue}`);
+        t.settled = { value: v.value, asOf: v.asOf, by: src(v), notes: t.current };
+        t.notes.push(v.sameGap ? `the notes say ${t.current}, ESPN ${espnValue}: the notes have been ${espnValue - t.current} off since ${v.asOf}, when ${src(v)} agreed with ESPN` : `the notes say ${t.current}; ESPN and ${src(v)} (through ${v.asOf}) say ${espnValue}`);
         const shift = espnValue - t.current;
         t.current = espnValue;
         t.espn.diff = 0;
@@ -327,9 +331,9 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
       // Review with a count check every night. ESPN's career total is the one that is off (its 2016-17 line has 173, the
       // NBA's and Basketball Reference's 172), so the notes' number stays and the difference is kept on the item.
       if (vNotes) {
-        t.settled = { value: t.current, asOf: vNotes.asOf, by: "Basketball Reference", notes: t.current, espn: espnValue, right: "the notes" };
+        t.settled = { value: t.current, asOf: vNotes.asOf, by: src(vNotes), notes: t.current, espn: espnValue, right: "the notes" };
         t.inconsistent = true;
-        t.notes.push(`ESPN says ${espnValue}; the notes and Basketball Reference (through ${vNotes.asOf}) say ${t.current}: the notes' number is used`);
+        t.notes.push(`ESPN says ${espnValue}; the notes and ${src(vNotes)} (through ${vNotes.asOf}) say ${t.current}: the notes' number is used`);
         t.espn.diff = 0;
         t.status = boxesComplete ? "corrected" : "partial";
         continue;
@@ -364,7 +368,7 @@ export async function trackMilestones({ team, notesDate, milestones, espn, nba =
         if ((own === espnValue || own === t.current) && Math.abs(espnValue - t.current) <= SMALL_DIFF && !confirmedOnce) t.guide.backs = own === espnValue ? "ESPN" : "the notes";
         else if (own === espnValue || own === t.current) {
           const notesSay = t.current, espnRight = own === espnValue;
-          t.settled = { value: own, by: confirmedOnce ? `our count (the NBA Guide's career total plus this season's box scores), confirmed by Basketball Reference on ${vs[0].asOf}` : "the NBA Guide's career total plus this season", notes: notesSay, espn: espnValue, right: espnRight ? "ESPN" : "the notes" };
+          t.settled = { value: own, by: confirmedOnce ? `our count (the NBA Guide's career total plus this season's box scores), confirmed by ${src(vs[0])} on ${vs[0].asOf}` : "the NBA Guide's career total plus this season", notes: notesSay, espn: espnValue, right: espnRight ? "ESPN" : "the notes" };
           t.inconsistent = true;
           t.notes.push(espnRight ? `the notes say ${notesSay}; ESPN says ${espnValue}, and so does the NBA Guide's total (${gb}) plus this season's ${seasonNow}: ESPN's number is used`
             : `ESPN says ${espnValue}; the notes say ${notesSay}, and so does the NBA Guide's total (${gb}) plus this season's ${seasonNow}: the notes' number is used`);

@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.324.1 (2026-12-13): Ivica Zubac's rebounds settled at 5,441, and a confirmation names its own source
+
+- **What:** a row for Ivica Zubac in `src/data/verified-totals.json` (career rebounds 5,441 through 12/12, the notes 5,440, `by`: "NBA.com and Yahoo's stat corrections"). `src/registry/track.js` and `src/records/verified.js` read a row's `by`; a row without one is a Basketball Reference page, as all 20 before it.
+- **Why:** the user, 12/13, during DET @ IND, of NBA Live's COUNT CHECK card ("notes say 5440, ESPN says 5441"): first Basketball Reference's row ("basketball reference stat": 5,440), then Yahoo's page ("from the yahoo sports stat correction page": Ivica Zubac, Dec 10, REB, change 1).
+- **What the sources say:** through 2025-26 every source has 5,251. This season: NBA.com's season line 190 (72 offensive; the same on 12/11, 12/12, 12/13), ESPN 190 (IND @ WAS, 12/10: 13 rebounds, 5 offensive), our 19 box scores 190; Basketball Reference 189 (71 offensive). Yahoo's page names the game and the stat. So the league added a rebound to his 12/10 line, and Basketball Reference and the Pacers' notes do not have it yet.
+- **Not done on the first screenshot:** Basketball Reference agreed with the notes, and the Turner rule (0.316.3) would have settled it for 5,440. It was held because NBA.com sided with ESPN, the check that was missing when Kyrie Irving's assists went to NBA Live on Basketball Reference alone (12/10).
+- **Why `by`:** the settle text said "Basketball Reference" for every row. Here that would have been false, the same night ("ESPN and Basketball Reference say") and on later nights ("when Basketball Reference agreed with ESPN").
+- **Test:** one beside the 0.316.3 test (a row with `by` the same night, on a later night with the notes still one short, a row without `by`, and the real row); it fails on 0.324.0. 1,894 checks pass.
+- **Unproven:** the next Pacers notes. If they are still one short the item is settled ("the notes have been 1 off since 2026-12-12"); if they have caught up there is nothing to settle. Nothing for NBA Live: no ESPN season line is wrong, so it has nothing to take off.
+
 ## 0.324.0 (2026-12-13): the site's builds no longer wait for GitHub's schedule
 
 - **What:** Kalshi's chain of runs (each starts the next, about every 30 minutes, day and night) is now also the site's clock. Each link runs `node tools/build-slots.mjs start` before its wait: it reads the cron lines in `daily.yml` (still the one list of build times), and starts the build or scoring run whose time has come in the last 3 hours or comes in the next 20 minutes (it waits for the time), unless a run has already covered it. GitHub's schedule stays as the backup: `daily.yml` has a `gate` job, and a scheduled run that finds its build already done does nothing. A push, a start by hand and the chain's own start always build. Runs are now named "build", "score" and "build (chain)" in the Actions list (`run-name`), which is also how a run is told from another.

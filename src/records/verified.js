@@ -23,11 +23,11 @@ function find(rows, player, stat, scope, team, ours = null) {
  * on later days our total has moved on with new games, so an old confirmation says nothing.
  */
 export function settleChecks(checks, verified, today = null) {
-  const by = "Basketball Reference";
   const mark = (rows, scope) => {
     for (const x of rows || []) {
       const v = find(verified?.rows, x.player, x.stat, scope, x.team || (x.source || "").slice(0, 3), x.ours);
       if (!v) continue;
+      const by = v.by || "Basketball Reference";   // 0.324.1: a row can name another source
       if (v.value === x.ours) x.settled = { value: v.value, asOf: v.asOf, by };
       else if (today && today === v.asOf) x.against = { value: v.value, asOf: v.asOf, by };
     }

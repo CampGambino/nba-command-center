@@ -1,5 +1,5 @@
 {
-  "source": "Basketball Reference pages the user screenshotted (career and team totals, through the date given)",
+  "source": "Basketball Reference pages the user screenshotted (career and team totals, through the date given); a row with `by` names another source (0.324.1)",
   "note": "Third-party confirmations used to settle a disagreement between our total and a team's game notes or the guide. A row settles a check only while our total still equals its value (any game after asOf moves it on).",
   "rows": [
     {
@@ -89,6 +89,7 @@
     {"player": "Rudy Gobert", "stat": "blk", "scope": "career", "value": 1862, "notes": 1861, "asOf": "2026-12-01", "season": 20, "seen": "Basketball Reference 1,862 (14 seasons, 20 games of 2026-27) and ESPN 1,862; the Timberwolves' notes 1,861 (the user, 12/2, during MIN-POR)"},
     {"player": "Kyrie Irving", "stat": "ast", "scope": "career", "value": 4445, "notes": 4445, "asOf": "2026-12-04", "season": 81, "seen": "Basketball Reference 4,445 (2026-27: 81) and the Mavericks' notes 4,445; our box scores 4,446 (2015-16: 250 in ours, 249 on Basketball Reference). The user, 12/4."},
     {"player": "LeBron James", "stat": "stl", "scope": "career", "value": 2436, "notes": 2435, "asOf": "2026-12-09", "season": 19, "seen": "Basketball Reference 2,436 (24 seasons; 2026-27: 19 in 18 games, every column of that row equal to our box scores) and ESPN 2,436; the 76ers' notes for DET-PHI: the milestone tracker needs 11 for 2,446 and 65 for 2,500 (2,435), while the same notes' all-time steals list has him at 2,436. The user, 12/10, during DET-PHI."},
-    {"player": "Myles Turner", "stat": "blk", "scope": "career", "value": 1570, "notes": 1570, "espn": 1571, "asOf": "2026-12-09", "season": 43, "seen": "Basketball Reference 1,570 (12 seasons; 2026-27: 43 in 19 games, as in our box scores) and the Bucks' notes 1,570; ESPN 1,571: its 2016-17 line has 173 blocks where Basketball Reference has 172, every other season the same. The user, 12/10, during TOR-MIL."}
+    {"player": "Myles Turner", "stat": "blk", "scope": "career", "value": 1570, "notes": 1570, "espn": 1571, "asOf": "2026-12-09", "season": 43, "seen": "Basketball Reference 1,570 (12 seasons; 2026-27: 43 in 19 games, as in our box scores) and the Bucks' notes 1,570; ESPN 1,571: its 2016-17 line has 173 blocks where Basketball Reference has 172, every other season the same. The user, 12/10, during TOR-MIL."},
+    {"player": "Ivica Zubac", "stat": "reb", "scope": "career", "value": 5441, "notes": 5440, "asOf": "2026-12-12", "season": 190, "by": "NBA.com and Yahoo's stat corrections", "seen": "NBA.com's season line: 190 rebounds (72 offensive, 118 defensive) in 19 games, the same on 12/11, 12/12 and 12/13; ESPN 5,441 (2026-27: 190); Yahoo's stat-corrections page, 12/13: Ivica Zubac, Dec 10, REB, change 1. Basketball Reference 5,440 (2026-27: 189, 71 offensive) and the Pacers' notes for DET-IND 5,440 are that rebound short (IND @ WAS, 12/10: 13 rebounds, 5 offensive, on ESPN). Through 2025-26 every source has 5,251. The user, 12/13, during DET-IND: the Basketball Reference row, then the Yahoo page."}
   ]
 }
