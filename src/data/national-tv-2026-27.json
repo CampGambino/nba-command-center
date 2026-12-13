@@ -1,6 +1,6 @@
 {
  "season": "2026-27",
- "source": "NBA 2026-27 Tip-Off Guide (10/8/26), National Game Schedule pages 16-20; checked against ESPN's national broadcasts for 10/20-11/12 (all 26 games match; ESPN lists the Monday Peacock games as NBCSN)",
+ "source": "NBA 2026-27 Tip-Off Guide (10/8/26), National Game Schedule pages 16-20; checked against ESPN's national broadcasts for every game day from 10/20 to 12/12 (tools/check-national-espn.mjs, run 12/13/26: 363 games, the same 54 national on both; ESPN lists the Monday Peacock games as NBCSN and the Tuesday NBC / Peacock games as NBC)",
  "networks": [
   "ABC",
   "ESPN",

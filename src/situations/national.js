@@ -74,6 +74,21 @@ const ESPN_NET = { ABC: "ABC", ESPN: "ESPN", ESPN2: "ESPN", NBC: "NBC", Peacock:
 export function espnNational(names = []) { return [...new Set(names.map((n) => ESPN_NET[String(n).trim()]).filter(Boolean))]; }
 
 /**
+ * The networks that go with another in every one of the guide's games (0.323.0; in 2026-27, NBC: every one of its 69
+ * games is "NBC, Peacock"). Read from the guide, not typed. -> { NBC: ["Peacock"] }
+ */
+const COMP = new WeakMap();
+export function companions(sched) {
+  if (!sched || typeof sched !== "object") return {};
+  if (COMP.has(sched)) return COMP.get(sched);
+  const all = {};
+  for (const g of sched.games || []) for (const n of g.networks || []) { const rest = (g.networks || []).filter((x) => x !== n); all[n] = all[n] ? all[n].filter((x) => rest.includes(x)) : rest; }
+  const out = Object.fromEntries(Object.entries(all).filter(([, v]) => v.length));
+  COMP.set(sched, out);
+  return out;
+}
+
+/**
  * sched: the guide's schedule. espnDays: { "YYYY-MM-DD": [{ away, home, tv: [names] }] } for the days ESPN was read.
  * seen: { key: { nets, at } } from earlier builds. today: "YYYY-MM-DD".
  * -> { games: [{ d, away, home, time, neutral, guide, espn, networks, status }], seen }
@@ -82,7 +97,7 @@ export function espnNational(names = []) { return [...new Set(names.map((n) => E
  *    network: flexed out), "guide" (not read on ESPN yet: the guide's word, subject to change).
  */
 export function mergeNational(sched, espnDays = {}, seen = {}, today = null) {
-  const next = { ...seen };
+  const next = { ...seen }, withIt = (nets) => [...new Set(nets.flatMap((n) => [n, ...(companions(sched)[n] || [])]))];
   for (const [d, list] of Object.entries(espnDays)) for (const g of list) next[nationalKey(d, g.away, g.home)] = { nets: espnNational(g.tv), at: today };
   const out = new Map();
   for (const g of sched?.games || []) out.set(nationalKey(g.d, g.away, g.home), { d: g.d, away: g.away, home: g.home, time: g.time || null, neutral: !!g.neutral, guide: g.networks || [] });
@@ -95,7 +110,9 @@ export function mergeNational(sched, espnDays = {}, seen = {}, today = null) {
     const e = next[k] ? next[k].nets : null;
     const status = e == null ? (g.guide.length ? "guide" : null) : !e.length ? (g.guide.length ? "dropped" : null)
       : !g.guide.length ? "added" : e.slice().sort().join() === g.guide.slice().sort().join() || e.every((n) => g.guide.includes(n)) ? "confirmed" : "changed";
-    return status ? { ...g, espn: e, networks: e && e.length ? e : g.guide, status } : null;
+    // 0.323.0: ESPN names a simulcast by its lead channel ("NBC" for the guide's "NBC, Peacock"). A confirmed game keeps
+    // the guide's networks; a game ESPN adds or changes gets the networks that go with ESPN's in every game of the guide.
+    return status ? { ...g, espn: e, networks: !e || !e.length ? g.guide : status === "confirmed" ? g.guide : withIt(e), status } : null;
   }).filter(Boolean).sort((a, b) => a.d.localeCompare(b.d) || String(a.time).localeCompare(String(b.time)));
   return { games, seen: next };
 }

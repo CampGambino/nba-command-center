@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.323.0 (2026-12-13): the national TV games rechecked against ESPN, and NBC games counted for Peacock all season
+
+- **Why:** the user, 12/13: "any way to reconfirm all the national tv games from all season to make sure they are all correctly measured?"
+- **The check (new `tools/check-national-espn.mjs`, one ESPN scoreboard a day):** 10/20 to 12/12, 51 game days, 363 regular-season games. National on ESPN: 54. National on the site: the same 54, none on one side only. Each team's national W-L equals its count of aired games (30 of 30), and national plus other games add up to 363. The Cup Championship (12/11, Prime Video) is left out, as it is everywhere.
+- **Found, one thing measured two ways:** the Tip-Off Guide lists every NBC game as "NBC, Peacock" (69 of 69). ESPN lists them as "NBC". Since ESPN's listings began to be kept (11/14), a game ESPN confirmed took ESPN's networks, so the six NBC games from 11/17 on were counted for NBC alone while the seven before were counted for NBC and Peacock. A team's Peacock record mixed the two.
+- **What changed:** `src/situations/national.js`: a game ESPN confirms keeps the guide's networks; a game ESPN adds or moves gets the networks that go with ESPN's in every game of the guide (`companions`, read from the guide: NBC brings Peacock; nothing else pairs). Six played games and eight coming ones now read "NBC, Peacock"; 12 teams' Peacock records change by one game each (DET 2-1 to 3-1, BOS 1-2 to 2-2, NYK 1-1 to 1-2, SAS 0-1 to 0-2, WAS 0-1 to 0-2, MIN 1-0 to 2-0, CHA 0-1, CHI 1-0, DAL 1-0, LAL 0-2 to 1-2, POR 2-0 to 2-1, DEN 0-1 to 0-2). National against other games, every player's split and every other file are unchanged (built on old and new code at the same minute).
+- **Test:** one in a block "0.323.0" (a confirmed NBC game keeps Peacock, an added NBC game gets it, ABC / ESPN and Prime Video are untouched, the real guide gives NBC and Peacock as the only pair); it does not run on the old code. 1,890 checks pass. The tool on the new file: 0 on one side only, 0 on different networks.
+- **What it gives up:** the Peacock column is "on Peacock, NBC simulcasts included", as the guide prints it; a record for the Peacock-only Monday games is not shown separately.
+- **Unproven:** ESPN is the only outside source used; NBA.com's schedule also names each game's broadcasters and was not read (his call). The 189 games still to come rest on the guide until ESPN lists them (about three weeks out).
+
 ## 0.322.1 (2026-12-12): "Last night" means the night before today
 
 - **What:** new `src/situations/lastnight.js` (`lastNightOnly`), called in `scripts/situations.js` just before the list is written: a line dated before yesterday is not put under Last night, whichever detector made it. A line with no date stays (none today) and is counted in the build log.

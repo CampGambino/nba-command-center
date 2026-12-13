@@ -12138,6 +12138,31 @@ await bridgeChecks(ok, root);
     "last night (0.322.1): a line dated before yesterday is not under Last night, whichever detector made it (on 12/12 the counts and quarter marks of 12/10 are left out; on 12/11 they are in), and the build applies the rule just before it writes the list",
     JSON.stringify([sat.keep.map((l) => l.key), sat.old.length, fri.keep.length, jan.keep.length]));
 }
+{
+  // 0.323.0 (the user, 12/13: "any way to reconfirm all the national tv games from all season to make sure they are all correctly measured?").
+  // The check against ESPN's 54 game days found every game counted right and one thing measured two ways: the guide's
+  // Tuesday games are "NBC, Peacock", ESPN lists them as "NBC", and from 11/17 on six of them were counted for NBC alone.
+  const { mergeNational, companions, asAired } = await import("../src/situations/national.js");
+  const real = JSON.parse(fs.readFileSync(new URL("../src/data/national-tv-2026-27.json", import.meta.url), "utf8"));
+  const guide = { games: [
+    { d: "2026-11-17", away: "DET", home: "SAS", networks: ["NBC", "Peacock"] }, { d: "2026-11-17", away: "UTA", home: "LAC", networks: ["NBC", "Peacock"] },
+    { d: "2026-11-16", away: "ORL", home: "BOS", networks: ["Peacock"] }, { d: "2026-12-25", away: "NYK", home: "SAS", networks: ["ABC", "ESPN"] },
+    { d: "2026-12-19", away: "LAL", home: "DEN", networks: ["ABC"] }, { d: "2026-12-18", away: "LAC", home: "MIA", networks: ["Prime Video"] },
+    { d: "2026-12-16", away: "MIL", home: "MIA", networks: ["ESPN"] }] };
+  const days = { "2026-11-16": [{ away: "ORL", home: "BOS", tv: ["NBCSN"] }],
+    "2026-11-17": [{ away: "DET", home: "SAS", tv: ["NBC"] }, { away: "UTA", home: "LAC", tv: [] }, { away: "CHA", home: "LAL", tv: ["NBC"] }],
+    "2026-12-18": [{ away: "LAC", home: "MIA", tv: [] }, { away: "GSW", home: "TOR", tv: ["Prime Video"] }], "2026-12-25": [{ away: "NYK", home: "SAS", tv: ["ABC"] }] };
+  const m = mergeNational(guide, days, {}, "2026-11-14"), by = Object.fromEntries(m.games.map((g) => [`${g.away}@${g.home}`, g]));
+  const aired = Object.fromEntries(asAired(m).games.map((g) => [`${g.away}@${g.home}`, g.networks.join("+")]));
+  ok(JSON.stringify(companions(real)) === '{"NBC":["Peacock"]}' && JSON.stringify(companions(guide)) === '{"NBC":["Peacock"]}' && JSON.stringify(companions(null)) === "{}"
+    && by["DET@SAS"].status === "confirmed" && aired["DET@SAS"] === "NBC+Peacock" && by["DET@SAS"].espn.join() === "NBC"
+    && by["CHA@LAL"].status === "added" && aired["CHA@LAL"] === "NBC+Peacock"
+    && by["GSW@TOR"].status === "added" && aired["GSW@TOR"] === "Prime Video"
+    && by["NYK@SAS"].status === "confirmed" && aired["NYK@SAS"] === "ABC+ESPN"
+    && aired["ORL@BOS"] === "Peacock" && aired["LAL@DEN"] === "ABC" && !("UTA@LAC" in aired) && !("LAC@MIA" in aired),
+    "national (0.323.0): a game ESPN confirms keeps the guide's networks, and one ESPN adds on NBC is on Peacock too, as every NBC game in the guide is; so a team's record on a network counts the same games before and after ESPN's listing",
+    JSON.stringify([companions(real), aired]));
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
