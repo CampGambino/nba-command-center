@@ -118,7 +118,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 6,
-   "markets": 113
+   "markets": 116
   },
   "KXNBAOT": {
    "title": "NBA Overtime",
@@ -362,8 +362,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 5,
-   "markets": 18
+   "events": 6,
+   "markets": 22
   },
   "KXNBACOY": {
    "title": "NBA Coach of the Year",
@@ -637,8 +637,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 5,
-   "markets": 18
+   "events": 6,
+   "markets": 20
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
@@ -729,8 +729,8 @@
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 68%",
   "KXNBAMVP-27": "Victor Wembanyama 69%",
-  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBA-27": "San Antonio 26%",
+  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
