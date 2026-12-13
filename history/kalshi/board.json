@@ -93,7 +93,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 6,
-   "markets": 229
+   "markets": 230
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -438,7 +438,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 6,
-   "markets": 201
+   "markets": 202
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
@@ -734,7 +734,7 @@
   "KXNBAEAST1SEED-26": "Boston 34%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
-  "KXNBASOUTHEAST-26": "Miami 56%",
+  "KXNBASOUTHEAST-26": "Miami 57%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBACONF-27": "Western Conference 61%"
  }
