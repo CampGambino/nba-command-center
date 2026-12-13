@@ -11700,7 +11700,7 @@ await bridgeChecks(ok, root);
 // The user, 12/9, 9:29 PM, offered a token for the Worker or a run that restarts itself: "try the other way".
 {
   const wf = fs.readFileSync(path.join(root, ".github", "workflows", "kalshi.yml"), "utf8"), i = (re) => wf.search(re);
-  ok(/permissions:\n  contents: write\n  actions: write/.test(wf) && /concurrency:\n  group: kalshi\n  cancel-in-progress: false/.test(wf) && /timeout-minutes: 75/.test(wf)
+  ok(/permissions:\n  contents: write\n  actions: write/.test(wf) && /concurrency:\n  group: kalshi\n  cancel-in-progress: false/.test(wf) && /    timeout-minutes: 100 /.test(wf)
     && /workflow_dispatch:\n    inputs:\n      chain:/.test(wf) && /cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf)
     && /if: \$\{\{ !cancelled\(\) && vars\.KALSHI_CHAIN != 'off' \}\}/.test(wf) && /W=30 ;; esac\n            target=\$\(\( T0 \+ W \* 60 \)\)/.test(wf) && /\(30 when empty;/.test(wf) && !/W=26/.test(wf) && /for i in 1 2 3 4 5 6; do\n            if gh workflow run kalshi\.yml --ref main -f chain=1; then/.test(wf) && /\n      wait:\n/.test(wf)
     && /\[ "\$\{\{ inputs\.chain \}\}" = "1" \] && \[ "\$h" -ge 7 \] && \[ "\$h" -le 12 \]/.test(wf) && (wf.match(/steps\.q\.outputs\.quiet != 'yes'/g) || []).length === 4
@@ -12162,6 +12162,40 @@ await bridgeChecks(ok, root);
     && aired["ORL@BOS"] === "Peacock" && aired["LAL@DEN"] === "ABC" && !("UTA@LAC" in aired) && !("LAC@MIA" in aired),
     "national (0.323.0): a game ESPN confirms keeps the guide's networks, and one ESPN adds on NBC is on Peacock too, as every NBC game in the guide is; so a team's record on a network counts the same games before and after ESPN's listing",
     JSON.stringify([companions(real), aired]));
+}
+{
+  // 0.324.0 (the user, 12/13: "yes", to "Do you want the fix where builds start each other, so the schedule is only a backup?").
+  // On 12/12 GitHub started no scheduled run from 8:21 AM to 3:45 PM Eastern, on 12/13 none from 5:14 AM to 12:45 PM;
+  // Kalshi's chain ran through both. That chain now starts each build at its time; a scheduled run is the backup.
+  const B = await import("../tools/build-slots.mjs");
+  const dy = fs.readFileSync(path.join(root, ".github", "workflows", "daily.yml"), "utf8"), ky = fs.readFileSync(path.join(root, ".github", "workflows", "kalshi.yml"), "utf8");
+  const list = B.slots(dy), T = (x) => Date.parse(x), say = (a) => a.map((x) => `${x.job} ${new Date(x.at).toISOString().slice(5, 16)}`).join();
+  const inYml = [...(dy.match(/case "\$\{\{ github\.event\.schedule \}\}" in\n\s*((?:"[^"]+"\|?)+)\) job=score/) || ["", ""])[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  ok(list.length === 11 && list.filter((x) => x.job === "score").map((x) => x.cron).join() === B.SCORE_CRONS.join() && inYml.join() === B.SCORE_CRONS.join()
+    && say(B.due(list, T("2026-12-13T17:55:00Z"))) === "build 12-13T18:00"            // five minutes before the 1 PM build: wait for it
+    && say(B.due(list, T("2026-12-13T17:35:00Z"))) === "build 12-13T15:30"            // 25 minutes before: not yet; the 10:30 AM one is the latest due
+    && say(B.due(list, T("2026-12-13T23:33:00Z"))) === "build 12-13T23:40"            // the 6:40 PM build, from the 6:32 PM link
+    && say(B.due(list, T("2026-12-14T00:03:00Z"))) === "build 12-13T23:40"            // a time just passed, across midnight UTC
+    && say(B.due(list, T("2026-12-14T08:20:00Z"))) === "build 12-14T07:45,score 12-14T08:30"   // a build and a scoring run are due apart
+    && say(B.due(list, T("2026-12-14T03:00:00Z"))) === "",                            // 10 PM Eastern: nothing in the last 3 hours
+    "build chain (0.324.0): the build times are daily.yml's own cron lines; a build is due from 20 minutes before its time to 3 hours after, the scoring runs apart from the builds",
+    JSON.stringify([list.length, inYml, say(B.due(list, T("2026-12-13T17:55:00Z"))), say(B.due(list, T("2026-12-14T08:20:00Z")))]));
+  const slot = { job: "build", at: T("2026-12-13T18:00:00Z") }, run = (o) => ({ databaseId: 1, displayTitle: "build", status: "completed", conclusion: "success", createdAt: "2026-12-13T18:00:20Z", ...o });
+  ok(B.coveredBy([run({ displayTitle: "build (chain)" })], slot) && B.coveredBy([run({ status: "in_progress", conclusion: "" })], slot) && B.coveredBy([run({ createdAt: "2026-12-13T17:58:30Z" })], slot)
+    && !B.coveredBy([run({ createdAt: "2026-12-13T17:41:49Z" })], slot)             // the release build 18 minutes before is not the 1 PM build
+    && !B.coveredBy([run({ displayTitle: "score" })], slot) && !B.coveredBy([run({ displayTitle: "daily" })], slot)
+    && !B.coveredBy([run({ conclusion: "failure" })], slot) && !B.coveredBy([run({ conclusion: "cancelled" })], slot)
+    && !B.coveredBy([run({ databaseId: 7 })], slot, { not: "7" }) && !B.coveredBy([], slot) && !B.coveredBy(null, slot),
+    "build chain (0.324.0): a time is covered by a run of the same job created from 2 minutes before it, running or passed; not by a failed one, the scoring run, an earlier build or the asking run itself");
+  const i = (re) => ky.search(re);
+  ok(/\nrun-name: \$\{\{ github\.event\.inputs\.job \|\| \(\(github\.event\.schedule == '30 8 \* \* \*' \|\| github\.event\.schedule == '0 12 \* \* \*'\) && 'score' \|\| 'build'\) \}\}/.test(dy)
+    && /permissions:\n  contents: write\n  actions: read/.test(dy) && /\n  gate:\n[\s\S]*?outputs:\n      skip: \$\{\{ steps\.g\.outputs\.skip \}\}/.test(dy)
+    && (dy.match(/if: \$\{\{ github\.event_name == 'schedule' \}\}/g) || []).length === 2 && /node tools\/build-slots\.mjs gate "\$\{\{ github\.event\.schedule \}\}" \|\| echo/.test(dy)
+    && /\n  run:\n    needs: gate\n    if: \$\{\{ !cancelled\(\) && needs\.gate\.outputs\.skip != 'yes' \}\}/.test(dy) && /\n      by:\n/.test(dy)
+    && /- name: Start the site build that is due\n        if: \$\{\{ !cancelled\(\) && vars\.BUILD_CHAIN != 'off' \}\}\n        continue-on-error: true\n        timeout-minutes: 25\n[\s\S]{0,200}run: node tools\/build-slots\.mjs start\n/.test(ky)
+    && i(/name: Commit/) < i(/name: Start the site build that is due/) && i(/name: Start the site build that is due/) < i(/name: Start the next read/)
+    && /"-f", `job=\$\{slot\.job\}`, "-f", "by=chain"/.test(fs.readFileSync(path.join(root, "tools", "build-slots.mjs"), "utf8")),
+    "build chain (0.324.0): each Kalshi link starts the site build that is due before it waits, and cannot end the chain by failing; a scheduled daily.yml run asks first whether its build was run and builds on any doubt; a push, a start by hand and the chain's start always build");
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

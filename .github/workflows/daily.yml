@@ -13,6 +13,9 @@
 # GitHub may start a scheduled run late under load (on 11/11 the 20:00 run
 # started at 21:27).
 name: daily
+# 0.324.0: what a run is, in the Actions list and for tools/build-slots.mjs, which reads it to tell whether a build time
+# has been covered: "build" or "score", then who started it when it was the chain.
+run-name: ${{ github.event.inputs.job || ((github.event.schedule == '30 8 * * *' || github.event.schedule == '0 12 * * *') && 'score' || 'build') }}${{ github.event.inputs.by && format(' ({0})', github.event.inputs.by) || '' }}
 
 on:
   schedule:
@@ -39,6 +42,9 @@ on:
       date:
         description: "YYYY-MM-DD (blank = today for build, yesterday for score)"
         default: ""
+      by:
+        description: "who started it (the Kalshi chain passes: chain); leave empty by hand"
+        default: ""
   push:
     branches: [main]
     # Everything the build runs (0.72: was a list that left out most of src/anticipate, src/site, src/espn and src/registry,
@@ -47,13 +53,43 @@ on:
 
 permissions:
   contents: write
+  actions: read       # 0.324.0: the gate below reads this workflow's own runs
 
 concurrency:
   group: daily
   cancel-in-progress: false
 
 jobs:
+  # 0.324.0 (the user, 12/13: "yes" to builds that do not wait for GitHub's schedule, after two days on which GitHub
+  # started no scheduled run from about 8 AM to 3 PM Eastern). Kalshi's chain now starts each build at its time
+  # (kalshi.yml, tools/build-slots.mjs). The schedule above is the backup: a scheduled run asks here whether the chain
+  # already ran its build and, if so, does nothing. A push, a start by hand and the chain's own start always build.
+  # Any doubt (the check fails, the job fails) and the build runs.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.g.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ github.event_name == 'schedule' }}
+        with:
+          ref: main
+          sparse-checkout: |
+            tools/build-slots.mjs
+            .github/workflows/daily.yml
+          sparse-checkout-cone-mode: false
+      - name: Did the chain already run this build?
+        id: g
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          node tools/build-slots.mjs gate "${{ github.event.schedule }}" || echo "the check failed, so this run builds"
   run:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

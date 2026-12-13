@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.324.0 (2026-12-13): the site's builds no longer wait for GitHub's schedule
+
+- **What:** Kalshi's chain of runs (each starts the next, about every 30 minutes, day and night) is now also the site's clock. Each link runs `node tools/build-slots.mjs start` before its wait: it reads the cron lines in `daily.yml` (still the one list of build times), and starts the build or scoring run whose time has come in the last 3 hours or comes in the next 20 minutes (it waits for the time), unless a run has already covered it. GitHub's schedule stays as the backup: `daily.yml` has a `gate` job, and a scheduled run that finds its build already done does nothing. A push, a start by hand and the chain's own start always build. Runs are now named "build", "score" and "build (chain)" in the Actions list (`run-name`), which is also how a run is told from another.
+- **Why:** the user, 12/13: "yes", to "Do you want the fix where builds start each other, so the schedule is only a backup?". GitHub started none of this repo's scheduled runs from 8:21 AM to 3:45 PM Eastern on 12/12 and from 5:14 AM to 12:45 PM on 12/13 (his Discord build check: "The site hasn't rebuilt since Dec 12, 7:31 AM ET"); Kalshi's chain ran through both.
+- **Not what was first described:** builds do not start each other. That needs a second machine waiting all day and builds twice whenever the schedule also works. Kalshi's chain was already running and already proven, so it starts them; told to him with the release.
+- **How late a build can be:** on time when a link starts within 20 minutes before it (the 6:40 PM build, from the 6:32 PM link), otherwise at the next link: about 2 to 12 minutes late in the day, up to about 35 in Kalshi's quiet hours (2 to 8 AM Eastern, links 55 minutes apart; the 2:45 AM build and the two scoring runs). If Kalshi's wait becomes 45 or 60 minutes (his 12/16 choice), builds can be 25 or 40 minutes late.
+- **It cannot end Kalshi's chain:** the step's failure is ignored (`continue-on-error`), it has its own 25-minute limit, and it comes before the wait, inside the same 30 minutes; the job's limit is 100 minutes (was 75) for a quiet-hours link that waits for a build time. Any doubt in the gate (the check fails, the gate job fails) and the scheduled run builds.
+- **Off switch:** repository variable `BUILD_CHAIN` = `off` (the schedule alone, as before). `KALSHI_CHAIN` = `off` stops both.
+- **Tests:** three in a block "0.324.0" (which build is due when, from the real `daily.yml`; what covers a time; the two workflow files and the order of Kalshi's steps). 1,893 checks pass. Both workflow files parse as YAML (the first draft of the gate step did not: a colon in a plain `run:` line).
+- **What it gives up:** the site's builds now depend on Kalshi's chain being alive, with GitHub's schedule behind it; if both stop, his Discord build check says so, as it did on 12/12. One of GitHub's machines starts for a few seconds per scheduled run to say "already done".
+- **Unproven when written:** everything live. See the entry's follow-up in the project's START HERE doc for the first chain-started build and the first scheduled run that stood down.
+
 ## 0.323.0 (2026-12-13): the national TV games rechecked against ESPN, and NBC games counted for Peacock all season
 
 - **Why:** the user, 12/13: "any way to reconfirm all the national tv games from all season to make sure they are all correctly measured?"

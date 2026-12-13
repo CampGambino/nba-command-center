@@ -50,7 +50,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100   # 0.324.0: a quiet-hours link can wait 20 minutes for a build time and then 55 for the next link
     steps:
       - name: When this run began, and whether it is a link in the quiet hours
         id: q
@@ -98,6 +98,19 @@ jobs:
             sleep 10
           done
           echo "push failed"; exit 1
+      # 0.324.0 (the user, 12/13: "yes" to site builds that do not wait for GitHub's schedule): this chain is also the
+      # site's clock. Each link starts the site build or scoring run whose time has come (daily.yml's own cron lines;
+      # tools/build-slots.mjs), waiting up to 20 minutes for a time that is near, unless a run has already covered it.
+      # It can never end the chain: its failure is ignored, and it comes before the wait, inside the same 30 minutes.
+      # Off: repository variable BUILD_CHAIN = "off".
+      - name: Start the site build that is due
+        if: ${{ !cancelled() && vars.BUILD_CHAIN != 'off' }}
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node tools/build-slots.mjs start
       # 0.314.0: the chain. Runs even when the read failed, so one bad read does not end it; not when the run was cancelled.
       - name: Start the next read
         if: ${{ !cancelled() && vars.KALSHI_CHAIN != 'off' }}
