@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.331.1 (2026-12-14): the workflows' Node set-up tool moves from 7.1.0 to 7.2.0 (Dependabot's request #3)
+
+- **What:** `actions/setup-node` in the ten workflows that use it: commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (v7.2.0) in place of `949feb24…` (v7.1.0). The ten lines are the ones Dependabot's [request #3](https://github.com/CampGambino/nba-command-center/pull/3) (open since 12/7) changes, file for file. Published from `dev` through the gate like any release, not merged by hand.
+- **Why:** the user, 12/14, of the cleanup list, where the request had sat open a week: "The others are good to go".
+- **Checked:** the commit is the one github.com's tag `v7.2.0` points at (`git ls-remote`, 12/14). The release notes, from the request: fewer GitHub rate-limit hits when it reads the list of Node versions, prereleases left out of `latest`, a new `allow-alpha` input, GitHub's own token sent to GitHub's addresses in place of a mirror's, two dependency bumps. Every workflow here asks for `node-version: 22` and uses none of the changed inputs.
+- **Test:** 1 new (1,616 without the notes PDFs): every tool a workflow runs is pinned by its full commit with the version beside it, one commit a tool across all the workflows, and setup-node is v7.2.0's. Run once with `kalshi.yml` left on 7.1.0: it failed and named both commits.
+- **Unproven:** the gate that publishes this is the first run on the new tool (a failure there publishes nothing); the build of this commit and Kalshi's next read are the first of `daily.yml` and `kalshi.yml`. The other seven workflows (the backup and restore, the Worker's deploy, the main check, the by-hand jobs) run on it when their own starts come.
+
 ## 0.331.0 (2026-12-14): a table of consecutive games played
 
 - **What:** [Trends, "Consecutive games played"](https://campgambino.github.io/nba-command-center/trends.html#played), after Straight starts: every active run of games played without missing one of his team's (328 today), longest first, with the date the run began and his last missed game this season. The 50 longest show; a team filter, a player search and "Show every run" open the rest. In the Index. The build writes it as `gpTable` in `featlive.json`; the counts are the ones the site has kept since 0.142.6 (`gpRuns`, unchanged).

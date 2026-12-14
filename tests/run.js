@@ -12444,6 +12444,19 @@ await bridgeChecks(ok, root);
       && /\["Consecutive games played", "trends\.html#played",/.test(fs.readFileSync(new URL("../docs/find.html", import.meta.url), "utf8")),
       "consecutive games played (0.331.0): the build writes every active run as featlive.json's gpTable (gpRuns, which the notes check reads, is as it was), and the Trends page shows it after Straight starts, with the Index pointing there");
   }
+  {
+    // 0.331.1 (the user, 12/14, of Dependabot's request #3, actions/setup-node 7.1.0 to 7.2.0: "The others are good to go").
+    // The tools the workflows run are pinned by commit (0.141.3). An update that reached only some of the files would leave
+    // two versions of one tool running, so every tool has one commit across all the workflows, with its version beside it.
+    const wfDir = new URL("../.github/workflows/", import.meta.url);
+    const uses = fs.readdirSync(wfDir).filter((f) => f.endsWith(".yml")).flatMap((f) => fs.readFileSync(new URL(f, wfDir), "utf8").split("\n").filter((l) => /^\s*-?\s*uses:/.test(l)).map((l) => l.trim()));
+    const pin = /^-?\s*uses: ([\w.-]+\/[\w./-]+)@([0-9a-f]{40}) # v(\d+\.\d+\.\d+)$/, byTool = {};
+    for (const l of uses) { const m = pin.exec(l); if (m) (byTool[m[1].split("/").slice(0, 2).join("/")] ||= new Set()).add(`${m[2]} v${m[3]}`); }
+    ok(uses.length >= 20 && uses.every((l) => pin.test(l)) && Object.values(byTool).every((s) => s.size === 1)
+      && [...(byTool["actions/setup-node"] || [])].join() === "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce v7.2.0",
+      "workflow tools (0.331.1): every tool a workflow runs is pinned by its full commit with the version beside it, one commit a tool across all the workflows, and actions/setup-node is v7.2.0's commit (read from github.com's tag on 12/14)",
+      JSON.stringify(Object.fromEntries(Object.entries(byTool).map(([k, s]) => [k, [...s]]))));
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)
