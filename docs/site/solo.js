@@ -33,8 +33,10 @@
   function clear() {
     main.querySelectorAll(".solo-off").forEach((e) => e.classList.remove("solo-off"));
     bar.hidden = true; applied = null;
-    if (h1) h1.textContent = h1Was;
-    document.title = titleWas;
+    // 0.332.4: written only when it changes. An address that names a tab, not a part (records.html#cup), comes here on every
+    // change inside <main>, and setting the title to what it already was is still a change the table pager saw (site/tables.js).
+    if (h1 && h1.textContent !== h1Was) h1.textContent = h1Was;
+    if (document.title !== titleWas) document.title = titleWas;
   }
   function apply(top) {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -55,8 +57,9 @@
     const html = `Showing <b>${titleOf(target).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</b> on its own. <a href="#" id="soloall">Every part of this page</a>`;
     if (bar.innerHTML !== html) bar.innerHTML = html;   // only when it changes: the bar is inside <main>, which is watched below
     bar.hidden = false;
-    if (h1) h1.textContent = titleOf(target);
-    document.title = `NBA Command Center · ${titleOf(target)}`;
+    const name = titleOf(target), title = `NBA Command Center · ${name}`;
+    if (h1 && h1.textContent !== name) h1.textContent = name;
+    if (document.title !== title) document.title = title;
     document.getElementById("soloall").onclick = (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname + location.search); clear(); window.scrollTo(0, 0); };
     // to the top, and again once the browser has made its own jump to the #part (it lands the heading under the menu bar)
     if (applied !== id && top) { window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); if (document.readyState !== "complete") window.addEventListener("load", () => setTimeout(() => window.scrollTo(0, 0), 0), { once: true }); }

@@ -12569,6 +12569,18 @@ await bridgeChecks(ok, root);
         "NBA Cup Championship (0.332.3): the build reads the title game once its date has come, gives it to the Cup's career lists and the Cup tab's history and to nothing else, and says so in the box when the date has passed and it could not be read",
         "scripts/situations.js");
     }
+    // 0.332.4 (the user, 12/14, of the NBA Cup totals: "the next and show all buttons don't do anything"): two page scripts
+    // each answered the other's change, every pager was rewritten sixty times a second, and a click never landed.
+    {
+      const tb = fs.readFileSync(new URL("../docs/site/tables.js", import.meta.url), "utf8"), so = fs.readFileSync(new URL("../docs/site/solo.js", import.meta.url), "utf8"),
+        cp = fs.readFileSync(new URL("../tools/check-pages.py", import.meta.url), "utf8");
+      ok(/if \(bar\._gpHtml !== html \|\| !bar\.firstChild\) \{ bar\.innerHTML = html; bar\._gpHtml = html; \}/.test(tb) && !/bar\.innerHTML = `<span>/.test(tb)
+        && /ms\.every\(\(m\) => ours\(m\) \|\| inHead\(m\)\)/.test(tb)
+        && /if \(document\.title !== titleWas\) document\.title = titleWas;/.test(so) && /if \(document\.title !== title\) document\.title = title;/.test(so) && !/^\s*document\.title = /m.test(so)
+        && /keeps redrawing while idle/.test(cp) && (cp.match(/if idle > 20/g) || []).length === 2 && /a table's Next button can't be clicked/.test(cp) && /a table's Next button changes nothing/.test(cp),
+        "tables (0.332.4): a table's pager bar is written only when what it says changes, a change in the page's head starts no sweep, and the one-table view sets the title only when it differs, so a page at rest stays at rest; the page check counts changes on an idle page and clicks the first Next for real",
+        "docs/site/tables.js, docs/site/solo.js, tools/check-pages.py");
+    }
     // through the client: the saved copy stays ESPN's, the answer is corrected (no network)
     const tmpF = fs.mkdtempSync(path.join(os.tmpdir(), "linefix-"));
     fs.mkdirSync(path.join(tmpF, "espn"), { recursive: true });

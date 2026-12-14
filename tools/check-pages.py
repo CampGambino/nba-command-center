@@ -35,8 +35,28 @@ async def check(browser, url, width):
         return true;
       }).slice(0, 2).map((e) => e.tagName + '.' + e.className)
     })""")
+    # 0.332.4 (the user, 12/14: "the next and show all buttons don't do anything"): a page at rest stays at rest. Two scripts
+    # each answering the other's change redrew every pager sixty times a second, and a button replaced that often can't be
+    # clicked. Counted: elements added or removed in 0.6 s with nothing happening; then the first pager's Next, by a real click.
+    idle = await pg.evaluate("""() => new Promise((res) => { let n = 0; const mo = new MutationObserver((ms) => { n += ms.length; });
+      mo.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => { mo.disconnect(); res(n); }, 600); })""")
+    pager = None
+    nxt = pg.locator('.gpager:visible button[data-a="next"]:not([disabled])').first
+    if await nxt.count():
+        # the button itself and its bar are held, not looked up again: after the click Next may be off (a two-page table)
+        try:
+            btn = await nxt.element_handle(timeout=2500)
+            bar = await btn.evaluate_handle("(b) => b.parentElement")
+            was = await bar.evaluate("(b) => b.textContent")   # a button already replaced has no bar: the same fault
+            await btn.click(timeout=2500)
+            await pg.wait_for_timeout(150)
+            if await bar.evaluate("(b) => b.textContent") == was: pager = "a table's Next button changes nothing"
+        except Exception:
+            pager = "a table's Next button can't be clicked"
     await pg.close()
     problems = errs[:3]
+    if idle > 20: problems.append(f"keeps redrawing while idle ({idle} changes in 0.6 s)")
+    if pager: problems.append(pager)
     if "Couldn't" in info["sub"]: problems.append(info["sub"][:80])
     if info["nav"] != 16: problems.append(f"old tab row has {info['nav']} links")
     if info["bar"] != 6: problems.append(f"menu bar has {info['bar']} menus")   # 0.147.0: the six menus
@@ -97,8 +117,11 @@ async def check_solo(browser, url):
       const parts = [...main.querySelectorAll('h2, details')].filter((e) => vis(e) && !e.parentElement.closest('details'));
       const bar = document.getElementById('solobar'), t = document.getElementById(id);
       return { parts: parts.length, bar: !!bar && !bar.hidden, shown: !!t && vis(t), top: window.scrollY }; }""", url.split("#")[1])
+    idle = await pg.evaluate("""() => new Promise((res) => { let n = 0; const mo = new MutationObserver((ms) => { n += ms.length; });
+      mo.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => { mo.disconnect(); res(n); }, 600); })""")
     await pg.close()
     problems = errs[:3]
+    if idle > 20: problems.append(f"keeps redrawing while idle ({idle} changes in 0.6 s)")   # 0.332.4
     if not info["bar"]: problems.append("no 'on its own' line")
     if not info["shown"]: problems.append("the part is not shown")
     if info["parts"] != 1: problems.append(f"{info['parts']} parts shown")
