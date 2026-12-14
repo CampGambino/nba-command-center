@@ -731,6 +731,51 @@ try {
     seasonsData = fs.existsSync(csFile) ? JSON.parse(fs.readFileSync(csFile, "utf8")) : null;
     careers = careerHighs({ logs: logsCareers || logsFull, seasons: seasonsData, names: NAMES, ids: Object.keys(pg), season: tag, nameKey: strictKey });
   } catch (e) { console.error(`career highs not read: ${e.message}`); }
+  // 0.325.0: where reaching a round number would put a player among the fewest games and the youngest (src/records/pace.js).
+  // Written onto the Watch List's own items (`pace`), so the card and the site read one thing.
+  try {
+    const wf = path.join(root, "docs", "data", "watch.json");
+    const pf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^milestone-pace-\d{4}-\d\d\.json$/.test(f)).sort().pop();
+    const { career: careerLogs } = await pastLogs();
+    if (pf && fs.existsSync(wf) && careerLogs?.players) {
+      const { PACE_STATS, PACE_AHEAD, seasonCrossings, priorFromLogs, paceFor, paceSay } = await import("../src/records/pace.js");
+      const { PLAYER_BOX_KEYS } = await import("../src/espn/parse.js");
+      const table = JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8"));
+      const born = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8"));
+      const marks = Object.fromEntries(PACE_STATS.map((k) => [k, Object.keys(table.stats[k] || {}).map(Number).sort((x, y) => x - y)]));
+      // a rookie: no earlier game in the career logs or ESPN's logs, and not in the NBA Guide's player lines (the rule the
+      // finder's rookie lines use). Anyone else without career logs is left out: his earlier totals are not known here.
+      const inGuide = new Set(Object.keys(seasonsData?.players || {}).map(keyFn));
+      const isRookie = (id) => !!NAMES[id] && !(logsData?.players?.[id] || []).length && !inGuide.has(keyFn(NAMES[id]));
+      const args = { names: NAMES, prior: priorFromLogs(careerLogs, isRookie), boxKeys: PLAYER_BOX_KEYS, dob: born.dob, marks: (k) => marks[k] };
+      const played = rows.filter((g) => !g.cupFinal && g.pl && g.d > table.through);
+      const all = seasonCrossings({ ...args, rows: played }), before = seasonCrossings({ ...args, rows: played.filter((g) => g.d < today) });
+      const w = JSON.parse(fs.readFileSync(wf, "utf8")), slate = new Set(w.today === today ? (w.games || []).flatMap((g) => [g.homeTri, g.awayTri]) : []);
+      let asked = 0, front = 0, back = 0, off = 0;
+      for (const t of w.teams || []) for (const i of t.items || []) {
+        delete i.pace;
+        if (i.kind !== "round" || i.scope !== "career" || !PACE_STATS.includes(i.stat) || i.reached || !i.espnId) continue;
+        const e = before.entering[i.espnId] || args.prior(String(i.espnId));   // no game yet this season: his earlier games alone
+        if (!e) continue;
+        asked++;
+        // our own count has to be the item's (a point or two apart is a stat correction; further apart, his games are not known well enough)
+        if (Math.abs((e.tot[i.stat] || 0) - Number(i.current)) > 2) { off++; continue; }
+        // "tonight": his team plays and the model gives him a chance at it tonight (the card says "would be"). Otherwise the
+        // game he is expected to get there in, when that is within PACE_AHEAD games ("on pace for"); further out, nothing:
+        // a place counted in games moves with every game he misses or falls short in.
+        const tonight = slate.has(t.team) && Number(i.pTonight) > 0, ahead = Number(i.eta?.game);
+        if (!tonight && !(i.eta?.date && ahead >= 1 && ahead <= PACE_AHEAD)) continue;
+        const date = tonight ? today : i.eta.date;
+        const p = paceFor({ stat: i.stat, mark: Number(i.target), games: e.g + (tonight ? 1 : ahead), date, dob: born.dob[i.espnId] || null, name: i.player }, table, all.crossings);
+        if (!p) continue;
+        i.pace = { rule: p.rule, when: tonight ? "tonight" : date, say: paceSay(p), from: p.from, n: p.n, games: p.games, age: p.age };
+        if (p.rule === "front") front++; else back++;
+      }
+      fs.writeFileSync(wf, JSON.stringify(w));
+      console.log(`milestone pace: ${asked} round-number items asked, ${front} for the front, ${back} for the back${off ? `, ${off} left out (our count of his total is more than 2 from the item's)` : ""}; ${all.crossings.length} marks reached this season since ${table.through}`);
+    }
+  } catch (e) { console.error(`milestone pace not written: ${e.message}`); }
+
   // Prep stats (0.66): season vs career, spans, player streak watch, vs tonight's opponent, through N games.
   let featRuns = null, teamNicks = null;
   try {

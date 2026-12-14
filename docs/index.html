@@ -80,7 +80,8 @@
   .story .k { text-align: center; }
   .story li.edge { background: color-mix(in srgb, var(--warn) 9%, transparent); box-shadow: inset 3px 0 0 var(--warn); margin: 0 -12px; padding: 6px 12px 6px 9px; }
   .story li.edge .tag { background: color-mix(in srgb, var(--warn) 28%, transparent); }
-  .story .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 6px; margin-right: 4px; border-radius: 9px; background: var(--line); white-space: nowrap; }
+  /* 0.325.0: a tag longer than a phone's line wraps ("Strength vs weakness · shots within 5 feet · Victor Wembanyama" made the page 34 px wider than a 390 px screen); a short one is as before */
+  .story .tag { display: inline-block; max-width: 100%; font-size: 11.5px; font-weight: 600; padding: 0 6px; margin-right: 4px; border-radius: 9px; background: var(--line); white-space: normal; }
   .story details .tag { white-space: normal; }
   .story .hook { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
   .story .hook.live { color: inherit; font-weight: 600; }
@@ -287,7 +288,16 @@ const live = new Map(); // team -> { state, detail, score, box }
 
 const nice = (iso) => (iso ? new Date(iso + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" }) : "");
 const nick = (name) => String(name || "").split(" ").slice(-1)[0];
-function describe(i) {
+// 0.325.0: where the round number would put him among the fewest games and the youngest (watch.json `pace`,
+// src/records/pace.js). Only a place the rule puts on the front; "would be" for tonight, "on pace for" for a later game.
+function paceLine(i) {
+  const p = i.pace;
+  if (!p || p.rule !== "front" || !p.say) return "";
+  if (i.liveHit) return p.when === "tonight" ? `<div class="meta pace">⏱️ ${esc(p.say.charAt(0).toUpperCase() + p.say.slice(1))}</div>` : "";
+  return `<div class="meta pace">⏱️ ${p.when === "tonight" ? "Tonight it would be" : "On pace for"} ${esc(p.say)}</div>`;
+}
+function describe(i) { return describe0(i) + paceLine(i); }
+function describe0(i) {
   if (i.liveHit) {
     return i.kind === "pass"
       ? `<b>Passed ${esc(i.passing?.player)}</b> tonight · ${esc(SCOPE[i.scope] || i.scope)} (${esc(i.label || i.stat)})`

@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 83;
+  var VERSION = 84;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3880,6 +3880,30 @@ function teamStake(t, g) {
   var upper = function (x) { return String(x || "").toUpperCase(); };
   var plural = function (n, label) { return n === 1 ? String(label).replace(/s\b(?=[^s]*$)/, "") : label; };
 
+  // v84 (the user, 12/13, of this card for Victor Wembanyama's 5,000 points: "is this a record or close to it? whether games
+  // played or age?", and of who should get it, "I like your recommendation. But I also like the Flagg stuff because it's
+  // points to start a career"): where reaching a round number TONIGHT would put him among the fewest games and the
+  // youngest since 1996-97. The site works it out and decides (watch.json `pace`, src/records/pace.js: top 5 on the
+  // front, 6th to 10th on the back only); the bridge only words it. Nothing for a mark he cannot reach tonight.
+  function paceBits(i) {
+    var p = i && i.pace;
+    if (!p || p.when !== "tonight" || i.kind !== "round") return null;
+    var g = p.games && p.games.place ? p.games : null, a = p.age && p.age.place ? p.age : null, bits = [];
+    if (g && g.place <= 10) bits.push("the " + (g.place === 1 ? "fewest" : ord(g.place) + "-fewest") + " games since " + p.from + " (" + g.value
+      + (g.tied && g.tied.length ? ", with " + g.tied.slice(0, 2).join(" and ") + (g.tied.length > 2 ? " and " + (g.tied.length - 2) + " more" : "") : "") + ")");
+    if (a && a.place <= 10) bits.push((bits.length ? "" : "the ") + (a.place === 1 ? "youngest" : ord(a.place) + "-youngest") + (bits.length ? "" : " since " + p.from) + " (" + a.text + ")");
+    if (!bits.length) return null;
+    var what = Number(i.target).toLocaleString() + " " + (i.label || i.stat);
+    var board = function (title, rows) {
+      if (!Array.isArray(rows) || !rows.length) return "";
+      return '<div class="alert-back-title">' + escH(title) + "</div>" + rows.map(function (r) {
+        return '<div class="alert-back-play"' + (r[4] ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + r[0] + ".</span> " + escH(r[1]) + " · <strong>" + escH(String(r[2])) + "</strong>" + (r[4] ? " (if tonight)" : r[3] ? " (" + String(r[3]).slice(0, 4) + ")" : "") + "</div>";
+      }).join("");
+    };
+    var back = (g ? board("⏱️ Fewest games to " + what + " · since " + p.from, g.rows) : "") + (a ? board("🎂 Youngest to " + what + " · since " + p.from, a.rows) : "");
+    return { front: p.rule === "front", words: bits.join(" · "), back: back || null };
+  }
+
   // One item's part of a player's card (0.63: one card per player and game; the user, 11/13: "try to merge alerts for
   // the same player when possible": Castle reaching 2,500 points and 900 assists in the same minute was two cards).
   function part(i, v, was, p) {
@@ -3897,19 +3921,20 @@ function teamStake(t, g) {
     // (i.qualifier) never gets the all-time or franchise board on its back, and its label carries the subset.
     var board = i.qualifier ? null : i.kind === "pass" && i.scope === "franchise" ? recBoard({ kind: "franchise", team: i.team, stat: i.stat })
       : i.kind === "pass" && i.scope === "nba" ? recBoard({ kind: "pass", stat: i.stat }) : null;
+    var pb = paceBits(i), pw = pb && pb.front ? pb.words : "";   // v84
     return {
-      i: i, v: v, need: need, label: label, reached: need <= 0,
-      did: i.kind === "pass" ? "passes " + who + " (" + label + ")" : "reaches " + who,
+      i: i, v: v, need: need, label: label, reached: need <= 0, pace: pw,
+      did: i.kind === "pass" ? "passes " + who + " (" + label + ")" : "reaches " + who + (pw ? " · " + pw : ""),
       undone: need > 0 && was != null,
       // v60: no countdown in the words ("chasing Trae Young (#1) in franchise history", "nearing 500 points career");
       // a mark counted in games says where his line stands ("at 55 points: a 60-point game would pass …")
       left: short > 0 ? "at " + (gf.n - short) + " " + GAME_WORD[gf.k] + ": a " + plural(1, label) + (i.kind === "pass" ? " would pass " + who : " reaches " + who)
-        : (need > 0 && was != null ? "taken back by a stat change (" + label + " tonight " + was + " → " + v + "): " : "") + (i.kind === "pass" ? "chasing " : "nearing ") + who,
+        : (need > 0 && was != null ? "taken back by a stat change (" + label + " tonight " + was + " → " + v + "): " : "") + (i.kind === "pass" ? "chasing " : "nearing ") + who + (pw && was == null ? " · would be " + pw : ""),
       icon: need <= 0 ? (i.kind === "pass" ? "🎉 PASSED" : "🎉 " + goal) : was != null ? "↩️ TAKEN BACK" : short > 0 ? "👀 ON THE VERGE" : "🎯 " + (i.kind === "pass" ? "PASSING " + upper(i.passing && i.passing.player) : goal + " " + upper(label)),
       short: short > 0 ? { n: short, now: gf.n - short, k: gf.k, of: gf.n } : null,
       mark: i.kind === "pass" ? [i.passing && i.passing.total != null ? Number(i.passing.total) : Number(i.target) - 1, upper(i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (" + upper(ord(i.passing.rank)) + ")" : "")] : null,
       chase: need > 0 && was == null ? (short > 0 ? chaseOf(gf.k, short, p) : gf ? undefined : chaseOf(i.stat, need, p)) : undefined,
-      back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v) : null,
+      back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v) : pb ? pb.back : null,
       flag: i.publishable ? "verified" : "review" + (i.review && i.review[0] ? ": " + i.review[0] : ""),
     };
   }
@@ -3921,7 +3946,8 @@ function teamStake(t, g) {
     var phrase = function (list) {
       var rounds = list.filter(function (x) { return x.i.kind !== "pass" && x.i.scope === list[0].i.scope; });
       if (rounds.length === list.length && rounds.length > 1)
-        return "reaches " + rounds.map(function (x) { return Number(x.i.target).toLocaleString() + " " + x.label; }).join(" and ") + " " + (SCOPE[rounds[0].i.scope] || "");
+        return "reaches " + rounds.map(function (x) { return Number(x.i.target).toLocaleString() + " " + x.label; }).join(" and ") + " " + (SCOPE[rounds[0].i.scope] || "")
+          + rounds.filter(function (x) { return x.pace; }).map(function (x) { return " · " + x.label + ": " + x.pace; }).join("");   // v84
       return list.map(function (x) { return x.did; }).join(" · ");
     };
     var text = i0.player + " (" + i0.team + ") — " + (done.length ? phrase(done) + (todo.length ? " · " + todo[0].left : "") : todo.map(function (x) { return x.left; }).join(" · "));

@@ -13,7 +13,7 @@ Everything NBA Live takes from this site, the bridge's needs and the Game Flow e
 
 | File | The bridge takes it when | Fields it reads |
 |---|---|---|
-| `data/watch.json` | always (its main file) | top: `today`, `teams[]`; team: `team`, `items[]`; item: `espnId`, `player`, `stat`, `label`, `kind`, `scope`, `target`, `need`, `importance`, `pTonight`, `publishable`, `tracking`, `review`, `origin`. It skips items with `origin: "espn"`, `stale`, no `espnId` or no `need`. |
+| `data/watch.json` | always (its main file) | top: `today`, `teams[]`; team: `team`, `items[]`; item: `espnId`, `player`, `stat`, `label`, `kind`, `scope`, `target`, `need`, `importance`, `pTonight`, `publishable`, `tracking`, `review`, `origin`, and since bridge v84 the optional `pace` (`rule` "front" or "back", `when` "tonight" or a date, `from`, `n`, `games: { value, place, tied, rows }`, `age: { text, place, rows }`; rows are `[place, player, value, date, 1 for him]`). It skips items with `origin: "espn"`, `stale`, no `espnId` or no `need`. |
 | `data/records.json` | `items` is a list | item: `id`, `who`, `team`, `stat`, `label`, `kind` (only `pass`, `round`, `franchise`, `cup`), `need`, `target`, `score`, `text`; `passing` (who is passed) and `rank` on passes; `pTonight` where a chance was worked out; (v29) `tier` on a points pass that enters the top 100/75/50/25; `boards.pts` runs to about 120 ranked names |
 | `data/tonight.json` | `games` is a list | game: `away`, `home`, `lines[]`; line: `kind`, `text`; a line with `bg` or (v29) `siteOnly` gets no pre-game card |
 | `data/teammarks.json` | `v === 1` and `teams` | each team's single-game marks |

@@ -299,6 +299,22 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   of N games off the bench)", not "is back in". A NOT OUT FOR THE 3RD card is unchanged ("is back in, Q3 9:30 · didn't
   start the 3rd quarter · he opened the 3rd in 10 of 10 starts this season"). Keys, icons and when a card ends are as
   before; only the ended card's words differ.
+- **A round number that would be among the fewest games or the youngest says so** (v84; the user, 12/13, of the "nearing
+  5,000 points" card for Victor Wembanyama: "is this a record or close to it? whether games played or age?"). The site
+  works it out (`watch.json`, an item's `pace`; counted from every regular-season box score since 1996-97, for players whose
+  whole career is in those files) and decides who gets it: a place in the top 5 by games or by age, at a mark of 1,000 or
+  more (250 or more in threes, steals and blocks) or at any tracked mark in points; a smaller mark in another stat only
+  when he is first. The bridge words it on the milestone card (`cc-<player id>-<game id>-watch`), only when the place was
+  worked out for tonight:
+  - before: "Victor Wembanyama (SAS) — nearing 5,000 points career · would be the 5th-fewest games since 1996-97 (205, with
+    Kevin Durant)"; by age: "· would be the 2nd-youngest since 1996-97 (19y 304d)"; both: "the 5th-fewest games since
+    1996-97 (205) · 3rd-youngest (21y 300d)";
+  - after: "… — reaches 5,000 points career · the 5th-fewest games since 1996-97 (205, with Kevin Durant)";
+  - the back has the list or lists ("⏱️ Fewest games to 5,000 points · since 1996-97", "🎂 Youngest to …"), the first five
+    and his own line, his marked "(if tonight)", the others with the year;
+  - 6th to 10th: the lists on the back, nothing on the front.
+  The key, icon, stat line and `chase` are as before; a card whose front gains these words is sent again once (its words
+  changed). Every place is "since 1996-97": Chamberlain, Jordan and O'Neal are not in the files.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 

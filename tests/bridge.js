@@ -634,7 +634,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(/hasn't come back in · usually returns by Q1 0:30/.test(up[0] || "") && /hasn't played yet · usually checks in by Q1 7:00/.test(up[1] || "")
       && ret && ret.ended === true && ret.text === "Sits Long (GSW) is back in, Q2 7:30 · usually returns by Q1 0:30 (median of 9 starts)"
       && inn && inn.ended === true && inn.text === "Sixth Man (GSW) checked in, Q2 7:30 · usually checks in by Q1 7:00 (median of 9 games off the bench)"
-      && r.ctx.CC_BRIDGE.version === 83,
+      && r.ctx.CC_BRIDGE.version >= 83,
       "bridge v83: an ended rotation card doesn't say both things at once (no \"is back in … · hasn't come back in\"): it keeps when he usually returns, and a reserve who had not played \"checked in\"",
       JSON.stringify([up, ret && ret.text, inn && inn.text]));
   }
@@ -1274,6 +1274,34 @@ export async function bridgeChecks(ok, root, deps = {}) {
       boxscore: { away: [pl("601", { name: "Chase Pass", tpm: 2 }), pl("602", { name: "Chase Round", pts: 4 }), pl("603", { name: "Chase Dreb", dreb: 2 })], home: [] } };
     const r6 = run({ games: [g6] }); await flush(); r6.ctx.runAlertChecks(); await flush();
     watch.teams.pop();
+    // v84 (the user, 12/13, of Victor Wembanyama's "nearing 5,000 points" card: "is this a record or close to it? whether
+    // games played or age?"): the site's `pace` on a round-number item is worded on the card when it is for tonight.
+    // Front rule: on the card's words, before and after he gets there; back rule: the lists on the back only; a place
+    // worked out for a later game ("on pace for"), or a pass, adds nothing.
+    {
+      const rows = [[1, "Luka Dončić", 194, "2021-05-07"], [2, "LeBron James", 197, "2006-01-21"], [3, "Zion Williamson", 203, "2025-02-21"], [4, "Vince Carter", 204, "2001-04-13"], [5, "Kevin Durant", 205, "2010-02-09"], [5, "Vic Tor", 205, "2026-12-13", 1]];
+      const pace = { rule: "front", when: "tonight", from: "1996-97", n: 425, say: "x", games: { value: 205, place: 5, tied: ["Kevin Durant"], rows }, age: { text: "22y 343d", place: null } };
+      const young = { rule: "front", when: "tonight", from: "1996-97", n: 900, games: { value: 70, place: null }, age: { text: "19y 304d", place: 2, rows: [[1, "LeBron James", "19y 30d", "2004-01-29"], [2, "Coop Er", "19y 304d", "2026-10-21", 1]] } };
+      const mk = (o) => item({ kind: "round", scope: "career", stat: "pts", label: "points", importance: 60, pTonight: 0.6, ...o });
+      watch.teams.push({ team: "NYK", items: [mk({ espnId: "701", player: "Vic Tor", current: 4990, target: 5000, need: 10, pace }), mk({ espnId: "702", player: "Coop Er", current: 1494, target: 1500, need: 6, pace: young }),
+        mk({ espnId: "703", player: "Back Only", current: 2990, target: 3000, need: 10, pace: { ...pace, rule: "back", games: { ...pace.games, place: 7, tied: [] } } }), mk({ espnId: "704", player: "Later On", current: 1990, target: 2000, need: 10, pace: { ...pace, when: "2026-12-15" } })] });
+      const box = (a, b, c, d) => ({ away: [pl("701", { name: "Vic Tor", pts: a }), pl("702", { name: "Coop Er", pts: b }), pl("703", { name: "Back Only", pts: c }), pl("704", { name: "Later On", pts: d })], home: [] });
+      const g = { id: "g84", status: "live", period: 3, clock: "6:00", away: { tricode: "NY", score: 60 }, home: { tricode: "BKN", score: 58 }, boxscore: box(6, 2, 4, 4) };
+      const r = run({ games: [g] }); await flush(); r.ctx.runAlertChecks(); await flush();
+      const C = (id) => r.cards.get("cc-" + id + "-g84-watch"), near = [C("701"), C("702"), C("703"), C("704")].map((x) => x && { text: x.text, back: x.backHtml || null });
+      g.boxscore = box(12, 8, 4, 4); g.away.score = 72; r.ctx.runAlertChecks(); await flush(); r.ctx.runAlertChecks(); await flush();
+      const made = [C("701"), C("702")].map((x) => x && x.text);
+      watch.teams.pop();
+      ok(near[0]?.text === "Vic Tor (NYK) — nearing 5,000 points career · would be the 5th-fewest games since 1996-97 (205, with Kevin Durant)"
+        && /Fewest games to 5,000 points · since 1996-97/.test(near[0].back) && /font-weight:700"><span class="abp-time">5\.<\/span> Vic Tor · <strong>205<\/strong> \(if tonight\)/.test(near[0].back) && /Kevin Durant · <strong>205<\/strong> \(2010\)/.test(near[0].back) && !/Youngest/.test(near[0].back)
+        && near[1]?.text === "Coop Er (NYK) — nearing 1,500 points career · would be the 2nd-youngest since 1996-97 (19y 304d)" && /Youngest to 1,500 points/.test(near[1].back) && !/Fewest games/.test(near[1].back)
+        && near[2]?.text === "Back Only (NYK) — nearing 3,000 points career" && /Fewest games to 3,000 points/.test(near[2].back || "")
+        && near[3]?.text === "Later On (NYK) — nearing 2,000 points career" && !near[3].back
+        && made[0] === "Vic Tor (NYK) — reaches 5,000 points career · the 5th-fewest games since 1996-97 (205, with Kevin Durant)" && made[1] === "Coop Er (NYK) — reaches 1,500 points career · the 2nd-youngest since 1996-97 (19y 304d)"
+        && r.ctx.CC_BRIDGE.version === 84,
+        "bridge v84: a round number that would put him in the top 5 for fewest games or youngest (the site's `pace`, for tonight) says so on the milestone card, before and after he gets there, with the lists on the back; 6th to 10th is on the back only; a place worked out for a later game adds nothing",
+        JSON.stringify([near, made]));
+    }
     // an arena record in reach: tonight's building (ATL), 56 of 62
     tonightData.arenas = { ATL: { pts: 62, arena: "State Farm Arena", who: "Big Scorer, 2019", check: "ok" } };
     const gAr = { id: "gAr", status: "live", period: 4, clock: "5:00", away: { tricode: "LAL", score: 100 }, home: { tricode: "ATL", score: 98 }, boxscore: { away: [pl("690", { name: "Hot Hand", pts: 56 })], home: [] } };
