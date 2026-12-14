@@ -12268,6 +12268,62 @@ await bridgeChecks(ok, root);
       && /\.\.\.\(p\.thin \? \{ thin: p\.thin \} : \{\}\), \.\.\.\(p\.only \? \{ only: p\.only \} : \{\}\)/.test(scr327) && /const KEEP = 15, MIN_N = 1;/.test(tool327),
       "pace (0.327.0): the build hands the all-time lists (career leaders, and the Guide's scorers for points) to the place, and writes how few the place is among; the table tool keeps every mark");
   }
+  {
+    // 0.328.0 (the user, 12/13: "What about combination stats like fastest to x points rebounds and assists?"; "dont you already
+    // have all the stats to see fewest games and youngest age for variartions of stats and thresholds?"; "regarding the
+    // combination notes, go for it")
+    const C = await import("../src/records/combo.js"), zlib = await import("node:zlib");
+    const M = JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL("../src/data/milestone-marks-2025-26.json.gz", import.meta.url))));
+    const ix = C.comboIndex(M), who = (n) => ix.find((p) => p.name === n), iso = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+    // the league's own note (@NBA, 1/14/2025): Nikola Jokić the fastest to 15,000 points, 7,500 rebounds and 5,000 assists, in 709 games; Larry Bird before him in 799
+    const jokic = C.comboRank([["ast", 5000], ["pts", 15000], ["reb", 7500]], { name: "Nikola Jokić", games: 709, date: "2025-01-14", dob: "1995-02-19" }, ix);
+    const bird = ["pts", "reb", "ast"].map((s, k) => who("Larry Bird").at(s, [15000, 7500, 5000][k])[0]);
+    ok(M.through === T.through && M.from === "1973-74" && JSON.stringify(M.fromBy) === JSON.stringify(T.fromBy) && M.list.length === M.players && M.players > 2500
+      && who("Nikola Jokić").at("ast", 5000)[0] === 709 && iso(who("Nikola Jokić").at("ast", 5000)[1]) === "2025-01-14" && Math.max(...bird) === 799
+      && jokic.pg === 1 && jokic.pa === 1 && jokic.n === 7 && JSON.stringify(jokic.next) === '["Larry Bird",799]'
+      && who("Michael Jordan").at("pts", 5000)[0] === T.stats.pts["5000"].g[0][0] && who("LeBron James").at("pts", 43000)[0] === 1600 && who("LeBron James").at("pts", 43500) === null
+      && ["pts|5000", "reb|10000", "ast|6000", "fg3m|1250", "blk|500"].every((k) => { const [s, m] = k.split("|"); return ix.filter((p) => p.at(s, +m)).length === T.stats[s][m].n; })   // the two files count the same players at a mark
+      && C.markIndex(100) === 0 && C.markIndex(1000) === 9 && C.markIndex(1250) === 10 && C.markIndex(7500) === 35 && C.markIndex(1100) === -1 && C.markIndex(750) === -1,
+      "combinations (0.328.0): the marks file has each player's game and day at every round number, and reproduces the league's own note: Nikola Jokić at 15,000 points, 7,500 rebounds and 5,000 assists in his 709th game (1/14/2025), Larry Bird in his 799th; it counts the same players at a mark as the pace table",
+      JSON.stringify([M.players, jokic, bird]));
+    const luka = C.comboFor({ stat: "ast", mark: 4000, games: 485, date: "2026-01-22", dob: "1999-02-28", name: "Luka Dončić", totals: { pts: 14050, reb: 4100, ast: 3995, fg3m: 1490, stl: 560, blk: 220 } }, ix, T.fromBy);
+    const kat = C.comboFor({ stat: "pts", mark: 15000, games: 652, date: "2025-11-03", dob: "1995-11-15", name: "Karl-Anthony Towns", totals: { pts: 14990, reb: 7050, ast: 2000, fg3m: 1020, stl: 500, blk: 720 } }, ix, T.fromBy);
+    const one = (o) => C.comboFor({ games: 100, date: "2026-12-13", dob: "2000-01-01", name: "New Guy", totals: { pts: 20000, reb: 9000, ast: 6000, fg3m: 1300, stl: 1300, blk: 600 }, ...o }, ix, T.fromBy);
+    ok(luka && JSON.stringify(luka.need) === '[["ast",4000],["pts",14000]]' && luka.n >= 50 && luka.from === "1973-74" && luka.games.first && JSON.stringify(luka.games.next) === '["LeBron James",575]'
+      && C.comboSay(luka) === "the fewest games to 14,000 points and 4,000 assists since 1973-74 (485; next LeBron James, 575)"
+      && kat && kat.need.length === 3 && kat.from === "1979-80" && kat.games.first && kat.age.first && kat.n >= C.COMBO_MIN
+      && C.comboSay(kat) === "the fewest games to 15,000 points, 7,000 rebounds and 1,000 threes since 1979-80 (652; next Dirk Nowitzki, 819); the youngest (29y 353d)"
+      && C.comboFor({ stat: "ast", mark: 5000, games: 709, date: "2025-01-14", dob: "1995-02-19", name: "Nikola Jokić", totals: { pts: 15200, reb: 7600, ast: 4992, fg3m: 700, stl: 880, blk: 480 } }, ix, T.fromBy) === null   // seven players at his: under COMBO_MIN
+      && one({ stat: "pts", mark: 900 }) === null && one({ stat: "blk", mark: 600 }) === null && one({ stat: "pts", mark: 20500 }) === null    // not a mark a combination is made of
+      && one({ stat: "pts", mark: 21000 }).need.length === 2                                                                               // the fewest stats that make him first
+      && C.comboMark("pts", 21000) && !C.comboMark("pts", 20500) && C.comboMark("blk", 500) && !C.comboMark("blk", 600) && C.comboMark("fg3m", 1250) && !C.comboMark("fg3m", 750)
+      && C.comboFloor("pts", 14050, "A") === 14000 && C.comboFloor("reb", 7600, "B") === 7500 && C.comboFloor("reb", 7600, "A") === 7000 && C.comboFloor("blk", 720, "B") === 500 && C.comboFloor("blk", 480, "A") === 0 && C.comboFloor("fg3m", 1490, "A") === 1250
+      && C.COMBO_MIN === 10 && C.COMBO_MAX === 3,
+      "combinations (0.328.0): Luka Dončić's 4,000th assist (1/22/2026) was the fewest games to 14,000 points and 4,000 assists, LeBron James next; Karl-Anthony Towns the fewest games and youngest to 15,000 points, 7,000 rebounds and 1,000 threes; a combination needs 10 players, a first place, and parts on the 1,000s (500 and the 250s from 1,000 in threes, steals, blocks)",
+      JSON.stringify([luka && [luka.need, luka.n, C.comboSay(luka)], kat && [kat.need, kat.n, C.comboSay(kat)], one({ stat: "pts", mark: 21000 })?.need]));
+    // the rule on invented players: every one reaches 1,000 points and 1,000 rebounds; g = the game of each
+    const mk = (n, gp, gr, day, b) => ({ n, ...(b ? { b } : {}), s: { pts: { g: Array(10).fill(gp), d: Array(10).fill(day) }, reb: { g: Array(10).fill(gr), d: Array(10).fill(day) } } });
+    const few = { list: Array.from({ length: 9 }, (_, k) => mk(`Old ${k}`, 60 + k, 90 + k, 15000 + k, "1990-01-01")) }, FB = { pts: "1973-74", reb: "1973-74" };
+    const me = { stat: "pts", mark: 1000, games: 80, date: "2026-12-13", dob: "2006-06-01", name: "Me Mine", totals: { pts: 990, reb: 1005 } };
+    const a = C.comboFor(me, C.comboIndex(few), FB);
+    const tie = C.comboFor({ ...me, games: 90 }, C.comboIndex(few), FB), slow = C.comboFor({ ...me, games: 95, dob: "1980-01-01" }, C.comboIndex(few), FB);
+    const thin = C.comboFor(me, C.comboIndex({ list: few.list.slice(0, 8) }), FB);
+    const late = C.comboFor(me, C.comboIndex(few, [{ stat: "pts", mark: 1000, name: "Rook One", g: 40, d: "2026-11-01", age: 7000, ageTxt: "19y 60d" }, { stat: "reb", mark: 1000, name: "Rook One", g: 70, d: "2026-12-01", age: 7030, ageTxt: "19y 90d" }]), FB);
+    const notYet = C.comboFor(me, C.comboIndex(few, [{ stat: "pts", mark: 1000, name: "Rook Two", g: 40, d: "2026-11-01", age: 7000 }, { stat: "reb", mark: 1000, name: "Rook Two", g: 70, d: "2026-12-13", age: 7030 }]), FB);
+    const self = C.comboFor(me, C.comboIndex({ list: [...few.list, mk("Me Mine", 10, 10, 15000, "2005-01-01")] }), FB);
+    ok(a && a.n === 10 && a.games.first && a.games.value === 80 && JSON.stringify(a.games.next) === '["Old 0",90]' && a.age.first && C.comboSay(a) === "the fewest games to 1,000 points and 1,000 rebounds since 1973-74 (80; next Old 0, 90); the youngest (20y 195d)"
+      && tie && tie.games.first && tie.games.tied.join() === "Old 0" && /\(90, with Old 0\); the youngest/.test(C.comboSay(tie))
+      && slow === null                                                                         // 6th by games and the oldest: only a first place is told
+      && thin === null,                                                                        // nine players at it, him included
+      "combinations (0.328.0): only a first place, by games or by age; ten players at the combination or nothing; a tie says who with", JSON.stringify([a, tie, slow, thin, late]));
+    ok(late === null && notYet && notYet.games.first && self && self.n === 10 && self.games.first,
+      "combinations (0.328.0): this season's marks count (a rookie there before him takes the first place), a player who gets there the same day does not, and his own line in the file is not another player");
+    const scr328 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), home328 = fs.readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"), tool328 = fs.readFileSync(new URL("../tools/milestone-pace.mjs", import.meta.url), "utf8");
+    ok(/delete i\.pace; delete i\.combo;/.test(scr328) && /if \(cIndex && !\(p && \(p\.only \|\| p\.games\?\.place === 1 \|\| p\.age\?\.place === 1\)\)\)/.test(scr328) && /comboIndex\(JSON\.parse\(\(await import\("node:zlib"\)\)\.gunzipSync\(/.test(scr328) && /totals: e\.tot \}, cIndex, table\.fromBy/.test(scr328)
+      && /function comboLine\(i\)/.test(home328) && /return describe0\(i\) \+ paceLine\(i\) \+ comboLine\(i\);/.test(home328) && /milestone-marks-/.test(tool328)
+      && !/combo/.test(fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8").slice(fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8").indexOf("function paceBits"), fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8").indexOf("function paceBits") + 2500)),
+      "combinations (0.328.0): the build asks for one only when the single stat does not already have him first and writes it as the item's `combo`; the home page tells it under the single-stat line; the bridge (v84) does not read it");
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)

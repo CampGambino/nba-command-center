@@ -296,7 +296,14 @@ function paceLine(i) {
   if (i.liveHit) return p.when === "tonight" ? `<div class="meta pace">⏱️ ${esc(p.say.charAt(0).toUpperCase() + p.say.slice(1))}</div>` : "";
   return `<div class="meta pace">⏱️ ${p.when === "tonight" ? "Tonight it would be" : "On pace for"} ${esc(p.say)}</div>`;
 }
-function describe(i) { return describe0(i) + paceLine(i); }
+// 0.328.0: the same for several round numbers at once (watch.json `combo`, src/records/combo.js): only a first place.
+function comboLine(i) {
+  const c = i.combo;
+  if (!c || !c.say) return "";
+  if (i.liveHit) return c.when === "tonight" ? `<div class="meta pace">⏱️ ${esc(c.say.charAt(0).toUpperCase() + c.say.slice(1))}</div>` : "";
+  return `<div class="meta pace">⏱️ ${c.when === "tonight" ? "Tonight it would be" : "On pace for"} ${esc(c.say)}</div>`;
+}
+function describe(i) { return describe0(i) + paceLine(i) + comboLine(i); }
 function describe0(i) {
   if (i.liveHit) {
     return i.kind === "pass"

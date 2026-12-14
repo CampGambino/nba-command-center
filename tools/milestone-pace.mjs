@@ -93,7 +93,7 @@ for (const f of fs.readdirSync(IN).filter((x) => /^quarters-\d{4}-\d\d\.json\.gz
 // every mark the site's spacing can ask for (src/anticipate/cadence.js): 100s to 1,000, 250s, 500s, 1,000s
 const marksOf = (stat, max) => { const s = new Set(); for (let m = 100; m <= Math.min(1000, max); m += 100) s.add(m); for (let m = 250; m <= max; m += 250) s.add(m); return [...s].sort((a, b) => a - b); };
 const out = { stats: {} }; let whole = 0, noDob = 0, est = 0; const badDob = [];
-const reach = Object.fromEntries(PACE_STATS.map((s) => [s, new Map()]));
+const reach = Object.fromEntries(PACE_STATS.map((s) => [s, new Map()])); const MARKS = [];
 const FIRST = OLDER ? "1974-10-01" : "1997-10-01", FIRST_SEASON = OLDER ? 1973 : 1996;
 // how far back each stat is whole for a player: his first game on or after this day
 const STAT_FROM = OLDER ? { stl: "1983-10-01", blk: "1983-10-01" } : {};
@@ -109,18 +109,21 @@ for (const [pid, a] of P) {
   // his whole career is in the files: his first game is after the first season in them, or he debuted in that season
   if (!(first >= FIRST || (debut === FIRST_SEASON && seasonOf(first) === FIRST_SEASON))) continue;
   whole++; if (!dob) noDob++;
+  const mine = {};   // 0.328.0: his own game and day at each round number, for the combinations (the marks file)
   PACE_STATS.forEach((st, k) => {
     if (STAT_FROM[st] && first < STAT_FROM[st]) return;
     // a game whose count NBA.com does not have takes his average for the season in the games it does have; a mark
     // reached after such a game is kept as estimated (a fifth element on its rows)
     const avg = {}; for (const r of a) { const y = seasonOf(r[0]); (avg[y] ??= [0, 0]); if (r[k + 1] != null) { avg[y][0] += r[k + 1]; avg[y][1]++; } }
-    let s = 0, next = 100, guessed = false;
+    let s = 0, next = 100, guessed = false; const mk = { g: [], d: [] };
     for (let i = 0; i < a.length; i++) {
       const v = a[i][k + 1];
       if (v == null) { const m = avg[seasonOf(a[i][0])]; s += m[1] ? m[0] / m[1] : 0; guessed = true; } else s += v;
-      while (s >= next) { if (!reach[st].has(next)) reach[st].set(next, []); reach[st].get(next).push({ g: i + 1, d: a[i][0], name: names[pid], age: ageDays(dob, a[i][0]), txt: ageText(dob, a[i][0]), est: guessed }); if (guessed) est++; next += next < 1000 ? 100 : 250; }
+      while (s >= next) { if (guessed && mk.e == null) mk.e = mk.g.length; mk.g.push(i + 1); mk.d.push(Math.round(Date.parse(`${a[i][0]}T00:00:00Z`) / 864e5)); if (!reach[st].has(next)) reach[st].set(next, []); reach[st].get(next).push({ g: i + 1, d: a[i][0], name: names[pid], age: ageDays(dob, a[i][0]), txt: ageText(dob, a[i][0]), est: guessed }); if (guessed) est++; next += next < 1000 ? 100 : 250; }
     }
+    if (mk.g.length) mine[st] = mk;
   });
+  if (Object.keys(mine).length) MARKS.push({ n: names[pid], ...(dob ? { b: dob } : {}), s: mine });
 }
 for (const st of PACE_STATS) {
   out.stats[st] = {};
@@ -136,5 +139,17 @@ const file = { source: `NBA.com's play-by-play by period, every regular-season g
   through, games, ...(OLDER ? { olderGames, rawGames } : {}), players: whole, noBirthdate: noDob, estimated: est, keep: KEEP,
   note: "At each round number: n players reached it (na of them with a birthdate); g = the fewest games [games, player, date]; a = the youngest [age in days, player, date, age]. The first 15 and ties. Players whose whole career is in the files (for steals and blocks: from 1983-84). A row ending in 1 is estimated: NBA.com has no count of that stat for a game of his before the mark, and his season's average was used.", ...out };
 fs.writeFileSync(OUT, JSON.stringify(file));
+// 0.328.0 (the user, 12/13, of notes on several stats at once: "dont you already have all the stats to see fewest games and
+// youngest age for variartions of stats and thresholds?"; "go for it"): every player's game number and day at every round
+// number he reached, so the build can rank any combination of them (src/records/combo.js). Not box scores: one pair of
+// numbers per round number. Marks run 100, 200, ... 1,000, then every 250; the k-th entry of `g` and `d` is the k-th mark.
+const MOUT = OUT.replace(/milestone-pace-/, "milestone-marks-").replace(/\.json$/, ".json.gz");
+if (MOUT !== OUT) {
+  const marksFile = { source: file.source, from: file.from, ...(file.fromBy ? { fromBy: file.fromBy } : {}), through, players: MARKS.length,
+    note: "Each player whose whole career is in the files: n name, b birthdate (when known), s by stat: g = his game number at each round number in turn (100, 200, ... 1,000, then every 250), d = the day (days since 1970-01-01), e = the first entry that is estimated (NBA.com has no count for a game before it), when any.",
+    list: MARKS };
+  fs.writeFileSync(MOUT, zlib.gzipSync(JSON.stringify(marksFile), { level: 9 }));
+  console.log(`${MOUT}: ${MARKS.length} players, ${MARKS.reduce((a, p) => a + Object.values(p.s).reduce((x, m) => x + m.g.length, 0), 0)} marks; ${Math.round(fs.statSync(MOUT).size / 1024)} KB`);
+}
 console.log(`birthdates set aside (they do not fit the player): ${badDob.length}${badDob.length ? ` (${badDob.slice(0, 12).join(", ")}${badDob.length > 12 ? ", …" : ""})` : ""}`);
 console.log(`${OUT}: ${games} games${OLDER ? ` (${olderGames} before 1996-97, ${rawGames} of them from the game log alone)` : ""} through ${through}; ${whole} players (${noDob} without a birthdate; ${est} marks estimated); marks: ${PACE_STATS.map((s) => `${s} ${Object.keys(out.stats[s]).length}`).join(", ")}; ${Math.round(fs.statSync(OUT).size / 1024)} KB`);

@@ -739,6 +739,7 @@ try {
     const { career: careerLogs } = await pastLogs();
     if (pf && fs.existsSync(wf) && careerLogs?.players) {
       const { PACE_STATS, PACE_AHEAD, seasonCrossings, priorFromLogs, paceFor, paceSay } = await import("../src/records/pace.js");
+      const { comboIndex, comboFor, comboSay } = await import("../src/records/combo.js");
       const { PLAYER_BOX_KEYS } = await import("../src/espn/parse.js");
       const table = JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8"));
       const born = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8"));
@@ -755,9 +756,12 @@ try {
       const played = rows.filter((g) => !g.cupFinal && g.pl && g.d > table.through);
       const all = seasonCrossings({ ...args, rows: played }), before = seasonCrossings({ ...args, rows: played.filter((g) => g.d < today) });
       const w = JSON.parse(fs.readFileSync(wf, "utf8")), slate = new Set(w.today === today ? (w.games || []).flatMap((g) => [g.homeTri, g.awayTri]) : []);
-      let asked = 0, front = 0, back = 0, off = 0;
+      // 0.328.0: several round numbers at once (src/records/combo.js): the marks file, with this season's marks over it
+      const mf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^milestone-marks-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();
+      const cIndex = mf ? comboIndex(JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "src", "data", mf)))), all.crossings) : null;
+      let asked = 0, front = 0, back = 0, off = 0, combos = 0;
       for (const t of w.teams || []) for (const i of t.items || []) {
-        delete i.pace;
+        delete i.pace; delete i.combo;
         if (i.kind !== "round" || i.scope !== "career" || !PACE_STATS.includes(i.stat) || i.reached || !i.espnId) continue;
         const e = before.entering[i.espnId] || args.prior(String(i.espnId));   // no game yet this season: his earlier games alone
         if (!e) continue;
@@ -771,12 +775,17 @@ try {
         if (!tonight && !(i.eta?.date && ahead >= 1 && ahead <= PACE_AHEAD)) continue;
         const date = tonight ? today : i.eta.date;
         const p = paceFor({ stat: i.stat, mark: Number(i.target), games: e.g + (tonight ? 1 : ahead), date, dob: born.dob[i.espnId] || null, name: i.player }, table, all.crossings, leadersNow?.lists?.[i.stat] || null);
+        // a combination only when the single stat does not already have him first
+        if (cIndex && !(p && (p.only || p.games?.place === 1 || p.age?.place === 1))) {
+          const c = comboFor({ stat: i.stat, mark: Number(i.target), games: e.g + (tonight ? 1 : ahead), date, dob: born.dob[i.espnId] || null, name: i.player, totals: e.tot }, cIndex, table.fromBy || {});
+          if (c) { i.combo = { when: tonight ? "tonight" : date, say: comboSay(c), need: c.need, n: c.n, from: c.from, games: c.games, age: c.age }; combos++; }
+        }
         if (!p) continue;
         i.pace = { rule: p.rule, when: tonight ? "tonight" : date, say: paceSay(p), from: p.from, n: p.n, ...(p.thin ? { thin: p.thin } : {}), ...(p.only ? { only: p.only } : {}), games: p.games, age: p.age };
         if (p.rule === "front") front++; else back++;
       }
       fs.writeFileSync(wf, JSON.stringify(w));
-      console.log(`milestone pace: ${asked} round-number items asked, ${front} for the front, ${back} for the back${off ? `, ${off} left out (our count of his total is more than 2 from the item's)` : ""}; ${all.crossings.length} marks reached this season since ${table.through}`);
+      console.log(`milestone pace: ${asked} round-number items asked, ${front} for the front, ${back} for the back, ${combos} with a combination${off ? `, ${off} left out (our count of his total is more than 2 from the item's)` : ""}; ${all.crossings.length} marks reached this season since ${table.through}`);
     }
   } catch (e) { console.error(`milestone pace not written: ${e.message}`); }
 

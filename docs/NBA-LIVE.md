@@ -319,6 +319,9 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
     there comes as null. **A mark only he has reached** (LeBron James's next 500 points; `pace.only`) has no place at all,
     so v84 puts nothing on the card for it; the site's line says "the first time any player has reached 43,500 points".
     Wording that on the card is a bridge change, and waits for the user's go.
+  - 0.328.0 (no bridge change): an item can also carry `combo`, a first place at several round numbers at once ("the
+    fewest games to 14,000 points and 4,000 assists since 1973-74 (485; next LeBron James, 575)"; `docs/DATA.md`). The
+    site's home page tells it. v84 does not read it, so it is not on the card; putting it there waits for the user's go.
   The key, icon, stat line and `chase` are as before; a card whose front gains these words is sent again once (its words
   changed). **How far back a place reaches is on the item (`pace.from`) and in the words** (0.326.0; no bridge change):
   points, rebounds and assists since 1973-74; threes since 1979-80, the first season of the line; steals and blocks since
