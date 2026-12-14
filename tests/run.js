@@ -12403,6 +12403,23 @@ await bridgeChecks(ok, root);
       && /no\s+STAT CORRECTION card/.test(nl) && /a second change moves `new` in the same row and sets `last`/.test(nl),
       "NBA Live 2026.12.14 (0.330.1): the key its ON FIRE card stands down for (cc-makes-<game id>-<player id>-fg-<tier>) and the fields of stat-changes.json it reads are held as they are, and the page says so");
   }
+  {
+    // 0.330.2 (NBA Live 2026.12.14.1's note, pasted by the user 12/14): "NBA Live reads watch.json itself every 15 minutes,
+    // matches items by espnId, stat (\"fg3m\" for 3-pointers) and target, and words them as your paceBits/paceOne do ...
+    // Only when the file's \"today\" is the night on screen". The names it reads are held here.
+    const scr = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8");
+    const P2 = await import("../src/records/pace.js"), C2 = await import("../src/records/combo.js");
+    const T2 = JSON.parse(fs.readFileSync(new URL("../src/data/milestone-pace-2025-26.json", import.meta.url), "utf8"));
+    const p = P2.paceFor({ stat: "pts", mark: 13000, games: 453, date: "2025-10-31", dob: "1999-02-28", name: "Luka Dončić" }, T2, []);
+    const solo = P2.paceFor({ stat: "pts", mark: 43500, games: 1630, date: "2026-12-20", dob: "1984-12-30", name: "LeBron James" }, T2, []);
+    ok(/i\.pace = \{ rule: p\.rule, when: tonight \? "tonight" : date, say: paceSay\(p\), from: p\.from, n: p\.n, .*games: p\.games, age: p\.age \};/.test(scr)
+      && /i\.combo = \{ when: tonight \? "tonight" : date, say: comboSay\(c\), need: c\.need, n: c\.n, from: c\.from, games: c\.games, age: c\.age \};/.test(scr)
+      && P2.PACE_STATS.includes("fg3m")
+      && p && ["front", "back"].includes(p.rule) && typeof p.from === "string" && ["value", "place", "tied", "rows"].every((k) => k in p.games) && ["text", "place", "rows"].every((k) => k in p.age) && p.games.rows.every((r) => r.length >= 4)
+      && solo && ["ever", "since"].includes(solo.only) && solo.games.place === null && solo.games.value === 1630 && solo.age.text === "41y 355d"
+      && /every 1,000\s+from 10,000 \(reach 10\)/.test(nl) && /`pace\.games` \(`value`, `place`, `tied`, `rows`\)/.test(nl) && /tell its chat through the user before any of it changes/.test(nl) && typeof C2.comboSay === "function",
+      "NBA Live 2026.12.14.1 (0.330.2): it words the site's pace and combination on its own ladder card from watch.json, so the names it reads (pace.when, rule, from, only, games, age; combo.when, say; espnId, stat, target; the file's today) are held as they are, and the page lists them and its ladders");
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)

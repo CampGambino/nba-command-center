@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.330.2 (2026-12-14): `docs/NBA-LIVE.md` and one test: NBA Live 2026.12.14.1 words the pace and combination on its own ladder card
+
+- **What:** no code. `docs/NBA-LIVE.md` now says who words which round number (NBA Live on its ladder's rungs, the bridge on every other one the site tracks), lists the ladders as NBA Live gave them, and lists what NBA Live reads from `watch.json` for it. A test holds those names.
+- **Why:** NBA Live's note, pasted by the user 12/14, answering the ask of 0.330.0: "Pace and combo words on NBA Live's ladder card: built in 2026.12.14.1 ... NBA Live reads watch.json itself every 15 minutes, matches items by espnId, stat (\"fg3m\" for 3-pointers) and target, and words them as your paceBits/paceOne do".
+- **What it settles:** the limit found in 0.330.0. The bridge's card stands down for points every 1,000 from 10,000, threes, steals and blocks every 500 from 1,000, rebounds every 1,000 from 5,000 and assists every 1,000 from 3,000; NBA Live words those itself. Of the six items carrying a pace or combination in this morning's file, five are on a rung (Julius Randle's 1,000 threes, Anthony Davis's 20,000 points, Trae Young's 13,000, Paul George's 6,000 rebounds, Anthony Edwards's 11,000) and one is the bridge's (Kevin Durant's 1,250 steals).
+- **Test:** 1 new (1,916).
+- **Unproven:** nothing of NBA Live 2026.12.14.1 has been seen running from here; its own audit was still running when the note was written.
+
 ## 0.330.1 (2026-12-14): `docs/NBA-LIVE.md` and one test: what NBA Live 2026.12.14 leans on
 
 - **What:** no code. `docs/NBA-LIVE.md` records NBA Live 2026.12.14 as its note gives it, and a test pins the two things it now depends on: the key `cc-makes-<game id>-<player id>-fg-<tier>` (its ON FIRE card stands down while one is up) and the fields of `data/stat-changes.json` it reads (`v`; `scope`, `game`, `player`, `name`, `team`, `stat`, `old`, `new`; on a game row `away_pts`, `home_pts`, `old_away_pts`, `old_home_pts`). The page no longer says NBA Live posts a STAT CORRECTION card.

@@ -353,9 +353,26 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
       alone on the front and the lists stay on the back. A combination has no list for the back.
     - a mark only he has reached: "… — nearing 43,500 points career · would be the first time any player has reached it
       (game 1,630, 41y 355d)"; when the all-time lists cannot say, "the first to reach it since 1973-74 (…)".
-    - **Where it does not show:** this card is the bridge's own. For a round number NBA Live's own ladder chases
-      (`MILESTONE_LADDERS`), the bridge stands down, as it always has, and NBA Live's ladder card says nothing of places.
-      If NBA Live wants the words on its own card, they are on the `watch.json` item: `pace.say`, `combo.say`.
+    - **Who words which mark (NBA Live 2026.12.14.1, its note pasted 12/14).** This card is the bridge's own, and it
+      stands down, as it always has, for a round number NBA Live's own ladder chases. From 2026.12.14.1 NBA Live words
+      those itself, on its ladder card (the WATCH, the card once reached, and the one after the final), the same way
+      `paceBits` / `paceOne` do. So no mark gets the words twice and none goes without:
+      - **NBA Live's ladder (`MILESTONE_LADDERS`, regular season; the WATCH shows within "reach"):** points every 1,000
+        from 10,000 (reach 10); 3-pointers every 500 from 1,000 (reach 3); rebounds every 1,000 from 5,000 (reach 4);
+        assists every 1,000 from 3,000 (reach 4); steals every 500 from 1,000 (reach 3); blocks every 500 from 1,000
+        (reach 3). No ladder for turnovers, field goals or free throws, and nothing below the first rung.
+      - **The bridge's card:** every other round number the site tracks: points below 10,000 (the 100s to 1,000 and
+        the 1,000s to 9,000), threes below 1,000 and the 250s between rungs (1,250, 1,750), rebounds below 5,000,
+        assists below 3,000, steals and blocks below 1,000 and the 250s between rungs.
+      - Playoffs (`PLAYOFF_MILESTONE_LADDERS`): points every 500 from 1,000; 3-pointers every 100 from 100; rebounds
+        and assists every 250 from 500; steals and blocks every 100 from 100. The site's `pace` and `combo` are
+        regular-season only, and NBA Live words them in the regular season only.
+    - **What NBA Live reads for it, so tell its chat through the user before any of it changes** (a test holds the
+      names, 0.330.2): `watch.json` itself every 15 minutes; the file's `today` (it words only when that is the night
+      on screen); an item by `espnId`, `stat` (`fg3m` for 3-pointers) and `target`; `pace.when` ("tonight" only),
+      `pace.rule` ("front" for the front; the lists for "front" and "back"), `pace.from`, `pace.only` ("ever" or
+      "since"), `pace.games` (`value`, `place`, `tied`, `rows`), `pace.age` (`text`, `place`, `rows`); `combo.when`,
+      `combo.say` (used as it is, after the pace words).
     - `chase` on an item (0.330.0, the chase list) is the site's; the bridge does not read it.
   The key, icon, stat line and `chase` are as before; a card whose front gains these words is sent again once (its words
   changed). **How far back a place reaches is on the item (`pace.from`) and in the words** (0.326.0; no bridge change):
