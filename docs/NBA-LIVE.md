@@ -312,6 +312,13 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   - the back has the list or lists ("⏱️ Fewest games to 600 points · since 1973-74", "🎂 Youngest to …"), the first five
     and his own line, his marked "(if tonight)", the others with the year;
   - 6th to 10th: the lists on the back, nothing on the front.
+  - 0.327.0 (the user, 12/13, of the rerun of the last three seasons: "Both changes are good"; no bridge change): **threes
+    go on the front only when he is first**, 2nd to 10th is the back. **A mark fewer than 30 players have reached** is no
+    longer silent: a first or second place comes as a place like any other (v84 words it "the 2nd-fewest games since
+    1973-74 (1,198)"; the item's `pace.thin` is how many players that is among, which v84 does not say), and a lower place
+    there comes as null. **A mark only he has reached** (LeBron James's next 500 points; `pace.only`) has no place at all,
+    so v84 puts nothing on the card for it; the site's line says "the first time any player has reached 43,500 points".
+    Wording that on the card is a bridge change, and waits for the user's go.
   The key, icon, stat line and `chase` are as before; a card whose front gains these words is sent again once (its words
   changed). **How far back a place reaches is on the item (`pace.from`) and in the words** (0.326.0; no bridge change):
   points, rebounds and assists since 1973-74; threes since 1979-80, the first season of the line; steals and blocks since

@@ -12228,9 +12228,46 @@ await bridgeChecks(ok, root);
     && R({ stat: "reb", mark: 300, pg: 68, pa: 3 }) === null                        // his 300 rebounds: a small mark in another stat
     && R({ stat: "fg3m", mark: 200, pg: 1, pa: 5 }) === "front"                     // Kon Knueppel, the fewest games to 200 threes: first
     && R({ stat: "ast", mark: 500, pg: 68, pa: 5 }) === null && R({ stat: "blk", mark: 500, pg: 1, pa: 2 }) === "front" && R({ stat: "stl", mark: 500, pg: 6, pa: 3 }) === "front" && R({ stat: "reb", mark: 5000, pg: 7 }) === "back"
-    && P.paceRule({ stat: "pts", mark: 18000, pg: 3, pa: 2, n: 29 }) === null && R({ stat: "pts", mark: 5000 }) === null
+    && P.paceRule({ stat: "pts", mark: 18000, pg: 3, pa: 3, n: 29 }) === null && R({ stat: "pts", mark: 5000 }) === null   // (0.327.0: a first or second place at such a mark now counts; a third still does not)
     && P.bigMark("pts", 1000) && !P.bigMark("pts", 900) && P.bigMark("blk", 250) && !P.bigMark("stl", 200),
     "pace (0.325.0): the rule he chose from the season test: top 5 by games or age at 1,000+ (250+ threes, steals, blocks) or at any points mark, a smaller mark elsewhere only when first, 6th to 10th for the back, 30 players at the mark or nothing");
+  {
+    // 0.327.0 (the user, 12/13: "Rerun the last three seasons to see which alerts and notes come through and which ones miss the
+    // cut"; of the two things the rerun put to him, "Both changes are good")
+    const L = { ...JSON.parse(fs.readFileSync(new URL("../src/data/career-leaders-2026-11-11.json", import.meta.url), "utf8")).lists, pts: JSON.parse(fs.readFileSync(new URL("../src/data/nba-career-scorers-2026-27.json", import.meta.url), "utf8")).map((r) => [r.name, r.pts]) };
+    const A = (o, led = true) => P.paceFor(o, T, [], led ? L[o.stat] : null);
+    ok(R({ stat: "fg3m", mark: 1250, pg: 3, pa: 2 }) === "back" && R({ stat: "fg3m", mark: 1250, pg: 10, pa: 40 }) === "back" && R({ stat: "fg3m", mark: 1250, pg: 11, pa: 40 }) === null   // Donovan Mitchell, 3rd-fewest games to 1,250 threes: the back now
+      && R({ stat: "fg3m", mark: 1500, pg: 2, pa: 1 }) === "front" && R({ stat: "fg3m", mark: 200, pg: 1, pa: 5 }) === "front" && R({ stat: "fg3m", mark: 200, pg: 2, pa: 2 }) === null   // Luka Dončić, the youngest to 1,500: still the front
+      && R({ stat: "blk", mark: 500, pg: 3, pa: 2 }) === "front" && R({ stat: "pts", mark: 13000, pg: 2, pa: 6 }) === "front",                                                             // nothing else moved
+      "pace (0.327.0): threes go on the front only when he is first by games or by age; 2nd to 10th is the back of the card (they were a third to a half of every season's front)");
+    const few = (o) => P.paceRule({ n: 6, ...o });
+    ok(few({ stat: "pts", mark: 32000, pg: 2, pa: 3 }) === "front" && few({ stat: "pts", mark: 32000, pg: 3, pa: 3 }) === null && few({ stat: "reb", mark: 10500, pg: 4, pa: 2 }) === "front"   // Kevin Durant, 2nd-fewest games to 32,000 points among five
+      && P.paceRule({ stat: "pts", mark: 43000, pg: 1, pa: 1, n: 1 }) === "front" && few({ stat: "fg3m", mark: 2750, pg: 2, pa: 4 }) === "back" && few({ stat: "fg3m", mark: 2750, pg: 3, pa: 4 }) === null
+      && P.paceRule({ stat: "pts", mark: 32000, pg: 2, pa: 3, n: 0 }) === null && P.THIN === 2 && P.FIELD === 30,
+      "pace (0.327.0): a mark fewer than 30 players have reached is no longer silent: first or second by games or by age goes on the front, a third or lower is still nothing; threes there, 2nd is the back");
+    const lebron = { stat: "pts", mark: 43500, games: 1630, date: "2026-12-20", dob: "1984-12-30", name: "LeBron James" }, lb = A(lebron), lb0 = A(lebron, false);
+    const kd = A({ stat: "pts", mark: 32500, games: 1198, date: "2026-04-05", dob: "1988-09-29", name: "Kevin Durant" });
+    const cp = A({ stat: "ast", mark: 12750, games: 1380, date: "2026-12-20", dob: "1985-05-06", name: "Chris Paul" });
+    const jh = A({ stat: "fg3m", mark: 3500, games: 1250, date: "2026-12-20", dob: "1989-08-26", name: "James Harden" });
+    const third = A({ stat: "pts", mark: 32500, games: 1260, date: "2026-12-20", dob: "1988-01-01", name: "Third Guy" });
+    const young = A({ stat: "reb", mark: 11500, games: 990, date: "2026-12-20", dob: "1995-06-01", name: "Young Guy" });
+    ok(T.stats.pts["43000"].n === 1 && T.stats.pts["43000"].g[0][1] === "LeBron James" && T.stats.pts["32500"].n === 4 && T.stats.ast["12500"].n === 2 && !T.stats.pts["43500"]
+      && Object.values(T.stats).every((S) => Math.min(...Object.values(S).map((m) => m.n)) === 1)
+      && lb && lb.rule === "front" && lb.only === "ever" && lb.thin === 1 && lb.games.place === null && lb.age.place === null                      // no place of one player: bridge v84 words nothing for it
+      && P.paceSay(lb) === "the first time any player has reached 43,500 points (his 1,630th game, at 41y 355d)" && lb0.only === "since" && P.paceSay(lb0) === "the first to 43,500 points since 1973-74 (his 1,630th game, at 41y 355d)"
+      && A({ stat: "pts", mark: 43600, games: 1630, date: "2026-12-20", name: "LeBron James" }) === null                                           // not a mark of the table's spacing
+      && kd && kd.rule === "front" && kd.thin === 4 && kd.games.place === 2 && kd.age.place === null                                                // his 3rd-youngest of four is not said
+      && P.paceSay(kd) === "the 2nd-fewest games to 32,500 points among the 4 players to reach it since 1973-74 (1,198)"
+      && cp && cp.rule === "front" && cp.thin === 2 && P.paceSay(cp) === "the 2nd player to reach 12,750 assists since 1973-74, after John Stockton (his 1,380th game, at 41y 228d)"
+      && jh && jh.rule === "back" && third === null
+      && young && young.rule === "front" && young.games.place === null && young.age.place === 2 && P.paceSay(young) === "the 2nd-youngest to 11,500 rebounds among the 18 players to reach it since 1973-74 (31y 202d)",
+      "pace (0.327.0): the table keeps every mark down to the one a single player has reached; LeBron James's next 500 points is \"the first time any player has reached\" it (the all-time lists show nobody else there), Kevin Durant's 32,500 the 2nd-fewest games among four, Chris Paul the 2nd player to 12,750 assists, a third place among few is nothing, and a place below second among few is not given to the card",
+      JSON.stringify([lb && [lb.only, P.paceSay(lb)], lb0 && lb0.only, kd && [kd.thin, kd.games, kd.age, P.paceSay(kd)], cp && P.paceSay(cp), jh && jh.rule, third, young && [young.games, young.age, P.paceSay(young)]]));
+    const scr327 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), tool327 = fs.readFileSync(new URL("../tools/milestone-pace.mjs", import.meta.url), "utf8");
+    ok(/paceFor\(\{[^}]+\}, table, all\.crossings, leadersNow\?\.lists\?\.\[i\.stat\] \|\| null\)/.test(scr327) && /nba-career-scorers-/.test(scr327.slice(scr327.indexOf("0.327.0: the all-time lists"), scr327.indexOf("0.327.0: the all-time lists") + 900))
+      && /\.\.\.\(p\.thin \? \{ thin: p\.thin \} : \{\}\), \.\.\.\(p\.only \? \{ only: p\.only \} : \{\}\)/.test(scr327) && /const KEEP = 15, MIN_N = 1;/.test(tool327),
+      "pace (0.327.0): the build hands the all-time lists (career leaders, and the Guide's scorers for points) to the place, and writes how few the place is among; the table tool keeps every mark");
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)

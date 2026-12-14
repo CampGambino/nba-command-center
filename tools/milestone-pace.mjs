@@ -35,7 +35,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { PACE_STATS, ageDays, ageText } = await import(path.join(root, "src/records/pace.js"));
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const IN = arg("--in"), OLDER = arg("--older"), LOGS = arg("--logs"), THROUGH = arg("--through", "2025-26"), OUT = arg("--out", path.join(root, "src", "data", `milestone-pace-${THROUGH}.json`));
-const KEEP = 15, MIN_N = 20;
+// 0.327.0: every mark is kept, down to the one only a single player has reached (it was 20 players or more): the rule now
+// gives a first or second place at a mark few have reached (src/records/pace.js THIN), and needs the list to stand in.
+const KEEP = 15, MIN_N = 1;
 if (!IN) { console.error("usage: node tools/milestone-pace.mjs --in <quarters folder> [--through 2025-26] [--out file]"); process.exit(1); }
 
 const birth = JSON.parse(fs.readFileSync(path.join(root, "src/data/birthdates.json"), "utf8"));

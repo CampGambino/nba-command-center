@@ -28,11 +28,22 @@
  *   - anything else: nothing.
  * Season test on the site's round numbers (2025-26): 1,140 reached; top 5 at big marks 21 notes; with points at small
  * marks and firsts, about 29.
+ *
+ * 0.327.0 (the user, 12/13: "Rerun the last three seasons to see which alerts and notes come through and which ones miss
+ * the cut"; of the two things the rerun put to him, "Both changes are good"):
+ *   - a mark fewer than FIELD players have reached is no longer silent: first or second (THIN) by games or by age goes
+ *     on the front, and the words say how many players the place is among. It had left out LeBron James, the first to
+ *     43,000 points, and Kevin Durant, the 2nd-fewest games to 32,000. A third place or lower there is still nothing
+ *     ("3rd of 4"). When he is the only player at the mark, the words are "the first", and "the first time any player
+ *     has reached" it when the all-time list (career-leaders) shows nobody else there either;
+ *   - threes go on the front only when he is first; 2nd to 10th is the back of the card. Today's players take far more
+ *     of them than anyone before, so top 5 by games was a third to a half of every season's front (10 of 21 in 2023-24).
+ * The rerun with both: front 23, 25 and 28 notes a season (it was 21, 17 and 26: 9, 11 and 7 came in at marks few have reached, 7, 3 and 5 threes went to the back); claude/pace-three-seasons-2026-12-13.md.
  */
 import { strictKey } from "./guide.js";
 
 export const PACE_STATS = ["pts", "reb", "ast", "fg3m", "stl", "blk"];
-export const FIELD = 30, FRONT = 5, BACK = 10;
+export const FIELD = 30, FRONT = 5, BACK = 10, THIN = 2;
 /** A place is worked out for tonight, or for the game he is expected to get there in when that is this close (Claude's number). */
 export const PACE_AHEAD = 5;
 const SMALL_STEP = new Set(["fg3m", "stl", "blk"]);
@@ -40,13 +51,12 @@ export const bigMark = (stat, mark) => mark >= (SMALL_STEP.has(stat) ? 250 : 100
 
 /** -> "front" | "back" | null. pg / pa: his place by games / by age (null when unknown); n: players at the mark, him included. */
 export function paceRule({ stat, mark, pg = null, pa = null, n = 0 }) {
-  if (!(n >= FIELD)) return null;
   const best = Math.min(pg ?? Infinity, pa ?? Infinity);
-  if (!Number.isFinite(best)) return null;
-  const counted = bigMark(stat, mark) || stat === "pts";
+  if (!(n >= 1) || !Number.isFinite(best)) return null;
   if (best === 1) return "front";
-  if (!counted) return null;
-  return best <= FRONT ? "front" : best <= BACK ? "back" : null;
+  if (!(bigMark(stat, mark) || stat === "pts")) return null;
+  const thin = n < FIELD, front = stat === "fg3m" ? 1 : thin ? THIN : FRONT, back = thin ? THIN : BACK;
+  return best <= front ? "front" : best <= back ? "back" : null;
 }
 
 const DAY = 864e5, utc = (d) => Date.parse(`${d}T00:00:00Z`);
@@ -109,9 +119,16 @@ export function seasonCrossings({ rows, names, prior, boxKeys, dob = {}, marks }
  * table: the pace file · extra: this season's crossings at this stat and mark.
  * -> null | { stat, mark, rule: "front" | "back", from, n, games: { value, place, tied: [names], rows }, age: { text, place, rows } | null }
  * rows: the list with him in it: [[place, name, value, date, me?]] (the first ROWS, and his own line when he is below them).
+ * 0.327.0: at a mark fewer than FIELD players have reached, `thin` is the number the place is among, and a place below
+ * THIN is not given (so nothing words "the 4th-fewest of 6"). When he is the only one, `only` is "ever" (the all-time list
+ * `leaders`, [[name, total]] from career-leaders, reaches down past the mark and shows nobody else at it) or "since", and
+ * no place is given at all: "the fewest games" of one player is not a place.
  */
-export function paceFor({ stat, mark, games, date, dob = null, name }, table, extra = []) {
-  const T = table?.stats?.[stat]?.[String(mark)];
+export function paceFor({ stat, mark, games, date, dob = null, name }, table, extra = [], leaders = null) {
+  const S = table?.stats?.[stat];
+  let T = S?.[String(mark)];
+  // 0.327.0: the table keeps every mark anyone has reached, so a mark above its highest is one nobody has: he would be the first
+  if (!T && S && mark % 250 === 0 && mark > Math.max(...Object.keys(S).map(Number))) T = { n: 0, na: 0, g: [], a: [] };
   if (!T || !(games > 0)) return null;
   const ex = extra.filter((x) => x.stat === stat && x.mark === mark && strictKey(x.name) !== strictKey(name));
   // the table's own line for him at this mark (a mark he reached before the table's last day) is not a second player
@@ -125,9 +142,15 @@ export function paceFor({ stat, mark, games, date, dob = null, name }, table, ex
   const A = [...T.a.filter(notMe).map((r) => ({ v: r[0], name: r[1], d: r[2], txt: r[3] })), ...ex.filter((x) => x.age != null).map((x) => ({ v: x.age, name: x.name, d: x.d, txt: x.ageTxt }))];
   const paRaw = myAge == null ? null : A.filter((r) => r.v < myAge).length + 1;
   const keep = table.keep || 15;
-  const pgOk = known(T.g, keep, pg) ? pg : null, pa = paRaw != null && known(T.a, keep, paRaw) ? paRaw : null;
+  const thin = n < FIELD, said = (place) => (place != null && (!thin || place <= THIN) ? place : null);
+  const pgOk = said(known(T.g, keep, pg) ? pg : null), pa = said(paRaw != null && known(T.a, keep, paRaw) ? paRaw : null);
   const rule = paceRule({ stat, mark, pg: pgOk, pa, n });
   if (!rule) return null;
+  if (n === 1) {
+    const L = Array.isArray(leaders) ? leaders : [], whole = L.length > 1 && Number(L[L.length - 1][1]) < mark;
+    const ever = whole && !L.some((r) => strictKey(r[0]) !== strictKey(name) && Number(r[1]) >= mark);
+    return { stat, mark, rule, from: table.fromBy?.[stat] || table.from, n, thin: 1, only: ever ? "ever" : "since", games: { value: games, place: null }, age: myAge == null ? null : { text: ageText(dob, date), place: null } };
+  }
   const list = (L, mine, txt) => {
     const all = [...L.map((r) => ({ ...r })), { v: mine, name, d: date, txt, me: true }].sort((a, b) => a.v - b.v || (a.me ? 1 : 0) - (b.me ? 1 : 0) || String(a.d).localeCompare(String(b.d)));
     const place = (r) => all.filter((x) => x.v < r.v).length + 1;
@@ -135,7 +158,7 @@ export function paceFor({ stat, mark, games, date, dob = null, name }, table, ex
     return (top.includes(all[at]) ? top : [...top, all[at]]).map((r) => [place(r), r.name, r.txt ?? r.v, r.d, ...(r.me ? [1] : [])]);
   };
   return {
-    stat, mark, rule, from: table.fromBy?.[stat] || table.from, n,
+    stat, mark, rule, from: table.fromBy?.[stat] || table.from, n, ...(thin ? { thin: n } : {}),
     games: pgOk ? { value: games, place: pgOk, tied: G.filter((r) => r.v === games).map((r) => r.name), rows: list(G, games) } : { value: games, place: null },
     age: myAge == null ? null : pa ? { text: ageText(dob, date), place: pa, rows: list(A, myAge, ageText(dob, date)) } : { text: ageText(dob, date), place: null },
   };
@@ -147,8 +170,17 @@ const LABEL = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", 
 export function paceSay(p) {
   if (!p) return null;
   const what = `${Number(p.mark).toLocaleString("en-US")} ${LABEL[p.stat] || p.stat}`, parts = [];
-  const g = p.games?.place, a = p.age?.place;
-  if (g && g <= BACK) parts.push(`the ${g === 1 ? "fewest" : `${ord(g)}-fewest`} games to ${what} since ${p.from} (${p.games.value}${p.games.tied?.length ? `, with ${p.games.tied.slice(0, 2).join(" and ")}${p.games.tied.length > 2 ? ` and ${p.games.tied.length - 2} more` : ""}` : ""})`);
-  if (a && a <= BACK) parts.push(parts.length ? `the ${a === 1 ? "youngest" : `${ord(a)}-youngest`} (${p.age.text})` : `the ${a === 1 ? "youngest" : `${ord(a)}-youngest`} to ${what} since ${p.from} (${p.age.text})`);
+  if (p.only) {
+    const how = [p.games?.value ? `his ${ord(p.games.value).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} game` : null, p.age?.text ? `at ${p.age.text}` : null].filter(Boolean).join(", ");
+    return `${p.only === "ever" ? `the first time any player has reached ${what}` : `the first to ${what} since ${p.from}`}${how ? ` (${how})` : ""}`;
+  }
+  const g = p.games?.place, a = p.age?.place, among = p.thin ? ` among the ${p.thin} players to reach it` : "";
+  const num = (v) => Number(v).toLocaleString("en-US");
+  if (p.thin === 2 && g !== 1 && a !== 1 && (g === 2 || a === 2)) {
+    const other = (p.games?.rows || p.age?.rows || []).find((r) => !r[4])?.[1];
+    return `the 2nd player to reach ${what} since ${p.from}${other ? `, after ${other}` : ""} (${[`his ${ord(p.games.value).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} game`, p.age?.text ? `at ${p.age.text}` : null].filter(Boolean).join(", ")})`;
+  }
+  if (g && g <= BACK) parts.push(`the ${g === 1 ? "fewest" : `${ord(g)}-fewest`} games to ${what}${among} since ${p.from} (${num(p.games.value)}${p.games.tied?.length ? `, with ${p.games.tied.slice(0, 2).join(" and ")}${p.games.tied.length > 2 ? ` and ${p.games.tied.length - 2} more` : ""}` : ""})`);
+  if (a && a <= BACK) parts.push(parts.length ? `the ${a === 1 ? "youngest" : `${ord(a)}-youngest`} (${p.age.text})` : `the ${a === 1 ? "youngest" : `${ord(a)}-youngest`} to ${what}${among} since ${p.from} (${p.age.text})`);
   return parts.length ? parts.join("; ") : null;
 }

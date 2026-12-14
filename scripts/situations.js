@@ -742,6 +742,10 @@ try {
       const { PLAYER_BOX_KEYS } = await import("../src/espn/parse.js");
       const table = JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8"));
       const born = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "birthdates.json"), "utf8"));
+      // 0.327.0: the all-time lists, to say "the first time any player has reached" a mark only he is at
+      const lf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^career-leaders-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().pop();
+      const sf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-career-scorers-\d{4}-\d\d\.json$/.test(f)).sort().pop();
+      const leadersNow = { lists: { ...(lf ? JSON.parse(fs.readFileSync(path.join(root, "src", "data", lf), "utf8")).lists : {}), ...(sf ? { pts: JSON.parse(fs.readFileSync(path.join(root, "src", "data", sf), "utf8")).map((r) => [r.name, r.pts]) } : {}) } };
       const marks = Object.fromEntries(PACE_STATS.map((k) => [k, Object.keys(table.stats[k] || {}).map(Number).sort((x, y) => x - y)]));
       // a rookie: no earlier game in the career logs or ESPN's logs, and not in the NBA Guide's player lines (the rule the
       // finder's rookie lines use). Anyone else without career logs is left out: his earlier totals are not known here.
@@ -766,9 +770,9 @@ try {
         const tonight = slate.has(t.team) && Number(i.pTonight) > 0, ahead = Number(i.eta?.game);
         if (!tonight && !(i.eta?.date && ahead >= 1 && ahead <= PACE_AHEAD)) continue;
         const date = tonight ? today : i.eta.date;
-        const p = paceFor({ stat: i.stat, mark: Number(i.target), games: e.g + (tonight ? 1 : ahead), date, dob: born.dob[i.espnId] || null, name: i.player }, table, all.crossings);
+        const p = paceFor({ stat: i.stat, mark: Number(i.target), games: e.g + (tonight ? 1 : ahead), date, dob: born.dob[i.espnId] || null, name: i.player }, table, all.crossings, leadersNow?.lists?.[i.stat] || null);
         if (!p) continue;
-        i.pace = { rule: p.rule, when: tonight ? "tonight" : date, say: paceSay(p), from: p.from, n: p.n, games: p.games, age: p.age };
+        i.pace = { rule: p.rule, when: tonight ? "tonight" : date, say: paceSay(p), from: p.from, n: p.n, ...(p.thin ? { thin: p.thin } : {}), ...(p.only ? { only: p.only } : {}), games: p.games, age: p.age };
         if (p.rule === "front") front++; else back++;
       }
       fs.writeFileSync(wf, JSON.stringify(w));
