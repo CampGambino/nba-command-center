@@ -152,7 +152,18 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   things for NBA Live's chat. The bridge sends no COUNT CHECK card for a settled count, so until NBA Live has the line its
   ladder is the only thing still wrong. In NBA Live so far: Turner's blocks (2026.12.10.2) and Kyrie Irving's assists (2026.12.10.3: ESPN id 6442,
   2015-16, ESPN 250, right 249; ESPN's career total is one high, 4,365 through 2025-26 where Basketball Reference has
-  4,364; on 12/10 ESPN's 4,454 read 4,453 in NBA Live). No name the bridge uses changed.
+  4,364; on 12/10 ESPN's 4,454 read 4,453 in NBA Live). No name the bridge uses changed. **Irving's is coming out of NBA Live on the user's ruling of 12/13** (pasted 12/14: "JJ chose ESPN and NBA.com's 250 for
+  2015-16. NBA Live is removing its Basketball Reference correction; Turner's stays."). This side follows from 0.329.0:
+  the confirmations row now holds ESPN's count, and the Mavericks' notes read one fewer than it.
+- **The user's rulings of 12/13 (NBA Live's note, pasted 12/14), as they bear on this side.** (1) A game that does not
+  count (Cup final, play-in, preseason, All-Star or exhibition) is out of season and career numbers, and its records
+  belong to games of the same kind; NBA Live stands its season, career, streak, milestone and record cards down for
+  them. This side already counts only regular-season games (`seasonType` 2; the Cup final has its own type,
+  `src/espn/parse.js`), and the Cup lists compare a Championship with earlier Championships. (2) Irving, above. (3) No
+  next-day STAT CORRECTION card: `stat-changes.json` keeps this side's totals and lists right, and NBA Live may read it
+  quietly, with no card, to lower a mark it stored (pending his answer). (4) Cards that arrive or change after a final
+  stay live two minutes, and "MOST / TIES / FEWEST ... THIS SEASON" cards are trimmed last: NBA Live's next version,
+  nothing here.
 - **When the data files are for a later night than the one NBA Live shows** (v68), nothing new is said about that
   night's games: the files' season counts already hold them. The cards already up stay, and the bridge's note says so.
 - **A failed download keeps the files read before** (v68).

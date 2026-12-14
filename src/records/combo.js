@@ -20,20 +20,24 @@
  *     assists; in threes, steals and blocks the last 250 from 1,000 up and 500 below it; a part below a big round
  *     number is not used;
  *   - two or three stats (COMBO_MAX), the one he is reaching always among them;
- *   - at least COMBO_MIN (10) players at the combination, him included: with fewer, a first place is too easy;
+ *   - no floor on how many players have reached the combination (COMBO_MIN is 1; it was 10 in 0.328.0). The user, 12/14:
+ *     "why have a floor at all if players qualify, why leave them out? would there be too many players to track?" It
+ *     would not: with no floor the three seasons give a first at 67, 66 and 52 round numbers, against 38, 37 and 24,
+ *     and the floor of 10 left out the league's own Jokić note (seven players). What a floor guarded against is
+ *     handled in the words instead: when he is the only player at it, the line says "the first to", not "the fewest
+ *     games"; and a part only he has reached (LeBron James's 43,000 points) is not used, since it would make every
+ *     combination of his a first;
  *   - only a first place, by games or by age;
  *   - one combination per round number: the fewest stats, then a first by games before a first by age alone, then the
  *     most players at it.
  * The search picks the most flattering of his combinations: that is what the notes that circulate do, and the guards
  * are what keep it from finding a first for everyone. Run on the three seasons before (scratch, 12/13): a first at some
  * combination at 38, 37 and 24 round numbers a season, from 14, 10 and 13 players (it was 53 to 72 with the 100s of threes, steals and blocks let in).
- * The league's own Jokić note would NOT pass COMBO_MIN: seven players, him included, had reached that combination. The
- * dial is there.
  */
 import { strictKey } from "./guide.js";
-import { PACE_STATS, bigMark, ageDays, ageText } from "./pace.js";
+import { PACE_STATS, bigMark, ageDays, ageText, ord } from "./pace.js";
 
-export const COMBO_MIN = 10, COMBO_MAX = 3;
+export const COMBO_MIN = 1, COMBO_MAX = 3;
 const BIG3 = new Set(["pts", "reb", "ast"]);
 const DAY = 864e5, dayOf = (d) => Math.round(Date.parse(`${d}T00:00:00Z`) / DAY), iso = (n) => new Date(n * DAY).toISOString().slice(0, 10);
 /** the place of a mark in the file's lists (100, 200, ... 1,000, then every 250); -1 when it is not one of them */
@@ -104,11 +108,13 @@ const subsets = (arr, max) => { const o = []; for (let i = 0; i < arr.length; i+
  */
 export function comboFor({ stat, mark, games, date, dob = null, name, totals = {} }, index, fromBy = {}) {
   if (!PACE_STATS.includes(stat) || !comboMark(stat, mark) || markIndex(mark) < 0 || !(games > 0) || !index?.length) return null;
-  const me = { name, games, date, dob }, others = PACE_STATS.filter((s) => s !== stat), tried = new Set();
+  const me = { name, games, date, dob }, others = PACE_STATS.filter((s) => s !== stat), tried = new Set(), myKey = strictKey(name), day = dayOf(date);
+  const memo = new Map(), reachedByOther = (s, f) => { const k = `${s}|${f}`; if (!memo.has(k)) memo.set(k, index.some((o) => { if (o.key === myKey) return false; const r = o.at(s, f); return !!r && r[1] < day; })); return memo.get(k); };
   let best = null;
   for (const grid of ["A", "B"]) for (const sub of subsets(others, COMBO_MAX - 1)) {
     const parts = sub.map((s) => [s, comboFloor(s, totals[s], grid)]);
     if (parts.some(([s, f]) => !bigMark(s, f))) continue;
+    if (parts.some(([s, f]) => !reachedByOther(s, f))) continue;   // a part only he has reached adds nothing
     const need = [[stat, mark], ...parts], id = need.map((x) => x.join(":")).join("|");
     if (tried.has(id)) continue; tried.add(id);
     const r = comboRank(need, me, index);
@@ -119,7 +125,7 @@ export function comboFor({ stat, mark, games, date, dob = null, name, totals = {
   if (!best) return null;
   const { need, r } = best, from = need.map(([s]) => fromBy[s] || "").sort().pop() || null;
   return {
-    need, n: r.n, from,
+    need, n: r.n, from, ...(r.n === 1 ? { only: true } : {}),
     games: { value: games, first: r.pg === 1, tied: r.pg === 1 ? r.tied : [], next: r.next },
     age: dob ? { text: ageText(dob, date), first: r.pa === 1, next: r.young } : null,
   };
@@ -132,6 +138,7 @@ export const comboList = (need) => { const w = [...need].sort((a, b) => PACE_STA
 export function comboSay(c) {
   if (!c) return null;
   const what = comboList(c.need), since = c.from ? ` since ${c.from}` : "";
+  if (c.only) return `the first to ${what}${since} (his ${ord(c.games.value).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} game${c.age?.text ? `, at ${c.age.text}` : ""})`;
   const nextG = c.games.next ? `; next ${c.games.next[0]}, ${num(c.games.next[1])}` : "", nextA = c.age?.next?.[1] ? `; next ${c.age.next[0]}, ${c.age.next[1]}` : "";
   if (c.games.first) {
     const tie = c.games.tied.length ? `, with ${c.games.tied.slice(0, 2).join(" and ")}${c.games.tied.length > 2 ? ` and ${c.games.tied.length - 2} more` : ""}` : nextG;

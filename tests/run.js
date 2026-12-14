@@ -423,7 +423,7 @@ for (const [team, r] of Object.entries(results)) {
         ok(same.status === "corrected" && same.current === E && same.settled.by === by && /ESPN and NBA\.com and Yahoo's stat corrections \(through 2026-11-08\) say/.test(same.notes.join(" ")) && !/Basketball Reference/.test(same.notes.join(" "))
           && gap.status === "corrected" && gap.current === E && /when NBA\.com and Yahoo's stat corrections agreed with ESPN/.test(gap.notes.join(" "))
           && plain.settled.by === "Basketball Reference"
-          && z && z.value === 5441 && z.notes === 5440 && z.asOf === "2026-12-12" && z.season === 190 && z.by === by && real.filter((r) => r.by).length === 1
+          && z && z.value === 5441 && z.notes === 5440 && z.asOf === "2026-12-12" && z.season === 190 && z.by === by && real.filter((r) => r.by).map((r) => r.player).join() === "Kyrie Irving,Ivica Zubac"   /* 0.329.0: Irving's row, on the user's ruling */
           && chk.differ[0].settled?.by === by && chk.differ[1].settled?.by === "Basketball Reference",
           "notes vs ESPN (0.324.1; the user, 12/13, Ivica Zubac's rebounds, with Yahoo's stat-corrections page): a confirmation names its own source (`by`), so a total settled by NBA.com and Yahoo's correction is not said to be Basketball Reference's; the notes one short are settled for ESPN the same night and while they stay one short",
           JSON.stringify([same.status, same.settled, same.notes, gap.notes, plain.settled, z && z.by]));
@@ -11952,7 +11952,9 @@ await bridgeChecks(ok, root);
   const turner = V.find((r) => r.player === "Myles Turner" && r.stat === "blk"), kyrie = V.find((r) => r.player === "Kyrie Irving" && r.stat === "ast");
   ok(/ESPN's season lines that are wrong\*\* \(NBA Live 2026\.12\.10\.2;/.test(nl) && /the player's ESPN id, the season, the\s+stat, ESPN's number, the right number/.test(nl) && /only while ESPN still shows the wrong number/.test(nl)
     && /It does not read\s+`src\/data\/verified-totals\.json`/.test(nl) && /173 in 2016-17/.test(nl) && /ESPN id 6442,\s+2015-16, ESPN 250, right 249/.test(nl) && /Kyrie Irving's assists \(2026\.12\.10\.3: ESPN id 6442,/.test(nl)   /* 0.316.6: NBA Live's note of 12/11, 12:10 AM: the line is in */
-    && turner?.espn === 1571 && turner.value === 1570 && kyrie?.value === 4445 && /2015-16: 250 in ours, 249 on Basketball Reference/.test(kyrie.seen),
+    && turner?.espn === 1571 && turner.value === 1570
+    // 0.329.0 (the user's ruling of 12/13, pasted 12/14: "Irving: JJ chose ESPN and NBA.com's 250 for 2015-16. NBA Live is removing its Basketball Reference correction; Turner's stays."): the row now holds ESPN's count
+    && kyrie?.value === 4446 && kyrie.notes === 4445 && kyrie.by === "NBA.com" && /ESPN and NBA\.com's 250 assists for 2015-16 stand/.test(kyrie.seen) && /coming out of NBA Live on the user's ruling of 12\/13/.test(nl),
     "NBA-LIVE.md (0.316.4; NBA Live's note of 12/10, pasted by the user: \"If you find another ESPN season-line error, send the player's ESPN id, the season, the stat, ESPN's number and the right number\"): the page says NBA Live 2026.12.10.2 takes a wrong ESPN season line off its count while ESPN still shows it, that it does not read the confirmations file, what this side sends for one, and the two sent so far (Turner's blocks, Irving's assists), each resting on a row of the confirmations file",
     String(nl.match(/ESPN's season lines that are wrong[^\n]*/)));
 }
@@ -12293,13 +12295,14 @@ await bridgeChecks(ok, root);
       && C.comboSay(luka) === "the fewest games to 14,000 points and 4,000 assists since 1973-74 (485; next LeBron James, 575)"
       && kat && kat.need.length === 3 && kat.from === "1979-80" && kat.games.first && kat.age.first && kat.n >= C.COMBO_MIN
       && C.comboSay(kat) === "the fewest games to 15,000 points, 7,000 rebounds and 1,000 threes since 1979-80 (652; next Dirk Nowitzki, 819); the youngest (29y 353d)"
-      && C.comboFor({ stat: "ast", mark: 5000, games: 709, date: "2025-01-14", dob: "1995-02-19", name: "Nikola Jokić", totals: { pts: 15200, reb: 7600, ast: 4992, fg3m: 700, stl: 880, blk: 480 } }, ix, T.fromBy) === null   // seven players at his: under COMBO_MIN
+      && C.comboSay(C.comboFor({ stat: "ast", mark: 5000, games: 709, date: "2025-01-14", dob: "1995-02-19", name: "Nikola Jokić", totals: { pts: 15200, reb: 7600, ast: 4992, fg3m: 700, stl: 880, blk: 480 } }, ix, T.fromBy))
+        === "the fewest games to 7,000 rebounds and 5,000 assists since 1973-74 (709; next Larry Bird, 799); the youngest (29y 330d)"   // 0.329.0: nine players at it; under the floor of 10 it was left out
       && one({ stat: "pts", mark: 900 }) === null && one({ stat: "blk", mark: 600 }) === null && one({ stat: "pts", mark: 20500 }) === null    // not a mark a combination is made of
       && one({ stat: "pts", mark: 21000 }).need.length === 2                                                                               // the fewest stats that make him first
       && C.comboMark("pts", 21000) && !C.comboMark("pts", 20500) && C.comboMark("blk", 500) && !C.comboMark("blk", 600) && C.comboMark("fg3m", 1250) && !C.comboMark("fg3m", 750)
       && C.comboFloor("pts", 14050, "A") === 14000 && C.comboFloor("reb", 7600, "B") === 7500 && C.comboFloor("reb", 7600, "A") === 7000 && C.comboFloor("blk", 720, "B") === 500 && C.comboFloor("blk", 480, "A") === 0 && C.comboFloor("fg3m", 1490, "A") === 1250
-      && C.COMBO_MIN === 10 && C.COMBO_MAX === 3,
-      "combinations (0.328.0): Luka Dončić's 4,000th assist (1/22/2026) was the fewest games to 14,000 points and 4,000 assists, LeBron James next; Karl-Anthony Towns the fewest games and youngest to 15,000 points, 7,000 rebounds and 1,000 threes; a combination needs 10 players, a first place, and parts on the 1,000s (500 and the 250s from 1,000 in threes, steals, blocks)",
+      && C.COMBO_MIN === 1 && C.COMBO_MAX === 3,
+      "combinations (0.328.0; 0.329.0, the user, 12/14: \"why have a floor at all if players qualify, why leave them out?\"): Luka Dončić's 4,000th assist (1/22/2026) was the fewest games to 14,000 points and 4,000 assists, LeBron James next; Karl-Anthony Towns the fewest games and youngest to 15,000 points, 7,000 rebounds and 1,000 threes; Nikola Jokić's 5,000th assist the fewest games to 7,000 rebounds and 5,000 assists among nine players; a combination needs a first place and parts on the 1,000s (500 and the 250s from 1,000 in threes, steals, blocks), and no longer a number of players",
       JSON.stringify([luka && [luka.need, luka.n, C.comboSay(luka)], kat && [kat.need, kat.n, C.comboSay(kat)], one({ stat: "pts", mark: 21000 })?.need]));
     // the rule on invented players: every one reaches 1,000 points and 1,000 rebounds; g = the game of each
     const mk = (n, gp, gr, day, b) => ({ n, ...(b ? { b } : {}), s: { pts: { g: Array(10).fill(gp), d: Array(10).fill(day) }, reb: { g: Array(10).fill(gr), d: Array(10).fill(day) } } });
@@ -12314,8 +12317,20 @@ await bridgeChecks(ok, root);
     ok(a && a.n === 10 && a.games.first && a.games.value === 80 && JSON.stringify(a.games.next) === '["Old 0",90]' && a.age.first && C.comboSay(a) === "the fewest games to 1,000 points and 1,000 rebounds since 1973-74 (80; next Old 0, 90); the youngest (20y 195d)"
       && tie && tie.games.first && tie.games.tied.join() === "Old 0" && /\(90, with Old 0\); the youngest/.test(C.comboSay(tie))
       && slow === null                                                                         // 6th by games and the oldest: only a first place is told
-      && thin === null,                                                                        // nine players at it, him included
-      "combinations (0.328.0): only a first place, by games or by age; ten players at the combination or nothing; a tie says who with", JSON.stringify([a, tie, slow, thin, late]));
+      && thin && thin.n === 9 && thin.games.first,                                             // 0.329.0: nine players at it, him included, is no longer left out
+      "combinations (0.328.0, 0.329.0): only a first place, by games or by age; a tie says who with; no floor on the players at it", JSON.stringify([a, tie, slow, thin, late]));
+    {
+      // 0.329.0: he is the only player at it: "the first to", not "the fewest games"; and a part only he has reached is not used
+      const solo = { list: [mk("Old A", 60, 2000, 15000, "1990-01-01")] }; solo.list[0].s.reb = { g: Array(5).fill(300), d: Array(5).fill(15000) };   // Old A: 1,000 points, never 1,000 rebounds
+      const first = C.comboFor(me, C.comboIndex(solo), FB), alone = C.comboFor(me, C.comboIndex({ list: [mk("Old B", 60, 70, 15000, "1992-01-01")] }), FB);
+      const bron = C.comboFor({ stat: "reb", mark: 13000, games: 1700, date: "2027-03-01", dob: "1984-12-30", name: "LeBron James", totals: { pts: 44500, reb: 12990, ast: 12400, fg3m: 2700, stl: 2450, blk: 1200 } }, ix, T.fromBy);
+      ok(first === null                                                                          // nobody else has 1,000 rebounds: the part is his alone, so there is no combination to tell
+        && alone === null                                                                        // Old B got to both in fewer games and younger
+        && bron && bron.only && bron.n === 1 && JSON.stringify(bron.need) === '[["reb",13000],["ast",12000]]'      // not "44,000 points and ...": only he has reached 44,000
+        && C.comboSay(bron) === "the first to 13,000 rebounds and 12,000 assists since 1973-74 (his 1,700th game, at 42y 61d)",
+        "combinations (0.329.0): with no floor, a combination only he has reached says \"the first to\", and a part only he has reached (LeBron James's 44,000 points) is not used to make one",
+        JSON.stringify([first, alone, bron && [bron.need, bron.n, C.comboSay(bron)]]));
+    }
     ok(late === null && notYet && notYet.games.first && self && self.n === 10 && self.games.first,
       "combinations (0.328.0): this season's marks count (a rookie there before him takes the first place), a player who gets there the same day does not, and his own line in the file is not another player");
     const scr328 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), home328 = fs.readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"), tool328 = fs.readFileSync(new URL("../tools/milestone-pace.mjs", import.meta.url), "utf8");
