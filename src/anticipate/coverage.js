@@ -84,6 +84,7 @@ export const COVERAGE = [
   { page: "records", id: "cupt", title: "NBA Cup single-game records by round: teams", feeds: [], why: "a reference table" },
   { page: "records", id: "cuptot", title: "NBA Cup totals, all-time", feeds: [], why: "the career totals' marks within reach are Cup lines (kind cup)" },
   { page: "records", id: "cupst", title: "NBA Cup standings, all-time or by season", feeds: ["cup"], when: "on Cup nights" },
+  { page: "records", id: "catab", title: "After the Championship: the finalists before and after the title game", feeds: ["cupafter"], when: "when a finalist of this season's Cup plays, through his tenth game after the title game" },
   // 0.255.0: the Cup lines are keyed cupform (0.250.0), not cup (the Cup records' chases): today's two showed as 0
   { page: "records", id: "cvtab", title: "Cup games vs the rest of the season: players", feeds: ["cupform"], when: "on Cup nights" },
   { page: "records", id: "cvteams", title: "Cup games vs the rest of the season: teams", feeds: ["cupform"], when: "on Cup nights" },

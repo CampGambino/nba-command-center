@@ -11,6 +11,7 @@ The new guides come out in the fall, so do the steps in order as each source app
 
 - [ ] **Trade deadline:** add the new season to `DEADLINE` in `src/anticipate/seasonlong.js` (`"2027-28": "YYYY-MM-DD"`).
 - [ ] **NBA Cup final:** add its date to `CUP_TITLE_DATES` in `src/situations/results.js`. Cup title games count in no regular-season record; this is the only list, since `scripts/tonight.js` reads it too.
+- [ ] **After the Cup's title game (December):** add the game to `src/data/cup-finals.json` only once its season is over; the day after it is played run `NODE_USE_ENV_PROXY=1 node tools/cup-after.mjs <work dir> --now <date>,<winner>,<loser>,<winner's score>,<loser's score>` (it rebuilds `src/data/cup-after.json`: the past finalists before and after the title game, and names this season's, whose two rows the build adds from the team files). Records → NBA Cup → After the Championship reads `docs/data/cupafter.json`.
 
 The build warns when either is missing for the season in `SEASON`.
 

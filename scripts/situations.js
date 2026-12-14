@@ -1133,6 +1133,22 @@ try {
         }
         if (W.lastNight.length || W.tonight.length) console.log(`wire to wire: ${[...W.lastNight, ...W.tonight].map((l) => l.text.slice(0, 60)).join("; ")}`);
       } catch (e) { prep.errors.push(`wire to wire: ${e.message}`); }
+      // 0.333.0: after the NBA Cup Championship (src/records/cupafter.js; the user, 12/14: "track the performance of the spurs
+      // and Celtics coming out of the cup championship at a team level. Compare past participants"). The table for Records →
+      // NBA Cup every build; a line for a finalist playing tonight through his tenth game after the title game.
+      try {
+        const pastF = path.join(root, "src", "data", "cup-after.json");
+        if (fs.existsSync(pastF)) {
+          const { cupAfterTable, cupAfterView, cupAfterLines } = await import("../src/records/cupafter.js");
+          const files = {};
+          for (const f of fs.readdirSync(teamDir).filter((x) => x.endsWith(".json"))) files[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(teamDir, f), "utf8"));
+          const CA = cupAfterTable(JSON.parse(fs.readFileSync(pastF, "utf8")), files, today);
+          fs.writeFileSync(path.join(root, "docs", "data", "cupafter.json"), JSON.stringify({ generatedAt: out.generatedAt, today, ...cupAfterView(CA) }));
+          const CAL = cupAfterLines(CA, slate);
+          prep.lines.push(...CAL);
+          if (CAL.length) console.log(`after the Cup: ${CAL.map((l) => l.text.slice(0, 70)).join("; ")}`);
+        }
+      } catch (e) { prep.errors.push(`after the Cup: ${e.message}`); }
       // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)
       try {
         const { onOffLines } = await import("../src/situations/onoff.js");
