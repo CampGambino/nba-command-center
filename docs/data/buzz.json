@@ -1,149 +1,159 @@
 {
- "id": "2026-12-12",
- "date": "2026-12-12",
- "generatedAt": "2026-12-13T13:18:48.774Z",
+ "id": "2026-12-13",
+ "date": "2026-12-13",
+ "generatedAt": "2026-12-14T13:20:57.257Z",
  "searched": [
-  "AP game recaps via ESPN summary API (all 8 games)",
-  "Field Level Media: Bones Hyland, Timberwolves overwhelm Suns",
-  "SI Timberwolves On SI: 4 unexpected developments from win vs. Suns",
-  "DAZN: Zyon Pullin making the most of his opportunity",
-  "Philadelphia Inquirer: Maxey shooting slump (12/11)",
-  "Web search (NBA.com Starting 5 for 12/12 not yet indexed; landofbasketball and Brightside of the Sun declined)"
+  "AP game recaps via ESPN summary API (all 6 games)",
+  "NBC Sports player news: Wembanyama 46 vs. Clippers; Acuff 36 vs. Pelicans",
+  "AOL/Newsweek: Wembanyama's historic night in the 24-point comeback",
+  "theScore (AP) and Sky Sports: Spurs rally past Clippers in OT",
+  "Yahoo/Celtics On SI: Tatum's third quarter; NBC Sports Boston live blog",
+  "CBS Sports/RotoWire: Amen Thompson season-high 31",
+  "Sactown Sports, Kings Herald, JOX (AP): Pelicans at Kings, Porter debut",
+  "Web search (NBA.com Starting 5 for 12/13 games not yet indexed; Houston Chronicle declined; ClutchPoints/Bleacher Report Acuff-Jordan pieces were from 12/1, not used)"
  ],
- "summary": "Eight games; the buzz was Minnesota's three 25-point scorers led by Zyon Pullin's career night, rookie Kingston Flemings's 17 assists, Charlotte's 23-point comeback in Washington and the slides in Cleveland, New York and Philadelphia. 15 claims: 14 true, 1 wrong (AP had Giannis at 15 rebounds; the box says 16); 12 of the 14 true were on the site or in NBA Live, 2 missed (Cavs 7 losses in 8, Heat 16-4 in 20).",
+ "summary": "Six games; the buzz was Wembanyama's 46-15-8 in San Antonio's 24-point comeback over the Clippers, Tatum's 20-point third quarter, Chicago ending Houston's seven-game win streak, and Porter's 28 in his Pelicans debut. 15 claims: 14 true, 1 can't check (Porter's Pelicans debut record); all 14 true were on the site (5 of them before the game), 5 also fire NBA Live cards; none missed.",
  "items": [
   {
-   "claim": "Zyon Pullin scored a career-high 25 off the bench on 8-of-9 shooting; his old best was 19",
-   "player": "Zyon Pullin",
-   "team": "MIN",
-   "source": "AP recap; SI; DAZN",
-   "url": "https://www.dazn.com/en-US/news/basketball/zyon-pullin-minnesota-timberwolves-chris-finch-career-high/1nylfye4g2e8u1xqb1n8nxa1n8",
+   "claim": "Wembanyama had 46 points, 15 rebounds, 8 assists, 3 steals and 3 blocks in the overtime win over the Clippers",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap; NBC Sports",
+   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-13/victor-wembanyama-scores-46-in-win-over-clippers",
    "verdict": "true",
    "ours": "found",
-   "note": "25 pts, 8-9 FG in 25 min; career high before 19 (career logs), season high before 12. Streaks & outliers: career high (previous 19); briefing: Hyland 28, Kuminga 25, Pullin 25 as three 25-point teammates; NBA Live: ⭐ CAREER HIGH (25 beats 19, over the 22 floor)"
+   "note": "Box: 46 pts (18-35 FG), 15 reb, 8 ast, 3 stl, 3 blk in 39 min. Briefing (last night): joins Anthony Davis as the only current players with 45/15/5/3/3; his 2nd game of 45+ pts, 15+ reb, 3+ stl (only Davis, 4, has more since 1983-84); Streaks & outliers: 8 assists a season high (previous 6)"
   },
   {
-   "claim": "Rookie Kingston Flemings had 16 points and 17 assists as Atlanta won at Portland",
-   "player": "Kingston Flemings",
-   "team": "ATL",
+   "claim": "Wembanyama passed 5,000 career points, the 20th-fastest player to get there",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP recap; theScore; Sky Sports",
+   "url": "https://www.thescore.com/nba/news/3683619/wemby-erupts-for-46-points-spurs-claw-back-to-beat-clippers-in-ot",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs + this season: 4,964 before the game, 5,010 after, in his 205th game. Before the game: briefing said 36 points from 5,000 with tonight his 205th game, tied for 9th-fewest games among players who debuted since 1973-74; after: briefing/prep last night. The all-time rank (20th) reaches before 1973-74 and isn't ours"
+  },
+  {
+   "claim": "Wembanyama has scored 30 or more in five straight games",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "NBC Sports",
+   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-13/victor-wembanyama-scores-46-in-win-over-clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Last five: 40, 34, 40, 35, 46. Before the game: briefing top lines said 30+ in 4 straight and a 5th would make him the 4th Spurs player since 1973-74 to do it (Gervin, Mitchell, Leonard); NBA Live: 30-point-games streak card (bar 3)"
+  },
+  {
+   "claim": "Wembanyama has eight 40-point games this season, already more than his five all of last season",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AOL/Newsweek",
+   "url": "https://www.aol.com/articles/victor-wembanyama-records-historic-performance-045020000.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "40+ games this season: 43, 52, 40, 50, 44, 40, 40, 46 = 8 in 24 games. Before the game: briefing said 7 in 23 games, more than all of last season (5 in 64); after: prep says 8 in 24. Briefing (last night): his 17th 40-point game at 22 or younger, tied 2nd-most since 1973-74"
+  },
+  {
+   "claim": "The Spurs came back from 24 points down in the first half to beat the Clippers in overtime",
+   "team": "SAS",
+   "source": "AP recap; Sky Sports",
+   "url": "https://www.skysports.com/nba/news/13623592/nba-victor-wembanyama-shines-as-san-antonio-spurs-rally-from-24-point-deficit-to-beat-los-angeles-clippers",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow: SAS comeback from 24 (10 down in the 4th), its biggest this season (previous 22) and tied 3rd-biggest in the NBA this season (PHI 29, GSW 25); LAC's 24-point lead lost. Prep (last night): LAC's 8th loss after leading by double digits, tied with CHA for most; NBA Live: 20+ lead lost card"
+  },
+  {
+   "claim": "Tatum scored 20 in the third quarter, 5 for 5 from three, as Boston put up 44 in the period",
+   "player": "Jayson Tatum",
+   "team": "BOS",
+   "source": "AP recap; Yahoo/Celtics On SI",
+   "url": "https://sports.yahoo.com/nba/articles/box-score-wont-tell-tatums-001741114.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarter lines: Tatum Q3 20 pts, 7-8 FG, 5-5 3PT, 1-1 FT; BOS Q3 44 (44-22). Game Flow: Tatum's 20 in the season's top quarters list, BOS's 44 in the season's top team quarters; NBA Live: 15+ points in a quarter"
+  },
+  {
+   "claim": "Boston has won five straight regular-season games (six counting the NBA Cup final)",
+   "team": "BOS",
    "source": "AP recap",
    "verdict": "true",
    "ours": "found",
-   "note": "16 pts, 17 ast, 39 min; previous best 9 assists. Briefing (last night #1): youngest player with a 15-assist game since 1973-74, most assists by a teenager; Streaks & outliers: career high (previous 9); NBA Live: ⭐ CAREER HIGH (rookie floor 6)"
+   "note": "Team file: W5 in regular-season games. Trends teams: BOS streak W5; prep: Tatum over BOS's 5-game winning streak (27.0 PPG). Before the game: briefing had the Celtics' 10 straight road wins at Brooklyn (now 11)"
   },
   {
-   "claim": "Jonathan Kuminga set season highs with 25 points and five 3-pointers",
-   "player": "Jonathan Kuminga",
-   "team": "MIN",
-   "source": "Field Level Media",
-   "url": "https://fieldlevelmedia.com/nba/bones-hyland-timberwolves-overwhelm-suns/",
+   "claim": "The Bulls ended Houston's seven-game winning streak, 115-107",
+   "team": "HOU",
+   "source": "AP recap; CBS Sports",
+   "url": "https://cbssports.com/fantasy/basketball/news/rockets-amen-thompson-erupts-for-season-high-31-points-sunday",
    "verdict": "true",
    "ours": "found",
-   "note": "25 pts (season high before 23) and 5-7 3PT; the five threes are a career high (previous 4 in 294 games). Streaks & outliers: season high (previous 23) and career-high threes (previous 4); NBA Live: ⭐ CAREER HIGH (threes, floor 5)"
+   "note": "Before the game: teamlive.json runs had HOU's 7-game win streak (since 11/23) among the runs this game could end; NBA Live: 🧊 TEAM STREAK ENDS"
   },
   {
-   "claim": "Minnesota scored 43 in the first quarter and led Phoenix 43-20 after one",
-   "team": "MIN",
-   "source": "AP recap; Field Level Media",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Quarter scores 43-20. Briefing: the Timberwolves' most in a quarter this season (previous high 42). Not in Game Flow's season top quarters (43 ties for 21st and the list stops at 30)"
-  },
-  {
-   "claim": "Bones Hyland hit seven 3s for 28 points and is 34-of-65 from deep over his last seven games",
-   "player": "Bones Hyland",
-   "team": "MIN",
-   "source": "Field Level Media",
-   "url": "https://fieldlevelmedia.com/nba/bones-hyland-timberwolves-overwhelm-suns/",
-   "verdict": "true",
-   "ours": "found",
-   "note": "28 pts, 7-14 3PT; last 7 games 34-65 from three. Streaks & outliers: 3+ threes in 7 straight games; prep: leads the NBA in threes since 11/22 (39 before last night). The 34-of-65 itself is not on the site"
-  },
-  {
-   "claim": "Dillon Brooks scored 28 and has 20 or more in five straight games",
-   "player": "Dillon Brooks",
-   "team": "PHX",
-   "source": "Field Level Media",
-   "verdict": "true",
-   "ours": "found",
-   "note": "25, 20, 32, 33, 28 since 12/1. Streaks & outliers: 20+ points, 5 straight (and 25+ in 3 straight); prep: 55-for-88 from the field over his last 5 (before last night)"
-  },
-  {
-   "claim": "Brice Sensabaugh scored 35, 27 of them in the first half, against Denver",
-   "player": "Brice Sensabaugh",
-   "team": "UTA",
+   "claim": "Houston, hitting 38.5% from three coming in, went 5 for 29 from deep",
+   "team": "HOU",
    "source": "AP recap",
    "verdict": "true",
    "ours": "found",
-   "note": "35 pts (12-17 FG, 6-10 3PT); 27 in the first half. Game Flow: on the season's top halves list (27, 1st half vs DEN); Streaks & outliers: far above his 11.4 average (season high 40, career 43)"
+   "note": "HOU was 309-803 (38.5%) on threes in 24 games before; 5-29 (17.2%) last night. Prep (last night): 5 threes, HOU's fewest this season and the fewest CHI has allowed. Not the NBA's worst 3P% night (CHI 11.1% on 10/21)"
   },
   {
-   "claim": "Charlotte came back from 23 down early and 11 down late to win in Washington, closing on a 20-3 run",
-   "team": "CHA",
+   "claim": "Amen Thompson scored a season-high 31 on 13-of-19 shooting",
+   "player": "Amen Thompson",
+   "team": "HOU",
+   "source": "CBS Sports/RotoWire; AP recap",
+   "url": "https://cbssports.com/fantasy/basketball/news/rockets-amen-thompson-erupts-for-season-high-31-points-sunday",
+   "verdict": "true",
+   "ours": "found",
+   "note": "31 pts, 13-19 FG; season high before 26; career high 41 (4/10/26). Streaks & outliers: season high (previous 26)"
+  },
+  {
+   "claim": "Ivica Zubac had his best game of the season, 28 points and 16 rebounds",
+   "player": "Ivica Zubac",
+   "team": "IND",
    "source": "AP recap",
    "verdict": "true",
    "ours": "found",
-   "note": "Game Flow leads: WAS blew a 23-point lead (11 in the 4th), 90-96. NBA Live: 📉 LEAD LOST at the final (20+ lead). Briefing: 90 is the fewest the Hornets have allowed this season"
+   "note": "28 pts (season high before 21) and 16 reb (matches his season high); career highs 35 and 29. Streaks & outliers: season high (previous 21)"
   },
   {
-   "claim": "Atlanta erased a 16-point deficit to beat Portland 121-114",
-   "team": "ATL",
+   "claim": "Aaron Nesmith scored 32 with six 3-pointers to lead Indiana",
+   "player": "Aaron Nesmith",
+   "team": "IND",
    "source": "AP recap",
    "verdict": "true",
    "ours": "found",
-   "note": "Game Flow leads: POR blown lead of 16 (0 in the 4th) vs ATL, 114-121. Under the bridge's 20+ bar, so no NBA Live card"
+   "note": "32 pts, 8-14 FG, 6-8 3PT: ties his career high (32 on 3/15/26); 6 threes a season high (previous 4), career high 7. Streaks & outliers: ties his career high; 6 threes a season high"
   },
   {
-   "claim": "Tyrese Maxey went 0-for-5 from three and had missed 40 of 50 threes over the nine games before",
-   "player": "Tyrese Maxey",
-   "team": "PHI",
-   "source": "AP recap; Philadelphia Inquirer",
+   "claim": "Spurs rookie Ja'Kobi Gillespie scored all 17 of his points after halftime, 5 of 7 from three, with five steals",
+   "player": "Ja'Kobi Gillespie",
+   "team": "SAS",
+   "source": "AP recap; Sky Sports",
    "verdict": "true",
    "ours": "found",
-   "note": "0-5 3PT last night; 10-of-50 in the 9 games before. Briefing (last night #3): 3 straight games without a three (0-for-15), the first time in his career (412 games); prep: 5-for-40 over his last 7"
+   "note": "17 pts, 5-7 3PT, 5 stl in 24 min; 0 pts in the first half (quarter lines). Career highs before: 3 pts, 1 three, 1 steal. Streaks & outliers: career highs in all three; NBA Live: ⭐ CAREER HIGH (rookie bars 15 pts, 4 threes, 2 steals)"
   },
   {
-   "claim": "The 76ers lost a third straight game, their longest skid of the season",
-   "team": "PHI",
-   "source": "AP recap",
+   "claim": "Darius Acuff Jr. scored 36 for his eighth 30-point game this season, tying Lionel Simmons for the most by a Sacramento-era Kings rookie",
+   "player": "Darius Acuff Jr.",
+   "team": "SAC",
+   "source": "Sactown Sports; AP recap",
+   "url": "https://sactownsports.com/nba/sacramento-kings/pels-acuff-mpj",
    "verdict": "true",
    "ours": "found",
-   "note": "PHI L-L-L since 12/4; longest skid before was 2. Streaks & outliers team table: losing streak 3; prep: 16-4 in first 20, 2-4 since. 'Longest of the season' is not said in words"
+   "note": "36 pts, 7-10 3PT; 30+ games this season: 33, 34, 38, 32, 36, 31, 32, 36 = 8 in 24. Before the game: briefing said 7 games of 30+ with SAC 0-7 in them (now 0-8), and 30+ against NOP both times this season. Simmons (1990-91) is before our player data, so the Kings-rookie tie is not checked"
   },
   {
-   "claim": "Cleveland lost for the seventh time in eight games",
-   "team": "CLE",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "CLE is 1-7 in its last 8 (L-L-L-L-W-L-L-L). The site has a 1-6 line for NYK and a 1-7 for PHX, none for CLE; trends.json teams shows only the 3-game losing streak",
-   "cut": "Team form line for any team that has lost 7 of its last 8 (or won 7 of 8), without needing a contrasting stretch before it"
-  },
-  {
-   "claim": "The defending champion Knicks are 1-6 in their last seven",
-   "team": "NYK",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "NYK W-L last 7: L-L-L-L-L-W-L. Prep: NYK is 1-6 since 11/27 after 10-2 in the 12 games before"
-  },
-  {
-   "claim": "Miami is 16-4 in its last 20 games",
-   "team": "MIA",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "MIA 16-4 over its last 20 (24 games, 16-8 overall). Not on the site; pre-game briefing had the 9-game home win streak only",
-   "cut": "Trailing-window team records past the last 10 (e.g. 'MIA is 16-4 in its last 20'), coverage map open item 5"
-  },
-  {
-   "claim": "Giannis Antetokounmpo had 23 points, 15 rebounds and seven assists against the Knicks",
-   "player": "Giannis Antetokounmpo",
-   "team": "MIA",
-   "source": "AP recap",
-   "verdict": "wrong",
+   "claim": "Michael Porter Jr. scored 28 in his Pelicans debut, the most ever in a Pelicans debut (DeMarcus Cousins had 27)",
+   "player": "Michael Porter Jr.",
+   "team": "NOP",
+   "source": "Sactown Sports (quoting an NBA post); AP recap",
+   "url": "https://sactownsports.com/nba/sacramento-kings/pels-acuff-mpj",
+   "verdict": "can't check",
    "ours": "n/a",
-   "note": "Our box (and ESPN's) has 23 pts, 16 reb (8 offensive), 7 ast, 6 turnovers in 33 min"
+   "note": "Box: 28 pts, 10-17 FG, 7 reb in his first NOP game. A franchise debut record needs every past Pelicans player's first game; our logs cover only current players"
   }
  ]
 }
