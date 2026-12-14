@@ -1,11 +1,10 @@
 {
  "asOf": "2026-12-14",
  "source": "tools/season-line-check.mjs: ESPN's and NBA.com's game logs, ESPN's box scores, and a recount from ESPN's play-by-play",
- "verdicts": "NBA.com = settled for NBA.com's number (ESPN's own plays or ESPN's own games give it; `right` is the number); ESPN twice = ESPN's box and plays agree with each other, NBA.com differs: not settled, needs an outside box score; open = not settled",
+ "verdicts": "NBA.com = settled for NBA.com's number (ESPN's own plays, ESPN's own games or an outside box score give it; `right` is the number); ESPN = settled for ESPN's by an outside box score; ESPN twice = ESPN's box and plays agree with each other, NBA.com differs: not settled, needs an outside box score; open = not settled",
+ "outside": "Basketball Reference's box score (the user's screenshot, 12/14/26)",
  "tally": {
-  "ESPN twice": 19,
-  "open": 2,
-  "NBA.com": 16
+  "NBA.com": 37
  },
  "lines": [
   {
@@ -27,12 +26,15 @@
      "daysToLast": 115,
      "game": "BKN 95, MIA 106",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 6,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 203,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "2595516",
@@ -53,12 +55,15 @@
      "daysToLast": 115,
      "game": "BKN 95, MIA 106",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 6,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 181,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "4871145",
@@ -79,12 +84,15 @@
      "daysToLast": 122,
      "game": "SAC 128, OKC 123",
      "plays": 3,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 2,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 51,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "2990984",
@@ -106,12 +114,15 @@
      "daysToLast": 1,
      "game": "SAC 129, PHX 104",
      "plays": 6,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 5,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 269,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "2990984",
@@ -163,12 +174,15 @@
      "daysToLast": 1,
      "game": "SAC 129, PHX 104",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 4,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "open",
-   "why": "ESPN has no box score for 58 of his games, and its plays differ from NBA.com in 4 of them"
+   "verdict": "NBA.com",
+   "why": "his rebounds are settled at 269 and both have 35 offensive rebounds, so the rest is 234",
+   "right": 234
   },
   {
    "espnId": "4432822",
@@ -298,8 +312,9 @@
     ]
    },
    "games": [],
-   "verdict": "open",
-   "why": "no game differs where ESPN has a number; it has none for 75 games"
+   "verdict": "NBA.com",
+   "why": "his rebounds are settled at 831 and both have 187 offensive rebounds, so the rest is 644",
+   "right": 644
   },
   {
    "espnId": "6609",
@@ -321,12 +336,15 @@
      "daysToLast": 0,
      "game": "MIL 89, CHA 79",
      "plays": 6,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 7,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 123,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "6609",
@@ -353,12 +371,15 @@
      "daysToLast": 0,
      "game": "MIL 89, CHA 79",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 6,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 112,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3442",
@@ -379,12 +400,15 @@
      "daysToLast": 0,
      "game": "NY 99, LAC 93",
      "plays": 1,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 0,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 134,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "4431675",
@@ -405,12 +429,15 @@
      "daysToLast": 146,
      "game": "PHI 110, LAC 108",
      "plays": 3,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 4,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 175,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "4431675",
@@ -431,12 +458,15 @@
      "daysToLast": 146,
      "game": "PHI 110, LAC 108",
      "plays": 2,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 3,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 137,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "4395628",
@@ -457,12 +487,15 @@
      "daysToLast": 169,
      "game": "NO 96, NY 87",
      "plays": 0,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 1,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 77,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3064514",
@@ -484,12 +517,15 @@
      "daysToLast": 5,
      "game": "LAL 98, SAC 94",
      "plays": 6,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 5,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 636,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3064514",
@@ -516,12 +552,15 @@
      "daysToLast": 5,
      "game": "LAL 98, SAC 94",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 4,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 150,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3064514",
@@ -543,12 +582,15 @@
      "daysToLast": 5,
      "game": "LAL 98, SAC 94",
      "plays": 14,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 13,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 773,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "4432158",
@@ -612,12 +654,15 @@
      "daysToLast": 2,
      "game": "PHI 111, IND 120",
      "plays": 2,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 3,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 74,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3133628",
@@ -639,12 +684,15 @@
      "daysToLast": 2,
      "game": "PHI 111, IND 120",
      "plays": 4,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 3,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 172,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "6442",
@@ -698,12 +746,15 @@
      "daysToLast": 3,
      "game": "GS 120, OKC 117",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 4,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 243,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3975",
@@ -725,12 +776,15 @@
      "daysToLast": 1,
      "game": "POR 119, GS 117",
      "plays": 3,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 4,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 128,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3975",
@@ -757,12 +811,15 @@
      "daysToLast": 0,
      "game": "GS 109, LAL 94",
      "plays": 5,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 6,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 239,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "4277961",
@@ -865,12 +922,15 @@
      "daysToLast": 52,
      "game": "CHA 101, HOU 105",
      "plays": 1,
-     "verdict": "ESPN twice",
-     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+     "verdict": "NBA.com",
+     "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own",
+     "outside": 0,
+     "outsideBy": "Basketball Reference's box score (the user's screenshot, 12/14/26)"
     }
    ],
-   "verdict": "ESPN twice",
-   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+   "verdict": "NBA.com",
+   "right": 17,
+   "why": "Basketball Reference's box score (the user's screenshot, 12/14/26) has NBA.com's number; ESPN's box score and plays have their own"
   },
   {
    "espnId": "3202",

@@ -12477,16 +12477,31 @@ await bridgeChecks(ok, root);
     ok(v.join() === "NBA.com,ESPN twice,open,open,open" && lv.map((x) => x.verdict).join() === "NBA.com,ESPN twice,open,NBA.com,open" && lv[0].right === 139 && !("right" in lv[1]) && lv[3].right === 206,
       "season-line check (0.332.0): ESPN's plays giving NBA.com's number settle a game for NBA.com; ESPN's box and plays agreeing is \"ESPN twice\" and settles nothing; a recount that can't rebuild his other numbers, or no plays, is open; a line is settled only when its games add up to the whole difference, or when ESPN's own games add up to NBA.com's number",
       JSON.stringify({ v, lv }));
+    // 0.332.3 (the user's 13 Basketball Reference screenshots, 12/14, 3:33 PM): an outside box score settles a game ESPN's
+    // two could not, and a rebound split follows its total.
+    const { withOutside, splitFollows } = await import("../tools/season-line-check.mjs");
+    const tw = { date: "2017-04-10", espn: 4, nba: 3, plays: 4, verdict: "ESPN twice", why: "w" };
+    const wo = [withOutside(tw, 3, "BR"), withOutside(tw, 4, "BR"), withOutside(tw, 5, "BR"), withOutside(tw, null, "BR"), withOutside({ ...tw, plays: 3, verdict: "NBA.com", why: "plays" }, 3, "BR")];
+    const rebL = { stat: "reb", espn: 832, nba: 831, verdict: "NBA.com" }, drebL = { stat: "dreb", espn: 645, nba: 644, verdict: "open" };
+    const sf = [splitFollows(drebL, rebL), splitFollows({ ...drebL, espn: 646 }, rebL), splitFollows(drebL, { ...rebL, verdict: "ESPN twice" }), splitFollows({ stat: "stl", espn: 3, nba: 2, verdict: "open" }, rebL)];
+    ok(wo.map((x) => x.verdict).join() === "NBA.com,ESPN,open,ESPN twice,NBA.com" && wo[0].outside === 3 && wo[4].why === "plays" && lineVerdict({ espn: 4, nba: 3, sumEspn: 4, sumNba: 3 }, [wo[1]]).right === 4
+      && sf.map((x) => x.verdict).join() === "NBA.com,open,open,open" && sf[0].right === 644 && sf[0].why.includes("187 offensive rebounds"),
+      "season-line check (0.332.3): an outside box score's number gives a game to whichever of the two it equals and settles nothing when it is neither; a game ESPN's plays already settled keeps its reason; an offensive or defensive rebounds line follows a settled rebounds line only when both houses agree on the other half",
+      JSON.stringify({ wo, sf }));
     const sl = JSON.parse(fs.readFileSync(new URL("../src/data/boxchecks/season-lines-2026-12-14.json", import.meta.url), "utf8"));
-    const by = (k) => sl.lines.filter((r) => r.verdict === k), twice = by("ESPN twice"), twiceGames = [...new Set(twice.flatMap((r) => r.games.map((g) => `${g.date} ${g.game}`)))];
+    const osF = JSON.parse(fs.readFileSync(new URL("../src/data/boxchecks/season-lines-outside-2026-12-14.json", import.meta.url), "utf8"));
+    const by = (k) => sl.lines.filter((r) => r.verdict === k), withOut = sl.lines.filter((r) => r.games.some((g) => g.outside != null)), outGames = [...new Set(withOut.flatMap((r) => r.games.filter((g) => g.outside != null).map((g) => `${r.espnId} ${g.date}`)))];
     const turner = sl.lines.find((r) => r.name === "Myles Turner" && r.stat === "blk"), davis = sl.lines.find((r) => r.name === "Anthony Davis" && r.stat === "reb");
-    ok(sl.lines.length === 37 && by("NBA.com").length === 16 && twice.length === 19 && by("open").length === 2
-      && by("NBA.com").every((r) => r.right === r.nba) && sl.lines.every((r) => r.verdict === "NBA.com" || !("right" in r))
-      && sl.lines.every((r) => r.games.every((g) => g.verdict !== "NBA.com" || g.plays === g.nba)) && twice.every((r) => r.games.every((g) => g.plays === g.espn && g.espn !== g.nba))
-      && twiceGames.length === 13 && [...new Set(twice.flatMap((r) => r.games.filter((g) => g.daysToLast <= 5).map((g) => `${g.date} ${g.game}`)))].length === 8
-      && turner.verdict === "ESPN twice" && turner.games[0].date === "2017-04-10" && davis.verdict === "NBA.com" && davis.right === 831 && davis.espnBoxBlank === 75,
-      "season-line check, the first run (12/14/26): of the 37 lines, 16 are settled for NBA.com's number with it as `right`, 19 are ESPN twice (13 games, 8 of them in a season's last six days; Myles Turner's blocks of 4/10/2017, which Basketball Reference settled for NBA.com on 12/10, among them) and 2 are open; no line that is not settled carries a right number",
-      JSON.stringify({ tally: sl.tally, twiceGames }));
+    const splits = sl.lines.filter((r) => /rebounds are settled/.test(r.why || "")).map((r) => `${r.name} ${r.stat} ${r.right}`);
+    ok(sl.lines.length === 37 && by("NBA.com").length === 37 && sl.lines.every((r) => r.right === r.nba)
+      && sl.lines.every((r) => r.games.every((g) => g.verdict !== "NBA.com" || g.plays === g.nba || g.outside === g.nba))
+      && withOut.length === 20 && outGames.length === 13 && osF.rows.length === 13 && osF.rows.every((o) => outGames.includes(`${o.espnId} ${o.date}`))
+      && withOut.every((r) => r.games.filter((g) => g.outside != null).every((g) => g.outside === g.nba && g.plays === g.espn && g.espn !== g.nba))
+      && [...new Set(withOut.flatMap((r) => r.games.filter((g) => g.outside != null && g.daysToLast <= 5).map((g) => `${g.date} ${g.game}`)))].length === 8
+      && turner.games[0].date === "2017-04-10" && turner.games[0].outside === 3 && davis.right === 831 && davis.espnBoxBlank === 75
+      && splits.join("; ") === "Buddy Hield dreb 234; Anthony Davis dreb 644",
+      "season-line check, the 37 lines of the 12/11 audit (12/14/26): all 37 are settled for NBA.com's number: 12 where ESPN's own games add up to it, 4 by ESPN's own plays, 19 (13 games, 8 of them in a season's last six days) by the Basketball Reference box scores the user sent, where ESPN's box score and plays both had their own number, and 2 rebound splits that follow their totals (one of them, Hield's, with the outside number for its game as well)",
+      JSON.stringify({ tally: sl.tally, outGames, splits }));
   }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use

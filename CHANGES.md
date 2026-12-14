@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.332.3 (2026-12-15): the season-line checker takes an outside box score; the 19 lines ESPN could not settle are settled
+
+- **What:** `tools/season-line-check.mjs` takes `--outside <file>`: numbers typed from an outside box score for a game ESPN's box and ESPN's plays agree on against NBA.com (`withOutside`), and a rebound split follows its total when the total is settled (`splitFollows`). `src/data/boxchecks/season-lines-outside-2026-12-14.json` holds 19 numbers from 13 Basketball Reference box scores; `src/data/boxchecks/season-lines-2026-12-14.json` is the rerun: all 37 lines now read NBA.com (12 by ESPN's own games, 4 by ESPN's own plays, 19 by Basketball Reference's box score, 2 by the split rule). Nothing on the site reads either file.
+- **Why:** the user, 12/14, with 13 screenshots after 0.332.0 left 19 lines "ESPN twice": "image 1: curry turnovers 4/11 … image 13: lamelo blocks". Every one of his 19 numbers equals NBA.com's; the points on each screenshot equal ESPN's box, so they are the right games.
+- **Test:** 1 new and 1 rewritten in `tests/run.js` (an outside number gives a game to the side it equals and settles nothing when it equals neither; 37 lines NBA.com; 20 lines carry an outside number over 13 games). 0 new requests to ESPN or NBA.com.
+- **Unproven:** a verdict here is about the season's games, not the career total: three of the 37 are NOT to be applied (Anthony Davis's 2017-18 rebounds and their split, by his two-beat-one rule of 12/14, since ESPN and Basketball Reference agree on 832; DeAndre Jordan's 2011-12 blocks, where another season offsets it). The next release applies the other 34.
+- **Numbering:** built 12/14 as "0.332.1" and held; 0.332.1 and 0.332.2 went to two page fixes that night.
+
 ## 0.332.2 (2026-12-14): a pager shows no Previous on the first page and no Next on the last
 
 - **What:** `docs/site/tables.js` (the pager under every long table) and `docs/national.html` (its own pager) leave out a button that can do nothing. They were drawn greyed.
