@@ -12502,6 +12502,55 @@ await bridgeChecks(ok, root);
       && splits.join("; ") === "Buddy Hield dreb 234; Anthony Davis dreb 644",
       "season-line check, the 37 lines of the 12/11 audit (12/14/26): all 37 are settled for NBA.com's number: 12 where ESPN's own games add up to it, 4 by ESPN's own plays, 19 (13 games, 8 of them in a season's last six days) by the Basketball Reference box scores the user sent, where ESPN's box score and plays both had their own number, and 2 rebound splits that follow their totals (one of them, Hield's, with the outside number for its game as well)",
       JSON.stringify({ tally: sl.tally, outGames, splits }));
+    // 0.332.2 (the user, 12/14: "you can fix the corrected season lines if they are correct"): a settled line is
+    // corrected where ESPN's career page is read, only while ESPN still shows the wrong number.
+    const { applySeasonLineFixes } = await import("../src/espn/linefixes.js");
+    const fxF = JSON.parse(fs.readFileSync(new URL("../src/data/espn-season-line-fixes.json", import.meta.url), "utf8"));
+    const car = () => ({ rows: [{ season: "2015-16", teamId: "11", team: "a", stats: { blk: 100, pts: 800 } }, { season: "2016-17", teamId: "2", team: "b", stats: { blk: 1, pts: 2 } },
+      { season: "2016-17", teamId: "11", team: "a", stats: { blk: 172, pts: 1000 } }], career: { blk: 273, pts: 1802 }, warnings: [] });
+    const fix = (o) => [{ espnId: "9", season: "2016-17", stat: "blk", espn: 173, right: 172, ...o }];
+    const c0 = car(), a1 = applySeasonLineFixes(c0, "9", fix({})), a2 = applySeasonLineFixes(car(), "9", fix({ teamId: "2" })), a3 = applySeasonLineFixes(car(), "9", fix({ espn: 174 })),
+      a4 = applySeasonLineFixes(car(), "9", fix({ espn: 172, right: 173 })), a5 = applySeasonLineFixes(car(), "8", fix({})), a6 = applySeasonLineFixes(car(), "9", fix({ season: "2011-12" }));
+    const mended = { ...car(), rows: car().rows.map((r) => (r.teamId === "2" ? { ...r, stats: { blk: 0, pts: 2 } } : r)), career: { blk: 272, pts: 1802 } };
+    const a7 = applySeasonLineFixes(mended, "9", fix({}));
+    ok(a1.career.blk === 272 && a1.rows[2].stats.blk === 171 && a1.rows[1].stats.blk === 1 && a1.fixed[0].applied === true && c0.career.blk === 273 && c0.rows[2].stats.blk === 172
+      && a2.career.blk === 272 && a2.rows[1].stats.blk === 0 && a2.rows[2].stats.blk === 172
+      && a3.career.blk === 273 && a3.fixed[0].applied === false && a3.fixed[0].why === "ESPN now says 173"
+      && a4.career.blk === 273 && a4.fixed[0].applied === false && a5.fixed === undefined && a5.career.blk === 273 && a6.fixed[0].why === "ESPN has no such line"
+      && a7.career.blk === 272 && a7.fixed[0].why === "ESPN now has the right number" && a7.rows[2].stats.blk === 172,
+      "season-line fixes (0.332.2): a settled ESPN season line is corrected in its season's row and in the career total only while ESPN still shows the wrong number (a split season: the named team's row, else the season's last); once ESPN mends the line the fix stands down by itself; another player is untouched and the data passed in is not changed",
+      JSON.stringify({ a1, a2: a2.rows, a3: a3.fixed, a4: a4.fixed, a6: a6.fixed, a7: a7.fixed }));
+    const key = (r) => `${r.espnId}|${r.season}|${r.stat}|${r.espn}|${r.right}`;
+    const split = fxF.fixes.filter((f) => f.teamId).map((f) => `${f.name} ${f.stat} ${f.teamId}`);
+    // every fix the NBA Guide can speak to is the Guide's own number for that season; three settled lines are held
+    // because an outside career total on file says the career is right as ESPN has it (Davis, Jordan)
+    const gcs = JSON.parse(fs.readFileSync(new URL("../src/data/nba-career-seasons-2026-27.json", import.meta.url), "utf8")), GK = Object.fromEntries(gcs.keys.map((k, i) => [k, i]));
+    const plain = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const guideSeason = (f) => { const k = f.stat === "gp" ? "g" : f.stat, rows = gcs.players[Object.keys(gcs.players).find((n) => plain(n) === plain(f.name))] || [];
+      const sr = rows.filter((r) => String(r[GK.season]).startsWith(f.season.slice(0, 4))); return k in GK && sr.length ? sr.reduce((a, r) => a + (r[GK[k]] || 0), 0) : null; };
+    const gv = fxF.fixes.map((f) => [f, guideSeason(f)]), heldKeys = fxF.held.map((h) => `${h.name} ${h.stat}`);
+    ok(fxF.fixes.length === 34 && fxF.held.length === 3 && [...fxF.fixes, ...fxF.held].map(key).sort().join() === sl.lines.map((r) => key({ ...r })).sort().join()
+      && fxF.fixes.every((f) => f.espn !== f.right && Math.abs(f.espn - f.right) <= 2)
+      && gv.filter(([, g]) => g != null).length === 26 && gv.every(([f, g]) => g == null || g === f.right) && gv.filter(([, g]) => g == null).every(([f]) => f.stat === "oreb" || f.stat === "dreb")
+      && heldKeys.join("; ") === "Anthony Davis reb; Anthony Davis dreb; DeAndre Jordan blk" && fxF.held.every((h) => h.why.length > 40)
+      && split.join("; ") === "Buddy Hield reb 23; Buddy Hield dreb 23; Jevon Carter gp 2; Jevon Carter pts 2; Jevon Carter ftm 2; Jevon Carter fta 2",
+      "season-line fixes (0.332.2): 34 of the 37 lines the checker settled are applied and 3 are held with their reason (Anthony Davis's 2017-18 rebounds and DeAndre Jordan's 2011-12 blocks, where an outside career total on file agrees with ESPN's career as it stands); all 26 applied lines whose stat the NBA Guide prints equal the Guide's own line for that season, the other 8 are rebound splits it does not print; the two split seasons name their team's row",
+      JSON.stringify({ n: fxF.fixes.length, heldKeys, guide: gv.filter(([f, g]) => g != null && g !== f.right) }));
+    // through the client: the saved copy stays ESPN's, the answer is corrected (no network)
+    const tmpF = fs.mkdtempSync(path.join(os.tmpdir(), "linefix-"));
+    fs.mkdirSync(path.join(tmpF, "espn"), { recursive: true });
+    const rawRow = (season, year, teamId, blk, gp) => ({ t: { season: { displayName: season, year }, teamId, teamSlug: "x", stats: [String(blk)] }, a: { season: { displayName: season, year }, teamId, teamSlug: "x", stats: [String(gp)] } });
+    const rr = [rawRow("2015-16", 2016, "11", 103, 60), rawRow("2016-17", 2017, "11", 173, 81)];
+    const raw = { categories: [{ name: "totals", names: ["blocks"], statistics: rr.map((x) => x.t), totals: ["276"] }, { name: "averages", names: ["gamesPlayed"], statistics: rr.map((x) => x.a), totals: ["141"] }] };
+    fs.writeFileSync(path.join(tmpF, "espn", "career-3133628.json"), JSON.stringify({ fetchedAt: 1e12, data: raw }));
+    fs.writeFileSync(path.join(tmpF, "espn", "career-777.json"), JSON.stringify({ fetchedAt: 1e12, data: raw }));
+    const off = { dataDir: tmpF, now: () => 1e12 + 1000, spacingMs: 0, fetchImpl: async () => { throw new Error("offline test"); } };
+    const cT = await createEspn(off).career("3133628"), cO = await createEspn(off).career("777"), cN = await createEspn({ ...off, lineFixes: [] }).career("3133628");
+    ok(cT.ok && cT.data.career.blk === 275 && cT.data.rows[1].stats.blk === 172 && cT.data.fixed.some((x) => x.stat === "blk" && x.applied) && cT.data.fixed.some((x) => x.stat === "stl" && !x.applied)
+      && cO.data.career.blk === 276 && cO.data.fixed === undefined && cN.data.career.blk === 276
+      && JSON.parse(fs.readFileSync(path.join(tmpF, "espn", "career-3133628.json"), "utf8")).data.categories[0].totals[0] === "276",
+      "season-line fixes (0.332.2): ESPN's career page read through the client comes back corrected for a player on file (Myles Turner's 2016-17 blocks, 173 to 172, his career one fewer), unchanged for anyone else, and the saved copy stays ESPN's own",
+      JSON.stringify({ t: cT.data, o: cO.data.career }));
   }
   {
     // 0.333.0 (the user, 12/14: "track the performance of the spurs and Celtics coming out of the cup championship at a team

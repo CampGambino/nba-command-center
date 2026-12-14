@@ -3,6 +3,7 @@ import path from "node:path";
 import { readTeams, readRoster, readSchedule, readBox, readCareer, readGameLog, readInjuries, readScoreboard, readGameDetail } from "./parse.js";
 import { readGameMisc } from "./misc.js";
 import { readByAthlete } from "../situations/statchanges.js";
+import { applySeasonLineFixes } from "./linefixes.js";
 
 /**
  * ESPN client with an on-disk cache under <dataDir>/espn/.
@@ -37,7 +38,15 @@ export const SHRINK = {
   }),
 };
 
-export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(), spacingMs = 250, timeoutMs = 20000 } = {}) {
+// 0.332.2: ESPN season lines settled as wrong (src/data/espn-season-line-fixes.json), read once.
+let FIXES = null;
+const lineFixesOnFile = () => {
+  if (FIXES) return FIXES;
+  try { FIXES = JSON.parse(fs.readFileSync(new URL("../data/espn-season-line-fixes.json", import.meta.url), "utf8")).fixes || []; } catch { FIXES = []; }
+  return FIXES;
+};
+
+export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(), spacingMs = 250, timeoutMs = 20000, lineFixes = null } = {}) {
   let last = 0;
   const dir = path.join(dataDir, "espn");
 
@@ -137,6 +146,11 @@ export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(),
     gameLog: (athleteId, season) => wrap(`log2-${athleteId}-${season}`, `${WEB}/athletes/${athleteId}/gamelog?season=${season}`, 7 * 24 * HOUR, readGameLog, SHRINK.gameLog),
     // This season's log, fresh: whether today's finished game has reached ESPN's totals yet (src/registry/track.js, todayPlayed).
     gameLogNow: (athleteId, season) => wrap(`lognow-${athleteId}-${season}`, `${WEB}/athletes/${athleteId}/gamelog?season=${season}`, 10 * 60e3, readGameLog, SHRINK.gameLog),
-    career: (athleteId) => wrap(`career-${athleteId}`, `${WEB}/athletes/${athleteId}/stats`, 6 * HOUR, readCareer),
+    // 0.332.2 (the user, 12/14: "you can fix the corrected season lines if they are correct"): a season line settled as
+    // wrong is corrected here, on the way out, while ESPN still shows it (src/espn/linefixes.js). The saved copy stays ESPN's.
+    career: async (athleteId) => {
+      const r = await wrap(`career-${athleteId}`, `${WEB}/athletes/${athleteId}/stats`, 6 * HOUR, readCareer);
+      return r.ok ? { ...r, data: applySeasonLineFixes(r.data, athleteId, lineFixes || lineFixesOnFile()) } : r;
+    },
   };
 }
