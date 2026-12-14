@@ -12385,6 +12385,24 @@ await bridgeChecks(ok, root);
       && /fetch\("data\/chase\.json"/.test(pg330) && /site\/nav\.js/.test(pg330) && /"chase\.html", "Records"\]/.test(fs.readFileSync(new URL("../docs/site/nav.js", import.meta.url), "utf8")) && /\["chase\.json", "Record chases", "chase\.html"\]/.test(fs.readFileSync(new URL("../docs/find.html", import.meta.url), "utf8")),
       "chase list (0.330.0): the build writes chase.json from the same totals as the pace lines and puts a line on tonight's item when the deadline is within ten games; the Chases page reads it and is in the menu and the Index");
   }
+  {
+    // 0.330.1 (NBA Live 2026.12.14's note, pasted by the user 12/14): what NBA Live now leans on. "NBA Live's ON FIRE stands down
+    // while a card whose key starts cc-makes-<game id>-<player id>-fg- is up and not ended. Please tell us before renaming that
+    // key." and, of data/stat-changes.json, "It relies on: v, changes[].scope/game/player/name/team/stat/old/new, and
+    // away_pts/home_pts/old_away_pts/old_home_pts on game rows."
+    const brj = fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8"), nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8");
+    const SC2 = await import("../src/situations/statchanges.js");
+    const merged = SC2.mergeChanges(null, [{ scope: "player", game: "g1", date: "2026-12-12", away: "NYK", home: "MIA", away_id: "18", home_id: "14", player: "77", name: "A B", team: "MIA", team_id: "14", stat: "reb", old: 9, new: 8 },
+      { scope: "game", game: "g1", date: "2026-12-12", away: "NYK", home: "MIA", away_id: "18", home_id: "14", away_pts: 112, home_pts: 108, old_away_pts: 112, old_home_pts: 110 }], "2026-12-13");
+    const again = SC2.mergeChanges(merged, [{ scope: "player", game: "g1", date: "2026-12-12", away: "NYK", home: "MIA", away_id: "18", home_id: "14", player: "77", name: "A B", team: "MIA", team_id: "14", stat: "reb", old: 8, new: 9 }], "2026-12-14");
+    const pr = merged.changes.find((c) => c.scope === "player"), gr = merged.changes.find((c) => c.scope === "game"), back = again.changes.find((c) => c.scope === "player");
+    ok(/fire\("cc-makes-" \+ game\.id \+ "-" \+ p\.id \+ "-" \+ r\.kind \+ "-" \+ tier, \{/.test(brj) && /var MAKE_WORD = \{ fg: "field goals", fg3: "threes", ft: "free throws" \}/.test(brj) && /var tier = n > r\.top\.n \? "longest" : n === r\.top\.n \? "tied" : "near";/.test(brj)
+      && /`cc-makes-<game id>-<player id>-fg-<tier>`/.test(nl) && /Please tell us before renaming that\s+key/.test(nl)
+      && merged.v === 1 && ["scope", "game", "player", "name", "team", "stat", "old", "new"].every((k) => k in pr) && ["scope", "game", "away_pts", "home_pts", "old_away_pts", "old_home_pts"].every((k) => k in gr)
+      && back.old === 9 && back.new === 9 && back.last === "2026-12-14" && again.changes.filter((c) => c.scope === "player").length === 1      // a change taken back: the same row, `new` equal to `old`, `last` set
+      && /no\s+STAT CORRECTION card/.test(nl) && /a second change moves `new` in the same row and sets `last`/.test(nl),
+      "NBA Live 2026.12.14 (0.330.1): the key its ON FIRE card stands down for (cc-makes-<game id>-<player id>-fg-<tier>) and the fields of stat-changes.json it reads are held as they are, and the page says so");
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)

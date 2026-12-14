@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.330.1 (2026-12-14): `docs/NBA-LIVE.md` and one test: what NBA Live 2026.12.14 leans on
+
+- **What:** no code. `docs/NBA-LIVE.md` records NBA Live 2026.12.14 as its note gives it, and a test pins the two things it now depends on: the key `cc-makes-<game id>-<player id>-fg-<tier>` (its ON FIRE card stands down while one is up) and the fields of `data/stat-changes.json` it reads (`v`; `scope`, `game`, `player`, `name`, `team`, `stat`, `old`, `new`; on a game row `away_pts`, `home_pts`, `old_away_pts`, `old_home_pts`). The page no longer says NBA Live posts a STAT CORRECTION card.
+- **Why:** NBA Live's note, pasted by the user 12/14: "NBA Live's ON FIRE stands down while a card whose key starts cc-makes-<game id>-<player id>-fg- is up and not ended. Please tell us before renaming that key." and "NBA Live now reads data/stat-changes.json at load and every 30 minutes, with no cards ... each change is used once. It relies on: ...".
+- **Checked against the code that runs:** the bridge sends exactly that key (kinds `fg`, `fg3`, `ft`; tiers `near`, `tied`, `longest`), and every field named is written by `src/situations/statchanges.js`. Nothing had to change.
+- **Sent back for NBA Live's chat (through the user):** a row is one per game, player and stat; a second change moves `new` in the same row and sets `last`, and a change taken back leaves `new` equal to `old`. "Used once" has to allow for both. Also the ask to put the place and combination words on its own ladder card.
+- **Test:** 1 new (1,915).
+- **Unproven:** nothing of NBA Live 2026.12.14 has been seen running from here.
+
 ## 0.330.0 (2026-12-14): the chase list; bridge v85 words combinations and a mark only he has reached
 
 - **What:** (1) **A new page, [Record chases](https://campgambino.github.io/nba-command-center/chase.html)** (in the menu under Players, and in the Index): every fewest-games or youngest record a current player can still reach, to one round number or to several at once, soonest deadline first. Each card has the record and its holder, what he needs and by when, what that is a game against his average, and where his average would put it. A chase that leaves the list stays a week with why: the record, a tie, reached too late, out of games or past the day, or off the pace. New file `docs/data/chase.json`, written each build (`src/records/chase.js`). (2) **The home page** puts a line on a player's item when his team plays tonight and a chase of his has ten or fewer games left: "Needs 77 points in his next 4 games to tie Hakeem Olajuwon's 833 games to 20,000 points, 1,000 steals and 1,750 blocks, the fewest since 1983-84 (19.3 a game; he averages 24.5)". (3) **Bridge v85:** the milestone card words a combination ("· would be the fewest games to 14,000 points and 4,000 assists since 1973-74 (485; next LeBron James, 575)") and a mark only he has reached ("· would be the first time any player has reached it (game 1,630, 41y 355d)"), before and after he gets there.

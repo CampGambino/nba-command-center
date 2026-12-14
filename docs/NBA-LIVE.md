@@ -164,6 +164,16 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   quietly, with no card, to lower a mark it stored (pending his answer). (4) Cards that arrive or change after a final
   stay live two minutes, and "MOST / TIES / FEWEST ... THIS SEASON" cards are trimmed last: NBA Live's next version,
   nothing here.
+- **NBA Live 2026.12.14 (its note, pasted 12/14), what this side has to keep.** (a) **The key
+  `cc-makes-<game id>-<player id>-fg-<tier>`** (tiers `near`, `tied`, `longest`): NBA Live's own ON FIRE stands down while
+  a card whose key starts `cc-makes-<game id>-<player id>-fg-` is up and not ended. "Please tell us before renaming that
+  key." A test pins it (0.330.1). The threes and free-throw runs have `-fg3-` and `-ft-` there, which that start does not
+  match. (b) **Just-final grace:** a card first sent, or whose text or icon changes, within 3 minutes of its game going
+  final stays live 2 minutes, `cc-` cards included; an ended `cc-` card whose words change in that window comes back
+  live; after the 2 minutes it is ended through `endStory` with `ended: true`, as before; the same words re-sent, or
+  anything later than 3 minutes, ends as now; a correction inside the grace takes the card away. (c) A game that does
+  not count gets no season or career comparison card from NBA Live, as the bridge has done since v82. (d) Irving: NBA
+  Live is back on ESPN's career total (4,454 through 12/10), as this side is since 0.329.0.
 - **When the data files are for a later night than the one NBA Live shows** (v68), nothing new is said about that
   night's games: the files' season counts already hold them. The cards already up stay, and the bridge's note says so.
 - **A failed download keeps the files read before** (v68).
@@ -519,8 +529,14 @@ same release.
 
 ### `data/stat-changes.json`: stat lines that changed after a game (0.319.0)
 
-The user, 12/11, on NBA Live's proposal: "Yes on both". NBA Live reads this file on its own to post a STAT CORRECTION
-card the next day and to fix any record-book mark a change affects. Agreed field by field with NBA Live's session on
+The user, 12/11, on NBA Live's proposal: "Yes on both". **From NBA Live 2026.12.14 (its note, pasted 12/14) there is no
+STAT CORRECTION card** (the user's ruling of 12/13): NBA Live reads this file at load and every 30 minutes, with no
+cards; a change that lowers a number lowers its season-best ledger and takes back record-book marks that game set; each
+change is used once. **It relies on:** `v`, `changes[].scope`, `game`, `player`, `name`, `team`, `stat`, `old`, `new`,
+and on a game row `away_pts`, `home_pts`, `old_away_pts`, `old_home_pts`; it maps this side's GSW, SAS, NOP, NYK, UTA
+and WAS to ESPN's codes. Those names are pinned by a test (0.330.1). Two things about a row that "used once" has to
+allow for, sent to its chat 12/14: a second change moves `new` in the same row and sets `last`, and a change taken back
+leaves the row with `new` equal to `old`. Agreed field by field with NBA Live's session on
 12/11; tell its chat through the user before a field changes.
 
 ```
