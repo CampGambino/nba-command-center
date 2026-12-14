@@ -32,8 +32,8 @@
   },
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
-   "events": 3,
-   "markets": 27
+   "events": 5,
+   "markets": 45
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
@@ -47,8 +47,8 @@
   },
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
-   "events": 4,
-   "markets": 166
+   "events": 7,
+   "markets": 275
   },
   "KXNBATOJOINCBA": {
    "title": "NBA Players to Join the CBA",
@@ -67,8 +67,8 @@
   },
   "KXNBAAST": {
    "title": "NBA Player Assists",
-   "events": 4,
-   "markets": 133
+   "events": 7,
+   "markets": 227
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -87,8 +87,8 @@
   },
   "KXNBA3D": {
    "title": "NBA Player Triple Double",
-   "events": 3,
-   "markets": 10
+   "events": 5,
+   "markets": 16
   },
   "KXNBAOT": {
    "title": "NBA Overtime",
@@ -152,8 +152,8 @@
   },
   "KXNBAPTS": {
    "title": "NBA Player Points",
-   "events": 4,
-   "markets": 127
+   "events": 7,
+   "markets": 242
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
@@ -207,8 +207,8 @@
   },
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
-   "events": 3,
-   "markets": 10
+   "events": 5,
+   "markets": 16
   },
   "KXNBAGAME": {
    "title": "NBA Game",
@@ -227,8 +227,8 @@
   },
   "KXNBA3PT": {
    "title": "NBA Player Threes",
-   "events": 4,
-   "markets": 148
+   "events": 7,
+   "markets": 275
   },
   "KXNBACITYEXPAND": {
    "title": "NBA City Franchise Expansion",
@@ -287,8 +287,8 @@
   },
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
-   "events": 4,
-   "markets": 111
+   "events": 7,
+   "markets": 189
   },
   "KXNBAATLANTIC": {
    "title": "Pro Basketball Atlantic Division Winner",
@@ -307,8 +307,8 @@
   },
   "KXNBA2D": {
    "title": "NBA Player Double Double",
-   "events": 3,
-   "markets": 27
+   "events": 5,
+   "markets": 45
   },
   "KXNBADRAFTPICK": {
    "title": "NBA Draft Pick",
@@ -367,8 +367,8 @@
   },
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
-   "events": 4,
-   "markets": 111
+   "events": 7,
+   "markets": 189
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -417,8 +417,8 @@
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
-   "events": 4,
-   "markets": 146
+   "events": 7,
+   "markets": 275
   },
   "KXNBAFINMVP": {
    "title": "NBA Finals MVP",
@@ -437,8 +437,8 @@
   },
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
-   "events": 4,
-   "markets": 166
+   "events": 7,
+   "markets": 275
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -542,8 +542,8 @@
   },
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
-   "events": 4,
-   "markets": 145
+   "events": 7,
+   "markets": 242
   },
   "KXNBAPOTM": {
    "title": "NBA Player of the Month",
@@ -572,8 +572,8 @@
   },
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
-   "events": 4,
-   "markets": 133
+   "events": 7,
+   "markets": 227
   },
   "KXNBAPACIFIC": {
    "title": "Pro Basketball Pacific Division Winner",
@@ -604,8 +604,8 @@
  "favorites": {
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBAMIMP-27": "Davion Mitchell 37%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBADPOY-27": "Victor Wembanyama 83%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAROY-27": "Darius Acuff Jr. 39%",
@@ -618,11 +618,11 @@
   "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 68%",
-  "KXNBACENTRAL-26": "Detroit 82%",
   "KXNBAMVP-27": "Victor Wembanyama 71%",
+  "KXNBACENTRAL-26": "Detroit 82%",
   "KXNBA-27": "San Antonio 26%",
-  "KXNBAEAST1SEED-26": "Boston 35%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
+  "KXNBAEAST1SEED-26": "Boston 35%",
   "KXNBAEXEC-27": "Tim Connelly 17%",
   "KXNBASOUTHEAST-26": "Miami 57%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
