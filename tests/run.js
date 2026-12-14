@@ -12231,21 +12231,35 @@ await bridgeChecks(ok, root);
     && P.paceRule({ stat: "pts", mark: 18000, pg: 3, pa: 2, n: 29 }) === null && R({ stat: "pts", mark: 5000 }) === null
     && P.bigMark("pts", 1000) && !P.bigMark("pts", 900) && P.bigMark("blk", 250) && !P.bigMark("stl", 200),
     "pace (0.325.0): the rule he chose from the season test: top 5 by games or age at 1,000+ (250+ threes, steals, blocks) or at any points mark, a smaller mark elsewhere only when first, 6th to 10th for the back, 30 players at the mark or nothing");
-  // the table against marks known from outside: LeBron James 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006), Luka Dončić in 194 (5/7/2021)
+  // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
+  // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
+  // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)
   const five = T.stats.pts["5000"], row = (L, n) => L.find((r) => r[1] === n);
-  const wemby = P.paceFor({ stat: "pts", mark: 5000, games: 205, date: "2026-12-13", dob: "2004-01-04", name: "Victor Wembanyama" }, T, []);
-  const withOne = P.paceFor({ stat: "pts", mark: 5000, games: 205, date: "2026-12-13", dob: "2004-01-04", name: "Victor Wembanyama" }, T, [{ stat: "pts", mark: 5000, name: "New Guy", g: 190, d: "2026-11-20", age: 8000, ageTxt: "21y 330d" }, { stat: "pts", mark: 5000, name: "Victor Wembanyama", g: 205, d: "2026-12-13", age: 8379 }]);
-  ok(T.from === "1996-97" && T.through === "2026-04-12" && T.keep === 15 && JSON.stringify(five.g[0]) === '[194,"Luka Dončić","2021-05-07"]' && JSON.stringify(row(five.g, "LeBron James")) === '[197,"LeBron James","2006-01-21"]'
-    && JSON.stringify(five.a[0].slice(1)) === '["LeBron James","2006-01-21","21y 22d"]' && row(five.a, "Carmelo Anthony")[3] === "21y 292d" && five.n >= 400 && five.na === five.n
-    && P.ageText("1984-12-30", "2006-01-21") === "21y 22d" && P.ageText("2004-01-04", "2026-12-13") === "22y 343d" && P.ord(1) === "1st" && P.ord(12) === "12th" && P.ord(22) === "22nd"
-    && wemby && wemby.rule === "front" && wemby.games.place === 5 && wemby.games.tied.join() === "Kevin Durant" && wemby.age.place === null && wemby.age.text === "22y 343d" && wemby.n === five.n + 1
-    && JSON.stringify(wemby.games.rows.map((r) => r[1])) === '["Luka Dončić","LeBron James","Zion Williamson","Vince Carter","Kevin Durant","Victor Wembanyama"]' && wemby.games.rows[5][4] === 1
-    && P.paceSay(wemby) === "the 5th-fewest games to 5,000 points since 1996-97 (205, with Kevin Durant)"
-    && withOne.games.place === 6 && withOne.rule === "back" && withOne.n === five.n + 2
-    && P.paceFor({ stat: "pts", mark: 5000, games: 260, date: "2026-12-13", dob: "2000-01-01", name: "Slow Guy" }, T, []) === null
-    && P.paceFor({ stat: "pts", mark: 5001, games: 100, date: "2026-12-13", name: "X" }, T, []) === null,
-    "pace (0.325.0): the table has the marks known from outside (LeBron James, 5,000 points in 197 games at 21 years 22 days; Luka Dončić in 194), and Victor Wembanyama's 205th game is the 5th-fewest with Kevin Durant's; a player who got there this season in fewer moves him to the back; a place past the table's rows is not claimed",
-    JSON.stringify([five.g.slice(0, 2), five.a[0], wemby && [wemby.rule, wemby.games.place, wemby.age], P.paceSay(wemby), withOne && [withOne.rule, withOne.games.place]]));
+  const at = (o, extra = []) => P.paceFor(o, T, extra);
+  const wemby = at({ stat: "pts", mark: 5000, games: 205, date: "2026-12-13", dob: "2004-01-04", name: "Victor Wembanyama" });
+  const acuff = at({ stat: "pts", mark: 500, games: 20, date: "2026-11-30", dob: "2006-11-16", name: "Darius Acuff Jr." });
+  const blocks = { stat: "blk", mark: 500, games: 143, date: "2026-01-13", dob: "2004-01-04", name: "Victor Wembanyama" }, blk = at(blocks);
+  const blk2 = at(blocks, [{ stat: "blk", mark: 500, name: "New Guy", g: 130, d: "2026-11-20", age: 8000, ageTxt: "21y 330d" }, { stat: "blk", mark: 500, name: "Victor Wembanyama", g: 143, d: "2026-01-13", age: 8045 }]);
+  const threes = at({ stat: "fg3m", mark: 1000, games: 311, date: "2026-11-02", dob: "2001-08-22", name: "LaMelo Ball" });
+  ok(T.from === "1973-74" && JSON.stringify(T.fromBy) === '{"pts":"1973-74","reb":"1973-74","ast":"1973-74","fg3m":"1979-80","stl":"1983-84","blk":"1983-84"}' && T.through === "2026-04-12" && T.keep === 15 && T.games === 57727
+    && JSON.stringify(five.g.slice(0, 2)) === '[[161,"Michael Jordan","1987-03-11"],[187,"Shaquille O\'Neal","1994-12-23"]]' && JSON.stringify(row(five.g, "Luka Dončić")) === '[194,"Luka Dončić","2021-05-07"]' && JSON.stringify(row(five.g, "LeBron James")) === '[197,"LeBron James","2006-01-21"]'
+    && JSON.stringify(row(T.stats.pts["10000"].g, "Michael Jordan")) === '[303,"Michael Jordan","1989-01-25"]' && JSON.stringify(row(T.stats.pts["20000"].g, "Michael Jordan")) === '[620,"Michael Jordan","1993-01-08"]'
+    && JSON.stringify(five.a[0].slice(1)) === '["LeBron James","2006-01-21","21y 22d"]' && row(five.a, "Carmelo Anthony")[3] === "21y 292d" && five.n >= 800
+    && Object.values(T.stats).every((S) => Object.values(S).every((m) => m.a.every((r) => r[0] / 365.25 > 18)))        // no birthdate of another player of the same name (a "1y 243d" was found and set aside)
+    && P.ageText("1984-12-30", "2006-01-21") === "21y 22d" && P.ageText("2004-01-04", "2026-12-13") === "22y 343d" && P.ord(1) === "1st" && P.ord(12) === "12th" && P.ord(22) === "22nd",
+    "pace (0.326.0): the table reaches 1973-74 and has the marks known from outside (Michael Jordan's 10,000th point in his 303rd game and 20,000th in his 620th; LeBron James, 5,000 in 197 games at 21 years 22 days; Luka Dončić in 194); each stat says how far back it is whole",
+    JSON.stringify([T.from, T.games, five.g.slice(0, 2), row(T.stats.pts["10000"].g, "Michael Jordan"), five.a[0]]));
+  ok(wemby === null                                                                                                // 5,000 points in 205 games: 11th-fewest since 1973-74 (5th since 1996-97), 17th-youngest: no note
+    && acuff && acuff.rule === "front" && acuff.from === "1973-74" && acuff.games.place === 1 && acuff.games.tied.join() === "David Thompson,Michael Jordan" && P.paceSay(acuff) === "the fewest games to 500 points since 1973-74 (20, with David Thompson and Michael Jordan)"
+    && blk && blk.rule === "front" && blk.from === "1983-84" && blk.games.place === 3 && blk.games.tied.length === 0 && blk.age.place === 2 && blk.n === T.stats.blk["500"].n
+    && JSON.stringify(blk.games.rows.slice(0, 3).map((r) => [r[0], r[1], r[2], r[4] || 0])) === '[[1,"Manute Bol",121,0],[2,"David Robinson",124,0],[3,"Victor Wembanyama",143,1]]'
+    && P.paceSay(blk) === "the 3rd-fewest games to 500 blocks since 1983-84 (143); the 2nd-youngest (22y 9d)"
+    && blk2.games.place === 4 && blk2.age.place === 3 && blk2.n === blk.n + 1
+    && threes && threes.from === "1979-80" && threes.games.place === 1 && P.paceSay(threes) === "the fewest games to 1,000 threes since 1979-80 (311); the 4th-youngest (25y 72d)"
+    && at({ stat: "pts", mark: 5000, games: 190, date: "2026-12-13", dob: "2004-01-04", name: "New Guy" }).games.place === 3
+    && at({ stat: "pts", mark: 5000, games: 260, date: "2026-12-13", dob: "2000-01-01", name: "Slow Guy" }) === null && at({ stat: "pts", mark: 5001, games: 100, date: "2026-12-13", name: "X" }) === null,
+    "pace (0.326.0): with the older seasons in, Victor Wembanyama's 5,000 points in 205 games is 11th and gets no note; Darius Acuff Jr.'s 500 in 20 ties David Thompson and Michael Jordan for the fewest; Wembanyama's 500 blocks in 143 games is 3rd since 1983-84 behind Manute Bol and David Robinson; a player's own line in the table is not counted against him, and one who got there this season is",
+    JSON.stringify([wemby, acuff && [acuff.rule, acuff.games], blk && [blk.games.place, blk.age.place, P.paceSay(blk)], blk2 && blk2.games.place, threes && P.paceSay(threes)]));
   // this season's games from the results store on top of the career logs: a rookie, a veteran, a player whose earlier games are not known
   const { PLAYER_BOX_KEYS: BK } = await import("../src/espn/parse.js");
   const line = (o) => [0, 1, 30, ...BK.map((k) => o[k] || 0)];
@@ -12261,7 +12275,7 @@ await bridgeChecks(ok, root);
   const scr = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), page = fs.readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"), nl = fs.readFileSync(new URL("../docs/NBA-LIVE.md", import.meta.url), "utf8");
   ok(/const tonight = slate\.has\(t\.team\) && Number\(i\.pTonight\) > 0, ahead = Number\(i\.eta\?\.game\);/.test(scr) && /ahead <= PACE_AHEAD/.test(scr) && /Math\.abs\(\(e\.tot\[i\.stat\] \|\| 0\) - Number\(i\.current\)\) > 2/.test(scr) && /g\.d < today/.test(scr)
     && /function paceLine\(i\)/.test(page) && /p\.rule !== "front"/.test(page) && /"Tonight it would be" : "On pace for"/.test(page)
-    && /`pace`/.test(nl) && /would be the 5th-fewest games since 1996-97 \(205, with\s+Kevin Durant\)/.test(nl) && /since 1996-97/.test(nl),
+    && /`pace`/.test(nl) && /would be the fewest games since 1973-74 \(24, with\s+David Thompson\)/.test(nl) && /1979-80/.test(nl) && /1983-84/.test(nl),
     "pace (0.325.0): the build asks only for tonight (a chance tonight) or a game within five, with his total as our own count has it; the home page says a front place under the milestone; docs/NBA-LIVE.md has the card's words");
 }
 const snapDir = path.join(root, "tests", "expected");

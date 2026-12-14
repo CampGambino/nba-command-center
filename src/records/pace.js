@@ -8,11 +8,15 @@
  * acuff point."
  *
  * The table (src/data/milestone-pace-<season>.json, tools/milestone-pace.mjs) is counted from every regular-season box
- * score since 1996-97 (the PC's quarter files), for players whose whole career is in them: at each round number, the
- * fewest games and the youngest ages it was reached at, and how many players have reached it. This season's games are
+ * score in the files, for players whose whole career is in them: at each round number, the fewest games and the
+ * youngest ages it was reached at, and how many players have reached it. 0.325.0 had the PC's quarter files, 1996-97 on.
+ * 0.326.0 (the user, 12/13, asked whether NBA.com's older game logs may be read: "Definitely use nba.com") adds 1973-74
+ * to 1995-96, and the table says how far back each stat is whole (`fromBy`): points, rebounds and assists 1973-74,
+ * threes 1979-80 (the first season of the line), steals and blocks 1983-84 (the first NBA.com has for every game). This season's games are
  * added each build from the results store, on top of each player's earlier games in the career logs (seasonCrossings,
- * priorFromLogs). Everything is said "since 1996-97": Chamberlain, Jordan and
- * O'Neal are not in it.
+ * priorFromLogs). Every place is said "since" that season: a player who debuted before 1973-74 (Chamberlain, 5,000
+ * points in 133 games; Abdul-Jabbar; Robertson) is not in it. NBA games only: a player who came from the ABA is counted
+ * from his first NBA game.
  *
  * THE RULE (his, from the season test; `paceRule`):
  *   - a mark needs FIELD (30) players to have reached it, or a place means nothing;
@@ -110,13 +114,15 @@ export function paceFor({ stat, mark, games, date, dob = null, name }, table, ex
   const T = table?.stats?.[stat]?.[String(mark)];
   if (!T || !(games > 0)) return null;
   const ex = extra.filter((x) => x.stat === stat && x.mark === mark && strictKey(x.name) !== strictKey(name));
-  const n = T.n + ex.length + 1;
-  const G = [...T.g.map((r) => ({ v: r[0], name: r[1], d: r[2] })), ...ex.map((x) => ({ v: x.g, name: x.name, d: x.d }))];
+  // the table's own line for him at this mark (a mark he reached before the table's last day) is not a second player
+  const notMe = (r) => strictKey(r[1]) !== strictKey(name), mine = T.g.some((r) => !notMe(r)) ? 1 : 0;
+  const n = T.n - mine + ex.length + 1;
+  const G = [...T.g.filter(notMe).map((r) => ({ v: r[0], name: r[1], d: r[2] })), ...ex.map((x) => ({ v: x.g, name: x.name, d: x.d }))];
   const pg = G.filter((r) => r.v < games).length + 1;
   // the table keeps only its first rows: a place past them is not known exactly, and is past the back of the card anyway
   const known = (L, kept, place) => place <= kept || L.length < kept;
   const myAge = ageDays(dob, date);
-  const A = [...T.a.map((r) => ({ v: r[0], name: r[1], d: r[2], txt: r[3] })), ...ex.filter((x) => x.age != null).map((x) => ({ v: x.age, name: x.name, d: x.d, txt: x.ageTxt }))];
+  const A = [...T.a.filter(notMe).map((r) => ({ v: r[0], name: r[1], d: r[2], txt: r[3] })), ...ex.filter((x) => x.age != null).map((x) => ({ v: x.age, name: x.name, d: x.d, txt: x.ageTxt }))];
   const paRaw = myAge == null ? null : A.filter((r) => r.v < myAge).length + 1;
   const keep = table.keep || 15;
   const pgOk = known(T.g, keep, pg) ? pg : null, pa = paRaw != null && known(T.a, keep, paRaw) ? paRaw : null;
@@ -129,7 +135,7 @@ export function paceFor({ stat, mark, games, date, dob = null, name }, table, ex
     return (top.includes(all[at]) ? top : [...top, all[at]]).map((r) => [place(r), r.name, r.txt ?? r.v, r.d, ...(r.me ? [1] : [])]);
   };
   return {
-    stat, mark, rule, from: table.from, n,
+    stat, mark, rule, from: table.fromBy?.[stat] || table.from, n,
     games: pgOk ? { value: games, place: pgOk, tied: G.filter((r) => r.v === games).map((r) => r.name), rows: list(G, games) } : { value: games, place: null },
     age: myAge == null ? null : pa ? { text: ageText(dob, date), place: pa, rows: list(A, myAge, ageText(dob, date)) } : { text: ageText(dob, date), place: null },
   };

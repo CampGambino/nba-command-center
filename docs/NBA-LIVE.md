@@ -301,20 +301,24 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   before; only the ended card's words differ.
 - **A round number that would be among the fewest games or the youngest says so** (v84; the user, 12/13, of the "nearing
   5,000 points" card for Victor Wembanyama: "is this a record or close to it? whether games played or age?"). The site
-  works it out (`watch.json`, an item's `pace`; counted from every regular-season box score since 1996-97, for players whose
-  whole career is in those files) and decides who gets it: a place in the top 5 by games or by age, at a mark of 1,000 or
-  more (250 or more in threes, steals and blocks) or at any tracked mark in points; a smaller mark in another stat only
-  when he is first. The bridge words it on the milestone card (`cc-<player id>-<game id>-watch`), only when the place was
-  worked out for tonight:
-  - before: "Victor Wembanyama (SAS) — nearing 5,000 points career · would be the 5th-fewest games since 1996-97 (205, with
-    Kevin Durant)"; by age: "· would be the 2nd-youngest since 1996-97 (19y 304d)"; both: "the 5th-fewest games since
-    1996-97 (205) · 3rd-youngest (21y 300d)";
-  - after: "… — reaches 5,000 points career · the 5th-fewest games since 1996-97 (205, with Kevin Durant)";
-  - the back has the list or lists ("⏱️ Fewest games to 5,000 points · since 1996-97", "🎂 Youngest to …"), the first five
+  works it out (`watch.json`, an item's `pace`) and decides who gets it: a place in the top 5 by games or by age, at a mark
+  of 1,000 or more (250 or more in threes, steals and blocks) or at any tracked mark in points; a smaller mark in another
+  stat only when he is first. The bridge words it on the milestone card (`cc-<player id>-<game id>-watch`), only when the
+  place was worked out for tonight:
+  - before: "Darius Acuff Jr. (SAC) — nearing 600 points career · would be the fewest games since 1973-74 (24, with
+    David Thompson)"; by age: "· would be the 2nd-youngest since 1973-74 (19y 348d)"; both: "the 3rd-fewest games since
+    1983-84 (143) · 2nd-youngest (22y 9d)";
+  - after: "… — reaches 600 points career · the fewest games since 1973-74 (24, with David Thompson)";
+  - the back has the list or lists ("⏱️ Fewest games to 600 points · since 1973-74", "🎂 Youngest to …"), the first five
     and his own line, his marked "(if tonight)", the others with the year;
   - 6th to 10th: the lists on the back, nothing on the front.
   The key, icon, stat line and `chase` are as before; a card whose front gains these words is sent again once (its words
-  changed). Every place is "since 1996-97": Chamberlain, Jordan and O'Neal are not in the files.
+  changed). **How far back a place reaches is on the item (`pace.from`) and in the words** (0.326.0; no bridge change):
+  points, rebounds and assists since 1973-74; threes since 1979-80, the first season of the line; steals and blocks since
+  1983-84, the first season NBA.com has them for every game. Counted from every regular-season box score in those
+  seasons, for players whose whole NBA career is in them: a player who debuted before 1973-74 (Chamberlain, Abdul-Jabbar)
+  is not, and a player from the ABA is counted from his first NBA game. Under 0.325.0, for one evening, every place said
+  "since 1996-97"; Wembanyama's 5,000 points in 205 games was 5th by that count and is 11th by this one.
 - Its status note is the element with id `cc-bridge-note`.
 - It does not repeat a card NBA Live already makes, and no card says "N to go".
 
