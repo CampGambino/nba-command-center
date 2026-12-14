@@ -1,0 +1,143 @@
+{
+ "note": "Basketball Reference box scores, typed from the user's 13 screenshots of 12/14/26 (3:33 PM), for the games where ESPN's box score and plays agree with each other and NBA.com differs (tools/season-line-check.mjs --outside). min and pts are the player's line on the same screenshot, to show it is the same game.",
+ "by": "Basketball Reference's box score (the user's screenshot, 12/14/26)",
+ "rows": [
+  {
+   "espnId": "3975",
+   "name": "Stephen Curry",
+   "date": "2010-04-11",
+   "min": "34:34",
+   "pts": 25,
+   "stats": {
+    "tov": 4
+   }
+  },
+  {
+   "espnId": "3975",
+   "name": "Stephen Curry",
+   "date": "2014-04-13",
+   "min": "45:26",
+   "pts": 47,
+   "stats": {
+    "stl": 4
+   }
+  },
+  {
+   "espnId": "3975",
+   "name": "Stephen Curry",
+   "date": "2017-04-12",
+   "min": "28:27",
+   "pts": 20,
+   "stats": {
+    "tov": 6
+   }
+  },
+  {
+   "espnId": "3442",
+   "name": "DeAndre Jordan",
+   "date": "2012-04-25",
+   "min": "29:15",
+   "pts": 5,
+   "stats": {
+    "blk": 0
+   }
+  },
+  {
+   "espnId": "3064514",
+   "name": "Julius Randle",
+   "date": "2017-04-07",
+   "min": "33:40",
+   "pts": 25,
+   "stats": {
+    "fga": 13,
+    "oreb": 4,
+    "reb": 5
+   }
+  },
+  {
+   "espnId": "6609",
+   "name": "Khris Middleton",
+   "date": "2017-04-10",
+   "min": "35:38",
+   "pts": 15,
+   "stats": {
+    "dreb": 6,
+    "reb": 7
+   }
+  },
+  {
+   "espnId": "3133628",
+   "name": "Myles Turner",
+   "date": "2017-04-10",
+   "min": "28:21",
+   "pts": 18,
+   "stats": {
+    "stl": 3,
+    "blk": 3
+   }
+  },
+  {
+   "espnId": "2990984",
+   "name": "Buddy Hield",
+   "date": "2017-04-11",
+   "min": "32:33",
+   "pts": 30,
+   "stats": {
+    "reb": 5,
+    "dreb": 4
+   }
+  },
+  {
+   "espnId": "4395628",
+   "name": "Zion Williamson",
+   "date": "2023-10-28",
+   "min": "28:05",
+   "pts": 24,
+   "stats": {
+    "stl": 1
+   }
+  },
+  {
+   "espnId": "4871145",
+   "name": "Josh Giddey",
+   "date": "2023-12-14",
+   "min": "28:45",
+   "pts": 18,
+   "stats": {
+    "stl": 2
+   }
+  },
+  {
+   "espnId": "4431675",
+   "name": "Trendon Watford",
+   "date": "2025-11-17",
+   "min": "18:56",
+   "pts": 8,
+   "stats": {
+    "dreb": 3,
+    "reb": 4
+   }
+  },
+  {
+   "espnId": "2595516",
+   "name": "Norman Powell",
+   "date": "2025-12-18",
+   "min": "32:39",
+   "pts": 24,
+   "stats": {
+    "dreb": 6,
+    "reb": 6
+   }
+  },
+  {
+   "espnId": "4432816",
+   "name": "LaMelo Ball",
+   "date": "2026-02-19",
+   "min": "31:17",
+   "pts": 11,
+   "stats": {
+    "blk": 0
+   }
+  }
+ ]
+}

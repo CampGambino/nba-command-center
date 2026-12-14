@@ -20,7 +20,14 @@
  * A game where the recount cannot rebuild the player's other numbers from the plays (`rest`) is not used.
  * `right` is set only on an "NBA.com" line.
  *
- *   NODE_USE_ENV_PROXY=1 node tools/season-line-check.mjs <lines.json> <work dir> [--out <file>]
+ * An outside box score settles what ESPN's two cannot (0.332.1): `--outside <file>` gives numbers typed from a box score of
+ * another house ({ by, rows: [{ espnId, date, pts, stats: { stat: value } }] }; src/data/boxchecks/season-lines-outside-*.json).
+ * A game that is not already NBA.com's goes to whichever of the two the outside number equals (`withOutside`). On 12/14/26
+ * the user sent Basketball Reference's box score of all 13 "ESPN twice" games: every one of the 19 numbers was NBA.com's.
+ * A rebound split follows the total (`splitFollows`): when his rebounds are settled for NBA.com and the two houses agree on
+ * the other half of the split, the half they differ on is settled with it.
+ *
+ *   NODE_USE_ENV_PROXY=1 node tools/season-line-check.mjs <lines.json> <work dir> [--out <file>] [--outside <file>]
  *
  * <lines.json>: [{ espnId, name, season: "2016-17", stat, espn, nba }, …] (stat: gp pts reb oreb dreb ast stl blk tov
  * fgm fga fg3m fg3a ftm fta). <work dir> keeps every answer once (raw/), so a second run asks for nothing.
@@ -60,6 +67,31 @@ export function verdictOf({ espn, nba, plays, rest }) {
   return { verdict: "open", why: `the plays give ${plays}, neither number` };
 }
 
+/**
+ * A game's verdict with an outside box score's number (pure; tested). A game ESPN's own plays already gave to NBA.com
+ * keeps that verdict and notes the outside number; otherwise the outside number decides between the two, or settles nothing
+ * when it is neither.
+ */
+export function withOutside(g, value, by) {
+  if (value == null) return g;
+  const out = { ...g, outside: value, outsideBy: by };
+  if (value === g.nba && value !== g.espn) return { ...out, verdict: "NBA.com", why: g.verdict === "NBA.com" ? g.why : `${by} has NBA.com's number; ESPN's box score and plays have their own` };
+  if (value === g.espn && value !== g.nba) return { ...out, verdict: "ESPN", why: `${by} has ESPN's number` };
+  return { ...out, verdict: "open", why: `${by} gives ${value}, neither number` };
+}
+
+/**
+ * A rebound split follows the total (pure; tested). line: an offensive or defensive rebounds line that is not settled;
+ * reb: the same player-season's rebounds line; the two houses agree on the other half when ESPN's total minus its half
+ * equals NBA.com's total minus its half. -> the settled line, or the line as it was.
+ */
+export function splitFollows(line, reb) {
+  if (!line || !reb || line.verdict === "NBA.com" || !/^[od]reb$/.test(line.stat) || reb.verdict !== "NBA.com") return line;
+  if (reb.espn - line.espn !== reb.nba - line.nba) return line;
+  const other = line.stat === "dreb" ? "offensive" : "defensive";
+  return { ...line, verdict: "NBA.com", right: line.nba, why: `his rebounds are settled at ${reb.nba} and both have ${reb.nba - line.nba} ${other} rebounds, so the rest is ${line.nba}` };
+}
+
 /** A season line's verdict from its games (pure; tested): settled only when the games found add up to the whole difference. */
 export function lineVerdict(line, games) {
   const gap = line.espn - line.nba, found = games.reduce((a, g) => a + (g.espn - g.nba), 0);
@@ -71,12 +103,13 @@ export function lineVerdict(line, games) {
   if (line.sumEspn != null && line.sumEspn !== line.espn) return { verdict: "open", why: `ESPN's games add up to ${line.sumEspn}, its season line says ${line.espn}; ${games.length} game(s) differ from NBA.com` };
   if (found !== gap) return { verdict: "open", why: `the games found add up to ${found > 0 ? "+" : ""}${found}, the season lines differ by ${gap > 0 ? "+" : ""}${gap}` };
   const vs = new Set(games.map((g) => g.verdict));
-  if (vs.size === 1 && !vs.has("open")) return { verdict: [...vs][0], ...([...vs][0] === "NBA.com" ? { right: line.nba } : {}), why: games.length === 1 ? games[0].why : `all ${games.length} games` };
+  if (vs.size === 1 && !vs.has("open")) return { verdict: [...vs][0], ...([...vs][0] === "NBA.com" ? { right: line.nba } : [...vs][0] === "ESPN" ? { right: line.espn } : {}), why: games.length === 1 ? games[0].why : `all ${games.length} games` };
   return { verdict: "open", why: games.map((g) => `${g.date}: ${g.verdict}`).join("; ") };
 }
 
 async function main() {
-  const args = process.argv.slice(2), [linesFile, work] = args, outAt = args.indexOf("--out");
+  const args = process.argv.slice(2), [linesFile, work] = args, outAt = args.indexOf("--out"), osAt = args.indexOf("--outside");
+  const OUTSIDE = osAt >= 0 ? JSON.parse(fs.readFileSync(args[osAt + 1], "utf8")) : null, outsideOdd = [];
   if (!linesFile || !work) { console.error("usage: season-line-check.mjs <lines.json> <work dir> [--out <file>]"); process.exit(2); }
   const raw = path.join(work, "raw"); fs.mkdirSync(raw, { recursive: true });
   const lines = JSON.parse(fs.readFileSync(linesFile, "utf8"));
@@ -188,6 +221,11 @@ async function main() {
         const rest = rec ? { same: others.filter((k) => rec[k] === mine[k]).length, of: others.length } : null;
         g.plays = rec ? rec[l.stat] : null; g.rest = rest;
         Object.assign(g, verdictOf({ espn: g.espn, nba: g.nba, plays: g.plays, rest }));
+        const o = (OUTSIDE?.rows || []).find((x) => String(x.espnId) === String(espnId) && x.date === g.date);
+        if (o && o.stats?.[l.stat] != null) {
+          if (o.pts != null && mine.pts != null && o.pts !== mine.pts) outsideOdd.push(`${name} ${g.date}: the outside line has ${o.pts} points, ESPN's ${mine.pts}; not used`);
+          else Object.assign(g, withOutside(g, o.stats[l.stat], OUTSIDE.by));
+        }
       }
       // Games ESPN has no number for: its plays are counted and laid against NBA.com's number.
       let noBox = null;
@@ -206,8 +244,12 @@ async function main() {
     }
   }
   for (const r of out) for (const g of r.games) { delete g.matchup; if (g.rest && g.rest.same === g.rest.of) delete g.rest; }
+  // a rebound split follows the total
+  for (let i = 0; i < out.length; i++) out[i] = splitFollows(out[i], out.find((r) => r.espnId === out[i].espnId && r.season === out[i].season && r.stat === "reb"));
+  if (outsideOdd.length) console.log(`outside lines not used:\n  ${outsideOdd.join("\n  ")}`);
   const tally = {}; for (const r of out) tally[r.verdict] = (tally[r.verdict] || 0) + 1;
   console.log(`\n${out.length} lines: ${Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(", ")} | requests: ESPN ${count.espn}, stats.nba.com ${count.nba}`);
-  if (outAt >= 0) fs.writeFileSync(args[outAt + 1], JSON.stringify({ asOf: new Date().toISOString().slice(0, 10), source: "tools/season-line-check.mjs: ESPN's and NBA.com's game logs, ESPN's box scores, and a recount from ESPN's play-by-play", verdicts: "NBA.com = settled for NBA.com's number (ESPN's own plays or ESPN's own games give it; `right` is the number); ESPN twice = ESPN's box and plays agree with each other, NBA.com differs: not settled, needs an outside box score; open = not settled", tally, lines: out }, null, 1) + "\n");
+  if (outAt >= 0) fs.writeFileSync(args[outAt + 1], JSON.stringify({ asOf: new Date().toISOString().slice(0, 10), source: "tools/season-line-check.mjs: ESPN's and NBA.com's game logs, ESPN's box scores, and a recount from ESPN's play-by-play", verdicts: "NBA.com = settled for NBA.com's number (ESPN's own plays, ESPN's own games or an outside box score give it; `right` is the number); ESPN = settled for ESPN's by an outside box score; ESPN twice = ESPN's box and plays agree with each other, NBA.com differs: not settled, needs an outside box score; open = not settled",
+    ...(OUTSIDE ? { outside: OUTSIDE.by } : {}), tally, lines: out }, null, 1) + "\n");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e.message); process.exit(1); });
