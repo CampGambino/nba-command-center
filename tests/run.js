@@ -12457,6 +12457,37 @@ await bridgeChecks(ok, root);
       "workflow tools (0.331.1): every tool a workflow runs is pinned by its full commit with the version beside it, one commit a tool across all the workflows, and actions/setup-node is v7.2.0's commit (read from github.com's tag on 12/14)",
       JSON.stringify(Object.fromEntries(Object.entries(byTool).map(([k, s]) => [k, [...s]]))));
   }
+  {
+    // 0.332.0 (the user, 12/14, of the 37 ESPN season lines that differ from NBA.com's: "Does the system not have a mechanic to
+    // double and triple check why it is different and come to conclusion?", then "Sure to espn/nba checker").
+    // tools/season-line-check.mjs finds the game and counts it a third time from ESPN's plays. Held here: what each verdict
+    // means (ESPN's box and ESPN's plays agreeing is one house twice, never a settlement), and the first run's result file.
+    const { verdictOf, lineVerdict } = await import("../tools/season-line-check.mjs");
+    const full = { same: 11, of: 11 };
+    const v = [verdictOf({ espn: 7, nba: 6, plays: 6, rest: full }), verdictOf({ espn: 4, nba: 3, plays: 4, rest: full }), verdictOf({ espn: 4, nba: 3, plays: null, rest: null }),
+      verdictOf({ espn: 4, nba: 3, plays: 5, rest: full }), verdictOf({ espn: 7, nba: 6, plays: 6, rest: { same: 6, of: 11 } })].map((x) => x.verdict);
+    const line = { espn: 140, nba: 139, sumEspn: 140, sumNba: 139 };
+    const lv = [
+      lineVerdict(line, [{ date: "2017-12-28", espn: 7, nba: 6, verdict: "NBA.com", why: "w" }]),                                   // one game, the whole difference
+      lineVerdict(line, [{ date: "2017-04-10", espn: 4, nba: 3, verdict: "ESPN twice", why: "w" }]),                                // found, not settled: no right number
+      lineVerdict({ ...line, espn: 141 , sumEspn: 141 }, [{ date: "2017-12-28", espn: 7, nba: 6, verdict: "NBA.com", why: "w" }]),  // one of two found
+      lineVerdict({ espn: 207, nba: 206, sumEspn: 206, sumNba: 206 }, []),                                                           // ESPN's own games give NBA.com's number
+      lineVerdict({ espn: 645, nba: 644, sumEspn: null, sumNba: 644, noBox: { games: 75, playsAgree: 73 } }, []),                    // no ESPN number for 75 games
+    ];
+    ok(v.join() === "NBA.com,ESPN twice,open,open,open" && lv.map((x) => x.verdict).join() === "NBA.com,ESPN twice,open,NBA.com,open" && lv[0].right === 139 && !("right" in lv[1]) && lv[3].right === 206,
+      "season-line check (0.332.0): ESPN's plays giving NBA.com's number settle a game for NBA.com; ESPN's box and plays agreeing is \"ESPN twice\" and settles nothing; a recount that can't rebuild his other numbers, or no plays, is open; a line is settled only when its games add up to the whole difference, or when ESPN's own games add up to NBA.com's number",
+      JSON.stringify({ v, lv }));
+    const sl = JSON.parse(fs.readFileSync(new URL("../src/data/boxchecks/season-lines-2026-12-14.json", import.meta.url), "utf8"));
+    const by = (k) => sl.lines.filter((r) => r.verdict === k), twice = by("ESPN twice"), twiceGames = [...new Set(twice.flatMap((r) => r.games.map((g) => `${g.date} ${g.game}`)))];
+    const turner = sl.lines.find((r) => r.name === "Myles Turner" && r.stat === "blk"), davis = sl.lines.find((r) => r.name === "Anthony Davis" && r.stat === "reb");
+    ok(sl.lines.length === 37 && by("NBA.com").length === 16 && twice.length === 19 && by("open").length === 2
+      && by("NBA.com").every((r) => r.right === r.nba) && sl.lines.every((r) => r.verdict === "NBA.com" || !("right" in r))
+      && sl.lines.every((r) => r.games.every((g) => g.verdict !== "NBA.com" || g.plays === g.nba)) && twice.every((r) => r.games.every((g) => g.plays === g.espn && g.espn !== g.nba))
+      && twiceGames.length === 13 && [...new Set(twice.flatMap((r) => r.games.filter((g) => g.daysToLast <= 5).map((g) => `${g.date} ${g.game}`)))].length === 8
+      && turner.verdict === "ESPN twice" && turner.games[0].date === "2017-04-10" && davis.verdict === "NBA.com" && davis.right === 831 && davis.espnBoxBlank === 75,
+      "season-line check, the first run (12/14/26): of the 37 lines, 16 are settled for NBA.com's number with it as `right`, 19 are ESPN twice (13 games, 8 of them in a season's last six days; Myles Turner's blocks of 4/10/2017, which Basketball Reference settled for NBA.com on 12/10, among them) and 2 are open; no line that is not settled carries a right number",
+      JSON.stringify({ tally: sl.tally, twiceGames }));
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)

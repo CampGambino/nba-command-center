@@ -1,0 +1,904 @@
+{
+ "asOf": "2026-12-14",
+ "source": "tools/season-line-check.mjs: ESPN's and NBA.com's game logs, ESPN's box scores, and a recount from ESPN's play-by-play",
+ "verdicts": "NBA.com = settled for NBA.com's number (ESPN's own plays or ESPN's own games give it; `right` is the number); ESPN twice = ESPN's box and plays agree with each other, NBA.com differs: not settled, needs an outside box score; open = not settled",
+ "tally": {
+  "ESPN twice": 19,
+  "open": 2,
+  "NBA.com": 16
+ },
+ "lines": [
+  {
+   "espnId": "2595516",
+   "name": "Norman Powell",
+   "season": "2025-26",
+   "stat": "reb",
+   "espn": 202,
+   "nba": 203,
+   "sumEspn": 202,
+   "sumNba": 203,
+   "games": [
+    {
+     "date": "2025-12-18",
+     "espnGame": "401810228",
+     "nbaGame": "0022500373",
+     "espn": 5,
+     "nba": 6,
+     "daysToLast": 115,
+     "game": "BKN 95, MIA 106",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "2595516",
+   "name": "Norman Powell",
+   "season": "2025-26",
+   "stat": "dreb",
+   "espn": 180,
+   "nba": 181,
+   "sumEspn": 180,
+   "sumNba": 181,
+   "games": [
+    {
+     "date": "2025-12-18",
+     "espnGame": "401810228",
+     "nbaGame": "0022500373",
+     "espn": 5,
+     "nba": 6,
+     "daysToLast": 115,
+     "game": "BKN 95, MIA 106",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "4871145",
+   "name": "Josh Giddey",
+   "season": "2023-24",
+   "stat": "stl",
+   "espn": 52,
+   "nba": 51,
+   "sumEspn": 52,
+   "sumNba": 51,
+   "games": [
+    {
+     "date": "2023-12-14",
+     "espnGame": "401584952",
+     "nbaGame": "0022300324",
+     "espn": 3,
+     "nba": 2,
+     "daysToLast": 122,
+     "game": "SAC 128, OKC 123",
+     "plays": 3,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "2990984",
+   "name": "Buddy Hield",
+   "season": "2016-17",
+   "stat": "reb",
+   "espn": 270,
+   "nba": 269,
+   "sumEspn": 270,
+   "sumNba": 269,
+   "espnBoxBlank": 58,
+   "games": [
+    {
+     "date": "2017-04-11",
+     "espnGame": "400900594",
+     "nbaGame": "0021601216",
+     "espn": 6,
+     "nba": 5,
+     "daysToLast": 1,
+     "game": "SAC 129, PHX 104",
+     "plays": 6,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "2990984",
+   "name": "Buddy Hield",
+   "season": "2016-17",
+   "stat": "dreb",
+   "espn": 235,
+   "nba": 234,
+   "sumEspn": null,
+   "sumNba": 234,
+   "espnBoxBlank": 58,
+   "noBox": {
+    "games": 58,
+    "playsAgree": 54,
+    "differ": [
+     {
+      "date": "2017-02-08",
+      "espnGame": "400900194",
+      "plays": 1,
+      "nba": 2
+     },
+     {
+      "date": "2017-01-09",
+      "espnGame": "400899989",
+      "plays": 4,
+      "nba": 3
+     },
+     {
+      "date": "2017-01-07",
+      "espnGame": "400899974",
+      "plays": 4,
+      "nba": 5
+     },
+     {
+      "date": "2016-12-05",
+      "espnGame": "400899752",
+      "plays": 2,
+      "nba": 3
+     }
+    ]
+   },
+   "games": [
+    {
+     "date": "2017-04-11",
+     "espnGame": "400900594",
+     "nbaGame": "0021601216",
+     "espn": 5,
+     "nba": 4,
+     "daysToLast": 1,
+     "game": "SAC 129, PHX 104",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "open",
+   "why": "ESPN has no box score for 58 of his games, and its plays differ from NBA.com in 4 of them"
+  },
+  {
+   "espnId": "4432822",
+   "name": "Isaac Okoro",
+   "season": "2023-24",
+   "stat": "reb",
+   "espn": 207,
+   "nba": 206,
+   "sumEspn": 206,
+   "sumNba": 206,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 206,
+   "why": "ESPN's own games add up to 206, NBA.com's number; only ESPN's season line says 207"
+  },
+  {
+   "espnId": "4432822",
+   "name": "Isaac Okoro",
+   "season": "2023-24",
+   "stat": "dreb",
+   "espn": 140,
+   "nba": 139,
+   "sumEspn": 139,
+   "sumNba": 139,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 139,
+   "why": "ESPN's own games add up to 139, NBA.com's number; only ESPN's season line says 140"
+  },
+  {
+   "espnId": "3133635",
+   "name": "Jevon Carter",
+   "season": "2022-23",
+   "stat": "gp",
+   "espn": 82,
+   "nba": 81,
+   "sumEspn": 81,
+   "sumNba": 81,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 81,
+   "why": "ESPN's own games add up to 81, NBA.com's number; only ESPN's season line says 82"
+  },
+  {
+   "espnId": "3133635",
+   "name": "Jevon Carter",
+   "season": "2022-23",
+   "stat": "pts",
+   "espn": 653,
+   "nba": 651,
+   "sumEspn": 651,
+   "sumNba": 651,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 651,
+   "why": "ESPN's own games add up to 651, NBA.com's number; only ESPN's season line says 653"
+  },
+  {
+   "espnId": "3133635",
+   "name": "Jevon Carter",
+   "season": "2022-23",
+   "stat": "ftm",
+   "espn": 33,
+   "nba": 31,
+   "sumEspn": 31,
+   "sumNba": 31,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 31,
+   "why": "ESPN's own games add up to 31, NBA.com's number; only ESPN's season line says 33"
+  },
+  {
+   "espnId": "3133635",
+   "name": "Jevon Carter",
+   "season": "2022-23",
+   "stat": "fta",
+   "espn": 40,
+   "nba": 38,
+   "sumEspn": 38,
+   "sumNba": 38,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 38,
+   "why": "ESPN's own games add up to 38, NBA.com's number; only ESPN's season line says 40"
+  },
+  {
+   "espnId": "6583",
+   "name": "Anthony Davis",
+   "season": "2017-18",
+   "stat": "reb",
+   "espn": 832,
+   "nba": 831,
+   "sumEspn": 831,
+   "sumNba": 831,
+   "espnBoxBlank": 75,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 831,
+   "why": "ESPN's own games add up to 831, NBA.com's number; only ESPN's season line says 832"
+  },
+  {
+   "espnId": "6583",
+   "name": "Anthony Davis",
+   "season": "2017-18",
+   "stat": "dreb",
+   "espn": 645,
+   "nba": 644,
+   "sumEspn": null,
+   "sumNba": 644,
+   "espnBoxBlank": 75,
+   "noBox": {
+    "games": 75,
+    "playsAgree": 73,
+    "differ": [
+     {
+      "date": "2018-02-26",
+      "espnGame": "400975648",
+      "plays": 9,
+      "nba": 10
+     },
+     {
+      "date": "2017-10-20",
+      "espnGame": "400974444",
+      "plays": 11,
+      "nba": 9
+     }
+    ]
+   },
+   "games": [],
+   "verdict": "open",
+   "why": "no game differs where ESPN has a number; it has none for 75 games"
+  },
+  {
+   "espnId": "6609",
+   "name": "Khris Middleton",
+   "season": "2016-17",
+   "stat": "reb",
+   "espn": 122,
+   "nba": 123,
+   "sumEspn": 122,
+   "sumNba": 123,
+   "espnBoxBlank": 1,
+   "games": [
+    {
+     "date": "2017-04-10",
+     "espnGame": "400900585",
+     "nbaGame": "0021601207",
+     "espn": 6,
+     "nba": 7,
+     "daysToLast": 0,
+     "game": "MIL 89, CHA 79",
+     "plays": 6,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "6609",
+   "name": "Khris Middleton",
+   "season": "2016-17",
+   "stat": "dreb",
+   "espn": 111,
+   "nba": 112,
+   "sumEspn": null,
+   "sumNba": 112,
+   "espnBoxBlank": 1,
+   "noBox": {
+    "games": 1,
+    "playsAgree": 1,
+    "differ": []
+   },
+   "games": [
+    {
+     "date": "2017-04-10",
+     "espnGame": "400900585",
+     "nbaGame": "0021601207",
+     "espn": 5,
+     "nba": 6,
+     "daysToLast": 0,
+     "game": "MIL 89, CHA 79",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3442",
+   "name": "DeAndre Jordan",
+   "season": "2011-12",
+   "stat": "blk",
+   "espn": 135,
+   "nba": 134,
+   "sumEspn": 135,
+   "sumNba": 134,
+   "games": [
+    {
+     "date": "2012-04-25",
+     "espnGame": "320425018",
+     "nbaGame": "0021100974",
+     "espn": 1,
+     "nba": 0,
+     "daysToLast": 0,
+     "game": "NY 99, LAC 93",
+     "plays": 1,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "4431675",
+   "name": "Trendon Watford",
+   "season": "2025-26",
+   "stat": "reb",
+   "espn": 174,
+   "nba": 175,
+   "sumEspn": 174,
+   "sumNba": 175,
+   "games": [
+    {
+     "date": "2025-11-17",
+     "espnGame": "401810098",
+     "nbaGame": "0022500243",
+     "espn": 3,
+     "nba": 4,
+     "daysToLast": 146,
+     "game": "PHI 110, LAC 108",
+     "plays": 3,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "4431675",
+   "name": "Trendon Watford",
+   "season": "2025-26",
+   "stat": "dreb",
+   "espn": 136,
+   "nba": 137,
+   "sumEspn": 136,
+   "sumNba": 137,
+   "games": [
+    {
+     "date": "2025-11-17",
+     "espnGame": "401810098",
+     "nbaGame": "0022500243",
+     "espn": 2,
+     "nba": 3,
+     "daysToLast": 146,
+     "game": "PHI 110, LAC 108",
+     "plays": 2,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "4395628",
+   "name": "Zion Williamson",
+   "season": "2023-24",
+   "stat": "stl",
+   "espn": 76,
+   "nba": 77,
+   "sumEspn": 76,
+   "sumNba": 77,
+   "games": [
+    {
+     "date": "2023-10-28",
+     "espnGame": "401584718",
+     "nbaGame": "0022300090",
+     "espn": 0,
+     "nba": 1,
+     "daysToLast": 169,
+     "game": "NO 96, NY 87",
+     "plays": 0,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3064514",
+   "name": "Julius Randle",
+   "season": "2016-17",
+   "stat": "reb",
+   "espn": 637,
+   "nba": 636,
+   "sumEspn": 637,
+   "sumNba": 636,
+   "espnBoxBlank": 6,
+   "games": [
+    {
+     "date": "2017-04-07",
+     "espnGame": "400900565",
+     "nbaGame": "0021601187",
+     "espn": 6,
+     "nba": 5,
+     "daysToLast": 5,
+     "game": "LAL 98, SAC 94",
+     "plays": 6,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3064514",
+   "name": "Julius Randle",
+   "season": "2016-17",
+   "stat": "oreb",
+   "espn": 151,
+   "nba": 150,
+   "sumEspn": null,
+   "sumNba": 150,
+   "espnBoxBlank": 6,
+   "noBox": {
+    "games": 6,
+    "playsAgree": 6,
+    "differ": []
+   },
+   "games": [
+    {
+     "date": "2017-04-07",
+     "espnGame": "400900565",
+     "nbaGame": "0021601187",
+     "espn": 5,
+     "nba": 4,
+     "daysToLast": 5,
+     "game": "LAL 98, SAC 94",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3064514",
+   "name": "Julius Randle",
+   "season": "2016-17",
+   "stat": "fga",
+   "espn": 774,
+   "nba": 773,
+   "sumEspn": 774,
+   "sumNba": 773,
+   "espnBoxBlank": 6,
+   "games": [
+    {
+     "date": "2017-04-07",
+     "espnGame": "400900565",
+     "nbaGame": "0021601187",
+     "espn": 14,
+     "nba": 13,
+     "daysToLast": 5,
+     "game": "LAL 98, SAC 94",
+     "plays": 14,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "4432158",
+   "name": "Evan Mobley",
+   "season": "2023-24",
+   "stat": "oreb",
+   "espn": 112,
+   "nba": 111,
+   "sumEspn": 111,
+   "sumNba": 111,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 111,
+   "why": "ESPN's own games add up to 111, NBA.com's number; only ESPN's season line says 112"
+  },
+  {
+   "espnId": "4432158",
+   "name": "Evan Mobley",
+   "season": "2023-24",
+   "stat": "dreb",
+   "espn": 356,
+   "nba": 357,
+   "sumEspn": 357,
+   "sumNba": 357,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 357,
+   "why": "ESPN's own games add up to 357, NBA.com's number; only ESPN's season line says 356"
+  },
+  {
+   "espnId": "4432158",
+   "name": "Evan Mobley",
+   "season": "2023-24",
+   "stat": "fga",
+   "espn": 553,
+   "nba": 552,
+   "sumEspn": 552,
+   "sumNba": 552,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 552,
+   "why": "ESPN's own games add up to 552, NBA.com's number; only ESPN's season line says 553"
+  },
+  {
+   "espnId": "3133628",
+   "name": "Myles Turner",
+   "season": "2016-17",
+   "stat": "stl",
+   "espn": 73,
+   "nba": 74,
+   "sumEspn": 73,
+   "sumNba": 74,
+   "espnBoxBlank": 6,
+   "games": [
+    {
+     "date": "2017-04-10",
+     "espnGame": "400900581",
+     "nbaGame": "0021601203",
+     "espn": 2,
+     "nba": 3,
+     "daysToLast": 2,
+     "game": "PHI 111, IND 120",
+     "plays": 2,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3133628",
+   "name": "Myles Turner",
+   "season": "2016-17",
+   "stat": "blk",
+   "espn": 173,
+   "nba": 172,
+   "sumEspn": 173,
+   "sumNba": 172,
+   "espnBoxBlank": 6,
+   "games": [
+    {
+     "date": "2017-04-10",
+     "espnGame": "400900581",
+     "nbaGame": "0021601203",
+     "espn": 4,
+     "nba": 3,
+     "daysToLast": 2,
+     "game": "PHI 111, IND 120",
+     "plays": 4,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "6442",
+   "name": "Kyrie Irving",
+   "season": "2017-18",
+   "stat": "tov",
+   "espn": 140,
+   "nba": 139,
+   "sumEspn": null,
+   "sumNba": 139,
+   "espnBoxBlank": 3,
+   "noBox": {
+    "games": 3,
+    "playsAgree": 3,
+    "differ": []
+   },
+   "games": [
+    {
+     "date": "2017-12-28",
+     "espnGame": "400975263",
+     "nbaGame": "0021700517",
+     "espn": 7,
+     "nba": 6,
+     "daysToLast": 73,
+     "game": "BOS 99, HOU 98",
+     "plays": 6,
+     "verdict": "NBA.com",
+     "why": "ESPN's own plays give NBA.com's number"
+    }
+   ],
+   "verdict": "NBA.com",
+   "right": 139,
+   "why": "ESPN's own plays give NBA.com's number"
+  },
+  {
+   "espnId": "3975",
+   "name": "Stephen Curry",
+   "season": "2009-10",
+   "stat": "tov",
+   "espn": 244,
+   "nba": 243,
+   "sumEspn": 244,
+   "sumNba": 243,
+   "games": [
+    {
+     "date": "2010-04-11",
+     "espnGame": "300411009",
+     "nbaGame": "0020901200",
+     "espn": 5,
+     "nba": 4,
+     "daysToLast": 3,
+     "game": "GS 120, OKC 117",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3975",
+   "name": "Stephen Curry",
+   "season": "2013-14",
+   "stat": "stl",
+   "espn": 127,
+   "nba": 128,
+   "sumEspn": 127,
+   "sumNba": 128,
+   "espnBoxBlank": 5,
+   "games": [
+    {
+     "date": "2014-04-13",
+     "espnGame": "400490074",
+     "nbaGame": "0021301201",
+     "espn": 3,
+     "nba": 4,
+     "daysToLast": 1,
+     "game": "POR 119, GS 117",
+     "plays": 3,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3975",
+   "name": "Stephen Curry",
+   "season": "2016-17",
+   "stat": "tov",
+   "espn": 238,
+   "nba": 239,
+   "sumEspn": null,
+   "sumNba": 239,
+   "espnBoxBlank": 5,
+   "noBox": {
+    "games": 5,
+    "playsAgree": 5,
+    "differ": []
+   },
+   "games": [
+    {
+     "date": "2017-04-12",
+     "espnGame": "400900607",
+     "nbaGame": "0021601229",
+     "espn": 5,
+     "nba": 6,
+     "daysToLast": 0,
+     "game": "GS 109, LAL 94",
+     "plays": 5,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "4277961",
+   "name": "Jaren Jackson Jr.",
+   "season": "2023-24",
+   "stat": "fga",
+   "espn": 1161,
+   "nba": 1162,
+   "sumEspn": 1161,
+   "sumNba": 1162,
+   "games": [
+    {
+     "date": "2023-10-27",
+     "espnGame": "401584706",
+     "nbaGame": "0022300078",
+     "espn": 12,
+     "nba": 13,
+     "daysToLast": 159,
+     "game": "MEM 104, DEN 108",
+     "plays": 13,
+     "verdict": "NBA.com",
+     "why": "ESPN's own plays give NBA.com's number"
+    }
+   ],
+   "verdict": "NBA.com",
+   "right": 1162,
+   "why": "ESPN's own plays give NBA.com's number"
+  },
+  {
+   "espnId": "4066336",
+   "name": "Lauri Markkanen",
+   "season": "2022-23",
+   "stat": "fga",
+   "espn": 1144,
+   "nba": 1145,
+   "sumEspn": 1145,
+   "sumNba": 1145,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 1145,
+   "why": "ESPN's own games add up to 1145, NBA.com's number; only ESPN's season line says 1144"
+  },
+  {
+   "espnId": "4066336",
+   "name": "Lauri Markkanen",
+   "season": "2022-23",
+   "stat": "fg3a",
+   "espn": 510,
+   "nba": 511,
+   "sumEspn": 511,
+   "sumNba": 511,
+   "games": [],
+   "verdict": "NBA.com",
+   "right": 511,
+   "why": "ESPN's own games add up to 511, NBA.com's number; only ESPN's season line says 510"
+  },
+  {
+   "espnId": "4432816",
+   "name": "LaMelo Ball",
+   "season": "2022-23",
+   "stat": "fta",
+   "espn": 121,
+   "nba": 122,
+   "sumEspn": 121,
+   "sumNba": 122,
+   "games": [
+    {
+     "date": "2023-02-02",
+     "espnGame": "401468936",
+     "nbaGame": "0022200781",
+     "espn": 2,
+     "nba": 3,
+     "daysToLast": 25,
+     "game": "CHI 114, CHA 98",
+     "plays": 3,
+     "verdict": "NBA.com",
+     "why": "ESPN's own plays give NBA.com's number"
+    }
+   ],
+   "verdict": "NBA.com",
+   "right": 122,
+   "why": "ESPN's own plays give NBA.com's number"
+  },
+  {
+   "espnId": "4432816",
+   "name": "LaMelo Ball",
+   "season": "2025-26",
+   "stat": "blk",
+   "espn": 18,
+   "nba": 17,
+   "sumEspn": 18,
+   "sumNba": 17,
+   "games": [
+    {
+     "date": "2026-02-19",
+     "espnGame": "401810647",
+     "nbaGame": "0022500792",
+     "espn": 1,
+     "nba": 0,
+     "daysToLast": 52,
+     "game": "CHA 101, HOU 105",
+     "plays": 1,
+     "verdict": "ESPN twice",
+     "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+    }
+   ],
+   "verdict": "ESPN twice",
+   "why": "ESPN's box score and its plays agree with each other and NBA.com differs: one house twice, so not settled"
+  },
+  {
+   "espnId": "3202",
+   "name": "Kevin Durant",
+   "season": "2015-16",
+   "stat": "fg3a",
+   "espn": 482,
+   "nba": 481,
+   "sumEspn": 482,
+   "sumNba": 481,
+   "espnBoxBlank": 4,
+   "games": [
+    {
+     "date": "2016-03-31",
+     "espnGame": "400829013",
+     "nbaGame": "0021501126",
+     "espn": 9,
+     "nba": 8,
+     "daysToLast": 11,
+     "game": "OKC 119, LAC 117",
+     "plays": 8,
+     "verdict": "NBA.com",
+     "why": "ESPN's own plays give NBA.com's number"
+    }
+   ],
+   "verdict": "NBA.com",
+   "right": 481,
+   "why": "ESPN's own plays give NBA.com's number"
+  }
+ ]
+}
