@@ -303,7 +303,13 @@ function comboLine(i) {
   if (i.liveHit) return c.when === "tonight" ? `<div class="meta pace">⏱️ ${esc(c.say.charAt(0).toUpperCase() + c.say.slice(1))}</div>` : "";
   return `<div class="meta pace">⏱️ ${c.when === "tonight" ? "Tonight it would be" : "On pace for"} ${esc(c.say)}</div>`;
 }
-function describe(i) { return describe0(i) + paceLine(i) + comboLine(i); }
+// 0.330.0: a record still ahead of him with its deadline near (watch.json `chase`, src/records/chase.js; the list: chase.html)
+function chaseLine(i) {
+  const c = i.chase;
+  if (!c || !c.say || i.liveHit) return "";
+  return `<div class="meta pace">⏳ ${esc(c.say.charAt(0).toUpperCase() + c.say.slice(1))} · <a href="chase.html">all chases</a></div>`;
+}
+function describe(i) { return describe0(i) + paceLine(i) + comboLine(i) + chaseLine(i); }
 function describe0(i) {
   if (i.liveHit) {
     return i.kind === "pass"

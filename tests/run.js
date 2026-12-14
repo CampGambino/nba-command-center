@@ -3838,7 +3838,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 84;/.test(br) && /\{"version": 84\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 85;/.test(br) && /\{"version": 85\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -5833,7 +5833,7 @@ await bridgeChecks(ok, root);
       .replace('<a class="on" href="matchups.html">Tonight\'s matchups</a><a href="situations.html">Team situations</a>', '<a href="matchups.html">Tonight\'s matchups</a><a class="on" href="situations.html">Team situations</a>') === sit;
     const pagesH = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")), navOk = pagesH.every((f) => /href="standings\.html"[^>]*>Standings<\/a>/.test(fs.readFileSync(path.join(root, "docs", f), "utf8")));
     const tr2 = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), ldr = fs.readFileSync(path.join(root, "docs", "leaders.html"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
-    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 17   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html; 17 with 0.316.0's homeroad.html */
+    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 18   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html; 17 with 0.316.0's homeroad.html; 18 with 0.330.0's chase.html */
       && /body\[data-view="situations"\] \.v-standings, body\[data-view="standings"\] \.v-situations \{ display: none; \}/.test(sit) && sit.indexOf('<div class="v-standings">') < sit.indexOf('<h2 id="allteams">All teams</h2>') && sit.indexOf("Most unusual records") < sit.indexOf('<div class="v-standings">')
       && /id="sgroup"/.test(tr2) && /sgroup !== "off" && !cat/.test(tr2) && /data-g="player"/.test(tr2) && /const PER = 25/.test(nat) && /id="ppager"/.test(nat) && ldr.indexOf("<h2>50-40-90 watch</h2>") < ldr.indexOf('<details id="shootbox"') && !/<h2>Shooting lines/.test(ldr)
       && /"standings\.html#rest"/.test(idx) && /"standings\.html#standings"/.test(idx),
@@ -12335,9 +12335,55 @@ await bridgeChecks(ok, root);
       "combinations (0.328.0): this season's marks count (a rookie there before him takes the first place), a player who gets there the same day does not, and his own line in the file is not another player");
     const scr328 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), home328 = fs.readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"), tool328 = fs.readFileSync(new URL("../tools/milestone-pace.mjs", import.meta.url), "utf8");
     ok(/delete i\.pace; delete i\.combo;/.test(scr328) && /if \(cIndex && !\(p && \(p\.only \|\| p\.games\?\.place === 1 \|\| p\.age\?\.place === 1\)\)\)/.test(scr328) && /comboIndex\(JSON\.parse\(\(await import\("node:zlib"\)\)\.gunzipSync\(/.test(scr328) && /totals: e\.tot \}, cIndex, table\.fromBy/.test(scr328)
-      && /function comboLine\(i\)/.test(home328) && /return describe0\(i\) \+ paceLine\(i\) \+ comboLine\(i\);/.test(home328) && /milestone-marks-/.test(tool328)
-      && !/combo/.test(fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8").slice(fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8").indexOf("function paceBits"), fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8").indexOf("function paceBits") + 2500)),
-      "combinations (0.328.0): the build asks for one only when the single stat does not already have him first and writes it as the item's `combo`; the home page tells it under the single-stat line; the bridge (v84) does not read it");
+      && /function comboLine\(i\)/.test(home328) && /return describe0\(i\) \+ paceLine\(i\) \+ comboLine\(i\) \+ chaseLine\(i\);/.test(home328) && /milestone-marks-/.test(tool328)
+      && /var c = i\.combo, cw = c && c\.when === "tonight" && c\.say \? String\(c\.say\) : "";/.test(fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8")),
+      "combinations (0.328.0; 0.330.0): the build asks for one only when the single stat does not already have him first and writes it as the item's `combo`; the home page tells it under the single-stat line; the bridge reads it from v85, tonight's only");
+  }
+  {
+    // 0.330.0 (the user, 12/13: "can you also forecast to see if a player will come close to meeting an age or games record ...
+    // to see if we need to track anything specifically"; 12/14, of the chase list that forecast pointed to: "yes to the chase
+    // list. i like it", and "yep" to the plan)
+    const CH = await import("../src/records/chase.js");
+    const cal = CH.chaseCalendar("2026-10-20", "2027-04-11"), today = "2026-12-14";
+    const row = (g, a) => ({ n: 40, na: 40, g, a });
+    const tbl = { from: "1973-74", fromBy: { pts: "1973-74" }, stats: { pts: {
+      700: row([[28, "George McGinnis", "1975-12-01"], [29, "Rookie Self", "2026-12-20"]], [[7000, "Kid One", "2004-01-01", "19y 60d"]]),
+      800: row([[32, "David Thompson", "1976-01-01"]], [[7400, "Kid Two", "2005-01-01", "20y 95d"]]),
+      900: row([[35, "Michael Jordan", "1985-01-01"]], []), 1000: row([[38, "Michael Jordan", "1985-01-08"]], []), 2000: row([[60, "Michael Jordan", "1985-03-01"]], []) } } };
+    const zero = { pts: 0, reb: 0, ast: 0, fg3m: 0, stl: 0, blk: 0 };
+    const P = (o) => ({ id: "9", name: "Rookie Self", team: "SAC", dob: "2006-11-16", now: { g: 24, tot: { ...zero, pts: 613 } }, prior: { g: 0, tot: zero }, ...o });
+    const rows = CH.buildChases({ players: [P()], table: tbl, cal, today }), by = (m, how) => rows.find((r) => r.mark === m && r.by === how);
+    const c7 = by(700, "games"), c8 = by(800, "games"), c9 = by(900, "games"), a8 = by(800, "age");
+    ok(rows.length === 5 && c7 && c7.need === 87 && c7.left === 4 && c7.holder === "George McGinnis" && c7.rec === 28 && c7.status === "on" && c7.needPer === 21.8 && c7.avg === 25.5 && c7.ratio === 0.85 && c7.kind === "single" && c7.team === "SAC"
+      && c8.left === 8 && c8.status === "on" && c9.left === 11 && c9.status === "close" && by(1000, "games").status === "close" && !by(2000, "games")           // 38.5 a game against 25.5: out of reach
+      && !by(700, "age")                                                                                                                                  // he is already older than the youngest was
+      && a8 && a8.holder === "Kid Two" && a8.deadline === "2027-02-19" && a8.gamesEst > 20 && a8.status === "on"
+      && rows[0] === c7 && rows.map((r) => r.by === "games" ? r.left : r.gamesEst).every((v, k, L) => k === 0 || L[k - 1] <= v)                                // soonest deadline first
+      && CH.chaseSay(c7) === "needs 87 points in his next 4 games to tie George McGinnis's 28 games to 700 points, the fewest since 1973-74 (21.8 a game; he averages 25.5)"
+      && /^needs 187 points by 2\/19\/27 to be the youngest to 800 points since 1973-74; Kid Two was 20y 95d \(about \d+ of his games, [\d.]+ a game; he averages 25\.5\)$/.test(CH.chaseSay(a8))
+      && CH.buildChases({ players: [P({ now: { g: 9, tot: { ...zero, pts: 240 } } })], table: tbl, cal, today }).length === 0                              // nine games this season: no average yet
+      && !CH.buildChases({ players: [P({ now: { g: 28, tot: { ...zero, pts: 690 } } })], table: tbl, cal, today }).some((r) => r.mark === 700 && r.by === "games")   // his 28 games are played: that one is gone
+      && CH.chaseMark("pts", 700) && !CH.chaseMark("pts", 1250) && CH.chaseMark("pts", 2000) && !CH.chaseMark("reb", 700) && CH.chaseMark("blk", 600) && !CH.chaseMark("blk", 200) && CH.chaseMark("fg3m", 1250)
+      && CH.CHASE_REACH === 1.25 && CH.CHASE_MIN_GAMES === 10 && CH.CHASE_SOON === 10 && CH.CHASE_KEEP_DAYS === 7,
+      "chase list (0.330.0): a record is the first place; a games record's deadline is the holder's game number (Darius Acuff Jr.'s case: 87 points in 4 games to tie George McGinnis's 28 to 700), an age record's the day he is as old as the holder was; listed while he needs no more than 125% of this season's average (on at or under it, close above), soonest deadline first; ten games this season for an average",
+      JSON.stringify(rows.map((r) => [r.mark, r.by, r.left ?? r.deadline, r.status, r.ratio])));
+    const prev = { rows: [c7, { ...c8, key: "k-tied" }, { ...c9, key: "k-late" }, { ...c7, key: "k-gone", rec: 20 }, { ...c7, key: "k-off", mark: 5000, rec: 400 }, { ...a8, key: "k-age" }, { ...a8, key: "k-agegone", deadline: "2026-12-10" }, { ...c7, key: "k-out", mark: 5000, rec: 30 }, { ...a8, key: "k-daypassed", mark: 5000, deadline: "2026-12-10" }, { ...c8, key: c8.key }],
+      ended: [{ ...c7, key: "old-in", ended: { date: "2026-12-10", why: "off", text: "x" } }, { ...c7, key: "old-out", ended: { date: "2026-12-07", why: "off", text: "x" } }] };
+    const X = [{ stat: "pts", mark: 700, name: "Rookie Self", g: 27, d: "2026-12-13", ageTxt: "20y 27d" }, { stat: "pts", mark: 800, name: "Rookie Self", g: 32, d: "2026-12-13", ageTxt: "20y 27d" }, { stat: "pts", mark: 900, name: "Rookie Self", g: 36, d: "2026-12-13" }];
+    const ended = CH.endedChases(prev, [c8], { today, state: () => ({ g: 36, tot: { ...zero, pts: 905 } }), crossings: X }), E = (k) => ended.find((r) => r.key === k)?.ended;
+    ok(E(c7.key).why === "set" && E(c7.key).text === "done in 27 games: the fewest, ahead of George McGinnis's 28" && E("k-tied").why === "tied" && E("k-late").why === "late" && /Michael Jordan did it in 35/.test(E("k-late").text)
+      && E("k-gone").why === "late"                                                                            // 700 reached in his 27th game against a record put at 20 here
+      && E("k-off").why === "off" && E("k-out").why === "gone" && /out of games: George McGinnis did it in 30, he has played 36/.test(E("k-out").text) && E("k-daypassed").why === "gone" && /the day passed/.test(E("k-daypassed").text)
+      && E("k-age").why === "set" && /the youngest, ahead of Kid Two/.test(E("k-age").text) && E("k-agegone").why === "late"
+      && !E(c8.key)                                                                                            // still on today's list
+      && E("old-in") && !ended.some((r) => r.key === "old-out") && ended[0].ended.date === today,
+      "chase list (0.330.0): a chase that leaves the list says why (the record, a tie, reached too late, out of games or past the day, or off the pace) and stays a week",
+      JSON.stringify(ended.map((r) => [r.key, r.ended.why, r.ended.text])));
+    const scr330 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), home330 = fs.readFileSync(new URL("../docs/index.html", import.meta.url), "utf8"), pg330 = fs.readFileSync(new URL("../docs/chase.html", import.meta.url), "utf8");
+    ok(/delete i\.pace; delete i\.combo; delete i\.chase;/.test(scr330) && /buildChases\(\{ players: Object\.keys\(before\.entering\)/.test(scr330) && /path\.join\(root, "docs", "data", "chase\.json"\)/.test(scr330) && /<= CHASE_SOON\)\[0\]/.test(scr330) && /if \(!slate\.has\(t\.team\)\) continue;/.test(scr330)
+      && /function chaseLine\(i\)/.test(home330) && /href="chase\.html">all chases<\/a>/.test(home330)
+      && /fetch\("data\/chase\.json"/.test(pg330) && /site\/nav\.js/.test(pg330) && /"chase\.html", "Records"\]/.test(fs.readFileSync(new URL("../docs/site/nav.js", import.meta.url), "utf8")) && /\["chase\.json", "Record chases", "chase\.html"\]/.test(fs.readFileSync(new URL("../docs/find.html", import.meta.url), "utf8")),
+      "chase list (0.330.0): the build writes chase.json from the same totals as the pace lines and puts a line on tonight's item when the deadline is within ten games; the Chases page reads it and is in the menu and the Index");
   }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use

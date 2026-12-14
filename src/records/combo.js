@@ -81,7 +81,7 @@ export function comboIndex(marksFile, crossings = []) {
 
 /**
  * His place at one combination. need: [[stat, mark], ...]; me: { name, games, date, dob }.
- * -> { n (players at it before his date, him included), pg, pa (null without a birthdate), tied: [names], next: [name, games] | null, young: [name, age text] | null }
+ * -> { n (players at it before his date, him included), pg, pa (null without a birthdate), tied: [names], next: [name, games] | null, young: [name, age text, age in days] | null }
  */
 export function comboRank(need, me, index) {
   const key = strictKey(me.name), day = dayOf(me.date), age = ageDays(me.dob, me.date);
@@ -96,7 +96,7 @@ export function comboRank(need, me, index) {
     if (!next || og < next[1]) next = [o.name, og];
     if (oa != null && oa >= 0) { if (age != null && oa < age) pa++; if (!young || oa < young[2]) young = [o.name, otxt, oa]; }
   }
-  return { n, pg, pa, tied, next, young: young ? [young[0], young[1]] : null };
+  return { n, pg, pa, tied, next, young };   // young: [name, age text, age in days] (0.330.0: the days, for the chase list's deadline)
 }
 
 const subsets = (arr, max) => { const o = []; for (let i = 0; i < arr.length; i++) { o.push([arr[i]]); if (max >= 2) for (let j = i + 1; j < arr.length; j++) o.push([arr[i], arr[j]]); } return o; };

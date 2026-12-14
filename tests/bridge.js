@@ -1298,8 +1298,47 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[2]?.text === "Back Only (NYK) — nearing 3,000 points career" && /Fewest games to 3,000 points/.test(near[2].back || "")
         && near[3]?.text === "Later On (NYK) — nearing 2,000 points career" && !near[3].back
         && made[0] === "Vic Tor (NYK) — reaches 5,000 points career · the 5th-fewest games since 1996-97 (205, with Kevin Durant)" && made[1] === "Coop Er (NYK) — reaches 1,500 points career · the 2nd-youngest since 1996-97 (19y 304d)"
-        && r.ctx.CC_BRIDGE.version === 84,
+        && r.ctx.CC_BRIDGE.version >= 84,
         "bridge v84: a round number that would put him in the top 5 for fewest games or youngest (the site's `pace`, for tonight) says so on the milestone card, before and after he gets there, with the lists on the back; 6th to 10th is on the back only; a place worked out for a later game adds nothing",
+        JSON.stringify([near, made]));
+    }
+    // v85 (the user, 12/14, of the plan's "the combination line on the milestone card, plus 'the first time any player has
+    // reached' for a mark only he has reached": "yep"): the site's `combo` is worded on the card when it is for tonight,
+    // alone or after the single-stat place; a mark only he has reached (`pace.only`) says so; a combination worked out
+    // for a later game adds nothing; a place for the back only still keeps off the front while the combination is on it.
+    {
+      const say = "the fewest games to 14,000 points and 4,000 assists since 1973-74 (485; next LeBron James, 575)";
+      const combo = { when: "tonight", say, need: [["ast", 4000], ["pts", 14000]], n: 58, from: "1973-74", games: { value: 485, first: true, tied: [], next: ["LeBron James", 575] }, age: null };
+      const rows = [[1, "Michael Jordan", 427, "1990-01-01"], [7, "Com Bo", 485, "2026-12-14", 1]];
+      const backPace = { rule: "back", when: "tonight", from: "1973-74", n: 300, games: { value: 485, place: 7, tied: [], rows }, age: null };
+      const only = (how) => ({ rule: "front", when: "tonight", from: "1973-74", n: 1, thin: 1, only: how, say: "x", games: { value: 1630, place: null }, age: { text: "41y 355d", place: null } });
+      const mk = (o) => item({ kind: "round", scope: "career", stat: "pts", label: "points", importance: 60, pTonight: 0.6, ...o });
+      // at most three milestone cards a game are in play at once (MAX_PER_GAME), so the five items go in two games
+      const A = [mk({ espnId: "801", player: "Com Bo", stat: "ast", label: "assists", current: 3994, target: 4000, need: 6, combo }),
+        mk({ espnId: "802", player: "Both Ways", current: 7990, target: 8000, need: 10, pace: backPace, combo: { ...combo, say: "the youngest to 8,000 points and 1,500 threes since 1979-80 (26y 1d; next Old Guy, 27y 2d)" } }),   // 8,000: a mark NBA Live's own ladder does not chase (the bridge stands down for those)
+        mk({ espnId: "805", player: "Later Combo", current: 8990, target: 9000, need: 10, combo: { ...combo, when: "2026-12-20" } })];
+      const B = [mk({ espnId: "803", player: "On Ly", current: 43490, target: 43500, need: 10, pace: only("ever") }), mk({ espnId: "804", player: "Since Only", current: 16240, target: 16250, need: 10, stat: "reb", label: "rebounds", pace: only("since") })];
+      const go = async (items, gid, box1, box2) => {
+        watch.teams.push({ team: "NYK", items });
+        const g = { id: gid, status: "live", period: 3, clock: "6:00", away: { tricode: "NY", score: 60 }, home: { tricode: "BKN", score: 58 }, boxscore: { away: box1, home: [] } };
+        const r = run({ games: [g] }); await flush(); r.ctx.runAlertChecks(); await flush();
+        const C = (id) => r.cards.get("cc-" + id + "-" + gid + "-watch"), before = Object.fromEntries(items.map((it) => [it.espnId, C(it.espnId) && { text: C(it.espnId).text, back: C(it.espnId).backHtml || null }]));
+        g.boxscore = { away: box2, home: [] }; g.away.score = 80; r.ctx.runAlertChecks(); await flush(); r.ctx.runAlertChecks(); await flush();
+        const after = Object.fromEntries(items.map((it) => [it.espnId, C(it.espnId)?.text])), version = r.ctx.CC_BRIDGE.version;
+        watch.teams.pop();
+        return { before, after, version };
+      };
+      const ra = await go(A, "g85a", [pl("801", { name: "Com Bo", ast: 3 }), pl("802", { name: "Both Ways", pts: 4 }), pl("805", { name: "Later Combo", pts: 4 })], [pl("801", { name: "Com Bo", ast: 7 }), pl("802", { name: "Both Ways", pts: 4 }), pl("805", { name: "Later Combo", pts: 4 })]);
+      const rb = await go(B, "g85b", [pl("803", { name: "On Ly", pts: 4 }), pl("804", { name: "Since Only", reb: 8 })], [pl("803", { name: "On Ly", pts: 12 }), pl("804", { name: "Since Only", reb: 8 })]);
+      const near = [ra.before["801"], ra.before["802"], rb.before["803"], rb.before["804"], ra.before["805"]], made = [ra.after["801"], rb.after["803"]], r = { ctx: { CC_BRIDGE: { version: ra.version } } };
+      ok(near[0]?.text === "Com Bo (NYK) — nearing 4,000 assists career · would be " + say && !near[0].back
+        && near[1]?.text === "Both Ways (NYK) — nearing 8,000 points career · would be the youngest to 8,000 points and 1,500 threes since 1979-80 (26y 1d; next Old Guy, 27y 2d)" && /Fewest games to 8,000 points/.test(near[1].back || "") && !/7th-fewest/.test(near[1].text)
+        && near[2]?.text === "On Ly (NYK) — nearing 43,500 points career · would be the first time any player has reached it (game 1,630, 41y 355d)"
+        && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
+        && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
+        && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
+        && r.ctx.CC_BRIDGE.version === 85,
+        "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
     // an arena record in reach: tonight's building (ATL), 56 of 62

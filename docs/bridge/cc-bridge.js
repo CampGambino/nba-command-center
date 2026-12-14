@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 84;
+  var VERSION = 85;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3885,9 +3885,25 @@ function teamStake(t, g) {
   // points to start a career"): where reaching a round number TONIGHT would put him among the fewest games and the
   // youngest since 1996-97. The site works it out and decides (watch.json `pace`, src/records/pace.js: top 5 on the
   // front, 6th to 10th on the back only); the bridge only words it. Nothing for a mark he cannot reach tonight.
+  // v85 (the user, 12/14, of the plan's "the combination line on the milestone card, plus 'the first time any player has
+  // reached' for a mark only he has reached": "yep"): an item's `combo` (a first place at several round numbers at once;
+  // the site's own words) joins the front, and a mark only he has reached (`pace.only`), which v84 said nothing for,
+  // says so. Neither has a list for the back.
   function paceBits(i) {
+    if (!i || i.kind !== "round") return null;
+    var c = i.combo, cw = c && c.when === "tonight" && c.say ? String(c.say) : "";
+    var pb = paceOne(i), fw = [pb && pb.front ? pb.words : "", cw].filter(Boolean).join(" · ");
+    if (!pb && !cw) return null;
+    return { front: !!fw, words: fw, back: pb ? pb.back : null };
+  }
+  function paceOne(i) {
     var p = i && i.pace;
     if (!p || p.when !== "tonight" || i.kind !== "round") return null;
+    if (p.only) {
+      if (p.rule !== "front") return null;
+      return { front: true, back: null, words: (p.only === "ever" ? "the first time any player has reached it" : "the first to reach it since " + p.from)
+        + (p.games && p.games.value ? " (game " + Number(p.games.value).toLocaleString() + (p.age && p.age.text ? ", " + p.age.text : "") + ")" : "") };
+    }
     var g = p.games && p.games.place ? p.games : null, a = p.age && p.age.place ? p.age : null, bits = [];
     if (g && g.place <= 10) bits.push("the " + (g.place === 1 ? "fewest" : ord(g.place) + "-fewest") + " games since " + p.from + " (" + g.value
       + (g.tied && g.tied.length ? ", with " + g.tied.slice(0, 2).join(" and ") + (g.tied.length > 2 ? " and " + (g.tied.length - 2) + " more" : "") : "") + ")");

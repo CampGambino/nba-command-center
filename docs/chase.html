@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Command Center · Record chases</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaef; --muted: #9aa3b2; --faint: #6b7383;
+    --accent: #4f9cf7; --good: #3fbf7f; --warn: #e5a93b; --bad: #e5604f; --live: #ff4d6d;
+    --radius: 12px;
+  }
+  @media all {
+    :root { --bg: #f5f6f8; --panel: #fff; --panel2: #f0f2f5; --line: #e1e4ea; --text: #161a22; --muted: #5b6474; --faint: #8a93a3; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, main, footer { max-width: 1180px; margin: 0 auto; }
+  header { padding: 18px 16px 8px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  main { padding: 0 12px 40px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 22px 4px 10px; }
+  nav { display: flex; flex-wrap: wrap; row-gap: 4px; gap: 14px; margin-top: 6px; font-size: 13.5px; }
+  nav a { color: var(--muted); text-decoration: none; padding-bottom: 2px; }
+  nav a.on { color: var(--text); border-bottom: 2px solid var(--accent); }
+  .rule { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 10px 14px; font-size: 13.5px; margin-top: 12px; }
+  .rule b { color: var(--text); } .rule summary { cursor: pointer; } .rule ul { margin: 6px 0 0 18px; padding: 0; } .rule li { margin: 2px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 4px 4px; font-size: 13.5px; }
+  .toggle { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .toggle button { background: var(--panel); color: var(--muted); border: 0; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .toggle button.on { background: var(--accent); color: #fff; }
+  select, input[type=search] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; font: inherit; max-width: 100%; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+  .card.close { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+  .card.ended { opacity: .82; }
+  .who { font-weight: 700; } .who .tm { color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .what { margin-top: 2px; }
+  .badge { float: right; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 8px; background: color-mix(in srgb, var(--good) 18%, var(--panel2)); color: var(--good); }
+  .badge.close { background: color-mix(in srgb, var(--warn) 18%, var(--panel2)); color: var(--warn); }
+  .badge.gone { background: var(--panel2); color: var(--muted); } .badge.set { background: color-mix(in srgb, var(--accent) 18%, var(--panel2)); color: var(--accent); }
+  .row { color: var(--muted); font-size: 13.5px; margin-top: 4px; } .row b { color: var(--text); }
+  .bar { height: 6px; border-radius: 4px; background: var(--panel2); margin-top: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); } .bar i.close { background: var(--warn); }
+  .small { color: var(--faint); font-size: 12.5px; }
+  footer { padding: 0 16px 30px; color: var(--faint); font-size: 12.5px; }
+</style>
+<link rel="stylesheet" href="site/chrome.css">
+<script src="site/nav.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Record chases</h1>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
+  <div class="sub" id="sub">The fewest-games and youngest records a current player can still reach, soonest deadline first.</div>
+</header>
+<main>
+  <details class="rule" id="rule">
+    <summary><b>How to read it</b></summary>
+    <ul>
+      <li>A <b>record</b> is the first place only: the fewest games or the youngest to a round career number, or to several at once. Lists start in 1973-74 (threes 1979-80; steals and blocks 1983-84), so every line says "since".</li>
+      <li>A <b>games</b> record's deadline is the holder's game number: getting there in that game ties him. An <b>age</b> record's deadline is the day he is as old as the holder was; the games he has before it are an estimate.</li>
+      <li><b>On course</b>: what he needs a game is at or under his average this season. <b>Close</b>: up to 25% over it. The average is held flat, and he needs 10 games this season to have one.</li>
+      <li>Combinations are the firsts his next 82 games would bring at that average. A chase that ends stays here a week.</li>
+    </ul>
+  </details>
+  <div class="controls">
+    <div class="toggle" id="view"><button data-v="all">All</button><button data-v="on">On course</button><button data-v="close">Close</button><button data-v="single">One stat</button><button data-v="combo">Combinations</button></div>
+    <select id="team"><option value="">All teams</option></select>
+    <input type="search" id="q" placeholder="Player">
+  </div>
+  <h2 id="liveH">Live</h2>
+  <div class="cards" id="cards"></div>
+  <h2 id="endH">Ended in the last week</h2>
+  <div class="cards" id="ended"></div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = (d) => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}` : "");
+const num = (v) => Number(v).toLocaleString("en-US");
+const UNIT = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks" };
+let D = null, VIEW = "all";
+const ENDED = { set: ["set", "RECORD"], tied: ["set", "TIED"], late: ["gone", "TOO LATE"], gone: ["gone", "GONE"], off: ["gone", "OFF THE PACE"] };
+function card(r) {
+  const e = r.ended, cls = e ? "ended" : r.status === "close" ? "close" : "";
+  const badge = e ? `<span class="badge ${ENDED[e.why]?.[0] || "gone"}">${ENDED[e.why]?.[1] || "ENDED"}</span>` : `<span class="badge ${r.status === "close" ? "close" : ""}">${r.status === "close" ? "CLOSE" : "ON COURSE"}</span>`;
+  const rec = r.by === "games" ? `${esc(r.holder)}, ${num(r.rec)} games` : `${esc(r.holder)}, ${esc(r.rec)}`;
+  const more = (r.more || []).map(([s, n]) => `${num(n)} ${UNIT[s] || s}`).join(", ");
+  const need = `<b>${num(r.need)} ${UNIT[r.stat] || r.stat}</b>${more ? ` (and ${esc(more)})` : ""}`;
+  const dl = r.by === "games" ? `in his next <b>${r.left === 1 ? "game" : `${num(r.left)} games`}</b> to tie` : `by <b>${md(r.deadline)}</b> (about ${num(r.gamesEst)} of his games)`;
+  return `<div class="card ${cls}">${badge}<div class="who">${esc(r.player)}${r.team ? `<span class="tm">${esc(r.team)}</span>` : ""}</div>
+    <div class="what">${r.by === "games" ? "Fewest games" : "Youngest"} to <b>${esc(r.what)}</b></div>
+    <div class="row">Record: ${rec} <span class="small">since ${esc(r.from || "")}</span></div>
+    ${e ? `<div class="row">${md(e.date)}: ${esc(e.text)}</div>` : `<div class="row">Needs ${need} ${dl}</div>
+    <div class="row">${r.needPer} a game against his ${r.avg} (${Math.round(r.ratio * 100)}% of his average)${r.also ? ` · ${esc(r.also)}` : ""}${r.proj?.date ? ` · at his average: ${md(r.proj.date)}, game ${num(r.proj.game)}` : ""}</div>
+    <div class="bar"><i class="${r.status === "close" ? "close" : ""}" style="width:${Math.min(100, Math.round(r.ratio * 80))}%"></i></div>`}</div>`;
+}
+function render() {
+  const team = $("team").value, q = $("q").value.trim().toLowerCase();
+  const pick = (r) => (!team || r.team === team) && (!q || r.player.toLowerCase().includes(q)) && (VIEW === "all" || (VIEW === "on" || VIEW === "close" ? r.status === VIEW : r.kind === VIEW));
+  const live = D.rows.filter(pick), gone = (D.ended || []).filter((r) => (!team || r.team === team) && (!q || r.player.toLowerCase().includes(q)));
+  $("liveH").textContent = `Live (${live.length})`;
+  $("cards").innerHTML = live.map(card).join("") || `<div class="small">Nothing to show.</div>`;
+  $("endH").style.display = gone.length ? "" : "none";
+  $("ended").innerHTML = gone.map(card).join("");
+  document.querySelectorAll("#view button").forEach((b) => b.classList.toggle("on", b.dataset.v === VIEW));
+}
+async function main() {
+  D = await fetch("data/chase.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!D) { $("cards").innerHTML = `<div class="small">The chase list has not been built yet.</div>`; $("endH").style.display = "none"; return; }
+  D.rows = D.rows || [];
+  const teams = [...new Set(D.rows.map((r) => r.team).filter(Boolean))].sort();
+  $("team").innerHTML += teams.map((t) => `<option>${esc(t)}</option>`).join("");
+  ["team", "q"].forEach((id) => $(id).addEventListener("input", render));
+  document.querySelectorAll("#view button").forEach((b) => (b.onclick = () => { VIEW = b.dataset.v; render(); }));
+  const who = new Set(D.rows.map((r) => r.id)).size;
+  $("sub").textContent = `${D.rows.length} records ${who} players can still reach, soonest deadline first. Through the games before ${md(D.today)}.`;
+  $("foot").innerHTML = `Counted from every regular-season box score since ${esc(D.from || "1973-74")}; a player who debuted earlier is not on the lists. Averages are this season's, held flat: read the percentage, not the date. Combinations are tried from his own round numbers (the 1,000s; 500 and the 250s from 1,000 in threes, steals and blocks).`;
+  render();
+}
+main();
+</script>
+</body>
+</html>

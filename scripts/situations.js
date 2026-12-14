@@ -761,7 +761,7 @@ try {
       const cIndex = mf ? comboIndex(JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "src", "data", mf)))), all.crossings) : null;
       let asked = 0, front = 0, back = 0, off = 0, combos = 0;
       for (const t of w.teams || []) for (const i of t.items || []) {
-        delete i.pace; delete i.combo;
+        delete i.pace; delete i.combo; delete i.chase;
         if (i.kind !== "round" || i.scope !== "career" || !PACE_STATS.includes(i.stat) || i.reached || !i.espnId) continue;
         const e = before.entering[i.espnId] || args.prior(String(i.espnId));   // no game yet this season: his earlier games alone
         if (!e) continue;
@@ -784,6 +784,24 @@ try {
         i.pace = { rule: p.rule, when: tonight ? "tonight" : date, say: paceSay(p), from: p.from, n: p.n, ...(p.thin ? { thin: p.thin } : {}), ...(p.only ? { only: p.only } : {}), games: p.games, age: p.age };
         if (p.rule === "front") front++; else back++;
       }
+      // 0.330.0 (the user, 12/14: "yes to the chase list. i like it"): every first place a current player can still reach, with
+      // its deadline (src/records/chase.js) -> docs/data/chase.json; and a line on tonight's item when the deadline is near
+      try {
+        const { buildChases, endedChases, chaseCalendar, chaseSay, CHASE_SOON } = await import("../src/records/chase.js");
+        const teamNow = {}; for (const g of [...played].sort((x, y) => String(x.d).localeCompare(String(y.d)))) for (const [id, x] of Object.entries(g.pl || {})) teamNow[id] = x[0] === 0 ? g.h : g.a;
+        const first = played.map((g) => g.d).sort()[0] || today, cal = chaseCalendar(first, `${Number(SEASON.slice(0, 4)) + 1}-04-12`);
+        const cRows = buildChases({ players: Object.keys(before.entering).map((id) => ({ id, name: NAMES[id], team: teamNow[id] || null, dob: born.dob[id] || null, now: before.entering[id], prior: args.prior(id) })), table, crossings: all.crossings, index: cIndex, cal, today });
+        const cf = path.join(root, "docs", "data", "chase.json"), prev = fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, "utf8")) : null;
+        const ended = endedChases(prev, cRows, { today, state: (id) => all.entering[id] || null, crossings: all.crossings });
+        fs.writeFileSync(cf, JSON.stringify({ today, generatedAt: new Date().toISOString(), from: table.from, fromBy: table.fromBy || null, rows: cRows.map((r) => ({ ...r, say: chaseSay(r) })), ended }));
+        let near = 0;
+        for (const t of w.teams || []) { if (!slate.has(t.team)) continue; for (const i of t.items || []) {
+          if (i.kind !== "round" || i.scope !== "career" || i.reached) continue;
+          const r = cRows.filter((x) => x.id === String(i.espnId) && x.stat === i.stat && x.mark === Number(i.target) && (x.by === "games" ? x.left : x.gamesEst) <= CHASE_SOON)[0];
+          if (r) { i.chase = { say: chaseSay(r), status: r.status, by: r.by, key: r.key }; near++; }
+        } }
+        console.log(`chase list: ${cRows.length} chases (${cRows.filter((r) => r.kind === "combo").length} combinations) from ${new Set(cRows.map((r) => r.id)).size} players, ${ended.length} ended in the last week; ${near} on tonight's items`);
+      } catch (e) { console.error(`chase list not written: ${e.message}`); }
       fs.writeFileSync(wf, JSON.stringify(w));
       console.log(`milestone pace: ${asked} round-number items asked, ${front} for the front, ${back} for the back, ${combos} with a combination${off ? `, ${off} left out (our count of his total is more than 2 from the item's)` : ""}; ${all.crossings.length} marks reached this season since ${table.through}`);
     }

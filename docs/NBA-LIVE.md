@@ -333,6 +333,20 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   - 0.328.0 (no bridge change): an item can also carry `combo`, a first place at several round numbers at once ("the
     fewest games to 14,000 points and 4,000 assists since 1973-74 (485; next LeBron James, 575)"; `docs/DATA.md`). The
     site's home page tells it. v84 does not read it, so it is not on the card; putting it there waits for the user's go.
+  - **v85** (the user, 12/14, of the plan's "the combination line on the milestone card, plus 'the first time any
+    player has reached' for a mark only he has reached": "yep"). Same card, same key (`cc-<player id>-<game id>-watch`),
+    only when worked out for tonight:
+    - a combination: "… — nearing 4,000 assists career · would be the fewest games to 14,000 points and 4,000 assists
+      since 1973-74 (485; next LeBron James, 575)"; after: "… — reaches 4,000 assists career · the fewest games to …".
+      The words are the site's (`combo.say`). Beside a single-stat place it follows it ("· would be the 3rd-fewest games
+      since 1973-74 (143) · the youngest to …"); when the single-stat place is for the back only, the combination is
+      alone on the front and the lists stay on the back. A combination has no list for the back.
+    - a mark only he has reached: "… — nearing 43,500 points career · would be the first time any player has reached it
+      (game 1,630, 41y 355d)"; when the all-time lists cannot say, "the first to reach it since 1973-74 (…)".
+    - **Where it does not show:** this card is the bridge's own. For a round number NBA Live's own ladder chases
+      (`MILESTONE_LADDERS`), the bridge stands down, as it always has, and NBA Live's ladder card says nothing of places.
+      If NBA Live wants the words on its own card, they are on the `watch.json` item: `pace.say`, `combo.say`.
+    - `chase` on an item (0.330.0, the chase list) is the site's; the bridge does not read it.
   The key, icon, stat line and `chase` are as before; a card whose front gains these words is sent again once (its words
   changed). **How far back a place reaches is on the item (`pace.from`) and in the words** (0.326.0; no bridge change):
   points, rebounds and assists since 1973-74; threes since 1979-80, the first season of the line; steals and blocks since
