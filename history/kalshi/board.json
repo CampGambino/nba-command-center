@@ -53,7 +53,7 @@
   "KXNBATOTAL": {
    "title": "NBA Total",
    "events": 4,
-   "markets": 117
+   "markets": 118
   },
   "KXNBA1QSPREAD": {
    "title": "NBA 1st Quarter Spread",
@@ -93,7 +93,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 2,
-   "markets": 79
+   "markets": 77
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -123,7 +123,7 @@
   "KXNBAOT": {
    "title": "NBA Overtime",
    "events": 14,
-   "markets": 14
+   "markets": 16
   },
   "KXNBAWEST1SEED": {
    "title": "NBA Western Conference 1 Seed",
@@ -152,8 +152,8 @@
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
-   "events": 39,
-   "markets": 78
+   "events": 37,
+   "markets": 74
   },
   "KXNBAALLSTARS": {
    "title": "NBA All-Stars",
@@ -183,7 +183,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 2,
-   "markets": 107
+   "markets": 104
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
@@ -328,7 +328,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 2,
-   "markets": 67
+   "markets": 64
   },
   "KXNBAATLANTIC": {
    "title": "Pro Basketball Atlantic Division Winner",
@@ -433,7 +433,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 2,
-   "markets": 67
+   "markets": 63
   },
   "KXNBA4QTOTAL": {
    "title": "NBA 4th Quarter Total",
@@ -488,7 +488,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 2,
-   "markets": 115
+   "markets": 118
   },
   "KXNBAFINMVP": {
    "title": "NBA Finals MVP",
@@ -508,7 +508,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 2,
-   "markets": 110
+   "markets": 109
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -623,7 +623,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 2,
-   "markets": 102
+   "markets": 98
   },
   "KXNBAPOTM": {
    "title": "NBA Player of the Month",
@@ -658,7 +658,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 2,
-   "markets": 78
+   "markets": 76
   },
   "KXNBAPACIFIC": {
    "title": "Pro Basketball Pacific Division Winner",
@@ -706,20 +706,20 @@
   "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBAMIMP-27": "Davion Mitchell 37%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBADPOY-27": "Victor Wembanyama 82%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBAROY-27": "Darius Acuff Jr. 38%",
-  "KXNBAATLANTIC-26": "Boston 54%",
+  "KXNBADPOY-27": "Victor Wembanyama 83%",
+  "KXNBAATLANTIC-26": "Boston 53%",
   "KXNBACOY-27": "Chris Finch 17%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBASIXTH-27": "Jrue Holiday 29%",
   "KXNBAEAST-27": "Boston 22%",
   "KXNBAFINMVP-27": "Victor Wembanyama 25%",
+  "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 68%",
-  "KXNBANORTHWEST-26": "Minnesota 59%",
-  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBAMVP-27": "Victor Wembanyama 69%",
+  "KXNBACENTRAL-26": "Detroit 79%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBAEAST1SEED-26": "Boston 36%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
