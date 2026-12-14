@@ -453,7 +453,16 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const { cupRecords } = await import("../src/records/cup.js");
       const cup = JSON.parse(fs.readFileSync(cupFile, "utf8"));
       const finalTonight = sb.ok ? sb.data.games.filter((g) => g.date === today && g.seasonType === "cup-final").map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start })) : [];
-      const c = cupRecords({ cup, teamFiles, tonight, today, finalTonight });
+      // 0.332.3 (the user, 12/14: "were the cup standings updated? I don't see the 2026 championship records"): the title game
+      // never reaches the results store, so it is read here by itself, for the Cup's lists and the Cup tab only
+      let cupFinalRow = null, cupFinalGames = null;
+      if (cup.knockout?.championship && cup.knockout.championship <= today) {
+        const { readCupFinal, cupFinalTeamGames } = await import("../src/records/cupfinal.js");
+        const f = await readCupFinal(espn, cup.knockout.championship);
+        if (f.row) { cupFinalRow = f.row; cupFinalGames = cupFinalTeamGames(f.row); Object.assign(NAMES, { ...f.names, ...NAMES }); console.log(`NBA Cup Championship: ${f.row.a} ${f.row.as}, ${f.row.h} ${f.row.hs} (${f.row.d}), ${Object.keys(f.row.pl).length} player lines, for the Cup's tables only`); }
+        else if (cup.knockout.championship < today) warnings.push(`NBA Cup Championship (${cup.knockout.championship}): not in the Cup's tables, ${f.why}`);
+      }
+      const c = cupRecords({ cup, teamFiles, tonight, today, finalTonight, finalGames: cupFinalGames });
       // Chances from his games this season (all of them: a Cup game is a regular game).
       addChances(c.items, teamFiles, { makeSampler, simulate, tonightTeams: new Set(c.tonight.flatMap((g) => [g.home, g.away])), tonightStatus });
       rec.items.push(...c.items);
@@ -466,7 +475,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       try {
         const { cupHistory } = await import("../src/records/cuphistory.js");
         const pf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^nba-cup-games-\d{4}-\d{2}\.json$/.test(f)).sort().pop();
-        const H = cupHistory({ past: pf ? JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8")) : null, rows: allGames(store).filter((g) => g.pl && g.hs != null), cup, season: season - 1, names: NAMES });
+        const H = cupHistory({ past: pf ? JSON.parse(fs.readFileSync(path.join(root, "src", "data", pf), "utf8")) : null, rows: [...allGames(store).filter((g) => g.pl && g.hs != null), ...(cupFinalRow ? [cupFinalRow] : [])], cup, season: season - 1, names: NAMES });
         fs.writeFileSync(path.join(root, "docs", "data", "cuphistory.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, ...H }));
         // 0.259.0: the single-game marks by round, for NBA Live's bridge (v66), and each season's standings for the Cup tab
         const { cupBests } = await import("../src/records/cuphistory.js");
