@@ -27,6 +27,8 @@ export const COVERAGE = [
   { page: "trends", id: "sptab", title: "Splits: quarters, halves, clutch time, situations", feeds: ["split", "sit", "stretchodd"] },
   { page: "trends", id: "cptab", title: "Checkpoints: before and since a date", feeds: ["checkpoint"] },
   { page: "trends", id: "sttab", title: "Straight starts", feeds: ["starts"], when: "when his next start is a round number" },
+  // 0.331.0: the table is new; its line is 0.216.0's (tonight.js ironLines)
+  { page: "trends", id: "gptab", title: "Consecutive games played", feeds: ["streak"], text: /straight games played|played [\d,]+ straight games/, when: "when a player among the ten longest runs (82 games or more) is listed questionable, doubtful or out tonight" },
   { page: "trends", id: "abtab", title: "Absences", feeds: ["absence", "sinceback", "return"] },
   { page: "trends", id: "cotab", title: "More trackers", feeds: ["zero", "zeroseason", "qzero", "usage", "winloss", "q4bench", "teamlead", "since", "trio3", "trioP", "markrec", "minrun", "astto"] },
   { page: "trends", id: "ustab", title: "Usage rate", feeds: ["usage"] },

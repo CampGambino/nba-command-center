@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.331.0 (2026-12-14): a table of consecutive games played
+
+- **What:** [Trends, "Consecutive games played"](https://campgambino.github.io/nba-command-center/trends.html#played), after Straight starts: every active run of games played without missing one of his team's (328 today), longest first, with the date the run began and his last missed game this season. The 50 longest show; a team filter, a player search and "Show every run" open the rest. In the Index. The build writes it as `gpTable` in `featlive.json`; the counts are the ones the site has kept since 0.142.6 (`gpRuns`, unchanged).
+- **Why:** the user, 12/14: "Does command center have a table for longest active consecutive games played". It did not: the count was only used for a home-page line and to check the teams' notes. To the table Claude proposed: "Sure".
+- **How the start date is found:** a run is games he played with none missed between, so its first game is his n-th most recent game played: among this season's games when the run began this season, else counted back through his earlier games (`player-logs-career.json.gz`). Mikal Bridges's 663 comes out at 10/17/2018, his debut.
+- **What it gives up:** "Last missed" has a date only for a miss this season (248 of the 328); for a run brought in from before, it says "before this season", since the file of last season's runs has counts and no dates. Apart from Bridges's, the start dates of runs older than this season are not checked against an outside source.
+- **Corrected in the reply:** Claude had said the home page tells one of the longest runs "when he plays that night". The line (0.216.0) comes when a player among the ten longest, 82 games or more, is listed questionable, doubtful or out.
+- **Test:** 2 new (1,918). Headless Chrome at 390 and 1,280 px: 50 rows and the note, the team filter (NYK: Bridges 663; Brunson and Shamet 25, since 10/20/26), no script error, not wider than the screen.
+- **Unproven:** the table on the live site after a night of games (a run growing, one ending).
+
 ## 0.330.2 (2026-12-14): `docs/NBA-LIVE.md` and one test: NBA Live 2026.12.14.1 words the pace and combination on its own ladder card
 
 - **What:** no code. `docs/NBA-LIVE.md` now says who words which round number (NBA Live on its ladder's rungs, the bridge on every other one the site tracks), lists the ladders as NBA Live gave them, and lists what NBA Live reads from `watch.json` for it. A test holds those names.

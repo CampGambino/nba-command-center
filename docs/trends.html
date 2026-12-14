@@ -210,6 +210,11 @@
   <div class="key" id="stkey">Starts in a row in games he played: a game he missed doesn't end it, coming off the bench does. Carried from 1993-94 on.</div>
   <div class="scroll"><table id="sttab"></table></div>
 
+  <h2 id="played">Consecutive games played</h2>
+  <div class="key" id="gpkey">Every active run of games played without missing one of his team's. A game counts when he is in the box score as a starter, or with any minutes or any number; a game his team played while he was theirs and he did not is a miss. A run carries over the summer, and through a trade.</div>
+  <div class="controls"><select id="gpteam"><option value="">All teams</option></select> <input type="search" id="gpq" placeholder="Player"> <label class="small"><input type="checkbox" id="gpall"> Show every run</label></div>
+  <div class="scroll"><table id="gptab"></table></div>
+
   <h2 id="absences">Absences</h2>
   <div class="key" id="abkey">Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out: the reason as that day's injury report printed it, his team's record with him and without him, where its offense, defense and net rating rank among the 30 teams with him → without him (green: 5+ places better without him; red: 5+ worse), and the teammates whose points, rebounds, assists or minutes moved most with him out, beyond their own game-to-game swings. Hover a teammate for both numbers. <b>Order</b>: the players whose teams change most without them come first: the gap between the team's net rating without him and with him, weighed by the games on each side, so a big swing over 2 games doesn't outrank a steady one over 20 (2+ games on each side needed; the rest follow, longest absence first).</div>
   <div class="scroll"><table id="abtab"></table></div>
@@ -704,6 +709,26 @@ fetch("data/prep.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : nu
   $("sttab").innerHTML = `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Starts</th><th>Since</th><th>Last off the bench</th></tr>`
     + L.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td><td class="num">${x.run.toLocaleString("en-US")}</td><td>${mdy(x.from)}</td><td>${mdy(x.lastBench)}</td></tr>`).join("");
 }).catch(() => { $("stkey").textContent = "Couldn't read the starts list."; });
+// 0.331.0 (the user, 12/14: "Does command center have a table for longest active consecutive games played"; "Sure"):
+// featlive.json `gpTable`, every active run: [id, name, team, games, the run's first game, his last miss this season, last game]
+fetch("data/featlive.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  // (a file from before 0.331.0 has no gpTable: its 25 longest, `ironman`, stand in until the next build, without the start dates)
+  const L = d && Array.isArray(d.gpTable) ? d.gpTable : d && Array.isArray(d.ironman) ? d.ironman.map((x) => [x.id, x.name, x.team, x.n, null, x.broke || null, x.last]) : null;
+  if (!L || !L.length) { $("gptab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
+  const mdy = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}/${x.slice(2, 4)}` : "");
+  const rank = L.map((x) => 1 + L.filter((y) => y[3] > x[3]).length);
+  $("gpteam").innerHTML += [...new Set(L.map((x) => x[2]))].sort().map((t) => `<option>${esc(t)}</option>`).join("");
+  const draw = () => {
+    const team = $("gpteam").value, q = $("gpq").value.trim().toLowerCase(), all = $("gpall").checked || team || q;
+    const rows = L.map((x, i) => [x, rank[i]]).filter(([x]) => (!team || x[2] === team) && (!q || String(x[1]).toLowerCase().includes(q)));
+    const show = all ? rows : rows.slice(0, 50);
+    $("gptab").innerHTML = `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Games</th><th>Since</th><th>Last missed</th></tr>`
+      + show.map(([x, r]) => `<tr><td class="num">${r}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="num"><b>${Number(x[3]).toLocaleString("en-US")}</b></td><td>${mdy(x[4])}</td><td>${x[5] ? mdy(x[5]) : `<span class="small" style="color:var(--muted)">before this season</span>`}</td></tr>`).join("")
+      + (show.length < rows.length ? `<tr><td colspan="6" class="small" style="color:var(--muted)">The 50 longest of ${rows.length}. Tick "Show every run", or pick a team.</td></tr>` : "");
+  };
+  ["gpteam", "gpq", "gpall"].forEach((id) => $(id).addEventListener("input", draw));
+  draw();
+}).catch(() => { $("gpkey").textContent = "Couldn't read the games-played list."; });
 // 0.196.0 (the user, 11/29: "players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant time")
 fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   const L = d && Array.isArray(d.players) ? d.players : null;

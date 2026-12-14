@@ -12420,6 +12420,30 @@ await bridgeChecks(ok, root);
       && /every 1,000\s+from 10,000 \(reach 10\)/.test(nl) && /`pace\.games` \(`value`, `place`, `tied`, `rows`\)/.test(nl) && /tell its chat through the user before any of it changes/.test(nl) && typeof C2.comboSay === "function",
       "NBA Live 2026.12.14.1 (0.330.2): it words the site's pace and combination on its own ladder card from watch.json, so the names it reads (pace.when, rule, from, only, games, age; combo.when, say; espnId, stat, target; the file's today) are held as they are, and the page lists them and its ladders");
   }
+  {
+    // 0.331.0 (the user, 12/14: "Does command center have a table for longest active consecutive games played"; to the table
+    // Claude then proposed for the Trends page, "Sure")
+    const FB2 = await import("../src/records/featboards.js");
+    const line = (side, min) => [side, 0, min, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const gm = (id, d, pl) => ({ id, d, h: "AAA", a: "BBB", hs: 100, as: 90, pl });
+    const G = [gm("1", "2026-10-21", { 1: line(0, 30), 2: line(0, 20), 3: line(1, 25) }), gm("2", "2026-10-23", { 1: line(0, 30), 3: line(1, 25) }), gm("3", "2026-10-25", { 1: line(0, 30), 2: line(0, 20), 3: line(1, 25) })];
+    const base = { rows: [["1", "Iron Guy", 5, "AAA"], ["2", "Missed One", 40, "AAA"]] }, past = { 1: ["2026-03-01", "2026-03-03", "2026-03-05", "2026-03-07", "2026-03-09", "2026-03-11", "2026-03-13"] };
+    const R = FB2.gamesPlayedRuns(G, base, "2026-27", null, (id) => past[id] || null), by = (id) => R.find((r) => r.id === id);
+    const R0 = FB2.gamesPlayedRuns(G, base, "2026-27");
+    ok(by("1").n === 8 && by("1").since === "2026-03-05" && by("1").broke === null                               // five before this season and three in it: the run began with the fifth game back
+      && by("2").n === 1 && by("2").since === "2026-10-25" && by("2").broke === "2026-10-23"                     // he missed the second game: a run of one, begun the day he came back
+      && by("3").n === 3 && by("3").since === "2026-10-21" && by("3").broke === null                             // no run brought in: it began with this season's first game
+      && R0.find((r) => r.id === "1").n === 8 && R0.find((r) => r.id === "1").since === null && R0.find((r) => r.id === "3").since === "2026-10-21"   // without the earlier dates the count is the same and the start is not guessed
+      && R.map((r) => r.n).join() === "8,3,1",
+      "consecutive games played (0.331.0): a run's first game is his n-th most recent game played, among this season's or counted back through his earlier ones; a miss this season is its date; the counts are what they were",
+      JSON.stringify(R));
+    const scr331 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), fb331 = fs.readFileSync(new URL("../src/records/featboards.js", import.meta.url), "utf8"), tr331 = fs.readFileSync(new URL("../docs/trends.html", import.meta.url), "utf8");
+    ok(/gpPast: gpCareer\?\.players \? \(id\) => \(gpCareer\.players\[id\] \|\| \[\]\)\.map\(\(r\) => r\[0\]\)\.sort\(\) : null,/.test(scr331)
+      && /gpTable: ironman\.map\(\(r\) => \[r\.id, names\[r\.id\] \|\| r\.name, r\.team, r\.n, r\.since \|\| null, r\.broke \|\| null, r\.last\]\)/.test(fb331) && /gpRuns: ironman\.map\(\(r\) => \[r\.id, r\.n, r\.last\]\),/.test(fb331)
+      && /<h2 id="played">Consecutive games played<\/h2>/.test(tr331) && /Array\.isArray\(d\.gpTable\)/.test(tr331) && tr331.indexOf('id="starts"') < tr331.indexOf('id="played"') && tr331.indexOf('id="played"') < tr331.indexOf('id="absences"')
+      && /\["Consecutive games played", "trends\.html#played",/.test(fs.readFileSync(new URL("../docs/find.html", import.meta.url), "utf8")),
+      "consecutive games played (0.331.0): the build writes every active run as featlive.json's gpTable (gpRuns, which the notes check reads, is as it was), and the Trends page shows it after Straight starts, with the Index pointing there");
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)
