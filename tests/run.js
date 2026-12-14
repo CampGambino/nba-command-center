@@ -12585,6 +12585,65 @@ await bridgeChecks(ok, root);
       "season-line fixes (0.332.4): ESPN's career page read through the client comes back corrected for a player on file (Myles Turner's 2016-17 blocks, 173 to 172, his career one fewer), unchanged for anyone else, and the saved copy stays ESPN's own",
       JSON.stringify({ t: cT.data, o: cO.data.career }));
   }
+  {
+    // 0.333.0 (the user, 12/14: "track the performance of the spurs and Celtics coming out of the cup championship at a team
+    // level. Compare past participants coming out of the cup championships", then "All of it"). src/records/cupafter.js.
+    const CA = await import("../src/records/cupafter.js");
+    const sums = (n) => Object.fromEntries(CA.SUMS.map((k) => [k, n]));
+    const mk = (d, pf, pa, home = true) => ({ d, opp: "OPP", home, pf, pa, t: { ...sums(10), fgm: 40, fga: 80, reb: 45, tov: 12 }, o: { ...sums(8), fgm: 36, fga: 90, reb: 40, tov: 15 } });
+    const gs = [mk("2026-12-01", 110, 100), mk("2026-12-05", 90, 100), mk("2026-12-11", 94, 84) /* the title game's day: in no window */, mk("2026-12-13", 111, 106, false), mk("2026-12-15", 100, 108), mk("2026-12-16", 120, 100)];
+    const row = CA.finalistRow({ season: 2026, date: "2026-12-11", team: "AAA", opp: "BBB", won: false, score: [84, 94] }, gs), rt = CA.rates(row.rest);
+    ok(row.before.g === 2 && row.before.w === 1 && row.rest.g === 3 && row.rest.w === 2 && row.next5.g === 3 && row.next10.g === 3 && row.played === 3 && row.daysOff === 2 && row.first.opp === "OPP" && row.first.home === false
+      && rt.margin === 5.7 && rt.fg === 50 && rt.oppFg === 40 && rt.rebMargin === 5 && rt.tov === 12 && rt.oppTov === 15 && CA.rates(CA.tally([])) === null,
+      "after the Cup Championship (0.333.0): a finalist's games before the title game and after it; the title game's own day is in neither; the first 5 and first 10 hold fewer while the season is young; rates come from the sums, both sides",
+      JSON.stringify({ row, rt }));
+    // this season's team files: the opponent's numbers come from the opponent's own file, by game id
+    const keys = ["starter", "min", ...CA.SUMS], pl = (n) => ({ 1: [1, 30, ...CA.SUMS.map(() => n)], 2: [0, 18, ...CA.SUMS.map(() => 1)] });
+    const filesNow = { AAA: { keys, games: [{ id: "g1", d: "2026-12-01", opp: "BBB", home: true, pf: 100, pa: 90, pl: pl(5) }, { id: "g2", d: "2026-12-13", opp: "CCC", home: false, pf: 111, pa: 106, pl: pl(7) }] },
+      BBB: { keys, games: [{ id: "g1", d: "2026-12-01", opp: "AAA", home: false, pf: 90, pa: 100, pl: pl(3) }] } };
+    const g2 = CA.gamesFromTeamFiles(filesNow, "AAA");
+    const pastT = { finals: [{ season: 2026, date: "2026-12-11", winner: "AAA", loser: "BBB", score: [94, 84], now: true }],
+      rows: [{ season: 2025, team: "X", won: true, before: { w: 18, l: 7 }, next5: { w: 3, l: 2 }, next10: { w: 5, l: 5 }, rest: { w: 35, l: 22 } }, { season: 2025, team: "Y", won: false, before: { w: 18, l: 7 }, next5: { w: 5, l: 0 }, next10: { w: 7, l: 3 }, rest: { w: 44, l: 13 } }] };
+    const T1 = CA.cupAfterTable(pastT, filesNow, "2026-12-14"), T0 = CA.cupAfterTable(pastT, filesNow, "2026-12-11");   // T0: the day of the title game, nothing yet
+    ok(g2[0].t.reb === 6 && g2[0].o.reb === 4 && g2[1].o.reb === 0 && T1.rows.filter((r) => r.now).length === 2 && T1.sample.teams === 2 && T1.sample.next10.w === 12 && T1.sample.winners.next5.l === 2 && !T0.rows.some((r) => r.now)
+      && CA.cupAfterLines(T1, [{ away: "AAA", home: "BBB" }]).length === 0,
+      "after the Cup Championship: this season's two finalists are added from the team files once the title game is behind us, each side's numbers from its own file; one game since is no line",
+      JSON.stringify({ rows: T1.rows.filter((r) => r.now).map((r) => [r.team, r.played]), sample: T1.sample }));
+    // the line is weighed by how far the team is from itself before the title game (his ruling, 12/14)
+    const tl = (g, w, margin, sd) => ({ g, w, l: g - w, pf: Math.round(g * (100 + margin)), pa: g * 100, mq: sd == null ? 0 : (g - 1) * sd * sd + g * margin * margin, t: sums(0), o: sums(0) });
+    const nowRow = (team, won, before, rest) => ({ now: true, team, won, final: "2026-12-11", played: rest.g, before, rest });
+    const TS = { sample: T1.sample, rows: [
+      nowRow("DWN", false, tl(20, 15, 10, 12), tl(4, 1, -5)),      // 15 points a game worse over four games: z -2.5 by margin
+      nowRow("SAM", true, tl(20, 15, 10, 12), tl(4, 3, 9)),        // as before
+      nowRow("ONE", true, tl(20, 15, 10, 12), tl(1, 0, -30)),      // one game is one game
+      nowRow("REC", true, tl(23, 14, 1, 18), tl(5, 1, -6)),        // 14-9 then 1-4, the margin under one spread: the record says it
+      nowRow("UPP", false, tl(20, 12, 2, 10), tl(4, 4, 22)),       // far better: capped
+      nowRow("OLD", false, tl(20, 15, 10, 12), tl(10, 2, -8)) ] }; // his tenth game is behind him
+    const LS = CA.cupAfterLines(TS, ["DWN", "SAM", "ONE", "REC", "UPP", "OLD"].map((t) => ({ away: t, home: "ZZZ" }))), byT = Object.fromEntries(LS.map((l) => [l.team, l]));
+    const sh = CA.shiftOf(TS.rows[0].before, TS.rows[0].rest), shR = CA.shiftOf(TS.rows[3].before, TS.rows[3].rest);
+    ok(LS.map((l) => l.team).join() === "DWN,REC,UPP" && sh.z === -2.5 && sh.diff === -15 && byT.DWN.score === 4.7 && byT.UPP.score === CA.CUP_AFTER.cap && shR.z === shR.zRecord && Math.abs(shR.zMargin) < 1 && byT.REC.score > 3.5
+      && LS.every((l) => l.listOnly === true && l.kind === "cup" && l.key === `cupafter|${l.team}`)
+      && byT.DWN.text === "DWN are 1-3 since losing the NBA Cup Championship on 12/11, 15.0 points a game worse than before it (−5.0 a game since; 15-5, +10.0 before). The two finalists before them went 8-2 in their first five games after it and 12-8 in their first ten; the one who lost it, 5-0 and 7-3"
+      && byT.REC.text.startsWith("REC are 1-4 since winning the NBA Cup Championship on 12/11; they were 14-9 before it (−6.0 a game since, +1.0 before). ") && byT.REC.text.endsWith("the one who won it, 3-2 and 5-5")
+      && byT.UPP.text.includes("20.0 points a game better than before it") && CA.cupAfterLines(TS, [{ away: "QQQ", home: "ZZZ" }]).length === 0
+      && CA.severityScore({ n: 5, z: 0.99 }) === null && CA.severityScore({ n: 5, z: -1 }) === 2.6 && CA.severityScore({ n: 5, z: 2 }) === 4 && CA.severityScore({ n: 1, z: 3 }) === null,
+      "after the Cup Championship, the line (the user, 12/14: \"weigh it based on severity. if there is no change, then it doesn't really matter. if they underperform or over perform, then I want to know\"): no line for a team playing as before or with one game since; from there the score climbs with how far the margin or the record is from before, the same up or down, capped; said by what moved; on the ranked list only; none after his tenth game or when he does not play",
+      JSON.stringify({ LS, sh, shR }));
+    // the real file: six finalists, counted from 82 games each
+    const caf = JSON.parse(fs.readFileSync(new URL("../src/data/cup-after.json", import.meta.url), "utf8")), rec = (x) => `${x.w}-${x.l}`;
+    const got = caf.rows.map((r) => `${r.season} ${r.team} ${r.won ? "W" : "L"} ${rec(r.before)} ${rec(r.next5)} ${rec(r.next10)} ${rec(r.rest)} ${r.daysOff}`).join("; ");
+    const cupDays = JSON.parse(fs.readFileSync(new URL("../src/data/cup-finals.json", import.meta.url), "utf8")).games.map((g) => g[0]);
+    const pageR = fs.readFileSync(new URL("../docs/records.html", import.meta.url), "utf8"), opts = [...(/<select id="castat">(.*?)<\/select>/.exec(pageR)?.[1] || "").matchAll(/value="(\w+)"/g)].map((m) => m[1]);
+    const { CUP_TITLE_DATES: CUP_TITLE_DATES_T } = await import("../src/situations/results.js");
+    const COV = await import("../src/anticipate/coverage.js"), covText = fs.readFileSync(new URL("../src/anticipate/coverage.js", import.meta.url), "utf8");
+    ok(got === "2023 LAL W 14-9 1-4 3-7 33-26 3; 2023 IND L 12-8 1-4 4-6 35-27 2; 2024 MIL W 14-11 2-3 5-5 34-23 3; 2024 OKC L 20-5 5-0 10-0 48-9 2; 2025 NYK W 18-7 3-2 5-5 35-22 2; 2025 SAS L 18-7 5-0 7-3 44-13 2"
+      && caf.rows.every((r) => r.before.g + r.rest.g === 82 && r.before.t.fga > 0 && r.rest.o.fga > 0) && caf.odd.length === 0
+      && caf.rows.map((r) => CA.severityScore(CA.shiftOf(r.before, r.next5))).join() === "3.82,3.9,,2.77,3.58,4.8" && caf.rows.map((r) => CA.severityScore(CA.shiftOf(r.before, r.next10))).join() === "4,3.01,,3.41,4.78,2.7"
+      && cupDays.every((d) => caf.finals.some((f) => f.date === d)) && caf.finals.filter((f) => f.now).length === 1 && CUP_TITLE_DATES_T.has(caf.finals.find((f) => f.now).date)
+      && pageR.includes('<h2 id="cupafter">') && opts.length === 18 && opts.every((k) => k === "rec" || k in rt) && covText.includes('id: "catab"') && !!COV,
+      "after the Cup Championship, the real file: the six finalists of 2023 to 2025 with their records before, in the first 5 and 10 after and the rest of the season (82 games each, both sides' numbers on every one, no box score that did not add up to the score); what each would have scored after 5 and 10 games (the 2023 Lakers by their record, the 2025 Knicks by their margin, the 2024 Bucks no line); this season's title game is named and its day is one the results leave out; the page's choices are numbers the build writes",
+      JSON.stringify({ got, finals: caf.finals, opts }));
+  }
   // the table against marks known from outside: LeBron James, 5,000 points in 197 games at 21 years, 22 days (Guinness; 1/21/2006);
   // Luka Dončić in 194 (5/7/2021); and, since 0.326.0 (NBA.com's game logs back to 1973-74; the user, 12/13: "Definitely use
   // nba.com"), Michael Jordan's 10,000th point in his 303rd game (1/25/1989) and his 20,000th in his 620th (1/8/1993)

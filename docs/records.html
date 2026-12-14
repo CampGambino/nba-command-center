@@ -267,6 +267,10 @@
   <h2 id="cuptotals">NBA Cup totals, all-time</h2>
   <div class="controls"><select id="cuptst"><option value="pts">Points</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="stl">Steals</option><option value="blk">Blocks</option><option value="fg3m">3-pointers made</option><option value="fgm">Field goals made</option><option value="ftm">Free throws made</option><option value="oreb">Offensive rebounds</option><option value="gp">Games played</option></select></div>
   <div class="scroll"><table id="cuptot"></table></div>
+  <h2 id="cupafter">After the Championship: the finalists before and after the title game</h2>
+  <div class="controls"><select id="castat"><option value="rec">Record and point margin</option><option value="pts">Points a game</option><option value="opp">Points allowed a game</option><option value="fg">Field goal %</option><option value="fg3">3-point %</option><option value="fg3a">3-point tries a game</option><option value="ft">Free throw %</option><option value="fta">Free throw tries a game</option><option value="reb">Rebounds a game</option><option value="oreb">Offensive rebounds a game</option><option value="rebMargin">Rebound margin a game</option><option value="tov">Turnovers a game</option><option value="oppTov">Opponents' turnovers a game</option><option value="ast">Assists a game</option><option value="stl">Steals a game</option><option value="blk">Blocks a game</option><option value="oppFg">Opponents' field goal %</option><option value="oppFg3">Opponents' 3-point %</option></select></div>
+  <div class="scroll"><table id="catab"></table></div>
+  <div class="key" id="cakey"></div>
   <h2>Cup games vs the rest of the season</h2>
   <div class="controls"><select id="cvstat"><option value="pts">points</option><option value="reb">rebounds</option><option value="ast">assists</option><option value="fg3m">3-pointers</option><option value="min">minutes</option></select>
     <select id="cvz"><option value="2b">|z| 2+, either way</option><option value="2up">z +2, better in the Cup</option><option value="2dn">z −2, worse in the Cup</option><option value="1b">|z| 1+, either way</option><option value="0b">every qualified player</option></select></div>
@@ -699,6 +703,28 @@ fetch("data/seasontotals.json", { cache: "no-store" }).then((r) => r.json()).the
   for (const id of ["stk", "sts", "stq"]) $(id).addEventListener("input", draw);
   draw();
 }).catch(() => { $("stt").innerHTML = `<tr><td class="empty">Season totals not loaded.</td></tr>`; });
+
+// 0.333.0: after the Championship (data/cupafter.json; src/records/cupafter.js). The user, 12/14: "track the performance of the
+// spurs and Celtics coming out of the cup championship at a team level. Compare past participants … All of it".
+fetch("data/cupafter.json", { cache: "no-store" }).then((r) => r.json()).then((A) => {
+  const PCT = new Set(["fg", "fg3", "ft", "oppFg", "oppFg3"]), sg = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1);
+  const dm = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(2, 4)}`;
+  const draw = () => {
+    const k = $("castat").value, rec = k === "rec";
+    const cell = (w) => (!w ? `<td class="num">–</td>` : rec ? `<td class="num">${w.w}-${w.l} <span class="dim">(${sg(w.margin)})</span></td>` : `<td class="num">${w[k] == null ? "–" : w[k].toFixed(1)}${PCT.has(k) && w[k] != null ? "%" : ""}</td>`);
+    const head = `<tr><th>Cup</th><th>Team</th><th>Championship</th><th class="num">Before</th><th class="num">First 5 after</th><th class="num">First 10 after</th><th class="num">Every game after</th>${rec ? `<th class="num">Margin against before (z)</th><th class="num">Days off</th><th>First game after</th>` : `<th class="num">First 10 against before</th>`}</tr>`;
+    const body = A.rows.map((r) => {
+      const short = (n) => (r.now && r.played < n ? ` <span class="dim">(${r.played} so far)</span>` : "");
+      const ch = !rec && r.before && r.next10 && r.before[k] != null && r.next10[k] != null ? sg(Math.round((r.next10[k] - r.before[k]) * 10) / 10) : "–";
+      const first = r.first ? `${dm(r.first.d)} ${r.first.home ? "vs" : "at"} ${esc(r.first.opp)}, ${r.first.pf > r.first.pa ? "W" : "L"} ${r.first.pf}-${r.first.pa}` : "–";
+      return `<tr><td>${r.season}</td><td>${esc(r.team)}</td><td title="${dm(r.final)}">${r.won ? "W" : "L"} ${r.score ? `${r.score[0]}-${r.score[1]}` : ""} vs ${esc(r.opp)}</td>${cell(r.before)}${cell(r.next5).replace("</td>", short(5) + "</td>")}${cell(r.next10).replace("</td>", short(10) + "</td>")}${cell(r.rest)}${rec ? `<td class="num">${r.shift ? `${sg(r.shift.diff)} <span class="dim">(z ${sg(r.shift.z)})</span>` : "–"}</td><td class="num">${r.daysOff ?? "–"}</td><td>${first}</td>` : `<td class="num">${ch}</td>`}</tr>`;
+    }).join("");
+    const S = A.sample, sum = (lab, p) => `<tr><td colspan="3"><b>${lab}</b></td>${["before", "next5", "next10", "rest"].map((w) => `<td class="num"><b>${p[w].w}-${p[w].l}</b></td>`).join("")}<td></td><td></td><td></td></tr>`;
+    $("catab").innerHTML = head + body + (rec && S ? sum(`The ${S.teams} finalists before this season`, S) + sum("Those who won it", S.winners) + sum("Those who lost it", S.losers) : "");
+    $("cakey").textContent = "Games that count only: the Championship itself is in no column. First 5 and first 10 are the games right after it; this season's rows fill in as the games are played. Margin against before: the first ten games after (this season, the games so far) against the games before, in points a game; z is how far that is from what so few games usually swing, by margin or by record, whichever says more, and from 1 it puts a line on the home page when the team plays. A team's numbers are its players' lines added up, so a rebound or turnover charged to the team alone is not in them. " + (S ? `${S.teams} finalists before this season are too few to call anything here a pattern.` : "");
+  };
+  $("castat").addEventListener("input", draw); draw();
+}).catch(() => { $("catab").innerHTML = `<tr><td class="empty">Not loaded (it comes with the next build).</td></tr>`; });
 
 // 0.258.0: the NBA Cup by season and round (data/cuphistory.json; src/records/cuphistory.js, which this page runs too). The user,
 // 12/5: "the round robin games cant be compared to knockout round or finals game. quarterfinal and semifinals cant be compared to

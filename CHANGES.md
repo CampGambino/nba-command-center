@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.333.0 (2026-12-15): after the Cup Championship: the two finalists before and after the title game, against the six before them
+
+- **What:** a new part of Records → NBA Cup, `records.html#cupafter` ("After the Championship: the finalists before and after the title game"): each finalist's games before the title game, his first five and first ten after it and the rest of his season, in 18 team stats (record, points, shooting, rebounds, turnovers and the opponent's), with the past finalists' totals. `src/records/cupafter.js`, `tools/cup-after.mjs` (once a season: `docs/SEASON.md`) writing `src/data/cup-after.json`, and `docs/data/cupafter.json` each build. A line in the ranked list (`cupAfterLines`, kind "cup", list only) by severity.
+- **Why:** the user, 12/14: "track the performance of the spurs and Celtics coming out of the cup championship at a team level. Compare past participants coming out of the cup championships. I recall those teams being so-so in the immediate games following the cup game"; "All of it"; and of the line: "weigh it based on severity. if there is no change, then it doesn't really matter. if they underperform or over perform, then I want to know". So the line is said only when a finalist's games since differ from his games before by 1 standard deviation or more (by point margin or by record, whichever is further out) and he has played two; its score runs 2.6 to 4.8 with the size of the change (Claude's numbers).
+- **What the six before them did:** before the title game 96-47 together; their next five 17-13, next ten 34-26, the rest 229-120. The three winners went 6-9 and 13-17 in their next five and ten; the three losers 11-4 and 21-9. His recollection holds for the winners.
+- **Test:** 4 new in `tests/run.js`; the page was opened at 1280 and 390 px (12 rows, no errors); the six past finalists replayed through the line's rule (the 2023 Lakers, 14-9 then 1-4: a line; the 2024 Bucks: none).
+- **Unproven:** a line on the page. On 12/15 Boston has played two since and San Antonio one, and neither is a standard deviation from its games before, so there is none; the first 50 are unchanged by construction. Three Cups is a small past: the past rows say how few.
+
 ## 0.332.5 (2026-12-15): this season's NBA Cup Championship is in the Cup tab and the Cup's career lists
 
 - **What:** `src/records/cupfinal.js` reads the title game by itself each build (ESPN's scoreboard for the Cup file's `knockout.championship`, then its box score) and hands it to the Cup's tables only: `cupHistory` takes it as the round "final" and `cupRecords` takes each finalist's game (`finalGames`). The results store still refuses the date (0.111), so no season record, streak or line sees it. Every later Cup gets its final this way, with no yearly step.
