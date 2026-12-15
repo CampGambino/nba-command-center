@@ -867,7 +867,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(own && own.text === "P80 (GSW) — 19 points in the 4th quarter: the 5th-most in a quarter this season" && own.type === "milestone" /* v60 */
       && /tied for the 3rd-most in a quarter this season/.test(other?.text || "")
       && /This season · points in a quarter/.test(own.backHtml) && /P81 \(LAL\) · 1st vs ATL tonight · <strong>20<\/strong>/.test(own.backHtml)
-      && /font-weight:700"><span class="abp-time">5\.<\/span> P80 \(GSW\) · 4th vs HOU tonight · <strong>19/.test(own.backHtml) && (own.backHtml.match(/alert-back-play/g) || []).length === 10,
+      && /font-weight:700"><span class="abp-time">5\.<\/span> P80 \(GSW\) · 4th vs HOU tonight · <strong>19/.test(own.backHtml) && (own.backHtml.match(/alert-back-play/g) || []).length === 11 && /opacity:\.6">and 3 more at 16<\/div>$/.test(own.backHtml) /* v86: the rows level with the 10th are counted, not dropped */,
       "bridge v9 (0.72.3): a season-best quarter flips to the season's list (10 rows, his in bold), and a 20-point quarter in another game tonight counts in the list and in his place", [own && own.text, other && other.text, own && own.backHtml].join(" | "));
     // NBA Live's own card for the quarter, fired from its checks: it carries the season place; no second card.
     const G2 = mk(); let nbaLive = true;
@@ -1337,7 +1337,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 85,
+        && r.ctx.CC_BRIDGE.version === 86,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -216,6 +216,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+  **v86 (0.333.1; the user, 12/14): the flip side of a list card** (a franchise or all-time list, a season's list) shows
+  everyone level with its last row, ten level rows at most and then "and N more at V", and writes "…" only when rows are
+  left out between the list and the player's own row. Before, a player level with the fifth name pushed that name off
+  (Scottie Barnes and Antonio Davis, both 405 blocks for Toronto), and the dots stood before a player who was simply next.
+  Only `backHtml` changes: no key, type or field NBA Live reads is different.
 - **`chase`** (v60). Every card counting down to a mark carries `chase: { stat, need, name }` when its stat is one of
   `pts`, `reb`, `ast`, `3pm`, `stl`, `blk`: `need` is how many more he needs, a whole number above 0, and `name` is the
   player's name as NBA Live's box score has it (`p.name`). The card loses the field once the mark is reached. NBA Live

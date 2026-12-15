@@ -3838,7 +3838,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 85;/.test(br) && /\{"version": 85\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 86;/.test(br) && /\{"version": 86\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -12712,6 +12712,24 @@ await bridgeChecks(ok, root);
     && /\$\{page \? '<button id="pprev">‹ Previous<\/button>' : ""\}/.test(na) && /\$\{page < pages - 1 \? '<button id="pnext">Next ›<\/button>' : ""\}/.test(na) && !/id="p(prev|next)"\$\{/.test(na),
     "tables (0.332.2): a pager shows no Previous on the first page and no Next on the last, on the shared pager and on National TV's own",
     "docs/site/tables.js, docs/national.html");
+}
+// bridge v86 (0.333.1; the user, 12/14: "scottie barnes tied antonio davis but davis is no longer visible, which is wrong since both
+// are tied for 5th", and "if the difference between the top and the current player is next in line, then no need to have the
+// ellipses since there is no names in between"): a list card's back shows everyone level with its last row, and dots only
+// for rows really left out.
+{
+  const brs = fs.readFileSync(new URL("../docs/bridge/cc-bridge.js", import.meta.url), "utf8");
+  const src = /  var LIST_TIES = (\d+);\n  function listCut\(values, n\) \{[\s\S]*?\n  \}\n/.exec(brs);
+  const listCut = src ? new Function(`${src[0]}; return listCut;`)() : null;
+  const dots = (mine, cut) => mine >= cut.shown && mine > cut.shown + cut.more;   // the bridge's own test for the dots
+  const tie = listCut?.([600, 480, 479, 415, 405, 405, 300], 5), next = listCut?.([600, 480, 479, 415, 405, 404, 300], 5), many = listCut?.([9, 8, 7, 6, 5, 5, 5, 5, 5, 5, 5, 5, 1], 5),
+    ten = listCut?.([22, 21, 20, 20, 19, 18, 18, 17, 17, 16, 16, 16, 16, 12], 10), short = listCut?.([3, 2], 5), none = listCut?.([], 5);
+  ok(listCut && Number(src[1]) === 10 && tie.shown === 6 && tie.more === 0 && next.shown === 5 && next.more === 0 && !dots(5, next) && dots(6, next) && !dots(4, next)
+    && many.shown === 10 && many.more === 2 && !dots(12, many) && dots(13, many) && ten.shown === 10 && ten.more === 3 && short.shown === 2 && short.more === 0 && none.shown === 0
+    && /var cut = listCut\(L\.map\(function \(r\) \{ return r\.v; \}\), 5\);/.test(brs) && /if \(mine >= cut\.shown\) html \+= \(mine > cut\.shown \+ cut\.more \? /.test(brs)
+    && /var cut = listCut\(list\.map\(function \(x\) \{ return x\.pts; \}\), rows\);/.test(brs) && !/if \(mine >= 5\) html \+=/.test(brs),
+    "bridge v86: a list card's back shows everyone level with its last row (Scottie Barnes and Antonio Davis, both at 405 and 5th: six rows), ten level rows at most and then a count; the dots are written only when rows are left out between the list and his own (6th of a five-row list: no dots; 7th: dots); the season lists follow the same rule",
+    JSON.stringify({ tie, next, many, ten, short }));
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });

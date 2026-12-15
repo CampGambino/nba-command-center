@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.333.1 (2026-12-15): bridge v86: a list card's back keeps everyone who is level, and its dots mean rows left out
+
+- **What:** `docs/bridge/cc-bridge.js` v86. The back of a list card (`boardBack`: a franchise or all-time list; `seasonBack`: a season's list) shows its rows and everyone level with the last of them (`listCut`: ten level rows at most, then "and N more at V"), and writes "…" before the player's own row only when rows are left out in between. `docs/bridge/version.json` 86; `docs/NBA-LIVE.md` says so.
+- **Why:** the user, 12/14, with two screenshots of the Raptors' blocks list in NBA Live. First, Barnes 6th at 404 under five names: "if the difference between the top and the current player is next in line, then no need to have the ellipses since there is no names in between". Then, an hour later, Barnes at 405: "scottie barnes tied antonio davis but davis is no longer visible, which is wrong since both are tied for 5th". The back showed five rows and put the player first on a tie, so the name he had just tied fell off.
+- **Test:** 1 new in `tests/run.js` (the rule run on his two lists: six rows for the tie, no dots at 6th of five, dots at 7th; twelve level rows give ten and "2 more"); 1 moved in `tests/bridge.js` (a season list with four quarters at 16 in 10th now ends "and 3 more at 16", where three were dropped unsaid); the two version checks moved to 86.
+- **Unproven:** in NBA Live (refresh to load v86); the wording "and N more at V" on a screen.
+- Only `backHtml` changes: no card key, type or field NBA Live reads is different, so nothing on its side needs to move.
+
 ## 0.333.0 (2026-12-15): after the Cup Championship: the two finalists before and after the title game, against the six before them
 
 - **What:** a new part of Records → NBA Cup, `records.html#cupafter` ("After the Championship: the finalists before and after the title game"): each finalist's games before the title game, his first five and first ten after it and the rest of his season, in 18 team stats (record, points, shooting, rebounds, turnovers and the opponent's), with the past finalists' totals. `src/records/cupafter.js`, `tools/cup-after.mjs` (once a season: `docs/SEASON.md`) writing `src/data/cup-after.json`, and `docs/data/cupafter.json` each build. A line in the ranked list (`cupAfterLines`, kind "cup", list only) by severity.

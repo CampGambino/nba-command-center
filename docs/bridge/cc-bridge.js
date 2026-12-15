@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 85;
+  var VERSION = 86;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1666,6 +1666,15 @@ function teamStake(t, g) {
     return null;
   }
   var escH = function (x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  // How many rows of a list sorted high to low a card's back shows: `n`, and everyone level with the nth (v86), LIST_TIES
+  // rows at most; `more` is how many level rows are left out past that. Pure.
+  var LIST_TIES = 10;
+  function listCut(values, n) {
+    var shown = Math.min(n, values.length), level = shown;
+    while (level < values.length && shown > 0 && values[level] === values[shown - 1]) level++;
+    var to = Math.max(shown, Math.min(level, LIST_TIES));
+    return { shown: to, more: level - to };
+  }
   // The card's back (tap to flip): the list's top 5 with him at tonight's total, and his place if lower.
   function boardBack(title, rows, who, total) {
     if (!Array.isArray(rows) || !rows.length) return null;
@@ -1678,8 +1687,14 @@ function teamStake(t, g) {
     var place = function (k) { return L.filter(function (r) { return r.v > L[k].v; }).length + 1; };
     var line = function (k) { var r = L[k]; return '<div class="alert-back-play"' + (r.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + place(k) + ".</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + (r.al ? "+" : "") + "</strong></div>"; };   // v29.1: "8+" = at least (games missing from our box scores)
     var html = '<div class="alert-back-title">' + escH(title) + "</div>";
-    for (var k = 0; k < Math.min(5, L.length); k++) html += line(k);
-    if (mine >= 5) html += '<div class="alert-back-play" style="opacity:.6">…</div>' + line(mine);
+    // v86 (the user, 12/14: "scottie barnes tied antonio davis but davis is no longer visible, which is wrong since both
+    // are tied for 5th"; and "if the difference between the top and the current player is next in line, then no need to
+    // have the ellipses since there is no names in between"): everyone level with the last row shown is shown (LIST_TIES
+    // at most, then a count), and the dots stand only for rows really left out.
+    var cut = listCut(L.map(function (r) { return r.v; }), 5);
+    for (var k = 0; k < cut.shown; k++) html += line(k);
+    if (cut.more) html += '<div class="alert-back-play" style="opacity:.6">and ' + cut.more + " more at " + L[cut.shown - 1].v.toLocaleString() + "</div>";
+    if (mine >= cut.shown) html += (mine > cut.shown + cut.more ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + line(mine);
     return html;
   }
   function recBoard(r) {
@@ -2582,9 +2597,11 @@ function teamStake(t, g) {
   function seasonBack(title, list, isMe, rowText, rows, foot) {
     var place = function (x) { return list.filter(function (y) { return y.pts > x.pts; }).length + 1; };
     var row = function (x) { return '<div class="alert-back-play"' + (isMe(x) ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + place(x) + ".</span> " + escH(rowText(x)) + " · <strong>" + x.pts + "</strong></div>"; };
-    var top = list.slice(0, rows), me = list.filter(isMe)[0];
+    var cut = listCut(list.map(function (x) { return x.pts; }), rows);   // v86: ties with the last row shown; dots only for rows left out
+    var top = list.slice(0, cut.shown), me = list.filter(isMe)[0];
     var html = '<div class="alert-back-title">' + escH(title) + "</div>" + top.map(row).join("");
-    if (me && top.indexOf(me) < 0) html += '<div class="alert-back-play" style="opacity:.6">…</div>' + row(me);
+    if (cut.more) html += '<div class="alert-back-play" style="opacity:.6">and ' + cut.more + " more at " + top[top.length - 1].pts + "</div>";
+    if (me && top.indexOf(me) < 0) html += (list.indexOf(me) > cut.shown + cut.more ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + row(me);
     (foot || []).forEach(function (f) { html += '<div class="alert-back-play" style="opacity:.75">' + escH(f) + "</div>"; });
     return html;
   }
