@@ -1,159 +1,169 @@
 {
- "id": "2026-12-13",
- "date": "2026-12-13",
- "generatedAt": "2026-12-14T13:20:57.257Z",
+ "id": "2026-12-14",
+ "date": "2026-12-14",
+ "generatedAt": "2026-12-15T13:19:34.378Z",
  "searched": [
-  "AP game recaps via ESPN summary API (all 6 games)",
-  "NBC Sports player news: Wembanyama 46 vs. Clippers; Acuff 36 vs. Pelicans",
-  "AOL/Newsweek: Wembanyama's historic night in the 24-point comeback",
-  "theScore (AP) and Sky Sports: Spurs rally past Clippers in OT",
-  "Yahoo/Celtics On SI: Tatum's third quarter; NBC Sports Boston live blog",
-  "CBS Sports/RotoWire: Amen Thompson season-high 31",
-  "Sactown Sports, Kings Herald, JOX (AP): Pelicans at Kings, Porter debut",
-  "Web search (NBA.com Starting 5 for 12/13 games not yet indexed; Houston Chronicle declined; ClutchPoints/Bleacher Report Acuff-Jordan pieces were from 12/1, not used)"
+  "AP game recaps via ESPN summary API (all 11 games)",
+  "ABC News/AP, Yahoo (ClutchPoints, USA Today) and Heavy: Coward 44, Curry 40",
+  "theScore (AP), Yahoo/Mavericks On SI, Dallas Morning News, Dallas Sports Journal, Basketball Network: Flagg",
+  "ClutchPoints, Yahoo and the Inquirer: Magic-76ers",
+  "Boston.com: Celtics-Wizards",
+  "On Tap Sports Net and TalkBasket: Heat-Bulls",
+  "Inquirer.net (AP) and Bleacher Report: Knicks-Rockets",
+  "JOX FM: Lakers-Pelicans",
+  "Bleacher Report power rankings (12/11) and NBA.com's Starting 5 (12/13) for context; no Starting 5 for 12/14 turned up in search; CelticsBlog and Land of Basketball declined"
  ],
- "summary": "Six games; the buzz was Wembanyama's 46-15-8 in San Antonio's 24-point comeback over the Clippers, Tatum's 20-point third quarter, Chicago ending Houston's seven-game win streak, and Porter's 28 in his Pelicans debut. 15 claims: 14 true, 1 can't check (Porter's Pelicans debut record); all 14 true were on the site (5 of them before the game), 5 also fire NBA Live cards; none missed.",
+ "summary": "Eleven games; the buzz was Coward's 44 beating Curry's 40, Flagg passing LeBron in teenage 25-5-5 games, Boston's 43 assists and Miami's 17-8 after an 0-4 start. 15 claims: 14 true, 1 can't check; 8 found, 6 missed.",
  "items": [
   {
-   "claim": "Wembanyama had 46 points, 15 rebounds, 8 assists, 3 steals and 3 blocks in the overtime win over the Clippers",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "AP recap; NBC Sports",
-   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-13/victor-wembanyama-scores-46-in-win-over-clippers",
+   "claim": "Cedric Coward scored a career-high 44 to beat the Warriors, 16 more than his old best",
+   "source": "AP recap; ABC News",
+   "url": "https://abcnews.com/Sports/wireStory/coward-super-cool-share-court-curry-after-scores-138931872",
    "verdict": "true",
    "ours": "found",
-   "note": "Box: 46 pts (18-35 FG), 15 reb, 8 ast, 3 stl, 3 blk in 39 min. Briefing (last night): joins Anthony Davis as the only current players with 45/15/5/3/3; his 2nd game of 45+ pts, 15+ reb, 3+ stl (only Davis, 4, has more since 1983-84); Streaks & outliers: 8 assists a season high (previous 6)"
+   "note": "Box: 44 pts, 16-26 FG, 4-10 3PT, 8-10 FT. Career logs: previous high 28 (12/30/25 vs PHI), so also his first 30-point game. Streaks & outliers: career high (previous 28); NBA Live: ⭐ CAREER HIGH",
+   "player": "Cedric Coward",
+   "team": "MEM"
   },
   {
-   "claim": "Wembanyama passed 5,000 career points, the 20th-fastest player to get there",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "AP recap; theScore; Sky Sports",
-   "url": "https://www.thescore.com/nba/news/3683619/wemby-erupts-for-46-points-spurs-claw-back-to-beat-clippers-in-ot",
+   "claim": "Curry (38) and Coward (23) are the first two players born 15 or more years apart to both score 40 in the same game",
+   "source": "Yahoo/ClutchPoints and Heavy, citing OptaSTATS",
+   "url": "https://sports.yahoo.com/nba/articles/warriors-star-stephen-curry-cedric-072118278.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Born 3/14/1988 and 9/11/2003, 15.5 years apart. Our 40-point games with birthdates show no other same-game pair 15+ years apart since 1973-74 (before that isn't ours). The site has each player's 40, not the pair",
+   "player": "Stephen Curry",
+   "team": "GSW",
+   "cut": "Two big scorers in one game (40+ each, either team): the age gap between them, ranked against every such pair since 1973-74"
+  },
+  {
+   "claim": "Curry's 40 moved him past DeMar DeRozan for 16th on the career scoring list, at 26,940",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910110",
    "verdict": "true",
    "ours": "found",
-   "note": "Career logs + this season: 4,964 before the game, 5,010 after, in his 205th game. Before the game: briefing said 36 points from 5,000 with tonight his 205th game, tied for 9th-fewest games among players who debuted since 1973-74; after: briefing/prep last night. The all-time rank (20th) reaches before 1973-74 and isn't ours"
+   "note": "26,900 + 40 = 26,940; DeRozan (idle) has 26,923. Before the game: briefing and Records page had him 24 points from passing DeRozan (56% tonight); after: Records has him 7 from Olajuwon for 15th",
+   "player": "Stephen Curry",
+   "team": "GSW"
   },
   {
-   "claim": "Wembanyama has scored 30 or more in five straight games",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "NBC Sports",
-   "url": "https://www.nbcsports.com/fantasy/basketball/player-news/2026-12-13/victor-wembanyama-scores-46-in-win-over-clippers",
+   "claim": "Cooper Flagg joined LeBron James and Luka Dončić as the only teenagers with 35 points and 10 assists in a game (35 and 11 vs. the Bucks)",
+   "source": "theScore (AP); Basketball Network",
+   "url": "https://www.thescore.com/nba/news/3684527/flagg-passes-le-brons-teen-milestone-as-mavericks-beat-bucks",
    "verdict": "true",
    "ours": "found",
-   "note": "Last five: 40, 34, 40, 35, 46. Before the game: briefing top lines said 30+ in 4 straight and a 5th would make him the 4th Spurs player since 1973-74 to do it (Gervin, Mitchell, Leonard); NBA Live: 30-point-games streak card (bar 3)"
+   "note": "Box: 35 pts, 7 reb, 11 ast. Briefing and prep (last night) say exactly this, since 1973-74",
+   "player": "Cooper Flagg",
+   "team": "DAL"
   },
   {
-   "claim": "Wembanyama has eight 40-point games this season, already more than his five all of last season",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "AOL/Newsweek",
-   "url": "https://www.aol.com/articles/victor-wembanyama-records-historic-performance-045020000.html",
+   "claim": "That was Flagg's 23rd game with 25 points, 5 rebounds and 5 assists as a teenager, passing LeBron James's 22 for the most ever",
+   "source": "theScore (AP); Dallas Sports Journal",
+   "url": "https://dallassportsjournal.com/mavericks-bucks-recap-cooper-flagg-lebron-james-record-december-14-2026/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs plus this season: Flagg 23, LeBron 22, Dončić 11 before turning 20 (Flagg turns 20 on 12/21). He also leads in 30-5-5 games, 12 to 11. The site's teen line counts his 20-point games, 10-assist games and double-doubles, not this combination",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "cut": "Teenage counts of combination lines (25-5-5, 30-5-5) against the all-time teen leaders, with a pass or record line"
+  },
+  {
+   "claim": "It was Flagg's 50th 20-point game as a teenager, second only to LeBron's 62",
+   "source": "Dallas Sports Journal",
+   "url": "https://dallassportsjournal.com/mavericks-bucks-recap-cooper-flagg-lebron-james-record-december-14-2026/",
    "verdict": "true",
    "ours": "found",
-   "note": "40+ games this season: 43, 52, 40, 50, 44, 40, 40, 46 = 8 in 24 games. Before the game: briefing said 7 in 23 games, more than all of last season (5 in 64); after: prep says 8 in 24. Briefing (last night): his 17th 40-point game at 22 or younger, tied 2nd-most since 1973-74"
+   "note": "Career logs: Flagg 50, LeBron 62. Briefing and prep (last night): his 50th 20-point game as a teenager, the 2nd-most since 1973-74 (LeBron James has 62)",
+   "player": "Cooper Flagg",
+   "team": "DAL"
   },
   {
-   "claim": "The Spurs came back from 24 points down in the first half to beat the Clippers in overtime",
-   "team": "SAS",
-   "source": "AP recap; Sky Sports",
-   "url": "https://www.skysports.com/nba/news/13623592/nba-victor-wembanyama-shines-as-san-antonio-spurs-rally-from-24-point-deficit-to-beat-los-angeles-clippers",
+   "claim": "Dallas ended an eight-game losing streak to Milwaukee, its first win over the Bucks since April 3, 2022",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910109",
    "verdict": "true",
    "ours": "found",
-   "note": "Game Flow: SAS comeback from 24 (10 down in the 4th), its biggest this season (previous 22) and tied 3rd-biggest in the NBA this season (PHI 29, GSW 25); LAC's 24-point lead lost. Prep (last night): LAC's 8th loss after leading by double digits, tied with CHA for most; NBA Live: 20+ lead lost card"
+   "note": "Before the game: Matchup box had MIL 8 straight over DAL since 11/27/22 (the longest run in the series), last DAL win 4/3/22. NBA Live: 🧊 TEAM STREAK ENDS (8 against that opponent, in teamlive.json's runs)",
+   "team": "DAL"
   },
   {
-   "claim": "Tatum scored 20 in the third quarter, 5 for 5 from three, as Boston put up 44 in the period",
-   "player": "Jayson Tatum",
-   "team": "BOS",
-   "source": "AP recap; Yahoo/Celtics On SI",
-   "url": "https://sports.yahoo.com/nba/articles/box-score-wont-tell-tatums-001741114.html",
+   "claim": "Miami is the third team to start 0-4 and then reach at least 17-8, after the 2006-07 Mavericks and 2018-19 Thunder",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910108",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Our results since 1973-74: 0-4 starters through 25 games, best are 2006-07 DAL 18-7, 2018-19 OKC 17-8 and now MIA 17-8 (next 15-10); earlier seasons aren't ours. The site had only '15-4 in their last 19, after 1-4 before that'",
+   "team": "MIA",
+   "cut": "Best records at this point of a season by teams with the same (or worse) start, e.g. 0-4, since 1973-74"
+  },
+  {
+   "claim": "Giannis Antetokounmpo had his 59th career triple-double, his third with Miami (28 points, 10 assists)",
+   "source": "AP recap; TalkBasket",
+   "url": "https://www.talkbasket.net/234119-giannis-adebayo-lead-heat-past-bulls-after-late-scare",
    "verdict": "true",
    "ours": "found",
-   "note": "Quarter lines: Tatum Q3 20 pts, 7-8 FG, 5-5 3PT, 1-1 FT; BOS Q3 44 (44-22). Game Flow: Tatum's 20 in the season's top quarters list, BOS's 44 in the season's top team quarters; NBA Live: 15+ points in a quarter"
+   "note": "Box: 28 pts, 13 reb (AP's recap says 14), 10 ast. Career logs: 59, 3 this season. Briefing and prep (last night): his 59th ties Larry Bird for 9th since 1973-74; NBA Live: TRIPLE-DOUBLE",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA"
   },
   {
-   "claim": "Boston has won five straight regular-season games (six counting the NBA Cup final)",
-   "team": "BOS",
-   "source": "AP recap",
+   "claim": "The Celtics handed out 43 assists in a 31-point win over Washington, their season high",
+   "source": "Boston.com",
+   "url": "https://www.boston.com/sports/boston-celtics/2026/12/14/baylor-scheierman-does-everything-as-celtics-blowout-wizards-start-to-finish-7-takeaways/",
    "verdict": "true",
    "ours": "found",
-   "note": "Team file: W5 in regular-season games. Trends teams: BOS streak W5; prep: Tatum over BOS's 5-game winning streak (27.0 PPG). Before the game: briefing had the Celtics' 10 straight road wins at Brooklyn (now 11)"
+   "note": "Box: 43 (previous high 36 on 11/30). Briefing and prep (last night): the most by any team in a game this season (was MEM 42), and Boston's first 40-assist game since 11/28/22; NBA Live: 📊 MOST THIS SEASON",
+   "team": "BOS"
   },
   {
-   "claim": "The Bulls ended Houston's seven-game winning streak, 115-107",
-   "team": "HOU",
-   "source": "AP recap; CBS Sports",
-   "url": "https://cbssports.com/fantasy/basketball/news/rockets-amen-thompson-erupts-for-season-high-31-points-sunday",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Before the game: teamlive.json runs had HOU's 7-game win streak (since 11/23) among the runs this game could end; NBA Live: 🧊 TEAM STREAK ENDS"
-  },
-  {
-   "claim": "Houston, hitting 38.5% from three coming in, went 5 for 29 from deep",
-   "team": "HOU",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "HOU was 309-803 (38.5%) on threes in 24 games before; 5-29 (17.2%) last night. Prep (last night): 5 threes, HOU's fewest this season and the fewest CHI has allowed. Not the NBA's worst 3P% night (CHI 11.1% on 10/21)"
-  },
-  {
-   "claim": "Amen Thompson scored a season-high 31 on 13-of-19 shooting",
-   "player": "Amen Thompson",
-   "team": "HOU",
-   "source": "CBS Sports/RotoWire; AP recap",
-   "url": "https://cbssports.com/fantasy/basketball/news/rockets-amen-thompson-erupts-for-season-high-31-points-sunday",
-   "verdict": "true",
-   "ours": "found",
-   "note": "31 pts, 13-19 FG; season high before 26; career high 41 (4/10/26). Streaks & outliers: season high (previous 26)"
-  },
-  {
-   "claim": "Ivica Zubac had his best game of the season, 28 points and 16 rebounds",
-   "player": "Ivica Zubac",
-   "team": "IND",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "28 pts (season high before 21) and 16 reb (matches his season high); career highs 35 and 29. Streaks & outliers: season high (previous 21)"
-  },
-  {
-   "claim": "Aaron Nesmith scored 32 with six 3-pointers to lead Indiana",
-   "player": "Aaron Nesmith",
-   "team": "IND",
-   "source": "AP recap",
-   "verdict": "true",
-   "ours": "found",
-   "note": "32 pts, 8-14 FG, 6-8 3PT: ties his career high (32 on 3/15/26); 6 threes a season high (previous 4), career high 7. Streaks & outliers: ties his career high; 6 threes a season high"
-  },
-  {
-   "claim": "Spurs rookie Ja'Kobi Gillespie scored all 17 of his points after halftime, 5 of 7 from three, with five steals",
-   "player": "Ja'Kobi Gillespie",
-   "team": "SAS",
-   "source": "AP recap; Sky Sports",
-   "verdict": "true",
-   "ours": "found",
-   "note": "17 pts, 5-7 3PT, 5 stl in 24 min; 0 pts in the first half (quarter lines). Career highs before: 3 pts, 1 three, 1 steal. Streaks & outliers: career highs in all three; NBA Live: ⭐ CAREER HIGH (rookie bars 15 pts, 4 threes, 2 steals)"
-  },
-  {
-   "claim": "Darius Acuff Jr. scored 36 for his eighth 30-point game this season, tying Lionel Simmons for the most by a Sacramento-era Kings rookie",
-   "player": "Darius Acuff Jr.",
-   "team": "SAC",
-   "source": "Sactown Sports; AP recap",
-   "url": "https://sactownsports.com/nba/sacramento-kings/pels-acuff-mpj",
-   "verdict": "true",
-   "ours": "found",
-   "note": "36 pts, 7-10 3PT; 30+ games this season: 33, 34, 38, 32, 36, 31, 32, 36 = 8 in 24. Before the game: briefing said 7 games of 30+ with SAC 0-7 in them (now 0-8), and 30+ against NOP both times this season. Simmons (1990-91) is before our player data, so the Kings-rookie tie is not checked"
-  },
-  {
-   "claim": "Michael Porter Jr. scored 28 in his Pelicans debut, the most ever in a Pelicans debut (DeMarcus Cousins had 27)",
-   "player": "Michael Porter Jr.",
-   "team": "NOP",
-   "source": "Sactown Sports (quoting an NBA post); AP recap",
-   "url": "https://sactownsports.com/nba/sacramento-kings/pels-acuff-mpj",
+   "claim": "The broadcast said 43 assists is Boston's most in a game since 1990",
+   "source": "Boston.com",
+   "url": "https://www.boston.com/sports/boston-celtics/2026/12/14/baylor-scheierman-does-everything-as-celtics-blowout-wizards-start-to-finish-7-takeaways/",
    "verdict": "can't check",
    "ours": "n/a",
-   "note": "Box: 28 pts, 10-17 FG, 7 reb in his first NOP game. A franchise debut record needs every past Pelicans player's first game; our logs cover only current players"
+   "note": "'Since 1990' reaches before our data. What we hold fits: the franchise record is 46 (12/18/85), and the last 40-assist game before this was 40 on 11/28/22",
+   "team": "BOS"
+  },
+  {
+   "claim": "Jalen Suggs had the first game of his career with 20 points and 10 rebounds (a season-high 26 and 10, plus 7 assists)",
+   "source": "ClutchPoints",
+   "url": "https://clutchpoints.com/nba/orlando-magic/jalen-suggs-hits-a-huge-career-first-in-magics-upset-win-vs-76ers",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs: no earlier game with 20+ points and 10+ rebounds. Streaks & outliers has 26 points and 10 rebounds as separate season highs (previous 22 and 8), not the career first",
+   "player": "Jalen Suggs",
+   "team": "ORL",
+   "cut": "A player's first career game of a common combination (20-10, 30-10, 20-10-5) when he is past his rookie year"
+  },
+  {
+   "claim": "Suggs's three best scoring games this season have all come against the 76ers: 22.0 a game against them, about 8 against everyone else",
+   "source": "Yahoo/ClutchPoints",
+   "url": "https://sports.yahoo.com/nba/articles/magic-jalen-suggs-seriously-76ers-050142446.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "18 (11/18), 22 (12/12) and 26 (12/14) vs PHI = 22.0; 7.8 in his other 13 games, best 14. Before the game the site had 18.0 in 3 games against the 5 best records and 7.3 otherwise, which never names Philadelphia",
+   "player": "Jalen Suggs",
+   "team": "ORL",
+   "cut": "A player's season average against one opponent (3+ games) when it is far from his average against everyone else"
+  },
+  {
+   "claim": "The 76ers have lost a season-worst four straight, this one by 32 in Orlando, where the Magic had been 1-7 at home",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910106",
+   "verdict": "true",
+   "ours": "found",
+   "note": "PHI L4 since 12/4 (two to ORL), 101-133. Prep (last night): 18-5 in its first 23 games, 0-4 since; ORL's 133 the most PHI has allowed this season, PHI's 25 rebounds its fewest. Before the game: ORL at home 1-7, on the road 11-4",
+   "team": "PHI"
+  },
+  {
+   "claim": "The Hornets won back-to-back games for the first time since late October",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910104",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "CHA wins: 10/24 and 10/26, then no two in a row until 12/12 and 12/14 (7-17 now). Briefing (last night) says CHA has won 2 straight, more wins than in its 11 games before, but not that it's the first such pair since October",
+   "team": "CHA",
+   "cut": "A team's first winning streak of the season, or its first in N weeks, as a team line after the game"
   }
  ]
 }

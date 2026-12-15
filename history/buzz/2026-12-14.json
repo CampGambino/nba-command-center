@@ -1,0 +1,169 @@
+{
+ "id": "2026-12-14",
+ "date": "2026-12-14",
+ "generatedAt": "2026-12-15T13:19:34.378Z",
+ "searched": [
+  "AP game recaps via ESPN summary API (all 11 games)",
+  "ABC News/AP, Yahoo (ClutchPoints, USA Today) and Heavy: Coward 44, Curry 40",
+  "theScore (AP), Yahoo/Mavericks On SI, Dallas Morning News, Dallas Sports Journal, Basketball Network: Flagg",
+  "ClutchPoints, Yahoo and the Inquirer: Magic-76ers",
+  "Boston.com: Celtics-Wizards",
+  "On Tap Sports Net and TalkBasket: Heat-Bulls",
+  "Inquirer.net (AP) and Bleacher Report: Knicks-Rockets",
+  "JOX FM: Lakers-Pelicans",
+  "Bleacher Report power rankings (12/11) and NBA.com's Starting 5 (12/13) for context; no Starting 5 for 12/14 turned up in search; CelticsBlog and Land of Basketball declined"
+ ],
+ "summary": "Eleven games; the buzz was Coward's 44 beating Curry's 40, Flagg passing LeBron in teenage 25-5-5 games, Boston's 43 assists and Miami's 17-8 after an 0-4 start. 15 claims: 14 true, 1 can't check; 8 found, 6 missed.",
+ "items": [
+  {
+   "claim": "Cedric Coward scored a career-high 44 to beat the Warriors, 16 more than his old best",
+   "source": "AP recap; ABC News",
+   "url": "https://abcnews.com/Sports/wireStory/coward-super-cool-share-court-curry-after-scores-138931872",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 44 pts, 16-26 FG, 4-10 3PT, 8-10 FT. Career logs: previous high 28 (12/30/25 vs PHI), so also his first 30-point game. Streaks & outliers: career high (previous 28); NBA Live: ⭐ CAREER HIGH",
+   "player": "Cedric Coward",
+   "team": "MEM"
+  },
+  {
+   "claim": "Curry (38) and Coward (23) are the first two players born 15 or more years apart to both score 40 in the same game",
+   "source": "Yahoo/ClutchPoints and Heavy, citing OptaSTATS",
+   "url": "https://sports.yahoo.com/nba/articles/warriors-star-stephen-curry-cedric-072118278.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Born 3/14/1988 and 9/11/2003, 15.5 years apart. Our 40-point games with birthdates show no other same-game pair 15+ years apart since 1973-74 (before that isn't ours). The site has each player's 40, not the pair",
+   "player": "Stephen Curry",
+   "team": "GSW",
+   "cut": "Two big scorers in one game (40+ each, either team): the age gap between them, ranked against every such pair since 1973-74"
+  },
+  {
+   "claim": "Curry's 40 moved him past DeMar DeRozan for 16th on the career scoring list, at 26,940",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910110",
+   "verdict": "true",
+   "ours": "found",
+   "note": "26,900 + 40 = 26,940; DeRozan (idle) has 26,923. Before the game: briefing and Records page had him 24 points from passing DeRozan (56% tonight); after: Records has him 7 from Olajuwon for 15th",
+   "player": "Stephen Curry",
+   "team": "GSW"
+  },
+  {
+   "claim": "Cooper Flagg joined LeBron James and Luka Dončić as the only teenagers with 35 points and 10 assists in a game (35 and 11 vs. the Bucks)",
+   "source": "theScore (AP); Basketball Network",
+   "url": "https://www.thescore.com/nba/news/3684527/flagg-passes-le-brons-teen-milestone-as-mavericks-beat-bucks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 35 pts, 7 reb, 11 ast. Briefing and prep (last night) say exactly this, since 1973-74",
+   "player": "Cooper Flagg",
+   "team": "DAL"
+  },
+  {
+   "claim": "That was Flagg's 23rd game with 25 points, 5 rebounds and 5 assists as a teenager, passing LeBron James's 22 for the most ever",
+   "source": "theScore (AP); Dallas Sports Journal",
+   "url": "https://dallassportsjournal.com/mavericks-bucks-recap-cooper-flagg-lebron-james-record-december-14-2026/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs plus this season: Flagg 23, LeBron 22, Dončić 11 before turning 20 (Flagg turns 20 on 12/21). He also leads in 30-5-5 games, 12 to 11. The site's teen line counts his 20-point games, 10-assist games and double-doubles, not this combination",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "cut": "Teenage counts of combination lines (25-5-5, 30-5-5) against the all-time teen leaders, with a pass or record line"
+  },
+  {
+   "claim": "It was Flagg's 50th 20-point game as a teenager, second only to LeBron's 62",
+   "source": "Dallas Sports Journal",
+   "url": "https://dallassportsjournal.com/mavericks-bucks-recap-cooper-flagg-lebron-james-record-december-14-2026/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: Flagg 50, LeBron 62. Briefing and prep (last night): his 50th 20-point game as a teenager, the 2nd-most since 1973-74 (LeBron James has 62)",
+   "player": "Cooper Flagg",
+   "team": "DAL"
+  },
+  {
+   "claim": "Dallas ended an eight-game losing streak to Milwaukee, its first win over the Bucks since April 3, 2022",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910109",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Before the game: Matchup box had MIL 8 straight over DAL since 11/27/22 (the longest run in the series), last DAL win 4/3/22. NBA Live: 🧊 TEAM STREAK ENDS (8 against that opponent, in teamlive.json's runs)",
+   "team": "DAL"
+  },
+  {
+   "claim": "Miami is the third team to start 0-4 and then reach at least 17-8, after the 2006-07 Mavericks and 2018-19 Thunder",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910108",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Our results since 1973-74: 0-4 starters through 25 games, best are 2006-07 DAL 18-7, 2018-19 OKC 17-8 and now MIA 17-8 (next 15-10); earlier seasons aren't ours. The site had only '15-4 in their last 19, after 1-4 before that'",
+   "team": "MIA",
+   "cut": "Best records at this point of a season by teams with the same (or worse) start, e.g. 0-4, since 1973-74"
+  },
+  {
+   "claim": "Giannis Antetokounmpo had his 59th career triple-double, his third with Miami (28 points, 10 assists)",
+   "source": "AP recap; TalkBasket",
+   "url": "https://www.talkbasket.net/234119-giannis-adebayo-lead-heat-past-bulls-after-late-scare",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 28 pts, 13 reb (AP's recap says 14), 10 ast. Career logs: 59, 3 this season. Briefing and prep (last night): his 59th ties Larry Bird for 9th since 1973-74; NBA Live: TRIPLE-DOUBLE",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA"
+  },
+  {
+   "claim": "The Celtics handed out 43 assists in a 31-point win over Washington, their season high",
+   "source": "Boston.com",
+   "url": "https://www.boston.com/sports/boston-celtics/2026/12/14/baylor-scheierman-does-everything-as-celtics-blowout-wizards-start-to-finish-7-takeaways/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 43 (previous high 36 on 11/30). Briefing and prep (last night): the most by any team in a game this season (was MEM 42), and Boston's first 40-assist game since 11/28/22; NBA Live: 📊 MOST THIS SEASON",
+   "team": "BOS"
+  },
+  {
+   "claim": "The broadcast said 43 assists is Boston's most in a game since 1990",
+   "source": "Boston.com",
+   "url": "https://www.boston.com/sports/boston-celtics/2026/12/14/baylor-scheierman-does-everything-as-celtics-blowout-wizards-start-to-finish-7-takeaways/",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "'Since 1990' reaches before our data. What we hold fits: the franchise record is 46 (12/18/85), and the last 40-assist game before this was 40 on 11/28/22",
+   "team": "BOS"
+  },
+  {
+   "claim": "Jalen Suggs had the first game of his career with 20 points and 10 rebounds (a season-high 26 and 10, plus 7 assists)",
+   "source": "ClutchPoints",
+   "url": "https://clutchpoints.com/nba/orlando-magic/jalen-suggs-hits-a-huge-career-first-in-magics-upset-win-vs-76ers",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs: no earlier game with 20+ points and 10+ rebounds. Streaks & outliers has 26 points and 10 rebounds as separate season highs (previous 22 and 8), not the career first",
+   "player": "Jalen Suggs",
+   "team": "ORL",
+   "cut": "A player's first career game of a common combination (20-10, 30-10, 20-10-5) when he is past his rookie year"
+  },
+  {
+   "claim": "Suggs's three best scoring games this season have all come against the 76ers: 22.0 a game against them, about 8 against everyone else",
+   "source": "Yahoo/ClutchPoints",
+   "url": "https://sports.yahoo.com/nba/articles/magic-jalen-suggs-seriously-76ers-050142446.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "18 (11/18), 22 (12/12) and 26 (12/14) vs PHI = 22.0; 7.8 in his other 13 games, best 14. Before the game the site had 18.0 in 3 games against the 5 best records and 7.3 otherwise, which never names Philadelphia",
+   "player": "Jalen Suggs",
+   "team": "ORL",
+   "cut": "A player's season average against one opponent (3+ games) when it is far from his average against everyone else"
+  },
+  {
+   "claim": "The 76ers have lost a season-worst four straight, this one by 32 in Orlando, where the Magic had been 1-7 at home",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910106",
+   "verdict": "true",
+   "ours": "found",
+   "note": "PHI L4 since 12/4 (two to ORL), 101-133. Prep (last night): 18-5 in its first 23 games, 0-4 since; ORL's 133 the most PHI has allowed this season, PHI's 25 rebounds its fewest. Before the game: ORL at home 1-7, on the road 11-4",
+   "team": "PHI"
+  },
+  {
+   "claim": "The Hornets won back-to-back games for the first time since late October",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap?gameId=401910104",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "CHA wins: 10/24 and 10/26, then no two in a row until 12/12 and 12/14 (7-17 now). Briefing (last night) says CHA has won 2 straight, more wins than in its 11 games before, but not that it's the first such pair since October",
+   "team": "CHA",
+   "cut": "A team's first winning streak of the season, or its first in N weeks, as a team line after the game"
+  }
+ ]
+}
