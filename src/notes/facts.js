@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -795,16 +795,41 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
     if (l.countCheck || /check:|notes are behind/i.test(l.hook?.text || "")) continue;
     const add = (note) => { l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false }; };
     if (!l.playerId && league?.teams && (box?.team || typeof l.team === "string")) {
-      const team = box?.team || l.team, c = teamCountClaim(l.text), got = c && teamCount(league, team, c.stat, c.min);
+      const team = box?.team || l.team, c = teamCountClaim(l.text), got = c && teamCount(league, team, c.stat, c.min, c.under);
+      // 0.333.8 (the 12/14/26 review, finding 1; his ruling 1 of 12/4): a club of teams recounted, and a date taken from the
+      // paragraph moved up to the first game that has the feat
+      const cc = c ? null : teamClubClaim(l.text), club = cc && teamClub(league, team, cc);
+      if (club && club.mine) {
+        if (club.have !== cc.said) { add(`Club check: the box scores have ${club.have} teams with ${cc.what} this season (${club.teams.slice(0, 12).join(", ")}${club.teams.length > 12 ? ", …" : ""}), not ${cc.said}.`); l.clubCount = { said: cc.said, have: club.have }; if (/^1 of \d+ this season$/.test(l.tag || "")) l.tag = `1 of ${club.have} this season`; }
+        if (club.first && l.dated?.how === "paragraph" && l.dated.d < club.first) l.dated = { d: club.first, how: "box" };
+      }
       if (got) {
-        const what = `games with ${c.min}+ ${WORD[c.stat] || { tov: "turnovers" }[c.stat] || c.stat} this season`;
+        const what = c.stat === "opp" ? `games ${c.under ? `allowing under ${c.min}` : `allowing ${c.min}+`} points this season` : `games with ${c.min}+ ${WORD[c.stat] || { tov: "turnovers" }[c.stat] || c.stat} this season`;
         const placeNow = `${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)}`;
         const placeOff = c.place && !(c.place.said >= got.rank && c.place.said <= got.rank + got.shared - 1);
         if (got.have > c.said || (got.have === c.said && placeOff)) {
           add(`${got.have > c.said ? `The notes are behind: the box scores have ${got.have} ${what}, not ${c.said}` : `Rank check: the box scores have ${got.have} ${what}`}${c.place ? ` (${placeNow} in the NBA${placeOff ? `; the notes say ${c.place.tied ? "tied for " : ""}${ordinal(c.place.said)}` : ""})` : ""}.`);
           l.teamCount = { said: c.said, have: got.have, stat: c.stat, min: c.min, rank: got.rank, tie: got.shared > 1 };
-        } else if (got.have < c.said) { l.tag = "Count check"; add(`Count check: the notes say ${c.said} ${what}; the box scores have ${got.have}.`); }
+        } else if (got.have < c.said) {
+          // 0.333.8 (finding 4: "the eighth time Phoenix has allowed under 100 points this season, moving 8-0" when it had
+          // twice; the line is last January's): this season's box scores can't have produced the count, so the line is
+          // another season's (trimLines), unless it names a game of this season
+          l.tag = "Count check"; add(`Count check: the notes say ${c.said} ${what}; the box scores have ${got.have}.`);
+          l.teamCount = { said: c.said, have: got.have, stat: c.stat, min: c.min, short: true };
+        }
       }
+    }
+    // 0.333.8 (finding 1): "one of six players averaging …" against every player's season, when the sentence is about the
+    // whole league and the whole season
+    if (l.playerId && league?.players && l.type === "club" && l.facts?.thresholds?.length >= 2 && /\bthis season\b/i.test(l.text) && /\baverag/i.test(l.text)
+      && !/\bamong\b|\brookies?\b|\bguards?\b|\bforwards?\b|\bcenters?\b|\breserves?\b|\bbench\b|\bsince\b|\b(?:last|past) \d+\b|\bunder (?:the age of )?\d\d\b|\bteenagers?\b|\b(?:East|West)(?:ern)?\b|\bmin(?:imum|\.)\b|%|\bpercent/i.test(l.text)) {
+      const said = (/\bone of (?:only |just )?(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) players\b/i.exec(l.text) || [])[1], n = said ? ({ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }[said.toLowerCase()] ?? +said) : null;
+      // every mark in the sentence has to be one that was read ("2+ stocks (steals + blocks)" is not), and he has to be in
+      // our own list: when he is not, our reading of the club is not the notes'
+      const said2 = l.text.slice(l.text.search(/\baverag/i)).match(/\d+(?:\.\d+)?\+?\s+[A-Za-z3]/g) || [];
+      const me = league.players[String(l.playerId)]?.name;
+      const names = n && said2.length === l.facts.thresholds.length && !/\bstocks\b|\bcombined\b|\bor\b/i.test(l.text) ? playerClub(league, l.facts.thresholds) : null;
+      if (names && names.length !== n && me && names.includes(me)) { add(`Club check: the box scores have ${names.length} ${names.length === 1 ? "player" : "players"} at those marks this season (${names.slice(0, 8).join(", ")}${names.length > 8 ? ", …" : ""}), not ${n}.`); l.clubCount = { said: n, have: names.length }; }
     }
     if (l.playerId && box?.games && k.min != null) {
       const c = lastNClaim(l.text);
@@ -1785,6 +1810,8 @@ export const farShare = (r) => (!r ? 0 : r.games == null ? 1.5 : r.games <= 2 ? 
  */
 export const agedShare = (ev) => (!ev || ev.recap ? 0 : Math.max(0, Math.min(1, (ev.age - SHELF.grace) / Math.max(1, ev.days - SHELF.grace))) ** 2);
 
+// "9-2 against the Pistons over their past 11 games": a record, a team, and the last N games or meetings
+const SERIES_VS = new RegExp(`\\b\\d{1,2}-\\d{1,2} (?:against|versus|vs\\.?) (?:the )?(${TEAM_WORDS.map(([, w]) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")}) (?:over|in|across) (?:their|the|its) (?:last|past|previous) \\d{1,2} (?:games|meetings|matchups)\\b`);
 export function trimReason(line, { box = null, today, home = null, opp = null } = {}) {
   const t = plain(line.text);
   // 0.158.0: a sentence the next column cut off ("Only had more than 6 rebounds once over the past 6 games after.", Houston 11/25)
@@ -1805,6 +1832,9 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   const fullDates = [...t.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(?:\s*[-–]\s*\d{1,2})?,? ((?:19|20)\d\d)\b/g)].map((m) => `${m[2]}-${String("JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]) / 3 + 1).padStart(2, "0")}-15`)
     .concat([...t.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/g)].map((m) => `${m[3].length === 2 ? 2000 + +m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`));
   const curTag = seasonStart ? `${seasonStart.slice(0, 4)}-${String(+seasonStart.slice(0, 4) + 1).slice(2)}` : null;
+  // 0.333.8 (the 12/14/26 review, finding 4): a team's "Nth time this season" that this season's box scores fall short of
+  // (checkBehind: teamCount.short) is another season's line, unless it carries a date of this season
+  if (line.teamCount?.short && !DATED.test(t)) return `another season's line (the notes say ${line.teamCount.said} this season; the box scores have ${line.teamCount.have})`;
   if (seasonStart && /\bthis season\b/i.test(t) && !t.includes(curTag) && fullDates.length && fullDates.every((x) => x < seasonStart)) return "last season's note (its dates are all before this season)";
   // A title from past seasons ("Third consecutive NBA blocks champion"): background now, a storyline again from March,
   // when he could add another (the user, 11/15).
@@ -1839,6 +1869,10 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
     const m = t.match(RUN_VS);
     const other = m ? triOf(m[1]) : [];
     if (other.length === 1 && other[0] !== opp) return `a streak against another opponent (${m[1]}), not tonight's`;
+    // 0.333.8 (the 12/14/26 review, finding 4: Phoenix's "9-2 against the Pistons over their past 11 games", left in from the
+    // night it played Detroit): a head-to-head record over the last N meetings with a team that isn't tonight's opponent
+    const sv = t.match(SERIES_VS), so = sv ? triOf(sv[1]) : [];
+    if (so.length === 1 && so[0] !== opp) return `a series note about another opponent (${sv[1]}), not tonight's`;
   }
   // The other venue: a home-only stat on a road night, and the reverse.
   const homeStat = /\bhome (?:sellouts?|sellout streak|attendance|crowds?|games?|record|winning streak|win streak|losing streak|court)\b|\bsellouts?\b|\bat home\b/i.test(t);

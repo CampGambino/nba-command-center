@@ -165,11 +165,13 @@ export function leagueTotals(teamBoxes) {
     const k = Object.fromEntries((B.keys || []).map((x, i) => [x, i]));
     for (const g of B.games || []) {
       const own = Object.fromEntries(TS.map((x) => [x, 0])); own.bench = 0;
-      for (const row of Object.values(g.pl || {})) { for (const x of TS) if (k[x] != null) own[x] += row[k[x]] || 0; if (k.starter != null && !row[k.starter]) own.bench += row[k.pts] || 0; }
+      const dbl = [];   // 0.333.8: how many of pts, reb, ast, stl, blk each player had in double figures, and his points
+      for (const row of Object.values(g.pl || {})) { for (const x of TS) if (k[x] != null) own[x] += row[k[x]] || 0; if (k.starter != null && !row[k.starter]) own.bench += row[k.pts] || 0;
+        if (row[k.min] > 0) dbl.push({ n: ["pts", "reb", "ast", "stl", "blk"].filter((x) => (row[k[x]] || 0) >= 10).length, pts: row[k.pts] || 0, reb: row[k.reb] || 0, ast: row[k.ast] || 0 }); }
       if (g.id != null) (byGame[g.id] ??= {})[tri] = own;
       const T = (teams[tri] ??= { gp: 0, ptsFor: 0, ptsAgainst: 0, bench: 0, oppKnown: 0, ...Object.fromEntries(TS.flatMap((x) => [[x, 0], [`o_${x}`, 0]])) });
       T.gp++; T.ptsFor += g.pf || 0; T.ptsAgainst += g.pa || 0; T.bench += own.bench;
-      (T.rows ??= []).push({ d: g.d, ...own, pts: g.pf ?? own.pts });   // 0.333.7: game by game, for a team's count of games with N+ of a stat
+      (T.rows ??= []).push({ d: g.d, ...own, pts: g.pf ?? own.pts, opp: g.pa ?? null, pl: dbl });   // 0.333.7: game by game, for a team's count of games with N+ of a stat
       for (const x of TS) T[x] += own[x];
     }
   }
@@ -306,6 +308,11 @@ export function teamCountClaim(text) {
   if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} game (?:with|of|scoring|recording) (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
   else if ((m = t.match(new RegExp(`\\b${VERB} (\\d{1,3})\\+ (${T_RE}) for the ${ORD} time\\b`, "i")))) { min = +m[1]; stat = tStat(m[2]); said = ordNum(m[3]); }
   else if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} time ${VERB} (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
+  // 0.333.8: points allowed ("the eighth time Phoenix has allowed under 100 points this season")
+  if (!said && (m = t.match(new RegExp(`\\bthe ${ORD} time (?:[A-Z][\\w.' ]{2,30}? )?(?:has |have )?(?:allowed|held (?:an opponent|opponents|a team|teams) (?:to|under)|given up) (under|fewer than|less than|\\d{2,3}\\+|at least \\d{2,3}) ?(\\d{2,3})? points\\b`, "i")))) {
+    const under = /under|fewer|less/i.test(m[2]), n0 = under ? +m[3] : +String(m[2]).replace(/\D/g, "");
+    if (n0 > 0) return { said: ordNum(m[1]), stat: "opp", min: n0, under, place: null };
+  }
   if (!said || !stat || !(min > 0)) return null;
   // the place is the one given after the count, in its own sentence ("… is tied for the 13th longest streak … This marks
   // their 15th time securing 40+ rebounds, tying for second in the NBA": the 13th is another claim's)
@@ -315,11 +322,49 @@ export function teamCountClaim(text) {
   return { said, stat, min, place };
 }
 /** -> { have, rank, shared } : the team's games with `min`+ of `stat`, and where that count sits among the teams'. */
-export function teamCount(league, team, stat, min) {
-  const T = league?.teams || {}, of = (x) => (x?.rows || []).filter((r) => (r[stat] || 0) >= min).length;
+export function teamCount(league, team, stat, min, under = false) {
+  const T = league?.teams || {}, of = (x) => (x?.rows || []).filter((r) => r[stat] != null && (under ? r[stat] < min : (r[stat] || 0) >= min)).length;
   if (!T[team]?.rows) return null;
   const have = of(T[team]), others = Object.entries(T).filter(([t]) => t !== team).map(([, x]) => of(x));
   return { have, rank: 1 + others.filter((n) => n > have).length, shared: 1 + others.filter((n) => n === have).length };
+}
+/**
+ * 0.333.8 (the 12/14/26 review, finding 1: "The Wizards are one of three teams this season to have three players record a
+ * double-double in a game" when nine teams had; his ruling 1 of 12/4). A club of teams whose condition the box scores hold:
+ *   "one of N teams this season to have K players record a double-double (score 20+ points) in a game"
+ *   "one of N teams who have recorded K steals in all their games this season"
+ * -> { said, test(row), every } (every: the condition holds in all of a team's games, else in one at least) or null.
+ * teamClub: the teams that meet it and, for one team, the first game that does.
+ */
+export function teamClubClaim(text) {
+  const t = plain(text);
+  if (!/\bthis season\b/i.test(t) || /\b(?:NBA|league|franchise|team) history\b|\bsince (?:19|20)\d\d\b|\b(?:East|West)(?:ern)?\b|\bconference\b/i.test(t)) return null;
+  const N = "(\\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)", n = (w) => num(w);
+  const head = t.match(new RegExp(`\\bone of (?:only |just )?${N} teams\\b`, "i"));
+  if (!head) return null;
+  const rest = t.slice(head.index);
+  let m = rest.match(new RegExp(`\\bto have ${N} (?:different )?players (?:record|post|notch|tally|register|with|score|scoring|recording|grab|dish) (?:an? )?(double-double|triple-double|(\\d{1,2})\\+ (points|rebounds|assists))s? in (?:a|one|the same|a single) game\\b`, "i"));
+  if (m) {
+    const k = n(m[1]), dd = /double-double/i.test(m[2]) ? 2 : /triple/i.test(m[2]) ? 3 : 0, key = m[4] ? { points: "pts", rebounds: "reb", assists: "ast" }[m[4].toLowerCase()] : null, min = m[3] ? +m[3] : 0;
+    return k ? { said: n(head[1]), every: false, what: `a game with ${k} players at ${dd ? (dd === 2 ? "a double-double" : "a triple-double") : `${min}+ ${m[4].toLowerCase()}`}`, test: (r) => (r.pl || []).filter((p) => (dd ? p.n >= dd : p[key] >= min)).length >= k } : null;
+  }
+  m = rest.match(new RegExp(`\\b(?:who|that|to) have (?:recorded|had|tallied|registered|scored|made|grabbed|forced) (?:at least )?${N}\\+? (${T_RE}) in (?:all|each of|every one of) (?:of )?their games\\b`, "i"));
+  if (m) { const min = n(m[1]), stat = tStat(m[2]); return stat && min ? { said: n(head[1]), every: true, what: `${min}+ ${m[2].toLowerCase()} in every game`, test: (r) => (r[stat] || 0) >= min } : null; }
+  return null;
+}
+export function teamClub(league, team, claim) {
+  const T = league?.teams || {};
+  if (!claim || !T[team]?.rows) return null;
+  const meets = (x) => { const rs = x.rows || []; return rs.length > 0 && (claim.every ? rs.every(claim.test) : rs.some(claim.test)); };
+  const teams = Object.keys(T).filter((t) => meets(T[t])).sort();
+  const first = claim.every ? null : [...T[team].rows].sort((a, b) => String(a.d).localeCompare(String(b.d))).find(claim.test)?.d || null;
+  return { have: teams.length, teams, mine: teams.includes(team), first };
+}
+/** The players at every one of a club's per-game marks this season ({ stat, min } as the notes print them), with the NBA's share of games. */
+export function playerClub(league, thresholds) {
+  const P = league?.players || {}, G = league?.games || {};
+  if (!thresholds?.length || thresholds.some((t) => !["pts", "reb", "ast", "stl", "blk", "fg3m"].includes(t.stat))) return null;
+  return Object.values(P).filter((p) => p.gp > 0 && G[p.team] > 0 && p.gp >= PER_GAME_SHARE * G[p.team] && thresholds.every((t) => Math.round((10 * (p[t.stat] || 0)) / p.gp) / 10 >= t.min)).map((p) => p.name).sort();
 }
 export function shyClaim(text) {
   const t = plain(text);

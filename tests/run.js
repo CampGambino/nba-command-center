@@ -6796,6 +6796,42 @@ await bridgeChecks(ok, root);
       "0.333.7 (finding 7; his 12/4 \"display the correct information\"): a team's games with N+ of a stat and its place among the teams, a player's last-N-games averages, and a countdown to a round career number each get the box scores' number beside the notes' words; a line with a check of its own is left alone",
       JSON.stringify([out.map((l) => l.hook?.text), mem.hook?.text, shy.map((l) => l.hook.text)]));
   }
+  // 0.333.8 (the 12/14/26 review, findings 1 and 4): a club recounted, and last season's lines read as this season's.
+  {
+    const F = await import("../src/notes/facts.js"), C = await import("../src/notes/career.js");
+    const was = "The Wizards are one of three teams this season to have three players record a double-double in a game.";
+    const wolves = "The Wolves are one of four teams who have recorded five steals in all their games this season (Los Angeles Lakers, Brooklyn Nets, Toronto Raptors).";
+    const phx = "Allowing just 96 points, it marked the eighth time Phoenix has allowed under 100 points this season, moving 8-0 when doing so.";
+    const det = "The Suns are 9-2 against the Pistons over their past 11 games, dating back to Feb. 5, 2021, following a Detroit eight-game winning streak from 2017-21.";
+    const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], row = (o) => keys.map((k) => o[k] || 0);
+    const dd = row({ starter: 1, min: 30, pts: 12, reb: 11, stl: 2 }), plain1 = row({ starter: 1, min: 30, pts: 12, reb: 4, stl: 2 });
+    // each team plays 6 games; `at` is the game its three double-doubles come in (none when null); `low` its games allowing under 100
+    const mk = (tri, at, low = 0, stl = 2) => ({ team: tri, keys, names: { 1: "A", 2: "B", 3: "C" }, games: Array.from({ length: 6 }, (_, i) => ({ id: `${tri}${i}`, d: `2026-11-${String(20 + i).padStart(2, "0")}`, pf: 110, pa: i < low ? 96 : 108,
+      pl: Object.fromEntries([1, 2, 3].map((p) => [p, i === at ? dd : row({ starter: 1, min: 30, pts: 12, reb: 4, stl: i === 5 ? stl : 2 })])) })) });
+    const league = C.leagueTotals({ WAS: mk("WAS", 4), NYK: mk("NYK", 0), PHI: mk("PHI", 1), MIA: mk("MIA", 2), PHX: mk("PHX", null, 2), MIN: mk("MIN", null), LAL: mk("LAL", null, 0, 1) });
+    const wc = C.teamClubClaim(was), mc = C.teamClubClaim(wolves), pc = C.teamCountClaim(phx);
+    const out = F.checkBehind([{ text: was, team: "WAS", tag: "1 of 3 this season", dated: { d: "2026-11-20", how: "paragraph" } }, { text: wolves, team: "MIN", tag: "1 of 4 this season" }, { text: phx, team: "PHX", tag: "Notes" }, { text: `${phx.slice(0, -1)} (vs. DET, 11/21).`, team: "PHX", tag: "Notes" }], { league });
+    ok(wc && wc.said === 3 && !wc.every && mc && mc.said === 4 && mc.every && C.teamClubClaim("One of three teams in NBA history to have three players record a triple-double in a game this season.") === null
+      && pc && pc.said === 8 && pc.stat === "opp" && pc.min === 100 && pc.under === true
+      && out[0].hook.text === "Club check: the box scores have 4 teams with a game with 3 players at a double-double this season (MIA, NYK, PHI, WAS), not 3." && out[0].tag === "1 of 4 this season" && out[0].dated.d === "2026-11-24" && out[0].dated.how === "box"
+      && /^Club check: the box scores have 6 teams with 5\+ steals in every game this season/.test(out[1].hook.text)
+      && out[2].hook.text === "Count check: the notes say 8 games allowing under 100 points this season; the box scores have 2." && out[2].teamCount.short === true
+      && F.trimReason(out[2], { today: "2026-12-14", home: true, opp: "ATL" }) === "another season's line (the notes say 8 this season; the box scores have 2)" && !/another season's line/.test(F.trimReason(out[3], { today: "2026-12-14", home: true, opp: "ATL" }) || "")
+      && F.trimReason({ text: det }, { today: "2026-12-14", home: true, opp: "ATL" }) === "a series note about another opponent (Pistons), not tonight's" && !/series note/.test(F.trimReason({ text: det }, { today: "2026-12-14", home: true, opp: "DET" }) || ""),
+      "0.333.8 (findings 1 and 4; his ruling 1 of 12/4): a club of teams is recounted from every team's box scores and its date can't be before the team's first such game; a team's \"Nth time this season\" the season can't have produced is another season's line; a last-N-meetings record against a team that isn't tonight's opponent is trimmed",
+      JSON.stringify([out.map((l) => [l.tag, l.dated, l.hook?.text]), F.trimReason(out[2], { today: "2026-12-14", home: true, opp: "ATL" })]));
+    // a club of players: counted only when every mark was read and he is in our own list
+    const P = (name, team, o) => ({ name, team, gp: 20, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, ...o });
+    const lg = { games: { MIN: 24, AAA: 24 }, players: { 1: P("Jaden McDaniels", "MIN", { stl: 44, blk: 42 }), 2: P("Two", "AAA", { stl: 50, blk: 50 }), 3: P("Three", "AAA", { stl: 41, blk: 40 }), 4: P("Few Games", "AAA", { gp: 5, stl: 20, blk: 20 }), 5: P("Short", "AAA", { stl: 40, blk: 30 }) } };
+    const club = (text, id = "1") => F.checkBehind([{ text, playerId: id, type: "club", facts: F.describe(text, {}) }], { league: lg })[0].hook?.text || null;
+    ok(club("McDaniels is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.") === "Club check: the box scores have 3 players at those marks this season (Jaden McDaniels, Three, Two), not 2."
+      && club("McDaniels is one of three players averaging 2.0+ steals and 2.0+ blocks per game this season.") === null
+      && club("He is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.", "5") === null
+      && club("McDaniels is one of two players this season averaging 2+ steals, 2+ blocks and 3+ stocks (steals + blocks).") === null
+      && club("McDaniels is one of two guards averaging 2.0+ steals and 2.0+ blocks per game this season.") === null,
+      "0.333.8 (finding 1): a club of players at per-game marks is recounted from every player's season (70% of his team's games), and only when every mark in the sentence was read, the club is the whole league's, and he is in our own list",
+      JSON.stringify([club("McDaniels is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.")]));
+  }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {
     const { buildLines, dropDoubled } = await import("../src/notes/pdf-layout.js");
