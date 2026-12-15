@@ -66,7 +66,9 @@ function paginate(t) {
   if (!bar) { bar = document.createElement("div"); bar.className = "pager gpager"; anchor.after(bar); }
   const from = t._gpAll ? 1 : p * PAGE + 1, to = t._gpAll ? rows.length : Math.min(rows.length, (p + 1) * PAGE);
   const html = `<span>${from}–${to} of ${rows.length}</span>` + (t._gpAll ? `<button data-a="few">Show ${PAGE} at a time</button>`
-    : `<button data-a="prev" ${p === 0 ? "disabled" : ""}>‹ Previous</button><span>page ${p + 1} of ${pages}</span><button data-a="next" ${p >= pages - 1 ? "disabled" : ""}>Next ›</button><button data-a="all">Show all</button>`);
+    // 0.332.2 (the user, 12/14: "previous doesn't need to be displayed if on the first group and next doesn't need to be
+    // displayed on the last page"): a button that can do nothing is left out, not greyed
+    : `${p === 0 ? "" : '<button data-a="prev">‹ Previous</button>'}<span>page ${p + 1} of ${pages}</span>${p >= pages - 1 ? "" : '<button data-a="next">Next ›</button>'}<button data-a="all">Show all</button>`);
   // 0.332.1 (the user, 12/14, of the NBA Cup totals: "the next and show all buttons don't do anything"): the bar is written
   // only when what it says changes. It was rewritten on every sweep, and a sweep ran every frame on a page whose address
   // names a tab (records.html#cup): site/solo.js set the page title again on each change inside <main>, the title's change

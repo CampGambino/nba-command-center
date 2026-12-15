@@ -231,7 +231,7 @@ function render() {
     .sort((a, b) => ((chg(b, sortKey) ?? -1e9) - (chg(a, sortKey) ?? -1e9)) * (dir === "up" ? 1 : -1) || a.name.localeCompare(b.name));
   const pk = [team, min, mpg, ppg, onlyClear, q, sortKey, dir].join("|"); if (pk !== pageKey) { page = 0; pageKey = pk; }
   const pages = Math.max(1, Math.ceil(rows.length / PER)); page = Math.min(page, pages - 1);
-  $("ppager").innerHTML = rows.length > PER ? `<button id="pprev"${page ? "" : " disabled"}>‹ Previous</button><span>${page * PER + 1}–${Math.min(rows.length, page * PER + PER)} of ${rows.length} · page ${page + 1} of ${pages}</span><button id="pnext"${page < pages - 1 ? "" : " disabled"}>Next ›</button>` : "";
+  $("ppager").innerHTML = rows.length > PER ? `${page ? '<button id="pprev">‹ Previous</button>' : ""}<span>${page * PER + 1}–${Math.min(rows.length, page * PER + PER)} of ${rows.length} · page ${page + 1} of ${pages}</span>${page < pages - 1 ? '<button id="pnext">Next ›</button>' : ""}` : "";   // 0.332.2: no Previous on the first page, no Next on the last
   if ($("pprev")) $("pprev").onclick = () => { page--; render(); };
   if ($("pnext")) $("pnext").onclick = () => { page++; render(); };
   // Stands out: the biggest clear changes in the stat shown, both ways, among the players the filters leave

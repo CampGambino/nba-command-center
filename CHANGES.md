@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.332.2 (2026-12-14): a pager shows no Previous on the first page and no Next on the last
+
+- **What:** `docs/site/tables.js` (the pager under every long table) and `docs/national.html` (its own pager) leave out a button that can do nothing. They were drawn greyed.
+- **Why:** the user, 12/14, once 0.332.1 was live: "next and show all work, but previous doesn't need to be displayed if on the first group and next doesn't need to be displayed on the last page".
+- **Test:** 1 new in `tests/run.js` (both pagers, by their words). Seen in a browser on the NBA Cup totals: page 1 reads "1–25 of 40 · page 1 of 2 · Next › · Show all", page 2 "26–40 of 40 · ‹ Previous · page 2 of 2 · Show all". The page check clicks a Next on every page that has one.
+- **Unproven:** his own browser. Nothing in the data, the lines or the bridge changes.
+- **Numbering:** 0.332.1 and 0.332.2 went out alone tonight; the work held for the morning (the season-line checker, the corrected lines, the Championship in the Cup tab) still says 0.332.1 to 0.332.3 in its comments and ships as 0.332.3 on.
+
 ## 0.332.1 (2026-12-14): a table's Next and Show all work again on a page opened by a tab's or a part's address
 
 - **What:** `docs/site/tables.js` writes a table's pager bar only when what it says changes, and a change in the page's `<head>` no longer starts a sweep of the tables. `docs/site/solo.js` (the one-table view, 0.293.0) sets the page title and heading only when they differ. `tools/check-pages.py` now fails a page that keeps redrawing with nothing happening (more than 20 elements added or removed in 0.6 s) and clicks the first table's Next for real.

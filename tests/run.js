@@ -12548,6 +12548,15 @@ await bridgeChecks(ok, root);
     "tables (0.332.1): a table's pager bar is written only when what it says changes, a change in the page's head starts no sweep, and the one-table view sets the title only when it differs, so a page at rest stays at rest; the page check counts changes on an idle page and clicks the first Next for real",
     "docs/site/tables.js, docs/site/solo.js, tools/check-pages.py");
 }
+// 0.332.2 (the user, 12/14: "previous doesn't need to be displayed if on the first group and next doesn't need to be displayed
+// on the last page"): both pagers leave out the button that can do nothing.
+{
+  const tb = fs.readFileSync(new URL("../docs/site/tables.js", import.meta.url), "utf8"), na = fs.readFileSync(new URL("../docs/national.html", import.meta.url), "utf8");
+  ok(/\$\{p === 0 \? "" : '<button data-a="prev">‹ Previous<\/button>'\}/.test(tb) && /\$\{p >= pages - 1 \? "" : '<button data-a="next">Next ›<\/button>'\}/.test(tb) && !/data-a="(prev|next)" \$\{/.test(tb)
+    && /\$\{page \? '<button id="pprev">‹ Previous<\/button>' : ""\}/.test(na) && /\$\{page < pages - 1 \? '<button id="pnext">Next ›<\/button>' : ""\}/.test(na) && !/id="p(prev|next)"\$\{/.test(na),
+    "tables (0.332.2): a pager shows no Previous on the first page and no Next on the last, on the shared pager and on National TV's own",
+    "docs/site/tables.js, docs/national.html");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
