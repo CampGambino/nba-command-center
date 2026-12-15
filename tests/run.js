@@ -11911,6 +11911,34 @@ await bridgeChecks(ok, root);
     && /^Stays in it with 22\+ points tonight\.$/.test(on.l.hook?.text || ""),
     "notes (0.315.2): while the team still has group games to play, the line is kept and only the \"tonight\" hook is left off on a night that is not one; on the night of a group game the hook is worked from his group games alone (26.0 points a game in three, so 22+ keeps him at 25.0), not from the season's",
     JSON.stringify([mid.l.hook, mid.trim, on.l.stay, on.l.hook, on.trim]));
+  // 0.333.3 (the 12/14/26 review, finding 9): Dallas's "…average at least 30.0 points, 5.0 rebounds, 5.0 assists and 2.0 steals in
+  // the NBA Cup (min. 4 games played)" carried "No longer true: now 25.2 points a game", his season average. A claim scoped
+  // to a part of the season is checked on that part or not at all: "in the NBA Cup" is every Cup game in the box scores;
+  // another part (a venue, a stretch) leaves a club line unchecked.
+  {
+    const cupText = "He is the only player this season to average at least 27.0 points, 5.0 rebounds, 5.0 assists and 2.0 steals in the NBA Cup (min. 4 games played).";
+    const road = "He is the only player this season to average at least 27.0 points, 5.0 rebounds, 5.0 assists and 2.0 steals on the road.";
+    const whole = "He is the only player this season to average at least 27.0 points, 5.0 rebounds, 5.0 assists and 2.0 steals.";
+    const off = run("2026-12-10", true, cupText), over = run("2026-12-14", true, cupText), onNight = run("2026-11-27", true, "He is the only player this season to average at least 25.0 points, 5.0 rebounds and 5.0 assists in the NBA Cup."), rd = run("2026-12-10", true, road), wh = run("2026-12-10", true, whole);
+    ok(F.cupScope(cupText) === "cup" && F.cupScope("He leads the team in NBA Cup play with 28.0 points.") === "cup" && F.cupScope("Set an NBA Cup record with 8 threes.") === null && F.partScope(road) === "on the road" && F.partScope(whole) === null
+      && JSON.stringify(F.cupDays(cup, "DAL", "cup", boxTo("2026-12-10"))) === JSON.stringify(["2026-10-30", "2026-11-06", "2026-11-24", "2026-11-27", "2026-12-04"])
+      && !off.l.hook && !off.l.cupOver && !over.l.hook && over.l.cupOver === "cup" && over.l.dated?.d === "2026-12-04"
+      && onNight.l.stay?.games === 3 && /^Stays in it with 22\+ points tonight\.$/.test(onNight.l.hook?.text || "")
+      && !rd.l.hook && /^No longer true: now 25\.6 points a game\.$/.test(wh.l.hook?.text || ""),
+      "0.333.3: a claim about the NBA Cup, or another part of the season, is checked on that part or left unchecked (no season-average \"No longer true\" on a Cup-only club)",
+      JSON.stringify([off.l.hook, over.l.hook, over.l.cupOver, over.l.dated, onNight.l.stay, onNight.l.hook, rd.l.hook, wh.l.hook]));
+    // finding 8: Dallas's Flagg line was trimmed as "dated 01/02, before this season's first game": the date read was the start
+    // of Jordan's range "(1/2-1/7/88)", and the line's own "(vs. ORL, 12/2/26)" was not read because it carries a year
+    const o = { today: "2026-12-14", first: "2026-10-21", played: new Set(["2026-10-21", "2026-11-20", "2026-12-02"]) };
+    const flagg = "Cooper Flagg joined Michael Jordan (1/2-1/7/88) as the only players in NBA history to record at least 15 points, five rebounds, five assists, four steals and two blocks in three consecutive games (vs. ORL, 12/2/26).";
+    ok(F.datedOutside(flagg, o) === null
+      && F.datedOutside("Joined Luka Doncic (1/5-1/9) as the only players with three straight 40-point games.", o) === null
+      && F.datedOutside("Had 30 points and 10 assists on Jan. 4, 2027 at Denver.", { ...o, today: "2027-01-04" }) === "dated 01/04, a day with no game played yet: another season's"
+      && /^dated 01\/20, before this season's first game/.test(F.datedOutside("He recorded three consecutive triple doubles (1/20-1/24).", o) || "")
+      && F.datedOutside("Booker made his 1,000th three on Nov. 9, 2022.", o) === null,
+      "0.333.3: a notes line's date is read with the year it carries, a range takes its end's year, and dates in parentheses after another player's name are his (the Flagg line beside Jordan's 1988 range is not another season's)",
+      JSON.stringify([F.datedOutside(flagg, o), F.datedOutside("Joined Luka Doncic (1/5-1/9) as the only players with three straight 40-point games.", o), F.datedOutside("Had 30 points and 10 assists on Jan. 4, 2027 at Denver.", { ...o, today: "2027-01-04" })]));
+  }
 }
 // ---------- 0.315.3: docs/NBA-LIVE.md says what NBA Live 2026.12.10 holds before the bridge sees it ----------
 {

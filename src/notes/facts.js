@@ -452,22 +452,43 @@ const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", bl
  * 0.315.2 (the user, 12/10, of Dallas's "He is the only player this season to average at least 25.0 points, 5.0 rebounds,
  * 5.0 assists and 2.0 steals through four NBA Cup Group Stage games. → Stays in it with 19+ points tonight.": "nba cup
  * games aren't tonight. the final is tomorrow, and we are well out of stage game").
- * Which NBA Cup games a line counts: "group" (group play), "knockout" (quarterfinals and semifinals), or null. The rounds
- * are separate books (his ruling of 12/5), and a line about one is about those games only.
+ * Which NBA Cup games a line counts: "group" (group play), "knockout" (quarterfinals and semifinals), "cup" (every Cup game:
+ * 0.333.3), or null. The rounds are separate books (his ruling of 12/5), and a line about one is about those games only.
+ *
+ * 0.333.3 (the 12/14/26 review, finding 9: Dallas's "He is the only player this season to average at least 30.0 points, 5.0
+ * rebounds, 5.0 assists and 2.0 steals in the NBA Cup (min. 4 games played)" carried "No longer true: now 25.2 points a
+ * game", his season average; in his five Cup games he averaged 30.0). THE RULE: a claim scoped to a part of the season is
+ * checked on that part or not at all. "in the NBA Cup", "in NBA Cup play", "in Cup games" is the scope "cup"; a line about
+ * the Cup's history or records is not (it is a list, not a stretch of games). Any other part of the season a club line
+ * names (`partScope`) leaves it unchecked.
  */
 export function cupScope(text) {
   const t = plain(text);
   if (/\bGroup (?:Stage|Play)\b/i.test(t) && /\bCup\b|\bIn-Season Tournament\b/i.test(t) || /\b(?:West|East) Group [A-C]\b/.test(t)) return "group";
   if (/\b(?:knockout (?:round|rounds|stage)|quarterfinals?|semifinals?)\b/i.test(t) && /\bCup\b|\bIn-Season Tournament\b/i.test(t)) return "knockout";
+  if (/\b(?:in|during|through(?:out)?) (?:the )?(?:(?:19|20)\d\d )?(?:Emirates )?NBA Cup\b(?! (?:history|record|Championship|Final|title|era))|\b(?:NBA )?Cup (?:play|games|action|contests)\b/i.test(t) && !/\bCup (?:history|records?)\b/i.test(t)) return "cup";
   return null;
+}
+/**
+ * 0.333.3: a part of the season a line's numbers are counted over, other than the Cup: a venue, a month, a result, a role,
+ * a period, a stretch of games. A club line that names one is not checked against the whole season (`annotate`): nothing
+ * here counts that part, and the whole season's averages are another claim. -> the words found, or null.
+ */
+export function partScope(text) {
+  const m = plain(text).match(/\b(?:at home|on the road|in road games|in home games|in wins|in losses|in (?:victories|defeats)|off the bench|as a (?:starter|reserve)|in (?:the )?(?:first|second|third|fourth|1st|2nd|3rd|4th) (?:quarters?|half|halves)|in (?:the )?clutch|in clutch time|in overtime|on the second (?:night|game) of|on zero days? rest|in (?:October|November|December|January|February|March|April)|(?:over|in|across) (?:his|her|their|the) (?:last|past|previous|first) (?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:games|starts|contests|outings|appearances)|since (?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}|\d{1,2}\/\d{1,2})|against (?:the )?(?:Eastern|Western) Conference|(?:vs\.?|against) (?:East|West)(?:ern)? (?:Conference )?(?:teams|opponents)|in conference play|in division play)\b/i);
+  return m ? m[0] : null;
 }
 /** The days a team plays (or played) Cup games of that kind, oldest first: its group games by the Cup's schedule
  *  (src/data/nba-cup-<season>.json `group`), and for the knockout round the round's nights the team has a game on. */
 export function cupDays(cup, team, scope, box = null) {
   if (!cup || !team) return [];
-  if (scope === "group") return (cup.group || []).filter((g) => g.away === team || g.home === team).map((g) => g.d).sort();
+  const group = (cup.group || []).filter((g) => g.away === team || g.home === team).map((g) => g.d).sort();
+  if (scope === "group") return group;
   const nights = [...(cup.knockout?.quarterfinals || []), ...(cup.knockout?.semifinals || [])].sort(), played = new Set((box?.games || []).map((g) => g.d));
-  return nights.filter((d) => played.has(d));
+  const ko = nights.filter((d) => played.has(d));
+  // every Cup game in the box scores. A knockout night counts once its game is in them, so on that night itself, and on
+  // the Championship's (which never reaches them), such a line is left unchecked by cupNotTonight.
+  return scope === "cup" ? [...group, ...ko].sort() : ko;
 }
 /**
  * A line about Cup games of one kind, on a night that is not one of them: null when it has no such scope or tonight is
@@ -479,7 +500,8 @@ export function cupNotTonight(text, { cup = null, team = null, today = null, box
   if (!scope) return null;
   const days = cupDays(cup, team, scope, box);
   if (days.includes(today)) return null;
-  const before = days.filter((d) => d < today), later = scope === "group" ? days.some((d) => d > today) : [...(cup.knockout?.quarterfinals || []), ...(cup.knockout?.semifinals || [])].some((d) => d > today);
+  const koLater = [...(cup.knockout?.quarterfinals || []), ...(cup.knockout?.semifinals || [])].some((d) => d > today);
+  const before = days.filter((d) => d < today), later = scope === "group" ? days.some((d) => d > today) : scope === "cup" ? days.some((d) => d > today) || koLater || String(cup.knockout?.championship || "") >= today : koLater;
   return { scope, over: !later, last: before.length ? before[before.length - 1] : null };
 }
 export function stayInClub(thresholdsList, box, playerId) {
@@ -668,7 +690,8 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // On a night that is such a game, the hook is worked from those games alone, not the season's.
     const cupOn = !cupOut && cup && box ? cupScope(l.text) : null, cupOnDays = cupOn ? new Set(cupDays(cup, box.team || l.team, cupOn, box)) : null;
     const clubBox = cupOnDays ? { ...box, games: (box.games || []).filter((g) => cupOnDays.has(g.d)) } : box;
-    let stay = !cupOut && d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, clubBox, l.playerId) : null;
+    // 0.333.3: a club counted over another part of the season (a venue, a month, a stretch) is not checked on the whole of it
+    let stay = !cupOut && !(!cupOn && partScope(l.text)) && d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, clubBox, l.playerId) : null;
     if (stay && !stay.ok && !/\bthis (?:season|year|campaign)\b|\bso far\b|\bthrough \d+ games\b/i.test(l.text)) stay = { ...stay, career: true };
     const hook = hookFor(l, { race, stay });
     const f = { ...d.features, live: hook?.live ? 1 : 0 };
@@ -1405,13 +1428,26 @@ export function datedOutside(text, { today, first = null, played = new Set() } =
   if (/\btonight\b|\bwill\b|\bupcoming\b|\bnext\b|\benters?\b|\bentering\b/i.test(t)) return null;
   // a date after "the other time", "the last time", "previously" is the earlier one the line compares with
   const cmp = t.search(/\b(?:the other (?:time|one)|the (?:last|previous) time|previously|the other came)\b/i);
-  const own = cmp > 0 ? t.slice(0, cmp) : t;
+  // 0.333.3 (the 12/14/26 review, finding 8: Dallas's "Cooper Flagg joined Michael Jordan (1/2-1/7/88) as the only players in
+  // NBA history to record … in three consecutive games (vs. ORL, 12/2/26)" was trimmed as "dated 01/02, before this
+  // season's first game": the date read was the start of Jordan's range, and the line's own date, which carries its year,
+  // was not read at all). THE RULES: (1) a date that carries a year is read with that year: this season's is the line's
+  // own, any other is another season's and says nothing about this line; (2) a range takes the year its end carries
+  // ("1/2-1/7/88" is two dates in 1988); (3) the dates in parentheses right after another player's name, after "joined",
+  // "since", "after", "alongside" or "matching", are his, not the line's.
+  const own0 = cmp > 0 ? t.slice(0, cmp) : t;
+  const own = own0.replace(/\b([Jj]oined|[Jj]oining|[Jj]oins|[Ss]ince|[Aa]fter|[Aa]longside|[Mm]atching|[Mm]atched|[Bb]esides|[Oo]ther than)((?:\s+[A-Z][\w.'’-]+){1,4})\s*\([^()]*\d[^()]*\)/g, "$1$2")
+    .replace(/\b(\d{1,2}\/\d{1,2})(\s*(?:-|–|to|through)\s*\d{1,2}\/\d{1,2}\/(\d{2,4}))\b/g, "$1/$3$2");
   const y = Number(today.slice(0, 4)), m0 = Number(today.slice(5, 7));
   // a month after this one is last calendar year's (December's notes saying "Jan. 20" mean last January)
   const iso = (mo, d) => `${mo > m0 ? y - 1 : y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  const ds = [];
-  for (const m of own.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)) { if (!m[3] && +m[1] <= 12 && +m[2] <= 31) ds.push(iso(+m[1], +m[2])); }
-  for (const m of own.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?![,.]?\s*(?:19|20)\d\d)/gi)) ds.push(iso(MON[m[1].toLowerCase()], +m[2]));
+  const p2 = (n) => String(n).padStart(2, "0");
+  const fullYear = (yy) => (String(yy).length > 2 ? +yy : +yy <= y % 100 ? 2000 + +yy : 1900 + +yy);
+  // a week of leeway before the team's first game (a Player of the Week from Oct. 20 when its first game was 10/21)
+  const before = new Date(Date.parse(`${first}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
+  const ds = [], yeared = (yy, mo, d) => { const iso4 = `${fullYear(yy)}-${p2(mo)}-${p2(d)}`; if (iso4 >= before) ds.push(iso4); };
+  for (const m of own.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)) { if (!(+m[1] <= 12 && +m[2] <= 31)) continue; if (m[3]) yeared(m[3], +m[1], +m[2]); else ds.push(iso(+m[1], +m[2])); }
+  for (const m of own.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:[,.]?\s*((?:19|20)\d\d))?/gi)) { if (m[3]) yeared(m[3], MON[m[1].toLowerCase()], +m[2]); else ds.push(iso(MON[m[1].toLowerCase()], +m[2])); }
   if (!ds.length) return null;
   const inSeason = ds.filter((d) => d >= first && d < today && played.has(d));
   if (inSeason.length) return null;
@@ -1419,8 +1455,6 @@ export function datedOutside(text, { today, first = null, played = new Set() } =
   // today or later counts only for a line that says it happened (a schedule note, "in Texas for back-to-back contests (Dec.
   // 1-2)", is about this week)
   const past = /\b(?:recorded|scored|became|posted|had|tallied|grabbed|dished|notched|set|reached|hit|made|finished|joined|tied|matched|totaled|went|was)\b/i.test(own);
-  // a week of leeway before the team's first game (a Player of the Week from Oct. 20 when its first game was 10/21)
-  const before = new Date(Date.parse(`${first}T12:00:00Z`) - 7 * 864e5).toISOString().slice(0, 10);
   return late.length && late.length === ds.length && past ? `dated ${late[0].slice(5).replace("-", "/")}, a day with no game played yet: another season's`
     : ds.every((d) => d < before) ? `dated ${ds[0].slice(5).replace("-", "/")}, before this season's first game: another season's` : null;
 }
@@ -1750,7 +1784,7 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   const { age, since } = ev;
   // An event, not a stat (a trip, a first visit): over once it's past, and not brought back for a team with few lines.
   if (/\btraveled to\b|\bfor the first time in (?:team|franchise) history to (?:face|play|visit|travel)\b/i.test(t) && (since >= 1 || age > 3)) return `past event (${age} days ago)`;
-  if (line.cupOver && (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days)) return `NBA Cup ${line.cupOver === "group" ? "group play" : "knockout round"} is over for this team (its last such game was ${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
+  if (line.cupOver && (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days)) return `NBA Cup ${line.cupOver === "group" ? "group play" : line.cupOver === "cup" ? "play" : "knockout round"} is over for this team (its last such game was ${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
   if (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days) return `past one-off (${OPENER.test(t) ? "season opener, " : ""}${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
   return null;
 }
