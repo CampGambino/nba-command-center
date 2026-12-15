@@ -63,7 +63,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 2,
-   "markets": 100
+   "markets": 101
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -253,7 +253,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 2,
-   "markets": 91
+   "markets": 92
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -323,7 +323,7 @@
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
    "events": 30,
-   "markets": 308
+   "markets": 307
   },
   "KXNBASOUTHEAST": {
    "title": "Pro Basketball Southeast Division Winner",
@@ -378,7 +378,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 2,
-   "markets": 19
+   "markets": 21
   },
   "KXNBATEAMWINSTREAK": {
    "title": "NBA Team with the Longest Winning Streak",
@@ -685,11 +685,6 @@
    "events": 2,
    "markets": 84
   },
-  "KXNBACUP1STTEAM": {
-   "title": "NBA Cup All-Tournament Team",
-   "events": 1,
-   "markets": 104
-  },
   "KXNBASEEDCHAMP": {
    "title": "NBA Seed of Champion",
    "events": 1,
@@ -712,15 +707,15 @@
   "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBASOUTHEAST-26": "Miami 57%",
   "KXNBAATLANTIC-26": "Boston 61%",
+  "KXNBASOUTHEAST-26": "Miami 57%",
+  "KXNBAMIMP-27": "Davion Mitchell 32%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBAEAST-27": "Boston 22%",
-  "KXNBAMIMP-27": "Davion Mitchell 33%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBAPACIFIC-26": "Los Angeles L 85%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAEXEC-27": "Tim Connelly 34%",
+  "KXNBACENTRAL-26": "Detroit 80%",
+  "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAMVP-27": "Victor Wembanyama 70%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAFINMVP-27": "Victor Wembanyama 20%",
