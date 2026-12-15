@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -181,7 +181,8 @@ export function describe(text, meta = {}) {
   // 0.159.0: "Entered 2026-27 as the only player…" is about before this season, not about it (it was "Only one this season").
   const seasonNow = f.season && THIS_SEASON_RE.test(t.replace(ENTERING, " "));
   // 0.159.0: first place shared is a tie ("tied with Boston for the most games in the NBA" was "Leads NBA").
-  const tie1 = /\btied (?:with [^.;,]{1,40} )?for (?:the )?(?:first|most|(?:league|NBA) lead|lead)\b|\bT-(?:1st|first)\b/i.test(t);
+  // 0.333.6 (the 12/14/26 review, finding 6: the Knicks' "tying for the most 20+ assist games in the NBA" was "Leads NBA")
+  const tie1 = /\b(?:tied|tying|ties) (?:with [^.;,]{1,40} )?for (?:the )?(?:first|most|(?:league|NBA) lead|lead)\b|\bT-(?:1st|first)\b/i.test(t);
   const sinceYr = (t.match(/\bsince (?:the )?((?:19|20)\d\d(?:-\d\d)?)\b/i) || [])[1] || null;
   const streakN = t.match(/\b(\d{2,}) (?:consecutive|straight) (?:games|starts|contests)\b/i);
   // 0.238.0: "for seventh on the franchise's all-time ledger" (the 76ers' notes, 12/4, tagged "7th all-time") is the team's list
@@ -676,7 +677,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const hit = scoped.find((x) => x[1] === m[1] && x[3] === m[2] && [...words(x[4])].filter((w) => mine.has(w)).length >= 2);
     if (hit) { l.text = l.text.replace(new RegExp(`\\bone of ${m[1]} ${m[2]}\\b`), `one of ${m[1]} ${hit[2]} ${m[2]}`); l.facts = describe(l.text, l); }
   }
-  return checkLeagueRanks(checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
+  return checkRankClaims(checkLeagueRanks(checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
     const d = l.facts;
     const names = l.player ? [l.player, l.player.split(" ").slice(-1)[0]] : teamNames;
     l.facts = d;
@@ -700,7 +701,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box)), box, past), box), league)), league);
+  }), box)), box, past), box), league)), league), league, box);
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -730,6 +731,44 @@ export function checkLeagueRanks(lines, league) {
     const note = soleTie
       ? `Rank check: the box scores have him tied for 1st with ${r.total}${league.through ? ` through ${md(league.through)}` : ""} (with ${(r.level || []).slice(0, 4).join(", ")}${(r.level || []).length > 4 ? ", …" : ""}); the notes say he leads.`
       : `Rank check: the box scores have him ${shared > 1 ? "tied for " : ""}${ordinal(r.rank)} with ${r.total}${league.through ? ` through ${md(league.through)}` : ""}${ahead ? ` (ahead: ${ahead}${r.ahead.length > 8 ? ", …" : ""})` : ""}; the notes say ${ordinal(c.said)}.`;
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+  }
+  return lines;
+}
+/**
+ * 0.333.6 (the 12/14/26 review, findings 5 and 6; his ruling of 12/4: "we have the more accurate data, but it's still good to
+ * check and display the correct information"): every place a notes sentence gives a team in the league this season (its
+ * totals, per-game numbers, shooting and its opponents'), and a player in a percentage, against every team's box scores
+ * (src/notes/career.js rankClaims, teamRank, pctRank). The notes' words stay; a note says the place now, a tie is named,
+ * and the tag follows the sentence's first place when that is the one checked. A place the box scores bear out, or one in
+ * a stat they do not hold (ratings, points off turnovers), gets no note.
+ */
+export function checkRankClaims(lines, league, box = null) {
+  if (!league?.teams && !league?.players) return lines;
+  const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, thru = league.through ? ` through ${md(league.through)}` : "";
+  for (const l of lines || []) {
+    const team = !l.playerId ? box?.team || (typeof l.team === "string" ? l.team : null) : null;
+    if (!l.playerId && !team) continue;
+    const claims = rankClaims(l.text, l.playerId ? "player" : "team"), notes = [];
+    const tagPlace = /^Leads NBA$/.test(l.tag || "") ? 1 : +(/^(?:T-)?(\d+)(?:st|nd|rd|th) in NBA$/.exec(l.tag || "") || [])[1] || null;
+    let tagHolds = false, tagNew = null;
+    claims.forEach((c) => {
+      const r = l.playerId ? pctRank(league, l.playerId, c.stat) : teamRank(league, team, c.stat, c.mode);
+      if (!r) return;
+      const soleTie = c.said === 1 && r.rank === 1 && r.shared > 1 && !c.tied;
+      if (c.said >= r.rank && c.said <= r.rank + r.shared - 1 && !soleTie) { if (c.said === tagPlace) tagHolds = true; return; }
+      // the tag follows a place only when that place's own first stat is the one found off, and no other stat at it holds
+      if (c.said === tagPlace && c.lead && !tagNew) tagNew = r.rank === 1 && r.shared === 1 ? "Leads NBA" : `${r.shared > 1 ? "T-" : ""}${ordinal(r.rank)} in NBA`;
+      const who = l.playerId ? "him" : team, of = (x) => `${x.team || x.name} ${rankSay(c.mode, x.value)}`;
+      const what = `${r.label}${l.playerId ? "" : c.mode === "tot" ? " (total)" : c.mode === "pg" && /^(?:steals|blocks|assists|threes|bench points)$/.test(r.label) ? " a game" : ""}`;
+      notes.push(soleTie
+        ? `the box scores have ${who} tied for 1st in ${what} at ${rankSay(c.mode, r.value)}${thru} (with ${r.level.slice(0, 4).join(", ")}${r.level.length > 4 ? ", …" : ""}); the notes say ${l.playerId ? "he leads" : "it leads"}`
+        : `the box scores have ${who} ${r.shared > 1 ? "tied for " : ""}${ordinal(r.rank)} in ${what} at ${rankSay(c.mode, r.value)}${thru}${r.ahead.length ? ` (ahead: ${r.ahead.slice(0, 6).map(of).join(", ")}${r.ahead.length > 6 ? ", …" : ""})` : ""}; the notes say ${ordinal(c.said)}`);
+      (l.rankChecks ??= []).push({ stat: c.stat, mode: c.mode, said: c.said, now: r.rank, tie: r.shared > 1, value: r.value });
+    });
+    if (!notes.length) continue;
+    if (tagNew && !tagHolds) l.tag = tagNew;
+    const note = `Rank check: ${[...new Set(notes)].join("; ")}.`;
     l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
   }
   return lines;

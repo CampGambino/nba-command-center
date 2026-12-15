@@ -6717,6 +6717,47 @@ await bridgeChecks(ok, root);
       && ooBefore === 1 && ooAfter === 0,
       "0.333.4 (finding 11): a five-man unit with a player who has left the team, and his on/off line for that team, are no lines; the worst five is the worst still together", JSON.stringify({ before, after, ooBefore, ooAfter }));
   }
+  // 0.333.6 (the 12/14/26 review, findings 5 and 6): places the notes give a team or a player in the league, against the box scores.
+  {
+    const F = await import("../src/notes/facts.js"), C = await import("../src/notes/career.js");
+    const det = "Detroit leads the NBA in opponent 3-point percentage (.328) and ranks in the league’s top seven in points allowed (106.2), defensive rating (105.7), opponent turnovers (17.7), steals (9.8), blocks (5.7) and opponent fi eld goal percentage (.444).";
+    const lalS = "Through 24 games, the Lakers lead the NBA in total steals (255), steals per game (10.6) and points off turnovers per game (23.5).";
+    const lalR = "The Lakers rank second in the NBA in effective field-goal percentage (55.9%) and true-shooting percentage (60.2%), third in offensive rating (117.8), fourth in scoring (117.4 points per game) and field-goal percentage (47.8%) and 10th in defensive rating (112.2).";
+    const curry = "Leads the NBA in free throw percentage and is ranked second in 3-point field goal percentage.";
+    const pick = (cs) => cs.map((c) => [c.said, c.stat, c.mode, c.value].join("|")).join(" ");
+    // the reader: which places a sentence gives, and which it does not (ratings, a span, a conference, a team's starters)
+    ok(pick(C.rankClaims(det)) === "1|opp3|pct|0.328" && pick(C.rankClaims(lalS)) === "1|stl|tot|255 1|stl|pg|10.6" && pick(C.rankClaims(lalR)) === "4|fgpct|pct|0.478 4|pts|pg|117.4"
+      && pick(C.rankClaims(curry, "player")) === "1|ftpct|pct| 2|fg3pct|pct|" && pick(C.rankClaims("New Orleans’ reserves are ranked 2nd in the NBA in points per game, averaging 44.8.")) === "2|bench|pg|"
+      && C.rankClaims("In this span, the Nets lead the NBA in first-half 3-pointers (9.8 per game), rank second in first-half 3-point percentage (42.6%).").length === 0
+      && C.rankClaims("Boston ranks third in the Eastern Conference in scoring (118.0).").length === 0 && C.rankClaims("The Nets are fifth in the NBA in first-quarter scoring in this span with 31.1 points per game.").length === 0
+      && JSON.stringify(C.leagueRankClaim("His 55 made threes rank third in the NBA this season (Luka Dončić: 72, Klay Thompson: 55).")) === JSON.stringify({ said: 3, stat: "fg3m", total: 55, tied: false })
+      && C.careerCountClaim("Robinson has made at least 5 3-pointers in 83 games in his career, 13th-most in the NBA since entering the league.")?.said === 83 && C.careerCountClaim("Karl-Anthony Towns recorded his 134th career game with 15+ rebounds.")?.said === 134
+      && C.careerCountClaim("Has scored 20+ points in 12 games this season.") === null,
+      "0.333.6: a notes sentence's league places are read stat by stat (a place carries to the stats listed after it; \"top seven\", a span, a conference or a rating gives none); two more wordings of a total's place and of a career count are read",
+      JSON.stringify([C.rankClaims(det), C.rankClaims(lalS), C.rankClaims(lalR), C.rankClaims(curry, "player")]));
+    // the totals: two teams' files with one game between them give each its opponents' shooting and its bench's points
+    const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], row = (o) => keys.map((k) => o[k] || 0);
+    const LT = C.leagueTotals({ AAA: { team: "AAA", keys, names: { 1: "A One", 2: "A Two" }, games: [{ id: "g1", d: "2026-12-01", pf: 100, pa: 90, pl: { 1: row({ starter: 1, min: 30, pts: 60, fg3m: 4, fg3a: 10, stl: 3 }), 2: row({ min: 18, pts: 40, fg3m: 1, fg3a: 5 }) } }] },
+      BBB: { team: "BBB", keys, names: { 3: "B One" }, games: [{ id: "g1", d: "2026-12-01", pf: 90, pa: 100, pl: { 3: row({ starter: 1, min: 30, pts: 90, fg3m: 6, fg3a: 20, stl: 1 }) } }] } });
+    ok(LT.teams.AAA.o_fg3m === 6 && LT.teams.AAA.o_fg3a === 20 && LT.teams.BBB.o_fg3m === 5 && LT.teams.BBB.o_fg3a === 15 && LT.teams.AAA.bench === 40 && LT.teams.AAA.oppKnown === 1 && LT.players[1].fg3a === 10 && LT.teams.BBB.ptsAgainst === 100,
+      "0.333.6: league totals carry each team's own totals, its bench's points and its opponents' totals (the other team's players in the same game)", JSON.stringify(LT.teams));
+    // the check, on a league shaped like 12/13: Boston and Houston print .328 with Detroit; New Orleans has 258 steals to the
+    // Lakers' 255 but fewer a game; Miami and Houston outscore the Lakers; Wolf and Spencer are ahead of Curry from three
+    const T = (o) => ({ gp: 24, oppKnown: 24, ptsFor: 2640, ptsAgainst: 2640, stl: 200, o_fg3m: 350, o_fg3a: 1000, fgm: 1000, fga: 2200, ...o });
+    const league = { through: "2026-12-13", games: { GSW: 25, BKN: 25, MEM: 25, XXX: 25 },
+      teams: { DET: T({ o_fg3m: 3282, o_fg3a: 10000 }), BOS: T({ o_fg3m: 3278, o_fg3a: 10000, fgm: 1100 }), HOU: T({ o_fg3m: 3279, o_fg3a: 10000, ptsFor: 2839, fgm: 1100 }), LAL: T({ stl: 255, ptsFor: 2818, fgm: 1052, fga: 2200 }), NOP: T({ gp: 26, oppKnown: 26, stl: 258 }), MIA: T({ ptsFor: 2850, fgm: 1100 }), CHI: T({}) },
+      players: { 3975: { name: "Stephen Curry", team: "GSW", gp: 20, fg3m: 61, fg3a: 127, ftm: 120, fta: 125 }, 1: { name: "Danny Wolf", team: "BKN", gp: 24, fg3m: 44, fg3a: 87, ftm: 10, fta: 20 }, 2: { name: "Cam Spencer", team: "MEM", gp: 24, fg3m: 55, fg3a: 110, ftm: 10, fta: 20 }, 9: { name: "Hot Hand", team: "XXX", gp: 5, fg3m: 9, fg3a: 10, ftm: 2, fta: 2 } } };
+    const L = (text, tag, extra = {}) => ({ text, tag, ...extra });
+    const out = F.checkRankClaims([L(det, "Leads NBA", { team: "DET" }), L(lalS, "Leads NBA", { team: "LAL" }), L(lalR, "2nd in NBA", { team: "LAL" }), L(curry, "2nd in NBA", { playerId: "3975" }), L("The Bulls lead the NBA in scoring (110.0 points per game).", "Leads NBA", { team: "CHI" })], league);
+    ok(out[0].tag === "T-1st in NBA" && out[0].hook.text === "Rank check: the box scores have DET tied for 1st in opponent 3-point percentage at .328 through 12/13 (with BOS, HOU); the notes say it leads."
+      && out[1].tag === "Leads NBA" && out[1].hook.text === "Rank check: the box scores have LAL 2nd in steals (total) at 255 through 12/13 (ahead: NOP 258); the notes say 1st."
+      && out[2].tag === "2nd in NBA" && out[2].hook.text === "Rank check: the box scores have LAL 3rd in points a game at 117.4 through 12/13 (ahead: MIA 118.8, HOU 118.3); the notes say 4th."
+      && out[3].tag === "3rd in NBA" && out[3].hook.text === "Rank check: the box scores have him 3rd in 3-point percentage at .480 through 12/13 (ahead: Danny Wolf .506, Cam Spencer .500); the notes say 2nd."
+      && /the box scores have CHI tied for 4th in points a game at 110\.0/.test(out[4].hook.text) && out[4].tag === "T-4th in NBA"
+      && C.pctRank(league, "9", "fg3pct") === null && F.describe("The Knicks dished out 20+ assists for the 25th time this season, tying for the most 20+ assist games in the NBA this season.", {}).tag === "T-1st in NBA",
+      "0.333.6 (findings 5 and 6; his 12/4 \"it's still good to check and display the correct information\"): a team's place in its totals, per-game numbers and its opponents' shooting, and a player's in a percentage (at the NBA's floor of makes), are checked against every team's box scores; a tie is named and is never \"Leads NBA\"; the tag moves only with the place it was made from",
+      JSON.stringify(out.map((l) => [l.tag, l.hook?.text])));
+  }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {
     const { buildLines, dropDoubled } = await import("../src/notes/pdf-layout.js");
