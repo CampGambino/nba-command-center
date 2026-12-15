@@ -59,14 +59,15 @@ const dd = (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((x) => x >= 10).len
 // ---------------------------------------------------------------------------------------------------------------
 // 1. This season against his career seasons.
 const METRICS = [
-  // key, label, value(t), worth saying this season (t, high?), qualifies a past season (t), lows worth saying (career)
-  ["ppg", "PPG", (t) => t.pts / t.g, (t, hi) => t.min / t.g >= 20 && (!hi || t.pts / t.g >= 15), (t) => t.g >= 20, (c) => c.bestPpg >= 15],
-  ["rpg", "RPG", (t) => t.reb / t.g, (t, hi) => t.min / t.g >= 20 && hi && t.reb / t.g >= 8, (t) => t.g >= 20, () => false],
-  ["apg", "APG", (t) => t.ast / t.g, (t, hi) => t.min / t.g >= 20 && hi && t.ast / t.g >= 6, (t) => t.g >= 20, () => false],
-  ["fgp", "FG", (t) => pct(t.fgm, t.fga), (t) => t.fga / t.g >= 9, (t) => t.fga >= 300, (c) => c.bestPpg >= 15],
-  ["fg3p", "3PT", (t) => pct(t.fg3m, t.fg3a), (t) => t.fg3a / t.g >= 4, (t) => t.fg3a >= 120, (c) => c.bestPpg >= 15],
-  ["fga", "FGA/G", (t) => t.fga / t.g, (t, hi) => t.min / t.g >= 20 && !hi, (t) => t.g >= 20, (c) => c.bestPpg >= 20],
-  ["ts", "TS%", ts, (t) => t.fga / t.g >= 12, (t) => t.fga >= 500, (c) => c.bestPpg >= 18],
+  // key, label, value(t), worth saying this season (t, high?), qualifies a past season (t), lows worth saying (career),
+  // the past-season floor in words (0.333.2: said when a season under it would break the claim)
+  ["ppg", "PPG", (t) => t.pts / t.g, (t, hi) => t.min / t.g >= 20 && (!hi || t.pts / t.g >= 15), (t) => t.g >= 20, (c) => c.bestPpg >= 15, "20 games"],
+  ["rpg", "RPG", (t) => t.reb / t.g, (t, hi) => t.min / t.g >= 20 && hi && t.reb / t.g >= 8, (t) => t.g >= 20, () => false, "20 games"],
+  ["apg", "APG", (t) => t.ast / t.g, (t, hi) => t.min / t.g >= 20 && hi && t.ast / t.g >= 6, (t) => t.g >= 20, () => false, "20 games"],
+  ["fgp", "FG", (t) => pct(t.fgm, t.fga), (t) => t.fga / t.g >= 9, (t) => t.fga >= 300, (c) => c.bestPpg >= 15, "300 shots"],
+  ["fg3p", "3PT", (t) => pct(t.fg3m, t.fg3a), (t) => t.fg3a / t.g >= 4, (t) => t.fg3a >= 120, (c) => c.bestPpg >= 15, "120 threes"],
+  ["fga", "FGA/G", (t) => t.fga / t.g, (t, hi) => t.min / t.g >= 20 && !hi, (t) => t.g >= 20, (c) => c.bestPpg >= 20, "20 games"],
+  ["ts", "TS%", ts, (t) => t.fga / t.g >= 12, (t) => t.fga >= 500, (c) => c.bestPpg >= 18, "500 shots"],
 ];
 // What a line keeps: the order a reader wants, at most three.
 const ORDER = ["ppg", "rpg", "apg", "fgp", "fg3p", "ts", "fga"];
@@ -89,15 +90,20 @@ export function seasonLines({ pg, seasons, names, nameKey = (n) => n, season, mi
     const first = past[0].season;
     const parts = [];
     let best = 0;
-    for (const [k, label, val, okNow, okPast, lowsOk] of METRICS) {
+    for (const [k, label, val, okNow, okPast, lowsOk, floor] of METRICS) {
       const v = val(now);
       const P = past.filter(okPast).map((p) => ({ season: p.season, v: val(p) })).filter((p) => p.v != null);
+      // 0.333.2 (the 12/14/26 review, finding 12: "Trae Young this season (25 games): … 12.4 FGA/G (career-low)" when he took
+      // 11.8 a game in his 15 games of 2025-26): a past season under the floor is no season to compare against, but it can
+      // break the words. "career-low" and "lowest since" are said plain only when every past season he played in bears
+      // them out; otherwise the floor is said the way a stat line says it ("career-low, min. 20 games").
+      const under = past.filter((p) => p.g > 0 && !okPast(p)).map((p) => ({ season: p.season, v: val(p) })).filter((p) => p.v != null && Number.isFinite(p.v));
       if (v == null || P.length < 3) continue;
       for (const dir of [1, -1]) {
         if (!okNow(now, dir > 0) || (dir < 0 && !lowsOk(ctx))) continue;
         const beats = (p) => (dir > 0 ? v > p.v + 1e-9 : v < p.v - 1e-9);
         if (P.every(beats)) {
-          parts.push({ k, s: `${fmtM(k, v)} ${label} (career-${dir > 0 ? "high" : "low"})`, w: 2.6 + (dir < 0 ? 0.15 : 0) });
+          parts.push({ k, s: `${fmtM(k, v)} ${label} (${under.every(beats) ? `career-${dir > 0 ? "high" : "low"}` : `career-${dir > 0 ? "high" : "low"}, min. ${floor}`})`, w: 2.6 + (dir < 0 ? 0.15 : 0) });
           break;
         }
         // Since when: the last past season at least this good.
@@ -105,7 +111,8 @@ export function seasonLines({ pg, seasons, names, nameKey = (n) => n, season, mi
         const gap = last ? past.filter((p) => p.season > last.season).length : 0;
         if (last && gap >= 4) {
           const rookie = last.season === first;
-          parts.push({ k, s: `${fmtM(k, v)} ${label} (${dir > 0 ? "highest" : "lowest"} since ${rookie ? "his rookie year" : short(last.season)})`, w: 2.1 + Math.min(0.5, gap * 0.05) });
+          const plain = under.filter((p) => p.season > last.season).every(beats);
+          parts.push({ k, s: `${fmtM(k, v)} ${label} (${dir > 0 ? "highest" : "lowest"} since ${rookie ? "his rookie year" : short(last.season)}${plain ? "" : `, min. ${floor}`})`, w: 2.1 + Math.min(0.5, gap * 0.05) });
           break;
         }
       }

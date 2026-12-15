@@ -152,7 +152,11 @@ export function recordTonight(u, game = null) {
   return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: on ? true : known ? false : null, out: L && enough ? { place: L.place, of: L.of } : null };
 }
 
-/** Games a team needs in a situation to be counted among the league's records in it. */
+/**
+ * Games a team needs in a situation for its own place among the league's records to be found. 0.333.2 (the 12/14/26 review,
+ * finding 13: "BOS is 15-3 against the East, the 3rd-best such record in the NBA" with LAL 6-0, GSW 4-0 and PHX 2-0 ahead
+ * of it): the floor only decides who gets a place. Every team with a game there is counted in everyone's place.
+ */
 export const LEAGUE_MIN = 3;
 /** Games a team needs in a situation before its place among the league's is said or counted (3-0 is too few to be "the best"). */
 export const LEAGUE_SAY = 5;
@@ -160,12 +164,13 @@ export const LEAGUE_SAY = 5;
  * Where a team's record in one situation sits among every team's (0.263.0). The worst is the lowest winning percentage; among
  * winless teams, the one with the most losses (0-11 is worse than 0-8), and the same at the other end for unbeaten ones.
  *   -> { place, of, tied, next: [{ team, w, l }] } (place 1 = the worst when direction is "worse", the best when "better";
- *      next: the team or tied teams just behind it), or null when the team has under LEAGUE_MIN games there.
+ *      next: the team or tied teams just behind it; of: every team with a game there), or null when the team has under
+ *      LEAGUE_MIN games there.
  */
 export function leaguePlace(teams, key, team, direction) {
-  const rows = Object.entries(teams).map(([t, x]) => ({ team: t, w: x.splits?.[key]?.w ?? 0, l: x.splits?.[key]?.l ?? 0 })).filter((r) => r.w + r.l >= LEAGUE_MIN);
+  const rows = Object.entries(teams).map(([t, x]) => ({ team: t, w: x.splits?.[key]?.w ?? 0, l: x.splits?.[key]?.l ?? 0 })).filter((r) => r.w + r.l >= 1);
   const me = rows.find((r) => r.team === team);
-  if (!me) return null;
+  if (!me || me.w + me.l < LEAGUE_MIN) return null;
   const worse = direction === "worse", pct = (r) => r.w / (r.w + r.l);
   // more extreme first: by percentage, then (only at 0 or 1, where the percentage can't separate them) by games
   const cmp = (a, b) => (worse ? pct(a) - pct(b) : pct(b) - pct(a)) || ((pct(a) === 0 || pct(a) === 1) ? (b.w + b.l) - (a.w + a.l) : 0);
@@ -284,7 +289,7 @@ export function computeSituations(rows, { through = null } = {}) {
   // its chance of happening by luck, so the page can say how strong it is.
   const unusual = tests.filter((x) => x.p < 0.1).sort((a, b) => a.p - b.p).slice(0, 20);
   // 0.263.0 (the user, 12/6, of "LAC is 0-11 against teams over .500": "it's clearer the worst mark of any team given the
-  // data"): where each of these records sits among every team's in the same situation (LEAGUE_MIN games or more).
+  // data"): where each of these records sits among every team's in the same situation (the team itself needs LEAGUE_MIN games; every team with a game is counted).
   for (const u of unusual) u.league = leaguePlace(teams, u.key, u.team, u.direction);
   const topTeams = Object.fromEntries([3, 4, 5].map((n) => [n, [...tops[n]]]));
   return { through, games: rows.length, baseline, teams, unusual, topTeams, labels: LABEL };

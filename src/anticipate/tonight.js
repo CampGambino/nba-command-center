@@ -430,10 +430,14 @@ function lastTwoLines(flow, teams) {
     out.push({ team: t.team, kind: "fourth", score: 3.0 + Math.min(0.6, Math.abs(share - 0.5)) + (t.games >= 6 ? 0.2 : 0),
       text: `${t.team} is ${t.w}-${t.l} in games within 3 in the final two minutes, ${t.pts >= t.opp ? "outscoring opponents" : "outscored"} ${t.pts >= t.opp ? `${t.pts}-${t.opp}` : `${t.opp}-${t.pts}`} in those two-minute stretches` });
   }
-  (L.top || []).slice(0, 3).forEach((p, i) => {
-    if (!teams.has(p.team) || p.pts < 15) return;
-    out.push({ team: p.team, player: p.name, kind: "fourth", score: 3.1 - 0.1 * i,
-      text: `${p.name} has ${p.pts} points in the final two minutes of close games (${i === 0 ? "the most" : i === 1 ? "2nd-most" : "3rd-most"} in the NBA): ${p.fgm}-${p.fga} FG, ${p.ftm}-${p.fta} FT in ${p.gp} games (within 3 in the last two minutes)` });
+  // 0.333.2 (the 12/14/26 review, finding 13: Nickeil Alexander-Walker's 28 were "3rd-most in the NBA" with Zion Williamson
+  // also at 28): a place is counted by points, a tie is named, and every player level with third place is in it.
+  const top = L.top || [];
+  top.forEach((p) => {
+    const place = 1 + top.filter((x) => x.pts > p.pts).length, tied = top.some((x) => x !== p && x.pts === p.pts);
+    if (place > 3 || !teams.has(p.team) || p.pts < 15) return;
+    out.push({ team: p.team, player: p.name, kind: "fourth", score: 3.1 - 0.1 * (place - 1),
+      text: `${p.name} has ${p.pts} points in the final two minutes of close games (${tied ? "tied for " : ""}${place === 1 ? "the most" : place === 2 ? "2nd-most" : "3rd-most"} in the NBA): ${p.fgm}-${p.fga} FG, ${p.ftm}-${p.fta} FT in ${p.gp} games (within 3 in the last two minutes)` });
   });
   return out;
 }

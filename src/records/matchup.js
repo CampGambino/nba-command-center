@@ -56,8 +56,11 @@ export const STREAK = { context: 5, there: 6 };
 /** Every game between two teams, oldest first: { d, home, away, hs, as, type, winner }. */
 export function meetings(history, teamFiles, a, b) {
   const out = new Map();
-  for (const [d, h, aw, hs, as, type] of history?.games || []) {
-    if ((h === a && aw === b) || (h === b && aw === a)) out.set(`${d}|${h}|${aw}`, { d, home: h, away: aw, hs, as, type, winner: hs > as ? h : aw });
+  // 0.333.2 (the 12/14/26 review, finding 3: "The Lakers have won 8 straight at home against the Pelicans" counted the 12/7/2023
+  // Cup semifinal in Las Vegas): a past game at a third site carries a seventh value, 1 (tools/neutral-sites.mjs), and is
+  // no one's home game, as this season's already are.
+  for (const [d, h, aw, hs, as, type, n] of history?.games || []) {
+    if ((h === a && aw === b) || (h === b && aw === a)) out.set(`${d}|${h}|${aw}`, { d, home: h, away: aw, hs, as, type, winner: hs > as ? h : aw, ...(n ? { neutral: true } : {}) });
   }
   for (const t of [a, b]) {
     for (const g of teamFiles?.[t]?.games || []) {

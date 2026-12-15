@@ -2156,6 +2156,20 @@ await bridgeChecks(ok, root);
   const pg = { s1: Array.from({ length: 8 }, (_, i) => line(day(i), "GSW", "AAA", { pts: 31, fgm: 11, fga: 22, fg3m: 5, fg3a: 11 })) };
   const S = P.seasonLines({ pg, seasons, names: { s1: "Star Guy" }, season: "2026-27" });
   ok(S[0] && /31\.0 PPG \(highest since '20-21\)/.test(S[0].text) && /50\.0% FG \(highest since '15-16\)/.test(S[0].text), "prep (0.66): this season against his career seasons: 'highest since' and career highs", S[0]?.text);
+  // 0.333.2 (the 12/14/26 review, finding 12): "Trae Young this season (25 games): 17.5 PPG (career-low), … 12.4 FGA/G
+  // (career-low)" when he took 11.8 shots a game in his 15 games of 2025-26. A season under the floor can't be the
+  // comparison, but it stops the plain words: the floor is said. With no such season the words are as they were.
+  {
+    const yr = (season, g, pts, fga) => [season, g, g * 34, pts, 300, 600, 80, 10, Math.round(fga * 0.45), fga, 150, 450, 300, 350, 200, 45];
+    const full = [yr("2020-21", 63, 1594, 1115), yr("2021-22", 76, 2155, 1544), yr("2022-23", 73, 1914, 1390), yr("2023-24", 54, 1389, 1010), yr("2024-25", 76, 1841, 1400)];
+    const mk = (last) => ({ keys: seasons.keys, players: { "Low Guy": [...full, last] } });
+    const pgL = { l1: Array.from({ length: 25 }, (_, i) => line(day(i), "WAS", "AAA", { pts: i % 2 ? 17 : 18, fgm: 6, fga: i % 5 === 0 ? 14 : 12 })) };
+    const run = (last) => P.seasonLines({ pg: pgL, seasons: mk(last), names: { l1: "Low Guy" }, season: "2026-27" })[0]?.text || "";
+    const short15 = run(yr("2025-26", 15, 290, 177)), full60 = run(yr("2025-26", 60, 1320, 1080));
+    ok(/17\.5 PPG \(career-low\)/.test(short15) && /12\.4 FGA\/G \(career-low, min\. 20 games\)/.test(short15) && !/FGA\/G \(career-low\)/.test(short15)
+      && /17\.5 PPG \(career-low\)/.test(full60) && /12\.4 FGA\/G \(career-low\)/.test(full60),
+      "0.333.2: a season line says career-low only when every season he played in bears it out; a season under the floor that was lower puts the floor in the words", JSON.stringify({ short15, full60 }));
+  }
   // Since a teammate went out: ESTAR (25 PPG) plays 3, then misses 4; the guard goes from 12 to 21.
   const rows = [], pg2 = { e: [], g: [] };
   for (let i = 0; i < 7; i++) { const d = day(i), id = `x${i}`; rows.push({ id, d, h: "MIN", a: "OPP", hs: i % 3 ? 110 : 100, as: 105 });
@@ -2983,6 +2997,18 @@ await bridgeChecks(ok, root);
   ok(T.length === 3 && T.includes("UTA is 1-5 in games within 3 in the final two minutes, outscored 46-29 in those two-minute stretches") && T.includes("PHI is 5-0 in games within 3 in the final two minutes, outscoring opponents 41-23 in those two-minute stretches")
     && T.includes("Late Scorer has 24 points in the final two minutes of close games (the most in the NBA): 9-13 FG, 4-4 FT in 5 games (within 3 in the last two minutes)"),
     "storylines (0.72.7): the final two minutes: a team at either end of the record (4+ games) and the league's top scorers there (15+ points, playing tonight)", T.join(" | "));
+  // 0.333.2 (the 12/14/26 review, finding 13): Alexander-Walker's 28 "3rd-most" with Williamson also at 28 is "tied for 3rd-most",
+  // and the fourth name on the list, level with third, gets the line too; the free-throw runs say "attempts" (Toronto's
+  // opponents: "allowed 30+ free throws in each of their last 5" counted attempts)
+  {
+    const row = (name, team, pts) => ({ name, team, gp: 9, pts, fgm: 8, fga: 15, ftm: 6, fta: 7 });
+    const flow2 = { l2m: { games: 20, teams: {}, top: [row("First Guy", "MEM", 40), row("Second Guy", "MEM", 29), row("Third Guy", "PHI", 28), row("Level Guy", "UTA", 28), row("Fifth Guy", "UTA", 24)] } };
+    const T2 = tonightCandidates({ watch, fouls: flow2 }).all.filter((l) => l.kind === "fourth").map((l) => l.text);
+    const gsrc = fs.readFileSync(path.join(root, "src", "situations", "gaps.js"), "utf8");
+    ok(T2.length === 2 && T2.every((t) => /28 points in the final two minutes of close games \(tied for 3rd-most in the NBA\)/.test(t)) && /^Third Guy/.test(T2[0]) && /^Level Guy/.test(T2[1])
+      && /attempted \$\{m\}\+ free throws/.test(gsrc) && /allowed \$\{m\}\+ free-throw attempts/.test(gsrc) && /held opponents under \$\{m\} free-throw attempts/.test(gsrc) && !/allowed \$\{m\}\+ free throws`/.test(gsrc),
+      "0.333.2: a final-two-minutes place names a tie and takes in everyone level with third; free-throw run lines say attempts", T2.join(" | "));
+  }
 }
 
 // ---------- 0.72.6: fourth-quarter storylines and two regulars out at once (the user, 11/15: "Start it up") ----------
@@ -3600,11 +3626,14 @@ await bridgeChecks(ok, root);
     const on = RQ.recordTonight(u, { opp: "MIN", home: false, oppRec: { w: 17, l: 6 }, topTeams: {} }), off = RQ.recordTonight(u, { opp: "WAS", home: false, oppRec: { w: 7, l: 15 }, topTeams: {} });
     const thin = RQ.recordTonight({ team: "HOU", key: "vsTop4", w: 3, l: 0, direction: "better", short: "3-0 against the 4 best records", text: "3-0 against the 4 best records: x", league: { place: 1, of: 17, tied: 0, next: [] } }, { opp: "SAS", home: true, oppRec: { w: 18, l: 4 }, topTeams: { 4: ["SAS"] } });
     const homeU = RQ.recordTonight({ team: "HOU", key: "home", w: 12, l: 1, direction: "better", short: "12-1 at home", text: "12-1 at home: x", league: RQ.leaguePlace(tm, "home", "HOU", "better") }, { opp: "PHX", home: true, oppRec: null, topTeams: {} });
-    ok(lp.place === 1 && lp.of === 12 && lp.tied === 0 && lp.next.map((r) => r.team).sort().join() === "BKN,WAS" && lpBest.place === 1 && few === null
+    // 0.333.2 (the 12/14/26 review, finding 13: Boston "3rd-best" against the East with a 2-0 team left out): a team under the
+    // floor gets no place of its own (ORL, 1-1) but is counted in everyone else's (PHX, 2-0, is ahead of SAS's 8-3)
+    const lpFloor = RQ.leaguePlace({ ...tm, PHX: mk(2, 0) }, "vsAbove", "SAS", "better"), phx = RQ.leaguePlace({ ...tm, PHX: mk(2, 0) }, "vsAbove", "PHX", "better");
+    ok(lp.place === 1 && lp.of === 13 && lp.tied === 0 && lp.next.map((r) => r.team).sort().join() === "BKN,WAS" && lpBest.place === 1 && few === null && lpFloor.place === 2 && lpFloor.of === 14 && phx === null
       && on.text === "LAC is 0-11 against teams over .500, the worst such record in the NBA (next: WAS and BKN, 0-8), and plays one tonight (MIN, 17-6). A team this good would win about 2.1 of 11 (league-wide, teams win 34% of those)"
       && on.applies === true && on.out.place === 1 && off.applies === false && !/tonight/.test(off.text) && /the worst such record in the NBA/.test(off.text)
       && thin.out === null && !/best such record/.test(thin.text) && thin.applies === true && homeU.applies === true && /and is at home tonight/.test(homeU.text),
-      "team records (0.263.0): a record says where it sits among the league's in that situation (0-11 is worse than 0-8; under 3 games isn't counted, and under 5 isn't called the best or worst) and whether tonight's game is one of them, from the opponent's record or the venue, never for a situation that can't be known before the game", JSON.stringify([lp, on.text, off.text, thin.text]));
+      "team records (0.263.0): a record says where it sits among the league's in that situation (0-11 is worse than 0-8; a team under 3 games gets no place of its own but is counted in the others' (0.333.2), and under 5 isn't called the best or worst) and whether tonight's game is one of them, from the opponent's record or the venue, never for a situation that can't be known before the game", JSON.stringify([lp, on.text, off.text, thin.text]));
     // a player's run against tonight's opponent, among every active run
     const runs = [...Array.from({ length: 7 }, (_, i) => ({ res: "W", n: 15 + i })), { res: "W", n: 14, tonight: true }, { res: "W", n: 14 }, { res: "W", n: 12, tonight: true }, ...Array.from({ length: 30 }, () => ({ res: "W", n: 6 })), { res: "L", n: 20, tonight: true }];
     const pr = MQ.placeRun(runs, { res: "W", n: 14 }), prLow = MQ.placeRun(runs, { res: "W", n: 6 }), none = MQ.placeRun(runs.slice(0, 5), { res: "W", n: 14 });
@@ -6575,6 +6604,47 @@ await bridgeChecks(ok, root);
       && ns.teams.IND.nat.w + ns.teams.IND.nat.l === 1 && ns.teams.DEN.nat.w + ns.teams.DEN.nat.l === 1,
       "0.145.0: a neutral-site game is one meeting (listed home team kept), neither home nor road, and still matched to its national broadcast for both teams",
       JSON.stringify({ m, ind: tr.IND, ns: ns.teams }));
+  }
+  // 0.333.2 (the 12/14/26 review, finding 3): "The Lakers have won 8 straight at home against the Pelicans" counted the
+  // 12/7/2023 Cup semifinal in Las Vegas. A past game at a third site carries a seventh value, 1, in the results history
+  // (tools/neutral-sites.mjs): `meetings` marks it neutral, the home streak leaves it out, and the streak watch puts it in
+  // neither a home run nor a road run. The rule is every team's: the file's own rows are checked too.
+  {
+    const { meetings, teamItems } = await import("../src/records/matchup.js"), { teamSeqs } = await import("../src/situations/streakwatch.js");
+    const g = (d, hs, as, n) => [d, "LAL", "NOP", hs, as, 2, ...(n ? [1] : [])];
+    const H = { columns: ["date", "home", "away", "homeScore", "awayScore", "type", "neutral"], games: [g("2023-01-05", 90, 100), g("2023-02-15", 120, 102), g("2023-12-07", 133, 89, 1), g("2024-02-09", 139, 122), g("2024-04-16", 110, 106), g("2025-03-04", 136, 115), g("2025-04-04", 124, 108), g("2025-11-14", 118, 104), g("2026-01-06", 111, 103)] };
+    const m = meetings(H, {}, "NOP", "LAL"), line = teamItems(H, {}, "NOP", "LAL", "2026-12-14").map((x) => x.text || x).find((t) => /straight at home/.test(t));
+    const seq = teamSeqs(H, []), lal = seq.LAL.find((x) => x.d === "2023-12-07"), nop = seq.NOP.find((x) => x.d === "2023-12-07");
+    const real = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")), list = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "neutral-games.json"), "utf8"));
+    const marked = real.games.filter((r) => r[6]), key = (r) => `${r[0]}|${r[1]}|${r[2]}`, want = new Set(list.games.map(key));
+    ok(m.find((x) => x.d === "2023-12-07")?.neutral === true && m.filter((x) => x.neutral).length === 1 && /won 7 straight at home/.test(line || "")
+      && lal.home === null && nop.home === null && seq.LAL.filter((x) => x.home === true).length === 8 && seq.NOP.filter((x) => x.home === false).length === 8
+      && real.columns[6] === "neutral" && marked.length === list.games.length && marked.length >= 28 && marked.every((r) => want.has(key(r)) && r[5] === 2)
+      && marked.some((r) => key(r) === "2023-12-07|LAL|NOP") && marked.some((r) => key(r) === "2022-12-17|SAS|MIA"),
+      "0.333.2: a past game at a third site is marked in the results history and is no one's home or road game (the Lakers' home streak against the Pelicans is 7, not 8)",
+      JSON.stringify({ line, lal, nop, marked: marked.length, listed: list.games.length }));
+  }
+  // 0.333.2 (the 12/14/26 review, finding 2): "Victor Wembanyama reached 5,000 career points in his 205th game: among players
+  // who debuted since 1973-74, tied for the 9th-fewest games" was placed on the 1976-77 file's list, which leaves out David
+  // Thompson (192) and George Gervin (195); the site's 1973-74 table has him 11th. The line now reads that table, with this
+  // season's players at the mark, and the label is the table's own for the stat (steals: 1983-84).
+  {
+    const H = await import("../src/records/history76.js");
+    const table = JSON.parse(fs.readFileSync(path.join(root, "src", "data", fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^milestone-pace-\d{4}-\d\d\.json$/.test(f)).sort().pop()), "utf8"));
+    const names = { w: "Test Player" }, g = (d, pts, x = 0) => ({ d, team: "SAS", opp: "DAL", min: 30, pts, stl: x, blk: x });
+    const hist = { from: "1973-74", names: { mj: "Michael Jordan", kd: "Kevin Durant" }, milestones: { "pts|5000": { n: 773, young: [], fast: [[161, "mj", "1987-03-11"], [187, "so", "1994-12-23"], [194, "ld", "2021-05-07"], [197, "lj", "2006-01-21"], [202, "ma", "1984-03-24"], [203, "dr", "1992-01-21"], [203, "zw", "2025-02-21"], [204, "vc", "2001-04-13"], [205, "kd", "2010-02-09"], [208, "ty", "2021-10-27"]] }, "blk|250": { n: 900, young: [], fast: [[100, "mj", "1986-01-01"]] } } };
+    const run = (careerG, pace, extra = {}) => H.milestoneLines({ pg: { w: [g("2026-12-12", 20), g("2026-12-13", 30, 3)] }, names, hist: { ...hist, careers: { w: { g: careerG, pts: 4960, stl: 498, blk: 248, ...extra } } }, dob: {}, since: "2026-12-13", today: "2026-12-14", pace }).last.map((l) => l.text);
+    const old = run(203, null).find((t) => /5,000/.test(t)) || "", now = run(203, { table, crossings: [] }).find((t) => /5,000/.test(t)) || "";
+    const at190 = run(188, { table, crossings: [] }).find((t) => /5,000/.test(t)) || "", pushed = run(188, { table, crossings: [{ stat: "pts", mark: 5000, id: "z", name: "Other Player", g: 180, d: "2026-11-20", age: null }] }).find((t) => /5,000/.test(t)) || "";
+    // 500 steals is in the table (whole from 1983-84); 250 blocks is not, and is placed on the 1976-77 file's list, also from 1983-84
+    const fewSt = table.stats.stl["500"].g[0][0], many = run(fewSt - 3, { table, crossings: [] }, { pts: 100 }), stl = many.find((t) => /500 career steals/.test(t)) || "", blk = many.find((t) => /250 career blocks/.test(t)) || "";
+    const G5 = table.stats.pts["5000"].g;
+    ok(/since 1973-74, tied for the 9th-fewest games/.test(old) && now === ""
+      && G5.some((r) => r[1] === "David Thompson" && r[0] === 192) && G5.some((r) => r[1] === "George Gervin" && r[0] === 195)
+      && /his 190th game: among players who debuted since 1973-74, the 3rd-fewest games \(fewest: Michael Jordan, 161\)/.test(at190) && /the 4th-fewest games/.test(pushed)
+      && /since 1983-84, the fewest games \(was: /.test(stl) && /since 1983-84, the 2nd-fewest games \(fewest: Michael Jordan, 100\)/.test(blk),
+      "0.333.2: a place to a round career number is counted on the 1973-74 table with this season's players, and labelled with that list's own first season (205 games to 5,000 points is 11th, not 9th: no place is said)",
+      JSON.stringify({ old, now, at190, pushed, stl, blk }));
   }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {

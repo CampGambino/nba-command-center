@@ -33,14 +33,16 @@ export function teamSeqs(history, rows) {
   const seen = new Set();
   for (const r of history?.games || []) {
     if (r[5] !== 2) continue; // regular season (the Cup's group games included)
-    add(r[1], { d: r[0], pf: r[3], pa: r[4], opp: r[2], home: true });
-    add(r[2], { d: r[0], pf: r[4], pa: r[3], opp: r[1], home: false });
+    // 0.333.2 (the 12/14/26 review, finding 3): a past game at a third site (r[6], tools/neutral-sites.mjs) is no one's home
+    // game and no one's road game: `home` is null, so it is in neither run (`sub`)
+    add(r[1], { d: r[0], pf: r[3], pa: r[4], opp: r[2], home: r[6] ? null : true });
+    add(r[2], { d: r[0], pf: r[4], pa: r[3], opp: r[1], home: r[6] ? null : false });
     seen.add(`${r[0]}|${r[1]}|${r[2]}`);
   }
   for (const g of rows || []) {
     if (g.hs == null || g.as == null || seen.has(`${g.d}|${g.h}|${g.a}`)) continue;
-    add(g.h, { d: g.d, pf: g.hs, pa: g.as, opp: g.a, home: !g.n });   // a neutral site is no one's home game
-    add(g.a, { d: g.d, pf: g.as, pa: g.hs, opp: g.h, home: false });
+    add(g.h, { d: g.d, pf: g.hs, pa: g.as, opp: g.a, home: g.n ? null : true });   // a neutral site is no one's home game, and (0.333.2) no one's road game
+    add(g.a, { d: g.d, pf: g.as, pa: g.hs, opp: g.h, home: g.n ? null : false });
   }
   for (const s of Object.values(seq)) s.sort((a, b) => a.d.localeCompare(b.d));
   return seq;

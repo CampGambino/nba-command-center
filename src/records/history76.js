@@ -19,6 +19,7 @@ import { ord, mdy, nick } from "../text.js";
 import { STAT_FROM, yearTag, rankOf, whole } from "./morefeats.js";
 import { ageText } from "./nightfeats.js";
 import { alsoFor } from "../anticipate/prep.js";
+import { strictKey } from "./guide.js";
 
 export const STATS = ["pts", "reb", "ast", "stl", "blk", "fg3m"];
 export const DAY0 = "1973-01-01";
@@ -229,13 +230,34 @@ export function teamRunClause(hist, k, n) {
  * later (steals and blocks: 1983-84 or later). dob: { id: "YYYY-MM-DD" }. -> { last, prep }: a number reached last night;
  * one within reach tonight (MILE.reach times his average a game). Said when he is among the MILE.top youngest or fastest.
  */
-export function milestoneLines({ pg, names = {}, hist, dob = {}, rookies = [], since, today }) {
+export function milestoneLines({ pg, names = {}, hist, dob = {}, rookies = [], since, today, pace = null }) {
   if (!hist?.milestones || !hist.careers) return { last: [], prep: [] };
   const nm = (x) => names[x[1]] || hist.names?.[x[1]] || "a player";
   const last = [], prep = [];
   const days = (b, d) => Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 864e5);
   const ageSay = (n) => `${Math.floor(n / 365.25)} years, ${Math.round(n - Math.floor(n / 365.25) * 365.25)} days`;
-  const who = `among players who debuted since ${sinceBy(hist)}`;
+  // 0.333.2 (the 12/14/26 review, finding 2: "tied for the 9th-fewest games" to 5,000 points for Victor Wembanyama, where the
+  // site's own 1973-74 table has him 11th). This file's list leaves out a player who came from the ABA (David Thompson, 192
+  // games; George Gervin, 195) and is cut at last season's end; the pace table (src/records/pace.js) counts them from their
+  // first NBA game. THE RULE: the "since" label is the searched list's own, and where two lists cover a mark the whole one
+  // is used: the pace table (`pace.table`) with this season's players at the mark (`pace.crossings`). Only a mark the table
+  // does not have (triple-doubles) is still placed on this file's list.
+  const listsFor = (k, N, id, name) => {
+    const T = pace?.table?.stats?.[k]?.[String(N)];
+    if (T) {
+      const me = strictKey(name), notMe = (r) => strictKey(r[1]) !== me, keep = pace.table.keep || 15;
+      const ex = (pace.crossings || []).filter((x) => x.stat === k && x.mark === N && String(x.id) !== String(id) && strictKey(x.name) !== me);
+      const by = (a, b) => a[0] - b[0];
+      // the table keeps its first rows and every tie with the last of them: a value at or under that one is placed exactly
+      const to = (L) => (L.length < keep ? Infinity : L[L.length - 1][0]);
+      return { n: T.n - (T.g.some((r) => !notMe(r)) ? 1 : 0) + ex.length, to: { fast: to(T.g), young: to(T.a) }, nameOf: (x) => x[1], since: pace.table.fromBy?.[k] || pace.table.from,
+        fast: [...T.g.filter(notMe).map((r) => [r[0], r[1]]), ...ex.map((x) => [x.g, x.name])].sort(by),
+        young: [...T.a.filter(notMe).map((r) => [r[0], r[1]]), ...ex.filter((x) => x.age != null).map((x) => [x.age, x.name])].sort(by) };
+    }
+    const M = hist.milestones[`${k}|${N}`]; if (!M) return null;
+    const to = (L) => (L.length < MILE.keep ? Infinity : L[L.length - 1][0] - 1);   // cut at MILE.keep with no ties kept: only under the last one
+    return { n: M.n, to: { fast: to(M.fast), young: to(M.young) }, nameOf: nm, since: sinceBy(hist, k === "td" ? [] : [k]), fast: M.fast, young: M.young };   // steals and blocks: 1983-84, as the list was counted
+  };
   for (const [id, gs0] of Object.entries(pg || {})) {
     const gs = gs0.filter(played), name = names[id], C = hist.careers[id] || (rookies.includes(id) ? { g: 0 } : null);   // rookies: this season's debuts (no game on file before it)
     if (!name || !gs.length || !C) continue;
@@ -245,11 +267,11 @@ export function milestoneLines({ pg, names = {}, hist, dob = {}, rookies = [], s
       const val = (x) => (k === "td" ? (tens(x) >= 3 ? 1 : 0) : x[k] || 0);
       const before = (C[k] || 0) + gs.slice(0, -1).reduce((a, x) => a + val(x), 0), now = before + val(g), games = C.g + gs.length;
       const judge = (N, gamesAt, date) => {
-        const M = hist.milestones[`${k}|${N}`]; if (!M) return null;
+        const M = listsFor(k, N, id, name); if (!M) return null;
         const parts = [], near = (r, n) => r <= MILE.top && (r === 1 || r <= (n + 1) / MILE.share);   // inside the kept list (so exact), and not "6th-youngest" of seven
-        if (M.fast.length < MILE.keep || M.fast[M.fast.length - 1][0] > gamesAt) { const r = 1 + M.fast.filter((x) => x[0] < gamesAt).length, top = M.fast[0]; if (near(r, M.n)) parts.push({ r, text: `${place(r, M.fast.some((x) => x[0] === gamesAt), "fewest")} games (${r > 1 && top ? `fewest: ${nm(top)}, ${fmt(top[0])}` : top ? `was: ${nm(top)}, ${fmt(top[0])}` : "the first"})` }); }
-        if (dob[id]) { const a = days(dob[id], date); if (M.young.length < MILE.keep || M.young[M.young.length - 1][0] > a) { const r = 1 + M.young.filter((x) => x[0] < a).length, top = M.young[0]; if (near(r, M.n)) parts.push({ r, text: `at ${ageText(dob[id], date)}, ${place(r, false, "youngest")}${r > 1 && top ? ` (youngest: ${nm(top)}, ${ageSay(top[0])})` : top ? ` (was: ${nm(top)}, ${ageSay(top[0])})` : ""}` }); } }
-        return parts.length ? parts.sort((a, b) => a.r - b.r) : null;
+        if (gamesAt <= M.to.fast) { const r = 1 + M.fast.filter((x) => x[0] < gamesAt).length, top = M.fast[0]; if (near(r, M.n)) parts.push({ r, text: `${place(r, M.fast.some((x) => x[0] === gamesAt), "fewest")} games (${r > 1 && top ? `fewest: ${M.nameOf(top)}, ${fmt(top[0])}` : top ? `was: ${M.nameOf(top)}, ${fmt(top[0])}` : "the first"})` }); }
+        if (dob[id]) { const a = days(dob[id], date); if (a <= M.to.young) { const r = 1 + M.young.filter((x) => x[0] < a).length, top = M.young[0]; if (near(r, M.n)) parts.push({ r, text: `at ${ageText(dob[id], date)}, ${place(r, false, "youngest")}${r > 1 && top ? ` (youngest: ${M.nameOf(top)}, ${ageSay(top[0])})` : top ? ` (was: ${M.nameOf(top)}, ${ageSay(top[0])})` : ""}` }); } }
+        return parts.length ? Object.assign(parts.sort((a, b) => a.r - b.r), { who: `among players who debuted since ${M.since}` }) : null;
       };
       const word = (N) => `${fmt(N)} career ${WORD[k][1]}`;
       // reached last night
@@ -257,14 +279,14 @@ export function milestoneLines({ pg, names = {}, hist, dob = {}, rookies = [], s
       if (crossed && g.d >= since) {
         const parts = judge(crossed, games, g.d);
         if (parts) last.push({ kind: "unique", team: g.team, player: name, date: g.d, key: `mile76|${id}|${k}|${crossed}`, score: r2((parts[0].r === 1 ? 4.3 : parts[0].r <= 3 ? 4.0 : parts[0].r <= 5 ? 3.7 : 3.4) + (k === "pts" ? 0.2 : 0)),
-          text: `${name} reached ${word(crossed)} in his ${fmt(games)}${ord(games).replace(/^\d+/, "")} game: ${who}, ${parts.map((p) => p.text).join("; ")}` });
+          text: `${name} reached ${word(crossed)} in his ${fmt(games)}${ord(games).replace(/^\d+/, "")} game: ${parts.who}, ${parts.map((p) => p.text).join("; ")}` });
       }
       // within reach tonight
       const nextN = MILESTONES[k].find((N) => N > now), per = gs.reduce((a, x) => a + val(x), 0) / gs.length;
       if (nextN && today && per > 0 && nextN - now <= Math.max(1, MILE.reach * per)) {
         const parts = judge(nextN, games + 1, today);
         if (parts) prep.push({ kind: "milestone", team: g.team, player: name, key: `mile76next|${id}|${k}|${nextN}`, score: r2((parts[0].r === 1 ? 4.0 : parts[0].r <= 3 ? 3.7 : parts[0].r <= 5 ? 3.4 : 3.1) + (k === "pts" ? 0.2 : 0)),
-          text: `${name} is ${fmt(nextN - now)} ${WORD[k][nextN - now === 1 ? 0 : 1]} from ${word(nextN)}; tonight would be his ${fmt(games + 1)}${ord(games + 1).replace(/^\d+/, "")} game: ${who}, ${parts.map((p) => p.text).join("; ")}` });
+          text: `${name} is ${fmt(nextN - now)} ${WORD[k][nextN - now === 1 ? 0 : 1]} from ${word(nextN)}; tonight would be his ${fmt(games + 1)}${ord(games + 1).replace(/^\d+/, "")} game: ${parts.who}, ${parts.map((p) => p.text).join("; ")}` });
       }
     }
   }

@@ -186,8 +186,10 @@ function revEvents() {
   add("oreb", marks(36, 56, 2), (x, m) => { const a = box(x, false, 6), b = box(x, false, 7); return a == null || b == null ? null : a + b >= m; }, (m) => `gave up ${m}+ rebounds`, (m) => `held opponents under ${m} rebounds`);
   add("tov", marks(10, 22, 1), (x, m) => { const v = box(x, true, 11); return v == null ? null : v >= m; }, (m) => `committed ${m}+ turnovers`, (m) => `committed fewer than ${m} turnovers`);
   add("otov", marks(10, 22, 1), (x, m) => { const v = box(x, false, 11); return v == null ? null : v >= m; }, (m) => `forced ${m}+ turnovers`, (m) => `forced fewer than ${m} turnovers`);
-  add("fta", marks(14, 34, 2), (x, m) => { const v = box(x, true, 5); return v == null ? null : v >= m; }, (m) => `took ${m}+ free throws`, (m) => `took fewer than ${m} free throws`);
-  add("ofta", marks(14, 34, 2), (x, m) => { const v = box(x, false, 5); return v == null ? null : v >= m; }, (m) => `allowed ${m}+ free throws`, (m) => `held opponents under ${m} free throws`);
+  // 0.333.2 (the 12/14/26 review, finding 13: "allowed 30+ free throws in each of their last 5" where opponents made under 30
+  // in 3 of the 5): the count is attempts, and the words say so
+  add("fta", marks(14, 34, 2), (x, m) => { const v = box(x, true, 5); return v == null ? null : v >= m; }, (m) => `attempted ${m}+ free throws`, (m) => `attempted fewer than ${m} free throws`);
+  add("ofta", marks(14, 34, 2), (x, m) => { const v = box(x, false, 5); return v == null ? null : v >= m; }, (m) => `allowed ${m}+ free-throw attempts`, (m) => `held opponents under ${m} free-throw attempts`);
   add("ast", marks(20, 34, 1), (x, m) => { const v = box(x, true, 8); return v == null ? null : v >= m; }, (m) => `had ${m}+ assists`, (m) => `had fewer than ${m} assists`);
   add("scorer", [25, 30, 35, 40], (x, m) => (x.pl ? x.top >= m : null), (m) => `had a ${m}-point scorer`, (m) => `went without a ${m}-point scorer`);
   add("oscorer", [25, 30, 35, 40], (x, m) => (x.pl ? x.otop >= m : null), (m) => `allowed a ${m}-point scorer`, (m) => `went without allowing a ${m}-point scorer`);

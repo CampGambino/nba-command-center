@@ -744,6 +744,7 @@ try {
   } catch (e) { console.error(`career highs not read: ${e.message}`); }
   // 0.325.0: where reaching a round number would put a player among the fewest games and the youngest (src/records/pace.js).
   // Written onto the Watch List's own items (`pace`), so the card and the site read one thing.
+  let PACE_CTX = null;   // 0.333.2: the same table and this season's crossings, for the "reached last night" lines (history76 milestoneLines)
   try {
     const wf = path.join(root, "docs", "data", "watch.json");
     const pf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^milestone-pace-\d{4}-\d\d\.json$/.test(f)).sort().pop();
@@ -766,6 +767,7 @@ try {
       const args = { names: NAMES, prior: priorFromLogs(careerLogs, isRookie), boxKeys: PLAYER_BOX_KEYS, dob: born.dob, marks: (k) => marks[k] };
       const played = rows.filter((g) => !g.cupFinal && g.pl && g.d > table.through);
       const all = seasonCrossings({ ...args, rows: played }), before = seasonCrossings({ ...args, rows: played.filter((g) => g.d < today) });
+      PACE_CTX = { table, crossings: all.crossings };
       const w = JSON.parse(fs.readFileSync(wf, "utf8")), slate = new Set(w.today === today ? (w.games || []).flatMap((g) => [g.homeTri, g.awayTri]) : []);
       // 0.328.0: several round numbers at once (src/records/combo.js): the marks file, with this season's marks over it
       const mf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^milestone-marks-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();
@@ -1027,7 +1029,7 @@ try {
               const fs76 = H.firstSinceLines({ pg, names: NAMES, hist: H76, since: yday });
               const sp = H.seasonPaceLines({ pg, rows, names: NAMES, hist: H76, stars: prep.stars || {}, today });
               const pm = H.playerMonthLines({ pg, names: NAMES, hist: H76, today });
-              const ml = H.milestoneLines({ pg, names: NAMES, hist: H76, dob, rookies, since: yday, today });
+              const ml = H.milestoneLines({ pg, names: NAMES, hist: H76, dob, rookies, since: yday, today, pace: PACE_CTX });
               since76 = [...fs76, ...ml.last];
               prep.lines.push(...sp, ...pm, ...ml.prep);
               console.log(`since ${H76.from}: ${fs76.length} first-since line(s), ${sp.length} season pace(s), ${pm.length} player month(s), ${ml.last.length} round number(s) reached, ${ml.prep.length} within reach`);
