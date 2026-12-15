@@ -42,6 +42,12 @@ function priorSeasons(name) {
 // or a quarter (src/notes/periods.js). Read only; null when the game isn't on file.
 const flowDirs = (() => { try { return fs.readdirSync(path.join(root, "docs", "data", "flow"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(root, "docs", "data", "flow", e.name)); } catch { return []; } })();
 const flowCache = new Map();
+// 0.338.0: each team's comebacks this season (Game Flow's deficits won from), from docs/data/flowstats.json; [] when not on file
+let flowLeads = null;
+function comebacksOf(team) {
+  if (flowLeads === null) { try { flowLeads = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flowstats.json"), "utf8")).leads || {}; } catch { flowLeads = {}; } }
+  return flowLeads[team]?.comebacks || [];
+}
 function flowOf(id) {
   if (flowCache.has(id)) return flowCache.get(id);
   let c = null;
@@ -225,7 +231,8 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         if (ro?.ok) for (const p of ro.data.players) people[p.id] = { ...p, prior: priorSeasons(p.name) };
       } catch (err) { console.log(`  ${e.team} roster for checks: ${err.message}`); }
       const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf,
-        cbox: careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null, league, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule }), gpRuns);   // 0.146.0; 0.203.0 quarter lines
+        cbox: careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null, league, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
+        comebacks: comebacksOf(e.team) }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));

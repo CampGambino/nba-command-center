@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -148,6 +148,18 @@ const ENTERING = /\b(?:enter(?:ed|ing|s)?|came into|coming into|heading into)\s+
 const lastName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop();
 /** True when the rank in the line is said of another named person: it sits in its own clause (after a dash or a
  *  semicolon), that clause names someone, and it doesn't name the line's player. */
+/**
+ * 0.338.0 (the 12/15/26 review, findings 4 and 10: "is 32 points away from tying Hakeem Olajuwon (26,946) for 15th-most points
+ * in NBA history" tagged "T-15th all-time"; "He trails Bobby Jones (660) for seventh-most steals" tagged "7th in team history"):
+ * a place he is chasing is not his. The place read from the sentence with the chase taken out, or null.
+ */
+const CHASE = /\b(?:away from|shy of|short of)\s+(?:tying|passing|surpassing|catching|overtaking|moving (?:past|into))\b[^.;]*|\btrail(?:s|ing)?\s[^.;]*?\bfor\b[^.;]*/gi;
+function ownRank(t) {
+  const r = rankOf(t);
+  if (!r) return r;
+  for (const m of t.matchAll(CHASE)) if (r.at >= m.index && r.at < m.index + m[0].length) return rankOf(t.replace(CHASE, (x) => " ".repeat(x.length)));
+  return r;
+}
 function othersRank(t, rk, player) {
   if (!rk || rk.at == null || typeof player !== "string" || !player) return false;
   const before = t.slice(0, rk.at), cut = Math.max(before.lastIndexOf("—"), before.lastIndexOf("–"), before.lastIndexOf(";"));
@@ -177,7 +189,7 @@ export function describe(text, meta = {}) {
   const club = clubOf(withoutOthersOnly(t, meta.player)), th = thresholds(t);
   // 0.159.0: a rank said of someone else isn't this line's ("Holiday is the second current Trail Blazer to crack the NBA's
   // all-time scoring top 100—Damian Lillard currently ranks 37th on the list" was tagged "37th all-time").
-  const rk = othersRank(t, rankOf(t), meta.player) ? null : rankOf(t);
+  const rk = othersRank(t, ownRank(t), meta.player) ? null : ownRank(t);
   // 0.159.0: "Entered 2026-27 as the only player…" is about before this season, not about it (it was "Only one this season").
   const seasonNow = f.season && THIS_SEASON_RE.test(t.replace(ENTERING, " "));
   // 0.159.0: first place shared is a tie ("tied with Boston for the most games in the NBA" was "Leads NBA").
@@ -595,7 +607,7 @@ export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|wa
  *   league  every player's totals this season (leagueTotals): a league rank
  *   past    the team's games last season ([{ d, opp }]): a dated game that was last season's
  */
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null } = {}) {
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
@@ -651,6 +663,22 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
       if (gs?.length && gs.every((g) => g.v(sc.stat) != null)) {
         const total = gs.reduce((a, g) => a + g.v(sc.stat), 0), left = sc.target - total;
         if (left < sc.need) l.countCheck = { said: sc.need, have: left, shy: true, total, target: sc.target, stat: sc.stat };
+      }
+    }
+    // 0.338.0 (the 12/15/26 review, finding 4; his ruling 1 of 12/4): a career total ("has 26,914 career points") and its
+    // distance to a name ("32 points away from tying Hakeem Olajuwon (26,946)"), against every game of his career. Said only
+    // when ours is higher, by no more than he has this season (the notes are behind, not counting another way). A franchise's
+    // list only when every game of his career on file is with this team (none against it before this season).
+    if (cbox && l.playerId && !l.countCheck) {
+      const ct = careerTotalClaim(l.text), gs = ct ? gamesOf(l.playerId, { box, cbox }) : null;
+      const past = ct ? gamesOf(l.playerId, { cbox }) : [], own = box?.team || null;
+      const franchiseOk = !ct?.franchise || (own && past.length >= 40 && !past.some((g) => g.opp === own));
+      if (gs?.length && franchiseOk && gs.every((g) => g.v(ct.stat) != null)) {
+        const total = gs.reduce((a, g) => a + g.v(ct.stat), 0), season = gamesOf(l.playerId, { box }).reduce((a, g) => a + (g.v(ct.stat) || 0), 0);
+        if (total > ct.said && total - ct.said <= season) {
+          const away = ct.away && ct.said + (ct.away.how === "tie" ? ct.away.n : ct.away.n - 1) === ct.away.target ? { ...ct.away, have: ct.away.how === "tie" ? ct.away.target - total : ct.away.target - total + 1 } : null;
+          l.countCheck = { said: ct.said, have: total, stat: ct.stat, careerTotal: true, away };
+        }
       }
     }
     // 0.285.0 (the 12/7 home page review, finding 7: "Ellis is averaging a career-high 0.6 blocks per game" with 0.8 a game
@@ -711,7 +739,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box)), box, past), box), league)), league), league, box), { box, league });
+  }), box)), box, past, comebacks), box), league)), league), league, box), { box, league });
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -759,18 +787,18 @@ export function checkRankClaims(lines, league, box = null) {
   for (const l of lines || []) {
     const team = !l.playerId ? box?.team || (typeof l.team === "string" ? l.team : null) : null;
     if (!l.playerId && !team) continue;
-    const claims = rankClaims(l.text, l.playerId ? "player" : "team"), notes = [];
+    const claims = [...rankClaims(l.text, l.playerId ? "player" : "team"), ...(l.playerId ? pctFloorClaims(l.text) : [])], notes = [];   // 0.338.0: a place among players at the floor the sentence prints
     const tagPlace = /^Leads NBA$/.test(l.tag || "") ? 1 : +(/^(?:T-)?(\d+)(?:st|nd|rd|th) in NBA$/.exec(l.tag || "") || [])[1] || null;
     let tagHolds = false, tagNew = null;
     claims.forEach((c) => {
-      const r = l.playerId ? pctRank(league, l.playerId, c.stat) : teamRank(league, team, c.stat, c.mode);
+      const r = c.floor ? pctRankAt(league, l.playerId, c.stat, c.floor) : l.playerId ? pctRank(league, l.playerId, c.stat) : teamRank(league, team, c.stat, c.mode);
       if (!r) return;
       const soleTie = c.said === 1 && r.rank === 1 && r.shared > 1 && !c.tied;
       if (c.said >= r.rank && c.said <= r.rank + r.shared - 1 && !soleTie) { if (c.said === tagPlace) tagHolds = true; return; }
       // the tag follows a place only when that place's own first stat is the one found off, and no other stat at it holds
       if (c.said === tagPlace && c.lead && !tagNew) tagNew = r.rank === 1 && r.shared === 1 ? "Leads NBA" : `${r.shared > 1 ? "T-" : ""}${ordinal(r.rank)} in NBA`;
       const who = l.playerId ? "him" : team, of = (x) => `${x.team || x.name} ${rankSay(c.mode, x.value)}`;
-      const what = `${r.label}${l.playerId ? "" : c.mode === "tot" ? " (total)" : c.mode === "pg" && /^(?:steals|blocks|assists|threes|bench points)$/.test(r.label) ? " a game" : ""}`;
+      const what = `${r.label}${c.floor ? ` (at least ${c.floor.att} attempts${c.floor.gp ? ` and ${c.floor.gp} games` : ""})` : ""}${l.playerId ? "" : c.mode === "tot" ? " (total)" : c.mode === "pg" && /^(?:steals|blocks|assists|threes|bench points)$/.test(r.label) ? " a game" : ""}`;
       notes.push(soleTie
         ? `the box scores have ${who} tied for 1st in ${what} at ${rankSay(c.mode, r.value)}${thru} (with ${r.level.slice(0, 4).join(", ")}${r.level.length > 4 ? ", …" : ""}); the notes say ${l.playerId ? "he leads" : "it leads"}`
         : `the box scores have ${who} ${r.shared > 1 ? "tied for " : ""}${ordinal(r.rank)} in ${what} at ${rankSay(c.mode, r.value)}${thru}${r.ahead.length ? ` (ahead: ${r.ahead.slice(0, 6).map(of).join(", ")}${r.ahead.length > 6 ? ", …" : ""})` : ""}; the notes say ${ordinal(c.said)}`);
@@ -834,7 +862,19 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
     if (l.playerId && box?.games && k.min != null) {
       const c = lastNClaim(l.text);
       const mine = c ? box.games.filter((g) => g.pl?.[String(l.playerId)]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)).slice(-c.n).map((g) => g.pl[String(l.playerId)]) : [];
-      if (c && mine.length === c.n) {
+      // 0.338.0 (the 12/15/26 review, finding 5): a total over the stretch and a per-game abbreviation, each to the decimals printed
+      if (c?.abbr && mine.length === c.n && c.stats.every((s) => k[s.stat] != null)) {
+        const now = c.stats.map((s) => { const tot = mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0), f = 10 ** s.dp; return { ...s, have: s.kind === "tot" ? tot : Math.round((f * tot) / c.n) / f }; });
+        if (now.some((s) => s.have !== s.said)) {
+          const by = {}; for (const s of now) (by[s.stat] ??= {})[s.kind] = s;
+          const say = (o) => o.tot && o.avg ? `${o.tot.have} ${o.tot.word} (${o.avg.have.toFixed(o.avg.dp)} a game)` : o.tot ? `${o.tot.have} ${o.tot.word}` : `${o.avg.have.toFixed(o.avg.dp)} ${o.avg.word} a game`;
+          const was = (o) => o.tot && o.avg ? `${o.tot.said} (${o.avg.said.toFixed(o.avg.dp)})` : o.tot ? String(o.tot.said) : o.avg.said.toFixed(o.avg.dp);
+          const over = now.some((s) => s.said > s.have);
+          add(`${over ? "Count check" : "The notes are behind"}: over his last ${c.n} games the box scores have ${Object.values(by).map(say).join(" and ")}, not ${Object.values(by).map(was).join(" and ")}.`);
+          if (over) l.tag = "Count check";
+          l.lastN = { n: c.n, stats: now.map(({ stat, kind, said, have }) => ({ stat, kind, said, have })) };
+        }
+      } else if (c && !c.abbr && mine.length === c.n) {
         const now = c.stats.map((s) => ({ ...s, have: Math.round((10 * mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0)) / c.n) / 10 }));
         if (now.some((s) => s.have !== s.said)) { add(`The notes are behind: over his last ${c.n} games the box scores have ${now.map((s) => `${s.have.toFixed(1)} ${s.word}`).join(" and ")}.`); l.lastN = { n: c.n, stats: now.map(({ stat, said, have }) => ({ stat, said, have })) }; }
       }
@@ -886,7 +926,7 @@ export function datedGames(text, startYear, { own = null } = {}) {
   return out;
 }
 /** Lines naming a game on a date the box scores don't have against that opponent, when the team did play them a few days off. Mutates. */
-export function checkDates(lines, box, past = null) {
+export function checkDates(lines, box, past = null, comebacks = null) {
   const games = (box?.games || []).filter((g) => g.d && g.opp);
   if (!games.length) return lines;
   const startYear = Number([...games].sort((a, b) => (a.d < b.d ? -1 : 1))[0].d.slice(0, 4));
@@ -910,6 +950,21 @@ export function checkDates(lines, box, past = null) {
         // season's. San Antonio's notes of 11/25/26 still carried "On 11/23 in Phoenix, Julian Champagnie set a new career
         // high with 12 rebounds" from 2025-26 (on 11/23/26 the Spurs were in Sacramento; his high this season is 8).
         const that = games.find((g) => g.d === said);
+        // 0.338.0 (the 12/15/26 review, finding 3: the Spurs' "a 24-point deficit vs. the Clippers on Dec. 3", a game of 12/13;
+        // San Antonio didn't play on 12/3): no game that day, none last season on it, and one game against that opponent this
+        // season before the line's date: that one is the game
+        // When the sentence is a comeback ("from a 24-point deficit"), the game is the one Game Flow has with that deficit
+        // against that opponent (docs/data/flowstats.json leads.<team>.comebacks), whatever the number of games against them.
+        const vs = games.filter((g) => g.opp === opp), lastPlayed = games.reduce((a, g) => (g.d > a ? g.d : a), "");
+        const down = +(/\b(?:back from|erased|overc(?:a|o)me|rall(?:y|ied|ying) from) (?:a |an )?(\d{1,2})-point (?:deficit|hole)\b|\btrail(?:ed|ing) by (\d{1,2})\b/i.exec(plain(l.text)) || []).slice(1).find(Boolean) || 0;
+        const cb = down ? (comebacks || []).filter((c) => c.opp === opp && c.down === down && c.date) : [];
+        const one = cb.length === 1 ? cb[0].date : vs.length === 1 && !down ? vs[0].d : null;
+        if (!that && one && said < lastPlayed && !(past || []).some((g) => g.d === prev && g.opp === opp) && !l.dateCheck && !listed) {
+          const note = `Date check: the box scores have the ${TEAMS[opp]?.nick || opp} game on ${md(one)}, not ${md(said)}.`;
+          l.dateCheck = { said, actual: one, opp, only: true };
+          l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+          break;
+        }
         if (that && that.opp !== opp && !l.dateCheck && !listed) {
           const note = `Date check: on ${md(said)} this season the box scores have the ${TEAMS[that.opp]?.nick || that.opp}, not the ${TEAMS[opp]?.nick || opp}: this reads as an earlier season's game.`;
           l.dateCheck = { said, actual: null, opp, played: that.opp, otherSeason: true };
@@ -1229,6 +1284,13 @@ export function checkCounts(lines) {
     }
     // 0.333.7: a countdown to a round career number the box scores have moved on from
     if (c.shy) { const w = WORD[c.stat] || c.stat, n = (x) => x.toLocaleString("en-US"); l.hook = { text: c.have > 0 ? `The notes are behind: the box scores have him at ${n(c.total)} career ${w}, ${c.have} shy of ${n(c.target)}, not ${c.said}.` : `The notes are behind: the box scores have him at ${n(c.total)} career ${w}, past ${n(c.target)}.`, live: false }; continue; }
+    // 0.338.0: a career total, and the distance to the name it is chasing
+    if (c.careerTotal) {
+      const w = WORD[c.stat] || c.stat, n = (x) => x.toLocaleString("en-US"), a = c.away;
+      const where = !a ? "" : a.have > 0 ? `, ${a.have} away from ${a.how === "tie" ? "tying" : "passing"} ${a.name} (${n(a.target)})` : a.have === 0 && a.how === "tie" ? `, level with ${a.name} (${n(a.target)})` : `, past ${a.name} (${n(a.target)})`;
+      l.hook = { text: `The notes are behind: the box scores have him at ${n(c.have)} career ${w}${where}, not ${n(c.said)}${a ? ` and ${a.n}` : ""}.`, live: false };
+      continue;
+    }
     // 0.237.0: a career count, against every game of his career
     if (c.career) { l.hook = { text: `${c.have > c.said ? "The notes are behind" : "Count check"}: the box scores have ${c.have} ${c.what}, not ${c.said}.`, live: false }; if (!(c.have > c.said)) l.tag = "Count check"; continue; }
     // 0.285.0: an average the notes call a career high, with a higher earlier season on file

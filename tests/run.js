@@ -13178,6 +13178,45 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ atl: atl?.text, tieLead, tie2, mon: mon.text, tue: tue.text }));
 }
 
+// 0.338.0, the 12/15/26 home page review (claude/site-review-2026-12-15.md), findings 3, 4, 5 and 6 (the notes recounts)
+{
+  const F8 = await import("../src/notes/facts.js"), C8 = await import("../src/notes/career.js");
+  const derozan = "DeRozan has 26,914 career points and is 32 points away from tying Hakeem Olajuwon (26,946) for 15th-most points in NBA history.";
+  const murray = "Murray has 633 career steals, breaking his tie with Reggie Williams (632) for ninth-most in franchise history.";
+  const jones = "He trails Bobby Jones (660) for seventh-most steals in franchise history.";
+  const mitchell = "He has recorded a steal in 7 of his last 8 games, racking up a total of 18 STL over that stretch (2.25 SPG over his last 8 games).";
+  const mobley = "Mobley is shooting 24-53 (.453) from the three-point line this season. That is the 5th-highest 3FG% in the NBA this season of any player with at least 50 3FGA and 10 games played.";
+  const spurs = "After coming back from a 24-point deficit vs. the Clippers on Dec. 3, the San Antonio Spurs became the first team to win three games where they trailed by 20+ points before the New Year of a season since tracking began in 1997-98.";
+  // finding 4: a career total and its distance, recounted from every game of his career; the place he is chasing isn't his tag
+  const ct = C8.careerTotalClaim(derozan), cm = C8.careerTotalClaim(murray);
+  const keys8 = ["min", "pts", "stl"];
+  const dz = F8.checkCounts([{ text: derozan, countCheck: { said: 26914, have: 26923, stat: "pts", careerTotal: true, away: { ...ct.away, have: 26946 - 26923 } } }, { text: murray, countCheck: { said: 633, have: 637, stat: "stl", careerTotal: true, away: null } }]);
+  // finding 5: a total and a per-game abbreviation over his last N games
+  const ln = C8.lastNClaim(mitchell);
+  const stl8 = [9, 1, 4, 5, 1, 3, 0, 1, 1], boxM = { team: "CLE", keys: keys8, names: { 7: "Donovan Mitchell" }, games: stl8.map((v, j) => ({ d: `2026-11-${String(10 + j).padStart(2, "0")}`, opp: "ZZZ", pl: { 7: [34, 25, v] } })) };
+  const mi2 = F8.checkBehind([{ text: mitchell, playerId: "7" }], { box: boxM })[0];
+  // finding 6: a percentage place among players at the floor the sentence prints
+  const pf = C8.pctFloorClaims(mobley);
+  const lg = { players: { 1: { name: "Evan Mobley", gp: 25, fg3m: 24, fg3a: 53 }, 2: { name: "Jerami Grant", gp: 24, fg3m: 31, fg3a: 67 }, 3: { name: "Few Shots", gp: 20, fg3m: 20, fg3a: 30 }, 4: { name: "Few Games", gp: 8, fg3m: 40, fg3a: 60 }, 5: { name: "Behind", gp: 20, fg3m: 20, fg3a: 60 } }, games: {} };
+  const rk = C8.pctRankAt(lg, "1", "fg3pct", pf[0]?.floor);
+  // finding 3: a comeback's printed date against Game Flow's comebacks (two games against the Clippers this season)
+  const boxS = { team: "SAS", games: [{ d: "2026-11-19", opp: "LAC" }, { d: "2026-12-11", opp: "LAL" }, { d: "2026-12-13", opp: "LAC" }] };
+  const sd = F8.checkDates([{ text: spurs }], boxS, [], [{ down: 22, opp: "CHI", date: "2026-11-11" }, { down: 24, opp: "LAC", date: "2026-12-13" }])[0];
+  const sd0 = F8.checkDates([{ text: spurs }], boxS, [], [])[0];
+  ok(ct && ct.said === 26914 && ct.stat === "pts" && ct.away?.n === 32 && ct.away.how === "tie" && ct.away.name === "Hakeem Olajuwon" && ct.away.target === 26946 && !ct.franchise
+    && cm && cm.said === 633 && cm.stat === "stl" && cm.franchise && !cm.away && C8.careerTotalClaim("He has 412 career points against the Lakers.") === null && C8.careerTotalClaim("He has 300 career points this season.") === null
+    && dz[0].hook.text === "The notes are behind: the box scores have him at 26,923 career points, 23 away from tying Hakeem Olajuwon (26,946), not 26,914 and 32."
+    && dz[1].hook.text === "The notes are behind: the box scores have him at 637 career steals, not 633."
+    && F8.describe(derozan, { player: "DeMar DeRozan" }).tag !== "T-15th all-time" && !/7th/.test(F8.describe(jones, { player: "Jamal Murray" }).tag) && F8.describe(murray, { player: "Jamal Murray" }).tag === "9th in team history"
+    && ln?.abbr && ln.n === 8 && ln.stats.length === 2 && ln.stats[0].kind === "tot" && ln.stats[0].said === 18 && ln.stats[1].kind === "avg" && ln.stats[1].said === 2.25 && ln.stats[1].dp === 2
+    && mi2.hook?.text === "Count check: over his last 8 games the box scores have 16 steals (2.00 a game), not 18 (2.25)." && mi2.tag === "Count check"
+    && C8.lastNClaim("He is averaging 21.4 points over his last 5 games.")?.abbr === undefined
+    && pf.length === 1 && pf[0].said === 5 && pf[0].stat === "fg3pct" && pf[0].floor.att === 50 && pf[0].floor.gp === 10 && rk && rk.rank === 2 && rk.ahead.map((x) => x.name).join() === "Jerami Grant"
+    && sd.hook?.text === "Date check: the box scores have the Clippers game on 12/13, not 12/3." && !sd0.hook,
+    "0.338.0 (the 12/15 review, findings 3-6): a career total and its distance to a name are recounted (26,923, 23 away, not 26,914 and 32; 637, not 633); a place he is chasing is not his tag; a last-N total and its per-game abbreviation are recounted (16 and 2.00, not 18 and 2.25); a percentage place is found among players at the sentence's own floor; a comeback's wrong date is put right from Game Flow's comebacks, and left alone with two games against that team and no comeback on file",
+    JSON.stringify({ ct, dz: dz.map((l) => l.hook?.text), tags: [F8.describe(derozan, { player: "DeMar DeRozan" }).tag, F8.describe(jones, { player: "Jamal Murray" }).tag, F8.describe(murray, { player: "Jamal Murray" }).tag], ln, mi2: [mi2.hook?.text, mi2.tag], pf, rk: rk && [rk.rank, rk.ahead], sd: sd.hook?.text }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

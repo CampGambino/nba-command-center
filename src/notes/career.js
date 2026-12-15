@@ -373,11 +373,68 @@ export function shyClaim(text) {
   const stat = m && statOf(m[2]);
   return stat ? { need: +m[1], stat, target: num(m[3]) } : null;
 }
+/**
+ * 0.338.0 (the 12/15/26 review, finding 5: "racking up a total of 18 STL over that stretch (2.25 SPG over his last 8 games)"
+ * at 16 and 2.0): a total over his last N games ("a total of 18 STL", "combined for 61 points") and an average written as a
+ * per-game abbreviation ("2.25 SPG"), as well as "averaging 21.4 points". { n, stats: [{ stat, said, word, kind: "avg" | "tot", dp }] }
+ */
+const LAST_ABBR = { pts: "pts", ppg: "pts", reb: "reb", rpg: "reb", ast: "ast", apg: "ast", stl: "stl", spg: "stl", blk: "blk", bpg: "blk", "3pm": "fg3m", points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk", threes: "fg3m", "3-pointers": "fg3m" };
+const LAST_WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes" };
 export function lastNClaim(text) {
   const t = plain(text), m = t.match(/\b(?:in|over|across) (?:his |her |the )?(?:last|past) (\d{1,2}) games\b/i);
-  if (!m || +m[1] < 3 || !/\baverag/i.test(t) || /\bcareer\b|\blast season\b|\bteam\b|\boff the bench\b|\bas a starter\b|\bstarts\b/i.test(t)) return null;
+  if (!m || +m[1] < 3 || /\bcareer\b|\blast season\b|\bteam\b|\boff the bench\b|\bas a starter\b|\bstarts\b/i.test(t)) return null;
+  if (!/\baverag/i.test(t)) {
+    const stats = [];
+    for (const x of t.matchAll(/\b(?:a total of|total(?:ing|ling)|combined for|rack(?:ing|ed) up|tall(?:ying|ied)) (\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers|PTS|REB|AST|STL|BLK|3PM)\b/gi)) stats.push({ stat: LAST_ABBR[x[2].toLowerCase()], said: +x[1], kind: "tot", dp: 0 });
+    for (const x of t.matchAll(/(?<![\d.])(\d{1,2}\.\d{1,2}) (PPG|RPG|APG|SPG|BPG)\b/g)) stats.push({ stat: LAST_ABBR[x[2].toLowerCase()], said: +x[1], kind: "avg", dp: x[1].split(".")[1].length });
+    for (const s of stats) s.word = LAST_WORD[s.stat];
+    return stats.length ? { n: +m[1], stats, abbr: true } : null;
+  }
   const stats = [...t.matchAll(/(?<![\d.])(\d{1,2}\.\d) (points|rebounds|assists|steals|blocks)\b(?! per 36| per 100)/gi)].map((x) => ({ stat: { points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk" }[x[2].toLowerCase()], said: +x[1], word: x[2].toLowerCase() }));
   return stats.length ? { n: +m[1], stats } : null;
+}
+/**
+ * 0.338.0 (the 12/14/26 review, finding 4: "DeRozan has 26,914 career points and is 32 points away from tying Hakeem Olajuwon
+ * (26,946)" at 26,923; "Murray has 633 career steals" at 637): a career total, and the distance to a name with his total in
+ * parentheses. -> { said, stat, away: { n, how: "tie" | "pass", name, target } | null, franchise } or null. Not a part of a
+ * career (this season, with a team, the playoffs, against a team, a role).
+ */
+export function careerTotalClaim(text) {
+  const t = plain(text);
+  if (/\bthis (?:season|year|campaign)\b|\bwith the [A-Z]|\bas an? [A-Z][a-z]+\b|\bin a [A-Z][a-z]+ uniform\b|\bsince\b|\bpostseason\b|\bplayoffs?\b|\bagainst\b|\bvs\.?\s|\bat home\b|\bon the road\b|\boff the bench\b|\bas a (?:starter|reserve)\b|\bin (?:his|her) (?:last|first)\b/i.test(t)) return null;
+  const m = t.match(new RegExp(`\\b(?:has|have|now has|now owns|owns|with|at|totals?)\\s+(\\d{1,2},\\d{3}|\\d{3,5})\\s+career\\s+(?:regular[- ]season\\s+)?(${STAT_RE})\\b`, "i"));
+  const stat = m && statOf(m[2]);
+  if (!stat) return null;
+  const a = t.match(new RegExp(`\\b(\\d{1,4})\\s+(?:(?:${STAT_RE})\\s+)?(?:away from|shy of|short of)\\s+(tying|passing|surpassing|catching|overtaking)\\s+([^(.;]{2,40}?)\\s*\\((\\d{1,2},\\d{3}|\\d{3,5})\\)`, "i"));
+  const away = a ? { n: +a[1], how: /^tying$/i.test(a[2]) ? "tie" : "pass", name: a[3].trim(), target: num(a[4]) } : null;
+  return { said: num(m[1]), stat, away, franchise: /\b(?:franchise|team|club) history\b|\b(?:franchise|team|club)['’]s\b|\b[A-Z][a-z]+ (?:history|annals)\b/.test(t) && !/\b(?:NBA|league) history\b/.test(t) };
+}
+/**
+ * 0.338.0 (the 12/15/26 review, finding 6: "the 5th-highest 3FG% in the NBA this season of any player with at least 50 3FGA and
+ * 10 games played" with Grant now ahead): a percentage place with the floor the sentence prints. -> [{ said, tied, stat, mode,
+ * lead, floor: { att, gp } }]
+ */
+const PCT_WORD = [["fg3pct", /^(?:3FG%|3PT%|3P%|3-point(?:er)? percentage|three-point percentage)$/i, "fg3a"], ["ftpct", /^(?:FT%|free[- ]throw percentage)$/i, "fta"], ["fgpct", /^(?:FG%|field[- ]goal percentage)$/i, "fga"]];
+export function pctFloorClaims(text) {
+  const t = plain(text), ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`, out = [];
+  const re = new RegExp(`\\b(tied for |T-)?(?:the )?${ORD}[- ](?:highest|best) (3FG%|3PT%|3P%|3-point(?:er)? percentage|three-point percentage|FT%|free[- ]throw percentage|FG%|field[- ]goal percentage)(?=[\\s,.;])[^.;]*?\\bat least (\\d{1,4}) (3FGA|3PA|3-point attempts|three-point attempts|FTA|free[- ]throw attempts|FGA|field[- ]goal attempts)(?:,? and (?:at least )?(\\d{1,3}) games(?: played)?)?`, "gi");
+  for (const m of t.matchAll(re)) {
+    const row = PCT_WORD.find(([, w]) => w.test(m[3]));
+    if (!row || !new RegExp(`^${row[2] === "fg3a" ? "(?:3FGA|3PA|3-point attempts|three-point attempts)" : row[2] === "fta" ? "(?:FTA|free[- ]throw attempts)" : "(?:FGA|field[- ]goal attempts)"}$`, "i").test(m[5])) continue;
+    out.push({ said: ordNum(m[2]), tied: !!m[1], stat: row[0], mode: "pct", lead: true, floor: { att: +m[4], gp: m[6] ? +m[6] : 0, attKey: row[2] } });
+  }
+  return out;
+}
+/** A player's place in a percentage among players at a floor of attempts and games (0.338.0). */
+export function pctRankAt(league, id, stat, floor) {
+  const row = RANK_PLAYER.find((r) => r[0] === stat), P = league?.players || {}, me = P[String(id)];
+  if (!row || !me || !floor) return null;
+  const on = (p) => (p[floor.attKey] || 0) >= floor.att && (p.gp || 0) >= (floor.gp || 0) && row[4](p) != null;
+  if (!on(me)) return null;
+  const val = (p) => shown("pct", row[4](p)), mine = val(me);
+  const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p)).map(([, p]) => ({ name: p.name, value: val(p) }));
+  const ahead = others.filter((x) => x.value > mine).sort((a, b) => b.value - a.value);
+  return { rank: ahead.length + 1, shared: 1 + others.filter((x) => x.value === mine).length, value: mine, ahead, level: others.filter((x) => x.value === mine).map((x) => x.name), label: row[5] };
 }
 /** A player's place in a percentage, among players at the NBA's floor of makes for his team's games so far. Null when he is under it. */
 export function pctRank(league, id, stat) {
