@@ -322,11 +322,21 @@ export function recordWhen(text) {
   const t = String(text || "");
   if (NOT_A_SEASON_COUNT.test(t)) return null;
   if (seasonPart(t) !== null) return null;   // 0.285.0: a record said of a part of his season (off the bench, at home) is not set against all of it
-  const head = `(?<![\\d,.\\-/])(\\d{1,2})-(\\d{1,2})\\s+when\\s+(?:he\\s+|she\\s+)?${WHEN_VERB}\\s+`;
+  // 0.333.7 (the 12/14/26 review, finding 7: "Minnesota moved to 5-2 when Kuminga notches 15+ points and 5+ rebounds" stood at
+  // 7-2): the player may be named where "he" stands, and a second bar may follow "and"
+  const head = `(?<![\\d,.\\-/])(\\d{1,2})-(\\d{1,2})\\s+when\\s+(?:he\\s+|she\\s+|[A-Z][\\w'’.-]+\\s+(?:[A-Z][\\w'’.-]+\\s+)?)?${WHEN_VERB}\\s+`;
   const words = STAT.map(([, w]) => w).join("|"), num = (w) => WORDS[w.toLowerCase()] ?? +w;
-  let m = t.match(new RegExp(`${head}(at least\\s+)?${NUM}(\\+|-plus|\\s+or more)?\\s+(${words})\\b`, "i"));
+  let m = t.match(new RegExp(`${head}(at least\\s+)?${NUM}(\\+|-plus|\\s+or more)?\\s+(${words})\\b(?:\\s+and\\s+(at least\\s+)?${NUM}(\\+|-plus|\\s+or more)?\\s+(${words})\\b)?`, "i"));
   if (m && (m[3] || m[5])) {
-    const stat = STAT.find(([, ws]) => new RegExp(`^(?:${ws})$`, "i").test(m[6]))?.[0], min = num(m[4]);
+    const key = (w) => STAT.find(([, ws]) => new RegExp(`^(?:${ws})$`, "i").test(w))?.[0];
+    const stat = key(m[6]), min = num(m[4]);
+    if (m[10]) {   // two bars: both read, or the sentence is left alone
+      const s2 = key(m[10]), min2 = num(m[8]);
+      if (!(m[7] || m[9]) || !stat || !s2 || !STAT_SAY[stat] || !STAT_SAY[s2] || !(min >= 1) || !(min2 >= 1)) return null;
+      return { w: +m[1], l: +m[2], what: `when he has ${min}+ ${STAT_SAY[stat]} and ${min2}+ ${STAT_SAY[s2]}`, test: (row, k) => row[k[stat]] >= min && row[k[s2]] >= min2 };
+    }
+    // a second condition that was not read ("… 15+ points and a steal") is not dropped: the sentence is left alone
+    if (/^\s*(?:,\s*|and\s+)(?:an?\s|at least\s|\d|one\s|two\s|three\s|multiple\s)/i.test(t.slice(m.index + m[0].length))) return null;
     if (stat && STAT_SAY[stat] && min >= 1) return { w: +m[1], l: +m[2], what: `when he has ${min}+ ${STAT_SAY[stat]}`, test: (row, k) => row[k[stat]] >= min };
   }
   m = t.match(new RegExp(`${head}in double figures\\b`, "i"));

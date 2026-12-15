@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -643,6 +643,16 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
       const cc = careerCountClaim(l.text), got = cc && careerCount(cc, gamesOf(l.playerId, { box, cbox }));
       if (got && got.have !== cc.said) l.countCheck = { said: cc.said, have: got.have, what: cc.what, career: true };
     }
+    // 0.333.7 (the 12/14/26 review, finding 7: "Is 7 rebounds shy of 750 for his career" at 745): a countdown to a round career
+    // number against every game of his career. Said only when our total is the higher one (the notes are behind); a lower
+    // total of ours is a difference between sources, not news, and is left alone.
+    if (cbox && l.playerId && !l.countCheck) {
+      const sc = shyClaim(l.text), gs = sc ? gamesOf(l.playerId, { box, cbox }) : null;
+      if (gs?.length && gs.every((g) => g.v(sc.stat) != null)) {
+        const total = gs.reduce((a, g) => a + g.v(sc.stat), 0), left = sc.target - total;
+        if (left < sc.need) l.countCheck = { said: sc.need, have: left, shy: true, total, target: sc.target, stat: sc.stat };
+      }
+    }
     // 0.285.0 (the 12/7 home page review, finding 7: "Ellis is averaging a career-high 0.6 blocks per game" with 0.8 a game
     // in 2024-25 on file): an average the line calls his career high, against his earlier seasons of 20+ games. Said only
     // when an earlier season is higher than the number printed, to the decimal the notes print.
@@ -677,7 +687,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const hit = scoped.find((x) => x[1] === m[1] && x[3] === m[2] && [...words(x[4])].filter((w) => mine.has(w)).length >= 2);
     if (hit) { l.text = l.text.replace(new RegExp(`\\bone of ${m[1]} ${m[2]}\\b`), `one of ${m[1]} ${hit[2]} ${m[2]}`); l.facts = describe(l.text, l); }
   }
-  return checkRankClaims(checkLeagueRanks(checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
+  return checkBehind(checkRankClaims(checkLeagueRanks(checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
     const d = l.facts;
     const names = l.player ? [l.player, l.player.split(" ").slice(-1)[0]] : teamNames;
     l.facts = d;
@@ -701,7 +711,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box)), box, past), box), league)), league), league, box);
+  }), box)), box, past), box), league)), league), league, box), { box, league });
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -770,6 +780,40 @@ export function checkRankClaims(lines, league, box = null) {
     if (tagNew && !tagHolds) l.tag = tagNew;
     const note = `Rank check: ${[...new Set(notes)].join("; ")}.`;
     l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+  }
+  return lines;
+}
+/**
+ * 0.333.7 (the 12/14/26 review, finding 7): two counts the box scores hold that no check read.
+ * A team's games with N+ of a stat this season ("their 16th game with 25+ assists", "50+ rebounds for the sixth time"),
+ * with the place given for it in the league; and a player's averages over his last N games. The notes' words stay; a note
+ * gives the number now. A line that already carries a check of its own is left as it is.
+ */
+export function checkBehind(lines, { box = null, league = null } = {}) {
+  const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i]));
+  for (const l of lines || []) {
+    if (l.countCheck || /check:|notes are behind/i.test(l.hook?.text || "")) continue;
+    const add = (note) => { l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false }; };
+    if (!l.playerId && league?.teams && (box?.team || typeof l.team === "string")) {
+      const team = box?.team || l.team, c = teamCountClaim(l.text), got = c && teamCount(league, team, c.stat, c.min);
+      if (got) {
+        const what = `games with ${c.min}+ ${WORD[c.stat] || { tov: "turnovers" }[c.stat] || c.stat} this season`;
+        const placeNow = `${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)}`;
+        const placeOff = c.place && !(c.place.said >= got.rank && c.place.said <= got.rank + got.shared - 1);
+        if (got.have > c.said || (got.have === c.said && placeOff)) {
+          add(`${got.have > c.said ? `The notes are behind: the box scores have ${got.have} ${what}, not ${c.said}` : `Rank check: the box scores have ${got.have} ${what}`}${c.place ? ` (${placeNow} in the NBA${placeOff ? `; the notes say ${c.place.tied ? "tied for " : ""}${ordinal(c.place.said)}` : ""})` : ""}.`);
+          l.teamCount = { said: c.said, have: got.have, stat: c.stat, min: c.min, rank: got.rank, tie: got.shared > 1 };
+        } else if (got.have < c.said) { l.tag = "Count check"; add(`Count check: the notes say ${c.said} ${what}; the box scores have ${got.have}.`); }
+      }
+    }
+    if (l.playerId && box?.games && k.min != null) {
+      const c = lastNClaim(l.text);
+      const mine = c ? box.games.filter((g) => g.pl?.[String(l.playerId)]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)).slice(-c.n).map((g) => g.pl[String(l.playerId)]) : [];
+      if (c && mine.length === c.n) {
+        const now = c.stats.map((s) => ({ ...s, have: Math.round((10 * mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0)) / c.n) / 10 }));
+        if (now.some((s) => s.have !== s.said)) { add(`The notes are behind: over his last ${c.n} games the box scores have ${now.map((s) => `${s.have.toFixed(1)} ${s.word}`).join(" and ")}.`); l.lastN = { n: c.n, stats: now.map(({ stat, said, have }) => ({ stat, said, have })) }; }
+      }
+    }
   }
   return lines;
 }
@@ -1158,6 +1202,8 @@ export function checkCounts(lines) {
       else { l.tag = "Count check"; l.hook = { text: `Count check: the notes say ${c.said} ${c.what}; the box scores have ${c.have} this season.`, live: false }; }
       continue;
     }
+    // 0.333.7: a countdown to a round career number the box scores have moved on from
+    if (c.shy) { const w = WORD[c.stat] || c.stat, n = (x) => x.toLocaleString("en-US"); l.hook = { text: c.have > 0 ? `The notes are behind: the box scores have him at ${n(c.total)} career ${w}, ${c.have} shy of ${n(c.target)}, not ${c.said}.` : `The notes are behind: the box scores have him at ${n(c.total)} career ${w}, past ${n(c.target)}.`, live: false }; continue; }
     // 0.237.0: a career count, against every game of his career
     if (c.career) { l.hook = { text: `${c.have > c.said ? "The notes are behind" : "Count check"}: the box scores have ${c.have} ${c.what}, not ${c.said}.`, live: false }; if (!(c.have > c.said)) l.tag = "Count check"; continue; }
     // 0.285.0: an average the notes call a career high, with a higher earlier season on file

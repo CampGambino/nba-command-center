@@ -6758,6 +6758,44 @@ await bridgeChecks(ok, root);
       "0.333.6 (findings 5 and 6; his 12/4 \"it's still good to check and display the correct information\"): a team's place in its totals, per-game numbers and its opponents' shooting, and a player's in a percentage (at the NBA's floor of makes), are checked against every team's box scores; a tie is named and is never \"Leads NBA\"; the tag moves only with the place it was made from",
       JSON.stringify(out.map((l) => [l.tag, l.hook?.text])));
   }
+  // 0.333.7 (the 12/14/26 review, finding 7): counts the notes carry that the box scores have moved on from.
+  {
+    const F = await import("../src/notes/facts.js"), C = await import("../src/notes/career.js"), X = await import("../src/notes/boxscore.js");
+    const a25 = "The Knicks registered their 16th game with 25+ assists this season, which ties for second in the NBA (Detroit Pistons).";
+    const r50 = "The Knicks pulled down 50+ rebounds for the sixth time this season, which ties for second in the NBA (Minnesota Timberwolves).";
+    const r40 = "The Knicks 8-for-8 start is tied for the 13th longest streak in the NBA since tracking started. This marks their 15th time securing 40+ rebounds, tying for second in the NBA.";
+    const claim = (t) => { const c = C.teamCountClaim(t); return c && [c.said, c.stat, c.min, c.place?.said ?? "", c.place?.tied ?? ""].join("|"); };
+    ok(claim(a25) === "16|ast|25|2|true" && claim(r50) === "6|reb|50|2|true" && claim(r40) === "15|reb|40|2|true"
+      && claim("The Knicks dished out 20+ assists for the 25th time this season, tying for the most 20+ assist games in the NBA this season.") === "25|ast|20|1|true"
+      && C.teamCountClaim("The Spurs recorded 5+ blocks for the 23rd straight game.") === null && C.teamCountClaim("Their 12th game with 130+ points in franchise history.") === null
+      && JSON.stringify(C.shyClaim("Is 7 rebounds shy of 750 for his career.")) === JSON.stringify({ need: 7, stat: "reb", target: 750 }) && C.shyClaim("Dennis Schröder is 13 assists away from 4,500 career assists.")?.target === 4500 && C.shyClaim("Is 7 rebounds shy of 750 this season.") === null
+      && JSON.stringify(C.lastNClaim("Averaging 15.6 points (.520 FG/.471 3P) and 6.1 assists in 27.9 minutes in last 15 games.")) === JSON.stringify({ n: 15, stats: [{ stat: "pts", said: 15.6, word: "points" }, { stat: "ast", said: 6.1, word: "assists" }] })
+      && C.lastNClaim("The team is averaging 118.2 points over the last 5 games.") === null,
+      "0.333.7: a team's count of games with N+ of a stat (with the place given for it in its own sentence), a countdown to a round career number and a last-N-games average are read; a run, a franchise count and a team's average are not",
+      JSON.stringify([claim(a25), claim(r50), claim(r40)]));
+    // "5-2 when Kuminga notches 15+ points and 5+ rebounds": the player named where "he" stands, and two bars
+    const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], row = (o) => keys.map((k) => o[k] || 0);
+    const kg = (i, pts, reb, won, ast = 3) => ({ id: `m${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, opp: "ZZZ", home: true, pf: won ? 110 : 100, pa: won ? 100 : 110, pl: { 7: row({ starter: 1, min: 30, pts, reb, ast }) } });
+    const min = { team: "MIN", keys, names: { 7: "Jonathan Kuminga" }, games: [kg(0, 20, 6, 1), kg(1, 16, 5, 1), kg(2, 25, 8, 1), kg(3, 15, 5, 0), kg(4, 18, 7, 1), kg(5, 22, 5, 1), kg(6, 15, 9, 0), kg(7, 19, 6, 1), kg(8, 21, 5, 1), kg(9, 30, 4, 0), kg(10, 9, 9, 0), ...Array.from({ length: 6 }, (_, i) => kg(11 + i, 10 + 2 * i, 3, i % 2, 8))] };
+    const rw = X.recordWhen("Minnesota moved to 5-2 when Kuminga notches 15+ points and 5+ rebounds."), got = rw && X.recordInSeason(min, "7", rw.test);
+    ok(rw && rw.w === 5 && rw.l === 2 && rw.what === "when he has 15+ points and 5+ rebounds" && got.w === 7 && got.l === 2 && X.recordWhen("Rockets are 9-1 when he scores 10+ points this season")?.what === "when he has 10+ points"
+      && X.recordWhen("Minnesota moved to 5-2 when Kuminga notches 15+ points and a steal.") === null,
+      "0.333.7: a team's record when a named player reaches two bars is read and recounted (5-2 in the notes, 7-2 in the box scores); a second bar that can't be read leaves the sentence alone", JSON.stringify([rw && [rw.w, rw.l, rw.what], got]));
+    // the checks' words
+    const tg = (i, ast, reb) => ({ id: `n${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, opp: "ZZZ", pf: 110, pa: 100, pl: { 1: row({ starter: 1, min: 30, pts: 110, ast, reb }) } });
+    const mk = (tri, n25, n50) => ({ team: tri, keys, names: { 1: "P" }, games: Array.from({ length: 24 }, (_, i) => ({ ...tg(i, i < n25 ? 26 : 20, i < n50 ? 51 : 41), id: `${tri}${i}` })) });
+    const league = C.leagueTotals({ NYK: mk("NYK", 19, 6), DET: mk("DET", 21, 7), SAS: mk("SAS", 20, 7), MIN: mk("MIN", 19, 8), BOS: mk("BOS", 3, 9), LAL: mk("LAL", 2, 10), ...{ MEM: { ...min, team: "MEM" } } });
+    const out = F.checkBehind([{ text: a25, team: "NYK" }, { text: r50, team: "NYK" }, { text: "Averaging 15.6 points (.520 FG/.471 3P) and 6.1 assists in 27.9 minutes in last 6 games.", playerId: "7" }, { text: a25, team: "NYK", countCheck: { said: 1 } }], { box: null, league });
+    const mem = F.checkBehind([{ text: "Averaging 15.6 points (.520 FG/.471 3P) and 6.1 assists in 27.9 minutes in last 6 games.", playerId: "7" }], { box: min, league })[0];
+    const shy = F.checkCounts([{ text: "Is 7 rebounds shy of 750 for his career.", countCheck: { said: 7, have: 5, shy: true, total: 745, target: 750, stat: "reb" } }, { text: "Is 3 points shy of 1,000 for his career.", countCheck: { said: 3, have: -2, shy: true, total: 1002, target: 1000, stat: "pts" } }]);
+    ok(out[0].hook.text === "The notes are behind: the box scores have 19 games with 25+ assists this season, not 16 (tied for 3rd in the NBA; the notes say tied for 2nd)."
+      && out[1].hook.text === "Rank check: the box scores have 6 games with 50+ rebounds this season (6th in the NBA; the notes say tied for 2nd)." && !out[2].hook && !out[3].hook
+      && mem.hook.text === "The notes are behind: over his last 6 games the box scores have 15.0 points and 8.0 assists."
+      && shy[0].hook.text === "The notes are behind: the box scores have him at 745 career rebounds, 5 shy of 750, not 7." && shy[1].hook.text === "The notes are behind: the box scores have him at 1,002 career points, past 1,000."
+      && league.teams.NYK.rows.length === 24 && league.teams.NYK.rows[0].ast === 26,
+      "0.333.7 (finding 7; his 12/4 \"display the correct information\"): a team's games with N+ of a stat and its place among the teams, a player's last-N-games averages, and a countdown to a round career number each get the box scores' number beside the notes' words; a line with a check of its own is left alone",
+      JSON.stringify([out.map((l) => l.hook?.text), mem.hook?.text, shy.map((l) => l.hook.text)]));
+  }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {
     const { buildLines, dropDoubled } = await import("../src/notes/pdf-layout.js");

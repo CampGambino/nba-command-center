@@ -169,6 +169,7 @@ export function leagueTotals(teamBoxes) {
       if (g.id != null) (byGame[g.id] ??= {})[tri] = own;
       const T = (teams[tri] ??= { gp: 0, ptsFor: 0, ptsAgainst: 0, bench: 0, oppKnown: 0, ...Object.fromEntries(TS.flatMap((x) => [[x, 0], [`o_${x}`, 0]])) });
       T.gp++; T.ptsFor += g.pf || 0; T.ptsAgainst += g.pa || 0; T.bench += own.bench;
+      (T.rows ??= []).push({ d: g.d, ...own, pts: g.pf ?? own.pts });   // 0.333.7: game by game, for a team's count of games with N+ of a stat
       for (const x of TS) T[x] += own[x];
     }
   }
@@ -283,6 +284,55 @@ export function teamRank(league, team, stat, mode) {
   const better = (v) => (row[3] === "low" ? v < mine : v > mine);
   const ahead = others.filter((x) => better(x.value)).sort((a, b) => (row[3] === "low" ? a.value - b.value : b.value - a.value));
   return { rank: ahead.length + 1, shared: 1 + others.filter((x) => x.value === mine).length, value: mine, ahead, level: others.filter((x) => x.value === mine).map((x) => x.team), label: row[5] };
+}
+/**
+ * 0.333.7 (the 12/14/26 review, finding 7; his rulings of 12/4: "we have the more accurate data … display the correct
+ * information", "we can override if we know we are right"). Counts a notes sentence gives that the box scores hold:
+ *
+ * teamCountClaim: a team's games with N+ of a stat this season, worded as a count or as "the Nth time", with the place it
+ *   is given in the league if any: "their 16th game with 25+ assists this season, which ties for second in the NBA",
+ *   "pulled down 50+ rebounds for the sixth time this season", "their 15th time securing 40+ rebounds, tying for second".
+ *   -> { said, stat, min, place: { said, tied } | null } or null. teamCount: the count now and its place among the teams.
+ * shyClaim: "Is 7 rebounds shy of 750 for his career" -> { need, stat, target }.
+ * lastNClaim: "Averaging 15.6 points (…) and 6.1 assists in 27.9 minutes in last 15 games" -> { n, stats: [{ stat, said }] }.
+ */
+const T_STATS = [["ast", "assists?"], ["reb", "rebounds?"], ["pts", "points?"], ["stl", "steals?"], ["blk", "blocks?|blocked shots?"], ["fg3m", "3-pointers?|three-pointers?|threes|3FGM|made threes"], ["tov", "turnovers?"]];
+const T_RE = T_STATS.map(([, w]) => w).join("|"), tStat = (w) => T_STATS.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(w.trim()))?.[0] || null;
+export function teamCountClaim(text) {
+  const t = plain(text);
+  if (/\b(?:franchise|team|club|NBA|league) history\b|\ball-time\b|\bsince (?:19|20)\d\d\b|\blast season\b|\bcareer\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)\b|\bat home\b|\bon the road\b|\b(?:straight|consecutive|in a row)\b/i.test(t)) return null;
+  const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,3}(?:st|nd|rd|th))`, VERB = "(?:pulled down|grabbed|dished out|handed out|recorded|scored|tallied|registered|made|hit|collected|secured|securing|recording|scoring|grabbing|posted|posting|forced|forcing|committed)";
+  let said = null, min = null, stat = null, m;
+  if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} game (?:with|of|scoring|recording) (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
+  else if ((m = t.match(new RegExp(`\\b${VERB} (\\d{1,3})\\+ (${T_RE}) for the ${ORD} time\\b`, "i")))) { min = +m[1]; stat = tStat(m[2]); said = ordNum(m[3]); }
+  else if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} time ${VERB} (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
+  if (!said || !stat || !(min > 0)) return null;
+  // the place is the one given after the count, in its own sentence ("… is tied for the 13th longest streak … This marks
+  // their 15th time securing 40+ rebounds, tying for second in the NBA": the 13th is another claim's)
+  const rest = t.slice(m.index + m[0].length).split(/\.\s+(?=[A-Z])/)[0];
+  const p = rest.match(new RegExp(`\\b(tie[sd]?|tying)(?: for)?(?: the)? ${ORD}(?:[- ]most)?(?: in the (?:NBA|league))?\\b|\\b(?:ranks?|is|are) ${ORD}(?:[- ]most)? in the (?:NBA|league)\\b|\\b(tie[sd]?|tying) for the most\\b|\\bthe most in the (?:NBA|league)\\b`, "i"));
+  const place = !p || !/\b(?:NBA|league)\b/.test(rest) ? null : p[2] ? { said: ordNum(p[2]), tied: true } : p[3] ? { said: ordNum(p[3]), tied: false } : { said: 1, tied: !!p[4] };
+  return { said, stat, min, place };
+}
+/** -> { have, rank, shared } : the team's games with `min`+ of `stat`, and where that count sits among the teams'. */
+export function teamCount(league, team, stat, min) {
+  const T = league?.teams || {}, of = (x) => (x?.rows || []).filter((r) => (r[stat] || 0) >= min).length;
+  if (!T[team]?.rows) return null;
+  const have = of(T[team]), others = Object.entries(T).filter(([t]) => t !== team).map(([, x]) => of(x));
+  return { have, rank: 1 + others.filter((n) => n > have).length, shared: 1 + others.filter((n) => n === have).length };
+}
+export function shyClaim(text) {
+  const t = plain(text);
+  if (!/\bcareer\b/i.test(t) || /\bthis season\b|\bas an? [A-Z]|\bwith the [A-Z]|\bplayoff/i.test(t)) return null;
+  const m = t.match(new RegExp(`\\b(?:is|sits|stands|needs?) (?:just |only )?(\\d{1,3}) (${STAT_RE}) (?:shy of|short of|away from|from) (\\d{1,2},?\\d{3}|\\d{3})\\b`, "i"));
+  const stat = m && statOf(m[2]);
+  return stat ? { need: +m[1], stat, target: num(m[3]) } : null;
+}
+export function lastNClaim(text) {
+  const t = plain(text), m = t.match(/\b(?:in|over|across) (?:his |her |the )?(?:last|past) (\d{1,2}) games\b/i);
+  if (!m || +m[1] < 3 || !/\baverag/i.test(t) || /\bcareer\b|\blast season\b|\bteam\b|\boff the bench\b|\bas a starter\b|\bstarts\b/i.test(t)) return null;
+  const stats = [...t.matchAll(/(?<![\d.])(\d{1,2}\.\d) (points|rebounds|assists|steals|blocks)\b(?! per 36| per 100)/gi)].map((x) => ({ stat: { points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk" }[x[2].toLowerCase()], said: +x[1], word: x[2].toLowerCase() }));
+  return stats.length ? { n: +m[1], stats } : null;
 }
 /** A player's place in a percentage, among players at the NBA's floor of makes for his team's games so far. Null when he is under it. */
 export function pctRank(league, id, stat) {
