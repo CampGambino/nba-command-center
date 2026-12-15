@@ -12536,6 +12536,39 @@ await bridgeChecks(ok, root);
       && split.join("; ") === "Buddy Hield reb 23; Buddy Hield dreb 23; Jevon Carter gp 2; Jevon Carter pts 2; Jevon Carter ftm 2; Jevon Carter fta 2",
       "season-line fixes (0.332.4): 34 of the 37 lines the checker settled are applied and 3 are held with their reason (Anthony Davis's 2017-18 rebounds and DeAndre Jordan's 2011-12 blocks, where an outside career total on file agrees with ESPN's career as it stands); all 26 applied lines whose stat the NBA Guide prints equal the Guide's own line for that season, the other 8 are rebound splits it does not print; the two split seasons name their team's row",
       JSON.stringify({ n: fxF.fixes.length, heldKeys, guide: gv.filter(([f, g]) => g != null && g !== f.right) }));
+    // 0.332.5 (the user, 12/14: "were the cup standings updated? I don't see the 2026 championship records"): the title game,
+    // which never reaches the results store, is read by itself and handed to the Cup's tables only.
+    {
+      const { cupFinalRowFrom, cupFinalTeamGames, readCupFinal } = await import("../src/records/cupfinal.js");
+      const { cupOnly } = await import("../src/records/cup.js");
+      const { cupHistory, cupRoundOf } = await import("../src/records/cuphistory.js");
+      const { rowFromGame, CUP_TITLE_DATES: TD } = await import("../src/situations/results.js");
+      const s0 = (pts) => [pts, ...Array(15).fill(0)];
+      const gm = { id: "401909456", date: "2026-12-11", seasonType: "cup-final", final: true, homeTri: "BOS", awayTri: "SAS", homeScore: 94, awayScore: 84, neutral: true };
+      const det = { final: true, players: { b1: { side: "home", starter: true, min: 38, s: s0(60), name: "B One" }, b2: { side: "home", starter: false, min: 20, s: s0(34) }, s1: { side: "away", starter: true, min: 40, s: s0(84), name: "S One" }, s2: { side: "away", starter: false, min: 0, s: s0(0) } } };
+      const R = cupFinalRowFrom(gm, det), tg = cupFinalTeamGames(R.row);
+      const bad = [cupFinalRowFrom({ ...gm, seasonType: 2 }, det), cupFinalRowFrom({ ...gm, final: false }, det), cupFinalRowFrom(gm, { final: true, players: {} }), cupFinalRowFrom(gm, { ...det, players: { ...det.players, b2: { ...det.players.b2, s: s0(33) } } })];
+      const cupF = { group: [{ d: "2026-11-01", away: "SAS", home: "BOS" }], knockout: { quarterfinals: ["2026-12-04"], semifinals: ["2026-12-08"], championship: "2026-12-11" } };
+      const tf = { BOS: { games: [{ id: "g1", d: "2026-11-01", opp: "SAS", home: true, pf: 100, pa: 90, pl: {} }, { id: "x", d: "2026-11-03", opp: "NYK", home: true, pf: 1, pa: 2, pl: {} }] }, SAS: { games: [{ id: "g1", d: "2026-11-01", opp: "BOS", home: false, pf: 90, pa: 100, pl: {} }] }, NYK: { games: [] } };
+      const co = cupOnly(tf, cupF, tg), co0 = cupOnly(tf, cupF), twice = cupOnly({ ...tf, BOS: { games: [...tf.BOS.games, tg.BOS] } }, cupF, tg);
+      const H = cupHistory({ past: null, rows: [{ id: "g1", d: "2026-11-01", h: "BOS", a: "SAS", hs: 100, as: 90, pl: { b1: [0, 1, 30, ...s0(20)] } }, R.row], cup: cupF, season: 2026, names: R.names });
+      const off = await readCupFinal({ scoreboard: async () => ({ ok: false, error: "offline" }) }, "2026-12-11");
+      const on = await readCupFinal({ scoreboard: async () => ({ ok: true, data: { games: [{ ...gm, date: "2026-12-10", seasonType: 2 }, gm] } }), detail: async (id) => ({ ok: id === gm.id, data: det }) }, "2026-12-11");
+      ok(R.row && R.row.cupFinal === true && R.row.n === 1 && R.row.h === "BOS" && R.row.hs === 94 && R.row.as === 84 && JSON.stringify(R.row.pl.b1.slice(0, 4)) === "[0,1,38,60]" && R.row.pl.s2[0] === 1 && R.names.b1 === "B One"
+        && bad.every((x) => x.row === null && x.why) && /add to 93-84, the final was 94-84/.test(bad[3].why) && bad[1].why === "the Championship is not final yet"
+        && tg.BOS.pf === 94 && tg.BOS.pa === 84 && tg.BOS.home === false && tg.BOS.n === 1 && tg.BOS.dh === 1 && tg.SAS.pf === 84 && tg.SAS.dh === undefined && Object.keys(tg.BOS.pl).join() === "b1,b2" && tg.BOS.pl.b1[0] === 1
+        && co.BOS.games.map((g) => g.id).join() === "g1,401909456" && co.SAS.games.length === 2 && co.NYK.games.length === 0 && co0.BOS.games.length === 1 && twice.BOS.games.length === 2
+        && cupRoundOf(R.row, cupF) === "final" && H.games.length === 2 && H.games[1].round === "final" && H.games[1].n === 1 && H.lines.filter((l) => l[0] === 1).length === 3
+        && rowFromGame({ ...gm, seasonType: 2 }) === null && TD.has("2026-12-11") && off.row === null && off.why === "offline" && on.row?.id === "401909456",
+        "NBA Cup Championship (0.332.5): this season's title game is read by itself into a row the Cup's tables take as the round \"final\" (a neutral game for both teams, its player lines in, a line of zero minutes out of the records) and into each finalist's Cup games once; a game that is not the Championship, not final, has no player lines or whose lines do not add to the final score gives no row and says why; the results store still refuses the date",
+        JSON.stringify({ row: R.row && { ...R.row, pl: Object.keys(R.row.pl) }, bad: bad.map((x) => x.why), co: co.BOS.games.map((g) => g.id), H: H.games, off, on: on.row?.id }));
+      const scr3 = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8");
+      ok(/const f = await readCupFinal\(espn, cup\.knockout\.championship\);/.test(scr3) && /cupRecords\(\{ cup, teamFiles, tonight, today, finalTonight, finalGames: cupFinalGames \}\)/.test(scr3)
+        && /\.\.\.\(cupFinalRow \? \[cupFinalRow\] : \[\]\)\], cup, season: season - 1/.test(scr3) && /not in the Cup's tables, \$\{f\.why\}/.test(scr3)
+        && !/store\.[a-zA-Z]+\.push\(cupFinalRow|allGames\(store\)\.push/.test(scr3),
+        "NBA Cup Championship (0.332.5): the build reads the title game once its date has come, gives it to the Cup's career lists and the Cup tab's history and to nothing else, and says so in the box when the date has passed and it could not be read",
+        "scripts/situations.js");
+    }
     // through the client: the saved copy stays ESPN's, the answer is corrected (no network)
     const tmpF = fs.mkdtempSync(path.join(os.tmpdir(), "linefix-"));
     fs.mkdirSync(path.join(tmpF, "espn"), { recursive: true });

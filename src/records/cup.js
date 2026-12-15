@@ -4,7 +4,9 @@
  * guide's Group Play schedule (date + teams). Knockout games (quarterfinals Dec. 4-5, semifinals Dec. 8-9)
  * aren't on the schedule yet: a game on those dates between two teams is counted as a Cup game, and on those
  * dates tonight's games are Cup games (0.256.0).
- * The Championship (Dec. 11) is outside the regular season and never in the box-score files.
+ * The Championship (Dec. 11) is outside the regular season and never in the box-score files: since 0.332.5 the build
+ * reads it by itself (src/records/cupfinal.js) and passes each finalist's game here as `finalGames` (the user, 12/14/26:
+ * "Keep counting it").
  *
  *   cupRecords({ cup, teamFiles, tonight, today }) -> { items (kind "cup"), boards, cupGames, tonight: [games] }
  */
@@ -15,13 +17,13 @@ export function cupGameKeys(cup) {
 }
 
 /** Only the Cup games in each team file. */
-export function cupOnly(teamFiles, cup) {
+export function cupOnly(teamFiles, cup, finalGames = null) {
   const keys = cupGameKeys(cup);
   const ko = new Set([...(cup.knockout?.quarterfinals || []), ...(cup.knockout?.semifinals || [])]);
   const out = {};
   for (const [tri, f] of Object.entries(teamFiles || {})) {
     const games = (f.games || []).filter((g) => keys.has(g.home || g.dh ? `${g.d}|${g.opp}|${tri}` : `${g.d}|${tri}|${g.opp}`) || ko.has(g.d));   // 0.145.0: dh at a neutral site
-    out[tri] = { ...f, games };
+    out[tri] = { ...f, games: finalGames?.[tri] && !games.some((g) => g.id === finalGames[tri].id) ? [...games, finalGames[tri]].sort((a, b) => a.d.localeCompare(b.d)) : games };
   }
   return out;
 }
@@ -32,7 +34,7 @@ export function koRoundsFrom(cup, d) {
   return (k.quarterfinals || []).includes(d) ? 3 : (k.semifinals || []).includes(d) ? 2 : d && d === k.championship ? 1 : 0;
 }
 
-export function cupRecords({ cup, teamFiles, tonight = [], today = null, finalTonight = [] }) {
+export function cupRecords({ cup, teamFiles, tonight = [], today = null, finalTonight = [], finalGames = null }) {
   const keys = cupGameKeys(cup);
   // 0.256.0: a game on a knockout date is a Cup game (only Cup games are played then). Until now only the Group
   // Play schedule counted, so the quarterfinals of 12/4-12/5 had no Cup marks and NBA Live checked no Cup lists.
@@ -42,7 +44,7 @@ export function cupRecords({ cup, teamFiles, tonight = [], today = null, finalTo
   const RND = { 3: "qf", 2: "sf", 1: "final" };
   const cupTonight = [...(tonight || []).filter((g) => keys.has(`${today}|${g.away}|${g.home}`) || todayKo > 0).map((g) => ({ ...g, round: todayKo ? RND[todayKo] : "group" })),
     ...(finalTonight || []).map((g) => ({ ...g, round: "final" }))];
-  const files = cupOnly(teamFiles, cup);
+  const files = cupOnly(teamFiles, cup, finalGames);
   // Cup games left for each team: its remaining Group Play games, plus the knockout rounds it can still reach
   // (tonight's knockout teams from tonight's round; a team that won its last knockout game, the rounds after it).
   const left = {};

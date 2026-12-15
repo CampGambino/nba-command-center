@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.332.5 (2026-12-15): this season's NBA Cup Championship is in the Cup tab and the Cup's career lists
+
+- **What:** `src/records/cupfinal.js` reads the title game by itself each build (ESPN's scoreboard for the Cup file's `knockout.championship`, then its box score) and hands it to the Cup's tables only: `cupHistory` takes it as the round "final" and `cupRecords` takes each finalist's game (`finalGames`). The results store still refuses the date (0.111), so no season record, streak or line sees it. Every later Cup gets its final this way, with no yearly step.
+- **Why:** the user, 12/14, on Records → NBA Cup: "were the cup standings updated? I don't see the 2026 championship records", then "don't forget about the championship game records and all-time". The tab took this season's Cup games from the results store, so the quarterfinals and semifinals were there and the Championship (Boston 94, San Antonio 84, 12/11, a neutral site) never was. His rulings stand: "the finals dont count for any nba record books, but we still track it" (12/5) and, of the Cup's career lists, "Keep counting it" (12/14).
+- **Before and after (a local build on 12/14's data, read off the page):** standings BOS 13-6 to 14-6, Championship 1-0, 2026 5-1 to 6-1; SAS 12-9 to 12-10, Championship 0-1 to 0-2, 2026 5-1 to 5-2. Championship records: Wembanyama's 30 points 2nd (Anthony Davis, 41, 2023), Tatum's 18 rebounds 3rd; San Antonio's 84 the 2nd-fewest points (Oklahoma City, 81), Boston's 94 3rd-fewest. All-time totals: Fox 465 to 468 in 20 games, Wembanyama 437 to 467 in 18, Tatum 7th at 418. `cuphistory.json` 229 games to 230, 5,703 lines to 5,722.
+- **Test:** 2 new in `tests/run.js` (the row, the two team games, what gives no row and says why, the store still refusing the date; the build's wiring by its words).
+- **Unproven:** a GitHub build with it. `cupbests.json` `final` (the bridge reads it for the Championship book) gains the game: it matters at next year's final. If ESPN cannot be read the box says so and the tab is built without it.
+
 ## 0.332.4 (2026-12-15): 34 ESPN season lines that are wrong are corrected where ESPN's career page is read
 
 - **What:** `src/espn/linefixes.js` (`applySeasonLineFixes`) and `src/data/espn-season-line-fixes.json`: `createEspn().career` hands back ESPN's career page with a settled line corrected in its season's row and in the career total, only while ESPN still shows the wrong number (NBA Live's own rule). The copy kept on disk stays ESPN's. 34 lines for 18 players; a season split between teams names its team's row (Jevon Carter's stray Boston game of 2022-23, Buddy Hield's 4/11/2017 with Sacramento). 3 lines are held with their reason. `docs/NBA-LIVE.md` gains NBA Live 2026.12.14.3 and .4 and his two-beat-one rule.
