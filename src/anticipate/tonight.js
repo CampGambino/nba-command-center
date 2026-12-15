@@ -40,7 +40,7 @@ import { weigh, squash } from "./weigh.js";
 import { cushion, needed } from "../situations/leaders.js";
 import { formRows } from "../situations/form.js";
 import { nameKey } from "../names.js";
-import { mergeOverlaps } from "./overlaps.js";
+import { mergeOverlaps, foldTwins } from "./overlaps.js";
 import { TEAMS } from "../teams.js";
 import { lineRank, promOf } from "./briefing.js";
 
@@ -1399,7 +1399,10 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const merged = mergeSameClaims(others0);
   covered.push(...(merged.covered || []));
   // 0.256.0: five kinds of lines that tell one story twice, made one (src/anticipate/overlaps.js)
-  const others = withoutRepeats(withoutSameStretch(withoutSaidRuns(mergeOverlaps(merged))))
+  // 0.334.0 (the user, 12/15: "yes to folding"): one claim told twice is one line (src/anticipate/overlaps.js foldTwins)
+  const twins = foldTwins(withoutRepeats(withoutSameStretch(withoutSaidRuns(mergeOverlaps(merged)))), (l) => lineRank(l, { prom: promOf(l, prep?.stars || {}) }));
+  covered.push(...(twins.covered || []));
+  const others = twins
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
       if (st === "Out" || st === "Doubtful") return [];

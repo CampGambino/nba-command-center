@@ -113,3 +113,86 @@ export function mergeOverlaps(lines) {
   }
   return out.filter(Boolean);
 }
+
+/**
+ * 0.334.0: one claim told twice is one line.
+ *
+ * The user, 12/14, of two Wizards notes lines on Trae Young's 9.73 assists a game: "i believe this trae young note is listed
+ * twice under separate notes"; of Draymond Green's scoreless fourth quarters: "another interesting detail, but it's noted
+ * twice". The 12/14 review's finding 18 listed about 35 such pairs. Shown the 15 groups this rule finds on the 12/14 list
+ * (claude/duplicates-before-after-2026-12-15.md), 12/15: "yes to folding and we can keep workshopping how to display the
+ * information completely. I don't care about percentage of something happening tonight on a note card. it's meaningless".
+ *
+ * THE RULE. Two lines are one claim when they share WHO (the same player, or the same team for a line with no player),
+ * WHAT (the same stat), THE SAME NUMBER and THE SAME GAMES (the season, his career, his last N games, a run of N games).
+ * A shared number alone is not a claim (his rulings of 12/3 and 12/14: lines that say different things stay), so none of
+ * these is ever matched: a part of a game (a half, a quarter, the clutch), a condition (without a teammate, against a
+ * team, at home, off the bench), a club's marks ("at least 17.0 points", "one of two rookies"). Also one claim: a series
+ * streak and the run of season series it is made of; a countdown to the same round number, or to passing the same player.
+ * Two lines that print the same shooting percentages are NOT one claim (a 50-40-90 chase and a season line's career highs).
+ *
+ * The better-ranked line stays (`rankOf`: the home page's rank without the night's parts; its score when none is given), word for word (no "% tonight" is carried over from a folded countdown: his word). The
+ * folded lines' words go on it as `folded` (and `absorbed`, so the league list doesn't bring them back): nothing is shown
+ * of them yet, and how to show them is his to settle. Card-only and report lines (context, injury, rest, TV, awards) are
+ * left alone. -> the lines, with `covered` (the folded notes and Matchups lines, for the page's own sections).
+ */
+const TW_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12 };
+const twN = (w) => TW_NUM[String(w).toLowerCase()] ?? parseInt(String(w).replace(/,/g, ""), 10);
+const TW_STAT = [["pts", /^(?:points?|ppg|scoring)$/i], ["reb", /^(?:rebounds?|rpg|boards)$/i], ["ast", /^(?:assists?|apg|helpers)$/i], ["stl", /^(?:steals?|spg)$/i], ["blk", /^(?:blocks?|bpg)$/i], ["fg3m", /^(?:threes|3-pointers?|three-pointers?|3pm|3fgm|triples)$/i], ["fta", /^(?:free throws|free-throw attempts)$/i]];
+const twStat = (w) => TW_STAT.find(([, re]) => re.test(w.trim()))?.[0] || null;
+const TW_WORDS = "points?|PPG|scoring|rebounds?|RPG|assists?|APG|helpers|steals?|blocks?|threes|3-pointers?|three-pointers?|3PM|free throws|free-throw attempts";
+const twFlat = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’]/g, "'");
+const twLast = (name) => twFlat(name).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop().toLowerCase();
+export const TWIN_SKIP = new Set(["context", "injury", "rest", "tv", "awards"]);
+/** A line's claims, each as one string: who | kind | what | number | games. `who`: the player's surname the caller found for it, or null. */
+export function claimSigs(l, sur = null) {
+  const t = twFlat(l.text).replace(/→.*$/, ""), out = new Set(), who = l.player || sur ? `p:${l.team}:${l.player ? twLast(l.player) : sur}` : `t:${l.team}`;
+  const season = /\bthis season\b|\bcareer-high\b|\bcareer high\b|\bon the season\b|\bthrough \d+ games\b/i.test(t), career = /\ball-time\b|\bcareer average\b|\bNBA history\b|\bin (?:his|her) career\b/i.test(t);
+  const lastN = t.match(/\b(?:over|in|across) (?:his|her|their|the|its) (?:last|past) (\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) games\b|\bin (\d{1,2}) games\b(?=[,;)]| since|, up)|\b(\d{1,2}) games\b(?=; next)/i);
+  const N = lastN ? twN(lastN[1] || lastN[2] || lastN[3]) : null;
+  const period = /\b(?:first|second|1st|2nd) half|\b(?:1st|2nd|3rd|4th|first|second|third|fourth) quarter|\bclutch\b|\bfinal two minutes\b/i.test(t);
+  const cond = /\bwithout\b|\bwhen\b|\bagainst\b|\bvs\.?\b|\bat home\b|\bon the road\b|\bin wins\b|\bin losses\b|\boff the bench\b|\bas a starter\b|\bamong (?:rookies|guards|forwards|centers|reserves|teenagers)\b|\bone of\b|\bat least\b|\bonly (?:player|rookie|guard|center|forward)\b/i.test(t);
+  const perGame = /\ba game\b|\bper game\b|\bPPG\b|\bRPG\b|\bAPG\b|\bover the season\b/i.test(t);
+  // an average with one or two decimals, over the season, a career or his last N games
+  if (!period) {
+    for (const m of t.matchAll(new RegExp(`(?<![\\d.])(\\d{1,2}\\.\\d{1,2})\\s+(${TW_WORDS})\\b`, "gi"))) { const s = twStat(m[2]), scope = N ? `last${N}` : cond ? null : career ? "career" : season || perGame ? "season" : null; if (s && scope) out.add(`${who}|avg|${s}|${(+m[1]).toFixed(2)}|${scope}`); }
+    if (!cond && !N) for (const m of t.matchAll(new RegExp(`\\b(${TW_WORDS}) per game (?:at|of) (\\d{1,2}\\.\\d{1,2})\\b`, "gi"))) { const s = twStat(m[1]); if (s) out.add(`${who}|avg|${s}|${(+m[2]).toFixed(2)}|${career ? "career" : "season"}`); }
+  }
+  // a run of N games, whatever bar each line puts on it ("50+ rebounds in 4 straight", "46+ in each of their last 4")
+  for (const m of t.matchAll(new RegExp(`\\b\\d{1,3}\\+\\s+(${TW_WORDS})\\b[^.;]{0,30}?\\b(?:in|for) (?:each of (?:his|her|their|its) last )?(\\d{1,2})(?: straight| consecutive)?(?: games)?\\b`, "gi"))) { const s = twStat(m[1]); if (s && /straight|consecutive|each of/i.test(m[0])) out.add(`${who}|run|${s}|${+m[2]}`); }
+  for (const m of t.matchAll(/\b(?:scored|allowed) (?:under )?(\d{2,3})\+? in (?:each of (?:his|her|their|its) last )?(\d{1,2})(?: straight)?/gi)) if (/straight|each of/i.test(m[0])) out.add(`${who}|run|${/allowed/i.test(m[0]) ? "opp" : "pts"}|${+m[2]}`);
+  // a count: double-doubles this season or in his career, N-point games
+  let m = t.match(/\b(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) (?:career )?(double-doubles?|triple-doubles?)\b/i);
+  if (m && (season || career) && !/\bone of\b|\bat least\b|\bwithout\b|\bwhen\b/i.test(t)) out.add(`${who}|count|${/triple/i.test(m[2]) ? "td" : "dd"}|${twN(m[1])}|${career && !season ? "career" : "season"}`);
+  // a countdown: to passing a player, or to a round number
+  m = t.match(new RegExp(`\\b(\\d{1,3}|one) (?:made )?(?:field goals?|${TW_WORDS})\\b[^.;]{0,12}?\\b(?:from|away from|shy of|short of) (?:passing|surpassing|tying) ([A-Z][\\w'.-]+ [A-Z][\\w'.-]+)`, "i")) || t.match(/\b(\d{1,3}|one) away from (?:passing|surpassing) ([A-Z][\w'.-]+ [A-Z][\w'.-]+)/i);
+  if (m) out.add(`${who}|pass|${twLast(m[2])}|${twN(m[1])}`);
+  m = t.match(new RegExp(`\\b(\\d{1,3}|one) (${TW_WORDS})\\b[^.;]{0,12}?\\b(?:from|away from|shy of|short of) (\\d{1,2},?\\d{3}|\\d{3})\\b`, "i"));
+  if (m && twStat(m[2])) out.add(`${who}|reach|${twStat(m[2])}|${twN(m[3])}`);
+  // NOT a claim: two lines that print the same shooting percentages. "0.8 short of 50-40-90 (50.7 / 44.5 / 89.2); 10 straight
+  // makes from the line gets him there" and "this season: 50.7% FG (career-high), 44.5% 3PT (career-high)" say different
+  // things with the same numbers (Jamal Murray, 12/15: the first try folded the chase into the season line).
+  // one team's run over another: the series streak and the run of season series it is made of
+  m = l.kind === "matchup" && /^(?:Series streak|Season series)/.test(t) ? t.match(/\bhave won \d{1,2} straight (?:season series )?against the ([A-Z][\w]+)/) : null;
+  if (m) out.add(`${who}|series|${m[1].toLowerCase()}`);
+  return out;
+}
+export function foldTwins(lines, rankOf = (l) => l.score || 0) {
+  // a notes line that names its player only in its words: the surname it opens with, when a line here is about that player
+  const known = new Set(lines.filter((l) => l.player).map((l) => `${l.team}:${twLast(l.player)}`));
+  const surOf = (l) => { if (l.player || l.kind !== "history") return null; const first = twFlat(l.text).replace(/^[A-Z]{2,3} notes(?: — [^:]+)?: /, "").replace(/^[^·→]{1,40} · /, "").split(/[\s']/)[0].toLowerCase(); return known.has(`${l.team}:${first}`) ? first : null; };
+  const bySig = new Map(), parent = lines.map((_, i) => i), find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  lines.forEach((l, i) => { if (TWIN_SKIP.has(l.kind) || l.siteOnly) return; for (const s of claimSigs(l, surOf(l))) (bySig.get(s) || bySig.set(s, []).get(s)).push(i); });
+  for (const ix of bySig.values()) for (let k = 1; k < ix.length; k++) parent[find(ix[k])] = find(ix[0]);
+  const groups = new Map(); lines.forEach((_, i) => { const r = find(i); (groups.get(r) || groups.set(r, []).get(r)).push(i); });
+  const out = lines.slice(), gone = [];
+  for (const ix of groups.values()) {
+    if (ix.length < 2) continue;
+    const keep = ix.reduce((a, i) => (rankOf(lines[i]) > rankOf(lines[a]) ? i : a), ix[0]), rest = ix.filter((i) => i !== keep).map((i) => lines[i]);
+    out[keep] = { ...lines[keep], absorbed: [...(lines[keep].absorbed || []), ...rest.flatMap((r) => [r.text, ...(r.absorbed || [])])], folded: [...(lines[keep].folded || []), ...rest.map((r) => ({ kind: r.kind, text: r.text }))], merged: [...(lines[keep].merged || []), ...rest.map((r) => r.key || r.kind)] };
+    for (const i of ix) if (i !== keep) { out[i] = null; gone.push(lines[i]); }
+  }
+  const kept = out.filter(Boolean);
+  Object.defineProperty(kept, "covered", { value: gone.filter((l) => l.kind === "history" || l.kind === "matchup").map((l) => (l.kind === "matchup" ? l.text.replace(/^[^:]{1,40}: /, "") : l.text)) });
+  return kept;
+}

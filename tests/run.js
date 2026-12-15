@@ -6849,6 +6849,57 @@ await bridgeChecks(ok, root);
       && tr({ text: "The Mavericks have the largest margin of victory in the NBA this season.", dated: { d: "2026-11-08", how: "paragraph and box score" } }) === null,
       "0.333.9 (finding 14): a sentence whose subject is the game itself (\"The 37-point victory marked …\") is that game's recap once the box scores date it; a date from the sentence before alone still ages nothing", JSON.stringify([tr({ text, dated: { d: "2026-11-08", how: "paragraph and box score" } }), tr({ text, dated: { d: "2026-11-08", how: "paragraph" } })]));
   }
+  // 0.334.0 (the user, 12/14: "this trae young note is listed twice under separate notes", "noted twice"; 12/15, shown the 15
+  // groups of the 12/14 list: "yes to folding and we can keep workshopping how to display the information completely. I
+  // don't care about percentage of something happening tonight on a note card"): one claim told twice is one line.
+  {
+    const OV = await import("../src/anticipate/overlaps.js");
+    const L = (kind, team, text, score, player = null) => ({ kind, team, text, score, ...(player ? { player } : {}) });
+    const lines = [
+      L("history", "WAS", "WAS notes — Trae Young: 3rd all-time · Ranks third all-time in assists per game at 9.73.", 5, "Trae Young"),
+      L("history", "WAS", "WAS notes: 3rd all-time · Young holds a career average of 9.73 assists per game, good for the third-highest mark in NBA history among all qualified players. → 0.78 behind John Stockton", 3),
+      L("history", "BKN", "BKN notes: NBA history · Randle is one 3-pointer away from 1,000 3PM in his career and will become the 11th player in NBA history to reach 7,000 career rebounds, 3,000 assists and 1,000 threes", 5),
+      L("milestone", "BKN", "Julius Randle: 1 3-pointer from 1,000 career 3-pointers (68% tonight)", 4, "Julius Randle"),
+      L("milestone", "PHX", "Devin Booker: 8 field goals from passing Walter Davis (No. 1) in franchise history (57% tonight)", 5, "Devin Booker"),
+      L("history", "PHX", "PHX notes — Devin Booker: Team history · Is nearing the most career field goal makes in franchise history, 8 away from surpassing Walter Davis (6,497) with 6,490 entering Monday", 4, "Devin Booker"),
+      L("matchup", "MEM", "Streak vs streak · rebounds: Something gives: the Grizzlies have grabbed 51+ rebounds in 4 straight games (the longest active run in the NBA)", 6),
+      L("team", "MEM", "MEM has grabbed 50+ rebounds in 4 straight games: tied for the longest in the NBA this season", 3),
+      L("turn", "MEM", "The Grizzlies grabbed fewer than 46 rebounds in 8 straight games, then grabbed 46+ rebounds in each of their last 4", 2),
+      L("checkpoint", "PHX", "Since the Suns traded Jalen Green for Dejounte Murray (12/2): Dillon Brooks, 31.0 points a game in 3 games, up from 15.5 in 21 before", 5, "Dillon Brooks"),
+      L("shift", "PHX", "Dillon Brooks is averaging 31.0 points over his last 3 games (since 12/6), up from 17.8 over the 9 games before", 3, "Dillon Brooks"),
+      L("matchup", "MIL", "Series streak · 8: The Bucks have won 8 straight against the Mavericks, the longest streak by either team in the series", 7),
+      L("matchup", "MIL", "Season series · 4 straight: The Bucks have won 4 straight season series against the Mavericks.", 3),
+      L("season", "MEM", "Cedric Coward has 8 double-doubles in 25 games this season: already more than in all of last season (7 in 62 games)", 4, "Cedric Coward"),
+      L("history", "MEM", "MEM notes: Coward also grabbed 11 rebounds to post his eighth double-double of the season and registered a career-high seven assists against the Bucks (12/12 vs. MIL)", 3),
+      // none of these is one claim with another
+      L("split", "TOR", "Immanuel Quickley in the first half of his last 6 games: 4.2 points a game, 9-30 FG (30.0%). In his first halves before that (15 this season): 6.9", 3, "Immanuel Quickley"),
+      L("split", "TOR", "Immanuel Quickley in the 3rd quarter of his last 6 games: 6.5 points a game, 12-21 FG. In his 3rd quarters before that (15 this season): 4.2 points a game", 3, "Immanuel Quickley"),
+      L("history", "UTA", "UTA notes: 1 of 2 this season · Dybantsa is one of two rookies averaging at least 17.0 points, 7.0 rebounds and 1.0 steal per game this season.", 4, "AJ Dybantsa"),
+      L("history", "UTA", "UTA notes — AJ Dybantsa: 1 of 4 since 1975-76 · He is one of four teenage rookies since 1975-76 to average at least 16.0 points, 7.0 rebounds and 1.0 steal per game.", 3, "AJ Dybantsa"),
+      L("club", "DEN", "Jamal Murray: 0.8 short of 50-40-90 (50.7 / 44.5 / 89.2); 10 straight makes from the line gets him there", 4, "Jamal Murray"),
+      L("season", "DEN", "Jamal Murray this season (22 games): 25.9 PPG (career-high), 50.7% FG (career-high), 44.5% 3PT (career-high)", 4, "Jamal Murray"),
+      L("context", "DEN", "Murray: 25.9 points a game, his career high; 21.4 in 2025-26", 2, "Jamal Murray"),
+      L("season", "LAL", "Austin Reaves this season (18 games): 24.5 PPG (career-high)", 3, "Austin Reaves"),
+      L("shift", "LAL", "Austin Reaves is averaging 24.5 points over his last 5 games (since 12/4), up from 19.0 over the 9 games before", 3, "Austin Reaves"),
+      L("season", "NYK", "Jalen Brunson this season (24 games): 24.5 PPG (lowest since '22-23)", 3, "Jalen Brunson"),
+    ];
+    const out = OV.foldTwins(lines), has = (re) => out.some((l) => re.test(l.text)), kept = (re) => out.find((l) => re.test(l.text));
+    const byRank = OV.foldTwins(lines.slice(4, 6), (l) => (l.kind === "history" ? 9 : 1));
+    const tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8");
+    ok(out.length === lines.length - 8
+      && has(/Ranks third all-time in assists per game at 9\.73/) && !has(/Young holds a career average/) && kept(/Ranks third all-time/).folded[0].text.includes("0.78 behind John Stockton")
+      && has(/Randle is one 3-pointer away/) && !has(/Julius Randle: 1 3-pointer/) && !/% tonight/.test(kept(/Randle is one 3-pointer away/).text)
+      && has(/Devin Booker: 8 field goals from passing/) && !has(/Is nearing the most career field goal makes/) && byRank.length === 1 && /Is nearing the most career/.test(byRank[0].text)
+      && has(/Streak vs streak · rebounds/) && !has(/MEM has grabbed 50\+/) && !has(/fewer than 46 rebounds/) && kept(/Streak vs streak/).folded.length === 2
+      && has(/Since the Suns traded/) && !has(/Dillon Brooks is averaging 31\.0/) && has(/Series streak · 8/) && !has(/Season series · 4 straight/)
+      && has(/Cedric Coward has 8 double-doubles/) && !has(/eighth double-double of the season/)
+      && has(/first half of his last 6/) && has(/3rd quarter of his last 6/) && has(/one of two rookies/) && has(/one of four teenage rookies/) && has(/0\.8 short of 50-40-90/) && has(/Jamal Murray this season/) && has(/Murray: 25\.9 points a game/)
+      && has(/Austin Reaves this season/) && has(/Austin Reaves is averaging 24\.5 points over his last 5/) && has(/Jalen Brunson this season/)
+      && out.covered.length === 4 && out.covered.some((t) => /Young holds a career average/.test(t)) && out.covered.includes("The Bucks have won 4 straight season series against the Mavericks.")
+      && /const twins = foldTwins\(withoutRepeats\(/.test(tn) && /covered\.push\(\.\.\.\(twins\.covered \|\| \[\]\)\);/.test(tn) && OV.TWIN_SKIP.has("context") && OV.TWIN_SKIP.has("injury"),
+      "0.334.0 (his \"yes to folding\", 12/15): two lines with the same player or team, stat, number and games are one line, the better-ranked one kept word for word with the others' words on it (`folded`); a part of a game, a club's marks, the same shooting percentages, another stretch of games and another player are never matched; no \"% tonight\" is carried over",
+      JSON.stringify({ n: out.length, covered: out.covered.map((t) => t.slice(0, 40)), texts: out.map((l) => l.text.slice(0, 34)) }));
+  }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {
     const { buildLines, dropDoubled } = await import("../src/notes/pdf-layout.js");
