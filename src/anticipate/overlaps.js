@@ -133,8 +133,8 @@ export function mergeOverlaps(lines) {
  *
  * The better-ranked line stays (`rankOf`: the home page's rank without the night's parts; its score when none is given), word for word (no "% tonight" is carried over from a folded countdown: his word). The
  * folded lines' words go on it as `folded` (and `absorbed`, so the league list doesn't bring them back): nothing is shown
- * of them yet, and how to show them is his to settle. Card-only and report lines (context, injury, rest, TV, awards) are
- * left alone. -> the lines, with `covered` (the folded notes and Matchups lines, for the page's own sections).
+ * of them yet, and how to show them is his to settle (0.335.0: a "+1 more" button). Card-only and report lines (context,
+ * injury, rest, TV, awards) are left alone, except an injury line's record without a player (0.339.0, D below). -> the lines, with `covered` (the folded notes and Matchups lines, for the page's own sections).
  */
 const TW_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12 };
 const twN = (w) => TW_NUM[String(w).toLowerCase()] ?? parseInt(String(w).replace(/,/g, ""), 10);
@@ -176,6 +176,28 @@ export function claimSigs(l, sur = null) {
   // one team's run over another: the series streak and the run of season series it is made of
   m = l.kind === "matchup" && /^(?:Series streak|Season series)/.test(t) ? t.match(/\bhave won \d{1,2} straight (?:season series )?against the ([A-Z][\w]+)/) : null;
   if (m) out.add(`${who}|series|${m[1].toLowerCase()}`);
+  // 0.339.0 (the 12/15/26 review, finding 12; shown to the user as round 2 of claude/duplicates-before-after-2026-12-15.md,
+  // 12/15: "ship the six. agreed on assisted pairs. leave the three different facts as their own claim"). Not one claim, by
+  // his word: two teams' lines about two of tonight's games (the assisted duos), and different facts about one game.
+  // A. a shooting percentage both lines call his career high ("a career-best .392 3FG%"; "39.2% 3PT (career-high)")
+  const PK = (w) => (/^(?:3PT|3P|3FG)%?$/i.test(w) ? "fg3" : /^FG%?$/i.test(w) ? "fg" : /^FT%?$/i.test(w) ? "ft" : null);
+  for (const x of t.matchAll(/(?<![\d.])(\d{2}\.\d)% (FG|3PT|3P|FT)\b \((?:career-high|career high|career-best)\)/gi)) if (PK(x[2])) out.add(`${who}|pctHigh|${PK(x[2])}|${(+x[1] / 100).toFixed(3)}`);
+  for (const x of t.matchAll(/(?<![\d])(\.\d{3}) (3FG%|3PT%|3P%|FG%|FT%)[^.;]{0,40}?\bcareer[- ](?:high|best)\b|\bcareer[- ](?:high|best) (\.\d{3}) (3FG%|3PT%|3P%|FG%|FT%)/gi)) { const v = x[1] || x[3], k = PK(x[2] || x[4]); if (k) out.add(`${who}|pctHigh|${k}|${(+v).toFixed(3)}`); }
+  // B. one team's number in one game on one date ("BOS had 43 assists vs. WAS (12/14)"; "BOS had 43 assists on 12/14")
+  m = !l.player ? t.match(/^([A-Z]{2,3}) had (\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers)\b[^;]{0,30}?(?:\(|\bon )(\d{1,2}\/\d{1,2})\b/) : null;
+  if (m && twStat(m[3])) out.add(`t:${l.team}|game|${twStat(m[3])}|${m[2]}|${m[4]}`);
+  // C. one league tie told from each team in it ("BOS never trailed WAS …: its 4th game … tied with DEN, MIA, MIN for the most")
+  m = t.match(/^([A-Z]{2,3}) never trailed\b[^:]*: its (\d{1,2})(?:st|nd|rd|th) game this season without trailing at any point, tied with ([A-Z]{2,3}(?:(?:, | and |, and )[A-Z]{2,3})*) for the most\b/);
+  if (m) out.add(`league|nevertrailed|${m[2]}|${[m[1], ...m[3].split(/,\s*(?:and\s+)?|\s+and\s+/)].map((x) => x.trim()).filter(Boolean).sort().join(",")}`);
+  // D. a team's record without a player, told once for him and once for him with a teammate, the same record in the same number
+  // of games (a smaller set of games with the same count is the same games)
+  m = t.match(/^(.+?) OUT\b[^:]*: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) without him\b/);
+  if (m) out.add(`t:${l.team}|without|${twLast(m[1])}|${m[3]}`);
+  m = t.match(/^(.+?) and (.+?) both out or doubtful: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) in \d{1,2} games without both\b/);
+  if (m) for (const n of [m[1], m[2]]) out.add(`t:${l.team}|without|${twLast(n)}|${m[4]}`);
+  // E. a team's net rating over the same stretch ("1-4 since (12/1 on). Since then: 28th in net rating (-10.8)"; "in December so far … (-10.8)")
+  const net = t.match(/\bnet rating \(([+-]?\d{1,2}\.\d)\)/), from = /\bin (January|February|March|April|October|November|December) so far\b/.exec(t) ? `${({ October: 10, November: 11, December: 12, January: 1, February: 2, March: 3, April: 4 })[/\bin (\w+) so far\b/.exec(t)[1]]}/1` : (t.match(/\((\d{1,2}\/\d{1,2}) on\)/) || [])[1];
+  if (net && from && !l.player) out.add(`t:${l.team}|net|${net[1]}|${from}`);
   return out;
 }
 export function foldTwins(lines, rankOf = (l) => l.score || 0) {
@@ -183,7 +205,8 @@ export function foldTwins(lines, rankOf = (l) => l.score || 0) {
   const known = new Set(lines.filter((l) => l.player).map((l) => `${l.team}:${twLast(l.player)}`));
   const surOf = (l) => { if (l.player || l.kind !== "history") return null; const first = twFlat(l.text).replace(/^[A-Z]{2,3} notes(?: — [^:]+)?: /, "").replace(/^[^·→]{1,40} · /, "").split(/[\s']/)[0].toLowerCase(); return known.has(`${l.team}:${first}`) ? first : null; };
   const bySig = new Map(), parent = lines.map((_, i) => i), find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
-  lines.forEach((l, i) => { if (TWIN_SKIP.has(l.kind) || l.siteOnly) return; for (const s of claimSigs(l, surOf(l))) (bySig.get(s) || bySig.set(s, []).get(s)).push(i); });
+  // 0.339.0: an injury line takes part only through its record without a player (D)
+  lines.forEach((l, i) => { if (l.siteOnly || (TWIN_SKIP.has(l.kind) && l.kind !== "injury")) return; for (const s of claimSigs(l, surOf(l))) if (!TWIN_SKIP.has(l.kind) || /\|without\|/.test(s)) (bySig.get(s) || bySig.set(s, []).get(s)).push(i); });
   for (const ix of bySig.values()) for (let k = 1; k < ix.length; k++) parent[find(ix[k])] = find(ix[0]);
   const groups = new Map(); lines.forEach((_, i) => { const r = find(i); (groups.get(r) || groups.set(r, []).get(r)).push(i); });
   const out = lines.slice(), gone = [];

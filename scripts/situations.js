@@ -2052,12 +2052,14 @@ try {
       const tbSrc = [...(args.prep?.lines || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
+      const { foldTwins: foldLast0 } = await import("../src/anticipate/overlaps.js"), foldLast = (ls) => foldLast0(ls, (l) => l.score ?? 3);
       const stream = [
           ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}),
             // 0.335.0: the folded words ride on the stream's rows too (the home page's "+1 more" button reads them here)
             ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) })),
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
-          ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}),
+          // 0.339.0: last night's lines folded among themselves (BOS's 43 assists told by two finders; one league tie told by each team in it)
+          ...foldLast(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}), ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}),
             // 0.252.0: the pieces too (last night's: +0.3, and −0.45 as the league finds get)
             ...(() => { const P = { score: l.score ?? 3, who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), lastNight: 0.3, offSlate: -0.45 };
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" })),

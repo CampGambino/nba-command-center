@@ -13217,6 +13217,49 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ ct, dz: dz.map((l) => l.hook?.text), tags: [F8.describe(derozan, { player: "DeMar DeRozan" }).tag, F8.describe(jones, { player: "Jamal Murray" }).tag, F8.describe(murray, { player: "Jamal Murray" }).tag], ln, mi2: [mi2.hook?.text, mi2.tag], pf, rk: rk && [rk.rank, rk.ahead], sd: sd.hook?.text }));
 }
 
+// 0.339.0 (the 12/15 review, finding 12; the user, 12/15: "ship the six. agreed on assisted pairs. leave the three different
+// facts as their own claim"): five more kinds of one claim told twice, and last night's and the injury lines folded too
+{
+  const O9 = await import("../src/anticipate/overlaps.js");
+  const ln = (o) => ({ score: 3, ...o });
+  const F = (ls) => O9.foldTwins(ls.map(ln), (l) => l.score);
+  const harden = F([{ kind: "history", team: "CLE", player: "James Harden", text: "CLE notes — James Harden: He is shooting a career-best .392 3FG% so far this season and over his last 18 games since 10/31, he is shooting 53-127 (.417 3FG%).", score: 5 },
+    { kind: "season", team: "CLE", player: "James Harden", text: "James Harden this season (23 games): 40.5% FG (lowest since his rookie year), 39.2% 3PT (career-high)", score: 3 }]);
+  const mitchell = F([{ kind: "history", team: "CLE", player: "Donovan Mitchell", text: "CLE notes — Donovan Mitchell: His .494 FG% so far this season is also a career-high.", score: 5 },
+    { kind: "season", team: "CLE", player: "Donovan Mitchell", text: "Donovan Mitchell this season (24 games): 49.4% FG (career-high), 35.6% 3PT (lowest since '21-22)", score: 3 }]);
+  const murray = F([{ kind: "club", team: "DEN", player: "Jamal Murray", text: "Jamal Murray: 0.8 short of 50-40-90 (50.7 / 44.5 / 89.2); 10 straight makes from the line gets him there", score: 4 },
+    { kind: "season", team: "DEN", player: "Jamal Murray", text: "Jamal Murray this season (22 games): 25.9 PPG (career-high), 50.7% FG (career-high), 44.5% 3PT (career-high)", score: 3 }]);
+  const bos = F([{ kind: "unique", team: "BOS", text: "BOS had 43 assists vs. WAS (12/14): the most by any team in a game this season (was MEM 42, 11/16)", score: 4 },
+    { kind: "unique", team: "BOS", text: "BOS had 43 assists on 12/14: the first 40-assist game for the Celtics since 11/28/22 (40 AST)", score: 3 },
+    { kind: "unique", team: "BOS", text: "BOS had 43 assists on 12/2: the most this season", score: 2 }]);
+  const tie = F([{ kind: "team", team: "BOS", text: "BOS never trailed WAS (134-103): its 4th game this season without trailing at any point, tied with DEN, MIA, MIN for the most in the NBA", score: 4 },
+    { kind: "team", team: "MIN", text: "MIN never trailed UTA (119-115): its 4th game this season without trailing at any point, tied with BOS, DEN, MIA for the most in the NBA", score: 3 },
+    { kind: "team", team: "MIA", text: "MIA never trailed CHI (120-100): its 4th game this season without trailing at any point, tied with BOS, MIN for the most in the NBA", score: 2 }]);
+  const inj = F([{ kind: "injury", team: "POR", text: "Damian Lillard and Jrue Holiday both out or doubtful: POR 0-3 in 3 games without both this season; Ja Morant 19.3 PPG", score: 4 },
+    { kind: "injury", team: "POR", text: "Jrue Holiday OUT (left shoulder strain), after missing 3 straight: POR 0-3 without him (-18.3 a game), 15-7 with", score: 3 },
+    { kind: "injury", team: "POR", text: "Damian Lillard OUT (Achilles): POR 15-10 without him", score: 2 },
+    { kind: "injury", team: "POR", text: "Jrue Holiday is averaging 0-3 in something odd", score: 1 }]);
+  const net = F([{ kind: "turn", team: "POR", text: "POR went 14-6 in its first 20 games; 1-4 since (12/1 on). Since then: 28th in net rating (-10.8), 30th in offensive rating (101.6)", score: 4 },
+    { kind: "month", team: "POR", text: "POR in December so far (5 games): 30th in offense (101.6), 20th in defense (112.3), 28th in net rating (-10.8)", score: 3 },
+    { kind: "month", team: "POR", text: "POR in November (15 games): 3rd in offense (118.0), 10th in defense (110.0), 28th in net rating (-10.8)", score: 2 }]);
+  const duos = F([{ kind: "team", team: "SAS", text: "Stephon Castle to Victor Wembanyama: 64 assisted baskets this season, the most of any duo in the NBA (next: Nikola Jokic to Jamal Murray, 63)", score: 4 },
+    { kind: "team", team: "DEN", text: "Nikola Jokic to Jamal Murray: 63 assisted baskets this season, 1 behind Stephon Castle to Victor Wembanyama (64) for the most of any duo in the NBA", score: 3 }]);
+  const meet = F([{ kind: "matchup", team: "DEN", player: "Jamal Murray", text: "Last meeting: Jamal Murray had 35 points against the Trail Blazers on 11/2 (lost).", score: 3 },
+    { kind: "matchup", team: "POR", text: "Season series: The Trail Blazers lead the season series 1-0 (Trail Blazers 118-110 on 11/2).", score: 3 }]);
+  const sj9 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tn9 = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8");
+  ok(harden.length === 1 && /^CLE notes/.test(harden[0].text) && harden[0].folded?.[0]?.text.startsWith("James Harden this season")
+    && mitchell.length === 1 && /^CLE notes/.test(mitchell[0].text) && murray.length === 2
+    && bos.length === 2 && bos[0].folded?.length === 1 && /11\/28\/22/.test(bos[0].folded[0].text)
+    && tie.length === 2 && tie[0].team === "BOS" && tie[0].folded?.[0]?.text.startsWith("MIN never trailed")
+    && inj.length === 3 && /^Damian Lillard and Jrue Holiday/.test(inj[0].text) && inj[0].folded?.[0]?.text.startsWith("Jrue Holiday OUT")
+    && net.length === 2 && net[0].folded?.length === 1 && /December so far/.test(net[0].folded[0].text)
+    && duos.length === 2 && meet.length === 2
+    && /\.\.\.foldLast\(args\.prep\?\.lastNight \|\| \[\]\)/.test(sj9) && /\.\.\.foldTwins\(injuryLines\(injuries, teams, watch\.today\), /.test(tn9)
+    && tn9 === fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "tonight.js"), "utf8") && fs.readFileSync(path.join(root, "src", "anticipate", "overlaps.js"), "utf8") === fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "overlaps.js"), "utf8"),
+    "0.339.0 (his \"ship the six\", 12/15): one claim told twice is one line also when both call a shooting percentage his career high, when one team's number is in one game on one date, when one league tie is told from each team in it, when one record without a player is told twice in the same number of games, and when one net rating covers the same stretch; last night's lines and the injury lines are folded too. Not folded: a 50-40-90 chase and a season line with the same percentages, another date or month, another record, the two teams' assisted duos, and different facts about one meeting",
+    JSON.stringify({ harden: harden.length, mitchell: mitchell.length, murray: murray.length, bos: bos.map((l) => [l.text.slice(0, 30), l.folded?.length]), tie: tie.map((l) => [l.team, l.folded?.length]), inj: inj.map((l) => [l.text.slice(0, 30), l.folded?.length]), net: net.map((l) => [l.kind, l.folded?.length]), duos: duos.length, meet: meet.length }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
