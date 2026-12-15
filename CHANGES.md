@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.332.1 (2026-12-14): a table's Next and Show all work again on a page opened by a tab's or a part's address
+
+- **What:** `docs/site/tables.js` writes a table's pager bar only when what it says changes, and a change in the page's `<head>` no longer starts a sweep of the tables. `docs/site/solo.js` (the one-table view, 0.293.0) sets the page title and heading only when they differ. `tools/check-pages.py` now fails a page that keeps redrawing with nothing happening (more than 20 elements added or removed in 0.6 s) and clicks the first table's Next for real.
+- **Why:** the user, 12/14, with the NBA Cup totals on screen: "the next and show all buttons don't do anything", then, an hour later, "next and show all still don't work". On a page whose address names a tab or a part (`records.html#cup`), every change inside `<main>` made solo.js set the title again; the title's change started a sweep in tables.js; the sweep rewrote every pager; that was a change inside `<main>`. Once a frame, for as long as the page was open. A button replaced sixty times a second never gets its click. Broken since 0.293.0 (12/8).
+- **Where it was broken:** the page check on the published scripts fails 30 of its looks: all seven Records tabs opened by address, at both widths (six of them with a Next that can't be clicked), and 16 one-table pages (the Index's tables and Records' parts). With the fix it fails none.
+- **Test:** 1 new in `tests/run.js` (the three files' rules, by their words); the page check itself is the real test (`node tools/ship.mjs --pages`). Seen in a browser on the Cup totals: Next goes to rows 26 to 40, Show all shows 40, and no element is added or removed in three idle seconds.
+- **Unproven:** his own browser. A page that redraws for another reason (none found by the check) would still have dead buttons. Nothing in the data, the lines or the bridge changes.
+
 ## 0.332.0 (2026-12-14): a checker for an ESPN season line that differs from NBA.com's: the game, and a third count of it
 
 - **What:** `tools/season-line-check.mjs <lines.json> <work dir> --out <file>`. For each line it lays ESPN's game log of the season against NBA.com's game by game (ESPN's box score for the rebound split), then counts the stat a third time from ESPN's play-by-play of the game that differs (`periodLines`, `tools/postseason/pbp-lines.mjs`). A game is **NBA.com** when ESPN's own plays give NBA.com's number, **ESPN twice** when ESPN's box and plays agree with each other (one house twice: not settled), **open** otherwise; a line is settled only when its games add up to the whole difference, or when no game differs and ESPN's own games add up to NBA.com's number (then ESPN's season line is the odd one). The first run is `src/data/boxchecks/season-lines-2026-12-14.json`. Nothing on the site reads it yet: no line, count or card changes.

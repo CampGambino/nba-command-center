@@ -65,16 +65,24 @@ function paginate(t) {
   rows.forEach((r, i) => { const hide = !t._gpAll && (i < p * PAGE || i >= (p + 1) * PAGE); r.classList.toggle("gp-hide", hide); r.style.display = hide ? "none" : ""; });
   if (!bar) { bar = document.createElement("div"); bar.className = "pager gpager"; anchor.after(bar); }
   const from = t._gpAll ? 1 : p * PAGE + 1, to = t._gpAll ? rows.length : Math.min(rows.length, (p + 1) * PAGE);
-  bar.innerHTML = `<span>${from}–${to} of ${rows.length}</span>` + (t._gpAll ? `<button data-a="few">Show ${PAGE} at a time</button>`
+  const html = `<span>${from}–${to} of ${rows.length}</span>` + (t._gpAll ? `<button data-a="few">Show ${PAGE} at a time</button>`
     : `<button data-a="prev" ${p === 0 ? "disabled" : ""}>‹ Previous</button><span>page ${p + 1} of ${pages}</span><button data-a="next" ${p >= pages - 1 ? "disabled" : ""}>Next ›</button><button data-a="all">Show all</button>`);
+  // 0.332.1 (the user, 12/14, of the NBA Cup totals: "the next and show all buttons don't do anything"): the bar is written
+  // only when what it says changes. It was rewritten on every sweep, and a sweep ran every frame on a page whose address
+  // names a tab (records.html#cup): site/solo.js set the page title again on each change inside <main>, the title's change
+  // started a sweep here, the sweep rewrote every bar, and that was a change inside <main>. A button replaced sixty times a
+  // second never gets its click.
+  if (bar._gpHtml !== html || !bar.firstChild) { bar.innerHTML = html; bar._gpHtml = html; }
   bar.onclick = (e) => { const a = e.target.dataset?.a; if (!a) return; if (a === "prev") t._gpPage = Math.max(0, p - 1); if (a === "next") t._gpPage = p + 1; if (a === "all") t._gpAll = true; if (a === "few") { t._gpAll = false; t._gpPage = 0; } paginate(t); };
 }
 let queued = false;
 const sweep = () => { queued = false; document.querySelectorAll("table").forEach(paginate); };
 // the pager's own changes don't start another sweep
 const ours = (m) => m.target.closest?.(".gpager") || (m.addedNodes.length + m.removedNodes.length > 0 && [...m.addedNodes, ...m.removedNodes].every((n) => n.nodeType === 1 && n.classList.contains("gpager")));
+// 0.332.1: nor does a change in <head> (the page title): no table is there
+const inHead = (m) => !!m.target.closest?.("head") || m.target.parentElement?.closest?.("head") != null;
 new MutationObserver((ms) => {
-  if (ms.every(ours) || queued) return;
+  if (ms.every((m) => ours(m) || inHead(m)) || queued) return;
   queued = true; requestAnimationFrame(sweep);
 }).observe(document.documentElement, { childList: true, subtree: true });
 // sorting re-appends every row: start again at page 1

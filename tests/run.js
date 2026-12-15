@@ -12535,6 +12535,19 @@ await bridgeChecks(ok, root);
     && /`pace`/.test(nl) && /would be the fewest games since 1973-74 \(24, with\s+David Thompson\)/.test(nl) && /1979-80/.test(nl) && /1983-84/.test(nl),
     "pace (0.325.0): the build asks only for tonight (a chance tonight) or a game within five, with his total as our own count has it; the home page says a front place under the milestone; docs/NBA-LIVE.md has the card's words");
 }
+// 0.332.1 (the user, 12/14, of the NBA Cup totals: "the next and show all buttons don't do anything", then "next and show all
+// still don't work"): two page scripts each answered the other's change, every pager was rewritten sixty times a second, and a
+// click never landed.
+{
+  const tb = fs.readFileSync(new URL("../docs/site/tables.js", import.meta.url), "utf8"), so = fs.readFileSync(new URL("../docs/site/solo.js", import.meta.url), "utf8"),
+    cp = fs.readFileSync(new URL("../tools/check-pages.py", import.meta.url), "utf8");
+  ok(/if \(bar\._gpHtml !== html \|\| !bar\.firstChild\) \{ bar\.innerHTML = html; bar\._gpHtml = html; \}/.test(tb) && !/bar\.innerHTML = `<span>/.test(tb)
+    && /ms\.every\(\(m\) => ours\(m\) \|\| inHead\(m\)\)/.test(tb)
+    && /if \(document\.title !== titleWas\) document\.title = titleWas;/.test(so) && /if \(document\.title !== title\) document\.title = title;/.test(so) && !/^\s*document\.title = /m.test(so)
+    && /keeps redrawing while idle/.test(cp) && (cp.match(/if idle > 20/g) || []).length === 2 && /a table's Next button can't be clicked/.test(cp) && /a table's Next button changes nothing/.test(cp),
+    "tables (0.332.1): a table's pager bar is written only when what it says changes, a change in the page's head starts no sweep, and the one-table view sets the title only when it differs, so a page at rest stays at rest; the page check counts changes on an idle page and clicks the first Next for real",
+    "docs/site/tables.js, docs/site/solo.js, tools/check-pages.py");
+}
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
