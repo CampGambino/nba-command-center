@@ -49,11 +49,30 @@ const STREAK_WEIGHT = { pts10: 0.4, three: 0.4, pts20: 1.2, threes3: 1.5, reb10:
 const STAT_WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "3-pointers" };
 const plural = (n, w) => (n === 1 ? w.replace(/s$/, "") : w);
 const pct = (p) => `${Math.round(p * 100)}%`;
+/**
+ * 0.336.0 (the user, 12/15, of "(57% tonight)" on a countdown line: "my question is why is it included, and how accurate is
+ * it? what is the number based off?"; shown how it is made and scored, and offered his average in its place: "ill take
+ * that"): a countdown says his average this season, not the model's chance. The chance still decides whether the line is
+ * made (25%+) and adds to its rank, and the Watch List cards keep it. A count of games ("triple-doubles", "40-point games")
+ * says how many of his games this season had one; a count of games played says nothing. His games this season before today,
+ * from the results store (`seasonGames`: ESPN id -> games, src/situations/trends.js playerGames); none on file, nothing said.
+ */
+const AVG_STATS = new Set(["pts", "reb", "ast", "stl", "blk", "fg3m", "ftm", "fgm", "oreb", "dreb", "fga", "fta"]);
+const tens = (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((v) => v >= 10).length;
+const GAME_KIND = { dd: (g) => tens(g) >= 2, td: (g) => tens(g) >= 3 };
+export function seasonSay(stat, games) {
+  const gs = games || [], n = gs.length;
+  if (!n) return "";
+  if (AVG_STATS.has(stat)) return `; averaging ${(gs.reduce((a, g) => a + (g[stat] || 0), 0) / n).toFixed(1)} this season`;
+  const m = /^g(\d+)(pt|reb|ast)$/.exec(String(stat || "")), key = m ? { pt: "pts", reb: "reb", ast: "ast" }[m[2]] : null;
+  const test = GAME_KIND[stat] || (m ? (g) => (g[key] || 0) >= +m[1] : null);
+  return test ? `; ${gs.filter(test).length} in ${n} game${n === 1 ? "" : "s"} this season` : "";
+}
 export const MAX_LINES = 6;
 export const MIN_IMPORTANCE = 20; // stricter than NBA Live's cards (15): these go to a phone
 const FAMILY = { pts10: "pts", pts20: "pts", pts25: "pts", pts30: "pts", three: "fg3", threes3: "fg3" };
 
-function milestoneLines(watch, teams) {
+function milestoneLines(watch, teams, seasonGames = null) {
   const out = [];
   for (const t of watch.teams || []) {
     if (!teams.has(t.team)) continue;
@@ -68,7 +87,8 @@ function milestoneLines(watch, teams) {
         : i.scope === "career" || i.scope === "season"
           ? `${Number(i.target).toLocaleString("en-US")} ${i.scope} ${label}`
           : `${Number(i.target).toLocaleString("en-US")} ${label} ${SCOPE[i.scope] || ""}`.trim();
-      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${i.player}: ${i.need} ${plural(i.need, label)} from ${what} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p, stat: i.stat, target: i.target, passing: i.passing?.player || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
+      const said = `${i.player}: ${i.need} ${plural(i.need, label)} from ${what}`;   // 0.336.0: `was`, the wording with the chance, so it isn't new today
+      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p, stat: i.stat, target: i.target, passing: i.passing?.player || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
     }
   }
   return out;
@@ -830,7 +850,7 @@ const surname = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]
 // be Donovan or Davion, "George:" Paul or Keyonte, "Brown:" Jaylen or the Knicks' coach. `was` is the old wording, so the
 // build doesn't take a renamed line for a new one (scripts/situations.js).
 export const fullNamed = (i) => (i.last && i.who && i.who !== i.last && String(i.text).startsWith(`${i.last}:`) ? `${i.who}${i.text.slice(i.last.length)}` : i.text);
-function recordLines(records, teams, today, milestones) {
+function recordLines(records, teams, today, milestones, seasonGames = null) {
   if (!records || (records.today && today && records.today !== today)) return [];
   const out = [];
   for (const i of records.items || []) {
@@ -847,8 +867,9 @@ function recordLines(records, teams, today, milestones) {
       // Lillard (67) for the NBA Cup record", with Lillard at Golden State the same night). The chance already counts his
       // game (src/records/guide.js rivals); the line now says he plays.
       const also = (i.rivals || []).filter((r) => r.tonight).map((r) => String(r.name).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop());
-      const tail = `(${pct(p)} tonight${also.length ? `; ${also.join(" and ")} ${also.length > 1 ? "play" : "plays"} tonight too` : ""})`;
-      out.push({ team: i.team, player: i.who, kind: "record", text: `${said} ${tail}`, ...(said !== i.text || also.length ? { was: `${i.text} (${pct(p)} tonight)` } : {}), score: i.score + p, passing: i.passing?.name || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
+      const plays = also.length ? `; ${also.join(" and ")} ${also.length > 1 ? "play" : "plays"} tonight too` : "";
+      // 0.336.0: his average this season in place of the chance; `was` is the wording with it, so the line isn't new today
+      out.push({ team: i.team, player: i.who, kind: "record", text: `${said}${seasonSay(i.stat, seasonGames?.[i.id])}${plays}`, was: `${said} (${pct(p)} tonight${plays})`, score: i.score + p, passing: i.passing?.name || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
     } else if (i.need === 1) {
       const reword = (t) => (i.kind === "coach" ? (i.stat === "games" ? t.replace(/: 1 game from passing/, ": coaches tonight to pass") : t.replace(/: 1 win from passing/, ": a win tonight passes")) : t);
       const text = reword(fullNamed(i)), was = reword(i.text);
@@ -1364,7 +1385,7 @@ export function idleRun(line, idle, today) {
   const days = today && x.last ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${x.last}T12:00:00Z`)) / 864e5) : 0;
   return days >= IDLE.days || x.sat >= IDLE.sat ? { ...x, days } : null;
 }
-export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries = null, facts = null, records = null, matchups = null, national = null, rest = null, form = null, fouls = null, prep = null, featlive = null, elig = null, pedigree = null, rosters = null, idle = null }) {
+export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries = null, facts = null, records = null, matchups = null, national = null, rest = null, form = null, fouls = null, prep = null, featlive = null, elig = null, pedigree = null, rosters = null, idle = null, seasonGames = null }) {
   const games = (watch.games || []).map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start }));
   const teams = new Set(games.flatMap((g) => [g.away, g.home])), oppOf = new Map(games.flatMap((g) => [[g.away, g.home], [g.home, g.away]]));
   // The injury report overrules the rest: a player listed Out or Doubtful loses his other lines
@@ -1374,8 +1395,8 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const reportOn = injuries && (!injuries.date || !watch.today || injuries.date === watch.today) && (injuries.report || (injuries.players || []).length);
   const notIn = new Set((injuries?.players || []).filter((p) => /not yet submitted/i.test(p.status || "")).map((p) => p.team));
   const reportIn = (t) => Boolean(reportOn) && !notIn.has(t);
-  const miles = milestoneLines(watch, teams);
-  const recs = recordLines(records, teams, watch.today, miles);
+  const miles = milestoneLines(watch, teams, seasonGames);
+  const recs = recordLines(records, teams, watch.today, miles, seasonGames);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
   const covered = [];   // 0.227.0: notes lines another line here says (the notes section on the page skips them too)
   const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team

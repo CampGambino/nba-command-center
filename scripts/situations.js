@@ -1906,7 +1906,9 @@ try {
     const records = fs.existsSync(path.join(root, "docs", "data", "records.json")) ? rd("records.json") : null;
     const matchupData = fs.existsSync(path.join(root, "docs", "data", "matchups.json")) ? rd("matchups.json") : null;
     const opt = (f) => { try { return rd(f); } catch { return null; } };
-    const args = { watch, trends: rd("trends.json"), leaders: rd("leaders.json"), injuries, facts, records, matchups: matchupData, national: opt("national.json"), rest: opt("rest.json"), form: opt("form.json"), fouls: opt("flowstats.json"), prep: opt("prep.json"), featlive: opt("featlive.json"), elig: opt("eligibility.json"), maxLines: 8 };
+    const args = { watch, trends: rd("trends.json"), leaders: rd("leaders.json"), injuries, facts, records, matchups: matchupData, national: opt("national.json"), rest: opt("rest.json"), form: opt("form.json"), fouls: opt("flowstats.json"), prep: opt("prep.json"), featlive: opt("featlive.json"), elig: opt("eligibility.json"), maxLines: 8,
+      // 0.336.0: each player's games this season before today, for the average a countdown line says in place of its chance
+      seasonGames: playerGames(rows.filter((g) => !g.cupFinal && g.d < today)) };
     // 0.333.4 (the 12/14/26 review, finding 10): each team's players now (for a notes line that names an out player by
     // surname) and, for each player, his last game for the team and the team's games since (for a run that is not going on)
     try {

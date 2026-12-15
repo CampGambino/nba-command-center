@@ -1261,7 +1261,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     ok(se.length === 1 && se[0].text === "Hurt Guy left 11/9 vs ZZZ at Q1 6:25 and didn't return (6 min, 3 pts); he usually plays the second half",
       "tonight (0.60): a starter who left a game in the last 3 days in the first half and didn't return; an older one isn't news", JSON.stringify(se));
   }
-  ok(/Big One: 5 points from 10,000 career points \(90% tonight\)/.test(g1) && /Passer: 2 3-pointers from passing Old Guy \(No\. 40\) in NBA history/.test(g1), "tonight: publishable milestones worded per kind", g1);
+  ok(/Big One: 5 points from 10,000 career points(?! \(\d+% tonight\))/.test(g1) && /Passer: 2 3-pointers from passing Old Guy \(No\. 40\) in NBA history/.test(g1), "tonight: publishable milestones worded per kind", g1);
   ok(!/Unverified|Long Shot|Minor|Average|Not Tonight/.test(g1 + g2), "tonight: unverified, under 25%, below importance 20, other kinds and other games' teams are left out", g1);
   ok(/Scorer: 30\+ points in 6 straight games/.test(g1) && !/20\+ points/.test(g1) && !/Short/.test(g1), "tonight: only the biggest streak of a family per player; under 5 games left out", g1);
   ok(/BBB: lost 5 straight/.test(g1) && !/CCC: won 3/.test(g2), "tonight: team streaks of 4+ only", g2);
@@ -1550,7 +1550,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   const watch = { today: "2026-11-09", games: [{ id: "1", awayTri: "BBB", homeTri: "AAA" }], teams: [] };
   const recs = { today: "2026-11-09", items: [{ ...p2, pTonight: 0.4 }, { kind: "coach", team: "AAA", stat: "wins", need: 1, tonight: true, text: "Coach: 1 win from passing Old Coach (503) for 9th in career coaching wins", score: 3 }] };
   const lines = tonightStorylines({ watch, records: recs })[0].lines.filter((l) => l.kind === "record").map((l) => l.text);
-  ok(lines.includes("Young Gun: 21 points from passing Old Star (29,080) for the NBA record; 20 ties him (40% tonight)") && lines.includes("Coach: a win tonight passes Old Coach (503) for 9th in career coaching wins"),   // 0.160.0: the full name
+  ok(lines.includes("Young Gun: 21 points from passing Old Star (29,080) for the NBA record; 20 ties him") && lines.includes("Coach: a win tonight passes Old Coach (503) for 9th in career coaching wins"),   // 0.160.0: the full name
     "records: tonight's storylines carry them", JSON.stringify(lines));
   const watch2 = { ...watch, teams: [{ team: "AAA", items: [{ player: "Young Gun", stat: "pts", kind: "pass", scope: "nba", target: 29080, need: 21, passing: { player: "Old Star" }, publishable: true, importance: 50, pTonight: 0.4 }] }] };
   const lines2 = tonightStorylines({ watch: watch2, records: recs })[0].lines.map((l) => l.kind);
@@ -1873,7 +1873,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     items: [item("Star Guy", "Guy: 5 points from passing Old (100) for 3rd all-time"), item("Sixth Guy", "Guy: 5 assists from passing Old (100) for 9th all-time")] };
   const lines = tonightStorylines({ watch, records: recs })[0].lines.map((l) => l.text);
   // 0.157.0 (the user, 11/25: "no need to include the accolades in the text. it takes up space")
-  ok(lines.includes("Guy: 5 points from passing Old (100) for 3rd all-time (50% tonight)") && lines.includes("Guy: 5 assists from passing Old (100) for 9th all-time (50% tonight)") && !lines.some((t) => /MVP/.test(t)),
+  ok(lines.includes("Guy: 5 points from passing Old (100) for 3rd all-time") && lines.includes("Guy: 5 assists from passing Old (100) for 9th all-time") && !lines.some((t) => /MVP/.test(t)),
     "record lines (0.157.0): no award in the text, whatever the player has won", JSON.stringify(lines));
 }
 
@@ -7256,7 +7256,7 @@ await bridgeChecks(ok, root);
     && fullNamed({ last: "Lopez", text: "Lopez: 6 points from passing Rick Barry" }) === "Lopez: 6 points from passing Rick Barry",
     "record lines (0.160.0): the full name is the record's own (\"Brook Lopez: 6 points from…\", coaches too); a team's line, a one-name player and an item with no full name on file keep their text");
   const tn = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
-  ok(/const said = fullNamed\(i\);/.test(tn) && /\.\.\.\(said !== i\.text \|\| also\.length \? \{ was: `\$\{i\.text\} \(\$\{pct\(p\)\} tonight\)` \} : \{\}\)/.test(tn) && /\.\.\.\(l\.was \? \{ was: `\$\{l\.was\} · questionable tonight` \} : \{\}\)/.test(tn)
+  ok(/const said = fullNamed\(i\);/.test(tn) && /was: `\$\{said\} \(\$\{pct\(p\)\} tonight\$\{plays\}\)`/.test(tn) && /\.\.\.\(l\.was \? \{ was: `\$\{l\.was\} · questionable tonight` \} : \{\}\)/.test(tn)
     && /if \(!\(lineKey\(l\) in seen\) && lineKey\(o\) in seen\) seen\[lineKey\(l\)\] = seen\[lineKey\(o\)\];/.test(sj) && /if \(!\(claimKeyOf\(l\) in ledgerSeen\) && claimKeyOf\(o\) in ledgerSeen\) ledgerSeen\[claimKeyOf\(l\)\] = ledgerSeen\[claimKeyOf\(o\)\];/.test(sj)
     && tn === fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "tonight.js"), "utf8"),
     "record lines (0.160.0): a renamed line carries its old wording so the build keeps its first-seen date and its history (it isn't new today)");
@@ -8596,7 +8596,7 @@ await bridgeChecks(ok, root);
   const it = { player: "Domantas Sabonis", kind: "pass", scope: "nba", stat: "td", label: "triple-doubles", target: 83, current: 69, need: 14, passing: { player: "James Harden", rank: 9, printed: 4, printedBy: "SAC notes", printedActive: true }, importance: 65, publishable: true, pTonight: 0.3 };
   const c = tonightCandidates({ watch: { today: "2026-11-29", games: [{ id: "1", awayTri: "SAC", homeTri: "UTA" }], teams: [{ team: "SAC", items: [it] }] }, prep: { lines: [] } });
   const t = (Array.isArray(c) ? c : c.all).find((l) => l.kind === "milestone")?.text;
-  ok(t === "Domantas Sabonis: 14 triple-doubles from passing James Harden (No. 9; No. 4 among active players in the SAC notes) in NBA history (30% tonight)", "the place check (0.198.0): an active-player place in the notes is said as one", t);
+  ok(t === "Domantas Sabonis: 14 triple-doubles from passing James Harden (No. 9; No. 4 among active players in the SAC notes) in NBA history", "the place check (0.198.0): an active-player place in the notes is said as one", t);
   // season debuts: a rotation player's first game after his team's 3rd
   const C = await import("../src/situations/checkpoints.js");
   const prow = (side, min, pts) => [side, 1, min, pts, 5, 10, 1, 3, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 0];
@@ -8617,7 +8617,7 @@ await bridgeChecks(ok, root);
   const run = (passing) => { const c = tonightCandidates({ watch: { today: "2026-11-29", games: [{ id: "1", awayTri: "PHX", homeTri: "UTA" }], teams: [{ team: "PHX", items: [item(passing)] }] }, prep: { lines: [] } }); return (Array.isArray(c) ? c : c.all).find((l) => l.kind === "milestone")?.text; };
   const fixed = run({ player: "Zach Randolph", rank: 75, printed: 74, printedBy: "PHX notes" }), same = run({ player: "Zach Randolph", rank: 75 });
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
-  ok(fixed === "Devin Booker: 11 points from passing Zach Randolph (No. 75; the PHX notes say No. 74) in NBA history (88% tonight)" && same === "Devin Booker: 11 points from passing Zach Randolph (No. 75) in NBA history (88% tonight)"
+  ok(fixed === "Devin Booker: 11 points from passing Zach Randolph (No. 75; the PHX notes say No. 74) in NBA history" && same === "Devin Booker: 11 points from passing Zach Randolph (No. 75) in NBA history"
     ,
     "milestones (0.197.0; the user, 11/29: \"why the disconnect?\"): a notes place (the Suns' Randolph No. 74) is checked against the list NBA Live counts (No. 75, Kyrie Irving past him); ours is shown and the printed one flagged (0.198.0 reworked the rule)", JSON.stringify([fixed, same]));
 }
@@ -13112,6 +13112,34 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /from: "tonight",[^\n]*\n[^\n]*\n\s*\.\.\.\(l\.folded\?\.length \? \{ folded: l\.folded\.map\(\(f\) => f\.text\) \} : \{\}\) \}\)\),/.test(build),
     "0.335.0 (his \"b works\", 12/15): a line with folded tellings gets a \"+N more\" button in the Spotlight tiles, the game cards, the ranked lists and the briefing; the folded words are on the page, hidden until tapped, and escaped; a line with none gets no button; the ranked stream carries the folded words",
     h.slice(0, 200));
+}
+
+// 0.336.0 (the user, 12/15, of "(57% tonight)": "my question is why is it included, and how accurate is it? what is the number
+// based off?"; offered his average in its place: "ill take that"): a countdown line says his average this season, not the chance
+{
+  const T6 = await import("../src/anticipate/tonight.js"), O6 = await import("../src/anticipate/overlaps.js"), P6 = await import("../src/site/post.js");
+  const g = (pts, reb = 5, ast = 3, stl = 1, blk = 0) => ({ pts, reb, ast, stl, blk, fg3m: 2 });
+  const games = [g(30, 10, 10), g(20, 12), g(22, 11), g(18)];   // 90 points and 19 assists in 4; double-doubles in 3, a triple-double in 1
+  const say = (stat, gs = games) => T6.seasonSay(stat, gs);
+  const watch = { today: "2026-12-15", games: [{ id: "1", awayTri: "DEN", homeTri: "POR" }], teams: [{ team: "DEN", items: [
+    { player: "Big Man", espnId: "9", stat: "pts", label: "points", kind: "pass", scope: "nba", target: 18579, need: 22, passing: { player: "Old Star", rank: 75 }, publishable: true, importance: 60, pTonight: 0.57 },
+    { player: "Big Man", espnId: "9", stat: "td", label: "triple-doubles", kind: "round", scope: "career", target: 210, need: 1, publishable: true, importance: 60, pTonight: 0.3 },
+    { player: "New Guy", espnId: "8", stat: "reb", label: "rebounds", kind: "round", scope: "career", target: 800, need: 2, publishable: true, importance: 40, pTonight: 0.9 }] }] };
+  const recs = { today: "2026-12-15", items: [{ kind: "pass", team: "DEN", who: "Big Man", last: "Man", id: "9", stat: "ast", target: 6307, need: 22, tonight: true, pTonight: 0.4, score: 3, text: "Big Man: 22 assists from passing Kobe Star (6,306) for 36th all-time", rivals: [{ name: "Kobe Star", tonight: true }] }] };
+  const run6 = (a) => { const c = T6.tonightCandidates({ seasonGames: { 9: games }, prep: { lines: [] }, ...a }); return Array.isArray(c) ? c : c.all; };
+  const all = [...run6({ watch }), ...run6({ watch: { ...watch, teams: [] }, records: recs })];   // the record line on its own (the same player's countdowns would cap it)
+  const txt = (re) => all.find((l) => re.test(l.text)) || {};
+  const sg = O6.claimSigs({ team: "DEN", player: "Big Man", text: "Big Man: 1 triple-double from 210 career triple-doubles; 1 in 4 games this season" });
+  ok(say("pts") === "; averaging 22.5 this season" && say("fg3m") === "; averaging 2.0 this season" && say("dd") === "; 3 in 4 games this season" && say("td") === "; 1 in 4 games this season"
+    && say("g30pt") === "; 1 in 4 games this season" && say("gp") === "" && say("pts", []) === "" && say("pts", null) === "" && T6.seasonSay("td", [g(30, 10, 10)]) === "; 1 in 1 game this season"
+    && txt(/Old Star/).text === "Big Man: 22 points from passing Old Star (No. 75) in NBA history; averaging 22.5 this season" && txt(/Old Star/).was === "Big Man: 22 points from passing Old Star (No. 75) in NBA history (57% tonight)"
+    && txt(/triple-doubles/).text === "Big Man: 1 triple-double from 210 career triple-doubles; 1 in 4 games this season"
+    && txt(/New Guy/).text === "New Guy: 2 rebounds from 800 career rebounds" && txt(/New Guy/).was === "New Guy: 2 rebounds from 800 career rebounds (90% tonight)"
+    && txt(/Kobe Star/).text === "Big Man: 22 assists from passing Kobe Star (6,306) for 36th all-time; averaging 4.8 this season; Star plays tonight too" && txt(/Kobe Star/).was === "Big Man: 22 assists from passing Kobe Star (6,306) for 36th all-time (40% tonight; Star plays tonight too)"
+    && !all.some((l) => /% tonight/.test(l.text)) && ![...sg].some((k) => /\|count\|td\|1\|/.test(k))
+    && P6.postText("Big Man: 22 points from passing Old Star (No. 75) in NBA history; averaging 22.5 this season") === P6.postText("Big Man: 22 points from passing Old Star (No. 75) in NBA history (57% tonight)"),
+    "0.336.0 (his \"ill take that\", 12/15): a countdown says his average this season (or how many of his games had one, for a count of games) where it said the chance tonight; nothing for games played or a player with no games on file; the old wording kept as `was` so the line isn't new today; the average makes no claim of its own for folding; a post reads as before",
+    JSON.stringify(all.map((l) => [l.text, l.was])));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

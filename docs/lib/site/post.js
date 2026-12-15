@@ -17,7 +17,7 @@ const lower1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 export function postText(text, { player = null } = {}) {
   let t = String(text || "").trim();
   // the page's own additions
-  t = t.replace(/ · questionable tonight$/, "").replace(/\s*→ [^→]*$/, "").replace(/\s*\((?:\d+|<1|>99)% tonight\)/g, "").replace(/\s*\(by chance: [^)]*\)/g, "").replace(/\s*\(\d+× MVP\)/g, "");
+  t = t.replace(/ · questionable tonight$/, "").replace(/\s*→ [^→]*$/, "").replace(/\s*\((?:\d+|<1|>99)% tonight\)/g, "").replace(/; (?:averaging \d+\.\d|\d+ in \d+ games?) this season\b/g, "").replace(/\s*\(by chance: [^)]*\)/g, "").replace(/\s*\(\d+× MVP\)/g, "");
   // a notes line: "TEAM notes — Name: Tag · sentence" or "TEAM notes: Tag · sentence"
   let m = t.match(/^[A-Z]{2,4} notes — ([^:]{2,60}): (?:[^·]{1,60} · ){0,2}(.+)$/s);
   if (m) {

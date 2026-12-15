@@ -146,7 +146,8 @@ const twLast = (name) => twFlat(name).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "
 export const TWIN_SKIP = new Set(["context", "injury", "rest", "tv", "awards"]);
 /** A line's claims, each as one string: who | kind | what | number | games. `who`: the player's surname the caller found for it, or null. */
 export function claimSigs(l, sur = null) {
-  const t = twFlat(l.text).replace(/→.*$/, ""), out = new Set(), who = l.player || sur ? `p:${l.team}:${l.player ? twLast(l.player) : sur}` : `t:${l.team}`;
+  // 0.336.0: a countdown's own average or count this season ("; averaging 23.8 this season") is not a claim of its own
+  const t = twFlat(l.text).replace(/→.*$/, "").replace(/; (?:averaging \d+\.\d|\d+ in \d+ games?) this season\b/, ""), out = new Set(), who = l.player || sur ? `p:${l.team}:${l.player ? twLast(l.player) : sur}` : `t:${l.team}`;
   const season = /\bthis season\b|\bcareer-high\b|\bcareer high\b|\bon the season\b|\bthrough \d+ games\b/i.test(t), career = /\ball-time\b|\bcareer average\b|\bNBA history\b|\bin (?:his|her) career\b/i.test(t);
   const lastN = t.match(/\b(?:over|in|across) (?:his|her|their|the|its) (?:last|past) (\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) games\b|\bin (\d{1,2}) games\b(?=[,;)]| since|, up)|\b(\d{1,2}) games\b(?=; next)/i);
   const N = lastN ? twN(lastN[1] || lastN[2] || lastN[3]) : null;
