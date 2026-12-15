@@ -16,10 +16,10 @@
 import { SEASON, SEASON_RE } from "../season.js";
 // 0.141.6: "this season" by the season constant, not a typed "2026-27" (src/season.js; docs/SEASON.md).
 const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far\\b|\\bcurrently\\b|\\b${SEASON_RE}\\b|\\bover the first \\d+ games of the season\\b|\\bwhich leads the league\\b`, "i");
-import { blocks } from "./narrative.js";
+import { blocks, dangling } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -157,6 +157,11 @@ const CHASE = /\b(?:away from|shy of|short of)\s+(?:tying|passing|surpassing|cat
 function ownRank(t) {
   const r = rankOf(t);
   if (!r) return r;
+  // 0.340.0 (the 12/15/26 review, finding 10: "The Trail Blazers' 141.8 clutch offensive rating leads the NBA and 98.5 clutch
+  // defensive rating is ninth in the league", tagged "9th in NBA"): with two places in a sentence, the tag takes the better
+  const lead = /\b(?:leads?|leading) (?:all of |the |all )?(?:NBA|league)\b/i.exec(t);
+  const between = lead ? t.slice(Math.min(r.at, lead.index), Math.max(r.at, lead.index)) : "";
+  if (r.rank > 1 && lead && !/\b(?:trails?|behind|one of|among)\b[^.;]{0,30}$/i.test(t.slice(0, lead.index)) && !/[.;](?=\s|$)|\b(?!NBA\b)[A-Z][a-z]+/.test(between.replace(/^\S+\s*/, ""))) return { rank: 1, tie: false, at: lead.index, lead: true };   // the same owner: no name between the two places
   for (const m of t.matchAll(CHASE)) if (r.at >= m.index && r.at < m.index + m[0].length) return rankOf(t.replace(CHASE, (x) => " ".repeat(x.length)));
   return r;
 }
@@ -198,7 +203,9 @@ export function describe(text, meta = {}) {
   const sinceYr = (t.match(/\bsince (?:the )?((?:19|20)\d\d(?:-\d\d)?)\b/i) || [])[1] || null;
   const streakN = t.match(/\b(\d{2,}) (?:consecutive|straight) (?:games|starts|contests)\b/i);
   // 0.238.0: "for seventh on the franchise's all-time ledger" (the 76ers' notes, 12/4, tagged "7th all-time") is the team's list
-  const teamScope = /\b(?:franchise|team|club) (?:history|annals)\b|\b(?:franchise|team|club)['’]s (?:all-time|career)\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise)\b|\bby any [A-Z][a-z]+s? player\b/.test(t)
+  // 0.340.0 (the 12/15/26 review, finding 10: "Denver is 16-2 all-time when Murray tallied that many threes or more", tagged "NBA
+  // history"): a team's record when one of its players does something is the team's own book
+  const teamScope = /\b(?:is|are|went|improved to|moved to|fell to) \d{1,3}-\d{1,3} all-time when\b/i.test(t) || /\b(?:franchise|team|club) (?:history|annals)\b|\b(?:franchise|team|club)['’]s (?:all-time|career)\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise)\b|\bby any [A-Z][a-z]+s? player\b/.test(t)
     || (/\b(?:the )?only (?!NBA\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)|\b\d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ ever\b|\bone of \w+ (?!NBA\b|All\b)[A-Z][a-z]+ (?:rookies|players|guards|forwards|centers|reserves)\b|\bone of \w+ (?!NBA\b|All\b)(?:[A-Z][a-z]+s|76ers)\b(?! in NBA history)/.test(t) && !/\bin (?:NBA|league) history\b/i.test(t)); // "the only Raptors to…" (0.69), "one of three Maverick rookies" (0.71)
   const scope = teamScope ? "franchise" : f.league ? (f.history || /since/i.test(t) && !f.season ? "nba-history" : "nba") : f.franchise ? "franchise" : null;
   let type = "other", tag = "Notes", why = "";
@@ -225,14 +232,14 @@ export function describe(text, meta = {}) {
     // 0.163.0: "leads the NBA in free throw percentage (.854) and is on pace to record the best … in NBA history" is a
     // lead held now ("Most in NBA" read as a count, and as history)
     const leadsNow = /\blead(?:s|ing)? (?:all )?(?:the )?(?:NBA|league)\b/i.test(t) && !sinceYr;
-    tag = rk.rank === 1 ? (tie1 ? "T-1st in NBA" : f.season || !f.history || leadsNow ? "Leads NBA" : "Most in NBA") : `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} in NBA`;
+    tag = rk.rank === 1 ? (tie1 && !rk.lead ? "T-1st in NBA" : f.season || !f.history || leadsNow ? "Leads NBA" : "Most in NBA") : `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} in NBA`;   // 0.340.0: a lead said outright is no tie
     // 0.159.0: "since the 2022-23 season" is a span too ("51 in that time, which ranks second in the NBA" was "2nd all-time")
     if ((f.history || /since/i.test(t)) && !(rk.rank === 1 && leadsNow && !tie1)) tag = rk.rank === 1 ? `Most since ${(t.match(/since (?:entering the league in |the )?((?:19|20)\d\d(?:-\d\d)?)/i) || [])[1] || "…"}`.replace(" since …", " in NBA") : `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} ${sinceYr ? `since ${sinceYr}` : "all-time"}`;
     why = rk.rank === 1 ? "Best in the league right now." : rk.rank <= 3 ? "Top three in the league right now." : "Where he stands in the league.";
   } else if (scope !== "franchise" && (f.history || scope === "nba-history")) {
     const since = t.match(/\bsince (?:the )?((?:19|20)\d\d(?:-\d\d)?)\b/i);
     type = "alltime"; tag = rk ? `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} ${since ? `since ${since[1]}` : "all-time"}` : since ? `Since ${since[1]}` : "NBA history"; why = "All-time company.";
-  } else if (f.franchise) { type = "franchise"; tag = "Team history"; why = "Team history."; }
+  } else if (f.franchise || scope === "franchise") { type = "franchise"; tag = "Team history"; why = "Team history."; }   // 0.340.0: a team's own book said without the word "franchise"
   { const nb = NBA_BEST.exec(t);   // 0.163.0: before a franchise rank, and before a lower rank said after it
     if (nb && (type === "franchise" || (type === "rank" && rk && rk.rank > 1 && rk.at > nb.index))) {
       type = "alltime"; tag = /\b(?:tied|ties|tying|matched|matching|equal(?:l?ed|s))\b[^.;,]{0,25}$/i.test(t.slice(0, nb.index)) ? "Ties NBA record" : "NBA record"; why = "The best mark in league history."; } }
@@ -383,7 +390,11 @@ export function dedupe(lines) {
       // in the NBA" and "40+ rebounds as a team for the 13th time this season, tying for second in the NBA": the Knicks'
       // lines of 11/25 were kept apart only by the first one's tag missing its tie)
       const bars = (x) => [...plain(x).matchAll(/\b(\d+)(?:\+|-plus| or more)/g)].map((m) => m[1]).sort().join(), ba = bars(said(l)), bb = bars(said(o));
-      const twoBars = !!ba && !!bb && ba !== bb, alike = d.type === od.type && d.tag === od.tag && (j >= 0.35 || (d.rank === 1 && shared >= 4));
+      // 0.340.0: two leads with no number in common are two stats ("lead the NBA in first-half 3-pointers (10.3 per game)" and
+      // "lead the NBA in first-quarter scoring … 32.5 points per game", Brooklyn 12/10, made one once both were tagged "Leads NBA")
+      const digits = (x) => new Set((plain(x).match(/\d[\d,]*(?:\.\d+)?/g) || []).map((v) => v.replace(/,/g, "")));
+      const nA = digits(said(l)), nB = digits(said(o)), oneNumber = !nA.size || !nB.size || [...nA].some((x) => nB.has(x));
+      const twoBars = !!ba && !!bb && ba !== bb, alike = d.type === od.type && d.tag === od.tag && oneNumber && (j >= 0.35 || (d.rank === 1 && shared >= 4));
       if (alike && twoBars && j < 0.6) kin ??= o.text;   // kept apart from this line by its bars alone: scripts/tonight.js dates it like that line for the first days of the rule
       // 0.170.0: two career counts are two facts too ("at least one steal and one block in 107 career games, which is ranked
       // 4th in franchise history" and "three steals in 73 career games, which is ranked 4th in franchise history", New
@@ -649,6 +660,15 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const wp = none && cbox ? whenFeat(cbox, String(l.playerId), l.text) : null;
     if (wp?.d) { l.text = l.text.replace(/\.?\s*$/, ` (an earlier season's: ${sayGameYear(wp)}).`); l.feat = { d: wp.d, opp: wp.opp, past: true, say: sayGameYear(wp) }; }
     else if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.feat = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
+    // 0.340.0 (the 12/15/26 review, finding 9: "Harden is also the 6th player age 37 or older to record a 50-ponit game", his 51
+    // of 11/20, shown 25 days on because it prints no date; the user: "if we have the resources to check and confirm with
+    // insanely high confidence"): "a 50-point game" is dated only when exactly one of his games this season has it and the
+    // sentence names no other season, date or count of such games
+    else if (box && l.playerId && !l.dated?.d) {
+      const og = oneNGame(l.text), k = og ? Object.fromEntries((box.keys || []).map((x, i) => [x, i])) : null;
+      const his = og && k[og.stat] != null ? box.games.filter((g) => { const r = g.pl?.[String(l.playerId)]; return r && r[k.min] > 0 && r[k[og.stat]] >= og.n; }) : [];
+      if (his.length === 1) { const g = his[0]; l.text = l.text.replace(/\.?\s*$/, ` (${MON_SAY[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}).`); l.feat = { d: g.d, opp: g.opp }; l.dated = { d: g.d, how: `box score: his only ${og.n}-${og.word} game this season` }; }
+    }
     // 0.237.0 (the user, 12/4: "we have updated information. we can override if we know we are right"): a career count
     // against every game of his career ("now has 89 career games with 20+ points and multiple three-pointers": 93)
     if (cbox && l.playerId && !l.countCheck) {
@@ -680,6 +700,13 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
           l.countCheck = { said: ct.said, have: total, stat: ct.stat, careerTotal: true, away };
         }
       }
+    }
+    // 0.340.0 (the 12/15/26 review, finding 11; the user: "Provide the number if we can find and calculate"): a team's record
+    // when he reaches a number the sentence leaves to the one before it; the number is the one threshold that gives that record
+    // in every game of his career on file (regular season). Not found: the line points back to nothing shown (trimReason).
+    if (cbox && l.playerId && /\bthat many\b/i.test(l.text)) {
+      const tm = thatManyClaim(l.text), got = tm ? solveThatMany(tm, gamesOf(l.playerId, { box, cbox })) : null;
+      if (got) { l.thatMany = { n: got.n, stat: tm.stat }; if (!l.countCheck) l.countCheck = { thatMany: true, n: got.n, word: tm.word, w: tm.w, l: tm.l }; }
     }
     // 0.285.0 (the 12/7 home page review, finding 7: "Ellis is averaging a career-high 0.6 blocks per game" with 0.8 a game
     // in 2024-25 on file): an average the line calls his career high, against his earlier seasons of 20+ games. Said only
@@ -1137,6 +1164,14 @@ const GP_SAID = [
   new RegExp(`\\b${CNT}\\s+${RUN}\\s+(?:regular[- ]season\\s+)?games\\s+played\\b`, "i"),
   new RegExp(`\\b${CNT}[- ]game\\s+(?:games[- ]played|iron[- ]?man|consecutive[- ]games(?:[- ]played)?)\\s+streak`, "i"),
 ];
+/** 0.340.0: the run of starts a line states as current ("Has started 113 consecutive regular season games"): -> n or null. */
+export function statedStartRun(text) {
+  const t = plain(text);
+  if (/\b(?:snapped|ended|came to an end|was halted|last season|in 20(?:0\d|1\d|2[0-5])-\d\d|to (?:start|open) (?:his|the) career)\b/i.test(t)) return null;
+  const m = t.match(new RegExp(`\\b(?:has|have)\\s+(?:now\\s+)?started\\s+(?:each of\\s+)?(?:his|the)?\\s*(?:last|past)?\\s*${CNT}\\s+${RUN}\\s+(?:regular[- ]season\\s+)?(?:games|contests)\\b`, "i"));
+  const n = m && countOf(m[1]);
+  return n >= 2 ? n : null;
+}
 /** The games-played run a line states as current: -> n, or null (a run that ended, or another season's, is history). */
 export function statedPlayedRun(text) {
   const t = plain(text);
@@ -1153,7 +1188,18 @@ export function checkGamesPlayed(lines, runs) {
   for (const l of lines || []) {
     if (!l.playerId || l.guessed) continue;
     const said = statedPlayedRun(l.text);
-    if (!said) continue;
+    // 0.340.0 (the 12/15/26 review, finding 8: Portland's "Has started 113 consecutive regular season games" for Camara, who has
+    // played 111 straight and started each, the game of 4/4/25 at Chicago missed: the user, with Basketball Reference): a run
+    // of starts longer than his run of games played can't be; a shorter one can't be checked (no starts in the career logs)
+    if (!said) {
+      const st = statedStartRun(l.text), r = st ? R.get(String(l.playerId)) : null;
+      if (st && r && st > r.n) {
+        l.gpCheck = { said: st, now: r.n, last: r.last, starts: true };
+        const note = `Games check: our box scores count ${r.n} straight games played through ${md(r.last)}, so not ${st} straight starts.`;
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+      }
+      continue;
+    }
     const r = R.get(String(l.playerId));
     const now = r ? r.n : 0;
     l.gpCheck = { said, now, last: r?.last || null };
@@ -1284,6 +1330,8 @@ export function checkCounts(lines) {
     }
     // 0.333.7: a countdown to a round career number the box scores have moved on from
     if (c.shy) { const w = WORD[c.stat] || c.stat, n = (x) => x.toLocaleString("en-US"); l.hook = { text: c.have > 0 ? `The notes are behind: the box scores have him at ${n(c.total)} career ${w}, ${c.have} shy of ${n(c.target)}, not ${c.said}.` : `The notes are behind: the box scores have him at ${n(c.total)} career ${w}, past ${n(c.target)}.`, live: false }; continue; }
+    // 0.340.0: the number a team's record leaves to a sentence not shown, found from his games
+    if (c.thatMany) { l.hook = { text: `That many: ${c.n}+ ${c.word} (the box scores have the team ${c.w}-${c.l} in his games with ${c.n} or more, regular season).`, live: false }; continue; }
     // 0.338.0: a career total, and the distance to the name it is chasing
     if (c.careerTotal) {
       const w = WORD[c.stat] || c.stat, n = (x) => x.toLocaleString("en-US"), a = c.away;
@@ -1742,6 +1790,15 @@ function runOver(line, t, box, today) {
   if (line.player || !line.dated?.d || !RUN_ANY.test(t) || !/\bwins\b|\bwon\b/i.test(t) || /\blos(?:s|ses|ing)\b/i.test(t)) return false;
   return (box?.games || []).some((g) => g.d > line.dated.d && g.d < today && g.pf != null && g.pf < g.pa);
 }
+/** 0.340.0: "to record a 50-point game" (a typo of "point" too): -> { n, stat, word } or null; not a count of them ("his 5th 40-point game") or another season's. */
+const MON_SAY = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
+const ONE_N_GAME = /\b(?:record|post|have|score|tally|log|put up|had|recorded|posted|scored|tallied|logged)(?:ed|s)? an? (\d{2})-(point|ponit|piont|pont|rebound|assist) (?:game|performance|outing)\b/i;
+export function oneNGame(text) {
+  const t = plain(text), m = ONE_N_GAME.exec(t);
+  if (!m || /\b(?:career|this season|last season|in (?:19|20)\d\d|\d{1,2}\/\d{1,2}|(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2})\b|\b\d{1,3}(?:st|nd|rd|th) (?:career )?\d{2}-(?:point|rebound|assist)/i.test(t)) return null;
+  const word = /^p/i.test(m[2]) ? "point" : m[2].toLowerCase();
+  return { n: +m[1], stat: { point: "pts", rebound: "reb", assist: "ast" }[word], word };
+}
 export function closedEvent(line, { box = null, today } = {}) {
   if (!today) return null;
   const t = plain(line.text), d = line.facts || describe(line.text, line);
@@ -1762,7 +1819,7 @@ export function closedEvent(line, { box = null, today } = {}) {
   const since = games.filter((g) => g > when).length;
   // A stretch against the start of the season ("averaging 108.0 over the past 5 games after averaging 120.7 the first 7") is now.
   const stretch = /\b(?:past|last) (?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) (?:games|GP|contests)\b|\bsince entering\b|\bper overall\b|\boverall this season\b|\b\d+ (?:straight|consecutive) games\b[^.]{0,40}\bthis season\b/i.test(t);
-  const singleGame = OPENER.test(t) || DEBUT.test(t) || /\bin (?:his|her|their) return\b|\breturn to play\b/i.test(t) || (FIXED_WINDOW.test(t) && !stretch) || /\bin a (?:single )?game\b|\btraveled to\b|\b(?:passed|surpassed|moved past|eclipsed|overtook)\b[^.]{0,80}\bon (?:\w+\.? \d|\d)/i.test(t);
+  const singleGame = (line.dated?.how || "").startsWith("box score: his only") || OPENER.test(t) || DEBUT.test(t) || /\bin (?:his|her|their) return\b|\breturn to play\b/i.test(t) || (FIXED_WINDOW.test(t) && !stretch) || /\bin a (?:single )?game\b|\btraveled to\b|\b(?:passed|surpassed|moved past|eclipsed|overtook)\b[^.]{0,80}\bon (?:\w+\.? \d|\d)/i.test(t);
   // 0.157.0: a run in the past tense whose last printed date the team has played past is over (or the count is old):
   // "consecutive" alone no longer makes it a live streak.
   // 0.158.0: the past-tense verb can come anywhere ("With 29 points … on Nov. 10th, he recorded his seventh consecutive
@@ -1884,6 +1941,10 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // 0.158.0: a sentence the next column cut off ("Only had more than 6 rebounds once over the past 6 games after.", Houston 11/25)
   if (/\b(?:after|before|and|or|the|of|with|to|for|while|when|than|by|from|a|an|as|but)\.?$/i.test(t.trim()) && !/\b(?:and|or) (?:more|counting|so on)\.?$/i.test(t.trim())) return "garbled (cut off mid-sentence)";
   { const cant = cantBeThisSeason(line.text, { box, playerId: line.playerId }); if (cant) return cant; }
+  // 0.340.0 (the 12/15/26 review, finding 11; his 12/3 rule: take the number from the sentence before, or don't show the line):
+  // a line still pointing back to a number or a feat it doesn't say ("that many threes", "such games") after the reader and
+  // the checks have looked for it
+  if (!line.thatMany && dangling(line.text)) return "points back to a sentence not shown (the number isn't in it)";
   // 0.163.0: a game the box scores place in another season (checkDates), in a line that doesn't say it is about this one
   if (line.dateCheck?.otherSeason && !THIS_SEASON_RE.test(t)) return line.dateCheck.lastSeason ? `last season's game (${+line.dateCheck.lastSeason.slice(5, 7)}/${+line.dateCheck.lastSeason.slice(8, 10)}/${line.dateCheck.lastSeason.slice(2, 4)} vs. ${line.dateCheck.opp})` : `an earlier season's game (on ${+line.dateCheck.said.slice(5, 7)}/${+line.dateCheck.said.slice(8, 10)} this season the team played ${line.dateCheck.played}, not ${line.dateCheck.opp})`;
   // Layout damage: a bio-table row ("… on Virginia / USA 8th Season 10/21/26 vs UTA") or two columns read across.
@@ -1903,6 +1964,10 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // (checkBehind: teamCount.short) is another season's line, unless it carries a date of this season
   if (line.teamCount?.short && !DATED.test(t)) return `another season's line (the notes say ${line.teamCount.said} this season; the box scores have ${line.teamCount.have})`;
   if (seasonStart && /\bthis season\b/i.test(t) && !t.includes(curTag) && fullDates.length && fullDates.every((x) => x < seasonStart)) return "last season's note (its dates are all before this season)";
+  // 0.340.0 (the 12/15/26 review: the Spurs' "this is the fifth time in franchise history that the Spurs have multiple Rising
+  // Stars selections in the same season", from 2025-26): All-Star weekend's selections are named in late January; before
+  // then a line about this season's is another season's
+  if (today && /\b(?:Rising Stars|All-Star (?:selections?|starters?|reserves?|nods?|berths?))\b/i.test(t) && /\b(?:this|same) (?:season|year)\b|\bthis is the\b/i.test(t) && (+today.slice(5, 7) >= 8 || today.slice(5) < "01-20")) return "another season's line (this season's Rising Stars and All-Star selections aren't named until late January)";
   // A title from past seasons ("Third consecutive NBA blocks champion"): background now, a storyline again from March,
   // when he could add another (the user, 11/15).
   if (/\b(?:champion|scoring title|blocks title|rebounding title|assists title)\b|\blead(?:s|ing)? the (?:league|NBA) in [^.]{0,40}\b(?:consecutive|straight) seasons\b/i.test(t) && !/\b(?:this season|on pace|currently|so far)\b/i.test(t)

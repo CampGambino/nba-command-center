@@ -473,6 +473,23 @@ function lastTwoLines(flow, teams) {
  *    it in his team's last game, with how often it has happened this season.
  */
 export const BY10 = { run: 2, losses: 3, swingMakes: 3, fullDays: 4 };
+/**
+ * 0.340.0 (the 12/15/26 review: "#230 ends 'Catch…' (loses the 59 threes), #254 ends 'Contested Shots Per…', #173 ends
+ * 'This…'"; the 12/14 review, finding 17): a long notes line is cut where a sentence or a list item ends, not inside one. Up to
+ * NOTE_CUT.slack over the cap it is kept whole; past that, the last whole sentence or list item inside the cap (none: a word,
+ * with "…" as before).
+ */
+export const NOTE_CUT = { cap: 240, slack: 40, least: 100 };
+export const ONE_OFF_DAYS = 14;   // 0.340.0: his shelf for a one-off game (12/8 ruling 4)
+export function cutNotes(text) {
+  const t = String(text || "");
+  if (t.length <= NOTE_CUT.cap + NOTE_CUT.slack) return t;
+  const head = t.slice(0, NOTE_CUT.cap);
+  const ends = [...head.matchAll(/[.!?](?=\s+[A-Z"“])|;(?=\s)/g)].map((m) => ({ at: m.index, list: m[0] === ";" })).filter((x) => x.at >= NOTE_CUT.least);
+  const e = ends[ends.length - 1];
+  if (e) return e.list ? `${t.slice(0, e.at)}; …` : t.slice(0, e.at + 1);
+  return t.slice(0, NOTE_CUT.cap - 3).replace(/\s+\S*$/, "") + "…";
+}
 export function flowTeamLines(flow, teams, today = null) {
   const out = [], B = flow?.by10 || {}, md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   const tris = Object.keys(B);
@@ -481,7 +498,7 @@ export function flowTeamLines(flow, teams, today = null) {
   const lossRank = (n) => tris.filter((t) => B[t].upL > n).length + 1;
   for (const t of tris) {
     if (!teams.has(t)) continue;
-    const x = B[t], n = x.run.length;
+    let x = B[t]; const n = x.run.length;
     if (n >= BY10.run) {
       const next = n + 1;
       out.push({ team: t, kind: "team", key: `blown10|${t}`, rare: next > seasonLongest, score: 3.2 + 0.4 * (n - 2) + (next > seasonLongest ? 0.3 : 0),
@@ -495,8 +512,13 @@ export function flowTeamLines(flow, teams, today = null) {
 
     }
     // 0.81: a lead of 15+ held in the 4th quarter and lost (or won back), with the league's record in such games.
+    // 0.340.0 (the 12/15/26 review: Denver's comeback from 19 down on 10/24 and Portland's on 11/29 shown weeks on; his 14-day
+    // shelf for one-offs, 12/8 ruling 4): a game in these lines is said for 14 days; with none left, no line (the league's
+    // record in such games still counts every one)
+    const fresh = (gs) => (today ? (gs || []).filter((g) => g.d && (Date.parse(today) - Date.parse(g.d)) / 864e5 <= ONE_OFF_DAYS) : gs || []);
+    const W = tris.reduce((a, o) => a + (B[o].lateW || 0), 0), L = tris.reduce((a, o) => a + (B[o].lateLost || []).length, 0);
+    x = { ...x, lateLost: fresh(x.lateLost), lateWon: fresh(x.lateWon) };
     if ((x.lateLost || []).length || (x.lateWon || []).length) {
-      const W = tris.reduce((a, o) => a + (B[o].lateW || 0), 0), L = tris.reduce((a, o) => a + (B[o].lateLost || []).length, 0);
       const fmt = (g, k) => `${g[k]} ${k === "lead" ? "up on" : "down to"} ${g.opp} ${md(g.d)}`;
       if (x.lateLost.length) out.push({ team: t, kind: "team", key: `late15|${t}|lost`, rare: true, score: 3.3 + 0.3 * (x.lateLost.length - 1),
         text: `${t} has lost ${x.lateLost.length === 1 ? "a game" : `${x.lateLost.length} games`} it led by 15+ in the 4th quarter (${x.lateLost.map((g) => fmt(g, "lead")).join(", ")}); teams with such a lead are ${W}-${L} this season` });
@@ -827,7 +849,7 @@ function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}) {
       // 0.203.0: a long line loses a parenthetical aside before it is cut ("…in clutch situations (score margin within five
       // five-or-fewer minutes left)." read "…in clutch…" with the point gone).
       const lean = f.text.length > 240 ? f.text.replace(/\s*\([^()]{20,}\)(?=[.;]?\s*$)/, "") : f.text;
-      const body = lean.length > 240 ? lean.slice(0, 237).replace(/\s+\S*$/, "") + "…" : lean;
+      const body = cutNotes(lean);
       // The tag up front ("1 of 2 this season"), the hook behind ("Stays in it with 18+ points tonight").
       const tag = f.tag && f.tag !== "Notes" ? `${f.tag} · ` : "";
       // 0.125: a streak the box scores say is over ("Streak over") is history, not tonight's storyline: it keeps its place

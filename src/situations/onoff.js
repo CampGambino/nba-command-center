@@ -88,7 +88,10 @@ export function unitLines({ lineups, teams = new Set(), nameOf = (id, n) => n, g
   const P = lineups?.players || {}, out = [], T = unitTable(lineups).filter((u) => !u.ps.some((p) => gone(P[p]?.[2] || null, u.team)));
   const five = (u) => u.ps.map((p) => last(nameOf(P[p]?.[2], P[p]?.[0]))).join("–");
   const say = (u, tail) => `${u.team}'s ${five(u)} unit is ${sgn(u.m48)} per 48 minutes in ${u.min} minutes together, ${tail} (${UNIT.minMin}+ minutes)`;
-  T.slice(0, UNIT.top).forEach((u, i) => { if (teams.has(u.team) && u.m48 > 0) out.push({ kind: "lineup", team: u.team, key: `unit|${u.team}|${u.ps.join(",")}|top`, score: Math.round((3.3 - 0.25 * i) * 100) / 100, text: say(u, `the NBA's ${i ? `${ord(i + 1)}-best` : "best"} five`) }); });
-  T.slice(-UNIT.bottom).forEach((u) => { if (teams.has(u.team) && u.m48 < 0 && T.length > 1) out.push({ kind: "lineup", team: u.team, key: `unit|${u.team}|${u.ps.join(",")}|bottom`, score: 3.0, text: say(u, "the NBA's worst five") }); });
+  // 0.340.0 (the 12/15/26 review: San Antonio's Fox–Vassell–Wembanyama–Castle–Harper five shown with Fox out): the five's
+  // names go with the line (`needs`), so a five with a player out tonight is not said (tonight.js, the group rule of 0.208.6)
+  const needs = (u) => ({ needs: u.ps.map((p) => nameOf(P[p]?.[2], P[p]?.[0])).filter(Boolean) });
+  T.slice(0, UNIT.top).forEach((u, i) => { if (teams.has(u.team) && u.m48 > 0) out.push({ kind: "lineup", team: u.team, ...needs(u), key: `unit|${u.team}|${u.ps.join(",")}|top`, score: Math.round((3.3 - 0.25 * i) * 100) / 100, text: say(u, `the NBA's ${i ? `${ord(i + 1)}-best` : "best"} five`) }); });
+  T.slice(-UNIT.bottom).forEach((u) => { if (teams.has(u.team) && u.m48 < 0 && T.length > 1) out.push({ kind: "lineup", team: u.team, ...needs(u), key: `unit|${u.team}|${u.ps.join(",")}|bottom`, score: 3.0, text: say(u, "the NBA's worst five") }); });
   return out;
 }

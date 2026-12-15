@@ -231,9 +231,13 @@ export function dangling(s) {
   }
   const rk = s.match(RANKS);
   if (rk && !ANY_STAT.test(s) && /^(?:He|She|They|It)\b/.test(s)) return true;
+  // 0.340.0 (the 12/15/26 review, finding 11): "when Murray tallied that many threes or more" points back too
+  const tm = /\b(?:that|as) many (?:threes|3-pointers|three-pointers|points|rebounds|assists|steals|blocks)\b/i.exec(s);
+  if (tm && !OWN_FEAT.test(s.slice(0, tm.index).replace(/\b\d{1,3}-\d{1,3}\b/g, " "))) return true;
   const m = s.match(BACK_REF);
   if (!m) return false;
-  const before = s.slice(0, m.index);
+  // 0.340.0: before "such games", a count of games ("Vassell's two games ties Manu Ginobili for the most such games") is not the feat
+  const before = /^such (?:an? )?(?:games?|nights?|outings?|contests?|performances?)$/i.test(m[0]) ? s.slice(0, m.index).replace(/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:games?|nights?|outings?|contests?|performances?)\b/gi, " ") : s.slice(0, m.index);
   // "Since Chris Finch took over…, the third most in the NBA during that span" names its own span.
   if (/\bspan\b/i.test(m[0]) && /\bsince\b|\b(?:last|past|first|previous) (?:\w+ )?(?:games?|seasons?|years?|months?|weeks?)\b|\bfrom\b[^.]*\b(?:to|through)\b|\bstretch\b|\b(?:19|20)\d\d\b|\b\d{1,2}\/\d{1,2}\b/i.test(before)) return false;
   return !OWN_FEAT.test(before);

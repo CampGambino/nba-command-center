@@ -195,6 +195,12 @@ export function claimSigs(l, sur = null) {
   if (m) out.add(`t:${l.team}|without|${twLast(m[1])}|${m[3]}`);
   m = t.match(/^(.+?) and (.+?) both out or doubtful: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) in \d{1,2} games without both\b/);
   if (m) for (const n of [m[1], m[2]]) out.add(`t:${l.team}|without|${twLast(n)}|${m[4]}`);
+  // 0.340.0 (the 12/15/26 review, finding 8: "he has played 111 straight games" and Portland's "Has started 113 consecutive
+  // regular season games", which the box scores rule out): one current run of games, played or started, at one length; a
+  // notes count our games check corrected is read at our number
+  { const fix = /Games check: our box scores count (\d{1,4}) straight games played\b/.exec(twFlat(l.text));
+    const run = t.match(/\b(?:has |have )?(?:played|started|appeared) (?:in )?(\d{2,4}) (?:straight|consecutive) (?:regular[- ]season )?games\b/i);
+    if (run && !/\b(?:last|past|first)\s+\d/i.test(t) && !/\b(?:snapped|ended|last season)\b/i.test(t)) out.add(`${who}|gprun|${fix ? +fix[1] : +run[1]}`); }
   // E. a team's net rating over the same stretch ("1-4 since (12/1 on). Since then: 28th in net rating (-10.8)"; "in December so far … (-10.8)")
   const net = t.match(/\bnet rating \(([+-]?\d{1,2}\.\d)\)/), from = /\bin (January|February|March|April|October|November|December) so far\b/.exec(t) ? `${({ October: 10, November: 11, December: 12, January: 1, February: 2, March: 3, April: 4 })[/\bin (\w+) so far\b/.exec(t)[1]]}/1` : (t.match(/\((\d{1,2}\/\d{1,2}) on\)/) || [])[1];
   if (net && from && !l.player) out.add(`t:${l.team}|net|${net[1]}|${from}`);

@@ -5235,7 +5235,7 @@ await bridgeChecks(ok, root);
   // A lead of 15+ held in the 4th quarter and lost, with the league's record in such games.
   const by = (o) => ({ gp: 12, upW: 5, upL: 1, downW: 1, downL: 4, run: [], longest: 1, last: "2026-11-15", lateW: 3, lateLost: [], lateWon: [], ...o });
   const flow = { by10: { NOP: by({ lateLost: [{ lead: 19, opp: "DEN", d: "2026-10-24" }] }), DEN: by({ lateW: 5, lateWon: [{ down: 19, opp: "NOP", d: "2026-10-24" }] }), BOS: by({ lateW: 6 }) } };
-  const L = T.flowTeamLines(flow, new Set(["NOP", "DEN", "BOS"]), "2026-11-16");
+  const L = T.flowTeamLines(flow, new Set(["NOP", "DEN", "BOS"]), "2026-11-05");   // 0.340.0: within the 14 days a one-off game is said
   const tx = (k) => L.find((l) => l.key === k)?.text;
   ok(tx("late15|NOP|lost") === "NOP has lost a game it led by 15+ in the 4th quarter (19 up on DEN 10/24); teams with such a lead are 14-1 this season"
     && tx("late15|DEN|won") === "DEN has won a game it trailed by 15+ in the 4th quarter (19 down to NOP 10/24); teams that far behind in a 4th quarter are 1-14 this season" && !L.some((l) => /^late15\|BOS/.test(l.key)),
@@ -13258,6 +13258,47 @@ fs.mkdirSync(snapDir, { recursive: true });
     && tn9 === fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "tonight.js"), "utf8") && fs.readFileSync(path.join(root, "src", "anticipate", "overlaps.js"), "utf8") === fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "overlaps.js"), "utf8"),
     "0.339.0 (his \"ship the six\", 12/15): one claim told twice is one line also when both call a shooting percentage his career high, when one team's number is in one game on one date, when one league tie is told from each team in it, when one record without a player is told twice in the same number of games, and when one net rating covers the same stretch; last night's lines and the injury lines are folded too. Not folded: a 50-40-90 chase and a season line with the same percentages, another date or month, another record, the two teams' assisted duos, and different facts about one meeting",
     JSON.stringify({ harden: harden.length, mitchell: mitchell.length, murray: murray.length, bos: bos.map((l) => [l.text.slice(0, 30), l.folded?.length]), tie: tie.map((l) => [l.team, l.folded?.length]), inj: inj.map((l) => [l.text.slice(0, 30), l.folded?.length]), net: net.map((l) => [l.kind, l.folded?.length]), duos: duos.length, meet: meet.length }));
+}
+
+// 0.340.0, the 12/15/26 review's finding 8 (the user's Basketball Reference look: Camara has played and started 111 straight,
+// the game of 4/4/25 missed), 9 ("if we have the resources to check and confirm with insanely high confidence"), 10, 11
+// ("Provide the number if we can find and calculate") and the known issues ("go with the fix findings")
+{
+  const F0 = await import("../src/notes/facts.js"), C0 = await import("../src/notes/career.js"), N0 = await import("../src/notes/narrative.js"), T0 = await import("../src/anticipate/tonight.js"), O0 = await import("../src/anticipate/overlaps.js"), U0 = await import("../src/situations/onoff.js");
+  // finding 8: a run of starts longer than his run of games played
+  const gp = F0.checkGamesPlayed([{ text: "Has started 113 consecutive regular season games.", playerId: "9" }, { text: "Has started 80 consecutive regular season games.", playerId: "9" }], [["9", 111, "2026-12-12"]]);
+  const camara = O0.foldTwins([{ kind: "streak", team: "POR", player: "Toumani Camara", text: "Toumani Camara: he has played 111 straight games, the 4th-longest active run in the NBA", score: 4 },
+    { kind: "history", team: "POR", player: "Toumani Camara", text: `POR notes — Toumani Camara: Streak (notes) · Has started 113 consecutive regular season games. → ${gp[0].hook?.text}`, score: 3 }], (l) => l.score);
+  // finding 9: "a 50-point game" dated from his only such game this season, then the 14-day shelf
+  const boxH = { team: "CLE", keys: ["min", "pts"], names: { 3: "James Harden" }, games: [{ d: "2026-11-20", opp: "IND", home: true, pl: { 3: [38, 51] } }, ...["11-22", "11-25", "11-28", "12-01", "12-04", "12-07", "12-10", "12-13"].map((d, j) => ({ d: `2026-${d}`, opp: "CHI", home: j % 2 === 0, pl: { 3: [35, 24] } }))] };   // 8 games since his 51, as on 12/15
+  const harden = F0.annotate([{ text: "Harden is also the 6th player age 37 or older to record a 50-ponit game, joining LeBron James and Steph Curry.", player: "James Harden", playerId: "3", how: "named", score: 3 }], { box: boxH, notesDate: "2026-12-15", teamNames: ["CLE"] })[0];
+  const twoFifty = F0.annotate([{ text: "He is the 6th player to record a 50-point game.", player: "James Harden", playerId: "3", how: "named", score: 3 }], { box: { ...boxH, games: [...boxH.games, { d: "2026-12-14", opp: "BOS", home: true, pl: { 3: [40, 52] } }] }, notesDate: "2026-12-15", teamNames: ["CLE"] })[0];
+  // finding 10: the better of two places; a team's record when he does something is the team's book
+  const tg = (t) => F0.describe(t, {}).tag;
+  // finding 11: "that many", found from his games, or the line goes
+  const tm = C0.thatManyClaim("Denver is 16-2 all-time when Murray tallied that many threes or more.");
+  const g = (v, win) => ({ win, v: (k) => (k === "fg3m" ? v : 0) });
+  const games = [...Array(16).fill(0).map(() => g(7, true)), g(8, false), g(9, false), g(6, true), g(5, false), g(2, true)];
+  // the known issues
+  const old = T0.flowTeamLines({ by10: { DEN: { gp: 25, upW: 5, upL: 1, downW: 1, downL: 4, run: [], longest: 1, last: "2026-12-12", lateW: 4, lateLost: [], lateWon: [{ down: 19, opp: "NOP", d: "2026-10-24" }] } } }, new Set(["DEN"]), "2026-12-15");
+  const LU = { games: [[0, "2026-12-01", "SAS", "LAL"]], iv: [[0, 1, 0, 150 * 60 * 10, 1, 2, 3, 4, 5, 300, 200]], players: { 1: ["De'Aaron Fox", "SAS", "f1"], 2: ["Devin Vassell", "SAS", "f2"], 3: ["Victor Wembanyama", "SAS", "f3"], 4: ["Stephon Castle", "SAS", "f4"], 5: ["Dylan Harper", "SAS", "f5"] } };
+  const units = U0.unitLines({ lineups: LU, teams: new Set(["SAS"]) });
+  const longTwo = "After coming back from a 24-point deficit vs. the Clippers on Dec. 3, the San Antonio Spurs became the first team to win three games where they trailed by 20+ points before the New Year of a season since tracking began in 1997-98. This is the first season since 2016-17 the Spurs have won 20 of their first 25 games of the year.";
+  ok(F0.statedStartRun("Has started 113 consecutive regular season games.") === 113 && gp[0].hook?.text === "Games check: our box scores count 111 straight games played through 12/12, so not 113 straight starts." && !gp[1].hook
+    && camara.length === 1 && camara[0].kind === "streak" && /so not 113 straight starts/.test(camara[0].folded?.[0]?.text || "")
+    && harden.dated?.d === "2026-11-20" && /\(Nov\. 20 vs\. IND\)\.$/.test(harden.text) && F0.trimLines([harden], { box: boxH, today: "2026-12-15", home: true, floor: 0 }).trimmed.length === 1 && !twoFifty.dated && F0.oneNGame("Logged his 5th 40-point game this season.") === null
+    && tg("The Trail Blazers’ 141.8 clutch offensive rating leads the NBA and 98.5 clutch defensive rating is ninth in the league.") === "Leads NBA" && tg("Jokić leads the NBA in assists while Murray is ninth in the league in steals.") === "9th in NBA"
+    && tg("Denver is 16-2 all-time when Murray tallied that many threes or more.") === "Team history" && tg("He trails Bobby Jones (660) for seventh-most steals in franchise history.") === "Team history"
+    && tm && tm.w === 16 && tm.l === 2 && tm.stat === "fg3m" && C0.solveThatMany(tm, games)?.n === 7 && C0.solveThatMany({ ...tm, w: 99 }, games) === null
+    && N0.dangling("Vassell’s two games ties Manu Ginobili for the most such games in Spurs franchise history.") && N0.dangling("Denver is 16-2 all-time when Murray tallied that many threes or more.") && !N0.dangling("Denver is 16-2 all-time when Murray made 7 threes, and 20-3 when he made that many threes or more.")
+    && F0.trimReason({ text: "Vassell’s two games ties Manu Ginobili for the most such games in Spurs franchise history.", player: "Devin Vassell", playerId: "1" }, { today: "2026-12-15" }) === "points back to a sentence not shown (the number isn't in it)"
+    && !F0.trimReason({ text: "Denver is 16-2 all-time when Murray tallied that many threes or more.", playerId: "2", thatMany: { n: 7 } }, { today: "2026-12-15" })
+    && /^another season's line/.test(F0.trimReason({ text: "With Stephon Castle, this is the fifth time in franchise history that the Spurs have multiple Rising Stars selections in the same season." }, { today: "2026-12-15" }) || "")
+    && !F0.trimReason({ text: "With Stephon Castle, this is the fifth time in franchise history that the Spurs have multiple Rising Stars selections in the same season." }, { today: "2027-02-05" })
+    && !old.some((l) => /late15/.test(l.key)) && units.length === 1 && units[0].needs?.join() === "De'Aaron Fox,Devin Vassell,Victor Wembanyama,Stephon Castle,Dylan Harper"
+    && T0.cutNotes(longTwo).endsWith("since tracking began in 1997-98.") && T0.cutNotes("x".repeat(30) + " " + "word ".repeat(48)).length <= 280 && T0.cutNotes("A".repeat(150) + ": One 1 (1st); Two 2 (2nd); " + "Three 3 (3rd); ".repeat(10)).endsWith("; …"),
+    "0.340.0 (the 12/15 review's findings 8-11 and known issues): a run of starts longer than his run of games played is called out and one run told twice is one line; \"a 50-point game\" is dated from his only one this season and goes after the shelf; the better of two places is the tag, and a team's record when he does something is its own book; \"that many\" is found from his games or the line goes; All-Star weekend selections before late January are another season's; a one-off comeback older than 14 days is not said; a five-man unit carries its five names; a long notes line is cut where a sentence or list item ends",
+    JSON.stringify({ gp: gp.map((l) => l.hook?.text), camara: camara.map((l) => [l.kind, l.folded?.length]), harden: [harden.dated, harden.text.slice(-30)], units: units.map((u) => u.needs) }));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

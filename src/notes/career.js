@@ -38,7 +38,7 @@ export function careerBox(file, ids, before) {
   for (const id of ids || []) {
     for (const r of file.players[String(id)] || []) {
       if (!(r[C.date] < before)) continue;
-      games.push({ d: r[C.date], opp: r[C.opp], home: r[C.home] == null ? null : !!r[C.home], pl: { [String(id)]: CAREER_KEYS.map((k) => (C[k] == null ? null : r[C[k]])) } });
+      games.push({ d: r[C.date], opp: r[C.opp], home: r[C.home] == null ? null : !!r[C.home], win: C.result == null ? null : r[C.result] === "W" ? true : r[C.result] === "L" ? false : null, pl: { [String(id)]: CAREER_KEYS.map((k) => (C[k] == null ? null : r[C[k]])) } });   // 0.340.0: win
     }
   }
   return { keys: CAREER_KEYS, games: games.sort((a, b) => a.d.localeCompare(b.d)) };
@@ -53,7 +53,7 @@ export function gamesOf(id, { box = null, cbox = null } = {}) {
     for (const g of B.games) {
       const row = g.pl?.[key];
       if (!row || !(row[k.min] > 0)) continue;
-      out.push({ d: g.d, opp: g.opp, home: g.home, v: (s) => (k[s] == null ? null : row[k[s]]) });
+      out.push({ d: g.d, opp: g.opp, home: g.home, win: g.win ?? (g.pf != null && g.pa != null ? g.pf > g.pa : null), v: (s) => (k[s] == null ? null : row[k[s]]) });   // 0.340.0: win
     }
   }
   return out.sort((a, b) => a.d.localeCompare(b.d));
@@ -435,6 +435,24 @@ export function pctRankAt(league, id, stat, floor) {
   const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p)).map(([, p]) => ({ name: p.name, value: val(p) }));
   const ahead = others.filter((x) => x.value > mine).sort((a, b) => b.value - a.value);
   return { rank: ahead.length + 1, shared: 1 + others.filter((x) => x.value === mine).length, value: mine, ahead, level: others.filter((x) => x.value === mine).map((x) => x.name), label: row[5] };
+}
+/**
+ * 0.340.0 (the 12/15/26 review, finding 11: "Denver is 16-2 all-time when Murray tallied that many threes or more", the number
+ * in a sentence not shown; the user, 12/15: "Provide the number if we can find and calculate"): a team's record when he
+ * reaches a number the sentence doesn't print. -> { w, l, stat, word } or null.
+ */
+export function thatManyClaim(text) {
+  const t = plain(text), m = t.match(/\b(\d{1,3})-(\d{1,3})\b[^.;]{0,40}?\bwhen (?:he|[A-Z][\w'.-]+(?: [A-Z][\w'.-]+)?) (?:has |had |)(?:tallied|made|hit|knocked down|scored|recorded|posted|grabbed|dished|records|makes|hits|scores|posts|tallies|grabs|dishes|has|had) (?:that many|as many) (threes|3-pointers|three-pointers|points|rebounds|assists|steals|blocks)(?: or more)?\b/i);
+  if (!m) return null;
+  const stat = { threes: "fg3m", "3-pointers": "fg3m", "three-pointers": "fg3m", points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk" }[m[3].toLowerCase()];
+  return stat ? { w: +m[1], l: +m[2], stat, word: m[3].toLowerCase() } : null;
+}
+/** The one threshold N at which his games with N or more of the stat give that record (every game's result on file), or null. */
+export function solveThatMany(claim, games) {
+  if (!claim || !games?.length || games.some((g) => g.win == null || g.v(claim.stat) == null)) return null;
+  const hits = [];
+  for (let n = 1; n <= 80; n++) { const s = games.filter((g) => g.v(claim.stat) >= n), w = s.filter((g) => g.win).length; if (w === claim.w && s.length - w === claim.l) hits.push(n); if (!s.length) break; }
+  return hits.length === 1 ? { n: hits[0] } : null;
 }
 /** A player's place in a percentage, among players at the NBA's floor of makes for his team's games so far. Null when he is under it. */
 export function pctRank(league, id, stat) {
