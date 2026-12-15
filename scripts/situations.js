@@ -2043,14 +2043,16 @@ try {
       fs.writeFileSync(path.join(root, "docs", "data", "ledger-index.json"), JSON.stringify({ generatedAt: out.generatedAt, today: watch.today, pk, who }));
       console.log(`ledger: ${cand.all.length} lines -> ${ledger.claims.length} claims (${ledger.claims.filter((c) => c.kinds.length > 1).length} found by two detectors); ${ledger.claims.filter((c) => status(c) === "new").length} new, ${ledger.claims.filter((c) => status(c) === "updated").length} updated`);
       const firstRun = !Object.keys(seen).length; // the first build has nothing to compare with: nothing is "new"
-      const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [], ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) });   // 0.334.0: the words of the lines folded into this one (not shown yet: how is his to settle)
+      const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [], ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) });   // 0.334.0: the words of the lines folded into this one (0.335.0: shown behind a "+1 more" button, his pick 12/15)
       // 0.206.0: a line's table (docs/data/tables.json), found by the words it came with (tonight's copy may carry a tag or
       // a status in front or behind)
       const tbSrc = [...(args.prep?.lines || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const stream = [
-          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}) })),
+          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}),
+            // 0.335.0: the folded words ride on the stream's rows too (the home page's "+1 more" button reads them here)
+            ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) })),
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
           ...(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}),
             // 0.252.0: the pieces too (last night's: +0.3, and −0.45 as the league finds get)

@@ -13098,6 +13098,22 @@ await bridgeChecks(ok, root);
 }
 const snapDir = path.join(root, "tests", "expected");
 fs.mkdirSync(snapDir, { recursive: true });
+// 0.335.0 (the user, 12/15, of three mock-ups of how to show a folded line: "b works"): the home page draws a "+N more"
+// button on a line with folded tellings and keeps their words hidden under it until tapped
+{
+  const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), at = ix.indexOf("const fdBtn = "), build = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const escT = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fdBtn = at < 0 ? null : new Function("esc", `${ix.slice(at, ix.indexOf("\n", at))}; return fdBtn;`)(escT);
+  const h = fdBtn ? fdBtn({ folded: ["Season series · 3 straight: <b>", "A second telling"] }) : "";
+  ok(!!fdBtn && fdBtn({}) === "" && fdBtn({ folded: [] }) === ""
+    && />\+2 more<\/button>/.test(h) && /aria-expanded="false"/.test(h) && /class="fdx" hidden>/.test(h) && h.includes("3 straight: &lt;b&gt;") && (h.match(/<span>/g) || []).length === 2
+    && (fdBtn({ folded: ["one"] }).match(/\+1 more/g) || []).length === 1
+    && (ix.match(/\$\{fdBtn\(l\)\}/g) || []).length === 4
+    && /from: "tonight",[^\n]*\n[^\n]*\n\s*\.\.\.\(l\.folded\?\.length \? \{ folded: l\.folded\.map\(\(f\) => f\.text\) \} : \{\}\) \}\)\),/.test(build),
+    "0.335.0 (his \"b works\", 12/15): a line with folded tellings gets a \"+N more\" button in the Spotlight tiles, the game cards, the ranked lists and the briefing; the folded words are on the page, hidden until tapped, and escaped; a line with none gets no button; the ranked stream carries the folded words",
+    h.slice(0, 200));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
