@@ -2061,7 +2061,16 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   const h = imp[0];
   ok(imp.length === 1 && h.id === "h1" && h.without.w === 0 && h.without.l === 2 && h.with.w === 2 && h.missedInARow === 2,
     "injuries: a regular's record without him; bench players and G League entries left out", JSON.stringify(imp.map((x) => x.text)));
-  ok(/^Tyrese Haliburton OUT \(left hamstring strain\): IND 0-2 without him \(-8\.5 a game\), 2-1 with; A\. Nembhard 10\.0 → 19\.0 pts/.test(h.text), "injuries: line wording, with the teammate whose numbers jump", h.text);
+  // 0.333.5 (his ruling 5 of 12/14, "sure"): a teammate is named on 3 of his own games without the player, not 2, and the games
+  // printed are his. Two games missed: no teammate. A third missed game in which Nembhard also sat: still two of his own, no
+  // teammate. A third he played: named, "(3 games)". Two teammates on different counts: each count beside its name.
+  const g3 = (d, pf, pa, tPts, extra = {}) => ({ d, pf, pa, pl: { h1: line(0, 0), ...(tPts == null ? {} : { t1: line(33, tPts) }), z1: line(10, 2), ...extra } });
+  const with3 = (third) => ({ IND: { ...files.IND, games: [...files.IND.games, third] } });
+  const sat = injuryImpacts([{ ...R[0], date: "11/12/2026" }], with3(g3("2026-11-11", 98, 102, null)), { date: "2026-11-12" })[0], played = injuryImpacts([{ ...R[0], date: "11/12/2026" }], with3(g3("2026-11-11", 98, 102, 19)), { date: "2026-11-12" })[0];
+  const IMP = await import("../src/injuries/impact.js");
+  ok(h.text === "Tyrese Haliburton OUT (left hamstring strain): IND 0-2 without him (-8.5 a game), 2-1 with" && h.movers.length === 0
+    && !/Nembhard/.test(sat.text) && /^Tyrese Haliburton OUT \(left hamstring strain\), after missing 3 straight: IND 0-3 without him \(-7\.0 a game\), 2-1 with; A\. Nembhard 10\.0 → 19\.0 pts without him \(3 games\)$/.test(played.text) && IMP.MATE_GP === 3,
+    "injuries (0.333.5, his ruling 5): a teammate whose numbers jump is named on 3 of his own games without the player, and the games printed are his", JSON.stringify([h.text, sat.text, played.text]));
   ok(injuryImpacts([{ ...R[0], date: "11/12/2026" }], files, { date: "2026-11-11" }).length === 0, "injuries: another night's entries are ignored");
   // The report overrules the storylines: Out removes a player's other lines; Questionable marks them.
   const watch = { today: "2026-11-11", games: [{ id: "g", awayTri: "WAS", homeTri: "IND", start: "2026-11-12T00:00Z" }], teams: [{ team: "IND", items: [
@@ -3932,6 +3941,23 @@ await bridgeChecks(ok, root);
   const few = F.trimLines([{ text: "Chicago recorded 57 rebounds in the season opener at TOR (10/21), which marked the third-highest rebound total in a season opener in franchise history.", score: 2 }, { text: "The HEAT are currently in their 39th season in franchise history.", score: 3 }], { box, today: "2026-11-13", home: true });
   ok(few.keep.length === 1 && few.keep[0].kept === "few lines tonight" && few.trimmed.length === 1 && few.trimmed[0].trimmed === "filler",
     "notes, trimming isn't too strict: a team with few lines keeps its best past one-offs (never filler)");
+  // 0.333.5 (the 12/14/26 review, judgment call 1; the user, 12/14: "that's fine suggestion"): the few-lines floor stays, but
+  // a past one-off older than 28 days never comes back. Philadelphia, 12/14: Embiid's two (10 and 20 days old) return,
+  // Simons's first of 10/28-10/31 (44 days) does not, though it scores highest.
+  {
+    const dd = []; for (let t = Date.parse("2026-10-21T12:00:00Z"); t < Date.parse("2026-12-14T12:00:00Z"); t += 2 * 864e5) dd.push(new Date(t).toISOString().slice(0, 10));
+    const phi = { team: "PHI", keys: ["starter", "min", "pts"], names: { 1: "Joel Embiid", 2: "Anfernee Simons" }, games: dd.map((d) => ({ d, opp: "ZZZ", home: true, pf: 110, pa: 100, pl: { 1: [1, 30, 25], 2: [1, 30, 20] } })) };
+    const r = F.trimLines([
+      { text: "Embiid recorded his 1,116th career offensive rebound vs. WAS (12/4), passing Charles Barkley for third in franchise history.", player: "Joel Embiid", playerId: "1", score: 5 },
+      { text: "Embiid posted his 267th career game with 20 points and 10 rebounds vs. MIA (11/24).", player: "Joel Embiid", playerId: "1", score: 4 },
+      { text: "Simons became the first 76er to make five threes in each of his first two games with the team (10/28-10/31).", player: "Anfernee Simons", playerId: "2", score: 6 },
+      { text: "The 76ers are 8-0 this season when leading after three quarters.", score: 3 },
+      { text: "Maxey is averaging 27.1 points this season, fifth in the NBA.", score: 3 }], { box: phi, today: "2026-12-14", home: true });
+    const backed = r.keep.filter((l) => l.kept === "few lines tonight").map((l) => l.text.slice(0, 12));
+    ok(r.keep.length === 4 && backed.length === 2 && backed.every((t) => /^Embiid/.test(t)) && r.trimmed.length === 1 && /^Simons/.test(r.trimmed[0].text) && F.pastAge(r.trimmed[0].trimmed) === 44 && F.BACK.days === 28
+      && F.pastAge("past one-off (its latest date is 31 days old; what it counts is as of then)") === 31 && F.pastAge("past one-off (season opener, over three weeks ago)", { box: phi, today: "2026-11-15" }) === 25 && F.pastAge("filler") === null,
+      "0.333.5 (his ruling 1 of 12/14): a team with few lines gets its best past one-offs back, but none older than 28 days", JSON.stringify({ keep: r.keep.map((l) => [l.kept, l.text.slice(0, 30)]), trimmed: r.trimmed.map((l) => l.trimmed) }));
+  }
   const twin = F.trimLines([{ text: "Caleb Wilson became the first rookie in Bulls history to tally at least four steals and four 3FGM in a single game after tallying 24 points vs. PHI (11/2).", player: "Caleb Wilson" },
     { text: "Wilson is the first rookie in Bulls history to tally four-plus steals and four-plus 3FGM in a single game.", player: "Caleb Wilson" },
     { text: "Powell is the first player in the NBA this season to score 30-plus points without missing from inside the arc.", player: "Norman Powell" }], { box, today: "2026-11-13", home: true, floor: 0 });
@@ -8648,8 +8674,21 @@ await bridgeChecks(ok, root);
       if (i % 2 === 0) rows2.push({ id: `d${i}`, d, h: "DDD", a: "EEE", hs: 110, as: 100, pl: { ...(late && i % 6 !== 0 ? { dd: pl({ min: 30, pts: 10, reb: 15 }) } : late ? {} : { dd: pl({ min: 30, pts: 10, reb: 2 }) }), e: pl({ side: 1, min: 30, pts: 5, reb: 1 }) } }); }
     const L2 = C.sinceLeaderLines({ rows: rows2, names: { a: "A", z: "Z", dd: "D", e: "E" }, today: "2026-12-02" });
     const per = L2.find((l) => /a game/.test(l.text) && /rebounds/.test(l.text));
-    ok(per && per.player === "D" && C.sinceNeed(10) === 7 && C.sinceNeed(6) === 4 && C.sinceNeed(4) === 3 && C.sinceNeed(2) === 3,
-      "leaders since a date (0.227.0): two-thirds of his own team's games (rounded up, 3 at least), so a player who missed some of a shorter schedule still counts", JSON.stringify(L2.map((l) => l.text)));
+    ok(per && per.player === "D" && C.sinceNeed(10) === 7 && C.sinceNeed(6) === 4 && C.sinceNeed(4) === 3 && C.sinceNeed(2) === 2,
+      "leaders since a date (0.227.0): two-thirds of his own team's games (rounded up; 0.333.5: with no 3-game floor on who is compared), so a player who missed some of a shorter schedule still counts", JSON.stringify(L2.map((l) => l.text)));
+  }
+  // 0.333.5 (his ruling 4 of 12/14: "the since 12/7 means since 12/7, it's three games for barnes but two for wembanyama"):
+  // TOR plays 12/7, 12/10, 12/13 (Barnes 35 a game); SAS plays 12/8 and 12/12 (Wembanyama 40.5). Over the season before,
+  // a third player leads. Since 12/7 the real leader has two games, so nobody "leads since 12/7"; the 3-game floor is
+  // only the leader's. On the old code Barnes got the line.
+  {
+    const rows3 = [], day3 = (i) => new Date(Date.UTC(2026, 9, 21 + i)).toISOString().slice(0, 10);
+    for (let i = 0; i < 47; i += 2) rows3.push({ id: `t${i}`, d: day3(i), h: "TOR", a: "XXX", hs: 110, as: 100, pl: { sb: pl({ min: 34, pts: 22 }), top: pl({ side: 1, min: 34, pts: 33 }) } }, { id: `w${i}`, d: day3(i), h: "SAS", a: "YYY", hs: 110, as: 100, pl: { vw: pl({ min: 30, pts: 24 }) } });
+    for (const d of ["2026-12-07", "2026-12-10", "2026-12-13"]) rows3.push({ id: `T${d}`, d, h: "TOR", a: "ZZZ", hs: 110, as: 100, pl: { sb: pl({ min: 36, pts: 35 }) } });
+    for (const [d, p] of [["2026-12-08", 45], ["2026-12-12", 36]]) rows3.push({ id: `S${d}`, d, h: "SAS", a: "ZZZ", hs: 110, as: 100, pl: { vw: pl({ min: 34, pts: p }) } });
+    const L3 = C.sinceLeaderLines({ rows: rows3, names: { sb: "Scottie Barnes", vw: "Victor Wembanyama", top: "Season Leader" }, today: "2026-12-14" }).filter((l) => /points/.test(l.text));
+    ok(!L3.some((l) => /^Since 12\/7, Scottie Barnes leads the league in points(?: a game|:)/.test(l.text)) && !L3.some((l) => /Wembanyama leads the league in points a game/.test(l.text) && /in 2 games/.test(l.text)),
+      "0.333.5 (his ruling 4): a since-date leader is by the date: a player with every game his team played since is in the comparison, and when he leads with under 3 games nobody gets the line", JSON.stringify(L3.map((l) => l.text)));
   }
 }
 

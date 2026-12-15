@@ -465,10 +465,18 @@ export function fisher(a, n, c, m) {
 // a player counts a game when he played two-thirds of HIS OWN team's games since the date (rounded up), and at least
 // SINCE.games. It was 70% of the most games anyone had played, and at least 5: Giannis, in all 4 of Miami's games since
 // 11/23, was left out of "Since 11/23, Donovan Clingan leads the league in rebounds a game (12.8 …)" with 13.8.
+//
+// 0.333.5 (the 12/14/26 review, judgment call 5: "Since 12/7, Scottie Barnes leads the league in points: 105 total and 35.0 a
+// game (3 games …)" when Victor Wembanyama had 40.5 in both of San Antonio's games since; the user, 12/14: "the since 12/7
+// means since 12/7, it's three games for barnes but two for wembanyama. if you want all players' last three games, then
+// you need to compensate for that"). THE RULE: a since-date claim is by the date. Everyone with two-thirds of his own
+// team's games since the date is in the comparison, however few that is. SINCE.games (3, Claude's) no longer keeps anyone
+// out of it: it only decides whether the leader gets a line. When the real leader has fewer, no one "leads since" that
+// date, and the finder's longer stretches are tried as before.
 export const SINCE = { days: [7, 10, 14, 21, 28, 35, 42, 56], share: 2 / 3, games: 3, part: 0.6 };
 const SINCE_STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["stl", "steals"], ["blk", "blocks"], ["fg3m", "threes"]];
 /** Games a player needs to count a game over a stretch in which his team played `teamGames`. */
-export const sinceNeed = (teamGames) => Math.max(SINCE.games, Math.ceil(SINCE.share * teamGames - 1e-9));
+export const sinceNeed = (teamGames) => Math.max(1, Math.ceil(SINCE.share * teamGames - 1e-9));
 /**
  * A player leading the league in a stat since a date, when he doesn't lead it for the season: the longest stretch back
  * (SINCE.days) he leads it. Two ways (0.202.0; the user, 11/30: "you may have to incorporate league leaders with totals as
@@ -489,6 +497,7 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     const ok = ([, gs]) => mode !== "avg" || gs.length >= sinceNeed(teamGames(gs[gs.length - 1].team, from));
     const ranked = pool.filter(ok).map(([id, gs]) => { const t = gs.reduce((a, x) => a + x[k], 0); return [id, mode === "avg" ? t / gs.length : t, gs.length]; }).sort((a, b) => b[1] - a[1]);
     const shown = (v) => (mode === "avg" ? v.toFixed(1) : String(Math.round(v)));   // as the line prints it
+    if (mode === "avg" && ranked[0] && ranked[0][2] < SINCE.games) return null;   // 0.333.5: the real leader has too few games for a line, and nobody else leads
     return ranked[0] && (!ranked[1] || ranked[0][1] > ranked[1][1]) ? { id: ranked[0][0], v: ranked[0][1], g: ranked[0][2], next: ranked[1], tied: ranked[1] ? ranked.slice(1).filter((r) => shown(r[1]) === shown(ranked[1][1])).length : 0 } : null;
   };
   const day = (n) => { const d = new Date(`${today || last}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };

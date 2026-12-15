@@ -18,6 +18,13 @@ import { withWithout, roster } from "../situations/withwithout.js";
 import { nameKey, shortReason } from "./report.js";
 
 export const MIN_MPG = 18, MIN_GP = 3;
+/**
+ * 0.333.5 (the 12/14/26 review, judgment call 8: "J. Landale 6.8 → 10.5 pts without him (10 games)" rested on Landale's 2 of
+ * the 10, and the VanVleet card's "M. Smart 5.2 → 17.5 … (4 games)" on Smart's 2 of the 4; the user, 12/14: "sure"). A
+ * teammate named in a "without him" line needs MATE_GP of his own games without the player (it was 2; the 3 is Claude's),
+ * and the games printed are his, not the team's.
+ */
+export const MATE_GP = 3;
 const WEIGHT = { Out: 1, Doubtful: 0.9, Questionable: 0.7 };
 const WORD = { Out: "OUT", Doubtful: "DOUBTFUL", Questionable: "QUESTIONABLE" };
 const MOVE = { pts: [3, "pts"], ast: [2, "ast"], reb: [2.5, "reb"], min: [6, "min"] };
@@ -58,11 +65,11 @@ export function injuryImpacts(rows, teamFiles, { date } = {}) {
     const games = [...file.games].sort((a, b) => a.d.localeCompare(b.d)).filter((g) => g.d >= ww.out.since);
     let missedInARow = 0;
     for (let i = games.length - 1; i >= 0 && !((games[i].pl[id]?.[1] ?? 0) > 0); i--) missedInARow++;
-    // Teammates whose numbers move most in the games he missed (2+ such games, 3+ with him).
+    // Teammates whose numbers move most in the games he missed (MATE_GP+ of his own such games, 3+ with him).
     const movers = [];
     if (ww.games.without >= 2) {
       for (const p of ww.players) {
-        if (!p.with || !p.without || p.with.gp < 3 || p.without.gp < 2 || outTonight.has(`${row.team}|${p.id}`)) continue;
+        if (!p.with || !p.without || p.with.gp < 3 || p.without.gp < MATE_GP || outTonight.has(`${row.team}|${p.id}`)) continue;
         for (const [stat, [min]] of Object.entries(MOVE)) {
           const d = p.without[stat] - p.with[stat];
           if (d >= min) movers.push({ id: p.id, name: p.name, stat, with: p.with[stat], without: p.without[stat], games: p.without.gp, size: d / min });
@@ -83,7 +90,9 @@ export function injuryImpacts(rows, teamFiles, { date } = {}) {
     if (ww.games.without === 0) body = `${row.team} hasn't played without him this season (${H.w}-${H.l} with him)`;
     else {
       body = `${row.team} ${W.w}-${W.l} without him${W.margin != null ? ` (${W.margin >= 0 ? "+" : ""}${W.margin.toFixed(1)} a game)` : ""}, ${H.w}-${H.l} with`;
-      if (movers.length) body += `; ${movers.map((m) => `${short(m.name)} ${m.with.toFixed(1)} → ${m.without.toFixed(1)} ${MOVE[m.stat][1]}`).join(", ")} without him (${ww.games.without} games)`;
+      // each teammate's own games: one count when they share it, else beside each
+      const same = movers.every((m) => m.games === movers[0]?.games);
+      if (movers.length) body += `; ${movers.map((m) => `${short(m.name)} ${m.with.toFixed(1)} → ${m.without.toFixed(1)} ${MOVE[m.stat][1]}${same ? "" : ` (${m.games} games)`}`).join(", ")} without him${same ? ` (${movers[0].games} games${movers.length > 1 ? " each" : ""})` : ""}`;
     }
     const fresh = missedInARow === 0 ? 1.3 : missedInARow <= 2 ? 1 : 0.6;
     out.push({

@@ -1790,8 +1790,22 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
 }
 
 /**
+ * 0.333.5 (the 12/14/26 review, judgment call 1: three Philadelphia lines back on the page because its notes had four, one of
+ * them Simons's first of 10/28-10/31, 44 days old; the user, 12/14: "that's fine suggestion"). THE RULE: the few-lines
+ * floor stays, but a past one-off older than BACK.days never comes back. 28 is Claude's (twice his 14-day shelf).
+ * How old a trimmed past one-off is, from the reason it was trimmed with (each is written in trimReason with its days);
+ * the season opener's reason carries no number and is dated from the team's first game. Null when it can't be told.
+ */
+export const BACK = { days: 28 };
+export function pastAge(reason, { box = null, today = null } = {}) {
+  const m = /(\d+) days (?:ago|old)/.exec(String(reason || ""));
+  if (m) return +m[1];
+  const first = (box?.games || []).map((g) => g.d).sort()[0];
+  return /season opener/.test(String(reason || "")) && first && today ? Math.round((Date.parse(today) - Date.parse(first)) / 864e5) : null;
+}
+/**
  * Split a team's lines into kept and trimmed. A team left with fewer than `floor` lines gets its best trimmed
- * past one-offs back (never garbled, filler or wrong-venue ones).
+ * past one-offs back (never garbled, filler or wrong-venue ones; 0.333.5: never one older than BACK.days).
  */
 export function trimLines(lines, { box = null, today, home = null, floor = 4, opp = null } = {}) {
   let keep = [], trimmed = [];
@@ -1865,7 +1879,7 @@ export function trimLines(lines, { box = null, today, home = null, floor = 4, op
     return !twin;
   });
   if (keep.length < floor) {
-    const back = trimmed.filter((l) => /^past one-off/.test(l.trimmed)).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, floor - keep.length);
+    const back = trimmed.filter((l) => /^past one-off/.test(l.trimmed) && !(pastAge(l.trimmed, { box, today }) > BACK.days)).sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, floor - keep.length);
     for (const b of back) { keep.push({ ...b, trimmed: undefined, kept: "few lines tonight" }); trimmed.splice(trimmed.indexOf(b), 1); }
   }
   return { keep, trimmed };
