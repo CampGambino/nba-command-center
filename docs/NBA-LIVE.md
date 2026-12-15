@@ -155,6 +155,19 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   4,364; on 12/10 ESPN's 4,454 read 4,453 in NBA Live). No name the bridge uses changed. **Irving's is coming out of NBA Live on the user's ruling of 12/13** (pasted 12/14: "JJ chose ESPN and NBA.com's 250 for
   2015-16. NBA Live is removing its Basketball Reference correction; Turner's stays."). This side follows from 0.329.0:
   the confirmations row now holds ESPN's count, and the Mavericks' notes read one fewer than it.
+  **12/14 (NBA Live 2026.12.14.3 and 2026.12.14.4; its notes, pasted by the user; this side 0.332.4).** NBA Live took 14 more
+  lines from this side's check of 37 (`src/data/boxchecks/season-lines-2026-12-14.json`): the ones in stats it reads from
+  ESPN's career page (points, rebounds, steals, blocks, free throws made, games played). It takes a line only when it makes
+  ESPN's career total wrong, not only the season's line, so DeAndre Jordan's 2011-12 blocks are out (134 is right for the
+  season, but his career 1,581 is ESPN's, the NBA Guide's and Basketball Reference's: another season offsets it) and so are
+  Anthony Davis's 2017-18 rebounds. **The user's rule (12/14): when sources disagree, two beat one, one vote an
+  organization (the NBA for NBA.com and the Guide; ESPN; Basketball Reference).** ESPN and Basketball Reference agree on
+  Davis's 832, so ESPN's 8,874 stands on both sides. A season split between teams is checked against ESPN's team rows
+  added up, never its "Totals" row (Jevon Carter's 2022-23: the Totals row says 81 games and 651 points, the rows add a
+  Boston game of 2 points he did not play). **This side now corrects the same way** (0.332.4, `src/espn/linefixes.js`,
+  `src/data/espn-season-line-fixes.json`: 34 lines applied where ESPN's career page is read, while ESPN still shows the
+  wrong number; 3 held with their reason). Format for a new line, unchanged: ESPN id, player, season, stat, ESPN's
+  number, right number. Nothing the bridge uses changed.
 - **The user's rulings of 12/13 (NBA Live's note, pasted 12/14), as they bear on this side.** (1) A game that does not
   count (Cup final, play-in, preseason, All-Star or exhibition) is out of season and career numbers, and its records
   belong to games of the same kind; NBA Live stands its season, career, streak, milestone and record cards down for
