@@ -6832,6 +6832,23 @@ await bridgeChecks(ok, root);
       "0.333.8 (finding 1): a club of players at per-game marks is recounted from every player's season (70% of his team's games), and only when every mark in the sentence was read, the club is the whole league's, and he is in our own list",
       JSON.stringify([club("McDaniels is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.")]));
   }
+  // 0.333.9 (the 12/14/26 review, finding 14): Dallas's "The 37-point victory marked Dallas' largest margin of victory this season
+  // and its largest in franchise history against the Nets", from 11/8, was a top notes line 36 days on. A sentence whose
+  // subject is the game itself is that game's recap: with a date the box scores back it is trimmed after two games or a week.
+  // A date from the neighbouring sentence alone still ages nothing (12/10: it dated a current "over his last 6 games" line
+  // to 10/31), so the same line dated that way stays.
+  {
+    const F = await import("../src/notes/facts.js");
+    const dd = []; for (let t = Date.parse("2026-10-21T12:00:00Z"); t < Date.parse("2026-12-14T12:00:00Z"); t += 2 * 864e5) dd.push(new Date(t).toISOString().slice(0, 10));
+    const dal = { team: "DAL", keys: ["starter", "min", "pts"], names: { 1: "A" }, games: dd.map((d) => ({ d, opp: "ZZZ", home: true, pf: 110, pa: 100, pl: { 1: [1, 30, 20] } })) };
+    const text = "The 37-point victory marked Dallas' largest margin of victory this season and its largest in franchise history against the Nets.";
+    const tr = (line) => F.trimReason(line, { box: dal, today: "2026-12-14", home: true, opp: "MIL" });
+    ok(/^past one-off \(36 days ago, \d+ games since\)$/.test(tr({ text, dated: { d: "2026-11-08", how: "paragraph and box score" } }) || "")
+      && tr({ text, dated: { d: "2026-11-08", how: "paragraph" } }) === null && tr({ text }) === null
+      && /^past one-off/.test(tr({ text: "The win snapped a four-game losing streak against Brooklyn.", dated: { d: "2026-11-08", how: "box score" } }) || "")
+      && tr({ text: "The Mavericks have the largest margin of victory in the NBA this season.", dated: { d: "2026-11-08", how: "paragraph and box score" } }) === null,
+      "0.333.9 (finding 14): a sentence whose subject is the game itself (\"The 37-point victory marked …\") is that game's recap once the box scores date it; a date from the sentence before alone still ages nothing", JSON.stringify([tr({ text, dated: { d: "2026-11-08", how: "paragraph and box score" } }), tr({ text, dated: { d: "2026-11-08", how: "paragraph" } })]));
+  }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {
     const { buildLines, dropDoubled } = await import("../src/notes/pdf-layout.js");

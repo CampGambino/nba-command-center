@@ -1713,7 +1713,12 @@ export function closedEvent(line, { box = null, today } = {}) {
   // steals", shown 19 days later), and "career-best" or "this season" inside such a telling is that night's count too
   // ("Scored a career-high 18 points with a career-best 9 rebounds … on Nov. 19", "Logged his third game this season
   // with 15+ REB … at Atlanta (Nov. 20)"): a recap, kept two games or a week like any other.
-  const pastTelling = since >= 1 && (PAST_LEAD.test(t) || /^(?:The )?(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}|\d{1,2}\/\d{1,2}) (?:game|win|loss|victory|contest) (?:marked|was|gave|made)\b/i.test(t)) && !PRESENT.test(t);
+  // 0.333.9 (the 12/14/26 review, finding 14: Dallas's "The 37-point victory marked Dallas' largest margin of victory this season
+  // and its largest in franchise history against the Nets", from 11/8 and dated there by the box score, was one of its
+  // three top notes lines 36 days on, on a night against another team): a sentence whose subject is the game itself ("The
+  // win marked …", "The 37-point victory was …", "The loss snapped …") is that game's recap, with no date in its opening.
+  const GAME_SUBJECT = /^The (?:\d{1,3}-point |[a-z]+-point |(?:road|home|overtime|comeback|wire-to-wire|blowout) )?(?:win|victory|loss|defeat|triumph|comeback) (?:marked|was|gave|made|moved|improved|snapped|ended|extended|dropped|pushed)\b/i;
+  const pastTelling = since >= 1 && (PAST_LEAD.test(t) || GAME_SUBJECT.test(t) || /^(?:The )?(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}|\d{1,2}\/\d{1,2}) (?:game|win|loss|victory|contest) (?:marked|was|gave|made)\b/i.test(t)) && !PRESENT.test(t);
   const openWords = OPEN.test(pastTelling ? t.replace(/\bgames? (?:this season )?with\b|\bcareer-best\b|\bthis season\b/gi, " ") : t);
   const live = !!line.matchup || line.kind === "pass" || line.kind === "next" || !!line.hook?.live;
   const open = !singleGame && (closedRun ? live : stretch || openWords || /\branks? (?:t-)?\w+ in (?:the )?(?:NBA|league)\b/i.test(t) || d.type === "club" || d.type === "race" || d.type === "streak" || live);
