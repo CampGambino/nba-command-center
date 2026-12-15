@@ -162,8 +162,8 @@
   },
   "KXNBATEAMTOTAL": {
    "title": "NBA Team Total",
-   "events": 2,
-   "markets": 76
+   "events": 3,
+   "markets": 114
   },
   "KXNBAGAME": {
    "title": "NBA Game",
@@ -272,8 +272,8 @@
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
-   "events": 2,
-   "markets": 16
+   "events": 3,
+   "markets": 24
   },
   "KXNBARETIRE": {
    "title": "NBA Retirement",
@@ -362,8 +362,8 @@
   },
   "KXNBASPREAD": {
    "title": "NBA Spread",
-   "events": 2,
-   "markets": 66
+   "events": 3,
+   "markets": 99
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
@@ -527,8 +527,8 @@
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
-   "events": 2,
-   "markets": 58
+   "events": 3,
+   "markets": 87
   },
   "KXNBA2QSPREAD": {
    "title": "NBA 2nd Quarter Spread",
@@ -702,25 +702,25 @@
   "KXNBARECORD-27BEST": "San Antonio 51%",
   "KXNBARECORD-27WORST": "Sacramento 68%",
   "KXNBA-27": "San Antonio 26%",
-  "KXNBAEAST1SEED-26": "Boston 42%",
+  "KXNBAEAST1SEED-26": "Boston 43%",
   "KXNBACOY-27": "Chris Finch 19%",
   "KXNBANORTHWEST-26": "Minnesota 59%",
-  "KXNBAATLANTIC-26": "Boston 62%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
+  "KXNBAATLANTIC-26": "Boston 60%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
   "KXNBASOUTHEAST-26": "Miami 57%",
+  "KXNBAMIMP-27": "Davion Mitchell 32%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBAEAST-27": "Boston 22%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBAMIMP-27": "Davion Mitchell 32%",
   "KXNBAEXEC-27": "Tim Connelly 31%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 70%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAFINMVP-27": "Victor Wembanyama 20%",
-  "KXNBAROY-27": "Darius Acuff Jr. 47%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBADPOY-27": "Victor Wembanyama 83%"
+  "KXNBADPOY-27": "Victor Wembanyama 83%",
+  "KXNBAROY-27": "Darius Acuff Jr. 48%"
  }
 }
