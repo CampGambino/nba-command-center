@@ -1166,10 +1166,13 @@ try {
         const lf = path.join(root, "docs", "data", "lineups.json");
         if (fs.existsSync(lf)) {
           const LU = JSON.parse(fs.readFileSync(lf, "utf8")), tset = new Set(slate.flatMap((g) => [g.away, g.home])), nameOf = (id, n) => (id && NAMES[id]) || n;
-          const oo = onOffLines({ lineups: LU, teams: tset, nameOf });
+          // 0.333.4: a player whose team now (ESPN's rosters and the NBA's transactions, else his latest box score) is another one
+          const latest = {}; for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) latest[id] = v[0] === 0 ? g.h : g.a;
+          const gone = (id, t) => { if (!id) return false; const now = rosterChanges[id] ? rosterChanges[id].team || "FA" : latest[id]; return Boolean(now) && now !== t; };
+          const oo = onOffLines({ lineups: LU, teams: tset, nameOf, gone });
           // 0.208.19: five-man units and hustle leaders, from the same file (the coverage list's two lineups-page gaps)
           const { unitLines } = await import("../src/situations/onoff.js"), { hustleLines } = await import("../src/situations/hustle.js");
-          const un = unitLines({ lineups: LU, teams: tset, nameOf }), hu = hustleLines({ lineups: LU, teams: tset, nameOf });
+          const un = unitLines({ lineups: LU, teams: tset, nameOf, gone }), hu = hustleLines({ lineups: LU, teams: tset, nameOf });
           prep.lines.push(...oo, ...un, ...hu);
           if (un.length || hu.length) console.log(`units and hustle: ${[...un, ...hu].map((l) => l.text.slice(0, 70)).join("; ")}`);
           if (oo.length) console.log(`on/off: ${oo.map((l) => l.text.slice(0, 70)).join("; ")}`);
@@ -1655,8 +1658,16 @@ const INJURY_LATE_MIN = 90; // a report in use this far behind the clock (aftern
       impact.sort((p, q) => q.score - p.score);
       if (combos.length) console.log(`two out at once: ${combos.map((c) => c.text).join(" | ")}`);
     } catch (e) { warnings.push(`combined absences: ${e.message}`); }
+    // 0.333.4: a team whose report is not in: who it listed Out for each of its last two games and who played in neither
+    // (`carried`; src/injuries/history.js). Not in `players`: the report has not said it. The lines read it (injuryStatus).
+    let carried = [];
+    try {
+      const { carriedOut } = await import("../src/injuries/history.js");
+      carried = carriedOut({ notIn: [...new Set(tonightRows.filter((r) => /not yet submitted/i.test(r.status || "")).map((r) => r.team))], games: perTeam, names: NAMES, today });
+      if (carried.length) console.log(`injury report not in, counted as out from the last reports: ${carried.map((c) => `${c.team} ${c.name} (${c.games} games)`).join(", ")}`);
+    } catch (e) { warnings.push(`carried absences: ${e.message}`); }
     fs.writeFileSync(file, JSON.stringify({ generatedAt: out.generatedAt, date: today, report: { url: report.url, asOf: report.asOf, behind: report.behind },
-      players: tonightRows.map(({ team, name, status, reason, matchup, time }) => ({ team, name, status, reason, matchup, time })), impact }));
+      players: tonightRows.map(({ team, name, status, reason, matchup, time }) => ({ team, name, status, reason, matchup, time })), ...(carried.length ? { carried } : {}), impact }));
     console.log(`injury report ${report.asOf}: ${tonightRows.length} entries tonight, ${impact.length} regulars listed out/doubtful/questionable`);
   } else {
     const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
@@ -1896,6 +1907,20 @@ try {
     const matchupData = fs.existsSync(path.join(root, "docs", "data", "matchups.json")) ? rd("matchups.json") : null;
     const opt = (f) => { try { return rd(f); } catch { return null; } };
     const args = { watch, trends: rd("trends.json"), leaders: rd("leaders.json"), injuries, facts, records, matchups: matchupData, national: opt("national.json"), rest: opt("rest.json"), form: opt("form.json"), fouls: opt("flowstats.json"), prep: opt("prep.json"), featlive: opt("featlive.json"), elig: opt("eligibility.json"), maxLines: 8 };
+    // 0.333.4 (the 12/14/26 review, finding 10): each team's players now (for a notes line that names an out player by
+    // surname) and, for each player, his last game for the team and the team's games since (for a run that is not going on)
+    try {
+      const { nameKey: nk } = await import("../src/names.js");
+      const latest = {}; for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) latest[id] = v[0] === 0 ? g.h : g.a;
+      const nowOf = (id) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : latest[id]);
+      args.rosters = {}; args.idle = {};
+      for (const [tri, gs0] of Object.entries(perTeam)) {
+        const gs = [...gs0].sort((x, y) => x.d.localeCompare(y.d)), lastAt = {};
+        gs.forEach((g, i) => { for (const [id, v] of Object.entries(g.pl)) if (Number(v[1]) > 0 || (g.z || []).includes(id)) lastAt[id] = i; });
+        args.rosters[tri] = Object.keys(lastAt).filter((id) => NAMES[id] && nowOf(id) === tri).map((id) => NAMES[id]);
+        for (const [id, i] of Object.entries(lastAt)) if (NAMES[id] && i < gs.length - 1) args.idle[`${tri}|${nk(NAMES[id])}`] = { last: gs[i].d, sat: gs.length - 1 - i };
+      }
+    } catch (e) { console.error(`rosters and idle players not read: ${e.message}`); }
     // 0.188.0: each team's last three seasons, for reading a team line against the team (src/anticipate/weigh.js)
     try { const { pedigreeOf } = await import("../src/anticipate/weigh.js"); args.pedigree = pedigreeOf(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-team-seasons-2026-27.json"), "utf8")).teams); } catch (e) { console.error(`team pedigree not read: ${e.message}`); }
     const games = tonightStorylines(args)

@@ -6646,6 +6646,51 @@ await bridgeChecks(ok, root);
       "0.333.2: a place to a round career number is counted on the 1973-74 table with this season's players, and labelled with that list's own first season (205 games to 5,000 points is 11th, not 9th: no place is said)",
       JSON.stringify({ old, now, at190, pushed, stl, blk }));
   }
+  // 0.333.4 (the 12/14/26 review, findings 10 and 11): lines about players who are not playing, or not on the team.
+  {
+    const TN = await import("../src/anticipate/tonight.js"), IH = await import("../src/injuries/history.js"), OO = await import("../src/situations/onoff.js"), { nameKey: nk } = await import("../src/names.js");
+    const watch = { today: "2026-12-14", games: [{ id: "1", awayTri: "WAS", homeTri: "BOS" }, { id: "2", awayTri: "TOR", homeTri: "CHA" }, { id: "3", awayTri: "NOP", homeTri: "LAL" }] };
+    const note = (text) => ({ page: 3, text, kind: "record", player: null, playerId: null, score: 6, tag: "Series", type: "record" });
+    const tatum = "Tatum's 51 points against Washington are the most by a Celtics player in a single game in series history.";
+    const facts = { today: "2026-12-14", teams: { WAS: [note(tatum), note("Without Tatum, the Celtics are 3-1 against Washington since 2023-24, the team's best mark in the series.")] } };
+    const prep = { today: "2026-12-14", stars: {}, lines: [
+      { kind: "pstreak", team: "CHA", player: "Royce O'Neale", key: "scoreless|1", score: 3.2, text: "Royce O'Neale has gone 3 straight games without a point: 41 minutes, 0-for-9 from the field since 11/23" },
+      { kind: "pstreak", team: "TOR", player: "Other Guy", key: "scoreless|2", score: 3.2, text: "Other Guy has gone 3 straight games without a point: 41 minutes, 0-for-9 from the field since 12/7" },
+      { kind: "split", team: "NOP", player: "Karlo Matkovic", key: "q4|3", score: 3.2, text: "Karlo Matkovic hasn't scored in the 4th quarter in 10 straight games" }] };
+    const carried = [{ team: "NOP", name: "Karlo Matkovic", status: "Out", from: "2026-12-07", games: 3 }];
+    const inj = (nop, extra = {}) => ({ date: "2026-12-14", report: { asOf: "x" }, players: [{ team: "BOS", name: "Jayson Tatum", status: "Out" }, nop], ...extra });
+    const notIn = { team: "NOP", name: null, status: "Not yet submitted" };
+    const rosters = { BOS: ["Jayson Tatum", "Jaylen Brown"], WAS: ["Trae Young", "Bub Carrington"], CHA: ["Royce O'Neale"], TOR: ["Other Guy"], NOP: ["Karlo Matkovic"], LAL: [] };
+    const idle = { [`CHA|${nk("Royce O'Neale")}`]: { last: "2026-11-28", sat: 5 }, [`TOR|${nk("Other Guy")}`]: { last: "2026-12-12", sat: 1 } };
+    const run = (o) => TN.tonightCandidates({ watch, facts, prep, ...o }).all.map((l) => l.text), has = (T, re) => T.some((t) => re.test(t));
+    const old = run({ injuries: inj(notIn) }), now = run({ injuries: inj(notIn, { carried }), rosters, idle });
+    const twoTatums = run({ injuries: inj(notIn), rosters: { ...rosters, WAS: ["Trae Young", "Other Tatum"] }, idle });
+    const reportIn = run({ injuries: inj({ team: "NOP", name: "Zion Williamson", status: "Questionable" }, { carried }), rosters, idle });
+    // the carried rule itself: Out on the report and off the floor in each of the team's last two games
+    const g = (d, pl, injm) => ({ d, pl, ...(injm ? { inj: injm } : {}) });
+    const games = { NOP: [g("2026-12-02", { 1: [0, 12], 2: [1, 30], 3: [0, 20] }, {}), g("2026-12-07", { 2: [1, 30], 3: [0, 3] }, { 1: "Out", 3: "Out" }), g("2026-12-10", { 2: [1, 30] }, { 1: "Out", 3: "Out", 4: "Questionable" }), g("2026-12-13", { 3: [0, 22] }, { 1: "Out", 2: "Out" })] };
+    const names = { 1: "Karlo Matkovic", 2: "Rested Star", 3: "Came Back" };
+    const C = IH.carriedOut({ notIn: ["NOP"], games, names, today: "2026-12-14" }), noReport = IH.carriedOut({ notIn: ["NOP"], games: { NOP: [...games.NOP.slice(0, 3), g("2026-12-13", { 3: [0, 22] })] }, names, today: "2026-12-14" });
+    ok(has(old, /Tatum's 51 points/) && has(old, /O'Neale has gone 3 straight/) && has(old, /Karlo Matkovic hasn't scored/)
+      && !has(now, /Tatum's 51 points/) && has(now, /Without Tatum, the Celtics are 3-1/) && !has(now, /O'Neale has gone 3 straight/) && has(now, /Other Guy has gone 3 straight/) && !has(now, /Karlo Matkovic hasn't scored/)
+      && has(twoTatums, /Tatum's 51 points/) && has(reportIn, /Karlo Matkovic hasn't scored/)
+      && JSON.stringify(C) === JSON.stringify(carried) && noReport.length === 0 && IH.CARRY.games === 2 && TN.IDLE.days === 14 && TN.IDLE.sat === 3
+      && TN.injuryStatus(inj(notIn, { carried }), "2026-12-14")("NOP", "Karlo Matkovic") === "Out" && TN.injuryStatus(inj({ team: "NOP", name: "Zion Williamson", status: "Questionable" }, { carried }), "2026-12-14")("NOP", "Karlo Matkovic") === undefined,
+      "0.333.4 (finding 10): a player a team with no report in listed Out for its last two games and who played in neither is out until the report is in; a notes line that opens with an out player's surname (one player's among both teams) goes; a run of a player who has sat 3 straight team games or 14 days is not a line",
+      JSON.stringify({ now, twoTatums: twoTatums.length, C, noReport }));
+    // finding 11: "PHX's Booker–Brooks–Bridges–Green–Ighodaro unit is −19.5 per 48 minutes …, the NBA's worst five" with Jalen Green
+    // a Pelican. A five with a player who has left the team is no line, and "the worst five" is the worst still together.
+    const T = 600, P = Object.fromEntries(Array.from({ length: 15 }, (_, k) => [k, [`First${k} Last${k}`, k < 10 ? "DEN" : "PHX", String(100 + k)]]));
+    const lu = { games: [["1", "2026-11-01", "DEN", "PHX", 1, 0]], players: P, iv: [[0, 1, 0, 120 * T, 0, 1, 2, 3, 4, 30, 10, 0], [0, 1, 120 * T, 240 * T, 5, 6, 7, 8, 9, 20, 24, 0], [0, 0, 0, 240 * T, 10, 11, 12, 13, 14, 10, 40, 0]] };
+    const teams = new Set(["DEN", "PHX"]), gone = (id, t) => id === "113" && t === "PHX";
+    const before = OO.unitLines({ lineups: lu, teams }).map((l) => l.text), after = OO.unitLines({ lineups: lu, teams, gone }).map((l) => l.text);
+    const save = { ...OO.ONOFF }; Object.assign(OO.ONOFF, { minOn: 1, minOff: 1 });
+    const ooBefore = OO.onOffLines({ lineups: lu, teams }).filter((l) => /First1 Last1 on the floor/.test(l.text)).length, ooAfter = OO.onOffLines({ lineups: lu, teams, gone: (id) => id === "101" }).filter((l) => /First1 Last1 on the floor/.test(l.text)).length;
+    Object.assign(OO.ONOFF, save);
+    ok(before.some((t) => /^PHX's Last10–Last11–Last12–Last13–Last14 unit .* the NBA's worst five/.test(t)) && !after.some((t) => /Last13/.test(t)) && after.some((t) => /^DEN's Last5–Last6–Last7–Last8–Last9 unit .* the NBA's worst five/.test(t))
+      && ooBefore === 1 && ooAfter === 0,
+      "0.333.4 (finding 11): a five-man unit with a player who has left the team, and his on/off line for that team, are no lines; the worst five is the worst still together", JSON.stringify({ before, after, ooBefore, ooAfter }));
+  }
   // 0.145.2: Detroit's notes, 11/24, on NBA Live: "…rim protectiona cross the lineup, with 5.85.8 Kevin Huerter tying…".
   {
     const { buildLines, dropDoubled } = await import("../src/notes/pdf-layout.js");

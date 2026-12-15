@@ -40,9 +40,15 @@ export function onOffTable(lineups) {
   return out.sort((a, b) => b.swing - a.swing);
 }
 
-/** lineups: lineups.json · teams: Set of tonight's teams · nameOf: (espnId, name) -> the site's spelling -> lines */
-export function onOffLines({ lineups, teams = new Set(), nameOf = (id, n) => n }) {
-  const T = onOffTable(lineups), lines = [], qual = `${ONOFF.minOn}+ minutes on, ${ONOFF.minOff}+ off`;
+/**
+ * lineups: lineups.json · teams: Set of tonight's teams · nameOf: (espnId, name) -> the site's spelling -> lines
+ * 0.333.4 (the 12/14/26 review, finding 11: "PHX's Booker–Brooks–Bridges–Green–Ighodaro unit is −19.5 per 48 minutes in 167
+ * minutes together, the NBA's worst five" when Jalen Green had been a Pelican for three games): `gone(espnId, team)` says
+ * a player is no longer on that team. THE RULE: a five with such a player, and his own on/off line for that team, are
+ * not lines, and the places said ("the NBA's worst five") are among the fives and players still together.
+ */
+export function onOffLines({ lineups, teams = new Set(), nameOf = (id, n) => n, gone = () => false }) {
+  const T = onOffTable(lineups).filter((x) => !gone(x.espnId, x.team)), lines = [], qual = `${ONOFF.minOn}+ minutes on, ${ONOFF.minOff}+ off`;
   T.slice(0, ONOFF.top).forEach((x, i) => {
     if (!teams.has(x.team)) return;
     const name = nameOf(x.espnId, x.name);
@@ -78,8 +84,8 @@ export function unitTable(lineups) {
   }
   return [...U.values()].filter((u) => u.s >= UNIT.minMin * TICK).map((u) => ({ ...u, min: Math.round(u.s / TICK), m48: ((u.pf - u.pa) / u.s) * PER48 })).sort((a, b) => b.m48 - a.m48);
 }
-export function unitLines({ lineups, teams = new Set(), nameOf = (id, n) => n }) {
-  const T = unitTable(lineups), P = lineups?.players || {}, out = [];
+export function unitLines({ lineups, teams = new Set(), nameOf = (id, n) => n, gone = () => false }) {
+  const P = lineups?.players || {}, out = [], T = unitTable(lineups).filter((u) => !u.ps.some((p) => gone(P[p]?.[2] || null, u.team)));
   const five = (u) => u.ps.map((p) => last(nameOf(P[p]?.[2], P[p]?.[0]))).join("–");
   const say = (u, tail) => `${u.team}'s ${five(u)} unit is ${sgn(u.m48)} per 48 minutes in ${u.min} minutes together, ${tail} (${UNIT.minMin}+ minutes)`;
   T.slice(0, UNIT.top).forEach((u, i) => { if (teams.has(u.team) && u.m48 > 0) out.push({ kind: "lineup", team: u.team, key: `unit|${u.team}|${u.ps.join(",")}|top`, score: Math.round((3.3 - 0.25 * i) * 100) / 100, text: say(u, `the NBA's ${i ? `${ord(i + 1)}-best` : "best"} five`) }); });

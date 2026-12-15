@@ -911,9 +911,21 @@ function recordPaceLines(records, teams, stars, today) {
  * The injury report as a lookup: (team, player name) -> "Out" / "Doubtful" / "Questionable" / … or undefined.
  * Only a report for tonight's date counts.
  */
-export function injuryStatus(injuries, today) {
+/**
+ * 0.333.4 (the 12/14/26 review, finding 10): `carried` is who a team with no report in yet listed Out for each of its last
+ * two games and who played in neither (src/injuries/history.js carriedOut). He is Out here until the report is in; a row
+ * of the report itself always wins.
+ */
+export function listedMap(injuries, today) {
   const listed = new Map();
-  if (injuries && (!injuries.date || !today || injuries.date === today)) for (const p of injuries.players || []) listed.set(`${p.team}|${nameKey(p.name)}`, p.status);
+  if (!injuries || !(!injuries.date || !today || injuries.date === today)) return listed;
+  for (const p of injuries.players || []) listed.set(`${p.team}|${nameKey(p.name)}`, p.status);
+  const notIn = new Set((injuries.players || []).filter((p) => /not yet submitted/i.test(p.status || "")).map((p) => p.team));
+  for (const c of injuries.carried || []) { const k = `${c.team}|${nameKey(c.name)}`; if (notIn.has(c.team) && !listed.has(k)) listed.set(k, "Out"); }
+  return listed;
+}
+export function injuryStatus(injuries, today) {
+  const listed = listedMap(injuries, today);
   return (team, player) => (player ? listed.get(`${team}|${nameKey(player)}`) : undefined);
 }
 
@@ -1315,13 +1327,49 @@ function awardLines(elig, teams, today) {
 }
 
 /** Every candidate line for tonight, after the injury report (shared by the per-game storylines and the briefing). */
-export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries = null, facts = null, records = null, matchups = null, national = null, rest = null, form = null, fouls = null, prep = null, featlive = null, elig = null, pedigree = null }) {
+/**
+ * 0.333.4 (the 12/14/26 review, finding 10: Washington's notes line "Tatum's 51 points against Washington are the most by a
+ * Celtics player in a single game in series history" on a night Jayson Tatum was Out). A notes line that carries no
+ * player of its own team and opens with the name of a player on either team in the game who is Out or Doubtful is his
+ * line, and goes as his other lines do. The surname has to be one player's among both teams (`rosters`: { TRI: [names] });
+ * with no rosters nothing is matched. A line that is about his absence stays ("Without Tatum, …", "Tatum has missed …").
+ */
+export function outSubject(line, { listed, rosters = null, opp = null } = {}) {
+  if (!rosters || line.player || line.kind !== "history") return null;
+  const flat = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const body = flat(line.text).replace(/^[A-Z]{2,3} notes(?: — [^:]+)?: /, "").replace(/^[^·→]{1,40} · /, "");
+  if (/\b(?:without|absence|absent|missed|misses|sidelined|out (?:for|with|since)|injur(?:y|ed)|returns?|returned)\b/i.test(body)) return null;
+  const both = [line.team, opp].filter(Boolean), names = both.flatMap((t) => (rosters[t] || []).map((n) => ({ t, n })));
+  for (const { t, n } of names) {
+    const st = listed.get(`${t}|${nameKey(n)}`);
+    if (st !== "Out" && st !== "Doubtful") continue;
+    const sn = surname(n), full = flat(n).toLowerCase(), b = body.toLowerCase();
+    const opens = b.startsWith(`${full} `) || b.startsWith(`${full}'s `) || b.startsWith(`${full}’s `)
+      || ((b.startsWith(`${sn} `) || b.startsWith(`${sn}'s `) || b.startsWith(`${sn}’s `)) && names.filter((x) => surname(x.n) === sn && nameKey(x.n) !== nameKey(n)).length === 0);
+    if (opens) return { team: t, name: n, status: st };
+  }
+  return null;
+}
+/**
+ * 0.333.4 (finding 10: "Royce O'Neale has gone 3 straight games without a point … since 11/23", a run whose last game was
+ * 11/28; he had sat all five Charlotte games since and was not on the injury report). `idle`: { "TRI|namekey": { last, sat } }
+ * (the build's: his last game for the team and the team's games since). A player's run is shelved when his last game is
+ * IDLE.days or more back or he has sat IDLE.sat straight team games (the review's numbers): it is not going on.
+ */
+export const IDLE = { days: 14, sat: 3, kinds: new Set(["pstreak", "streak"]) };
+export function idleRun(line, idle, today) {
+  if (!idle || !line.player || !IDLE.kinds.has(line.kind)) return null;
+  const x = idle[`${line.team}|${nameKey(line.player)}`];
+  if (!x) return null;
+  const days = today && x.last ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${x.last}T12:00:00Z`)) / 864e5) : 0;
+  return days >= IDLE.days || x.sat >= IDLE.sat ? { ...x, days } : null;
+}
+export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries = null, facts = null, records = null, matchups = null, national = null, rest = null, form = null, fouls = null, prep = null, featlive = null, elig = null, pedigree = null, rosters = null, idle = null }) {
   const games = (watch.games || []).map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start }));
-  const teams = new Set(games.flatMap((g) => [g.away, g.home]));
+  const teams = new Set(games.flatMap((g) => [g.away, g.home])), oppOf = new Map(games.flatMap((g) => [[g.away, g.home], [g.home, g.away]]));
   // The injury report overrules the rest: a player listed Out or Doubtful loses his other lines
   // (no "54% tonight" for a man who isn't playing); a Questionable one is marked.
-  const listed = new Map();
-  if (injuries && (!injuries.date || !watch.today || injuries.date === watch.today)) for (const p of injuries.players || []) listed.set(`${p.team}|${nameKey(p.name)}`, p.status);
+  const listed = listedMap(injuries, watch.today);   // 0.333.4: with the players carried as out for a team whose report is not in
   // 0.298.0: whose report is in (a team not yet submitted has one row saying so)
   const reportOn = injuries && (!injuries.date || !watch.today || injuries.date === watch.today) && (injuries.report || (injuries.players || []).length);
   const notIn = new Set((injuries?.players || []).filter((p) => /not yet submitted/i.test(p.status || "")).map((p) => p.team));
@@ -1355,6 +1403,9 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     .flatMap((l) => {
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
       if (st === "Out" || st === "Doubtful") return [];
+      // 0.333.4: the same for a notes line that opens with an out player's name (either team's), and a run of a player who
+      // has not played lately
+      if (outSubject(l, { listed, rosters, opp: oppOf.get(l.team) }) || idleRun(l, idle, watch.today)) return [];
       // 0.208.6 (the user's 12/1 review: "CHI is 1-7 with Norman Powell, Jalen Smith, Matas Buzelis, Josh Giddey, Caleb Wilson
       // starting" with Powell and Wilson out): a line about a group (a starting five) goes when any of them is out tonight
       if (l.needs?.some((n) => /^(?:Out|Doubtful)$/.test(listed.get(`${l.team}|${nameKey(n)}`) || ""))) return [];

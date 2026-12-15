@@ -420,7 +420,7 @@ cards built on it are not made. The fields read from each are in [DATA.md](DATA.
 | `data/linerare.json` | Rare stat combinations |
 | `data/featlive.json` | Career feat boards and live streaks |
 | `data/combobook.json` | NBA Live's "only player" lines, with everyone the box scores show has done them |
-| `data/injuries.json` | Tonight's injury report: who can't check in |
+| `data/injuries.json` | Tonight's injury report: who can't check in. Since 0.333.4 the file can carry `carried` (players a team with no report in yet listed Out for each of its last two games and who played in neither); the bridge reads `players` only, as before |
 | `ref/team-flow-history.json` | Leads lost and comebacks since 1996-97 |
 | `ref/nba-single-game-bests.json` | The NBA's all-time single-game lists |
 | `bridge/version.json` | The newest bridge's version number |
