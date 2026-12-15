@@ -121,6 +121,19 @@ const pct = (r) => (r.w + r.l ? r.w / (r.w + r.l) : null);
  *    conference or division); a clutch, close, overtime or halftime record can't be known to apply. Calendar splits
  *    (a weekday, a month) are left out on purpose: they "say nothing about tonight" (0.80).
  */
+/**
+ * 0.337.0 (the user's 12/2 fix list, item 4: "Day-of-week and month splits only on a night they fit (\"DEN 0-5 on Mondays\"
+ * on a Wednesday)"; the 12/15/26 review, finding 7, saw it on a Tuesday): whether a weekday or month record fits the night
+ * of `date` (YYYY-MM-DD, the slate's day). null for any other record.
+ */
+export function calendarFits(key, date) {
+  const d = /^dow(\d)$/.exec(key || ""), m = /^mon(\d\d)$/.exec(key || "");
+  if (!d && !m) return null;
+  if (!date) return false;
+  return d ? new Date(`${date}T12:00:00Z`).getUTCDay() === +d[1] : date.slice(5, 7) === m[1];
+}
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 export function recordTonight(u, game = null) {
   const L = u.league, word = u.direction === "worse" ? "worst" : "best", ordW = (n) => (n === 2 ? "2nd-" : n === 3 ? "3rd-" : "");
   let place = "";
@@ -142,6 +155,7 @@ export function recordTonight(u, game = null) {
     else if (top) on = (game.topTeams?.[top[1]] || []).includes(game.opp) ? `plays one tonight (${rec})` : null;
     else if (k === "vsEast" || k === "vsWest") on = DIV_OF[game.opp] && EAST.has(DIV_OF[game.opp]) === (k === "vsEast") ? `plays ${k === "vsEast" ? "an East" : "a West"} team tonight (${game.opp})` : null;
     else if (k === "vsDiv") on = DIV_OF[game.opp] && DIV_OF[game.opp] === DIV_OF[u.team] ? `plays a division game tonight (${game.opp})` : null;
+    else if (/^dow\d$/.test(k) && calendarFits(k, game.date)) on = `plays tonight, a ${WEEKDAY[+k.slice(3)]}`;
   }
   const rest = u.text.startsWith(`${u.short}: `) ? u.text.slice(u.short.length + 2) : "";
   const head = `${u.team} is ${u.short}${place}${on ? `${place ? "," : ""} and ${on}` : ""}`;
@@ -149,7 +163,8 @@ export function recordTonight(u, game = null) {
   // the best teams against a team that isn't one) says so: applies false, which the ranking weighs down (briefing.js
   // APPLY.no). A clutch, close or overtime record stays unknown (null).
   const known = game && game.opp && (/^(?:home|road|vsAbove|vs500|vsBelow|vsEast|vsWest|vsDiv)$/.test(u.key) || /^vsTop\d$/.test(u.key));
-  return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: on ? true : known ? false : null, out: L && enough ? { place: L.place, of: L.of } : null };
+  const cal = game && game.date ? calendarFits(u.key, game.date) : null;   // 0.337.0: a month record in its month applies too
+  return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: on || cal ? true : known || cal === false ? false : null, out: L && enough ? { place: L.place, of: L.of } : null };
 }
 
 /**

@@ -160,10 +160,16 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
     for (const [k, word, unit] of [["pts", "scoring", "points"], ["reb", "rebounding", "rebounds"], ["ast", "assists", "assists"]]) {
       const L = Q.map((p) => ({ p, v: per(k)(p) })).sort((a, b) => b.v - a.v);
       const i = L.findIndex((x) => !allStars.has(plainName(x.p.name)));
-      if (i < 0 || i >= NOAS.top || rookies?.has(L[i].p.id) || (i === 0 && leaders?.[k])) continue;
-      const ahead = L.slice(0, i).length;
-      out.push({ kind: "find", test: "noas", team: L[i].p.team, player: L[i].p.name, key: `find|noas|${L[i].p.id}|${k}`, surprise: 0.9 + (NOAS.top - i) / 6, rare: i < 3,
-        text: `${L[i].p.name} ${i ? `is ${ord(i + 1)} in the NBA in ${word}` : `leads the NBA in ${word}`} (${r1(L[i].v)} ${unit} a game) and has never been an All-Star${ahead ? `: the ${ahead === 1 ? "player" : `${ahead} players`} ahead of him ${ahead === 1 ? "has" : "have all"} been one` : ""}` });
+      if (i < 0) continue;
+      // 0.337.0 (the 12/15/26 review, finding 2: "Josh Giddey is 2nd in the NBA in assists … the player ahead of him has been
+      // one" with Giddey and Jokić both at 205 in 23): equal averages share a place, and only a player strictly ahead is ahead.
+      // The leader's own line is `first`, which says nothing on a tie, so a share of the lead keeps this line.
+      const me = L[i], same = (x) => Math.abs(x.v - me.v) < 1e-9, ahead = L.filter((x) => x.v > me.v && !same(x)).length, tied = L.filter((x) => x !== me && same(x));
+      if (ahead >= NOAS.top || rookies?.has(me.p.id) || (!ahead && !tied.length && leaders?.[k])) continue;
+      const withWho = tied.length ? ` with ${tied.length > 2 ? `${tied.length} others` : tied.map((x) => x.p.name).join(" and ")}` : "";
+      const placeSay = tied.length ? `is tied for ${ahead ? `${ord(ahead + 1)} in the NBA` : "the NBA lead"} in ${word}${withWho}` : ahead ? `is ${ord(ahead + 1)} in the NBA in ${word}` : `leads the NBA in ${word}`;
+      out.push({ kind: "find", test: "noas", team: me.p.team, player: me.p.name, key: `find|noas|${me.p.id}|${k}`, surprise: 0.9 + (NOAS.top - ahead) / 6, rare: ahead < 3,
+        text: `${me.p.name} ${placeSay} (${r1(me.v)} ${unit} a game) and has never been an All-Star${ahead ? `: the ${ahead === 1 ? "player" : `${ahead} players`} ahead of him ${ahead === 1 ? "has" : "have all"} been one` : ""}` });
     }
   }
   // 5. first: a league leader who has never led the league in that stat.

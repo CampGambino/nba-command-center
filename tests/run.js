@@ -13142,6 +13142,42 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify(all.map((l) => [l.text, l.was])));
 }
 
+// 0.337.0, the 12/15/26 home page review (claude/site-review-2026-12-15.md), findings 1, 2 and 7
+{
+  const S7 = await import("../src/anticipate/seasonlong.js"), F7 = await import("../src/anticipate/finder.js"), R7 = await import("../src/situations/records.js");
+  const TR = ["ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK", "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS"];
+  // Finding 1: 24 teams with 5 December games, 6 with 4; ATL scores least of all 30
+  const box = [0, 85, 0, 0, 0, 20, 10, 0, 0, 0, 0, 15], off = Object.fromEntries(TR.map((t, k) => [t, k ? k : -30])), rows7 = [];
+  for (let day = 1; day <= 5; day++) for (let k = 0; k < (day === 5 ? 24 : 30); k += 2)
+    rows7.push({ id: `d${day}${k}`, d: `2026-12-0${day + 4}`, h: TR[k], a: TR[k + 1], hs: 100 + off[TR[k]], as: 100 + off[TR[k + 1]], hb: box, ab: box });
+  const mo7 = S7.monthLines({ rows: rows7, today: "2026-12-15" }), atl = mo7.find((l) => l.team === "ATL");
+  // Finding 2: a non-All-Star level with an All-Star for the assists lead; then one All-Star ahead of both
+  const fx = (extra) => {
+    const pg = {}, names = {}, qsum = {}, teamGp = {}; let id = 0;
+    const add = (name, team, ppg, ast) => { const k = String(++id); names[k] = name; qsum[k] = { name, team, gp: 10, q: [ppg * 2.5, ppg * 2.5, ppg * 2.5, ppg * 2.5], pts: ppg * 10 };
+      pg[k] = Array.from({ length: 10 }, (_, j) => ({ d: `2026-11-${String(j + 1).padStart(2, "0")}`, team, opp: "XXX", min: 34, pts: ppg, fgm: Math.round(ppg / 2), fg3m: 1, ftm: 2, reb: name === "Twin Passer" ? 2 : 6 + id / 1000, ast, stl: 1, blk: 0 })); };
+    TR.forEach((t, k) => { teamGp[t] = 10; add(`Scorer ${t}`, t, 28 - k * 0.5, 3); add(`Second ${t}`, t, 14 - k * 0.2, 2); });
+    add("Star Passer", "UTA", 15, 9); add("Twin Passer", "ORL", 12, 9); extra?.(add);
+    const AS = new Set(Object.values(names).filter((n) => n !== "Twin Passer").map(F7.plainName));
+    return F7.findings({ pg, names, qsum, teamGp, allStars: AS, leaders: { ast: [{ season: "2020-21", player: "Old Leader", value: 11 }] } }).filter((f) => f.test === "noas").map((f) => f.text);
+  };
+  const tieLead = fx(), tie2 = fx((add) => add("Top Passer", "BOS", 15, 10));
+  // Finding 7: a weekday record on its own weekday only (12/14/26 was a Monday, 12/15 a Tuesday)
+  const u7 = { team: "DEN", key: "dow1", w: 0, l: 5, direction: "worse", short: "0-5 on Mondays", text: "0-5 on Mondays: a team this good would win about 2.7 of 5" };
+  const mon = R7.recordTonight(u7, { opp: "POR", home: false, oppRec: { w: 9, l: 17 }, topTeams: {}, date: "2026-12-14" }), tue = R7.recordTonight(u7, { opp: "POR", home: false, oppRec: { w: 9, l: 17 }, topTeams: {}, date: "2026-12-15" });
+  const dec = R7.recordTonight({ ...u7, key: "mon12", short: "2-8 in December", text: "2-8 in December: x" }, { opp: "POR", home: false, topTeams: {}, date: "2026-12-15" });
+  const sj7 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(atl && /^ATL in December so far \(5 games\): 30th in offense/.test(atl.text) && !mo7.some((l) => /\(4 games\)/.test(l.text))
+    && tieLead.includes("Twin Passer is tied for the NBA lead in assists with Star Passer (9.0 assists a game) and has never been an All-Star")
+    && tie2.includes("Twin Passer is tied for 2nd in the NBA in assists with Star Passer (9.0 assists a game) and has never been an All-Star: the player ahead of him has been one")
+    && tieLead.length === 1 && tie2.length === 1
+    && R7.calendarFits("dow1", "2026-12-14") === true && R7.calendarFits("dow1", "2026-12-15") === false && R7.calendarFits("mon12", "2026-12-15") === true && R7.calendarFits("mon11", "2026-12-15") === false && R7.calendarFits("home", "2026-12-15") === null
+    && mon.applies === true && mon.text.startsWith("DEN is 0-5 on Mondays and plays tonight, a Monday.") && tue.applies === false && !/tonight/.test(tue.text.split(".")[0]) && dec.applies === true
+    && /calendarFits\(u\.key, today\) !== false/.test(sj7) && /date: today \}; \};/.test(sj7),
+    "0.337.0 (the 12/15 review, findings 1, 2, 7): a month's ranks count every team with a game that month (\"30th\", not \"24th\" of the 24 with 5 games), the floor only deciding who gets a line; a player level with another shares the place (\"tied for the NBA lead … with\"), and only a player strictly ahead is ahead; a weekday or month record reaches tonight's list only on a night it fits (the 12/2 fix list, item 4)",
+    JSON.stringify({ atl: atl?.text, tieLead, tie2, mon: mon.text, tue: tue.text }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

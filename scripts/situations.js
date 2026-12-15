@@ -1307,10 +1307,11 @@ try {
         const cutOf = { home: "home", road: "home", vsAbove: "above" };
         // 0.263.0: each says where it sits among the league's records in that situation, and whether tonight is one of
         // those games (src/situations/records.js recordTonight); the ranking reads both (briefing.js: applies, out)
-        const { recordTonight } = await import("../src/situations/records.js");
+        const { recordTonight, calendarFits } = await import("../src/situations/records.js");
         const gameOf = (t) => { const g = slate.find((x) => x.away === t || x.home === t); if (!g) return null; const opp = g.away === t ? g.home : g.away, o = sit.teams[opp]?.splits?.all;
-          return { opp, home: g.neutral ? null : g.home === t, oppRec: o ? { w: o.w, l: o.l } : null, topTeams: sit.topTeams }; };
-        const ul = (sit.unusual || []).filter((u) => tonightTeams.has(u.team) && !said.has(`${u.team}|${cutOf[u.key] || u.key}`)).map((u) => { const T = recordTonight(u, gameOf(u.team)); return {
+          return { opp, home: g.neutral ? null : g.home === t, oppRec: o ? { w: o.w, l: o.l } : null, topTeams: sit.topTeams, date: today }; };
+        // 0.337.0 (the 12/2 fix list, item 4; the 12/15 review, finding 7): a weekday or month record only on a night it fits
+        const ul = (sit.unusual || []).filter((u) => tonightTeams.has(u.team) && !said.has(`${u.team}|${cutOf[u.key] || u.key}`) && calendarFits(u.key, today) !== false).map((u) => { const T = recordTonight(u, gameOf(u.team)); return {
           kind: "team", team: u.team, player: null, key: `unusual|${u.team}|${u.key}`, rare: u.p <= 0.02, ...(T.applies != null ? { applies: T.applies } : {}), ...(T.out ? { out: T.out } : {}),
           text: T.text, score: Math.round((3.2 + Math.min(1, Math.max(0, -Math.log10(u.p) - 1))) * 100) / 100 }; });
         prep.lines.push(...ul);

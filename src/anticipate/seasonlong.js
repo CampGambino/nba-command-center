@@ -364,21 +364,25 @@ export function monthLines({ rows, today, minGames = 5 }) {
   const target = day <= 5 ? new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 2, 15)).toISOString().slice(0, 7) : ym;
   const T = teamGames(rows);
   const poss = (b) => (b ? b[1] + 0.44 * b[5] - b[6] + b[11] : null); // fga + 0.44 fta − oreb + tov
+  // 0.337.0 (the 12/15/26 review, finding 1: "CLE in December so far (5 games): … 24th in net rating" when six teams with
+  // 4 games were left out and Cleveland is 30th of 30): every team with a game in the month counts in every place, and
+  // "first or last" is among all of them; the floor (`minGames`) only decides who gets a line (the 12/3 fix 10 rule).
   const R = [];
   for (const [t, gs] of Object.entries(T)) {
     const s = gs.filter((g) => g.d.slice(0, 7) === target && g.box && g.obox);
-    if (s.length < minGames) continue;
+    if (!s.length) continue;
     const P = s.reduce((a, g) => a + (poss(g.box) + poss(g.obox)) / 2, 0);
     const ortg = (100 * s.reduce((a, g) => a + g.pf, 0)) / P, drtg = (100 * s.reduce((a, g) => a + g.pa, 0)) / P;
     R.push({ t, n: s.length, ortg, drtg, net: ortg - drtg });
   }
-  if (R.length < 20) return [];
+  if (R.filter((x) => x.n >= minGames).length < 20) return [];
   const rank = (k, asc) => { const L = [...R].sort((a, b) => (asc ? a[k] - b[k] : b[k] - a[k])); return (t) => L.findIndex((x) => x.t === t) + 1; };
   const o = rank("ortg"), dd = rank("drtg", true), n = rank("net");
   const ord = (k) => `${k}${["th", "st", "nd", "rd"][k % 10 > 3 || [11, 12, 13].includes(k % 100) ? 0 : k % 10]}`;
   const month = MON[+target.slice(5, 7) - 1];
   const out = [];
   for (const x of R) {
+    if (x.n < minGames) continue;
     const ranks = [o(x.t), dd(x.t), n(x.t)];
     const firsts = ranks.filter((k) => k === 1).length, lasts = ranks.filter((k) => k === R.length).length;
     if (!firsts && !lasts) continue;
