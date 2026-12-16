@@ -821,7 +821,16 @@ export function nameValue(name, { seasons = null, nameKey = (n) => n, awards = n
   for (const [award, w] of Object.entries(AWARD_WEIGHT)) if ((awards?.[award] || []).some((x) => nameKey(x.player) === nameKey(name))) v = Math.max(v, w);
   return v;
 }
-export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awards = null } = {}) {
+/**
+ * 0.350.0 (the user, 12/14: "dybantsa was the first pick in the draft and gets a bump due to disparity in home/road"; "the
+ * peterson note is a highly touted rookie not performing well and should be higher"). THE RULE: a rookie taken at the top
+ * of the draft counts as a name before his numbers make him one. In his first season a top-DRAFT_NAME.picks pick's standing
+ * is at least DRAFT_NAME.top less DRAFT_NAME.step a pick (No. 1: 0.80, No. 2: 0.76, No. 3: 0.72): above a "name" (0.6), below a star
+ * (0.9). How far down and the sizes are Claude's, conservative. draft: src/data/draft-<year>.json (tools/fetch-draft.mjs).
+ */
+export const DRAFT_NAME = { picks: 3, top: 0.8, step: 0.04 };
+export const draftFloor = (id, draft) => { const p = (draft?.picks || []).find((x) => String(x[1]) === String(id)); return p && p[0] <= DRAFT_NAME.picks ? Math.round((DRAFT_NAME.top - DRAFT_NAME.step * (p[0] - 1)) * 100) / 100 : 0; };
+export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awards = null, draft = null } = {}) {
   const out = {};
   const S = seasons ? { ...seasons, byKey: new Map(Object.entries(seasons.players || {}).map(([n, r]) => [nameKey(n), r])) } : null;
   for (const [id, gs] of Object.entries(pg)) {
@@ -829,7 +838,7 @@ export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awar
     if (!name || !gs.length) continue;
     const t = sum(gs);
     const role = Math.max(0, Math.min(1, 0.6 * Math.min(1, Math.max(0, (t.pts / t.g - 6) / 22)) + 0.4 * Math.min(1, Math.max(0, (t.min / t.g - 12) / 22))));
-    out[name] = Math.round(Math.max(role, 0.92 * nameValue(name, { seasons: S, nameKey, awards })) * 100) / 100;
+    out[name] = Math.round(Math.max(role, 0.92 * nameValue(name, { seasons: S, nameKey, awards }), draftFloor(id, draft)) * 100) / 100;
   }
   return out;
 }
@@ -862,6 +871,6 @@ export function prepLines(args) {
   for (const [k, f] of parts) { try { lines.push(...f(args)); } catch (e) { errors.push(`${k}: ${e.message}`); } }
   // A run the box-score finder already said ended (brokenLines) isn't said again from the notes.
   const boxEnded = new Set(lines.filter((l) => l.kind === "broken" && !l.fromNotes && l.id).map((l) => l.id));
-  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards }), fewThrees: fewThrees(args) };
+  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards, draft: args.draft }), fewThrees: fewThrees(args) };
 }
 export { surname };

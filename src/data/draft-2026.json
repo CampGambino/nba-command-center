@@ -1,0 +1,158 @@
+{
+ "year": 2026,
+ "season": "2026-27",
+ "source": "ESPN, https://site.api.espn.com/apis/site/v2/sports/basketball/nba/draft?season=2026",
+ "read": "2026-12-16",
+ "picks": [
+  [
+   1,
+   "5142718",
+   "AJ Dybantsa"
+  ],
+  [
+   2,
+   "5041955",
+   "Darryn Peterson"
+  ],
+  [
+   3,
+   "5041935",
+   "Cameron Boozer"
+  ],
+  [
+   4,
+   "5095151",
+   "Caleb Wilson"
+  ],
+  [
+   5,
+   "5254165",
+   "Keaton Wagler"
+  ],
+  [
+   6,
+   "5101761",
+   "Mikel Brown Jr."
+  ],
+  [
+   7,
+   "5142620",
+   "Darius Acuff Jr."
+  ],
+  [
+   8,
+   "5149077",
+   "Kingston Flemings"
+  ],
+  [
+   9,
+   "4873153",
+   "Morez Johnson Jr."
+  ],
+  [
+   10,
+   "5082206",
+   "Brayden Burries"
+  ],
+  [
+   11,
+   "5175737",
+   "Yaxel Lendeborg"
+  ],
+  [
+   12,
+   "5174983",
+   "Aday Mara"
+  ],
+  [
+   13,
+   "5164559",
+   "Nate Ament"
+  ],
+  [
+   14,
+   "5281370",
+   "Hannes Steinbach"
+  ],
+  [
+   15,
+   "4848625",
+   "Dailyn Swain"
+  ],
+  [
+   16,
+   "5241364",
+   "Bennett Stirtz"
+  ],
+  [
+   17,
+   "5258459",
+   "Ebuka Okorie"
+  ],
+  [
+   18,
+   "5060701",
+   "Christian Anderson Jr."
+  ],
+  [
+   19,
+   "5149115",
+   "Allen Graves"
+  ],
+  [
+   20,
+   "5101845",
+   "Jayden Quaintance"
+  ],
+  [
+   21,
+   "5231919",
+   "Karim Lopez"
+  ],
+  [
+   22,
+   "4873090",
+   "Labaron Philon Jr."
+  ],
+  [
+   23,
+   "5106262",
+   "Zuby Ejiofor"
+  ],
+  [
+   24,
+   "5113969",
+   "Cameron Carr"
+  ],
+  [
+   25,
+   "5279129",
+   "Sergio De Larrea"
+  ],
+  [
+   26,
+   "5105809",
+   "Tarris Reed Jr."
+  ],
+  [
+   27,
+   "5142621",
+   "Chris Cenac Jr."
+  ],
+  [
+   28,
+   "4870564",
+   "Joshua Jefferson"
+  ],
+  [
+   29,
+   "4917149",
+   "Alex Karaban"
+  ],
+  [
+   30,
+   "5041953",
+   "Koa Peat"
+  ]
+ ]
+}

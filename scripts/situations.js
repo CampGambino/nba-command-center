@@ -844,7 +844,9 @@ try {
     try { const hfa = path.join(root, "src", "data", `nba-history-${seasonTag}.json`); if (fs.existsSync(hfa)) awardsEarly = JSON.parse(fs.readFileSync(hfa, "utf8")).awards || null; } catch { /* no awards: this season's role alone */ }
     // 0.238.0: the career logs too (every game since 2003-04), for a player's own best and worst starts
     let careerEarly = null; try { careerEarly = (await pastLogs()).career; } catch { /* without it, the starts count from 2016-17 */ }
-    const prep = prepLines({ pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
+    // 0.350.0: this season's draft (tools/fetch-draft.mjs), for a top pick's standing in his first season
+    let draftData = null; try { const df = path.join(root, "src", "data", `draft-${String(seasonTag || "").slice(0, 4)}.json`); if (fs.existsSync(df)) draftData = JSON.parse(fs.readFileSync(df, "utf8")); } catch { /* no draft file: no floor */ }
+    const prep = prepLines({ draft: draftData, pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
       const { seasonTotals, NEAR } = await import("../src/records/seasontotals.js");
@@ -1408,11 +1410,24 @@ try {
       fs.writeFileSync(tf, JSON.stringify(T));
       console.log(`line tables: ${n} line(s) with a table; ${Object.keys(T.tables).length} tables today`);
     } catch (e) { prep.errors.push(`line tables: ${e.message}`); }
+    // 0.350.0: each franchise's games played by the players on its career lists (the NBA Guide's, with this season's games for
+    // its current players), for "passed No. 1 in fewer games than the holder" (tonight.js fewerGames)
+    let franchiseGames = {};
+    try {
+      const FC = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-franchise-careers-2026-27.json"), "utf8"));
+      const now = {}; for (const [id, gs] of Object.entries(pg)) for (const g of gs) if (g.min > 0 || g.cameo) ((now[g.team] ??= {})[NAMES[id]] = (now[g.team][NAMES[id]] || 0) + 1);
+      for (const [tri, F] of Object.entries(FC.franchises || {})) {
+        const T = {}; for (const r of F.top?.g || []) T[r[0]] = r[1];
+        for (const [n, a] of Object.entries(F.active || {})) if (a?.g != null) T[n] = a.g;
+        for (const [n, c] of Object.entries(now[tri] || {})) if (n && T[n] != null) T[n] += c;
+        franchiseGames[tri] = T;
+      }
+    } catch (e) { prep.errors.push(`franchise games: ${e.message}`); }
     // 0.322.1: "Last night" is the night before today, for every detector (src/situations/lastnight.js)
     try { const { lastNightOnly } = await import("../src/situations/lastnight.js"); const LN = lastNightOnly(lastNight, today); lastNight = LN.keep;
       if (LN.old.length || LN.undated) console.log(`last night: ${LN.old.length} line(s) dated before yesterday left out${LN.old.length ? ` (${[...new Set(LN.old.map((l) => l.date))].sort().join(", ")}: ${LN.old.slice(0, 3).map((l) => l.text.slice(0, 60)).join("; ")})` : ""}; ${LN.undated} with no date kept`); }
     catch (e) { prep.errors.push(`last night only: ${e.message}`); }
-    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, fewThrees: prep.fewThrees || {}, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], ownLive: prep.ownLive || [], who, mileQ }));
+    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, fewThrees: prep.fewThrees || {}, franchiseGames, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], ownLive: prep.ownLive || [], who, mileQ }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
   try {

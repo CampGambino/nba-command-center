@@ -73,7 +73,41 @@ export const MAX_LINES = 6;
 export const MIN_IMPORTANCE = 20; // stricter than NBA Live's cards (15): these go to a phone
 const FAMILY = { pts10: "pts", pts20: "pts", pts25: "pts", pts30: "pts", three: "fg3", threes3: "fg3" };
 
-function milestoneLines(watch, teams, seasonGames = null) {
+/**
+ * 0.350.0 (the user, 12/14, of "Baylor Scheierman: 8 points from 700 career points": "something i barely care about due to
+ * name and threshold"). THE RULE: a small round number by a player who is no name sinks; either a name or a real mark keeps
+ * it. A real mark: 1 or 5 and zeros (500, 1,000, 5,000, 10,000) or a multiple of 5,000. A name: standing 0.6 or more.
+ * The cut (ROUND.sink) is Claude's.
+ */
+export const ROUND = { sink: 1, name: 0.6 };
+export const realMark = (n) => { const v = +n; if (!(v > 0)) return false; if (v % 5000 === 0) return true; const lead = v / 10 ** Math.floor(Math.log10(v)); return lead === 1 || lead === 5; };
+/**
+ * 0.350.0 (the user, 12/14, of Booker's "nearing the most career field goal makes in franchise history", ranked #81: "i think
+ * it's combination of Booker and franchise record. it could be even more inflated depending on how many fewer games he needed
+ * than the top spot"). THE RULE: a line for passing No. 1 on a franchise or league list ranks above the same line for a lower
+ * place, and rises again by how many fewer games he needed than the holder. A notes countdown to the top of a list ("nearing
+ * the most … in franchise history", "N away from the franchise record") -> { scope, bump, fewer }; fg: prep.json
+ * franchiseGames ({ TEAM: { name: games for the franchise } }). Sizes are Claude's, conservative.
+ */
+export const NO1 = { franchise: 0.6, league: 1, games: 0.6, gamesMax: 0.4 };
+const NEARING = /\b(?:nearing|away from|shy of|short of|from (?:passing|tying|surpassing|becoming|matching|breaking))\b/i;
+const TOP_OF = /\bthe most (?:career |all-time |total )*[a-z0-9' -]{3,45}? in (franchise|team|club|NBA|league) history\b|\b(franchise|team|club|NBA|league)(?:'s)? (?:all-time )?(?:leader|record|lead)\b|\b(franchise|team|club|NBA|league)(?:'s)? all-time leading\b/i;
+export function fewerGames(fg, team, who, holder) {
+  const T = fg?.[team]; if (!T || !who || !holder) return null;
+  const key = (n) => String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), byKey = Object.fromEntries(Object.entries(T).map(([n, g]) => [key(n), g]));
+  const mine = byKey[key(who)], his = byKey[key(holder)];
+  return mine && his && mine < his ? { fewer: his - mine, of: his, bump: Math.round(Math.min(NO1.gamesMax, (NO1.games * (his - mine)) / his) * 100) / 100 } : null;
+}
+export function topOfList(f, team, fg = null) {
+  const t = String(f?.text || "");
+  if (!NEARING.test(t)) return null;
+  const m = TOP_OF.exec(t); if (!m) return null;
+  const scope = /NBA|league/i.test(m[1] || m[2] || m[3]) ? "league" : "franchise";
+  const holder = (/(?:surpassing|passing|tying|matching|breaking) ([A-Z][\w.'’-]+(?: (?:[A-Z][\w.'’-]+|Jr\.|Sr\.|II|III|IV)){1,3})/.exec(t) || [])[1] || null;
+  const g = scope === "franchise" ? fewerGames(fg, team, f.player, holder) : null;
+  return { scope, bump: Math.round((NO1[scope] + (g?.bump || 0)) * 100) / 100, ...(g ? { fewer: g.fewer } : {}) };
+}
+function milestoneLines(watch, teams, seasonGames = null, stars = null) {
   const out = [];
   for (const t of watch.teams || []) {
     if (!teams.has(t.team)) continue;
@@ -89,7 +123,9 @@ function milestoneLines(watch, teams, seasonGames = null) {
           ? `${Number(i.target).toLocaleString("en-US")} ${i.scope} ${label}`
           : `${Number(i.target).toLocaleString("en-US")} ${label} ${SCOPE[i.scope] || ""}`.trim();
       const said = `${i.player}: ${i.need} ${plural(i.need, label)} from ${what}`;   // 0.336.0: `was`, the wording with the chance, so it isn't new today
-      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p, stat: i.stat, target: i.target, passing: i.passing?.player || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
+      // 0.350.0: a small round number by a player who is no name sinks (ROUND)
+      const small = i.kind === "round" && i.scope === "career" && stars && !realMark(i.target) && (stars[i.player] ?? 0) < ROUND.name;
+      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p - (small ? ROUND.sink : 0), stat: i.stat, target: i.target, passing: i.passing?.player || null, ...(small ? { smallRound: true } : {}), ...(i.siteOnly ? { siteOnly: true } : {}) });
     }
   }
   return out;
@@ -840,7 +876,7 @@ export function noteCut(f, stars = {}, today = null, who = {}, mileQ = {}) {
   }
   return null;
 }
-function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}) {
+function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}, fg = null) {
   if (!facts || (facts.today && today && facts.today !== today)) return [];
   const out = [];
   for (const [team, list] of Object.entries(facts.teams || {})) {
@@ -863,7 +899,8 @@ function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}) {
       // in the notes list and ranks 1.5 lower here (it was #1 in the briefing on 11/19). firstSeen is the notes' own first
       // day for the sentence, so a new tag or check in front of an old sentence does not make it "new today".
       const ended = f.tag === "Streak over";
-      out.push({ team, player: f.player, kind: "history", text: `${team} notes${who} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}`, score: squash(f.score) - (ended ? 1.5 : 0) - (/^Career mark/.test(f.tag || "") ? 0.5 : 0), ...(f.reach ? { reach: f.reach } : {}), isNew: f.isNew, ...(ended ? { ended: true } : {}), ...(f.firstSeen ? { firstSeen: f.firstSeen } : {}) });
+      const no1 = ended ? null : topOfList(f, team, fg);   // 0.350.0: a countdown to No. 1 on a franchise or league list
+      out.push({ team, player: f.player, kind: "history", text: `${team} notes${who} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}`, score: squash(f.score) - (ended ? 1.5 : 0) - (/^Career mark/.test(f.tag || "") ? 0.5 : 0) + (no1?.bump || 0), ...(no1 ? { no1: no1.scope } : {}), ...(f.reach ? { reach: f.reach } : {}), isNew: f.isNew, ...(ended ? { ended: true } : {}), ...(f.firstSeen ? { firstSeen: f.firstSeen } : {}) });
     }
   }
   return out;
@@ -879,7 +916,7 @@ const surname = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]
 // be Donovan or Davion, "George:" Paul or Keyonte, "Brown:" Jaylen or the Knicks' coach. `was` is the old wording, so the
 // build doesn't take a renamed line for a new one (scripts/situations.js).
 export const fullNamed = (i) => (i.last && i.who && i.who !== i.last && String(i.text).startsWith(`${i.last}:`) ? `${i.who}${i.text.slice(i.last.length)}` : i.text);
-function recordLines(records, teams, today, milestones, seasonGames = null) {
+function recordLines(records, teams, today, milestones, seasonGames = null, fg = null) {
   if (!records || (records.today && today && records.today !== today)) return [];
   const out = [];
   for (const i of records.items || []) {
@@ -898,7 +935,10 @@ function recordLines(records, teams, today, milestones, seasonGames = null) {
       const also = (i.rivals || []).filter((r) => r.tonight).map((r) => String(r.name).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop());
       const plays = also.length ? `; ${also.join(" and ")} ${also.length > 1 ? "play" : "plays"} tonight too` : "";
       // 0.336.0: his average this season in place of the chance; `was` is the wording with it, so the line isn't new today
-      out.push({ team: i.team, player: i.who, kind: "record", text: `${said}${seasonSay(i.stat, seasonGames?.[i.id])}${plays}`, was: `${said} (${pct(p)} tonight${plays})`, score: i.score + p, passing: i.passing?.name || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
+      // 0.350.0: passing No. 1 on a franchise list in fewer games than the holder needed rises by it (NO1.games); the place
+      // itself is already in the score (src/records/guide.js: No. 1 scores 4, a lower place 2.5)
+      const quick = i.kind === "franchise" && i.rank === 1 ? fewerGames(fg, i.team, i.who, i.passing?.name) : null;
+      out.push({ team: i.team, player: i.who, kind: "record", text: `${said}${seasonSay(i.stat, seasonGames?.[i.id])}${plays}`, was: `${said} (${pct(p)} tonight${plays})`, score: i.score + p + (quick?.bump || 0), passing: i.passing?.name || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
     } else if (i.need === 1) {
       const reword = (t) => (i.kind === "coach" ? (i.stat === "games" ? t.replace(/: 1 game from passing/, ": coaches tonight to pass") : t.replace(/: 1 win from passing/, ": a win tonight passes")) : t);
       const text = reword(fullNamed(i)), was = reword(i.text);
@@ -1434,11 +1474,11 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const reportOn = injuries && (!injuries.date || !watch.today || injuries.date === watch.today) && (injuries.report || (injuries.players || []).length);
   const notIn = new Set((injuries?.players || []).filter((p) => /not yet submitted/i.test(p.status || "")).map((p) => p.team));
   const reportIn = (t) => Boolean(reportOn) && !notIn.has(t);
-  const miles = milestoneLines(watch, teams, seasonGames);
-  const recs = recordLines(records, teams, watch.today, miles, seasonGames);
+  const miles = milestoneLines(watch, teams, seasonGames, prep?.stars || null);
+  const recs = recordLines(records, teams, watch.today, miles, seasonGames, prep?.franchiseGames || null);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
   const covered = [];   // 0.227.0: notes lines another line here says (the notes section on the page skips them too)
-  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
+  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}, prep?.franchiseGames || null).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) && covered.push(h.text)));
   const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null, prep?.fewThrees || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];

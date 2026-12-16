@@ -13568,6 +13568,33 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([A.tonight.map((l) => l.text), A.last.map((l) => l.text), B.tonight.map((l) => l.text), B.last.length, C.tonight.length, few0, few1]));
 }
 
+// 0.350.0 (his ranking rulings of 12/14): a countdown to No. 1 on a franchise or league list ranks above the same line for a
+// lower place and rises by the games he needed fewer than the holder; a top-three pick is a name in his first season; a small
+// round number by a player who is no name sinks
+{
+  const T = await import("../src/anticipate/tonight.js"), P = await import("../src/anticipate/prep.js");
+  const fg = { PHX: { "Walter Davis": 766, "Devin Booker": 761, "Quick One": 383 } };
+  const top = T.topOfList({ player: "Devin Booker", text: "Is nearing the most career field goal makes in franchise history, 8 away from surpassing Walter Davis (6,497) with 6,490 entering Monday's game." }, "PHX", fg);
+  const quick = T.topOfList({ player: "Quick One", text: "Is 8 away from passing Walter Davis (6,497) for the franchise record in field goals." }, "PHX", fg);
+  const lower = T.topOfList({ player: "Devin Booker", text: "Is nearing the eighth most career steals in franchise history, 3 away from surpassing Jason Kidd (655) with 653 entering Monday's game." }, "PHX", fg);
+  const league = T.topOfList({ player: "A B", text: "He is 12 away from passing C D for the most made threes in NBA history." }, "GSW", fg);
+  const draft = { picks: [[1, "11", "Top Pick"], [2, "12", "Second Pick"], [3, "13", "Third Pick"], [4, "14", "Fourth Pick"]] };
+  const gs = [{ d: "2026-11-01", team: "WAS", min: 14, pts: 4, reb: 1, ast: 1 }];
+  const stars = P.prominence({ 11: gs, 12: gs, 13: gs, 14: gs }, { 11: "Top Pick", 12: "Second Pick", 13: "Third Pick", 14: "Fourth Pick" }, { draft });
+  const watch = { today: "2026-12-14", games: [{ id: "1", homeTri: "BOS", awayTri: "WAS" }], teams: [{ team: "BOS", items: [
+    { publishable: true, kind: "round", scope: "career", player: "No Name", stat: "pts", label: "points", target: 700, need: 8, pTonight: 0.4, importance: 25 },
+    { publishable: true, kind: "round", scope: "career", player: "No Name", stat: "reb", label: "rebounds", target: 1000, need: 3, pTonight: 0.4, importance: 25 },
+    { publishable: true, kind: "round", scope: "career", player: "Big Name", stat: "pts", label: "points", target: 7000, need: 8, pTonight: 0.4, importance: 25 }] }] };
+  const L = T.tonightCandidates({ watch, prep: { lines: [], stars: { "No Name": 0.13, "Big Name": 0.8 } } }).all.filter((l) => l.kind === "milestone");
+  const sc = (re) => L.find((l) => re.test(l.text))?.score;
+  ok(top?.scope === "franchise" && top.bump === 0.6 && top.fewer === 5 && quick?.bump === 0.9 && quick.fewer === 383 && lower === null && league?.scope === "league" && league.bump === 1
+    && stars["Top Pick"] === 0.8 && stars["Second Pick"] === 0.76 && stars["Third Pick"] === 0.72 && stars["Fourth Pick"] < 0.3
+    && T.realMark(1000) && T.realMark(500) && T.realMark(15000) && !T.realMark(700) && !T.realMark(2000)
+    && Math.abs(sc(/700 career points/) - 1.9) < 1e-9 && Math.abs(sc(/1,000 career rebounds/) - 2.9) < 1e-9 && Math.abs(sc(/7,000 career points/) - 2.9) < 1e-9,
+    "0.350.0: a notes countdown to No. 1 on a franchise list +0.6 (a league list +1; a lower place nothing), and up to +0.4 more by the games he needed fewer than the holder; the top three picks of this season's draft stand at 0.80, 0.76, 0.72 at least; a round number that is no real mark (700; not 1,000) by a player under 0.6 scores 1 less",
+    JSON.stringify([top, quick, lower, league, stars, L.map((l) => [l.text.slice(0, 40), l.score])]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
