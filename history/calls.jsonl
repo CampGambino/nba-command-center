@@ -1825,7 +1825,7 @@
 {"d":"2026-12-14","team":"WAS","player":"Deandre Ayton","what":"800 free throws","need":2,"got":0,"p":0.138,"hit":false,"stat":"ftm","pPlay":0.95,"played":false}
 {"d":"2026-12-14","team":"UTA","player":"Keyonte George","what":"record (records): 518 3-pointers","need":5,"got":3,"p":0.138,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
 {"d":"2026-12-14","team":"NOP","player":"Bryce McGowens","what":"750 field goal attempts","need":12,"got":0,"p":0.132,"hit":false,"stat":"fga","pPlay":0.95,"played":true}
-{"d":"2026-12-14","team":"BKN","player":"Noah Clowney","what":"100 blocks","need":2,"got":1,"p":0.115,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-14","team":"BKN","player":"Noah Clowney","what":"100 blocks","need":2,"got":2,"p":0.115,"hit":true,"stat":"blk","pPlay":0.97,"played":true}
 {"d":"2026-12-14","team":"CHI","player":"Matas Buzelis","what":"700 defensive rebounds","need":7,"got":3,"p":0.1,"hit":false,"stat":"dreb","pPlay":0.97,"played":true}
 {"d":"2026-12-14","team":"BOS","player":"Devin Carter","what":"500 points","need":23,"got":0,"p":0.094,"hit":false,"stat":"pts","pPlay":0.95,"played":true}
 {"d":"2026-12-14","team":"NOP","player":"DeAndre Jordan","what":"record (records): pass Benoit Benjamin in blocks","need":1,"got":0,"p":0.088,"hit":false,"stat":"blk","pPlay":0.2,"played":false,"from":"records"}
