@@ -41,6 +41,7 @@ import { cushion, needed } from "../situations/leaders.js";
 import { formRows } from "../situations/form.js";
 import { nameKey } from "../names.js";
 import { mergeOverlaps, foldTwins } from "./overlaps.js";
+import { bothSidesLines } from "./bothsides.js";
 import { TEAMS } from "../teams.js";
 import { lineRank, promOf } from "./briefing.js";
 
@@ -1482,7 +1483,12 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   // 0.339.0: two injury lines with one record without the same player (the review's Holiday pair) are one line
   // 0.340.1 (the 12/15/26 review, finding 8: Camara's "played 111 straight games" and Portland's "Has started 113 consecutive",
   // corrected to 111, stayed two lines): the games-played runs join the fold pass with the lines already through it
-  const ironFold = foldTwins([...ironLines(featlive, listed, teams, watch.today), ...others], (l) => lineRank(l, { prom: promOf(l, prep?.stars || {}) }));
+  // 0.344.0 (the user, 12/14, with Underdog's 50/40/90 post on Golden State at Memphis: "i want to be told about these from
+  // my command center"): a small club with players or teams on both sides of tonight's game is one matchup line, the
+  // sides' own lines folded under it (src/anticipate/bothsides.js). After the out filter, so nobody out tonight is in one.
+  const both = bothSidesLines(others, games, { leaders, flow: fouls, today: watch.today });
+  covered.push(...[...both.drop].filter((l) => l.kind === "history" || l.kind === "matchup").map((l) => (l.kind === "matchup" ? l.text.replace(/^[^:]{1,40}: /, "") : l.text)));
+  const ironFold = foldTwins([...ironLines(featlive, listed, teams, watch.today), ...others.filter((l) => !both.drop.has(l)), ...both.lines], (l) => lineRank(l, { prom: promOf(l, prep?.stars || {}) }));
   covered.push(...(ironFold.covered || []));
   const weighed = [...foldTwins(injuryLines(injuries, teams, watch.today), (l) => l.score || 0), ...ironFold, ...awardLines(elig, teams, watch.today)].map((l) => {
     const w = weigh(l, { pedigree });

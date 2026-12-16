@@ -562,7 +562,7 @@ for (const [team, r] of Object.entries(results)) {
 {
   const docs = path.join(root, "docs");
   if (fs.existsSync(path.join(docs, "lib"))) {
-    for (const rel of ["teams.js", "notes/names.js", "espn/parse.js", "registry/track.js", "nba/movement.js", "situations/ratings.js", "espn/pbp.js", "situations/withwithout.js", "situations/leaders.js", "anticipate/tonight.js", "situations/weight.js", "situations/form.js"]) {
+    for (const rel of ["anticipate/bothsides.js", "teams.js", "notes/names.js", "espn/parse.js", "registry/track.js", "nba/movement.js", "situations/ratings.js", "espn/pbp.js", "situations/withwithout.js", "situations/leaders.js", "anticipate/tonight.js", "situations/weight.js", "situations/form.js"]) {
       const a = fs.readFileSync(path.join(root, "src", rel), "utf8"), b = fs.existsSync(path.join(docs, "lib", rel)) ? fs.readFileSync(path.join(docs, "lib", rel), "utf8") : null;
       ok(a === b, `website: docs/lib/${rel} matches src (run scripts/publish.js after code changes)`);
     }
@@ -1285,7 +1285,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 11, "Discord step: scripts/notify.js loads only Node built-ins and our own files (0.261.0: learn.js is gone with the voting; no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 12, "Discord step: scripts/notify.js loads only Node built-ins and our own files (0.261.0: learn.js is gone with the voting; no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js; 0.344.0: src/anticipate/bothsides.js)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -13309,7 +13309,7 @@ fs.mkdirSync(snapDir, { recursive: true });
   const N1 = await import("../src/notes/narrative.js"), tn1 = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), nr1 = fs.readFileSync(path.join(root, "src", "notes", "narrative.js"), "utf8");
   ok(N1.dangling("Denver is 16-2 all-time when Murray tallied that many threes or more.") === true && N1.dangling("Denver is 16-2 all-time when Murray tallied that many threes or more.", { thatMany: false }) === false
     && N1.dangling("Vassell’s two games ties Manu Ginobili for the most such games in Spurs franchise history.", { thatMany: false }) === true
-    && /else if \(dangling\(s, \{ thatMany: false \}\)\)/.test(nr1) && /const ironFold = foldTwins\(\[\.\.\.ironLines\(featlive, listed, teams, watch\.today\), \.\.\.others\]/.test(tn1),
+    && /else if \(dangling\(s, \{ thatMany: false \}\)\)/.test(nr1) && /const ironFold = foldTwins\(\[\.\.\.ironLines\(featlive, listed, teams, watch\.today\), \.\.\.others[\].]/.test(tn1),
     "0.340.1: the notes reader leaves \"that many\" lines whole for the number to be found from his games (a \"such games\" line is still read with the sentence before); the games-played runs meet tonight's other lines in the fold pass",
     "");
 }
@@ -13420,6 +13420,35 @@ fs.mkdirSync(snapDir, { recursive: true });
     && ix[0] === "1996-97" && ix.includes("2025-26") && ix.length >= 31,
     "0.343.0: Scoring highs by season: each team's top 20 quarters, halves and overtimes, everyone tied at 20th included (33 rows when 16 tie there), for the full season or its last N games, and the league's from the teams'; regular season only; the browser copy equals src; the season files run from 1996-97",
     JSON.stringify([full.slice(0, 3), last3.length, lg.slice(0, 2), h[0], ot, ix.length]));
+}
+
+// 0.344.0 (his 12/14 ruling 6, with Underdog's 50/40/90 post on GSW at MEM: "i want to be told about these from my command
+// center"): a small club with players or teams on both sides of tonight's game is one matchup line, the sides' lines folded.
+{
+  const { bothSidesLines } = await import("../src/anticipate/bothsides.js");
+  const keys = ["id", "team", "games", "teamGames", "fg.m", "fg.a", "fg.q", "fg.min", "fg3.m", "fg3.a", "fg3.q", "fg3.min", "ft.m", "ft.a", "ft.q", "ft.min"];
+  const row = (id, team, fg, fg3, ft) => [id, team, 20, 20, fg, 100, 1, 0, fg3, 100, 1, 0, ft, 100, 1, 0];
+  const leaders = { shootKeys: keys, lines: [{ key: "fg", pct: 50 }, { key: "fg3", pct: 40 }, { key: "ft", pct: 90 }], names: { 1: "Steph One", 2: "Cam Two", 3: "Max Three" },
+    shooting: [row(1, "GSW", 52, 48, 98), row(2, "MEM", 53, 50, 94), row(3, "BOS", 49, 45, 95)] };
+  const club = (n, t) => ({ kind: "club", team: t, player: n, score: 2.2, text: `${n}: shooting 50-40-90 (52.0 / 48.0 / 98.0)` });
+  const games = [{ away: "GSW", home: "MEM" }, { away: "TOR", home: "CHA" }, { away: "NOP", home: "LAL" }, { away: "DEN", home: "POR" }, { away: "AAA", home: "BBB" }];
+  const by10 = { GSW: { upW: 9, upL: 1 }, MEM: { upW: 9, upL: 1 }, TOR: { upW: 9, upL: 7 }, CHA: { upW: 5, upL: 8 }, LAC: { upW: 6, upL: 8 }, SAC: { upW: 9, upL: 2 },
+    NOP: { upW: 9, upL: 1, lateLost: [{ d: "2026-11-01" }, { d: "2026-11-05" }] }, LAL: { upW: 9, upL: 1, lateLost: [{ d: "2026-12-10" }] }, UTA: { upW: 9, upL: 1, lateLost: [{ d: "2026-11-20" }], lateWon: [{ d: "2026-12-10" }] },
+    DEN: { upW: 9, upL: 1, lateWon: [{ d: "2026-10-24" }] }, POR: { upW: 9, upL: 1, lateWon: [{ d: "2026-11-29" }] }, AAA: { upW: 1, upL: 1 }, BBB: { upW: 1, upL: 1 } };
+  const stated = (who, t) => ({ kind: "find", team: t, player: who, score: 3, text: `${who} is one of three players this season to average 20+ points, 10+ rebounds and 5+ assists (with Nikola Jokic)` });
+  const lines = [club("Steph One", "GSW"), club("Cam Two", "MEM"), { kind: "team", team: "CHA", key: "led10|CHA", score: 2.9, text: "CHA is 5-8 when leading by 10+ this season" }, stated("Al Away", "AAA"), stated("Hy Home", "BBB")];
+  const R = bothSidesLines(lines, games, { leaders, flow: { by10 }, today: "2026-12-15" }), T = R.lines.map((l) => l.text);
+  const noClub = bothSidesLines([club("Steph One", "GSW")], games, { leaders, flow: { by10 }, today: "2026-12-15" }).lines.filter((l) => /50-40-90/.test(l.text));
+  const big = bothSidesLines(lines, games, { leaders: { ...leaders, shooting: [...leaders.shooting, ...[4, 5, 6, 7].map((i) => row(i, "XXX", 55, 45, 95))] }, flow: { by10 }, today: "2026-12-15" }).lines.filter((l) => /50-40-90/.test(l.text));
+  ok(T.includes("Steph One (GSW, 52.0 / 48.0 / 98.0) and Cam Two (MEM, 53.0 / 50.0 / 94.0) are the only two qualified players shooting 50-40-90 this season, and they meet tonight")
+    && R.lines.find((l) => /50-40-90/.test(l.text)).folded.length === 2 && R.drop.has(lines[0]) && R.drop.has(lines[1]) && R.lines.find((l) => /50-40-90/.test(l.text)).score === 3.6
+    && T.includes("TOR has lost 7 games after leading by 10+ this season and CHA 8: two of the three teams with the most such losses (also LAC 8), and they meet tonight") && R.drop.has(lines[2])
+    && T.includes("NOP and LAL have three of the league's four losses after leading by 15+ in the 4th quarter this season (NOP 2, LAL 1), and they meet tonight")
+    && !T.some((t) => /^DEN and POR/.test(t))
+    && T.includes("Al Away (AAA) and Hy Home (BBB) are two of the three players this season to average 20+ points, 10+ rebounds and 5+ assists, and they meet tonight")
+    && !noClub.length && !big.length && R.lines.every((l) => l.kind === "matchup" && l.both && l.also.length === 1),
+    "0.344.0: both sides of tonight's game in one small club: the only two at 50-40-90 (their own lines folded under it; not when one side's player has no line tonight, not in a club of six), two of the three teams with the most losses after leading by 10+, three of the league's four losses after leading by 15+ in a 4th quarter (DEN and POR's comebacks both past the 14-day shelf: no line), two of three in a club two lines name in the same words",
+    JSON.stringify(T));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
