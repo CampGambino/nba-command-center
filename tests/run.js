@@ -3666,7 +3666,7 @@ await bridgeChecks(ok, root);
       && /const stat = \{ fg: "fgm", fg2: "fgm", fg3: "fg3m", ft: "ftm" \}\[r\.k\] \|\| r\.k;/.test(fs.readFileSync(path.join(root, "src", "situations", "shifts.js"), "utf8"))
       && /\.\.\.\(typeof l\.stat === "string" \? \{ stat: l\.stat \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8")),
       "ranking (0.264.0; \"type of stat where points is way more valuable than something like turnovers\"; Austin Reaves's 10 games without a block at 11th): a line about a lesser stat gets less of its subject's name, by the scale set for zeros on 12/1 (blocks lose 0.7 of the share, rebounds 0.4, points nothing); a reserve's line hardly moves; a line that names no stat, or one off the scale, is left alone", JSON.stringify({ reaves: reaves.stat, bench: bench.stat, tov: tov.stat, reb: reb.stat }));
-    ok(/const LIFT = \{ "Records & milestones": 0\.8, "Last night": 0\.6, Streaks: 0\.5, Matchups: 0\.4, "Form & shifts": 0\.2, Injuries: -0\.5 \};/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8")),
+    ok(/const LIFT = \{ "Records & milestones": 0\.8, "Last night": 0\.6, Streaks: 0\.5, Matchups: 0\.4, "Form & shifts": 0\.2, Injuries: -0\.5 \};/.test(fs.readFileSync(path.join(root, "docs", "site", "place.js"), "utf8")),   // 0.353.0: the lift lives in site/place.js
       "home page (0.264.0): the Matchups group has a lift of its own, a little under Streaks'");
     // career highs given up: a veteran's 20+ that sets or ties his high counts; a rookie's, a reserve's 12 and a high short of his own don't
     const Lp = (pts, side = 0) => [side, 1, 30, pts, 10, 20, 2, 5, 3, 4, 8, 5, 2, 1, 1, 2, 6, 2, 0];
@@ -7238,7 +7238,7 @@ await bridgeChecks(ok, root);
   const finds = [{ text: "Myles Turner is tied for the 2nd most blocks in the NBA this season. He ranks 119th in minutes played" }, { text: "Victor Wembanyama has the most blocks in the NBA this season. He ranks 52nd in minutes played" }, { text: "Luka Dončić has 7 40-point games this season: more than any other team has in total (13 teams have none)" }];
   const tonightLines = [{ text: "Myles Turner is tied for the 2nd most blocks in the NBA this season. He ranks 119th in minutes played" }, { text: "Victor Wembanyama has the most blocks in the NBA this season. He ranks 52nd in minutes played · questionable tonight" }];
   const left = withoutTonights(finds, tonightLines);
-  const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8") + "\n" + fs.readFileSync(path.join(root, "docs", "site", "place.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");   // 0.353.0: the count lives in site/place.js
   ok(left.length === 1 && /Luka/.test(left[0].text) && sameLine("x · questionable tonight") === "x" && withoutTonights(finds, []).length === 3
     && /\.\.\.withoutTonights\(args\.prep\?\.finds \|\| \[\], b\.ranked\)\.map\(/.test(sj)
     && /const all = SPOT\.game \? \[\.\.\.all0\]\.sort\(\(a, b\) => place\.get\(a\) - place\.get\(b\)\) : firsts;/.test(ix) && /const place = new Map\(all0\.map\(\(l\) => \[l, placeOfFirst\.get\(saidAt\.get\(wordsOf\(l\)\)\)\]\)\);/.test(ix) && /chip\("g", "", `All \$\{firsts\.length\}`/.test(ix),
@@ -9147,7 +9147,7 @@ await bridgeChecks(ok, root);
   {
     const bf = path.join(root, "docs", "data", "briefing.json");
     const kinds = fs.existsSync(bf) ? [...new Set((JSON.parse(fs.readFileSync(bf, "utf8")).stream || []).map((l) => l.kind))] : [];
-    const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), ph = fs.readFileSync(path.join(root, "docs", "player.html"), "utf8");
+    const ix = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8") + "\n" + fs.readFileSync(path.join(root, "docs", "site", "place.js"), "utf8"), ph = fs.readFileSync(path.join(root, "docs", "player.html"), "utf8");   // 0.353.0: the groups live in site/place.js
     const block = (src, re) => (src.match(re) || [, ""])[1];
     const KI = block(ix, /const KIND = \{([\s\S]*?)\};/), GR = block(ix, /const GROUPS = \[([\s\S]*?)\];/), WO = block(ix, /const WORD = \{([\s\S]*?)\};/), PK = block(ph, /const KIND = \{([\s\S]*?)\};/);
     const has = (b, k, form) => new RegExp(form(k)).test(b);
@@ -9901,7 +9901,7 @@ await bridgeChecks(ok, root);
   const t4 = flowLeaderLines({ flow: before, hist, since: "2026-12-03", teams: new Set(["PHI", "ATL", "GSW", "BOS"]), games: [{ away: "PHI", home: "ATL" }, { away: "BOS", home: "GSW" }] });
   const after = { leadTable: [row("ATL", 22, 8, [g("2026-11-22", "DET", 13), g("2026-12-04", "PHI", 13)]), row("DET", 21, 7), row("PHI", 24, 7), row("GSW", 21, 6)] };
   const t5 = flowLeaderLines({ flow: after, hist, since: "2026-12-04", teams: new Set(["DET"]), games: [] });
-  ok(t4.tonight.length === 2 && t4.tonight[0].text === "PHI and ATL, tied with DET for the most wins after trailing by 10+ in the NBA (7), meet tonight"
+  ok(t4.tonight.length === 2 && t4.tonight[0].text === "PHI and ATL are tied with DET for the most wins after trailing by 10+ in the NBA (7)" && t4.tonight[0].was === "PHI and ATL, tied with DET for the most wins after trailing by 10+ in the NBA (7), meet tonight"
     && t4.tonight[1].text === "GSW has 6 wins this season after trailing by double digits, one behind the NBA high (ATL, DET, PHI, 7)" && t4.tonight[0].score > t4.tonight[1].score
     && t5.lastNight.length === 1 && t5.lastNight[0].text === "ATL won after trailing PHI by 13: its 8th win this season after trailing by double digits, the most in the NBA (next: DET, PHI, 7), tying PHX (2002-03) for the most through 22 games since 1996-97"
     && t5.tonight.length === 1 && /^DET has 7 wins .*one behind the NBA high \(ATL, 8\)$/.test(t5.tonight[0].text)
@@ -13440,12 +13440,12 @@ fs.mkdirSync(snapDir, { recursive: true });
   const R = bothSidesLines(lines, games, { leaders, flow: { by10 }, today: "2026-12-15" }), T = R.lines.map((l) => l.text);
   const noClub = bothSidesLines([club("Steph One", "GSW")], games, { leaders, flow: { by10 }, today: "2026-12-15" }).lines.filter((l) => /50-40-90/.test(l.text));
   const big = bothSidesLines(lines, games, { leaders: { ...leaders, shooting: [...leaders.shooting, ...[4, 5, 6, 7].map((i) => row(i, "XXX", 55, 45, 95))] }, flow: { by10 }, today: "2026-12-15" }).lines.filter((l) => /50-40-90/.test(l.text));
-  ok(T.includes("Steph One (GSW, 52.0 / 48.0 / 98.0) and Cam Two (MEM, 53.0 / 50.0 / 94.0) are the only two qualified players shooting 50-40-90 this season, and they meet tonight")
+  ok(T.includes("Steph One (GSW, 52.0 / 48.0 / 98.0) and Cam Two (MEM, 53.0 / 50.0 / 94.0) are the only two qualified players shooting 50-40-90 this season") && R.lines.every((l) => !/meet tonight/.test(l.text) && l.was === `${l.text}, and they meet tonight`)
     && R.lines.find((l) => /50-40-90/.test(l.text)).folded.length === 2 && R.drop.has(lines[0]) && R.drop.has(lines[1]) && R.lines.find((l) => /50-40-90/.test(l.text)).score === 3.6
-    && T.includes("TOR has lost 7 games after leading by 10+ this season and CHA 8: two of the three teams with the most such losses (also LAC 8), and they meet tonight") && R.drop.has(lines[2])
-    && T.includes("NOP and LAL have three of the league's four losses after leading by 15+ in the 4th quarter this season (NOP 2, LAL 1), and they meet tonight")
+    && T.includes("TOR has lost 7 games after leading by 10+ this season and CHA 8: two of the three teams with the most such losses (also LAC 8)") && R.drop.has(lines[2])
+    && T.includes("NOP and LAL have three of the league's four losses after leading by 15+ in the 4th quarter this season (NOP 2, LAL 1)")
     && !T.some((t) => /^DEN and POR/.test(t))
-    && T.includes("Al Away (AAA) and Hy Home (BBB) are two of the three players this season to average 20+ points, 10+ rebounds and 5+ assists, and they meet tonight")
+    && T.includes("Al Away (AAA) and Hy Home (BBB) are two of the three players this season to average 20+ points, 10+ rebounds and 5+ assists")
     && !noClub.length && !big.length && R.lines.every((l) => l.kind === "matchup" && l.both && l.also.length === 1),
     "0.344.0: both sides of tonight's game in one small club: the only two at 50-40-90 (their own lines folded under it; not when one side's player has no line tonight, not in a club of six), two of the three teams with the most losses after leading by 10+, three of the league's four losses after leading by 15+ in a 4th quarter (DEN and POR's comebacks both past the 14-day shelf: no line), two of three in a club two lines name in the same words",
     JSON.stringify(T));
@@ -13679,6 +13679,42 @@ fs.mkdirSync(snapDir, { recursive: true });
     && SL.some((l) => /most of them last season \(\d+ this season, \d+ last season\)/.test(l.text)),
     "0.352.0: a stretch whose games before are all last season's says \"all of them last season (35 games)\", not \"most of them last season (35 last season)\"; with some this season the words stay",
     JSON.stringify([allLast.length, allLast.slice(0, 2).map((l) => l.text.slice(-120))]));
+}
+
+// 0.353.0 (the user, 12/16: "if the point of the note is their matchup tonight, then no need to mention they are meeting
+// tonight"; "can do without the Team column in this table"; "this for example could display the top players at 34+ minutes in
+// consecutive games"; "for the one player everything, could you display which number each note is on the command center")
+{
+  const PR = await import("../src/anticipate/prep.js"), CO = await import("../src/situations/concepts.js");
+  const t1 = PR.slimTable({ title: "x", cols: ["#", "Player", "Team", "G"], rows: [[1, "A B", "MIA", 8], [2, "C D", "SAS", 8]], hi: 0 }), t2 = PR.slimTable({ title: "y", cols: ["#", "Team", "Games"], rows: [[1, "MIA", 8]] });
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(t1.cols.join() === "#,Player,G" && t1.rows[0].join() === "1,A B,8" && t1.hi === 0 && t2.cols.join() === "#,Team,Games" && (sj.match(/const table = slimTable\(t0\)/g) || []).length === 3,
+    "0.353.0: a line's table of players has no Team column (a table of teams keeps it), in each of the build's three places that store a line's table", JSON.stringify([t1, t2.cols]));
+  // the minutes run: 12 games; one player at 34+ in all 12, two in the last 7, one in the last 3
+  const day = (i) => new Date(Date.UTC(2026, 10, 1) + i * 2 * 864e5).toISOString().slice(0, 10);
+  const mins = { a: () => 36, b: (i) => (i >= 5 ? 35 : 20), c: (i) => (i >= 5 ? 38 : 22), d: (i) => (i >= 9 ? 34 : 10) };
+  const rows = Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, d: day(i), h: "AAA", a: "BBB", hs: 100, as: 90, pl: Object.fromEntries(Object.entries(mins).map(([id, f]) => [id, [0, 1, f(i), 10, 4, 8, 1, 2, 1, 2, 5, 3, 1, 1, 0, 1, 4, 2, 0]])) }));
+  const mr = CO.minutesRunLines({ rows, names: { a: "Al One", b: "Bo Two", c: "Cy Three", d: "Di Four" } });
+  const T = mr[0]?.table;
+  ok(mr.length === 1 && mr[0].text === "Al One has played 36+ minutes in 12 straight games, the longest active run in the league (next: Cy Three, 7)"
+    && T && T.title === "Active runs of 36+ minutes" && T.cols.join() === "#,Player,Games,Since,Min a game" && T.hi === 0
+    && JSON.stringify(T.rows) === JSON.stringify([[1, "Al One", 12, "11/1", "36.0"], [2, "Cy Three", 7, "11/11", "38.0"]]),
+    "0.353.0: the line for the league's longest run at a minutes level opens to every active run at that level: the place, the games, where it began and his minutes a game in it",
+    JSON.stringify([mr.map((l) => l.text), T]));
+  // the home page's number for a line, from the shared script
+  await import("../docs/site/place.js");
+  const CP = globalThis.CCPlace;
+  const stream = [{ kind: "shift", text: "A shift", rank: 5, player: "P One", team: "AAA" }, { kind: "record", text: "A record", rank: 4.5, player: "P Two", team: "AAA" },
+    { kind: "history", text: "AAA notes: 4th in NBA · a rank", rank: 5.5, team: "AAA" }, { kind: "matchup", text: "Same words · questionable tonight", rank: 4, game: "A@B" }, { kind: "matchup", text: "Same words", rank: 3.9, game: "C@D" },
+    { kind: "streak", text: "Out man", rank: 9, player: "Out Man", team: "BBB" }];
+  const PL = CP.places(stream, (l) => l.player === "Out Man");
+  const ix3 = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), ph3 = fs.readFileSync(path.join(root, "docs", "player.html"), "utf8");
+  ok(PL.firsts.map((l) => l.text).join("|") === "A record|A shift|AAA notes: 4th in NBA · a rank|Same words · questionable tonight|Out man"
+    && PL.byText.get("A record") === 1 && PL.byText.get("Same words") === 4 && PL.byText.get("Out man") === 5 && PL.all0.length === 6 && PL.all0[5].outTonight
+    && /<script src="site\/place\.js"><\/script>/.test(ix3) && /const \{ all0, firsts, place \} = window\.CCPlace\.places\(b\.stream, out\);/.test(ix3) && !/const LIFT = /.test(ix3)
+    && /<script src="site\/place\.js"><\/script>/.test(ph3) && /window\.CCPlace\.places\(stream, isOut\)/.test(ph3) && /\$\{num\(numOf\(l\)\)\}/.test(ph3) && /\$\{num\(noteNum\(l\)\)\}/.test(ph3),
+    "0.353.0: a line's number is the home page's own (rank plus the page's lift, a routine league-rank notes line lowered, an out player's line last, the same words under two games once), counted by one script for the home page and the Player page, which shows it on each line",
+    JSON.stringify([PL.firsts.map((l) => l.text), [...PL.byText]]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

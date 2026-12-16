@@ -181,6 +181,7 @@
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/place.js"></script>
 </head>
 <body>
 <header>
@@ -573,14 +574,8 @@ function alertLine(t) { const el = $("briefNote"); if (el) el.textContent = t; }
 // ---- 0.147.0: the Spotlight and "Everything else, ranked" (briefing.json's stream: every line, ranked, no cap) ----
 const SPOT_BAR = 5.5;
 const SPOT_BASE = 8, SPOT_MAX = 20;   // 0.155.0: tiles with no filter picked: 8 + 1 a game, at most 20   // a line ranked this high (the briefing's own scale: size, rarity, who, TV, new) is a Spotlight tile
-const GROUPS = [
-  ["Records & milestones", ["record", "milestone", "pace", "era", "feat", "cup", "club", "unique", "awards", "clinch", "board", "count", "title", "recpace"]],
-  ["Streaks", ["streak", "pstreak", "broken", "team", "turn", "beaten", "lead", "venue"]],
-  ["Form & shifts", ["shift", "form", "shooting", "luck", "season", "span", "role", "fourth", "qtr", "split", "sit", "checkpoint", "month", "monthp", "rookie", "foul", "early", "paradox", "scarce", "brothers"]],
-  ["Matchups", ["matchup", "vsopp", "defense", "defpos", "tv", "rest", "lineup", "trade"]],
-  ["From the notes", ["history", "context"]],
-  ["Injuries", ["injury"]],
-];
+// 0.353.0: the groups, the page's lift and a line's number live in site/place.js, shared with the Player page
+const { GROUPS } = window.CCPlace;
 const WORD = { record: "Record", milestone: "Milestone", pace: "Pace", era: "Era", feat: "One of one", cup: "NBA Cup", club: "Club", unique: "Unique", awards: "Awards",
   clinch: "Clinch", streak: "Streak", pstreak: "Streak", broken: "Streak over", team: "Team", turn: "Turned", beaten: "Beat the best", lead: "Team leader",
   shift: "Shift", form: "Hot and cold", shooting: "Shooting", luck: "Luck", season: "Season", span: "Stretch", role: "Role", fourth: "Late game",
@@ -661,15 +656,7 @@ function renderSpotlight(b, injuries) {
   const status = injuryStatus(injuries, data.today);
   // 0.158.0: an award-eligibility line is about the games he misses; his being out tonight is its point
   const out = (l) => l.player && l.kind !== "awards" && /^(?:Out|Doubtful)$/.test(status(l.team, l.player) || "");
-  const groupOf = (l) => (l.from === "last" ? "Last night" : l.from === "find" || l.kind === "find" ? "Found in the numbers" : (GROUPS.find(([, ks]) => ks.includes(l.kind)) || ["Other"])[0]);
-  // Importance for this page: the briefing's rank, with outliers and milestones lifted and routine league-rank notes lines
-  // ("T-4th in NBA in minutes") lowered (the user, 11/24: "the outliers and key milestones require a bigger spotlight").
-  const tagOf = (l) => (l.kind === "history" ? (l.text.match(/^[A-Z]{3} notes(?: — [^:]+)?: ([^·]+) ·/) || [])[1] || "" : "");
-  // 0.264.0 (the user, 12/6: "Start on all three"): Matchups get a lift too, a little under Streaks' ("Start slightly conservative")
-  const LIFT = { "Records & milestones": 0.8, "Last night": 0.6, Streaks: 0.5, Matchups: 0.4, "Form & shifts": 0.2, Injuries: -0.5 };
-  const pageLift = (l) => { const t = tagOf(l); return { group: LIFT[groupOf(l)] || 0,
-    tag: /NBA history|all-time|Only one/i.test(t) ? 0.6 : /(?:\d(?:st|nd|rd|th) in NBA|Leads NBA|Most in NBA)\s*$/.test(t) ? -1 : /team history/i.test(t) ? -0.3 : 0 }; };
-  const imp = (l) => { const P = pageLift(l); return l.rank + P.group + P.tag; };
+  const { groupOf, tagOf, pageLift, imp } = window.CCPlace;   // 0.353.0: site/place.js
   // 0.252.0: "5.95 = detector score 4.30 + who it's about 0.85 + … ; this page: Records & milestones +0.8"
   const WT_WORD = { score: "detector score", who: "who it's about", stat: "kind of stat", applies: "applies tonight", outlier: "out of line with the league", edge: "matchup edge", tv: "national TV", fresh: "new or old", rare: "rare",
     news: "in the news", ledger: "seen before / updated", legend: "vs a legend", lastNight: "last night", offSlate: "not a game tonight" };
@@ -678,16 +665,8 @@ function renderSpotlight(b, injuries) {
     const ps = Object.entries(w).map(([k, v], i) => `${esc(WT_WORD[k] || k)} ${i ? sg(v) : v.toFixed(2)}`);
     const pg = [P.group ? `${esc(groupOf(l))} ${sg(P.group)}` : "", P.tag ? `notes tag (${esc(tagOf(l).trim())}) ${sg(P.tag)}` : ""].filter(Boolean);
     return `<span class="wt"><b>${imp(l).toFixed(2)}</b> = ${ps.join(" ")}${pg.length ? ` · this page: ${pg.join(", ")}` : ""}</span>`; };
-  const ordered = b.stream.map((l) => ({ ...l, imp: imp(l) })).sort((x, y) => y.imp - x.imp);
-  // a line about a player out tonight is kept, after everything else, and never a tile
-  const all0 = [...ordered.filter((l) => !out(l)), ...ordered.filter(out).map((l) => ({ ...l, outTonight: true }))];
-  // 0.159.0: the same words under two of tonight's games ("MIL and MIA are the only teams that haven't held an opponent
-  // under 100", once for each team's game) are one line in the list of every game; each game's own filter still has it.
-  const wordsOf = (l) => l.text.replace(/ · (?:questionable|probable|doubtful) tonight$/i, ""), saidAt = new Map();
-  for (const l of all0) if (!saidAt.has(wordsOf(l))) saidAt.set(wordsOf(l), l);
-  // a line's place is its place in the list of every game, whichever filter is on
-  const firsts = all0.filter((l) => saidAt.get(wordsOf(l)) === l), placeOfFirst = new Map(firsts.map((l, i) => [l, i + 1]));
-  const place = new Map(all0.map((l) => [l, placeOfFirst.get(saidAt.get(wordsOf(l)))]));
+  // a line's place is its place in the list of every game, whichever filter is on (site/place.js)
+  const { all0, firsts, place } = window.CCPlace.places(b.stream, out);
   const all = SPOT.game ? [...all0].sort((a, b) => place.get(a) - place.get(b)) : firsts;
   const games = [...new Set(all0.map((l) => l.game).filter((g) => g && g.includes("@")))];
   const groups = [...new Set(firsts.map(groupOf))];

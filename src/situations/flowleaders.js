@@ -70,9 +70,13 @@ export function flowLeaderLines({ flow, hist = null, since = null, teams = new S
         const both = [A, B].sort((x, y) => n(y) - n(x) || x.tri.localeCompare(y.tri));
         const leaders = at(top), others = leaders.filter((x) => x !== A.tri && x !== B.tri);
         const desc = n(A) === top && n(B) === top
-          ? `${A.tri} and ${B.tri}, ${others.length ? `tied with ${others.join(", ")} for` : leaders.length === 2 ? "tied for" : ""} the most ${C.short} in the NBA (${top}), meet tonight`
+          ? `${A.tri} and ${B.tri} are tied ${others.length ? `with ${others.join(", ")} ` : ""}for the most ${C.short} in the NBA (${top})`   // 0.353.0: no "meet tonight" (the user, 12/16)
+          : `${both[0].tri} has ${n(both[0])} ${C.short} (${n(both[0]) === top ? (leaders.length > 1 ? "tied for the NBA high" : "the NBA high") : "one behind the NBA high"}) and ${both[1].tri} ${n(both[1])} (${n(both[1]) === top ? "tied for the NBA high" : "one behind"})`;
+        // the words before 0.353.0, so the line keeps its first-seen date
+        const was = n(A) === top && n(B) === top
+          ? `${A.tri} and ${B.tri}, ${others.length ? `tied with ${others.join(", ")} for` : "tied for"} the most ${C.short} in the NBA (${top}), meet tonight`
           : `${both[0].tri} (${n(both[0])}, ${n(both[0]) === top ? (leaders.length > 1 ? "tied for the NBA high" : "the NBA high") : "one behind the NBA high"}) and ${both[1].tri} (${n(both[1])}${n(both[1]) === top ? ", tied for the NBA high" : ", one behind"}) in ${C.short} meet tonight`;
-        tonight.push({ kind: "team", team: gm.home, key: `flow10|${key}|${gm.away}-${gm.home}`, standing: true, text: desc.replace(/,  the/, ", the"),
+        tonight.push({ kind: "team", team: gm.home, key: `flow10|${key}|${gm.away}-${gm.home}`, standing: true, text: desc, was,
           score: Math.round((FLOW_LEAD.base + FLOW_LEAD.meet + (n(A) === top || n(B) === top ? FLOW_LEAD.sole : 0)) * 100) / 100 });
       }
     }

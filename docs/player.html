@@ -45,6 +45,7 @@
   .row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
   .row:last-child { border-bottom: 0; }
   .row .k { color: var(--faint); font-size: 12px; padding-top: 2px; }
+  .row .k .pn { color: var(--ink, inherit); font-weight: 700; font-variant-numeric: tabular-nums; }
   .row .hook { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
   .tag { display: inline-block; font-size: 11.5px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin-right: 6px; color: var(--muted); }
   .tag.over { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
@@ -61,6 +62,7 @@
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/place.js"></script>
 </head>
 <body>
 <header>
@@ -91,7 +93,8 @@ const KIND = { record: "Record", milestone: "Milestone", streak: "Streak", pstre
   split: "Splits", sit: "Situation", checkpoint: "Checkpoint", unique: "Last night", tv: "National TV", lineup: "Lineup", beaten: "Beat the best", trade: "Trade", defense: "Defense",
   context: "Context", clinch: "Clinch", board: "Leader", count: "Count", venue: "Home/road", title: "Title race", recpace: "Record pace", oddline: "Odd line", collide: "Matchup", rest: "Rest", brothers: "Brothers" };
 const D = {};   // the files, by name
-const FILES = ["eligibility", "briefing", "notes-facts", "watch", "trends", "vsruns"];
+const FILES = ["eligibility", "briefing", "notes-facts", "watch", "trends", "vsruns", "injuries"];
+let STATUS = null;   // injuryStatus from the home page's own code, for a line's number (0.353.0)
 let PLAYERS = [];   // { name, key, team, id }
 
 function gather() {
@@ -119,9 +122,18 @@ function show(p) {
   const opp = game ? (game.homeTri === p.team ? `vs ${game.awayTri}` : `at ${game.homeTri}`) : null;
   // 1. the ranked list's lines about him, and the lines that name him though they are about someone else
   const stream = D.briefing?.stream || [];
-  const his = stream.filter((l) => mine(l.player)).sort((a, b) => b.rank - a.rank);
-  const named = stream.filter((l) => !mine(l.player) && fold(l.text).includes(p.key)).sort((a, b) => b.rank - a.rank);
-  const line = (l) => `<div class="row"><div class="k">${esc(KIND[l.kind] || l.kind)}${l.game ? `<br>${esc(l.game.replace("@", " @ "))}` : ""}</div><div>${esc(l.text)}</div></div>`;
+  // 0.353.0 (the user, 12/16: "could you display which number each note is on the command center"): each line's number on the
+  // home page's ranked list (site/place.js, the home page's own count), and the lines in that order
+  const status = STATUS ? STATUS(D.injuries, D.briefing?.today) : () => null;
+  const isOut = (l) => l.player && l.kind !== "awards" && /^(?:Out|Doubtful)$/.test(status(l.team, l.player) || "");
+  const PL = window.CCPlace.places(stream, isOut), numOf = (l) => PL.byText.get(window.CCPlace.wordsOf(l)) || null;
+  const byNum = (a, b) => (numOf(a) || 1e9) - (numOf(b) || 1e9);
+  const his = stream.filter((l) => mine(l.player)).sort(byNum);
+  const named = stream.filter((l) => !mine(l.player) && fold(l.text).includes(p.key)).sort(byNum);
+  const num = (n) => (n ? `<b class="pn" title="Its number on the home page's ranked list">#${n}</b> ` : "");
+  const line = (l) => `<div class="row"><div class="k">${num(numOf(l))}${esc(KIND[l.kind] || l.kind)}${l.game ? `<br>${esc(l.game.replace("@", " @ "))}` : ""}</div><div>${esc(l.text)}</div></div>`;
+  // a team-notes line that is on the ranked list has its number too (the list's notes lines open with the team and the tag)
+  const noteNum = (l) => { const s = stream.find((x) => x.kind === "history" && x.text.endsWith(l.text)); return s ? numOf(s) : null; };
   // 2. his team's notes
   // 0.203.0 (the user, 11/30: "does this also grab notes that have last name only? … we can't leave notes out because they
   // don't match first name and last name"): his team's lines that name him by his last name alone count too, unless a
@@ -131,7 +143,7 @@ function show(p) {
   const byLast = (l, t) => t === p.team && !sameLast && last.length >= 3 && new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(fold(l.text));
   const notes = Object.entries(D["notes-facts"]?.teams || {}).flatMap(([t, ls]) => (ls || []).filter((l) => (l.playerId ? hasId(l.playerId) : mine(l.player)) || byLast(l, t)).map((l) => ({ ...l, _t: t })))
     .sort((a, b) => (b.score || 0) - (a.score || 0));
-  const note = (l) => `<div class="row"><div class="k">${esc(l._t)} notes${l.firstSeen ? `<br>first seen ${esc(md(l.firstSeen))}` : ""}</div><div>${l.tag ? `<span class="tag${/over|check/i.test(l.tag) ? " over" : ""}">${esc(l.tag)}</span>` : ""}${esc(l.text)}${l.hook?.text ? `<div class="hook">${esc(l.hook.text)}</div>` : ""}</div></div>`;
+  const note = (l) => `<div class="row"><div class="k">${num(noteNum(l))}${esc(l._t)} notes${l.firstSeen ? `<br>first seen ${esc(md(l.firstSeen))}` : ""}</div><div>${l.tag ? `<span class="tag${/over|check/i.test(l.tag) ? " over" : ""}">${esc(l.tag)}</span>` : ""}${esc(l.text)}${l.hook?.text ? `<div class="hook">${esc(l.hook.text)}</div>` : ""}</div></div>`;
   // 3. milestones
   const items = (D.watch?.teams || []).flatMap((t) => (t.items || []).filter((i) => (i.espnId ? hasId(i.espnId) : mine(i.player))).map((i) => ({ ...i, team: t.team }))).filter((i) => !i.reached)
     .sort((a, b) => (b.pTonight || 0) - (a.pTonight || 0) || (b.importance || 0) - (a.importance || 0));
@@ -180,7 +192,9 @@ function suggest() {
 (async () => {
   const got = await Promise.all(FILES.map((f) => fetch(`data/${f}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
   FILES.forEach((f, i) => { D[f] = got[i]; });
-  const missing = FILES.filter((f) => !D[f]);
+  // who is out tonight, read the way the home page reads it (its numbers put a line about an out player last)
+  try { STATUS = (await import("./lib/anticipate/tonight.js")).injuryStatus; } catch { STATUS = null; }
+  const missing = FILES.filter((f) => f !== "injuries" && !D[f]);
   gather();
   const tonight = new Set((D.watch?.games || []).flatMap((g) => [g.homeTri, g.awayTri]));
   // the players with the most on tonight's list, as a place to start

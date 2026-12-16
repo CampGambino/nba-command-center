@@ -353,13 +353,20 @@ export function minutesRunLines({ rows = [], names = {}, stars = {} } = {}) {
     for (const [id, gs] of Object.entries(P)) { let n = 0; for (let i = gs.length - 1; i >= 0 && gs[i].min >= lv; i--) n++; if (n) runs.push([id, n]); }
     runs.sort((a, b) => b[1] - a[1]);
     const [lead, second] = runs;
-    if (lead && lead[1] >= MINUTES.games && (!second || second[1] < lead[1])) led[lead[0]] = { lv, n: lead[1], next: second, tied: second ? runs.filter((r) => r[1] === second[1]).length : 0 };
+    if (lead && lead[1] >= MINUTES.games && (!second || second[1] < lead[1])) led[lead[0]] = { lv, n: lead[1], next: second, tied: second ? runs.filter((r) => r[1] === second[1]).length : 0, runs };
   }
   for (const [id, x] of Object.entries(led)) {
     const gs = P[id], name = names[id];
     if (!name) continue;
     out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `minrun|${id}`, score: r2(2.8 + Math.min(0.8, (x.n - MINUTES.games) / 15) + (x.lv - 30) / 25 + 0.5 * (stars[name] ?? 0)),
       cols: { level: x.lv, games: x.n, next: x.next ? names[x.next[0]] || x.next[0] : null, nextGames: x.next ? x.next[1] : null },
+      // 0.353.0 (the user, 12/16, of Barnes's 11 straight at 34+ minutes: "i think a lot of these notes could use a table. this for
+      // example could display the top players at 34+ minutes in consecutive games"): the league's active runs at that level, the
+      // ten longest and everyone level with the tenth, with where each began and his minutes a game in it
+      table: (() => { const cut = x.runs[Math.min(9, x.runs.length - 1)][1], top = x.runs.filter((r) => r[1] >= Math.max(2, cut)).slice(0, 25); let rank = 0, prev = null;
+        const md1 = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+        return { title: `Active runs of ${x.lv}+ minutes`, cols: ["#", "Player", "Games", "Since", "Min a game"], hi: 0,
+          rows: top.map(([pid, n], i) => { if (n !== prev) { rank = i + 1; prev = n; } const run = P[pid].slice(-n); return [rank, names[pid] || pid, n, md1(run[0].d), (run.reduce((a, g) => a + g.min, 0) / n).toFixed(1)]; }) }; })(),
       text: `${name} has played ${x.lv}+ minutes in ${x.n} straight games, the longest active run in the league${x.next ? ` (next: ${nextSay(names[x.next[0]] || x.next[0], x.next[1], x.tied)})` : ""}` });
   }
   return out;

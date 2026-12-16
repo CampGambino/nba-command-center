@@ -60,7 +60,9 @@ export function bothSidesLines(lines, games, { leaders = null, flow = null, toda
   const mk = (g, text, sources, tag, n) => {
     for (const s of sources) drop.add(s);
     const best = sources.reduce((m, s) => Math.max(m, s.score || 0), 0);
-    out.push({ kind: "matchup", team: g.away, also: [g.home], game: `${g.away}@${g.home}`, tag, both: true, text,
+    // 0.353.0 (the user, 12/16: "if the point of the note is their matchup tonight, then no need to mention they are meeting
+    // tonight"): the line no longer ends ", and they meet tonight"; `was` keeps the old words so its first-seen date stays
+    out.push({ kind: "matchup", team: g.away, also: [g.home], game: `${g.away}@${g.home}`, tag, both: true, text, was: `${text}, and they meet tonight`,
       score: Math.round(Math.max(BOTH.base + BOTH.step * Math.max(0, 5 - n), best + BOTH.bump) * 100) / 100,
       ...(sources.length ? { folded: sources.map((s) => ({ kind: s.kind, text: s.text })), absorbed: sources.flatMap((s) => [s.text, ...(s.absorbed || [])]), merged: sources.map((s) => s.key || s.kind) } : {}) });
   };
@@ -74,7 +76,7 @@ export function bothSidesLines(lines, games, { leaders = null, flow = null, toda
       const mine = [...A, ...H], rest = C.filter((p) => !mine.some((x) => x.p.id === p.id));
       const who = joinAnd(mine.map((x) => `${x.p.name} (${x.p.team}, ${x.p.line})`));
       const n = C.length;
-      mk(g, `${who} ${n === mine.length ? `are the only ${say(n)} qualified players shooting 50-40-90 this season` : `are ${say(mine.length)} of the ${say(n)} qualified players shooting 50-40-90 this season (also ${joinAnd(rest.map((p) => `${p.name}, ${p.team}`))})`}, and they meet tonight`, mine.map((x) => x.l), "Both sides · 50-40-90", n);
+      mk(g, `${who} ${n === mine.length ? `are the only ${say(n)} qualified players shooting 50-40-90 this season` : `are ${say(mine.length)} of the ${say(n)} qualified players shooting 50-40-90 this season (also ${joinAnd(rest.map((p) => `${p.name}, ${p.team}`))})`}`, mine.map((x) => x.l), "Both sides · 50-40-90", n);
     }
   }
   // led10 and late15: the league's table (flowstats.json by10)
@@ -91,18 +93,18 @@ export function bothSidesLines(lines, games, { leaders = null, flow = null, toda
       const rec = (t) => `${t} ${B[t].upW}-${B[t].upL}`;
       if (losing.includes(a) && losing.includes(h) && losing.length <= BOTH.teams) {
         const others = losing.filter((t) => t !== a && t !== h);
-        mk(g, `${rec(a)} and ${rec(h)} when leading by 10+ this season: ${losing.length === 2 ? "the only two teams with a losing record in those games" : `two of the ${say(losing.length)} teams with a losing record in those games (also ${others.join(", ")})`}, and they meet tonight`, [...own(a, "led10"), ...own(h, "led10")], "Both sides · leading by 10+", losing.length);
+        mk(g, `${rec(a)} and ${rec(h)} when leading by 10+ this season: ${losing.length === 2 ? "the only two teams with a losing record in those games" : `two of the ${say(losing.length)} teams with a losing record in those games (also ${others.join(", ")})`}`, [...own(a, "led10"), ...own(h, "led10")], "Both sides · leading by 10+", losing.length);
       } else if (B[a].upL >= 3 && B[h].upL >= 3 && rank(a) <= 3 && rank(h) <= 3 && tris.filter((t) => rank(t) <= 3).length <= BOTH.teams) {
         const top = tris.filter((t) => rank(t) <= 3), others = top.filter((t) => t !== a && t !== h);
-        mk(g, `${a} has lost ${B[a].upL} games after leading by 10+ this season and ${h} ${B[h].upL}: two of the ${say(top.length)} teams with the most such losses${others.length ? ` (also ${others.map((t) => `${t} ${B[t].upL}`).join(", ")})` : ""}, and they meet tonight`, [...own(a, "led10"), ...own(h, "led10")], "Both sides · leading by 10+", top.length);
+        mk(g, `${a} has lost ${B[a].upL} games after leading by 10+ this season and ${h} ${B[h].upL}: two of the ${say(top.length)} teams with the most such losses${others.length ? ` (also ${others.map((t) => `${t} ${B[t].upL}`).join(", ")})` : ""}`, [...own(a, "led10"), ...own(h, "led10")], "Both sides · leading by 10+", top.length);
       }
       if (lostLate.includes(a) && lostLate.includes(h) && lostLate.length <= BOTH.teams && (fresh(B[a].lateLost) || fresh(B[h].lateLost))) {
         const na = B[a].lateLost.length, nh = B[h].lateLost.length;
-        mk(g, `${a} and ${h} have ${say(na + nh)} of the league's ${say(lateN)} losses after leading by 15+ in the 4th quarter this season (${a} ${na}, ${h} ${nh}), and they meet tonight`, [...own(a, "late15").filter((l) => /\|lost$/.test(l.key)), ...own(h, "late15").filter((l) => /\|lost$/.test(l.key))], "Both sides · 15+ leads lost", lostLate.length);
+        mk(g, `${a} and ${h} have ${say(na + nh)} of the league's ${say(lateN)} losses after leading by 15+ in the 4th quarter this season (${a} ${na}, ${h} ${nh})`, [...own(a, "late15").filter((l) => /\|lost$/.test(l.key)), ...own(h, "late15").filter((l) => /\|lost$/.test(l.key))], "Both sides · 15+ leads lost", lostLate.length);
       }
       if (wonLate.includes(a) && wonLate.includes(h) && wonLate.length <= BOTH.teams && (fresh(B[a].lateWon) || fresh(B[h].lateWon))) {
         const na = B[a].lateWon.length, nh = B[h].lateWon.length;
-        mk(g, `${a} and ${h} have ${say(na + nh)} of the league's ${say(lateN)} wins after trailing by 15+ in the 4th quarter this season (${a} ${na}, ${h} ${nh}), and they meet tonight`, [...own(a, "late15").filter((l) => /\|won$/.test(l.key)), ...own(h, "late15").filter((l) => /\|won$/.test(l.key))], "Both sides · 15+ comebacks", wonLate.length);
+        mk(g, `${a} and ${h} have ${say(na + nh)} of the league's ${say(lateN)} wins after trailing by 15+ in the 4th quarter this season (${a} ${na}, ${h} ${nh})`, [...own(a, "late15").filter((l) => /\|won$/.test(l.key)), ...own(h, "late15").filter((l) => /\|won$/.test(l.key))], "Both sides · 15+ comebacks", wonLate.length);
       }
     }
   }
@@ -117,7 +119,7 @@ export function bothSidesLines(lines, games, { leaders = null, flow = null, toda
       said.add(`${g.away}@${g.home}|${x.c.rest}`);
       const restWords = (/\bone of (?:two|three|four|five|[2-5]) (?:players|teams|rookies|guards|forwards|centers|duos|pairs)\b([^.;→]{0,160})/i.exec(plain(x.l.text)) || [])[1] || "";
       const clean = restWords.replace(/\s*\((?:with|along with|joining)[^)]*\)/gi, "").replace(/\s+/g, " ").trim();
-      mk(g, `${who[0]} (${x.l.team}) and ${who[1]} (${y.l.team}) are ${x.c.n === 2 ? `the only ${x.c.group}` : `two of the ${say(x.c.n)} ${x.c.group}`} ${clean}, and they meet tonight`, [x.l, y.l], "Both sides", x.c.n);
+      mk(g, `${who[0]} (${x.l.team}) and ${who[1]} (${y.l.team}) are ${x.c.n === 2 ? `the only ${x.c.group}` : `two of the ${say(x.c.n)} ${x.c.group}`} ${clean}`, [x.l, y.l], "Both sides", x.c.n);
     }
   }
   return { lines: out, drop };

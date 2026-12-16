@@ -35,6 +35,17 @@ export function gamesTable(title, games, { mark = null, markCol = null, cap = TA
     rows: list.slice(0, cap).map((g) => [mdy(g.d), ...(mark ? [mark(g) ? "✓" : ""] : []), g.min == null ? "" : Math.round(g.min), g.pts ?? "", g.reb ?? "", g.ast ?? "", g.fg3m ?? ""]) };
 }
 
+/**
+ * 0.353.0 (the user, 12/16, of the table under "Since 11/25, Giannis Antetokounmpo leads the league in total rebounds": "can do
+ * without the Team column in this table to create more room for data"): a line's table of players has no Team column, whichever
+ * finder made it. A table of teams keeps its own.
+ */
+export function slimTable(t) {
+  const i = t?.cols ? t.cols.indexOf("Team") : -1;
+  if (i < 0 || !t.cols.includes("Player")) return t;
+  return { ...t, cols: t.cols.filter((_, j) => j !== i), rows: t.rows.map((r) => r.filter((_, j) => j !== i)) };
+}
+
 function sum(games) {
   const t = { g: games.length };
   for (const k of STATS) t[k] = games.reduce((s, g) => s + (g[k] || 0), 0);

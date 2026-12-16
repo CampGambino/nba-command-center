@@ -1234,7 +1234,8 @@ try {
       let pastRes = null; try { pastRes = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")); } catch { pastRes = null; }
       const teamOf = (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t);
       const tables = {};
-      const withTb = (l) => { if (!l.table) return l; const { table, ...rest } = l; const id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
+      const { slimTable } = await import("../src/anticipate/prep.js");   // 0.353.0: no Team column in a players' table
+      const withTb = (l) => { if (!l.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
       const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes, deep: await loadDeep() })].map(withTb);
       const lastB = lastNightCounts({ rows, names: NAMES, teamOf }).map(withTb);
       // 0.206.1 (the user, 12/1: "were these rectified?"): the gaps named on 12/1 and the patterns asked about (src/situations/gaps.js)
@@ -1404,7 +1405,8 @@ try {
       const tf = path.join(root, "docs", "data", "tables.json");
       let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* the first table today */ }
       let n = 0;
-      const conv = (l) => { if (!l?.table) return l; const { table, ...rest } = l; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; n++; return { ...rest, tb: id }; };
+      const { slimTable } = await import("../src/anticipate/prep.js");
+      const conv = (l) => { if (!l?.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); T.tables[id] = table; n++; return { ...rest, tb: id }; };
       for (let i = 0; i < prep.lines.length; i++) prep.lines[i] = conv(prep.lines[i]);
       if (Array.isArray(finds)) for (let i = 0; i < finds.length; i++) finds[i] = conv(finds[i]);
       fs.writeFileSync(tf, JSON.stringify(T));
@@ -1880,7 +1882,8 @@ try {
       const { hashKey } = await import("../src/anticipate/ledger.js");
       const tf = path.join(root, "docs", "data", "tables.json");
       let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* first table today */ }
-      const slimC = (i) => { const { table, runs: _runs, ...rest } = i; if (!table) return rest; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
+      const { slimTable } = await import("../src/anticipate/prep.js");
+      const slimC = (i) => { const { table: t0, runs: _runs, ...rest } = i; if (!t0) return rest; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
       // 0.206.1: both teams' records in games close in the last two minutes (Game Flow's l2m table), when far apart
       let l2m = null; try { l2m = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flowstats.json"), "utf8")).l2m; } catch { l2m = null; }
       const { closeGames } = await import("../src/situations/gaps.js");
