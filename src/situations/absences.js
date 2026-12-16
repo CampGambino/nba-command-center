@@ -187,8 +187,13 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     // (not while he's out again: Murray came back 11/4 and has been out since 11/13)
     if (today && !p.current && b.on < today && S.g >= ABSENCE.sinceMin && S.g <= ABSENCE.sinceMax && B.g >= ABSENCE.beforeMin) {
       const dp = S.pts - B.pts, dm = S.min - B.min;
-      if (Math.abs(dp) >= 4 || Math.abs(dm) >= 5) prep.push({ kind: "shift", team: p.team, player: p.name, key: `sinceback|${p.id}`, score: r1(2.9 + 0.8 * prom + Math.min(0.6, Math.abs(dp) / 15)),
-        text: `${p.name} since returning from his ${b.n}-game absence (${md(b.on)}): ${S.pts} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${S.min} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${B.pts}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${B.min} before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since` });
+      // 0.340.2 (the 12/15/26 review, judgment call 3: Morant's "up from 15.8 on 54.2% in 26 before" read as 26 games; it was 26.0
+      // minutes in 4 games): the before side says its minutes and its games, and every average keeps one decimal (the 12/2 fix
+      // list, 9). The user, 12/15, of the 4 games: "4 is a fine enough baseline. three games could be fine too" (the floor stays 3).
+      const f1 = (x) => Number(x).toFixed(1);
+      const was = `${p.name} since returning from his ${b.n}-game absence (${md(b.on)}): ${S.pts} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${S.min} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${B.pts}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${B.min} before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since`;
+      if (Math.abs(dp) >= 4 || Math.abs(dm) >= 5) prep.push({ kind: "shift", team: p.team, player: p.name, key: `sinceback|${p.id}`, score: r1(2.9 + 0.8 * prom + Math.min(0.6, Math.abs(dp) / 15)), was,
+        text: `${p.name} since returning from his ${b.n}-game absence (${md(b.on)}): ${f1(S.pts)} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${f1(S.min)} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${f1(B.pts)}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${f1(B.min)} minutes (${pl(B.g, "game")}) before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since` });
     }
   }
   return { players, last, prep };

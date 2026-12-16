@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.340.2 (2026-12-15): a since-returning line says the minutes and games it compares against
+
+- **What:** `src/situations/absences.js`: "…up from 15.8 on 54.2% in 26 before" now reads "…up from 15.8 on 54.2% in 26.0 minutes (4 games) before", and every average in the line keeps one decimal ("18.0 points"); the old wording rides as `was`, so the line keeps its first-seen date.
+- **Why:** the 12/15/26 home page review, judgment call 3 (Morant's "26 before" read as 26 games; it was 26.0 minutes in 4 games). The user, 12/15: "4 is a fine enough baseline. three games could be fine too" (the 3-game floor stays). His rulings on the other four calls: `claude/rulings-2026-12-15-review.md` (nothing to build).
+- **Test:** 1 new in `tests/run.js` (the wording and `was`); it fails on main. Today's build with the old code and the new: one line on the list changes (Morant, #9, same place, same mark); in the line pool, three more since-returning lines (Curry, Schröder, Robinson; their teams don't play tonight) say their minutes and games.
+- **Unproven:** nothing beyond the wording.
+
 ## 0.340.1 (2026-12-15): a notes run the box scores rule out is dropped; Murray's "that many" line left whole
 
 - **What:** `src/notes/facts.js` `trimReason`: a notes run of straight starts longer than his run of straight games played is not shown ("contradicted by the box scores (111 straight games played, so not 113 straight starts)"); a count that only differs from ours keeps its line and its check. `src/notes/narrative.js`: the reader leaves a "that many threes" line whole (`dangling(s, { thatMany: false })`); 0.340.0 joined Murray's to the sentence before, the line opened "It marked his …", lost its player and left the home list. Its number comes from his games (0.340.0, `solveThatMany`: 7+ threes, 16-2); a line with no number found is still trimmed. `src/anticipate/tonight.js`: the games-played runs (`ironLines`) go through the fold pass with the rest of tonight's lines (`ironFold`).

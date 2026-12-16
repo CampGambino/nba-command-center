@@ -13314,6 +13314,26 @@ fs.mkdirSync(snapDir, { recursive: true });
     "");
 }
 
+// 0.340.2 (the 12/15/26 review, judgment call 3: Morant's "up from 15.8 on 54.2% in 26 before" read as 26 games; it was 26.0
+// minutes in 4 games; the user: "4 is a fine enough baseline. three games could be fine too"): the before side of a
+// since-returning line says its minutes and its games, every average with one decimal, and the old wording rides as `was`
+{
+  const { absenceData } = await import("../src/situations/absences.js");
+  const row = (min, pts) => [0, 1, min, pts, 10, 20, 2, 6, 3, 4, 5, 6, 3, 1, 0, 1, 4, 2, 0];
+  const bx = [40, 88, 12, 34, 16, 20, 10, 34, 25, 8, 5, 13, 19], dd = (i) => `2026-11-${String(i).padStart(2, "0")}`, rows = [], reports = {};
+  for (let i = 1; i <= 12; i++) {
+    const out = i >= 5 && i <= 9;
+    rows.push({ id: `m${i}`, d: dd(i), h: "POR", a: "XXX", hs: 110, as: 100, hb: bx, ab: bx, pl: out ? { mate: row(30, 15) } : { ja: i < 5 ? row(26, 20) : row(32, 26), mate: row(30, 15) } });
+    if (out) reports[dd(i)] = [{ team: "POR", name: "Ja Morant", status: "Out", reason: "Injury/Illness - Left Calf Strain" }];
+  }
+  const ab = absenceData({ rows, names: { ja: "Ja Morant", mate: "Mate" }, reports, today: dd(13), since: dd(12) });
+  const ln = ab.prep.find((l) => l.key === "sinceback|ja");
+  ok(ln && ln.text === "Ja Morant since returning from his 5-game absence (11/10): 26.0 points on 50.0% in 32.0 minutes (3 games), up from 20.0 on 50.0% in 26.0 minutes (4 games) before; the Trail Blazers are 3-0 since"
+    && ln.was === "Ja Morant since returning from his 5-game absence (11/10): 26 points on 50.0% in 32 minutes (3 games), up from 20 on 50.0% in 26 before; the Trail Blazers are 3-0 since",
+    "0.340.2: a since-returning line says the minutes and games it compares against (\"in 26.0 minutes (4 games) before\", not \"in 26 before\"), averages to one decimal; its old wording is `was`",
+    JSON.stringify(ab.prep));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
