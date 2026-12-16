@@ -13285,6 +13285,7 @@ fs.mkdirSync(snapDir, { recursive: true });
   const units = U0.unitLines({ lineups: LU, teams: new Set(["SAS"]) });
   const longTwo = "After coming back from a 24-point deficit vs. the Clippers on Dec. 3, the San Antonio Spurs became the first team to win three games where they trailed by 20+ points before the New Year of a season since tracking began in 1997-98. This is the first season since 2016-17 the Spurs have won 20 of their first 25 games of the year.";
   ok(F0.statedStartRun("Has started 113 consecutive regular season games.") === 113 && gp[0].hook?.text === "Games check: our box scores count 111 straight games played through 12/12, so not 113 straight starts." && !gp[1].hook
+    && /^contradicted by the box scores \(111 straight games played, so not 113 straight starts\)$/.test(F0.trimReason(gp[0], { today: "2026-12-15" }) || "") && !F0.trimReason(gp[1], { today: "2026-12-15" })
     && camara.length === 1 && camara[0].kind === "streak" && /so not 113 straight starts/.test(camara[0].folded?.[0]?.text || "")
     && harden.dated?.d === "2026-11-20" && /\(Nov\. 20 vs\. IND\)\.$/.test(harden.text) && F0.trimLines([harden], { box: boxH, today: "2026-12-15", home: true, floor: 0 }).trimmed.length === 1 && !twoFifty.dated && F0.oneNGame("Logged his 5th 40-point game this season.") === null
     && tg("The Trail Blazers’ 141.8 clutch offensive rating leads the NBA and 98.5 clutch defensive rating is ninth in the league.") === "Leads NBA" && tg("Jokić leads the NBA in assists while Murray is ninth in the league in steals.") === "9th in NBA"
@@ -13299,6 +13300,18 @@ fs.mkdirSync(snapDir, { recursive: true });
     && T0.cutNotes(longTwo).endsWith("since tracking began in 1997-98.") && T0.cutNotes("x".repeat(30) + " " + "word ".repeat(48)).length <= 280 && T0.cutNotes("A".repeat(150) + ": One 1 (1st); Two 2 (2nd); " + "Three 3 (3rd); ".repeat(10)).endsWith("; …"),
     "0.340.0 (the 12/15 review's findings 8-11 and known issues): a run of starts longer than his run of games played is called out and one run told twice is one line; \"a 50-point game\" is dated from his only one this season and goes after the shelf; the better of two places is the tag, and a team's record when he does something is its own book; \"that many\" is found from his games or the line goes; All-Star weekend selections before late January are another season's; a one-off comeback older than 14 days is not said; a five-man unit carries its five names; a long notes line is cut where a sentence or list item ends",
     JSON.stringify({ gp: gp.map((l) => l.hook?.text), camara: camara.map((l) => [l.kind, l.folded?.length]), harden: [harden.dated, harden.text.slice(-30)], units: units.map((u) => u.needs) }));
+}
+
+// 0.340.1 (the user, 12/15: Camara, "we know we have the correct answer, and that negates the incorrect game notes"; Murray,
+// "this is an evergreen stat"): the reader leaves a "that many" line whole (joined to the sentence before, Murray's opened "It
+// marked his …" and lost its player), and the games-played runs go through the fold pass with the rest of tonight's lines
+{
+  const N1 = await import("../src/notes/narrative.js"), tn1 = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"), nr1 = fs.readFileSync(path.join(root, "src", "notes", "narrative.js"), "utf8");
+  ok(N1.dangling("Denver is 16-2 all-time when Murray tallied that many threes or more.") === true && N1.dangling("Denver is 16-2 all-time when Murray tallied that many threes or more.", { thatMany: false }) === false
+    && N1.dangling("Vassell’s two games ties Manu Ginobili for the most such games in Spurs franchise history.", { thatMany: false }) === true
+    && /else if \(dangling\(s, \{ thatMany: false \}\)\)/.test(nr1) && /const ironFold = foldTwins\(\[\.\.\.ironLines\(featlive, listed, teams, watch\.today\), \.\.\.others\]/.test(tn1),
+    "0.340.1: the notes reader leaves \"that many\" lines whole for the number to be found from his games (a \"such games\" line is still read with the sentence before); the games-played runs meet tonight's other lines in the fold pass",
+    "");
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

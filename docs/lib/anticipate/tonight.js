@@ -1467,7 +1467,11 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   // 0.188.0 (the user, 11/28: "continue to assess and calibrate the importance of each and where they land in the pile"):
   // each line weighed beyond its detector's score (src/anticipate/weigh.js); the game cards and the ranked list both read it
   // 0.339.0: two injury lines with one record without the same player (the review's Holiday pair) are one line
-  const weighed = [...foldTwins(injuryLines(injuries, teams, watch.today), (l) => l.score || 0), ...ironLines(featlive, listed, teams, watch.today), ...others, ...awardLines(elig, teams, watch.today)].map((l) => {
+  // 0.340.1 (the 12/15/26 review, finding 8: Camara's "played 111 straight games" and Portland's "Has started 113 consecutive",
+  // corrected to 111, stayed two lines): the games-played runs join the fold pass with the lines already through it
+  const ironFold = foldTwins([...ironLines(featlive, listed, teams, watch.today), ...others], (l) => lineRank(l, { prom: promOf(l, prep?.stars || {}) }));
+  covered.push(...(ironFold.covered || []));
+  const weighed = [...foldTwins(injuryLines(injuries, teams, watch.today), (l) => l.score || 0), ...ironFold, ...awardLines(elig, teams, watch.today)].map((l) => {
     const w = weigh(l, { pedigree });
     return w.adj ? { ...l, score: Math.round(((l.score || 0) + w.adj) * 100) / 100, weighed: w.why } : l;
   });

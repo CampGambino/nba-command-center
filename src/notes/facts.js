@@ -1941,6 +1941,11 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // 0.158.0: a sentence the next column cut off ("Only had more than 6 rebounds once over the past 6 games after.", Houston 11/25)
   if (/\b(?:after|before|and|or|the|of|with|to|for|while|when|than|by|from|a|an|as|but)\.?$/i.test(t.trim()) && !/\b(?:and|or) (?:more|counting|so on)\.?$/i.test(t.trim())) return "garbled (cut off mid-sentence)";
   { const cant = cantBeThisSeason(line.text, { box, playerId: line.playerId }); if (cant) return cant; }
+  // 0.340.1 (the user, 12/15, of Portland's "Has started 113 consecutive regular season games" for Camara, who has played and
+  // started 111 straight: "we know we have the correct answer, and that negates the incorrect game notes"): a notes run the box
+  // scores show can't be (more straight starts than straight games played) is not shown; ours stands. A count that only
+  // differs from ours keeps its line and its check.
+  if (line.gpCheck?.starts && line.gpCheck.said > line.gpCheck.now) return `contradicted by the box scores (${line.gpCheck.now} straight games played, so not ${line.gpCheck.said} straight starts)`;
   // 0.340.0 (the 12/15/26 review, finding 11; his 12/3 rule: take the number from the sentence before, or don't show the line):
   // a line still pointing back to a number or a feat it doesn't say ("that many threes", "such games") after the reader and
   // the checks have looked for it

@@ -223,7 +223,7 @@ const OWN_FEAT = /(?:\d[\d,.]*|\b(?:one|two|three|four|five|six|seven|eight|nine
 const DO_SO = /\b(?:to do so|did so|done so|doing so|do(?:es)? so|(?:accomplish|achieve|reach|match)(?:ed|es)? (?:the|that|this) feat|to do it)\b/i;
 const RANKS = /\b(?:ranks?|ranked|sits?|stands?|is|are|is tied for|tied for)\s+(?:tied for\s+)?(?:T-)?(?:\d{1,3}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|10th|tenth)\b(?!\s+(?:season|year|game|start|straight|consecutive|time|player|team|rookie|overall|pick|quarter|half)\b)/i;
 const ANY_STAT = /\b(?:points?|pts|scor\w+|rebound\w*|reb|boards|assists?|ast|dimes|steals?|stl|blocks?|blk|threes|triples|3-?point\w*|three-point\w*|3fg\w*|3pm|3pt|field goals?|fg%?|free throws?|ft%?|ftm|fta|percent\w*|shooting|shots?|minutes|mpg|ppg|rpg|apg|spg|bpg|games (?:played|started)|wins|victories|losses|double-doubles?|triple-doubles?|turnovers?|deflections|charges|dunks|paint|bench|fast[- ]break|second[- ]chance|rating|efficiency|plus[-/]minus|margin|differential|pace|average\w*|streak|starts|made|makes|attempts|usage|true shooting|ts%)\b|%/i;
-export function dangling(s) {
+export function dangling(s, { thatMany = true } = {}) {
   const ds = s.match(DO_SO);
   if (ds) {
     const before = s.slice(0, ds.index);
@@ -233,7 +233,9 @@ export function dangling(s) {
   if (rk && !ANY_STAT.test(s) && /^(?:He|She|They|It)\b/.test(s)) return true;
   // 0.340.0 (the 12/15/26 review, finding 11): "when Murray tallied that many threes or more" points back too
   const tm = /\b(?:that|as) many (?:threes|3-pointers|three-pointers|points|rebounds|assists|steals|blocks)\b/i.exec(s);
-  if (tm && !OWN_FEAT.test(s.slice(0, tm.index).replace(/\b\d{1,3}-\d{1,3}\b/g, " "))) return true;
+  // 0.340.1: the reader leaves these alone (joined, the line opened with "It marked his …" and lost its player); the number
+  // is found from his games (src/notes/facts.js thatManyClaim), and trimReason drops one it can't be found for
+  if (thatMany && tm && !OWN_FEAT.test(s.slice(0, tm.index).replace(/\b\d{1,3}-\d{1,3}\b/g, " "))) return true;
   const m = s.match(BACK_REF);
   if (!m) return false;
   // 0.340.0: before "such games", a count of games ("Vassell's two games ties Manu Ginobili for the most such games") is not the feat
@@ -900,7 +902,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // 0.77: a sentence that points back without saying at what ("Booker is tied for the second-most such instances in
       // the NBA this season", "…one of five teams this season to record such a game", "the only player in the group…
       // during the span"; the user, 11/16) is read with the sentence right before it, or not at all.
-      else if (dangling(s)) {
+      else if (dangling(s, { thatMany: false })) {
         if (prevNow && prevIdx === sIdx - 1 && prevNow.length + s.length < 420) { joinedFrom = prevNow; s = `${prevNow} ${s}`; }
         else { drop("dangling", s); prevIdx = sIdx; continue; }
       }
