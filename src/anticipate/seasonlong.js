@@ -634,20 +634,25 @@ export function defenseLines({ pg, rows, names, slate = [], logs: logs0 = null, 
     const run = all.slice(all.length - n), back = run.some((g) => seasonOf(g.d) < cur);
     const base = { kind: "vsopp", team, opp: o, player: name, id, key: `rep30|${id}|${o}` };
     if (n >= 2 && back) {
-      const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ");
-      out.push({ ...base, text: `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)} (${n > 3 ? "the last three: " : ""}${last}); they meet again tonight`,
+      // 0.352.0 (the user, 12/16, of Gilgeous-Alexander's line on its Matchup card: "no need to tell me they meet again tonight
+      // since this is a mtachup card and presumeably the reasons it is displayed. and I don't need the text of the last three
+      // games since I have the table to show mw"): the line is the claim; the games are its table; `was` is the old wording
+      const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", "), head = `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)}`;
+      out.push({ ...base, text: head, was: `${head} (${n > 3 ? "the last three: " : ""}${last}); they meet again tonight`,
         table: tbl(`his last ${n} games`, run), score: 3.3 + 0.3 * Math.min(4, n - 2), rare: n >= 4 });
       continue;
     }
     if (big.length >= 2) {
-      out.push({ ...base, text: `${name} has scored 30+ against ${o} ${big.length === vs.length ? (big.length === 2 ? "both times" : `all ${big.length} times`) : `in ${big.length} of ${vs.length} games`} this season (${big.map((g) => `${g.pts} on ${mdd(g.d)}`).join(", ")}); they meet again tonight`,
+      const head = `${name} has scored 30+ against ${o} ${big.length === vs.length ? (big.length === 2 ? "both times" : `all ${big.length} times`) : `in ${big.length} of ${vs.length} games`} this season`;
+      out.push({ ...base, text: head, was: `${head} (${big.map((g) => `${g.pts} on ${mdd(g.d)}`).join(", ")}); they meet again tonight`,
         table: tbl("this season", all.filter((g) => seasonOf(g.d) === cur)), score: 3.3 + 0.3 * (big.length - 2) + (big.length === vs.length ? 0.2 : 0), rare: big.length >= 3 });
       continue;
     }
     const recent = all.filter((g) => seasonOf(g.d) >= cur - 1), bigR = recent.filter((g) => g.pts >= 30);
     if (bigR.length >= 2 && bigR.some((g) => seasonOf(g.d) < cur)) {
       const K = bigR.length, M = recent.length;
-      out.push({ ...base, text: `${name} has scored 30+ in ${K === M ? (M === 2 ? "both of his games" : `all ${M} of his games`) : `${K} of his ${M} games`} against ${o} since the start of last season (${bigR.map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ")}); they meet again tonight`,
+      const head = `${name} has scored 30+ in ${K === M ? (M === 2 ? "both of his games" : `all ${M} of his games`) : `${K} of his ${M} games`} against ${o} since the start of last season`;
+      out.push({ ...base, text: head, was: `${head} (${bigR.map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ")}); they meet again tonight`,
         table: tbl("since the start of last season", recent), score: 3.0 + 0.2 * (K - 2) + (K === M ? 0.2 : 0), rare: false });
     }
   }

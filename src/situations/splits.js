@@ -165,12 +165,15 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
       if (!best) continue;
       const { n, W, B, wp, bp, r3, down, pAdj } = best;
       const tri = teamOf(id, team[id]) || team[id], name = names[id] || id;
-      const from = [B.now ? `${B.now} this season` : "", B.lastSeason ? `${B.lastSeason} last season` : ""].filter(Boolean).join(", ");
+      // 0.352.0 (the 12/14 review, finding 17: "In his clutch time before that, most of them last season (35 last season)"): when
+      // every game before is last season's, the line says so once ("all of them last season (35 games)")
+      const allLast = !B.now && B.lastSeason > 0;
+      const from = allLast ? `${B.lastSeason} game${B.lastSeason === 1 ? "" : "s"}` : [B.now ? `${B.now} this season` : "", B.lastSeason ? `${B.lastSeason} last season` : ""].filter(Boolean).join(", ");
       // games he played in that stretch of time with that stretch on file and none of his: said, so "his last 8 games" is true
       const skipped = st.quarter || st.half ? (played[id] || []).filter((g) => g.d >= best.since && stretchLine(g, id, sk) === null).length : 0;
       const text = `${name} ${st.say(n)}${skipped > 0 ? ` with ${st.has} (he didn't play in ${st.short} in ${skipped} other game${skipped === 1 ? "" : "s"} since ${+best.since.slice(5, 7)}/${+best.since.slice(8, 10)})` : ""}: `
         + `${r1(wp)} points a game, ${W.fgm}-${W.fga} FG (${pct(W.fgm, W.fga)}), ${W.fg3m}-${W.fg3a} 3PT, ${W.ftm}-${W.fta} FT. `
-        + `In his ${st.base} before that${B.lastSeason > B.now ? ", most of them last season" : ""} (${from}): ${r1(bp)} points a game, ${pct(B.fgm, B.fga)} FG${r3 != null && B.fg3a >= 10 ? `, ${pct(B.fg3m, B.fg3a)} 3PT` : ""}`
+        + `In his ${st.base} before that${allLast ? ", all of them last season" : B.lastSeason > B.now ? ", most of them last season" : ""} (${from}): ${r1(bp)} points a game, ${pct(B.fgm, B.fga)} FG${r3 != null && B.fg3a >= 10 ? `, ${pct(B.fg3m, B.fg3a)} 3PT` : ""}`
         + (st.note ? ` (${st.note})` : "");
       // the 4th quarter and clutch time are the ones people talk about (Kalshi's Tatum post); the 1st to 3rd quarters a little
       // less, the halves in between

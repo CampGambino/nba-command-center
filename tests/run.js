@@ -5037,7 +5037,7 @@ await bridgeChecks(ok, root);
     const rows = tris.map((t2, i) => ({ d: "2026-11-01", h: t2, a: i ? tris[i - 1] : "DET", hs: 100, as: 90 })).concat([{ d: "2026-10-30", h: "LAL", a: "DET", hs: 120, as: 110 }, { d: "2026-11-08", h: "DET", a: "LAL", hs: 100, as: 120 }]);
     const pg = { 1: [{ d: "2026-10-30", team: "LAL", opp: "DET", pts: 41 }, { d: "2026-11-08", team: "LAL", opp: "DET", pts: 35 }, { d: "2026-11-10", team: "LAL", opp: "SAC", pts: 33 }] };
     const dl = S.defenseLines({ pg, rows, names: { 1: "Luka Doncic" }, slate: [{ away: "DET", home: "LAL" }] }).filter((l) => /^rep30\|/.test(l.key));
-    ok(dl.length === 1 && dl[0].kind === "vsopp" && dl[0].opp === "DET" && dl[0].text === "Luka Doncic has scored 30+ against DET both times this season (41 on 10/30, 35 on 11/8); they meet again tonight"
+    ok(dl.length === 1 && dl[0].kind === "vsopp" && dl[0].opp === "DET" && dl[0].text === "Luka Doncic has scored 30+ against DET both times this season" && dl[0].was === "Luka Doncic has scored 30+ against DET both times this season (41 on 10/30, 35 on 11/8); they meet again tonight"
       && !S.defenseLines({ pg, rows, names: { 1: "Luka Doncic" }, slate: [{ away: "SAC", home: "LAL" }] }).some((l) => /^rep30\|/.test(l.key)),
       "30 again (0.78): two 30-point games against tonight's opponent this season is a line on the night they meet again, for anyone", dl.map((l) => l.text).join(" | "));
   }
@@ -9672,7 +9672,7 @@ await bridgeChecks(ok, root);
   const career = { players: { h1: Array.from({ length: 25 }, (_, i) => [`2025-11-${String(i + 1).padStart(2, "0")}`, "BOS", 1, "W", 2, 30, 20, 4, 3, 1, 0, 2]) } };
   const r2 = [["2026-11-02", "DAL", 28], ["2026-11-05", "BOS", 22], ["2026-11-20", "DAL", 31]].map(([d, o, p]) => ({ d, h: "SAS", a: o, hs: 110, as: 100, pl: { h1: [0, 1, 30, p, 0, 0, 0, 0, 0, 0, 4, 3, 1, 1, 0] } }));
   const so = G.sameOpponent({ rows: r2, names: { h1: "Dylan Harper" }, career, seasonStart: "2026-10-20", slate: [{ away: "DAL", home: "SAS" }] });
-  ok(so.some((l) => /^Dylan Harper has set or tied his career high in points 2 times this season, every time against DAL \(28 on 11\/2, 31 on 11\/20\); they meet tonight$/.test(l.text)),
+  ok(so.some((l) => /^Dylan Harper has set or tied his career high in points 2 times this season, every time against DAL \(28 on 11\/2, 31 on 11\/20\)$/.test(l.text)),
     "patterns (0.206.1; \"if Dylan Harper sets his career high three times this season and does it against the same opponent each time\"): career highs against one team", so.map((l) => l.text).join(" / "));
   const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
   ok(/classList\.toggle\("solo-off"/.test(tr) && !/function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav) && /htab: \{ lab: "Stands out/.test(tr),
@@ -13479,8 +13479,8 @@ fs.mkdirSync(snapDir, { recursive: true });
   const L = S.defenseLines({ pg, rows, names: { 1: "Ant Edge", 2: "Two Times", 3: "Once Only" }, slate: [{ away: "MIN", home: "UTA" }], logs }).filter((l) => /^rep30\|/.test(l.key));
   const T = L.map((l) => l.text);
   const sig = (l) => [...O.claimSigs(l)].find((x) => /\|vs30\|/.test(x));
-  ok(T.includes("Ant Edge has scored 30+ in each of his last 4 games against UTA, going back to 1/30/25 (the last three: 35 on 11/5/26, 38 on 1/20/26, 37 on 11/7/25); they meet again tonight")
-    && T.includes("Two Times has scored 30+ in 2 of his 4 games against UTA since the start of last season (31 on 11/14/25, 33 on 2/1/26); they meet again tonight")
+  ok(T.includes("Ant Edge has scored 30+ in each of his last 4 games against UTA, going back to 1/30/25")
+    && T.includes("Two Times has scored 30+ in 2 of his 4 games against UTA since the start of last season")
     && !T.some((t) => /^Once Only/.test(t)) && L.length === 2 && L[0].score === 3.9
     && sig({ kind: "vsopp", team: "MIN", player: "Ant Edge", opp: "UTA", key: "rep30|1|UTA", text: "x" }) === sig({ kind: "vsopp", team: "MIN", player: "Ant Edge", opp: "UTA", key: "vsopp|1|UTA|pts30", text: "y" }),
     "0.346.0: 30+ against tonight's opponent: a run that reaches back past this season is the run (the playoffs left out), two 30-point games since the start of last season is a line, one is not; the rate line and this one are one claim",
@@ -13610,6 +13610,75 @@ fs.mkdirSync(snapDir, { recursive: true });
     && one.length === 1 && one[0].cut === "home" && !one[0].next,
     "0.351.0: a player whose line for tonight is a split without a teammate also gets his strongest other split that applies tonight (`next`); with the teammate playing he has his one line as before",
     JSON.stringify([two.map((l) => [l.text, l.tonight, l.next]), one.map((l) => l.text)]));
+}
+
+// 0.352.0 (the user, 12/16, of Gilgeous-Alexander's 30+ line on its Matchup card: "no need to tell me they meet again tonight
+// since this is a mtachup card and presumeably the reasons it is displayed. and I don't need the text of the last three games
+// since I have the table to show mw"; and his "go for what's next": the 12/14 review's leftover pairs and tags)
+{
+  const S = await import("../src/anticipate/seasonlong.js"), O = await import("../src/anticipate/overlaps.js"), F = await import("../src/notes/facts.js");
+  const tris = Array.from({ length: 22 }, (_, i) => `T${String(i).padStart(2, "0")}`);
+  const rows = tris.map((t2, i) => ({ d: "2026-11-01", h: t2, a: i ? tris[i - 1] : "SAC", hs: 100, as: 90 }));
+  const logs = { columns: ["date", "opp", "home", "result", "type", "min", "pts"], players: {
+    1: [["2025-01-30", "SAC", 1, "W", 2, 36, 36], ["2025-11-07", "SAC", 1, "W", 2, 36, 37], ["2026-01-20", "SAC", 0, "W", 2, 36, 38], ["2026-03-02", "SAC", 0, "W", 2, 35, 33]],
+    2: [["2025-11-14", "SAC", 1, "W", 2, 30, 31], ["2025-12-01", "SAC", 0, "L", 2, 30, 12], ["2026-02-01", "SAC", 0, "L", 2, 30, 33]] } };
+  const pg = { 1: [{ d: "2026-11-05", team: "OKC", opp: "SAC", pts: 35 }], 2: [{ d: "2026-11-05", team: "OKC", opp: "SAC", pts: 20 }], 3: [{ d: "2026-10-30", team: "OKC", opp: "SAC", pts: 41 }, { d: "2026-11-05", team: "OKC", opp: "SAC", pts: 35 }] };
+  const L = S.defenseLines({ pg, rows, names: { 1: "Run Man", 2: "Two Times", 3: "Both Times" }, slate: [{ away: "OKC", home: "SAC" }], logs }).filter((l) => /^rep30\|/.test(l.key));
+  const by = (n) => L.find((l) => l.player === n);
+  ok(L.length === 3 && by("Run Man").text === "Run Man has scored 30+ in each of his last 5 games against SAC, going back to 1/30/25"
+    && by("Two Times").text === "Two Times has scored 30+ in 2 of his 4 games against SAC since the start of last season"
+    && by("Both Times").text === "Both Times has scored 30+ against SAC both times this season"
+    && L.every((l) => !/meet (?:again )?tonight/.test(l.text) && !/\d+ on \d+\/\d+/.test(l.text) && /they meet again tonight$/.test(l.was) && l.table && l.table.rows.length >= 2)
+    && by("Run Man").table.rows.length === 5 && by("Run Man").table.rows[0][0] === "11/5/26" && by("Run Man").table.rows[0].includes(35),
+    "0.352.0: the 30+ line against tonight's opponent says the claim only: no \"they meet again tonight\" and no list of games (each game is a row of its table); `was` keeps the old words",
+    JSON.stringify(L.map((l) => [l.text, l.table?.rows.length])));
+  // tags that say the sentence (the 12/14 review, finding 15 and call 9)
+  const A = F.annotate([
+    { text: "Kevin Durant needs 510 points to pass Kobe Bryant for 4th on the all-time scoring list.", team: "HOU", player: "Kevin Durant" },
+    { text: "Through 22 games this season, the Mavericks' 229 steals is the most the team has ever recorded through such amount of games.", team: "DAL" },
+    { text: "He has made six 3-pointers in the clutch this season, tied with Keyonte George and Darius Garland for the second-most in the NBA (Doncic – 9).", team: "BKN", player: "Mikel Brown Jr." },
+    { text: "He ranks second in the NBA in steals this season.", team: "BKN", player: "Mikel Brown Jr." },
+  ], { teamNames: ["Rockets", "Mavericks", "Nets"] }).map((a) => a.tag);
+  ok(!/4th/.test(A[0]) && A[1] === "Team history" && A[2] === "T-2nd in NBA" && A[3] === "2nd in NBA",
+    "0.352.0: a place he needs points to reach is not his tag (Durant, 5th, was \"4th all-time\"); \"the most the team has ever recorded\" is team history; \"tied with A and B for the second-most\" is T-2nd", JSON.stringify(A));
+  // the leftover pairs, each as the standing rule (who, what, the same number, the same games)
+  const P = [
+    { kind: "matchup", team: "PHI", score: 3, l2m: { PHI: "8-0", ORL: "3-4" }, text: "Close games: Within 3 points in the final two minutes this season: the 76ers are 8-0, the Magic 3-4" },
+    { kind: "fourth", team: "PHI", score: 2, text: "PHI is 8-0 in games within 3 in the final two minutes, outscoring opponents 60-36 in those two-minute stretches" },
+    { kind: "qtr", team: "MIL", score: 3, text: "MIL has been outscored by 166 in 2nd quarters (−6.4 a game, the worst in the NBA; lost the quarter in 18 of 26 games) and is −106 in the other three quarters combined" },
+    { kind: "find", team: "MIL", score: 2, text: "MIL are outscored by 6.4 points in 2nd quarters alone: only 2 other teams have a worse margin over a whole game (MIL's own: -10.5)" },
+    { kind: "history", team: "BKN", score: 3, player: "Mikel Brown Jr.", text: "BKN notes — Mikel Brown Jr.: 2nd in NBA · He has made six 3-pointers in the clutch this season, tied with Keyonte George and Darius Garland for the second-most in the NBA (Doncic – 9)." },
+    { kind: "history", team: "BKN", score: 2, player: "Mikel Brown Jr.", text: "BKN notes — Mikel Brown Jr.: T-2nd in NBA · Ranks T-2nd in the NBA with six clutch 3-pointers made this season." },
+    { kind: "history", team: "DAL", score: 3, player: "Cooper Flagg", text: "DAL notes: 4th in NBA · Cooper Flagg is tied fourth in the league for clutch points with 41." },
+    { kind: "history", team: "DAL", score: 2, player: "Cooper Flagg", text: "DAL notes: 5th in NBA · Cooper Flagg is fifth in the league in clutch points, totaling 41 points in the clutch while shooting a league-best 15-of-19" },
+    { kind: "history", team: "BKN", score: 3, text: "BKN notes: Team Stats - Brooklyn is 5-3 over its last eight games, its best eight-game stretch since going 5-3 from Dec. 6-29 last season." },
+    { kind: "turn", team: "BKN", score: 2, text: "BKN went 3-13 in its first 16 games; 5-3 since (11/25 on)" },
+    { kind: "history", team: "WAS", score: 2, text: "WAS notes: Series · Boston won the first game of the season series, 131-116, on Nov. 24." },
+    { kind: "matchup", team: "BOS", score: 3, text: "Series streak · 12: The Celtics have won 12 straight against the Wizards, the longest streak by either team in the series (last: 131-116 on 11/24) → 18-4 in the last 22 meetings" },
+  ];
+  const NOT = [
+    { kind: "qtr", team: "MIL", score: 1, text: "MIL has been outscored by 90 in 3rd quarters (−6.4 a game, the worst in the NBA; lost the quarter in 15 of 26 games) and is −182 in the other three quarters combined" },
+    { kind: "history", team: "BOS", score: 1, player: "Jaylen Brown", text: "BOS notes: Jaylen Brown scored 40 points in the 131-116 win on Nov. 24." },
+    { kind: "history", team: "BKN", score: 1, text: "BKN notes: Brooklyn is 5-3 over its last eight games against the East." },
+    { kind: "history", team: "BKN", score: 1, text: "BKN notes: Brooklyn is 5-3 over its last eight home games." },
+    { kind: "history", team: "DAL", score: 1, player: "Cooper Flagg", text: "DAL notes: Cooper Flagg scored 41 points on 12/2, 14 of them in the clutch." },
+    { kind: "matchup", team: "TOR", score: 1, text: "Season series: The Raptors lead the season series 2-1 (Raptors 131-116 on 11/24)." },
+    { kind: "fourth", team: "ORL", score: 1, text: "ORL is 4-3 in games within 3 in the final two minutes, outscoring opponents 30-28 in those two-minute stretches" },
+  ];
+  const out = O.foldTwins([...P, ...NOT]), kept = out.filter((l) => l.folded);
+  ok(out.length === 13 && kept.length === 6 && kept.every((l) => l.folded.length === 1 && l.score === 3) && NOT.every((n) => out.some((l) => l.text === n.text && !l.folded))
+    && kept[0].folded[0].text === P[1].text && kept[5].folded[0].text === P[10].text,
+    "0.352.0: one claim, folded: a team's record within 3 in the final two minutes, its margin a game in one quarter, a player's clutch count (a word or a number), a team's record over its latest games, one game's score told by the notes and by the series line. Never: another quarter, a player's line that mentions the score, a record against a conference or at home, a 2-1 season series, another record",
+    JSON.stringify(out.map((l) => [l.text.slice(0, 40), (l.folded || []).length])));
+  // the 12/14 review, finding 17: "In his clutch time before that, most of them last season (35 last season)"
+  const SP = await import("../src/situations/splits.js"), rs = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rs.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const SL = SP.splitLines({ rows: rs.filter((g) => g.d <= "2026-12-15"), names: JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names, last: JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8")), slate: [] });
+  const allLast = SL.filter((l) => !l.before?.now && l.before?.lastSeason > 0);
+  ok(allLast.length >= 1 && allLast.every((l) => new RegExp(` before that, all of them last season \\(${l.before.lastSeason} games?\\): `).test(l.text)) && !SL.some((l) => /most of them last season \(\d+ last season\)/.test(l.text))
+    && SL.some((l) => /most of them last season \(\d+ this season, \d+ last season\)/.test(l.text)),
+    "0.352.0: a stretch whose games before are all last season's says \"all of them last season (35 games)\", not \"most of them last season (35 last season)\"; with some this season the words stay",
+    JSON.stringify([allLast.length, allLast.slice(0, 2).map((l) => l.text.slice(-120))]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

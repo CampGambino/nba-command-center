@@ -62,7 +62,8 @@ export function thresholds(text) {
 function rankOf(t) {
   // "tying Michael Jordan for the seventh-most", "the third-longest active streak", "ranks 4th in the NBA", "T-3rd"
   let m = t.match(/\b(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))[- ](?:most|highest|longest|best|fewest|lowest|least|largest|biggest|mark|in the (?:NBA|league)|among)\b/i);
-  if (m) return { rank: ordNum(m[2]), tie: !!m[1] || /\btying\b|\bti(?:ed|es|e) for\b/i.test(t), at: m.index };   // 0.163.0: "which ties for second in the NBA"
+  // 0.352.0 (the 12/14 review, finding 15: "tied with Keyonte George and Darius Garland for the second-most" tagged "2nd in NBA")
+  if (m) return { rank: ordNum(m[2]), tie: !!m[1] || /\btying\b|\bti(?:ed|es|e) for\b|(?<!\b(?:breaking|broke|snapping|snapped) (?:his|her|their|a|the) )\bti(?:ed|es) with\b[^.;]{0,90}?\bfor (?:the )?$/i.test(t.slice(0, m.index)) || /\btying\b|\bti(?:ed|es|e) for\b/i.test(t), at: m.index };   // 0.163.0: "which ties for second in the NBA"
   m = t.match(/\b(?:rank(?:s|ed|ing)?\s+|for\s+|into\s+)(T-)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,3}(?:st|nd|rd|th))\b(?:\s+(?:all-time|on the|in (?:NBA|franchise|team|league) history|place))?/i);
   // 0.163.0: "…which ties for second in the NBA" is a tie (the Knicks' line of 11/25 was tagged "2nd in NBA")
   if (m) return { rank: ordNum(m[2]), tie: !!m[1] || (/^for/i.test(m[0]) && /\b(?:tie[sd]?|tying)\s+(?:(?:him|her|them|it)\s+)?$/i.test(t.slice(0, m.index))), at: m.index };
@@ -90,7 +91,8 @@ export function features(text, meta = {}) {
   const club = clubOf(t), rk = rankOf(t), th = thresholds(t);
   const league = /\bin (?:the )?(?:NBA|league)\b|\bleague-wide\b|\bof any (?:team|player)\b|\bby any (?:team|player)\b|\b(?:leads?|led) all NBA\b|\bamong (?:all )?(?:NBA|qualified|active)\b|\bin league history\b|\bin NBA history\b|\bthe NBA\b/i.test(t);
   const history = /\bin (?:NBA|league) history\b|\ball-time\b|\bsince (?:the )?(?:19[5-9]\d)\b|\bever\b|\bsince \w+ (?:began|were) (?:being )?(?:officially )?tracked\b/i.test(t);
-  const teamOnly = /\bby any [A-Z][a-z]+s? player\b|\bby a [A-Z][a-z]+s? player\b|\bon the team\b|\bamong (?:all )?(?:[A-Z][a-z]+s?|team) (?:players|rookies)\b/.test(t);
+  // 0.352.0 (the 12/14 review, finding 15: "the Mavericks' 229 steals is the most the team has ever recorded" tagged "NBA history")
+  const teamOnly = /\bby any [A-Z][a-z]+s? player\b|\bby a [A-Z][a-z]+s? player\b|\bon the team\b|\bamong (?:all )?(?:[A-Z][a-z]+s?|team) (?:players|rookies)\b|\bthe (?:most|fewest|best|highest|lowest) the (?:team|franchise|club) has ever\b|\bthe (?:team|franchise|club) has ever (?:recorded|had|posted|scored|allowed)\b/.test(t);
   const franchise = /\b(?:in|on) (?:the )?[A-Z][a-z]+(?:['’]s?)? all-time\b|\b[A-Z][a-z]+['’]s? (?:all-time|career|franchise) (?:list|leaders?)\b|\b(?:franchise|team|club) (?:history|annals)\b/.test(t) || /\b(?:team|franchise|club) (?:history|annals|record)\b|\b[A-Z][a-z]+ (?:history|annals)\b(?<!NBA history)|\bof a [A-Z][a-z]+ career\b|\bby an? [A-Z][a-z]+(?: rookie)? (?:in|since)\b|\b(?:first|only|\w+) [A-Z][a-z]+s? (?:rookie|duo|trio|player)s? (?:to|since|in)\b/.test(t) && !/\bin (?:NBA|league) history\b/i.test(t);
   const season = THIS_SEASON_RE.test(t);
   const streak = /\b\d{2,} (?:consecutive|straight) (?:[\w-]+ ){0,2}(?:games|starts|contests)\b|\bactive streak\b|\blongest active\b/i.test(t);
@@ -153,7 +155,9 @@ const lastName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f
  * in NBA history" tagged "T-15th all-time"; "He trails Bobby Jones (660) for seventh-most steals" tagged "7th in team history"):
  * a place he is chasing is not his. The place read from the sentence with the chase taken out, or null.
  */
-const CHASE = /\b(?:away from|shy of|short of)\s+(?:tying|passing|surpassing|catching|overtaking|moving (?:past|into))\b[^.;]*|\btrail(?:s|ing)?\s[^.;]*?\bfor\b[^.;]*/gi;
+// 0.352.0 (the 12/14 review, call 9: "Kevin Durant needs 510 points to pass Kobe Bryant for 4th on the all-time scoring list"
+// tagged "4th all-time"; he is 5th): "needs N to pass X for Nth" and "N from passing X for Nth" are chases too
+const CHASE = /\b(?:away from|shy of|short of|from)\s+(?:tying|passing|surpassing|catching|overtaking|moving (?:past|into))\b[^.;]*|\btrail(?:s|ing)?\s[^.;]*?\bfor\b[^.;]*|\bneeds?\s[^.;]{0,60}?\bto (?:pass|tie|catch|surpass|overtake|move (?:past|into))\b[^.;]*/gi;
 function ownRank(t) {
   const r = rankOf(t);
   if (!r) return r;

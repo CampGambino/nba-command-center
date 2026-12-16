@@ -207,6 +207,46 @@ export function claimSigs(l, sur = null) {
   // E. a team's net rating over the same stretch ("1-4 since (12/1 on). Since then: 28th in net rating (-10.8)"; "in December so far … (-10.8)")
   const net = t.match(/\bnet rating \(([+-]?\d{1,2}\.\d)\)/), from = /\bin (January|February|March|April|October|November|December) so far\b/.exec(t) ? `${({ October: 10, November: 11, December: 12, January: 1, February: 2, March: 3, April: 4 })[/\bin (\w+) so far\b/.exec(t)[1]]}/1` : (t.match(/\((\d{1,2}\/\d{1,2}) on\)/) || [])[1];
   if (net && from && !l.player) out.add(`t:${l.team}|net|${net[1]}|${from}`);
+  // 0.352.0 (the 12/14/26 review, finding 18: the pairs the first two rounds did not catch; the user, 12/16: "go for what's
+  // next"). Each is the rule above (who, what, the same number, the same games) for a wording it could not read.
+  // F. a team's record in games within 3 in the final two minutes: the game's "Close games" line names both teams' records,
+  //    and each team's own line says the same record with the score of those stretches
+  if (l.l2m) for (const [tm, rec] of Object.entries(l.l2m)) out.add(`t:${tm}|l2m|${rec}`);
+  m = !l.player ? t.match(/^([A-Z]{2,3}) is (\d{1,2}-\d{1,2}) in games within 3 in the final two minutes\b/) : null;
+  if (m) out.add(`t:${m[1]}|l2m|${m[2]}`);
+  // G. a team's margin a game in one quarter over the season ("outscored by 166 in 2nd quarters (−6.4 a game …)"; "are
+  //    outscored by 6.4 points in 2nd quarters alone"). The same quarter on both lines: a quarter is never matched to a game.
+  { const QN = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4 };
+    const a = !l.player ? t.match(/^([A-Z]{2,3}) has (been outscored by|outscored opponents by) \d{1,4} in (1st|2nd|3rd|4th|first|second|third|fourth) quarters \([+−-]?(\d{1,2}\.\d) a game\b/) : null;
+    const b = !l.player ? t.match(/^([A-Z]{2,3}) (?:are|is) (outscored|outscoring opponents|outscore opponents) by (\d{1,2}\.\d) points in (1st|2nd|3rd|4th|first|second|third|fourth) quarters alone\b/) : null;
+    if (a) out.add(`t:${a[1]}|qmargin|${QN[a[3].toLowerCase()]}|${/been/.test(a[2]) ? "-" : "+"}${a[4]}`);
+    if (b) out.add(`t:${b[1]}|qmargin|${QN[b[4].toLowerCase()]}|${/^outscored$/.test(b[2]) ? "-" : "+"}${b[3]}`); }
+  // H. a player's count in the clutch this season, a number or a word, with the stat before or after it ("has made six
+  //    3-pointers in the clutch", "six clutch 3-pointers made"; "clutch points with 41", "41 points in the clutch")
+  if ((l.player || sur) && !career && (season || /\bin the (?:NBA|league)\b/i.test(t))) {   // a place in the league is a season count
+    const NW = "\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve", CS = "points|3-pointers?|three-pointers?|threes";
+    const c = t.match(new RegExp(`\\b(${NW}) (?:made )?(${CS})(?: made)? in the clutch\\b`, "i")) || t.match(new RegExp(`\\b(${NW}) clutch (${CS})\\b`, "i"));
+    const d = c ? null : t.match(new RegExp(`\\bclutch (${CS})(?: made)? with (\\d{1,3})\\b`, "i"));
+    if (c && twStat(c[2])) out.add(`${who}|clutch|${twStat(c[2])}|${twN(c[1])}`);
+    if (d && twStat(d[1])) out.add(`${who}|clutch|${twStat(d[1])}|${+d[2]}`);
+  }
+  // J. a team's record over its latest games, said as "5-3 over its last eight games" and as "went 3-13 in its first 16
+  //    games; 5-3 since": the same record over the same number of games up to now is the same games
+  if (!l.player) {
+    const a = t.match(/\b(\d{1,2})-(\d{1,2}) (?:over|in) (?:its|their|the) (?:last|past) (\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) games\b(?! (?:against|vs|at home|on the road|without|when|with)\b)/i);
+    const b = t.match(/^([A-Z]{2,3}) went \d{1,2}-\d{1,2} in its first \d{1,2} games; (\d{1,2}-\d{1,2}) since\b/);
+    if (a && +a[1] + +a[2] === twN(a[3])) out.add(`t:${l.team}|lastrec|${a[1]}-${a[2]}`);
+    if (b) out.add(`t:${b[1]}|lastrec|${b[2]}`);
+  }
+  // K. one game's final score: a notes line whose whole claim is who won a meeting ("Boston won the first game of the season
+  //    series, 131-116, on Nov. 24") and the series line that ends on that game ("(last: 131-116 on 11/24)"). A player's or a
+  //    team's line that only mentions a score is a different fact about the game (his ruling of 12/15) and is not read.
+  { const MON = { jan: 1, feb: 2, mar: 3, apr: 4, oct: 10, nov: 11, dec: 12 };
+    const a = l.kind === "history" && !l.player ? t.match(/\bwon the (?:first|second|third|last|most recent|previous) (?:game|meeting|matchup)(?: of the season series)?,? (\d{2,3})-(\d{2,3}),? on (?:(Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})|(\d{1,2})\/(\d{1,2}))\b/i) : null;
+    // the season series line only at 1-0, when that one game is all it says ("lead the season series 2-1" says more than the last score)
+    const b = l.kind === "matchup" && (/^Series streak/.test(t) || /^Season series: [^(]*\b1-0 \(/.test(t)) ? t.match(/\((?:last: )?(?:[A-Z][\w]+ )?(\d{2,3})-(\d{2,3}) on (\d{1,2})\/(\d{1,2})\)/) : null;
+    if (a) out.add(`result|${Math.max(+a[1], +a[2])}-${Math.min(+a[1], +a[2])}|${a[3] ? `${MON[a[3].toLowerCase()]}/${+a[4]}` : `${+a[5]}/${+a[6]}`}`);
+    if (b) out.add(`result|${Math.max(+b[1], +b[2])}-${Math.min(+b[1], +b[2])}|${+b[3]}/${+b[4]}`); }
   return out;
 }
 export function foldTwins(lines, rankOf = (l) => l.score || 0) {

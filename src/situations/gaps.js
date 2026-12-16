@@ -130,7 +130,7 @@ export function closeGames({ l2m, slate = [] } = {}) {
     const pa = a.w / (a.w + a.l || 1), ph = h.w / (h.w + h.l || 1);
     if (Math.abs(pa - ph) < 0.4) continue;
     const [hi, lo] = pa > ph ? [[g.away, a], [g.home, h]] : [[g.home, h], [g.away, a]];
-    out.push({ kind: "matchup", team: hi[0], player: null, key: `close|${g.away}|${g.home}`, edge: true,
+    out.push({ kind: "matchup", team: hi[0], player: null, key: `close|${g.away}|${g.home}`, edge: true, l2m: { [hi[0]]: `${hi[1].w}-${hi[1].l}`, [lo[0]]: `${lo[1].w}-${lo[1].l}` },   // 0.352.0: for the fold pass
       text: `Within 3 points in the final two minutes this season: the ${nick(hi[0])} are ${hi[1].w}-${hi[1].l}, the ${nick(lo[0])} ${lo[1].w}-${lo[1].l}`,
       score: Math.round((2.5 + Math.min(0.6, Math.abs(pa - ph) - 0.4)) * 100) / 100 });
   }
@@ -258,7 +258,7 @@ export function sameOpponent({ rows, names = {}, career = null, seasonStart = nu
         if (ss.length < 2) continue;
         const team = teamOf(id, list[list.length - 1].team), tonight = oppTonight.get(team) === opp;
         out.push({ kind: "unique", team, player: names[id] || id, id, key: `sameopp|${id}|${k}|${opp}`,
-          text: `${names[id] || id} has set or tied his career high in ${UNIT[k]} ${ss.length} times this season, ${ss.length === sets.length ? "every time" : `${ss.length} of ${sets.length}`} against ${opp} (${ss.map((s) => `${s.v} on ${md(s.d)}`).join(", ")})${tonight ? `; they meet tonight` : ""}`,
+          text: `${names[id] || id} has set or tied his career high in ${UNIT[k]} ${ss.length} times this season, ${ss.length === sets.length ? "every time" : `${ss.length} of ${sets.length}`} against ${opp} (${ss.map((s) => `${s.v} on ${md(s.d)}`).join(", ")})`,   // 0.352.0: no "; they meet tonight" (the user, 12/16: the line is under that game)
           score: Math.round((3 + 0.3 * (ss.length - 2) + (tonight ? 0.5 : 0)) * 100) / 100 });
       }
     }
