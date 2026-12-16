@@ -1,0 +1,26 @@
+HIT   97%  CLE Donovan Mitchell: pass K. Love (needed 11, got 23)
+HIT   97%  DEN Christian Braun: 3000 points (needed 1, got 9)
+HIT   96%  SAS Victor Wembanyama: 1800 field goals (needed 4, got 14)
+HIT   96%  DEN Jamal Murray: 2000 defensive rebounds (needed 1, got 2)
+HIT   96%  DEN Aaron Gordon: record (records): 5055 points (needed 1, got 8)
+HIT   96%  CLE Donovan Mitchell: record (records): 7664 points (needed 11, got 23)
+HIT   93%  SAS Devin Vassell: 5500 points (needed 3, got 16)
+HIT   91%  SAS Stephon Castle: 800 rebounds (needed 2, got 6)
+HIT   81%  CLE Donovan Mitchell: record (records): 7672 points (needed 19, got 23)
+HIT   79%  SAS Stephon Castle: 600 free throws (needed 1, got 4)
+HIT   67%  SAS Stephon Castle: 1000 assists (needed 6, got 14)
+HIT   61%  DEN Nikola Jokić: record (records): pass Zach Randolph in points (needed 22, got 30)
+HIT   49%  CLE Jarrett Allen: record (records): 6070 points (needed 12, got 15)
+miss  36%  DEN Jamal Murray: 250 blocks (needed 2, got 1)
+miss  29%  SAS Harrison Barnes: 1600 3-pointers (needed 2, got 1)
+miss  14%  DEN DeMar DeRozan: record (records): pass Stephen Curry in points (needed 18, got 17)
+miss   6%  CLE James Harden: 6000 defensive rebounds (needed 7, got 4)
+
+119 calls scored, Brier 0.007 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n=102  predicted 0%  happened 0%
+  5-25%    n=  2  predicted 10%  happened 0%
+  25-50%   n=  3  predicted 38%  happened 33%
+  50-75%   n=  2  predicted 64%  happened 100%
+  75-95%   n=  4  predicted 86%  happened 100%
+  95-100%  n=  6  predicted 96%  happened 100%
+calls given 5%+: 17, happened 13, expected 11.8, Brier 0.050

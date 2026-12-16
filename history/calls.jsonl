@@ -1841,3 +1841,20 @@
 {"d":"2026-12-14","team":"BOS","player":"Ron Harper Jr.","what":"200 points","need":12,"got":6,"p":0.057,"hit":false,"stat":"pts","pPlay":0.95,"played":true}
 {"d":"2026-12-14","team":"CHI","player":"Tre Jones","what":"3700 points","need":18,"got":13,"p":0.053,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
 {"d":"2026-12-14","team":"GSW","player":"Yaxel Lendeborg","what":"500 points","need":32,"got":12,"p":0.05,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"CLE","player":"Donovan Mitchell","what":"pass K. Love","need":11,"got":23,"p":0.968,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"DEN","player":"Christian Braun","what":"3000 points","need":1,"got":9,"p":0.967,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"SAS","player":"Victor Wembanyama","what":"1800 field goals","need":4,"got":14,"p":0.964,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"DEN","player":"Jamal Murray","what":"2000 defensive rebounds","need":1,"got":2,"p":0.963,"hit":true,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"DEN","player":"Aaron Gordon","what":"record (records): 5055 points","need":1,"got":8,"p":0.963,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-15","team":"CLE","player":"Donovan Mitchell","what":"record (records): 7664 points","need":11,"got":23,"p":0.962,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-15","team":"SAS","player":"Devin Vassell","what":"5500 points","need":3,"got":16,"p":0.927,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"SAS","player":"Stephon Castle","what":"800 rebounds","need":2,"got":6,"p":0.91,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"CLE","player":"Donovan Mitchell","what":"record (records): 7672 points","need":19,"got":23,"p":0.814,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-15","team":"SAS","player":"Stephon Castle","what":"600 free throws","need":1,"got":4,"p":0.792,"hit":true,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"SAS","player":"Stephon Castle","what":"1000 assists","need":6,"got":14,"p":0.673,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"DEN","player":"Nikola Jokić","what":"record (records): pass Zach Randolph in points","need":22,"got":30,"p":0.605,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-15","team":"CLE","player":"Jarrett Allen","what":"record (records): 6070 points","need":12,"got":15,"p":0.491,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-15","team":"DEN","player":"Jamal Murray","what":"250 blocks","need":2,"got":1,"p":0.361,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-15","team":"SAS","player":"Harrison Barnes","what":"1600 3-pointers","need":2,"got":1,"p":0.29,"hit":false,"stat":"fg3m","pPlay":0.95,"played":true}
+{"d":"2026-12-15","team":"DEN","player":"DeMar DeRozan","what":"record (records): pass Stephen Curry in points","need":18,"got":17,"p":0.138,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-15","team":"CLE","player":"James Harden","what":"6000 defensive rebounds","need":7,"got":4,"p":0.057,"hit":false,"stat":"dreb","pPlay":0.97,"played":true}
