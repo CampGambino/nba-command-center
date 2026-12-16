@@ -13595,6 +13595,23 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([top, quick, lower, league, stars, L.map((l) => [l.text.slice(0, 40), l.score])]));
 }
 
+// 0.351.0 (told to the user 12/8; his "Build", 12/14): when a player's line for tonight is a split without a teammate, his
+// strongest other split in points or shooting that applies tonight is told too
+{
+  const { situationalLines } = await import("../src/situations/situational.js");
+  const day = (n) => new Date(Date.UTC(2026, 9, 21) + n * 864e5).toISOString().slice(0, 10);
+  const noise = [3, -3, 2, -2, 0, 1, -1, 4, -4, 2, -2, 0, 3, -3, 1, -1];
+  const mk = (sitFrom) => Array.from({ length: 16 }, (_, i) => { const home = i % 2 === 0, sits = i >= sitFrom, pts = (home ? 28 : 18) + (sits ? 20 : 0) + noise[i];
+    return { d: day(i * 2), h: home ? "AAA" : `O${i}`, a: home ? `O${i}` : "AAA", hs: 110, as: 100, pl: { star: [home ? 0 : 1, 1, 34, pts, Math.round(pts / 2.5), 20], ...(sits ? {} : { mate: [home ? 0 : 1, 1, 34, 20, 8, 16] }), [`x${i}`]: [home ? 1 : 0, 1, 30, 10, 4, 10] } }; });
+  const run = (rows) => situationalLines({ rows, names: { star: "Star One", mate: "Mate Two" }, slate: [{ home: "ZZZ", away: "AAA" }], today: day(33) }).filter((l) => l.id === "star");
+  const two = run(mk(12)), one = run(mk(99));
+  ok(two.length === 2 && two[0].cut === "without" && two[0].tonight === "he missed the last game" && !two[0].next
+    && two[1].cut === "home" && two[1].next && two[1].alt && two[1].tonight === "tonight: on the road" && /^Star One at home: 33\.3 points a game .*; on the road: 22\.8 /.test(two[1].text)
+    && one.length === 1 && one[0].cut === "home" && !one[0].next,
+    "0.351.0: a player whose line for tonight is a split without a teammate also gets his strongest other split that applies tonight (`next`); with the teammate playing he has his one line as before",
+    JSON.stringify([two.map((l) => [l.text, l.tonight, l.next]), one.map((l) => l.text)]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

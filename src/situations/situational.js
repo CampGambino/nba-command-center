@@ -211,6 +211,14 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     const best = cands[0], bestT = playing.has(tri) ? cands.find((c) => applies(c.cut, tri).ok) : null;
     if (bestT === best) push(best, { tonight: applies(best.cut, tri).say });
     else { push(best, { tonightNo: true }); if (bestT) push(bestT, { tonight: applies(bestT.cut, tri).say, alt: true }); }
+    // 0.351.0 (told to the user 12/8: a player's line for tonight is his strongest split that applies, which is often "without
+    // X" now that a teammate's absence counts, and his next split, Ty Jerome's 25.6 points at home against 19.8 on the road,
+    // was then not shown; his "Build", 12/14): when tonight's line is a split without a teammate, his strongest other cut in
+    // points or shooting that applies tonight is told too (`next`). It passed the same bar; only the one-line rule held it.
+    if (bestT && bestT.cut.startsWith("without|")) {
+      const next = cands.find((c) => c !== bestT && c !== best && !c.stat && !c.cut.startsWith("without|") && applies(c.cut, tri).ok);
+      if (next) push(next, { tonight: applies(next.cut, tri).say, alt: true, next: true });
+    }
   }
   // teams: margin a game
   const T = {};
