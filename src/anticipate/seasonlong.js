@@ -588,7 +588,8 @@ export function allowedCounts({ pg, rows }) {
   }
   return { teams: T, n30, n40 };
 }
-export function defenseLines({ pg, rows, names, slate = [], logs = null }) {
+export function defenseLines({ pg, rows, names, slate = [], logs: logs0 = null, careers = null }) {
+  const logs = careers || logs0;   // 0.349.0: whole careers (from 2003-04) when the build has them, so a run isn't cut at 2016-17
   const C = allowedCounts({ pg, rows });
   const tris = Object.keys(C.teams);
   if (tris.length < 20) return [];

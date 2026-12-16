@@ -671,11 +671,15 @@ const ALREADY = { games: 8, lastGames: 40, share: 0.5, keep: 30,
   base: 2.4, how: { more: 0.4, same: 0.3, one: 0.15 }, feat: { pts40: 0.9, pts30: 0.6, td: 0.6, pts20: 0.35, ast10: 0.3, dd: 0.25, fg3m5: 0.25 }, early: 1.2, size: 15, sizeMax: 0.5,
   // 0.348.0 (the user, 12/14, of Scottie Barnes's "7 30-point games in 18 games this season: already more than in all of
   // last season": "the next frontier on something like this is total such games this season compared to all previous
-  // seasons combined … the more seasons in a career, the more impactful"). His whole career before this season, when the
-  // logs hold all of it (a first game after their first season, 2016-17), two seasons or more, 100 games or more; the more
-  // seasons, the higher. Numbers mine, conservative.
+  // seasons combined … the more seasons in a career, the more impactful"). His whole career before this season, two seasons
+  // or more, 100 games or more; the more seasons, the higher. Numbers mine, conservative.
+  // 0.349.0 (the user, 12/16: "Don't we have game logs going back to 1956?"): the build passes every current player's whole
+  // career (logsource.js `careers`, the career file from 2003-04, when no current player's career had begun), so no player
+  // is left out; only with the ESPN logs alone (2016-17 on) is a career that began before them skipped (`from`).
   career: { from: "2017-08-01", seasons: 2, games: 100, how: { more: 0.5, same: 0.35, best: 0.35 }, bump: 0.1, perSeason: 0.08, max: 0.4 } };
-const SAY_N = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const SAY_N = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"];
+/** Do these logs hold this player's whole regular-season career (logsource.js wholeLogs with `careers`)? */
+const wholeCareer = (logs, id) => !!logs?.careers && (!logs.inCareer || logs.inCareer.has(String(id)));
 const EVENTS = [
   // family, key, label (plural), test; the first of a family that qualifies is the one said
   ["pts", "pts40", "40-point games", (g) => g.pts >= 40], ["pts", "pts30", "30-point games", (g) => g.pts >= 30], ["pts", "pts20", "20-point games", (g) => g.pts >= 20],
@@ -693,7 +697,7 @@ export function alreadyLines({ pg, logs, names }) {
     const last = L[id].filter((g) => g.type === 2 && seasonOfDate(g.d) === lastTag);
     // 0.348.0: his career before this season, when the logs hold all of it
     const C = ALREADY.career, first = L[id].reduce((m, g) => (g.d < m ? g.d : m), "9999");
-    const prev = first >= C.from ? L[id].filter((g) => g.type === 2 && seasonOfDate(g.d) < now) : [];
+    const prev = wholeCareer(logs, id) || first >= C.from ? L[id].filter((g) => g.type === 2 && seasonOfDate(g.d) < now) : [];
     const prevSeasons = new Set(prev.map((g) => seasonOfDate(g.d))).size;
     if (prevSeasons >= C.seasons && prev.length >= C.games) {
       const seenC = new Set();
@@ -834,7 +838,7 @@ export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awar
 /**
  * 0.348.0 (the user, 12/14, of Daniel Gafford's 7 made threes in a row: "considering gafford's history of not taking three
  * pointers, this is much more notable"; his rule: a run line says his career number when it is tiny). Players on this
- * season's lists whose whole career is in the logs (a first game after 2016-17) and who had made few threes before this
+ * season's lists whose whole career is in the logs (every current player's in the build, 0.349.0) and who had made few threes before this
  * season: { name: { fg3m, seasons } }. The made-threes-in-a-row line says it (tonight.js shotLines).
  */
 export const FEW_THREES = { max: 10, from: "2017-08-01" };
@@ -844,7 +848,7 @@ export function fewThrees({ pg = {}, logs = null, names = {} } = {}) {
     const name = names[id], mine = L[id];
     if (!name || !gs.length || !mine?.length) continue;
     const now = seasonOfDate(gs[gs.length - 1].d), first = mine.reduce((m, g) => (g.d < m ? g.d : m), "9999");
-    if (first < FEW_THREES.from) continue;
+    if (!wholeCareer(logs, id) && first < FEW_THREES.from) continue;   // 0.349.0: whole careers when the logs hold them
     const prev = mine.filter((g) => g.type === 2 && seasonOfDate(g.d) < now);
     if (!prev.length) continue;
     const fg3m = prev.reduce((a, g) => a + (g.fg3m || 0), 0);

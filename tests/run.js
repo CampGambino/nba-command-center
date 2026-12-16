@@ -13541,6 +13541,33 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([A.map((l) => l.text), B.map((l) => l.text), F, run?.text, run?.score, plain?.score]));
 }
 
+// 0.349.0 (the user, 12/14: "it makes sense to track the teenage stuff"; 12/16: "Don't we have game logs going back to
+// 1956?"): a teenager's games of two round numbers at once, with his place and the leader; and the career tellings of
+// 0.348.0 reach every player when the logs hold whole careers (the build's do, from 2003-04)
+{
+  const NF = await import("../src/records/nightfeats.js"), P = await import("../src/anticipate/prep.js");
+  // the table: Bron 8 and Luka 5 games of 20 points and 10 assists as teenagers; an older Bron game at 20 doesn't count
+  const rows = [...Array.from({ length: 8 }, (_, i) => [19, "b", `2004-01-${String(i + 1).padStart(2, "0")}`, 25, 5, 11, 0, 0, 0]), ...Array.from({ length: 5 }, (_, i) => [19, "l", `2019-01-${String(i + 1).padStart(2, "0")}`, 22, 6, 10, 0, 0, 0]), [20, "b", "2005-01-01", 30, 5, 12, 0, 0, 0]];
+  const hist = { from: "1973-74", rows, names: { b: "Bron J", l: "Luka D" } };
+  const gm = (d, pts, ast) => ({ d, team: "DAL", opp: "POR", min: 34, pts, reb: 6, ast });
+  const season = [...Array.from({ length: 5 }, (_, i) => gm(`2026-11-0${i + 1}`, 24, 11)), gm("2026-12-10", 25, 10), gm("2026-12-14", 35, 11)];
+  const args = { pg: { f: season }, dob: { f: "2006-12-21" }, hist, names: { f: "Coop F" } };
+  const A = NF.teenPairLines({ ...args, today: "2026-12-11", since: "2026-12-10" }), B = NF.teenPairLines({ ...args, today: "2026-12-15", since: "2026-12-14" }), C = NF.teenPairLines({ ...args, today: "2026-12-22", since: "2026-12-21" });
+  // whole careers: a veteran (first game 2010) is skipped on the ESPN logs alone and counted when the logs say `careers`
+  const cols = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+  const past = []; for (let y = 2010; y <= 2025; y++) for (let i = 0; i < 20; i++) past.push([`${y}-11-${String(i + 1).padStart(2, "0")}`, "BOS", 1, "W", 2, 30, 10, 12, 1, 0, 2, 0, 4, 6, 0, 2, 4]);
+  const logs = { columns: cols, players: { 9: past } }, pgv = { 9: Array.from({ length: 10 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, team: "MIN", opp: "BOS", min: 30, pts: 10, reb: 12, ast: 1, fg3m: 0 })) };
+  const few0 = P.fewThrees({ pg: pgv, logs, names: { 9: "Rudy G" } }), few1 = P.fewThrees({ pg: pgv, logs: { ...logs, careers: true }, names: { 9: "Rudy G" } });
+  ok(A.tonight[0]?.text === "Coop F as a teenager, since 1973-74: 6 20-point, 10-assist games, the 2nd-most (Bron J has 8). He turns 20 on 12/21/2026"
+    && A.last[0]?.text === "Coop F (19 years, 354 days) had 25 points and 10 assists vs POR: his 6th 20-point, 10-assist game as a teenager, the 2nd-most since 1973-74 (Bron J has 8)"
+    && B.tonight[0]?.text === "Coop F as a teenager, since 1973-74: 7 20-point, 10-assist games, the 2nd-most (one more ties Bron J). He turns 20 on 12/21/2026" && B.tonight[0].score > A.tonight[0].score && !B.last.length
+    && !C.tonight.length
+    && !few0["Rudy G"] && few1["Rudy G"]?.fg3m === 0 && few1["Rudy G"].seasons === 16
+    && /teenPairs\.tonight\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "0.349.0: a teenager's 20-point, 10-assist games with his place and the leader since 1973-74 (a game one short of a tie says so and ranks higher; last night's line only for a game that passed someone; no line once he is 20); a veteran's whole career counts when the logs hold it",
+    JSON.stringify([A.tonight.map((l) => l.text), A.last.map((l) => l.text), B.tonight.map((l) => l.text), B.last.length, C.tonight.length, few0, few1]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

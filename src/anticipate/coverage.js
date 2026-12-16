@@ -176,7 +176,7 @@ export const LINE_HOMES = {
   // records and history
   career: { home: "records#items" }, careernext: { home: "records#items" }, mile76: { home: "records#board" }, mile76next: { home: "records#items" }, month30: { home: "records#items" },
   teambox: { home: "records#fgame" }, teamgame: { home: "records#fgame" }, league: { home: "records#book-t" },
-  agecut: { why: ONEOFF }, age: { why: ONEOFF }, agecombo: { why: ONEOFF }, firstn: { why: ONEOFF }, firstsince: { why: ONEOFF }, mates: { why: ONEOFF }, teenpts: { why: ONEOFF },
+  agecut: { why: ONEOFF }, age: { why: ONEOFF }, agecombo: { why: ONEOFF }, firstn: { why: ONEOFF }, firstsince: { why: ONEOFF }, mates: { why: ONEOFF }, teenpts: { why: ONEOFF }, teenpair: { why: ONEOFF },
   trio: { why: ONEOFF }, pair: { why: ONEOFF }, night: { why: ONEOFF }, prefix: { why: ONEOFF }, seasoncombo: { why: ONEOFF }, outcome: { why: ONEOFF }, unique: { why: ONEOFF }, bench: { why: ONEOFF },
   teammark: { why: "last night's team marks (the most or fewest this season, the team's own or any team's); NBA Live has them live (bridge v65)" },
   lasttime: { why: "the last time something happened, from the history files; no table", gap: true },

@@ -931,12 +931,23 @@ try {
         const ages = ageLines({ pg, dob, hist: ageHist, names: NAMES, since: yday }), chase = teenChase({ pg, dob, hist: ageHist, names: NAMES, today });
         // 0.222.0: the company a young or an old player's whole line keeps ("no other teenager has had…"), and a player's own
         // back-to-back of something he almost never does (Jalen Brunson's two games without a free throw attempt)
-        let combo = [], own = [];
+        let combo = [], own = [], teenPairs = { tonight: [], last: [] };
         try {
           const { ageComboLines } = await import("../src/records/nightfeats.js"), cf = path.join(root, "src", "data", "age-combos-2025-26.json.gz");
           const { default: zlib } = await import("node:zlib");
           const older = rdj("older-ids.json")?.dob || {};
-          if (fs.existsSync(cf)) combo = ageComboLines({ pg, dob: { ...older, ...(dob || {}) }, hist: JSON.parse(zlib.gunzipSync(fs.readFileSync(cf)).toString("utf8")), names: NAMES, stars: prep.stars || {}, since: yday });
+          const comboHist = fs.existsSync(cf) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(cf)).toString("utf8")) : null;
+          if (comboHist) combo = ageComboLines({ pg, dob: { ...older, ...(dob || {}) }, hist: comboHist, names: NAMES, stars: prep.stars || {}, since: yday });
+          // 0.349.0 (the user, 12/14: "it makes sense to track the teenage stuff"): a teenager's games of two round numbers at
+          // once, his place and the leader since 1973-74: tonight's line, and last night's when the game moved him (left to
+          // the age-group line when that already spoke for the game)
+          if (comboHist) {
+            const { teenPairLines } = await import("../src/records/nightfeats.js");
+            teenPairs = teenPairLines({ pg, dob: { ...older, ...(dob || {}) }, hist: comboHist, names: NAMES, today, since: yday });
+            const spoken = new Set(combo.map((l) => String(l.key).replace(/^agecombo\|/, "")));
+            teenPairs.last = teenPairs.last.filter((l) => !spoken.has(String(l.key).replace(/^teenpair\|/, "")));
+            console.log(`teen pairs: ${teenPairs.tonight.length} line(s) for tonight${teenPairs.tonight.length ? `: ${teenPairs.tonight.map((l) => l.text.slice(0, 140)).join("; ")}` : ""}; ${teenPairs.last.length} from last night`);
+          }
           const { ownRunLines } = await import("../src/anticipate/ownrun.js"), careerLogs = (await pastLogs()).career;
           if (careerLogs) own = ownRunLines({ pg, career: careerLogs, names: NAMES, stars: prep.stars || {}, since: yday });
           // 0.224.0: the players a game away from such a run, for NBA Live's card (the stricter bar the user approved)
@@ -969,8 +980,8 @@ try {
           if (fs.existsSync(df)) depth = teamDepthLines({ pg, names: NAMES, hist: JSON.parse(fs.readFileSync(df, "utf8")), since: yday });
           console.log(`a team's different players: ${depth.length} line(s) from last night${depth.length ? `: ${depth.map((l) => l.text.slice(0, 110)).join("; ")}` : ""}`);
         } catch (e) { console.error(`a team's different players, lines not made: ${e.message}`); }
-        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...counts, ...own, ...depth, ...lastNight].sort((a, b) => b.score - a.score);
-        prep.lines.push(...sc.prep, ...chase);
+        lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...teenPairs.last, ...counts, ...own, ...depth, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...sc.prep, ...chase, ...teenPairs.tonight);
         const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
         console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);
       } catch (e) { prep.errors.push(`night feats: ${e.message}`); }

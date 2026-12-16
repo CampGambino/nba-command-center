@@ -387,3 +387,73 @@ export function ageComboLines({ pg, dob, hist, names = {}, stars = {}, since }) 
   }
   return out.sort((a, b) => b.score - a.score);
 }
+
+// ---------- 0.349.0: a teenager's games of two round numbers at once ----------
+// The user, 12/14, of a post ("Cooper Flagg: second-most 20-point, 10-assist games by a teenager"): "are we tracking … I don't
+// know what combinations are tracked"; told that only single feats were counted for teenagers, 8:45 PM: "it makes sense to
+// track the teenage stuff". THE RULE: a teenager's games of two round numbers at once are counted since 1973-74 the way his
+// single feats are, with his place and the leader. The pairs are the career boards' (morefeats.js p20r10, p20a10, p30r10)
+// and 30 with 10 assists; which pairs is Claude's. From the age-combos table (every line of a player 21 or younger with two
+// stats at its floors, 1973-74 on) with this season's games on top. Two lines:
+//   tonight (kind era, key teenpair|id): a current teenager's count, place and the leader, and what one more does, for
+//     each pair he is in the top TEEN_PAIRS.top of with TEEN_PAIRS.min or more; a pair one game from a tie first; two at most
+//   last night (kind unique, key teenpair|id|date): the game that tied or passed someone, or extended his own lead
+export const TEEN_PAIRS = { top: 5, min: 2, pairs: [
+  ["p30a10", { pts: 30, ast: 10 }, "30-point, 10-assist"], ["p30r10", { pts: 30, reb: 10 }, "30-point, 10-rebound"],
+  ["p20a10", { pts: 20, ast: 10 }, "20-point, 10-assist"], ["p20r10", { pts: 20, reb: 10 }, "20-point, 10-rebound"]] };
+export function teenPairLines({ pg, dob, hist, names = {}, today, since }) {
+  if (!hist?.rows || !dob) return { tonight: [], last: [] };
+  const nm = (id) => names[id] || hist.names?.[id] || "a player", tag = String(hist.from || "1973-74");
+  const hit = (l, bar) => Object.entries(bar).every(([k, v]) => (l[k] || 0) >= v);
+  const tonight = [], last = [];
+  // per pair: { id: count } as teenagers, the table's and this season's before today; and last night's games on their own
+  const counts = {}, lastGames = [];
+  for (const [key, bar] of TEEN_PAIRS.pairs) {
+    const c = (counts[key] = {});
+    for (const r of hist.rows) if (r[0] < 20 && hit({ pts: r[3], reb: r[4], ast: r[5] }, bar)) c[r[1]] = (c[r[1]] || 0) + 1;
+  }
+  for (const [id, games] of Object.entries(pg || {})) {
+    const b = dob[id]; if (!b) continue;
+    for (const g of games) {
+      if (!(g.min > 0) || !isTeen(b, g.d) || g.d >= today) continue;
+      for (const [key, bar] of TEEN_PAIRS.pairs) if (hit(g, bar)) { counts[key][id] = (counts[key][id] || 0) + 1; if (since && g.d >= since) lastGames.push({ id, key, g }); }
+    }
+  }
+  const place = (key, id, n) => { const others = Object.entries(counts[key]).filter(([x]) => x !== String(id)); return { r: 1 + others.filter((x) => x[1] > n).length, tied: others.filter((x) => x[1] === n).map((x) => x[0]), lead: others.sort((a, c) => c[1] - a[1])[0] || null, others }; };
+  const say = (r, tied) => `${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`}`;
+  // tonight: each current teenager's pairs in the top TEEN_PAIRS.top, the one a game from moving him first, two at most
+  for (const [id, games] of Object.entries(pg || {})) {
+    const b = dob[id]; if (!b || !isTeen(b, today) || !names[id]) continue;
+    const mine = [];
+    TEEN_PAIRS.pairs.forEach(([key, , label], i) => {
+      const n = counts[key][id] || 0; if (n < TEEN_PAIRS.min) return;
+      const P = place(key, id, n); if (P.r > TEEN_PAIRS.top) return;
+      const above = P.others.filter((x) => x[1] > n).sort((a, c) => a[1] - c[1])[0] || null;   // the nearest count above his
+      mine.push({ key, label, n, P, i, above, gap: above ? above[1] - n : 99 });
+    });
+    if (!mine.length) continue;
+    mine.sort((a, c) => (a.gap === 1 ? 0 : 1) - (c.gap === 1 ? 0 : 1) || a.P.r - c.P.r || a.i - c.i);
+    const part = ({ label, n, P, above, gap }) => {
+      const who = P.tied.length ? `, with ${P.tied.slice(0, 3).map(nm).join(", ")}${P.tied.length > 3 ? ` and ${P.tied.length - 3} more` : ""}` : "";
+      const next = above ? (gap === 1 ? `one more ties ${nm(above[0])}` : `${nm(above[0])} has ${above[1]}`) : P.lead ? `next: ${nm(P.lead[0])}, ${P.lead[1]}` : "";
+      const lead = P.r > 1 && P.lead && above && above[0] !== P.lead[0] ? `; the most: ${nm(P.lead[0])}, ${P.lead[1]}` : "";
+      return `${n} ${label} games, ${say(P.r, P.tied.length)}${who}${next || lead ? ` (${next}${lead})` : ""}`;
+    };
+    const top = mine[0], lastG = games[games.length - 1];
+    tonight.push({ kind: "era", team: lastG?.team, player: nm(id), id, key: `teenpair|${id}`, score: r2(3.3 + (top.P.r === 1 ? 0.6 : top.P.r <= 3 ? 0.4 : 0.2) + (top.gap === 1 ? 0.2 : 0)),
+      text: `${nm(id)} as a teenager, since ${tag}: ${mine.slice(0, 2).map(part).join("; ")}. He turns 20 on ${md(birthday(b, 20))}/${birthday(b, 20).slice(0, 4)}` });
+  }
+  // last night: the game that moved him (counts already include it)
+  const seen = new Set();
+  for (const { id, key, g } of lastGames) {
+    if (seen.has(`${id}|${g.d}`) || !names[id]) continue;
+    const [, , label] = TEEN_PAIRS.pairs.find((x) => x[0] === key), n = counts[key][id], P = place(key, id, n);
+    const passed = P.others.some((x) => x[1] === n - 1);
+    if (n < TEEN_PAIRS.min || P.r > TEEN_PAIRS.top || !(P.tied.length || passed || P.r === 1)) continue;
+    seen.add(`${id}|${g.d}`);
+    const withWho = P.tied.length ? ` (with ${P.tied.slice(0, 3).map(nm).join(", ")})` : P.r > 1 && P.lead ? ` (${nm(P.lead[0])} has ${P.lead[1]})` : P.lead ? ` (next: ${nm(P.lead[0])}, ${P.lead[1]})` : "";
+    last.push({ kind: "unique", team: g.team, player: nm(id), key: `teenpair|${id}|${g.d}`, date: g.d, score: r2(P.r === 1 ? 4.0 : 3.5),
+      text: `${nm(id)} (${ageText(dob[id], g.d)}) had ${g.pts} points${"ast" in TEEN_PAIRS.pairs.find((x) => x[0] === key)[1] ? ` and ${g.ast} assists` : ` and ${g.reb} rebounds`} vs ${g.opp}: his ${ord(n)} ${label} game as a teenager, ${say(P.r, P.tied.length)} since ${tag}${withWho}` });
+  }
+  return { tonight: tonight.sort((a, b) => b.score - a.score), last };
+}
