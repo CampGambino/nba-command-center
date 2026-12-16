@@ -236,6 +236,9 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
     for (const c of [...clubs.values()].sort((a, b) => b.surprise - a.surprise).slice(0, CLUB.lines)) {
       const who = [...c.members].sort((a, b) => b.pts - a.pts), what = TOTALS.filter(([k]) => c.S.includes(k)).map(([k, w]) => `${c.thr[k].toLocaleString("en-US")} ${w}`);
       out.push({ kind: "find", test: "club", team: who[0].p.team, player: who[0].p.name, key: `find|club|${who.map((t) => t.p.id).join("+")}`, surprise: c.surprise, rare: who.length === 1, members: who.map((t) => t.p.name),
+        // 0.347.0 (his rule of 12/14: a club of N opens to its members): each member's numbers in the club's stats
+        table: { title: `Players this season with ${listOf(what)}`, cols: ["Player", "Team", "G", ...TOTALS.filter(([k]) => c.S.includes(k)).map(([, w]) => w[0].toUpperCase() + w.slice(1))],
+          rows: who.map((t) => [t.p.name, t.p.team, t.gp ?? t.p.games?.length ?? "", ...TOTALS.filter(([k]) => c.S.includes(k)).map(([k]) => t[k].toLocaleString("en-US"))]) },
         text: `Players this season with ${listOf(what)}: ${listOf(who.map((t) => t.p.name)).replace(/\.$/, "")}. Nobody else` });
     }
     // rate: far higher in a total than in minutes
@@ -243,6 +246,10 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
     for (const t of tot) { let best = null; for (const [k, w] of TOTALS) { const r = ranks[k].get(t), rm = ranks.min.get(t); if (r <= RATE.top && rm >= RATE.ratio * r && rm - r >= RATE.gap && (!best || rm / r > best.rm / best.r)) best = { r, rm, w, k, tied: [...ranks[k].values()].filter((v) => v === r).length > 1 }; } if (best) rate.push({ t, ...best }); }
     for (const x of rate.sort((a, b) => b.rm / b.r - a.rm / a.r).slice(0, RATE.lines))
       out.push({ kind: "find", test: "rate", team: x.t.p.team, player: x.t.p.name, key: `find|rate|${x.t.p.id}`, surprise: 3 + Math.min(1.2, (x.rm - x.r) / 60), rare: false,
+        // 0.347.0 (the user, 12/14, of a place on a list: "could also use a table to show the leaders"): the list down to him
+        // (ten at least), with each one's place in minutes
+        table: (() => { const L = [...tot].sort((a, b) => b[x.k] - a[x.k]).slice(0, Math.max(10, x.r)); return { title: `Most ${x.w} this season, with the place in minutes played`, cols: ["#", "Player", "Team", x.w[0].toUpperCase() + x.w.slice(1), "Minutes rank"],
+          rows: L.map((t) => [ranks[x.k].get(t), t.p.name, t.p.team, t[x.k].toLocaleString("en-US"), ord(ranks.min.get(t))]), hi: L.indexOf(x.t) }; })(),
         // 0.158.0: two players level say so (11/25: Myles Turner and Donovan Clingan each "has the 2nd most blocks")
         // 0.188.0 (the user, 11/28, of "Dyson Daniels has the most steals in the NBA this season": "it would be nice to say how many steals he has")
         text: `${x.t.p.name} ${x.tied ? "is tied for" : "has"} the ${x.r === 1 ? "" : `${ord(x.r)} `}most ${x.w} in the NBA this season (${x.t[x.k].toLocaleString("en-US")}). He ranks ${ord(x.rm)} in minutes played` });

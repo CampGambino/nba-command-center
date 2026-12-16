@@ -13487,6 +13487,34 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify(T));
 }
 
+// 0.347.0 (the user, 12/14: "matchup note like giannis against bulls could use a table with the last 8 game statlines",
+// "curry threes since 12/4 … could use an expanded table to show the players and totals at the top", "for the podziemski note,
+// that could also use a table to show the leaders"; his rule: a streak against a team, a place on a list or a club of N opens
+// to the rows behind it): those lines carry a table, which the build keeps once in tables.json (the line keeps its id)
+{
+  const P = await import("../src/anticipate/prep.js"), S = await import("../src/anticipate/seasonlong.js"), CN = await import("../src/situations/concepts.js");
+  const cols = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "tov"];
+  const lg = (d, opp, pts, reb) => [d, opp, 1, "W", 2, 34, pts, reb, 6, 1, 1, 10, 20, 1, 3, 4, 5, 3];
+  const past = [...Array.from({ length: 8 }, (_, i) => lg(`2025-0${1 + (i % 4)}-1${i}`, "CHI", 30, i < 6 ? 12 : 8)), ...Array.from({ length: 30 }, (_, i) => lg(`2025-11-${String(1 + (i % 28)).padStart(2, "0")}`, "BOS", 22, 6))];
+  const logs = { columns: cols, players: { 1: past } };
+  const pg = { 1: [{ d: "2026-11-02", team: "MIA", opp: "BOS", min: 30, pts: 20, reb: 5, ast: 5, stl: 1, blk: 0, fgm: 8, fga: 18, fg3m: 1, fg3a: 4, ftm: 3, fta: 4, tov: 2 }] };
+  const V = P.vsOppLines({ pg, logs, names: { 1: "Gi Ant" }, games: [{ away: "MIA", home: "CHI" }] });
+  const t = V[0]?.table;
+  const gt = P.gamesTable("X vs. Y: his last 30 games", Array.from({ length: 30 }, (_, i) => ({ d: `2026-01-${String(i + 1).padStart(2, "0")}`, pts: i })), {});
+  // the since table: three players, one stretch
+  const IX = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
+  const row = (side, pts, fg3m) => { const r = Array(15).fill(0); r[IX.side] = side; r[IX.min] = 30; r[IX.pts] = pts; r[IX.fg3m] = fg3m; return r; };
+  const rows = [];
+  for (let i = 1; i <= 20; i++) rows.push({ id: `g${i}`, d: `2026-11-${String(i).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 100, as: 90, hb: Array(13).fill(1), ab: Array(13).fill(1), pl: { a1: row(0, 20, i > 14 ? 8 : 2), b1: row(1, 20, 5), b2: row(1, 10, i > 14 ? 5 : 1) } });
+  const SL = CN.sinceLeaderLines({ rows, names: { a1: "Steph A", b1: "Bee One", b2: "Bee Two" }, today: "2026-11-21" }).find((l) => /Steph A leads the league in .*threes/.test(l.text));
+  ok(t && t.title === "Gi Ant vs. CHI: his last 8 games" && t.cols.join() === "Date,30+,Min,Pts,Reb,Ast,3PM" && t.rows.length === 8 && t.rows[0][0] === "4/17/25" && t.rows.every((r) => r[1] === "✓") && t.rows[1][4] === 12
+    && gt.rows.length === 25 && gt.title.endsWith("(the last 25)") && gt.rows[0][0] === "1/30/26"
+    && SL && SL.table.cols.join() === "#,Player,Team,G,Total,A game" && SL.table.rows[0][1] === "Steph A" && SL.table.hi === 0 && SL.table.rows.length === 3
+    && /line tables: \$\{n\} line\(s\) with a table/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "0.347.0: tables under lines: the games behind a line against tonight's opponent (most recent first, a check in the claim's column, 25 at most), the leaders behind a since-date line (his row marked); the build keeps each table once in tables.json",
+    JSON.stringify([V.map((l) => l.text), t, SL?.table]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

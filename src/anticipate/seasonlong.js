@@ -18,6 +18,7 @@
  * Inputs: this season's results rows (src/situations/results.js; team box totals hb/ab) and player games (playerGames),
  * plus the logs and the NBA Guide's seasons and awards. Counts from the logs are "since 2016-17" among current players.
  */
+import { gamesTable } from "./prep.js";
 import { md } from "../text.js";
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pctS = (m, a) => (a ? `${r1((100 * m) / a)}%` : "–");
@@ -624,27 +625,29 @@ export function defenseLines({ pg, rows, names, slate = [], logs = null }) {
     if (!o) continue;
     const vs = gs.filter((g) => g.opp === o), big = vs.filter((g) => g.pts >= 30);
     const name = names[id] || id, cur = seasonOf(gs[gs.length - 1].d);
-    const past = lx.date == null ? [] : (logs.players?.[id] || []).filter((r) => r[lx.type] === 2 && r[lx.opp] === o && r[lx.date] && seasonOf(r[lx.date]) < cur).map((r) => ({ d: r[lx.date], pts: r[lx.pts] || 0 }));
-    const all = [...past, ...vs.map((g) => ({ d: g.d, pts: g.pts }))].sort((a, b) => a.d.localeCompare(b.d));
+    const past = lx.date == null ? [] : (logs.players?.[id] || []).filter((r) => r[lx.type] === 2 && r[lx.opp] === o && r[lx.date] && seasonOf(r[lx.date]) < cur).map((r) => ({ d: r[lx.date], pts: r[lx.pts] || 0, min: r[lx.min], reb: r[lx.reb], ast: r[lx.ast], fg3m: r[lx.fg3m] }));
+    const all = [...past, ...vs.map((g) => ({ d: g.d, pts: g.pts, min: g.min, reb: g.reb, ast: g.ast, fg3m: g.fg3m }))].sort((a, b) => a.d.localeCompare(b.d));
+    // 0.347.0: the games behind the line, as a table (the user, 12/14: "a table with the last 8 game statlines")
+    const tbl = (title, games) => gamesTable(`${name} vs. ${o}: ${title}`, games, { mark: (g) => g.pts >= 30, markCol: "30+" });
     let n = 0; for (let i = all.length - 1; i >= 0 && all[i].pts >= 30; i--) n++;
     const run = all.slice(all.length - n), back = run.some((g) => seasonOf(g.d) < cur);
     const base = { kind: "vsopp", team, opp: o, player: name, id, key: `rep30|${id}|${o}` };
     if (n >= 2 && back) {
       const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ");
       out.push({ ...base, text: `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)} (${n > 3 ? "the last three: " : ""}${last}); they meet again tonight`,
-        score: 3.3 + 0.3 * Math.min(4, n - 2), rare: n >= 4 });
+        table: tbl(`his last ${n} games`, run), score: 3.3 + 0.3 * Math.min(4, n - 2), rare: n >= 4 });
       continue;
     }
     if (big.length >= 2) {
       out.push({ ...base, text: `${name} has scored 30+ against ${o} ${big.length === vs.length ? (big.length === 2 ? "both times" : `all ${big.length} times`) : `in ${big.length} of ${vs.length} games`} this season (${big.map((g) => `${g.pts} on ${mdd(g.d)}`).join(", ")}); they meet again tonight`,
-        score: 3.3 + 0.3 * (big.length - 2) + (big.length === vs.length ? 0.2 : 0), rare: big.length >= 3 });
+        table: tbl("this season", all.filter((g) => seasonOf(g.d) === cur)), score: 3.3 + 0.3 * (big.length - 2) + (big.length === vs.length ? 0.2 : 0), rare: big.length >= 3 });
       continue;
     }
     const recent = all.filter((g) => seasonOf(g.d) >= cur - 1), bigR = recent.filter((g) => g.pts >= 30);
     if (bigR.length >= 2 && bigR.some((g) => seasonOf(g.d) < cur)) {
       const K = bigR.length, M = recent.length;
       out.push({ ...base, text: `${name} has scored 30+ in ${K === M ? (M === 2 ? "both of his games" : `all ${M} of his games`) : `${K} of his ${M} games`} against ${o} since the start of last season (${bigR.map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ")}); they meet again tonight`,
-        score: 3.0 + 0.2 * (K - 2) + (K === M ? 0.2 : 0), rare: false });
+        table: tbl("since the start of last season", recent), score: 3.0 + 0.2 * (K - 2) + (K === M ? 0.2 : 0), rare: false });
     }
   }
   return out;

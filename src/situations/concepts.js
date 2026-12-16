@@ -524,6 +524,18 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     }
   }
   const avg1 = (y) => y.toFixed(1), tot1 = (y) => String(Math.round(y)), nm = (id) => names[id] || id;
+  // 0.347.0 (the user, 12/14, of Curry's threes since 12/4: "could use an expanded table to show the players and totals at
+  // the top"): the top ten behind a "since" line, ranked the way the line is (a game: two-thirds of his team's games)
+  const topTable = (from, k, noun, mode, id) => {
+    const pool = Object.entries(P).map(([pid, gs]) => [pid, gs.filter((x) => x.d >= from)]).filter(([, gs]) => gs.length);
+    const ok = ([, gs]) => mode !== "avg" || gs.length >= sinceNeed(teamGames(gs[gs.length - 1].team, from));
+    const R = pool.filter(ok).map(([pid, gs]) => ({ pid, t: gs.reduce((a, x) => a + x[k], 0), g: gs.length, team: gs[gs.length - 1].team }))
+      .sort((a, b) => (mode === "avg" ? b.t / b.g - a.t / a.g : b.t - a.t) || a.g - b.g).slice(0, 10);
+    let rank = 0, prev = null;
+    return { title: `${noun[0].toUpperCase()}${noun.slice(1)} since ${md(from)}${mode === "avg" ? ", a game (two-thirds of his team's games or more)" : ""}`, cols: ["#", "Player", "Team", "G", "Total", "A game"],
+      rows: R.map((r, i) => { const v = mode === "avg" ? avg1(r.t / r.g) : tot1(r.t); if (v !== prev) { rank = i + 1; prev = v; } return [rank, nm(r.pid), r.team, r.g, tot1(r.t), avg1(r.t / r.g)]; }),
+      hi: R.findIndex((r) => r.pid === id) };
+  };
   const scoreOf = (id, n, mode) => r2(2.9 + Math.min(0.6, n / 50) + 0.6 * (stars[names[id]] ?? 0) - (mode === "tot" ? 0.1 : 0));
   const merged = new Set();
   // Both ways over one stretch: at the per-game line's stretch first, then at the total's.
@@ -538,7 +550,7 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     const gs = P[id], next = [];
     if (tot.next && per.next && tot.next[0] === per.next[0] && !(tot.tied > 1) && !(per.tied > 1)) next.push(`${nm(tot.next[0])}, ${tot1(tot.next[1])} and ${avg1(per.next[1])}`);
     else { if (tot.next) next.push(nextSay(nm(tot.next[0]), tot1(tot.next[1]), tot.tied, " total")); if (per.next) next.push(nextSay(nm(per.next[0]), avg1(per.next[1]), per.tied, " a game")); }
-    out.push({ kind: "shift", team: gs[gs.length - 1].team, player: names[id], key: `since|${id}|avg`, score: scoreOf(id, per.n, "avg"),
+    out.push({ kind: "shift", team: gs[gs.length - 1].team, player: names[id], key: `since|${id}|avg`, score: scoreOf(id, per.n, "avg"), table: topTable(per.from, per.k, per.noun, "tot", id),
       cols: { stat: per.noun, mode: "both", from: per.from, value: Number(avg1(per.v)), total: Math.round(tot.v), games: per.g, next: per.next ? nm(per.next[0]) : null, nextValue: per.next ? Number(avg1(per.next[1])) : null, nextTotal: tot.next ? nm(tot.next[0]) : null, nextTotalValue: tot.next ? Math.round(tot.next[1]) : null, ...(per.tied > 1 ? { nextTied: per.tied } : {}), ...(tot.tied > 1 ? { nextTotalTied: tot.tied } : {}) },
       text: `Since ${md(per.from)}, ${names[id]} leads the league in ${per.noun}: ${tot1(tot.v)} total and ${avg1(per.v)} a game (${pl(per.g, "game")}${next.length ? `; next: ${next.join("; ")}` : ""})` });
     merged.add(id);
@@ -547,7 +559,7 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     for (const [id, x] of Object.entries(found[mode])) {
       if (merged.has(id)) continue;
       const gs = P[id], name = names[id], v = mode === "avg" ? avg1 : tot1;
-      out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}|${mode}`, score: scoreOf(id, x.n, mode),
+      out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}|${mode}`, score: scoreOf(id, x.n, mode), table: topTable(x.from, x.k, x.noun, mode, id),
         cols: { stat: x.noun, mode, from: x.from, value: Number(v(x.v)), games: x.g, next: x.next ? nm(x.next[0]) : null, nextValue: x.next ? Number(v(x.next[1])) : null, ...(x.tied > 1 ? { nextTied: x.tied } : {}) },
         text: mode === "avg"
           ? `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${nextSay(nm(x.next[0]), v(x.next[1]), x.tied)}` : ""})`

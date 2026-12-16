@@ -1383,6 +1383,20 @@ try {
       for (const L of Object.values(mileQ)) L.sort((a, b) => a[0] - b[0]); console.log(`who: ${Object.keys(who).length} players; outside his mold: ${Object.entries(who).filter(([, v]) => v.length > 2).map(([n, v]) => `${n} (${v.slice(2).join(", ")})`).join("; ") || "nobody"}`); }
     catch (e) { console.error(`who table not made: ${e.message}`); }
     try { const { withoutWeakerRarity } = await import("../src/anticipate/seasonlong.js"); lastNight = withoutWeakerRarity(lastNight); } catch (e) { prep.errors.push(`weaker rarity: ${e.message}`); }   // 0.227.0
+    // 0.347.0 (the user, 12/14: a line that is a streak against a team, a place on a list or a club of N opens to the rows
+    // behind it): a line's own table (the games against tonight's opponent, the leaders since a date, a rank's list, a club's
+    // members) goes to docs/data/tables.json once, by id, and the line keeps the id (tb), as the boards' tables do (0.206.0)
+    try {
+      const { hashKey } = await import("../src/anticipate/ledger.js");
+      const tf = path.join(root, "docs", "data", "tables.json");
+      let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* the first table today */ }
+      let n = 0;
+      const conv = (l) => { if (!l?.table) return l; const { table, ...rest } = l; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; n++; return { ...rest, tb: id }; };
+      for (let i = 0; i < prep.lines.length; i++) prep.lines[i] = conv(prep.lines[i]);
+      if (Array.isArray(finds)) for (let i = 0; i < finds.length; i++) finds[i] = conv(finds[i]);
+      fs.writeFileSync(tf, JSON.stringify(T));
+      console.log(`line tables: ${n} line(s) with a table; ${Object.keys(T.tables).length} tables today`);
+    } catch (e) { prep.errors.push(`line tables: ${e.message}`); }
     // 0.322.1: "Last night" is the night before today, for every detector (src/situations/lastnight.js)
     try { const { lastNightOnly } = await import("../src/situations/lastnight.js"); const LN = lastNightOnly(lastNight, today); lastNight = LN.keep;
       if (LN.old.length || LN.undated) console.log(`last night: ${LN.old.length} line(s) dated before yesterday left out${LN.old.length ? ` (${[...new Set(LN.old.map((l) => l.date))].sort().join(", ")}: ${LN.old.slice(0, 3).map((l) => l.text.slice(0, 60)).join("; ")})` : ""}; ${LN.undated} with no date kept`); }
@@ -2049,7 +2063,7 @@ try {
       const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [], ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) });   // 0.334.0: the words of the lines folded into this one (0.335.0: shown behind a "+1 more" button, his pick 12/15)
       // 0.206.0: a line's table (docs/data/tables.json), found by the words it came with (tonight's copy may carry a tag or
       // a status in front or behind)
-      const tbSrc = [...(args.prep?.lines || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);
+      const tbSrc = [...(args.prep?.lines || []), ...(args.prep?.finds || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);   // 0.347.0: and the league finds
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const { foldTwins: foldLast0 } = await import("../src/anticipate/overlaps.js"), foldLast = (ls) => foldLast0(ls, (l) => l.score ?? 3);
@@ -2065,7 +2079,7 @@ try {
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" })),
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
-          ...withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text,
+          ...withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text, ...(l.tb ? { tb: l.tb } : {}),   // 0.347.0
             ...(() => { const P = { score: l.score, who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), offSlate: -0.45 };
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "find" })),
       ].sort((x, y) => y.rank - x.rank);

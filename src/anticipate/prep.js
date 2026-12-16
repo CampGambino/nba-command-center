@@ -22,6 +22,18 @@ const pct = (m, a) => (a ? (100 * m) / a : null);
 const ts = (t) => (t.fga + 0.44 * t.fta ? (100 * t.pts) / (2 * (t.fga + 0.44 * t.fta)) : null);
 const short = (season) => `'${season.slice(2, 4)}-${season.slice(5, 7)}`;
 const surname = (n) => n.replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").slice(-1)[0];
+/**
+ * 0.347.0 (the user, 12/14: "matchup note like giannis against bulls could use a table with the last 8 game statlines"; his
+ * rule: a line that is a streak against a team, a place on a list, or a club of N opens to the rows behind it): a line's
+ * games as a table (index.html's "table" button; scripts/situations.js keeps one copy by id in tables.json). Most recent
+ * first, at most `cap`; `mark` puts a check in the claim's column.
+ */
+export const TABLE_CAP = 25;
+export function gamesTable(title, games, { mark = null, markCol = null, cap = TABLE_CAP } = {}) {
+  const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`, list = games.slice().sort((a, b) => b.d.localeCompare(a.d));
+  return { title: `${title}${list.length > cap ? ` (the last ${cap})` : ""}`, cols: ["Date", ...(mark ? [markCol] : []), "Min", "Pts", "Reb", "Ast", "3PM"],
+    rows: list.slice(0, cap).map((g) => [mdy(g.d), ...(mark ? [mark(g) ? "✓" : ""] : []), g.min == null ? "" : Math.round(g.min), g.pts ?? "", g.reb ?? "", g.ast ?? "", g.fg3m ?? ""]) };
+}
 
 function sum(games) {
   const t = { g: games.length };
@@ -547,8 +559,10 @@ export function vsOppLines({ pg, logs, names, games: slate, lastN = 20 }) {
     // 0.208.6 (the user's 12/1 review): "(62% of all his games since 2016-17)" read as if those games were 62% of his
     // career; it is how often he does it against everyone, and now says so. `was` keeps the line's first-seen date.
     const head = `${name} has ${best.label} in ${every ? `each of his last ${every.n}` : `${best.hit} of his last ${vs.length}`} games vs. ${o}`, pc = Math.round(best.base * 100), tail = `; ${r1(t.pts / t.g)} PPG, ${r1(t.reb / t.g)} RPG, ${r1(t.ast / t.g)} APG in those games`;
+    const test = VS.find((v) => v[0] === best.k)[2], SHORT = { td: "TD", pts30: "30+", dd: "DD", pts40: "40+" };
     out.push({ kind: "vsopp", team, opp: o, player: name, id, key: `vsopp|${id}|${o}|${best.k}`,
       text: `${head} (he does it in ${pc}% of his games overall${WIN(logs)})${tail}`, was: `${head} (${pc}% of all his games since 2016-17)${tail}`,
+      table: gamesTable(`${name} vs. ${o}: ${every ? `his last ${every.n}` : `his last ${vs.length}`} games`, span, { mark: test, markCol: SHORT[best.k] }),   // 0.347.0
       ...(every ? { every } : {}), score: 2.7 + Math.min(0.9, best.w * 1.5) });
   }
   return out;
