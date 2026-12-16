@@ -41,6 +41,12 @@ const IX = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a:
 // team box: fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf
 const BX = { fga: 1, fta: 5, tov: 11 };
 const r1 = (x) => Math.round(x * 10) / 10;
+/**
+ * 0.341.0 (the user, 12/14, of Dejounte Murray's "8.4 shots over his last 8 games, down from 17.0": "the dejounte stat doesn't
+ * hold much water since six of those games were with his former team before he demanded a trade"). THE RULE: a last-N-games
+ * line does not span a trade. -> how many of his latest games (date order, each with `team`) are with his latest team.
+ */
+export const ownRun = (gs, teamOf = (g) => g.team) => { const n = gs.length; if (!n) return 0; const t = teamOf(gs[n - 1]); let k = n; while (k > 0 && teamOf(gs[k - 1]) === t) k--; return n - k; };
 // 0.238.0 (the 12/4 review: "43% shooting" for 42.98%; standing: averages and percentages keep one decimal): for a line's text
 const d1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -159,7 +165,7 @@ export function zeroRunLines({ rows = [], names = {}, stars = {}, careers = {}, 
       const start = back ? Z.tailFrom : run[0].d, last = back ? zeroCareer(career, id, rest, k, N).last : Z?.last;   // his last run as long as the whole one
       const most = on && N > Z.long, ties = on && N === Z.long, since = on && N < Z.long && last && yearsApart(last, start) >= ZERO_CAREER.years ? last : null;
       const clause = most ? `, the longest of his career${Z.long >= 2 ? ` (previously ${Z.long})` : ""}` : ties ? ", matching the longest of his career" : since ? `, his longest since ${mdy(since)}` : "";
-      const span = back ? `, going back to ${seasonYear(Z.tailFrom) === seasonYear(run[0].d) - 1 ? "last season" : mdy(Z.tailFrom)} (every game this season, ${n})` : i < 0 ? ", every game he has played this season" : "";
+      const span = back ? `, going back to ${seasonYear(Z.tailFrom) === seasonYear(run[0].d) - 1 ? "last season" : mdy(Z.tailFrom)}` : i < 0 ? ", every game he has played this season" : "";
       const score = 2.8 + Math.min(1.2, (lg10(pr) - 2) * 0.35) + 0.6 * prom + w + (good ? 0.1 : 0) + (most ? ZERO_CAREER.push : ties ? ZERO_CAREER.push / 2 : 0);
       if (!best || score > best.score) best = { score, text: `${name} ${say(N, M, lastOn)}${span}${clause}`, k, p: pr, whole: i < 0,
         cols: { stat: k, good, games: N, minutes: M, per36: r1(rate * 36), whole: i < 0, ...(lastOn ? { lastOn, tail: Math.round(tailMin) } : {}), ...(back ? { seasonGames: n, seasonMinutes: m, from: Z.tailFrom } : {}), ...(on ? { careerLong: Z.long, careerLongMin: Z.longMin, careerGames: Z.games, ...(most ? { careerMost: true } : {}) } : {}) } };
@@ -254,8 +260,9 @@ export function usageLines({ rows = [], names = {}, stars = {} } = {}) {
     const name = names[id];
     if (!name || gs.length < USAGE.minGames * 2) continue;
     let best = null;
+    const own = ownRun(gs);   // 0.341.0
     for (const n of USAGE.spans) {
-      if (gs.length - n < USAGE.minGames) continue;
+      if (gs.length - n < USAGE.minGames || n > own) continue;
       const mp = (a) => a.reduce((q, x) => q + x.min, 0) / a.length;
       if (mp(gs.slice(-n)) < USAGE.minMpg || mp(gs.slice(0, -n)) < USAGE.minMpg) continue;
       const A = usageOf(gs.slice(-n)), B = usageOf(gs.slice(0, -n));
@@ -319,7 +326,7 @@ export function q4BenchLines({ rows = [], names = {}, stars = {} } = {}) {
     const name = names[id];
     if (!name || list.length < Q4.games) continue;
     let best = null;
-    for (let n = Q4.games; n <= list.length; n++) {
+    for (let n = Q4.games, own = ownRun(list); n <= Math.min(list.length, own); n++) {   // 0.341.0: not across a trade
       const A = list.slice(-n), k = A.filter((x) => x.sat).length, B = list.slice(0, -n);
       // how often he sat it before, pulled toward the league's rate for regulars (5 games' worth of it)
       const pB = Math.max(0.02, (B.filter((x) => x.sat).length + 5 * league) / (B.length + 5));
@@ -376,7 +383,7 @@ export function astToLines({ rows = [], names = {}, stars = {} } = {}) {
     if (!name) continue;
     let mine = null;
     for (const n of ASTTO.spans) {
-      if (gs.length < n || bestBy[n]?.id !== id || !bestBy[n].end) continue;
+      if (gs.length < n || n > ownRun(gs) || bestBy[n]?.id !== id || !bestBy[n].end) continue;   // 0.341.0
       const s = gs.slice(-n), a = s.reduce((q, x) => q + x.ast, 0), t = s.reduce((q, x) => q + x.tov, 0);
       if (!mine || n > mine.n) mine = { n, a, t };
     }

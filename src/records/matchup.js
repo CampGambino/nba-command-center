@@ -110,13 +110,17 @@ export function teamItems(history, teamFiles, away, home, today, past = null) {
       const top = [...prior].sort((x, y) => y.n - x.n)[0], myTop = [...mine].sort((x, y) => y.n - x.n)[0];
       const span = (r) => (yr(r.start) === yr(r.end) ? yr(r.end) : `${yr(r.start)}-${yr(r.end).slice(2)}`);
       const back = [...mine].reverse().find((r) => r.n >= n);
-      if (past.exact && (!top || n > top.n)) { place = `, the longest streak by either team in the series${top ? ` (was ${top.n}, the ${nick(top.w)}, ${span(top)})` : ""}`; bump = 0.8; }
+      // 0.341.0 (the user, 12/14, of the Bucks' "the longest streak by either team in the series (was 7, the Bucks, 1996-00)":
+      // "the note about what the previous longest winning streak in a matchup doesn't matter if the current one exceeds it";
+      // of the Lakers' "A win tonight would be the Lakers' 11th straight": "I don't need to be told a win tonight will extend
+      // the streak to 11. I can glean that from the current streak being 10 straight"). The longest says so and stops; a run
+      // one short of the series' longest says that, on the streak's own line; no "a win tonight would be" line.
+      const short = past.exact && top && n + 1 === top.n;
+      if (past.exact && (!top || n > top.n)) { place = ", the longest streak by either team in the series"; bump = 0.8; }
       else if (past.exact && n === top.n) { place = `, matching the longest streak by either team in the series (the ${nick(top.w)}, ${span(top)})`; bump = 0.6; }
       else if (!myTop || n > myTop.n) { place = past.exact ? ", their longest ever against them" : `, their longest since at least ${past.from}`; bump = 0.5; }
-      else if (back) place = `, their longest since a run of ${back.n} that ended in ${yr(back.end)}`;
-      // What tonight would make of it.
-      if (past.exact && top && (n + 1 === top.n || n === top.n)) items.push({ kind: "matchup", team: w, tag: "Series record", score: 2.4, active: true,
-        text: `A win tonight would be the ${poss(w)} ${n + 1}th straight over the ${nick(l)}, ${n === top.n ? "the longest streak by either team in the series" : `matching the longest streak by either team in the series (the ${nick(top.w)}, ${span(top)})`}.` });
+      else if (back && !(short && back === top)) place = `, their longest since a run of ${back.n} that ended in ${yr(back.end)}`;
+      if (short) { place += `, one short of the longest streak by either team in the series (${top.n}, the ${nick(top.w)}, ${span(top)})`; bump = Math.max(bump, 0.5); }
     }
     const lastG = reg[reg.length - 1];
     items.push({ kind: "matchup", team: w, text: `The ${nick(w)} have won ${n} straight against the ${nick(l)}${every}${place} (last: ${lastG.hs > lastG.as ? `${lastG.hs}-${lastG.as}` : `${lastG.as}-${lastG.hs}`} on ${md(lastG.d)}${seasonOf(lastG.d) !== seasonOf(today) ? `/${lastG.d.slice(2, 4)}` : ""}).`, tag: `Series streak · ${n}`, score: 1.5 + 0.3 * Math.min(n, 20) + bump, active: true, dates: reg.slice(-n).map((g) => String(g.d).slice(0, 10)) });   // dates: 0.238.0, the streak's games (tonight.js mergeSameClaims 12)

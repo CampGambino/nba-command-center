@@ -138,8 +138,11 @@ function streakLines(trends, teams) {
     const w = STREAK_WEIGHT[s.key] ?? 1;
     if (s.length * w < 6) continue; // notable enough: e.g. 10+ points needs 15 straight, 20+ points 5
     // 0.145.0: a run carried over from last season says so (trends.js activeStreaks: thisSeason, carried).
-    const every = s.carried ? `, going back to ${runBack(s)} (every game this season, ${s.thisSeason})` : s.length === s.ofGames ? ", every game this season" : "";
-    const head = `${s.name}: ${s.label.toLowerCase()} in ${s.length} straight games`, old = s.carried ? `${head}, going back to last season (every game this season, ${s.thisSeason})` : null;
+    // 0.341.0 (the user, 12/14, of Durant's "10+ points in 353 straight games, going back to 2020-21 (every game this season,
+    // 25)": "the every game this season is redundant. they should have done it in every game this season for the streak to
+    // be alive"): a run from before this season says where it began and nothing about this season's count.
+    const every = s.carried ? `, going back to ${runBack(s)}` : s.length === s.ofGames ? ", every game this season" : "";
+    const head = `${s.name}: ${s.label.toLowerCase()} in ${s.length} straight games`, old = s.carried ? `${head}, going back to ${runBack(s)} (every game this season, ${s.thisSeason})` : null;
     // `was`: the wording before 0.170.0, so a line that only names its season now isn't shown as new
     // 0.213.0: his run against every run since 1976-77 (s.hist: the build's clause, src/records/history76.js streakClause)
     const hist = s.hist || "", up = s.histRank ? (s.histRank <= 3 ? 0.4 : s.histRank <= 10 ? 0.25 : 0.1) : 0;
@@ -151,7 +154,7 @@ function streakLines(trends, teams) {
     // of his own career once it is half the bar (s.ownBest: his longest before).
     const mine = !hist && s.bar && s.length < s.bar && s.ownBest != null && s.length > s.ownBest && s.length >= s.bar / 2 ? `; the longest run of his career${s.ownBest >= 5 ? ` (his longest before: ${s.ownBest})` : ""}` : "";
     if (s.bar && s.length < s.bar && !hist && !mine) continue;
-    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old && old !== `${head}${every}` ? { was: old } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
+    out.push({ team: s.team, player: s.name, kind: "streak", text: `${head}${every}${hist}${mine}`, sr: { k: s.key, n: s.length, since: s.since || null, last: s.last || null, base: `${head}${every}` }, ...(old ? { was: `${old}${hist}${mine}` } : hist || mine ? { was: `${head}${every}` } : {}), score: (s.bar ? barScore(s.length, s.bar) : streakScore(s.length * w)) + up });
   }
   return out;
 }

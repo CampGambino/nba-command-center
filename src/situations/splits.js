@@ -79,10 +79,13 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
   const playing = new Set((slate || []).flatMap((g) => [g.home, g.away]));
   const games = [...rows].filter((g) => g.pl).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
   // his games this season (minutes, or the few-seconds mark) and points, for who is a scorer
-  const seasonPts = {}, team = {}, played = {};
+  const seasonPts = {}, team = {}, played = {}, since = {}, last1 = {};
   for (const g of games) for (const [id, r] of Object.entries(g.pl)) {
     if (!(r[2] > 0) && !(g.z || []).includes(id)) continue;
     (seasonPts[id] ??= []).push(r[3]); team[id] = r[0] === 0 ? g.h : g.a; (played[id] ??= []).push(g);
+    // 0.341.0: the day of his first game with his latest team, once he has had two (a window never spans a trade)
+    if (last1[id] && last1[id] !== team[id]) since[id] = g.d;
+    last1[id] = team[id];
   }
   const out = [];
   for (const [id, pts] of Object.entries(seasonPts)) {
@@ -97,6 +100,7 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
       for (const n of SPLITS.windows) {
         if (app.length < n) continue;
         const win = app.slice(-n), before = app.slice(0, -n);
+        if (since[id] && win[0].d < since[id]) continue;   // 0.341.0 (the user, 12/14, of Dejounte Murray): not across a trade
         const sum = (list, k) => list.reduce((a, e) => a + e.x[k], 0);
         const W = { g: n, pts: sum(win, S.pts), fgm: sum(win, S.fgm), fga: sum(win, S.fga), fg3m: sum(win, S.fg3m), fg3a: sum(win, S.fg3a), ftm: sum(win, S.ftm), fta: sum(win, S.fta) };
         // 0.239.0 (the user, 12/4, of Embiid's 1st quarters against a 7.6 that blended 6 games this season with 38 last season:

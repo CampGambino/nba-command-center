@@ -5668,12 +5668,12 @@ await bridgeChecks(ok, root);
     const short = pairHistory({ deep: { seq: { PPP: old.slice(6) }, from: { PPP: "2009-10" } }, official: offP, series: serP }, "QQQ", "PPP"), itsS = TI(histP, null, "QQQ", "PPP", "2026-11-17", short);
     ok(pastP.games.length === 10 && pastP.whole && pastP.exact && pastP.by === "PPP" && pastP.from === "2000-01" && pastP.games[0].home === "PPP" && pastP.games[1].home === "QQQ" && pastP.games[9].neutral === true
       && runsOf(pastP.games).map((r) => `${r.w}${r.n}`).join() === "QQQ6,PPP4" && margins(pastP.games).QQQ.m === 50 && margins([{ d: "1990-01-01", home: "A", winner: "A", hs: 190, as: 100 }]).A === undefined
-      && tx(itsP, /11 straight/) === "The PPP have won 11 straight against the QQQ, the longest streak by either team in the series (was 6, the QQQ, 2001-03) (last: 111-100 on 1/5/23)."
+      && tx(itsP, /11 straight/) === "The PPP have won 11 straight against the QQQ, the longest streak by either team in the series (last: 111-100 on 1/5/23)."
       && tx(itsOld, /7 straight/).startsWith("The PPP have won 7 straight against the QQQ, every meeting (last")
       && tx(itsP, /straight at home/) === "The PPP have won 7 straight at home against the QQQ; the QQQ last won there on 1/10/03." && /Largest wins in the series: the PPP by 11 \(111-100 on 1\/5\/17\); the QQQ by 50 \(140-90 on 1\/10\/02\)/.test(tx(itsP, /Largest wins/))
       && !short.whole && !short.exact && short.from === "2009-10" && /have won 11 straight against the QQQ, every meeting since 2009-10 \(last/.test(tx(itsS, /11 straight/)) && !tx(itsS, /Largest wins/)
       && pairHistory({ deep: { seq: {}, from: {} }, official: offP }, "QQQ", "PPP") === null && pairSummary(pastP.games, "PPP", "QQQ").streak.QQQ.n === 6,
-      "head-to-head (0.88; the user, 11/16: \"easier to check past records and streaks against opponents\"): a pairing's games before 2016-17 join the lines, so a streak is placed in the series (\"the longest streak by either team in the series (was 6…)\"), a home streak says when the visitors last won there, a game at a third site is not a home game, and the largest win each way is given; with only part of the series on file it says \"since 2009-10\" and claims no series record; a margin that could not be real is not used",
+      "head-to-head (0.88; the user, 11/16: \"easier to check past records and streaks against opponents\"): a pairing's games before 2016-17 join the lines, so a streak is placed in the series (\"the longest streak by either team in the series\"; 0.341.0: no \"(was 6…)\"), a home streak says when the visitors last won there, a game at a third site is not a home game, and the largest win each way is given; with only part of the series on file it says \"since 2009-10\" and claims no series record; a margin that could not be real is not used",
       JSON.stringify([pastP.games.length, pastP.whole, pastP.exact, itsP.map((i) => i.text), itsS.map((i) => i.text)]));
     // The real files, with no games from this season.
     const zl = await import("node:zlib"); const { deepSeqs } = await import("../src/situations/deepseq.js");
@@ -5685,8 +5685,8 @@ await bridgeChecks(ok, root);
     for (let i = 0; i < 30; i++) for (let j = i + 1; j < 30; j++) { const p = pairHistory({ deep: deepR, official: offR, series: RS3 }, T30[i], T30[j]); if (p) { nP++; nW += p.whole; nE += p.exact; } }
     const lacCha = pairHistory({ deep: deepR, official: offR, series: RS3 }, "CHA", "LAC"), clW = TI(HR, null, "WAS", "CLE", "2026-10-20", pairHistory({ deep: deepR, official: offR, series: RS3 }, "WAS", "CLE"));
     ok(nP === 435 && nW === 399 && nE === 358 && deepR.seq.LAL.every((g) => g.h === true || g.h === false || g.h === null) && lacCha.from === "1988-89" && lacCha.whole
-      && /^The Cavaliers have won 16 straight against the Wizards, the longest streak by either team in the series \(was 13, the Wizards, 1972-74\)/.test(tx(clW, /16 straight/)),
-      "head-to-head, the real files (0.88, 0.93): every pairing has games before 2016-17 (ESPN from 1993-94 at the least), 399 back to the first meeting, 358 of those with a count that lands on the record shown before the outside check (fewer than in 0.93, because a guide's own list no longer confirms its own table; 0.96: two more, Lakers v Kings and Pistons v Heat, once the Royals' and the Heat's swapped results are corrected); \"The Cavaliers have won 16 straight against the Wizards, the longest streak by either team in the series (was 13, the Wizards, 1972-74)\"",
+      && /^The Cavaliers have won 16 straight against the Wizards, the longest streak by either team in the series \(last: /.test(tx(clW, /16 straight/)),
+      "head-to-head, the real files (0.88, 0.93): every pairing has games before 2016-17 (ESPN from 1993-94 at the least), 399 back to the first meeting, 358 of those with a count that lands on the record shown before the outside check (fewer than in 0.93, because a guide's own list no longer confirms its own table; 0.96: two more, Lakers v Kings and Pistons v Heat, once the Royals' and the Heat's swapped results are corrected); \"The Cavaliers have won 16 straight against the Wizards, the longest streak by either team in the series\" (0.341.0: no \"(was 13…)\")",
       JSON.stringify([nP, nW, nE, lacCha.from, clW.map((i) => i.text).slice(0, 4)]));
   }
   // 0.89: "the last time…".
@@ -8673,9 +8673,9 @@ await bridgeChecks(ok, root);
     const longer = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-07-01", [[10, 30], [117, 3]])) }).find((l) => l.player === "Pat One");
     const none = C.zeroRunLines({ rows: rowsAll, names, careers: { p1: { min: 3000, fta: 500 } }, career: file(mk(120, "2025-07-01", [[10, 4]])) }).find((l) => l.player === "Pat One");
     ok(cz.tail === 3 && cz.tailMin === 90 && cz.tailFrom === "2025-04-28" && cz.long === 4 && cz.games === 117 && cz2.tail === 0 && cz2.long === 4 && cz2.last === "2025-04-30"
-      && /in 23 straight games \(770 minutes\), going back to 4\/28\/25 \(every game this season, 20\), the longest of his career \(previously 4\)$/.test(whole.text) && whole.cols.games === 23 && whole.cols.seasonGames === 20
-      && /in 23 straight games \(770 minutes\), going back to last season \(every game this season, 20\), the longest of his career \(previously 4\)$/.test(lastSeason.text) && lastSeason.score > whole.score - 1e-9
-      && /in 23 straight games \(770 minutes\), going back to last season \(every game this season, 20\)$/.test(longer.text) && longer.cols.careerLong === 30
+      && /in 23 straight games \(770 minutes\), going back to 4\/28\/25, the longest of his career \(previously 4\)$/.test(whole.text) && whole.cols.games === 23 && whole.cols.seasonGames === 20
+      && /in 23 straight games \(770 minutes\), going back to last season, the longest of his career \(previously 4\)$/.test(lastSeason.text) && lastSeason.score > whole.score - 1e-9
+      && /in 23 straight games \(770 minutes\), going back to last season$/.test(longer.text) && longer.cols.careerLong === 30
       && /in 20 straight games \(680 minutes\), every game he has played this season, the longest of his career \(previously 4\)$/.test(none.text),
       "zero runs against his career: a run that is every game this season takes last season's closing games without one as its own, counted in the run (0.236.0), not as an earlier run", JSON.stringify({ cz, whole: whole?.text, lastSeason: lastSeason?.text, longer: longer?.text, none: none?.text }));
   }
@@ -8901,7 +8901,7 @@ await bridgeChecks(ok, root);
   const L = F.annotate([{ text: "Zion Williamson is the only player in NBA history to average 23-plus points on 59.0% or better shooting from the field.", player: "Zion Williamson", playerId: "z", kind: "context" },
     { text: "Williamson is 1-of-2 NBA players this season to average 20-plus points on 59.0% or better from the field (min. 15 GP), along with Giannis Antetokounmpo (MIA).", player: "Zion Williamson", playerId: "z", kind: "context" },
     { text: "Rank PLAYER Cooper Flagg is tied third in the league in clutch points.", player: "Cooper Flagg", kind: "context" }], { box: zion });
-  ok(/^Career mark/.test(L[0].tag) && /^Career mark, not this season's: he's at 22 points, 60% from the field this season\.$/.test(L[0].hook?.text || "") && !L[0].hook.stale
+  ok(/^Career mark/.test(L[0].tag) && /^Career mark, not this season's: he's at 22\.0 points, 60\.0% from the field this season\.$/.test(L[0].hook?.text || "") && !L[0].hook.stale
     && L[1].tag === "1 of 2 this season" && /^Cooper Flagg is tied third/.test(L[2].text) && L[2].printed.startsWith("Rank PLAYER"),
     "notes (0.203.0; Zion's \"only player in NBA history to average 23-plus on 59%\": \"this definitely isn't from this season\"): a club whose numbers this season's box scores don't reach, not said to be this season's, is a career mark and is kept; the this-season club stands; a table header read into a line comes off", JSON.stringify(L.map((l) => [l.tag, l.hook?.text, l.text.slice(0, 30)])));
   const ST = await import("../src/records/seasontotals.js");
@@ -13332,6 +13332,54 @@ fs.mkdirSync(snapDir, { recursive: true });
     && ln.was === "Ja Morant since returning from his 5-game absence (11/10): 26 points on 50.0% in 32 minutes (3 games), up from 20 on 50.0% in 26 before; the Trail Blazers are 3-0 since",
     "0.340.2: a since-returning line says the minutes and games it compares against (\"in 26.0 minutes (4 games) before\", not \"in 26 before\"), averages to one decimal; its old wording is `was`",
     JSON.stringify(ab.prep));
+}
+
+// 0.341.0 (his notes of 12/14, `claude/rulings-2026-12-14-review.md` 7 and 9): a run from before this season drops "(every
+// game this season, N)"; the series' longest says so and stops, one short says so, no "a win tonight would be" line; a
+// last-N line never spans a trade; a career club mark gets no "stays in it tonight".
+{
+  // the series: PPP's 5 straight (4 before 2016-17, 1 after) is one short of QQQ's 6 (2001-03)
+  const { pairHistory } = await import("../src/records/pairs.js");
+  const { teamItems: TI } = await import("../src/records/matchup.js");
+  const { countedPairs } = await import("../src/records/series.js");
+  const old = [];
+  for (let i = 0; i < 6; i++) old.push({ d: `200${1 + (i >> 1)}-0${1 + (i % 2)}-10`, pf: 90, pa: 100, opp: "QQQ", h: i % 2 === 0 });
+  for (let i = 0; i < 4; i++) old.push({ d: `201${0 + i}-03-10`, pf: 100, pa: 95, opp: "QQQ", h: i % 2 === 0 });
+  const deep = { seq: { PPP: old }, from: { PPP: "2000-01" } }, off = { PPP: [["2000-01", 1, 1]], QQQ: [["2000-01", 1, 1]] };
+  const hist = { columns: ["date", "home", "away", "homeScore", "awayScore", "type"], games: [["2017-01-05", "PPP", "QQQ", 111, 100, 2]] };
+  const ser = { through: "2025-26", guides: { PPP: { agree: [9, 10] }, QQQ: { agree: [9, 10] } }, teams: { PPP: { QQQ: { overall: { w: 5, l: 6 } } }, QQQ: { PPP: { overall: { w: 6, l: 5 } } } } };
+  ser.counted = countedPairs({ deep, history: hist, official: off, through: "2025-26" });
+  const past = pairHistory({ deep, official: off, series: ser }, "QQQ", "PPP");
+  const its = TI(hist, null, "QQQ", "PPP", "2026-11-17", past);
+  const run = its.find((i) => /5 straight against/.test(i.text));
+  // a streak carried from last season
+  const { streakLines } = await import("../src/anticipate/tonight.js").catch(() => ({}));
+  // a trade: shifts, form, usage search only the games with his latest team
+  const { allShifts } = await import("../src/situations/shifts.js");
+  const { formData, formRows } = await import("../src/situations/form.js");
+  const g = (i, team, fga) => ({ d: `2026-11-${String(i).padStart(2, "0")}`, team, min: 30, pts: 20, fgm: 8, fga, fg3m: 2, fg3a: 5, ftm: 2, fta: 2, reb: 5, ast: 5, stl: 1, blk: 0, tov: 2 });
+  const traded = [...Array.from({ length: 14 }, (_, i) => g(i + 1, "NOP", 17)), ...Array.from({ length: 2 }, (_, i) => g(i + 15, "BKN", 8))];
+  const stay = [...Array.from({ length: 14 }, (_, i) => g(i + 1, "BKN", 17)), ...Array.from({ length: 8 }, (_, i) => g(i + 15, "BKN", 8))];
+  const sh = allShifts({ dj: traded, st: stay }, { dj: "Dejounte Murray", st: "Stays Put" }, (id, t) => t, { odds: false });
+  const fd = formData({ dj: traded, st: stay }), fr = formRows(fd.players, { len: 3, key: "pts", dir: "up" });
+  // the career club mark
+  const { annotate } = await import("../src/notes/facts.js");
+  const keys = ["min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+  const zr = (pts, fgm, fga) => [34, pts, 7, 4, 1, 1, 0, fgm, fga, 0, 3, 4];
+  const box = { keys, team: "NOP", games: Array.from({ length: 10 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, pl: { 1: zr(23, 10, 16) } })) };
+  const cbox = { keys, games: Array.from({ length: 30 }, (_, i) => ({ d: `2025-01-${String((i % 28) + 1).padStart(2, "0")}`, pl: { 1: zr(24, 10, 17) } })) };
+  const zt = "Zion is the only player in NBA history to average 23-plus points on 59.0% or better shooting.";
+  const za = annotate([{ text: zt, team: "NOP", player: "Zion Williamson", playerId: 1 }], { box, cbox, teamNames: ["Pelicans"] })[0];
+  const zs = annotate([{ text: "Zion is one of two players this season to average 23-plus points on 59.0% or better shooting.", team: "NOP", player: "Zion Williamson", playerId: 1 }], { box, cbox, teamNames: ["Pelicans"] })[0];
+  ok(run && run.text === "The PPP have won 5 straight against the QQQ, their longest ever against them, one short of the longest streak by either team in the series (6, the QQQ, 2001-03) (last: 111-100 on 1/5/17)."
+    && !its.some((i) => /A win tonight would be/.test(i.text))
+    && sh.every((r) => r.id !== "dj") && sh.some((r) => r.id === "st" && r.k === "fga")
+    && fd.players.dj.since === "2026-11-15" && !fd.players.st.since && !fr.some((r) => r.id === "dj")
+    && za.tag.startsWith("Career mark") && za.hook && !za.hook.live
+    && za.hook.text === "Career mark: he's at 23.8 points, 59.7% from the field for his career (23.0 points, 62.5% from the field this season)."
+    && zs.hook && /Stays in it/.test(zs.hook.text),
+    "0.341.0 (his 12/14 notes): one short of the series' longest is said on the streak's own line and no \"A win tonight would be\" line; a traded player's shifts and hot-and-cold stretches start at his first game with his new team (a stretch never spans a trade); a career club line (\"in NBA history\", no \"this season\") whose career numbers fit is a career mark with no \"stays in it tonight\", a season one keeps its hook",
+    JSON.stringify([its.map((i) => i.text), sh.map((r) => `${r.id}:${r.k}`), fd.players.dj.since, za.tag, za.hook, zs.hook]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

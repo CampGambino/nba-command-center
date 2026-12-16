@@ -27,6 +27,7 @@ export function formRows(players, { len = 5, key = "pts", dir = "up", floor = 0,
     const g = p.g;
     if (g.length < len + MIN_BASE) continue;
     const recent = g.slice(-len), base = g.slice(0, -len);
+    if (p.since && recent[0][C.d] < p.since) continue;   // 0.341.0: a stretch never spans a trade (formData `since`)
     const rv = recent.map((r) => statOf(r, key)), bv = base.map((r) => statOf(r, key));
     const rm = avg(rv), bm = avg(bv), s = sd(bv);
     if (rm == null || bm == null || !s) continue;
@@ -66,7 +67,10 @@ export function formData(pg, names = {}, teamOf = (id, last) => last) {
   for (const [id, games] of Object.entries(pg)) {
     const g = games.map((x) => [x.d, Math.round(x.min * 10) / 10, x.pts, x.reb, x.ast, x.tov]);
     if (g.length < MIN_BASE + LENS[0]) continue;
-    players[id] = { name: names[id] || id, team: teamOf(id, games[games.length - 1].team), g };
+    // 0.341.0: a player with more than one team this season: the day of his first game with his latest team. A stretch
+    // (his last N games) that starts before it spans a trade and is not shown (the user, 12/14, of Dejounte Murray).
+    let k = games.length; while (k > 0 && games[k - 1].team === games[games.length - 1].team) k--;
+    players[id] = { name: names[id] || id, team: teamOf(id, games[games.length - 1].team), g, ...(k ? { since: games[k].d } : {}) };
   }
   return { players };
 }

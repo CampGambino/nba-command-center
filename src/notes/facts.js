@@ -528,6 +528,22 @@ export function cupNotTonight(text, { cup = null, team = null, today = null, box
   const before = days.filter((d) => d < today), later = scope === "group" ? days.some((d) => d > today) : scope === "cup" ? days.some((d) => d > today) || koLater || String(cup.knockout?.championship || "") >= today : koLater;
   return { scope, over: !later, last: before.length ? before[before.length - 1] : null };
 }
+/** 0.341.0: a club's numbers over a list of his games (career.js gamesOf): [{ stat, min, now, pct? }], one decimal; null when a stat can't be read. */
+export function clubNow(thresholdsList, games) {
+  if (!games?.length || !thresholdsList?.length) return null;
+  const PCT = { fgpct: ["fgm", "fga"], fg3pct: ["fg3m", "fg3a"], ftpct: ["ftm", "fta"] }, out = [];
+  for (const t of thresholdsList) {
+    if (PCT[t.stat]) {
+      const [mk, ak] = PCT[t.stat], made = games.reduce((a, g) => a + (g.v(mk) || 0), 0), att = games.reduce((a, g) => a + (g.v(ak) || 0), 0);
+      if (!att || games.some((g) => g.v(ak) == null)) return null;
+      out.push({ stat: t.stat, min: t.min, now: Math.round((1000 * made) / att) / 10, pct: true });
+    } else {
+      if (games.some((g) => g.v(t.stat) == null)) return null;
+      out.push({ stat: t.stat, min: t.min, now: Math.round((10 * games.reduce((a, g) => a + g.v(t.stat), 0)) / games.length) / 10 });
+    }
+  }
+  return out;
+}
 export function stayInClub(thresholdsList, box, playerId) {
   if (!box || !playerId || !thresholdsList?.length) return null;
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
@@ -559,7 +575,9 @@ export function hookFor(line, { race = null, stay = null } = {}) {
     // or better": "this definitely isn't from this season"): a club line that doesn't say "this season", whose numbers
     // this season's box scores don't reach, is a career (or past-season) mark. It is kept, tagged as such, with this
     // season's numbers beside it; it isn't "no longer true".
-    if (stay.career) return { text: `Career mark, not this season's: he's at ${stay.need.map((n) => `${n.now}${n.pct ? "%" : ""} ${WORD[n.stat]}`).join(", ")} this season.`, live: false };
+    const say = (list) => list.map((n) => `${Number(n.now).toFixed(1)}${n.pct ? "%" : ""} ${WORD[n.stat]}`).join(", ");   // 0.341.0: one decimal (the 12/4 standing rule)
+    if (stay.career && stay.careerNow) return { text: `Career mark: he's at ${say(stay.careerNow)} for his career (${say(stay.need)} this season).`, live: false };   // 0.341.0
+    if (stay.career) return { text: `Career mark, not this season's: he's at ${say(stay.need)} this season.`, live: false };
     if (!stay.ok) {
       const off = stay.need.filter((n) => n.now < n.min - 0.05).map((n) => `${n.now}${n.pct ? "%" : ""} ${WORD[n.stat]}`);
       return { text: `No longer true: now ${off.join(", ")} a game.`, live: false, stale: true };
@@ -759,6 +777,15 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // 0.333.3: a club counted over another part of the season (a venue, a month, a stretch) is not checked on the whole of it
     let stay = !cupOut && !(!cupOn && partScope(l.text)) && d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, clubBox, l.playerId) : null;
     if (stay && !stay.ok && !/\bthis (?:season|year|campaign)\b|\bso far\b|\bthrough \d+ games\b/i.test(l.text)) stay = { ...stay, career: true };
+    // 0.341.0 (the user, 12/14, of Zion's "the only player in NBA history to average 23-plus points on 59.0% or better
+    // shooting → Stays in it with 19+ points tonight": "even the note that he needs 19 points tonight is wrong"; his career is
+    // 23.8 on 59.1%, this season 23.1 on 60.0%, so both fit). THE RULE: a club line in history's words ("in NBA history",
+    // "all-time", "ever", "career") that doesn't say "this season" is tested on his career too; when his career fits, it is a
+    // career mark and gets no "stays in it tonight" (one night can't move a career average).
+    else if (stay && stay.ok && cbox && /\b(?:in (?:NBA|league) history|all-time|ever|career)\b/i.test(plain(l.text)) && !/\bthis (?:season|year|campaign)\b|\bso far\b|\bthrough \d+ games\b/i.test(l.text)) {
+      const cn = clubNow(d.thresholds, gamesOf(l.playerId, { box: clubBox, cbox }));
+      if (cn && cn.every((n) => n.now >= n.min - 0.05)) stay = { ...stay, career: true, careerNow: cn };
+    }
     const hook = hookFor(l, { race, stay });
     const f = { ...d.features, live: hook?.live ? 1 : 0 };
     const p = model ? score(f, model) : null;

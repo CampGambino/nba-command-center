@@ -175,7 +175,11 @@ export const pairsSearched = (pg) => Object.values(pg || {}).filter((g) => g.len
  */
 export function allShifts(pg, names = {}, teamOf = (id, t) => t, { odds = true } = {}) {
   const out = [];
-  for (const [id, games] of Object.entries(pg || {})) {
+  for (const [id, all] of Object.entries(pg || {})) {
+    // 0.341.0 (the user, 12/14, of Dejounte Murray's shots "over his last 8 games", six of them with his former team): a
+    // stretch never spans a trade, so a traded player's season is searched from his first game with his current team
+    let k = all.length; while (k > 0 && all[k - 1].team === all[all.length - 1].team) k--;
+    const games = k ? all.slice(k) : all;
     if (games.length < SHIFT.games) continue;
     const name = names[id] || id, team = teamOf(id, games[games.length - 1].team);
     for (const s of playerShifts(games, name, { odds, id })) out.push({ id, name, team, games: games.length, last: games[games.length - 1].d, ...s });

@@ -715,7 +715,7 @@ export function slumpLines({ pg, logs, names }) {
     let best = null;
     const byType = {};
     for (const [key, mk, ak, where, minAtt, minBase] of SLUMP.shots) {
-      for (let N = SLUMP.minN; N <= Math.min(SLUMP.maxN, n - 1); N++) {
+      for (let N = SLUMP.minN, own = (() => { let k = n; while (k > 0 && gs[k - 1].team === gs[n - 1].team) k--; return n - k; })(); N <= Math.min(SLUMP.maxN, n - 1, own); N++) {   // 0.341.0: not across a trade
         const win = gs.slice(-N), before = [...past, ...gs.slice(0, -N)];
         const m = win.reduce((x, g) => x + (g[mk] || 0), 0), a = win.reduce((x, g) => x + (g[ak] || 0), 0);
         if (a < minAtt || win.reduce((x, g) => x + (g.min || 0), 0) / N < SLUMP.mpg) continue;
