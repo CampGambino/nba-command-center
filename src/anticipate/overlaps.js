@@ -173,6 +173,9 @@ export function claimSigs(l, sur = null) {
   // NOT a claim: two lines that print the same shooting percentages. "0.8 short of 50-40-90 (50.7 / 44.5 / 89.2); 10 straight
   // makes from the line gets him there" and "this season: 50.7% FG (career-high), 44.5% 3PT (career-high)" say different
   // things with the same numbers (Jamal Murray, 12/15: the first try folded the chase into the season line).
+  // 0.346.0: one player's 30-point games against tonight's opponent, told as a rate against his own (vsopp…|pts30) and as a
+  // count or run (rep30): one claim, the better-ranked telling stays
+  if (l.kind === "vsopp" && l.opp && (/^rep30\|/.test(l.key || "") || /\|pts30$/.test(l.key || ""))) out.add(`${who}|vs30|${l.opp}`);
   // one team's run over another: the series streak and the run of season series it is made of
   m = l.kind === "matchup" && /^(?:Series streak|Season series)/.test(t) ? t.match(/\bhave won \d{1,2} straight (?:season series )?against the ([A-Z][\w]+)/) : null;
   if (m) out.add(`${who}|series|${m[1].toLowerCase()}`);

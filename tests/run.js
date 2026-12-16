@@ -13465,6 +13465,28 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([z, R.league.own.delta]));
 }
 
+// 0.346.0 (the user, 12/14: a line when a player with 2+ games of 30+ against tonight's opponent faces it): last season's
+// games against them count too, and a run of 30+ against them that reaches back past this season is said as the run
+{
+  const S = await import("../src/anticipate/seasonlong.js"), O = await import("../src/anticipate/overlaps.js");
+  const tris = Array.from({ length: 22 }, (_, i) => `T${String(i).padStart(2, "0")}`);
+  const rows = tris.map((t2, i) => ({ d: "2026-11-01", h: t2, a: i ? tris[i - 1] : "UTA", hs: 100, as: 90 }));
+  const logs = { columns: ["date", "opp", "home", "result", "type", "min", "pts"], players: {
+    1: [["2025-01-30", "UTA", 1, "W", 2, 36, 36], ["2025-11-07", "UTA", 1, "W", 2, 36, 37], ["2026-01-20", "UTA", 0, "W", 2, 36, 38], ["2026-04-20", "UTA", 0, "W", 3, 36, 12]],
+    2: [["2025-11-14", "UTA", 1, "W", 2, 30, 31], ["2025-12-01", "UTA", 0, "L", 2, 30, 12], ["2026-02-01", "UTA", 0, "L", 2, 30, 33]],
+    3: [["2025-11-14", "UTA", 1, "W", 2, 30, 31], ["2026-02-01", "UTA", 0, "L", 2, 30, 18]] } };
+  const pg = { 1: [{ d: "2026-11-05", team: "MIN", opp: "UTA", pts: 35 }], 2: [{ d: "2026-11-05", team: "MIN", opp: "UTA", pts: 20 }], 3: [{ d: "2026-11-05", team: "MIN", opp: "UTA", pts: 22 }] };
+  const L = S.defenseLines({ pg, rows, names: { 1: "Ant Edge", 2: "Two Times", 3: "Once Only" }, slate: [{ away: "MIN", home: "UTA" }], logs }).filter((l) => /^rep30\|/.test(l.key));
+  const T = L.map((l) => l.text);
+  const sig = (l) => [...O.claimSigs(l)].find((x) => /\|vs30\|/.test(x));
+  ok(T.includes("Ant Edge has scored 30+ in each of his last 4 games against UTA, going back to 1/30/25 (the last three: 35 on 11/5/26, 38 on 1/20/26, 37 on 11/7/25); they meet again tonight")
+    && T.includes("Two Times has scored 30+ in 2 of his 4 games against UTA since the start of last season (31 on 11/14/25, 33 on 2/1/26); they meet again tonight")
+    && !T.some((t) => /^Once Only/.test(t)) && L.length === 2 && L[0].score === 3.9
+    && sig({ kind: "vsopp", team: "MIN", player: "Ant Edge", opp: "UTA", key: "rep30|1|UTA", text: "x" }) === sig({ kind: "vsopp", team: "MIN", player: "Ant Edge", opp: "UTA", key: "vsopp|1|UTA|pts30", text: "y" }),
+    "0.346.0: 30+ against tonight's opponent: a run that reaches back past this season is the run (the playoffs left out), two 30-point games since the start of last season is a line, one is not; the rate line and this one are one claim",
+    JSON.stringify(T));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

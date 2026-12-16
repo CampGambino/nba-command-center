@@ -587,7 +587,7 @@ export function allowedCounts({ pg, rows }) {
   }
   return { teams: T, n30, n40 };
 }
-export function defenseLines({ pg, rows, names, slate = [] }) {
+export function defenseLines({ pg, rows, names, slate = [], logs = null }) {
   const C = allowedCounts({ pg, rows });
   const tris = Object.keys(C.teams);
   if (tris.length < 20) return [];
@@ -612,16 +612,40 @@ export function defenseLines({ pg, rows, names, slate = [] }) {
   // 0.78: the same scorer against the same defense, again tonight. Anyone with two or more 30-point games against
   // tonight's opponent this season ("if a player has scored 30 or more points more than once against the same team,
   // please note how many times"; the user, 11/16). Kind vsopp.
+  // 0.346.0 (the user, 12/14: a line when a player with 2+ games of 30+ against tonight's opponent faces it): this season
+  // alone rarely has two meetings by December, so last season's games against them count too (the career logs, regular
+  // season), and a run of 30+ against them that reaches back past this season is said as the run.
+  const LC = logs?.columns || [], lx = Object.fromEntries(LC.map((c, i) => [c, i]));
+  const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; };
+  const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`, mdd = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   for (const [id, gs] of Object.entries(pg)) {
     if (!gs.length) continue;
     const team = gs[gs.length - 1].team, o = opp.get(team);
     if (!o) continue;
     const vs = gs.filter((g) => g.opp === o), big = vs.filter((g) => g.pts >= 30);
-    if (big.length < 2) continue;
-    const name = names[id] || id;
-    out.push({ kind: "vsopp", team, opp: o, player: name, id, key: `rep30|${id}|${o}`,
-      text: `${name} has scored 30+ against ${o} ${big.length === vs.length ? (big.length === 2 ? "both times" : `all ${big.length} times`) : `in ${big.length} of ${vs.length} games`} this season (${big.map((g) => `${g.pts} on ${+g.d.slice(5, 7)}/${+g.d.slice(8, 10)}`).join(", ")}); they meet again tonight`,
-      score: 3.3 + 0.3 * (big.length - 2) + (big.length === vs.length ? 0.2 : 0), rare: big.length >= 3 });
+    const name = names[id] || id, cur = seasonOf(gs[gs.length - 1].d);
+    const past = lx.date == null ? [] : (logs.players?.[id] || []).filter((r) => r[lx.type] === 2 && r[lx.opp] === o && r[lx.date] && seasonOf(r[lx.date]) < cur).map((r) => ({ d: r[lx.date], pts: r[lx.pts] || 0 }));
+    const all = [...past, ...vs.map((g) => ({ d: g.d, pts: g.pts }))].sort((a, b) => a.d.localeCompare(b.d));
+    let n = 0; for (let i = all.length - 1; i >= 0 && all[i].pts >= 30; i--) n++;
+    const run = all.slice(all.length - n), back = run.some((g) => seasonOf(g.d) < cur);
+    const base = { kind: "vsopp", team, opp: o, player: name, id, key: `rep30|${id}|${o}` };
+    if (n >= 2 && back) {
+      const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ");
+      out.push({ ...base, text: `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)} (${n > 3 ? "the last three: " : ""}${last}); they meet again tonight`,
+        score: 3.3 + 0.3 * Math.min(4, n - 2), rare: n >= 4 });
+      continue;
+    }
+    if (big.length >= 2) {
+      out.push({ ...base, text: `${name} has scored 30+ against ${o} ${big.length === vs.length ? (big.length === 2 ? "both times" : `all ${big.length} times`) : `in ${big.length} of ${vs.length} games`} this season (${big.map((g) => `${g.pts} on ${mdd(g.d)}`).join(", ")}); they meet again tonight`,
+        score: 3.3 + 0.3 * (big.length - 2) + (big.length === vs.length ? 0.2 : 0), rare: big.length >= 3 });
+      continue;
+    }
+    const recent = all.filter((g) => seasonOf(g.d) >= cur - 1), bigR = recent.filter((g) => g.pts >= 30);
+    if (bigR.length >= 2 && bigR.some((g) => seasonOf(g.d) < cur)) {
+      const K = bigR.length, M = recent.length;
+      out.push({ ...base, text: `${name} has scored 30+ in ${K === M ? (M === 2 ? "both of his games" : `all ${M} of his games`) : `${K} of his ${M} games`} against ${o} since the start of last season (${bigR.map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ")}); they meet again tonight`,
+        score: 3.0 + 0.2 * (K - 2) + (K === M ? 0.2 : 0), rare: false });
+    }
   }
   return out;
 }
