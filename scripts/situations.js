@@ -2094,10 +2094,14 @@ try {
       // a status in front or behind)
       const tbSrc = [...(args.prep?.lines || []), ...(args.prep?.finds || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);   // 0.347.0: and the league finds
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
+      // 0.354.0: a line's bars (`cmp`, src/situations/splits.js), by its key, and only while the row still says the line's own words
+      const cmpSrc = new Map((args.prep?.lines || []).filter((l) => l.cmp && l.key).map((l) => [l.key, l]));
+      const plainT = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ · (?:questionable|probable|doubtful) tonight$/i, "");   // the list writes a name with its accents, and his status tonight after the line
+      const cmpOf = (l) => { const s = cmpSrc.get(l.key); return s && plainT(s.text) === plainT(l.text) ? { ...s.cmp, head: l.player && s.player ? s.cmp.head.replace(s.player, l.player) : s.cmp.head } : null; };
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const { foldTwins: foldLast0 } = await import("../src/anticipate/overlaps.js"), foldLast = (ls) => foldLast0(ls, (l) => l.score ?? 3);
       const stream = [
-          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}),
+          ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}), ...(cmpOf(l) ? { cmp: cmpOf(l) } : {}),
             // 0.335.0: the folded words ride on the stream's rows too (the home page's "+1 more" button reads them here)
             ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) })),
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)

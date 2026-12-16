@@ -13717,6 +13717,24 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([PL.firsts.map((l) => l.text), [...PL.byText]]));
 }
 
+// 0.354.0 (the user, 12/16, of LaMelo Ball's 4th-quarter line: "i don't know if there a more appealing visual to display the
+// differences. this is a lot of text"; of the mock-ups: "I like A for the split line graphic")
+{
+  const SP = await import("../src/situations/splits.js"), rs = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rs.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const SL = SP.splitLines({ rows: rs.filter((g) => g.d <= "2026-12-15"), names: JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names, last: JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8")), slate: [] }).filter((l) => l.player);
+  const f1 = (v) => v.toFixed(1), said = (l) => { const c = l.cmp, fg = c.rows.find((r) => r.k === "fg"), pts = c.rows.find((r) => r.k === "pts"), t3 = c.rows.find((r) => r.k === "fg3");
+    return c.head === `${l.player}, ${l.text.match(/In his (.+?) before that/)[1]}` && c.now === `Last ${l.n}` && c.rows.length >= 2 && c.rows.every((r) => r.now != null && r.was != null)
+      && l.text.includes(`${f1(pts.now)} points a game, ${l.window.fgm}-${l.window.fga} FG (${f1(fg.now)}%)`) && l.text.includes(`: ${f1(pts.was)} points a game, ${f1(fg.was)}% FG`)
+      && fg.note === `${l.window.fgm}-${l.window.fga} in his last ${l.n}` && (!t3 || l.text.includes(`${f1(fg.was)}% FG, ${f1(t3.was)}% 3PT`)) && !!t3 === /% 3PT/.test(l.text.split("In his ")[1]) === (!!t3 || l.window.fg3a === 0 || !/% 3PT/.test(l.text.split("In his ")[1])); };
+  const ix4 = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), sj4 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(SL.length >= 40 && SL.every((l) => l.cmp && said(l)) && SL.some((l) => l.cmp.rows[0].k === "pts") && SL.some((l) => l.cmp.rows[0].k === "fg")
+    && (ix4.match(/\$\{words\(l\)\}/g) || []).length === 3 && ix4.indexOf("const words = (l) =>") < ix4.indexOf("${words(l)}") && /class="cmp" title="\$\{esc\(l\.text\)\}"/.test(ix4)
+    && /\.\.\.\(cmpOf\(l\) \? \{ cmp: cmpOf\(l\) \} : \{\}\)/.test(sj4) && /plainT\(s\.text\) === plainT\(l\.text\)/.test(sj4),
+    "0.354.0: a player's split line carries its bars (`cmp`): the sentence's own numbers, now against before, the stat it was kept for first; the home page draws it in the tile, the game card and the list, with the whole sentence as its title; the build attaches it only while a row says the line's own words",
+    JSON.stringify([SL.length, SL.filter((l) => !l.cmp || !said(l)).slice(0, 2).map((l) => [l.text, l.cmp])]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

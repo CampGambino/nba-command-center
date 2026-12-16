@@ -160,7 +160,7 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
           W.fga >= SPLITS.fgMin * half ? (sgn * (wr - rate)) / SPLITS.bigFg : 0,
           r3 != null && W.fg3a >= SPLITS.threeMin ? (sgn * (w3 - r3)) / SPLITS.big3 : 0);
         if (pAdj > SPLITS.p * Math.min(1, size) ** 8) continue;
-        if (!best || pAdj < best.pAdj) best = { sk, st, n, W, B, wp, bp, rate, r3, down, pAdj, since: win[0].d };
+        if (!best || pAdj < best.pAdj) best = { sk, st, n, W, B, wp, bp, rate, r3, down, pAdj, since: win[0].d, lead: pPts <= pFg && pPts <= p3 ? "pts" : pFg <= p3 ? "fg" : "fg3" };   // 0.354.0: which of the three is the line's case
       }
       if (!best) continue;
       const { n, W, B, wp, bp, r3, down, pAdj } = best;
@@ -178,7 +178,18 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
       // the 4th quarter and clutch time are the ones people talk about (Kalshi's Tatum post); the 1st to 3rd quarters a little
       // less, the halves in between
       const score = 2.8 + Math.min(0.8, -Math.log10(pAdj) / 3) + Math.min(0.6, (ppg - SPLITS.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (STRETCH_WEIGHT[sk] || 0);
-      out.push({ kind: "split", team: tri, player: name, id, key: `split|${id}|${sk}|${down ? "down" : "up"}`, text, score: Math.round(score * 100) / 100,
+      // 0.354.0 (the user, 12/16, of LaMelo Ball's line: "i don't know if there a more appealing visual to display the differences.
+      // this is a lot of text"; then, of the mock-ups: "I like A for the split line graphic"): the same numbers as the sentence, laid
+      // out for the home page to draw as bars: now against before, one row a stat. `text` stays whole (NBA Live's cards, Discord).
+      const pn = (m, a) => (a ? Math.round((1000 * m) / a) / 10 : null), one = (x) => Math.round(x * 10) / 10;
+      const cmp = { head: `${name}, ${st.base}`, now: `Last ${n}`,
+        sub: `His last ${n} against ${allLast ? `${B.lastSeason} last season` : B.lastSeason ? `${B.now} before this season and ${B.lastSeason} last season` : `the ${B.now} before, this season`}`
+          + (skipped > 0 ? `; he didn't play in ${st.short} in ${skipped} other game${skipped === 1 ? "" : "s"} since ${+best.since.slice(5, 7)}/${+best.since.slice(8, 10)}` : ""),
+        // the stat the line was kept for (the least likely of the three by chance) is drawn first
+        rows: [{ k: "fg", l: "Field goal %", note: `${W.fgm}-${W.fga} in his last ${n}`, now: pn(W.fgm, W.fga), was: pn(B.fgm, B.fga), pct: true },
+          ...(r3 != null && B.fg3a >= 10 && W.fg3a > 0 ? [{ k: "fg3", l: "3-point %", note: `${W.fg3m}-${W.fg3a} in his last ${n}`, now: pn(W.fg3m, W.fg3a), was: pn(B.fg3m, B.fg3a), pct: true }] : []),
+          { k: "pts", l: "Points a game", now: one(wp), was: one(bp) }].filter((r) => r.now != null && r.was != null).sort((a, b) => (b.k === best.lead) - (a.k === best.lead)) };
+      out.push({ kind: "split", team: tri, player: name, id, key: `split|${id}|${sk}|${down ? "down" : "up"}`, text, cmp, score: Math.round(score * 100) / 100,
         stretch: sk, dir: down ? "down" : "up", n, chance: Number(pAdj.toPrecision(2)), since: best.since, window: W, before: { g: B.g, pts: B.pts, fgm: B.fgm, fga: B.fga, fg3m: B.fg3m, fg3a: B.fg3a, ftm: B.ftm, fta: B.fta, now: B.now, lastSeason: B.lastSeason }, rare: pAdj <= 0.001 });
     }
   }

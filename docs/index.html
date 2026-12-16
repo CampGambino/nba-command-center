@@ -161,6 +161,21 @@
   ol.ranked li > b { width: 26px; flex: none; color: var(--faint); font-size: 12.5px; text-align: right; }
   ol.ranked li .g { flex: none; font-size: 11.5px; color: var(--faint); min-width: 64px; }
   ol.ranked li .t { overflow-wrap: anywhere; }
+  /* 0.354.0: a line drawn as bars (now against before) */
+  .cmp { display: block; max-width: 440px; }
+  ol.ranked li .t:has(.cmp) { flex: 1; min-width: 0; }
+  .cmp .ch { display: block; font-weight: 700; }
+  .cmp .cs { display: block; font-size: 12px; color: var(--faint); line-height: 1.35; }
+  .cmp .cr { display: grid; grid-template-columns: max-content minmax(48px, 1fr) 46px; column-gap: 8px; row-gap: 2px; align-items: center; margin-top: 5px; }
+  .cmp .cl { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; }
+  .cmp .cl small { font-weight: 400; color: var(--faint); font-size: 12px; }
+  .cmp .cw { font-size: 11.5px; color: var(--faint); }
+  .cmp .cb { height: 10px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+  .cmp .cb i { display: block; height: 100%; border-radius: 3px; background: #8a93a3; }
+  .cmp .cb i.dn { background: var(--bad); }
+  .cmp .cb i.up { background: var(--good); }
+  .cmp .cv { font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+  .cmp .cv.n { font-weight: 700; }
   /* 0.252.0: each line's weights (the user, 12/5: "I'd also like to see the score or weight for the notes"), off until asked for */
   .wt { display: none; font-size: 11.5px; color: var(--faint); margin-top: 3px; font-variant-numeric: tabular-nums; line-height: 1.45; }
   body.show-wt .wt { display: block; }
@@ -667,6 +682,12 @@ function renderSpotlight(b, injuries) {
     return `<span class="wt"><b>${imp(l).toFixed(2)}</b> = ${ps.join(" ")}${pg.length ? ` · this page: ${pg.join(", ")}` : ""}</span>`; };
   // a line's place is its place in the list of every game, whichever filter is on (site/place.js)
   const { all0, firsts, place } = window.CCPlace.places(b.stream, out);
+  // 0.354.0 (the user, 12/16: "I like A for the split line graphic"): a line that carries `cmp` (now against before) is drawn as
+  // bars; red a drop, green a rise, grey the comparison. The whole sentence stays as the block's title, and for copying.
+  const cmpHtml = (l) => { const c = l.cmp, f = (r, v) => (r.pct ? `${v.toFixed(1)}%` : v.toFixed(1));
+    return `<span class="cmp" title="${esc(l.text)}"><b class="ch">${esc(c.head)}</b><span class="cs">${esc(c.sub)}</span>${c.rows.map((r) => { const top = Math.max(r.now, r.was, 0.1) / 0.9, w = (v) => Math.max(2, Math.round((100 * v) / top));
+      return `<span class="cr"><span class="cl">${esc(r.l)}${r.note ? ` <small>(${esc(r.note)})</small>` : ""}</span><span class="cw">${esc(c.now)}</span><span class="cb"><i class="${r.now < r.was ? "dn" : r.now > r.was ? "up" : ""}" style="width:${w(r.now)}%"></i></span><span class="cv n">${f(r, r.now)}</span><span class="cw">Before</span><span class="cb"><i style="width:${w(r.was)}%"></i></span><span class="cv">${f(r, r.was)}</span></span>`; }).join("")}</span>`; };
+  const words = (l) => { if (!l.cmp?.rows?.length) return esc(l.text); const q = l.text.match(/ · ((?:questionable|probable|doubtful) tonight)$/i); return cmpHtml(l) + (q ? `<span class="cs">${esc(q[1][0].toUpperCase() + q[1].slice(1))}</span>` : ""); };
   const all = SPOT.game ? [...all0].sort((a, b) => place.get(a) - place.get(b)) : firsts;
   const games = [...new Set(all0.map((l) => l.game).filter((g) => g && g.includes("@")))];
   const groups = [...new Set(firsts.map(groupOf))];
@@ -709,17 +730,17 @@ function renderSpotlight(b, injuries) {
   // 0.204.0: players and teams on their own tabs
   const rest = restAll.filter((l) => l.player), restT = restAll.filter((l) => !l.player);
   $("bygame").innerHTML = cards.length ? `<h2>Game by game <span class="sp-n">${cards.length}</span></h2><p class="key">Each game's best three lines not already above, a different player each where it can; pick the game in the filters for all of them.</p><div class="tiles">${cards.map(([g, ls]) =>
-    `<article class="tile gcard"><div class="meta"><span><b>${esc(g.replace("@", " @ "))}</b></span><span>${shown.filter((l) => l.game === g).length} lines</span></div>${ls.map((l) => `<div class="gl"><b>${place.get(l)}</b>${esc(l.text)}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</div>`).join("")}</article>`).join("")}</div>` : "";
+    `<article class="tile gcard"><div class="meta"><span><b>${esc(g.replace("@", " @ "))}</b></span><span>${shown.filter((l) => l.game === g).length} lines</span></div>${ls.map((l) => `<div class="gl"><b>${place.get(l)}</b>${words(l)}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</div>`).join("")}</article>`).join("")}</div>` : "";
 
   $("spN").textContent = tiles.length; $("stN").textContent = rest.length; $("stNT").textContent = restT.length;
   $("n-top").textContent = tiles.length || ""; $("n-players").textContent = rest.length || ""; $("n-teams").textContent = restT.length || "";
   $("tiles").innerHTML = tiles.length ? tiles.map((l, i) => {
     const n = bigNum(l.text), where = l.game === "league" ? `League${l.team ? " · " + l.team : ""}` : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ ");
     return `<article class="tile${i < 2 && !SPOT.group && !SPOT.game ? " big" : ""}"><div class="meta"><span><b>${place.get(l)}</b> · ${esc(wordOf(l))} · ${esc(where)}</span>${l.status === "new" ? `<span class="tag">NEW</span>` : l.status === "updated" ? `<span class="tag">UPDATED</span>` : ""}</div>`
-      + (n ? `<div class="num">${esc(n[0])}${n[1] ? `<small>${esc(n[1])}</small>` : ""}</div>` : "") + `<div class="txt">${esc(l.text)}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</div></article>`;
+      + (n ? `<div class="num">${esc(n[0])}${n[1] ? `<small>${esc(n[1])}</small>` : ""}</div>` : "") + `<div class="txt">${words(l)}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</div></article>`;
   }).join("") : `<div class="empty">${!games.length && !SPOT.group ? "No games tonight: last night's lines and the league-wide finds are in the list below." : `Nothing ${SPOT.group || SPOT.game ? "here" : "tonight"} clears the bar; the ranked list below has every line.`}</div>`;
   // 0.252.0: a league-wide find says "League" with its team (12/5: "LAL" alone read like one of tonight's games)
-  const rankedLi = (l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? `League${l.team ? " · " + l.team : ""}` : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${esc(l.text)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</span></li>`;
+  const rankedLi = (l) => `<li><b>${place.get(l)}</b><span class="g">${esc(l.game === "league" ? `League${l.team ? " · " + l.team : ""}` : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ "))}</span><span class="t">${words(l)}${l.outTonight ? ` <i style="color:var(--bad)">(out tonight)</i>` : ""}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</span></li>`;
   const restShownT = restT.slice(0, SPOT.moreT || RANK_PAGE);
   $("rankedT").innerHTML = restShownT.map(rankedLi).join("");
   const leftT = restT.length - restShownT.length;
