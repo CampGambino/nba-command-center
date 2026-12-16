@@ -13451,6 +13451,20 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify(T));
 }
 
+// 0.345.0 (the user, 12/14, of Rest & back-to-backs → League: "drop the opponent's-rest table"; its FG%, 3P%, TOV and Poss
+// were the team's own, not the opponents'): one table by the team's own rest, with its opponents' FG% and 3P% in it
+{
+  const { restData } = await import("../src/situations/rest.js");
+  const bx = (fgm, fga, tpm, tpa) => [fgm, fga, tpm, tpa, 10, 12, 8, 0, 0, 0, 0, 12, 0];
+  const g = (d, h, a, hb, ab) => ({ d, h, a, hs: 100, as: 90, hb, ab });
+  const R = restData({ games: [g("2026-11-01", "AAA", "BBB", bx(40, 80, 10, 30), bx(30, 90, 9, 36)), g("2026-11-02", "AAA", "CCC", bx(45, 90, 12, 30), bx(36, 80, 8, 32)), g("2026-11-04", "AAA", "BBB", bx(41, 82, 11, 31), bx(33, 88, 10, 35))] });
+  const z = R.league.own.by[0], pages = ["standings", "situations", "matchups"].map((f) => fs.readFileSync(path.join(root, "docs", `${f}.html`), "utf8"));
+  ok(z.n === 1 && z.oppFg === 45 && z.oppTp === 25 && Math.abs(R.league.own.delta.oppFg - (45 - 100 * 74 / 170)) < 1e-9
+    && pages.every((t) => /<th class="num">Opp FG%<\/th><th class="num">Opp 3P%<\/th>/.test(t) && !/lad\(R\.league\.opp/.test(t)),
+    "0.345.0: Rest & back-to-backs, League: one table by the team's own rest, with its opponents' FG% and 3P% in the same games (zero rest minus the rest too); the opponent's-rest half is gone from all three pages that show it",
+    JSON.stringify([z, R.league.own.delta]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

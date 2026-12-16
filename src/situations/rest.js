@@ -32,14 +32,18 @@ export function restIndex(games) {
 }
 
 export function stats(list) {
-  const a = { n: 0, w: 0, l: 0, pf: 0, pa: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, tov: 0, poss: 0 };
+  const a = { n: 0, w: 0, l: 0, pf: 0, pa: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0, tov: 0, poss: 0, ofgm: 0, ofga: 0, otpm: 0, otpa: 0 };
   for (const r of list) {
     a.n++; if (r.pts !== r.oppPts) { if (r.pts > r.oppPts) a.w++; else a.l++; }
     a.pf += r.pts; a.pa += r.oppPts; a.fgm += r.fgm; a.fga += r.fga; a.tpm += r.tpm; a.tpa += r.tpa; a.tov += r.tov; a.poss += r.poss;
+    a.ofgm += r.oppFgm || 0; a.ofga += r.oppFga || 0; a.otpm += r.oppTpm || 0; a.otpa += r.oppTpa || 0;
   }
   const n = a.n || null;
   return { n: a.n, w: a.w, l: a.l, ppg: n && a.pf / n, oppg: n && a.pa / n, marg: n && (a.pf - a.pa) / n, fg: a.fga ? (100 * a.fgm) / a.fga : null,
-    tp: a.tpa ? (100 * a.tpm) / a.tpa : null, topg: n && a.tov / n, pace: n && a.poss / n, pct: a.w + a.l ? a.w / (a.w + a.l) : null };
+    tp: a.tpa ? (100 * a.tpm) / a.tpa : null, topg: n && a.tov / n, pace: n && a.poss / n, pct: a.w + a.l ? a.w / (a.w + a.l) : null,
+    // 0.345.0 (the user, 12/14: the League table drops its opponent's-rest half and gains the opponents' FG% and 3P%): what
+    // the other team shot in the same games
+    oppFg: a.ofga ? (100 * a.ofgm) / a.ofga : null, oppTp: a.otpa ? (100 * a.otpm) / a.otpa : null };
 }
 
 /** One row per team per game. */
@@ -48,10 +52,10 @@ export function teamRows(games) {
   for (const g of games) {
     if (!g.hb || !g.ab) continue;
     for (const side of [0, 1]) {
-      const tri = side ? g.h : g.a, opp = side ? g.a : g.h, b = side ? g.hb : g.ab;
+      const tri = side ? g.h : g.a, opp = side ? g.a : g.h, b = side ? g.hb : g.ab, ob = side ? g.ab : g.hb;
       const rest = idx[`${tri}|${g.d}`] ?? null, oppRest = idx[`${opp}|${g.d}`] ?? null;
       out.push({ tri, opp, d: g.d, pts: side ? g.hs : g.as, oppPts: side ? g.as : g.hs, fgm: b[B.fgm], fga: b[B.fga], tpm: b[B.fg3m], tpa: b[B.fg3a], tov: b[B.tov],
-        poss: b[B.fga] - b[B.oreb] + b[B.tov] + 0.44 * b[B.fta], rest, oppRest, ob: bucket(rest), pb: bucket(oppRest) });
+        poss: b[B.fga] - b[B.oreb] + b[B.tov] + 0.44 * b[B.fta], oppFgm: ob[B.fgm], oppFga: ob[B.fga], oppTpm: ob[B.fg3m], oppTpa: ob[B.fg3a], rest, oppRest, ob: bucket(rest), pb: bucket(oppRest) });
     }
   }
   return out;
@@ -65,7 +69,7 @@ export function restData({ games = [], teamFiles = {}, tonight = [], today = nul
     const seen = rows.filter((r) => r[key] != null);
     const by = Object.fromEntries(BUCKETS.map((b) => [b, stats(seen.filter((r) => r[key] === b))]));
     const zero = by[0], rest = stats(seen.filter((r) => r[key] > 0));
-    return { by, zero, rest, delta: Object.fromEntries(["pct", "ppg", "oppg", "marg", "fg", "tp", "topg", "pace"].map((k) => [k, diff(zero, rest, k)])) };
+    return { by, zero, rest, delta: Object.fromEntries(["pct", "ppg", "oppg", "marg", "fg", "tp", "oppFg", "oppTp", "topg", "pace"].map((k) => [k, diff(zero, rest, k)])) };
   };
   const tris = [...new Set(rows.map((r) => r.tri))].sort();
   const teams = tris.map((tri) => {
