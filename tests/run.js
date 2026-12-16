@@ -13399,6 +13399,29 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([a.map((l) => l.text), b.map((l) => l.text), c.map((l) => l.text)]));
 }
 
+// 0.343.0 (the user, 12/14: "make sure nothing is lost from game center if removing and using only command center"; 12/15:
+// "go"): Scoring highs by season on Records, Game Flow's lists for any season since 1996-97, any team, the last N games.
+{
+  const SH = await import("../src/records/scoringhighs.js");
+  // one team, 16 games: a player scores 10 + i in the 1st quarter of game i; a teammate 30 in the 3rd of game 1 (oldest)
+  const games = {};
+  for (let i = 1; i <= 16; i++) games[`g${String(i).padStart(2, "0")}`] = { d: `2026-01-${String(i).padStart(2, "0")}`, type: "reg", home: "AAA", away: i % 2 ? "BBB" : "CCC", p: { a: { t: "AAA", q: [[1, 10 + i], [2, 1], [5, i === 16 ? 6 : 0]] }, b: { t: "AAA", q: i === 1 ? [[3, 30]] : [] }, c: { t: i % 2 ? "BBB" : "CCC", q: [[4, 5]] } } };
+  games.cup = { d: "2026-01-20", type: "po", home: "AAA", away: "BBB", p: { a: { t: "AAA", q: [[1, 50]] } } };
+  const F = { ...SH.seasonHighs({ season: "x", cols: ["period", "pts"], names: { a: "Ay", b: "Bee", c: "Cee" }, games }), season: "x" };
+  const full = SH.highsList(F, "q", { team: "AAA" }), last3 = SH.highsList(F, "q", { team: "AAA", span: 3 }), lg = SH.highsList(F, "q", { span: 2 });
+  const h = SH.highsList(F, "h", { team: "AAA" }), ot = SH.highsList(F, "ot");
+  const fs2 = (await import("node:fs")).default;
+  const ix = JSON.parse(fs2.readFileSync(path.join(root, "docs", "data", "highs", "index.json"), "utf8")).seasons.map((x) => x.season);
+  ok(full[0].name === "Bee" && full[0].pts === 30 && full[0].when === 3 && full[0].k === 16 && full[1].pts === 26 && full.length === 33
+    && last3.length === 6 && last3[0].pts === 26 && last3.every((r) => r.k <= 3) && !last3.some((r) => r.name === "Bee")
+    && lg[0].pts === 26 && lg.some((r) => r.t === "CCC" || r.t === "BBB") && !full.some((r) => r.pts === 50)
+    && h[0].pts === 30 && h[0].when === 2 && h[1].pts === 27 && h[1].when === 1 && ot.length === 1 && ot[0].pts === 6 && ot[0].when === 1
+    && fs2.readFileSync(path.join(root, "src", "records", "scoringhighs.js"), "utf8") === fs2.readFileSync(path.join(root, "docs", "lib", "records", "scoringhighs.js"), "utf8")
+    && ix[0] === "1996-97" && ix.includes("2025-26") && ix.length >= 31,
+    "0.343.0: Scoring highs by season: each team's top 20 quarters, halves and overtimes, everyone tied at 20th included (33 rows when 16 tie there), for the full season or its last N games, and the league's from the teams'; regular season only; the browser copy equals src; the season files run from 1996-97",
+    JSON.stringify([full.slice(0, 3), last3.length, lg.slice(0, 2), h[0], ot, ix.length]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

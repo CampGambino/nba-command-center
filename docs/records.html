@@ -249,6 +249,15 @@
   <div class="controls"><select id="pbpk"><option value="quarters">Player: points in a quarter (20+)</option><option value="halves">Player: points in a half (28+)</option><option value="overtime">Player: points in an overtime period</option><option value="teamQuarters">Team: points in a quarter</option></select><select id="pbpteam"><option value="">All teams</option></select></div>
   <div class="scroll"><table id="pbpt"></table></div>
   <div class="key" id="pbpkey">From every game's play-by-play (the Game Flow files), through last night. Stat corrections: recent games are re-read for three days, so a total can still move. NBA Live's bridge uses the same lists for its in-game cards. Full breakdowns: <a href="gameflow.html?view=streaks">Leads &amp; comebacks</a>.</div>
+  <h2 id="highs">Scoring highs by season</h2>
+  <div class="controls"><select id="hsea" aria-label="Season"></select><select id="hteam" aria-label="Team"><option value="">All teams</option></select><select id="hspan" aria-label="Games"><option value="0">Full season</option></select></div>
+  <h3 class="sub">Top 20 quarters</h3>
+  <div class="scroll"><table id="hq"></table></div>
+  <h3 class="sub">Top 20 halves</h3>
+  <div class="scroll"><table id="hh"></table></div>
+  <h3 class="sub">Overtime periods</h3>
+  <div class="scroll"><table id="hot"></table></div>
+  <div class="key" id="hkey">A player's points in one quarter, one half (1st: Q1 and Q2; 2nd: Q3 and Q4) or one overtime period, free throws included, regular season. Every instance counts, so one player can appear more than once; ties at 20th are all listed. Overtime is ranked on its own (five minutes against a quarter's twelve), and halves leave it out. Last N games: each team's own last N, and for all teams, every team's last N. 1996-97 to 2025-26: NBA.com's play-by-play; this season: the Game Flow files, through last night. The poster: <a href="gameflow.html?view=highs">Game Flow's Scoring highs</a>, Poster in its layout menu.</div>
   <h2 id="leadslost">Leads lost and comebacks (15+), this season</h2>
   <div class="scroll"><table id="leadt"></table></div>
   </section>
@@ -1205,6 +1214,38 @@ fetch("data/flowstats.json", { cache: "no-store" }).then((r) => r.json()).then((
     (T.map((t) => `<tr><td><b>${t.tri}</b></td><td class="num">${t.gp}</td><td class="num">${t.blown.length || ""}</td><td class="small">${big(t.blown, "lead")}</td><td class="num">${t.comebacks.length || ""}</td><td class="small">${big(t.comebacks, "down")}</td></tr>`).join("") || `<tr><td class="empty">No 15-point lead lost yet.</td></tr>`);
   $("pbpkey").innerHTML = `${F.games} games ` + $("pbpkey").innerHTML;
 }).catch(() => { $("pbpt").innerHTML = `<tr><td class="empty">Play-by-play facts not loaded.</td></tr>`; });
+
+// 0.343.0 (the user, 12/14: "make sure nothing is lost from game center if removing and using only command center"):
+// Game Flow's Scoring highs by season, team and last N games (src/records/scoringhighs.js; data/highs/<season>.json).
+Promise.all([import("./lib/records/scoringhighs.js"), fetch("data/highs/index.json", { cache: "no-store" }).then((r) => r.json())]).then(([SH, ix]) => {
+  const seasons = ix.seasons.map((x) => x.season).sort().reverse(), files = {};
+  $("hsea").innerHTML = seasons.map((x) => `<option>${esc(x)}</option>`).join("");
+  for (let n = SH.HIGHS.maxSpan; n >= 2; n--) $("hspan").insertAdjacentHTML("beforeend", `<option value="${n}">Last ${n} games</option>`);
+  const mdy = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(2, 4)}`;
+  const WHEN = { q: (w) => `Q${w}`, h: (w) => (w === 1 ? "1st half" : "2nd half"), ot: (w) => (w === 1 ? "OT" : `${w}OT`) };
+  const table = (F, kind, el, opts) => {
+    const L = SH.highsList(F, kind, opts);
+    let rank = 0, prev = null; const ranks = L.map((x, i) => { if (x.pts !== prev) { rank = i + 1; prev = x.pts; } return rank; });
+    const tied = (r) => ranks.filter((x) => x === r).length > 1;
+    $(el).innerHTML = L.length ? `<tr><th class="num">#</th><th>Player</th><th>Team</th><th class="num">Points</th><th>When</th><th>Opponent</th><th>Date</th></tr>` +
+      L.map((x, i) => `<tr><td class="num">${tied(ranks[i]) ? "T" : ""}${ranks[i]}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.t)}</td><td class="num"><b>${x.pts}</b></td><td>${WHEN[kind](x.when)}</td><td>${x.home ? "vs" : "at"} ${esc(x.opp)}</td><td>${mdy(x.d)}</td></tr>`).join("")
+      : `<tr><td class="empty">${kind === "ot" ? "No overtime points in these games." : "No points in these games."}</td></tr>`;
+  };
+  const draw = () => {
+    const F = files[$("hsea").value]; if (!F) return;
+    const opts = { team: $("hteam").value || null, span: Number($("hspan").value) || 0 };
+    table(F, "q", "hq", opts); table(F, "h", "hh", opts); table(F, "ot", "hot", opts);
+  };
+  const load = () => {
+    const sea = $("hsea").value;
+    const go = (F) => { files[sea] = F; const keep = $("hteam").value; $("hteam").innerHTML = `<option value="">All teams</option>` + F.teams.map((t) => `<option${t === keep ? " selected" : ""}>${esc(t)}</option>`).join(""); draw(); };
+    if (files[sea]) return go(files[sea]);
+    $("hq").innerHTML = `<tr><td class="empty">Loading ${esc(sea)}…</td></tr>`; $("hh").innerHTML = $("hot").innerHTML = "";
+    fetch(`data/highs/${sea}.json`, { cache: "no-store" }).then((r) => r.json()).then(go).catch(() => { $("hq").innerHTML = `<tr><td class="empty">${esc(sea)} not loaded.</td></tr>`; });
+  };
+  $("hsea").addEventListener("input", load); $("hteam").addEventListener("input", draw); $("hspan").addEventListener("input", draw);
+  load();
+}).catch(() => { $("hq").innerHTML = `<tr><td class="empty">Scoring highs not loaded.</td></tr>`; });
 </script>
 </body>
 </html>

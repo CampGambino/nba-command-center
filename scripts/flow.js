@@ -136,6 +136,28 @@ try {
   fs.writeFileSync(path.join(root, "docs", "data", "flowstats.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...rest, l2m: { games: l2m.games, teams: l2m.teams, top: l2m.players.slice(0, 15) } }));
   // Game Flow's Scoring highs and Assist leaderboard read this one file instead of every game's (0.60).
   fs.writeFileSync(path.join(root, "docs", "data", "flow", `${season}-lite.json`), JSON.stringify({ season, v: 1, games: lite }));
+  // 0.343.0 (the user, 12/14: "make sure nothing is lost from game center"): this season's Scoring highs for Records
+  // (records.html#highs; src/records/scoringhighs.js) from the same per-game slices Game Flow's Scoring highs reads. Past
+  // seasons are written once from the PC's quarter box scores (tools/quarters/scoring-highs.mjs). Never fatal.
+  try {
+    const { seasonHighs } = await import("../src/records/scoringhighs.js");
+    const { SEASON } = await import("../src/season.js");
+    const Q = { season: SEASON, cols: ["period", "pts"], names: {}, games: {} };
+    for (const e of entries) {
+      const L = e.row && lite[String(e.row.id)];
+      if (!L?.box || e.row.cupFinal) continue;
+      const g = { d: String(e.row.d).slice(0, 10), type: "reg", home: L.box.homeTeam?.teamTricode, away: L.box.awayTeam?.teamTricode, p: {} };
+      for (const pl of L.players || []) { if (!pl.played) continue; Q.names[pl.id] = pl.name; g.p[pl.id] = { t: pl.tri, q: Object.entries(pl.ptsByPeriod || {}).map(([k, v]) => [+k, v]) }; }
+      Q.games[String(e.row.id)] = g;
+    }
+    const H = seasonHighs(Q), hdir = path.join(root, "docs", "data", "highs");
+    fs.mkdirSync(hdir, { recursive: true });
+    fs.writeFileSync(path.join(hdir, `${SEASON}.json`), JSON.stringify({ season: SEASON, source: "ESPN play-by-play (the Game Flow files), through last night", through: entries.reduce((d, x) => (x.row?.d > d ? String(x.row.d).slice(0, 10) : d), ""), ...H }));
+    const ixf = path.join(hdir, "index.json"), ix = fs.existsSync(ixf) ? JSON.parse(fs.readFileSync(ixf, "utf8")) : { seasons: [] };
+    ix.seasons = [...ix.seasons.filter((x) => x.season !== SEASON), { season: SEASON, teams: H.teams.length, games: Object.values(H.games).reduce((a, b) => a + b, 0) / 2, current: true }].sort((a, b) => a.season.localeCompare(b.season));
+    fs.writeFileSync(ixf, JSON.stringify(ix));
+    console.log(`scoring highs: ${SEASON}, ${Object.keys(Q.games).length} games`);
+  } catch (e) { console.error("scoring highs not written:", e.message); }
   console.log(`flow stats: ${S.games} games, ${Object.keys(S.rotation).length} players' rotations, best quarter ${S.quarters[0] ? S.quarters[0].pts + " (" + S.quarters[0].name + ")" : "none"}`);
 } catch (e) { console.error("flow stats failed:", e.message); }
 console.log(`game flow: ${wrote} games read, ${ids.length} of ${rows.length} on file${missing.length ? `, ${missing.length} not yet (no play-by-play or not final)` : ""}${rows.length - ids.length - missing.length > 0 ? `; ${rows.length - ids.length - missing.length} left for the next run` : ""}`);

@@ -79,6 +79,11 @@ export const COVERAGE = [
   { page: "records", id: "stt", title: "Season totals vs his best season", feeds: ["seasontotal"] },
   { page: "records", id: "titles", title: "Stat title races, in history", feeds: ["title"], when: "until March 1 only on a night two races' leaders (or a leader and his runner-up) meet; then every leader on his nights (0.208.2, the user's call)" },
   { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark", "pmark"], when: "the morning after a quarter or half among the season's 3 best" },   // 0.208.19: a player's too (pmark)
+  // 0.343.0: Scoring highs by season (moved from Game Flow): this season's best quarters and halves already reach the list
+  // through the table above; past seasons are history, read on the page
+  { page: "records", id: "hq", title: "Scoring highs by season: top 20 quarters", feeds: ["qmark", "pmark"], when: "this season's, through the table above; earlier seasons are history" },
+  { page: "records", id: "hh", title: "Scoring highs by season: top 20 halves", feeds: ["qmark", "pmark"], when: "this season's, through the table above; earlier seasons are history" },
+  { page: "records", id: "hot", title: "Scoring highs by season: overtime periods", why: "an overtime period's points are not a line of their own (five minutes against a quarter's twelve); the table is for looking up" },
   { page: "records", id: "leadt", title: "Leads lost and comebacks (15+)", feeds: ["led10", "late15", "blown10", "back10"] },
   { page: "records", id: "cupp", title: "NBA Cup single-game records by round: players", feeds: [], why: "a reference table; the bridge checks the Cup's single-game book live" },
   { page: "records", id: "cupt", title: "NBA Cup single-game records by round: teams", feeds: [], why: "a reference table" },
