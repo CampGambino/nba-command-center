@@ -63,7 +63,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 2,
-   "markets": 108
+   "markets": 109
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -162,8 +162,8 @@
   },
   "KXNBATEAMTOTAL": {
    "title": "NBA Team Total",
-   "events": 8,
-   "markets": 304
+   "events": 9,
+   "markets": 342
   },
   "KXNBAGAME": {
    "title": "NBA Game",
@@ -197,8 +197,8 @@
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
-   "events": 51,
-   "markets": 102
+   "events": 49,
+   "markets": 98
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
@@ -253,7 +253,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 2,
-   "markets": 98
+   "markets": 101
   },
   "KXNBANEXTGOVERNOR": {
    "title": "Pro Basketball Next Governor",
@@ -272,8 +272,8 @@
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
-   "events": 8,
-   "markets": 64
+   "events": 11,
+   "markets": 88
   },
   "KXNBARETIRE": {
    "title": "NBA Retirement",
@@ -362,8 +362,8 @@
   },
   "KXNBASPREAD": {
    "title": "NBA Spread",
-   "events": 8,
-   "markets": 264
+   "events": 11,
+   "markets": 363
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
@@ -408,7 +408,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 2,
-   "markets": 22
+   "markets": 23
   },
   "KXNBAGAMEHIGHSCORE": {
    "title": "NBA Highest Scoring Game of the Season",
@@ -438,7 +438,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 2,
-   "markets": 52
+   "markets": 53
   },
   "KXNBANEXTTEAM": {
    "title": "Pro Basketball Next Team",
@@ -448,7 +448,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 2,
-   "markets": 88
+   "markets": 89
   },
   "KXNBA2QTOTAL": {
    "title": "NBA 2nd Quarter Total",
@@ -463,7 +463,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 2,
-   "markets": 98
+   "markets": 97
   },
   "KXNBAEXEC": {
    "title": "NBA Executive of the Year",
@@ -498,7 +498,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 2,
-   "markets": 52
+   "markets": 53
   },
   "KXNBAONE3PT": {
    "title": "NBA Players to Make One Three",
@@ -527,8 +527,8 @@
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
-   "events": 8,
-   "markets": 232
+   "events": 11,
+   "markets": 319
   },
   "KXNBA2QSPREAD": {
    "title": "NBA 2nd Quarter Spread",
@@ -653,7 +653,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 2,
-   "markets": 118
+   "markets": 117
   },
   "KXNBATRADE": {
    "title": "Pro Basketball Trade",
@@ -693,34 +693,34 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 2,
-   "markets": 118
+   "markets": 119
   }
  },
  "favorites": {
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBARECORD-27BEST": "San Antonio 50%",
-  "KXNBARECORD-27WORST": "Sacramento 64%",
+  "KXNBARECORD-27WORST": "Sacramento 63%",
   "KXNBA-27": "San Antonio 26%",
-  "KXNBAEAST1SEED-26": "Boston 42%",
-  "KXNBACOY-27": "Chris Finch 19%",
+  "KXNBAEAST1SEED-26": "Boston 41%",
+  "KXNBACOY-27": "Chris Finch 20%",
   "KXNBANORTHWEST-26": "Minnesota 59%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
+  "KXNBAATLANTIC-26": "Boston 57%",
   "KXNBAEFINMVP-27": "Tyrese Maxey 20%",
-  "KXNBAATLANTIC-26": "Boston 60%",
-  "KXNBAEAST-27": "Boston 22%",
   "KXNBASOUTHEAST-26": "Miami 57%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAEAST-27": "Boston 22%",
   "KXNBAMIMP-27": "Davion Mitchell 35%",
-  "KXNBAEXEC-27": "Tim Connelly 29%",
-  "KXNBAPACIFIC-26": "Los Angeles L 85%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
+  "KXNBAPACIFIC-26": "Los Angeles L 85%",
+  "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBAMVP-27": "Victor Wembanyama 69%",
-  "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBAFINMVP-27": "Victor Wembanyama 20%",
-  "KXNBAROY-27": "Darius Acuff Jr. 47%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%"
+  "KXNBADPOY-27": "Victor Wembanyama 79%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBAROY-27": "Darius Acuff Jr. 47%"
  }
 }
