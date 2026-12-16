@@ -668,7 +668,14 @@ const ALREADY = { games: 8, lastGames: 40, share: 0.5, keep: 30,
   // 5-three games. Now it weighs what makes it news: the feat (a 40-point game is rarer than a 20-point one), how early
   // (18 games of 69 is a quarter of a season), how many (8 is more than 3), and whether he passed or only matched it.
   // All numbers mine.
-  base: 2.4, how: { more: 0.4, same: 0.3, one: 0.15 }, feat: { pts40: 0.9, pts30: 0.6, td: 0.6, pts20: 0.35, ast10: 0.3, dd: 0.25, fg3m5: 0.25 }, early: 1.2, size: 15, sizeMax: 0.5 };
+  base: 2.4, how: { more: 0.4, same: 0.3, one: 0.15 }, feat: { pts40: 0.9, pts30: 0.6, td: 0.6, pts20: 0.35, ast10: 0.3, dd: 0.25, fg3m5: 0.25 }, early: 1.2, size: 15, sizeMax: 0.5,
+  // 0.348.0 (the user, 12/14, of Scottie Barnes's "7 30-point games in 18 games this season: already more than in all of
+  // last season": "the next frontier on something like this is total such games this season compared to all previous
+  // seasons combined … the more seasons in a career, the more impactful"). His whole career before this season, when the
+  // logs hold all of it (a first game after their first season, 2016-17), two seasons or more, 100 games or more; the more
+  // seasons, the higher. Numbers mine, conservative.
+  career: { from: "2017-08-01", seasons: 2, games: 100, how: { more: 0.5, same: 0.35, best: 0.35 }, bump: 0.1, perSeason: 0.08, max: 0.4 } };
+const SAY_N = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const EVENTS = [
   // family, key, label (plural), test; the first of a family that qualifies is the one said
   ["pts", "pts40", "40-point games", (g) => g.pts >= 40], ["pts", "pts30", "30-point games", (g) => g.pts >= 30], ["pts", "pts20", "20-point games", (g) => g.pts >= 20],
@@ -684,6 +691,36 @@ export function alreadyLines({ pg, logs, names }) {
     const now = seasonOfDate(gs[n - 1].d);
     const lastTag = `${+now.slice(0, 4) - 1}-${String(+now.slice(0, 4) % 100).padStart(2, "0")}`;
     const last = L[id].filter((g) => g.type === 2 && seasonOfDate(g.d) === lastTag);
+    // 0.348.0: his career before this season, when the logs hold all of it
+    const C = ALREADY.career, first = L[id].reduce((m, g) => (g.d < m ? g.d : m), "9999");
+    const prev = first >= C.from ? L[id].filter((g) => g.type === 2 && seasonOfDate(g.d) < now) : [];
+    const prevSeasons = new Set(prev.map((g) => seasonOfDate(g.d))).size;
+    if (prevSeasons >= C.seasons && prev.length >= C.games) {
+      const seenC = new Set();
+      let bestC = null;
+      for (const [fam, key, label, test] of EVENTS) {
+        if (seenC.has(fam)) continue;
+        const c = gs.filter(test).length, per = {};
+        for (const g of prev) if (test(g)) { const t = seasonOfDate(g.d); per[t] = (per[t] || 0) + 1; }
+        const was = Object.values(per).reduce((a, b) => a + b, 0), top = Object.entries(per).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+        // more than his whole career before this season; as many; or more than in any one season of it (a season high)
+        const how = c > was && was >= 2 ? "more" : c === was && was >= 3 ? "same" : top && c > top[1] && top[1] >= 2 ? "best" : null;
+        if (!how) continue;
+        seenC.add(fam);
+        const rank = { more: 3, same: 2, best: 1.5 }[how] + (fam === "pts" ? 0.5 : 0) + Math.min(0.4, was / 50);
+        if (!bestC || rank > bestC.rank) bestC = { rank, how, key, label, c, was, top, test };
+      }
+      if (bestC) {
+        const seasons = `his first ${SAY_N[prevSeasons] || prevSeasons} seasons`;
+        const tail = bestC.how === "best" ? `already more than in any season before (${bestC.top[1]} in ${bestC.top[0]}); ${bestC.was} in ${seasons} combined (${prev.length} games)`
+          : `already ${bestC.how === "more" ? "more than" : "as many as"} in ${seasons} combined (${bestC.was} in ${prev.length} games)`;
+        out.push({ kind: "season", team: gs[n - 1].team, player: name, id, key: `already|${id}|${bestC.key}`,
+          text: `${name} has ${bestC.c} ${bestC.label} in ${n} games this season: ${tail}`,
+          score: Math.round(100 * (ALREADY.base + C.how[bestC.how] + (ALREADY.feat[bestC.key] ?? 0.25) + ALREADY.early * Math.max(0, 1 - n / 82) + Math.min(ALREADY.sizeMax, bestC.was / ALREADY.size)
+            + Math.min(C.max, C.bump + C.perSeason * (prevSeasons - C.seasons)))) / 100, career: prevSeasons });
+        continue;
+      }
+    }
     if (last.length < ALREADY.lastGames || n > last.length * ALREADY.share) continue;
     const seen = new Set();
     let best = null;
@@ -794,12 +831,33 @@ export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awar
 }
 
 /** All of it, for scripts/situations.js -> docs/data/prep.json. */
+/**
+ * 0.348.0 (the user, 12/14, of Daniel Gafford's 7 made threes in a row: "considering gafford's history of not taking three
+ * pointers, this is much more notable"; his rule: a run line says his career number when it is tiny). Players on this
+ * season's lists whose whole career is in the logs (a first game after 2016-17) and who had made few threes before this
+ * season: { name: { fg3m, seasons } }. The made-threes-in-a-row line says it (tonight.js shotLines).
+ */
+export const FEW_THREES = { max: 10, from: "2017-08-01" };
+export function fewThrees({ pg = {}, logs = null, names = {} } = {}) {
+  const L = logRows(logs), out = {};
+  for (const [id, gs] of Object.entries(pg)) {
+    const name = names[id], mine = L[id];
+    if (!name || !gs.length || !mine?.length) continue;
+    const now = seasonOfDate(gs[gs.length - 1].d), first = mine.reduce((m, g) => (g.d < m ? g.d : m), "9999");
+    if (first < FEW_THREES.from) continue;
+    const prev = mine.filter((g) => g.type === 2 && seasonOfDate(g.d) < now);
+    if (!prev.length) continue;
+    const fg3m = prev.reduce((a, g) => a + (g.fg3m || 0), 0);
+    if (fg3m <= FEW_THREES.max) out[name] = { fg3m, seasons: new Set(prev.map((g) => seasonOfDate(g.d))).size };
+  }
+  return out;
+}
 export function prepLines(args) {
   const parts = [["season", seasonLines], ["absence", absenceLines], ["run", runLines], ["streak", streakLines], ["broken", brokenLines], ["tbroken", teamEndedLines], ["nbroken", notesEndedLines], ["vsopp", vsOppLines], ["pace", paceLines], ["own", ownStartLines], ["already", alreadyLines], ["slump", slumpLines], ["totals", seasonTotalLines]];
   const lines = [], errors = [];
   for (const [k, f] of parts) { try { lines.push(...f(args)); } catch (e) { errors.push(`${k}: ${e.message}`); } }
   // A run the box-score finder already said ended (brokenLines) isn't said again from the notes.
   const boxEnded = new Set(lines.filter((l) => l.kind === "broken" && !l.fromNotes && l.id).map((l) => l.id));
-  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards }) };
+  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards }), fewThrees: fewThrees(args) };
 }
 export { surname };

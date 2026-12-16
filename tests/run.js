@@ -13515,6 +13515,32 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([V.map((l) => l.text), t, SL?.table]));
 }
 
+// 0.348.0 (the user, 12/14, of Scottie Barnes's 7 30-point games: "the next frontier … is total such games this season
+// compared to all previous seasons combined … the more seasons in a career, the more impactful"; of Daniel Gafford's made
+// threes in a row: "considering gafford's history of not taking three pointers, this is much more notable")
+{
+  const P = await import("../src/anticipate/prep.js"), { tonightCandidates: TC } = await import("../src/anticipate/tonight.js");
+  const cols = ["date", "opp", "home", "result", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"];
+  const g = (d, pts, fg3m = 0) => [d, "BOS", 1, "W", 2, 30, pts, 5, 3, 1, 0, fg3m, 8, 16, 1, 2, 3];
+  // three seasons before this one (2023-24 to 2025-26): 1, 2 and 2 30-point games among 60 a season
+  const past = [];
+  for (const [y, big] of [[2023, 1], [2024, 2], [2025, 2]]) for (let i = 0; i < 60; i++) past.push(g(`${y + (i >= 40 ? 1 : 0)}-${String((i % 40 < 20 ? 11 : 12)).padStart(2, "0")}-${String((i % 20) + 1).padStart(2, "0")}`, i < big ? 31 : 18, 2));
+  const logs = { columns: cols, players: { 1: past, 2: past.map((r) => [...r.slice(0, 11), 0, ...r.slice(12)]) } };
+  const now = (n, big) => Array.from({ length: n }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, team: "TOR", opp: "BOS", min: 34, pts: i < big ? 32 : 20, reb: 6, ast: 4, stl: 1, blk: 0, fg3m: 1, fgm: 9, fga: 18, fg3a: 4, ftm: 3, fta: 4, tov: 2 }));
+  const A = P.alreadyLines({ pg: { 1: now(15, 6) }, logs, names: { 1: "Barnes Like" } }), B = P.alreadyLines({ pg: { 1: now(15, 3) }, logs, names: { 1: "Barnes Like" } });
+  const F = P.fewThrees({ pg: { 1: now(10, 0), 2: now(10, 0) }, logs, names: { 1: "Shooter", 2: "Big Man" } });
+  const flow = { shots: { players: { a: { name: "Big Man", team: "MIA", last: "2026-11-15", gp: 12, fta: 6, fg: 0, fg3: 7, fg3From: "2026-11-01", ft: 0, fgMiss: 0, fg3Miss: 0, dryFg: { sec: 0, fga: 0, from: "2026-11-15", games: 1 }, dryFt: { sec: 0, fga: 0, from: "2026-11-15", games: 1 } } }, best: {} } };
+  const watch = { today: "2026-11-16", teams: [], games: [{ id: "1", homeTri: "MIA", awayTri: "HOU" }] };
+  const run = TC({ watch, fouls: flow, prep: { lines: [], stars: {}, fewThrees: F } }).all.find((x) => /^shots\|Big Man\|fg3/.test(x.key || ""));
+  const plain = TC({ watch, fouls: flow, prep: { lines: [], stars: {} } }).all.find((x) => /^shots\|Big Man\|fg3/.test(x.key || ""));
+  ok(/^Barnes Like has 6 30-point games in 15 games this season: already more than in his first three seasons combined \(5 in \d+ games\)$/.test(A[0]?.text) && A[0].career === 3
+    && /^Barnes Like has 3 30-point games in 15 games this season: already more than in any season before \(2 in 2024-25\); 5 in his first three seasons combined \(\d+ games\)$/.test(B[0]?.text)
+    && F["Big Man"]?.fg3m === 0 && F["Big Man"].seasons === 3 && !F.Shooter
+    && run && /; he had made no threes in his 3 seasons before this one$/.test(run.text) && run.score === Math.round((plain.score + 0.5) * 100) / 100,
+    "0.348.0: this season's count against his whole career before it (more than all of it combined, or more than any one season, with the combined count), for a career the logs hold whole; a run of made threes says he had made none (or few) in his seasons before this one, and counts 0.5 more",
+    JSON.stringify([A.map((l) => l.text), B.map((l) => l.text), F, run?.text, run?.score, plain?.score]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

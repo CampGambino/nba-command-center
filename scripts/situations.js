@@ -1401,7 +1401,7 @@ try {
     try { const { lastNightOnly } = await import("../src/situations/lastnight.js"); const LN = lastNightOnly(lastNight, today); lastNight = LN.keep;
       if (LN.old.length || LN.undated) console.log(`last night: ${LN.old.length} line(s) dated before yesterday left out${LN.old.length ? ` (${[...new Set(LN.old.map((l) => l.date))].sort().join(", ")}: ${LN.old.slice(0, 3).map((l) => l.text.slice(0, 60)).join("; ")})` : ""}; ${LN.undated} with no date kept`); }
     catch (e) { prep.errors.push(`last night only: ${e.message}`); }
-    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], ownLive: prep.ownLive || [], who, mileQ }));
+    fs.writeFileSync(path.join(root, "docs", "data", "prep.json"), JSON.stringify({ generatedAt: out.generatedAt, today, through, lines: prep.lines, stars: prep.stars, fewThrees: prep.fewThrees || {}, lastNight, finds, zeros, starts: prep.starts || [], madeLive: prep.madeLive || [], ownLive: prep.ownLive || [], who, mileQ }));
   } catch (e) { console.error(`prep stats not written: ${e.message}`); }
   // "Did we see it coming?" (0.67): the stats other accounts posted, against what we'd have said that morning.
   try {

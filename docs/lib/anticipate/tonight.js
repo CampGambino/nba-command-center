@@ -571,7 +571,7 @@ const ordinalWord = (n) => ["", "first", "second", "third", "fourth", "fifth", "
  */
 export const SHOTS = { fg: 10, fg3: 6, ft: 30, fgMiss: 10, fg3Miss: 12, dryFgMin: 40, dryFgFga: 8, dryFtMin: 50, dryFtFtaPg: 4, dryFtLongMin: 100, dryFtLongFga: 40, dryFtLongPg: 1.5, days: 6, fg3Games: 10, minorProm: 0.25, minor: { fgMiss: 4, fg3Miss: 4, dryFgFga: 4 } };
 export const SHOT_RECORDS = { fg: [35, "Wilt Chamberlain, 1967"], fg3: [13, "Brent Price, Terry Mills and Shake Milton"], ft: [97, "Micheal Williams, 1993"] };
-function shotLines(flow, teams, today, stars = null) {
+function shotLines(flow, teams, today, stars = null, few = null) {
   const S = flow?.shots;
   if (!S?.players) return [];
   const out = [];
@@ -590,7 +590,10 @@ function shotLines(flow, teams, today, stars = null) {
     // more for a bigger name, and a player who barely shoots needs a longer one (SHOTS.minor).
     const prom = stars ? stars[p.name] ?? 0 : null, minor = prom != null && prom < SHOTS.minorProm;
     const line = (score, text, key) => out.push({ team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}`, ...(/Miss|dry/.test(key) ? { zero: { stat: key === "fg3Miss" ? "fg3m" : key === "dryFt" ? "fta" : "fgm" } } : {}) });   // 0.207.0: a miss run or drought is a zero (briefing.js WHO.zero); 0.208.2: which stat
-    for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5, `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}`, k);
+    // 0.348.0 (the user, 12/14, of Daniel Gafford's run: "considering gafford's history of not taking three pointers, this is
+    // much more notable"): a run of threes by a player who had made few before this season says so, and counts for more
+    const fw = few?.[p.name], fewSay = (k) => (k === "fg3" && fw ? `; he had made ${fw.fg3m === 0 ? "no" : fw.fg3m} three${fw.fg3m === 1 ? "" : "s"} in his ${fw.seasons} season${fw.seasons === 1 ? "" : "s"} before this one` : "");
+    for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5 + (k === "fg3" && fw ? 0.5 : 0), `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}${fewSay(k)}`, k);
     // 0.81 (the user, 11/16: a time limit "disregards players who are injured for weeks at a time between games"):
     // the run counts attempts, and it is a line when it fits in SHOTS.fg3Games of his own games or fewer, however
     // far apart those games were. A player who takes a three every other game never gets there; a shooter back
@@ -1438,7 +1441,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) && covered.push(h.text)));
-  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null, prep?.fewThrees || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
   // 0.238.0 (the 12/4 review: "Cooper Flagg is 35 points from 2,000 career points…" in the Spotlight and the Mavericks' "needs
   // 35 points (1,965) to reach 2,000 career points" in the notes section): a notes countdown that a milestone line here says
   // for the same player and number is covered, whether or not the notes line made tonight's list
