@@ -1063,6 +1063,9 @@ export function countOfLine(l) {
 const NUMWORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
 const digits = (t) => String(t || "").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b(?=[- ](?:straight|games?|consecutive))/gi, (w) => String(NUMWORD[w.toLowerCase()]));
 const STATW = /\b(point|rebound|assist|block|steal|three|3-pointer|turnover|minute)s?\b/gi;
+// 0.342.0: a notes sentence with its dates taken out ("On Dec. 13 vs" / "on 12/13/25" / "December 13, 2025"), so a day is never read as a count
+const DATE_RE = /\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? \d{1,2}(?:st|nd|rd|th)?(?:, \d{4})?\b|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g;
+const undated = (t) => digits(t).replace(DATE_RE, " ");
 const statsIn = (t) => new Set([...String(t || "").toLowerCase().matchAll(STATW)].map((m) => m[1].replace("3-pointer", "three")));
 export function mergeSameClaims(lines) {
   const out = lines.slice(), gone = new Set(), at = new Map(lines.map((l, i) => [l, i]));
@@ -1090,7 +1093,14 @@ export function mergeSameClaims(lines) {
     const t = f.text, nums = [...t.matchAll(/(?<![\d.,])(\d{1,3}\.\d)(?![\d])|\((\d{2,4})\)|\bhas (\d{1,2}) games with\b/g)].map((x) => x[1] || x[2] || x[3]);
     if (!nums.length) continue;
     const st = statsIn(t);
-    const n = notes.find((h) => !gone.has(h) && h.team === f.team && (f.player ? h.player === f.player : !h.player) && nums.some((v) => new RegExp(`(?<![\\d.,])${v.replace(".", "\\.")}(?![\\d.])`).test(digits(h.text))) && [...st].some((w) => statsIn(h.text).has(w)));
+    // 0.342.0 (the 12/15 site check: the Spurs' "On Dec. 13 vs, the Clippers, Victor Wembanyama recorded 46 points … 3 blocks"
+    // took "→ 13 games with 3+ blocks this season" from the finder, its 13 matched by the date). THE RULE: a number in a date
+    // ("Dec. 13", "12/13") is not the finder's number; and a finder's count of games ("has 13 games with 3+ blocks") is the
+    // notes' number only when the notes count games or times with it ("13 games", "13 times", "nine such games").
+    const count = (/\bhas (\d{1,2}) games with\b/.exec(t) || [])[1];
+    const has = (h, v) => new RegExp(`(?<![\\d.,])${v.replace(".", "\\.")}(?![\\d.])`).test(undated(h.text));
+    const counts = (h, v) => new RegExp(`(?<![\\d.,])${v}\\+? (?:[\\w+-]+ ){0,3}?(?:games|times|contests|outings|nights|occasions)\\b`, "i").test(undated(h.text));
+    const n = notes.find((h) => !gone.has(h) && h.team === f.team && (f.player ? h.player === f.player : !h.player) && nums.some((v) => has(h, v) && (v !== count || counts(h, v))) && [...st].some((w) => statsIn(h.text).has(w)));
     if (!n) continue;
     // the finder's own angle: after its number's parenthesis, or after its first colon
     const tail = (/\bhas (\d{1,2} games with .+)$/.exec(t) || /\)\.?\s+(He .+)$/.exec(t) || /\)(?: points a game\))?,\s+(.+)$/.exec(t) || /\) and (.+)$/.exec(t) || /:\s+(.+)$/.exec(t) || [])[1];

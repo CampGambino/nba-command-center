@@ -13382,6 +13382,23 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([its.map((i) => i.text), sh.map((r) => `${r.id}:${r.k}`), fd.players.dj.since, za.tag, za.hook, zs.hook]));
 }
 
+// 0.342.0 (the 12/15 site check: tonight's #1, the Spurs' notes line about Wembanyama's 46-point game on Dec. 13, carried the
+// finder's "13 games with 3+ blocks", its 13 matched by the date). A date's day is not a count; a count of games joins a notes
+// line that counts games with it.
+{
+  const { mergeSameClaims } = await import("../src/anticipate/tonight.js");
+  const notes = { kind: "history", team: "SAS", player: "Victor Wembanyama", score: 5, text: "SAS notes: 1 of 2 in NBA history · On Dec. 13 vs, the Clippers, Victor Wembanyama recorded 46 points, 15 rebounds, 8 assists, 3 steals and 3 blocks." };
+  const find = { kind: "find", team: "SAS", player: "Victor Wembanyama", score: 3, text: "Victor Wembanyama has 13 games with 3+ blocks this season: more than 25 of the other 29 teams have in total" };
+  const slash = { ...notes, text: "NYK notes: Now 21 straight · Towns had 11 rebounds; the box scores have it at 21 straight double-doubles through 12/6.", team: "NYK", player: "Karl-Anthony Towns" };
+  const find2 = { kind: "find", team: "NYK", player: "Karl-Anthony Towns", score: 3, text: "Karl-Anthony Towns has 6 games with 15+ rebounds this season: more than 28 of the other 29 teams have in total" };
+  const counted = { ...notes, text: "SAS notes: Wembanyama has 13 games with three-plus blocks this season, the most in the NBA." };
+  const a = mergeSameClaims([notes, find]), b = mergeSameClaims([slash, find2]), c = mergeSameClaims([counted, find]);
+  ok(a.length === 2 && a[0].text === notes.text && b.length === 2 && b[0].text === slash.text
+    && c.length === 1 && / → 13 games with 3\+ blocks this season: more than 25 of the other 29 teams have in total\.$/.test(c[0].text),
+    "0.342.0: a notes line takes a finder's count only when it counts the same games (\"13 games with three-plus blocks\"); a date's day (\"Dec. 13\", \"through 12/6\") is never that count",
+    JSON.stringify([a.map((l) => l.text), b.map((l) => l.text), c.map((l) => l.text)]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
