@@ -304,6 +304,12 @@ export function seasonCounts(text) {
   // "in his 57 starts", "over 45 appearances": games he started or played
   for (const m of t.matchAll(/\b(?:in|over|across|through) (?:his |her |all )?(\d{1,3}) (starts|games|appearances|contests)\b/gi)) {
     if (/\b(?:a|an|one)\s+(?:steal|block|assist|rebound|three|3-pointer|three-pointer)\s*$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;   // 0.227.0: "a block in 12 games" is the count above
+    // 0.362.0 (the 12/16 home page review, finding 5: Amen Thompson's "Over his past 12 GP, averaging 20.1 ppg on 65.8% … 65% or
+    // better over 12 games" got "the box scores have 25 games played, not 12", and Kris Murray's "in 10 games since entering
+    // the starting lineup" got "23 games played, not 10"): a stretch is not his season. N games "since" something, and N
+    // games where the sentence also says "past / last / first N games (GP)", are a window, not a count of his games.
+    const after = t.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    if (/^\s+since\b/i.test(after) || new RegExp(`\\b(?:past|last|previous|first|final|next)\\s+${m[1]}\\s+(?:gp|games|contests|outings|appearances|starts)\\b`, "i").test(t)) continue;
     if (/starts/i.test(m[2])) add(+m[1], "starts", (row, k) => row[k.starter] === 1 && row[k.min] > 0);
     else add(+m[1], "games played", () => true);   // 0.285.0: countInSeason only looks at games he played, a few-seconds game included
   }
@@ -352,6 +358,11 @@ export function recordWhen(text) {
  *   "20 combined steals and blocks" (a sum of two stats), "0.8 blocks per game" / "averaging 4.2 assists" (his average)
  * -> [{ said, what, have(box, id) -> number | null, avg }]. Nothing for a stretch, a career or a run (NOT_A_SEASON_COUNT).
  */
+// 0.362.0 (the 12/16 home page review, finding 5: "Dončić leads the NBA in scoring (35.9 PPG), while Reaves ranks 12th with a
+// career-high 24.8 points per game", filed under Dončić, got "the box scores have 35.9 points a game this season, not 24.8"):
+// a number belongs to the player nearest it. After "while / whereas / and / but <Name> ranks / is / has / averages …", the
+// numbers are that player's, and the line's own player is not held to them.
+const newSubject = (before) => /\b(?:while|whereas|and|but)\s+(?:[A-Z][\w.'’-]+\s+){1,3}(?:ranks?|is|has|leads?|averages?|sits?|adds?|posts?|contributes?)\b/.test(before);
 export function seasonTotals(text) {
   const t = String(text || ""), out = [];
   if (NOT_A_SEASON_COUNT.test(t)) return out;
@@ -373,6 +384,7 @@ export function seasonTotals(text) {
   }
   for (const m of t.matchAll(new RegExp(`(?<![\\d,\\-/])(\\d{1,2}\\.\\d)\\s+(${words})\\s+(?:per game|a game|per contest)\\b(?!\\s+(?:on|off|in|from|as|when|with|against|at|during|over|per|via|after|before|out of)\\b)`, "gi"))) {   // not "2.4 assists per game on drives" (a part of his assists)
     const a = statOf(m[2]);
+    if (newSubject(t.slice(0, m.index))) continue;   // 0.362.0: the number is another player's (below)
     if (a) { const of = (R) => (R && R.rs.length >= 3 ? Math.round((10 * R.rs.reduce((n, r) => n + (r[R.k[a]] || 0), 0)) / R.rs.length) / 10 : null); out.push({ said: +m[1], avg: true, what: say(`${m[2].toLowerCase()} a game`), have: settle(+m[1], of), ...whole(of) }); }
   }
   return out;

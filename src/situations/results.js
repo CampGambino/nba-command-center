@@ -40,6 +40,7 @@ export const RECHECK_DAYS = 7;   // 0.319.0: 3 until 12/11/26. Four games were c
  * scripts/situations.js sends a warning that matches to the log. A test holds each sentence below to it.
  */
 export const LOG_ONLY = /box score kept|not counted as a game played|counted, the score set back on the line score at each period/;
+export const QPV = 2, QPV_SWEEP = 60;   // 0.362.0: the reader's version on a row (2: missed heaves left out), and how many older rows a build reads again
 export const QP_KEYS = 8;   // 0.187.0: sec, pts, fgm, fga, fg3m, fg3a, ftm, fta, for each of the 1st-3rd quarters (row.qp)
 /**
  * 0.142.7: row.z = players who got in but logged 0 minutes (ESPN gave them a stat line, not a DNP); none → no z.
@@ -130,6 +131,7 @@ export async function collectResults({ espn, store, through, warnings = [], forc
     if (sweep && allOk) out.qsweep = 1;
   }
   // Fill in box totals and clutch scoring for games that don't have them yet, and re-read recent ones.
+  let swept = 0;
   for (const d of Object.keys(out.dates).sort()) {
     for (const row of out.dates[d].games) {
       // 0.181.0: last night's games (row.d === through) are read again on every build of the day, not left as first read
@@ -140,7 +142,11 @@ export async function collectResults({ espn, store, through, warnings = [], forc
       const recheck = fresh || (row.x && row.d < through && Date.parse(through) - Date.parse(row.d) <= RECHECK_DAYS * 864e5 && row.xd !== through);
       // 0.181.0: a row whose few-seconds marks (z) were set before they needed proof is read once more.
       // 0.187.0: and a row read before every quarter was kept (row.qpv) is read once more, to keep its 1st-3rd quarters.
-      const zsweep = !!(row.x && ((row.z && !row.zp) || !row.qpv));
+      // 0.362.0: and a row read before a missed heave stopped counting as his attempt (qpv under QPV) is read once more,
+      // QPV_SWEEP games a build, oldest first, so the clutch, 4th-quarter and quarter lines of the whole season agree with it.
+      const old = !!(row.x && row.qpv && row.qpv < QPV && swept < QPV_SWEEP);
+      if (old) swept++;
+      const zsweep = !!(row.x && ((row.z && !row.zp) || !row.qpv || old));
       const forced = !!(row.x && force && force.has(String(row.id)));
       if (row.x && !recheck && !zsweep && !forced) continue;
       const prev = snapshot(row);   // 0.319.0: the game as stored, to say what this read changes
@@ -187,7 +193,7 @@ export async function collectResults({ espn, store, through, warnings = [], forc
         row.qp = { p: {} };
         g.periodPlayers.forEach((w, k) => { for (const [id, x] of Object.entries(w.players)) { const r = (row.qp.p[id] ??= [x.team === "home" ? 0 : 1, ...Array(QP_KEYS * 3).fill(0)]); x.s.slice(0, QP_KEYS).forEach((v, i) => { r[1 + k * QP_KEYS + i] = v; }); } });
       } else delete row.qp;
-      row.qpv = 1;
+      row.qpv = QPV;
       if (g.q4Players) {
         row.q4 = { ok: g.q4Players.lineupOk ? 1 : 0, p: {} };
         for (const [id, x] of Object.entries(g.q4Players.players)) {

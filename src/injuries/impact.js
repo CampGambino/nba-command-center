@@ -117,7 +117,7 @@ export function injuryImpacts(rows, teamFiles, { date } = {}) {
  * (src/anticipate/replay.js pastSeason().pg), or null for this season only.
  */
 const IXL = { min: 1, pts: 2, reb: 9, ast: 10 };
-export function comboAbsences(impacts, teamFiles, { prior = null, minGames = 2 } = {}) {
+export function comboAbsences(impacts, teamFiles, { prior = null, minGames = 2, careerStart = {} } = {}) {
   const out = [];
   const byTeam = {};
   for (const x of impacts) if (x.status === "Out" || x.status === "Doubtful") (byTeam[x.team] ??= []).push(x);
@@ -147,20 +147,35 @@ export function comboAbsences(impacts, teamFiles, { prior = null, minGames = 2 }
     // opener, in which Wilson and Powell both played and Hield scored 0, was in neither list, because a player only
     // counted as arrived from the game AFTER his first): he has arrived in the game he first plays, so that game is one
     // of the "otherwise" games.
-    const here = { [a.id]: false, [b.id]: false };
+    // 0.362.0 (the 12/16 home page review, finding 1: "OKC 12-16 in 28 games without both since last season" when it is
+    // 15-17 in 32: Jalen Williams's first game of 2025-26 was 11/28/25, and the four games before it, all without Holmgren
+    // too, were left out as games before he "arrived"): the arrived test is for someone new. A player whose career began
+    // in an earlier season (`careerStart`, the date of his first NBA game by id, from the career logs) and who played for
+    // nobody else in the season of his first game here was on this team from that season's first game, hurt. One who
+    // played elsewhere that season arrives in his first game here, as does a rookie and anyone with no career on file.
+    const yr = (d) => +d.slice(0, 4) - (+d.slice(5, 7) < 8 ? 1 : 0);
+    const elsewhere = (id) => [...(prior?.[id] || []).filter((g) => g.team !== team).map((g) => g.d),
+      ...Object.entries(teamFiles).filter(([t]) => t !== team).flatMap(([, f]) => (f.games || []).filter((g) => (g.pl?.[id]?.[IXL.min] || 0) > 0).map((g) => g.d))];
+    const hereFrom = (id) => { const first = games.find((g) => g.lines[id])?.d;
+      if (!first) return null;
+      const s = yr(first);
+      if (!(careerStart[id] && yr(careerStart[id]) < s) || elsewhere(id).some((d) => d < first && yr(d) === s)) return first;
+      return games.find((g) => yr(g.d) === s).d; };
+    const from = { [a.id]: hereFrom(a.id), [b.id]: hereFrom(b.id) };
     const both = [], rest = [];
     for (const g of games) {
       const inA = !!g.lines[a.id], inB = !!g.lines[b.id];
-      if (inA) here[a.id] = true;
-      if (inB) here[b.id] = true;
-      if (here[a.id] && here[b.id]) (!inA && !inB ? both : rest).push(g);
+      if (from[a.id] && from[b.id] && g.d >= from[a.id] && g.d >= from[b.id]) (!inA && !inB ? both : rest).push(g);
     }
     if (both.length < minGames) continue;
     const now = new Set(Object.keys(file.games[file.games.length - 1]?.pl || {}));
     let best = null;
     for (const id of new Set(both.flatMap((g) => Object.keys(g.lines)))) {
       if (id === a.id || id === b.id || !now.has(id) || outIds.has(id)) continue;   // 0.227.0: never a teammate who is out too
-      const mine = both.filter((g) => g.lines[id]), other = rest.filter((g) => g.lines[id]);
+      // 0.362.0 (the same review, finding 2: "SAS 2-0 in 2 games without both this season; Victor Wembanyama 42.5 PPG …
+      // (26.9 PPG otherwise)" when his other games this season average 31.6; 26.9 had last season's in it): "otherwise"
+      // covers the span the line names, this season's games when both games without them are this season's
+      const mine = both.filter((g) => g.lines[id]), other = (both.some((g) => g.last) ? rest : rest.filter((g) => !g.last)).filter((g) => g.lines[id]);
       if (mine.length < minGames) continue;
       const avg = (gs, k) => gs.reduce((n, g) => n + g.lines[id][k], 0) / gs.length;
       const c = { id, name: file.names[id] || id, n: mine.length, pts: avg(mine, "pts"), reb: avg(mine, "reb"), ast: avg(mine, "ast"), other: other.length ? avg(other, "pts") : null, otherN: other.length };

@@ -575,9 +575,11 @@ export function flowTeamLines(flow, teams, today = null) {
   }
   (flow?.swing || []).slice(0, 3).forEach((p, i) => {
     if (!teams.has(p.team) || p.m < BY10.swingMakes) return;
-    const tied = flow.swing.filter((o) => o.m === p.m).length > 1;
+    // 0.362.0 (the 12/16 home page review, finding 4: Julius Randle's 3 makes "2nd-most" and Keyonte George's 3 "3rd-most",
+    // both behind Scottie Barnes's 4): the place is one more than the players with more makes, and a tie is said at any place
+    const tied = flow.swing.filter((o) => o.m === p.m).length > 1, place = 1 + flow.swing.filter((o) => o.m > p.m).length;
     out.push({ team: p.team, player: p.name, kind: "fourth", key: `swing|${p.id}`, score: 3.0 + 0.15 * (p.m - 3) + (p.m / p.a >= 0.6 ? 0.2 : 0),
-      text: `${p.name} is ${p.m}-for-${p.a} on shots to tie or take the lead in the final 90 seconds of the 4th or overtime this season (${flow.swing[0].m === p.m ? (tied ? "tied for the most makes" : "the most makes") : `${ordinal(i + 1)}-most makes`} in the NBA)` });
+      text: `${p.name} is ${p.m}-for-${p.a} on shots to tie or take the lead in the final 90 seconds of the 4th or overtime this season (${place === 1 ? (tied ? "tied for the most makes" : "the most makes") : `${tied ? "tied for the " : ""}${ordinal(place)}-most makes`} in the NBA)` });
   });
   const F = flow?.full;
   if (F && today) {
@@ -741,7 +743,11 @@ function teamLines(trends, teams, venue = null) {
       const n = t[k] || 0; if (n < 3) continue;
       const top = tb[k], longest = top && top.n <= n, other = top && top.team !== team && top.n > n ? `; the NBA's longest this season: ${top.n}, ${[top.team, ...(top.also || [])].join(" and ")}` : "";   // 0.227.0: ties named
       // 0.213.0: against the longest such runs in a season since 1976-77 (t.hist: the build's clause, history76.js teamRunClause)
-      const base = `${team} has ${say} in ${n} straight games${longest ? (top.team === team ? ": the longest such run in the NBA this season" : ": tied for the longest in the NBA this season") : other}`, hist = t.hist?.[k] || "";
+      // 0.362.0 (the 12/16 home page review, finding 4: "MIL has made 15+ threes in 7 straight games: the longest such run in
+      // the NBA this season" when Memphis had 7 straight in November; the team first in the list was told as alone): a tie
+      // at the top is a tie for every team in it, and the others are named
+      const sharing = longest ? [top.team, ...(top.also || [])].filter((x) => x !== team) : [];
+      const base = `${team} has ${say} in ${n} straight games${longest ? (sharing.length ? `: tied for the longest in the NBA this season (with ${sharing.join(" and ")})` : ": the longest such run in the NBA this season") : other}`, hist = t.hist?.[k] || "";
       out.push({ team, kind: "team", key: `teamrun|${team}|${k}`, rare: !!longest && n >= 5,
         text: `${base}${hist}`, ...(hist ? { was: base } : {}),
         score: Math.round((2.9 + 0.25 * (n - 3) + (longest ? 0.5 : 0) + (hist ? 0.3 : 0)) * 100) / 100 });

@@ -23,7 +23,7 @@ import { md, ord } from "../text.js";
 
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
-export const CHECK = { ppg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2 };
+export const CHECK = { ppg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2, teamMinBefore: 3 };
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? `${r1((100 * m) / a)}%` : "n/a");
 const sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
@@ -185,7 +185,9 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
         if (!mine.length) continue;
         const b = sideOf(mine.filter((x) => !after(x))), a = sideOf(mine.filter(after));
         players.push({ id, name: names[id] || id, before: slim(b), after: slim(a) });
-        if (a.g >= CHECK.teamMinAfter && b.g && (cp.auto !== "debut" || b.g >= DEBUT.mateBefore)) {
+        // 0.362.0 (the 12/16 home page review, finding 10: Maxime Raynaud "19.3 minutes a game in 3 games, up from 11.0 in 1
+        // before"): the before side needs CHECK.teamMinBefore games, the floor the user set for a shift on 12/15
+        if (a.g >= CHECK.teamMinAfter && b.g >= CHECK.teamMinBefore && (cp.auto !== "debut" || b.g >= DEBUT.mateBefore)) {
           const dm = a.min - b.min, dp = a.pts - b.pts;
           const UA = usg(id, cp.team, cp.date, true), UB = usg(id, cp.team, cp.date, false);
           let du = 0, usgP = 1;

@@ -239,6 +239,10 @@ export function rankClaims(text, who = "team") {
   const marks = [];
   for (const m of t.matchAll(/\b(?:leads?|leading|pac(?:es|ing)|tops?) (?:the|all of the) (?:NBA|league)\b(?:\s+this season)?(?:\s+in\b)?/gi)) marks.push({ at: m.index, end: m.index + m[0].length, said: 1, tied: false });
   for (const m of t.matchAll(new RegExp(`\\b(tied for |ties for |tying for )?(?:the )?${ORD}(?:[- ](?:best|most|highest))?(?:\\s+(?:in|across) the (?:NBA|league))?(?:\\s+this season)?\\s+in\\b`, "gi"))) marks.push({ at: m.index, end: m.index + m[0].length, said: ordNum(m[2]), tied: !!m[1] });
+  // 0.362.0 (the 12/16 home page review, finding 5: "the Nets are 8th in the NBA with a 36.8% 3PT and 5th with 14.9 3-pointers
+  // made per game" got "the box scores have BKN 5th in threes a game …; the notes say 8th"): a place belongs to the stat
+  // nearest it, so "Nth with" opens a place of its own, and the place before it stops there
+  for (const m of t.matchAll(new RegExp(`\\b(tied for |ties for |tying for )?(?:the )?${ORD}\\s+with\\b`, "gi"))) if (!marks.some((x) => x.at === m.index)) marks.push({ at: m.index, end: m.index + m[0].length, said: ordNum(m[2]), tied: !!m[1] });
   for (const m of t.matchAll(/\btop[- ](?:\d{1,2}|three|five|seven|ten)\b|\bbottom[- ](?:\d{1,2}|three|five|ten)\b/gi)) marks.push({ at: m.index, said: null });
   if (!marks.some((x) => x.said) || !/\b(?:NBA|league)\b/.test(t)) return [];
   marks.sort((a, b) => a.at - b.at);
@@ -383,6 +387,10 @@ const LAST_WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals
 export function lastNClaim(text) {
   const t = plain(text), m = t.match(/\b(?:in|over|across) (?:his |her |the )?(?:last|past) (\d{1,2}) games\b/i);
   if (!m || +m[1] < 3 || /\bcareer\b|\blast season\b|\bteam\b|\boff the bench\b|\bas a starter\b|\bstarts\b/i.test(t)) return null;
+  // 0.362.0 (the 12/16 home page review, finding 5: Utah's trio "combining to average 50.7 points" over the last 10 games got
+  // "over his last 10 games the box scores have 20.8 points", Keyonte George's own): several players' number together is
+  // not one player's. A trio, duo or pair, and an average they "combine" for, are left alone.
+  if (/\b(?:trio|duo|tandem|pair|backcourt|frontcourt)\b/i.test(t) || (/\baverag/i.test(t) && /\bcombin(?:e|es|ed|ing)\b|\btogether\b/i.test(t))) return null;
   if (!/\baverag/i.test(t)) {
     const stats = [];
     for (const x of t.matchAll(/\b(?:a total of|total(?:ing|ling)|combined for|rack(?:ing|ed) up|tall(?:ying|ied)) (\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers|PTS|REB|AST|STL|BLK|3PM)\b/gi)) stats.push({ stat: LAST_ABBR[x[2].toLowerCase()], said: +x[1], kind: "tot", dp: 0 });

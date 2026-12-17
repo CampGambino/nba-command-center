@@ -29,6 +29,8 @@ const surname = (n) => n.replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ")
  * first, at most `cap`; `mark` puts a check in the claim's column.
  */
 export const TABLE_CAP = 25;
+/** "A", "A and B", "A, B and C" (0.362.0: every season tied at an old mark is named). */
+const listSay = (a) => (a.length <= 2 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 export function gamesTable(title, games, { mark = null, markCol = null, cap = TABLE_CAP } = {}) {
   const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`, list = games.slice().sort((a, b) => b.d.localeCompare(a.d));
   return { title: `${title}${list.length > cap ? ` (the last ${cap})` : ""}`, cols: ["Date", ...(mark ? [markCol] : []), "Min", "Pts", "Reb", "Ast", "3PM"],
@@ -645,24 +647,26 @@ export function ownStartLines({ pg, logs, career = null, names, seasons = null, 
     for (const [k, label] of OWN_STATS) {
       const v = t[k];
       if (v / n < OWN.perGame[k]) continue;
-      const prev = past.map((x) => ({ season: x.season, v: through(x.rows, k) })).sort((a, b) => b.v - a.v)[0];
+      const every = past.map((x) => ({ season: x.season, v: through(x.rows, k) })).sort((a, b) => b.v - a.v || (a.season < b.season ? -1 : 1)), prev = { ...every[0], seasons: every.filter((x) => x.v === every[0].v).map((x) => x.season) };
       if (v <= prev.v) continue;
       const lift = (v - prev.v) / Math.max(1, prev.v);
       if (!best || (k === "pts" ? 1 : 0) + lift > best.rank) best = { rank: (k === "pts" ? 1 : 0) + lift, k, label, v, prev, lift };
     }
     if (best) {
       out.push({ kind: "pace", team: gs[n - 1].team, player: name, id, key: `own|${id}|${best.k}`,
-        text: `${name}'s ${best.v} ${best.label} through ${n} games are his most through ${n} games of any season${span} (previous: ${best.prev.v}, ${short(best.prev.season)})`,
+        text: `${name}'s ${best.v} ${best.label} through ${n} games are his most through ${n} games of any season${span} (previous: ${best.prev.v}, ${listSay(best.prev.seasons.map(short))})`,
         score: 2.3 + Math.min(0.5, best.lift * 2) + (best.k === "pts" ? 0.2 : 0) });
       continue;
     }
     // The other end, for a scorer: his fewest points through this many games.
     const bestPpg = Math.max(...all.filter((x) => x.rows.length >= 20).map((x) => x.rows.reduce((a, g) => a + g.pts, 0) / x.rows.length), 0);
     if (past.length < OWN.low.past || t.min / n < OWN.low.mpg || bestPpg < OWN.low.bestPpg) continue;
-    const low = past.map((x) => ({ season: x.season, v: through(x.rows, "pts") })).sort((a, b) => a.v - b.v)[0];
+    // 0.362.0 (the 12/16 home page review, finding 4: Andrew Wiggins's "previous low: 308, '14-15" when he also had 308
+    // through 25 games in 2023-24): every season at the old mark is named, here and for the most above
+    const lows = past.map((x) => ({ season: x.season, v: through(x.rows, "pts") })).sort((a, b) => a.v - b.v || (a.season < b.season ? -1 : 1)), low = { ...lows[0], seasons: lows.filter((x) => x.v === lows[0].v).map((x) => x.season) };
     if (t.pts >= low.v) continue;
     out.push({ kind: "pace", team: gs[n - 1].team, player: name, id, key: `own|${id}|ptsLow`,
-      text: `${name}'s ${t.pts} points through ${n} games are his fewest through ${n} games of any season${span} (previous low: ${low.v}, ${short(low.season)})`,
+      text: `${name}'s ${t.pts} points through ${n} games are his fewest through ${n} games of any season${span} (previous low: ${low.v}, ${listSay(low.seasons.map(short))})`,
       score: 2.3 + Math.min(0.5, ((low.v - t.pts) / Math.max(1, low.v)) * 2) });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, keep);
@@ -718,6 +722,8 @@ export function alreadyLines({ pg, logs, names }) {
         const c = gs.filter(test).length, per = {};
         for (const g of prev) if (test(g)) { const t = seasonOfDate(g.d); per[t] = (per[t] || 0) + 1; }
         const was = Object.values(per).reduce((a, b) => a + b, 0), top = Object.entries(per).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+        // 0.362.0 (the 12/16 review, finding 4: Charles Bassey's "(2 in 2024-25)" when he also had 2 in 2025-26): every season at that most
+        if (top) top[2] = Object.entries(per).filter((x) => x[1] === top[1]).map((x) => x[0]).sort();
         // more than his whole career before this season; as many; or more than in any one season of it (a season high)
         const how = c > was && was >= 2 ? "more" : c === was && was >= 3 ? "same" : top && c > top[1] && top[1] >= 2 ? "best" : null;
         if (!how) continue;
@@ -727,7 +733,7 @@ export function alreadyLines({ pg, logs, names }) {
       }
       if (bestC) {
         const seasons = `his first ${SAY_N[prevSeasons] || prevSeasons} seasons`;
-        const tail = bestC.how === "best" ? `already more than in any season before (${bestC.top[1]} in ${bestC.top[0]}); ${bestC.was} in ${seasons} combined (${prev.length} games)`
+        const tail = bestC.how === "best" ? `already more than in any season before (${bestC.top[1]} in ${listSay(bestC.top[2] || [bestC.top[0]])}); ${bestC.was} in ${seasons} combined (${prev.length} games)`
           : `already ${bestC.how === "more" ? "more than" : "as many as"} in ${seasons} combined (${bestC.was} in ${prev.length} games)`;
         out.push({ kind: "season", team: gs[n - 1].team, player: name, id, key: `already|${id}|${bestC.key}`,
           text: `${name} has ${bestC.c} ${bestC.label} in ${n} games this season: ${tail}`,

@@ -128,9 +128,14 @@ export function windowPlayers(json, { homeId, awayId }, win = WINDOWS.clutch, { 
     if (clutch && who[0] && teamOf(who[0])) {
       const s = line(who[0]);
       const att = Number(p?.pointsAttempted) || 0;
+      // 0.362.0 (the 12/16 home page review, finding 9: Ja'Kobe Walter "0-for-9" when the box score has 0-for-8; the ninth
+      // was a half-ending heave): a missed shot ESPN types as a heave is not charged to the shooter. Measured on this
+      // season's 395 games, 8,000-odd player lines: counting every play, 386 lines had more attempts than their box score;
+      // leaving out missed heaves, 41. A made heave counts.
+      const heaveMiss = !p?.scoringPlay && /heave/i.test(String(p?.type?.text || ""));
       if (p?.shootingPlay && att >= 2) {
-        s[K.fga]++;
-        if (att === 3) s[K.fg3a]++;
+        if (!heaveMiss) s[K.fga]++;
+        if (att === 3 && !heaveMiss) s[K.fg3a]++;
         if (p.scoringPlay) { s[K.fgm]++; if (att === 3) s[K.fg3m]++; }
         if (p.scoringPlay && who[1] && teamOf(who[1]) === teamOf(who[0])) line(who[1])[K.ast]++;
         if (!p.scoringPlay && who[1] && / blocks /i.test(text)) line(who[1])[K.blk]++;

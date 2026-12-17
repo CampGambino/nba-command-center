@@ -458,6 +458,8 @@ const ORD = (n) => { const v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : 
  *   superscript suffixes printed apart ("3.5 th th triples", "th the 9 -best mark") go back on their number;
  *   the page footer ("2026-27 Game Notes.") is dropped.
  */
+const TEAM_FULL = Object.values(TEAMS).map((x) => `${x.city} ${x.nick}`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+const FOOTER_GAME = new RegExp(`([.!?)])?\\s+\\d{1,3}\\s+(?:${TEAM_FULL})\\s+at\\s+(?:${TEAM_FULL})\\.?\\s*$`);
 export function repairLayout(s) {
   let t = s.replace(/\s*\d{1,2}\/\d{1,2}\s+(?:at|vs\.?|@)\s+\p{Lu}[\p{L}.]*(?:\s+\p{Lu}[\p{L}.]*)?\s+(?:\d{2,3}-\d{2,3}\s+)?[WL](?:\s+\d{2,3}-\d{2,3})?(?:\s+\d{1,2}:\d{2})?(?:\s+\d{1,3}(?:-\d{1,3})?)+(?=\s|[.,;]|$)/gu, " ");
   t = t.replace(/\s*\b(?:19|20)\d\d-\d\d Game Notes\.?/g, "");
@@ -489,6 +491,11 @@ export function repairLayout(s) {
   // with the PR accounts ("17 Find us on X: @spurs | Facebook: http://…").
   t = t.replace(/(?:\s|^)(?:[\p{Lu}0-9\-&](?:\s+|(?=\.?\s*$))){8,}\.?/gu, " ");
   t = t.replace(/\s*(?:\b\d{1,3}\s+)?(?:Find|Follow) us on\b.*$/i, "");
+  // 0.362.0 (the 12/16 home page review, finding 8: "…for the 13th time this season, tying for second in the NBA. 6 New York
+  // Knicks at New Orleans Pelicans." and "…vs. Philadelphia (Oct 20)… 8 New York Knicks at New Orleans Pelicans."; the footer
+  // made both read as series lines, which skip the count check and the age limit): a page's footer of the form
+  // "<page> <away team> at <home team>" is dropped from the end of a sentence
+  t = t.replace(FOOTER_GAME, (m, end) => (end || ""));
   // A date from the next table cell after a closing bracket ("(vs. BOS, 11/11/26) 12/22/24 and joins…", 0.69).
   t = t.replace(/\)\s+\d{1,2}\/\d{1,2}\/\d{2,4}(?=\s+[a-z])/g, ")");
   // 0.238.0 (the 76ers' notes, 12/4: "marking the 1,116 of his career"; the user: "likely correct on missing the 'th'"): a

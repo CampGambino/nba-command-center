@@ -168,6 +168,7 @@ function shotLog(pbp, G, tri) {
     const p = k && a.personId ? by[String(a.personId)] : null;
     const left = p ? clockLeft(a.clock) : null;
     if (!p || left == null || !a.shotResult) continue;
+    if (a.shotResult !== "Made" && /heave/i.test(a.subType || "")) continue;   // 0.362.0: a missed heave is not his attempt (the box scores leave it out; src/espn/pbp.js)
     const per = Number(a.period) || 1;
     const t = per <= 4 ? per * REG_LEN - left : 4 * REG_LEN + (per - 4) * 300 - left;
     const on = p.stints.reduce((n, x) => n + Math.max(0, Math.min(x.et, t) - x.st), 0);

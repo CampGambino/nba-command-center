@@ -1724,11 +1724,13 @@ const INJURY_LATE_MIN = 90; // a report in use this far behind the clock (aftern
     try {
       const { comboAbsences } = await import("../src/injuries/impact.js");
       const { pastSeason } = await import("../src/anticipate/replay.js");
-      const hf = path.join(root, "src", "data", "nba-results-history.json"), pastL = (await pastLogs()).plain;
+      const hf = path.join(root, "src", "data", "nba-results-history.json"), pastLall = await pastLogs(), pastL = pastLall.plain;
       const y = Number(today.slice(0, 4)) - (Number(today.slice(5, 7)) < 8 ? 1 : 0);
       const last = `${y - 1}-${String(y % 100).padStart(2, "0")}`;
       const prior = pastL && fs.existsSync(hf) ? pastSeason({ history: JSON.parse(fs.readFileSync(hf, "utf8")), logs: pastL, season: last }).pg : null;
-      const combos = comboAbsences(impact, files, { prior });
+      // 0.362.0: with the date of each player's first NBA game (the career logs), for who was already on the team while hurt
+      const careerStart = (() => { try { const L = pastLall.careers, di = L.columns.indexOf("date"); return Object.fromEntries(Object.entries(L.players).filter(([, r]) => r.length).map(([id, r]) => [id, r.reduce((m, x) => (x[di] < m ? x[di] : m), r[0][di])])); } catch { return {}; } })();
+      const combos = comboAbsences(impact, files, { prior, careerStart });
       impact.push(...combos);
       impact.sort((p, q) => q.score - p.score);
       if (combos.length) console.log(`two out at once: ${combos.map((c) => c.text).join(" | ")}`);

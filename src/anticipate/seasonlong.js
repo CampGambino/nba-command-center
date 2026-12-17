@@ -161,15 +161,18 @@ export function sinceRanks(T, from) {
   const R = [];
   for (const [t, all] of Object.entries(T)) {
     const gs = all.filter((g) => g.d >= from && g.box && g.obox);
-    if (gs.length < TURN.games) continue;
+    // 0.362.0 (the 12/16 home page review, finding 3: "MIL … Since then: 28th in net rating, 29th in defensive rating" when
+    // it is 29th and 30th: Philadelphia, with 3 games since that date, was skipped before the ranking): every team with a
+    // game since the date has a place; the games floor only decides which teams get their places back (below)
+    if (!gs.length) continue;
     const P = sum(gs, (g) => (poss(g.box) + poss(g.obox)) / 2), pf = sum(gs, (g) => g.pf), pa = sum(gs, (g) => g.pa), B = (i) => sum(gs, (g) => g.box[i] || 0);
     R.push({ t, n: gs.length, ortg: (100 * pf) / P, drtg: (100 * pa) / P, net: (100 * (pf - pa)) / P, fg: (100 * B(0)) / B(1), astPct: (100 * B(8)) / B(0), astTo: B(8) / Math.max(1, B(11)) });
   }
-  if (R.length < TURN.teams) return null;
+  if (R.filter((x) => x.n >= TURN.games).length < TURN.teams) return null;
   const out = {};
   for (const [k, asc] of [["net", false], ["ortg", false], ["drtg", true], ["fg", false], ["astPct", false], ["astTo", false]]) {
     const L = [...R].sort((x, y) => (asc ? x[k] - y[k] : y[k] - x[k]));
-    L.forEach((x, i) => { (out[x.t] ??= { n: x.n, of: R.length })[k] = [x[k], i + 1]; });
+    L.forEach((x, i) => { if (x.n >= TURN.games) (out[x.t] ??= { n: x.n, of: R.length })[k] = [x[k], i + 1]; });
   }
   return out;
 }

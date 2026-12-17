@@ -502,6 +502,16 @@ export function cupScope(text) {
  * a period, a stretch of games. A club line that names one is not checked against the whole season (`annotate`): nothing
  * here counts that part, and the whole season's averages are another claim. -> the words found, or null.
  */
+/**
+ * 0.362.0 (the 12/16 home page review, finding 5: Dejounte Murray's "One of three players across the NBA since 2016-17 through
+ * this season with averages of 15+ PPG, 5+ RPG, 5+ APG and 1.5+ SPG" got "No longer true: now 10.3 points, 3.3 rebounds…", his
+ * three games as a Sun): a club counted over several seasons ("since 2016-17", "over the last three seasons") is not this
+ * season's club, and this season's box scores do not test it. -> the words found, or null.
+ */
+export function seasonsSpan(text) {
+  const m = plain(text).match(/\bsince (?:the start of )?(?:the )?(?:19|20)\d\d(?:[-–]\d\d)?(?: season)?\b|\b(?:over|across|in|during) (?:the |his |her )?(?:last|past|previous) (?:\w+ )?seasons\b|\b(?:two|three|four|five|six|\d+) seasons combined\b/i);
+  return m ? m[0] : null;
+}
 export function partScope(text) {
   const m = plain(text).match(/\b(?:at home|on the road|in road games|in home games|in wins|in losses|in (?:victories|defeats)|off the bench|as a (?:starter|reserve)|in (?:the )?(?:first|second|third|fourth|1st|2nd|3rd|4th) (?:quarters?|half|halves)|in (?:the )?clutch|in clutch time|in overtime|on the second (?:night|game) of|on zero days? rest|in (?:October|November|December|January|February|March|April)|(?:over|in|across) (?:his|her|their|the) (?:last|past|previous|first) (?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:games|starts|contests|outings|appearances)|since (?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}|\d{1,2}\/\d{1,2})|against (?:the )?(?:Eastern|Western) Conference|(?:vs\.?|against) (?:East|West)(?:ern)? (?:Conference )?(?:teams|opponents)|in conference play|in division play)\b/i);
   return m ? m[0] : null;
@@ -779,7 +789,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const cupOn = !cupOut && cup && box ? cupScope(l.text) : null, cupOnDays = cupOn ? new Set(cupDays(cup, box.team || l.team, cupOn, box)) : null;
     const clubBox = cupOnDays ? { ...box, games: (box.games || []).filter((g) => cupOnDays.has(g.d)) } : box;
     // 0.333.3: a club counted over another part of the season (a venue, a month, a stretch) is not checked on the whole of it
-    let stay = !cupOut && !(!cupOn && partScope(l.text)) && d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, clubBox, l.playerId) : null;
+    let stay = !cupOut && !(!cupOn && partScope(l.text)) && !seasonsSpan(l.text) && d.type === "club" && d.thresholds.length >= 2 && l.playerId ? stayInClub(d.thresholds, clubBox, l.playerId) : null;   // 0.362.0: nor one counted over several seasons
     if (stay && !stay.ok && !/\bthis (?:season|year|campaign)\b|\bso far\b|\bthrough \d+ games\b/i.test(l.text)) stay = { ...stay, career: true };
     // 0.341.0 (the user, 12/14, of Zion's "the only player in NBA history to average 23-plus points on 59.0% or better
     // shooting → Stays in it with 19+ points tonight": "even the note that he needs 19 points tonight is wrong"; his career is
@@ -1331,7 +1341,7 @@ export function checkClubWho(lines, box) {
   if (!box?.names) return lines || [];
   for (const l of lines || []) {
     const d = l.facts;
-    if (!d || d.type !== "club" || !(d.thresholds?.length >= 2) || !l.playerId) continue;
+    if (!d || d.type !== "club" || !(d.thresholds?.length >= 2) || !l.playerId || seasonsSpan(l.text)) continue;   // 0.362.0: a club over several seasons is not this season's
     const meets = (id) => stayInClub(d.thresholds, box, id)?.ok === true;
     const mine = stayInClub(d.thresholds, box, l.playerId);
     if (!mine || mine.ok) continue;

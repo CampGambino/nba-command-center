@@ -196,7 +196,9 @@ export function claimSigs(l, sur = null) {
   // of games (a smaller set of games with the same count is the same games)
   m = t.match(/^(.+?) OUT\b[^:]*: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) without him\b/);
   if (m) out.add(`t:${l.team}|without|${twLast(m[1])}|${m[3]}`);
-  m = t.match(/^(.+?) and (.+?) both out or doubtful: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) in \d{1,2} games without both\b/);
+  // 0.362.0 (the 12/16 review, finding 16: "Fox and Johnson both out: SAS 2-0 in 2 games without both" beside "Johnson OUT:
+  // SAS 2-0 without him" stayed two lines; the words "both out" were not read, only "both out or doubtful")
+  m = t.match(/^(.+?) and (.+?) both out(?: or doubtful)?: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) in \d{1,2} games without both\b/);
   if (m) for (const n of [m[1], m[2]]) out.add(`t:${l.team}|without|${twLast(n)}|${m[4]}`);
   // 0.340.0 (the 12/15/26 review, finding 8: "he has played 111 straight games" and Portland's "Has started 113 consecutive
   // regular season games", which the box scores rule out): one current run of games, played or started, at one length; a
@@ -247,6 +249,29 @@ export function claimSigs(l, sur = null) {
     const b = l.kind === "matchup" && (/^Series streak/.test(t) || /^Season series: [^(]*\b1-0 \(/.test(t)) ? t.match(/\((?:last: )?(?:[A-Z][\w]+ )?(\d{2,3})-(\d{2,3}) on (\d{1,2})\/(\d{1,2})\)/) : null;
     if (a) out.add(`result|${Math.max(+a[1], +a[2])}-${Math.min(+a[1], +a[2])}|${a[3] ? `${MON[a[3].toLowerCase()]}/${+a[4]}` : `${+a[5]}/${+a[6]}`}`);
     if (b) out.add(`result|${Math.max(+b[1], +b[2])}-${Math.min(+b[1], +b[2])}|${+b[3]}/${+b[4]}`); }
+  // 0.362.0 (the 12/16 home page review, finding 16: the pairs still told twice). Each is the rule above (who, what, the
+  // same number, the same games) for a wording it could not read.
+  // L. a team's current run of wins or losses: the bare streak line ("MIL: lost 4 straight") and a line that tells the same
+  //    run with more ("MIL is 0-4 since 12/6 …", "BOS has won 6 straight"). Not a run against one team, at home or on the road.
+  if (!l.player && !/\bagainst\b|\bvs\.?\b|\bat home\b|\bon the road\b|\bhome games\b|\broad games\b|\bseries\b|\bwhen\b|\bwithout\b/i.test(t)) {
+    m = t.match(/^([A-Z]{2,3}): (won|lost) (\d{1,2}) straight$/) || t.match(/^([A-Z]{2,3}) (?:has |have )?(won|lost) (\d{1,2}) straight(?: games)?\b/);
+    if (m) out.add(`t:${l.team}|run|${m[2] === "won" ? "W" : "L"}|${+m[3]}`);
+    m = t.match(/^([A-Z]{2,3}) is (\d{1,2})-(\d{1,2}) since \d{1,2}\/\d{1,2}\b/);
+    if (m && (+m[2] === 0) !== (+m[3] === 0)) out.add(`t:${l.team}|run|${+m[3] === 0 ? "W" : "L"}|${Math.max(+m[2], +m[3])}`);
+  }
+  // M. a player scoreless in one quarter all season, told as a run of games and as minutes ("hasn't scored in the 4th
+  //    quarter in 15 straight games he played in it (98 minutes…" and "has no points in 98.4 4th-quarter minutes this season
+  //    (15 games…"); the user, 12/14, of the pair: "noted twice"
+  m = t.match(/\bhasn't scored in the (\d)(?:st|nd|rd|th) quarter in (\d{1,2}) straight games\b/) || (t.match(/\bhas no points in [\d.]+ (\d)(?:st|nd|rd|th)-quarter minutes this season \((\d{1,2}) games\b/));
+  if (m) out.add(`${who}|qzero|${m[1]}|${+m[2]}`);
+  // N. a countdown to a round career number, ours and the notes' ("12 points from 6,000 career points"; "12 points away from
+  //    reaching 6,000 points for his NBA career")
+  m = t.match(/\b(\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers) (?:from|away from|shy of|short of)(?: reaching| hitting)? (\d{1,2},\d{3}|\d{3,5})(?: career)? (?:points|rebounds|assists|steals|blocks|threes|3-pointers)?\b/i);
+  if (m && twStat(m[2]) && /\bcareer\b/i.test(t)) out.add(`${who}|to|${twStat(m[2])}|${+m[3].replace(/,/g, "")}|${+m[1]}`);
+  // O. one team's record since one date told for two players' moves into the lineup on that date ("Since Jared McCain moved
+  //    back into the starting lineup (12/6): OKC is 2-1 in his 3 starts, +7.0 a game"; the same for Alex Caruso)
+  m = t.match(/^Since .+? \((\d{1,2}\/\d{1,2})\): ([A-Z]{2,3}) is (\d{1,2}-\d{1,2}) in (?:his|her) \d{1,2} starts, ([+-]?\d{1,2}\.\d) a game\b/);
+  if (m) out.add(`t:${m[2]}|since|${m[1]}|${m[3]}|${m[4]}`);
   return out;
 }
 export function foldTwins(lines, rankOf = (l) => l.score || 0) {
