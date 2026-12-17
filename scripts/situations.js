@@ -983,7 +983,15 @@ try {
           console.log(`a team's different players: ${depth.length} line(s) from last night${depth.length ? `: ${depth.map((l) => l.text.slice(0, 110)).join("; ")}` : ""}`);
         } catch (e) { console.error(`a team's different players, lines not made: ${e.message}`); }
         lastNight = [...sc.last, ...tm, ...mates, ...ages, ...combo, ...teenPairs.last, ...counts, ...own, ...depth, ...lastNight].sort((a, b) => b.score - a.score);
-        prep.lines.push(...sc.prep, ...chase, ...teenPairs.tonight);
+        // 0.355.0 (the user, 12/16: "i like the stretch against history, which should be vast"): a player's last N games against
+        // every N-game stretch since 1973-74 (src/situations/stretches.js; the table is tools/stretch-table.mjs's)
+        let stretch = [];
+        try { const sf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^stretch-logs-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();
+          if (sf) { const { decodeStretchTable, currentSeasons, stretchLines } = await import("../src/situations/stretches.js");
+            const y = +today.slice(0, 4) - (+today.slice(5, 7) < 8 ? 1 : 0), sea = `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+            stretch = stretchLines({ hist: decodeStretchTable(JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "src", "data", sf))).toString("utf8"))), cur: currentSeasons(rows.filter((g) => g.d < today), NAMES, sea), slate, today });
+            console.log(`stretches against history: ${stretch.length} line(s)${stretch.length ? `: ${stretch.map((l) => l.text.slice(0, 150)).join("; ")}` : ""}`); } } catch (e) { stretch = []; console.error(`stretches against history not built: ${e.message}`); }   // its own failure never takes the night's other lines with it
+        prep.lines.push(...sc.prep, ...chase, ...teenPairs.tonight, ...stretch);
         const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
         console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);
       } catch (e) { prep.errors.push(`night feats: ${e.message}`); }

@@ -13563,7 +13563,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     && B.tonight[0]?.text === "Coop F as a teenager, since 1973-74: 7 20-point, 10-assist games, the 2nd-most (one more ties Bron J). He turns 20 on 12/21/2026" && B.tonight[0].score > A.tonight[0].score && !B.last.length
     && !C.tonight.length
     && !few0["Rudy G"] && few1["Rudy G"]?.fg3m === 0 && few1["Rudy G"].seasons === 16
-    && /teenPairs\.tonight\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    && /teenPairs\.tonight[,)]/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),   // 0.355.0: another finder's lines are pushed after it
     "0.349.0: a teenager's 20-point, 10-assist games with his place and the leader since 1973-74 (a game one short of a tie says so and ranks higher; last night's line only for a game that passed someone; no line once he is 20); a veteran's whole career counts when the logs hold it",
     JSON.stringify([A.tonight.map((l) => l.text), A.last.map((l) => l.text), B.tonight.map((l) => l.text), B.last.length, C.tonight.length, few0, few1]));
 }
@@ -13733,6 +13733,44 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /\.\.\.\(cmpOf\(l\) \? \{ cmp: cmpOf\(l\) \} : \{\}\)/.test(sj4) && /plainT\(s\.text\) === plainT\(l\.text\)/.test(sj4),
     "0.354.0: a player's split line carries its bars (`cmp`): the sentence's own numbers, now against before, the stat it was kept for first; the home page draws it in the tile, the game card and the list, with the whole sentence as its title; the build attaches it only while a row says the line's own words",
     JSON.stringify([SL.length, SL.filter((l) => !l.cmp || !said(l)).slice(0, 2).map((l) => [l.text, l.cmp])]));
+}
+
+// 0.355.0 (the user, 12/16, of Victor Wembanyama's last nine games: "do we have a system to catch insane stat lines over the
+// course of games"; "i like the stretch against history, which should be vast given the example I had was a nine-game sample")
+{
+  const ST = await import("../src/situations/stretches.js"), zl5 = await import("node:zlib");
+  // a hand-packed table: 12 bytes a game (days since the game before, then pts reb ast stl blk fgm fga 3m 3a ftm fta)
+  const pack = (games) => Buffer.from(games.flatMap((g, i) => [i ? 2 : 0, ...g])).toString("base64");
+  const big = (pts, reb, blk = 1, stl = 1) => [pts, reb, 3, stl, blk, 14, 25, 2, 5, 8, 10];
+  const T = { names: ["Old Big", "Early Big", "Close Call", "Shot Blocker"], seasons: [
+    [0, "1990-91", "1990-11-02", pack(Array.from({ length: 10 }, () => big(41, 14, 4)))],          // 41 and 14 with 4 blocks, ten straight
+    [1, "1975-76", "1975-11-02", pack(Array.from({ length: 10 }, () => big(40, 13, 255, 255)))],   // 40 and 13; no steals or blocks kept
+    [2, "2001-02", "2001-11-02", pack(Array.from({ length: 10 }, (_, i) => big(i < 4 ? 45 : 20, 13)))],   // four big games, never eight in a row at 39
+    [3, "1995-96", "1995-11-02", pack(Array.from({ length: 10 }, () => big(20, 13, 5)))] ] };
+  const hist = ST.decodeStretchTable(T);
+  const mk = (id, lines, start = "2026-11-20") => lines.map((l, i) => ({ id: `${id}${i}`, d: new Date(Date.parse(start) + i * 2 * 864e5).toISOString().slice(0, 10), h: "AAA", a: "BBB", hs: 100, as: 90,
+    pl: { [id]: [0, 1, 36, l[0], 14, 25, 2, 5, 8, 10, l[1], 3, 2, l[3] ?? 1, l[2] ?? 1, 2, 11, 2, 5] } }));
+  const run = (rows, today = "2026-12-08", slate = [{ away: "BBB", home: "AAA" }]) => ST.stretchLines({ hist, cur: ST.currentSeasons(rows.filter((g) => g.d < today), { me: "New Star" }, "2026-27"), slate, today });
+  const a = run(mk("me", Array.from({ length: 8 }, () => [39, 13])));          // 39 and 13 in his last 8: Old Big and Early Big did it, Close Call never for 8
+  const b = run(mk("me", Array.from({ length: 8 }, () => [39, 13, 3])));       // with 3 blocks: counted from 1983-84, so Early Big is not asked
+  ok(a.length === 1 && a[0].text === "New Star over his last 8 games: 39.0 points and 13.0 rebounds a game. Since 1973-74, only Old Big (1990-91) and Early Big (1975-76) have had an 8-game stretch of 39+ points and 13+ rebounds"
+    && a[0].kind === "era" && a[0].key === "stretch|me" && a[0].team === "AAA" && a[0].stretch.others === 2 && a[0].table.rows.length === 3 && a[0].table.rows[0][0] === "New Star" && a[0].table.rows[1].slice(0, 3).join("|") === "Old Big|1990-91|11/2/90 to 11/16/90"
+    && b.length === 1 && b[0].text === "New Star over his last 8 games: 39.0 points and 3.0 blocks a game. Since 1983-84, only Old Big (1990-91) has had an 8-game stretch of 39+ points and 3+ blocks" && b[0].table.cols.includes("BLK")
+    && run(mk("me", Array.from({ length: 8 }, () => [39, 13])), "2026-12-08", [{ away: "CCC", home: "DDD" }]).length === 0          // his team is not playing tonight
+    && run(mk("me", Array.from({ length: 8 }, () => [39, 13])), "2026-12-30").length === 0                                              // his last game is over two weeks back
+    && run(mk("me", Array.from({ length: 8 }, () => [24, 8]))).length === 0                                                              // nothing at a floor worth telling
+    && run(mk("me", Array.from({ length: 4 }, () => [60, 20]))).length === 0,                                                            // four games is not a stretch
+    "0.355.0: a player's last N games against every N-game stretch on file: his own averages rounded down are the floors, the players who matched are named with their season and listed in the table, a floor in steals or blocks counts from 1983-84, and nothing is said for a player off tonight's slate, a stale run, modest numbers or under five games",
+    JSON.stringify([a.map((l) => l.text), b.map((l) => l.text)]));
+  // the table itself, against season totals everyone can look up
+  const sf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^stretch-logs-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();
+  const H = ST.decodeStretchTable(JSON.parse(zl5.gunzipSync(fs.readFileSync(path.join(root, "src", "data", sf))).toString("utf8")));
+  const tot = (nm, sea) => { const S = H.find((x) => x.name === nm && x.sea === sea); return S ? [S.n, S.sum.pts[S.n], S.sum.reb[S.n], S.sum.blk[S.n]].join(" ") : "missing"; };
+  const got = [tot("Michael Jordan", "1986-87"), tot("David Robinson", "1993-94"), tot("Moses Malone", "1981-82"), tot("Kobe Bryant", "2005-06")];
+  ok(H.length > 9000 && got[0].startsWith("82 3041 ") && got[1].startsWith("80 2383 ") && got[1].endsWith(" 265") && got[2].startsWith("81 2520 1188 ") && got[3].startsWith("80 2832 ")
+    && /stretch: \{ why: ONEOFF \}/.test(fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8")) && /stretches against history not built/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "0.355.0: the stretch table holds whole seasons: Jordan's 3,041 points in 82 games of 1986-87, Robinson's 2,383 points and 265 blocks in 1993-94, Malone's 2,520 points and 1,188 rebounds in 1981-82, Bryant's 2,832 points in 2005-06; the step fails by itself",
+    JSON.stringify([H.length, got]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
