@@ -13717,6 +13717,44 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([PL.firsts.map((l) => l.text), [...PL.byText]]));
 }
 
+// 0.361.0 (the user, 12/17, of two posts, a 1st quarter against the play-by-play era and a teenager's 30-point games: "are we
+// tracking this type of information"; "I think top five is better than threshold of 25 points. The teenage one works")
+{
+  const BP = await import("../src/situations/bestperiods.js"), NF = await import("../src/records/nightfeats.js");
+  const big = { since: "1996-97", through: "2025-26", last: "2026-04-12", players: [["Kevin Love", 1, "2025-26"], ["Bam Adebayo", 2, "2025-26"], ["Klay Thompson", 3, "2025-26"], ["Devin Booker", 4, "2025-26"], ["CJ McCollum", 5, "2025-26"], ["Carmelo Anthony", 6, "2021-22"], ["Karl-Anthony Towns", 7, "2025-26"], ["Old Second", 8, "2010-11"]],
+    q: [["2016-11-23", 0, "MIN", "POR", 1, 34], ["2026-03-10", 1, "MIA", "WAS", 1, 31], ["2015-01-23", 2, "GSW", "SAC", 3, 37], ["2024-01-26", 3, "PHX", "IND", 1, 29], ["2018-01-31", 4, "POR", "CHI", 1, 28], ["2008-12-10", 5, "DEN", "MIN", 3, 33], ["2022-03-14", 6, "MIN", "SAS", 3, 32], ["2010-01-01", 7, "AAA", "BBB", 2, 27]] };
+  const Q = (pts, id, name, q, date, opp = "MIN") => ({ pts, id, name, team: "LAL", opp, q, date });
+  const flow = { quarters: [Q(31, "77", "Luka Doncic", 1, "2026-12-16"), Q(30, "5", "A", 4, "2026-11-20"), Q(29, "6", "B", 3, "2026-11-21"), Q(26, "9", "Zed", 2, "2026-12-16", "AAA"), Q(40, "8", "Ot", 5, "2026-12-16")],
+    halves: [{ pts: 34, id: "77", name: "Luka Doncic", team: "LAL", opp: "MIN", h: 1, date: "2026-12-16" }] };
+  const L = BP.bestPeriodLines({ flow, since: "2026-12-16", big }), L0 = BP.bestPeriodLines({ flow, since: "2026-12-16" });
+  const luka = L.find((l) => l.key === "pmark|quarter|77|2026-12-16"), zed = L.find((l) => l.key === "pmark|quarter|9|2026-12-16"), ot = L.find((l) => l.key === "pmark|quarter|8|2026-12-16"), half = L.find((l) => /first half/.test(l.text));
+  const luka0 = L0.find((l) => l.key === "pmark|quarter|77|2026-12-16");
+  ok(BP.BEST.since === 5 && luka && luka.text === "Luka Doncic scored 31 in the 1st quarter vs MIN: the 2nd-most points in a quarter this season; tied for the 2nd-most in a 1st quarter since 1996-97, with Bam Adebayo (the most: Kevin Love, 34 in 2016); tied for the 5th-most in any quarter"
+    && luka.score === 4.2 && luka.table.title === "Most points in a 1st quarter, since 1996-97" && JSON.stringify(luka.table.rows.slice(0, 3)) === JSON.stringify([["Kevin Love", 34, "11/23/2016", "POR"], ["Bam Adebayo", 31, "3/10/2026", "WAS"], ["Luka Doncic", 31, "12/16/2026", "MIN"]]) && luka.table.rows.length === 5
+    && zed && zed.text === "Zed scored 26 in the 2nd quarter vs AAA: the 2nd-most points in a 2nd quarter since 1996-97 (the most: Old Second, 27 in 2010)" && zed.score === 4.2 && !L0.some((l) => /Zed/.test(l.text))
+    && ot && ot.text === "Ot scored 40 in the 1st overtime vs MIN: the most points in a quarter this season" && !ot.table
+    && half && half.text === "Luka Doncic scored 34 in the first half vs MIN: the most points in a half this season" && !half.table
+    && luka0.text === "Luka Doncic scored 31 in the 1st quarter vs MIN: the 2nd-most points in a quarter this season" && luka0.score === 3.1 && !luka0.table
+    && /bestPeriodLines\(\{ flow: flowW, since, nameOf: \(id, n\) => \(id && NAMES\[id\]\) \|\| n, big: /.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"))
+    && /lastNight\[i\] = conv\(lastNight\[i\]\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "0.361.0: a quarter in the top five since 1996-97 says so, among quarters of its own number and among all quarters, with who it tied and the most, and carries the list as its table; a quarter in that top five is a line even outside the season's three best; overtime and halves are as before, and so is every line without the file",
+    JSON.stringify(L.map((l) => [l.score, l.text])));
+
+  const hist = { from: "1973-74", feats: ["pts20", "pts30", "pts40", "pts50", "reb15", "reb20", "ast10", "ast15", "dd", "td"], young: {}, old: {}, over35: {}, teenHigh: { pts: [], reb: [], ast: [] }, names: { b: "Bron J" },
+    teen: { b: { games: 100, pts: 2000, reb: 500, ast: 500, pts30: 20, pts20: 62 }, f: { games: 70, pts: 1400, reb: 400, ast: 300, pts30: 11, pts20: 34 } } };
+  const gm = (i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, team: "DAL", opp: "POR", min: 34, pts: 31, reb: 5, ast: 4 });
+  const at = (n, today, gamesLeft) => NF.teenCountLines({ pg: { f: Array.from({ length: n }, (_, i) => gm(i)) }, dob: { f: "2006-12-21" }, hist, names: { f: "Coop F" }, today, ...(gamesLeft ? { gamesLeft } : {}) });
+  const two = [{ date: "2026-12-17", vs: "@ PHI" }, { date: "2026-12-19", vs: "vs CHI" }];
+  const A = at(8, "2026-12-17", { f: two }), B = at(8, "2026-12-17"), C = at(8, "2026-12-17", { f: [] }), D = at(7, "2026-12-17", { f: two }), E = at(7, "2026-12-17", { f: two.slice(0, 1) }), F = at(6, "2026-12-17", { f: two }), G = at(8, "2026-12-21", { f: two });
+  ok(NF.TEEN_COUNTS.top === 5 && NF.TEEN_COUNTS.within === 2 && A.length === 1 && A[0].key === "teencount|f" && A[0].kind === "era" && A[0].team === "DAL" && A[0].score === 4.1
+    && A[0].text === "Coop F has 19 30-point games as a teenager, the 2nd-most since 1973-74: one more ties Bron J (20). He turns 20 on 12/21/2026; 2 games before then (12/17 @ PHI, 12/19 vs CHI)"
+    && B[0]?.text === "Coop F has 19 30-point games as a teenager, the 2nd-most since 1973-74: one more ties Bron J (20). He turns 20 on 12/21/2026" && C.length === 0
+    && D[0]?.text === "Coop F has 18 30-point games as a teenager, the 2nd-most since 1973-74: two more tie Bron J (20). He turns 20 on 12/21/2026; 2 games before then (12/17 @ PHI, 12/19 vs CHI)" && E.length === 0 && F.length === 0 && G.length === 0
+    && /teencount: \{ why: ONEOFF \}/.test(fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8")) && /prep\.lines\.push\(\.\.\.sc\.prep, \.\.\.chase, \.\.\.teenPairs\.tonight, \.\.\.teenCounts, \.\.\.stretch\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "0.361.0: a teenager one or two games from the next name on a count (his 30-point games, one behind the leader) gets a line for tonight with his 20th birthday and the games his team has before it; not when the games left are fewer than he needs, when he is three away, or once he is 20; the bigger feat of a stat only",
+    JSON.stringify([A, B, C, D, E, F, G].map((x) => x.map((l) => [l.score, l.text]))));
+}
+
 // 0.354.0 (the user, 12/16, of LaMelo Ball's 4th-quarter line: "i don't know if there a more appealing visual to display the
 // differences. this is a lot of text"; of the mock-ups: "I like A for the split line graphic")
 {

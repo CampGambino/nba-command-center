@@ -994,7 +994,25 @@ try {
             // this season's games for the Stretches page (docs/stretches.html), beside the table it names
             fs.writeFileSync(path.join(root, "docs", "data", "stretch-now.json"), JSON.stringify({ ...packNow(curS, { table: sf, through: rows.filter((g) => g.d < today).map((g) => g.d).sort().pop() || null }), generatedAt: new Date().toISOString() }));
             console.log(`stretches against history: ${stretch.length} line(s)${stretch.length ? `: ${stretch.map((l) => l.text.slice(0, 150)).join("; ")}` : ""}`); } } catch (e) { stretch = []; console.error(`stretches against history not built: ${e.message}`); }   // its own failure never takes the night's other lines with it
-        prep.lines.push(...sc.prep, ...chase, ...teenPairs.tonight, ...stretch);
+        // 0.361.0 (the user, 12/17: "The teenage one works"): a teenager one or two from the next name on a count, with the
+        // games his team has left before he turns 20 (ESPN's schedule, read only for a team with such a line)
+        let teenCounts = [];
+        try {
+          const { teenCountLines, isTeen } = await import("../src/records/nightfeats.js"), { teamFromText } = await import("../src/teams.js");
+          const first = teenCountLines({ pg, dob, hist: ageHist, names: NAMES, today }), gamesLeft = {};
+          if (first.length) {
+            const tids = (await espn.teams()).data?.ids || {};
+            for (const l of first) {
+              try { const r = tids[l.team] ? await espn.schedule(tids[l.team]) : null;
+                if (r?.ok) gamesLeft[l.id] = r.data.games.filter((g) => !g.final && g.date >= today && isTeen(dob[l.id], g.date)).sort((a, b) => (a.date < b.date ? -1 : 1))
+                  .map((g) => { const home = teamFromText(g.home || "") === l.team, opp = teamFromText((home ? g.away : g.home) || ""); return { date: g.date, vs: `${home ? "vs" : "@"} ${opp || "?"}` }; });
+              } catch { /* no schedule: the line goes without the games left */ }
+            }
+          }
+          teenCounts = teenCountLines({ pg, dob, hist: ageHist, names: NAMES, today, gamesLeft });
+          console.log(`teen counts: ${teenCounts.length} line(s) for tonight${teenCounts.length ? `: ${teenCounts.map((l) => l.text).join(" | ")}` : ""}`);
+        } catch (e) { teenCounts = []; console.error(`teen counts not built: ${e.message}`); }
+        prep.lines.push(...sc.prep, ...chase, ...teenPairs.tonight, ...teenCounts, ...stretch);
         const noDob = Object.keys(pg).filter((id) => dob && !dob[id]).map((id) => NAMES[id] || id);
         console.log(`night feats: ${sc.prep.length} scoreless run(s) going, ${sc.last.length} ended last night; ${tm.length} team season mark line(s); ${mates.length} teammate line(s); ${ages.length} age line(s), ${chase.length} teen chase; ${noDob.length} of this season's players without a birthdate${noDob.length ? ` (${noDob.slice(0, 8).join(", ")})` : ""}`);
       } catch (e) { prep.errors.push(`night feats: ${e.message}`); }
@@ -1132,7 +1150,9 @@ try {
         const W = wireLines({ flow: flowW, since, teams: new Set(slate.flatMap((g) => [g.away, g.home])) });
         // 0.208.19: last night's quarter or half among the season's 3 best (src/situations/bestperiods.js)
         const { bestPeriodLines } = await import("../src/situations/bestperiods.js");
-        const BP = bestPeriodLines({ flow: flowW, since, nameOf: (id, n) => (id && NAMES[id]) || n });
+        // 0.361.0: with the quarter's place since 1996-97 (src/data/big-quarters.json), when it is in that top five
+        const bqf = path.join(root, "src", "data", "big-quarters.json");
+        const BP = bestPeriodLines({ flow: flowW, since, nameOf: (id, n) => (id && NAMES[id]) || n, big: fs.existsSync(bqf) ? JSON.parse(fs.readFileSync(bqf, "utf8")) : null });
         // 0.249.0: Game Flow's team counts (src/situations/flowleaders.js): an NBA high made last night, and tonight's teams
         // at or near one, with where it stands since 1996-97 (docs/ref/team-flow-history.json)
         const { flowLeaderLines } = await import("../src/situations/flowleaders.js");
@@ -1420,6 +1440,7 @@ try {
       const conv = (l) => { if (!l?.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); T.tables[id] = table; n++; return { ...rest, tb: id }; };
       for (let i = 0; i < prep.lines.length; i++) prep.lines[i] = conv(prep.lines[i]);
       if (Array.isArray(finds)) for (let i = 0; i < finds.length; i++) finds[i] = conv(finds[i]);
+      for (let i = 0; i < lastNight.length; i++) lastNight[i] = conv(lastNight[i]);   // 0.361.0: last night's too (a quarter's list since 1996-97)
       fs.writeFileSync(tf, JSON.stringify(T));
       console.log(`line tables: ${n} line(s) with a table; ${Object.keys(T.tables).length} tables today`);
     } catch (e) { prep.errors.push(`line tables: ${e.message}`); }

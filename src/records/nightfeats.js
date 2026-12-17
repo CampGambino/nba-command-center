@@ -318,6 +318,47 @@ export function teenChase({ pg, dob, hist, names = {}, today }) {
   return out;
 }
 
+// ---------- 0.361.0: a teenager one or two games from the next name on a count ----------
+// The user, 12/17, of a post ("Most 30-point games by a teenager in NBA history: LeBron James 20, Cooper Flagg 19. The Mavs
+// have 2 more games before Flagg turns 20"): "are we tracking this type of information". The count was kept and was said
+// only on the night a game tied or passed someone (ageLines); his 19th did neither. Of a line for "a teenager one or two
+// away from the next name on a count, with his birthday and games left": "The teenage one works". THE RULE: tonight, a
+// current teenager's count of a single feat (BIG's, the bigger of a stat first, one a stat) is said when he is in the top
+// TEEN_COUNTS.top with TEEN_COUNTS.min or more and TEEN_COUNTS.within or fewer from the nearest count above his, with his
+// 20th birthday and, when the team's schedule is known (`gamesLeft`: { id: [{ date, vs }] } before that birthday), the
+// games left. A count he can no longer reach in the games left is not said. Two counts at most.
+export const TEEN_COUNTS = { top: 5, min: 2, within: 2 };
+export function teenCountLines({ pg, dob, hist, names = {}, today, gamesLeft = {} }) {
+  if (!ageReady(hist) || !dob) return [];
+  const T = ageTables({ hist, pg, dob, since: today }), nm = (id) => names[id] || hist.names?.[id] || id, out = [];
+  const word = (n) => ["no", "one", "two", "three"][n] || String(n);
+  for (const [id, games] of Object.entries(pg)) {
+    const b = dob[id];
+    if (!b || !isTeen(b, today) || !T.teen[id] || !names[id]) continue;
+    const left = Array.isArray(gamesLeft[id]) ? gamesLeft[id] : null, fams = new Set(), mine = [];
+    for (const k of BIG) {
+      if (fams.has(FAMILY[k])) continue;
+      const n = T.teen[id][k] || 0;
+      if (n < TEEN_COUNTS.min) continue;
+      const others = Object.entries(T.teen).filter(([x]) => x !== id).map(([x, r]) => [x, r[k] || 0]).filter((x) => x[1] > 0);
+      const r = 1 + others.filter((x) => x[1] > n).length, tied = others.filter((x) => x[1] === n);
+      const above = others.filter((x) => x[1] > n).sort((a, c) => a[1] - c[1])[0] || null, gap = above ? above[1] - n : 99;
+      if (r > TEEN_COUNTS.top || gap > TEEN_COUNTS.within || (left && left.length < gap)) continue;
+      fams.add(FAMILY[k]);
+      mine.push({ k, n, r, tied, above, gap });
+    }
+    if (!mine.length) continue;
+    mine.sort((a, c) => a.gap - c.gap || a.r - c.r);
+    const part = ({ k, n, r, tied, above, gap }) => `${n} ${FEAT_SAY[k][1]}s as a teenager, ${tied.length ? "tied for " : ""}the ${ord(r)}-most since ${sinceOf(hist)}${tied.length ? ` (with ${tied.slice(0, 3).map((x) => nm(x[0])).join(", ")})` : ""}: `
+      + `${word(gap)} more ${gap === 1 ? "ties" : "tie"} ${nm(above[0])} (${above[1]})`;
+    const bd = birthday(b, 20), last = games[games.length - 1], top = mine[0];
+    const sched = left ? (left.length ? `; ${left.length} game${left.length === 1 ? "" : "s"} before then (${left.map((g) => `${md(g.date)} ${g.vs}`).join(", ")})` : "; no games before then") : "";
+    out.push({ kind: "era", team: last?.team, player: nm(id), id, key: `teencount|${id}`, score: r2(3.4 + (top.r <= 2 ? 0.4 : 0.2) + (top.gap === 1 ? 0.3 : 0.1)),   // a little over a pair's line (teenPairLines): one stat, and a date it runs out
+      text: `${nm(id)} has ${mine.slice(0, 2).map(part).join("; ")}. He turns 20 on ${md(bd)}/${bd.slice(0, 4)}${sched}` });
+  }
+  return out;
+}
+
 // ---------- 0.222.0: the company a young or an old player's line keeps ----------
 // The user, 12/3, of ESPN's "Cooper Flagg recorded his second career game with 25+ PTS, 10 AST and 5 STL. No other teenager
 // in NBA history has one": "i know these are the things I need you to check before it happens, but I can't know these things.
