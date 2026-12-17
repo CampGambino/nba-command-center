@@ -9,6 +9,8 @@
  *
  *   node tools/fill-rotation-from-pbp.mjs src/data/boxchecks/<file>.json [--write]
  * The box file: { espnId, nbaId, d, away, home, cols: [name, mp, ..., pm], teams: { TRI: [[name, "mm:ss", ..., pm]] } }
+ * 0.361.1: add clock: "whole" for a box score that drops the game clock's tenths (Basketball-Reference): the rebuilt
+ * seconds are then counted the same way and must be equal exactly (src/gameflow/rotation.js).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -33,7 +35,7 @@ for (const f of fs.readdirSync(rotDir).filter((x) => /^g-\d+\.json$/.test(x))) {
 }
 const iMP = BX.cols.indexOf("mp"), iPM = BX.cols.indexOf("pm");
 const box = Object.fromEntries(Object.entries(BX.teams).map(([tri, rows]) => [tri, rows.map((r) => [r[0], clockSeconds(r[iMP]), r[iPM]])]));
-const { rot, bad, n } = rotationFromPlays(G, box, nbaId);
+const { rot, bad, n } = rotationFromPlays(G, box, nbaId, null, { wholeClock: BX.clock === "whole" });
 if (bad.length) { console.log(`not written: ${bad.length} difference${bad.length === 1 ? "" : "s"} among ${n} players\n  ${bad.join("\n  ")}`); process.exit(1); }
 console.log(`${BX.away} at ${BX.home} ${BX.d}: all ${n} players' seconds and plus-minus equal the box score; ${Object.entries(rot).map(([t, r]) => `${t} ${r.length} stints`).join(", ")}`);
 if (!WRITE) { console.log("(dry run: --write to save)"); process.exit(0); }
@@ -44,5 +46,6 @@ J.rot = rot;
 J.rotFrom = `ESPN play-by-play (Game Flow's stints), every player's seconds and plus-minus equal to ${path.relative(root, file)}; NBA.com's rotation for this game is ${was}`;
 J.incomplete = (J.incomplete || []).filter((x) => !x.startsWith("rot "));
 if (!J.incomplete.length) delete J.incomplete;
+delete J.fillWhy;   // the pull's reason for not filling it: it is filled
 fs.writeFileSync(out, JSON.stringify(J));
 console.log(`written: ${path.relative(root, out)}`);

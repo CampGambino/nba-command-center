@@ -22,6 +22,13 @@
  *   - nobody the plays have on the floor is missing from the box score;
  *   - each team's stints pass the test NBA.com's own must pass (src/situations/played.js wholeRotation).
  * One failure and nothing is written; the differences are returned.
+ *
+ * 0.361.1: a box score counted on whole seconds. Basketball-Reference drops the tenths of the game clock before it adds up
+ * minutes (a man in with 2.7 seconds left is in at 0:02), so a player who comes in or out in a last minute can be a second
+ * or more from his time to the tenth: 8 of 21 in NOP @ BKN of 12/10/26, the box score the user sent 12/17. For a box file
+ * that says `clock: "whole"` the rebuilt stints are counted the same way and must equal it EXACTLY, with no half second.
+ * All 21 do, and all 24 of MIL @ MIA 11/18 (the other Basketball-Reference box on file). The stints written keep their
+ * tenths. The nightly pull's check against NBA.com's own box score does not use this.
  */
 import { wholeRotation, gameLength } from "../situations/played.js";
 
@@ -29,14 +36,18 @@ export const plainName = (n) => String(n || "").normalize("NFD").replace(/[̀-ͯ
 /** "25:07" (NBA.com also prints "25:60") or "PT25M07.00S" -> seconds. */
 export const clockSeconds = (m) => { const iso = /^PT(\d+)M([\d.]+)S$/.exec(String(m)); if (iso) return Math.round(+iso[1] * 60 + +iso[2]); const [a, b] = String(m).split(":").map(Number); return a * 60 + (b || 0); };
 
+/** Seconds played, counted from a game clock read without its tenths (a clock rounded down is a time gone by rounded up). */
+export const wholeClockSeconds = (stints) => { const up = (t) => Math.ceil(t - 1e-6); return (stints || []).reduce((a, s) => a + up(s.et) - up(s.st), 0); };
+
 /**
  * @param {object} G      buildStints(pbp, box): players [{ name, tri, played, calcMin, calcPM, stints: [{ st, et, pts, pm }] }]
  * @param {Object<string, Array<[string, number, number]>>} box   { TRI: [[name, seconds, plusMinus]] }: who played, as the box score has it
  * @param {Map<string, [string, string]>} nbaId   plainName -> [NBA.com person id, name as NBA.com writes it]
  * @param {string[]} [only]   the teams to rebuild (the others' rows are still checked, since a plus-minus is both teams')
+ * @param {{ wholeClock?: boolean }} [how]   wholeClock: the box score dropped the clock's tenths (Basketball-Reference); seconds must then be equal exactly
  * @returns {{ rot: Object<string, Array>, bad: string[], n: number }}   rot rows are NBA.com's: [personId, name, in, out, pts, ptDiff], in tenths of a second
  */
-export function rotationFromPlays(G, box, nbaId, only = null) {
+export function rotationFromPlays(G, box, nbaId, only = null, { wholeClock = false } = {}) {
   const byName = new Map((G?.players || []).filter((p) => p.played).map((p) => [plainName(p.name), p]));
   const bad = [], rot = {}, inBox = new Set();
   for (const [tri, rows] of Object.entries(box || {})) {
@@ -47,7 +58,9 @@ export function rotationFromPlays(G, box, nbaId, only = null) {
       if (!p) { bad.push(`${tri} ${name}: not in ESPN's play-by-play`); continue; }
       if (!id) { bad.push(`${tri} ${name}: no NBA.com id on file`); continue; }
       if (p.tri !== tri) bad.push(`${tri} ${name}: listed for ${p.tri} in ESPN's feed`);
-      if (Math.abs(p.calcMin * 60 - sec) > 0.5 + 1e-6) bad.push(`${tri} ${name}: ${Math.round(p.calcMin * 600) / 10} s rebuilt, ${sec} s in the box score`);
+      const whole = wholeClock ? wholeClockSeconds(p.stints) : null;
+      if (wholeClock && whole !== sec) bad.push(`${tri} ${name}: ${whole} s rebuilt on a whole-second clock, ${sec} s in the box score`);
+      if (!wholeClock && Math.abs(p.calcMin * 60 - sec) > 0.5 + 1e-6) bad.push(`${tri} ${name}: ${Math.round(p.calcMin * 600) / 10} s rebuilt, ${sec} s in the box score`);
       if (p.calcPM !== pm) bad.push(`${tri} ${name}: plus-minus ${p.calcPM} rebuilt, ${pm} in the box score`);
       for (const st of p.stints) rot[tri].push([+id[0], id[1], Math.round(st.st * 10), Math.round(st.et * 10), st.pts, st.pm]);
     }
