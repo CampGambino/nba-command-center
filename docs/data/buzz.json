@@ -1,163 +1,171 @@
 {
- "id": "2026-12-15",
- "date": "2026-12-15",
- "generatedAt": "2026-12-16T13:19:53.548Z",
+ "id": "2026-12-16",
+ "date": "2026-12-16",
+ "generatedAt": "2026-12-17T13:27:07.530Z",
  "searched": [
-  "AP game recaps via ESPN's summary API (both games), with the play-by-play",
-  "ESPN, Yahoo (Fear the Sword), TalkBasket, theScore, Geo, Blogdebasket and Ball Exclusives: Spurs-Cavaliers",
-  "Yahoo, Denver Sports, Heavy, Inquisitr and ByteWire: Nuggets-Trail Blazers",
-  "Yardbarker: DeRozan",
-  "No Starting 5 for 12/15 turned up in search; Pounding the Rock declined, and NBA.com's game page had no recap text"
+  "AP game recaps via ESPN's summary API (12 of 13 games) and Yahoo (Pacers-Warriors)",
+  "ESPN, NBA.com, theScore, Yahoo, Voz, Heavy and RMR: Lakers-Timberwolves",
+  "Mavs.com and TalkBasket: Flagg",
+  "ClutchPoints and 92.1 The Ticket: Suns-Pistons",
+  "Yahoo (Express-News) and NerdSports: Spurs-Raptors",
+  "ClutchPoints and 98.5 The Sports Hub: Celtics-Wizards",
+  "TalkBasket: Thunder-Kings",
+  "NBA.com's Starting 5 page in search couldn't be opened; Mavs Moneyball declined"
  ],
- "summary": "Two games; the buzz was Wembanyama's 19-point 4th in Cleveland, his sixth straight 30-point game, and DeRozan moving to 7 points from Olajuwon. 15 claims: 15 true; 10 found, 5 missed.",
+ "summary": "Thirteen games; the buzz was Dončić's 31-point 1st quarter, a Lakers record, and Flagg's second straight 35-point, 10-assist game. 15 claims: 14 true, 1 wrong; 7 found, 7 missed.",
  "items": [
   {
-   "claim": "Wembanyama scored 19 of his 39 points in the 4th quarter and 30 after halftime in Cleveland",
+   "claim": "Dončić's 31-point 1st quarter in Minnesota is the most in a quarter by a Laker, past Kobe Bryant's 30",
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "source": "ESPN; AP; NBA.com (play-by-play era)",
+   "url": "https://www.espn.com/nba/story/_/id/50805800/lakers-luka-doncic-scores-31-points-first-quarter-vs-timberwolves",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Quarter lines: 31, 3, 5, 3. Our list since 1996-97 has no Laker over 30 (Bryant twice, 12/20/05 and 11/30/06). The briefing ranks it for the league (most this season, tied for 5th-most in any quarter since 1996-97) and NBA Live's QUARTER EXPLOSION fires, but nothing gives the team's record. Before 1996-97 is past our data",
+   "cut": "A player's quarter or half against his team's best since 1996-97, from the list of 20-point quarters, when it lands in the team's top few"
+  },
+  {
+   "claim": "It is only the sixth quarter of 31+ points in the play-by-play era, and the most since Bam Adebayo's 31 in March",
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "source": "theScore, quoting the NBA; ESPN",
+   "url": "https://www.thescore.com/nba/news/3686158/doncic-breaks-kobes-lakers-record-with-31-point-quarter",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Since 1996-97: Thompson 37, Love 34, Anthony 33, Towns 32, Adebayo 31 (3/10/26), now Dončić. Briefing: most in a quarter this season, tied for 2nd-most in a 1st quarter (Love 34), tied for 5th-most in any quarter"
+  },
+  {
+   "claim": "Dončić's 42 made it 27 games of 40+ as a Laker, passing Shaquille O'Neal (26) for fourth on the team's list",
+   "player": "Luka Dončić",
+   "team": "LAL",
+   "source": "Voz",
+   "url": "https://voz.us/en/sports/261217/1001419/tatum-and-wemby-shine-doncic-breaks-kobe-s-record-in-the-lakers-win.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "18 through last season plus 9 this season = 27; O'Neal had 26 for LAL. Since 1973-74 only Bryant (122) has more; the other two names ahead would be from before that, past our data. The site had the all-time pass (his 71st, past Abdul-Jabbar and Barry) and the 9 this season, not the Lakers list",
+   "cut": "A player's count of 40-point (or 30, 50) games with his team, placed on the team's list when he passes a name"
+  },
+  {
+   "claim": "Cooper Flagg is the first teenager with 35+ points and 10+ assists in back-to-back games",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "Mavs.com (NBA.com)",
+   "url": "https://www.nba.com/mavs/news/flagg-scored-35-and-added-a-career-high-13-assists-to-lead-mavs-to-124-118-win-over-nets",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "35 and 11 vs MIL 12/14, 35 and 13 at BKN. Since 1973-74 the only other teenage games like it are one each by LeBron James (41 and 13, 3/27/04) and Dončić (35 and 10, 1/27/19), so nobody had two at all. The briefing has his 2 straight 35-point games and that no other teenager had 35, 12 and 4 steals, not this",
+   "cut": "The same combination line (30-10, 35-10, 25-10-5) in back-to-back games by a teenager or rookie, checked against every earlier one"
+  },
+  {
+   "claim": "Flagg has 19 30-point games as a teenager, one behind LeBron James' 20, and turns 20 on Monday",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "TalkBasket; Mavs.com",
+   "url": "https://www.talkbasket.net/234708-cooper-flagg-reflects-on-joining-lebron-james-in-nba-history",
+   "verdict": "true",
+   "ours": "found",
+   "note": "11 last season plus 8 this season. Briefing this morning: 19 30-point games as a teenager, 2nd-most since 1973-74, one more ties James (20), with 2 games left before 12/21"
+  },
+  {
+   "claim": "Devin Booker has had multiple 40-point games in 10 straight seasons, the fifth player ever to do it",
+   "player": "Devin Booker",
+   "team": "PHX",
+   "source": "ClutchPoints, citing ESPN Insights",
+   "url": "https://clutchpoints.com/nba/phoenix-suns/suns-news-devin-booker-joins-kobe-bryant-wilt-chamberlain-with-another-40-point-explosion",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "2+ every season from 2017-18 to 2026-27 (3, 5, 3, 2, 4, 7, 7, 5, 2, and 2 so far: 43 on 10/24, 40 last night). Since 1973-74 only Bryant has a longer run (11, 2002-03 to 2012-13); the other three would be from before that, past our data. Nothing on the site",
+   "cut": "Seasons in a row with N+ games of 40 (or 50) points, as a line when he gets there, with who else did it"
+  },
+  {
+   "claim": "Wembanyama matched his season high with eight blocks, in 27 minutes, with 26 points and 16 rebounds",
    "player": "Victor Wembanyama",
    "team": "SAS",
-   "source": "ESPN; AP recap",
-   "url": "https://www.espn.com.au/nba/story/_/id/50795586/victor-wembanyama-closes-cavaliers-19-fourth",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910123",
    "verdict": "true",
    "ours": "found",
-   "note": "Box: 39 points (14-27), by quarter 2, 7, 11, 19; his best 4th this season (13 before). Game Flow: the 30-point half is tied for 5th-most in the league this season, the 19-point quarter is on the top-quarters list too; NBA Live: QUARTER EXPLOSION (15+)"
+   "note": "8 blocks for the third time (11/4, 11/9), the most by anyone this season. Highs table: 8, three times, last 12/16; NBA Live: SEASON BEST, tied. The briefing also has it as his 7th game of 25+ points and 8+ blocks, 3rd-most since 1983-84"
   },
   {
-   "claim": "Wembanyama scored 15 of San Antonio's final 16 points",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "ESPN",
-   "url": "https://www.espn.com.au/nba/story/_/id/50795586/victor-wembanyama-closes-cavaliers-19-fourth",
+   "claim": "Giannis Antetokounmpo's 12 points ended his run of 20-point games at 20",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910125",
    "verdict": "true",
    "ours": "found",
-   "note": "Play-by-play: 15 straight Spurs points, 101 to 116, from 6:02 to 1:01 of the 4th; a Castle free throw ended the scoring. NBA Live: PERSONAL RUN (9+ of the team's points in a row) and TAKING OVER (15+)"
+   "note": "20 straight from 10/26 to 12/14; 12 points and 20 rebounds in Memphis. Before the game: Heat notes line had the 20-game run (tied for 4th-longest in team history). NBA Live: LOW (his low this season was 14). Streaks & outliers: 12 points, averages 27.9"
   },
   {
-   "claim": "His sixth straight 30-point game; the only other Spurs with a run that long are George Gervin (three times), Mike Mitchell and Kawhi Leonard",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "theScore, quoting the NBA",
-   "url": "https://www.thescore.com/nba/news/3685372/wemby-erupts-for-19-in-4-th-as-spurs-rally-past-struggling-cavs",
+   "claim": "LaMelo Ball had a career-high 17 assists",
+   "player": "LaMelo Ball",
+   "team": "MIN",
+   "source": "Yahoo (Off Day Chatter)",
+   "url": "https://sports.yahoo.com/nba/articles/luka-historic-first-quarter-drowns-121500520.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Previous career high 15, season high 9. Streaks & outliers: career high; NBA Live: CAREER HIGH. Briefing: first Timberwolves player with 20+ points, 15+ assists and 5+ threes in a game"
+  },
+  {
+   "claim": "Kelly Oubre Jr. scored a season-high 33 with eight threes, his most of each since joining Indiana",
+   "player": "Kelly Oubre Jr.",
+   "team": "IND",
+   "source": "AP recap (Yahoo)",
+   "url": "https://sports.yahoo.com/nba/articles/kelly-oubre-jr-scores-33-023355653.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "12-18 FG, 8-12 3PT. Streaks & outliers: season highs in points (previous 20) and threes (previous 4). NBA Live: BEST EVER vs OPP (25 before against GSW). Career highs are 40 points and 10 threes"
+  },
+  {
+   "claim": "Jalen Brunson's 35th game of 20+ points and 10+ assists ties Micheal Ray Richardson for second in Knicks history",
+   "player": "Jalen Brunson",
+   "team": "NYK",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910126",
    "verdict": "true",
    "ours": "missed",
-   "note": "Our runs since 1973-74: Gervin 10, 9 and 6, Mitchell 6 (1985-86), Leonard 6 (2016-17), now Wembanyama 6 (since 11/29). The site has the run itself and that a 7th would make him the second Spur to get there (Gervin); it doesn't name the players level at 6",
-   "cut": "When a player's scoring run reaches a length few in the franchise have had, name everyone who did it, not only the next rung"
+   "note": "33 through last season as a Knick plus 2 this season = 35; Richardson had 35 for NYK (1979-80 to 1981-82), the most by a Knick since 1973-74. First place would go back before that, past our data. The site had his 12 assists as a season high (previous 11), not the count",
+   "cut": "A player's count of a combination game (20-10, 30-5, 20-10-5) with his team, placed on the team's list when he ties or passes a name"
   },
   {
-   "claim": "San Antonio's first win over Cleveland since December 12, 2022, ending a seven-game losing streak in the series",
-   "team": "SAS",
+   "claim": "Charlotte beat the Clippers for the first time since 2017, ending a 17-game losing streak in the series",
+   "team": "CHA",
    "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap?gameId=401910115",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910118",
    "verdict": "true",
    "ours": "found",
-   "note": "Before the game: briefing and Matchup box had CLE 7 straight over SAS since 2/13/23, its longest ever in the series, last Spurs win 12/12/22. NBA Live: TEAM STREAK ENDS (7 vs that opponent, 5 in that building)"
+   "note": "17 straight LAC wins from 12/31/17 to 11/15/26. Before the game: briefing had the 17, the longest streak by either team in the series; Matchup box too. NBA Live: TEAM STREAK ENDS (6+ against that opponent)"
   },
   {
-   "claim": "Cleveland's fifth straight home loss is its longest skid there since seven in a row late in 2020-21",
-   "team": "CLE",
+   "claim": "The Hornets stood 7-17 after 24 games for the fifth season in a row",
+   "team": "CHA",
    "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap?gameId=401910115",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910118",
    "verdict": "true",
    "ours": "missed",
-   "note": "Home losses 11/29, 12/1, 12/6, 12/12 and 12/15; our results show no home skid over 4 since the 7 from 4/28 to 5/10/21. The Trends team table shows Home L5, with nothing on when it was last that long; the dated line covers only the overall streak (first 5-gamer since 2022-23)",
-   "cut": "A team's home or road streak of 5+, dated against its last one that long"
+   "note": "7-17 after 24 in 2022-23, 2023-24, 2024-25, 2025-26 and now; they finished with 27, 21, 19 and 44 wins. No other team has matched its 24-game record from each of the last four seasons. Nothing on the site",
+   "cut": "A team's record after N games against its own record at the same point in past seasons: the same again, its best or its worst"
   },
   {
-   "claim": "The Cavaliers have lost eight of their last nine",
-   "team": "CLE",
+   "claim": "Chicago's 35-point win over Utah is its biggest since beating Brooklyn by 44 on February 24, 2023",
+   "team": "CHI",
    "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap?gameId=401910115",
-   "verdict": "true",
-   "ours": "found",
-   "note": "10-16 now. Briefing: 9-8 in its first 17 games, 1-8 since 11/23, 30th in net rating over that stretch; also 4 straight losses"
-  },
-  {
-   "claim": "The Spurs won their fifth straight and have the NBA's best record at 22-5",
-   "team": "SAS",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap?gameId=401910115",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Standings: 22-5, W5; the Lakers are next at 19-6. Briefing: won 5 straight"
-  },
-  {
-   "claim": "Stephon Castle had a season-high 14 assists to go with 23 points",
-   "player": "Stephon Castle",
-   "team": "SAS",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap?gameId=401910115",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Season high (previous 12). Streaks & outliers: 14 assists, averages 6.4, ties his career high (14 on 3/21/25)"
-  },
-  {
-   "claim": "Eight of Castle's 14 assists went to Wembanyama, five of them in the last six minutes",
-   "player": "Stephon Castle",
-   "team": "SAS",
-   "source": "Yahoo (Fear the Sword); Ball Exclusives",
-   "url": "https://sports.yahoo.com/nba/articles/diving-deeper-cavs-117-113-062535241.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Game Flow's top duos: 8 last night, 72 this season, the most of any pair (Jokić to Murray next with 65). Play-by-play: the late five at 5:20, 3:53, 2:23, 1:31 and 1:01"
-  },
-  {
-   "claim": "DeMar DeRozan is 7 points from passing Hakeem Olajuwon for 15th on the career scoring list",
-   "player": "DeMar DeRozan",
-   "team": "DEN",
-   "source": "Yardbarker, quoting the NBA",
-   "url": "https://www.yardbarker.com/nba/articles/watch_demar_derozan_scores_17_off_the_bench_in_one_half_for_denver/s1_17668_44718837",
-   "verdict": "true",
-   "ours": "found",
-   "note": "26,923 + 17 = 26,940, which also ties Stephen Curry for 16th; Olajuwon has 26,946. Before the game: Records had him 24 from passing Olajuwon; now 7 from Olajuwon and 1 from Curry"
-  },
-  {
-   "claim": "DeRozan scored all 17 of his points in the first half, off the bench, and led everyone at the break",
-   "player": "DeMar DeRozan",
-   "team": "DEN",
-   "source": "Yardbarker; Inquisitr",
-   "url": "https://www.yardbarker.com/nba/articles/watch_demar_derozan_scores_17_off_the_bench_in_one_half_for_denver/s1_17668_44718837",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910124",
    "verdict": "true",
    "ours": "missed",
-   "note": "Quarters: 7, 10, 0, 0. It is his best half of the season (13 before, 2nd half on 11/18), in a 10.4-point season. Game Flow lists only the league's top halves (26+)",
-   "cut": "A player's best quarter or half of the season, or all his points (10+) in one half, whatever his average"
+   "note": "131-96. The largest between: 33 over WAS (1/10/25); this season's best was 30 over BKN (11/18). The briefing has the 96 as the fewest the Bulls have allowed this season and their 50 field goals, nothing on the margin",
+   "cut": "A team's biggest win or loss of the season, dated against its last one that big"
   },
   {
-   "claim": "Deni Avdija went 14-for-19 at the line, a season high in attempts",
-   "player": "Deni Avdija",
-   "team": "POR",
-   "source": "Inquisitr",
-   "url": "https://www.inquisitr.com/nikola-jokic-ja-morant-ejected-nuggets-trail/",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Previous high 14 attempts (11/6, 12/3); career high 23 (11/30/25). Highs table: free throws made 14 and attempted 19, both season highs set 12/15. Before the game the briefing had him 9-for-19 at the line over his last 3"
-  },
-  {
-   "claim": "It is Denver's first two-game winning streak since before Thanksgiving",
-   "team": "DEN",
-   "source": "Denver Sports",
-   "url": "https://denversports.com/nba/denver-nuggets/jokic-morant-ejected-pdx-win",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "DEN won 12/12 and 12/15; its last back-to-back wins were 11/18, 11/20 and 11/22. Standings show only W2",
-   "cut": "A team's first winning streak in N weeks, as a team line after the game"
-  },
-  {
-   "claim": "Portland has dropped four in a row and five of six",
-   "team": "POR",
-   "source": "Yahoo Sports; AP recap",
-   "url": "https://sports.yahoo.com/nba/breaking-news/article/nikola-jokic-ja-morant-ejected-for-fighting-late-after-errant-groin-kick-in-nuggets-win-over-trail-blazers-065607017.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "15-11 now. Prep: 15-7 in its first 22 games, 0-4 since 12/5, 26th in net rating over those four. Before the game: 14-6, then 1-4"
-  },
-  {
-   "claim": "The Nuggets and Blazers combined for 58 fouls and 76 free throws, in a game that also saw Jokić and Morant ejected",
-   "team": "DEN",
-   "source": "Denver Sports; Inquisitr",
-   "url": "https://denversports.com/nba/denver-nuggets/jokic-morant-ejected-pdx-win",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Boxes: 28 + 30 fouls, 42 + 34 attempts. The 76 attempts are the 6th most in the season's 382 games (average 48; most 93, TOR-CHI 10/21), the 58 fouls tied for 8th (average 43). The team marks rank one team's makes, not both teams' totals",
-   "cut": "Both teams' combined totals in a game (free throws, fouls, threes, points, turnovers) against the season's top 10"
+   "claim": "Boston's win over Washington was its eighth straight",
+   "team": "BOS",
+   "source": "AP recap (ESPN)",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910117",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Seven in the standings: 11/30 DAL, 12/2 CHA, 12/5 DET, 12/8 ATL, 12/13 BKN, 12/14 and 12/16 WAS. Eight only with the NBA Cup Championship (94-84 over SAS, 12/11), which doesn't count in the regular season. The Trends team table has W7"
   }
  ]
 }
