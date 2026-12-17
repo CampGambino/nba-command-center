@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 88;
+  var VERSION = 89;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -348,7 +348,7 @@
   // NBA Live's own ladders (MILESTONE_LADDERS): those round numbers are already its cards.
   var NBA_LIVE_STAT = { pts: "pts", fg3m: "tpm", reb: "reb", ast: "ast", stl: "stl", blk: "blk" };
 
-  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, ftNote: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxSkips: 0, clockSkips: 0, clockSkip: null, clockDrops: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
+  var state = { data: null, items: [], tonight: null, records: null, recItems: [], bests: null, flow: null, ftShown: {}, ftNote: {}, maxLead: {}, topScore: {}, firstAt: {}, done: {}, hit: {}, merged: {}, decorated: {}, reads: {}, stamp: {}, pending: {}, pendEnd: {}, shown: {}, boxOff: {}, boxAgreed: {}, boxRun: {}, boxLets: 0, scoreLets: 0, goodReads: {}, boxSkips: 0, clockSkips: 0, clockSkip: null, clockDrops: 0, boxStamp: {}, finalAt: {}, useBox: false, sent: {}, sends: 0, loadedAt: 0, error: null, connected: false, fired: 0, keys: {} };
   window.CC_BRIDGE = { version: VERSION, state: state, prePerGame: prePerGame };
 
   // v28: the odd-line and rare-combination rules are part of the bridge (they were downloaded and run with new Function).
@@ -1523,6 +1523,7 @@ function teamStake(t, g) {
       if (game.id != null) { if (bAt) state.boxStamp[game.id] = [bAt.status, bAt.period, bAt.clock, bAt.away, bAt.home, (game.plays || []).length].join("|"); else delete state.boxStamp[game.id]; }
       state.boxOff[game.id] = boxApart(game, box);   // v69: a box score from another moment than the score
       if (state.boxOff[game.id]) state.boxSkips++;
+      else if (game.id != null) state.goodReads[game.id] = (state.goodReads[game.id] || 0) + 1;   // v89: the reads the second-read rule counts
       // Another night than the Watch List's: only the season facts (v5) still apply.
       if (otherNight) {
         // v68 (the 12/7 stress audit): when the files are for a LATER night than the one on screen, their season counts
@@ -2992,7 +2993,13 @@ function teamStake(t, g) {
     var why = null;
     if (ra == null || rh == null || ra === "" || rh === "" || !isFinite(a) || !isFinite(h)) why = "a score is missing";
     else if ((a === 0) !== (h === 0) && (per >= 2 || game.status === "final" || Math.max(a, h) >= SCORE_ZERO_Q1)) why = "one side at 0";
-    else if (a <= S.away - SCORE_BACK || h <= S.home - SCORE_BACK) why = "a score went down";
+    else if (a <= S.away - SCORE_BACK || h <= S.home - SCORE_BACK) {
+      // v89: a lower score that keeps moving is the game; the high one was the wrong read (see GUARD_MS)
+      var sg = a + "|" + h, D = S.down || (S.down = { at: Date.now(), sig: sg, moves: 0 });
+      if (D.sig !== sg) { D.sig = sg; D.moves++; }
+      if (D.moves >= GUARD_MOVES && Date.now() - D.at >= GUARD_MS) { state.scoreLets++; state.scoreLet = { game: game.id, top: { away: S.away, home: S.home }, away: a, home: h }; S.away = a; S.home = h; S.down = null; }
+      else why = "a score went down";
+    } else S.down = null;
     if (why) { state.scoreSkips = (state.scoreSkips || 0) + 1; state.scoreSkip = { game: game.id, why: why, away: ra, home: rh, top: { away: S.away, home: S.home } }; return why; }
     S.away = Math.max(S.away, a); S.home = Math.max(S.home, h);
     return null;
@@ -3801,7 +3808,7 @@ function teamStake(t, g) {
   /** Asked for on two reads of the game in a row (or two cycles, for a card of no game)? `store` keeps what is waiting. */
   function confirmed(store, key, claim, gameId) {
     var byGame = gameId != null && state.reads[gameId] != null;
-    var n = byGame ? state.reads[gameId] : (state.cycle || 0), now = Date.now(), pd = store[key];
+    var n = byGame ? (state.goodReads[gameId] || 0) : (state.cycle || 0), now = Date.now(), pd = store[key];   // v89: a read v69 skipped is not a read here (it used to restart the wait)
     var stamp = !byGame ? null : (state.useBox && state.boxStamp[gameId] != null ? state.boxStamp[gameId] : state.stamp[gameId]);   // v72: for a box-score card, a new read is a new boxAt
     if (!pd || pd.claim !== claim || pd.seen < n - 1) { store[key] = { claim: claim, first: n, seen: n, stamp: stamp, at: now }; return false; }
     pd.seen = n;
@@ -3821,19 +3828,37 @@ function teamStake(t, g) {
   // rotation, pre-game and lead-context cards carry on (HOLD_SKIP). The size is Claude's: a box one or two baskets
   // behind the score is ordinary; Utah's was 5 or more behind. NBA Live's side measured it on a live night (12/5, 630
   // checks): equal 91%, 1 to 3 behind 8%, 4 behind once, never 5 or more. ?cchold=off switches this off too.
-  var BOX_GAP = 5;
+  // v89 (the user, 12/16, of Luka Dončić's 40-point card: "doncic confirmed 40 points but one of his alerts is behind", and
+  // 12/17, after the card changed only when he refreshed NBA Live: "so how do we get the card to update appropriately since
+  // the nba live alert already had the 40 points"). The game replayed through this bridge gives the card 30 seconds after
+  // the basket, so the cause on the night is not known; what is known is that a refresh cured it, and that two guards
+  // here could hold a game's cards until a refresh with nothing on screen to say so:
+  //  - this one (v69), for a box that stays BOX_GAP apart (a player NBA Live's box doesn't have, once he has 5 points);
+  //  - v67's "a score went down", after ONE read with a score too high: every later, true score was below it.
+  // Both now stand down once what they are holding back has kept moving: GUARD_MOVES changes of it over GUARD_MS or more
+  // (the box's points for this one, the score for v67). A stale read does not move, so the cases they were made for
+  // (Utah's box, 12/7; Orlando's missing score, 12/6) are held as before. And a read this guard skips no longer restarts
+  // v68's wait for a second read (`goodReads`): skipped on and off, a card never got its two reads in a row. Sizes Claude's.
+  var BOX_GAP = 5, GUARD_MS = 60000, GUARD_MOVES = 3;
   function boxApart(game, box) {
     if (!HOLD_ON || game.id == null || (game.status !== "live" && game.status !== "final")) return false;
-    var worst = -1;
+    var worst = -1, sums = [];
     ["away", "home"].forEach(function (side) {
       var at = BOXAT_ON && game.boxAt && typeof game.boxAt === "object" ? game.boxAt[side] : null;   // v72: the box score's own score, when NBA Live gives it
       var rows = (box[side] || []).filter(Boolean), sc = at != null && isFinite(Number(at)) ? at : game[side] && game[side].score;
       if (!rows.length || sc == null || sc === "" || !isFinite(Number(sc))) return;
       var sum = rows.reduce(function (t, p) { return t + (Number(p.pts) || 0); }, 0);
+      sums.push(sum);
       worst = Math.max(worst, Math.abs(sum - Number(sc)));
     });
     if (worst === 0) state.boxAgreed[game.id] = 1;
-    return !!state.boxAgreed[game.id] && worst >= BOX_GAP;
+    if (!(state.boxAgreed[game.id] && worst >= BOX_GAP)) { delete state.boxRun[game.id]; return false; }
+    // v89: see GUARD_MS. A box that is a stale read stands still; one that keeps changing and stays apart is counted
+    // differently from the score (a player missing from it), and holding its cards helps nobody.
+    var sig = sums.join("|"), run = state.boxRun[game.id] || (state.boxRun[game.id] = { at: Date.now(), sig: sig, moves: 0, let: false });
+    if (run.sig !== sig) { run.sig = sig; run.moves++; }
+    if (run.moves >= GUARD_MOVES && Date.now() - run.at >= GUARD_MS) { if (!run.let) { run.let = true; state.boxLets++; state.boxLet = { game: game.id, apart: worst, after: Date.now() - run.at }; } return false; }
+    return true;
   }
   // v72: the game as its box score saw it (see the per-game loop). boxAt's status is never "final" before the game's
   // own; the other way round (the game final, the final box not yet read) the box-score cards wait for it, and after

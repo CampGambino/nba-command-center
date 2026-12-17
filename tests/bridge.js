@@ -1374,7 +1374,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 88,
+        && r.ctx.CC_BRIDGE.version === 89,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1638,6 +1638,32 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(!apart.some((x) => /🎉/.test(x)) && apart[1] === "🎯 1,000 POINTS" && apart[4] === "🎯 1,000 POINTS" && skips === 3 && /🎉/.test(bSeen[6]) && never,
       "bridge v69: when a side's players' points are 5 or more away from its score, the box score is from another moment and nothing built on it is sent or changed (two such reads in a row make no 🎉 card; the card on screen stays as it was); the next read that adds up goes on as usual; a game whose box has never added up is left alone",
       JSON.stringify({ bSeen, skips, never }));
+    // v89 (the user, 12/16 and 12/17, of Luka Dončić's 40-point card, which changed only when he refreshed NBA Live: "so how
+    // do we get the card to update appropriately"). Two guards could hold a game's cards until a refresh.
+    const guardRun = async (id, t0) => { const clock = { now: t0 }, g = live(id, one(5, 5, "6:00")), r = run({ games: [g], hold: true, clock }); await flush();
+      const seen = [], done = () => [...r.cards.values()].some((c) => /Hold Man/.test(c.text) && /🎉/.test(c.icon));
+      const read = async (pts, score, clk) => { clock.now += 10000; Object.assign(g, one(pts, score, clk)); r.ctx.runAlertChecks(); await flush(); seen.push(done()); };
+      await read(5, 5, "6:00");
+      return { r, read, seen, st: () => r.ctx.CC_BRIDGE.state }; };
+    // a. A box that keeps changing and stays 10 short of the score (a player it doesn't have): held for 60 seconds, then read.
+    const gm = await guardRun("gM", 5e12);
+    for (let k = 0; k < 9; k++) await gm.read(15 + k, 25 + 2 * k, "5:" + (50 - 5 * k));
+    // b. A box standing still under a moving score (a stale read, what v69 was made for): held for as long as it lasts.
+    const gz = await guardRun("gZ", 6e12);
+    for (let k = 0; k < 12; k++) await gz.read(15, 25 + 2 * k, "5:" + (50 - 4 * k));
+    // c. Skipped on and off: asked for, skipped, asked for again. The second asking is the second read.
+    const ga = await guardRun("gA", 7e12);
+    await ga.read(15, 15, "5:50"); await ga.read(15, 21, "5:40"); await ga.read(21, 21, "5:30"); await ga.read(21, 27, "5:20"); await ga.read(27, 27, "5:10");
+    // d. One read with a score far too high (120), then the game goes on at its true score: read again after 60 seconds.
+    const gt = await guardRun("gT", 8e12);
+    await gt.read(5, 120, "5:55");
+    for (let k = 0; k < 9; k++) await gt.read(15 + k, 15 + k, "5:" + (50 - 5 * k));
+    ok(gm.seen.slice(0, 8).every((x) => !x) && gm.seen[8] === true && gm.st().boxLets === 1 && gm.st().boxSkips === 6
+      && gz.seen.every((x) => !x) && gz.st().boxLets === 0 && gz.st().boxSkips === 12
+      && ga.seen.join() === "false,false,false,true,true,true"
+      && gt.seen.slice(0, 9).every((x) => !x) && gt.seen[9] === true && gt.st().scoreLets === 1 && gt.st().scoreSkips === 6,
+      "bridge v89: a guard no longer holds a game's cards until NBA Live is refreshed. A box score that keeps changing and stays 5 or more from the score is read again after 60 seconds (a box standing still is held as before); a score read far too high stops shutting out the true, lower score once that score has kept moving for 60 seconds; and a read the box guard skips does not restart the wait for a second read",
+      JSON.stringify({ a: gm.seen, aLets: gm.st().boxLets, aSkips: gm.st().boxSkips, b: gz.seen, bLets: gz.st().boxLets, bSkips: gz.st().boxSkips, c: ga.seen, d: gt.seen, dLets: gt.st().scoreLets, dSkips: gt.st().scoreSkips }));
     // v70 (NBA Live's session, 12/7: "it's safe to call fireStory only when a card changes… any of yours that get trimmed
     // come back on the next cycle"). A card goes to NBA Live when it is new or a field changed; one NBA Live has lost is
     // sent again, unless it had ended there.

@@ -216,6 +216,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+  **v89 (0.359.0; the user, 12/16 and 12/17):** two guards no longer hold a game's cards until NBA Live is refreshed. A box
+  score that keeps changing and stays 5 or more from the score is read again after 60 seconds (one standing still is held
+  as before); a score read far too high stops shutting out the true, lower score once that score has kept moving for 60
+  seconds; a read the box guard skips no longer restarts the wait for a second read. `CC_BRIDGE.state.boxLets`,
+  `scoreLets`, `boxLet` and `scoreLet` count and describe each time a guard stood down. No new field, nothing on screen.
   **v88 (0.358.0; the user, 12/16):** a season-best quarter or half card (`cc-sq-`, `cc-sh-`, `cc-tq-`) for a period that is
   over keeps the `gameScore` it first showed and the time it first fired, so the running score no longer sends it again; ten
   minutes after its words last changed it is sent once more with `type` "streak" in place of "milestone". No new field.
