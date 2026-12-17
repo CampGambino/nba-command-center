@@ -216,6 +216,9 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+  **v88 (0.358.0; the user, 12/16):** a season-best quarter or half card (`cc-sq-`, `cc-sh-`, `cc-tq-`) for a period that is
+  over keeps the `gameScore` it first showed and the time it first fired, so the running score no longer sends it again; ten
+  minutes after its words last changed it is sent once more with `type` "streak" in place of "milestone". No new field.
   **v87 (0.357.0; the user, 12/16):** a list card says "ties" (the 🤝 TIED banner) only for a tie made tonight; a player
   who came in level and has added nothing reads "came into tonight level with …" under the 📈 PASSING banner. No new field.
   **v86 (0.333.1; the user, 12/14): the flip side of a list card** (a franchise or all-time list, a season's list) shows

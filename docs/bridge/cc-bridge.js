@@ -281,10 +281,11 @@
  */
 (function () {
   "use strict";
-  var VERSION = 87;
+  var VERSION = 88;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
+  var SETTLED_MS = 10 * 60 * 1000;   // v88: how long a settled season-best card stays in the top tier (NBA Live's own hold is 10 minutes)
   var MIN_CHANCE = 0.10;      // pre-game chance tonight needed to take a card while live
   // v43: how close to a mark a player has to be before its card shows while live (3 for threes, the user's number; the
   // rest scaled to how often each stat comes in a game).
@@ -3105,6 +3106,18 @@ function teamStake(t, g) {
     // happen, "clutch" for a lead lost.
     var base = function (extra) { return Object.assign({ type: "streak", live: live, gameId: game.id, gameTag: tag, gameScore: scr }, extra); };
     var rare = function (extra) { return base(Object.assign({ type: "milestone" }, extra)); };
+    // v88 (the user, 12/16, of LAL's 49-point 1st quarter and Luka Doncic's 34-point 1st half, both stamped late in the 2nd
+    // quarter: "these are still locked at top and the third quarter is almost over"): a season-best card for a quarter or
+    // half that is over is settled. Its header keeps the score it first showed and it is marked `hold`, so the running score
+    // no longer sends it again (each send let NBA Live stamp it afresh and keep it on top); and SETTLED_MS after its words
+    // last changed it is routine ("streak": it files in by its time) instead of "milestone", NBA Live's top tier.
+    var settled = function (key, over, card) {
+      state.settled = state.settled || {};
+      if (!over) { delete state.settled[key]; return card; }
+      var s = state.settled[key];
+      if (!s || s.text !== card.text) s = state.settled[key] = { text: card.text, at: Date.now(), gameScore: card.gameScore };
+      return Object.assign({}, card, { gameScore: s.gameScore, hold: true, type: Date.now() - s.at >= SETTLED_MS ? "streak" : card.type });
+    };
     var through = F.games ? " (" + F.games + " games through last night, and tonight's)" : "";
     var S = seasonLists();
     // v18: is this starter sitting past his usual first-half return with two or more fouls? (Then the fouls are why.)
@@ -3138,10 +3151,10 @@ function teamStake(t, g) {
           var sqKey = "cc-sq-" + p.id + "-" + k, theirs = "qexp-" + game.id + "-" + p.id + "-" + k;
           if (state.decorated[theirs] && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(theirs)) { state.merged[sqKey] = 1; dropCard(sqKey); continue; }
           if (state.merged[sqKey] && live) continue;
-          fire(sqKey, rare({ icon: "📅 SEASON-BEST QUARTER",
+          fire(sqKey, settled(sqKey, !live || k < per, rare({ icon: "📅 SEASON-BEST QUARTER",
             text: name + " (" + team + ") — " + v + " points in the " + qName(k) + ": " + placeText(othersQ, v, "in a quarter"),
             backHtml: seasonBack("📅 This season · points in a quarter", S.quarters, ownQ, qRow, 10, allTime(k === 1 ? [["quarter", "NBA record"], ["firstQuarter", "1st-quarter record"]] : [["quarter", "NBA record"]])),
-            statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
+            statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow" })));
         }
         [[1, 2], [3, 4]].forEach(function (h, j) {
           if (lastQ < h[0]) return;
@@ -3149,10 +3162,10 @@ function teamStake(t, g) {
           var ownH = function (x) { return x.tonight && x.id === String(p.id) && x.h === j + 1; };
           var othersH = S.halves.filter(function (x) { return !ownH(x); });
           if (v < H_MIN || placeOnList(othersH, v) > SEASON_TOP) return;
-          fire("cc-sh-" + p.id + "-" + (j + 1), rare({ icon: "📅 SEASON-BEST HALF",
+          fire("cc-sh-" + p.id + "-" + (j + 1), settled("cc-sh-" + p.id + "-" + (j + 1), !live || per > h[1], rare({ icon: "📅 SEASON-BEST HALF",
             backHtml: seasonBack("📅 This season · points in a half", S.halves, ownH, hRow, 10, allTime(j ? [["half", "NBA record"]] : [["half", "NBA record"], ["firstHalf", "1st-half record"]])),
             text: name + " (" + team + ") — " + v + " points in the " + (j ? "2nd" : "1st") + " half" + (live && per <= h[1] ? " so far" : "") + ": " + placeText(othersH, v, "in a half"),
-            statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center · Game Flow" }));
+            statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center · Game Flow" })));
         });
       });
       var ls = (game[side] && game[side].linescores) || [];
@@ -3161,10 +3174,10 @@ function teamStake(t, g) {
         var ownT = (function (k) { return function (x) { return x.tonight && x.team === team && x.gameId === String(game.id) && x.q === k; }; })(k);
         var othersT = S.teamQuarters.filter(function (x) { return !ownT(x); });
         if (tv < TQ_MIN || placeOnList(othersT, tv) > TEAM_TOP) continue;
-        fire("cc-tq-" + game.id + "-" + team + "-" + k, rare({ icon: "📅 SEASON-BEST TEAM QUARTER",
+        fire("cc-tq-" + game.id + "-" + team + "-" + k, settled("cc-tq-" + game.id + "-" + team + "-" + k, !live || k < per, rare({ icon: "📅 SEASON-BEST TEAM QUARTER",
           backHtml: seasonBack("📅 This season · team points in a quarter", S.teamQuarters, ownT, qRow, 10, allTime([["teamQuarter", "NBA record"]])),
           text: team + " — " + tv + " points in the " + qName(k) + " vs " + opp + ": " + placeText(othersT, tv, "by a team in a quarter"),
-          statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow" }));
+          statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow" })));
       }
       // 2. Foul trouble (live): more fouls than the period number, the coaching rule of thumb Game Flow uses.
       if (!doPlays) return;

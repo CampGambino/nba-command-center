@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.358.0 (2026-12-16): bridge v88: a season-best quarter or half card stops climbing once its period is over
+
+- **What:** `docs/bridge/cc-bridge.js` `flowChecks` (v88, `settled`, `SETTLED_MS`): the three season-best cards (a player's quarter, a player's half, a team's quarter) for a period that is over keep the score their header first showed and are marked `hold` (the time they first fired), so the running score no longer sends them to NBA Live again; ten minutes after their words last changed they are sent once more as a routine card (`type` "streak") instead of "milestone", NBA Live's top tier. A quarter or half still being played updates as before. `docs/NBA-LIVE.md` says so (no new field); `version.json` 88.
+- **Why:** the user, 12/16, 11:17 PM, of "LAL — 49 points in the 1st quarter" and "Luka Doncic (LAL) — 34 points in the 1st half", both stamped in the last minute of the 2nd quarter: "these are still locked at top and the third quarter is almost over". Found: every field of a card is in what decides a re-send, the running score among them, so each basket sent both cards again and NBA Live stamped them afresh. Shipped during games as a card wrong on screen (rule 21's exception; Claude's reading of it, told to him).
+- **Test:** 1 new in `tests/bridge.js` (a finished quarter's two cards: sent once; the score moves, not sent; eleven minutes on, sent once more as "streak" with the first score; then not again; the half in progress keeps updating); on v87 the same steps send them 4 times and they stay "milestone". The v20 test now counts four held kinds. 1,989 pass.
+- **Unproven:** NBA Live's own ordering code can't be read from a session, so that the re-sends were what kept the cards on top is an inference from the bridge's side (the stamps on his two cards, and the old bridge re-sending in the test). If they still sit on top on v88, the cause is in NBA Live's hold rule and its session has to say. Other "milestone" cards whose words stop changing (a record already set) were not looked at.
+
 ## 0.357.0 (2026-12-16): bridge v87: "ties" on a list card only for a tie made tonight
 
 - **What:** `docs/bridge/cc-bridge.js` `livePass` (v87): a player level with the next name on a franchise, all-time or Cup list who has added nothing tonight no longer gets the 🤝 TIED card ("— ties Antonio Davis (405) for 5th in Raptors history · 405 blocks"). His card reads "— came into tonight level with Antonio Davis (405) for 5th in Raptors history" under the 📈 PASSING banner, at a chase card's own place in the queue. A tie made tonight still says "ties"; his next one is still the pass. `docs/NBA-LIVE.md` says so (no new field); `docs/bridge/version.json` 87.

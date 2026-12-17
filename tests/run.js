@@ -3876,7 +3876,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 87;/.test(br) && /\{"version": 87\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 88;/.test(br) && /\{"version": 88\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -6372,8 +6372,8 @@ await bridgeChecks(ok, root);
     fire("b", { hold: true, icon: "🔄 STILL ON THE BENCH", t: 7 }); fire("new", { hold: true, icon: "x" }); fire("gone", { icon: "x" });
     ok(sent.length === 5 && sent[0][1].t === undefined && sent[0][1].wt === undefined && sent[1][1].t === 900 && sent[1][1].wt === 77 && sent[2][1].t === undefined && sent[3][1].t === 7 && sent[3][1].wt === undefined && sent[4][1].t === undefined && sent.every((x) => !("hold" in x[1])),
       "bridge v20: a countdown that moves closer is left to NBA Live, which moves it up; a held card keeps the time it first fired until it becomes a different card or is given its own time", JSON.stringify(sent.map((x) => [x[0], x[1].t, x[1].wt])));
-    ok((br.match(/base\(\{ hold: true, icon: "🔄 /g) || []).length === 3 && (br.match(/hold: true/g) || []).length === 3,
-      "bridge v20: only the three rotation cards (hasn't checked in, still on the bench, not out for the 3rd) are held");
+    ok((br.match(/base\(\{ hold: true, icon: "🔄 /g) || []).length === 3 && (br.match(/hold: true/g) || []).length === 4 && /gameScore: s\.gameScore, hold: true, type: /.test(br),
+      "bridge v20: only the three rotation cards (hasn't checked in, still on the bench, not out for the 3rd) are held; v88: and a season-best card once its quarter or half is over");
   }
 
   // Benches that outscore their own starters, over whole games.

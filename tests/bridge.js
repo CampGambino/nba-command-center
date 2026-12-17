@@ -574,6 +574,24 @@ export async function bridgeChecks(ok, root, deps = {}) {
   ok(c6("cc-sh-60-1") && /30 points in the 1st half so far: tied for the 2nd-most in a half this season$/.test(c6("cc-sh-60-1").text) && c6("cc-sh-60-1").sub === "Command Center · Game Flow" && /Luka Doncic/.test(c6("cc-sh-60-1").backHtml || ""),   // v51: the place on the front, the list on the back
     "bridge v5: a half among the season's best ('so far' until it ends)", c6("cc-sh-60-1") && c6("cc-sh-60-1").text);
   ok(c6("cc-tq-g5-GSW-1") && /45 points in the 1st quarter vs HOU: the 3rd-most by a team in a quarter this season/.test(c6("cc-tq-g5-GSW-1").text), "bridge v5: a team quarter among the season's 5 best", c6("cc-tq-g5-GSW-1") && c6("cc-tq-g5-GSW-1").text);
+  {
+    // v88 (the user, 12/16, of two season-best cards from the first half: "these are still locked at top and the third quarter is
+    // almost over"): the 1st quarter is over in this game (period 2), so its cards are settled
+    const clock = { now: Date.parse("2026-11-09T20:00:00Z") }, calls = [], gS = JSON.parse(JSON.stringify(g5)); let R = null;
+    R = run({ games: [gS], clock, extra: { computeOnCourt: () => court, fireStory: (k, c) => { calls.push(k); R.cards.set(k, c); } } }); await flush(); R.ctx.runAlertChecks(); await flush();
+    const n = (k) => calls.filter((x) => x === k).length, tq = "cc-tq-g5-GSW-1", sq = "cc-sq-40-1", sh = "cc-sh-60-1";
+    const first = [n(tq), n(sq), R.cards.get(tq)?.type, R.cards.get(sq)?.type, R.cards.get(tq)?.gameScore, n(sh)];
+    gS.away.score = 66; gS.home.score = 47; clock.now += 60e3; R.ctx.runAlertChecks(); await flush();
+    const moved = [n(tq), n(sq), R.cards.get(tq)?.gameScore, n(sh)];                    // the score moved a minute on
+    clock.now += 10 * 60e3; gS.away.score = 70; R.ctx.runAlertChecks(); await flush();
+    const late = [n(tq), n(sq), R.cards.get(tq)?.type, R.cards.get(sq)?.type, R.cards.get(tq)?.gameScore];   // eleven minutes on
+    gS.away.score = 74; clock.now += 60e3; R.ctx.runAlertChecks(); await flush();
+    const after = [n(tq), n(sq)];
+    ok(first[0] === 1 && first[1] === 1 && first[2] === "milestone" && first[3] === "milestone" && moved[0] === 1 && moved[1] === 1 && moved[2] === first[4] && moved[3] > first[5]
+      && late[0] === 2 && late[1] === 2 && late[2] === "streak" && late[3] === "streak" && late[4] === first[4] && after.join() === "2,2",
+      "bridge v88: a season-best card for a quarter that is over is not sent again when the score moves (its header keeps the score it first showed), and ten minutes after its words last changed it is sent once more as a routine card; a half still being played goes on updating",
+      JSON.stringify({ first, moved, late, after }));
+  }
   // v19: the front is who, which foul and when; the season count is on the sub line and the back; a routine card, not a milestone.
   ok(c6("cc-ft-52-g5") && c6("cc-ft-52-g5").text === "Foul Guy (GSW) — 3rd foul, Q2 8:00" && /8 of 12 games this season/.test(c6("cc-ft-52-g5").sub) && /In early foul trouble in 8 of 12 games this season, fouled out once/.test(c6("cc-ft-52-g5").backHtml) && !/points in \d+ minutes/.test(c6("cc-ft-52-g5").backHtml)
     && c6("cc-ft-52-g5").type === "streak" && !c6("cc-ft-52-g5").statLine && !c6("cc-ft-54-g5"),
@@ -1356,7 +1374,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 87,
+        && r.ctx.CC_BRIDGE.version === 88,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
