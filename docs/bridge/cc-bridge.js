@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 86;
+  var VERSION = 87;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1870,6 +1870,12 @@ function teamStake(t, g) {
       : (placeAfter === 1 ? "the most all-time" : ord(placeAfter) + " all-time");
     // v44: level with the next name is its own moment ("ties Ray Allen (2,973) for 3rd all-time · 1 more passes him")
     // v60: no "1 more passes him" / "N from passing": the stat line has his total and the mark
+    // v87 (the user, 12/16, of "Scottie Barnes (TOR) — ties Antonio Davis (405) for 5th in Raptors history" with 0 blocks
+    // tonight: "this says Barnes ties Davis, as in present tense, but he tied him last game, so they are tied now"): "ties" is
+    // for a tie made tonight. A player who has added nothing tonight came in level: said as where he stands, and it is a
+    // chase card like any other (no "TIED" banner, no jump to the front).
+    if (tied && !(v > 0)) return { r: r, v: v, live: true, reached: false, need: 1, rank: rank, place: place, rows: rows, ahead: ahead, mine: mine, placeAfter: placeAfter,
+      text: r.who + " (" + r.team + ") — came into tonight level with " + ahead.name + " (" + ahead.now.toLocaleString() + ") for " + tail2 + (tierAfter ? ", one from the top " + tierAfter : "") };
     if (tied) return { r: r, v: v, live: true, reached: false, tied: true, need: 1, rank: Math.max(rank, 1e8), place: place, rows: rows, ahead: ahead, mine: mine, placeAfter: placeAfter,
       text: r.who + " (" + r.team + ") — ties " + ahead.name + " (" + ahead.now.toLocaleString() + ") for " + tail2 + " · " + mine.toLocaleString() + " " + (r.label || r.stat) };
     return { r: r, v: v, live: true, reached: false, need: need, rank: rank, place: place, rows: rows, ahead: ahead, mine: mine, placeAfter: placeAfter,

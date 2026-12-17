@@ -283,6 +283,25 @@ export async function bridgeChecks(ok, root, deps = {}) {
         "bridge v82: a career list is not passed in a game that counts for nothing (NBA Live's countsForRecords false): no record-chase card, where the same line in a season game passes Ray Allen",
         JSON.stringify([...tkU.cards.keys()]));
     }
+    {
+      // v87 (the user, 12/16, of Scottie Barnes level with Antonio Davis since his last game: "this says Barnes ties Davis, as in
+      // present tense, but he tied him last game, so they are tied now"): level before tip-off and nothing made tonight
+      const itemsWas = recordsData.items;
+      recordsData.boards = { fg3m: [{ name: "Stephen Curry", now: 4291 }, { name: "James Harden", now: 3442 }, { name: "Ray Allen", now: 2973 }, { name: "Klay Thompson", now: 2973 }, { name: "Damian Lillard", now: 2860 }] };
+      recordsData.items = [rec({ id: "6475", who: "Klay Thompson", team: "MIA", kind: "pass", stat: "fg3m", label: "3-pointers", now: 2973, need: 1, target: 2974, rank: 3, score: 4.2, pTonight: 0.9,
+        passing: { name: "Ray Allen", value: 2973, rank: 3 }, text: "Thompson: 1 3-pointer from passing Ray Allen (2,973) for 3rd all-time" })];
+      const gL = { ...gK, id: "gL", boxscore: { away: [], home: [pl("6475", { name: "Klay Thompson", tpm: 0 })] } };
+      const tl = run({ games: [gL] }); await flush(); tl.ctx.runAlertChecks(); await flush(); tl.ctx.runAlertChecks(); await flush();
+      const level = tl.cards.get("cc-rec-6475-fg3m-pass");
+      gL.boxscore.home[0].tpm = 1; tl.ctx.runAlertChecks(); await flush(); tl.ctx.runAlertChecks(); await flush();
+      const went = tl.cards.get("cc-rec-6475-fg3m-pass");
+      ok(level && level.text === "Klay Thompson (MIA) — came into tonight level with Ray Allen (2,973) for 3rd all-time" && level.icon === "📈 PASSING RAY ALLEN" && !/TIED|ties /.test(level.icon + level.text)
+        && level.statLine === "0 3-POINTERS TONIGHT · 2,973 CAREER · 2,973 RAY ALLEN (3RD)" && went && /— passes Ray Allen \(2,973\) for 3rd all-time · 2,974 3-pointers$/.test(went.text),
+        "bridge v87: a player level with the next name since before tonight is not said to tie him tonight (no TIED banner; 'came into tonight level with'); his first one tonight is the pass",
+        JSON.stringify([level && [level.icon, level.text, level.statLine], went && went.text]));
+      recordsData.items = itemsWas;
+      recordsData.boards = { fg3m: [{ name: "Stephen Curry", now: 4291 }, { name: "James Harden", now: 3442 }, { name: "Ray Allen", now: 2973 }, { name: "Klay Thompson", now: 2965 }, { name: "Damian Lillard", now: 2860 }] };
+    }
     ok(!far && near && near.text === "Klay Thompson (MIA) — chasing Ray Allen (2,973) for 3rd all-time" && near.icon === "📈 PASSING RAY ALLEN"
       && near.statLine === "6 3-POINTERS TONIGHT · 2,971 CAREER · 2,973 RAY ALLEN (3RD)" && JSON.stringify(near.chase) === '{"stat":"3pm","need":3,"name":"Klay Thompson"}'
       && tie && tie.text === "Klay Thompson (MIA) — ties Ray Allen (2,973) for 3rd all-time · 2,973 3-pointers" && tie.icon === "🤝 TIED" && tie.chase?.need === 1 && !/TO GO/.test(tie.statLine)
@@ -1337,7 +1356,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 86,
+        && r.ctx.CC_BRIDGE.version === 87,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

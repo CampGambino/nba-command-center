@@ -216,6 +216,8 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+  **v87 (0.357.0; the user, 12/16):** a list card says "ties" (the 🤝 TIED banner) only for a tie made tonight; a player
+  who came in level and has added nothing reads "came into tonight level with …" under the 📈 PASSING banner. No new field.
   **v86 (0.333.1; the user, 12/14): the flip side of a list card** (a franchise or all-time list, a season's list) shows
   everyone level with its last row, ten level rows at most and then "and N more at V", and writes "…" only when rows are
   left out between the list and the player's own row. Before, a player level with the fifth name pushed that name off

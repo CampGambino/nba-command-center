@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.357.0 (2026-12-16): bridge v87: "ties" on a list card only for a tie made tonight
+
+- **What:** `docs/bridge/cc-bridge.js` `livePass` (v87): a player level with the next name on a franchise, all-time or Cup list who has added nothing tonight no longer gets the 🤝 TIED card ("— ties Antonio Davis (405) for 5th in Raptors history · 405 blocks"). His card reads "— came into tonight level with Antonio Davis (405) for 5th in Raptors history" under the 📈 PASSING banner, at a chase card's own place in the queue. A tie made tonight still says "ties"; his next one is still the pass. `docs/NBA-LIVE.md` says so (no new field); `docs/bridge/version.json` 87.
+- **Why:** the user, 12/16, 10:20 PM, with the card on screen at 0 blocks tonight: "this says Barnes ties Davis, as in present tense, but he tied him last game, so they are tied now". A card wrong on screen, so it ships during games (rule 21's exception).
+- **Test:** 1 new in `tests/bridge.js` (level before tip-off with nothing made: the new words, no TIED banner; his first one is the pass); on the v86 bridge it fails with the card he saw; the v44 test (a tie made tonight says "ties") still passes; 1,988 pass.
+- **Unproven:** seen in the test harness only, not in NBA Live (it loads v87 on its next refresh). The home page's own wording of the same standing was not looked at.
+
 ## 0.356.0 (2026-12-16): the Stretches page: any run of games, or a calendar month, against history
 
 - **What:** new `docs/stretches.html` (Players menu, the index, the page check, the coverage map): pick games in a row (3 to 20) or a calendar month (any, or one; a least number of games), up to three floors (points, rebounds, assists, steals, blocks, threes a game; field goal % and 3-point % beside one of those), a first season and a player; it lists every player since 1973-74 with such a stretch, his best first, this season in bold, and keeps the question in the address. It reads the table, moved to `docs/ref/stretch-logs-2025-26.json.gz` (one copy, for the build and the page), and `docs/data/stretch-now.json`, this season's packed games, written by each build (`packNow` in `src/situations/stretches.js`). `KEEP` is now in one place (the finder, the tool and the page's rule that one floor be 25+ points, 12+ rebounds, 9+ assists, 2.5+ steals or blocks, or 4+ threes: below those the table is not whole). A stretch line's table links to the page with its own length and floors (`link`, drawn by `docs/index.html`).
