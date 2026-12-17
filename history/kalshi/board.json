@@ -292,8 +292,8 @@
   },
   "KXNBATEAMTOTAL": {
    "title": "NBA Team Total",
-   "events": 6,
-   "markets": 228
+   "events": 7,
+   "markets": 266
   },
   "KXNBA1STTEAMDEF": {
    "title": "NBA All-Defensive 1st Team",
@@ -327,8 +327,8 @@
   },
   "KXNBASPREAD": {
    "title": "NBA Spread",
-   "events": 7,
-   "markets": 231
+   "events": 8,
+   "markets": 264
   },
   "KXNBAAST": {
    "title": "NBA Player Assists",
@@ -362,8 +362,8 @@
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
-   "events": 7,
-   "markets": 56
+   "events": 8,
+   "markets": 64
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -667,8 +667,8 @@
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
-   "events": 7,
-   "markets": 203
+   "events": 8,
+   "markets": 232
   },
   "KXNBAFIRSTTIMECHAMP": {
    "title": "NBA First Time Champion",
@@ -730,12 +730,12 @@
   "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACOY-27": "Tuomas Iisalo 27%",
-  "KXNBASIXTH-27": "Jrue Holiday 24%",
-  "KXNBAEXEC-27": "Tim Connelly 29%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBASIXTH-27": "Jrue Holiday 27%",
   "KXNBAEAST-27": "Boston 23%",
-  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
