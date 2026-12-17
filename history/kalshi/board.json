@@ -553,7 +553,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 3,
-   "markets": 31
+   "markets": 32
   },
   "KXNBA1QTOTAL": {
    "title": "NBA 1st Quarter Total",
@@ -729,23 +729,23 @@
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACOY-27": "Tuomas Iisalo 27%",
+  "KXNBACOY-27": "Tuomas Iisalo 28%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
-  "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBAWEST1SEED-26": "San Antonio 54%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEAST-27": "Boston 22%",
+  "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
+  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBASOUTHEAST-26": "Miami 58%",
   "KXNBADPOY-27": "Victor Wembanyama 76%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
-  "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBAEAST1SEED-26": "Boston 44%",
-  "KXNBAMIMP-27": "Davion Mitchell 39%",
+  "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBAROY-27": "Darius Acuff Jr. 48%",
+  "KXNBAMIMP-27": "Davion Mitchell 37%",
   "KXNBANORTHWEST-26": "Minnesota 60%"
  }
 }
