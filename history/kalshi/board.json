@@ -358,7 +358,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 3,
-   "markets": 136
+   "markets": 137
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
@@ -493,7 +493,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 3,
-   "markets": 136
+   "markets": 137
   },
   "KXNBACENTRAL": {
    "title": "Pro Basketball Central Division Winner",
@@ -724,9 +724,9 @@
  "favorites": {
   "KXNBAATLANTIC-26": "Boston 60%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBARECORD-27BEST": "San Antonio 52%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACOY-27": "Tuomas Iisalo 28%",
@@ -744,8 +744,8 @@
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEAST1SEED-26": "Boston 44%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAROY-27": "Darius Acuff Jr. 48%",
   "KXNBAMIMP-27": "Davion Mitchell 37%",
+  "KXNBAROY-27": "Darius Acuff Jr. 48%",
   "KXNBANORTHWEST-26": "Minnesota 60%"
  }
 }
