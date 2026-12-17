@@ -68,7 +68,7 @@
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
    "events": 3,
-   "markets": 31
+   "markets": 33
   },
   "KXNBAPOSTASREC": {
    "title": "NBA Best Record by All-Star Break",
@@ -327,8 +327,8 @@
   },
   "KXNBASPREAD": {
    "title": "NBA Spread",
-   "events": 6,
-   "markets": 198
+   "events": 7,
+   "markets": 231
   },
   "KXNBAAST": {
    "title": "NBA Player Assists",
@@ -358,12 +358,12 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 3,
-   "markets": 140
+   "markets": 141
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
-   "events": 6,
-   "markets": 48
+   "events": 7,
+   "markets": 56
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -428,7 +428,7 @@
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 3,
-   "markets": 31
+   "markets": 33
   },
   "KXNBAJERSEYEXACT": {
    "title": "NBA Jersey Sales Exact Sales",
@@ -473,7 +473,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 3,
-   "markets": 157
+   "markets": 158
   },
   "KXNBAPLAYERHIGHSCORE": {
    "title": "NBA Highest Scoring Performance in Regular Season",
@@ -493,7 +493,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 3,
-   "markets": 140
+   "markets": 141
   },
   "KXNBACENTRAL": {
    "title": "Pro Basketball Central Division Winner",
@@ -667,8 +667,8 @@
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
-   "events": 6,
-   "markets": 174
+   "events": 7,
+   "markets": 203
   },
   "KXNBAFIRSTTIMECHAMP": {
    "title": "NBA First Time Champion",
@@ -731,21 +731,21 @@
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACOY-27": "Tuomas Iisalo 27%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEAST-27": "Boston 23%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
   "KXNBASOUTHEAST-26": "Miami 58%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBADPOY-27": "Victor Wembanyama 77%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEAST1SEED-26": "Boston 44%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAMIMP-27": "Davion Mitchell 38%",
-  "KXNBANORTHWEST-26": "Minnesota 60%",
-  "KXNBAROY-27": "Darius Acuff Jr. 47%"
+  "KXNBAMIMP-27": "Davion Mitchell 37%",
+  "KXNBAROY-27": "Darius Acuff Jr. 47%",
+  "KXNBANORTHWEST-26": "Minnesota 60%"
  }
 }
