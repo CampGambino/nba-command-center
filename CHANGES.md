@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.365.0 (2026-12-17), bridge v90: a quarter's place since 1996-97 on the live quarter card
+
+0.361.0 put a quarter's place since 1996-97 on the morning page; the live card still said only where it stood this season. Now the live card says both.
+
+- **What:**
+  - **Bridge v90** (`docs/bridge/cc-bridge.js` `sinceQuarter`, `SINCE_TOP = 5`): the season-best quarter card (`cc-sq-<player>-<quarter>`) and the line the bridge adds to NBA Live's own quarter card (`qexp-…`) end with the quarter's place since 1996-97 when it is in the top five, among quarters of its own number and among all quarters: "31 points in the 1st quarter: the most in a quarter this season; tied for the 2nd-most in a 1st quarter since 1996-97; tied for the 5th-most in any quarter". This season's other quarters count in the place. A quarter outside the top five reads as before. No new card or key; overtime gets nothing.
+  - **The lists** (`src/situations/bestperiods.js` `quarterTop`; `scripts/flow.js`): `docs/data/flowstats.json` gains `quarterTop`, the five best quarters since 1996-97 through last season for each quarter number and for any quarter, everything level with the fifth kept (1,264 bytes from `src/data/big-quarters.json`).
+  - `docs/NBA-LIVE.md`: the v90 entry and the new field (rule 15). NBA Live reads nothing new.
+- **Why:** the user, 12/17, of a post on the most points in a first quarter since 1996-97: "are we tracking this type of information"; "I think top five is better than threshold of 25 points."
+- **Test:** 3 new (the bridge's own card with and without the lists and for a quarter outside the top five; NBA Live's own card; the lists). On the published code the two bridge tests fail and the third stops on the missing function. 2,013 pass. All 13 games of 12/16 replayed on v89 and on v90 with the lists added to that night's file: 76 cards at the end both ways, one differs, Doncic's 31-point 1st quarter, which gains "tied for the 2nd-most in a 1st quarter since 1996-97; tied for the 5th-most in any quarter" (Love 34, Adebayo 31; the post's own list); no errors. A local Game Flow run wrote the field.
+- **Unproven:** not seen in NBA Live; the front of the card is now a long line and how it wraps there is unknown. The lists end with last season, so a place counts this season only through the 30 quarters `flowstats.json` keeps, enough while this season's 30th-best quarter (18 points now) is under the lowest fifth place in the lists (25, for 2nd quarters). Playoff quarters are not in the lists.
+
 ## 0.364.0 (2026-12-17): the 12/16 home page review, findings 11 and 12 (in part) and one more row of 7
 
 The review is `claude/site-review-2026-12-16.md`; 0.362.0 and 0.363.0 fixed 1 to 6, 8, 9, 10, 13, five rows of 7 and five pairs of 16. Fixed here: the two rules of 11 that a sentence can settle, the undated one-game feats of 12 that the box scores can date, and Houston's row of 7. Still open: five rows of 7, two of 11, the quarter and half feats of 12, 14, 15, the rest of 16, and the five judgment calls, which are the user's.

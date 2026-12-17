@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 89;
+  var VERSION = 90;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2559,6 +2559,30 @@ function teamStake(t, g) {
     return "Q" + q + " " + Math.floor(left / 60) + ":" + String(Math.round(left % 60)).padStart(2, "0");
   }
   var md = function (d) { return d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) : ""; };
+  // v90 (the user, 12/17, of a post on Luka Dončić's 31-point 1st quarter, "Most points scored in the first quarter in the
+  // play-by-play era (since 1996-97)": "are we tracking this type of information"; of the place on the page and on the live
+  // card for a quarter in that list's top five: "I think top five is better than threshold of 25 points"): where a quarter
+  // stands among every regular-season quarter since 1996-97, for its own quarter number and for any quarter, said only in
+  // the top SINCE_TOP. The lists through last season are flowstats.json `quarterTop`; this season's other quarters come
+  // from the season's own list. -> "tied for the 2nd-most in a 1st quarter since 1996-97; tied for the 5th-most in any
+  // quarter", or "".
+  var SINCE_TOP = 5;
+  function sinceQuarter(k, v, others) {
+    var T = state.flow && state.flow.quarterTop;
+    if (!T || !T.q || !T.any || !(k >= 1 && k <= 4) || !(v > 0)) return "";
+    var place = function (past, now) {
+      if (!past || past.length < SINCE_TOP) return null;
+      var all = past.map(function (r) { return Number(r[0]) || 0; }).concat(now.map(function (x) { return Number(x.pts) || 0; }));
+      return { r: 1 + all.filter(function (x) { return x > v; }).length, tied: all.some(function (x) { return x === v; }) };
+    };
+    var reg = (others || []).filter(function (x) { return x.q >= 1 && x.q <= 4; });
+    var own = place(T.q[k] || T.q[String(k)], reg.filter(function (x) { return x.q === k; })), any = place(T.any, reg);
+    var say = function (P, what) { return (P.tied ? "tied for the " : "the ") + (P.r === 1 ? "most" : ord(P.r) + "-most") + " in " + what; };
+    var parts = [];
+    if (own && own.r <= SINCE_TOP) parts.push(say(own, "a " + qName(k) + " since " + T.since));
+    if (any && any.r <= SINCE_TOP) parts.push(say(any, parts.length ? "any quarter" : "a quarter since " + T.since));
+    return parts.join("; ");
+  }
   function placeText(list, v, what) {
     var better = list.filter(function (x) { return x.pts > v; }).length;
     var tied = list.filter(function (x) { return x.pts === v; }).length;
@@ -2654,7 +2678,8 @@ function teamStake(t, g) {
     var others = L.filter(function (x) { return !own(x); });
     if (v < Q_MIN || placeOnList(others, v) > SEASON_TOP) { delete state.decorated[key]; return card; }
     state.decorated[key] = 1;
-    var line = placeText(others, v, "in a quarter");
+    var line = placeText(others, v, "in a quarter"), era = sinceQuarter(k, v, others);   // v90: and its place since 1996-97
+    if (era) line += "; " + era;
     return Object.assign({}, card, {
       sub: (card.sub ? card.sub + " · " : "") + line.charAt(0).toUpperCase() + line.slice(1),
       backHtml: (card.backHtml || "") + seasonBack("📅 This season · points in a quarter", L, own, qRow, 5),
@@ -3159,7 +3184,7 @@ function teamStake(t, g) {
           if (state.decorated[theirs] && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(theirs)) { state.merged[sqKey] = 1; dropCard(sqKey); continue; }
           if (state.merged[sqKey] && live) continue;
           fire(sqKey, settled(sqKey, !live || k < per, rare({ icon: "📅 SEASON-BEST QUARTER",
-            text: name + " (" + team + ") — " + v + " points in the " + qName(k) + ": " + placeText(othersQ, v, "in a quarter"),
+            text: name + " (" + team + ") — " + v + " points in the " + qName(k) + ": " + placeText(othersQ, v, "in a quarter") + (function (e) { return e ? "; " + e : ""; })(sinceQuarter(k, v, othersQ)),
             backHtml: seasonBack("📅 This season · points in a quarter", S.quarters, ownQ, qRow, 10, allTime(k === 1 ? [["quarter", "NBA record"], ["firstQuarter", "1st-quarter record"]] : [["quarter", "NBA record"]])),
             statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow" })));
         }

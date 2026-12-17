@@ -25,6 +25,17 @@ export function quartersSince(big, flow, nameOf = (id, n) => n) {
   const now = (flow?.quarters || []).filter((y) => y.q >= 1 && y.q <= 4 && y.date > big.last).map((y) => ({ pts: y.pts, q: y.q, name: nameOf(y.id, y.name), date: y.date, opp: y.opp, id: y.id }));
   return { since: big.since, rows: [...old, ...now] };
 }
+/**
+ * 0.365.0: the lists the live quarter card needs (bridge v90), through last season: every quarter at or above the fifth-best
+ * of its quarter number, and of any quarter. -> { since, through, q: { 1: [[pts, name, date, opp]], … 4 }, any: [...] } or
+ * null. This season's quarters are added on the card from the season's own list.
+ */
+export function quarterTop(big, keep = BEST.since) {
+  if (!big?.q || !big.players) return null;
+  const rows = big.q.map((r) => [r[5], big.players[r[1]]?.[0] || "", r[0], r[3], r[4]]).sort((a, b) => b[0] - a[0] || (a[2] < b[2] ? -1 : 1));
+  const cut = (list) => { const floor = list[Math.min(keep, list.length) - 1]?.[0] ?? 0; return list.filter((r) => r[0] >= floor).map((r) => r.slice(0, 4)); };
+  return { since: big.since, through: big.through || null, q: Object.fromEntries([1, 2, 3, 4].map((k) => [k, cut(rows.filter((r) => r[4] === k))])), any: cut(rows) };
+}
 export function bestPeriodLines({ flow, since, nameOf = (id, n) => n, big = null }) {
   const out = [], H = quartersSince(big, flow, nameOf);
   // 0.361.0: where a quarter stands since 1996-97, for its own quarter number and for any quarter

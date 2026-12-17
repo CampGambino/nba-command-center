@@ -592,6 +592,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v88: a season-best card for a quarter that is over is not sent again when the score moves (its header keeps the score it first showed), and ten minutes after its words last changed it is sent once more as a routine card; a half still being played goes on updating",
       JSON.stringify({ first, moved, late, after }));
   }
+  {
+    // v90 (the user, 12/17: "I think top five is better than threshold of 25 points"): a quarter's place since 1996-97 on the
+    // live card, for its own quarter number and for any quarter, in the top five only
+    const keep = flowData, top = { since: "1996-97", through: "2025-26",
+      q: { 1: [[34, "Kevin Love", "2016-11-23", "POR"], [31, "Bam Adebayo", "2026-03-10", "WAS"], [29, "Devin Booker", "2024-01-26", "IND"], [28, "CJ McCollum", "2018-01-31", "CHI"], [28, "Luka Doncic", "2022-12-27", "NYK"]],
+        2: [[30, "A", "2010-01-01", "X"], [29, "B", "2011-01-01", "X"], [28, "C", "2012-01-01", "X"], [27, "D", "2013-01-01", "X"], [27, "E", "2014-01-01", "X"]], 3: [], 4: [] },
+      any: [[37, "Klay Thompson", "2015-01-23", "SAC"], [34, "Kevin Love", "2016-11-23", "POR"], [33, "Carmelo Anthony", "2008-12-10", "MIN"], [32, "Karl-Anthony Towns", "2022-03-14", "SAS"], [31, "Bam Adebayo", "2026-03-10", "WAS"]] };
+    const gE = JSON.parse(JSON.stringify(g5)); gE.boxscore.away[0].pts = 33; gE.boxscore.away[0].qtrPts = [31, 2];
+    const card = async (flow) => { flowData = flow; const R = run({ games: [JSON.parse(JSON.stringify(gE))], extra: { computeOnCourt: () => court } }); await flush(); R.ctx.runAlertChecks(); await flush(); return R.cards.get("cc-sq-40-1")?.text || null; };
+    const withTop = await card({ ...keep, quarterTop: top }), without = await card(keep);
+    const low = await (async () => { flowData = { ...keep, quarterTop: top }; const R = run({ games: [JSON.parse(JSON.stringify(g5))], extra: { computeOnCourt: () => court } }); await flush(); R.ctx.runAlertChecks(); await flush(); return R.cards.get("cc-sq-40-1")?.text || null; })();
+    flowData = keep;
+    ok(withTop === "P40 (GSW) — 31 points in the 1st quarter: the most in a quarter this season; tied for the 2nd-most in a 1st quarter since 1996-97; tied for the 5th-most in any quarter"
+      && without === "P40 (GSW) — 31 points in the 1st quarter: the most in a quarter this season" && low && !/since 1996-97/.test(low),
+      "bridge v90: the live season-best quarter card says the quarter's place since 1996-97 when it is in the top five, among quarters of its own number and among all quarters (flowstats.json quarterTop with this season's on top); a quarter outside that top five, and a file without the lists, read as before",
+      JSON.stringify({ withTop, without, low }));
+  }
   // v19: the front is who, which foul and when; the season count is on the sub line and the back; a routine card, not a milestone.
   ok(c6("cc-ft-52-g5") && c6("cc-ft-52-g5").text === "Foul Guy (GSW) — 3rd foul, Q2 8:00" && /8 of 12 games this season/.test(c6("cc-ft-52-g5").sub) && /In early foul trouble in 8 of 12 games this season, fouled out once/.test(c6("cc-ft-52-g5").backHtml) && !/points in \d+ minutes/.test(c6("cc-ft-52-g5").backHtml)
     && c6("cc-ft-52-g5").type === "streak" && !c6("cc-ft-52-g5").statLine && !c6("cc-ft-54-g5"),
@@ -919,6 +936,17 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(theirs && theirs.icon === "💥 QUARTER EXPLOSION" && theirs.text === "P80 (GS) — 4th quarter explosion" && theirs.sub === "The 5th-most in a quarter this season"
       && /^<div class="alert-back-title">🏆 points in a quarter<\/div><div class="alert-back-title">📅 This season/.test(theirs.backHtml) && !dup && !mid && end && end.live === false && tE.cards.get("cc-sq-81-1"),
       "bridge v9 (0.72.3): NBA Live's quarter card gets the season place and list added (its text, icon and all-time list untouched) and no second card fires; ours waits for the final once NBA Live's is gone", [theirs && theirs.sub, !!dup, !!mid, end && end.text].join(" | "));
+    {
+      // v90: the same place since 1996-97 on the line the bridge adds to NBA Live's own quarter card
+      const keepF = flowData, row = (n) => [n, "Old " + n, "2010-01-0" + (n % 9 + 1), "X"];
+      flowData = { ...keepF, quarterTop: { since: "1996-97", through: "2025-26", q: { 1: [], 2: [], 3: [], 4: [22, 21, 19, 18, 17].map(row) }, any: [40, 39, 38, 37, 36].map(row) } };
+      const tE2 = run({ games: mk(), extra: { runAlertChecks: function () { this.fireStory("qexp-gX-80-4", { type: "streak", icon: "💥 QUARTER EXPLOSION", text: "P80 (GS) — 4th quarter explosion", sub: "", statLine: "19 Q4 PTS", backHtml: "", live: true, gameId: "gX" }); } } });
+      await flush(); tE2.ctx.runAlertChecks(); await flush();
+      const sub2 = tE2.cards.get("qexp-gX-80-4")?.sub;
+      flowData = keepF;
+      ok(sub2 === "The 5th-most in a quarter this season; tied for the 3rd-most in a 4th quarter since 1996-97" && theirs.sub === "The 5th-most in a quarter this season",
+        "bridge v90: NBA Live's own quarter card gets the place since 1996-97 after the season place (a 19-point 4th quarter, third among 4th quarters and outside the five best of any quarter, says only the first); without the lists the line is as before", JSON.stringify([sub2, theirs.sub]));
+    }
     const tF = run({ games: mk(), extra: { runAlertChecks: function () { this.fireStory("qexp-gX-80-4", { icon: "💥 QUARTER EXPLOSION", text: "x", sub: "", gameId: "gX" }); this.fireStory("other-key", { icon: "A", text: "b", sub: "c" }); } } });
     flowData = null;
     await flush(); tF.ctx.runAlertChecks(); await flush();
@@ -1374,7 +1402,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 89,
+        && r.ctx.CC_BRIDGE.version === 90,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

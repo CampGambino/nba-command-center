@@ -3900,7 +3900,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 89;/.test(br) && /\{"version": 89\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 90;/.test(br) && /\{"version": 90\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -14007,6 +14007,17 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /lastNight\[i\] = conv\(lastNight\[i\]\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
     "0.361.0: a quarter in the top five since 1996-97 says so, among quarters of its own number and among all quarters, with who it tied and the most, and carries the list as its table; a quarter in that top five is a line even outside the season's three best; overtime and halves are as before, and so is every line without the file",
     JSON.stringify(L.map((l) => [l.score, l.text])));
+
+  // 0.365.0, bridge v90: the same lists, cut to what the live card needs, in flowstats.json
+  {
+    const T = BP.quarterTop(big, 3), flowSrc = fs.readFileSync(path.join(root, "scripts", "flow.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+    ok(T && T.since === "1996-97" && T.through === "2025-26" && JSON.stringify(T.q[1]) === JSON.stringify([[34, "Kevin Love", "2016-11-23", "POR"], [31, "Bam Adebayo", "2026-03-10", "WAS"], [29, "Devin Booker", "2024-01-26", "IND"]])
+      && JSON.stringify(T.any.map((r) => r[0])) === "[37,34,33]" && T.q[2].length === 1 && T.q[4].length === 0 && BP.quarterTop(null) === null && BP.quarterTop({}) === null
+      && JSON.stringify(BP.quarterTop({ ...big, q: [...big.q, ["2001-01-01", 7, "AAA", "BBB", 1, 29]] }, 3).q[1].map((r) => r[0])) === "[34,31,29,29]"
+      && /big-quarters\.json/.test(flowSrc) && /\.\.\.\(quarterTop \? \{ quarterTop \} : \{\}\)/.test(flowSrc) && /`quarterTop`/.test(page) && /\*\*v90 \(0\.365\.0/.test(page),
+      "0.365.0: flowstats.json carries the best quarters since 1996-97 for the live card (each quarter number and any quarter, the top N with everything level with the Nth kept, most first and the earlier date first on a tie; nothing without the file), the Game Flow step writes it, and NBA-LIVE.md names the field",
+      JSON.stringify(T));
+  }
 
   const hist = { from: "1973-74", feats: ["pts20", "pts30", "pts40", "pts50", "reb15", "reb20", "ast10", "ast15", "dd", "td"], young: {}, old: {}, over35: {}, teenHigh: { pts: [], reb: [], ast: [] }, names: { b: "Bron J" },
     teen: { b: { games: 100, pts: 2000, reb: 500, ast: 500, pts30: 20, pts20: 62 }, f: { games: 70, pts: 1400, reb: 400, ast: 300, pts30: 11, pts20: 34 } } };

@@ -133,7 +133,10 @@ try {
   // 0.273.0: in history/, which the build commits and the site does not publish: the next build's situations.js reads it.
   if (zones) fs.writeFileSync(path.join(root, "history", "shotzones.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...zones }));
   fs.writeFileSync(path.join(root, "docs", "data", "l2m-players.json"), JSON.stringify({ generatedAt: new Date().toISOString(), through: entries.reduce((d, e) => (e.row?.d > d ? e.row.d : d), ""), games: l2m.games, players: l2m.players, teams: l2m.teams }));
-  fs.writeFileSync(path.join(root, "docs", "data", "flowstats.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...rest, l2m: { games: l2m.games, teams: l2m.teams, top: l2m.players.slice(0, 15) } }));
+  // 0.365.0 (bridge v90): the best quarters since 1996-97 through last season, for the live quarter card's place on that list
+  let quarterTop = null;
+  try { const { quarterTop: qt } = await import("../src/situations/bestperiods.js"); const bqf = path.join(root, "src", "data", "big-quarters.json"); quarterTop = fs.existsSync(bqf) ? qt(JSON.parse(fs.readFileSync(bqf, "utf8"))) : null; } catch (e) { console.error("quarter top:", e.message); }
+  fs.writeFileSync(path.join(root, "docs", "data", "flowstats.json"), JSON.stringify({ season, updated: new Date().toISOString(), ...rest, ...(quarterTop ? { quarterTop } : {}), l2m: { games: l2m.games, teams: l2m.teams, top: l2m.players.slice(0, 15) } }));
   // Game Flow's Scoring highs and Assist leaderboard read this one file instead of every game's (0.60).
   fs.writeFileSync(path.join(root, "docs", "data", "flow", `${season}-lite.json`), JSON.stringify({ season, v: 1, games: lite }));
   // 0.343.0 (the user, 12/14: "make sure nothing is lost from game center"): this season's Scoring highs for Records

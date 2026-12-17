@@ -216,6 +216,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+  **v90 (0.365.0; the user, 12/17):** a quarter's place since 1996-97 on the live quarter cards. The bridge's season-best
+  quarter card (`cc-sq-<player>-<quarter>`) and the line it adds to NBA Live's own quarter card (`qexp-…`, the `sub`) end
+  with "; tied for the 2nd-most in a 1st quarter since 1996-97; tied for the 5th-most in any quarter" when the quarter is
+  in that list's top five. The lists through last season are a new field of `data/flowstats.json`, `quarterTop`
+  (`{ since, through, q: { 1..4: [[pts, name, date, opp]] }, any: [...] }`); NBA Live reads nothing new. No new card, key or field on a card.
   **v89 (0.359.0; the user, 12/16 and 12/17):** two guards no longer hold a game's cards until NBA Live is refreshed. A box
   score that keeps changing and stays 5 or more from the score is read again after 60 seconds (one standing still is held
   as before); a score read far too high stops shutting out the true, lower score once that score has kept moving for 60
@@ -422,7 +427,7 @@ cards built on it are not made. The fields read from each are in [DATA.md](DATA.
 | `data/watch.json` | Chases and passes from the teams' game notes (the main file) |
 | `data/tonight.json` | Each game's storylines before tip-off; the big names |
 | `data/records.json` | Career records: all-time lists, round numbers, franchise and NBA Cup marks |
-| `data/flowstats.json` | This season's best quarters and halves, foul trouble, leads lost |
+| `data/flowstats.json` | This season's best quarters and halves, foul trouble, leads lost; `quarterTop`, the best quarters since 1996-97 through last season (v90) |
 | `data/teammarks.json` | Each franchise's single-game team marks |
 | `data/teamlive.json` | The NBA's team marks this season with the list behind each (`lists`, v81: the back of a season-mark card), and the runs tonight's games can end |
 | `data/cupbests.json` | The NBA Cup's single-game marks, by round |
