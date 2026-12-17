@@ -533,7 +533,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 3,
-   "markets": 161
+   "markets": 165
   },
   "KXNBA1HSPREAD": {
    "title": "NBA 1st Half Spread",
@@ -725,27 +725,27 @@
   "KXNBAATLANTIC-26": "Boston 63%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBARECORD-27BEST": "San Antonio 52%",
-  "KXNBARECORD-27WORST": "Sacramento 64%",
-  "KXNBACONF-27": "Western Conference 61%",
   "KXNBA-27": "San Antonio 26%",
+  "KXNBARECORD-27BEST": "San Antonio 52%",
+  "KXNBARECORD-27WORST": "Sacramento 63%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBACOY-27": "Tuomas Iisalo 28%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBAEAST-27": "Boston 23%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
   "KXNBASOUTHEAST-26": "Miami 58%",
   "KXNBADPOY-27": "Victor Wembanyama 77%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEAST1SEED-26": "Boston 44%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAMIMP-27": "Davion Mitchell 37%",
-  "KXNBAROY-27": "Darius Acuff Jr. 49%",
-  "KXNBANORTHWEST-26": "Minnesota 60%"
+  "KXNBANORTHWEST-26": "Minnesota 60%",
+  "KXNBAMIMP-27": "Davion Mitchell 38%",
+  "KXNBAROY-27": "Darius Acuff Jr. 49%"
  }
 }
