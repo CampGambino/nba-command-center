@@ -1,16 +1,16 @@
 {
- "at": "2026-12-17T17:02:39.451Z",
+ "at": "2026-12-17T17:32:48.188Z",
  "api": "https://external-api.kalshi.com/trade-api/v2",
- "calls": 213,
+ "calls": 221,
  "series": 321,
  "seriesOpen": 144,
  "events": 562,
- "markets": 13702,
- "game": 7037,
- "priced": 13702,
+ "markets": 13705,
+ "game": 7040,
+ "priced": 13705,
  "rebased": 2,
- "moves": 14,
- "alerts": 0,
+ "moves": 30,
+ "alerts": 1,
  "firstLook": false,
  "webhook": true
 }

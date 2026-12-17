@@ -103,7 +103,7 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 3,
-   "markets": 152
+   "markets": 153
   },
   "KXNBATOPDRAFT": {
    "title": "NBA Top Draft Pick",
@@ -158,7 +158,7 @@
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 3,
-   "markets": 32
+   "markets": 33
   },
   "KXNBAPOTM": {
    "title": "NBA Player of the Month",
@@ -418,7 +418,7 @@
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
    "events": 3,
-   "markets": 10
+   "markets": 11
   },
   "KXNBA2NDTEAMDEF": {
    "title": "NBA All-Defensive 2nd Team",
@@ -722,10 +722,10 @@
   }
  },
  "favorites": {
-  "KXNBAATLANTIC-26": "Boston 60%",
+  "KXNBAATLANTIC-26": "Boston 63%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBARECORD-27BEST": "San Antonio 52%",
-  "KXNBARECORD-27WORST": "Sacramento 63%",
+  "KXNBARECORD-27WORST": "Sacramento 64%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
@@ -736,16 +736,16 @@
   "KXNBAEAST-27": "Boston 23%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
   "KXNBASOUTHEAST-26": "Miami 58%",
-  "KXNBAPACIFIC-26": "Los Angeles L 85%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBADPOY-27": "Victor Wembanyama 76%",
+  "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEAST1SEED-26": "Boston 44%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAMIMP-27": "Davion Mitchell 37%",
   "KXNBAROY-27": "Darius Acuff Jr. 49%",
-  "KXNBANORTHWEST-26": "Minnesota 60%"
+  "KXNBANORTHWEST-26": "Minnesota 60%",
+  "KXNBAMIMP-27": "Davion Mitchell 37%"
  }
 }
