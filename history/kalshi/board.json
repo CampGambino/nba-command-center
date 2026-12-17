@@ -158,7 +158,7 @@
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 3,
-   "markets": 31
+   "markets": 32
   },
   "KXNBAPOTM": {
    "title": "NBA Player of the Month",
@@ -282,8 +282,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 2,
-   "markets": 9
+   "events": 3,
+   "markets": 12
   },
   "KXNBACOY": {
    "title": "NBA Coach of the Year",
@@ -322,8 +322,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 2,
-   "markets": 9
+   "events": 3,
+   "markets": 12
   },
   "KXNBASPREAD": {
    "title": "NBA Spread",
@@ -724,18 +724,18 @@
  "favorites": {
   "KXNBAATLANTIC-26": "Boston 60%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
-  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBARECORD-27BEST": "San Antonio 52%",
-  "KXNBARECORD-27WORST": "Sacramento 62%",
-  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBARECORD-27WORST": "Sacramento 63%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBA-27": "San Antonio 26%",
-  "KXNBACOY-27": "Tuomas Iisalo 30%",
-  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBACOY-27": "Tuomas Iisalo 27%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
-  "KXNBAEAST-27": "Boston 22%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBAEAST-27": "Boston 22%",
   "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
