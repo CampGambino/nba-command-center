@@ -303,7 +303,7 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 3,
-   "markets": 118
+   "markets": 125
   },
   "KXNBAONE3PT": {
    "title": "NBA Players to Make One Three",
@@ -333,7 +333,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 3,
-   "markets": 118
+   "markets": 125
   },
   "KXNBAASSTARTERS": {
    "title": "NBA All-Star Starters",
@@ -463,7 +463,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 3,
-   "markets": 99
+   "markets": 100
   },
   "KXNBAHALLOFFAME": {
    "title": "Pro Basketball Hall of Fame",
@@ -730,22 +730,22 @@
   "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACOY-27": "Tuomas Iisalo 28%",
+  "KXNBASIXTH-27": "Jrue Holiday 24%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
-  "KXNBAEAST-27": "Boston 22%",
+  "KXNBAEAST-27": "Boston 23%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
-  "KXNBASIXTH-27": "Jrue Holiday 24%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
+  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBASOUTHEAST-26": "Miami 58%",
   "KXNBADPOY-27": "Victor Wembanyama 76%",
+  "KXNBAEAST1SEED-26": "Boston 44%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAEAST1SEED-26": "Boston 44%",
-  "KXNBAROY-27": "Darius Acuff Jr. 48%",
   "KXNBAMIMP-27": "Davion Mitchell 37%",
+  "KXNBAROY-27": "Darius Acuff Jr. 49%",
   "KXNBANORTHWEST-26": "Minnesota 60%"
  }
 }
