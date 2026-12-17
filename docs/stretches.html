@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Command Center · Stretches</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaef; --muted: #9aa3b2; --faint: #6b7383;
+    --accent: #4f9cf7; --good: #3fbf7f; --warn: #e5a93b; --bad: #e5604f; --live: #ff4d6d;
+    --radius: 12px;
+  }
+  @media all {
+    :root { --bg: #f5f6f8; --panel: #fff; --panel2: #f0f2f5; --line: #e1e4ea; --text: #161a22; --muted: #5b6474; --faint: #8a93a3; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 16px 8px; max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  main { max-width: 980px; margin: 0 auto; padding: 0 12px 40px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 22px 4px 10px; }
+  .games { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; }
+  .game { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-width: 170px; }
+  .game .teams { font-weight: 650; }
+  .game .state { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .game.live { border-color: var(--live); }
+  .game.live .state { color: var(--live); font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; display: grid; grid-template-columns: 58px 1fr; gap: 12px; }
+  .card.hit { border-color: var(--good); }
+  .pct { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px;
+         background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--panel2) 0); position: relative; }
+  .pct::before { content: ""; position: absolute; inset: 6px; background: var(--panel); border-radius: 50%; }
+  .pct span { position: relative; }
+  .card.hit .pct { background: var(--good); }
+  .card.hit .pct::before { background: var(--good); }
+  .card.hit .pct span { color: #fff; }
+  .who { font-weight: 650; }
+  .team { color: var(--faint); font-weight: 500; font-size: 12px; margin-left: 4px; }
+  .what { margin-top: 2px; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
+  .chip.review { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+  .chip.out { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+  .chip.dtd { color: var(--warn); }
+  .chip.live { color: var(--live); border-color: var(--live); font-weight: 600; }
+  .chip.hit { color: var(--good); border-color: var(--good); font-weight: 600; }
+  details { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--faint); }
+  details ul { margin: 4px 0 0 16px; padding: 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: var(--panel2); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 2px 10px; }
+  select, input[type=search] { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 14px; }
+  label { color: var(--muted); font-size: 13px; }
+  button { background: var(--panel); color: var(--accent); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  .empty { color: var(--faint); padding: 12px 4px; }
+  footer { color: var(--faint); font-size: 12px; max-width: 980px; margin: 0 auto; padding: 0 16px 30px; }
+  .warn-banner { background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; margin: 10px 0; }
+  @media (max-width: 600px) { .hide-sm { display: none; } }
+  nav { display: flex; flex-wrap: wrap; row-gap: 4px; gap: 14px; margin-top: 6px; font-size: 13.5px; }
+  nav a { color: var(--muted); text-decoration: none; padding-bottom: 2px; }
+  nav a.on { color: var(--text); border-bottom: 2px solid var(--accent); }
+  .match { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+  .match h3 { margin: 0 0 6px; font-size: 15px; }
+  .match table { border: 0; background: transparent; table-layout: fixed; }
+  .match td, .match th { padding: 5px 6px; font-size: 13px; }
+  .match col.l { width: 42%; } .match col.t { width: 19%; } .match col.b { width: 20%; }
+  .matches { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+  @media (max-width: 600px) { .match td, .match th { padding: 5px 4px; font-size: 12.5px; } }
+  .match th.c, .match td.c { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .match th.c.team-h { color: var(--text); font-weight: 700; font-size: 13px; }
+  .match td.base, .match th.base { color: var(--faint); }
+  th.num { text-align: right; }
+  .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+  .scroll { overflow-x: auto; border-radius: var(--radius); }
+  .scroll table { min-width: 860px; }
+  th.sort { cursor: pointer; }
+  th.sort.on { color: var(--accent); }
+  .hi { color: var(--good); }
+  .lo { color: var(--bad); }
+  .hi.strong, .lo.strong { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .flag { color: var(--warn); }
+  .key { color: var(--muted); font-size: 12.5px; margin: 0 4px 8px; }
+  .key b.hi, .key b.lo { font-weight: 650; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .toggle button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; color: var(--muted); }
+  .toggle button.on { background: var(--accent); color: #fff; }
+  .odd { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0; margin: 0; list-style: none; }
+  .odd li { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .odd li:last-child { border-bottom: 0; }
+  .odd .luck { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  header, main, footer { max-width: 1180px; }
+  .nets { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; }
+  .net { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; min-width: 175px; }
+  .net .teams { font-weight: 650; }
+  .net .state { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .net.today { border-color: var(--accent); }
+  td.chg { font-weight: 650; }
+  /* 0.216.0: the chart view. One stat a row as two marks on a shared scale (open: League Pass, filled: national TV). */
+  .track { position: relative; display: inline-block; width: 260px; max-width: 34vw; height: 16px; vertical-align: middle; }
+  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line); }
+  .track .seg { position: absolute; top: 5px; height: 6px; border-radius: 3px; background: var(--muted); opacity: .55; }
+  .track .seg.hi { background: var(--good); opacity: .8; } .track .seg.lo { background: var(--bad); opacity: .8; }
+  .track .dot { position: absolute; top: 2px; width: 12px; height: 12px; border-radius: 50%; margin-left: -6px; box-sizing: border-box; }
+  .track .dot.lp { background: var(--panel); border: 2px solid var(--muted); } .track .dot.nat { background: var(--text); }
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 1px 4px 1px 0; font-size: 12px; white-space: nowrap; }
+  .chip.hi { color: var(--good); } .chip.lo { color: var(--bad); }
+  td.big { font-size: 16px; font-weight: 700; }
+  .small { color: var(--faint); font-size: 12px; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--line); margin-left: 4px; white-space: normal; display: inline-block; max-width: 100%; box-sizing: border-box; } /* 0.107.2: a long badge wraps inside its card (it ran over the next one) */
+  .badge.confirmed { color: var(--good); border-color: var(--good); }
+  .badge.added { color: var(--accent); border-color: var(--accent); font-weight: 650; }
+  .badge.dropped { color: var(--bad); border-color: var(--bad); font-weight: 650; }
+  .badge.changed { color: var(--warn); border-color: var(--warn); font-weight: 650; }
+  .badge.guide { color: var(--faint); }
+  .net.dropped { opacity: .65; }
+  .net.dropped .teams { text-decoration: line-through; }
+  #teams th.sort { cursor: pointer; }
+  .flexbox { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: var(--radius); padding: 8px 12px; margin: 8px 0 4px; font-size: 13.5px; }
+  .tip { margin: 8px 0 10px; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 10px; font-size: .95em; } .more { color: var(--accent); font-size: .85em; text-decoration: underline; white-space: nowrap; }
+  tr.prow { cursor: pointer; } tr.prow:hover td { background: rgba(127,127,127,.08); } .caret { display: inline-block; width: 1em; opacity: .6; }
+  tr.detail > td { padding: 10px 14px 16px; background: rgba(127,127,127,.06); } .dwrap { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .dgames { flex: 1; min-width: 520px; overflow-x: auto; } table.mini { border-collapse: collapse; font-size: .92em; width: auto; } table.mini th, table.mini td { padding: 3px 9px; border-bottom: 1px solid rgba(127,127,127,.18); white-space: nowrap; text-align: left; }
+  table.mini th.num, table.mini td.num { text-align: right; } table.mini tr.natg td { background: rgba(56,132,255,.12); }
+  td.rd, th.rd { background: rgba(90, 120, 170, .10); }
+  #players td, #players th { padding-left: 5px; padding-right: 5px; font-size: 12px; }
+  th.gl, td.gl { border-left: 2px solid var(--line); }
+  /* Stretches (0.356.0) */
+  .stq { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0 0 12px; }
+  .stq label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .stq [hidden] { display: none; }
+  .stq select, .stq input { font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); min-height: 38px; }
+  .stq input[type=number] { width: 84px; }
+  .stq .fl { display: flex; gap: 6px; align-items: end; }
+  .stq button { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); cursor: pointer; min-height: 38px; }
+  #stsay { font-size: 16px; font-weight: 700; margin: 4px 0 4px; }
+  #stnote { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .stw { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .stw table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .stw th, .stw td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stw th:nth-child(2), .stw td:nth-child(2), .stw th:nth-child(3), .stw td:nth-child(3), .stw th:nth-child(4), .stw td:nth-child(4) { text-align: left; }
+  .stw th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stw tr.now td { font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .stw td.on { color: var(--accent); font-weight: 700; }
+</style>
+<link rel="stylesheet" href="site/chrome.css">
+<script src="site/nav.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>NBA Command Center</h1>
+  <nav><a href="./">Watch List</a><a href="matchups.html">Tonight's matchups</a><a href="situations.html">Team situations</a><a href="standings.html">Standings</a><a href="clutch.html">Clutch</a><a href="player.html">Player</a><a href="players.html">With / without</a><a href="lineups.html">Lineups</a><a href="trends.html">Streaks &amp; outliers</a><a href="leaders.html">Team leaders</a><a href="defenses.html">vs top teams</a><a href="national.html">National TV</a><a href="gameflow.html">Game Flow</a><a href="records.html">Records</a><a href="awards.html">Award eligibility</a><a href="find.html">Index</a></nav>
+  <div class="sub" id="sub">Loading…</div>
+</header>
+<main>
+
+  <h2 id="find">Stretches: any run of games against history</h2>
+  <p class="key" id="stkey">Every run of games inside one regular season since 1973-74, and this season through last night. Pick a length or a calendar month, set up to three floors, and the list is every player who has done it, his best such stretch first. At least one floor must be 25+ points, 12+ rebounds, 9+ assists, 2.5+ steals, 2.5+ blocks or 4+ threes a game: the table holds every season that reached one of those. Steals and blocks are whole only from 1983-84.</p>
+  <form class="stq" id="stq" onsubmit="return false">
+    <label>Stretch<select id="mode"><option value="run">Games in a row</option><option value="month">A calendar month</option></select></label>
+    <label id="lnN">Games<input type="number" id="n" min="3" max="20" value="9"></label>
+    <label id="lnM" hidden>Month<select id="month"><option value="0">Any month</option><option value="10">October</option><option value="11">November</option><option value="12">December</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option></select></label>
+    <label id="lnG" hidden>At least this many games<input type="number" id="g" min="3" max="20" value="10"></label>
+    <span class="fl"><label>Floor 1<select id="k1"></select></label><label>&nbsp;<input type="number" id="v1" step="0.5" value="39" aria-label="Floor 1 value"></label></span>
+    <span class="fl"><label>Floor 2<select id="k2"></select></label><label>&nbsp;<input type="number" id="v2" step="0.5" value="13" aria-label="Floor 2 value"></label></span>
+    <span class="fl"><label>Floor 3<select id="k3"></select></label><label>&nbsp;<input type="number" id="v3" step="0.5" aria-label="Floor 3 value"></label></span>
+    <label>From<select id="from"></select></label>
+    <label>Player<input type="search" id="who" placeholder="Anyone" autocomplete="off"></label>
+  </form>
+  <div id="stsay" aria-live="polite"></div>
+  <p id="stnote"></p>
+  <div class="stw"><table data-nofilter id="stt"><thead></thead><tbody></tbody></table></div>
+  <p class="key"><button type="button" id="stall" hidden>Show all</button></p>
+</main>
+<script type="module">
+// 0.356.0 (the user, 12/16/26: "i like the stretch against history, which should be vast given the example I had was a nine-game
+// sample. we could even breakdown by month or over a certain number of games or some other filters"; "Yes" to this page).
+// Reads data/stretch-now.json (this season, written by each build; it names the table) and ref/<table> (every notable season since
+// 1973-74, tools/stretch-table.mjs). Twelve bytes a game: the days since his game before, then the eleven columns below.
+const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const COLS = ["pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"], C = Object.fromEntries(COLS.map((k, i) => [k, i + 1]));
+// a floor: its words, the least the table is whole for (null: only beside another floor), how it reads a window
+const STATS = { pts: ["Points a game", 25, "points"], reb: ["Rebounds a game", 12, "rebounds"], ast: ["Assists a game", 9, "assists"], stl: ["Steals a game", 2.5, "steals"], blk: ["Blocks a game", 2.5, "blocks"], fg3m: ["Threes a game", 4, "threes"], fg: ["Field goal %", null, "shooting"], fg3: ["3-point %", null, "from three"] };
+const LATE = "1983-84", fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const day = (d) => Math.round(Date.parse(`${d}T00:00:00Z`) / 864e5), iso = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+const md = (n, yr) => { const d = iso(n); return `${+d.slice(5, 7)}/${+d.slice(8, 10)}${yr ? `/${d.slice(2, 4)}` : ""}`; };
+const unpack = (T, now) => T.seasons.map(([pi, sea, first, b64]) => { const s = atob(b64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return { name: T.names[pi], key: fold(T.names[pi]), sea, first, b, n: b.length / 12, now }; });
+const gunzipJson = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text()); };
+let ALL = [], NOW = null, SHOW = 50;
+// a window's sum in a column, or null when the source kept no number for one of its games (steals and blocks before 1983-84)
+const sum = (S, c, i, n) => { let t = 0; for (let j = i; j < i + n; j++) { const v = S.b[j * 12 + c]; if (v === 255) return null; t += v; } return t; };
+const val = (S, k, i, n) => { if (k === "fg" || k === "fg3") { const m = sum(S, C[k === "fg" ? "fgm" : "fg3m"], i, n), a = sum(S, C[k === "fg" ? "fga" : "fg3a"], i, n); return a ? (100 * m) / a : null; } const t = sum(S, C[k], i, n); return t == null ? null : t / n; };
+const days = (S) => (S.days ||= (() => { const a = new Array(S.n); let d = day(S.first); for (let i = 0; i < S.n; i++) { d += S.b[i * 12]; a[i] = d; } return a; })());
+const ask = () => { const fl = [1, 2, 3].map((i) => ({ k: $(`k${i}`).value, v: parseFloat($(`v${i}`).value) })).filter((f) => f.k && Number.isFinite(f.v));
+  return { mode: $("mode").value, n: Math.max(3, Math.min(20, +$("n").value || 9)), month: +$("month").value, g: Math.max(3, Math.min(20, +$("g").value || 10)), fl, from: $("from").value, who: fold($("who").value.trim()) }; };
+function find(q) {
+  const late = q.fl.some((f) => f.k === "stl" || f.k === "blk"), best = new Map(); let seasons = 0;
+  for (const S of ALL) {
+    if (S.sea < q.from || (late && S.sea < LATE) || (q.who && !S.key.includes(q.who))) continue;
+    let wins = [];
+    if (q.mode === "run") { if (S.n < q.n) continue; for (let i = 0; i + q.n <= S.n; i++) wins.push([i, q.n]); }
+    else { const d = days(S); let i = 0; while (i < S.n) { const m = iso(d[i]).slice(0, 7); let j = i; while (j < S.n && iso(d[j]).slice(0, 7) === m) j++; if (j - i >= q.g && (!q.month || +m.slice(5) === q.month)) wins.push([i, j - i]); i = j; } }
+    let hit = false;
+    for (const [i, n] of wins) { let ok = true, first = null;
+      for (const f of q.fl) { const v = val(S, f.k, i, n); if (v == null || v < f.v - 1e-9) { ok = false; break; } if (first == null) first = v; }
+      if (!ok) continue; hit = true;
+      const was = best.get(S.key); if (!was || first > was.v) best.set(S.key, { S, i, n, v: first }); }
+    if (hit) seasons++;
+  }
+  return { rows: [...best.values()].sort((a, b) => b.v - a.v), seasons, late };
+}
+const r1 = (x) => (x == null ? "–" : (Math.round(x * 10) / 10).toFixed(1));
+function draw() {
+  const q = ask(); $("lnN").hidden = q.mode !== "run"; $("lnM").hidden = $("lnG").hidden = q.mode !== "month";
+  const p = new URLSearchParams(); if (q.mode === "run") p.set("n", q.n); else { p.set("month", q.month); p.set("g", q.g); }
+  for (const f of q.fl) p.set(f.k, f.v); if (q.from !== "1973-74") p.set("from", q.from); if (q.who) p.set("p", $("who").value.trim());
+  history.replaceState(null, "", `?${p}`);
+  const whole = q.fl.some((f) => STATS[f.k][1] != null && f.v >= STATS[f.k][1]);
+  if (!whole) { $("stsay").textContent = "Add a floor of at least 25 points, 12 rebounds, 9 assists, 2.5 steals, 2.5 blocks or 4 threes a game."; $("stnote").textContent = "Below those the table does not hold every season, so a count would be short."; $("stt").tHead.innerHTML = $("stt").tBodies[0].innerHTML = ""; $("stall").hidden = true; return; }
+  const R = find(q), what = q.fl.map((f) => (f.k === "fg" || f.k === "fg3" ? `${f.v}%+ ${STATS[f.k][2]}` : `${f.v}+ ${STATS[f.k][2]}`)).join(", ").replace(/, ([^,]*)$/, " and $1");
+  const since = R.late && q.from < LATE ? LATE : q.from, n = R.rows.length, cnt = n === 0 ? "No one has" : n === 1 ? "1 player has" : `${n.toLocaleString()} players have`;
+  $("stsay").textContent = (q.mode === "run" ? `${cnt} had ${q.n === 8 || q.n === 11 || q.n === 18 ? "an" : "a"} ${q.n}-game stretch of ${what}` : `${cnt} averaged ${what} in ${q.month ? `${/^[AO]/.test($("month").selectedOptions[0].textContent) ? "an" : "a"} ${$("month").selectedOptions[0].textContent}` : "a calendar month"} of ${q.g}+ games`)
+    + ` since ${since}${q.who ? ` (players matching "${$("who").value.trim()}")` : ""}`;
+  $("stnote").textContent = `${R.seasons.toLocaleString()} player season${R.seasons === 1 ? "" : "s"} in all; each player's best is shown, by ${STATS[q.fl[0].k][0].toLowerCase()}. Inside one regular season; this season through ${NOW?.through ? md(day(NOW.through), true) : "last night"} is in bold.${R.late ? " Steals and blocks are whole only from 1983-84, so the count starts there." : ""}`;
+  const on = new Set(q.fl.map((f) => f.k)), cols = [["PTS", "pts"], ["REB", "reb"], ["AST", "ast"], ["STL", "stl"], ["BLK", "blk"], ["3PM", "fg3m"], ["FG%", "fg"], ["3P%", "fg3"]];
+  $("stt").tHead.innerHTML = `<tr><th>#</th><th>Player</th><th>Season</th><th>Games</th><th>G</th>${cols.map(([h]) => `<th>${h}</th>`).join("")}</tr>`;
+  $("stt").tBodies[0].innerHTML = R.rows.slice(0, SHOW).map((r, x) => { const d = days(r.S);
+    return `<tr${r.S.now ? ` class="now"` : ""}><td>${x + 1}</td><td>${esc(r.S.name)}</td><td>${esc(r.S.sea)}</td><td>${md(d[r.i], true)} to ${md(d[r.i + r.n - 1], true)}</td><td>${r.n}</td>${cols.map(([, k]) => { const v = val(r.S, k, r.i, r.n); return `<td${on.has(k) ? ` class="on"` : ""}>${r1(v)}${v != null && (k === "fg" || k === "fg3") ? "%" : ""}</td>`; }).join("")}</tr>`; }).join("");
+  $("stall").hidden = R.rows.length <= SHOW; $("stall").textContent = `Show all ${R.rows.length.toLocaleString()}`;
+}
+(async () => {
+  const opts = (first) => `${first ? "" : `<option value="">None</option>`}${Object.entries(STATS).map(([k, s]) => `<option value="${k}">${s[0]}</option>`).join("")}`;
+  $("k1").innerHTML = opts(true); $("k2").innerHTML = opts(false); $("k3").innerHTML = opts(false); $("k1").value = "pts"; $("k2").value = "reb";
+  $("from").innerHTML = Array.from({ length: 54 }, (_, i) => { const y = 1973 + i; return `${y}-${String((y + 1) % 100).padStart(2, "0")}`; }).map((s) => `<option>${s}</option>`).join("");
+  const P = new URLSearchParams(location.search);
+  if (P.has("month")) { $("mode").value = "month"; $("month").value = P.get("month"); if (P.has("g")) $("g").value = P.get("g"); } else if (P.has("n")) $("n").value = P.get("n");
+  const given = Object.keys(STATS).filter((k) => P.has(k));
+  if (given.length) [1, 2, 3].forEach((i) => { const k = given[i - 1]; $(`k${i}`).value = k || ""; $(`v${i}`).value = k ? P.get(k) : ""; });
+  if (P.has("from")) $("from").value = P.get("from"); if (P.has("p")) $("who").value = P.get("p");
+  try {
+    NOW = await (await fetch("data/stretch-now.json", { cache: "no-store" })).json();
+    $("sub").textContent = "Loading every season since 1973-74…";
+    const T = await gunzipJson(`ref/${NOW.table}`);
+    ALL = [...unpack(T, false), ...unpack(NOW, true)];
+    $("sub").textContent = `Through ${NOW.through || "last night"} · ${T.seasons.length.toLocaleString()} seasons of ${T.names.length.toLocaleString()} players since 1973-74, and ${NOW.seasons.length} this season`;
+  } catch (e) { $("sub").textContent = "The stretch table couldn't be read."; $("stsay").textContent = `Not loaded: ${e.message}`; return; }
+  let t = null; const later = () => { clearTimeout(t); t = setTimeout(() => { SHOW = 50; draw(); }, 150); };
+  $("stq").addEventListener("input", later); $("stq").addEventListener("change", later);
+  $("stall").addEventListener("click", () => { SHOW = 1e9; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

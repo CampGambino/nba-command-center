@@ -656,7 +656,7 @@ document.addEventListener("click", (e) => {
   btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Hide" : `+${btn.dataset.n} more`;
 });
 const tableHtml = (t) => `<div class="tbx"><table data-nofilter><caption>${esc(t.title)}</caption><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
-  `<tr${i === t.hi ? ` class="hi"` : ""}>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  `<tr${i === t.hi ? ` class="hi"` : ""}>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table>${t.link ? `<a class="tbl" href="${esc(t.link)}">${esc(t.linkText || "More")} →</a>` : ""}</div>`;   // 0.356.0: a table can link to the page that holds the rest
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest?.(".tbb"); if (!btn) return;
   const host = btn.parentElement, open = host.querySelector(":scope > .tbx");

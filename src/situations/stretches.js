@@ -22,7 +22,10 @@ export const STRETCH = { minN: 5, maxN: 15, others: 3, days: 14, full: "1983-84"
     stl: { floor: 2.5, step: 0.5, say: "steals", late: true }, blk: { floor: 2.5, step: 0.5, say: "blocks", late: true }, fg3m: { floor: 4, step: 0.5, say: "threes" },
     fg: { floor: 50, step: 1, say: "shooting", with: "pts", minPts: 30 } },   // field goal %, only beside 30+ points
   base: 3.6, bump: [0.9, 0.7, 0.5, 0.3], oneStat: 0.1 };
-const COLS = ["pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"];
+export const COLS = ["pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"];
+// 0.356.0: a season is in the table (tools/stretch-table.mjs) and in the page's file for this season (packNow) when some run of 3 to
+// 20 of its games averages one of these; the Stretches page asks for at least one floor at or above them, so its answers are whole
+export const KEEP = { pts: 25, reb: 12, ast: 9, stl: 2.5, blk: 2.5, fg3m: 4 };
 const dayOf = (d) => Math.round(Date.parse(`${d}T00:00:00Z`) / 864e5), dateOf = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
 const plain = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").trim();
 
@@ -32,6 +35,23 @@ function season(name, sea, days, col) {
   for (const k of COLS) { const a = new Int32Array(n + 1), src = col[k]; for (let i = 0; i < n; i++) a[i + 1] = a[i] + (src[i] == null ? 0 : src[i]); sum[k] = a; }
   for (const k of ["stl", "blk"]) { const a = new Int32Array(n + 1), src = col[k]; for (let i = 0; i < n; i++) a[i + 1] = a[i] + (src[i] == null ? 1 : 0); gone[k] = a; }
   return { name, key: plain(name), sea, n, days, sum, gone };
+}
+/**
+ * 0.356.0 (the user, 12/16: "we could even breakdown by month or over a certain number of games or some other filters"; "Yes" to
+ * the Stretches page): this season's seasons that reach a KEEP floor, packed like the table (12 bytes a game: the days since his
+ * game before, then COLS), for docs/stretches.html, which reads the table and this file.
+ */
+export function packNow(cur, { table = null, through = null } = {}) {
+  const names = [], seasons = [];
+  for (const S of Object.values(cur || {})) {
+    let keep = false;
+    for (const [k, floor] of Object.entries(KEEP)) for (let n = 3; n <= Math.min(20, S.n) && !keep; n++) for (let i = 0; i + n <= S.n; i++) if (S.sum[k][i + n] - S.sum[k][i] >= floor * n - 1e-9) { keep = true; break; }
+    if (!keep) continue;
+    const b = Buffer.alloc(S.n * 12);
+    for (let i = 0; i < S.n; i++) { b[i * 12] = i ? Math.min(254, S.days[i] - S.days[i - 1]) : 0; COLS.forEach((k, c) => { b[i * 12 + 1 + c] = Math.min(254, S.sum[k][i + 1] - S.sum[k][i]); }); }
+    names.push(S.name); seasons.push([names.length - 1, S.sea, dateOf(S.days[0]), b.toString("base64")]);
+  }
+  return { v: 1, season: seasons[0]?.[1] || null, table, through, keep: KEEP, cols: ["gap", ...COLS], names, seasons };
 }
 /** The packed table (tools/stretch-table.mjs) -> seasons. */
 export function decodeStretchTable(T) {
@@ -111,7 +131,7 @@ export function stretchLines({ hist, cur, slate = [], today, out = () => false }
     lines.push({ kind: "era", team: me.team, player: me.name, id: me.id, key: `stretch|${me.id}`, text,
       score: Math.round((STRETCH.base + (STRETCH.bump[found.length] || 0) + (combo.length === 1 ? STRETCH.oneStat : 0) + Math.min(0.3, (n - STRETCH.minN) * 0.03)) * 100) / 100,
       stretch: { n, combo, floors: Object.fromEntries(combo.map((k) => [k, floors[k]])), others: found.length, since },
-      table: { title: `${n}-game stretches of ${what}, since ${since}`, cols: ["Player", "Season", "Games", "PTS", "REB", "AST", ...(late ? ["STL", "BLK"] : []), ...(combo.includes("fg3m") ? ["3PM"] : []), "FG%"], hi: 0,
+      table: { link: `stretches.html?n=${n}&${combo.map((k) => `${k}=${floors[k]}`).join("&")}`, linkText: "Every such stretch, and other lengths and months", title: `${n}-game stretches of ${what}, since ${since}`, cols: ["Player", "Season", "Games", "PTS", "REB", "AST", ...(late ? ["STL", "BLK"] : []), ...(combo.includes("fg3m") ? ["3PM"] : []), "FG%"], hi: 0,
         rows: [row(me, i0, false), ...found.map((f) => row(f.S, f.i, true))] } });
   }
   return lines.sort((a, b) => b.score - a.score);

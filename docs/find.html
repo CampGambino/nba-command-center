@@ -101,6 +101,7 @@ const VIEWS = [
   ["Award eligibility (65-game rule)", "awards.html", "Every player's count toward the 65 games MVP, DPOY, Most Improved, All-NBA and All-Defensive need: how many more he can miss, the 20-minute and 15-minute rules, and Kalshi's award odds", "eligibility.json", "65 games 65-game rule games played award eligible eligibility mvp all-nba all-defensive dpoy most improved 20 minutes kalshi odds countdown"],
   ["Record chases", "chase.html", "The fewest-games and youngest records a current player can still reach, to one round career number or to several at once, with the deadline, what he needs a game and what he averages; chases that ended in the last week", "chase.json", "chase record fewest games youngest fastest deadline on course on pace combination points rebounds assists threes steals blocks milestone"],
   ["Home / road", "homeroad.html", "Every home / road gap that stands out (points, shooting, rebounds, assists, threes, free throws, steals, blocks, turnovers; players and teams) and every player's numbers at home and on the road", "homeroad.json", "home road away splits venue at home on the road"],
+  ["Stretches: any run of games against history", "stretches.html", "Pick a length (3 to 20 games) or a calendar month and up to three floors (points, rebounds, assists, steals, blocks, threes, shooting): every player since 1973-74 who has had such a stretch, his best first, with this season in bold.", "stretch-now.json", "stretch stretches run of games hot streak calendar month best 9 game span against history since 1973-74"],
   ["National TV", "national.html", "National games confirmed against ESPN, flexes, team records by network", "national.json", "tv flex nbc espn prime peacock"],
   ["Game Flow: a single game", "gameflow.html", "Score flow, rotations and stints for any game", "flow/index.json", "play by play rotation chart"],
   ["Game Flow: season rotation", "gameflow.html?view=season", "A team's usual substitution pattern", "flowstats.json", "rotation minutes check in"],
@@ -239,7 +240,7 @@ const SOURCES = [
   ["trends.json", "Streaks", "trends.html"], ["form.json", "Streaks: hot and cold", "trends.html#form"], ["records.json", "Records", "records.html"],
   ["leaders.json", "Leaders", "leaders.html"], ["eligibility.json", "Award eligibility", "awards.html"], ["chase.json", "Record chases", "chase.html"], ["clutch-players.json", "Clutch", "clutch.html"],
   ["q4-players.json", "Clutch: 4th quarters", "clutch.html?mode=q4"], ["l2m-players.json", "Clutch: last two minutes", "clutch.html?mode=l2m"],
-  ["rest.json", "Rest and back-to-backs", "standings.html#rest"], ["national.json", "National TV", "national.html"], ["homeroad.json", "Home / road", "homeroad.html"], ["vsruns.json", "Against one team", "player.html"],
+  ["rest.json", "Rest and back-to-backs", "standings.html#rest"], ["national.json", "National TV", "national.html"], ["homeroad.json", "Home / road", "homeroad.html"], ["stretch-now.json", "Stretches", "stretches.html"], ["vsruns.json", "Against one team", "player.html"],
   ["lineups.json", "Lineups", "lineups.html"], ["flowstats.json", "Game Flow", "gameflow.html"], ["lasttime.json", "The last time…", "find.html#t-lasttime"], ["situations.json", "Team situations", "situations.html"], ["situations.json", "Tonight's matchups", "matchups.html"],
 ];
 let EVERY = null;

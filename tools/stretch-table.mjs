@@ -12,14 +12,13 @@
  * with a run of 3 to 20 games at one of the floors below, each game's date and line. The current season is not in it: the build
  * adds it from its own box scores. Rebuilt once a season (docs/SEASON.md).
  *
- *   node tools/stretch-table.mjs --older <folder of p-*.json> --quarters <folder> --skip 2026-27 --out src/data/stretch-logs-2025-26.json.gz
+ *   node tools/stretch-table.mjs --older <folder of p-*.json> --quarters <folder> --skip 2026-27 --out docs/ref/stretch-logs-2025-26.json.gz
  */
 import fs from "node:fs"; import zlib from "node:zlib"; import path from "node:path";
 const arg = (k, d = null) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; };
 const OD = arg("older"), QD = arg("quarters"), SKIP = arg("skip", ""), OUT = arg("out");
 // a season is kept when some run of 3 to 20 of its games averages one of these (the finder never asks for less)
-export const KEEP = { pts: 25, reb: 12, ast: 9, stl: 2.5, blk: 2.5, fg3m: 4 };
-export const COLS = ["pts", "reb", "ast", "stl", "blk", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"];
+import { KEEP, COLS } from "../src/situations/stretches.js";
 const P = new Map(), names = {};
 const add = (id, sea, name, row) => { names[id] = name; const k = `${id}|${sea}`; (P.get(k) || P.set(k, []).get(k)).push(row); };
 for (const f of fs.readdirSync(OD).filter((x) => /^p-\d{4}-\d\d\.json$/.test(x)).sort()) {

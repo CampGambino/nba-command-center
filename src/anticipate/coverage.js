@@ -68,6 +68,7 @@ export const COVERAGE = [
   { page: "national", id: "teams", title: "Teams: record on national TV", feeds: ["tv", "net"] },
   // 0.316.0: the Home / road page. Its lines are the `sit` detector's home / road cuts (a player's one line tonight comes from them)
   { page: "homeroad", id: "lines", title: "Home / road: what stands out", feeds: ["sit"] },
+  { page: "stretches", id: "stt", title: "Stretches: any run of games against history", why: "a lookup: the stretches rare enough to tell are the home page's stretch lines (0.355.0)" },
   { page: "homeroad", id: "players", title: "Every player: home and road", why: "the whole table is a lookup; the gaps that pass a bar are the lines above it (0.316.0)" },
   // Records
   { page: "records", id: "items", title: "Marks within reach", feeds: ["record", "milestone"] },

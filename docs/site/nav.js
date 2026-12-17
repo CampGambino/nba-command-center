@@ -44,6 +44,8 @@ const MENUS = [
     // 0.316.0 (the user, 12/10, of home / road sitting under Storylines' "splits": "that dropdown menu it's intuituve from the
     // outside to know that was where I could find that information. we may need to make it its own page")
     ["Home / road: what stands out, every player", "homeroad.html", "Home / road"],
+    // 0.356.0 (the user, 12/16: "we could even breakdown by month or over a certain number of games or some other filters")
+    ["Stretches: any run of games against history", "stretches.html", "Stretches"],
     ["With / without · last N games", "players.html", "With / without"],
     // 0.316.0 (the user, 12/10: "can remove the link for one player with/without another. keeping the with/without is fine and
     // will keep the page findable"): that view is the With / without page's own second button, no menu entry

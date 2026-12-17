@@ -5888,7 +5888,7 @@ await bridgeChecks(ok, root);
       .replace('<a class="on" href="matchups.html">Tonight\'s matchups</a><a href="situations.html">Team situations</a>', '<a href="matchups.html">Tonight\'s matchups</a><a class="on" href="situations.html">Team situations</a>') === sit;
     const pagesH = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")), navOk = pagesH.every((f) => /href="standings\.html"[^>]*>Standings<\/a>/.test(fs.readFileSync(path.join(root, "docs", f), "utf8")));
     const tr2 = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), ldr = fs.readFileSync(path.join(root, "docs", "leaders.html"), "utf8"), idx = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8");
-    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 18   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html; 17 with 0.316.0's homeroad.html; 18 with 0.330.0's chase.html */
+    ok(mB.v === 147 && mB.d === "2025-11-14" && mB.behind === 146 && mB.doubt.v === 155 && same && navOk && pagesH.length === 19 /* 19 with 0.356.0's stretches.html */   /* 14 until 0.176.0 added player.html; 16 with 0.202.0's matchups.html; 17 with 0.316.0's homeroad.html; 18 with 0.330.0's chase.html */
       && /body\[data-view="situations"\] \.v-standings, body\[data-view="standings"\] \.v-situations \{ display: none; \}/.test(sit) && sit.indexOf('<div class="v-standings">') < sit.indexOf('<h2 id="allteams">All teams</h2>') && sit.indexOf("Most unusual records") < sit.indexOf('<div class="v-standings">')
       && /id="sgroup"/.test(tr2) && /sgroup !== "off" && !cat/.test(tr2) && /data-g="player"/.test(tr2) && /const PER = 25/.test(nat) && /id="ppager"/.test(nat) && ldr.indexOf("<h2>50-40-90 watch</h2>") < ldr.indexOf('<details id="shootbox"') && !/<h2>Shooting lines/.test(ldr)
       && /"standings\.html#rest"/.test(idx) && /"standings\.html#standings"/.test(idx),
@@ -13763,14 +13763,36 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.355.0: a player's last N games against every N-game stretch on file: his own averages rounded down are the floors, the players who matched are named with their season and listed in the table, a floor in steals or blocks counts from 1983-84, and nothing is said for a player off tonight's slate, a stale run, modest numbers or under five games",
     JSON.stringify([a.map((l) => l.text), b.map((l) => l.text)]));
   // the table itself, against season totals everyone can look up
-  const sf = fs.readdirSync(path.join(root, "src", "data")).filter((f) => /^stretch-logs-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();
-  const H = ST.decodeStretchTable(JSON.parse(zl5.gunzipSync(fs.readFileSync(path.join(root, "src", "data", sf))).toString("utf8")));
+  const sf = fs.readdirSync(path.join(root, "docs", "ref")).filter((f) => /^stretch-logs-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();   // 0.356.0: in docs/ref
+  const H = ST.decodeStretchTable(JSON.parse(zl5.gunzipSync(fs.readFileSync(path.join(root, "docs", "ref", sf))).toString("utf8")));
   const tot = (nm, sea) => { const S = H.find((x) => x.name === nm && x.sea === sea); return S ? [S.n, S.sum.pts[S.n], S.sum.reb[S.n], S.sum.blk[S.n]].join(" ") : "missing"; };
   const got = [tot("Michael Jordan", "1986-87"), tot("David Robinson", "1993-94"), tot("Moses Malone", "1981-82"), tot("Kobe Bryant", "2005-06")];
   ok(H.length > 9000 && got[0].startsWith("82 3041 ") && got[1].startsWith("80 2383 ") && got[1].endsWith(" 265") && got[2].startsWith("81 2520 1188 ") && got[3].startsWith("80 2832 ")
     && /stretch: \{ why: ONEOFF \}/.test(fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8")) && /stretches against history not built/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
     "0.355.0: the stretch table holds whole seasons: Jordan's 3,041 points in 82 games of 1986-87, Robinson's 2,383 points and 265 blocks in 1993-94, Malone's 2,520 points and 1,188 rebounds in 1981-82, Bryant's 2,832 points in 2005-06; the step fails by itself",
     JSON.stringify([H.length, got]));
+}
+
+// 0.356.0 (the user, 12/16: "we could even breakdown by month or over a certain number of games or some other filters"; "Yes" to
+// the Stretches page)
+{
+  const ST = await import("../src/situations/stretches.js");
+  const mk = (id, n, pts) => Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, d: new Date(Date.parse("2026-11-01") + i * 2 * 864e5).toISOString().slice(0, 10), h: "AAA", a: "BBB", hs: 100, as: 90,
+    pl: { [id]: [0, 1, 36, pts, 10, 20, 2, 5, 6, 8, 7, 4, 2, 1, 1, 1, 6, 2, 5] } }));
+  const cur = ST.currentSeasons([...mk("hot", 6, 31), ...mk("calm", 6, 14)], { hot: "Hot Hand", calm: "Calm Hand" }, "2026-27");
+  const N = ST.packNow(cur, { table: "stretch-logs-2025-26.json.gz", through: "2026-11-11" }), back = ST.decodeStretchTable(N);
+  const D = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), pg = D("stretches.html"), tool = fs.readFileSync(path.join(root, "tools", "stretch-table.mjs"), "utf8"), sj6 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const nowF = JSON.parse(D("data/stretch-now.json"));
+  ok(N.names.join() === "Hot Hand" && N.season === "2026-27" && N.table === "stretch-logs-2025-26.json.gz" && back.length === 1 && back[0].n === 6 && back[0].sum.pts[6] === 186 && back[0].sum.reb[6] === 42 && back[0].days[5] - back[0].days[0] === 10
+    && /fetch\("data\/stretch-now\.json"/.test(pg) && /gunzipJson\(`ref\/\$\{NOW\.table\}`\)/.test(pg) && /id="stt"/.test(pg) && /\.stq \[hidden\] \{ display: none; \}/.test(pg)
+    && /\["Stretches: any run of games against history", "stretches\.html", "Stretches"\]/.test(D("site/nav.js")) && /"stretches\.html"/.test(D("find.html")) && /"stretch-now\.json", "Stretches", "stretches\.html"/.test(D("find.html"))
+    && /import \{ KEEP, COLS \} from "\.\.\/src\/situations\/stretches\.js"/.test(tool) && /"docs", "data", "stretch-now\.json"/.test(sj6) && /t\.link \? `<a class="tbl" href=/.test(D("index.html"))
+    && /^stretch-logs-\d{4}-\d\d\.json\.gz$/.test(nowF.table) && fs.existsSync(path.join(root, "docs", "ref", nowF.table)) && nowF.seasons.length > 20 && JSON.stringify(nowF.keep) === JSON.stringify(ST.KEEP),
+    "0.356.0: the Stretches page reads this season's file (written by each build: every season at a KEEP floor, packed like the table, and the table's name) and the table beside it; the menu and the index list it; the tool and the page's floors come from one place; a line's table can link to it",
+    JSON.stringify([N.names, back.length, nowF.table, nowF.seasons.length]));
+  const L = ST.stretchLines({ hist: ST.decodeStretchTable({ names: [], seasons: [] }).concat(back.map((x) => ({ ...x, key: "someone else", name: "Someone Else", sea: "1999-00" }))), cur, slate: [{ away: "BBB", home: "AAA" }], today: "2026-11-13" });
+  ok(L.length === 1 && L[0].table.link === "stretches.html?n=6&pts=31&fg=50" && /Every such stretch/.test(L[0].table.linkText),
+    "0.356.0: a stretch line's table links to the Stretches page with its own length and floors filled in", JSON.stringify(L.map((l) => [l.text, l.table.link])));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
