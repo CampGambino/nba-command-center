@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.366.0 (2026-12-17): the Splits page's Stands out box, the point first and one stat drawn
+
+The box was a sentence a row, every number at the same weight, ending in "1 in 111,111". It is now the mock-up he approved.
+
+- **What:**
+  - **A row** (`docs/site/standout.js` `splitRow`, `splitRowsHtml`; `docs/trends.html` Splits; styles in `docs/site/chrome.css`): its number (the box is in order of how rare the gap is), who and which split ("4th quarters, last 8"; "Without RJ Barrett, 7 games"), two thin bars for one stat (now on top in green or red, before in grey), that stat in bold with the next most-moved beside it, and the before number ("6.0 points before", "+11.7 against the rest"). The chance and the full sentence are the row's tooltip; both stay in the table under the box.
+  - **Which stat is drawn** (`STAND`, Claude's numbers): for a player, points or FG%, whichever is further from his own before as a share of the larger number. For a team, its points when the split is about its scoring and its margin when it is about its margin (a margin's bars start at a middle line, since it can be negative). 3PT is never drawn; it can be the second number, as makes-attempts, from 5 attempts. A second number shows only when it moved a tenth of the larger side.
+  - **Size:** one line a row on a wide screen, two lines and the bars under them at 860 px or less.
+- **Why:** the user, 12/16: "a lot of these pages should be intuitive, easy to digest the main takeaways, and simple … maybe think of ways to better illustrate the point"; of the mock-up: "im good with the stands out box proposal"; 12/17: "Proceed".
+- **Test:** 1 new (seven kinds of line, the HTML, the page and the styles; on the published code it stops on the missing file) and the 0.228.0 test of the box moved to the new code. 2,014 pass. Drawn in a browser on today's published `splits.json` at 1,280 and 390 px, everyone and teams only: no script errors, no row or page overflowing; all 154 lines on file give a row (90 draw points, 51 FG%, 13 a margin). The box is taller than the sentences were: 179 px against 139 for five rows on a wide screen, 346 against 257 on a phone.
+- **Unproven:** not seen on the published page. Only the Splits box changed; the other pages' Stands out boxes are still sentences. On a phone there is no hover, so the chance is only in the table there. A long headline wraps to a second line on a phone ("+8.3 a game, 33.5 points"). The five-column table drawn on the same board is not built.
+
 ## 0.365.0 (2026-12-17), bridge v90: a quarter's place since 1996-97 on the live quarter card
 
 0.361.0 put a quarter's place since 1996-97 on the morning page; the live card still said only where it stood this season. Now the live card says both.

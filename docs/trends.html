@@ -131,6 +131,7 @@
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/standout.js"></script>
 </head>
 <body>
 <header>
@@ -633,7 +634,7 @@ function renderSplits() {
   const rows = SP.lines.filter((l) => (spDir === "all" || !l.dir || l.dir === spDir) && (spStr === "all" || what(l) === spStr) && (!team || l.team === team) && (spNight === "all" || on.has(l.team))
     && (spWho === "all" || (spWho === "t") === !l.player));
   for (const [id, k, v] of [["spdir", "d", spDir], ["spnight", "n", spNight], ["spwho", "w", spWho]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
-  $("spkey").innerHTML = `Recent stretch: a scorer's (15+ points a game) or a team's last 5 to 10 quarters, halves or stretches of clutch time against its own before (this season and last${SP.lastSeason ? `, ${esc(SP.lastSeason)}` : ""}). Situations: this season's games, one side against the other. Clutch time: the last five minutes of the 4th or overtime, within 5. Chance: how often luck alone would give a gap this big. Green / red: the gap's direction (for a team, PTS ± is its points or, when the split is about its margin, the margin). Hover a row for the sentence; 🏀 plays tonight. Since 0.316.0 every situation cut that passes is listed, so a player or team can have more than one row. Home against road in rebounds, assists, threes, free throws, steals, blocks and turnovers, and every player's two sides: <a href="homeroad.html">Home / road</a>.`;
+  $("spkey").innerHTML = `Recent stretch: a scorer's (15+ points a game) or a team's last 5 to 10 quarters, halves or stretches of clutch time against its own before (this season and last${SP.lastSeason ? `, ${esc(SP.lastSeason)}` : ""}). Situations: this season's games, one side against the other. Clutch time: the last five minutes of the 4th or overtime, within 5. Chance: how often luck alone would give a gap this big. Green / red: the gap's direction (for a team, PTS ± is its points or, when the split is about its margin, the margin). Hover a row for the sentence; 🏀 plays tonight. In the box: the top bar is now (or this side), the grey bar before (or the other side), for the one stat that moved most; a margin's bars start at the middle line. Since 0.316.0 every situation cut that passes is listed, so a player or team can have more than one row. Home against road in rebounds, assists, threes, free throws, steals, blocks and turnovers, and every player's two sides: <a href="homeroad.html">Home / road</a>.`;
   // 0.202.0 (the user, 11/30: "so much text, I can't find the takeaway … i would lose so much time going over each row and
   // reading it all"): numbers in columns, the recent stretch (or one side) against before (or the other side), the gap
   // colored, and the sentence kept as the row's tooltip; Stands out: the five rarest for teams playing tonight (or overall).
@@ -649,8 +650,10 @@ function renderSplits() {
   const gapCell = (a, b, up) => { if (a == null || b == null) return `<td class="num"></td>`; const d = a - b; return `<td class="num ${Math.abs(d) < 0.05 ? "" : (d > 0) === up ? "hi" : "lo"}">${sg1(d)}</td>`; };
   const odds = (l) => oneInText(1 / l.chance);
   const pick = (on.size ? rows.filter((l) => on.has(l.team)) : rows).slice().sort((a, b) => a.chance - b.chance).slice(0, 5);
-  $("spstand").innerHTML = pick.length ? `<div class="stand"><b class="lab">Stands out${on.size ? " tonight" : ""}: the rarest</b><ul>${pick.map((l) => { const x = nums(l) || {};
-    return `<li><b>${esc(l.player || l.team)}</b> ${SP_NAME[what(l)] || esc(what(l))}, ${esc(x.a || "")}: ${x.ap != null && x.byPts !== false ? `${f1(x.ap)} pts (${f1(x.bp)} ${esc((x.b || "").split(" (")[0])})` : x.am != null ? `${sg1(x.am)} a game${x.ap != null && x.pa != null ? `, ${f1(x.ap)}-${f1(x.pa)}` : ""} (${sg1(x.bm)} ${esc((x.b || "").split(" (")[0])})` : ""}${x.afg != null && x.bfg != null ? `, ${f1(x.afg)}% FG (${f1(x.bfg)}%)` : ""}${x.a3 ? `, ${x.a3} 3PT` : ""} · ${odds(l)}</li>`; }).join("")}</ul></div>` : "";
+  // 0.366.0 (the user, 12/16, of the mock-up: "im good with the stands out box proposal"): a row is its number, who and which
+  // split, the one stat that moved most drawn as two bars (now over before) and said in bold; the chance and the sentence
+  // are the row's tooltip (site/standout.js)
+  $("spstand").innerHTML = pick.length ? `<div class="stand"><b class="lab">Stands out${on.size ? " tonight" : ""}: the rarest first</b>${window.CCStand.splitRowsHtml(pick, { esc, odds })}</div>` : "";
   $("sptab").innerHTML = `<tr><th>Who</th><th>Team</th><th>Split</th><th></th><th class="gl">Now / this side</th><th class="num">PTS</th><th class="num">FG%</th><th class="num">3PT</th><th class="num">Margin</th><th class="gl">Before / other side</th><th class="num">PTS</th><th class="num">FG%</th><th class="num">3P%</th><th class="num">Margin</th><th class="num gl">PTS ±</th><th class="num">FG ±</th><th class="num">Chance</th></tr>` +
     (rows.map((l) => { const x = nums(l) || {};
       return `<tr title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b>${on.has(l.team) ? ` <span class="small" title="plays tonight">🏀</span>` : ""}</td><td>${esc(l.team)}</td><td>${SP_NAME[what(l)] || esc(what(l))}</td><td><b>${l.dir === "down" ? "▼" : l.dir === "up" ? "▲" : ""}</b></td>`

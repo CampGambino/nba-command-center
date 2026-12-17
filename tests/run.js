@@ -8771,7 +8771,8 @@ await bridgeChecks(ok, root);
     ok(!/a\.led\) \/ a\.played\)\}%\)<\/span>\$\{b \?/.test(ld), "team leaders (0.228.0; the user, 12/3: \"getting reif of the % for each player will create more room in the table\"): no share in brackets in the cell");
     ok(/addEventListener\("hashchange", \(\) => \{\n    refit\(\);/.test(nv) && /classList\.toggle\("here", isHere\(items\[i\]\[1\]\)\)/.test(nv),
       "the menus (0.228.0; the user, 12/3: \"when I click active streaks or hot and cold, that text in the dropdown isn't highlighted\"): the mark moves when only the #part changes");
-    ok(/x\.ap != null && x\.byPts !== false \?/.test(tr2) && /byPts: N\.byPts !== false/.test(tr2),
+    // 0.366.0: the box's rows are site/standout.js's, which draws the margin when the split is about the margin
+    ok(/if \(N\.byPts === false\) \{ stats = \[mg && /.test(fs.readFileSync(new URL("../docs/site/standout.js", import.meta.url), "utf8")) && /byPts: N\.byPts !== false/.test(tr2),
       "the splits box (0.228.0; the user, 12/3: \"is it really that rare to increase scoring by less than 2 points?\"): a line whose chance is its margin's prints the margin, not the points");
     {   // 0.228.0: NBA.com's 1973-74 to 1992-93 results reach behind ESPN's, and change no season already on file
       const { deepSeqs } = await import("../src/situations/deepseq.js");
@@ -13983,6 +13984,42 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(R && R.T1.net[1] === 23 && R.T1.of === 24 && R.T22.net[1] === 2 && R.T1.drtg[1] >= 1 && !R.LOW && !R.HIGH && !R.IDLE && Object.keys(R).length === 22,
     "0.362.0 (12/16 review, finding 3): a team's place since a date is among every team with a game since then (a team with one game holds its place and gets no line of its own; a team with none has no place)",
     JSON.stringify(R && { T1: R.T1, T22: R.T22, keys: Object.keys(R).length }));
+}
+
+// 0.366.0 (the user, 12/16, of the mock-up of the Splits page's box: "im good with the stands out box proposal"): a row is
+// the point first, one stat drawn
+{
+  await import("../docs/site/standout.js");
+  const { splitRow, splitRowsHtml, STAND } = globalThis.CCStand;
+  const win = (o) => ({ player: "P One", team: "AAA", stretch: "q4", n: 8, chance: 0.00001, text: "the sentence", ...o });
+  // points 1.5 from 6.0 (75% of the larger) against FG% 20.0 from 55.6 (64%): points drawn; 0-13 on threes is the next
+  const a = splitRow(win({ window: { g: 8, pts: 12, fgm: 3, fga: 15, fg3m: 0, fg3a: 13 }, before: { g: 20, pts: 120, fgm: 50, fga: 90, fg3m: 20, fg3a: 50 } }));
+  // FG% 25.0 from 62.1 against points 3.1 from 4.9: FG% drawn; points (37% of the larger) is ahead of threes (6-21, 28.6% from 40.0%) for second
+  const b = splitRow(win({ window: { g: 8, pts: 25, fgm: 10, fga: 40, fg3m: 6, fg3a: 21 }, before: { g: 20, pts: 98, fgm: 59, fga: 95, fg3m: 20, fg3a: 50 } }));
+  // 1-2 on threes is under the five attempts a second number needs; FG% moved 4% of the larger side, under the bar: points alone
+  const c = splitRow(win({ dir: "up", window: { g: 10, pts: 41, fgm: 15, fga: 30, fg3m: 1, fg3a: 2 }, before: { g: 39, pts: 89, fgm: 48, fga: 100, fg3m: 3, fg3a: 10 } }));
+  const tPts = splitRow({ team: "PHI", stretch: "q4", n: 10, nums: { pf: "20.7", pa: "25.7", mg: "-5.0", bPf: "27.4", bMg: "1.4", before: 17, lastSeason: 82, byPts: true } });
+  const tMg = splitRow({ team: "IND", stretch: "q3", n: 6, nums: { pf: "33.5", pa: "25.2", mg: "8.3", bPf: "30.0", bMg: "-1.8", before: 20, byPts: false } });
+  const rec = splitRow({ team: "POR", cut: "above", sides: [{ label: "against teams over .500 (their record going in)", g: 16, w: 6, l: 10, m: "-1.8" }, { label: "against the rest", g: 6, w: 6, l: 0, m: "11.7" }] });
+  const mate = splitRow({ player: "Scottie Barnes", team: "TOR", cut: "without", sides: [{ label: "without RJ Barrett", g: 7, pts: "36.7", fgm: 103, fga: 185 }, { label: "with him", g: 13, pts: "23.4", fgm: 121, fga: 257 }] });
+  const html = splitRowsHtml([win({ window: { g: 8, pts: 12, fgm: 3, fga: 15, fg3m: 0, fg3a: 13 }, before: { g: 20, pts: 120, fgm: 50, fga: 90, fg3m: 20, fg3a: 50 } }), { team: "X<Y", text: "no numbers" }],
+    { esc: (x) => String(x).replace(/</g, "&lt;").replace(/"/g, "&quot;"), odds: () => "1 in 100,000" });
+  const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), css = fs.readFileSync(path.join(root, "docs", "site", "chrome.css"), "utf8");
+  ok(a && a.k === "pts" && a.head === "1.5 points, 0-13 3PT" && a.was === "6.0 points before" && a.sub === "4th quarters, last 8" && a.up === false && !a.signed && a.before.width === 90 && a.now.width === 22.5 && a.now.left === 0
+    && b.k === "fg" && b.head === "25.0% FG, 3.1 points" && b.was === "62.1% FG before"
+    && c.k === "pts" && c.head === "4.1 points" && c.was === "2.3 points before" && c.up === true && c.now.width === 90
+    && tPts.k === "pts" && tPts.head === "20.7 points, −5.0 margin" && tPts.was === "27.4 points before" && !tPts.signed
+    && tMg.k === "mg" && tMg.signed && tMg.head === "+8.3 a game, 33.5 points" && tMg.was === "−1.8 before" && tMg.now.left === 50 && tMg.now.width === 45 && tMg.before.left === 40.2 && tMg.before.width === 9.8
+    && rec.signed && rec.sub === "Against teams over .500" && rec.head === "−1.8 a game, 6-10" && rec.was === "+11.7 against the rest" && rec.up === false && rec.now.left === 43.1 && rec.before.left === 50 && rec.before.width === 45
+    && mate.sub === "Without RJ Barrett, 7 games" && mate.head === "36.7 points, 55.7% FG" && mate.was === "23.4 points with him"
+    && splitRow({ team: "ZZZ" }) === null && splitRow(null) === null && STAND.min3 === 5 && STAND.second === 0.1
+    && /<div class="so-row" title="1 in 100,000 by chance\. the sentence"><div class="so-who"><b>1\. P One<\/b><span>4th quarters, last 8<\/span><\/div><div class="so-bars" aria-hidden="true"><i><u class="down" style="left:0%;width:22\.5%"><\/u><\/i><i><u class="was" style="left:0%;width:90%"><\/u><\/i><\/div><div class="so-num"><b>1\.5 points, 0-13 3PT<\/b><span>6\.0 points before<\/span><\/div><\/div>/.test(html)
+    && /<b>2\. X&lt;Y<\/b>/.test(html) && /<span>no numbers<\/span>/.test(html)
+    && tr.indexOf('<script src="site/standout.js"></script>') > 0 && tr.indexOf('<script src="site/standout.js"></script>') < tr.indexOf('<script type="module">')
+    && /\$\("spstand"\)\.innerHTML = pick\.length \? `<div class="stand"><b class="lab">Stands out\$\{on\.size \? " tonight" : ""\}: the rarest first<\/b>\$\{window\.CCStand\.splitRowsHtml\(pick, \{ esc, odds \}\)\}<\/div>` : "";/.test(tr)
+    && /\.stand \.so-row \{ display: grid;/.test(css) && /\.stand \.so-bars\.signed i::after/.test(css) && /@media \(max-width: 860px\) \{ \.stand \.so-row/.test(css),
+    "0.366.0: a Stands out row on the Splits page is its number, who and which split, the one stat that moved most as two bars (now over before) and in bold, the next most-moved beside it and the before number under it: points or FG% for a player (whichever is further from his before), 3PT only as a second number from five attempts, a second number only when it moved a tenth, a team's points or margin as its split says, a margin's bars from the middle; the chance and the sentence are the tooltip; a line with no numbers keeps its sentence",
+    JSON.stringify({ a, b, c, tPts, tMg, rec, mate, html: html.slice(0, 400) }));
 }
 
 // 0.361.0 (the user, 12/17, of two posts, a 1st quarter against the play-by-play era and a teenager's 30-point games: "are we
