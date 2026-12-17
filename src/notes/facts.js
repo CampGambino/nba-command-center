@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks, dangling } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -257,6 +257,39 @@ export function describe(text, meta = {}) {
   // Conference and tied for fourth most in the league" was tagged "T-2nd in NBA")
   { const conf = t.match(/\bin the (Eastern|Western) Conference\b/i), lg = t.search(/\bin the (?:NBA|league)\b/i);
     if (conf && / in NBA$/.test(tag) && (lg < 0 || conf.index < lg)) tag = tag.replace(/ in NBA$/, ` in the ${conf[1][0].toUpperCase()}${conf[1].slice(1, -3).toLowerCase()}`); }
+  // 0.363.0 (the 12/16 home page review, finding 13: nine tags that said more than their sentence). THE RULE: a tag claims no
+  // more than the words do. Each guard below is one way a tag overreached, by the review's own line.
+  {
+    const ordWord = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
+    const place = rk ? `${rk.tie ? "T-" : ""}${ordinal(rk.rank)}` : null, near = rk && rk.at != null ? t.slice(rk.at, rk.at + 90) : "";
+    // (a) "the third reserve center in Bulls history to …" is his place among those who did it, not a club of the names
+    //     listed after it (it was "1 of 2 in team history")
+    const nth = t.match(/\b(?:the |just the |only the )?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,2}(?:st|nd|rd|th)) (?:[\w'’-]+ ){0,5}?in (NBA|league|franchise|team|club|[A-Z][a-z]+s?|76ers) history to\b/);
+    if (nth && type === "club") { const n = ordWord[nth[1].toLowerCase()] || parseInt(nth[1], 10), nba = /^(?:NBA|league)$/i.test(nth[2]);
+      if (n > 1) { type = nba ? "alltime" : "franchise"; tag = `${ordinal(n)} ${nba ? "in NBA history" : "in team history"}`; why = nba ? "All-time company." : "Team history."; } }
+    // (b) a place "on the team" is among his teammates now ("ranks second on the team in on/off point differential" was
+    //     "2nd in team history")
+    if (place && type === "franchise" && /^\S+(?: \S+){0,3} on the (?:team|roster|club|squad)\b/i.test(near.replace(/^(?:tied for |tying for )?/i, "")) && !/\b(?:history|all-time|ever)\b/i.test(near)) { tag = `${place} on the team`; why = "Where he stands on his team."; }
+    // (c) a place "among all players this season" said before a franchise's own list belongs to the league
+    //     ("the fourth-most among all players this season and the second most … among any rookie" was "4th in team history")
+    else if (place && type === "franchise" && /\bamong all (?:NBA )?players\b/i.test(near) && !/\b(?:franchise|team|club) (?:history|annals)\b/i.test(near)) { type = "rank"; tag = rk.rank === 1 ? "Leads NBA" : `${place} in NBA`; why = "Where he stands in the league."; }
+    // (d) a place among players of a height or an age is among them ("third in the NBA in blocks per game among players
+    //     under 6'10\"" was "3rd in NBA"; "among players 6'10\" or taller" was "Most in NBA")
+    const sized = t.match(/\bamong (?:all )?(?:NBA )?players ((?:listed at |standing )?(?:under |over |shorter than |taller than )?\d['’]\d{1,2}["”]?(?: or (?:taller|shorter))?|(?:under|over) (?:the age of )?\d{2}|age \d{2} or (?:younger|older)|\d{2} or (?:younger|older))/i);
+    if (sized && place && /(?: in NBA| all-time)$|^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(tag)) tag = `${rk.rank === 1 ? "1st" : place} among players ${sized[1].replace(/[’]/g, "'").replace(/[”]/g, '"')}`;
+    // (e) a place measured against a named group of teams is among them ("ranks first in wins per season … compared to the
+    //     other 17 expansion or relocation teams" was "Leads NBA")
+    const group = t.match(/\b(?:compared to|among) the (?:other )?(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) ((?:[a-z]+(?: or | and )?){1,3} teams)\b/);
+    if (group && place && !/^(?:NBA|league) teams$/i.test(group[1]) && /(?: in NBA)$|^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(tag)) tag = `${rk.rank === 1 ? "1st" : place} among ${group[1]}`;
+    // (f) a place over a stretch of the season is not the season's or history's ("making 15.4 3-pointers per game since Nov.
+    //     25, which ranks fourth in the NBA" was "4th all-time"; "in the last eight games … leads the NBA … in that span"
+    //     was "Leads NBA")
+    const stretch = /\bsince (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b(?!,? (?:19|20)\d\d)|\bsince \d{1,2}\/\d{1,2}\b(?!\/)|\bin that span\b|\bover that (?:span|stretch)\b|\b(?:over|in|during|across) (?:the|its|their|his|her) (?:last|past|previous) (?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}-game) (?:games|contests|outings)\b/i.test(t);
+    if (stretch && place && type === "rank" && !sinceYr) { const base = rk.rank === 1 ? (tie1 && !rk.lead ? "T-1st in NBA" : "Leads NBA") : `${place} in NBA`; if (/ all-time$| in NBA$|^(?:Leads|Most in) NBA$|^Most since /.test(tag)) tag = `${base} over a stretch`; }
+    // (g) what he would become is not what he is ("He would become the only player in franchise history to …" was "Only one
+    //     in team history")
+    if (type === "club" && /\b(?:would|could|can|will|may|might) (?:become|join|be)\b|\b(?:away|shy|short) (?:from|of) (?:becoming|joining)\b|\bhas a chance to (?:become|join)\b/i.test(t) && !/^Would be /.test(tag)) tag = `Would be ${tag[0].toLowerCase()}${tag.slice(1)}`;
+  }
   return { type, tag, why, rank: rk?.rank ?? null, tie: rk?.tie ?? false, of: club, thresholds: th, streak: streakN ? Number(streakN[1]) : null, features: f };
 }
 
@@ -650,11 +683,36 @@ export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|wa
  *   league  every player's totals this season (leagueTotals): a league rank
  *   past    the team's games last season ([{ d, opp }]): a dated game that was last season's
  */
+/**
+ * 0.363.0 (the 12/16 home page review, finding 6: "Had 3 steals vs. New York on 12/14 after recording 8+ in each of the 4 games
+ * prior (7.23 per overall; 14th in NBA with 8.55 in 2025-26)", shown as Fred VanVleet's; they are the Rockets' steals): a
+ * per-game figure no player could have is a team's. -> the figure found ("7.23 steals a game"), or null.
+ */
+const TEAM_CEIL = { stl: 4.5, blk: 6.5, tov: 8.5, ast: 15.5, reb: 22, pts: 55, fg3m: 8.5 };
+const TEAM_ABBR = { spg: "stl", bpg: "blk", tpg: "tov", apg: "ast", rpg: "reb", ppg: "pts" };
+const TEAM_FIG_WORDS = [["stl", /\bsteals?\b/i], ["blk", /\bblocks?\b|\bblocked shots?\b/i], ["tov", /\bturnovers?\b/i], ["ast", /\bassists?\b/i], ["reb", /\brebounds?\b/i], ["fg3m", /\b3-pointers?\b|\bthrees\b|\b3fgm\b/i], ["pts", /\bpoints?\b/i]];
+export function teamFigure(text) {
+  const t = plain(text), W = { stl: "steals", blk: "blocks", tov: "turnovers", ast: "assists", reb: "rebounds", pts: "points", fg3m: "threes" };
+  for (const m of t.matchAll(/(?<![\d.])(\d{1,3}\.\d{1,2})\s*(spg|bpg|tpg|apg|rpg|ppg)\b/gi)) { const st = TEAM_ABBR[m[2].toLowerCase()]; if (+m[1] > TEAM_CEIL[st]) return `${m[1]} ${W[st]} a game`; }
+  const first = TEAM_FIG_WORDS.map(([st, re]) => [st, t.search(re)]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1])[0];
+  if (!first) return null;
+  const st = first[0];
+  for (const m of t.matchAll(/(?<![\d.])(\d{1,3}\.\d{1,2}) per (?:overall|game)\b/gi)) if (+m[1] > TEAM_CEIL[st]) return `${m[1]} ${W[st]} a game`;
+  const each = t.match(/\b(\d{1,2})\+? in each of (?:the |his |her |their )?(?:past |last |previous |first )?(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) games\b/i);
+  if (each && +each[1] > TEAM_CEIL[st] && st !== "pts" && st !== "reb" && st !== "ast") return `${each[1]}+ ${W[st]} in each of several games`;
+  return null;
+}
 export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null } = {}) {
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
   // (trimLines drops it). A line that names its player and calls him something he isn't (a teenager, a rookie) is flagged.
+  // 0.363.0: a line credited to a player by its place on the page, with a figure only a team could have, is the team's
+  for (const l of lines || []) {
+    if (!l.playerId || !l.text || l.how === "named") continue;
+    const fig = teamFigure(l.text);
+    if (fig) { l.creditedFirst = l.player; l.teamFigure = fig; l.player = null; l.playerId = null; l.how = "team"; l.team = true; }
+  }
   if (box) for (const l of lines || []) {
     if (!l.playerId || !l.text) continue;
     const v = whoFits({ text: l.text, box, people: people || {}, notesDate, flowOf });   // 0.208.1: flowOf, a half or quarter against its play-by-play
@@ -674,6 +732,15 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
   // and so does a leading "Also" with nothing before it to be "also" to ("Also tied a career-high with four steals.").
   for (const l of lines || []) {
     const t0 = l.text;
+    // 0.363.0 (the 12/16 home page review, finding 6: "Dončić matched his career high with five steals and recorded his second
+    // career game with at least 45 points and 15 rebounds. … (Dec. 2 at NOP)"; the box scores date it 11/1, and on 12/2 he had
+    // 12 rebounds): a date in brackets at the end of a sentence that the box scores place on another day came from the next
+    // item on the page, and comes off. Only when the box scores, not the paragraph alone, gave the line its date.
+    { const tail = l.text.match(/\s*\((Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})(?:,? (?:at|vs\.?|@) [A-Z][\w. ]{1,20})?\)\.?\s*$/);
+      if (tail && l.dated?.d && /box score/.test(l.dated.how || "")) {
+        const mo = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, Oct: 10, Nov: 11, Dec: 12 }[tail[1][0].toUpperCase() + tail[1].slice(1, 3).toLowerCase()];
+        if (mo !== +l.dated.d.slice(5, 7) || +tail[2] !== +l.dated.d.slice(8, 10)) { l.dateDropped = tail[0].trim(); l.text = `${l.text.slice(0, tail.index).replace(/[\s.]+$/, "")}.`; }
+      } }
     l.text = l.text.replace(/^(?:(?:RANK|Rank|PLAYER|Player|TEAM|Team|GP|MIN|PTS|No\.|#)\s+){2,5}(?=[A-Z][a-z])/, "");
     l.text = l.text.replace(/^Also,?\s+([a-z])/, (_, c) => c.toUpperCase());
     // 0.205.0 (the user, 12/1, of the Bulls' Hield line running on into "3+ Since Nov. 13, Hield leads the NBA in with 34. 3 F G
@@ -913,6 +980,24 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
           l.tag = "Count check"; add(`Count check: the notes say ${c.said} ${what}; the box scores have ${got.have}.`);
           l.teamCount = { said: c.said, have: got.have, stat: c.stat, min: c.min, short: true };
         }
+      }
+    }
+    // 0.363.0 (the 12/16 home page review, finding 7; his ruling 1 of 12/4, "it's still good to check and display the correct
+    // information"): a player's count of games at one or two marks this season, and the place the sentence gives it in the
+    // league, against every player's box scores. The notes' words stay; the note says the count and the place now.
+    if (l.playerId && league?.teams) {
+      const pc = playerCountClaim(l.text), got = pc && playerCount(league, l.playerId, pc.tests);
+      if (got) {
+        const what = `games with ${pc.tests.map((x) => `${x.min}+ ${WORD[x.stat] || x.stat}`).join(" and ")} this season`;
+        const placeNow = `${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)}`, ahead = got.ahead.slice(0, 5).map((a) => `${a.name} ${a.n}`).join(", ");
+        // a place said as a tie is the tie's own place ("tied-fifth" with three players ahead is tied for 4th); a place said
+        // alone fits anywhere in a tie (4th or 5th of two players level at 4th)
+        const placeOff = pc.place && (pc.place.tied ? pc.place.said !== got.rank : !(pc.place.said >= got.rank && pc.place.said <= got.rank + got.shared - 1));
+        if (got.have > pc.said || (got.have === pc.said && placeOff)) {
+          add(`${got.have > pc.said ? `The notes are behind: the box scores have ${got.have} ${what}, not ${pc.said}` : `Rank check: the box scores have ${got.have} ${what}`}${pc.place ? ` (${placeNow} in the NBA${ahead ? `; ahead: ${ahead}${got.ahead.length > 5 ? ", …" : ""}` : ""}${placeOff ? `; the notes say ${pc.place.tied ? "tied for " : ""}${ordinal(pc.place.said)}` : ""})` : ""}.`);
+          l.playerCount = { said: pc.said, have: got.have, rank: got.rank, tie: got.shared > 1 };
+          if (pc.place && /^(?:T-)?\d+(?:st|nd|rd|th) in NBA$|^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(l.tag || "")) l.tag = got.rank === 1 && got.shared === 1 ? "Leads NBA" : `${got.shared > 1 ? "T-" : ""}${ordinal(got.rank)} in NBA`;
+        } else if (got.have < pc.said) { l.tag = "Count check"; add(`Count check: the notes say ${pc.said} ${what}; the box scores have ${got.have}.`); l.playerCount = { said: pc.said, have: got.have, short: true }; }
       }
     }
     // 0.333.8 (finding 1): "one of six players averaging …" against every player's season, when the sentence is about the
@@ -1299,7 +1384,9 @@ export function statedStreak(text) {
   // "30+ points in five straight games", "five straight games with at least 30 points", "five straight 30-point games"
   let m = t.match(new RegExp(`\\b(\\d{1,2})(?:\\+|-plus| or more) ${STREAK_STAT} in ${SPAN}`, "i"));
   let min = m && +m[1], word = m && m[2], n = m && countOf(m[3]);
-  if (!m && (m = t.match(new RegExp(`\\b${CNT} ${RUN} (?:games|contests|outings) (?:with|scoring|of|recording) (?:at least )?(\\d{1,2})(\\+|-plus| or more)? ${STREAK_STAT}`, "i"))) && (m[3] || /at least/i.test(m[0]))) { n = countOf(m[1]); min = +m[2]; word = m[4]; }
+  // 0.363.0 (the 12/16 review, finding 7: Garland's "six straight games with at least seven assists", seven by the box scores,
+  // got no note): the mark may be a word ("at least seven assists")
+  if (!m && (m = t.match(new RegExp(`\\b${CNT} ${RUN} (?:games|contests|outings) (?:with|scoring|of|recording) (?:at least )?(\\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)(\\+|-plus| or more)? ${STREAK_STAT}`, "i"))) && (m[3] || /at least/i.test(m[0]))) { n = countOf(m[1]); min = countOf(m[2]); word = m[4]; }
   if (!n && (m = t.match(new RegExp(`\\b${CNT} ${RUN} (\\d{1,2})-(point|rebound|assist) games`, "i")))) { n = countOf(m[1]); min = +m[2]; word = m[3]; }
   // 0.159.0: "extending his 10+ point streak to all 14 games to start the season" (Minnesota, 11/23, by then 18)
   if (!n && (m = t.match(new RegExp(`\\b(\\d{1,2})(?:\\+|-plus)[- ](point|rebound|assist|steal|block)s? streak to (?:all )?${CNT} (?:${RUN} )?(?:games|contests)`, "i")))) { min = +m[1]; word = m[2]; n = countOf(m[3]); }
@@ -1762,6 +1849,15 @@ export function cantBeThisSeason(text, { box = null, playerId = null } = {}) {
       const att = +sh[2], key = /^3/.test(sh[3]) ? "fg3a" : /^FT/.test(sh[3]) ? "fta" : "fga";
       const have = sum(key);
       if (+sh[1] <= att && att >= 40 && att > have * 1.05) return `last season's total (${sh[1]}-${att}; he has ${have} ${key === "fga" ? "field goal attempts" : key === "fta" ? "free throw attempts" : "three-point attempts"} this season)`;
+    }
+    // 0.363.0 (the 12/16 home page review, finding 6: "Olivier-Maxence Prosper scored a career-high 31 points, but the Houston
+    // Rockets … send the Memphis Grizzlies to their fifth straight loss", a game of 3/27/26; his high this season is 16): a
+    // career high in one game that he has not had in any game this season is an earlier season's. Only for a player who
+    // has been with the team since its first games (his games elsewhere this season are not in this box).
+    const hi = t.match(/\bcareer[- ](?:high|best)(?:[- ]tying)? (\d{1,3}) (points|rebounds|assists|steals|blocks)\b/i) || t.match(/\b(\d{1,3}) (points|rebounds|assists|steals|blocks),? (?:a|his|her|for a|which (?:is|was) a) (?:new )?career[- ](?:high|best)\b/i);
+    if (hi && !DATED.test(t) && box.games.slice(0, 5).some((g) => g.pl?.[playerId])) {   // a dated one is settled by its date
+      const key = { points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk" }[hi[2].toLowerCase()], best = Math.max(0, ...box.games.map((g) => g.pl?.[playerId]?.[k[key]] || 0));
+      if (k[key] != null && +hi[1] > best) return `an earlier season's game (a career-high ${hi[1]} ${hi[2].toLowerCase()}; his most this season is ${best})`;
     }
   }
   return null;

@@ -166,8 +166,9 @@ export function leagueTotals(teamBoxes) {
     for (const g of B.games || []) {
       const own = Object.fromEntries(TS.map((x) => [x, 0])); own.bench = 0;
       const dbl = [];   // 0.333.8: how many of pts, reb, ast, stl, blk each player had in double figures, and his points
-      for (const row of Object.values(g.pl || {})) { for (const x of TS) if (k[x] != null) own[x] += row[k[x]] || 0; if (k.starter != null && !row[k.starter]) own.bench += row[k.pts] || 0;
-        if (row[k.min] > 0) dbl.push({ n: ["pts", "reb", "ast", "stl", "blk"].filter((x) => (row[k[x]] || 0) >= 10).length, pts: row[k.pts] || 0, reb: row[k.reb] || 0, ast: row[k.ast] || 0 }); }
+      for (const [pid, row] of Object.entries(g.pl || {})) { for (const x of TS) if (k[x] != null) own[x] += row[k[x]] || 0; if (k.starter != null && !row[k.starter]) own.bench += row[k.pts] || 0;
+        // 0.363.0: his id and his steals, blocks and threes too, for a player's count of games and its place (playerCount)
+        if (row[k.min] > 0) dbl.push({ id: String(pid), name: B.names?.[pid] || String(pid), n: ["pts", "reb", "ast", "stl", "blk"].filter((x) => (row[k[x]] || 0) >= 10).length, pts: row[k.pts] || 0, reb: row[k.reb] || 0, ast: row[k.ast] || 0, stl: row[k.stl] || 0, blk: row[k.blk] || 0, fg3m: row[k.fg3m] || 0 }); }
       if (g.id != null) (byGame[g.id] ??= {})[tri] = own;
       const T = (teams[tri] ??= { gp: 0, ptsFor: 0, ptsAgainst: 0, bench: 0, oppKnown: 0, ...Object.fromEntries(TS.flatMap((x) => [[x, 0], [`o_${x}`, 0]])) });
       T.gp++; T.ptsFor += g.pf || 0; T.ptsAgainst += g.pa || 0; T.bench += own.bench;
@@ -220,6 +221,9 @@ export const RANK_TEAM = [
   ["stl", /(?:total )?steals(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.stl : T.stl / T.gp), "steals"],
   ["blk", /(?:total )?blocks(?: per game)?|blocked shots(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.blk : T.blk / T.gp), "blocks"],
   ["ast", /(?:total )?assists(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.ast : T.ast / T.gp), "assists"],
+  // 0.363.0 (the 12/16 review, finding 7: "OKC ranks 7th in the league in rebounds per game (45.4)" when it is 6th): a team's
+  // rebounds, all of them; not its offensive or defensive rebounds alone, a rate or a margin
+  ["reb", /(?<!offensive |defensive |opponent |opponents' |opponents |team |\w-)(?:total )?rebounds(?: per game)?(?! (?:percentage|rate|margin|differential))|(?<!offensive |defensive )rebounding(?! (?:percentage|rate|margin|differential))/i, "either", "high", (T, tot) => (tot ? T.reb : T.reb / T.gp), "rebounds"],
   ["fg3m", /(?:3|three)-?point(?:er)?s?(?: fi ?eld[- ]goals)? made(?: per game)?|made (?:3|three)-?pointers(?: per game)?|made threes(?: per game)?|threes(?: made)?(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.fg3m : T.fg3m / T.gp), "threes"],
 ];
 // the NBA's floors for a percentage leader, a full season's: 300 field goals, 82 threes, 125 free throws made; by his team's games
@@ -326,6 +330,44 @@ export function teamCountClaim(text) {
   return { said, stat, min, place };
 }
 /** -> { have, rank, shared } : the team's games with `min`+ of `stat`, and where that count sits among the teams'. */
+/**
+ * 0.363.0 (the 12/16 home page review, finding 7: Devin Booker's "nine 30+ point games, the tied-fifth-most in the NBA this
+ * season" when he is tied for 4th; Ausar Thompson's "seven games so far this season with at least two steals and one block,
+ * tied for the third-most games in the league" when he is tied for 4th; neither got a note): a player's count of games this
+ * season at one or two marks, with the place the sentence gives it in the league.
+ *   "has nine 30+ point games", "has logged seven games so far this season with at least two steals and one block"
+ * -> { said, tests: [{ stat, min }], place: { said, tied } | null } or null. Only this season's whole count: not a career, a
+ * stretch, a venue, a role or a result.
+ */
+const PC_NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+const PC_N = `(\\d{1,2}|${Object.keys(PC_NUM).filter((w) => w.length > 2).join("|")})`, pcNum = (w) => (/^\d/.test(w) ? +w : PC_NUM[String(w).toLowerCase()] || null);
+const PC_STAT = [["pts", "points?"], ["reb", "rebounds?"], ["ast", "assists?"], ["stl", "steals?"], ["blk", "blocks?|blocked shots?"], ["fg3m", "3-pointers?|three-pointers?|threes|made threes"]];
+const PC_RE = PC_STAT.map(([, w]) => w).join("|"), pcStat = (w) => PC_STAT.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(String(w).trim()))?.[0] || null;
+export function playerCountClaim(text) {
+  const t = plain(text).replace(/[’]/g, "'");
+  if (!/\bthis season\b|\bso far\b|\bon the (?:season|year)\b/i.test(t) || /\bcareer\b|\blast season\b|\bsince\b|\b(?:last|past|previous|first) \w+ (?:games|contests)\b|\bstraight\b|\bconsecutive\b|\bin a row\b|\bat home\b|\bon the road\b|\boff the bench\b|\bas a (?:starter|reserve)\b|\bin (?:wins|losses)\b|\bquarters?\b|\bhal(?:f|ves)\b/i.test(t)) return null;
+  let said = null; const tests = [];
+  let m = t.match(new RegExp(`\\b(?:has|had|have|with|owns|recorded|posted|logged|tallied)\\s+${PC_N}\\s+(\\d{1,2})\\+?[- ]?(point|rebound|assist|steal|block)s?\\s+games\\b`, "i"));
+  if (m) { said = pcNum(m[1]); tests.push({ stat: pcStat(`${m[3]}s`), min: +m[2] }); }
+  else if ((m = t.match(new RegExp(`\\b(?:has|have)\\s+(?:now\\s+)?(?:logged|recorded|posted|had|tallied|registered|notched)\\s+${PC_N}\\s+games\\b([^.;]{0,40}?)\\bwith\\s+(?:at least\\s+)?${PC_N}\\+?\\s+(${PC_RE})(?:\\s+and\\s+(?:at least\\s+)?${PC_N}\\+?\\s+(${PC_RE}))?`, "i")))) {
+    said = pcNum(m[1]); tests.push({ stat: pcStat(m[4]), min: pcNum(m[3]) });
+    if (m[5]) tests.push({ stat: pcStat(m[6]), min: pcNum(m[5]) });
+  }
+  if (!said || !tests.length || tests.some((x) => !x.stat || !(x.min >= 1))) return null;
+  const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
+  const p = t.match(/\b(tied[- ]for[- ](?:the[- ])?|tied[- ]|tying for (?:the )?)?(?:the )?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d{1,2}(?:st|nd|rd|th))[- ]most\b[^.;]{0,30}\bin the (?:NBA|league)\b/i) || t.match(/\b(tied for |tying for )?the (most)\b[^.;]{0,30}\bin the (?:NBA|league)\b/i);
+  const place = p ? { said: p[2].toLowerCase() === "most" ? 1 : ORD[p[2].toLowerCase()] || parseInt(p[2], 10), tied: !!p[1] } : null;
+  return { said, tests, place };
+}
+/** His games this season at those marks, and where that count stands among every player's. -> { have, rank, shared, ahead: [{ name, n }] } or null. */
+export function playerCount(league, id, tests) {
+  const T = league?.teams || {}, by = {}, names = {};
+  for (const x of Object.values(T)) for (const r of x.rows || []) for (const p of r.pl || []) { if (p.id == null) return null; names[p.id] = p.name; if (tests.every((c) => (p[c.stat] || 0) >= c.min)) by[p.id] = (by[p.id] || 0) + 1; }
+  if (!Object.keys(names).length || !(String(id) in names)) return null;
+  const have = by[String(id)] || 0, others = Object.entries(by).filter(([k]) => k !== String(id));
+  const ahead = others.filter(([, n]) => n > have).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ name: names[k], n }));
+  return { have, rank: ahead.length + 1, shared: 1 + others.filter(([, n]) => n === have).length, ahead };
+}
 export function teamCount(league, team, stat, min, under = false) {
   const T = league?.teams || {}, of = (x) => (x?.rows || []).filter((r) => r[stat] != null && (under ? r[stat] < min : (r[stat] || 0) >= min)).length;
   if (!T[team]?.rows) return null;
@@ -430,6 +472,14 @@ export function pctFloorClaims(text) {
     const row = PCT_WORD.find(([, w]) => w.test(m[3]));
     if (!row || !new RegExp(`^${row[2] === "fg3a" ? "(?:3FGA|3PA|3-point attempts|three-point attempts)" : row[2] === "fta" ? "(?:FTA|free[- ]throw attempts)" : "(?:FGA|field[- ]goal attempts)"}$`, "i").test(m[5])) continue;
     out.push({ said: ordNum(m[2]), tied: !!m[1], stat: row[0], mode: "pct", lead: true, floor: { att: +m[4], gp: m[6] ? +m[6] : 0, attKey: row[2] } });
+  }
+  // 0.363.0 (the 12/16 review, finding 7: Kyshawn George "Ranks sixth in the league in three-point percentage (.401) among
+  // players with at least 160 attempts this season", 7th once Jamal Murray had 160, got no note): the place first, then the
+  // percentage, then the floor ("among players with at least N attempts")
+  const re2 = new RegExp(`\\b(?:ranks?|ranked|ranking|is|sits)\\s+(tied for |T-)?${ORD} in the (?:league|NBA) in (3FG%|3PT%|3P%|3-point(?:er)? percentage|three-point percentage|FT%|free[- ]throw percentage|FG%|field[- ]goal percentage)(?:\\s*\\([^)]*\\))?\\s+among (?:all )?(?:NBA )?players with at least (\\d{1,4}) (?:3FGA|3PA|(?:3-point |three-point |free[- ]throw |field[- ]goal )?attempts|FTA|FGA)\\b`, "gi");
+  for (const m of t.matchAll(re2)) {
+    const row = PCT_WORD.find(([, w]) => w.test(m[3]));
+    if (row && !out.some((x) => x.stat === row[0])) out.push({ said: ordNum(m[2]), tied: !!m[1], stat: row[0], mode: "pct", lead: true, floor: { att: +m[4], gp: 0, attKey: row[2] } });
   }
   return out;
 }

@@ -25,7 +25,8 @@
   // ("T-4th in NBA in minutes") lowered (the user, 11/24: "the outliers and key milestones require a bigger spotlight").
   const tagOf = (l) => (l.kind === "history" ? (l.text.match(/^[A-Z]{3} notes(?: — [^:]+)?: ([^·]+) ·/) || [])[1] || "" : "");
   const pageLift = (l) => { const t = tagOf(l); return { group: LIFT[groupOf(l)] || 0,
-    tag: /NBA history|all-time|Only one/i.test(t) ? 0.6 : /(?:\d(?:st|nd|rd|th) in NBA|Leads NBA|Most in NBA)\s*$/.test(t) ? -1 : /team history/i.test(t) ? -0.3 : 0 }; };
+    // 0.363.0: a place over a stretch is lifted as a place in the NBA is, and what he would become gets no lift of its own
+    tag: /^Would be /.test(t) ? 0 : /NBA history|all-time|Only one/i.test(t) ? 0.6 : /(?:\d(?:st|nd|rd|th) in NBA|Leads NBA|Most in NBA)(?: over a stretch)?\s*$/.test(t) ? -1 : /team history/i.test(t) ? -0.3 : 0 }; };
   const imp = (l) => { const P = pageLift(l); return l.rank + P.group + P.tag; };
   const wordsOf = (l) => l.text.replace(/ · (?:questionable|probable|doubtful) tonight$/i, "");
   /**

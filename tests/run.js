@@ -13823,6 +13823,85 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([sig(T("MIL", "MIL: lost 4 straight")), sig(mil)]));
 }
 
+// 0.363.0 (the 12/16 home page review, finding 13: tags that say more than the sentence)
+{
+  const F13 = await import("../src/notes/facts.js"), tag = (t, player) => F13.describe(t, { player }).tag;
+  const got = {
+    bkn: tag("Firing from Deep - Brooklyn is making 15.4 3-pointers per game since Nov. 25, which ranks fourth in the NBA."),
+    sac: tag("With 36 points, five rebounds and five assists versus New Orleans on Dec. 13th, Acuff Jr. tallies his fifth game with 30+ points, five-plus rebounds and five-plus assists, the fourth-most among all players this season and the second most games among any rookie in franchise history.", "Darius Acuff Jr."),
+    cha: tag("Miller ranks second on the team in on/off point differential at +11.1, placing him in the 88th percentile per Cleaning The Glass, with his defensive impact being among the highest on the team.", "Brandon Miller"),
+    chi: tag("Nic Claxton recorded 15 points (6-6 FG) alongside five rebounds, one steal and one block vs. HOU (12/13), becoming the third reserve center in Bulls history to tally 15-plus points while shooting 1.000 FG% in a game (Dave Corzine - 2x, Andre Drummond). Claxton is one of two centers this season to record such a game off the bench (Nikola Vučević).", "Nic Claxton"),
+    was: tag("George is establishing himself as a top-notch defender in the league, ranking third in the NBA in blocks per game among players under 6'10\" and three-point shot contests.", "Kyshawn George"),
+    span: tag("Offensive rebounding has been a strength all season, especially so in the last eight games. Charlotte leads the NBA in second-chance points (21.7) and allows the ninth-fewest opponent second chance points (14.3) in that span."),
+    okc: tag("The Thunder ranks first in wins per season, winning % net rating, playoff series wins, Conference Finals Appearances and tied for 1st in NBA Finals appearances, compared to the other 17 expansion or relocation teams."),
+    tor: tag("He would become the only player in franchise history to be ranked top-5 in total blocks and in total assists.", "Scottie Barnes"),
+    // as before
+    k1: tag("Jokic is one of three players in NBA history to average a triple-double.", "Nikola Jokic"), k2: tag("He is the only player in franchise history with 2,000 points and 500 blocks.", "X Y"), k3: tag("Ranks third in the NBA in scoring.", "X Y"),
+    k4: tag("Washington has been one of the top dunking teams in the league so far this season, producing the third-most slams per game at 6.4, per Sportradar."),
+  };
+  const pl = fs.readFileSync(path.join(root, "docs", "site", "place.js"), "utf8");
+  ok(got.bkn === "4th in NBA over a stretch" && got.sac === "4th in NBA" && got.cha === "2nd on the team" && got.chi === "3rd in team history" && got.was === "3rd among players under 6'10\"" && got.span === "Leads NBA over a stretch"
+    && got.okc === "1st among expansion or relocation teams" && got.tor === "Would be only one in team history"
+    && got.k1 === "1 of 3 in NBA history" && got.k2 === "Only one in team history" && got.k3 === "3rd in NBA" && got.k4 === "3rd in NBA"
+    && /\/\^Would be \/\.test\(t\) \? 0 : /.test(pl) && /Most in NBA\)\(\?: over a stretch\)\?\\s\*\$/.test(pl),
+    "0.363.0 (12/16 review, finding 13): a notes tag claims no more than its sentence: a place over a stretch of the season says so, a place among all players is the league's and not the franchise's, \"on the team\" is among teammates, \"the third … in Bulls history to\" is 3rd in team history, a place among players of a height or among a named group of teams is among them, and what he would become is not what he is; the page lifts a stretch as it does a place in the NBA and gives \"would be\" no lift",
+    JSON.stringify(got));
+}
+
+// 0.363.0 (the 12/16 home page review, finding 7: notes counts and places the box scores contradict, with no note)
+{
+  const K7 = await import("../src/notes/career.js"), F7 = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], row = (o) => keys.map((k) => o[k] || 0);
+  // four players: a has 5 games of 30, b 4, c 3 and me 3; me also has 3 games of 2 steals and a block, c has 4
+  const mk = (team, id, name, n30, nDef) => ({ team, keys, names: { [id]: name }, games: Array.from({ length: 6 }, (_, i) => ({ id: `${team}${i}`, d: `2026-12-${String(i + 1).padStart(2, "0")}`, pf: 110, pa: 100,
+    pl: { [id]: row({ starter: 1, min: 34, pts: i < n30 ? 31 : 12, reb: 40, stl: i < nDef ? 2 : 0, blk: i < nDef ? 1 : 0 }) } })) });
+  const league = K7.leagueTotals({ AAA: mk("AAA", "a", "A One", 5, 0), BBB: mk("BBB", "b", "B Two", 4, 0), CCC: mk("CCC", "c", "C Three", 3, 4), PHX: mk("PHX", "me", "Me Four", 3, 3) });
+  const pc = K7.playerCount(league, "me", [{ stat: "pts", min: 30 }]), pd = K7.playerCount(league, "me", [{ stat: "stl", min: 2 }, { stat: "blk", min: 1 }]);
+  const L = (text, tag) => ({ text, tag, playerId: "me", player: "Me Four", team: "PHX", type: "rank" });
+  const out = F7.checkBehind([L("Has three 30+ point games, the tied-fourth-most in the NBA this season.", "T-4th in NBA"), L("Has three 30+ point games, the tied-third-most in the NBA this season.", "T-3rd in NBA"),
+    L("Has two 30+ point games, the fourth-most in the NBA this season.", "4th in NBA"), L("He has logged three games so far this season with at least two steals and one block, tied for the most games in the league.", "T-1st in NBA"),
+    L("Has five 30+ point games this season.", "Notes")], { league });
+  const run = F7.statedStreak("Garland's six straight games with at least seven assists is the longest active streak in the NBA and fourth longest in his career.");
+  ok(JSON.stringify(K7.playerCountClaim("Has nine 30+ point games, the tied-fifth-most in the NBA this season.")) === JSON.stringify({ said: 9, tests: [{ stat: "pts", min: 30 }], place: { said: 5, tied: true } })
+    && JSON.stringify(K7.playerCountClaim("Thompson has logged seven games so far this season with at least two steals and one block, tied for the third-most games in the league.")) === JSON.stringify({ said: 7, tests: [{ stat: "stl", min: 2 }, { stat: "blk", min: 1 }], place: { said: 3, tied: true } })
+    && K7.playerCountClaim("Has 12 30-point games in his career, the most in the NBA since 2020.") === null && K7.playerCountClaim("Has five 20+ point games over his last 6 games this season.") === null
+    && pc.have === 3 && pc.rank === 3 && pc.shared === 2 && pd.have === 3 && pd.rank === 2 && pd.shared === 1
+    && out[0].hook?.text === "Rank check: the box scores have 3 games with 30+ points this season (tied for 3rd in the NBA; ahead: A One 5, B Two 4; the notes say tied for 4th)." && out[0].tag === "T-3rd in NBA"
+    && !out[1].hook && out[2].hook?.text === "The notes are behind: the box scores have 3 games with 30+ points this season, not 2 (tied for 3rd in the NBA; ahead: A One 5, B Two 4)."
+    && out[3].hook?.text === "Rank check: the box scores have 3 games with 2+ steals and 1+ blocks this season (2nd in the NBA; ahead: C Three 4; the notes say tied for 1st)." && out[3].tag === "2nd in NBA"
+    && out[4].tag === "Count check" && out[4].hook?.text === "Count check: the notes say 5 games with 30+ points this season; the box scores have 3."
+    && run?.n === 6 && run.key === "ast7"
+    && JSON.stringify(K7.rankClaims("Thunder on the Boards: OKC ranks 7th in the league in rebounds per game (45.4).").map((c) => [c.said, c.stat, c.mode, c.value])) === "[[7,\"reb\",\"pg\",45.4]]"
+    && K7.rankClaims("Ranks 3rd in the NBA in offensive rebounds per game (13.1).").length === 0 && K7.rankClaims("The Knicks rank 2nd in the NBA in rebounding percentage (53.1).").length === 0
+    && K7.teamRank(league, "PHX", "reb", "pg")?.rank === 1
+    && JSON.stringify(K7.pctFloorClaims("Ranks sixth in the league in three-point percentage (.401) among players with at least 160 attempts this season, and first in corner three-point percentage (.591) among players with at least 40 attempts.").map((c) => [c.said, c.stat, c.floor.att, c.floor.attKey])) === "[[6,\"fg3pct\",160,\"fg3a\"]]",
+    "0.363.0 (12/16 review, finding 7): a player's count of games at one or two marks this season and the place the sentence gives it are recounted against every player's box scores (the count and the place now, with who is ahead; a place that fits gets no note; a count the box scores don't reach is a count check); a run's mark may be a word (\"at least seven assists\"); a team's place in rebounds a game is checked, its offensive rebounds or a rate are not; a percentage place said before its floor (\"among players with at least 160 attempts\") is read",
+    JSON.stringify({ pc, pd, hooks: out.map((l) => [l.tag, l.hook?.text]), run: run && [run.n, run.key] }));
+}
+
+// 0.363.0 (the 12/16 home page review, finding 6: a team's figure under a player's name; last season's career high)
+{
+  const F6 = await import("../src/notes/facts.js");
+  const hou = "Had 3 steals vs. New York on 12/14 after recording 8+ in each of the 4 games prior (7.23 per overall; 14th in NBA with 8.55 in 2025-26).";
+  const lines = F6.annotate([{ text: hou, player: "Fred VanVleet", playerId: "9", how: "box", page: 8 }, { text: "Fred VanVleet is averaging 1.9 steals per game (1.90 per overall).", player: "Fred VanVleet", playerId: "9", how: "named", page: 8 },
+    { text: "Averaging 12.3 tpg over the past 6 games.", player: "Fred VanVleet", playerId: "9", how: "section", page: 8 }], {});
+  const keys = ["starter", "min", "pts", "reb", "ast", "stl", "blk"], gm = (i, pts, on = true) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, pf: 100, pa: 99, pl: on ? { 7: [1, 30, pts, 4, 2, 1, 0] } : {} });
+  const box = { team: "MEM", keys, names: { 7: "Olivier-Maxence Prosper" }, games: [gm(0, 12), gm(1, 16), gm(2, 9), gm(3, 11), gm(4, 8), gm(5, 10)] };
+  const late = { ...box, games: [gm(0, 0, false), gm(1, 0, false), gm(2, 0, false), gm(3, 0, false), gm(4, 0, false), gm(5, 10), gm(6, 12)] };   // joined after the team's first five games
+  const pro = "Olivier-Maxence Prosper scored a career-high 31 points, but the Houston Rockets held on to send the Memphis Grizzlies to their fifth straight loss.";
+  ok(F6.teamFigure(hou) === "7.23 steals a game" && F6.teamFigure("Is averaging 2.1 steals per game (2.10 per overall).") === null && F6.teamFigure("Averaging 27.4 ppg and 11.2 rpg over the past 5 games.") === null
+    && lines[0].player === null && lines[0].playerId === null && lines[0].how === "team" && lines[0].creditedFirst === "Fred VanVleet" && lines[1].playerId === "9" && lines[2].playerId === null
+    && F6.cantBeThisSeason(pro, { box, playerId: "7" }) === "an earlier season's game (a career-high 31 points; his most this season is 16)"
+    && F6.cantBeThisSeason("Scored a career-high 16 points.", { box, playerId: "7" }) === null && F6.cantBeThisSeason(pro, { box: late, playerId: "7" }) === null
+    && F6.cantBeThisSeason("Scored a career-high 31 points on Dec. 14 vs. Golden State.", { box, playerId: "7" }) === null
+    && (() => { const one = (text, dated) => F6.annotate([{ text, player: "Luka Dončić", playerId: "77", how: "named", dated }], {})[0];
+      const a = one("Dončić matched his career high with five steals and recorded his second career game with at least 45 points and 15 rebounds. It marked his 24th career 45-point game and ninth as a Laker (Dec. 2 at NOP).", { d: "2026-11-01", how: "paragraph and box score" });
+      const b = one("Dončić scored 45 points and grabbed 15 rebounds in the win (Nov. 1 vs. TOR).", { d: "2026-11-01", how: "box score" }), c = one("Dončić handed out 12 assists in the loss (Dec. 2 at NOP).", { d: "2026-11-01", how: "paragraph" });
+      return a?.text.endsWith("ninth as a Laker.") && a.dateDropped === "(Dec. 2 at NOP)." && b?.text.endsWith("(Nov. 1 vs. TOR).") && c?.text.endsWith("(Dec. 2 at NOP)."); })(),
+    "0.363.0 (12/16 review, finding 6): a line credited to a player by its place on the page that holds a figure only a team could have (7.23 steals a game, 12.3 turnovers a game) is the team's, not his (a line that names him stays his); a single-game career high he has not reached in any game this season is an earlier season's line (not for a player who joined after the team's first games, nor a dated one); a date in brackets at the end of a sentence that the box scores place on another day comes off (one that agrees, or a line the paragraph alone dated, is left)",
+    JSON.stringify([F6.teamFigure(hou), lines.map((l) => [l.player, l.how]), F6.cantBeThisSeason(pro, { box, playerId: "7" })]));
+}
+
 // 0.362.0 (the 12/16 home page review, finding 10: Raynaud "up from 11.0 in 1 before")
 {
   const C10 = await import("../src/situations/checkpoints.js");

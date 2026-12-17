@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.363.0 (2026-12-17): the 12/16 home page review, findings 6 and 13 and five rows of 7
+
+The review is `claude/site-review-2026-12-16.md`. 0.362.0 fixed 1 to 5, 8, 9, 10 and five pairs of 16. Fixed here: 6 (all three), 13 (the nine tags), and five of the eleven rows of 7. Still open: the other six rows of 7, 11, 12, 14, 15, the rest of 16, and the five judgment calls, which are the user's.
+
+- **What:**
+  - **Finding 6** (`src/notes/facts.js`): a line credited to a player by its place on the page that holds a figure only a team could have (7.23 steals a game) is the team's (`teamFigure`, in `annotate`; a line that names him stays his). A single-game career high he has not reached in any game this season is an earlier season's line (`cantBeThisSeason`; not for a player who joined after the team's first five games, nor a dated sentence). A date in brackets at the end of a sentence that the box scores place on another day comes off (`annotate`, `dateDropped`).
+  - **Finding 7**, five rows: a player's count of games at one or two marks this season and the place the sentence gives it are recounted against every player's box scores (`src/notes/career.js` `playerCountClaim`, `playerCount`; `checkBehind`; a place said as a tie is the tie's own place); a run's mark may be a word, "at least seven assists" (`statedStreak`); a team's place in rebounds a game is checked (`RANK_TEAM` `reb`; not its offensive or defensive rebounds, a rate or a margin); a percentage place said before its floor, "among players with at least 160 attempts", is read (`pctFloorClaims`). The league totals keep each player's id, steals, blocks and threes by game for this.
+  - **Finding 13** (`describe`, seven guards): a tag claims no more than its sentence. A place over a stretch of the season is "… over a stretch"; a place "among all players this season" is the league's, not the franchise's; "on the team" is among teammates; "the third … in Bulls history to" is 3rd in team history; a place among players of a height or age, or among a named group of teams, is among them; what he would become is "Would be …". `docs/site/place.js` lifts a stretch as it does a place in the NBA and gives "Would be" no lift.
+- **Why:** the user, 12/17: "fix yesterday's findings", then "Continue" (rule 20).
+- **Test:** 3 new, on the review's own sentences. 2,008 pass. The reviewed build's 342 notes lines put through the published reader and this one: 10 change (the eight tags the review named that were in that build, VanVleet's steals line now the team's, the Lakers' bracketed date gone), none is lost. `teamFigure` on its 240 player lines: that one line.
+- **Unproven:** the notes step can't run in a session, so tonight's notes build is the proof; the count and place checks (7) were run on a made-up league, not on Booker's and Thompson's real lines. Not fixed in 7: Houston's "the 11 games prior", Zion's 60.0%, Bey's bench average, Thompson's "one of three", Buzelis's 45 games, Towns's 134th. One of the review's nine tags (Porter's, #727) was not in that build and rests on the height rule alone. An ordinal tag for every "the Nth player in team history to" was tried (it changed 14 more tags) and held back: it would have tagged "can become the 2nd player in NBA history" as done. Ceilings in `teamFigure` are Claude's.
+
 ## 0.362.0 (2026-12-17): the 12/16 home page review, findings 1 to 5, 8, 9, 10 and part of 16
 
 The review is `claude/site-review-2026-12-16.md` (16 findings). Fixed here: 1, 2, 3, 4, 5, 8, 9, 10, and five of the pairs in 16. Not in this release: 6, 7, 11, 12, 13, 14, 15, the rest of 16, and the five judgment calls, which are the user's.
