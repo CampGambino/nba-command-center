@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.364.0 (2026-12-17): the 12/16 home page review, findings 11 and 12 (in part) and one more row of 7
+
+The review is `claude/site-review-2026-12-16.md`; 0.362.0 and 0.363.0 fixed 1 to 6, 8, 9, 10, 13, five rows of 7 and five pairs of 16. Fixed here: the two rules of 11 that a sentence can settle, the undated one-game feats of 12 that the box scores can date, and Houston's row of 7. Still open: five rows of 7, two of 11, the quarter and half feats of 12, 14, 15, the rest of 16, and the five judgment calls, which are the user's.
+
+- **What:**
+  - **Finding 11** (`src/notes/facts.js`): a club counted "over the months of October and November" is a part of the season (`partScope`), so it gets no "Stays in it tonight". A run printed with the date it ended, "From Oct. 30-Nov. 24 … in 12 consecutive games" (`CLOSED_SPAN`), is a happening of that date and not an active streak (`describe`, `statedStreak`): no "It is longer now, or over", and it ages from its end date.
+  - **Finding 12**: a one-game feat told with no date, by two or more marks after "to have / post / record …" or as "a triple-double" (`oneFeat`), is dated by the box scores when exactly one of his games this season has it (in `annotate`, beside 0.340.0's "a 50-point game"), and then ages like any dated happening. Free throws made in a game are a claim the box score settles (`src/notes/boxscore.js` `statClaims`), so "made 11 free throws" dated by its paragraph is backed by the box score and ages.
+  - **Finding 7**, one row: a team's scoring over its last games against "the N games prior" is recounted (`src/notes/career.js` `teamStretchClaim`, `teamStretch`; `checkBehind`); when the last games are as printed and the earlier number belongs to another count of games, the note says which.
+- **Why:** the user, 12/17: "fix yesterday's findings", "Continue", "Continue" (rule 20).
+- **Test:** 2 new, on the review's own sentences. 2,010 pass. The reviewed build's 342 notes lines put through 0.363.0's reader and this one with no box scores: one changes (Bane's run, no longer an active streak); the dating and the recount need box scores and were tested on made-up ones.
+- **Unproven:** tonight's notes build is the proof for all of it. Not fixed: in 7, Zion's 60.0%, Bey's bench average, Thompson's "one of three", Buzelis's 45 games, Towns's 134th; in 11, Dybantsa's "10th straight game" and Dončić's "64 career 40-point performances"; in 12, a feat in a quarter or a half (Pritchard's 19-point quarter, Giddey's half), Powell's 30 without a miss inside the arc, Giddey's 131st game, Orlando's largest win at Boston. A run printed with its end date is treated as over without asking the box scores whether it went on.
+
 ## 0.363.0 (2026-12-17): the 12/16 home page review, findings 6 and 13 and five rows of 7
 
 The review is `claude/site-review-2026-12-16.md`. 0.362.0 fixed 1 to 5, 8, 9, 10 and five pairs of 16. Fixed here: 6 (all three), 13 (the nine tags), and five of the eleven rows of 7. Still open: the other six rows of 7, 11, 12, 14, 15, the rest of 16, and the five judgment calls, which are the user's.

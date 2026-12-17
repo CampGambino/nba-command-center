@@ -368,6 +368,23 @@ export function playerCount(league, id, tests) {
   const ahead = others.filter(([, n]) => n > have).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ name: names[k], n }));
   return { have, rank: ahead.length + 1, shared: 1 + others.filter(([, n]) => n === have).length, ahead };
 }
+/**
+ * 0.364.0 (the 12/16 home page review, finding 7: Houston's "Averaging 107.0 ppg over the past 2 games after averaging 122.1 the
+ * 11 games prior", when 122.1 is the 12 games before and the 11 before average 121.8): a team's scoring over its last A games
+ * set against the B games before them. -> { a, saidA, b, saidB } or null.
+ */
+export function teamStretchClaim(text) {
+  const m = plain(text).match(/\baveraging (\d{2,3}\.\d) (?:ppg|points(?: per game)?) over the (?:past|last) (\d{1,2}) games,? after averaging (\d{2,3}\.\d)(?: ppg| points(?: per game)?)? (?:in |over )?the (\d{1,2}) games prior\b/i);
+  return m ? { a: +m[2], saidA: +m[1], b: +m[4], saidB: +m[3] } : null;
+}
+/** The team's points a game over its last `a` games and over each count of games before them from b - 2 to b + 2. -> { haveA, before: { n: avg } } or null. */
+export function teamStretch(league, team, a, b) {
+  const rows = [...(league?.teams?.[team]?.rows || [])].sort((x, y) => String(x.d).localeCompare(String(y.d)));
+  if (rows.length < a + b - 2 || a < 1) return null;
+  const avg = (rs) => Math.round((10 * rs.reduce((n, r) => n + (r.pts || 0), 0)) / rs.length) / 10, last = rows.slice(-a), rest = rows.slice(0, -a), before = {};
+  for (let n = Math.max(1, b - 2); n <= b + 2; n++) if (rest.length >= n) before[n] = avg(rest.slice(-n));
+  return { haveA: avg(last), before };
+}
 export function teamCount(league, team, stat, min, under = false) {
   const T = league?.teams || {}, of = (x) => (x?.rows || []).filter((r) => r[stat] != null && (under ? r[stat] < min : (r[stat] || 0) >= min)).length;
   if (!T[team]?.rows) return null;

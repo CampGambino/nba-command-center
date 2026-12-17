@@ -13902,6 +13902,43 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([F6.teamFigure(hou), lines.map((l) => [l.player, l.how]), F6.cantBeThisSeason(pro, { box, playerId: "7" })]));
 }
 
+// 0.364.0 (the 12/16 home page review, findings 11 and 12: finished and undated old notes lines shown as current)
+{
+  const F11 = await import("../src/notes/facts.js"), B11 = await import("../src/notes/boxscore.js");
+  const bane = "From Oct. 30-Nov. 24, Desmond Bane made 3+ three-point field goals in 12 consecutive games, setting a franchise record.";
+  const sens = "Sensabaugh joins Payton Pritchard as the only two players since 1970-71 (when starters were tracked) to have 40 points, 10 rebounds and 5 assists off the bench.";
+  const keys = ["starter", "min", "pts", "reb", "ast", "stl", "blk", "ftm"], gm = (d, row, opp = "LAC") => ({ d, opp, home: true, pf: 110, pa: 100, pl: { 5: row } });
+  const box = (rows) => ({ team: "UTA", keys, names: { 5: "Brice Sensabaugh" }, games: rows.map((r, i) => gm(`2026-11-${String(10 + i).padStart(2, "0")}`, r)) });
+  const one = box([[0, 30, 12, 3, 1, 0, 0, 2], [0, 34, 41, 10, 5, 1, 0, 9], [1, 30, 40, 11, 6, 0, 0, 4], [0, 20, 8, 2, 1, 0, 0, 0]]);   // the second: off the bench; the third: a start
+  const two = box([[0, 34, 41, 10, 5, 1, 0, 9], [0, 34, 44, 12, 7, 1, 0, 4]]);
+  const L = (b) => F11.annotate([{ text: sens, player: "Brice Sensabaugh", playerId: "5", how: "named" }], { box: b })[0];
+  const a = L(one), b = L(two), td = F11.oneFeat("Additionally, Fears became the 12th player in the NBA to post a triple-double this season.");
+  const closed = a && F11.closedEvent(a, { box: one, today: "2026-12-16" });
+  ok(F11.partScope("He is one of four teenage rookies since 1975-76 to average at least 16.0 points, 7.0 rebounds and 1.0 steal per game over the months of October and November.") === "over the months of October"
+    && F11.statedStreak(bane) === null && F11.describe(bane, { player: "Desmond Bane" }).type !== "streak" && F11.describe("Has made 3+ three-point field goals in 12 consecutive games.", { player: "Desmond Bane" }).tag === "Active streak · 12"
+    && F11.oneFeat(sens)?.what === "game with 40+ points, 10+ rebounds, 5+ assists off the bench" && td?.what === "triple-double" && td.test([0, 30, 12, 11, 10, 0, 0, 0], Object.fromEntries(keys.map((x, i) => [x, i])))
+    && F11.oneFeat("Recorded his third triple-double of the season.") === null && F11.oneFeat("Is one of two players to record 30 points and 10 assists in three straight games.") === null && F11.oneFeat("He is the first rookie to average 20 points and 10 rebounds per game.") === null
+    && a?.dated?.d === "2026-11-11" && /^box score: his only game with 40\+ points/.test(a.dated.how) && a.text.endsWith("(Nov. 11 vs. LAC).") && !b?.dated && closed && closed.when === "2026-11-11" && closed.age === 35
+    && JSON.stringify(B11.statClaims("He also made 11 free throws, which tied his career high.")) === "[{\"stat\":\"ftm\",\"n\":11}]" && B11.statClaims("Has made at least 10 free throws in three games.").length === 0,
+    "0.364.0 (12/16 review, findings 11 and 12): a club counted over named months is a part of the season; a run printed with the date it ended is a happening of that date, not an active streak; a one-game feat told with no date, by two or more marks or as a triple-double, is dated by the box scores when exactly one of his games has it, and then ages like any dated happening; free throws made in a game are a claim the box score settles",
+    JSON.stringify({ a: a && [a.dated, a.text.slice(-22)], b: b?.dated || null, closed, ft: B11.statClaims("He also made 11 free throws, which tied his career high.") }));
+}
+
+// 0.364.0 (the 12/16 home page review, finding 7: Houston's "122.1 the 11 games prior", which is the 12 before)
+{
+  const K7b = await import("../src/notes/career.js"), F7b = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts"], pts = [126, 122, 122, 122, 122, 122, 122, 122, 122, 122, 122, 119, 104, 110];
+  const league = K7b.leagueTotals({ HOU: { team: "HOU", keys, names: { 1: "A" }, games: pts.map((pf, i) => ({ id: `h${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, pf, pa: 100, pl: { 1: [1, 30, 20] } })) } });
+  const line = (text) => F7b.checkBehind([{ text, team: "HOU", kind: "trend" }], { league })[0].hook?.text || null;
+  const hou = "Rockets Offense: Averaging 107.0 ppg over the past 2 games after averaging 122.1 the 11 games prior (117.8 per overall; franchise high is 118.7 in 1969-70).";
+  ok(JSON.stringify(K7b.teamStretchClaim(hou)) === JSON.stringify({ a: 2, saidA: 107, b: 11, saidB: 122.1 }) && K7b.teamStretch(league, "HOU", 2, 11).before[12] === 122.1
+    && line(hou) === "Count check: 122.1 is the 12 games before those, not 11 (the 11 before average 121.7)."
+    && line("Rockets Offense: Averaging 107.0 ppg over the past 2 games after averaging 122.1 the 12 games prior.") === null
+    && line("Rockets Offense: Averaging 111.0 ppg over the past 2 games after averaging 122.1 the 11 games prior.") === null,
+    "0.364.0 (12/16 review, finding 7): a team's scoring over its last games against \"the N games prior\" is recounted: when the last games are as printed and the earlier number belongs to another count of games, the note says which (a line whose last games no longer match is an older one and is left)",
+    JSON.stringify([line(hou), K7b.teamStretch(league, "HOU", 2, 11)]));
+}
+
 // 0.362.0 (the 12/16 home page review, finding 10: Raynaud "up from 11.0 in 1 before")
 {
   const C10 = await import("../src/situations/checkpoints.js");

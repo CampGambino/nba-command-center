@@ -50,6 +50,11 @@ export function statClaims(text) {
     const stat = STAT.find(([, w]) => new RegExp(`^(?:${w})$`, "i").test(word))?.[0];
     if (stat && !out.has(stat)) out.set(stat, n);
   }
+  // 0.364.0 (the 12/16 home page review, finding 12: OG Anunoby's "He also made 11 free throws, which tied his career high", of
+  // 11/4, dated by its paragraph alone and so never aged): free throws made in one game are a claim the box score settles
+  for (const m of text.matchAll(new RegExp(`\\b(?:made|hit|sank|converted|knocked down)\\s+(?:all\\s+)?${NUM}\\s+free throws\\b(?!\\s+(?:per|a game|this season|in (?:his|her|the) (?:last|past)))`, "gi"))) {
+    if (!out.has("ftm") && !/(?:at least|more than|averag\w*|career|total)\s*$/i.test(text.slice(Math.max(0, m.index - 20), m.index))) out.set("ftm", WORDS[m[1].toLowerCase()] ?? +m[1]);
+  }
   // A stat line written as adjectives ("a 29-point, 14-rebound, 11-assist triple-double"): exact when two or more.
   const adj = [...text.matchAll(/\b(\d{1,2})-(point|rebound|assist|steal|block)\b/gi)];
   if (adj.length >= 2) for (const m of adj) {
