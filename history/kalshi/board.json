@@ -208,7 +208,7 @@
   "KXNBA3D": {
    "title": "NBA Player Triple Double",
    "events": 3,
-   "markets": 10
+   "markets": 11
   },
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
@@ -473,7 +473,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 3,
-   "markets": 152
+   "markets": 153
   },
   "KXNBAPLAYERHIGHSCORE": {
    "title": "NBA Highest Scoring Performance in Regular Season",
@@ -553,7 +553,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 3,
-   "markets": 32
+   "markets": 33
   },
   "KXNBA1QTOTAL": {
    "title": "NBA 1st Quarter Total",
@@ -724,11 +724,11 @@
  "favorites": {
   "KXNBAATLANTIC-26": "Boston 63%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBARECORD-27BEST": "San Antonio 52%",
   "KXNBARECORD-27WORST": "Sacramento 64%",
-  "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
+  "KXNBA-27": "San Antonio 26%",
   "KXNBACOY-27": "Tuomas Iisalo 28%",
   "KXNBASIXTH-27": "Jrue Holiday 24%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
@@ -736,16 +736,16 @@
   "KXNBAEAST-27": "Boston 23%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAMVP-27": "Victor Wembanyama 73%",
   "KXNBASOUTHEAST-26": "Miami 58%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBADPOY-27": "Victor Wembanyama 76%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEAST1SEED-26": "Boston 44%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
+  "KXNBAMIMP-27": "Davion Mitchell 37%",
   "KXNBAROY-27": "Darius Acuff Jr. 49%",
-  "KXNBANORTHWEST-26": "Minnesota 60%",
-  "KXNBAMIMP-27": "Davion Mitchell 37%"
+  "KXNBANORTHWEST-26": "Minnesota 60%"
  }
 }
