@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.14 (2026-12-18): no line for a run that would stay short of the season's longest (the 12/17 review, judgment call 5)
+
+- **What** (`src/anticipate/tonight.js` `flowTeamLines`): "DAL has won its last 2 games after trailing by 10+ (10 down to MIL 12/14, 10 down to BKN 12/16); a third straight tonight would leave it short of the season's longest (4)" is no longer a line. A team's run of comebacks from 10+ down, or of games lost after leading by 10+, is said only when one more tonight would tie or pass the season's longest such run.
+- **Why:** `claude/site-review-2026-12-17.md`, judgment call 5, put to the user as "tells you nothing would happen. Drop lines like that?"; the user, 12/18: "you can drop lines like that".
+- **Test:** 1 new and the 0.170.0 test changed (the short case gives no line); both fail on the published code. 2,041 pass. Today's page, both builds in the same minute: nothing changes (no team has such a run tonight).
+- **Unproven:** not seen on a page. **What it gives up:** the run itself goes with the clause, so "X has lost its last 3 games after leading by 10+" is not said while another team's run of 5 stands. One word brings the run back without the clause.
+
 ## 0.370.13 (2026-12-18): six tags, missing numbers and wordings (the 12/17 review, finding 12)
 
 - **What:**

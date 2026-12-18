@@ -7807,8 +7807,12 @@ await bridgeChecks(ok, root);
     const by = (backRun = [], longestBack = backRun.length) => ({ gp: 17, upW: 5, upL: 1, downW: 3, downL: 5, run: [], longest: 0, backRun, longestBack, last: "2026-11-25" });
     const back = [{ down: 14, opp: "CHA", d: "2026-11-20" }, { down: 13, opp: "DET", d: "2026-11-22" }];
     const say = (longest) => TN.flowTeamLines({ games: 270, by10: { ATL: by(back), GSW: by([], longest) }, swing: [], full: { halves: [], games: [], fives: [] } }, new Set(["ATL", "BOS"]), "2026-11-27").find((l) => l.key === "back10|ATL")?.text || "";
-    ok(/a third straight tonight would leave it short of the season's longest \(4\)$/.test(say(4)) && /a third straight tonight would tie the season's longest \(3\)$/.test(say(3)) && /would be the longest such run in the NBA this season$/.test(say(2)),
-      "comeback runs (0.170.0; \"a third straight tonight would tie the season's longest (4)\"): a third straight ties a longest of three, is short of four, and is the longest past two", [say(4), say(3), say(2)].join(" | "));
+    ok(say(4) === "" && /a third straight tonight would tie the season's longest \(3\)$/.test(say(3)) && /would be the longest such run in the NBA this season$/.test(say(2)),
+      "comeback runs (0.170.0; \"a third straight tonight would tie the season's longest (4)\"): a third straight ties a longest of three and is the longest past two; 0.370.14 (the user, 12/18: \"you can drop lines like that\"): a run whose next game would leave it short of the season's longest is no line", [say(4), say(3), say(2)].join(" | "));
+    // 0.370.14: the same for a run of lost leads
+    { const lost = (longest) => TN.flowTeamLines({ games: 270, by10: { ATL: { gp: 20, upW: 1, upL: 4, downW: 0, downL: 0, run: [{ lead: 12, opp: "BOS", d: "2026-11-24" }, { lead: 11, opp: "MIA", d: "2026-11-26" }], longest: 2 }, GSW: { gp: 20, upW: 5, upL: 5, downW: 0, downL: 0, run: [], longest } }, swing: [], full: { halves: [], games: [], fives: [] } }, new Set(["ATL"]), "2026-11-27").find((l) => l.key === "blown10|ATL")?.text || "";
+      ok(lost(5) === "" && /a third straight tonight would tie the season's longest \(3\)$/.test(lost(3)) && /would be the longest such run in the NBA this season$/.test(lost(2)),
+        "lost leads (0.370.14; the 12/17 review, judgment call 5; the user, 12/18: \"you can drop lines like that\"): a team's run of games lost after leading by 10+ is a line only when one more tonight would tie or pass the season's longest", [lost(5), lost(3), lost(2)].join(" | ")); }
   }
   const stretch = TN.withoutSameStretch([
     { player: "Deni Avdija", kind: "shift", key: "shift|1|fg3", score: 4.96, text: "Deni Avdija is shooting 64.3% from three over his last 5 games (18-for-28, since 11/13), up from 33.9% over the 11 games before (21-for-62)" },

@@ -539,7 +539,11 @@ export function flowTeamLines(flow, teams, today = null) {
   for (const t of tris) {
     if (!teams.has(t)) continue;
     let x = B[t]; const n = x.run.length;
-    if (n >= BY10.run) {
+    // 0.370.14 (the home page review of 12/17, judgment call 5: "DAL has won its last 2 games after trailing by 10+ (…); a third
+    // straight tonight would leave it short of the season's longest (4)"; put to the user as "tells you nothing would
+    // happen. Drop lines like that?", 12/18: "you can drop lines like that"): a run whose next game would neither tie nor
+    // pass the season's longest is no line, lost leads and comebacks alike.
+    if (n >= BY10.run && n + 1 >= seasonLongest) {
       const next = n + 1;
       out.push({ team: t, kind: "team", key: `blown10|${t}`, rare: next > seasonLongest, score: 3.2 + 0.4 * (n - 2) + (next > seasonLongest ? 0.3 : 0),
         text: `${t} has lost its last ${n} games after leading by 10+ (${x.run.map((g) => `${g.lead} vs ${g.opp} ${md(g.d)}`).join(", ")}); a ${ordinalWord(next)} straight tonight would ${next > seasonLongest ? "be the longest such run in the NBA this season" : next === seasonLongest ? `tie the season's longest (${seasonLongest})` : `leave it short of the season's longest (${seasonLongest})`}` });
@@ -547,7 +551,7 @@ export function flowTeamLines(flow, teams, today = null) {
     // 0.82: games in a row won after trailing by 10+ (the Warriors' notes: four straight, 10/30 to 11/5).
     if ((x.backRun || []).length >= BY10.run) {
       const nb = x.backRun.length, best = tris.reduce((m, o) => Math.max(m, B[o].longestBack || 0), 0);
-      out.push({ team: t, kind: "team", key: `back10|${t}`, rare: nb >= 3, score: 3.2 + 0.4 * (nb - 2) + (nb + 1 > best ? 0.3 : 0),
+      if (nb + 1 >= best) out.push({ team: t, kind: "team", key: `back10|${t}`, rare: nb >= 3, score: 3.2 + 0.4 * (nb - 2) + (nb + 1 > best ? 0.3 : 0),
         text: `${t} has won its last ${nb} games after trailing by 10+ (${x.backRun.map((g) => `${g.down} down to ${g.opp} ${md(g.d)}`).join(", ")}); a ${ordinalWord(nb + 1)} straight tonight would ${nb + 1 > best ? "be the longest such run in the NBA this season" : nb + 1 === best ? `tie the season's longest (${best})` : `leave it short of the season's longest (${best})`}` });   // 0.170.0: "a third straight tonight would tie the season's longest (4)"
 
     }
