@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.6 (2026-12-18): "the only team" counts every team (the 12/17 review, finding 4)
+
+The page of 12/17 said "No player has scored 30 against the Pacers in December (6 games): the only team; they allowed 9 before December". Nobody had scored 30 against the Lakers in December either (5 games, a high of 28). A 6-game floor had dropped the Lakers from the count.
+
+- **What** (`src/records/seasonfeats.js` `monthLines`): the floor decides who gets a line, not who is counted. Every team with a game in the month and no 30-point scorer against it is one of the teams; a team under the floor is named with its games. A team that has allowed none all season is counted too (it was left out of the count as well; it has the season's line and still gets no month line). More than three such teams, no line, as before.
+- **Why:** `claude/site-review-2026-12-17.md`, finding 4 ("the floor decides who gets a line, not who is counted"); the user, 12/18: "fix the 12/17 findings", "Continue".
+- **Test:** 1 new (a team under the floor, a team with none all season, four such teams); it fails on the published code. The 0.193.0 test's made-up month had a second team with none all season, now counted, so its fixture gives that team a 30-point game against it. 2,030 pass. On the store: 12/17 and 12/18 both give "No player has scored 30 against the Pacers in December (6 games; 7 on 12/18): one of 2 teams (with the Lakers, 5 games); they allowed 9 before December", scored 3.5 where "the only team" was 3.9; 12/8 and 12/12 give no line either way. Today's page, both builds in the same minute: nothing changes (Indiana does not play; the line is in `prep.json` for its next game).
+- **Unproven:** not seen on the page (the next Pacers game). The same shape, a floor applied before a count of teams or players, was found by the reviews of 12/10, 12/13 and 12/14 in other finders; this release fixes this one finder and does not sweep the others.
+
 ## 0.370.5 (2026-12-18): a team's turnovers are the team's total, not its players' added up (the 12/17 review, finding 5, and finding 3's last row)
 
 The page of 12/17 said "NYK and IND are the only teams that haven't forced 20 turnovers in a game this season". Memphis had 20 against Indiana on 11/4: 19 by its players and one team turnover (a shot-clock violation or the like is no player's). The team finder added up players; the other pages read the team box.

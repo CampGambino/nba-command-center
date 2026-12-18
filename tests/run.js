@@ -8755,10 +8755,23 @@ await bridgeChecks(ok, root);
   // November: a defence with no 30-point scorer in 6 games; it allowed one in October
   const mrows = [{ id: "o1", d: "2026-10-30", h: "MIN", a: "LAL", hs: 100, as: 105, pl: { lu: prow(1, 1, 33) } }];
   const teams = ["MIN", ...["ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "NOP", "NYK", "OKC"]];
-  for (let i = 1; i <= 6; i++) for (let j = 0; j < teams.length; j += 2) mrows.push({ id: `m${i}${j}`, d: day(i), h: teams[j], a: teams[j + 1] || "PHI", hs: 100, as: 99, pl: { [`a${j}`]: prow(0, 1, j === 0 ? 20 : 31), [`b${j}`]: prow(1, 1, j === 0 ? 20 : 31) } });
+  for (let i = 1; i <= 6; i++) for (let j = 0; j < teams.length; j += 2) mrows.push({ id: `m${i}${j}`, d: day(i), h: teams[j], a: teams[j + 1] || "PHI", hs: 100, as: 99, pl: { [`a${j}`]: prow(0, 1, 31), [`b${j}`]: prow(1, 1, j === 0 ? 20 : 31) } });   // 0.370.6: Minnesota's own man scores 31 on Atlanta, so Atlanta is not a second team with none (it was left out before only for having allowed none all season)
   const mo = F.monthLines({ rows: mrows, today: day(7) });
   ok(mo.length === 1 && mo[0].text === "No player has scored 30 against the Timberwolves in November (6 games): the only team; they allowed 1 before November",
     "a defence's month (0.193.0, backfill #10: \"no player has scored 30 against Minnesota in November\")", JSON.stringify(mo));
+  // 0.370.6 (the home page review of 12/17, finding 4: "No player has scored 30 against the Pacers in December (6 games): the
+  // only team" when nobody had against the Lakers either, in 5 games): the floor decides who gets a line, not who is counted
+  {
+    const quiet = (t, n, o = "WAS") => Array.from({ length: n }, (_, i) => ({ id: `q${t}${i}`, d: day(i + 1), h: t, a: o, hs: 100, as: 99, pl: { [`h${t}`]: prow(0, 1, 31), [`w${t}`]: prow(1, 1, 20) } }));   // nobody scores 30 against t; t's own man does against the other side
+    const withOrl = F.monthLines({ rows: [...mrows, { id: "o2", d: "2026-10-29", h: "ORL", a: "LAL", hs: 100, as: 105, pl: { lu: prow(1, 1, 40) } }, ...quiet("ORL", 5)], today: day(7) });
+    const allSeason = F.monthLines({ rows: [...mrows, ...quiet("SAS", 6, "TOR")], today: day(7) });   // San Antonio has allowed none all season: counted, and it has the season's line, not this one
+    const many = F.monthLines({ rows: [...mrows, ...quiet("ORL", 2), ...quiet("SAS", 3, "TOR"), ...quiet("PHX", 1, "UTA")], today: day(7) });
+    ok(withOrl.length === 1 && withOrl[0].text === "No player has scored 30 against the Timberwolves in November (6 games): one of 2 teams (with the Magic, 5 games); they allowed 1 before November" && withOrl[0].score === 3.5 && mo[0].score === 3.9
+      && allSeason.length === 1 && allSeason[0].text === "No player has scored 30 against the Timberwolves in November (6 games): one of 2 teams (with the Spurs); they allowed 1 before November"
+      && many.length === 0 && F.MONTH.games === 6 && F.MONTH.most === 3,
+      "a defence's month (0.370.6; the 12/17 review, finding 4): every team with a game in the month and no 30-point scorer against it is counted, a team under the 6-game floor with its games said and a team that has allowed none all season too; only a team at the floor that allowed one earlier gets the line; more than three such teams, no line",
+      JSON.stringify([withOrl, allSeason, many]));
+  }
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
   ok(/F\.startLines\(/.test(sj) && /F\.rookieLines\(/.test(sj) && /F\.venueLines\(/.test(sj) && /F\.prefixLines\(/.test(sj) && /F\.runLines\(/.test(sj) && /F\.monthLines\(/.test(sj) && /teamnight\)\\\|/.test(sj)
     && /id="starts"/.test(fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8")),

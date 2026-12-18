@@ -284,9 +284,15 @@ export function monthLines({ rows, today }) {
   }
   const ok = Object.entries(T).filter(([, r]) => r.g >= MONTH.games);
   if (ok.length < 20) return out;
-  const none = ok.filter(([t, r]) => r.n30 === 0 && season[t] > 0);
+  // 0.370.6 (the home page review of 12/17, finding 4: "No player has scored 30 against the Pacers in December (6 games):
+  // the only team" when nobody had against the Lakers either, in 5 games; the 6-game floor had dropped them from the count):
+  // the floor decides who gets a line, not who is counted. Every team with a game in the month and no 30-point scorer
+  // against it is one of the teams, the ones under the floor with their games said, and so is a team that has allowed none
+  // all season (it has the season's line, defenseLines, and no month line of its own).
+  const none = Object.entries(T).filter(([, r]) => r.g > 0 && r.n30 === 0);
   if (none.length > MONTH.most) return out;
-  for (const [t, r] of none) out.push({ kind: "defense", team: t, player: null, key: `month30|${t}|${ym}`, score: r2(none.length === 1 ? 3.9 : 3.5),
-    text: `No player has scored 30 against the ${nick(t)} in ${mon} (${r.g} games)${none.length === 1 ? ": the only team" : `: one of ${none.length} teams (with ${none.filter((x) => x[0] !== t).map((x) => nick(x[0])).join(", ")})`}; they allowed ${season[t]} before ${mon}` });
+  const say = ([t, r]) => `${nick(t)}${r.g < MONTH.games ? `, ${r.g} ${r.g === 1 ? "game" : "games"}` : ""}`;
+  for (const [t, r] of none.filter(([x, y]) => y.g >= MONTH.games && season[x] > 0)) out.push({ kind: "defense", team: t, player: null, key: `month30|${t}|${ym}`, score: r2(none.length === 1 ? 3.9 : 3.5),
+    text: `No player has scored 30 against the ${nick(t)} in ${mon} (${r.g} games)${none.length === 1 ? ": the only team" : `: one of ${none.length} teams (with the ${none.filter((x) => x[0] !== t).map(say).join("; the ")})`}; they allowed ${season[t]} before ${mon}` });
   return out;
 }
