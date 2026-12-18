@@ -13,7 +13,7 @@
  *
  *   scoringOf(json)        boxscoremiscv3 -> { TRI: { t: [paint, fb, pot, sc], p: [[personId, name, paint, fb, pot, sc]] } }
  *   shotsOf(json, triOf)   shotchartdetail -> { TRI: [[personId, name, ...SHOT_COLS]] }
- *   matchFiles(rows, files)          each results row's NBA.com file (same teams, dates a day apart at most)
+ *   matchFiles(rows, files)          each results row's NBA.com file (same teams, in date order, each file once)
  *   applyNbaScoring(rows, files, names)   NBA.com's numbers on the rows' m / mp (what edges.js reads)
  *   nbaZones(rows, files, names)     the shot zones (history/shotzones.json's shape) from NBA.com's charts
  *
@@ -61,14 +61,44 @@ export function shotsOf(j, triOf = {}) {
 }
 
 const norm = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/g, "").replace(/[^a-z]/g, "");
-const near = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) <= 864e5 * 1.01;
+const DAY = 864e5, daysApart = (a, b) => Math.round(Math.abs(Date.parse(a) - Date.parse(b)) / DAY);
+/** A file's two teams: its home and away, or the teams its numbers are filed under (a neutral-site game has no home team
+ *  on NBA.com's list: Mexico City, 11/7/26). */
+const teamsOf = (f) => (f.home && f.away ? [f.home, f.away] : [...new Set([f.home, f.away, ...Object.keys(f.misc || {}), ...Object.keys(f.shots || {})].filter(Boolean))]);
 
-/** Each results row's NBA.com file: Map(row -> file). A late game's dates can differ by a day (ESPN's day vs NBA.com's). */
+/**
+ * Each results row's NBA.com file: Map(row -> file). A file is one game's, so it is given to one row.
+ *
+ * 0.370.2 (the home page review of 12/17, finding 1): this took, for each row, the first file of the same two teams
+ * within a day, so the second night of a back-to-back between the same two teams (POR-OKC 11/10 and 11/11, POR-MIN
+ * 11/16 and 11/17) got the first night's file: Portland's 25 points off turnovers on 11/11 were counted as the 11 of
+ * 11/10, and the second file was never used. Now the games between two teams and their files are paired in date order,
+ * each file once: the pairing with the most games paired, then the fewest days apart, a pair never more than a day
+ * apart (ESPN's day and NBA.com's have not differed in this season's 398 games; the day either way stays for a late
+ * game filed under the next day).
+ */
 export function matchFiles(rows, files) {
-  const byTeams = new Map();
-  for (const f of files) { const k = [f.home, f.away].sort().join("|"); (byTeams.get(k) || byTeams.set(k, []).get(k)).push(f); }
-  const out = new Map();
-  for (const r of rows) { const f = (byTeams.get([r.h, r.a].sort().join("|")) || []).find((x) => near(x.d, r.d)); if (f) out.set(r, f); }
+  const key = (t) => t.slice().sort().join("|"), by = new Map(), add = (k, at, x) => { const g = by.get(k) || by.set(k, { R: [], F: [] }).get(k); g[at].push(x); };
+  for (const f of files) { const t = teamsOf(f); if (t.length === 2) add(key(t), "F", f); }
+  for (const r of rows) add(key([r.h, r.a]), "R", r);
+  const got = new Map(), byDate = (a, b) => String(a.d).localeCompare(String(b.d));
+  for (const { R, F } of by.values()) {
+    if (!R.length || !F.length) continue;
+    const Rs = R.slice().sort(byDate), Fs = F.slice().sort(byDate);
+    // best[i][j]: rows from i and files from j on -> [pairs, days apart, the pairs]; in date order, so two games never swap files
+    const memo = new Map(), better = (a, b) => a[0] > b[0] || (a[0] === b[0] && a[1] < b[1]);
+    const go = (i, j) => {
+      if (i >= Rs.length || j >= Fs.length) return [0, 0, null];
+      const k = i * 1000 + j; if (memo.has(k)) return memo.get(k);
+      let best = go(i + 1, j); const skip = go(i, j + 1); if (better(skip, best)) best = skip;
+      const gap = daysApart(Rs[i].d, Fs[j].d);
+      if (gap <= 1) { const t = go(i + 1, j + 1), c = [t[0] + 1, t[1] + gap, [Rs[i], Fs[j], t[2]]]; if (better(c, best) || (c[0] === best[0] && c[1] === best[1])) best = c; }
+      memo.set(k, best); return best;
+    };
+    for (let p = go(0, 0)[2]; p; p = p[2]) got.set(p[0], p[1]);
+  }
+  // in the rows' own order, as before (nbaZones takes a player's team from his latest row)
+  const out = new Map(); for (const r of rows) if (got.has(r)) out.set(r, got.get(r));
   return out;
 }
 

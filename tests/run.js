@@ -8470,6 +8470,36 @@ await bridgeChecks(ok, root);
     r.stdout + r.stderr);
 }
 
+// ---------- 0.370.2: one NBA.com file a game (the home page review of 12/17, finding 1) ----------
+// The page said Portland allows 13.1 second-chance points a game (4th fewest) and scores 15.8 off turnovers (3rd fewest);
+// the box scores give 14.1 (6th) and 17.0 (8th). Portland played Oklahoma City on 11/10 and 11/11 and Minnesota on 11/16
+// and 11/17, and the second night of each pair was given the first night's NBA.com file. The user, 12/18: "fix the 12/17 findings".
+{
+  const NS = await import("../src/nba/scoring.js");
+  const misc = (h, a, n) => ({ [h]: { t: [n, n, n, n], p: [] }, [a]: { t: [n + 1, n + 1, n + 1, n + 1], p: [] } });
+  const R = (d, h = "POR", a = "OKC") => ({ id: d, d, h, a, pl: {} }), F = (d, n, h = "POR", a = "OKC") => ({ id: `f${d}`, d, home: h, away: a, misc: misc(h === null ? "IND" : h, a, n) });
+  const pairs = (rows, files) => [...NS.matchFiles(rows, files)].map(([r, f]) => `${r.d.slice(5)}<${f.d.slice(5)}`).join();
+  const b2b = [R("2026-11-10"), R("2026-11-11")], two = [F("2026-11-10", 11), F("2026-11-11", 25)], A = NS.applyNbaScoring(b2b, two, {});
+  ok(A.rows === 2 && b2b[0].m[0][2] === 11 && b2b[1].m[0][2] === 25                                             // each night its own file
+    && pairs([R("2026-11-10"), R("2026-11-11")], [two[1], two[0]]) === "11-10<11-10,11-11<11-11"                 // whatever order the files come in
+    && pairs([R("2026-11-10")], [F("2026-11-11", 1)]) === "11-10<11-11"                                         // a late game filed under the next day
+    && pairs([R("2026-11-10"), R("2026-11-11")], [F("2026-11-11", 1), F("2026-11-12", 2)]) === "11-10<11-11,11-11<11-12"   // both a day late: still in order
+    && pairs([R("2026-11-10"), R("2026-11-11")], [F("2026-11-11", 1)]) === "11-11<11-11"                         // one file: the game of its own date, the other keeps ESPN's
+    && pairs([R("2026-11-10"), R("2026-11-13")], [F("2026-11-10", 1)]) === "11-10<11-10"                         // never more than a day apart
+    && pairs([R("2026-11-07", "IND", "DEN")], [F("2026-11-07", 1, null, "DEN")]) === "11-07<11-07",              // a neutral-site file has no home team
+    "NBA.com's scoring by type (0.370.2; the 12/17 review, finding 1): a file is one game's and goes to one row; two teams' games and files are paired in date order, a pair never more than a day apart, so the second night of a back-to-back between the same teams takes its own numbers; a neutral-site file with no home team is found by the teams its numbers are filed under",
+    JSON.stringify([A, b2b.map((r) => r.m), pairs([R("2026-11-10"), R("2026-11-11")], [F("2026-11-11", 1), F("2026-11-12", 2)])]));
+  // the season on file: no file twice, and the two games that had the wrong one
+  const sd = path.join(root, "history", "results"), rows = fs.readdirSync(sd).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f) && f >= "2026-10-20").flatMap((f) => JSON.parse(fs.readFileSync(path.join(sd, f), "utf8")).games || []);
+  const files = NS.readNbaFiles(path.join(root, "history", "nbacom", "2026-27"), fs), M = NS.matchFiles(rows, files), used = [...M.values()];
+  const copy = rows.map((r) => ({ ...r })); NS.applyNbaScoring(copy, files, {});
+  const at = (d, h) => copy.find((r) => r.d === d && r.h === h);
+  ok(used.length > 390 && new Set(used).size === used.length && [...M].every(([r, f]) => r.d === f.d || !files.some((x) => x !== f && x.d === r.d && [x.home, x.away].includes(r.h) && [x.home, x.away].includes(r.a)))
+    && JSON.stringify(at("2026-11-11", "POR")?.m) === "[[36,8,25,23],[42,7,23,22]]" && JSON.stringify(at("2026-11-17", "MIN")?.m) === "[[36,7,18,20],[42,8,29,9]]" && at("2026-11-07", "IND")?.ms === "nba",
+    "NBA.com's scoring by type (0.370.2): on the season's store no file is given to two games, a game with a file on its own date has that one, POR-OKC of 11/11 and MIN-POR of 11/17 carry their own numbers (Portland 25 points off turnovers on 11/11, not the 11 of 11/10), and the Mexico City game of 11/7 has NBA.com's",
+    JSON.stringify([used.length, new Set(used).size, at("2026-11-11", "POR")?.m, at("2026-11-17", "MIN")?.m, at("2026-11-07", "IND")?.ms]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
