@@ -476,7 +476,11 @@ export function teenPairLines({ pg, dob, hist, names = {}, today, since }) {
     mine.sort((a, c) => (a.gap === 1 ? 0 : 1) - (c.gap === 1 ? 0 : 1) || a.P.r - c.P.r || a.i - c.i);
     const part = ({ label, n, P, above, gap }) => {
       const who = P.tied.length ? `, with ${P.tied.slice(0, 3).map(nm).join(", ")}${P.tied.length > 3 ? ` and ${P.tied.length - 3} more` : ""}` : "";
-      const next = above ? (gap === 1 ? `one more ties ${nm(above[0])}` : `${nm(above[0])} has ${above[1]}`) : P.lead ? `next: ${nm(P.lead[0])}, ${P.lead[1]}` : "";
+      // 0.370.10 (the home page review of 12/17, finding 9: "8 20-point, 10-assist games, tied for the most, with LeBron James
+      // (next: LeBron James, 8)" when the next was Luka Dončić with 5): with nobody above him, "next" is the highest count
+      // under his own, never a player already named as level with him
+      const below = P.others.filter((x) => x[1] < n).sort((a, c) => c[1] - a[1])[0] || null;
+      const next = above ? (gap === 1 ? `one more ties ${nm(above[0])}` : `${nm(above[0])} has ${above[1]}`) : below ? `next: ${nm(below[0])}, ${below[1]}` : "";
       const lead = P.r > 1 && P.lead && above && above[0] !== P.lead[0] ? `; the most: ${nm(P.lead[0])}, ${P.lead[1]}` : "";
       return `${n} ${label} games, ${say(P.r, P.tied.length)}${who}${next || lead ? ` (${next}${lead})` : ""}`;
     };

@@ -8675,6 +8675,21 @@ await bridgeChecks(ok, root);
     JSON.stringify([g, guide, bigger]));
 }
 
+// ---------- 0.370.10: "next" is not the player he is tied with (the home page review of 12/17, finding 9) ----------
+// "Cooper Flagg as a teenager, since 1973-74: 8 20-point, 10-assist games, tied for the most, with LeBron James (next: LeBron
+// James, 8)": the next was Luka Dončić with 5. The user, 12/18: "fix the 12/17 findings"; "continue".
+{
+  const NF = await import("../src/records/nightfeats.js");
+  const rows = [...Array.from({ length: 8 }, (_, i) => [19, "b", `2004-01-${String(i + 1).padStart(2, "0")}`, 25, 5, 11, 0, 0, 0]), ...Array.from({ length: 5 }, (_, i) => [19, "l", `2019-01-${String(i + 1).padStart(2, "0")}`, 22, 6, 10, 0, 0, 0])];
+  const hist = { from: "1973-74", rows, names: { b: "Bron J", l: "Luka D" } }, gm = (d) => ({ d, team: "DAL", opp: "POR", min: 34, pts: 24, reb: 6, ast: 11 });
+  const run = (n, h = hist) => NF.teenPairLines({ pg: { f: Array.from({ length: n }, (_, i) => gm(`2026-11-${String(i + 1).padStart(2, "0")}`)) }, dob: { f: "2006-12-21" }, hist: h, names: { f: "Coop F" }, today: "2026-12-17", since: "2026-12-16" }).tonight[0]?.text;
+  ok(run(8) === "Coop F as a teenager, since 1973-74: 8 20-point, 10-assist games, tied for the most, with Bron J (next: Luka D, 5). He turns 20 on 12/21/2026"
+    && run(9) === "Coop F as a teenager, since 1973-74: 9 20-point, 10-assist games, the most (next: Bron J, 8). He turns 20 on 12/21/2026"
+    && run(8, { ...hist, rows: rows.slice(0, 8) }) === "Coop F as a teenager, since 1973-74: 8 20-point, 10-assist games, tied for the most, with Bron J. He turns 20 on 12/21/2026",
+    "a teenager's pairs (0.370.10; the 12/17 review, finding 9): with nobody above him, \"next\" is the highest count under his own, never the player he is level with; with nobody under him, no \"next\"",
+    JSON.stringify([run(8), run(9), run(8, { ...hist, rows: rows.slice(0, 8) })]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");

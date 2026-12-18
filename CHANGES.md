@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.10 (2026-12-18): "next" is not the player he is tied with (the 12/17 review, finding 9)
+
+The page of 12/17 said "Cooper Flagg as a teenager, since 1973-74: … 8 20-point, 10-assist games, tied for the most, with LeBron James (next: LeBron James, 8)". The next is Luka Dončić with 5.
+
+- **What** (`src/records/nightfeats.js` `teenPairLines`): with nobody above him, "next" is the highest count under his own, never a player already named as level with him; with nobody under him there is no "next". The two other tellings in the file already name a tie in place of "next".
+- **Why:** `claude/site-review-2026-12-17.md`, finding 9 ("next" skips anyone already named as tied); the user, 12/18: "fix the 12/17 findings", "continue".
+- **Test:** 1 new; on the published code it gives the review's words ("tied for the most, with Bron J (next: Bron J, 8)"). 2,035 pass. A local build against the published `prep.json`: the one such line changes, "… 8 20-point, 10-assist games, tied for the most, with LeBron James (next: Luka Dončić, 5). He turns 20 on 12/21/2026".
+- **Unproven:** not seen on the page (Dallas's next game, and he turns 20 on Monday, after which the line is gone). Seventeen other lines across the site say "next:" in their own way; each was read for a tie guard only by eye, not tested.
+
 ## 0.370.9 (2026-12-18): every game at a series' largest margin (the 12/17 review, finding 8)
 
 The page of 12/17 said "Largest wins in the series: … the Hawks by 26 (113-87 on 12/30/78)". Atlanta also beat Denver by 26 on 1/19/92, 119-93 in Denver. The first game at the margin was kept and the tie dropped.
