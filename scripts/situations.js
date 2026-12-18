@@ -2150,16 +2150,22 @@ try {
       const cmpOf = (l) => { const s = cmpSrc.get(l.key); return s && plainT(s.text) === plainT(l.text) ? { ...s.cmp, head: l.player && s.player ? s.cmp.head.replace(s.player, l.player) : s.cmp.head } : null; };
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const { foldTwins: foldLast0 } = await import("../src/anticipate/overlaps.js"), foldLast = (ls) => foldLast0(ls, (l) => l.score ?? 3);
-      const stream = [
+      const { foldAcross } = await import("../src/anticipate/overlaps.js");
+      const rowsTonight = [
           ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}), ...(cmpOf(l) ? { cmp: cmpOf(l) } : {}),
             // 0.335.0: the folded words ride on the stream's rows too (the home page's "+1 more" button reads them here)
-            ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) })),
+            ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) }))];
           // 0.205.0: last night's lines and the league finds weighed by who they're about, as tonight's are (briefing.js whoWeight)
           // 0.339.0: last night's lines folded among themselves (BOS's 43 assists told by two finders; one league tie told by each team in it)
+      const rowsLast = [
           ...foldLast(args.prep?.lastNight || []).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "last night", text: l.text, ...(l.tb ? { tb: l.tb } : {}), ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}),
             // 0.252.0: the pieces too (last night's: +0.3, and −0.45 as the league finds get)
             ...(() => { const P = { score: l.score ?? 3, who: whoWeight(l, l.player ? (args.prep?.stars?.[l.player] ?? 0.3) : 0.5), lastNight: 0.3, offSlate: -0.45 };
-              return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" })),
+              return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" }))];
+      // 0.370.12 (the 12/17 review, finding 11): one league tie told by a team among last night's lines and by another among
+      // tonight's is one row, the better-ranked, with the other's words under it
+      const across = foldAcross(rowsTonight, rowsLast);
+      const stream = [...across.a, ...across.b,
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
           ...withoutTonights(args.prep?.finds || [], b.ranked).map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: "league", text: l.text, ...(l.tb ? { tb: l.tb } : {}),   // 0.347.0

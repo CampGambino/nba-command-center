@@ -192,6 +192,11 @@ export function claimSigs(l, sur = null) {
   // C. one league tie told from each team in it ("BOS never trailed WAS …: its 4th game … tied with DEN, MIA, MIN for the most")
   m = t.match(/^([A-Z]{2,3}) never trailed\b[^:]*: its (\d{1,2})(?:st|nd|rd|th) game this season without trailing at any point, tied with ([A-Z]{2,3}(?:(?:, | and |, and )[A-Z]{2,3})*) for the most\b/);
   if (m) out.add(`league|nevertrailed|${m[2]}|${[m[1], ...m[3].split(/,\s*(?:and\s+)?|\s+and\s+/)].map((x) => x.trim()).filter(Boolean).sort().join(",")}`);
+  // 0.370.12 (the 12/17 review, finding 11: Houston's line of last night and Denver's of tonight, one five-team tie): the same
+  // tie as a team with a game tonight tells it ("DEN has 4 games this season without trailing at any point, tied with BOS, HOU,
+  // MIA, MIN for the most in the NBA")
+  m = t.match(/^([A-Z]{2,3}) has (\d{1,2}) games this season without trailing at any point, tied with ([A-Z]{2,3}(?:(?:, | and |, and )[A-Z]{2,3})*) for the most\b/);
+  if (m) out.add(`league|nevertrailed|${m[2]}|${[m[1], ...m[3].split(/,\s*(?:and\s+)?|\s+and\s+/)].map((x) => x.trim()).filter(Boolean).sort().join(",")}`);
   // D. a team's record without a player, told once for him and once for him with a teammate, the same record in the same number
   // of games (a smaller set of games with the same count is the same games)
   m = t.match(/^(.+?) OUT\b[^:]*: ([A-Z]{2,3}) (\d{1,2}-\d{1,2}) without him\b/);
@@ -258,6 +263,10 @@ export function claimSigs(l, sur = null) {
     if (m) out.add(`t:${l.team}|run|${m[2] === "won" ? "W" : "L"}|${+m[3]}`);
     m = t.match(/^([A-Z]{2,3}) is (\d{1,2})-(\d{1,2}) since \d{1,2}\/\d{1,2}\b/);
     if (m && (+m[2] === 0) !== (+m[3] === 0)) out.add(`t:${l.team}|run|${+m[3] === 0 ? "W" : "L"}|${Math.max(+m[2], +m[3])}`);
+    // 0.370.12 (the 12/17 review, finding 11: "PHI: lost 4 straight" beside "PHI went 18-5 in its first 23 games; 0-4 since
+    // (12/4 on) …"): the turn line's record since, when it is all wins or all losses, is the same run
+    m = t.match(/^([A-Z]{2,3}) went \d{1,2}-\d{1,2} in its first \d{1,2} games; (\d{1,2})-(\d{1,2}) since\b/);
+    if (m && (+m[2] === 0) !== (+m[3] === 0)) out.add(`t:${l.team}|run|${+m[3] === 0 ? "W" : "L"}|${Math.max(+m[2], +m[3])}`);
   }
   // M. a player scoreless in one quarter all season, told as a run of games and as minutes ("hasn't scored in the 4th
   //    quarter in 15 straight games he played in it (98 minutes…" and "has no points in 98.4 4th-quarter minutes this season
@@ -272,7 +281,50 @@ export function claimSigs(l, sur = null) {
   //    back into the starting lineup (12/6): OKC is 2-1 in his 3 starts, +7.0 a game"; the same for Alex Caruso)
   m = t.match(/^Since .+? \((\d{1,2}\/\d{1,2})\): ([A-Z]{2,3}) is (\d{1,2}-\d{1,2}) in (?:his|her) \d{1,2} starts, ([+-]?\d{1,2}\.\d) a game\b/);
   if (m) out.add(`t:${m[2]}|since|${m[1]}|${m[3]}|${m[4]}`);
+  // 0.370.12 (the home page review of 12/17, finding 11: the pairs still told twice; the user, 12/18: "fix the 12/17 findings").
+  // P. the most a team scored or allowed in a quarter of one game, told as the season's mark ("The Timberwolves allowed 49 in
+  //    the 1st quarter vs LAL, the most they've allowed in a quarter this season") and as the franchise's ("LAL had 49 points
+  //    in a quarter against MIN on 12/16: tying the most by an opponent in a quarter in franchise history"): the franchise's
+  //    mark is the season's too, so the second says nothing the first does not, bar which quarter and the old season high.
+  //    The same team, the same side and the same number; the other team's own mark for that quarter is its own line.
+  if (!l.player) {
+    m = t.match(/^The [A-Z][\w .'-]+? (allowed|scored) (\d{1,3}) in the (?:1st|2nd|3rd|4th) quarter vs [A-Z]{2,3}, (?:the most they've allowed|their most) in a quarter this season\b/);
+    if (m) out.add(`t:${l.team}|qmost|${m[1] === "allowed" ? "against" : "for"}|${+m[2]}`);
+    m = t.match(/^[A-Z]{2,3} had (\d{1,3}) points in a quarter against ([A-Z]{2,3}) on \d{1,2}\/\d{1,2}: (?:tying )?the most by an opponent in a quarter\b/);
+    if (m) out.add(`t:${m[2]}|qmost|against|${+m[1]}`);
+    m = t.match(/^([A-Z]{2,3}) had (\d{1,3}) points in a quarter on \d{1,2}\/\d{1,2} \([A-Z]{2,3}\): (?:tying )?the most in a quarter\b/);
+    if (m) out.add(`t:${m[1]}|qmost|for|${+m[2]}`);
+  }
+  // Q. a teenager's count of N-point games, ours and the notes' ("has 19 30-point games as a teenager, the 2nd-most since
+  //    1973-74: one more ties LeBron James (20)"; "has now totaled 19 career games with 30+ points, one game shy from tying
+  //    LeBron James (20) for the most 30-point games by a teenager")
+  if (l.player || sur) {
+    for (const x of t.matchAll(/\b(\d{1,3}) (\d{2})-point games as a teenager\b/g)) out.add(`${who}|teen|pts${x[2]}|${+x[1]}`);
+    m = /\bby a teenager\b|\bas a teenager\b/i.test(t) ? t.match(/\b(\d{1,3}) (?:career )?games with (\d{2})\+ points\b/i) : null;
+    if (m) out.add(`${who}|teen|pts${m[2]}|${+m[1]}`);
+  }
   return out;
+}
+/**
+ * 0.370.12 (the 12/17 review, finding 11: one five-team tie for the most games without trailing, told by Houston among last
+ * night's lines and by Denver among tonight's; the two lists were each folded alone, 0.334.0 and 0.339.0). Rows of two
+ * lists that share a signature `only` lets through become one row: the better-ranked stays where it is, with the other's
+ * words under it (`folded`, the "+1 more" button). Only a league tie told by the teams in it crosses the lists for now
+ * (rule C): a team's or a player's own claim in both lists is left as it is.
+ *   rows: [{ text, team, player, kind, rank, folded?: [text] }] -> { a, b }
+ */
+export function foldAcross(a, b, { only = /^league\|/, rankOf = (l) => l.rank ?? 0 } = {}) {
+  const A = a.slice(), B = b.slice(), sigsOf = (l) => [...claimSigs(l)].filter((x) => only.test(x));
+  const at = new Map();
+  A.forEach((l, i) => { if (l) for (const x of sigsOf(l)) if (!at.has(x)) at.set(x, i); });
+  B.forEach((l, j) => {
+    const hit = sigsOf(l).map((x) => at.get(x)).find((i) => i != null && A[i]);
+    if (hit == null) return;
+    const mine = A[hit], words = (keep, drop) => ({ ...keep, folded: [...(keep.folded || []), drop.text, ...(drop.folded || [])] });
+    if (rankOf(l) > rankOf(mine)) { B[j] = words(l, mine); A[hit] = null; for (const x of sigsOf(l)) at.delete(x); }
+    else { A[hit] = words(mine, l); B[j] = null; }
+  });
+  return { a: A.filter(Boolean), b: B.filter(Boolean) };
 }
 export function foldTwins(lines, rankOf = (l) => l.score || 0) {
   // a notes line that names its player only in its words: the surname it opens with, when a line here is about that player

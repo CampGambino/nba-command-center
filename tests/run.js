@@ -8706,6 +8706,37 @@ await bridgeChecks(ok, root);
     JSON.stringify([jb?.chance, jb?.rare, jb?.before]));
 }
 
+// ---------- 0.370.12: four more kinds of one claim told twice (the home page review of 12/17, finding 11) ----------
+// The lines are the page's of 12/17. The user, 12/18: "fix the 12/17 findings"; "continue". His ruling of 12/15 stands:
+// different facts about one game are each their own claim (the review's fifth group, Flagg's game at Brooklyn, is not folded).
+{
+  const O = await import("../src/anticipate/overlaps.js");
+  const turn = { kind: "turn", team: "PHI", key: "turn|PHI", score: 3.4, text: "PHI went 18-5 in its first 23 games; 0-4 since (12/4 on). Since then: 30th in net rating (-19.5), 28th in offensive rating (100.8), 29th in defensive rating (120.3), 29th in FG% (42.5)" };
+  const bare = { kind: "team", team: "PHI", key: "team|PHI", score: 2.4, text: "PHI: lost 4 straight" }, mixed = { kind: "turn", team: "POR", key: "turn|POR", score: 3.4, text: "POR went 14-6 in its first 20 games; 1-4 since (12/1 on). Since then: 28th in net rating (-10.8)" }, por = { kind: "team", team: "POR", key: "team|POR", score: 2.4, text: "POR: lost 4 straight" };
+  const fr = { kind: "unique", team: "MIN", key: "teambox|MIN|opp|most|pts|quarter", score: 4.0, text: "LAL had 49 points in a quarter against MIN on 12/16: tying the most by an opponent in a quarter in franchise history, by the Timberwolves media guide (also 49, 2/7/23)" };
+  const qa = { kind: "qtr", team: "MIN", key: "qmark|MIN|against", score: 3.2, text: "The Timberwolves allowed 49 in the 1st quarter vs LAL, the most they've allowed in a quarter this season (previous most: 37)" }, qf = { kind: "qtr", team: "LAL", key: "qmark|LAL|for", score: 3.2, text: "The Lakers scored 49 in the 1st quarter vs MIN, their most in a quarter this season (previous high: 45)" };
+  const teen = { kind: "era", team: "DAL", player: "Cooper Flagg", key: "teencount|1", score: 4.2, text: "Cooper Flagg has 19 30-point games as a teenager, the 2nd-most since 1973-74: one more ties LeBron James (20); 23 double-doubles as a teenager, the 3rd-most since 1973-74: one more ties Jalen Duren (24). He turns 20 on 12/21/2026; 2 games before then (12/17 @ PHI, 12/19 vs CHI)" };
+  const note = { kind: "history", team: "DAL", player: "Cooper Flagg", key: "history|DAL|1", score: 3.1, text: "DAL notes: Flagg has now totaled 19 career games with 30+ points, one game shy from tying LeBron James (20) for the most 30-point games by a teenager." };
+  const game = { kind: "history", team: "DAL", player: "Cooper Flagg", key: "history|DAL|2", score: 3.0, text: "DAL notes: Cooper Flagg recorded a game-high 35 points (8-16 FG, 18-20 FT) to go along with 7 rebounds, a career-high 13 assists, 4 steals and 1 block (12/16 vs. BKN)." };
+  const combo = { kind: "unique", team: "DAL", player: "Cooper Flagg", key: "agecombo|1", score: 4.0, text: "Cooper Flagg (19) had 35 points, 13 assists and 4 steals vs BKN: no other teenager has had 35+ points, 12+ assists and 4+ steals in a game since 1983-84" };
+  const out = O.foldTwins([turn, bare, mixed, por, fr, qa, qf, teen, note, game, combo]), by = (k) => out.find((l) => l.key === k);
+  ok(out.length === 8 && by("turn|PHI").folded?.[0].text === bare.text && !by("team|PHI") && by("turn|POR") && !by("turn|POR").folded && by("team|POR")
+    && by("teambox|MIN|opp|most|pts|quarter").folded?.[0].text === qa.text && !by("qmark|MIN|against") && by("qmark|LAL|for") && !by("qmark|LAL|for").folded
+    && by("teencount|1").folded?.[0].text === note.text && !by("history|DAL|1") && by("history|DAL|2") && by("agecombo|1") && !by("agecombo|1").folded,
+    "one claim (0.370.12; the 12/17 review, finding 11): a team's bare run of losses folds under its turn line when the record since is all losses (\"0-4 since\", never \"1-4 since\"); the most a team allowed in a quarter this season folds under the franchise mark for the same number (the other team's own mark stays); the notes' count of a teenager's 30-point games folds under ours. Different facts about one game stay apart (his ruling of 12/15)",
+    JSON.stringify(out.map((l) => [l.key, (l.folded || []).length])));
+  // a league tie told by one team among last night's lines and by another among tonight's
+  const hou = { kind: "team", team: "HOU", key: "flow10|neverTrailed|HOU|2026-12-16", game: "last night", rank: 3.9, text: "HOU never trailed MIL (122-111): its 4th game this season without trailing at any point, tied with BOS, DEN, MIA, MIN for the most in the NBA" };
+  const den = { kind: "team", team: "DEN", key: "flow10|neverTrailed|DEN", game: "ATL@DEN", rank: 3.1, text: "DEN has 4 games this season without trailing at any point, tied with BOS, HOU, MIA, MIN for the most in the NBA" }, min3 = { kind: "team", team: "SAS", key: "flow10|neverTrailed|SAS", game: "CHI@SAS", rank: 3.0, text: "SAS has 3 games this season without trailing at any point" };
+  const runT = { kind: "team", team: "BOS", key: "team|BOS", game: "UTA@BOS", rank: 3.0, text: "BOS: won 6 straight" }, runL = { kind: "team", team: "BOS", key: "x|BOS", game: "last night", rank: 3.5, text: "BOS has won 6 straight games" };
+  const X = O.foldAcross([den, min3, runT], [hou, runL]), Y = O.foldAcross([{ ...den, rank: 4.5 }], [hou]), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(X.a.length === 2 && !X.a.some((l) => l.team === "DEN") && X.b.length === 2 && X.b[0].team === "HOU" && JSON.stringify(X.b[0].folded) === JSON.stringify([den.text]) && !X.b[1].folded
+    && Y.a.length === 1 && JSON.stringify(Y.a[0].folded) === JSON.stringify([hou.text]) && Y.b.length === 0
+    && /const across = foldAcross\(rowsTonight, rowsLast\);\n\s+const stream = \[\.\.\.across\.a, \.\.\.across\.b,/.test(sj),
+    "one claim (0.370.12): one league tie for the most games without trailing, told by a team among last night's lines and by another among tonight's, is one row on the ranked list, the better-ranked, with the other's words under it; a team's own run in both lists is left as it is (only a league tie crosses the lists)",
+    JSON.stringify([X.a.map((l) => l.key), X.b.map((l) => [l.key, l.folded]), Y.a.map((l) => [l.key, l.folded])]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
@@ -13515,7 +13546,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     && />\+2 more<\/button>/.test(h) && /aria-expanded="false"/.test(h) && /class="fdx" hidden>/.test(h) && h.includes("3 straight: &lt;b&gt;") && (h.match(/<span>/g) || []).length === 2
     && (fdBtn({ folded: ["one"] }).match(/\+1 more/g) || []).length === 1
     && (ix.match(/\$\{fdBtn\(l\)\}/g) || []).length === 4
-    && /from: "tonight",[^\n]*\n[^\n]*\n\s*\.\.\.\(l\.folded\?\.length \? \{ folded: l\.folded\.map\(\(f\) => f\.text\) \} : \{\}\) \}\)\),/.test(build),
+    && /from: "tonight",[^\n]*\n[^\n]*\n\s*\.\.\.\(l\.folded\?\.length \? \{ folded: l\.folded\.map\(\(f\) => f\.text\) \} : \{\}\) \}\)\)(?:,|\];)/.test(build),   // 0.370.12: tonight's rows are a list of their own now
     "0.335.0 (his \"b works\", 12/15): a line with folded tellings gets a \"+N more\" button in the Spotlight tiles, the game cards, the ranked lists and the briefing; the folded words are on the page, hidden until tapped, and escaped; a line with none gets no button; the ranked stream carries the folded words",
     h.slice(0, 200));
 }

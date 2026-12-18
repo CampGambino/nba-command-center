@@ -2,6 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.12 (2026-12-18): four more kinds of one claim told twice (the 12/17 review, finding 11)
+
+The review named five groups on the 12/17 page that were each told twice. Four are one claim and now fold (the better-ranked line stays, the other's words go under its "+1 more" button). The fifth is not folded, by the user's ruling of 12/15.
+
+- **What** (`src/anticipate/overlaps.js` `claimSigs`, `foldAcross`; `scripts/situations.js`):
+  - **A team's run and its turn line (rule L):** "PHI: lost 4 straight" under "PHI went 18-5 in its first 23 games; 0-4 since (12/4 on) …", and Portland's the same. Only when the record since is all wins or all losses ("1-4 since" is not a run).
+  - **One league tie told by each team in it (rule C):** the tie for the most games without trailing is now read as a team with a game tonight tells it ("DEN has 4 games this season without trailing at any point, tied with BOS, HOU, MIA, MIN …"), and it folds across the two lists: Houston's line among last night's and Denver's among tonight's are one row (`foldAcross`). Only a league tie crosses the lists; a team's or a player's own claim in both is left alone.
+  - **A quarter's mark at two sizes (rule P):** "The Timberwolves allowed 49 in the 1st quarter vs LAL, the most they've allowed in a quarter this season (previous most: 37)" under "LAL had 49 points in a quarter against MIN on 12/16: tying the most by an opponent in a quarter in franchise history …". The Lakers' own season mark for that quarter stays a line.
+  - **A teenager's count, ours and the notes' (rule Q):** "DAL notes: Flagg has now totaled 19 career games with 30+ points, one game shy from tying LeBron James (20) …" under "Cooper Flagg has 19 30-point games as a teenager, the 2nd-most since 1973-74: one more ties LeBron James (20) …".
+  - **Not folded:** Flagg's game at Brooklyn told by the notes (35 points on 8-16 and 18-20, 13 assists) beside "no other teenager has had 35+ points, 12+ assists and 4+ steals". His ruling of 12/15: "leave the three different facts as their own claim".
+- **Why:** `claude/site-review-2026-12-17.md`, finding 11; the user, 12/18: "fix the 12/17 findings", "continue"; 12/15: "yes to folding".
+- **Test:** 2 new, on the 12/17 page's own lines; they stop on the published code. The 0.335.0 test reads the build's new shape. 2,038 pass. Today's page, both builds in the same minute: 1,126 rows become 1,123: the five-team tie was told by four teams playing tonight (BOS, HOU, MIA, MIN) and is one row with three under it. The first 50 are the same and every game card is the same (each team's card still has its own line).
+- **Unproven:** not seen on the page. A folded group sits where its kept row ranks, and the kept row is chosen before the page's last rank parts are added: today the tie sits at #1,028 where Minnesota's copy was #891. Rule P's judgment (a franchise mark and the season's for the same number are one claim) is Claude's reading of his 12/15 ruling; his to overturn. None of the other three kinds is on today's page.
+
 ## 0.370.11 (2026-12-18): no three-point chance from a handful of tries (the 12/17 review, finding 10)
 
 The page of 12/17 had Jaylen Brown's 1st quarters, 5.9 points a game over his last 10 against 3.5 in the six before. The numbers were right. The site rated the chance of it at about 1 in a billion trillion, which gave the line the top rarity boost on the home page and the Splits page: he was 0-for-6 on threes in those six games, so any make after that read as nearly impossible.
