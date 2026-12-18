@@ -1281,9 +1281,12 @@ try {
       const GP = await import("../src/situations/gaps.js");
       let national = null; try { national = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "national.json"), "utf8")); } catch { national = null; }
       const seasonStart = rows.reduce((m, g) => (g.d && g.d < m ? g.d : m), "9999");
+      // 0.370.7 (the 12/17 review, finding 6): career highs against one team are under tonight's game only when that team is
+      // tonight's opponent; the morning after the latest one they are among last night's lines; on other days they wait
+      const sameOpp = GP.sameOpponent({ rows, names: NAMES, career: logsFull, seasonStart, slate, teamOf }).map(({ tonight: vsTonight, last, ...l }) => ({ ...l, kind: "find", vsTonight, last }));
       const gapT = [...GP.noRuns({ rows, slate }), ...GP.longWindow({ rows, slate }), ...GP.reversals({ rows, slate }),
-        ...GP.sameOpponent({ rows, names: NAMES, career: logsFull, seasonStart, slate, teamOf }).map((l) => ({ ...l, kind: "find" })), ...GP.networkRecord({ national, today })];
-      const gapL = [...GP.quarterMarks({ rows })];   // 0.218.0 (the user, 12/2: "tieing a season-high doesn't matter much to me"): GP.seasonTies is no longer said
+        ...sameOpp.filter((l) => l.vsTonight).map(({ vsTonight, last, ...l }) => l), ...GP.networkRecord({ national, today })];
+      const gapL = [...GP.quarterMarks({ rows }), ...sameOpp.filter((l) => !l.vsTonight && l.last === through).map(({ vsTonight, last, ...l }) => ({ ...l, date: last }))];   // 0.218.0 (the user, 12/2: "tieing a season-high doesn't matter much to me"): GP.seasonTies is no longer said
       prep.lines.push(...tonightB, ...gapT);
       lastNight = [...lastNight, ...lastB, ...gapL].sort((a, b) => b.score - a.score);
       console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, reversals, career highs against one team, network records), ${gapL.length} of last night's (quarter marks, season-high ties)`);

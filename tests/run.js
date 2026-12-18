@@ -8629,6 +8629,27 @@ await bridgeChecks(ok, root);
     JSON.stringify([C.teamCountClaim(text), league.teams.DEN.rows.map((r) => `${r.tov}/${r.otov}`), now.hook, before.hook]));
 }
 
+// ---------- 0.370.7: career highs against one team, told whole and placed (the 12/17 review, finding 6); a month's line at 4 games ----------
+// "Cooper Flagg has set or tied his career high in assists 2 times this season, 2 of 4 against BKN (12 on 11/8, 13 on 12/16)"
+// under DAL @ PHI: he had done it 4 times. The user, 12/18: "continue, but you can also drop the line to 4 games for teams
+// when checking monthly stats. why do it have to be exclusive?"
+{
+  const G = await import("../src/situations/gaps.js"), SF = await import("../src/records/seasonfeats.js"), SL = await import("../src/anticipate/seasonlong.js");
+  // 25 earlier games with 10 assists at most; this season 11 (CHI), 12 (BKN), 12 (SAS), 13 (BKN)
+  const career = { players: { f1: Array.from({ length: 25 }, (_, i) => [`2025-11-${String(i + 1).padStart(2, "0")}`, "BOS", 1, "W", 2, 30, 20, 4, 10, 1, 0, 2]) } };
+  const rows = [["2026-10-26", "CHI", 11], ["2026-11-08", "BKN", 12], ["2026-11-24", "SAS", 12], ["2026-12-16", "BKN", 13]].map(([d, o, a]) => ({ d, h: "DAL", a: o, hs: 110, as: 100, pl: { f1: [0, 1, 30, 20, 0, 0, 0, 0, 0, 0, 4, a, 1, 1, 0] } }));
+  const run = (slate) => G.sameOpponent({ rows, names: { f1: "Cooper Flagg" }, career, seasonStart: "2026-10-20", slate }).filter((l) => /assists/.test(l.text));
+  const vsPhi = run([{ away: "DAL", home: "PHI" }]), vsBkn = run([{ away: "BKN", home: "DAL" }]);
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(vsPhi.length === 1 && vsPhi[0].text === "Cooper Flagg has set or tied his career high in assists 4 times this season, 2 of them against BKN (12 on 11/8, 13 on 12/16)" && vsPhi[0].tonight === false && vsPhi[0].last === "2026-12-16"
+    && vsBkn[0].tonight === true && vsBkn[0].score === vsPhi[0].score + 0.5 && vsBkn[0].key === "sameopp|f1|ast|BKN"
+    && /sameOpp\.filter\(\(l\) => l\.vsTonight\)/.test(sj) && /sameOpp\.filter\(\(l\) => !l\.vsTonight && l\.last === through\)/.test(sj),
+    "career highs against one team (0.370.7; the 12/17 review, finding 6): the season's count leads (\"4 times this season, 2 of them against BKN\"); the line is under tonight's game only when that team is tonight's opponent, among last night's lines the morning after the latest one, and waits on other days",
+    JSON.stringify([vsPhi, vsBkn]));
+  ok(SF.MONTH.games === 4 && SL.MONTH_MIN_GAMES === 4 && /minGames = MONTH_MIN_GAMES/.test(fs.readFileSync(path.join(root, "src", "anticipate", "seasonlong.js"), "utf8")),
+    "a team's month (0.370.7; the user, 12/18: \"you can also drop the line to 4 games for teams when checking monthly stats\"): a team gets its month's line at 4 games, in the month's ratings (5 before) and in the month with no 30-point scorer against it (6 before); every team with a game is still counted and ranked");
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
@@ -8763,13 +8784,13 @@ await bridgeChecks(ok, root);
   // only team" when nobody had against the Lakers either, in 5 games): the floor decides who gets a line, not who is counted
   {
     const quiet = (t, n, o = "WAS") => Array.from({ length: n }, (_, i) => ({ id: `q${t}${i}`, d: day(i + 1), h: t, a: o, hs: 100, as: 99, pl: { [`h${t}`]: prow(0, 1, 31), [`w${t}`]: prow(1, 1, 20) } }));   // nobody scores 30 against t; t's own man does against the other side
-    const withOrl = F.monthLines({ rows: [...mrows, { id: "o2", d: "2026-10-29", h: "ORL", a: "LAL", hs: 100, as: 105, pl: { lu: prow(1, 1, 40) } }, ...quiet("ORL", 5)], today: day(7) });
+    const withOrl = F.monthLines({ rows: [...mrows, { id: "o2", d: "2026-10-29", h: "ORL", a: "LAL", hs: 100, as: 105, pl: { lu: prow(1, 1, 40) } }, ...quiet("ORL", 3)], today: day(7) });   // 0.370.7: the floor is 4 games, so three is under it
     const allSeason = F.monthLines({ rows: [...mrows, ...quiet("SAS", 6, "TOR")], today: day(7) });   // San Antonio has allowed none all season: counted, and it has the season's line, not this one
     const many = F.monthLines({ rows: [...mrows, ...quiet("ORL", 2), ...quiet("SAS", 3, "TOR"), ...quiet("PHX", 1, "UTA")], today: day(7) });
-    ok(withOrl.length === 1 && withOrl[0].text === "No player has scored 30 against the Timberwolves in November (6 games): one of 2 teams (with the Magic, 5 games); they allowed 1 before November" && withOrl[0].score === 3.5 && mo[0].score === 3.9
+    ok(withOrl.length === 1 && withOrl[0].text === "No player has scored 30 against the Timberwolves in November (6 games): one of 2 teams (with the Magic, 3 games); they allowed 1 before November" && withOrl[0].score === 3.5 && mo[0].score === 3.9
       && allSeason.length === 1 && allSeason[0].text === "No player has scored 30 against the Timberwolves in November (6 games): one of 2 teams (with the Spurs); they allowed 1 before November"
-      && many.length === 0 && F.MONTH.games === 6 && F.MONTH.most === 3,
-      "a defence's month (0.370.6; the 12/17 review, finding 4): every team with a game in the month and no 30-point scorer against it is counted, a team under the 6-game floor with its games said and a team that has allowed none all season too; only a team at the floor that allowed one earlier gets the line; more than three such teams, no line",
+      && many.length === 0 && F.MONTH.games === 4 && F.MONTH.most === 3,
+      "a defence's month (0.370.6; the 12/17 review, finding 4): every team with a game in the month and no 30-point scorer against it is counted, a team under the floor (6 games then, 4 since 0.370.7) with its games said and a team that has allowed none all season too; only a team at the floor that allowed one earlier gets the line; more than three such teams, no line",
       JSON.stringify([withOrl, allSeason, many]));
   }
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
@@ -13479,7 +13500,7 @@ fs.mkdirSync(snapDir, { recursive: true });
   const box = [0, 85, 0, 0, 0, 20, 10, 0, 0, 0, 0, 15], off = Object.fromEntries(TR.map((t, k) => [t, k ? k : -30])), rows7 = [];
   for (let day = 1; day <= 5; day++) for (let k = 0; k < (day === 5 ? 24 : 30); k += 2)
     rows7.push({ id: `d${day}${k}`, d: `2026-12-0${day + 4}`, h: TR[k], a: TR[k + 1], hs: 100 + off[TR[k]], as: 100 + off[TR[k + 1]], hb: box, ab: box });
-  const mo7 = S7.monthLines({ rows: rows7, today: "2026-12-15" }), atl = mo7.find((l) => l.team === "ATL");
+  const mo7 = S7.monthLines({ rows: rows7, today: "2026-12-15", minGames: 5 }), atl = mo7.find((l) => l.team === "ATL");   // 0.370.7: the floor is 4 by default now; this holds the rule at the 5 it was written for
   // Finding 2: a non-All-Star level with an All-Star for the assists lead; then one All-Star ahead of both
   const fx = (extra) => {
     const pg = {}, names = {}, qsum = {}, teamGp = {}; let id = 0;

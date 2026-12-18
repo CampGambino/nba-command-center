@@ -257,8 +257,13 @@ export function sameOpponent({ rows, names = {}, career = null, seasonStart = nu
       for (const [opp, ss] of Object.entries(by)) {
         if (ss.length < 2) continue;
         const team = teamOf(id, list[list.length - 1].team), tonight = oppTonight.get(team) === opp;
-        out.push({ kind: "unique", team, player: names[id] || id, id, key: `sameopp|${id}|${k}|${opp}`,
-          text: `${names[id] || id} has set or tied his career high in ${UNIT[k]} ${ss.length} times this season, ${ss.length === sets.length ? "every time" : `${ss.length} of ${sets.length}`} against ${opp} (${ss.map((s) => `${s.v} on ${md(s.d)}`).join(", ")})`,   // 0.352.0: no "; they meet tonight" (the user, 12/16: the line is under that game)
+        // 0.370.7 (the home page review of 12/17, finding 6: "Cooper Flagg has set or tied his career high in assists 2 times
+        // this season, 2 of 4 against BKN (12 on 11/8, 13 on 12/16)" under DAL @ PHI; he had done it 4 times): the season's
+        // count leads and the opponent's share follows ("4 times this season, 2 of them against BKN"). `tonight` and `last`
+        // say where the line belongs: under tonight's game only when that opponent is tonight's, else among last night's
+        // lines the morning after the latest one (the build places it; scripts/situations.js).
+        out.push({ kind: "unique", team, player: names[id] || id, id, key: `sameopp|${id}|${k}|${opp}`, tonight, last: ss[ss.length - 1].d,
+          text: `${names[id] || id} has set or tied his career high in ${UNIT[k]} ${sets.length} times this season, ${ss.length === sets.length ? "every time" : `${ss.length} of them`} against ${opp} (${ss.map((s) => `${s.v} on ${md(s.d)}`).join(", ")})`,   // 0.352.0: no "; they meet tonight" (the user, 12/16: the line is under that game)
           score: Math.round((3 + 0.3 * (ss.length - 2) + (tonight ? 0.5 : 0)) * 100) / 100 });
       }
     }

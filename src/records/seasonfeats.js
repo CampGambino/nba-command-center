@@ -270,7 +270,8 @@ export function runLines({ rows, pg, names = {}, hist, today }) {
 // ---------- 10. a defence's month ----------
 // The month's offence, defence and net rating ranks already have lines (seasonlong.js monthLines), and so does a whole season
 // without a 30-point game allowed (defenseLines); this is the month: "no player has scored 30 against Minnesota in November".
-export const MONTH = { games: 6, most: 3 };
+// 0.370.7 (the user, 12/18: "you can also drop the line to 4 games for teams when checking monthly stats"): games 4, his number (6 before, Claude's)
+export const MONTH = { games: 4, most: 3 };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export function monthLines({ rows, today }) {
   const ym = today.slice(0, 7), mon = MONTHS[+today.slice(5, 7) - 1], out = [];

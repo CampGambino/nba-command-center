@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.7 (2026-12-18): career highs against one team told whole and placed (the 12/17 review, finding 6); a team's month line at 4 games
+
+- **What:**
+  - **Finding 6** (`src/situations/gaps.js` `sameOpponent`; `scripts/situations.js`): "Cooper Flagg has set or tied his career high in assists 2 times this season, 2 of 4 against BKN (12 on 11/8, 13 on 12/16)" was under DAL @ PHI and read as 2 times; he had done it 4 times. The season's count leads: "4 times this season, 2 of them against BKN (…)"; all of them against one team still reads "every time against". The line is under tonight's game only when that team is tonight's opponent; the morning after the latest one it is among last night's lines; on other days it waits for the next meeting.
+  - **The floor for a team's month, 4 games** (`src/records/seasonfeats.js` `MONTH.games`, 6 before; `src/anticipate/seasonlong.js` `MONTH_MIN_GAMES`, 5 before; both were Claude's numbers): a team gets "No player has scored 30 against the … in December" and "… in December so far: 1st in offense …" at 4 games. Every team with a game in the month is still counted and ranked (0.337.0, 0.370.6), and at least 20 teams must be at the floor before either line is said.
+- **Why:** `claude/site-review-2026-12-17.md`, finding 6; the user, 12/18: "continue, but you can also drop the line to 4 games for teams when checking monthly stats. why do it have to be exclusive?"
+- **Test:** 2 new; both fail on the published code. The 0.337.0 test now passes its floor of 5 by name, and 0.370.6's fixture puts its short team at 3 games. 2,032 pass. The floor on the store, every day from 11/2 to 12/18: the 30-point line on 13 team-days where it was 8, the ratings line on 239 where it was 235. Today's page, both builds in the same minute: one new line, "No player has scored 30 against the Lakers in December (5 games): one of 2 teams (with the Pacers); they allowed 5 before December" (LAL @ MIN tonight); nothing else changes. Flagg's line today (now "2 of 5": he did it again in Philadelphia on 12/17) is in neither list, since Dallas does not play and the latest against Brooklyn was two nights ago.
+- **Unproven:** not seen on the page. The career-high line is not seen under a game or among last night's lines on a real build (the next one a player sets against a team he already did it to). **Not changed: a team's month record against its own past months ("its best November since …", `src/situations/monthrecords.js`, 8 games) compares with whole past months, so 4 games there would set a week against a month; his to say.** The players' month floors (10 games) are not teams' and are as they were.
+
 ## 0.370.6 (2026-12-18): "the only team" counts every team (the 12/17 review, finding 4)
 
 The page of 12/17 said "No player has scored 30 against the Pacers in December (6 games): the only team; they allowed 9 before December". Nobody had scored 30 against the Lakers in December either (5 games, a high of 28). A 6-game floor had dropped the Lakers from the count.

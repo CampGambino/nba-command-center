@@ -360,8 +360,11 @@ export function beatenLines({ rows, slate = [], minGames = 10 }) {
   return out;
 }
 
+// 0.370.7 (the user, 12/18: "you can also drop the line to 4 games for teams when checking monthly stats"): a team gets its
+// month's line at 4 games (5 before, Claude's number); every team with a game in the month is ranked, as since 0.337.0
+export const MONTH_MIN_GAMES = 4;
 /** This month's offensive, defensive and net ratings (points per 100 possessions, from the team box totals). */
-export function monthLines({ rows, today, minGames = 5 }) {
+export function monthLines({ rows, today, minGames = MONTH_MIN_GAMES }) {
   const ym = today.slice(0, 7);
   // In the first days of a month, last month (complete).
   const day = +today.slice(8, 10);
