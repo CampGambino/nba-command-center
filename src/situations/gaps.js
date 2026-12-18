@@ -81,6 +81,21 @@ export function longWindow({ rows, slate = [] } = {}) {
 
 export function quarterMarks({ rows } = {}) {
   const T = teamGames(rows), last = sorted(rows).reduce((m, g) => (g.d > m ? g.d : m), ""), out = [];
+  // 0.370.15 (the home page review of 12/17, judgment call 3: "The Lakers scored 49 in the 1st quarter vs MIN, their most in a
+  // quarter this season (previous high: 45)" when 49 was the most by any team in any quarter this season; the user, 12/18:
+  // "i like adding the context on the lakers note"): a team's mark that is also the league's this season says so, with the
+  // next team and its number. Every team's regulation quarters this season, scored (q) and allowed (qa).
+  const regQ = (a) => (a || []).slice(0, 4).filter((v) => v != null);
+  const leagueQ = (key) => Object.entries(T).flatMap(([tm, gs]) => gs.flatMap((x) => regQ(x[key]).map((v) => ({ tm, v }))));
+  const LQ = { q: leagueQ("q"), qa: leagueQ("qa") };
+  const leagueSay = (t, v, scored, hi) => {
+    const others = LQ[scored ? "q" : "qa"].filter((x) => x.tm !== t), best = (tm) => { const vs = others.filter((x) => x.tm === tm).map((x) => x.v); return hi ? Math.max(...vs) : Math.min(...vs); };
+    const marks = [...new Set(others.map((x) => x.tm))].map((tm) => [tm, best(tm)]).sort((a, b) => (hi ? b[1] - a[1] : a[1] - b[1]));
+    if (marks.length < 20 || (hi ? marks[0][1] > v : marks[0][1] < v)) return "";
+    const what = hi ? (scored ? "the most by any team in a quarter this season" : "the most any team has allowed in a quarter this season") : (scored ? "the fewest by any team in a quarter this season" : "the fewest any team has allowed in a quarter this season");
+    const at = marks.filter((x) => x[1] === marks[0][1]).map((x) => x[0]);
+    return marks[0][1] === v ? `; tied for ${what} (with ${at.slice(0, 3).join(", ")}${at.length > 3 ? ` and ${at.length - 3} more` : ""})` : `; ${what} (next: ${at.slice(0, 3).join(", ")}${at.length > 3 ? ` and ${at.length - 3} more` : ""}, ${marks[0][1]})`;
+  };
   for (const [t, gs] of Object.entries(T)) {
     const i = gs.findIndex((x) => x.d === last);
     if (i < 0 || i < GAP.tieMin) continue;
@@ -94,7 +109,7 @@ export function quarterMarks({ rows } = {}) {
         if (!hi && !lo) return;
         const who = scored ? `The ${nick(t)} scored ${v} in the ${ord(q + 1)} quarter vs ${night.opp}` : `The ${nick(t)} allowed ${v} in the ${ord(q + 1)} quarter vs ${night.opp}`;
         out.push({ kind: "qtr", team: t, player: null, date: last, key: `qmark|${t}|${scored ? "for" : "against"}|${hi ? "hi" : "lo"}|${last}|${q}`,
-          text: `${who}, ${hi ? (scored ? "their most in a quarter this season" : "the most they've allowed in a quarter this season") : (scored ? "their fewest in a quarter this season" : "the fewest they've allowed in a quarter this season")} (${hi ? `previous ${scored ? "high" : "most"}: ${priorMax}` : `previous low: ${priorMin}`})`,
+          text: `${who}, ${hi ? (scored ? "their most in a quarter this season" : "the most they've allowed in a quarter this season") : (scored ? "their fewest in a quarter this season" : "the fewest they've allowed in a quarter this season")} (${hi ? `previous ${scored ? "high" : "most"}: ${priorMax}` : `previous low: ${priorMin}`})${leagueSay(t, v, scored, hi)}`,
           score: Math.round((2.7 + Math.min(0.6, Math.abs(v - (hi ? priorMax : priorMin)) / 10)) * 100) / 100 });
       });
     }

@@ -7,7 +7,7 @@
  *
  * GameFlow's rules, kept: "vs the rest" is the complement of the group (the two columns partition his games, so the gap is
  * like for like); shooting is makes over attempts across the games, never an average of percentages; a qualified player
- * averages 5+ points, has played half his team's games, and has 2+ games on each side of the split.
+ * averages 5+ points and has 3+ games on each side of the split (0.161.0; half his team's games too, until 0.370.15).
  */
 // 0.161.0 (the user, 11/25: "this early in the season, three games is adequate"): three games on each side, up from two.
 // "Brandon Miller has averaged 14.0 points in 2 games against the bottom 5 defenses … the 2nd-biggest drop in the NBA"
@@ -69,8 +69,12 @@ export function vsDefenses({ players, teamGp }, top) {
     considered++;
     const r = splitRow(p, top);
     if ((r.avg ?? 0) < POOL_MIN_PPG) { quiet++; continue; }
-    r.need = Math.ceil((teamGp[p.tri] || 0) * POOL_SHARE);
-    if (r.gp < r.need) { thin++; continue; }
+    // 0.370.15 (the home page review of 12/17, judgment call 4: Aaron Nesmith's "+7.8 … the 3rd-biggest rise in the NBA"
+    // left out Brandon Ingram, +10.5 in 3 games against those defenses and 6 against the rest, for not having played
+    // half his team's games, and did not say so; the user, 12/18: "I think 3 games on either side is fine"): the games
+    // on each side are the floor. Half of his team's games (POOL_SHARE, GameFlow's rule) no longer is. `thin` stays in
+    // the answer, always 0, for the page that reads it.
+    r.need = 0;
     pool.push(r);
   }
   // 0.162.0: the floor on each side, set by what is typical among these players (see POOL_SIDE_SHARE)

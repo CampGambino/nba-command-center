@@ -4416,7 +4416,7 @@ await bridgeChecks(ok, root);
   const res = V.vsDefenses(pg, new Set(["TOP"]));
   const star = res.rows.find((r) => r.name === "Star");
   ok(res.rows.length === 1 && star.vsAvg === 18 && star.restAvg === 30 && star.gap === -12 && star.vsFg.m === 18 && star.vsFg.t === 54 && Math.abs(star.fgGap - (100 * 18 / 54 - 100 * 33 / 54)) < 1e-9
-    && res.quiet === 1 && res.thin === 1, "vs top defenses: the gap is top group vs the rest (they partition his games); FG% pooled; a 3-point scorer and a 1-game player left out and counted", JSON.stringify(res));
+    && res.quiet === 1 && res.thin === 0 && res.oneSided === 1, "vs top defenses: the gap is top group vs the rest (they partition his games); FG% pooled; a 3-point scorer and a 1-game player left out and counted (0.370.15: the 1-game player for his games on each side, not for half his team's)", JSON.stringify(res));
   const t = V.thirtyAllowed(pg, { BBB: { games: 1, drtg: 110 } });
   ok(t.games.length === 3 && t.teams.find((x) => x.tri === "BBB").allowed === 1 && t.teams.find((x) => x.tri === "TOP").allowed === 0, "30-point games allowed: credited to the defense they were scored against", JSON.stringify(t.teams.slice(0, 3)));
   const { topSet } = await import("../src/situations/ratings.js");
@@ -8777,6 +8777,49 @@ await bridgeChecks(ok, root);
     && /claim\.isNew && !\(l\.agedDays > 0\) \? "new"/.test(fs.readFileSync(path.join(root, "src", "anticipate", "briefing.js"), "utf8")),
     "wordings (0.370.13; the 12/17 review, finding 12): a franchise mark for a quarter says which quarter when one alone has the number (and the fold of 0.370.12 still reads it); teammates' scoring says \"their last\" for the team's own last time; a notes line about a dated happening already ageing through its shelf is never marked New",
     JSON.stringify([q1, twice]));
+}
+
+// ---------- 0.370.15: a team's quarter mark that is the league's says so; vs top defenses, 3 games on each side is the floor ----------
+{
+  const G = await import("../src/situations/gaps.js");
+  // 24 teams, 12 games each a night for 12 nights; every quarter 25, except CLE's 48 on night 3 and the Lakers' 49 on the last night
+  const tris = ["ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK", "OKC", "ORL", "PHI", "PHX"];
+  const rows = [];
+  for (let n = 1; n <= 12; n++) for (let k = 0; k < 12; k++) {
+    const h = tris[k], a = tris[12 + ((k + n) % 12)], d = `2026-11-${String(n).padStart(2, "0")}`;
+    const hq = [25, 25, 25, 25], aq = [25, 25, 25, 25];
+    if (n === 3 && h === "CLE") hq[1] = 48;
+    if (n === 12 && a === "LAL") aq[0] = 49;
+    if (n === 12 && a === "MIA") aq[2] = 31;
+    if (n === 5 && a === "MIL") aq[3] = 31;
+    rows.push({ d, h, a, hs: hq.reduce((x, y) => x + y), as: aq.reduce((x, y) => x + y), hq, aq });
+  }
+  const qm = G.quarterMarks({ rows }), lal = qm.find((l) => l.team === "LAL" && /scored/.test(l.text)), opp = qm.find((l) => /allowed 49/.test(l.text)), mia = qm.find((l) => l.team === "MIA" && /scored/.test(l.text));
+  ok(lal && /^The Lakers scored 49 in the 1st quarter vs [A-Z]{3}, their most in a quarter this season \(previous high: 25\); the most by any team in a quarter this season \(next: CLE, 48\)$/.test(lal.text),
+    "quarter marks (0.370.15; the home page review of 12/17, call 3; \"i like adding the context on the lakers note\"): a team's season high that is the most by any team says so, with the next team and its number", qm.map((l) => l.text).join(" / "));
+  ok(opp && /the most they've allowed in a quarter this season \(previous most: 25\); the most any team has allowed in a quarter this season \(next: [A-Z]{3}, 48\)$/.test(opp.text),
+    "quarter marks (0.370.15): the same for the team that allowed it", opp?.text);
+  ok(mia && /their most in a quarter this season \(previous high: 25\)$/.test(mia.text),
+    "quarter marks (0.370.15): a team's season high that is not the league's reads as before", mia?.text);
+  // tied with another team's mark
+  const rows2 = rows.map((g) => (g.d === "2026-11-12" && g.a === "LAL" ? { ...g, aq: [48, 25, 25, 25], as: 123 } : g));
+  const tie = G.quarterMarks({ rows: rows2 }).find((l) => l.team === "LAL" && /scored/.test(l.text));
+  ok(tie && /; tied for the most by any team in a quarter this season \(with CLE\)$/.test(tie.text), "quarter marks (0.370.15): a tie with another team's mark is said as a tie", tie?.text);
+
+  const V = await import("../src/situations/vsplayers.js");
+  const keys = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"];
+  const L = (pts) => keys.map((k) => ({ min: 30, pts, fgm: Math.round(pts / 2.5), fga: 16 }[k] ?? 0));
+  // AAA has played 20: 8 against TOP, 12 against the rest. Regular played all 20; Late (back from injury) the last 6: 3 and 3
+  const games = Array.from({ length: 20 }, (_, i) => {
+    const top = i < 5 || i >= 17;
+    return { d: `2026-11-${String(i + 1).padStart(2, "0")}`, opp: top ? "TOP" : "BBB", home: true, pf: 100, pa: 90, pl: { 1: L(top ? 18 : 20), ...(i >= 14 ? { 2: L(top ? 31 : 20) } : {}), ...(i >= 18 ? { 3: L(40) } : {}) } };
+  });
+  const res = V.vsDefenses(V.playerGames({ AAA: { team: "AAA", keys, names: { 1: "Regular", 2: "Late", 3: "Two Games" }, games } }), new Set(["TOP"]));
+  const late = res.rows.find((r) => r.name === "Late");
+  ok(late && late.gp === 6 && late.vsGp === 3 && late.restGp === 3 && late.gap === 11 && res.rows.length === 2 && res.thin === 0 && res.oneSided === 1 && !res.rows.some((r) => r.name === "Two Games"),
+    "vs top defenses (0.370.15; the review of 12/17, call 4; \"I think 3 games on either side is fine\"): a player with 3 games on each side is ranked though he has played 6 of his team's 20; one with 2 games is not",
+    JSON.stringify({ rows: res.rows.map((r) => [r.name, r.gp, r.vsGp, r.restGp, r.gap]), thin: res.thin, oneSided: res.oneSided }));
+  ok(!/Qualified: [^`]*half his team's games/.test(fs.readFileSync(path.join(root, "docs", "defenses.html"), "utf8")), "vs top defenses (0.370.15): the page's \"Qualified\" sentence no longer names half his team's games");
 }
 
 // ---------- 0.190.0: checkpoints ----------
