@@ -8454,6 +8454,22 @@ await bridgeChecks(ok, root);
     JSON.stringify({ before: c.record.before, after: c.record.after, gap: gap.record.before, P, closed: closed && [closed.word, closed.title, closed.bars[2]?.note], html: html.slice(0, 300) }));
 }
 
+// ---------- 0.370.1: Kalshi read about once an hour; the chain's links still every 30 minutes ----------
+// The user, 12/18, 11:03 AM: "We can do 60 minutes on Kalshi read spacing". The links keep W = 30 because they also start
+// the site builds (tools/build-slots.mjs looks 20 minutes ahead); a link reads only when the last read is 55 minutes old.
+{
+  const wf = fs.readFileSync(path.join(root, ".github", "workflows", "kalshi.yml"), "utf8"), B = await import("../tools/build-slots.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kal1-")), sf = path.join(dir, "s.json"), of = path.join(dir, "out");
+  fs.writeFileSync(sf, JSON.stringify({ at: new Date(Date.now() - 35 * 60e3).toISOString() }));
+  const { spawnSync: run1 } = await import("node:child_process");
+  const r = run1(process.execPath, [path.join(root, "scripts", "kalshi.js"), "--state", sf, "--min-gap", "55", "--dry"], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: of }, timeout: 20000 });
+  ok(/run: node scripts\/kalshi\.js \$\{\{ \(github\.event_name == 'schedule' \|\| inputs\.chain == '1'\) && '--min-gap 55' \|\| '' \}\}/.test(wf)
+    && /W=30 ;; esac/.test(wf) && B.AHEAD_MS === 20 * 60e3 && !/--min-gap 25/.test(wf)
+    && r.status === 0 && /last read 35 minutes ago \(under 55\); not read this time/.test(r.stdout) && fs.readFileSync(of, "utf8") === "read=no\n",
+    "Kalshi (0.370.1; the user, 12/18: \"60 minutes on Kalshi read spacing\"): a link of the chain or a scheduled start reads only when the last read is 55 minutes old, so every other 30-minute link reads; the links stay 30 minutes apart because the build clock looks only 20 minutes ahead; a publish or a start by hand still reads at once",
+    r.stdout + r.stderr);
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
@@ -11765,9 +11781,9 @@ await bridgeChecks(ok, root);
   fs.writeFileSync(sf, JSON.stringify({ at: new Date(Date.now() - 10 * 60e3).toISOString() }));
   const { spawnSync: run0 } = await import("node:child_process");
   const r = run0(process.execPath, [path.join(root, "scripts", "kalshi.js"), "--state", sf, "--min-gap", "25", "--dry"], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: of }, timeout: 20000 });
-  ok(/cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf) && /github\.event_name == 'schedule' && '--min-gap 25'/.test(wf) && /steps\.read\.outputs\.read != 'no'/.test(wf)
+  ok(/cron: "7,17,27,37,47,57 0-6,13-23 \* \* \*"/.test(wf) && /\(github\.event_name == 'schedule' \|\| inputs\.chain == '1'\) && '--min-gap 55'/.test(wf) && /steps\.read\.outputs\.read != 'no'/.test(wf)
     && r.status === 0 && /not read this time/.test(r.stdout) && fs.readFileSync(of, "utf8") === "read=no\n",
-    "0.299.0: Kalshi's workflow starts every 10 minutes in the same hours, and a scheduled start reads only when the last read is 25 minutes old or more (no state saved when it doesn't)", r.stdout + r.stderr);
+    "0.299.0: Kalshi's workflow starts every 10 minutes in the same hours, and a scheduled start reads only when the last read is 25 minutes old or more (55 since 0.370.1) (no state saved when it doesn't)", r.stdout + r.stderr);
 }
 // ---------- 0.300.0 (ruling 8): points in the paint and shots near the rim from NBA.com ----------
 // The user, 12/8: "best case would be to get these stats straight from nba.com ... i think we also calculated points within

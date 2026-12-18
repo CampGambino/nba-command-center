@@ -1,6 +1,6 @@
 /**
- * Kalshi's NBA markets, read from its public market-data API (no key): every open market in every NBA series, about every
- * half hour from .github/workflows/kalshi.yml (0.299.0; it was about once an hour).
+ * Kalshi's NBA markets, read from its public market-data API (no key): every open market in every NBA series, about once an
+ * hour from .github/workflows/kalshi.yml (0.370.1, the user's choice of 12/18; every half hour from 0.299.0 to 0.370.0).
  *
  *   node scripts/kalshi.js [--state file] [--dry] [--min-gap minutes]
  *     DISCORD_WEBHOOK_KALSHI=<url>   optional: lines are posted there. It comes ONLY from the environment (a GitHub secret).
@@ -80,7 +80,7 @@ const url = (process.env.DISCORD_WEBHOOK_KALSHI || "").trim();
 if (url) {
   if (!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(url)) { console.error("kalshi: DISCORD_WEBHOOK_KALSHI doesn't look like a Discord webhook; nothing sent"); process.exit(0); }
   const lines = alerts.slice(0, 12).map(line); if (alerts.length > 12) lines.push(`…and ${alerts.length - 12} more`);
-  if (!state.hooked) { lines.unshift(`Kalshi watch is connected: ${counts.markets.toLocaleString("en-US")} open NBA markets read about every half hour. A line appears here when a headline market (MVP, awards, title, conference, division) moves 5+ points or gets a new favorite, or another futures market moves 10+ on real volume. Game-night markets are not posted.`); state.hooked = true; fs.writeFileSync(stateFile, JSON.stringify(state)); }
+  if (!state.hooked) { lines.unshift(`Kalshi watch is connected: ${counts.markets.toLocaleString("en-US")} open NBA markets read about once an hour. A line appears here when a headline market (MVP, awards, title, conference, division) moves 5+ points or gets a new favorite, or another futures market moves 10+ on real volume. Game-night markets are not posted.`); state.hooked = true; fs.writeFileSync(stateFile, JSON.stringify(state)); }
   if (!lines.length) process.exit(0);
   let msg = ""; const posts = []; for (const l of lines) { if ((msg + "\n" + l).length > 1900) { posts.push(msg); msg = l; } else msg = msg ? msg + "\n" + l : l; } if (msg) posts.push(msg);
   const sent = [];

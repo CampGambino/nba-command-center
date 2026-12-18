@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.1 (2026-12-18): Kalshi read about once an hour
+
+- **What** (`.github/workflows/kalshi.yml`, "Read the markets"): a link of the chain, like a cron restart, reads only when the last read is 55 minutes old or more (`--min-gap 55`; the cron used 25). The links still start each other every 30 minutes (`W` stays 30), so every other link reads and commits and the one between changes nothing. Kept at 30 because the chain is also the site builds' clock (0.324.0): a link looks 20 minutes ahead for a build that is due (`tools/build-slots.mjs` `AHEAD_MS`), so hourly links could have started a build such as the 6:40 PM one up to 40 minutes late. A publish or a start by hand still reads at once. Comment in `scripts/kalshi.js`, its first Discord message and the README say "about once an hour".
+- **Why:** the user, 12/18, 11:03 AM: "We can do 60 minutes on Kalshi read spacing" (the 30 / 45 / 60 choice of 0.314.2). The week's counts that choice was to rest on were not made; he chose without them.
+- **Test:** 1 new (the workflow's read step, `W` still 30, the build clock's 20 minutes, and a state 35 minutes old not read at 55); it and the 0.299.0 test fail on the published workflow. All tests and lint pass.
+- **Unproven:** not seen on a run yet. Alerts can now reach Discord up to about an hour after a move, not half an hour. A link GitHub starts late can make a gap of up to about 85 minutes (a read at 0, a link at 54 skips, the next at 84 reads).
+
 ## 0.370.0 (2026-12-18): a team checkpoint's own numbers, with ratings and its place in the league
 
 A team checkpoint's page said the team's side in one sentence: "WAS: 7-13 before (109.7-116.2 a game); 2-5 since (107.4-115.1)". It is now the second board of the display canvas.

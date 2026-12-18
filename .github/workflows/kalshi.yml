@@ -1,4 +1,4 @@
-# Kalshi's NBA markets, about every 30 minutes (each run starts the next, 0.314.0; 30 minutes since 0.314.2), with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
+# Kalshi's NBA markets, about once an hour (0.370.1; each run starts the next, 0.314.0, every 30 minutes, and every other one reads), with a quiet stretch overnight: scripts/kalshi.js reads every open market from Kalshi's public API (no key),
 # logs the moves, and posts the big ones to Discord when the DISCORD_WEBHOOK_KALSHI secret is set. The running state
 # (each market's last price) is kept in the Actions cache, not in the repo, so the repo only grows by the moves.
 name: kalshi
@@ -27,6 +27,11 @@ on:
     # can just wait 45 minutes"): the wait is 30 minutes, not 26: two reads an hour on the clock's rhythm, about 36 a
     # day. Whether the half-hour read earns its commits is to be checked on a week of reads (see CHANGES); 45 or 60 is
     # the one number W below.
+    # 0.370.1 (the user, 12/18, 11:03 AM: "We can do 60 minutes on Kalshi read spacing"): a read about once an hour. The
+    # links still start each other every 30 minutes (W stays 30), because the chain is also the site builds' clock
+    # (0.324.0: a link looks 20 minutes ahead for a build that is due, so hourly links could start one up to 40 minutes
+    # late). A link reads only when the last read is 55 minutes old or more (--min-gap 55, as the cron restarts use), so
+    # every other link reads and commits; the one between starts the due build and the next link and changes nothing.
     - cron: "7,17,27,37,47,57 0-6,13-23 * * *"
   push:
     branches: [main]
@@ -76,8 +81,9 @@ jobs:
         if: ${{ steps.q.outputs.quiet != 'yes' }}
         env:
           DISCORD_WEBHOOK_KALSHI: ${{ secrets.DISCORD_WEBHOOK_KALSHI }}
-        # only a scheduled start waits for MIN_GAP; a publish or a start by hand reads at once
-        run: node scripts/kalshi.js ${{ github.event_name == 'schedule' && '--min-gap 25' || '' }}
+        # a link of the chain or a scheduled start reads only when the last read is 55 minutes old (0.370.1; 25 for the
+        # cron before); a publish or a start by hand reads at once
+        run: node scripts/kalshi.js ${{ (github.event_name == 'schedule' || inputs.chain == '1') && '--min-gap 55' || '' }}
       - name: Keep the prices for the next run
         if: ${{ success() && steps.q.outputs.quiet != 'yes' && steps.read.outputs.read != 'no' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
