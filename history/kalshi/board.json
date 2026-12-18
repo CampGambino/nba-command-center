@@ -17,8 +17,8 @@
   },
   "KXNBA1Q": {
    "title": "NBA 1st Quarter Winner",
-   "events": 18,
-   "markets": 54
+   "events": 19,
+   "markets": 57
   },
   "KXNBAMIMP": {
    "title": "NBA Most Improved Player",
@@ -43,7 +43,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 12,
-   "markets": 153
+   "markets": 156
   },
   "KXNBARELOCATION": {
    "title": "Pro Basketball Team Relocation",
@@ -213,7 +213,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 12,
-   "markets": 487
+   "markets": 489
   },
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
@@ -243,7 +243,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 12,
-   "markets": 147
+   "markets": 148
   },
   "KXNBAPLAYIN": {
    "title": "Which Team Will Make the Play-In Tournament",
@@ -272,8 +272,8 @@
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
-   "events": 18,
-   "markets": 54
+   "events": 19,
+   "markets": 57
   },
   "KXNBATOJOINCBA": {
    "title": "NBA Players to Join the CBA",
@@ -308,7 +308,7 @@
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 12,
-   "markets": 147
+   "markets": 148
   },
   "KXNBAFIRSTTIMECHAMP": {
    "title": "NBA First Time Champion",
@@ -337,13 +337,13 @@
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
-   "events": 18,
-   "markets": 54
+   "events": 19,
+   "markets": 57
   },
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 12,
-   "markets": 668
+   "markets": 672
   },
   "KXNBAJOINCONF": {
    "title": "NBA Join Conference",
@@ -432,13 +432,13 @@
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
-   "events": 54,
-   "markets": 108
+   "events": 57,
+   "markets": 114
   },
   "KXNBA3Q": {
    "title": "NBA 3rd Quarter Winner",
-   "events": 18,
-   "markets": 54
+   "events": 19,
+   "markets": 57
   },
   "KXNBAHALLOFFAME": {
    "title": "Pro Basketball Hall of Fame",
@@ -502,8 +502,8 @@
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
-   "events": 18,
-   "markets": 54
+   "events": 19,
+   "markets": 57
   },
   "KXNBANORTHWEST": {
    "title": "Pro Basketball Northwest Division Winner",
@@ -677,23 +677,23 @@
   },
   "KXNBA2H": {
    "title": "NBA 2nd Half Winner",
-   "events": 18,
-   "markets": 54
+   "events": 19,
+   "markets": 57
   },
   "KXNBAOT": {
    "title": "NBA Overtime",
-   "events": 18,
-   "markets": 18
+   "events": 19,
+   "markets": 19
   },
   "KXNBATOTALPRECISE": {
    "title": "NBA Total Points Range",
-   "events": 18,
-   "markets": 4716
+   "events": 19,
+   "markets": 4978
   },
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 12,
-   "markets": 487
+   "markets": 488
   },
   "KXNBAEXEC": {
    "title": "NBA Executive of the Year",
@@ -725,27 +725,27 @@
   "KXNBAMIMP-27": "Davion Mitchell 39%",
   "KXNBAEAST1SEED-26": "Boston 43%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBASIXTH-27": "Jrue Holiday 28%",
+  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBACOY-27": "Tuomas Iisalo 25%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBAEAST-27": "Boston 23%",
   "KXNBA-27": "San Antonio 26%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAMVP-27": "Victor Wembanyama 73%",
   "KXNBAWEST1SEED-26": "San Antonio 54%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAFINMVP-27": "Victor Wembanyama 23%",
   "KXNBARECORD-27BEST": "San Antonio 52%",
   "KXNBARECORD-27WORST": "Sacramento 65%",
-  "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBANORTHWEST-26": "Minnesota 60%",
+  "KXNBAROY-27": "Darius Acuff Jr. 46%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBAROY-27": "Darius Acuff Jr. 47%",
+  "KXNBASOUTHWEST-26": "San Antonio 70%",
+  "KXNBAMVP-27": "Victor Wembanyama 73%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBAATLANTIC-26": "Boston 63%",
-  "KXNBASOUTHEAST-26": "Miami 58%",
-  "KXNBAEXEC-27": "Tim Connelly 29%"
+  "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBASOUTHEAST-26": "Miami 58%"
  }
 }
