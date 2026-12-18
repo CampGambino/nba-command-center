@@ -8419,6 +8419,41 @@ await bridgeChecks(ok, root);
     "audit (0.189.0; the user, 11/28: \"information that is not considered or looked at for the home page\"): the Team situations page's unusual records for tonight's teams join the ranked list; a link into the folded briefing opens it; tools/audit-site.py keeps the audit");
 }
 
+// ---------- 0.370.0: a team checkpoint's ratings and its strip ----------
+// (the user, 12/16: "do these team specific before/since trackers also track team performance? stats and net rating and
+// compared to the rest of the league for that time span?"; of the board, 12/18: "look like a good pivot for now")
+{
+  const C = await import("../src/situations/checkpoints.js");
+  await import("../docs/site/standout.js");
+  const { teamParts, teamStripHtml, STRIP } = globalThis.CCStand;
+  // every team-game is 100 possessions (88 FGA, 12 turnovers), so a rating is the points
+  const box = [40, 88, 10, 30, 10, 0, 0, 30, 20, 5, 5, 12, 20], prow = [0, 1, 30, 10, 4, 8, 1, 3, 1, 2, 5, 4, 2, 1, 0, 1, 4, 2, 0];
+  const g = (i, d, h, a, hs, as, noBox) => ({ id: `r${i}`, d, h, a, hs, as, pl: { [`p${h}`]: prow }, ...(noBox ? {} : { hb: box, ab: box }) });
+  const rows = (noBox) => [[100, 110], [99, 112], [105, 104], [90, 101], [95, 100]].map(([hs, as], i) => g(i, `2026-11-${10 + i}`, "BBB", "YYY", hs, as, noBox && i === 0))
+    .concat([[112, 100], [108, 97]].map(([hs, as], i) => g(10 + i, `2026-11-${21 + i}`, "BBB", "YYY", hs, as)))
+    .concat([0, 1, 2].map((i) => g(20 + i, `2026-11-${11 + i}`, "CCC", "DDD", 120, 90))).concat([0, 1].map((i) => g(30 + i, `2026-11-${21 + i}`, "CCC", "DDD", 104, 103)));
+  const def = { id: "y", date: "2026-11-21", say: "Since BBB fired its coach (11/20)", scope: "team", team: "BBB" };
+  const c = C.checkpointData({ rows: rows(false), names: {}, list: [def], today: "2026-11-23" }).checkpoints[0];
+  const gap = C.checkpointData({ rows: rows(true), names: {}, list: [def], today: "2026-11-23" }).checkpoints[0];
+  const P = teamParts(c), html = teamStripHtml(c, { esc: (x) => String(x).replace(/</g, "&lt;") });
+  const closed = teamParts({ ...c, closed: true }), none = teamParts({ ...c, record: { before: c.record.before, after: { g: 0, w: 0, l: 0 } } });
+  const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), css = fs.readFileSync(path.join(root, "docs", "site", "chrome.css"), "utf8");
+  ok(JSON.stringify(c.record.before.rate) === JSON.stringify({ ortg: 97.8, drtg: 105.4, net: -7.6, orank: 3, drank: 3, of: 4 }) && JSON.stringify(c.record.after.rate) === JSON.stringify({ ortg: 110, drtg: 98.5, net: 11.5, orank: 1, drank: 1, of: 4 })
+    && gap.record.before.rate === undefined && !!gap.record.after.rate
+    && P.title === "BBB: its 2 games since against the 5 before" && JSON.stringify(P.tiles) === JSON.stringify([{ label: "Record since", now: "2-0", was: "1-4 before", way: "" }, { label: "Margin a game since", now: "+11.5", was: "−7.6 before", way: "up" }])
+    && JSON.stringify(P.bars.map((b) => [b.label, b.note, b.now, b.was, b.way, b.wNow, b.wWas])) === JSON.stringify([["Points scored a game", "", "110.0", "97.8", "up", 88, 78.2], ["Points allowed a game", "lower is better", "98.5", "105.4", "up", 78.8, 84.3],
+      ["Offensive rating", "1st of 4 since 11/20", "110.0", "97.8", "up", 88, 78.2], ["Defensive rating", "1st of 4 since 11/20; lower is better", "98.5", "105.4", "up", 78.8, 84.3]])
+    && teamParts(gap).bars.length === 2 && closed.word === "Then" && closed.title === "BBB: its 2 games in that stretch against the 5 before" && closed.bars[2].note === "1st of 4 over those days" && closed.tiles[0].label === "Record then"
+    && none === null && teamParts({ scope: "league" }) === null && STRIP.scale === 125 && STRIP.gap === 1
+    && teamParts({ ...c, record: { before: { ...c.record.before, pf: 109.7 }, after: { ...c.record.after, pf: 110.2 } } }).bars[0].way === ""          // half a point is no change worth a colour
+    && /^<div class="cstrip"><div class="cs-title">BBB: its 2 games since against the 5 before<\/div><div class="cs-grid"><div class="cs-tiles"><div class="cs-tile"><span>Record since<\/span><b>2-0<\/b><span>1-4 before<\/span><\/div><div class="cs-tile"><span>Margin a game since<\/span><b class="hi">\+11\.5<\/b>/.test(html)
+    && /<div class="cs-bar"><div class="cs-lab"><b>Points allowed a game<\/b> <span>lower is better<\/span><\/div><div class="cs-row"><span>Since<\/span><i><u class="up" style="width:78\.8%"><\/u><\/i><b>98\.5<\/b><\/div><div class="cs-row"><span>Before<\/span><i><u class="was" style="width:84\.3%"><\/u><\/i><em>105\.4<\/em><\/div><\/div>/.test(html)
+    && /<div id="cpteam"><\/div>\s*<div id="cpstand"><\/div>/.test(tr) && /const strip = window\.CCStand\.teamStripHtml\(c, \{ esc \}\);\s*\$\("cpteam"\)\.innerHTML = strip;/.test(tr)
+    && /\.cstrip \.cs-grid \{ display: grid;/.test(css) && /@media \(max-width: 860px\) \{ \.cstrip \.cs-grid/.test(css),
+    "checkpoints (0.370.0): a team checkpoint's two sides carry its offensive and defensive rating and its place among the teams that played over the same days (left out when a side's games with box totals are not the games its record counts), and the page draws record, margin, scoring and ratings as two tiles and four pairs of bars on one scale, scored and allowed in rows of their own, a colour only for a move of a point or more, lower the better for points allowed and defensive rating; a closed checkpoint says \"then\"; a team with no game since keeps its sentence",
+    JSON.stringify({ before: c.record.before, after: c.record.after, gap: gap.record.before, P, closed: closed && [closed.word, closed.title, closed.bars[2]?.note], html: html.slice(0, 300) }));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");

@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.0 (2026-12-18): a team checkpoint's own numbers, with ratings and its place in the league
+
+A team checkpoint's page said the team's side in one sentence: "WAS: 7-13 before (109.7-116.2 a game); 2-5 since (107.4-115.1)". It is now the second board of the display canvas.
+
+- **What:**
+  - **Ratings** (`src/situations/checkpoints.js` `rateOf`, on `src/situations/ratings.js`): each side of a team checkpoint's `record` gains `rate`: offensive and defensive rating (points per 100 possessions), net, and the team's place in each among the teams that played over the same days. Left out when a side's games with box totals are not the games its record counts. `docs/data/checkpoints.json` grows by about 5 KB.
+  - **The strip** (`docs/site/standout.js` `teamParts`, `teamStripHtml`; `docs/trends.html` Checkpoints; styles in `docs/site/chrome.css`): two tiles (record, margin a game, the "before" under each), then four pairs of bars, since over before: points scored, points allowed, offensive rating, defensive rating, the ratings with "26th of 30 since 11/28". Scored and allowed are rows of their own. Every bar is on one scale (125), so the four can be compared by eye. A "since" number is green or red only when it is a point or more from the "before" one; lower is the better for points allowed and defensive rating (the bars are Claude's numbers). A closed checkpoint says "then". A team with no game since keeps the sentence.
+  - The home page's checkpoint lines are unchanged.
+- **Why:** the user, 12/16, of a team checkpoint's page: "do these team specific before/since trackers also track team performance? stats and net rating and compared to the rest of the league for that time span?"; of the first drawing: "the checkpoint one could use some work. it looks like 106.3-114.5 in the example"; 12/18, of the canvas with the second: "the less text, clearer point display options look like a good pivot for now. we can tinker as needed".
+- **Test:** 1 new (a made-up season at 100 possessions a game: the ratings, the places, a side with a game missing its box totals, the strip's words, widths and colours, a closed checkpoint, the page and the styles). 2,019 pass. A local build against the published one: `checkpoints.json` is the same but for the ratings, on both sides of all 33 team checkpoints. Drawn in a browser at 1,280 and 390 px for all 34 checkpoints: 33 strips with four pairs of bars, none overflowing, no script errors; 227 px tall on a wide screen, 446 to 487 on a phone. Washington since 11/28: points allowed down (115.1 from 116.2) while its defensive rating is up (116.1 from 114.3), which the sentence could not show.
+- **Unproven:** not seen on the published page. A place over a few games (three since a trade) moves a lot from one game to the next; the strip says the count of games in its title, not beside the place. Net rating is in the data and not drawn. The Splits board's five-column table is still not built.
+
 ## 0.369.0 (2026-12-18): a subset list's place is its own
 
 The card of 12/17 read "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)". On the Mavericks' list of rebounds by a teen James is 3rd (Howard 1,061, Duren 680, James 634, Flagg 624); 22 is his place on the all-time rebounds list. With 0.368.0's back the front would have said #22 above a list showing him 3rd.

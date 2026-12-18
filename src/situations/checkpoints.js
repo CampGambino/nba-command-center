@@ -20,6 +20,7 @@ import { gamesByPlayer, usageOf, USAGE } from "./concepts.js";
 import { normTail } from "./splits.js";
 import { gapChance, rateChance } from "./situational.js";
 import { md, ord } from "../text.js";
+import { teamGameLines, ratings } from "./ratings.js";
 
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
@@ -160,6 +161,17 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
     (P[id] ??= []).push({ d: g.d, team, ...Object.fromEntries(Object.entries(IX).map(([k, i]) => [k, r[i] || 0])) });
   }
   const out = [], GP = gamesByPlayer(rows);
+  // 0.370.0 (the user, 12/16, of a team checkpoint: "do these team specific before/since trackers also track team
+  // performance? stats and net rating and compared to the rest of the league for that time span?"; of the board that drew
+  // it, 12/18: "look like a good pivot for now. we can tinker as needed"): a team checkpoint's two sides each carry the
+  // team's offensive and defensive rating (points per 100 possessions, src/situations/ratings.js) and its place among the
+  // teams that played over the same days. Left out when a side's games with box totals are not the games its record counts.
+  const TL = teamGameLines(games);
+  const rateOf = (team, keep, g) => {
+    const R = ratings(TL.filter(keep)), me = R[team];
+    if (!me || me.games !== g) return null;
+    return { ortg: +r1(me.ortg), drtg: +r1(me.drtg), net: +r1(me.net), orank: me.orank, drank: me.drank, of: Object.keys(R).length };
+  };
   // 0.199.0: his usage rate before and since (concepts.js), said beside his points and minutes, and a line of its own when it
   // moves far beyond the usual while his points and minutes don't
   const usg = (id, team, from, since) => usageOf((GP[id] || []).filter((x) => x.team === team && (since ? x.d >= from : x.d < from)));
@@ -180,6 +192,9 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
       const side = (l) => (l.length ? { g: l.length, w: l.filter((x) => x.w).length, l: l.filter((x) => !x.w).length, pf: +r1(l.reduce((a, x) => a + x.pf, 0) / l.length), pa: +r1(l.reduce((a, x) => a + x.pa, 0) / l.length), mg: l.reduce((a, x) => a + x.pf - x.pa, 0) / l.length } : { g: 0, w: 0, l: 0 });   // 0.227.0: mg, the margin unrounded (UTA's −143 in 19 is −7.5, not 107.8 − 115.4 = −7.6)
       const B = side(tg.filter((x) => !after(x))), A = side(tg.filter(after));
       const team = { before: B, after: A };
+      const rb = B.g ? rateOf(cp.team, (l) => l.date < cp.date, B.g) : null, ra = A.g ? rateOf(cp.team, (l) => l.date >= cp.date, A.g) : null;
+      if (rb) B.rate = rb;
+      if (ra) A.rate = ra;
       for (const [id, gs] of Object.entries(P)) {
         const mine = gs.filter((x) => x.team === cp.team);
         if (!mine.length) continue;

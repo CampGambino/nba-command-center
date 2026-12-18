@@ -56,6 +56,23 @@ nav.cc-old { display: none !important; }
    league average mark"). */
 .stand { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; font-size: 13.5px; }
 .stand ul { margin: 4px 0 0; padding-left: 18px; } .stand .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--faint); }
+/* 0.370.0: a team checkpoint's own numbers (site/standout.js teamStripHtml): two tiles, then pairs of bars */
+.cstrip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 8px 0 12px; }
+.cstrip .cs-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.cstrip .cs-grid { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; }
+.cstrip .cs-tiles { display: flex; flex-direction: column; gap: 8px; }
+.cstrip .cs-tile { background: var(--panel2); border-radius: 8px; padding: 9px 12px; display: flex; flex-direction: column; }
+.cstrip .cs-tile span { font-size: 12px; color: var(--muted); } .cstrip .cs-tile b { font-size: 24px; line-height: 1.15; }
+.cstrip .cs-tile b.hi, .cstrip .cs-row b.hi { color: var(--good); } .cstrip .cs-tile b.lo { color: var(--bad); }
+.cstrip .cs-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+.cstrip .cs-lab { font-size: 13px; margin-bottom: 3px; } .cstrip .cs-lab span { color: var(--muted); font-size: 12px; }
+.cstrip .cs-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) 50px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.cstrip .cs-row i { display: block; height: 10px; background: var(--panel2); border-radius: 3px; }
+.cstrip .cs-row u { display: block; height: 10px; border-radius: 3px; background: #9aa3af; }
+.cstrip .cs-row u.up { background: var(--good); } .cstrip .cs-row u.down { background: var(--bad); } .cstrip .cs-row u.flat { background: var(--faint); }
+.cstrip .cs-row b, .cstrip .cs-row em { text-align: right; font-size: 13.5px; font-style: normal; color: var(--text); } .cstrip .cs-row em { color: var(--muted); }
+@media (max-width: 860px) { .cstrip .cs-grid { grid-template-columns: minmax(0, 1fr); } .cstrip .cs-tiles { flex-direction: row; } .cstrip .cs-tile { flex: 1 1 0; }
+  .cstrip .cs-bars { grid-template-columns: minmax(0, 1fr); } }
 /* 0.366.0: a Stands out row with the point first and one stat drawn (site/standout.js). Wide: one line a row (the split
    and the "before" number beside the bold words); narrow: two lines of words and the bars under them. */
 .stand .so-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(70px, .8fr) minmax(0, 1.4fr); gap: 2px 12px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
