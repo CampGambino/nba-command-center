@@ -2,6 +2,16 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.11 (2026-12-18): no three-point chance from a handful of tries (the 12/17 review, finding 10)
+
+The page of 12/17 had Jaylen Brown's 1st quarters, 5.9 points a game over his last 10 against 3.5 in the six before. The numbers were right. The site rated the chance of it at about 1 in a billion trillion, which gave the line the top rarity boost on the home page and the Splits page: he was 0-for-6 on threes in those six games, so any make after that read as nearly impossible.
+
+- **What** (`src/situations/splits.js` `splitCandidates`): a three-point rate is a baseline only on 10 or more earlier tries (`SPLITS.minBase3a`; the review's number), for the chance and for the size of the change. A rate of exactly none or all of them is tested as one more make or miss in two more tries, so no chance comes out 0. The points and field-goal tests are as they were.
+- **Why:** `claude/site-review-2026-12-17.md`, finding 10 ("no three-point chance test when the earlier games have fewer than 10 attempts"); the user, 12/18: "fix the 12/17 findings", "continue".
+- **Test:** 1 new, on the store through 12/16; it fails on the published code. 2,036 pass. Every stretch line on the store through 12/16 and through 12/17, old code and new: 114 and 115 lines both ways, and one changes, Brown's: its chance goes from 1.4e-21 to 0.0012 (about 1 in 800, on his points), it is no longer marked rare, and its words and score (3.62) are the same. The smallest chance on file is now 1.3e-6.
+Today's page, both builds in the same minute: nothing changes, in words or in order (through 12/17 Brown's line reads the same both ways; the false chance was on the stretch as it stood through 12/16).
+- **Unproven:** where such a line sits without the boost, on a real page (it takes another stretch whose earlier games have under 10 threes tried). Also in this release: 0.370.10's entry said the site's other "next:" wordings had been read by eye; they had not, and the entry now says so.
+
 ## 0.370.10 (2026-12-18): "next" is not the player he is tied with (the 12/17 review, finding 9)
 
 The page of 12/17 said "Cooper Flagg as a teenager, since 1973-74: … 8 20-point, 10-assist games, tied for the most, with LeBron James (next: LeBron James, 8)". The next is Luka Dončić with 5.
@@ -9,7 +19,7 @@ The page of 12/17 said "Cooper Flagg as a teenager, since 1973-74: … 8 20-poin
 - **What** (`src/records/nightfeats.js` `teenPairLines`): with nobody above him, "next" is the highest count under his own, never a player already named as level with him; with nobody under him there is no "next". The two other tellings in the file already name a tie in place of "next".
 - **Why:** `claude/site-review-2026-12-17.md`, finding 9 ("next" skips anyone already named as tied); the user, 12/18: "fix the 12/17 findings", "continue".
 - **Test:** 1 new; on the published code it gives the review's words ("tied for the most, with Bron J (next: Bron J, 8)"). 2,035 pass. A local build against the published `prep.json`: the one such line changes, "… 8 20-point, 10-assist games, tied for the most, with LeBron James (next: Luka Dončić, 5). He turns 20 on 12/21/2026".
-- **Unproven:** not seen on the page (Dallas's next game, and he turns 20 on Monday, after which the line is gone). Seventeen other lines across the site say "next:" in their own way; each was read for a tie guard only by eye, not tested.
+- **Unproven:** not seen on the page (Dallas's next game, and he turns 20 on Monday, after which the line is gone). About fifteen other lines across the site say "next:" in their own way (duos, wire-to-wire wins, hustle, longest active runs and others). They were not checked for this flaw; only the two others in this file were read. (Put right in 0.370.11: this entry first said each had been read by eye.)
 
 ## 0.370.9 (2026-12-18): every game at a series' largest margin (the 12/17 review, finding 8)
 

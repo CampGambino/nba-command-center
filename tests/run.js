@@ -8690,6 +8690,22 @@ await bridgeChecks(ok, root);
     JSON.stringify([run(8), run(9), run(8, { ...hist, rows: rows.slice(0, 8) })]));
 }
 
+// ---------- 0.370.11: no three-point chance from a handful of tries (the home page review of 12/17, finding 10) ----------
+// Jaylen Brown's 1st quarters, 5.9 points over his last 10 games against 3.5 in the six before, were given a chance of about
+// 1 in a billion trillion and the top rarity boost: he was 0-for-6 on threes in those six games, so any make after read as
+// nearly impossible. The user, 12/18: "fix the 12/17 findings"; "continue".
+{
+  const SP = await import("../src/situations/splits.js"), rs = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rs.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const SL = SP.splitLines({ rows: rs.filter((g) => g.d <= "2026-12-16"), names: JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names, last: JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8")), slate: [] });
+  const jb = SL.find((l) => l.key === "split|3917376|q1|up"), src = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
+  ok(SP.SPLITS.minBase3a === 10 && /r3 = B\.fg3a >= SPLITS\.minBase3a \? B\.fg3m \/ B\.fg3a : null/.test(src) && /const r3t = r3 === 0 \|\| r3 === 1 \? \(B\.fg3m \+ 1\) \/ \(B\.fg3a \+ 2\) : r3;/.test(src) && /binomTail\(W\.fg3m, W\.fg3a, r3t, up\)/.test(src)
+    && jb && /^Jaylen Brown in the 1st quarter of his last 10 games: 5\.9 points a game/.test(jb.text) && jb.before.fg3a === 6 && jb.chance > 1e-4 && jb.chance < 1e-2 && jb.rare === false
+    && SL.every((l) => l.chance == null || l.chance > 1e-12),
+    "a stretch's chance (0.370.11; the 12/17 review, finding 10): a three-point rate is a baseline only on 10 or more earlier tries, and a rate of none or all of them is tested as one more make or miss in two more tries; Jaylen Brown's 1st quarters through 12/16 come out near 1 in 800 on his points, not 1 in a billion trillion, and no line on file has a chance under 1 in a trillion",
+    JSON.stringify([jb?.chance, jb?.rare, jb?.before]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");

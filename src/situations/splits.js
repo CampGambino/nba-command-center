@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5, showPct: 5, showPts: 0.1 };   // ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, minBase3a: 10, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5, showPct: 5, showPts: 0.1 };   // ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -110,7 +110,7 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         const B = { g: before.length + (H?.[0] || 0), pts: sum(before, S.pts) + (H?.[2] || 0), fgm: sum(before, S.fgm) + (H?.[3] || 0), fga: sum(before, S.fga) + (H?.[4] || 0),
           fg3m: sum(before, S.fg3m) + (H?.[5] || 0), fg3a: sum(before, S.fg3a) + (H?.[6] || 0), now: before.length, lastSeason: H?.[0] || 0 };
         if (B.g < (own ? SPLITS.ownMin : SPLITS.minBase) || B.fga < SPLITS.minBaseFga * half || W.fga < st.minWinFga) continue;
-        const wp = W.pts / n, bp = B.pts / B.g, rate = B.fgm / B.fga, wr = W.fgm / W.fga, r3 = B.fg3a ? B.fg3m / B.fg3a : null, w3 = W.fg3a ? W.fg3m / W.fg3a : null;
+        const wp = W.pts / n, bp = B.pts / B.g, rate = B.fgm / B.fga, wr = W.fgm / W.fga, r3 = B.fg3a >= SPLITS.minBase3a ? B.fg3m / B.fg3a : null, w3 = W.fg3a ? W.fg3m / W.fg3a : null;   // 0.370.11: no three-point rate from under minBase3a earlier tries
         const ptsDown = wp <= bp * SPLITS.drop && bp - wp >= SPLITS.dropPts * half, ptsUp = wp >= bp * SPLITS.rise && wp - bp >= SPLITS.risePts * half;
         // one direction: down needs his points down (or flat) and a shooting slide or the points slide itself; up the same
         // 0.205.0 (the user, 12/1, of Quickley's 3rd quarters, 4.9 points a game against 4.4 on hotter threes: "there is
@@ -146,7 +146,13 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         // barely moved anything; with this season alone (6-17 games) it keeps a small baseline from reading as proof
         const pPts = normTail(Math.abs(wp - bp) / (sd * Math.sqrt(1 / n + 1 / B.g)));
         const pFg = (down && wr < rate) || (up && wr > rate) ? binomTail(W.fgm, W.fga, rate, up) : 1;
-        const p3 = r3 != null && W.fg3a >= SPLITS.threeMin && ((down && w3 < r3) || (up && w3 > r3)) ? binomTail(W.fg3m, W.fg3a, r3, up) : 1;
+        // 0.370.11 (the home page review of 12/17, finding 10: Jaylen Brown's 1st quarters, 5.9 points over his last 10 against
+        // 3.5 in the six before, given a chance of about 1 in a billion trillion and the top rarity boost, because he was
+        // 0-for-6 on threes in those six games and any make after that reads as nearly impossible): a three-point rate is
+        // a baseline only on SPLITS.minBase3a (10) earlier tries or more (above: r3 is null under that), and a rate of
+        // exactly none or all of them is tested as one more make or miss in two more tries, so no chance is 0.
+        const r3t = r3 === 0 || r3 === 1 ? (B.fg3m + 1) / (B.fg3a + 2) : r3;
+        const p3 = r3 != null && W.fg3a >= SPLITS.threeMin && ((down && w3 < r3) || (up && w3 > r3)) ? binomTail(W.fg3m, W.fg3a, r3t, up) : 1;
         // the strongest of the three (the window and the stretch are choices, said in the line), graded as 0.185.0 graded the
         // 4th quarter: leeway, then ranked (the user: resonance is the bar, not rarity alone)
         const pAdj = Math.min(pPts, pFg, p3);
