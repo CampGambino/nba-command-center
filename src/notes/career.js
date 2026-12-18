@@ -169,10 +169,14 @@ export function leagueTotals(teamBoxes) {
       for (const [pid, row] of Object.entries(g.pl || {})) { for (const x of TS) if (k[x] != null) own[x] += row[k[x]] || 0; if (k.starter != null && !row[k.starter]) own.bench += row[k.pts] || 0;
         // 0.363.0: his id and his steals, blocks and threes too, for a player's count of games and its place (playerCount)
         if (row[k.min] > 0) dbl.push({ id: String(pid), name: B.names?.[pid] || String(pid), n: ["pts", "reb", "ast", "stl", "blk"].filter((x) => (row[k[x]] || 0) >= 10).length, pts: row[k.pts] || 0, reb: row[k.reb] || 0, ast: row[k.ast] || 0, stl: row[k.stl] || 0, blk: row[k.blk] || 0, fg3m: row[k.fg3m] || 0 }); }
+      // 0.370.5 (the 12/17 review, findings 3 and 5): a team's turnovers are the team box's (the file's tt: [own, opponent's]),
+      // not its players' added up; a game without it keeps the players' sum and is marked, so no count is made from it
+      const tt = Array.isArray(g.tt) && Number.isFinite(g.tt[0]) && Number.isFinite(g.tt[1]) ? g.tt : null;
+      if (tt) own.tov = tt[0];
       if (g.id != null) (byGame[g.id] ??= {})[tri] = own;
       const T = (teams[tri] ??= { gp: 0, ptsFor: 0, ptsAgainst: 0, bench: 0, oppKnown: 0, ...Object.fromEntries(TS.flatMap((x) => [[x, 0], [`o_${x}`, 0]])) });
       T.gp++; T.ptsFor += g.pf || 0; T.ptsAgainst += g.pa || 0; T.bench += own.bench;
-      (T.rows ??= []).push({ d: g.d, ...own, pts: g.pf ?? own.pts, opp: g.pa ?? null, pl: dbl });   // 0.333.7: game by game, for a team's count of games with N+ of a stat
+      (T.rows ??= []).push({ d: g.d, ...own, pts: g.pf ?? own.pts, opp: g.pa ?? null, otov: tt ? tt[1] : null, tt: !!tt, pl: dbl });   // 0.333.7: game by game, for a team's count of games with N+ of a stat
       for (const x of TS) T[x] += own[x];
     }
   }
@@ -308,6 +312,7 @@ export function teamRank(league, team, stat, mode) {
  */
 const T_STATS = [["ast", "assists?"], ["reb", "rebounds?"], ["pts", "points?"], ["stl", "steals?"], ["blk", "blocks?|blocked shots?"], ["fg3m", "3-pointers?|three-pointers?|threes|3FGM|made threes"], ["tov", "turnovers?"]];
 const T_RE = T_STATS.map(([, w]) => w).join("|"), tStat = (w) => T_STATS.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(w.trim()))?.[0] || null;
+const TC_NUM = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
 export function teamCountClaim(text) {
   const t = plain(text);
   if (/\b(?:franchise|team|club|NBA|league) history\b|\ball-time\b|\bsince (?:19|20)\d\d\b|\blast season\b|\bcareer\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)\b|\bat home\b|\bon the road\b|\b(?:straight|consecutive|in a row)\b/i.test(t)) return null;
@@ -317,6 +322,11 @@ export function teamCountClaim(text) {
   else if ((m = t.match(new RegExp(`\\b${VERB} (\\d{1,3})\\+ (${T_RE}) for the ${ORD} time\\b`, "i")))) { min = +m[1]; stat = tStat(m[2]); said = ordNum(m[3]); }
   else if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} time ${VERB} (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
   // 0.333.8: points allowed ("the eighth time Phoenix has allowed under 100 points this season")
+  // 0.370.5 (the 12/17 review, finding 3: "Denver has forced 15+ opponent turnovers in 14 games this season" at 15): the
+  // count given as a number of games
+  if (!said && (m = t.match(new RegExp(`\\b${VERB} (\\d{1,3})\\+ (?:opponent |opponents' )?(${T_RE}) in (\\d{1,2}|${Object.keys(TC_NUM).join("|")}) (?:of (?:their|its) )?games(?: so far)? this season\\b`, "i")))) { min = +m[1]; stat = tStat(m[2]); said = /^\d/.test(m[3]) ? +m[3] : TC_NUM[m[3].toLowerCase()]; }
+  // turnovers a team forces are its opponents' ("forced 20+ turnovers for the fifth time" was read as its own)
+  if (m && stat === "tov" && /\bforc(?:ed|ing)\b|\bopponents?'? turnovers\b/i.test(m[0])) stat = "otov";
   if (!said && (m = t.match(new RegExp(`\\bthe ${ORD} time (?:[A-Z][\\w.' ]{2,30}? )?(?:has |have )?(?:allowed|held (?:an opponent|opponents|a team|teams) (?:to|under)|given up) (under|fewer than|less than|\\d{2,3}\\+|at least \\d{2,3}) ?(\\d{2,3})? points\\b`, "i")))) {
     const under = /under|fewer|less/i.test(m[2]), n0 = under ? +m[3] : +String(m[2]).replace(/\D/g, "");
     if (n0 > 0) return { said: ordNum(m[1]), stat: "opp", min: n0, under, place: null };
@@ -389,6 +399,9 @@ export function teamStretch(league, team, a, b) {
 export function teamCount(league, team, stat, min, under = false) {
   const T = league?.teams || {}, of = (x) => (x?.rows || []).filter((r) => r[stat] != null && (under ? r[stat] < min : (r[stat] || 0) >= min)).length;
   if (!T[team]?.rows) return null;
+  // 0.370.5: turnovers are counted only when every game on file has the team's total (a players' sum is low, and a low count
+  // would call a right line another season's)
+  if ((stat === "tov" || stat === "otov") && Object.values(T).some((x) => (x.rows || []).some((r) => !r.tt))) return null;
   const have = of(T[team]), others = Object.entries(T).filter(([t]) => t !== team).map(([, x]) => of(x));
   return { have, rank: 1 + others.filter((n) => n > have).length, shared: 1 + others.filter((n) => n === have).length };
 }

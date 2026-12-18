@@ -37,6 +37,7 @@ const signed = (x) => `${x > 0 ? "+" : ""}${r1(x)}`;
 const pct = (x) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 const P = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14, oreb: 15, dreb: 16, pf: 17 };
 const BOX = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "pf"];
+const TB_TOV = 11;   // "tov" in the team box (src/espn/parse.js TEAM_BOX_KEYS; a test holds the two equal)
 
 /** One line per team per game: points, quarters, box totals and the bench's points, with the opponent's beside them. */
 export function teamLines(rows) {
@@ -52,6 +53,11 @@ export function teamLines(rows) {
       any = true;
     }
     if (!any) continue;
+    // 0.370.5 (the home page review of 12/17, finding 5: "NYK and IND are the only teams that haven't forced 20 turnovers in a
+    // game this season" when Memphis had 20 against Indiana on 11/4, 19 by its players and one team turnover): a team's
+    // turnovers are the team box's (hb / ab, TEAM_BOX_KEYS "tov"), as the other pages count them, not its players' added
+    // up. They differ in 433 of this season's first 796 team-games; no other stat here does (fouls in 5).
+    if (Number.isFinite(g.hb?.[TB_TOV]) && Number.isFinite(g.ab?.[TB_TOV])) { box[0].tov = g.hb[TB_TOV]; box[1].tov = g.ab[TB_TOV]; }
     const q = Array.isArray(g.hq) && Array.isArray(g.aq) && g.hq.length >= 4 && g.aq.length >= 4 ? [g.hq.slice(0, 4), g.aq.slice(0, 4)] : null;
     [[g.h, g.a, g.hs, g.as, 0], [g.a, g.h, g.as, g.hs, 1]].forEach(([team, opp, pts, opts, s]) => {
       (out[team] ??= []).push({ d: g.d, team, opp, pts, opts, q: q ? q[s] : null, oq: q ? q[1 - s] : null, box: box[s], obox: box[1 - s], bench: bench[s] });

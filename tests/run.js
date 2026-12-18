@@ -8595,6 +8595,40 @@ await bridgeChecks(ok, root);
     JSON.stringify([gaf, stl.hook, old12.hook, fresh.hook]));
 }
 
+// ---------- 0.370.5: a team's turnovers are the team's total, not its players' added up (the 12/17 review, finding 5; finding 3's last row) ----------
+// "NYK and IND are the only teams that haven't forced 20 turnovers in a game this season": Memphis had 20 against Indiana on
+// 11/4, 19 by its players and one team turnover. And Denver's "has forced 15+ opponent turnovers in 14 games this season"
+// (15), which no check read. The user, 12/18: "fix the 12/17 findings"; "Continue".
+{
+  const TF = await import("../src/anticipate/teamfinder.js"), C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js"), { TEAM_BOX_KEYS } = await import("../src/espn/parse.js");
+  // results rows: pl = [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, …]; hb / ab = the team box
+  const pl = (side, tov) => { const r = Array(19).fill(0); r[0] = side; r[1] = 1; r[2] = 30; r[3] = 50; r[12] = tov; return r; };
+  const tb = (tov) => TEAM_BOX_KEYS.map((k) => (k === "tov" ? tov : 0));
+  const g1 = { id: "1", d: "2026-11-04", h: "MEM", a: "IND", hs: 100, as: 90, pl: { a: pl(0, 10), b: pl(0, 9), c: pl(1, 12) }, hb: tb(20), ab: tb(12) };   // Memphis: 19 by its players, 20 as a team
+  const g2 = { id: "2", d: "2026-11-05", h: "MEM", a: "IND", hs: 100, as: 90, pl: { a: pl(0, 10), b: pl(0, 9), c: pl(1, 12) } };                           // no team box: the players' sum, as before
+  const TL = TF.teamLines([g1, g2]), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), tfs = fs.readFileSync(path.join(root, "src", "anticipate", "teamfinder.js"), "utf8");
+  ok(TEAM_BOX_KEYS.indexOf("tov") === 11 && /const TB_TOV = 11;/.test(tfs) && TL.MEM[0].box.tov === 20 && TL.IND[0].obox.tov === 20 && TL.IND[0].box.tov === 12 && TL.MEM[1].box.tov === 19 && TL.IND[1].obox.tov === 19
+    && /tt = Number\.isFinite\(g\.hb\?\.\[TOV\]\) && Number\.isFinite\(g\.ab\?\.\[TOV\]\) \? \(side === 0 \? \[g\.hb\[TOV\], g\.ab\[TOV\]\] : \[g\.ab\[TOV\], g\.hb\[TOV\]\]\) : null/.test(sj) && /\.\.\.\(tt \? \{ tt \} : \{\}\)/.test(sj),
+    "team turnovers (0.370.5; the 12/17 review, finding 5): the team finder's turnovers, a team's own and the ones it forces, are the team box's total (Memphis 20 against Indiana, not its players' 19), the players' sum only for a game with no team box; and each game in the team files carries tt = [the team's, the opponent's]",
+    JSON.stringify([TL.MEM.map((x) => x.box.tov), TL.IND.map((x) => x.obox.tov)]));
+  // the notes' league totals read tt, and a count of turnover games is made only when every game has it
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], row = (tov) => { const r = KEYS.map(() => 0); r[0] = 1; r[1] = 30; r[11] = tov; return r; };
+  const file = (tri, opp, tts, noTt = false) => ({ team: tri, keys: KEYS, names: { [tri]: tri }, games: tts.map(([own, o], i) => ({ id: `${[tri, opp].sort().join("")}${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, opp, home: tri < opp, pf: 100, pa: 90, pl: { [tri]: row(own - 1) }, ...(noTt ? {} : { tt: [own, o] }) })) });
+  const den = [[12, 15], [10, 16], [11, 14], [13, 15]], boxes = { DEN: file("DEN", "UTA", den), UTA: file("UTA", "DEN", den.map(([a, b]) => [b, a])) };
+  const league = C.leagueTotals(boxes), old = C.leagueTotals({ DEN: file("DEN", "UTA", den, true), UTA: file("UTA", "DEN", den.map(([a, b]) => [b, a]), true) });
+  const text = "Denver has forced 15+ opponent turnovers in two games this season, becoming one of seven teams in the West to force that many turnovers in that many games or more this season.";
+  const line = () => ({ text, playerId: null, team: true, tag: "1 of 7 this season" });
+  const now = F.checkBehind([line()], { box: boxes.DEN, league })[0], before = F.checkBehind([line()], { box: boxes.DEN, league: old })[0];
+  ok(JSON.stringify(C.teamCountClaim(text)) === JSON.stringify({ said: 2, stat: "otov", min: 15, place: null }) && C.teamCountClaim("forced 20+ turnovers for the fifth time this season")?.stat === "otov" && C.teamCountClaim("committed 20+ turnovers in three games this season")?.stat === "tov"
+    && !C.teamCountClaim("scored 120+ points in 3 games against Boston") && C.teamCountClaim("their 16th game with 25+ assists this season, which ties for second in the NBA")?.said === 16
+    && league.teams.DEN.rows.map((r) => `${r.tov}/${r.otov}`).join() === "12/15,10/16,11/14,13/15" && league.teams.DEN.o_tov === 60 && league.teams.UTA.tov === 60
+    && old.teams.DEN.rows[0].tov === 11 && old.teams.DEN.rows[0].otov === null && C.teamCount(old, "DEN", "otov", 15) === null && C.teamCount(old, "DEN", "tov", 10) === null && C.teamCount(old, "DEN", "pts", 100)?.have === 4
+    && C.teamCount(league, "DEN", "otov", 15)?.have === 3
+    && now.hook?.text === "The notes are behind: the box scores have 3 games forcing 15+ turnovers this season, not 2." && now.teamCount?.have === 3 && !before.hook,
+    "team turnovers (0.370.5; the 12/17 review, finding 3's last row): the notes checks take a team's turnovers from the team files' tt, a count given as a number of games is read (\"has forced 15+ opponent turnovers in 14 games this season\"), turnovers a team forces are its opponents', and no turnover count is made while a game on file lacks the team's total (the line is left alone, not called another season's)",
+    JSON.stringify([C.teamCountClaim(text), league.teams.DEN.rows.map((r) => `${r.tov}/${r.otov}`), now.hook, before.hook]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");

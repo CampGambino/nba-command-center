@@ -339,7 +339,11 @@ for (const g of rows) {
     const z = (g.z || []).filter((id) => g.pl[id]?.[0] === side);
     // 0.145.0: a neutral-site game (DEN-IND in Mexico City, 11/7) is n: 1 for both teams, home for neither; dh: 1 marks the
     // listed home team, so a game can still be matched to the schedule ("DEN @ IND"). Home and road splits leave it out.
-    (perTeam[tri] ??= []).push({ id: g.id, d: g.d, opp: side === 0 ? g.a : g.h, home: side === 0 && !g.n, pf: side === 0 ? g.hs : g.as, pa: side === 0 ? g.as : g.hs, pl, ...(z.length ? { z } : {}), ...(g.n ? { n: 1, ...(side === 0 ? { dh: 1 } : {}) } : {}) });
+    // 0.370.5 (the 12/17 review, findings 5 and 3): tt = [the team's turnovers, the opponent's] from the team box (hb / ab,
+    // TEAM_BOX_KEYS "tov"). A team's turnovers are more than its players' (a shot-clock violation, five seconds: a team
+    // turnover is no player's), in 433 of this season's first 796 team-games, so nothing counts a team's from `pl`.
+    const TOV = 11, tt = Number.isFinite(g.hb?.[TOV]) && Number.isFinite(g.ab?.[TOV]) ? (side === 0 ? [g.hb[TOV], g.ab[TOV]] : [g.ab[TOV], g.hb[TOV]]) : null;
+    (perTeam[tri] ??= []).push({ id: g.id, d: g.d, opp: side === 0 ? g.a : g.h, home: side === 0 && !g.n, pf: side === 0 ? g.hs : g.as, pa: side === 0 ? g.as : g.hs, pl, ...(tt ? { tt } : {}), ...(z.length ? { z } : {}), ...(g.n ? { n: 1, ...(side === 0 ? { dh: 1 } : {}) } : {}) });
   }
 }
 // Attach each game's injury-report listings for the team: inj: { id: "Out" | "Doubtful" | … }.

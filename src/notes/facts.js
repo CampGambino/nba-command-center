@@ -1052,7 +1052,7 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
           l.teamStretch = { said: ts.saidB, have: have.before[ts.b], games: fit ? +fit[0] : ts.b };
         } }
       if (got) {
-        const what = c.stat === "opp" ? `games ${c.under ? `allowing under ${c.min}` : `allowing ${c.min}+`} points this season` : `games with ${c.min}+ ${WORD[c.stat] || { tov: "turnovers" }[c.stat] || c.stat} this season`;
+        const what = c.stat === "opp" ? `games ${c.under ? `allowing under ${c.min}` : `allowing ${c.min}+`} points this season` : c.stat === "otov" ? `games forcing ${c.min}+ turnovers this season` : `games with ${c.min}+ ${WORD[c.stat] || { tov: "turnovers" }[c.stat] || c.stat} this season`;
         const placeNow = `${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)}`;
         const placeOff = c.place && !(c.place.said >= got.rank && c.place.said <= got.rank + got.shared - 1);
         if (got.have > c.said || (got.have === c.said && placeOff)) {
