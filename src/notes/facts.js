@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks, dangling } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -817,7 +817,8 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // in 2024-25 on file): an average the line calls his career high, against his earlier seasons of 20+ games. Said only
     // when an earlier season is higher than the number printed, to the decimal the notes print.
     if (cbox && l.playerId && !l.countCheck) {
-      const ch = careerHighAvgClaim(l.text), best = ch && bestSeasonAvg(cbox, l.playerId, ch.stat);
+      const ch0 = careerHighAvgClaim(l.text), ch = ch0 && !otherSubjectBefore(l.text, plain(l.text).search(/\bcareer[- ](?:high|best)\b/i), l, box) ? ch0 : null;   // 0.370.4: a teammate's career high is not his
+      const best = ch && bestSeasonAvg(cbox, l.playerId, ch.stat);
       if (best && best.avg > ch.said) l.countCheck = { said: ch.said, have: best.avg, what: `${ch.word} a game`, careerHigh: true, season: best.season, g: best.g, total: best.total };
     }
     // 0.237.0: a career mark said without its date ("to reach 2k boards", "and have 300+ blocks", "the fifth-most points
@@ -847,7 +848,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const hit = scoped.find((x) => x[1] === m[1] && x[3] === m[2] && [...words(x[4])].filter((w) => mine.has(w)).length >= 2);
     if (hit) { l.text = l.text.replace(new RegExp(`\\bone of ${m[1]} ${m[2]}\\b`), `one of ${m[1]} ${hit[2]} ${m[2]}`); l.facts = describe(l.text, l); }
   }
-  return checkBehind(checkRankClaims(checkLeagueRanks(checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
+  return checkBehind(checkCareerPct(checkRankClaims(checkPerGameRanks(checkLeagueRanks(checkCounts(checkRanksAgree(box, checkRecordSaid(checkDates(notCalledActive(checkStreaks(checkClubWho(dedupe(lines), box).map((l) => {
     const d = l.facts;
     const names = l.player ? [l.player, l.player.split(" ").slice(-1)[0]] : teamNames;
     l.facts = d;
@@ -880,7 +881,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box)), box, past, comebacks), box), league)), league), league, box), { box, league });
+  }), box)), box, past, comebacks), box), league)), league), league), league, box), { box, cbox }), { box, league });
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -910,6 +911,76 @@ export function checkLeagueRanks(lines, league) {
     const note = soleTie
       ? `Rank check: the box scores have him tied for 1st with ${r.total}${league.through ? ` through ${md(league.through)}` : ""} (with ${(r.level || []).slice(0, 4).join(", ")}${(r.level || []).length > 4 ? ", …" : ""}); the notes say he leads.`
       : `Rank check: the box scores have him ${shared > 1 ? "tied for " : ""}${ordinal(r.rank)} with ${r.total}${league.through ? ` through ${md(league.through)}` : ""}${ahead ? ` (ahead: ${ahead}${r.ahead.length > 8 ? ", …" : ""})` : ""}; the notes say ${ordinal(c.said)}.`;
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+  }
+  return lines;
+}
+/**
+ * 0.370.4 (found on the page of 12/18 while building the career-high percentage check: the Lakers' "Six-time All-Star
+ * Dončić leads the NBA in scoring (35.9 PPG), while Reaves ranks 12th with a career-high 24.8 points per game", a line
+ * filed under Dončić, got "the notes call 24.8 points a game a career high; the box scores have 33.9 in 2023-24", which
+ * is Dončić's season set against Reaves's number): a claim in a sentence is the line's player's only when no teammate is
+ * named after him and before it. -> the teammate's name when the last team name before `at` is another player's, else null.
+ */
+export function otherSubjectBefore(text, at, line, box) {
+  if (!box?.names || !line?.playerId || !(at > 0)) return null;
+  const flat = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), head = flat(plain(text).slice(0, at));
+  const sur = (n) => flat(n).replace(/\b(?:jr|sr|ii|iii|iv)\.?$/, "").trim().split(/\s+/).pop();
+  let last = null;
+  for (const [id, name] of Object.entries(box.names)) {
+    const w = sur(name); if (!w || w.length < 3) continue;
+    const re = new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"); let m, i = -1;
+    while ((m = re.exec(head))) i = m.index;
+    if (i >= 0 && (!last || i > last.i || (i === last.i && String(id) === String(line.playerId)))) last = { i, id: String(id), name };
+  }
+  return last && last.id !== String(line.playerId) ? last.name : null;
+}
+/**
+ * 0.370.4 (the 12/17 home page review, finding 3; his ruling 1 of 12/4, "it's still good to check and display the correct
+ * information"): a player's place in the league said beside a per-game number, against our own per-game list (career.js
+ * perGamePlaceClaim, perGameRank). A place is left alone when it fits the list at either floor the NBA's leaders could be
+ * read at (70% of his team's games, ours since 0.285.0, or the NBA's own 58 of 82), so a place is said to be off only
+ * when it is off both ways. The notes' words stay; the note says his place and average now, with the players just ahead,
+ * and the tag follows. A line two of the notes' own lines already settled (rankCheck) is left as it is.
+ */
+export function checkPerGameRanks(lines, league) {
+  if (!league?.players || !league.games) return lines;
+  const thru = league.through ? `, through ${+league.through.slice(5, 7)}/${+league.through.slice(8, 10)}` : "";
+  for (const l of lines || []) {
+    if (!l.playerId || l.rankCheck || l.leagueRank) continue;
+    const c = perGamePlaceClaim(l.text), r = c && perGameRank(league, l.playerId, c.stat), r2 = r && perGameRank(league, l.playerId, c.stat, 58 / 82);
+    if (!r) continue;   // he is not on the list himself (under 70% of his team's games): no place of ours to set against it
+    const fits = (x) => !!x && c.said >= x.rank && c.said <= x.rank + x.shared - 1;
+    const soleTie = c.said === 1 && r.rank === 1 && r.shared > 1 && !c.tied;
+    if ((fits(r) || fits(r2)) && !soleTie) continue;
+    const place = `${r.shared > 1 ? "tied for " : ""}${ordinal(r.rank)}`, near = r.ahead.length > 8 ? r.ahead.slice(-4) : r.ahead;
+    const ahead = near.length ? ` (${r.ahead.length > 8 ? "just ahead" : "ahead"}: ${near.map((x) => `${x.name} ${x.avg}`).join(", ")})` : "";
+    const note = `Rank check: the box scores have him ${place} at ${r.avg} ${WORD[c.stat] || c.stat} a game, among players in ${Math.round(PER_GAME_SHARE * 100)}% of their team's games${thru}${ahead}; the notes say ${soleTie ? "he leads" : ordinal(c.said)}${c.avg !== r.avg ? ` at ${c.avg}` : ""}.`;
+    l.perGameRank = { stat: c.stat, said: c.said, now: r.rank, tie: r.shared > 1, avg: r.avg, saidAvg: c.avg };
+    if (/^(?:T-)?\d+(?:st|nd|rd|th) in NBA$|^Leads NBA$/.test(l.tag || "")) l.tag = r.rank === 1 && r.shared === 1 ? "Leads NBA" : `${r.shared > 1 ? "T-" : ""}${ordinal(r.rank)} in NBA`;
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+  }
+  return lines;
+}
+/**
+ * 0.370.4 (the same finding: "Jokić is shooting a career-high 89.4% from the free-throw line this season" at 86.8%, a hair
+ * under his 2020-21): a shooting percentage the line calls his career high, against his makes and tries this season (the
+ * team's box) and his earlier seasons of 20+ games (the career box). The note gives the percentage now when it is not the
+ * one printed, and says when an earlier season is as high or higher. The notes' words stay.
+ */
+export function checkCareerPct(lines, { box = null, cbox = null } = {}) {
+  if (!box?.games || !cbox?.games) return lines;
+  const p1 = (x) => (Math.round(x * 1000) / 10).toFixed(1);
+  for (const l of lines || []) {
+    if (!l.playerId || l.countCheck) continue;
+    const c = careerHighPctClaim(l.text), got = c && !otherSubjectBefore(l.text, plain(l.text).search(/\bcareer[- ](?:high|best)\b/i), l, box) && seasonPcts(box, cbox, l.playerId, c.stat);
+    if (!got) continue;
+    const now = p1(got.now.pct), off = now !== c.said.toFixed(1), b = got.best, notHigh = !!b && b.pct >= got.now.pct;
+    if (!off && !notHigh) continue;
+    const was = b ? `${p1(b.pct)}% in ${b.season} (${b.m}-for-${b.a})` : "";
+    const note = `Count check: the box scores have ${now}% on ${c.word} this season (${got.now.m}-for-${got.now.a})${off ? `, not ${c.said.toFixed(1)}%` : ""}${notHigh ? `; not a career high now: he shot ${was}${p1(b.pct) === now ? ", a hair higher" : ""}` : b ? `; still above his best season before, ${was}` : ""}.`;
+    l.careerPct = { stat: c.stat, said: c.said, have: +now, made: got.now.m, tried: got.now.a, best: b ? { season: b.season, pct: +p1(b.pct) } : null, high: !notHigh };
+    if (off && +now < c.said) l.tag = "Count check";
     l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
   }
   return lines;
@@ -1037,7 +1108,16 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
           const say = (o) => o.tot && o.avg ? `${o.tot.have} ${o.tot.word} (${o.avg.have.toFixed(o.avg.dp)} a game)` : o.tot ? `${o.tot.have} ${o.tot.word}` : `${o.avg.have.toFixed(o.avg.dp)} ${o.avg.word} a game`;
           const was = (o) => o.tot && o.avg ? `${o.tot.said} (${o.avg.said.toFixed(o.avg.dp)})` : o.tot ? String(o.tot.said) : o.avg.said.toFixed(o.avg.dp);
           const over = now.some((s) => s.said > s.have);
-          add(`${over ? "Count check" : "The notes are behind"}: over his last ${c.n} games the box scores have ${Object.values(by).map(say).join(" and ")}, not ${Object.values(by).map(was).join(" and ")}.`);
+          // 0.370.4 (the 12/17 review, finding 3: Gafford's "12 steals in his last four games" three days after the four
+          // games that had 12): when one count is over ours and an earlier run of that many games this season had it,
+          // the note says which, so the reader knows the line is an older stretch and not a miscount
+          let earlier = "";
+          const tots = now.filter((s) => s.kind === "tot");
+          if (over && tots.length === 1 && now.length === 1) {
+            const all = box.games.filter((g) => g.pl?.[String(l.playerId)]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)), st = tots[0];
+            for (let i = all.length - c.n - 1; i >= 0 && !earlier; i--) { const w = all.slice(i, i + c.n); if (w.reduce((a, g) => a + (g.pl[String(l.playerId)][k[st.stat]] || 0), 0) === st.said) earlier = ` He had ${st.said} in the ${c.n} games through ${+w[c.n - 1].d.slice(5, 7)}/${+w[c.n - 1].d.slice(8, 10)}.`; }
+          }
+          add(`${over ? "Count check" : "The notes are behind"}: over his last ${c.n} games the box scores have ${Object.values(by).map(say).join(" and ")}, not ${Object.values(by).map(was).join(" and ")}.${earlier}`);
           if (over) l.tag = "Count check";
           l.lastN = { n: c.n, stats: now.map(({ stat, kind, said, have }) => ({ stat, kind, said, have })) };
         }

@@ -336,6 +336,7 @@ export function teamCountClaim(text) {
  * tied for the third-most games in the league" when he is tied for 4th; neither got a note): a player's count of games this
  * season at one or two marks, with the place the sentence gives it in the league.
  *   "has nine 30+ point games", "has logged seven games so far this season with at least two steals and one block"
+ *   0.370.4 (the 12/17 review, finding 3): and with no verb after "has": "has nine games this season with 30+ points"
  * -> { said, tests: [{ stat, min }], place: { said, tied } | null } or null. Only this season's whole count: not a career, a
  * stretch, a venue, a role or a result.
  */
@@ -349,7 +350,7 @@ export function playerCountClaim(text) {
   let said = null; const tests = [];
   let m = t.match(new RegExp(`\\b(?:has|had|have|with|owns|recorded|posted|logged|tallied)\\s+${PC_N}\\s+(\\d{1,2})\\+?[- ]?(point|rebound|assist|steal|block)s?\\s+games\\b`, "i"));
   if (m) { said = pcNum(m[1]); tests.push({ stat: pcStat(`${m[3]}s`), min: +m[2] }); }
-  else if ((m = t.match(new RegExp(`\\b(?:has|have)\\s+(?:now\\s+)?(?:logged|recorded|posted|had|tallied|registered|notched)\\s+${PC_N}\\s+games\\b([^.;]{0,40}?)\\bwith\\s+(?:at least\\s+)?${PC_N}\\+?\\s+(${PC_RE})(?:\\s+and\\s+(?:at least\\s+)?${PC_N}\\+?\\s+(${PC_RE}))?`, "i")))) {
+  else if ((m = t.match(new RegExp(`\\b(?:has|have)\\s+(?:now\\s+)?(?:(?:logged|recorded|posted|had|tallied|registered|notched)\\s+)?${PC_N}\\s+games\\b([^.;]{0,40}?)\\bwith\\s+(?:at least\\s+)?${PC_N}(?:\\+|-plus)?\\s+(${PC_RE})(?:\\s+and\\s+(?:at least\\s+)?${PC_N}(?:\\+|-plus)?\\s+(${PC_RE}))?`, "i")))) {
     said = pcNum(m[1]); tests.push({ stat: pcStat(m[4]), min: pcNum(m[3]) });
     if (m[5]) tests.push({ stat: pcStat(m[6]), min: pcNum(m[5]) });
   }
@@ -443,9 +444,17 @@ export function shyClaim(text) {
  */
 const LAST_ABBR = { pts: "pts", ppg: "pts", reb: "reb", rpg: "reb", ast: "ast", apg: "ast", stl: "stl", spg: "stl", blk: "blk", bpg: "blk", "3pm": "fg3m", points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk", threes: "fg3m", "3-pointers": "fg3m" };
 const LAST_WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes" };
+const LAST_NUMW = { three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 export function lastNClaim(text) {
-  const t = plain(text), m = t.match(/\b(?:in|over|across) (?:his |her |the )?(?:last|past) (\d{1,2}) games\b/i);
-  if (!m || +m[1] < 3 || /\bcareer\b|\blast season\b|\bteam\b|\boff the bench\b|\bas a starter\b|\bstarts\b/i.test(t)) return null;
+  const t = plain(text), m0 = t.match(/\b(?:in|over|across) (?:his |her |the )?(?:last|past) (\d{1,2}|three|four|five|six|seven|eight|nine|ten) games\b/i);
+  const m = m0 && Object.assign(m0, { 1: String(LAST_NUMW[m0[1].toLowerCase()] ?? m0[1]) });
+  if (!m || +m[1] < 3 || /\blast season\b|\bteam\b|\boff the bench\b|\bas a starter\b|\bstarts\b/i.test(t)) return null;
+  // 0.370.4 (the 12/17 home page review, finding 3: Dallas's "Gafford has recorded 12 steals in his last four games, the most
+  // steals in a four-game span in his career" at 10): a count that stands right before the stretch ("12 steals in his last
+  // four games"), with the games written as a word. What the sentence then says of his career is another claim, so "career"
+  // after the stretch no longer stops the reading; "career" before it still does (a career number over a stretch).
+  const direct = t.slice(0, m.index).match(/(?<![\d.+-])(\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers)\s*$/i);
+  if (/\bcareer\b/i.test(direct ? t.slice(0, m.index) : t)) return null;
   // 0.362.0 (the 12/16 home page review, finding 5: Utah's trio "combining to average 50.7 points" over the last 10 games got
   // "over his last 10 games the box scores have 20.8 points", Keyonte George's own): several players' number together is
   // not one player's. A trio, duo or pair, and an average they "combine" for, are left alone.
@@ -454,6 +463,7 @@ export function lastNClaim(text) {
     const stats = [];
     for (const x of t.matchAll(/\b(?:a total of|total(?:ing|ling)|combined for|rack(?:ing|ed) up|tall(?:ying|ied)) (\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers|PTS|REB|AST|STL|BLK|3PM)\b/gi)) stats.push({ stat: LAST_ABBR[x[2].toLowerCase()], said: +x[1], kind: "tot", dp: 0 });
     for (const x of t.matchAll(/(?<![\d.])(\d{1,2}\.\d{1,2}) (PPG|RPG|APG|SPG|BPG)\b/g)) stats.push({ stat: LAST_ABBR[x[2].toLowerCase()], said: +x[1], kind: "avg", dp: x[1].split(".")[1].length });
+    if (direct && !/\b(?:each|all|every) of\s*$/i.test(t.slice(0, direct.index)) && !stats.some((x) => x.kind === "tot" && x.stat === LAST_ABBR[direct[2].toLowerCase()])) stats.push({ stat: LAST_ABBR[direct[2].toLowerCase()], said: +direct[1], kind: "tot", dp: 0 });
     for (const s of stats) s.word = LAST_WORD[s.stat];
     return stats.length ? { n: +m[1], stats, abbr: true } : null;
   }
@@ -590,14 +600,81 @@ export function leagueRank(league, id, stat) {
  * or null when he isn't on the list himself or a team's games aren't known.
  */
 export const PER_GAME_SHARE = 0.7;
-export function perGameRank(league, id, stat) {
+export function perGameRank(league, id, stat, share = PER_GAME_SHARE) {
   const P = league?.players || {}, G = league?.games || {}, me = P[String(id)];
-  const on = (p) => !!p && p[stat] != null && p.gp > 0 && G[p.team] > 0 && p.gp >= PER_GAME_SHARE * G[p.team];
+  const on = (p) => !!p && p[stat] != null && p.gp > 0 && G[p.team] > 0 && p.gp >= share * G[p.team];
   if (!on(me)) return null;
   const avg = (p) => p[stat] / p.gp, mine = avg(me), r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
   const others = Object.entries(P).filter(([x, p]) => x !== String(id) && on(p));
   const ahead = others.filter(([, p]) => avg(p) > mine + 1e-9).sort((a, b) => avg(b[1]) - avg(a[1])).map(([, p]) => ({ name: p.name, avg: r1(avg(p)) }));
   return { rank: ahead.length + 1, shared: 1 + others.filter(([, p]) => Math.abs(avg(p) - mine) <= 1e-9).length, avg: r1(mine), ahead };
+}
+
+/**
+ * 0.370.4 (the 12/17 home page review, finding 3: Indiana's "Zubac ranks 12th in the NBA with 10.2 rebounds per game" when
+ * he was 11th, "Siakam … ranks 19th in the NBA with 22.3 points per game" at 22.1 and 22nd, and Nembhard "eighth in the NBA"
+ * in assists on two pages, at 7.2 and at 7.3, when he was 9th; none got a note, because a per-game place was read only
+ * when two lines gave two places for one number). A place in the league said beside a per-game number:
+ *   "ranks 12th in the NBA with 10.2 rebounds per game", "Ranks eighth in the NBA in assists with 7.2 per game",
+ *   "averaging 10.2 rebounds per game, which ranks 12th in the NBA", "leads the NBA with 31.2 points per game"
+ * -> { said, tied, stat, avg } or null. This season's whole list only: not a stretch, a month, a group (rookies,
+ * guards, a conference), a part of the game or a role.
+ */
+const PG_STATS = [["pts", "points|scoring|PPG"], ["reb", "rebounds|rebounding|RPG"], ["ast", "assists|APG"], ["stl", "steals|SPG"], ["blk", "blocks|blocked shots|BPG"], ["fg3m", "3-pointers(?: made)?|three-pointers(?: made)?|made threes|threes"]];
+const PG_UNIT = "(?:points|rebounds|assists|steals|blocks|PPG|RPG|APG|SPG|BPG)";
+const PG_RE = PG_STATS.map(([, w]) => w).join("|"), pgStat = (w) => PG_STATS.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(String(w).trim()))?.[0] || null;
+export function perGamePlaceClaim(text) {
+  const t = plain(text);
+  if (/\bsince\b|\b(?:over|in|across|during) (?:his|the|their) (?:last|past|previous|first)\b|\bin (?:October|November|December|January|February|March|April)\b|\bthis month\b|\bamong\b|\b(?:East|West)(?:ern)?\b|\bconference\b|\bclutch\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)|\boff the bench\b|\bbench\b|\bas a (?:starter|reserve)\b|\bat home\b|\bon the road\b|\bin (?:wins|losses)\b|\bper 36\b|\bper 100\b|\blast season\b|\bcareer\b|\bas of\b|\b(?:NBA|league|franchise|team) history\b|\brookies?\b/i.test(t)) return null;
+  const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`, RANKS = "(?:ranks?|ranked|is|sits|stands)", NBA = "in the (?:NBA|league)(?:\\s+this season)?", PER = "(?:per game|a game|per contest)";
+  const tied = /\btied for\b|\btied (?:atop|with)\b|\bshares? the\b|\bco-leads?\b|\bis tied\b/i.test(t);
+  const out = (said, stat, avg) => { const k = pgStat(stat); return k && said ? { said, tied, stat: k, avg: (+avg).toFixed(1) } : null; };
+  let m = t.match(new RegExp(`\\b${RANKS}\\s+(?:tied for\\s+)?${ORD}\\s+${NBA}\\s+with\\s+(\\d{1,2}\\.\\d)\\s+(${PG_RE})\\s+${PER}`, "i"));
+  if (m) return out(ordNum(m[1]), m[3], m[2]);
+  m = t.match(new RegExp(`\\b${RANKS}\\s+(?:tied for\\s+)?${ORD}\\s+${NBA}\\s+in\\s+(${PG_RE})(?:\\s+${PER})?\\s*(?:with|at|\\()\\s*(\\d{1,2}\\.\\d)(?!\\d|%)(?:\\s+${PG_UNIT})?`, "i"));
+  if (m) return out(ordNum(m[1]), m[2], m[3]);
+  m = t.match(new RegExp(`(?<![\\d.])(\\d{1,2}\\.\\d)\\s+(${PG_RE})\\s+${PER},?\\s+(?:which\\s+)?(?:is\\s+)?(?:${RANKS}|good for)\\s+(?:tied for\\s+)?${ORD}\\s+${NBA}`, "i"));
+  if (m) return out(ordNum(m[3]), m[2], m[1]);
+  m = t.match(new RegExp(`\\bleads? (?:the|all of the) (?:NBA|league)(?:\\s+this season)?\\s+with\\s+(\\d{1,2}\\.\\d)\\s+(${PG_RE})\\s+${PER}`, "i"));
+  if (m) return out(1, m[2], m[1]);
+  m = t.match(new RegExp(`\\bleads? (?:the|all of the) (?:NBA|league)(?:\\s+this season)?\\s+in\\s+(${PG_RE})(?:\\s+${PER})?\\s*(?:with|at|\\()\\s*(\\d{1,2}\\.\\d)(?!\\d|%)(?:\\s+${PG_UNIT})?`, "i"));
+  if (m) return out(1, m[1], m[2]);
+  return null;
+}
+
+/**
+ * 0.370.4 (the same finding: Denver's "Jokić is shooting a career-high 89.4% from the free-throw line this season" at 86.8%,
+ * 105-for-121, a hair under his 2020-21): a shooting percentage the sentence calls his career high.
+ *   "is shooting a career-high 89.4% from the free-throw line", "a career-best .412 from three", "a career-high 52.1 percent from the field"
+ * -> { said (in percent, one decimal), stat: "ft" | "fg" | "fg3", word } or null. The whole season only.
+ * seasonPcts: his made and tried this season (the team's box) and his best earlier season of CAREER_AVG_MIN_GAMES games
+ * or more (the career box) -> { now: { m, a, pct }, best: { season, m, a, pct } | null } or null.
+ */
+const PCT_WHERE = [["ft", "(?:from|at) the (?:free[- ]throw |foul |charity )(?:line|stripe)|(?:from|at) the (?:line|stripe)|free[- ]throw percentage|on free throws"], ["fg3", "from (?:three|3|deep|downtown|distance|long range|(?:three|3)-point (?:range|land)|the (?:three|3)-point line|beyond the arc|behind the arc)|(?:three|3)-point(?: field[- ]goal)? percentage|on (?:threes|3-pointers|three-pointers)"], ["fg", "from the (?:field|floor)|field[- ]goal percentage|overall|shooting(?! from| on| at| possessions| splits)"]];
+export function careerHighPctClaim(text) {
+  const t = plain(text);
+  if (/\bsince\b|\b(?:over|in|across|during) (?:his|the|their) (?:last|past|previous|first)\b|\b(?:stretch|span)\b|\bthis month\b|\bin (?:October|November|December|January|February|March|April)\b|\boff the bench\b|\bas a (?:starter|reserve)\b|\bat home\b|\bon the road\b|\bclutch\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)|\bplayoffs?\b|\bpostseason\b|\bcatch[- ]and[- ]shoot\b|\bpull[- ]?up\b|\bcorner\b|\bwith the [A-Z]|\bas an? [A-Z][a-z]+\b/.test(t)) return null;
+  const m = t.match(new RegExp(`\\bcareer[- ](?:high|best)\\s+(?:\\d{1,3}-(?:of-|for-)?\\d{1,3}\\s+\\()?(\\d{2}\\.\\d|\\.\\d{3})\\)?\\s*(?:%|percent)?\\s+(?:shooting\\s+(?=from|on|at))?(${PCT_WHERE.map(([, w]) => w).join("|")})`, "i"));
+  if (!m) return null;
+  const stat = PCT_WHERE.find(([, w]) => new RegExp(`^(?:${w})$`, "i").test(m[2]))?.[0];
+  if (/^shooting$/i.test(m[2]) && !/^\./.test(m[1]) && !/(?:%|percent)\s+shooting$/i.test(m[0])) return null;   // "a career-high 12.5 shooting possessions" is no percentage
+  const said = m[1].startsWith(".") ? Math.round(+m[1] * 1000) / 10 : +m[1];
+  return stat ? { said, stat, word: { ft: "free throws", fg: "field goals", fg3: "threes" }[stat] } : null;
+}
+export function seasonPcts(box, cbox, id, stat) {
+  const made = `${stat}m`, tried = `${stat}a`, sum = (B, by) => {
+    const k = Object.fromEntries((B?.keys || []).map((x, i) => [x, i]));
+    if (k.min == null || k[made] == null || k[tried] == null) return false;
+    for (const g of B.games || []) { const row = g.pl?.[String(id)]; if (!row || !(row[k.min] > 0)) continue; if (row[k[made]] == null || row[k[tried]] == null) return false; const S = (by[seasonTag(g.d)] ??= { g: 0, m: 0, a: 0 }); S.g++; S.m += row[k[made]]; S.a += row[k[tried]]; }
+    return true;
+  };
+  const mine = {}, past = {};
+  if (!sum(box, mine) || !sum(cbox, past)) return null;
+  const now = Object.values(mine).reduce((a, S) => ({ m: a.m + S.m, a: a.a + S.a }), { m: 0, a: 0 });
+  if (!(now.a > 0)) return null;
+  let best = null;
+  for (const [season, S] of Object.entries(past)) { if (S.g < CAREER_AVG_MIN_GAMES || !(S.a > 0)) continue; const pct = S.m / S.a; if (!best || pct > best.pct) best = { season, m: S.m, a: S.a, pct }; }
+  return { now: { ...now, pct: now.m / now.a }, best };
 }
 
 /**

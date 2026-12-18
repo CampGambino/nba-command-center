@@ -8526,6 +8526,75 @@ await bridgeChecks(ok, root);
     JSON.stringify({ before: T(before), after: T(after), left: after.left }));
 }
 
+// ---------- 0.370.4: notes numbers the box scores contradict, in four wordings no check read (the 12/17 review, finding 3) ----------
+// Denver's "Murray has nine games this season with 30+ points, tying for third-most" (tied for 5th) and "Jokić is shooting a
+// career-high 89.4% from the free-throw line" (86.8%, under his 2020-21); Indiana's "Zubac ranks 12th in the NBA with 10.2
+// rebounds per game" (11th), Siakam "19th … with 22.3 points per game" (22nd) and Nembhard "eighth" in assists (9th);
+// Dallas's "Gafford has recorded 12 steals in his last four games" (10). The user, 12/18: "fix the 12/17 findings"; his
+// ruling 1 of 12/4: "it's still good to check and display the correct information".
+{
+  const C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js");
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], K = Object.fromEntries(KEYS.map((x, i) => [x, i]));
+  const row = (o) => { const r = KEYS.map(() => 0); r[K.starter] = 1; r[K.min] = o.min ?? 30; for (const [k, v] of Object.entries(o)) if (K[k] != null) r[K[k]] = v; return r; };
+  const day = (i) => `2026-11-${String(i + 1).padStart(2, "0")}`;
+  // four teams of ten games, one player each: reb a game 10 (me), 11, 12 in 7 of 10 games (on the list at 70%, off it at 58 of 82), 9
+  const team = (tri, id, name, per) => ({ team: tri, keys: KEYS, names: { [id]: name }, games: Array.from({ length: 10 }, (_, i) => ({ id: `${tri}${i}`, d: day(i), opp: "ZZZ", home: true, pf: 100, pa: 90, pl: { [id]: row(per(i)) } })) });
+  const boxes = { AAA: team("AAA", "1", "Me Mine", (i) => ({ reb: 10, pts: i < 4 ? 30 : 10, stl: i >= 6 ? 3 : i >= 2 ? 0 : 1, ftm: 8, fta: 10 })), BBB: team("BBB", "2", "Bo Two", () => ({ reb: 11, pts: 31 })),
+    CCC: team("CCC", "3", "Cy Three", (i) => (i < 7 ? { reb: 12, pts: i < 4 ? 33 : 5 } : { min: 0 })), DDD: team("DDD", "4", "Di Four", () => ({ reb: 9, pts: 12 })) };
+  const league = C.leagueTotals(boxes);
+  const L = (text, tag = "Notes", id = "1") => ({ text, playerId: id, player: boxes.AAA.names[id] || "Bo Two", tag });
+  const pg = (text, tag) => F.checkPerGameRanks([L(text, tag)], league)[0];
+  const third = pg("Mine ranks 3rd in the NBA with 10.0 rebounds per game.", "3rd in NBA"), second = pg("Ranks second in the NBA in rebounds with 10.0 per game.", "2nd in NBA");
+  const fifth = pg("Mine ranks fifth in the NBA with 10.4 rebounds per game.", "5th in NBA"), leads = pg("Mine leads the NBA in rebounding (10.0 RPG).", "Leads NBA");
+  const claim = (t) => C.perGamePlaceClaim(t);
+  ok(JSON.stringify(claim("Zubac ranks 12th in the NBA with 10.2 rebounds per game.")) === JSON.stringify({ said: 12, tied: false, stat: "reb", avg: "10.2" })
+    && claim("He currently ranks eighth in the NBA this season with 7.3 assists per game.")?.said === 8 && claim("Ranks eighth in the NBA in assists with 7.2 per game.")?.avg === "7.2"
+    && claim("is averaging 1.5 steals per game, which is ranked 18th in the NBA.")?.said === 18 && claim("leads the NBA in scoring at 36.1 points per game")?.stat === "pts" && claim("ranks 6th in the NBA in points per game (27.1) and 12th in assists per game (6.8).")?.said === 6
+    && !claim("Is fifth in the league in blocks with 32") && !claim("Among rookies, ranks 2nd in the NBA with 7.7 assists per game") && !claim("ranks 12th in the NBA with a career-high 24.8 points per game") && !claim("ranks 4th in the NBA with 9.1 assists per game since Dec. 1") && !claim("ranks 2nd in the NBA in free-throw percentage at 91.2%")
+    && !third.hook && !second.hook && third.tag === "3rd in NBA"
+    && /^Rank check: the box scores have him 3rd at 10\.0 rebounds a game, among players in 70% of their team's games, through 11\/10 \(ahead: Cy Three 12\.0, Bo Two 11\.0\); the notes say 5th at 10\.4\.$/.test(fifth.hook?.text || "") && fifth.tag === "3rd in NBA" && fifth.perGameRank?.now === 3
+    && /the notes say 1st\.$/.test(leads.hook?.text || "") && leads.tag === "3rd in NBA"
+    && !F.checkPerGameRanks([L("Three ranks 5th in the NBA with 12.0 rebounds per game.", "5th in NBA", "3")], { ...league, games: { ...league.games, CCC: 12 } })[0].hook,
+    "notes checks (0.370.4; the 12/17 review, finding 3): a place in the league said beside a per-game number is set against our per-game list; a place that fits the list at 70% of his team's games or at the NBA's 58 of 82 stands, one that fits neither gets his place and average now with the players ahead, and the tag follows; a group, a stretch, a total, a percentage and a line that says \"career\" are not read; a player under 70% of his team's games has no place of ours",
+    JSON.stringify([third.hook, second.hook, fifth.hook, leads.hook, fifth.tag]));
+  // a count of games with no verb after "has", and "10-plus"
+  const murray = C.playerCountClaim("Murray has nine games this season with 30+ points, tying for third-most such games in the league."), giddey = C.playerCountClaim("Giddey has recorded nine games this season with 10-plus assists (fourth in NBA)");
+  const cnt = F.checkBehind([L("Mine has three games this season with 30+ points, tying for the most such games in the league.")], { box: boxes.AAA, league })[0];
+  ok(JSON.stringify(murray) === JSON.stringify({ said: 9, tests: [{ stat: "pts", min: 30 }], place: { said: 3, tied: true } }) && giddey?.said === 9 && giddey.tests[0].stat === "ast" && giddey.tests[0].min === 10 && !C.playerCountClaim("has 12 games this season with a positive plus-minus")
+    && /^The notes are behind: the box scores have 4 games with 30\+ points this season, not 3 \(tied for 2nd in the NBA; ahead: Bo Two 10; the notes say tied for 1st\)\.$/.test(cnt.hook?.text || ""),
+    "notes checks (0.370.4): a player's count of games at a mark is read with no verb after \"has\" (\"has nine games this season with 30+ points\") and with \"10-plus\", and its place in the league is recounted",
+    JSON.stringify([murray, giddey, cnt.hook]));
+  // a career-high percentage: this season's makes and tries, and his earlier seasons
+  const CK = C.CAREER_KEYS, ck = Object.fromEntries(CK.map((x, i) => [x, i])), crow = (ftm, fta) => { const r = CK.map(() => 0); r[ck.min] = 30; r[ck.ftm] = ftm; r[ck.fta] = fta; return r; };
+  const cbox = { keys: CK, games: Array.from({ length: 25 }, (_, i) => ({ d: `2021-01-${String(i + 1).padStart(2, "0")}`, opp: "ZZZ", home: true, pl: { 1: crow(i < 22 ? 9 : 5, 10) } })) };   // 2020-21: 213-for-250, 85.2%
+  const pc = (text, cb = cbox) => F.checkCareerPct([L(text)], { box: boxes.AAA, cbox: cb })[0];
+  const jok = pc("Mine is shooting a career-high 89.4% from the free-throw line this season."), same = pc("Mine is shooting a career-high 80.0% from the free-throw line this season.");
+  const low = { ...cbox, games: cbox.games.map((g) => ({ ...g, pl: { 1: crow(7, 10) } })) }, still = pc("Mine is shooting a career-high 82.5% from the line this season.", low), right = pc("Mine is shooting a career-high 80.0% from the free-throw line this season.", low);
+  const mate = F.checkCareerPct([{ ...L("Mine leads the team in scoring, while Two is shooting a career-high 89.4% from the free-throw line."), }], { box: { ...boxes.AAA, names: { 1: "Me Mine", 2: "Bo Two" } }, cbox })[0];
+  ok(JSON.stringify(C.careerHighPctClaim("Jokić is shooting a career-high 89.4% from the free-throw line this season.")) === JSON.stringify({ said: 89.4, stat: "ft", word: "free throws" })
+    && C.careerHighPctClaim("Mobley is shooting a career-best 29-59 (.492) from the 3-point line this season")?.said === 49.2 && C.careerHighPctClaim("on a career-high 47.1% shooting and a career-best 41.9% shooting from three-point range")?.stat === "fg"
+    && !C.careerHighPctClaim("a career-high 12.5 shooting possessions") && !C.careerHighPctClaim("a career-high 52.1 percent from the field over his last 10 games") && !C.careerHighPctClaim("Averaging a career-high 21.3 points")
+    && jok.hook?.text === "Count check: the box scores have 80.0% on free throws this season (80-for-100), not 89.4%; not a career high now: he shot 85.2% in 2020-21 (213-for-250)." && jok.tag === "Count check" && jok.careerPct?.high === false
+    && same.hook?.text === "Count check: the box scores have 80.0% on free throws this season (80-for-100); not a career high now: he shot 85.2% in 2020-21 (213-for-250)." && same.tag === "Notes"
+    && still.hook?.text === "Count check: the box scores have 80.0% on free throws this season (80-for-100), not 82.5%; still above his best season before, 70.0% in 2020-21 (175-for-250)." && !right.hook && !mate.hook
+    && F.otherSubjectBefore("Six-time All-Star Dončić leads the NBA in scoring (35.9 PPG), while Reaves ranks 12th with a career-high 24.8 points per game.", 80, { playerId: "9" }, { names: { 9: "Luka Dončić", 8: "Austin Reaves" } }) === "Austin Reaves"
+    && F.otherSubjectBefore("Reaves and Dončić: Dončić is averaging a career-high 36.1 points", 40, { playerId: "9" }, { names: { 9: "Luka Dončić", 8: "Austin Reaves" } }) === null,
+    "notes checks (0.370.4): a shooting percentage the notes call his career high is set against his makes and tries this season and his earlier seasons of 20+ games; the note gives the percentage now when it is not the one printed and says when an earlier season is as high; a right one gets no note; a career high that is a teammate's (his name stands after the line's player and before it) is not checked against the line's player, the old average check included",
+    JSON.stringify([jok.hook, same.hook, still.hook, right.hook, mate.hook]));
+  // a count that stands right before "his last four games"
+  const gaf = C.lastNClaim("Gafford has recorded 12 steals in his last four games, the most steals in a four-game span in his career.");
+  const later = { ...boxes.AAA, games: [...boxes.AAA.games, { id: "AAAx", d: "2026-11-11", opp: "ZZZ", home: true, pf: 1, pa: 2, pl: { 1: row({ stl: 0 }) } }] };   // a fifth game since, with no steal
+  const stl = F.checkBehind([L("Mine has recorded 13 steals in his last four games, the most steals in a four-game span in his career.")], { box: later, league })[0];
+  const old12 = F.checkBehind([L("Mine has recorded 12 steals in his last four games, the most steals in a four-game span in his career.")], { box: later, league })[0];
+  const fresh = F.checkBehind([L("Mine has recorded 12 steals in his last four games.")], { box: boxes.AAA, league })[0];
+  ok(JSON.stringify(gaf) === JSON.stringify({ n: 4, stats: [{ stat: "stl", said: 12, kind: "tot", dp: 0, word: "steals" }], abbr: true }) && C.lastNClaim("Has 31 assists over his last four games")?.stats[0].said === 31
+    && !C.lastNClaim("a career-high 40 points in his last 3 games") && !C.lastNClaim("has scored 20+ points in each of his last five games") && C.lastNClaim("Averaging 15.6 points and 6.1 assists in 27.9 minutes in last 15 games")?.stats.length === 2
+    && stl.hook?.text === "Count check: over his last 4 games the box scores have 9 steals, not 13." && stl.tag === "Count check"
+    && old12.hook?.text === "Count check: over his last 4 games the box scores have 9 steals, not 12. He had 12 in the 4 games through 11/10." && !fresh.hook,
+    "notes checks (0.370.4): a count right before a stretch written as a word (\"12 steals in his last four games\") is read, what the sentence then says of his career aside; when it is over ours and an earlier run of that many games this season had it, the note says which; a count that holds gets no note",
+    JSON.stringify([gaf, stl.hook, old12.hook, fresh.hook]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
