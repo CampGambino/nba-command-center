@@ -2,6 +2,18 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.368.0 (2026-12-17), bridge v91: a chase on a subset list has a back
+
+"Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)" had nothing on its back. A subset list never gets the all-time or franchise board (his rulings of 11/22 and 12/4: that board is another list), and the site has no copy of the subset's own list, so the back was empty. The only copy is the one the team's notes print.
+
+- **What:**
+  - **The rows** (`src/notes/parse.js` `boardOf`, `BOARD_ROWS`; `src/anticipate/watch.js`; `src/site/build.js`): a pass on a subset list keeps the rows its list prints, ten at most (the ones nearest him on a longer list), with the place of the first row, so a list printed from 3rd or 21st down says so. `docs/data/watch.json` carries them as `board` (`{ from, me, rows: [[name, total]] }`). Per-game lists are left out.
+  - **Bridge v91** (`docs/bridge/cc-bridge.js` `notesBack`): the card's back is those rows with him at tonight's total, in order, each with its place, under "NBA history · rebounds by a teen · as printed in DAL's notes". Above every printed row of a list that does not start at 1st, his place is not known and his row shows an arrow. Lists that are not subsets keep their record-book back.
+  - `docs/NBA-LIVE.md`: the v91 entry and the new field (rule 15). NBA Live reads nothing new.
+- **Why:** the user, 12/17, with the card: "this doesnt have a flipside with top list".
+- **Test:** 2 new (the bridge's back while chasing, once passed, above the printed rows, on a list from 1st, and with no rows; the rows on made-up lists and on the Spurs' career bench scoring, printed 3rd to 7th). 2,017 pass. All 32 subset passes in the notes samples on hand get rows. 12/16 replayed on v90 and v91 with that night's data (no rows in it): 76 cards both ways, none different.
+- **Unproven:** not seen in NBA Live, and not seen on a built `watch.json`. The back is only as long as the notes' own list (often five rows, sometimes a slice from the middle), not the full list. A name is as the notes print it ("ONYEKA OKONGWU" in capitals on the Hawks' lists; his own row uses the card's name). Held until the night's last final (rule 21: no bridge change during games).
+
 ## 0.367.0 (2026-12-17): a printed list of single games is not a running total
 
 NBA Live showed "Kingston Flemings (ATL) — chasing Wes Matthews (#1) in franchise history (list: by a rookie) · 0 assists by a rookie tonight · 17 on the list · 18 Wes Matthews (1st) · pre-game 80%". The Hawks' notes print the most assists in a game by a rookie (their own sentence: "his 17 helpers are the second-most by a rookie in franchise history"). The list was read as a count that grows, so the card needed 2 more assists and would have said PASSED at his second. On 12/14 the same rung was scored a hit (needed 2, got 6) and the notes still said 17 three days later. He has 106 assists.

@@ -533,6 +533,24 @@ for (const [team, r] of Object.entries(results)) {
             "watch (0.367.0): a printed list whose leader's number is one a single game can hold, on which a player's number is one a game of his has reached while his own total is at least twice it, is a list of single games: the item is left out as a stale one is, with the reason; a leader with a running total's number, a number no game of his has reached, a round-number item and a page a game behind are as before; the build passes each player's best game from the career logs",
             JSON.stringify({ pure, base: base && [base.player, base.stat, base.current, base.passing], one: one && [one.stale, one.note, one.tracking], big: big && [big.stale, big.note, big.tracking], high: high && [high.stale, high.note, high.tracking], viaLogs: viaLogs && [viaLogs.stale, viaLogs.note, viaLogs.tracking] }));
         }
+        // 0.368.0, bridge v91 (the user, 12/17, of Flagg's pass on the teens' list: "this doesnt have a flipside with top list")
+        {
+          const { boardOf, BOARD_ROWS, parseNotes: pn } = await import("../src/notes/parse.js");
+          const lb = (n, from, more = {}) => ({ rows: Array.from({ length: n }, (_, k) => ({ rank: from == null ? undefined : from + k, player: `P${k}`, total: 1000 - k * 10 })), ...more });
+          const short = boardOf(lb(4, 21), 2), long = boardOf(lb(30, 1), 25), early = boardOf(lb(30, 1), 2), bare = boardOf(lb(4, null), 1);
+          const spurs = await pn(fs.readFileSync(path.join(root, "samples", "2026-11-09", "spurs.pdf")), { team: "SAS" });
+          const bench = spurs.milestones.find((m) => m.qualifier && m.board && /bench/i.test(m.list || ""));
+          const WJ = fs.readFileSync(path.join(root, "src", "anticipate", "watch.js"), "utf8"), BJ = fs.readFileSync(path.join(root, "src", "site", "build.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+          ok(JSON.stringify(short) === JSON.stringify({ from: 21, me: 2, rows: [["P0", 1000], ["P1", 990], ["P2", 980], ["P3", 970]] })
+            && long.rows.length === BOARD_ROWS && long.from === 20 && long.rows[long.me][0] === "P25" && early.from === 1 && early.me === 2 && early.rows.length === BOARD_ROWS
+            && bare.from === 1 && bare.me === 1 && boardOf(lb(4, 1, { average: true }), 1) === null && boardOf(lb(1, 1), 0) === null && boardOf(lb(4, 1), 9) === null
+            && bench && bench.board.from === 3 && bench.board.rows.length === 5 && sameName(bench.board.rows[bench.board.me][0], bench.player) && bench.board.rows[bench.board.me][1] === bench.current
+            && spurs.milestones.filter((m) => m.board).every((m) => m.qualifier) && !spurs.milestones.some((m) => !m.qualifier && m.board)
+            && /\.\.\.\(m\.qualifier && m\.board \? \{ board: m\.board \} : \{\}\)/.test(WJ) && /\.\.\.\(i\.qualifier && i\.board \? \{ board: i\.board \} : \{\}\)/.test(BJ)
+            && /\*\*v91 \(0\.368\.0/.test(page) && /`board`/.test(page),
+            "notes (0.368.0): a chase on a subset list keeps the rows its list prints (ten at most, the ones nearest him on a longer list, with the place of the first row kept; no per-game lists), the Watch List and watch.json carry them, and NBA-LIVE.md names the field; the Spurs' career bench scoring, printed 3rd to 7th, starts at 3",
+            JSON.stringify({ short, long: long && [long.from, long.me, long.rows.length], early: early && [early.from, early.me], bare, bench: bench && [bench.player, bench.current, bench.board] }));
+        }
         const { subsetLabel } = await import("../src/notes/parse.js");
         ok(subsetLabel("3FGM THROUGH 20 GAMES IN HAWKS HISTORY THREES", "3-pointers") === "3fgm through 20 games" && subsetLabel("MOST STEALS BY A ROOKIE, MAVS HISTORY", "steals") === "steals by a rookie"
           && subsetLabel("MOST POINTS BY A ROOKIE, TRAIL BLAZERS HISTORY", "points") === "points by a rookie",
@@ -3927,7 +3945,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 90;/.test(br) && /\{"version": 90\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 91;/.test(br) && /\{"version": 91\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
   }

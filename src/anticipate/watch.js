@@ -274,6 +274,7 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
       target: t.target ?? m.target, current: t.current ?? m.current, need: t.need ?? m.need,
       passing,
       ...(m.qualifier ? { qualifier: m.qualifier } : {}),   // 0.142.3: a subset list ("by a teen"); its label says so
+      ...(m.qualifier && m.board ? { board: m.board } : {}),   // 0.368.0: its printed rows, for the card's back (src/notes/parse.js boardOf)
       importance: imp.score, why: imp.reasons,
       status: m.status, checks: m.checks || [], tracking: t.status || null,
       publishable: live && m.status === "ok" && t.status !== "disagrees",

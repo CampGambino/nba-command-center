@@ -250,6 +250,30 @@ export function subsetLabel(title, fallback) {
   return t && t.length <= 60 ? t : fallback;
 }
 
+/**
+ * The printed rows of a subset list, for the back of its card (0.368.0, bridge v91).
+ *
+ * The user, 12/17, of "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)": "this doesnt have a
+ * flipside with top list". A subset list ("by a teen", "by a rookie", "career bench scoring") never gets the all-time or
+ * franchise board on its back (his rulings of 11/22 and 12/4: that board is another list), and the site has no copy of the
+ * subset's own list, so the card had no back at all. The only copy is the one the notes print, so that is what goes on
+ * the back: the rows as printed, BOARD_ROWS at most (the ones nearest the chaser when the list is longer), with the place
+ * of the first row kept so a list printed from 3rd or 20th down says so.
+ *   { from: place of the first row kept, me: index of the chaser's row, rows: [[name, total], ...] }
+ * Per-game lists are left out (a card counts totals). Pure.
+ */
+export const BOARD_ROWS = 10;
+export function boardOf(lb, i) {
+  const rows = (lb?.rows || []).map((r, k) => ({ k, rank: Number.isFinite(r.rank) ? r.rank : null, player: r.player, total: r.total })).filter((r) => r.player && Number.isFinite(r.total));
+  const at = rows.findIndex((r) => r.k === i);
+  if (lb?.average || at < 0 || rows.length < 2) return null;
+  const start = rows.length <= BOARD_ROWS ? 0 : Math.max(0, Math.min(at - (BOARD_ROWS - 4), rows.length - BOARD_ROWS));
+  const keep = rows.slice(start, start + BOARD_ROWS);
+  // the first kept row's place: as printed; without a printed place, the first printed place (or 1) plus the rows above it
+  const first = keep[0].rank ?? ((rows.find((r) => r.rank != null)?.rank ?? 1) + start);
+  return { from: first, me: at - start, rows: keep.map((r) => [r.player, r.total]) };
+}
+
 function chasesFrom(lb, roster, team) {
   if (!lb.stat) return [];
   // Another franchise's list on a player's page ("MOST 3-POINTERS BY FRONT COURT, GRIZZLIES HISTORY" under Santi
@@ -279,6 +303,7 @@ function chasesFrom(lb, roster, team) {
       // 0.142.3: a subset list says what it is ("rebounds by a teen"), never just "rebounds".
       label: lb.stat === "list" ? lb.title.toLowerCase() : lb.qualifier ? subsetLabel(lb.title, statLabel(lb.stat)) : statLabel(lb.stat),
       ...(lb.qualifier ? { qualifier: lb.qualifier } : {}),
+      ...(lb.qualifier && boardOf(lb, i) ? { board: boardOf(lb, i) } : {}),   // 0.368.0: the list as printed, for the card's back
       kind: lb.average ? "average-gap" : "pass",
       scope: lb.scope,
       current: chaser.total,
@@ -368,6 +393,7 @@ function dedupe(list) {
     if (twin.current != null && m.current != null && twin.current !== m.current) addCheck(twin, `sources disagree on current total: ${twin.current} vs ${m.current}`);
     if (twin.need != null && m.need != null && twin.need !== m.need) addCheck(twin, `sources disagree on what's needed: ${twin.need} vs ${m.need}`);
     if (twin.current == null && m.current != null) Object.assign(twin, { current: m.current, target: m.target, list: m.list, fromRank: m.fromRank });
+    if (!twin.board && m.board) twin.board = m.board;
     // Fill in what one source lacks: the passed player's name and total, or the scope.
     if (twin.passing && m.passing) {
       if (!twin.passing.player && m.passing.player) twin.passing = { ...m.passing, forWhat: twin.passing.forWhat ?? m.passing.forWhat, rank: twin.passing.rank ?? m.passing.rank };

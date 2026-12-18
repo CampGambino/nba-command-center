@@ -1402,7 +1402,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 90,
+        && r.ctx.CC_BRIDGE.version === 91,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1634,6 +1634,26 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const rs = run({ games: [live("gS")] }); await flush(); rs.ctx.runAlertChecks(); await flush();
     const sub = [...rs.cards.values()].find((c) => /Sub Set/.test(c.text));
     ok(sub && sub.text === "Sub Set (NYK) — chasing Trae Young (#1) in franchise history (list: through 20 games)", "bridge v68: a chase on a subset list says which list beside 'in franchise history'", sub && sub.text);
+    {
+      // v91 (the user, 12/17, of "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)": "this doesnt
+      // have a flipside with top list"): the rows the notes print go on the back, him at tonight's total
+      const rows = [["Andrew Bynum", 1320], ["Lebron James", 1296], ["Teen Man", 1290], ["Other Teen", 1201]];
+      const teen = (over = {}) => item({ espnId: "711", player: "Teen Man", kind: "pass", scope: "nba", stat: "reb", label: "rebounds by a teen", qualifier: "BY A TEEN", current: 1290, target: 1297, need: 7, importance: 72, pTonight: 0.5, publishable: false,
+        review: ['list is limited to a subset ("BY A TEEN"): the wording must say so'], passing: { player: "Lebron James", rank: 22, total: 1296 }, board: { from: 21, me: 2, rows }, ...over });
+      const card = async (reb, over) => { const keep = watch.teams.length; watch.teams.push({ team: "DAL", items: [teen(over)] });
+        const g = { id: "gT" + reb, status: "live", period: 3, clock: "6:00", away: { tricode: "DAL", score: 60, linescores: [] }, home: { tricode: "PHI", score: 58, linescores: [] }, plays: [], boxscore: { away: [pl("711", { name: "Teen Man", reb })], home: [] } };
+        const R = run({ games: [g] }); await flush(); R.ctx.runAlertChecks(); await flush(); watch.teams.length = keep;
+        return [...R.cards.values()].find((c) => /Teen Man/.test(c.text)); };
+      const rowsOf = (c) => [...String(c?.backHtml || "").matchAll(/<div class="alert-back-play"( style="font-weight:700")?><span class="abp-time">([^<]*)<\/span> ([^·]*) · <strong>([^<]*)<\/strong>/g)].map((m) => `${m[2]} ${m[3]} ${m[4]}${m[1] ? " *" : ""}`);
+      const chase = await card(3), passed = await card(13), top = await card(40), none = await card(3, { board: undefined }), whole = await card(13, { board: { from: 1, me: 2, rows } });
+      ok(chase && /^🎯 PASSING/.test(chase.icon) && /<div class="alert-back-title">📜 NBA history · rebounds by a teen · as printed in DAL's notes<\/div>/.test(chase.backHtml)
+        && JSON.stringify(rowsOf(chase)) === JSON.stringify(["21. Andrew Bynum 1,320", "22. Lebron James 1,296", "23. Teen Man 1,293 *", "24. Other Teen 1,201"])
+        && passed && /PASSED/.test(passed.icon) && JSON.stringify(rowsOf(passed)) === JSON.stringify(["21. Andrew Bynum 1,320", "22. Teen Man 1,303 *", "23. Lebron James 1,296", "24. Other Teen 1,201"])
+        && JSON.stringify(rowsOf(top)[0]) === JSON.stringify("↑ Teen Man 1,330 *") && rowsOf(top)[1] === "22. Andrew Bynum 1,320"
+        && rowsOf(whole)[1] === "2. Teen Man 1,303 *" && none && !none.backHtml,
+        "bridge v91: a chase on a subset list has a back, the rows its team's notes print with him at tonight's total, each with its place counted from the first printed row's (a list printed from 21st down starts at 21); above every printed row of such a list his place is not known and shows an arrow; without the rows there is no back, as before",
+        JSON.stringify({ chase: rowsOf(chase), passed: rowsOf(passed), top: rowsOf(top), whole: rowsOf(whole), none: none && none.backHtml, title: chase && chase.backHtml && chase.backHtml.slice(0, 120) }));
+    }
     // b. The second read. Hold Man needs 10 for 1,000 points. One read gives him 44 (a wrong line), the next 5 again: no
     //    🎉 card, then or later. Then he really gets there: the card comes on the second read that says so, not the first.
     const clock = { now: 1e12 }, gH = live("gH"), rh = run({ games: [gH], hold: true, clock }); await flush();

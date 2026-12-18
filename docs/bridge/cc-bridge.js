@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 90;
+  var VERSION = 91;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1697,6 +1697,28 @@ function teamStake(t, g) {
     for (var k = 0; k < cut.shown; k++) html += line(k);
     if (cut.more) html += '<div class="alert-back-play" style="opacity:.6">and ' + cut.more + " more at " + L[cut.shown - 1].v.toLocaleString() + "</div>";
     if (mine >= cut.shown) html += (mine > cut.shown + cut.more ? '<div class="alert-back-play" style="opacity:.6">…</div>' : "") + line(mine);
+    return html;
+  }
+  // v91 (the user, 12/17, of "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)": "this doesnt
+  // have a flipside with top list"). A subset list never gets the all-time or franchise board (v31, v44: that is another
+  // list), and the site has no copy of the subset's own, so the card had no back. The item now carries the rows its
+  // team's notes print (watch.json `board`: { from, me, rows: [[name, total]] }); the back is those rows with him at
+  // tonight's total, in order, each with its place counted from the first printed row's place. When he has gone above
+  // every printed row of a list that does not start at 1st, his place is not known and his row shows an arrow.
+  function notesBack(i, total) {
+    var B = i && i.board;
+    if (!B || !Array.isArray(B.rows) || B.rows.length < 2) return null;
+    var from = Number(B.from) > 0 ? Number(B.from) : 1;
+    var L = B.rows.filter(function (r, k) { return k !== B.me; }).map(function (r) { return { name: r[0], v: Number(r[1]) || 0 }; });
+    L.push({ name: i.player, v: total, me: true });
+    L.sort(function (a, b) { return b.v - a.v || (a.me ? -1 : b.me ? 1 : 0); });
+    var above = function (k) { return L.filter(function (r) { return r.v > L[k].v; }).length; };
+    var label = i.label || i.stat;
+    var html = '<div class="alert-back-title">' + escH((i.scope === "franchise" ? "🏛️ " + i.team + " history" : i.scope === "nba" ? "📜 NBA history" : "📋 List") + " · " + label + " · as printed in " + i.team + "'s notes") + "</div>";
+    for (var k = 0; k < L.length; k++) {
+      var r = L[k], unknown = r.me && from > 1 && above(k) === 0;
+      html += '<div class="alert-back-play"' + (r.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + (unknown ? "↑" : (from + above(k)) + ".") + "</span> " + escH(r.name) + " · <strong>" + r.v.toLocaleString() + "</strong></div>";
+    }
     return html;
   }
   function recBoard(r) {
@@ -4036,7 +4058,8 @@ function teamStake(t, g) {
       short: short > 0 ? { n: short, now: gf.n - short, k: gf.k, of: gf.n } : null,
       mark: i.kind === "pass" ? [i.passing && i.passing.total != null ? Number(i.passing.total) : Number(i.target) - 1, upper(i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (" + upper(ord(i.passing.rank)) + ")" : "")] : null,
       chase: need > 0 && was == null ? (short > 0 ? chaseOf(gf.k, short, p) : gf ? undefined : chaseOf(i.stat, need, p)) : undefined,
-      back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v) : pb ? pb.back : null,
+      back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v)
+        : i.qualifier && i.board ? notesBack(i, (Number(i.current) || 0) + v) : pb ? pb.back : null,   // v91
       flag: i.publishable ? "verified" : "review" + (i.review && i.review[0] ? ": " + i.review[0] : ""),
     };
   }

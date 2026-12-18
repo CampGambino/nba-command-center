@@ -216,6 +216,10 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   switches them off.
 - Fields on a card: `icon`, `text`, `statLine`, `sub`, `live`, `gameId`, `gameTag`, `gameScore`, and on some cards `backHtml`
   (the flip side), `chase` (below), `hold`, `t` and `wt` (where in the game it happened).
+  **v91 (0.368.0; the user, 12/17):** a chase on a subset list ("by a teen", "by a rookie") has a back. A Watch List item
+  with a `qualifier` can carry a new field of `data/watch.json`, `board` (`{ from, me, rows: [[name, total]] }`: the rows
+  its team's notes print, the place of the first row, and which row is his); the back is those rows with him at tonight's
+  total. NBA Live reads nothing new; a card's `backHtml` was empty for these before. No new card or key.
   **v90 (0.365.0; the user, 12/17):** a quarter's place since 1996-97 on the live quarter cards. The bridge's season-best
   quarter card (`cc-sq-<player>-<quarter>`) and the line it adds to NBA Live's own quarter card (`qexp-…`, the `sub`) end
   with "; tied for the 2nd-most in a 1st quarter since 1996-97; tied for the 5th-most in any quarter" when the quarter is

@@ -155,6 +155,7 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
         // threes on its back: "why is the back of the card all-time rather than the subset we're looking at?"): the subset
         // was dropped here, so NBA Live's rule since v31 (no all-time or franchise board for a subset list) never saw it.
         ...(i.qualifier ? { qualifier: i.qualifier } : {}),
+        ...(i.qualifier && i.board ? { board: i.board } : {}),   // 0.368.0, bridge v91: the subset list as the notes print it, for the card's back
         target: i.target, current: i.current, need: i.need,
         // Some notes print only the rank a pass reaches ("3rd all-time"), not who is passed.
         passing: i.passing ? { player: i.passing.player ?? (i.passing.rank ? `No. ${i.passing.rank}` : null), rank: i.passing.rank ?? null } : null,
