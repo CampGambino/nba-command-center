@@ -1,171 +1,163 @@
 {
- "id": "2026-12-16",
- "date": "2026-12-16",
- "generatedAt": "2026-12-17T13:27:07.530Z",
+ "id": "2026-12-17",
+ "date": "2026-12-17",
+ "generatedAt": "2026-12-18T13:19:37.385Z",
  "searched": [
-  "AP game recaps via ESPN's summary API (12 of 13 games) and Yahoo (Pacers-Warriors)",
-  "ESPN, NBA.com, theScore, Yahoo, Voz, Heavy and RMR: Lakers-Timberwolves",
-  "Mavs.com and TalkBasket: Flagg",
-  "ClutchPoints and 92.1 The Ticket: Suns-Pistons",
-  "Yahoo (Express-News) and NerdSports: Spurs-Raptors",
-  "ClutchPoints and 98.5 The Sports Hub: Celtics-Wizards",
-  "TalkBasket: Thunder-Kings",
-  "NBA.com's Starting 5 page in search couldn't be opened; Mavs Moneyball declined"
+  "AP game recaps via ESPN's summary API (all 3 games)",
+  "Mavs.com, TalkBasket, Basketball Network: Mavericks-76ers and Flagg",
+  "Denver Sports, Denver Gazette: Hawks-Nuggets",
+  "Field Level Media roundup (Regional Media News): all 3 games",
+  "Web searches for Blazers-Pacers coverage turned up only older seasons"
  ],
- "summary": "Thirteen games; the buzz was Dončić's 31-point 1st quarter, a Lakers record, and Flagg's second straight 35-point, 10-assist game. 15 claims: 14 true, 1 wrong; 7 found, 7 missed.",
+ "summary": "Three games; the buzz was Cooper Flagg's first career triple-double (19-13-13, plus 10 turnovers) in a Mavericks loss in Philadelphia, and Atlanta erasing a 19-point deficit in Denver's first game after the Aaron Gordon trade. 15 claims: 14 true, 1 can't check; 11 found (4 of them before the game), 3 missed.",
  "items": [
   {
-   "claim": "Dončić's 31-point 1st quarter in Minnesota is the most in a quarter by a Laker, past Kobe Bryant's 30",
-   "player": "Luka Dončić",
-   "team": "LAL",
-   "source": "ESPN; AP; NBA.com (play-by-play era)",
-   "url": "https://www.espn.com/nba/story/_/id/50805800/lakers-luka-doncic-scores-31-points-first-quarter-vs-timberwolves",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "Quarter lines: 31, 3, 5, 3. Our list since 1996-97 has no Laker over 30 (Bryant twice, 12/20/05 and 11/30/06). The briefing ranks it for the league (most this season, tied for 5th-most in any quarter since 1996-97) and NBA Live's QUARTER EXPLOSION fires, but nothing gives the team's record. Before 1996-97 is past our data",
-   "cut": "A player's quarter or half against his team's best since 1996-97, from the list of 20-point quarters, when it lands in the team's top few"
-  },
-  {
-   "claim": "It is only the sixth quarter of 31+ points in the play-by-play era, and the most since Bam Adebayo's 31 in March",
-   "player": "Luka Dončić",
-   "team": "LAL",
-   "source": "theScore, quoting the NBA; ESPN",
-   "url": "https://www.thescore.com/nba/news/3686158/doncic-breaks-kobes-lakers-record-with-31-point-quarter",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Since 1996-97: Thompson 37, Love 34, Anthony 33, Towns 32, Adebayo 31 (3/10/26), now Dončić. Briefing: most in a quarter this season, tied for 2nd-most in a 1st quarter (Love 34), tied for 5th-most in any quarter"
-  },
-  {
-   "claim": "Dončić's 42 made it 27 games of 40+ as a Laker, passing Shaquille O'Neal (26) for fourth on the team's list",
-   "player": "Luka Dončić",
-   "team": "LAL",
-   "source": "Voz",
-   "url": "https://voz.us/en/sports/261217/1001419/tatum-and-wemby-shine-doncic-breaks-kobe-s-record-in-the-lakers-win.html",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "18 through last season plus 9 this season = 27; O'Neal had 26 for LAL. Since 1973-74 only Bryant (122) has more; the other two names ahead would be from before that, past our data. The site had the all-time pass (his 71st, past Abdul-Jabbar and Barry) and the 9 this season, not the Lakers list",
-   "cut": "A player's count of 40-point (or 30, 50) games with his team, placed on the team's list when he passes a name"
-  },
-  {
-   "claim": "Cooper Flagg is the first teenager with 35+ points and 10+ assists in back-to-back games",
+   "claim": "Cooper Flagg had his first career triple-double, 19 points, 13 rebounds and 13 assists, in a 111-108 loss at Philadelphia",
    "player": "Cooper Flagg",
    "team": "DAL",
-   "source": "Mavs.com (NBA.com)",
-   "url": "https://www.nba.com/mavs/news/flagg-scored-35-and-added-a-career-high-13-assists-to-lead-mavs-to-124-118-win-over-nets",
+   "source": "AP; Mavs.com",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
    "verdict": "true",
-   "ours": "missed",
-   "note": "35 and 11 vs MIL 12/14, 35 and 13 at BKN. Since 1973-74 the only other teenage games like it are one each by LeBron James (41 and 13, 3/27/04) and Dončić (35 and 10, 1/27/19), so nobody had two at all. The briefing has his 2 straight 35-point games and that no other teenager had 35, 12 and 4 steals, not this",
-   "cut": "The same combination line (30-10, 35-10, 25-10-5) in back-to-back games by a teenager or rookie, checked against every earlier one"
+   "ours": "found",
+   "note": "Box: 19-13-13 in 39 minutes; no triple-double in his 94 games before (70 last season, 24 this). NBA Live fires its in-game triple-double card; after the game the briefing has it (6th-youngest with a triple-double since 1973-74)"
   },
   {
-   "claim": "Flagg has 19 30-point games as a teenager, one behind LeBron James' 20, and turns 20 on Monday",
+   "claim": "Flagg is the sixth teenager in NBA history with a triple-double, joining Giddey, Boozer, LaMelo Ball, Doncic and Fultz",
    "player": "Cooper Flagg",
    "team": "DAL",
-   "source": "TalkBasket; Mavs.com",
-   "url": "https://www.talkbasket.net/234708-cooper-flagg-reflects-on-joining-lebron-james-in-nba-history",
+   "source": "Basketball Network; Mavs.com",
+   "url": "https://basketballnetwork.net/latest-news/cooper-flagg-on-becoming-just-the-sixth-teenager-in-nba-history-to-record-a-triple-double",
    "verdict": "true",
    "ours": "found",
-   "note": "11 last season plus 8 this season. Briefing this morning: 19 30-point games as a teenager, 2nd-most since 1973-74, one more ties James (20), with 2 games left before 12/21"
+   "note": "Briefing (after the game): at 19 years, 361 days, the 6th-youngest player with a triple-double since 1973-74, youngest Giddey (19 years, 84 days). Our age table starts in 1973-74"
   },
   {
-   "claim": "Devin Booker has had multiple 40-point games in 10 straight seasons, the fifth player ever to do it",
-   "player": "Devin Booker",
-   "team": "PHX",
-   "source": "ClutchPoints, citing ESPN Insights",
-   "url": "https://clutchpoints.com/nba/phoenix-suns/suns-news-devin-booker-joins-kobe-bryant-wilt-chamberlain-with-another-40-point-explosion",
+   "claim": "Flagg's 13 rebounds were a career high",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "Mavs.com",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Previous career high 12 (twice, last 3/10/26 vs ATL); season high was 10. Streaks & outliers: career high (previous 12). NBA Live: ⭐ CAREER HIGH (13 beats 12, over the 11 bar)"
+  },
+  {
+   "claim": "Flagg's 13 assists tied his career high, set the night before at Brooklyn",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "Mavs.com",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
    "verdict": "true",
    "ours": "missed",
-   "note": "2+ every season from 2017-18 to 2026-27 (3, 5, 3, 2, 4, 7, 7, 5, 2, and 2 so far: 43 on 10/24, 40 last night). Since 1973-74 only Bryant has a longer run (11, 2002-03 to 2012-13); the other three would be from before that, past our data. Nothing on the site",
-   "cut": "Seasons in a row with N+ games of 40 (or 50) points, as a line when he gets there, with who else did it"
+   "note": "highs.json before the game: career high 13 assists, 12/16/26 at BKN. Streaks & outliers lists only the rebounds for him (13 assists is not far enough over his average to make the list), and a tie is not an NBA Live card; prep.json counts his career-high assist nights only through 12/16",
+   "cut": "Streaks & outliers: list a tie of a career high in points, rebounds or assists for every player, even when the night isn't far above his average"
   },
   {
-   "claim": "Wembanyama matched his season high with eight blocks, in 27 minutes, with 26 points and 16 rebounds",
-   "player": "Victor Wembanyama",
-   "team": "SAS",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910123",
+   "claim": "Flagg has 19 games of 30+ points as a teenager and needed one more before turning 20 on 12/21 to tie LeBron James's 20; he went for 19, leaving one last try Saturday",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP; TalkBasket",
+   "url": "https://www.talkbasket.net/234862-maxey-embiid-combine-for-61-to-spoil-flaggs-historic-night",
    "verdict": "true",
    "ours": "found",
-   "note": "8 blocks for the third time (11/4, 11/9), the most by anyone this season. Highs table: 8, three times, last 12/16; NBA Live: SEASON BEST, tied. The briefing also has it as his 7th game of 25+ points and 8+ blocks, 3rd-most since 1983-84"
+   "note": "19 games of 30+ in his 94 before this one (all as a teenager). Before the game: briefing and prep 'teencount' line, 19 30-point games as a teenager, 2nd-most since 1973-74, one more ties LeBron James (20), 2 games left before he turns 20"
   },
   {
-   "claim": "Giannis Antetokounmpo's 12 points ended his run of 20-point games at 20",
-   "player": "Giannis Antetokounmpo",
-   "team": "MIA",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910125",
+   "claim": "Flagg and Nikola Jokic each committed 10 turnovers; Flagg had 10 of Dallas's 18",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "Mavs.com; AP",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
    "verdict": "true",
    "ours": "found",
-   "note": "20 straight from 10/26 to 12/14; 12 points and 20 rebounds in Memphis. Before the game: Heat notes line had the 20-game run (tied for 4th-longest in team history). NBA Live: LOW (his low this season was 14). Streaks & outliers: 12 points, averages 27.9"
+   "note": "Box: Flagg 10 (DAL 18 as a team), Jokic 10 (DEN 18). Odd lines for 12/17 list both: 10+ turnovers, about 4 a season over the last five seasons (last before them: Avdija, 11 on 12/10/26). Their season highs had been 6 and 7"
   },
   {
-   "claim": "LaMelo Ball had a career-high 17 assists",
-   "player": "LaMelo Ball",
-   "team": "MIN",
-   "source": "Yahoo (Off Day Chatter)",
-   "url": "https://sports.yahoo.com/nba/articles/luka-historic-first-quarter-drowns-121500520.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "Previous career high 15, season high 9. Streaks & outliers: career high; NBA Live: CAREER HIGH. Briefing: first Timberwolves player with 20+ points, 15+ assists and 5+ threes in a game"
-  },
-  {
-   "claim": "Kelly Oubre Jr. scored a season-high 33 with eight threes, his most of each since joining Indiana",
-   "player": "Kelly Oubre Jr.",
-   "team": "IND",
-   "source": "AP recap (Yahoo)",
-   "url": "https://sports.yahoo.com/nba/articles/kelly-oubre-jr-scores-33-023355653.html",
-   "verdict": "true",
-   "ours": "found",
-   "note": "12-18 FG, 8-12 3PT. Streaks & outliers: season highs in points (previous 20) and threes (previous 4). NBA Live: BEST EVER vs OPP (25 before against GSW). Career highs are 40 points and 10 threes"
-  },
-  {
-   "claim": "Jalen Brunson's 35th game of 20+ points and 10+ assists ties Micheal Ray Richardson for second in Knicks history",
-   "player": "Jalen Brunson",
-   "team": "NYK",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910126",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "33 through last season as a Knick plus 2 this season = 35; Richardson had 35 for NYK (1979-80 to 1981-82), the most by a Knick since 1973-74. First place would go back before that, past our data. The site had his 12 assists as a season high (previous 11), not the count",
-   "cut": "A player's count of a combination game (20-10, 30-5, 20-10-5) with his team, placed on the team's list when he ties or passes a name"
-  },
-  {
-   "claim": "Charlotte beat the Clippers for the first time since 2017, ending a 17-game losing streak in the series",
-   "team": "CHA",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910118",
-   "verdict": "true",
-   "ours": "found",
-   "note": "17 straight LAC wins from 12/31/17 to 11/15/26. Before the game: briefing had the 17, the longest streak by either team in the series; Matchup box too. NBA Live: TEAM STREAK ENDS (6+ against that opponent)"
-  },
-  {
-   "claim": "The Hornets stood 7-17 after 24 games for the fifth season in a row",
-   "team": "CHA",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910118",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "7-17 after 24 in 2022-23, 2023-24, 2024-25, 2025-26 and now; they finished with 27, 21, 19 and 44 wins. No other team has matched its 24-game record from each of the last four seasons. Nothing on the site",
-   "cut": "A team's record after N games against its own record at the same point in past seasons: the same again, its best or its worst"
-  },
-  {
-   "claim": "Chicago's 35-point win over Utah is its biggest since beating Brooklyn by 44 on February 24, 2023",
-   "team": "CHI",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910124",
-   "verdict": "true",
-   "ours": "missed",
-   "note": "131-96. The largest between: 33 over WAS (1/10/25); this season's best was 30 over BKN (11/18). The briefing has the 96 as the fewest the Bulls have allowed this season and their 50 field goals, nothing on the margin",
-   "cut": "A team's biggest win or loss of the season, dated against its last one that big"
-  },
-  {
-   "claim": "Boston's win over Washington was its eighth straight",
-   "team": "BOS",
-   "source": "AP recap (ESPN)",
-   "url": "https://www.espn.com/nba/recap/_/gameId/401910117",
-   "verdict": "wrong",
+   "claim": "Jokic's 10 turnovers tied his career high",
+   "player": "Nikola Jokić",
+   "team": "DEN",
+   "source": "AP; Field Level Media",
+   "url": "https://www.regionalmedianews.com/sports-news/national-sports-news/nba-roundup-hawks-erase-17-point-2nd-half-deficit-dump-nuggets/",
+   "verdict": "can't check",
    "ours": "n/a",
-   "note": "Seven in the standings: 11/30 DAL, 12/2 CHA, 12/5 DET, 12/8 ATL, 12/13 BKN, 12/14 and 12/16 WAS. Eight only with the NBA Cup Championship (94-84 over SAS, 12/11), which doesn't count in the regular season. The Trends team table has W7"
+   "note": "Our career logs and highs.json don't keep turnovers before this season; his season high had been 7 (twice). The odd line has the 10 but not the career tie"
+  },
+  {
+   "claim": "Tyrese Maxey scored 31 and Joel Embiid 30 as Philadelphia won",
+   "player": "Tyrese Maxey",
+   "team": "PHI",
+   "source": "AP; TalkBasket",
+   "url": "https://www.talkbasket.net/234862-maxey-embiid-combine-for-61-to-spoil-flaggs-historic-night",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: Maxey 31 (9-16, 5 threes, 8-8 FT), Embiid 30 (11-19). NBA Live: two 30-point teammates card"
+  },
+  {
+   "claim": "The 76ers' win ended a four-game losing streak",
+   "team": "PHI",
+   "source": "AP; Mavs.com",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
+   "verdict": "true",
+   "ours": "found",
+   "note": "PHI lost 12/4 to 12/14 (four), now 19-9 and 11-5 at home; four is their longest skid of the season. Before the game: briefing 'PHI: lost 4 straight'. Under NBA Live's 5-game bar for TEAM STREAK ENDS"
+  },
+  {
+   "claim": "Portland won wire to wire at Indiana to end a four-game losing streak, its longest of the season",
+   "team": "POR",
+   "source": "AP; Field Level Media",
+   "url": "https://www.regionalmedianews.com/sports-news/national-sports-news/nba-roundup-hawks-erase-17-point-2nd-half-deficit-dump-nuggets/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "POR lost 12/5 to 12/15; no other run of more than 3 losses this season; now 16-11. Before the game: briefing 'POR: lost 4 straight'. Under NBA Live's 5-game bar"
+  },
+  {
+   "claim": "DeMar DeRozan passed Hakeem Olajuwon for 15th on the NBA's career scoring list; Russell Westbrook (27,176) is next",
+   "player": "DeMar DeRozan",
+   "team": "DEN",
+   "source": "Denver Gazette",
+   "url": "https://www.denvergazette.com/2026/12/17/nuggets-outmuscled-by-hawks-on-tough-first-night-sans-aaron-gordon/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "He entered at 26,940 and scored 12, so 26,952: past Curry (26,940) and Olajuwon (26,946) into 15th; records.json has Westbrook 14th at 27,176. Before the game: briefing record lines, 1 point from passing Curry and 7 from passing Olajuwon. NBA Live: all-time list pass (bridge)"
+  },
+  {
+   "claim": "Atlanta came back from 19 down to win at Denver, the Nuggets' largest blown lead of the season",
+   "team": "DEN",
+   "source": "Denver Sports; AP",
+   "url": "https://denversports.com/nba/denver-nuggets/blow-lead-glass-hawks",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow: DEN's biggest lead lost this season is now 19 vs ATL (before: 14 vs POR, 11/2); for ATL it is the 10th comeback from 10+ down this season, its biggest 22 at MIL. Under the bridge's 20-point bar"
+  },
+  {
+   "claim": "Denver is 5-5 at home, its first time at .500 or worse through 10 home games in a non-COVID season since 2016-17",
+   "team": "DEN",
+   "source": "Denver Sports",
+   "url": "https://denversports.com/nba/denver-nuggets/blow-lead-glass-hawks",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "DEN home results: W L L W L W W L W L, 5-5. Through 10 home games since 2016-17: 3-7 in 2016-17 and 2020-21, every other season 6-4 or better. Nothing on the site states the home start against past seasons",
+   "cut": "A team's record through its first N home (or road) games against every season since 2016-17, stated when it is the worst (or best) since some season"
+  },
+  {
+   "claim": "Dallas out-rebounded Philadelphia 53-31, 19-7 on the offensive glass, and still lost",
+   "team": "DAL",
+   "source": "Mavs.com",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box totals: DAL 53 rebounds (19 offensive), PHI 31 (7). The +22 ties Milwaukee's +22 vs PHI (10/24) for the biggest rebounding edge in a loss this season. Neither the site nor NBA Live has a rebound-margin check",
+   "cut": "Team game marks: the biggest rebounding (and turnover) edge in a loss this season, as a Game Flow or teamlive.json mark"
+  },
+  {
+   "claim": "Santi Aldama led Dallas with a season-high 23 points off the bench",
+   "player": "Santi Aldama",
+   "team": "DAL",
+   "source": "Mavs.com; Field Level Media",
+   "url": "https://nba.com/mavs/news/flagg-registered-first-career-triple-double-but-sixers-edged-mavs-111-108",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 23 on 10-15 in 39 minutes. Streaks & outliers: 23 points, season high (previous 17), with season highs in assists (5) and threes (3) and minutes tying his career high"
   }
  ]
 }
