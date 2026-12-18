@@ -224,12 +224,17 @@ export const TEAM_RUN = { min: 5 };
  *   -> { out: { place, of }, say } or null with fewer than 10 runs to compare. say: "the longest such run of anyone playing
  *      tonight (8th-longest active in the NBA)"; nothing past 10th in the league unless it leads tonight's.
  */
-export function placeRun(rows, run) {
+export function placeRun(rows, run, { sitting = null } = {}) {
   const same = (rows || []).filter((r) => r.res === run.res);
   if (same.length < 10) return null;
   const ordW = (n) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
   const place = 1 + same.filter((r) => r.n > run.n).length, tied = same.filter((r) => r.n === run.n).length > 1;
-  const ton = same.filter((r) => r.tonight), tp = 1 + ton.filter((r) => r.n > run.n).length, tt = ton.filter((r) => r.n === run.n).length > 1;
+  // 0.370.8 (the home page review of 12/17, finding 7: "Daniel Gafford's teams have lost 7 straight against the 76ers with
+  // him playing: tied for the longest such run of anyone playing tonight", when the only other 7 was P.J. Washington's and
+  // he was listed Out): "anyone playing tonight" is who the words say, so a player listed Out or Doubtful (`sitting(row)`,
+  // the build's, from tonight's injury report) is not one of them. His run still counts in the league's places: it is
+  // still active.
+  const ton = same.filter((r) => r.tonight && !(sitting && sitting(r))), tp = 1 + ton.filter((r) => r.n > run.n).length, tt = ton.filter((r) => r.n === run.n).length > 1;
   const lg = place === 1 ? `${tied ? "tied for " : ""}the longest active in the NBA` : place <= 10 ? `${tied ? "T-" : ""}${ordW(place)}-longest active in the NBA` : null;
   const tn = ton.length >= 2 && tp === 1 ? `${tt ? "tied for " : ""}the longest such run of anyone playing tonight` : null;
   return { out: { place, of: same.length }, say: tn && lg ? `${tn} (${lg})` : tn || lg || "" };

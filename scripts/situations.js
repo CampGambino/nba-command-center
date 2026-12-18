@@ -1956,7 +1956,10 @@ try {
       const { teamRunsVs, placeRun } = await import("../src/records/matchup.js");
       vsRows = logs ? teamRunsVs({ logs, teamFiles, names: NAMES, today, tonight, teamNow: (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t), firstSeason }) : [];
       let placed = 0;
-      for (const g of m) for (const i of g.items) { const P = i.run ? placeRun(vsRows, i.run) : null; if (!P) continue; i.out = P.out; if (P.say) i.text = `${i.text.replace(/\.$/, "")}: ${P.say}.`; placed++; }
+      // 0.370.8 (the 12/17 review, finding 7): who is listed Out or Doubtful tonight, so "anyone playing tonight" leaves them out
+      let sitting = null;
+      try { const { injuryStatus } = await import("../src/anticipate/tonight.js"); const injF = path.join(root, "docs", "data", "injuries.json"); const st = injuryStatus(fs.existsSync(injF) ? JSON.parse(fs.readFileSync(injF, "utf8")) : null, today); sitting = (r) => /^(?:Out|Doubtful)$/.test(st(r.team, r.name) || ""); } catch { sitting = null; }
+      for (const g of m) for (const i of g.items) { const P = i.run ? placeRun(vsRows, i.run, { sitting }) : null; if (!P) continue; i.out = P.out; if (P.say) i.text = `${i.text.replace(/\.$/, "")}: ${P.say}.`; placed++; }
       if (placed) console.log(`matchups: ${placed} run(s) against tonight's opponent placed among ${vsRows.length} active runs`);
     } catch (e) { console.error(`matchups: runs not placed: ${e.message}`); }
     fs.writeFileSync(path.join(root, "docs", "data", "matchups.json"), JSON.stringify({ generatedAt: out.generatedAt, today, window: history?.seasons || null, games: m.map((g) => ({ ...g, items: [...g.items.slice(0, 12), ...g.items.slice(12).filter((i) => i.series || i.edge)] })) }));   // 0.85.1: the all-time series line is kept even on a game with more than twelve items

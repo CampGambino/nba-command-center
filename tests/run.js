@@ -3717,6 +3717,15 @@ await bridgeChecks(ok, root);
     const pr = MQ.placeRun(runs, { res: "W", n: 14 }), prLow = MQ.placeRun(runs, { res: "W", n: 6 }), none = MQ.placeRun(runs.slice(0, 5), { res: "W", n: 14 });
     ok(pr.out.place === 8 && pr.out.of === 40 && pr.say === "the longest such run of anyone playing tonight (T-8th-longest active in the NBA)" && prLow.say === "" && prLow.out.place === 11 && none === null,
       "matchups (0.263.0): a player's run of wins against tonight's opponent is placed among every active player's run of wins (losses with losses), and says when it is the longest of anyone playing tonight; with too few to compare it says nothing", JSON.stringify([pr, prLow]));
+    // 0.370.8 (the home page review of 12/17, finding 7: Gafford "tied for the longest such run of anyone playing tonight"
+    // when the other 7 was P.J. Washington's and he was Out): a player listed Out or Doubtful is not playing tonight
+    {
+      const L = [...Array.from({ length: 12 }, (_, i) => ({ res: "L", n: 9 + i, name: `Away ${i}` })), { res: "L", n: 7, tonight: true, name: "Daniel Gafford", team: "DAL" }, { res: "L", n: 7, tonight: true, name: "P.J. Washington", team: "DAL" }, { res: "L", n: 5, tonight: true, name: "Other Man", team: "ATL" }];
+      const both = MQ.placeRun(L, { res: "L", n: 7 }), alone = MQ.placeRun(L, { res: "L", n: 7 }, { sitting: (r) => r.name === "P.J. Washington" }), sj8 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+      ok(both.say === "tied for the longest such run of anyone playing tonight" && alone.say === "the longest such run of anyone playing tonight" && alone.out.place === both.out.place && alone.out.of === 15
+        && /placeRun\(vsRows, i\.run, \{ sitting \}\)/.test(sj8) && /sitting = \(r\) => \/\^\(\?:Out\|Doubtful\)\$\/\.test\(st\(r\.team, r\.name\)/.test(sj8),
+        "matchups (0.370.8; the 12/17 review, finding 7): \"anyone playing tonight\" leaves out a player listed Out or Doubtful tonight, so a run level only with his is the longest alone; his run still counts in the league's places", JSON.stringify([both, alone]));
+    }
     const src = fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8");
     // 0.298.0: and an explicit "doesn't apply" (applies: false) passes through too
     ok(/\.\.\.\(l\.applies === true \|\| \(l\.kind === "sit" && typeof l\.tonight === "string"\) \? \{ applies: true \} : l\.applies === false \? \{ applies: false \} : \{\}\), \.\.\.\(l\.out \? \{ out: l\.out \} : \{\}\)/.test(src) && /\.\.\.\(i\.out \? \{ out: i\.out \} : \{\}\), \.\.\.\(i\.applies === false \? \{ applies: false \} : \{\}\)/.test(src),

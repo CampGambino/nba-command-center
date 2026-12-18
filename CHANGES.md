@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.8 (2026-12-18): "anyone playing tonight" leaves out a player who is Out (the 12/17 review, finding 7)
+
+The page of 12/17 said "Daniel Gafford's teams have lost 7 straight against the 76ers with him playing: tied for the longest such run of anyone playing tonight." The only other 7-game run was his teammate P.J. Washington's, and Washington was listed Out.
+
+- **What** (`src/records/matchup.js` `placeRun`; `scripts/situations.js`): the group the line names is the players playing tonight, so a player listed Out or Doubtful on tonight's report is not in it. Gafford's run would read "the longest such run of anyone playing tonight". Washington's run is still counted in the league's places ("8th-longest active in the NBA"): it is still active.
+- **Why:** `claude/site-review-2026-12-17.md`, finding 7; the user, 12/18: "fix the 12/17 findings", "continue, but I don't understand. why does another player being out change who gafford is tied with?" (answered in the chat: the tie itself does not change; the line's own words limit the comparison to tonight's players).
+- **Test:** 1 new; it fails on the published code. 2,033 pass. Today's page, both builds in the same minute: nothing changes (the one such line tonight, Anunoby's 12 straight wins against the Wizards, is alone either way).
+- **Unproven:** not seen on a real line (it takes a run level with one of a player who is Out). A player ruled out after the last build before tip is still counted until the next build.
+
 ## 0.370.7 (2026-12-18): career highs against one team told whole and placed (the 12/17 review, finding 6); a team's month line at 4 games
 
 - **What:**
