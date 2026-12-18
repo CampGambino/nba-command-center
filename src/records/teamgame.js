@@ -117,12 +117,17 @@ export function boxRecordLines(records, rows, since, today = null) {
         if (!beat && m.kind === "fewest" && (v === 0 || !TIE_FEWEST.has(m.stat))) continue;
         if (g.d >= since) {
           const where = m.period === "game" ? "in a game" : `in a ${m.period}`, sup = m.kind === "most" ? "the most" : "the fewest", scope = records.scopes?.[t] || "in franchise history";
+          // 0.370.13 (the home page review of 12/17, finding 12: "LAL had 49 points in a quarter against MIN" did not say it
+          // was the 1st): which quarter or half, when one alone has the number
+          const whoQ = (side === "team" ? mine : theirs).q, partsQ = m.period === "quarter" ? (whoQ || []).slice(0, 4) : m.period === "half" && whoQ?.length >= 4 ? [whoQ[0] + whoQ[1], whoQ[2] + whoQ[3]] : [];
+          const at = partsQ.filter((x) => x === v).length === 1 ? partsQ.indexOf(v) : -1;
+          const which = at < 0 ? where : `in the ${["1st", "2nd", "3rd", "4th"][at]} ${m.period}`;
           // 0.95: a mark the guide gives with no game ("Done 2 times") has a value and how often, no date.
           const was = `(${beat ? "was" : "also"} ${cur.v}, ${cur.d ? `${mdy(cur.d)}${cur.n > 1 ? ` and ${cur.n - 1} more` : ""}` : cur.times || "no game given"})`, day = mdy(g.d).replace(/\/\d\d$/, "");
           const word = v === 1 ? WORD[m.stat].replace(/s$/, "") : WORD[m.stat];
           const text = side === "team"
-            ? `${t} had ${v} ${word} ${m.period === "game" ? "" : `${where} `}on ${day} (${opp}): ${beat ? sup : `tying ${sup}`} ${where} ${scope}, by its media guide ${was}`
-            : `${opp} had ${v} ${word} ${m.period === "game" ? "" : `${where} `}against ${t} on ${day}: ${beat ? sup : `tying ${sup}`} by an opponent ${where} ${scope}, by the ${nick(t)} media guide ${was}`;
+            ? `${t} had ${v} ${word} ${m.period === "game" ? "" : `${which} `}on ${day} (${opp}): ${beat ? sup : `tying ${sup}`} ${where} ${scope}, by its media guide ${was}`
+            : `${opp} had ${v} ${word} ${m.period === "game" ? "" : `${which} `}against ${t} on ${day}: ${beat ? sup : `tying ${sup}`} by an opponent ${where} ${scope}, by the ${nick(t)} media guide ${was}`;
           out.push({ kind: "unique", team: t, player: null, date: g.d, key: `teambox|${key}`, score: side === "team" && m.kind === "most" ? 4.4 : 4.0, text: text.replace(/\s+/g, " ") });
         }
         run.set(key, { v, d: g.d, n: beat ? 1 : cur.n + 1 });

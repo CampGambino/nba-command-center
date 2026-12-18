@@ -194,7 +194,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
     const parts = lineRankParts(l, { prom, age, national: nationalGames.has(game), news: buzzBoost(l, buzz), led: ledgerAdjust(claim) });
     const rank = Object.values(parts).reduce((a, b) => a + b, 0);
     const inNews = l.player && buzz?.players?.[l.player] ? buzz.players[l.player] : 0;
-    scored.push({ ...l, game, prom, age, news: inNews, rank: Math.round(rank * 100) / 100, w: compactParts(parts), key, claim: claim?.key || null, status: claim ? (claim.isNew ? "new" : claim.changed ? "updated" : "seen") : null, sources: claim ? claim.kinds.length : 1 });
+    scored.push({ ...l, game, prom, age, news: inNews, rank: Math.round(rank * 100) / 100, w: compactParts(parts), key, claim: claim?.key || null, status: claim ? (claim.isNew && !(l.agedDays > 0) ? "new" : claim.changed ? "updated" : "seen") : null,   /* 0.370.13 (the 12/17 review, finding 12; his ruling 4 of 12/8): a dated happening already ageing through its shelf is never marked New, however newly its sentence is printed */ sources: claim ? claim.kinds.length : 1 });
   }
   scored.sort((a, b) => b.rank - a.rank);
   // 0.208.10: the same rank for every line of tonight's game cards (the user, 12/1, of lines ranked in the home page's top 30

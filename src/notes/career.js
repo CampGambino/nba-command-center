@@ -656,6 +656,24 @@ export function perGamePlaceClaim(text) {
 }
 
 /**
+ * 0.370.13 (the home page review of 12/17, finding 12: Denver's "He trails Bobby Jones (660) for seventh-most steals in
+ * franchise history" never says his own number, 638; the user, 12/15: "Provide the number if we can find and calculate"):
+ * a name and total he trails on a list, with no number of his own in the sentence.
+ *   -> { name, target, stat, franchise } or null
+ */
+export function trailsClaim(text) {
+  const t = plain(text);
+  if (/\bthis (?:season|year)\b|\bpostseason\b|\bplayoffs?\b|\brookies?\b|\bamong\b|\boff the bench\b/i.test(t)) return null;
+  const m = t.match(new RegExp(`\\btrails\\s+([A-Z][\\w.'-]+(?: [A-Z][\\w.'-]+){1,3})\\s*\\((\\d{1,2},\\d{3}|\\d{3,5})\\)\\s+for\\s+(?:the\\s+)?(?:[\\w-]+[- ])?(?:most|place|spot)\\s+(?:career\\s+)?(${STAT_RE})\\b`, "i"));
+  const stat = m && statOf(m[3]);
+  if (!stat || !CAREER_KEYS.includes(stat)) return null;
+  // his own number is not in the sentence: no other total, and no distance ("by 22", "22 shy")
+  const rest = t.replace(m[0], " ");
+  if (/\b\d{1,2},\d{3}\b|\b\d{3,5}\b|\bby \d+\b|\b\d+ (?:away|shy|short|behind|back)\b/i.test(rest)) return null;
+  return { name: m[1].trim(), target: num(m[2]), stat, word: m[3].toLowerCase(), franchise: /\b(?:franchise|team|club) history\b|\b(?:franchise|team|club)['’]s\b/i.test(t) && !/\b(?:NBA|league) history\b/.test(t) };
+}
+
+/**
  * 0.370.4 (the same finding: Denver's "Jokić is shooting a career-high 89.4% from the free-throw line this season" at 86.8%,
  * 105-for-121, a hair under his 2020-21): a shooting percentage the sentence calls his career high.
  *   "is shooting a career-high 89.4% from the free-throw line", "a career-best .412 from three", "a career-high 52.1 percent from the field"

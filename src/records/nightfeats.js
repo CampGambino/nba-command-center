@@ -195,7 +195,7 @@ export function mateLines({ rows, hist, names = {}, since }) {
       const list = f.who.map(([id, p]) => `${nm(id)} (${p})`), who = n === 2 ? list.join(" and ") : `${list.slice(0, -1).join(", ")} and ${list[n - 1]}`;
       const group = { 2: "teammates", 3: "three teammates", 4: "four teammates" }[n];
       const league = f.nL === 0 ? `a first for any team since ${sinceOf(hist)}` : `the ${ord(f.nL + 1)} time since ${sinceOf(hist)} any team has had ${group} score ${f.lvl}`;
-      const fran = f.fr.length === 0 ? `the ${poss(T)} first` : `the ${poss(T)} ${ord(f.fr.length + 1)}; last: ${lastF[2].slice(0, n).map((y) => nm(y[0])).join(n === 2 ? " and " : ", ")}, ${mdy(lastF[0])}`;
+      const fran = f.fr.length === 0 ? `the ${poss(T)} first` : `the ${poss(T)} ${ord(f.fr.length + 1)}; their last: ${lastF[2].slice(0, n).map((y) => nm(y[0])).join(n === 2 ? " and " : ", ")}, ${mdy(lastF[0])}`;
       // 0.212.0 (the user, 12/2: "go for all the fixes that makes sense"): graded by how often a season, not by the raw count.
       // The steps (5, 20, 60, 150, 400) were set on the 33 seasons from 1993-94; with the games from 1976-77 the same night
       // read "the 30th time", not "the 21st", and fell a step. per33: the count as it would be over 33 seasons.

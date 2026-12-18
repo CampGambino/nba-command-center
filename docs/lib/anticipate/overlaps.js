@@ -290,9 +290,9 @@ export function claimSigs(l, sur = null) {
   if (!l.player) {
     m = t.match(/^The [A-Z][\w .'-]+? (allowed|scored) (\d{1,3}) in the (?:1st|2nd|3rd|4th) quarter vs [A-Z]{2,3}, (?:the most they've allowed|their most) in a quarter this season\b/);
     if (m) out.add(`t:${l.team}|qmost|${m[1] === "allowed" ? "against" : "for"}|${+m[2]}`);
-    m = t.match(/^[A-Z]{2,3} had (\d{1,3}) points in a quarter against ([A-Z]{2,3}) on \d{1,2}\/\d{1,2}: (?:tying )?the most by an opponent in a quarter\b/);
+    m = t.match(/^[A-Z]{2,3} had (\d{1,3}) points in (?:a|the (?:1st|2nd|3rd|4th)) quarter against ([A-Z]{2,3}) on \d{1,2}\/\d{1,2}: (?:tying )?the most by an opponent in a quarter\b/);
     if (m) out.add(`t:${m[2]}|qmost|against|${+m[1]}`);
-    m = t.match(/^([A-Z]{2,3}) had (\d{1,3}) points in a quarter on \d{1,2}\/\d{1,2} \([A-Z]{2,3}\): (?:tying )?the most in a quarter\b/);
+    m = t.match(/^([A-Z]{2,3}) had (\d{1,3}) points in (?:a|the (?:1st|2nd|3rd|4th)) quarter on \d{1,2}\/\d{1,2} \([A-Z]{2,3}\): (?:tying )?the most in a quarter\b/);
     if (m) out.add(`t:${m[1]}|qmost|for|${+m[2]}`);
   }
   // Q. a teenager's count of N-point games, ours and the notes' ("has 19 30-point games as a teenager, the 2nd-most since

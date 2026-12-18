@@ -5830,7 +5830,7 @@ await bridgeChecks(ok, root);
     const rowsB = [{ d: "2026-11-16", h: "AAA", a: "BBB", hs: 150, as: 100, hq: [30, 52, 40, 28], aq: [25, 25, 25, 25], hb: tb2({ fga: 90, ast: 46, oreb: 5, dreb: 10 }), ab: tb2({ fga: 88, ast: 50, fg3m: 21, oreb: 1, dreb: 30 }) }, { d: "2026-11-10", h: "AAA", a: "BBB", hs: 100, as: 90, hb: tb2({ fga: 85, ast: 47, oreb: 10, dreb: 30 }), ab: tb2({ fga: 85, oreb: 9, dreb: 30 }) }];
     const BL = boxRecordLines(recs, rowsB, "2026-11-16", "2026-11-17").map((l) => l.text), BL10 = boxRecordLines(recs, rowsB, "2026-11-10", "2026-11-17").map((l) => l.text);
     const TRF = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "team-game-records-2026-27.json"), "utf8")), TR = TRF.teams, tr = (t, st, pd, kind = "most", side = "team") => TR[t].find((m) => m.stat === st && m.period === pd && m.kind === kind && (m.side || "team") === side);
-    ok(BL.length === 4 && BL.includes("AAA had 52 points in a quarter on 11/16 (BBB): the most in a quarter in franchise history, by its media guide (was 51, 3/2/63 and 1 more)")
+    ok(BL.length === 4 && BL.includes("AAA had 52 points in the 2nd quarter on 11/16 (BBB): the most in a quarter in franchise history, by its media guide (was 51, 3/2/63 and 1 more)")
       && BL.includes("BBB had 21 threes against AAA on 11/16: the most by an opponent in a game in franchise history, by the AAA media guide (was 20, 2/22/21)")
       && BL.includes("AAA had 15 rebounds on 11/16 (BBB): the fewest in a game in franchise history, by its media guide (was 20, 1/1/90)")
       && BL.includes("BBB had 1 offensive rebound against AAA on 11/16: the fewest by an opponent in a game in franchise history, by the AAA media guide (was 2, 3/7/24)")
@@ -8735,6 +8735,44 @@ await bridgeChecks(ok, root);
     && /const across = foldAcross\(rowsTonight, rowsLast\);\n\s+const stream = \[\.\.\.across\.a, \.\.\.across\.b,/.test(sj),
     "one claim (0.370.12): one league tie for the most games without trailing, told by a team among last night's lines and by another among tonight's, is one row on the ranked list, the better-ranked, with the other's words under it; a team's own run in both lists is left as it is (only a league tie crosses the lists)",
     JSON.stringify([X.a.map((l) => l.key), X.b.map((l) => [l.key, l.folded]), Y.a.map((l) => [l.key, l.folded])]));
+}
+
+// ---------- 0.370.13: six tags, missing numbers and wordings (the home page review of 12/17, finding 12) ----------
+// The user, 12/18: "fix the 12/17 findings"; "Continue". 12/15: "Provide the number if we can find and calculate"; his
+// ruling 4 of 12/8: an old one-off is never marked New.
+{
+  const F = await import("../src/notes/facts.js"), C = await import("../src/notes/career.js");
+  // a club counted within one conference
+  const west = F.describe("Denver has forced 15+ opponent turnovers in 14 games this season, becoming one of seven teams in the West to force that many turnovers in that many games or more this season.", { team: true });
+  const plainClub = F.describe("Denver is one of seven teams this season to have forced 15+ turnovers in 14 games.", { team: true });
+  // a total he trails, with no number of his own: 25 earlier games of 20 steals, never against his own team, and 10 games this season
+  const CK = C.CAREER_KEYS, ck = Object.fromEntries(CK.map((x, i) => [x, i])), crow = (stl) => { const r = CK.map(() => 0); r[ck.min] = 30; r[ck.stl] = stl; return r; };
+  const cbox = (opp) => ({ keys: CK, games: Array.from({ length: 50 }, (_, i) => ({ d: `2024-${String(1 + (i % 9)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}`, opp: i === 7 ? opp : "UTA", home: true, pl: { 1: crow(12) } })) });
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], row = (stl) => { const r = KEYS.map(() => 0); r[0] = 1; r[1] = 30; r[12] = stl; return r; };
+  const box = { team: "DEN", keys: KEYS, names: { 1: "Jamal Murray" }, games: Array.from({ length: 10 }, (_, i) => ({ id: `g${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, opp: "UTA", home: true, pf: 100, pa: 90, pl: { 1: row(4) } })) };
+  const tr = (text, cb = cbox("UTA")) => F.checkCareerPct([{ text, playerId: "1", player: "Jamal Murray", tag: "Team history" }], { box, cbox: cb })[0];
+  const behind = tr("He trails Bobby Jones (660) for seventh-most steals in franchise history."), passed = tr("He trails Bobby Jones (630) for seventh-most steals in franchise history."), moved = tr("He trails Bobby Jones (660) for seventh-most steals in franchise history.", cbox("DEN"));
+  ok(west.tag === "1 of 7 in the West" && plainClub.tag === "1 of 7 this season"
+    && JSON.stringify(C.trailsClaim("He trails Bobby Jones (660) for seventh-most steals in franchise history.")) === JSON.stringify({ name: "Bobby Jones", target: 660, stat: "stl", word: "steals", franchise: true })
+    && !C.trailsClaim("He trails Alex English (21,645) for the most points in franchise history by 3,200") && !C.trailsClaim("Trails LeBron James (1,234) for most assists this season")
+    && behind.hook?.text === "He has 640: 20 behind." && passed.hook?.text === "The notes are behind: he has 640 steals, past Bobby Jones now." && !moved.hook
+    && F.highNoNumber("Marked career-high for points in a single quarter.") && !F.highNoNumber("Tied his career high with seven assists") && !F.highNoNumber("Set a career high with 34 points") && !F.highNoNumber("Scored a season-high against the Hawks")
+    && F.trimLines([{ text: "Marked career-high for points in a single quarter.", player: "Aaron Wiggins", playerId: "9", kind: "trend", score: 2, when: "season" }], { today: "2026-12-17" }).trimmed[0]?.trimmed === "names a career or season high and gives no number or game",
+    "notes (0.370.13; the 12/17 review, finding 12): a club counted within one conference is tagged with it (\"1 of 7 in the West\"); a total a player trails with no number of his own gets his from his career's games (a franchise's list only when he has never played against the team), and says when he is past it; a sentence that names a career or season high with no number, date or opponent is not shown",
+    JSON.stringify([west.tag, plainClub.tag, behind.hook, passed.hook, moved.hook]));
+  // which quarter; "their last"; never New once it is ageing
+  const { boxRecordLines } = await import("../src/records/teamgame.js");
+  const recs = { teams: { MIN: [{ stat: "pts", period: "quarter", kind: "most", side: "opp", value: 49, games: [{ date: "2023-02-07" }] }] } };
+  const g = (aq) => [{ id: "1", d: "2026-12-16", h: "MIN", a: "LAL", hs: 110, as: 130, hq: [25, 30, 25, 30], aq, hb: [40, 90], ab: [45, 90] }];
+  const q1 = boxRecordLines(recs, g([49, 30, 26, 25]), "2026-12-16", "2026-12-17").map((l) => l.text), twice = boxRecordLines(recs, g([49, 49, 16, 16]), "2026-12-16", "2026-12-17").map((l) => l.text);
+  const O = await import("../src/anticipate/overlaps.js");
+  ok(q1[0] === "LAL had 49 points in the 1st quarter against MIN on 12/16: tying the most by an opponent in a quarter in franchise history, by the Timberwolves media guide (also 49, 2/7/23)" && /^LAL had 49 points in a quarter against MIN on 12\/16: /.test(twice[0])
+    && [...O.claimSigs({ kind: "unique", team: "MIN", text: q1[0] })].includes("t:MIN|qmost|against|49")
+    && /; their last: \$\{lastF\[2\]/.test(fs.readFileSync(path.join(root, "src", "records", "nightfeats.js"), "utf8"))
+    && /\.\.\.\(f\.aged \? \{ agedDays: f\.aged\.age \} : \{\}\)/.test(fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"))
+    && /claim\.isNew && !\(l\.agedDays > 0\) \? "new"/.test(fs.readFileSync(path.join(root, "src", "anticipate", "briefing.js"), "utf8")),
+    "wordings (0.370.13; the 12/17 review, finding 12): a franchise mark for a quarter says which quarter when one alone has the number (and the fold of 0.370.12 still reads it); teammates' scoring says \"their last\" for the team's own last time; a notes line about a dated happening already ageing through its shelf is never marked New",
+    JSON.stringify([q1, twice]));
 }
 
 // ---------- 0.190.0: checkpoints ----------

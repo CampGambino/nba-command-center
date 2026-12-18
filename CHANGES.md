@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.13 (2026-12-18): six tags, missing numbers and wordings (the 12/17 review, finding 12)
+
+- **What:**
+  - **A club counted within one conference** (`src/notes/facts.js` `describe`): "one of seven teams in the West to force …" was tagged "1 of 7 this season"; now "1 of 7 in the West".
+  - **A total a player trails, with no number of his own** (`src/notes/career.js` `trailsClaim`; `facts.js`): "He trails Bobby Jones (660) for seventh-most steals in franchise history." gets his number from every game of his career on file: "He has 640: 20 behind." A franchise's list only when he has never played against the team (the 0.338.0 rule); when he is past the name, the note says the notes are behind.
+  - **A high with no number** (`facts.js` `highNoNumber`, `trimLines`): "Marked career-high for points in a single quarter." names no number, date or opponent, and is not shown (the 12/3 rule: take the number from the sentence before, or don't show the line). It is listed with the trimmed lines and its reason.
+  - **Never New once it is ageing** (`src/anticipate/tonight.js`, `briefing.js`): a notes line about a dated happening already losing rank for its age is not marked New, however newly its sentence is printed (his ruling 4 of 12/8; Flagg's 11/27 game was New on 12/17, 20 days on).
+  - **Which quarter** (`src/records/teamgame.js`): "LAL had 49 points in the 1st quarter against MIN on 12/16: tying the most by an opponent in a quarter in franchise history …", when one quarter (or half) alone has the number.
+  - **"Their last"** (`src/records/nightfeats.js`): "(the Lakers' 4th; their last: Quentin Grimes and Luka Dončić, 11/17/26)", which read as the league's last time.
+- **Why:** `claude/site-review-2026-12-17.md`, finding 12; the user, 12/18: "fix the 12/17 findings", "Continue"; 12/15: "Provide the number if we can find and calculate".
+- **Test:** 2 new; both fail on the published code; the 0.92 test's line now says its quarter. 2,040 pass. The 12/17 page's 60 notes lines through the old and new checks: Denver's two change (the tag; "He has 640: 20 behind.") and Atlanta's Wiggins line is trimmed. Today's 315: none change, and one is trimmed, Memphis's "Coward established a new single-quarter career high for points and scored the most points in a single quarter by any Grizzlies player this season." (the notes' next line gives the 17, the date and the opponent, and stays). Today's page, both builds in the same minute: one line is no longer New (the Lakers' notes on Dončić's 45-12-11 in New Orleans), one says "their last" (the 76ers' 86th pair of 30-point teammates); the first 50 are the same.
+- **Unproven:** the three notes fixes are not seen on a published build (the shell cannot rebuild notes lines; the first build on this code is the check). "Ageing" is the shelf's own measure (the second half of a happening's shelf life), so a one-off under about a week old can still be New. A number for a trailed total on the league's list, or for a player who has changed teams, is not given.
+
 ## 0.370.12 (2026-12-18): four more kinds of one claim told twice (the 12/17 review, finding 11)
 
 The review named five groups on the 12/17 page that were each told twice. Four are one claim and now fold (the better-ranked line stays, the other's words go under its "+1 more" button). The fifth is not folded, by the user's ruling of 12/15.

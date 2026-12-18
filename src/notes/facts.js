@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks, dangling } from "./narrative.js";
 import { TEAMS } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -226,7 +226,10 @@ export function describe(text, meta = {}) {
     // 0.159.0: "one of 23 players in the NBA … since the 2021-22 campaign" is since 2021-22, not "in NBA history"
     // 0.227.0 (the 12/3 review): "one of three Wizards under the age of 23 … since 1973-74" was "1 of 3 in NBA history": a
     // team's own span since a year is "on the team since" that year, not its history or the league's
-    const where = scope === "franchise" ? (sinceYr ? ` on the team since ${sinceYr}` : " in team history") : seasonNow ? " this season" : sinceYr && !/\bin (?:NBA|league) history\b/i.test(t) ? ` since ${sinceYr}` : f.history ? " in NBA history" : scope === "nba-history" ? " in NBA history" : "";
+    // 0.370.13 (the home page review of 12/17, finding 12: "one of seven teams in the West to force that many turnovers …"
+    // was tagged "1 of 7 this season"): a club the sentence counts within one conference says so
+    const conf = /\bone of \w+ (?:[\w-]+ ){0,2}(?:players|teams|guards|forwards|centers|rookies|duos|trios|franchises) in the (West|East)(?:ern Conference)?\b/i.exec(t) || /\bthe only (?:[\w-]+ ){0,2}(?:player|team|rookie|duo|trio|franchise) in the (West|East)(?:ern Conference)?\b/i.exec(t);
+    const where = conf ? ` in the ${conf[1][0].toUpperCase()}${conf[1].slice(1).toLowerCase()}` : scope === "franchise" ? (sinceYr ? ` on the team since ${sinceYr}` : " in team history") : seasonNow ? " this season" : sinceYr && !/\bin (?:NBA|league) history\b/i.test(t) ? ` since ${sinceYr}` : f.history ? " in NBA history" : scope === "nba-history" ? " in NBA history" : "";
     tag = club === 1 ? `Only one${where}` : `1 of ${club}${where}`;
     why = seasonNow ? "Rare company this season, and every game moves the averages." : scope === "franchise" ? "A first for the franchise." : "Rare company in league history.";
   } else if (rk && scope === "franchise") {
@@ -972,6 +975,19 @@ export function checkCareerPct(lines, { box = null, cbox = null } = {}) {
   if (!box?.games || !cbox?.games) return lines;
   const p1 = (x) => (Math.round(x * 1000) / 10).toFixed(1);
   for (const l of lines || []) {
+    // 0.370.13 (the 12/17 review, finding 12; the user, 12/15: "Provide the number if we can find and calculate"): a total he
+    // trails with no number of his own in the sentence gets his, from every game of his career on file. A franchise's list
+    // only when every earlier game of his is with this team (none against it; the 0.338.0 rule), and only while he is
+    // behind by no more than he has this season or still behind at all: a number far from the printed one is another count.
+    if (l.playerId && !l.countCheck && !l.hook) {
+      const tc = trailsClaim(l.text), all = tc ? gamesOf(l.playerId, { box, cbox }) : null, past = tc ? gamesOf(l.playerId, { cbox }) : [], own = box.team || null;
+      const okList = tc && (!tc.franchise || (own && past.length >= 40 && !past.some((g) => g.opp === own)));
+      if (okList && all?.length && all.every((g) => g.v(tc.stat) != null)) {
+        const total = all.reduce((a, g) => a + g.v(tc.stat), 0), season = gamesOf(l.playerId, { box }).reduce((a, g) => a + (g.v(tc.stat) || 0), 0), gap = tc.target - total;
+        if (gap > 0 && gap <= Math.max(150, season * 4)) { l.trails = { name: tc.name, target: tc.target, stat: tc.stat, have: total }; l.hook = { text: `He has ${total.toLocaleString("en-US")}: ${gap} behind.`, live: false }; }
+        else if (gap <= 0 && -gap <= season) { l.trails = { name: tc.name, target: tc.target, stat: tc.stat, have: total, passed: true }; l.hook = { text: `The notes are behind: he has ${total.toLocaleString("en-US")} ${tc.word}, ${gap === 0 ? "level with" : "past"} ${tc.name} now.`, live: false }; }
+      }
+    }
     if (!l.playerId || l.countCheck) continue;
     const c = careerHighPctClaim(l.text), got = c && !otherSubjectBefore(l.text, plain(l.text).search(/\bcareer[- ](?:high|best)\b/i), l, box) && seasonPcts(box, cbox, l.playerId, c.stat);
     if (!got) continue;
@@ -1906,6 +1922,11 @@ export function datedOutside(text, { today, first = null, played = new Set() } =
 }
 /** 0.205.0 (the user, 12/1, of the Blazers' "Jrue Holiday ranks highly in several bench categories": "it leaves me having to
  *  do research instead of telling me"): a line with no number and no mark (first, only, most, record, career, history …). */
+/** A sentence whose whole claim is a career or season high it gives no number, date or opponent for. */
+export function highNoNumber(text) {
+  const t = plain(text);
+  return /\b(?:career|season)[- ](?:high|best|low)\b/i.test(t) && !/\d/.test(t) && !/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen)\b/i.test(t) && !/\b(?:vs\.?|against|at) (?:the )?[A-Z]/.test(t);
+}
 export function vagueLine(text) {
   const t = plain(text);
   return !/\d/.test(t) && !/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|only|most|fewest|record|career|history|all-time|leads?|straight|consecutive|best|worst|highest|lowest|never|every|since|triple-double|double-double|once|twice|streak|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|hundred|thousand)\b/i.test(t);
@@ -2376,6 +2397,9 @@ export function trimLines(lines, { box = null, today, home = null, floor = 4, op
     // 0.285.0: one number given at two places in the same notes: the other copy is shown, with the place the box scores give
     if (l.rankCheck?.twin) return `the same number at another place (${ordinal(l.rankCheck.said)}); the line shown has it at ${ordinal(l.rankCheck.other)}, and the box scores have him ${ordinal(l.rankCheck.ours)}`;
     if (vagueLine(l.text)) return "says no number or mark (\"ranks highly in several bench categories\")";
+    // 0.370.13 (the 12/17 review, finding 12: Atlanta's "Marked career-high for points in a single quarter.", no number and
+    // no game; the 12/3 fix 1 rule: take the number from the sentence before, or don't show the line)
+    if (highNoNumber(l.text)) return "names a career or season high and gives no number or game";
     return null;
   };
   for (const l of lines) { const why = checked(l) || older(l) || lower(l) || passed(l) || trimReason(l, { box, today, home, opp }); (why ? trimmed : keep).push(why ? { ...l, trimmed: why } : l); }
