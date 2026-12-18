@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.9 (2026-12-18): every game at a series' largest margin (the 12/17 review, finding 8)
+
+The page of 12/17 said "Largest wins in the series: … the Hawks by 26 (113-87 on 12/30/78)". Atlanta also beat Denver by 26 on 1/19/92, 119-93 in Denver. The first game at the margin was kept and the tie dropped.
+
+- **What** (`src/records/pairs.js` `margins`, `bestMargins`; `src/records/matchup.js`; `docs/find.html`): every game at a team's largest margin over an opponent is kept: the first as the mark, the others in `also`, when the games decide and when a guide's print stands (games on file at the printed margin on other days). The matchup line names them, "the Hawks by 26 (113-87 on 12/30/78 and 119-93 on 1/19/92)"; three at most, then "4 times, first …, last …". The series table on the Index says "; also 1/19/92". `docs/data/series.json`'s `margin` gains `also` where there is one.
+- **Why:** `claude/site-review-2026-12-17.md`, finding 8 ("name every game at the largest margin"); the user, 12/18: "fix the 12/17 findings", "continue".
+- **Test:** 1 new; it fails on the published code. The 0.88 test's made-up team won 111-100 four times, and its line now says so. 2,034 pass. A local build: 61 of the 870 team-against-team marks have more than one game at the margin (three extra at most: Washington over Utah by 23, four times); Atlanta over Denver carries 1/19/92. Today's page, both builds in the same minute: no line changes (none of tonight's twelve pairings has a tie at the top).
+- **Unproven:** not seen on the page (the next game between two such teams; Atlanta and Denver do not meet again this season). The Index's series table was checked by the page run only, not looked at.
+
 ## 0.370.8 (2026-12-18): "anyone playing tonight" leaves out a player who is Out (the 12/17 review, finding 7)
 
 The page of 12/17 said "Daniel Gafford's teams have lost 7 straight against the 76ers with him playing: tied for the longest such run of anyone playing tonight." The only other 7-game run was his teammate P.J. Washington's, and Washington was listed Out.

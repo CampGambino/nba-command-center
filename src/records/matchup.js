@@ -153,7 +153,10 @@ export function teamItems(history, teamFiles, away, home, today, past = null) {
   }
   // 0.88: the largest margin each way, when the whole series is on file.
   if (past?.whole || past?.printed) {
-    const mg = bestMargins(reg, past.printed, past.whole), say = (t) => (mg[t] ? `the ${nick(t)} by ${mg[t].m} (${mg[t].hi ? `${mg[t].hi}-${mg[t].lo} on ` : ""}${mdy(mg[t].d)})` : null);
+    // 0.370.9 (the 12/17 review, finding 8): every game at the largest margin is named, three at most, then how many
+    const one = (g) => `${g.hi ? `${g.hi}-${g.lo} on ` : ""}${mdy(g.d)}`;
+    const games = (x) => { const all = [x, ...(x.also || [])]; return all.length <= 3 ? all.map(one).join(all.length === 2 ? " and " : ", ") : `${all.length} times, first ${one(all[0])}, last ${one(all[all.length - 1])}`; };
+    const mg = bestMargins(reg, past.printed, past.whole), say = (t) => (mg[t] ? `the ${nick(t)} by ${mg[t].m} (${games(mg[t])})` : null);
     const parts = [say(home), say(away)].filter(Boolean);
     if (parts.length === 2) items.push({ kind: "matchup", team: home, tag: "Series margins", score: 0.9, text: `Largest wins in the series: ${parts.join("; ")}.` });
   }

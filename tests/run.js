@@ -5748,7 +5748,7 @@ await bridgeChecks(ok, root);
       && runsOf(pastP.games).map((r) => `${r.w}${r.n}`).join() === "QQQ6,PPP4" && margins(pastP.games).QQQ.m === 50 && margins([{ d: "1990-01-01", home: "A", winner: "A", hs: 190, as: 100 }]).A === undefined
       && tx(itsP, /11 straight/) === "The PPP have won 11 straight against the QQQ, the longest streak by either team in the series (last: 111-100 on 1/5/23)."
       && tx(itsOld, /7 straight/).startsWith("The PPP have won 7 straight against the QQQ, every meeting (last")
-      && tx(itsP, /straight at home/) === "The PPP have won 7 straight at home against the QQQ; the QQQ last won there on 1/10/03." && /Largest wins in the series: the PPP by 11 \(111-100 on 1\/5\/17\); the QQQ by 50 \(140-90 on 1\/10\/02\)/.test(tx(itsP, /Largest wins/))
+      && tx(itsP, /straight at home/) === "The PPP have won 7 straight at home against the QQQ; the QQQ last won there on 1/10/03." && /Largest wins in the series: the PPP by 11 \(4 times, first 111-100 on 1\/5\/17, last 111-100 on 1\/5\/23\); the QQQ by 50 \(140-90 on 1\/10\/02\)/.test(tx(itsP, /Largest wins/))   /* 0.370.9: the made-up PPP won 111-100 four times, and all four are told */
       && !short.whole && !short.exact && short.from === "2009-10" && /have won 11 straight against the QQQ, every meeting since 2009-10 \(last/.test(tx(itsS, /11 straight/)) && !tx(itsS, /Largest wins/)
       && pairHistory({ deep: { seq: {}, from: {} }, official: offP }, "QQQ", "PPP") === null && pairSummary(pastP.games, "PPP", "QQQ").streak.QQQ.n === 6,
       "head-to-head (0.88; the user, 11/16: \"easier to check past records and streaks against opponents\"): a pairing's games before 2016-17 join the lines, so a streak is placed in the series (\"the longest streak by either team in the series\"; 0.341.0: no \"(was 6…)\"), a home streak says when the visitors last won there, a game at a third site is not a home game, and the largest win each way is given; with only part of the series on file it says \"since 2009-10\" and claims no series record; a margin that could not be real is not used",
@@ -8657,6 +8657,22 @@ await bridgeChecks(ok, root);
     JSON.stringify([vsPhi, vsBkn]));
   ok(SF.MONTH.games === 4 && SL.MONTH_MIN_GAMES === 4 && /minGames = MONTH_MIN_GAMES/.test(fs.readFileSync(path.join(root, "src", "anticipate", "seasonlong.js"), "utf8")),
     "a team's month (0.370.7; the user, 12/18: \"you can also drop the line to 4 games for teams when checking monthly stats\"): a team gets its month's line at 4 games, in the month's ratings (5 before) and in the month with no 30-point scorer against it (6 before); every team with a game is still counted and ranked");
+}
+
+// ---------- 0.370.9: every game at a series' largest margin (the home page review of 12/17, finding 8) ----------
+// "Largest wins in the series: … the Hawks by 26 (113-87 on 12/30/78)": they also beat Denver by 26 on 1/19/92, 119-93.
+// The user, 12/18: "fix the 12/17 findings"; "continue".
+{
+  const P = await import("../src/records/pairs.js");
+  const L = [{ d: "1978-12-30", home: "ATL", away: "DEN", winner: "ATL", hs: 113, as: 87, type: 2 }, { d: "1992-01-19", home: "DEN", away: "ATL", winner: "ATL", hs: 93, as: 119, type: 2 }, { d: "2018-11-15", home: "DEN", away: "ATL", winner: "DEN", hs: 138, as: 93, type: 2 }];
+  const g = P.bestMargins(L, null, true), both = P.bestMargins(L, { ATL: { m: 26, d: "1978-12-30" } }, true), guide = P.bestMargins(L.slice(1), { ATL: { m: 26, d: "1978-12-30" } }, false), bigger = P.bestMargins(L, { ATL: { m: 30, d: "1980-01-01" } }, true);
+  const ms = fs.readFileSync(path.join(root, "src", "records", "matchup.js"), "utf8"), fh = fs.readFileSync(path.join(root, "docs", "find.html"), "utf8");
+  ok(g.ATL.m === 26 && g.ATL.d === "1978-12-30" && JSON.stringify(g.ATL.also) === JSON.stringify([{ d: "1992-01-19", hi: 119, lo: 93, home: "DEN" }]) && g.DEN.m === 45 && !g.DEN.also
+    && both.ATL.src === "both" && both.ATL.also?.length === 1 && guide.ATL.src === "guide" && guide.ATL.d === "1978-12-30" && guide.ATL.also?.[0].d === "1992-01-19" && bigger.ATL.m === 30 && !bigger.ATL.also
+    && P.pairSummary(L, "ATL", "DEN").margin.ATL.also.length === 1
+    && /all\.length <= 3 \? all\.map\(one\)\.join\(all\.length === 2 \? " and " : ", "\) : `\$\{all\.length\} times, first/.test(ms) && /\(r\.hist\.margin\[t\]\.also \|\| \[\]\)\.length \? `; also \$\{/.test(fh),
+    "series margins (0.370.9; the 12/17 review, finding 8): every game at a team's largest margin over an opponent is kept, the first as the mark and the others beside it, when the games decide and when a guide's print stands; the matchup line names them (three at most, then how many) and the series table says the other dates",
+    JSON.stringify([g, guide, bigger]));
 }
 
 // ---------- 0.190.0: checkpoints ----------

@@ -192,7 +192,7 @@ const table = (id, title, words, note, head, rows) => `<details id="${id}" data-
     // 0.88: from the games themselves, where they are on file.
     const span = (x) => (x.start.slice(0, 4) === x.end.slice(0, 4) ? x.end.slice(0, 4) : `${x.start.slice(0, 4)}-${x.end.slice(2, 4)}`), dmy = (d) => `${md(d)}/${d.slice(2, 4)}`;
     const runs = (r) => (r.hist ? [r.a, r.b].map((t) => (r.hist.streak[t] ? `${t} ${r.hist.streak[t].n} (${span(r.hist.streak[t])})` : `${t} none`)).join(" · ") : "");
-    const wins = (r) => (r.hist ? [r.a, r.b].map((t) => (r.hist.margin[t] ? `${t} by ${r.hist.margin[t].m} (${r.hist.margin[t].hi ? `${r.hist.margin[t].hi}-${r.hist.margin[t].lo}, ` : ""}${dmy(r.hist.margin[t].d)}${r.hist.margin[t].src === "guide" ? ", as its guide prints it" : ""})` : `${t} none`)).join(" · ") : "");
+    const wins = (r) => (r.hist ? [r.a, r.b].map((t) => (r.hist.margin[t] ? `${t} by ${r.hist.margin[t].m} (${r.hist.margin[t].hi ? `${r.hist.margin[t].hi}-${r.hist.margin[t].lo}, ` : ""}${dmy(r.hist.margin[t].d)}${r.hist.margin[t].src === "guide" ? ", as its guide prints it" : ""}${(r.hist.margin[t].also || []).length ? `; also ${r.hist.margin[t].also.map((g) => dmy(g.d)).join(", ")}` : ""})` : `${t} none`)).join(" · ") : "");
     const onFile = (r) => (r.hist ? `${r.hist.games} since ${r.hist.whole ? "the first meeting" : r.hist.from}${r.hist.exact ? ", count matches the record" : ""}` : "");
     out.push(table("t-series", "All-time series between every pair of teams (regular season)", "all-time series head-to-head record vs opponent against history media guide home road streak last win last loss",
       `${series.pairs.length} of 435 pairings, from ${Object.keys(g).length} team media guides through ${series.guidesThrough}, plus this season`,

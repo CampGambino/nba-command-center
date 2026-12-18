@@ -49,13 +49,17 @@ export function runsOf(list) {
   return out;
 }
 
-/** The largest margin of victory each team has in a list of meetings: { TRI: { m, d, hs, as, home } }. */
+/** The largest margin of victory each team has in a list of meetings: { TRI: { m, d, hi, lo, home, also?: [{ d, hi, lo, home }] } } (also: the other games at that margin). */
 export function margins(list) {
   const out = {};
   for (const g of list) {
     const m = Math.abs(g.hs - g.as), old = g.d < "2016-10-01";
     if (old && (Math.min(g.hs, g.as) < SANE.low || Math.max(g.hs, g.as) > SANE.high || m > SANE.margin)) continue;
-    if (!out[g.winner] || m > out[g.winner].m) out[g.winner] = { m, d: g.d, hi: Math.max(g.hs, g.as), lo: Math.min(g.hs, g.as), home: g.home };
+    // 0.370.9 (the home page review of 12/17, finding 8: "the Hawks by 26 (113-87 on 12/30/78)" when they also beat Denver by
+    // 26 on 1/19/92, 119-93): the first game at the largest margin, and every later one at it in `also`
+    const one = { d: g.d, hi: Math.max(g.hs, g.as), lo: Math.min(g.hs, g.as), home: g.home };
+    if (!out[g.winner] || m > out[g.winner].m) out[g.winner] = { m, ...one };
+    else if (m === out[g.winner].m && g.d !== out[g.winner].d) (out[g.winner].also ??= []).push(one);
   }
   return out;
 }
@@ -64,6 +68,7 @@ export function margins(list) {
  * The largest win each way, settled between the games and a guide's print (0.90). Where a guide prints one, it stands
  * unless a game since 2016-17 (our own results) beats it: an older game with a bigger margin than the guide's is more
  * likely a misprinted score than a record the team forgot. With no print, the games decide, if the series is whole.
+ * Every game at the largest margin is told: the first as the mark, the others in `also` (0.370.9).
  */
 export function bestMargins(list, printed, whole) {
   const all = margins(list), recent = margins(list.filter((g) => g.d >= "2016-10-01")), out = {};
@@ -72,7 +77,11 @@ export function bestMargins(list, printed, whole) {
     if (!p) { if (whole && all[t]) out[t] = { ...all[t], src: "games" }; continue; }
     if (recent[t] && recent[t].m > p.m) out[t] = { ...recent[t], src: "games" };
     else if (all[t] && all[t].m === p.m && all[t].d === p.d) out[t] = { ...all[t], src: "both" };
-    else out[t] = { m: p.m, d: p.d, src: "guide" };
+    else {
+      // the guide's print stands; games on file at that same margin on other days are named with it (0.370.9)
+      const same = all[t] && all[t].m === p.m ? [all[t], ...(all[t].also || [])].filter((g) => g.d !== p.d).map(({ d, hi, lo, home }) => ({ d, hi, lo, home })) : [];
+      out[t] = { m: p.m, d: p.d, src: "guide", ...(same.length ? { also: same } : {}) };
+    }
   }
   return out;
 }
