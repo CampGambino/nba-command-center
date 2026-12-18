@@ -8679,6 +8679,29 @@ await bridgeChecks(ok, root);
     "season debuts (0.198.0; the user, 11/30: Nurkic, Ingram, Dybantsa): found in the box scores as team checkpoints, with his numbers and the team before and since, and the teammates whose minutes moved most", JSON.stringify({ d, L }));
 }
 
+// ---------- 0.369.0: the all-time place check leaves a subset list alone ----------
+// (the user's card, 12/17: "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)"; James is 3rd on
+// the teens' list and 22nd in rebounds all-time; told so: "fix it")
+{
+  const { subsetPlace } = await import("../src/anticipate/watch.js");
+  const { tonightCandidates } = await import("../src/anticipate/tonight.js");
+  const teen = (passing, more = {}) => ({ player: "Cooper Flagg", kind: "pass", scope: "nba", stat: "reb", label: "rebounds by a teen", qualifier: "BY A TEEN", target: 635, current: 624, need: 11, passing, importance: 72, publishable: true, pTonight: 0.3, ...more });
+  const wrong = teen({ player: "Lebron James", rank: 22, printed: 3, printedBy: "DAL notes" }, { why: ["passing Lebron James (#22) in NBA history"] }), fresh = teen({ player: "Lebron James", rank: 3 });
+  const active = teen({ player: "Lebron James", rank: 3, printed: 1, printedBy: "DAL notes", printedActive: true });
+  const r1 = subsetPlace(wrong), r2 = subsetPlace(fresh), r3 = subsetPlace(active);
+  const plain = { player: "Devin Booker", kind: "pass", scope: "nba", stat: "pts", passing: { player: "Zach Randolph", rank: 75, printed: 74, printedBy: "PHX notes" } };
+  const line = (it) => { const c = tonightCandidates({ watch: { today: "2026-12-17", games: [{ id: "1", awayTri: "DAL", homeTri: "PHI" }], teams: [{ team: "DAL", items: [it] }] }, prep: { lines: [] } }); return (Array.isArray(c) ? c : c.all).find((l) => l.kind === "milestone")?.text; };
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const at = sj.indexOf("const sub = subsetPlace(i);"), check = sj.indexOf('if (i.kind !== "pass" || i.scope !== "nba" || !i.passing?.player || i.passing.rank == null || i.reached || i.stale) continue;');
+  ok(r1 === "undone" && JSON.stringify(wrong.passing) === JSON.stringify({ player: "Lebron James", rank: 3 }) && wrong.why[0] === "passing Lebron James (#3) in NBA history"
+    && r2 === true && fresh.passing.rank === 3 && r3 === "undone" && JSON.stringify(active.passing) === JSON.stringify({ player: "Lebron James", rank: 1 })
+    && subsetPlace(plain) === false && plain.passing.rank === 75 && plain.passing.printed === 74 && subsetPlace({ ...fresh, kind: "round" }) === false && subsetPlace(null) === false
+    && at > 0 && at < check && /if \(sub\) \{ if \(sub === "undone"\) undone\+\+; continue; \}/.test(sj)
+    && /Lebron James \(No\. 3\)/.test(line(wrong) || "") && !/No\. 22/.test(line(wrong) || ""),
+    "milestones (0.369.0): a pass on a subset list keeps the place its own list prints; the check against the all-time list skips it, and a place an earlier build replaced (James 22nd for 3rd on rebounds by a teen) is put back in the item and its reasons; a list that is no subset is checked as before",
+    JSON.stringify({ r1, r2, r3, wrong, active: active.passing, line: line(wrong), at, check }));
+}
+
 // ---------- 0.197.0: a notes place checked against the list ----------
 {
   const { tonightCandidates } = await import("../src/anticipate/tonight.js");

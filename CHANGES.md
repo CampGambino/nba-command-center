@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.369.0 (2026-12-18): a subset list's place is its own
+
+The card of 12/17 read "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)". On the Mavericks' list of rebounds by a teen James is 3rd (Howard 1,061, Duren 680, James 634, Flagg 624); 22 is his place on the all-time rebounds list. With 0.368.0's back the front would have said #22 above a list showing him 3rd.
+
+- **What** (`src/anticipate/watch.js` `subsetPlace`; `scripts/situations.js`): the build's check of a notes place against the all-time list (0.197.0) ran on every pass in NBA history. It now skips a pass on a subset list, and a place an earlier build replaced is put back to the printed one, in the item and in its reasons. A list that is no subset is checked as before. No bridge change.
+- **Why:** found while checking 0.368.0 and told to the user, 12/17: "fix it".
+- **Test:** 1 new (it stops on the missing function on the published code). 2,018 pass. A local build on the published data: 2 of 78 Watch List items change, both Flagg's: rebounds by a teen, James 22 back to 3; assists by a teen, James 3 back to 1. No other item's place moves.
+- **Unproven:** not seen in NBA Live. The subset's own place is whatever the notes print, with nothing to check it against.
+
 ## 0.368.0 (2026-12-17), bridge v91: a chase on a subset list has a back
 
 "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)" had nothing on its back. A subset list never gets the all-time or franchise board (his rulings of 11/22 and 12/4: that board is another list), and the site has no copy of the subset's own list, so the back was empty. The only copy is the one the team's notes print.

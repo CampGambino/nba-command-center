@@ -566,7 +566,11 @@ for (const [tri, games] of Object.entries(perTeam)) {
       }
       const asOf = (x, stat, day) => (x.live ? x.now - (gamesOf.get(strictKey(x.name)) || []).filter((g) => g.d >= day).reduce((a, g) => a + (g[stat] || 0), 0) : x.now);
       let undone = 0;
+      const { subsetPlace } = await import("../src/anticipate/watch.js");
       for (const t of watch.teams || []) for (const i of t.items || []) {
+        // 0.369.0: a subset list ("by a teen") has its own places; the all-time list says nothing about them (subsetPlace)
+        const sub = subsetPlace(i);
+        if (sub) { if (sub === "undone") undone++; continue; }
         if (i.kind !== "pass" || i.scope !== "nba" || !i.passing?.player || i.passing.rank == null || i.reached || i.stale) continue;
         const day = t.notesDate || today, board = (rec.boards[i.stat] || []).map((x) => ({ ...x, then: asOf(x, i.stat, day) }));
         const row = board.find((x) => strictKey(x.name) === strictKey(i.passing.player));

@@ -63,6 +63,28 @@ export function reportRow(report, team, player) {
  * (no card, no line), with the reason on it. Any one of the three missing and the item is as before, in Review.
  * Not done: a chase of the single-game mark itself (19 assists in the game); and a mark set in a game not on file.
  */
+/**
+ * A subset list's place is its own (0.369.0).
+ *
+ * The user's card of 12/17 read "Cooper Flagg (DAL) — passes Lebron James (#22) in NBA history (list: by a teen)". On the
+ * Mavericks' list of rebounds by a teen James is 3rd (Howard 1,061, Duren 680, James 634, Flagg 624); 22 is his place on
+ * the all-time rebounds list. The build's check of a notes place against the all-time list (scripts/situations.js,
+ * 0.197.0) ran on every pass in NBA history and did not skip a subset list, so it "corrected" 3 to 22 (and, on Flagg's
+ * assists by a teen, 1 to 3). Told to him 12/17 with the new back that would have shown 3rd behind a front saying #22:
+ * "fix it".
+ *
+ * True for a pass on a subset list (the all-time check must leave it alone). A place an earlier build replaced is put
+ * back to the printed one, in `passing` and in the item's `why`; that returns "undone".
+ */
+export function subsetPlace(i) {
+  if (!i || i.kind !== "pass" || !i.qualifier || !i.passing) return false;
+  const p = i.passing;
+  if (p.printed == null) return true;
+  if (Array.isArray(i.why)) i.why = i.why.map((w) => String(w).replace(`#${p.rank})`, `#${p.printed})`));
+  p.rank = p.printed; delete p.printed; delete p.printedBy; delete p.printedActive;
+  return "undone";
+}
+
 export const GAME_MOST = { pts: 100, reb: 55, ast: 30, stl: 11, blk: 17, fg3m: 14, fgm: 36, ftm: 28 };
 export const GAME_LIST = { times: 2 };
 export function gameSizedList(m, t) {
