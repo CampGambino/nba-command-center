@@ -4,7 +4,7 @@
  * release date. Wizards fired coach Keefe after their loss on November 28. All team and player stats before and after are
  * worth tracking." The dates live in src/data/checkpoints.json; add one there and the next build tracks it.
  *
- *   league scope (GTA 6): every player with 15+ points a game before the date and 3+ games since, his per-game numbers
+ *   league scope (GTA 6): every player with CHECK.ppg+ points a game before the date and 3+ games since, his per-game numbers
  *     before and since; a line when he is drastically worse (6+ points and a quarter of his average, or 10+ points of FG%
  *     on 40+ shots since) and luck alone would give a drop that big 1 time in 20 or less. Risers are kept for the page.
  *   team scope (Wizards): the team's record, margin and scoring before and since, and every player who played for it
@@ -24,7 +24,8 @@ import { teamGameLines, ratings } from "./ratings.js";
 
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
-export const CHECK = { ppg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2, teamMinBefore: 3 };
+// ppg: 12 from 0.370.16 (the user, 12/18: "can drop 15 points a game to count as scorer to 12 points"; 15 before); rankPpg: the rank's lift is still measured from 15
+export const CHECK = { ppg: 12, rankPpg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2, teamMinBefore: 3 };
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? `${r1((100 * m) / a)}%` : "n/a");
 const sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
@@ -255,7 +256,7 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
       out.push({ ...cp, record: team, players, lines });
       continue;
     }
-    // league: every scorer (15+ before), before and since
+    // league: every scorer (CHECK.ppg+ before), before and since
     for (const [id, gs] of Object.entries(P)) {
       const bl = gs.filter((x) => !after(x)), al = gs.filter(after);
       const b = sideOf(bl), a = sideOf(al);
@@ -269,7 +270,7 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
         if (row.big && row.dir === "down")
           lines.push({ kind: "checkpoint", team: row.team, player: row.name, id, key: `checkpoint|${cp.id}|${id}`,
             text: `${cp.say}: ${row.name}, ${r1(a.pts)} points a game on ${pct(a.fgm, a.fga)} shooting in ${a.g} games, down from ${r1(b.pts)} on ${pct(b.fgm, b.fga)} in ${b.g} before`,
-            score: Math.round((3.0 + Math.min(0.8, -Math.log10(chance) / 3) + Math.min(0.6, (b.pts - CHECK.ppg) / 20)) * 100) / 100, rare: chance <= 0.001 });
+            score: Math.round((3.0 + Math.min(0.8, -Math.log10(chance) / 3) + Math.max(-0.4, Math.min(0.6, (b.pts - CHECK.rankPpg) / 20))) * 100) / 100, rare: chance <= 0.001 });
       }
       players.push(row);
     }

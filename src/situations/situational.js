@@ -6,8 +6,8 @@
  *   home / road
  *   the second night of a back-to-back / every other game
  *   against teams over .500 (their record before that game) / against the rest
- *   without a teammate (one of his team's scorers, 15+ a game, out while he played) / with him
- * Players (15+ points a game): points a game and shooting. Teams: scoring margin a game and record.
+ *   without a teammate (one of his team's scorers, SIT.mateMin+ a game, out while he played) / with him
+ * Players (SIT.ppg+ points a game): points a game and shooting. Teams: scoring margin a game and record.
  * A cut is kept when the gap is drastic (players: 6+ points and a quarter of his average, or 10+ points of FG% on 50+ shots
  * a side; teams: 10+ points of margin a game) and the chance that it is luck is 1 in 20 or less (a two-sample test). One
  * line a player or team, its strongest cut; ranked by that chance and how good the player or team is.
@@ -18,7 +18,12 @@
  */
 import { normTail } from "./splits.js";
 
-export const SIT = { ppg: 15, minSide: 4, minB2B: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 50, teamGap: 10, teamMin: 5, p: 0.05, mateMin: 15, mateMinOut: 3 };
+// 0.370.16 (the user, 12/18: "can drop 15 points a game to count as scorer to 12 points", "can drop to 2 back-to-back
+// second nights"): ppg 12 (15 before, Claude's) and minB2B 2 (3 before, Claude's). `rankPpg` keeps a line's rank where it
+// was: the lift for how much he scores is still measured from 15, so a 12-point scorer starts a little under a 15-point
+// one and nobody already listed moves. A team's back-to-back split keeps 3 second nights (`teamMinB2B`): his words were
+// about players.
+export const SIT = { ppg: 12, rankPpg: 15, minSide: 4, minB2B: 2, teamMinB2B: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 50, teamGap: 10, teamMin: 5, p: 0.05, mateMin: 15, mateMinOut: 3 };   // mateMin stays 15 (Claude's, not ruled): at 12 the 12/18 page gained "LaMelo Ball without Terrence Shannon Jr." at #8
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? `${r1((100 * m) / a)}%` : "n/a");
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
@@ -174,7 +179,7 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
         }
       }
     }
-    // without a teammate: one of his team's scorers (15+ a game) out of a game he played, for the same team
+    // without a teammate: one of his team's scorers (SIT.mateMin+ a game) out of a game he played, for the same team
     const team = list[list.length - 1].team;
     const mates = !scorer ? [] : Object.keys(P).filter((m) => m !== id && P[m].some((x) => x.team === team) && ppgOf(m) >= SIT.mateMin);
     for (const m of mates) {
@@ -199,7 +204,7 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     cands.sort((a, b) => a.chance - b.chance);
     // three games a side (back-to-backs, a teammate out) is a small sample: ranked a little lower
     // (0.316.0: a player under 15 a game can have a line now, on another stat; he ranks under a scorer by up to 0.4)
-    const scoreOf = (c) => Math.round(((c.stat ? HR.base : 2.8) + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.max(-0.4, Math.min(0.6, (ppg - SIT.ppg) / 20)) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
+    const scoreOf = (c) => Math.round(((c.stat ? HR.base : 2.8) + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.max(-0.4, Math.min(0.6, (ppg - SIT.rankPpg) / 20)) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
     // 0.298.0: a "without" split names its teammate (`mate`), so tonight's injury report can say whether it applies
     const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
     const push = (c, extra) => out.push(line(c, extra));
@@ -227,7 +232,7 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     const wp = list.filter((x) => x.m > 0).length / list.length, cands = [];
     const sayT = { home: ["at home", "on the road"], b2b: ["on the second night of a back-to-back", "in its other games"], above: ["against teams over .500 (their record going in)", "against the rest"] };
     for (const [cut, ta, tb] of CUTS) {
-      const a = list.filter(ta), b = list.filter(tb), min = cut === "b2b" ? SIT.minB2B : SIT.teamMin;
+      const a = list.filter(ta), b = list.filter(tb), min = cut === "b2b" ? SIT.teamMinB2B : SIT.teamMin;
       if (a.length < min || b.length < SIT.teamMin) continue;
       const ma = mean(a.map((x) => x.m)), mb = mean(b.map((x) => x.m));
       if (Math.abs(ma - mb) < SIT.teamGap) continue;

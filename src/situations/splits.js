@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, minBase3a: 10, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5, showPct: 5, showPts: 0.1 };   // ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 12, rankPpg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, minBase3a: 10, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5, showPct: 5, showPts: 0.1 };   // ppg: 12 from 0.370.16 (the user, 12/18: "can drop 15 points a game to count as scorer to 12 points"; 15 before, Claude's), rankPpg: the rank's lift is still measured from 15; ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -183,7 +183,7 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
         + (st.note ? ` (${st.note})` : "");
       // the 4th quarter and clutch time are the ones people talk about (Kalshi's Tatum post); the 1st to 3rd quarters a little
       // less, the halves in between
-      const score = 2.8 + Math.min(0.8, -Math.log10(pAdj) / 3) + Math.min(0.6, (ppg - SPLITS.ppg) / 20) + (playing.has(tri) ? 0.2 : 0) - (STRETCH_WEIGHT[sk] || 0);
+      const score = 2.8 + Math.min(0.8, -Math.log10(pAdj) / 3) + Math.max(-0.4, Math.min(0.6, (ppg - SPLITS.rankPpg) / 20)) + (playing.has(tri) ? 0.2 : 0) - (STRETCH_WEIGHT[sk] || 0);
       // 0.354.0 (the user, 12/16, of LaMelo Ball's line: "i don't know if there a more appealing visual to display the differences.
       // this is a lot of text"; then, of the mock-ups: "I like A for the split line graphic"): the same numbers as the sentence, laid
       // out for the home page to draw as bars: now against before, one row a stat. `text` stays whole (NBA Live's cards, Discord).

@@ -10,10 +10,13 @@
  * nba-results-history.json 2016-17 to 2025-26, this season's games). ESPN files a franchise's past under its current
  * code (Seattle under OKC, New Jersey under BKN). 1999-00 is left out: about 23 of its games are missing.
  *
- * MONTH_REC (my numbers): a month counts with 8+ games; a line when the record is .700 or better (or .300 or worse) and
- * the team hasn't had a month that good (or bad) in the same calendar month in 10+ seasons, or ever on file.
+ * MONTH_REC: a month counts with 4+ games (0.370.16; the user, 12/18: "a month's record, decrease to 4 games"; 8 before,
+ * Claude's), this season's and the past ones it is set against; a line when the record is .700 or better (or .300 or
+ * worse) and the team hasn't had a month that good (or bad) in the same calendar month in 10+ seasons, or ever on file
+ * (those numbers are Claude's). "Its best month of any on file" is still said only of a month of 8+ games against months
+ * of 8+ (`anyMin`, Claude's): a 4-0 October is not set against a 14-1 November.
  */
-export const MONTH_REC = { minGames: 8, seasons: 10, high: 0.7, low: 0.3, days: 5, from: "1993-94", skip: ["1999-00"] };
+export const MONTH_REC = { minGames: 4, anyMin: 8, seasons: 10, high: 0.7, low: 0.3, days: 5, from: "1993-94", skip: ["1999-00"] };
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const seasonOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); const a = m >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31") ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
 
@@ -63,7 +66,7 @@ export function monthRecordLines({ rows, older = null, recent = null, today, fro
     const gap = last ? +season.slice(0, 4) - +last.s.slice(0, 4) : Infinity;
     if (gap < MONTH_REC.seasons) continue;
     const word = hi ? "best" : "worst";
-    const allMonths = rowsPast.every((x) => (hi ? pct(x) < p : pct(x) > p));
+    const allMonths = r.w + r.l >= MONTH_REC.anyMin && rowsPast.filter((x) => x.w + x.l >= MONTH_REC.anyMin).every((x) => (hi ? pct(x) < p : pct(x) > p));
     const tie = last && pct(last) === p;
     const since = !last ? `its ${word} ${month} on file (since ${from}; 1999-00 not complete)`
       : tie ? `its ${word} ${month} since ${last.s}, when it also went ${say(last)}`

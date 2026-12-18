@@ -8822,6 +8822,50 @@ await bridgeChecks(ok, root);
   ok(!/Qualified: [^`]*half his team's games/.test(fs.readFileSync(path.join(root, "docs", "defenses.html"), "utf8")), "vs top defenses (0.370.15): the page's \"Qualified\" sentence no longer names half his team's games");
 }
 
+// ---------- 0.370.16: his rulings on the floors list (12/18): the NBA's 70% for league lists, a month at 4 games, a scorer at 12, 2 back-to-backs ----------
+{
+  const FN = await import("../src/anticipate/finder.js");
+  // 26 team games: 18 is 69% (in at the old 60%, out at the NBA's 70%), 19 is 73%
+  const mkP = (n) => Array.from({ length: n }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, team: "AAA", min: 30, pts: 20, reb: 5, ast: 5, stl: 1, blk: 1, fg3m: 2, fgm: 8, fga: 16, ftm: 2, fta: 2, tov: 2 }));
+  const pg = { short: mkP(18).map((g) => ({ ...g, pts: 40 })), full: mkP(19) };
+  for (let i = 0; i < 40; i++) pg[`p${i}`] = mkP(26).map((g) => ({ ...g, pts: 10 + (i % 7) }));
+  let said = ""; try { said = JSON.stringify(FN.findings({ pg, names: { short: "Short Share", full: "Full Share" }, teamGp: { AAA: 26 } })); } catch (e) { said = "threw: " + e.message; }
+  ok(FN.QUALIFY.share === 0.7 && /Full Share leads the NBA in scoring \(20\.0 a game\)/.test(said) && !/Short Share leads the NBA in scoring/.test(said),
+    "league lists (0.370.16; the user, 12/18, with the NBA's stat minimums page: \"here are the stat mimimums for league leaders\"): a season per-game list of the league's asks 70% of his team's games; a 40-point scorer with 18 of 26 (69%) does not lead the league's scoring list, the 20-point scorer with 19 does", said.slice(0, 300));
+
+  const MR = await import("../src/situations/monthrecords.js");
+  const G = (d, h, a, hs, as) => [d, h, a, hs, as];
+  const older = { columns: ["date", "home", "away", "homeScore", "awayScore"], games: [
+    ...Array.from({ length: 5 }, (_, i) => G(`2008-10-${String(i + 25).padStart(2, "0")}`, "ATL", "BOS", 100, 90)),                       // ATL 5-0 in October 2008
+    ...Array.from({ length: 12 }, (_, i) => G(`2012-11-${String(i + 2).padStart(2, "0")}`, "ATL", "BOS", 100, i < 9 ? 90 : 110)),         // 9-3 in November 2012
+    ...Array.from({ length: 5 }, (_, i) => G(`2014-10-${String(i + 25).padStart(2, "0")}`, "ATL", "BOS", 100, i < 3 ? 90 : 110)) ] };     // 3-2 in October 2014
+  const rows = Array.from({ length: 6 }, (_, i) => ({ d: `2026-10-${String(i + 22).padStart(2, "0")}`, h: "ATL", a: "BOS", hs: 100, as: 90 }));   // ATL 6-0, BOS 0-6
+  const L = MR.monthRecordLines({ rows, older, recent: null, today: "2026-11-02" }), atl = L.find((l) => l.team === "ATL");
+  ok(MR.MONTH_REC.minGames === 4 && atl?.text === "ATL went 6-0 in October: its best October since 2008-09, when it also went 5-0" && !/best month of any/.test(atl?.text || ""),
+    "month records (0.370.16; the user, 12/18: \"a month's record, decrease to 4 games\"): a month of 4+ games is a month, this season's and the past ones; \"its best month of any on file\" is still only for months of 8+", JSON.stringify(L.map((l) => l.text)));
+
+  const { situationalLines, SIT } = await import("../src/situations/situational.js");
+  const day = (n) => new Date(Date.UTC(2026, 9, 21) + n * 864e5).toISOString().slice(0, 10);
+  const noise = [1, -1, 2, -2, 0, 1, -1, 0, 2, -2, 1, -1, 0, 1, -1, 0];
+  // "mid" scores 18 at home and 8 on the road (13.0 a game); "star" 20 a game, 40 on his two second nights of a back-to-back
+  const offs = [0, 2, 4, 5, 7, 9, 11, 13, 15, 16, 18, 20, 22, 24, 26, 28], second = new Set([3, 9]);
+  const rowsS = offs.map((o, i) => { const home = i % 2 === 0;
+    return { d: day(o), h: home ? "AAA" : `O${i}`, a: home ? `O${i}` : "AAA", hs: 100 + (i % 3), as: 100 - (i % 3) + (i % 2 ? 4 : -4),
+      pl: { mid: [home ? 0 : 1, 1, 30, (home ? 18 : 8) + noise[i], home ? 7 : 3, 14], star: [home ? 0 : 1, 1, 34, (second.has(i) ? 40 : 20) + noise[i], second.has(i) ? 15 : 8, 18], [`x${i}`]: [home ? 1 : 0, 1, 30, 10, 4, 10] } }; });
+  const S = situationalLines({ rows: rowsS, names: { mid: "Mid Scorer", star: "Star One" }, slate: [], today: day(30) });
+  const mid = S.find((l) => l.id === "mid"), b2b = S.find((l) => l.id === "star" && l.cut === "b2b");
+  ok(SIT.ppg === 12 && SIT.mateMin === 15 && mid && mid.cut === "home" && /^Mid Scorer at home: 18\.\d points a game/.test(mid.text),
+    "situational (0.370.16; the user, 12/18: \"can drop 15 points a game to count as scorer to 12 points\"): a 13-point scorer's home / road split is a line", JSON.stringify(S.map((l) => l.text)).slice(0, 500));
+  ok(SIT.minB2B === 2 && SIT.teamMinB2B === 3 && b2b && /on the second night of a back-to-back: [34]\d\.\d points a game .*\(2 games\)/.test(b2b.text) && !S.some((l) => !l.id && l.cut === "b2b"),
+    "situational (0.370.16; \"can drop to 2 back-to-back second nights\"): a scorer's split on two second nights is a line; a team's still needs three", JSON.stringify(S.filter((l) => l.cut === "b2b").map((l) => l.text)));
+  // a line's rank is still measured from 15 points a game: nobody already listed moves
+  const starHome = S.find((l) => l.id === "star");
+  ok(SIT.rankPpg === 15 && mid?.score < 2.8 + 0.8 + 0.2 && starHome, "situational (0.370.16): the lift for how much he scores is still measured from 15, so a 13-point scorer's line starts under a 15-point one's", JSON.stringify([mid?.score, starHome?.score]));
+  const SPL = await import("../src/situations/splits.js"), CK = await import("../src/situations/checkpoints.js");
+  ok(SPL.SPLITS.ppg === 12 && SPL.SPLITS.rankPpg === 15 && CK.CHECK.ppg === 12 && CK.CHECK.rankPpg === 15 && /a scorer's \(12\+ points a game\)/.test(fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8")),
+    "scorers (0.370.16): the recent-stretch lines and the checkpoints count a scorer from 12 points a game, and the Trends page says so");
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
@@ -11796,7 +11840,7 @@ await bridgeChecks(ok, root);
   ok(SPL.SPLITS.ownFew === 3 && SPL.SPLITS.ownShare === 0.5 && barnes.length >= 1 && !barnes.some((l) => l.stretch === "q4" && l.dir === "up")
     && early.length === 3 && Math.abs(early.reduce((a, b) => a + b, 0) / 3 - 7.7) < 0.05 && Math.abs(late.reduce((a, b) => a + b, 0) / 10 - 7.8) < 0.05
     && barnes.some((l) => l.stretch === "clutch" && / before that, most of them last season \(1 this season, 35 last season\): /.test(l.text))
-    && mostlyLast.length >= 10 && mostlyLast.every((l) => /before that, most of them last season \(/.test(l.text)) && L.filter((l) => !(l.before?.lastSeason > l.before?.now)).every((l) => !/most of them last season/.test(l.text)) && someLast.length >= mostlyLast.length,
+    && mostlyLast.length >= 10 && mostlyLast.every((l) => /before that, (?:most|all) of them last season \(/.test(l.text)) && L.filter((l) => !(l.before?.lastSeason > l.before?.now)).every((l) => !/(?:most|all) of them last season/.test(l.text)) && someLast.length >= mostlyLast.length,
     "splits (0.288.0; the user, 12/8, of Barnes's 4th quarters \"7.8 … before that (3 this season, 76 last season): 4.2\" when his three earlier 4th quarters this season averaged 7.7: \"makes sense\" to \"say 'vs. last season', or require the rise inside this season\"): with three or more earlier games this season a change in points must show against them alone too, so that line is gone; a baseline that is mostly last season says so",
     JSON.stringify([barnes.map((l) => `${l.stretch} ${l.dir}`), early, late.reduce((a, b) => a + b, 0), mostlyLast.length, someLast.length]));
 

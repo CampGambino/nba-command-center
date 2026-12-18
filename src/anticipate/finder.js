@@ -35,7 +35,13 @@
  */
 import { teamFindings } from "./teamfinder.js";
 import { ord } from "../text.js";
-export const QUALIFY = { share: 0.6, games: 5 };       // on the league's lists: 60% of his team's games, at least 5
+// 0.370.16 (the user, 12/18, with https://www.nba.com/stats/help/statminimums: "here are the stat mimimums for league leaders.
+// that doesn't apply to all lists since some are not about the league leaders, and some are players who are leading the
+// league over a specific time span"): a season per-game list of the league's asks what the NBA asks, 70% of his team's games
+// (58 of 82; 7 of 10, 29 of 41 on its game-by-game table). 60% before, Claude's number. Not asked of a team's own leaders, of a
+// stretch or a month, or of totals. Not built: the NBA's exception (a player short of the games who would still lead if
+// his total were spread over the games required), which the page applies at the season's end.
+export const QUALIFY = { share: 0.7, games: 5 };       // on the league's lists: 70% of his team's games (the NBA's), at least 5
 export const PART = { top: 10, half: 25, max: 2 };     // a piece that would rank this high; at most two pieces in a line
 export const TEAMS = { min: 24, least: 3 };            // more than this many of the other 29 teams, with at least 3 of his own
 export const GAP = { ratio: 1.0, lists: 2 };
