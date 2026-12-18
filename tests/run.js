@@ -8500,6 +8500,32 @@ await bridgeChecks(ok, root);
     JSON.stringify([used.length, new Set(used).size, at("2026-11-11", "POR")?.m, at("2026-11-17", "MIN")?.m, at("2026-11-07", "IND")?.ms]));
 }
 
+// ---------- 0.370.3: a traded player's lines leave his old team's game (the home page review of 12/17, finding 2) ----------
+// On 12/17, the night after Denver traded Aaron Gordon to the Clippers, three lines about him were under ATL @ DEN: a
+// scoreless-quarter run, his usage rate and his season line. The site's own roster file had the trade. One check over
+// every line of tonight's list. The user, 12/18: "fix the 12/17 findings"; "Continue".
+{
+  const TN = await import("../src/anticipate/tonight.js"), { nameKey: nk } = await import("../src/names.js");
+  const watch = { today: "2026-12-17", games: [{ id: "1", awayTri: "ATL", homeTri: "DEN" }] };
+  const gordon = ["Aaron Gordon hasn't scored in the 2nd quarter in 5 straight games he played in it (31 minutes; 7 shots, 0 free throws)", "Aaron Gordon's usage rate is 11.1% over his last 8 games (since 11/24), down from 18.3% before (25.8 minutes a game, 29.5 before)", "Aaron Gordon this season (23 games): 10.0 PPG (lowest since '15-16)"];
+  const five = "DEN is 9-2 with Jamal Murray, Christian Braun, Cameron Johnson, Aaron Gordon, Nikola Jokić starting", mate = "Nikola Jokić averages 31.0 points in 4 games without Aaron Gordon and 26.2 in his other 20", hawk = "Aaron Hawk has scored 20+ in 5 straight games";
+  const prep = { today: "2026-12-17", stars: {}, lines: [
+    { kind: "pstreak", team: "DEN", player: "Aaron Gordon", key: "qzero|1|2", score: 3.2, text: gordon[0] }, { kind: "shift", team: "DEN", player: "Aaron Gordon", key: "usage|1", score: 4.1, text: gordon[1] }, { kind: "season", team: "DEN", player: "Aaron Gordon", key: "season|1|ppg", score: 2.6, text: gordon[2] },
+    { kind: "lineup", team: "DEN", key: "five|1", score: 3, needs: ["Jamal Murray", "Christian Braun", "Cameron Johnson", "Aaron Gordon", "Nikola Jokić"], text: five },
+    { kind: "sit", team: "DEN", player: "Nikola Jokić", mate: "Aaron Gordon", key: "sit|2", score: 3, text: mate }, { kind: "pstreak", team: "ATL", player: "Aaron Hawk", key: "pts|3", score: 3, text: hawk }] };
+  const moved = { [`DEN|${nk("Aaron Gordon")}`]: "LAC", [`LAC|${nk("Aaron Hawk")}`]: "ATL" };
+  const before = TN.tonightCandidates({ watch, prep }), after = TN.tonightCandidates({ watch, prep, moved }), T = (c) => c.all.map((l) => l.text), has = (c, t) => T(c).some((x) => x.startsWith(t.slice(0, 40)));
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(gordon.every((t) => has(before, t)) && has(before, five) && !before.left.length
+    && !gordon.some((t) => has(after, t)) && !has(after, five) && has(after, mate) && has(after, hawk)
+    && after.left.length === 4 && after.left.every((x) => x.name === "Aaron Gordon" && x.to === "LAC" && x.team === "DEN")
+    && TN.movedAway({ team: "DEN", player: "Aaron Gordon" }, null) === null && TN.movedAway({ team: "LAC", player: "Aaron Gordon" }, moved) === null && TN.movedAway({ team: "DEN", player: "Aaron Gordon" }, { [`DEN|${nk("Aaron Gordon")}`]: "FA" })?.to === "FA"
+    && /args\.moved\[`\$\{tri\}\|\$\{nk\(NAMES\[id\]\)\}`\] = now/.test(sj) && /no longer on the team: /.test(sj)
+    && fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "tonight.js"), "utf8") === fs.readFileSync(path.join(root, "src", "anticipate", "tonight.js"), "utf8"),
+    "tonight's list (0.370.3; the 12/17 review, finding 2): a line about a player whose team now is not the line's team is left off, whatever finder made it (a scoreless-quarter run, a usage shift, a season line), and so is a group with him in it; a teammate's split without him stays, and so do the lines of a player who came the other way; a waived player counts as moved; the build says what it left off",
+    JSON.stringify({ before: T(before), after: T(after), left: after.left }));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");

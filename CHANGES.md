@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.3 (2026-12-18): a traded player's lines leave his old team's game (the 12/17 review, finding 2)
+
+On 12/17, the night after Denver traded Aaron Gordon to the Clippers, the page had three lines about him under ATL @ DEN: "Aaron Gordon hasn't scored in the 2nd quarter in 5 straight games he played in it", his usage rate and "Aaron Gordon this season (23 games): 10.0 PPG". The site's own roster file had the trade.
+
+- **What** (`src/anticipate/tonight.js` `movedAway`, in `tonightCandidates` beside the injury report's check; `scripts/situations.js` `args.moved`): one check over every line of tonight's list, whatever finder made it. A line about a player, or a group with him in it (`needs`), goes when his team now is not the line's team. His team now is ESPN's rosters and the NBA's transactions, else his latest box score; a waived player counts. A teammate's line that names him ("without Gordon") is not touched. The build log says what was left off ("no longer on the team: …").
+- **Why:** `claude/site-review-2026-12-17.md`, finding 2 ("One check over the whole list would cover them all"); the user, 12/18: "fix the 12/17 findings", "Continue".
+- **Test:** 1 new (the three Gordon lines, a starting five with him, a teammate's split without him, a player who came the other way, a waived player); it stops on the published code. 1,718 pass. The 12/17 page's 293 ranked lines put through the check with that build's roster file: the three Gordon lines go and no other. Today's page, both builds in the same minute: 4 of 1,134 lines go, all under LAC @ MIA and all about the two Clippers sent to Denver in that trade (Rui Hachimura's usage rate and his 50 threes through 22 games; Derrick Jones Jr.'s three-point luck and his sat fourth quarters); nothing else changes.
+- **Unproven:** not seen on the published page. A traded player's lines do not move to his new team's game: he has none until he plays for it (Gordon has no line under LAC @ MIA tonight). A notes line that opens with a traded player's name but is not filed under him is not caught (none on 12/17 or today).
+
 ## 0.370.2 (2026-12-18): one NBA.com file a game (the 12/17 review, finding 1)
 
 The home page of 12/17 said "Second chance edge · POR: … the Trail Blazers allow 13.1 (4th fewest)" (in the Spotlight) and "Off turnovers edge · IND: The Trail Blazers score 15.8 points off turnovers a game (3rd fewest)". The box scores gave 14.1 (6th) and 17.0 (8th): neither was a line.

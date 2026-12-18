@@ -1470,7 +1470,21 @@ export function idleRun(line, idle, today) {
   const days = today && x.last ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${x.last}T12:00:00Z`)) / 864e5) : 0;
   return days >= IDLE.days || x.sat >= IDLE.sat ? { ...x, days } : null;
 }
-export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries = null, facts = null, records = null, matchups = null, national = null, rest = null, form = null, fouls = null, prep = null, featlive = null, elig = null, pedigree = null, rosters = null, idle = null, seasonGames = null }) {
+/**
+ * 0.370.3 (the home page review of 12/17, finding 2: "Aaron Gordon hasn't scored in the 2nd quarter in 5 straight games he
+ * played in it", his usage rate and his season line under ATL @ DEN the night after Denver traded him to the Clippers; the
+ * site's own roster file had the trade). Some finders left a traded player out and some did not, so this is one check
+ * over every line of tonight's list, as the injury report's is: a line about a player (or a group with him in it) whose
+ * team now is not the line's team goes. `moved`: { "TRI|namekey": his team now, "FA" for none } (the build's: everyone
+ * who played for TRI this season and is elsewhere by ESPN's rosters and the NBA's transactions, else by his latest box
+ * score). A line that names him without being his (a teammate's "without Gordon" split) is not this check's.
+ */
+export function movedAway(line, moved) {
+  if (!moved || !line?.team) return null;
+  for (const n of [line.player, ...(line.needs || [])]) { const to = n && moved[`${line.team}|${nameKey(n)}`]; if (to) return { name: n, to }; }
+  return null;
+}
+export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries = null, facts = null, records = null, matchups = null, national = null, rest = null, form = null, fouls = null, prep = null, featlive = null, elig = null, pedigree = null, rosters = null, idle = null, moved = null, seasonGames = null }) {
   const games = (watch.games || []).map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start }));
   const teams = new Set(games.flatMap((g) => [g.away, g.home])), oppOf = new Map(games.flatMap((g) => [[g.away, g.home], [g.home, g.away]]));
   // The injury report overrules the rest: a player listed Out or Doubtful loses his other lines
@@ -1508,8 +1522,11 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   // 0.334.0 (the user, 12/15: "yes to folding"): one claim told twice is one line (src/anticipate/overlaps.js foldTwins)
   const twins = foldTwins(withoutRepeats(withoutSameStretch(withoutSaidRuns(mergeOverlaps(merged)))), (l) => lineRank(l, { prom: promOf(l, prep?.stars || {}) }));
   covered.push(...(twins.covered || []));
+  const left = [];   // 0.370.3: lines dropped for a player who has changed teams (the build's log says them)
   const others = twins
     .flatMap((l) => {
+      const mv = movedAway(l, moved);   // 0.370.3: a player who is no longer on the line's team
+      if (mv) { left.push({ text: l.text, team: l.team, ...mv }); return []; }
       const st = l.player ? listed.get(`${l.team}|${nameKey(l.player)}`) : null;
       if (st === "Out" || st === "Doubtful") return [];
       // 0.333.4: the same for a notes line that opens with an out player's name (either team's), and a run of a player who
@@ -1553,7 +1570,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
     const also = [...new Set([...(first.also || []), ...(l.also || []), drop.team].filter((t) => t && t !== keep.team))];
     all[i] = also.length ? { ...keep, also } : keep;
   }
-  return { games, all, covered };
+  return { games, all, covered, left };
 }
 
 // 0.208.10 (the user, 12/1, "Yes" to ranking the game cards like the home page): a card is its game's best lines by the home

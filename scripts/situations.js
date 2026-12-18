@@ -1997,11 +1997,12 @@ try {
       const { nameKey: nk } = await import("../src/names.js");
       const latest = {}; for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) latest[id] = v[0] === 0 ? g.h : g.a;
       const nowOf = (id) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : latest[id]);
-      args.rosters = {}; args.idle = {};
+      args.rosters = {}; args.idle = {}; args.moved = {};   // 0.370.3: moved, everyone who played for a team this season and is on another now
       for (const [tri, gs0] of Object.entries(perTeam)) {
         const gs = [...gs0].sort((x, y) => x.d.localeCompare(y.d)), lastAt = {};
         gs.forEach((g, i) => { for (const [id, v] of Object.entries(g.pl)) if (Number(v[1]) > 0 || (g.z || []).includes(id)) lastAt[id] = i; });
         args.rosters[tri] = Object.keys(lastAt).filter((id) => NAMES[id] && nowOf(id) === tri).map((id) => NAMES[id]);
+        for (const id of Object.keys(lastAt)) { const now = nowOf(id); if (NAMES[id] && now && now !== tri) args.moved[`${tri}|${nk(NAMES[id])}`] = now; }
         for (const [id, i] of Object.entries(lastAt)) if (NAMES[id] && i < gs.length - 1) args.idle[`${tri}|${nk(NAMES[id])}`] = { last: gs[i].d, sat: gs.length - 1 - i };
       }
     } catch (e) { console.error(`rosters and idle players not read: ${e.message}`); }
@@ -2065,6 +2066,7 @@ try {
       // 0.256.0: the league list's two tellings of one lead ("has the most rebounds…" and "leads the NBA in rebounding…") made one
       if (Array.isArray(args.prep?.finds)) { const { mergeOverlaps } = await import("../src/anticipate/overlaps.js"); args.prep.finds = mergeOverlaps(args.prep.finds); }
       const cand = tonightCandidates(args);
+      if (cand.left?.length) console.log(`no longer on the team: ${cand.left.length} lines left off tonight's list (${[...new Set(cand.left.map((x) => `${x.name}, ${x.team} to ${x.to}`))].join("; ")})`);
       for (const l of cand.all) if (l.player) l.player = ACCENTS.get(l.player) || l.player;   // 0.145.0: one spelling per player (the line's text stays as built)
       const seenFile = path.join(root, "history", "briefing-seen.json");
       // 0.157.0: record lines lost their "(4× MVP)"; the saved keys of lines seen with it are read without it, so those
