@@ -506,6 +506,33 @@ for (const [team, r] of Object.entries(results)) {
           && /\.\.\.\(i\.qualifier \? \{ qualifier: i\.qualifier \} : \{\}\)/.test(BS),
           "watch (0.244.0): a list of a season's first N games is no chase once he has played N (left out, as a stale item is); the subset reaches watch.json, so NBA Live never puts the all-time or franchise board on its back",
           JSON.stringify({ pick: pick && [pick.player, pick.stat], done: [done.stale, done.note], open: [open.stale, open.pTonight, open.qualifier], teen: teen.stale }));
+        // 0.367.0 (the user, 12/17, of "Kingston Flemings (ATL) — chasing Wes Matthews (#1) in franchise history (list: by a
+        // rookie) · 17 on the list · 18 Wes Matthews (1st)", the Hawks' most assists in a game by a rookie read as a count
+        // that grows: "what is this alert tracker?", "fix it")
+        {
+          const { gameSizedList, GAME_MOST, GAME_LIST } = await import("../src/anticipate/watch.js");
+          const kf = { kind: "pass", stat: "ast", current: 17, passing: { player: "Wes Matthews", total: 18, rank: 1 } };
+          const pure = gameSizedList(kf, { current: 17, espn: { value: 106 } }) === true
+            && gameSizedList(kf, { current: 17, espn: { value: 23 } }) === false                                   // a page one game behind
+            && gameSizedList({ ...kf, passing: { player: "X", total: 3400 } }, { current: 17, espn: { value: 106 } }) === false   // the leader's number is no single game
+            && gameSizedList({ ...kf, kind: "round", passing: null }, { current: 17, espn: { value: 106 } }) === false
+            && gameSizedList({ ...kf, stat: "gp" }, { current: 17, espn: { value: 106 } }) === false && gameSizedList(kf, { current: 17 }) === false
+            && GAME_MOST.ast === 30 && GAME_MOST.pts === 100 && GAME_LIST.times === 2;
+          // on the Hornets' notes: a pass in a box-score stat by a player with games on file, rewritten as a list of single games
+          const cand = cha.filter((m) => m.kind === "pass" && GAME_MOST[m.stat] && wi(m.player, m.stat)?.pTonight != null);
+          const base = cand[0], row = (cur, top, extra = {}) => [{ ...base, current: cur, target: top + 1, need: top + 1 - cur, tieAt: top - cur, passing: { ...base.passing, total: top }, ...extra }];
+          const run = async (ms, more = {}) => (await buildWatch({ team: "CHA", notesDate: "2026-11-09", milestones: ms, espn, today: "2026-11-09", sims: 300, ...more })).items[0];
+          const one = base && await run(row(1, 2));                                    // 1 and 2: a game of his has had 1; he has many more in all
+          const big = base && await run(row(1, 5000));                                 // the leader has 5,000: a running list, however far off his number is
+          const high = base && await run(row(GAME_MOST[base.stat] - 1, GAME_MOST[base.stat]), { gameBest: () => null });   // no game of his on file has that many
+          const viaLogs = base && await run(row(GAME_MOST[base.stat] - 1, GAME_MOST[base.stat]), { gameBest: () => GAME_MOST[base.stat] });   // the career logs have such a game
+          const WS = fs.readFileSync(path.join(root, "src", "site", "build.js"), "utf8");
+          ok(pure && base && one.stale === true && /^the list is of single games, not a running total: his 1 is a game he has had \(his best on file is \d+\) and he has \d+ in all$/.test(one.note) && one.pTonight == null
+            && !big.stale && !high.stale && viaLogs.stale === true && new RegExp(`best on file is ${GAME_MOST[base.stat]}\\)`).test(viaLogs.note)
+            && /player-logs-career\.json\.gz/.test(WS) && /rivalOf, gameBest \}\);/.test(WS),
+            "watch (0.367.0): a printed list whose leader's number is one a single game can hold, on which a player's number is one a game of his has reached while his own total is at least twice it, is a list of single games: the item is left out as a stale one is, with the reason; a leader with a running total's number, a number no game of his has reached, a round-number item and a page a game behind are as before; the build passes each player's best game from the career logs",
+            JSON.stringify({ pure, base: base && [base.player, base.stat, base.current, base.passing], one: one && [one.stale, one.note, one.tracking], big: big && [big.stale, big.note, big.tracking], high: high && [high.stale, high.note, high.tracking], viaLogs: viaLogs && [viaLogs.stale, viaLogs.note, viaLogs.tracking] }));
+        }
         const { subsetLabel } = await import("../src/notes/parse.js");
         ok(subsetLabel("3FGM THROUGH 20 GAMES IN HAWKS HISTORY THREES", "3-pointers") === "3fgm through 20 games" && subsetLabel("MOST STEALS BY A ROOKIE, MAVS HISTORY", "steals") === "steals by a rookie"
           && subsetLabel("MOST POINTS BY A ROOKIE, TRAIL BLAZERS HISTORY", "points") === "points by a rookie",

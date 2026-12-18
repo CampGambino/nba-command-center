@@ -43,7 +43,35 @@ export function reportRow(report, team, player) {
   return (report?.rows || []).find((r) => r.team === team && sameName(r.name, player)) || null;
 }
 
-export async function buildWatch({ team, notesDate, milestones, espn, today, sims = 4000, nba = null, verified = null, guideBase = null, report = null, rivalOf = null }) {
+/**
+ * A printed list of single games is not a running total (0.367.0).
+ *
+ * The user, 12/17, of the card "Kingston Flemings (ATL) — chasing Wes Matthews (#1) in franchise history (list: by a
+ * rookie) · 0 assists by a rookie tonight · 17 on the list · 18 Wes Matthews (1st)": "what is this alert tracker?"; told
+ * what it was, "fix it". The Hawks' notes print the most assists in a game by a rookie (Matthews 18, Flemings 17; their own
+ * sentence: "his 17 helpers are the second-most by a rookie in franchise history"). The list was read as a count that grows,
+ * so the card needed 2 more assists, gave that 80% and would have said PASSED at his second assist; on 12/14 the same
+ * rung was scored a hit (needed 2, got 6) and the notes still said 17 three days later. He had 106 assists.
+ *
+ * The rule, for every team's lists, and only for a pass on a printed list (the name above him has a number):
+ *   1. the leader's number is one a single game can hold (GAME_MOST, the NBA's single-game records), and
+ *   2. his own total in the list's scope, by the box scores, is at least GAME_LIST.times his printed number (a page that
+ *      is a game or two behind is never that far off), and
+ *   3. his printed number is one a game of his has reached (the games on file: this season, last season, and the career
+ *      logs when the build passes them).
+ * Then the list is of single games: nothing he does tonight counts up on it, and the item is left out as a stale one is
+ * (no card, no line), with the reason on it. Any one of the three missing and the item is as before, in Review.
+ * Not done: a chase of the single-game mark itself (19 assists in the game); and a mark set in a game not on file.
+ */
+export const GAME_MOST = { pts: 100, reb: 55, ast: 30, stl: 11, blk: 17, fg3m: 14, fgm: 36, ftm: 28 };
+export const GAME_LIST = { times: 2 };
+export function gameSizedList(m, t) {
+  if (!m || m.kind !== "pass" || m.passing?.total == null) return false;
+  const most = GAME_MOST[m.stat], cur = Number(t?.current ?? m.current), all = Number(t?.espn?.value);
+  return most != null && Number(m.passing.total) <= most && Number.isFinite(cur) && cur > 0 && Number.isFinite(all) && all >= GAME_LIST.times * cur;
+}
+
+export async function buildWatch({ team, notesDate, milestones, espn, today, sims = 4000, nba = null, verified = null, guideBase = null, report = null, rivalOf = null, gameBest = null }) {
   const tracked = await trackMilestones({ team, notesDate, milestones, espn, nba, today, verified, guideBase });
   const warnings = [...tracked.warnings], problems = [...tracked.problems];
   let tonightGame = null;
@@ -89,6 +117,30 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
     const log = await (espn.gameLogNow || espn.gameLog)(id, seasonEndYear(today));
     if (!log.ok) return inBoxes;
     return log.data.types.filter((t) => /regular season/i.test(t.name) && !t.playIn).flatMap((t) => t.games).filter((g) => g.date == null || String(g.date).slice(0, 10) < today).length;
+  }
+  // 0.367.0: whether a game of his on file has reached `n` in a stat, and his best there. Looked up in the order that
+  // costs least, stopping once a game reaches it: the box scores read here (the team's last 20 games); the career logs
+  // through last season when the build passes them (gameBest); this season's ESPN game log when the team has played more
+  // games than were read; last season's ESPN game log only when there are no career logs.
+  const bestCache = new Map();
+  async function bestGameOf(id, stat, n) {
+    const key = `${id}|${stat}|${n}`;
+    if (bestCache.has(key)) return bestCache.get(key);
+    let best = null;
+    const take = (v) => { if (Number.isFinite(v) && (best == null || v > best)) best = v; };
+    const done = () => best != null && best >= n;
+    const fromLog = async (fn, yr) => {
+      try {
+        const log = fn ? await fn(id, yr) : null;
+        if (log?.ok) for (const g of log.data.types.filter((x) => /regular season/i.test(x.name) && !x.playIn).flatMap((x) => x.games)) take(g.stats?.[stat]);
+      } catch { /* a log that can't be read adds nothing */ }
+    };
+    for (const { box } of boxes) { const l = box.players.find((p) => p.id === id); if (l?.played) take(l.stats?.[stat]); }
+    if (!done() && gameBest) take(gameBest(id, stat));
+    if (!done() && teamPlayed > boxes.length) await fromLog(espn.gameLogNow || espn.gameLog, seasonEndYear(today));
+    if (!done() && !gameBest) await fromLog(espn.gameLog, lastSeason);
+    bestCache.set(key, best);
+    return best;
   }
   async function formOf(id) {
     if (formCache.has(id)) return formCache.get(id);
@@ -137,6 +189,15 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
       else if (t.corrected) { it.stale = true; it.note = `already passed: the notes' total was last season's (${t.corrected.from}); now ${t.current} vs ${t.target}`; }
       else { it.stale = true; it.note = `the notes list a mark he had already passed (${t.current} vs ${t.target})`; }
       continue;
+    }
+    // 0.367.0: a list of single games read as a running total (gameSizedList, above)
+    if (gameSizedList(m, t)) {
+      const best = await bestGameOf(t.espnId, m.stat, Number(t.current));
+      if (best != null && best >= Number(t.current)) {
+        it.stale = true;
+        it.note = `the list is of single games, not a running total: his ${t.current} is a game he has had (his best on file is ${best}) and he has ${t.espn.value} in all`;
+        continue;
+      }
     }
     if (!upcoming.length) { it.note = "no upcoming games"; continue; }
     // 0.244.0 (the user, 12/4: "he has played 21 games already this season. why is this displaying"): a list of a season's

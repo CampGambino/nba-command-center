@@ -93,6 +93,14 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
     const { makeSampler } = await import("../anticipate/model.js");
     rivalOf = rivalLookup(teamFiles, { tonightTeams, statusOf, makeSampler });
   } catch (err) { console.error(`pass rivals skipped: ${err.message}`); }
+  // 0.367.0: each player's best single game before this season, from the career logs: with this season's game logs it
+  // tells a printed list of single games from a running total (src/anticipate/watch.js gameSizedList)
+  let gameBest = null;
+  try {
+    const zlib = await import("node:zlib");
+    const C = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), col = Object.fromEntries(C.columns.map((c, i) => [c, i]));
+    gameBest = (id, stat) => { const rows = C.players?.[String(id)], i = col[stat]; if (!rows || i == null) return null; let b = null; for (const r of rows) if (Number.isFinite(r[i]) && (b == null || r[i] > b)) b = r[i]; return b; };
+  } catch { /* no career logs: this season's and last season's game logs only */ }
   const reports = [], teams = [];
   for (const e of entries) {
     const base = { team: e.team, notesStatus: e.notes?.status || "local", notesWhy: e.notes?.why || e.notes?.error || null, verifiedFormat: VERIFIED_FORMATS.has(e.team) };
@@ -106,7 +114,7 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
     let watchItems = [], tonightGame = null;
     if (parsed) {
       // 0.163.0: notes with a misprinted date are tonight's (src/notes/watcher.js misprintedDate): no game came after them
-      const w = await buildWatch({ team: e.team, notesDate: e.notes?.misprint ? e.notes.misprint.date : parsed.meta.gameDate, milestones: parsed.milestones, espn, nba, today, verified, guideBase, report, rivalOf });
+      const w = await buildWatch({ team: e.team, notesDate: e.notes?.misprint ? e.notes.misprint.date : parsed.meta.gameDate, milestones: parsed.milestones, espn, nba, today, verified, guideBase, report, rivalOf, gameBest });
       reports.push({ ...w, opponent: parsed.meta.opponent, notesStatus: base.notesStatus });
       watchItems = w.items; tonightGame = w.tonightGame; problems.push(...w.problems);
     }

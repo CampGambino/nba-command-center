@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.367.0 (2026-12-17): a printed list of single games is not a running total
+
+NBA Live showed "Kingston Flemings (ATL) — chasing Wes Matthews (#1) in franchise history (list: by a rookie) · 0 assists by a rookie tonight · 17 on the list · 18 Wes Matthews (1st) · pre-game 80%". The Hawks' notes print the most assists in a game by a rookie (their own sentence: "his 17 helpers are the second-most by a rookie in franchise history"). The list was read as a count that grows, so the card needed 2 more assists and would have said PASSED at his second. On 12/14 the same rung was scored a hit (needed 2, got 6) and the notes still said 17 three days later. He has 106 assists.
+
+- **What** (`src/anticipate/watch.js` `gameSizedList`, `GAME_MOST`, `GAME_LIST`, `bestGameOf`; `src/site/build.js` passes `gameBest`): a pass on a printed list is a list of single games when all three hold, and is then left out as a stale item is (no card, no line), with the reason on the item:
+  1. the leader's number is one a single game can hold (the NBA's single-game records: 100 points, 55 rebounds, 30 assists, 11 steals, 17 blocks, 14 threes, 36 field goals, 28 free throws);
+  2. the player's own total in the list's scope, by the box scores, is at least twice his printed number (a page a game or two behind is never that far off);
+  3. his printed number is one a game of his has reached, from the games on file (the box scores read, the career logs through last season, this season's ESPN game log).
+  Any one missing and the item is as before, in Review. A rule for every team's lists; the bars (twice; the records table) are Claude's.
+- **Why:** the user, 12/17, with the card: "what is this alert tracker?"; told what it was and that it counted wrong: "fix it".
+- **Test:** 1 new, on the Hornets' notes (a rung rewritten as a list of single games is left out with the reason; a leader with a running total's number, a number no game of his has reached, a round-number item and a page a game behind are as before); it stops on the missing function on the published code. 2,015 pass. The Hawks' rung run against live ESPN data on the published code and the new: 84% tonight before; left out after, "his 17 is a game he has had (his best on file is 17) and he has 106 in all". On today's published Watch List 2 of 38 pass rungs have a leader's number that small; the other (Alexander-Walker, points) was already left out.
+- **Unproven:** not seen on a built `watch.json` (the notes step runs on GitHub). Tonight's card is already on his screen and stays until NBA Live is refreshed. Not built: a chase of the single-game mark itself (19 assists in the game); a list whose title says "in a game" being read as one from its title (the Hawks' title was not seen); "the notes' number did not move after his last game" as a second sign (it needs each list's number kept from day to day). A mark set in a game not on file is not caught.
+
 ## 0.366.0 (2026-12-17): the Splits page's Stands out box, the point first and one stat drawn
 
 The box was a sentence a row, every number at the same weight, ending in "1 in 111,111". It is now the mock-up he approved.
