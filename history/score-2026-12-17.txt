@@ -1,0 +1,24 @@
+HIT   97%  DEN DeMar DeRozan: record (records): pass Sam Perkins in games (needed 1, got 1)
+HIT   96%  DEN DeMar DeRozan: record (records): pass Stephen Curry in points (needed 1, got 12)
+HIT   96%  IND Aaron Nesmith: 1000 rebounds (needed 1, got 2)
+HIT   83%  DAL Santi Aldama: 3000 points (needed 2, got 23)
+HIT   82%  DAL Cooper Flagg: 500 assists (needed 5, got 13)
+HIT   73%  DEN DeMar DeRozan: record (records): 7000 free throws (needed 2, got 8)
+HIT   69%  DEN DeMar DeRozan: record (records): pass Hakeem Olajuwon in points (needed 7, got 12)
+HIT   65%  DEN Jamal Murray: 250 blocks (needed 1, got 1)
+HIT   65%  DEN DeMar DeRozan: 7000 free throws (needed 2, got 8)
+HIT   49%  DAL Naji Marshall: 4000 points (needed 9, got 15)
+miss  16%  POR Donovan Clingan: 300 assists (needed 4, got 3)
+miss  13%  DAL Zaccharie Risacher: 700 field goals (needed 8, got 4)
+miss  12%  PHI Caleb Love: 200 field goals (needed 8, got 0)
+HIT   10%  PHI Dean Wade: 400 assists (needed 3, got 4)
+HIT    2%  DAL Cooper Flagg: pass Lebron James (needed 11, got 13)
+
+80 calls scored, Brier 0.032 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n= 66  predicted 0%  happened 2%
+  5-25%    n=  4  predicted 13%  happened 25%
+  25-50%   n=  1  predicted 49%  happened 100%
+  50-75%   n=  4  predicted 68%  happened 100%
+  75-95%   n=  2  predicted 82%  happened 100%
+  95-100%  n=  3  predicted 96%  happened 100%
+calls given 5%+: 14, happened 11, expected 8.3, Brier 0.114

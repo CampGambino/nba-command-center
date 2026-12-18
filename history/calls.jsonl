@@ -1970,3 +1970,17 @@
 {"d":"2026-12-16","team":"CHA","player":"Dennis Schroder","what":"4500 assists","need":9,"got":2,"p":0.051,"hit":false,"stat":"ast","pPlay":0.97,"played":true}
 {"d":"2026-12-16","team":"BKN","player":"Day'Ron Sharpe","what":"1700 rebounds","need":14,"got":11,"p":0.051,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
 {"d":"2026-12-16","team":"NYK","player":"Jalen Brunson","what":"record (records): 763 3-pointers","need":6,"got":1,"p":0.05,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-17","team":"DEN","player":"DeMar DeRozan","what":"record (records): pass Sam Perkins in games","need":1,"got":1,"p":0.974,"hit":true,"stat":"gp","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-17","team":"DEN","player":"DeMar DeRozan","what":"record (records): pass Stephen Curry in points","need":1,"got":12,"p":0.961,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-17","team":"IND","player":"Aaron Nesmith","what":"1000 rebounds","need":1,"got":2,"p":0.959,"hit":true,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"DAL","player":"Santi Aldama","what":"3000 points","need":2,"got":23,"p":0.827,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"DAL","player":"Cooper Flagg","what":"500 assists","need":5,"got":13,"p":0.821,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"DEN","player":"DeMar DeRozan","what":"record (records): 7000 free throws","need":2,"got":8,"p":0.733,"hit":true,"stat":"ftm","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-17","team":"DEN","player":"DeMar DeRozan","what":"record (records): pass Hakeem Olajuwon in points","need":7,"got":12,"p":0.692,"hit":true,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-17","team":"DEN","player":"Jamal Murray","what":"250 blocks","need":1,"got":1,"p":0.654,"hit":true,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"DEN","player":"DeMar DeRozan","what":"7000 free throws","need":2,"got":8,"p":0.646,"hit":true,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"DAL","player":"Naji Marshall","what":"4000 points","need":9,"got":15,"p":0.492,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"POR","player":"Donovan Clingan","what":"300 assists","need":4,"got":3,"p":0.163,"hit":false,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"DAL","player":"Zaccharie Risacher","what":"700 field goals","need":8,"got":4,"p":0.126,"hit":false,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-17","team":"PHI","player":"Caleb Love","what":"200 field goals","need":8,"got":0,"p":0.121,"hit":false,"stat":"fgm","pPlay":0.95,"played":false}
+{"d":"2026-12-17","team":"PHI","player":"Dean Wade","what":"400 assists","need":3,"got":4,"p":0.103,"hit":true,"stat":"ast","pPlay":0.95,"played":true}
