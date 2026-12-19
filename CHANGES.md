@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.31 (2026-12-19): nbalive.json's offensive fouls by team, from ESPN's plays
+
+- **What:** `docs/data/nbalive.json` gains `offFouls` (`src/nba/livefile.js` `teamOffFouls`; the step in `scripts/situations.js`): for each team, finished games, offensive fouls committed and a game, most first, counted from the Game Flow files (`docs/data/flow/<year>/`): each play of class "foul" that ESPN types "Offensive Foul", given to the team the play names. `docs/NBA-LIVE.md` names the fields. With this the file has every block NBA Live asked for but technical fouls, left out by his call.
+- **Why:** the user's call through NBA Live's note of 12/19: "Offensive fouls: yes; NBA Live's daily check will compare them with Hoops Junkie's numbers"; his "continue" (11:56 AM).
+- **Test:** 1 new, failing on the published code (and the 0.370.29 check reads further down the page). 2,079 pass. Real data: 1,326 offensive fouls in 410 games through 12/18; every one of the 1,326 plays names a player on the team it is given to; each team's games equal the store's; Memphis 73 in 29 games, the most; Miami 27 in 27 and Philadelphia 27 in 28, the fewest. The league's 243 charges drawn (NBA.com) sit inside the 1,326, as they must.
+- **Unproven:** not checked against an outside count; NBA Live's daily comparison with Hoops Junkie is the first. ESPN has no separate type for a charge this season, so the count cannot be split into charges and other offensive fouls from this source. Loose-ball fouls by the offense are not offensive fouls here (ESPN types them "Loose Ball Foul").
+
 ## 0.370.30 (2026-12-19): nbalive.json's advanced block, from NBA.com's dashboards [data]
 
 - **What:** `docs/data/nbalive.json` gains `advanced` (`src/nba/advanced.js`): for the 30 teams, games, pace, offensive, defensive and net rating, TS%, eFG%, REB%, OREB%, AST%, TOV%, AST/TO with NBA.com's own ranks, and 3PA rate and FT rate computed from the store's box totals and ranked here; for every player, both ids, name, team, games, minutes a game, on-court ratings, TS%, eFG%, usage, AST%, REB%, TOV%, AST/TO from NBA.com, and STL%, BLK% and PER computed. Every percentage is per 100, and `computed` lists what is ours. The overnight pull (`tools/fetch-rotations.mjs`) reads the dashboards as its last step into `history/nbacom/<season>/advanced.json`; `tools/fetch-advanced.mjs --if-stale` is the midday retry. This release carries a first `advanced.json`, read 12/19 at 9:17 AM. `docs/NBA-LIVE.md` names every field.

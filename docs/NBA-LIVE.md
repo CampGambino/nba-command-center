@@ -497,8 +497,12 @@ block that could not be read keeps the last copy, so a block can be older than `
   - `computed` names what is worked out here from box totals and not NBA.com's: teams `fg3aRate` (FG3A/FGA x 100) and
     `ftRate` (FTA/FGA x 100); players `per` (Hollinger's, league average 15 by minutes, a traded player measured against
     his team now), `stlPct` and `blkPct` (Basketball Reference's forms).
-- Not in the file: technical fouls (the user, 12/19: rescinded ones would make some totals wrong). Not yet in the file:
-  offensive fouls.
+- `offFouls`: `{ through, source, teams: [{ team, g, offFouls, offFoulsPg }] }` (0.370.31). Offensive fouls committed,
+  most first, counted from ESPN's play-by-play: every play ESPN types "Offensive Foul" (a charge is one; ESPN has no
+  separate type for it this season), given to the team that committed it. `g` is that team's finished games with plays
+  on file; `through` is the last of them. It can run a day ahead of `hustle` (ESPN's plays are read by every build;
+  NBA.com's hustle box scores overnight).
+- Not in the file: technical fouls (the user, 12/19: rescinded ones would make some totals wrong).
 
 ## 2. Game Flow in a frame (the embed)
 

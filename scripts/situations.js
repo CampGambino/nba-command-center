@@ -749,7 +749,12 @@ try {
     let advanced = prev?.advanced || null;
     try { const { advancedBlock } = await import("../src/nba/advanced.js"); const af = path.join(dir, "advanced.json");
       if (fs.existsSync(af)) { const A = advancedBlock({ adv: JSON.parse(fs.readFileSync(af, "utf8")), rows, names: NAMES }); if (A && A.teams.length === 30 && A.players.length >= 100) advanced = A; } } catch { /* the last copy stands */ }
-    fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(advanced ? { advanced } : {}), ...(hustle ? { hustle } : {}) }));
+    // 0.370.31: offensive fouls by team, counted from ESPN's plays (the Game Flow files); the last copy stands when none can be read
+    let offFouls = prev?.offFouls || null;
+    try { const { teamOffFouls } = await import("../src/nba/livefile.js"); const fd = path.join(root, "docs", "data", "flow", String(Number(SEASON.slice(0, 4)) + 1)), fl = [];
+      if (fs.existsSync(fd)) for (const f of fs.readdirSync(fd).filter((f) => /^\d+\.json$/.test(f))) { try { fl.push(JSON.parse(fs.readFileSync(path.join(fd, f), "utf8"))); } catch { /* a broken file is not counted */ } }
+      const dayById = new Map((rows || []).map((g) => [String(g.id), g.d])); const O = teamOffFouls(fl, (id) => dayById.get(id) || null); if (O.teams.length === 30) offFouls = { through: O.through, source: "ESPN play-by-play: plays typed \"Offensive Foul\" (a charge is one), by the team that committed them", teams: O.teams }; } catch { /* the last copy stands */ }
+    fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(advanced ? { advanced } : {}), ...(hustle ? { hustle } : {}), ...(offFouls ? { offFouls } : {}) }));
     console.log(`nbalive.json: ${nbaIds ? Object.keys(nbaIds.games).length : 0} NBA game ids for ${today}; charges for ${hustle ? hustle.teams.length : 0} teams through ${hustle?.through || "n/a"}; advanced ${advanced ? `${advanced.teams.length} teams, ${advanced.players.length} players through ${advanced.through}` : "none"}`);
   } catch (e) { warnings.push(`nbalive.json could not be written (${e.message}); NBA Live falls back to its own source`); }
   HIGHS_ALLOWED = H.allowed || null;

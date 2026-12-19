@@ -9030,6 +9030,19 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.31: nbalive.json's offensive fouls by team, from ESPN's plays (the user's call, 12/19: "Offensive fouls: yes") ----------
+{
+  const LF = await import("../src/nba/livefile.js"), fn = LF.teamOffFouls || (() => ({ through: null, teams: [] }));
+  const fl = (id, time, status, away, home, a) => ({ id, g: { time, status }, t: [{ tri: away }, { tri: home }], d: ["jumpball", "foul", "turnover"], s: ["Jumpball", "Offensive Foul", "Offensive Foul Turnover", "Shooting Foul", "Loose Ball Foul", "Offensive Charge"], a });
+  const O = fn([fl("1", "2026-12-17T19:00Z", "Final", "BOS", "MIA", [[1, 700, 0, 1, 1, "9"], [1, 700, 0, 2, 2, "9"], [2, 300, 1, 1, 3, "8"], [3, 100, 0, 1, 5, "9"], [4, 50, 1, 1, 1, "8"], [4, 40, 1, 1, 4, "8"]]),
+    fl("2", "2026-12-19T03:30Z", "Final/OT", "MIA", "NYK", [[1, 600, 1, 1, 1, "7"]]), fl("3", "2026-12-20T00:00Z", "In Progress", "BOS", "NYK", [[1, 600, 0, 1, 1, "9"]])]);   // game 2 tipped 10:30 PM Eastern on 12/18
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  ok(O.through === "2026-12-18" && fn([fl("2", "2026-12-19T03:30Z", "Final", "MIA", "NYK", [])], () => "2026-12-17").through === "2026-12-17" && JSON.stringify(O.teams) === '[{"team":"BOS","g":1,"offFouls":2,"offFoulsPg":2},{"team":"MIA","g":2,"offFouls":1,"offFoulsPg":0.5},{"team":"NYK","g":1,"offFouls":1,"offFoulsPg":1}]'
+    && /let offFouls = prev\?\.offFouls \|\| null;/.test(sj) && /\.\.\.\(offFouls \? \{ offFouls \} : \{\}\)/.test(sj) && /`offFouls`: `\{ through, source, teams: \[\{ team, g, offFouls, offFoulsPg \}\] \}`/.test(page),
+    "nbalive.json offensive fouls (0.370.31; the user's call through NBA Live's note of 12/19: \"Offensive fouls: yes; NBA Live's daily check will compare them with Hoops Junkie's numbers\"): one for each play of class foul typed Offensive Foul or Offensive Charge, to the team the play names; the turnover ESPN writes beside it, a shooting or loose-ball foul and a game not final are not counted; a game with none still counts as a game; the day is the store's (Eastern), not the file's UTC time; docs/NBA-LIVE.md names the fields",
+    JSON.stringify(O));
+}
+
 // ---------- 0.370.30: nbalive.json's advanced block (NBA Live's notes and the user's calls, 12/19) ----------
 {
   let AD = null; try { AD = await import("../src/nba/advanced.js"); } catch { AD = null; }
@@ -9063,7 +9076,7 @@ await bridgeChecks(ok, root);
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
   ok(!!LF && JSON.stringify(I.games) === '{"401910133":"0022600384","401910137":"0022600390"}' && I.missing.join() === "UTA@BOS,CHA@OKC"
     && C.through === "2026-12-17" && JSON.stringify(C.teams) === '[{"team":"GSW","g":2,"charges":3,"chargesPg":1.5},{"team":"BOS","g":1,"charges":1,"chargesPg":1},{"team":"PHI","g":1,"charges":0,"chargesPg":0}]'
-    && /"docs", "data", "nbalive\.json"/.test(sj) && /prev\.nbaIds\.date === today \? prev\.nbaIds : null/.test(sj) && /`data\/nbalive\.json`/.test(page) && /technical/i.test(page.slice(page.indexOf("`data/nbalive.json`"), page.indexOf("`data/nbalive.json`") + 2500)),
+    && /"docs", "data", "nbalive\.json"/.test(sj) && /prev\.nbaIds\.date === today \? prev\.nbaIds : null/.test(sj) && /`data\/nbalive\.json`/.test(page) && /technical/i.test(page.slice(page.indexOf("`data/nbalive.json`"), page.indexOf("`data/nbalive.json`") + 8000)),
     "nbalive.json (0.370.29; NBA Live's ask and the user's calls, pasted 12/19: \"NBA game ids keyed by ESPN event id: yes\", \"Charges drawn: yes\", \"Technical fouls: leave them out\"): tonight's games are paired with NBA.com's daily lineups file by the two teams (a game it does not list, or lists the other way round, is left out and named); charges drawn are summed by team from NBA.com's hustle box scores, a game with none not counted; the build keeps today's last ids when NBA.com is not reached; docs/NBA-LIVE.md names the fields",
     JSON.stringify([I, C]));
 }
