@@ -497,11 +497,15 @@ block that could not be read keeps the last copy, so a block can be older than `
   - `computed` names what is worked out here from box totals and not NBA.com's: teams `fg3aRate` (FG3A/FGA x 100) and
     `ftRate` (FTA/FGA x 100); players `per` (Hollinger's, league average 15 by minutes, a traded player measured against
     his team now), `stlPct` and `blkPct` (Basketball Reference's forms).
-- `offFouls`: `{ through, source, teams: [{ team, g, offFouls, offFoulsPg }] }` (0.370.31). Offensive fouls committed,
-  most first, counted from ESPN's play-by-play: every play ESPN types "Offensive Foul" (a charge is one; ESPN has no
-  separate type for it this season), given to the team that committed it. `g` is that team's finished games with plays
-  on file; `through` is the last of them. It can run a day ahead of `hustle` (ESPN's plays are read by every build;
-  NBA.com's hustle box scores overnight).
+- `offFouls`: `{ through, source, teams: [{ team, g, offFouls, chargeFouls, offFoulsPg }] }` (0.370.31; charges
+  counted since 0.370.35). Offensive fouls committed, most first, counted from ESPN's play-by-play: every play ESPN
+  types "Offensive Foul" or "Offensive Charge" (ESPN files a charge under its class "other", not "foul"), given to the
+  team that committed it; `chargeFouls` is how many of them were charges. The "Offensive Foul Turnover" ESPN writes
+  beside each is not counted. `g` is that team's finished games with plays on file; `through` is the last of them. It
+  can run a day ahead of `hustle`.
+- `hustle.missing` (0.370.35), only when there is one: games NBA.com had no hustle box score for when they were read,
+  as "2026-12-18 OKC@CHA". Late games are often not up by the overnight pull; they are read again on the next pull.
+  `g` is the games counted, so compare it with games played.
 - Not in the file: technical fouls (the user, 12/19: rescinded ones would make some totals wrong).
 
 **What NBA Live reads from this file (NBA Live 2026.12.19.1, its note of 12/19; tell its chat through the user before

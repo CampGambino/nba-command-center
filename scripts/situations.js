@@ -744,7 +744,7 @@ try {
     const dir = path.join(root, "history", "nbacom", SEASON), files = [];
     if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^g-\d+\.json$/.test(f))) { try { files.push(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))); } catch { /* a broken file is not counted */ } }
     const C = teamCharges(files);
-    const hustle = C.teams.length ? { through: C.through, source: "NBA.com hustle box scores (boxscorehustlev2), summed by team", teams: C.teams } : prev?.hustle || null;
+    const hustle = C.teams.length ? { through: C.through, source: "NBA.com hustle box scores (boxscorehustlev2), summed by team", teams: C.teams, ...(C.missing.length ? { missing: C.missing } : {}) } : prev?.hustle || null;
     // 0.370.30: the advanced block, from history/nbacom/<season>/advanced.json (src/nba/advanced.js); the last copy stands when it cannot be made
     let advanced = prev?.advanced || null;
     try { const { advancedBlock } = await import("../src/nba/advanced.js"); const af = path.join(dir, "advanced.json");
@@ -753,7 +753,7 @@ try {
     let offFouls = prev?.offFouls || null;
     try { const { teamOffFouls } = await import("../src/nba/livefile.js"); const fd = path.join(root, "docs", "data", "flow", String(Number(SEASON.slice(0, 4)) + 1)), fl = [];
       if (fs.existsSync(fd)) for (const f of fs.readdirSync(fd).filter((f) => /^\d+\.json$/.test(f))) { try { fl.push(JSON.parse(fs.readFileSync(path.join(fd, f), "utf8"))); } catch { /* a broken file is not counted */ } }
-      const dayById = new Map((rows || []).map((g) => [String(g.id), g.d])); const O = teamOffFouls(fl, (id) => dayById.get(id) || null); if (O.teams.length === 30) offFouls = { through: O.through, source: "ESPN play-by-play: plays typed \"Offensive Foul\" (a charge is one), by the team that committed them", teams: O.teams }; } catch { /* the last copy stands */ }
+      const dayById = new Map((rows || []).map((g) => [String(g.id), g.d])); const O = teamOffFouls(fl, (id) => dayById.get(id) || null); if (O.teams.length === 30) offFouls = { through: O.through, source: "ESPN play-by-play: plays typed \"Offensive Foul\" or \"Offensive Charge\", by the team that committed them", teams: O.teams }; } catch { /* the last copy stands */ }
     fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(advanced ? { advanced } : {}), ...(hustle ? { hustle } : {}), ...(offFouls ? { offFouls } : {}) }));
     console.log(`nbalive.json: ${nbaIds ? Object.keys(nbaIds.games).length : 0} NBA game ids for ${today}; charges for ${hustle ? hustle.teams.length : 0} teams through ${hustle?.through || "n/a"}; advanced ${advanced ? `${advanced.teams.length} teams, ${advanced.players.length} players through ${advanced.through}` : "none"}`);
   } catch (e) { warnings.push(`nbalive.json could not be written (${e.message}); NBA Live falls back to its own source`); }

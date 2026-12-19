@@ -10,7 +10,8 @@
  *   offFouls: { through, source, teams: [{ team, g, offFouls, offFoulsPg }] }  offensive fouls committed, counted from
  *            ESPN's play-by-play (the Game Flow files, docs/data/flow/<year>/<ESPN id>.json): a play of class "foul"
  *            typed "Offensive Foul", given to the team the play names. ESPN writes the foul and its turnover as two
- *            plays; only the foul is counted. A charge is an offensive foul and is in the count (0.370.31).
+ *            plays; only the foul is counted. A charge, which ESPN types "Offensive Charge" under class "other", is an
+ *            offensive foul and is in the count; `chargeFouls` says how many of them were charges (0.370.35).
  */
 export const HUSTLE_CHARGES = 6;
 
@@ -33,7 +34,9 @@ export function nbaIdsFor(lineups, games) {
 export function teamCharges(files) {
   const T = {};
   let through = null;
+  const missing = [];   // 0.370.35: games NBA.com had no hustle box score for when they were read (late games are often not up by the overnight pull)
   for (const f of files || []) {
+    if (f?.d && !(f.hustle && Object.values(f.hustle).some((r) => Array.isArray(r) && r.length))) missing.push(`${f.d} ${f.away}@${f.home}`);
     if (!f?.hustle || !f.d) continue;
     for (const [tri, rows] of Object.entries(f.hustle)) {
       if (!Array.isArray(rows) || !rows.length) continue;
@@ -44,7 +47,7 @@ export function teamCharges(files) {
     }
   }
   const teams = Object.values(T).map((t) => ({ ...t, chargesPg: Math.round((100 * t.charges) / t.g) / 100 })).sort((a, b) => b.charges - a.charges || a.team.localeCompare(b.team));
-  return { through, teams };
+  return { through, teams, missing: missing.sort() };
 }
 
 /** flows: Game Flow files as read ({ id, g: { time, status }, t: [{ tri }], d: [classes], s: [types], a: [[period, clock, team index, class, type, …]] }). Finals only. */
@@ -53,10 +56,13 @@ export function teamOffFouls(flows, dayOf = null) {   // dayOf(ESPN id): the gam
   let through = null;
   for (const j of flows || []) {
     if (!j?.a || !Array.isArray(j.t) || j.t.length !== 2 || !/^final/i.test(String(j.g?.status || ""))) continue;
-    const fi = (j.d || []).indexOf("foul"), day = (dayOf && dayOf(String(j.id))) || new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(j.g.time));
-    if (fi < 0 || !/^\d{4}-\d\d-\d\d$/.test(day)) continue;
-    for (const t of j.t) { const x = (T[t.tri] ??= { team: t.tri, g: 0, offFouls: 0 }); x.g++; }
-    for (const r of j.a) if (r[3] === fi && /^offensive (?:foul|charge)$/i.test(String(j.s?.[r[4]] || "")) && j.t[r[2]]) T[j.t[r[2]].tri].offFouls++;
+    const day = (dayOf && dayOf(String(j.id))) || new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(j.g.time));
+    if (!/^\d{4}-\d\d-\d\d$/.test(day)) continue;
+    for (const t of j.t) { const x = (T[t.tri] ??= { team: t.tri, g: 0, offFouls: 0, chargeFouls: 0 }); x.g++; }
+    // 0.370.35 (NBA Live's comparison of 12/19: 1,326 against Hoops Junkie's 1,575, lower for all 30 teams): ESPN types a charge
+    // "Offensive Charge" and files it under class "other", not "foul"; 0.370.31 looked only inside "foul" and so left every
+    // charge out (248 of them). The type decides, whatever the class; the "Offensive Foul Turnover" beside each is still not counted.
+    for (const r of j.a) { const ty = String(j.s?.[r[4]] || ""), t = j.t[r[2]]; if (!t || !/^offensive (?:foul|charge)$/i.test(ty)) continue; T[t.tri].offFouls++; if (/charge/i.test(ty)) T[t.tri].chargeFouls++; }
     if (!through || day > through) through = day;
   }
   const teams = Object.values(T).map((t) => ({ ...t, offFoulsPg: Math.round((100 * t.offFouls) / t.g) / 100 })).sort((a, b) => b.offFouls - a.offFouls || a.team.localeCompare(b.team));

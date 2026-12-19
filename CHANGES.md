@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.35 (2026-12-19): offensive fouls count charges; last night's eight missing hustle box scores are in [data]
+
+- **What:** (1) `src/nba/livefile.js` `teamOffFouls` counts a play by its type, "Offensive Foul" or "Offensive Charge", whatever its class; each team also gets `chargeFouls`. (2) `teamCharges` lists the games NBA.com had no hustle box score for (`hustle.missing`, only when there are some). (3) Data: the eight games of 12/18 that had no hustle box score at 4:26 AM were read again at 1:32 PM (the same pull, `tools/fetch-rotations.mjs --quick`); `advanced.json` and the season totals were re-read with them. `docs/NBA-LIVE.md` says all three.
+- **Why:** NBA Live's comparison with Hoops Junkie, pasted 12/19, 1:30 PM: offensive fouls "lower for all 30 teams, 1,326 against Hoops Junkie's 1,575 ... ESPN does type charges separately, as 'Offensive Charge'"; and "for 16 teams the hustle block's g is one less than the games they've played ... That looks like 8 games with no hustle box".
+- **Claude's error, said to the user and to NBA Live:** 0.370.31's entry and note said "ESPN has no separate type for a charge this season". Wrong: the count was made only inside the class "foul", and ESPN files "Offensive Charge" under "other". All 248 charges were left out. The check that the 243 charges drawn "sit inside the 1,326" proved nothing.
+- **Test:** the 0.370.31 and 0.370.29 checks now carry a charge filed under "other" and two games with no hustle box score; both fail on the published code. 2,082 pass. Real data: 1,574 offensive fouls (248 of them charges) against Hoops Junkie's 1,575, the one apart being the flagrant NBA Live named; Miami 39, Philadelphia 39, Indiana 35, each equal to Hoops Junkie's count. Hustle: 820 of 820 team-games, none missing; Golden State 20 charges in 27 games.
+- **Unproven:** the next comparison is NBA Live's to run. The midday retry does not yet fire for a morning whose only gap is late games' hustle box scores (it looks at `advanced.json` alone): to change in the task.
+
 ## 0.370.34 (2026-12-19): what NBA Live reads from nbalive.json and the bridge's state is written down and held by a test
 
 - **What:** `docs/NBA-LIVE.md` lists the fields NBA Live 2026.12.19.1 reads from `data/nbalive.json` (the `advanced`, `hustle` and `nbaIds` blocks), how it chooses between this file and Hoops Junkie, and the two names it reads on the bridge, `window.CC_BRIDGE.state.connected` and `state.wrongNight`. A test fails if one of those names leaves the code or the page. No behaviour changes.
