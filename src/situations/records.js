@@ -132,6 +132,15 @@ export function calendarFits(key, date) {
   if (!date) return false;
   return d ? new Date(`${date}T12:00:00Z`).getUTCDay() === +d[1] : date.slice(5, 7) === m[1];
 }
+/**
+ * 0.370.40 (the 12/18/26 review, finding 8: "ORL is 2-8 at home, tied for the 3rd-worst such record in the NBA…" with Orlando
+ * at Brooklyn; the user's rule of 12/1: a home-only or road-only line shows only when the team plays there tonight): whether
+ * a home or a road record fits tonight's game. null for any other record; false at a neutral site or with no game.
+ */
+export function venueFits(key, game) {
+  if (key !== "home" && key !== "road") return null;
+  return !!game && game.home === (key === "home");
+}
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export function recordTonight(u, game = null) {

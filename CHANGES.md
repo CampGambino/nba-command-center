@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.40 (2026-12-19): a home or road record only on a night the team plays there (the 12/18 review, finding 8)
+
+- **What:** `src/situations/records.js` `venueFits`; the gather in `scripts/situations.js`. A team's unusual home record is listed only when it is at home tonight, and its road record only when it is on the road; neither at a neutral site. Other records (against the East, against losing teams, a weekday) are untouched.
+- **Why:** `claude/site-review-2026-12-18.md`, finding 8: "ORL is 2-8 at home, tied for the 3rd-worst such record in the NBA…" with Orlando at Brooklyn ("the line's own key is `unusual|ORL|home`"), and its rule, the user's of 12/1: a home-only or road-only line is listed only when the team plays there tonight. His "continue" (12/19, 3:40 PM). The same line was on 12/19's page with Orlando at Atlanta.
+- **Test:** 1 new, failing on the published code. 2,087 pass. Today's page, both builds in the same minute: 411 rows to 410, the first 50 the same; the one line gone is "ORL is 2-8 at home…" (#265); "ORL is 12-4 on the road and is on the road tonight" stays.
+- **Unproven:** not seen on a published page. **Seen, not built:** a record against a kind of opponent (the East, teams under .500, a division) is still listed on a night the opponent is not of that kind; none is on today's page; his 12/1 rule names home, road and the calendar, so it is his to say.
+
 ## 0.370.39, bridge v95 (2026-12-19): every live card carries its time, kept through a refresh; the streak-on-the-line card comes back up as the clock runs down
 
 - **What:** `docs/bridge/cc-bridge.js` (`stampStore`, `stampFor`, in `fire`). A card for a game that is live or final, with no time of its own, gets `wt` (the wall clock) and `t` (the game's seconds from the tip) of the moment its present words were first seen, and keeps them on every re-send. The times are kept in the browser's `localStorage` (`cc-bridge-stamps`, a day and a half), so after a refresh of NBA Live each card goes out with the time it had. New words are a new time (the user's rule of 11/16 stands: a card with new numbers moves up); a card marked `hold` goes by its label; pre-game cards are left to NBA Live. The "⏳ STREAK ON THE LINE" card carries a stage and is re-timed when the clock passes 2:00, 1:00 and 0:30, when overtime starts and when the lead changes hands. `docs/NBA-LIVE.md` says it and lists `localStorage`.

@@ -9030,6 +9030,16 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.40: a home or road record only on a night the team plays there (the 12/18 review, finding 8) ----------
+{
+  const R = await import("../src/situations/records.js"), vf = R.venueFits || (() => undefined), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(vf("home", { home: true }) === true && vf("home", { home: false }) === false && vf("road", { home: false }) === true && vf("road", { home: true }) === false && vf("home", { home: null }) === false && vf("road", { home: null }) === false
+    && vf("home", null) === false && vf("vsAbove", { home: false }) === null && vf("dow1", { home: true }) === null
+    && /calendarFits\(u\.key, today\) !== false && venueFits\(u\.key, gameOf\(u\.team\)\) !== false\)\.map/.test(sj),
+    "records (0.370.40; the 12/18/26 home page review, finding 8: \"ORL is 2-8 at home, tied for the 3rd-worst such record in the NBA…\" with Orlando at Brooklyn; the user's rule of 12/1, a home-only or road-only line only when the team plays there tonight): a team's unusual home record is gathered only on a home night and its road record only on a road night, neither at a neutral site; other records are untouched",
+    JSON.stringify([vf("home", { home: false }), vf("road", { home: false }), vf("vsAbove", { home: false })]));
+}
+
 // ---------- 0.370.38: an ESPN id is found when only a generational suffix differs (NBA Live's note of 12/19: Bobby Portis Jr.) ----------
 {
   const AD = await import("../src/nba/advanced.js"), T = AD.ADV_TEAM, P = AD.ADV_PLAYER, B = AD.ADV_BASE, tris = ["AAA", "BBB"];
