@@ -745,8 +745,12 @@ try {
     if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^g-\d+\.json$/.test(f))) { try { files.push(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))); } catch { /* a broken file is not counted */ } }
     const C = teamCharges(files);
     const hustle = C.teams.length ? { through: C.through, source: "NBA.com hustle box scores (boxscorehustlev2), summed by team", teams: C.teams } : prev?.hustle || null;
-    fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(hustle ? { hustle } : {}) }));
-    console.log(`nbalive.json: ${nbaIds ? Object.keys(nbaIds.games).length : 0} NBA game ids for ${today}; charges for ${hustle ? hustle.teams.length : 0} teams through ${hustle?.through || "n/a"}`);
+    // 0.370.30: the advanced block, from history/nbacom/<season>/advanced.json (src/nba/advanced.js); the last copy stands when it cannot be made
+    let advanced = prev?.advanced || null;
+    try { const { advancedBlock } = await import("../src/nba/advanced.js"); const af = path.join(dir, "advanced.json");
+      if (fs.existsSync(af)) { const A = advancedBlock({ adv: JSON.parse(fs.readFileSync(af, "utf8")), rows, names: NAMES }); if (A && A.teams.length === 30 && A.players.length >= 100) advanced = A; } } catch { /* the last copy stands */ }
+    fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(advanced ? { advanced } : {}), ...(hustle ? { hustle } : {}) }));
+    console.log(`nbalive.json: ${nbaIds ? Object.keys(nbaIds.games).length : 0} NBA game ids for ${today}; charges for ${hustle ? hustle.teams.length : 0} teams through ${hustle?.through || "n/a"}; advanced ${advanced ? `${advanced.teams.length} teams, ${advanced.players.length} players through ${advanced.through}` : "none"}`);
   } catch (e) { warnings.push(`nbalive.json could not be written (${e.message}); NBA Live falls back to its own source`); }
   HIGHS_ALLOWED = H.allowed || null;
   if (HIGHS_ALLOWED) console.log(`career highs allowed: ${Object.entries(HIGHS_ALLOWED.teams).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([t, x]) => `${t} ${x.n}${x.run >= 2 ? ` (${x.run} straight)` : ""}`).join(", ")}`);

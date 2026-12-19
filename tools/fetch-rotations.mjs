@@ -199,4 +199,13 @@ if (!process.argv.includes("--no-scoring")) {
     fs.writeFileSync(path.join(OUT, "season-totals.json"), JSON.stringify({ asOf: new Date().toISOString(), season: SEASON, cols: NBA_COLS, players: rs.map((r) => NBA_COLS.map((c) => (c === "id" ? String(r[F[c]]) : r[F[c]]))) }));
     console.log(`season totals: ${rs.length} players from NBA.com`);
   } else console.log("season totals: NBA.com's list could not be read; the last copy stands");
+  // 0.370.30 (the user's call through NBA Live's notes of 12/19: "yes to NBA.com's own numbers"; "Keep advanced and hustle
+  // on it", the overnight run): NBA.com's Advanced dashboards, three requests, kept as <OUT>/advanced.json for the build's
+  // docs/data/nbalive.json. tools/fetch-advanced.mjs --if-stale is the midday retry.
+  try {
+    const { fetchAdvanced } = await import("../src/nba/advanced.js");
+    const A = await fetchAdvanced((u) => get(u, QUICK ? 1 : 3), Q, SEASON);
+    if (A) { fs.writeFileSync(path.join(OUT, "advanced.json"), JSON.stringify(A)); console.log(`advanced: ${A.teams.rows.length} teams, ${A.players.rows.length} players from NBA.com`); }
+    else console.log("advanced: NBA.com's dashboards could not be read; the last copy stands");
+  } catch (e) { console.log(`advanced: ${e.message}; the last copy stands`); }
 }
