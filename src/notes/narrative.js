@@ -684,6 +684,22 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
     const rest = bothTeams.length ? x.replace(new RegExp(`\\b(?:The\\s+)?(?:${bothTeams.join("|")})\\b`, "g"), " ") : x;
     return /\p{Lu}[\p{Ll}'’]+\.?\s+\p{Lu}[\p{Ll}'’]+/u.test(rest);
   };
+  // 0.370.17 (the home page review of 12/18, finding 1: "CLE notes — Evan Mobley: … He has recorded a steal in 9 of his
+  // last 10 games, racking up a total of 21 STL over that stretch", a Donovan Mitchell line; the sentence before it read
+  // "…2.) EVAN MOBLEY, CLE | 29-59 (.492%) DONOVAN MITCHELL contributed 18 PTS…", a leaders table's last row run into the
+  // paragraph's first words, and the first name in it was taken). A player's full name in capitals followed by a verb in
+  // lower case opens a paragraph about him, wherever in the string it sits; what is before it is the end of something
+  // else. The last such name in the sentence, when another of our players is named ahead of it.
+  const capsOpener = (t) => {
+    const x = plain(t);
+    let best = null, at = -1;
+    for (const p of full) {
+      const up = plain(p.name).toUpperCase().split(/\s+/).map(esc).join("\\s+");
+      const re = new RegExp(`(?<![\\p{L}])${up}\\s+(?!and\\b|or\\b)\\p{Ll}{2,}`, "gu");
+      for (const m of x.matchAll(re)) if (m.index > at) { best = p; at = m.index; }
+    }
+    return at > 0 && full.some((p) => p !== best && p.re.test(x.slice(0, at))) ? best : null;
+  };
   // The subject: the player's full name near the start (within 40 characters), or a sentence that opens
   // with his (unique) last name ("Mobley is...", "Jerome, who..."). A name later in the sentence is a
   // mention, not the subject ("...his teammates Matas Buzelis and Tyler Smith" is not about Tolu Smith).
@@ -918,7 +934,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // Who this part of the paragraph is about, noted before any filter drops the sentence.
       // A capitals heading naming another player ends a season header carried from the block above.
       if (headWho && carrySeason && carrySeason.page === b.page && carrySeason.who && headWho !== carrySeason.who && seasonHdr === carrySeason.hdr) seasonHdr = null;
-      { const named = subjectOf(s), early = named || headWho; if (early) { paraWho = sectionWho = early; sinceWho = s.length + 1; paraHead = !named; if (bioWho && early !== bioWho) bioWho = null; } }
+      { const named = capsOpener(s) || subjectOf(s), early = named || headWho; if (early) { paraWho = sectionWho = early; sinceWho = s.length + 1; paraHead = !named; if (bioWho && early !== bioWho) bioWho = null; } }
       keep();
       // A span of seasons running through last season ("each of the past three seasons (2023-26)") is a run still going, not an old date.
       // 0.82: an earlier occurrence named for comparison is not when the line happened ("…, the other time coming from

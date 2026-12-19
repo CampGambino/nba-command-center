@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.17 (2026-12-18): a "He …" line goes to the player whose paragraph it is; a true count is not "corrected" (the 12/18 review, finding 1)
+
+- **What:**
+  - **Whose paragraph** (`src/notes/narrative.js` `capsOpener`): Cleveland's page 1 read "… NBA LEADERS IN 3-POINT PERCENTAGE 1.) Danny Wolf, BKN | 46-91 (.505%) 2.) EVAN MOBLEY, CLE | 29-59 (.492%) DONOVAN MITCHELL contributed 18 PTS …", a table's last row run into the next paragraph's first words. The first name in that string was taken as the paragraph's player, so the two sentences after it ("He has recorded a steal in 9 of his last 10 games, racking up a total of 21 STL …", "His .490 FG% so far this season is also a career-high.") were filed under Evan Mobley. A full name in capitals followed by a verb in lower case now opens a paragraph about that player wherever it sits in the string, when another of the team's players is named ahead of it.
+  - **A count that is a teammate's** (`src/notes/facts.js` `checkBehind`): when a line that does not name its player says more over his last games than the box scores have, and exactly one teammate's last games have every number printed, the line is no longer tagged "Count check". Its note reads "Whose line: over their last 10 games the box scores have 21 (2.10) for Donovan Mitchell, and 6 steals (0.60 a game) for Evan Mobley. The notes' "he" may be Donovan Mitchell."
+- **Why:** `claude/site-review-2026-12-18.md`, finding 1 and its rules (""He/His" takes the paragraph's own subject"; "Hold the correction when another player on the team matches the count exactly"); the user, 12/18, 6:58 PM: "can fix today's issues".
+- **Test:** 2 new, both failing on the published code. 2,055 pass. Today's Cleveland notes (the PDF the build read, fetched once from nba.com/gamenotes): both lines move from Mobley to Mitchell and nothing else on the file changes. The notes PDFs in `samples/` read by the old and the new reader (34 of 42 could be read in the shell): no line changes its player. Today's 324 published notes lines through the old and new check: one changes, the steals line's note, as above.
+- **Unproven:** not seen on a published build (the first one to read Cleveland's notes on this code is the check; on it the steals line should carry no note and the FG% line may get "the box scores have 48.8% …, not 49.0%; still above his best season before": the notes' .490 is through 12/15). The caps rule only helps notes that open a player's paragraph with his name in capitals; a table row run into a paragraph that opens "Mitchell contributed …" is still read as before, and there the teammate check is what holds a wrong correction back. The teammate check covers counts over "his last N games" only, not season counts or percentages. Not done from the finding: the review's second rule as written ("test the teammates named in the same paragraph"); the check looks at every teammate, since the paragraph is not kept with the line.
+
 ## 0.370.16 (2026-12-18): four floors moved on his rulings (the floors list of 12/18)
 
 - **What:**

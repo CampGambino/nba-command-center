@@ -1133,9 +1133,27 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
             const all = box.games.filter((g) => g.pl?.[String(l.playerId)]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)), st = tots[0];
             for (let i = all.length - c.n - 1; i >= 0 && !earlier; i--) { const w = all.slice(i, i + c.n); if (w.reduce((a, g) => a + (g.pl[String(l.playerId)][k[st.stat]] || 0), 0) === st.said) earlier = ` He had ${st.said} in the ${c.n} games through ${+w[c.n - 1].d.slice(5, 7)}/${+w[c.n - 1].d.slice(8, 10)}.`; }
           }
+          // 0.370.17 (the 12/18/26 review, finding 1: Donovan Mitchell's "a total of 21 STL over that stretch" filed under
+          // Evan Mobley and "corrected" to Mobley's 6; its rule: "Hold the correction when another player on the team
+          // matches the count exactly"): when he was not named in the sentence (a "He …" given to the paragraph's
+          // player) and exactly one teammate's last games have every number the notes print, the line is not called
+          // wrong. The note says whose numbers they are.
+          let mate = null;
+          if (over && l.how && l.how !== "named") {
+            const fits = Object.keys(box.names || {}).filter((id) => id !== String(l.playerId)).filter((id) => {
+              const gs = box.games.filter((g) => g.pl?.[id]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)).slice(-c.n).map((g) => g.pl[id]);
+              return gs.length === c.n && c.stats.every((st) => { const tot = gs.reduce((a, r) => a + (r[k[st.stat]] || 0), 0), f = 10 ** st.dp; return (st.kind === "tot" ? tot : Math.round((f * tot) / c.n) / f) === st.said; });
+            });
+            if (fits.length === 1) mate = fits[0];
+          }
+          if (mate) {
+            add(`Whose line: over their last ${c.n} games the box scores have ${Object.values(by).map(was).join(" and ")} for ${box.names[mate]}, and ${Object.values(by).map(say).join(" and ")} for ${l.player}. The notes' "he" may be ${box.names[mate]}.`);
+            l.lastN = { n: c.n, mate: box.names[mate], stats: now.map(({ stat, kind, said, have }) => ({ stat, kind, said, have })) };
+          } else {
           add(`${over ? "Count check" : "The notes are behind"}: over his last ${c.n} games the box scores have ${Object.values(by).map(say).join(" and ")}, not ${Object.values(by).map(was).join(" and ")}.${earlier}`);
           if (over) l.tag = "Count check";
           l.lastN = { n: c.n, stats: now.map(({ stat, kind, said, have }) => ({ stat, kind, said, have })) };
+          }
         }
       } else if (c && !c.abbr && mine.length === c.n) {
         const now = c.stats.map((s) => ({ ...s, have: Math.round((10 * mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0)) / c.n) / 10 }));

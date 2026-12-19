@@ -8866,6 +8866,36 @@ await bridgeChecks(ok, root);
     "scorers (0.370.16): the recent-stretch lines and the checkpoints count a scorer from 12 points a game, and the Trends page says so");
 }
 
+// ---------- 0.370.17: the home page review of 12/18, finding 1 (a "He …" given to the wrong player; a true count "corrected") ----------
+{
+  const N = await import("../src/notes/narrative.js"), F = await import("../src/notes/facts.js");
+  const Ln = (text) => ({ text, cells: [{ x0: 40, x1: 560, cx: 300, text }], charX: [] });
+  // Cleveland's page 1 of 12/18: a leaders table's last row runs into the first words of the next player's paragraph
+  const doc = { pages: [{ page: 1, width: 612, lines: [
+    Ln("EVAN MOBLEY finished with his 6th double-double of the season with 24 PTS on 10-17 (.588) shooting from the field on Dec. 16 at ORL. Mobley is shooting a career-best 29-59 (.492) from the 3-point line this season, which ranks 2nd in the NBA this season in 3FG%. NBA LEADERS IN 3-POINT PERCENTAGE 1.) Danny Wolf, BKN | 46-91 (.505%) 2.) EVAN MOBLEY, CLE | 29-59 (.492%) DONOVAN MITCHELL contributed 18 PTS, including 3-7 (.429) shooting from beyond the arc, 7 AST, 3 REB and 1 STL in 34 MIN on Dec. 16 at ORL. He has recorded a steal in 9 of his last 10 games, racking up a total of 21 STL over that stretch (2.10 SPG over his last 10 games). His .490 FG% so far this season is also a career-high. JARRETT ALLEN chipped in 14 PTS, 7 REB, 3 AST and 1 BLK in 28 MIN on Wednesday night in Orlando. Allen is shooting 121-189 (.640%) from the field on the year which ranks 3rd in the NBA in FG% (1st in the East).") ] }] };
+  const players = [{ id: "1", name: "Evan Mobley" }, { id: "2", name: "Donovan Mitchell" }, { id: "3", name: "Jarrett Allen" }];
+  const h = N.readHistory(doc, players, { seasonStart: "2026-10-01", today: "2026-12-18", teamWords: ["Cleveland", "Cavaliers", "Cavs"] });
+  const who = (re) => h.find((x) => re.test(x.text))?.player;
+  ok(who(/^He has recorded a steal in 9 of his last 10/) === "Donovan Mitchell" && who(/^His \.490 FG%/) === "Donovan Mitchell" && who(/^Mobley is shooting/) === "Evan Mobley" && who(/^Allen is shooting/) === "Jarrett Allen",
+    "notes reader (0.370.17; the review of 12/18, finding 1: Mitchell's steals and FG% lines filed under Mobley): a full name in capitals followed by a verb opens a paragraph about that player, though a table's last row naming a teammate is run in ahead of it; \"He\" and \"His\" after it are his",
+    JSON.stringify(h.map((x) => [x.player, x.how, x.text.slice(0, 50)])));
+
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], K = Object.fromEntries(KEYS.map((x, i) => [x, i]));
+  const row = (o) => { const r = KEYS.map(() => 0); r[K.starter] = 1; r[K.min] = 30; for (const [k, v] of Object.entries(o)) r[K[k]] = v; return r; };
+  // ten games: "1" has 6 steals, "2" has 21 with a steal in nine, "3" has 10
+  const s1 = [1, 0, 1, 0, 1, 0, 1, 1, 0, 1], s2 = [3, 2, 0, 2, 3, 2, 2, 3, 2, 2];
+  const box = { team: "AAA", keys: KEYS, names: { 1: "Me Mine", 2: "Mate Two", 3: "Third Man" }, games: s1.map((v, i) => ({ id: `g${i}`, d: `2026-12-${String(i + 1).padStart(2, "0")}`, opp: "ZZZ", home: true, pf: 100, pa: 90, pl: { 1: row({ stl: v }), 2: row({ stl: s2[i] }), 3: row({ stl: 1 }) } })) };
+  const text = "He has recorded a steal in 9 of his last 10 games, racking up a total of 21 STL over that stretch (2.10 SPG over his last 10 games).";
+  const mk = (how, extra = {}) => F.checkBehind([{ text, playerId: "1", player: "Me Mine", tag: "Notes", how, ...extra }], { box })[0];
+  const para = mk("paragraph"), named = mk("named");
+  const twoFit = F.checkBehind([{ text, playerId: "1", player: "Me Mine", tag: "Notes", how: "paragraph" }], { box: { ...box, games: box.games.map((g, i) => ({ ...g, pl: { ...g.pl, 3: row({ stl: s2[i] }) } })) } })[0];
+  ok(para.hook?.text === "Whose line: over their last 10 games the box scores have 21 (2.10) for Mate Two, and 6 steals (0.60 a game) for Me Mine. The notes' \"he\" may be Mate Two." && para.tag === "Notes" && para.lastN?.mate === "Mate Two"
+    && named.hook?.text === "Count check: over his last 10 games the box scores have 6 steals (0.60 a game), not 21 (2.10)." && named.tag === "Count check"
+    && /^Count check: /.test(twoFit.hook?.text || ""),
+    "notes checks (0.370.17; the review's rule: \"Hold the correction when another player on the team matches the count exactly\"): a count over his last games that is over ours is not called wrong when he was not named in the sentence and exactly one teammate's last games have every number printed; the note says whose they are. A line that names him, or two teammates who fit, gets the count check as before",
+    JSON.stringify([para.hook, para.tag, named.hook, twoFit.hook]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
