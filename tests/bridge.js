@@ -310,6 +310,35 @@ export async function bridgeChecks(ok, root, deps = {}) {
       JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
     recordsData.items = keep2; recordsData.boards = boards0;
   }
+  // v92 (the user, 12/18, with two cards up for Stephen Curry passing Hakeem Olajuwon, one from the records and one from
+  // Golden State's notes: "was I suppose to receive both, and if so, why is hakeem on both? that defeats the purpose"; and
+  // of "Ayo Dosunmu (MIN) — nearing 500 3-pointers career", importance 26, held at the top: "the dosunmu alert doesn't
+  // need to be locked at the top. treat it as normal")
+  {
+    const keepI = recordsData.items, keepB = recordsData.boards, keepT = watch.teams.length;
+    const board = [{ name: "Russ West", now: 27176 }, { name: "Demar Two", now: 26952 }, { name: "Hakeem One", now: 26946 }, { name: "Steph Man", now: 26940 }];   // a four-name board: his places on it are 3rd and 2nd
+    const recs = [rec({ id: "900", who: "Steph Man", team: "GSW", stat: "pts", label: "points", now: 26940, need: 7, target: 26947, rank: 16, pTonight: 0.89, passing: { name: "Hakeem One", value: 26946, rank: 16 }, text: "Man: 7 points from passing Hakeem One (26,946) for 16th all-time" }),
+      rec({ id: "900", who: "Steph Man", team: "GSW", stat: "pts", label: "points", now: 26940, need: 13, target: 26953, rank: 15, pTonight: 0.86, passing: { name: "Demar Two", value: 26952, rank: 15 }, text: "Man: 13 points from passing Demar Two (26,952) for 15th all-time" })];
+    const notes = (over = {}) => item({ espnId: "900", player: "Steph Man", kind: "pass", scope: "nba", stat: "pts", label: "points", target: 26947, current: 26940, need: 7, importance: 80, pTonight: 0.89, publishable: false, review: ["notes layout not hand-checked"], passing: { player: "Hakeem One", rank: 15, printed: 16 }, ...over });
+    const night = async (pts, { boards = true, over = {} } = {}) => {
+      recordsData.items = recs; recordsData.boards = boards ? { pts: board } : undefined; watch.teams.push({ team: "GSW", items: [notes(over), item({ espnId: "901", player: "Rung Man", stat: "fg3m", label: "3-pointers", target: 500, current: 496, need: 4, importance: 26, pTonight: 0.05 }), item({ espnId: "902", player: "Big Rung", stat: "reb", label: "rebounds", target: 5000, current: 4996, need: 4, importance: 60, pTonight: 0.4 })] });
+      const g = { id: "gV" + pts, status: "live", period: 3, clock: "4:17", away: { tricode: "GS", score: 74, linescores: [] }, home: { tricode: "TOR", score: 77, linescores: [] }, plays: [], boxscore: { away: [pl("900", { name: "Steph Man", pts }), pl("901", { name: "Rung Man", tpm: 2 }), pl("902", { name: "Big Rung", reb: 2 })], home: [] } };
+      tonightData.stars["Rung Man"] = 0.5;   // a big name's lesser rung gets its card (v11), as Dosunmu's did
+      const R = run({ games: [g] }); await flush(); R.ctx.runAlertChecks(); await flush(); watch.teams.length = keepT; delete tonightData.stars["Rung Man"];
+      const about = (re) => [...R.cards.entries()].filter(([, c]) => re.test(c.text)).map(([k, c]) => [k, c.text, c.chase || null]);
+      return { steph: about(/Steph Man/), rung: about(/Rung Man/)[0], big: about(/Big Rung/)[0] }; };
+    const seven = await night(7), fourteen = await night(14), noBoard = await night(7, { boards: false }), teen = await night(7, { over: { qualifier: "BY A TEEN", label: "points by a teen" } });
+    ok(seven.steph.length === 1 && seven.steph[0][0] === "cc-rec-900-pts-pass" && /^Steph Man \(GSW\) — passes Hakeem One \(26,946\) for 3rd all-time · 26,947 points$/.test(seven.steph[0][1])
+      && fourteen.steph.length === 1 && /^Steph Man \(GSW\) — passes Hakeem One and Demar Two \(26,952\) for 2nd all-time · 26,954 points$/.test(fourteen.steph[0][1])
+      && noBoard.steph.some(([k, t]) => /-watch$/.test(k) && /passes Hakeem One \(#15\) in NBA history \(points\)/.test(t)) && !noBoard.steph.some(([, t]) => /^Steph Man \(GSW\) — passes Hakeem One \(26,946\)/.test(t))
+      && teen.steph.some(([k, t]) => /-watch$/.test(k) && /list: by a teen/.test(t)),
+      "bridge v92 (two cards for one pass, \"that defeats the purpose\"): a pass on a list the records tell live is one card, the records', with every name he passes tonight and the place from tonight's totals; the notes' card for the same list does not go up. Without the list's board the notes' card stands and holds the records' back, as before; a subset list keeps the notes' card",
+      JSON.stringify({ seven: seven.steph, fourteen: fourteen.steph, noBoard: noBoard.steph, teen: teen.steph }));
+    ok(seven.rung && /nearing 500 3-pointers career/.test(seven.rung[1]) && seven.rung[2] === null && seven.big && /nearing 5,000 rebounds career/.test(seven.big[1]) && seven.big[2] && seven.big[2].need === 2,
+      "bridge v92 (\"the dosunmu alert doesn't need to be locked at the top. treat it as normal\"): a round number of importance under 50 is sent without `chase`, what NBA Live keeps a card on top by; a milestone of 50 or more still carries it",
+      JSON.stringify([seven.rung, seven.big]));
+    recordsData.items = keepI; recordsData.boards = keepB;
+  }
   // v56 (the user, 12/3, of "James Harden — 2 60-point games from passing Damian Lillard (#3)" at 11:45 of the 1st quarter:
   // "way too early… let me know once he's about to pass him, meaning he's one game away and at about 55 points in that game").
   {
@@ -1402,7 +1431,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 91,
+        && r.ctx.CC_BRIDGE.version === 92,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -245,6 +245,15 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   player's name as NBA Live's box score has it (`p.name`). The card loses the field once the mark is reached. NBA Live
   uses it to keep a chase card on top while the player is on the floor and the need is small. `need` is measured from
   the same box score the card is built on.
+  **v92 (0.370.22; the user, 12/18: "the dosunmu alert doesn't need to be locked at the top. treat it as normal"):** a Watch
+  List card for a round number of importance under 50 ("nearing 500 3-pointers career", importance 26) is sent without
+  `chase`, so NBA Live places it by time like any card. A pass, a game feat's verge card and a milestone of importance 50
+  or more carry it as before. Nothing NBA Live reads has changed: the field is simply absent on those cards.
+  **Also v92 (the user, 12/18, of two cards for Stephen Curry passing Hakeem Olajuwon: "that defeats the purpose"):** a
+  pass on the all-time list or a franchise's list is told by one card, `cc-rec-<player id>-<stat>-<kind>` (the records'
+  card, on tonight's live totals), whenever `records.json` holds that list's board and a pass of his on it. The Watch
+  List's card for the same list (`cc-<ESPN id>-<game id>-watch`) no longer carries that pass. A subset list ("by a teen")
+  is unchanged. No key, icon or field is new.
 - **The 40-point card, a key NBA Live relies on** (the user, 12/7: "the 40 pt radar can stand down"; then his call in
   NBA Live 2026.12.07.5, its session's words: "when your 40-point-game card is up, NBA Live shows no 40-point card of its
   own for that player"). NBA Live's own card is `pts40-<game id>-<player id>`: RADAR at 35-36 points, WATCH at 37-39,

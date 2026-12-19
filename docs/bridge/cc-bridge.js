@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 91;
+  var VERSION = 92;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1567,6 +1567,7 @@ function teamStake(t, g) {
         }
         // 2. Chases and passes from the notes that NBA Live doesn't know, gated.
         if (!p) return;
+        if (boardOwns(i)) return;   // v92: the records' live card tells this list's passes (see boardOwns)
         var reachedTonight = i.need > 0 && v >= i.need;
         // v8: a mark this page showed as reached and a stat change has since undone (an assist or a rebound given to
         // someone else, a three ruled a two) stays on the card, said plainly, live or final.
@@ -1636,10 +1637,25 @@ function teamStake(t, g) {
     return f ? (Number(p[f]) || 0) : null;
   }
   var surname = function (n) { return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop().toLowerCase(); };
+  // v92 (the user, 12/18, with two cards up for one pass, "Stephen Curry (GSW) — passes Hakeem Olajuwon and DeMar DeRozan
+  // (26,952) for 15th all-time" from the records and "Stephen Curry (GSW) — passes Hakeem Olajuwon (#15) in NBA history
+  // (points)" from Golden State's notes: "was I suppose to receive both, and if so, why is hakeem on both? that defeats
+  // the purpose"). The rule below left Olajuwon to the notes' card; the records' card for the next name up, DeRozan, is
+  // worded on tonight's live totals of the whole list and so named Olajuwon again. And the notes' place for him was a
+  // day old (15th; DeRozan had passed him). One pass on one list is one card: when the records hold a live board for the
+  // list (all-time or a franchise's) and a pass of his on it, that card tells every name he passes tonight, and the
+  // notes' pass on the same list gets no card. A subset list ("by a teen") is another list and keeps the notes' card.
+  function boardOwns(i) {
+    if (!i || i.kind !== "pass" || i.qualifier || (i.scope !== "nba" && i.scope !== "franchise")) return false;
+    var kind = i.scope === "nba" ? "pass" : "franchise";
+    if (!recBoard({ kind: kind, team: i.team, stat: i.stat })) return false;
+    return state.recItems.some(function (r) { return r.kind === kind && String(r.id) === String(i.espnId) && r.stat === i.stat && (kind === "pass" || r.team === i.team); });
+  }
   // The same milestone already carried by the notes (Watch List) is left to that card.
   function inNotes(r) {
     return state.items.some(function (i) {
       if (i.siteOnly) return false;   // v29: a notes line that never gets a card here doesn't hold back the records one (a tier entry)
+      if (boardOwns(i)) return false;  // v92: the notes' pass on a list the records tell live stands down, so it holds nothing back
       return String(i.espnId) === String(r.id) && i.stat === r.stat && (i.target === r.target || i.target === r.target - 1
         || (i.passing && r.passing && String(r.passing.name).split(" and ").some(function (n) { return surname(n) === surname(i.passing.player); })));
     });
@@ -4057,7 +4073,11 @@ function teamStake(t, g) {
       icon: need <= 0 ? (i.kind === "pass" ? "🎉 PASSED" : "🎉 " + goal) : was != null ? "↩️ TAKEN BACK" : short > 0 ? "👀 ON THE VERGE" : "🎯 " + (i.kind === "pass" ? "PASSING " + upper(i.passing && i.passing.player) : goal + " " + upper(label)),
       short: short > 0 ? { n: short, now: gf.n - short, k: gf.k, of: gf.n } : null,
       mark: i.kind === "pass" ? [i.passing && i.passing.total != null ? Number(i.passing.total) : Number(i.target) - 1, upper(i.passing && i.passing.player) + (i.passing && i.passing.rank ? " (" + upper(ord(i.passing.rank)) + ")" : "")] : null,
-      chase: need > 0 && was == null ? (short > 0 ? chaseOf(gf.k, short, p) : gf ? undefined : chaseOf(i.stat, need, p)) : undefined,
+      // v92 (the user, 12/18, of "Ayo Dosunmu (MIN) — nearing 500 3-pointers career … importance 26" held at the top of
+      // NBA Live: "the dosunmu alert doesn't need to be locked at the top. treat it as normal"): `chase` is what NBA Live
+      // keeps a card on top by. A round number under BIG_IMPORTANCE (his "pretty run of the mill", 11/16) is sent
+      // without it and takes its place by time like any card; a pass, a game feat and a big milestone keep it.
+      chase: need > 0 && was == null && (i.kind === "pass" || short > 0 || (Number(i.importance) || 0) >= BIG_IMPORTANCE) ? (short > 0 ? chaseOf(gf.k, short, p) : gf ? undefined : chaseOf(i.stat, need, p)) : undefined,
       back: board ? boardBack((i.scope === "franchise" ? "🏛️ " + i.team + " history" : "📜 All-time") + " · " + label, liveRows(board, i.stat, i.player), i.player, (Number(i.current) || 0) + v)
         : i.qualifier && i.board ? notesBack(i, (Number(i.current) || 0) + v) : pb ? pb.back : null,   // v91
       flag: i.publishable ? "verified" : "review" + (i.review && i.review[0] ? ": " + i.review[0] : ""),
