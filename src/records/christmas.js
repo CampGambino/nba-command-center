@@ -183,7 +183,7 @@ export function christmasLines({ book, careers, season, slate, teamOf, names, fi
  * [games, wins, losses, pts, reb, ast, stl, blk, fg3m, fgm, ftm], his team now and his name; `played`: this season's Christmas
  * games so far (the store's box scores), so a mark set in the noon game is the mark for the later ones.
  */
-export function christmasView({ book, careers, rows, teamOf, names, today, generatedAt }) {
+export function christmasView({ book, careers, rows, teamOf, names, today, generatedAt, veterans }) {
   const players = {};
   for (const [id, c] of Object.entries(careers)) players[id] = { n: names[id] || null, t: teamOf[id] || null, c: [c.g, c.w, c.l, ...XMAS_STATS.map((s) => c[s])] };
   const played = (rows || []).filter((g) => isChristmas(g.d) && g.pl).map((g) => ({ d: g.d, home: g.h, away: g.a, hs: g.hs, as: g.as,
@@ -191,5 +191,7 @@ export function christmasView({ book, careers, rows, teamOf, names, today, gener
   return { v: 1, generatedAt, today, source: book.source, through: book.through, cols: ["g", "w", "l", ...XMAS_STATS],
     singleGame: book.singleGame, singleGameCut: book.singleGameCut, rookie: book.rookie, teamGame: book.teamGame.lists, franchiseHighs: book.franchiseHighs,
     career: book.career.lists, careerCut: book.career.cut, tripleDoubles: book.tripleDoubles.rows, teamRecords: book.teamRecords.teams,
-    winStreaks: book.winningest.winStreaks, fortyInDebut: book.facts.fortyInDebut, players, played };
+    winStreaks: book.winningest.winStreaks, fortyInDebut: book.facts.fortyInDebut, players, played,
+    // a rookie: a player in this season's box scores with no game in the career logs (every current player's career through last season)
+    rookies: veterans ? [...new Set((rows || []).flatMap((g) => Object.keys(g.pl || {})))].filter((id) => !veterans.has(id)).sort() : [] };
 }

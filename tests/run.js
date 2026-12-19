@@ -3793,8 +3793,8 @@ await bridgeChecks(ok, root);
       ...[...bj.matchAll(/url\.replace\(\/watch\\\.json\(\\\?\.\*\)\?\$\/, "([a-z]+\.json)"\)/g)].map((m) => `data/${m[1]}`).filter((f) => f !== "data/version.json"),   // a copy beside NBA Live keeps version.json next to its watch.json
       ...[...bj.matchAll(/\+ "(ref\/[a-z-]+\.json)"/g)].map((m) => m[1])])];
     const missing = fetched.filter((f) => !nl.includes("`" + f + "`") || !dm.includes("`" + f + "`"));
-    ok(fetched.length === 15 && !missing.length,
-      `NBA-LIVE.md and DATA.md (0.266.1) both name every file the bridge downloads (${fetched.length} of 15 found in the bridge${missing.length ? "; missing: " + missing.join(", ") : ""})`);
+    ok(fetched.length === 16 && !missing.length,
+      `NBA-LIVE.md and DATA.md (0.266.1) both name every file the bridge downloads (${fetched.length} of 16 found in the bridge${missing.length ? "; missing: " + missing.join(", ") : ""})`);
     const tested = [...new Set([...bj.matchAll(/typeof ([A-Za-z_$][A-Za-z0-9_$]*) *[!=]==? *"(?:function|undefined)"/g)].map((m) => m[1]))].filter((n) => /^[a-z]/.test(n) ? !/^(ft0)$/.test(n) : /^(ALERT_STORIES|NBA_[A-Z_]+)$/.test(n));
     // 0.266.2 (NBA Live's session, 12/6: "NBA Live has no top-level dropCard. It's the bridge's own function"): a name the
     // bridge declares itself is not NBA Live's, whatever it tests for, and must not be on NBA Live's list.
@@ -3954,9 +3954,9 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 95;/.test(br) && /\{"version": 95\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 13 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 96;/.test(br) && /\{"version": 96\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
-      "bridge v68: every data download keeps the copy read before when it fails (13 files), and no rotation card is made or ended for a game with no play list");
+      "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
   {
     // 0.267.0 (the 12/7 stress audit): an empty slot in a feed's list doesn't stop the lineup watcher's readers, and lineups.html says when its file is incomplete

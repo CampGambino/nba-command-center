@@ -1257,10 +1257,10 @@ try {
         const { christmasCareers, seasonOf, christmasLines, christmasView, isChristmas } = await import("../src/records/christmas.js");
         const { nameKey: nkX } = await import("../src/notes/names.js"), { TEAMS: TX } = await import("../src/teams.js");
         const bookX = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "christmas-guide-2026.json"), "utf8"));
-        const careersX = christmasCareers(JSON.parse(zlibX.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))));
+        const careerLogsX = JSON.parse(zlibX.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), careersX = christmasCareers(careerLogsX);
         const latestX = {}; for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) latestX[id] = v[0] === 0 ? g.h : g.a;
         const teamOfX = {}; for (const id of Object.keys(latestX)) teamOfX[id] = rosterChanges[id] ? rosterChanges[id].team || "FA" : latestX[id];
-        fs.writeFileSync(path.join(root, "docs", "data", "christmas.json"), JSON.stringify(christmasView({ book: bookX, careers: careersX, rows, teamOf: teamOfX, names: NAMES, today, generatedAt: out.generatedAt })));
+        fs.writeFileSync(path.join(root, "docs", "data", "christmas.json"), JSON.stringify(christmasView({ book: bookX, careers: careersX, rows, teamOf: teamOfX, names: NAMES, today, generatedAt: out.generatedAt, veterans: new Set(Object.keys(careerLogsX.players || {})) })));
         if (isChristmas(today)) {
           const fin = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-finals.json"), "utf8")).results?.[0];
           const champ = fin && Number(today.slice(0, 4)) === fin.year ? Object.entries(TX).find(([, v]) => `${v.city} ${v.nick}` === fin.winnerFranchise)?.[0] : null;

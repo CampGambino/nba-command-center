@@ -92,7 +92,7 @@ export async function contractChecks(ok, root) {
     "nba-single-game-bests.json": D("ref", "nba-single-game-bests.json"), "version.json": D("bridge", "version.json"), "oddlines.js": D("lib", "situations", "oddlines.js"),
     "linerare.json": D("data", "linerare.json"), "linerare.js": D("lib", "situations", "linerare.js"), "featlive.json": D("data", "featlive.json"),
     // 0.267.0 (the 12/7 stress audit): the five files added since this list was written, so the bridge takes every file it downloads here
-    "cupbests.json": D("data", "cupbests.json"), "teamlive.json": D("data", "teamlive.json"), "combobook.json": D("data", "combobook.json"), "injuries.json": D("data", "injuries.json"), "team-flow-history.json": D("ref", "team-flow-history.json"),
+    "cupbests.json": D("data", "cupbests.json"), "christmas.json": D("data", "christmas.json"), "teamlive.json": D("data", "teamlive.json"), "combobook.json": D("data", "combobook.json"), "injuries.json": D("data", "injuries.json"), "team-flow-history.json": D("ref", "team-flow-history.json"),
   };
   const asked = [];
   const fetchFn = async (u) => {
@@ -121,7 +121,7 @@ export async function contractChecks(ok, root) {
     "watch.json": !!s.data && (!hasGames || s.items.length > 0), "tonight.json": !!s.tonight, "records.json": !!s.records && s.recItems.length > 0,
     "flowstats.json": !!s.flow, "teammarks.json": !!s.teamMarks, "oddlive.json": !!s.odd, "oddlines.js": !!s.oddRules, "linerare.json": !!s.rare, "linerare.js": !!s.rareRules, "nba-single-game-bests.json": !!s.bests,
     "featlive.json": !!s.feat, "feat rules": !!s.featRules,
-    "cupbests.json": !!s.cupBests, "teamlive.json": !!s.teamLive, "combobook.json": !!s.combos, "injuries.json": !!s.inj, "team-flow-history.json": !!s.flowHist,
+    "cupbests.json": !!s.cupBests, "christmas.json": !!s.xmas, "teamlive.json": !!s.teamLive, "combobook.json": !!s.combos, "injuries.json": !!s.inj, "team-flow-history.json": !!s.flowHist,
   };
   const errors = Object.fromEntries(Object.entries(s).filter(([k, v]) => /Error$/.test(k) && v));
   ok(!crashed && Object.values(accepted).every(Boolean) && !Object.keys(errors).length && !s.error,

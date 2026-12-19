@@ -30,7 +30,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
     { team: "SAS", items: [ item({ espnId: "20", player: "Final Reach", need: 6 }), item({ espnId: "21", player: "Final Miss", need: 30 }) ] },
   ] };
   const pl = (id, o) => ({ id, min: 20, pts: 12, tpm: 3, reb: 5, ast: 2, stl: 1, blk: 0, dreb: 4, oreb: 1, starter: true, ...o });
-  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null, flowHistData = null, teamLiveData = null;
+  let flowData = null, versionData = null, teamMarksData = null, oddData = null, oddRulesText = null, rareData = null, rareRulesText = null, featData = null, comboData = null, injData = null, flowHistData = null, teamLiveData = null, xmasData = null;
   // v66: the NBA Cup's single-game marks by round (cupbests.json)
   const cb = (v, name, team, opp, d, round) => [v, name, team, opp, d, round];
   let cupBestsData = { v: 1, today: "2026-11-09", books: {
@@ -49,7 +49,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       URLSearchParams, URL, console, Promise, Object, Number, String, Math, Array, Date: BridgeDate, JSON,
       location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") + (hold ? "" : "&cchold=off") },
       document: { readyState: "complete", getElementById: (id) => (id === "cc-bridge-note" ? el : null), createElement: () => el, body: { appendChild() {} } },
-      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("teamlive.json") ? teamLiveData : String(u).includes("cupbests.json") ? cupBestsData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
+      fetch: async (u) => ({ ok: true, json: async () => (String(u).includes("version.json") ? versionData : String(u).includes("teammarks.json") ? teamMarksData : String(u).includes("flowstats.json") ? flowData : String(u).includes("tonight.json") ? tonightData : String(u).includes("records.json") ? recordsData : String(u).includes("single-game-bests") ? bestsData : String(u).includes("oddlive.json") ? oddData : String(u).includes("linerare.json") ? rareData : String(u).includes("combobook.json") ? comboData : String(u).includes("injuries.json") ? injData : String(u).includes("teamlive.json") ? teamLiveData : String(u).includes("cupbests.json") ? cupBestsData : String(u).includes("christmas.json") ? xmasData : String(u).includes("team-flow-history") ? flowHistData : String(u).includes("featlive.json") ? featData : watch), text: async () => (String(u).includes("oddlines.js") ? oddRulesText : String(u).includes("linerare.js") ? rareRulesText : "") }),
       setInterval() {}, setTimeout() {}, clearTimeout() {}, addEventListener() {},
     };
     ctx.window = ctx;
@@ -1440,6 +1440,52 @@ export async function bridgeChecks(ok, root, deps = {}) {
         "bridge v84: a round number that would put him in the top 5 for fewest games or youngest (the site's `pace`, for tonight) says so on the milestone card, before and after he gets there, with the lists on the back; 6th to 10th is on the back only; a place worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
+    // v96 (the user, 12/19: "need alerts for Christmas Day games highs and record and what not"): on a 12/25 slate, the
+    // Christmas lists from christmas.json, beside the usual cards; nothing on another day.
+    {
+      const sg = (rows) => ({ page: "p. 14", rows });
+      xmasData = { v: 1, today: "2026-12-25", through: "Christmas 2025",
+        singleGame: { pts: sg([[60, "Bernard King", 1984, "New York", "vs", "New Jersey", null], [59, "Wilt Chamberlain", 1961, "Philadelphia Warriors", "at", "New York", "2OT"], [45, "Tom Heinsohn", 1961, "Boston", "at", "Syracuse", null]]),
+          ast: sg([[18, "Nate Archibald", 1972, "Kansas City-Omaha", "vs", "Milwaukee", null], [16, "Chris Paul", 2022, "Phoenix", "at", "Denver", "OT"]]),
+          blk: sg([[8, "DeAndre Jordan", 2011, "LA Clippers", "at", "Golden State", null], [7, "Rudy Gobert", 2018, "Utah", "vs", "Portland", null]]),
+          "3pm": sg([[9, "Jamal Murray", 2025, "Denver", "vs", "Minnesota", "OT"], [8, "Stephen Curry", 2024, "Golden State", "vs", "LA Lakers", null], [7, "Brandon Ingram", 2019, "New Orleans", "at", "Denver", null]]) },
+        rookie: { pts: sg([[45, "Wilt Chamberlain", 1959, "Philadelphia Warriors", "vs", "Syracuse", null], [34, "LeBron James", 2003, "Cleveland", "at", "Orlando", "OT"]]) },
+        career: { ast: [[145, "Oscar Robertson", 12], [142, "LeBron James", 20], [99, "Russell Westbrook", 13]], "3pm": [[32, "LeBron James", 20], [31, "James Harden", 10], [30, "Kevin Durant", 13], [28, "Stephen Curry", 12]] },
+        teamGame: { pts: [[162, "Syracuse", "vs", "New York", 1960, null]], "3pm": [[21, "Philadelphia", "vs", "Milwaukee", 2019, null], [21, "New York", "vs", "Cleveland", 2025, null]] },
+        franchiseHighs: { LAL: { pts: [[47, "Jerry West", "at", "New York", 1963, null]], reb: [[22, "Wilt Chamberlain", "vs", "Boston", 1970, null]], ast: [[12, "Nick Van Exel", "at", "Phoenix", 1996, null]] } },
+        tripleDoubles: [[2022, "Nikola Jokić", "Denver Nuggets", "Phoenix Suns", 41, 15, 15], [2025, "Nikola Jokić", "Denver Nuggets", "Minnesota Timberwolves", 56, 16, 15], [1960, "Oscar Robertson", "x", "y", 1, 1, 1], [1961, "Oscar Robertson", "x", "y", 1, 1, 1], [1963, "Oscar Robertson", "x", "y", 1, 1, 1], [1967, "Oscar Robertson", "x", "y", 1, 1, 1]],
+        fortyInDebut: [["Wilt Chamberlain", 45, 1959], ["Tracy McGrady", 43, 2000], ["Victor Wembanyama", 42, 2024]],
+        players: { x1: { n: "LeBron James", t: "PHI", c: [20, 11, 9, 525, 145, 142, 30, 14, 32, 187, 119] }, x2: { n: "Stephen Curry", t: "GSW", c: [12, 5, 7, 217, 50, 74, 16, 4, 28, 72, 45] } },
+        played: [], rookies: ["x4"] };
+      const savedToday = watch.today; watch.today = "2026-12-25";
+      const game = (o = {}) => ({ id: "gX", status: o.status || "live", period: 4, clock: "5:00", away: { tricode: "PHI", score: 100 }, home: { tricode: "LAL", score: o.lalScore || 98 },
+        boxscore: { away: [pl("x1", { name: "LeBron James", pts: 20, ast: o.ast ?? 4, tpm: 1, reb: 5, stl: 0, blk: 0 }), pl("x4", { name: "Rook Ie", pts: o.rook ?? 10, tpm: 0, reb: 2, ast: 1 })],
+          home: [pl("x3", { name: "Big Laker", pts: o.pts ?? 20, tpm: o.tpm ?? 2, reb: o.reb ?? 5, ast: o.lalAst ?? 2, stl: 0, blk: 0 })] } });
+      const go = async (o, date = "20261225") => { const r = run({ games: [game(o)], date }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards; };
+      const c1 = await go({ ast: 4 }), c2 = await go({ ast: 3 }), c3 = await go({ pts: 61, status: "final" }), c4 = await go({ pts: 56 }), c5 = await go({ pts: 45, status: "final" });
+      const c6 = await go({ pts: 48 }), c7 = await go({ tpm: 8, status: "final" }), c7b = await go({ tpm: 7, status: "final" }), c8 = await go({ rook: 42 }), c9 = await go({ pts: 30, reb: 12, lalAst: 11 });
+      const c10 = await go({ pts: 41, status: "final" });
+      watch.today = "2026-12-26"; xmasData.today = "2026-12-26"; const cOff = await go({ pts: 61, status: "final" }, "20261226"); watch.today = savedToday; xmasData = null;
+      const T = (c, k) => c.get(k) && [c.get(k).icon, c.get(k).text].join(" | ");
+      const want = {
+        pass: "🎄 CHRISTMAS CAREER RECORD | LeBron James (PHI) — 146 assists on Christmas Day in 21 games: passes Oscar Robertson (145), the most ever",
+        tie: "🎄 CHRISTMAS CAREER LIST | LeBron James (PHI) — 145 assists on Christmas Day in 21 games: ties Oscar Robertson (145) for the most ever",
+        rec: "🎄 CHRISTMAS RECORD | Big Laker (LAL) — 61 points: the most in a Christmas Day game (was 60, Bernard King (1984, New York vs New Jersey))",
+        watch: "👀 CHRISTMAS RECORD WATCH | Big Laker (LAL) — 56 points, chasing the Christmas Day record (60, Bernard King (1984, New York vs New Jersey)); the 3rd-most in a Christmas Day game",
+        list: "🎄 CHRISTMAS LIST | Big Laker (LAL) — 45 points: tied for the 3rd-most in a Christmas Day game",
+        team: "🎄 TEAM CHRISTMAS RECORD | Big Laker (LAL) — 48 points: the most by a LAL player on Christmas Day (was 47, Jerry West, 1963)",
+        threes: "🎄 CHRISTMAS LIST | Big Laker (LAL) — 8 3-pointers: tied for the 2nd-most in a Christmas Day game",
+        rookie: "👀 CHRISTMAS ROOKIE RECORD WATCH | Rook Ie (PHI) — 42 points, chasing the Christmas Day record for a rookie (45, Wilt Chamberlain (1959, Philadelphia Warriors vs Syracuse)); the 2nd-most by a rookie in a Christmas Day game",
+        td: "🎄 CHRISTMAS TRIPLE-DOUBLE | Big Laker (LAL) — 30 PTS, 12 REB, 11 AST: the 7th triple-double on Christmas Day (Oscar Robertson has 4)",
+        debut: "🎄 40 IN A CHRISTMAS DEBUT | Big Laker (LAL) — 41 points in his first Christmas Day game; 4 players have scored 40 in their Christmas debut (Wilt Chamberlain 45 in 1959, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)" };
+      const got = { pass: T(c1, "cc-xmas-career-x1-ast"), tie: T(c2, "cc-xmas-career-x1-ast"), rec: T(c3, "cc-xmas-all-x3-pts-made"), watch: T(c4, "cc-xmas-all-x3-pts-record"), list: T(c5, "cc-xmas-all-x3-pts-made"),
+        team: T(c6, "cc-xmas-team-LAL-x3-pts"), threes: T(c7, "cc-xmas-all-x3-fg3m-made"), rookie: T(c8, "cc-xmas-rookie-x4-pts-record"), td: T(c9, "cc-xmas-td-x3"), debut: T(c10, "cc-xmas-debut-x3") };
+      const none = [...cOff.keys()].filter((k) => /^cc-xmas-/.test(k)), teamOnRecord = c3.get("cc-xmas-team-LAL-x3-pts"), chase = c4.get("cc-xmas-all-x3-pts-record")?.chase;
+      ok(Object.keys(want).every((k) => got[k] === want[k]) && !none.length && !teamOnRecord && chase && chase.stat === "pts" && chase.need === 4 && !c3.get("cc-xmas-all-x3-pts-record")
+        && !c1.get("cc-xmas-career-x1-pts") && !c8.get("cc-xmas-all-x4-pts-made") && !c7b.get("cc-xmas-all-x3-fg3m-made"),
+        "bridge v96: on a 12/25 slate, the Christmas cards: a career-list pass and tie (LeBron's assists), the single-game record, a watch with its place and chase, a place on the printed list (points; threes only from 8, since p. 15 may not hold every 7), the team's own Christmas high (not beside the Christmas record), a rookie record watch, a Christmas triple-double, a 40-point Christmas debut; none on 12/26",
+        JSON.stringify({ got, none }));
+    }
     // v85 (the user, 12/14, of the plan's "the combination line on the milestone card, plus 'the first time any player has
     // reached' for a mark only he has reached": "yep"): the site's `combo` is worded on the card when it is for tonight,
     // alone or after the single-stat place; a mark only he has reached (`pace.only`) says so; a combination worked out
@@ -1475,7 +1521,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 95,
+        && r.ctx.CC_BRIDGE.version === 96,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

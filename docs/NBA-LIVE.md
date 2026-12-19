@@ -261,6 +261,22 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   mark; no `name`). `<stat>` is the bridge's own (pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, oreb, dreb, ast, stl, blk,
   tov, pf); `nba` is set only for the thirteen NBA Live named (not fga, pf, nor any "fewest"). Not in v93: `wt` and `t`
   on every card.
+  **v96 (0.370.44; the user, 12/19: "Games played that day are also regular games so the usual trackers and alerts will
+  work but also need alerts for Christmas Day games highs and record and what not"):** on a slate whose Watch List date is
+  12/25, and only then, the bridge reads `data/christmas.json` and adds Christmas cards beside the usual ones:
+  "🎄 CHRISTMAS RECORD" / "🎄 TIES THE CHRISTMAS RECORD" / "🎄 CHRISTMAS LIST" (a place on the guide's printed list; blocks
+  from 7 and threes from 8, where the printed list may stop short) / "👀 CHRISTMAS RECORD WATCH" (with `chase`, built by
+  `chaseOf`) for a player's points, rebounds, assists, steals, blocks, threes, field goals and free throws
+  (`cc-xmas-all-<player id>-<stat>-made` and `-record`); the same for a rookie against the rookie lists
+  ("🎄 CHRISTMAS ROOKIE RECORD", `cc-xmas-rookie-…`, no place card); "🎄 TEAM CHRISTMAS RECORD" / "🎄 TIES TEAM CHRISTMAS
+  RECORD", a player's points, rebounds or assists against his team's own Christmas high, not beside the Christmas record
+  (`cc-xmas-team-<team>-<player id>-<stat>`); "🎄 CHRISTMAS CAREER RECORD" / "🎄 CHRISTMAS CAREER LIST", his Christmas
+  career total passing or tying a row of the guide's career lists (`cc-xmas-career-<player id>-<stat>`); "🎄 CHRISTMAS
+  TRIPLE-DOUBLE" (`cc-xmas-td-<player id>`); "🎄 40 IN A CHRISTMAS DEBUT" (`cc-xmas-debut-<player id>`); and for a team,
+  "🎄 CHRISTMAS TEAM RECORD" / "🎄 TIES CHRISTMAS TEAM RECORD" / "👀 CHRISTMAS TEAM RECORD WATCH" (with v93's
+  `chase: { stat, need, team }`) against the guide's team highs in points, rebounds, assists, threes, steals and blocks
+  (`cc-xmas-teamgame-<game id>-<team>-<stat>`, the watch `-near`). A game that finished earlier the same day (NBA Live's
+  own box score, else `christmas.json`'s `played`) is part of the book. None of these carry `nba`.
   **v95 (0.370.39; the user, 12/18: "I don't know if the events are appearing in chronological order based on real
   time"; NBA Live's notes of 12/18: "send wt and t on every card, with the same values on every re-send"):** every card
   for a game that is live or final now carries `t` (game seconds from the tip) and `wt` (epoch ms), unless it already
@@ -468,6 +484,7 @@ cards built on it are not made. The fields read from each are in [DATA.md](DATA.
 | `data/teammarks.json` | Each franchise's single-game team marks |
 | `data/teamlive.json` | The NBA's team marks this season with the list behind each (`lists`, v81: the back of a season-mark card), and the runs tonight's games can end |
 | `data/cupbests.json` | The NBA Cup's single-game marks, by round |
+| `data/christmas.json` | Christmas Day (v96): the NBA's Christmas guide's lists through last Christmas, every current player's Christmas line, this season's 12/25 box scores once played; the bridge uses it on a 12/25 slate only |
 | `data/oddlive.json` | Odd stat lines: the counts |
 | `data/linerare.json` | Rare stat combinations |
 | `data/featlive.json` | Career feat boards and live streaks |
