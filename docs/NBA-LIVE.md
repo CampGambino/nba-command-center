@@ -504,6 +504,21 @@ block that could not be read keeps the last copy, so a block can be older than `
   NBA.com's hustle box scores overnight).
 - Not in the file: technical fouls (the user, 12/19: rescinded ones would make some totals wrong).
 
+**What NBA Live reads from this file (NBA Live 2026.12.19.1, its note of 12/19; tell its chat through the user before
+changing any of it; held by a test):**
+- `advanced`: `through`, `asOf`, `computed`; `teams`: `team, gp, pace, offRtg, defRtg, netRtg, tsPct, efgPct, rebPct,
+  astPct, tovPct, astTo` and `rank` under the same names; `players`: `nbaId, espnId, name, team, gp, mpg, offRtg, defRtg,
+  netRtg, tsPct, efgPct, usgPct, astPct, rebPct, stlPct, blkPct, tovPct, astTo, per`. It uses these numbers when
+  `advanced.through` is last night or later; when it is older or null it also asks Hoops Junkie and takes whichever counted
+  more games (a tie goes to this file). Its Leaders > Advanced list keeps players with 70% of their team's games and 15+
+  minutes a game, so `gp` and `mpg` decide who is listed. Not used in the playoffs.
+- `hustle`: `through`; `teams`: `team, g, charges, chargesPg`.
+- `nbaIds`: `date`, `games` (used only for a game on that date).
+- Not read by 2026.12.19.1: `offFouls`, and a team's `orebPct`, `fg3aRate`, `ftRate`.
+- From the bridge: `window.CC_BRIDGE.state.connected` (true once the bridge has found NBA Live's functions and games)
+  and `window.CC_BRIDGE.state.wrongNight` (null, or the date of the files when they are another night's). NBA Live's own
+  team record card waits one read while the bridge is connected and on tonight's files. Keep both names.
+
 ## 2. Game Flow in a frame (the embed)
 
 NBA Live opens:

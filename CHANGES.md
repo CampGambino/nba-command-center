@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.34 (2026-12-19): what NBA Live reads from nbalive.json and the bridge's state is written down and held by a test
+
+- **What:** `docs/NBA-LIVE.md` lists the fields NBA Live 2026.12.19.1 reads from `data/nbalive.json` (the `advanced`, `hustle` and `nbaIds` blocks), how it chooses between this file and Hoops Junkie, and the two names it reads on the bridge, `window.CC_BRIDGE.state.connected` and `state.wrongNight`. A test fails if one of those names leaves the code or the page. No behaviour changes.
+- **Why:** NBA Live's note of 12/19, 1:08 PM, pasted by the user: "NBA Live 2026.12.19.1 now reads data/nbalive.json ... Please tell me before changing any of the fields below"; "It reads window.CC_BRIDGE.state.connected and state.wrongNight, so please keep those names".
+- **Test:** 1 new, failing on the published code (the page had no such list). 2,082 pass. Both bridge names were checked in `docs/bridge/cc-bridge.js` before being written down: `state.connected` is set once NBA Live's `fireStory`, `runAlertChecks` and games are found; `state.wrongNight` is null or the date of the files when they are another night's.
+- **Unproven:** nothing new runs. Its note does not list `offFouls`, nor a team's `orebPct`, `fg3aRate` and `ftRate`: asked of its chat whether that is meant.
+
 ## 0.370.33 (2026-12-19): an absence that was on no injury report is a return to the rotation
 
 - **What:** `src/situations/absences.js` (`rotationOf`; a run of missed games counts its nights with a report on file). When every night of the run has a report on file and his name is on none of them, the run was not an injury: the line reads "Tim Hardaway Jr. returned to the rotation after 7 straight games out of it (on no injury report): 14 points (5-for-12) in 19 minutes vs LAC. The Heat went 5-2 (+5.0 a game) without him", the "since returning" lines say "since returning to the rotation (12/18, 7 games out of it)", and the line and `absences.json` (`back.rotation`, `current.rotation`) carry `rotation: true`. A night with no report on file leaves it undetermined and the old words stand; a night he was listed is an absence with its reason, as before.

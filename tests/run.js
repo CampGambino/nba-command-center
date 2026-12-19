@@ -9030,6 +9030,24 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.34: what NBA Live 2026.12.19.1 reads from nbalive.json and from the bridge's state stays named as it is (its note of 12/19) ----------
+{
+  const adv = fs.readFileSync(path.join(root, "src", "nba", "advanced.js"), "utf8"), lf = fs.readFileSync(path.join(root, "src", "nba", "livefile.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  const teamKeys = ["team", "gp", "pace", "offRtg", "defRtg", "netRtg", "tsPct", "efgPct", "rebPct", "astPct", "tovPct", "astTo"], playerKeys = ["nbaId", "espnId", "name", "team", "gp", "mpg", "offRtg", "defRtg", "netRtg", "tsPct", "efgPct", "usgPct", "astPct", "rebPct", "stlPct", "blkPct", "tovPct", "astTo"];
+  const teamLine = adv.split("\n").find((l) => /return \{ team: t, gp:/.test(l)) || "", rankLine = adv.split("\n").find((l) => /^\s*rank: \{/.test(l)) || "", playerLine = adv.split("\n").find((l) => /return \{ nbaId: id, espnId:/.test(l)) || "";
+  const next = adv.split("\n")[adv.split("\n").indexOf(teamLine) + 1] || "", pnext = adv.split("\n")[adv.split("\n").indexOf(playerLine) + 1] || "";
+  const has = (txt, k) => new RegExp(`\\b${k}:`).test(txt);
+  const part = page.slice(page.indexOf("**What NBA Live reads from this file"));
+  ok(teamKeys.every((k) => has(teamLine + next, k)) && teamKeys.filter((k) => k !== "team" && k !== "gp").every((k) => has(rankLine, k)) && playerKeys.every((k) => has(playerLine + pnext, k)) && /p\.per = /.test(adv)
+    && /return \{ through, asOf: adv\.asOf, source: .*computed: \{ teams: \["fg3aRate", "ftRate"\], players: \["per", "stlPct", "blkPct"\] \}/.test(adv)
+    && /\{ \.\.\.t, chargesPg: /.test(lf) && /\{ team: tri, g: 0, charges: 0 \}/.test(lf) && /nbaIds = \{ built: new Date\(\)\.toISOString\(\), date: today, games: I\.games/.test(sj) && /hustle = C\.teams\.length \? \{ through: C\.through,/.test(sj)
+    && /window\.CC_BRIDGE = \{ version: VERSION, state: state/.test(br) && /state\.connected = has\("fireStory"\)/.test(br) && /state\.wrongNight = otherNight \? night : null;/.test(br)
+    && part.length > 500 && [...teamKeys, ...playerKeys, "per", "chargesPg", "state.connected", "state.wrongNight", "2026.12.19.1"].every((k) => part.includes(k)),
+    "nbalive.json and the bridge's state (0.370.34; NBA Live's note of 12/19, pasted by the user: \"NBA Live 2026.12.19.1 now reads data/nbalive.json ... Please tell me before changing any of the fields below\"; \"It reads window.CC_BRIDGE.state.connected and state.wrongNight, so please keep those names\"): the fields NBA Live reads from the advanced, hustle and nbaIds blocks, and the two names on the bridge's state, are in the code under those names and on docs/NBA-LIVE.md",
+    JSON.stringify({ team: teamKeys.filter((k) => !has(teamLine + next, k)), rank: teamKeys.filter((k) => k !== "team" && k !== "gp" && !has(rankLine, k)), player: playerKeys.filter((k) => !has(playerLine + pnext, k)) }));
+}
+
 // ---------- 0.370.33: an absence that was on no injury report is a return to the rotation (the user, 12/19) ----------
 {
   const { absenceData } = await import("../src/situations/absences.js");
