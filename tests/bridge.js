@@ -446,8 +446,27 @@ export async function bridgeChecks(ok, root, deps = {}) {
       && A["cc-tm-tm1-BOS-most-fg3a-opp"].text === "BOS — 51 three-point attempts: the most by an opponent against the Heat (was 50, 1/2/22 vs. Dallas)" && /Heat media guide, since 1988-89 · number checked/.test(A["cc-tm-tm1-BOS-most-fg3a-opp"].sub),
       "bridge v24 (0.109.0): a team total close to its franchise mark, tying one, passing the NBA record (said first, the franchise mark folded in), and the most by an opponent (shown beside \"2 from its own record\" in the same stat, not hidden by it); the small print names what backs the number or says \"guide only\"",
       JSON.stringify(Object.values(A).map((c) => [c.icon, c.text, c.sub])));
-    ok(K(B).includes("BOS-most-stl-broke") && !K(B).includes("-nba") && /the most in a game in Celtics history \(was 20, 10\/22\/24 vs\. New York\); passes the NBA record too \(27\)$/.test(B["cc-tm-tm1-BOS-most-stl-broke"].text),
-      "bridge v24: where NBA Live has its own card for that league mark, the Command Center's card stays the franchise one and only notes the NBA record", JSON.stringify(B["cc-tm-tm1-BOS-most-stl-broke"] || K(B)));
+    // v93 (the user's go through NBA Live's note, 12/18, 11:53 PM: "team record cards are yours"): the NBA record is this
+    // bridge's card whether or not NBA Live has its own table, and it carries nba: true so NBA Live's stands down
+    ok(K(B) === K(A) && B["cc-tm-tm1-BOS-most-stl-nba"].nba === true && A["cc-tm-tm1-BOS-most-stl-nba"].nba === true && B["cc-tm-tm1-BOS-most-stl-nba"].text === A["cc-tm-tm1-BOS-most-stl-nba"].text
+      && A["cc-tm-tm1-BOS-most-blk-tied"].nba === undefined && A["cc-tm-tm1-BOS-most-fg3a-opp"].nba === undefined,
+      "bridge v93 (v24's rule gone: NBA Live's own card no longer takes the league mark): an NBA record by a team is the bridge's card, with nba: true, with or without NBA Live's own table; a franchise mark alone and an opponent mark carry no nba", JSON.stringify([K(B), B["cc-tm-tm1-BOS-most-stl-nba"]]));
+    {
+      const lg = { "most|fg3m": { v: 29, holder: "Milwaukee at Miami, Dec. 29, 2020 and 3 more", many: false }, "most|ast": { v: 53, holder: "Milwaukee vs. Detroit, Dec. 26, 1978", many: false }, "most|blk": { v: 23, holder: "Toronto vs. Atlanta, March 23, 2001", many: false }, "most|fga": { v: 153, holder: "Philadelphia vs. LA Lakers, Dec. 8, 1961 (3 OT)", many: false } };
+      teamMarksData = { v: 1, through: "2025-26", league: lg, teams: { BOS: { name: "Celtics", scope: null, m: [mk("team", "most", "fg3m", 29, "ESPN's box score"), mk("team", "most", "ast", 45, "ESPN's box score"), mk("team", "most", "blk", 13)] }, MIA: { name: "Heat", scope: null, m: [] } } };
+      const w = await go(gm({}, { tpm: 26, tpa: 51, ast: 44, blk: 11, fga: 85, fgm: 40, pts: 110 })), w2 = await go(gm({}, { tpm: 29, tpa: 51, ast: 49, blk: 11, fga: 85, fgm: 40, pts: 110 })), w3 = await go(gm({}, { tpm: 30, tpa: 51, ast: 30, blk: 2, fga: 85, fgm: 40, pts: 110 }));
+      const far = await go(gm({}, { tpm: 24, tpa: 51, ast: 30, blk: 2, fga: 85, fgm: 40, pts: 110 }));
+      const t3 = w["cc-tm-tm1-BOS-most-fg3m-near"], as = w["cc-tm-tm1-BOS-most-ast-near"], bk = w["cc-tm-tm1-BOS-most-blk-near"], tie = w2["cc-tm-tm1-BOS-most-fg3m-nba"], asB = w2["cc-tm-tm1-BOS-most-ast-broke"], brk = w3["cc-tm-tm1-BOS-most-fg3m-nba"];
+      ok(t3 && t3.icon === "👀 NBA RECORD WATCH" && t3.text === "BOS — 26 threes, chasing the NBA record for a game, also the Celtics record (29, 10/22/24 vs. New York)" && t3.nba === true && JSON.stringify(t3.chase) === '{"stat":"3pm","need":3,"team":"BOS"}'
+        && /^Command Center · the league's record book · Celtics media guide/.test(t3.sub)
+        && as && as.icon === "👀 TEAM RECORD WATCH" && as.nba === undefined && JSON.stringify(as.chase) === '{"stat":"ast","need":1,"team":"BOS"}' && bk && bk.nba === undefined && JSON.stringify(bk.chase) === '{"stat":"blk","need":2,"team":"BOS"}'
+        && tie && tie.icon === "🏆 TIES NBA RECORD" && tie.nba === true && tie.chase === undefined && /ties the NBA record for the most by a team in a game \(29, Milwaukee at Miami, Dec\. 29, 2020 and 3 more\); also the Celtics record \(ties 29/.test(tie.text)
+        && asB && asB.icon === "🏛️ TEAM RECORD" && asB.nba === true && JSON.stringify(asB.chase) === '{"stat":"ast","need":4,"team":"BOS"}' && /the most in a game in Celtics history \(was 45, 10\/22\/24 vs\. New York\); the NBA record is 53 \(Milwaukee vs\. Detroit, Dec\. 26, 1978\)$/.test(asB.text)
+        && brk && brk.icon === "🏆 NBA RECORD" && brk.nba === true && !Object.keys(far).some((k) => /fg3m/.test(k)) && Object.values({ ...w, ...w2, ...w3 }).every((c) => !/\d+ (?:to go|away|from)\b/.test(c.text)),
+        "bridge v93 (the user's go through NBA Live's note of 12/18: \"team record cards are yours\"; his 9:51 PM \"i also had to scroll along way down to see the celtics could break a single game record\"): a team inside the NBA record's window gets one watch card that says both marks when they are the same number, with nba: true and chase { stat, need, team }; a franchise mark alone has the chase and no nba; a tie or a break of the NBA record is the bridge's card with nba: true; past its own mark and inside the NBA window the one card names the NBA record; no countdown in a card's words",
+        JSON.stringify([t3, as, bk, tie, asB, brk, Object.keys(far)]));
+      teamMarksData = null;
+    }
     ok(!K(A).includes("fewest") && late["cc-tm-tm1-BOS-fewest-tov-watch"]?.text === "BOS — 3 turnovers with 1:30 left: the Celtics record for the fewest in a game is 4 (3/5/13 at Philadelphia)"
       && fin["cc-tm-tm1-BOS-fewest-tov-broke"]?.text === "BOS — 3 turnovers: the fewest in a game in Celtics history (was 4, 3/5/13 at Philadelphia)" && !K(fin).includes("-near") && !K(fin).includes("-watch")
       && !K(fin0).includes("fewest-blk") && K(few) === "" && K(po) === "",
@@ -1431,7 +1450,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 92,
+        && r.ctx.CC_BRIDGE.version === 93,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

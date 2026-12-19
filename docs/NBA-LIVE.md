@@ -41,7 +41,7 @@ One line in NBA Live, just before `</body>`:
 **Used when present.** Each is tested for before use; without one, the cards that depend on it say less or are not made:
 
 `fmtAlertStatLine`, `isPlayoffSlate`, `endStory`, `ALERT_STORIES`, `computeOnCourt`, `playToAbsT`,
-`teamOfficialTotal`, `NBA_TEAM_RECORDS`, `NBA_TEAM_QUARTER_PTS`, `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
+`teamOfficialTotal`, `NBA_TEAM_QUARTER_PTS`, `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
 
 `ALERT_STORIES` is read as a Map keyed by a card's key (`has`, `get`, `delete`). The bridge takes down a card of its own with
 its own function (named `dropCard` inside the bridge; NBA Live has no top-level function of that name and needs none): it
@@ -249,6 +249,18 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   List card for a round number of importance under 50 ("nearing 500 3-pointers career", importance 26) is sent without
   `chase`, so NBA Live places it by time like any card. A pass, a game feat's verge card and a milestone of importance 50
   or more carry it as before. Nothing NBA Live reads has changed: the field is simply absent on those cards.
+  **v93 (0.370.26; the user's go through NBA Live's note of 12/18, 11:53 PM: "team record cards are yours"):** a team's
+  single-game record cards, `cc-tm-<ESPN game id>-<team>-most-<stat>-<nba|broke|tied|near>`, now tell the NBA record
+  too, and `NBA_TEAM_RECORDS` is no longer read. A card that covers the NBA record for that team and stat carries
+  `nba: true` (NBA Live 2026.12.18.1 keeps its own card for that team and stat off the panel while it is up): the watch
+  ("👀 NBA RECORD WATCH", opening this far under the record: pts 8, reb 5, ast 5, stl 4, blk 3, fg3m 4, fg3a 6, fgm 5,
+  ftm 4, fta 4, oreb 3, dreb 4, tov 3), the tie and the break ("🏆 TIES NBA RECORD", "🏆 NBA RECORD"), and a franchise
+  record card past its own mark and inside that window. When the franchise mark is the NBA record's number it is one
+  card that says both. A card about the franchise mark alone has no `nba`. A watch carries
+  `chase: { stat, need, team }` (stat one of pts, reb, ast, 3pm, stl, blk; `need` is what is left to tie the nearest
+  mark; no `name`). `<stat>` is the bridge's own (pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, oreb, dreb, ast, stl, blk,
+  tov, pf); `nba` is set only for the thirteen NBA Live named (not fga, pf, nor any "fewest"). Not in v93: `wt` and `t`
+  on every card.
   **Also v92 (the user, 12/18, of two cards for Stephen Curry passing Hakeem Olajuwon: "that defeats the purpose"):** a
   pass on the all-time list or a franchise's list is told by one card, `cc-rec-<player id>-<stat>-<kind>` (the records'
   card, on tonight's live totals), whenever `records.json` holds that list's board and a pass of his on it. The Watch

@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 92;
+  var VERSION = 93;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2435,6 +2435,14 @@ function teamStake(t, g) {
   var TM_NEAR = { pts: 8, fgm: 4, fga: 5, fg3m: 2, fg3a: 4, ftm: 4, fta: 4, reb: 5, oreb: 3, dreb: 4, ast: 4, stl: 2, blk: 2, tov: 2, pf: 3 };
   var TM_TIE_FEWEST = { pts: 1, fgm: 1, fga: 1, reb: 1, ast: 1, tov: 1, ftm: 1, fta: 1, pf: 1 };
   var TM_LIVE_OWN = { pts: "pts", reb: "reb", ast: "ast", stl: "stl", blk: "blk", fg3m: "tpm", fgm: "fgm", ftm: "ftm", fta: "fta", fg3a: "tpa", oreb: "oreb", dreb: "dreb", tov: "tov" };   // NBA Live's NBA_TEAM_RECORDS
+  // v93 (the user's go through NBA Live's note of 12/18, 11:53 PM: "team record cards are yours"; and his, 9:51 PM, of the
+  // Celtics' threes: "i also had to scroll along way down to see the celtics could break a single game record"): the NBA
+  // record for a team in a game is this bridge's to tell, watch, tie and break. A card that covers it carries nba: true and
+  // NBA Live keeps its own card for that team and stat off the panel (stats in TM_LIVE_OWN, "most" only). TM_NBA_NEAR is
+  // how far under the NBA record the watch opens (NBA Live's own windows, from its note). A watch carries
+  // chase: { stat, need, team } (need: what is left to tie the nearest mark) for the stats NBA Live can hold on top.
+  var TM_NBA_NEAR = { pts: 8, reb: 5, ast: 5, stl: 4, blk: 3, fg3m: 4, fg3a: 6, fgm: 5, ftm: 4, fta: 4, oreb: 3, dreb: 4, tov: 3 };
+  var TM_CHASE = { pts: "pts", reb: "reb", ast: "ast", fg3m: "3pm", stl: "stl", blk: "blk" };
   var TM_LATE = 120;   // seconds left in the 4th quarter or an overtime for a "fewest" watch
   function teamTotal(game, side, stat, low) {
     if (stat === "pts") { var sc = Number(game[side] && game[side].score); return isFinite(sc) ? sc : null; }
@@ -2478,7 +2486,6 @@ function teamStake(t, g) {
     var held = function (m) { return (m.d ? mdy(m.d) : "") + (m.o ? (m.d ? " " : "") + m.o : "") + (m.n > 1 ? " and " + (m.n - 1) + " more" : ""); };
     var backs = function (T, m) { return T.name + " media guide" + (T.scope ? ", " + T.scope : "") + " · " + (m.ok ? "number checked against " + m.ok : "guide only: not checked against a box score"); };
     var find = function (T, s, k, st) { return T ? (T.m || []).filter(function (m) { return m.s === s && m.k === k && m.st === st; })[0] : null; };
-    var liveOwns = function (k, st) { try { return k === "most" && !!TM_LIVE_OWN[st] && typeof NBA_TEAM_RECORDS !== "undefined" && !!NBA_TEAM_RECORDS[TM_LIVE_OWN[st]]; } catch (e) { return false; } };
     ["away", "home"].forEach(function (side) {
       var other = side === "away" ? "home" : "away", team = sides[side], opp = sides[other], T = M.teams[team], O = M.teams[opp];
       var fga = teamTotal(game, side, "fga", false);
@@ -2496,6 +2503,13 @@ function teamStake(t, g) {
           var stat = typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, TM_WORD[st].toUpperCase()]]) : "";
           var card = function (icon, text, sub) { return { type: "milestone", icon: icon, text: text, statLine: stat, sub: "Command Center · " + sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr }; };
           var nba = L && !L.many && settled && reach(L) && !(low && v === 0);
+          // v93: the NBA record's own card (NBA Live's stands down for nba: true), and a team chase to hold a watch on top
+          var own = !low && !!TM_LIVE_OWN[st], nbaNear = own && !!L && !L.many && live && v < L.v && v >= L.v - TM_NBA_NEAR[st];
+          var mine = function (c, mark) {
+            if (own) c.nba = true;
+            if (mark != null && mark > v && TM_CHASE[st]) c.chase = { stat: TM_CHASE[st], need: mark - v, team: team };
+            return c;
+          };
           // the most or fewest by an opponent, in the other team's guide: a card of its own, beside this team's (v24: it
           // used to wait behind "close to its own record", which hid a mark already made)
           if (P && settled && reach(P) && !nba)
@@ -2503,18 +2517,29 @@ function teamStake(t, g) {
               team + " — " + v + " " + word + ": " + (v === P.v ? "ties the " : "the ") + sup + " by an opponent against the " + O.name + " (" + (v === P.v ? "" : "was ") + P.v + ", " + held(P) + ")", backs(O, P)));
           else if (state.keys[base + "-opp"]) dropCard(base + "-opp");
           var also = F && reach(F) ? "; also the " + T.name + " record (" + (v === F.v ? "ties " : "was ") + F.v + ", " + held(F) + ")" : "";
-          if (nba && !liveOwns(k, st))
-            return only(base + "-nba", card(v === L.v ? "🏆 TIES NBA RECORD" : "🏆 NBA RECORD",
+          if (nba)
+            return only(base + "-nba", (own ? mine : function (c) { return c; })(card(v === L.v ? "🏆 TIES NBA RECORD" : "🏆 NBA RECORD",
               team + " — " + v + " " + word + ": " + (v === L.v ? "ties the NBA record for the " : "an NBA record, the ") + sup + " by a team in a game (" + (v === L.v ? "" : "was ") + L.v + ", " + L.holder + ")" + also,
-              "the league's record book" + (F ? " · " + backs(T, F) : "")));
+              "the league's record book" + (F ? " · " + backs(T, F) : ""))));
           if (F && settled && reach(F)) {
             var broke = v !== F.v;
-            return only(base + (broke ? "-broke" : "-tied"), card(broke ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD",
+            var fc = card(broke ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD",
               team + " — " + v + " " + word + ": " + (broke ? "the " + sup + " in a game in " + T.name + " history (was " : "ties the " + T.name + " record for the " + sup + " in a game (") + F.v + ", " + held(F) + ")"
-                + (nba ? "; " + (v === L.v ? "ties" : "passes") + " the NBA record too (" + L.v + ")" : ""), backs(T, F)));
+                + (nbaNear ? "; the NBA record is " + L.v + " (" + L.holder + ")" : ""), (nbaNear ? "the league's record book · " : "") + backs(T, F));
+            return only(base + (broke ? "-broke" : "-tied"), nbaNear ? mine(fc, L.v) : fc);   // v93: past its own mark and inside the NBA record's window, the one card says both
           }
-          if (F && live && !low && v >= F.v - TM_NEAR[st] && v >= 0.8 * F.v)
-            return only(base + "-near", card("👀 TEAM RECORD WATCH", team + " — " + v + " " + word + ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ")", backs(T, F)));   // v60: no countdown
+          var fNear = !!F && live && !low && v >= F.v - TM_NEAR[st] && v >= 0.8 * F.v;
+          if (nbaNear && F && (fNear || F.v === L.v))   // v93: one card for both marks; the same number (BOS, MIL and MEM threes at 29) is said once, from the wider of the two windows
+            return only(base + "-near", mine(card("👀 NBA RECORD WATCH", team + " — " + v + " " + word + (F.v === L.v
+              ? ", chasing the NBA record for a game, also the " + T.name + " record (" + L.v + ", " + held(F) + ")"
+              : ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ") and the NBA record (" + L.v + ", " + L.holder + ")"), "the league's record book · " + backs(T, F)), F.v));
+          if (fNear) {
+            var nc = card("👀 TEAM RECORD WATCH", team + " — " + v + " " + word + ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ")", backs(T, F));   // v60: no countdown
+            if (TM_CHASE[st]) nc.chase = { stat: TM_CHASE[st], need: F.v - v, team: team };   // v93: held on top while close; no nba: true, the franchise mark alone leaves NBA Live's NBA-record card up
+            return only(base + "-near", nc);
+          }
+          if (nbaNear)
+            return only(base + "-near", mine(card("👀 NBA RECORD WATCH", team + " — " + v + " " + word + ", chasing the NBA record for a game (" + L.v + ", " + L.holder + ")", "the league's record book"), L.v));
           if (F && late && low && (v < F.v || (v === F.v && v > 0 && TM_TIE_FEWEST[st])))
             return only(base + "-watch", card("👀 FEWEST WATCH", team + " — " + v + " " + word + " with " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "")
               + ": the " + T.name + " record for the fewest in a game is " + F.v + " (" + held(F) + ")", backs(T, F)));
