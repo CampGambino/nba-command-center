@@ -2154,7 +2154,10 @@ try {
       // 0.354.0: a line's bars (`cmp`, src/situations/splits.js), by its key, and only while the row still says the line's own words
       const cmpSrc = new Map((args.prep?.lines || []).filter((l) => l.cmp && l.key).map((l) => [l.key, l]));
       const plainT = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ · (?:questionable|probable|doubtful) tonight$/i, "");   // the list writes a name with its accents, and his status tonight after the line
-      const cmpOf = (l) => { const s = cmpSrc.get(l.key); return s && plainT(s.text) === plainT(l.text) ? { ...s.cmp, head: l.player && s.player ? s.cmp.head.replace(s.player, l.player) : s.cmp.head } : null; };
+      // 0.370.28: a matchup item's own comparison (a player against the top or bottom teams), found by its words as its table is
+      const cmpTxt = (args.matchups?.games || []).flatMap((g) => g.items || []).filter((i) => i.cmp && i.text).map((i) => [plainT(i.text), i.cmp]);
+      const cmpOf = (l) => { const s = cmpSrc.get(l.key); if (s && plainT(s.text) === plainT(l.text)) return { ...s.cmp, head: l.player && s.player ? s.cmp.head.replace(s.player, l.player) : s.cmp.head };
+        const t = plainT(l.text), m = cmpTxt.find(([x]) => t.includes(x)); return m ? m[1] : null; };
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const { foldTwins: foldLast0 } = await import("../src/anticipate/overlaps.js"), foldLast = (ls) => foldLast0(ls, (l) => l.score ?? 3);
       const { foldAcross } = await import("../src/anticipate/overlaps.js");

@@ -230,6 +230,14 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
         const [h, ...more] = hs, x = h.x;
         items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
           out: { place: h.i + 1, of: h.g.drops.length + h.g.rises.length },   // 0.263.0: the Nth-biggest drop or rise among every qualified player
+          // 0.370.28 (the user, 12/18, of the grid under "RJ Barrett, second halves": "the format for quarter and half scoring
+          // could apply to other stat comparisons overtime like the top/bottom records, winning/losing teams, home/road,
+          // top/bottom defenses"; 12/19, of Brandon Miller's line against the top 10 defenses: "I'm still waiting for the
+          // format of quarter/halve stats"): the same numbers as the sentence, as two columns for the home page (`cmp`,
+          // as a split line's); `text` stays whole for NBA Live's cards and Discord
+          cmp: { head: `${name} vs. the ${h.g.label.replace(/ \(.*\)$/, "")}`, now: `Those ${x.vsGp}`, was: `Other ${x.restGp}`,
+            sub: `${sgn(x.gap)}: the ${nth(h.i)}biggest ${h.word} in the NBA. ${oppWord(h.g, def).replace(/^the /, "The ")}`,
+            rows: [{ k: "pts", l: "Points a game", now: Math.round(x.vsAvg * 10) / 10, was: Math.round(x.restAvg * 10) / 10 }] },
           text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` +
             more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}); ${oppWord(y.g, def)}.`).join("") });
       }

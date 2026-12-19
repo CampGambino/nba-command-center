@@ -206,7 +206,20 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     // (0.316.0: a player under 15 a game can have a line now, on another stat; he ranks under a scorer by up to 0.4)
     const scoreOf = (c) => Math.round(((c.stat ? HR.base : 2.8) + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.max(-0.4, Math.min(0.6, (ppg - SIT.rankPpg) / 20)) + (playing.has(tri) ? 0.2 : 0) - (c.small ? 0.3 : 0)) * 100) / 100;
     // 0.298.0: a "without" split names its teammate (`mate`), so tonight's injury report can say whether it applies
-    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...extra });
+    // 0.370.28 (the user, 12/18 and 12/19, as in edges.js): home against road, and winning teams against the rest, as two
+    // columns of numbers for the home page (`cmp`); the sentence is unchanged
+    const CMP_HEAD = { home: ["home and road", "Home", "Road"], above: ["by the opponent's record", "vs. over .500", "The rest"] };
+    const cmpFor = (c) => {
+      const H = CMP_HEAD[c.cut], [a, b] = c.sides || [];
+      if (!H || !a || !b) return null;
+      const pn = (m, n) => (n ? Math.round((1000 * m) / n) / 10 : null);
+      const rows = a.pts != null
+        ? [{ k: "pts", l: "Points a game", now: Number(a.pts), was: Number(b.pts) }, { k: "fg", l: "Field goal %", made: `${a.fgm}-${a.fga}`, now: pn(a.fgm, a.fga), was: pn(b.fgm, b.fga), pct: true }]
+        : a.v != null && /: [\d.]+ ([a-z][a-z -]*?) a game/.test(c.text) ? [{ k: c.hr || "v", l: `${c.text.match(/: [\d.]+ ([a-z][a-z -]*?) a game/)[1].replace(/^./, (ch) => ch.toUpperCase())} a game`, now: Number(a.v), was: Number(b.v) }] : [];
+      const ok = rows.filter((r) => Number.isFinite(r.now) && Number.isFinite(r.was));
+      return ok.length ? { head: `${name}, ${H[0]}`, now: `${H[1]} · ${a.g} G`, was: `${H[2]} · ${b.g} G`, sub: "", rows: ok } : null;
+    };
+    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c) ? { cmp: cmpFor(c) } : {}), ...extra });
     const push = (c, extra) => out.push(line(c, extra));
     // 0.316.0: his one line stays a cut in points or shooting when he has one (the strongest; tonight, the strongest that
     // applies); a cut in another stat is his line only when he has none, so no line the page had gives way to a new one

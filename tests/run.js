@@ -9030,6 +9030,26 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.28: the two-column comparison on home/road, winning teams, and a player against the top or bottom teams (the user, 12/18 and 12/19) ----------
+{
+  const SIT = await import("../src/situations/situational.js"), ED = await import("../src/situations/edges.js"), rs = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rs.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const rows = rs.filter((g) => g.d <= "2026-12-17"), names = JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names;
+  const S = SIT.situationalLines({ rows, names }).filter((l) => l.player), hr = S.filter((l) => l.cut === "home" && !/ at home: [\d.]+% /.test(l.text)), ab = S.filter((l) => l.cut === "above"), other = S.filter((l) => l.cut !== "home" && l.cut !== "above");
+  const f1 = (v) => v.toFixed(1), has = (l, r) => l.text.includes(f1(r.now)) && l.text.includes(f1(r.was));
+  const sitOk = (l, heads) => !!l.cmp && l.cmp.head === `${l.player}, ${heads[0]}` && l.cmp.now === `${heads[1]} · ${l.sides[0].g} G` && l.cmp.was === `${heads[2]} · ${l.sides[1].g} G` && l.cmp.rows.length === (l.sides[0].pts != null ? 2 : 1) && (l.sides[0].pts == null || l.cmp.rows[0].k === "pts") && l.cmp.rows.every((r) => has(l, r)) && l.text.includes(`(${l.sides[0].g} games)`);
+  const teams = [...new Set(rows.flatMap((g) => [g.h, g.a]))].sort(), tonight = []; for (const x of teams) for (const y of teams) if (x !== y) tonight.push({ away: x, home: y });   // every pairing, so every player's line against a top or bottom group comes up
+  const tf28 = Object.fromEntries(fs.readdirSync(path.join(root, "docs", "data", "teams")).filter((f) => /^[A-Z]{3}\.json$/.test(f)).map((f) => [f.slice(0, 3), JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "teams", f), "utf8"))]));
+  const E = ED.edges({ rows, names, tonight, teamFiles: tf28 }).games.flatMap((g) => g.items).filter((i) => i.player && /has averaged [\d.]+ points in \d+ games against the /.test(i.text));
+  const edOk = (i) => { const c = i.cmp, m = i.text.match(/has averaged ([\d.]+) points in (\d+) games against the (.+?) and ([\d.]+) in his other (\d+) \(([+−][\d.]+)\), the ((?:\d+\w\w-)?biggest (?:drop|rise)) in the NBA; (.+?)\./);
+    return !!c && !!m && c.head === `${i.player} vs. the ${m[3].replace(/ \(.*\)$/, "")}` && c.now === `Those ${m[2]}` && c.was === `Other ${m[5]}` && c.rows.length === 1 && f1(c.rows[0].now) === m[1] && f1(c.rows[0].was) === m[4] && c.sub.startsWith(`${m[6]}: the ${m[7]} in the NBA. The `) && c.sub.endsWith(m[8].replace(/^the /, "")); };
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(hr.length >= 20 && hr.every((l) => sitOk(l, ["home and road", "Home", "Road"])) && ab.length >= 5 && ab.every((l) => sitOk(l, ["by the opponent's record", "vs. over .500", "The rest"])) && other.length >= 5 && other.every((l) => !l.cmp)
+    && E.length >= 5 && E.every(edOk) && /const cmpTxt = \(args\.matchups\?\.games \|\| \[\]\)/.test(sj) && /m = cmpTxt\.find\(\(\[x\]\) => t\.includes\(x\)\); return m \? m\[1\] : null;/.test(sj),
+    "comparisons (0.370.28; the user, 12/18, of the grid under \"RJ Barrett, second halves\": \"the format for quarter and half scoring could apply to other stat comparisons overtime like the top/bottom records, winning/losing teams, home/road, top/bottom defenses\"; 12/19, of Brandon Miller's line against the top 10 defenses: \"I'm still waiting for the format of quarter/halve stats\"): a player's home and road line, his line against teams over .500, and his line against the top or bottom defenses or records each carry the sentence's own numbers as two columns with the games in the headings; the other cuts are unchanged; the build attaches a matchup line's by its words",
+    JSON.stringify({ hr: hr.length, ab: ab.length, other: other.length, E: E.length, badHr: hr.filter((l) => !sitOk(l, ["home and road", "Home", "Road"])).slice(0, 2).map((l) => [l.text, l.cmp]), badAb: ab.filter((l) => !sitOk(l, ["by the opponent's record", "vs. over .500", "The rest"])).slice(0, 2).map((l) => [l.text, l.cmp]), badE: E.filter((i) => !edOk(i)).slice(0, 2).map((i) => [i.text, i.cmp]) }));
+}
+
 // ---------- 0.370.25: a traded player's run of games played is not ended by his old team's games (the user, 12/18) ----------
 {
   const { walkStreak } = await import("../src/records/gpstreak.js"), FB = await import("../src/records/featboards.js");
