@@ -41,7 +41,7 @@ One line in NBA Live, just before `</body>`:
 **Used when present.** Each is tested for before use; without one, the cards that depend on it say less or are not made:
 
 `fmtAlertStatLine`, `isPlayoffSlate`, `endStory`, `ALERT_STORIES`, `computeOnCourt`, `playToAbsT`,
-`teamOfficialTotal`, `NBA_TEAM_QUARTER_PTS`, `localStorage` (the browser's, for v95's card times), `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
+`teamOfficialTotal`, `NBA_TEAM_QUARTER_PTS`, `localStorage` (the browser's, for v95's card times and v97's kept cards), `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
 
 `ALERT_STORIES` is read as a Map keyed by a card's key (`has`, `get`, `delete`). The bridge takes down a card of its own with
 its own function (named `dropCard` inside the bridge; NBA Live has no top-level function of that name and needs none): it
@@ -261,6 +261,20 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   mark; no `name`). `<stat>` is the bridge's own (pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, oreb, dreb, ast, stl, blk,
   tov, pf); `nba` is set only for the thirteen NBA Live named (not fga, pf, nor any "fewest"). Not in v93: `wt` and `t`
   on every card.
+  **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
+  that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
+  written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched
+  by after a refresh. (b) After a refresh a card whose moment has passed comes back: each card as last sent, and the
+  words it ended with, is kept in `localStorage` (`cc-bridge-cards`, a day and a half); on the first pass with the
+  night's files in, a kept card of the night's games that the bridge has not built again and NBA Live does not have is
+  sent as it stood, then ended with its own words if it had ended. A card the bridge takes down is forgotten; pre-game
+  cards (and FOUL WATCH) are not kept, and a cleared one is forgotten. Also in v97, after NBA Live's rerun on it: a
+  season-high card that became its final words takes, on a fresh page, the time the browser kept for it and writes it
+  under the final words (BOS "MOST THIS SEASON" took the first refresh's time on the second); what NBA Live's own cards
+  said about runs is kept in `localStorage` (`cc-bridge-ownruns`), so a refresh holds back the same run cards as before;
+  and only a run of games counts as NBA Live telling a run ("scored the team's last 9 consecutive pts" and "5
+  consecutive makes" no longer hold back or take down a run-of-games card). Not changed: finished cards are ordered by
+  NBA Live.
   **v96 (0.370.44; the user, 12/19: "Games played that day are also regular games so the usual trackers and alerts will
   work but also need alerts for Christmas Day games highs and record and what not"):** on a slate whose Watch List date is
   12/25, and only then, the bridge reads `data/christmas.json` and adds Christmas cards beside the usual ones:
@@ -551,6 +565,12 @@ changing any of it; held by a test):**
 - From the bridge: `window.CC_BRIDGE.state.connected` (true once the bridge has found NBA Live's functions and games)
   and `window.CC_BRIDGE.state.wrongNight` (null, or the date of the files when they are another night's). NBA Live's own
   team record card waits one read while the bridge is connected and on tonight's files. Keep both names.
+- From the bridge, since NBA Live 2026.12.20.2 (its note of 12/19, 9:42 PM): `window.CC_BRIDGE.state.xmas`, the
+  `data/christmas.json` file as read (null when it isn't there or isn't valid: `v === 1`, `singleGame` and `players`),
+  and in it `singleGame[stat].rows` for `pts`, `3pm`, `reb`, `ast`, `stl` and `blk`. On a 12/25 slate NBA Live's six
+  Christmas single-game record cards step aside for the bridge's `cc-xmas-all-…` cards when `state.connected` is true,
+  `state.wrongNight === null` (strictly: it is undefined until the first read with the files) and that stat's rows
+  are there; otherwise NBA Live's own card shows. Keep `state.xmas` the file as read, and these keys.
 
 ### `data/seasonlines.json` (0.370.37; NBA Live's ask with the user's go, 12/19)
 

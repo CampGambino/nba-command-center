@@ -1521,7 +1521,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 96,
+        && r.ctx.CC_BRIDGE.version === 97,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1667,6 +1667,34 @@ export async function bridgeChecks(ok, root, deps = {}) {
       return { up: [up.text?.includes(" left: ") ? "heads-up" : "?", up.t], passes, sends: sends.filter((x) => x === k).length, dels: dels.filter((x) => x === k).length };
     };
     const takes = await live2("takes"), refuses = await live2("refuses"), trims = await live2("trims");
+    // v97 (NBA Live's rerun of 12/18 on v97, 12/19: BOS "MOST THIS SEASON" kept its time through one refresh and took the first
+    // refresh's time after the second): a fresh page takes the final card's time from the browser's store, and writes it under
+    // the final words, so every later refresh keeps it
+    const smRefresh = async () => {
+      const mem = {}, store = { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } }, k = "cc-sm-gTL-LAL-most-pts";
+      const g = JSON.parse(JSON.stringify({ ...G, status: "live", clock: "2:00" }));
+      const A = run({ games: [g], extra: { localStorage: store }, clock: { now: Date.UTC(2026, 11, 19, 2, 50, 48) } }); await flush(); A.ctx.runAlertChecks(); await flush();
+      const up = A.cards.get(k); g.status = "final"; g.clock = "0:00"; A.ctx.runAlertChecks(); await flush(); const finA = A.cards.get(k);
+      const page = async (now) => { const R = run({ games: [JSON.parse(JSON.stringify(g))], extra: { localStorage: store }, clock: { now } }); await flush(); R.ctx.runAlertChecks(); await flush(); R.ctx.runAlertChecks(); await flush(); return R.cards.get(k); };
+      const B = await page(Date.UTC(2026, 11, 19, 3, 1, 22)), C = await page(Date.UTC(2026, 11, 19, 3, 41, 0));
+      return { up: up && [up.wt, /left: /.test(up.text)], finA: finA && finA.wt, B: B && [B.wt, B.text === (finA && finA.text)], C: C && [C.wt, C.text === (finA && finA.text)] };
+    };
+
+    // v97: NBA Live's own run cards are remembered in the browser, so a refresh holds back the same bridge cards as before it
+    {
+      const mem = {}, store = { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } };
+      const A = run({ games: [], extra: { localStorage: store } }); await flush();
+      A.ctx.fireStory("nl-run-towns", { text: "Karl-Anthony Towns (NYK) — a double-double in 30 straight games", gameId: "g1" });
+      const B = run({ games: [], extra: { localStorage: store } }); await flush();
+      const own = B.ctx.CC_BRIDGE.state.ownRuns || {};
+      ok(own["nl-run-towns"] && own["nl-run-towns"].gameId === "g1" && /30 straight games/.test(own["nl-run-towns"].text),
+        "bridge v97 (NBA Live's rerun of 12/18: Towns's and Tatum's run cards came in at the refresh because the bridge forgot NBA Live's own run cards): what NBA Live's own cards said about runs is kept across a refresh",
+        JSON.stringify(own));
+    }
+    const smr = await smRefresh();
+    ok(smr.up && smr.up[1] && smr.finA === smr.up[0] && smr.B && smr.B[0] === smr.up[0] && smr.B[1] && smr.C && smr.C[0] === smr.up[0] && smr.C[1],
+      "bridge v97 (NBA Live's rerun of 12/18, 12/19): a season-high card that became its final words keeps the heads-up's time through one refresh and a second one (it took the first refresh's time on the second)",
+      JSON.stringify(smr));
     // v82: the NBA Cup Championship is no season game: NBA Live's flag, or today's records.json naming it the Cup's final
     const cupRun = async (flag, round) => {
       const was = recordsData.cup.tonight; recordsData.cup.tonight = [{ away: "LAL", home: "ATL", ...(round ? { round } : {}) }];
