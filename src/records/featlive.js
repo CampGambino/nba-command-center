@@ -146,11 +146,17 @@ export function runCard(runs, l, { fin = false, late = false, quiet = false } = 
   if (marks.length) return { kind: "extended", run: marks[0], n1: marks[0].n + 1, also: marks.slice(1) };
   return null;
 }
-/** Does another card tell a run, any run, for this player? */
+/** Does another card tell a run, any run, of games for this player? (v97, NBA Live's rerun of 12/18, 12/19: its PERSONAL RUN
+ *  card, "Jayson Tatum (BOS) scored the team's last 9 consecutive pts", kept Tatum's 35+ card off all night, and ON FIRE,
+ *  "Luka Doncic streak ended at 5 consecutive makes", took Luka's 21-game card down: "Neither is a run of games, so it may be
+ *  worth counting only those.") A run inside one game (points, makes, shots, free throws, possessions) is not one. */
 export function saysAnyRun(text, name) {
   const flat = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), t = flat(text);
   const last = flat(name).replace(/\s+(?:jr\.?|sr\.?|ii|iii|iv)$/, "").split(" ").pop();
-  return !!last && t.includes(last) && /\bstraight\b|\bconsecutive\b|\bin a row\b/.test(t);
+  if (!last || !t.includes(last)) return false;
+  const inGame = /\b(?:straight|consecutive)\s+(?:[a-z0-9+-]+\s+){0,2}?(?:pts|points|makes|made|shots|field goals|free throws|fts|baskets|buckets|threes|3s|3-pointers|possessions|minutes|stops|trips)\b|\bmakes? in a row\b|\bpoints? in a row\b|\bshots? in a row\b|\bfree throws? in a row\b/;
+  const games = /\b(?:straight|consecutive)\s+(?:[a-z0-9+-]+\s+){0,3}?(?:games?|starts|contests|outings|nights|double-doubles|triple-doubles|seasons)\b|\bgames? in a row\b|\b\d+-game\b|\b(?:straight|consecutive)\s+\d+-point games\b/;
+  return games.test(t) && !(inGame.test(t) && !/\bgames?\b/.test(t));
 }
 /** Does another card's text already tell this run for this player ("21 straight double-doubles")? NBA Live has its own
  *  streak cards; where it has said a run, the bridge doesn't say it again. */

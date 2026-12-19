@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 96;
+  var VERSION = 97;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1243,11 +1243,17 @@ function runCard(runs, l, { fin = false, late = false, quiet = false } = {}) {
   if (marks.length) return { kind: "extended", run: marks[0], n1: marks[0].n + 1, also: marks.slice(1) };
   return null;
 }
-/** Does another card tell a run, any run, for this player? */
+/** Does another card tell a run, any run, of games for this player? (v97, NBA Live's rerun of 12/18, 12/19: its PERSONAL RUN
+ *  card, "Jayson Tatum (BOS) scored the team's last 9 consecutive pts", kept Tatum's 35+ card off all night, and ON FIRE,
+ *  "Luka Doncic streak ended at 5 consecutive makes", took Luka's 21-game card down: "Neither is a run of games, so it may be
+ *  worth counting only those.") A run inside one game (points, makes, shots, free throws, possessions) is not one. */
 function saysAnyRun(text, name) {
   const flat = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), t = flat(text);
   const last = flat(name).replace(/\s+(?:jr\.?|sr\.?|ii|iii|iv)$/, "").split(" ").pop();
-  return !!last && t.includes(last) && /\bstraight\b|\bconsecutive\b|\bin a row\b/.test(t);
+  if (!last || !t.includes(last)) return false;
+  const inGame = /\b(?:straight|consecutive)\s+(?:[a-z0-9+-]+\s+){0,2}?(?:pts|points|makes|made|shots|field goals|free throws|fts|baskets|buckets|threes|3s|3-pointers|possessions|minutes|stops|trips)\b|\bmakes? in a row\b|\bpoints? in a row\b|\bshots? in a row\b|\bfree throws? in a row\b/;
+  const games = /\b(?:straight|consecutive)\s+(?:[a-z0-9+-]+\s+){0,3}?(?:games?|starts|contests|outings|nights|double-doubles|triple-doubles|seasons)\b|\bgames? in a row\b|\b\d+-game\b|\b(?:straight|consecutive)\s+\d+-point games\b/;
+  return games.test(t) && !(inGame.test(t) && !/\bgames?\b/.test(t));
 }
 /** Does another card's text already tell this run for this player ("21 straight double-doubles")? NBA Live has its own
  *  streak cards; where it has said a run, the bridge doesn't say it again. */
@@ -1446,6 +1452,7 @@ function teamStake(t, g) {
       if (!/^cc-(pre|foulwatch)-/.test(k)) return;
       var ex = ALERT_STORIES.get(k);
       if (ex) { if (ex.el) ex.el.remove(); ALERT_STORIES.delete(k); }
+      if (typeof forgetCard === "function") forgetCard(k);   // v97
     });
   }
   function pregame(game, sides, tag) {
@@ -1627,6 +1634,7 @@ function teamStake(t, g) {
       try { seasonMarkChecks(game, sides, tag, scr); } catch (e) { state.seasonMarkError = String(e && e.message || e); }
       try { teamRunChecks(game, sides, tag, scr); } catch (e) { state.teamRunError = String(e && e.message || e); }
     });
+    if (!otherNight) { try { restoreCards(G); } catch (e) { state.restoreError = String(e && e.message || e); } }   // v97
     if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + (filesAhead ? " (the files have moved on to the next night; the cards for " + night + " stay as they stood)" : " (rebuild the Watch List; season facts still on)"), true);
     status();
   }
@@ -3264,6 +3272,7 @@ function teamStake(t, g) {
     if (ex && boxOffFor(ex.gameId, key)) return;          // v69: nothing built on the box comes down on a read whose box doesn't add up
     delete state.shown[key]; delete state.pending[key]; delete state.sent[key];   // v68, v70: a card taken down comes back as a new one
     if (ex) { if (ex.el) ex.el.remove(); ALERT_STORIES.delete(key); delete state.keys[key]; }
+    forgetCard(key);   // v97
   }
   function onCourtNow(game) { try { return typeof computeOnCourt === "function" ? computeOnCourt(game) : null; } catch (e) { return null; } }
   function lastOut(game, id) {
@@ -3506,7 +3515,7 @@ function teamStake(t, g) {
           // card keeps what is still true (when he usually returns or checks in; that he didn't start the 3rd) and drops
           // "hasn't come back in" / "hasn't played yet" with its foul count. A reserve who had not played "checked in".
           var kept = String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, "").replace(/^hasn't (?:come back in|played yet)(?: \(\d+ fouls?\))?(?: · |$)/, "");
-          endStory(k, (p.name || ("#" + p.id)) + " (" + team + ") " + (/^cc-in-/.test(k) ? "checked in, " : "is back in, ") + clockAt(now) + (kept ? " · " + kept : ""));
+          endKept(k, (p.name || ("#" + p.id)) + " (" + team + ") " + (/^cc-in-/.test(k) ? "checked in, " : "is back in, ") + clockAt(now) + (kept ? " · " + kept : ""));
         });
       });
       // v80: the clock has gone back to before a card's own moment: the card comes down (and can come again in its time)
@@ -3575,7 +3584,7 @@ function teamStake(t, g) {
           var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(c[0]);
           if (!ex || ex.ended || typeof endStory !== "function") return;
           var out = subOut(p.id, c[1]);
-          if (out) { state.done[c[0]] = 1; delete state.sent[c[0]]; endStory(c[0], (p.name || ("#" + p.id)) + " (" + team + ") came out at " + (out.qtr || "") + " " + (out.clock || "") + " · he had played all of " + c[2] + " until then"); }
+          if (out) { state.done[c[0]] = 1; delete state.sent[c[0]]; endKept(c[0], (p.name || ("#" + p.id)) + " (" + team + ") came out at " + (out.qtr || "") + " " + (out.clock || "") + " · he had played all of " + c[2] + " until then"); }
         });
       });
       if (!hasSubs) return;                                   // no substitutions in the feed: nothing can be said
@@ -3855,10 +3864,18 @@ function teamStake(t, g) {
             // and sent as a new one with a new time (v80's two-card way).
             var keep = state.smAt || (state.smAt = {});
             var sentFinal = !!(state.sent[base] && state.sent[base].sig && state.sent[base].sig.indexOf('"text":' + JSON.stringify(card.text)) >= 0);
-            if (headsUp && sentFinal && !(state.smRetry || (state.smRetry = {}))[base]) { state.smRetry[base] = 1; state.smRetries = (state.smRetries || 0) + 1; dropCard(base); keep[base] = {}; }
-            var at = keep[base] || (keep[base] = exS && exS.t != null ? { t: exS.t, wt: exS.wt } : {});
+            if (headsUp && sentFinal && !(state.smRetry || (state.smRetry = {}))[base]) { state.smRetry[base] = 1; state.smRetries = (state.smRetries || 0) + 1; dropCard(base); keep[base] = {}; delete stampStore()[base]; }
+            // v97 (NBA Live's rerun of 12/18 on v97, 12/19: BOS "MOST THIS SEASON" kept 9:50:48 PM through one refresh and came
+            // back at the first refresh's time after the second: "On a fresh page that read happens before restoreCards puts the
+            // card back, so smAt keeps no time and stampFor stamps the final words at the refresh … A fix could be to putStamp the
+            // final words with the on-screen time, and not keep an empty smAt while the card isn't on screen yet"): with nothing
+            // on screen yet the time is the one the browser kept for this card, whatever its words were; no empty time is kept;
+            // the time taken is written under the final words.
+            var stS = !state.sent[base] && stampStore()[base];   // a fresh page only: a card trimmed or refused on this page keeps v81's new time
+            var at = keep[base] || (exS && exS.t != null ? (keep[base] = { t: exS.t, wt: exS.wt }) : stS && stS[1] != null ? (keep[base] = { t: stS[1], wt: stS[2] }) : {});
             if (at.t != null) card.t = at.t;
             if (at.wt != null) card.wt = at.wt;
+            if (typeof at.wt === "number") putStamp(base, String(card.icon || "") + "|" + String(card.text || ""), at.t, at.wt);
             return fire(base, card);
           }
           var when = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "");
@@ -4146,7 +4163,7 @@ function teamStake(t, g) {
     if (typeof endStory !== "function") { dropCard(key); return true; }
     if (HOLD_ON && !confirmed(state.pendEnd, key, "end", gameId)) return false;
     delete state.sent[key];   // v70: a card the bridge ends is sent afresh if it comes back
-    endStory(key, text);
+    endKept(key, text);
     return true;
   }
   var cardLabel = function (x) { return String(x || "").replace(/[\d,]+/g, "#"); };
@@ -4172,9 +4189,57 @@ function teamStake(t, g) {
     var m = stampStore(), had = m[key];
     if (had && had[0] === words) return had;
     var per = Number(G.period) || 4, t = fin ? 4 * QTR + Math.max(0, per - 4) * 300 : elapsedNow(G);
-    m[key] = [words, t, Date.now()];
+    return putStamp(key, words, t, Date.now());
+  }
+  function putStamp(key, words, t, wt) {
+    var m = stampStore();
+    if (m[key] && m[key][0] === words && m[key][1] === t && m[key][2] === wt) return m[key];
+    m[key] = [words, t, wt];
     try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(STAMP_KEY, JSON.stringify(m)); } catch (e) { /* kept for this page only */ }
     return m[key];
+  }
+  // v97 (NBA Live's note of 12/19, a replay of 12/18 refreshed at 10 PM: "31 of your 52 cards didn't come back right away:
+  // FOUL TROUBLE 19, STILL ON THE BENCH 7, NOT OUT FOR THE 3RD 4, PASSING CARMELO ANTHONY 1 … They look like cards you send
+  // only when a count changes. Is that intended?"). It was not: those cards tell a moment (a foul in the 1st, a stretch on
+  // the bench that has ended, a pass), and the bridge builds a card only while its moment is the present one, so after a
+  // refresh nothing rebuilt them. Each card as last sent, and the words it ended with, is kept in the browser beside its
+  // time (cc-bridge-cards, a day and a half). After a refresh, on the first pass with the night's files in, a kept card of
+  // tonight's games that the bridge has not built again and NBA Live does not have is sent as it stood, ended if it had
+  // ended. A card the bridge takes down is forgotten. Pre-game cards are left to the pre-game pass.
+  var CARD_KEY = "cc-bridge-cards";
+  function cardStore() {
+    if (state.cardStore) return state.cardStore;
+    var m = {};
+    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(CARD_KEY) : null; if (raw) m = JSON.parse(raw) || {}; } catch (e) { m = {}; }
+    var now = Date.now();
+    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || !v[0] || !(now - v[2] < STAMP_AGE)) delete m[k]; });
+    state.cardStore = m;
+    return m;
+  }
+  function saveCards() { try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(CARD_KEY, JSON.stringify(state.cardStore || {})); } catch (e) { /* kept for this page only */ } }
+  function keepCard(key, card) {
+    if (!card || card.gameId == null || /^cc-(?:pre|foulwatch)-/.test(key)) return;   // v97: the pre-game cards (NBA Live's rerun: three FOUL WATCH cards came back)
+    cardStore()[key] = [card, null, Date.now(), (state.data && state.data.today) || null];
+    saveCards();
+  }
+  function keepEnded(key, text) { var m = cardStore(); if (m[key]) { m[key][1] = String(text == null ? "" : text); m[key][2] = Date.now(); saveCards(); } }
+  function forgetCard(key) { var m = cardStore(); if (m[key]) { delete m[key]; saveCards(); } }
+  function endKept(key, text) { endStory(key, text); keepEnded(key, text); }
+  function restoreCards(G) {
+    if (state.restored || !state.data || !state.data.today || typeof fireStory !== "function") return;
+    state.restored = true;
+    var ids = {}; (G || []).forEach(function (g) { if (g && g.id != null) ids[String(g.id)] = 1; });
+    var m = cardStore(), n = 0;
+    Object.keys(m).forEach(function (key) {
+      var e = m[key];
+      if (!e || e[3] !== state.data.today || !ids[String(e[0].gameId)] || state.keys[key] || state.done[key]) return;
+      if (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" && ALERT_STORIES.get(key)) return;
+      fireStory(key, e[0]); state.keys[key] = 1; n++;
+      try { state.sent[key] = { sig: JSON.stringify(e[0]), ended: e[1] != null }; } catch (x) { /* sent again on its next change */ }
+      if (e[1] != null && typeof endStory === "function") { endStory(key, e[1]); if (/^cc-(?:in|ret|iron)-/.test(key)) state.done[key] = 1; }
+    });
+    state.restoredCards = n;
+    state.fired = Object.keys(state.keys).length;
   }
 
   function fire(key, card) {
@@ -4198,6 +4263,10 @@ function teamStake(t, g) {
     if (card && card.hold) {
       var held = ex && card.t == null && card.wt == null && label(ex.icon) === label(card.icon);
       card = Object.assign({}, card, held ? { t: ex.t, wt: ex.wt } : {}); delete card.hold;
+      // v97 (NBA Live's note of 12/19: BOS "MOST THIS SEASON", stamped 9:50:48 PM with its full words, kept that time as a
+      // held card at the final, and after a refresh was stamped at the refresh: "the store kept the old full words … A fix
+      // could be to write the kept time into the store under that label whenever a held card keeps NBA Live's time")
+      if (held && typeof ex.wt === "number") putStamp(key, label(card.icon), ex.t, ex.wt);
     }
     // v95 (the user, 12/18, after a refresh: "I don't know if the events are appearing in chronological order based on real
     // time"; NBA Live's notes of 12/18: "send wt and t on every card, with the same values on every re-send ... a team card
@@ -4228,6 +4297,7 @@ function teamStake(t, g) {
     }
     state.sends++;
     fireStory(key, card); state.keys[key] = 1; state.fired = Object.keys(state.keys).length;
+    keepCard(key, card);   // v97
   }
 
   // v60: what NBA Live needs to keep a chase card on top (the player on the floor, the need within its reach): the six
@@ -4351,14 +4421,28 @@ function teamStake(t, g) {
     });
   }
 
+  // v97 (NBA Live's rerun of 12/18 on v97, 12/19: "Run cards that NBA Live's own cards had held back show up after a refresh,
+  // because NBA Live doesn't rebuild its finished cards and ownRuns starts empty" — Towns's 30 straight double-doubles and
+  // Tatum's 35+ in 3 straight came in at the refresh): what NBA Live's own cards said about runs is kept in the browser too
+  // (cc-bridge-ownruns, a day and a half), so a refresh holds back the same cards as before it.
+  var OWNRUN_KEY = "cc-bridge-ownruns";
+  function loadOwnRuns() {
+    var m = {};
+    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(OWNRUN_KEY) : null; if (raw) m = JSON.parse(raw) || {}; } catch (e) { m = {}; }
+    var now = Date.now();
+    Object.keys(m).forEach(function (k) { var v = m[k]; if (!v || typeof v.text !== "string" || !(now - v.at < STAMP_AGE)) delete m[k]; });
+    state.ownRuns = Object.assign(m, state.ownRuns || {});
+  }
+  function keepOwnRuns() { try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(OWNRUN_KEY, JSON.stringify(state.ownRuns || {})); } catch (e) { /* kept for this page only */ } }
   function connect() {
+    if (!state.ownRunsLoaded) { state.ownRunsLoaded = true; loadOwnRuns(); }
     state.connected = has("fireStory") && typeof fireStory === "function" && has("runAlertChecks") && typeof runAlertChecks === "function" && Array.isArray(games());
     if (!state.connected) return status();
     // v9: NBA Live's quarter card picks up the season place on its way to the screen; any failure passes it through untouched.
     var fire0 = fireStory;
     fireStory = function (key, card) {
       // v36: remember what NBA Live's own cards say about runs ("21 straight double-doubles"), so ours don't repeat them
-      try { if (card && String(key).indexOf("cc-") !== 0 && /\bstraight\b|\bconsecutive\b|\bin a row\b/i.test(String(card.text || ""))) (state.ownRuns = state.ownRuns || {})[key] = { gameId: card.gameId, text: String(card.text) }; } catch (e) {}
+      try { if (card && String(key).indexOf("cc-") !== 0 && /\bstraight\b|\bconsecutive\b|\bin a row\b/i.test(String(card.text || ""))) { (state.ownRuns = state.ownRuns || {})[key] = { gameId: card.gameId, text: String(card.text), at: Date.now() }; keepOwnRuns(); } } catch (e) {}
       // v71 (NBA Live's session, 12/7, on v70: "NBA Live's runAlertChecks ends a final game's cards and then trims in the
       // same pass, before your checks run. A card of yours that NBA Live ends and trims in one pass is never seen by you
       // with ended: true, so you send it again… cc-sq-4566434-4 was sent 5 times in 36 seconds"). NBA Live's endStory

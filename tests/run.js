@@ -3928,6 +3928,55 @@ await bridgeChecks(ok, root);
       "the published teamlive, cupbests, combobook, injuries and team-flow-history files (0.266.1) each pass the bridge's test for taking them");
   }
   {
+    // bridge v97 (NBA Live's note of 12/19, a replay of 12/18 refreshed at 10 PM and 10:41 PM): (a) a card that becomes held
+    // keeps NBA Live's time across a refresh (BOS "MOST THIS SEASON" was re-stamped at the refresh); (b) a card whose moment
+    // has passed comes back after a refresh as it stood, ended if it had ended ("31 of your 52 cards didn't come back")
+    const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+    let res = null;
+    try {
+      const i = br.indexOf("  var HOLD_ON = param("), src = br.slice(i, br.indexOf("\n  }\n", br.indexOf("  function fire(key, card) {")) + 5);
+      const mem = {}, localStorage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+      let clock = 5000;
+      const make = (stories, sent, ended) => {
+        const state = { data: { today: "2026-12-18" }, done: {}, keys: {}, shown: {}, pending: {}, pendEnd: {}, reads: { g: 1 }, goodReads: { g: 1 }, stamp: { g: "a" }, cycle: 1, boxOff: {}, boxAgreed: {}, boxStamp: {}, finalAt: {}, sent: {}, sends: 0 };
+        const f = new Function("state", "ALERT_STORIES", "fireStory", "param", "endStory", "dropCard", "Date", "localStorage", "games", "elapsedNow", "QTR",
+          `${src}; return { fire, retract, restoreCards };`)(state, stories, (k, c) => { sent.push([k, c]); stories.set(k, { ...c }); }, (k) => (k === "cchold" ? "off" : null), (k, t) => { ended.push([k, t]); stories.set(k, { ...stories.get(k), text: t, ended: true }); }, () => null,
+          { now: () => clock }, localStorage, () => [{ id: "g", status: "final", period: 4, clock: "0:00" }], () => 2700, 720);
+        return { f, state };
+      };
+      // before the refresh: the season card goes up live with its words, then is held at the final; a foul card; a bench card ended
+      const s1 = new Map(), sent1 = [], end1 = [], A = make(s1, sent1, end1);
+      A.f.fire("cc-sm-g-BOS-fg3m", { icon: "📈 MOST THIS SEASON", text: "BOS — 28 threes with 1:18 left: already the most", gameId: "g", t: 2802, wt: 4000 });
+      clock = 6000;
+      A.f.fire("cc-sm-g-BOS-fg3m", { icon: "📈 MOST THIS SEASON", text: "BOS — 28 threes: the most this season", gameId: "g", hold: true });
+      const heldA = s1.get("cc-sm-g-BOS-fg3m");
+      A.f.fire("cc-ft-7-g", { icon: "⚠️ FOUL TROUBLE", text: "X (BOS) — 2nd foul, Q1 5:00", gameId: "g", t: 420, wt: 3000 });
+      A.f.fire("cc-ret-8-g-h1", { icon: "🔄 STILL ON THE BENCH", text: "Y (BOS) — hasn't come back in", gameId: "g", hold: true });
+      A.f.fire("cc-foulwatch-g", { icon: "⚠️ FOUL WATCH", text: "Z (BOS) — pre-game", gameId: "g" });   // a pre-game card: not kept (NBA Live's rerun: three came back)
+      A.f.retract("cc-ret-8-g-h1", "Y (BOS) is back in, Q2 6:00", "g");
+      // the refresh: a new page, a new bridge; NBA Live has nothing
+      clock = 9000;
+      const s2 = new Map(), sent2 = [], end2 = [], B = make(s2, sent2, end2);
+      B.f.fire("cc-sm-g-BOS-fg3m", { icon: "📈 MOST THIS SEASON", text: "BOS — 28 threes: the most this season", gameId: "g", hold: true });
+      const heldB = s2.get("cc-sm-g-BOS-fg3m");
+      B.f.restoreCards([{ id: "g" }]);
+      res = { heldA: heldA && [heldA.t, heldA.wt], heldB: heldB && [heldB.t, heldB.wt], back: sent2.map((x) => x[0]), ended: end2, foul: s2.get("cc-ft-7-g") && s2.get("cc-ft-7-g").text, done: B.state.done["cc-ret-8-g-h1"] === 1, n: B.state.restoredCards };
+    } catch (e) { res = { threw: String(e.message).slice(0, 160) }; }
+    ok(res.heldA && res.heldA.join() === "2802,4000" && res.heldB && res.heldB.join() === "2802,4000"
+      && res.back.join() === "cc-sm-g-BOS-fg3m,cc-ft-7-g,cc-ret-8-g-h1" && res.foul === "X (BOS) — 2nd foul, Q1 5:00"
+      && res.ended.length === 1 && res.ended[0][0] === "cc-ret-8-g-h1" && res.ended[0][1] === "Y (BOS) is back in, Q2 6:00" && res.done && res.n === 2,
+      "bridge v97 (NBA Live's note of 12/19): a card held at the final keeps NBA Live's time after a refresh (2802, 4000; it was re-stamped at the refresh), and after a refresh a card whose moment has passed (a foul, an ended bench card) comes back as it stood, ended if it had ended",
+      JSON.stringify(res));
+  }
+  {
+    // bridge v97 (NBA Live's rerun of 12/18 on v97, 12/19): only a run of games is a run (its PERSONAL RUN "scored the team's last
+    // 9 consecutive pts" and ON FIRE "streak ended at 5 consecutive makes" had held back and taken down cards for runs of games)
+    const FL = await import("../src/records/featlive.js");
+    const says = [["Jayson Tatum (BOS) scored the team's last 9 consecutive pts", "Jayson Tatum"], ["Luka Doncic streak ended at 5 consecutive makes", "Luka Dončić"], ["Tatum has made 10 free throws in a row", "Jayson Tatum"],
+      ["Karl-Anthony Towns (NYK) — a double-double in 30 straight games", "Karl-Anthony Towns"], ["Tatum: 7 straight 30-point games", "Jayson Tatum"], ["Jayson Tatum — 21 straight double-doubles", "Jayson Tatum"], ["Luka Doncic — 25+ points in 21 consecutive games", "Luka Dončić"]].map(([t, n]) => FL.saysAnyRun(t, n));
+    ok(says.join() === "false,false,false,true,true,true,true", "bridge v97: a card about a run inside one game (points, makes, free throws in a row) does not count as NBA Live telling a run of games", JSON.stringify(says));
+  }
+  {
     // bridge v68 (0.267.0, the 12/7 stress audit): the three rules under fire(), run alone with the wait on.
     const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
     let res = null;
@@ -3954,7 +4003,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 96;/.test(br) && /\{"version": 96\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 97;/.test(br) && /\{"version": 97\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -9159,6 +9208,16 @@ await bridgeChecks(ok, root);
     part.slice(0, 80));
 }
 
+// ---------- 0.370.50: NBA Live 2026.12.20.2 reads the bridge's state.xmas (its note of 12/19, 9:42 PM: "Please keep state.xmas as
+// it is now: the file as read, null when it isn't valid") ----------
+{
+  const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  const X = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "christmas-guide-2026.json"), "utf8"));
+  ok(/state\.xmas = d && d\.v === 1 && d\.singleGame && d\.players \? d : null;/.test(br) && /window\.CC_BRIDGE = \{ version: VERSION, state: state/.test(br)
+    && ["pts", "3pm", "reb", "ast", "stl", "blk"].every((k) => X.singleGame[k]?.rows?.length > 0)
+    && /`window\.CC_BRIDGE\.state\.xmas`/.test(page) && /2026\.12\.20\.2/.test(page) && /`singleGame\[stat\]\.rows`/.test(page) && /`state\.wrongNight === null`/.test(page),
+    "0.370.50: the bridge keeps state.xmas as christmas.json was read (null when not valid), with rows for points, threes, rebounds, assists, steals and blocks; docs/NBA-LIVE.md says NBA Live 2026.12.20.2 reads it");
+}
 // ---------- 0.370.34: what NBA Live 2026.12.19.1 reads from nbalive.json and from the bridge's state stays named as it is (its note of 12/19) ----------
 {
   const adv = fs.readFileSync(path.join(root, "src", "nba", "advanced.js"), "utf8"), lf = fs.readFileSync(path.join(root, "src", "nba", "livefile.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
