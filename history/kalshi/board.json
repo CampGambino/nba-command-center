@@ -23,7 +23,7 @@
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 4,
-   "markets": 26
+   "markets": 27
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
@@ -293,7 +293,7 @@
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 4,
-   "markets": 26
+   "markets": 27
   },
   "KXNBA4QSPREAD": {
    "title": "NBA 4th Quarter Spread",
@@ -732,25 +732,25 @@
   }
  },
  "favorites": {
-  "KXNBAEAST-27": "Boston 23%",
+  "KXNBAEAST-27": "Boston 24%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBAATLANTIC-26": "Boston 59%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
-  "KXNBA-27": "San Antonio 26%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBACOY-27": "Tuomas Iisalo 27%",
-  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBAROY-27": "Darius Acuff Jr. 40%",
+  "KXNBAWEST-27": "San Antonio 39%",
+  "KXNBA-27": "San Antonio 26%",
+  "KXNBAROY-27": "Darius Acuff Jr. 39%",
+  "KXNBACENTRAL-26": "Detroit 81%",
   "KXNBAWEST1SEED-26": "San Antonio 57%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBACENTRAL-26": "Detroit 81%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAMIMP-27": "Davion Mitchell 38%",
   "KXNBAMVP-27": "Victor Wembanyama 72%",
+  "KXNBAMIMP-27": "Davion Mitchell 38%",
   "KXNBASIXTH-27": "Jrue Holiday 29%",
   "KXNBAEAST1SEED-26": "Boston 53%",
   "KXNBASOUTHEAST-26": "Miami 58%",
