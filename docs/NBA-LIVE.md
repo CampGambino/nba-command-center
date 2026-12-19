@@ -493,7 +493,8 @@ block that could not be read keeps the last copy, so a block can be older than `
     (1 = highest of the 30).
   - `players` (most minutes first): `nbaId, espnId, name, team, gp, mpg, offRtg, defRtg, netRtg, tsPct, efgPct, usgPct,
     astPct, rebPct, stlPct, blkPct, tovPct, astTo, per`. No ranks. Ratings are on-court. `espnId` is matched by name
-    (the two sites share no id): null for a name two players share or a spelling that differs ("Bobby Portis Jr.").
+    (the two sites share no id): the whole name first, then the name without a generational suffix (0.370.38: "Bobby
+    Portis Jr." is ESPN's "Bobby Portis") when that is one man on each side; null for a name two players share.
   - `computed` names what is worked out here from box totals and not NBA.com's: teams `fg3aRate` (FG3A/FGA x 100) and
     `ftRate` (FTA/FGA x 100); players `per` (Hollinger's, league average 15 by minutes, a traded player measured against
     his team now), `stlPct` and `blkPct` (Basketball Reference's forms).

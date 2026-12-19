@@ -9030,6 +9030,24 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.38: an ESPN id is found when only a generational suffix differs (NBA Live's note of 12/19: Bobby Portis Jr.) ----------
+{
+  const AD = await import("../src/nba/advanced.js"), T = AD.ADV_TEAM, P = AD.ADV_PLAYER, B = AD.ADV_BASE, tris = ["AAA", "BBB"];
+  const trow = (i) => T.map((c) => ({ TEAM_ID: 100 + i, TEAM_NAME: tris[i], GP: 1, MIN: 48, PACE: 100, POSS: 100 }[c] ?? (/_RANK$/.test(c) ? i + 1 : 0.5)));
+  const prow = (id, name, i) => P.map((c) => ({ PLAYER_ID: id, PLAYER_NAME: name, TEAM_ID: 100 + i, TEAM_ABBREVIATION: tris[i], GP: 1, MIN: 30 }[c] ?? 0.5));
+  const brow = (id) => B.map((c) => ({ PLAYER_ID: id, GP: 1 }[c] ?? 5));
+  const names = { 3064482: "Bobby Portis", 11: "Gary Payton II", 12: "Gary Payton", 13: "Tim Hardaway Jr.", 14: "Jaren Jackson", 99: "Old Timer" };
+  const nba = [[1626171, "Bobby Portis Jr.", 0], [2, "Gary Payton II", 0], [3, "Tim Hardaway Jr.", 1], [4, "Jaren Jackson Jr.", 1], [5, "Jaren Jackson Sr.", 1], [6, "Old Timer Jr.", 0]];
+  const adv = { asOf: "2026-12-19T09:25:00.000Z", season: "2026-27", teams: { cols: T, rows: tris.map((_, i) => trow(i)) }, players: { cols: P, rows: nba.map(([id, n, i]) => prow(id, n, i)) }, base: { cols: B, rows: nba.map(([id]) => brow(id)) } };
+  const box = [40, 80, 10, 30, 20, 25, 10, 34, 24, 8, 5, 14, 20], pl = Object.fromEntries([3064482, 11, 12, 13, 14].map((id) => [id, []]));
+  const A = AD.advancedBlock({ adv, rows: [{ d: "2026-12-18", h: "AAA", a: "BBB", hs: 110, as: 104, hb: box, ab: box, pl }], names });
+  const e = (n) => A.players.find((p) => p.name === n)?.espnId, page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  ok(e("Bobby Portis Jr.") === "3064482" && e("Gary Payton II") === "11" && e("Tim Hardaway Jr.") === "13" && e("Jaren Jackson Jr.") === null && e("Jaren Jackson Sr.") === null && e("Old Timer Jr.") === null
+    && /a generational suffix/.test(page),
+    "nbalive.json advanced (0.370.38; NBA Live's note of 12/19, pasted by the user: \"advanced.players has Bobby Portis Jr. (nbaId 1626171) with espnId null. His ESPN id is 3064482, which seasonlines lists as Bobby Portis. The 'Jr.' probably broke the match\"): when the whole name finds no one, the name without Jr., Sr. or II to V is tried among this season's players and taken when it is one man on each side; a whole-name match comes first (Gary Payton II is not Gary Payton), two NBA.com players with the same bare name get none, and a man not in this season's box scores is not matched",
+    JSON.stringify(A.players.map((p) => [p.name, p.espnId])));
+}
+
 // ---------- 0.370.37: docs/data/seasonlines.json, every player's line in every game he played (NBA Live's ask with the user's go, 12/19) ----------
 {
   const LF = await import("../src/nba/livefile.js"), fn = LF.seasonLines || (() => ({ rows: [], games: {}, players: {}, cols: [] }));

@@ -61,10 +61,18 @@ export function advancedBlock({ adv, rows, names = {} }) {
   const factor = 2 / 3 - (0.5 * (lg.ast / lg.fgm)) / (2 * (lg.fgm / lg.ftm)), vop = lg.pts / (lg.fga - lg.oreb + lg.tov + 0.44 * lg.fta), trb = lg.oreb + lg.dreb, drbp = lg.dreb / trb;
   const base = new Map(adv.base.rows.map((r) => [String(r[BI.PLAYER_ID]), r]));
   const byName = new Map(); for (const [id, n] of Object.entries(names)) { const k = norm(n); if (k) byName.set(k, byName.has(k) ? null : id); }
+  // 0.370.38 (NBA Live's note of 12/19: "advanced.players has Bobby Portis Jr. (nbaId 1626171) with espnId null. His ESPN id is
+  // 3064482, which seasonlines lists as Bobby Portis"): when the whole name finds no one, the name without a generational
+  // suffix (Jr., Sr., II to V) is tried, among this season's players only, and taken when it is one man on each side
+  const bare = (k) => k.replace(/ (?:jr|sr|ii|iii|iv|v)$/, "");
+  const byBare = new Map(), nbaBare = new Map();
   const inStore = new Set(); for (const g of used) for (const id of Object.keys(g.pl || {})) inStore.add(id);
   const nbaNames = new Map(); for (const r of adv.players.rows) { const k = norm(r[PI.PLAYER_NAME]); nbaNames.set(k, (nbaNames.get(k) || 0) + 1); }
+  for (const id of inStore) { const k = bare(norm(names[id])); if (k) byBare.set(k, byBare.has(k) ? null : id); }
+  for (const r of adv.players.rows) { const k = bare(norm(r[PI.PLAYER_NAME])); nbaBare.set(k, (nbaBare.get(k) || 0) + 1); }
+  const espnOf = (k) => { const whole = nbaNames.get(k) === 1 ? byName.get(k) : null; if (whole && inStore.has(whole)) return whole; const b = bare(k); return nbaBare.get(b) === 1 ? byBare.get(b) || null : null; };
   const players = adv.players.rows.map((r) => {
-    const id = String(r[PI.PLAYER_ID]), t = r[PI.TEAM_ABBREVIATION], T = tm.get(t), O = opp[t], W = own[t], b = base.get(id), mp = r[PI.MIN] * r[PI.GP], k = norm(r[PI.PLAYER_NAME]), e = nbaNames.get(k) === 1 ? byName.get(k) : null;
+    const id = String(r[PI.PLAYER_ID]), t = r[PI.TEAM_ABBREVIATION], T = tm.get(t), O = opp[t], W = own[t], b = base.get(id), mp = r[PI.MIN] * r[PI.GP], k = norm(r[PI.PLAYER_NAME]), e = espnOf(k);
     let stlPct = null, blkPct = null, aper = null;
     if (b && T && O && W && mp > 0) {
       const v = (c) => b[BI[c]] || 0, ta = W.ast / W.fgm;
@@ -74,7 +82,7 @@ export function advancedBlock({ adv, rows, names = {} }) {
         + vop * (1 - drbp) * (v("REB") - v("OREB")) + vop * drbp * v("OREB") + vop * v("STL") + vop * drbp * v("BLK") - v("PF") * (lg.ftm / lg.pf - 0.44 * (lg.fta / lg.pf) * vop));
       aper = u * (lgPace / T.pace);
     }
-    return { nbaId: id, espnId: e && inStore.has(e) ? e : null, name: r[PI.PLAYER_NAME], team: t, gp: r[PI.GP], mpg: r1(r[PI.MIN]), offRtg: r1(r[PI.OFF_RATING]), defRtg: r1(r[PI.DEF_RATING]), netRtg: r1(r[PI.NET_RATING]), tsPct: pct(r[PI.TS_PCT]), efgPct: pct(r[PI.EFG_PCT]), usgPct: pct(r[PI.USG_PCT]),
+    return { nbaId: id, espnId: e || null, name: r[PI.PLAYER_NAME], team: t, gp: r[PI.GP], mpg: r1(r[PI.MIN]), offRtg: r1(r[PI.OFF_RATING]), defRtg: r1(r[PI.DEF_RATING]), netRtg: r1(r[PI.NET_RATING]), tsPct: pct(r[PI.TS_PCT]), efgPct: pct(r[PI.EFG_PCT]), usgPct: pct(r[PI.USG_PCT]),
       astPct: pct(r[PI.AST_PCT]), rebPct: pct(r[PI.REB_PCT]), stlPct: r1(stlPct), blkPct: r1(blkPct), tovPct: r1(r[PI.TM_TOV_PCT]), astTo: r2(r[PI.AST_TO]), _aper: aper, _mp: mp };
   });
   const W = players.filter((p) => Number.isFinite(p._aper)), lgAper = W.reduce((s, p) => s + p._aper * p._mp, 0) / (W.reduce((s, p) => s + p._mp, 0) || 1);

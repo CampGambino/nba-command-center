@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.38 (2026-12-19): an ESPN id is found when only "Jr." differs (Bobby Portis Jr.)
+
+- **What:** `src/nba/advanced.js` `advancedBlock`: a player's ESPN id is looked up by his whole name first; when that finds no one, by the name without a generational suffix (Jr., Sr., II to V), among this season's players only, and taken when it is one man on each side. `docs/NBA-LIVE.md` says so.
+- **Why:** NBA Live's note of 12/19, 2:50 PM, pasted by the user: "advanced.players has Bobby Portis Jr. (nbaId 1626171) with espnId null. His ESPN id is 3064482, which seasonlines lists as Bobby Portis. The 'Jr.' probably broke the match." The same note: `seasonlines.json` works (all 281 games through 11/27 match Hoops Junkie's; 121 of 6,248 lines differ in a stat and the 18 it checked against ESPN all equal ours); whole minutes are fine.
+- **Test:** 1 new, failing on the published code. 2,085 pass. Today's file: 499 of 499 players have an ESPN id (498 before); Portis's is 3064482; no other player's id changes.
+- **Unproven:** not on a published build yet. A father and son of one name both in the league would get none by the loose rule, by design.
+
 ## 0.370.37 (2026-12-19): docs/data/seasonlines.json, every player's line in every game he played this season
 
 - **What:** a new file every build writes (`src/nba/livefile.js` `seasonLines`; the step is after `nbalive.json`'s in `scripts/situations.js`): `{ generatedAt, today, through, games, players, cols, rows }`, one row for each player in each game he played, in the columns NBA Live named, from the store (ESPN's box scores with the corrections applied). `docs/NBA-LIVE.md` describes it and a test holds the columns and their order.
