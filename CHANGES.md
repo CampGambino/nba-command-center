@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.20 (2026-12-18): a season average is placed on its own number, not the rounded one (the 12/18 review, finding 4)
+
+- **What** (`src/records/history76.js` `seasonPaceLines`): "Luka Dončić is averaging 36.1 points: over a season that would be the 3rd-highest since 1973-74 …" had him behind James Harden's 2018-19, kept on the list as 36.13, because his 36.136 (795 points in 22 games) was rounded to 36.1 before it was placed. The average is now placed to two decimals, as the list's own are kept, and printed to one; to two decimals, his and the leader's, when another season on the list would print the same to one. The line reads "Luka Dončić is averaging 36.14 points: over a season that would be the 2nd-highest since 1973-74 (highest: Michael Jordan, 37.09 in 1986-87), and the best in Lakers history (record: Kobe Bryant, 35.4 in 2005-06)".
+- **Why:** `claude/site-review-2026-12-18.md`, finding 4 and its rule ("rank the unrounded average; round only for print"); the user, 12/18: "can fix today's issues", "continue".
+- **Test:** 1 new, failing on the published code (it reproduces "36.1 … the 3rd-highest"). 2,061 pass. Today's page, both builds in the same minute: that one line changes, still #11; the first 50 are otherwise the same and no other line on any file changes.
+- **Unproven:** not seen on a published build. Two decimals is the list's precision, not the true quotient: a season kept as 36.13 that was 36.134 against a 36.133 now would be called level. The month lists are kept to one decimal and a month's average is still placed to one (`playerMonthLines`, like for like; not changed). The Lakers clause after it prints to one decimal as before.
+
 ## 0.370.19 (2026-12-18): a player listed Out is not named on his team's edge (the 12/18 review, finding 3)
 
 - **What** (`src/situations/edges.js` `edges`, `leadersIn`; `scripts/situations.js`): "Off turnovers edge · TOR: The Raptors score 20.9 points off turnovers a game (2nd most); the Warriors allow 22.2 (the most). Scottie Barnes scores 5.6 (2nd in the NBA)." was in the Spotlight with Barnes listed Out. A team's edge now names only its leaders who are not listed Out today; the next leader who is playing takes the place, and the edge itself stays. The same test is applied where a leader gets a line of his own, so the line is not built at all (it was built and then dropped, since 0.251.0).

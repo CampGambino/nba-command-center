@@ -165,10 +165,15 @@ export function seasonPaceLines({ pg, rows, names = {}, hist, stars = {}, today 
       const S = hist.seasons[k]; if (!S) continue;
       const tot = gs.reduce((a, g) => a + (g[k] || 0), 0); if (!tot) continue;
       const since = sinceBy(hist, [k]);
-      const pace = Math.round(tot + (tot / n) * (SEASON.games - n)), avg = Math.round((tot / gs.length) * 10) / 10;
+      const pace = Math.round(tot + (tot / n) * (SEASON.games - n)), avg1 = Math.round((tot / gs.length) * 10) / 10;
+      // 0.370.20 (the home page review of 12/18, finding 4: "Luka Dončić is averaging 36.1 points: over a season that would
+      // be the 3rd-highest since 1973-74" at 36.136, 795 points in 22 games, with James Harden's 2018-19 on the list as
+      // 36.13; its rule: "rank the unrounded average; round only for print"): the average is placed to two decimals, as
+      // the list's own are kept, and printed to one. To two when another season on the list prints the same to one.
+      const avg = Math.round((tot / gs.length) * 100) / 100, two = S.avg.some((x) => x[0] !== avg && x[0].toFixed(1) === avg.toFixed(1)), avgSay = two ? avg.toFixed(2) : avg1.toFixed(1);
       const cands = [];
       if (whole(S.tot, SEASON.keep, pace)) { const R = rankOf(S.tot, pace, Infinity); if (R.r <= SEASON.top) cands.push({ R, kindOf: "tot", text: `${name} is on pace for ${fmt(pace)} ${WORD[k][1]} (${fmt(tot)} in ${n} team games): ${place(R.r, false, "most")} in a season since ${since}${R.top ? ` (${R.r > 1 ? "most" : "the mark"}: ${nm(R.top)}, ${fmt(R.top[0])} in ${R.top[2]})` : ""}` }); }
-      if (gs.length >= SEASON.share * n && whole(S.avg, SEASON.keep, avg)) { const R = rankOf(S.avg, avg, Infinity); if (R.r <= SEASON.top) cands.push({ R, kindOf: "avg", text: `${name} is averaging ${avg.toFixed(1)} ${WORD[k][1]}: over a season that would be ${place(R.r, false, "highest")} since ${since}${R.top ? ` (${R.r > 1 ? "highest" : "the mark"}: ${nm(R.top)}, ${R.top[0].toFixed(1)} in ${R.top[2]})` : ""}` }); }
+      if (gs.length >= SEASON.share * n && whole(S.avg, SEASON.keep, avg)) { const R = rankOf(S.avg, avg, Infinity); if (R.r <= SEASON.top) cands.push({ R, kindOf: "avg", text: `${name} is averaging ${avgSay} ${WORD[k][1]}: over a season that would be ${place(R.r, false, "highest")} since ${since}${R.top ? ` (${R.r > 1 ? "highest" : "the mark"}: ${nm(R.top)}, ${R.top[0].toFixed(two ? 2 : 1)} in ${R.top[2]})` : ""}` }); }
       for (const c of cands) { const v = { ...c, k, rank: c.R.r }; if (!best || v.rank < best.rank || (v.rank === best.rank && STATS.indexOf(k) < STATS.indexOf(best.k))) best = v; }
     }
     if (!best) continue;

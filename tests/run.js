@@ -8969,6 +8969,22 @@ await bridgeChecks(ok, root);
     JSON.stringify([sas.pastSeason, six.pastSeason]));
 }
 
+// ---------- 0.370.20: the home page review of 12/18, finding 4 (a season average ranked on its rounded number) ----------
+{
+  const H = await import("../src/records/history76.js");
+  const G = (d, pts) => ({ d, gameId: d + "LAL", team: "LAL", opp: "UTA", min: 34, pts, reb: 0, ast: 0, stl: 0, blk: 0, fg3m: 0 });
+  const days = Array.from({ length: 22 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`), rows = days.map((d) => ({ d, h: "LAL", a: "UTA" }));
+  const hist = { from: "1973-74", names: { mj: "Michael Jordan", jh: "James Harden", kb: "Kobe Bryant" }, seasons: { pts: { tot: [[3041, "mj", "1986-87", 82], [3030, "kb", "2005-06", 80], [3020, "jh", "2018-19", 78], [3010, "mj", "1987-88", 82]], avg: [[37.09, "mj", "1986-87", 82], [36.13, "jh", "2018-19", 78], [35.4, "kb", "2005-06", 80]] } } };
+  // 795 points in 22 games: 36.136 a game, above Harden's 36.13; 794: 36.09, below it; 22 games of 36: 36.0, no other season prints 36.0
+  const line = (total) => { const pts = days.map((_, i) => 36 + (i < total - 792 ? 1 : 0)); return H.seasonPaceLines({ pg: { a: days.map((d, i) => G(d, pts[i])) }, rows, names: { a: "Luka Doncic" }, hist, stars: { "Luka Doncic": 1 }, today: "2026-11-23" }).map((l) => l.text).find((t) => /is averaging/.test(t)) || ""; };
+  const second = line(795), third = line(794), plain = line(792);
+  ok(/^Luka Doncic is averaging 36\.14 points: over a season that would be the 2nd-highest since \d{4}-\d\d \(highest: Michael Jordan, 37\.09 in 1986-87\)/.test(second)
+    && /^Luka Doncic is averaging 36\.09 points: over a season that would be the 3rd-highest /.test(third)
+    && /^Luka Doncic is averaging 36\.0 points: over a season that would be the 3rd-highest [^(]*\(highest: Michael Jordan, 37\.1 in 1986-87\)/.test(plain),
+    "season pace (0.370.20; the review of 12/18, finding 4: Dončić's 36.136 called \"the 3rd-highest\" behind Harden's 36.13; its rule: \"rank the unrounded average; round only for print\"): an average is placed to two decimals, as the list's own are kept; it prints to one decimal, and to two when another season on the list would print the same",
+    JSON.stringify([second, third, plain]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
