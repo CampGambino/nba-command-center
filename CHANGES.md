@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.41 (2026-12-19): a notes line is the other venue's only when its own stat is (the 12/18 review, finding 9, one part of five)
+
+- **What:** `src/notes/facts.js` `trimReason`. The cut "a road stat, on a home night" (and its reverse) no longer reads three things as the line's stat: a share of a larger count ("with 10 of those on the road"), one dated game ("a road win on November 4"), and anything in a line that opens "Tonight". A line that opens "Tonight" is also no longer a "past one-off" for the earlier game it names.
+- **Why:** `claude/site-review-2026-12-18.md`, finding 9: two Miami lines were cut as "a road stat, on a home night", "Miami is a perfect 18-0 when outrebounding their opponent by double-figures, with 10 of those on the road" (an all-venue record) and "Tonight is the final regular season series game against the Clippers after already recording a … road win on November 4" (about tonight's game); its rule, "A line is cut as a road stat only when the stat itself is counted on the road". His "Continue" (12/19, 4:00 PM).
+- **Test:** 1 new, failing on the published code. 2,088 pass. A road record on a home night and a home record on a road night are still cut.
+- **Unproven:** not seen on real notes. Of the 145 lines trimmed on today's file none was cut for the other venue and none opens "Tonight", so nothing on today's page changes; the next sighting needs a team to print such a line. The second change (a "Tonight" line is no past one-off) was made because the venue cut stood ahead of the age rule, and the Clippers line would otherwise have been cut again for its November date: Claude's reading, not in the review's words.
+- **Finding 9, not built (four parts):** a streak "against a team" counted over his games against that team (LaMelo Ball's nine against the Lakers, tagged "Streak over"); a "one of N" club recounted before a "stays in it" hook (Detroit's "one of three", four qualify); a team's 100-point run checked against this and last season's results (Miami's 29); a team's run of games with 10+ threes checked (Brooklyn's 26).
+
 ## 0.370.40 (2026-12-19): a home or road record only on a night the team plays there (the 12/18 review, finding 8)
 
 - **What:** `src/situations/records.js` `venueFits`; the gather in `scripts/situations.js`. A team's unusual home record is listed only when it is at home tonight, and its road record only when it is on the road; neither at a neutral site. Other records (against the East, against losing teams, a weekday) are untouched.

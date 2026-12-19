@@ -9030,6 +9030,19 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.41: a line is the other venue's only when its own stat is (the 12/18 review, finding 9, the two Miami lines) ----------
+{
+  const F = await import("../src/notes/facts.js"), T = (text, home) => F.trimReason({ text, kind: "trend" }, { today: "2026-12-18", box: { games: [] }, home });
+  const share = "Miami is a perfect 18-0 when outrebounding their opponent by double-figures, with 10 of those on the road.";
+  const tonight = "Tonight is the final regular season series game against the Clippers after already recording a 120-119 road win on November 4.";
+  const dated = "The HEAT lead the season series 1-0 after a 120-119 road win over LA on Nov. 4.";
+  ok(T(share, true) === null && T(tonight, true) === null && !/road stat/.test(T(dated, true) || "") && /past one-off/.test(T("Miami beat the Clippers 120-119 on November 4.", true) || "") && T("The Celtics are 9-2 overall, with 6 of those at home.", false) === null
+    && T("Miami is 10-4 on the road this season.", true) === "a road stat, on a home night" && T("The HEAT have won five straight road games.", true) === "a road stat, on a home night"
+    && T("Boston is 12-1 at home this season.", false) === "a home stat, on a road night" && T("Miami is 10-4 on the road this season.", false) === null,
+    "notes (0.370.41; the 12/18/26 home page review, finding 9: two Miami lines cut as \"a road stat, on a home night\" ... \"A line is cut as a road stat only when the stat itself is counted on the road\"): a share of a larger count (\"with 10 of those on the road\"), one dated road win and a line about tonight's game are not the other venue's stat; a road record on a home night and a home record on a road night still are",
+    JSON.stringify([T(share, true), T(tonight, true), T(dated, true), T("Miami is 10-4 on the road this season.", true), T("Boston is 12-1 at home this season.", false)]));
+}
+
 // ---------- 0.370.40: a home or road record only on a night the team plays there (the 12/18 review, finding 8) ----------
 {
   const R = await import("../src/situations/records.js"), vf = R.venueFits || (() => undefined), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");

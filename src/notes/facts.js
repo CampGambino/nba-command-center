@@ -2415,8 +2415,16 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
     if (so.length === 1 && so[0] !== opp) return `a series note about another opponent (${sv[1]}), not tonight's`;
   }
   // The other venue: a home-only stat on a road night, and the reverse.
-  const homeStat = /\bhome (?:sellouts?|sellout streak|attendance|crowds?|games?|record|winning streak|win streak|losing streak|court)\b|\bsellouts?\b|\bat home\b/i.test(t);
-  const roadStat = /\bon the road\b|\broad (?:games?|record|trip|winning streak|win streak|losing streak|wins?|losses)\b|\baway from home\b/i.test(t);
+  // 0.370.41 (the 12/18/26 review, finding 9: two Miami lines cut as "a road stat, on a home night", "Miami is a perfect 18-0
+  // when outrebounding their opponent by double-figures, with 10 of those on the road" and "Tonight is the final regular season
+  // series game against the Clippers after already recording a … road win on November 4"; its rule: "A line is cut as a road
+  // stat only when the stat itself is counted on the road"): a share of a larger count ("with 10 of those on the road") and
+  // one dated game ("a road win on November 4") are not the line's stat, and a line about tonight's game is never the other venue's.
+  const tv = /^\s*(?:tonight\b|tonight[’']s\b)/i.test(t) ? "" : t
+    .replace(/,?\s*(?:with|including)\s+[\w-]+\s+of\s+(?:those|them|which|the\s+\w+)\b[^.;]*/gi, " ")
+    .replace(/\b(?:home|road)\s+(?:wins?|loss(?:es)?|victor(?:y|ies)|defeats?)\s+(?:(?:over|against|at|vs\.?|versus)\s+[^.,;]{0,40}?\s+)?on\s+(?:[A-Z][a-z]{2,8}\.?\s+\d{1,2}|\d{1,2}\/\d{1,2})/g, " ");
+  const homeStat = /\bhome (?:sellouts?|sellout streak|attendance|crowds?|games?|record|winning streak|win streak|losing streak|court)\b|\bsellouts?\b|\bat home\b/i.test(tv);
+  const roadStat = /\bon the road\b|\broad (?:games?|record|trip|winning streak|win streak|losing streak|wins?|losses)\b|\baway from home\b/i.test(tv);
   if (home === false && homeStat && !roadStat) return "a home stat, on a road night";
   if (home === true && roadStat && !homeStat) return "a road stat, on a home night";
   // Closed, past one-offs: a recap after two games or a week, as before; a bigger claim after its shelf life (0.157.0).
@@ -2438,12 +2446,13 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
     if (!own) return null;
     const ageOwn = Math.round((Date.parse(today) - Date.parse(own)) / 864e5);
     const keep = Math.max(SHELF.standing, shelfLife(t, { star: isStar(box, line.playerId) }).days);
-    return ageOwn > keep ? `past one-off (its latest date is ${ageOwn} days old; what it counts is as of then)` : null;
+    return ageOwn > keep && !/^\s*tonight\b/i.test(t) ? `past one-off (its latest date is ${ageOwn} days old; what it counts is as of then)` : null;   // 0.370.41: a line about tonight's game names an older date as its background
   }
   const { age, since } = ev;
   // An event, not a stat (a trip, a first visit): over once it's past, and not brought back for a team with few lines.
   if (/\btraveled to\b|\bfor the first time in (?:team|franchise) history to (?:face|play|visit|travel)\b/i.test(t) && (since >= 1 || age > 3)) return `past event (${age} days ago)`;
   if (line.cupOver && (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days)) return `NBA Cup ${line.cupOver === "group" ? "group play" : line.cupOver === "cup" ? "play" : "knockout round"} is over for this team (its last such game was ${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
+  if (/^\s*tonight\b/i.test(t)) return null;   // 0.370.41: a line about tonight's game is not a past one-off for the earlier game it mentions
   if (ev.recap ? since >= 2 || age > SHELF.recap : age > ev.days) return `past one-off (${OPENER.test(t) ? "season opener, " : ""}${age} days ago, ${since} games since${ev.recap ? "" : `; ${ev.why} keeps its place ${ev.days} days`})`;
   return null;
 }
