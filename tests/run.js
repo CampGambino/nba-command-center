@@ -4569,6 +4569,25 @@ await bridgeChecks(ok, root);
   ], box);
   ok(lines[1].tag === "Now 12 straight" && /box scores have it at 12 straight double-doubles through 11\/12 \(every game he has played this season\), so where this line ranks it is out of date\. 13 if he does it again tonight\./.test(lines[1].hook.text) && !lines[2].streakNow, "streak check: a line behind the box scores says so, with the count and what tonight makes it", lines[1].hook?.text);
   {
+    // 0.370.45 (the 12/18 review, finding 9: LaMelo Ball's "multiple threes in nine consecutive games against the Lakers" tagged
+    // "Streak over", "the box scores have 4", counted over his last games against everyone): a run against one team is
+    // counted over his games against that team, this season's and his career's
+    const bk = ["starter", "min", "fg3m"], bg = (d, opp, m) => ({ d, opp, pl: { 9: [1, 30, m] } });
+    const bx = { keys: bk, games: [bg("2026-11-01", "LAL", 3), bg("2026-11-20", "LAL", 2), bg("2026-12-10", "BOS", 0), bg("2026-12-12", "NYK", 1), bg("2026-12-14", "MIA", 3), bg("2026-12-16", "ORL", 0)] };
+    const cg = (d, opp, m) => ({ d, opp, home: true, win: true, pl: { 9: [30, 20, 5, 5, 1, 0, m, 7, 15, 6, 2, 3] } });
+    const cb = { keys: ["min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"], games: [cg("2022-01-01", "LAL", 1), ...["2022-03-01", "2023-01-01", "2023-03-01", "2024-01-01", "2024-03-01", "2025-01-01", "2025-03-01"].map((d) => cg(d, "LAL", 2)), cg("2025-04-01", "BOS", 0)] };
+    const text = "Ball has made multiple threes in nine consecutive games against the Lakers.";
+    const on = F.checkStreaks([{ text, player: "LaMelo Ball", playerId: "9", type: "streak", tag: "Active streak" }], bx, cb)[0];
+    const bx2 = { ...bx, games: [...bx.games, bg("2026-12-18", "LAL", 1)] };
+    const off = F.checkStreaks([{ text, player: "LaMelo Ball", playerId: "9", type: "streak", tag: "Active streak" }], bx2, cb)[0];
+    const two = F.checkStreaks([{ text: text.replace("nine", "seven"), player: "LaMelo Ball", playerId: "9", type: "streak", tag: "Active streak" }], bx, cb)[0];
+    ok(F.vsTeamOf(text) === "LAL" && on.tag !== "Streak over" && on.streakNow?.now === 9 && on.streakNow.vs === "LAL"
+      && off.tag === "Streak over" && /the notes say 9 straight with 2\+ made threes against the Lakers; the box scores have 0 through 12\/18/.test(off.hook.text)
+      && two.tag === "Now 9 straight" && /9 straight with 2\+ made threes against the Lakers through 11\/20/.test(two.hook.text),
+      "0.370.45: a run \"against the Lakers\" is counted over his games against the Lakers, this season and before (nine: no \"Streak over\"; broken: over; told short: now 9)",
+      JSON.stringify([on.tag, on.streakNow, off.tag, off.hook?.text, two.tag, two.hook?.text]));
+  }
+  {
     // 0.145.0 (the consistency audit, 11/24): Kyshawn George's "Made three three-pointers for the third straight game,
     // tying the longest streak of his career" had no "has" and no date: it was not checked and ranked #4 in the briefing.
     const g3 = F.statedStreak("Made three three-pointers for the third straight game, tying the longest streak of his career.");

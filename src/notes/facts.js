@@ -17,7 +17,7 @@ import { SEASON, SEASON_RE } from "../season.js";
 // 0.141.6: "this season" by the season constant, not a typed "2026-27" (src/season.js; docs/SEASON.md).
 const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far\\b|\\bcurrently\\b|\\b${SEASON_RE}\\b|\\bover the first \\d+ games of the season\\b|\\bwhich leads the league\\b`, "i");
 import { blocks, dangling } from "./narrative.js";
-import { TEAMS } from "../teams.js";
+import { TEAMS, teamFromText } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
 import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
 import { whoFits } from "./verify.js";
@@ -988,7 +988,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box)), box, past, comebacks), box), league)), league), league), league, box), { box, cbox }), { box, league });
+  }), box, cbox)), box, past, comebacks), box), league)), league), league), league, box), { box, cbox }), { box, league });
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -1632,6 +1632,23 @@ export function statedStreak(text) {
 }
 
 /** How long that streak is in the box scores, counted back from the player's last game. -> { now, last, all } */
+/** "… in nine consecutive games against the Lakers": the team a player's run is told against, else null (0.370.45). */
+const VS_RUN = /\bgames?\s+(?:in\s+a\s+row\s+)?(?:played\s+)?(?:against|versus|vs\.?)\s+(?:the\s+)?([A-Z][A-Za-z0-9.]+(?:\s+[A-Z][A-Za-z0-9.]+)?)/;
+export function vsTeamOf(text) {
+  const m = plain(text).match(VS_RUN);
+  return m ? teamFromText(m[1]) : null;
+}
+/** His run against one team: his games against it, before this season (cbox) and this season (box), newest back. */
+export function streakVs(playerId, stated, opp, { box = null, cbox = null } = {}) {
+  const NAMES = ["min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"], k = Object.fromEntries(NAMES.map((n, i) => [n, i]));
+  const G = gamesOf(playerId, { box, cbox }).filter((g) => g.opp === opp);
+  if (!G.length) return null;
+  let now = 0;
+  for (let i = G.length - 1; i >= 0 && stated.test(NAMES.map((n) => g0(G[i], n)), k); i--) now++;
+  return { now, last: G[G.length - 1].d, all: now === G.length, games: G.length };
+}
+const g0 = (g, n) => g.v(n);
+
 export function streakInBox(box, playerId, stated) {
   if (!box || !playerId || !stated) return null;
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
@@ -1751,7 +1768,7 @@ export function firstMiss(box, playerId, st) {
   const i = played.findIndex((g) => !st.test(g.pl[playerId], k));
   return i < 0 ? null : { game: i + 1, d: played[i].d };
 }
-export function checkStreaks(lines, box) {
+export function checkStreaks(lines, box, cbox = null) {
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   for (const l of lines || []) {
     if (!l.playerId) { checkTeamStreak(l, box); continue; }
@@ -1778,9 +1795,14 @@ export function checkStreaks(lines, box) {
       }
       continue;
     }
-    const at = st && streakInBox(box, String(l.playerId), st);
+    // 0.370.45 (the 12/18 review, finding 9: Ball's "multiple threes in nine consecutive games against the Lakers" was tagged
+    // "Streak over" with "the box scores have 4", counted over his last games against everyone; its rule: "A streak 'against a
+    // team' is counted over his games against that team"): a run against one team is counted over his games against it, this
+    // season's and his career logs' (every regular-season game of his career)
+    const vs = vsTeamOf(l.text), at = st && (vs ? streakVs(String(l.playerId), st, vs, { box, cbox }) : streakInBox(box, String(l.playerId), st));
     if (!at) continue;
-    l.streakNow = { key: st.key, said: st.n, now: at.now };
+    if (vs) st.label = `${st.label} against ${TEAMS[vs] ? `the ${TEAMS[vs].nick}` : vs}`;
+    l.streakNow = { key: st.key, said: st.n, now: at.now, ...(vs ? { vs } : {}) };
     // 0.113: the box scores have it SHORTER than the notes: the streak is over (or the line is a recap of an older
     // night). It was left reading "Active streak" with "N+1 if he does it again tonight".
     if (at.now < st.n) {
