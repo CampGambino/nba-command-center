@@ -727,6 +727,27 @@ try {
   const careerFile = fs.existsSync(cf) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(cf))) : null;
   const H = buildHighs({ rows, careerFile, names: NAMES, today, slate: (tonight || []).map((g) => ({ away: g.away, home: g.home })) });
   fs.writeFileSync(path.join(root, "docs", "data", "highs.json"), JSON.stringify({ generatedAt: out.generatedAt, today, ...H }));
+  // 0.370.29: docs/data/nbalive.json (src/nba/livefile.js): tonight's NBA game ids by ESPN event id, and charges drawn by team.
+  // A block that could not be read keeps the last file's copy (the user's call, 12/19: "If every try misses, publish nothing new").
+  try {
+    const { nbaIdsFor, teamCharges } = await import("../src/nba/livefile.js");
+    const lf = path.join(root, "docs", "data", "nbalive.json");
+    let prev = null; try { prev = JSON.parse(fs.readFileSync(lf, "utf8")); } catch { prev = null; }
+    let wl = null; try { wl = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "watch.json"), "utf8")); } catch { wl = null; }
+    let nbaIds = prev?.nbaIds && prev.nbaIds.date === today ? prev.nbaIds : null;
+    if (wl?.today === today && (wl.games || []).length) {
+      try {
+        const r = await fetch(`https://stats.nba.com/js/data/leaders/00_daily_lineups_${today.replace(/-/g, "")}.json`, { headers: { "User-Agent": "Mozilla/5.0 nba-command-center", Referer: "https://www.nba.com/" }, signal: AbortSignal.timeout(20000) });
+        if (r.ok) { const I = nbaIdsFor(await r.json(), wl.games); if (Object.keys(I.games).length) nbaIds = { built: new Date().toISOString(), date: today, games: I.games, ...(I.missing.length ? { missing: I.missing } : {}) }; }
+      } catch { /* NBA.com not reached: the last copy for today stands */ }
+    }
+    const dir = path.join(root, "history", "nbacom", SEASON), files = [];
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter((f) => /^g-\d+\.json$/.test(f))) { try { files.push(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))); } catch { /* a broken file is not counted */ } }
+    const C = teamCharges(files);
+    const hustle = C.teams.length ? { through: C.through, source: "NBA.com hustle box scores (boxscorehustlev2), summed by team", teams: C.teams } : prev?.hustle || null;
+    fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(hustle ? { hustle } : {}) }));
+    console.log(`nbalive.json: ${nbaIds ? Object.keys(nbaIds.games).length : 0} NBA game ids for ${today}; charges for ${hustle ? hustle.teams.length : 0} teams through ${hustle?.through || "n/a"}`);
+  } catch (e) { warnings.push(`nbalive.json could not be written (${e.message}); NBA Live falls back to its own source`); }
   HIGHS_ALLOWED = H.allowed || null;
   if (HIGHS_ALLOWED) console.log(`career highs allowed: ${Object.entries(HIGHS_ALLOWED.teams).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([t, x]) => `${t} ${x.n}${x.run >= 2 ? ` (${x.run} straight)` : ""}`).join(", ")}`);
   console.log(`highs: ${Object.keys(H.players).length} players through ${H.through}${careerFile ? "" : " (no career file: career highs are this season's)"}; NBA's best: ${H.best.player.pts?.[0]} points, ${H.best.player.reb?.[0]} rebounds, ${H.best.player.ast?.[0]} assists`);

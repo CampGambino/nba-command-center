@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.29 (2026-12-19): docs/data/nbalive.json, tonight's NBA game ids by ESPN event id and charges drawn by team
+
+- **What:** a new file each build writes, `docs/data/nbalive.json` (`src/nba/livefile.js`; the step is beside `highs.json`'s in `scripts/situations.js`). `nbaIds`: tonight's games (the Watch List's ESPN ids) paired by the two teams with NBA.com's daily lineups file, which GitHub's builds can read. `hustle`: charges drawn by team, total and a game, summed from the NBA.com hustle box scores the overnight pull already keeps. A block that cannot be read keeps the last copy. `docs/NBA-LIVE.md` names the fields.
+- **Why:** NBA Live's ask (12/19, 12:21 AM: "JJ wants Hoops Junkie off primary duty") and the user's calls, pasted 12:44 AM: "NBA game ids keyed by ESPN event id: yes", "Charges drawn: yes", "Technical fouls: leave them out"; his "Sure" (1:12 AM) to building this first.
+- **Test:** 1 new, failing on the published code. 2,077 pass. Real data: 12/17's three games all pair, and each NBA id is that game (date, home, away) in our own NBA.com files; charges cover 794 of 796 team-games through 12/17 (Golden State 20, the most; Philadelphia 1).
+- **Unproven:** the ids on a published file. NBA.com had not posted 12/19's lineups file at 1:14 AM ET (404), so the block is absent until a build after it appears; when in the day that is, is not known. **Not in this release:** the advanced stats (NBA.com's dashboards from the overnight pull, PER computed) and offensive fouls; technical fouls are left out by his call.
+
 ## 0.370.28 (2026-12-19): the two-column comparison on home/road, winning teams, and a player against the top or bottom teams
 
 - **What:** three more kinds of line carry `cmp`, the grid the home page already draws for quarter and half splits (a heading, two columns with the games in their headings, a row a stat; the whole sentence is the hover text and what NBA Live and Discord get). `src/situations/edges.js`: a player against the top or bottom defenses or records ("Brandon Miller vs. the top 10 defenses", "Those 9" beside "Other 15", points a game 14.6 and 21.9, and under it "−7.4: the 4th-biggest drop in the NBA. The Trail Blazers are 7th in defensive rating"). `src/situations/situational.js` `cmpFor`: home against road (points a game and field-goal percentage, or the one stat of an other-stat line), and teams over .500 against the rest. `scripts/situations.js` `cmpTxt`: a matchup line's grid is attached by its words, as its table is.

@@ -9030,6 +9030,21 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.29: docs/data/nbalive.json, tonight's NBA game ids by ESPN event id and charges drawn by team (NBA Live's ask, the user's calls, 12/19) ----------
+{
+  let LF = null; try { LF = await import("../src/nba/livefile.js"); } catch { LF = null; }
+  const lu = { games: [{ gameId: "0022600384", homeTeam: { teamAbbreviation: "CHA" }, awayTeam: { teamAbbreviation: "OKC" } }, { gameId: "0022600390", homeTeam: { teamAbbreviation: "TOR" }, awayTeam: { teamAbbreviation: "GSW" } }, { gameId: null, homeTeam: { teamAbbreviation: "BOS" }, awayTeam: { teamAbbreviation: "UTA" } }] };
+  const I = LF?.nbaIdsFor(lu, [{ id: "401910133", homeTri: "CHA", awayTri: "OKC" }, { id: 401910137, homeTri: "TOR", awayTri: "GSW" }, { id: "401910138", homeTri: "BOS", awayTri: "UTA" }, { id: "401910139", homeTri: "OKC", awayTri: "CHA" }]);
+  const row = (c) => ["1", "A B", "30:00", 2, 3, 5, c, 2, 5, 2, 1];
+  const C = LF?.teamCharges([{ d: "2026-12-16", home: "GSW", away: "PHI", hustle: { GSW: [row(2), row(1)], PHI: [row(0)] } }, { d: "2026-12-17", home: "BOS", away: "GSW", hustle: { GSW: [row(0)], BOS: [row(1)] } }, { d: "2026-12-18", home: "PHI", away: "BOS", hustle: null }, { d: "2026-12-18", home: "LAL", away: "MIN", hustle: { LAL: [], MIN: [] } }]);
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  ok(!!LF && JSON.stringify(I.games) === '{"401910133":"0022600384","401910137":"0022600390"}' && I.missing.join() === "UTA@BOS,CHA@OKC"
+    && C.through === "2026-12-17" && JSON.stringify(C.teams) === '[{"team":"GSW","g":2,"charges":3,"chargesPg":1.5},{"team":"BOS","g":1,"charges":1,"chargesPg":1},{"team":"PHI","g":1,"charges":0,"chargesPg":0}]'
+    && /"docs", "data", "nbalive\.json"/.test(sj) && /prev\.nbaIds\.date === today \? prev\.nbaIds : null/.test(sj) && /`data\/nbalive\.json`/.test(page) && /technical/i.test(page.slice(page.indexOf("`data/nbalive.json`"), page.indexOf("`data/nbalive.json`") + 2500)),
+    "nbalive.json (0.370.29; NBA Live's ask and the user's calls, pasted 12/19: \"NBA game ids keyed by ESPN event id: yes\", \"Charges drawn: yes\", \"Technical fouls: leave them out\"): tonight's games are paired with NBA.com's daily lineups file by the two teams (a game it does not list, or lists the other way round, is left out and named); charges drawn are summed by team from NBA.com's hustle box scores, a game with none not counted; the build keeps today's last ids when NBA.com is not reached; docs/NBA-LIVE.md names the fields",
+    JSON.stringify([I, C]));
+}
+
 // ---------- 0.370.28: the two-column comparison on home/road, winning teams, and a player against the top or bottom teams (the user, 12/18 and 12/19) ----------
 {
   const SIT = await import("../src/situations/situational.js"), ED = await import("../src/situations/edges.js"), rs = [];

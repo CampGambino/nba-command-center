@@ -471,6 +471,22 @@ cards built on it are not made. The fields read from each are in [DATA.md](DATA.
 
 A test kit that captures the Command Center's files for a replay needs all fifteen.
 
+
+### `data/nbalive.json` (0.370.29; NBA Live's ask and the user's calls, 12/19)
+
+What NBA Live took from Hoops Junkie and reads here first. Built by every site build; each block has its own date, and a
+block that could not be read keeps the last copy, so a block can be older than `generatedAt`.
+
+- `generatedAt`, `today` (the slate's date, Eastern), `through` (the hustle block's last game day).
+- `nbaIds`: `{ built, date, games: { "<ESPN event id>": "<NBA game id>" }, missing? }`. Tonight's games, paired by the two
+  teams with NBA.com's daily lineups file. **NBA.com posts that file on the day of the games (on 12/19 it was not there at
+  1:14 AM ET), so the block is absent or yesterday's until a build after it is posted; check `date === today`.** `missing`
+  lists a game NBA.com's file does not have ("UTA@BOS").
+- `hustle`: `{ through, source, teams: [{ team, g, charges, chargesPg }] }`, charges drawn from NBA.com's hustle box
+  scores, most first; `g` is the games with a hustle box score. Through the night before (the overnight pull).
+- Not in the file: technical fouls (the user, 12/19: rescinded ones would make some totals wrong). Not yet in the file:
+  `advanced` (NBA.com's dashboards, PER computed from box totals and marked so) and offensive fouls.
+
 ## 2. Game Flow in a frame (the embed)
 
 NBA Live opens:
