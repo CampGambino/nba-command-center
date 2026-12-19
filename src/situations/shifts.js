@@ -173,6 +173,37 @@ export const pairsSearched = (pg) => Object.values(pg || {}).filter((g) => g.len
  * Every player's shifts: [{ id, name, team, games, ...shift }], the least likely by chance first.
  *   pg: { id: [game lines in date order] } · names: { id: name } · teamOf: (id, lastTeam) => his team today
  */
+/**
+ * 0.370.32 (the user, 12/19, of "Cooper Flagg is averaging 11.8 assists over his last 4 games (since 12/10), up from 6.9 over
+ * the 21 games before": "something of this nature takes more importance the higher it compares to the rest of the league. and
+ * in this case, Flagg leads the league with 11.8 assists over everyone's last 4 team games. it'll get convoluted a bit when
+ * comparing everyone's last 4 games they played in since someone like LaMelo played the last three games after a three-week
+ * absence. on the whole, don't be afraid to highlight when players are not only doing better compared to their own stats, but
+ * against all other players in a similar category or timeframe"): where a stretch's average stands in the league over the
+ * same dates. Everyone is measured over his own team's games in the span, and counts if he played all of them or all but
+ * SPAN.miss (the user's ruling of 12/3 on "leads the league since" lines) and at least SPAN.minGames; a player who changed
+ * teams inside the span is left out. A place in the first SPAN.top is said in the line and lifts it (SPAN.lift, Claude's sizes).
+ */
+export const SPAN = { top: 5, minGames: 2, miss: 1, stats: ["pts", "reb", "ast", "fg3m", "stl", "blk"], lift: [0.6, 0.4, 0.4, 0.2, 0.2] };
+export function spanPlace(pg, names, st, from, to, id) {
+  const teamDays = {};
+  for (const games of Object.values(pg || {})) for (const g of games) if (g.d >= from && g.d <= to) (teamDays[g.team] ??= new Set()).add(g.d);
+  const rows = [];
+  for (const [pid, games] of Object.entries(pg || {})) {
+    const span = games.filter((g) => g.d >= from && g.d <= to);
+    if (!span.length || new Set(span.map((g) => g.team)).size !== 1) continue;
+    const tg = teamDays[span[0].team].size;
+    if (span.length < Math.max(SPAN.minGames, tg - SPAN.miss)) continue;
+    rows.push({ id: pid, name: names[pid] || pid, n: span.length, v: span.reduce((a, g) => a + (st.v(g) || 0), 0) / span.length });
+  }
+  const me = rows.find((r) => r.id === id);
+  if (!me) return null;
+  rows.sort((a, b) => b.v - a.v || a.name.localeCompare(b.name));
+  const place = 1 + rows.filter((r) => r.v > me.v).length, tied = rows.filter((r) => r.v === me.v && r.id !== id);
+  return { place, of: rows.length, tied: tied.length, top: rows[0], next: rows.find((r) => r.v < me.v) || null };
+}
+const nthMost = (k) => `${k}${k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th"}-most`;
+
 export function allShifts(pg, names = {}, teamOf = (id, t) => t, { odds = true } = {}) {
   const out = [];
   for (const [id, all] of Object.entries(pg || {})) {
@@ -182,7 +213,17 @@ export function allShifts(pg, names = {}, teamOf = (id, t) => t, { odds = true }
     const games = k ? all.slice(k) : all;
     if (games.length < SHIFT.games) continue;
     const name = names[id] || id, team = teamOf(id, games[games.length - 1].team);
-    for (const s of playerShifts(games, name, { odds, id })) out.push({ id, name, team, games: games.length, last: games[games.length - 1].d, ...s });
+    for (const s of playerShifts(games, name, { odds, id })) {
+      // 0.370.32: a rise in a counted stat says where it stands in the league over the same dates
+      if (s.up && s.kind === "count" && SPAN.stats.includes(s.k)) {
+        const P = spanPlace(pg, names, SHIFT_STATS.find((x) => x.k === s.k), s.now.from, s.now.to, id);
+        if (P && P.place <= SPAN.top && !P.tied) {
+          s.lg = { place: P.place, of: P.of };
+          s.text += P.place === 1 ? `, the most in the NBA since ${md(s.now.from)}${P.next ? ` (next: ${P.next.name}, ${r1(P.next.v)})` : ""}` : `, the ${nthMost(P.place)} in the NBA since ${md(s.now.from)} (most: ${P.top.name}, ${r1(P.top.v)})`;
+        }
+      }
+      out.push({ id, name, team, games: games.length, last: games[games.length - 1].d, ...s });
+    }
   }
   return out.sort((a, b) => (b.odds ?? 0) - (a.odds ?? 0) || Math.abs(b.z) - Math.abs(a.z) || a.name.localeCompare(b.name));
 }
@@ -273,10 +314,10 @@ export function shiftStoryLines(rows, teams, { past = null } = {}) {
     perTeam[slot] = (perTeam[slot] || 0) + 1; said.add(r.id);
     const odds = r.odds > SHIFT.shuffles ? `under 1 in ${SHIFT.shuffles}` : `1 in ${Math.round(r.odds)}`;
     // the more unlikely by chance, the higher: 1 in 20 scores STORY.base, "none of the shuffles" STORY.top
-    const score = Math.round((STORY.base + (r.kind === "rate" ? STORY.shootBonus : 0) + (STORY.top - STORY.base) * Math.min(1, Math.log(r.odds / STORY.odds) / Math.log((SHIFT.shuffles + 1) / STORY.odds))) * 100) / 100;
+    const score = Math.round((STORY.base + (r.kind === "rate" ? STORY.shootBonus : 0) + (STORY.top - STORY.base) * Math.min(1, Math.log(r.odds / STORY.odds) / Math.log((SHIFT.shuffles + 1) / STORY.odds)) + (r.lg ? SPAN.lift[r.lg.place - 1] || 0 : 0)) * 100) / 100;   // 0.370.32: and its league place over the same dates
     // 0.264.0: the stat the shift is in, for the ranking's "kind of stat" (a percentage counts as its makes)
     const stat = { fg: "fgm", fg2: "fgm", fg3: "fg3m", ft: "ftm" }[r.k] || r.k;
-    out.push({ kind: "shift", team: r.team, player: r.name, id: r.id, key: `shift|${r.id}|${r.k}`, text: r.text, chance: odds, score, stat });   // 0.188.0 (the user, 11/28: "in most cases, I don't need to see the chance number"): kept beside the line, not in it
+    out.push({ kind: "shift", team: r.team, player: r.name, id: r.id, key: `shift|${r.id}|${r.k}`, text: r.text, chance: odds, score, stat, ...(r.lg ? { lg: r.lg } : {}) });   // 0.188.0 (the user, 11/28: "in most cases, I don't need to see the chance number"): kept beside the line, not in it
   }
   return out;
 }

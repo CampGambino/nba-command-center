@@ -9030,6 +9030,30 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.32: a hot stretch says where it stands in the league over the same dates (the user, 12/19) ----------
+{
+  const SH = await import("../src/situations/shifts.js"), sp = SH.spanPlace || (() => null), ast = SH.SHIFT_STATS.find((x) => x.k === "ast");
+  const day = (k) => `2026-12-${String(k).padStart(2, "0")}`, gm = (k, team, a) => ({ d: day(k), team, min: 34, pts: 20, reb: 5, ast: a, fg3m: 2, stl: 1, blk: 0, tov: 2, fgm: 7, fga: 15, fg3a: 5, ftm: 4, fta: 5 });
+  const pg = {
+    flagg: [...Array.from({ length: 9 }, (_, i) => gm(i + 1, "DAL", 6 + (i % 2))), gm(10, "DAL", 12), gm(12, "DAL", 11), gm(14, "DAL", 12), gm(16, "DAL", 12)],
+    mate: [10, 12, 14, 16].map((k) => gm(k, "DAL", 3)),
+    cade: [gm(10, "DET", 11), gm(13, "DET", 10), gm(15, "DET", 10)],                      // every one of Detroit's three games in the span
+    extra: [10, 13, 15].map((k) => gm(k, "DET", 2)),
+    melo: [gm(11, "CHA", 13), gm(15, "CHA", 14)], cha1: [9, 11, 13, 15, 16].map((k) => gm(k, "CHA", 4)),   // 2 of Charlotte's 4 in the span: one short of all but one
+    moved: [gm(10, "LAC", 15), gm(12, "DEN", 15), gm(14, "DEN", 15)], den: [12, 14, 16].map((k) => gm(k, "DEN", 1)), lac: [10, 13].map((k) => gm(k, "LAC", 1)),
+  };
+  const names = { flagg: "Cooper Flagg", cade: "Cade Cunningham", melo: "LaMelo Ball", moved: "Moved Man", mate: "Mate", extra: "Extra", cha1: "Cha One", den: "Den One", lac: "Lac One" };
+  const P = sp(pg, names, ast, day(10), day(16), "flagg"), P2 = sp(pg, names, ast, day(10), day(16), "cade"), P3 = sp(pg, names, ast, day(10), day(16), "melo");
+  const row = SH.allShifts(pg, names, (id, t) => t, { odds: false }).find((r) => r.id === "flagg" && r.k === "ast");
+  const st = SH.shiftStoryLines([{ ...row, odds: 40 }, { ...row, id: "x", name: "No Place", odds: 40, lg: undefined, text: "t" }], new Set(["DAL"]), {});
+  const withLg = st.find((l) => l.id === "flagg"), src = fs.readFileSync(path.join(root, "src", "situations", "shifts.js"), "utf8");
+  ok(P && P.place === 1 && P.next.name === "Cade Cunningham" && Math.abs(P.next.v - 31 / 3) < 1e-9 && P2.place === 2 && P3 === null && P.of === 7
+    && row && row.lg?.place === 1 && /^Cooper Flagg is averaging 11\.8 assists over his last 4 games \(since 12\/10\), up from 6\.\d over (?:the 9 games before|his first 9 games), the most in the NBA since 12\/10 \(next: Cade Cunningham, 10\.3\)$/.test(row.text)
+    && withLg?.lg?.place === 1 && withLg.score > (st.find((l) => l.id === "x")?.score ?? 99) && SH.SPAN?.lift?.[0] === 0.6 && /SPAN\.stats\.includes\(s\.k\)/.test(src),
+    "shifts (0.370.32; the user, 12/19, of \"Cooper Flagg is averaging 11.8 assists over his last 4 games (since 12/10), up from 6.9 over the 21 games before\": \"something of this nature takes more importance the higher it compares to the rest of the league ... Flagg leads the league with 11.8 assists over everyone's last 4 team games ... don't be afraid to highlight when players are not only doing better compared to their own stats, but against all other players in a similar category or timeframe\"): a rise in a counted stat says its place in the league over the same dates, each player measured over his own team's games in them; a player who missed more than one of them (two of four) or changed teams inside them is not counted; a place in the first five lifts the line",
+    JSON.stringify([P, P2, P3, row?.text, st.map((l) => [l.id, l.score, l.lg])]));
+}
+
 // ---------- 0.370.31: nbalive.json's offensive fouls by team, from ESPN's plays (the user's call, 12/19: "Offensive fouls: yes") ----------
 {
   const LF = await import("../src/nba/livefile.js"), fn = LF.teamOffFouls || (() => ({ through: null, teams: [] }));
