@@ -28,7 +28,7 @@
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 4,
-   "markets": 189
+   "markets": 194
   },
   "KXNBARETIRE": {
    "title": "NBA Retirement",
@@ -58,12 +58,12 @@
   "KXNBAASTPROT": {
    "title": "NBA Player Assists Protected",
    "events": 4,
-   "markets": 156
+   "markets": 161
   },
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 4,
-   "markets": 189
+   "markets": 194
   },
   "KXNBA2NDTEAMDEF": {
    "title": "NBA All-Defensive 2nd Team",
@@ -138,7 +138,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 4,
-   "markets": 171
+   "markets": 177
   },
   "KXNBAEXEC": {
    "title": "NBA Executive of the Year",
@@ -148,7 +148,7 @@
   "KXNBAAST": {
    "title": "NBA Player Assists",
    "events": 4,
-   "markets": 156
+   "markets": 161
   },
   "KXNBA": {
    "title": "Pro Basketball Champion",
@@ -248,7 +248,7 @@
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
    "events": 4,
-   "markets": 137
+   "markets": 144
   },
   "KXNBAMVPDPOY": {
    "title": "Pro Basketball Player to Win MVP and DPOY",
@@ -398,7 +398,7 @@
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
    "events": 4,
-   "markets": 187
+   "markets": 192
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
@@ -493,7 +493,7 @@
   "KXNBAPRA": {
    "title": "NBA Player Points + Rebounds + Assists",
    "events": 4,
-   "markets": 137
+   "markets": 144
   },
   "KXNBASIXTH": {
    "title": "NBA Sixth Man of the Year",
@@ -523,7 +523,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 4,
-   "markets": 171
+   "markets": 177
   },
   "KXNBAPLAYIN": {
    "title": "Which Team Will Make the Play-In Tournament",
@@ -583,7 +583,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 4,
-   "markets": 187
+   "markets": 192
   },
   "KXNBASTL": {
    "title": "NBA Player Steals",
@@ -693,7 +693,7 @@
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
    "events": 4,
-   "markets": 45
+   "markets": 46
   },
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
@@ -734,28 +734,28 @@
  "favorites": {
   "KXNBAEAST-27": "Boston 24%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
-  "KXNBAATLANTIC-26": "Boston 59%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
+  "KXNBAATLANTIC-26": "Boston 59%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
+  "KXNBA-27": "San Antonio 26%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBACOY-27": "Tuomas Iisalo 27%",
   "KXNBACLUTCH-27": "Luka Dončić 16%",
-  "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBA-27": "San Antonio 26%",
   "KXNBAROY-27": "Darius Acuff Jr. 39%",
+  "KXNBAWEST-27": "San Antonio 39%",
   "KXNBACENTRAL-26": "Detroit 81%",
   "KXNBAWEST1SEED-26": "San Antonio 57%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBAMVP-27": "Victor Wembanyama 72%",
   "KXNBAMIMP-27": "Davion Mitchell 38%",
+  "KXNBAMVP-27": "Victor Wembanyama 72%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBASIXTH-27": "Jrue Holiday 29%",
   "KXNBAEAST1SEED-26": "Boston 53%",
   "KXNBASOUTHEAST-26": "Miami 58%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
-  "KXNBANORTHWEST-26": "Minnesota 58%"
+  "KXNBANORTHWEST-26": "Minnesota 59%"
  }
 }
