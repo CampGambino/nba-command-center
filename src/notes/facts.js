@@ -618,6 +618,7 @@ export function stayInClub(thresholdsList, box, playerId) {
  * What tonight can change, in one line: the minimum to stay in a club, the gap on the list printed with the line,
  * the streak's next number. Null when the line has no live angle.
  */
+export const REACH_LIST = /\b(?:FEWEST|LEAST) (?:GAMES|MINUTES|DAYS|SEASONS)\b|\b(?:FASTEST|QUICKEST|YOUNGEST|OLDEST)\b[^.]{0,60}\bTO\b/i;
 export function hookFor(line, { race = null, stay = null } = {}) {
   const d = line.facts || describe(line.text, line);
   if (stay) {
@@ -636,6 +637,12 @@ export function hookFor(line, { race = null, stay = null } = {}) {
     if (!tight.length) return { text: "Stays in it tonight whatever he does.", live: false };
     return { text: `Stays in it with ${tight.map((n) => `${n.need}+ ${n.need === 1 ? WORD[n.stat].replace(/s$/, "") : WORD[n.stat]}`).join(", ")} tonight.`, live: true };
   }
+  // 0.370.21 (the home page review of 12/18, finding 5: Washington's "Davis reached 500 double-doubles in his 831st career
+  // game … the third-fastest active player to reach the milestone" got "89 behind Karl-Anthony Towns (742) for 2nd", marked
+  // live, from the table "FEWEST GAMES TO REACH 500 DOUBLE-DOUBLES NBA, ACTIVE PLAYERS"; its rule: "No race hook on a
+  // fewest-games or youngest list once the player has reached the mark"): everyone on a list of how soon a mark was
+  // reached has reached it. His number there cannot change, so there is no race and nothing live about it.
+  if (race && REACH_LIST.test(race.title || "")) race = null;
   if (race) {
     // Live: this season's lists, active streaks, and counting lists (100+) where the gap is a game's worth (10 or less).
     const single = /\b(?:IN A|DEBUT|OPENER|SEASON-?OPENER|OVER \d+ (?:CAREER )?GAMES)\b/.test(race.title || "");
@@ -2339,6 +2346,13 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // a line still pointing back to a number or a feat it doesn't say ("that many threes", "such games") after the reader and
   // the checks have looked for it
   if (!line.thatMany && dangling(line.text)) return "points back to a sentence not shown (the number isn't in it)";
+  // 0.370.21 (the 12/18/26 review, finding 5: "Davis reached 400 three-pointers on Dec. 16 at Boston, making him the only
+  // player on that list to record at least 400 threes", in the Spotlight under "Only one"; the list was a table the line
+  // does not carry, of players with 19,500 points, 8,500 rebounds, 1,500 blocks and 1,000 steals; its rule: "A notes line
+  // leaning on 'that list' is joined to the sentence it follows, or not shown"): a line whose first sentence says
+  // "that list / group / club" names a list the reader cannot see, and is not shown
+  { const lean = /\b(?:on|of|in|from|among|to|joins?|joined) that (?:list|group|club)\b/i.exec(t);
+    if (lean && !/[.!?]["”’)]?\s+\p{Lu}/u.test(t.slice(0, lean.index))) return `leans on a list it does not show ("${lean[0].toLowerCase()}")`; }
   // 0.163.0: a game the box scores place in another season (checkDates), in a line that doesn't say it is about this one
   if (line.dateCheck?.otherSeason && !THIS_SEASON_RE.test(t)) return line.dateCheck.lastSeason ? `last season's game (${+line.dateCheck.lastSeason.slice(5, 7)}/${+line.dateCheck.lastSeason.slice(8, 10)}/${line.dateCheck.lastSeason.slice(2, 4)} vs. ${line.dateCheck.opp})` : `an earlier season's game (on ${+line.dateCheck.said.slice(5, 7)}/${+line.dateCheck.said.slice(8, 10)} this season the team played ${line.dateCheck.played}, not ${line.dateCheck.opp})`;
   // Layout damage: a bio-table row ("… on Virginia / USA 8th Season 10/21/26 vs UTA") or two columns read across.

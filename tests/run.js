@@ -8985,6 +8985,29 @@ await bridgeChecks(ok, root);
     JSON.stringify([second, third, plain]));
 }
 
+// ---------- 0.370.21: the home page review of 12/18, finding 5 (a finished list read as a race; "that list") ----------
+{
+  const F = await import("../src/notes/facts.js");
+  const rows = [["NIKOLA JOKIC", 741], ["KARL-ANTHONY TOWNS", 742], ["ANTHONY DAVIS", 831]].map(([name, value], i) => ({ rank: i + 1, tie: false, name, team: null, value, text: String(value) }));
+  const fewest = { page: 13, title: "FEWEST GAMES TO REACH 500 DOUBLE-DOUBLES NBA, ACTIVE PLAYERS", scope: null, rows };
+  const counting = { page: 13, title: "MOST DOUBLE-DOUBLES NBA, ACTIVE PLAYERS", scope: null, rows: [["NIKOLA JOKIC", 520], ["KARL-ANTHONY TOWNS", 505], ["ANTHONY DAVIS", 500]].map(([name, value], i) => ({ rank: i + 1, tie: false, name, team: null, value, text: String(value) })) };
+  const L = (text) => ({ page: 13, text, kind: "record", player: "Anthony Davis", playerId: "6583", how: "named", score: 5, type: "alltime" });
+  const hookOf = (text, table) => F.annotate([L(text)], { tables: [table], teamNames: ["Washington", "Wizards"] })[0].hook || null;
+  const done = hookOf("Davis reached 500 double-doubles in his 831st career game on Dec. 16 at Boston, making him the third-fastest active player to reach the milestone and 37th player all-time.", fewest);
+  const live = hookOf("Davis has 500 double-doubles, the third-most among active players.", counting);
+  ok(done === null && /^5 behind Karl-Anthony Towns \(505\) for 2nd\.$/.test(live?.text || "") && live.live === true
+    && F.REACH_LIST.test("YOUNGEST PLAYERS TO 10,000 POINTS NBA HISTORY") && F.REACH_LIST.test("FASTEST TO 2,000 THREES") && !F.REACH_LIST.test("MOST POINTS BY THE YOUNGEST ROSTER") && !F.REACH_LIST.test("MOST GAMES WITH A 20-PT, 10-RB DOUBLE-DOUBLE OVER 27 GAMES"),
+    "notes hooks (0.370.21; the review of 12/18, finding 5: \"89 behind Karl-Anthony Towns (742) for 2nd\", live, on Davis's 831 games to 500 double-doubles): a list of how soon a mark was reached is finished for everyone on it, so it gives no race; a counting list still does",
+    JSON.stringify([done, live]));
+  const lean = "Davis reached 400 three-pointers on Dec. 16 at Boston, making him the only player on that list to record at least 400 threes.";
+  const why = (text) => F.trimReason({ ...L(text), facts: F.describe(text, {}) }, { today: "2026-12-18" });
+  ok(why(lean) === 'leans on a list it does not show ("on that list")'
+    && why("Nine players have 19,500 points and 1,500 blocks. Davis is the only player on that list to record at least 400 threes.") === null
+    && why("Davis reached 400 three-pointers on Dec. 16 at Boston, the only center on the list of 500-block players to do it.") === null,
+    "notes trims (0.370.21; finding 5: \"the only player on that list to record at least 400 threes\", in the Spotlight with the list nowhere in the line): a line whose first sentence leans on \"that list\" is not shown, and is listed with its reason; one that carries the sentence naming the list stays",
+    JSON.stringify([why(lean)]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
