@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 94;
+  var VERSION = 95;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3765,7 +3765,11 @@ function teamStake(t, g) {
       var when = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "");
       fire(watchKey, { type: "streak", icon: "⏳ STREAK ON THE LINE",
         text: team + " — " + (us > them ? "leads " : "trails ") + us + "-" + them + " with " + when + ": " + ending.map(phrase).join(" and ") + (ending.length > 1 ? " are" : " is") + " on the line",
-        sub: "Command Center · results on file (regular season)", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
+        sub: "Command Center · results on file (regular season)", live: true, gameId: game.id, gameTag: tag, gameScore: scr,
+        // v95 (the user, 12/18, of this card: "the spurs note gets put in chronological order, but it means more as time dwindles
+        // down closer to the point where the streak is about to end"): its time moves, and the card with it, when the clock
+        // passes 2:00, 1:00 and 0:30, when overtime starts and when the lead changes hands; not on every tick
+        stage: (per > 4 ? "ot" + per + " " : "") + (us > them ? "leads " : "trails ") + (left > 120 ? 0 : left > 60 ? 1 : left > 30 ? 2 : 3) });
     });
   }
   // v64: a passer-to-scorer pair takes the NBA lead in assisted baskets tonight
@@ -3988,6 +3992,33 @@ function teamStake(t, g) {
     return true;
   }
   var cardLabel = function (x) { return String(x || "").replace(/[\d,]+/g, "#"); };
+  // v95: the times of cards' present words, kept across a refresh. { key: [words, t, wt] }; entries older than a day and a half go.
+  var STAMP_KEY = "cc-bridge-stamps", STAMP_AGE = 36 * 3600e3;
+  function stampStore() {
+    if (state.stamps) return state.stamps;
+    var m = {};
+    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(STAMP_KEY) : null; if (raw) m = JSON.parse(raw) || {}; } catch (e) { m = {}; }
+    var now = Date.now();
+    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || !(now - v[2] < STAMP_AGE)) delete m[k]; });
+    state.stamps = m;
+    return m;
+  }
+  function stampFor(key, card, masked) {
+    if (typeof games !== "function" || typeof elapsedNow !== "function") return null;   // fire() run alone (a test): no game to take a time from
+    var G = (games() || []).filter(function (g) { return g && String(g.id) === String(card.gameId); })[0];
+    if (!G) return null;
+    var st = String(G.status || "").toLowerCase(), fin = /final|post/.test(st), on = /^in|live|progress|half/.test(st);
+    if (!fin && !on) return null;
+    var words = String(card.icon || "") + "|" + ("stage" in card ? "stage " + card.stage : String(card.text || ""));
+    if (masked) words = String(card.icon || "").replace(/[\d,]+/g, "#");
+    var m = stampStore(), had = m[key];
+    if (had && had[0] === words) return had;
+    var per = Number(G.period) || 4, t = fin ? 4 * QTR + Math.max(0, per - 4) * 300 : elapsedNow(G);
+    m[key] = [words, t, Date.now()];
+    try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(STAMP_KEY, JSON.stringify(m)); } catch (e) { /* kept for this page only */ }
+    return m[key];
+  }
+
   function fire(key, card) {
     if (state.done[key]) return;            // a card ended for good (a rotation card once he came back)
     if (brokenWords(card)) { state.badWords = (state.badWords || 0) + 1; state.badWord = { key: key, text: String(card && card.text).slice(0, 160) }; return; }
@@ -4005,10 +4036,23 @@ function teamStake(t, g) {
     // and only while its label is the same. v19 had done that to every Command Center card.
     var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES.get(key);
     var label = function (x) { return String(x || "").replace(/[\d,]+/g, "#"); };
+    var holdCard = !!(card && card.hold);   // v95: a held card's time goes by its label (digits aside), as its hold does
     if (card && card.hold) {
       var held = ex && card.t == null && card.wt == null && label(ex.icon) === label(card.icon);
       card = Object.assign({}, card, held ? { t: ex.t, wt: ex.wt } : {}); delete card.hold;
     }
+    // v95 (the user, 12/18, after a refresh: "I don't know if the events are appearing in chronological order based on real
+    // time"; NBA Live's notes of 12/18: "send wt and t on every card, with the same values on every re-send ... a team card
+    // takes the game clock at the moment it arrives, so after a refresh it jumps to now"): a card that carries no time of
+    // its own gets one, the moment its present words were first seen (wt, the wall clock; t, the game's seconds from the
+    // tip), and keeps it on every re-send. The times are kept in the browser (stampStore), so a refresh of NBA Live sends
+    // each card with the time it had. New words are a new moment and a new time, as v20 has it. A card with `stage` is
+    // re-timed only when its stage changes (the streak-on-the-line card). Pre-game cards are left to NBA Live.
+    if (card && card.t == null && card.wt == null) {
+      var stp = stampFor(key, card, holdCard);
+      if (stp) card = Object.assign({}, card, { t: stp[1], wt: stp[2] });
+    }
+    if (card && "stage" in card) { card = Object.assign({}, card); delete card.stage; }
     // v70 (NBA Live's session, 12/7, asked whether it needs every standing card again each cycle: "not needed. Nothing in
     // NBA Live expires a card that isn't sent again… it's safe to call fireStory only when a card changes. Count a change
     // in any field you send, chase, backHtml and ended included… NBA Live trims the oldest ended cards once there are 120

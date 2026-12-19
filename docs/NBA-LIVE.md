@@ -41,7 +41,7 @@ One line in NBA Live, just before `</body>`:
 **Used when present.** Each is tested for before use; without one, the cards that depend on it say less or are not made:
 
 `fmtAlertStatLine`, `isPlayoffSlate`, `endStory`, `ALERT_STORIES`, `computeOnCourt`, `playToAbsT`,
-`teamOfficialTotal`, `NBA_TEAM_QUARTER_PTS`, `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
+`teamOfficialTotal`, `NBA_TEAM_QUARTER_PTS`, `localStorage` (the browser's, for v95's card times), `NBA_SITUATIONAL_RECORDS`, `NBA_COMBO_RECORDS`
 
 `ALERT_STORIES` is read as a Map keyed by a card's key (`has`, `get`, `delete`). The bridge takes down a card of its own with
 its own function (named `dropCard` inside the bridge; NBA Live has no top-level function of that name and needs none): it
@@ -261,6 +261,14 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   mark; no `name`). `<stat>` is the bridge's own (pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, oreb, dreb, ast, stl, blk,
   tov, pf); `nba` is set only for the thirteen NBA Live named (not fga, pf, nor any "fewest"). Not in v93: `wt` and `t`
   on every card.
+  **v95 (0.370.39; the user, 12/18: "I don't know if the events are appearing in chronological order based on real
+  time"; NBA Live's notes of 12/18: "send wt and t on every card, with the same values on every re-send"):** every card
+  for a game that is live or final now carries `t` (game seconds from the tip) and `wt` (epoch ms), unless it already
+  had its own. They are the moment the card's present words were first seen by the bridge, kept in the browser's
+  `localStorage` (`cc-bridge-stamps`, a day and a half), so a card re-sent after a refresh has the time it had before.
+  New words are a new moment and a new time. A final's card has `t` at the game's end. Pre-game cards carry neither.
+  The "⏳ STREAK ON THE LINE" card is re-timed only when the clock passes 2:00, 1:00 and 0:30, when overtime starts
+  and when the lead changes hands, so it comes back up as the clock runs down and not on every tick.
   **v94 (0.370.27; NBA Live's note of 12/19, pasted by the user: "keep your card at the final as an ended card"):** a team
   that finishes inside the NBA record's window keeps its `…-near` card at the final ("BOS — 28 threes at the final; the
   NBA record for a game, also the Celtics record, is 29 (…)"), with `nba: true`, `live: false` and no `chase`; NBA Live

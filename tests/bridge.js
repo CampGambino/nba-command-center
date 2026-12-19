@@ -473,6 +473,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && !Object.keys(f24).some((k) => /-near$/.test(k)),
         "bridge v94 (NBA Live's note of 12/19, pasted by the user: \"keep your card at the final as an ended card\"; its replay of UTAH @ BOS showed NBA Live's own watch taking the place of the bridge's at the final): a team that finishes inside the NBA record's window keeps its card at the final, in the final's words, with nba: true and no chase; a franchise record card inside the window keeps its nba too; a watch on the franchise mark alone still comes down",
         JSON.stringify([e3, eA, Object.keys(f24)]));
+      // v95 (the user, 12/18, after a refresh: "I don't know if the events are appearing in chronological order based on real time";
+      // NBA Live's notes: "send wt and t on every card, with the same values on every re-send"): a card's time is that of its
+      // present words, kept in the browser, so a refresh sends it again with the time it had
+      {
+        const mem = {}, store = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+        const at = async (now, games) => { const r = run({ games, extra: { localStorage: store }, clock: { now } }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards.get("cc-tm-tm1-BOS-most-fg3m-near"); };
+        const box26 = { tpm: 26, tpa: 51, ast: 30, blk: 2, fga: 85, fgm: 40, pts: 110 }, T0 = Date.UTC(2026, 11, 19, 1, 0, 0);
+        const first = await at(T0, gm({ clock: "5:00" }, box26)), refresh = await at(T0 + 9 * 60e3, gm({ clock: "2:00" }, box26)), moved = await at(T0 + 10 * 60e3, gm({ clock: "1:30" }, { ...box26, tpm: 27 }));
+        const again = await at(T0 + 11 * 60e3, gm({ status: "final", clock: "0:00" }, { ...box26, tpm: 27 }));
+        const src = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+        ok(first && first.t === 3 * 720 + 420 && first.wt === T0 && refresh.t === first.t && refresh.wt === first.wt && refresh.text === first.text
+          && moved.wt === T0 + 10 * 60e3 && moved.t === 3 * 720 + 630 && /27 threes/.test(moved.text) && again.wt === T0 + 11 * 60e3 && again.t === 4 * 720 && again.stage === undefined
+          && Object.keys(JSON.parse(mem["cc-bridge-stamps"])).includes("cc-tm-tm1-BOS-most-fg3m-near")
+          && /stage: \(per > 4 \? "ot" \+ per \+ " " : ""\) \+ \(us > them \? "leads " : "trails "\) \+ \(left > 120 \? 0 : left > 60 \? 1 : left > 30 \? 2 : 3\)/.test(src) && /"stage" in card \? "stage " \+ card\.stage : String\(card\.text/.test(src),
+          "bridge v95 (the user, 12/18: \"I don't know if the events are appearing in chronological order based on real time\"; of the streak card: \"it means more as time dwindles down closer to the point where the streak is about to end\"; NBA Live's notes: \"send wt and t on every card, with the same values on every re-send\"): a card with no time of its own gets the moment its words were first seen (the wall clock and the game's seconds); after a refresh, minutes later, the same words go out with the same time; new words get a new time; the final's words get the final's; the streak-on-the-line card is timed by its stage (2:00, 1:00, 0:30, overtime, a change of lead), not by every tick",
+          JSON.stringify([first && [first.t, first.wt - T0], refresh && [refresh.t, refresh.wt - T0], moved && [moved.t, moved.wt - T0, moved.text], again && [again.t, again.wt - T0]]));
+      }
       teamMarksData = null;
     }
     ok(!K(A).includes("fewest") && late["cc-tm-tm1-BOS-fewest-tov-watch"]?.text === "BOS — 3 turnovers with 1:30 left: the Celtics record for the fewest in a game is 4 (3/5/13 at Philadelphia)"
@@ -1458,7 +1475,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 94,
+        && r.ctx.CC_BRIDGE.version === 95,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
