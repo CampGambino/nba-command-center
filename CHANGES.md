@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.23 (2026-12-18): no column of checks that repeats the note; two teammates' count takes every game (the 12/18 review, finding 7)
+
+- **What:**
+  - **A line's table** (`src/anticipate/prep.js` `gamesTable`): under "Victor Wembanyama has scored 30+ in each of his last 3 games against CHI, going back to 11/10/25" the table had a "30+" column with a check on every row. A table has no column of checks for a points mark (the Pts column says it), nor when every row would have one (the table is the run itself). It stays where it tells rows apart: a double-double in some of the games.
+  - **Two teammates' count** (`src/records/nightfeats.js` `mateLines`): "Tyrese Maxey (31) and Joel Embiid (30) scored 30+ each … the 15th time for the two of them" counted only the nights they were the team's top two scorers. It now takes every game in which both reached the level, wherever they stood: the 16th (the one missed was 12/22/23, when Tobias Harris's 33 led the team and Embiid was third).
+- **Why:** the user, 12/18, 10:10 PM, with a picture of the Wembanyama table: "I don't need a checkmark telling me he scored 30 points. that's the point of the note. remove that column"; "continue to finding 7". `claude/site-review-2026-12-18.md`, finding 7 and its rule ("count every game where both reached the level, not only games where they were the top two").
+- **Test:** 2 new and the 0.347.0 table check changed, all three failing on the published code. 2,067 pass. Today's page, both builds in the same minute: 1,139 rows both ways in the same order; one line changes (the Maxey and Embiid count, 15th to 16th). Of the 54 tables behind lines, 7 lose the "30+" column (Wembanyama vs. CHI, Mitchell vs. DET, Dončić vs. MIN, Reaves vs. MIN, George vs. BOS, Towns vs. WAS over his last 20, Acuff vs. NOP this season) and one keeps its checks ("Bam Adebayo vs. LAC: his last 18 games", a double-double in some of them).
+- **Unproven:** not seen on a published page. **What it gives up:** in a table like Towns's last 20 against Washington, where he reached 30 in only some, the rows that count are now read off the Pts column and not a check. The teammates' count reads the four highest scorers kept for each team game, so two players at a level who were both outside a team's top four that night would be missed (it would take three teammates above 30).
+
 ## 0.370.22, bridge v92 (2026-12-18): one card for one pass; a run-of-the-mill rung is not held on top
 
 - **What** (`docs/bridge/cc-bridge.js`, `docs/NBA-LIVE.md`):

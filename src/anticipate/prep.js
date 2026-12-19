@@ -33,8 +33,13 @@ export const TABLE_CAP = 25;
 const listSay = (a) => (a.length <= 2 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 export function gamesTable(title, games, { mark = null, markCol = null, cap = TABLE_CAP } = {}) {
   const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`, list = games.slice().sort((a, b) => b.d.localeCompare(a.d));
-  return { title: `${title}${list.length > cap ? ` (the last ${cap})` : ""}`, cols: ["Date", ...(mark ? [markCol] : []), "Min", "Pts", "Reb", "Ast", "3PM"],
-    rows: list.slice(0, cap).map((g) => [mdy(g.d), ...(mark ? [mark(g) ? "✓" : ""] : []), g.min == null ? "" : Math.round(g.min), g.pts ?? "", g.reb ?? "", g.ast ?? "", g.fg3m ?? ""]) };
+  // 0.370.23 (the user, 12/18, of the "30+" column of checks under "Victor Wembanyama has scored 30+ in each of his last 3
+  // games against CHI": "I don't need a checkmark telling me he scored 30 points. that's the point of the note. remove
+  // that column"): no column of checks for a points mark (the Pts column says it), nor when every row would have one
+  // (the table is the run itself). It stays where it tells rows apart: a double-double in 5 of his last 11.
+  const shown = list.slice(0, cap), checks = !!mark && !/^\d+\+$/.test(String(markCol || "")) && !shown.every((g) => mark(g));
+  return { title: `${title}${list.length > cap ? ` (the last ${cap})` : ""}`, cols: ["Date", ...(checks ? [markCol] : []), "Min", "Pts", "Reb", "Ast", "3PM"],
+    rows: shown.map((g) => [mdy(g.d), ...(checks ? [mark(g) ? "✓" : ""] : []), g.min == null ? "" : Math.round(g.min), g.pts ?? "", g.reb ?? "", g.ast ?? "", g.fg3m ?? ""]) };
 }
 
 /**

@@ -183,7 +183,12 @@ export function mateLines({ rows, hist, names = {}, since }) {
       // a pair: the top two, each at his own level (45 and 35; 35 each)
       if ((top[1]?.[1] ?? 0) >= 30) {
         const A = floor5(top[0][1]), B = floor5(top[1][1]), hit = (x) => (x[2][0]?.[1] ?? 0) >= A && (x[2][1]?.[1] ?? 0) >= B;
-        const same = prior.filter((x) => hit(x) && new Set(x[2].slice(0, 2).map((y) => y[0])).has(top[0][0]) && new Set(x[2].slice(0, 2).map((y) => y[0])).has(top[1][0])).length;
+        // 0.370.23 (the home page review of 12/18, finding 7: "Tyrese Maxey (31) and Joel Embiid (30) scored 30+ each … the 15th
+        // time for the two of them" with 16 such games on file; the one missed was 12/22/23, when Tobias Harris's 33 led the
+        // team and Embiid was third; its rule: "count every game where both reached the level, not only games where they
+        // were the top two"): the two of them, each at a level, wherever they stood among the team's scorers that night
+        const ptsOf = (x, id) => x[2].find((y) => y[0] === id)?.[1] ?? 0;
+        const same = prior.filter((x) => { const a = ptsOf(x, top[0][0]), b = ptsOf(x, top[1][0]); return Math.max(a, b) >= A && Math.min(a, b) >= B; }).length;
         feats.push({ who: top.slice(0, 2), lvl: A === B ? `${A}+ each` : `${A}+ and ${B}+`, hit, same, kind: "pair" });
       }
       if ((top[2]?.[1] ?? 0) >= 25) { const C = floor5(top[2][1]); feats.push({ who: top.slice(0, 3), lvl: `${C}+ each`, hit: (x) => (x[2][2]?.[1] ?? 0) >= C, kind: "trio" }); }

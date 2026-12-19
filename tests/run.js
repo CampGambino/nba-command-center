@@ -9008,6 +9008,28 @@ await bridgeChecks(ok, root);
     JSON.stringify([why(lean)]));
 }
 
+// ---------- 0.370.23: no check column that repeats the note (the user, 12/18); teammates' count (the 12/18 review, finding 7) ----------
+{
+  const P = await import("../src/anticipate/prep.js"), N = await import("../src/records/nightfeats.js");
+  const games = [["2026-11-11", 32, 9], ["2026-03-30", 41, 16], ["2025-11-10", 38, 12], ["2025-03-01", 12, 14]].map(([d, pts, reb]) => ({ d, min: 33, pts, reb, ast: 10, fg3m: 2 }));
+  const pts30 = P.gamesTable("Vic Wem vs. CHI: his last 3 games", games.slice(0, 3), { mark: (g) => g.pts >= 30, markCol: "30+" });
+  const mixed30 = P.gamesTable("Vic Wem vs. CHI: his last 4 games", games, { mark: (g) => g.pts >= 30, markCol: "30+" });
+  const ddAll = P.gamesTable("Vic Wem vs. CHI: his last 2 games", games.slice(1, 3), { mark: (g) => g.pts >= 10 && g.reb >= 10, markCol: "DD" });
+  const ddSome = P.gamesTable("Vic Wem vs. CHI: his last 4 games", games, { mark: (g) => g.pts >= 10 && g.reb >= 10, markCol: "DD" });
+  ok(pts30.cols.join() === "Date,Min,Pts,Reb,Ast,3PM" && pts30.rows[0].join() === "11/11/26,33,32,9,10,2" && mixed30.cols.join() === "Date,Min,Pts,Reb,Ast,3PM" && ddAll.cols.join() === "Date,Min,Pts,Reb,Ast,3PM"
+    && ddSome.cols.join() === "Date,DD,Min,Pts,Reb,Ast,3PM" && ddSome.rows.map((r) => r[1]).join("|") === "|✓|✓|✓",
+    "line tables (0.370.23; the user, 12/18, of the \"30+\" checks under Wembanyama's three 30-point games against Chicago: \"I don't need a checkmark telling me he scored 30 points. that's the point of the note. remove that column\"): no column of checks for a points mark or when every row would have one; a double-double in some of the games keeps it",
+    JSON.stringify([pts30.cols, mixed30.cols, ddAll.cols, ddSome]));
+  // PHI before last night: three games with both at 30+, in one of which a third player led the team and one of the two was third
+  const row = (side, pts) => [side, 1, 34, pts];
+  const hist = { from: "1993-94", games: [["2023-12-22", "PHI", [["th", 33], ["tm", 32], ["je", 31], ["x", 9]]], ["2024-01-05", "PHI", [["je", 41], ["tm", 35], ["x", 9]]], ["2025-02-02", "PHI", [["tm", 30], ["je", 30], ["x", 9]]], ["2025-03-03", "PHI", [["tm", 39], ["je", 12], ["x", 9]]]], names: {} };
+  const rowsM = [{ id: "m1", d: "2026-12-17", h: "PHI", a: "ZZZ", hs: 120, as: 110, pl: { tm: row(0, 31), je: row(0, 30), x: row(0, 9) } }];
+  const ml = N.mateLines({ rows: rowsM, hist, names: { tm: "Tyrese Maxey", je: "Joel Embiid" }, since: "2026-12-17" })[0];
+  ok(ml && /^Tyrese Maxey \(31\) and Joel Embiid \(30\) scored 30\+ each for the 76ers vs ZZZ: .*; the 4th time for the two of them$/.test(ml.text),
+    "teammates (0.370.23; the review of 12/18, finding 7: \"the 15th time for the two of them\" with 16 on file, one of them a night Tobias Harris led the team): the two players' count takes every game in which both reached the level, wherever they stood among the team's scorers",
+    ml?.text);
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
@@ -14215,11 +14237,11 @@ fs.mkdirSync(snapDir, { recursive: true });
   const rows = [];
   for (let i = 1; i <= 20; i++) rows.push({ id: `g${i}`, d: `2026-11-${String(i).padStart(2, "0")}`, h: "AAA", a: "BBB", hs: 100, as: 90, hb: Array(13).fill(1), ab: Array(13).fill(1), pl: { a1: row(0, 20, i > 14 ? 8 : 2), b1: row(1, 20, 5), b2: row(1, 10, i > 14 ? 5 : 1) } });
   const SL = CN.sinceLeaderLines({ rows, names: { a1: "Steph A", b1: "Bee One", b2: "Bee Two" }, today: "2026-11-21" }).find((l) => /Steph A leads the league in .*threes/.test(l.text));
-  ok(t && t.title === "Gi Ant vs. CHI: his last 8 games" && t.cols.join() === "Date,30+,Min,Pts,Reb,Ast,3PM" && t.rows.length === 8 && t.rows[0][0] === "4/17/25" && t.rows.every((r) => r[1] === "✓") && t.rows[1][4] === 12
+  ok(t && t.title === "Gi Ant vs. CHI: his last 8 games" && t.cols.join() === "Date,Min,Pts,Reb,Ast,3PM" && t.rows.length === 8 && t.rows[0][0] === "4/17/25" && !JSON.stringify(t.rows).includes("✓") && t.rows[1][3] === 12
     && gt.rows.length === 25 && gt.title.endsWith("(the last 25)") && gt.rows[0][0] === "1/30/26"
     && SL && SL.table.cols.join() === "#,Player,Team,G,Total,A game" && SL.table.rows[0][1] === "Steph A" && SL.table.hi === 0 && SL.table.rows.length === 3
     && /line tables: \$\{n\} line\(s\) with a table/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
-    "0.347.0: tables under lines: the games behind a line against tonight's opponent (most recent first, a check in the claim's column, 25 at most), the leaders behind a since-date line (his row marked); the build keeps each table once in tables.json",
+    "0.347.0: tables under lines: the games behind a line against tonight's opponent (most recent first, 25 at most; 0.370.23: no column of checks for a points mark), the leaders behind a since-date line (his row marked); the build keeps each table once in tables.json",
     JSON.stringify([V.map((l) => l.text), t, SL?.table]));
 }
 
