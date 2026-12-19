@@ -15129,6 +15129,71 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.356.0: a stretch line's table links to the Stretches page with its own length and floors filled in", JSON.stringify(L.map((l) => [l.text, l.table.link])));
 }
 
+// 0.370.42: Christmas Day (the user, 12/19: "I added a new pdf … It holds all Christmas Day game records. We'll need to read it and
+// save the relevant data"). The guide's lists are typed into src/data/christmas-guide-2026.json; a current player's Christmas
+// line is counted from his career logs. Every number the guide prints for a current player must equal ours (two sources).
+{
+  const { christmasCareers, GUIDE_KEY, XMAS_STATS } = await import("../src/records/christmas.js");
+  const B = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "christmas-guide-2026.json"), "utf8"));
+  const CL = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz"))));
+  const X = christmasCareers(CL), N = {};
+  const add = (o) => { for (const [k, v] of Object.entries(o || {})) if (typeof v === "string" && !N[k]) N[k] = v; };
+  add(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "age-history-2025-26.json"), "utf8")).names);
+  for (const f of ["season-history-2025-26.json", "onfile-history-2025-26.json", "teammates-history-2025-26.json"]) add(JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8")).names);
+  const byKey = {}; for (const [id, n] of Object.entries(N)) byKey[nameKey(n)] = id;
+  // the guide's Gary Payton is the father (1990-91 to 2006-07), not in the logs; ours is Gary Payton II
+  const NOT_OURS = new Set(["Gary Payton"]);
+  const idOf = (p) => NOT_OURS.has(p) ? null : byKey[nameKey(p)];
+  const at = (g, k) => g[4 + XMAS_STATS.indexOf(GUIDE_KEY[k])];
+  const bad = []; let seen = 0;
+  for (const [k, rows] of Object.entries(B.career.lists)) for (const [v, p, g] of rows) {
+    const id = idOf(p); if (!id || !X[id]) continue; seen++;
+    const mine = k === "g" ? X[id].g : X[id][GUIDE_KEY[k]];
+    if (mine !== v || (g != null && X[id].g !== g)) bad.push(`career ${k} ${p}: guide ${v} (${g}), ours ${mine} (${X[id].g})`);
+  }
+  for (const [k, rows] of Object.entries(B.perGame.lists)) for (const [v, p, g] of rows) {
+    const id = idOf(p); if (!id || !X[id]) continue; seen++;
+    const pg = X[id][GUIDE_KEY[k]] / X[id].g, dec = (String(v).split(".")[1] || "0").length;
+    if (X[id].g !== g || Math.abs(pg - v) > 0.5 * 10 ** -dec + 1e-9) bad.push(`per game ${k} ${p}: guide ${v} (${g}), ours ${pg.toFixed(3)} (${X[id].g})`);
+  }
+  for (const [k, L] of Object.entries(B.singleGame)) for (const [v, p, y] of L.rows) {
+    const id = idOf(p); if (!id || !X[id] || y < 2003) continue; seen++;
+    const g = X[id].games.find((r) => r[0].startsWith(y + "-"));
+    if (!g || at(g, k) !== v) bad.push(`single game ${k} ${p} ${y}: guide ${v}, ours ${g ? at(g, k) : "no game"}`);
+  }
+  // since 2003-04, a current player's Christmas game at or above a printed list's last value is on that list
+  for (const [k, L] of Object.entries(B.singleGame)) {
+    const last = L.rows[L.rows.length - 1][0];
+    for (const [id, t] of Object.entries(X)) for (const g of t.games) {
+      const v = at(g, k);
+      if (v >= last && !L.rows.some((r) => r[0] === v && g[0].startsWith(r[2] + "-") && nameKey(r[1]) === nameKey(N[id] || ""))) bad.push(`single game ${k}: ${N[id] || id} ${v} on ${g[0]} is not on the guide's list (it ends at ${last})`);
+    }
+  }
+  ok(!bad.length && seen >= 69, "0.370.42: every Christmas number the guide prints for a current player equals his career logs (career, per game, single game; no game of his left off a list)", `${seen} checked; ${bad.join("; ")}`);
+  ok(X["1966"] && X["1966"].g === 20 && X["1966"].pts === 525 && X["1966"].ast === 142 && X["1966"].ftm === 119 && X["1966"].w === 11,
+    "0.370.42: LeBron James's Christmas line from his logs is the guide's (20 games, 525 points, 142 assists, 119 free throws, 11 wins)", JSON.stringify(X["1966"] && { g: X["1966"].g, pts: X["1966"].pts, ast: X["1966"].ast, ftm: X["1966"].ftm, w: X["1966"].w }));
+  // p. 10's table, read through: the ten 2026 teams' Christmas records as printed
+  const R = B.teamRecords.teams, want = { SAS: "6-7", NYK: "26-32", MIA: "12-2", BOS: "17-21", PHI: "20-15", LAL: "25-27", OKC: "6-15", MIN: "2-2", DEN: "4-7", GSW: "16-19" };
+  ok(Object.keys(R).length === 29 && Object.entries(want).every(([t, r]) => R[t] && R[t].record === r) && B.schedule2026.games.length === 5,
+    "0.370.42: p. 10's Christmas records for all 29 franchises are saved; the ten playing in 2026 read as printed", JSON.stringify(Object.fromEntries(Object.keys(want).map((t) => [t, R[t] && R[t].record]))));
+  // the games since 1973 against our own results (NBA.com 1973-93, ESPN after): three printed scores corrected, one game disputed
+  const res = [];
+  for (const f of ["nba-results-1973-93.json.gz", "nba-results-older.json.gz", "nba-results-history.json"]) {
+    let b = fs.readFileSync(path.join(root, "src", "data", f)); if (f.endsWith(".gz")) b = zlib.gunzipSync(b);
+    for (const g of JSON.parse(b).games) if (String(g[0]).slice(5, 10) === "12-25") res.push(g);
+  }
+  const ALIAS = { NJN: "BKN", NJ: "BKN", SEA: "OKC", NOH: "NOP", NO: "NOP", KCK: "SAC", KC: "SAC", SDC: "LAC", BUF: "LAC", WSB: "WAS", NOJ: "UTA", GS: "GSW", SA: "SAS", NY: "NYK", PHO: "PHX", UTAH: "UTA", WSH: "WAS", SDR: "HOU" };
+  const T = (t) => ALIAS[t] || t, gb = [];
+  for (const g of B.games.rows) {
+    if (g.date < "1973-07-01" || g.disputed) continue;
+    const m = res.find((r) => r[0] === g.date && T(r[1]) === g.homeTri && T(r[2]) === g.awayTri);
+    if (!m || m[3] !== g.homePts || m[4] !== g.awayPts) gb.push(`${g.date} ${g.homeTri} ${g.homePts}-${g.awayPts} ${g.awayTri}: ours ${m ? m[3] + "-" + m[4] : "none"}`);
+  }
+  const since73 = B.games.rows.filter((g) => g.date >= "1973-07-01").length, ours73 = res.filter((r) => r[0] >= "1973-07-01").length;
+  ok(!gb.length && since73 === ours73 && B.games.rows.filter((g) => g.fix).length === 3 && B.games.rows.filter((g) => g.disputed).length === 1,
+    "0.370.42: every Christmas game since 1973 in the guide equals our results (three printed scores corrected, one game disputed)", `${since73} vs ${ours73}; ${gb.join("; ")}`);
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

@@ -1,0 +1,6304 @@
+{
+ "source": "2026 NBA Christmas Day Media Guide (30 pages, made 12/16/26; statistics by Elias Sports Bureau), on the PC as Documents/nba-command-center/2026-NBA-Christmas-Day-Media-Guide.pdf; read 12/19/26",
+ "through": "Christmas 2025",
+ "note": "Lists are the guide's, typed from its text with the page each comes from; a list is only as long as the guide prints it (`cut` says where a printed list stops short). Active players' Christmas career totals are not taken from here: they are counted from src/data/player-logs-career.json.gz (tests hold the two equal for every active player the guide names). Team records are p. 10's table; the games (pp. 23-30) disagree with it for seven franchises in games before 1973, and since 1973 three printed scores are corrected against ESPN (`fix`) and one game is disputed (`disputed`).",
+ "schedule2026": {
+  "page": "p. 3, pp. 5-9",
+  "games": [
+   [
+    "12:00",
+    "SAS",
+    "NYK"
+   ],
+   [
+    "14:30",
+    "MIA",
+    "BOS"
+   ],
+   [
+    "17:00",
+    "PHI",
+    "LAL"
+   ],
+   [
+    "20:00",
+    "OKC",
+    "MIN"
+   ],
+   [
+    "22:30",
+    "DEN",
+    "GSW"
+   ]
+  ]
+ },
+ "singleGame": {
+  "pts": {
+   "page": "p. 14",
+   "rows": [
+    [
+     60,
+     "Bernard King",
+     1984,
+     "New York",
+     "vs",
+     "New Jersey",
+     null
+    ],
+    [
+     59,
+     "Wilt Chamberlain",
+     1961,
+     "Philadelphia Warriors",
+     "at",
+     "New York",
+     "2OT"
+    ],
+    [
+     56,
+     "Nikola Jokić",
+     2025,
+     "Denver",
+     "vs",
+     "Minnesota",
+     "OT"
+    ],
+    [
+     50,
+     "Luka Dončić",
+     2023,
+     "Dallas",
+     "at",
+     "Phoenix",
+     null
+    ],
+    [
+     50,
+     "Rick Barry",
+     1966,
+     "San Francisco",
+     "at",
+     "Cincinnati",
+     null
+    ],
+    [
+     47,
+     "Jerry West",
+     1963,
+     "LA Lakers",
+     "at",
+     "New York",
+     null
+    ],
+    [
+     46,
+     "Tracy McGrady",
+     2002,
+     "Orlando",
+     "vs",
+     "Detroit",
+     null
+    ],
+    [
+     45,
+     "Dominique Wilkins",
+     1987,
+     "Atlanta",
+     "at",
+     "Philadelphia",
+     null
+    ],
+    [
+     45,
+     "Tom Heinsohn",
+     1961,
+     "Boston",
+     "at",
+     "Syracuse",
+     null
+    ],
+    [
+     45,
+     "Wilt Chamberlain",
+     1959,
+     "Philadelphia Warriors",
+     "vs",
+     "Syracuse",
+     null
+    ]
+   ]
+  },
+  "reb": {
+   "page": "p. 14",
+   "rows": [
+    [
+     36,
+     "Wilt Chamberlain",
+     1961,
+     "Philadelphia Warriors",
+     "at",
+     "New York",
+     "2OT"
+    ],
+    [
+     34,
+     "Bill Russell",
+     1965,
+     "Boston",
+     "at",
+     "Baltimore",
+     null
+    ],
+    [
+     34,
+     "Wilt Chamberlain",
+     1959,
+     "Philadelphia Warriors",
+     "vs",
+     "Syracuse",
+     null
+    ],
+    [
+     33,
+     "Bill Russell",
+     1958,
+     "Boston",
+     "at",
+     "New York",
+     null
+    ],
+    [
+     31,
+     "Bill Russell",
+     1964,
+     "Boston",
+     "vs",
+     "Detroit",
+     null
+    ]
+   ]
+  },
+  "ast": {
+   "page": "p. 14",
+   "rows": [
+    [
+     18,
+     "Nate Archibald",
+     1972,
+     "Kansas City-Omaha",
+     "vs",
+     "Milwaukee",
+     null
+    ],
+    [
+     18,
+     "Guy Rodgers",
+     1966,
+     "Chicago",
+     "at",
+     "New York",
+     null
+    ],
+    [
+     17,
+     "Oscar Robertson",
+     1961,
+     "Cincinnati",
+     "vs",
+     "LA Lakers",
+     null
+    ],
+    [
+     16,
+     "Chris Paul",
+     2022,
+     "Phoenix",
+     "at",
+     "Denver",
+     "OT"
+    ],
+    [
+     16,
+     "Nate Archibald",
+     1975,
+     "Kansas City",
+     "at",
+     "Phoenix",
+     null
+    ],
+    [
+     16,
+     "Oscar Robertson",
+     1965,
+     "Cincinnati",
+     "vs",
+     "San Francisco",
+     null
+    ],
+    [
+     16,
+     "Oscar Robertson",
+     1963,
+     "Cincinnati",
+     "vs",
+     "St. Louis",
+     null
+    ],
+    [
+     16,
+     "Oscar Robertson",
+     1960,
+     "Cincinnati",
+     "vs",
+     "Detroit",
+     null
+    ]
+   ]
+  },
+  "blk": {
+   "page": "p. 14",
+   "rows": [
+    [
+     8,
+     "DeAndre Jordan",
+     2011,
+     "LA Clippers",
+     "at",
+     "Golden State",
+     null
+    ],
+    [
+     7,
+     "Rudy Gobert",
+     2018,
+     "Utah",
+     "vs",
+     "Portland",
+     null
+    ],
+    [
+     7,
+     "Elvin Hayes",
+     1980,
+     "Washington",
+     "vs",
+     "New Jersey",
+     null
+    ]
+   ]
+  },
+  "stl": {
+   "page": "p. 15",
+   "rows": [
+    [
+     7,
+     "Kyrie Irving",
+     2016,
+     "Cleveland",
+     "vs",
+     "Golden State",
+     null
+    ],
+    [
+     6,
+     "Jrue Holiday",
+     2019,
+     "New Orleans",
+     "at",
+     "Denver",
+     null
+    ],
+    [
+     6,
+     "Russell Westbrook",
+     2015,
+     "Oklahoma City",
+     "vs",
+     "Chicago",
+     null
+    ],
+    [
+     6,
+     "Derrick Rose",
+     2010,
+     "Chicago",
+     "at",
+     "New York",
+     null
+    ],
+    [
+     6,
+     "Doug Christie",
+     2002,
+     "Sacramento",
+     "at",
+     "LA Lakers",
+     null
+    ],
+    [
+     6,
+     "Michael Jordan",
+     1986,
+     "Chicago",
+     "at",
+     "New York",
+     null
+    ],
+    [
+     6,
+     "Michael Ray Richardson",
+     1979,
+     "New York",
+     "vs",
+     "New Jersey",
+     null
+    ],
+    [
+     6,
+     "Paul Westphal",
+     1975,
+     "Phoenix",
+     "vs",
+     "Kansas City",
+     null
+    ],
+    [
+     6,
+     "Kevin Porter",
+     1974,
+     "Washington",
+     "vs",
+     "Atlanta",
+     null
+    ]
+   ]
+  },
+  "fgm": {
+   "page": "p. 15",
+   "rows": [
+    [
+     23,
+     "Wilt Chamberlain",
+     1961,
+     "Philadelphia Warriors",
+     "at",
+     "New York",
+     "2OT"
+    ],
+    [
+     19,
+     "Bernard King",
+     1984,
+     "New York",
+     "vs",
+     "New Jersey",
+     null
+    ],
+    [
+     19,
+     "Rick Barry",
+     1966,
+     "San Francisco",
+     "at",
+     "Cincinnati",
+     null
+    ],
+    [
+     19,
+     "Jerry West",
+     1963,
+     "LA Lakers",
+     "at",
+     "New York",
+     null
+    ],
+    [
+     19,
+     "Tom Heinsohn",
+     1961,
+     "Boston",
+     "at",
+     "Syracuse",
+     null
+    ]
+   ]
+  },
+  "3pm": {
+   "page": "p. 15",
+   "rows": [
+    [
+     9,
+     "Jamal Murray",
+     2025,
+     "Denver",
+     "vs",
+     "Minnesota",
+     "OT"
+    ],
+    [
+     8,
+     "Stephen Curry",
+     2024,
+     "Golden State",
+     "vs",
+     "LA Lakers",
+     null
+    ],
+    [
+     8,
+     "Luka Dončić",
+     2023,
+     "Dallas",
+     "at",
+     "Phoenix",
+     null
+    ],
+    [
+     8,
+     "Grayson Allen",
+     2023,
+     "Phoenix",
+     "vs",
+     "Dallas",
+     null
+    ],
+    [
+     8,
+     "Patty Mills",
+     2021,
+     "Brooklyn",
+     "at",
+     "LA Lakers",
+     null
+    ],
+    [
+     7,
+     "Caleb Martin",
+     2024,
+     "Philadelphia",
+     "at",
+     "Boston",
+     null
+    ],
+    [
+     7,
+     "Landry Shamet",
+     2022,
+     "Phoenix",
+     "at",
+     "Denver",
+     "OT"
+    ],
+    [
+     7,
+     "Kyrie Irving",
+     2020,
+     "Brooklyn",
+     "at",
+     "Boston",
+     null
+    ],
+    [
+     7,
+     "Duncan Robinson",
+     2020,
+     "Miami",
+     "vs",
+     "New Orleans",
+     null
+    ],
+    [
+     7,
+     "Brandon Ingram",
+     2019,
+     "New Orleans",
+     "at",
+     "Denver",
+     null
+    ]
+   ]
+  },
+  "ftm": {
+   "page": "p. 15",
+   "rows": [
+    [
+     22,
+     "Nikola Jokić",
+     2025,
+     "Denver",
+     "vs",
+     "Minnesota",
+     "OT"
+    ],
+    [
+     22,
+     "Bernard King",
+     1984,
+     "New York",
+     "vs",
+     "New Jersey",
+     null
+    ],
+    [
+     18,
+     "Nikola Jokić",
+     2023,
+     "Denver",
+     "vs",
+     "Golden State",
+     null
+    ],
+    [
+     18,
+     "Tracy McGrady",
+     2002,
+     "Orlando",
+     "vs",
+     "Detroit",
+     null
+    ],
+    [
+     18,
+     "Richie Guerin",
+     1962,
+     "New York",
+     "vs",
+     "Syracuse",
+     null
+    ]
+   ]
+  }
+ },
+ "singleGameCut": {
+  "blk": "p. 14: \"6 Many Tied\", so no place below 3rd can be said",
+  "3pm": "p. 15 prints ten rows; whether every 7 is among them is not said"
+ },
+ "rookie": {
+  "pts": {
+   "page": "p. 16",
+   "rows": [
+    [
+     45,
+     "Wilt Chamberlain",
+     1959,
+     "Philadelphia Warriors",
+     "vs",
+     "Syracuse",
+     null
+    ],
+    [
+     35,
+     "Walt Bellamy",
+     1961,
+     "Chicago",
+     "vs",
+     "Detroit",
+     null
+    ],
+    [
+     34,
+     "LeBron James",
+     2003,
+     "Cleveland",
+     "at",
+     "Orlando",
+     "OT"
+    ]
+   ]
+  },
+  "reb": {
+   "page": "p. 16",
+   "rows": [
+    [
+     34,
+     "Wilt Chamberlain",
+     1959,
+     "Philadelphia Warriors",
+     "vs",
+     "Syracuse",
+     null
+    ],
+    [
+     23,
+     "Wayne Embry",
+     1958,
+     "Cincinnati",
+     "vs",
+     "St. Louis",
+     null
+    ],
+    [
+     22,
+     "Greg Smith",
+     1968,
+     "Milwaukee",
+     "vs",
+     "Detroit",
+     null
+    ]
+   ]
+  },
+  "ast": {
+   "page": "p. 16",
+   "rows": [
+    [
+     16,
+     "Oscar Robertson",
+     1960,
+     "Cincinnati",
+     "vs",
+     "Detroit",
+     null
+    ],
+    [
+     12,
+     "Mark Jackson",
+     1987,
+     "New York",
+     "vs",
+     "Detroit",
+     null
+    ]
+   ]
+  },
+  "blk": {
+   "page": "p. 16",
+   "rows": [
+    [
+     6,
+     "Larry Smith",
+     1980,
+     "Golden State",
+     "at",
+     "Portland",
+     null
+    ],
+    [
+     5,
+     "Mark Eaton",
+     1982,
+     "Utah",
+     "vs",
+     "Phoenix",
+     null
+    ],
+    [
+     5,
+     "Tree Rollins",
+     1977,
+     "Atlanta",
+     "at",
+     "Washington",
+     null
+    ]
+   ]
+  },
+  "stl": {
+   "page": "p. 16",
+   "rows": [
+    [
+     5,
+     "Brandin Podziemski",
+     2023,
+     "Golden State",
+     "at",
+     "Denver",
+     null
+    ],
+    [
+     5,
+     "Hollis Copeland",
+     1979,
+     "New York",
+     "vs",
+     "New Jersey",
+     null
+    ]
+   ]
+  },
+  "fgm": {
+   "page": "p. 16",
+   "rows": [
+    [
+     15,
+     "Wilt Chamberlain",
+     1959,
+     "Philadelphia Warriors",
+     "vs",
+     "Syracuse",
+     null
+    ]
+   ]
+  },
+  "3pm": {
+   "page": "p. 16",
+   "rows": [
+    [
+     6,
+     "Kyle Kuzma",
+     2017,
+     "LA Lakers",
+     "vs",
+     "Minnesota",
+     null
+    ],
+    [
+     5,
+     "Quentin Grimes",
+     2021,
+     "New York",
+     "vs",
+     "Atlanta",
+     null
+    ]
+   ]
+  },
+  "ftm": {
+   "page": "p. 16",
+   "rows": [
+    [
+     15,
+     "Wilt Chamberlain",
+     1959,
+     "Philadelphia Warriors",
+     "vs",
+     "Syracuse",
+     null
+    ],
+    [
+     12,
+     "Adrian Dantley",
+     1976,
+     "Buffalo",
+     "vs",
+     "Detroit",
+     null
+    ],
+    [
+     12,
+     "Paul Arizin",
+     1950,
+     "Philadelphia Warriors",
+     "vs",
+     "New York",
+     "OT"
+    ]
+   ]
+  }
+ },
+ "rookieCut": {
+  "fgm": "p. 16: \"13 Many Tied\" under Chamberlain's 15"
+ },
+ "career": {
+  "page": "p. 12",
+  "lists": {
+   "pts": [
+    [
+     525,
+     "LeBron James",
+     20
+    ],
+    [
+     395,
+     "Kobe Bryant",
+     16
+    ],
+    [
+     377,
+     "Oscar Robertson",
+     12
+    ],
+    [
+     367,
+     "Kevin Durant",
+     13
+    ],
+    [
+     314,
+     "Dwyane Wade",
+     13
+    ],
+    [
+     288,
+     "Russell Westbrook",
+     13
+    ],
+    [
+     273,
+     "James Harden",
+     10
+    ],
+    [
+     272,
+     "Shaquille O'Neal",
+     13
+    ],
+    [
+     239,
+     "Dolph Schayes",
+     13
+    ],
+    [
+     237,
+     "Walt Bellamy",
+     9
+    ]
+   ],
+   "reb": [
+    [
+     176,
+     "Bill Russell",
+     8
+    ],
+    [
+     163,
+     "Wes Unseld",
+     9
+    ],
+    [
+     155,
+     "Shaquille O'Neal",
+     13
+    ],
+    [
+     152,
+     "Wilt Chamberlain",
+     6
+    ],
+    [
+     145,
+     "LeBron James",
+     20
+    ],
+    [
+     144,
+     "Dolph Schayes",
+     13
+    ],
+    [
+     136,
+     "Wayne Embry",
+     10
+    ],
+    [
+     134,
+     "Jerry Lucas",
+     7
+    ],
+    [
+     130,
+     "Walt Bellamy",
+     9
+    ],
+    [
+     126,
+     "Willis Reed",
+     8
+    ]
+   ],
+   "ast": [
+    [
+     145,
+     "Oscar Robertson",
+     12
+    ],
+    [
+     142,
+     "LeBron James",
+     20
+    ],
+    [
+     99,
+     "Russell Westbrook",
+     13
+    ],
+    [
+     85,
+     "Kobe Bryant",
+     16
+    ],
+    [
+     81,
+     "James Harden",
+     10
+    ],
+    [
+     80,
+     "Dwyane Wade",
+     13
+    ],
+    [
+     76,
+     "Chris Paul",
+     10
+    ],
+    [
+     74,
+     "Stephen Curry",
+     12
+    ],
+    [
+     71,
+     "Guy Rodgers",
+     7
+    ],
+    [
+     69,
+     "Walt Frazier",
+     11
+    ]
+   ],
+   "blk": [
+    [
+     25,
+     "Shaquille O'Neal",
+     13
+    ],
+    [
+     22,
+     "Elvin Hayes",
+     7
+    ],
+    [
+     21,
+     "DeAndre Jordan",
+     8
+    ],
+    [
+     19,
+     "Dwight Howard",
+     9
+    ],
+    [
+     17,
+     "Rudy Gobert",
+     4
+    ],
+    [
+     16,
+     "Amar'e Stoudemire",
+     7
+    ],
+    [
+     16,
+     "Kevin Durant",
+     13
+    ],
+    [
+     15,
+     "Draymond Green",
+     11
+    ],
+    [
+     14,
+     "LeBron James",
+     20
+    ]
+   ],
+   "stl": [
+    [
+     30,
+     "Russell Westbrook",
+     13
+    ],
+    [
+     30,
+     "LeBron James",
+     20
+    ],
+    [
+     24,
+     "Scottie Pippen",
+     7
+    ],
+    [
+     23,
+     "Dwyane Wade",
+     13
+    ],
+    [
+     17,
+     "Kobe Bryant",
+     16
+    ],
+    [
+     17,
+     "Michael Jordan",
+     6
+    ],
+    [
+     17,
+     "Michael Ray Richardson",
+     5
+    ],
+    [
+     16,
+     "Chris Paul",
+     10
+    ],
+    [
+     16,
+     "Stephen Curry",
+     12
+    ],
+    [
+     16,
+     "Kevin Durant",
+     13
+    ]
+   ],
+   "fgm": [
+    [
+     187,
+     "LeBron James",
+     20
+    ],
+    [
+     137,
+     "Kobe Bryant",
+     16
+    ],
+    [
+     126,
+     "Oscar Robertson",
+     12
+    ],
+    [
+     119,
+     "Kevin Durant",
+     13
+    ],
+    [
+     113,
+     "Dwyane Wade",
+     13
+    ],
+    [
+     105,
+     "Shaquille O'Neal",
+     13
+    ],
+    [
+     103,
+     "Russell Westbrook",
+     13
+    ],
+    [
+     96,
+     "Walt Bellamy",
+     9
+    ],
+    [
+     83,
+     "James Harden",
+     10
+    ],
+    [
+     81,
+     "Bob Cousy",
+     11
+    ]
+   ],
+   "3pm": [
+    [
+     32,
+     "LeBron James",
+     20
+    ],
+    [
+     31,
+     "James Harden",
+     10
+    ],
+    [
+     30,
+     "Kevin Durant",
+     13
+    ],
+    [
+     28,
+     "Klay Thompson",
+     11
+    ],
+    [
+     28,
+     "Stephen Curry",
+     12
+    ],
+    [
+     24,
+     "JJ Redick",
+     11
+    ],
+    [
+     22,
+     "Jamal Murray",
+     6
+    ],
+    [
+     22,
+     "Kyrie Irving",
+     7
+    ],
+    [
+     20,
+     "Khris Middleton",
+     5
+    ],
+    [
+     20,
+     "Al Horford",
+     8
+    ]
+   ],
+   "ftm": [
+    [
+     125,
+     "Oscar Robertson",
+     12
+    ],
+    [
+     119,
+     "LeBron James",
+     20
+    ],
+    [
+     106,
+     "Kobe Bryant",
+     16
+    ],
+    [
+     99,
+     "Kevin Durant",
+     13
+    ],
+    [
+     87,
+     "Dolph Schayes",
+     13
+    ],
+    [
+     84,
+     "Dick Van Arsdale",
+     12
+    ],
+    [
+     80,
+     "Dwyane Wade",
+     13
+    ],
+    [
+     76,
+     "Richie Guerin",
+     9
+    ],
+    [
+     76,
+     "James Harden",
+     10
+    ],
+    [
+     72,
+     "Russell Westbrook",
+     13
+    ]
+   ],
+   "g": [
+    [
+     20,
+     "LeBron James",
+     null
+    ],
+    [
+     16,
+     "Kobe Bryant",
+     null
+    ],
+    [
+     13,
+     "Shaquille O'Neal",
+     null
+    ],
+    [
+     13,
+     "Russell Westbrook",
+     null
+    ],
+    [
+     13,
+     "Dolph Schayes",
+     null
+    ],
+    [
+     13,
+     "Earl Monroe",
+     null
+    ],
+    [
+     13,
+     "Kevin Durant",
+     null
+    ],
+    [
+     13,
+     "Dwyane Wade",
+     null
+    ]
+   ]
+  },
+  "cut": {
+   "blk": "p. 12: \"13 Many tied\" after LeBron James's 14",
+   "g": "p. 12: \"12 Many tied\" after the 13s"
+  }
+ },
+ "perGame": {
+  "page": "p. 13",
+  "minGames": 2,
+  "lists": {
+   "pts": [
+    [
+     43.3,
+     "Tracy McGrady",
+     3
+    ],
+    [
+     35.0,
+     "Anthony Edwards",
+     2
+    ],
+    [
+     32.5,
+     "Nikola Jokić",
+     6
+    ],
+    [
+     32.2,
+     "Jerry West",
+     6
+    ],
+    [
+     31.7,
+     "Wilt Chamberlain",
+     6
+    ],
+    [
+     31.5,
+     "George Gervin",
+     2
+    ],
+    [
+     31.4,
+     "Oscar Robertson",
+     12
+    ],
+    [
+     31.0,
+     "Rick Barry",
+     3
+    ],
+    [
+     30.5,
+     "Victor Wembanyama",
+     2
+    ],
+    [
+     30.4,
+     "Joel Embiid",
+     5
+    ]
+   ],
+   "reb": [
+    [
+     25.3,
+     "Wilt Chamberlain",
+     6
+    ],
+    [
+     22.0,
+     "Bill Russell",
+     8
+    ],
+    [
+     20.5,
+     "Maurice Stokes",
+     2
+    ],
+    [
+     19.1,
+     "Jerry Lucas",
+     7
+    ],
+    [
+     18.1,
+     "Wes Unseld",
+     9
+    ],
+    [
+     17.0,
+     "Nate Thurmond",
+     5
+    ],
+    [
+     16.5,
+     "Greg Smith",
+     2
+    ],
+    [
+     16.3,
+     "Moses Malone",
+     3
+    ],
+    [
+     15.8,
+     "Willis Reed",
+     8
+    ],
+    [
+     15.0,
+     "Bob Pettit",
+     6
+    ]
+   ],
+   "ast": [
+    [
+     12.5,
+     "John Wall",
+     2
+    ],
+    [
+     12.1,
+     "Oscar Robertson",
+     12
+    ],
+    [
+     10.8,
+     "Nate Archibald",
+     5
+    ],
+    [
+     10.1,
+     "Guy Rodgers",
+     7
+    ],
+    [
+     10.0,
+     "Jerry Fleishman",
+     2
+    ],
+    [
+     9.7,
+     "Isiah Thomas",
+     3
+    ],
+    [
+     9.7,
+     "Avery Johnson",
+     3
+    ],
+    [
+     9.0,
+     "Magic Johnson",
+     2
+    ],
+    [
+     9.0,
+     "Norm Van Lier",
+     5
+    ],
+    [
+     9.0,
+     "Nikola Jokić",
+     6
+    ]
+   ],
+   "blk": [
+    [
+     4.25,
+     "Rudy Gobert",
+     4
+    ],
+    [
+     4.0,
+     "Mark Eaton",
+     2
+    ],
+    [
+     3.14,
+     "Elvin Hayes",
+     7
+    ],
+    [
+     3.0,
+     "Mitchell Robinson",
+     3
+    ],
+    [
+     3.0,
+     "Terry Tyler",
+     2
+    ],
+    [
+     3.0,
+     "Otto Moore",
+     5
+    ],
+    [
+     2.67,
+     "Hassan Whiteside",
+     3
+    ],
+    [
+     2.67,
+     "Rick Mahorn",
+     3
+    ],
+    [
+     2.67,
+     "Moses Malone",
+     3
+    ],
+    [
+     2.67,
+     "Alonzo Mourning",
+     3
+    ]
+   ],
+   "stl": [
+    [
+     4.0,
+     "Doug Christie",
+     2
+    ],
+    [
+     3.5,
+     "Eddie Jones",
+     2
+    ],
+    [
+     3.5,
+     "John Shumate",
+     2
+    ],
+    [
+     3.43,
+     "Scottie Pippen",
+     7
+    ],
+    [
+     3.4,
+     "Michael Ray Richardson",
+     5
+    ],
+    [
+     3.0,
+     "Magic Johnson",
+     2
+    ],
+    [
+     3.0,
+     "Pete Maravich",
+     4
+    ],
+    [
+     2.83,
+     "Michael Jordan",
+     6
+    ],
+    [
+     2.75,
+     "Gary Payton",
+     4
+    ],
+    [
+     2.67,
+     "Donovan Mitchell",
+     3
+    ],
+    [
+     2.67,
+     "Isiah Thomas",
+     3
+    ],
+    [
+     2.67,
+     "Charlie Scott",
+     4
+    ]
+   ]
+  }
+ },
+ "teamGame": {
+  "page": "p. 17",
+  "note": "p. 17 prints one line a stat, and a second (and third) where the first came in overtime or a tie: the regulation line is the next one where shown. The page's two-line layout for FGA, DREB and REB is read as: first line overtime, second regulation.",
+  "lists": {
+   "pts": [
+    [
+     162,
+     "Syracuse",
+     "vs",
+     "New York",
+     1960,
+     null
+    ]
+   ],
+   "fgm": [
+    [
+     65,
+     "Syracuse",
+     "vs",
+     "New York",
+     1960,
+     null
+    ]
+   ],
+   "fga": [
+    [
+     126,
+     "Philadelphia Warriors",
+     "at",
+     "New York",
+     1961,
+     "2OT"
+    ],
+    [
+     125,
+     "New York",
+     "vs",
+     "Philadelphia Warriors",
+     1961,
+     "2OT"
+    ],
+    [
+     122,
+     "Phoenix",
+     "vs",
+     "Atlanta",
+     1970,
+     null
+    ]
+   ],
+   "fgPct": [
+    [
+     64.7,
+     "Portland",
+     "vs",
+     "LA Lakers",
+     1983,
+     null,
+     "55-of-85"
+    ]
+   ],
+   "3pm": [
+    [
+     21,
+     "Philadelphia",
+     "vs",
+     "Milwaukee",
+     2019,
+     null
+    ],
+    [
+     21,
+     "New York",
+     "vs",
+     "Cleveland",
+     2025,
+     null
+    ]
+   ],
+   "3pa": [
+    [
+     51,
+     "Houston",
+     "at",
+     "Golden State",
+     2019,
+     null
+    ]
+   ],
+   "3pPct": [
+    [
+     66.7,
+     "Philadelphia",
+     "vs",
+     "Washington",
+     1988,
+     null,
+     "8-of-12, minimum 10 3PA"
+    ]
+   ],
+   "ftm": [
+    [
+     45,
+     "Waterloo",
+     "vs",
+     "Indianapolis",
+     1949,
+     null
+    ]
+   ],
+   "fta": [
+    [
+     60,
+     "Waterloo",
+     "vs",
+     "Indianapolis",
+     1949,
+     null
+    ]
+   ],
+   "ftPct": [
+    [
+     1.0,
+     "Miami",
+     "vs",
+     "Oklahoma City",
+     2012,
+     null,
+     "19-of-19"
+    ],
+    [
+     1.0,
+     "Philadelphia",
+     "at",
+     "Boston",
+     2024,
+     null,
+     "19-of-19"
+    ],
+    [
+     1.0,
+     "LA Lakers",
+     "at",
+     "Golden State",
+     2024,
+     null,
+     "18-of-18"
+    ],
+    [
+     1.0,
+     "Phoenix",
+     "at",
+     "Golden State",
+     2021,
+     null,
+     "16-of-16"
+    ],
+    [
+     1.0,
+     "New Orleans",
+     "at",
+     "Denver",
+     2019,
+     null,
+     "12-of-12"
+    ],
+    [
+     1.0,
+     "Dallas",
+     "vs",
+     "Minnesota",
+     2024,
+     null,
+     "11-of-11"
+    ]
+   ],
+   "oreb": [
+    [
+     28,
+     "Cleveland",
+     "vs",
+     "Detroit",
+     1979,
+     null,
+     "official statistic since 1973-74"
+    ]
+   ],
+   "dreb": [
+    [
+     51,
+     "Boston",
+     "at",
+     "New York",
+     1985,
+     "2OT",
+     "official statistic since 1973-74"
+    ],
+    [
+     50,
+     "Phoenix",
+     "vs",
+     "LA Lakers",
+     1973,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     76,
+     "Detroit",
+     "vs",
+     "Minneapolis",
+     1958,
+     "OT"
+    ],
+    [
+     75,
+     "Boston",
+     "at",
+     "New York",
+     1958,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     41,
+     "Portland",
+     "vs",
+     "LA Lakers",
+     1983,
+     null
+    ]
+   ],
+   "stl": [
+    [
+     16,
+     "Atlanta",
+     "at",
+     "Washington",
+     1974,
+     null
+    ]
+   ],
+   "blk": [
+    [
+     16,
+     "Philadelphia",
+     "at",
+     "Washington",
+     1979,
+     null
+    ]
+   ]
+  }
+ },
+ "franchiseHighs": {
+  "SAS": {
+   "page": "p. 5",
+   "pts": [
+    [
+     42,
+     "Victor Wembanyama",
+     "at",
+     "New York",
+     2024,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     19,
+     "David Robinson",
+     "at",
+     "LA Lakers",
+     1999,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     13,
+     "Manu Ginóbili",
+     "vs",
+     "Oklahoma City",
+     2014,
+     null
+    ]
+   ]
+  },
+  "NYK": {
+   "page": "p. 5",
+   "pts": [
+    [
+     60,
+     "Bernard King",
+     "vs",
+     "New Jersey",
+     1984,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     28,
+     "Willis Reed",
+     "vs",
+     "Philadelphia",
+     1968,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     13,
+     "Dick McGuire",
+     "vs",
+     "Syracuse",
+     1954,
+     null
+    ]
+   ]
+  },
+  "MIA": {
+   "page": "p. 6",
+   "pts": [
+    [
+     40,
+     "Dwyane Wade",
+     "vs",
+     "LA Lakers",
+     2006,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     17,
+     "Hassan Whiteside",
+     "vs",
+     "New Orleans",
+     2015,
+     "OT"
+    ],
+    [
+     17,
+     "Shaquille O'Neal",
+     "vs",
+     "LA Lakers",
+     2005,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     11,
+     "Dwyane Wade",
+     "vs",
+     "LA Lakers",
+     2006,
+     null
+    ],
+    [
+     11,
+     "Tim Hardaway",
+     "at",
+     "Chicago",
+     1997,
+     null
+    ]
+   ]
+  },
+  "BOS": {
+   "page": "p. 6",
+   "pts": [
+    [
+     45,
+     "Tom Heinsohn",
+     "at",
+     "Syracuse",
+     1961,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     34,
+     "Bill Russell",
+     "at",
+     "Baltimore",
+     1965,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     13,
+     "Rajon Rondo",
+     "at",
+     "New York",
+     2011,
+     null
+    ]
+   ]
+  },
+  "PHI": {
+   "page": "p. 7",
+   "pts": [
+    [
+     41,
+     "Billy Cunningham",
+     "at",
+     "Baltimore",
+     1969,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     25,
+     "Wilt Chamberlain",
+     "at",
+     "Baltimore",
+     1967,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     14,
+     "Ben Simmons",
+     "vs",
+     "Milwaukee",
+     2019,
+     null
+    ]
+   ]
+  },
+  "LAL": {
+   "page": "p. 7",
+   "pts": [
+    [
+     47,
+     "Jerry West",
+     "at",
+     "New York",
+     1963,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     22,
+     "Wilt Chamberlain",
+     "vs",
+     "Boston",
+     1970,
+     null
+    ]
+   ],
+   "ast": [
+    [
+     12,
+     "Nick Van Exel",
+     "at",
+     "Phoenix",
+     1996,
+     null
+    ]
+   ]
+  },
+  "OKC": {
+   "page": "p. 8",
+   "pts": [
+    [
+     44,
+     "Kevin Durant",
+     "vs",
+     "Denver",
+     2010,
+     null
+    ]
+   ],
+   "reb": [
+    [
+     18,
+     "Marvin Webster",
+     "vs",
+     "LA Lakers",
+     1977,
+     null,
+     "Seattle"
+    ]
+   ],
+   "ast": [
+    [
+     15,
+     "Russell Westbrook",
+     "vs",
+     "Minnesota",
+     2016,
+     null
+    ]
+   ]
+  },
+  "MIN": {
+   "page": "p. 8",
+   "pts": [
+    [
+     44,
+     "Anthony Edwards",
+     "at",
+     "Denver",
+     2025,
+     "OT"
+    ]
+   ],
+   "reb": [
+    [
+     12,
+     "Rudy Gobert",
+     "at",
+     "Denver",
+     2025,
+     "OT"
+    ]
+   ],
+   "ast": [
+    [
+     10,
+     "Jeff Teague",
+     "at",
+     "LA Lakers",
+     2017,
+     null
+    ],
+    [
+     10,
+     "Ricky Rubio",
+     "at",
+     "Oklahoma City",
+     2016,
+     null
+    ]
+   ]
+  },
+  "DEN": {
+   "page": "p. 9",
+   "pts": [
+    [
+     56,
+     "Nikola Jokić",
+     "vs",
+     "Minnesota",
+     2025,
+     "OT"
+    ]
+   ],
+   "reb": [
+    [
+     16,
+     "Nikola Jokić",
+     "vs",
+     "Minnesota",
+     2025,
+     "OT"
+    ]
+   ],
+   "ast": [
+    [
+     15,
+     "Nikola Jokić",
+     "vs",
+     "Minnesota",
+     2025,
+     "OT"
+    ],
+    [
+     15,
+     "Nikola Jokić",
+     "vs",
+     "Phoenix",
+     2022,
+     "OT"
+    ]
+   ]
+  },
+  "GSW": {
+   "page": "p. 9",
+   "pts": [
+    [
+     59,
+     "Wilt Chamberlain",
+     "at",
+     "New York",
+     1961,
+     "2OT"
+    ]
+   ],
+   "reb": [
+    [
+     36,
+     "Wilt Chamberlain",
+     "at",
+     "New York",
+     1961,
+     "2OT"
+    ]
+   ],
+   "ast": [
+    [
+     13,
+     "Draymond Green",
+     "vs",
+     "Memphis",
+     2022,
+     null
+    ],
+    [
+     13,
+     "Guy Rodgers",
+     "vs",
+     "Syracuse",
+     1959,
+     null
+    ]
+   ]
+  }
+ },
+ "teamRecords": {
+  "page": "p. 10",
+  "teams": {
+   "ATL": {
+    "record": "9-12",
+    "home": "4-1",
+    "road": "5-9",
+    "neutral": "0-2",
+    "first": 1950,
+    "last": 2021
+   },
+   "BOS": {
+    "record": "17-21",
+    "home": "2-3",
+    "road": "14-17",
+    "neutral": "1-1",
+    "first": 1948,
+    "last": 2024
+   },
+   "BKN": {
+    "record": "6-5",
+    "home": "1-2",
+    "road": "5-3",
+    "neutral": null,
+    "first": 1979,
+    "last": 2021
+   },
+   "CHI": {
+    "record": "13-8",
+    "home": "8-1",
+    "road": "5-7",
+    "neutral": null,
+    "first": 1966,
+    "last": 2016
+   },
+   "CLE": {
+    "record": "7-8",
+    "home": "6-0",
+    "road": "1-8",
+    "neutral": null,
+    "first": 1970,
+    "last": 2025
+   },
+   "DAL": {
+    "record": "4-5",
+    "home": "1-2",
+    "road": "3-3",
+    "neutral": null,
+    "first": 2003,
+    "last": 2025
+   },
+   "DEN": {
+    "record": "4-7",
+    "home": "4-2",
+    "road": "0-5",
+    "neutral": null,
+    "first": 1979,
+    "last": 2025
+   },
+   "DET": {
+    "record": "10-22",
+    "home": "5-2",
+    "road": "4-17",
+    "neutral": "1-3",
+    "first": 1948,
+    "last": 2005
+   },
+   "GSW": {
+    "record": "16-19",
+    "home": "9-6",
+    "road": "4-13",
+    "neutral": "3-0",
+    "first": 1948,
+    "last": 2025
+   },
+   "HOU": {
+    "record": "7-6",
+    "home": "3-0",
+    "road": "4-6",
+    "neutral": null,
+    "first": 1967,
+    "last": 2025
+   },
+   "IND": {
+    "record": "2-2",
+    "home": "2-1",
+    "road": "0-1",
+    "neutral": null,
+    "first": 1981,
+    "last": 2004
+   },
+   "LAC": {
+    "record": "8-9",
+    "home": "3-2",
+    "road": "5-7",
+    "neutral": null,
+    "first": 1970,
+    "last": 2020
+   },
+   "LAL": {
+    "record": "25-27",
+    "home": "14-15",
+    "road": "10-10",
+    "neutral": "1-2",
+    "first": 1949,
+    "last": 2025
+   },
+   "MEM": {
+    "record": "0-1",
+    "home": "0-0",
+    "road": "0-1",
+    "neutral": null,
+    "first": 2022,
+    "last": 2022
+   },
+   "MIA": {
+    "record": "12-2",
+    "home": "7-0",
+    "road": "5-2",
+    "neutral": null,
+    "first": 1997,
+    "last": 2023
+   },
+   "MIL": {
+    "record": "5-5",
+    "home": "2-1",
+    "road": "3-4",
+    "neutral": null,
+    "first": 1968,
+    "last": 2023
+   },
+   "MIN": {
+    "record": "2-2",
+    "home": "0-0",
+    "road": "2-2",
+    "neutral": null,
+    "first": 2016,
+    "last": 2025
+   },
+   "NOP": {
+    "record": "1-3",
+    "home": "0-0",
+    "road": "1-3",
+    "neutral": null,
+    "first": 2008,
+    "last": 2020
+   },
+   "NYK": {
+    "record": "26-32",
+    "home": "25-25",
+    "road": "1-7",
+    "neutral": null,
+    "first": 1947,
+    "last": 2025
+   },
+   "OKC": {
+    "record": "6-15",
+    "home": "4-4",
+    "road": "2-11",
+    "neutral": null,
+    "first": 1967,
+    "last": 2025
+   },
+   "ORL": {
+    "record": "5-4",
+    "home": "5-1",
+    "road": "0-3",
+    "neutral": null,
+    "first": 1993,
+    "last": 2011
+   },
+   "PHI": {
+    "record": "20-15",
+    "home": "9-4",
+    "road": "10-10",
+    "neutral": "1-1",
+    "first": 1949,
+    "last": 2024
+   },
+   "PHX": {
+    "record": "13-9",
+    "home": "12-7",
+    "road": "1-2",
+    "neutral": null,
+    "first": 1968,
+    "last": 2024
+   },
+   "POR": {
+    "record": "14-4",
+    "home": "13-2",
+    "road": "1-2",
+    "neutral": null,
+    "first": 1971,
+    "last": 2018
+   },
+   "SAC": {
+    "record": "18-11",
+    "home": "15-9",
+    "road": "3-2",
+    "neutral": null,
+    "first": 1948,
+    "last": 2003
+   },
+   "SAS": {
+    "record": "6-7",
+    "home": "1-2",
+    "road": "5-5",
+    "neutral": null,
+    "first": 1977,
+    "last": 2025
+   },
+   "TOR": {
+    "record": "0-2",
+    "home": "0-1",
+    "road": "0-1",
+    "neutral": null,
+    "first": 2001,
+    "last": 2019
+   },
+   "UTA": {
+    "record": "6-2",
+    "home": "6-2",
+    "road": "0-0",
+    "neutral": null,
+    "first": 1975,
+    "last": 2021
+   },
+   "WAS": {
+    "record": "16-7",
+    "home": "9-5",
+    "road": "6-2",
+    "neutral": "1-0",
+    "first": 1961,
+    "last": 2017
+   }
+  }
+ },
+ "winningest": {
+  "page": "p. 11",
+  "players": [
+   [
+    "LeBron James",
+    11,
+    9
+   ],
+   [
+    "Dwyane Wade",
+    10,
+    3
+   ],
+   [
+    "Udonis Haslem",
+    9,
+    1
+   ],
+   [
+    "Dick Van Arsdale",
+    9,
+    3
+   ],
+   [
+    "Mike Riordan",
+    8,
+    0
+   ],
+   [
+    "Arnie Risen",
+    8,
+    1
+   ],
+   [
+    "Wes Unseld",
+    8,
+    1
+   ],
+   [
+    "James Harden",
+    8,
+    2
+   ],
+   [
+    "Slater Martin",
+    8,
+    2
+   ],
+   [
+    "Dick Barnett",
+    8,
+    3
+   ],
+   [
+    "Oscar Robertson",
+    8,
+    4
+   ],
+   [
+    "Earl Monroe",
+    8,
+    5
+   ],
+   [
+    "Dolph Schayes",
+    8,
+    5
+   ]
+  ],
+  "coaches": [
+   [
+    "Jack Ramsay",
+    11,
+    3
+   ],
+   [
+    "Phil Jackson",
+    11,
+    7
+   ],
+   [
+    "Erik Spoelstra",
+    9,
+    0
+   ],
+   [
+    "Gene Shue",
+    9,
+    4
+   ],
+   [
+    "Red Auerbach",
+    9,
+    6
+   ],
+   [
+    "Red Holzman",
+    8,
+    7
+   ],
+   [
+    "Les Harrison",
+    7,
+    0
+   ],
+   [
+    "Tom Thibodeau",
+    7,
+    4
+   ],
+   [
+    "Doc Rivers",
+    7,
+    6
+   ],
+   [
+    "John MacLeod",
+    6,
+    1
+   ],
+   [
+    "Joe Lapchick",
+    6,
+    2
+   ],
+   [
+    "John Kundla",
+    6,
+    3
+   ],
+   [
+    "Steve Kerr",
+    6,
+    6
+   ]
+  ],
+  "winStreaks": [
+   [
+    "Portland Trail Blazers",
+    "POR",
+    13,
+    "1972/2007",
+    false
+   ],
+   [
+    "Bal./Cap./Was. Bullets",
+    "WAS",
+    9,
+    "1968/1977",
+    false
+   ],
+   [
+    "Phoenix Suns",
+    "PHX",
+    9,
+    "1969/1980",
+    false
+   ],
+   [
+    "Miami Heat",
+    "MIA",
+    9,
+    "2009/2023",
+    true
+   ]
+  ]
+ },
+ "tripleDoubles": {
+  "page": "p. 18",
+  "rows": [
+   [
+    1960,
+    "Oscar Robertson",
+    "Cincinnati Royals",
+    "Detroit Pistons",
+    32,
+    15,
+    16
+   ],
+   [
+    1961,
+    "Oscar Robertson",
+    "Cincinnati Royals",
+    "Los Angeles Lakers",
+    40,
+    12,
+    17
+   ],
+   [
+    1963,
+    "Oscar Robertson",
+    "Cincinnati Royals",
+    "St. Louis Hawks",
+    37,
+    15,
+    16
+   ],
+   [
+    1967,
+    "John Havlicek",
+    "Boston Celtics",
+    "New York Knicks",
+    21,
+    13,
+    10
+   ],
+   [
+    1967,
+    "Oscar Robertson",
+    "Cincinnati Royals",
+    "Seattle SuperSonics",
+    26,
+    10,
+    11
+   ],
+   [
+    1970,
+    "Billy Cunningham",
+    "Philadelphia 76ers",
+    "Detroit Pistons",
+    21,
+    18,
+    13
+   ],
+   [
+    2010,
+    "LeBron James",
+    "Miami Heat",
+    "Los Angeles Lakers",
+    27,
+    11,
+    10
+   ],
+   [
+    2013,
+    "Russell Westbrook",
+    "Oklahoma City Thunder",
+    "New York Knicks",
+    14,
+    13,
+    10
+   ],
+   [
+    2017,
+    "Draymond Green",
+    "Golden State Warriors",
+    "Cleveland Cavaliers",
+    12,
+    12,
+    11
+   ],
+   [
+    2021,
+    "James Harden",
+    "Brooklyn Nets",
+    "Los Angeles Lakers",
+    36,
+    10,
+    10
+   ],
+   [
+    2021,
+    "Kemba Walker",
+    "New York Knicks",
+    "Atlanta Hawks",
+    10,
+    10,
+    12
+   ],
+   [
+    2021,
+    "Russell Westbrook",
+    "Los Angeles Lakers",
+    "Brooklyn Nets",
+    13,
+    12,
+    11
+   ],
+   [
+    2022,
+    "Nikola Jokić",
+    "Denver Nuggets",
+    "Phoenix Suns",
+    41,
+    15,
+    15
+   ],
+   [
+    2024,
+    "Austin Reaves",
+    "Los Angeles Lakers",
+    "Golden State Warriors",
+    26,
+    10,
+    10
+   ],
+   [
+    2025,
+    "Nikola Jokić",
+    "Denver Nuggets",
+    "Minnesota Timberwolves",
+    56,
+    16,
+    15
+   ]
+  ]
+ },
+ "finalsRematches": {
+  "page": "p. 19",
+  "note": "Defending champions are 5-4 and have won the past four.",
+  "rows": [
+   [
+    1995,
+    "Orlando Magic",
+    "Houston Rockets",
+    92,
+    90,
+    "Houston Rockets"
+   ],
+   [
+    2001,
+    "Los Angeles Lakers",
+    "Philadelphia 76ers",
+    88,
+    82,
+    "Los Angeles Lakers"
+   ],
+   [
+    2005,
+    "Detroit Pistons",
+    "San Antonio Spurs",
+    85,
+    70,
+    "San Antonio Spurs"
+   ],
+   [
+    2008,
+    "Los Angeles Lakers",
+    "Boston Celtics",
+    92,
+    83,
+    "Boston Celtics"
+   ],
+   [
+    2011,
+    "Dallas Mavericks",
+    "Miami Heat",
+    94,
+    105,
+    "Dallas Mavericks"
+   ],
+   [
+    2012,
+    "Miami Heat",
+    "Oklahoma City Thunder",
+    103,
+    97,
+    "Miami Heat"
+   ],
+   [
+    2015,
+    "Golden State Warriors",
+    "Cleveland Cavaliers",
+    89,
+    83,
+    "Golden State Warriors"
+   ],
+   [
+    2016,
+    "Cleveland Cavaliers",
+    "Golden State Warriors",
+    109,
+    108,
+    "Cleveland Cavaliers"
+   ],
+   [
+    2017,
+    "Golden State Warriors",
+    "Cleveland Cavaliers",
+    99,
+    92,
+    "Golden State Warriors"
+   ]
+  ]
+ },
+ "facts": {
+  "edition": 79,
+  "fiveGamesYears": 19,
+  "fiftyPointGames": [
+   [
+    "Wilt Chamberlain",
+    59,
+    1961
+   ],
+   [
+    "Rick Barry",
+    50,
+    1966
+   ],
+   [
+    "Bernard King",
+    60,
+    1984
+   ],
+   [
+    "Luka Dončić",
+    50,
+    2023
+   ],
+   [
+    "Nikola Jokić",
+    56,
+    2025
+   ]
+  ],
+  "fortyInDebut": [
+   [
+    "Wilt Chamberlain",
+    45,
+    1959
+   ],
+   [
+    "Tracy McGrady",
+    43,
+    2000
+   ],
+   [
+    "Victor Wembanyama",
+    42,
+    2024
+   ]
+  ],
+  "forty15": {
+   "text": "Victor Wembanyama is one of three players to have 40+ points and 15+ rebounds on Christmas Day (2024 vs. Knicks), joining Wilt Chamberlain and Nikola Jokić.",
+   "page": "p. 5",
+   "players": [
+    "Wilt Chamberlain",
+    "Nikola Jokić",
+    "Victor Wembanyama"
+   ]
+  },
+  "otPeriodPoints": {
+   "text": "Nikola Jokić set the NBA record for points in an OT period with 18 (2025).",
+   "page": "p. 9"
+  },
+  "mcgradyEvery40": "Tracy McGrady scored at least 40 points in each of his three Christmas games (p. 4).",
+  "activeFortyClub": {
+   "text": "Jayson Tatum is one of 10 active players to score at least 40 points in a game on Christmas Day.",
+   "page": "p. 6"
+  },
+  "dueling40": {
+   "text": "2024: Bridges 41 and Wembanyama 42, the first dueling 40-point efforts on Christmas Day since 1961.",
+   "page": "p. 22"
+  }
+ },
+ "games": {
+  "page": "pp. 23-30",
+  "rows": [
+   {
+    "date": "1947-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Chicago Stags",
+    "homePts": 87,
+    "awayPts": 70,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": null,
+    "site": "Baltimore Coliseum"
+   },
+   {
+    "date": "1947-12-25",
+    "home": "New York Knicks",
+    "away": "Providence Steamrollers",
+    "homePts": 89,
+    "awayPts": 75,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": null,
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1947-12-25",
+    "home": "St. Louis Bombers",
+    "away": "Washington Capitols",
+    "homePts": 56,
+    "awayPts": 73,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": null,
+    "site": "Saint Louis Arena"
+   },
+   {
+    "date": "1948-12-25",
+    "home": "Providence Steamrollers",
+    "away": "Baltimore Bullets",
+    "homePts": 83,
+    "awayPts": 88,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": null,
+    "site": "Rhode Island Auditorium"
+   },
+   {
+    "date": "1948-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "Boston Celtics",
+    "homePts": 80,
+    "awayPts": 77,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "BOS",
+    "site": "Convention Hall"
+   },
+   {
+    "date": "1948-12-25",
+    "home": "New York Knicks",
+    "away": "Chicago Stags",
+    "homePts": 64,
+    "awayPts": 70,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": null,
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1948-12-25",
+    "home": "Washington Capitols",
+    "away": "Fort Wayne Zollner Pistons",
+    "homePts": 88,
+    "awayPts": 74,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": "DET",
+    "site": "Uline Arena"
+   },
+   {
+    "date": "1948-12-25",
+    "home": "Rochester Royals",
+    "away": "St. Louis Bombers",
+    "homePts": 90,
+    "awayPts": 82,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": null,
+    "site": "Edgerton Park Sports Arena"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "Syracuse Nationals",
+    "away": "Anderson Duffey Packers",
+    "homePts": 94,
+    "awayPts": 88,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": null,
+    "site": "State Fair Coliseum"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Philadelphia Warriors",
+    "homePts": 63,
+    "awayPts": 64,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": "GSW",
+    "site": "Baltimore Coliseum"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "Rochester Royals",
+    "away": "Boston Celtics",
+    "homePts": 88,
+    "awayPts": 79,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "BOS",
+    "site": "Edgerton Park Sports Arena"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "Denver Nuggets",
+    "away": "Sheboygan Redskins",
+    "homePts": 72,
+    "awayPts": 76,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": null,
+    "site": "Denver Field House"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Fort Wayne Zollner Pistons",
+    "homePts": 72,
+    "awayPts": 58,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "DET",
+    "site": "Minneapolis Auditorium"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "Waterloo Hawks",
+    "away": "Indianapolis Olympians",
+    "homePts": 97,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": null,
+    "site": "Waterloo Hippodrome"
+   },
+   {
+    "date": "1949-12-25",
+    "home": "St. Louis Bombers",
+    "away": "Washington Capitols",
+    "homePts": 68,
+    "awayPts": 81,
+    "ot": null,
+    "neutral": false,
+    "homeTri": null,
+    "awayTri": null,
+    "site": "Saint Louis Arena"
+   },
+   {
+    "date": "1950-12-25",
+    "home": "Tri-Cities Blackhawks",
+    "away": "Baltimore Bullets",
+    "homePts": 87,
+    "awayPts": 72,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ATL",
+    "awayTri": null,
+    "site": "Wharton Field House"
+   },
+   {
+    "date": "1950-12-25",
+    "home": "Rochester Royals",
+    "away": "Boston Celtics",
+    "homePts": 90,
+    "awayPts": 77,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "BOS",
+    "site": "Edgerton Park Sports Arena"
+   },
+   {
+    "date": "1950-12-25",
+    "home": "Syracuse Nationals",
+    "away": "Fort Wayne Pistons",
+    "homePts": 81,
+    "awayPts": 69,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "DET",
+    "site": "State Fair Coliseum"
+   },
+   {
+    "date": "1950-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Washington Capitols",
+    "homePts": 93,
+    "awayPts": 79,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": null,
+    "site": "Minneapolis Auditorium"
+   },
+   {
+    "date": "1950-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "New York Knicks",
+    "homePts": 84,
+    "awayPts": 86,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "NYK",
+    "site": "Philadelphia Arena"
+   },
+   {
+    "date": "1951-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Boston Celtics",
+    "homePts": 100,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "BOS",
+    "site": "Minneapolis Auditorium"
+   },
+   {
+    "date": "1951-12-25",
+    "home": "New York Knicks",
+    "away": "Fort Wayne Pistons",
+    "homePts": 72,
+    "awayPts": 65,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "DET",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1951-12-25",
+    "home": "Rochester Royals",
+    "away": "Indianapolis Olympians",
+    "homePts": 87,
+    "awayPts": 78,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": null,
+    "site": "Edgerton Park Sports Arena"
+   },
+   {
+    "date": "1951-12-25",
+    "home": "Syracuse Nationals",
+    "away": "Milwaukee Hawks",
+    "homePts": 70,
+    "awayPts": 65,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "PHI",
+    "awayTri": "ATL",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1952-12-25",
+    "home": "Syracuse Nationals",
+    "away": "Baltimore Bullets",
+    "homePts": 102,
+    "awayPts": 92,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": null,
+    "site": "Onondaga War Memorial"
+   },
+   {
+    "date": "1952-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 97,
+    "awayPts": 84,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1952-12-25",
+    "home": "Fort Wayne Pistons",
+    "away": "Milwaukee Hawks",
+    "homePts": 71,
+    "awayPts": 69,
+    "ot": "2OT",
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "ATL",
+    "site": "Fort Wayne Memorial Coliseum"
+   },
+   {
+    "date": "1952-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Indianapolis Olympians",
+    "homePts": 90,
+    "awayPts": 73,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": null,
+    "site": "Minneapolis Auditorium"
+   },
+   {
+    "date": "1952-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "Rochester Royals",
+    "homePts": 78,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "SAC",
+    "site": "Convention Hall"
+   },
+   {
+    "date": "1953-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Minneapolis Lakers",
+    "homePts": 88,
+    "awayPts": 78,
+    "ot": null,
+    "neutral": true,
+    "homeTri": null,
+    "awayTri": "LAL",
+    "site": "Saint Paul Auditorium"
+   },
+   {
+    "date": "1953-12-25",
+    "home": "Fort Wayne Pistons",
+    "away": "Boston Celtics",
+    "homePts": 108,
+    "awayPts": 79,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "BOS",
+    "site": "Fort Wayne Memorial Coliseum"
+   },
+   {
+    "date": "1953-12-25",
+    "home": "New York Knicks",
+    "away": "Syracuse Nationals",
+    "homePts": 89,
+    "awayPts": 80,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1953-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "Rochester Royals",
+    "homePts": 65,
+    "awayPts": 73,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "SAC",
+    "site": "Convention Hall"
+   },
+   {
+    "date": "1954-12-25",
+    "home": "Milwaukee Hawks",
+    "away": "Boston Celtics",
+    "homePts": 99,
+    "awayPts": 108,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ATL",
+    "awayTri": "BOS",
+    "site": "Milwaukee Arena"
+   },
+   {
+    "date": "1954-12-25",
+    "home": "Rochester Royals",
+    "away": "Fort Wayne Pistons",
+    "homePts": 80,
+    "awayPts": 73,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "DET",
+    "site": "War Memorial Coliseum"
+   },
+   {
+    "date": "1954-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Philadelphia Warriors",
+    "homePts": 99,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "GSW",
+    "site": "Minneapolis Auditorium"
+   },
+   {
+    "date": "1954-12-25",
+    "home": "New York Knicks",
+    "away": "Syracuse Nationals",
+    "homePts": 109,
+    "awayPts": 101,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1955-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Boston Celtics",
+    "homePts": 112,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "BOS",
+    "site": "Minneapolis Auditorium"
+   },
+   {
+    "date": "1955-12-25",
+    "home": "Fort Wayne Pistons",
+    "away": "New York Knicks",
+    "homePts": 92,
+    "awayPts": 87,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "NYK",
+    "site": "Fort Wayne Memorial Coliseum"
+   },
+   {
+    "date": "1955-12-25",
+    "home": "Syracuse Nationals",
+    "away": "Rochester Royals",
+    "homePts": 111,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "SAC",
+    "site": "Onondaga War Memorial"
+   },
+   {
+    "date": "1956-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "Boston Celtics",
+    "homePts": 89,
+    "awayPts": 82,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "GSW",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1956-12-25",
+    "home": "Minneapolis Lakers",
+    "away": "Fort Wayne Pistons",
+    "homePts": 100,
+    "awayPts": 89,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "LAL",
+    "awayTri": "DET",
+    "site": "War Memorial Coliseum"
+   },
+   {
+    "date": "1956-12-25",
+    "home": "New York Knicks",
+    "away": "St. Louis Hawks",
+    "homePts": 107,
+    "awayPts": 105,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "ATL",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1956-12-25",
+    "home": "Rochester Royals",
+    "away": "Syracuse Nationals",
+    "homePts": 98,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "PHI",
+    "site": "War Memorial Coliseum"
+   },
+   {
+    "date": "1957-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "Boston Celtics",
+    "homePts": 115,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "BOS",
+    "site": "Convention Hall"
+   },
+   {
+    "date": "1957-12-25",
+    "home": "Detroit Pistons",
+    "away": "Minneapolis Lakers",
+    "homePts": 104,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "LAL",
+    "site": "Olympia Stadium"
+   },
+   {
+    "date": "1957-12-25",
+    "home": "Syracuse Nationals",
+    "away": "New York Knicks",
+    "homePts": 134,
+    "awayPts": 130,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "NYK",
+    "site": "Onondaga War Memorial"
+   },
+   {
+    "date": "1958-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 120,
+    "awayPts": 129,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1958-12-25",
+    "home": "Cincinnati Royals",
+    "away": "St. Louis Hawks",
+    "homePts": 92,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "ATL",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1958-12-25",
+    "home": "Detroit Pistons",
+    "away": "Minneapolis Lakers",
+    "homePts": 98,
+    "awayPts": 97,
+    "ot": "OT",
+    "neutral": true,
+    "homeTri": "DET",
+    "awayTri": "LAL",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1959-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 119,
+    "awayPts": 123,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1959-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Detroit Pistons",
+    "homePts": 121,
+    "awayPts": 103,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "DET",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1959-12-25",
+    "home": "St. Louis Hawks",
+    "away": "Minneapolis Lakers",
+    "homePts": 112,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ATL",
+    "awayTri": "LAL",
+    "site": "Kiel Auditorium"
+   },
+   {
+    "date": "1959-12-25",
+    "home": "Philadelphia Warriors",
+    "away": "Syracuse Nationals",
+    "homePts": 129,
+    "awayPts": 121,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "GSW",
+    "awayTri": "PHI",
+    "site": "Hershey Park Arena"
+   },
+   {
+    "date": "1960-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Detroit Pistons",
+    "homePts": 126,
+    "awayPts": 119,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "DET",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1960-12-25",
+    "home": "Syracuse Nationals",
+    "away": "New York Knicks",
+    "homePts": 162,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "NYK",
+    "site": "Onondaga War Memorial"
+   },
+   {
+    "date": "1961-12-25",
+    "home": "Syracuse Nationals",
+    "away": "Boston Celtics",
+    "homePts": 122,
+    "awayPts": 127,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "BOS",
+    "site": "Onondaga War Memorial"
+   },
+   {
+    "date": "1961-12-25",
+    "home": "Chicago Packers",
+    "away": "Detroit Pistons",
+    "homePts": 118,
+    "awayPts": 97,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "WAS",
+    "awayTri": "DET",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1961-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Los Angeles Lakers",
+    "homePts": 127,
+    "awayPts": 141,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "LAL",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1961-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia Warriors",
+    "homePts": 136,
+    "awayPts": 135,
+    "ot": "2OT",
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "GSW",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1962-12-25",
+    "home": "Cincinnati Royals",
+    "away": "St. Louis Hawks",
+    "homePts": 131,
+    "awayPts": 120,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "ATL",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1962-12-25",
+    "home": "New York Knicks",
+    "away": "Syracuse Nationals",
+    "homePts": 111,
+    "awayPts": 123,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1962-12-25",
+    "home": "San Francisco Warriors",
+    "away": "St. Louis Hawks",
+    "homePts": 94,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "GSW",
+    "awayTri": "ATL",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1963-12-25",
+    "home": "Cincinnati Royals",
+    "away": "St. Louis Hawks",
+    "homePts": 113,
+    "awayPts": 107,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "ATL",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1963-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "New York Knicks",
+    "homePts": 134,
+    "awayPts": 126,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "NYK",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1964-12-25",
+    "home": "New York Knicks",
+    "away": "Baltimore Bullets",
+    "homePts": 108,
+    "awayPts": 114,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "WAS",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1964-12-25",
+    "home": "Boston Celtics",
+    "away": "Detroit Pistons",
+    "homePts": 118,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": true,
+    "homeTri": "BOS",
+    "awayTri": "DET",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1964-12-25",
+    "home": "Cincinnati Royals",
+    "away": "St. Louis Hawks",
+    "homePts": 130,
+    "awayPts": 125,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "ATL",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1965-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Boston Celtics",
+    "homePts": 113,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "BOS",
+    "site": "Civic Center"
+   },
+   {
+    "date": "1965-12-25",
+    "home": "Cincinnati Royals",
+    "away": "San Francisco Warriors",
+    "homePts": 119,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "GSW",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1965-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Detroit Pistons",
+    "homePts": 115,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "DET",
+    "site": "Los Angeles Memorial Sports Arena"
+   },
+   {
+    "date": "1965-12-25",
+    "home": "New York Knicks",
+    "away": "St. Louis Hawks",
+    "homePts": 111,
+    "awayPts": 131,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "ATL",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1966-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Detroit Pistons",
+    "homePts": 127,
+    "awayPts": 129,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "DET",
+    "site": "Civic Center"
+   },
+   {
+    "date": "1966-12-25",
+    "home": "New York Knicks",
+    "away": "Chicago Bulls",
+    "homePts": 133,
+    "awayPts": 132,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "CHI",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1966-12-25",
+    "home": "Cincinnati Royals",
+    "away": "San Francisco Warriors",
+    "homePts": 112,
+    "awayPts": 124,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "GSW",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1967-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Philadelphia 76ers",
+    "homePts": 105,
+    "awayPts": 108,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "PHI",
+    "site": "Civic Center"
+   },
+   {
+    "date": "1967-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 124,
+    "awayPts": 134,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden III"
+   },
+   {
+    "date": "1967-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Seattle SuperSonics",
+    "homePts": 118,
+    "awayPts": 112,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "OKC",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1967-12-25",
+    "home": "San Diego Rockets",
+    "away": "Los Angeles Lakers",
+    "homePts": 104,
+    "awayPts": 101,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "HOU",
+    "awayTri": "LAL",
+    "site": "San Diego International Sports Arena"
+   },
+   {
+    "date": "1968-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Seattle SuperSonics",
+    "homePts": 118,
+    "awayPts": 112,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "OKC",
+    "site": "Civic Center"
+   },
+   {
+    "date": "1968-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Chicago Bulls",
+    "homePts": 103,
+    "awayPts": 98,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "CHI",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1968-12-25",
+    "home": "Milwaukee Bucks",
+    "away": "Detroit Pistons",
+    "homePts": 119,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIL",
+    "awayTri": "DET",
+    "site": "Milwaukee Arena"
+   },
+   {
+    "date": "1968-12-25",
+    "home": "Phoenix Suns",
+    "away": "Los Angeles Lakers",
+    "homePts": 99,
+    "awayPts": 119,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "LAL",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1968-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 110,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1969-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Philadelphia 76ers",
+    "homePts": 121,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "PHI",
+    "site": "Civic Center"
+   },
+   {
+    "date": "1969-12-25",
+    "home": "Phoenix Suns",
+    "away": "Boston Celtics",
+    "homePts": 127,
+    "awayPts": 116,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "BOS",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1969-12-25",
+    "home": "Cincinnati Royals",
+    "away": "San Francisco Warriors",
+    "homePts": 120,
+    "awayPts": 124,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "GSW",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1969-12-25",
+    "home": "New York Knicks",
+    "away": "Detroit Pistons",
+    "homePts": 112,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "DET",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1970-12-25",
+    "home": "Phoenix Suns",
+    "away": "Atlanta Hawks",
+    "homePts": 127,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "ATL",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1970-12-25",
+    "home": "Baltimore Bullets",
+    "away": "Chicago Bulls",
+    "homePts": 128,
+    "awayPts": 112,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "CHI",
+    "site": "Civic Center"
+   },
+   {
+    "date": "1970-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Boston Celtics",
+    "homePts": 123,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "BOS",
+    "site": "Great Western Forum"
+   },
+   {
+    "date": "1970-12-25",
+    "home": "New York Knicks",
+    "away": "Buffalo Braves",
+    "homePts": 115,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "LAC",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1970-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Cleveland Cavaliers",
+    "homePts": 117,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "CLE",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1970-12-25",
+    "home": "Philadelphia 76ers",
+    "away": "Detroit Pistons",
+    "homePts": 105,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "DET",
+    "site": "The Spectrum"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "Atlanta Hawks",
+    "away": "Buffalo Braves",
+    "homePts": 140,
+    "awayPts": 117,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ATL",
+    "awayTri": "LAC",
+    "site": "Alexander Memorial Coliseum"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "Philadelphia 76ers",
+    "away": "Baltimore Bullets",
+    "homePts": 114,
+    "awayPts": 117,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "WAS",
+    "site": "The Spectrum"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "Cincinnati Royals",
+    "away": "Boston Celtics",
+    "homePts": 94,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "BOS",
+    "site": "Cincinnati Gardens"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Chicago Bulls",
+    "homePts": 88,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "CHI",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "Detroit Pistons",
+    "away": "Milwaukee Bucks",
+    "homePts": 120,
+    "awayPts": 118,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "MIL",
+    "site": "Cobo Arena"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "New York Knicks",
+    "away": "Golden State Warriors",
+    "homePts": 114,
+    "awayPts": 89,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "GSW",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1971-12-25",
+    "home": "Phoenix Suns",
+    "away": "Seattle SuperSonics",
+    "homePts": 116,
+    "awayPts": 86,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "OKC",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1972-12-25",
+    "home": "Phoenix Suns",
+    "away": "Chicago Bulls",
+    "homePts": 115,
+    "awayPts": 108,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "CHI",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1972-12-25",
+    "home": "New York Knicks",
+    "away": "Detroit Pistons",
+    "homePts": 113,
+    "awayPts": 110,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "DET",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1972-12-25",
+    "home": "Kansas City-Omaha Kings",
+    "away": "Milwaukee Bucks",
+    "homePts": 99,
+    "awayPts": 104,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "MIL",
+    "site": "Municipal Auditorium Arena"
+   },
+   {
+    "date": "1972-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Seattle SuperSonics",
+    "homePts": 116,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "OKC",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1973-12-25",
+    "home": "Phoenix Suns",
+    "away": "Los Angeles Lakers",
+    "homePts": 135,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "LAL",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1973-12-25",
+    "home": "New York Knicks",
+    "away": "Capital Bullets",
+    "homePts": 100,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "WAS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1974-12-25",
+    "home": "Washington Bullets",
+    "away": "Atlanta Hawks",
+    "homePts": 110,
+    "awayPts": 92,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "ATL",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1974-12-25",
+    "home": "Phoenix Suns",
+    "away": "Boston Celtics",
+    "homePts": 110,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "BOS",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1974-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 97,
+    "awayPts": 104,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1975-12-25",
+    "home": "Washington Bullets",
+    "away": "Atlanta Hawks",
+    "homePts": 99,
+    "awayPts": 94,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "ATL",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1975-12-25",
+    "home": "New Orleans Jazz",
+    "away": "Houston Rockets",
+    "homePts": 101,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "HOU",
+    "site": "Superdome"
+   },
+   {
+    "date": "1975-12-25",
+    "home": "Phoenix Suns",
+    "away": "Kansas City Kings",
+    "homePts": 122,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "SAC",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1975-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 111,
+    "awayPts": 103,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1976-12-25",
+    "home": "Buffalo Braves",
+    "away": "Detroit Pistons",
+    "homePts": 115,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAC",
+    "awayTri": "DET",
+    "site": "Buffalo Memorial Auditorium"
+   },
+   {
+    "date": "1976-12-25",
+    "home": "Kansas City Kings",
+    "away": "Chicago Bulls",
+    "homePts": 91,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "CHI",
+    "site": "Kemper Arena"
+   },
+   {
+    "date": "1976-12-25",
+    "home": "Washington Bullets",
+    "away": "Cleveland Cavaliers",
+    "homePts": 117,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "CLE",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1976-12-25",
+    "home": "Phoenix Suns",
+    "away": "Los Angeles Lakers",
+    "homePts": 113,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "LAL",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1976-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 104,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1976-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Seattle SuperSonics",
+    "homePts": 110,
+    "awayPts": 95,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "OKC",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "Washington Bullets",
+    "away": "Atlanta Hawks",
+    "homePts": 100,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "ATL",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "Cleveland Cavaliers",
+    "away": "Buffalo Braves",
+    "homePts": 111,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CLE",
+    "awayTri": "LAC",
+    "site": "The Coliseum (Richfield, OH)"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Golden State Warriors",
+    "homePts": 109,
+    "awayPts": 97,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "GSW",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "Kansas City Kings",
+    "away": "Milwaukee Bucks",
+    "homePts": 122,
+    "awayPts": 131,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "MIL",
+    "site": "Kemper Arena"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "Seattle SuperSonics",
+    "away": "Los Angeles Lakers",
+    "homePts": 96,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "LAL",
+    "site": "Seattle Center Coliseum"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "New Orleans Jazz",
+    "away": "San Antonio Spurs",
+    "homePts": 105,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "SAS",
+    "site": "Superdome"
+   },
+   {
+    "date": "1977-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 113,
+    "awayPts": 110,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1978-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Golden State Warriors",
+    "homePts": 115,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "GSW",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1978-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 94,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden",
+    "disputed": "NBA.com game log has Atlanta 109, Cleveland 91 on 12/25/78 and no Knicks game"
+   },
+   {
+    "date": "1978-12-25",
+    "home": "Seattle SuperSonics",
+    "away": "San Diego Clippers",
+    "homePts": 118,
+    "awayPts": 123,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "LAC",
+    "site": "The Kingdome"
+   },
+   {
+    "date": "1979-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Golden State Warriors",
+    "homePts": 113,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "GSW",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1979-12-25",
+    "home": "Utah Jazz",
+    "away": "Denver Nuggets",
+    "homePts": 122,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "DEN",
+    "site": "Salt Palace"
+   },
+   {
+    "date": "1979-12-25",
+    "home": "Cleveland Cavaliers",
+    "away": "Detroit Pistons",
+    "homePts": 111,
+    "awayPts": 101,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CLE",
+    "awayTri": "DET",
+    "site": "The Coliseum (Richfield, OH)"
+   },
+   {
+    "date": "1979-12-25",
+    "home": "New York Knicks",
+    "away": "New Jersey Nets",
+    "homePts": 131,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BKN",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1979-12-25",
+    "home": "Washington Bullets",
+    "away": "Philadelphia 76ers",
+    "homePts": 92,
+    "awayPts": 95,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "PHI",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1980-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 108,
+    "awayPts": 117,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1980-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Golden State Warriors",
+    "homePts": 115,
+    "awayPts": 114,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "GSW",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1980-12-25",
+    "home": "Washington Bullets",
+    "away": "New Jersey Nets",
+    "homePts": 109,
+    "awayPts": 94,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "BKN",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1980-12-25",
+    "home": "Phoenix Suns",
+    "away": "San Antonio Spurs",
+    "homePts": 131,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "SAS",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1981-12-25",
+    "home": "Washington Bullets",
+    "away": "Indiana Pacers",
+    "homePts": 115,
+    "awayPts": 98,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "IND",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1981-12-25",
+    "home": "Phoenix Suns",
+    "away": "Los Angeles Lakers",
+    "homePts": 101,
+    "awayPts": 104,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "LAL",
+    "site": "Arizona Veterans Memorial Coliseum"
+   },
+   {
+    "date": "1981-12-25",
+    "home": "New York Knicks",
+    "away": "New Jersey Nets",
+    "homePts": 95,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BKN",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1981-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Seattle SuperSonics",
+    "homePts": 99,
+    "awayPts": 94,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "OKC",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1982-12-25",
+    "home": "Washington Bullets",
+    "away": "Atlanta Hawks",
+    "homePts": 91,
+    "awayPts": 97,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "WAS",
+    "awayTri": "ATL",
+    "site": "USAir Arena"
+   },
+   {
+    "date": "1982-12-25",
+    "home": "New York Knicks",
+    "away": "New Jersey Nets",
+    "homePts": 110,
+    "awayPts": 112,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BKN",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1982-12-25",
+    "home": "Utah Jazz",
+    "away": "Phoenix Suns",
+    "homePts": 101,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "PHX",
+    "site": "Salt Palace"
+   },
+   {
+    "date": "1982-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Seattle SuperSonics",
+    "homePts": 95,
+    "awayPts": 88,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "OKC",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1983-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Los Angeles Lakers",
+    "homePts": 141,
+    "awayPts": 121,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "LAL",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1983-12-25",
+    "home": "New York Knicks",
+    "away": "New Jersey Nets",
+    "homePts": 112,
+    "awayPts": 110,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BKN",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1984-12-25",
+    "home": "Cleveland Cavaliers",
+    "away": "Atlanta Hawks",
+    "homePts": 109,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CLE",
+    "awayTri": "ATL",
+    "site": "The Coliseum (Richfield, OH)"
+   },
+   {
+    "date": "1984-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Golden State Warriors",
+    "homePts": 106,
+    "awayPts": 97,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "GSW",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1984-12-25",
+    "home": "New York Knicks",
+    "away": "New Jersey Nets",
+    "homePts": 114,
+    "awayPts": 120,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BKN",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1984-12-25",
+    "home": "Detroit Pistons",
+    "away": "Philadelphia 76ers",
+    "homePts": 108,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "PHI",
+    "site": "Pontiac Silverdome"
+   },
+   {
+    "date": "1985-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 113,
+    "awayPts": 104,
+    "ot": "2OT",
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1985-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "LA Clippers",
+    "homePts": 121,
+    "awayPts": 107,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "LAC",
+    "site": "Portland Memorial Coliseum"
+   },
+   {
+    "date": "1986-12-25",
+    "home": "New York Knicks",
+    "away": "Chicago Bulls",
+    "homePts": 86,
+    "awayPts": 85,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "CHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1986-12-25",
+    "home": "Philadelphia 76ers",
+    "away": "Washington Bullets",
+    "homePts": 97,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "WAS",
+    "site": "The Spectrum"
+   },
+   {
+    "date": "1987-12-25",
+    "home": "Philadelphia 76ers",
+    "away": "Atlanta Hawks",
+    "homePts": 100,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "ATL",
+    "site": "The Spectrum"
+   },
+   {
+    "date": "1987-12-25",
+    "home": "New York Knicks",
+    "away": "Detroit Pistons",
+    "homePts": 87,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "DET",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "1988-12-25",
+    "home": "Utah Jazz",
+    "away": "Los Angeles Lakers",
+    "homePts": 101,
+    "awayPts": 87,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "LAL",
+    "site": "Salt Palace"
+   },
+   {
+    "date": "1988-12-25",
+    "home": "Philadelphia 76ers",
+    "away": "Washington Bullets",
+    "homePts": 125,
+    "awayPts": 110,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "WAS",
+    "site": "The Spectrum"
+   },
+   {
+    "date": "1989-12-25",
+    "home": "Atlanta Hawks",
+    "away": "Cleveland Cavaliers",
+    "homePts": 115,
+    "awayPts": 104,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ATL",
+    "awayTri": "CLE",
+    "site": "The Omni"
+   },
+   {
+    "date": "1990-12-25",
+    "home": "Chicago Bulls",
+    "away": "Detroit Pistons",
+    "homePts": 98,
+    "awayPts": 86,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "DET",
+    "site": "Chicago Stadium"
+   },
+   {
+    "date": "1991-12-25",
+    "home": "Chicago Bulls",
+    "away": "Boston Celtics",
+    "homePts": 121,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "BOS",
+    "site": "Chicago Stadium"
+   },
+   {
+    "date": "1991-12-25",
+    "home": "LA Clippers",
+    "away": "Los Angeles Lakers",
+    "homePts": 75,
+    "awayPts": 85,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAC",
+    "awayTri": "LAL",
+    "site": "Los Angeles Memorial Sports Arena"
+   },
+   {
+    "date": "1992-12-25",
+    "home": "Chicago Bulls",
+    "away": "New York Knicks",
+    "homePts": 89,
+    "awayPts": 77,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "NYK",
+    "site": "Chicago Stadium"
+   },
+   {
+    "date": "1992-12-25",
+    "home": "LA Clippers",
+    "away": "San Antonio Spurs",
+    "homePts": 94,
+    "awayPts": 103,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAC",
+    "awayTri": "SAS",
+    "site": "Los Angeles Memorial Sports Arena"
+   },
+   {
+    "date": "1993-12-25",
+    "home": "Phoenix Suns",
+    "away": "Houston Rockets",
+    "homePts": 111,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "HOU",
+    "site": "America West Arena"
+   },
+   {
+    "date": "1993-12-25",
+    "home": "Chicago Bulls",
+    "away": "Orlando Magic",
+    "homePts": 95,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "ORL",
+    "site": "Chicago Stadium"
+   },
+   {
+    "date": "1994-12-25",
+    "home": "Denver Nuggets",
+    "away": "Seattle SuperSonics",
+    "homePts": 105,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DEN",
+    "awayTri": "OKC",
+    "site": "McNichols Sports Arena"
+   },
+   {
+    "date": "1994-12-25",
+    "home": "Chicago Bulls",
+    "away": "New York Knicks",
+    "homePts": 107,
+    "awayPts": 104,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "NYK",
+    "site": "United Center"
+   },
+   {
+    "date": "1995-12-25",
+    "home": "Phoenix Suns",
+    "away": "San Antonio Spurs",
+    "homePts": 100,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "SAS",
+    "site": "America West Arena"
+   },
+   {
+    "date": "1995-12-25",
+    "home": "Orlando Magic",
+    "away": "Houston Rockets",
+    "homePts": 92,
+    "awayPts": 90,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ORL",
+    "awayTri": "HOU",
+    "site": "TD Waterhouse Centre"
+   },
+   {
+    "date": "1996-12-25",
+    "home": "Chicago Bulls",
+    "away": "Detroit Pistons",
+    "homePts": 95,
+    "awayPts": 83,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "DET",
+    "site": "United Center"
+   },
+   {
+    "date": "1996-12-25",
+    "home": "Phoenix Suns",
+    "away": "Los Angeles Lakers",
+    "homePts": 87,
+    "awayPts": 108,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "LAL",
+    "site": "America West Arena"
+   },
+   {
+    "date": "1997-12-25",
+    "home": "Chicago Bulls",
+    "away": "Miami Heat",
+    "homePts": 90,
+    "awayPts": 80,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "MIA",
+    "site": "United Center"
+   },
+   {
+    "date": "1997-12-25",
+    "home": "Utah Jazz",
+    "away": "Houston Rockets",
+    "homePts": 107,
+    "awayPts": 103,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "HOU",
+    "site": "Delta Center"
+   },
+   {
+    "date": "1999-12-25",
+    "home": "Indiana Pacers",
+    "away": "New York Knicks",
+    "homePts": 101,
+    "awayPts": 90,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "IND",
+    "awayTri": "NYK",
+    "site": "Conseco Fieldhouse"
+   },
+   {
+    "date": "1999-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "San Antonio Spurs",
+    "homePts": 99,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "SAS",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2000-12-25",
+    "home": "Indiana Pacers",
+    "away": "Orlando Magic",
+    "homePts": 103,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "IND",
+    "awayTri": "ORL",
+    "site": "Conseco Fieldhouse"
+   },
+   {
+    "date": "2000-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Portland Trail Blazers",
+    "homePts": 104,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "POR",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2001-12-25",
+    "home": "New York Knicks",
+    "away": "Toronto Raptors",
+    "homePts": 102,
+    "awayPts": 94,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "TOR",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2001-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Philadelphia 76ers",
+    "homePts": 88,
+    "awayPts": 82,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "PHI",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2002-12-25",
+    "home": "Orlando Magic",
+    "away": "Detroit Pistons",
+    "homePts": 104,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ORL",
+    "awayTri": "DET",
+    "site": "TD Waterhouse Centre"
+   },
+   {
+    "date": "2002-12-25",
+    "home": "New Jersey Nets",
+    "away": "Boston Celtics",
+    "homePts": 117,
+    "awayPts": 81,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BKN",
+    "awayTri": "BOS",
+    "site": "Continental Airlines Arena"
+   },
+   {
+    "date": "2002-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Sacramento Kings",
+    "homePts": 99,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "SAC",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2003-12-25",
+    "home": "Orlando Magic",
+    "away": "Cleveland Cavaliers",
+    "homePts": 113,
+    "awayPts": 101,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "ORL",
+    "awayTri": "CLE",
+    "site": "TD Waterhouse Centre"
+   },
+   {
+    "date": "2003-12-25",
+    "home": "Sacramento Kings",
+    "away": "Dallas Mavericks",
+    "homePts": 103,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAC",
+    "awayTri": "DAL",
+    "site": "Arco Arena"
+   },
+   {
+    "date": "2003-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Houston Rockets",
+    "homePts": 87,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "HOU",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2004-12-25",
+    "home": "Indiana Pacers",
+    "away": "Detroit Pistons",
+    "homePts": 93,
+    "awayPts": 98,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "IND",
+    "awayTri": "DET",
+    "site": "Conseco Fieldhouse"
+   },
+   {
+    "date": "2004-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Miami Heat",
+    "homePts": 102,
+    "awayPts": 104,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "MIA",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2005-12-25",
+    "home": "Miami Heat",
+    "away": "Los Angeles Lakers",
+    "homePts": 97,
+    "awayPts": 92,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "LAL",
+    "site": "AmericanAirlines Arena"
+   },
+   {
+    "date": "2005-12-25",
+    "home": "Detroit Pistons",
+    "away": "San Antonio Spurs",
+    "homePts": 85,
+    "awayPts": 70,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DET",
+    "awayTri": "SAS",
+    "site": "The Palace of Auburn Hills"
+   },
+   {
+    "date": "2006-12-25",
+    "home": "Miami Heat",
+    "away": "Los Angeles Lakers",
+    "homePts": 101,
+    "awayPts": 85,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "LAL",
+    "site": "AmericanAirlines Arena"
+   },
+   {
+    "date": "2007-12-25",
+    "home": "Cleveland Cavaliers",
+    "away": "Miami Heat",
+    "homePts": 96,
+    "awayPts": 82,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CLE",
+    "awayTri": "MIA",
+    "site": "Quicken Loans Arena"
+   },
+   {
+    "date": "2007-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Phoenix Suns",
+    "homePts": 122,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "PHX",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2007-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Seattle SuperSonics",
+    "homePts": 89,
+    "awayPts": 79,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "OKC",
+    "site": "Rose Garden"
+   },
+   {
+    "date": "2008-12-25",
+    "home": "Orlando Magic",
+    "away": "New Orleans Hornets",
+    "homePts": 88,
+    "awayPts": 68,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ORL",
+    "awayTri": "NOP",
+    "site": "Amway Arena"
+   },
+   {
+    "date": "2008-12-25",
+    "home": "Phoenix Suns",
+    "away": "San Antonio Spurs",
+    "homePts": 90,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "SAS",
+    "site": "US Airways Center"
+   },
+   {
+    "date": "2008-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Boston Celtics",
+    "homePts": 92,
+    "awayPts": 83,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "BOS",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2008-12-25",
+    "home": "Cleveland Cavaliers",
+    "away": "Washington Wizards",
+    "homePts": 93,
+    "awayPts": 89,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CLE",
+    "awayTri": "WAS",
+    "site": "Quicken Loans Arena"
+   },
+   {
+    "date": "2008-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Dallas Mavericks",
+    "homePts": 94,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "DAL",
+    "site": "Rose Garden"
+   },
+   {
+    "date": "2009-12-25",
+    "home": "New York Knicks",
+    "away": "Miami Heat",
+    "homePts": 87,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "MIA",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2009-12-25",
+    "home": "Orlando Magic",
+    "away": "Boston Celtics",
+    "homePts": 77,
+    "awayPts": 86,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ORL",
+    "awayTri": "BOS",
+    "site": "Amway Arena"
+   },
+   {
+    "date": "2009-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Cleveland Cavaliers",
+    "homePts": 87,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "CLE",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2009-12-25",
+    "home": "Phoenix Suns",
+    "away": "LA Clippers",
+    "homePts": 124,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "LAC",
+    "site": "US Airways Center"
+   },
+   {
+    "date": "2009-12-25",
+    "home": "Portland Trail Blazers",
+    "away": "Denver Nuggets",
+    "homePts": 107,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "POR",
+    "awayTri": "DEN",
+    "site": "Rose Garden"
+   },
+   {
+    "date": "2010-12-25",
+    "home": "New York Knicks",
+    "away": "Chicago Bulls",
+    "homePts": 103,
+    "awayPts": 95,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "CHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2010-12-25",
+    "home": "Orlando Magic",
+    "away": "Boston Celtics",
+    "homePts": 86,
+    "awayPts": 78,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "ORL",
+    "awayTri": "BOS",
+    "site": "Amway Arena"
+   },
+   {
+    "date": "2010-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Miami Heat",
+    "homePts": 80,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "MIA",
+    "site": "Staples Center",
+    "fix": "p. 21 and ESPN: 96-80"
+   },
+   {
+    "date": "2010-12-25",
+    "home": "Oklahoma City Thunder",
+    "away": "Denver Nuggets",
+    "homePts": 114,
+    "awayPts": 106,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "DEN",
+    "site": "Oklahoma City Arena"
+   },
+   {
+    "date": "2010-12-25",
+    "home": "Golden State Warriors",
+    "away": "Portland Trail Blazers",
+    "homePts": 109,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "POR",
+    "site": "Oracle Arena"
+   },
+   {
+    "date": "2011-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 106,
+    "awayPts": 104,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2011-12-25",
+    "home": "Dallas Mavericks",
+    "away": "Miami Heat",
+    "homePts": 94,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DAL",
+    "awayTri": "MIA",
+    "site": "American Airlines Arena"
+   },
+   {
+    "date": "2011-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Chicago Bulls",
+    "homePts": 87,
+    "awayPts": 88,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "CHI",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2011-12-25",
+    "home": "Oklahoma City Thunder",
+    "away": "Orlando Magic",
+    "homePts": 97,
+    "awayPts": 89,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "ORL",
+    "site": "Chesapeake Energy Arena"
+   },
+   {
+    "date": "2011-12-25",
+    "home": "Golden State Warriors",
+    "away": "LA Clippers",
+    "homePts": 86,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "LAC",
+    "site": "Oracle Arena"
+   },
+   {
+    "date": "2012-12-25",
+    "home": "Brooklyn Nets",
+    "away": "Boston Celtics",
+    "homePts": 76,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BKN",
+    "awayTri": "BOS",
+    "site": "Barclays Center"
+   },
+   {
+    "date": "2012-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "New York Knicks",
+    "homePts": 100,
+    "awayPts": 94,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "NYK",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2012-12-25",
+    "home": "Miami Heat",
+    "away": "Oklahoma City Thunder",
+    "homePts": 103,
+    "awayPts": 97,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "OKC",
+    "site": "AmericanAirlines Arena"
+   },
+   {
+    "date": "2012-12-25",
+    "home": "Chicago Bulls",
+    "away": "Houston Rockets",
+    "homePts": 97,
+    "awayPts": 120,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "HOU",
+    "site": "United Center",
+    "fix": "ESPN: Houston won 120-97"
+   },
+   {
+    "date": "2012-12-25",
+    "home": "LA Clippers",
+    "away": "Denver Nuggets",
+    "homePts": 112,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAC",
+    "awayTri": "DEN",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2013-12-25",
+    "home": "Brooklyn Nets",
+    "away": "Chicago Bulls",
+    "homePts": 78,
+    "awayPts": 95,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BKN",
+    "awayTri": "CHI",
+    "site": "Barclays Center"
+   },
+   {
+    "date": "2013-12-25",
+    "home": "New York Knicks",
+    "away": "Oklahoma City Thunder",
+    "homePts": 94,
+    "awayPts": 123,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "OKC",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2013-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Miami Heat",
+    "homePts": 95,
+    "awayPts": 101,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "MIA",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2013-12-25",
+    "home": "San Antonio Spurs",
+    "away": "Houston Rockets",
+    "homePts": 98,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAS",
+    "awayTri": "HOU",
+    "site": "AT&T Center"
+   },
+   {
+    "date": "2013-12-25",
+    "home": "Golden State Warriors",
+    "away": "LA Clippers",
+    "homePts": 105,
+    "awayPts": 103,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "LAC",
+    "site": "Oracle Arena"
+   },
+   {
+    "date": "2014-12-25",
+    "home": "New York Knicks",
+    "away": "Washington Wizards",
+    "homePts": 91,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "WAS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2014-12-25",
+    "home": "San Antonio Spurs",
+    "away": "Oklahoma City Thunder",
+    "homePts": 106,
+    "awayPts": 114,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAS",
+    "awayTri": "OKC",
+    "site": "AT&T Center"
+   },
+   {
+    "date": "2014-12-25",
+    "home": "Miami Heat",
+    "away": "Cleveland Cavaliers",
+    "homePts": 101,
+    "awayPts": 91,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "CLE",
+    "site": "AmericanAirlines Arena"
+   },
+   {
+    "date": "2014-12-25",
+    "home": "Chicago Bulls",
+    "away": "Los Angeles Lakers",
+    "homePts": 113,
+    "awayPts": 93,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CHI",
+    "awayTri": "LAL",
+    "site": "United Center"
+   },
+   {
+    "date": "2014-12-25",
+    "home": "LA Clippers",
+    "away": "Golden State Warriors",
+    "homePts": 100,
+    "awayPts": 86,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAC",
+    "awayTri": "GSW",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2015-12-25",
+    "home": "Miami Heat",
+    "away": "New Orleans Pelicans",
+    "homePts": 94,
+    "awayPts": 88,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "NOP",
+    "site": "AmericanAirlines Arena"
+   },
+   {
+    "date": "2015-12-25",
+    "home": "Oklahoma City Thunder",
+    "away": "Chicago Bulls",
+    "homePts": 96,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "CHI",
+    "site": "Chesapeake Energy Arena"
+   },
+   {
+    "date": "2015-12-25",
+    "home": "Golden State Warriors",
+    "away": "Cleveland Cavaliers",
+    "homePts": 89,
+    "awayPts": 83,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "CLE",
+    "site": "Oracle Arena"
+   },
+   {
+    "date": "2015-12-25",
+    "home": "Houston Rockets",
+    "away": "San Antonio Spurs",
+    "homePts": 88,
+    "awayPts": 84,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "HOU",
+    "awayTri": "SAS",
+    "site": "Toyota Center"
+   },
+   {
+    "date": "2015-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "LA Clippers",
+    "homePts": 84,
+    "awayPts": 94,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "LAC",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2016-12-25",
+    "home": "New York Knicks",
+    "away": "Boston Celtics",
+    "homePts": 114,
+    "awayPts": 119,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "BOS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2016-12-25",
+    "home": "Cleveland Cavaliers",
+    "away": "Golden State Warriors",
+    "homePts": 109,
+    "awayPts": 108,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "CLE",
+    "awayTri": "GSW",
+    "site": "Quicken Loans Arena"
+   },
+   {
+    "date": "2016-12-25",
+    "home": "San Antonio Spurs",
+    "away": "Chicago Bulls",
+    "homePts": 119,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "SAS",
+    "awayTri": "CHI",
+    "site": "AT&T Center"
+   },
+   {
+    "date": "2016-12-25",
+    "home": "Oklahoma City Thunder",
+    "away": "Minnesota Timberwolves",
+    "homePts": 112,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "MIN",
+    "site": "Chesapeake Energy Arena"
+   },
+   {
+    "date": "2016-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "LA Clippers",
+    "homePts": 111,
+    "awayPts": 102,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "LAC",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2017-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 98,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2017-12-25",
+    "home": "Golden State Warriors",
+    "away": "Cleveland Cavaliers",
+    "homePts": 99,
+    "awayPts": 92,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "CLE",
+    "site": "Oracle Arena"
+   },
+   {
+    "date": "2017-12-25",
+    "home": "Boston Celtics",
+    "away": "Washington Wizards",
+    "homePts": 103,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BOS",
+    "awayTri": "WAS",
+    "site": "TD Garden"
+   },
+   {
+    "date": "2017-12-25",
+    "home": "Oklahoma City Thunder",
+    "away": "Houston Rockets",
+    "homePts": 112,
+    "awayPts": 107,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "HOU",
+    "site": "Chesapeake Energy Arena"
+   },
+   {
+    "date": "2017-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Minnesota Timberwolves",
+    "homePts": 104,
+    "awayPts": 121,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "MIN",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2018-12-25",
+    "home": "New York Knicks",
+    "away": "Milwaukee Bucks",
+    "homePts": 95,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "MIL",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2018-12-25",
+    "home": "Houston Rockets",
+    "away": "Oklahoma City Thunder",
+    "homePts": 113,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "HOU",
+    "awayTri": "OKC",
+    "site": "Toyota Center"
+   },
+   {
+    "date": "2018-12-25",
+    "home": "Boston Celtics",
+    "away": "Philadelphia 76ers",
+    "homePts": 121,
+    "awayPts": 114,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "BOS",
+    "awayTri": "PHI",
+    "site": "TD Garden"
+   },
+   {
+    "date": "2018-12-25",
+    "home": "Golden State Warriors",
+    "away": "Los Angeles Lakers",
+    "homePts": 101,
+    "awayPts": 127,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "LAL",
+    "site": "Oracle Arena"
+   },
+   {
+    "date": "2018-12-25",
+    "home": "Utah Jazz",
+    "away": "Portland Trail Blazers",
+    "homePts": 117,
+    "awayPts": 96,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "POR",
+    "site": "Vivint Smart Home Arena"
+   },
+   {
+    "date": "2019-12-25",
+    "home": "Toronto Raptors",
+    "away": "Boston Celtics",
+    "homePts": 102,
+    "awayPts": 118,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "TOR",
+    "awayTri": "BOS",
+    "site": "Scotiabank Arena"
+   },
+   {
+    "date": "2019-12-25",
+    "home": "Philadelphia 76ers",
+    "away": "Milwaukee Bucks",
+    "homePts": 121,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHI",
+    "awayTri": "MIL",
+    "site": "Wells Fargo Center"
+   },
+   {
+    "date": "2019-12-25",
+    "home": "Golden State Warriors",
+    "away": "Houston Rockets",
+    "homePts": 116,
+    "awayPts": 104,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "HOU",
+    "site": "Chase Center"
+   },
+   {
+    "date": "2019-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "LA Clippers",
+    "homePts": 106,
+    "awayPts": 111,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "LAC",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2019-12-25",
+    "home": "Denver Nuggets",
+    "away": "New Orleans Pelicans",
+    "homePts": 100,
+    "awayPts": 112,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DEN",
+    "awayTri": "NOP",
+    "site": "Pepsi Center"
+   },
+   {
+    "date": "2020-12-25",
+    "home": "Miami Heat",
+    "away": "New Orleans Pelicans",
+    "homePts": 111,
+    "awayPts": 98,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "NOP",
+    "site": "AmericanAirlines Arena"
+   },
+   {
+    "date": "2020-12-25",
+    "home": "Milwaukee Bucks",
+    "away": "Golden State Warriors",
+    "homePts": 138,
+    "awayPts": 99,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIL",
+    "awayTri": "GSW",
+    "site": "Fiserv Forum"
+   },
+   {
+    "date": "2020-12-25",
+    "home": "Boston Celtics",
+    "away": "Brooklyn Nets",
+    "homePts": 95,
+    "awayPts": 123,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BOS",
+    "awayTri": "BKN",
+    "site": "TD Garden"
+   },
+   {
+    "date": "2020-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Dallas Mavericks",
+    "homePts": 138,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "DAL",
+    "site": "Staples Center"
+   },
+   {
+    "date": "2020-12-25",
+    "home": "Denver Nuggets",
+    "away": "LA Clippers",
+    "homePts": 108,
+    "awayPts": 121,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DEN",
+    "awayTri": "LAC",
+    "site": "Ball Arena"
+   },
+   {
+    "date": "2021-12-25",
+    "home": "New York Knicks",
+    "away": "Atlanta Hawks",
+    "homePts": 101,
+    "awayPts": 87,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "ATL",
+    "site": "Madison Square Garden",
+    "fix": "ESPN: 101-87"
+   },
+   {
+    "date": "2021-12-25",
+    "home": "Milwaukee Bucks",
+    "away": "Boston Celtics",
+    "homePts": 117,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIL",
+    "awayTri": "BOS",
+    "site": "Fiserv Forum"
+   },
+   {
+    "date": "2021-12-25",
+    "home": "Phoenix Suns",
+    "away": "Golden State Warriors",
+    "homePts": 107,
+    "awayPts": 116,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "GSW",
+    "site": "Footprint Center"
+   },
+   {
+    "date": "2021-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Brooklyn Nets",
+    "homePts": 115,
+    "awayPts": 122,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "BKN",
+    "site": "Crypto.com Arena"
+   },
+   {
+    "date": "2021-12-25",
+    "home": "Utah Jazz",
+    "away": "Dallas Mavericks",
+    "homePts": 120,
+    "awayPts": 116,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "UTA",
+    "awayTri": "DAL",
+    "site": "Vivint Arena"
+   },
+   {
+    "date": "2022-12-25",
+    "home": "New York Knicks",
+    "away": "Philadelphia 76ers",
+    "homePts": 112,
+    "awayPts": 119,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "PHI",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2022-12-25",
+    "home": "Dallas Mavericks",
+    "away": "Los Angeles Lakers",
+    "homePts": 124,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DAL",
+    "awayTri": "LAL",
+    "site": "American Airlines Center"
+   },
+   {
+    "date": "2022-12-25",
+    "home": "Boston Celtics",
+    "away": "Milwaukee Bucks",
+    "homePts": 139,
+    "awayPts": 118,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BOS",
+    "awayTri": "MIL",
+    "site": "TD Garden"
+   },
+   {
+    "date": "2022-12-25",
+    "home": "Golden State Warriors",
+    "away": "Memphis Grizzlies",
+    "homePts": 123,
+    "awayPts": 109,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "MEM",
+    "site": "Chase Center"
+   },
+   {
+    "date": "2022-12-25",
+    "home": "Denver Nuggets",
+    "away": "Phoenix Suns",
+    "homePts": 128,
+    "awayPts": 125,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "DEN",
+    "awayTri": "PHX",
+    "site": "Ball Arena"
+   },
+   {
+    "date": "2023-12-25",
+    "home": "New York Knicks",
+    "away": "Milwaukee Bucks",
+    "homePts": 129,
+    "awayPts": 122,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "MIL",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2023-12-25",
+    "home": "Denver Nuggets",
+    "away": "Golden State Warriors",
+    "homePts": 120,
+    "awayPts": 114,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DEN",
+    "awayTri": "GSW",
+    "site": "Ball Arena"
+   },
+   {
+    "date": "2023-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Boston Celtics",
+    "homePts": 115,
+    "awayPts": 126,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "BOS",
+    "site": "Crypto.com Arena"
+   },
+   {
+    "date": "2023-12-25",
+    "home": "Miami Heat",
+    "away": "Philadelphia 76ers",
+    "homePts": 119,
+    "awayPts": 113,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "MIA",
+    "awayTri": "PHI",
+    "site": "Kaseya Center"
+   },
+   {
+    "date": "2023-12-25",
+    "home": "Phoenix Suns",
+    "away": "Dallas Mavericks",
+    "homePts": 114,
+    "awayPts": 128,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "DAL",
+    "site": "Footprint Center"
+   },
+   {
+    "date": "2024-12-25",
+    "home": "New York Knicks",
+    "away": "San Antonio Spurs",
+    "homePts": 117,
+    "awayPts": 114,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "SAS",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2024-12-25",
+    "home": "Dallas Mavericks",
+    "away": "Minnesota Timberwolves",
+    "homePts": 99,
+    "awayPts": 105,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "DAL",
+    "awayTri": "MIN",
+    "site": "American Airlines Center"
+   },
+   {
+    "date": "2024-12-25",
+    "home": "Boston Celtics",
+    "away": "Philadelphia 76ers",
+    "homePts": 114,
+    "awayPts": 118,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "BOS",
+    "awayTri": "PHI",
+    "site": "TD Garden"
+   },
+   {
+    "date": "2024-12-25",
+    "home": "Golden State Warriors",
+    "away": "Los Angeles Lakers",
+    "homePts": 113,
+    "awayPts": 115,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "LAL",
+    "site": "Chase Center"
+   },
+   {
+    "date": "2024-12-25",
+    "home": "Phoenix Suns",
+    "away": "Denver Nuggets",
+    "homePts": 110,
+    "awayPts": 100,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "PHX",
+    "awayTri": "DEN",
+    "site": "Footprint Center"
+   },
+   {
+    "date": "2025-12-25",
+    "home": "New York Knicks",
+    "away": "Cleveland Cavaliers",
+    "homePts": 126,
+    "awayPts": 124,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "NYK",
+    "awayTri": "CLE",
+    "site": "Madison Square Garden"
+   },
+   {
+    "date": "2025-12-25",
+    "home": "Oklahoma City Thunder",
+    "away": "San Antonio Spurs",
+    "homePts": 102,
+    "awayPts": 117,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "OKC",
+    "awayTri": "SAS",
+    "site": "Paycom Center"
+   },
+   {
+    "date": "2025-12-25",
+    "home": "Golden State Warriors",
+    "away": "Dallas Mavericks",
+    "homePts": 126,
+    "awayPts": 116,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "GSW",
+    "awayTri": "DAL",
+    "site": "Chase Center"
+   },
+   {
+    "date": "2025-12-25",
+    "home": "Los Angeles Lakers",
+    "away": "Houston Rockets",
+    "homePts": 96,
+    "awayPts": 119,
+    "ot": null,
+    "neutral": false,
+    "homeTri": "LAL",
+    "awayTri": "HOU",
+    "site": "Crypto.com Arena"
+   },
+   {
+    "date": "2025-12-25",
+    "home": "Denver Nuggets",
+    "away": "Minnesota Timberwolves",
+    "homePts": 142,
+    "awayPts": 138,
+    "ot": "OT",
+    "neutral": false,
+    "homeTri": "DEN",
+    "awayTri": "MIN",
+    "site": "Ball Arena"
+   }
+  ]
+ }
+}
