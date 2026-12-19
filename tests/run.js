@@ -9030,6 +9030,24 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.37: docs/data/seasonlines.json, every player's line in every game he played (NBA Live's ask with the user's go, 12/19) ----------
+{
+  const LF = await import("../src/nba/livefile.js"), fn = LF.seasonLines || (() => ({ rows: [], games: {}, players: {}, cols: [] }));
+  // store row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]; side 0 is the home team
+  const g1 = { id: "401", d: "2026-12-18", h: "TOR", a: "CHA", hs: 117, as: 111, pl: { 10: [0, 1, 39, 54, 23, 38, 1, 3, 7, 10, 7, 7, 3, 1, 0, 2, 5, 2, 22], 20: [1, 0, 12, 4, 2, 5, 0, 1, 0, 0, 3, 1, 1, 0, 1, 1, 2, 3, -6], 30: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 40: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0] }, z: ["40"] };
+  const g0 = { id: "400", d: "2026-12-16", h: "CHA", a: "BOS", hs: 100, as: 99, pl: { 20: [0, 1, 30, 20, 8, 15, 2, 5, 2, 2, 4, 6, 2, 1, 0, 0, 4, 2, 3] } };
+  const { playedIn } = await import("../src/situations/played.js");
+  const S = fn([g1, g0], { 10: "Scottie Barnes", 20: "Bench Man", 40: "Brief Man" }, playedIn);
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  const cols = '["espnId", "game", "team", "starter", "min", "pts", "reb", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf",\n  "pm", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"]';
+  ok(S.through === "2026-12-18" && JSON.stringify(S.cols) === cols.replace(/\n\s+/g, " ").replace(/, /g, ",") && JSON.stringify(S.games) === '{"400":["2026-12-16","BOS","CHA",99,100],"401":["2026-12-18","CHA","TOR",111,117]}'
+    && JSON.stringify(S.players) === '{"10":"Scottie Barnes","20":"Bench Man","40":"Brief Man"}'
+    && JSON.stringify(S.rows) === '[["20","400","CHA",1,30,20,4,0,4,6,1,0,2,2,3,8,15,2,5,2,2],["10","401","TOR",1,39,54,7,2,5,7,1,0,3,2,22,23,38,1,3,7,10],["20","401","CHA",0,12,4,3,1,2,1,0,1,1,3,-6,2,5,0,1,0,0],["40","401","TOR",0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]]'
+    && /"docs", "data", "seasonlines\.json"/.test(sj) && /seasonLines\(rows, NAMES, playedIn\)/.test(sj) && page.includes("### `data/seasonlines.json`") && page.includes(cols),
+    "seasonlines.json (0.370.37; NBA Live's ask with the user's go, 12/19: \"could you publish this season's player box-score lines, and NBA Live will run its own rules over them?\" ... \"One row per player per game he played\"): each player's line in each game he played, in the columns NBA Live named, games in date order; a DNP has no row and a 0-minute line with proof he was on the floor has one; the home team is the store's side 0; docs/NBA-LIVE.md names the columns in the same order",
+    JSON.stringify(S));
+}
+
 // ---------- 0.370.36: NBA Live 2026.12.19.2 reads offFouls; its fields stay named as they are (its note of 12/19, 1:58 PM) ----------
 {
   const lf = fs.readFileSync(path.join(root, "src", "nba", "livefile.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");

@@ -526,6 +526,27 @@ changing any of it; held by a test):**
   and `window.CC_BRIDGE.state.wrongNight` (null, or the date of the files when they are another night's). NBA Live's own
   team record card waits one read while the bridge is connected and on tonight's files. Keep both names.
 
+### `data/seasonlines.json` (0.370.37; NBA Live's ask with the user's go, 12/19)
+
+Every player's box-score line in every game he played this season, so NBA Live runs its own "only player", "most X
+without Y" and situational rules over them and need not read every player's Hoops Junkie game log. Written by every
+site build from the store (ESPN's box scores with the corrections applied). **Tell NBA Live's chat through the user
+before changing a field or the order of `cols`; held by a test.**
+
+`{ generatedAt, today, through, games, players, cols, rows }`
+- `through`: the last game day in the file.
+- `games`: `{ "<ESPN game id>": [date, away, home, awayScore, homeScore] }`.
+- `players`: `{ "<espnId>": name }`.
+- `cols`: `["espnId", "game", "team", "starter", "min", "pts", "reb", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf",
+  "pm", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"]`; `rows`: one array in that order for each player in each game he
+  played, games in date order.
+- `team` is the site's code (as in `nbalive.json`); `starter` is 1 or 0; **`min` is ESPN's whole minutes** (the store
+  keeps no seconds); `pm` is plus-minus.
+- "Played" is the store's rule: minutes, or proof he was on the floor in a 0-minute line (30 such rows on 12/19). A
+  DNP has no row.
+- The regular season only: Cup group and knockout games count, the Cup Championship is not in the store. Each team's
+  players' points add up to the score in every game (checked 12/19, 410 games).
+
 ## 2. Game Flow in a frame (the embed)
 
 NBA Live opens:

@@ -68,3 +68,28 @@ export function teamOffFouls(flows, dayOf = null) {   // dayOf(ESPN id): the gam
   const teams = Object.values(T).map((t) => ({ ...t, offFoulsPg: Math.round((100 * t.offFouls) / t.g) / 100 })).sort((a, b) => b.offFouls - a.offFouls || a.team.localeCompare(b.team));
   return { through, teams };
 }
+
+/**
+ * docs/data/seasonlines.json (0.370.37; NBA Live's ask with the user's go, 12/19: "could you publish this season's player
+ * box-score lines, and NBA Live will run its own rules over them?"): one row for each player in each game he played, from
+ * the store (ESPN's box scores, corrections applied), so NBA Live need not read every player's Hoops Junkie game log.
+ * The store holds the regular season (Cup games count; the Cup Championship is left out). `min` is ESPN's, whole minutes.
+ * played(g, id): the store's own rule (minutes, or proof he was on the floor in a 0-minute line).
+ */
+export const LINE_COLS = ["espnId", "game", "team", "starter", "min", "pts", "reb", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf", "pm", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"];
+const PL = { side: 0, starter: 1, min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14, oreb: 15, dreb: 16, pf: 17, pm: 18 };
+export function seasonLines(rows, names = {}, played = (g, id) => g?.pl?.[id]?.[PL.min] > 0) {
+  const games = {}, players = {}, out = [];
+  let through = null;
+  for (const g of [...(rows || [])].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : String(a.id).localeCompare(String(b.id))))) {
+    if (!g?.pl || g.id == null) continue;
+    games[String(g.id)] = [g.d, g.a, g.h, g.as, g.hs];
+    if (!through || g.d > through) through = g.d;
+    for (const [id, r] of Object.entries(g.pl)) {
+      if (!played(g, id)) continue;
+      players[id] = names[id] || players[id] || id;
+      out.push([id, String(g.id), r[PL.side] === 0 ? g.h : g.a, r[PL.starter] ? 1 : 0, ...["min", "pts", "reb", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf", "pm", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta"].map((k) => r[PL[k]] ?? 0)]);
+    }
+  }
+  return { through, games, players, cols: LINE_COLS, rows: out };
+}

@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.37 (2026-12-19): docs/data/seasonlines.json, every player's line in every game he played this season
+
+- **What:** a new file every build writes (`src/nba/livefile.js` `seasonLines`; the step is after `nbalive.json`'s in `scripts/situations.js`): `{ generatedAt, today, through, games, players, cols, rows }`, one row for each player in each game he played, in the columns NBA Live named, from the store (ESPN's box scores with the corrections applied). `docs/NBA-LIVE.md` describes it and a test holds the columns and their order.
+- **Why:** NBA Live's note of 12/19, 2:20 PM, "with JJ's go": it has 145 "only player" lines, 84 "most X without Y" lines and nine situational bests, and "Building all of those on your side would put NBA Live's rules in two places. So instead, could you publish this season's player box-score lines, and NBA Live will run its own rules over them?" With it NBA Live stops reading about 540 Hoops Junkie game logs a scan. It replaces the two blocks offered an hour before (a season-bests block, a season list in `combobook.json`): neither is built.
+- **Test:** 1 new, failing on the published code. 2,084 pass. Real data: 9,048 rows, 499 players, 410 games through 12/18, 638 kB; in all 410 games each team's players' points add up to its score; Scottie Barnes's 54 on 12/7 reads 23-for-38, 7 rebounds, 7 assists.
+- **Unproven:** not on a published build yet; NBA Live's rules over it are its own. `min` is ESPN's whole minutes (the store keeps no seconds), which matters to a line like "30-5-5 in 23 minutes or less". The file will be about 1.9 MB by the season's end (before the web server's compression). These lines were already public game by game in `docs/data/teams/<TEAM>.json`; this is the same data in one file.
+
 ## 0.370.36 (2026-12-19): NBA Live reads offFouls; its fields are written down and held by a test
 
 - **What:** `docs/NBA-LIVE.md` adds `offFouls` (`through`; `team, g, offFouls, offFoulsPg`) to what NBA Live reads from `data/nbalive.json`, and says what it does not read (`chargeFouls`, `hustle.missing`, a team's `orebPct`, `fg3aRate`, `ftRate`). A test holds the names. No behaviour changes.

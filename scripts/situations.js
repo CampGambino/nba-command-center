@@ -757,6 +757,12 @@ try {
     fs.writeFileSync(lf, JSON.stringify({ generatedAt: new Date().toISOString(), today, through: hustle?.through || null, ...(nbaIds ? { nbaIds } : {}), ...(advanced ? { advanced } : {}), ...(hustle ? { hustle } : {}), ...(offFouls ? { offFouls } : {}) }));
     console.log(`nbalive.json: ${nbaIds ? Object.keys(nbaIds.games).length : 0} NBA game ids for ${today}; charges for ${hustle ? hustle.teams.length : 0} teams through ${hustle?.through || "n/a"}; advanced ${advanced ? `${advanced.teams.length} teams, ${advanced.players.length} players through ${advanced.through}` : "none"}`);
   } catch (e) { warnings.push(`nbalive.json could not be written (${e.message}); NBA Live falls back to its own source`); }
+  // 0.370.37: docs/data/seasonlines.json, every player's line in every game he played this season (src/nba/livefile.js), for NBA Live's own rules
+  try {
+    const { seasonLines } = await import("../src/nba/livefile.js"), { playedIn } = await import("../src/situations/played.js");
+    const SLN = seasonLines(rows, NAMES, playedIn);
+    if (SLN.rows.length) { fs.writeFileSync(path.join(root, "docs", "data", "seasonlines.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, ...SLN })); console.log(`seasonlines.json: ${SLN.rows.length} lines in ${Object.keys(SLN.games).length} games through ${SLN.through}`); }
+  } catch (e) { warnings.push(`seasonlines.json could not be written (${e.message}); NBA Live falls back to its own source`); }
   HIGHS_ALLOWED = H.allowed || null;
   if (HIGHS_ALLOWED) console.log(`career highs allowed: ${Object.entries(HIGHS_ALLOWED.teams).sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([t, x]) => `${t} ${x.n}${x.run >= 2 ? ` (${x.run} straight)` : ""}`).join(", ")}`);
   console.log(`highs: ${Object.keys(H.players).length} players through ${H.through}${careerFile ? "" : " (no career file: career highs are this season's)"}; NBA's best: ${H.best.player.pts?.[0]} points, ${H.best.player.reb?.[0]} rebounds, ${H.best.player.ast?.[0]} assists`);
