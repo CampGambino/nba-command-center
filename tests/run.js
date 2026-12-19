@@ -9030,6 +9030,16 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.36: NBA Live 2026.12.19.2 reads offFouls; its fields stay named as they are (its note of 12/19, 1:58 PM) ----------
+{
+  const lf = fs.readFileSync(path.join(root, "src", "nba", "livefile.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  const part = page.slice(page.indexOf("**What NBA Live reads from this file"));
+  ok(/\{ team: t\.tri, g: 0, offFouls: 0, chargeFouls: 0 \}/.test(lf) && /\{ \.\.\.t, offFoulsPg: /.test(lf) && /offFouls = \{ through: O\.through, source: /.test(sj) && /\.\.\.\(offFouls \? \{ offFouls \} : \{\}\)/.test(sj)
+    && /- `offFouls` \(read since NBA Live 2026\.12\.19\.2[^\n]*\n[^\n]*offFoulsPg`/.test(part) && /Not read \(nothing in NBA Live shows them/.test(part),
+    "nbalive.json offFouls (0.370.36; NBA Live's note of 12/19, pasted by the user: \"NBA Live 2026.12.19.2 now reads offFouls ... (team, g, offFouls, offFoulsPg, through) ... Please tell me before changing anything it does read\"): those names are in the code and on docs/NBA-LIVE.md, with what it does not read",
+    part.slice(0, 80));
+}
+
 // ---------- 0.370.34: what NBA Live 2026.12.19.1 reads from nbalive.json and from the bridge's state stays named as it is (its note of 12/19) ----------
 {
   const adv = fs.readFileSync(path.join(root, "src", "nba", "advanced.js"), "utf8"), lf = fs.readFileSync(path.join(root, "src", "nba", "livefile.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");

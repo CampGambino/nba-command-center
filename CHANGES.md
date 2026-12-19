@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.36 (2026-12-19): NBA Live reads offFouls; its fields are written down and held by a test
+
+- **What:** `docs/NBA-LIVE.md` adds `offFouls` (`through`; `team, g, offFouls, offFoulsPg`) to what NBA Live reads from `data/nbalive.json`, and says what it does not read (`chargeFouls`, `hustle.missing`, a team's `orebPct`, `fg3aRate`, `ftRate`). A test holds the names. No behaviour changes.
+- **Why:** NBA Live's note of 12/19, 1:58 PM, pasted by the user: "NBA Live 2026.12.19.2 now reads offFouls and is on JJ's PC ... it reads offFouls (team, g, offFouls, offFoulsPg, through) ... Please tell me before changing anything it does read". Its second comparison, the same note: offensive fouls 1,574 against Hoops Junkie's 1,575, 29 of 30 teams equal (Atlanta 41 against 42); charges drawn 245 against 250 with the same games on both sides, 20 teams equal, none more than 2 apart; PER, STL% and BLK% as in the first check.
+- **Test:** 1 new, failing on the published code. 2,083 pass.
+- **Unproven:** Atlanta's one. ESPN's plays have two Atlanta "Offensive Foul Turnover" plays with no offensive foul or charge beside them (Onyeka Okongwu against Washington, beside a loose-ball foul; Jock Landale against Houston, beside a double technical); Hoops Junkie may count one of them. Across the league there are 33 such turnovers and the other 29 teams agree without them, so nothing is changed.
+
 ## 0.370.35 (2026-12-19): offensive fouls count charges; last night's eight missing hustle box scores are in [data]
 
 - **What:** (1) `src/nba/livefile.js` `teamOffFouls` counts a play by its type, "Offensive Foul" or "Offensive Charge", whatever its class; each team also gets `chargeFouls`. (2) `teamCharges` lists the games NBA.com had no hustle box score for (`hustle.missing`, only when there are some). (3) Data: the eight games of 12/18 that had no hustle box score at 4:26 AM were read again at 1:32 PM (the same pull, `tools/fetch-rotations.mjs --quick`); `advanced.json` and the season totals were re-read with them. `docs/NBA-LIVE.md` says all three.

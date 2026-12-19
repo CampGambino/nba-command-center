@@ -518,7 +518,10 @@ changing any of it; held by a test):**
   minutes a game, so `gp` and `mpg` decide who is listed. Not used in the playoffs.
 - `hustle`: `through`; `teams`: `team, g, charges, chargesPg`.
 - `nbaIds`: `date`, `games` (used only for a game on that date).
-- Not read by 2026.12.19.1: `offFouls`, and a team's `orebPct`, `fg3aRate`, `ftRate`.
+- `offFouls` (read since NBA Live 2026.12.19.2, its note of 12/19, 1:58 PM): `through`; `teams`: `team, g, offFouls,
+  offFoulsPg`.
+- Not read (nothing in NBA Live shows them; ours to keep or drop): `chargeFouls`, `hustle.missing`, and a team's
+  `orebPct`, `fg3aRate`, `ftRate`.
 - From the bridge: `window.CC_BRIDGE.state.connected` (true once the bridge has found NBA Live's functions and games)
   and `window.CC_BRIDGE.state.wrongNight` (null, or the date of the files when they are another night's). NBA Live's own
   team record card waits one read while the bridge is connected and on tonight's files. Keep both names.
