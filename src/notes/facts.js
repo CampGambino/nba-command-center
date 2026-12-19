@@ -694,6 +694,83 @@ export const ABSENCE = /\b(?:miss(?:ed|ing|es)?|sat out|sitting out|sidelined|wa
 const TEAM_CEIL = { stl: 4.5, blk: 6.5, tov: 8.5, ast: 15.5, reb: 22, pts: 55, fg3m: 8.5 };
 const TEAM_ABBR = { spg: "stl", bpg: "blk", tpg: "tov", apg: "ast", rpg: "reb", ppg: "pts" };
 const TEAM_FIG_WORDS = [["stl", /\bsteals?\b/i], ["blk", /\bblocks?\b|\bblocked shots?\b/i], ["tov", /\bturnovers?\b/i], ["ast", /\bassists?\b/i], ["reb", /\brebounds?\b/i], ["fg3m", /\b3-pointers?\b|\bthrees\b|\b3fgm\b/i], ["pts", /\bpoints?\b/i]];
+// ---------- 0.370.18: last season's lines shown as this season's (the home page review of 12/18, finding 2) ----------
+const seasonTagOf = (d) => { const y = +d.slice(0, 4), late = +d.slice(5, 7) >= 8 && !(d >= "2020-07-01" && d <= "2020-10-31"); const a = late ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+const AVG_STAT = [["pts", "points|PPG|PTS"], ["reb", "rebounds|RPG|REB"], ["ast", "assists|APG|AST"], ["stl", "steals|SPG|STL"], ["blk", "blocks|BPG|BLK"]];
+/**
+ * Detroit's "Duren: Averaged a career-high 19.5 points and 10.5 rebounds per game." (12/18) is his 2025-26 season to the
+ * decimal (70 games); he had played 3 games this season and the check answered "the box scores have 7 rebounds a game
+ * this season, not 10.5". The review's rule: "An average that equals one past season of his exactly is dated to that season."
+ * Two or more per-game numbers in one sentence that are not his averages now and are, each to the decimal printed, exactly
+ * one earlier season of his (PAST_AVG.games or more games) -> { season, g, say } ; else null. One number alone is not
+ * enough to say (Claude's bar), nor is a sentence about a stretch, a split, his career or a named year.
+ */
+export const PAST_AVG = { stats: 2, games: 20 };
+export function pastSeasonAverages(text, { box = null, cbox = null, playerId = null } = {}) {
+  if (!box || !cbox || !playerId) return null;
+  const t = plain(text);
+  if (!/\baverag/i.test(t) || /\bsince\b|\b(?:last|past|first|previous) (?:\w+ )?(?:games?|starts|outings|contests|seasons?|years?)\b|\bover (?:his|the|their)\b|\bin (?:October|November|December|January|February|March|April)\b|\bthis month\b|\bat home\b|\bon the road\b|\boff the bench\b|\bas a (?:starter|reserve)\b|\b(?:against|vs\.?|versus)\b|\bcareer averages?\b|\b(?:for|in|over) his career\b|\b(?:19|20)\d\d\b|\bper 36\b|\bplayoffs?\b|\bcollege\b|\bG League\b/i.test(t)) return null;
+  const said = [];
+  for (const m of t.matchAll(/(?<![\d.,\-/])(\d{1,2}\.\d)\s+(points|rebounds|assists|steals|blocks|PPG|RPG|APG|SPG|BPG|PTS|REB|AST|STL|BLK)\b/g)) {
+    const stat = AVG_STAT.find(([, w]) => new RegExp(`^(?:${w})$`).test(m[2]))?.[0];
+    if (stat && !said.some((x) => x.stat === stat)) said.push({ stat, n: +m[1], word: { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks" }[stat] });
+  }
+  if (said.length < PAST_AVG.stats) return null;
+  const id = String(playerId), avg1 = (tot, g) => Math.round((10 * tot) / g) / 10;
+  const tally = (B) => { const k = Object.fromEntries((B.keys || []).map((x, i) => [x, i])), by = {};
+    if (k.min == null || said.some((x) => k[x.stat] == null)) return null;
+    for (const g of B.games || []) { const r = g.pl?.[id]; if (!r || !(r[k.min] > 0)) continue; const S = (by[seasonTagOf(g.d)] ??= { g: 0 }); S.g++; for (const x of said) S[x.stat] = (S[x.stat] || 0) + (r[k[x.stat]] || 0); }
+    return by; };
+  const now = tally(box), past = tally(cbox);
+  if (!now || !past) return null;
+  const fits = (S) => S.g > 0 && said.every((x) => avg1(S[x.stat] || 0, S.g) === x.n);
+  if (Object.values(now).some(fits)) return null;   // his averages now: this season's line
+  const hits = Object.entries(past).filter(([, S]) => S.g >= PAST_AVG.games && fits(S));
+  if (hits.length !== 1) return null;
+  const [season, S] = hits[0];
+  return { season, g: S.g, say: `his ${season} averages, ${S.g} games: ${said.map((x) => `${x.n.toFixed(1)} ${x.word}`).join(" and ")}` };
+}
+/**
+ * Memphis's "Memphis also ended a streak of 60 straight home games scoring at least 100 points" (12/18): that run ended
+ * 1/7/26, last season. The review's rule: an "ended a streak" line "is tested against last season's results".
+ *   endedRunClaim(text) -> { n, venue: "home" | "road" | null, min } | null   (a team's run of games scoring `min` or more)
+ *   whenRunEnded(claim, games) -> the game that ended such a run, by the results on file, or null. games: the team's
+ *   regular-season games, last season's and this season's ([{ d, opp, home, pf }], any order). A game under `min` ends the
+ *   run of games before it; it fits when that run is `n` or longer, or reaches back to the first game on file (so its
+ *   length can't be said to be shorter). The latest game that fits.
+ */
+export function endedRunClaim(text) {
+  const m = plain(text).match(/\bended (?:a|an|its|their|the|that)\s+(?:[\w-]+\s+)?(?:streak|run|string) of (\d{1,3}) (?:straight|consecutive) (home |road )?games (?:scoring|with|of) (?:at least |more than )?(\d{2,3})\+? points\b/i);
+  return m ? { n: +m[1], venue: m[2] ? m[2].trim().toLowerCase() : null, min: +m[3] } : null;
+}
+export function whenRunEnded(claim, games) {
+  const L = (games || []).filter((g) => g.pf != null && (!claim.venue || (claim.venue === "home") === !!g.home)).sort((a, b) => a.d.localeCompare(b.d));
+  let run = 0, open = true, hit = null;
+  for (const g of L) {
+    if (g.pf >= claim.min) { run++; continue; }
+    if (run >= claim.n || (open && run > 0)) hit = { d: g.d, opp: g.opp, home: g.home, pf: g.pf, run, open };
+    run = 0; open = false;
+  }
+  return hit;
+}
+/**
+ * San Antonio's "Before this season, the Spurs had not won five games in a row since 2019." (12/18): written last season,
+ * when it was true. They won five or more in a row five times in 2025-26.
+ *   notWonBeforeClaim(text) -> { n } | null;  winRuns(games, n) -> how many runs of n+ wins the games hold
+ */
+const RUN_WORD = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+export function notWonBeforeClaim(text) {
+  const m = plain(text).match(/\b(?:Before|Prior to|Entering|Coming into|Heading into) this season,? [^.;]{0,60}?\bhad(?: not|n['’]t) won (\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) (?:(?:straight|consecutive) )?games(?: in a row)?\b/i);
+  const n = m ? RUN_WORD[m[1].toLowerCase()] ?? +m[1] : null;
+  return n >= 2 ? { n } : null;
+}
+export function winRuns(games, n) {
+  let run = 0, runs = 0;
+  for (const g of [...(games || [])].filter((g) => g.pf != null && g.pa != null).sort((a, b) => a.d.localeCompare(b.d))) { if (g.pf > g.pa) run++; else { if (run >= n) runs++; run = 0; } }
+  return runs + (run >= n ? 1 : 0);
+}
+const mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`;
+
 export function teamFigure(text) {
   const t = plain(text), W = { stl: "steals", blk: "blocks", tov: "turnovers", ast: "assists", reb: "rebounds", pts: "points", fg3m: "threes" };
   for (const m of t.matchAll(/(?<![\d.])(\d{1,3}\.\d{1,2})\s*(spg|bpg|tpg|apg|rpg|ppg)\b/gi)) { const st = TEAM_ABBR[m[2].toLowerCase()]; if (+m[1] > TEAM_CEIL[st]) return `${m[1]} ${W[st]} a game`; }
@@ -705,7 +782,7 @@ export function teamFigure(text) {
   if (each && +each[1] > TEAM_CEIL[st] && st !== "pts" && st !== "reb" && st !== "ast") return `${each[1]}+ ${W[st]} in each of several games`;
   return null;
 }
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null } = {}) {
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
@@ -752,13 +829,20 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     { const junk = l.text.search(/(?:\b[A-Z0-9] ){2,}[A-Z]\b|\bin with\b|\s\d\+\s+(?=[A-Z])/);
       if (junk > 0) { const keep = l.text.slice(0, l.text.lastIndexOf(".", junk) + 1).trim(); if (keep.length >= 40) l.text = keep; } }
     // An undated one-game feat gets its game from the box scores, said in our words after the notes' own.
-    const w = box && l.playerId ? whenFeat(box, String(l.playerId), l.text, { quarter }) || whenRun(box, String(l.playerId), l.text) : null;
+    // 0.370.18 (the 12/18/26 review, finding 2: Boston's "Queta is the first Celtic in the play-by-play era to have at least
+    // 13 points, 11 rebounds and 2 blocks in a game", first read 11/16, was given "(Dec. 16 vs. WAS)" once he had such a
+    // game this season; the game is 11/29/25; its rule: "A feat dated from the box scores must fall on or before the day
+    // the line was first seen; if no game this season fits, try last season's"): the games looked through are those
+    // before the day these words were first read (seenOf, from history/notes-facts; none for a line new today)
+    const seenDay = seenOf ? seenOf(l.text) || seenOf(t0) : null;
+    const boxThen = box && seenDay ? { ...box, games: (box.games || []).filter((g) => g.d < seenDay) } : box;
+    const w = box && l.playerId ? whenFeat(boxThen, String(l.playerId), l.text, { quarter }) || whenRun(boxThen, String(l.playerId), l.text) : null;
     // 0.237.0 (the user, 12/4, of Harper's "youngest guard in NBA history to record a game with at least 20+ points, 5+
     // rebounds, 5+ assists and 0 turnovers": "you should be able to check the game logs if it was this season"): a one-game
     // feat none of his games this season has is looked for in his earlier seasons, and dated there
     // (a player who missed some of the team's games counts when every game he played this season was for this team)
     const onlyHere = () => { const me = league?.players?.[String(l.playerId)], k = Object.fromEntries((box.keys || []).map((x, i) => [x, i])); return !!me && me.gp === box.games.filter((g) => g.pl?.[String(l.playerId)]?.[k.min] > 0 || (g.z || []).includes(String(l.playerId))).length; };   // 0.285.0: a few-seconds game is a game, here as in leagueTotals
-    const none = w?.none || (!w && cbox && box && l.playerId && onlyHere() && whenFeat(box, String(l.playerId), l.text, { quarter, anyNone: true })?.none);
+    const none = w?.none || (!w && cbox && box && l.playerId && onlyHere() && whenFeat(boxThen, String(l.playerId), l.text, { quarter, anyNone: true })?.none);
     const wp = none && cbox ? whenFeat(cbox, String(l.playerId), l.text) : null;
     if (wp?.d) { l.text = l.text.replace(/\.?\s*$/, ` (an earlier season's: ${sayGameYear(wp)}).`); l.feat = { d: wp.d, opp: wp.opp, past: true, say: sayGameYear(wp) }; }
     else if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.feat = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
@@ -774,7 +858,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
       // when exactly one of his games this season has it
       const of = og ? null : oneFeat(l.text);
       const test = og && k[og.stat] != null ? (r) => r[k[og.stat]] >= og.n : of && of.stats.every((x) => k[x] != null) ? (r) => of.test(r, k) : null;
-      const his = test ? box.games.filter((g) => { const r = g.pl?.[String(l.playerId)]; return r && r[k.min] > 0 && test(r); }) : [];
+      const his = test ? boxThen.games.filter((g) => { const r = g.pl?.[String(l.playerId)]; return r && r[k.min] > 0 && test(r); }) : [];
       if (his.length === 1) { const g = his[0]; l.text = l.text.replace(/\.?\s*$/, ` (${MON_SAY[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}).`); l.feat = { d: g.d, opp: g.opp }; l.dated = { d: g.d, how: `box score: his only ${og ? `${og.n}-${og.word} game` : of.what} this season` }; }
     }
     // 0.237.0 (the user, 12/4: "we have updated information. we can override if we know we are right"): a career count
@@ -823,6 +907,19 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
       const ch0 = careerHighAvgClaim(l.text), ch = ch0 && !otherSubjectBefore(l.text, plain(l.text).search(/\bcareer[- ](?:high|best)\b/i), l, box) ? ch0 : null;   // 0.370.4: a teammate's career high is not his
       const best = ch && bestSeasonAvg(cbox, l.playerId, ch.stat);
       if (best && best.avg > ch.said) l.countCheck = { said: ch.said, have: best.avg, what: `${ch.word} a game`, careerHigh: true, season: best.season, g: best.g, total: best.total };
+    }
+    // 0.370.18 (finding 2): averages that are exactly one earlier season of his, and a team's ended run or "before this
+    // season" sentence that last season's results place there, are last season's lines (trimLines drops them, listed)
+    if (cbox && box && l.playerId && !l.feat) { const ps = pastSeasonAverages(l.text, { box, cbox, playerId: l.playerId }); if (ps) { l.pastSeason = { why: `last season's line (${ps.say})`, season: ps.season }; delete l.countCheck; } }
+    if (!l.playerId && past && box && past.some((g) => g.pf != null)) {
+      const reg = past.filter((g) => g.reg !== false), er = endedRunClaim(l.text), nw = er ? null : notWonBeforeClaim(l.text);
+      if (er) {
+        const firstNow = (box.games || []).reduce((m, g) => (g.d < m ? g.d : m), "9999"), hit = whenRunEnded(er, [...reg, ...(box.games || [])]);
+        if (hit && hit.d < firstNow) l.pastSeason = { why: `last season's line (the run ended ${mdy(hit.d)}: ${hit.pf} points ${hit.home ? "vs." : "at"} ${hit.opp})`, d: hit.d };
+      } else if (nw) {
+        const runs = winRuns(reg, nw.n);
+        if (runs > 0) l.pastSeason = { why: `last season's sentence (the team won ${nw.n} or more in a row ${runs === 1 ? "once" : `${runs} times`} last season)` };
+      }
     }
     // 0.237.0: a career mark said without its date ("to reach 2k boards", "and have 300+ blocks", "the fifth-most points
     // through 400 games") gets the game he got there; trimLines weighs its age like any dated line
@@ -2399,6 +2496,7 @@ export function trimLines(lines, { box = null, today, home = null, floor = 4, op
     if (l.wrongWho) return `credited to the wrong player (${l.wrongWho})`;
     if (l.feat?.none) return "a past season's feat (not this season)";
     if (l.feat?.past) return `a past season's feat (${l.feat.say})`;
+    if (l.pastSeason) return l.pastSeason.why;   // 0.370.18
     // 0.237.0: a career mark dated from the box scores, weighed like any dated line (SHELF.standing, longer for a first)
     if (l.reached && today) {
       const age = Math.round((Date.parse(today) - Date.parse(l.reached.d)) / 864e5), keep = Math.max(SHELF.standing, shelfLife(l.text, { star: isStar(box, l.playerId) }).days);

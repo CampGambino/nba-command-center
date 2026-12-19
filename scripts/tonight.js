@@ -179,7 +179,8 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
     const thisStart = seasonStartOf(today), lastStart = `${+thisStart.slice(0, 4) - 1}${thisStart.slice(4)}`;
     lastSeason = H.games.filter((g) => g[HC.date] >= lastStart && g[HC.date] < thisStart);
   } catch (err) { console.log(`  notes checks: last season's results not read (${err.message})`); }
-  const pastOf = (tri) => (lastSeason || []).filter((g) => g[1] === tri || g[2] === tri).map((g) => ({ d: g[0], opp: g[1] === tri ? g[2] : g[1], home: g[1] === tri }));
+  // 0.370.18: with the score and whether it was a regular-season game (type 2), for runs last season's results settle
+  const pastOf = (tri) => (lastSeason || []).filter((g) => g[1] === tri || g[2] === tri).map((g) => ({ d: g[0], opp: g[1] === tri ? g[2] : g[1], home: g[1] === tri, pf: g[1] === tri ? g[3] : g[4], pa: g[1] === tri ? g[4] : g[3], reg: g[5] == null || g[5] === 2 }));
   // Every team playing tonight is listed, with or without lines, so the page shows each one was checked (0.49).
   for (const e of entries) status[e.team] = { opp: e.opp, home: e.home, notes: e.notes.status, why: e.notes.why || e.notes.error || null, read: !!e.buf };
   // 0.315.2: this season's Cup schedule (group games by team, the knockout nights), so a notes line about Cup group play is
@@ -230,14 +231,16 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         const ro = tid ? await espn.roster(tid) : null;
         if (ro?.ok) for (const p of ro.data.players) people[p.id] = { ...p, prior: priorSeasons(p.name) };
       } catch (err) { console.log(`  ${e.team} roster for checks: ${err.message}`); }
+      // 0.370.18: the day each line's words were first read, known before the checks (a feat's game is before that day)
+      const seenFile = path.join(factsDir, `${e.team}.json`);
+      const seenBefore = fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {};
       const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf,
         cbox: careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null, league, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
-        comebacks: comebacksOf(e.team) }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
+        comebacks: comebacksOf(e.team), seenOf: (t) => seenBefore[keyOf(t)] || null }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));
-      const seenFile = path.join(factsDir, `${e.team}.json`);
-      const seen = fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {};
+      const seen = { ...seenBefore };
       // 0.236.1 (the user, 12/4, of the game-notes corrections list for the teams' PR staffs: "hopefully with a page number so I
       // can double check"): each line carries the PDF page it was read from (1 = the first page; none for a line we wrote).
       const facts = lines.map((l) => {

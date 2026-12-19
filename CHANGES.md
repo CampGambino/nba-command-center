@@ -2,6 +2,19 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.18 (2026-12-18): last season's lines are no longer shown as this season's (the 12/18 review, finding 2)
+
+Four notes lines on the 12/18 page were last season's. Two of them carried a date or a check of ours that was wrong. Each is now placed in last season and listed with the trimmed lines and its reason.
+
+- **What** (`src/notes/facts.js`, `scripts/tonight.js`):
+  - **A feat's game is before the day its words were first read** (`annotate`, `seenOf`): Boston's "Queta is the first Celtic in the play-by-play era to have at least 13 points, 11 rebounds and 2 blocks in a game", first read 11/16, was given "(Dec. 16 vs. WAS)" once he had such a game this season. The games looked through are now those before the first-read day; with none, his earlier seasons are (the 0.237.0 rule), and the line is "a past season's feat (Nov. 29, 2025 at MIN)".
+  - **Averages that are one earlier season of his** (`pastSeasonAverages`): Detroit's "Averaged a career-high 19.5 points and 10.5 rebounds per game" (Duren, 3 games this season) had "Count check: the box scores have 7 rebounds a game this season, not 10.5". Two or more per-game numbers that are not his averages now and are, to the decimal, exactly one earlier season of 20+ games are that season's: "last season's line (his 2025-26 averages, 70 games: 19.5 points and 10.5 rebounds)".
+  - **A run the notes say ended** (`endedRunClaim`, `whenRunEnded`): "Memphis also ended a streak of 60 straight home games scoring at least 100 points" is set against last season's and this season's results. The only game that can have ended it is last season's: "last season's line (the run ended 1/7/26: 98 points vs. PHX)".
+  - **"Before this season … had not won N in a row"** (`notWonBeforeClaim`, `winRuns`): "Before this season, the Spurs had not won five games in a row since 2019." was true when written last season; "last season's sentence (the team won 5 or more in a row 5 times last season)".
+- **Why:** `claude/site-review-2026-12-18.md`, finding 2 and its three rules; the user, 12/18: "can fix today's issues", "continue".
+- **Test:** 4 new, all failing on the published code. 2,059 pass. Today's 323 published notes lines put back through the old and the new checks with the real box scores, career logs, last season's results and first-read days: the four lines above are trimmed with those reasons, and one more, Sacramento's "Acuff is just the third teenager in NBA history to notch consecutive games with 30+ points, five rebounds and five assists" (first read 11/29; we had stamped it "(Dec. 10 and Dec. 13)", and he scored 29 on 12/10: the same review's finding 10): its games are 10/29 and 10/31, and it is past its shelf. No other line changes its words, its game or whether it is shown.
+- **Unproven:** not seen on a published build (the next build with BOS, DET, MEM, SAS or SAC notes). **What it gives up:** the five lines leave the page. **Limits, Claude's choices:** the averages rule needs two numbers (one alone is not enough to say) and an earlier season of 20+ games; the ended-run reader knows only "a streak of N straight (home / road) games scoring at least X points"; a run that began before last season's first game is taken as long enough (its length can't be counted from two seasons of results); the "before this season" reader knows only games won in a row. The review's other "before this season" and "ended a streak" wordings are not read.
+
 ## 0.370.17 (2026-12-18): a "He …" line goes to the player whose paragraph it is; a true count is not "corrected" (the 12/18 review, finding 1)
 
 - **What:**

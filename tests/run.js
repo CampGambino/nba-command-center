@@ -8896,6 +8896,69 @@ await bridgeChecks(ok, root);
     JSON.stringify([para.hook, para.tag, named.hook, twoFit.hook]));
 }
 
+// ---------- 0.370.18: the home page review of 12/18, finding 2 (last season's lines shown as this season's) ----------
+{
+  const F0 = await import("../src/notes/facts.js"), C = await import("../src/notes/career.js");
+  const F = new Proxy({}, { get: (_, k) => F0[k] ?? (() => undefined) });   // a check that is not there yet fails its test instead of stopping the run
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], K = Object.fromEntries(KEYS.map((x, i) => [x, i]));
+  const row = (o) => { const r = KEYS.map(() => 0); r[K.starter] = 1; r[K.min] = 30; for (const [k, v] of Object.entries(o)) r[K[k]] = v; return r; };
+  const day = (start, i) => new Date(Date.parse(`${start}T00:00:00Z`) + i * 2 * 864e5).toISOString().slice(0, 10);
+  // this season: 26 games from 10/22; a 13-11-2 game only in the last one (12/11). Last season: 19-18-2 on 11/29/25.
+  const now = { team: "BOS", keys: KEYS, names: { 1: "Neemias Queta", 2: "Jalen Duren" }, games: Array.from({ length: 26 }, (_, i) => ({ id: `n${i}`, d: day("2026-10-22", i), opp: i === 25 ? "WAS" : "ZZZ", home: true, pf: 110, pa: 100,
+    pl: { 1: row(i === 25 ? { pts: 14, reb: 12, blk: 2 } : { pts: 8, reb: 6, blk: 1 }), ...(i < 3 ? { 2: row({ pts: 12, reb: 7 }) } : {}) } })) };
+  const last = { team: "BOS", keys: KEYS, names: now.names, games: Array.from({ length: 70 }, (_, i) => ({ id: `l${i}`, d: day("2025-10-22", i), opp: i === 19 ? "MIN" : "YYY", home: i !== 19, pf: 100, pa: 99,
+    pl: { 1: row(i === 19 ? { pts: 19, reb: 18, blk: 2 } : { pts: 6, reb: 5, blk: 0 }), 2: row({ pts: i % 2 ? 20 : 19, reb: i % 2 ? 11 : 10 }) } })) };
+  const league = C.leagueTotals({ BOS: now });
+  const feat = "Queta is the first Celtic in the play-by-play era to have at least 13 points, 11 rebounds and 2 blocks in a game.";
+  const L = (text, id = "1") => ({ text, kind: "record", player: now.names[id], playerId: id, how: "named", score: 3, type: "other" });
+  const an = (seenOf) => F.annotate([L(feat)], { box: now, cbox: last, league, notesDate: "2026-12-18", seenOf })[0];
+  const blind = an(null), seen = an((t) => (/first Celtic in the play-by-play era/.test(t) ? "2026-11-16" : null));
+  ok(blind.feat?.d === now.games[25].d && /\(Dec\. 11 vs\. WAS\)\.$/.test(blind.text)
+    && seen.feat?.past === true && seen.feat.d === last.games[19].d && /\(an earlier season's: Nov\. 29, 2025 at MIN\)\.$/.test(seen.text) && seen.printed === feat
+    && F.trimLines([seen], { box: now, today: "2026-12-18" }).trimmed[0]?.trimmed === "a past season's feat (Nov. 29, 2025 at MIN)",
+    "notes checks (0.370.18; the 12/18 review, finding 2: Queta's line, first read 11/16, given \"(Dec. 16 vs. WAS)\"): a feat is dated from the games before the day its words were first read; when none of those has it, his earlier seasons are looked through, and the line is listed as a past season's",
+    JSON.stringify([blind.text, blind.feat, seen.text, seen.feat]));
+
+  const avg = "Averaged a career-high 19.5 points and 10.5 rebounds per game.";
+  const pa = F.pastSeasonAverages(avg, { box: now, cbox: last, playerId: "2" });
+  const dur = F.annotate([{ ...L(avg, "2"), how: "bio", kind: "trend" }], { box: now, cbox: last, league, notesDate: "2026-12-18" })[0];
+  ok(pa?.season === "2025-26" && pa.g === 70 && dur.pastSeason?.why === "last season's line (his 2025-26 averages, 70 games: 19.5 points and 10.5 rebounds)" && !dur.countCheck
+    && F.trimLines([dur], { box: now, today: "2026-12-18" }).trimmed[0]?.trimmed === dur.pastSeason.why
+    && F.pastSeasonAverages("Is averaging 19.5 points per game.", { box: now, cbox: last, playerId: "2" }) === null
+    && F.pastSeasonAverages("Averaging 12.0 points and 7.0 rebounds per game.", { box: now, cbox: last, playerId: "2" }) === null
+    && F.pastSeasonAverages("Averaged 19.5 points and 10.5 rebounds over his last 10 games.", { box: now, cbox: last, playerId: "2" }) === null
+    && F.pastSeasonAverages("Averaged 19.5 points and 10.4 rebounds per game.", { box: now, cbox: last, playerId: "2" }) === null,
+    "notes checks (0.370.18; finding 2: Duren's \"Averaged a career-high 19.5 points and 10.5 rebounds per game\" checked against his 3 games this season): two or more averages that are exactly one earlier season of his, and not his averages now, are that season's line; one number, his averages now, a stretch, or a number a tenth off is not",
+    JSON.stringify([pa, dur.pastSeason, dur.countCheck]));
+
+  // a team's run of home games at 100+: 17 to open last season, 98 on 1/7/26, 97 on 1/28/26; this season a 97 on 11/6 after 4
+  const home = (d, pf, opp = "PHX") => ({ d, opp, home: true, pf, pa: 100, reg: true });
+  const pastG = [...Array.from({ length: 17 }, (_, i) => home(day("2025-10-22", i), 110)), home("2026-01-07", 98), ...Array.from({ length: 5 }, (_, i) => home(day("2026-01-10", i), 112)), home("2026-01-28", 97, "CHA"), ...Array.from({ length: 12 }, (_, i) => home(day("2026-02-01", i), 105)),
+    { d: "2025-12-01", opp: "DAL", home: false, pf: 80, pa: 100, reg: true }, { d: "2026-05-01", opp: "DEN", home: true, pf: 85, pa: 100, reg: false }];
+  const teamBox = { team: "MEM", keys: KEYS, names: {}, games: [...Array.from({ length: 4 }, (_, i) => ({ id: `h${i}`, d: day("2026-10-22", i), opp: "UTA", home: true, pf: 120, pa: 100, pl: {} })), { id: "h4", d: "2026-11-06", opp: "LAL", home: true, pf: 97, pa: 100, pl: {} }] };
+  const ended = "Memphis also ended a streak of 60 straight home games scoring at least 100 points, which was the longest active streak in the league.";
+  const claim = F.endedRunClaim(ended), reg = pastG.filter((g) => g.reg);
+  const T = (text, box = teamBox, past = pastG) => F.annotate([{ text, kind: "context", player: null, playerId: null, how: "team", score: 3, type: "other" }], { box, past, notesDate: "2026-12-18", teamNames: ["Memphis", "Grizzlies"] })[0];
+  const mem = T(ended), five = T("Memphis ended a streak of 4 straight home games scoring at least 100 points.");
+  ok(JSON.stringify(claim) === JSON.stringify({ n: 60, venue: "home", min: 100 }) && F.whenRunEnded(claim, [...reg, ...teamBox.games])?.d === "2026-01-07"
+    && mem.pastSeason?.why === "last season's line (the run ended 1/7/26: 98 points vs. PHX)" && F.trimLines([mem], { box: teamBox, today: "2026-12-18" }).trimmed[0]?.trimmed === mem.pastSeason.why
+    && !five.pastSeason && F.whenRunEnded({ n: 4, venue: "home", min: 100 }, [...reg, ...teamBox.games])?.d === "2026-11-06"
+    && !T(ended, teamBox, pastG.map(({ d, opp, home }) => ({ d, opp, home }))).pastSeason,
+    "notes checks (0.370.18; finding 2: \"Memphis also ended a streak of 60 straight home games scoring at least 100 points\", a run that ended 1/7/26): an ended run of games at a points mark is placed by last season's and this season's results; when the only game that can have ended it is last season's, the line is last season's. A run this season's results can have ended stays; without last season's scores nothing is said",
+    JSON.stringify([claim, mem.pastSeason, five.pastSeason]));
+
+  // won five in a row twice last season (regular season); a playoff run is not counted
+  const wl = (d, w, regular = true) => ({ d, opp: "XXX", home: true, pf: w ? 110 : 90, pa: 100, reg: regular });
+  const pastW = [..."WWWWWLWWLWWWWWWL".split("").map((c, i) => wl(day("2025-10-22", i), c === "W")), ..."WWWWWW".split("").map((c, i) => wl(day("2026-04-20", i), true, false))];
+  const before = "Before this season, the Spurs had not won five games in a row since 2019.";
+  const sas = T(before, teamBox, pastW), six = T("Before this season, the Spurs had not won seven games in a row since 2019.", teamBox, pastW);
+  ok(F.notWonBeforeClaim(before)?.n === 5 && F.winRuns(pastW.filter((g) => g.reg), 5) === 2 && F.winRuns(pastW.filter((g) => g.reg), 7) === 0
+    && sas.pastSeason?.why === "last season's sentence (the team won 5 or more in a row 2 times last season)" && !six.pastSeason
+    && !F.notWonBeforeClaim("The Spurs have not won five games in a row since 2019."),
+    "notes checks (0.370.18; finding 2: \"Before this season, the Spurs had not won five games in a row since 2019\", a 2025-26 sentence): a \"before this season … had not won N in a row\" sentence that last season's regular-season results contradict was written last season",
+    JSON.stringify([sas.pastSeason, six.pastSeason]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
