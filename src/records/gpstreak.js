@@ -21,7 +21,10 @@
  */
 export const appeared = (starter, min, stats, listed = false) => !!listed || !!starter || min > 0 || (stats || []).some((x) => x != null && x !== 0);
 
-export function walkStreak(apps, teamGames, { start = 0 } = {}) {
+// 0.370.25 (the user, 12/18, of the card "Kris Dunn (LAC) — his run of 121 straight games played ends" at the final of LAC @
+// MIA: "dunn was traded to the nuggets"): `left`, he is no longer on the team of his last game (a trade, a release). That
+// team's games after his last one are then not his to miss, as with any team he left in mid-season.
+export function walkStreak(apps, teamGames, { start = 0, left = false } = {}) {
   if (!apps.length) return { n: start, broke: null };
   const played = new Set(apps.map((a) => String(a.gid)));
   // Stints: one team in one season, in order.
@@ -35,7 +38,7 @@ export function walkStreak(apps, teamGames, { start = 0 } = {}) {
   stints.forEach((s, i) => {
     const games = teamGames[`${s.team}|${s.season}`] || [];
     const firstOfSeason = i === 0 || stints[i - 1].season !== s.season, lastOfSeason = i === stints.length - 1 || stints[i + 1].season !== s.season;
-    const from = firstOfSeason ? (games[0]?.d ?? s.from) : s.from, to = lastOfSeason ? (games[games.length - 1]?.d ?? s.to) : s.to;
+    const from = firstOfSeason ? (games[0]?.d ?? s.from) : s.from, to = lastOfSeason && !(left && i === stints.length - 1) ? (games[games.length - 1]?.d ?? s.to) : s.to;
     // (A player who joins after a season starts, a signing or a call-up, misses its first games on paper; his run then
     // starts with his first game, which is all it can be.)
     for (const g of games) {

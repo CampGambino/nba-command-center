@@ -9030,6 +9030,26 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.25: a traded player's run of games played is not ended by his old team's games (the user, 12/18) ----------
+{
+  const { walkStreak } = await import("../src/records/gpstreak.js"), FB = await import("../src/records/featboards.js");
+  const mk = (id, d, h, a, pl) => ({ id, d, h, a, hs: 100, as: 90, pl });
+  const on = [0, 1, 20, 5, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], onA = [1, ...on.slice(1)];
+  const games = [mk("g1", "2026-12-14", "LAC", "UTA", { 77: on, 88: on }), mk("g2", "2026-12-16", "LAC", "PHX", { 77: on, 88: on }), mk("g3", "2026-12-18", "MIA", "LAC", { 88: onA })];
+  const base = { rows: [["77", "Kris Dunn", 119, "LAC"], ["88", "Stay Put", 60, "LAC"]] };
+  const old = FB.gamesPlayedRuns(games, base, "2026-27").find((r) => r.id === "77");
+  const now = FB.gamesPlayedRuns(games, base, "2026-27", null, null, (id) => (id === "77" ? "DEN" : null)), dunn = now.find((r) => r.id === "77"), stay = now.find((r) => r.id === "88");
+  const same = FB.gamesPlayedRuns(games, base, "2026-27", null, null, (id) => (id === "77" ? "LAC" : null)).find((r) => r.id === "77");
+  const cut = FB.gamesPlayedRuns(games, base, "2026-27", null, null, (id) => (id === "77" ? "FA" : null)).find((r) => r.id === "77");
+  const apps = [{ d: "1", gid: "a1", team: "AAA", season: "s1" }, { d: "2", gid: "a2", team: "AAA", season: "s1" }], tg = { "AAA|s1": [{ d: "1", gid: "a1" }, { d: "2", gid: "a2" }, { d: "3", gid: "a3" }] };
+  const src = fs.readFileSync(path.join(root, "src", "records", "featboards.js"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(!old && dunn && dunn.n === 121 && dunn.team === "DEN" && dunn.between === true && dunn.was === "LAC" && dunn.broke == null && dunn.last === "2026-12-16" && stay.n === 63 && stay.team === "LAC" && !stay.between
+    && !same && !cut && walkStreak(apps, tg, { start: 10 }).n === 0 && walkStreak(apps, tg, { start: 10, left: true }).n === 12
+    && /if \(r\.n >= 50 && !r\.between && /.test(src) && /nowTeam: \(id\) => \(rosterChanges\[id\] \? rosterChanges\[id\]\.team \|\| "FA" : null\)/.test(sj),
+    "games played (0.370.25; the user, 12/18, of the card \"Kris Dunn (LAC) — his run of 121 straight games played ends\" at the final of LAC @ MIA: \"dunn was traded to the nuggets\"): a player who is no longer on the team of his last game does not miss that team's later games; his run stands under his team now, marked between teams, and is not followed live until he plays for it; a player still on the team does miss them, and a player on no team is not listed",
+    JSON.stringify([old, dunn, stay, same]));
+}
+
 // ---------- 0.370.24: tables cut to their top, no table for a list of one, a run's games, a line about tonight's opponent is not old, a percentage worth two makes (the user, 12/18) ----------
 {
   const P0 = await import("../src/anticipate/prep.js"), P = new Proxy(P0, { get: (o, k) => o[k] ?? (() => ({ cols: [], rows: [] })) });

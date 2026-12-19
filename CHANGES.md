@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.25 (2026-12-18): a traded player's run of games played is not ended by his old team's games
+
+- **What:** `src/records/gpstreak.js` `walkStreak` takes `left`, and `src/records/featboards.js` `gamesPlayedRuns` takes `nowTeam` (the build's roster read, `scripts/situations.js`). A player who is no longer on the team of his last game does not miss that team's later games. His run stands as it was at his last game, listed under his team now and marked `between` (with `was`), and `featlive.json` `streaks` leaves him out until he plays for the new team, so NBA Live gets no games-played card for him from either team's game. A player on no team is not listed.
+- **Why:** the user, 12/18, 11:32 PM, with the card "Kris Dunn (LAC) — his run of 121 straight games played ends (the 3rd-longest active run in the NBA)" at the final of LAC @ MIA: "dunn was traded to the nuggets". The file still had him under LAC, so the bridge read the Clippers' box without him as a missed game, and the next build would have set his run to 0. The count's own rule already said "the days around a trade aren't misses"; it was applied only once he had played for the new team.
+- **Test:** 1 new, failing on the published code. 2,073 pass. Today's build both ways in the same minute: the page's 1,139 rows are the same; `featlive.json` has Dunn at 121 under DEN, between teams, and not among the runs followed live (he was, under LAC); the games-played table has 343 rows for 340: Derrick Jones Jr. (18) and Rui Hachimura (4) move to DEN, and Aaron Gordon (5) and Zeke Nnaji (2), now Clippers, get back runs their old team's games had ended.
+- **Unproven:** unseen on a published file after a night in which the old team played (tomorrow's first build is that check). Tonight's card cannot be taken back from here: it stands on NBA Live's screen until a refresh after the next build. Not known and not claimed: whether the NBA's own count treats a game his new team plays before he reports as a miss; ours does not. **What it gives up:** no "ends" card if he is on the new team's bench and simply does not play his first game there (the run then ends in the count at the next build, with no live card), and no card should his first game for the new team be a 50th.
+
 ## 0.370.24 (2026-12-18): a line about tonight's opponent is not "old"; tables cut to their top; no table for a list of one; a run's games; a percentage worth a make and a half
 
 - **What:**

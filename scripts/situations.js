@@ -709,6 +709,7 @@ for (const [tri, games] of Object.entries(perTeam)) {
       const F = buildFeatLive({ file, pg: playerGames(rows.filter((g) => !g.cupFinal)), names: NAMES, logs: featLogs,
         // 0.331.0: the dates of his earlier games, to say when a run of games played began (the Trends page's table)
         gpPast: gpCareer?.players ? (id) => (gpCareer.players[id] || []).map((r) => r[0]).sort() : null,
+        nowTeam: (id) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : null),   // 0.370.25: a traded player's run is not ended by his old team's games
         tonightTeams: new Set((tonight || []).flatMap((g) => [g.home, g.away])), notesFacts,
         // 0.142.6: consecutive games played, last season's runs carried through this season's games (DNPs included)
         games: rows, gpBase: latestData(/^games-played-streaks-\d{4}-\d\d\.json$/), gpZero: (() => { const zf = latestData(/^zero-minute-games-\d{4}-\d\d\.json$/), byId = new Map(rows.map((g) => [String(g.id), g])); return zf ? { ...zf, rows: (zf.rows || []).filter((r) => (byId.get(String(r[0]))?.z || []).includes(String(r[3]))) } : zf; })() });   // 0.181.0: only the hand-read rows the played check kept

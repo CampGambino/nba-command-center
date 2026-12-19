@@ -18,7 +18,7 @@ import { careerGames, longRuns, countable, testsKey, RUN_FEATS } from "./streakb
 
 const SEASON_NOW = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
 
-export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notesFacts = null, games = null, gpBase = null, gpZero = null, logs = null, gpPast = null }) {
+export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notesFacts = null, games = null, gpBase = null, gpZero = null, logs = null, gpPast = null, nowTeam = null }) {
   const problems = [];
   const through = Object.values(pg).reduce((m, gs) => (gs.length && gs[gs.length - 1].d > m ? gs[gs.length - 1].d : m), "");
   const season = through ? SEASON_NOW(through) : null;
@@ -122,8 +122,9 @@ export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notes
   // (d) 0.142.6: consecutive games played, every active player (the user, 11/23, with San Antonio's table: "maybe it can
   // be tested against the box scores to confirm the length"). Last season's runs (src/data/games-played-streaks-*.json)
   // carried through this season's games, DNPs included (`games`: the results store's rows).
-  const ironman = games && gpBase ? gamesPlayedRuns(games, gpBase, season, gpZero, gpPast) : [];
-  for (const r of ironman.slice(0, 12)) if (r.n >= 50 && !streaks.some((x) => x.id === r.id && x.tests.includes("play")))
+  const ironman = games && gpBase ? gamesPlayedRuns(games, gpBase, season, gpZero, gpPast, nowTeam) : [];
+  // (0.370.25: not while he is between teams: no game is his to play or miss until his first for the new one, so no live card)
+  for (const r of ironman.slice(0, 12)) if (r.n >= 50 && !r.between && !streaks.some((x) => x.id === r.id && x.tests.includes("play")))
     streaks.push({ id: r.id, name: names[r.id] || r.name, team: r.team, tests: ["play"], label: "a game played", n: r.n, source: "gp", rank: r.rank,
       list: ironman.slice(0, 12).filter((x) => x.id !== r.id).map((x) => ({ name: names[x.id] || x.name, n: x.n })), last: r.last });
   return { v: 1, asOf: file.asOf, through, source: file.source, boards, pre: pre.sort((a, b) => b.score - a.score), streaks, bars: long.bars, leaders: long.leaders, unweighed, teamStreaks, teamEnded, ironman: ironman.slice(0, 25),
@@ -141,7 +142,10 @@ export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notes
  * recent game: among this season's when the run began this season, else counted back through his earlier games
  * (gpPast(id): the dates of his regular-season games before this season, oldest first; null when they are not on hand).
  */
-export function gamesPlayedRuns(games, gpBase, season, gpZero = null, gpPast = null) {
+// 0.370.25: nowTeam(id), his team today when it is not the team of his last game (the build's roster read; "FA" for none).
+// His run then stands as it was at his last game, under his team now, marked `between` (with `was`) until he plays for it.
+// A player on no team is not listed (his run is still his if he signs).
+export function gamesPlayedRuns(games, gpBase, season, gpZero = null, gpPast = null, nowTeam = null) {
   // 0.142.7: in for a few seconds with 0 minutes and nothing in the box still counts: the store's z, and for games read
   // before z existed, src/data/zero-minute-games-*.json ([gameId, date, team, id, name]).
   const zero = new Set((gpZero?.rows || []).map((r) => `${r[0]}|${r[3]}`));
@@ -157,11 +161,12 @@ export function gamesPlayedRuns(games, gpBase, season, gpZero = null, gpPast = n
   const out = [];
   for (const [id, A] of Object.entries(apps)) {
     const b = base.get(id);
-    const { n, broke } = walkStreak(A, teamGames, { start: b ? b.n : 0 });
+    const lastTeam = A[A.length - 1].team, now = nowTeam ? nowTeam(id) : null, left = !!now && now !== lastTeam;
+    const { n, broke } = walkStreak(A, teamGames, { start: b ? b.n : 0, left });
     let since = null;
     if (n > 0 && n <= A.length) since = A[A.length - n].d;
     else if (n > A.length && gpPast) { const P = gpPast(id) || [], k = n - A.length; since = k <= P.length ? P[P.length - k] : null; }
-    if (n > 0) out.push({ id, name: b?.name || id, team: A[A.length - 1].team, n, last: A[A.length - 1].d, broke, since });
+    if (n > 0 && !(left && now === "FA")) out.push({ id, name: b?.name || id, team: left ? now : lastTeam, n, last: A[A.length - 1].d, broke, since, ...(left ? { between: true, was: lastTeam } : {}) });
   }
   out.sort((a, b) => b.n - a.n);
   out.forEach((r, i) => { r.rank = 1 + out.filter((x) => x.n > r.n).length; });
