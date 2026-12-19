@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.19 (2026-12-18): a player listed Out is not named on his team's edge (the 12/18 review, finding 3)
+
+- **What** (`src/situations/edges.js` `edges`, `leadersIn`; `scripts/situations.js`): "Off turnovers edge · TOR: The Raptors score 20.9 points off turnovers a game (2nd most); the Warriors allow 22.2 (the most). Scottie Barnes scores 5.6 (2nd in the NBA)." was in the Spotlight with Barnes listed Out. A team's edge now names only its leaders who are not listed Out today; the next leader who is playing takes the place, and the edge itself stays. The same test is applied where a leader gets a line of his own, so the line is not built at all (it was built and then dropped, since 0.251.0).
+- **Why:** `claude/site-review-2026-12-18.md`, finding 3 and its rule ("a team edge names only leaders who are playing tonight"); the user, 12/18: "can fix today's issues", "continue".
+- **Test:** 1 new, failing on the published code. 2,060 pass. Today's page, both builds in the same minute: 1,139 rows both ways, in the same order; the Raptors' edge is still #21 and now ends at "(the most)." (no other Raptor is among the league's ten in points off turnovers, so nobody replaces him). In `edges.json`, "Franz Wagner scores 4.5 points off turnovers a game (6th in the NBA); the Nets allow 22.1 a game (2nd most)." goes: he is listed Out, and the page had already dropped it.
+- **Unproven:** not seen on a published build. "Out" is the injury report's Out, the players' own matchup lines' filter; Doubtful and Questionable are still named. Without a report for today on file everyone is named, as before. Other team lines that name a player inside their words (not edges) are not covered.
+
 ## 0.370.18 (2026-12-18): last season's lines are no longer shown as this season's (the 12/18 review, finding 2)
 
 Four notes lines on the 12/18 page were last season's. Two of them carried a date or a check of ours that was wrong. Each is now placed in last season and listed with the trimmed lines and its reason.

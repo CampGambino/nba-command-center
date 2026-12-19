@@ -6530,6 +6530,16 @@ await bridgeChecks(ok, root);
     && e0.some((i) => i.cat === "paint" && i.team === "T01" && /^The T30 score .*\(the fewest\); the T01 allow [\d.]+ \(the fewest\)\.$/.test(i.text)) && !e0.some((i) => i.player) && e0.filter((i) => !/rec$/.test(i.cat)).every((i) => i.cat === "paint") && !E.games[1].items.some((i) => !/rec$/.test(i.cat))
     && E.table.length === 30 && E.leaders.paint[0].name === "Player T01" && !("fb" in E.leaders) && EDGE.end === 5,
     "matchup edges (0.95): a top-5 offense in a category against a bottom-5 defense in it is an edge for the offense, with its own league leaders named on the same line and not on lines of their own; a bottom-5 offense against a top-5 defense is the defense's; two mid-table teams have none; a category in which every team has the same number has no ends, so no edge; ranks in words; no player list for fast-break points", JSON.stringify([e0.map((i) => i.text), E.games[1].items.length]));
+  // 0.370.19 (the home page review of 12/18, finding 3: "Off turnovers edge · TOR: … Scottie Barnes scores 5.6 (2nd in the
+  // NBA)" with Barnes listed Out): a player listed Out is not named on his team's edge; a second T01 player, 2nd in the
+  // league in the paint, takes his place
+  { const rows2 = rows.map((g) => (g.h === "T01" || g.a === "T01" ? { ...g, pl: { ...g.pl, pT01b: [g.h === "T01" ? 0 : 1, 1, 30, 20] }, mp: { ...g.mp, pT01b: [g.h === "T01" ? 0 : 1, 19.9, 2, 3] } } : g)), names2 = { ...names, pT01b: "Second T01" };
+    const paintOf = (sitting) => edges({ rows: rows2, names: names2, tonight: [{ away: "T01", home: "T30" }], sitting }).games[0].items.find((i) => i.cat === "paint" && i.team === "T01" && /the most\); the T30 allow/.test(i.text))?.text || "";
+    const all = paintOf(null), one = paintOf((team, name) => team === "T01" && name === "Player T01"), none = paintOf((team) => team === "T01");
+    ok(/\. Player T01 scores [\d.]+ \(the most in the NBA\); Second T01 scores 19\.9 \(2nd in the NBA\)\.$/.test(all) && /allow [\d.]+ \([^)]+\)\. Second T01 scores 19\.9 \(2nd in the NBA\)\.$/.test(one) && !/Player T01/.test(one)
+      && /^The T01 score [\d.]+ points in the paint a game \(the most\); the T30 allow [\d.]+ \([^)]+\)\.$/.test(none),
+      "matchup edges (0.370.19; the review of 12/18, finding 3; its rule: \"a team edge names only leaders who are playing tonight\"): a player listed Out is not named on his team's edge, the next leader who is playing is, and the edge itself stays",
+      JSON.stringify([all, one, none])); }
   // A team with too few games read is not ranked, so a half-read season shows nothing rather than skewed ranks.
   const half = rows.map((g, i) => (i % 3 ? { ...g, m: undefined, mq: undefined, mp: undefined } : g));
   ok(Object.keys(teamTypes(half).teams).length === 0 && edges({ rows: half, names, tonight: [{ away: "T01", home: "T30" }] }).games[0].items.filter((i) => !i.cats).length === 0,

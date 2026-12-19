@@ -1879,7 +1879,11 @@ try {
         const A = applyNbaScoring(erows, readNbaFiles(path.join(root, "history", "nbacom", SEASON), fs), NAMES); nbaGames = A.rows;
         console.log(`scoring by type: NBA.com's for ${A.rows} of ${A.of} games${A.unmatched.length ? ` (${A.unmatched.length} player lines not matched to a box score: ${[...new Set(A.unmatched)].slice(0, 5).join(", ")})` : ""}`);
       } catch (e) { erows = rows; console.error(`NBA.com scoring not used: ${e.message}`); }
-      const E = edges({ rows: erows, names: NAMES, tonight, teamFiles });
+      // 0.370.19: who is listed Out today, so a team's edge does not name him (the review of 12/18, finding 3)
+      let sittingOut = null;
+      try { const inj = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "injuries.json"), "utf8")); const { outKeys, isOut } = await import("../src/names.js");
+        if (inj.date === today) { const keys = outKeys(inj, today); sittingOut = (team, name) => isOut(keys, team, name); } } catch { /* no report on file: everyone is named */ }
+      const E = edges({ rows: erows, names: NAMES, tonight, teamFiles, sitting: sittingOut });
       for (const g of m) {
         const mine = (E.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).slice(0, EDGE.perGame);
         g.items = [...g.items, ...mine].sort((a, b) => b.score - a.score);

@@ -126,7 +126,11 @@ export function playerTypes(rows, names = {}) {
  * Tonight's edges: [{ away, home, items: [{ kind: "matchup", edge: true, lopsided: true, team, player?, tag, text, score }] }].
  * tonight: [{ away, home }]; teamFiles: docs/data/teams files (for the players-against-defenses split).
  */
-export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
+// 0.370.19 (the home page review of 12/18, finding 3: "Off turnovers edge · TOR: … Scottie Barnes scores 5.6 (2nd in the
+// NBA)" in the Spotlight with Barnes listed Out; its rule: "a team edge names only leaders who are playing tonight"):
+// `sitting(team, name)` says who is listed Out today (src/names.js isOut, the filter the players' own matchup lines
+// have had since 0.251.0). He is not named on his team's edge, and the next leader who is playing takes the place.
+export function edges({ rows, names = {}, tonight = [], teamFiles = null, sitting = null }) {
   const TT = teamTypes(rows), PT = playerTypes(rows, names), of = TT.n;
   const lines = teamGameLines(rows), R = ratings(lines);
   const topD = topSet(R, EDGE.topDef, "defense");
@@ -151,7 +155,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null }) {
     for (const [off, def] of [[g.away, g.home], [g.home, g.away]]) {
       const O = TT.teams[off], D = TT.teams[def];
       // His team's players among the league's leaders in the category, when the other team allows the most of it.
-      const leadersIn = (c) => (c.pi == null || !D || D.ar[c.i] > EDGE.end ? [] : PT.rows.filter((p) => p.tri === off && p.r[c.pi - 1] <= EDGE.players && p.v[c.pi - 1] > 0).sort((a, b) => a.r[c.pi - 1] - b.r[c.pi - 1]));
+      const leadersIn = (c) => (c.pi == null || !D || D.ar[c.i] > EDGE.end ? [] : PT.rows.filter((p) => p.tri === off && p.r[c.pi - 1] <= EDGE.players && p.v[c.pi - 1] > 0 && !(sitting && sitting(off, p.name))).sort((a, b) => a.r[c.pi - 1] - b.r[c.pi - 1]));
       const inNba = (rank) => (rank === 1 ? "the most in the NBA" : `${ord(rank)} in the NBA`);
       for (const c of CATS) {
         const who = D && D.ab[c.i] > of / 2 ? leadersIn(c) : [], k = c.pi - 1;
