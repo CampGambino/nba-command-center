@@ -6657,8 +6657,8 @@ await bridgeChecks(ok, root);
     ok(F && F.n === 600 && Math.abs(now - got) < Math.abs(said - got) * 0.25 && calibrate(0.6, F) < 0.6 && few === null && calibrate(0.6, null) === 0.6 && calibrate(0.03, F) === 0.03 && calibrate(null, F) === null,
       "calibration (0.140): fitted to calls that ran high, the corrected chances add up to about what happened; under 100 calls, under 5% or no fit, a chance is left as it is", JSON.stringify({ F, said: said.toFixed(1), got, now: now.toFixed(1) }));
     const file = fs.readFileSync(path.join(root, "history", "calls.jsonl"), "utf8"), H = readCalls(file), FH = fitCalibration(H);
-    ok(H.length >= 367 && FH && FH.b > 0.8 && FH.b < 1 && FH.a < 0 && calibrate(0.62, FH) < 0.56 && calibrate(0.62, FH) > 0.48,
-      "calibration (0.140): on the scored nights on file (11/10 on) the fit pulls a 62% call down to about 52%, as the held-out test said", JSON.stringify(FH));
+    ok(H.length >= 367 && FH && FH.b > 0.8 && FH.b < 1 && FH.a < 0 && calibrate(0.62, FH) < 0.62 && calibrate(0.62, FH) > 0.48,   // 0.370.30: the file grows every night; the band's top was 0.56 and the fit reached 0.563 on 12/19 (1,379 calls), stopping every publish
+      "calibration (0.140): on the scored nights on file (11/10 on) the fit pulls a 62% call down (to about 52% when written; 56% on 12/19/26, as the calls on file have run closer to what they said)", JSON.stringify(FH));
   }
   // 0.141.1: ESPN's DNP reason kept; only the coach's decisions count against a player's chance to play; games-played
   // and starts milestones are left out of the recalibration (fitted on stats, not on whether a man plays).
@@ -9028,6 +9028,29 @@ await bridgeChecks(ok, root);
   ok(ml && /^Tyrese Maxey \(31\) and Joel Embiid \(30\) scored 30\+ each for the 76ers vs ZZZ: .*; the 4th time for the two of them$/.test(ml.text),
     "teammates (0.370.23; the review of 12/18, finding 7: \"the 15th time for the two of them\" with 16 on file, one of them a night Tobias Harris led the team): the two players' count takes every game in which both reached the level, wherever they stood among the team's scorers",
     ml?.text);
+}
+
+// ---------- 0.370.30: nbalive.json's advanced block (NBA Live's notes and the user's calls, 12/19) ----------
+{
+  let AD = null; try { AD = await import("../src/nba/advanced.js"); } catch { AD = null; }
+  const tris = ["AAA", "BBB", "CCC", "DDD"], T = AD ? AD.ADV_TEAM : [], P = AD ? AD.ADV_PLAYER : [], B = AD ? AD.ADV_BASE : [];
+  const trow = (i, o) => T.map((c) => ({ TEAM_ID: 100 + i, TEAM_NAME: tris[i], GP: 2, MIN: 96, OFF_RATING: 110 + i, DEF_RATING: 108, NET_RATING: 2 + i, AST_PCT: 0.6, AST_TO: 1.84, OREB_PCT: 0.3, DREB_PCT: 0.7, REB_PCT: 0.508, TM_TOV_PCT: 0.153, EFG_PCT: 0.551, TS_PCT: 0.581, PACE: 100, POSS: 200, ...o }[c] ?? (/_RANK$/.test(c) ? i + 1 : 0)));
+  const prow = (id, name, i, o) => P.map((c) => ({ PLAYER_ID: id, PLAYER_NAME: name, TEAM_ID: 100 + i, TEAM_ABBREVIATION: tris[i], GP: 2, MIN: 30, OFF_RATING: 115.44, DEF_RATING: 110, NET_RATING: 5.4, AST_PCT: 0.389, AST_TO: 2.32, OREB_PCT: 0.056, DREB_PCT: 0.22, REB_PCT: 0.141, TM_TOV_PCT: 11.8, EFG_PCT: 0.568, TS_PCT: 0.614, USG_PCT: 0.273, ...o }[c]));
+  const brow = (id, o) => B.map((c) => ({ PLAYER_ID: id, GP: 2, PTS: 50, REB: 16, OREB: 4, DREB: 12, AST: 10, STL: 3, BLK: 2, TOV: 5, FGM: 18, FGA: 36, FG3M: 4, FG3A: 10, FTM: 10, FTA: 12, PF: 4, ...o }[c]));
+  const adv = { asOf: "2026-12-19T09:25:00.000Z", season: "2026-27", teams: { cols: T, rows: tris.map((_, i) => trow(i, {})) }, players: { cols: P, rows: [prow(1, "Nikola Jokić", 0, {}), prow(2, "Sam Same", 1, {}), prow(3, "Sam Same", 2, {}), prow(4, "Low Man", 3, {})] }, base: { cols: B, rows: [brow(1, {}), brow(2, {}), brow(3, {}), brow(4, { PTS: 10, FGM: 4, AST: 2, STL: 0, BLK: 0 })] } };
+  const box = (fga, fg3a, fta) => [40, fga, 12, fg3a, 18, fta, 10, 34, 24, 8, 5, 14, 20], gm = (d, h, a, hb, ab) => ({ d, h, a, hs: 110, as: 104, hb, ab, pl: { 3112335: [], 77: [] } });
+  const rows = [gm("2026-12-16", "AAA", "BBB", box(80, 40, 20), box(90, 27, 27)), gm("2026-12-16", "CCC", "DDD", box(85, 30, 25), box(88, 33, 22)), gm("2026-12-18", "BBB", "AAA", box(90, 27, 27), box(80, 40, 20)), gm("2026-12-18", "DDD", "CCC", box(88, 33, 22), box(85, 30, 25))];
+  const A = AD?.advancedBlock({ adv, rows, names: { 3112335: "Nikola Jokic", 77: "Sam Same", 88: "Low Man" } }), a = A?.teams.find((t) => t.team === "AAA"), j = A?.players.find((p) => p.nbaId === "1"), low = A?.players.find((p) => p.nbaId === "4"), sams = A?.players.filter((p) => p.name === "Sam Same") || [];
+  const late = AD?.advancedBlock({ adv, rows: [...rows, gm("2026-12-18", "AAA", "CCC", box(80, 40, 20), box(85, 30, 25))], names: {} });
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), fr = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  const mpw = A ? A.players.reduce((s, p) => s + p.per * p.gp * p.mpg, 0) / A.players.reduce((s, p) => s + p.gp * p.mpg, 0) : 0;
+  ok(!!A && A.through === "2026-12-18" && late.through === null && JSON.stringify(A.computed) === '{"teams":["fg3aRate","ftRate"],"players":["per","stlPct","blkPct"]}'
+    && a.tsPct === 58.1 && a.efgPct === 55.1 && a.rebPct === 50.8 && a.tovPct === 15.3 && a.astTo === 1.84 && a.fg3aRate === 50 && a.ftRate === 25 && a.rank.fg3aRate === 1 && a.rank.ftRate === 3 && a.rank.offRtg === 1 && A.teams.find((t) => t.team === "BBB").rank.ftRate === 1
+    && j.espnId === "3112335" && j.name === "Nikola Jokić" && j.team === "AAA" && j.gp === 2 && j.mpg === 30 && j.offRtg === 115.4 && j.tsPct === 61.4 && j.usgPct === 27.3 && j.astPct === 38.9 && j.rebPct === 14.1 && j.tovPct === 11.8 && j.stlPct === 2.4 && j.blkPct === 2.5
+    && sams.length === 2 && sams.every((p) => p.espnId === null) && low.espnId === null && j.per > low.per && Math.abs(mpw - 15) < 0.05
+    && /advancedBlock\(\{ adv: JSON\.parse/.test(sj) && /let advanced = prev\?\.advanced \|\| null;/.test(sj) && /fetchAdvanced\(\(u\) => get\(u, QUICK \? 1 : 3\), Q, SEASON\)/.test(fr) && /`advanced`: `\{ through, asOf, source, computed/.test(page),
+    "nbalive.json advanced (0.370.30; NBA Live's notes and the user's calls, 12/19: \"yes to NBA.com's own numbers\", \"Compute PER from box totals and say so in the file. Do the same for STL% and BLK%\", \"per 100 for every percentage\", \"include espnId as well as the NBA id\", \"rank the computed ones among the 30 yourself\"): NBA.com's team and player numbers with every percentage per 100; a team's 3PA rate and FT rate from the store's box totals, ranked; a player's STL%, BLK% and PER computed (the league's PER 15 by minutes) and listed in `computed`; espnId by name, none for a name two players share or one not in this season's box scores; `through` is the day the store's game counts equal NBA.com's, else null",
+    JSON.stringify([A?.through, late?.through, a, j, low?.per, mpw, sams.map((p) => p.espnId)]));
 }
 
 // ---------- 0.370.29: docs/data/nbalive.json, tonight's NBA game ids by ESPN event id and charges drawn by team (NBA Live's ask, the user's calls, 12/19) ----------

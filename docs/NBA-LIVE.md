@@ -484,8 +484,21 @@ block that could not be read keeps the last copy, so a block can be older than `
   lists a game NBA.com's file does not have ("UTA@BOS").
 - `hustle`: `{ through, source, teams: [{ team, g, charges, chargesPg }] }`, charges drawn from NBA.com's hustle box
   scores, most first; `g` is the games with a hustle box score. Through the night before (the overnight pull).
+- `advanced`: `{ through, asOf, source, computed: { teams: [...], players: [...] }, teams: [...], players: [...] }`
+  (0.370.30). From NBA.com's Advanced dashboards, read by the overnight run (about 4:25 AM ET) and by one retry about
+  12:30 PM ET when the morning's file is missing. `asOf` is when NBA.com was read; `through` is the game day the numbers
+  run to (the day our game counts equal NBA.com's; null when they do not line up). **Every percentage is per 100** (58.1).
+  - `teams` (30, by code): `team, gp, pace, offRtg, defRtg, netRtg, tsPct, efgPct, rebPct, orebPct, astPct, tovPct, astTo,
+    fg3aRate, ftRate, rank: { the same names }`. Ranks are NBA.com's own, but `rank.fg3aRate` and `rank.ftRate` are ours
+    (1 = highest of the 30).
+  - `players` (most minutes first): `nbaId, espnId, name, team, gp, mpg, offRtg, defRtg, netRtg, tsPct, efgPct, usgPct,
+    astPct, rebPct, stlPct, blkPct, tovPct, astTo, per`. No ranks. Ratings are on-court. `espnId` is matched by name
+    (the two sites share no id): null for a name two players share or a spelling that differs ("Bobby Portis Jr.").
+  - `computed` names what is worked out here from box totals and not NBA.com's: teams `fg3aRate` (FG3A/FGA x 100) and
+    `ftRate` (FTA/FGA x 100); players `per` (Hollinger's, league average 15 by minutes, a traded player measured against
+    his team now), `stlPct` and `blkPct` (Basketball Reference's forms).
 - Not in the file: technical fouls (the user, 12/19: rescinded ones would make some totals wrong). Not yet in the file:
-  `advanced` (NBA.com's dashboards, PER computed from box totals and marked so) and offensive fouls.
+  offensive fouls.
 
 ## 2. Game Flow in a frame (the embed)
 
