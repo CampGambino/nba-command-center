@@ -116,7 +116,7 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       const runs = [];
       let cur = null;
       for (const x of mine) {
-        if (!x.played) { if (!cur) { cur = { from: x.d, to: x.d, n: 0, reasons: [] }; runs.push(cur); } cur.n++; cur.to = x.d; if (x.rp) cur.reasons.push(x.rp.reason || x.rp.status); }
+        if (!x.played) { if (!cur) { cur = { from: x.d, to: x.d, n: 0, reasons: [], rep: 0 }; runs.push(cur); } cur.n++; cur.to = x.d; if (rep[x.d]) cur.rep++; if (x.rp) cur.reasons.push(x.rp.reason || x.rp.status); }
         else cur = null;
       }
       const last = mine[mine.length - 1], current = last && !last.played ? runs[runs.length - 1] : null;
@@ -129,9 +129,14 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       const withG = mine.filter((x) => x.played), without = mine.filter((x) => !x.played);
       // the reason the report printed on the last night of the run ("Left Hamstring Strain"; the status when it gave none)
       const reasonOf = (r) => (r?.reasons.length ? r.reasons[r.reasons.length - 1] : "not on the injury report");
+      // 0.370.33 (the user, 12/19, of "Tim Hardaway Jr. returned from a 7-game absence (not on the injury report)": "if it was
+      // determined he wasn't out on any of the injury reports, then this is a return to the rotation and can be classified as
+      // such"): a run with a report on file for every one of its nights and his name on none of them was not an injury; he was
+      // out of the rotation. A night with no report on file leaves it undetermined, and the old words stand.
+      const rotationOf = (r) => !!r && r.n > 0 && r.reasons.length === 0 && r.rep === r.n;
       const entry = {
         id, name, team, gp: gp.length, teamGames: mine.length, missed,
-        current: current ? { n: current.n, from: current.from, reason: reasonOf(current) } : null,
+        current: current ? { n: current.n, from: current.from, reason: reasonOf(current), ...(rotationOf(current) ? { rotation: true } : {}) } : null,
         runs: runs.map((r) => ({ from: r.from, to: r.to, n: r.n, reason: reasonOf(r) })),
         player: playerSide(gp.map((x) => x.ln)),
         with: teamSide(withG), without: teamSide(without),
@@ -141,7 +146,7 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       if (backFrom && backIdx >= 0) {
         const before = mine.slice(0, mine.findIndex((x) => x.d >= backFrom.from)).filter((x) => x.played).map((x) => x.ln);
         const after = mine.slice(backIdx).filter((x) => x.played).map((x) => x.ln);
-        entry.back = { from: backFrom.from, to: backFrom.to, n: backFrom.n, reason: reasonOf(backFrom), on: mine[backIdx].d, before: playerSide(before), since: playerSide(after), team: teamSide(mine.slice(backIdx)) };
+        entry.back = { from: backFrom.from, to: backFrom.to, n: backFrom.n, reason: reasonOf(backFrom), ...(rotationOf(backFrom) ? { rotation: true } : {}), on: mine[backIdx].d, before: playerSide(before), since: playerSide(after), team: teamSide(mine.slice(backIdx)) };
       }
       players.push(entry);
     }
@@ -179,8 +184,8 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     // last night: he came back
     if (since && b.on >= since) {
       const g = (T[p.team] || []).find((x) => x.d === b.on), ln = g && line(g.g, p.id);
-      if (ln) last.push({ kind: "unique", team: p.team, player: p.name, date: b.on, key: `return|${p.id}|${b.on}`, ...(ln.pts === 0 ? { zero: { stat: "pts" } } : {}), score: r1(3.3 + 0.9 * prom + Math.min(0.5, b.n / 30)),
-        text: `${p.name} returned from a ${b.n}-game absence (${b.reason}): ${pl(ln.pts, "point")} (${ln.fga ? `${ln.fgm}-for-${ln.fga}` : ln.fta ? `${ln.ftm}-for-${ln.fta} from the line` : "no shots"}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
+      if (ln) last.push({ kind: "unique", team: p.team, player: p.name, date: b.on, key: `return|${p.id}|${b.on}`, ...(b.rotation ? { rotation: true } : {}), ...(ln.pts === 0 ? { zero: { stat: "pts" } } : {}), score: r1(3.3 + 0.9 * prom + Math.min(0.5, b.n / 30)),
+        text: `${p.name} ${b.rotation ? `returned to the rotation after ${b.n} straight games out of it (on no injury report)` : `returned from a ${b.n}-game absence (${b.reason})`}: ${pl(ln.pts, "point")} (${ln.fga ? `${ln.fgm}-for-${ln.fga}` : ln.fta ? `${ln.ftm}-for-${ln.fta} from the line` : "no shots"}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
     }
     // tonight: his numbers since, when they've moved
     const S = b.since, B = b.before;
@@ -191,9 +196,9 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       // minutes in 4 games): the before side says its minutes and its games, and every average keeps one decimal (the 12/2 fix
       // list, 9). The user, 12/15, of the 4 games: "4 is a fine enough baseline. three games could be fine too" (the floor stays 3).
       const f1 = (x) => Number(x).toFixed(1);
-      const was = `${p.name} since returning from his ${b.n}-game absence (${md(b.on)}): ${S.pts} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${S.min} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${B.pts}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${B.min} before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since`;
+      const was = `${p.name} since ${b.rotation ? `returning to the rotation (${md(b.on)}, ${b.n} games out of it)` : `returning from his ${b.n}-game absence (${md(b.on)})`}: ${S.pts} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${S.min} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${B.pts}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${B.min} before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since`;
       if (Math.abs(dp) >= 4 || Math.abs(dm) >= 5) prep.push({ kind: "shift", team: p.team, player: p.name, key: `sinceback|${p.id}`, score: r1(2.9 + 0.8 * prom + Math.min(0.6, Math.abs(dp) / 15)), was,
-        text: `${p.name} since returning from his ${b.n}-game absence (${md(b.on)}): ${f1(S.pts)} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${f1(S.min)} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${f1(B.pts)}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${f1(B.min)} minutes (${pl(B.g, "game")}) before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since` });
+        text: `${p.name} since ${b.rotation ? `returning to the rotation (${md(b.on)}, ${b.n} games out of it)` : `returning from his ${b.n}-game absence (${md(b.on)})`}: ${f1(S.pts)} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${f1(S.min)} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${f1(B.pts)}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${f1(B.min)} minutes (${pl(B.g, "game")}) before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since` });
     }
   }
   return { players, last, prep };

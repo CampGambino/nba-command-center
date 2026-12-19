@@ -9030,6 +9030,25 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.33: an absence that was on no injury report is a return to the rotation (the user, 12/19) ----------
+{
+  const { absenceData } = await import("../src/situations/absences.js");
+  const prow = (pts) => [0, 1, 32, pts, 10, 20, 2, 6, 3, 4, 5, 6, 3, 1, 0, 1, 4, 2, 0], box = [40, 88, 12, 34, 16, 20, 10, 34, 25, 8, 5, 13, 19], day = (i) => `2026-11-${String(i).padStart(2, "0")}`;
+  const build = (rep) => { const rows = [], reports = {};
+    for (let i = 1; i <= 12; i++) { const out = i >= 5 && i <= 11, back = i === 12;
+      rows.push({ id: `g${i}`, d: day(i), h: "MIA", a: "XXX", hs: out && i > 9 ? 100 : 115, as: out && i > 9 ? 110 : 105, hb: box, ab: box, pl: out ? { mate: prow(24) } : { th: prow(back ? 14 : 28), mate: prow(15) } });
+      if (out) { const r = rep(i); if (r) reports[day(i)] = r; } }
+    return absenceData({ rows, names: { th: "Tim Hardaway Jr.", mate: "Mate" }, reports, today: day(13), since: day(12) }); };
+  const other = [{ team: "MIA", name: "Mate Other", status: "Out", reason: "Injury/Illness - Left Knee Soreness" }];
+  const rot = build(() => other), gap = build((i) => (i === 8 ? null : other)), hurt = build((i) => (i === 11 ? [{ team: "MIA", name: "Tim Hardaway Jr.", status: "Out", reason: "Injury/Illness - Left Calf Strain" }] : other));
+  const L = (a) => a.last.find((l) => /Hardaway/.test(l.text)), P = (a) => a.players.find((x) => x.name === "Tim Hardaway Jr.");
+  ok(L(rot)?.text === "Tim Hardaway Jr. returned to the rotation after 7 straight games out of it (on no injury report): 14 points (10-for-20) in 32 minutes vs XXX. The Heat went 5-2 (+4.3 a game) without him" && L(rot).rotation === true && P(rot).back.rotation === true
+    && /^Tim Hardaway Jr\. returned from a 7-game absence \(not on the injury report\): /.test(L(gap)?.text || "") && !L(gap).rotation && !P(gap).back.rotation
+    && /^Tim Hardaway Jr\. returned from a 7-game absence \(left calf strain\): /.test(L(hurt)?.text || "") && !L(hurt).rotation,
+    "absences (0.370.33; the user, 12/19, of \"Tim Hardaway Jr. returned from a 7-game absence (not on the injury report)\": \"if it was determined he wasn't out on any of the injury reports, then this is a return to the rotation and can be classified as such\"): a run with a report on file for every night and his name on none is a return to the rotation; a night with no report on file leaves it undetermined and the old words stand; a night he was listed is an absence with its reason",
+    JSON.stringify([L(rot)?.text, L(gap)?.text, L(hurt)?.text]));
+}
+
 // ---------- 0.370.32: a hot stretch says where it stands in the league over the same dates (the user, 12/19) ----------
 {
   const SH = await import("../src/situations/shifts.js"), sp = SH.spanPlace || (() => null), ast = SH.SHIFT_STATS.find((x) => x.k === "ast");

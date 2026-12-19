@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.33 (2026-12-19): an absence that was on no injury report is a return to the rotation
+
+- **What:** `src/situations/absences.js` (`rotationOf`; a run of missed games counts its nights with a report on file). When every night of the run has a report on file and his name is on none of them, the run was not an injury: the line reads "Tim Hardaway Jr. returned to the rotation after 7 straight games out of it (on no injury report): 14 points (5-for-12) in 19 minutes vs LAC. The Heat went 5-2 (+5.0 a game) without him", the "since returning" lines say "since returning to the rotation (12/18, 7 games out of it)", and the line and `absences.json` (`back.rotation`, `current.rotation`) carry `rotation: true`. A night with no report on file leaves it undetermined and the old words stand; a night he was listed is an absence with its reason, as before.
+- **Why:** the user, 12/19, 12:44 AM, of "Tim Hardaway Jr. returned from a 7-game absence (not on the injury report)": "if it was determined he wasn't out on any of the injury reports, then this is a return to the rotation and can be classified as such".
+- **Test:** 1 new, failing on the published code. 2,081 pass. Today's page, both builds in the same minute: 452 lines both ways in the same order; one line changes its words, Hardaway's (#57 and its copy among last night's). Of the 24 returns on file his is the only one on no report; none of the 26 current absences is.
+- **Unproven:** not seen on a published page. "A report on file" is any team's rows for that date; a night the league's report was read but Miami's was "not yet submitted" would count as determined. **Not done:** the words of a current run ("has missed N straight") for a player out of the rotation; the field is there, the sentence is not changed (his ruling was about the return).
+
 ## 0.370.32 (2026-12-19): a hot stretch says where it stands in the league over the same dates
 
 - **What:** `src/situations/shifts.js` `spanPlace`, `SPAN`; `allShifts`; `shiftStoryLines`. A rise in points, rebounds, assists, threes, steals or blocks over a player's last games is placed among every player over the same dates, each measured over his own team's games in them. A place in the first five is said in the line ("…, the most in the NBA since 12/10 (next: Stephon Castle, 9.3)"; "the 3rd-most in the NBA since … (most: …)") and lifts its score (0.6 for first, 0.4 for second and third, 0.2 for fourth and fifth: Claude's sizes, folded into the detector's score). Who counts: a player who played all of his team's games in the span or all but one, and at least two; a player who changed teams inside the span does not. A tie for the place is not said.
