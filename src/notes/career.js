@@ -440,8 +440,9 @@ export function teamClub(league, team, claim) {
 /** The players at every one of a club's per-game marks this season ({ stat, min } as the notes print them), with the NBA's share of games. */
 export function playerClub(league, thresholds) {
   const P = league?.players || {}, G = league?.games || {};
-  if (!thresholds?.length || thresholds.some((t) => !["pts", "reb", "ast", "stl", "blk", "fg3m"].includes(t.stat))) return null;
-  return Object.values(P).filter((p) => p.gp > 0 && G[p.team] > 0 && p.gp >= PER_GAME_SHARE * G[p.team] && thresholds.every((t) => Math.round((10 * (p[t.stat] || 0)) / p.gp) / 10 >= t.min)).map((p) => p.name).sort();
+  if (!thresholds?.length || thresholds.some((t) => !["pts", "reb", "ast", "stl", "blk", "fg3m", "stocks"].includes(t.stat))) return null;
+  const tot = (p, s) => (s === "stocks" ? (p.stl || 0) + (p.blk || 0) : p[s] || 0);   // 0.370.47: steals plus blocks
+  return Object.values(P).filter((p) => p.gp > 0 && G[p.team] > 0 && p.gp >= PER_GAME_SHARE * G[p.team] && thresholds.every((t) => Math.round((10 * tot(p, t.stat)) / p.gp) / 10 >= t.min)).map((p) => p.name).sort();
 }
 export function shyClaim(text) {
   const t = plain(text);

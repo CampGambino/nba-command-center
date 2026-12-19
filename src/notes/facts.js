@@ -31,6 +31,10 @@ const plain = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const STAT = [
   ["pts", /^(?:points?|pts|ppg)$/i], ["reb", /^(?:rebounds?|rebs?|boards|rpg)$/i], ["ast", /^(?:assists?|asts?|apg)$/i],
   ["stl", /^(?:steals?|stls?|spg)$/i], ["blk", /^(?:blocks?|blks?|bpg|blocked shots)$/i], ["fg3m", /^(?:three-pointers|threes|3-pointers|3pm|3fgm)$/i],
+  // 0.370.47 (the 12/18 review, finding 9: Detroit's "one of three players this season averaging 8+ rebounds, 5+ assists and
+  // 2+ stocks (steals + blocks)" got "Stays in it tonight whatever he does" with four players at those marks): steals plus
+  // blocks, a mark of its own
+  ["stocks", /^(?:stocks?)$/i],
 ];
 const statKey = (w) => STAT.find(([, re]) => re.test(w))?.[0] || null;
 
@@ -505,7 +509,7 @@ export function tableFor(line, tables, subjectNames) {
 }
 
 const fmt = (n, like = "") => (Number.isInteger(n) ? n.toLocaleString("en-US") : /^\./.test(like) ? n.toFixed(3).replace(/^0/, "") : String(n));
-const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", fg3m: "threes", fgpct: "from the field", fg3pct: "from three", ftpct: "from the line" };
+const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", stocks: "stocks", fg3m: "threes", fgpct: "from the field", fg3pct: "from three", ftpct: "from the line" };
 
 /**
  * "One of five players averaging 18+ points, 4+ assists…": what he needs tonight to still be averaging all of it
@@ -596,6 +600,9 @@ export function clubNow(thresholdsList, games) {
 }
 export function stayInClub(thresholdsList, box, playerId) {
   if (!box || !playerId || !thresholdsList?.length) return null;
+  const k0 = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
+  // 0.370.47: "stocks" is steals plus blocks, read through a column of its own past the box's last
+  if (k0.stl != null && k0.blk != null && thresholdsList.some((t) => t.stat === "stocks")) box = { ...box, keys: [...box.keys, "stocks"], games: (box.games || []).map((g) => (g.pl?.[playerId] ? { ...g, pl: { ...g.pl, [playerId]: [...g.pl[playerId], (g.pl[playerId][k0.stl] || 0) + (g.pl[playerId][k0.blk] || 0)] } } : g)) };
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
   const g = (box.games || []).filter((x) => x.pl?.[playerId]?.[k.min] > 0 || (x.z || []).includes(String(playerId)));
   if (g.length < 3) return null;
@@ -1214,7 +1221,7 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
       // our own list: when he is not, our reading of the club is not the notes'
       const said2 = l.text.slice(l.text.search(/\baverag/i)).match(/\d+(?:\.\d+)?\+?\s+[A-Za-z3]/g) || [];
       const me = league.players[String(l.playerId)]?.name;
-      const names = n && said2.length === l.facts.thresholds.length && !/\bstocks\b|\bcombined\b|\bor\b/i.test(l.text) ? playerClub(league, l.facts.thresholds) : null;
+      const names = n && said2.length === l.facts.thresholds.length && !/\bcombined\b|\bor\b/i.test(l.text.replace(/\(steals \+ blocks\)/i, "")) ? playerClub(league, l.facts.thresholds) : null;
       if (names && names.length !== n && me && names.includes(me)) { add(`Club check: the box scores have ${names.length} ${names.length === 1 ? "player" : "players"} at those marks this season (${names.slice(0, 8).join(", ")}${names.length > 8 ? ", …" : ""}), not ${n}.`); l.clubCount = { said: n, have: names.length }; }
     }
     if (l.playerId && box?.games && k.min != null) {

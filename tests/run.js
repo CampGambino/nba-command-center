@@ -6934,10 +6934,27 @@ await bridgeChecks(ok, root);
     ok(club("McDaniels is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.") === "Club check: the box scores have 3 players at those marks this season (Jaden McDaniels, Three, Two), not 2."
       && club("McDaniels is one of three players averaging 2.0+ steals and 2.0+ blocks per game this season.") === null
       && club("He is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.", "5") === null
-      && club("McDaniels is one of two players this season averaging 2+ steals, 2+ blocks and 3+ stocks (steals + blocks).") === null
+      && club("McDaniels is one of two players this season averaging 2+ steals, 2+ blocks and 3+ stocks (steals + blocks).") === "Club check: the box scores have 3 players at those marks this season (Jaden McDaniels, Three, Two), not 2."   // 0.370.47: stocks are read
       && club("McDaniels is one of two guards averaging 2.0+ steals and 2.0+ blocks per game this season.") === null,
       "0.333.8 (finding 1): a club of players at per-game marks is recounted from every player's season (70% of his team's games), and only when every mark in the sentence was read, the club is the whole league's, and he is in our own list",
       JSON.stringify([club("McDaniels is one of two players averaging 2.0+ steals and 2.0+ blocks per game this season.")]));
+    // 0.370.47 (the 12/18 review, finding 9: Detroit's "Thompson is one of three players this season averaging 8+ rebounds, 5+
+    // assists and 2+ stocks (steals + blocks)" tagged "Stays in it tonight whatever he does" with four at those marks; its rule:
+    // "A 'one of N' club is recounted before it gets a 'stays in it' hook"): stocks are read as steals plus blocks, both for
+    // the recount and for what he needs tonight
+    {
+      const det = "Thompson is one of three players this season averaging 8+ rebounds, 5+ assists and 2+ stocks (steals + blocks).";
+      const lg2 = { games: { DET: 26, AAA: 26, BBB: 26, CCC: 26 }, players: { 7: P("Ausar Thompson", "DET", { gp: 25, reb: 210, ast: 130, stl: 40, blk: 15 }), 8: P("Giannis Antetokounmpo", "AAA", { gp: 24, reb: 260, ast: 150, stl: 25, blk: 30 }),
+        9: P("Dyson Daniels", "BBB", { gp: 26, reb: 215, ast: 140, stl: 75, blk: 12 }), 10: P("Nikola Jokić", "CCC", { gp: 25, reb: 300, ast: 260, stl: 40, blk: 12 }), 11: P("Close Miss", "CCC", { gp: 25, reb: 210, ast: 130, stl: 30, blk: 17 }) } };
+      const hook = F.checkBehind([{ text: det, playerId: "7", type: "club", facts: F.describe(det, {}), hook: { text: "Stays in it tonight whatever he does.", live: false } }], { league: lg2 })[0].hook.text;
+      const keys = ["starter", "min", "reb", "ast", "stl", "blk"], tb = { keys, games: Array.from({ length: 10 }, (_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, pl: { 7: [1, 30, 9, 6, 1, i < 9 ? 1 : 0] } })) };
+      const stay = F.stayInClub(F.thresholds(det), tb, "7"), st = stay && stay.need.find((n) => n.stat === "stocks");
+      ok(F.thresholds(det).map((t) => `${t.stat}${t.min}`).join() === "reb8,ast5,stocks2"
+        && hook === "Stays in it tonight whatever he does. Club check: the box scores have 4 players at those marks this season (Ausar Thompson, Dyson Daniels, Giannis Antetokounmpo, Nikola Jokić), not 3."
+        && stay && stay.ok === false && st && st.now === 1.9 && st.min === 2,
+        "0.370.47: \"2+ stocks (steals + blocks)\" is read as a mark of its own: a \"one of three\" club with four at its marks is recounted beside its hook, and what he needs to stay in it counts steals plus blocks",
+        JSON.stringify([F.thresholds(det), hook, stay]));
+    }
   }
   // 0.333.9 (the 12/14/26 review, finding 14): Dallas's "The 37-point victory marked Dallas' largest margin of victory this season
   // and its largest in franchise history against the Nets", from 11/8, was a top notes line 36 days on. A sentence whose
