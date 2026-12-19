@@ -465,6 +465,14 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && brk && brk.icon === "🏆 NBA RECORD" && brk.nba === true && !Object.keys(far).some((k) => /fg3m/.test(k)) && Object.values({ ...w, ...w2, ...w3 }).every((c) => !/\d+ (?:to go|away|from)\b/.test(c.text)),
         "bridge v93 (the user's go through NBA Live's note of 12/18: \"team record cards are yours\"; his 9:51 PM \"i also had to scroll along way down to see the celtics could break a single game record\"): a team inside the NBA record's window gets one watch card that says both marks when they are the same number, with nba: true and chase { stat, need, team }; a franchise mark alone has the chase and no nba; a tie or a break of the NBA record is the bridge's card with nba: true; past its own mark and inside the NBA window the one card names the NBA record; no countdown in a card's words",
         JSON.stringify([t3, as, bk, tie, asB, brk, Object.keys(far)]));
+      // v94 (NBA Live's note of 12/19, pasted by the user: "keep your card at the final as an ended card"): the watch stays at the final
+      const f28 = await go(gm({ status: "final", clock: "0:00" }, { tpm: 28, tpa: 51, ast: 49, blk: 11, fga: 85, fgm: 40, pts: 110 })), f24 = await go(gm({ status: "final", clock: "0:00" }, { tpm: 24, tpa: 51, ast: 44, blk: 11, fga: 85, fgm: 40, pts: 110 }));
+      const e3 = f28["cc-tm-tm1-BOS-most-fg3m-near"], eA = f28["cc-tm-tm1-BOS-most-ast-broke"];
+      ok(e3 && e3.text === "BOS — 28 threes at the final; the NBA record for a game, also the Celtics record, is 29 (10/22/24 vs. New York)" && e3.icon === "👀 NBA RECORD WATCH" && e3.nba === true && e3.chase === undefined && e3.live === false
+        && eA && eA.nba === true && eA.chase === undefined && /; the NBA record is 53 \(Milwaukee vs\. Detroit, Dec\. 26, 1978\)$/.test(eA.text)
+        && !Object.keys(f24).some((k) => /-near$/.test(k)),
+        "bridge v94 (NBA Live's note of 12/19, pasted by the user: \"keep your card at the final as an ended card\"; its replay of UTAH @ BOS showed NBA Live's own watch taking the place of the bridge's at the final): a team that finishes inside the NBA record's window keeps its card at the final, in the final's words, with nba: true and no chase; a franchise record card inside the window keeps its nba too; a watch on the franchise mark alone still comes down",
+        JSON.stringify([e3, eA, Object.keys(f24)]));
       teamMarksData = null;
     }
     ok(!K(A).includes("fewest") && late["cc-tm-tm1-BOS-fewest-tov-watch"]?.text === "BOS — 3 turnovers with 1:30 left: the Celtics record for the fewest in a game is 4 (3/5/13 at Philadelphia)"
@@ -1450,7 +1458,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 93,
+        && r.ctx.CC_BRIDGE.version === 94,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

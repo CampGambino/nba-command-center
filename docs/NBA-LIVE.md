@@ -261,6 +261,10 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   mark; no `name`). `<stat>` is the bridge's own (pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, oreb, dreb, ast, stl, blk,
   tov, pf); `nba` is set only for the thirteen NBA Live named (not fga, pf, nor any "fewest"). Not in v93: `wt` and `t`
   on every card.
+  **v94 (0.370.27; NBA Live's note of 12/19, pasted by the user: "keep your card at the final as an ended card"):** a team
+  that finishes inside the NBA record's window keeps its `…-near` card at the final ("BOS — 28 threes at the final; the
+  NBA record for a game, also the Celtics record, is 29 (…)"), with `nba: true`, `live: false` and no `chase`; NBA Live
+  ends it. A watch on the franchise mark alone still comes down at the final.
   **Also v92 (the user, 12/18, of two cards for Stephen Curry passing Hakeem Olajuwon: "that defeats the purpose"):** a
   pass on the all-time list or a franchise's list is told by one card, `cc-rec-<player id>-<stat>-<kind>` (the records'
   card, on tonight's live totals), whenever `records.json` holds that list's board and a pass of his on it. The Watch

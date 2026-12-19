@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.27, bridge v94 (2026-12-19): the NBA record watch stays at the final as an ended card
+
+- **What:** `docs/bridge/cc-bridge.js` `teamMarkChecks` (`nbaEnd`): a team that finishes inside the NBA record's window keeps its card (the watch's key, `…-near`) at the final, in the final's words: "BOS — 28 threes at the final; the NBA record for a game, also the Celtics record, is 29 (10/22/24 vs. New York)", with `nba: true`, no `chase`. A franchise record card inside the window keeps its `nba: true` and its mention of the NBA record at the final too. A watch on the franchise mark alone still comes down. `docs/NBA-LIVE.md` says it.
+- **Why:** NBA Live's note of 12/19, 12:27 AM, pasted by the user, after its replay of 12/18 UTAH @ BOS on v93: "keep your card at the final as an ended card ... when your watch comes down at the final, NBA Live's own watch takes its place (live for the 2-minute final grace, then ended). Ended or not, your card holds NBA Live's back, so ending it instead of dropping it is all it takes."
+- **Test:** 1 new bridge check, failing on v93 (with the two version checks). 2,075 pass. No game is on (rule 21).
+- **Unproven:** unseen in NBA Live. The bridge does not end the card itself: it keeps sending it with `live: false` and NBA Live ends it after its two minutes, as it does every `cc-` card at a final. The final's wording is Claude's.
+
 ## 0.370.26, bridge v93 (2026-12-19): the NBA record for a team in a game is the bridge's card, held on top while close
 
 - **What:** `docs/bridge/cc-bridge.js` `teamMarkChecks` (`TM_NBA_NEAR`, `TM_CHASE`; `liveOwns` and the read of NBA Live's `NBA_TEAM_RECORDS` are gone). A team inside the NBA record's window gets "👀 NBA RECORD WATCH"; a tie or a break is the bridge's "🏆" card whether or not NBA Live has its own table. Each carries `nba: true`, which NBA Live 2026.12.18.1 reads to keep its own card for that team and stat off the panel. When the franchise mark is the NBA record's number (the Celtics', Bucks' and Grizzlies' 29 threes) it is one card: "BOS — 26 threes, chasing the NBA record for a game, also the Celtics record (29, 10/22/24 vs. New York)". Past its own mark and inside the NBA window, the franchise card names the NBA record. A watch carries `chase: { stat, need, team }` for points, rebounds, assists, threes, steals and blocks, so NBA Live holds it on top while close; a franchise mark alone has the chase and no `nba`. `docs/NBA-LIVE.md` says all of it. Also corrected: 0.370.25's entry said the games-played table had 343 rows; it has 342.
