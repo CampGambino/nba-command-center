@@ -995,7 +995,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box, cbox)), box, past, comebacks), box), league)), league), league), league, box), { box, cbox }), { box, league });
+  }), box, cbox, past)), box, past, comebacks), box), league)), league), league), league, box), { box, cbox }), { box, league });
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -1775,10 +1775,10 @@ export function firstMiss(box, playerId, st) {
   const i = played.findIndex((g) => !st.test(g.pl[playerId], k));
   return i < 0 ? null : { game: i + 1, d: played[i].d };
 }
-export function checkStreaks(lines, box, cbox = null) {
+export function checkStreaks(lines, box, cbox = null, past = null) {
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   for (const l of lines || []) {
-    if (!l.playerId) { checkTeamStreak(l, box); continue; }
+    if (!l.playerId) { if (!checkTeamStatRun(l, box, past)) checkTeamStreak(l, box); continue; }
     const st = statedStreak(l.text);
     // 0.237.0 (the user, 12/4, of Wembanyama's "a block and a steal in 10 straight games to start a season": "the start a
     // season is the giveaway, and if he didn't do it in any of the first 10 games this season, then it doesn't apply this
@@ -1871,6 +1871,54 @@ export function teamRuns(box) {
   const gs = (box?.games || []).filter((g) => g.pf != null && g.pa != null && g.pf !== g.pa).sort((a, b) => (a.d < b.d ? -1 : 1)), runs = [];
   for (const g of gs) { const k = g.pf > g.pa ? "W" : "L", r = runs[runs.length - 1]; if (r && r.kind === k) { r.n++; r.to = g.d; } else runs.push({ kind: k, n: 1, from: g.d, to: g.d, after: null }); if (runs.length > 1 && runs[runs.length - 1].n === 1) runs[runs.length - 2].after = g; }
   return runs;
+}
+// ---------- A team's run of games at a mark (0.370.48) ----------
+// The 12/18 review, finding 9: Miami's "dating back to last season, Miami has now done so in 29 consecutive games, the
+// second-longest overall 100-point streak in team history" and Brooklyn's "made at least 10 3-pointers in a franchise-record
+// 26 consecutive games" were both left "The notes' count, not checked against the results"; its rule: "A team's 100-point
+// run is checked against this season's and last season's results." A team's run of games scoring N+ points or making N+
+// threes is counted back from its last game: this season's box scores, then (points only, when the line goes back into last
+// season) last season's results.
+/** -> { stat: "pts" | "fg3m", min, n, back } for a team's run of games at a mark, else null. */
+export function statedTeamStatRun(text) {
+  const t = plain(text);
+  if (/\b(?:snapped|ended|came to an end|was halted)\b|\ballow(?:ed|ing|s)?\b|\bheld\b|\bopponents?\b|\bhome\b|\broad\b|\baway\b|\bagainst\b|\bversus\b|\bvs\.?\s/i.test(t)) return null;
+  const nM = t.match(new RegExp(`\\b${CNT} ${RUN} games\\b`, "i")), n = nM && countOf(nM[1]);
+  if (!n || n < 3) return null;
+  const pM = t.match(/\b(\d{2,3})(?:\+|-plus)?-point (?:streak|games?|run)\b/i) || t.match(/\b(?:scored|scoring|score|put up|posted|tallied|reached) (?:at least |(?:a minimum of )?)(\d{2,3})(?:\+|-plus| or more)? points\b/i);
+  const tM = t.match(/\b(?:made|making|hit|hitting|knocked down|connected on|drained) (?:at least )?(\d{1,2})(?:\+|-plus| or more)? (?:3-pointers|three-pointers|threes|triples|3s)\b/i);
+  if (!!pM === !!tM) return null;
+  const thisOnly = /\bsince (?:Oct|Nov|Dec)[a-z]*\.? \d|\bthis season\b|\bto (?:start|open|begin) the season\b/i.test(t) && !/\blast season\b/i.test(t);
+  return { stat: pM ? "pts" : "fg3m", min: +(pM || tM)[1], n, thisOnly, back: /\b(?:dating back to|since|going back to|including|from) last season\b|\bover (?:the )?(?:last )?two seasons\b/i.test(t) };
+}
+function checkTeamStatRun(l, box, past) {
+  if (l.player || l.playerId || l.type !== "streak") return false;
+  const st = statedTeamStatRun(l.text);
+  if (!st || !box?.games?.length) return false;
+  const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
+  const val = (g) => (st.stat === "pts" ? g.pf : k.fg3m == null ? null : Object.values(g.pl || {}).reduce((a, r) => a + (Number(r[k.fg3m]) || 0), 0));
+  const games = box.games.filter((g) => g.pf != null && val(g) != null).sort((a, b) => a.d.localeCompare(b.d));
+  if (!games.length) return false;
+  const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, word = st.stat === "pts" ? `${st.min}+ points` : `${st.min}+ threes`, lastD = games[games.length - 1].d;
+  let tail = 0; for (let i = games.length - 1; i >= 0 && val(games[i]) >= st.min; i--) tail++;
+  let before = 0, pastNote = "";
+  const prior = st.stat === "pts" && tail === games.length && Array.isArray(past) ? past.filter((g) => g.reg !== false && g.pf != null).sort((a, b) => a.d.localeCompare(b.d)) : [];
+  if (prior.length) { for (let i = prior.length - 1; i >= 0 && prior[i].pf >= st.min; i--) before++; pastNote = before ? ` and the last ${before} of last season` : ""; }
+  const now = tail + before, thisPart = tail === games.length ? `all ${tail} this season` : `${tail}`;
+  l.teamStatRun = { stat: st.stat, min: st.min, said: st.n, now };
+  if (now === st.n) { l.tag = `Active streak · ${st.n}`; l.hook = { text: `Checked against the results: ${st.n} straight games with ${word} (${thisPart}${pastNote}, through ${md(lastD)}). ${st.n + 1} with ${word} tonight.`, live: true }; return true; }
+  if (now > st.n) { l.tag = `Now ${now} straight`; l.hook = { text: `The notes are behind: the results have ${now} straight games with ${word} (${thisPart}${pastNote}, through ${md(lastD)}). ${now + 1} with ${word} tonight.`, live: true }; return true; }
+  if (tail === games.length && !prior.length && !st.thisOnly) {
+    l.tag = `Streak · ${st.n} (notes)`;
+    l.hook = { text: `This season agrees: ${word} in all ${tail} games (through ${md(lastD)}); the rest of the count is from last season, not checked.`, live: false, unchecked: true };
+    return true;
+  }
+  const end = tail < games.length ? games[games.length - 1 - tail] : null;
+  l.tag = "Streak over";
+  l.hook = { text: tail === 0 && end
+    ? `No longer true: the run ended on ${md(end.d)} (${val(end)} ${st.stat === "pts" ? "points" : "threes"} vs. ${end.opp}).`
+    : `Does not match the results: the notes say ${st.n} straight games with ${word}; the results have ${now}${!end && st.thisOnly ? `, every game this season` : ""}${end ? `, since ${val(end)} ${st.stat === "pts" ? "points" : "threes"} vs. ${end.opp} on ${md(end.d)}` : ""} (through ${md(lastD)}).`, live: false, stale: true };
+  return true;
 }
 function checkTeamStreak(l, box) {
   if (l.player || l.type !== "streak") return;

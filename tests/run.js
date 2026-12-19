@@ -4569,6 +4569,30 @@ await bridgeChecks(ok, root);
   ], box);
   ok(lines[1].tag === "Now 12 straight" && /box scores have it at 12 straight double-doubles through 11\/12 \(every game he has played this season\), so where this line ranks it is out of date\. 13 if he does it again tonight\./.test(lines[1].hook.text) && !lines[2].streakNow, "streak check: a line behind the box scores says so, with the count and what tonight makes it", lines[1].hook?.text);
   {
+    // 0.370.48 (the 12/18 review, finding 9: Miami's "dating back to last season, Miami has now done so in 29 consecutive games"
+    // and Brooklyn's "made at least 10 3-pointers in a franchise-record 26 consecutive games" were "not checked"; its rule: "A
+    // team's 100-point run is checked against this season's and last season's results")
+    const mia = "It is also their longest single-season 100-point streak in team history. Additionally, dating back to last season, Miami has now done so in 29 consecutive games, the second-longest overall 100-point streak in team history.";
+    const bkn = "They have made at least 10 3-pointers in a franchise-record 26 consecutive games since Oct. 21.";
+    const tg = (i, pf, t3) => ({ d: `2026-${i < 10 ? "10" : "11"}-${String((i % 10) + 10).padStart(2, "0")}`, opp: "XXX", pf, pa: 99, pl: { 1: [1, 30, 20, 3, 6, Math.floor(t3 / 2)], 2: [1, 30, 20, 3, 6, t3 - Math.floor(t3 / 2)] } });
+    const tbox = (pfs, t3s) => ({ keys: ["starter", "min", "pts", "fgm", "fga", "fg3m"], games: pfs.map((pf, i) => tg(i, pf, t3s[i])) });
+    const past = [{ d: "2026-04-01", opp: "A", pf: 95, pa: 90, reg: true }, ...[0, 1, 2].map((i) => ({ d: `2026-04-1${i}`, opp: "B", pf: 104, pa: 90, reg: true })), { d: "2026-04-25", opp: "C", pf: 88, pa: 101, reg: false }];
+    const run = (text, box, p = null) => { const l = { text, type: "streak", tag: "Notes", team: "MIA" }; F.checkStreaks([l], box, null, p); return l; };
+    const all26 = tbox(Array(20).fill(110), Array(20).fill(12));
+    const a = run(mia, tbox(Array(20).fill(110), Array(20).fill(12)), past), b = run(mia.replace("29", "23"), all26, past), c = run(bkn.replace("26", "18"), all26), c2 = run(bkn, all26), d = run(bkn, tbox([...Array(19).fill(110), 108], [...Array(17).fill(12), 9, 11, 12]));
+    const e = run(mia.replace("29", "24"), tbox([...Array(19).fill(110), 98], Array(20).fill(12)), past), f = run(mia, all26);
+    ok(F.statedTeamStatRun(mia)?.stat === "pts" && F.statedTeamStatRun(mia).min === 100 && F.statedTeamStatRun(mia).n === 29 && F.statedTeamStatRun(bkn)?.stat === "fg3m" && F.statedTeamStatRun(bkn).min === 10 && F.statedTeamStatRun("The Spurs have won 9 straight games.") === null
+      && b.tag === "Active streak · 23" && /Checked against the results: 23 straight games with 100\+ points \(all 20 this season and the last 3 of last season, through 11\/19\)/.test(b.hook.text)
+      && a.tag === "Streak over" && /the notes say 29 straight games with 100\+ points; the results have 23/.test(a.hook.text)
+      && c.tag === "Now 20 straight" && /20 straight games with 10\+ threes \(all 20 this season, through 11\/19\)/.test(c.hook.text)
+      && c2.tag === "Streak over" && /the notes say 26 straight games with 10\+ threes; the results have 20, every game this season \(through 11\/19\)/.test(c2.hook.text)
+      && d.tag === "Streak over" && /the results have 2, since 9 threes vs\. XXX on 11\/17/.test(d.hook.text)
+      && e.tag === "Streak over" && /No longer true: the run ended on 11\/19 \(98 points vs\. XXX\)/.test(e.hook.text)
+      && f.tag === "Streak · 29 (notes)" && /This season agrees: 100\+ points in all 20 games/.test(f.hook.text),
+      "0.370.48: a team's run of 100-point games or 10-three games is counted from its box scores, and a 100-point run back into last season's results (a playoff game is not one)",
+      JSON.stringify([a, b, c, c2, d, e, f].map((l) => [l.tag, l.hook?.text])));
+  }
+  {
     // 0.370.45 (the 12/18 review, finding 9: LaMelo Ball's "multiple threes in nine consecutive games against the Lakers" tagged
     // "Streak over", "the box scores have 4", counted over his last games against everyone): a run against one team is
     // counted over his games against that team, this season's and his career's
