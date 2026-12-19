@@ -1274,7 +1274,7 @@ try {
       const teamOf = (id, t) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : t);
       const tables = {};
       const { slimTable } = await import("../src/anticipate/prep.js");   // 0.353.0: no Team column in a players' table
-      const withTb = (l) => { if (!l.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
+      const withTb = (l) => { if (!l.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0); if (!table) return rest; const id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
       const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes, deep: await loadDeep() })].map(withTb);
       const lastB = lastNightCounts({ rows, names: NAMES, teamOf }).map(withTb);
       // 0.206.1 (the user, 12/1: "were these rectified?"): the gaps named on 12/1 and the patterns asked about (src/situations/gaps.js)
@@ -1448,7 +1448,7 @@ try {
       let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* the first table today */ }
       let n = 0;
       const { slimTable } = await import("../src/anticipate/prep.js");
-      const conv = (l) => { if (!l?.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); T.tables[id] = table; n++; return { ...rest, tb: id }; };
+      const conv = (l) => { if (!l?.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0); if (!table) return rest; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; n++; return { ...rest, tb: id }; };
       for (let i = 0; i < prep.lines.length; i++) prep.lines[i] = conv(prep.lines[i]);
       if (Array.isArray(finds)) for (let i = 0; i < finds.length; i++) finds[i] = conv(finds[i]);
       for (let i = 0; i < lastNight.length; i++) lastNight[i] = conv(lastNight[i]);   // 0.361.0: last night's too (a quarter's list since 1996-97)
@@ -1932,12 +1932,14 @@ try {
       const tf = path.join(root, "docs", "data", "tables.json");
       let T = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf, "utf8")); if (r.today === today) T = r; } catch { /* first table today */ }
       const { slimTable } = await import("../src/anticipate/prep.js");
-      const slimC = (i) => { const { table: t0, runs: _runs, ...rest } = i; if (!t0) return rest; const table = slimTable(t0), id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
+      const slimC = (i) => { const { table: t0, runs: _runs, ...rest } = i; if (!t0) return rest; const table = slimTable(t0); if (!table) return rest; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
+      // 0.370.24: a matchup item's own table (a run against tonight's opponent: its games) goes the same way
+      const ownTb = (i) => { if (!i.table) return i; const { table: t0, ...rest } = i; const table = slimTable(t0); if (!table) return rest; const id = hashKey(JSON.stringify(table)); T.tables[id] = table; return { ...rest, tb: id }; };
       // 0.206.1: both teams' records in games close in the last two minutes (Game Flow's l2m table), when far apart
       let l2m = null; try { l2m = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "flowstats.json"), "utf8")).l2m; } catch { l2m = null; }
       const { closeGames } = await import("../src/situations/gaps.js");
       const close = closeGames({ l2m, slate: tonight });
-      for (const g of m) g.items = [...g.items, ...(C.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).map(slimC),
+      for (const g of m) g.items = [...g.items.map(ownTb), ...(C.games.find((x) => x.away === g.away && x.home === g.home)?.items || []).map(slimC),
         ...close.filter((x) => x.key === `close|${g.away}|${g.home}`).map((x) => ({ ...x, tag: "Close games" }))].sort((a, b) => b.score - a.score);
       fs.writeFileSync(tf, JSON.stringify(T));
       console.log(`streak vs streak: ${C.games.reduce((a, g) => a + g.items.length, 0)} lines for tonight's games`);

@@ -18,6 +18,7 @@ import { seriesItems } from "./series.js";
 import { pairHistory, runsOf, bestMargins } from "./pairs.js";
 import { CUP_TITLE_DATES } from "../situations/results.js";
 import { md, nick, poss } from "../text.js";
+import { gamesTable } from "../anticipate/prep.js";
 
 const FIRST = "2016-17";
 // The season a date belongs to; the 2020 bubble (July to October 2020) finished 2019-20.
@@ -335,7 +336,12 @@ export function playerItems({ id, name, team, opp, logs, teamFiles, today, minGa
       : top.what === "a loss" ? `${who}'s teams have lost ${top.n} straight against the ${nick(opp)} with him playing${top.all ? `, every game ${scope}` : ""}.`
       : `${who} has ${top.what} in ${top.n} straight games against the ${nick(opp)}${top.all ? `, every game ${scope}` : ""}.`;
     // dates (0.238.0): a win or loss run's games, so a run inside the team's own series streak can be told with it
-    items.push({ kind: "matchup", team, player: name, text, tag: `Streak vs ${opp} · ${top.n}`, score: top.score, active: true, ...(top.what === "a win" || top.what === "a loss" ? { dates: vsPlayed.slice(-top.n).map((r) => r[C.date]), run: { res: top.what === "a win" ? "W" : "L", n: top.n } } : {}) });
+    // 0.370.24 (the user, 12/18, of "Streak vs UTA · 4: Jayson Tatum has 25+ points in 4 straight games against the Jazz" and
+    // Austin Reaves's against Minnesota: "why is the jayson tatum/austin reaves stat not have a table with the game logs?"):
+    // a stat run's games, newest first, as the table under a line about tonight's opponent has them (prep.js `gamesTable`)
+    const statRun = top.what !== "a win" && top.what !== "a loss";
+    const table = statRun ? gamesTable(`${name} vs. ${opp}: his last ${top.n} games`, vs.slice(-top.n).reverse().map((r) => ({ d: r[C.date], min: r[C.min], pts: r[C.pts], reb: r[C.reb], ast: r[C.ast], fg3m: r[C.fg3m] }))) : null;
+    items.push({ kind: "matchup", team, player: name, text, tag: `Streak vs ${opp} · ${top.n}`, score: top.score, active: true, ...(table ? { table } : {}), ...(top.what === "a win" || top.what === "a loss" ? { dates: vsPlayed.slice(-top.n).map((r) => r[C.date]), run: { res: top.what === "a win" ? "W" : "L", n: top.n } } : {}) });
   }
   // The last meeting, when big.
   const lastG = vs[vs.length - 1];

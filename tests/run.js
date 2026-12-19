@@ -9030,6 +9030,55 @@ await bridgeChecks(ok, root);
     ml?.text);
 }
 
+// ---------- 0.370.24: tables cut to their top, no table for a list of one, a run's games, a line about tonight's opponent is not old, a percentage worth two makes (the user, 12/18) ----------
+{
+  const P0 = await import("../src/anticipate/prep.js"), P = new Proxy(P0, { get: (o, k) => o[k] ?? (() => ({ cols: [], rows: [] })) });
+  const reb = { title: "Rebounds since 11/27", cols: ["#", "Player", "Team", "G", "Total", "A game"], hi: 8,
+    rows: [[1, "A", "MIA", 8, 108, "13.5"], [2, "B", "LAC", 9, 106, "11.8"], [3, "C", "SAS", 8, 101, "12.6"], [4, "D", "DAL", 7, 97, "13.9"], [4, "E", "POR", 9, 97, "10.8"], [6, "F", "NYK", 8, 96, "12.0"], [6, "G", "UTA", 8, 96, "12.0"], [8, "H", "MIA", 9, 89, "9.9"], [9, "I", "DEN", 9, 86, "9.6"], [10, "J", "ATL", 9, 81, "9.0"]] };
+  const top5 = P.slimTable(reb), lead = P.slimTable({ ...reb, hi: 0 });
+  const far = P.slimTable({ title: "Most games with 6+ blocks", cols: ["#", "Player", "Games"], hi: 0, rows: [[1, "A", 12], [2, "B", 11], [2, "C", 11], [4, "D", 5], [5, "E", 4], [6, "F", 3]] });
+  const near = P.slimTable({ title: "t", cols: ["#", "Player", "Games"], hi: 0, rows: [[1, "A", 12], [2, "B", 11], [2, "C", 11], [4, "D", 10], [5, "E", 4], [6, "F", 3]] });
+  const tie5 = P.slimTable({ title: "t", cols: ["#", "Team", "Games"], hi: 1, rows: [[1, "A", 9], [2, "B", 8], [3, "C", 7], [4, "D", 6], [5, "E", 5], [5, "F", 5], [7, "G", 4]] });
+  const tie3 = P.slimTable({ title: "t", cols: ["#", "Player", "Games"], hi: 0, rows: [[1, "A", 8], [2, "B", 4], [2, "C", 4], [4, "D", 3], [4, "E", 3], [4, "F", 3], [4, "G", 3]] }), tieAll = P.slimTable({ title: "t", cols: ["#", "Player", "Games"], hi: 0, rows: [[1, "A", 6], [2, "B", 2], [3, "C", 1], [3, "D", 1], [3, "E", 1], [3, "F", 1], [7, "G", 0]] });
+  const linked = P.slimTable({ title: "15-game stretches", link: "https://example.com", cols: ["Player", "Season"], rows: [["A", "2026-27"]] });
+  const one = P.slimTable({ title: "Players this season with 300 rebounds, 35 steals and 55 threes", cols: ["Player", "Team", "G", "Rebounds", "Steals", "Threes"], rows: [["Victor Wembanyama", "SAS", 26, 326, 36, 57]] });
+  const two = P.slimTable({ title: "Players this season with …", cols: ["Player", "Team", "G", "Rebounds"], rows: [["A", "SAS", 26, 326], ["B", "DEN", 26, 301]] });
+  const log1 = P.slimTable({ title: "X vs. CHI: his last 1 games", cols: ["Date", "Min", "Pts", "Reb", "Ast", "3PM"], rows: [["11/11/26", 32, 32, 9, 1, 2]] });
+  ok(top5?.rows?.length === 6 && top5.rows.map((r) => r[0]).join() === "1,2,3,4,4,9" && top5.hi === 5 && top5.rows[5][1] === "I" && top5.cols.join() === "#,Player,G,Total,A game" && lead?.rows?.length === 5 && lead.hi === 0
+    && far?.rows?.length === 3 && near?.rows?.length === 5 && tie5?.rows?.length === 4 && tie5.hi === 1 && tie3?.rows?.length === 3 && tieAll?.rows?.length === 6 && P0.TABLE_TOP?.rows === 5 && P0.TABLE_TOP?.lead === 3,
+    "line tables (0.370.24; the user, 12/18, of the ten rows under \"Since 11/27, Giannis Antetokounmpo leads the league in total rebounds\": \"in most cases on the table, a top-5 should suffice. if the top 3 are far enough away from the rest of the pack, then top 3 is good enough\"): a ranked table shows five places (no place is cut in two: back to the place above when that leaves three rows, else on through the level rows), three when the drop to 4th is at least twice the top three's spread and a tenth of the 3rd's number, and the line's own row under them when it is further down",
+    JSON.stringify([top5?.rows?.map((r) => r[0]), top5?.hi, lead?.rows?.length, far?.rows?.length, near?.rows?.length, tie5?.rows?.length, tie3?.rows?.length, tieAll?.rows?.length]));
+  ok(one === null && two?.rows?.length === 2 && log1?.rows?.length === 1 && linked?.rows?.length === 1,
+    "line tables (0.370.24; the user, 12/18, of the one-row table under \"Players this season with 300 rebounds, 35 steals and 55 threes: Victor Wembanyama. Nobody else\": \"if a player is the only player, he doesn't get a table since he is the only player\"): a list of one is no table; a list of two, a game log of one game and a table that carries a link to its source still are",
+    JSON.stringify([one, two?.rows?.length, log1?.rows?.length]));
+  // a run against tonight's opponent carries its games
+  const M = await import("../src/records/matchup.js"), rows = [];
+  ["BOS", "NYK", "MIA", "CHI", "ATL", "TOR", "PHI", "MIL", "IND"].forEach((o, k) => { for (let i = 0; i < 4; i++) rows.push([`2025-0${i + 1}-${10 + k}`, o, 1, "L", 2, 36, 24, 5, 3, 1, 0, 2]); });
+  [["2025-03-05", 22, 30], ["2025-11-01", 27, 34], ["2026-01-09", 31, 36], ["2026-03-12", 26, 33], ["2026-11-20", 29, 35]].forEach(([d, pts, min]) => rows.push([d, "UTA", 1, d < "2026-02" ? "W" : "L", 2, min, pts, 6, 4, 1, 0, 3]));
+  const it = M.playerItems({ id: "7", name: "Jay Tate", team: "BOS", opp: "UTA", logs: { players: { 7: rows.sort((a, b) => (a[0] < b[0] ? -1 : 1)) } }, teamFiles: {}, today: "2026-12-18" }).find((i) => /^Streak vs UTA/.test(i.tag || ""));
+  ok(it && /has 25\+ points in 4 straight games against the Jazz/.test(it.text) && it.table?.title === "Jay Tate vs. UTA: his last 4 games" && it.table.cols.join() === "Date,Min,Pts,Reb,Ast,3PM"
+    && it.table.rows.map((r) => r.join(" ")).join("|") === "11/20/26 35 29 6 4 3|3/12/26 33 26 6 4 3|1/9/26 36 31 6 4 3|11/1/25 34 27 6 4 3"
+    && /g\.items\.map\(ownTb\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "matchups (0.370.24; the user, 12/18, of \"Streak vs UTA · 4: Jayson Tatum has 25+ points in 4 straight games against the Jazz\" and Austin Reaves's against Minnesota: \"why is the jayson tatum/austin reaves stat not have a table with the game logs?\"): a stat run against tonight's opponent carries its games, newest first, and the build files the table",
+    JSON.stringify([it?.text, it?.table]));
+  // a line about tonight's opponent is not marked down for age
+  const BQ = await import("../src/anticipate/briefing.js");
+  const acuff = BQ.lineRankParts({ kind: "vsopp", player: "Darius Acuff Jr.", score: 3.8, applies: true, rare: true }, { prom: 0.8, age: 5 }), old = BQ.lineRankParts({ kind: "season", player: "Darius Acuff Jr.", score: 3.8 }, { prom: 0.8, age: 5 });
+  const fresh = BQ.lineRankParts({ kind: "vsopp", player: "Darius Acuff Jr.", score: 3.8 }, { prom: 0.8, age: 0 });
+  ok(acuff.fresh === 0 && old.fresh === -0.5 && fresh.fresh === 0.35 && BQ.AGELESS.has("vsopp")
+    && fs.readFileSync(path.join(root, "docs", "lib", "anticipate", "briefing.js"), "utf8") === fs.readFileSync(path.join(root, "src", "anticipate", "briefing.js"), "utf8"),
+    "ranking (0.370.24; the user, 12/18, of \"Darius Acuff Jr. has scored 30+ against NOP all 3 times this season\" at #91, half a point down as a line first ranked on 12/13: \"why is this not higher? he's played them three times already out of a possible 4 ... while matched up with them tonight?\"): a line about tonight's opponent is not marked down for the days since it was first ranked (new on its first day, as before; other kinds as before)",
+    JSON.stringify([acuff.fresh, old.fresh, fresh.fresh]));
+  // a percentage beside the line's own stat is worth two makes
+  const SP = await import("../src/situations/splits.js"), rs = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rs.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const SL = SP.splitLines({ rows: rs.filter((g) => g.d <= "2026-12-15"), names: JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names, last: JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8")), slate: [] }).filter((l) => l.player && l.cmp);
+  const worth = (r) => (Math.abs(r.now - r.was) / 100) * Number(String(r.made).split("-")[1]), side = SL.flatMap((l) => l.cmp.rows.slice(1).filter((r) => r.pct).map((r) => [l.cmp.head, r]));
+  ok(SP.SPLITS.showMakes === 1.5 && SL.length >= 40 && side.length >= 5 && side.every(([, r]) => worth(r) >= 1.5 && Math.abs(r.now - r.was) >= SP.SPLITS.showPct) && SL.every((l) => l.cmp.rows.every((r) => !("att" in r))),
+    "splits (0.370.24; the user, 12/18, of Giannis Antetokounmpo's 4th quarters, kept for 3.4 points a game against 6.3, with \"50.0% 9-18\" in red beside 55.2%: \"is 50% much different than 55.2%? what is the calibrator to note when something is notably different?\"): a percentage beside the line's own stat is shown only when the gap is worth a make and a half or more on the window's attempts (one make in 18 is not), as well as 5 points",
+    JSON.stringify([side.length, side.filter(([, r]) => worth(r) < 1.5).slice(0, 3)]));
+}
+
 // ---------- 0.190.0: checkpoints ----------
 {
   const C = await import("../src/situations/checkpoints.js");
@@ -14416,9 +14465,9 @@ fs.mkdirSync(snapDir, { recursive: true });
 // consecutive games"; "for the one player everything, could you display which number each note is on the command center")
 {
   const PR = await import("../src/anticipate/prep.js"), CO = await import("../src/situations/concepts.js");
-  const t1 = PR.slimTable({ title: "x", cols: ["#", "Player", "Team", "G"], rows: [[1, "A B", "MIA", 8], [2, "C D", "SAS", 8]], hi: 0 }), t2 = PR.slimTable({ title: "y", cols: ["#", "Team", "Games"], rows: [[1, "MIA", 8]] });
+  const t1 = PR.slimTable({ title: "x", cols: ["#", "Player", "Team", "G"], rows: [[1, "A B", "MIA", 8], [2, "C D", "SAS", 8]], hi: 0 }), t2 = PR.slimTable({ title: "y", cols: ["#", "Team", "Games"], rows: [[1, "MIA", 8], [2, "SAS", 7]] });   // two rows from 0.370.24: a list of one is no table
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
-  ok(t1.cols.join() === "#,Player,G" && t1.rows[0].join() === "1,A B,8" && t1.hi === 0 && t2.cols.join() === "#,Team,Games" && (sj.match(/const table = slimTable\(t0\)/g) || []).length === 3,
+  ok(t1.cols.join() === "#,Player,G" && t1.rows[0].join() === "1,A B,8" && t1.hi === 0 && t2.cols.join() === "#,Team,Games" && (sj.match(/const table = slimTable\(t0\)/g) || []).length === 4,   // 0.370.24: and a matchup item's own table
     "0.353.0: a line's table of players has no Team column (a table of teams keeps it), in each of the build's three places that store a line's table", JSON.stringify([t1, t2.cols]));
   // the minutes run: 12 games; one player at 34+ in all 12, two in the last 7, one in the last 3
   const day = (i) => new Date(Date.UTC(2026, 10, 1) + i * 2 * 864e5).toISOString().slice(0, 10);

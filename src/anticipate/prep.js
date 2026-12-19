@@ -47,10 +47,55 @@ export function gamesTable(title, games, { mark = null, markCol = null, cap = TA
  * without the Team column in this table to create more room for data"): a line's table of players has no Team column, whichever
  * finder made it. A table of teams keeps its own.
  */
+export const TABLE_TOP = { rows: 5, lead: 3, gap: 2, rel: 0.1 };
+const tnum = (x) => (typeof x === "number" ? x : /^-?[\d,]*\.?\d+$/.test(String(x ?? "").trim()) ? Number(String(x).replace(/,/g, "")) : NaN);
+/** The column a ranked table is ordered by: the numeric one where two rows share a place exactly when they share a value. */
+function rankedBy(t) {
+  for (let j = 1; j < t.cols.length; j++) {
+    if (t.cols[j] === "G" || /rank/i.test(t.cols[j])) continue;
+    const v = t.rows.map((r) => tnum(r[j]));
+    if (v.some(Number.isNaN)) continue;
+    if (t.rows.every((r, k) => !k || (String(r[0]) === String(t.rows[k - 1][0])) === (v[k] === v[k - 1])) && new Set(v).size > 1) return j;
+  }
+  return -1;
+}
+/**
+ * 0.370.24 (the user, 12/18, of the ten rows under "Since 11/27, Giannis Antetokounmpo leads the league in total rebounds":
+ * "in most cases on the table, a top-5 should suffice. if the top 3 are far enough away from the rest of the pack, then top 3
+ * is good enough"): a ranked table (first column "#") shows its first five places, or its first three when the drop from 3rd
+ * to 4th is at least twice the spread of the top three and at least a tenth of the 3rd's number (TABLE_TOP.gap and .rel,
+ * Claude's sizes). No place is cut in two, and the line's own row is added under them when it is further down.
+ */
+function topRows(t) {
+  let keep = TABLE_TOP.rows;
+  const j = rankedBy(t);
+  if (j >= 0 && t.rows.length > TABLE_TOP.lead) {
+    const v = (k) => tnum(t.rows[k][j]), L = TABLE_TOP.lead, d13 = Math.abs(v(0) - v(L - 1)), d34 = Math.abs(v(L - 1) - v(L));
+    if (d34 > 0 && d34 >= TABLE_TOP.gap * d13 && d34 >= TABLE_TOP.rel * Math.abs(v(L - 1))) keep = L;
+  }
+  // rows level across the cut: back to the last place that ends at or above it when that leaves three rows or more
+  // (1, 2, 2, 4, 4, 4, 4 shows three), else on through the rows that are level (1, 2, then four level at 3rd: all six)
+  const same = (k) => k < t.rows.length && String(t.rows[k][0]) === String(t.rows[k - 1][0]);
+  if (same(keep)) { let back = keep; while (back > 0 && same(back)) back--; if (back >= TABLE_TOP.lead) keep = back; else while (same(keep)) keep++; }
+  if (keep >= t.rows.length) return t;
+  const rows = t.rows.slice(0, keep);
+  let hi = t.hi;
+  if (Number.isInteger(hi) && hi >= keep && t.rows[hi]) { rows.push(t.rows[hi]); hi = rows.length - 1; }
+  return { ...t, rows, ...(t.hi != null ? { hi } : {}) };
+}
+/**
+ * A line's table as the page gets it. 0.353.0: no Team column in a players' table. 0.370.24: a ranked table is cut to its top
+ * (topRows), and a list of one is no table (the user, 12/18, of the one-row table under "Players this season with 300
+ * rebounds, 35 steals and 55 threes: Victor Wembanyama. Nobody else": "if a player is the only player, he doesn't get a table
+ * since he is the only player"): null, and the line keeps no table button. A game log of one game is still a table.
+ */
 export function slimTable(t) {
-  const i = t?.cols ? t.cols.indexOf("Team") : -1;
-  if (i < 0 || !t.cols.includes("Player")) return t;
-  return { ...t, cols: t.cols.filter((_, j) => j !== i), rows: t.rows.map((r) => r.filter((_, j) => j !== i)) };
+  if (!t?.cols) return t;
+  const i = t.cols.indexOf("Team");
+  let out = i < 0 || !t.cols.includes("Player") ? t : { ...t, cols: t.cols.filter((_, j) => j !== i), rows: t.rows.map((r) => r.filter((_, j) => j !== i)) };
+  if (!out.cols.includes("Date") && !out.link && (out.rows || []).length <= 1) return null;   // a table that carries a link to its source keeps it (Claude's, his to change)
+  if (out.cols[0] === "#" && out.rows.length > TABLE_TOP.lead) out = topRows(out);
+  return out;
 }
 
 function sum(games) {

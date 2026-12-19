@@ -27,7 +27,7 @@
 // statistician would call rare, so the size of the slide decides and the chance only keeps out plain noise: a slide in
 // points a stretch (a quarter or more down, and 1.5+), in his shooting (12+ points of percentage on 15+ shots) or from
 // three (15+ points on 10+ threes), with a chance of 1 in 10 or less for the strongest of them. Ranked, not cut further.
-export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 12, rankPpg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, minBase3a: 10, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5, showPct: 5, showPts: 0.1 };   // ppg: 12 from 0.370.16 (the user, 12/18: "can drop 15 points a game to count as scorer to 12 points"; 15 before, Claude's), rankPpg: the rank's lift is still measured from 15; ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
+export const SPLITS = { bigPts: 0.4, bigFg: 0.15, big3: 0.2, sdFloor: 3, ppg: 12, rankPpg: 15, windows: [5, 6, 7, 8, 10], minBase: 8, minBaseFga: 20, minBase3a: 10, p: 0.1, drop: 0.75, dropPts: 1.5, rise: 1.4, risePts: 2.5, fgGap: 0.12, fgMin: 15, threeGap: 0.15, threeMin: 10, ownMin: 6, ownFew: 3, ownShare: 0.5, showPct: 5, showPts: 0.1, showMakes: 1.5 };   // ppg: 12 from 0.370.16 (the user, 12/18: "can drop 15 points a game to count as scorer to 12 points"; 15 before, Claude's), rankPpg: the rank's lift is still measured from 15; ownMin: 8 in 0.227.0 (mine); 6 from 0.238.0 (the 12/4 review, direction only); from 0.239.0 (the user: "can switch to this season") this season alone is the baseline
 // 0.187.0 (the user, 11/28: "build it", of every quarter and each half per player; "same for teams"): every quarter, both
 // halves and clutch time. "Short" is the word in "he didn't play in the 4th".
 const Q = (n, ord) => ({ say: (k) => `in the ${ord} quarter of his last ${k} games`, base: `${ord} quarters`, minWinFga: 10, short: `the ${ord}`, has: `a ${ord} quarter`, quarter: true, n });
@@ -194,14 +194,18 @@ export function splitCandidates({ rows = [], names = {}, last = null, slate = []
       // (`was` heads that column), a line a stat, and a stat that barely moved is left out: a percentage under SPLITS.showPct
       // points from before, points a game under SPLITS.showPts of before (sizes Claude's). The stat the line was kept for
       // always stays. `sub` now holds only what the two headings don't say.
-      const moved = (r) => Math.abs(r.now - r.was) >= (r.pct ? SPLITS.showPct : SPLITS.showPts * Math.max(r.was, 1));
+      // 0.370.24 (the user, 12/18, of Giannis Antetokounmpo's 4th quarters, kept for 3.4 points a game against 6.3, with "50.0% 9-18"
+      // in red beside 55.2%: "is 50% much different than 55.2%? what is the calibrator to note when something is notably
+      // different?"): it is one made shot (10-18 is 55.6%). A percentage beside the line's own stat is shown only when the gap is
+      // worth SPLITS.showMakes (1.5, Claude's) made shots or more on the attempts in the window, as well as SPLITS.showPct points.
+      const moved = (r) => Math.abs(r.now - r.was) >= (r.pct ? SPLITS.showPct : SPLITS.showPts * Math.max(r.was, 1)) && (!r.pct || (Math.abs(r.now - r.was) / 100) * (r.att || 0) >= SPLITS.showMakes);
       const cmp = { head: `${name}, ${st.base}`, now: `Last ${n}`, was: allLast ? `${B.lastSeason} last season` : `Previous ${B.now + B.lastSeason}`,
         sub: [!allLast && B.lastSeason ? `Previous ${B.now + B.lastSeason}: ${B.now} this season, ${B.lastSeason} last season` : "",
           skipped > 0 ? `He didn't play in ${st.short} in ${skipped} other game${skipped === 1 ? "" : "s"} since ${+best.since.slice(5, 7)}/${+best.since.slice(8, 10)}` : ""].filter(Boolean).join(". "),
         // the stat the line was kept for (the least likely of the three by chance) is first
-        rows: [{ k: "fg", l: "Field goal %", made: `${W.fgm}-${W.fga}`, note: `${W.fgm}-${W.fga} in his last ${n}`, now: pn(W.fgm, W.fga), was: pn(B.fgm, B.fga), pct: true },
-          ...(r3 != null && B.fg3a >= 10 && W.fg3a > 0 ? [{ k: "fg3", l: "3-point %", made: `${W.fg3m}-${W.fg3a}`, note: `${W.fg3m}-${W.fg3a} in his last ${n}`, now: pn(W.fg3m, W.fg3a), was: pn(B.fg3m, B.fg3a), pct: true }] : []),
-          { k: "pts", l: "Points a game", now: one(wp), was: one(bp) }].filter((r) => r.now != null && r.was != null).sort((a, b) => (b.k === best.lead) - (a.k === best.lead)).filter((r, i) => i === 0 || moved(r)) };
+        rows: [{ k: "fg", l: "Field goal %", att: W.fga, made: `${W.fgm}-${W.fga}`, note: `${W.fgm}-${W.fga} in his last ${n}`, now: pn(W.fgm, W.fga), was: pn(B.fgm, B.fga), pct: true },
+          ...(r3 != null && B.fg3a >= 10 && W.fg3a > 0 ? [{ k: "fg3", l: "3-point %", att: W.fg3a, made: `${W.fg3m}-${W.fg3a}`, note: `${W.fg3m}-${W.fg3a} in his last ${n}`, now: pn(W.fg3m, W.fg3a), was: pn(B.fg3m, B.fg3a), pct: true }] : []),
+          { k: "pts", l: "Points a game", now: one(wp), was: one(bp) }].filter((r) => r.now != null && r.was != null).sort((a, b) => (b.k === best.lead) - (a.k === best.lead)).filter((r, i) => i === 0 || moved(r)).map(({ att: _att, ...r }) => r) };
       out.push({ kind: "split", team: tri, player: name, id, key: `split|${id}|${sk}|${down ? "down" : "up"}`, text, cmp, score: Math.round(score * 100) / 100,
         stretch: sk, dir: down ? "down" : "up", n, chance: Number(pAdj.toPrecision(2)), since: best.since, window: W, before: { g: B.g, pts: B.pts, fgm: B.fgm, fga: B.fga, fg3m: B.fg3m, fg3a: B.fg3a, ftm: B.ftm, fta: B.fta, now: B.now, lastSeason: B.lastSeason }, rare: pAdj <= 0.001 });
     }

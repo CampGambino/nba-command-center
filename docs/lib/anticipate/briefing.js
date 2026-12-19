@@ -25,7 +25,12 @@ import { buzzBoost } from "./buzz.js";
 import { ledgerAdjust } from "./ledger.js";
 const KEEP_OUT = new Set(["injury", "rest", "tv", "context"]);
 /** Kinds whose age isn't a nightly repeat: a matchup (0.206.0), a record on pace and a title race (0.208.5). */
-export const AGELESS = new Set(["matchup", "recpace", "title"]);
+// 0.370.24 (the user, 12/18, of "Darius Acuff Jr. has scored 30+ against NOP all 3 times this season" at #91, marked down half a
+// point as an old line because its key was first ranked on 12/13, the night of the third game: "why is this not higher? he's
+// played them three times already out of a possible 4 ... and he's provided high output all three previous times this season
+// while matched up with them tonight?"): a line about tonight's opponent ("vsopp") comes up only on the nights they meet, so
+// like a matchup line it is not marked down for the days since it was first ranked
+export const AGELESS = new Set(["matchup", "recpace", "title", "vsopp"]);
 /** 0.126: an injury line reaches the top ten when one of its players is at least this prominent (tonight.json `stars`). */
 export const STAR_OUT = 0.6;
 /**
