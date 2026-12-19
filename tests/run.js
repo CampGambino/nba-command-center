@@ -15194,6 +15194,38 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.370.42: every Christmas game since 1973 in the guide equals our results (three printed scores corrected, one game disputed)", `${since73} vs ${ours73}; ${gb.join("; ")}`);
 }
 
+// 0.370.43: the Christmas lines (src/records/christmas.js christmasLines) and docs/data/christmas.json (christmasView)
+{
+  const { christmasLines, christmasView, seasonOf } = await import("../src/records/christmas.js");
+  const B = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "christmas-guide-2026.json"), "utf8"));
+  const box = (o) => { const K = ["pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"]; return K.map((k) => o[k] || 0); };
+  // LeBron (PHI) with 142 Christmas assists and 6.4 a game; a guard who averages 2 assists with 142 would not be in reach
+  const rows = [];
+  for (let i = 0; i < 10; i++) rows.push({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: "PHI", a: "LAL", hs: 100, as: 90,
+    pl: { 1: [0, 1, 34, ...box({ pts: 20, ast: 6 + (i < 4 ? 1 : 0), reb: 7, stl: 1, fg3m: 1, fgm: 8, ftm: 3 })], 2: [1, 1, 30, ...box({ pts: 10, ast: 2 })], 3: [0, 1, 30, ...box({ pts: 30, reb: 12, ast: 12, stl: 1 })] } });
+  const season = seasonOf(rows);
+  const careers = { 1: { g: 20, w: 11, l: 9, pts: 525, reb: 145, ast: 142, stl: 30, blk: 14, fg3m: 32, fgm: 187, ftm: 119 }, 2: { g: 3, w: 1, l: 2, pts: 30, reb: 5, ast: 135, stl: 1, blk: 0, fg3m: 2, fgm: 10, ftm: 5 } };
+  const names = { 1: "LeBron James", 2: "Some Guard", 3: "Nikola Jokić" };
+  const slate = [{ away: "PHI", home: "LAL" }, { away: "MIA", home: "BOS" }, { away: "OKC", home: "MIN" }, { away: "SAS", home: "NYK" }];
+  const L = christmasLines({ book: B, careers, season, slate, teamOf: { 1: "PHI", 2: "LAL", 3: "LAL" }, names, finalsWinner: "NYK", today: "2026-12-25", nameKey });
+  const t = (re) => L.filter((l) => re.test(l.text));
+  ok(t(/^LeBron James has 142 assists on Christmas Day in 20 games; 3 behind Oscar Robertson \(145\), the Christmas record: 4 tonight would set the record \(he averages 6\.4/).length === 1
+    && !t(/^Some Guard has 135 assists/).length && !t(/LeBron James has 525 points/).length,
+    "0.370.43: a Christmas career-list line when one ordinary game of his reaches the record (LeBron's 142 assists, 6.4 a game); none at 2 a game, none for his own record", L.map((l) => l.text).join(" || "));
+  ok(t(/^MIA have won 9 straight on Christmas Day \(12-2 all-time, \.857\); a win tonight would make 10, second only to POR's 13 \(1972-2007\)$/).length === 1
+    && t(/^MIN host a Christmas Day game for the first time/).length === 1 && t(/^MIA and BOS meet on Christmas Day for the first time$/).length === 1
+    && t(/^SAS and NYK meet on Christmas Day for the 2nd time \(NYK 1-0\); last: 2024, NYK 117-114 SAS$/).length === 1
+    && t(/^A rematch of last season's Finals, the 10th on Christmas Day; the defending champions \(NYK\) are 5-4 and have won the past four$/).length === 1
+    && t(/^Erik Spoelstra is 9-0 on Christmas Day/).length === 1,
+    "0.370.43: the team lines on 12/25: Miami's streak, Minnesota's first home game, the first and second meetings, the Finals rematch, Spoelstra", L.map((l) => l.text).join(" || "));
+  ok(t(/^Nikola Jokić has 2 Christmas Day triple-doubles .*Another would put him alone in 2nd$/).length === 1 && L.every((l) => l.kind === "record" && l.applies === true && l.team && l.key),
+    "0.370.43: a third Christmas triple-double would put Jokić alone in 2nd (Robertson 4); every line is a record line that applies tonight", L.map((l) => l.text).join(" || "));
+  ok(christmasLines({ book: B, careers, season, slate, teamOf: { 1: "PHI" }, names, today: "2026-12-24", nameKey }).length === 0, "0.370.43: no Christmas lines on another day");
+  const V = christmasView({ book: B, careers, rows: [...rows, { d: "2026-12-25", h: "LAL", a: "PHI", hs: 110, as: 100, pl: { 1: [1, 1, 36, ...box({ pts: 31, ast: 9 })], 9: [0, 0, 0, ...box({})] } }], teamOf: { 1: "PHI" }, names, today: "2026-12-25" });
+  ok(V.players[1].c.join() === "20,11,9,525,145,142,30,14,32,187,119" && V.players[1].t === "PHI" && V.played.length === 1 && V.played[0].pl[1].join() === "PHI,31,0,9,0,0,0,0,0" && !V.played[0].pl[9],
+    "0.370.43: christmas.json carries each player's Christmas line and this season's 12/25 box scores (players who played)", JSON.stringify([V.players[1], V.played]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

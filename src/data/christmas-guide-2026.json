@@ -2846,7 +2846,11 @@
   "dueling40": {
    "text": "2024: Bridges 41 and Wembanyama 42, the first dueling 40-point efforts on Christmas Day since 1961.",
    "page": "p. 22"
-  }
+  },
+  "currentCoaches": {
+   "MIA": "Erik Spoelstra"
+  },
+  "currentCoachesNote": "p. 4: \"The Heat is unbeaten on Christmas Day under current head coach Erik Spoelstra (9-0).\" No other coach on p. 11's list is called current."
  },
  "games": {
   "page": "pp. 23-30",

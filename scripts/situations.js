@@ -1249,6 +1249,26 @@ try {
           if (CAL.length) console.log(`after the Cup: ${CAL.map((l) => l.text.slice(0, 70)).join("; ")}`);
         }
       } catch (e) { prep.errors.push(`after the Cup: ${e.message}`); }
+      // 0.370.43: Christmas Day (src/records/christmas.js; the user, 12/19: "need alerts for Christmas Day games highs and record
+      // and what not"). docs/data/christmas.json every build (the guide's book and every current player's Christmas line, for the
+      // bridge); on 12/25 the slate's Christmas lines.
+      try {
+        const zlibX = await import("node:zlib");
+        const { christmasCareers, seasonOf, christmasLines, christmasView, isChristmas } = await import("../src/records/christmas.js");
+        const { nameKey: nkX } = await import("../src/notes/names.js"), { TEAMS: TX } = await import("../src/teams.js");
+        const bookX = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "christmas-guide-2026.json"), "utf8"));
+        const careersX = christmasCareers(JSON.parse(zlibX.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))));
+        const latestX = {}; for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) latestX[id] = v[0] === 0 ? g.h : g.a;
+        const teamOfX = {}; for (const id of Object.keys(latestX)) teamOfX[id] = rosterChanges[id] ? rosterChanges[id].team || "FA" : latestX[id];
+        fs.writeFileSync(path.join(root, "docs", "data", "christmas.json"), JSON.stringify(christmasView({ book: bookX, careers: careersX, rows, teamOf: teamOfX, names: NAMES, today, generatedAt: out.generatedAt })));
+        if (isChristmas(today)) {
+          const fin = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-finals.json"), "utf8")).results?.[0];
+          const champ = fin && Number(today.slice(0, 4)) === fin.year ? Object.entries(TX).find(([, v]) => `${v.city} ${v.nick}` === fin.winnerFranchise)?.[0] : null;
+          const XL = christmasLines({ book: bookX, careers: careersX, season: seasonOf(rows.filter((g) => g.d < today)), slate, teamOf: teamOfX, names: NAMES, finalsWinner: champ, today, nameKey: nkX });
+          prep.lines.push(...XL);
+          console.log(`Christmas: ${XL.length} lines`);
+        }
+      } catch (e) { prep.errors.push(`Christmas: ${e.message}`); }
       // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)
       try {
         const { onOffLines } = await import("../src/situations/onoff.js");

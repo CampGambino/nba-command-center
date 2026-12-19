@@ -162,6 +162,8 @@ export const COVERAGE = [
 const NOTES = "from the team's game notes and the box scores; no table shows it (the notes are on the game cards)";
 const ONEOFF = "a one-night feat, said once; the night's feats are on the Records page's lists";
 export const LINE_HOMES = {
+  // 0.370.43: Christmas Day lines (src/records/christmas.js), from the NBA's Christmas guide; no page of their own yet
+  xmas: { why: "Christmas Day only: the guide's lists are in docs/data/christmas.json; a page for them has not been asked for" },
   // the box scores, against his own seasons (Records: This season vs his career)
   season: { home: "records#ctx" }, own: { home: "records#ctx" }, start: { home: "records#ctx" }, already: { home: "records#ctx" }, mvp: { home: "records#ctx" }, tie: { home: "records#ctx" },
   pace: { home: "records#stt" }, seasonpace: { home: "records#pace" },

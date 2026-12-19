@@ -247,6 +247,8 @@ FACTS = {  # p. 4, Quick Facts, as printed (the guide's sentences, kept for the 
  "otPeriodPoints": {"text": "Nikola Jokić set the NBA record for points in an OT period with 18 (2025).", "page": "p. 9"},
  "mcgradyEvery40": "Tracy McGrady scored at least 40 points in each of his three Christmas games (p. 4).",
  "activeFortyClub": {"text": "Jayson Tatum is one of 10 active players to score at least 40 points in a game on Christmas Day.", "page": "p. 6"},
+ "currentCoaches": {"MIA": "Erik Spoelstra"},
+ "currentCoachesNote": "p. 4: \"The Heat is unbeaten on Christmas Day under current head coach Erik Spoelstra (9-0).\" No other coach on p. 11's list is called current.",
  "dueling40": {"text": "2024: Bridges 41 and Wembanyama 42, the first dueling 40-point efforts on Christmas Day since 1961.", "page": "p. 22"},
 }
 
