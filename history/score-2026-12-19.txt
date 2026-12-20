@@ -1,0 +1,33 @@
+HIT   97%  DEN DeMar DeRozan: record (records): pass Derek Fisher in games (needed 1, got 1)
+HIT   96%  ORL Tristan da Silva: 600 field goals (needed 1, got 5)
+HIT   96%  CHA Dennis Schroder: 4500 assists (needed 1, got 4)
+HIT   95%  CHI Zach Collins: 2500 field goal attempts (needed 1, got 3)
+HIT   91%  POR Donovan Clingan: 300 assists (needed 1, got 1)
+miss  87%  POR Jrue Holiday: record (records): pass Otis Thorpe in points (needed 10, got 9)
+miss  82%  ORL Anthony Black: 250 steals (needed 1, got 0)
+HIT   77%  DEN Nikola Jokić: record (records): pass Kobe Bryant in assists (needed 7, got 7)
+miss  70%  CHI Buddy Hield: 11400 points (needed 8, got 3)
+miss  69%  CHI Jordan Hawkins: 1500 points (needed 5, got 4)
+miss  63%  DEN DeMar DeRozan: record (records): pass Stephen Curry in points (needed 8, got 4)
+HIT   50%  DAL Zaccharie Risacher: 700 field goals (needed 4, got 7)
+HIT   46%  CHI Leonard Miller: 500 points (needed 12, got 15)
+miss  41%  CHA Tidjane Salaun: 500 rebounds (needed 3, got 2)
+HIT   40%  CHA Tidjane Salaun: 700 points (needed 6, got 6)
+HIT   36%  CHI Buddy Hield: 1900 assists (needed 3, got 3)
+miss  31%  POR Donovan Clingan: 300 blocks (needed 3, got 0)
+HIT   24%  CHI Leonard Miller: 200 field goals (needed 7, got 7)
+miss  20%  CHI Norman Powell: 9800 points (needed 25, got 16)
+miss  19%  CHI Patrick Williams: 300 steals (needed 2, got 1)
+miss  18%  ORL Wendell Carter Jr.: pass O’Neal (needed 5, got 3)
+HIT    9%  POR Toumani Camara: record (records): 493 3-pointers (needed 6, got 7)
+miss   9%  DAL Walter Clayton Jr.: 200 rebounds (needed 6, got 0)
+miss   6%  POR Robert Williams III: 500 blocks (needed 3, got 2)
+
+298 calls scored, Brier 0.020 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n=274  predicted 0%  happened 0%
+  5-25%    n=  7  predicted 15%  happened 29%
+  25-50%   n=  6  predicted 40%  happened 67%
+  50-75%   n=  3  predicted 67%  happened 0%
+  75-95%   n=  5  predicted 86%  happened 60%
+  95-100%  n=  3  predicted 96%  happened 100%
+calls given 5%+: 24, happened 12, expected 12.7, Brier 0.248

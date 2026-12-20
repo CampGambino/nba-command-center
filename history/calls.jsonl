@@ -2079,3 +2079,27 @@
 {"d":"2026-12-18","team":"WAS","player":"Bilal Coulibaly","what":"2100 points","need":16,"got":6,"p":0.054,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
 {"d":"2026-12-18","team":"MIN","player":"Rudy Gobert","what":"record (records): 3936 points","need":16,"got":13,"p":0.052,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
 {"d":"2026-12-18","team":"MIN","player":"Ayo Dosunmu","what":"500 3-pointers","need":6,"got":2,"p":0.05,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"DEN","player":"DeMar DeRozan","what":"record (records): pass Derek Fisher in games","need":1,"got":1,"p":0.974,"hit":true,"stat":"gp","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-19","team":"ORL","player":"Tristan da Silva","what":"600 field goals","need":1,"got":5,"p":0.963,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"CHA","player":"Dennis Schroder","what":"4500 assists","need":1,"got":4,"p":0.957,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Zach Collins","what":"2500 field goal attempts","need":1,"got":3,"p":0.945,"hit":true,"stat":"fga","pPlay":0.95,"played":true}
+{"d":"2026-12-19","team":"POR","player":"Donovan Clingan","what":"300 assists","need":1,"got":1,"p":0.907,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"POR","player":"Jrue Holiday","what":"record (records): pass Otis Thorpe in points","need":10,"got":9,"p":0.868,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-19","team":"ORL","player":"Anthony Black","what":"250 steals","need":1,"got":0,"p":0.823,"hit":false,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"DEN","player":"Nikola Jokić","what":"record (records): pass Kobe Bryant in assists","need":7,"got":7,"p":0.766,"hit":true,"stat":"ast","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-19","team":"CHI","player":"Buddy Hield","what":"11400 points","need":8,"got":3,"p":0.698,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Jordan Hawkins","what":"1500 points","need":5,"got":4,"p":0.693,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"DEN","player":"DeMar DeRozan","what":"record (records): pass Stephen Curry in points","need":8,"got":4,"p":0.633,"hit":false,"stat":"pts","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-19","team":"DAL","player":"Zaccharie Risacher","what":"700 field goals","need":4,"got":7,"p":0.495,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Leonard Miller","what":"500 points","need":12,"got":15,"p":0.463,"hit":true,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2026-12-19","team":"CHA","player":"Tidjane Salaun","what":"500 rebounds","need":3,"got":2,"p":0.407,"hit":false,"stat":"reb","pPlay":0.95,"played":true}
+{"d":"2026-12-19","team":"CHA","player":"Tidjane Salaun","what":"700 points","need":6,"got":6,"p":0.396,"hit":true,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Buddy Hield","what":"1900 assists","need":3,"got":3,"p":0.357,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"POR","player":"Donovan Clingan","what":"300 blocks","need":3,"got":0,"p":0.306,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Leonard Miller","what":"200 field goals","need":7,"got":7,"p":0.242,"hit":true,"stat":"fgm","pPlay":0.95,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Norman Powell","what":"9800 points","need":25,"got":16,"p":0.203,"hit":false,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"CHI","player":"Patrick Williams","what":"300 steals","need":2,"got":1,"p":0.188,"hit":false,"stat":"stl","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"ORL","player":"Wendell Carter Jr.","what":"pass O’Neal","need":5,"got":3,"p":0.175,"hit":false,"stat":"pf","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"POR","player":"Toumani Camara","what":"record (records): 493 3-pointers","need":6,"got":7,"p":0.094,"hit":true,"stat":"fg3m","pPlay":0.97,"played":true,"from":"records"}
+{"d":"2026-12-19","team":"DAL","player":"Walter Clayton Jr.","what":"200 rebounds","need":6,"got":0,"p":0.085,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
+{"d":"2026-12-19","team":"POR","player":"Robert Williams III","what":"500 blocks","need":3,"got":2,"p":0.058,"hit":false,"stat":"blk","pPlay":0.97,"played":true}
