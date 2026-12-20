@@ -598,6 +598,34 @@ export function clubNow(thresholdsList, games) {
   }
   return out;
 }
+// ---------- "his Nth double-double of the season (Nth career)" (0.370.49) ----------
+// The 12/18 review, finding 10: Minnesota's "Facing Utah on Dec. 14, McDaniels recorded 21 points … marking third double-double
+// of the season (ninth career)" when the box scores make that game his 4th of the season and 14th of his career; its list of
+// "wordings our checks miss": "Nth double-double of the season". Its rule (the user's 12/4 ruling 1): recount and show ours.
+// Only a line that dates its game ("on Dec. 14") is checked, and only when that game was one: the count is through it.
+const ORD_MORE = { eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20 };
+const ordOf = (w) => ORD_MORE[String(w).toLowerCase()] ?? ordNum(String(w));
+const MON3 = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, oct: 10, nov: 11, dec: 12 };
+/** -> { kind: "dd" | "td", season, career | null, md: "MM-DD" } */
+export function nthDoubleClaim(text) {
+  const t = plain(text);
+  const m = t.match(/\b(\d{1,3}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth) (double|triple)-double of the season(?: \((\d{1,3}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth) career\))?/i);
+  const d = t.match(/\bon (Jan|Feb|Mar|Apr|May|Jun|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b/i);
+  if (!m || !d || /\blast season\b/i.test(t)) return null;
+  const season = ordOf(m[1]), career = m[3] ? ordOf(m[3]) : null;
+  if (!season) return null;
+  return { kind: m[2].toLowerCase() === "double" ? "dd" : "td", season, career, md: `${String(MON3[d[1].toLowerCase()]).padStart(2, "0")}-${d[2].padStart(2, "0")}` };
+}
+/** Count his double-doubles (or triple-doubles) through the dated game: -> { season, career | null, d } | null */
+export function nthDoubleCount(c, playerId, { box = null, cbox = null } = {}) {
+  const now = gamesOf(playerId, { box }), before = cbox ? gamesOf(playerId, { cbox }) : null;
+  if (!now.length) return null;
+  const need = c.kind === "td" ? 3 : 2, is = (g) => ["pts", "reb", "ast", "stl", "blk"].filter((s) => (g.v(s) || 0) >= 10).length >= need;
+  const game = now.find((g) => g.d.slice(5, 10) === c.md);
+  if (!game || !is(game)) return null;
+  const season = now.filter((g) => g.d <= game.d && is(g)).length;
+  return { season, career: before ? before.filter(is).length + season : null, d: game.d };
+}
 export function stayInClub(thresholdsList, box, playerId) {
   if (!box || !playerId || !thresholdsList?.length) return null;
   const k0 = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
@@ -880,6 +908,11 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     if (cbox && l.playerId && !l.countCheck) {
       const cc = careerCountClaim(l.text), got = cc && careerCount(cc, gamesOf(l.playerId, { box, cbox }));
       if (got && got.have !== cc.said) l.countCheck = { said: cc.said, have: got.have, what: cc.what, career: true };
+    }
+    // 0.370.49: "his Nth double-double of the season (Nth career)" on a dated game, against his games through it
+    if (box && l.playerId && !l.countCheck) {
+      const nc = nthDoubleClaim(l.text), got = nc && nthDoubleCount(nc, l.playerId, { box, cbox });
+      if (got && (got.season !== nc.season || (nc.career != null && got.career != null && got.career !== nc.career))) l.countCheck = { nth: true, kind: nc.kind, said: nc.season, have: got.season, saidCareer: nc.career, haveCareer: nc.career != null ? got.career : null, d: got.d };
     }
     // 0.333.7 (the 12/14/26 review, finding 7: "Is 7 rebounds shy of 750 for his career" at 745): a countdown to a round career
     // number against every game of his career. Said only when our total is the higher one (the notes are behind); a lower
@@ -1714,6 +1747,14 @@ export function checkCounts(lines) {
     if (c.record) {
       if (c.behind) l.hook = { text: `The notes are behind: the box scores have the team ${c.have} ${c.what} this season, not ${c.said}.`, live: false };
       else { l.tag = "Count check"; l.hook = { text: `Count check: the notes say ${c.said} ${c.what}; the box scores have ${c.have} this season.`, live: false }; }
+      continue;
+    }
+    // 0.370.49: his Nth double-double of the season on a dated game
+    if (c.nth) {
+      const w = c.kind === "td" ? "triple-double" : "double-double", md = `${+c.d.slice(5, 7)}/${+c.d.slice(8, 10)}`;
+      const car = (x) => (x != null ? ` (${ordinal(x)} career)` : "");
+      l.tag = "Count check";
+      l.hook = { text: `Count check: the box scores make the ${md} game his ${ordinal(c.have)} ${w} of the season${car(c.haveCareer)}, not his ${ordinal(c.said)}${car(c.saidCareer)}.`, live: false };
       continue;
     }
     // 0.333.7: a countdown to a round career number the box scores have moved on from

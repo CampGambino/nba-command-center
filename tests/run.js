@@ -15286,6 +15286,22 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.370.43: christmas.json carries each player's Christmas line and this season's 12/25 box scores (players who played)", JSON.stringify([V.players[1], V.played]));
 }
 
+// 0.370.49 (the 12/18 review, finding 10: McDaniels's 12/14 double-double "third … of the season (ninth career)" at 4th and 14th)
+{
+  const F2 = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts", "reb", "ast", "stl", "blk"], row = (p, r, a) => [1, 30, p, r, a, 1, 0];
+  const box = { keys, games: [["2026-11-01", row(12, 11, 2)], ["2026-11-20", row(10, 10, 1)], ["2026-12-01", row(8, 12, 3)], ["2026-12-05", row(20, 10, 5)], ["2026-12-14", row(21, 13, 6)], ["2026-12-16", row(15, 10, 2)]].map(([d, r]) => ({ d, opp: "UTA", pl: { 9: r } })) };
+  const cbox = { keys: ["min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "fga", "fg3a", "ftm", "fta"], games: Array.from({ length: 10 }, (_, i) => ({ d: `2025-0${(i % 9) + 1}-10`, opp: "X", pl: { 9: [30, 12, i < 10 ? 10 : 4, 2, 1, 0, 1, 5, 10, 2, 1, 1] } })) };
+  const text = "Facing Utah on Dec. 14, McDaniels recorded 21 points on 7-of-12 on shooting, a career-high-tying and season-high 13 rebounds and six assists, marking third double-double of the season (ninth career) and third 20+ point/10+ rebound/5+ assist game of the season (fourth career).";
+  const one = (t) => F2.annotate([{ text: t, player: "Jaden McDaniels", playerId: "9", kind: "other", page: 3 }], { box, cbox, teamNames: [] })[0];
+  const bad = one(text), good = one(text.replace("third double-double", "fourth double-double").replace("ninth career", "14th career")), undated = one(text.replace("on Dec. 14, ", ""));
+  ok(JSON.stringify(F2.nthDoubleClaim(text)) === JSON.stringify({ kind: "dd", season: 3, career: 9, md: "12-14" })
+    && bad.tag === "Count check" && bad.hook?.text === "Count check: the box scores make the 12/14 game his 4th double-double of the season (14th career), not his 3rd (9th career)."
+    && !/Count check/.test(good.hook?.text || "") && !/double-double of the season \(/.test(undated.hook?.text || ""),
+    "0.370.49: \"his Nth double-double of the season (Nth career)\" on a dated game is recounted through that game, season and career; a right count and an undated line are left alone",
+    JSON.stringify([bad.tag, bad.hook, good.hook, undated.hook]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
