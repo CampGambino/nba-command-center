@@ -1,0 +1,165 @@
+{
+ "id": "2026-12-19",
+ "date": "2026-12-19",
+ "generatedAt": "2026-12-20T13:18:48.212Z",
+ "searched": [
+  "AP game recaps for all 4 games (ESPN summary API, article.story)",
+  "ESPN: Flagg 48-point story",
+  "Mavs.com (NBA.com): Flagg's final game as a teenager",
+  "Yahoo Sports / Dallas Morning News: Flagg's last win as a teen",
+  "SI Mavericks On SI: Flagg 48 vs Bulls",
+  "AP via ClickOnDetroit: Flagg season-high 48",
+  "web searches for the Blazers-Hornets, Hawks-Magic, Lakers-Nuggets and Bulls bench coverage (NBA.com Starting 5 for 12/19 not indexed yet)"
+ ],
+ "summary": "Four-game Saturday dominated by Cooper Flagg's 48 in his last game as a teenager; the site had his 6th teen 40-point game, the 30-point tie with LeBron (before the game) and the season high, but not his 4th teen 40-5-5 game, his teen career totals, or the Bulls' 15-game bench-scoring streak. AP's 'fourth 40-point game' and Hornets record (9-17) are wrong.",
+ "items": [
+  {
+   "claim": "Cooper Flagg scored a season-high 48 in Dallas's 128-107 win over Chicago, three short of his career-best 51",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP; ESPN",
+   "url": "https://www.clickondetroit.com/sports/2026/12/20/flagg-scores-season-high-48-in-final-game-as-a-teen-leading-the-mavericks-over-the-bulls-128-107/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 48 (18-24 FG, 2-5 3PT), 7 reb, 8 ast in 33 min. Previous season high 43 (11/9 vs IND); career high 51 on 4/3/26. Streaks & outliers: season high (previous 43). Briefing (after): 3rd-most points by a teenager in a game since 1973-74, his own 51 the most. NBA Live: 40-PT GAME card"
+  },
+  {
+   "claim": "It was Flagg's sixth 40-point game as a teenager, twice as many as LeBron James, who is next",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "ESPN",
+   "url": "https://www.espn.com/nba/story/_/id/50835272/cooper-flagg-authors-48-point-night-mavericks-victory",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: 42 (12/15/25), 49 (1/29/26), 51 (4/3/26), 45 (4/5/26), 43 (11/9/26), 48 (12/19/26) = 6; LeBron's games before turning 20 (to 12/29/04): 3. Briefing (after): '6th 40-point game as a teenager, the most since 1973-74 (next: LeBron James, 3)'"
+  },
+  {
+   "claim": "AP: it was Flagg's fourth 40-point game, the most by any teenager",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP",
+   "url": "https://www.washingtonpost.com/sports/nba/2026/12/19/mavericks-bulls-score-flagg/e7198518-fc26-11f1-bec4-04625276562d_story.html",
+   "verdict": "wrong",
+   "ours": "found",
+   "note": "Our logs give 6 40-point games (see above); 4 is his count of 40-5-5 games, which AP appears to have mixed up. The site states the 6 (briefing, after the game)"
+  },
+  {
+   "claim": "Flagg's 20th 30-point game as a teenager tied LeBron James for the most",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP; Mavs.com",
+   "url": "https://www.nba.com/mavs/news/flaggs-final-game-as-a-teenager-is-one-to-remember-as-mavs-smash-bulls",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: Flagg 20 games of 30+ in 96 (all as a teen); LeBron 20 in his 108 teen games. Before the game: briefing and prep teencount line '19 30-point games as a teenager ... one more ties LeBron James (20)', with 12/19 the last game before he turns 20"
+  },
+  {
+   "claim": "Flagg's fourth 40-point, 5-rebound, 5-assist game as a teen passed LeBron James (3) for the most by a teenager",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "ESPN; Mavs.com; SI",
+   "url": "https://www.espn.com/nba/story/_/id/50835272/cooper-flagg-authors-48-point-night-mavericks-victory",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs: Flagg 40-5-5 on 12/15/25 (42-7-6), 4/5/26 (45-8-9), 11/9/26 (43-10-6) and 12/19/26 (48-7-8) = 4; LeBron 3 in his teen games (2003-04 to 12/29/04). The teencount line covers 30-point, 40-point and assist counts but not 40-5-5; nothing on the site or in NBA Live has it",
+   "cut": "Teen career counts (teencount): add combo lines such as 40-5-5 and 30-5-5 games, compared with LeBron and other teens since 2003-04"
+  },
+  {
+   "claim": "Flagg ends his teen years with 2,165 points, 644 rebounds, 516 assists and 141 steals in 96 games; LeBron had 2,362 points and 673 assists in 108 teen games",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "ESPN",
+   "url": "https://www.espn.com/nba/story/_/id/50835272/cooper-flagg-authors-48-point-night-mavericks-victory",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs + this season: Flagg 96 games, 2,165 pts, 644 reb, 516 ast, 141 stl, exactly. LeBron before 12/30/04: 108 games, 2,362 pts, 673 ast (634 reb). Mavs.com's '97 games' is one too many. No line on the site gives teen career totals",
+   "cut": "Teen-years-end summary: on a player's last game before turning 20, his teen totals (games, points, rebounds, assists, steals) against the teen leaders since 2003-04"
+  },
+  {
+   "claim": "Chicago's bench outscored Dallas's 62-37, the 15th straight game the Bulls' reserves have outscored the other bench",
+   "team": "CHI",
+   "source": "AP",
+   "url": "https://www.cbs17.com/sports/ap-flagg-scores-season-high-48-in-final-game-as-a-teen-leading-the-mavericks-over-the-bulls-128-107/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: CHI bench 62, DAL bench 37; the run started 11/18 (51-44 vs BKN) after 31-34 vs CLE on 11/16, so 15 straight. The site has the Bulls 3rd in bench points per game (team notes) but no bench-vs-bench streak",
+   "cut": "Team bench-vs-bench streaks: consecutive games a team's reserves outscore the opponent's reserves (and the league's longest this season)"
+  },
+  {
+   "claim": "Dallas scored the game's first 11 points and led 20-2 less than five minutes in",
+   "team": "DAL",
+   "source": "AP; Mavs.com",
+   "url": "https://www.nba.com/mavs/news/flaggs-final-game-as-a-teenager-is-one-to-remember-as-mavs-smash-bulls",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow play-by-play: 11-0 at 9:22 of the 1st, 20-2 at 7:05; Chicago never led (DAL's biggest lead 27). NBA Live: team run of 11-0 or more card"
+  },
+  {
+   "claim": "Ja Morant scored a season-high 31 as Portland won 119-108 in overtime at Charlotte",
+   "player": "Ja Morant",
+   "team": "POR",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 31 (11-19, 4-7 3PT), 7 ast in 39 min. Streaks & outliers: season high (previous 26)"
+  },
+  {
+   "claim": "Toumani Camara made 7 of 14 threes and scored 8 of his 23 in overtime, including the tying three with 3.3 seconds left in regulation",
+   "player": "Toumani Camara",
+   "team": "POR",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 23 pts, 7-14 3PT (season high; previous 6; career high 9). Streaks & outliers: 7 threes, season high (previous 6). Game Flow overtime list: Camara 8 in OT vs CHA"
+  },
+  {
+   "claim": "Portland came back from 12 down in the second half and outscored Charlotte 13-2 in overtime",
+   "team": "POR",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarter scores: POR 26-23-32-25-13, CHA 20-36-27-23-2; CHA's biggest lead 12. Game Flow: 10+ leads lost lists CHA's 12 vs POR on 12/19. Under the bridge's 20-point bar"
+  },
+  {
+   "claim": "The loss ended Charlotte's four-game winning streak",
+   "team": "CHA",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "CHA won 12/12, 12/14, 12/16 and 12/18 (at home vs OKC). Before the game: briefing 'CHA: won 4 straight'. Under NBA Live's 5-game bar for TEAM STREAK ENDS"
+  },
+  {
+   "claim": "AP gave the Hornets' record after the loss as 9-17",
+   "team": "CHA",
+   "source": "AP",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our box scores have 27 games, 9-18 (ESPN's scoreboard also shows 9-18)"
+  },
+  {
+   "claim": "Atlanta beat Orlando 99-91, ending the Magic's run of six straight road wins; Orlando is 12-5 on the road",
+   "team": "ORL",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ORL road results: 6 straight wins since 11/28, now 12-5 away (14-13 overall). Before the game: briefing and prep 'The Magic have won 6 straight on the road (since 11/28)'. NBA Live: TEAM STREAK ENDS (teamlive.json runs had ORL road 6)"
+  },
+  {
+   "claim": "The Hawks have now beaten the Magic twice this season, after a 132-125 win in the opener",
+   "team": "ATL",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "ATL 132-125 on 10/21 and 99-91 on 12/19. Matchup box: ATL 7 straight over ORL since 4/13/25 (before the game: briefing 'Series streak 6', longest since an 11-game run ending in 2013)"
+  },
+  {
+   "claim": "Tre Jones scored a season-high 23 off the bench for Chicago",
+   "player": "Tre Jones",
+   "team": "CHI",
+   "source": "AP",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 23 (7-9 FG) in 21 min off the bench. Streaks & outliers: season high (previous 19)"
+  }
+ ]
+}
