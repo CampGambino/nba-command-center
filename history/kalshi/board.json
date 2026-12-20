@@ -168,7 +168,7 @@
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 10,
-   "markets": 62
+   "markets": 64
   },
   "KXNBAWHATTEND": {
    "title": "Pro Basketball White House Attend",
@@ -288,7 +288,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 10,
-   "markets": 432
+   "markets": 435
   },
   "KXNBAWEST": {
    "title": "Pro Basketball Western Conference Champion",
@@ -367,8 +367,8 @@
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
-   "events": 7,
-   "markets": 41
+   "events": 8,
+   "markets": 45
   },
   "KXNBA4QSPREAD": {
    "title": "NBA 4th Quarter Spread",
@@ -403,7 +403,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 10,
-   "markets": 432
+   "markets": 435
   },
   "KXNBAMATCHUP": {
    "title": "NBA Matchup",
@@ -558,7 +558,7 @@
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
    "events": 10,
-   "markets": 62
+   "markets": 64
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
@@ -697,8 +697,8 @@
   },
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
-   "events": 7,
-   "markets": 41
+   "events": 8,
+   "markets": 45
   },
   "KXNBA1STTEAMDEF": {
    "title": "NBA All-Defensive 1st Team",
@@ -744,15 +744,15 @@
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
   "KXNBADPOY-27": "Victor Wembanyama 79%",
   "KXNBAWEST-27": "San Antonio 39%",
-  "KXNBAATLANTIC-26": "Boston 61%",
-  "KXNBA-27": "San Antonio 27%",
+  "KXNBAATLANTIC-26": "Boston 60%",
+  "KXNBA-27": "San Antonio 26%",
   "KXNBAPACIFIC-26": "Los Angeles L 85%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBASIXTH-27": "Jrue Holiday 30%",
   "KXNBARECORD-27BEST": "San Antonio 48%",
   "KXNBARECORD-27WORST": "Sacramento 63%",
-  "KXNBAROY-27": "Darius Acuff Jr. 42%",
+  "KXNBAROY-27": "Darius Acuff Jr. 40%",
   "KXNBACENTRAL-26": "Detroit 81%",
   "KXNBASOUTHWEST-26": "San Antonio 70%",
   "KXNBASOUTHEAST-26": "Miami 58%",
