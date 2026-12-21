@@ -7,7 +7,8 @@
  *              franchise should work"; it was top 3); top 2 in anything else.
  *   All-time:  top 25 in those six; top 10 in anything else. Points (0.142, the user, 11/21): a live card for a place in the
  *              top 50, and for entering the top 100, 75, 50 or 25 from below; a pass to 51st-100th is a site line only
- *              (siteOnly: the Records page and the storylines on the site, never an NBA Live card).
+ *              (siteOnly: the Records page and the storylines on the site; no pre-game or chase card in NBA Live. Since
+ *              bridge v98, the user, 12/20: once he makes such a pass tonight it is one live card, with every name passed).
  *
  * The place is the one he reaches (the rank of the player passed). Round numbers are left to the cadence; a pass with
  * no known place is kept. docs/bridge/cc-bridge.js has the same rule (worthPlace) for NBA Live.

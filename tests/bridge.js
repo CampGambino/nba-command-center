@@ -310,6 +310,32 @@ export async function bridgeChecks(ok, root, deps = {}) {
       JSON.stringify([far && far.text, near && [near.icon, near.text], tie && [tie.icon, tie.text], pass && pass.text]));
     recordsData.items = keep2; recordsData.boards = boards0;
   }
+  // v98 (the user, 12/20, of Devin Booker's 35 at Memphis, 73rd to 70th in all-time points with no card: "booker clearly moved up
+  // the all time scoring list but I can't find an alert … i opened the nba live file recently, well after the suns game ended";
+  // his "yes" to one live card a player a game for any pass inside the top 100): tonight's numbers
+  {
+    const keepI = recordsData.items, keepB = recordsData.boards, keepT = watch.teams.length;
+    const board = [...Array.from({ length: 69 }, (_, i) => ({ name: "Above " + i, now: 30000 - i * 100 })), { name: "Chet Walker", now: 18831 }, { name: "Isiah Thomas", now: 18822 }, { name: "Kyrie Irving", now: 18821, live: true }, { name: "Devin Booker", now: 18814, live: true }, { name: "Bob McAdoo", now: 18787 }];
+    const bk = (need, name, value, rank) => rec({ id: "950", who: "Devin Booker", team: "PHX", stat: "pts", label: "points", now: 18814, need, target: value + 1, rank, pTonight: 0.9, siteOnly: true, passing: { name, value, rank }, text: `Booker: ${need} points from passing ${name} (${value.toLocaleString()}) for ${rank}${rank % 10 === 1 ? "st" : rank % 10 === 2 ? "nd" : "th"} all-time` });
+    const recs = [bk(8, "Kyrie Irving", 18821, 72), bk(9, "Isiah Thomas", 18822, 71), bk(18, "Chet Walker", 18831, 70)];
+    const game = (pts, status = "live") => ({ id: "gBK", status, period: 4, clock: status === "final" ? "0:00" : "5:00", away: { tricode: "PHX", score: 105, linescores: [] }, home: { tricode: "MEM", score: 96, linescores: [] }, plays: [], boxscore: { away: [pl("950", { name: "Devin Booker", pts, min: 39 })], home: [] } });
+    const open = async (g) => {
+      recordsData.items = recs; recordsData.boards = { pts: board };
+      watch.teams.push({ team: "PHX", items: [item({ espnId: "950", player: "Devin Booker", kind: "pass", scope: "nba", stat: "pts", label: "points", target: 18822, current: 18814, need: 8, importance: 65, pTonight: 0.95, passing: { player: "Kyrie Irving", rank: 72 } })] });
+      const R = run({ games: [g] }); await flush(); R.ctx.runAlertChecks(); await flush(); watch.teams.length = keepT;
+      return R; };
+    const about = (R) => [...R.cards.entries()].filter(([, c]) => /Booker/.test(c.text)).map(([k, c]) => [k, c.icon, c.text, c.chase || null, !!c.live]);
+    const five = about(await open(game(5))), eight = about(await open(game(8))), late = about(await open(game(35, "final")));
+    // on one page: 8 points (passes Irving), then a stat change back to 6: the card says it was taken back
+    const g2 = game(8), R2 = await open(g2); g2.boxscore.away[0].pts = 6; R2.ctx.runAlertChecks(); await flush(); const back = about(R2);
+    recordsData.items = keepI; recordsData.boards = keepB;
+    ok(five.length === 0
+      && eight.length === 1 && eight[0][0] === "cc-rec-950-pts-pass" && eight[0][1] === "🎉 PASSED" && eight[0][2] === "Devin Booker (PHX) — passes Kyrie Irving (18,821) and ties Isiah Thomas for 71st all-time · 18,822 points" && eight[0][3] === null
+      && late.length === 1 && late[0][1] === "🎉 PASSED" && late[0][2] === "Devin Booker (PHX) — passes Kyrie Irving, Isiah Thomas and Chet Walker (18,831) for 70th all-time · 18,849 points" && late[0][4] === false
+      && back.length === 1 && back[0][1] === "↩️ TAKEN BACK" && /chasing Kyrie Irving \(18,821\) for 72nd all-time · showed as reached earlier tonight/.test(back[0][2]),
+      "bridge v98 (\"booker clearly moved up the all time scoring list but I can't find an alert\"): a pass made tonight to 51st-100th in all-time points is one card, with every name he passes and his place (Booker's 35: Irving, Thomas and Walker for 70th), also on a page opened after the final; level with the next name is said as a tie; no chase card before he passes and none from the notes; a pass a stat change takes back says so",
+      JSON.stringify({ five, eight, late, back }));
+  }
   // v92 (the user, 12/18, with two cards up for Stephen Curry passing Hakeem Olajuwon, one from the records and one from
   // Golden State's notes: "was I suppose to receive both, and if so, why is hakeem on both? that defeats the purpose"; and
   // of "Ayo Dosunmu (MIN) — nearing 500 3-pointers career", importance 26, held at the top: "the dosunmu alert doesn't
@@ -1521,7 +1547,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 97,
+        && r.ctx.CC_BRIDGE.version === 98,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
