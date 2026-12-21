@@ -1,0 +1,169 @@
+{
+ "id": "2026-12-20",
+ "date": "2026-12-20",
+ "generatedAt": "2026-12-21T13:20:36.488Z",
+ "searched": [
+  "AP game recaps for all 10 games (ESPN summary API, article.story)",
+  "Field Level Media NBA roundup",
+  "Flashscore NBA recap",
+  "BasketNews: Antetokounmpo's Heat first",
+  "Hot Hot Hoops: Heat-Kings recap",
+  "Boston.com and MassLive (Yahoo) Celtics-Pistons takeaways; NBC Sports Boston live updates",
+  "ClutchPoints (Yahoo): Davis 20,000 points",
+  "SportsGrid and Occasional Digest: Pacers-Clippers",
+  "NBA.com Week 9 power rankings (12/14)",
+  "web searches for Suns-Grizzlies, Warriors-Bucks and r/nba (NBA.com Starting 5 for 12/20 could not be opened)"
+ ],
+ "summary": "Ten-game Sunday led by Antetokounmpo's 33-10-6-6 for Miami and Tatum's closing 14 for Boston. The site or NBA Live had the main streaks and Davis's 20,000; it missed the franchise-first line, the 30-10 teammates, and team patterns for the Spurs, Pelicans and Clippers. AP's '0-8 under 100' for Memphis should be 0-7.",
+ "items": [
+  {
+   "claim": "Giannis Antetokounmpo's 33 points, 10 rebounds, 6 assists and 6 blocks were a first in Heat history, and nobody in the NBA had reached all four since Victor Wembanyama on 4/7/24",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA",
+   "source": "AP; BasketNews",
+   "url": "https://basketnews.com/news-261655-giannis-miami-heat-history-wembanyama-lebron-james-record.html",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box: 33-10-6-6 with 3 steals in 33 min vs SAC. Box scores since 1973-74 have 20 earlier games at 33/10/6/6, none by a Heat player; the last is Wembanyama's 33-18-6-7 at PHI on 4/7/24. The site has other cuts of the line (briefing, after: first Heat player with 30+ points and 6+ blocks since Mourning on 4/9/00; 2nd game with 10+ reb, 5+ ast, 3+ stl, 6+ blk; only he and Towns among current players at 30/10/5/3/6), but not the franchise first or the Wembanyama date",
+   "cut": "Whole-line rarity after the game: the last player to match or beat a line in points, rebounds, assists and blocks (or steals) together, and whether it is a franchise first"
+  },
+  {
+   "claim": "Antetokounmpo (33 and 10) and Bam Adebayo (30 and 15) are the first teammates this season with 30 points and 10 rebounds each in one game, and Miami's first since James, Wade and Bosh on 3/27/11",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA",
+   "source": "AP",
+   "url": "https://abcnews.com/Sports/wireStory/giannis-antetokounmpo-bam-adebayo-lead-heat-12th-straight-139080987",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Our box scores have no other pair this season; Miami's last before Sunday was 3/27/11 vs HOU (James 33, Bosh 31, Wade 30, all with 10+ rebounds). The site has the 30-point half only (briefing, after: 30+ each, the Heat's 32nd time, the 2nd for these two), and NBA Live's two-30s card says nothing about rebounds",
+   "cut": "Two teammates with the same combination line in one game (30-10, 20-10-5, triple-doubles): first in the NBA this season and the team's last time, since 1973-74"
+  },
+  {
+   "claim": "Miami has won 12 straight at home, its longest home run since 17 in a row in 2012-13",
+   "team": "MIA",
+   "source": "AP",
+   "url": "https://abcnews.com/Sports/wireStory/giannis-antetokounmpo-bam-adebayo-lead-heat-12th-straight-139080987",
+   "verdict": "true",
+   "ours": "found",
+   "note": "12 straight home wins from 10/30 to 12/20, after an 0-3 home start. Within one season it is the longest since 17 (1/6 to 3/24/13); across seasons it ties a 12-game run from 4/9/19 to 12/10/19. Before the game: briefing and prep had 11 straight, longest since that 12-game run; after: 12 straight"
+  },
+  {
+   "claim": "Antetokounmpo's 6 blocks are his most since February 2018, and only the fourth time he has had that many",
+   "player": "Giannis Antetokounmpo",
+   "team": "MIA",
+   "source": "Hot Hot Hoops",
+   "url": "https://hothothoops.com/2026/12/20/giannis-antetokounmpo-miami-heat-roll-past-kings/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs, regular season: 7 at CHI (12/31/16), 6 vs NYK (1/6/17), 6 vs WAS (2/27/18), then 6 on 12/20/26. Streaks & outliers has it as a season high (previous 3) but not how long it had been",
+   "cut": "A star's most points, rebounds, assists, steals or blocks in a game since a date more than a season back, with how many times he has done it"
+  },
+  {
+   "claim": "Boston beat Detroit 118-115 for its ninth straight win, with Jayson Tatum's fifth 30-point game in a row",
+   "player": "Jayson Tatum",
+   "team": "BOS",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910156",
+   "verdict": "true",
+   "ours": "found",
+   "note": "BOS has won 9 straight since 12/2. Tatum: 33, 36, 36, 35, 35 since 12/8, his longest 30-point run since 6 straight in December 2022. NBA Live: 30-point game streak card (3+). Before the game: briefing had 35+ in 3 straight, and BOS won 8 straight; after: 35+ in 4 straight, tying the longest Celtics run since 1973-74"
+  },
+  {
+   "claim": "Tatum scored 14 of Boston's last 16 points against Detroit",
+   "player": "Jayson Tatum",
+   "team": "BOS",
+   "source": "AP; Boston.com",
+   "url": "https://www.boston.com/sports/boston-celtics/2026/12/21/jayson-tatums-clutch-shooting-lifts-celtics-over-pistons-for-ninth-straight-win-7-takeaways/",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Play-by-play: every Celtics point from 102 to 116 was his, 14 in a row from 5:44 to 13.3 seconds left; Pritchard and Robinson added a free throw each. NBA Live: PERSONAL RUN card (9+ of the team's straight points)"
+  },
+  {
+   "claim": "Anthony Davis reached 20,000 career points in the second quarter in Brooklyn",
+   "player": "Anthony Davis",
+   "team": "WAS",
+   "source": "AP; ClutchPoints",
+   "url": "https://sports.yahoo.com/nba/articles/wizards-anthony-davis-officially-joins-225810097.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "He needed 21 and had 21 at halftime; he finished with 23, for 20,002. Before the game: briefing #4, '21 points from 20,000 career points'. NBA Live: career milestone card (every 1,000 from 10,000)"
+  },
+  {
+   "claim": "Devin Booker scored 35, 15 of them in the third quarter, for his fourth straight 30-point game in Phoenix's fourth straight win",
+   "player": "Devin Booker",
+   "team": "PHX",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910151",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Booker: 33, 40, 34, 35 since 12/14, and PHX won all four; quarters 8-6-15-6. Before the game: briefing (PHX notes) had three straight 30-point games. NBA Live: 30-point game streak and QUARTER EXPLOSION (15+) cards"
+  },
+  {
+   "claim": "Cedric Coward scored 28 of his 31 in the second half against Phoenix, 18 of them in the third quarter",
+   "player": "Cedric Coward",
+   "team": "MEM",
+   "source": "AP; Field Level Media",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910151",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Quarters 3-0-18-10. Game Flow: 28 in the 2nd half is on the season's top halves list. NBA Live: QUARTER EXPLOSION card for the 18. Streaks & outliers: 7 threes, season high (previous 6)"
+  },
+  {
+   "claim": "The Clippers have lost seven in a row and are 1-14 since November 17",
+   "team": "LAC",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910158",
+   "verdict": "true",
+   "ours": "found",
+   "note": "LAC's only win in its last 15 is 104-94 at PHX on 12/1; now 5-22. Before the game: briefing and prep '1-13 in their last 14 games (since 11/17)'; after: 1-14 in 15"
+  },
+  {
+   "claim": "The Clippers have been outscored 106-70 in third quarters over their last three games",
+   "team": "LAC",
+   "source": "SportsGrid",
+   "url": "https://www.sportsgrid.com/nba/article/clippers-score-124-and-still-lose-their-seventh-straight-in-zubacs-return",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Third quarters: 16-32 at CHA (12/16), 23-36 at MIA (12/18), 31-38 vs IND (12/20) = 70-106. Nothing on the site covers the Clippers' third quarters",
+   "cut": "A team's scoring margin by quarter over its last 3 to 5 games when it is far from its season margin in that quarter"
+  },
+  {
+   "claim": "Cleveland's 119-115 win over Utah was its first at home since November 20 and ended a five-game home losing streak",
+   "team": "CLE",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910152",
+   "verdict": "true",
+   "ours": "found",
+   "note": "CLE's last home win was 128-119 over IND on 11/20; home losses on 11/29, 12/1, 12/6, 12/12 and 12/15; now 8-8 at home. Before the game: briefing and prep 'lost 5 straight at home (since 11/29)'. Under NBA Live's 6-game bar for a home streak ending"
+  },
+  {
+   "claim": "AP has Memphis 0-8 when it scores under 100",
+   "team": "MEM",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910151",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Our box scores have 7 such games in the Grizzlies' 30, all losses, so 0-7: 97 vs OKC (11/6), 95 at MIN (11/21), 95 vs LAL (11/29), 97 at PHI (12/1), 89 at DET (12/2), 91 vs SAS (12/8), 96 vs PHX (12/20)"
+  },
+  {
+   "claim": "San Antonio has not lost two games in a row since its first two of the season",
+   "team": "SAS",
+   "source": "Field Level Media",
+   "url": "https://fieldlevelmedia.com/nba/nba-roundup-jayson-tatum-35-celtics-top-pistons-for-9th-win-in-row/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "SAS lost 104-116 to OKC (10/20) and 110-114 to HOU (10/23), then 24-4 with no back-to-back losses. Only the Lakers, who have not lost two straight all season, can say as much",
+   "cut": "Teams with no back-to-back losses this season, or none since a date, after each win that follows a loss (the mirror of the 'no two straight wins' line)"
+  },
+  {
+   "claim": "New Orleans has lost at least four straight for the fourth time this season",
+   "team": "NOP",
+   "source": "Field Level Media",
+   "url": "https://fieldlevelmedia.com/nba/nba-roundup-jayson-tatum-35-celtics-top-pistons-for-9th-win-in-row/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "NOP skids: 4 (10/21-10/28), 6 (11/6-11/14), 4 (11/18-11/23) and the current 4 (12/14-12/20). No other team has had four; the Kings, Jazz and Clippers have three. The site says only 'lost 4 straight' and 7 straight home losses",
+   "cut": "How many losing (or winning) streaks of 4+ a team has had this season, as a line when a new one gets there, with the league's most"
+  }
+ ]
+}
