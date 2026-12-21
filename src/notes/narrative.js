@@ -511,19 +511,27 @@ export function sideBySide(rows, depth = 0) {
       // Not the other way round: a column of bullets, or of player headings ("#16 Caleb Martin" / "F." / "8th Season",
       // Dallas's starters page), stands left of the text it belongs to, and reading it apart would cut every note from
       // its bullet or its player.
-      const beside = !two && running(L) && tabular(R);
+      // 0.370.64: with two or more of the season-highs table's own labels on the right (columnsOf `tab`), the right side is
+      // known to be that table, and one sentence on the left is enough: the narrow strip before the labels holds only down
+      // the table's rows, so the text beside it can be too short to count as running (Portland's notes of 11/10: three
+      // lines of a paragraph beside the table, read with "STLS 22 times (@ LAL, 44 times (@ CHA," in the sentence). Such a table
+      // is read ahead of its text and ends in an ellipsis, not a block (as tabFirst below), so the bullets under it keep
+      // their player
+      const tabRows = R.filter((cells) => cells.some((c) => c.tab)).length;
+      const tabOnly = !two && !running(L) && tabular(R) && tabRows >= 2 && sides(L).some(prose);
+      const beside = !two && tabular(R) && (running(L) || tabOnly);
       // 0.370.61 (the 12/21 audit, finding 7): the one table that is read apart on the left: a numbered list ("1. Mikal
       // Bridges (NYK) 665" / "2. Julian Champagnie (SAS) 214" …), three rows or more, beside running text. It is no column
       // of bullets or player headings. San Antonio 12/21, on the page: "Games longest active streak in the NBA. 1."
       const ranked = !two && !beside && tabular(L) && running(R) && sides(L).filter((t) => /^\d{1,2}\.\s+\p{Lu}.*\d\)?$/u.test(t)).length >= SIDE_ROWS;
       if (!two && !beside && !ranked) continue;
-      if (!best || j - i > best.j - i) best = { j, L, R, beside, ranked };
+      if (!best || j - i > best.j - i) best = { j, L, R, beside, ranked, tabOnly };
     }
     if (!best) { out.push(text(rows[i])); i++; continue; }
     // The table goes after its text, unless the text carries on below the table (its last line stops mid-sentence and
     // the next row starts in lower case): then the table is read first, so the sentence isn't cut in two by it.
     const lastL = sides(best.L).pop() || "", after = best.j < rows.length ? text(rows[best.j]) : "";
-    const order = best.ranked || (best.beside && !/[.!?:;…]["”’)]?$/.test(lastL) && /^[a-z]/.test(after)) ? [best.R, best.L] : [best.L, best.R];
+    const order = best.ranked || best.tabOnly || (best.beside && !/[.!?:;…]["”’)]?$/.test(lastL) && /^[a-z]/.test(after)) ? [best.R, best.L] : [best.L, best.R];
     const tabFirst = best.beside && order[0] === best.R && best.R.some((cells) => cells.some((c) => c.tab));
     order.forEach((side, n) => {
       const part = side.filter((cells) => cells.length);

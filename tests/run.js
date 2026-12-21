@@ -12472,7 +12472,9 @@ await bridgeChecks(ok, root);
     const { trimmed } = F.trimLines(F.annotate(lines, { box: at("2026-12-07"), notesDate: "2026-11-09" }), { box: at("2026-12-07"), today: "2026-12-07" });
     const gone = (x) => trimmed.some((t) => t.text === x?.text);
     ok(w?.dated?.d === "2026-10-30" && w.dated.how === "paragraph and box score" && r?.dated?.d === "2026-11-05" && r.dated.how === "paragraph" && l?.dated?.d === "2026-10-26" && l.dated.how === "box score" && l.playerId
-      && gone(w) && gone(r) && gone(l) && lines.filter((x) => x.dated).length === 3,
+      && gone(w) && gone(r) && gone(l) && lines.filter((x) => x.dated).length === 4
+      // 0.370.64: since 0.370.61 keeps the season-highs table out of his paragraph, the sentence after "On 11/1/26 vs. LA Clippers, scored … 37 points …" is read under it and takes its date: his 7th game, and the table's own "3FGM 6, 2 times (GSW vs. LAC, 11/1/26)"
+      && find(/^With his second game with six 3-pointers \(first one came on 10\/24 at Phoenix\)/)?.dated?.d === "2026-11-01",
       "notes dates (0.288.1): in Golden State's notes the 17-point win is dated 10/30 by the sentence before it (\"On October 30 vs. the Lakers … to win, 112-95\") and the box score; the four comeback wins 11/5 by the sentence before (\"(Oct. 30 - Nov. 5)\"); Lendeborg's double-doubles in his first four games 10/26, his fourth game, not 10/23, which the sentence before gives for his first (\"(first was … on Oct. 23 …)\"); judged on 12/7, all three are trimmed",
       JSON.stringify(lines.filter((x) => x.dated).map((x) => [x.dated, x.text.slice(0, 50)])));
   }
@@ -15576,6 +15578,25 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(det.some((t) => /4th-highest field goal percentage through five career seasons/.test(t)) && !det.some((t) => /fi eld|fi ve|Koficockburn|KofiCockburn/.test(t)) && det.some((t) => /Kofi Cockburn/.test(t))
     && mn.some((t) => /points in the paint per game this season\.$/.test(t)) && !mn.some((t) => /per game this season\. 15 FROM 3/.test(t)),
     "notes (0.370.61; Detroit 12/21: \"the 4th-highest fi eld goal percentage through fi ve career seasons\"; Minnesota 12/21: \"…with 50.9 points in the paint per game. 15 FROM 3!\"): a ligature printed with a space after it is closed up when the word is known, a name is not (\"Kofi Cockburn\"); a section title that opens with a number is split from the sentence before it", JSON.stringify([det, mn]));
+  // 0.370.64 (the full suite with the PC's notes PDFs, 12/21: Portland's notes of 11/10, p. 8, read clean before 0.370.61 and with
+  // "STLS 22 times (@ LAL, 44 times (@ CHA," in the sentence after it): three lines of a paragraph beside the marked table
+  const por = N.sideBySide([
+    row(524.2, cell("2026-27: Had a 21-point, 12-assist, seven-rebound effort in Portland's road win over Phoenix on Nov. 4—his 14th game of 20+ points", 30.7, 405.1), cell("STLS", 413.1, 426.3, { tab: true }), cell("22 times (@ LAL,", 438.7, 488.3), cell("44 times (@ CHA,", 511.4, 562.7)),
+    row(515.3, cell("and 10+ assists as a Trail Blazer, most by a forward in team history ... Posted a team-high 28 points and five assists in a road win over", 30.7, 408.2), cell("11/6/26)", 438.7, 462.9), cell("1/24/25)", 511.4, 535.6)),
+    row(506.4, cell("Denver on Nov. 2 ... Scored a team-high-tying 23 points and dished out nine assists in Portland road win over the Los Angeles Lakers on", 30.7, 411), cell("BLKS", 413.1, 427.2, { tab: true }), cell("1 vs. MEM 10/29/26", 438.7, 494.3), cell("4 at HOU 11/23/24", 511.4, 563.4)),
+    row(497.4, cell("Oct. 27 ... Recorded an 18-point, 10-rebound double-double in Portland's season-opening win over Phoenix on Oct. 21", 30.7, 357.1)),
+    row(493.3, cell("MINS", 413.1, 427.2, { tab: true }), cell("39 at LAL 11/6/26", 438.7, 488.5), cell("43 vs. PHX 2/3/25", 511.4, 561.2))]).join(" ").replace(/\s+/g, " ");
+  const porText = por.slice(por.indexOf("2026-27: Had"));
+  ok(/his 14th game of 20\+ points and 10\+ assists as a Trail Blazer/.test(porText) && /a road win over Denver on Nov\. 2/.test(porText) && !/STLS|BLKS|MINS|times \(@/.test(porText) && por.indexOf("STLS") < por.indexOf("2026-27: Had") && por.includes("…"),
+    "notes (0.370.64; Portland 11/10, from the PC's samples: \"…his 14th game of 20+ points STLS 22 times (@ LAL, 44 times (@ CHA, and 10+ assists as a Trail Blazer\"): a table with two or more of its own labels beside a paragraph too short to count as running text is still read apart, ahead of the paragraph and ending in an ellipsis, so the sentence is whole and what follows keeps its player", por);
+  const porPdf = path.join(root, "samples", "2026-11-10-slate", "blazers.pdf");
+  if (fs.existsSync(porPdf)) {
+    const { readPdf } = await import("../src/notes/pdf-layout.js"), gb = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "teams", "POR.json"), "utf8"));
+    const h = N.readHistory(await readPdf(fs.readFileSync(porPdf)), Object.entries(gb.names).map(([id, name]) => ({ id, name })), { seasonStart: "2026-10-01", today: "2026-11-10", teamWords: ["Portland", "Trail Blazers", "Blazers"], box: { ...gb, games: gb.games.filter((g) => g.d < "2026-11-10") }, tris: ["POR"] });
+    const av = h.find((l) => /^Had a 21-point, 12-assist, seven-rebound effort/.test(l.text));
+    ok(av && av.player === "Deni Avdija" && /his 14th game of 20\+ points and 10\+ assists as a Trail Blazer, most by a forward in team history\.$/.test(av.text),
+      "notes (0.370.64; samples): Portland's notes of 11/10 read Avdija's line whole, under his name", JSON.stringify(av || h.filter((l) => /21-point/.test(l.text))));
+  }
 }
 
 // ---------- 0.370.63: a roster or NBA.com's moves file that cannot be read (the 12/21 audit, finding 9) ----------
