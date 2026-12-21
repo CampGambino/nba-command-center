@@ -39,6 +39,10 @@ export function blocks(doc, { marks = false } = {}) {
       const text = col
         .replace(/([\p{L}\d]+)-\n([\p{L}\d]+)/gu, (m, l, r) => (keepsHyphen(l, r, vocab) ? `${l}-${r}` : `${l}${r}`)) // a line ending in a hyphen
         .replace(/\s*\n\s*/g, " ")
+        // 0.370.61 (the 12/21 audit, finding 7): a ligature printed with a space after it ("the 4th-highest fi eld goal
+        // percentage through fi ve career seasons", Detroit 12/21) is closed up when the notes, or the short list below,
+        // know the whole word; a name that ends in the same letters ("Kofi scored") is left alone
+        .replace(/(?<![\p{L}\d])(\p{L}*f[il]) (\p{Ll}{1,14})(?![\p{L}\d-])/gu, (m, l, rr) => (vocab.get((l + rr).toLowerCase()) || LIGATURE_WORDS.has((l + rr).toLowerCase()) ? l + rr : m))
         // 0.188.0: an ID string printed into the text layer ("Hit at least one 3-384ca74b-d0b7-42f4-b38e-f4b8cb6404c1 pointers",
         // Houston 11/28) is taken out, and the words around it close up ("3-pointers")
         .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\s*/gi, "")
@@ -85,6 +89,12 @@ export function keepsHyphen(left, right, vocab) {
 }
 // First halves of the compounds game notes are full of ("second-longest", "career-high", "all-time", "double-double").
 const COMPOUND_FIRST = new Set("first second third fourth fifth sixth seventh eighth ninth tenth career season franchise team game single double triple all one two three four five six ten top high low league best most".split(" "));
+
+// Words game notes print with an fi or fl ligature, for a file that never prints them whole (blocks(), 0.370.61).
+const LIGATURE_WORDS = new Set(("field fields five fifth fifty fifteen fifteenth first final finals finale finally finish finished finishes finishing find finds fine fined fire fit figure figures fill filled film "
+  + "floor flagrant flight flow flurry flip flipped flex flat fly flying flew official officially officials office officiating efficiency efficient efficiently coefficient defined definitely benefit benefits "
+  + "profile specific specifically significant significantly confidence confident satisfied qualified qualify qualifying qualifier identified sacrifice deficit deficits difficult difficulty conflict reflect reflects "
+  + "influence inflammation outfield midfield infield affiliate affiliated affiliation briefly chiefly").split(" "));
 
 /** How often each word, and each hyphenated compound, is printed in these texts. */
 export function wordCounts(texts) {
@@ -252,6 +262,8 @@ const SPACED_LABEL = /^(?:[\p{Lu}\d] ){2,}[\p{Lu}\d]$/u;
 /** Before a season that is a line of its own with prose under it (columnsOf, 0.315.0). Invisible; never shown. */
 export const SEASON_HEAD = "\u2063";
 const HIGHS_LABEL = /^(?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA)$/;
+// a cell of the season-highs table's label column: a label, PTS, or half of a label broken over two lines (0.370.61)
+const HIGHS_CELL = /^(?:PTS|MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA|ORE|DRE|TRE|B)$/;
 /** A player's bio header: position • height • weight • … ("F • 6-9 • 255 • Kentucky/USA • 13th Season", "G/F • 6-6 • 215 • Duke • Rookie"). */
 export const BIO_HEAD = /^(?:PG|SG|SF|PF|G|F|C)(?:\s?[\/-]\s?(?:G|F|C))?\s*[•·|]\s*\d-\d{1,2}\s*[•·|]\s*\d{3}\b/;
 export function columnsOf(page, { marks = false } = {}) {
@@ -321,19 +333,34 @@ export function columnsOf(page, { marks = false } = {}) {
     const at = [];
     for (const l of lines) for (const c of l.cells) if (HIGHS_LABEL.test(c.text.trim()) && c.x0 != null) at.push({ x: c.x0, t: c.text.trim() });
     const colX = at.filter((a) => new Set(at.filter((b) => Math.abs(a.x - b.x) <= 1.5).map((b) => b.t)).size >= 3).map((a) => a.x);
+
     if (colX.length) {
       const inCol = (x) => colX.some((v) => Math.abs(v - x) <= 1.5);
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
         if (!(l.charX && l.charX.length && typeof l.text === "string")) continue;
         let cells = l.cells;
-        for (const m of l.text.matchAll(/(?<=\S )(?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA)(?= |$)/g)) {
+        // 0.370.61 (the 12/21 audit, finding 7): the Warriors' table breaks its labels in two ("ORE" over "B", "DRE" over
+        // "B"), so half a label ended a sentence's cell: "…after missing the previous game at Indiana DRE due to…"
+        for (const m of l.text.matchAll(/(?<=\S )(?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA|ORE|DRE|TRE)(?= |$)/g)) {
           const x = l.charX[Math.min(m.index, l.charX.length - 1)];
           if (!inCol(x)) continue;
           if (!l.cells.some((c) => c.x0 != null && c.x0 > x + 8)) continue;
-          cells = cells.map((c) => (c.x0 != null && x > c.x0 + 2 && x <= c.x1 + 1 && c.text.trim().endsWith(` ${m[0]}`) ? { ...c, text: c.text.trim().slice(0, -m[0].length).trim() } : c));
+          // 0.370.61: the cell ends where its own words end (it kept the label's right edge, which put the label column inside it)
+          cells = cells.map((c) => (c.x0 != null && x > c.x0 + 2 && x <= c.x1 + 1 && c.text.trim().endsWith(` ${m[0]}`) ? { ...c, text: c.text.trim().slice(0, -m[0].length).trim(), x1: Math.max(c.x0, l.charX[Math.max(0, m.index - 1)] ?? x), cx: (c.x0 + Math.max(c.x0, l.charX[Math.max(0, m.index - 1)] ?? x)) / 2 } : c));
         }
         if (cells !== l.cells && cells.some((c, k) => c !== l.cells[k])) lines[i] = { ...l, cells };
+      }
+      // 0.370.61 (the 12/21 audit, finding 7): a label that is a cell of its own in that column, on a row with the
+      // table's values to its right, is marked as the table's (`tab`). sideBySide() then keeps it on the table's side of
+      // a text-and-table split. Where a sentence's lines ran to within a few points of the labels, the empty strip the
+      // split followed was right of them, and a label was read as the last word of the sentence's line: "…passing Hakeem
+      // Olajuwon (26,946) and DeMar DeRozan FTM (26,952)", "…to move into 15th place B on the NBA all-time scoring list"
+      // (Golden State, 12/21, whose labels break in two: "ORE" over "B"), "Made career-high 20 consecutive starts TREB
+      // (Oct. 25 - Dec. 7)" (Toronto), "Had a 21-MINS point, 12-assist, seven-rebound effort" (Portland).
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i], own = (c) => c.x0 != null && inCol(c.x0) && HIGHS_CELL.test(c.text.trim()) && l.cells.some((d) => d.x0 != null && d.x0 > c.x0 + 8);
+        if (l.cells.length > 1 && l.cells.some(own)) lines[i] = { ...l, cells: l.cells.map((c) => (own(c) ? { ...c, tab: true } : c)) };
       }
     }
   }
@@ -356,10 +383,50 @@ export function columnsOf(page, { marks = false } = {}) {
     }
     perCol.forEach((parts, i) => { if (parts.length) { parts.y = l.y; cols[i].push(parts); } });
   }
-  return cols.filter((c) => c.length).map((c) => sideBySide(c));
+  return cols.filter((c) => c.length).map((c) => sideBySide(marks ? withoutTables(c) : c));
 }
 
-const SIDE_GUTTER = 6, SIDE_ROWS = 3, SIDE_CHARS = 20, SIDE_DEPTH = 3;
+/**
+ * 0.370.61 (the 12/21 audit, finding 7): a small table printed in the column, between two paragraphs, was read into
+ * the sentence under it: "Best 20-Game Start vs. Western Conference Opponents Season W/L (.pct) Date Reached 2023-24 16-4
+ * (.800) Dec. 28, 2023 2026-27 15-5 (.750) Dec. 16, 2026 … The Wolves have also played 15 home games at this point in the
+ * season, going 10-5 at Target Center…" (Minnesota, 12/21, on the page as one line).
+ *
+ * rows: one column's rows, each a list of cells. Three or more rows in a row of three or more short cells each, none of
+ * them a sentence, the first a header of words and the rest with numbers, under a short line of its own that ends no
+ * sentence and follows one that does (the table's title): the title and the table are left out of the reading and the
+ * text stops there (a block ends). Not a table that a sentence ending in a colon introduces: summarizeTable() reads
+ * those ("…ranks among the league leaders in: Category Value NBA Rank …").
+ * For the history reader only (columnsOf marks).
+ */
+export function withoutTables(rows) {
+  const text = (cells) => cells.map((c) => c.text).join(" ").trim();
+  const cellLike = (c) => { const t = c.text.trim(); return t.length <= 28 && !/[a-z]{3,}\s+[a-z]{2,}\s+[a-z]{2,}/.test(t); };
+  const tabRow = (cells) => cells.length >= 3 && cells.every(cellLike);
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    let j = i;
+    while (j < rows.length && tabRow(rows[j]) && rows[j].length === rows[i].length) j++;
+    if (j - i < 3 || rows.slice(i, j).filter((cells) => cells.some((c) => /\d/.test(c.text))).length < 2) { out.push(rows[i]); continue; }
+    // the line over the table: its title, or the sentence that introduces it
+    const over = out.length ? text(out[out.length - 1]) : "", over2 = out.length > 1 ? text(out[out.length - 2]) : "";
+    if (/:$/.test(over)) { out.push(rows[i]); continue; }
+    const title = out.length && out[out.length - 1].length === 1 && over.length <= 70 && !/[.!?:;,]$/.test(over) && (!over2 || /[.!?]["”’)]?$/.test(over2));
+    // only the plain case is taken out: a title of its own, a header row of words, numbers under it. The notes are full
+    // of other rows of cells (a game log, a leaders list, a "Category Value NBA Rank" table under its sentence) that the
+    // reader already drops or reads on purpose: cutting at each of them lost good lines beside them (Phoenix p.13,
+    // Portland p.5, measured 12/21).
+    if (!title || /:$/.test(over2) || rows[i].some((c) => /\d/.test(c.text)) || !rows[i + 1].some((c) => /\d/.test(c.text))) { out.push(rows[i]); continue; }
+    out.pop();
+    const stop = [{ text: SIDE_BREAK, x0: 0, x1: 0, cx: 0 }]; stop.y = rows[i].y;
+    out.push(stop);
+    i = j - 1;
+  }
+  return out;
+}
+
+const BOX_CHARS = 1000;
+const SIDE_GUTTER = 6, SIDE_ROWS = 3, SIDE_CHARS = 20, SIDE_DEPTH = 3, TAB_GUTTER = 1.5;
 /** Between two sides read one after the other (a line of its own): blocks() ends a block there, as at a bullet. */
 export const SIDE_BREAK = "\u0001";
 /**
@@ -398,14 +465,16 @@ export function sideBySide(rows, depth = 0) {
   };
   const tabular = (S) => { const T = sides(S); return T.length >= SIDE_ROWS && T.filter(prose).length <= T.length * 0.4 && !running(S); };
   const out = [];
+  const tabYs = rows.filter((row) => row.some((c) => c.tab) && row.y != null).map((row) => row.y), tabBottom = tabYs.length ? Math.min(...tabYs) - 14 : Infinity;
   let i = 0;
   while (i < rows.length) {
     let best = null;
     const r0 = [...rows[i]].sort((a, b) => a.x0 - b.x0);
     for (let k = 0; k + 1 < r0.length; k++) {
       let lo = r0[k].x1, hi = r0[k + 1].x0;
-      if (hi - lo < SIDE_GUTTER) continue;
-      let j = i, both = 0;
+      // 0.370.61: a table's label (columnsOf `tab`) never ends the text's side, and the strip left of it may be narrow
+      if (r0[k].tab || hi - lo < (r0[k + 1].tab ? TAB_GUTTER : SIDE_GUTTER)) continue;
+      let j = i, both = 0, tabSeen = !!r0[k + 1].tab;
       const L = [], R = [], steps = [];
       for (; j < rows.length; j++) {
         // A wider space than the rows above have between them is the end of the lists (the page footer, the next box).
@@ -415,13 +484,17 @@ export function sideBySide(rows, depth = 0) {
           if (usual && step > usual * 2.2) break;
           steps.push(step);
         }
-        let a = lo, z = hi, cut = false;
+        let a = lo, z = hi, cut = false, tabEdge = rows[j].some((c) => c.tab && Math.abs(c.x0 - hi) < 0.01);
         for (const c of rows[j]) {
+          if (c.tab) { if (c.x0 < a + TAB_GUTTER) { cut = true; break; } if (c.x0 < z) { z = c.x0; tabEdge = true; } continue; }   // 0.370.61: always the table's side
           if (c.x1 <= a || c.x0 >= z) continue;          // clear of the strip
           if (c.x0 < a && c.x1 > z) { cut = true; break; } // runs across it
           if (c.cx < (a + z) / 2) a = Math.max(a, c.x1); else z = Math.min(z, c.x0);
         }
-        if (cut || z - a < SIDE_GUTTER) break;
+        // the narrow strip holds only down the table's own rows: under it the text may run wider, and the lists end
+        // where they always did (Dallas p.15, where a longer run took the columns under the table for part of it)
+        if (cut || z - a < (tabEdge || (tabSeen && rows[j].y != null && rows[j].y >= tabBottom) ? TAB_GUTTER : SIDE_GUTTER)) break;
+        if (tabEdge) tabSeen = true;
         lo = a; hi = z;
         const left = rows[j].filter((c) => c.x1 <= lo), right = rows[j].filter((c) => c.x0 >= hi);
         if (left.length && right.length) both++;
@@ -439,20 +512,29 @@ export function sideBySide(rows, depth = 0) {
       // Dallas's starters page), stands left of the text it belongs to, and reading it apart would cut every note from
       // its bullet or its player.
       const beside = !two && running(L) && tabular(R);
-      if (!two && !beside) continue;
-      if (!best || j - i > best.j - i) best = { j, L, R, beside };
+      // 0.370.61 (the 12/21 audit, finding 7): the one table that is read apart on the left: a numbered list ("1. Mikal
+      // Bridges (NYK) 665" / "2. Julian Champagnie (SAS) 214" …), three rows or more, beside running text. It is no column
+      // of bullets or player headings. San Antonio 12/21, on the page: "Games longest active streak in the NBA. 1."
+      const ranked = !two && !beside && tabular(L) && running(R) && sides(L).filter((t) => /^\d{1,2}\.\s+\p{Lu}.*\d\)?$/u.test(t)).length >= SIDE_ROWS;
+      if (!two && !beside && !ranked) continue;
+      if (!best || j - i > best.j - i) best = { j, L, R, beside, ranked };
     }
     if (!best) { out.push(text(rows[i])); i++; continue; }
     // The table goes after its text, unless the text carries on below the table (its last line stops mid-sentence and
     // the next row starts in lower case): then the table is read first, so the sentence isn't cut in two by it.
     const lastL = sides(best.L).pop() || "", after = best.j < rows.length ? text(rows[best.j]) : "";
-    const order = best.beside && !/[.!?:;…]["”’)]?$/.test(lastL) && /^[a-z]/.test(after) ? [best.R, best.L] : [best.L, best.R];
+    const order = best.ranked || (best.beside && !/[.!?:;…]["”’)]?$/.test(lastL) && /^[a-z]/.test(after)) ? [best.R, best.L] : [best.L, best.R];
+    const tabFirst = best.beside && order[0] === best.R && best.R.some((cells) => cells.some((c) => c.tab));
     order.forEach((side, n) => {
       const part = side.filter((cells) => cells.length);
-      if (n) out.push(SIDE_BREAK);   // the two sides are two texts: the last line of one doesn't run into the first of the other
+      // the two sides are two texts: the last line of one doesn't run into the first of the other. 0.370.61: when a
+      // season-highs table is read ahead of its text, the stop between them is an ellipsis, which ends the item and not
+      // the block: the player's heading above the table still heads his text (a block break left "Ranks seventh in
+      // 3-pointers made (574) in franchise history" with no player, Sacramento 12/21)
+      if (n) out.push(tabFirst ? "…" : SIDE_BREAK);
       if (depth < SIDE_DEPTH) out.push(...sideBySide(part, depth + 1)); else for (const cells of part) out.push(text(cells));
     });
-    if (best.j < rows.length && order[1] === best.R) out.push(SIDE_BREAK);
+    if (best.j < rows.length && (order[1] === best.R || best.ranked)) out.push(SIDE_BREAK);
     i = best.j;
   }
   return out;
@@ -559,7 +641,10 @@ function sentences(text) {
   const parts = [];
   let last = 0;
   // 0.170.0: or by a dash that bullets the next sentence ("…after missing 11 games. - Among NBA players who average…", New Orleans)
-  const re = /([.!?…])\s+(?=(?:[-–]\s+)?["“(]?[A-Z])/g;
+  // 0.370.61 (the 12/21 audit, finding 7): or by a section title that opens with a number ("…with 50.9 points in the paint
+  // per game. 15 FROM 3! Minnesota notched their 15th 15+ made threes game…", Minnesota 12/21: the title stayed on the end
+  // of the sentence before it, on the page). A number, a word in capitals, then another or a number: "20 DUB CLUB".
+  const re = /([.!?…])\s+(?=(?:[-–]\s+)?["“(]?[A-Z]|\d+\s+[A-Z]{2,}\s+(?:[A-Z]{2,}|\d+[!?]?)(?=\s|$))/g;
   for (const m of text.matchAll(re)) {
     const before = text.slice(Math.max(0, m.index - 4), m.index + 1);
     if (/\b(?:[A-Z]|Jr|Sr|No|vs|St|Mt|Dr|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Def|Off|Pct|Reb|Opp)\.$/.test(before)) continue;
@@ -602,7 +687,7 @@ const SERIES = /\bseason series\b|\bseries (?:history|between)\b|\bthis season['
 const SINCE_CLAUSE = /^Since (?:entering|joining|being drafted|he (?:joined|entered|arrived)|his (?:arrival|debut|rookie))[^,]{0,140},\s*/i;
 const PASSY = /\b(?:pass|passing|tie|tying|surpass|move (?:up|into|past)|jump)\b/i;
 const NOT_NBA = /\b(?:(?:Big 12|Big Ten|Big East|Pac-1[02]|Mountain West|Atlantic 10|Ivy League|West Coast Conference|American Athletic) (?:history|record|play|tournament|title|champion\w*|Conference)|(?:SEC|ACC|WCC|AAC|MAC|SWAC|MEAC) (?:history|record|tournament|title|Player of the Year|Freshman of the Year)|program record|against No\. \d+|high school|school history|program(?:'s)? (?:history|all-time)|NCAA|college|freshman|sophomore|junior|senior year|AAU|conference tournament|EuroLeague|Olympic|FIBA|national team|G League|summer league|preseason)\b/i;
-const CURRENT = new RegExp(String.raw`\b(?:active streak|longest active|this season|this year|${SEASON_RE}|${SEASON_SHORT}|tonight|last game|last night|his last|over (?:his|the) (?:past|last) \d+|in (?:each of )?the first \d+ games|through \d+ games|to (?:begin|start|open) (?:the|his|their) (?:season|campaign|year)|for the \w+ (?:straight|consecutive) game|season opener|today|so far|is now|currently|this campaign|in (?:his|their) (?:\w+ )?debut with|(?:has|have) (?:now )?(?:recorded|scored|made|posted|had|tallied|grabbed|dished|hit|logged|notched) [^.]{0,60}\b(?:straight|consecutive) games)\b|\b(?:Oct|Nov|Dec)\.? \d{1,2}\b|\b1[0-2]\/\d{1,2}\b`, "i");   // 0.141.6: the season from src/season.js
+const CURRENT = new RegExp(String.raw`\b(?:active streak|longest active|this season|this point in the season|this year|${SEASON_RE}|${SEASON_SHORT}|tonight|last game|last night|his last|over (?:his|the) (?:past|last) \d+|in (?:each of )?the first \d+ games|through \d+ games|to (?:begin|start|open) (?:the|his|their) (?:season|campaign|year)|for the \w+ (?:straight|consecutive) game|season opener|today|so far|is now|currently|this campaign|in (?:his|their) (?:\w+ )?debut with|(?:has|have) (?:now )?(?:recorded|scored|made|posted|had|tallied|grabbed|dished|hit|logged|notched) [^.]{0,60}\b(?:straight|consecutive) games)\b|\b(?:Oct|Nov|Dec)\.? \d{1,2}\b|\b1[0-2]\/\d{1,2}\b`, "i");   // 0.141.6: the season from src/season.js
 // 0.141.6: seasons before this one (src/season.js), not a typed "2025-26" that next season would read as current.
 const PAST_YEARS = Array.from({ length: Number(SEASON.slice(0, 4)) - 2000 }, (_, i) => String(i).padStart(2, "0")).join("|");
 const OLDER = new RegExp(String.raw`\b(?:last season|in 20(?:${PAST_YEARS})-\d\d|20(?:${PAST_YEARS})-\d\d:|during (?:the )?20(?:${PAST_YEARS})|previous (?:season|\d+ seasons)|career-long|as a rookie in)\b`, "i");
@@ -780,7 +865,12 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
   const bare = BLOCKS.map((b) => { const m = plain(b.text).match(HEAD); return !!m && plain(b.text).length - m[0].length < 60; });
   // (its cells can come out as blocks of their own, "6-8", "212", "Metropolitans 92/France", between the rows: a row within
   // six blocks of another on the same page counts)
-  const near = (i) => BLOCKS.some((o, j) => j !== i && bare[j] && o.page === BLOCKS[i].page && Math.abs(j - i) <= 6);
+  // 0.370.61: and no whole box of text stands between two rows of a table. Two players' boxes on one page ("#0 Malik Monk"
+  // and "#13 Keegan Murray", Sacramento p.14) are six blocks apart once a table's labels are read with their table: both
+  // headings were skipped as rows and Murray's lines had no player. A starters table's rows have a note or two between
+  // them (Houston p.1), a player's box has a thousand characters or more (the number is Claude's).
+  const near = (i) => BLOCKS.some((o, j) => j !== i && bare[j] && o.page === BLOCKS[i].page && Math.abs(j - i) <= 6
+    && BLOCKS.slice(Math.min(i, j) + 1, Math.max(i, j)).every((x) => plain(x.text).length < BOX_CHARS));
   const tableRow = new Set(BLOCKS.filter((b, i) => bare[i] && near(i)));
   for (const b of BLOCKS) {
     prevBlock = thisBlock; thisBlock = b;

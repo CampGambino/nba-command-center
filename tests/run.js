@@ -15511,6 +15511,73 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ calls: [A.calls(), B.calls(), C.calls(), D.calls(), E.calls(), plain], waits: A.waits, b: b.error, s2, s3: s3.why, s4, s5, s6: s6.from, seen: [seen(2), seen(0)] }).slice(0, 1500));
 }
 
+// ---------- 0.370.61: the notes reader and the tables beside its text (the 12/21 audit, finding 7) ----------
+// The audit, 12/21: "Notes reader faults, on the page now: a table read as a sentence, a section title stuck onto a line, stats-table labels inside sentences."
+{
+  const N = await import("../src/notes/narrative.js");
+  const cell = (text, x0, x1, extra = {}) => ({ text, x0, x1, cx: (x0 + x1) / 2, ...extra });
+  const row = (y, ...cells) => { const r = cells; r.y = y; return r; };
+  // Golden State p. 17: the labels are cells of their own, half of one on a line of its own ("ORE" over "B"), and the sentence's lines end a few points short of them
+  const gsw = N.sideBySide([
+    row(140, cell("On 12/18 at Toronto, returned to the lineup after missing the previous game at Indiana", 36, 408), cell("DRE", 411, 425, { tab: true }), cell("9 vs. PHX 11/4/26", 436, 500)),
+    row(130, cell("due to a right elbow inflammation/soreness, and scored a team-high 19 points to move into 15th place", 36, 409), cell("B", 411, 416, { tab: true })),
+    row(120, cell("on the NBA all-time scoring list, passing Hakeem Olajuwon (26,946) and DeMar DeRozan", 36, 407), cell("FTM", 411, 426, { tab: true }), cell("14 at LAL 10/21/26", 436, 500)),
+    row(110, cell("(26,952) in the same game, his 1,050th of his career in the league.", 36, 300), cell("FTA", 411, 425, { tab: true }), cell("16 at LAL 10/21/26", 436, 500))]);
+  const gswText = gsw.join(" ").split(N.SIDE_BREAK)[0].replace(/\s+/g, " ").trim();
+  ok(/game at Indiana due to a right elbow/.test(gswText) && /15th place on the NBA all-time/.test(gswText) && /DeMar DeRozan \(26,952\)/.test(gswText) && !/\b(?:DRE|FTM|FTA|B)\b/.test(gswText),
+    "notes (0.370.61; Golden State 12/21: \"…missing the previous game at Indiana DRE due to… to move into 15th place B on the NBA all-time scoring list, passing… DeMar DeRozan FTM (26,952)\"): a label the season-highs table owns stays on the table's side of the split when the sentence's lines end within a few points of it", JSON.stringify(gsw));
+  // …and columnsOf marks them: a stand-alone label in the labels' column with the table's values to its right, half-labels included
+  const line = (y, ...cells) => ({ y, h: 7.9, text: cells.map((c) => c.text).join("  "), cells, charX: [] });
+  const page = { page: 17, width: 612, lines: [
+    line(150, cell("12/18 at TOR W 31:02 6-15 3-9 4-4 0 4 4 6 2 1 2 0 19", 36, 400), cell("MINS", 411, 430), cell("38 vs. DEN 10/23/26", 436, 500)),
+    line(140, cell("On 12/18 at Toronto, returned to the lineup after missing the previous game at Indiana", 36, 408), cell("DRE", 411, 425), cell("9 vs. PHX 11/4/26", 436, 500)),
+    line(130, cell("due to a right elbow inflammation/soreness, and scored a team-high 19 points to move into 15th place", 36, 409), cell("B", 411, 416)),
+    line(120, cell("on the NBA all-time scoring list, passing Hakeem Olajuwon (26,946) and DeMar DeRozan", 36, 407), cell("FTM", 411, 426), cell("14 at LAL 10/21/26", 436, 500)),
+    line(110, cell("(26,952) in the same game, his 1,050th of his career in the league.", 36, 300), cell("ASTS", 411, 429), cell("12 at LAL 10/21/26", 436, 500))] };
+  const marked = N.columnsOf(page, { marks: true }).flat().join(" ").split(N.SIDE_BREAK)[0].replace(/\s+/g, " ");
+  ok(/game at Indiana due to a right elbow/.test(marked) && /DeMar DeRozan \(26,952\) in the same game/.test(marked),
+    "notes (0.370.61): the history reader marks a label that is a cell of its own in the season-highs table's column (three labels at one x, values to the right), so the page reads the sentence whole", marked);
+  // Minnesota p. 10: a titled table between two paragraphs
+  const one = (y, text) => row(y, cell(text, 36, 300));
+  const min = [one(200, "As of Dec. 17, the Wolves have played a total of 20 games against Western Conference foes going 15-5,"), one(190, "the second best 20-game start against the West in franchise history."),
+    one(176, "Best 20-Game Start vs. Western Conference Opponents"), row(166, cell("Season", 40, 70), cell("W/L (.pct)", 130, 170), cell("Date Reached", 230, 290)),
+    row(156, cell("2023-24", 40, 70), cell("16-4 (.800)", 130, 175), cell("Dec. 28, 2023", 230, 290)), row(146, cell("2026-27", 40, 70), cell("15-5 (.750)", 130, 175), cell("Dec. 16, 2026", 230, 290)),
+    row(136, cell("2017-18", 40, 70), cell("14-6 (.700)", 130, 175), cell("Dec. 16, 2017", 230, 290)), one(122, "The Wolves have also played 15 home games at this point in the season, going 10-5 at Target Center.")];
+  const cut = N.withoutTables ? N.withoutTables(min).map((r) => r.map((c) => c.text).join(" ")) : min.map((r) => r.map((c) => c.text).join(" "));
+  // a table its sentence introduces with a colon is summarizeTable()'s to read, and a game log (numbers in its first row, no title) is not this rule's
+  const intro = [one(200, "Portland also ranks top five in the NBA in total, offensive and defensive rebounding percentage:"), row(190, cell("Category", 40, 80), cell("Value", 130, 160), cell("NBA Rank", 230, 280)),
+    row(180, cell("Total Rebounding Percentage", 40, 120), cell("52.4%", 130, 160), cell("3rd", 230, 250)), row(170, cell("Def. Rebounding Percentage", 40, 120), cell("69.9%", 130, 160), cell("5th", 230, 250)),
+    row(160, cell("Off. Rebounding Percentage", 40, 120), cell("34.9%", 130, 160), cell("4th", 230, 250))];
+  const log = [one(200, "He scored 30 points in the win."), row(190, cell("12/14", 40, 60), cell("vs. ATL", 70, 100), cell("33", 230, 240)), row(180, cell("12/12", 40, 60), cell("vs. MIN", 70, 100), cell("24", 230, 240)), row(170, cell("12/10", 40, 60), cell("at DET", 70, 100), cell("40", 230, 240))];
+  const kept = (rows) => (N.withoutTables ? N.withoutTables(rows) : []).length === rows.length;
+  ok(cut.length === 4 && cut[1] === "the second best 20-game start against the West in franchise history." && cut[2] === N.SIDE_BREAK && /^The Wolves have also played 15/.test(cut[3]) && kept(intro) && kept(log),
+    "notes (0.370.61; Minnesota 12/21: \"Best 20-Game Start vs. Western Conference Opponents Season W/L (.pct) Date Reached 2023-24 16-4 (.800)… The Wolves have also played 15 home games…\" as one line): a small table under a title of its own, between two paragraphs, is left out of the reading and the text stops there; a table that a sentence introduces with a colon, and a game log, are left as they were", JSON.stringify(cut));
+  // San Antonio p. 13: a numbered list on the left, the text on its right
+  const sas = N.sideBySide([
+    row(219, cell("ACTIVE, MOST CONSECUTIVE GAMES PLAYED", 44, 239), cell("BEST ABILITY: Julian has not missed a game since March of 2024, giving him the second-", 260, 584)),
+    row(209, cell("PLAYER", 89, 122), cell("Cons. Games", 184, 239), cell("longest active streak in the NBA.", 257, 372)),
+    row(199, cell("1. Mikal Bridges (NYK)", 41, 125), cell("665", 205, 218), cell("•", 257, 261), cell("On Nov. 17, Champagnie played in his 200th consecutive game. Only 353 players in", 288, 584)),
+    row(189, cell("2. Julian Champagnie (SAS)", 41, 160), cell("214", 203, 220), cell("history of NBA have played 200+ straight games. That accounts for only 6.48% of 5,446 total", 257, 589)),
+    row(179, cell("3. Toumani Camara (POR)", 41, 140), cell("111", 205, 218), cell("players.", 257, 285))]).join(" ").replace(/\s+/g, " ");
+  // a column of player headings left of their notes is not a numbered list, and still reads across
+  const dal = N.sideBySide([
+    row(219, cell("#16 Caleb Martin", 41, 125), cell("Scored a season-high 18 points against the Clippers on Dec. 12, his third game in", 257, 584)),
+    row(209, cell("F", 41, 46), cell("double figures over his last five, after he had one in his first 14 games of the season,", 257, 589)),
+    row(199, cell("8th Season", 41, 90), cell("and made a season-high four three-pointers in 28 minutes off the bench.", 257, 560))]).join(" ");
+  ok(/second- longest active streak in the NBA\. • On Nov\. 17, Champagnie/.test(sas) && sas.indexOf("1. Mikal Bridges") > sas.indexOf("players.") && !/Games longest active streak/.test(sas)
+    && /^#16 Caleb Martin Scored a season-high/.test(dal),
+    "notes (0.370.61; San Antonio 12/21, on the page: \"Games longest active streak in the NBA. 1.\"): a numbered list of three rows or more on the left of running text is read after that text, not across it; a column of player headings on the left still reads across to its notes", JSON.stringify([sas, dal]));
+  // Detroit p. 11 and Minnesota p. 10, through the whole reader
+  const L = (text, y, x0 = 29, x1 = 560) => ({ y, h: 6, text, cells: [{ x0, x1, cx: (x0 + x1) / 2, text }], charX: [] });
+  const read = (lines, players, words) => { const dropped = []; const h = N.readHistory({ pages: [{ page: 11, width: 612, lines }] }, players, { seasonStart: "2026-10-01", today: "2026-12-21", teamWords: words, oppWords: ["Thunder", "Oklahoma City"], dropped }); return [...h.map((x) => x.text), ...dropped.map((d) => d.text)]; };
+  const det = read([L("#0 JALEN DUREN Center • 6-10 • 250 • Memphis/USA • 5th Season", 470), L("• Jalen Duren has the 4th-highest fi eld goal percentage through fi ve career seasons in NBA history (min. 1,000 FGM).", 440),
+    L("• Ausar Thompson and Kofi Cockburn each had 10 rebounds this season in a win over the Hawks on Dec. 12.", 430)], [{ id: "0", name: "Jalen Duren" }], ["Detroit", "Pistons"]);
+  const mn = read([L("• Minnesota currently ranks fifth in the league with 50.9 points in the paint per game this season.", 440), L("15 FROM 3!", 425), L("• Minnesota notched their 15th game with 15+ made threes this season on Dec. 19 against the Thunder.", 410)], [], ["Minnesota", "Wolves", "Timberwolves"]);
+  ok(det.some((t) => /4th-highest field goal percentage through five career seasons/.test(t)) && !det.some((t) => /fi eld|fi ve|Koficockburn|KofiCockburn/.test(t)) && det.some((t) => /Kofi Cockburn/.test(t))
+    && mn.some((t) => /points in the paint per game this season\.$/.test(t)) && !mn.some((t) => /per game this season\. 15 FROM 3/.test(t)),
+    "notes (0.370.61; Detroit 12/21: \"the 4th-highest fi eld goal percentage through fi ve career seasons\"; Minnesota 12/21: \"…with 50.9 points in the paint per game. 15 FROM 3!\"): a ligature printed with a space after it is closed up when the word is known, a name is not (\"Kofi Cockburn\"); a section title that opens with a number is split from the sentence before it", JSON.stringify([det, mn]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
