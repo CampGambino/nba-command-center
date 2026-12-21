@@ -290,6 +290,18 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   Watch List's own (`watch.json` `games[].start`), not a field of `GAMES`; without them a finished game counts as
   earlier. Same key, same icons, no new field asked of NBA Live. On a stand-in 12/25 v99 had said "Stephen Curry (GSW) —
   34 3-pointers … passes LeBron James (32), the most ever" after James had made three that afternoon.
+  **v101 (0.370.57; the 12/21 audit's findings 2 and 5, the user's "Next"):** (1) NBA Live shows a night until 6 AM
+  Eastern and the Command Center's files move to the next day from about 12:10 AM. On a page refreshed in between
+  (`state.wrongNight` set, the files ahead), the bridge now puts back its kept cards of the night on screen
+  (`cc-bridge-cards`, v97), each as it stood, with its time, ended if it had ended; it still says nothing new about
+  that night (v68). Before, none came back. `state.wrongNight` and the note's words are unchanged. (2) A kept
+  `cc-in-…`, `cc-ret-…` or `cc-ft-…` card that had not ended is read against the game as it now stands before it goes
+  back: a player the substitutions show coming in gets the ended words ("checked in, Q4 2:57 · …", "is back in, Q2
+  6:49 · …"); a reserve with minutes and no substitution to time them, and a foul count the box score no longer has,
+  are not put back; a finished game's foul card loses "on the bench since …". (3) With the page open, the time on an
+  ended rotation card is the substitution's own (`plays`: `badge` "sub", `playerId`, `qtr`, `clock`, fields already
+  read), not the clock of the read that noticed it; a substitution at 12:00 reads "to open the 2nd quarter". No new
+  field, no new key.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched

@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 100;
+  var VERSION = 101;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1634,7 +1634,10 @@ function teamStake(t, g) {
       try { seasonMarkChecks(game, sides, tag, scr); } catch (e) { state.seasonMarkError = String(e && e.message || e); }
       try { teamRunChecks(game, sides, tag, scr); } catch (e) { state.teamRunError = String(e && e.message || e); }
     });
-    if (!otherNight) { try { restoreCards(G); } catch (e) { state.restoreError = String(e && e.message || e); } }   // v97
+    // v97; v101 (the 12/21 audit, finding 2: NBA Live shows last night until 6 AM, the files move to the next day from
+    // about 12:10 AM, and a refresh in between brought back none of the night's cards, 0 of 341 on eight nights): with
+    // the files ahead, the kept cards of the night on screen are put back as they stood. Nothing new is said (v68).
+    if (!otherNight || filesAhead) { try { restoreCards(G, otherNight ? night : state.data.today); } catch (e) { state.restoreError = String(e && e.message || e); } }
     if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + (filesAhead ? " (the files have moved on to the next night; the cards for " + night + " stay as they stood)" : " (rebuild the Watch List; season facts still on)"), true);
     status();
   }
@@ -3577,8 +3580,10 @@ function teamStake(t, g) {
           // is back in, Q2 0:03 · hasn't come back in · usually returns by Q2 6:08", "with both phrases at once"): the ended
           // card keeps what is still true (when he usually returns or checks in; that he didn't start the 3rd) and drops
           // "hasn't come back in" / "hasn't played yet" with its foul count. A reserve who had not played "checked in".
-          var kept = String(ex.text).replace(/^.*?\) /, "").replace(/ · out since.*$/, "").replace(/^hasn't (?:come back in|played yet)(?: \(\d+ fouls?\))?(?: · |$)/, "");
-          endKept(k, (p.name || ("#" + p.id)) + " (" + team + ") " + (/^cc-in-/.test(k) ? "checked in, " : "is back in, ") + clockAt(now) + (kept ? " · " + kept : ""));
+          // v101: the time is the substitution's own when the plays have it (a page opened at the break said "is back
+          // in, to open the 3rd quarter" for a return at Q2 4:47), else this read's clock, as before.
+          var kept = rotationKept(ex.text), inAt = cameInAt(game, p.id, /-h2$/.test(k));
+          endKept(k, (p.name || ("#" + p.id)) + " (" + team + ") " + (/^cc-in-/.test(k) ? "checked in, " : "is back in, ") + clockAt(inAt != null && inAt <= now ? inAt : now) + (kept ? " · " + kept : ""));
         });
       });
       // v80: the clock has gone back to before a card's own moment: the card comes down (and can come again in its time)
@@ -4288,20 +4293,74 @@ function teamStake(t, g) {
   function keepEnded(key, text) { var m = cardStore(); if (m[key]) { m[key][1] = String(text == null ? "" : text); m[key][2] = Date.now(); saveCards(); } }
   function forgetCard(key) { var m = cardStore(); if (m[key]) { delete m[key]; saveCards(); } }
   function endKept(key, text) { endStory(key, text); keepEnded(key, text); }
-  function restoreCards(G) {
+  // v101: a play's moment as seconds from the tip (its quarter and clock), or null
+  function playAbs(x) {
+    if (!x) return null;
+    var q = /^OT/.test(String(x.qtr)) ? 4 + (Number(String(x.qtr).slice(2)) || 1) : Number(String(x.qtr).slice(1)), m = /^(\d+):(\d+)/.exec(String(x.clock || ""));
+    if (!(q >= 1)) return null;
+    var left = m ? Number(m[1]) * 60 + Number(m[2]) : (parseFloat(x.clock) || 0);
+    return q <= 4 ? q * QTR - left : 4 * QTR + (q - 4) * 300 - left;
+  }
+  // v101: when the substitutions first show him coming in (from the 3rd quarter on, for a "not out for the 3rd" card), or null
+  function cameInAt(game, id, secondHalf) {
+    var P = (game && game.plays) || [], best = null;
+    for (var k = 0; k < P.length; k++) {
+      if (!P[k] || P[k].badge !== "sub" || String(P[k].playerId) !== String(id)) continue;
+      var t = playAbs(P[k]);
+      if (t == null || (secondHalf && t < 2 * QTR)) continue;
+      if (best == null || t < best) best = t;
+    }
+    return best;
+  }
+  // the words an ended rotation card keeps (v83): when he usually returns or checks in; that he didn't start the 3rd
+  function rotationKept(text) { return String(text).replace(/^.*?\) /, "").replace(/ · out since.*$/, "").replace(/^hasn't (?:come back in|played yet)(?: \(\d+ fouls?\))?(?: · |$)/, ""); }
+  // v101 (the 12/21 audit, finding 5: on a page closed through the final, 12/16 brought back "hasn't played yet" for six
+  // players who had played and "Allen Graves didn't start the 3rd … out since Q1 3:33" for a player who had come back; a
+  // foul card kept "on the bench since …" after the game): a kept rotation or foul card that never ended is read against
+  // the game as it now stands before it is put back. A player the substitutions show coming in gets the card's ended
+  // words with that time; a reserve with minutes and no substitution to time it, and a foul count the box score no
+  // longer has, are left out; at a final a foul card loses "on the bench since …". -> [card, ended words or null], or
+  // null to leave the card out.
+  function keptNow(key, e, game) {
+    var m = /^cc-(in|ret|ft)-([^-]+)-/.exec(key);
+    if (!m || e[1] != null || !game || !game.boxscore) return [e[0], e[1]];
+    var id = m[2], p = null, fin = game.status === "final";
+    ["away", "home"].forEach(function (sd) { (game.boxscore[sd] || []).forEach(function (q) { if (q && String(q.id) === id) p = q; }); });
+    if (!p) return [e[0], null];
+    var text = String(e[0].text || "");
+    if (m[1] === "ft") {
+      var said = /— (\d+)(?:st|nd|rd|th) foul/.exec(text);
+      if (said && Number(said[1]) > (Number(p.pf) || 0)) return null;
+      var bare = fin ? text.replace(/ · on the bench(?: since [^(]*)? \(usually back by [^)]*\)$/, "") : text;
+      return [bare === text ? e[0] : Object.assign({}, e[0], { text: bare }), null];
+    }
+    var isIn = m[1] === "in";
+    if (isIn && (p.min || 0) < 1) return [e[0], null];                    // he has not played: the card stands
+    var at = cameInAt(game, id, /-h2$/.test(key));
+    if (at == null) return isIn ? null : [e[0], null];                    // minutes with no substitution to time them: not said
+    var head = /^(.*?\)) /.exec(text), kept = rotationKept(text);
+    return [e[0], (head ? head[1] : (p.name || ("#" + id))) + (isIn ? " checked in, " : " is back in, ") + clockAt(at) + (kept ? " · " + kept : "")];
+  }
+  function restoreCards(G, day) {
     if (state.restored || !state.data || !state.data.today || typeof fireStory !== "function") return;
+    if (day == null) day = state.data.today;      // v101: the night whose cards go back (the night on screen when the files are ahead)
     state.restored = true;
-    var ids = {}; (G || []).forEach(function (g) { if (g && g.id != null) ids[String(g.id)] = 1; });
-    var m = cardStore(), n = 0;
+    var ids = {}; (G || []).forEach(function (g) { if (g && g.id != null) ids[String(g.id)] = g; });
+    var m = cardStore(), n = 0, left = 0, changed = false;
     Object.keys(m).forEach(function (key) {
       var e = m[key];
-      if (!e || e[3] !== state.data.today || !ids[String(e[0].gameId)] || state.keys[key] || state.done[key]) return;
+      if (!e || e[3] !== day || !ids[String(e[0].gameId)] || state.keys[key] || state.done[key]) return;
       if (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" && ALERT_STORIES.get(key)) return;
+      var now = null;
+      try { now = keptNow(key, e, ids[String(e[0].gameId)]); } catch (x) { now = [e[0], e[1]]; }
+      if (!now) { delete m[key]; left++; changed = true; return; }
+      if (now[0] !== e[0] || now[1] !== e[1]) { e[0] = now[0]; e[1] = now[1]; changed = true; }
       fireStory(key, e[0]); state.keys[key] = 1; n++;
       try { state.sent[key] = { sig: JSON.stringify(e[0]), ended: e[1] != null }; } catch (x) { /* sent again on its next change */ }
       if (e[1] != null && typeof endStory === "function") { endStory(key, e[1]); if (/^cc-(?:in|ret|iron)-/.test(key)) state.done[key] = 1; }
     });
-    state.restoredCards = n;
+    if (changed) saveCards();
+    state.restoredCards = n; state.restoredLeftOut = left;
     state.fired = Object.keys(state.keys).length;
   }
 

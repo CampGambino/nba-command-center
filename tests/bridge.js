@@ -791,6 +791,52 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v83: an ended rotation card doesn't say both things at once (no \"is back in … · hasn't come back in\"): it keeps when he usually returns, and a reserve who had not played \"checked in\"",
       JSON.stringify([up, ret && ret.text, inn && inn.text]));
   }
+  // v101 (the 12/21 audit, findings 2 and 5; the user, 12/21: "All in your preferred order", then "Next"). The browser's kept
+  // cards of 11/9 for a game that has since finished, read on a fresh page: the same night, and after the files have moved
+  // on to 11/10 while NBA Live still shows 11/9 (it does until 6 AM; v100 put back none: 0 of 341 on eight nights). A
+  // rotation or foul card that never ended is read against the finished game before it goes back.
+  {
+    const day = "2026-11-09", now = Date.now(), K = (text, icon) => [{ type: "streak", icon, text, gameId: "gF", live: true, t: 900, wt: now - 3600e3 }, null, now - 3600e3, day];
+    const kept = {
+      "cc-ret-50-gF-h1": K("Sits Long (GSW) hasn't come back in · usually returns by Q1 0:30 (median of 9 starts) · out since Q1 4:24", "🔄 STILL ON THE BENCH"),
+      "cc-in-55-gF": K("Sixth Man (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)", "🔄 HASN'T CHECKED IN"),
+      "cc-in-58-gF": K("Deep Bench (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)", "🔄 HASN'T CHECKED IN"),
+      "cc-in-56-gF": K("Rare Sub (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)", "🔄 HASN'T CHECKED IN"),
+      "cc-ret-57-gF-h2": K("Four Late (GSW) didn't start the 3rd quarter · he opened the 3rd in 10 of 10 starts this season · out since Q2 3:00", "🔄 NOT OUT FOR THE 3RD"),
+      "cc-ft-52-gF": K("Foul Guy (GSW) — 3rd foul, Q2 9:10 · on the bench since Q2 9:10 (usually back by Q3 2:40)", "⚠️ FOUL TROUBLE"),
+      "cc-ft-54-gF": K("Bench Foul (GSW) — 3rd foul, Q1 2:00", "⚠️ FOUL TROUBLE"),
+      "cc-run-40-gF": K("P40 (GSW) — 20+ points in 5 straight games", "🔥 STREAK EXTENDED"),
+      "cc-ret-51-gF-h1": [{ type: "streak", icon: "🔄 STILL ON THE BENCH", text: "Back Soon (GSW) is back in, Q2 3:00 · usually returns by Q2 5:40 (median of 8 starts)", gameId: "gF", live: true, t: 800, wt: now - 4000e3 }, "Back Soon (GSW) is back in, Q2 3:00 · usually returns by Q2 5:40 (median of 8 starts)", now - 4000e3, day] };
+    const gF = () => ({ id: "gF", status: "final", period: 4, clock: "0:00", away: { tricode: "GS", score: 110, linescores: [30, 30, 25, 25] }, home: { tricode: "HOU", score: 100, linescores: [25, 25, 25, 25] },
+      plays: [{ badge: "period", qtr: "Q4", clock: "0.0" }, { badge: "sub", playerId: "57", playerOutId: "41", qtr: "Q3", clock: "6:00" }, { badge: "sub", playerId: "55", playerOutId: "40", qtr: "Q2", clock: "5:00" },
+        { badge: "sub", playerId: "50", playerOutId: "41", qtr: "Q2", clock: "6:12" }, { badge: "sub", playerId: "41", playerOutId: "50", qtr: "Q1", clock: "4:24" }],
+      boxscore: { away: [qp("40", { pts: 21 }), qp("41", { pts: 12 }), qp("50", { name: "Sits Long", min: 30 }), qp("51", { name: "Back Soon", min: 30 }), qp("52", { name: "Foul Guy", pf: 4, min: 26 }), qp("54", { name: "Bench Foul", starter: false, min: 10, pf: 2 }),
+        qp("55", { name: "Sixth Man", starter: false, min: 12 }), qp("56", { name: "Rare Sub", starter: false, min: 5 }), qp("57", { name: "Four Late", min: 28 }), qp("58", { name: "Deep Bench", starter: false, min: 0, pts: 0 })], home: [qp("60", { pts: 30 })] } });
+    const page = async (filesDay) => {
+      const mem = { "cc-bridge-cards": JSON.stringify(kept) }, store = { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } };
+      const saved = watch.today; watch.today = filesDay;
+      const r = run({ games: [gF()], extra: { localStorage: store } }); await flush(); r.ctx.runAlertChecks(); await flush(); watch.today = saved;
+      const c = (k) => r.cards.get(k) && [r.cards.get(k).text, r.cards.get(k).ended === true];
+      return { ret: c("cc-ret-50-gF-h1"), inn: c("cc-in-55-gF"), dnp: c("cc-in-58-gF"), noSub: c("cc-in-56-gF") || null, h2: c("cc-ret-57-gF-h2"), ft: c("cc-ft-52-gF"), ftGone: c("cc-ft-54-gF") || null, run: c("cc-run-40-gF"), ended: c("cc-ret-51-gF-h1"),
+        t: r.cards.get("cc-run-40-gF") && [r.cards.get("cc-run-40-gF").t, r.cards.get("cc-run-40-gF").wt === now - 3600e3], left: r.ctx.CC_BRIDGE.state.restoredLeftOut, wrong: r.ctx.CC_BRIDGE.state.wrongNight, kept: Object.keys(JSON.parse(mem["cc-bridge-cards"])).length };
+    };
+    const same = await page(day), rolled = await page("2026-11-10");
+    const want = { ret: ["Sits Long (GSW) is back in, Q2 6:12 · usually returns by Q1 0:30 (median of 9 starts)", true], inn: ["Sixth Man (GSW) checked in, Q2 5:00 · usually checks in by Q1 7:00 (median of 9 games off the bench)", true],
+      dnp: ["Deep Bench (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)", false], noSub: null,
+      h2: ["Four Late (GSW) is back in, Q3 6:00 · didn't start the 3rd quarter · he opened the 3rd in 10 of 10 starts this season", true], ft: ["Foul Guy (GSW) — 3rd foul, Q2 9:10", false], ftGone: null,
+      run: ["P40 (GSW) — 20+ points in 5 straight games", false], ended: ["Back Soon (GSW) is back in, Q2 3:00 · usually returns by Q2 5:40 (median of 8 starts)", true], t: [900, true], left: 2 };
+    const eq = (g, w) => Object.keys(w).every((k) => JSON.stringify(g[k]) === JSON.stringify(w[k]));
+    // the live end, with the page open: the time is the substitution's own, not the read's
+    const gl = JSON.parse(JSON.stringify({ ...g5, id: "g101" })), floor = { away: new Set(court.away), home: new Set(court.home) };
+    const r = run({ games: [gl], extra: { computeOnCourt: () => floor } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const up = /hasn't come back in/.test(r.cards.get("cc-ret-50-g101-h1")?.text || "");
+    gl.plays.unshift({ badge: "sub", playerId: "50", playerOutId: "41", qtr: "Q2", clock: "7:48" }); floor.away.add("50"); gl.clock = "7:30"; r.ctx.runAlertChecks(); await flush();
+    const liveEnd = r.cards.get("cc-ret-50-g101-h1")?.text;
+    ok(eq(same, want) && same.wrong === null && same.kept === 7 && eq(rolled, want) && rolled.wrong === "2026-11-09" && rolled.kept === 7
+      && up && liveEnd === "Sits Long (GSW) is back in, Q2 7:48 · usually returns by Q1 0:30 (median of 9 starts)" && r.ctx.CC_BRIDGE.version >= 101,
+      "bridge v101: the kept cards of the night on screen are put back on a fresh page after the files have moved on to the next day, as on the same night, each with its time; and a kept rotation or foul card that never ended is read against the game first (a player the substitutions show coming in gets the ended words with that time; a reserve with minutes and no substitution, and a foul the box score no longer has, are left out; a finished game's foul card loses \"on the bench since\"; a player who never played keeps his card). With the page open, an ended rotation card takes the substitution's time",
+      JSON.stringify({ same, rolled, up, liveEnd }));
+  }
   // v80: ESPN's "0.0" on the newest play of a quarter that has just begun (NBA Live's watch, 12/8, BOS @ ATL: "Q4 0.0" on
   // the newest play for three minutes while the clock ran from 11:58 to 9:42) is not taken as where the plays have got
   // to. At 9:42 the play list is 2:18 behind the clock (the end of the 3rd): believed. At 8:30 it is 3:30 behind: not.
@@ -1602,7 +1648,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 100,
+        && r.ctx.CC_BRIDGE.version === 101,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
