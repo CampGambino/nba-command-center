@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 98;
+  var VERSION = 99;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2127,6 +2127,17 @@ function teamStake(t, g) {
   // whether its ten three-point rows hold every 7)
   var XMAS_PLACE_MIN = { blk: 7, fg3m: 8 };
   var XMAS_TEAM_WORD = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "3-pointers", stl: "steals", blk: "blocks" };
+  // v99 (the user, 12/20, 10:07 PM, after NBA Live's replay of Christmas 2025 made 17 CHRISTMAS CAREER LIST cards in a
+  // day, some "for a share of 10th": "Christmas cards should be all time records and subtle game records similar to nba
+  // cup. Games on Christmas are the same as any other game so the normal alerts should fire but we need to lace in any
+  // game or career marks."): as in the Cup's books, a place is said only in the first five, of a Christmas single-game
+  // list (cupChecks: "placeA <= 5") and of a Christmas career list. Records, ties and record watches are untouched, and
+  // no usual card stands down. The career lists (the user, 10:33 PM: "Top five or top three, you can do some simulations
+  // to check if too 3 is too restrictive"; the five Christmases 2021-2025 replayed against the lists as they stood: 116
+  // cards at any printed row, 24 at five, 14 at three; three loses Durant passing Wade for 4th in points, five keeps a
+  // tie for 5th in blocks at 16; his "I'll go with your suggestions", 10:41 PM): the first five in points, rebounds
+  // and assists, the first three in steals, blocks, threes, field goals and free throws.
+  var XMAS_GAME_TOP = 5, XMAS_CAREER_TOP = { pts: 5, reb: 5, ast: 5 }, XMAS_CAREER_REST = 3;
   var XMAS_TEAM_GAP = { pts: 8, reb: 4, ast: 3, fg3m: 2, stl: 2, blk: 2 };                     // Claude's: a team watch, live
   function isXmasDay(d) { return typeof d === "string" && d.slice(5, 10) === "12-25"; }
   function christmasChecks(game, sides, box, tag, scr) {
@@ -2176,7 +2187,7 @@ function teamStake(t, g) {
             var B = withToday(printed(L, stat), stat, which === "rookie"), top = B[0][0], H = B.filter(function (e) { return e[0] === top; });
             var gw = which === "rookie" ? "by a rookie in a Christmas Day game" : "in a Christmas Day game", rw = which === "rookie" ? "CHRISTMAS ROOKIE" : "CHRISTMAS";
             var last = L.rows[L.rows.length - 1][0], placeN = 1 + B.filter(function (e) { return e[0] > v; }).length, tied = B.some(function (e) { return e[0] === v; });
-            var canPlace = v >= last && v >= (XMAS_PLACE_MIN[stat] || 0) && placeN <= L.rows.length;
+            var canPlace = v >= last && v >= (XMAS_PLACE_MIN[stat] || 0) && placeN <= Math.min(L.rows.length, XMAS_GAME_TOP);
             var mine = '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " today</div>", rows = B.filter(function (e, i) { return i < 5 || (B[4] && e[0] === B[4][0]); });
             var at = rows.filter(function (e) { return e[0] >= v; }).length, back = rows.map(function (e) { return '<div class="alert-back-play"><span class="abp-time">' + e[0] + "</span> · <strong>" + escH(e[1]) + "</strong> · " + escH(e[2]) + "</div>"; });
             back.splice(at, 0, mine);
@@ -2219,6 +2230,7 @@ function teamStake(t, g) {
           if (!reached.length) return;
           var best = reached[0][0], H = rows.filter(function (r) { return r[0] === best; }), place = 1 + rows.filter(function (r) { return r[0] > total; }).length;
           var lvl = rows.some(function (r) { return r[0] === total; });
+          if (place > (XMAS_CAREER_TOP[stat] || XMAS_CAREER_REST)) return;      // v99
           card("cc-xmas-career-" + p.id + "-" + stat, { icon: place === 1 && !lvl ? "🎄 CHRISTMAS CAREER RECORD" : "🎄 CHRISTMAS CAREER LIST",
             text: name + " (" + team + ") — " + total + " " + LIST_WORD[stat] + " on Christmas Day in " + gp + " games: " + (total > best ? "passes " : "ties ") + H.map(function (r) { return r[1]; }).join(" and ") + " (" + best + ")" + (place === 1 ? (lvl ? " for the most ever" : ", the most ever") : " for " + (lvl ? "a share of " : "") + ord(place) + " on the Christmas list"),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[total, "CHRISTMAS " + LIST_WORD[stat].toUpperCase()]]) : "" });
