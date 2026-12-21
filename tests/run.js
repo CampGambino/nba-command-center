@@ -15578,6 +15578,47 @@ fs.mkdirSync(snapDir, { recursive: true });
     "notes (0.370.61; Detroit 12/21: \"the 4th-highest fi eld goal percentage through fi ve career seasons\"; Minnesota 12/21: \"…with 50.9 points in the paint per game. 15 FROM 3!\"): a ligature printed with a space after it is closed up when the word is known, a name is not (\"Kofi Cockburn\"); a section title that opens with a number is split from the sentence before it", JSON.stringify([det, mn]));
 }
 
+// ---------- 0.370.63: a roster or NBA.com's moves file that cannot be read (the 12/21 audit, finding 9) ----------
+// The audit, 12/21: "One roster (POR): 2 position-defense lines wrong … NBA.com's player moves file: moved players 9 to 1 … Said on the status line? No."
+{
+  const R = await import("../src/rosters/current.js");
+  const { isFull } = await import("../src/site/complaint.js");
+  const ok200 = (j) => ({ ok: true, status: 200, json: async () => j }), st = (n) => ({ ok: false, status: n, json: async () => null });
+  const client = (answers) => { let n = 0; const waits = []; return { waits, calls: () => n, opt: { fetchImpl: async () => { const a = answers[Math.min(n, answers.length - 1)]; n++; if (a instanceof Error) throw a; return a; }, sleep: async (ms) => { waits.push(ms); } } }; };
+  const roster = (n) => ({ athletes: Array.from({ length: n }, (_, i) => ({ id: 100 + i, displayName: `P ${i}`, position: { abbreviation: "G" } })) });
+  const A = client([new TypeError("fetch failed"), st(503), ok200(roster(15))]), a = await R.readJson("u", { ...A.opt, valid: R.rosterValid });
+  const B = client([st(500)]), b = await R.readJson("u", B.opt);
+  const C = client([st(404), ok200(roster(15))]), c = await R.readJson("u", C.opt);
+  const D = client([{ ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected end of JSON input"); } }, ok200(roster(15))]), d = await R.readJson("u", D.opt);
+  const E = client([ok200({}), ok200(roster(3)), ok200(roster(2))]), e = await R.readJson("u", { ...E.opt, valid: R.rosterValid });
+  const F = client([ok200({ NBA_Player_Movement: { rows: [] } })]), f = await R.readJson("u", { ...F.opt, valid: R.movesValid });
+  // the roster the last build kept: used up to three days, not after, not a short one
+  const prev = { generatedAt: "2026-12-20T21:00:00Z", teams: { POR: { asOf: "2026-12-19", coach: "Coach P", players: Array.from({ length: 15 }, (_, i) => [String(200 + i), i ? "F" : null]) }, UTA: { asOf: "2026-12-15", coach: null, players: Array.from({ length: 15 }, (_, i) => [String(300 + i), "C"]) },
+    SAS: { asOf: "2026-12-20", coach: null, players: [["1", "G"]] } },
+    changes: { 7: { name: "Traded Man", team: "LAC", was: "DEN", since: "2026-12-16", source: "trade" }, 8: { name: "Waived Man", team: null, was: "SAC", since: "2026-12-07", source: "waived" },
+      9: { name: "Espn Man", team: "BOS", was: "NYK", since: null, source: "espn" }, 10: { name: "Played Since", team: "MIA", was: "CHI", since: "2026-12-10", source: "signing" }, 11: { name: "Third Team", team: "ORL", was: "ATL", since: "2026-12-12", source: "trade" } } };
+  const kp = R.keptRoster(prev, "POR", "2026-12-21"), block = R.rosterBlock({ POR: kp.players }, { POR: "Coach P" }, { POR: kp.asOf });
+  const players = { 7: { name: "Traded Man", team: "DEN", d: "2026-12-14" }, 8: { name: "Waived Man", team: "SAC", d: "2026-12-05" }, 9: { name: "Espn Man", team: "NYK", d: "2026-12-10" },
+    10: { name: "Played Since", team: "MIA", d: "2026-12-19" }, 11: { name: "Third Team", team: "ATL", d: "2026-12-11" } };
+  const carried = R.carryMoves(prev, players, "2026-12-21");
+  const espn = { LAC: [], BOS: [{ id: "9" }], SAC: [{ id: "8" }], DEN: [{ id: "7" }], PHX: [{ id: "11" }] };
+  const withKept = R.currentTeams(players, espn, [], carried), without = R.currentTeams(players, espn, []);
+  const src = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(a.ok && a.tries === 3 && A.waits.join() === "1500,4000" && !b.ok && b.error === "HTTP 500" && B.calls() === 3 && !c.ok && c.error === "HTTP 404" && C.calls() === 1 && d.ok && D.calls() === 2
+    && !e.ok && e.error === "ESPN answered with 2 players" && E.calls() === 3 && !f.ok && f.error === "NBA.com answered with no moves"
+    && kp && kp.asOf === "2026-12-19" && kp.coach === "Coach P" && kp.players.length === 15 && kp.players[0].pos === null && kp.players[1].pos === "F"
+    && R.keptRoster(prev, "UTA", "2026-12-21") === null && R.keptRoster(prev, "SAS", "2026-12-21") === null && R.keptRoster(prev, "MIA", "2026-12-21") === null && R.keptRoster(null, "POR", "2026-12-21") === null
+    && block.POR.asOf === "2026-12-19" && block.POR.players[1].join() === "201,F"
+    && JSON.stringify(Object.keys(carried)) === '["7","8","11"]' && carried[8].team === null && R.carryMoves(prev, players, "2026-12-26") === null && R.carryMoves(null, players, "2026-12-21") === null
+    && withKept[7].team === "LAC" && withKept[7].source === "trade" && withKept[8].team === null && withKept[8].source === "waived" && withKept[9].team === "BOS" && withKept[11].team === "PHX" && withKept[11].source === "espn" && !withKept[10]
+    && !without[7] && !without[8] && without[9].team === "BOS"
+    && /const r = await readJson\(ESPN_ROSTER\(ESPN_CODE\[tri\] \|\| tri\), \{ valid: rosterValid \}\);/.test(src) && /const k = keptRoster\(prevRosters, tri, today\);/.test(src) && /carried = carryMoves\(prevRosters, last, today\);/.test(src)
+    && /currentTeams\(last, Object\.keys\(espn\)\.length === 30 \? espn : \{\}, moves, carried\)/.test(src) && /teams: rosterBlock\(espn, coachTeams, asOf\)/.test(src)
+    && (src.match(/if \(lost\.length\) warnings\.push\(full\(/g) || []).length === 1 && (src.match(/if \(!carried\) warnings\.push\(full\(/g) || []).length === 1 && /if \(noSched\.length\) \{ const \{ full \} = await import/.test(src),
+    "0.370.63: a roster or NBA.com's moves file that fails in passing (the network, a 5xx, a cut-off body, an answer with no players or no moves) is tried twice more and a 404 is not; a roster that still fails is the one the last build kept when it was read in the last 3 days (not an older or a short one); moves that cannot be read are the official moves the last build had, for a player who has not played since, unless ESPN lists him on a third team; the build keeps each roster in rosters.json and says in the box only what it could not make good",
+    JSON.stringify({ a, b, c, d, e, f, calls: [A.calls(), B.calls(), C.calls(), D.calls(), E.calls()], kp: kp && [kp.asOf, kp.players.length], carried, withKept, without }).slice(0, 1500));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

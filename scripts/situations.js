@@ -280,7 +280,8 @@ fs.writeFileSync(path.join(root, "docs", "data", "situations.json"), JSON.string
 const coachTeams = {}; // tri -> head coach's name, from ESPN's rosters (for the coaching records)
 const rosterPos = {}; // espn id -> ESPN's position label, from the same rosters (0.117: the odd lines' position rules)
 const rosterChanges = await (async () => {
-  const { currentTeams, readMoves, readEspnRoster, ESPN_ROSTER, MOVES_URL, NBA_TEAM_ID } = await import("../src/rosters/current.js");
+  const { currentTeams, readMoves, readEspnRoster, ESPN_ROSTER, MOVES_URL, NBA_TEAM_ID, readJson, rosterValid, movesValid, keptRoster, rosterBlock, carryMoves, ROSTER_KEEP_DAYS } = await import("../src/rosters/current.js");
+  const { full } = await import("../src/site/complaint.js");
   const TEAMS = Object.fromEntries(Object.values(NBA_TEAM_ID).map((t) => [t, true]));
   const season = store.season || Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) >= 8 ? 1 : 0);
   const ESPN_CODE = { GSW: "GS", NYK: "NY", SAS: "SA", NOP: "NO", UTA: "UTAH", WAS: "WSH" };
@@ -288,27 +289,42 @@ const rosterChanges = await (async () => {
   for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) {
     for (const [id, v] of Object.entries(g.pl)) last[id] = { name: NAMES[id] || id, team: v[0] === 0 ? g.h : g.a, d: g.d };
   }
-  const espn = {}, problems = [];
+  // 0.370.63 (the 12/21 audit, finding 9): the file the last build wrote is what a failed read falls back on
+  let prevRosters = null;
+  try { prevRosters = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "rosters.json"), "utf8")); } catch { prevRosters = null; }
+  const espn = {}, asOf = {}, keptTeams = [], lost = [];
   await Promise.all(Object.keys(TEAMS).map(async (tri) => {
-    try {
-      const r = await fetch(ESPN_ROSTER(ESPN_CODE[tri] || tri), { signal: AbortSignal.timeout(15000) });
-      if (r.ok) { const j = await r.json(); espn[tri] = readEspnRoster(j); for (const p of espn[tri]) if (p.pos) rosterPos[p.id] = p.pos; const c = j.coach?.[0]; if (c) coachTeams[tri] = `${c.firstName} ${c.lastName}`; } else problems.push(`${tri} ${r.status}`);
-    }
-    catch (e) { problems.push(`${tri} ${e.name}`); }
+    const r = await readJson(ESPN_ROSTER(ESPN_CODE[tri] || tri), { valid: rosterValid });
+    if (r.ok) { espn[tri] = readEspnRoster(r.json); asOf[tri] = today; const c = r.json.coach?.[0]; if (c) coachTeams[tri] = `${c.firstName} ${c.lastName}`; return; }
+    const k = keptRoster(prevRosters, tri, today);
+    if (k) { espn[tri] = k.players; asOf[tri] = k.asOf; if (k.coach) coachTeams[tri] = k.coach; keptTeams.push(`${tri} (${r.error}; the roster read ${k.asOf} is used)`); }
+    else lost.push([tri, r.error]);
   }));
+  for (const list of Object.values(espn)) for (const p of list) if (p.pos) rosterPos[p.id] = p.pos;
+  const problems = [...keptTeams.map((x) => `kept: ${x}`), ...lost.map(([tri, e]) => `${tri} ${e}`)];
+  // Handled where it is raised (a kept roster) goes to the log; what could not be made good goes to the box (rule 18).
+  if (lost.length) warnings.push(full({ source: "ESPN", about: lost.length === 1 ? `${lost[0][0]}'s roster` : `${lost.length} teams' rosters (${lost.map((x) => x[0]).join(", ")})`,
+    what: `not read after three tries (${[...new Set(lost.map((x) => x[1]))].join("; ")}), and no roster read in the last ${ROSTER_KEEP_DAYS} days is on file to use instead`,
+    effect: `this build takes a player's current team from NBA.com's moves and his last box score alone, and ${lost.length === 1 ? "that team's players have" : "those teams' players have"} no position, so a line that ranks defenses against a position can be off`,
+    next: "the next build reads the rosters again", you: false }));
   // the user's position rulings (src/data/positions.json) win over ESPN's roster label, as they do in the history tables
   try { for (const [id, r] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "positions.json"), "utf8")).ruled || {})) if (rosterPos[id]) rosterPos[id] = r.pos; }
   catch (e) { warnings.push(`positions.json: ${e.message}`); }
-  let moves = [], movesNote = "";
-  try {
-    const r = await fetch(MOVES_URL, { headers: { Referer: "https://www.nba.com/", Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
-    if (r.ok) moves = readMoves(await r.json(), { since: `${season - 1}-07-01` }); else movesNote = `NBA.com moves ${r.status}`;
-  } catch (e) { movesNote = `NBA.com moves: ${e.message}`; }
-  // ESPN counts only if every roster was read (otherwise "not listed" could just mean "not read").
-  const changes = currentTeams(last, Object.keys(espn).length === 30 ? espn : {}, moves);
+  let moves = [], movesNote = "", carried = null;
+  const mr = await readJson(MOVES_URL, { headers: { Referer: "https://www.nba.com/", Accept: "application/json" }, timeoutMs: 30000, valid: movesValid });
+  if (mr.ok) moves = readMoves(mr.json, { since: `${season - 1}-07-01` });
+  else {
+    carried = carryMoves(prevRosters, last, today);
+    movesNote = carried ? `kept: NBA.com moves (${mr.error}; the ${Object.keys(carried).length} official moves the last build had are used)` : `NBA.com moves: ${mr.error}`;
+    if (!carried) warnings.push(full({ source: "NBA.com", about: "the player moves file", what: `not read after three tries (${mr.error}), and no build of the last ${ROSTER_KEEP_DAYS} days left its moves to go on`,
+      effect: "a player traded, signed or waived whom ESPN's rosters have not moved yet is under his old team this build", next: "the next build reads it again", you: false }));
+  }
+  // ESPN counts only if every roster is in hand, read or kept (otherwise "not listed" could just mean "not read").
+  const changes = currentTeams(last, Object.keys(espn).length === 30 ? espn : {}, moves, carried);
   const named = Object.fromEntries(Object.entries(changes).map(([id, c]) => [id, { name: last[id].name, ...c }]));
-  fs.writeFileSync(path.join(root, "docs", "data", "rosters.json"), JSON.stringify({ generatedAt: out.generatedAt, espnTeams: Object.keys(espn).length, moves: moves.length, problems: [...problems, movesNote].filter(Boolean), changes: named }));
-  console.log(`current teams: ${Object.keys(espn).length}/30 ESPN rosters, ${moves.length} NBA.com moves this season; ${Object.keys(changes).length} players moved since their last game${problems.length || movesNote ? ` (${[...problems, movesNote].filter(Boolean).join("; ")})` : ""}`);
+  fs.writeFileSync(path.join(root, "docs", "data", "rosters.json"), JSON.stringify({ generatedAt: out.generatedAt, espnTeams: Object.keys(espn).length, espnKept: keptTeams.length, moves: moves.length, movesKept: carried ? Object.keys(carried).length : 0,
+    problems: [...problems, movesNote].filter(Boolean), changes: named, teams: rosterBlock(espn, coachTeams, asOf) }));
+  console.log(`current teams: ${Object.keys(espn).length}/30 ESPN rosters${keptTeams.length ? ` (${keptTeams.length} kept from an earlier build)` : ""}, ${mr.ok ? `${moves.length} NBA.com moves this season` : "NBA.com's moves not read"}; ${Object.keys(changes).length} players moved since their last game${problems.length || movesNote ? ` (${[...problems, movesNote].filter(Boolean).join("; ")})` : ""}`);
   return changes;
 })();
 /** A league-wide player line with his current team (and where he was, if moved). */
@@ -1690,7 +1706,12 @@ try {
       const { teamFromText } = await import("../src/teams.js");
       const ids = (await espn.teams()).data?.ids || {};
       const schedules = {};
-      for (const [tri, id] of Object.entries(ids)) { const r = await espn.schedule(id); if (r.ok) schedules[tri] = r.data.games; }
+      const noSched = [];
+      for (const [tri, id] of Object.entries(ids)) { const r = await espn.schedule(id); if (r.ok) schedules[tri] = r.data.games; else noSched.push([tri, String(r.error || "").replace(/^ESPN schedule-\d+: /, "")]); }
+      // 0.370.63 (the 12/21 audit, finding 9): said, where it was silent. The client has tried three times by now.
+      if (noSched.length) { const { full } = await import("../src/site/complaint.js");
+        warnings.push(full({ source: "ESPN", about: noSched.length === 1 ? `${noSched[0][0]}'s schedule` : `${noSched.length} teams' schedules`, what: `not read (${[...new Set(noSched.map((x) => x[1]))].join("; ")})`,
+          effect: `${noSched.length === 1 ? "that team has" : "those teams have"} no line about a run of games each in a different city this build`, next: "the next build reads them again", you: false })); }
       cityOut = cityRuns({ schedules, through, history: histRes, nameToTri: (n) => teamFromText(n || "") });
       let w = null; try { w = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "watch.json"), "utf8")); } catch { /* none */ }
       const slate2 = (w?.today === today ? w.games : []).map((g) => ({ away: g.awayTri, home: g.homeTri }));

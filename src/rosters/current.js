@@ -46,16 +46,89 @@ export function readMoves(json, { since = "0000" } = {}) {
   return out.sort((a, b) => b.d.localeCompare(a.d));
 }
 
+// 0.370.63 (the 12/21 audit, finding 9: with one roster failing, two position lines were wrong on the page and nothing
+// said so; with NBA.com's moves file failing, the players known to have moved went from 9 to 1). A read that fails in
+// passing is tried twice more; a roster that still fails is the last one a build read, when that is at most
+// ROSTER_KEEP_DAYS old; official moves that cannot be read are the ones the last build had, for a player who has not
+// played since. The waits, the days and the smallest roster taken as a roster are Claude's numbers.
+export const ROSTER_WAITS = [1500, 4000], ROSTER_KEEP_DAYS = 3, ROSTER_MIN = 8;
+const passingStatus = (status) => status >= 500 || status === 429 || status === 408;
+/**
+ * One download as JSON. Tried again after each wait when it fails in passing (the network, a timeout, a 5xx / 429 / 408,
+ * a body that is not JSON, or one `valid` says is not the file); an answer the source means (404) is not.
+ * valid(json) -> a reason, or null when the file is what was asked for.
+ * -> { ok: true, json, tries } | { ok: false, error, tries }
+ */
+export async function readJson(url, { fetchImpl = fetch, waits = ROSTER_WAITS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), headers, timeoutMs = 15000, valid = null } = {}) {
+  let error = "";
+  for (let attempt = 0; ; attempt++) {
+    let again = true;
+    try {
+      const r = await fetchImpl(url, { ...(headers ? { headers } : {}), signal: AbortSignal.timeout(timeoutMs) });
+      if (!r.ok) { error = `HTTP ${r.status}`; again = passingStatus(r.status); }
+      else {
+        let json = null, bad = null;
+        try { json = await r.json(); } catch { bad = "the answer was cut off or is not JSON"; }
+        if (!bad && valid) bad = valid(json);
+        if (!bad) return { ok: true, json, tries: attempt + 1 };
+        error = bad;
+      }
+    } catch (e) { error = e?.name === "TimeoutError" || e?.name === "AbortError" ? "timed out" : `network: ${e?.message || e}`; }
+    if (!again || attempt >= waits.length) return { ok: false, error, tries: attempt + 1 };
+    await sleep(waits[attempt]);
+  }
+}
+/** A roster answer with too few players to be a roster ("{}" with a 200 has none): the reason, or null. */
+export const rosterValid = (json) => { const n = (json?.athletes || []).length; return n >= ROSTER_MIN ? null : `ESPN answered with ${n} player${n === 1 ? "" : "s"}`; };
+/** NBA.com's movement file with no rows is not the file: the reason, or null. */
+export const movesValid = (json) => (Array.isArray(json?.NBA_Player_Movement?.rows) && json.NBA_Player_Movement.rows.length ? null : "NBA.com answered with no moves");
+const daysApart = (a, b) => Math.round((Date.parse(`${String(b).slice(0, 10)}T00:00:00Z`) - Date.parse(`${String(a).slice(0, 10)}T00:00:00Z`)) / 864e5);
+/**
+ * The roster the last build kept for a team (rosters.json `teams`), when it was read at most `days` before today.
+ * -> { players: [{ id, pos }], coach, asOf } | null
+ */
+export function keptRoster(prev, tri, today, days = ROSTER_KEEP_DAYS) {
+  const t = prev?.teams?.[tri];
+  if (!t || !Array.isArray(t.players) || t.players.length < ROSTER_MIN || !/^\d{4}-\d\d-\d\d$/.test(String(t.asOf))) return null;
+  const age = daysApart(t.asOf, today);
+  if (!(age >= 0 && age <= days)) return null;
+  return { players: t.players.map(([id, pos]) => ({ id: String(id), pos: pos || null })), coach: t.coach || null, asOf: t.asOf };
+}
+/** What rosters.json keeps of the rosters in use: { TRI: { asOf, coach, players: [[id, pos]] } } (asOf: the day ESPN was last read for it). */
+export function rosterBlock(espn, coaches, asOf) {
+  return Object.fromEntries(Object.keys(espn).sort().map((tri) => [tri, { asOf: asOf[tri], coach: coaches[tri] || null, players: espn[tri].map((p) => [p.id, p.pos || null]) }]));
+}
+/**
+ * The official moves the last build had (rosters.json `changes` with a move as their source), for the players who have
+ * not played since: what stands in for NBA.com's file on a build that cannot read it.
+ * players: { id: { team, d } } as for currentTeams. -> { id: { team, since, source } }, or null when the last file is
+ * missing or older than `days` (nothing to go on).
+ */
+export function carryMoves(prev, players, today, days = ROSTER_KEEP_DAYS) {
+  if (!prev || typeof prev.changes !== "object" || !prev.changes || !prev.generatedAt) return null;
+  const age = daysApart(prev.generatedAt, today);
+  if (!(age >= -1 && age <= days)) return null;   // generatedAt is UTC: a late build is "tomorrow"
+  const out = {};
+  for (const [id, c] of Object.entries(prev.changes)) {
+    const p = players[id];
+    if (!p || !c || !["trade", "signing", "waived"].includes(c.source) || !c.since) continue;
+    if (p.team !== c.was || p.d > c.since) continue;   // he has played since, or his last box score is another team's
+    out[id] = { team: c.team || null, since: c.since, source: c.source };
+  }
+  return out;
+}
+
 /** ESPN roster JSON -> [{ id, name, pos }] (pos: ESPN's position label, "G" | "F" | "C", or null; 0.117 for the odd lines). */
 export const readEspnRoster = (json) => (json?.athletes || []).map((a) => ({ id: String(a.id), name: a.displayName || a.fullName, pos: a.position?.abbreviation || null }));
 
 /**
  * players: { id: { name, team, d } } (team and date of his last box score).
  * espn: { TRI: [{ id, name }] } (teams that couldn't be read are left out). moves: readMoves() output.
+ * kept: carryMoves() output, only when the moves file could not be read (0.370.63).
  * -> { id: { team, was, since, source } } for players whose current team isn't his last box-score team
  *    (team null = waived, no new team yet).
  */
-export function currentTeams(players, espn, moves) {
+export function currentTeams(players, espn, moves, kept = null) {
   const onEspn = {};
   for (const [tri, list] of Object.entries(espn || {})) for (const p of list) onEspn[p.id] = tri;
   const movesBy = {};
@@ -69,6 +142,10 @@ export function currentTeams(players, espn, moves) {
     if (m) { out[id] = { team: m.type === "out" ? null : m.team, was: p.team, since: m.d, source: m.type === "out" ? "waived" : m.from ? "trade" : "signing" }; continue; }
     // 2. ESPN's roster now (only when every team's roster was read, so "not listed" means something).
     const e = onEspn[id];
+    // 0.370.63: on a build that could not read NBA.com's moves, the official move the last build had for him (carryMoves)
+    // stands as in 1, unless ESPN lists him on a third team (something newer than the kept move).
+    const k = kept && kept[id];
+    if (k && !(e && e !== p.team && e !== k.team)) { out[id] = { team: k.team, was: p.team, since: k.since, source: k.source }; continue; }
     if (e && e !== p.team) out[id] = { team: e, was: p.team, since: null, source: "espn" };
   }
   return out;
