@@ -15462,6 +15462,51 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ words, zt: [ZT.T00.fw, ZT.BOS.aw, ZT.NOP.fw, ZT.CHI.aw], ddd: TE.DDD?.fw, full: full?.text.slice(0, 80), short: short?.text.slice(0, 80), te: [TE.AAA?.fw, TE.CCC?.fw], lv: lv?.text }));
 }
 
+// ---------- 0.370.58: a failed ESPN read is tried again; a lost scoreboard is not "no games tonight" (the 12/21 audit, finding 3) ----------
+{
+  // The user, 12/21, 11:35 AM, of the audit's findings: "All in your preferred order". Forced in a local build that day: with
+  // today's scoreboard unreadable, scripts/situations.js went on with no games, ended as a success and wrote matchups.json
+  // empty (979 ranked lines to 863), with nothing said and nothing in the build's own checks.
+  const { createEspn, RETRY_WAITS, RETRY_BUDGET } = await import("../src/espn/client.js");
+  const { slateFor } = await import("../src/situations/slate.js");
+  const { selfCheck } = await import("../src/site/selfcheck.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "retry-")), board = JSON.stringify({ events: [] });
+  const client = (answers, extra = {}) => {
+    let n = 0; const waits = [];
+    const espn = createEspn({ dataDir: fs.mkdtempSync(path.join(tmp, "c-")), spacingMs: 0, retryWaits: [5, 7], sleep: async (ms) => { waits.push(ms); },
+      fetchImpl: async () => { const a = answers[Math.min(n++, answers.length - 1)]; if (a === "throw") throw new TypeError("fetch failed"); return typeof a === "number" ? new Response("no", { status: a }) : new Response(a, { status: 200 }); }, ...extra });
+    return { espn, calls: () => n, waits };
+  };
+  const A = client(["throw", 503, board]), a = await A.espn.scoreboard("2026-12-21");                     // saved by the third try
+  const B = client(["throw"]), b = await B.espn.scoreboard("2026-12-21");                                  // never answers: three tries, then failed
+  const C = client([404, board]), c = await C.espn.scoreboard("2026-12-21");                               // an answer ESPN means: not tried again
+  const D = client(["{\"events\": [", board]), d = await D.espn.scoreboard("2026-12-21");                    // a body cut off: tried again
+  const E = client(["throw"], { retryBudget: 3 }); await E.espn.scoreboard("2026-12-20"); await E.espn.scoreboard("2026-12-21"); await E.espn.scoreboard("2026-12-22");   // 3 + 2 + 1 requests
+  let plain = 0; const F = createEspn({ dataDir: fs.mkdtempSync(path.join(tmp, "c-")), spacingMs: 0, fetchImpl: async () => { plain++; throw new Error("offline test"); } }); const f = await F.scoreboard("2026-12-21");
+  const sb = (games) => ({ ok: true, data: { games } }), G = (id, away, home, type = 2) => ({ id, date: "2026-12-21", seasonType: type, awayTri: away, homeTri: home, start: "2026-12-22T00:00Z" });
+  const watch = { today: "2026-12-21", games: [{ id: 1, awayTri: "PHI", homeTri: "CHA", start: "2026-12-22T00:00Z" }, { id: 2, awayTri: "DEN", homeTri: "UTA", start: "2026-12-22T02:00Z" }] };
+  const s1 = slateFor({ sb: sb([G("1", "PHI", "CHA"), G("9", "AAA", "BBB", "cup-final")]), watch, today: "2026-12-21" });
+  const s2 = slateFor({ sb: { ok: false, error: "ESPN scoreboard-2026-12-21: network: fetch failed" }, watch, today: "2026-12-21" });
+  const s3 = slateFor({ sb: sb([]), watch, today: "2026-12-21" });
+  const s4 = slateFor({ sb: { ok: false, error: "ESPN scoreboard-2026-12-21: timed out" }, watch: { ...watch, today: "2026-12-20" }, today: "2026-12-21" });
+  const s5 = slateFor({ sb: sb([]), watch: { today: "2026-12-21", games: [] }, today: "2026-12-21" }), s6 = slateFor({ sb: sb([]), watch: { ...watch, today: "2026-12-20" }, today: "2026-12-21" });
+  const T0 = Date.parse("2026-12-21T16:00:00Z"), at = new Date(T0 + 60e3).toISOString();
+  const files = (n) => ({ watch: { generatedAt: at, today: "2026-12-21", games: watch.games, teams: [] }, matchups: { generatedAt: at, today: "2026-12-21", games: watch.games.slice(0, n) }, edges: { generatedAt: at, today: "2026-12-21", games: watch.games.slice(0, n) } });
+  const seen = (n) => selfCheck({ data: files(n), buildStart: T0 }).filter((x) => x.check === "empty").map((x) => x.text);
+  const src = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(a.ok && A.calls() === 3 && A.waits.join() === "5,7" && A.espn.retries().recovered === 1 && !b.ok && B.calls() === 3 && /fetch failed/.test(b.error)
+    && !c.ok && C.calls() === 1 && d.ok && D.calls() === 2 && E.calls() === 6 && !f.ok && plain === 1 && RETRY_WAITS.length === 2 && RETRY_BUDGET === 12
+    && s1.from === "scoreboard" && s1.games.length === 1 && s1.games[0].away === "PHI"
+    && s2.from === "watch" && s2.games.length === 2 && s2.games[1].home === "UTA" && s2.games[0].id === "1" && s2.why === "ESPN's scoreboard could not be read (network: fetch failed)"
+    && s3.from === "watch" && s3.games.length === 2 && /answered with no games for 2026-12-21/.test(s3.why)
+    && s4.games === null && s4.from === null && /timed out\), and the Watch List on file is for 2026-12-20, not 2026-12-21$/.test(s4.why)
+    && s5.from === "scoreboard" && s5.games.length === 0 && s6.from === "scoreboard" && s6.games.length === 0
+    && seen(2).length === 0 && seen(0).length === 2 && /the Watch List has 2 games tonight and the matchup lines cover 0/.test(seen(0)[0]) && /matchup edges cover 0/.test(seen(0)[1])
+    && /const slate = slateFor\(\{ sb, watch: watchNow, today \}\);/.test(src) && /if \(!slate\.games\) \{[\s\S]{0,500}process\.exit\(1\);/.test(src) && !/const tonight = sb\.ok \?/.test(src),
+    "0.370.58: an ESPN read that fails in passing (the network, a 5xx, a body cut off) is tried twice more, an answer ESPN means (404) is not, a run makes at most 12 second tries, and a client given its own fetch makes none; tonight's slate comes from the scoreboard, from the Watch List of the same day when the scoreboard cannot be read or answers with no games, and from nowhere when neither has it (the step then stops); the build's own check sees matchup files that do not cover the slate",
+    JSON.stringify({ calls: [A.calls(), B.calls(), C.calls(), D.calls(), E.calls(), plain], waits: A.waits, b: b.error, s2, s3: s3.why, s4, s5, s6: s6.from, seen: [seen(2), seen(0)] }).slice(0, 1500));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

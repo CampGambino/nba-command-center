@@ -232,7 +232,21 @@ async function history76() {
 }
 const sit = computeSituations(rows, { through });
 const sb = await espn.scoreboard(today);
-const tonight = sb.ok ? sb.data.games.filter((g) => g.date === today && g.seasonType === 2).map((g) => ({ id: g.id, away: g.awayTri, home: g.homeTri, start: g.start })) : [];
+// 0.370.58 (the 12/21 audit, finding 3; the user, 12/21: "All in your preferred order"): a scoreboard that cannot be read
+// no longer means "no games tonight". The client has tried three times by now (src/espn/client.js); the Watch List the
+// first step wrote is the second source (src/situations/slate.js); with neither, nothing is written and the last
+// published files stay. Handled here, so it goes to the log, not the box (rule 18).
+const { slateFor } = await import("../src/situations/slate.js");
+let watchNow = null;
+try { watchNow = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "watch.json"), "utf8")); } catch { watchNow = null; }
+const slate = slateFor({ sb, watch: watchNow, today });
+if (!slate.games) {
+  const { full } = await import("../src/site/complaint.js");
+  console.error(full({ source: "ESPN", about: "tonight's schedule", what: slate.why, effect: "this build's team situations, matchup lines and records are not written; the last published ones stay", next: "the next build reads it again", you: false }));
+  process.exit(1);
+}
+if (slate.from === "watch") console.log(`tonight's slate: ${slate.why}; the Watch List's ${slate.games.length} games are used (neutral sites and a Cup final are not known from it)`);
+const tonight = slate.games;
 // 0.72: the results store against ESPN's own team records (a game lost on a bad read would otherwise go unnoticed).
 try {
   const off = sb.ok ? recordCheck(rows, sb.data.games.filter((g) => g.date === today)) : [];
@@ -2294,6 +2308,7 @@ fs.mkdirSync(path.join(root, "docs", "lib", "espn"), { recursive: true });
 for (const f of ["parse.js", "pbp.js", "misc.js"]) fs.copyFileSync(path.join(root, "src", "espn", f), path.join(root, "docs", "lib", "espn", f));
 const after = Object.values(store.dates).filter((d) => d.complete).length;
 const flags = Object.values(sit.teams).reduce((a, t) => a + t.flags.length, 0);
+{ const rt = espn.retries(); if (rt.tried) console.log(`ESPN: ${rt.tried} second tries, ${rt.recovered} reads saved by one`); }
 console.log(`situations through ${through}: ${rows.length} games (${after - before} new dates), ${Object.keys(sit.teams).length} teams, ${flags} flags, ${tonight.length} games tonight${warnings.length ? `; ${warnings.length} warnings` : ""}`);
 // 0.132.0: each warning on its own line. A count alone ("1 warnings") hid a game with no box score for a day.
 // 0.136.4 (the user, 11/20, with the banner): a game whose box score is kept while ESPN's plays don't add up is ESPN's gap,

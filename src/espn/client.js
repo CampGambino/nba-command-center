@@ -46,8 +46,18 @@ const lineFixesOnFile = () => {
   return FIXES;
 };
 
-export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(), spacingMs = 250, timeoutMs = 20000, lineFixes = null } = {}) {
-  let last = 0;
+// 0.370.58 (the 12/21 audit, findings 3 and 9): a read that fails for a passing reason (the network, a timeout, a
+// server error, a body cut off) is tried twice more before it counts as failed. One failed scoreboard read stopped a
+// build's first step on 12/17, and a second in the next step would have published a page with no matchup lines. Not
+// tried again: an answer ESPN means (404 and the like). At most RETRY_BUDGET second tries a run, so an outage cannot
+// hold a build past its time limit (scripts/ci.js LIMIT_MIN): after that each read is tried once, as before. The waits
+// and the budget are Claude's numbers. A client given its own fetch (the tests) does not retry unless asked.
+export const RETRY_WAITS = [1500, 4000], RETRY_BUDGET = 12;
+const passing = (status) => status >= 500 || status === 429 || status === 408;
+
+export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(), spacingMs = 250, timeoutMs = 20000, lineFixes = null,
+  retryWaits = fetchImpl === globalThis.fetch ? RETRY_WAITS : [], retryBudget = RETRY_BUDGET, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let last = 0, budget = retryBudget, retried = 0, recovered = 0;
   const dir = path.join(dataDir, "espn");
 
   async function getJson(key, url, maxAgeMs, shrink = (d) => d) {
@@ -61,28 +71,37 @@ export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(),
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     last = now();
     let error;
-    try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), timeoutMs);
-      let res, body;
-      // The timeout covers the whole transfer, not just the headers.
+    for (let attempt = 0; ; attempt++) {
+      let again = true;
+      error = undefined;
       try {
-        res = await fetchImpl(url, { signal: ctl.signal, headers: { "User-Agent": "Mozilla/5.0 nba-command-center" } });
-        if (res.ok) body = await res.text();
-      } finally { clearTimeout(t); }
-      if (!res.ok) error = `HTTP ${res.status}`;
-      else {
-        const data = shrink(JSON.parse(body));
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), timeoutMs);
+        let res, body;
+        // The timeout covers the whole transfer, not just the headers.
         try {
-          fs.mkdirSync(path.dirname(file), { recursive: true });
-          const tmp = `${file}.${process.pid}.tmp`;
-          fs.writeFileSync(tmp, JSON.stringify({ fetchedAt: now(), url, data }));
-          fs.renameSync(tmp, file);
-        } catch { /* cache is best-effort */ }
-        return { ok: true, data, fromCache: false, stale: false, warnings: [] };
+          res = await fetchImpl(url, { signal: ctl.signal, headers: { "User-Agent": "Mozilla/5.0 nba-command-center" } });
+          if (res.ok) body = await res.text();
+        } finally { clearTimeout(t); }
+        if (!res.ok) { error = `HTTP ${res.status}`; again = passing(res.status); }
+        else {
+          const data = shrink(JSON.parse(body));
+          try {
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            const tmp = `${file}.${process.pid}.tmp`;
+            fs.writeFileSync(tmp, JSON.stringify({ fetchedAt: now(), url, data }));
+            fs.renameSync(tmp, file);
+          } catch { /* cache is best-effort */ }
+          if (attempt) recovered++;
+          return { ok: true, data, fromCache: false, stale: false, warnings: [] };
+        }
+      } catch (e) {
+        error = e?.name === "AbortError" ? "timed out" : `network: ${e?.message || e}`;
       }
-    } catch (e) {
-      error = e?.name === "AbortError" ? "timed out" : `network: ${e?.message || e}`;
+      if (!again || attempt >= retryWaits.length || budget <= 0) break;
+      budget--; retried++;
+      await sleep(retryWaits[attempt]);
+      last = now();
     }
     if (cached) {
       const age = Math.round((now() - cached.fetchedAt) / HOUR);
@@ -103,6 +122,8 @@ export function createEspn({ dataDir, fetchImpl = fetch, now = () => Date.now(),
   };
 
   return {
+    /** 0.370.58: how many second tries this client has made, and how many reads they saved. */
+    retries: () => ({ tried: retried, recovered }),
     teams: () => wrap("teams", `${BASE}/teams`, 7 * 24 * HOUR, readTeams),
     roster: (espnTeamId) => wrap(`roster-${espnTeamId}`, `${BASE}/teams/${espnTeamId}/roster`, 12 * HOUR, (j) => ({ players: readRoster(j) })),
     schedule: (espnTeamId) => wrap(`schedule-${espnTeamId}`, `${BASE}/teams/${espnTeamId}/schedule`, 1 * HOUR, (j) => ({ games: readSchedule(j) })),

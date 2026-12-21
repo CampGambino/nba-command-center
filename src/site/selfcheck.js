@@ -133,6 +133,12 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
       if (tg.length !== watch.games.length) add("empty", `the Watch List has ${watch.games.length} games tonight and the storylines ${tg.length}`);
       for (const g of tg) if (!(g.lines || []).length) add("empty", `${g.away} at ${g.home} has no storylines`);
     }
+    // 0.370.58 (the 12/21 audit, finding 3): the matchup files carry one entry a game (every build since 12/13 did); a
+    // build that lost the slate wrote them empty and nothing above saw it, each game still having its notes lines
+    for (const [name, label] of [["matchups", "matchup lines"], ["edges", "matchup edges"]]) {
+      const f = data[name];
+      if (f && f.today === today && Array.isArray(f.games) && f.games.length !== watch.games.length) add("empty", `the Watch List has ${watch.games.length} games tonight and the ${label} cover ${f.games.length}`);
+    }
     if (data.briefing && data.briefing.today === today && (data.briefing.top || []).length < Math.min(5, 2 * watch.games.length)) add("empty", `the briefing has ${(data.briefing.top || []).length} storylines for ${watch.games.length} games`);
   }
 
