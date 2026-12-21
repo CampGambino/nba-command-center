@@ -14737,7 +14737,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     return { d: day(i * 2), h: home ? "AAA" : `O${i}`, a: home ? `O${i}` : "AAA", hs: 110, as: 100, pl: { star: [home ? 0 : 1, 1, 34, pts, Math.round(pts / 2.5), 20], ...(sits ? {} : { mate: [home ? 0 : 1, 1, 34, 20, 8, 16] }), [`x${i}`]: [home ? 1 : 0, 1, 30, 10, 4, 10] } }; });
   const run = (rows) => situationalLines({ rows, names: { star: "Star One", mate: "Mate Two" }, slate: [{ home: "ZZZ", away: "AAA" }], today: day(33) }).filter((l) => l.id === "star");
   const two = run(mk(12)), one = run(mk(99));
-  ok(two.length === 2 && two[0].cut === "without" && two[0].tonight === "he missed the last game" && !two[0].next
+  ok(two.length === 2 && two[0].cut === "without" && two[0].tonight === "he has missed the last 4 games" && !two[0].next
     && two[1].cut === "home" && two[1].next && two[1].alt && two[1].tonight === "tonight: on the road" && /^Star One at home: 33\.3 points a game .*; on the road: 22\.8 /.test(two[1].text)
     && one.length === 1 && one[0].cut === "home" && !one[0].next,
     "0.351.0: a player whose line for tonight is a split without a teammate also gets his strongest other split that applies tonight (`next`); with the teammate playing he has his one line as before",

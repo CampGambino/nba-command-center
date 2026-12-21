@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.60 (2026-12-21): "he has missed the last 25 games", not "he missed the last game" (the 12/21 audit's finding 6)
+
+- **What:** `src/situations/situational.js` `missedRun`: the note on a "without a teammate" split counts the team's games in a row the teammate has missed. One game reads as before; more read "he has missed the last N games".
+- **Why:** `claude/audit-2026-12-21.md`, finding 6, and the 12/19 review's finding 13 (the user, 12/21: "All in your preferred order", "Now what?"). "Ayo Dosunmu without Anthony Edwards … (he missed the last game)" stood on 12/21 when Edwards had missed Minnesota's last 25.
+- **Test:** the 0.351.0 check now holds the words for a teammate out four games ("he has missed the last 4 games", the line's `tonight`); the 0.285.0 check still holds "he missed the last game" for one.
+- **Before and after (today's lines built both ways on the same downloads):** 980 lines each, five change and none moves: Rollins without Herro 2 games, Dosunmu and Hyland without Edwards 25, Coward without Jerome 6, Suggs without Franz Wagner 4. Grimes without Dončić stays "he missed the last game" (one).
+- **Unproven:** unseen on the page until the next build. Not changed: "· questionable tonight" after the note is about the teammate and does not say so.
+
 ## 0.370.59, bridge v102 (2026-12-21): no "hasn't checked in" card for a reserve already out of the rotation (the 12/21 audit's finding 4)
 
 - **What:** `src/gameflow/stats.js`: each rotation row in `docs/data/flowstats.json` gains `sat`, the games of the team a player last played for since he last played (`gamesSat`; 0 when he was in its latest game). `docs/bridge/cc-bridge.js` v102: 🔄 HASN'T CHECKED IN is not made when `sat` is 2 or more (`IN_SAT`). A season file without the count leaves the card as it was.

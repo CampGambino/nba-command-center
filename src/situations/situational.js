@@ -97,15 +97,18 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
   }
   // a cut applies tonight when tonight falls on one of its sides (a back-to-back only on the second night; a teammate's
   // absence only when he missed the team's last game too, the nearest sign he is out tonight)
-  const lastGame = {};
-  for (const g of games) { lastGame[g.h] = g; lastGame[g.a] = g; }
+  // 0.370.60 (the 12/21 audit, finding 6; the 12/19 review's finding 13): the note counts the games. "(he missed the
+  // last game)" stood on Ayo Dosunmu's line without Anthony Edwards on 12/21, when Edwards had missed Minnesota's last 25.
+  const lastGame = {}, teamGames = {};
+  for (const g of games) { lastGame[g.h] = g; lastGame[g.a] = g; (teamGames[g.h] ??= []).push(g); (teamGames[g.a] ??= []).push(g); }
+  const missedRun = (t, m) => { const G = teamGames[t] || []; let n = 0; for (let k = G.length - 1; k >= 0 && !(G[k].pl[m] && G[k].pl[m][2] > 0); k--) n++; return n; };
   const applies = (cut, t) => {
     const n = tonight[t];
     if (!n) return { ok: false };
     if (cut === "home") return n.home == null ? { ok: false } : { ok: true, say: n.home ? "tonight: at home" : "tonight: on the road", side: n.home ? 0 : 1 };
     if (cut === "b2b") return n.b2b ? { ok: true, say: "tonight: the second night of a back-to-back", side: 0 } : { ok: false };
     if (cut === "above") return n.oppAbove == null ? { ok: false } : { ok: true, say: `tonight: ${n.opp}, ${n.oppAbove ? "over" : "at or under"} .500`, side: n.oppAbove ? 0 : 1 };
-    if (cut.startsWith("without|")) { const m = cut.split("|")[1], lg = lastGame[t]; return lg && !(lg.pl[m] && (lg.pl[m][2] > 0)) ? { ok: true, say: "he missed the last game", side: 0 } : { ok: false }; }
+    if (cut.startsWith("without|")) { const m = cut.split("|")[1], lg = lastGame[t]; const miss = lg ? missedRun(t, m) : 0; return miss ? { ok: true, say: miss === 1 ? "he missed the last game" : `he has missed the last ${miss} games`, side: 0 } : { ok: false }; }
     return { ok: false };
   };
   const played = (g, id) => g.pl[id] && (g.pl[id][2] > 0 || (g.z || []).includes(id));
