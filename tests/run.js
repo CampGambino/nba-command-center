@@ -15361,6 +15361,34 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([bad.tag, bad.hook, good.hook, undated.hook]));
 }
 
+// 0.370.51 (the 12/20 review, finding 2: two of our own corrections on Cleveland's notes were wrong or half wrong)
+{
+  const B2 = await import("../src/notes/boxscore.js"), F2 = await import("../src/notes/facts.js"), C2 = await import("../src/notes/career.js");
+  const cnt = (t) => B2.seasonCounts(t).map((c) => `${c.said} ${c.what}`).join("; ");
+  const cle = "He has scored in double figures in 16 games this season and his 12.0 PPG on the season ranks 7th among all NBA rookies.";
+  ok(cnt(cle) === "16 games in double figures" && cnt("Has scored 20+ points in 8 games this season.") === "8 games with 20+ pts" && cnt("Has recorded at least 10 rebounds in nine games.") === "9 games with 10+ reb"
+    && cnt("Has posted a double-double in 9 games.") === "" && cnt("Has scored 20+ points in 5 games since Dec. 1.") === ""
+    && cnt("He is averaging 12.0 points in 16 games this season.") === "16 games played" && cnt("In 23 games this season, he has scored in double figures 16 times.") === "16 games in double figures; 23 games played",
+    "0.370.51: \"in N games\" after a condition (double figures, 20+ points, at least 10 rebounds) counts the games that met it, never his games played; \"averaging … in 16 games\" is still games played",
+    JSON.stringify([cnt(cle), cnt("Has scored 20+ points in 8 games this season."), cnt("Has posted a double-double in 9 games."), cnt("He is averaging 12.0 points in 16 games this season.")]));
+  // a 23-game season with 16 in double figures: the published line got "the box scores have 23 games played this season, not 16"
+  const keysB = ["starter", "min", "pts", "stl"], gB = (i, pts, stl) => ({ d: `2026-1${i < 9 ? 0 : 1}-${String((i % 9) + 10).padStart(2, "0")}`, opp: "X", pl: { 5: [1, 30, pts, stl] } });
+  const boxT = { keys: keysB, names: { 5: "Meleek Thomas", 6: "Other Man" }, games: Array.from({ length: 23 }, (_, i) => gB(i, i < 16 ? 12 : 6, 0)) };
+  const got = B2.seasonCounts(cle).map((c) => B2.countInSeason(boxT, "5", c.test).have);
+  // two windows: 22 steals in his last 11 (right), "2.00 SPG over his last 10" (his last 11's average; the last 10 have 21)
+  const stl = [1, 3, 2, 2, 0, 3, 2, 2, 3, 2, 2], boxM = { keys: keysB, names: { 5: "Donovan Mitchell", 6: "Evan Mobley" }, games: [...Array.from({ length: 4 }, (_, i) => ({ d: `2026-10-2${i}`, opp: "X", pl: { 5: [1, 30, 20, 0], 6: [1, 30, 10, 0] } })), ...stl.map((n, i) => ({ d: `2026-11-${String(i + 10).padStart(2, "0")}`, opp: "X", pl: { 5: [1, 30, 20, n], 6: [1, 30, 10, i % 2] } }))] };
+  const two = "He has recorded a steal in 10 of his last 11 games, racking up a total of 22 STL over that stretch (2.00 SPG over his last 10 games).";
+  const run = (text, box, how = "named") => F2.checkBehind([{ text, player: "Donovan Mitchell", playerId: "5", type: "other", how, tag: "Notes" }], { box })[0];
+  const a = run(two, boxM), b = run(two.replace("22 STL", "25 STL").replace("2.00 SPG", "2.50 SPG"), boxM), c1 = C2.lastNClaim(two);
+  const one = run("He has recorded a steal in 9 of his last 10 games, racking up a total of 21 STL over that stretch (2.10 SPG over his last 10 games).", boxM);
+  ok(got.join() === "16" && c1.n === 10 && c1.stats[0].n === 11 && c1.stats[1].alt === 11
+    && a.tag === "Notes" && a.hook?.text === "Window check: 2.00 steals a game is over his last 11 games (22 steals), which the box scores match; over his last 10 they have 21 (2.10 a game)."
+    && b.tag === "Count check" && b.hook?.text === "Count check: the box scores have 22 steals over his last 11 games and 2.10 steals a game over his last 10, not 25 and 2.50."
+    && !one.hook,
+    "0.370.51: a sentence with two windows is checked window by window: 22 steals over his last 11 stands, and \"2.00 SPG over his last 10\" is told as his last 11's average (it had read \"21 steals (2.10 a game), not 22 (2.00)\"); a count wrong in its own window is still a count check; one window is read as before",
+    JSON.stringify([got, c1, a.tag, a.hook, b.tag, b.hook, one.hook]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

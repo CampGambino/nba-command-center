@@ -1261,7 +1261,30 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
       const c = lastNClaim(l.text);
       const mine = c ? box.games.filter((g) => g.pl?.[String(l.playerId)]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)).slice(-c.n).map((g) => g.pl[String(l.playerId)]) : [];
       // 0.338.0 (the 12/15/26 review, finding 5): a total over the stretch and a per-game abbreviation, each to the decimals printed
-      if (c?.abbr && mine.length === c.n && c.stats.every((s) => k[s.stat] != null)) {
+      // 0.370.51 (the 12/20 review, finding 2; "when a sentence gives two windows, check each number against its own window"):
+      // a sentence with two windows is read apart from the one-window check below
+      const two = c?.abbr && c.stats.some((s) => s.n && s.n !== c.n);
+      if (two && c.stats.every((s) => k[s.stat] != null)) {
+        const rowsOf = (id) => box.games.filter((g) => g.pl?.[id]?.[k.min] > 0).sort((a, b) => a.d.localeCompare(b.d)).map((g) => g.pl[id]);
+        const over = (rows, s, w) => { const r = rows.slice(-w); if (r.length !== w) return null; const tot = r.reduce((a, x) => a + (x[k[s.stat]] || 0), 0), f = 10 ** s.dp; return s.kind === "tot" ? tot : Math.round((f * tot) / w) / f; };
+        const read = (rows) => c.stats.map((s) => { const n = s.n || c.n, have = over(rows, s, n); return { ...s, n, have, fits: have === s.said, altFits: s.alt != null && over(rows, s, s.alt) === s.said }; });
+        const his = rowsOf(String(l.playerId)), now = read(his);
+        if (now.every((s) => s.have != null) && now.some((s) => !s.fits)) {
+          const md = (x) => (x.dp ? x.have.toFixed(x.dp) : String(x.have));
+          if (now.every((s) => s.fits || s.altFits)) {
+            // every number is right for one of the sentence's own windows: the notes only print the wrong window beside it
+            const a = now.find((s) => !s.fits), t0 = now.find((s) => s.kind === "tot" && s.stat === a.stat), short = over(his, { ...a, kind: "tot", dp: 0 }, a.n);
+            add(`Window check: ${a.said.toFixed(a.dp)} ${a.word} a game is over his last ${a.alt} games (${t0.have} ${a.word}), which the box scores match; over his last ${a.n} they have ${short} (${md(a)} a game).`);
+            l.lastN = { n: c.n, window: true, stats: now.map(({ stat, kind, said, have, n }) => ({ stat, kind, said, have, n })) };
+          } else {
+            const mates = l.how && l.how !== "named" ? Object.keys(box.names || {}).filter((id) => id !== String(l.playerId)).filter((id) => { const r = read(rowsOf(id)); return r.every((s) => s.have != null && (s.fits || s.altFits)); }) : [];
+            const say = now.map((s) => (s.kind === "tot" ? `${s.have} ${s.word} over his last ${s.n} games` : `${md(s)} ${s.word} a game over his last ${s.n}`)).join(" and "), was = now.map((s) => (s.kind === "tot" ? String(s.said) : s.said.toFixed(s.dp))).join(" and ");
+            const high = now.some((s) => s.said > s.have);
+            if (mates.length === 1) { add(`Whose line: the notes' ${was} are ${box.names[mates[0]]}'s last games in the box scores; for ${l.player} they have ${say}. The notes' "he" may be ${box.names[mates[0]]}.`); l.lastN = { n: c.n, mate: box.names[mates[0]], stats: now.map(({ stat, kind, said, have, n }) => ({ stat, kind, said, have, n })) }; }
+            else { add(`${high ? "Count check" : "The notes are behind"}: the box scores have ${say}, not ${was}.`); if (high) l.tag = "Count check"; l.lastN = { n: c.n, stats: now.map(({ stat, kind, said, have, n }) => ({ stat, kind, said, have, n })) }; }
+          }
+        }
+      } else if (c?.abbr && mine.length === c.n && c.stats.every((s) => k[s.stat] != null)) {
         const now = c.stats.map((s) => { const tot = mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0), f = 10 ** s.dp; return { ...s, have: s.kind === "tot" ? tot : Math.round((f * tot) / c.n) / f }; });
         if (now.some((s) => s.have !== s.said)) {
           const by = {}; for (const s of now) (by[s.stat] ??= {})[s.kind] = s;

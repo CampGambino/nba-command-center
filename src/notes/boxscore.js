@@ -287,6 +287,13 @@ export function seasonCounts(text) {
     const stat = statOf(m[5]), min = num(m[3]);
     if (stat && (m[2] || m[4])) add(timesOf(m[1]), `games with ${min}+ ${stat}`, (row, k) => row[k[stat]] >= min);
   }
+  // 0.370.51 (the 12/20 review, finding 2; its rule: "'in N games' after a condition (double figures, 20+) counts the games
+  // that meet it, not games played"): "20+ points in 16 games", "at least 10 rebounds in nine games". Not a stretch
+  // ("… in 5 games since"), nor games against one team.
+  for (const m of t.matchAll(new RegExp(`(?<![\\d,.\\-/])(at least\\s+)?${NUM}(\\+|-plus|\\s+or more)?\\s+(${words})\\s+in\\s+${TIMES}\\s+(?:games|contests)\\b(?!\\s+(?:since|against|versus|vs\\b))`, "gi"))) {
+    const stat = statOf(m[4]), min = num(m[2]);
+    if (stat && (m[1] || m[3])) add(timesOf(m[5]), `games with ${min}+ ${stat}`, (row, k) => row[k[stat]] >= min);
+  }
   // "scored in double figures 47 times", "in double figures in 13 games"
   for (const m of t.matchAll(new RegExp(`\\bin double figures\\s+(?:in\\s+)?${TIMES}\\s+(?:times|games)\\b`, "gi"))) add(timesOf(m[1]), "games in double figures", (row, k) => row[k.pts] >= 10);
   // "13 double-doubles", "a career-high 13 double-doubles", "two triple-doubles" (an ordinal, "his 13th", counts the same)
@@ -298,6 +305,7 @@ export function seasonCounts(text) {
   // in a game three times"): a stat in N games ("a steal in five games", "at least one three in 15 games") and "multiple X
   // in a game N times" (2+)
   const single = { steal: "stl", block: "blk", assist: "ast", rebound: "reb", three: "fg3m", "3-pointer": "fg3m", "three-pointer": "fg3m", point: "pts" };
+  const condBefore = new RegExp(`(?:\\bin double figures|\\b(?:double|triple)-doubles?|(?:(?<![\\d,.\\-/])\\d{1,2}(?:\\+|-plus)|\\b\\d{1,2} or more|\\bat least (?:\\d{1,2}|${Object.keys(WORDS).join("|")})|\\bmultiple|\\b(?:${Object.keys(WORDS).join("|")}) or more)\\s+(?:made\\s+)?(?:${words}|field goals|free throws))\\s*$`, "i");
   for (const m of t.matchAll(new RegExp(`\\b(?:has|had|have|recorded|registered|logged|with)\\s+(?:recorded\\s+|registered\\s+|tallied\\s+)?(?:a|an|at least one)\\s+(steal|block|assist|rebound|three|3-pointer|three-pointer)\\s+in\\s+${TIMES}\\s+(?:games|contests)\\b`, "gi"))) {
     const stat = single[m[1].toLowerCase()];
     if (stat) add(timesOf(m[2]), `games with a ${m[1].toLowerCase()}`, (row, k) => row[k[stat]] >= 1);
@@ -309,6 +317,12 @@ export function seasonCounts(text) {
   // "in his 57 starts", "over 45 appearances": games he started or played
   for (const m of t.matchAll(/\b(?:in|over|across|through) (?:his |her |all )?(\d{1,3}) (starts|games|appearances|contests)\b/gi)) {
     if (/\b(?:a|an|one)\s+(?:steal|block|assist|rebound|three|3-pointer|three-pointer)\s*$/i.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;   // 0.227.0: "a block in 12 games" is the count above
+    // 0.370.51 (the 12/20 review, finding 2: Cleveland's "He has scored in double figures in 16 games this season and his 12.0
+    // PPG … ranks 7th among all NBA rookies" got "The notes are behind: the box scores have 23 games played this season, not
+    // 16"; he had played 23 and scored in double figures in 16 of them. Its rule: "'in N games' after a condition (double
+    // figures, 20+) counts the games that meet it, not games played"): the games after a condition are the ones that met
+    // it (counted above where the condition is one the box scores can test), never his games played.
+    if (condBefore.test(t.slice(Math.max(0, m.index - 60), m.index))) continue;
     // 0.362.0 (the 12/16 home page review, finding 5: Amen Thompson's "Over his past 12 GP, averaging 20.1 ppg on 65.8% … 65% or
     // better over 12 games" got "the box scores have 25 games played, not 12", and Kris Murray's "in 10 games since entering
     // the starting lineup" got "23 games played, not 10"): a stretch is not his season. N games "since" something, and N

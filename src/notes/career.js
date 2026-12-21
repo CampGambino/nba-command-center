@@ -479,6 +479,22 @@ export function lastNClaim(text) {
     for (const x of t.matchAll(/(?<![\d.])(\d{1,2}\.\d{1,2}) (PPG|RPG|APG|SPG|BPG)\b/g)) stats.push({ stat: LAST_ABBR[x[2].toLowerCase()], said: +x[1], kind: "avg", dp: x[1].split(".")[1].length });
     if (direct && !/\b(?:each|all|every) of\s*$/i.test(t.slice(0, direct.index)) && !stats.some((x) => x.kind === "tot" && x.stat === LAST_ABBR[direct[2].toLowerCase()])) stats.push({ stat: LAST_ABBR[direct[2].toLowerCase()], said: +direct[1], kind: "tot", dp: 0 });
     for (const s of stats) s.word = LAST_WORD[s.stat];
+    // 0.370.51 (the 12/20 review, finding 2: Cleveland's "a steal in 10 of his last 11 games, racking up a total of 22 STL over
+    // that stretch (2.00 SPG over his last 10 games)" got "over his last 10 games the box scores have 21 steals (2.10 a
+    // game), not 22 (2.00)": the 22 is his last 11, and right; its rule: "when a sentence gives two windows, check each
+    // number against its own window"): a total said "over that stretch" after "N of his last M games" is over those M
+    // games; an average keeps the window it is printed with, and carries M as the other window it may be (`alt`).
+    const wideM = t.match(/\bin (?:\d{1,2}|three|four|five|six|seven|eight|nine|ten) of (?:his |her |the )?(?:last|past) (\d{1,2}) games\b/i), wide = wideM ? +wideM[1] : null;
+    if (wide && wide !== +m[1] && wideM.index < m.index) {
+      const span = /^\s*(?:over|in|during|across) (?:that|this) (?:stretch|span|run|time)\b/i;
+      let moved = false;
+      for (const x of t.matchAll(/\b(?:a total of|total(?:ing|ling)|combined for|rack(?:ing|ed) up|tall(?:ying|ied)) (?:a total of )?(\d{1,3}) (points|rebounds|assists|steals|blocks|threes|3-pointers|PTS|REB|AST|STL|BLK|3PM)\b/gi)) {
+        if (x.index < wideM.index || !span.test(t.slice(x.index + x[0].length))) continue;
+        const st = stats.find((y) => y.kind === "tot" && y.stat === LAST_ABBR[x[2].toLowerCase()] && y.said === +x[1]);
+        if (st) { st.n = wide; moved = true; }
+      }
+      if (moved) for (const st of stats) if (st.kind === "avg" && stats.some((y) => y.kind === "tot" && y.stat === st.stat && y.n === wide)) st.alt = wide;
+    }
     return stats.length ? { n: +m[1], stats, abbr: true } : null;
   }
   const stats = [...t.matchAll(/(?<![\d.])(\d{1,2}\.\d) (points|rebounds|assists|steals|blocks)\b(?! per 36| per 100)/gi)].map((x) => ({ stat: { points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk" }[x[2].toLowerCase()], said: +x[1], word: x[2].toLowerCase() }));
