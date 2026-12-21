@@ -305,7 +305,7 @@ export function playerItems({ id, name, team, opp, logs, teamFiles, today, minGa
       const strength = Math.abs(mine - all) / gap;
       if (!best || strength > best.strength) best = { stat, word, hi, mine, all, strength };
     }
-    if (best) items.push({ kind: "matchup", team, player: name, text: `${who} has averaged ${r1(best.mine)} ${best.word} in ${vs.length} games against the ${nick(opp)} ${scope}, his ${best.hi ? "most" : "fewest"} against any team (${r1(best.all)} overall).`, tag: best.hi ? `Best vs any team` : `Worst vs any team`, score: 1.6 + 0.5 * Math.min(best.strength, 3), lopsided: true });
+    if (best) items.push({ kind: "matchup", team, player: name, text: `${who} has averaged ${r1(best.mine)} ${best.word} in ${vs.length} games against the ${nick(opp)} ${scope}, his ${best.hi ? "most" : "fewest"} against any team he has faced ${minGames} or more times (${r1(best.all)} overall).`, tag: best.hi ? `Best vs any team` : `Worst vs any team`, score: 1.6 + 0.5 * Math.min(best.strength, 3), lopsided: true });
     // His teams' record in those games.
     const W = vsPlayed.filter((r) => r[C.res] === "W").length, L = vsPlayed.length - W;
     if (vsPlayed.length >= 8 && (W / vsPlayed.length >= 0.85 || L / vsPlayed.length >= 0.85)) items.push({ kind: "matchup", team, player: name, text: `${who}'s teams are ${W}-${L} against the ${nick(opp)} in games he's played ${scope}.`, tag: `${W}-${L} vs ${opp}`, score: Math.min(2.6, 1.4 + 0.08 * Math.max(W, L)), lopsided: true });

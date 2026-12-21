@@ -22,7 +22,8 @@
  *            Against the 8 teams that allow the most, he has made 9.6 in 5 games, 7.4 in his other 14."
  * Pure: no I/O. Thresholds are Claude's first guesses.
  */
-import { nick, ord, placeWord } from "../text.js";
+import { nick, ord, placeWord, placeAmong } from "../text.js";
+import { QUALIFY } from "../anticipate/finder.js";
 
 export const SHOT = { end: 5, players: 10, group: 8, minVs: 3, perGame: 3, minGp: 10,
   gap: { rim: [2.0, 0.6], fg3: [1.5, 0.5], c3: [0.8, 0.3] }, share: 0.12 };
@@ -46,7 +47,9 @@ export function zoneTeams(zones, z) {
     out[t] = { gp: G.length, f: s(z.i) / G.length, fp: pct(s(z.i), s(z.i + 1)), a: s(z.i + 6) / G.length, ap: pct(s(z.i + 6), s(z.i + 7)) };
   }
   const F = Object.values(out).map((x) => x.f), A = Object.values(out).map((x) => x.a);
-  for (const x of Object.values(out)) { x.fr = rankOf(F, x.f); x.ar = rankOf(A, x.a); }
+  // 0.370.53 (the home page review of 12/20, finding 3: "GSW and BKN each have 409 threes in 27 games, so it is T-3rd";
+  // its rule, the user's of 12/3: "An equal number is said as a tie"): fw / aw are the place in words, ties said
+  for (const x of Object.values(out)) { x.fr = rankOf(F, x.f); x.ar = rankOf(A, x.a); x.fw = placeAmong(F, x.f); x.aw = placeAmong(A, x.a); }
   return out;
 }
 
@@ -67,7 +70,14 @@ export function shotMatchups({ zones, games = [] }) {
     const ppl = Object.entries(zones.players || {}).filter(([, p]) => p.g.length >= SHOT.minGp)
       .map(([id, p]) => ({ id, ...p, avg: mean(p.g.map((g) => g[z.i])), fp: pct(p.g.reduce((x, g) => x + g[z.i], 0), p.g.reduce((x, g) => x + g[z.i + 1], 0)) }))
       .sort((a, b) => b.avg - a.avg);
-    ppl.forEach((p, k) => { p.rank = 1 + ppl.filter((q) => q.avg > p.avg + 1e-9).length; });
+    // 0.370.53 (the same finding: "Nickeil Alexander-Walker makes 3.2 threes a game (10th in the NBA, 34%)… Under the NBA's
+    // 70% minimum (your 12/18 ruling) he is 8th… Two players under the minimum rank ahead of him, through SHOT.minGp";
+    // "A season per-game league place uses the NBA minimum everywhere, not only in the finder"): a place in the NBA is
+    // counted among the players with QUALIFY.share of their team's games. A player short of it keeps his line when
+    // he would be in the first SHOT.players, with his games said and no place.
+    for (const p of ppl) { const tg = (zones.teams[p.team] || []).length; p.ok = p.g.length >= QUALIFY.games && p.g.length >= QUALIFY.share * (tg || p.g.length); }
+    const okp = ppl.filter((q) => q.ok);
+    ppl.forEach((p) => { p.rank = 1 + okp.filter((q) => q !== p && q.avg > p.avg + 1e-9).length; p.tied = p.ok && okp.some((q) => q !== p && Math.abs(q.avg - p.avg) <= 1e-9); });
     for (const gm of games) {
       for (const [off, def] of [[gm.away, gm.home], [gm.home, gm.away]]) {
         const O = T[off], D = T[def];
@@ -75,14 +85,14 @@ export function shotMatchups({ zones, games = [] }) {
         const boost = D.ar <= SHOT.end, snuff = D.ar > n - SHOT.end;
         if (!boost && !snuff) continue;
         const group = boost ? most : fewest, gw = boost ? "allow the most" : "allow the fewest", sign = boost ? 1 : -1;
-        const defPart = `the ${nick(def)} allow ${r1(D.a)} (${place(D.ar, n)}${D.ap ? `, ${D.ap}` : ""})`;
+        const defPart = `the ${nick(def)} allow ${r1(D.a)} (${D.aw || place(D.ar, n)}${D.ap ? `, ${D.ap}` : ""})`;
         const met = (on) => (on.length ? `; ${on.join(" and ")} against the ${nick(def)} this season` : "");
         // the team
         if (O.fr <= SHOT.end) {
           const S = splitBy(zones.teams[off], z.i, group, def), d = (S.vs - S.others) * sign;
           if (S.n >= SHOT.minVs && S.m >= SHOT.minVs && d >= SHOT.gap[z.k][0]) out.push({ away: gm.away, home: gm.home, item: {
             kind: "matchup", edge: true, lopsided: true, shot: z.k, team: off, cat: z.k, tag: `${boost ? "Strength vs weakness" : "Strength vs strength"} · ${z.words} · ${off}`,
-            text: `The ${nick(off)} make ${r1(O.f)} ${z.words} a game (${place(O.fr, n)}${O.fp ? `, ${O.fp}` : ""}); ${defPart}. Against the ${SHOT.group} teams that ${gw}, the ${nick(off)} have made ${r1(S.vs)} in ${S.n} games, ${r1(S.others)} in their other ${S.m}${met(S.on)}.`,
+            text: `The ${nick(off)} make ${r1(O.f)} ${z.words} a game (${O.fw || place(O.fr, n)}${O.fp ? `, ${O.fp}` : ""}); ${defPart}. Against the ${SHOT.group} teams that ${gw}, the ${nick(off)} have made ${r1(S.vs)} in ${S.n} games, ${r1(S.others)} in their other ${S.m}${met(S.on)}.`,
             score: Math.round((2.3 + Math.min(0.5, (d / SHOT.gap[z.k][0] - 1) * 0.25)) * 100) / 100 } });
         }
         // the players
@@ -92,7 +102,7 @@ export function shotMatchups({ zones, games = [] }) {
           if (S.n < SHOT.minVs || S.m < SHOT.minVs || d < Math.max(SHOT.gap[z.k][1], SHOT.share * p.avg)) continue;
           out.push({ away: gm.away, home: gm.home, item: {
             kind: "matchup", edge: true, lopsided: true, shot: z.k, team: off, player: p.name, cat: z.k, tag: `${boost ? "Strength vs weakness" : "Strength vs strength"} · ${z.words} · ${p.name}`,
-            text: `${p.name} makes ${r1(p.avg)} ${z.words} a game (${p.rank === 1 ? "the most in the NBA" : `${ord(p.rank)} in the NBA`}${p.fp ? `, ${p.fp}` : ""}); ${defPart}. Against the ${SHOT.group} teams that ${gw}, he has made ${r1(S.vs)} in ${S.n} games, ${r1(S.others)} in his other ${S.m}${met(S.on)}.`,
+            text: `${p.name} makes ${r1(p.avg)} ${z.words} a game (${!p.ok ? `in ${p.g.length} games` : p.rank === 1 ? `${p.tied ? "tied for " : ""}the most in the NBA` : `${p.tied ? "T-" : ""}${ord(p.rank)} in the NBA`}${p.fp ? `, ${p.fp}` : ""}); ${defPart}. Against the ${SHOT.group} teams that ${gw}, he has made ${r1(S.vs)} in ${S.n} games, ${r1(S.others)} in his other ${S.m}${met(S.on)}.`,
             score: Math.round((2.3 + Math.min(0.5, (d / Math.max(SHOT.gap[z.k][1], SHOT.share * p.avg) - 1) * 0.25)) * 100) / 100 } });
         }
       }

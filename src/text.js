@@ -7,6 +7,14 @@ export const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; ret
 /** Where a rank sits among `of`, from the top or the bottom (0.255.0: edges.js and shotmatch.js each had this): "the most",
  *  "3rd most", "2nd fewest", "the fewest". */
 export const placeWord = (rank, of) => (rank === 1 ? "the most" : rank === of ? "the fewest" : rank <= of / 2 ? `${ord(rank)} most` : `${ord(of - rank + 1)} fewest`);
+/** A number's place among `vals` (one a team, his own included), from the top or the bottom, an equal number said as a
+ *  tie (0.370.53): "the most", "tied for the most", "T-3rd most", "2nd fewest", "tied for the fewest". Untied, the words
+ *  are placeWord's. */
+export const placeAmong = (vals, v) => {
+  const above = vals.filter((x) => x > v + 1e-9).length, below = vals.filter((x) => x < v - 1e-9).length, of = vals.length, tied = of - above - below > 1;
+  const top = above + 1 <= of / 2 || !above, r = top ? above + 1 : below + 1, end = top ? "most" : "fewest";
+  return r === 1 ? `${tied ? "tied for " : ""}the ${end}` : `${tied ? "T-" : ""}${ord(r)} ${end}`;
+};
 /** "2026-11-29" → "11/29" */
 export const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 /** "2026-11-29" → "11/29/26" */

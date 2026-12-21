@@ -20,7 +20,7 @@
  */
 import { teamGameLines, vsTop, topSet, ratings } from "./ratings.js";
 import { playerGames, vsDefenses, sideFloors } from "./vsplayers.js";
-import { ord, nick, placeWord } from "../text.js";
+import { ord, nick, placeWord, placeAmong } from "../text.js";
 
 export const EDGE = { end: 5, players: 10, minGames: 5, share: 0.5, coverage: 0.8, topDef: 5, outliers: 10, gap: 4, teamGap: 5, perGame: 6 };
 // 0.216.0 (the user, 12/2, of the Pistons 7-0 against the 8 worst records and 6-7 against the rest, and of Scottie Barnes
@@ -94,6 +94,7 @@ export function teamTypes(rows) {
     const vals = Object.values(out).map((x) => x[side][c.i]);
     for (const x of Object.values(out)) {
       (x[`${side}r`] ??= [])[c.i] = 1 + vals.filter((v) => v > x[side][c.i] + 1e-9).length;
+      (x[`${side}w`] ??= [])[c.i] = placeAmong(vals, x[side][c.i]);   // 0.370.53: the place in words, a tie said (the 12/19 review's finding 6, the 12/20 review's finding 3)
       (x[`${side}b`] ??= [])[c.i] = 1 + vals.filter((v) => v < x[side][c.i] - 1e-9).length;      // the same rank counted from the lowest number
     }
   }
@@ -165,17 +166,17 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
         // (Counted from the other end too: when many teams share a number, nobody is at an end of the league.)
         if (O && D && fr <= EDGE.end && ar <= EDGE.end && O.fb[c.i] > of / 2 && D.ab[c.i] > of / 2) {
           items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: c.k, tag: `${c.tag} edge · ${off}`, score: 1.9 + 0.05 * (2 * EDGE.end + 2 - fr - ar),
-            text: `The ${nick(off)} score ${r1(O.f[c.i])} ${c.words} a game (${place(fr, of)}); the ${nick(def)} allow ${r1(D.a[c.i])} (${place(ar, of)}).` +
+            text: `The ${nick(off)} score ${r1(O.f[c.i])} ${c.words} a game (${O.fw?.[c.i] || place(fr, of)}); the ${nick(def)} allow ${r1(D.a[c.i])} (${D.aw?.[c.i] || place(ar, of)}).` +
               (who.length ? ` ${who.slice(0, 3).map((p) => `${p.name} scores ${r1(p.v[k])} (${inNba(p.r[k])})`).join("; ")}.` : "") });
           continue;
         }
         // A bottom offense against a defense that allows the fewest: the edge is the defense's.
         if (O && D && fr > of - EDGE.end && ar > of - EDGE.end) items.push({ kind: "matchup", edge: true, lopsided: true, team: def, cat: c.k, tag: `${c.tag} edge · ${def}`, score: 1.9 + 0.05 * (fr + ar - 2 * (of - EDGE.end)),
-          text: `The ${nick(off)} score ${r1(O.f[c.i])} ${c.words} a game (${place(fr, of)}); the ${nick(def)} allow ${r1(D.a[c.i])} (${place(ar, of)}).` });
+          text: `The ${nick(off)} score ${r1(O.f[c.i])} ${c.words} a game (${O.fw?.[c.i] || place(fr, of)}); the ${nick(def)} allow ${r1(D.a[c.i])} (${D.aw?.[c.i] || place(ar, of)}).` });
         // A leader in the category whose team is not at the top of it, against a defense that allows the most.
         for (const p of who) items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: p.name, cat: c.k, tag: `${c.tag} edge · ${p.name}`,
           score: (1.7 + 0.04 * (EDGE.players + 1 - p.r[k]) + 0.03 * (EDGE.end + 1 - D.ar[c.i])) * role(p.ppg),
-          text: `${p.name} scores ${r1(p.v[k])} ${c.words} a game (${inNba(p.r[k])}); the ${nick(def)} allow ${r1(D.a[c.i])} a game (${place(D.ar[c.i], of)}).` });
+          text: `${p.name} scores ${r1(p.v[k])} ${c.words} a game (${inNba(p.r[k])}); the ${nick(def)} allow ${r1(D.a[c.i])} a game (${D.aw?.[c.i] || place(D.ar[c.i], of)}).` });
       }
       // 0.135: against a group tonight's opponent is in. One line per player (and per team) naming every group he is an
       // outlier against that includes this opponent, scored on the biggest.

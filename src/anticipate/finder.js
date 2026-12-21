@@ -126,14 +126,17 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
       const v = pieceOf(p, c);
       if (v == null) continue;
       const rank = 1 + Q.filter((o) => o !== p && o.ppg > v).length;
-      if (rank <= (c.half ? PART.half : PART.top)) hits.push({ c, v, rank, below: Q.filter((o) => o !== p && o.ppg <= v).slice(0, 2) });
+      // 0.370.53 (the home page review of 12/20, finding 3: "would rank 9th, ahead of Devin Booker's 25.7": Wembanyama
+      // 694 points without his free throws in 27 games, Booker 694 points in 27; "They are exactly level, so it is a tie for
+      // 9th"): a scorer exactly level is `level`, said as a tie, and not among the ones he would be ahead of
+      if (rank <= (c.half ? PART.half : PART.top)) hits.push({ c, v, rank, level: Q.filter((o) => o !== p && Math.abs(o.ppg - v) <= 1e-9), below: Q.filter((o) => o !== p && o.ppg < v - 1e-9).slice(0, 2) });
     }
     if (!hits.length) continue;
     hits.sort((a, b) => (a.c.half ? a.rank / PART.half : a.rank / PART.top) - (b.c.half ? b.rank / PART.half : b.rank / PART.top));
     const use = hits.slice(0, PART.max), own = 1 + Q.indexOf(p), best = use[0];
     const surprise = 0.8 + use.reduce((a, h) => a + (1 - (h.rank - 1) / (h.c.half ? PART.half : PART.top)) * (h.c.half ? 1.3 : 1), 0);
     // 0.170.0: "his scoring without his free throws alone" read as if the free throws were the part counted
-    const sayHit = (h) => `his scoring ${h.c.say}${/^without\b/.test(h.c.say) ? "" : " alone"} (${r1(h.v)}) would ${h.rank === 1 ? `still lead everyone else${h.below[0] ? ` (next: ${h.below[0].name}, ${r1(h.below[0].ppg)})` : ""}` : `rank ${ord(h.rank)}${h === best && h.below.length ? `, ahead of ${h.below.map((o) => `${o.name}'s ${r1(o.ppg)}`).join(" and ")}` : ""}`}`;
+    const sayHit = (h) => `his scoring ${h.c.say}${/^without\b/.test(h.c.say) ? "" : " alone"} (${r1(h.v)}) would ${h.rank === 1 && !h.level.length ? `still lead everyone else${h.below[0] ? ` (next: ${h.below[0].name}, ${r1(h.below[0].ppg)})` : ""}` : h.level.length ? `tie ${listOf(h.level.map((o) => o.name))} for ${ord(h.rank)}` : `rank ${ord(h.rank)}${h === best && h.below.length ? `, ahead of ${h.below.map((o) => `${o.name}'s ${r1(o.ppg)}`).join(" and ")}` : ""}`}`;
     const said = use.map(sayHit).join("; ");
     out.push({ kind: "find", test: "part", team: p.team, player: p.name, key: `find|part|${p.id}|${use.map((h) => h.c.key).join("+")}`, surprise, rare: best.rank <= 5,
       text: `${p.name} is ${own === 1 ? "the NBA's leading scorer" : `${ord(own)} in the NBA in scoring`} at ${r1(p.ppg)} a game. ${said[0].toUpperCase()}${said.slice(1)}` });

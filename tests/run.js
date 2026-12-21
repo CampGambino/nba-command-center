@@ -4122,7 +4122,7 @@ await bridgeChecks(ok, root);
   const logs = { players: { 11: rows.sort((a, b) => (a[0] < b[0] ? -1 : 1)) } };
   const p = M.playerItems({ id: "11", name: "Anthony Davis", team: "WAS", opp: "DET", logs, teamFiles, today: "2026-11-12" });
   const px = (re) => p.find((i) => re.test(i.text));
-  ok(px(/averaged 31\.8 points in 13 games against the Pistons in his career, his most against any team \(25\.8 overall\)/) && px(/30\+ points in 13 straight games against the Pistons, every game in his career/)
+  ok(px(/averaged 31\.8 points in 13 games against the Pistons in his career, his most against any team he has faced 4 or more times \(25\.8 overall\)/) && px(/30\+ points in 13 straight games against the Pistons, every game in his career/)
     && px(/teams are 12-1 against the Pistons/) && px(/had 44 points, 13 rebounds against the Pistons on 11\/9 \(lost\)/),
     "matchups, a player: his best average against any team, a streak still going against them, and this season's big game", JSON.stringify(p.map((i) => i.text)));
   const st = (await import("../src/anticipate/tonight.js")).tonightStorylines({ watch: { today: "2026-11-12", games: [{ id: "1", awayTri: "DET", homeTri: "WAS" }] },
@@ -11066,7 +11066,7 @@ await bridgeChecks(ok, root);
   const items = R[0]?.items || [];
   const team = items.find((i) => i.shot === "rim" && !i.player), man = items.find((i) => i.player === "Rim Man");
   ok(team && /^The Pelicans make 24\.4 shots within 5 feet a game \(the most, 50%\); the Bulls allow 25\.0 \(the most, 50%\)\. Against the 8 teams that allow the most, the Pelicans have made 28\.0 in 4 games, 22\.0 in their other 6/.test(team.text)
-    && man && /^Rim Man makes 9\.0 shots within 5 feet a game \(the most in the NBA, 90%\); .*he has made 11\.0 in 4 games, 8\.0 in his other 8/.test(man.text)
+    && man && /^Rim Man makes 9\.0 shots within 5 feet a game \(tied for the most in the NBA, 90%\); .*he has made 11\.0 in 4 games, 8\.0 in his other 8/.test(man.text)
     && !items.some((i) => i.player === "Flat Man") && items.length <= SHOT.perGame && items.every((i) => i.edge && i.kind === "matchup"),
     "shot matchups (0.251.0): a top offense or top-10 player within 5 feet against a defense that allows the most, said when his games against the 8 that allow the most bear it out (Flat Man, no better against them, gets nothing)",
     JSON.stringify(items.map((i) => i.text)));
@@ -15410,6 +15410,47 @@ fs.mkdirSync(snapDir, { recursive: true });
     && N2.BIO_HEAD.test("C • 6-10 • 268 • North Carolina/USA • 6th Season") && !N2.BIO_HEAD.test("F. Wagner • 6-10 in his last 12") && !N2.BIO_HEAD.test("G League • 6-4 record"),
     "0.370.52: a player's bio header (position • height • weight • …) is never read into a sentence: \"…his longest streak since\" / the header / \"2023-24...\" reads through, on a line of its own or beside prose",
     all.slice(0, 600));
+}
+
+// 0.370.53 (the home page review of 12/20, finding 3, "Our own lines: ties dropped and floors hidden"; its rule, the user's
+// hidden-floor rule of 12/3: "An equal number is said as a tie. A season per-game league place uses the NBA minimum
+// everywhere, not only in the finder. 'Of any' or 'fewest against any team' states its floor, or counts everyone.")
+{
+  const { placeAmong, placeWord } = await import("../src/text.js");
+  const { shotMatchups, zoneTeams, ZONES } = await import("../src/situations/shotmatch.js");
+  const { teamTypes } = await import("../src/situations/edges.js");
+  const { findings } = await import("../src/anticipate/finder.js");
+  const V = [15.3, 15.25, 15.148, 15.148, 14, 13, 12, 11, 10, 9];
+  const words = [placeAmong(V, 15.3), placeAmong(V, 15.148), placeAmong(V, 14), placeAmong([5, 4, 3, 3], 3), placeAmong([5, 5, 3, 2], 5), placeAmong([9, 8, 7, 6, 5, 4], 5)];
+  // shot zones: 30 teams of 20 games; NOP makes the most within 5 feet, CHI allows the most, the other 28 make the same
+  const T = ["NOP", "CHI", "BOS", ...Array.from({ length: 27 }, (_, k) => "T" + String(k).padStart(2, "0"))];
+  const day = (j) => `2026-11-${String(j + 1).padStart(2, "0")}`, row = (d, opp, rim, rimA) => [d, opp, rim, rim * 2, 12, 34, 4, 10, rimA, rimA * 2, 12, 34, 4, 10];
+  const teams = Object.fromEntries(T.map((t, k) => [t, Array.from({ length: 20 }, (_, j) => row(day(j), T[(k + j + 1) % 30], 18, t === "CHI" ? 25 : t === "BOS" ? 12 : 18 + (k % 7) * 0.3))]));
+  const most = ["CHI", ...[...T].filter((t) => /^T/.test(t)).sort((a, b) => teams[b][0][8] - teams[a][0][8]).slice(0, 7)];
+  teams.NOP = Array.from({ length: 20 }, (_, j) => row(day(j), j < 4 ? most[j] : "BOS", j < 4 ? 28 : 22, 18));
+  const pg = (n, rim) => Array.from({ length: n }, (_, j) => [day(j), j < 4 ? most[j] : "T20", rim(j), 10, 1, 3, 0, 1]);
+  const players = { 1: { name: "Short Man", team: "NOP", g: pg(12, (j) => (j < 4 ? 11 : 8)) }, 2: { name: "Full Man", team: "NOP", g: pg(20, (j) => (j < 4 ? 10 : 7)) } };
+  for (let k = 3; k < 15; k++) players[k] = { name: "Other " + k, team: "T0" + (k % 9), g: pg(20, () => 3) };
+  const items = shotMatchups({ zones: { teams, players }, games: [{ away: "NOP", home: "CHI" }] })[0]?.items || [];
+  const short = items.find((i) => i.player === "Short Man"), full = items.find((i) => i.player === "Full Man"), ZT = zoneTeams({ teams }, ZONES[0]);
+  // edges: four teams, five games each way; fast break the same for all, paint 50 / 50 / 40 / 30
+  const tt = ["AAA", "BBB", "CCC", "DDD"], paint = { AAA: 50, BBB: 50, CCC: 40, DDD: 30 }, rowsE = [];
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) rowsE.push({ id: `e${r}${i}${j}`, d: "2026-11-01", h: tt[i], a: tt[j], m: [[paint[tt[i]], 12, 15, 14], [paint[tt[j]], 12, 15, 14]] });
+  const TE = teamTypes(rowsE).teams;
+  // the finder: Level Scorer's 35.0 less 7.5 free throws is Scorer B's 27.5 exactly
+  const pgL = {}, namesL = {}, qsL = {}, gpL = {};
+  const addL = (id, name, team, ppg, ftm) => { namesL[id] = name; gpL[team] = 10; qsL[id] = { name, team, gp: 10, q: [ppg * 2.5, ppg * 2.5, ppg * 2.5, ppg * 2.5], pts: ppg * 10 };
+    pgL[id] = Array.from({ length: 10 }, (_, i) => ({ d: day(i), team, opp: "XXX", min: 34, pts: ppg, fgm: 10, fg3m: 2, ftm, reb: 5, ast: 4, stl: 1, blk: 0 })); };
+  Array.from({ length: 32 }, (_, i) => (i < 26 ? String.fromCharCode(65 + i) : "Z" + i)).forEach((t, i) => addL("s" + i, `Scorer ${t}`, "T" + t, 28 - i * 0.5, 4));
+  addL("lv", "Level Scorer", "TZ", 35, 7.5);
+  const lv = findings({ pg: pgL, names: namesL, qsum: qsL, teamGp: gpL }).find((f) => f.test === "part" && f.player === "Level Scorer");
+  ok(JSON.stringify(words) === JSON.stringify(["the most", "T-3rd most", "5th most", "tied for the fewest", "tied for the most", "2nd fewest"]) && placeAmong(V, 9) === placeWord(10, 10) && placeAmong(V, 15.25) === placeWord(2, 10)
+    && ZT.T00.fw === "T-2nd most" && ZT.NOP.fw === "the most" && ZT.BOS.aw === "the fewest" && ZT.CHI.aw === "the most"
+    && full && /^Full Man makes 7\.6 shots within 5 feet a game \(the most in the NBA, 76%\)/.test(full.text) && short && /^Short Man makes 9\.0 shots within 5 feet a game \(in 12 games, 90%\)/.test(short.text)
+    && TE.AAA.fw[0] === "tied for the most" && TE.CCC.fw[0] === "2nd fewest" && TE.DDD.fw[0] === "the fewest" && TE.AAA.fw[1] === "tied for the most"
+    && lv && /His scoring without his free throws \(27\.5\) would tie Scorer B for 2nd/.test(lv.text) && !/ahead of Scorer B/.test(lv.text),
+    "0.370.53: an equal number is a tie (placeAmong: \"T-3rd most\", \"tied for the fewest\"; a shot zone's and a scoring type's team places; a scorer exactly level in the finder: \"would tie Scorer B for 2nd\"); a shot-zone place in the NBA counts only players with 70% of their team's games (Short Man, 12 of 20, is no longer \"the most in the NBA\" and his line says \"in 12 games\")",
+    JSON.stringify({ words, zt: [ZT.T00.fw, ZT.BOS.aw, ZT.NOP.fw, ZT.CHI.aw], ddd: TE.DDD?.fw, full: full?.text.slice(0, 80), short: short?.text.slice(0, 80), te: [TE.AAA?.fw, TE.CCC?.fw], lv: lv?.text }));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

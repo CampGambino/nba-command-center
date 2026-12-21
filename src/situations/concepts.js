@@ -397,7 +397,7 @@ export function astToLines({ rows = [], names = {}, stars = {} } = {}) {
     if (!mine) continue;
     out.push({ kind: "pstreak", team: gs[gs.length - 1].team, player: name, key: `astto|${id}`, score: r2(3.0 + Math.min(0.6, mine.n / 25) + 0.6 * (stars[name] ?? 0)),
       cols: { games: mine.n, ast: mine.a, tov: mine.t, ratio: r1(mine.a / Math.max(mine.t, 1)) },
-      text: `${name} has ${mine.a} assists and ${pl(mine.t, "turnover")} over his last ${mine.n} games, the best ratio of any ${mine.n}-game stretch this season (${mine.a / Math.max(mine.t, 1) >= 10 ? d1(mine.a / Math.max(mine.t, 1)) : (mine.a / Math.max(mine.t, 1)).toFixed(1)} to 1)` });
+      text: `${name} has ${mine.a} assists and ${pl(mine.t, "turnover")} over his last ${mine.n} games, the best ratio of any ${mine.n}-game stretch of ${ASTTO.apg}+ assists a game this season (${mine.a / Math.max(mine.t, 1) >= 10 ? d1(mine.a / Math.max(mine.t, 1)) : (mine.a / Math.max(mine.t, 1)).toFixed(1)} to 1)` });
   }
   return out;
 }
