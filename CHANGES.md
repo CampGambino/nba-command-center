@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.65 (2026-12-21): a sentence with a word run into a table header or a season is not kept (a junk line 0.370.64 put on the page, and one there since 12/20)
+
+- **What:** `src/notes/narrative.js` `GLUED`, in `readHistory`: a sentence in which three or more lower-case letters run straight into four or more capitals, or into a season ("rookiePOINTSPOINTS2026-27", "points2026-27"), is dropped as spliced. Names printed partly in capitals ("VanVLEET", "McCOLLUM", "DeROZAN") have fewer letters before the capitals and are untouched.
+- **Why:** the first build on 0.370.64 (6:24 PM) put this on the page under Day'Ron Sharpe: "Became the second-youngest player (19 y, 336 d) in Nets history with four steals in a game and the seventh rookiePOINTSPOINTS2026-27 1 0 4.0…". Brooklyn's player pages print one layer of text over another; before 0.370.64 that sentence began with a "»" and was dropped for its start, and 0.370.64's reading of the table ahead of the text took the mark off it. Brooklyn's notes had been reissued since the morning's copy the before-and-after was run on, so the measure missed it. The same rule drops "This includes career-high-tying 23 points2026-27 Center.", on the page under the wrong player since 12/20 (the 12/20 review's finding 1; the 12/21 audit's finding 7, listed there as not fixed).
+- **Test:** 2 new: the rule on both sentences and on four names in capitals; both sentences through the reader come out dropped with the reason "splice". Suite with the PDFs 2,130 passed, 0 failed.
+- **Before and after:** Brooklyn's notes as reissued this evening: both lines dropped, nothing else changes. The 31 November sample files: no line changes. The 30 files of 12/21 (morning copies): only Brooklyn's "points2026-27" line goes; kept 375 to 374.
+- **Unproven:** Brooklyn's pages are still read badly: what this takes out is the sentences that show it in their own words. A broken reading that happens to leave a space ("franchise 2026-27 POINTS") is caught by the older table rules or not at all. A before-and-after on notes should fetch the day's files again when it is run hours after the first copy.
+
 ## 0.370.64 (2026-12-21): a marked table beside a short paragraph is still read apart (a miss in 0.370.61, found by the full suite with the PC's notes PDFs)
 
 - **What:** `src/notes/narrative.js` `sideBySide`: when the right side of a split holds two or more of the season-highs table's own labels (`tab`), the table is read apart even if the text on its left is too short to count as running text (`tabOnly`); it is read ahead of the text and ends in an ellipsis, not a block, so the bullets under it keep their player. `tests/run.js`: Golden State's sample check expects the fourth dated line 0.370.61 brought (below).

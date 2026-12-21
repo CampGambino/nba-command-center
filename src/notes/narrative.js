@@ -702,6 +702,9 @@ const OLDER = new RegExp(String.raw`\b(?:last season|in 20(?:${PAST_YEARS})-\d\d
 
 // 0.170.0: three records in a row with no stop between them is a table ("When Giannis Antetokounmpo scores 30+ points 4-4
 // Mitchell 3-6 When Bam Adebayo records a double-double 3-2 Mitchell 3-1 When…", Miami's "record when" box)
+// three or more lower-case letters run into four or more capitals, or into a season ("rookiePOINTS", "points2026-27");
+// "VanVLEET", "McCOLLUM" and "DeROZAN" have fewer before the capitals (0.370.64)
+export const GLUED = /\p{Ll}{3,}\p{Lu}{4,}|\p{Ll}{3,}(?:19|20)\d\d-\d\d(?!\d)/u;
 const RECORD_ROWS = /(?:\b\d{1,2}-\d{1,2}\s+\p{Lu}[^.;,:]*?){3}/u;
 const TABLEY = /\b(?:ASTS?|STLS?|REBS?|BLKS?|TREB|PTS|TOV)\s+\d|\d+[prab]-\d+[prab]\b|\s\*\s|\b\d+K (?:PTS|AST|REB)\b|(?:\b[A-Z0-9’'&]{2,}\b\s+){3,}|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+\d{1,3}\s|\b[A-Z]{2,3}\s+\d{1,3}\s+\d{1,2}\/\d{1,2}\b/;
 const MONTHS = "janfebmaraprmayjunjulaugsepoctnovdec";
@@ -1073,6 +1076,10 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // Two capitals words in a row that aren't common abbreviations: a table or heading spliced in ("his seventh MOST DOUBLE-DOUBLES double-double").
       if (CAPS_PAIR.test(s) && !tableLine) { drop("caps-pair", s); continue; }
       // A stat sidebar's cells read into the line ("FTA 12 at HOU 22 at PHI 11/30/25", "OREB 2 11/9 @ TOR (3x)", "…Career vs. New York Knicks record…").
+      // 0.370.64: a word printed onto a table's header or a season with no space ("…the seventh rookiePOINTSPOINTS2026-27 1 0
+      // 4.0REBREB…", "This includes career-high-tying 23 points2026-27 Center.": Brooklyn's notes, whose text layers lie over
+      // one another; both were on the page 12/21, the second under the wrong player) is two things read as one.
+      if (GLUED.test(s)) { drop("splice", s); continue; }
       if (!tableLine && (/\b(?:FTA|FGA|OREB|DREB|T?REBS?|ASTS?|PTS|STLS?|BLKS?|MINS|3PM|FGM|FTM)\s+\d+\s+(?:at|vs\.?|@|\d)/.test(s) || /\d\s+\(\d+x\)|\(\d+x\)\s+\d/.test(s) || /\bCareer vs\. \p{Lu}/u.test(s.slice(1)))) { drop("splice", s); continue; }
       // Two columns read into one line ("…in NBA history. offensive rebounding (3.5 per).", "…game on 11/6. with at least…").
       if (/(?:\p{L}{5,}|\d|\)|%)\. (?!(?:\d|vs\b|[A-Z]))\p{Ll}/u.test(s.replace(/\b(?:vs|No|Jr|Sr|St|approx|per|pts|reb|ast)\. /g, "$&").replace(/\b(?:[A-Z]|vs|No|Jr|Sr|St)\. \p{Ll}/gu, ""))) { drop("splice", s); continue; }

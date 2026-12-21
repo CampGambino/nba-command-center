@@ -15589,6 +15589,17 @@ fs.mkdirSync(snapDir, { recursive: true });
   const porText = por.slice(por.indexOf("2026-27: Had"));
   ok(/his 14th game of 20\+ points and 10\+ assists as a Trail Blazer/.test(porText) && /a road win over Denver on Nov\. 2/.test(porText) && !/STLS|BLKS|MINS|times \(@/.test(porText) && por.indexOf("STLS") < por.indexOf("2026-27: Had") && por.includes("…"),
     "notes (0.370.64; Portland 11/10, from the PC's samples: \"…his 14th game of 20+ points STLS 22 times (@ LAL, 44 times (@ CHA, and 10+ assists as a Trail Blazer\"): a table with two or more of its own labels beside a paragraph too short to count as running text is still read apart, ahead of the paragraph and ending in an ellipsis, so the sentence is whole and what follows keeps its player", por);
+  // 0.370.65 (on the page 12/21 after 0.370.64, under Day'Ron Sharpe: "Became the second-youngest player (19 y, 336 d) in Nets history with four
+  // steals in a game and the seventh rookiePOINTSPOINTS2026-27 1 0 4.0REBREB…"; and since 12/20 under Moritz Wagner: "This includes
+  // career-high-tying 23 points2026-27 Center."): a word run into a table header or a season is two things read as one
+  const bk = read([L("#20 DAY'RON SHARPE Center • 6-9 • 265 • North Carolina/USA • 6th Season", 470), L("• Became the second-youngest player (19 y, 336 d) in Nets history with four steals in a game and the seventh rookiePOINTSPOINTS2026-27 1 0 4.0REBREB 6.0 this season.", 440),
+    L("• This includes career-high-tying 23 points2026-27 Center this season against the Thunder.", 430), L("• Fred VanVLEET and CJ McCOLLUM each scored 20 points this season in a win over the Thunder on Dec. 12.", 420)], [{ id: "20", name: "Day'Ron Sharpe" }], ["Brooklyn", "Nets"]);
+  ok(N.GLUED.test("the seventh rookiePOINTSPOINTS2026-27 1 0") && N.GLUED.test("career-high-tying 23 points2026-27 Center.") && !N.GLUED.test("Fred VanVLEET, CJ McCOLLUM, DeMar DeROZAN and LaMELO Ball in 2026-27")
+    && !N.GLUED.test("a career-high 31 points, 2026-27's best") && bk.filter((t) => /VanVLEET/.test(t)).length === 1,
+    "notes (0.370.65; Brooklyn 12/21): a sentence with a word run into a table header in capitals or into a season (\"rookiePOINTSPOINTS2026-27\", \"points2026-27\") is dropped as spliced; names printed partly in capitals (\"VanVLEET\", \"McCOLLUM\") are not such a word", JSON.stringify(bk));
+  { const dropped = []; N.readHistory({ pages: [{ page: 27, width: 612, lines: [L("#20 DAY'RON SHARPE Center • 6-9 • 265 • North Carolina/USA • 6th Season", 470), L("• Became the second-youngest player (19 y, 336 d) in Nets history with four steals in a game and the seventh rookiePOINTSPOINTS2026-27 1 0 4.0REBREB 6.0 this season.", 440),
+      L("• This includes career-high-tying 23 points2026-27 Center this season against the Thunder.", 430)] }] }, [{ id: "20", name: "Day'Ron Sharpe" }], { seasonStart: "2026-10-01", today: "2026-12-21", teamWords: ["Brooklyn", "Nets"], oppWords: ["Thunder"], dropped });
+    ok(dropped.filter((d) => (d.why ?? d.reason) === "splice" && /rookiePOINTS|points2026-27/.test(d.text)).length === 2, "notes (0.370.65): both Brooklyn sentences are dropped with the reason \"splice\", neither is kept", JSON.stringify(dropped.map((d) => [d.why ?? d.reason, String(d.text).slice(0, 60)]))); }
   const porPdf = path.join(root, "samples", "2026-11-10-slate", "blazers.pdf");
   if (fs.existsSync(porPdf)) {
     const { readPdf } = await import("../src/notes/pdf-layout.js"), gb = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "teams", "POR.json"), "utf8"));
