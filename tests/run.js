@@ -4003,7 +4003,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 101;/.test(br) && /\{"version": 101\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 102;/.test(br) && /\{"version": 102\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -4408,6 +4408,10 @@ await bridgeChecks(ok, root);
     ok(two.games === 2 && two.quarters.length && two.quarters[0].pts >= two.quarters[two.quarters.length - 1].pts && r1 && r1.gp === 2
       && two.leadTable.length === 2 && two.leadTable.every((t) => t.gp === 2 && t.neverTrailed + t.neverLed <= 2) && S.placeOn([{ pts: 20 }, { pts: 18 }, { pts: 18 }], 18) === 2,
       "game flow stats: season lists best first, rotations over games, the Leads & comebacks table, places on a list (ties share)", JSON.stringify(two.leadTable));
+    // 0.370.59 (the 12/21 audit, finding 4): `sat`, a team's games since a player last played for it
+    ok(S.gamesSat(["2026-12-01", "2026-12-03", "2026-12-05", "2026-12-07"], "2026-12-03") === 2 && S.gamesSat(["2026-12-01", "2026-12-03"], "2026-12-03") === 0 && S.gamesSat(undefined, "2026-12-03") === 0 && S.gamesSat(["2026-12-01"], null) === 0
+      && Object.values(two.rotation).length > 15 && Object.values(two.rotation).every((r) => r.sat === 0),
+      "0.370.59: a rotation row says how many of his team's games a player has sat since he last played (`sat`: the team's dates after his last one; 0 for everyone in its latest game)", JSON.stringify(Object.values(two.rotation).map((r) => r.sat)));
     // 0.79: the same two games give each team a record when leading / trailing by 10+, a run, and the lists exist.
     {
       const tA = Fg.teams[0], B = two.by10[tA.team];

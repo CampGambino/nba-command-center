@@ -302,6 +302,9 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   ended rotation card is the substitution's own (`plays`: `badge` "sub", `playerId`, `qtr`, `clock`, fields already
   read), not the clock of the read that noticed it; a substitution at 12:00 reads "to open the 2nd quarter". No new
   field, no new key.
+  **v102 (0.370.59; the 12/21 audit's finding 4):** 🔄 HASN'T CHECKED IN (`cc-in-…`) is not made for a reserve who did
+  not play in his team's last two games or more (`flowstats.json` rotation `sat`, the Command Center's own file; two is
+  Claude's number, the user's to move). Fewer cards of that kind; no new key, no new field.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched

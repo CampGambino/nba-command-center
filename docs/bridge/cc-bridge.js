@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 101;
+  var VERSION = 102;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2797,6 +2797,7 @@ function teamStake(t, g) {
   var IRON_GAME = 300, IRON_HALF = 120;        // v15: a player who hasn't sat: from 5:00 left in the game, 2:00 left in a half
   var LATE_RETURN = 270;                      // seconds past a starter's usual return (v61: 4:30, was 3:00; the user, 12/5: "Can wait 4.5 minutes. Meet in the middle")
   var IN_MPG = 17;                            // v62: and only a reserve who averages 17+ minutes
+  var IN_SAT = 2;                             // v102: team games sat in a row that end the "hasn't checked in" card (Claude's number)
   var LATE_IN = 180;                          // seconds past a reserve's usual first check-in (🔄 HASN'T CHECKED IN)
   var LEAD = 20;                              // a lead lost is a card from here (v16: 20, was 15: 18 of the season's first 197 games
                                               // had a 15-point lead lost, 8 a 20-point one; the user, 11/16)
@@ -3601,6 +3602,11 @@ function teamStake(t, g) {
         var R = (F.rotation || {})[p.id];
         if (!R || R.in1 == null || !R.n || R.n.in1 < 5 || R.n.in1 < 0.7 * (R.gp - (R.starts || 0))) return;
         if ((R.mpg || 0) < IN_MPG || listedOut(team, p.name || R.name)) return;   // v62
+        // v102 (the 12/21 audit, finding 4; the user, 12/21: "All in your preferred order"): not for a reserve who is out
+        // of the rotation already: one who did not play in his team's last IN_SAT games (flowstats.json rotation `sat`).
+        // Twelve nights, 12/6 to 12/20: 17 of 58 cards were for such a player, Royce O'Neale in seven straight Charlotte
+        // games he never played in. The number is Claude's (asked of him twice, no answer yet): his to move.
+        if ((R.sat || 0) >= IN_SAT) return;
         if (now < R.in1 + LATE_IN || now >= 2 * QTR) return;
         var name = p.name || ("#" + p.id);
         fire("cc-in-" + p.id + "-" + game.id, base({ hold: true, icon: "🔄 HASN'T CHECKED IN",

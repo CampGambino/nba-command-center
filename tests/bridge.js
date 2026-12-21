@@ -837,6 +837,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v101: the kept cards of the night on screen are put back on a fresh page after the files have moved on to the next day, as on the same night, each with its time; and a kept rotation or foul card that never ended is read against the game first (a player the substitutions show coming in gets the ended words with that time; a reserve with minutes and no substitution, and a foul the box score no longer has, are left out; a finished game's foul card loses \"on the bench since\"; a player who never played keeps his card). With the page open, an ended rotation card takes the substitution's time",
       JSON.stringify({ same, rolled, up, liveEnd }));
   }
+  // v102 (the 12/21 audit, finding 4; the user, 12/21: "All in your preferred order"): "hasn't checked in" is not for a reserve
+  // who has sat his team's last two games or more (flowstats.json rotation `sat`). Royce O'Neale had the card in seven
+  // straight Charlotte games from 12/7 to 12/19 and played in none; 17 of 58 cards in twelve nights were of that kind.
+  {
+    const keep = flowData;
+    const card = async (sat) => {
+      flowData = JSON.parse(JSON.stringify(keep)); if (sat == null) delete flowData.rotation["55"].sat; else flowData.rotation["55"].sat = sat;
+      const g = JSON.parse(JSON.stringify({ ...g5, id: "g102" })), r = run({ games: [g], extra: { computeOnCourt: () => court } }); await flush(); r.ctx.runAlertChecks(); await flush();
+      return r.cards.get("cc-in-55-g102")?.text || null;
+    };
+    const none = await card(null), s0 = await card(0), s1 = await card(1), s2 = await card(2), s9 = await card(9);
+    flowData = keep;
+    const words = "Sixth Man (GSW) hasn't played yet · usually checks in by Q1 7:00 (median of 9 games off the bench)";
+    ok(none === words && s0 === words && s1 === words && s2 === null && s9 === null,
+      "bridge v102: no \"hasn't checked in\" card for a reserve who did not play in his team's last two games or more; one game sat, none, or a season file without the count leaves the card as it was",
+      JSON.stringify({ none, s0, s1, s2, s9 }));
+  }
   // v80: ESPN's "0.0" on the newest play of a quarter that has just begun (NBA Live's watch, 12/8, BOS @ ATL: "Q4 0.0" on
   // the newest play for three minutes while the clock ran from 11:58 to 9:42) is not taken as where the plays have got
   // to. At 9:42 the play list is 2:18 behind the clock (the end of the 3rd): believed. At 8:30 it is 3:30 behind: not.
@@ -1648,7 +1665,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 101,
+        && r.ctx.CC_BRIDGE.version === 102,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -388,6 +388,9 @@ export function newClosers(closeG, names = {}) {
   }
   return out;
 }
+/** 0.370.59: how many of a team's games (their dates) came after the day a player last played for it. */
+export const gamesSat = (dates, last) => (last ? (dates || []).filter((d) => d > last).length : 0);
+
 export function flowStats(entries, lite = null) {
   const outscored = [];   // 0.245.0: a player's quarter (10+) or half (20+) worth more than the other team's whole quarter or half
   const quarters = [], halves = [], teamQuarters = [], overtime = [], rot = {}, fouls = {}, leads = {}, table = {}, early = [], fourth = {};
@@ -397,7 +400,7 @@ export function flowStats(entries, lite = null) {
   const l2m = { games: 0, players: {}, teams: {} };
   const L2K = ["sec", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "tov", "pm"];
   let games = 0;
-  const duos = {}, zones = { teams: {}, players: {} }, closeG = {}, closeNames = {};
+  const duos = {}, zones = { teams: {}, players: {} }, closeG = {}, closeNames = {}, teamDates = {};
   for (const { row, c } of entries) {
     let F;
     try { F = gameFacts(row, c, lite); } catch { continue; }
@@ -480,6 +483,7 @@ export function flowStats(entries, lite = null) {
       [[0, 1], [2, 3]].forEach(([a, b], h) => { const pts = p.q[a] + p.q[b]; if (pts >= 15) halves.push({ pts, id: p.id, name: p.name, team: p.team, opp: p.opp, h: h + 1, ...at }); });
       const R = rot[p.id] || (rot[p.id] = { name: p.name, team: p.team, gp: 0, starts: 0, full1: 0, open3: 0, _min: 0, _o1: [], _b: [], _i1: [], _o3: [] });
       R.team = p.team; R.gp++; R._min += p.mins || 0;
+      if (F.date && (!R._last || F.date >= R._last)) { R._last = F.date; R._lastTeam = p.team; }     // 0.370.59: `sat`, below
       if (p.starter) R.starts++;
       if (p.full1) R.full1++;
       if (p.open3) R.open3++;
@@ -527,6 +531,7 @@ export function flowStats(entries, lite = null) {
       t.q.forEach((pts, k) => teamQuarters.push({ pts, team: t.team, opp: t.opp, q: k + 1, ...at }));
       const L = leads[t.team] || (leads[t.team] = { gp: 0, blown: [], comebacks: [] });
       L.gp++;
+      if (F.date) (teamDates[t.team] ??= []).push(F.date);
       // 0.79 (posts the user sent, 11/16: "4-5 when leading by 10+ points this season", "blown a double-digit lead in 3
       // straight games"): each game's biggest lead and deficit with its result, oldest first after the sort below.
       (led[t.team] ??= []).push({ d: F.date, opp: t.opp, won: t.won, lead: t.maxLead, down: t.maxDown, lead4: t.lead4 || 0, down4: t.down4 || 0, gameId: F.gameId });
@@ -562,7 +567,11 @@ export function flowStats(entries, lite = null) {
     // mpg (0.72.2): the bridge's foul-trouble card is for starters and for 25.0 minutes a game or more.
     rotation[id] = { name: R.name, team: R.team, gp: R.gp, starts: R.starts, mpg: R.gp ? Math.round(R._min / R.gp * 10) / 10 : 0, full1: R.full1, open3: R.open3,
       out1: median(R._o1), back: median(R._b), in1: median(R._i1), out3: median(R._o3),
-      n: { out1: R._o1.length, back: R._b.length, in1: R._i1.length, out3: R._o3.length } };
+      n: { out1: R._o1.length, back: R._b.length, in1: R._i1.length, out3: R._o3.length },
+      // 0.370.59 (the 12/21 audit, finding 4): the games of the team he last played for since he last played, 0 when he
+      // was in its latest one. The bridge's "hasn't checked in" card is not for a reserve who has sat two or more
+      // (Royce O'Neale had the card in seven straight Charlotte games in December and played in none).
+      sat: gamesSat(teamDates[R._lastTeam], R._last) };
   }
   for (const id of Object.keys(fouls)) if (!fouls[id].trouble && !fouls[id].out) delete fouls[id];
   // Fourth quarters: games oldest first; `miss` is his current run of close games he didn't finish.
