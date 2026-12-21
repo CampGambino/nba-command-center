@@ -4003,7 +4003,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 98;/.test(br) && /\{"version": 98\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 99;/.test(br) && /\{"version": 99\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -9217,6 +9217,15 @@ await bridgeChecks(ok, root);
     && ["pts", "3pm", "reb", "ast", "stl", "blk"].every((k) => X.singleGame[k]?.rows?.length > 0)
     && /`window\.CC_BRIDGE\.state\.xmas`/.test(page) && /2026\.12\.20\.2/.test(page) && /`singleGame\[stat\]\.rows`/.test(page) && /`state\.wrongNight === null`/.test(page),
     "0.370.50: the bridge keeps state.xmas as christmas.json was read (null when not valid), with rows for points, threes, rebounds, assists, steals and blocks; docs/NBA-LIVE.md says NBA Live 2026.12.20.2 reads it");
+}
+// ---------- 0.370.55: NBA Live's own TRIPLE-DOUBLE card stands down for the bridge's cc-xmas-td-<ESPN player id> (its ask, pasted
+// by the user 12/20: "That needs you to keep the key cc-xmas-td-<espn player id> as it is. Can you commit to that?") ----------
+{
+  const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
+  ok(/card\("cc-xmas-td-" \+ p\.id, \{ icon: "🎄 CHRISTMAS TRIPLE-DOUBLE"/.test(br) && (br.match(/"cc-xmas-td-"/g) || []).length === 1
+    && (page.match(/`cc-xmas-td-<ESPN player id>`/g) || []).length >= 2 && /stands down while that key is in\s+`ALERT_STORIES`\. Keep the key\./.test(page) && /so the card keeps `gameId`/.test(page)
+    && /var name = p\.name \|\| p\.displayName \|\| p\.shortName \|\| \("#" \+ p\.id\), card = function \(key, o\) \{\s*fire\(key, Object\.assign\(\{ type: "milestone", live: live, gameId: game\.id,/.test(br),
+    "0.370.55: the Christmas triple-double card's key is cc-xmas-td-<ESPN player id>, built in one place, and docs/NBA-LIVE.md says NBA Live's own card stands down for it");
 }
 // ---------- 0.370.34: what NBA Live 2026.12.19.1 reads from nbalive.json and from the bridge's state stays named as it is (its note of 12/19) ----------
 {

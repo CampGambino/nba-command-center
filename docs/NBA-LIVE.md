@@ -269,6 +269,20 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   all-time · 18,849 points"), also on a page opened after the final. Still none before he passes: no pre-game card and
   no "📈 PASSING" chase card for those places (a `siteOnly` item). A pass that leaves him level with the next name says
   so ("passes Kyrie Irving (18,821) and ties Isiah Thomas for 71st all-time"), on every list's pass card.
+  **v99 (0.370.55; the user, 12/20, 10:07 PM, after NBA Live's replay of Christmas 2025 on v97: "Christmas cards should
+  be all time records and subtle game records similar to nba cup. Games on Christmas are the same as any other game so
+  the normal alerts should fire but we need to lace in any game or career marks."):** on a 12/25 slate, a place is said
+  only in the first five, as in the Cup's books. (1) `cc-xmas-all-<player id>-<stat>-made` as a 🎄 CHRISTMAS LIST card,
+  and the place on a record watch: only 1st to 5th on the printed Christmas single-game list (it was any printed row,
+  to 10th in points and threes). (2) `cc-xmas-career-<player id>-<stat>`: only a place in the top five of a Christmas
+  career list in points, rebounds and assists, the top three in steals, blocks, threes, field goals and free throws,
+  first being the most ever (NBA Live counted 17 career-list cards in its replay, some "a share of 10th"; the user's
+  pick, 10:41 PM, after the five Christmases 2021-2025 were replayed at five and at three).
+  Records, ties, record watches, team and rookie cards are unchanged. **No usual card stands down on Christmas:** the
+  📜 ALL-TIME LIST card (`cc-list-<player id>-<stat>-made`) and the ODD LINE card still fire beside a Christmas card.
+  (3) **A key NBA Live reads: `cc-xmas-td-<ESPN player id>`**, the 🎄 CHRISTMAS TRIPLE-DOUBLE card (NBA Live's ask of
+  12/20, for its own TRIPLE-DOUBLE card to stand down as it does for `cc-feat-p40-…`; the user's yes, 10:41 PM: the
+  bridge's card has the same line and adds the Christmas count). Keep the key as it is. No new fields.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched
@@ -579,6 +593,12 @@ changing any of it; held by a test):**
   Christmas single-game record cards step aside for the bridge's `cc-xmas-all-…` cards when `state.connected` is true,
   `state.wrongNight === null` (strictly: it is undefined until the first read with the files) and that stat's rows
   are there; otherwise NBA Live's own card shows. Keep `state.xmas` the file as read, and these keys.
+- From the bridge, on a 12/25 slate (NBA Live's ask of 12/20, agreed): the card key `cc-xmas-td-<ESPN player id>`
+  (one a player, no game id in it). NBA Live's own TRIPLE-DOUBLE card stands down while that key is in
+  `ALERT_STORIES`. Keep the key. Since NBA Live 2026.12.20.6 (its note, pasted 12/21): it stands down for that game
+  only, ended or not, and comes back if the card goes; it reads the card's `gameId` (the game's ESPN id, as on every
+  live card of the bridge's), so the card keeps `gameId`. Seen in its replay of Christmas 2025 on this code: the two
+  never showed together (331 updates).
 
 ### `data/seasonlines.json` (0.370.37; NBA Live's ask with the user's go, 12/19)
 
