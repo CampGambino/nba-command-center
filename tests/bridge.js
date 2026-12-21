@@ -1332,7 +1332,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         "bridge v36: once he is past 15 the warning moves to the run still short (30+ points), and at the final that run ends with his line; the 15+ and 10+ runs, extended but not at a round mark, say nothing", JSON.stringify([mid, fin6]));
       const safe = await go6(g6({ period: 4, clock: "4:30" }, { shai: { pts: 9 } }));
       const s9 = safe.ctx.GAMES[0].boxscore.away.find((p) => p.id === "k6"); const before9 = pick(safe, "cc-run-")["k6-rz1"]?.icon; s9.pts = 36; safe.ctx.runAlertChecks(); await flush();
-      ok(before9 === "⚠️ STREAK IN DANGER" && pick(safe, "cc-run-")["k6-rz1"]?.icon === "🔥 STREAK EXTENDED" && /30\+ points in 7 straight/.test(pick(safe, "cc-run-")["k6-rz1"].text) && /var VERSION = (?:3[7-9]|[4-9]\d);/.test(code),
+      ok(before9 === "⚠️ STREAK IN DANGER" && pick(safe, "cc-run-")["k6-rz1"]?.icon === "🔥 STREAK EXTENDED" && /30\+ points in 7 straight/.test(pick(safe, "cc-run-")["k6-rz1"].text) && /var VERSION = (?:3[7-9]|[4-9]\d|\d{3,});/.test(code),
         "bridge v36: a warning he answers is replaced by the mark he reaches (or taken down when there is none)", JSON.stringify(pick(safe, "cc-run-")["k6-rz1"]));
       // v37 (0.168.0): the league leader in 10+ and 20+ points every game; NBA Live's own card up: only a leader's card or a long run's round mark is added
       featData = { v: 1, today: "2026-11-09", asOf: "2026-11-07", through: "2026-11-08", boards: {}, teamStreaks: [], streaks: [
@@ -1496,6 +1496,19 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const c10 = await go({ pts: 41, status: "final" });
       // v99 fixtures, run while it is still 12/25
       const d1 = await go({ pts: 58, status: "final" }), d2 = await go({ stl: 6, status: "final" }), d3 = await go({ stl: 7, status: "final" }), d4 = await go({ lbReb: 5 }), d5 = await go({ lbReb: 15 }), d6 = await go({ lbFtm: 2 }), d7 = await go({ lbFtm: 11 });
+      // v100 fixtures (the 12/21 audit, finding 1), run while it is still 12/25: two games, the earlier one final
+      xmasData.career.stl = [[30, "Russell Westbrook", 13], [30, "LeBron James", 20], [24, "Scottie Pippen", 7]];
+      xmasData.players.x5 = { n: "Klay Thompson", t: "DEN", c: [11, 6, 5, 200, 40, 30, 10, 5, 28, 70, 20] };
+      xmasData.players.x6 = { n: "Russell Westbrook", t: "DEN", c: [13, 6, 7, 300, 90, 100, 30, 3, 15, 100, 80] };
+      watch.games = [{ id: "gA", start: "2026-12-25T22:00:00Z" }, { id: "gB", start: "2026-12-26T03:30:00Z" }];
+      const gA = (o = {}) => ({ id: "gA", status: "final", period: 4, clock: "0:00", away: { tricode: "PHI", score: 100 }, home: { tricode: "LAL", score: 98 },
+        boxscore: { away: [pl("x1", { name: "LeBron James", pts: 20, ast: 1, tpm: o.lbTpm ?? 3, reb: 2, ftm: 0, stl: o.lbStl ?? 0, blk: 0 })], home: [pl("x3", { name: "Big Laker", pts: 20, tpm: 2, reb: 5, ast: 2, stl: 0, blk: 0 })] } });
+      const gB = (o = {}) => ({ id: "gB", status: "live", period: 3, clock: "5:00", away: { tricode: "DEN", score: 70 }, home: { tricode: "GSW", score: 72 },
+        boxscore: { away: [pl("x6", { name: "Russell Westbrook", pts: 8, ast: 2, tpm: 0, reb: 2, ftm: 0, stl: o.rwStl ?? 0, blk: 0 }), pl("x5", { name: "Klay Thompson", pts: 9, ast: 1, tpm: o.ktTpm ?? 0, reb: 2, ftm: 0, stl: 0, blk: 0 })],
+          home: [pl("x2", { name: "Stephen Curry", pts: 20, ast: 2, tpm: o.scTpm ?? 0, reb: 2, ftm: 0, stl: 0, blk: 0 })] } });
+      const go2 = async (a, b) => { const r = run({ games: [gA(a), gB(b)], date: "20261225" }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards; };
+      const e1 = await go2({}, { scTpm: 6 }), e2 = await go2({}, { scTpm: 7 }), e3 = await go2({}, { scTpm: 8 }), e4 = await go2({ lbStl: 1 }, { rwStl: 2 }), e5 = await go2({}, { scTpm: 2, ktTpm: 5 });
+      delete watch.games;
       watch.today = "2026-12-26"; xmasData.today = "2026-12-26"; const cOff = await go({ pts: 61, status: "final" }, "20261226"); watch.today = savedToday; xmasData = null;
       const T = (c, k) => c.get(k) && [c.get(k).icon, c.get(k).text].join(" | ");
       const want = {
@@ -1535,6 +1548,24 @@ export async function bridgeChecks(ok, root, deps = {}) {
           "bridge v99: Christmas cards as the Cup's: a place is said only in the first five of a Christmas single-game list (a share of 6th in steals is no card, a share of 4th is one) and of a Christmas career list in points, rebounds and assists (rebounds: a share of 6th none, a share of 5th one), the first three in the other stats (free throws: a share of 4th none, a share of 3rd one); the record, its watch and the triple-double card (key cc-xmas-td-<player id>) are as before; and the usual ALL-TIME LIST card still fires beside a Christmas card",
           JSON.stringify({ d1: [T(d1, "cc-xmas-all-x3-pts-made"), T(d1, "cc-list-x3-pts-made")], d2: T(d2, "cc-xmas-all-x3-stl-made"), d3: T(d3, "cc-xmas-all-x3-stl-made"), d4: T(d4, "cc-xmas-career-x1-reb"), d5: T(d5, "cc-xmas-career-x1-reb"), d6: T(d6, "cc-xmas-career-x1-ftm"), d7: T(d7, "cc-xmas-career-x1-ftm") }));
       }
+      // v100 (the 12/21 audit, finding 1; the user, 12/21: "All in your preferred order"; his 12/19 words: "a mark set in an
+      // earlier 12/25 game counts for the later ones"): the Christmas career lists as they stand today. On a stand-in 12/25
+      // v99 said "Stephen Curry (GSW) — 34 3-pointers … passes LeBron James (32), the most ever" after James had made
+      // three that afternoon, and made no card when James's next steal broke his tie with Westbrook for the most ever.
+      {
+        const K = "cc-xmas-career-";
+        const wantE = {
+          second: "🎄 CHRISTMAS CAREER LIST | Stephen Curry (GSW) — 34 3-pointers on Christmas Day in 13 games: passes James Harden (31) for 2nd on the Christmas list",
+          tie: "🎄 CHRISTMAS CAREER LIST | Stephen Curry (GSW) — 35 3-pointers on Christmas Day in 13 games: ties LeBron James (35) for the most ever",
+          most: "🎄 CHRISTMAS CAREER RECORD | Stephen Curry (GSW) — 36 3-pointers on Christmas Day in 13 games: passes LeBron James (35), the most ever",
+          level: "🎄 CHRISTMAS CAREER RECORD | LeBron James (PHI) — 31 steals on Christmas Day in 21 games: passes Russell Westbrook (30), the most ever",
+          later: "🎄 CHRISTMAS CAREER RECORD | Russell Westbrook (DEN) — 32 steals on Christmas Day in 14 games: passes LeBron James (31), the most ever",
+          same: "🎄 CHRISTMAS CAREER LIST | Klay Thompson (DEN) — 33 3-pointers on Christmas Day in 12 games: passes James Harden (31) for 2nd on the Christmas list" };
+        const gotE = { second: T(e1, K + "x2-fg3m"), tie: T(e2, K + "x2-fg3m"), most: T(e3, K + "x2-fg3m"), level: T(e4, K + "x1-stl"), later: T(e4, K + "x6-stl"), same: T(e5, K + "x5-fg3m") };
+        ok(Object.keys(wantE).every((k) => gotE[k] === wantE[k]) && !e5.get(K + "x2-fg3m") && !e1.get(K + "x1-fg3m"),
+          "bridge v100: a Christmas career list is read as it stands today: a holder's makes in a game that tipped earlier are in his total (Curry's 34 threes pass Harden for 2nd, not James, who made three that afternoon; 35 ties James, 36 passes him), a name level with him at the tip is passed once he is above it (James's 31st steal over Westbrook), a later game does not change the earlier game's card but is read against it (Westbrook's 32 pass James's 31), and a player in the same game counts as he stands (Thompson's 33 pass Harden for 2nd; Curry's 30 would be a share of 4th: no card)",
+          JSON.stringify(gotE) + " " + JSON.stringify([T(e5, K + "x2-fg3m"), T(e1, K + "x1-fg3m")]));
+      }
 }
     // v85 (the user, 12/14, of the plan's "the combination line on the milestone card, plus 'the first time any player has
     // reached' for a mark only he has reached": "yep"): the site's `combo` is worded on the card when it is for tonight,
@@ -1571,7 +1602,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 99,
+        && r.ctx.CC_BRIDGE.version === 100,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -283,6 +283,13 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   (3) **A key NBA Live reads: `cc-xmas-td-<ESPN player id>`**, the 🎄 CHRISTMAS TRIPLE-DOUBLE card (NBA Live's ask of
   12/20, for its own TRIPLE-DOUBLE card to stand down as it does for `cc-feat-p40-…`; the user's yes, 10:41 PM: the
   bridge's card has the same line and adds the Christmas count). Keep the key as it is. No new fields.
+  **v100 (0.370.56; the 12/21 audit's finding 1, the user's "All in your preferred order"):** `cc-xmas-career-<player
+  id>-<stat>` reads a Christmas career list as it stands on the day. A list holder's numbers in a 12/25 game that tipped
+  before this one (final or still live), and in this game, are part of his total; a name level with the player at the
+  tip is passed once he is above it; a game that tips later never changes an earlier game's card. The tip times are the
+  Watch List's own (`watch.json` `games[].start`), not a field of `GAMES`; without them a finished game counts as
+  earlier. Same key, same icons, no new field asked of NBA Live. On a stand-in 12/25 v99 had said "Stephen Curry (GSW) —
+  34 3-pointers … passes LeBron James (32), the most ever" after James had made three that afternoon.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched

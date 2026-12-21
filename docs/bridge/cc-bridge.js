@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 99;
+  var VERSION = 100;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2155,6 +2155,38 @@ function teamStake(t, g) {
       if (g.d !== today || (g.home === sides.home && g.away === sides.away)) return;
       Object.keys(g.pl || {}).forEach(function (id) { var r = g.pl[id], q = { id: id, name: (X.players[id] && X.players[id].n) || id }; Object.keys(XMAS_PLAYED).forEach(function (k) { q[LIST_FIELD[k]] = r[XMAS_PLAYED[k]]; }); others.push({ q: q, team: r[0], opp: r[0] === g.home ? g.away : g.home, home: r[0] === g.home }); });
     });
+    // v100 (the 12/21 audit, finding 1; the user, 12/21, 11:35 AM: "All in your preferred order"; his 12/19 words: "a mark
+    // set in an earlier 12/25 game counts for the later ones"): the career lists move during the day. What a player on a
+    // list did in a game that tipped before this one (final or still live), and what he is doing in this game, is part of
+    // his total, so a later game is read against the lists as they stand, not as the guide printed them (a stand-in
+    // 12/25: "Stephen Curry — 34 3-pointers … passes LeBron James (32), the most ever" when James had made three that
+    // afternoon and stood at 35). A game that tips later never changes an earlier game's card. Tip times are the Watch
+    // List's (`games[].start`); without them a finished game counts as earlier, as the single-game lists have it.
+    var lower = function (x) { return String(x || "").toLowerCase(); };
+    var startOf = {}; ((state.data && state.data.games) || []).forEach(function (g) { var t = g && g.start ? Date.parse(g.start) : NaN; if (g && g.id != null && !isNaN(t)) startOf[String(g.id)] = t; });
+    var myStart = startOf[String(game.id)];
+    var listName = function (q) { var m = q && X.players && X.players[String(q.id)]; return lower((m && m.n) || (q && (q.name || q.displayName)) || ""); };
+    var dayEarlier = {}, daySame = {}, dayPrior = {};      // list name -> { stat: today's number } and his Christmas line before today
+    var addDay = function (into, q) {
+      var k = listName(q); if (!k) return;
+      var m = X.players && X.players[String(q.id)]; if (m && m.c && !dayPrior[k]) dayPrior[k] = { n: m.n, c: m.c };
+      var e = into[k] || (into[k] = {});
+      Object.keys(XMAS_KEY).forEach(function (st) { e[st] = (e[st] || 0) + (Number(q[LIST_FIELD[st]]) || 0); });
+    };
+    var seenEarlier = {};
+    (games() || []).forEach(function (g) {
+      if (!g || g.id === game.id || (g.status !== "final" && g.status !== "live") || !g.boxscore) return;
+      var s = startOf[String(g.id)], before = myStart != null && s != null ? s < myStart : g.status === "final";
+      if (!before) return;
+      seenEarlier[tri(g.away && g.away.tricode) + "@" + tri(g.home && g.home.tricode)] = 1;
+      ["away", "home"].forEach(function (sd) { (g.boxscore[sd] || []).forEach(function (q) { if (q && q.id != null) addDay(dayEarlier, q); }); });
+    });
+    // a finished game of today that NBA Live no longer hands over is read from the site's file
+    (X.played || []).forEach(function (g) {
+      if (!g || g.d !== today || (g.home === sides.home && g.away === sides.away) || seenEarlier[g.away + "@" + g.home]) return;
+      Object.keys(g.pl || {}).forEach(function (id) { var r = g.pl[id], q = { id: id }; Object.keys(XMAS_PLAYED).forEach(function (k) { q[LIST_FIELD[k]] = r[XMAS_PLAYED[k]]; }); addDay(dayEarlier, q); });
+    });
+    ["away", "home"].forEach(function (sd) { (box[sd] || []).forEach(function (q) { if (q && q.id != null) addDay(daySame, q); }); });
     var printed = function (L, stat) { return ((L && L.rows) || []).map(function (r) { return [r[0], r[1], r[2] + ", " + r[3] + " " + r[4] + " " + r[5] + (r[6] ? " (" + r[6] + ")" : "")]; }); };
     var withToday = function (rows, stat, rookieOnly) {
       var out = rows.slice();
@@ -2219,20 +2251,31 @@ function teamStake(t, g) {
             text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > mark ? "the most by a " + team + " player on Christmas Day (was " + mark + ", " + who + ")" : "ties the most by a " + team + " player on Christmas Day (" + who + ")"),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[v, LIST_WORD[stat].toUpperCase()]]) : "" });
         });
-        // 3. the Christmas career lists: a row he was below at the tip and has now reached
-        var me = X.players[String(p.id)], prior = me ? me.c : null;
+        // 3. the Christmas career lists: a name he was below or level with at the tip and has now reached or passed
+        // (v100: every total as it stands today; a name level with him at the tip is passed once he is above it: LeBron
+        // James and Russell Westbrook began 12/25/26 level at 30 steals, the most ever, and James's next one made no card)
+        var me = X.players[String(p.id)], prior = me ? me.c : null, myKey = lower((me && me.n) || name);
         Object.keys(XMAS_KEY).forEach(function (stat) {
           var L = X.career && X.career[XMAS_KEY[stat]], v = Number(p[LIST_FIELD[stat]]) || 0;
           if (!L || !L.length || v <= 0) return;
           var before = prior ? prior[XMAS_COL[stat]] : 0, total = before + v, gp = (prior ? prior[0] : 0) + 1;
-          var rows = L.filter(function (r) { return String(r[1]).toLowerCase() !== String(me && me.n || name).toLowerCase(); });
-          var reached = rows.filter(function (r) { return r[0] > before && r[0] <= total; });
+          var onList = {}, rows = [];
+          var row = function (nm, base) {
+            var k = lower(nm); if (k === myKey || onList[k]) return;
+            onList[k] = 1;
+            var e = (dayEarlier[k] && dayEarlier[k][stat]) || 0, sm = (daySame[k] && daySame[k][stat]) || 0;
+            rows.push({ name: nm, at: base + e, now: base + e + sm });     // at: as he tipped; now: with this game
+          };
+          L.forEach(function (r) { row(r[1], Number(r[0]) || 0); });
+          // a current player the printed list stops short of, who has played today
+          Object.keys(dayPrior).forEach(function (k) { var d = dayPrior[k]; if ((dayEarlier[k] && dayEarlier[k][stat]) || (daySame[k] && daySame[k][stat])) row(d.n, Number(d.c[XMAS_COL[stat]]) || 0); });
+          var reached = rows.filter(function (r) { return r.at >= before && r.now <= total && !(r.at === before && r.now === total); });
           if (!reached.length) return;
-          var best = reached[0][0], H = rows.filter(function (r) { return r[0] === best; }), place = 1 + rows.filter(function (r) { return r[0] > total; }).length;
-          var lvl = rows.some(function (r) { return r[0] === total; });
+          var best = Math.max.apply(null, reached.map(function (r) { return r.now; })), H = reached.filter(function (r) { return r.now === best; }), place = 1 + rows.filter(function (r) { return r.now > total; }).length;
+          var lvl = rows.some(function (r) { return r.now === total; });
           if (place > (XMAS_CAREER_TOP[stat] || XMAS_CAREER_REST)) return;      // v99
           card("cc-xmas-career-" + p.id + "-" + stat, { icon: place === 1 && !lvl ? "🎄 CHRISTMAS CAREER RECORD" : "🎄 CHRISTMAS CAREER LIST",
-            text: name + " (" + team + ") — " + total + " " + LIST_WORD[stat] + " on Christmas Day in " + gp + " games: " + (total > best ? "passes " : "ties ") + H.map(function (r) { return r[1]; }).join(" and ") + " (" + best + ")" + (place === 1 ? (lvl ? " for the most ever" : ", the most ever") : " for " + (lvl ? "a share of " : "") + ord(place) + " on the Christmas list"),
+            text: name + " (" + team + ") — " + total + " " + LIST_WORD[stat] + " on Christmas Day in " + gp + " games: " + (total > best ? "passes " : "ties ") + H.map(function (r) { return r.name; }).join(" and ") + " (" + best + ")" + (place === 1 ? (lvl ? " for the most ever" : ", the most ever") : " for " + (lvl ? "a share of " : "") + ord(place) + " on the Christmas list"),
             statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine([[total, "CHRISTMAS " + LIST_WORD[stat].toUpperCase()]]) : "" });
         });
         // 4. a Christmas triple-double

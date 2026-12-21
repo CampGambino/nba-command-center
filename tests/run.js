@@ -4003,7 +4003,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 99;/.test(br) && /\{"version": 99\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 100;/.test(br) && /\{"version": 100\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -5144,7 +5144,7 @@ await bridgeChecks(ok, root);
   {
     const src = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
     const sl = fs.readFileSync(path.join(root, "src", "anticipate", "seasonlong.js"), "utf8");
-    ok(/var VERSION = (?:1[4-9]|[2-9]\d);/.test(src) && /return !l\.bg && (?:!l\.siteOnly && )?\(l\.kind !== "foul"/.test(src) && (sl.match(/standing: true/g) || []).length === 2 && /era\|decade\|[^\n]*\n[^\n]*\n[^\n]*standing: true/.test(sl),
+    ok(/var VERSION = (?:1[4-9]|[2-9]\d|\d{3,});/.test(src) && /return !l\.bg && (?:!l\.siteOnly && )?\(l\.kind !== "foul"/.test(src) && (sl.match(/standing: true/g) || []).length === 2 && /era\|decade\|[^\n]*\n[^\n]*\n[^\n]*standing: true/.test(sl),
       "bridge v14: a standing fact (\"leads the decade in…\") is marked bg and gets no pre-game card in NBA Live");
   }
 
@@ -5290,7 +5290,7 @@ await bridgeChecks(ok, root);
     const sd = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "seeded-lists.json"), "utf8"));
     const st = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
     ok(sd.situations.length === 4 && sd.situations.filter((x) => !x.playoffs).map((x) => x.id).join() === "ot-down-10,road-100-before-50" && sd.situations.every((x) => x.text && x.asOf && x.when && x.source) && /filter\(\(x\) => !x\.playoffs\)/.test(st) && /defense, stars, situations\b/.test(st)
-      && /var VERSION = (?:1[5-9]|[2-9]\d);/.test(fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8")),
+      && /var VERSION = (?:1[5-9]|[2-9]\d|\d{3,});/.test(fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8")),
       "seeded situations (0.79): four looked-up records kept with their date and source; the two that aren't playoff-only go to NBA Live (bridge v15)");
   }
 }
@@ -5411,7 +5411,7 @@ await bridgeChecks(ok, root);
     && tx("late15|DEN|won") === "DEN has won a game it trailed by 15+ in the 4th quarter (19 down to NOP 10/24); teams that far behind in a 4th quarter are 1-14 this season" && !L.some((l) => /^late15\|BOS/.test(l.key)),
     "fourth-quarter leads (0.81): any team that lost a game it led by 15+ in the 4th, or won one it trailed by that much, with the league's record in those games", JSON.stringify(L.map((l) => l.text)));
   const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
-  ok(/var VERSION = (?:1[7-9]|[2-9]\d);/.test(br) && /var LATE_LEAD = 15;/.test(br) && /M\[side\] >= LEAD \|\| late >= LATE_LEAD/.test(br) && /"📉 4TH-QUARTER LEAD LOST"/.test(br) && /function arenaChecks/.test(br) && /find: "🔎 FOUND IN THE NUMBERS"/.test(br),
+  ok(/var VERSION = (?:1[7-9]|[2-9]\d|\d{3,});/.test(br) && /var LATE_LEAD = 15;/.test(br) && /M\[side\] >= LEAD \|\| late >= LATE_LEAD/.test(br) && /"📉 4TH-QUARTER LEAD LOST"/.test(br) && /function arenaChecks/.test(br) && /find: "🔎 FOUND IN THE NUMBERS"/.test(br),
     "bridge v17: a lead lost is a card from 20 at any time or from 15 held in the 4th quarter; the arena-record card; the finder's label");
 
   // Arena records: the list as sent, with what we could check, and this season's box scores on top.
@@ -5522,7 +5522,7 @@ await bridgeChecks(ok, root);
 // ---------- 0.82: NBA Live cards (fouls, bench, reach), first scoreless game, Warriors' notes, lists of games ----------
 {
   const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
-  ok(/var VERSION = (?:18|19|[2-9]\d);/.test(br) && /function foulTime\(game, id, n, asPlay\)/.test(br) && /foulTime\(game, p\.id, pf, true\)/.test(br) && /var benchFor = function/.test(br) && /per <= 2 && \(pf >= 2 \|\| state\.ftShown/.test(br)
+  ok(/var VERSION = (?:18|19|[2-9]\d|\d{3,});/.test(br) && /function foulTime\(game, id, n, asPlay\)/.test(br) && /foulTime\(game, p\.id, pf, true\)/.test(br) && /var benchFor = function/.test(br) && /per <= 2 && \(pf >= 2 \|\| state\.ftShown/.test(br)
     && /var BIG_IMPORTANCE = 50;/.test(br) && /var REACH = \{ pts: 10, fg3m: 5, reb: 4, ast: 5, stl: 3, blk: 3,/.test(br) && /var NEAR_LEFT = \{ fg3m: 5, stl: 3, blk: 3, ast: 5, reb: 5,/.test(br) && /i\.importance < BIG_IMPORTANCE && \(i\.need - v\) > reachOf\(i\.stat\)/.test(br) && /function zeroChecks/.test(br),
     "bridge v18: a foul's own time from the play-by-play; no bench card for a starter sitting with two fouls in the first half; a milestone below importance 50 only within NBA Live's reach; the still-scoreless card (v46, the user 12/1: threes and assists within 5, steals and blocks within 3)");
   // The bridge's foul clock, run on a made-up play list (newest first, as NBA Live keeps it).
@@ -5536,7 +5536,7 @@ await bridgeChecks(ok, root);
     // v22: ESPN's two plays for one offensive foul (Luka Doncic, 11/17 v CHA: his 3rd at Q1 22.3, his 4th at Q2 8.3)
     const luka = [["Q1", "5:51", "personal foul"], ["Q1", "1:30", "personal foul"], ["Q1", "22.3", "offensive foul"], ["Q1", "22.3", "offensive foul turnover"], ["Q2", "8.3", "offensive foul"], ["Q2", "8.3", "offensive foul turnover"]]
       .map(([qtr, clock, d], i) => ({ badge: "foul", playerId: "77", qtr, clock, desc: "Luka Doncic " + d, seqNum: i }));
-    ok(foulTime({ plays: luka }, "77", 3) === "Q1 22.3" && foulTime({ plays: luka }, "77", 4) === "Q2 8.3" && foulTime({ plays: luka }, "77", 5) === null && !/more fouls than the period number/.test(br.slice(br.indexOf("var rows = (times.length === pf"), br.indexOf("var rows = (times.length === pf") + 400)) && /var VERSION = (?:2[3-9]|[3-9]\d);/.test(br),
+    ok(foulTime({ plays: luka }, "77", 3) === "Q1 22.3" && foulTime({ plays: luka }, "77", 4) === "Q2 8.3" && foulTime({ plays: luka }, "77", 5) === null && !/more fouls than the period number/.test(br.slice(br.indexOf("var rows = (times.length === pf"), br.indexOf("var rows = (times.length === pf") + 400)) && /var VERSION = (?:2[3-9]|[3-9]\d|\d{3,});/.test(br),
       "bridge v22: an offensive foul's 'offensive foul turnover' line is not a second foul (his 4th foul is at its own time, not his 3rd's), and the foul trouble card's back no longer prints the rule",
       JSON.stringify([3, 4, 5].map((n) => foulTime({ plays: luka }, "77", n))));
     // v23: a charge has only its turnover line tagged as a foul (Kevin Durant, 11/14: three shooting fouls, then a charge at Q4 1:14; LeBron James the same night)
@@ -6526,7 +6526,7 @@ await bridgeChecks(ok, root);
 // ---------- 0.83: cards file in by time, bench over starters, a coach's record counted, the Index page ----------
 {
   const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
-  ok(/var VERSION = (?:19|[2-9]\d);/.test(br) && /Object\.assign\(\{ type: "streak", live: live/.test(br) && /var rare = function/.test(br) && /rare\(\{ icon: "🦾 FULL GAME"/.test(br) && /type: "clutch", icon: late >= LATE_LEAD/.test(br) && /type: "streak", icon: "🧮 COUNT CHECK"/.test(br),
+  ok(/var VERSION = (?:19|[2-9]\d|\d{3,});/.test(br) && /Object\.assign\(\{ type: "streak", live: live/.test(br) && /var rare = function/.test(br) && /rare\(\{ icon: "🦾 FULL GAME"/.test(br) && /type: "clutch", icon: late >= LATE_LEAD/.test(br) && /type: "streak", icon: "🧮 COUNT CHECK"/.test(br),
     "bridge v19 (the user, 11/16: Command Center alerts 'feel pinned to the top'): season cards are routine in NBA Live's ordering; only a full game, an almost-never state, records and milestones take the top tier");
   // The bridge's fire(), run alone. v20 (the user, 11/16: "I don't want the first alert to be stuck in the queue even as
   // the player is scoring more points... tell me you didn't completely override the guideline"): NBA Live's rule stands,
