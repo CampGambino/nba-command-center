@@ -1665,7 +1665,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 102,
+        && r.ctx.CC_BRIDGE.version === 103,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1955,6 +1955,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
     await read(15, "5:10"); await read(15, "5:00");
     ok(!glitch.some((x) => /🎉/.test(x)) && glitch[1] === "🎯 1,000 POINTS" && !/🎉/.test(seen[5]) && /🎉/.test(seen[6]),
       "bridge v68: a stat card waits for a second read of the game that agrees: one wrong read (44 points, then 5 again) never makes the 🎉 card, and a real one shows on the second read that says so (about 10 seconds later)", JSON.stringify(seen));
+    // v103 (the 12/21 audit, finding 8: "↩️ Rudy Gobert (MIN) — chasing Anthony Davis (1,883) for 23rd all-time · showed as
+    // reached earlier tonight; not on the totals now", after one wrong read and with no pass ever on screen): a mark is
+    // remembered as shown when its card is sent. One wrong read (44 points; 5 assists) and the right line again: no
+    // "TAKEN BACK", then or on any later read. A mark that was on screen and is then undone still says so (v8).
+    {
+      const ck = { now: 9e12 }, g8 = live("gT8"), gL = { id: "gL8", status: "live", period: 2, clock: "6:00", away: { tricode: "LAL", score: 50, linescores: [] }, home: { tricode: "ATL", score: 48, linescores: [] }, plays: [], boxscore: { away: [pl("30", { name: "Rec Man", ast: 2 })], home: [] } };
+      const r8 = run({ games: [g8, gL], hold: true, clock: ck }); await flush();
+      const of = (re) => [...r8.cards.values()].filter((c) => re.test(c.text)).map((c) => c.icon).join("+") || "-", sawN = [], sawR = [];
+      const rd = async (pts, ast, clk) => { ck.now += 10000; Object.assign(g8, { clock: clk, boxscore: { away: [pl("702", { name: "Hold Man", pts })], home: [] } }); Object.assign(gL, { clock: clk, boxscore: { away: [pl("30", { name: "Rec Man", ast })], home: [] } }); r8.ctx.runAlertChecks(); await flush(); sawN.push(of(/Hold Man/)); sawR.push(of(/Rec Man/)); };
+      await rd(5, 2, "6:00"); await rd(5, 2, "5:50"); await rd(44, 5, "5:40"); await rd(5, 2, "5:30"); await rd(5, 2, "5:20"); await rd(5, 2, "5:10");
+      const wrongN = sawN.slice(), wrongR = sawR.slice();
+      await rd(15, 5, "5:00"); await rd(15, 5, "4:50"); const real = [sawN[7], sawR[7]];
+      await rd(9, 2, "4:40"); await rd(9, 2, "4:30"); const undone = [sawN[9], sawR[9]];
+      ok(!wrongN.concat(wrongR).some((x) => /TAKEN BACK|🎉/.test(x)) && /^🎉/.test(real[0]) && /^🎉/.test(real[1]) && undone[0] === "↩️ TAKEN BACK" && undone[1] === "↩️ TAKEN BACK",
+        "bridge v103: a mark one wrong read reached, whose card the second-read wait never sent, is not \"taken back\" when the right line returns (a notes milestone and a records pass); one that was on screen and is then undone still is",
+        JSON.stringify({ notes: sawN, records: sawR }));
+    }
     //    A game standing still (the final): taken on a later cycle once 20 seconds have passed.
     const clockF = { now: 2e12 }, gF2 = live("gF2", { status: "final", period: 4, clock: "0:00", boxscore: { away: [pl("702", { name: "Hold Man", pts: 15 })], home: [] } }), rf = run({ games: [gF2], hold: true, clock: clockF }); await flush();
     const fin2 = () => [...rf.cards.values()].some((c) => /Hold Man/.test(c.text) && /🎉/.test(c.icon)), still = [];

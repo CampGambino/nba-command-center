@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 102;
+  var VERSION = 103;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1584,7 +1584,9 @@ function teamStake(t, g) {
         // v8: a mark this page showed as reached and a stat change has since undone (an assist or a rebound given to
         // someone else, a three ruled a two) stays on the card, said plainly, live or final.
         var hk = "cc-" + i.espnId + "-" + game.id + "|" + i.stat + "|" + i.target;
-        if (reachedTonight) state.hit[hk] = v;
+        // v103 (the 12/21 audit, finding 8): the mark is remembered when its card is sent (playerCard), not here. One
+        // wrong read used to mark it before the second read (v68) had agreed; the card was rightly never sent, and the
+        // next reads then said "TAKEN BACK" of a mark nobody had been shown.
         var was = !reachedTonight && state.hit[hk] != null ? state.hit[hk] : null;
         if (i.kind !== "pass" && i.importance < MIN_IMPORTANCE && !(MAJOR[i.stat] && i.importance >= STAR_IMPORTANCE && bigName(i.player))) return;   // a rung nobody celebrates, reached or not
         if (i.kind === "pass" && (i.minor || i.siteOnly || !worthPlace(i.scope, i.stat, i.passing && i.passing.rank))) return;   // 0.61: a place worth saying (0.64: i.minor also covers lists of unproven scope; v29: siteOnly, points 51st-100th)
@@ -1820,7 +1822,10 @@ function teamStake(t, g) {
       // v8: remember what this page showed as reached; if a stat change undoes it, the card says so.
       var nowReached = x.live ? !!x.reached : (r.need - x.v) <= 0;
       var undone = !nowReached && !!state.hit[hitKey(x)];
-      if (nowReached) state.hit[hitKey(x)] = 1;
+      // v103 (the 12/21 audit, finding 8: "↩️ Rudy Gobert (MIN) — chasing Anthony Davis (1,883) for 23rd all-time · showed
+      // as reached earlier tonight; not on the totals now" after one wrong read, with no pass ever on screen): it is
+      // remembered when the card saying so is sent (fire's answer), not when one read first has it.
+      var shown = function (ok) { if (ok && nowReached) state.hit[hitKey(x)] = 1; };
       // On a live board the other name may simply have scored again, so that case is worded without blaming the scorer.
       var undo = function (t) { return !undone ? t : t + (x.live ? " · showed as reached earlier tonight; not on the totals now" : " · showed as reached earlier tonight; a stat change has taken it back"); };
       var scopeWord = r.kind === "cup" ? "NBA Cup" : r.kind === "franchise" ? "franchise" : "all-time";
@@ -1832,14 +1837,14 @@ function teamStake(t, g) {
         var stat2 = [[x.v, String(label).toUpperCase() + " TONIGHT"]];
         // v60: no countdown; his total and the mark he is after
         if (!x.reached && x.ahead) stat2.push([x.mine.toLocaleString(), totalWord(r)], [x.ahead.now.toLocaleString(), upper(x.ahead.name) + " (" + upper(ord(x.placeAfter)) + ")"]);
-        fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
+        shown(fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
           type: "milestone", backHtml: back, chase: x.reached ? undefined : chaseOf(r.stat, x.need, pl),
           icon: undone ? "↩️ TAKEN BACK" : x.tied ? "🤝 TIED" : x.reached ? (x.place === 1 ? "🏆 RECORD" : x.tier ? "🎉 TOP " + x.tier : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : "PASSED")) : "📈 PASSING " + upper(x.ahead && x.ahead.name),
           text: undo(x.text),
           statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(stat2) : "",
           sub: "Command Center · career records (" + scopeWord + "), live: everyone's totals tonight · pre-game " + pct(r.pTonight),
           live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
-        });
+        }));
         return;
       }
       var left = r.need - x.v;
@@ -1858,7 +1863,7 @@ function teamStake(t, g) {
         stat.push([((Number(r.now) || 0) + x.v).toLocaleString(), totalWord(r)]);
         if (r.kind !== "round" && r.passing && r.passing.value != null) stat.push([Number(r.passing.value).toLocaleString(), upper(r.passing.name) + (r.rank ? " (" + upper(ord(r.rank)) + ")" : "")]);
       }
-      fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
+      shown(fire("cc-rec-" + r.id + "-" + r.stat + "-" + r.kind, {
         type: "milestone", backHtml: back, chase: left > 0 ? chaseOf(r.stat, left, pl) : undefined,
         icon: undone ? "↩️ TAKEN BACK" : left <= 0 ? (r.rank === 1 ? "🏆 RECORD" : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : r.kind === "round" ? Number(r.target).toLocaleString() : "PASSED"))
           : "📈 " + (r.kind === "round" ? Number(r.target).toLocaleString() + " " + upper(label) : "PASSING " + upper(r.passing && r.passing.name)),
@@ -1866,7 +1871,7 @@ function teamStake(t, g) {
         statLine: typeof fmtAlertStatLine === "function" ? fmtAlertStatLine(stat) : "",
         sub: "Command Center · career records (" + scopeWord + ") · pre-game " + pct(r.pTonight),
         live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
-      });
+      }));
     });
   }
 
@@ -4420,12 +4425,13 @@ function teamStake(t, g) {
       var sig = null, was = state.sent[key];
       try { sig = JSON.stringify(card); } catch (e) { sig = null; }
       if (was && ex && ex.ended) was.ended = true;
-      if (sig && was && was.sig === sig && (ex || was.ended)) { if (ex) state.keys[key] = 1; return; }
+      if (sig && was && was.sig === sig && (ex || was.ended)) { if (ex) state.keys[key] = 1; return true; }   // v103: it stands as sent
       if (sig) state.sent[key] = { sig: sig, ended: false }; else delete state.sent[key];
     }
     state.sends++;
     fireStory(key, card); state.keys[key] = 1; state.fired = Object.keys(state.keys).length;
     keepCard(key, card);   // v97
+    return true;           // v103: sent. Every early way out above answers nothing: the card was not shown on this read
   }
 
   // v60: what NBA Live needs to keep a chase card on top (the player on the floor, the need within its reach): the six
@@ -4538,7 +4544,7 @@ function teamStake(t, g) {
       if (todo[0].mark) stat.push([Number(todo[0].mark[0]).toLocaleString(), todo[0].mark[1]]);
     }
     var lead = todo[0] && todo[0].undone ? todo[0] : (done[0] || todo[0]);
-    fire("cc-" + i0.espnId + "-" + game.id + "-watch", {
+    var sent = fire("cc-" + i0.espnId + "-" + game.id + "-watch", {
       type: "milestone", backHtml: (done.concat(todo).find(function (x) { return x.back; }) || {}).back || null,
       chase: !done.length && todo[0] ? todo[0].chase : undefined,
       icon: lead.undone ? lead.icon : done.length > 1 ? "🎉 MILESTONES" : lead.icon,
@@ -4547,6 +4553,8 @@ function teamStake(t, g) {
       sub: "Command Center · pre-game " + pct(lead.i.pTonight) + " · importance " + lead.i.importance + " · " + lead.flag,
       live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
     });
+    // v103: what this card showed as reached (v8), kept once the card has gone to NBA Live or stands there unchanged
+    if (sent) done.forEach(function (x) { state.hit["cc-" + x.i.espnId + "-" + game.id + "|" + x.i.stat + "|" + x.i.target] = x.v; });
   }
 
   // v97 (NBA Live's rerun of 12/18 on v97, 12/19: "Run cards that NBA Live's own cards had held back show up after a refresh,

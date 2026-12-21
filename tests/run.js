@@ -3873,7 +3873,7 @@ await bridgeChecks(ok, root);
     // cycles … You didn't resend the card either. So after a trim nothing in the panel marks the 40-point game."). The page
     // says so, and says why the bridge sends nothing: the rule that an ended card NBA Live has trimmed stays gone.
     { const fireFn = bj.slice(bj.indexOf("    if (SEND_CHANGES && typeof ALERT_STORIES"), bj.indexOf("    state.sends++;"));
-      ok(fireFn.length > 200 && /if \(was && ex && ex\.ended\) was\.ended = true;/.test(fireFn) && /if \(sig && was && was\.sig === sig && \(ex \|\| was\.ended\)\) \{ if \(ex\) state\.keys\[key\] = 1; return; \}/.test(fireFn)
+      ok(fireFn.length > 200 && /if \(was && ex && ex\.ended\) was\.ended = true;/.test(fireFn) && /if \(sig && was && was\.sig === sig && \(ex \|\| was\.ended\)\) \{ if \(ex\) state\.keys\[key\] = 1; return true; \}/.test(fireFn)
         && /if \(card && card\.ended === true && String\(key\)\.indexOf\("cc-"\) === 0 && state\.sent\[key\]\) state\.sent\[key\]\.ended = true;/.test(bj)
         && /After the final, a trimmed key takes the 40-point game out of the panel/.test(nl) && /did not come back, at the trim or in 12 more alert\s+cycles/.test(nl) && /If the key is deleted during\s+the game, NBA Live's card comes back/.test(nl)
         && /the feat\s+card never does \(`tests\/bridge\.js` holds both\)/.test(nl) && /update 47 had no card saying 40/.test(nl),
@@ -4003,7 +4003,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 102;/.test(br) && /\{"version": 102\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 103;/.test(br) && /\{"version": 103\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
