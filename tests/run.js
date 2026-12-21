@@ -15389,6 +15389,29 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify([got, c1, a.tag, a.hook, b.tag, b.hook, one.hook]));
 }
 
+// 0.370.52 (the user, 12/20, of "BKN notes — Julius Randle: Has 24+ PTS in six straight games, his longest streak since F.":
+// "what is this?"): Brooklyn's starters box as its PDF lays it out, the bio header between two lines of the sentence
+{
+  const N2 = await import("../src/notes/narrative.js");
+  const cell = (x0, text) => ({ x0, x1: x0 + text.length * 3.2, cx: x0 + text.length * 1.6, text });
+  const line = (y, ...cells) => ({ y, h: 8.5, text: cells.map((c) => c.text).join(" "), cells });
+  const wide = (y, text) => ({ y, h: 9, text, cells: [{ x0: 30, x1: 582, cx: 306, text }] });   // full-width lines above, as on the page: no gutter splits the box
+  const doc = { pages: [{ page: 1, width: 612, height: 792, lines: [
+    wide(746, "BROOKLYN NETS GAME NOTES"), wide(730, "BROOKLYN NETS (9-18) VS. WASHINGTON WIZARDS (10-18)"), wide(714, "FOLLOW NETS PR ON X: @BKN_NETSPR"),
+    line(484.5, cell(34, "#30"), cell(56, "Julius Randle"), cell(219, "LAST GAME: 24 pts, 9 reb, 3 ast in 37 min vs. ORL...Has 24+"), cell(448, "11/20 vs. Magic"), cell(505, "111-113")),
+    line(476.9, cell(219, "PTS in six straight games, his longest streak since"), cell(448, "11/23 @ Timberwolves"), cell(505, "116-142")),
+    line(473.3, cell(56, "F • 6-9 • 255 • Kentucky/USA • 13th Season")),
+    line(466.5, cell(219, "2023-24...Has 20+ PTS in 11 of last 12 games, averaging 25.3")),
+    line(458.0, cell(219, "PTS, 6.8 REB and 3.8 AST on 51.5% FG.")),
+    line(440.0, cell(56, "G/F • 6-6 • 215 • Duke/USA • Rookie"), cell(219, "Scored a career-high 21 points against the Magic on Friday night.")),
+  ] }] };
+  const all = N2.blocks(doc).map((b) => b.text).join(" | ");
+  ok(/his longest streak since\s+(?:11\/23 @ Timberwolves 116-142 )?2023-24/.test(all) && !/since F\b/.test(all) && !/Kentucky|6-9|Duke|6-6/.test(all) && /Scored a career-high 21 points against the Magic on Friday night\./.test(all)
+    && N2.BIO_HEAD.test("C • 6-10 • 268 • North Carolina/USA • 6th Season") && !N2.BIO_HEAD.test("F. Wagner • 6-10 in his last 12") && !N2.BIO_HEAD.test("G League • 6-4 record"),
+    "0.370.52: a player's bio header (position • height • weight • …) is never read into a sentence: \"…his longest streak since\" / the header / \"2023-24...\" reads through, on a line of its own or beside prose",
+    all.slice(0, 600));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

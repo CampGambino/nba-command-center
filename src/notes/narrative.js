@@ -252,6 +252,8 @@ const SPACED_LABEL = /^(?:[\p{Lu}\d] ){2,}[\p{Lu}\d]$/u;
 /** Before a season that is a line of its own with prose under it (columnsOf, 0.315.0). Invisible; never shown. */
 export const SEASON_HEAD = "\u2063";
 const HIGHS_LABEL = /^(?:MINS|OREB|DREB|TREB|ASTS|STLS|BLKS|3FGM|3FGA|FGM|FGA|FTM|FTA)$/;
+/** A player's bio header: position • height • weight • … ("F • 6-9 • 255 • Kentucky/USA • 13th Season", "G/F • 6-6 • 215 • Duke • Rookie"). */
+export const BIO_HEAD = /^(?:PG|SG|SF|PF|G|F|C)(?:\s?[\/-]\s?(?:G|F|C))?\s*[•·|]\s*\d-\d{1,2}\s*[•·|]\s*\d{3}\b/;
 export function columnsOf(page, { marks = false } = {}) {
   const width = Math.ceil(page.width || 612);
   const cover = new Uint16Array(width + 1);
@@ -266,7 +268,13 @@ export function columnsOf(page, { marks = false } = {}) {
   // games…"): a cell that is only "Season", starting where a bio header's cell starts a line or two above, is that header's.
   const HDR = /•\s*\d{1,2}(?:st|nd|rd|th)\s*$/;
   const bioSeasonCell = (c, i) => /^Seasons?$/.test(c.text.trim()) && page.lines.slice(Math.max(0, i - 3), i).some((u) => u.cells.some((h) => HDR.test(h.text) && Math.abs((h.x0 ?? 0) - (c.x0 ?? -99)) < 3));
+  // 0.370.52 (the user, 12/20, of "BKN notes — Julius Randle: Has 24+ PTS in six straight games, his longest streak since F.":
+  // "what is this?"): a player's bio header ("F • 6-9 • 255 • Kentucky/USA • 13th Season": position, height, weight) printed
+  // beside his notes sat between two lines of a sentence ("…his longest streak since" / the header / "2023-24...Has 20+ PTS
+  // …"), so the sentence ended at the header's first letter and lost its own end. A bio header is never prose: its cell
+  // is left out of the reading, on a line of its own or beside other text.
   const lines = page.lines.map((l, i) => (l.cells.length > 1 && l.cells.some((c) => bioSeasonCell(c, i)) ? { ...l, cells: l.cells.filter((c) => !bioSeasonCell(c, i)), text: l.cells.filter((c) => !bioSeasonCell(c, i)).map((c) => c.text).join(" ") } : l))
+    .map((l) => (l.cells.some((c) => BIO_HEAD.test(c.text.trim())) ? { ...l, cells: l.cells.filter((c) => !BIO_HEAD.test(c.text.trim())), text: l.cells.filter((c) => !BIO_HEAD.test(c.text.trim())).map((c) => c.text).join(" ") } : l))
     .filter((l, i) => !STRAY_HEAD.test(l.text.trim()) && !bioSeason(l, i))
     .map((l) => (l.y < 45 && l.cells.some((c) => FOOTER.test(c.text.trim())) ? { ...l, cells: l.cells.filter((c) => !FOOTER.test(c.text.trim())) } : l))
     // 0.158.0: a chart's letter-spaced label on the same line as a sentence ("…each on 11/22).   3 F G M", Chicago 11/25)
