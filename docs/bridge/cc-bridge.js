@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 97;
+  var VERSION = 98;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1804,7 +1804,7 @@ function teamStake(t, g) {
       var G0 = groups[k], any = G0.done[0] || G0.next || (picksBy[k] || [])[0];
       // 0.63 (the user, 11/13: "SGA alert cards are confusing… Daniels played a game earlier in the night"): a pass on a
       // board (NBA Cup, franchise, all-time) is decided on tonight's live totals of everyone on it, not the morning's.
-      if (any && SCOPE_OF[any.r.kind] && recBoard(any.r)) { var lp = livePass(any.r, any.v, G0.rank); return lp && (lp.reached || game.status !== "final" || state.hit["cc-rec-" + k + "|" + game.id]) ? lp : null; }
+      if (any && SCOPE_OF[any.r.kind] && recBoard(any.r)) { var lp = livePass(any.r, any.v, G0.rank, !!state.hit["cc-rec-" + k + "|" + game.id]); return lp && (lp.reached || game.status !== "final" || state.hit["cc-rec-" + k + "|" + game.id]) ? lp : null; }
       if (!G0.done.length) return G0.next;   // may be null: nothing worth saying in reach
       G0.done.sort(function (a, b) { return (a.r.rank || 99) - (b.r.rank || 99); });
       var best = G0.done[0];
@@ -1895,7 +1895,13 @@ function teamStake(t, g) {
       return { name: e.name, pre: pre, now: pre + add, tonight: add };
     });
   }
-  function livePass(r, v, rank) {
+  // v98 (the user, 12/20, of Devin Booker's 35 at Memphis, 73rd to 70th in all-time points past Kyrie Irving, Isiah Thomas
+  // and Chet Walker with no card: "booker clearly moved up the all time scoring list but I can't find an alert"; his "yes"
+  // to one live card a player a game for any pass inside the top 100): a pass made tonight to 51st-100th in all-time
+  // points is a card, one for the player and the game, re-worded as he passes more names. Still no pre-game card and no
+  // chase card for those places (v29's rule stands for them); `wasShown` lets a pass a stat change takes back say so.
+  var PTS_PASS_TOP = 100;
+  function livePass(r, v, rank, wasShown) {
     var board = recBoard(r), rows = liveRows(board, r.stat, r.who);
     var pre = Number(r.now) || 0, mine = pre + v;
     var place = 1 + rows.filter(function (x) { return x.now > mine; }).length;
@@ -1907,18 +1913,20 @@ function teamStake(t, g) {
     var scope = SCOPE_OF[r.kind];
     if (passed.length) {
       var tier = tierOf(scope, r.stat, prePlace, place);
-      if (!worthPlace(scope, r.stat, place) && !tier) return null;
+      if (!worthPlace(scope, r.stat, place) && !tier && !(scope === "nba" && r.stat === "pts" && place <= PTS_PASS_TOP)) return null;
       var names = passed.map(function (x) { return x.name; });
       var who2 = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+      // v98: level with the next name after a pass is said ("passes Kyrie Irving (18,821) and ties Isiah Thomas for 71st all-time")
+      var level = rows.filter(function (x) { return x.now === mine; }).map(function (x) { return x.name; });
       return { r: r, v: v, live: true, reached: true, rank: 1e9, place: place, rows: rows, tier: tier,
-        text: r.who + " (" + r.team + ") — passes " + who2 + " (" + passed[passed.length - 1].now.toLocaleString() + ") for " + tail + (tier ? ", into the top " + tier : "") + " · " + mine.toLocaleString() + " " + (r.label || r.stat) };
+        text: r.who + " (" + r.team + ") — passes " + who2 + " (" + passed[passed.length - 1].now.toLocaleString() + ")" + (level.length ? " and ties " + level.join(" and ") : "") + " for " + tail + (tier ? ", into the top " + tier : "") + " · " + mine.toLocaleString() + " " + (r.label || r.stat) };
     }
     // Not yet: the next name above him, live.
     var ahead = rows.filter(function (x) { return x.now >= mine; }).sort(function (a, b) { return a.now - b.now; })[0];
     if (!ahead) return null;
     var need = ahead.now - mine + 1, placeAfter = 1 + rows.filter(function (x) { return x.now > ahead.now; }).length, tied = ahead.now === mine;
     var tierAfter = tierOf(scope, r.stat, prePlace, placeAfter);
-    if (!worthPlace(scope, r.stat, placeAfter) && !tierAfter) return null;
+    if (!worthPlace(scope, r.stat, placeAfter) && !tierAfter && !(wasShown && scope === "nba" && r.stat === "pts" && placeAfter <= PTS_PASS_TOP)) return null;
     var tail2 = r.kind === "cup" ? (placeAfter === 1 ? "the NBA Cup record" : ord(placeAfter) + " in NBA Cup history")
       : r.kind === "franchise" ? (function () { var h = (String(r.text).match(/in ([A-Z][\w.' ]+? history)/) || [])[1] || r.team + " history"; return placeAfter === 1 ? "the most in " + h : ord(placeAfter) + " in " + h; })()
       : (placeAfter === 1 ? "the most all-time" : ord(placeAfter) + " all-time");

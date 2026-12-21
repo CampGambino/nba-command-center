@@ -261,6 +261,14 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   mark; no `name`). `<stat>` is the bridge's own (pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, oreb, dreb, ast, stl, blk,
   tov, pf); `nba` is set only for the thirteen NBA Live named (not fga, pf, nor any "fewest"). Not in v93: `wt` and `t`
   on every card.
+  **v98 (0.370.54; the user, 12/20, of Devin Booker's 35 at Memphis, 73rd to 70th in all-time points with no card:
+  "booker clearly moved up the all time scoring list but I can't find an alert", and his "yes" to one live card a player
+  a game for any pass inside the top 100):** a pass made tonight to 51st-100th in all-time points is now a card, the same
+  `cc-rec-<player id>-pts-pass` key and "🎉 PASSED" icon as a top-50 pass, with every name he passes tonight and his place
+  from tonight's totals ("Devin Booker (PHX) — passes Kyrie Irving, Isiah Thomas and Chet Walker (18,831) for 70th
+  all-time · 18,849 points"), also on a page opened after the final. Still none before he passes: no pre-game card and
+  no "📈 PASSING" chase card for those places (a `siteOnly` item). A pass that leaves him level with the next name says
+  so ("passes Kyrie Irving (18,821) and ties Isiah Thomas for 71st all-time"), on every list's pass card.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched
