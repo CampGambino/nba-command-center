@@ -15720,6 +15720,21 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ tc, team: [team.tag, team.hook?.text], teamOk: teamOk.hook, mate: [mate.tag, mate.hook?.text], mateOk: mateOk.hook, mc, month: [month.tag, month.hook?.text], monthOk: monthOk.hook, monthRankOnly: monthRankOnly.hook?.text }));
 }
 
+// ---------- 0.370.69: the next step for a day our results lack (the 12/21 audit, finding 15) ----------
+// The audit, 12/21: "The message says history/results/2026-12-20.json 'has to be deleted (Claude does this)'. That file was never written, and the next build reads the day by itself."
+{
+  const R = await import("../src/situations/results.js"), { full, isFull } = await import("../src/site/complaint.js");
+  const none = R.nextForDays(["2026-12-20"], () => false), kept = R.nextForDays(["2026-12-20"], () => true), mixed = R.nextForDays(["2026-12-19", "2026-12-20"], (d) => d === "2026-12-19");
+  const line = full({ source: "Our results", about: "CLE's record", what: "11-17 here, 12-17 on ESPN's scoreboard. The game: UTA @ CLE, 12/20 (finished on ESPN's schedule, not in our results)", effect: "the records, splits and streaks of the teams in that game are a game off", ...none });
+  const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(none.next === "history/results/2026-12-20.json is not stored yet, so the next build reads that day by itself" && none.you === false
+    && kept.next === "it stays until that day is read again: history/results/2026-12-20.json has to be deleted (Claude does this)" && kept.you === true
+    && mixed.next === "it stays until that day is read again: history/results/2026-12-19.json has to be deleted (Claude does this); history/results/2026-12-20.json is not stored yet, so the next build reads that day by itself" && mixed.you === true
+    && isFull(line) && /Next: history\/results\/2026-12-20\.json is not stored yet, so the next build reads that day by itself\. Nothing needed from you\.$/.test(line)
+    && /\.\.\.nextForDays\(\[\.\.\.new Set\(dx\.games\.map\(\(g\) => g\.d\)\)\]\.sort\(\), \(d\) => fs\.existsSync\(path\.join\(root, "history", "results", `\$\{d\}\.json`\)\)\)/.test(sj) && !/has to be deleted \(Claude does this\)/.test(sj),
+    "0.370.69 (the 12/21 audit, finding 15): a game our results lack says its next step by whether the day is stored: a day with no file is read by the next build and needs nothing from him; a stored day still has to be deleted; the build's main step asks the disk", JSON.stringify({ none, kept, mixed, line }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

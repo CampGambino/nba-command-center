@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.69 (2026-12-21): the box says the right next step for a day our results lack (the 12/21 audit's finding 15)
+
+- **What:** `src/situations/results.js` `nextForDays`, used by the record check in `scripts/situations.js`: when a team's record is a game off because our results lack a game, the line's last part goes by whether that day's file is on disk. Not stored: "history/results/2026-12-20.json is not stored yet, so the next build reads that day by itself. Nothing needed from you." Stored: as before, the file has to be deleted, and it needs a look.
+- **Why:** `claude/audit-2026-12-21.md`, finding 15 (the user, 12/21: "All in your preferred order", "Proceed"): with last night's scoreboard failing, the box said the day's file "has to be deleted (Claude does this)" of a file that had never been written, and asked for a look nothing needed.
+- **Test:** 1 new in `tests/run.js`: a day not stored, a stored day, one of each, the whole line in its four parts, and the script asking the disk.
+- **Measured (the main step on the recorded downloads of 12/21, the 12/20 scoreboard forced to fail and that day's file taken away):** eleven lines, one a team, each ending "…is not stored yet, so the next build reads that day by itself. Nothing needed from you." Before: each ended "…has to be deleted (Claude does this). Needs a look."
+- **Unproven:** unseen on GitHub (the scoreboard has failed for this step once in 315 builds, and 0.370.58's second tries stand ahead of it). Not done: one failed day still makes a line for every team that played in it (eleven here); one line for the day would say the same.
+
 ## 0.370.68 (2026-12-21): a floor that changes who leads is named in the line (the 12/21 audit's finding 11)
 
 - **What:** (1) `src/situations/concepts.js` `sinceLeaderLines`: a "leads the league since" line whose per-game number is beaten by a player under two-thirds of his own team's games since the date now names him ("…; under two-thirds of his team's games: Luka Dončić, 42.0 a game in 2 of LAL's 4"), when he played 2 or more (`SINCE.overGames`, Claude's number); `cols` gain `over`, `overValue`, `overGames`, `overTeamGames`. (2) `src/situations/vsplayers.js` `vsDefenses` hands back the players under the 5-point floor who have the games on each side (`under`, `minPpg`); `src/situations/edges.js` says "among players averaging 5+ points" after a place one of them would change. Nothing is ranked differently: the two-thirds rule is the user's (12/3) and the lists are as they were.

@@ -254,7 +254,7 @@ try {
   // against themselves, ESPN's schedule against the record its scoreboard prints, then game by game. One line a team, in
   // the four parts of src/site/complaint.js; the second line that only repeated the records (11/21) is gone.
   if (off.length) {
-    const { full } = await import("../src/site/complaint.js"), { teamFromText } = await import("../src/teams.js");
+    const { full } = await import("../src/site/complaint.js"), { teamFromText } = await import("../src/teams.js"), { nextForDays } = await import("../src/situations/results.js");
     const ids = (await espn.teams()).data?.ids || {}, md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
     for (const x of off) {
       let sched = null;
@@ -264,7 +264,7 @@ try {
       warnings.push(dx.fault === "espn"
         ? full({ source: "ESPN", about: `${x.team}'s record`, what: `its scoreboard prints ${x.espn}; its own schedule adds up to ${dx.sched}, which is what our results have`, effect: "nothing; our results stand", next: "every build checks again", you: false })
         : dx.fault === "ours"
-          ? full({ source: "Our results", about: `${x.team}'s record`, what: `${x.store} here, ${x.espn} on ESPN's scoreboard${dx.sched ? ` and ${dx.sched} by its schedule` : ""}. The game: ${list}`, effect: `the records, splits and streaks of the teams in that game are a game off`, next: `it stays until that day is read again: ${[...new Set(dx.games.map((g) => `history/results/${g.d}.json`))].join(", ")} has to be deleted (Claude does this)`, you: true })
+          ? full({ source: "Our results", about: `${x.team}'s record`, what: `${x.store} here, ${x.espn} on ESPN's scoreboard${dx.sched ? ` and ${dx.sched} by its schedule` : ""}. The game: ${list}`, effect: `the records, splits and streaks of the teams in that game are a game off`, ...nextForDays([...new Set(dx.games.map((g) => g.d))].sort(), (d) => fs.existsSync(path.join(root, "history", "results", `${d}.json`))) })
           : full({ source: "Our results and ESPN disagree", about: `${x.team}'s record`, what: `${x.store} here, ${x.espn} on ESPN's scoreboard. ${dx.why}`, effect: `${x.team}'s record, splits and streaks may be a game off`, next: "every build checks again", you: true }));
     }
   }

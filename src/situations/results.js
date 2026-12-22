@@ -279,6 +279,20 @@ export function saveStore(dir, store, fsImpl) {
  * includes that game. Returns [{ team, espn: "10-2", store: "9-2" }] for teams that differ.
  */
 /**
+ * 0.370.69 (the 12/21 audit, finding 15: with last night's scoreboard failing, the box said `history/results/2026-12-20.json`
+ * "has to be deleted (Claude does this)" of a file that was never written; the next build reads such a day by itself).
+ * The next step for a game our results lack or have wrong, by whether its day is stored: a stored day stays as it is
+ * until its file is deleted; a day that is not stored is read by the next build, and nothing is needed from anyone.
+ * days: the games' days. stored(day) -> boolean. -> { next, you } for complaint.js full().
+ */
+export function nextForDays(days, stored) {
+  const file = (d) => `history/results/${d}.json`, kept = days.filter((d) => stored(d)), open = days.filter((d) => !stored(d));
+  const del = kept.length ? `it stays until that day is read again: ${kept.map(file).join(", ")} ${kept.length === 1 ? "has" : "have"} to be deleted (Claude does this)` : "";
+  const read = open.length ? `${open.map(file).join(", ")} ${open.length === 1 ? "is" : "are"} not stored yet, so the next build reads ${open.length === 1 ? "that day" : "those days"} by itself` : "";
+  return { next: [del, read].filter(Boolean).join("; "), you: kept.length > 0 };
+}
+
+/**
  * 0.286.0: whose record is wrong, and which game. The user, 12/8/26, of the home page's warning box: "How do we fix the
  * error banner … so it is able to diagnose and find the right information?"; to "a check that compares two feeds tests
  * each feed first and names the one that fails … Next would be our results against ESPN's records": "Yes". Until now
