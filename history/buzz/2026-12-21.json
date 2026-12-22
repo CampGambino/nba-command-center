@@ -1,0 +1,161 @@
+{
+ "id": "2026-12-21",
+ "date": "2026-12-21",
+ "generatedAt": "2026-12-22T13:18:42.248Z",
+ "searched": [
+  "AP game recaps for all 10 games (ESPN summary API, article.story)",
+  "AJC/AP and theScore on Klay Thompson passing Ray Allen (12/3) and the race to 3,000",
+  "web searches for Starting 5, r/nba, Heat-Bulls, Suns-Timberwolves, Spurs-Bucks, Nuggets-Clippers and Booker (NBA.com Starting 5 for 12/21 not yet indexed; Land of Basketball refused)"
+ ],
+ "summary": "Ten-game Monday with Klay Thompson's 3,000th three, Powell's 40 in a loss at Miami and Booker's 40 for a fifth straight Suns win. The site or NBA Live had the milestones, streaks and season highs; it missed Merrill's 5th career 8-three game, the season's most combined 3-point attempts, Orlando's best first half and the Clippers' worst loss in their new arena. AP's 'fourth straight at home' for New Orleans is 8 in our data.",
+ "items": [
+  {
+   "claim": "Klay Thompson made the 3,000th three of his career, late in a tied game, becoming the third player to get there",
+   "player": "Klay Thompson",
+   "team": "MIA",
+   "source": "AP; theScore",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910163",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: 2,899 regular-season threes through 2025-26 + 101 this season (4 tonight, 4-for-8) = 3,000 exactly. Curry and Harden are the two ahead (AP, 12/3). Before the game: briefing 'Klay Thompson: 4 3-pointers from 3,000 career 3-pointers' and the Heat notes' 'Race to 3,000'; NBA Live: career-milestone card (threes every 500 from 1,000). Also tonight: 5 steals, tying his career high (Streaks & outliers)"
+  },
+  {
+   "claim": "Karl-Anthony Towns has a double-double in all 27 games he has played this season (22 and 19 at Cleveland)",
+   "player": "Karl-Anthony Towns",
+   "team": "NYK",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910160",
+   "verdict": "true",
+   "ours": "found",
+   "note": "27 games, 27 double-doubles in our box scores; 22-19-6 tonight. Before the game: briefing 'double-double in 30 straight games, with 10+ rebounds in each, going back to last season' (now 31) and the Knicks notes on the franchise-record start; after: briefing 'a double-double for the 27th time this season, the most in the NBA'. NBA Live: double-double streak (15+)"
+  },
+  {
+   "claim": "Sam Merrill made eight threes (8 of 13) in a season-high 26 points, the fifth game of his career with 8+ threes",
+   "player": "Sam Merrill",
+   "team": "CLE",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910160",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs: 8+ threes on 12/20/23 (8), 1/22/24 (8), 2/2/25 (9), 2/11/26 (9), and tonight (8) = 5th. Streaks & outliers has the season highs (26 points, previous 20; 8 threes, previous 6), but nothing on the site counts his career 8-three games",
+   "cut": "Career count at a high bar after the game: the Nth game of a player's career with 8+ threes (or 40+ points, 20+ rebounds, 15+ assists), when he reaches it again"
+  },
+  {
+   "claim": "Cleveland and New York combined for 107 3-point attempts, the most in any NBA game this season",
+   "team": "CLE",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910160",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: CLE 20-54, NYK 18-53 = 107; the season's previous most combined was 104 (NYK-MIL 12/2, LAL-CHA 11/17). The site has the Cavaliers' 20 threes (prep: tied for their most this season) but no both-teams totals, and teamlive.json's marks are per team",
+   "cut": "Both teams combined, the most in a game this season (3-point attempts, threes, points, free throws), against every game this season"
+  },
+  {
+   "claim": "Miami won its 13th straight home game, holding off Chicago 128-122",
+   "team": "MIA",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910163",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 13 straight home wins since 10/30. Before the game: prep 'The Heat have won 12 straight at home (since 10/30), their longest since a 12-game run from 4/9/19 to 12/10/19', and teamlive.json's runs (MIA home, 12)"
+  },
+  {
+   "claim": "Norman Powell scored a season-high 40 (17 of 19 at the line) against his old team, his fourth 30-point game this season and second against Miami; his previous high was 34 against the Heat last week",
+   "player": "Norman Powell",
+   "team": "CHI",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910163",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 30 (10/28 NYK), 33 (11/13 ATL), 34 (12/14 MIA), 40 tonight. Streaks & outliers: 40 points, season high (previous 34); prep: '4 games of 30+ points this season'. Not on the site: his 17 made free throws are a career high in our logs (previous 14)"
+  },
+  {
+   "claim": "Devin Booker scored 40 (17 of 18 at the line) as Phoenix won its fifth straight and finished a 4-0 road trip",
+   "player": "Devin Booker",
+   "team": "PHX",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910164",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: Suns 5 straight wins and 4 straight on the road; Booker 40 on 10-29 FG, 17-18 FT. trends.json: 'PHX has won 5 straight'; prep: 'Devin Booker has 3 40-point games in 29 games this season'. Before the game the briefing said he needed 33 to pass Jason Terry for 69th in career points; records.json now lists Pippen next"
+  },
+  {
+   "claim": "LaMelo Ball scored a season-high 39 for Minnesota in the loss",
+   "player": "LaMelo Ball",
+   "team": "MIN",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910164",
+   "verdict": "true",
+   "ours": "found",
+   "note": "39 on 16-29 with 6 threes; previous season high 34. Streaks & outliers: 39 points, season high (previous 34)"
+  },
+  {
+   "claim": "Orlando scored a season-best 70 points in the first half on the way to a season-high 136 against Sacramento",
+   "team": "ORL",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910161",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Quarter scores: 70 in the first half, previous best 69 (11/18); 136 points, previous 133 (12/14). The site has the 136 (prep: 'their most this season') and the 41-point 3rd quarter (their most in a quarter), but not the first half",
+   "cut": "A team's own season best in a half after the game (as prep already does for its points and its best quarter)"
+  },
+  {
+   "claim": "Carter Bryant had career highs of 19 points and 5 steals in his second career start",
+   "player": "Carter Bryant",
+   "team": "SAS",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910166",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: previous highs 17 points (4/8/26) and 3 steals (this season). Streaks & outliers: 19 points, career high (previous 17); 5 steals, career high (previous 3). NBA Live: ⭐ CAREER HIGH (steals)"
+  },
+  {
+   "claim": "Nets rookie Tyler Bilodeau scored a career-high 19 points",
+   "player": "Tyler Bilodeau",
+   "team": "BKN",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910162",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 19 on 5-6 FG, 4-5 3PT, 5-5 FT in 32 minutes, in his 4th game; previous high 3. NBA Live: ⭐ CAREER HIGH (rookie bar 15). Streaks & outliers does not list him, probably because of how few games he has played"
+  },
+  {
+   "claim": "Milwaukee has lost eight straight and 10 of 13, and its 5-26 record is the East's worst",
+   "team": "MIL",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910166",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 8 straight losses since 12/6, 3-10 in the last 13, 5-26 (worst in the East; SAC 4-28 and LAC 5-23 are West). Before the game: teamlive.json runs, MIL lost 7 straight from 12/6 (no text line on the site says the 8)"
+  },
+  {
+   "claim": "The 38-point loss to Denver was the Clippers' worst ever in their new arena, their eighth straight loss and 1-15 since Nov. 17",
+   "team": "LAC",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910168",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Team results: LAC's worst home losses since 2024-25 were 33 (CLE 2/4/26) and 31 (BOS 1/3/26); tonight 88-126. The 8 straight and 1-15 are on the site (before: briefing 'LAC has lost 7 straight: a loss tonight would be its first 8-game losing streak since 2017-18', prep '1-14 in their last 15 (since 11/17)'), and the briefing has the 33.3% shooting as their worst this season, but not the margin at home",
+   "cut": "A team's worst home loss (or biggest home win) over several seasons or since it moved arenas, after the game"
+  },
+  {
+   "claim": "New Orleans lost its fifth straight overall and fourth straight at home",
+   "team": "NOP",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910165",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "Five straight overall is right, but our box scores have 8 straight home losses (11/18 DET, 11/23 PHX, 12/2 LAL, 12/7 GSW, 12/16 NYK, 12/18 SAC, 12/20 SAS, 12/21 MEM) since beating GSW on 11/16. Before the game prep had 'The Pelicans have lost 7 straight at home (since 11/18)'"
+  },
+  {
+   "claim": "Zion Williamson, a 23-point scorer, got into foul trouble and finished with a season-low 8 points",
+   "player": "Zion Williamson",
+   "team": "NOP",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910165",
+   "verdict": "true",
+   "ours": "found",
+   "note": "8 points (2-5 FG) in 29 minutes; previous season low 13. Streaks & outliers: '8 points (averages 23)'"
+  }
+ ]
+}
