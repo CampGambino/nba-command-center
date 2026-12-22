@@ -141,7 +141,7 @@ vm.runInContext(code, ctx);
 const flush = () => new Promise((r) => setTimeout(r, 20));
 await flush(); await flush();
 // pre-game, then every STEP seconds of wall time to the last final, then the finals three times more (0.267.0: v68 sends a card on the second read that asks for it)
-for (now = t0 - 30 * 60e3; now <= t1 + 180e3; now += (now < t0 ? 29 * 60e3 : STEP * 1000)) {
+for (now = t0 - 30 * 60e3; now <= t1 + 180e3; now += (now + 29 * 60e3 < t0 ? 29 * 60e3 : STEP * 1000)) {
   GAMES = ids.map((id) => gameAt(id, now));
   ctx.runAlertChecks();
   await flush();

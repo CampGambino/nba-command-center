@@ -15979,6 +15979,76 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ whole, cut }));
 }
 
+// ---------- 0.370.83: a long wait for a run of games played (the user, 12/22/26) ----------
+{
+  const W = await import("../src/records/gpwait.js"), zlib83 = await import("node:zlib");
+  // a two-team league: AAA at home to BBB every other day from 10/20 of each season
+  const days = (year, n) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(year, 9, 20 + 2 * i)).toISOString().slice(0, 10));
+  const S22 = days(2022, 60), S23 = days(2023, 40), S24 = days(2024, 40), S26 = days(2026, 32);   // 2026's 32nd game is 12/21
+  const history = { games: [...S22, ...S23, ...S24].map((d) => [d, "AAA", "BBB", 100, 90, 2]) };
+  const columns = ["date", "opp", "home", "result", "type", "min", "pts"];
+  const log = (list, pts = 25) => list.map((d) => [d, "BBB", 1, "W", 2, 30, pts]);
+  const pick = (L, from, to) => L.slice(from, to + 1);
+  // his 11 straight: the 2022-23 games 28 to 38 (12/15/22 to 1/4/23); nothing longer than 10 after it
+  const big = pick(S22, 28, 38);
+  const past = [...pick(S22, 0, 4), ...pick(S22, 6, 20), ...big, ...pick(S22, 40, 48), ...pick(S23, 0, 8), ...pick(S23, 10, 19), ...S24.filter((_, i) => i % 2 === 0)];
+  const row = (d, i, ids) => ({ id: `g${i}`, d, h: "AAA", a: "BBB", hs: 100, as: 90, pl: Object.fromEntries(ids.map((id) => [id, [0, 1, 30, 25, 9, 18, 2, 5, 5, 6, 5, 5, 2, 1, 0, 1, 4, 2, 5]])) });
+  const now = (extra = []) => [...S26.map((d, i) => row(d, i, i >= 22 ? ["1", "2", "3"] : ["2", "3"])), ...extra];   // he has played the last 10 of 32
+  const base = { career: { columns, players: { 1: log(past), 2: log([...S22, ...S23, ...S24]), 3: log(pick(S24, 0, 39), 6) } }, history, names: { 1: "Jay Long", 2: "Every Night", 3: "Role Player" },
+    allStars: { games: { 2024: {}, 2025: {}, 2026: {} }, players: { 1: { name: "Jay Long", years: [2024] } } } };
+  const since = past.filter((d) => d > big[big.length - 1]).length + 10;
+  const A = W.gpWaitLines({ ...base, rows: now(), teams: new Set(["AAA", "BBB"]), today: "2026-12-23", yday: "2026-12-22" });
+  const want = `Jay Long has played 10 straight games: an 11th tonight would be his first run of more than 10 since January 2023 (11 straight, 12/15/22 to 1/4/23; ${since} games played since)`;
+  const off = W.gpWaitLines({ ...base, rows: now(), teams: new Set(["CCC"]), today: "2026-12-23", yday: "2026-12-22" });
+  ok(A.tonight.length === 1 && A.tonight[0].text === want && A.tonight[0].kind === "pstreak" && A.tonight[0].needs?.[0] === "Jay Long" && A.tonight[0].team === "AAA" && !A.lastNight.length && !off.tonight.length && !off.lastNight.length,
+    "0.370.83 (the user, 12/22: players who \"haven't played more than 10 games in a row in a long time\"): a name on 10 straight whose last run of 11 ended two years or more ago gets one line the night his team plays, needing him on the injury report's right side; none when his team is off",
+    JSON.stringify({ got: A.tonight, want, off: off.tonight }));
+  // the morning after: he played the 11th, or he sat
+  const did = W.gpWaitLines({ ...base, rows: now([row("2026-12-23", 99, ["1", "2", "3"])]), teams: new Set(["AAA"]), today: "2026-12-24", yday: "2026-12-23" });
+  const sat = W.gpWaitLines({ ...base, rows: now([row("2026-12-23", 99, ["2", "3"])]), teams: new Set(["AAA"]), today: "2026-12-24", yday: "2026-12-23" });
+  const later = W.gpWaitLines({ ...base, rows: now([row("2026-12-23", 99, ["2", "3"])]), teams: new Set(["AAA"]), today: "2026-12-26", yday: "2026-12-25" });
+  ok(did.lastNight.length === 1 && !did.tonight.length && did.lastNight[0].text === `Jay Long played his 11th straight game 12/23, his first run of more than 10 since January 2023 (11 straight, 12/15/22 to 1/4/23; ${since + 1} games played since)` && did.lastNight[0].date === "2026-12-23"
+    && sat.lastNight.length === 1 && !sat.tonight.length && sat.lastNight[0].kind === "broken" && sat.lastNight[0].text === `Jay Long did not play 12/23: his run of games played ends at 10. He has not played more than 10 straight since January 2023 (11 straight, 12/15/22 to 1/4/23; ${since} games played since)`
+    && !later.lastNight.length && !later.tonight.length,
+    "0.370.83: the morning after, one line: he played his 11th straight, or he sat and the run ends at 10; said only the day after",
+    JSON.stringify({ did: did.lastNight, sat: sat.lastNight, later: later.lastNight }));
+  // who gets it: a name, after a wait; not a role player, not a player whose last run of 11 is recent, not one already past it
+  const role = W.gpWaitLines({ ...base, career: { columns, players: { ...base.career.players, 1: log(past, 6) } }, allStars: null, rows: now().map((g) => ({ ...g, pl: Object.fromEntries(Object.entries(g.pl).map(([id, v]) => [id, id === "1" ? v.map((x, i) => (i === 3 ? 6 : x)) : v])) })), teams: new Set(["AAA"]), today: "2026-12-23", yday: "2026-12-22" });
+  const recent = W.gpWaitLines({ ...base, career: { columns, players: { ...base.career.players, 1: log([...past, ...pick(days(2025, 40), 0, 14)]) } }, history: { games: [...history.games, ...days(2025, 40).map((d) => [d, "AAA", "BBB", 100, 90, 2])] }, rows: now(), teams: new Set(["AAA"]), today: "2026-12-23", yday: "2026-12-22" });
+  const every = A.waits.find((w) => w.id === "2");
+  ok(!role.tonight.length && !role.waits.some((w) => w.id === "1") && !recent.tonight.length && recent.waits.find((w) => w.id === "1")?.years < 2 && every && every.years < 0.1 && every.state === null && A.waits.find((w) => w.id === "1")?.years > 3.9,
+    "0.370.83: the line is for a name (an All-Star of the last three games on file, or an 18-point season), after two years without such a run: a role player gets none, a player whose last run of 11 was last season gets none, and a player already past 11 straight has no wait",
+    JSON.stringify({ role: role.tonight, recent: recent.waits.find((w) => w.id === "1"), every }));
+  // the runs themselves
+  const sched = { "AAA|2024": S24, "BBB|2024": S24, "AAA|2022": S22, "AAA|2026": S26, "BBB|2026": S26 };
+  const app = (L, team, season) => L.map((d) => ({ d, team, season, pts: 20 }));
+  const traded = W.careerRuns([...app(pick(S24, 0, 4), "AAA", 2024), ...app(pick(S24, 8, 12), "BBB", 2024)], sched, { through: "2026-12-21", season: 2026 });
+  const away = W.careerRuns([...app(pick(S22, 54, 59), "AAA", 2022), ...app(pick(S24, 0, 5), "AAA", 2024)], sched, { through: "2026-12-21", season: 2026 });
+  const gone = [...app(pick(S26, 0, 9), "AAA", 2026)];
+  const stay = W.careerRuns(gone, sched, { through: "2026-12-21", season: 2026 }), left = W.careerRuns(gone, sched, { through: "2026-12-21", season: 2026, left: true });
+  ok(traded.runs.length === 1 && traded.runs[0].n === 10 && away.runs.map((r) => r.n).join() === "6,6" && stay.current === 0 && stay.runs[0].broke === S26[10] && left.current === 10,
+    "0.370.83: a run of games played is not ended by the days around a trade, is ended by a whole season away, and a player who has left his team is not charged with its later games",
+    JSON.stringify({ traded: traded.runs, away: away.runs, stay, left }));
+  // the two files the walk rests on: no team plays twice in a day (GSW @ PHX of 2/29/2020 was filed under 3/1), and every past game of a current player is on a day his opponent played
+  const H83 = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")), O83 = JSON.parse(zlib83.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "nba-results-older.json.gz"))));
+  const twice = [], seen83 = new Set();
+  for (const g of [...O83.games, ...H83.games.filter((x) => x[5] === 2)]) for (const t of [g[1], g[2]]) { const k = `${g[0]}|${t}`; if (seen83.has(k)) twice.push(k); seen83.add(k); }
+  const C83 = JSON.parse(zlib83.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), K83 = Object.fromEntries(C83.columns.map((c, i) => [c, i]));
+  const { oppOn } = W.schedules({ history: H83, older: O83 });
+  let lost = 0, all83 = 0; const where = new Set();
+  for (const L of Object.values(C83.players)) for (const r of L) { if (r[K83.type] !== 2) continue; all83++; if (!oppOn.get(`${r[K83.date]}|${r[K83.opp]}`)) { lost++; where.add(`${r[K83.date]} ${r[K83.opp]}`); } }
+  ok(!twice.length && lost === 0 && all83 > 200000,
+    "0.370.83: in the results history no team plays two regular-season games on one day, and every regular-season game in the career logs is on a day its opponent played",
+    JSON.stringify({ twice, lost, of: all83, where: [...where].slice(0, 6) }));
+  // the replay tool reads the night from its first play (it went from 1 minute before the first tip to 28 minutes after)
+  const tool83 = fs.readFileSync(path.join(root, "tools", "replay", "bridge-replay.mjs"), "utf8");
+  const step83 = /now \+= \((.+?) \? 29 \* 60e3 : STEP \* 1000\)/.exec(tool83)?.[1] || "";
+  const walk83 = (() => { const t0 = 100 * 60e3, STEP = 20, at = []; let now; const test = new Function("now", "t0", `return ${step83 || "false"};`); for (now = t0 - 30 * 60e3; now <= t0 + 60e3 && at.length < 20; now += (test(now, t0) ? 29 * 60e3 : STEP * 1000)) at.push((now - t0) / 1000); return at; })();
+  ok(walk83[0] === -1800 && walk83[1] === -60 && walk83[2] === -40 && walk83.includes(0) && walk83.includes(60),
+    "0.370.83: the bridge replay steps from a minute before the first tip in steps of STEP seconds (it had jumped 29 minutes twice, so the first 28 minutes of the night's first game were never read)",
+    JSON.stringify(walk83));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

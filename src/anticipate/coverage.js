@@ -170,7 +170,7 @@ export const LINE_HOMES = {
   // streaks and runs
   pstreak: { home: "trends#streaks" }, combo: { home: "trends#streaks" }, madeRun: { home: "trends#streaks" }, madeRunNext: { home: "trends#streaks" }, ownrun: { home: "trends#streaks" },
   scoreless: { home: "trends#streaks" }, shots: { home: "trends#streaks" }, open: { home: "trends#streaks" }, nbroken: { home: "trends#streaks" }, broken: { home: "trends#streaks" }, winrun: { home: "trends#streaks" },
-  teamrun: { home: "trends#teams" }, venue: { home: "trends#teams" }, tbroken: { home: "trends#teams" }, iron: { home: "trends#cotab" },
+  teamrun: { home: "trends#teams" }, venue: { home: "trends#teams" }, tbroken: { home: "trends#teams" }, iron: { home: "trends#cotab" }, gpwait: { home: "trends#cotab" },   // 0.370.83: a long wait for 11 straight games played; the table of active runs is its nearest home
   slump: { home: "trends#htab" }, run: { why: "a player's numbers over his team's current streak; no table", gap: true },
   // against one opponent
   vsopp: { home: "trends#vtab" }, rep30: { home: "trends#vtab" }, sameopp: { home: "defenses#hgames" }, beaten: { home: "situations#all" }, defense: { home: "defenses#all" },

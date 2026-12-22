@@ -1178,6 +1178,24 @@ try {
         fs.writeFileSync(path.join(root, "docs", "data", "absences.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, reports: Object.keys(reports).length, players: ab.players }));
         console.log(`absences: ${ab.players.length} key players (${ab.players.filter((x) => x.current?.n >= 3).length} out 3+ straight), ${ab.last.length} return(s) last night, ${ab.prep.length} since-return line(s); ${Object.keys(reports).length} nightly injury reports`);
       } catch (e) { prep.errors.push(`absences: ${e.message}`); }
+      // 0.370.83 (the user, 12/22: "are there any players like Anthony Davis or Zion Williamson or Ja Morant who haven't played
+      // more than 10 games in a row in a long time? that might be something to track depending on the name and how many years
+      // they have gone with limited straight games played"; "build"): a name one game from his first run of 11 straight games
+      // played in two years or more, tonight; and the morning after, that he played it or sat (src/records/gpwait.js).
+      try {
+        const { gpWaitLines } = await import("../src/records/gpwait.js"), zlib = await import("node:zlib");
+        const D = (f) => path.join(root, "src", "data", f), js = (f) => (fs.existsSync(D(f)) ? JSON.parse(fs.readFileSync(D(f), "utf8")) : null);
+        const zf = latestData(/^zero-minute-games-\d{4}-\d\d\.json$/), byId = new Map(rows.map((g) => [String(g.id), g]));
+        const GW = gpWaitLines({ rows, career: (await pastLogs()).career, history: js("nba-results-history.json"),
+          older: fs.existsSync(D("nba-results-older.json.gz")) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(D("nba-results-older.json.gz")))) : null,
+          zero: new Set((zf?.rows || []).filter((r) => (byId.get(String(r[0]))?.z || []).includes(String(r[3]))).map((r) => `${r[0]}|${r[3]}`)),
+          names: NAMES, allStars: js("all-stars.json"), nowTeam: (id) => (rosterChanges[id] ? rosterChanges[id].team || "FA" : null),
+          teams: new Set(slate.flatMap((g) => [g.away, g.home])), today, yday });
+        lastNight = [...GW.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
+        prep.lines.push(...GW.tonight);
+        const long = GW.waits.filter((w) => w.years >= 2);
+        console.log(`games-played waits: ${GW.waits.length} names, ${long.length} with no run of 11 straight in two years or more (${long.slice(0, 6).map((w) => `${w.name} ${w.years}y, now ${w.current}`).join("; ")}); ${GW.tonight.length} line(s) for tonight, ${GW.lastNight.length} from last night`);
+      } catch (e) { prep.errors.push(`games-played waits: ${e.message}`); }
       // 0.199.0 (the user, 11/30: "I don't want to fix any of these to one number or one player"): the trackers from the user's
       // posts as concepts, every player, each line's bar set by his own numbers (src/situations/concepts.js). Tonight's teams'
       // go to the briefing; every line, and the season's usage rates, to docs/data/concepts.json (the Streaks page).
