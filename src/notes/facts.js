@@ -224,7 +224,7 @@ export function describe(text, meta = {}) {
     && !/\b(?:straight|consecutive)\b[^.;]{0,40}\b(?:against|vs\.?|versus|over) (?:the )?[A-Z]|\bmeetings?\b|\bseries\b/.test(t);
   if (f.matchup && !leagueRun) { type = "matchup"; tag = /\ball-time against\b[^.]*\bas a head coach\b/.test(t) ? "Coach vs. opponent" : "Series"; why = "The history with tonight's opponent."; }
   else if (f.race) { type = "race"; tag = rk && rk.rank > 1 && f.history && !sinceYr ? `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} all-time` : "Race"; why = "A race on a leaderboard: both sides can move."; }   // 0.159.0: its place, when it says one
-  else if (f.streak && !ABSENCE.test(t) && !CLOSED_SPAN.test(t) && !/\bfrom (?:\w+\.? \d{1,2}|\d{1,2}\/\d{1,2})[^.]{0,30}\b(?:to|through|until) (?:\w+\.? \d{1,2},? (?:19|20)\d\d|\d{1,2}\/\d{1,2}\/\d{2,4})|\b(?:snapped|ended|came to an end)\b/i.test(t)) { type = "streak"; tag = streakN ? `Active streak · ${Number(streakN[1])}` : "Active streak"; why = "A live streak: it grows if he plays tonight."; }
+  else if (f.streak && !ABSENCE.test(t) && !closedSpan(t) && !/\bfrom (?:\w+\.? \d{1,2}|\d{1,2}\/\d{1,2})[^.]{0,30}\b(?:to|through|until) (?:\w+\.? \d{1,2},? (?:19|20)\d\d|\d{1,2}\/\d{1,2}\/\d{2,4})|\b(?:snapped|ended|came to an end)\b/i.test(t)) { type = "streak"; tag = streakN ? `Active streak · ${Number(streakN[1])}` : "Active streak"; why = "A live streak: it grows if he plays tonight."; }
   else if (club != null) {
     type = "club";
     // 0.159.0: "one of 23 players in the NBA … since the 2021-22 campaign" is since 2021-22, not "in NBA history"
@@ -1698,9 +1698,18 @@ export function checkGamesPlayed(lines, runs) {
 // consecutive games, setting a franchise record", tagged an active streak and told "It is longer now, or over" 18 days after
 // it ended): a run or span printed with the date it ended is finished. It is a happening of that date, not a streak.
 export const CLOSED_SPAN = /\bfrom (?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}|\d{1,2}\/\d{1,2})\s*(?:[-–]|to|through|until)\s*(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? )?\d{1,2}(?:\/\d{1,2})?\b/i;
+// 0.370.78 (the home page review of 12/22, finding 1: Toronto's "Made career-high 20 consecutive starts (Oct. 25 - Dec. 7)." for
+// Ja'Kobe Walter, who came off the bench on 12/10, got "Streak · 20 (notes)" and "21 if he plays tonight"; its rule: "A dated span
+// '(Mon. D - Mon. D)' closes a run"): a run told in the past with the span of dates it ran, in brackets, is over. A bracketed span
+// beside a present-tense telling ("has scored 20+ in seven straight games (Nov. 20 - Dec. 10)") may end with his last game, and is
+// left to the box scores.
+const MON_DAY = "(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}|\\d{1,2}\\/\\d{1,2})";
+export const PAREN_SPAN = new RegExp(`\\(\\s*${MON_DAY}(?:,? (?:19|20)\\d\\d)?\\s*(?:[-–]|to|through)\\s*(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\\.? )?\\d{1,2}(?:\\/\\d{1,2}(?:\\/\\d{2,4})?)?(?:,? (?:19|20)\\d\\d)?\\s*\\)`, "i");
+/** A finished run: "from Oct. 30-Nov. 24 …", or a past-tense telling with its dates in brackets. */
+export const closedSpan = (t) => CLOSED_SPAN.test(t) || (PAREN_SPAN.test(t) && !PRESENT.test(t));
 export function statedStreak(text) {
   const t = plain(text);
-  if (/\b(?:snapped|ended|came to an end|was halted|last season|in 20(?:0\d|1\d|2[0-5])-\d\d)\b/i.test(t) || CLOSED_SPAN.test(t)) return null;
+  if (/\b(?:snapped|ended|came to an end|was halted|last season|in 20(?:0\d|1\d|2[0-5])-\d\d)\b/i.test(t) || closedSpan(t)) return null;
   // 0.145.0: "Made three three-pointers for the third straight game, tying the longest streak of his career." (WAS notes,
   // 11/24): no "has", no date, so it read as nothing to check and sat at #4 in the briefing a week after the run had
   // ended. A line with no date that says what he did "for the Nth straight game" is a claim about now. A dated one

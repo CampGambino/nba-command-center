@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.78 (2026-12-22): a finished run read as live, Walter's starts (the 12/22 review's finding 1)
+
+- **What:** `src/notes/facts.js` `PAREN_SPAN`, `closedSpan`: a run told in the past with the span of dates it ran in brackets ("Made career-high 20 consecutive starts (Oct. 25 - Dec. 7).") is over, like "From Oct. 30-Nov. 24, …" since 0.364.0: it is not typed a streak, gets no live hook, and is aged from its last date by the 14-day shelf. A bracketed span beside a present-tense telling ("has", "is", "active", "currently" …) may end with his last game, and is left to the box scores. Used by `describe` and `statedStreak`.
+- **Why:** `claude/site-review-2026-12-22.md`, finding 1 (the user, 12/22: "start fixing them"): Toronto's line for Ja'Kobe Walter was tagged "Streak · 20 (notes)" with "21 if he plays tonight." (game by game #35); he came off the bench on 12/10, 12/16, 12/18 and 12/20, so the run had ended.
+- **Test:** 1 new in `tests/run.js`, failing on 0.370.77's code. Suite without the notes PDFs (none in this workspace) 1,850 passed, 0 failed.
+- **Measured:** every distinct notes line published since the notes reader began (4,198, from 818 builds) read on the old and the new code: 3 change, all finished runs (Walter's; Barnes's "Prior to Wednesday's contest, Barnes scored 20+ points in 11 straight games (Nov. 15 - Dec. 14)"; the Clippers' "Dished out 5+ assists in 13 straight games (10/23 - 11/19)"). Today's Toronto lines with today's box scores: Walter's line leaves as "past one-off (15 days ago, 6 games since)", the other 6 stay.
+- **Unproven / not done:** not seen on a build yet. A starts run told in the present ("has started N straight") still gets "if he plays tonight" rather than "if he starts tonight"; not changed.
+
 ## 0.370.77 (2026-12-22): three kinds of lines that can't matter tonight (the 12/21 review's finding 4)
 
 - **What:** (1) `src/situations/duos.js`: tonight's assist-duo line names both players in `needs`, so it goes when either is Out or Doubtful, or has been traded. (2) `src/anticipate/tonight.js` `earlyLines` (and its twin in `docs/lib`): "left 12/18 … and didn't return" goes once he has played again, read from the games the step already has (`seasonGames`). (3) `src/situations/onfile.js` `comboLines`, `ONFILE.runShelf` 14: a combined-line run that ended more than 14 days ago is not said; it still counts in the places, and the player's current run can take the line.

@@ -15894,6 +15894,21 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.370.77 (finding 4): a combined-line run that ended more than 14 days ago is off the list (Dončić's nine 30-5-5 games, 40 days on), still counts in the places, and gives way to his current run", S({ at14, at15, live, ongoing, noDay }));
 }
 
+// ---------- 0.370.78: a run told in the past with its dates in brackets is over (the 12/22/26 review, finding 1) ----------
+{
+  const F78 = await import("../src/notes/facts.js");
+  const walter = "Made career-high 20 consecutive starts (Oct. 25 - Dec. 7).", clips = "Dished out 5+ assists in 13 straight games (10/23 - 11/19), joins Harden & Paul as one of just three Clips to do this in last 10 yrs.";
+  const live = "Has scored 20+ points in seven straight games (Nov. 20 - Dec. 10).", bare = "Has made 3+ three-point field goals in 12 consecutive games.";
+  const keys = ["starter", "min", "pts"], start = (d, s) => ({ d, opp: "MIL", home: true, pf: 110, pa: 100, pl: { 7: [s, 30, 10] } });
+  const box = { team: "TOR", keys, names: { 7: "Ja'Kobe Walter" }, games: [["2026-12-05", 1], ["2026-12-07", 1], ["2026-12-10", 0], ["2026-12-13", 1], ["2026-12-16", 0], ["2026-12-20", 0]].map(([d, s]) => start(d, s)) };
+  const [w] = F78.annotate([{ text: walter, player: "Ja'Kobe Walter", playerId: "7", how: "bio" }], { box, today: "2026-12-22" });
+  const cut = F78.trimLines([w], { box, today: "2026-12-22", floor: 0 });
+  ok(F78.describe(walter, { player: "Ja'Kobe Walter" }).type !== "streak" && !/if he plays tonight/.test(w?.hook?.text || "") && F78.statedStreak(clips) === null && F78.describe(clips, { player: "X" }).type !== "streak"
+    && F78.statedStreak(live)?.n === 7 && F78.describe(bare, { player: "X" }).tag === "Active streak · 12" && !cut.keep.length && /15 days ago/.test(cut.trimmed?.[0]?.trimmed || JSON.stringify(cut.trimmed)),
+    "0.370.78 (the 12/22 review, finding 1): a run told in the past with its span of dates in brackets (Walter's \"20 consecutive starts (Oct. 25 - Dec. 7)\") is over: no live hook, aged from its last date; a present-tense run with a bracketed span is still counted by the box scores",
+    JSON.stringify({ type: w?.type, tag: w?.tag, hook: w?.hook || null, kept: cut.keep.length, trimmed: (cut.trimmed || []).map((l) => l.trimmed) }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
