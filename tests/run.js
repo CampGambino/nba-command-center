@@ -15909,6 +15909,41 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ type: w?.type, tag: w?.tag, hook: w?.hook || null, kept: cut.keep.length, trimmed: (cut.trimmed || []).map((l) => l.trimmed) }));
 }
 
+// ---------- 0.370.79: five notes numbers with no correction shown (the 12/22/26 review, finding 2) ----------
+{
+  const F79 = await import("../src/notes/facts.js"), C79 = await import("../src/notes/career.js"), S = JSON.stringify;
+  const keys = ["starter", "min", "pts", "reb", "ast", "stl", "blk", "fg3m", "fg3a", "fgm", "fga", "ftm", "fta"];
+  // a league of three teams: each player's one row a game, made from what the test needs
+  const row = (o) => keys.map((k) => o[k] ?? (k === "min" ? 30 : k === "starter" ? 1 : 0));
+  const team = (tri, names, games) => ({ team: tri, keys, names, games: games.map((pl, i) => ({ id: `${tri}${i}`, d: `2026-12-${String(10 + i).padStart(2, "0")}`, opp: "X", home: true, pf: 100, pa: 90, pl })) });
+  const teams = {
+    DAL: team("DAL", { 1: "Daniel Gafford", 2: "Cooper Flagg" }, [{ 1: row({ blk: 3, stl: 1 }), 2: row({ pts: 31 }) }, { 1: row({ blk: 2, stl: 1 }), 2: row({ pts: 12 }) }]),
+    SAS: team("SAS", { 3: "Victor Wembanyama" }, [{ 3: row({ blk: 6, stl: 2, fg3m: 2, fg3a: 5 }) }, { 3: row({ blk: 5, stl: 2, fg3m: 1, fg3a: 5 }) }]),
+    UTA: team("UTA", { 4: "Walker Kessler" }, [{ 4: row({ blk: 4, stl: 1, fg3m: 1, fg3a: 4 }) }, { 4: row({ blk: 3, stl: 1, fg3m: 1, fg3a: 4 }) }]),
+  };
+  const league = C79.leagueTotals(teams);
+  // (1) the leader list in brackets
+  const gaf = "Is fifth in the league in blocks with 5 (Victor Wembanyama, 9; Walker Kessler, 7).";
+  const [g] = F79.annotate([{ text: gaf, player: "Daniel Gafford", playerId: "1", how: "bio" }], { box: teams.DAL, league, notesDate: "2026-12-12" });
+  // (2) steals plus blocks, no number: a place a game or by total; (3) another team's place in a "while" clause
+  const stocks = F79.annotate([{ text: "Dallas has been disruptive on defense, ranking third in the NBA in combined steals and blocks.", player: null, playerId: null, how: "team" }], { box: teams.DAL, league, notesDate: "2026-12-12" })[0];
+  const first = F79.annotate([{ text: "Dallas has been disruptive on defense, ranking first in the NBA in combined steals and blocks.", player: null, playerId: null, how: "team" }], { box: teams.DAL, league, notesDate: "2026-12-12" })[0];
+  const both = C79.rankClaims("Utah ranks first in the NBA in combined steals and blocks.", "team");
+  const other = F79.otherTeamPlaces("The Pistons rank 5th in the league this season in 3-point percentage at 37.0%, while the Thunder sit at 35.6%, 15th.", C79.rankClaims("The Pistons rank 5th in the league this season in 3-point percentage at 37.0%, while the Thunder sit at 35.6%, 15th.", "team"), "DET");
+  // (4) "first among all rookies and 8th in the NBA"; (5) "one game shy" ends a career count's conditions
+  const amongNba = C79.rankClaims("He ranks first among all rookies and 8th in the NBA in three-point percentage.", "player");
+  const amongOnly = C79.rankClaims("He ranks third among rookies in the NBA in three-point percentage.", "player");
+  const flagg = C79.careerCountClaim("Flagg has now totaled 19 career games with 30+ points, one game shy from tying LeBron James (20) for the most 30-point games by a teenager.");
+  ok(/Count check: the box scores have Victor Wembanyama 11, Walker Kessler 7 through 12\/11|Count check: the box scores have Victor Wembanyama 11 through 12\/11; the notes say 9\./.test(g?.hook?.text || "") && !/Count check:[^.]*Kessler/.test(g?.hook?.text || "")
+    && /Rank check: the box scores have DAL 3rd in steals plus blocks a game/.test(stocks?.hook?.text || "") === false && both[0]?.stat === "stocks" && both[0]?.mode === "either"
+    && other.length === 1 && other[0].team === "OKC" && other[0].said === 15 && other[0].stat === "fg3pct" && other[0].mode === "pct" && Math.abs(other[0].value - 0.356) < 1e-9
+    && /^Rank check: the box scores have DAL 3rd in steals plus blocks a game at 3\.5 through 12\/11 \(ahead: SAS 7\.5, UTA 4\.5\), 3rd by total \(7\); the notes say 1st\.$/.test(first?.hook?.text || "")
+    && amongNba.length === 1 && amongNba[0].said === 8 && amongNba[0].stat === "fg3pct" && amongOnly.length === 0
+    && flagg?.said === 19 && flagg.what === "career games with 30+ points",
+    "0.370.79 (the 12/22 review, finding 2): a leader list in brackets is recounted (only the numbers that differ); steals plus blocks is a stat, and a place with no number holds a game or by total; another team's place in a \"while\" clause is checked; \"first among all rookies and 8th in the NBA\" checks the 8th; \"one game shy\" ends a career count",
+    S({ g: g?.hook?.text || null, first: first?.hook?.text || null, stocks: stocks?.hook?.text || null, both, other, amongNba, amongOnly, flagg }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

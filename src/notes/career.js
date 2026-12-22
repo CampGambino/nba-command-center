@@ -93,7 +93,10 @@ function condition(s) {
 export function careerCountClaim(text) {
   const t = plain(text);
   if (/\bthis (?:season|year|campaign)\b|\bwith the [A-Z]|\bas an? [A-Z][a-z]+\b|\bin a [A-Z][a-z]+ uniform\b|\bsince\b|\bpostseason\b|\bplayoffs?\b/.test(t.replace(/\bsince (?:entering|joining) the (?:league|NBA)\b/gi, ""))) return null;
-  const END = String.raw`(?=\s+[–—-]\s|[.;:(]|,\s+(?:the|which|second|third|fourth|fifth|most|tied|trailing|only|behind|\d{1,2}(?:st|nd|rd|th))\b|$)`;
+  // 0.370.79 (the 12/22/26 review, finding 2: Dallas's "Flagg has now totaled 19 career games with 30+ points, one game shy from
+  // tying LeBron James (20) …" when the logs have 20): a clause that says how far he is from a mark ("one game shy", "two more
+  // away") ends the conditions, like "the second-most" does
+  const END = String.raw`(?=\s+[–—-]\s|[.;:(]|,\s+(?:the|which|second|third|fourth|fifth|most|tied|trailing|only|behind|\d{1,2}(?:st|nd|rd|th))\b|,\s+[\w-]+ (?:games?|more) (?:shy|away|short|from|behind)\b|$)`;
   let m = t.match(new RegExp(String.raw`\b(\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) career (?:regular[- ]season )?(?:games|contests|outings) (?:with|of|recording) (.+?)${END}`, "i"));
   // 0.333.6 (the 12/14/26 review, findings 5 and 7: "Robinson has made at least 5 3-pointers in 83 games in his career" when the
   // logs have 99, and Towns's "134th career game with 15+ rebounds" at 139): the same count worded two more ways
@@ -222,6 +225,9 @@ export const RANK_TEAM = [
   ["ftpct", /free[- ]throw percentage/i, "pct", "high", (T) => pctOf(T.ftm, T.fta), "free-throw percentage"],
   ["fgpct", /fi ?eld[- ]goal percentage/i, "pct", "high", (T) => pctOf(T.fgm, T.fga), "field-goal percentage"],
   ["pts", /scoring|points(?: scored)? per game|points scored/i, "pg", "high", (T) => T.ptsFor / T.gp, "points a game"],
+  // 0.370.79 (the 12/22/26 review, finding 2: Washington's "ranking seventh in the NBA in combined steals and blocks" when it is
+  // tied for 11th a game and tied for 9th by total): steals and blocks together, before either alone
+  ["stocks", /(?:combined |total )?(?:steals (?:and|plus|\+) blocks|blocks (?:and|plus|\+) steals|stocks)(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.stl + T.blk : (T.stl + T.blk) / T.gp), "steals plus blocks"],
   ["stl", /(?:total )?steals(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.stl : T.stl / T.gp), "steals"],
   ["blk", /(?:total )?blocks(?: per game)?|blocked shots(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.blk : T.blk / T.gp), "blocks"],
   ["ast", /(?:total )?assists(?: per game)?/i, "either", "high", (T, tot) => (tot ? T.ast : T.ast / T.gp), "assists"],
@@ -253,7 +259,10 @@ const PART_OF = /\bsince\b|\b(?:over|in|across) (?:his|the|their) (?:last|past|p
 const NOT_AFTER = /^\s+(?:off (?!the bench)|in the paint\b|in transition\b|on (?:drives|cuts|pull-ups|post-ups|isolations?|the (?:fast )?break|the offensive glass|second chances)\b|from (?:the corner|mid|isolation)|via\b)/i;
 export function rankClaims(text, who = "team") {
   const t = plain(text).replace(/[’]/g, "'");
-  if (PART_OF.test(t)) return [];
+  // 0.370.79 (the 12/22/26 review, finding 2: Oklahoma City's "He ranks first among all rookies and 8th in the NBA in three-point
+  // percentage" for Bennett Stirtz, 10th, went unchecked): "among …" right after a place of its own is that place's group only;
+  // the NBA place joined to it by "and" is the league's
+  if (PART_OF.test(t.replace(new RegExp(`\\b(?:${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th)) among (?:all |the )?[a-z' -]+?(?= and (?:the )?(?:${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th)) (?:in|among) the (?:NBA|league)\\b)`, "gi"), ""))) return [];
   const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`;
   const marks = [];
   for (const m of t.matchAll(/\b(?:leads?|leading|pac(?:es|ing)|tops?) (?:the|all of the) (?:NBA|league)\b(?:\s+this season)?(?:\s+in\b)?/gi)) marks.push({ at: m.index, end: m.index + m[0].length, said: 1, tied: false });
@@ -284,7 +293,9 @@ export function rankClaims(text, who = "team") {
         const v = /^\s*\((\.\d{3}|\d{1,3}(?:,\d{3})?(?:\.\d{1,2})?)\s*(%| percent)?/.exec(seg.slice(m.index + m[0].length));
         const raw = v ? v[1].replace(/,/g, "") : null, per = /per game/i.test(m[0]), total = /^total /i.test(m[0]);
         // which number it is: a percentage as printed (.328 or 47.8%), a per-game number (a decimal) or a total (a whole number)
-        const mode = kind === "pct" ? "pct" : kind === "pg" ? "pg" : per ? "pg" : total ? "tot" : raw == null ? null : /\./.test(raw) ? "pg" : "tot";
+        // 0.370.79: a team's place in a stat that can be a total or a rate, with no number printed and neither word: "either"
+        // (checked both ways; the notes' place holds when it is either one). A player's keeps no mode, as before.
+        const mode = kind === "pct" ? "pct" : kind === "pg" ? "pg" : per ? "pg" : total ? "tot" : raw == null ? (who === "team" ? "either" : null) : /\./.test(raw) ? "pg" : "tot";
         const st = benchSubject && stat === "pts" ? "bench" : stat;
         if (benchSubject && st !== "bench") continue;   // another stat of the bench alone is not in the team's totals
         // lead: the stat named right after the place (the one a tag made from that place is about)
