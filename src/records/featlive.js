@@ -97,9 +97,11 @@ export function featLive(board, me, before, l) {
   if (!s || s.length !== 1 || s[0][1] > (FEAT_STEP[s[0][0]] || 0)) return null;
   if (board.max) return null;                         // a ceiling: only said once it stands
   const m = featMove(board, me, before);
-  return m ? { warn: { k: s[0][0], more: s[0][1], move: m } } : null;
+  return m ? { warn: { k: s[0][0], more: s[0][1], now: Number(l[s[0][0]]) || 0, move: m } } : null;
 }
-export const featWarnText = (board, w) => `${say(w.k, w.more)} from ${w.move.text.replace(/^his /, "his ")}`;
+// bridge v105 (the user's rule, in NBA Live's note of 12/21: no "N to go" on any card, in any wording): tonight's number and
+// what the game would be, not the difference. Was "3 points from his 157th 30-10-5 game, tying Old Guard for 2nd all-time".
+export const featWarnText = (board, w) => (w.now != null ? `at ${say(w.k, w.now)}: ${w.move.text}` : `${say(w.k, w.more)} from ${w.move.text}`);
 
 // ---- streaks ----
 /** Does a line meet a streak's tests? */
@@ -119,6 +121,24 @@ export function streakShort(tests, l) {
   return out;
 }
 export const shortText = (L) => L.map(([k, m]) => say(k, m)).join(" and ");
+/**
+ * bridge v105 (NBA Live's note of 12/21, JJ's go: "drop the 'N short of' part and show tonight's numbers and what the streak
+ * needs instead"): tonight's numbers in the stats a streak still needs, for the STREAK IN DANGER card. A stat test: that
+ * stat. A double-double or triple-double: his two or three highest of points, rebounds, assists, steals and blocks.
+ * -> [[stat, tonight's number]]; nowText words them ("12 points and 7 rebounds").
+ */
+export function streakNow(tests, l) {
+  const out = [], seen = new Set(), add = (k) => { if (!seen.has(k)) { seen.add(k); out.push([k, Number(l[k]) || 0]); } };
+  for (const x of tests || []) {
+    if (x && x.k) { if ((Number(l[x.k]) || 0) < x.min) add(x.k); }
+    else if (x === "dd" || x === "td") {
+      const tens = ["pts", "reb", "ast", "stl", "blk"].map((k) => [k, Number(l[k]) || 0]).sort((a, b) => b[1] - a[1]);
+      if (tens.filter((t) => t[1] >= 10).length < (x === "dd" ? 2 : 3)) for (const t of tens.slice(0, x === "dd" ? 2 : 3)) add(t[0]);
+    }
+  }
+  return out;
+}
+export const nowText = (L) => L.map(([k, v]) => say(k, v)).join(" and ");
 
 // ---- 0.166.0: a player's runs, weighed by how rare their length is (the bars are worked out by the build:
 // src/records/streakbars.js; a run: { tests, label, n, bar }) ----
@@ -142,7 +162,7 @@ export function runCard(runs, l, { fin = false, late = false, quiet = false } = 
   // of ours is not added to it. A round mark of a long run and the league leader's card are rare enough to keep.
   const marks = R.filter((r) => streakMet(r.tests, l) && runMark(r, r.n + 1) && (!quiet || r.everyGame || runStep(r.bar) > 1)).sort(far);
   if (fin && unmet.length) return { kind: "ends", run: unmet[0], n1: unmet[0].n, also: unmet.slice(1) };
-  if (!fin && late && unmet.length) return { kind: "danger", run: unmet[0], n1: unmet[0].n + 1, short: streakShort(unmet[0].tests, l), also: unmet.slice(1) };
+  if (!fin && late && unmet.length) return { kind: "danger", run: unmet[0], n1: unmet[0].n + 1, short: streakShort(unmet[0].tests, l), now: streakNow(unmet[0].tests, l), also: unmet.slice(1) };
   if (marks.length) return { kind: "extended", run: marks[0], n1: marks[0].n + 1, also: marks.slice(1) };
   return null;
 }

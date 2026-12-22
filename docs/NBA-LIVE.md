@@ -311,6 +311,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   **v104 (0.370.67; the user's report of 12/21, "mitchell passed garland the previous game"):** a notes milestone or
   pass the Watch List has as reached before tonight makes no `cc-<ESPN player id>-<game>-watch` card, and a kept
   "🎉" card of a mark not reached in this game is not put back after a refresh. No new key, no new field.
+  **v105 (0.370.70; NBA Live's note of 12/21 with JJ's go):** no card counts down in any wording. ⚠️ STREAK IN DANGER
+  says tonight's numbers and what the streak needs ("Jayson Tatum (BOS) — 25 points, needs 35+ points for 4 straight
+  games, 3:53 left in the 4th"; "; also at risk: …" for a second run). The two 👀 ON THE VERGE cards say "at N …" and
+  the game or line it would be ("at 4 blocks: his 65th 5-block game, tying …"; "at 11 assists: 34 points, 19 rebounds
+  and 13 assists has been done once since 1973-74"). A stat line's word is singular for a count of 1 ("1 STEAL
+  TONIGHT", "1 3-POINTER TONIGHT"). Words only: same keys, same icons, `chase` unchanged, no new field.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched

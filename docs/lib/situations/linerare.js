@@ -184,7 +184,7 @@ export function liveRare(data, l, { exclude = null } = {}) {
         const t = notable(c0.keys, Object.assign({}, l, { [k]: (Number(l[k]) || 0) + d }));
         if (c0.keys.filter((x) => t[x] > 0).length < 2) continue;
         const w2 = pastCount(data, c0.id, t, exclude);
-        if (w2) { const keys = needed(data, c, t, w2.length, exclude); warn.push({ id: c0.id, stat: k, more: d, n: w2.length, keys, line: phrase(keys, t) }); break; }
+        if (w2) { const keys = needed(data, c, t, w2.length, exclude); warn.push({ id: c0.id, stat: k, more: d, now: Number(l[k]) || 0, n: w2.length, keys, line: phrase(keys, t) }); break; }
       }
     }
   }
@@ -217,6 +217,9 @@ export function ordinal(n) { return ord(n); }
 /** "no one else since 1993-94" / "the 3rd time since 1993-94". */
 export function countText(n, from = "1993-94") { return n === 0 ? `no one else has done that since ${from}` : `the ${ord(n + 1)} time since ${from}`; }
 export function warnText(w, from = "1993-94") {
-  const more = `${w.more} more ${WORD[w.stat][w.more === 1 ? 0 : 1]}`;
-  return `${more} would make it ${w.line}: ${w.n === 0 ? `no one has done that since ${from}` : `done ${w.n === 1 ? "once" : `${w.n} times`} since ${from}`}`;
+  // bridge v105 (the user's rule, restated in NBA Live's note of 12/21: "no 'N to go' on any card, in any wording"): tonight's
+  // number and the line it would make, not the difference. Was "2 more assists would make it 34 points, 19 rebounds and 13
+  // assists: done once since 1973-74".
+  const now = w.now != null ? `at ${w.now} ${WORD[w.stat][w.now === 1 ? 0 : 1]}: ` : "";
+  return `${now}${w.line} has been done ${w.n === 0 ? `by no one since ${from}` : `${w.n === 1 ? "once" : `${w.n} times`} since ${from}`}`;
 }

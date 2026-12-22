@@ -4003,7 +4003,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 104;/.test(br) && /\{"version": 104\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 105;/.test(br) && /\{"version": 105\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -8163,7 +8163,7 @@ await bridgeChecks(ok, root);
     "odd lines, 4 or more in all five columns (0.180.0; the user, 11/28, of Cooper Flagg's \"34 points, 7 rebounds, 8 assists, 5 steals and 4 blocks · About 1.6 a season\": \"why werent steals and blocks considered when determining odd lines\"): the count on the card is of the games with at least HIS five numbers (no one else, for 34-7-8-5-4), not of every 4-4-4-4-4; the latest such games are the ones on the back; without the list the rule's own rate is said, as before",
     JSON.stringify({ flagg: flagg && [O.shortNote(flagg), flagg.before], low: low && [O.shortNote(low), low.recent] }));
   const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), hist = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "odd-lines-history.json"), "utf8"));
-  ok(/R\.liveHits\(l, x, O\.t, O\.from, \(O\.own \|\| \{\}\)\[String\(p\.id\)\] \|\| null, O\.x5 \|\| null\)/.test(br) && /fmtAlertStatLine\(oddCols\(l, h\.say\)\)/.test(br) && /cols\.push\(\[l\.stl, "STL"\]\)/.test(br) && /cols\.push\(\[l\.blk, "BLK"\]\)/.test(br) && /cols\.push\(\[l\.fg3m, "3PM"\]\)/.test(br)
+  ok(/R\.liveHits\(l, x, O\.t, O\.from, \(O\.own \|\| \{\}\)\[String\(p\.id\)\] \|\| null, O\.x5 \|\| null\)/.test(br) && /statLineOf\(oddCols\(l, h\.say\)\)/.test(br) && /cols\.push\(\[l\.stl, "STL"\]\)/.test(br) && /cols\.push\(\[l\.blk, "BLK"\]\)/.test(br) && /cols\.push\(\[l\.fg3m, "3PM"\]\)/.test(br)
     && Array.isArray(hist.x5) && hist.x5.length === hist.t["x5.4"].n && hist.x5.every((r) => r.slice(0, 5).every((v) => v >= 4))
     && /ownBars\(\{ games \}\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
     "odd lines reach NBA Live whole (bridge v42): the build writes the user's bars (`own`) and every 4+-in-all-five line (`x5`: the history keeps all of them, as many as its count) into oddlive.json and the bridge hands both to the rule; the numbers under an odd line add STL, BLK and 3PM when the line names them",
