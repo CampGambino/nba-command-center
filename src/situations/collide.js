@@ -31,8 +31,24 @@ function pctRank(games, tri, side) {
     for (const x of list) { if (x[side].fg3m3 == null) continue; m += x[side].fg3m3[0]; a += x[side].fg3m3[1]; }
     return [t, a >= 100 ? (100 * m) / a : null];
   }).filter(([, v]) => v != null).sort((p, q) => q[1] - p[1]);
-  const i = rows.findIndex(([t]) => t === tri);
-  return i < 0 ? null : { rank: i + 1, of: rows.length, v: rows[i][1] };
+  return placeAt(rows, tri);
+}
+/**
+ * 0.370.84 (the 12/22/26 review, finding 4: "The Raptors grab 41.0 rebounds a game (3rd-fewest in the NBA)" when Toronto and
+ * Detroit both have 1,147 in 28 games; its rule: "a place equal to another team's number is said as a tie"): a team's place by
+ * the number as the line prints it (one decimal), from the top (rank) and from the bottom (low), and how many share it.
+ * rows: [[team, value]] sorted high to low.
+ */
+/** A's own end of a stat against B's end of what it allows: "Strength meets weakness" and so on (0.370.84). */
+export function edgeLabel(ea, eb, k) {
+  const goodA = (ea === "top") !== (k === "tov"), goodB = (eb === "bottom") !== (k === "tov");
+  return `${goodA ? "Strength" : "Weakness"} meets ${goodB ? "strength" : "weakness"}`;
+}
+export function placeAt(rows, tri) {
+  const shown = (v) => Math.round(v * 10) / 10, me = rows.find(([t]) => t === tri);
+  if (!me) return null;
+  const v = shown(me[1]), above = rows.filter(([, x]) => shown(x) > v).length, below = rows.filter(([, x]) => shown(x) < v).length;
+  return { rank: above + 1, low: below + 1, shared: rows.filter(([, x]) => shown(x) === v).length, of: rows.length, v: me[1] };
 }
 // box column indexes: fgm, fga, fg3m, fg3a, ftm, fta, oreb, dreb, ast, stl, blk, tov, pf
 const STATS = [
@@ -166,8 +182,8 @@ export function collisions({ rows = [], tonight = [], past = null } = {}) {
     const s = STATS.find((x) => x.k === k);
     const avg = Object.entries(games).map(([t, list]) => { const v = list.map((x) => x[side][s.k]).filter((y) => y != null); return [t, v.length ? v.reduce((a, b) => a + b, 0) / v.length : null]; }).filter(([, v]) => v != null);
     avg.sort((a, b) => (high ? b[1] - a[1] : a[1] - b[1]));
-    const i = avg.findIndex(([t]) => t === tri);
-    return i < 0 ? null : { rank: i + 1, of: avg.length, v: avg[i][1] };
+    const r = placeAt(high ? avg : [...avg].reverse(), tri);
+    return r && !high ? { ...r, rank: r.low, low: r.rank } : r;
   };
   for (const g of tonight || []) {
     const items = [];
@@ -200,7 +216,8 @@ export function collisions({ rows = [], tonight = [], past = null } = {}) {
       // the opponent's season average on the mirror side (its defense for an offense's run, its offense for a defense's)
       const rk = rankOf(s.k, mirror, B, true);
       const verb = (mirror === "opp" ? s.opp : s.own).replace(/^scored$/, "score").replace(/^made$/, "make").replace(/^grabbed$/, "grab").replace(/^committed$/, "commit").replace(/^taken$/, "take").replace(/^had$/, "have").replace(/^allowed$/, "allow").replace(/^given up$/, "give up").replace(/^forced$/, "force");
-      const opp = rk ? `; the ${nick(B)} ${verb} ${rk.v.toFixed(1)} ${s.unit} a game (${(rk.rank <= Math.ceil(rk.of / 2) ? `${ord(rk.rank)}-most` : `${ord(rk.of + 1 - rk.rank)}-fewest`).replace(/^1st-/, "")})` : "";
+      const tie = rk && rk.shared > 1 ? "tied for " : "";
+      const opp = rk ? `; the ${nick(B)} ${verb} ${rk.v.toFixed(1)} ${s.unit} a game (${tie}${(rk.rank <= Math.ceil(rk.of / 2) ? `${ord(rk.rank)}-most` : `${ord(rk.low)}-fewest`).replace(tie ? /^$/ : /^1st-/, "")})` : "";
       const text = `${say(A, r)} (${context(r, games, A, past, share)})${opp}.`;
       items.push({ kind: "matchup", collide: true, edge: true, team: A, tag: `Run · ${s.unit}`, text: text.charAt(0).toUpperCase() + text.slice(1),
         score: Math.round((1.8 + Math.min(1.2, r.surprise / 5) + (s.k === "pts" ? 0.2 : 0)) * 100) / 100, runs: [r], how: "lone", stat: s.k, table: runTable(games, r, A, runTitle(r)),
@@ -211,17 +228,23 @@ export function collisions({ rows = [], tonight = [], past = null } = {}) {
     for (const [A, B] of [[g.away, g.home], [g.home, g.away]]) for (const s of [...STATS, PCT3]) {
       const ra = s.pct ? pctRank(games, A, "own") : rankOf(s.k, "own", A, true), rb = s.pct ? pctRank(games, B, "opp") : rankOf(s.k, "opp", B, true);
       if (!ra || !rb) continue;
-      const end = (r) => (r.rank <= COLLIDE.ends ? "top" : r.rank > r.of - COLLIDE.ends ? "bottom" : null), ea = end(ra), eb = end(rb);
+      const end = (r) => (r.rank <= COLLIDE.ends ? "top" : r.low <= COLLIDE.ends ? "bottom" : null), ea = end(ra), eb = end(rb);
       if (!ea || !eb) continue;
-      const place = (r) => (r.rank <= COLLIDE.ends ? `${ord(r.rank)}-most` : `${ord(r.of + 1 - r.rank)}-fewest`).replace("most", s.pct ? "highest" : "most").replace("fewest", s.pct ? "lowest" : "fewest").replace(/^1st-/, "");
+      // a place shared with another team is said as a tie ("tied for 3rd-fewest"); "the most" only when alone
+      const place = (r) => { const top = end(r) === "top", n = top ? r.rank : r.low, tie = r.shared > 1;
+        return `${tie ? "tied for " : ""}${n === 1 ? (tie ? "the " : "") : `${ord(n)}-`}${top ? (s.pct ? "highest" : "most") : (s.pct ? "lowest" : "fewest")}`; };
       const fmt = (v) => (s.pct ? `${v.toFixed(1)}%` : v.toFixed(1));
-      const how = ea === eb ? (ea === "top" ? "Both ends high" : "Both ends low") : "Strength meets strength";
+      // 0.370.84 (the 12/19/26 review, finding 11: "Strength meets strength · three-point shooting: The Hawks shoot 33.3% on threes
+      // (lowest in the NBA); the Magic allow 37.2% (3rd-highest)"; its rule: "name the label by good and bad. Allowing a high
+      // number is a weakness"): A's side is good when it is high (turnovers: low); B's, what it allows, is good when it is low
+      // (turnovers forced: high)
+      const how = edgeLabel(ea, eb, s.k);
       const ownV = { pts: "score", fg3m: "make", reb: "grab", tov: "commit", fta: "take", ast: "have", fg3pct: "shoot" }[s.k], oppV = s.k === "tov" ? "force" : "allow";
       const text = s.pct
         ? `The ${nick(A)} shoot ${fmt(ra.v)} on threes (${place(ra)} in the NBA); the ${nick(B)} allow ${fmt(rb.v)} (${place(rb)}).`
         : `The ${nick(A)} ${ownV} ${fmt(ra.v)} ${s.unit} a game (${place(ra)} in the NBA); the ${nick(B)} ${oppV} ${fmt(rb.v)} (${place(rb)}).`;
       items.push({ kind: "matchup", collide: true, edge: true, team: A, tag: `${how} · ${s.unit}`, text, how: "rank", stat: s.k,
-        score: Math.round((1.9 + 0.12 * (2 * COLLIDE.ends - Math.min(ra.rank, ra.of + 1 - ra.rank) - Math.min(rb.rank, rb.of + 1 - rb.rank)) + (s.k === "pts" ? 0.2 : 0)) * 100) / 100 });
+        score: Math.round((1.9 + 0.12 * (2 * COLLIDE.ends - Math.min(ra.rank, ra.low) - Math.min(rb.rank, rb.low)) + (s.k === "pts" ? 0.2 : 0)) * 100) / 100 });
     }
     items.sort((a, b) => b.score - a.score);
     // one line a stat a game (the strongest), then the cap

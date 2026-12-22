@@ -16049,6 +16049,21 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify(walk83));
 }
 
+// ---------- 0.370.84: the matchup edge's places by the printed number, ties said, and its label by good and bad ----------
+// (the 12/22/26 review, finding 4: the Raptors' "3rd-fewest" rebounds, level with Detroit; the 12/19 review, finding 11:
+// "Strength meets strength" on two weaknesses)
+{
+  const C84 = await import("../src/situations/collide.js");
+  const rows = [["E", 50], ["D", 48], ["C", 46], ["B", 44], ["A", 42], ["WAS", 41], ["DET", 40.42], ["TOR", 40.38]];
+  const tor = C84.placeAt(rows, "TOR"), was = C84.placeAt(rows, "WAS"), e = C84.placeAt(rows, "E"), near = C84.placeAt([["X", 17.14], ["Y", 17.06], ["Z", 16.4]], "Y");
+  ok(tor.low === 1 && tor.shared === 2 && tor.rank === 7 && was.low === 3 && was.shared === 1 && e.rank === 1 && e.shared === 1 && near.rank === 1 && near.shared === 2
+    && C84.edgeLabel("bottom", "top", "reb") === "Weakness meets weakness" && C84.edgeLabel("bottom", "top", "tov") === "Strength meets strength"
+    && C84.edgeLabel("top", "top", "pts") === "Strength meets weakness" && C84.edgeLabel("bottom", "bottom", "ast") === "Weakness meets strength"
+    && C84.edgeLabel("top", "bottom", "fg3pct") === "Strength meets strength",
+    "0.370.84 (the 12/22 review, finding 4; the 12/19 review, finding 11): a matchup edge's place is by the number as printed (17.14 and 17.06 both print 17.1) and a shared one counts as a tie; the label says strength or weakness for each side (few rebounds grabbed and many allowed are both weaknesses; few turnovers committed and many forced are both strengths)",
+    JSON.stringify({ tor, was, near }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
