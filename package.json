@@ -1,6 +1,6 @@
 {
   "name": "nba-command-center",
-  "version": "0.370.66",
+  "version": "0.370.67",
   "private": true,
   "type": "module",
   "description": "Standalone NBA Command Center: anticipates milestones and storylines from game notes and league data",

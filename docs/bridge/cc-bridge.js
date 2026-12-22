@@ -281,7 +281,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 103;
+  var VERSION = 104;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1580,6 +1580,12 @@ function teamStake(t, g) {
         // 2. Chases and passes from the notes that NBA Live doesn't know, gated.
         if (!p) return;
         if (boardOwns(i)) return;   // v92: the records' live card tells this list's passes (see boardOwns)
+        // v104 (the user, 12/21, of "🎉 PASSED · Donovan Mitchell (CLE) — passes D. Garland (#3) in franchise history
+        // (3-pointers) · 1 3-POINTERS TONIGHT": "mitchell passed garland the previous game, why is this appearing in this
+        // game?"): a mark he reached before tonight (the Watch List's need of 0 or less: 958 against a target of 957,
+        // "reached in the 1 game(s) since the notes") is not tonight's story. It was not counted as reached tonight, but it
+        // fell through the "near the mark" gates, and the card's own arithmetic (need minus tonight's) then called it passed.
+        if (!(i.need > 0)) return;
         var reachedTonight = i.need > 0 && v >= i.need;
         // v8: a mark this page showed as reached and a stat change has since undone (an assist or a rebound given to
         // someone else, a three ruled a two) stays on the card, said plainly, live or final.
@@ -4333,6 +4339,16 @@ function teamStake(t, g) {
   // longer has, are left out; at a final a foul card loses "on the bench since …". -> [card, ended words or null], or
   // null to leave the card out.
   function keptNow(key, e, game) {
+    // v104: a kept milestone card that says a mark was reached (🎉) goes back only when some mark of his in tonight's
+    // Watch List is reached in this game by the box score as it stands; the card of a mark reached before tonight is left
+    // out (it was kept by v103 and earlier, and a refresh would have put it back)
+    var w = /^cc-(\d+)-.+-watch$/.exec(key);
+    if (w && e[1] == null && game && game.boxscore && /^🎉/.test(String(e[0] && e[0].icon || ""))) {
+      var q = null;
+      ["away", "home"].forEach(function (sd) { (game.boxscore[sd] || []).forEach(function (x) { if (x && String(x.id) === w[1]) q = x; }); });
+      var any = (state.items || []).some(function (i) { if (String(i.espnId) !== w[1] || !(i.need > 0) || !q) return false; var v = tonightValue(i, q); return v !== null && v >= i.need; });
+      if (!any) return null;
+    }
     var m = /^cc-(in|ret|ft)-([^-]+)-/.exec(key);
     if (!m || e[1] != null || !game || !game.boxscore) return [e[0], e[1]];
     var id = m[2], p = null, fin = game.status === "final";

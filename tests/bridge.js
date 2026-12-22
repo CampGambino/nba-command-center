@@ -1665,7 +1665,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 103,
+        && r.ctx.CC_BRIDGE.version === 104,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1971,6 +1971,27 @@ export async function bridgeChecks(ok, root, deps = {}) {
       ok(!wrongN.concat(wrongR).some((x) => /TAKEN BACK|🎉/.test(x)) && /^🎉/.test(real[0]) && /^🎉/.test(real[1]) && undone[0] === "↩️ TAKEN BACK" && undone[1] === "↩️ TAKEN BACK",
         "bridge v103: a mark one wrong read reached, whose card the second-read wait never sent, is not \"taken back\" when the right line returns (a notes milestone and a records pass); one that was on screen and is then undone still is",
         JSON.stringify({ notes: sawN, records: sawR }));
+    }
+    // v104 (the user, 12/21, with the card on screen: "🎉 PASSED · Donovan Mitchell (CLE) — passes D. Garland (#3) in franchise
+    // history (3-pointers)", "mitchell passed garland the previous game, why is this appearing in this game?"): a pass the
+    // Watch List has as reached before tonight (need -1) makes no card, with no three tonight or with one; the same list a
+    // game earlier (need 2) still chases and passes; and the false card a browser kept is not put back after a refresh.
+    {
+      const saved = watch.teams.length;
+      const it = (need, current) => item({ espnId: "703", player: "Don Mitch", kind: "pass", scope: "franchise", stat: "fg3m", label: "3-pointers", current, target: 957, need, importance: 49, pTonight: need > 0 ? 0.6 : null, reached: !(need > 0), passing: { player: "D. Garland", rank: 3 } });
+      const g = (tpm, id = "gM4") => ({ id, status: "live", period: 2, clock: "6:00", away: { tricode: "NYK", score: 50, linescores: [] }, home: { tricode: "BOS", score: 48, linescores: [] }, plays: [], boxscore: { away: [pl("703", { name: "Don Mitch", tpm })], home: [] } });
+      const cardsAt = async (need, current, tpm, extra) => { watch.teams.push({ team: "NYK", items: [it(need, current)] }); const r = run({ games: [g(tpm)], extra: extra || {} }); await flush(); r.ctx.runAlertChecks(); await flush(); watch.teams.length = saved; return r; };
+      const mine = (r) => [...r.cards.values()].filter((c) => /Don Mitch/.test(c.text)).map((c) => c.icon + " | " + c.text);
+      const before0 = mine(await cardsAt(-1, 958, 0)), before1 = mine(await cardsAt(-1, 958, 1)), chase = mine(await cardsAt(2, 955, 1)), pass = mine(await cardsAt(2, 955, 2));
+      const day = watch.today, kept = { "cc-703-gM4-watch": [{ type: "milestone", icon: "🎉 PASSED", text: "Don Mitch (NYK) — passes D. Garland (#3) in franchise history (3-pointers)", gameId: "gM4", live: true, t: 800, wt: Date.now() - 600e3 }, null, Date.now() - 600e3, day] };
+      const mem = { "cc-bridge-cards": JSON.stringify(kept) }, store = { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } };
+      const back = await cardsAt(-1, 958, 1, { localStorage: store });
+      const mem2 = { "cc-bridge-cards": JSON.stringify(kept) }, store2 = { getItem: (x) => (x in mem2 ? mem2[x] : null), setItem: (x, v) => { mem2[x] = String(v); } };
+      const real = await cardsAt(2, 955, 2, { localStorage: store2 });
+      ok(!before0.length && !before1.length && chase.length === 1 && /^🎯|^👀/.test(chase[0]) && /D\. Garland/.test(chase[0]) && pass.length === 1 && /^🎉 PASSED \| Don Mitch \(NYK\) — passes D\. Garland \(#3\) in franchise history/.test(pass[0])
+        && !mine(back).length && back.ctx.CC_BRIDGE.state.restoredLeftOut === 1 && !("cc-703-gM4-watch" in JSON.parse(mem["cc-bridge-cards"])) && mine(real).length === 1 && /^🎉 PASSED/.test(mine(real)[0]),
+        "bridge v104: a notes pass reached before tonight (the Watch List's need at 0 or under) makes no card, whatever he does tonight; a pass still ahead of him chases and is passed as before; a kept \"🎉 PASSED\" card of a mark not reached in this game is not put back after a refresh",
+        JSON.stringify({ before0, before1, chase, pass, back: mine(back), left: back.ctx.CC_BRIDGE.state.restoredLeftOut, real: mine(real) }));
     }
     //    A game standing still (the final): taken on a later cycle once 20 seconds have passed.
     const clockF = { now: 2e12 }, gF2 = live("gF2", { status: "final", period: 4, clock: "0:00", boxscore: { away: [pl("702", { name: "Hold Man", pts: 15 })], home: [] } }), rf = run({ games: [gF2], hold: true, clock: clockF }); await flush();
