@@ -2422,7 +2422,10 @@ await bridgeChecks(ok, root);
     // 0.224.1: the Spotlight tile's number for such a line is the run, not the first opponent's record
     const ixB = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), biB = ixB.indexOf("function bigNum"), bigNumB = new Function(`${ixB.slice(biB, ixB.indexOf("\n}\n", biB) + 2)}; return bigNum;`)();
     ok(JSON.stringify(bigNumB(by.MIL.text)) === '["3","straight wins"]' && JSON.stringify(bigNumB(by.AAA.text)) === '["2","straight losses"]' && JSON.stringify(bigNumB("UTA has won 2 straight: a win tonight would be its first 3-game winning streak since 11/11")) === '["2","straight wins"]'
-      && bigNumB("DET 1-2 in 3 games")?.[0] === "1-2" && JSON.stringify(bigNumB("OKC has won 12 straight games")) === '["12","straight"]',
+      && bigNumB("DET 1-2 in 3 games")?.[0] === "1-2" && JSON.stringify(bigNumB("OKC has won 12 straight games")) === '["12","straight"]'
+      // 0.370.80 (the 12/22 review, finding 5): a run of season series is not a run of wins
+      && JSON.stringify(bigNumB("Season series · 8 straight: The Raptors have won 8 straight season series against the Wizards (this season: 1-1).")) === '["8","straight season series won"]'
+      && JSON.stringify(bigNumB("Road streak · 4: The Pistons have won 4 straight road games against the 76ers.")) === '["4","straight wins"]',
       "0.224.1 (the user, 12/3: \"why is this number 11-11?\"): the tile over \"MIL has won 3 straight, beating OKC (11-11)…\" says 3 straight wins, not the first opponent's record; a plain record line still shows its record",
       JSON.stringify([bigNumB(by.MIL.text), bigNumB(by.AAA.text)]));
   }

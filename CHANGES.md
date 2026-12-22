@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.80 (2026-12-22): the Spotlight's "8 straight wins" over a run of season series (the 12/22 review's finding 5)
+
+- **What:** `docs/index.html` `bigNum`: "won (lost) N straight season series" gives the tile "N straight season series won (lost)", not "N straight wins". Every other "won N straight …" keeps "straight wins".
+- **Why:** `claude/site-review-2026-12-22.md`, finding 5; the user, 12/22, with a screenshot of tile #13 (TOR @ WAS): "the 8 straight wins is still listed". The Raptors and Wizards are 1-1 this season.
+- **Test:** two more cases in the 0.224.1 check of `tests/run.js` (the season-series line, and "won 4 straight road games" still "straight wins"); it fails on 0.370.79's page. Suite without the notes PDFs 1,851 passed, 0 failed.
+- **Measured:** every "won/lost N straight …" line on the pages of 12/8 to 12/22 (125 distinct): 7 are season-series lines (OKC-PHX, DAL-POR, LAL-NOP, MIL-DAL, GSW-MEM, NYK-WAS, PHI-CHA, TOR-WAS) and change; at home, on the road, road games and "against" lines keep "straight wins". Seen on a local copy of today's page: #13 reads "8 straight season series won".
+- **Unproven / not done:** not seen on the live page yet.
+
 ## 0.370.79 (2026-12-22): five notes numbers shown with no correction (the 12/22 review's finding 2)
 
 - **What:** `src/notes/career.js`, `src/notes/facts.js`. (1) `careerCountClaim`: a clause saying how far he is from a mark ("one game shy", "two more away") ends the conditions, so "19 career games with 30+ points, one game shy from tying LeBron James (20)" is counted. (2) `listedLeaders`, `checkListedLeaders`: the players a place is given among, each with his number in brackets ("in blocks with 40 (Victor Wembanyama, 96; Walker Kessler, 55; …)"), are recounted, and only the numbers that differ are named. (3) `RANK_TEAM` "stocks": steals and blocks together; a team's place with no number printed in a stat that is a total or a rate is checked both ways (`mode` "either") and holds if it is either; the note gives the place a game and by total. (4) `rankClaims`: "first among all rookies and 8th in the NBA in three-point percentage" checks the 8th (the "among" belongs to the first place only). (5) `otherTeamPlaces`: another team's place in a "while …" clause ("while the Thunder sit at 35.6%, 15th") is checked with its own stat, else the sentence's.
