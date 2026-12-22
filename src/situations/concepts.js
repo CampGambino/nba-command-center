@@ -487,7 +487,7 @@ export function fisher(a, n, c, m) {
 // team's games since the date is in the comparison, however few that is. SINCE.games (3, Claude's) no longer keeps anyone
 // out of it: it only decides whether the leader gets a line. When the real leader has fewer, no one "leads since" that
 // date, and the finder's longer stretches are tried as before.
-export const SINCE = { days: [7, 10, 14, 21, 28, 35, 42, 56], share: 2 / 3, games: 3, part: 0.6 };
+export const SINCE = { days: [7, 10, 14, 21, 28, 35, 42, 56], share: 2 / 3, games: 3, part: 0.6, overGames: 2 };
 const SINCE_STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["stl", "steals"], ["blk", "blocks"], ["fg3m", "threes"]];
 /** Games a player needs to count a game over a stretch in which his team played `teamGames`. */
 export const sinceNeed = (teamGames) => Math.max(1, Math.ceil(SINCE.share * teamGames - 1e-9));
@@ -512,7 +512,14 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     const ranked = pool.filter(ok).map(([id, gs]) => { const t = gs.reduce((a, x) => a + x[k], 0); return [id, mode === "avg" ? t / gs.length : t, gs.length]; }).sort((a, b) => b[1] - a[1]);
     const shown = (v) => (mode === "avg" ? v.toFixed(1) : String(Math.round(v)));   // as the line prints it
     if (mode === "avg" && ranked[0] && ranked[0][2] < SINCE.games) return null;   // 0.333.5: the real leader has too few games for a line, and nobody else leads
-    return ranked[0] && (!ranked[1] || ranked[0][1] > ranked[1][1]) ? { id: ranked[0][0], v: ranked[0][1], g: ranked[0][2], next: ranked[1], tied: ranked[1] ? ranked.slice(1).filter((r) => shown(r[1]) === shown(ranked[1][1])).length : 0 } : null;
+    // 0.370.68 (the 12/21 audit, finding 11: "Since 12/14, Devin Booker leads the league in points: 142 total and 35.5 a
+    // game" with Luka Dončić at 42.0 in 2 of the Lakers' games since; "Since 11/16, Desmond Bane … 4.3 a game" with Stephen
+    // Curry at 5.67 in 6): the two-thirds rule is the user's (12/3) and stands; the line now names the best player it
+    // keeps out, when his number a game is higher and he played SINCE.overGames or more (Claude's number)
+    let over = null;
+    if (mode === "avg" && ranked[0]) for (const e of pool) { if (ok(e)) continue; const gs = e[1], v = gs.reduce((a, x) => a + x[k], 0) / gs.length;
+      if (gs.length >= SINCE.overGames && v > ranked[0][1] && (!over || v > over.v)) over = { id: e[0], v, g: gs.length, team: gs[gs.length - 1].team, tg: teamGames(gs[gs.length - 1].team, from) }; }
+    return ranked[0] && (!ranked[1] || ranked[0][1] > ranked[1][1]) ? { id: ranked[0][0], v: ranked[0][1], g: ranked[0][2], next: ranked[1], tied: ranked[1] ? ranked.slice(1).filter((r) => shown(r[1]) === shown(ranked[1][1])).length : 0, over } : null;
   };
   const day = (n) => { const d = new Date(`${today || last}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
   // a stretch is only "since" when it leaves out a good part of the season (no more than SINCE.part of its days)
@@ -531,6 +538,9 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     }
   }
   const avg1 = (y) => y.toFixed(1), tot1 = (y) => String(Math.round(y)), nm = (id) => names[id] || id;
+  // 0.370.68: who the two-thirds rule keeps out of a per-game claim he would lead
+  const overSay = (o) => (o && names[o.id] ? `; under two-thirds of his team's games: ${nm(o.id)}, ${avg1(o.v)} a game in ${o.g} of ${o.team}'s ${o.tg}` : "");
+  const overCols = (o) => (o && names[o.id] ? { over: nm(o.id), overValue: Number(avg1(o.v)), overGames: o.g, overTeamGames: o.tg } : {});
   // 0.347.0 (the user, 12/14, of Curry's threes since 12/4: "could use an expanded table to show the players and totals at
   // the top"): the top ten behind a "since" line, ranked the way the line is (a game: two-thirds of his team's games)
   const topTable = (from, k, noun, mode, id) => {
@@ -558,8 +568,8 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
     if (tot.next && per.next && tot.next[0] === per.next[0] && !(tot.tied > 1) && !(per.tied > 1)) next.push(`${nm(tot.next[0])}, ${tot1(tot.next[1])} and ${avg1(per.next[1])}`);
     else { if (tot.next) next.push(nextSay(nm(tot.next[0]), tot1(tot.next[1]), tot.tied, " total")); if (per.next) next.push(nextSay(nm(per.next[0]), avg1(per.next[1]), per.tied, " a game")); }
     out.push({ kind: "shift", team: gs[gs.length - 1].team, player: names[id], key: `since|${id}|avg`, score: scoreOf(id, per.n, "avg"), table: topTable(per.from, per.k, per.noun, "tot", id),
-      cols: { stat: per.noun, mode: "both", from: per.from, value: Number(avg1(per.v)), total: Math.round(tot.v), games: per.g, next: per.next ? nm(per.next[0]) : null, nextValue: per.next ? Number(avg1(per.next[1])) : null, nextTotal: tot.next ? nm(tot.next[0]) : null, nextTotalValue: tot.next ? Math.round(tot.next[1]) : null, ...(per.tied > 1 ? { nextTied: per.tied } : {}), ...(tot.tied > 1 ? { nextTotalTied: tot.tied } : {}) },
-      text: `Since ${md(per.from)}, ${names[id]} leads the league in ${per.noun}: ${tot1(tot.v)} total and ${avg1(per.v)} a game (${pl(per.g, "game")}${next.length ? `; next: ${next.join("; ")}` : ""})` });
+      cols: { stat: per.noun, mode: "both", from: per.from, value: Number(avg1(per.v)), total: Math.round(tot.v), games: per.g, next: per.next ? nm(per.next[0]) : null, nextValue: per.next ? Number(avg1(per.next[1])) : null, nextTotal: tot.next ? nm(tot.next[0]) : null, nextTotalValue: tot.next ? Math.round(tot.next[1]) : null, ...overCols(per.over), ...(per.tied > 1 ? { nextTied: per.tied } : {}), ...(tot.tied > 1 ? { nextTotalTied: tot.tied } : {}) },
+      text: `Since ${md(per.from)}, ${names[id]} leads the league in ${per.noun}: ${tot1(tot.v)} total and ${avg1(per.v)} a game (${pl(per.g, "game")}${next.length ? `; next: ${next.join("; ")}` : ""}${overSay(per.over)})` });
     merged.add(id);
   }
   for (const mode of ["avg", "tot"]) {
@@ -567,9 +577,9 @@ export function sinceLeaderLines({ rows = [], names = {}, stars = {}, today = nu
       if (merged.has(id)) continue;
       const gs = P[id], name = names[id], v = mode === "avg" ? avg1 : tot1;
       out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `since|${id}|${mode}`, score: scoreOf(id, x.n, mode), table: topTable(x.from, x.k, x.noun, mode, id),
-        cols: { stat: x.noun, mode, from: x.from, value: Number(v(x.v)), games: x.g, next: x.next ? nm(x.next[0]) : null, nextValue: x.next ? Number(v(x.next[1])) : null, ...(x.tied > 1 ? { nextTied: x.tied } : {}) },
+        cols: { stat: x.noun, mode, from: x.from, value: Number(v(x.v)), games: x.g, next: x.next ? nm(x.next[0]) : null, nextValue: x.next ? Number(v(x.next[1])) : null, ...(mode === "avg" ? overCols(x.over) : {}), ...(x.tied > 1 ? { nextTied: x.tied } : {}) },
         text: mode === "avg"
-          ? `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${nextSay(nm(x.next[0]), v(x.next[1]), x.tied)}` : ""})`
+          ? `Since ${md(x.from)}, ${name} leads the league in ${x.noun} a game (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${nextSay(nm(x.next[0]), v(x.next[1]), x.tied)}` : ""}${overSay(x.over)})`
           : `Since ${md(x.from)}, ${name} leads the league in total ${x.noun} (${v(x.v)} in ${pl(x.g, "game")}${x.next ? `; next: ${nextSay(nm(x.next[0]), v(x.next[1]), x.tied)}` : ""})` });
     }
   }

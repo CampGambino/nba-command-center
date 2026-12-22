@@ -63,12 +63,12 @@ export function splitRow(p, top) {
 
 /** Every qualified player against the top defenses, biggest drop first, with counts of who was left out and why. */
 export function vsDefenses({ players, teamGp }, top) {
-  const pool = [];
+  const pool = [], low = [];
   let considered = 0, quiet = 0, thin = 0, oneSided = 0;
   for (const p of Object.values(players)) {
     considered++;
     const r = splitRow(p, top);
-    if ((r.avg ?? 0) < POOL_MIN_PPG) { quiet++; continue; }
+    if ((r.avg ?? 0) < POOL_MIN_PPG) { quiet++; low.push(r); continue; }
     // 0.370.15 (the home page review of 12/17, judgment call 4: Aaron Nesmith's "+7.8 … the 3rd-biggest rise in the NBA"
     // left out Brandon Ingram, +10.5 in 3 games against those defenses and 6 against the rest, for not having played
     // half his team's games, and did not say so; the user, 12/18: "I think 3 games on either side is fine"): the games
@@ -81,7 +81,11 @@ export function vsDefenses({ players, teamGp }, top) {
   const floors = sideFloors(pool.map((r) => r.vsGp), pool.map((r) => r.restGp));
   const out = pool.filter((r) => (r.vsGp < floors.vs || r.restGp < floors.rest ? (oneSided++, false) : true));
   out.sort((a, b) => a.gap - b.gap || a.name.localeCompare(b.name));
-  return { rows: out, considered, quiet, thin, oneSided, minVs: floors.vs, minRest: floors.rest };
+  // 0.370.68 (the 12/21 audit, finding 11: Cedric Coward's "the 5th-biggest drop in the NBA" was 6th with Jose Alvarado,
+  // 4.2 points a game, counted): the players the points floor keeps out who have the games on each side, for the words
+  // of a place they would change (edges.js)
+  const under = low.filter((r) => r.gap != null && r.vsGp >= floors.vs && r.restGp >= floors.rest);
+  return { rows: out, under, minPpg: POOL_MIN_PPG, considered, quiet, thin, oneSided, minVs: floors.vs, minRest: floors.rest };
 }
 
 /**

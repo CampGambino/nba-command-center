@@ -147,7 +147,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
     // every team's record against the group and against the rest, whatever the floors (for IMBALANCE)
     const wl = Object.fromEntries(Object.entries(tv).filter(([, x]) => x.vsTop && x.rest).map(([t, x]) => [t, { w: x.vsTop.w, l: x.vsTop.l, rw: x.rest.w, rl: x.rest.l }]));
     const label = g.what(N) + (set.size > N ? ` (${set.size} teams, ties included)` : "");
-    return { ...g, N, set, label, drops: vs.rows.filter((x) => x.gap < 0), rises: vs.rows.filter((x) => x.gap > 0).reverse(), diffs, key, wl };
+    return { ...g, N, set, label, drops: vs.rows.filter((x) => x.gap < 0), rises: vs.rows.filter((x) => x.gap > 0).reverse(), under: vs.under || [], minPpg: vs.minPpg, diffs, key, wl };
   }));
   const oppWord = (g, def) => (g.by === "defense" ? `the ${nick(def)} are ${ord(R[def].drank)} in defensive rating` : `the ${nick(def)} are ${R[def].w}-${R[def].l}`);
   const out = [];
@@ -226,6 +226,10 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
           text: `The ${nick(off)} are ${r.w}-${r.l} against the ${g.label} and ${r.rw}-${r.rl} against everyone else; the ${nick(def)} (${R[def].w}-${R[def].l}) are not in that group.` });
       }
       const sgn = (v) => `${v > 0 ? "+" : "−"}${r1(Math.abs(v))}`, nth = (i) => (i === 0 ? "" : `${ord(i + 1)}-`);
+      // 0.370.68 (the 12/21 audit, finding 11): the place is among players at the points floor (vsplayers.js POOL_MIN_PPG).
+      // The words say so when it changes the place: when a player under the floor, with the games on each side, has a
+      // bigger drop or rise than his.
+      const among = (y) => ((y.g.under || []).some((u) => (y.word === "drop" ? u.gap < y.x.gap : u.gap > y.x.gap)) ? ` among players averaging ${y.g.minPpg}+ points` : "");
       for (const [name, hs] of Object.entries(hits)) {
         hs.sort((a, b) => b.s - a.s);
         const [h, ...more] = hs, x = h.x;
@@ -237,10 +241,10 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
           // format of quarter/halve stats"): the same numbers as the sentence, as two columns for the home page (`cmp`,
           // as a split line's); `text` stays whole for NBA Live's cards and Discord
           cmp: { head: `${name} vs. the ${h.g.label.replace(/ \(.*\)$/, "")}`, now: `Those ${x.vsGp}`, was: `Other ${x.restGp}`,
-            sub: `${sgn(x.gap)}: the ${nth(h.i)}biggest ${h.word} in the NBA. ${oppWord(h.g, def).replace(/^the /, "The ")}`,
+            sub: `${sgn(x.gap)}: the ${nth(h.i)}biggest ${h.word} in the NBA${among(h)}. ${oppWord(h.g, def).replace(/^the /, "The ")}`,
             rows: [{ k: "pts", l: "Points a game", now: Math.round(x.vsAvg * 10) / 10, was: Math.round(x.restAvg * 10) / 10 }] },
-          text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` +
-            more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}); ${oppWord(y.g, def)}.`).join("") });
+          text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA${among(h)}; ${oppWord(h.g, def)}.` +
+            more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}${among(y)}); ${oppWord(y.g, def)}.`).join("") });
       }
       if (teamHits.length) {
         teamHits.sort((a, b) => b.s - a.s);

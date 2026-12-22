@@ -8942,6 +8942,19 @@ await bridgeChecks(ok, root);
   ok(late && late.gp === 6 && late.vsGp === 3 && late.restGp === 3 && late.gap === 11 && res.rows.length === 2 && res.thin === 0 && res.oneSided === 1 && !res.rows.some((r) => r.name === "Two Games"),
     "vs top defenses (0.370.15; the review of 12/17, call 4; \"I think 3 games on either side is fine\"): a player with 3 games on each side is ranked though he has played 6 of his team's 20; one with 2 games is not",
     JSON.stringify({ rows: res.rows.map((r) => [r.name, r.gp, r.vsGp, r.restGp, r.gap]), thin: res.thin, oneSided: res.oneSided }));
+  // 0.370.68 (the 12/21 audit, finding 11: Cedric Coward's "the 5th-biggest drop in the NBA" was 6th with Jose Alvarado, 4.2 points
+  // a game, counted): a player under the points floor with the games on each side is handed back apart (`under`), and the edge
+  // line's words name the floor when he would change the place
+  {
+    const g2 = Array.from({ length: 20 }, (_, i) => { const top = i < 5 || i >= 17; return { d: `2026-11-${String(i + 1).padStart(2, "0")}`, opp: top ? "TOP" : "BBB", home: true, pf: 100, pa: 90, pl: { 1: L(top ? 18 : 20), 4: L(top ? 1 : 6), 5: L(top ? 4 : 4) } }; });
+    const r2 = V.vsDefenses(V.playerGames({ AAA: { team: "AAA", keys, names: { 1: "Regular", 4: "Low Drop", 5: "Low Flat" }, games: g2 } }), new Set(["TOP"]));
+    const eSrc = fs.readFileSync(path.join(root, "src", "situations", "edges.js"), "utf8");
+    ok(r2.rows.length === 1 && r2.rows[0].name === "Regular" && r2.minPpg === 5 && r2.under.map((u) => u.name).sort().join() === "Low Drop,Low Flat" && r2.under.find((u) => u.name === "Low Drop").gap === -5 && r2.quiet === 2
+      && /const among = \(y\) => \(\(y\.g\.under \|\| \[\]\)\.some\(\(u\) => \(y\.word === "drop" \? u\.gap < y\.x\.gap : u\.gap > y\.x\.gap\)\) \? ` among players averaging \$\{y\.g\.minPpg\}\+ points` : ""\);/.test(eSrc)
+      && (eSrc.match(/in the NBA\$\{among\(h\)\}/g) || []).length === 2 && /biggest \$\{y\.word\}\$\{among\(y\)\}\)/.test(eSrc),
+      "vs top defenses (0.370.68; the 12/21 audit, finding 11): players under the 5-point floor with the games on each side come back apart, and a place they would change is said \"among players averaging 5+ points\"",
+      JSON.stringify({ rows: r2.rows.map((r) => r.name), under: r2.under.map((u) => [u.name, u.gap]), quiet: r2.quiet }));
+  }
   ok(!/Qualified: [^`]*half his team's games/.test(fs.readFileSync(path.join(root, "docs", "defenses.html"), "utf8")), "vs top defenses (0.370.15): the page's \"Qualified\" sentence no longer names half his team's games");
 }
 
@@ -9354,8 +9367,8 @@ await bridgeChecks(ok, root);
   const teams = [...new Set(rows.flatMap((g) => [g.h, g.a]))].sort(), tonight = []; for (const x of teams) for (const y of teams) if (x !== y) tonight.push({ away: x, home: y });   // every pairing, so every player's line against a top or bottom group comes up
   const tf28 = Object.fromEntries(fs.readdirSync(path.join(root, "docs", "data", "teams")).filter((f) => /^[A-Z]{3}\.json$/.test(f)).map((f) => [f.slice(0, 3), JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "teams", f), "utf8"))]));
   const E = ED.edges({ rows, names, tonight, teamFiles: tf28 }).games.flatMap((g) => g.items).filter((i) => i.player && /has averaged [\d.]+ points in \d+ games against the /.test(i.text));
-  const edOk = (i) => { const c = i.cmp, m = i.text.match(/has averaged ([\d.]+) points in (\d+) games against the (.+?) and ([\d.]+) in his other (\d+) \(([+−][\d.]+)\), the ((?:\d+\w\w-)?biggest (?:drop|rise)) in the NBA; (.+?)\./);
-    return !!c && !!m && c.head === `${i.player} vs. the ${m[3].replace(/ \(.*\)$/, "")}` && c.now === `Those ${m[2]}` && c.was === `Other ${m[5]}` && c.rows.length === 1 && f1(c.rows[0].now) === m[1] && f1(c.rows[0].was) === m[4] && c.sub.startsWith(`${m[6]}: the ${m[7]} in the NBA. The `) && c.sub.endsWith(m[8].replace(/^the /, "")); };
+  const edOk = (i) => { const c = i.cmp, m = i.text.match(/has averaged ([\d.]+) points in (\d+) games against the (.+?) and ([\d.]+) in his other (\d+) \(([+−][\d.]+)\), the ((?:\d+\w\w-)?biggest (?:drop|rise)) in the NBA( among players averaging \d+\+ points)?; (.+?)\./);
+    return !!c && !!m && c.head === `${i.player} vs. the ${m[3].replace(/ \(.*\)$/, "")}` && c.now === `Those ${m[2]}` && c.was === `Other ${m[5]}` && c.rows.length === 1 && f1(c.rows[0].now) === m[1] && f1(c.rows[0].was) === m[4] && c.sub.startsWith(`${m[6]}: the ${m[7]} in the NBA${m[8] || ""}. The `) && c.sub.endsWith(m[9].replace(/^the /, "")); };   // 0.370.68: the floor, when it is said
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
   ok(hr.length >= 20 && hr.every((l) => sitOk(l, ["home and road", "Home", "Road"])) && ab.length >= 5 && ab.every((l) => sitOk(l, ["by the opponent's record", "vs. over .500", "The rest"])) && other.length >= 5 && other.every((l) => !l.cmp)
     && E.length >= 5 && E.every(edOk) && /const cmpTxt = \(args\.matchups\?\.games \|\| \[\]\)/.test(sj) && /m = cmpTxt\.find\(\(\[x\]\) => t\.includes\(x\)\); return m \? m\[1\] : null;/.test(sj),
@@ -9991,6 +10004,21 @@ await bridgeChecks(ok, root);
     const L3 = C.sinceLeaderLines({ rows: rows3, names: { sb: "Scottie Barnes", vw: "Victor Wembanyama", top: "Season Leader" }, today: "2026-12-14" }).filter((l) => /points/.test(l.text));
     ok(!L3.some((l) => /^Since 12\/7, Scottie Barnes leads the league in points(?: a game|:)/.test(l.text)) && !L3.some((l) => /Wembanyama leads the league in points a game/.test(l.text) && /in 2 games/.test(l.text)),
       "0.333.5 (his ruling 4): a since-date leader is by the date: a player with every game his team played since is in the comparison, and when he leads with under 3 games nobody gets the line", JSON.stringify(L3.map((l) => l.text)));
+  }
+  // 0.370.68 (the 12/21 audit, finding 11: "Since 12/14, Devin Booker leads the league in points: 142 total and 35.5 a game" with
+  // Luka Dončić at 42.0 in 2 of the Lakers' games since): TOR and LAL each play 12/7, 12/9, 12/11, 12/13. Barnes plays all four
+  // (35 a game); Dončić plays two of the Lakers' four (42 a game), under two-thirds, so the user's rule of 12/3 keeps him out and
+  // Barnes leads. The line names him. With Dončić at 30 a game it says nothing more.
+  {
+    const mk4 = (luka) => { const rows4 = [], day4 = (i) => new Date(Date.UTC(2026, 9, 21 + i)).toISOString().slice(0, 10);
+      for (let i = 0; i < 47; i += 2) rows4.push({ id: `t${i}`, d: day4(i), h: "TOR", a: "XXX", hs: 110, as: 100, pl: { sb: pl({ min: 34, pts: 22 }), top: pl({ side: 1, min: 34, pts: 33 }) } }, { id: `l${i}`, d: day4(i), h: "LAL", a: "YYY", hs: 110, as: 100, pl: { ld: pl({ min: 30, pts: 24 }), ar: pl({ min: 30, pts: 20 }) } });
+      for (const [j, d] of ["2026-12-07", "2026-12-09", "2026-12-11", "2026-12-13"].entries()) rows4.push({ id: `T${d}`, d, h: "TOR", a: "ZZZ", hs: 110, as: 100, pl: { sb: pl({ min: 36, pts: 35 }) } },
+        { id: `L${d}`, d, h: "LAL", a: "QQQ", hs: 110, as: 100, pl: { ar: pl({ min: 34, pts: 25 }), ...(j < 2 ? { ld: pl({ min: 34, pts: luka }) } : {}) } });
+      return C.sinceLeaderLines({ rows: rows4, names: { sb: "Scottie Barnes", ld: "Luka Doncic", ar: "Austin Reaves", top: "Season Leader" }, today: "2026-12-14" }).find((l) => /^Since 12\/7, Scottie Barnes leads the league in points/.test(l.text)); };
+    const over = mk4(42), none = mk4(30);
+    ok(over && /35\.0 a game \(4 games; next: [^)]*; under two-thirds of his team's games: Luka Doncic, 42\.0 a game in 2 of LAL's 4\)$/.test(over.text) && over.cols.over === "Luka Doncic" && over.cols.overValue === 42 && over.cols.overGames === 2 && over.cols.overTeamGames === 4
+      && none && !/two-thirds/.test(none.text) && none.cols.over === undefined && C.SINCE.overGames === 2,
+      "0.370.68 (the 12/21 audit, finding 11): a \"leads the league since\" line whose per-game number a player under two-thirds of his team's games beats names him and his games (\"under two-thirds of his team's games: Luka Doncic, 42.0 a game in 2 of LAL's 4\"); when nobody kept out is higher the line is as before", JSON.stringify([over?.text, none?.text]));
   }
 }
 
