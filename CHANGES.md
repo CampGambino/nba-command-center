@@ -2,12 +2,20 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.81 (2026-12-22): a club joined on a dated game ages like any one-off (the 12/22 review's finding 3)
+
+- **What:** `src/notes/facts.js` `closedEvent`, `joinedOn`: a club told as the day he joined it ("joined …", "became …"), in the past tense (no "is", "has", "now" …) and with that game's date, is a happening of that date: it keeps its place for its shelf and is then trimmed, unless it carries a live hook. A club told as standing ("is one of two players …") stays open, as before.
+- **Why:** `claude/site-review-2026-12-22.md`, finding 3 (the user, 12/22: "continue"): Dallas's "Cooper Flagg joined Michael Jordan (1/2-1/7/88) as the only players in NBA history to record … in three consecutive games (vs. ORL, 12/2/26)" was #11, 20 days on. It was never aged: a club line counted as open whatever its tense. **The review's rule was wrong on the length:** an NBA-history first keeps 14 days, and half as long again (21) for a player averaging 20+ (`SHELF.star`, since 0.157.0), so this line stays through 12/22 and goes from 12/23.
+- **Test:** 1 new in `tests/run.js`, failing on 0.370.80's code. Suite without the notes PDFs 1,852 passed, 0 failed.
+- **Measured:** the published notes lines of 12/8 to 12/22 (2,437, each day's file with that day's box scores) kept and trimmed on the old and the new code: one changes, Toronto's "He became the 19th player to score 50+ points against the Hornets and the only player in the NBA to add seven rebounds and seven assists" (Barnes, 12/7), trimmed on 12/14 as a recap 7 days old (its "only … in the NBA" is not "NBA history", so the recap shelf). Flagg's line is kept on every day through 12/22 both ways.
+- **Unproven / not done:** not seen on a build trimming a line yet (Flagg's goes on 12/23's build if Dallas's notes still print it). Also corrects 0.370.80's entry: 8 season-series lines, not 7.
+
 ## 0.370.80 (2026-12-22): the Spotlight's "8 straight wins" over a run of season series (the 12/22 review's finding 5)
 
 - **What:** `docs/index.html` `bigNum`: "won (lost) N straight season series" gives the tile "N straight season series won (lost)", not "N straight wins". Every other "won N straight …" keeps "straight wins".
 - **Why:** `claude/site-review-2026-12-22.md`, finding 5; the user, 12/22, with a screenshot of tile #13 (TOR @ WAS): "the 8 straight wins is still listed". The Raptors and Wizards are 1-1 this season.
 - **Test:** two more cases in the 0.224.1 check of `tests/run.js` (the season-series line, and "won 4 straight road games" still "straight wins"); it fails on 0.370.79's page. Suite without the notes PDFs 1,851 passed, 0 failed.
-- **Measured:** every "won/lost N straight …" line on the pages of 12/8 to 12/22 (125 distinct): 7 are season-series lines (OKC-PHX, DAL-POR, LAL-NOP, MIL-DAL, GSW-MEM, NYK-WAS, PHI-CHA, TOR-WAS) and change; at home, on the road, road games and "against" lines keep "straight wins". Seen on a local copy of today's page: #13 reads "8 straight season series won".
+- **Measured:** every "won/lost N straight …" line on the pages of 12/8 to 12/22 (125 distinct): 8 are season-series lines (7 in the first telling of this entry; corrected in 0.370.81) (OKC-PHX, DAL-POR, LAL-NOP, MIL-DAL, GSW-MEM, NYK-WAS, PHI-CHA, TOR-WAS) and change; at home, on the road, road games and "against" lines keep "straight wins". Seen on a local copy of today's page: #13 reads "8 straight season series won".
 - **Unproven / not done:** not seen on the live page yet.
 
 ## 0.370.79 (2026-12-22): five notes numbers shown with no correction (the 12/22 review's finding 2)

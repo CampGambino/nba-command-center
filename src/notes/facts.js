@@ -2517,7 +2517,12 @@ export function closedEvent(line, { box = null, today } = {}) {
   const pastTelling = since >= 1 && (PAST_LEAD.test(t) || GAME_SUBJECT.test(t) || /^(?:The )?(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}|\d{1,2}\/\d{1,2}) (?:game|win|loss|victory|contest) (?:marked|was|gave|made)\b/i.test(t)) && !PRESENT.test(t);
   const openWords = OPEN.test(pastTelling ? t.replace(/\bgames? (?:this season )?with\b|\bcareer-best\b|\bthis season\b/gi, " ") : t);
   const live = !!line.matchup || line.kind === "pass" || line.kind === "next" || !!line.hook?.live;
-  const open = !singleGame && (closedRun ? live : stretch || openWords || /\branks? (?:t-)?\w+ in (?:the )?(?:NBA|league)\b/i.test(t) || d.type === "club" || d.type === "race" || d.type === "streak" || live);
+  // 0.370.81 (the 12/22/26 review, finding 3: Dallas's "Cooper Flagg joined Michael Jordan (1/2-1/7/88) as the only players in NBA
+  // history to record … in three consecutive games (vs. ORL, 12/2/26)" was #11 on the page 20 days on; its rule: "a one-off feat
+  // dated by its own game falls under the 14-day shelf"): a club told as the day he joined it ("joined …", "became …"), in the past
+  // tense and with that game's date, is a happening of that date. A club told as standing ("is one of three players …") stays open.
+  const joinedOn = d.type === "club" && !!when && /\b(?:joined|became)\b/i.test(t) && !PRESENT.test(t);
+  const open = !singleGame && (closedRun || (joinedOn && since >= 1) ? live : stretch || openWords || /\branks? (?:t-)?\w+ in (?:the )?(?:NBA|league)\b/i.test(t) || d.type === "club" || d.type === "race" || d.type === "streak" || live);
   // 0.315.2: a line about Cup games of a kind the team has no more of is over, however it is worded ("is the only player
   // this season to average … through four NBA Cup Group Stage games" reads as a club still open)
   if (open && !line.cupOver) return null;

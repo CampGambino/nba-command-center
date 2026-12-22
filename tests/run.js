@@ -15947,6 +15947,20 @@ fs.mkdirSync(snapDir, { recursive: true });
     S({ g: g?.hook?.text || null, first: first?.hook?.text || null, stocks: stocks?.hook?.text || null, both, other, amongNba, amongOnly, flagg }));
 }
 
+// ---------- 0.370.81: a club joined on a dated game is a happening of that date (the 12/22/26 review, finding 3) ----------
+{
+  const F81 = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts", "reb", "ast", "stl", "blk"], g = (d) => ({ d, opp: "ORL", home: true, pf: 110, pa: 100, pl: { 9: [1, 34, 28, 8, 10, 5, 2] } });
+  const box = { team: "DAL", keys, names: { 9: "Cooper Flagg" }, games: ["2026-11-27", "2026-11-30", "2026-12-02", "2026-12-04", "2026-12-06", "2026-12-08", "2026-12-10", "2026-12-14", "2026-12-16"].map(g) };
+  const joined = "Cooper Flagg joined Michael Jordan (1/2-1/7/88) as the only players in NBA history to record at least 15 points, five rebounds, five assists, four steals and two blocks in three consecutive games (vs. ORL, 12/2/26).";
+  const standing = "Cooper Flagg is one of two players in NBA history to record at least 15 points, five rebounds, five assists, four steals and two blocks in three consecutive games (vs. ORL, 12/2/26).";
+  const at = (text, today) => { const [l] = F81.annotate([{ text, player: "Cooper Flagg", playerId: "9", how: "bio" }], { box, notesDate: today }); return F81.closedEvent(l, { box, today }); };
+  const a = at(joined, "2026-12-17"), b = at(standing, "2026-12-17");
+  ok(a?.when === "2026-12-02" && a.why === "an NBA-history first" && b === null,
+    "0.370.81 (the 12/22 review, finding 3): a club told as the day he joined it, in the past tense with that game's date (Flagg's \"joined Michael Jordan … (vs. ORL, 12/2/26)\"), ages from that date like any NBA-history first; a club told as standing (\"is one of two\") stays open",
+    JSON.stringify({ a, b }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
