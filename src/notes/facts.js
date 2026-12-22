@@ -233,9 +233,12 @@ export function describe(text, meta = {}) {
     // 0.370.13 (the home page review of 12/17, finding 12: "one of seven teams in the West to force that many turnovers …"
     // was tagged "1 of 7 this season"): a club the sentence counts within one conference says so
     const conf = /\bone of \w+ (?:[\w-]+ ){0,2}(?:players|teams|guards|forwards|centers|rookies|duos|trios|franchises) in the (West|East)(?:ern Conference)?\b/i.exec(t) || /\bthe only (?:[\w-]+ ){0,2}(?:player|team|rookie|duo|trio|franchise) in the (West|East)(?:ern Conference)?\b/i.exec(t);
-    const where = conf ? ` in the ${conf[1][0].toUpperCase()}${conf[1].slice(1).toLowerCase()}` : scope === "franchise" ? (sinceYr ? ` on the team since ${sinceYr}` : " in team history") : seasonNow ? " this season" : sinceYr && !/\bin (?:NBA|league) history\b/i.test(t) ? ` since ${sinceYr}` : f.history ? " in NBA history" : scope === "nba-history" ? " in NBA history" : "";
+    // 0.370.76: "one of two players in NBA history to record 350+ PTS … He has made 64 3-pointers this season" (Brooklyn, 12/21) is
+    // a club of NBA history whatever the next sentence says of this season
+    const clubHistory = scope !== "franchise" && /\b(?:one of (?:only |just )?\w+|only) (?:[\w'-]+ ){1,3}in (?:NBA|league) history\b/i.test(t);
+    const where = clubHistory ? " in NBA history" : conf ? ` in the ${conf[1][0].toUpperCase()}${conf[1].slice(1).toLowerCase()}` : scope === "franchise" ? (sinceYr ? ` on the team since ${sinceYr}` : " in team history") : seasonNow ? " this season" : sinceYr && !/\bin (?:NBA|league) history\b/i.test(t) ? ` since ${sinceYr}` : f.history ? " in NBA history" : scope === "nba-history" ? " in NBA history" : "";
     tag = club === 1 ? `Only one${where}` : `1 of ${club}${where}`;
-    why = seasonNow ? "Rare company this season, and every game moves the averages." : scope === "franchise" ? "A first for the franchise." : "Rare company in league history.";
+    why = seasonNow && !clubHistory ? "Rare company this season, and every game moves the averages." : scope === "franchise" ? "A first for the franchise." : "Rare company in league history.";
   } else if (rk && scope === "franchise") {
     type = "franchise"; tag = `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} ${sinceYr ? `on the team since ${sinceYr}` : "in team history"}`; why = "Team history.";   // 0.227.0: "since 1973-74" is the span said
   } else if (rk && scope !== "franchise" && (f.league || f.season)) {
@@ -837,7 +840,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
   }
   if (box) for (const l of lines || []) {
     if (!l.playerId || !l.text) continue;
-    const v = whoFits({ text: l.text, box, people: people || {}, notesDate, flowOf });   // 0.208.1: flowOf, a half or quarter against its play-by-play
+    const v = whoFits({ text: l.text, box, people: people || {}, notesDate, flowOf, cbox });   // 0.208.1: flowOf, a half or quarter against its play-by-play
     if (!v.checks.length) continue;
     const mine = String(l.playerId), why = v.fails[mine];
     if (!why) { if (v.fits.includes(mine)) l.verified = v.checks; continue; }
@@ -849,6 +852,12 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     if (l.how === "named") { if (person) l.whoCheck = `the line calls him ${why.filter((w) => w !== "the numbers in it" && w !== "the run in it").join(" and ")}; he isn't`; continue; }
     if (v.fits.length === 1) { l.creditedFirst = l.player; l.player = box.names[v.fits[0]]; l.playerId = v.fits[0]; l.how = "checked"; l.verified = v.checks; continue; }
     if (person || v.fits.length > 1) l.wrongWho = `credited to ${l.player}, but ${why.join(" and ")} ${why.length > 1 ? "don't" : "doesn't"} fit him; ${v.fits.length ? `${v.fits.length} teammates fit` : "no teammate fits"}`;
+  }
+  // 0.370.76: what he did "in his first 24 career games" was done in his 24th (closedEvent); his last game when the notes
+  // count one more than our box scores have
+  if (box && cbox) for (const l of lines || []) {
+    const m = l.playerId && l.text ? CAREER_WINDOW.exec(plain(l.text)) : null, gs = m ? gamesOf(l.playerId, { box, cbox }) : [];
+    if (gs.length) l.careerGame = { n: +m[1], d: (gs[+m[1] - 1] || gs[gs.length - 1]).d };
   }
   // 0.203.0 (the user, 11/30): a table's header read into the line ("Rank PLAYER Cooper Flagg is tied third…") comes off,
   // and so does a leading "Also" with nothing before it to be "also" to ("Also tied a career-high with four steals.").
@@ -2168,6 +2177,11 @@ const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, se
 const OPENER = /\b(?:season[- ]opener|season opener|opening night|opener)\b/i;
 const DEBUT = /\b(?:NBA|career|team|Bulls|[A-Z][a-z]+) debut\b/;
 const FIXED_WINDOW = /\b(?:first|opening) (?:two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) (?:career )?games\b|\beach of the first (?:two|three|four|five|six|\d) games\b/i;
+// 0.370.76 (found with the 12/21/26 review's finding 2: Brooklyn's "one of two players in NBA history to record 350+ PTS, 90+ AST and
+// 60+ 3PM in their first 24 career games", his 24th on 12/20, was left off as "past one-off (61 days ago)", and Sacramento's
+// "the first player since Michael Jordan to total at least 500 points through their first 20 career games" as 42 days old the
+// week he did it; eleven such lines from 11/12 to 12/21): a player's first N career games end with his Nth, not on opening night
+const CAREER_WINDOW = /\bfirst (\d{1,4}) career games\b/i;
 const OPEN = /\b(?:active streak|consecutive|straight|in a row|has now|now has|now ranks|is now|career-best|this season|is averaging|averaging|leads? (?:the|all)|ranks? \w+ in the (?:NBA|league)|needs?|within|away from(?!\s+(?:the\s+)?(?:game|court|action|basketball|home))|on pace|on track|has recorded|has registered|has posted|has made|has scored|has appeared|has played|games? with)\b/i;
 
 /** The latest date a line is about, ignoring a "since …" span and dates from other seasons ("most: 64 vs. PHI, 10/10/72"). */
@@ -2399,7 +2413,7 @@ export function closedEvent(line, { box = null, today } = {}) {
   // ("Since Chris Finch took over …, the Wolves have held their opponents under 40.0% shooting 63 times, the third most":
   // Minnesota's notes of 11/10, a count as of that day, trimmed on its own day in the first try).
   const backed = line.dated?.d && (/box score|cup schedule/.test(line.dated.how || "") || runOver(line, t, box, today));
-  const dated = backed && line.dated.d < today ? line.dated.d : null, inText = eventDate(line.text, { today, firstGame: games[0] || null });
+  const dated = backed && line.dated.d < today ? line.dated.d : null, careerDay = line.careerGame && CAREER_WINDOW.test(t) ? eventDate(line.text, { today }) || line.careerGame.d : null, inText = careerDay || eventDate(line.text, { today, firstGame: games[0] || null });
   const when = (dated && inText && !eventDate(ownDates(line.text), { today }) ? null : inText) || dated;
   if (!when) return null;
   const since = games.filter((g) => g > when).length;

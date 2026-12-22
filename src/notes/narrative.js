@@ -1176,7 +1176,10 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // 0.208.6 (the Bulls' "His 19 points off the bench matched the most points by any Bulls reserve this season (previous high:
       // Leonard Miller - 19 points at MIL, 10/23)", credited to Miller by that game; Jordan Hawkins had the 19, 11/23): a
       // comparison in parentheses ("previous high: …", "prior", "other: …") isn't the line's own game
-      const CMP = /\((?:previous|prior|old|other)\b[^)]*\)/gi, sBox = s.replace(CMP, ""), dBox = CMP.test(s) ? datesOf(core.replace(CMP, "")) : dates;
+      // 0.370.76 (the 12/21/26 review, finding 2: the same line two weeks on, "… by any Bulls reserve this season at the time (new
+      // high: Tre Jones - 23 points vs. DAL, 12/19)", left Hawkins's box for Matas Buzelis, who had 19 as a starter in that
+      // game): "new high", and any label with another man's name after it ("most: Tre Jones - 23"), is a comparison too
+      const CMP = /\((?:(?:[Pp]revious|[Pp]rior|[Oo]ld|[Oo]ther|new|current)\b|[a-z][a-z -]{1,24}:\s+(?=\p{Lu}[\p{Ll}'’.-]+\s+\p{Lu}[\p{Ll}'’.-]+\s+[-–—(]\s*\d))[^)]*\)/gu, sBox = s.replace(CMP, ""), dBox = CMP.test(s) ? datesOf(core.replace(CMP, "")) : dates;
       const chk = box ? checkLine(box, sBox, { namedId: who ? String(who.id) : null, dates: dBox.filter((d) => !seasonStart || d >= seasonStart) }) : { named: null, who: null };
       let boxCurrent = false, boxOld = false;
       if (chk.named === "yes") boxCurrent = true;

@@ -10723,7 +10723,7 @@ await bridgeChecks(ok, root);
     ok(tsl(15, 6, "2026-12-01") === 0 && tsl(18, 3, "2026-12-01") === 1 && tsl(15, 6, "2027-03-02") === 1 && tsl(4, 17, "2026-12-01") === 0 && tsl(1, 20, "2026-12-01") === 1,
       "team pace (0.208.6; \"most pace stuff should wait until close to end of season unless … the pace is significantly better than the previous mark\"): 59 wins against 58 waits for March; 10%+ past the mark shows now, and every one from March 1", JSON.stringify([tsl(15, 6, "2026-12-01"), tsl(18, 3, "2026-12-01"), tsl(15, 6, "2027-03-02"), tsl(4, 17, "2026-12-01"), tsl(1, 20, "2026-12-01")]));
     const src = (f) => fs.readFileSync(path.join(root, f), "utf8");
-    ok(/if \(items\[0\]\?\.tag === "All-time series · close"\) items\.shift\(\);/.test(src("src/records/series.js")) && /\(\?:previous\|prior\|old\|other\)/.test(src("src/notes/narrative.js")) && /age > ONFILE\.shelf/.test(src("src/situations/onfile.js")) && /needs: who/.test(src("src/anticipate/seasonlong.js")),
+    ok(/if \(items\[0\]\?\.tag === "All-time series · close"\) items\.shift\(\);/.test(src("src/records/series.js")) && /\(\?:\[Pp\]revious\|\[Pp\]rior\|\[Oo\]ld\|\[Oo\]ther\|new\|current\)/.test(src("src/notes/narrative.js")) && /age > ONFILE\.shelf/.test(src("src/situations/onfile.js")) && /needs: who/.test(src("src/anticipate/seasonlong.js")),
       "the 12/1 review (0.208.6): \"A win tonight would tie the all-time series\" replaces the plain series line; a comparison's parenthesis (\"previous high: …, 10/23\") isn't the line's own game; a one-night team mark keeps 10 days; a lineup line names the five it needs");
   }
   const P = await import("../src/anticipate/prep.js");
@@ -15816,6 +15816,54 @@ fs.mkdirSync(snapDir, { recursive: true });
   const mi = { text: "He has recorded a steal in 10 of his last 11 games, racking up a total of 22 STL over that stretch (2.00 SPG over his last 10 games).", player: "Donovan Mitchell", playerId: "5", how: "paragraph", tag: "Notes" };
   F.checkBehind([mi], { box: boxM });
   ok(mi.hook?.text === "The notes are behind: the box scores have 24 steals over his last 11 games, not 22.", "0.370.75 (finding 1): a number that is right is not listed among the ones that changed (Mitchell's 2.00)", S(mi.hook));
+}
+
+// ---------- 0.370.76: two lines under the wrong player (the 12/21/26 review, finding 2), and the shelf of "his first N career games" ----------
+{
+  const V = await import("../src/notes/verify.js"), F = await import("../src/notes/facts.js"), X = await import("../src/notes/boxscore.js"), N = await import("../src/notes/narrative.js"), S = JSON.stringify;
+  const day = (m, i) => `2026-${m}-${String(i).padStart(2, "0")}`;
+  // (1) "through 24 career games … (64)": Clowney's page, Mikel Brown Jr.'s line
+  const line = "He has the most 3-pointers made through 24 career games in franchise history (64).";
+  const keys = ["starter", "min", "pts", "ast", "fg3m"], nov = [...Array(24)].map((_, i) => i < 14 ? day("11", i + 1) : day("12", i - 7));   // his 24th: 12/16
+  const box = { team: "BKN", keys, names: { 1: "Noah Clowney", 2: "Mikel Brown Jr.", 3: "Nolan Traore" }, games: nov.map((d, i) => ({ id: d, d, opp: "UTA", home: true, pl: { 1: [1, 30, 12, 2, 1], 2: [0, 28, 16, 4, i < 16 ? 3 : 2], 3: [0, 20, 8, 4, 1] } })) };
+  const cbox = { keys: ["min", "pts", "ast", "fg3m"], games: [...Array(40)].map((_, i) => ({ d: `2025-${i < 20 ? "11" : "12"}-${String(i % 20 + 1).padStart(2, "0")}`, opp: "BOS", pl: { 1: [25, 9, 1, i % 2] } })) };
+  const L = (text, player, playerId, how = "bio") => ({ text, player, playerId, how, kind: "record", score: 3, page: 12 });
+  const one = (l, o = {}) => F.annotate([l], { box, cbox, notesDate: "2026-12-21", people: {}, ...o })[0];
+  const moved = one(L(line, "Noah Clowney", "1")), noLogs = one(L(line, "Noah Clowney", "1"), { cbox: null }), his = one(L("Has the second-most 3-pointers made (22) through 42 career games in Nets history, trailing only Kerry Kittles (265, 1996-98).", "Noah Clowney", "1"));
+  const cm = (t) => { const c = V.careerMark(t); return c && [c.n, ...c.marks.map((x) => `${x.stat}${x.min ? ">=" : "="}${x.value}`)]; };
+  ok(moved.player === "Mikel Brown Jr." && moved.playerId === "2" && moved.how === "checked" && moved.creditedFirst === "Noah Clowney" && !moved.wrongWho
+    && noLogs.player === "Noah Clowney" && his.player === "Noah Clowney" && his.verified?.includes("numbers")
+    && S(cm(line)) === S([24, "fg3m=64"]) && S(cm("Has the second-most 3-pointers made (258) through 158 career games in Nets history, trailing only Kerry Kittles (265, 1996-98).")) === S([158, "fg3m=258"])
+    && S(cm("Brown Jr. has made 60 3-pointers this season, which is the 4th most by any player through 23 career games in NBA history.")) === S([23, "fg3m=60"])
+    && S(cm("Mikel Brown Jr. is one of four players in NBA history with 275+ PTS, 75+ AST and 45+ 3PM in their first 20 career games, joining Damian Lillard, Luka Doncic and Darius Acuff Jr. He made four 3-pointers last night against Boston.")) === S([20, "pts>=275", "ast>=75", "fg3m>=45"])
+    && !cm("Herb Jones has recorded at least one steal and one block in 107 career games, which is ranked 4th in franchise history.") && !cm("Becoming the second Wizard to post at least five games of 15+ points and 5+ rebounds over their first 10 career games since 1973-74.")
+    && /whoFits\(\{ text: l\.text, box, [^\n]*, cbox \}\)/.test(fs.readFileSync(path.join(root, "src", "notes", "facts.js"), "utf8")),
+    "0.370.76 (the 12/21 review, finding 2): a total \"through N career games\" is checked against the career logs of the player it is credited to, and is the one teammate's who has it (64 threes through 24 games: Brown, not Clowney); nothing moves without the logs",
+    S({ moved: [moved.player, moved.how, moved.wrongWho], noLogs: noLogs.player, his: [his.player, his.verified], cm: cm(line) }));
+  // (2) "off the bench … (new high: Tre Jones - 23 points vs. DAL, 12/19)": Hawkins's page, given to Buzelis, who started and had 19 that night
+  const bulls = { team: "CHI", keys: ["starter", "min", "pts"], names: { 7: "Matas Buzelis", 8: "Jordan Hawkins", 9: "Tre Jones" }, games: [
+    { id: "a", d: "2026-11-23", opp: "CLE", home: true, pl: { 7: [1, 33, 21], 8: [0, 22, 19], 9: [0, 25, 12] } }, { id: "b", d: "2026-12-13", opp: "HOU", home: true, pl: { 7: [1, 33, 14], 8: [0, 24, 19], 9: [0, 25, 11] } }, { id: "c", d: "2026-12-19", opp: "DAL", home: false, pl: { 7: [1, 34, 19], 8: [0, 18, 6], 9: [0, 27, 23] } }] };
+  const feat = "His 19 points off the bench matched the most points by any Bulls reserve this season at the time (new high: Tre Jones - 23 points vs. DAL, 12/19).";
+  const page = (text) => ({ pages: [{ page: 1, width: 612, height: 792, items: [["Jordan Hawkins", 700], [text, 680]].map(([str, y]) => ({ str, x: 40, y, w: str.length * 4.6, h: 9, font: "f1" })) }] });
+  const asStarter = X.checkLine(bulls, "His 19 points off the bench vs. DAL (12/19)", { namedId: "7", dates: ["2026-12-19"] }), asSub = X.checkLine(bulls, "Tre Jones scored 23 points off the bench vs. DAL (12/19)", { namedId: "9", dates: ["2026-12-19"] }), plainly = X.checkLine(bulls, "Scored 19 points vs. DAL (12/19)", { namedId: "7", dates: ["2026-12-19"] });
+  const nsrc = fs.readFileSync(path.join(root, "src", "notes", "narrative.js"), "utf8"), CMP = new RegExp(nsrc.match(/const CMP = \/(.+?)\/gu, sBox/)[1], "gu");
+  ok(asStarter.named === "no" && asStarter.who === null && asSub.named === "yes" && plainly.named === "yes"
+    && feat.replace(CMP, "") === "His 19 points off the bench matched the most points by any Bulls reserve this season at the time ."
+    && "(17 blocks) ranks third (most: Victor Wembanyama - 23)".replace(CMP, "") === "(17 blocks) ranks third " && "a game (Previous high: Leonard Miller - 19 points at MIL, 10/23)".replace(CMP, "") === "a game "
+    && ["(his 160th game: Dec. 14, 2026 at DET)", "(6-6 FG)", "(12/13)", "(since 11/23)", "(three-pointers: 5-7)", "(New York, 12/13)"].every((x) => x.replace(CMP, "") === x),
+    "0.370.76 (finding 2): a number \"off the bench\" matches no game he started, and a comparison in brackets (\"new high: Tre Jones - 23 points vs. DAL, 12/19\") gives the line no game of its own",
+    S({ asStarter: [asStarter.named, asStarter.who], asSub: asSub.named, cut: feat.replace(CMP, "") }));
+  // (3) what he did in his first N career games is as old as his Nth game, not opening night
+  const club = "Mikel Brown Jr. is one of two players in NBA history to record 350+ PTS, 90+ AST and 60+ 3PM in their first 24 career games (Darius Acuff Jr.).";
+  const at = (text, today, who = ["Mikel Brown Jr.", "2"], o = {}) => { const l = one(L(text, who[0], who[1], "named"), o); return { ev: F.closedEvent(l, { box, today }), trim: F.trimReason(l, { box, today }), game: l.careerGame }; };
+  const fresh = at(club, "2026-12-17"), old = at(club, "2027-01-04"), blind = at(club, "2026-12-17", undefined, { cbox: null }), dated = at("Mikel Brown Jr. became the second player in NBA history with multiple 30-point, 10-assist games in their first 10 career games (11/8 vs. MIA).", "2026-12-17"), season = F.eventDate("The Nets led after the first quarter in each of the first six games.", { today: "2026-12-17", firstGame: "2026-11-01" });
+  ok(S(fresh.game) === S({ n: 24, d: "2026-12-16" }) && fresh.ev?.when === "2026-12-16" && fresh.trim === null
+    && old.ev?.when === "2026-12-16" && /^past one-off \(19 days ago/.test(old.trim || "")
+    && F.describe("Brown Jr. one of two players in NBA history to record 350+ PTS, 90+ AST and 60+ 3PM in their first 24 career games (Darius Acuff Jr.) He has made 64 3-pointers this season, which is the 3rd most by any player through 24 career games in NBA history.").tag === "1 of 2 in NBA history"
+    && F.describe("Thompson is one of three players this season averaging 8+ rebounds and 5+ assists.").tag === "1 of 3 this season"
+    && blind.ev?.when === "2026-11-01" && dated.ev?.when === "2026-11-08" && season === "2026-11-01",
+    "0.370.76: a feat of \"their first 24 career games\" is dated by his 24th game (Brown's was left off as 61 days old, Acuff's \"first player since Michael Jordan\" as 42), and still leaves after its shelf; a printed date, or a season's first games, reads as before; its tag is the club's own (\"1 of 2 in NBA history\")",
+    S({ fresh, old: old.trim, blind: blind.ev?.when, dated: dated.ev?.when, season }));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

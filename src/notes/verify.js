@@ -11,9 +11,10 @@
  * his NBA seasons ("rookie", "third-year"), and the numbers in it against his box scores (one game, or a run of games).
  *
  *   personChecks(text, notesDate) -> [{ kind, say, test(person) -> true | false | null }]   (null: nothing on file to say)
- *   whoFits({ text, box, people, notesDate, flowOf }) -> { checks, fits: [ids], fails: { id: [reasons] } }   (flowOf: 0.208.1, src/notes/periods.js)
+ *   whoFits({ text, box, people, notesDate, flowOf, cbox }) -> { checks, fits: [ids], fails: { id: [reasons] } }   (flowOf: 0.208.1, src/notes/periods.js)
  */
-import { checkLine, statClaims } from "./boxscore.js";
+import { checkLine, statClaims, OFF_BENCH } from "./boxscore.js";
+import { gamesOf } from "./career.js";
 import { partOfGame, partSpans, withoutPart, periodLine, PBP_STATS } from "./periods.js";
 
 const ORD = { second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
@@ -47,8 +48,8 @@ function oneNumber(box, text) {
   const idx = Object.fromEntries((box?.keys || []).map((k, i) => [k, i]));
   const c = statClaims(text).filter((x) => idx[x.stat] !== undefined);
   if (c.length !== 1 || !/\bin (?:an? )?(?:NBA )?game\b|\bthis season\b|\bcareer[- ]high\b|\bseason[- ]high\b|\btonight\b/i.test(text)) return null;
-  const col = idx[c[0].stat], n = c[0].n;
-  const has = (id) => (box.games || []).some((g) => g.pl?.[id]?.[col] === n);
+  const col = idx[c[0].stat], n = c[0].n, bench = OFF_BENCH.test(text) && idx.starter !== undefined;   // 0.370.76: a bench feat needs a bench game
+  const has = (id) => (box.games || []).some((g) => g.pl?.[id]?.[col] === n && !(bench && g.pl[id][idx.starter] === 1));
   const ids = Object.keys(box.names || {}).filter(has);
   if (ids.length === 1) return { has };
   // 0.206.0 (the user, 12/1: "what if a checker finds more than one teammate with the number?"): when several teammates had a
@@ -73,6 +74,36 @@ function multiRun(box, text) {
   const dd = (row) => ["pts", "reb", "ast", "stl", "blk"].filter((k) => idx[k] != null && row[idx[k]] >= 10).length >= need;
   const has = (id) => { let run = 0; for (const g of gs) { const row = g.pl?.[id]; if (!row || !(row[idx.min] > 0)) continue; run = dd(row) ? run + 1 : 0; if (run >= n) return true; } return false; };
   return { has, thisSeason: /\bthis season\b/i.test(text) };
+}
+/**
+ * 0.370.76 (the 12/21/26 review, finding 2: Brooklyn's "He has the most 3-pointers made through 24 career games in franchise
+ * history (64)" on Noah Clowney's page; Clowney had 13 through 24 and has played 163, Mikel Brown Jr. has 64 in exactly 24;
+ * its rule: "A 'through N career games' line is checked against the named player"): his totals through his first N games.
+ *   "the most 3-pointers made through 24 career games … (64)", "the second-most 3-pointers made (258) through 158 career games",
+ *   "has made 60 3-pointers this season, which is the 4th most by any player through 23 career games"     -> exactly that total
+ *   "275+ PTS, 75+ AST and 45+ 3PM in their first 20 career games"                                        -> at least those
+ * -> { n, marks: [{ stat, value, min }] } or null. Not a count of games at a mark ("in 107 career games", "five 15+ point
+ * games over their first 10 career games"), nor his games with one team.
+ */
+const CM_STAT = [["fg3m", "3-pointers(?: made)?|three-pointers(?: made)?|made (?:3|three)-pointers|threes|3PM|3FGM"], ["pts", "points|PTS"], ["reb", "(?:total )?rebounds|REB"], ["ast", "assists|AST"], ["stl", "steals|STL"], ["blk", "blocks|blocked shots|BLK"]];
+const CM_RE = CM_STAT.map(([, w]) => w).join("|"), cmStat = (w) => CM_STAT.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(String(w).trim()))?.[0] || null, cmNum = (x) => Number(String(x).replace(/,/g, ""));
+export function careerMark(text) {
+  const t = String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const w = t.match(/\bthrough (?:(?:his|her|their|the) )?(?:first )?(\d{1,4}) (?:career|NBA) games\b|\b(?:in|over|across|during) (?:his|her|their|the) first (\d{1,4}) (?:career|NBA) games\b/i);
+  if (!w || /\bcareer games with the [A-Z]|\bplayoffs?\b|\bpostseason\b/.test(t)) return null;
+  const n = +(w[1] || w[2]), marks = [];
+  // the sentence the window is in; the marks have to be in it
+  const from = Math.max(0, ...[...t.slice(0, w.index).matchAll(/[.!?](?=\s+\p{Lu})/gu)].map((m) => (/\b(?:Jr|Sr|vs|No|St|[A-Z])$/.test(t.slice(0, m.index)) ? 0 : m.index + 1))), rest = t.slice(w.index + w[0].length), end = rest.search(/[.!?](?=\s+\p{Lu}|\s*$)/u);
+  const s = t.slice(from, w.index + w[0].length + (end < 0 ? rest.length : end));
+  let m = s.match(new RegExp(`\\bmost (${CM_RE})\\b\\s*(?:\\((\\d[\\d,]*)\\))?`, "i"));
+  if (m) { const v = m[2] || (s.slice(s.indexOf(w[0]) + w[0].length).match(/^[^()]*\((\d[\d,]*)\)/) || [])[1]; if (v) marks.push({ stat: cmStat(m[1]), value: cmNum(v), min: false }); }
+  if (!marks.length && /\bmost\b/i.test(s) && (m = s.match(new RegExp(`\\b(?:has|had|have) (?:now )?(?:made|hit|recorded|scored|totaled|tallied|grabbed|dished) (\\d[\\d,]*) (?:career )?(${CM_RE})\\b(?! games?\\b)`, "i")))) marks.push({ stat: cmStat(m[2]), value: cmNum(m[1]), min: false });
+  if (!marks.length) for (const x of s.matchAll(new RegExp(`(?:\\bat least (\\d[\\d,]*)|(?<![\\d,.])(\\d[\\d,]*)\\+) (${CM_RE})\\b(?!,? games?\\b)`, "gi"))) marks.push({ stat: cmStat(x[3]), value: cmNum(x[1] || x[2]), min: true });
+  return marks.length && marks.every((x) => x.stat && x.value >= 10) && !/\+ ?-?(?:point|rebound|assist|steal|block)\b/i.test(s) ? { n, marks } : null;
+}
+/** Whether he had those totals through his first n games: every game of his career on file. */
+function careerHas(box, cbox, cm) {
+  return (id) => { const gs = gamesOf(id, { box, cbox }).slice(0, cm.n); if (gs.length < cm.n) return false; return cm.marks.every((k) => { if (gs.some((g) => g.v(k.stat) == null)) return false; const tot = gs.reduce((a, g) => a + g.v(k.stat), 0); return k.min ? tot >= k.value : tot === k.value; }); };
 }
 /**
  * 0.208.1: the game a dated line is about ("(11/28)", "Nov. 28"), among the team's games this season; the first date in
@@ -111,17 +142,19 @@ function partCheck(box, text, notesDate, flowOf) {
     return claims.every((x) => row[idx[x.stat]] === x.n || lines.some((L) => L[x.stat] === x.n));
   } };
 }
-export function whoFits({ text, box = null, people = {}, notesDate = null, dates = [], flowOf = null }) {
+export function whoFits({ text, box = null, people = {}, notesDate = null, dates = [], flowOf = null, cbox = null }) {
   const checks = personChecks(text, notesDate);
   const ids = Object.keys(box?.names || {});
   const fails = {}, fits = [];
   let numeric = false;
   const pc = box ? partCheck(box, text, notesDate, flowOf) : null;
-  const one = box && !pc ? oneNumber(box, text) : null, run = box ? multiRun(box, text) : null;
+  const cm = box && cbox ? careerMark(text) : null, inCareer = cm ? careerHas(box, cbox, cm) : null;   // 0.370.76
+  const one = box && !pc && !cm ? oneNumber(box, text) : null, run = box ? multiRun(box, text) : null;
   for (const id of ids) {
     const why = [];
     for (const c of checks) if (c.test(people[id]) === false) why.push(c.say);
-    const r = box && !pc ? checkLine(box, text, { namedId: id, dates }) : null;
+    if (cm) { numeric = true; if (!inCareer(id)) why.push("the numbers in it"); }
+    const r = box && !pc && !cm ? checkLine(box, text, { namedId: id, dates }) : null;
     if (pc) { const h = pc.has(id); if (h !== null) numeric = true; if (h === false) why.push("the numbers in it"); }
     else if (r && r.named != null && (r.multi || r.claims.length >= 2 || dates.length)) { numeric = true; if (r.named === "no") why.push("the numbers in it"); }
     else if (one) { numeric = true; if (!one.has(id)) why.push("the numbers in it"); }

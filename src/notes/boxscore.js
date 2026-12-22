@@ -95,7 +95,10 @@ export function opponentsIn(text) {
  * opts: { ids } to look at only these players, { dates } / { opps } to look at only these games.
  * -> [{ id, d, opp }]
  */
-export function matchGames(box, claims, { ids = null, dates = null, opps = null } = {}) {
+// 0.370.76 (the 12/21/26 review, finding 2; its rule: "A box-score match for a bench feat needs a bench game"): numbers a
+// sentence says came off the bench are not a starter's
+export const OFF_BENCH = /\boff the bench\b|\bas an? (?:reserve|substitute)\b|\bin (?:a|his) (?:reserve|bench) role\b/i;
+export function matchGames(box, claims, { ids = null, dates = null, opps = null, bench = false } = {}) {
   if (!box || !box.games || !claims.length) return [];
   const idx = Object.fromEntries((box.keys || []).map((k, i) => [k, i]));
   if (claims.some((c) => idx[c.stat] === undefined)) return [];
@@ -106,6 +109,7 @@ export function matchGames(box, claims, { ids = null, dates = null, opps = null 
     for (const [id, row] of Object.entries(g.pl || {})) {
       if (ids && !ids.includes(id)) continue;
       if (!playedIn(g, id, idx.min)) continue;                            // 0.181.0: a player who sat out has a line of zeros, and it is not a game
+      if (bench && idx.starter !== undefined && row[idx.starter] === 1) continue;
       if (claims.every((c) => row[idx[c.stat]] === c.n)) out.push({ id, d: g.d, opp: g.opp });
     }
   }
@@ -169,7 +173,7 @@ export function checkLine(box, text, { namedId = null, dates = [] } = {}) {
   const narrowed = inSeason.length > 0 || opps.length > 0;
   const specific = claims.length >= 2 || narrowed;
   if (!specific) return { claims, who: null, named: null, game: null };
-  const look = { dates: inSeason.length ? inSeason : null, opps: opps.length ? opps : null };
+  const look = { dates: inSeason.length ? inSeason : null, opps: opps.length ? opps : null, bench: OFF_BENCH.test(text) };
   const all = matchGames(box, claims, look);
   const players = [...new Set(all.map((x) => x.id))];
   const who = players.length === 1 ? players[0] : null;
