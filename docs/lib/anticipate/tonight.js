@@ -518,14 +518,21 @@ export const BY10 = { run: 2, losses: 3, swingMakes: 3, fullDays: 4 };
  * 'This…'"; the 12/14 review, finding 17): a long notes line is cut where a sentence or a list item ends, not inside one. Up to
  * NOTE_CUT.slack over the cap it is kept whole; past that, the last whole sentence or list item inside the cap (none: a word,
  * with "…" as before).
+ * 0.370.74 (the 12/21/26 review, finding 3: "…six blocks and three steals on December 20 vs." lost "Sacramento, becoming the
+ * first player in HEAT history…"; on the page 12/22: "Posted fourth career 40-5-5 game vs." lost "CHI (12/19/26), surpassing
+ * LeBron James (3) for the most such games by a teen in NBA history"): the period of "vs.", a month, "No.", "St.", "Def." or an
+ * initial ends no sentence. "Jr." and "Sr." are not on that list: before a capital they do end one ("…Luka Doncic and Darius
+ * Acuff Jr. He made four…", the only such line of 4,001 this season). A line of up to 320 characters is kept whole (280
+ * before; the user's go, 12/22): with the first rule alone the cut fell back a sentence and lost the 40-5-5 mark whole.
  */
-export const NOTE_CUT = { cap: 240, slack: 40, least: 100 };
+export const NOTE_CUT = { cap: 240, slack: 80, least: 100 };
+const NOT_AN_END = /\b(?:[A-Z]|vs|No|St|Mt|Dr|Mr|Ms|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Def|Off|Pct|Reb|Opp)\.$/;
 export const ONE_OFF_DAYS = 14;   // 0.340.0: his shelf for a one-off game (12/8 ruling 4)
 export function cutNotes(text) {
   const t = String(text || "");
   if (t.length <= NOTE_CUT.cap + NOTE_CUT.slack) return t;
   const head = t.slice(0, NOTE_CUT.cap);
-  const ends = [...head.matchAll(/[.!?](?=\s+[A-Z"“])|;(?=\s)/g)].map((m) => ({ at: m.index, list: m[0] === ";" })).filter((x) => x.at >= NOTE_CUT.least);
+  const ends = [...head.matchAll(/[.!?](?=\s+[A-Z"“])|;(?=\s)/g)].map((m) => ({ at: m.index, list: m[0] === ";" })).filter((x) => x.at >= NOTE_CUT.least && (x.list || !NOT_AN_END.test(head.slice(0, x.at + 1))));
   const e = ends[ends.length - 1];
   if (e) return e.list ? `${t.slice(0, e.at)}; …` : t.slice(0, e.at + 1);
   return t.slice(0, NOTE_CUT.cap - 3).replace(/\s+\S*$/, "") + "…";

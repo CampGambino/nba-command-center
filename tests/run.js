@@ -15735,6 +15735,25 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.370.69 (the 12/21 audit, finding 15): a game our results lack says its next step by whether the day is stored: a day with no file is read by the next build and needs nothing from him; a stored day still has to be deleted; the build's main step asks the disk", JSON.stringify({ none, kept, mixed, line }));
 }
 
+// ---------- 0.370.74: a notes line is never cut at an abbreviation (the 12/21/26 review, finding 3) ----------
+// The review: "the CHI @ MIA card … cut at 'vs.' … drops … the line's whole point". The five lines are the notes' own words.
+{
+  const T0 = await import("../src/anticipate/tonight.js"), cut = T0.cutNotes, max = T0.NOTE_CUT.cap + T0.NOTE_CUT.slack;
+  const flagg = "Flagg turned 20 on Monday, Dec. 21, ending as the only teenager to score 50 points while scoring four of the five 45-point games by a teenager in NBA history. Posted fourth career 40-5-5 game vs. CHI (12/19/26), surpassing LeBron James (3) for the most such games by a teen in NBA history.";
+  const giannis = "Giannis Antetokounmpo recorded 33 points, 10 rebounds, six assists, six blocks and three steals on December 20 vs. Sacramento, becoming the first player in HEAT history to record at least each of those totals, and just the fourth player in NBA history to post at least 30 points, 10 rebounds, six assists, six blocks and three steals in a single game.";
+  const brown = "Mikel Brown Jr. is one of four players in NBA history with 275+ PTS, 75+ AST and 45+ 3PM in their first 20 career games, joining Damian Lillard, Luka Doncic and Darius Acuff Jr. He made four 3-pointers last night against Boston, which was his sixth game of the season with 4+ 3PM, good for the third most by a rookie in franchise history (Egor Dëmin – 12, Kerry Kittles – 9).";
+  // each abbreviation as the last possible stop before the cap, a real sentence end before it: the cut goes back to the real one
+  const real = `${"He scored in every quarter of it ".repeat(4).trim()}.`, tail = " and so on".repeat(20);
+  const ab = ["vs. Chicago", "on Dec. Third", "past J. Brown", "at St. Louis", "No. One", "Def. Rebounding", "Off. Rebounding"].map((w) => [w, cut(`${real} Then a run of games ${w}${tail}`)]);
+  ok(max === 320 && flagg.length === 289 && cut(flagg) === flagg
+    && giannis.length === 351 && /becoming the first player in HEAT history to record at least each of those totals, and just the fourth player…$/.test(cut(giannis))
+    && cut(brown).endsWith("Luka Doncic and Darius Acuff Jr.")
+    && ab.every(([, x]) => x === real)
+    && cut("a".repeat(max)).length === max && cut(`${"word ".repeat(80)}`).length <= T0.NOTE_CUT.cap,
+    "0.370.74 (the 12/21 review, finding 3): a notes line is not cut after \"vs.\", a month, \"No.\", \"St.\", \"Def.\", \"Off.\" or an initial; \"Jr.\" before a capital does end its sentence; a line of up to 320 characters is whole (Flagg's 40-5-5 line keeps the player he passed)",
+    JSON.stringify({ max, flagg: cut(flagg).slice(-60), giannis: cut(giannis).slice(-60), brown: cut(brown).slice(-60), ab: ab.filter(([, x]) => x !== real) }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
