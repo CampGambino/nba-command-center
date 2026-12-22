@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks, dangling } from "./narrative.js";
 import { TEAMS, teamFromText } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, perGamePlaceAfter, monthTotalClaim, monthRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, perGamePlaceAfter, monthTotalClaim, monthRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaims, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -1202,6 +1202,7 @@ export function checkRankClaims(lines, league, box = null) {
  * with the place given for it in the league; and a player's averages over his last N games. The notes' words stay; a note
  * gives the number now. A line that already carries a check of its own is left as it is.
  */
+const MONTH_NAME = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export function checkBehind(lines, { box = null, league = null } = {}) {
   const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i]));
   for (const l of lines || []) {
@@ -1252,7 +1253,7 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
     if (l.playerId && league?.teams) {
       const mc = monthTotalClaim(l.text), got = mc && monthRank(league, l.playerId, mc.stat, mc.month);
       if (got) {
-        const mon = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][mc.month - 1];
+        const mon = MONTH_NAME[mc.month - 1];
         const placeOff = mc.tied ? mc.said !== got.rank : !(mc.said >= got.rank && mc.said <= got.rank + got.shared - 1);
         const behind = mc.total != null && got.total > mc.total;
         if (behind || ((mc.total == null || got.total === mc.total) && placeOff)) {
@@ -1265,19 +1266,29 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
       }
     }
     if (l.playerId && league?.teams) {
-      const pc = playerCountClaim(l.text), got = pc && playerCount(league, l.playerId, pc.tests);
-      if (got) {
-        const what = `games with ${pc.tests.map((x) => `${x.min}+ ${WORD[x.stat] || x.stat}`).join(" and ")} this season`;
+      // 0.370.75 (the 12/21/26 review, finding 1): each count in the sentence against its own part of the season: one said of a
+      // month against that month, one said of the season against the season
+      const claims = playerCountClaims(l.text), many = claims.length > 1, behind = [];
+      for (const pc of claims) {
+        const got = playerCount(league, l.playerId, pc.tests, pc.month);
+        if (!got) continue;
+        const thru = league.through ? ` through ${+league.through.slice(5, 7)}/${+league.through.slice(8, 10)}` : "";
+        const what = `games with ${pc.tests.map((x) => `${x.min}+ ${WORD[x.stat] || x.stat}`).join(" and ")} ${pc.month ? `in ${MONTH_NAME[pc.month - 1]}${thru}` : "this season"}`;
         const placeNow = `${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)}`, ahead = got.ahead.slice(0, 5).map((a) => `${a.name} ${a.n}`).join(", ");
         // a place said as a tie is the tie's own place ("tied-fifth" with three players ahead is tied for 4th); a place said
         // alone fits anywhere in a tie (4th or 5th of two players level at 4th)
         const placeOff = pc.place && (pc.place.tied ? pc.place.said !== got.rank : !(pc.place.said >= got.rank && pc.place.said <= got.rank + got.shared - 1));
+        // the tag is one of the sentence's places: with two counts, only the one it was made from moves it
+        const tagIs = /^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(l.tag || "") ? 1 : +(/^(?:T-)?(\d+)(?:st|nd|rd|th) in NBA$/.exec(l.tag || "") || [])[1] || null;
+        const stats = { said: pc.said, have: got.have, ...(pc.month ? { month: pc.month } : {}) };
         if (got.have > pc.said || (got.have === pc.said && placeOff)) {
-          add(`${got.have > pc.said ? `The notes are behind: the box scores have ${got.have} ${what}, not ${pc.said}` : `Rank check: the box scores have ${got.have} ${what}`}${pc.place ? ` (${placeNow} in the NBA${ahead ? `; ahead: ${ahead}${got.ahead.length > 5 ? ", …" : ""}` : ""}${placeOff ? `; the notes say ${pc.place.tied ? "tied for " : ""}${ordinal(pc.place.said)}` : ""})` : ""}.`);
-          l.playerCount = { said: pc.said, have: got.have, rank: got.rank, tie: got.shared > 1 };
-          if (pc.place && /^(?:T-)?\d+(?:st|nd|rd|th) in NBA$|^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(l.tag || "")) l.tag = got.rank === 1 && got.shared === 1 ? "Leads NBA" : `${got.shared > 1 ? "T-" : ""}${ordinal(got.rank)} in NBA`;
-        } else if (got.have < pc.said) { l.tag = "Count check"; add(`Count check: the notes say ${pc.said} ${what}; the box scores have ${got.have}.`); l.playerCount = { said: pc.said, have: got.have, short: true }; }
+          const where = pc.place ? ` (${placeNow} in the NBA${ahead ? `; ahead: ${ahead}${got.ahead.length > 5 ? ", …" : ""}` : ""}${placeOff ? `; the notes say ${pc.place.tied ? "tied for " : ""}${ordinal(pc.place.said)}` : ""})` : "";
+          if (got.have > pc.said) behind.push(`${got.have} ${what}, not ${pc.said}${where}`); else add(`Rank check: the box scores have ${got.have} ${what}${where}.`);
+          l.playerCount = { ...stats, rank: got.rank, tie: got.shared > 1 };
+          if (pc.place && tagIs && (!many || tagIs === pc.place.said)) l.tag = got.rank === 1 && got.shared === 1 ? "Leads NBA" : `${got.shared > 1 ? "T-" : ""}${ordinal(got.rank)} in NBA`;
+        } else if (got.have < pc.said) { l.tag = "Count check"; add(`Count check: the notes say ${pc.said} ${what}; the box scores have ${got.have}.`); l.playerCount = { ...stats, short: true }; }
       }
+      if (behind.length) add(`The notes are behind: the box scores have ${behind.join(", and ")}.`);
     }
     // 0.333.8 (finding 1): "one of six players averaging …" against every player's season, when the sentence is about the
     // whole league and the whole season
@@ -1312,7 +1323,10 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
             l.lastN = { n: c.n, window: true, stats: now.map(({ stat, kind, said, have, n }) => ({ stat, kind, said, have, n })) };
           } else {
             const mates = l.how && l.how !== "named" ? Object.keys(box.names || {}).filter((id) => id !== String(l.playerId)).filter((id) => { const r = read(rowsOf(id)); return r.every((s) => s.have != null && (s.fits || s.altFits)); }) : [];
-            const say = now.map((s) => (s.kind === "tot" ? `${s.have} ${s.word} over his last ${s.n} games` : `${md(s)} ${s.word} a game over his last ${s.n}`)).join(" and "), was = now.map((s) => (s.kind === "tot" ? String(s.said) : s.said.toFixed(s.dp))).join(" and ");
+            // 0.370.75 (the 12/21/26 review, finding 1: Mitchell's "24 steals over his last 11 games and 2.00 steals a game over his
+            // last 10, not 22 and 2.00"; its rule: "A number the hook doesn't change isn't listed as changed")
+            const off = mates.length === 1 ? now : now.filter((s) => !s.fits);
+            const say = off.map((s) => (s.kind === "tot" ? `${s.have} ${s.word} over his last ${s.n} games` : `${md(s)} ${s.word} a game over his last ${s.n}`)).join(" and "), was = off.map((s) => (s.kind === "tot" ? String(s.said) : s.said.toFixed(s.dp))).join(" and ");
             const high = now.some((s) => s.said > s.have);
             if (mates.length === 1) { add(`Whose line: the notes' ${was} are ${box.names[mates[0]]}'s last games in the box scores; for ${l.player} they have ${say}. The notes' "he" may be ${box.names[mates[0]]}.`); l.lastN = { n: c.n, mate: box.names[mates[0]], stats: now.map(({ stat, kind, said, have, n }) => ({ stat, kind, said, have, n })) }; }
             else { add(`${high ? "Count check" : "The notes are behind"}: the box scores have ${say}, not ${was}.`); if (high) l.tag = "Count check"; l.lastN = { n: c.n, stats: now.map(({ stat, kind, said, have, n }) => ({ stat, kind, said, have, n })) }; }
@@ -1322,6 +1336,7 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
         const now = c.stats.map((s) => { const tot = mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0), f = 10 ** s.dp; return { ...s, have: s.kind === "tot" ? tot : Math.round((f * tot) / c.n) / f }; });
         if (now.some((s) => s.have !== s.said)) {
           const by = {}; for (const s of now) (by[s.stat] ??= {})[s.kind] = s;
+          const offBy = Object.values(by).filter((o) => [o.tot, o.avg].some((x) => x && x.have !== x.said));   // 0.370.75: only a stat with a number that is off
           const say = (o) => o.tot && o.avg ? `${o.tot.have} ${o.tot.word} (${o.avg.have.toFixed(o.avg.dp)} a game)` : o.tot ? `${o.tot.have} ${o.tot.word}` : `${o.avg.have.toFixed(o.avg.dp)} ${o.avg.word} a game`;
           const was = (o) => o.tot && o.avg ? `${o.tot.said} (${o.avg.said.toFixed(o.avg.dp)})` : o.tot ? String(o.tot.said) : o.avg.said.toFixed(o.avg.dp);
           const over = now.some((s) => s.said > s.have);
@@ -1351,14 +1366,14 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
             add(`Whose line: over their last ${c.n} games the box scores have ${Object.values(by).map(was).join(" and ")} for ${box.names[mate]}, and ${Object.values(by).map(say).join(" and ")} for ${l.player}. The notes' "he" may be ${box.names[mate]}.`);
             l.lastN = { n: c.n, mate: box.names[mate], stats: now.map(({ stat, kind, said, have }) => ({ stat, kind, said, have })) };
           } else {
-          add(`${over ? "Count check" : "The notes are behind"}: over his last ${c.n} games the box scores have ${Object.values(by).map(say).join(" and ")}, not ${Object.values(by).map(was).join(" and ")}.${earlier}`);
+          add(`${over ? "Count check" : "The notes are behind"}: over his last ${c.n} games the box scores have ${offBy.map(say).join(" and ")}, not ${offBy.map(was).join(" and ")}.${earlier}`);
           if (over) l.tag = "Count check";
           l.lastN = { n: c.n, stats: now.map(({ stat, kind, said, have }) => ({ stat, kind, said, have })) };
           }
         }
       } else if (c && !c.abbr && mine.length === c.n) {
         const now = c.stats.map((s) => ({ ...s, have: Math.round((10 * mine.reduce((a, r) => a + (r[k[s.stat]] || 0), 0)) / c.n) / 10 }));
-        if (now.some((s) => s.have !== s.said)) { add(`The notes are behind: over his last ${c.n} games the box scores have ${now.map((s) => `${s.have.toFixed(1)} ${s.word}`).join(" and ")}.`); l.lastN = { n: c.n, stats: now.map(({ stat, said, have }) => ({ stat, said, have })) }; }
+        if (now.some((s) => s.have !== s.said)) { add(`The notes are behind: over his last ${c.n} games the box scores have ${now.filter((s) => s.have !== s.said).map((s) => `${s.have.toFixed(1)} ${s.word}`).join(" and ")}.`); l.lastN = { n: c.n, stats: now.map(({ stat, said, have }) => ({ stat, said, have })) }; }
       }
     }
   }
@@ -2438,6 +2453,29 @@ const REACH_RE = [
   new RegExp(`\\b(\\d[\\d,]*) ${REACH_WORD} (?:short (?:of|from)|shy of|away from|from (?:tying|passing|reaching|becoming|moving|the\\b|his\\b|\\d))`, "i"),
   new RegExp(`\\bneeds? (?:just |only )?(\\d[\\d,]*) (?:more )?${REACH_WORD} (?:to|for)\\b`, "i")];
 /**
+ * 0.370.75 (the 12/21/26 review, finding 1: Cleveland's "He is also less than 300 points away from 30,000 for his career" got "he
+ * had 22 points on 12/20 (vs UTA), so 278 to go"; Harden had 29,854, so 146; its rule: "A 'within N of a mark' hook counts
+ * from our career total, never from the notes' rounded 'less than N'"): a countdown whose number is a round one ("less than",
+ * "within", "about"), to a round career mark the sentence names. -> { said, stat, word, target } or null.
+ * roundedLeft: what is left of it, from every game of his career on file: { total, left } or null when the career logs are
+ * not there or do not agree with the sentence (he would have more left than it says). Not a franchise's mark.
+ */
+const ROUNDED = "(?:less than|fewer than|under|within|inside of|about|around|nearly|almost|roughly|approximately|just over|a little over|more than|over|some)";
+const ROUND_RE = new RegExp(`\\b(${ROUNDED}) (\\d[\\d,]*) ${REACH_WORD} (?:short (?:of|from)|shy of|away from|from|of) (?:reaching )?(\\d{1,3}(?:,\\d{3})+|\\d{3,5})\\b`, "i");
+export function roundedReach(text) {
+  const t = plain(text), m = t.match(ROUND_RE), num = (x) => Number(x.replace(/,/g, "")), stat = m && REACH_STAT.find(([, re]) => re.test(m[3].trim()))?.[0];
+  if (!stat || stat === "w" || !/\bcareer\b|\b(?:NBA|league) history\b|\ball-time\b/i.test(t)) return null;
+  return { how: m[1].toLowerCase(), said: num(m[2]), stat, word: m[3].trim(), target: num(m[4]), franchise: /\b(?:franchise|team|club)\b|\bwith the [A-Z]|\bas an? [A-Z][a-z]+\b|\bin a [A-Z][a-z]+ uniform\b/.test(t) || /\b(?:postseason|playoffs?)\b/i.test(t) };
+}
+export function roundedLeft(l, { box = null, cbox = null } = {}) {
+  const r = l?.playerId && box && cbox ? roundedReach(l.text) : null;
+  if (!r || r.franchise) return null;
+  const past = gamesOf(l.playerId, { cbox }), all = gamesOf(l.playerId, { box, cbox });
+  if (!past.length || all.some((g) => r.stat !== "gp" && g.v(r.stat) == null)) return null;
+  const total = r.stat === "gp" ? all.length : all.reduce((a, g) => a + g.v(r.stat), 0), left = r.target - total;
+  return left > (/^(?:just over|a little over|more than|over)$/.test(r.how) ? 1.25 * r.said : /^(?:about|around|roughly|approximately|some)$/.test(r.how) ? 1.1 * r.said : r.said) ? null : { ...r, total, left };
+}
+/**
  * 0.182.0 (the user, 11/28, of "Brandon Miller is 3 3-pointers made away from passing P.J. Washington Jr. for seventh-most
  * in franchise history", from Charlotte's notes for 11/25, still up on 11/28: "miller passed washington in the previous
  * game"; he made 4 that night). A countdown from notes printed for a game that has since been played is set against the
@@ -2446,9 +2484,10 @@ const REACH_RE = [
  * says what is left. The notes' words are not changed.
  * notesDate: the game date printed on the notes; only for notes of an earlier game. Mutates and returns the line.
  */
-export function staleReach(l, notesDate, box) {
+export function staleReach(l, notesDate, box, cbox = null) {
   if (!l || !notesDate || !box || !l.playerId || l.hook?.stale) return l;
   const t = plain(l.text);
+  if (ROUND_RE.test(t)) return l;   // 0.370.75: "less than 300" is no number to subtract from; sayRounded has it from his career total
   let m = null; for (const re of REACH_RE) { m = t.match(re); if (m) break; }
   if (!m) return l;
   const need = Number(m[1].replace(/,/g, "")), stat = REACH_STAT.find(([, re]) => re.test(m[2].trim()))?.[0];
@@ -2470,6 +2509,16 @@ export function staleReach(l, notesDate, box) {
   } else if (!l.hook) l.hook = { text: `The notes are behind: ${did}, so ${need - got} to go.`, live: true };
   return l;
 }
+/** 0.370.75: a rounded countdown says his own number, in new notes and old ones alike; past the mark, it is done. Mutates and returns the line. */
+export function sayRounded(l, { box = null, cbox = null } = {}) {
+  const r = l && !l.hook?.stale ? roundedLeft(l, { box, cbox }) : null;
+  if (!r) return l;
+  const n = (x) => x.toLocaleString("en-US"), word = r.stat === "gp" ? "games" : r.word.replace(/\s+made$/i, "").replace(/^(?:total|made) /i, "");
+  l.reachNow = { need: r.said, left: Math.max(0, r.left), stat: r.stat, total: r.total, target: r.target };
+  if (r.left <= 0) { l.tag = "Already done"; l.hook = { text: `Out of date: the box scores have him at ${n(r.total)} career ${word}, past ${n(r.target)}.`, live: false, stale: true }; }
+  else if (!l.hook) l.hook = { text: `The box scores have him at ${n(r.total)} career ${word}, ${n(r.left)} from ${n(r.target)}.`, live: true };
+  return l;
+}
 /**
  * A countdown's distance: { need, stat, per (a game this season), games (need / per) }, or null when the line isn't one,
  * the stat isn't in the box scores, or he has played fewer than three games. A team's wins count against its record.
@@ -2479,7 +2528,8 @@ export function reach(line, { box = null } = {}) {
   const t = plain(line.text);
   let m = null; for (const re of REACH_RE) { m = t.match(re); if (m) break; }
   if (!m) return null;
-  const need = Number(m[1].replace(/,/g, "")), stat = REACH_STAT.find(([, re]) => re.test(m[2].trim()))?.[0];
+  // 0.370.75: a rounded countdown is as far off as his career total says ("less than 300", 146 left)
+  const need = line.reachNow?.total ? line.reachNow.left : Number(m[1].replace(/,/g, "")), stat = REACH_STAT.find(([, re]) => re.test(m[2].trim()))?.[0];
   if (!need || !stat) return null;
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
   let per;

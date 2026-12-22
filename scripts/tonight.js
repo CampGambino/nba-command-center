@@ -118,7 +118,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
   const { readPdf } = await import("../src/notes/pdf-layout.js");
   const { whoseNotes } = await import("../src/notes/meta.js");
   const { readHistory } = await import("../src/notes/narrative.js");
-  const { annotate, trimLines, staleCount, staleReach, checkGamesPlayed, closedEvent, agedShare, SHELF, reach, farShare, newestClaims } = await import("../src/notes/facts.js");
+  const { annotate, trimLines, staleCount, staleReach, sayRounded, checkGamesPlayed, closedEvent, agedShare, SHELF, reach, farShare, newestClaims } = await import("../src/notes/facts.js");
   // 0.146.0: every active games-played run, as the last build counted it (docs/data/featlive.json, through last night)
   let gpRuns = null;
   try { gpRuns = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).gpRuns || null; } catch { /* first build: no check */ }
@@ -234,8 +234,9 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
       // 0.370.18: the day each line's words were first read, known before the checks (a feat's game is before that day)
       const seenFile = path.join(factsDir, `${e.team}.json`);
       const seenBefore = fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {};
+      const cbox = careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null;
       const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf,
-        cbox: careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null, league, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
+        cbox, league, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
         comebacks: comebacksOf(e.team), seenOf: (t) => seenBefore[keyOf(t)] || null }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
@@ -272,6 +273,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
         seen[k] ??= today;
         const isNew = seen[k] === today;
         if (!isNew) staleCount(l, seen[k], box);   // 0.113: a streak count printed unchanged while games went by
+        sayRounded(l, { box, cbox });   // 0.370.75: "less than 300 points away from 30,000": his own number
         // 0.182.0: a countdown in the notes of an earlier game, against what he has done in that game and since
         if (e.notes.status === "stale" && e.notes.gameDate && e.notes.gameDate < today) staleReach(l, e.notes.gameDate, box);
         const named = l.player && !l.guessed;

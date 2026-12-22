@@ -15754,6 +15754,70 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ max, flagg: cut(flagg).slice(-60), giannis: cut(giannis).slice(-60), brown: cut(brown).slice(-60), ab: ab.filter(([, x]) => x !== real) }));
 }
 
+// ---------- 0.370.75: four corrections of ours that were wrong (the 12/21/26 review, finding 1) ----------
+// "Four corrections from us that are wrong, on notes lines that are right or nearly right." The sentences are the notes' own.
+{
+  const C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js"), S = JSON.stringify;
+  // (1) a count said of a month is counted in that month, and the season's in the season
+  const booker = "Has six 30+ point games in December, most in the NBA, and 12 30+ point games on the season, fourth most in the NBA.";
+  const other = "Devin Booker has 11 30+ point games on the season, tied-fourth most in the NBA; has five 30+ point games in the month of December, tied-most in the NBA.";
+  const read = (t) => C.playerCountClaims(t).map((c) => [c.said, c.month, c.place?.said ?? null, c.place?.tied ?? null]);
+  const rows = (id, name, nov, dec) => [...Array(nov)].map((_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, id, name })).concat([...Array(dec)].map((_, i) => ({ d: `2026-12-${String(i + 1).padStart(2, "0")}`, id, name })));
+  const lg = (dec) => { const by = {}; for (const r of [...rows("1", "Devin Booker", 6, dec), ...rows("2", "Luka Dončić", 12, 4), ...rows("3", "Shai Gilgeous-Alexander", 14, 3), ...rows("4", "Victor Wembanyama", 10, 5)]) (by[r.d] ??= []).push({ id: r.id, name: r.name, pts: 31 }); return { through: "2026-12-20", teams: { AAA: { rows: Object.entries(by).map(([d, pl]) => ({ d, pl })) } } }; };
+  const check = (text, dec, tag = "4th in NBA") => { const l = { text, player: "Devin Booker", playerId: "1", tag }; F.checkBehind([l], { league: lg(dec) }); return l; };
+  const right = check(booker, 6), more = check(booker, 7), few = check(booker, 4);
+  ok(S(read(booker)) === S([[6, 12, 1, false], [12, null, 4, false]]) && S(read(other)) === S([[11, null, 4, true], [5, 12, 1, true]])
+    && S(read("Has four 30+ point games in December, second most in the NBA.")) === S([[4, 12, 2, false]]) && !read("Has four 30+ point games this month, and nine games.").length
+    && C.playerCountClaim(booker).said === 12 && C.playerCountClaim("Has four 30+ point games in December, second most in the NBA.") === null
+    && !right.hook && right.tag === "4th in NBA"
+    && more.hook?.text === "The notes are behind: the box scores have 7 games with 30+ points in December through 12/20, not 6 (1st in the NBA), and 13 games with 30+ points this season, not 12 (4th in the NBA; ahead: Shai Gilgeous-Alexander 17, Luka Dončić 16, Victor Wembanyama 15)." && more.tag === "4th in NBA"
+    && /^Count check: the notes say 6 games with 30\+ points in December through 12\/20; the box scores have 4\./.test(few.hook?.text || "")
+    && C.teamCountClaim("Boston recorded their 5th game with 25+ assists in December.") === null && C.teamCountClaim("Boston recorded their 5th game with 25+ assists this season.")?.said === 5,
+    "0.370.75 (the 12/21 review, finding 1): a count of games said of a month is checked in that month and the season's count in the season, each with its own place (Booker's six in December and 12 on the season get no correction)",
+    S({ booker: read(booker), other: read(other), right: right.hook, more: more.hook?.text, few: few.hook?.text }));
+  // (2) an average belongs to the games it is said of
+  const coward = "Coward has averaged 27.6 points in his last five games after averaging 15.6 points in his first 24 contests.";
+  const pts = (t) => (C.lastNClaim(t)?.stats || []).map((x) => x.said);
+  const box = { keys: ["min", "pts", "ast"], names: { 1: "Cedric Coward" }, games: [...Array(24)].map((_, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, pl: { 1: [30, 15, 3] } })).concat([28, 27, 28, 27, 28].map((p, i) => ({ d: `2026-12-${String(i + 10)}`, pl: { 1: [30, p, 4] } }))) };
+  const cw = { text: coward, player: "Cedric Coward", playerId: "1", tag: "Notes" }, both = { text: "Is averaging 26.0 points and 4.0 assists over his last 5 games.", player: "Cedric Coward", playerId: "1", tag: "Notes" };
+  F.checkBehind([cw, both], { box });
+  ok(S(pts(coward)) === "[27.6]" && S(pts("After averaging 15.6 points in his first 24 contests, Coward has averaged 27.6 points in his last five games.")) === "[27.6]"
+    && S(pts("He’s averaging 16.6 points per game over his last nine games compared to his 13.3 points per game overall this season.")) === "[16.6]"
+    && S(pts("Is averaging 21.4 points, up from 14.2 points, over his last 10 games.")) === "[21.4]" && S(pts("Over his last 10 games, he is averaging 21.4 points and 6.0 rebounds.")) === "[21.4,6]"
+    && !cw.hook && both.hook?.text === "The notes are behind: over his last 5 games the box scores have 27.6 points.",
+    "0.370.75 (finding 1): an average said of other games (\"after averaging 15.6 points in his first 24 contests\", \"compared to his 13.3\") is not checked as his last N; a number the note does not change is not listed",
+    S({ coward: pts(coward), hook: cw.hook, both: both.hook?.text }));
+  // (3) a rank check is of the stat the sentence ranks
+  const rk = (t) => C.rankClaims(t, "team").map((c) => `${c.said} ${c.stat} ${c.mode}`).join("; ");
+  ok(rk("The Timberwolves rank fourth in the NBA in points in the paint, averaging 51.2 points per game.") === ""
+    && rk("The Nets lead the NBA with 11.8 points per game off dribble-handoffs.") === ""
+    && rk("Charlotte leads the NBA in second-chance points (22.4) and allows the fourth-fewest opponent second chance points (12.0), good for a margin of 12.4 points per game on the offensive glass.") === ""
+    && rk("Minnesota is currently tied for third in the NBA in scoring, averaging 119.3 points per game.") === "3 pts pg; 3 pts pg" && rk("The Suns rank third in the NBA in points, averaging 119.3 points per game.") === "3 pts pg"
+    && rk("Detroit ranks 5th in the league with 9.4 steals per game.") === "5 stl pg" && rk("As a team, the Nets are 8th in the NBA with a 36.8% 3PT and 5th with 14.9 3-pointers made per game.") === "5 fg3m pg",
+    "0.370.75 (finding 1): \"fourth in the NBA in points in the paint, averaging 51.2 points per game\" is no place in points a game, nor are points off handoffs; a place given with its own number still is checked",
+    S([rk("The Timberwolves rank fourth in the NBA in points in the paint, averaging 51.2 points per game."), rk("Detroit ranks 5th in the league with 9.4 steals per game.")]));
+  // (4) "less than 300 away" is counted from his career total
+  const harden = "He is also less than 300 points away from 30,000 for his career and can become just the 2nd player in NBA history to accumulate 30,000 points and 9,000 assists, joining LeBron James.";
+  const cbox = { keys: ["min", "pts"], games: [...Array(29)].map((_, i) => ({ d: `2025-11-${String(i + 1).padStart(2, "0")}`, opp: "UTA", pl: { 9: [35, 1000] } })) }, now = (p) => ({ keys: ["min", "pts"], games: [832, 22, p].map((x, i) => ({ d: `2026-12-${18 + i}`, home: true, opp: "UTA", pl: { 9: [35, x] } })) });
+  const line = (text = harden) => ({ text, player: "James Harden", playerId: "9", tag: "NBA history" });
+  const a = line(), b = line(), done = line(), team = line("He is less than 300 points away from 30,000 with the Cavaliers for his career."), far = line("He is less than 100 points away from 30,000 for his career."), exact = line("He is 22 points away from 30,000 for his career.");
+  F.sayRounded(a, { box: now(0), cbox }); F.staleReach(a, "2026-12-20", now(0), cbox);   // the notes are for an earlier game
+  F.sayRounded(b, { box: now(0) }); F.staleReach(b, "2026-12-18", now(0));                 // no career logs: nothing is said, and nothing is subtracted
+  F.sayRounded(done, { box: now(200), cbox }); F.sayRounded(team, { box: now(0), cbox }); F.sayRounded(far, { box: now(0), cbox }); F.sayRounded(exact, { box: now(0), cbox });
+  const src = fs.readFileSync(path.join(root, "scripts", "tonight.js"), "utf8");
+  ok(a.hook?.text === "The box scores have him at 29,854 career points, 146 from 30,000." && a.hook.live && F.reach(a, { box: now(0) })?.need === 146
+    && !b.hook && done.hook?.stale && done.tag === "Already done" && !team.hook && !far.hook && !exact.hook
+    && F.roundedReach("Harden is within 50 points of 30,000 career points.")?.target === 30000 && F.roundedReach("Harden is 50 points away from 30,000 career points.") === null
+    && /sayRounded\(l, \{ box, cbox \}\);[^\n]*\n[^\n]*\n\s*if \(e\.notes\.status === "stale"/.test(src),
+    "0.370.75 (finding 1): \"less than 300 points away from 30,000\" says his own number from his career total (29,854, 146 left), never 300 less one game; nothing without the career logs, for a team's mark, or when our total does not fit the sentence",
+    S({ a: a.hook, b: b.hook, done: done.hook, team: team.hook, far: far.hook }));
+  // (5) Mitchell's steals: only the number that changes
+  const boxM = { keys: ["min", "stl"], names: { 5: "Donovan Mitchell" }, games: [4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2].map((n, i) => ({ d: `2026-12-${String(i + 1).padStart(2, "0")}`, pl: { 5: [35, n] } })) };
+  const mi = { text: "He has recorded a steal in 10 of his last 11 games, racking up a total of 22 STL over that stretch (2.00 SPG over his last 10 games).", player: "Donovan Mitchell", playerId: "5", how: "paragraph", tag: "Notes" };
+  F.checkBehind([mi], { box: boxM });
+  ok(mi.hook?.text === "The notes are behind: the box scores have 24 steals over his last 11 games, not 22.", "0.370.75 (finding 1): a number that is right is not listed among the ones that changed (Mitchell's 2.00)", S(mi.hook));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
