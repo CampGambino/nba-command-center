@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.77 (2026-12-22): three kinds of lines that can't matter tonight (the 12/21 review's finding 4)
+
+- **What:** (1) `src/situations/duos.js`: tonight's assist-duo line names both players in `needs`, so it goes when either is Out or Doubtful, or has been traded. (2) `src/anticipate/tonight.js` `earlyLines` (and its twin in `docs/lib`): "left 12/18 … and didn't return" goes once he has played again, read from the games the step already has (`seasonGames`). (3) `src/situations/onfile.js` `comboLines`, `ONFILE.runShelf` 14: a combined-line run that ended more than 14 days ago is not said; it still counts in the places, and the player's current run can take the line.
+- **Why:** `claude/site-review-2026-12-21.md`, finding 4 (the user, 12/22, 1:12 PM: "continue"): #694 Castle to Wembanyama, 83 assisted baskets, with Wembanyama Out; #416 Ingram's exit of 12/18 after 30 minutes on 12/20; #63 Dončić's nine straight 30-5-5 games, over since 11/11. The 14 days are his of 12/8 for old one-offs, and the review's.
+- **Test:** 3 new in `tests/run.js`, all failing on 0.370.76's code. Suite with the notes PDFs 2,155 passed, 0 failed.
+- **Measured:** 12/21's page built again from that afternoon's own data on the old and the new code: 929 lines to 926, the three lines above and nothing else; no rank or game card moves. 12/22: the same 298 lines. A sweep of the pages of 12/6 to 12/22 (a page a day) found no other detector that names a pair without the injury check, and no other ended run past 14 days.
+- **Not done, his to say (the review's judgment call 7):** the "only three teammates" lines with one of the three Out (PHI's 20-point trio with Embiid Out, MIN's three 40% shooters with Hyland Out).
+
 ## 0.370.76 (2026-12-22): two lines under the wrong player, and NBA-history rookie lines left off as old (the 12/21 review's finding 2)
 
 - **What:** (1) `src/notes/verify.js` `careerMark`, `careerHas`, `whoFits({ …, cbox })`: a total "through N career games" is checked against every teammate's career logs; when it is not the credited player's and exactly one teammate has it, it is his. (2) `src/notes/narrative.js` `CMP`: a comparison in brackets ("new high: Tre Jones - 23 points vs. DAL, 12/19", "most: Victor Wembanyama - 23") gives a line no game of its own; only "previous / prior / old / other" did before. (3) `src/notes/boxscore.js` `OFF_BENCH`: numbers "off the bench" match no game he started. (4) `src/notes/facts.js` `CAREER_WINDOW`, `careerGame`, `closedEvent`: what a player did "in their first 24 career games" is dated by his 24th game, not by opening night. (5) `describe`: "one of two players in NBA history" is "1 of 2 in NBA history" whatever the next sentence says of this season.

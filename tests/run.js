@@ -15866,6 +15866,34 @@ fs.mkdirSync(snapDir, { recursive: true });
     S({ fresh, old: old.trim, blind: blind.ev?.when, dated: dated.ev?.when, season }));
 }
 
+// ---------- 0.370.77: lines that can't matter tonight (the 12/21/26 review, finding 4) ----------
+{
+  const T0 = await import("../src/anticipate/tonight.js"), ON = await import("../src/situations/onfile.js"), { duoLines } = await import("../src/situations/duos.js"), S = JSON.stringify;
+  const watch = { today: "2026-12-21", games: [{ id: "1", awayTri: "MIL", homeTri: "SAS", start: "2026-12-22T01:00Z" }, { id: "2", awayTri: "DEN", homeTri: "LAC", start: "2026-12-22T03:30Z" }], items: [] };
+  // (1) the assist duo, with the scorer Out, Questionable, and off the report
+  const duos = [{ a: "1", s: "2", aName: "Stephon Castle", sName: "Victor Wembanyama", team: "SAS", n: 83, d: "2026-12-20", nd: 3 }, { a: "3", s: "4", aName: "Nikola Jokic", sName: "Jamal Murray", team: "DEN", n: 81, d: "2026-12-19", nd: 2 }];
+  const prep = { today: "2026-12-21", lines: duoLines({ flow: { duos }, since: "2026-12-20", teams: new Set(["SAS", "DEN"]) }).tonight }, rep = (...p) => ({ date: "2026-12-21", report: "3:45 PM", players: p.map(([team, name, status]) => ({ team, name, status })) });
+  const said = (injuries, o = {}) => T0.tonightCandidates({ watch, prep, injuries, ...o }).all.map((l) => l.text).filter((x) => /assisted baskets/.test(x)).map((x) => x.split(":")[0]);
+  const none = said(rep(["LAC", "Someone Else", "Out"])), wemby = said(rep(["SAS", "Victor Wembanyama", "Out"])), castle = said(rep(["SAS", "Stephon Castle", "Doubtful"])), maybe = said(rep(["SAS", "Victor Wembanyama", "Questionable"])), gone = said(rep(["LAC", "Someone Else", "Out"]), { moved: { "DEN|jamal murray": "LAC" } });
+  ok(S(none.sort()) === S(["Nikola Jokic to Jamal Murray", "Stephon Castle to Victor Wembanyama"]) && S(wemby) === S(["Nikola Jokic to Jamal Murray"]) && S(castle) === S(["Nikola Jokic to Jamal Murray"]) && maybe.length === 2 && S(gone) === S(["Stephon Castle to Victor Wembanyama"]),
+    "0.370.77 (the 12/21 review, finding 4): the assist-duo line needs both players able to play tonight: gone when either is Out or Doubtful (Castle to Wembanyama) or traded, kept when one is Questionable", S({ none, wemby, castle, maybe, gone }));
+  // (2) left early: until he plays again
+  const early = { leftEarly: [{ id: "80", name: "Brandon Ingram", team: "LAC", opp: "MIA", out: 513, min: 9, pts: 5, date: "2026-12-18", gameId: "g" }] };
+  const left = (games) => T0.tonightCandidates({ watch, fouls: early, seasonGames: games }).all.filter((l) => l.kind === "early").map((l) => l.text);
+  const again = left({ 80: [{ d: "2026-12-18" }, { d: "2026-12-20" }] }), sat = left({ 80: [{ d: "2026-12-16" }, { d: "2026-12-18" }] }), blind = left(null), tonightOnly = left({ 80: [{ d: "2026-12-18" }, { d: "2026-12-21" }] });
+  ok(!again.length && sat[0] === "Brandon Ingram left 12/18 vs MIA at Q1 3:27 and didn't return (9 min, 5 pts); he usually plays the second half" && blind.length === 1 && tonightOnly.length === 1,
+    "0.370.77 (finding 4): \"left 12/18 and didn't return\" goes once he has played again (Ingram, 12/20); it stays while he hasn't", S({ again, sat, blind, tonightOnly }));
+  // (3) a run that ended more than 14 days ago is not said; it still counts, and his current one takes the line
+  const g = (d, hit) => ({ d, team: "LAL", pts: hit ? 35 : 12, reb: hit ? 7 : 2, ast: hit ? 8 : 1 }), day = (m, i) => `2026-${m}-${String(i).padStart(2, "0")}`;
+  const first = [...Array(9)].map((_, i) => g(day("11", i + 1), true)), rest = [g(day("11", 11), false), ...[...Array(4)].map((_, i) => g(day("11", 12 + i), true))];
+  const hist = { from: "1973-74", names: {}, combos: Object.fromEntries(ON.COMBOS.map(([k]) => [k, { top: [[9, "9", "2023-24"], [3, "9", "2019-20"]] }])) };
+  const run = (games, today) => ON.comboLines({ pg: { 9: games }, names: { 9: "Luka Dončić" }, hist, season: "2026-27", today }).map((l) => l.text);
+  const at14 = run([...first, g(day("11", 11), false)], "2026-11-23"), at15 = run([...first, g(day("11", 11), false)], "2026-11-24"), live = run([...first, ...rest], "2026-12-21"), ongoing = run(first, "2026-12-21"), noDay = run([...first, g(day("11", 11), false)], undefined);
+  ok(at14.length === 1 && /had 30\+ points, 5\+ rebounds and 5\+ assists in 9 straight games \(11\/1 to 11\/9\)/.test(at14[0]) && !at15.length && live.length === 1 && /has had .* in 4 straight games: the 3rd-longest on file|has had .* in 4 straight games/.test(live[0]) && ongoing.length === 1 && noDay.length === 1
+    && /comboLines\(\{[^}]*, today \}\)/.test(fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8")),
+    "0.370.77 (finding 4): a combined-line run that ended more than 14 days ago is off the list (Dončić's nine 30-5-5 games, 40 days on), still counts in the places, and gives way to his current run", S({ at14, at15, live, ongoing, noDay }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

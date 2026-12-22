@@ -6,6 +6,9 @@
  *               "Stephon Castle to Victor Wembanyama: 59 assisted baskets this season, the most of any duo in the NBA (next:
  *                Nikola Jokic to Jamal Murray, 58)"
  *   last night: a pair that took the lead last night
+ * 0.370.77 (the 12/21/26 review, finding 4: that line, 83 baskets, on a night Wembanyama was Out; "a duo line needs both players
+ * able to play tonight"): the tonight line names both in `needs`, so the injury report's check (tonight.js) drops it when
+ * either is Out or Doubtful, or has been traded.
  * NBA Live's card for a pair taking the lead during a game is the bridge's (v64).
  */
 export const DUO = { within: 3, base: 2.9, top: 0.3, lastNight: 3.1 };
@@ -31,7 +34,7 @@ export function duoLines({ flow, since = null, teams = new Set() }) {
     const isTop = d.n === top, others = leaders.filter((x) => x !== d);
     const where = isTop ? (others.length ? `tied with ${others.map(pair).join(", ")} for the most of any duo in the NBA` : `the most of any duo in the NBA${next ? ` (next: ${pair(next)}, ${next.n})` : ""}`)
       : `${top - d.n} behind ${leaders.map(pair).join(", ")} (${top}) for the most of any duo in the NBA`;
-    tonight.push({ kind: "team", team: d.team, key: `duo|${d.a}|${d.s}`, standing: true,
+    tonight.push({ kind: "team", team: d.team, key: `duo|${d.a}|${d.s}`, standing: true, needs: [d.aName, d.sName],
       text: `${pair(d)}: ${d.n} assisted baskets this season, ${where}`, score: Math.round((DUO.base + (isTop ? DUO.top : 0)) * 100) / 100 });
   }
   return { lastNight, tonight };

@@ -26,7 +26,7 @@ export const COMBOS = [
 ];
 export const START_STATS = ["pts", "reb", "ast", "fg3m"];
 export const START_N = 82;
-export const ONFILE = { comboTop: 10, comboMin: 3, startTop: 5, startMinN: 5, depthMin: 8, shelf: 10 };
+export const ONFILE = { comboTop: 10, comboMin: 3, startTop: 5, startMinN: 5, depthMin: 8, shelf: 10, runShelf: 14 };
 const LABEL = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes" };
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : `${NUM[n] || n} times`);
@@ -39,7 +39,7 @@ function runsOf(games, test) {
 }
 
 /** Combined-line runs this season against the longest on file. One line a player: his best-placed run. */
-export function comboLines({ pg = {}, names = {}, hist = null, season = "this season", slate = [] } = {}) {
+export function comboLines({ pg = {}, names = {}, hist = null, season = "this season", slate = [], today = null } = {}) {
   if (!hist?.combos) return [];
   const playing = new Set((slate || []).flatMap((g) => [g.home, g.away]));
   const from = hist.from, nm = (id) => names[id] || hist.names?.[id] || id;
@@ -51,6 +51,10 @@ export function comboLines({ pg = {}, names = {}, hist = null, season = "this se
     const top = hist.combos[k]?.top || [];
     for (const r of mine[k]) {
       if (r.n < ONFILE.comboMin) continue;
+      // 0.370.77 (the 12/21/26 review, finding 4: Dončić's nine straight 30-5-5 games, "10/25 to 11/11", still listed 40 days on; the
+      // user, 12/8, of old one-offs leaving after 14 days): a run that ended more than ONFILE.runShelf days ago is not said. It
+      // still counts in the others' places, and his own current run can take the line.
+      if (!r.current && today && (Date.parse(today) - Date.parse(r.to)) / 864e5 > ONFILE.runShelf) continue;
       const longer = top.filter((x) => x[0] > r.n).length + mine[k].filter((x) => x !== r && x.n > r.n).length;
       const same = top.filter((x) => x[0] === r.n).map((x) => ({ id: x[1], season: x[2] })).concat(mine[k].filter((x) => x !== r && x.n === r.n).map((x) => ({ id: x.id, season })));
       const place = longer + 1;

@@ -1419,7 +1419,7 @@ try {
       const hist = fs.existsSync(of) ? JSON.parse(fs.readFileSync(of, "utf8")) : null;
       if (!hist) throw new Error(`${path.basename(of)} is missing`);
       const pgOn = playerGames(rows.filter((g) => !g.cupFinal));
-      const co = comboLines({ pg: pgOn, names: NAMES, hist, season: SEASON, slate }), st = startLines({ pg: pgOn, names: NAMES, hist, season: SEASON, slate }), de = depthLines({ rows, hist, today });
+      const co = comboLines({ pg: pgOn, names: NAMES, hist, season: SEASON, slate, today }), st = startLines({ pg: pgOn, names: NAMES, hist, season: SEASON, slate }), de = depthLines({ rows, hist, today });
       const startKeys = new Set(st.map((l) => `pace|${l.id}|${l.stat}`)), before = prep.lines.length;
       prep.lines = prep.lines.filter((l) => !(l.kind === "pace" && startKeys.has(l.key)));
       prep.lines.push(...co, ...st, ...de);

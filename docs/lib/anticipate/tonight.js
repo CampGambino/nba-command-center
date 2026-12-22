@@ -422,13 +422,17 @@ function foulLines(flow, teams) {
  * Left early (docs/data/flowstats.json leftEarly; 0.60): a starter on tonight's teams who left a game in the last 3 days
  * in the first half and never came back (not a foul-out), when he usually plays the second half. Status news more often
  * than not.
+ * 0.370.77 (the 12/21/26 review, finding 4: "Brandon Ingram left 12/18 vs MIA at Q1 3:27 and didn't return" on 12/21, after 30
+ * minutes and 22 points on 12/20; its rule: "only while that game is his team's latest, or he hasn't played since"): once he
+ * has played again it is no news. seasonGames: each player's games before today ({ id: [{ d }] }, a few-seconds game too).
  */
 export const EARLY_DAYS = 3;
-function earlyLines(flow, teams, today) {
+function earlyLines(flow, teams, today, seasonGames = null) {
   if (!flow?.leftEarly) return [];
   const at = (t) => { const q = Math.floor(t / 720) + 1, left = q * 720 - t; return `Q${q} ${Math.floor(left / 60)}:${String(Math.round(left % 60)).padStart(2, "0")}`; };
   const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-  return flow.leftEarly.filter((e) => teams.has(e.team) && e.date && (!today || ((Date.parse(today) - Date.parse(e.date)) / 864e5 <= EARLY_DAYS && e.date < today)))
+  const back = (e) => (seasonGames?.[e.id] || []).some((g) => g.d > e.date && (!today || g.d < today));
+  return flow.leftEarly.filter((e) => teams.has(e.team) && e.date && !back(e) && (!today || ((Date.parse(today) - Date.parse(e.date)) / 864e5 <= EARLY_DAYS && e.date < today)))
     .map((e) => ({ team: e.team, player: e.name, kind: "early", score: 2.6,
       text: `${e.name} left ${md(e.date)} vs ${e.opp} at ${at(e.out)} and didn't return (${e.min} min, ${e.pts} pts); he usually plays the second half` }));
 }
@@ -1512,7 +1516,7 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}, prep?.franchiseGames || null).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) && covered.push(h.text)));
-  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null, prep?.fewThrees || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
+  const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today, seasonGames), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null, prep?.fewThrees || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
   // 0.238.0 (the 12/4 review: "Cooper Flagg is 35 points from 2,000 career points…" in the Spotlight and the Mavericks' "needs
   // 35 points (1,965) to reach 2,000 career points" in the notes section): a notes countdown that a milestone line here says
   // for the same player and number is covered, whether or not the notes line made tonight's list
