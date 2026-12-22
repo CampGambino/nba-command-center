@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.82 (2026-12-22): a 30+ run against tonight's opponent that is every game of his career says so
+
+- **What:** `src/anticipate/seasonlong.js` `defenseLines`: when the run of 30-point games against tonight's opponent is every regular-season game of his career against them, the line reads "has scored 30+ in all N of his career games against GSW, going back to …" in place of "in each of his last N games". Only with the whole-career logs (`careers`, from 2003-04); logs that start in 2016-17 can't say it.
+- **Why:** the user, 12/22, of #9 "Cooper Flagg has scored 30+ in each of his last 2 games against GSW, going back to 3/23/26": "if it's every game, that's something that can be mentioned in the note. I don't know if that's the case here". It is not: Flagg has 4 career games against Golden State (27 on 12/25/25, 21 on 1/22/26, 32 on 3/23/26, 33 on 11/18/26).
+- **Test:** 1 new in `tests/run.js`, failing on 0.370.81's code. Suite without the notes PDFs 1,853 passed, 0 failed.
+- **Measured:** the 14 distinct 30+ run lines on the pages of 12/8 to 12/22, each against the player's regular-season career games against that team: none is every game (the closest, Gilgeous-Alexander's 9 straight against ATL of 14 and 7 against DET of 11), so no line on those pages would have changed.
+- **Unproven / not done:** not seen on a line yet. The line does not say how many career games there are when the run is not all of them.
+
 ## 0.370.81 (2026-12-22): a club joined on a dated game ages like any one-off (the 12/22 review's finding 3)
 
 - **What:** `src/notes/facts.js` `closedEvent`, `joinedOn`: a club told as the day he joined it ("joined …", "became …"), in the past tense (no "is", "has", "now" …) and with that game's date, is a happening of that date: it keeps its place for its shelf and is then trimmed, unless it carries a live hook. A club told as standing ("is one of two players …") stays open, as before.

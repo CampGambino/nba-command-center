@@ -15961,6 +15961,24 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ a, b }));
 }
 
+// ---------- 0.370.82: a 30+ run that is every game of his career against them says so (the user, 12/22) ----------
+{
+  const S82 = await import("../src/anticipate/seasonlong.js");
+  const tris = Array.from({ length: 22 }, (_, i) => `T${String(i).padStart(2, "0")}`);
+  const rows = tris.map((t2, i) => ({ d: "2026-11-01", h: t2, a: i ? tris[i - 1] : "GSW", hs: 100, as: 90 }));
+  const base = { columns: ["date", "opp", "home", "result", "type", "min", "pts"], players: {
+    1: [["2025-12-25", "GSW", 1, "W", 2, 36, 31], ["2026-03-23", "GSW", 0, "W", 2, 36, 32]],
+    2: [["2025-12-25", "GSW", 1, "W", 2, 36, 27], ["2026-01-22", "GSW", 1, "W", 2, 36, 21], ["2026-03-23", "GSW", 0, "W", 2, 36, 32]] } };
+  const pg = { 1: [{ d: "2026-11-18", team: "DAL", opp: "GSW", pts: 33 }], 2: [{ d: "2026-11-18", team: "DAL", opp: "GSW", pts: 33 }] };
+  const say = (logs) => S82.defenseLines({ pg, rows, names: { 1: "Every Time", 2: "Not Always" }, slate: [{ away: "DAL", home: "GSW" }], logs }).filter((l) => /^rep30\|/.test(l.key)).map((l) => l.text);
+  const whole = say({ ...base, careers: true }), cut = say(base);
+  ok(whole.includes("Every Time has scored 30+ in all 3 of his career games against GSW, going back to 12/25/25")
+    && whole.includes("Not Always has scored 30+ in each of his last 2 games against GSW, going back to 3/23/26")
+    && cut.includes("Every Time has scored 30+ in each of his last 3 games against GSW, going back to 12/25/25"),
+    "0.370.82 (the user, 12/22: \"if it's every game, that's something that can be mentioned in the note\"): a 30+ run against tonight's opponent that is every regular-season game of his career against them says \"all N of his career games\", only with whole-career logs; a run with earlier games under 30 keeps \"each of his last N\"",
+    JSON.stringify({ whole, cut }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

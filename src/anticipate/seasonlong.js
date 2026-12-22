@@ -643,7 +643,14 @@ export function defenseLines({ pg, rows, names, slate = [], logs: logs0 = null, 
       // 0.352.0 (the user, 12/16, of Gilgeous-Alexander's line on its Matchup card: "no need to tell me they meet again tonight
       // since this is a mtachup card and presumeably the reasons it is displayed. and I don't need the text of the last three
       // games since I have the table to show mw"): the line is the claim; the games are its table; `was` is the old wording
-      const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", "), head = `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)}`;
+      // 0.370.82 (the user, 12/22, of "Cooper Flagg has scored 30+ in each of his last 2 games against GSW, going back to 3/23/26":
+      // "if it's every game, that's something that can be mentioned in the note"): a run that is every regular-season game of his
+      // career against them says so; only with whole careers (`careers`, from 2003-04, src/situations/logsource.js), since logs
+      // that start in 2016-17 can't say a run is every game of a career that began before it
+      const every = n === all.length && logs?.careers === true;
+      const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", "), head = every
+        ? `${name} has scored 30+ in all ${n} of his career games against ${o}, going back to ${mdy(run[0].d)}`
+        : `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)}`;
       out.push({ ...base, text: head, was: `${head} (${n > 3 ? "the last three: " : ""}${last}); they meet again tonight`,
         table: tbl(`his last ${n} games`, run), score: 3.3 + 0.3 * Math.min(4, n - 2), rare: n >= 4 });
       continue;
