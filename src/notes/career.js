@@ -321,6 +321,9 @@ export function teamCountClaim(text) {
   if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} game (?:with|of|scoring|recording) (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
   else if ((m = t.match(new RegExp(`\\b${VERB} (\\d{1,3})\\+ (${T_RE}) for the ${ORD} time\\b`, "i")))) { min = +m[1]; stat = tStat(m[2]); said = ordNum(m[3]); }
   else if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} time ${VERB} (\\d{1,3})\\+ (${T_RE})\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
+  // 0.370.66 (the 12/21 audit, finding 10: "Minnesota notched their 15th 15+ made threes game this season …, tied for
+  // third-most such games in the NBA this season", when four teams have more): the mark ahead of the word "game"
+  else if ((m = t.match(new RegExp(`\\b(?:their|its) ${ORD} (\\d{1,3})\\+ (?:made )?(${T_RE}) game\\b`, "i")))) { said = ordNum(m[1]); min = +m[2]; stat = tStat(m[3]); }
   // 0.333.8: points allowed ("the eighth time Phoenix has allowed under 100 points this season")
   // 0.370.5 (the 12/17 review, finding 3: "Denver has forced 15+ opponent turnovers in 14 games this season" at 15): the
   // count given as a number of games
@@ -402,8 +405,9 @@ export function teamCount(league, team, stat, min, under = false) {
   // 0.370.5: turnovers are counted only when every game on file has the team's total (a players' sum is low, and a low count
   // would call a right line another season's)
   if ((stat === "tov" || stat === "otov") && Object.values(T).some((x) => (x.rows || []).some((r) => !r.tt))) return null;
-  const have = of(T[team]), others = Object.entries(T).filter(([t]) => t !== team).map(([, x]) => of(x));
-  return { have, rank: 1 + others.filter((n) => n > have).length, shared: 1 + others.filter((n) => n === have).length };
+  const have = of(T[team]), each = Object.entries(T).filter(([t]) => t !== team).map(([t, x]) => ({ team: t, n: of(x) })), others = each.map((x) => x.n);
+  // 0.370.66: who is ahead, for the note
+  return { have, rank: 1 + others.filter((n) => n > have).length, shared: 1 + others.filter((n) => n === have).length, ahead: each.filter((x) => x.n > have).sort((a, b) => b.n - a.n || a.team.localeCompare(b.team)) };
 }
 /**
  * 0.333.8 (the 12/14/26 review, finding 1: "The Wizards are one of three teams this season to have three players record a
@@ -652,10 +656,71 @@ export function perGameRank(league, id, stat, share = PER_GAME_SHARE) {
  */
 const PG_STATS = [["pts", "points|scoring|PPG"], ["reb", "rebounds|rebounding|RPG"], ["ast", "assists|APG"], ["stl", "steals|SPG"], ["blk", "blocks|blocked shots|BPG"], ["fg3m", "3-pointers(?: made)?|three-pointers(?: made)?|made threes|threes"]];
 const PG_UNIT = "(?:points|rebounds|assists|steals|blocks|PPG|RPG|APG|SPG|BPG)";
+const PG_NOT = /\bsince\b|\b(?:over|in|across|during) (?:his|the|their) (?:last|past|previous|first)\b|\bin (?:October|November|December|January|February|March|April)\b|\bthis month\b|\bamong\b|\b(?:East|West)(?:ern)?\b|\bconference\b|\bclutch\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)|\boff the bench\b|\bbench\b|\bas a (?:starter|reserve)\b|\bat home\b|\bon the road\b|\bin (?:wins|losses)\b|\bper 36\b|\bper 100\b|\blast season\b|\bcareer\b|\bas of\b|\b(?:NBA|league|franchise|team) history\b|\brookies?\b/i;
 const PG_RE = PG_STATS.map(([, w]) => w).join("|"), pgStat = (w) => PG_STATS.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(String(w).trim()))?.[0] || null;
+/**
+ * 0.370.66 (the 12/21 audit, finding 10: the Lakers' "Six-time All-Star Dončić leads the NBA in scoring (35.9 PPG), while
+ * Reaves ranks 12th with a career-high 24.8 points per game", on the page when Reaves was 10th at 25.9 and a newer line of
+ * the same notes said 10th): a second player's place in the same sentence, given without the league's name because the
+ * clause before it has it. -> { said, tied, stat, avg, at } (at: where the claim starts, for whose it is) or null.
+ */
+export function perGamePlaceAfter(text) {
+  const t = plain(text);
+  if (PG_NOT.test(t.replace(/\bcareer-(?:high|best)\b/gi, ""))) return null;   // "a career-high 24.8 points per game" is still this season's average
+  const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`;
+  const m = new RegExp(`\\b(?:while|and|with)\\s+(?:teammate\\s+)?(?:[A-Z][\\w.'-]+\\s+){1,3}(ranks?|ranked|is|sits)\\s+(tied for\\s+)?${ORD}\\s+(?:with|at)\\s+(?:a\\s+)?(?:career-high\\s+|team-high\\s+)?(\\d{1,2}\\.\\d)\\s+(${PG_RE})\\s+(?:per game|a game|per contest)`, "").exec(t);
+  if (!m || !/\b(?:NBA|league)\b/.test(t.slice(0, m.index))) return null;
+  const k = pgStat(m[5]), said = ordNum(m[3]);
+  return k && said ? { said, tied: !!m[2], stat: k, avg: (+m[4]).toFixed(1), at: m.index + m[0].indexOf(m[1]) } : null;
+}
+/**
+ * 0.370.66 (the same finding: Chicago's "Buzelis (17 blocks) ranks tied for second in the NBA in blocks in December (most:
+ * Victor Wembanyama - 23)" at 18 and third): a player's total in a named month of this season and the place given for it.
+ *   "(17 blocks) ranks tied for second in the NBA in blocks in December", "has 17 blocks in December, tied for second in the NBA",
+ *   "leads the NBA in steals in December (31)"
+ * -> { month (1-12), stat, total | null, said, tied } or null. Not a per-game number, a group (rookies, a conference) or a role.
+ * monthRank: his total in that month from every team's box scores and its place. -> { total, rank, shared, ahead: [{ name, n }], through }
+ */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MT_STATS = [["pts", "points"], ["reb", "rebounds"], ["ast", "assists"], ["stl", "steals"], ["blk", "blocks|blocked shots"], ["fg3m", "3-pointers(?: made)?|three-pointers(?: made)?|made threes|threes"]];
+const MT_RE = MT_STATS.map(([, w]) => w).join("|"), mtStat = (w) => MT_STATS.find(([, re]) => new RegExp(`^(?:${re})$`, "i").test(String(w).trim()))?.[0] || null;
+export function monthTotalClaim(text) {
+  const t = plain(text);
+  if (/\b(?:per game|a game|per contest|PPG|RPG|APG|SPG|BPG|averag\w+)\b|\bamong\b|\brookies?\b|\b(?:East|West)(?:ern)?\b|\bconference\b|\boff the bench\b|\breserves?\b|\bcareer\b|\blast season\b|\bhistory\b|\bsince\b|\bquarters?\b|\bhal(?:f|ves)\b|\bclutch\b|%/i.test(t)) return null;
+  const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`, MON = `(${MONTHS.join("|")})`, NBA = "in the (?:NBA|league)";
+  const out = (mon, stat, total, said, tied) => { const k = mtStat(stat), month = MONTHS.findIndex((x) => x.toLowerCase() === String(mon).toLowerCase()) + 1; return k && month && said ? { month, stat: k, total: total == null ? null : +total, said, tied: !!tied } : null; };
+  let m = t.match(new RegExp(`\\((\\d{1,3}) (${MT_RE})\\)\\s+(?:ranks?|is|sits)\\s+(tied for\\s+)?${ORD}\\s+${NBA}\\s+in\\s+(?:total\\s+)?(${MT_RE})\\s+in\\s+${MON}`, "i"));
+  if (m && mtStat(m[2]) === mtStat(m[5])) return out(m[6], m[5], m[1], ordNum(m[4]), m[3]);
+  m = t.match(new RegExp(`\\b(?:ranks?|is|sits)\\s+(tied for\\s+)?${ORD}\\s+${NBA}\\s+in\\s+(?:total\\s+)?(${MT_RE})\\s+in\\s+${MON}(?:\\s+(?:with|\\()\\s*(\\d{1,3})\\b)?`, "i"));
+  if (m) return out(m[4], m[3], m[5] ?? null, ordNum(m[2]), m[1]);
+  m = t.match(new RegExp(`\\b(?:has|had|with|totaled|recorded|tallied)\\s+(\\d{1,3})\\s+(${MT_RE})\\s+in\\s+${MON},?\\s+(?:which\\s+)?(?:(?:ranks?|is|good for)\\s+)?(tied for\\s+)?(?:the\\s+)?${ORD}(?:[- ]most)?\\s+${NBA}`, "i"));
+  if (m) return out(m[3], m[2], m[1], ordNum(m[5]), m[4]);
+  m = t.match(new RegExp(`\\b(?:has|had|with|totaled|recorded|tallied)\\s+(\\d{1,3})\\s+(${MT_RE})\\s+in\\s+${MON},?\\s+(tied for\\s+)?the most\\s+${NBA}`, "i"));
+  if (m) return out(m[3], m[2], m[1], 1, m[4]);
+  m = t.match(new RegExp(`\\bleads? (?:the|all of the) (?:NBA|league)\\s+in\\s+(?:total\\s+)?(${MT_RE})\\s+in\\s+${MON}(?:\\s+(?:with|\\()\\s*(\\d{1,3})\\b)?`, "i"));
+  if (m) return out(m[2], m[1], m[3] ?? null, 1, /\btied\b|\bco-leads?\b/i.test(t));
+  return null;
+}
+export function monthRank(league, id, stat, month) {
+  const T = league?.teams || {}, by = {}, names = {}; let through = null;
+  if (!league?.through) return null;
+  // the month of this season: the one that has started by the last game on file, else nothing
+  const y0 = +league.through.slice(0, 4), m0 = +league.through.slice(5, 7), year = month <= m0 ? y0 : m0 <= 7 && month >= 8 ? y0 - 1 : null;
+  if (!year) return null;
+  const ym = `${year}-${String(month).padStart(2, "0")}`;
+  for (const x of Object.values(T)) for (const r of x.rows || []) {
+    if (String(r.d).slice(0, 7) !== ym) continue;
+    for (const p of r.pl || []) { if (p.id == null || p[stat] == null) return null; names[p.id] = p.name; by[p.id] = (by[p.id] || 0) + p[stat]; }
+    if (!through || r.d > through) through = r.d;
+  }
+  if (!(String(id) in by)) return null;
+  const total = by[String(id)], others = Object.entries(by).filter(([k]) => k !== String(id));
+  const ahead = others.filter(([, n]) => n > total).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ name: names[k], n }));
+  return { total, rank: ahead.length + 1, shared: 1 + others.filter(([, n]) => n === total).length, ahead, through };
+}
 export function perGamePlaceClaim(text) {
   const t = plain(text);
-  if (/\bsince\b|\b(?:over|in|across|during) (?:his|the|their) (?:last|past|previous|first)\b|\bin (?:October|November|December|January|February|March|April)\b|\bthis month\b|\bamong\b|\b(?:East|West)(?:ern)?\b|\bconference\b|\bclutch\b|\b(?:first|second|third|fourth|1st|2nd|3rd|4th)[- ](?:quarter|half)|\boff the bench\b|\bbench\b|\bas a (?:starter|reserve)\b|\bat home\b|\bon the road\b|\bin (?:wins|losses)\b|\bper 36\b|\bper 100\b|\blast season\b|\bcareer\b|\bas of\b|\b(?:NBA|league|franchise|team) history\b|\brookies?\b/i.test(t)) return null;
+  if (PG_NOT.test(t)) return null;
   const ORD = `(${Object.keys(ORDW).join("|")}|\\d{1,2}(?:st|nd|rd|th))`, RANKS = "(?:ranks?|ranked|is|sits|stands)", NBA = "in the (?:NBA|league)(?:\\s+this season)?", PER = "(?:per game|a game|per contest)";
   const tied = /\btied for\b|\btied (?:atop|with)\b|\bshares? the\b|\bco-leads?\b|\bis tied\b/i.test(t);
   const out = (said, stat, avg) => { const k = pgStat(stat); return k && said ? { said, tied, stat: k, avg: (+avg).toFixed(1) } : null; };

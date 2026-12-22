@@ -6972,8 +6972,8 @@ await bridgeChecks(ok, root);
     const out = F.checkBehind([{ text: a25, team: "NYK" }, { text: r50, team: "NYK" }, { text: "Averaging 15.6 points (.520 FG/.471 3P) and 6.1 assists in 27.9 minutes in last 6 games.", playerId: "7" }, { text: a25, team: "NYK", countCheck: { said: 1 } }], { box: null, league });
     const mem = F.checkBehind([{ text: "Averaging 15.6 points (.520 FG/.471 3P) and 6.1 assists in 27.9 minutes in last 6 games.", playerId: "7" }], { box: min, league })[0];
     const shy = F.checkCounts([{ text: "Is 7 rebounds shy of 750 for his career.", countCheck: { said: 7, have: 5, shy: true, total: 745, target: 750, stat: "reb" } }, { text: "Is 3 points shy of 1,000 for his career.", countCheck: { said: 3, have: -2, shy: true, total: 1002, target: 1000, stat: "pts" } }]);
-    ok(out[0].hook.text === "The notes are behind: the box scores have 19 games with 25+ assists this season, not 16 (tied for 3rd in the NBA; the notes say tied for 2nd)."
-      && out[1].hook.text === "Rank check: the box scores have 6 games with 50+ rebounds this season (6th in the NBA; the notes say tied for 2nd)." && !out[2].hook && !out[3].hook
+    ok(out[0].hook.text === "The notes are behind: the box scores have 19 games with 25+ assists this season, not 16 (tied for 3rd in the NBA; ahead: DET 21, SAS 20; the notes say tied for 2nd)."
+      && out[1].hook.text === "Rank check: the box scores have 6 games with 50+ rebounds this season (6th in the NBA; ahead: LAL 10, BOS 9, MIN 8, DET 7, SAS 7; the notes say tied for 2nd)." && !out[2].hook && !out[3].hook
       && mem.hook.text === "The notes are behind: over his last 6 games the box scores have 15.0 points and 8.0 assists."
       && shy[0].hook.text === "The notes are behind: the box scores have him at 745 career rebounds, 5 shy of 750, not 7." && shy[1].hook.text === "The notes are behind: the box scores have him at 1,002 career points, past 1,000."
       && league.teams.NYK.rows.length === 24 && league.teams.NYK.rows[0].ast === 26,
@@ -15649,6 +15649,47 @@ fs.mkdirSync(snapDir, { recursive: true });
     && (src.match(/if \(lost\.length\) warnings\.push\(full\(/g) || []).length === 1 && (src.match(/if \(!carried\) warnings\.push\(full\(/g) || []).length === 1 && /if \(noSched\.length\) \{ const \{ full \} = await import/.test(src),
     "0.370.63: a roster or NBA.com's moves file that fails in passing (the network, a 5xx, a cut-off body, an answer with no players or no moves) is tried twice more and a 404 is not; a roster that still fails is the one the last build kept when it was read in the last 3 days (not an older or a short one); moves that cannot be read are the official moves the last build had, for a player who has not played since, unless ESPN lists him on a third team; the build keeps each roster in rosters.json and says in the box only what it could not make good",
     JSON.stringify({ a, b, c, d, e, f, calls: [A.calls(), B.calls(), C.calls(), D.calls(), E.calls()], kp: kp && [kp.asOf, kp.players.length], carried, withKept, without }).slice(0, 1500));
+}
+
+// ---------- 0.370.66: three notes claims the box scores contradict, printed with no note (the 12/21 audit, finding 10) ----------
+// The audit, 12/21: "MIN: 15 games with 15+ threes 'tied for third-most'. MIL has 20; BOS, MEM and POR have 17. … LAL: 'Dončić 35.9 … Reaves 12th with 24.8'.
+// Ours: 36.4 and 25.9, 10th. … CHI: Buzelis 17 December blocks, 'T-2nd'. Ours: 18, 3rd (Kessler 20)." His ruling 1 of 12/4: "it's still good to check and display the correct information".
+{
+  const C = await import("../src/notes/career.js"), F = await import("../src/notes/facts.js");
+  const KEYS = ["starter", "min", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk"], K = Object.fromEntries(KEYS.map((x, i) => [x, i]));
+  const row = (o) => { const r = KEYS.map(() => 0); r[K.starter] = 1; r[K.min] = 30; for (const [k, v] of Object.entries(o)) if (K[k] != null) r[K[k]] = v; return r; };
+  // five teams, six games each in December and four in November. Threes a game by team: AAA 15 in 3 games, BBB in 5, CCC, DDD in 4, EEE in 3.
+  // Points a game: Top (AAA) 36, Mate (AAA) 26, then 28 (BBB), 27 (CCC), 25 (DDD), 20 (EEE): Mate is 4th. December blocks: Mate 18, Bo 27, Cy 20, Di 17, Ed 5.
+  const mk = (tri, players, threes) => ({ team: tri, keys: KEYS, names: Object.fromEntries(players.map((p) => [p.id, p.name])),
+    games: Array.from({ length: 10 }, (_, i) => ({ id: `${tri}${i}`, d: i < 4 ? `2026-11-${String(10 + i).padStart(2, "0")}` : `2026-12-${String(i - 3).padStart(2, "0")}`, opp: "ZZZ", home: true, pf: 110, pa: 100,
+      pl: Object.fromEntries(players.map((p, j) => [p.id, row({ pts: p.pts, blk: i >= 4 ? p.dec[i - 4] : 0, fg3m: j === 0 && i < threes ? 15 : 0 })])) })) });
+  const boxes = { AAA: mk("AAA", [{ id: "1", name: "Tom Top", pts: 36, dec: [0, 0, 0, 0, 0, 0] }, { id: "2", name: "Max Mate", pts: 26, dec: [3, 3, 3, 3, 3, 3] }], 3), BBB: mk("BBB", [{ id: "3", name: "Bo Two", pts: 28, dec: [5, 5, 5, 4, 4, 4] }], 5),
+    CCC: mk("CCC", [{ id: "4", name: "Cy Three", pts: 27, dec: [4, 4, 3, 3, 3, 3] }], 4), DDD: mk("DDD", [{ id: "5", name: "Di Four", pts: 25, dec: [3, 3, 3, 3, 3, 2] }], 4), EEE: mk("EEE", [{ id: "6", name: "Ed Five", pts: 20, dec: [1, 1, 1, 1, 1, 0] }], 3) };
+  const league = C.leagueTotals(boxes), box = { ...boxes.AAA };
+  const one = (l) => F.checkBehind(F.checkPerGameRanks([l], league, box), { box, league })[0];
+  // 1. a team's count worded "their 3rd 15+ made threes game", and its place
+  const tc = C.teamCountClaim("Aaa notched their third 15+ made threes game this season when they knocked down 15 threes against the Bees on Dec. 6, tied for second-most such games in the NBA this season.");
+  const team = one({ text: "Aaa notched their third 15+ made threes game this season when they knocked down 15 threes against the Bees on Dec. 6, tied for second-most such games in the NBA this season.", playerId: null, player: null, tag: "T-2nd in NBA" });
+  const teamOk = one({ text: "Aaa notched their third 15+ made threes game this season when they knocked down 15 threes against the Bees on Dec. 6, tied for fourth-most such games in the NBA this season.", playerId: null, player: null, tag: "T-4th in NBA" });
+  // 2. a teammate's per-game place, later in a sentence filed under the first player
+  const mateText = "Six-time All-Star Top leads the NBA in scoring (36.0 PPG), while Mate ranks sixth with a career-high 24.8 points per game.";
+  const mate = one({ text: mateText, playerId: "1", player: "Tom Top", tag: "6th in NBA" }), mateOk = one({ text: mateText.replace("sixth", "fourth").replace("24.8", "26.0"), playerId: "1", player: "Tom Top", tag: "4th in NBA" });
+  // 3. a total in a named month and its place
+  const mc = C.monthTotalClaim("Mate (17 blocks) ranks tied for second in the NBA in blocks in December (most: Bo Two - 23).");
+  const month = one({ text: "Mate (17 blocks) ranks tied for second in the NBA in blocks in December (most: Bo Two - 23).", playerId: "2", player: "Max Mate", tag: "T-2nd in NBA" });
+  const monthOk = one({ text: "Mate (18 blocks) ranks third in the NBA in blocks in December.", playerId: "2", player: "Max Mate", tag: "3rd in NBA" });
+  const monthRankOnly = one({ text: "Mate leads the NBA in blocks in December.", playerId: "2", player: "Max Mate", tag: "Leads NBA" });
+  ok(tc && tc.said === 3 && tc.stat === "fg3m" && tc.min === 15 && tc.place.said === 2 && tc.place.tied
+    && team.hook?.text === "Rank check: the box scores have 3 games with 15+ threes this season (tied for 4th in the NBA; ahead: BBB 5, CCC 4, DDD 4; the notes say tied for 2nd)." && team.tag === "T-4th in NBA" && !teamOk.hook
+    && C.perGamePlaceAfter(mateText)?.said === 6 && C.perGamePlaceAfter(mateText).avg === "24.8" && C.perGamePlaceAfter("Top ranks sixth with 24.8 points per game.") === null
+    && C.perGamePlaceAfter("Top leads the East in scoring, while Mate ranks sixth with 24.8 points per game among rookies in the NBA.") === null
+    && /^Rank check: the box scores have Max Mate 4th at 26\.0 points a game, among players in 70% of their team's games, through 12\/6 \(ahead: Tom Top 36\.0, Bo Two 28\.0, Cy Three 27\.0\); the notes say 6th at 24\.8\.$/.test(mate.hook?.text || "") && mate.tag === "4th in NBA" && mate.matePerGameRank?.id === "2" && !mateOk.hook
+    && mc && mc.month === 12 && mc.stat === "blk" && mc.total === 17 && mc.said === 2 && mc.tied
+    && C.monthTotalClaim("Ranks third in the NBA in points per game in December (31.2).") === null && C.monthTotalClaim("Mate ranks second among rookies in blocks in December.") === null
+    && month.hook?.text === "The notes are behind: the box scores have 18 blocks in December through 12/6, not 17 (3rd in the NBA; ahead: Bo Two 27, Cy Three 20; the notes say tied for 2nd)." && month.tag === "3rd in NBA" && !monthOk.hook
+    && monthRankOnly.hook?.text === "Rank check: the box scores have 18 blocks in December through 12/6 (3rd in the NBA; ahead: Bo Two 27, Cy Three 20; the notes say 1st)." && C.monthRank(league, "2", "blk", 3) === null,
+    "0.370.66: three notes claims get the box scores' answer beside them and their tag follows: a team's count worded \"their Nth 15+ made threes game\" with its place (and the teams ahead); a teammate's per-game place given later in a sentence filed under another player; a player's total in a named month and its place. A claim the box scores bear out gets no note; a per-game month claim, a group's list and a month not yet played are not read",
+    JSON.stringify({ tc, team: [team.tag, team.hook?.text], teamOk: teamOk.hook, mate: [mate.tag, mate.hook?.text], mateOk: mateOk.hook, mc, month: [month.tag, month.hook?.text], monthOk: monthOk.hook, monthRankOnly: monthRankOnly.hook?.text }));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

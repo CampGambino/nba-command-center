@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks, dangling } from "./narrative.js";
 import { TEAMS, teamFromText } from "../teams.js";
 import { whenFeat, whenRun, boxSays } from "./boxscore.js";
-import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
+import { careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, perGamePlaceAfter, monthTotalClaim, monthRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaim, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
 import { whoFits } from "./verify.js";
 
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -1028,7 +1028,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box, cbox, past)), box, past, comebacks), box), league)), league), league), league, box), { box, cbox }), { box, league });
+  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league });
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -1090,11 +1090,24 @@ export function otherSubjectBefore(text, at, line, box) {
  * when it is off both ways. The notes' words stay; the note says his place and average now, with the players just ahead,
  * and the tag follows. A line two of the notes' own lines already settled (rankCheck) is left as it is.
  */
-export function checkPerGameRanks(lines, league) {
+export function checkPerGameRanks(lines, league, box = null) {
   if (!league?.players || !league.games) return lines;
   const thru = league.through ? `, through ${+league.through.slice(5, 7)}/${+league.through.slice(8, 10)}` : "";
   for (const l of lines || []) {
     if (!l.playerId || l.rankCheck || l.leagueRank) continue;
+    // 0.370.66 (the 12/21 audit, finding 10): a teammate's place given later in the sentence ("…, while Reaves ranks 12th with
+    // a career-high 24.8 points per game") is checked as his, by name, whoever the line is filed under
+    { const c2 = perGamePlaceAfter(l.text), mate = c2 && box?.names ? otherSubjectBefore(l.text, c2.at, l, box) : null;
+      const id2 = mate ? Object.entries(box.names).find(([, n]) => n === mate)?.[0] : null;
+      const q = id2 ? perGameRank(league, id2, c2.stat) : null, q2 = q && perGameRank(league, id2, c2.stat, 58 / 82);
+      const fits2 = (x) => !!x && c2.said >= x.rank && c2.said <= x.rank + x.shared - 1;
+      if (q && !fits2(q) && !fits2(q2)) {
+        const near = q.ahead.length > 8 ? q.ahead.slice(-4) : q.ahead, ahead = near.length ? ` (${q.ahead.length > 8 ? "just ahead" : "ahead"}: ${near.map((x) => `${x.name} ${x.avg}`).join(", ")})` : "";
+        const note = `Rank check: the box scores have ${mate} ${q.shared > 1 ? "tied for " : ""}${ordinal(q.rank)} at ${q.avg} ${WORD[c2.stat] || c2.stat} a game, among players in ${Math.round(PER_GAME_SHARE * 100)}% of their team's games${thru}${ahead}; the notes say ${ordinal(c2.said)}${c2.avg !== q.avg ? ` at ${c2.avg}` : ""}.`;
+        l.matePerGameRank = { id: String(id2), name: mate, stat: c2.stat, said: c2.said, now: q.rank, tie: q.shared > 1, avg: q.avg, saidAvg: c2.avg };
+        if (new RegExp(`^(?:T-)?${c2.said}(?:st|nd|rd|th) in NBA$`).test(l.tag || "")) l.tag = `${q.shared > 1 ? "T-" : ""}${ordinal(q.rank)} in NBA`;
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+      } }
     const c = perGamePlaceClaim(l.text), r = c && perGameRank(league, l.playerId, c.stat), r2 = r && perGameRank(league, l.playerId, c.stat, 58 / 82);
     if (!r) continue;   // he is not on the list himself (under 70% of his team's games): no place of ours to set against it
     const fits = (x) => !!x && c.said >= x.rank && c.said <= x.rank + x.shared - 1;
@@ -1216,8 +1229,11 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
         const placeNow = `${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)}`;
         const placeOff = c.place && !(c.place.said >= got.rank && c.place.said <= got.rank + got.shared - 1);
         if (got.have > c.said || (got.have === c.said && placeOff)) {
-          add(`${got.have > c.said ? `The notes are behind: the box scores have ${got.have} ${what}, not ${c.said}` : `Rank check: the box scores have ${got.have} ${what}`}${c.place ? ` (${placeNow} in the NBA${placeOff ? `; the notes say ${c.place.tied ? "tied for " : ""}${ordinal(c.place.said)}` : ""})` : ""}.`);
+          // 0.370.66 (the 12/21 audit, finding 10): the teams ahead are named, and a tag that gave the place follows it
+          const aheadT = c.place && placeOff && got.ahead?.length ? `; ahead: ${got.ahead.slice(0, 6).map((x) => `${x.team} ${x.n}`).join(", ")}${got.ahead.length > 6 ? ", …" : ""}` : "";
+          add(`${got.have > c.said ? `The notes are behind: the box scores have ${got.have} ${what}, not ${c.said}` : `Rank check: the box scores have ${got.have} ${what}`}${c.place ? ` (${placeNow} in the NBA${aheadT}${placeOff ? `; the notes say ${c.place.tied ? "tied for " : ""}${ordinal(c.place.said)}` : ""})` : ""}.`);
           l.teamCount = { said: c.said, have: got.have, stat: c.stat, min: c.min, rank: got.rank, tie: got.shared > 1 };
+          if (c.place && placeOff && /^(?:T-)?\d+(?:st|nd|rd|th) in NBA$|^(?:Leads|Most in) NBA$/.test(l.tag || "")) l.tag = got.rank === 1 && got.shared === 1 ? "Most in NBA" : `${got.shared > 1 ? "T-" : ""}${ordinal(got.rank)} in NBA`;
         } else if (got.have < c.said) {
           // 0.333.8 (finding 4: "the eighth time Phoenix has allowed under 100 points this season, moving 8-0" when it had
           // twice; the line is last January's): this season's box scores can't have produced the count, so the line is
@@ -1230,6 +1246,24 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
     // 0.363.0 (the 12/16 home page review, finding 7; his ruling 1 of 12/4, "it's still good to check and display the correct
     // information"): a player's count of games at one or two marks this season, and the place the sentence gives it in the
     // league, against every player's box scores. The notes' words stay; the note says the count and the place now.
+    // 0.370.66 (the 12/21 audit, finding 10: Chicago's "Buzelis (17 blocks) ranks tied for second in the NBA in blocks in
+    // December" at 18 and third; his ruling 1 of 12/4): a player's total in a named month of this season and its place in the
+    // league, from every team's box scores. The notes' words stay; the note says the total and the place now.
+    if (l.playerId && league?.teams) {
+      const mc = monthTotalClaim(l.text), got = mc && monthRank(league, l.playerId, mc.stat, mc.month);
+      if (got) {
+        const mon = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][mc.month - 1];
+        const placeOff = mc.tied ? mc.said !== got.rank : !(mc.said >= got.rank && mc.said <= got.rank + got.shared - 1);
+        const behind = mc.total != null && got.total > mc.total;
+        if (behind || ((mc.total == null || got.total === mc.total) && placeOff)) {
+          const ahead = got.ahead.slice(0, 5).map((a) => `${a.name} ${a.n}`).join(", "), thru = got.through ? ` through ${+got.through.slice(5, 7)}/${+got.through.slice(8, 10)}` : "";
+          add(`${behind ? `The notes are behind: the box scores have ${got.total} ${WORD[mc.stat] || mc.stat} in ${mon}${thru}, not ${mc.total}` : `Rank check: the box scores have ${got.total} ${WORD[mc.stat] || mc.stat} in ${mon}${thru}`} (${got.shared > 1 ? "tied for " : ""}${ordinal(got.rank)} in the NBA${ahead ? `; ahead: ${ahead}${got.ahead.length > 5 ? ", …" : ""}` : ""}${placeOff ? `; the notes say ${mc.tied ? "tied for " : ""}${ordinal(mc.said)}` : ""}).`);
+          l.monthRank = { stat: mc.stat, month: mc.month, said: mc.said, saidTotal: mc.total, total: got.total, rank: got.rank, tie: got.shared > 1 };
+          if (placeOff && /^(?:T-)?\d+(?:st|nd|rd|th) in NBA$|^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(l.tag || "")) l.tag = got.rank === 1 && got.shared === 1 ? "Leads NBA" : `${got.shared > 1 ? "T-" : ""}${ordinal(got.rank)} in NBA`;
+        } else if (mc.total != null && got.total < mc.total) { add(`Count check: the notes say ${mc.total} ${WORD[mc.stat] || mc.stat} in ${mon}; the box scores have ${got.total}.`); l.monthRank = { stat: mc.stat, month: mc.month, saidTotal: mc.total, total: got.total, short: true }; }
+        continue;
+      }
+    }
     if (l.playerId && league?.teams) {
       const pc = playerCountClaim(l.text), got = pc && playerCount(league, l.playerId, pc.tests);
       if (got) {
