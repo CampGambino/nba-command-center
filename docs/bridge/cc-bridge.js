@@ -223,6 +223,9 @@
  *       double-double for 16 straight games"; the feat ON THE VERGE "at 27 points: his 157th 30-10-5 game, tying …"; the
  *       odd-line ON THE VERGE "at 11 assists: 34 points, 19 rebounds and 13 assists has been done once since 1973-74". A
  *       stat line's word is singular for a count of 1 ("1 STEAL TONIGHT", "1 3-POINTER TONIGHT").
+ *   v107: one more that v105 missed, the made-shots run ("🎯 13 STRAIGHT MAKES … 1 more ties the longest run in the NBA
+ *       this season (14, …)") now says "chasing the longest run in the NBA this season (14, …)"; and the single-game
+ *       list card's "N from the … list" branch, which could not show since 0.63, is deleted (NBA Live, 12/22).
  *     - (v59, 0.245.1; the user, 12/4: "disregard the wiggins alert that didn't spawn. that belongs to the nba live
  *       tracker"): v58's card for a player outscoring the other team in a quarter or half is taken out; NBA Live will have
  *       its own. The counts stay on the site for it: ref/quarter-outscored.json and flowstats.json `outscored`.
@@ -286,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 106;
+  var VERSION = 107;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1702,11 +1705,26 @@ function teamStake(t, g) {
     if (!i || i.kind !== "pass" || i.qualifier || (i.scope !== "nba" && i.scope !== "franchise")) return false;
     var kind = i.scope === "nba" ? "pass" : "franchise";
     if (!recBoard({ kind: kind, team: i.team, stat: i.stat })) return false;
-    return state.recItems.some(function (r) { return r.kind === kind && String(r.id) === String(i.espnId) && r.stat === i.stat && (kind === "pass" || r.team === i.team); });
+    return (byPlayer().recs[String(i.espnId)] || []).some(function (r) { return r.kind === kind && String(r.id) === String(i.espnId) && r.stat === i.stat && (kind === "pass" || r.team === i.team); });
+  }
+  /* v107 (the 12/21 audit's finding 13; the user, 12/21: "All in your preferred order"): the two lookups above and below
+     went through every notes item for every record item, and every record item for each of those, every game, every
+     cycle: 25 of the 35 seconds a replayed 12-game night (12/18) spent in the checks. Both can only match the same
+     player, so each list is sorted by player once a cycle and a lookup reads that player's few rows. The tests on a row
+     are the same ones as before, so no card changes. Made again when the cycle or either list changes. */
+  var PLAYER_ROWS = null;
+  function byPlayer() {
+    var it = state.items || [], ri = state.recItems || [], c = PLAYER_ROWS;
+    if (c && c.cycle === state.cycle && c.items === it && c.n === it.length && c.recItems === ri && c.m === ri.length) return c;
+    var notes = Object.create(null), recs = Object.create(null);
+    it.forEach(function (i) { if (!i) return; var k = String(i.espnId); (notes[k] || (notes[k] = [])).push(i); });
+    ri.forEach(function (r) { if (!r) return; var k = String(r.id); (recs[k] || (recs[k] = [])).push(r); });
+    PLAYER_ROWS = { cycle: state.cycle, items: it, n: it.length, recItems: ri, m: ri.length, notes: notes, recs: recs };
+    return PLAYER_ROWS;
   }
   // The same milestone already carried by the notes (Watch List) is left to that card.
   function inNotes(r) {
-    return state.items.some(function (i) {
+    return (byPlayer().notes[String(r.id)] || []).some(function (i) {
       if (i.siteOnly) return false;   // v29: a notes line that never gets a card here doesn't hold back the records one (a tier entry)
       if (boardOwns(i)) return false;  // v92: the notes' pass on a list the records tell live stands down, so it holds nothing back
       return String(i.espnId) === String(r.id) && i.stat === r.stat && (i.target === r.target || i.target === r.target - 1
@@ -2028,7 +2046,7 @@ function teamStake(t, g) {
             var top5 = L.games.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 5);
             var back = '<div class="alert-back-title">' + escH(bk[1].replace(/'s$/, "")) + " single-game list · " + LIST_WORD[stat] + " (" + L.floor + "+, " + L.games.length + " games)</div>"
               + top5.map(function (g) { return '<div class="alert-back-play"><span class="abp-time">' + g.value + "</span> · <strong>" + escH(g.player) + "</strong> · " + escH(g.team) + (g.opp ? " vs " + escH(g.opp) : "") + (g.date ? ", " + escH(g.date) : "") + "</div>"; }).join("")
-              + '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight" + (made ? "" : " · " + (L.floor - v) + " to make it") + "</div>";
+              + '<div class="alert-back-play" style="font-weight:700"><span class="abp-time">' + v + "</span> · " + escH(name) + " tonight</div>";
             if (nearRecord) {
               // v40 (the user, 11/27: "these are the same thing"): on the list and counting down to its record is ONE card.
               // The countdown carries his place on the list and the list on its back; no separate list card beside it.
@@ -2043,11 +2061,14 @@ function teamStake(t, g) {
               });
               return;
             }
-            var text = made
-              ? name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > top ? "the most in a game in " + bk[1].replace(/'s$/, "") + " history" : (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most in a game on the " + bk[1] + " list")   /* v52 (the user, 12/2: "treat those alert cards similar if they have the list on the back"): no "(41 games of 50+)" */
-              : name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", " + (L.floor - v) + " from the " + bk[1] + " single-game list";
-            fire("cc-list-" + (bk[0] === "NBA Cup" ? "cup-" : bk[0] === "Playoffs" ? "po-" : "") + p.id + "-" + stat + (made ? "-made" : "-near"), {
-              type: "milestone", backHtml: back, icon: made ? (bk[0] !== "Regular season" && v >= top ? "🏆 " + (v > top ? "" : "TIES THE ") + (bk[0] === "NBA Cup" ? "NBA CUP" : "PLAYOFF") + " RECORD" : bk[0] === "NBA Cup" ? "🏆 CUP LIST" : "📜 ALL-TIME LIST") : "👀 " + (L.floor - v) + " FROM THE LIST",
+            /* v107 (NBA Live, 12/22: "the bridge still has a countdown in the playoff list card (cc-list-po-…-near) … As far as
+               I can tell none of it can show … Worth deleting so it can't come back if that return ever moves"): it could
+               not show. Past the two returns above the game IS on the list, so the "N from the … list" text, the
+               "👀 N FROM THE LIST" icon, the "-near" key and the back's "N to make it" are gone (the user's rule, 11/13 and
+               12/21: no countdown to a list, no "N to go" in any wording). */
+            var text = name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > top ? "the most in a game in " + bk[1].replace(/'s$/, "") + " history" : (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most in a game on the " + bk[1] + " list");   /* v52 (the user, 12/2: "treat those alert cards similar if they have the list on the back"): no "(41 games of 50+)" */
+            fire("cc-list-" + (bk[0] === "NBA Cup" ? "cup-" : bk[0] === "Playoffs" ? "po-" : "") + p.id + "-" + stat + "-made", {
+              type: "milestone", backHtml: back, icon: bk[0] !== "Regular season" && v >= top ? "🏆 " + (v > top ? "" : "TIES THE ") + (bk[0] === "NBA Cup" ? "NBA CUP" : "PLAYOFF") + " RECORD" : bk[0] === "NBA Cup" ? "🏆 CUP LIST" : "📜 ALL-TIME LIST",
               text: text,
               statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, LIST_WORD[stat].toUpperCase()]]) : "",
               sub: "Command Center · NBA Guide",
@@ -2530,7 +2551,7 @@ function teamStake(t, g) {
           fire("cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-" + tier, {
             type: "streak", icon: "🎯 " + n + " STRAIGHT MAKES",
             text: name + " (" + team + ") — has made his last " + n + " " + MAKE_WORD[r.kind] + (r.n ? " (" + r.n + " coming in, " + made + "-for-" + att + " tonight)" : "") + ": "
-              + (tier === "longest" ? "the longest run in the NBA this season (was " + r.top.n + ", " + r.top.name + ")" : tier === "tied" ? "ties the longest run in the NBA this season (" + r.top.name + ")" : (r.top.n - n) + " more ties the longest run in the NBA this season (" + r.top.n + ", " + r.top.name + ")"),
+              + (tier === "longest" ? "the longest run in the NBA this season (was " + r.top.n + ", " + r.top.name + ")" : tier === "tied" ? "ties the longest run in the NBA this season (" + r.top.name + ")" : "chasing the longest run in the NBA this season (" + r.top.n + ", " + r.top.name + ")"),   /* v107: was "N more ties the longest run…", a countdown (the user's rule, 12/21: no "N to go" on any card, in any wording) */
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[made + "-" + att, r.kind === "fg" ? "FG" : r.kind === "fg3" ? "3PT" : "FT"]]) : "",
             sub: "Command Center · consecutive makes across games, from this season's play-by-play", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });

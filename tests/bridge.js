@@ -1190,7 +1190,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const k45 = await at(13), k46 = await at(14), near = r.cards.get("cc-makes-rr1-o2-ft-near"), k51 = await at(19), k52 = await at(20), top = r.cards.get("cc-makes-rr1-o2-ft-longest");
       delete tonightData.makeRuns;
       ok(!at36.length && !k45.length && k46.join() === "cc-makes-rr1-o2-ft-near"
-        && near?.text === "Filler (AAA) — has made his last 46 free throws (32 coming in, 14-for-14 tonight): 5 more ties the longest run in the NBA this season (51, Stephen Curry)"
+        && near?.text === "Filler (AAA) — has made his last 46 free throws (32 coming in, 14-for-14 tonight): chasing the longest run in the NBA this season (51, Stephen Curry)"
         && k51.join() === "cc-makes-rr1-o2-ft-tied" && k52.join() === "cc-makes-rr1-o2-ft-longest" && /the longest run in the NBA this season \(was 51, Stephen Curry\)$/.test(top?.text || ""),
         "bridge v78: makes in a row are a card within 5 free throws of the season's longest (not at 36 when the longest is 51, nor at 45), then tied, then passed, one card at a time",
         JSON.stringify({ at36, k45, k46, near: near?.text, k51, k52 }));
@@ -1665,7 +1665,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 106,
+        && r.ctx.CC_BRIDGE.version === 107,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -2030,6 +2030,35 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && Object.keys(other).sort().join() === "opp,tied" && other.opp === "WAS — 20 blocks: ties the most by an opponent against the Pacers (20, 1/5/91 at Denver)" && !/also the most by an opponent/.test(other.tied),
         "bridge v106: a team's own record and the opponent's mark that are the same game (the same number on the same day in both guides) are one card, the team's, which says both; an opponent's mark from another game keeps its own card",
         JSON.stringify({ tie, broke, other }));
+    }
+    // v107 (the 12/21 audit, finding 13: the cycle was 3.5 times slower since v92, most of it in inNotes and boardOwns, which
+    // went through every notes item for every record item): a lookup reads only that player's rows, made once a cycle.
+    {
+      const keepI = recordsData.items;
+      const g7 = (box) => ({ id: "g107", status: "live", period: 2, clock: "5:00", away: { tricode: "LAL", score: 50 }, home: { tricode: "ATL", score: 48 }, boxscore: { away: box, home: [] } });
+      // a. Two record items of players the notes say nothing about read no notes row (before: every row, for each of them).
+      const reads = async (items) => { recordsData.items = items; const r = run({ games: [g7([pl("9301", { name: "Rec One", ast: 1 }), pl("9302", { name: "Rec Two", ast: 1 })])] }); await flush();
+        const st = r.ctx.CC_BRIDGE.state; let n = 0;
+        st.items.forEach((i) => { const v = i.siteOnly; Object.defineProperty(i, "siteOnly", { get() { n++; return v; }, configurable: true }); });
+        r.ctx.runAlertChecks(); await flush(); return { n, recs: st.recItems.length, rows: st.items.length }; };
+      const none = await reads([]), two = await reads([rec({ id: "9301", who: "Rec One", need: 30 }), rec({ id: "9302", who: "Rec Two", need: 30 })]);
+      // b. The rows are made again when a list changes: a milestone the notes carry holds the record card back; once the
+      //    notes row is gone (the 15-minute refresh), the next cycle shows it.
+      recordsData.items = [rec({ id: "1", who: "P One", stat: "pts", label: "points", kind: "round", target: 1000, need: 10, club: 5, text: "One: 10 points from 1,000 career points", passing: null })];
+      const rb = run({ games: [g7([pl("1", { name: "P One", pts: 12 })])] }); await flush(); rb.ctx.runAlertChecks(); await flush();
+      const stb = rb.ctx.CC_BRIDGE.state, recKeys = () => [...rb.cards.keys()].filter((k) => k.startsWith("cc-rec-1-")).join();
+      const held = recKeys();
+      stb.items = stb.items.filter((i) => !(String(i.espnId) === "1" && i.stat === "pts")); rb.ctx.runAlertChecks(); await flush();
+      const shown = recKeys();
+      recordsData.items = keepI;
+      ok(/function byPlayer\(\)/.test(code) && /\(byPlayer\(\)\.notes\[String\(r\.id\)\] \|\| \[\]\)\.some\(/.test(code) && /\(byPlayer\(\)\.recs\[String\(i\.espnId\)\] \|\| \[\]\)\.some\(/.test(code)
+        && none.recs === 0 && two.recs === 2 && two.rows > 10 && two.n === none.n && held === "" && shown !== "",
+        "bridge v107: the records' check against the notes reads only that player's rows (two record items of players with no notes row read no notes row at all; before, every row for each), and the rows are made again when a list changes (a milestone the notes carry holds the record card back until the notes row is gone)",
+        JSON.stringify({ none, two, held, shown }));
+      // NBA Live's note of 12/22: the list card's "nearing the list" branch could not show (0.63) and is deleted; the one
+      // countdown v105 missed, the made-shots run's "N more ties the longest run", is gone too.
+      ok(!/\+ " FROM THE LIST"|\+ " to make it"|\+ " from the " \+ bk\[1\]|stat \+ \(made \? "-made" : "-near"\)|\+ " more ties the longest/.test(code) && /p\.id \+ "-" \+ stat \+ "-made", \{/.test(code) && /: "chasing the longest run in the NBA this season \("/.test(code),
+        "bridge v107: no countdown left in the single-game list card (its 'N from the list' text, icon, key and back line are deleted) or in the made-shots run card ('chasing the longest run in the NBA this season')");
     }
     //    A game standing still (the final): taken on a later cycle once 20 seconds have passed.
     const clockF = { now: 2e12 }, gF2 = live("gF2", { status: "final", period: 4, clock: "0:00", boxscore: { away: [pl("702", { name: "Hold Man", pts: 15 })], home: [] } }), rf = run({ games: [gF2], hold: true, clock: clockF }); await flush();

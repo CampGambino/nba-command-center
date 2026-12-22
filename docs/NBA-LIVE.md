@@ -323,6 +323,13 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   new key, no new field. NBA Live reads, by its note of 12/22: the keys `cc-feat-p40-`, `cc-makes-…-fg-`, `cc-tm-`
   with `nba: true`, `cc-xmas-td-`, `cc-xmas-all-`; the icons 🎯 / 👀 and WATCH, PACE, ON THE VERGE in an icon;
   `chase`; and the player's name before " (TRI)" when `chase` has no name. It reads no card's other words.
+  **v107 (0.370.72; the 12/21 audit's finding 13, and NBA Live's note of 12/22):** (a) no card changes from this part:
+  the records' check against the notes reads only that player's rows, sorted once a cycle (a 12-game night's cycle
+  went from 220 ms to 58 on the replay). (b) `cc-makes-<game id>-<player id>-<kind>-near`: "N more ties the longest run
+  in the NBA this season (14, Brandin Podziemski)" is "chasing the longest run in the NBA this season (14, Brandin
+  Podziemski)"; words only, same key, icon and tiers. (c) The single-game list card's `…-near` branch ("N from the …
+  single-game list", "👀 N FROM THE LIST", "N to make it" on the back) is deleted; it could not show since 0.63.
+  `cc-list-…-made` and `cc-list-…-record` are as they were.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched
