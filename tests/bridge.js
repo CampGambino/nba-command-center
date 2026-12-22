@@ -1665,7 +1665,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 105,
+        && r.ctx.CC_BRIDGE.version === 106,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -2011,6 +2011,25 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && /var ONE_WORD = \/\(\^\|\[\^A-Z0-9\]\)\(3-POINTERS\|POINTS\|REBOUNDS\|ASSISTS\|STEALS\|BLOCKS\|THREES\|/.test(src5) && !cards.some((c) => /^1 [A-Z0-9-]*S TONIGHT/.test(c.statLine || "")),
         "bridge v105: no card counts down. STREAK IN DANGER says tonight's numbers and what the streak needs (\"18 points and 7 rebounds, needs a double-double …\"), the two ON THE VERGE cards say \"at N …\" and the line or game it would be; every stat line goes through one place that takes the singular for a count of 1",
         JSON.stringify({ lab, dd, td, st, met, one }));
+    }
+    // v106 (the 12/21 audit, finding 12: Washington's 20 blocks at Indiana on 12/10 made "TIES TEAM RECORD … (20, 2/26/87 vs.
+    // Indiana)" and "TIES OPPONENT MARK … against the Pacers (20, 2/26/87 at Washington)", one game told twice): the team's
+    // record and the opponent's mark from the same game are one card. An opponent's mark from another game keeps its card.
+    {
+      const keep = teamMarksData, Z6 = { pts: 0, tpm: 0, tpa: 0, reb: 0, ast: 0, stl: 0, blk: 0, dreb: 0, oreb: 0, fgm: 0, fga: 0, ftm: 0, fta: 0, to: 0, pf: 0 };
+      const five6 = (pre, tot) => Array.from({ length: 8 }, (_, i) => pl(pre + i, { ...Z6, ...(i ? {} : tot) }));
+      const mk6 = (s, st, v, d, o) => ({ s, k: "most", st, v, d, o, n: 1, ok: null });
+      const marks = (oppDay) => ({ v: 1, through: "2025-26", league: { "most|blk": { v: 23, holder: "Toronto vs. Atlanta, March 23, 2001", many: false } }, teams: {
+        WAS: { name: "Wizards", scope: null, m: [mk6("team", "blk", 20, "1987-02-26", "vs. Indiana")] }, IND: { name: "Pacers", scope: null, m: [mk6("opp", "blk", 20, oppDay, oppDay === "1987-02-26" ? "at Washington" : "at Denver")] } } });
+      const at = async (blk, oppDay) => { teamMarksData = marks(oppDay); const r = run({ games: [{ id: "tm6", status: "final", period: 4, clock: "0:00", away: { tricode: "WAS", score: 110 }, home: { tricode: "IND", score: 100 }, boxscore: { away: five6("w", { blk, fga: 85, pts: 110 }), home: five6("i", { fga: 80, pts: 100 }) } }] });
+        await flush(); r.ctx.runAlertChecks(); await flush(); return Object.fromEntries([...r.cards].filter(([k]) => k.startsWith("cc-tm-tm6-WAS-most-blk")).map(([k, c]) => [k.replace("cc-tm-tm6-WAS-most-blk-", ""), c.text])); };
+      const tie = await at(20, "1987-02-26"), broke = await at(21, "1987-02-26"), other = await at(20, "1991-01-05");
+      teamMarksData = keep;
+      ok(Object.keys(tie).join() === "tied" && tie.tied === "WAS — 20 blocks: ties the Wizards record for the most in a game (20, 2/26/87 vs. Indiana); also the most by an opponent against the Pacers; the NBA record is 23 (Toronto vs. Atlanta, March 23, 2001)"
+        && Object.keys(broke).join() === "broke" && /^WAS — 21 blocks: the most in a game in Wizards history \(was 20, 2\/26\/87 vs\. Indiana\); also the most by an opponent against the Pacers/.test(broke.broke)
+        && Object.keys(other).sort().join() === "opp,tied" && other.opp === "WAS — 20 blocks: ties the most by an opponent against the Pacers (20, 1/5/91 at Denver)" && !/also the most by an opponent/.test(other.tied),
+        "bridge v106: a team's own record and the opponent's mark that are the same game (the same number on the same day in both guides) are one card, the team's, which says both; an opponent's mark from another game keeps its own card",
+        JSON.stringify({ tie, broke, other }));
     }
     //    A game standing still (the final): taken on a later cycle once 20 seconds have passed.
     const clockF = { now: 2e12 }, gF2 = live("gF2", { status: "final", period: 4, clock: "0:00", boxscore: { away: [pl("702", { name: "Hold Man", pts: 15 })], home: [] } }), rf = run({ games: [gF2], hold: true, clock: clockF }); await flush();

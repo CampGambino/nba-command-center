@@ -286,7 +286,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 105;
+  var VERSION = 106;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2787,7 +2787,13 @@ function teamStake(t, g) {
           };
           // the most or fewest by an opponent, in the other team's guide: a card of its own, beside this team's (v24: it
           // used to wait behind "close to its own record", which hid a mark already made)
-          if (P && settled && reach(P) && !nba)
+          // v106 (the 12/21 audit, finding 12: Washington's 20 blocks at Indiana, 12/10, on two cards: "ties the Wizards record
+          // for the most in a game (20, 2/26/87 vs. Indiana)" and "ties the most by an opponent against the Pacers (20, 2/26/87
+          // at Washington)"): when the team's own mark and the opponent's mark are one game, the same number on the same day
+          // in both guides, it is one fact; the team's card says it and the opponent's card stands down.
+          var oneGame = !!F && !!P && F.v === P.v && !!F.d && F.d === P.d && settled && reach(F) && reach(P) && !nba;
+          var oppToo = oneGame ? "; also the " + sup + " by an opponent against the " + O.name : "";
+          if (P && settled && reach(P) && !nba && !oneGame)
             fire(base + "-opp", card(v === P.v ? "🏛️ TIES OPPONENT MARK" : "🏛️ OPPONENT RECORD",
               team + " — " + v + " " + word + ": " + (v === P.v ? "ties the " : "the ") + sup + " by an opponent against the " + O.name + " (" + (v === P.v ? "" : "was ") + P.v + ", " + held(P) + ")", backs(O, P)));
           else if (state.keys[base + "-opp"]) dropCard(base + "-opp");
@@ -2799,7 +2805,7 @@ function teamStake(t, g) {
           if (F && settled && reach(F)) {
             var broke = v !== F.v;
             var fc = card(broke ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD",
-              team + " — " + v + " " + word + ": " + (broke ? "the " + sup + " in a game in " + T.name + " history (was " : "ties the " + T.name + " record for the " + sup + " in a game (") + F.v + ", " + held(F) + ")"
+              team + " — " + v + " " + word + ": " + (broke ? "the " + sup + " in a game in " + T.name + " history (was " : "ties the " + T.name + " record for the " + sup + " in a game (") + F.v + ", " + held(F) + ")" + oppToo
                 + (nbaIn ? "; the NBA record is " + L.v + " (" + L.holder + ")" : ""), (nbaIn ? "the league's record book · " : "") + backs(T, F));
             return only(base + (broke ? "-broke" : "-tied"), nbaIn ? mine(fc, nbaNear ? L.v : null) : fc);   // v93: past its own mark and inside the NBA record's window, the one card says both
           }

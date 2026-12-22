@@ -317,6 +317,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   the game or line it would be ("at 4 blocks: his 65th 5-block game, tying …"; "at 11 assists: 34 points, 19 rebounds
   and 13 assists has been done once since 1973-74"). A stat line's word is singular for a count of 1 ("1 STEAL
   TONIGHT", "1 3-POINTER TONIGHT"). Words only: same keys, same icons, `chase` unchanged, no new field.
+  **v106 (0.370.71; the 12/21 audit's finding 12):** when a team's own record and the opponent's mark are the same
+  game (the same number on the same day in both guides), `cc-tm-<game>-<team>-<most|fewest>-<stat>-opp` is not sent;
+  the team's `…-tied` or `…-broke` card adds "; also the most by an opponent against the <Team>". One card fewer; no
+  new key, no new field. NBA Live reads, by its note of 12/22: the keys `cc-feat-p40-`, `cc-makes-…-fg-`, `cc-tm-`
+  with `nba: true`, `cc-xmas-td-`, `cc-xmas-all-`; the icons 🎯 / 👀 and WATCH, PACE, ON THE VERGE in an icon;
+  `chase`; and the player's name before " (TRI)" when `chase` has no name. It reads no card's other words.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched
