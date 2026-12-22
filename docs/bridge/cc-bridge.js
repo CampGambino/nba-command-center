@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 107;
+  var VERSION = 108;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1359,7 +1359,27 @@ function teamStake(t, g) {
   var bestsUrl = /watch\.json(\?.*)?$/.test(url) ? url.replace(/watch\.json(\?.*)?$/, "").replace(/data\/$/, "") + "ref/nba-single-game-bests.json" : url;
 
   function has(name) { try { return typeof window[name] !== "undefined"; } catch (e) { return false; } }
-  function games() { try { return GAMES; } catch (e) { return null; } } // NBA Live's top-level `let GAMES`
+  /* v108 (finding 14: "an empty slot in a player list stops that game's record cards, and once made a false 'fewest
+     rebounds in Thunder history'" - 12/18 replayed with one player's row of OKC @ MIN emptied: "OKC — 25 rebounds: the
+     fewest in a game in Thunder history"): a slot of a box score's player list that is not a player's row (null, a text, a
+     number, a list) is left out before anything reads the game, on a copy (NBA Live's own GAMES is not touched), and that
+     side is marked `gaps`: a team total from it is short, so it makes no "fewest" claim (`teamTotal`). A night with no
+     such slot gets NBA Live's own objects, as before. */
+  function isRow(p) { return !!p && typeof p === "object" && !Array.isArray(p); }
+  function wholeRows(G) {
+    if (!Array.isArray(G)) return G;
+    var out = null;
+    for (var k = 0; k < G.length; k++) {
+      var g = G[k], b = g && g.boxscore, gaps = null;
+      if (b && typeof b === "object") ["away", "home"].forEach(function (sd) { if (Array.isArray(b[sd]) && !b[sd].every(isRow)) (gaps = gaps || {})[sd] = true; });
+      if (!gaps) continue;
+      var nb = Object.assign({}, b, { gaps: gaps });
+      Object.keys(gaps).forEach(function (sd) { nb[sd] = b[sd].filter(isRow); });
+      (out = out || G.slice())[k] = Object.assign({}, g, { boxscore: nb });
+    }
+    return out || G;
+  }
+  function games() { try { return wholeRows(GAMES); } catch (e) { return null; } } // NBA Live's top-level `let GAMES`
 
   function note(text, bad) {
     try {
@@ -2738,6 +2758,7 @@ function teamStake(t, g) {
   var TM_LATE = 120;   // seconds left in the 4th quarter or an overtime for a "fewest" watch
   function teamTotal(game, side, stat, low) {
     if (stat === "pts") { var sc = Number(game[side] && game[side].score); return isFinite(sc) ? sc : null; }
+    if (low && game.boxscore && game.boxscore.gaps && game.boxscore.gaps[side]) return null;   // v108: a list with an empty slot is not a whole box score
     var ps = ((game.boxscore || {})[side] || []).filter(function (p) { return p && (p.min || 0) > 0; });
     if (ps.length < 5) return null;                                   // not a box score yet
     var sum = function (f) { return ps.reduce(function (s, p) { return s + (Number(p[f]) || 0); }, 0); };
@@ -4309,10 +4330,19 @@ function teamStake(t, g) {
   var cardLabel = function (x) { return String(x || "").replace(/[\d,]+/g, "#"); };
   // v95: the times of cards' present words, kept across a refresh. { key: [words, t, wt] }; entries older than a day and a half go.
   var STAMP_KEY = "cc-bridge-stamps", STAMP_AGE = 36 * 3600e3;
+  /* v108 (the 12/21 audit's finding 14; the user, 12/21: "All in your preferred order", 12/22: "Proceed"): what the browser
+     kept under one of the bridge's three names is read here. Anything but a plain object (a text, a number, a list: another
+     page's value, a half-written one) is an empty store. Before, a text stopped the bridge as it loaded, with no card all
+     night; a number lost every card that needed a time or was to be kept (24 of 49 on a replayed night); a list worked
+     for the page and was never written back. */
+  function keptObject(name) {
+    var m = null;
+    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(name) : null; if (raw) m = JSON.parse(raw); } catch (e) { m = null; }
+    return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+  }
   function stampStore() {
     if (state.stamps) return state.stamps;
-    var m = {};
-    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(STAMP_KEY) : null; if (raw) m = JSON.parse(raw) || {}; } catch (e) { m = {}; }
+    var m = keptObject(STAMP_KEY);
     var now = Date.now();
     Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || !(now - v[2] < STAMP_AGE)) delete m[k]; });
     state.stamps = m;
@@ -4349,12 +4379,19 @@ function teamStake(t, g) {
   var CARD_KEY = "cc-bridge-cards";
   function cardStore() {
     if (state.cardStore) return state.cardStore;
-    var m = {};
-    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(CARD_KEY) : null; if (raw) m = JSON.parse(raw) || {}; } catch (e) { m = {}; }
+    var m = keptObject(CARD_KEY);
     var now = Date.now();
-    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || !v[0] || !(now - v[2] < STAMP_AGE)) delete m[k]; });
+    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || !keptWhole(v) || !(now - v[2] < STAMP_AGE)) delete m[k]; });
     state.cardStore = m;
     return m;
+  }
+  /* v108 (finding 14: "a kept card with no words is sent again without the broken-words check"): a kept entry goes back
+     only as a card: an object with words (text) that pass the check every new card passes (`brokenWords`), and ended
+     words that are a text passing it too. Anything else is dropped from the store when it is read. */
+  function keptWhole(v) {
+    var c = v && v[0];
+    if (!c || typeof c !== "object" || Array.isArray(c) || typeof c.text !== "string" || !c.text.trim() || brokenWords(c)) return false;
+    return v[1] == null || (typeof v[1] === "string" && !BAD_WORDS.test(v[1]));
   }
   function saveCards() { try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(CARD_KEY, JSON.stringify(state.cardStore || {})); } catch (e) { /* kept for this page only */ } }
   function keepCard(key, card) {
@@ -4439,11 +4476,12 @@ function teamStake(t, g) {
     var m = cardStore(), n = 0, left = 0, changed = false;
     Object.keys(m).forEach(function (key) {
       var e = m[key];
-      if (!e || e[3] !== day || !ids[String(e[0].gameId)] || state.keys[key] || state.done[key]) return;
+      if (!e || !keptWhole(e)) { delete m[key]; changed = true; state.badWords = (state.badWords || 0) + 1; return; }   // v108: see keptWhole
+      if (e[3] !== day || !ids[String(e[0].gameId)] || state.keys[key] || state.done[key]) return;
       if (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" && ALERT_STORIES.get(key)) return;
       var now = null;
       try { now = keptNow(key, e, ids[String(e[0].gameId)]); } catch (x) { now = [e[0], e[1]]; }
-      if (!now) { delete m[key]; left++; changed = true; return; }
+      if (!now || !keptWhole([now[0], now[1]])) { delete m[key]; left++; changed = true; return; }
       if (now[0] !== e[0] || now[1] !== e[1]) { e[0] = now[0]; e[1] = now[1]; changed = true; }
       fireStory(key, e[0]); state.keys[key] = 1; n++;
       try { state.sent[key] = { sig: JSON.stringify(e[0]), ended: e[1] != null }; } catch (x) { /* sent again on its next change */ }
@@ -4642,8 +4680,7 @@ function teamStake(t, g) {
   // (cc-bridge-ownruns, a day and a half), so a refresh holds back the same cards as before it.
   var OWNRUN_KEY = "cc-bridge-ownruns";
   function loadOwnRuns() {
-    var m = {};
-    try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(OWNRUN_KEY) : null; if (raw) m = JSON.parse(raw) || {}; } catch (e) { m = {}; }
+    var m = keptObject(OWNRUN_KEY);
     var now = Date.now();
     Object.keys(m).forEach(function (k) { var v = m[k]; if (!v || typeof v.text !== "string" || !(now - v.at < STAMP_AGE)) delete m[k]; });
     state.ownRuns = Object.assign(m, state.ownRuns || {});

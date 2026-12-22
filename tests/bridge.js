@@ -1665,7 +1665,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 107,
+        && r.ctx.CC_BRIDGE.version === 108,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -2059,6 +2059,46 @@ export async function bridgeChecks(ok, root, deps = {}) {
       // countdown v105 missed, the made-shots run's "N more ties the longest run", is gone too.
       ok(!/\+ " FROM THE LIST"|\+ " to make it"|\+ " from the " \+ bk\[1\]|stat \+ \(made \? "-made" : "-near"\)|\+ " more ties the longest/.test(code) && /p\.id \+ "-" \+ stat \+ "-made", \{/.test(code) && /: "chasing the longest run in the NBA this season \("/.test(code),
         "bridge v107: no countdown left in the single-game list card (its 'N from the list' text, icon, key and back line are deleted) or in the made-shots run card ('chasing the longest run in the NBA this season')");
+    }
+    // v108 (the 12/21 audit, finding 14: rare inputs that stopped or spoiled the bridge).
+    {
+      const jar = (vals) => { const mem = { ...vals }; return { mem, store: { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } } }; };
+      // a. What the browser kept under the bridge's three names is anything but a plain object: an empty store, not a stop.
+      const g8 = () => live("gK8", { boxscore: { away: [pl("701", { name: "Sub Set", tpm: 3 }), pl("702", { name: "Hold Man", pts: 30 })], home: [] } });
+      const withKept = async (raw) => { const J = jar(raw == null ? {} : { "cc-bridge-stamps": raw, "cc-bridge-cards": raw, "cc-bridge-ownruns": raw }); let threw = null, r = null;
+        try { r = run({ games: [g8()], extra: { localStorage: J.store } }); await flush(); r.ctx.runAlertChecks(); await flush(); } catch (e) { threw = String(e && e.message || e); }
+        const st = r && r.ctx.CC_BRIDGE.state;
+        return { threw, keys: r ? [...r.cards.keys()].sort().join() : "", errs: st ? Object.keys(st).filter((k) => /Error$/i.test(k) && st[k]).join() : "", saved: String(J.mem["cc-bridge-cards"] || "").slice(0, 1) + String(J.mem["cc-bridge-stamps"] || "").slice(0, 1) }; };
+      const clean = await withKept(null), odd = {};
+      for (const raw of ['"oops"', "5", "[1,2,3]", "null", "true", "{bad"]) odd[raw] = await withKept(raw);
+      const oddOk = Object.values(odd).every((o) => !o.threw && o.keys === clean.keys && o.errs === clean.errs && o.saved === clean.saved);
+      // b. A kept entry goes back only as a card with words that pass the broken-words check, ended words included.
+      const nowK = Date.now(), dayK = watch.today, K8 = (text, ended, extra) => [{ type: "streak", icon: "🔥 KEPT", text, gameId: "gK8", t: 100, wt: nowK - 1000, ...extra }, ended, nowK, dayK];
+      const keptIn = { "cc-x-ok": K8("Whole card (NYK) — kept words", null), "cc-x-okend": K8("Ended card (NYK) — kept words", "Ended card (NYK) — its last words"), "cc-x-blank": [{ gameId: "gK8" }, null, nowK, dayK], "cc-x-bad": K8("undefined thing", null),
+        "cc-x-str": ["str", null, nowK, dayK], "cc-x-endnum": K8("Fine words (NYK)", 7), "cc-x-endbad": K8("Fine words two (NYK)", "NaN left"), "cc-x-back": K8("Fine words three (NYK)", null, { backHtml: "<div>null</div>" }), "cc-x-five": 5, "cc-x-none": null };
+      const JK = jar({ "cc-bridge-cards": JSON.stringify(keptIn) }), rk8 = run({ games: [g8()], extra: { localStorage: JK.store } }); await flush(); rk8.ctx.runAlertChecks(); await flush();
+      const back = [...rk8.cards.keys()].filter((k) => k.startsWith("cc-x-")).sort().join(), keptAfter = Object.keys(JSON.parse(JK.mem["cc-bridge-cards"])).filter((k) => k.startsWith("cc-x-")).sort().join();
+      // c. An empty slot in a box score's player list: nothing stops, and a team total from that list makes no "fewest" claim.
+      const keepT = teamMarksData, keepR = recordsData.items, Z8 = { pts: 0, tpm: 0, tpa: 0, reb: 0, ast: 0, stl: 0, blk: 0, dreb: 0, oreb: 0, fgm: 0, fga: 0, ftm: 0, fta: 0, to: 0, pf: 0 };
+      const rows8 = (pre, tot) => Array.from({ length: 8 }, (_, i) => pl(pre + i, { ...Z8, ...(i ? {} : tot) }));
+      teamMarksData = { v: 1, through: "2025-26", league: {}, teams: { WAS: { name: "Wizards", scope: null, m: [{ s: "team", k: "fewest", st: "reb", v: 26, d: "2025-11-21", o: "at Utah", n: 1, ok: null }] }, IND: { name: "Pacers", scope: null, m: [] } } };
+      recordsData.items = [rec({ id: "w7", who: "Rec Late", team: "WAS", stat: "pts", label: "points", kind: "round", target: 1000, need: 500, club: 5, passing: null, text: "Late: 500 points from 1,000 career points" })];
+      const slot = async (hole) => { const away = rows8("w", { reb: 25, fga: 85, pts: 110 }); if (hole !== undefined) away.splice(2, 0, hole); const G8 = [{ id: "tm8", status: "final", period: 4, clock: "0:00", away: { tricode: "WAS", score: 110 }, home: { tricode: "IND", score: 100 }, boxscore: { away, home: rows8("i", { reb: 40, fga: 80, pts: 100 }) } }];
+        const r = run({ games: G8 }); await flush(); r.ctx.runAlertChecks(); await flush(); const st = r.ctx.CC_BRIDGE.state;
+        return { few: [...r.cards.keys()].filter((k) => /^cc-tm-tm8-WAS-fewest-reb/.test(k)).join(), errs: Object.keys(st).filter((k) => /Error$/i.test(k) && st[k]).map((k) => k + ": " + st[k]).join("; "), untouched: G8[0].boxscore.away.length === (hole !== undefined ? 9 : 8) }; };
+      const whole = await slot(), gapNull = await slot(null), gapText = await slot("x"), gapList = await slot([]);
+      teamMarksData = keepT; recordsData.items = keepR;
+      ok(!clean.threw && clean.keys !== "" && clean.saved === "{{" && oddOk,
+        "bridge v108: a kept value that is not a plain object (a text, a number, a list, null, true, broken text) is an empty store: the bridge loads, the same cards go out, and the stores are written back as objects",
+        JSON.stringify({ clean, odd }));
+      ok(back === "cc-x-ok,cc-x-okend" && keptAfter === "cc-x-ok,cc-x-okend" && rk8.cards.get("cc-x-okend").ended === true,
+        "bridge v108: after a refresh a kept entry goes back only as a card with words that pass the broken-words check (no words, broken words, a card that is not an object, ended words that are not a text or are broken: left out and dropped from the store)",
+        JSON.stringify({ back, keptAfter }));
+      ok(whole.few === "cc-tm-tm8-WAS-fewest-reb-broke" && whole.errs === "" && [gapNull, gapText, gapList].every((x) => x.few === "" && x.errs === "" && x.untouched),
+        "bridge v108: an empty slot in a box score's player list (null, a text, a list) stops nothing, NBA Live's own list is not changed, and that side's team total makes no 'fewest' claim; the whole list still does",
+        JSON.stringify({ whole, gapNull, gapText, gapList }));
+      ok(/function keptObject\(name\)/.test(code) && (code.match(/keptObject\((?:STAMP_KEY|CARD_KEY|OWNRUN_KEY)\)/g) || []).length === 3 && !/JSON\.parse\(raw\) \|\| \{\}/.test(code) && /return wholeRows\(GAMES\)/.test(code),
+        "bridge v108: all three stores are read through the one place, and NBA Live's games through the one that leaves empty slots out");
     }
     //    A game standing still (the final): taken on a later cycle once 20 seconds have passed.
     const clockF = { now: 2e12 }, gF2 = live("gF2", { status: "final", period: 4, clock: "0:00", boxscore: { away: [pl("702", { name: "Hold Man", pts: 15 })], home: [] } }), rf = run({ games: [gF2], hold: true, clock: clockF }); await flush();

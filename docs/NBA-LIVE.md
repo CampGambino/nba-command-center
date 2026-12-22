@@ -330,6 +330,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   Podziemski)"; words only, same key, icon and tiers. (c) The single-game list card's `…-near` branch ("N from the …
   single-game list", "👀 N FROM THE LIST", "N to make it" on the back) is deleted; it could not show since 0.63.
   `cc-list-…-made` and `cc-list-…-record` are as they were.
+  **v108 (0.370.73; the 12/21 audit's finding 14):** no new key, field or word. (a) What the browser holds under
+  `cc-bridge-stamps`, `cc-bridge-cards` or `cc-bridge-ownruns` is an empty store unless it is a plain object (a text
+  there stopped the bridge as it loaded). (b) After a refresh a kept card goes back only if it has words that pass the
+  check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
+  text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
+  makes no "fewest" claim on that read.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched
