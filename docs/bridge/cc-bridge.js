@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 111;
+  var VERSION = 112;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2420,6 +2420,12 @@ function teamStake(t, g) {
           card(XMAS_TD_KEY + p.id, { icon: "🎄 CHRISTMAS TRIPLE-DOUBLE",
             text: name + " (" + team + ") — " + tdStats.map(function (k) { return p[k] + " " + upper(k); }).join(", ") + ": the " + ord(tdSoFar + 1 + tdAt) + " triple-double on Christmas Day" + (his > 1 ? ", his " + ord(his) + (his > most ? ", the most by anyone" : his === most ? ", level with the most (" + most + ")" : "") : "") + " (Oscar Robertson has " + Math.max(4, most) + ")",
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf(tdStats.map(function (k) { return [p[k], upper(k)]; })) : "" });
+        } else if (typeof dropCard === "function" && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && ALERT_STORIES.get(XMAS_TD_KEY + p.id)) {
+          // v112 (the user, 12/23, 3:56 AM: "Do 1, 2, and 3"): a correction took his tenth rebound or assist back, so the
+          // card comes down (it said triple-double until he got it again) and he leaves the game's order of triple-doubles
+          dropCard(XMAS_TD_KEY + p.id);
+          var tdOut = state.xmasTd && state.xmasTd[String(game.id)];
+          if (tdOut && !ALERT_STORIES.get(XMAS_TD_KEY + p.id)) state.xmasTd[String(game.id)] = tdOut.filter(function (x) { return x !== String(p.id); });
         }
         // 5. 40 points in his first Christmas game: three before him (p. 4)
         var pts = Number(p.pts) || 0;

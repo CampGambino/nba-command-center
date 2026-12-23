@@ -1665,6 +1665,13 @@ export async function bridgeChecks(ok, root, deps = {}) {
             "bridge v110: a Christmas debut is watched from 35 points, the 40-point card gives its place, 45 ties and 46 sets the most in a Christmas debut, a 40-point debut earlier today is counted, and a watch that falls short comes down at the final",
             JSON.stringify({ d1, d2, d3 }));
         }
+        // v112 (the user, 12/23: "Do 1, 2, and 3"): a correction takes the tenth rebound back, and the triple-double card comes down
+        {
+          const c1 = await reads([TD3, TD1], td, { ...td, reb: 9 }, { ...td, reb: 9, lbReb: 10, lbAst: 10 }, { ...td, lbReb: 10, lbAst: 10 });
+          ok(JSON.stringify(c1.map((r) => r.map(nth))) === JSON.stringify([["7th", null], [null, null], [null, "7th"], ["8th", "7th"]]),
+            "bridge v112: a Christmas triple-double card comes down when a correction takes the tenth rebound back, and the count of a later one in the game no longer waits behind it",
+            JSON.stringify(c1));
+        }
         // 3. the place card and the record watch
         const PM = "cc-xmas-all-x3-pts-made", PW = "cc-xmas-all-x3-pts-record";
         const w1 = await reads([PM, PW], { pts: 50 }, { pts: 56 }, { pts: 56, status: "final" });
@@ -1786,7 +1793,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 111,
+        && r.ctx.CC_BRIDGE.version === 112,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.91, bridge v112 (2026-12-23): a Christmas triple-double card comes down when a correction takes it back
+
+- **What:** `docs/bridge/cc-bridge.js`, bridge v112: in `christmasChecks`, a player whose line is no longer a triple-double has his `cc-xmas-td-<player>` card taken down and leaves the game's order of triple-doubles (`state.xmasTd`); the card comes back when he reaches it again.
+- **Why:** the user, 12/23, 3:54 AM: "Any of the known gaps that need to be shored up?", 3:56 AM: "Do 1, 2, and 3" (1 is this: the one known gap left in the Christmas cards; scorers do take a rebound or an assist back during a game, and the card went on saying triple-double).
+- **Test:** 1 new in `tests/bridge.js` (a triple-double, the tenth rebound taken back, another player's triple-double while it is gone, the rebound given back: 7th, no card, the other is the 7th, then 8th and 7th). Suite with the notes PDFs 2,182 passed, 0 failed.
+- **Measured:** no replay: none of the stand-in days has a correction in it.
+- **Unproven / not done:** unseen in NBA Live. NBA Live's own triple-double card stands down while this key is up, so it may show its own in the gap. v111 is the previous file.
+
 ## 0.370.90, bridge v111 (2026-12-23): a game's biggest leads survive a reload of NBA Live
 
 - **What:** `docs/bridge/cc-bridge.js`, bridge v111: each game's biggest leads (`state.maxLead`) and the lead card's own state (`state.slipLow`: how far a lead was cut, whether its card is up) are kept in the browser under `cc-bridge-leads` for the day and read back once, before anything is written (`loadLeads`, `keptLead`, `keptSlip`, `keepLeads`). `tools/replay/safeguards.json`: the lead, lead-lost and NBA-high rows say "yes" for a reload.

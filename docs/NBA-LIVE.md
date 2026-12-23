@@ -336,6 +336,8 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v112 (0.370.91):** no new key or field. `cc-xmas-td-<ESPN player id>` is taken down when a correction puts the
+  player back under a triple-double (it stayed up until he reached it again), and comes back when he does.
   **v111 (0.370.90; the reload replays of 12/22):** no new card key or field. The bridge keeps each game's biggest
   leads and the lead card's own state in the browser under `cc-bridge-leads` (one day's worth, like its other
   `cc-bridge-…` keys) and reads them back after a reload, so a lead card ends in the final's words and the
