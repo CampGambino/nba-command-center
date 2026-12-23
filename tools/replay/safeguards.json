@@ -1,0 +1,281 @@
+{
+ "about": "Every card family the bridge sends (the first word of its key after cc-), against the four questions of the 12/22/26 same-day sweep (claude/same-day-sweep-2026-12-22.md). A test holds this file to docs/bridge/cc-bridge.js: a family there with no row here fails the suite, and so does a row with no family. Answers: yes, no, partly, n/a (the card is about one game's own numbers), unchecked. earlier: counts a game finished earlier the same day. live: counts a game still going on. sameGame: reads the other players or the other team in its own game. reload: comes back with the right words after NBA Live is reloaded. The one-line descriptions were written from the key names and the sweep, not from a read of each card: correct a row when its card is next looked at, change a row when a release changes its answer, and say so in the release.",
+ "answers": [
+  "yes",
+  "no",
+  "partly",
+  "n/a",
+  "unchecked"
+ ],
+ "notCards": [
+  "bridge"
+ ],
+ "families": {
+  "xmas": {
+   "says": "Christmas Day: records, lists, team highs, career lists, triple-doubles, debuts",
+   "earlier": "yes",
+   "live": "partly",
+   "sameGame": "partly",
+   "reload": "yes"
+  },
+  "rec": {
+   "says": "career lists, all-time and a franchise's (the records' live board)",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "sm": {
+   "says": "a team's game against the season's team marks",
+   "earlier": "yes",
+   "live": "partly",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "sq": {
+   "says": "a player's quarter against the season's best",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "unchecked",
+   "reload": "unchecked"
+  },
+  "sh": {
+   "says": "a player's half against the season's best",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "unchecked",
+   "reload": "unchecked"
+  },
+  "tq": {
+   "says": "a team's quarter against the season's best",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "unchecked",
+   "reload": "unchecked"
+  },
+  "sbest": {
+   "says": "the season-best lists' own card",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "unchecked",
+   "reload": "unchecked"
+  },
+  "duo": {
+   "says": "a passer and scorer taking the NBA lead in assisted baskets",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "flowhigh": {
+   "says": "the most wins from 10 down or losses after leading by 10 in the NBA",
+   "earlier": "yes",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "no"
+  },
+  "lead": {
+   "says": "a lead slipping or erased, with the team's and the league's counts",
+   "earlier": "yes",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "no"
+  },
+  "blown": {
+   "says": "a lead lost at the final",
+   "earlier": "unchecked",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "no"
+  },
+  "list": {
+   "says": "the NBA's and the Cup's single-game lists",
+   "earlier": "no",
+   "live": "no",
+   "sameGame": "no",
+   "reload": "unchecked"
+  },
+  "feat": {
+   "says": "career feat counts (40-point games, triple-doubles) with the next name",
+   "earlier": "no",
+   "live": "no",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "arena": {
+   "says": "the most points ever in this arena",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "no",
+   "reload": "unchecked"
+  },
+  "tm": {
+   "says": "a team's game against its own franchise records and the NBA record",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "fg": {
+   "says": "a player's game against his franchise's records",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "unchecked",
+   "reload": "unchecked"
+  },
+  "rare": {
+   "says": "a line done a few times since 1973-74",
+   "earlier": "yes",
+   "live": "yes",
+   "sameGame": "unchecked",
+   "reload": "unchecked"
+  },
+  "odd": {
+   "says": "an odd stat line as it stands",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "no"
+  },
+  "makes": {
+   "says": "a run of made shots against the season's longest",
+   "earlier": "unchecked",
+   "live": "unchecked",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "maderun": {
+   "says": "a run of made shots, the player's own",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "streak": {
+   "says": "a player's streak of games at a level, in danger or kept",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "run": {
+   "says": "a player's run of games, in danger or kept",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "ownrun": {
+   "says": "a player's own run inside one game",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "tstreak": {
+   "says": "a team's streak on the line",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "trun": {
+   "says": "a team's run against tonight's opponent",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "count": {
+   "says": "a season count reached tonight",
+   "earlier": "unchecked",
+   "live": "unchecked",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "pre": {
+   "says": "the site's lines as pre-game cards",
+   "earlier": "partly",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "ret": {
+   "says": "a starter still on the bench",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "in": {
+   "says": "a rotation player who has not checked in",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "ft": {
+   "says": "foul trouble",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "fo": {
+   "says": "a foul-out",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "foulwatch": {
+   "says": "fouls against the player's habit",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "iron": {
+   "says": "a player who has not sat",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "ironh": {
+   "says": "a full half played",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "iron5": {
+   "says": "five players who have not sat",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "sit": {
+   "says": "a player sitting out a stretch he usually plays",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "last": {
+   "says": "the last five minutes without a usual closer",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  },
+  "zero": {
+   "says": "a scoreless stretch",
+   "earlier": "n/a",
+   "live": "n/a",
+   "sameGame": "n/a",
+   "reload": "unchecked"
+  }
+ }
+}

@@ -9246,6 +9246,16 @@ await bridgeChecks(ok, root);
     && (page.match(/`cc-xmas-td-<ESPN player id>`/g) || []).length >= 2 && /stands down while that key is in\s+`ALERT_STORIES`\. Keep the key\./.test(page) && /so the card keeps `gameId`/.test(page)
     && /var name = p\.name \|\| p\.displayName \|\| p\.shortName \|\| \("#" \+ p\.id\), card = function \(key, o\) \{\s*fire\(key, Object\.assign\(\{ type: "milestone", live: live, gameId: game\.id,/.test(br),
     "0.370.55: the Christmas triple-double card's key is cc-xmas-td-<ESPN player id>, built in one place, and docs/NBA-LIVE.md says NBA Live's own card stands down for it");
+  // 0.370.89 (the user, 12/23: "Is there a way to make sure we are covered in each segment?", "Go"): every card family
+  // in the bridge has a row in the safeguards map, and the map has no row for a family that is gone
+  {
+    const sg = JSON.parse(fs.readFileSync(new URL("../tools/replay/safeguards.json", import.meta.url), "utf8"));
+    const inBridge = [...new Set([...br.matchAll(/"cc-([a-z0-9]+)-/g)].map((m) => m[1]))].filter((f) => !sg.notCards.includes(f)).sort();
+    const inMap = Object.keys(sg.families).sort(), bad = inMap.filter((f) => { const r = sg.families[f]; return !r.says || ["earlier", "live", "sameGame", "reload"].some((k) => !sg.answers.includes(r[k])); });
+    ok(JSON.stringify(inBridge) === JSON.stringify(inMap) && !bad.length && inMap.length >= 35,
+      "0.370.89: the safeguards map (tools/replay/safeguards.json) names every card family the bridge sends, each with its four answers, and nothing the bridge no longer sends",
+      JSON.stringify({ noRow: inBridge.filter((f) => !inMap.includes(f)), noFamily: inMap.filter((f) => !inBridge.includes(f)), bad }));
+  }
 }
 // ---------- 0.370.34: what NBA Live 2026.12.19.1 reads from nbalive.json and from the bridge's state stays named as it is (its note of 12/19) ----------
 {
