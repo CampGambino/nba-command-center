@@ -336,6 +336,16 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v109 (0.370.87; the 12/22 stand-in Christmas):** no new key or field. (a) The Christmas team cards
+  (`cc-xmas-teamgame-<game>-<team>-<stat>` and its `-near` watch) read the guide's rows together with the totals of
+  today's games that tipped earlier and the other team in the same game; a record card whose number another team has
+  passed comes down and the watch takes its place. (b) The 40-point Christmas debut card says "the 4th player to score
+  40 in his Christmas debut (after …)". (c) A player's card for his team's own Christmas high
+  (`cc-xmas-team-<team>-<player>-<stat>`) is read against his teammates in the same game: one a teammate has passed is
+  taken down, and a number two teammates share says so ("level with … today"). (d) Two triple-doubles in one game are
+  counted one after the other (`cc-xmas-td-<ESPN player id>`, key and `gameId` unchanged). (e) A list-place card
+  (`cc-xmas-all-<player>-<stat>-made`) is taken down while that player's record watch (`…-record`) stands, and comes
+  back at the final or when he leaves the watch's window.
   **v97 (0.370.50; NBA Live's note of 12/19 on its replay of 12/18 with refreshes at 10:00 and 10:41 PM):** (a) a card
   that becomes held keeps NBA Live's time across a refresh: when a held card keeps NBA Live's `t` / `wt`, that time is
   written into `cc-bridge-stamps` under the card's label (its icon, digits aside), which is what a held card is matched

@@ -4006,7 +4006,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 108;/.test(br) && /\{"version": 108\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 109;/.test(br) && /\{"version": 109\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -9242,7 +9242,7 @@ await bridgeChecks(ok, root);
 // by the user 12/20: "That needs you to keep the key cc-xmas-td-<espn player id> as it is. Can you commit to that?") ----------
 {
   const br = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
-  ok(/card\("cc-xmas-td-" \+ p\.id, \{ icon: "🎄 CHRISTMAS TRIPLE-DOUBLE"/.test(br) && (br.match(/"cc-xmas-td-"/g) || []).length === 1
+  ok(/card\(XMAS_TD_KEY \+ p\.id, \{ icon: "🎄 CHRISTMAS TRIPLE-DOUBLE"/.test(br) && /var XMAS_TD_KEY = "cc-xmas-td-";/.test(br) && (br.match(/"cc-xmas-td-"/g) || []).length === 1   // v109: the key is a constant, read once more to keep two triple-doubles' order across a refresh
     && (page.match(/`cc-xmas-td-<ESPN player id>`/g) || []).length >= 2 && /stands down while that key is in\s+`ALERT_STORIES`\. Keep the key\./.test(page) && /so the card keeps `gameId`/.test(page)
     && /var name = p\.name \|\| p\.displayName \|\| p\.shortName \|\| \("#" \+ p\.id\), card = function \(key, o\) \{\s*fire\(key, Object\.assign\(\{ type: "milestone", live: live, gameId: game\.id,/.test(br),
     "0.370.55: the Christmas triple-double card's key is cc-xmas-td-<ESPN player id>, built in one place, and docs/NBA-LIVE.md says NBA Live's own card stands down for it");
@@ -16080,6 +16080,8 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(walk83[0] === -1800 && walk83[1] === -60 && walk83[2] === -40 && walk83.includes(0) && walk83.includes(60),
     "0.370.83: the bridge replay steps from a minute before the first tip in steps of STEP seconds (it had jumped 29 minutes twice, so the first 28 minutes of the night's first game were never read)",
     JSON.stringify(walk83));
+  ok(/\["christmas\.json", "xmas"\]/.test(tool83) && /DATA\.xmas = show\("docs\/data\/christmas\.json"\)/.test(tool83) && /activeDateYMD: \(\) => \(AS \|\| D\)/.test(tool83),
+    "0.370.87: the bridge replay answers christmas.json with the Christmas file (it answered with watch.json, so no replay could run the Christmas cards) and can show a real night as another day (AS, ONLY)");
 }
 
 // ---------- 0.370.84: the matchup edge's places by the printed number, ties said, and its label by good and bad ----------

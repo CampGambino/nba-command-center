@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 108;
+  var VERSION = 109;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2222,6 +2222,7 @@ function teamStake(t, g) {
   // and assists, the first three in steals, blocks, threes, field goals and free throws.
   var XMAS_GAME_TOP = 5, XMAS_CAREER_TOP = { pts: 5, reb: 5, ast: 5 }, XMAS_CAREER_REST = 3;
   var XMAS_TEAM_GAP = { pts: 8, reb: 4, ast: 3, fg3m: 2, stl: 2, blk: 2 };                     // Claude's: a team watch, live
+  var XMAS_TD_KEY = "cc-xmas-td-";   // + the ESPN player id. NBA Live's own triple-double card stands down for this key (docs/NBA-LIVE.md): the one place it is spelled
   function isXmasDay(d) { return typeof d === "string" && d.slice(5, 10) === "12-25"; }
   function christmasChecks(game, sides, box, tag, scr) {
     var X = state.xmas, today = state.data && state.data.today;
@@ -2257,17 +2258,30 @@ function teamStake(t, g) {
       Object.keys(XMAS_KEY).forEach(function (st) { e[st] = (e[st] || 0) + (Number(q[LIST_FIELD[st]]) || 0); });
     };
     var seenEarlier = {};
+    // v109 (the 12/22 stand-in 12/25: Charlotte finished with 23 threes and, after that final, "BOS — 24 3-pointers: the most
+    // by a team in a Christmas Day game (was 21, …)"; the user, 12/22: "proceed"; his 12/19 words again: "a mark set in an
+    // earlier 12/25 game counts for the later ones"): each team's totals in today's games that tipped before this one,
+    // for the team highs (6, below), which read only the guide's printed rows.
+    var teamEarlier = [];
     (games() || []).forEach(function (g) {
       if (!g || g.id === game.id || (g.status !== "final" && g.status !== "live") || !g.boxscore) return;
       var s = startOf[String(g.id)], before = myStart != null && s != null ? s < myStart : g.status === "final";
       if (!before) return;
       seenEarlier[tri(g.away && g.away.tricode) + "@" + tri(g.home && g.home.tricode)] = 1;
+      ["away", "home"].forEach(function (sd) {
+        var tot = {}; (g.boxscore[sd] || []).forEach(function (q) { if (q) Object.keys(XMAS_TEAM_WORD).forEach(function (k) { tot[k] = (tot[k] || 0) + (Number(q[LIST_FIELD[k]]) || 0); }); });
+        tot.pts = Number(g[sd] && g[sd].score) || tot.pts || 0;
+        teamEarlier.push({ team: tri(g[sd] && g[sd].tricode), opp: tri(g[sd === "away" ? "home" : "away"] && g[sd === "away" ? "home" : "away"].tricode), home: sd === "home", tot: tot });
+      });
       ["away", "home"].forEach(function (sd) { (g.boxscore[sd] || []).forEach(function (q) { if (q && q.id != null) addDay(dayEarlier, q); }); });
     });
     // a finished game of today that NBA Live no longer hands over is read from the site's file
     (X.played || []).forEach(function (g) {
       if (!g || g.d !== today || (g.home === sides.home && g.away === sides.away) || seenEarlier[g.away + "@" + g.home]) return;
-      Object.keys(g.pl || {}).forEach(function (id) { var r = g.pl[id], q = { id: id }; Object.keys(XMAS_PLAYED).forEach(function (k) { q[LIST_FIELD[k]] = r[XMAS_PLAYED[k]]; }); addDay(dayEarlier, q); });
+      var byTeam = {};
+      Object.keys(g.pl || {}).forEach(function (id) { var r = g.pl[id], q = { id: id }; Object.keys(XMAS_PLAYED).forEach(function (k) { q[LIST_FIELD[k]] = r[XMAS_PLAYED[k]]; }); addDay(dayEarlier, q);
+        var bt = byTeam[r[0]] || (byTeam[r[0]] = {}); Object.keys(XMAS_TEAM_WORD).forEach(function (k) { bt[k] = (bt[k] || 0) + (Number(r[XMAS_PLAYED[k]]) || 0); }); });
+      Object.keys(byTeam).forEach(function (t) { teamEarlier.push({ team: t, opp: t === g.home ? g.away : g.home, home: t === g.home, tot: byTeam[t] }); });   // v109
     });
     ["away", "home"].forEach(function (sd) { (box[sd] || []).forEach(function (q) { if (q && q.id != null) addDay(daySame, q); }); });
     var printed = function (L, stat) { return ((L && L.rows) || []).map(function (r) { return [r[0], r[1], r[2] + ", " + r[3] + " " + r[4] + " " + r[5] + (r[6] ? " (" + r[6] + ")" : "")]; }); };
@@ -2315,6 +2329,11 @@ function teamStake(t, g) {
                 text: name + " (" + team + ") — " + v + " " + word + ", chasing the Christmas Day record" + (which === "rookie" ? " for a rookie" : "") + " (" + top + ", " + whoOf(H) + ")" + (canPlace ? "; " + (tied ? "tied for " : "") + "the " + ord(placeN) + "-most " + gw : ""),
                 statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, word.toUpperCase()], [top, rw + " RECORD"]]) : "",
                 sub: "Command Center · NBA Christmas Day guide (through " + (X.through || "last Christmas") + ") and today's games" });
+              // v109 (a composed 12/25, 12/22: "Victor Wembanyama (SAS) — 18 free throws: tied for the 3rd-most in a Christmas Day
+              // game" stayed up for two minutes beside "… 19 free throws, chasing the Christmas Day record (22, …); the 3rd-most";
+              // the user, 8:27 PM: "Go"): once the watch stands, the place card it has outrun comes down. The watch says the
+              // place, and the place card comes back at the final or when he leaves the window.
+              if (typeof dropCard === "function" && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && ALERT_STORIES.get(watchKey)) dropCard(madeKey);
               return;
             }
             else if (canPlace && which === "all") { icon = "🎄 CHRISTMAS LIST"; text = v + " " + word + ": " + (tied ? "tied for " : "") + "the " + ord(placeN) + "-most in a Christmas Day game"; }
@@ -2328,10 +2347,21 @@ function teamStake(t, g) {
         var FH = X.franchiseHighs && X.franchiseHighs[team];
         if (FH) ["pts", "reb", "ast"].forEach(function (stat) {
           var rows = FH[stat], v = Number(p[LIST_FIELD[stat]]) || 0;
-          if (!rows || !rows.length || allHit[stat] || v < rows[0][0]) return;
+          if (!rows || !rows.length) return;
+          // v109 (a composed 12/25, 12/22, MIN @ UTA: "Jaden McDaniels (MIN) — 13 rebounds: the most by a MIN player on
+          // Christmas Day (was 12, Rudy Gobert, 2025)" and, at the final, "Rudy Gobert (MIN) — 12 rebounds: ties the most by
+          // a MIN player on Christmas Day (Rudy Gobert, 2025)"; a Wolves player had 12 or more in 14 of 30 games this season,
+          // two of them in 2; the user, 8:27 PM: "Go"): his number is read against the printed mark and his teammates in
+          // this game. A card a teammate has passed comes down; a number two teammates share says so.
+          var fhKey = "cc-xmas-team-" + team + "-" + p.id + "-" + stat;
+          var mates = (box[side] || []).filter(function (q) { return q && String(q.id) !== String(p.id) && (q.min || 0) >= 1; });
+          var mateBest = Math.max.apply(null, [0].concat(mates.map(function (q) { return Number(q[LIST_FIELD[stat]]) || 0; })));
+          if (mateBest > v && mateBest >= rows[0][0]) { if (typeof dropCard === "function") dropCard(fhKey); return; }
+          if (allHit[stat] || v < rows[0][0]) return;
           var mark = rows[0][0], who = rows.map(function (r) { return r[1] + ", " + r[4]; }).join("; ");
-          card("cc-xmas-team-" + team + "-" + p.id + "-" + stat, { icon: v > mark ? "🎄 TEAM CHRISTMAS RECORD" : "🎄 TIES TEAM CHRISTMAS RECORD",
-            text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > mark ? "the most by a " + team + " player on Christmas Day (was " + mark + ", " + who + ")" : "ties the most by a " + team + " player on Christmas Day (" + who + ")"),
+          var lvl2 = mateBest === v ? mates.filter(function (q) { return (Number(q[LIST_FIELD[stat]]) || 0) === v; }).map(function (q) { return q.name || q.displayName || q.shortName || ("#" + q.id); }).join(" and ") : "";
+          card(fhKey, { icon: v > mark ? "🎄 TEAM CHRISTMAS RECORD" : "🎄 TIES TEAM CHRISTMAS RECORD",
+            text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + (v > mark ? "the most by a " + team + " player on Christmas Day" + (lvl2 ? ", level with " + lvl2 + " today" : "") + " (was " + mark + ", " + who + ")" : "ties the most by a " + team + " player on Christmas Day (" + who + (lvl2 ? "; " + lvl2 + ", today" : "") + ")"),
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, LIST_WORD[stat].toUpperCase()]]) : "" });
         });
         // 3. the Christmas career lists: a name he was below or level with at the tip and has now reached or passed
@@ -2365,8 +2395,29 @@ function teamStake(t, g) {
         var tdStats = ["pts", "reb", "ast", "stl", "blk"].filter(function (k) { return (Number(p[k]) || 0) >= 10; });
         if (tdStats.length >= 3) {
           var his = (tdBy[(me && me.n) || name] || 0) + 1, most = Math.max.apply(null, [0].concat(Object.keys(tdBy).filter(function (k) { return k !== ((me && me.n) || name); }).map(function (k) { return tdBy[k]; })));
-          card("cc-xmas-td-" + p.id, { icon: "🎄 CHRISTMAS TRIPLE-DOUBLE",
-            text: name + " (" + team + ") — " + tdStats.map(function (k) { return p[k] + " " + upper(k); }).join(", ") + ": the " + ord(tdSoFar + 1) + " triple-double on Christmas Day" + (his > 1 ? ", his " + ord(his) + (his > most ? ", the most by anyone" : his === most ? ", level with the most (" + most + ")" : "") : "") + " (Oscar Robertson has " + Math.max(4, most) + ")",
+          // v109 (a composed 12/25, 12/22, DEN @ CHI: Giddey's card and, 40 minutes later, Jokić's both said "the 16th
+          // triple-double on Christmas Day"; the user, 8:27 PM: "Go"): the count takes this game's other triple-doubles too,
+          // in the order the bridge first saw them (kept across a refresh of NBA Live by the counts on the cards it puts back).
+          var tdAll = state.xmasTd || (state.xmasTd = {}), tdGame = tdAll[String(game.id)];
+          if (!tdGame) {
+            // the first one seen since the page loaded: after a refresh the counts on the kept cards give the order they
+            // had. The cards themselves go back later in the same pass (restoreCards), so the kept store is read too.
+            tdGame = tdAll[String(game.id)] = [];
+            var tdKept = [], tdStore = null;
+            try { tdStore = typeof cardStore === "function" ? cardStore() : null; } catch (x) { tdStore = null; }
+            ["away", "home"].forEach(function (sd) { (box[sd] || []).forEach(function (q) {
+              if (!q || q.id == null) return;
+              var kk = XMAS_TD_KEY + q.id, ke = tdStore && tdStore[kk];
+              var kc = (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && ALERT_STORIES.get(kk)) || (ke && ke[3] === today && ke[0] && String(ke[0].gameId) === String(game.id) ? ke[0] : null);
+              var km = kc && /the (\d+)\w* triple-double/.exec(String(kc.text || ""));
+              if (km) tdKept.push([Number(km[1]), String(q.id)]);
+            }); });
+            tdKept.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (k) { tdGame.push(k[1]); });
+          }
+          if (tdGame.indexOf(String(p.id)) < 0) tdGame.push(String(p.id));
+          var tdAt = tdGame.indexOf(String(p.id));
+          card(XMAS_TD_KEY + p.id, { icon: "🎄 CHRISTMAS TRIPLE-DOUBLE",
+            text: name + " (" + team + ") — " + tdStats.map(function (k) { return p[k] + " " + upper(k); }).join(", ") + ": the " + ord(tdSoFar + 1 + tdAt) + " triple-double on Christmas Day" + (his > 1 ? ", his " + ord(his) + (his > most ? ", the most by anyone" : his === most ? ", level with the most (" + most + ")" : "") : "") + " (Oscar Robertson has " + Math.max(4, most) + ")",
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf(tdStats.map(function (k) { return [p[k], upper(k)]; })) : "" });
         }
         // 5. 40 points in his first Christmas game: three before him (p. 4)
@@ -2374,7 +2425,7 @@ function teamStake(t, g) {
         if (pts >= 40 && !(prior && prior[0] > 0) && Array.isArray(X.fortyInDebut)) {
           var D = X.fortyInDebut;
           card("cc-xmas-debut-" + p.id, { icon: "🎄 40 IN A CHRISTMAS DEBUT",
-            text: name + " (" + team + ") — " + pts + " points in his first Christmas Day game; " + (D.length + 1) + " players have scored 40 in their Christmas debut (" + D.map(function (d) { return d[0] + " " + d[1] + " in " + d[2]; }).join(", ") + ")",
+            text: name + " (" + team + ") — " + pts + " points in his first Christmas Day game: the " + ord(D.length + 1) + " player to score 40 in his Christmas debut (after " + D.map(function (d) { return d[0] + " " + d[1] + " in " + d[2]; }).join(", ") + ")",   // v109: it said "4 players have scored 40" and named three
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[pts, "POINTS"]]) : "" });
         }
       });
@@ -2386,8 +2437,16 @@ function teamStake(t, g) {
       Object.keys(XMAS_TEAM_WORD).forEach(function (k) {
         var L = X.teamGame && X.teamGame[XMAS_KEY[k]];
         if (!L || !L.length) return;
-        var top = L[0][0], v = T[k] || 0, word = XMAS_TEAM_WORD[k], held = L.filter(function (r) { return r[0] === top; }).map(function (r) { return r[1] + " " + r[2] + " " + r[3] + ", " + r[4] + (r[5] ? " (" + r[5] + ")" : ""); }).join("; ");
+        // v109: the list as it stands today: the printed rows, then the totals of today's games that tipped before this one
+        var rowsT = L.map(function (r) { return [r[0], r[1] + " " + r[2] + " " + r[3] + ", " + r[4] + (r[5] ? " (" + r[5] + ")" : "")]; });
+        teamEarlier.forEach(function (e) { var tv = Number(e.tot[k]) || 0; if (tv > 0) rowsT.push([tv, e.team + (e.home ? " vs " : " at ") + e.opp + ", " + year + " (today)"]); });
+        var top = Math.max.apply(null, rowsT.map(function (r) { return r[0]; })), v = T[k] || 0, word = XMAS_TEAM_WORD[k], held = rowsT.filter(function (r) { return r[0] === top; }).map(function (r) { return r[1]; }).join("; ");
+        // … and the other team in this game: ahead of this one and of the list, it is the mark to chase
+        var oSide = side === "away" ? "home" : "away", oTeam = side === "away" ? sides.home : sides.away;
+        var ov = k === "pts" ? (Number(game[oSide] && game[oSide].score) || teamTot[oSide].pts || 0) : (teamTot[oSide][k] || 0);
+        if (ov > v && ov > top) { top = ov; held = oTeam + (side === "away" ? " vs " : " at ") + team + ", " + year + " (today)"; }
         var key = "cc-xmas-teamgame-" + game.id + "-" + team + "-" + k;
+        if (v < top && typeof dropCard === "function") dropCard(key);   // a record card whose number another team has passed
         if (v >= top) {
           if (typeof dropCard === "function") dropCard(key + "-near");
           fire(key, { type: "milestone", icon: v > top ? "🎄 CHRISTMAS TEAM RECORD" : "🎄 TIES CHRISTMAS TEAM RECORD", live: live, gameId: game.id, gameTag: tag, gameScore: scr,

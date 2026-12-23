@@ -3,6 +3,10 @@
 // at each minute, the bridge's checks run each minute, and every distinct card it fires counted. The Command Center's data
 // files are the ones published before that night's first tip (git history of docs/data).
 //
+//   AS=2026-12-25 ONLY=SAS,NYK,… node tools/replay/bridge-replay.mjs 2026-12-18 --step 20     (0.370.87: a real night as a stand-in
+//   for another day: every data file of the night says it is AS, the games kept are those with one of ONLY's teams, and
+//   christmas.json is the working tree's when the night's commit has none; before this the tool answered christmas.json
+//   with watch.json, so no replay could run the Christmas cards)
 //   node tools/replay/bridge-replay.mjs 2026-12-02 [--step 60]     (0.246.1; needs the repo history back to that night: git fetch --shallow-since=…; BRIDGE=<file> tries another bridge, OUT=<dir> keeps its results apart)
 import fs from "node:fs";
 import path from "node:path";
@@ -16,7 +20,8 @@ const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8"
 // ---- the night's games (ESPN ids) ----
 const { loadStore, allGames } = await import(ROOT + "/src/situations/results.js");
 const rows = allGames(loadStore(path.join(ROOT, "history", "results"), fs)).filter((r) => r.d === D);
-const ids = rows.map((r) => String(r.id));
+const AS = process.env.AS || null, ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
+const ids = rows.filter((r) => !ONLY.length || ONLY.includes(r.h) || ONLY.includes(r.a)).map((r) => String(r.id));
 fs.mkdirSync(path.join(HERE, "espn"), { recursive: true });
 const S = {};
 for (const id of ids) {
@@ -41,6 +46,12 @@ DATA.bests = show("docs/ref/nba-single-game-bests.json");
 // v65 (0.254.0): a night before teamlive.json was published gets one made for it (TEAMLIVE_DIR/<date>.json, tools/replay/teamlive-for.mjs)
 if (process.env.TEAMLIVE_DIR && fs.existsSync(path.join(process.env.TEAMLIVE_DIR, D + ".json"))) DATA.teamlive = JSON.parse(fs.readFileSync(path.join(process.env.TEAMLIVE_DIR, D + ".json"), "utf8"));
 DATA.bests = show("docs/ref/nba-single-game-bests.json");
+DATA.xmas = show("docs/data/christmas.json");
+if (AS) {
+  for (const k of Object.keys(DATA)) if (DATA[k] && DATA[k].today === D) DATA[k].today = AS;
+  if (!DATA.xmas) DATA.xmas = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/data/christmas.json"), "utf8"));
+  DATA.xmas = { ...DATA.xmas, today: AS, played: [] };
+}
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/bridge/version.json"), "utf8"));
 
 // ---- ESPN -> NBA Live's game object at wall time t ----
@@ -108,7 +119,7 @@ const cards = new Map(), firstAt = new Map(), history = [];
 let GAMES = ids.map((id) => gameAt(id, t0 - 30 * 60e3));
 const pick = (u) => {
   u = String(u);
-  for (const [k, f] of [["version.json", () => version], ["cupbests.json", "cupbests"], ["nba-single-game-bests.json", "bests"], ["tonight.json", "tonight"], ["records.json", "records"], ["flowstats.json", "flowstats"], ["teammarks.json", "teammarks"], ["oddlive.json", "oddlive"], ["linerare.json", "linerare"], ["featlive.json", "featlive"], ["combobook.json", "combobook"], ["injuries.json", "injuries"], ["teamlive.json", "teamlive"], ["single-game-bests", "bests"]])
+  for (const [k, f] of [["version.json", () => version], ["christmas.json", "xmas"], ["cupbests.json", "cupbests"], ["nba-single-game-bests.json", "bests"], ["tonight.json", "tonight"], ["records.json", "records"], ["flowstats.json", "flowstats"], ["teammarks.json", "teammarks"], ["oddlive.json", "oddlive"], ["linerare.json", "linerare"], ["featlive.json", "featlive"], ["combobook.json", "combobook"], ["injuries.json", "injuries"], ["teamlive.json", "teamlive"], ["single-game-bests", "bests"]])
     if (u.includes(k)) return typeof f === "function" ? f() : DATA[f];
   return DATA.watch;
 };
@@ -120,7 +131,7 @@ const ctx = {
   fetch: async (u) => ({ ok: true, json: async () => JSON.parse(JSON.stringify(pick(u))), text: async () => "" }),
   setInterval() {}, setTimeout(f) { f && Promise.resolve().then(f); }, clearTimeout() {}, addEventListener() {},
   computeOnCourt: (g) => g._on || null,
-  MILESTONE_LADDERS: {}, runAlertChecks: () => {}, activeDateYMD: () => D.replace(/-/g, ""),
+  MILESTONE_LADDERS: {}, runAlertChecks: () => {}, activeDateYMD: () => (AS || D).replace(/-/g, ""),
   fmtAlertStatLine: (r) => r.map((x) => x.join(" ")).join(" · "),
   fireStory: (k, c) => { const was = cards.get(k); cards.set(k, c); if (!firstAt.has(k)) { firstAt.set(k, now); history.push({ k, c, t: now }); } else if (was && was.icon !== c.icon) history.push({ k, c, t: now, change: true }); },
   ALERT_STORIES: { get: (k) => (cards.has(k) ? { ...cards.get(k), el: { remove() {} } } : undefined), has: (k) => cards.has(k), delete: (k) => { if (TRACE && k.startsWith(TRACE) && cards.has(k)) trace.push({ t: new Date(now).toISOString(), k, deleted: true }); return cards.delete(k); } },

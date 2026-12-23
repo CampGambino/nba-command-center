@@ -1571,6 +1571,67 @@ export async function bridgeChecks(ok, root, deps = {}) {
           home: [pl("x2", { name: "Stephen Curry", pts: 20, ast: 2, tpm: o.scTpm ?? 0, reb: 2, ftm: 0, stl: 0, blk: 0 })] } });
       const go2 = async (a, b) => { const r = run({ games: [gA(a), gB(b)], date: "20261225" }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards; };
       const e1 = await go2({}, { scTpm: 6 }), e2 = await go2({}, { scTpm: 7 }), e3 = await go2({}, { scTpm: 8 }), e4 = await go2({ lbStl: 1 }, { rwStl: 2 }), e5 = await go2({}, { scTpm: 2, ktTpm: 5 });
+      // v109 fixtures (the 12/22 stand-in 12/25), run while it is still 12/25: the team highs read today's earlier games
+      const gA9 = (n) => { const g = gA({}); g.boxscore.home = [pl("x3", { name: "Big Laker", pts: 20, tpm: n, reb: 5, ast: 2, stl: 0, blk: 0 })]; return g; };
+      const gB9 = (gsw, den = 0, status = "live") => { const g = gB({ scTpm: gsw, ktTpm: den }); g.status = status; return g; };
+      const go9 = async (a, ...b) => { const r = run({ games: [gA9(a), gB9(...b)], date: "20261225" }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards; };
+      const f1 = await go9(23, 22), f2 = await go9(23, 24), f3 = await go9(23, 23), f4 = await go9(2, 22), f5 = await go9(2, 22, 23), f6 = await go9(2, 22, 22);
+      const t9 = (c, team, near = "") => { const x = c.get(`cc-xmas-teamgame-gB-${team}-fg3m${near}`); return x ? `${x.icon} | ${x.text}` : null; };
+      // … and when NBA Live no longer hands the earlier game over, the same from the site's file (`played`), counted once
+      const lalDay = { d: "2026-12-25", home: "LAL", away: "PHI", pl: { x3: ["LAL", 60, 5, 2, 0, 0, 23, 20, 0], x1: ["PHI", 20, 2, 1, 0, 0, 3, 7, 0] } };
+      const goP = async (games) => { const kept = xmasData.played; xmasData.played = [lalDay]; const r = run({ games, date: "20261225" }); await flush(); r.ctx.runAlertChecks(); await flush(); xmasData.played = kept; return r.cards; };
+      const p1 = await goP([gB9(22)]), p2 = await goP([gA9(23), gB9(24)]), p3 = await goP([gB9(2)]);
+      const v109p = { file: [t9(p1, "GSW"), t9(p1, "GSW", "-near")], once: t9(p2, "GSW"), far: [t9(p3, "GSW"), t9(p3, "GSW", "-near")] };
+      const v109 = { late: [t9(f1, "GSW"), t9(f1, "GSW", "-near")], past: t9(f2, "GSW"), tie: t9(f3, "GSW"), alone: t9(f4, "GSW"), behind: [t9(f5, "GSW"), t9(f5, "GSW", "-near"), t9(f5, "DEN")], level: [t9(f6, "GSW"), t9(f6, "DEN")] };
+      // v109, its second part (two composed 12/25s on 12/22; the user, 8:27 PM: "Go"), run while it is still 12/25: one game
+      // read several times, two Lakers in it
+      {
+        const gT = (o = {}) => ({ id: "gT", status: o.status || "live", period: 4, clock: "5:00", away: { tricode: "PHI", score: 100 }, home: { tricode: "LAL", score: 98 },
+          boxscore: { away: [pl("x1", { name: "LeBron James", pts: 20, ast: o.lbAst ?? 1, tpm: 0, reb: o.lbReb ?? 2, ftm: 0, stl: 0, blk: 0 })],
+            home: [pl("x3", { name: "Big Laker", pts: o.pts ?? 20, tpm: 0, reb: o.reb ?? 5, ast: o.ast ?? 2, stl: 0, blk: 0 }), pl("x7", { name: "Other Laker", pts: 10, tpm: 0, reb: o.reb2 ?? 5, ast: 2, stl: 0, blk: 0 })] } });
+        const reads = async (keys, ...os) => {
+          const r = run({ games: [gT(os[0])], date: "20261225" }), out = []; await flush();
+          for (const o of os) { Object.assign(r.ctx.GAMES[0], gT(o)); r.ctx.runAlertChecks(); await flush(); out.push(keys.map((k) => { const c = r.cards.get(k); return c ? `${c.icon} | ${c.text}` : null; })); }
+          return out;
+        };
+        const wilt = "Wilt Chamberlain, 1970", K3 = "cc-xmas-team-LAL-x3-reb", K7 = "cc-xmas-team-LAL-x7-reb";
+        // 1. two teammates at their team's Christmas high
+        const m1 = await reads([K3, K7], { reb: 22 }, { reb: 22, reb2: 23 }, { reb: 23, reb2: 23 }), m2 = await reads([K3, K7], { reb: 22, reb2: 22 });
+        const wantM = [[[`🎄 TIES TEAM CHRISTMAS RECORD | Big Laker (LAL) — 22 rebounds: ties the most by a LAL player on Christmas Day (${wilt})`, null],
+          [null, `🎄 TEAM CHRISTMAS RECORD | Other Laker (LAL) — 23 rebounds: the most by a LAL player on Christmas Day (was 22, ${wilt})`],
+          [`🎄 TEAM CHRISTMAS RECORD | Big Laker (LAL) — 23 rebounds: the most by a LAL player on Christmas Day, level with Other Laker today (was 22, ${wilt})`, `🎄 TEAM CHRISTMAS RECORD | Other Laker (LAL) — 23 rebounds: the most by a LAL player on Christmas Day, level with Big Laker today (was 22, ${wilt})`]],
+        [[`🎄 TIES TEAM CHRISTMAS RECORD | Big Laker (LAL) — 22 rebounds: ties the most by a LAL player on Christmas Day (${wilt}; Other Laker, today)`, `🎄 TIES TEAM CHRISTMAS RECORD | Other Laker (LAL) — 22 rebounds: ties the most by a LAL player on Christmas Day (${wilt}; Big Laker, today)`]]];
+        ok(JSON.stringify([m1, m2]) === JSON.stringify(wantM),
+          "bridge v109: a player's card for his team's own Christmas high is read against his teammates in this game too: one a teammate has passed comes down (MIN @ UTA as 12/25: Gobert's \"12 rebounds: ties the most by a MIN player\" beside McDaniels's 13), and a number two teammates share says so",
+          JSON.stringify({ m1, m2 }));
+        // 2. two triple-doubles in one game
+        const TD3 = "cc-xmas-td-x3", TD1 = "cc-xmas-td-x1", td = { pts: 30, reb: 12, ast: 11 };
+        const n1 = await reads([TD3, TD1], td, { ...td, lbReb: 10, lbAst: 10 }), n2 = await reads([TD3, TD1], { ...td, lbReb: 10, lbAst: 10 });
+        const nth = (t) => (t && (/the (\d+\w+) triple-double/.exec(t) || [])[1]) || null;
+        // … and after a refresh of NBA Live (the bridge's memory gone, the kept cards back): the order stays
+        const rR = run({ games: [gT(td)], date: "20261225" }); await flush(); rR.ctx.runAlertChecks(); await flush();
+        delete rR.ctx.CC_BRIDGE.state.xmasTd; Object.assign(rR.ctx.GAMES[0], gT({ ...td, lbReb: 10, lbAst: 10 })); rR.ctx.runAlertChecks(); await flush();
+        const n3 = [TD3, TD1].map((k) => nth(rR.cards.get(k) && rR.cards.get(k).text));
+        // … and with the page really loaded again: a new bridge, no card up yet, only what it kept in the browser
+        const lsT = {}, storeT = { getItem: (k) => (k in lsT ? lsT[k] : null), setItem: (k, v) => { lsT[k] = String(v); }, removeItem: (k) => { delete lsT[k]; } };
+        const rS = run({ games: [gT(td)], date: "20261225", extra: { localStorage: storeT } }); await flush(); rS.ctx.runAlertChecks(); await flush();
+        Object.assign(rS.ctx.GAMES[0], gT({ ...td, lbReb: 10, lbAst: 10 })); rS.ctx.runAlertChecks(); await flush();
+        const rS2 = run({ games: [gT({ ...td, lbReb: 10, lbAst: 10 })], date: "20261225", extra: { localStorage: storeT } }); await flush(); rS2.ctx.runAlertChecks(); await flush();
+        const n4 = [rS, rS2].map((r) => [TD3, TD1].map((k) => nth(r.cards.get(k) && r.cards.get(k).text)).join());
+        ok(JSON.stringify(n1.map((r) => r.map(nth))) === JSON.stringify([["7th", null], ["7th", "8th"]]) && n2[0].map(nth).sort().join() === "7th,8th" && n3.join() === "7th,8th" && n4.join(" | ") === "7th,8th | 7th,8th"
+          && n1[1][1] === "🎄 CHRISTMAS TRIPLE-DOUBLE | LeBron James (PHI) — 20 PTS, 10 REB, 10 AST: the 8th triple-double on Christmas Day (Oscar Robertson has 4)",
+          "bridge v109: two triple-doubles in one Christmas game are counted one after the other, in the order the bridge first saw them (DEN @ CHI as 12/25: Giddey's and Jokić's cards both said \"the 16th\"); two on one read still get two numbers, and the order holds after a refresh (the kept cards' counts)",
+          JSON.stringify({ n1, n2, n3, n4 }));
+        // 3. the place card and the record watch
+        const PM = "cc-xmas-all-x3-pts-made", PW = "cc-xmas-all-x3-pts-record";
+        const w1 = await reads([PM, PW], { pts: 50 }, { pts: 56 }, { pts: 56, status: "final" });
+        const wantW = [["🎄 CHRISTMAS LIST | Big Laker (LAL) — 50 points: the 3rd-most in a Christmas Day game", null],
+          [null, "👀 CHRISTMAS RECORD WATCH | Big Laker (LAL) — 56 points, chasing the Christmas Day record (60, Bernard King (1984, New York vs New Jersey)); the 3rd-most in a Christmas Day game"],
+          ["🎄 CHRISTMAS LIST | Big Laker (LAL) — 56 points: the 3rd-most in a Christmas Day game", null]];
+        ok(JSON.stringify(w1) === JSON.stringify(wantW),
+          "bridge v109: a Christmas list-place card comes down once the record watch stands (DAL @ SAS as 12/25: \"18 free throws: tied for the 3rd-most\" stayed beside the watch's 19), and is back with the final's number",
+          JSON.stringify({ w1 }));
+      }
       delete watch.games;
       watch.today = "2026-12-26"; xmasData.today = "2026-12-26"; const cOff = await go({ pts: 61, status: "final" }, "20261226"); watch.today = savedToday; xmasData = null;
       const T = (c, k) => c.get(k) && [c.get(k).icon, c.get(k).text].join(" | ");
@@ -1584,7 +1645,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         threes: "🎄 CHRISTMAS LIST | Big Laker (LAL) — 8 3-pointers: tied for the 2nd-most in a Christmas Day game",
         rookie: "👀 CHRISTMAS ROOKIE RECORD WATCH | Rook Ie (PHI) — 42 points, chasing the Christmas Day record for a rookie (45, Wilt Chamberlain (1959, Philadelphia Warriors vs Syracuse)); the 2nd-most by a rookie in a Christmas Day game",
         td: "🎄 CHRISTMAS TRIPLE-DOUBLE | Big Laker (LAL) — 30 PTS, 12 REB, 11 AST: the 7th triple-double on Christmas Day (Oscar Robertson has 4)",
-        debut: "🎄 40 IN A CHRISTMAS DEBUT | Big Laker (LAL) — 41 points in his first Christmas Day game; 4 players have scored 40 in their Christmas debut (Wilt Chamberlain 45 in 1959, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)" };
+        debut: "🎄 40 IN A CHRISTMAS DEBUT | Big Laker (LAL) — 41 points in his first Christmas Day game: the 4th player to score 40 in his Christmas debut (after Wilt Chamberlain 45 in 1959, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)" };
       const got = { pass: T(c1, "cc-xmas-career-x1-ast"), tie: T(c2, "cc-xmas-career-x1-ast"), rec: T(c3, "cc-xmas-all-x3-pts-made"), watch: T(c4, "cc-xmas-all-x3-pts-record"), list: T(c5, "cc-xmas-all-x3-pts-made"),
         team: T(c6, "cc-xmas-team-LAL-x3-pts"), threes: T(c7, "cc-xmas-all-x3-fg3m-made"), rookie: T(c8, "cc-xmas-rookie-x4-pts-record"), td: T(c9, "cc-xmas-td-x3"), debut: T(c10, "cc-xmas-debut-x3") };
       const none = [...cOff.keys()].filter((k) => /^cc-xmas-/.test(k)), teamOnRecord = c3.get("cc-xmas-team-LAL-x3-pts"), chase = c4.get("cc-xmas-all-x3-pts-record")?.chase;
@@ -1592,6 +1653,23 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && !c1.get("cc-xmas-career-x1-pts") && !c8.get("cc-xmas-all-x4-pts-made") && !c7b.get("cc-xmas-all-x3-fg3m-made"),
         "bridge v96: on a 12/25 slate, the Christmas cards: a career-list pass and tie (LeBron's assists), the single-game record, a watch with its place and chase, a place on the printed list (points; threes only from 8, since p. 15 may not hold every 7), the team's own Christmas high (not beside the Christmas record), a rookie record watch, a Christmas triple-double, a 40-point Christmas debut; none on 12/26",
         JSON.stringify({ got, none }));
+      {
+        const printed = "Philadelphia vs Milwaukee, 2019; New York vs Cleveland, 2025", lal = "LAL vs PHI, 2026 (today)";
+        const want9 = { late: [null, `👀 CHRISTMAS TEAM RECORD WATCH | GSW — 22 3-pointers, chasing the Christmas Day record for a team (23, ${lal})`],
+          past: `🎄 CHRISTMAS TEAM RECORD | GSW — 24 3-pointers: the most by a team in a Christmas Day game (was 23, ${lal})`,
+          tie: `🎄 TIES CHRISTMAS TEAM RECORD | GSW — 23 3-pointers: ties the most by a team in a Christmas Day game (${lal})`,
+          alone: `🎄 CHRISTMAS TEAM RECORD | GSW — 22 3-pointers: the most by a team in a Christmas Day game (was 21, ${printed})`,
+          behind: [null, "👀 CHRISTMAS TEAM RECORD WATCH | GSW — 22 3-pointers, chasing the Christmas Day record for a team (23, DEN at GSW, 2026 (today))", `🎄 CHRISTMAS TEAM RECORD | DEN — 23 3-pointers: the most by a team in a Christmas Day game (was 21, ${printed})`],
+          level: [`🎄 CHRISTMAS TEAM RECORD | GSW — 22 3-pointers: the most by a team in a Christmas Day game (was 21, ${printed})`, `🎄 CHRISTMAS TEAM RECORD | DEN — 22 3-pointers: the most by a team in a Christmas Day game (was 21, ${printed})`] };
+        const wantP = { file: [null, `👀 CHRISTMAS TEAM RECORD WATCH | GSW — 22 3-pointers, chasing the Christmas Day record for a team (23, ${lal})`],
+          once: `🎄 CHRISTMAS TEAM RECORD | GSW — 24 3-pointers: the most by a team in a Christmas Day game (was 23, ${lal})`, far: [null, null] };
+        ok(JSON.stringify(v109p) === JSON.stringify(wantP),
+          "bridge v109: an earlier Christmas game NBA Live no longer hands over is read from christmas.json `played` (its players' lines summed by team: LAL's 23 threes), and a game in both places is counted once",
+          JSON.stringify({ v109p, wantP }));
+        ok(JSON.stringify(v109) === JSON.stringify(want9),
+          "bridge v109: a team's Christmas high is read against the guide's rows and today's earlier games (LAL's 23 threes that afternoon: GSW at 22 is chasing 23, at 23 ties it, at 24 passes it) and against the other team in its own game (DEN at 23: GSW at 22 has no record card); with nothing earlier it is the guide's record as before",
+          JSON.stringify({ v109, want9 }));
+      }
       // v99 (the user, 12/20, 10:07 PM, after NBA Live's replay of Christmas 2025: "Christmas cards should be all time records
       // and subtle game records similar to nba cup. Games on Christmas are the same as any other game so the normal alerts
       // should fire but we need to lace in any game or career marks."; NBA Live: "Could career-list cards be limited to the
@@ -1665,7 +1743,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 108,
+        && r.ctx.CC_BRIDGE.version === 109,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
