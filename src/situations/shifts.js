@@ -317,7 +317,15 @@ export function shiftStoryLines(rows, teams, { past = null } = {}) {
     const score = Math.round((STORY.base + (r.kind === "rate" ? STORY.shootBonus : 0) + (STORY.top - STORY.base) * Math.min(1, Math.log(r.odds / STORY.odds) / Math.log((SHIFT.shuffles + 1) / STORY.odds)) + (r.lg ? SPAN.lift[r.lg.place - 1] || 0 : 0)) * 100) / 100;   // 0.370.32: and its league place over the same dates
     // 0.264.0: the stat the shift is in, for the ranking's "kind of stat" (a percentage counts as its makes)
     const stat = { fg: "fgm", fg2: "fgm", fg3: "fg3m", ft: "ftm" }[r.k] || r.k;
-    out.push({ kind: "shift", team: r.team, player: r.name, id: r.id, key: `shift|${r.id}|${r.k}`, text: r.text, chance: odds, score, stat, ...(r.lg ? { lg: r.lg } : {}) });   // 0.188.0 (the user, 11/28: "in most cases, I don't need to see the chance number"): kept beside the line, not in it
+    // 0.370.102 (the user, 12/23, of "Zion Williamson is shooting 36.1% from the field over his last 3 games (13-for-36, since
+    // 12/18), down from 59.7% over the 25 games before (215-for-360)": "something that can be shown similar to player's quarter
+    // split or by opponent record"): the same numbers as two columns for the home page (`cmp`); the sentence is unchanged
+    const one = (x) => Math.round(x * 10) / 10, rate = r.kind === "rate", full = { fg: "Field goal %", fg3: "3-point %", fg2: "2-point %", ft: "Free throw %" }[r.k] || `${r.label} a game`;
+    const whole = r.now && r.was && Number.isFinite(r.now.v) && Number.isFinite(r.was.v) && r.now.n > 0 && r.was.n > 0 && r.now.from && (!rate || (r.now.att > 0 && r.was.att > 0));
+    const cmp = !whole ? null : { head: `${r.name}, ${rate ? full.replace(/ %$/, " percentage").toLowerCase() : full.toLowerCase()}`, now: `Last ${r.now.n}`, was: `${r.was.all ? "First" : "Previous"} ${r.was.n}`,
+      sub: [`Since ${md(r.now.from)}`, rate ? `${r.was.all ? "First" : "Previous"} ${r.was.n}: ${r.was.made}-${r.was.att}` : ""].filter(Boolean).join(". "),
+      rows: [{ k: r.k, l: full, now: one(r.now.v), was: one(r.was.v), ...(rate ? { pct: true, made: `${r.now.made}-${r.now.att}` } : {}) }] };
+    out.push({ kind: "shift", team: r.team, player: r.name, id: r.id, key: `shift|${r.id}|${r.k}`, text: r.text, ...(cmp ? { cmp } : {}), chance: odds, score, stat, ...(r.lg ? { lg: r.lg } : {}) });   // 0.188.0 (the user, 11/28: "in most cases, I don't need to see the chance number"): kept beside the line, not in it
   }
   return out;
 }

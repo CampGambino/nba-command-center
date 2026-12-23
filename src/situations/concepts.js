@@ -275,7 +275,14 @@ export function usageLines({ rows = [], names = {}, stars = {} } = {}) {
     const up = best.A.usg > best.B.usg, mpgB = gs.slice(0, -best.n).reduce((a, x) => a + x.min, 0) / (gs.length - best.n), mpgA = gs.slice(-best.n).reduce((a, x) => a + x.min, 0) / best.n;
     out.push({ kind: "shift", team: gs[gs.length - 1].team, player: name, key: `usage|${id}`, score: r2(3.0 + Math.min(0.9, (lg10(best.p) - 2) * 0.3) + 0.6 * (stars[name] ?? 0)), chance: Number(best.p.toPrecision(2)),
       cols: { games: best.n, since: gs[gs.length - best.n].d, usg: r1(best.A.usg), before: r1(best.B.usg), mpg: r1(mpgA), mpgBefore: r1(mpgB) },
-      text: `${name}'s usage rate is ${d1(best.A.usg)}% over his last ${best.n} games (since ${md(gs[gs.length - best.n].d)}), ${up ? "up" : "down"} from ${d1(best.B.usg)}% before (${d1(mpgA)} minutes a game, ${d1(mpgB)} before)` });
+      text: `${name}'s usage rate is ${d1(best.A.usg)}% over his last ${best.n} games (since ${md(gs[gs.length - best.n].d)}), ${up ? "up" : "down"} from ${d1(best.B.usg)}% before (${d1(mpgA)} minutes a game, ${d1(mpgB)} before)`,
+      // 0.370.102 (the user, 12/23, of Karl-Anthony Towns's line: "something that can be shown similar to player's quarter split
+      // or by opponent record"): the same numbers as two columns for the home page (`cmp`); the sentence is unchanged
+      // His minutes are a row of their own only when they moved by a tenth or more (the user, 12/17, of a stat that barely
+      // changed: "it doesn't really make sense to show it"); otherwise they are in the small print. The tenth is Claude's.
+      cmp: { head: `${name}, usage rate`, now: `Last ${best.n}`, was: `Previous ${gs.length - best.n}`,
+        sub: `Since ${md(gs[gs.length - best.n].d)}${Math.abs(mpgA - mpgB) >= 0.1 * mpgB ? "" : `. Minutes a game: ${d1(mpgA)}, ${d1(mpgB)} before`}`,
+        rows: [{ k: "usg", l: "Usage rate", now: r1(best.A.usg), was: r1(best.B.usg), pct: true }, ...(Math.abs(mpgA - mpgB) >= 0.1 * mpgB ? [{ k: "min", l: "Minutes a game", now: r1(mpgA), was: r1(mpgB) }] : [])] } });
   }
   return out;
 }

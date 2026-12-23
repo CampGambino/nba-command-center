@@ -211,18 +211,24 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     // 0.298.0: a "without" split names its teammate (`mate`), so tonight's injury report can say whether it applies
     // 0.370.28 (the user, 12/18 and 12/19, as in edges.js): home against road, and winning teams against the rest, as two
     // columns of numbers for the home page (`cmp`); the sentence is unchanged
-    const CMP_HEAD = { home: ["home and road", "Home", "Road"], above: ["by the opponent's record", "vs. over .500", "The rest"] };
-    const cmpFor = (c) => {
-      const H = CMP_HEAD[c.cut], [a, b] = c.sides || [];
+    // 0.370.102 (the user, 12/23, of "Deni Avdija without Damian Lillard: 20.9 points a game on 40.1% shooting (11 games); with
+    // him: 24.9 on 51.9% (16) (he has missed the last 11 games)": "something that can be shown similar to player's quarter
+    // split or by opponent record"): a split without a teammate and a back-to-back split are drawn the same way. What the
+    // sentence adds for tonight ("he has missed the last 11 games") is the graphic's small print.
+    const CMP_HEAD = { home: ["home and road", "Home", "Road"], above: ["by the opponent's record", "vs. over .500", "The rest"], b2b: ["back-to-backs", "2nd night", "Other games"] };
+    const cmpFor = (c, extra) => {
+      const cut0 = c.cut.split("|")[0], mate = cut0 === "without" ? names[c.cut.split("|")[1]] : null;
+      const H = mate ? [`without ${mate}`, "Without", "With"] : CMP_HEAD[c.cut], [a, b] = c.sides || [];
       if (!H || !a || !b) return null;
       const pn = (m, n) => (n ? Math.round((1000 * m) / n) / 10 : null);
       const rows = a.pts != null
         ? [{ k: "pts", l: "Points a game", now: Number(a.pts), was: Number(b.pts) }, { k: "fg", l: "Field goal %", made: `${a.fgm}-${a.fga}`, now: pn(a.fgm, a.fga), was: pn(b.fgm, b.fga), pct: true }]
         : a.v != null && /: [\d.]+ ([a-z][a-z -]*?) a game/.test(c.text) ? [{ k: c.hr || "v", l: `${c.text.match(/: [\d.]+ ([a-z][a-z -]*?) a game/)[1].replace(/^./, (ch) => ch.toUpperCase())} a game`, now: Number(a.v), was: Number(b.v) }] : [];
       const ok = rows.filter((r) => Number.isFinite(r.now) && Number.isFinite(r.was));
-      return ok.length ? { head: `${name}, ${H[0]}`, now: `${H[1]} · ${a.g} G`, was: `${H[2]} · ${b.g} G`, sub: "", rows: ok } : null;
+      const say = mate && typeof extra?.tonight === "string" ? extra.tonight.replace(/^./, (ch) => ch.toUpperCase()) : "";
+      return ok.length ? { head: `${name}, ${H[0]}`, now: `${H[1]} · ${a.g} G`, was: `${H[2]} · ${b.g} G`, sub: say, rows: ok } : null;
     };
-    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c) ? { cmp: cmpFor(c) } : {}), ...extra });
+    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c, extra) ? { cmp: cmpFor(c, extra) } : {}), ...extra });
     const push = (c, extra) => out.push(line(c, extra));
     // 0.316.0: his one line stays a cut in points or shooting when he has one (the strongest; tonight, the strongest that
     // applies); a cut in another stat is his line only when he has none, so no line the page had gives way to a new one

@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.102 (2026-12-23): with/without, back-to-back, usage and shift lines are drawn as two columns
+
+- **What:** `cmp` (the two columns the home page draws for quarter splits) on four more kinds of line; their sentences are unchanged. `situational.js`: a split without a teammate ("Deni Avdija, without Damian Lillard · Without 11 G / With 16 G") and a back-to-back split; what the sentence says of tonight ("He has missed the last 11 games") is the small print. `concepts.js`: a usage move ("Karl-Anthony Towns, usage rate · Last 5 / Previous 22"), his minutes a row only when they moved by a tenth (Claude's number), otherwise in the small print. `shifts.js`: a shift in shooting or a counting stat ("Zion Williamson, field goal percentage · Last 3 / Previous 25"), with the date and the earlier makes in the small print.
+- **Why:** the user, 12/23, item 4 of his review: "the avdija/lillard and towns and zion notes are something that can be shown similar to player's quarter split or by opponent record". Rule 7: every line of each kind, not the three shown; back-to-backs are the same detector's fourth cut, added by Claude.
+- **Test:** 1 new in `tests/run.js` (the season's real without and usage lines, each graphic's numbers found in its own sentence; Zion's and a counting shift from rows); the 0.370.28 test now expects the two cuts it used to hold bare. Suite with the notes PDFs 2,201 passed, 0 failed, snapshot unchanged.
+- **Measured (a local build of 12/23):** all 10 without lines, both back-to-back lines, all 34 usage lines and all 43 shift lines on the page carry the graphic; 281 of 1,416 lines are drawn that way, 192 before. Looked at on a phone-width page: Avdija's tile and Towns's row.
+- **Unproven / gives up:** a graphic shows the recent makes ("13-36") but not the sentence's other words on a phone, where there is no hover; the earlier makes and the date are in the small print for that reason. Zion's own line was not in the local build (his team's one shooting place went to another player), so his graphic is seen only in the test.
+
 ## 0.370.101 (2026-12-23): a scoring-by-type edge opens to the meetings behind it
 
 - **What:** `src/situations/edges.js`: the paint, second-chance and off-turnover edge lines (a player's, and a team's for or against) carry a `table`: this season's games between tonight's two teams. A player's has his minutes, points and his number in that category; a team's has the team's number. The home page's "table" button opens it, as for the other lines with one. No meeting yet, no table.
