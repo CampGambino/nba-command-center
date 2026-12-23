@@ -3,7 +3,7 @@
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 15,
-   "markets": 291
+   "markets": 305
   },
   "KXNBAMVPCHAMP": {
    "title": "MVP to Win the NBA Finals",
@@ -163,7 +163,7 @@
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 13,
-   "markets": 52
+   "markets": 58
   },
   "KXNBAEUROPEANNOUNCE": {
    "title": "NBA Europe Inaugural Season Being Announced",
@@ -297,8 +297,8 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 12,
-   "markets": 42
+   "events": 14,
+   "markets": 51
   },
   "KXNBASTAKESALE": {
    "title": "NBA Team Ownership Stake Sale Agreement",
@@ -333,7 +333,7 @@
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 15,
-   "markets": 621
+   "markets": 622
   },
   "KXNBAGAMESPECIALS": {
    "title": "Pro Basketball Game Specials",
@@ -423,7 +423,7 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 15,
-   "markets": 291
+   "markets": 305
   },
   "KXNBAMVPDPOY": {
    "title": "Pro Basketball Player to Win MVP and DPOY",
@@ -518,7 +518,7 @@
   "KXNBABLK": {
    "title": "NBA Player Blocks",
    "events": 15,
-   "markets": 95
+   "markets": 99
   },
   "KXNBAWHATTEND": {
    "title": "Pro Basketball White House Attend",
@@ -538,7 +538,7 @@
   "KXNBA2DPROT": {
    "title": "NBA Player Double Double Protected",
    "events": 15,
-   "markets": 155
+   "markets": 156
   },
   "KXNBAPLAYOFF": {
    "title": "Pro Basketball Playoff Qualifier",
@@ -583,12 +583,12 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 15,
-   "markets": 621
+   "markets": 622
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 13,
-   "markets": 52
+   "markets": 58
   },
   "KXNBARECORD": {
    "title": "Pro Basketball Best/Worst Regular Season Record",
@@ -617,8 +617,8 @@
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 12,
-   "markets": 37
+   "events": 14,
+   "markets": 44
   },
   "KXNBASEEDCHAMP": {
    "title": "NBA Seed of Champion",
@@ -633,7 +633,7 @@
   "KXNBABLKPROT": {
    "title": "NBA Player Blocks Protected",
    "events": 15,
-   "markets": 95
+   "markets": 99
   },
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
@@ -648,7 +648,7 @@
   "KXNBA2D": {
    "title": "NBA Player Double Double",
    "events": 15,
-   "markets": 155
+   "markets": 156
   },
   "KXNBACLUTCH": {
    "title": "NBA Clutch Player of the Year",
@@ -678,7 +678,7 @@
   "KXNBAPLAYERDEAL": {
    "title": "NBA Player Brand Deal",
    "events": 1,
-   "markets": 9
+   "markets": 11
   },
   "KXCITYNBAEXPAND": {
    "title": "Cities NBA expand",
@@ -745,22 +745,22 @@
   "KXNBAEXEC-27": "Tim Connelly 29%",
   "KXNBAROY-27": "Darius Acuff Jr. 46%",
   "KXNBAPACIFIC-26": "Los Angeles L 89%",
-  "KXNBAMIMP-27": "Davion Mitchell 40%",
-  "KXNBAEAST1SEED-26": "Boston 54%",
-  "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBACOY-27": "Tuomas Iisalo 25%",
+  "KXNBAMIMP-27": "Davion Mitchell 40%",
+  "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
+  "KXNBAEAST1SEED-26": "Boston 59%",
   "KXNBAMVP-27": "Victor Wembanyama 69%",
-  "KXNBACONF-27": "Western Conference 61%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBACONF-27": "Western Conference 61%",
   "KXNBARECORD-27BEST": "San Antonio 50%",
-  "KXNBARECORD-27WORST": "Sacramento 52%",
+  "KXNBARECORD-27WORST": "Sacramento 51%",
+  "KXNBAATLANTIC-26": "Boston 73%",
   "KXNBANORTHWEST-26": "Minnesota 56%",
-  "KXNBAATLANTIC-26": "Boston 71%",
-  "KXNBACLUTCH-27": "Luka Dončić 26%",
   "KXNBADPOY-27": "Victor Wembanyama 82%",
   "KXNBA-27": "San Antonio 27%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 28%",
+  "KXNBACLUTCH-27": "Luka Dončić 27%",
   "KXNBAWEST1SEED-26": "San Antonio 58%",
-  "KXNBASOUTHEAST-26": "Miami 63%"
+  "KXNBASOUTHEAST-26": "Miami 63%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 28%"
  }
 }
