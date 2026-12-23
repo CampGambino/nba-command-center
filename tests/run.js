@@ -16196,6 +16196,23 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify(h.map((x) => [x.player, x.how, x.text.slice(0, 50)])));
 }
 
+// ---------- 0.370.100: the 1st to 3rd quarters weigh less against the 4th (his review of 12/23, item 3) ----------
+{
+  const SP = await import("../src/situations/splits.js"), W = SP.STRETCH_WEIGHT, src = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8"), rs = [];
+  for (const f of fs.readdirSync(path.join(root, "history", "results")).filter((f) => /^\d{4}/.test(f)).sort()) rs.push(...JSON.parse(fs.readFileSync(path.join(root, "history", "results", f), "utf8")).games);
+  const args = { rows: rs.filter((g) => g.d <= "2026-12-16"), names: JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names, last: JSON.parse(fs.readFileSync(path.join(root, "src", "data", "q4-history-2025-26.json"), "utf8")), slate: [] };
+  // every candidate's score, rebuilt from its own numbers with no stretch weight, is the published score plus its stretch's weight
+  const C = SP.splitCandidates(args), by = {};
+  for (const c of C) { const sk = c.key.split("|")[2]; (by[sk] ??= []).push(c); }
+  const lines = SP.splitLines(args), q = (k) => lines.filter((l) => l.player && l.key.split("|")[2] === k).length;
+  ok(W.q1 === 0.5 && W.q2 === 0.5 && W.q3 === 0.5 && W.q4 === 0 && W.clutch === 0 && W.h1 === 0.15 && W.h2 === 0.15
+    && (src.match(/- \(STRETCH_WEIGHT\[(?:sk|w)\] \|\| 0\)/g) || []).length === 2
+    && ["q1", "q2", "q3", "q4"].every((k) => (by[k] || []).length > 5) && Math.max(...["q1", "q2", "q3"].flatMap((k) => by[k].map((c) => c.score))) <= Math.max(...by.q4.map((c) => c.score)) + 1e-9
+    && q("q4") > q("q1") && q("q4") > q("q2") && q("q4") > q("q3"),
+    "splits (0.370.100; the user, 12/23: \"1/2/3 quarters are not as important as the 4th quarter. i dont know if all are treated the same, but maybe scale them\"): a 1st, 2nd or 3rd quarter line gives up 0.5 to the same slide in the 4th or in clutch time (0.3 before; a half 0.15), for players and teams; on the season through 12/16 no early-quarter candidate outscores the best 4th-quarter one, and more players' one line is a 4th quarter than any other quarter",
+    JSON.stringify({ W, n: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, [v.length, Math.max(...v.map((c) => c.score))]])), lines: ["q1", "q2", "q3", "q4", "h1", "h2", "clutch"].map(q) }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

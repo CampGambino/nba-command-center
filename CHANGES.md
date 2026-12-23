@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.100 (2026-12-23): a 1st, 2nd or 3rd quarter split weighs less against the 4th
+
+- **What:** `src/situations/splits.js` `STRETCH_WEIGHT`: a player's or team's split in the 1st, 2nd or 3rd quarter gives up 0.5 to the same slide in the 4th quarter or clutch time (0.3 since 0.187.0). Halves stay at 0.15.
+- **Why:** the user, 12/23, item 3 of his review, of "Austin Reaves, 1st quarters · Last 7 / Previous 16" at line 48: "1/2/3 quarters are not as important as the 4th quarter. i dont know if all are treated the same, but maybe scale them". They were not treated the same; the gap is wider now. 0.5 is Claude's, a little under the 0.6 he would pick (rule 13), and the user's to move.
+- **Test:** 1 new in `tests/run.js` (the weights; both scores subtract them; through 12/16 no early-quarter candidate outscores the best 4th-quarter one). Suite with the notes PDFs 2,199 passed, 0 failed, snapshot unchanged.
+- **Measured (12/23 built on the old and the new weight, the page's own numbers, 1,405 lines each):** in the first 50, one line leaves (Reaves's 1st quarters, 44 to 56) and one comes in (Reaves's 34-minute run, 51 to 50); 7 more of the 50 move by a place. Markkanen's 2nd quarters go 68 to 95. Ten players' one split line changes from a 1st to 3rd quarter to a half (9) or clutch time (1): Flagg's 3rd quarters (57) give way to his clutch time (330). Split lines on the page by stretch, before and after: 4th 36 and 36, 3rd 32 and 25, 2nd 22 and 19, 1st 14 and 14, halves 38 and 47, clutch 8 and 9.
+- **Unproven / gives up:** no 4th-quarter split is in the first 100 on either build (the best is past 100): the weight moves early quarters down, it does not move the 4th up. One day measured.
+
 ## 0.370.99 (2026-12-23): Hustle stats is off the Players menu
 
 - **What:** `docs/site/nav.js`: the entry "Hustle stats: deflections, charges, contests" is gone. The table stays at `lineups.html#hustle` and on the index page.

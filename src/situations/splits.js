@@ -39,7 +39,11 @@ const STRETCH = {
   clutch: { say: (k) => `in clutch time in his last ${k} games with clutch time`, base: "clutch time", minWinFga: 10 },   // 0.238.0: no explainer (the user, 12/4: "I know what clutch situation is so adding the explainer is a waste of characters")
 };
 export const STRETCHES = Object.keys(STRETCH);
-export const STRETCH_WEIGHT = { q1: 0.3, q2: 0.3, q3: 0.3, h1: 0.15, h2: 0.15, q4: 0, clutch: 0 };
+// 0.370.100 (the user, 12/23, of "Austin Reaves, 1st quarters" at line 48: "1/2/3 quarters are not as important as the 4th
+// quarter. i dont know if all are treated the same, but maybe scale them"): they were not the same (0.3 off for the 1st to
+// 3rd since 0.187.0); it is 0.5 now. The size is Claude's, a little under the 0.6 he would pick (rule 13), and his to move.
+// A player has one split line, his highest-scoring, so a bigger number also hands some players' line to a half or clutch time.
+export const STRETCH_WEIGHT = { q1: 0.5, q2: 0.5, q3: 0.5, h1: 0.15, h2: 0.15, q4: 0, clutch: 0 };
 // The 8-number line [sec, pts, fgm, fga, fg3m, fg3a, ftm, fta] of a player in one stretch of a game, or null when he had none;
 // undefined when that stretch of the game isn't on file (its plays didn't add up, or it was read before 0.187.0).
 const add8 = (a, b) => (a && b ? a.map((v, i) => v + b[i]) : a || b || null);
