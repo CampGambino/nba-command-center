@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 109;
+  var VERSION = 110;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2222,6 +2222,7 @@ function teamStake(t, g) {
   // and assists, the first three in steals, blocks, threes, field goals and free throws.
   var XMAS_GAME_TOP = 5, XMAS_CAREER_TOP = { pts: 5, reb: 5, ast: 5 }, XMAS_CAREER_REST = 3;
   var XMAS_TEAM_GAP = { pts: 8, reb: 4, ast: 3, fg3m: 2, stl: 2, blk: 2 };                     // Claude's: a team watch, live
+  var XMAS_DEBUT_WATCH = 35;   // v110: a first Christmas game is watched from here (Claude's number, the user's to move)
   var XMAS_TD_KEY = "cc-xmas-td-";   // + the ESPN player id. NBA Live's own triple-double card stands down for this key (docs/NBA-LIVE.md): the one place it is spelled
   function isXmasDay(d) { return typeof d === "string" && d.slice(5, 10) === "12-25"; }
   function christmasChecks(game, sides, box, tag, scr) {
@@ -2422,11 +2423,34 @@ function teamStake(t, g) {
         }
         // 5. 40 points in his first Christmas game: three before him (p. 4)
         var pts = Number(p.pts) || 0;
-        if (pts >= 40 && !(prior && prior[0] > 0) && Array.isArray(X.fortyInDebut)) {
-          var D = X.fortyInDebut;
-          card("cc-xmas-debut-" + p.id, { icon: "🎄 40 IN A CHRISTMAS DEBUT",
-            text: name + " (" + team + ") — " + pts + " points in his first Christmas Day game: the " + ord(D.length + 1) + " player to score 40 in his Christmas debut (after " + D.map(function (d) { return d[0] + " " + d[1] + " in " + d[2]; }).join(", ") + ")",   // v109: it said "4 players have scored 40" and named three
-            statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[pts, "POINTS"]]) : "" });
+        // v110 (the user, 12/23, 2:14 AM: "Do you have most points in a Christmas game debut tracked?"; 2:16 AM: "Put in all
+        // the safeguards"): the card says the record and the place among the 40-point debuts, counts a 40-point debut
+        // earlier today or beside him in this game, and a watch goes up from XMAS_DEBUT_WATCH points while the game is on.
+        // The guide prints only the 40-point debuts, so nothing is said of a debut under 40.
+        if (!(prior && prior[0] > 0) && Array.isArray(X.fortyInDebut)) {
+          var isDebut = function (q) { var e = q && X.players && X.players[q.id]; return !(e && e.c && e.c[0] > 0); };
+          var dRows = X.fortyInDebut.map(function (d) { return [Number(d[1]) || 0, d[0], "in " + d[2]]; });
+          others.forEach(function (o) { if ((Number(o.q.pts) || 0) >= 40 && isDebut(o.q)) dRows.push([Number(o.q.pts), o.q.name || o.q.displayName || ("#" + o.q.id), "today"]); });
+          ["away", "home"].forEach(function (sd) { (box[sd] || []).forEach(function (q) {
+            var qp = q && String(q.id) !== String(p.id) ? Number(q.pts) || 0 : 0;
+            if (qp >= 40 && isDebut(q) && (qp > pts || (qp === pts && String(q.id) < String(p.id)))) dRows.push([qp, q.name || q.displayName || ("#" + q.id), "today"]);
+          }); });
+          dRows.sort(function (x, y) { return y[0] - x[0]; });
+          var dKey = "cc-xmas-debut-" + p.id, dTop = dRows.length ? dRows[0][0] : 0, dHeld = dRows.filter(function (r) { return r[0] === dTop; });
+          var dWho = function (rows, withPts) { return rows.map(function (r) { return r[1] + (withPts ? " " + r[0] : "") + " " + r[2]; }).join(", "); };
+          var dLead = name + " (" + team + ") — " + pts + " points in his first Christmas Day game: ", dStat = typeof fmtAlertStatLine === "function" ? statLineOf([[pts, "POINTS"]]) : "";
+          if (pts >= 40 && dRows.length) {
+            var dPlace = 1 + dRows.filter(function (r) { return r[0] > pts; }).length, dTie = dRows.some(function (r) { return r[0] === pts; });
+            card(dKey, pts > dTop ? { icon: "🎄 CHRISTMAS DEBUT RECORD", text: dLead + "the most in a Christmas debut (was " + dTop + ", " + dWho(dHeld, false) + ")", statLine: dStat }
+              : pts === dTop ? { icon: "🎄 TIES CHRISTMAS DEBUT RECORD", text: dLead + "ties the most in a Christmas debut (" + dWho(dHeld, false) + ")", statLine: dStat }
+              : { icon: "🎄 40 IN A CHRISTMAS DEBUT", text: dLead + "the " + ord(dRows.length + 1) + " player to score 40 in his Christmas debut, " + (dTie ? "tied for " : "") + "the " + ord(dPlace) + "-most in one (" + dWho(dRows, true) + ")", statLine: dStat });
+            if (typeof dropCard === "function") dropCard(dKey + "-watch");
+          } else if (live && pts >= XMAS_DEBUT_WATCH && pts < 40 && dRows.length) {
+            fire(dKey + "-watch", { gameId: game.id, player: name, playerId: p.id, live: true, status: "at-risk", icon: "👀 CHRISTMAS DEBUT WATCH",
+              text: dLead + dRows.length + " players have scored 40 in a Christmas debut (the most: " + dHeld.map(function (r) { return r[1] + ", " + r[0] + " " + r[2]; }).join("; ") + ")",
+              statLine: dStat, period: game.period, clock: game.clock,
+              sub: "Command Center · NBA Christmas Day guide (through " + (X.through || "last Christmas") + ") and today's games" });
+          } else if (typeof dropCard === "function") dropCard(dKey + "-watch");   // short of 40 at the final, or a correction took him back under the watch
         }
       });
     });
@@ -3880,10 +3904,26 @@ function teamStake(t, g) {
     // (the first update of the 4th carries the margin it started with).
     if (!lowered && (Number(game.period) || 0) >= 4 && (a + h) > 0) { M.away4 = Math.max(M.away4 || 0, a - h); M.home4 = Math.max(M.home4 || 0, h - a); }
     var sized = function (tri, key, min) { return ((L[tri] && L[tri][key]) || []).filter(function (x) { return (key === "blown" ? x.lead : x.down) >= min; }); };
+    var triFn = tri;   // v110: rankOf's own `tri` is a team, so the helper goes by another name inside it
     var rankOf = function (key, tri, min) {
       var n = sized(tri, key, min).length;
-      var more = Object.keys(L).filter(function (t) { return sized(t, key, min).length > n; }).length;
-      return n && !more ? (Object.keys(L).some(function (t) { return t !== tri && sized(t, key, min).length === n; }) ? " (tied for the most in the NBA)" : " (the most in the NBA)") : "";
+      // v110 (the same-day sweep of 12/22; the user: "Go"): the other teams' counts with tonight's other finals (each
+      // finished game's biggest lead is the bridge's own, state.maxLead; a team the file already holds a game of today
+      // for is left as the file has it)
+      var todayL = state.data && state.data.today, addL = {};
+      (games() || []).forEach(function (g2) {
+        if (!g2 || g2.id === game.id || g2.status !== "final") return;
+        var M2 = state.maxLead && state.maxLead[g2.id], as2 = Number(g2.away && g2.away.score) || 0, hs2 = Number(g2.home && g2.home.score) || 0;
+        if (!M2 || as2 === hs2) return;
+        var lose = as2 > hs2 ? "home" : "away", win = lose === "home" ? "away" : "home";
+        if (!((M2[lose] || 0) >= min)) return;
+        var t2 = triFn(g2[key === "blown" ? lose : win] && g2[key === "blown" ? lose : win].tricode);
+        if (((L[t2] && L[t2][key]) || []).some(function (x) { return x && (x.d === todayL || x.date === todayL); })) return;
+        addL[t2] = (addL[t2] || 0) + 1;
+      });
+      var cntL = function (t) { return sized(t, key, min).length + (t !== tri ? addL[t] || 0 : 0); };
+      var more = Object.keys(L).filter(function (t) { return cntL(t) > n; }).length;
+      return n && !more ? (Object.keys(L).some(function (t) { return t !== tri && cntL(t) === n; }) ? " (tied for the most in the NBA)" : " (the most in the NBA)") : "";
     };
     var record = function (tri, key, word, min) {
       var xs = sized(tri, key, min);
@@ -4047,10 +4087,12 @@ function teamStake(t, g) {
           var down = function () { if (state.keys[base] && !state.done[base] && (headsUp || !exS)) dropCard(base); };   // a final card stays: it was true when it went up
           var v = smValue(game, side, st, low);
           if (v == null || (st === "margin" && !(v > 0))) { down(); return; }
-          // the mark, with tonight's finished games in it
-          var mark = Number(M[0]), who = M[1].slice();
+          // the mark, with tonight's finished games in it; v110 (the same-day sweep of 12/22; the user: "Go"): and, for
+          // the most of a counting stat, a game still going on (its number can only grow; a fewest, a percentage and a
+          // margin wait for the final), so two teams past the season's mark on one night are not both "the most"
+          var mark = Number(M[0]), who = M[1].slice(), liveToo = !low && !SM_PCT[st] && st !== "margin";
           G.forEach(function (g2) {
-            if (!g2 || g2 === game || g2.id === game.id || g2.status !== "final") return;
+            if (!g2 || g2 === game || g2.id === game.id || !(g2.status === "final" || (liveToo && g2.status === "live"))) return;
             ["away", "home"].forEach(function (s2) {
               var v2 = smValue(g2, s2, st, low);
               if (v2 == null || (st === "margin" && !(v2 > 0))) return;
@@ -4168,23 +4210,39 @@ function teamStake(t, g) {
     });
   }
   // v64: a passer-to-scorer pair takes the NBA lead in assisted baskets tonight
+  // v110 (the same-day sweep of 12/22; the user, 10:20 PM: "Go"): one game's assisted baskets by pair ("passer>scorer"
+  // ids -> count), from its play-by-play and its box score's names
+  function duoTonight(g, bx) {
+    var out = {};
+    (g.plays || []).forEach(function (pl) {
+      var m = /\(([^()]+?) assists?\)/.exec(String(pl && (pl.desc || pl.text) || ""));
+      if (!m || !pl.playerId) return;
+      ["away", "home"].forEach(function (side) {
+        var roster = (bx && bx[side]) || [];
+        if (!roster.some(function (p) { return p && String(p.id) === String(pl.playerId); })) return;
+        var k = nameKey(m[1]), by = roster.filter(function (p) { return p && (nameKey(p.name) === k || nameKey(p.displayName) === k); });
+        if (by.length !== 1) return;
+        var key = by[0].id + ">" + pl.playerId;
+        out[key] = (out[key] || 0) + 1;
+      });
+    });
+    return out;
+  }
   function duoChecks(game, sides, box, tag, scr) {
     if (uncounted(game, sides)) return;                                 // v82: the Cup Championship counts in no season, career or franchise number
     var D = state.flow && state.flow.duos;
     if (!D || D.length < 2 || (game.status !== "live" && game.status !== "final")) return;
-    var today = state.data && state.data.today, tonight = {};
-    (game.plays || []).forEach(function (pl) {
-      var m = /\(([^()]+?) assists?\)/.exec(String(pl && (pl.desc || pl.text) || ""));
-      if (!m || !pl.playerId) return;
-      ["away", "home"].forEach(function (side) {
-        var roster = box[side] || [];
-        if (!roster.some(function (p) { return String(p.id) === String(pl.playerId); })) return;
-        var k = nameKey(m[1]), by = roster.filter(function (p) { return nameKey(p.name) === k || nameKey(p.displayName) === k; });
-        if (by.length !== 1) return;
-        var key = by[0].id + ">" + pl.playerId;
-        tonight[key] = (tonight[key] || 0) + 1;
-      });
+    var today = state.data && state.data.today, tonight = duoTonight(game, box);
+    // v110: the other pairs as they stand tonight. The file's counts run through the last build, so a pair playing in
+    // another game tonight was never counted ("60 this season, the most of any duo in the NBA (Stephon Castle to Victor
+    // Wembanyama, 59)" while those two added to theirs). Every other game NBA Live shows is read the same way.
+    var night = {};
+    (games() || []).forEach(function (g2) {
+      if (!g2 || g2.id === game.id || (g2.status !== "live" && g2.status !== "final") || !g2.boxscore) return;
+      var t2 = duoTonight(g2, g2.boxscore);
+      Object.keys(t2).forEach(function (k2) { night[k2] = (night[k2] || 0) + t2[k2]; });
     });
+    var nowOf = function (x) { return x.n - (x.d === today ? x.nd : 0) + (night[x.a + ">" + x.s] || 0); };
     var pairOf = function (d) { return d.aName + " to " + d.sName; };
     Object.keys(tonight).forEach(function (key) {
       var a = key.split(">")[0], sId = key.split(">")[1];
@@ -4193,10 +4251,13 @@ function teamStake(t, g) {
       var base = d.n - (d.d === today ? d.nd : 0), now = base + tonight[key];
       var rival = D.filter(function (x) { return x !== d; }).sort(function (x, y) { return y.n - x.n; })[0];
       if (!rival || base > rival.n || now <= rival.n) return; // already in front, or not in front yet
+      // v110: in front of every other pair as tonight stands; a card another pair has passed tonight comes down
+      var lead2 = D.filter(function (x) { return x !== d; }).sort(function (x, y) { return nowOf(y) - nowOf(x); })[0], rn = nowOf(lead2), rt = night[lead2.a + ">" + lead2.s] || 0;
+      if (now <= rn) { if (typeof dropCard === "function") dropCard("cc-duo-" + game.id + "-" + a + "-" + sId); return; }
       var team = String(d.team);
       fire("cc-duo-" + game.id + "-" + a + "-" + sId, {
         type: "milestone", icon: "🤝 TOP DUO",
-        text: d.aName + " has assisted " + d.sName + " " + tonight[key] + " time" + (tonight[key] === 1 ? "" : "s") + " tonight: " + now + " this season, the most of any duo in the NBA (" + pairOf(rival) + ", " + rival.n + ")",
+        text: d.aName + " has assisted " + d.sName + " " + tonight[key] + " time" + (tonight[key] === 1 ? "" : "s") + " tonight: " + now + " this season, the most of any duo in the NBA (" + pairOf(lead2) + ", " + rn + (rt ? ", " + rt + " tonight" : "") + ")",
         statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[tonight[key], "TONIGHT"], [now, "SEASON"]]) : "",
         sub: "Command Center · assisted baskets, from the Game Flow files and tonight's play-by-play",
         live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
@@ -4219,11 +4280,28 @@ function teamStake(t, g) {
     var counted = ((row.games10 && row.games10[key]) || []).some(function (g) { return g[0] === today && g[1] === other; });
     var n = (row[key] || 0) + (counted ? 0 : 1);
     var others = LT.filter(function (t) { return t.tri !== team; });
-    var best = others.reduce(function (m, t) { return Math.max(m, t[key] || 0); }, 0);
-    if (n < C.min || n < best) return;
-    var tied = others.filter(function (t) { return (t[key] || 0) === n; }).map(function (t) { return t.tri; }).sort();
-    var next = others.reduce(function (m, t) { return (t[key] || 0) < n ? Math.max(m, t[key] || 0) : m; }, 0);
-    var nextT = others.filter(function (t) { return next && (t[key] || 0) === next; }).map(function (t) { return t.tri; }).sort();
+    // v110 (the same-day sweep of 12/22; the user: "Go"): the other teams' counts with tonight's other finals. The file
+    // runs through the last build, so "the most in the NBA (next: CHA, 8)" stood while Charlotte lost one the same
+    // night. Each finished game's biggest leads are the bridge's own (state.maxLead); a game a later build already
+    // holds is counted once.
+    var nightAdd = {};
+    (games() || []).forEach(function (g2) {
+      if (!g2 || g2.id === game.id || g2.status !== "final") return;
+      var M2 = state.maxLead && state.maxLead[g2.id], as2 = Number(g2.away && g2.away.score) || 0, hs2 = Number(g2.home && g2.home.score) || 0;
+      if (!M2 || as2 === hs2) return;
+      var lose = as2 > hs2 ? "home" : "away", win = lose === "home" ? "away" : "home";
+      if (!((M2[lose] || 0) >= 10)) return;                    // the loser led by 10 or more: its blown lead, the winner's comeback
+      var t2 = tri(g2[key === "comeback10" ? win : lose] && g2[key === "comeback10" ? win : lose].tricode), o2 = tri(g2[key === "comeback10" ? lose : win] && g2[key === "comeback10" ? lose : win].tricode);
+      var r2 = LT.find(function (t) { return t.tri === t2; });
+      if (!r2 || ((r2.games10 && r2.games10[key]) || []).some(function (g) { return g[0] === today && g[1] === o2; })) return;
+      nightAdd[t2] = (nightAdd[t2] || 0) + 1;
+    });
+    var cnt = function (t) { return (t[key] || 0) + (nightAdd[t.tri] || 0); };
+    var best = others.reduce(function (m, t) { return Math.max(m, cnt(t)); }, 0);
+    if (n < C.min || n < best) { if (n >= C.min && typeof dropCard === "function") dropCard("cc-flowhigh-" + game.id + "-" + team + "-" + key); return; }
+    var tied = others.filter(function (t) { return cnt(t) === n; }).map(function (t) { return t.tri; }).sort();
+    var next = others.reduce(function (m, t) { return cnt(t) < n ? Math.max(m, cnt(t)) : m; }, 0);
+    var nextT = others.filter(function (t) { return next && cnt(t) === next; }).map(function (t) { return t.tri; }).sort();
     var where = tied.length ? "tied with " + tied.join(", ") + " for the most in the NBA" : "the most in the NBA" + (next ? " (next: " + nextT.join(", ") + ", " + next + ")" : "");
     // where it stands since 1996-97: the most through this many games
     var HI = state.flowHist && state.flowHist[key], gp = (row.gp || 0) + (counted ? 0 : 1), b = HI && HI.byGame && HI.byGame[gp - 1], hist = "";

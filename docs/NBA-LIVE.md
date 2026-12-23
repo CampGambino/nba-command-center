@@ -336,6 +336,16 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v110 (0.370.88; the same-day sweep of 12/22):** no new key or field. Four cards now count the night's other games:
+  (a) `cc-duo-<game>-<passer>-<scorer>` reads every game NBA Live shows for the other pairs' assisted baskets; its words
+  name the other pair's count as it stands ("…, 60, 2 tonight") and the card is taken down when that pair catches it.
+  (b) `cc-flowhigh-<game>-<team>-<key>` and (c) the lead card's "(the most in the NBA)" count the other teams' results
+  in tonight's other finals, so (b) can change between NBA HIGH and TIES NBA HIGH after another final, or be taken down.
+  (d) A season team mark (`cc-sm-…`) reads a game still going on for the most of a counting stat.
+  (e) Christmas debuts: `cc-xmas-debut-<player>` now also comes as "🎄 CHRISTMAS DEBUT RECORD" and "🎄 TIES CHRISTMAS
+  DEBUT RECORD" and gives its place among the 40-point debuts; a new key, `cc-xmas-debut-<player>-watch`
+  ("👀 CHRISTMAS DEBUT WATCH", `live`, no `chase`), is up from 35 points in a first Christmas game while it is on, and
+  is taken down at 40 or at the final.
   **v109 (0.370.87; the 12/22 stand-in Christmas):** no new key or field. (a) The Christmas team cards
   (`cc-xmas-teamgame-<game>-<team>-<stat>` and its `-near` watch) read the guide's rows together with the totals of
   today's games that tipped earlier and the other team in the same game; a record card whose number another team has

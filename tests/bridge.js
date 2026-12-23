@@ -894,6 +894,17 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const step = async (away, home, o = {}) => { Object.assign(gL, o); gL.away.score = away; gL.home.score = home; tL.ctx.runAlertChecks(); await flush(); return tL.cards.get("cc-lead-slip-gL-GSW"); };
     const at20 = await step(60, 40), at26 = await step(66, 40), mid = await step(66, 55), at7 = await step(66, 59);
     const at2 = await step(66, 64), at6 = await step(70, 64), at13 = await step(77, 64), again = await step(77, 70);
+    // v110 (the same-day sweep of 12/22; the user: "Go"): the lead card's "(the most in the NBA)" counts tonight's other finals
+    let v110Lead = null;
+    {
+      const mk = () => ({ id: "gL9", status: "live", period: 2, clock: "8:00", away: { tricode: "GS", score: 62, linescores: [] }, home: { tricode: "HOU", score: 40, linescores: [] }, plays: [], boxscore: { away: [], home: [] } });
+      const bos = { id: "gB9", status: "final", period: 4, clock: "0:00", away: { tricode: "BOS", score: 98, linescores: [30, 30, 20, 18], biggestLead: 21 }, home: { tricode: "MIA", score: 104, linescores: [20, 22, 30, 32], biggestLead: 6 }, plays: [], boxscore: { away: [], home: [] } };
+      const one = async (games) => { const r = run({ games }); await flush(); r.ctx.runAlertChecks(); await flush(); games[0].home.score = 56; r.ctx.runAlertChecks(); await flush(); const c = r.cards.get("cc-lead-slip-gL9-GSW"); return c ? c.text : null; };
+      v110Lead = { alone: await one([mk()]), withBos: await one([mk(), bos]) };
+    }
+    ok(v110Lead.alone && / this season \(the most in the NBA\)/.test(v110Lead.alone) && v110Lead.withBos && / this season \(tied for the most in the NBA\)/.test(v110Lead.withBos),
+      "bridge v110: the lead card's league claim counts tonight's other finals (Boston losing after a 21-point lead the same night makes Golden State's one lost 20-point lead a tie, not \"the most in the NBA\")",
+      JSON.stringify(v110Lead));
     ok(!at20 && !at26 && !mid && at7?.icon === "📉 LEAD SLIPPING" && at7.type === "clutch"
       && at7.text === "HOU have cut a 26-point GSW lead to 7 (8:00 left in the 2nd quarter) · GSW haven't lost a 25-point lead this season · HOU haven't come back from 25 down this season · no NBA team has come back from 25+ down this season (174 games)"
       && at7.statLine === "26 LED BY · +7 NOW" && /cut by 70% or more/.test(at7.sub)
@@ -1622,6 +1633,22 @@ export async function bridgeChecks(ok, root, deps = {}) {
           && n1[1][1] === "🎄 CHRISTMAS TRIPLE-DOUBLE | LeBron James (PHI) — 20 PTS, 10 REB, 10 AST: the 8th triple-double on Christmas Day (Oscar Robertson has 4)",
           "bridge v109: two triple-doubles in one Christmas game are counted one after the other, in the order the bridge first saw them (DEN @ CHI as 12/25: Giddey's and Jokić's cards both said \"the 16th\"); two on one read still get two numbers, and the order holds after a refresh (the kept cards' counts)",
           JSON.stringify({ n1, n2, n3, n4 }));
+        // v110 (the user, 12/23: "Put in all the safeguards"): the Christmas debut card's record, place, watch and same-day count
+        {
+          const DK = "cc-xmas-debut-x3", DW = "cc-xmas-debut-x3-watch", lead = (n) => `Big Laker (LAL) — ${n} points in his first Christmas Day game: `;
+          const d1 = await reads([DK, DW], { pts: 36 }, { pts: 41 }, { pts: 45 }, { pts: 46 }), d2 = await reads([DK, DW], { pts: 36 }, { pts: 36, status: "final" });
+          const early = { id: "gU", status: "final", period: 4, clock: "0:00", away: { tricode: "DEN", score: 110 }, home: { tricode: "GSW", score: 120 }, boxscore: { away: [], home: [pl("x9", { name: "Early Bird", pts: 44, tpm: 0, reb: 3, ast: 2, stl: 0, blk: 0 })] } };
+          const rE = run({ games: [gT({ pts: 41 }), early], date: "20261225" }); await flush(); rE.ctx.runAlertChecks(); await flush();
+          const d3 = rE.cards.get(DK) ? rE.cards.get(DK).text : null;
+          const wantD = [[null, `👀 CHRISTMAS DEBUT WATCH | ${lead(36)}3 players have scored 40 in a Christmas debut (the most: Wilt Chamberlain, 45 in 1959)`],
+            [`🎄 40 IN A CHRISTMAS DEBUT | ${lead(41)}the 4th player to score 40 in his Christmas debut, the 4th-most in one (Wilt Chamberlain 45 in 1959, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)`, null],
+            [`🎄 TIES CHRISTMAS DEBUT RECORD | ${lead(45)}ties the most in a Christmas debut (Wilt Chamberlain in 1959)`, null],
+            [`🎄 CHRISTMAS DEBUT RECORD | ${lead(46)}the most in a Christmas debut (was 45, Wilt Chamberlain in 1959)`, null]];
+          ok(JSON.stringify(d1) === JSON.stringify(wantD) && d2[0][1] && d2[1][0] === null && d2[1][1] === null
+            && d3 === `${lead(41)}the 5th player to score 40 in his Christmas debut, the 5th-most in one (Wilt Chamberlain 45 in 1959, Early Bird 44 today, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)`,
+            "bridge v110: a Christmas debut is watched from 35 points, the 40-point card gives its place, 45 ties and 46 sets the most in a Christmas debut, a 40-point debut earlier today is counted, and a watch that falls short comes down at the final",
+            JSON.stringify({ d1, d2, d3 }));
+        }
         // 3. the place card and the record watch
         const PM = "cc-xmas-all-x3-pts-made", PW = "cc-xmas-all-x3-pts-record";
         const w1 = await reads([PM, PW], { pts: 50 }, { pts: 56 }, { pts: 56, status: "final" });
@@ -1645,7 +1672,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         threes: "🎄 CHRISTMAS LIST | Big Laker (LAL) — 8 3-pointers: tied for the 2nd-most in a Christmas Day game",
         rookie: "👀 CHRISTMAS ROOKIE RECORD WATCH | Rook Ie (PHI) — 42 points, chasing the Christmas Day record for a rookie (45, Wilt Chamberlain (1959, Philadelphia Warriors vs Syracuse)); the 2nd-most by a rookie in a Christmas Day game",
         td: "🎄 CHRISTMAS TRIPLE-DOUBLE | Big Laker (LAL) — 30 PTS, 12 REB, 11 AST: the 7th triple-double on Christmas Day (Oscar Robertson has 4)",
-        debut: "🎄 40 IN A CHRISTMAS DEBUT | Big Laker (LAL) — 41 points in his first Christmas Day game: the 4th player to score 40 in his Christmas debut (after Wilt Chamberlain 45 in 1959, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)" };
+        debut: "🎄 40 IN A CHRISTMAS DEBUT | Big Laker (LAL) — 41 points in his first Christmas Day game: the 4th player to score 40 in his Christmas debut, the 4th-most in one (Wilt Chamberlain 45 in 1959, Tracy McGrady 43 in 2000, Victor Wembanyama 42 in 2024)" };
       const got = { pass: T(c1, "cc-xmas-career-x1-ast"), tie: T(c2, "cc-xmas-career-x1-ast"), rec: T(c3, "cc-xmas-all-x3-pts-made"), watch: T(c4, "cc-xmas-all-x3-pts-record"), list: T(c5, "cc-xmas-all-x3-pts-made"),
         team: T(c6, "cc-xmas-team-LAL-x3-pts"), threes: T(c7, "cc-xmas-all-x3-fg3m-made"), rookie: T(c8, "cc-xmas-rookie-x4-pts-record"), td: T(c9, "cc-xmas-td-x3"), debut: T(c10, "cc-xmas-debut-x3") };
       const none = [...cOff.keys()].filter((k) => /^cc-xmas-/.test(k)), teamOnRecord = c3.get("cc-xmas-team-LAL-x3-pts"), chase = c4.get("cc-xmas-all-x3-pts-record")?.chase;
@@ -1743,7 +1770,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 109,
+        && r.ctx.CC_BRIDGE.version === 110,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1775,6 +1802,16 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const fin = (o) => [{ id: "gF", status: "final", period: 4, clock: "0:00", away: { tricode: "PHI", score: 98, linescores: [28, 31, 23, 16], biggestLead: 13 }, home: { tricode: "ATL", score: 107, linescores: [28, 23, 26, 30], biggestLead: 11 }, plays: [], boxscore: { away: [], home: [] }, ...o }];
     const r = run({ games: fin() }); await flush(); r.ctx.runAlertChecks(); await flush();
     const atl = r.cards.get("cc-flowhigh-gF-ATL-comeback10"), phi = r.cards.get("cc-flowhigh-gF-PHI-blown10");
+    // v110 (the same-day sweep of 12/22; the user: "Go"): another final of the night counts for the other teams (Detroit, level at 7, wins from 12 down the same night)
+    {
+      const det = { id: "gF2", status: "final", period: 4, clock: "0:00", away: { tricode: "GSW", score: 100, linescores: [30, 25, 25, 20], biggestLead: 12 }, home: { tricode: "DET", score: 104, linescores: [20, 25, 29, 30], biggestLead: 5 }, plays: [], boxscore: { away: [], home: [] } };
+      const r2 = run({ games: [fin()[0], det] }); await flush(); r2.ctx.runAlertChecks(); await flush(); r2.ctx.runAlertChecks(); await flush();
+      const a2 = r2.cards.get("cc-flowhigh-gF-ATL-comeback10"), d2 = r2.cards.get("cc-flowhigh-gF2-DET-comeback10");
+      ok(a2 && a2.icon === "🏆 TIES NBA HIGH" && /its 8th win this season after trailing by double digits, tied with DET for the most in the NBA/.test(a2.text)
+        && d2 && d2.icon === "🏆 TIES NBA HIGH" && /tied with ATL for the most in the NBA/.test(d2.text),
+        "bridge v110: the NBA-high card for wins from 10 down (and losses after leading by 10) counts tonight's other finals: two teams reaching 8 on one night are tied, neither is \"the most in the NBA (next: …, 7)\"",
+        JSON.stringify({ a2: a2 && [a2.icon, a2.text], d2: d2 && [d2.icon, d2.text] }));
+    }
     // a smaller deficit (9) is no card; a team below the high isn't either
     const r2 = run({ games: fin({ away: { tricode: "PHI", score: 98, linescores: [], biggestLead: 9 } }) }); await flush(); r2.ctx.runAlertChecks(); await flush();
     // v68 (the 12/7 stress audit): NBA Live still shows 11/8 and the files are already for 11/9, so their counts hold this
@@ -1863,6 +1900,16 @@ export async function bridgeChecks(ok, root, deps = {}) {
         { team: "LAL", opp: "ATL", kind: "vs", won: false, n: 6, from: "2024-01-01", last: "2023-12-01", window: "2000-01" },
         { team: "ATL", opp: "LAL", kind: "vs", won: true, n: 6, from: "2024-01-01", last: "2023-12-01", window: "2000-01" }] };
     const G = { id: "gTL", status: "live", period: 4, clock: "2:00", away: { tricode: "LAL", score: 152, linescores: [] }, home: { tricode: "ATL", score: 100, linescores: [] }, plays: [], boxscore: { away: [], home: [] } };
+    // v110 (the same-day sweep of 12/22; the user: "Go"): a game still going on counts for the most of a counting stat
+    {
+      const other = { id: "gTL2", status: "live", period: 4, clock: "2:00", away: { tricode: "MIA", score: 155, linescores: [] }, home: { tricode: "ORL", score: 120, linescores: [] }, plays: [], boxscore: { away: [], home: [] } };
+      const rT = run({ games: [JSON.parse(JSON.stringify(G)), other] }); await flush(); rT.ctx.runAlertChecks(); await flush();
+      const most = [...rT.cards.values()].filter((c) => /MOST THIS SEASON/.test(c.icon || "") && /points/.test(c.text || "") && !/ON TRACK/.test(c.icon || "")).map((c) => c.text);
+      const lalNow = rT.cards.get("cc-sm-gTL-LAL-most-pts");
+      ok(most.length === 1 && !(lalNow && /^📊 MOST/.test(lalNow.icon)) && /^MIA — 155 points with 2:00 left: already the most points by any team this season \(was 152, LAL tonight vs ATL\)/.test(most[0]),
+        "bridge v110: a season team mark reads a game still going on: with LAL at 152 and MIA at 155 on one night, both past the season's 151, only Miami's card says the most (and names the Lakers' 152 as what it passed)",
+        JSON.stringify({ most, lal: (rT.cards.get("cc-sm-gTL-LAL-most-pts") || {}).icon || null }));
+    }
     const r = run({ games: [G] }); await flush(); r.ctx.runAlertChecks(); await flush();
     const at = (k) => r.cards.get(k);
     const snap = (k) => { const c = at(k); return c ? { icon: c.icon, text: c.text, backHtml: c.backHtml, t: c.t, wt: c.wt } : null; };
@@ -1975,6 +2022,20 @@ export async function bridgeChecks(ok, root, deps = {}) {
       boxscore: { away: [pl("5104157", { name: "Victor Wembanyama" }), pl("4845367", { name: "Stephon Castle" })], home: [] } }];
     const go = async (castle, n) => { setFlow(castle); const r = run({ games: game(n) }); await flush(); r.ctx.runAlertChecks(); await flush(); return r.cards.get("cc-duo-gD-4845367-5104157"); };
     const took = await go(57, 2), tie = await go(57, 1), already = await go(60, 2);
+    // v110 (the same-day sweep of 12/22; the user: "Go"): the other pair's baskets in another game tonight count
+    {
+      const dimeJ = (k) => ({ badge: "fg", playerId: "3112335", qtr: "Q1", clock: (10 - k) + ":00", desc: "Jamal Murray makes 25-foot three point jumper (Nikola Jokic assists)" });
+      const den = (n) => ({ id: "gE", status: "live", period: 2, clock: "6:00", away: { tricode: "DEN", score: 40, linescores: [] }, home: { tricode: "POR", score: 38, linescores: [] },
+        plays: Array.from({ length: n }, (_, k) => dimeJ(k)), boxscore: { away: [pl("3112335", { name: "Jamal Murray" }), pl("15", { name: "Nikola Jokic" })], home: [] } });
+      const K = "cc-duo-gD-4845367-5104157", txt = (r) => (r.cards.get(K) ? r.cards.get(K).text : null);
+      const two = async (castle, n, j) => { setFlow(castle); const r = run({ games: [game(n)[0], den(j)] }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
+      const level = txt(await two(57, 2, 1)), ahead = txt(await two(57, 4, 2)), idle = txt(await two(57, 2, 0));
+      const rD = await two(57, 2, 0), up = txt(rD); rD.ctx.GAMES[1].plays.push(dimeJ(5)); rD.ctx.runAlertChecks(); await flush(); const down = txt(rD);
+      ok(level === null && idle === "Stephon Castle has assisted Victor Wembanyama 2 times tonight: 59 this season, the most of any duo in the NBA (Nikola Jokic to Jamal Murray, 58)"
+        && ahead === "Stephon Castle has assisted Victor Wembanyama 4 times tonight: 61 this season, the most of any duo in the NBA (Nikola Jokic to Jamal Murray, 60, 2 tonight)" && up === idle && down === null,
+        "bridge v110: the top-duo card counts the other pair's assisted baskets in tonight's other games: no card while they are level, the other pair's number as it stands, and a card they have caught comes down",
+        JSON.stringify({ level, ahead, idle, up, down }));
+    }
     flowData = null;
     ok(took && took.icon === "🤝 TOP DUO" && took.type === "milestone"
       && took.text === "Stephon Castle has assisted Victor Wembanyama 2 times tonight: 59 this season, the most of any duo in the NBA (Nikola Jokic to Jamal Murray, 58)"
