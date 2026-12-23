@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 116;
+  var VERSION = 117;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3521,6 +3521,20 @@ function teamStake(t, g) {
     if (ex) { if (ex.el) ex.el.remove(); ALERT_STORIES.delete(key); delete state.keys[key]; }
     forgetCard(key);   // v97
   }
+  // v117: is a card of ours up in NBA Live (or, with no ALERT_STORIES to ask, sent and not taken down)?
+  function cardUp(key) {
+    if (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function") { var ex = ALERT_STORIES.get(key); return !!ex && !ex.ended; }
+    return !!state.keys[key];
+  }
+  // v117: the foul count a standing foul-trouble card tells ("— 4th foul"), from the card itself (so a card put back
+  // after a refresh is read too), else from what this page sent; null when no such card is up
+  function toldFoul(key) {
+    if (!cardUp(key)) return null;
+    var ex = typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" ? ALERT_STORIES.get(key) : null;
+    var m = ex ? /— (\d+)(?:st|nd|rd|th) foul/.exec(String(ex.text || "")) : null;
+    if (m) return Number(m[1]);
+    return state.ftTold && state.ftTold[key] != null ? state.ftTold[key] : null;
+  }
   function onCourtNow(game) { try { return typeof computeOnCourt === "function" ? computeOnCourt(game) : null; } catch (e) { return null; } }
   function lastOut(game, id) {
     var P = game.plays || [];
@@ -3732,6 +3746,26 @@ function teamStake(t, g) {
         // v8 (the user, 11/15): tonight's starters, players who start half their games or more, and 25.0 minutes a game or more.
         // v62 (the user, 12/5: "spot starts don't count but regular starters do"): starting tonight alone isn't enough.
         var regular = !!(R && R.gp >= 3 && ((R.starts || 0) * 2 >= R.gp || (R.mpg || 0) >= 25));
+        // v117 (NBA Live's note of 12/23 on v116, pasted by the user: RJ Barrett's card said "4th foul, Q3 5:15" for 25 minutes
+        // on 12/22 while his box score had 3; ESPN's box went from 2 to 4 in one answer at 8:52:29 PM and back to 3 at
+        // 9:01:57 PM. "a foul card is not corrected when ESPN takes a foul back … when his pf is below the card's count on
+        // two reads in a row, take the card down, or reword it if the lower count is still foul trouble"; and "clearing
+        // that stored time when the card is taken down" so a later real foul of that number gets its own time). One read
+        // with fewer fouls changes nothing (v68); the second in a row takes the card down, or lets it be written again
+        // below with the lower count when that is still foul trouble, and the time and clock kept for the foul it told
+        // are forgotten. A foul-out the box score takes back comes down the same way. ?cchold=off acts on the first read.
+        if (live) {
+          var foKey = "cc-fo-" + p.id + "-" + game.id, ftKey0 = "cc-ft-" + p.id + "-" + game.id, low = (state.ftLow = state.ftLow || {});
+          var second = function (key, claim) { return !HOLD_ON || confirmed(low, key, claim, game.id); };
+          if (pf < 6 && cardUp(foKey)) { if (second(foKey, "under 6")) { dropCard(foKey); dropStamp(foKey); delete state.firstAt[foKey]; } }
+          else delete low[foKey];
+          var told = toldFoul(ftKey0);
+          if (told != null && pf < told) {
+            if (!second(ftKey0, "under " + told)) return;                      // the card stands as it is on this read
+            dropStamp(ftKey0); delete state.firstAt["cc-ft-" + p.id + "-" + told]; if (state.ftTold) delete state.ftTold[ftKey0];
+            if (!(regular && per >= 1 && (pf > Math.min(per, 4) || benchFor(p)))) { dropCard(ftKey0); delete state.ftNote[game.id + "|" + p.id]; return; }
+          } else delete low[ftKey0];
+        }
         if (pf >= 6) {
           // v116: its words change when the play comes in ("fouled out Q4 2:05" to "fouled out, Q4 2:10"); the time does not
           fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT", stage: "out",
@@ -3776,6 +3810,7 @@ function teamStake(t, g) {
         if (ftHad) { ft.t = ftHad[1]; if (typeof ftHad[2] === "number") ft.wt = ftHad[2]; }
         else if (fp && typeof playToAbsT === "function") { var ft0 = playToAbsT(fp); if (typeof ft0 === "number") { ft.t = ft0; if (fp.wallClock) ft.wt = fp.wallClock; if (typeof fp.wallClock === "number") putStamp(ftKey, ftWords, ft0, fp.wallClock); } }
         if (ft.t == null) ft.stage = "foul " + pf;   // no play yet: fire() gives it this read's time and keeps it under the same words
+        (state.ftTold = state.ftTold || {})[ftKey] = pf;   // v117: the count this card tells
         fire(ftKey, base(ft));
       });
       // 3. Rotation watch (live): a starter still out well past his usual return, or not out for the 3rd.
@@ -4583,6 +4618,13 @@ function teamStake(t, g) {
     var per = Number(G.period) || 4, t = fin ? 4 * QTR + Math.max(0, per - 4) * 300 : elapsedNow(G);
     return putStamp(key, words, t, Date.now());
   }
+  // v117: a kept time is forgotten with the claim it was for (a foul the box score took back)
+  function dropStamp(key) {
+    var m = stampStore();
+    if (!m[key]) return;
+    delete m[key];
+    try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(STAMP_KEY, JSON.stringify(m)); } catch (e) { /* kept for this page only */ }
+  }
   function putStamp(key, words, t, wt) {
     var m = stampStore();
     if (m[key] && m[key][0] === words && m[key][1] === t && m[key][2] === wt) return m[key];
@@ -4671,6 +4713,13 @@ function teamStake(t, g) {
       ["away", "home"].forEach(function (sd) { (game.boxscore[sd] || []).forEach(function (x) { if (x && String(x.id) === w[1]) q = x; }); });
       var any = (state.items || []).some(function (i) { if (String(i.espnId) !== w[1] || !(i.need > 0) || !q) return false; var v = tonightValue(i, q); return v !== null && v >= i.need; });
       if (!any) return null;
+    }
+    // v117: a kept foul-out card the box score no longer bears out waits a read and is then left out, as a foul card is
+    var fo = /^cc-fo-([^-]+)-/.exec(key);
+    if (fo && e[1] == null && game && game.boxscore && game.status === "live") {
+      var fp6 = null;
+      ["away", "home"].forEach(function (sd) { (game.boxscore[sd] || []).forEach(function (q) { if (q && String(q.id) === fo[1]) fp6 = q; }); });
+      if (fp6 && (Number(fp6.pf) || 0) < 6) return canWait ? KEPT_WAIT : null;
     }
     var m = /^cc-(in|ret|ft)-([^-]+)-/.exec(key);
     if (!m || e[1] != null || !game || !game.boxscore) return [e[0], e[1]];

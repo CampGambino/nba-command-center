@@ -968,6 +968,50 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v116 (NBA Live's note of 12/23, point 6; the user: \"go on all\"): a foul card keeps the time it was first sent with when the play comes in a read later with its own time, and on a fresh page, where it also keeps the clock it said if that read has no play for the foul; a kept foul card whose foul the box score lacks on a fresh page's first read waits for the next read (back as it stood if the foul is there, left out after a second read without it)",
       JSON.stringify({ first, second, fresh, freshBare, behindOnce, behindTwice, there }));
   }
+  // v117 (NBA Live's note of 12/23 on v116, pasted by the user: RJ Barrett's "4th foul, Q3 5:15" stood for 25 minutes on 12/22
+  // while his box score had 3; "when his pf is below the card's count on two reads in a row, take the card down, or reword it
+  // if the lower count is still foul trouble"; "clearing that stored time when the card is taken down"). The night as ESPN
+  // answered it: 2 fouls, then 4 in one answer in the 3rd, then 3; later a real 4th in the 4th and a 5th.
+  {
+    const box = (mem) => ({ getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } });
+    const play = (clock, qtr = "Q3") => ({ badge: "rebound", qtr, clock });
+    const night = async (hold) => {
+      const mem = {}, clock = { now: Date.now() }, seen = [];
+      const g = { id: "g117", status: "live", period: 3, clock: "5:10", away: { tricode: "GS", score: 70, linescores: [25, 25, 20] }, home: { tricode: "HOU", score: 60, linescores: [20, 20, 20] },
+        plays: [play("5:12")], boxscore: { away: [qp("40", { pts: 40 }), qp("41", { pts: 26 }), qp("52", { name: "Foul Guy", pf: 4, pts: 4, min: 20 })], home: [qp("60", { pts: 60 })] } };
+      const floor = { away: new Set(["40", "41", "52"]), home: new Set(["60"]) };
+      const r = run({ games: [g], hold, clock, extra: { computeOnCourt: () => floor, localStorage: box(mem) } }); await flush(); r.ctx.runAlertChecks(); await flush();
+      const card = () => { const c = r.cards.get("cc-ft-52-g117"); return c ? c.text : null; }, stamp = () => { const m = JSON.parse(mem["cc-bridge-stamps"] || "{}")["cc-ft-52-g117"]; return m ? m[0] : null; };
+      const read = async (per, clk, pf) => { clock.now += 30e3; g.period = per; g.clock = clk; g.plays.unshift(play(clk, "Q" + per)); g.boxscore.away[2].pf = pf; r.ctx.runAlertChecks(); await flush(); seen.push([card(), stamp()]); };
+      const first = [card(), stamp()];
+      await read(3, "4:40", 3);      // the box takes one back: 3 fouls in the 3rd is not foul trouble
+      await read(3, "4:10", 3);      // and says so again
+      await read(3, "3:40", 4);      // (a 4th in the 3rd now would be a new card)
+      await read(3, "3:10", 3); await read(3, "2:40", 4);   // one low read between two that agree with the card: nothing happens
+      await read(4, "0:50", 4);      // the 4th quarter: 4 fouls is not foul trouble; the card of the 3rd stays, as a real 4th in the 3rd does
+      await read(4, "0:31", 5);      // the 5th
+      const t5 = r.cards.get("cc-ft-52-g117");
+      return { first, seen, t5: t5 && [t5.text, t5.t], v: r.ctx.CC_BRIDGE.version };
+    };
+    const held = await night(true), fast = await night(false);
+    // still foul trouble at the lower count: 3 in the 2nd quarter taken back to 2 on two reads -> wait, 2 in the 2nd is not trouble; 4 in the 2nd taken back to 3 is
+    const lower = await (async () => {
+      const clock = { now: Date.now() }, g = { id: "g117b", status: "live", period: 2, clock: "6:00", away: { tricode: "GS", score: 50, linescores: [25, 25] }, home: { tricode: "HOU", score: 40, linescores: [20, 20] },
+        plays: [play("6:02", "Q2")], boxscore: { away: [qp("40", { pts: 30 }), qp("41", { pts: 16 }), qp("52", { name: "Foul Guy", pf: 4, pts: 4, min: 14 })], home: [qp("60", { pts: 40 })] } };
+      const floor = { away: new Set(["40", "41", "52"]), home: new Set(["60"]) }, r = run({ games: [g], hold: true, clock, extra: { computeOnCourt: () => floor } }); await flush(); r.ctx.runAlertChecks(); await flush();
+      const out = [r.cards.get("cc-ft-52-g117b")?.text];
+      for (const c of ["5:40", "5:20"]) { clock.now += 30e3; g.clock = c; g.plays.unshift(play(c, "Q2")); g.boxscore.away[2].pf = 3; r.ctx.runAlertChecks(); await flush(); out.push(r.cards.get("cc-ft-52-g117b")?.text || null); }
+      return out; })();
+    ok(held.first[0] === "Foul Guy (GSW) — 4th foul, Q3 5:10" && held.first[1] === "stage foul 4"
+      && held.seen[0][0] === held.first[0] && held.seen[1][0] === null && held.seen[1][1] === null                       // down on the second read, its kept time with it
+      && held.seen[2][0] === "Foul Guy (GSW) — 4th foul, Q3 3:40" && held.seen[2][1] === "stage foul 4"                  // a later 4th is a new card with its own clock
+      && held.seen[3][0] === held.seen[2][0] && held.seen[4][0] === held.seen[2][0] && held.seen[5][0] === held.seen[2][0]
+      && held.seen[6][0] === "Foul Guy (GSW) — 5th foul, Q4 0:31" && held.t5[1] === 3 * 720 + (720 - 31)
+      && fast.seen[0][0] === null && fast.seen[2][0] === "Foul Guy (GSW) — 4th foul, Q3 3:40"                              // ?cchold=off: the first read
+      && lower[0] === "Foul Guy (GSW) — 4th foul, Q2 6:00" && lower[1] === lower[0] && /^Foul Guy \(GSW\) — 3rd foul, Q2 /.test(lower[2] || "") && held.v >= 117,
+      "bridge v117 (NBA Live's note of 12/23 on v116, pasted by the user: Barrett's \"4th foul\" card up for 25 minutes while his box score had 3): a foul card whose count the box score has taken back stands on the first such read and, on the second in a row, comes down with the time kept for it, or is written again with the lower count when that is still foul trouble; a later foul of that number is a new card with its own clock; one low read between two that agree changes nothing; ?cchold=off acts on the first read",
+      JSON.stringify({ held, fast: fast.seen.slice(0, 3), lower }));
+  }
   // v78 (the user, 12/8: "ping once a lead is slipping"; "when the lead is cut by 70 percent"): no card while a lead is built
   ok(![...t6.cards.keys()].some((k) => /^cc-lead-/.test(k)), "bridge v78: a 20-point lead being built gets no card (v10 to v77: 📊 LEAD CONTEXT)", [...t6.cards.keys()].filter((k) => /^cc-lead-/.test(k)).join());
   {
@@ -1878,7 +1922,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 116,
+        && r.ctx.CC_BRIDGE.version === 117,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

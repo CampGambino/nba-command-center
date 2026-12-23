@@ -337,6 +337,13 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v117 (0.370.106; NBA Live's note of 12/23 on v116, points 4 and 5):** no new key or field. A foul card
+  (`cc-ft-<player>-<game>`) whose foul count the box score has taken back stands on the first read with the lower count
+  and, on the second such read in a row, is taken down (`ALERT_STORIES.delete`), or sent again with the lower count
+  when that is still foul trouble. The `t` / `wt` and the clock kept for the foul it told are forgotten then, so a later
+  foul of that number is a new card with its own time. A foul-out card (`cc-fo-…`) comes down the same way when the box
+  score goes back under six, and after a refresh a kept one waits a read like a kept foul card. `?cchold=off` acts on
+  the first read.
   **v116 (0.370.98; NBA Live's note of 12/23, point 6):** no new key or field. (a) A foul card (`cc-ft-<player>-<game>`)
   and a foul-out card (`cc-fo-…`) carry one `t` / `wt` for as long as they tell the same foul: the time of the first
   send. Before, a card first sent on a read whose box score had the foul and whose plays did not went out with that
