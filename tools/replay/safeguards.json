@@ -23,35 +23,35 @@
    "earlier": "yes",
    "live": "yes",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "sm": {
    "says": "a team's game against the season's team marks",
    "earlier": "yes",
    "live": "partly",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "sq": {
    "says": "a player's quarter against the season's best",
    "earlier": "yes",
    "live": "yes",
    "sameGame": "unchecked",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "sh": {
    "says": "a player's half against the season's best",
    "earlier": "yes",
    "live": "yes",
    "sameGame": "unchecked",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "tq": {
    "says": "a team's quarter against the season's best",
    "earlier": "yes",
    "live": "yes",
    "sameGame": "unchecked",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "sbest": {
    "says": "the season-best lists' own card",
@@ -93,14 +93,14 @@
    "earlier": "no",
    "live": "no",
    "sameGame": "no",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "feat": {
    "says": "career feat counts (40-point games, triple-doubles) with the next name",
    "earlier": "no",
    "live": "no",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "arena": {
    "says": "the most points ever in this arena",
@@ -114,28 +114,28 @@
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "fg": {
    "says": "a player's game against his franchise's records",
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "unchecked",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "rare": {
    "says": "a line done a few times since 1973-74",
    "earlier": "yes",
    "live": "yes",
    "sameGame": "unchecked",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "odd": {
    "says": "an odd stat line as it stands",
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "no"
+   "reload": "partly"
   },
   "makes": {
    "says": "a run of made shots against the season's longest",
@@ -156,14 +156,14 @@
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "run": {
    "says": "a player's run of games, in danger or kept",
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "ownrun": {
    "says": "a player's own run inside one game",
@@ -205,28 +205,28 @@
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "in": {
    "says": "a rotation player who has not checked in",
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "ft": {
    "says": "foul trouble",
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "fo": {
    "says": "a foul-out",
    "earlier": "n/a",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "unchecked"
+   "reload": "yes"
   },
   "foulwatch": {
    "says": "fouls against the player's habit",
@@ -277,5 +277,6 @@
    "sameGame": "n/a",
    "reload": "unchecked"
   }
- }
+ },
+ "reloadEvidence": "12/23/26: two stand-in days of five games each, NBA Live reloaded 5 and 4 times, bridge v111 and v112 (tools/replay/standin-day.mjs with REFRESH, read with standin-reloads.mjs). A yes means every card of that family that was up before a reload ended with the same words as on the day without one: xmas 24 of 24, ft 16, rec 8, feat 7, run 6, in 4, ret 4, lead 3, streak 3, rare 3, sq 2, sh 2, fg 2, fo 2, tq 1, list 1, tm 1, sm 1; odd 3 of 4 (one ended card came back with later numbers). flowhigh and blown: by the v111 test and the first day's replay. The families still unchecked sent no card on those two days."
 }

@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.92 (2026-12-23): the safeguards map's reload answers, from the replays
+
+- **What:** no site or bridge change. `tools/replay/safeguards.json`: the reload answer of 16 more card families is "yes" and the odd-line card's is "partly", with the counts behind them in a new `reloadEvidence` line; 17 of 38 are still "unchecked" (they sent no card on the two stand-in days).
+- **Why:** the user, 12/23, 3:56 AM: "Do 1, 2, and 3" (3: fill in the reload column from the replays already run).
+- **Test:** the 0.370.89 test holds the file's shape. Suite with the notes PDFs 2,182 passed, 0 failed.
+- **Measured:** two stand-in days with 5 and 4 reloads on v111 and v112: of the cards up before a reload, every one ended with the same words as without (xmas 24, ft 16, rec 8, feat 7, run 6, in 4, ret 4, lead 3, streak 3, rare 3, sq 2, sh 2, fg 2, fo 2, tq 1, list 1, tm 1, sm 1) but one odd-line card of 4.
+- **Unproven / not done:** a yes rests on as few as one card. 2 of his three (the night game's page line on a day with afternoon games) was read, not built: the page's builders take the day's finished games with them, bar the eleven places in `scripts/situations.js` that mean "entering today" (standings, stretches, the season's games before tonight); what they cannot see is a game that ends after the 6:40 PM build, on any night. The MLK Day dry run (1/11) is where that is measured.
+
 ## 0.370.91, bridge v112 (2026-12-23): a Christmas triple-double card comes down when a correction takes it back
 
 - **What:** `docs/bridge/cc-bridge.js`, bridge v112: in `christmasChecks`, a player whose line is no longer a triple-double has his `cc-xmas-td-<player>` card taken down and leaves the game's order of triple-doubles (`state.xmasTd`); the card comes back when he reaches it again.
