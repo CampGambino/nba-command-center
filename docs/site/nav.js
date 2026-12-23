@@ -53,7 +53,8 @@ const MENUS = [
     // 0.293.0 (the user, 12/8: "split player national tv and team national tv stats into different pages"; "split the lineups
     // and hustle stats into different pages. apply the lineups page to team tab and hustle stats to player tab")
     ["National TV vs League Pass: players", "national.html#nplayers", "National TV"],
-    ["Hustle stats: deflections, charges, contests", "lineups.html#hustle", "Hustle stats"],
+    // 0.370.99 (the user, 12/23: "i dont know what to do with the hustle stats page. i dont know if its useful, and i dont see
+    // any high leevel takeaways"; Claude: off the menu; his "go on all"): no menu entry; the page is on the index (find.html)
     ["Award eligibility (65 games)", "awards.html", "Awards"],
     // 0.330.0 (the user, 12/14: "yes to the chase list. i like it"): the fewest-games and youngest records still within reach
     ["Record chases: fewest games and youngest", "chase.html", "Records"],

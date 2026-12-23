@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.99 (2026-12-23): Hustle stats is off the Players menu
+
+- **What:** `docs/site/nav.js`: the entry "Hustle stats: deflections, charges, contests" is gone. The table stays at `lineups.html#hustle` and on the index page.
+- **Why:** the user, 12/23, item 10 of his review: "i dont know what to do with the hustle stats page. i dont know if its useful, and i dont see any high leevel takeaways". Claude recommended taking it off the menu (no takeaway today, and none shown to be worth building); his "go on all".
+- **Test:** the 0.293.0 menu test now holds the entry out of the menu and the table on its page and the index.
+- **Unproven:** nothing measured; one line brings it back.
+
 ## 0.370.98, bridge v116 (2026-12-23): a foul card keeps one time; a kept foul card waits a read after a refresh
 
 - **What:** `docs/bridge/cc-bridge.js`. (a) `cc-ft-…` and `cc-fo-…` keep the time of their first send while they tell the same foul (the stamp store, words "stage foul <n>" / "stage out"); the clock a foul card said without a play is kept across a refresh. (b) `restoreCards` / `restoreWaiting` / `keptNow`: a kept foul card whose foul the box score lacks on a fresh page's first read waits for the game's next read (`confirmed`, the v68 second read) and is left out only if that one has fewer too.
