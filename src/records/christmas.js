@@ -69,9 +69,39 @@ export const XMAS_RULES = { minGp: 5, teamHigh: 0.8, debutPpg: 25, tdShare: 0.2 
  * teamOf: espnId -> team tonight; names: espnId -> name; finalsWinner: tri-code of the last champion; today: YYYY-12-25.
  * Every line: kind "record" (the page's Records & milestones), applies tonight, listOnly false, its facts as fields.
  */
-export function christmasLines({ book, careers, season, slate, teamOf, names, finalsWinner, today, nameKey }) {
+export function christmasLines({ book, careers, season, slate, teamOf, names, finalsWinner, today, nameKey, played = [], starts = {} }) {
   if (!isChristmas(today) || !book || !slate?.length) return [];
   const out = [], key = nameKey || ((s) => String(s).toLowerCase());
+  // 0.370.86 (the user, 12/22: "Go"; his words of 12/19 for the cards: "a mark set in an earlier 12/25 game counts for the
+  // later ones"): what the players of today's finished Christmas games did, for the lines of the games that tip after
+  // them. played: christmasView().played; starts: "AWAY@HOME" -> tip (ms). A game with no tip time on file counts for no one.
+  const PL = { pts: 1, reb: 2, ast: 3, stl: 4, blk: 5, fg3m: 6, fgm: 7, ftm: 8 }, dayCache = {};
+  const tipOf = (g) => (g ? starts[`${g.away}@${g.home}`] ?? null : null);
+  const dayOf = (team) => {
+    if (dayCache[team]) return dayCache[team];
+    const mine = tipOf(slate.find((g) => g.away === team || g.home === team)), by = {};
+    for (const g of played) {
+      const t = tipOf(g);
+      if (g.d !== today || g.home === team || g.away === team || mine == null || t == null || !(t < mine)) continue;
+      for (const [pid, r] of Object.entries(g.pl || {})) {
+        const nm = names[pid] || pid, e = by[key(nm)] || (by[key(nm)] = { id: pid, name: nm, td: 0 });
+        for (const st of Object.keys(PL)) e[st] = (e[st] || 0) + (Number(r[PL[st]]) || 0);
+        if (["pts", "reb", "ast", "stl", "blk"].filter((st) => (Number(r[PL[st]]) || 0) >= 10).length >= 3) e.td++;
+      }
+    }
+    return (dayCache[team] = by);
+  };
+  // a printed career list as it stands at this team's tip: today's earlier numbers added to its names, and a current
+  // player the list stops short of who has reached its last row today
+  const listNow = (L0, st, team) => {
+    const day = dayOf(team);
+    if (!L0 || !Object.keys(day).length) return { L: L0, moved: new Set() };
+    const moved = new Set(), on = new Set(L0.map((r) => key(r[1])));
+    const L = L0.map((r) => { const add = day[key(r[1])]?.[st] || 0; if (add) moved.add(key(r[1])); return [r[0] + add, ...r.slice(1)]; });
+    const floor = L0.length ? L0[L0.length - 1][0] : Infinity;
+    for (const e of Object.values(day)) { const tot = (careers[e.id]?.[st] || 0) + (e[st] || 0); if (!on.has(key(e.name)) && e[st] > 0 && tot >= floor) { L.push([tot, e.name]); moved.add(key(e.name)); } }
+    return { L: L.map((r, i) => [r, i]).sort((x, y) => y[0][0] - x[0][0] || x[1] - y[1]).map((x) => x[0]), moved };
+  };
   const tonight = new Set(slate.flatMap((g) => [g.away, g.home]));
   const R = book.teamRecords.teams;
   const players = Object.entries(teamOf).filter(([id, t]) => tonight.has(t) && season[id] && season[id].gp >= XMAS_RULES.minGp);
@@ -80,7 +110,7 @@ export function christmasLines({ book, careers, season, slate, teamOf, names, fi
   for (const [id, team] of players) {
     const s = season[id], c = careers[id] || { g: 0 }, name = names[id] || id;
     for (const st of Object.keys(LIST_OF)) {
-      const L = book.career.lists[LIST_OF[st]];
+      const { L, moved } = listNow(book.career.lists[LIST_OF[st]], st, team);
       if (!L) continue;
       const mine = c[st] || 0, avg = s[st] / s.gp, others = L.filter((r) => key(r[1]) !== key(name));
       if (!others.length || mine <= 0 && st !== "pts") continue;
@@ -94,7 +124,7 @@ export function christmasLines({ book, careers, season, slate, teamOf, names, fi
       const enter = place === others.length || (L.length >= 10 && r[0] === L[L.length - 1][0] && mine < r[0]);
       out.push({ kind: "record", team, player: name, stat: st, applies: true, key: `xmas|career|${id}|${st}`,
         score: r2(record ? 4.4 : place <= 3 ? 3.8 : enter ? 3.0 : 3.3),
-        text: `${name} has ${mine} ${WORD[st]} on Christmas Day in ${c.g} game${c.g === 1 ? "" : "s"}; ${tie === 0 ? "level with" : tie + " behind"} ${holders.join(" and ")} (${r[0]})${record ? ", the Christmas record" : `, ${ord(place)} on the Christmas list`}: ${pass} tonight ${record ? "would set the record" : `would pass ${holders.length > 1 ? "them" : "him"}`} (he averages ${avg.toFixed(1)} this season)`,
+        text: `${name} has ${mine} ${WORD[st]} on Christmas Day in ${c.g} game${c.g === 1 ? "" : "s"}; ${tie === 0 ? "level with" : tie + " behind"} ${holders.join(" and ")} (${r[0]}${holders.some((h) => moved.has(key(h))) ? ", with today's game" : ""})${record ? ", the Christmas record" : `, ${ord(place)} on the Christmas list`}: ${pass} tonight ${record ? "would set the record" : `would pass ${holders.length > 1 ? "them" : "him"}`} (he averages ${avg.toFixed(1)} this season)`,
         xmas: { list: "career", stat: st, mine, target: r[0], need: pass, place } });
     }
   }
@@ -127,10 +157,14 @@ export function christmasLines({ book, careers, season, slate, teamOf, names, fi
   for (const [id, team] of players) {
     const s = season[id], name = names[id] || id, n = tdBy[key(name)] || 0;
     if (!n || s.td / s.gp < XMAS_RULES.tdShare) continue;
-    const after = n + 1, above = Object.entries(tdBy).filter(([k, v]) => v > after).length, level = Object.entries(tdBy).filter(([k, v]) => v === after && k !== key(name)).length;
+    // 0.370.86: with the triple-doubles of today's earlier games
+    const dayTd = Object.values(dayOf(team)).filter((e) => e.td > 0), by = { ...tdBy };
+    for (const e of dayTd) by[key(e.name)] = (by[key(e.name)] || 0) + e.td;
+    const tdAll = TD.length + dayTd.reduce((a, e) => a + e.td, 0), tdWho = new Set(TD.map((r) => r[1])).size + dayTd.filter((e) => !(key(e.name) in tdBy)).length;
+    const after = n + 1, above = Object.entries(by).filter(([k, v]) => v > after).length, level = Object.entries(by).filter(([k, v]) => v === after && k !== key(name)).length;
     const where = above === 0 ? (level ? "tie the record" : "be the most alone") : `put him ${level ? "tied for " : "alone in "}${ord(above + 1)}`;
     out.push({ kind: "record", team, player: name, applies: true, key: `xmas|td|${id}`, score: 3.4,
-      text: `${name} has ${n} Christmas Day triple-double${n === 1 ? "" : "s"} (${TD.length} by ${new Set(TD.map((r) => r[1])).size} players; Oscar Robertson has the most, 4); he has ${s.td} this season in ${s.gp} games. Another would ${where}`,
+      text: `${name} has ${n} Christmas Day triple-double${n === 1 ? "" : "s"} (${tdAll} by ${tdWho} players${dayTd.length ? ", with today's" : ""}; Oscar Robertson has the most, 4); he has ${s.td} this season in ${s.gp} games. Another would ${where}`,
       xmas: { list: "td", have: n } });
   }
   // 5. the teams: Christmas records (p. 10), a running win streak (p. 11), the two teams' Christmas meetings (pp. 23-30), a Finals rematch (p. 19)

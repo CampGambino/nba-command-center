@@ -1310,13 +1310,16 @@ try {
         const careerLogsX = JSON.parse(zlibX.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), careersX = christmasCareers(careerLogsX);
         const latestX = {}; for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) latestX[id] = v[0] === 0 ? g.h : g.a;
         const teamOfX = {}; for (const id of Object.keys(latestX)) teamOfX[id] = rosterChanges[id] ? rosterChanges[id].team || "FA" : latestX[id];
-        fs.writeFileSync(path.join(root, "docs", "data", "christmas.json"), JSON.stringify(christmasView({ book: bookX, careers: careersX, rows, teamOf: teamOfX, names: NAMES, today, generatedAt: out.generatedAt, veterans: new Set(Object.keys(careerLogsX.players || {})) })));
+        const viewX = christmasView({ book: bookX, careers: careersX, rows, teamOf: teamOfX, names: NAMES, today, generatedAt: out.generatedAt, veterans: new Set(Object.keys(careerLogsX.players || {})) });
+        fs.writeFileSync(path.join(root, "docs", "data", "christmas.json"), JSON.stringify(viewX));
         if (isChristmas(today)) {
           const fin = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-finals.json"), "utf8")).results?.[0];
           const champ = fin && Number(today.slice(0, 4)) === fin.year ? Object.entries(TX).find(([, v]) => `${v.city} ${v.nick}` === fin.winnerFranchise)?.[0] : null;
-          const XL = christmasLines({ book: bookX, careers: careersX, season: seasonOf(rows.filter((g) => g.d < today)), slate, teamOf: teamOfX, names: NAMES, finalsWinner: champ, today, nameKey: nkX });
+          const XL = christmasLines({ book: bookX, careers: careersX, season: seasonOf(rows.filter((g) => g.d < today)), slate, teamOf: teamOfX, names: NAMES, finalsWinner: champ, today, nameKey: nkX,
+            // 0.370.86: the day's finished Christmas games count for the lines of the games that tip after them
+            played: viewX.played.filter((g) => g.d === today), starts: Object.fromEntries((w.games || []).filter((g) => g.start).map((g) => [`${g.awayTri}@${g.homeTri}`, Date.parse(g.start)])) });
           prep.lines.push(...XL);
-          console.log(`Christmas: ${XL.length} lines`);
+          console.log(`Christmas: ${XL.length} lines; ${viewX.played.filter((g) => g.d === today).length} of today's games finished`);
         }
       } catch (e) { prep.errors.push(`Christmas: ${e.message}`); }
       // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)

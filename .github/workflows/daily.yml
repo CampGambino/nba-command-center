@@ -25,6 +25,12 @@ on:
     - cron: "0 20 * * *"
     - cron: "30 22 * * *"
     - cron: "40 23 * * *"   # 6:40 PM ET (0.141.6): the 6:30 PM injury report and any late scratches reach the site before 7 PM tips (no build ran 5:30 PM-12:15 AM)
+    # 0.370.86 (the user, 12/22: "Go"): Christmas Day only. Its games tip from noon to 10:30 PM ET and the page's Christmas
+    # lines count the games already finished (christmasLines `played`), but nothing builds between 6:40 PM and 12:15 AM.
+    # Two more builds that evening, 7:45 PM and 10:10 PM ET (12/26 in UTC). Not in the chain's list (tools/build-slots.mjs
+    # reads only the every-day lines), so these two rest on GitHub's schedule; a run with a line the gate does not know builds.
+    - cron: "45 0 26 12 *"
+    - cron: "10 3 26 12 *"
     # 0.128 (the user, 12:06 AM 11/20: "it's past midnight and the games from the day before had been [final] for a
     # while. why is the command center not updated for the next slate?"): nothing built between 5:30 PM and 8 AM.
     # A build after midnight stays on yesterday's slate while one of its games is unfinished (src/espn/slate.js),

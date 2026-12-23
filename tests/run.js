@@ -15386,6 +15386,29 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(t(/^Nikola Jokić has 2 Christmas Day triple-doubles .*Another would put him alone in 2nd$/).length === 1 && L.every((l) => l.kind === "record" && l.applies === true && l.team && l.key),
     "0.370.43: a third Christmas triple-double would put Jokić alone in 2nd (Robertson 4); every line is a record line that applies tonight", L.map((l) => l.text).join(" || "));
   ok(christmasLines({ book: B, careers, season, slate, teamOf: { 1: "PHI" }, names, today: "2026-12-24", nameKey }).length === 0, "0.370.43: no Christmas lines on another day");
+  // 0.370.86 (the user, 12/22: "Go"): the day's finished Christmas games count for the lines of the games that tip after them
+  {
+    const rows2 = rows.map((r) => ({ ...r, pl: { ...r.pl, 4: [0, 1, 34, ...box({ pts: 28, fg3m: 5, ast: 4 })] } })), season2 = seasonOf(rows2);
+    const careers2 = { ...careers, 4: { g: 12, w: 5, l: 7, pts: 217, reb: 50, ast: 74, stl: 16, blk: 4, fg3m: 28, fgm: 72, ftm: 45 } }, names2 = { ...names, 4: "Stephen Curry" };
+    const T0 = Date.parse("2026-12-25T22:00Z"), T1 = Date.parse("2026-12-26T01:00Z");
+    const day = (lb) => [{ d: "2026-12-25", home: "LAL", away: "PHI", hs: 100, as: 98, pl: { 1: ["PHI", ...lb] } }];
+    const go = (o = {}) => christmasLines({ book: B, careers: careers2, season: season2, slate, teamOf: { 1: "PHI", 3: "MIN", 4: "MIN" }, names: names2, finalsWinner: "NYK", today: "2026-12-25", nameKey, ...o });
+    const line = (L2, re) => (L2.find((l) => re.test(l.text)) || {}).text || null, starts = { "PHI@LAL": T0, "OKC@MIN": T1 };
+    const before = go(), after = go({ played: day([20, 7, 6, 1, 0, 2, 8, 3]), starts }), wrongOrder = go({ played: day([20, 7, 6, 1, 0, 2, 8, 3]), starts: { "PHI@LAL": T1, "OKC@MIN": T0 } });
+    const noTimes = go({ played: day([20, 7, 6, 1, 0, 2, 8, 3]) }), td = go({ played: day([20, 10, 10, 1, 0, 0, 8, 3]), starts });
+    const c0 = "Stephen Curry has 28 threes on Christmas Day in 12 games; 4 behind LeBron James (32), the Christmas record: 5 tonight would set the record (he averages 5.0 this season)";
+    // … and when the moved number is the one he is chasing, the line says it moved today (a season of 7 threes a game puts 34 in reach)
+    const season3 = seasonOf(rows.map((r) => ({ ...r, pl: { ...r.pl, 4: [0, 1, 34, ...box({ pts: 30, fg3m: 7, ast: 4 })] } })));
+    const hot = line(go({ season: season3, played: day([20, 7, 6, 1, 0, 2, 8, 3]), starts }), /^Stephen Curry has 28 threes/);
+    const lb = "LeBron James has 142 assists on Christmas Day in 20 games; 3 behind Oscar Robertson (145), the Christmas record: 4 tonight would set the record (he averages 6.4 this season)";
+    ok(line(before, /^Stephen Curry has 28 threes/) === c0 && line(wrongOrder, /^Stephen Curry has 28 threes/) === c0 && line(noTimes, /^Stephen Curry has 28 threes/) === c0
+      && line(after, /^Stephen Curry has 28 threes/) === "Stephen Curry has 28 threes on Christmas Day in 12 games; 3 behind James Harden (31), 2nd on the Christmas list: 4 tonight would pass him (he averages 5.0 this season)"
+      && line(after, /^LeBron James has 142 assists/) === lb && line(before, /^LeBron James has 142 assists/) === lb
+      && hot === "Stephen Curry has 28 threes on Christmas Day in 12 games; 6 behind LeBron James (34, with today's game), the Christmas record: 7 tonight would set the record (he averages 7.0 this season)"
+      && /\(15 by 10 players; Oscar Robertson/.test(line(before, /^Nikola Jokić has 2 Christmas Day triple-doubles/) || "") && /\(16 by 10 players, with today's; Oscar Robertson/.test(line(td, /^Nikola Jokić has 2 Christmas Day triple-doubles/) || ""),
+      "0.370.86: a Christmas line counts the day's finished games that tipped before its own (James's two threes at 5:00 put the record at 34, out of Curry's reach, so his line names Harden's 31; a triple-double earlier in the day is counted), never a game that tips later or its own, and nothing without tip times",
+      JSON.stringify({ before: line(before, /^Stephen Curry has 28 threes/), after: line(after, /^Stephen Curry has 28 threes/), lbAfter: line(after, /^LeBron James has 142 assists/), tdBefore: line(before, /^Nikola Jokić has 2/), td: line(td, /^Nikola Jokić has 2/), hot }));
+  }
   const V = christmasView({ book: B, careers, rows: [...rows, { d: "2026-12-25", h: "LAL", a: "PHI", hs: 110, as: 100, pl: { 1: [1, 1, 36, ...box({ pts: 31, ast: 9 })], 9: [0, 0, 0, ...box({})] } }], teamOf: { 1: "PHI" }, names, today: "2026-12-25" });
   ok(V.players[1].c.join() === "20,11,9,525,145,142,30,14,32,187,119" && V.players[1].t === "PHI" && V.played.length === 1 && V.played[0].pl[1].join() === "PHI,31,0,9,0,0,0,0,0" && !V.played[0].pl[9],
     "0.370.43: christmas.json carries each player's Christmas line and this season's 12/25 box scores (players who played)", JSON.stringify([V.players[1], V.played]));
