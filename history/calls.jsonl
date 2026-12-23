@@ -2262,3 +2262,19 @@
 {"d":"2026-12-21","team":"ORL","player":"Nikola Vučević","what":"record (records): pass Jack Sikma in rebounds","need":10,"got":7,"p":0.055,"hit":false,"stat":"reb","pPlay":0.97,"played":true,"from":"records"}
 {"d":"2026-12-21","team":"PHI","player":"VJ Edgecombe","what":"600 field goals","need":9,"got":4,"p":0.053,"hit":false,"stat":"fgm","pPlay":0.97,"played":true}
 {"d":"2026-12-21","team":"SAS","player":"Stephon Castle","what":"1000 field goals","need":11,"got":9,"p":0.051,"hit":false,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Kyshawn George","what":"1800 points","need":4,"got":23,"p":0.975,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"GSW","player":"Brandin Podziemski","what":"3000 points","need":7,"got":29,"p":0.925,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Trae Young","what":"13000 points","need":5,"got":12,"p":0.881,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Anthony Davis","what":"4600 free throws","need":4,"got":2,"p":0.763,"hit":false,"stat":"ftm","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"DAL","player":"Zaccharie Risacher","what":"200 assists","need":1,"got":2,"p":0.685,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"DAL","player":"Cooper Flagg","what":"800 field goals","need":8,"got":9,"p":0.595,"hit":true,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"OKC","player":"Jared McCain","what":"200 assists","need":2,"got":2,"p":0.424,"hit":true,"stat":"ast","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Bilal Coulibaly","what":"2100 points","need":8,"got":8,"p":0.32,"hit":true,"stat":"pts","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Alex Sarr","what":"700 defensive rebounds","need":7,"got":5,"p":0.246,"hit":false,"stat":"dreb","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Bub Carrington","what":"1800 points","need":13,"got":0,"p":0.194,"hit":false,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2026-12-22","team":"WAS","player":"Deandre Ayton","what":"800 free throws","need":2,"got":0,"p":0.185,"hit":false,"stat":"ftm","pPlay":0.95,"played":false}
+{"d":"2026-12-22","team":"OKC","player":"Shai Gilgeous-Alexander","what":"record (records): 402 blocks","need":2,"got":2,"p":0.159,"hit":true,"stat":"blk","pPlay":0.97,"played":true,"rivalGot":0,"from":"records"}
+{"d":"2026-12-22","team":"GSW","player":"Will Richard","what":"600 points","need":12,"got":15,"p":0.146,"hit":true,"stat":"pts","pPlay":0.95,"played":true}
+{"d":"2026-12-22","team":"TOR","player":"Jamison Battle","what":"200 3-pointers","need":5,"got":3,"p":0.131,"hit":false,"stat":"fg3m","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"GSW","player":"Yaxel Lendeborg","what":"200 field goals","need":11,"got":6,"p":0.096,"hit":false,"stat":"fgm","pPlay":0.97,"played":true}
+{"d":"2026-12-22","team":"DAL","player":"Walter Clayton Jr.","what":"200 rebounds","need":6,"got":1,"p":0.083,"hit":false,"stat":"reb","pPlay":0.97,"played":true}
