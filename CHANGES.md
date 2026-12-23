@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.103 (2026-12-23): Players vs the top teams says it in rows, not paragraphs
+
+- **What:** `docs/defenses.html`, the players' two tabs. (a) "Lopsided tonight" is no longer a paragraph a game: each line is a row of the Stands out box (`site/standout.js`): who, the game and the group, two bars, his points against the group in bold and his points in his other games; the biggest gap first, six in sight and the rest behind "N more". The sentence is the row's tooltip. (b) The Stands out picks are the same rows (a pick made for its shooting draws FG%). (c) The explainer is one line, the group's teams; how the table is counted opens on a tap.
+- **Why:** the user, 12/23, item 9 of his review: "for the players vs top teams/defenses, i still dont know why it is flooded with text at the top. what value is it providing? realize that no one is going to read all that text. the pertinent iformation needs to be apparant and concise, not just this page but all pages". The row is the one he picked on 12/16 ("im good with the stands out box proposal").
+- **Test:** 1 new in `tests/run.js` (a row made the page's way from an edge's numbers; a shooting pick; the page's code; every player line in today's `edges.json` carries the numbers a row needs). Suite with the notes PDFs 2,202 passed, 0 failed, snapshot unchanged. `check-pages` opens the page.
+- **Measured (today's data, a phone-width page):** the table's first row was about 1,750 px down the page and is now about 1,600 with six lopsided rows and six Stands out rows above it; the 13 lines of tonight take 6 rows and a "7 more". Looked at at 430 and 1,200 px wide.
+- **Unproven / not done:** the teams' tabs and the Scoring by type tab keep their sentences (their lines carry no numbers to draw yet). "All pages" is a page at a time; this is the first.
+
 ## 0.370.102 (2026-12-23): with/without, back-to-back, usage and shift lines are drawn as two columns
 
 - **What:** `cmp` (the two columns the home page draws for quarter splits) on four more kinds of line; their sentences are unchanged. `situational.js`: a split without a teammate ("Deni Avdija, without Damian Lillard · Without 11 G / With 16 G") and a back-to-back split; what the sentence says of tonight ("He has missed the last 11 games") is the small print. `concepts.js`: a usage move ("Karl-Anthony Towns, usage rate · Last 5 / Previous 22"), his minutes a row only when they moved by a tenth (Claude's number), otherwise in the small print. `shifts.js`: a shift in shooting or a counting stat ("Zion Williamson, field goal percentage · Last 3 / Previous 25"), with the date and the earlier makes in the small print.

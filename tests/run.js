@@ -16255,6 +16255,28 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ wo: wo.length, badWo: wo.filter((l) => !woOk(l)).slice(0, 2).map((l) => [l.text, l.tonight, l.cmp]), av: av && [av.text, av.cmp], U: U.length, badU: U.filter((l) => !usOk(l)).slice(0, 2).map((l) => [l.text, l.cmp]), kat: kat?.cmp, zc, cc }));
 }
 
+// ---------- 0.370.103: Players vs the top teams, the text above the table (his review of 12/23, item 9) ----------
+{
+  await import("../docs/site/standout.js");
+  const { splitRow, splitRowsHtml } = globalThis.CCStand, def = fs.readFileSync(path.join(root, "docs", "defenses.html"), "utf8"), esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // the page's own way of making a row from tonight's edge (edges.json: an item's `cmp`), run on the published file's shape
+  const item = { player: "Cade Cunningham", text: "Cade Cunningham has averaged 18.3 points in 4 games against the top 7 defenses and 26.4 in his other 11 (−8.1), the 5th-biggest drop in the NBA; the Hawks are 4th in defensive rating.",
+    cmp: { head: "Cade Cunningham vs. the top 7 defenses", now: "Those 4", was: "Other 11", rows: [{ k: "pts", l: "Points a game", now: 18.3, was: 26.4 }] } };
+  const n = (x) => Number((String(x).match(/\d+/) || [])[0]), c = item.cmp, v = c.rows[0];
+  const row = splitRow({ player: item.player, text: item.text, sides: [{ label: `DET @ ATL · ${c.head.replace(/^.*? vs\. the /, "")}`, g: n(c.now), pts: v.now }, { label: `in his other ${n(c.was)}`, pts: v.was }] });
+  const cold = splitRow({ player: "Alijah Martin (TOR)", sides: [{ label: "against the top 8 defenses", g: 8, fgm: 12, fga: 33 }, { label: "in his other 19", fgm: 52, fga: 83 }] });
+  const html = splitRowsHtml([{ player: "A", text: "t1", sides: [{ label: "x", g: 3, pts: 10 }, { label: "in his other 9", pts: 20 }] }, { player: "B", text: "t2", sides: [{ label: "y", g: 4, pts: 30 }, { label: "in his other 8", pts: 20 }] }], { esc });
+  const E = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "edges.json"), "utf8")), pl = E.games.flatMap((g) => g.items).filter((i) => i.player && /^(top|bot)/.test(i.cat || ""));
+  ok(row && row.who === "Cade Cunningham" && row.sub === "DET @ ATL · top 7 defenses, 4 games" && row.head === "18.3 points" && row.was === "26.4 points in his other 11" && row.up === false && row.now.width < row.before.width
+    && cold && cold.k === "fg" && cold.head === "36.4% FG" && cold.was === "62.7% FG in his other 19"
+    && html.split(/(?=<div class="so-row")/).length === 2 && /title="t1"/.test(html) && /<b>2\. B<\/b>/.test(html)
+    && pl.length > 0 && pl.every((i) => i.cmp?.rows?.[0] && /^.+ vs\. the /.test(i.cmp.head) && /\d/.test(i.cmp.now) && /\d/.test(i.cmp.was))
+    && /<script src="site\/standout\.js" defer><\/script>/.test(def) && /if \(\(at === "players" \|\| at === "pbottom"\) && TY\.today && G\.length && window\.CCStand\)/.test(def) && /EDGE_ROWS = 6/.test(def) && /<details class="more"><summary>\$\{each\.length - EDGE_ROWS\} more<\/summary>/.test(def)
+    && /<details class="how"><summary>How this is counted<\/summary>/.test(def) && /window\.CCStand\.splitRowsHtml\(so, \{ esc \}\)/.test(def) && !/<b class="lab">Stands out<\/b><ul>\$\{so\.map\(\(x\) => `<li>\$\{x\}<\/li>`\)/.test(def.slice(def.indexOf("async function renderPlayers"))),
+    "vs top teams, the players' tabs (0.370.103; the user, 12/23: \"i still dont know why it is flooded with text at the top. what value is it providing? realize that no one is going to read all that text. the pertinent iformation needs to be apparant and concise\"): tonight's lopsided lines are rows of the Stands out box (who, the game and the group, two bars, his points against the group and in his other games; the biggest gap first, six in sight and the rest behind a tap), the Stands out picks are the same rows, and how the table is counted opens on a tap with only the group's teams left in sight; every player line in today's edges.json carries the numbers a row needs",
+    JSON.stringify({ row, cold, n: pl.length, bad: pl.filter((i) => !i.cmp?.rows?.[0]).slice(0, 2).map((i) => i.text) }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

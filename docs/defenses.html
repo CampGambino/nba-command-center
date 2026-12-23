@@ -90,6 +90,8 @@
   .hi.strong, .lo.strong { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
   .flag { color: var(--warn); }
   .key { color: var(--muted); font-size: 12.5px; margin: 0 4px 8px; }
+  .key details.how { margin-top: 4px; } .key details.how summary, .stand details.more summary { cursor: pointer; color: var(--accent); width: fit-content; }
+  .stand details.more { border-top: 1px solid var(--line); padding-top: 4px; } .stand details.more summary { font-size: 12.5px; }
   .key b.hi, .key b.lo { font-weight: 650; }
   .toggle { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .toggle button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; color: var(--muted); }
@@ -106,6 +108,7 @@
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/standout.js" defer></script>
 </head>
 <body>
 <header>
@@ -352,21 +355,26 @@ async function renderPlayers() {
   let rows = res.rows.filter((x) => !team || x.tri === team);
   {   // 0.216.0: the biggest drops and rises against this group, and the coldest shooting against it (the team filter applies)
     const grp = rec ? `the ${N} ${pb ? "worst" : "best"} records` : `the ${pb ? "bottom" : "top"} ${N} defenses`, so = [];
-    const say = (x) => `<b>${esc(x.name)}</b> (${x.tri}): ${x.vsAvg.toFixed(1)} points a game in ${x.vsGp} against ${grp}, ${x.restAvg.toFixed(1)} in his other ${x.restGp} (${sg(x.gap)})`;
-    rows.filter((x) => x.gap <= -4).slice(0, 3).forEach((x) => so.push(say(x)));
-    rows.filter((x) => x.gap >= 4).slice(-2).reverse().forEach((x) => so.push(say(x)));
-    const cold = rows.filter((x) => x.vsFg.t >= 30 && x.fgGap != null && x.fgGap <= -8 && !so.some((t) => t.includes(`<b>${esc(x.name)}</b>`))).sort((a, b) => a.fgGap - b.fgGap)[0];
-    if (cold) so.push(`<b>${esc(cold.name)}</b> (${cold.tri}) shoots ${fgp(cold.vsFg)} against ${grp} (${cold.vsFg.m}-${cold.vsFg.t}) and ${fgp(cold.restFg)} against the rest`);
-    $("pstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+    // 0.370.103: the same picks (the three biggest drops, the two biggest rises, the coldest shooting), each a row with
+    // its number drawn in place of a sentence; a pick made for its points draws points, the cold shooter his FG%
+    const say = (x) => `${x.name} (${x.tri}): ${x.vsAvg.toFixed(1)} points a game in ${x.vsGp} against ${grp}, ${x.restAvg.toFixed(1)} in his other ${x.restGp} (${sg(x.gap)})`;
+    const line = (x, shot) => ({ player: `${x.name} (${x.tri})`, name: x.name, text: shot ? `${x.name} (${x.tri}) shoots ${fgp(x.vsFg)} against ${grp} (${x.vsFg.m}-${x.vsFg.t}) and ${fgp(x.restFg)} against the rest` : say(x),
+      sides: [{ label: `against ${grp}`, g: x.vsGp, ...(shot ? {} : { pts: x.vsAvg }), fgm: x.vsFg.m, fga: x.vsFg.t }, { label: `in his other ${x.restGp}`, ...(shot ? {} : { pts: x.restAvg }), fgm: x.restFg.m, fga: x.restFg.t }] });
+    rows.filter((x) => x.gap <= -4).slice(0, 3).forEach((x) => so.push(line(x)));
+    rows.filter((x) => x.gap >= 4).slice(-2).reverse().forEach((x) => so.push(line(x)));
+    const cold = rows.filter((x) => x.vsFg.t >= 30 && x.fgGap != null && x.fgGap <= -8 && !so.some((l) => l.name === x.name)).sort((a, b) => a.fgGap - b.fgGap)[0];
+    if (cold) so.push(line(cold, true));
+    $("pstand").innerHTML = !so.length ? "" : `<div class="stand"><b class="lab">Stands out</b>${window.CCStand ? window.CCStand.splitRowsHtml(so, { esc }) : `<ul>${so.map((l) => `<li>${esc(l.text)}</li>`).join("")}</ul>`}</div>`;
   }
   if (pside === "hold") rows = rows.slice().reverse();
   const shown = team ? rows : rows.slice(0, 40);
   const rk = rec ? (pb ? "rbrank" : "rrank") : pb ? "dbrank" : "drank", topList = [...top].sort((a, b) => r[a][rk] - r[b][rk] || a.localeCompare(b));
+  // 0.370.103: who is in the group stays in sight; how the table is counted opens on a tap ("no one is going to read all that text")
   $("pkey").innerHTML = (rec
     ? `${pb ? "Worst" : "Best"} ${N} records: ${topList.map((t) => `<b>${t}</b> ${r[t].w}-${r[t].l}`).join(" · ")}.${top.size > N ? ` Ties at the cutoff are all in (${top.size} teams).` : ""} `
-    : `${pb ? "Worst" : "Top"} ${N} defenses by points allowed per 100 possessions${pb ? ", most first" : ""}: ${topList.map((t) => `<b>${t}</b> ${r[t].drtg.toFixed(1)}`).join(" · ")}. `) +
-    `Each player's average against them, against the other ${Object.keys(r).length - top.size} teams (the two partition his games), and the gap. ${pside === "fall" ? "Biggest drop first" : "Biggest rise first"}${team ? "" : `, ${shown.length} of ${res.rows.length} qualified players`}. ` +
-    `Qualified: ${POOL_MIN_PPG}+ points a game, ${res.minVs}+ games against them and ${res.minRest}+ against the rest (${POOL_MIN_SIDE}, or half of what is typical among these players on the smaller side, whichever is more; ${res.quiet} score less, ${res.oneSided} have too few on one side). FG% is makes over attempts. Small samples: a player meets each team 2-4 times a season.`;
+    : `${pb ? "Worst" : "Top"} ${N} defenses${pb ? ", most allowed first" : ""}: ${topList.map((t) => `<b>${t}</b> ${r[t].drtg.toFixed(1)}`).join(" · ")}. `) +
+    `<details class="how"><summary>How this is counted</summary>${rec ? "" : "Defenses are ranked by points allowed per 100 possessions. "}Each player's average against them, against the other ${Object.keys(r).length - top.size} teams (the two partition his games), and the gap. ${pside === "fall" ? "Biggest drop first" : "Biggest rise first"}${team ? "" : `, ${shown.length} of ${res.rows.length} qualified players`}. ` +
+    `Qualified: ${POOL_MIN_PPG}+ points a game, ${res.minVs}+ games against them and ${res.minRest}+ against the rest (${POOL_MIN_SIDE}, or half of what is typical among these players on the smaller side, whichever is more; ${res.quiet} score less, ${res.oneSided} have too few on one side). FG% is makes over attempts. Small samples: a player meets each team 2-4 times a season.</details>`;
   $("ptab").innerHTML = `<tr><th>Player</th><th>Team</th><th class="num">GP</th><th class="num">Season</th><th class="num">FG%</th><th class="num">vs ${pb ? "worst" : "top"} ${N}${rec ? " rec" : ""}</th><th class="num">FG%</th><th class="num">GP</th><th class="num">vs rest</th><th class="num">FG%</th><th class="num">GP</th><th class="num">Pts gap</th><th class="num">FG% gap</th></tr>` +
     (shown.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${x.tri}</td><td class="num">${x.gp}</td><td class="num">${x.avg.toFixed(1)}</td><td class="num" title="${x.fg.m}-${x.fg.t}">${fgp(x.fg)}</td><td class="num"><b>${x.vsAvg.toFixed(1)}</b></td><td class="num" title="${x.vsFg.m}-${x.vsFg.t}">${fgp(x.vsFg)}</td><td class="num">${x.vsGp}</td><td class="num">${x.restAvg.toFixed(1)}</td><td class="num" title="${x.restFg.m}-${x.restFg.t}">${fgp(x.restFg)}</td><td class="num">${x.restGp}</td><td class="num ${x.gap <= -3 ? "lo" : x.gap >= 3 ? "hi" : ""}"><b>${sg(x.gap)}</b></td><td class="num ${x.fgGap != null && x.fgGap <= -5 ? "lo" : x.fgGap >= 5 ? "hi" : ""}">${sg(x.fgGap)}</td></tr>`).join("") || `<tr><td class="empty" colspan="13">No qualified players.</td></tr>`);
 }
@@ -423,6 +431,22 @@ async function tonightEdges() {
   if (view !== at) return;
   const G = (TY.games || []).map((g) => ({ ...g, items: (g.items || []).filter(t[1]) })).filter((g) => g.items.length);
   const tops = /^(teams|players)$/.test(at) && (TY.topDefenses || []).length ? ` (top ${TY.topDefenses.length} defenses: ${TY.topDefenses.join(", ")})` : "";
+  // 0.370.103 (the user, 12/23, of this block on the players' tab, eight games of sentences: "i still dont know why it is
+  // flooded with text at the top. what value is it providing? realize that no one is going to read all that text. the
+  // pertinent iformation needs to be apparant and concise"): on the players' tabs each line is a row of the Stands out
+  // box (site/standout.js, his pick of 12/16): who and which game, the group and his games against it, two bars, his
+  // points against the group in bold and his points in his other games under them; the biggest gap first. The sentence
+  // is the row's tooltip. The other tabs keep their sentences for now.
+  if ((at === "players" || at === "pbottom") && TY.today && G.length && window.CCStand) {
+    const n = (x) => Number((String(x).match(/\d+/) || [])[0]);
+    const rows = G.flatMap((g) => g.items.map((i) => { const c = i.cmp, v = c?.rows?.[0];
+      return v ? { player: i.player, text: i.text, gap: Math.abs(v.now - v.was), sides: [{ label: `${g.away} @ ${g.home} · ${c.head.replace(/^.*? vs\. the /, "")}`, g: n(c.now), pts: v.now }, { label: `in his other ${n(c.was)}`, pts: v.was }] }
+        : { player: i.player, text: i.text, gap: 0 }; })).sort((x, y) => y.gap - x.gap);
+    // the first EDGE_ROWS rows in sight, the rest behind a tap (the number is Claude's)
+    const each = window.CCStand.splitRowsHtml(rows, { esc }).split(/(?=<div class="so-row")/), EDGE_ROWS = 6;
+    el.innerHTML = `<div class="stand"><b class="lab">Lopsided tonight · ${t[0]}: the biggest gap first</b>${each.slice(0, EDGE_ROWS).join("")}${each.length > EDGE_ROWS ? `<details class="more"><summary>${each.length - EDGE_ROWS} more</summary>${each.slice(EDGE_ROWS).join("")}</details>` : ""}</div><p class="key">Every kind of tonight's edges in one place: <a href="./#matchups">Matchup edges tonight</a>.</p>`;
+    return;
+  }
   el.innerHTML = TY.today && G.length ? `<div class="key"><b>Lopsided tonight · ${t[0]}</b>${tops}:<br>${G.map((g) => `<b>${g.away} @ ${g.home}</b>: ${g.items.map((i) => esc(i.text)).join(" ")}`).join("<br>")}<br><span class="small">Every kind of tonight's edges in one place: <a href="./#matchups">Matchup edges tonight</a>.</span></div>` : "";
 }
 function showView() {
