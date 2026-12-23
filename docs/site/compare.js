@@ -1,0 +1,97 @@
+/**
+ * The parts every comparison table shares (0.370.107): a table that sets one group of games against another.
+ *
+ * The user, 12/23, of the Players vs the top teams page and of Scoring by type: "the vs top teams and defenses is slightly
+ * better, but it also looks redundant. how can we preserve the complete data and highlight the important data without being
+ * too redundant across the website? … it's not one that applies to one, it's one that applies to all within that category.
+ * keep iterating and find ways to present the information that matters, understanding league average, standard deviation,
+ * and past game logs or averages that elevate or tarnish the current state." Of the five figures of 12/23 (one table marked
+ * in place and no Stands out box; the biggest gap first with the clearest a tap away; the tonight pages keep the sentence
+ * and the table pages drop their copies): "Well go with your proposals".
+ *
+ * What is here, so every page of the category reads the same:
+ *   yardstick(values)            the league's own row: how many, the average, and the spread (sample standard deviation)
+ *   clarity(gap, sd, nA, nB)     how clear a gap between two sets of games is: the gap over what the player's (or team's)
+ *                                own game-to-game spread gives by chance on that many games; CLEAR sets the words
+ *   clarityHtml(c)               three dots and the word
+ *   stripHtml({...})             the games themselves as dots on one axis, a tick at the usual, a band of the normal range
+ *   badgeHtml(text, kind)        "vs MEM tonight" / "out tonight" on a row (in place of a block of tonight's lines above)
+ *   css()                        the styles, added to the page once
+ *
+ * CLEAR's numbers are Claude's (12/23), the user's to move: a gap twice its chance spread or more is "solid" and the row is
+ * marked; three times is "strong"; under 1.3 times is "noise" and the row is grey. The spread used is over all of his games,
+ * both sides together, which reads a real split as a little less clear than it is (the conservative side).
+ *
+ * A plain script, as site/standout.js: window.CCCompare.
+ */
+(function (root) {
+  const CLEAR = { strong: 3, solid: 2, weak: 1.3 };
+  const WORDS = ["noise", "weak", "solid", "strong"];
+  const fin = (x) => x != null && x !== "" && Number.isFinite(Number(x));
+  const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
+  const spread = (a) => { if (a.length < 2) return null; const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+  const yardstick = (values) => { const v = (values || []).filter(fin).map(Number); return { n: v.length, mean: mean(v), sd: spread(v) }; };
+  const rnd = (x) => (Math.round(Math.abs(Number(x)) * 10) / 10).toFixed(1);
+  const f1 = (x) => (!fin(x) ? "–" : (Number(x) < 0 && Number(rnd(x)) !== 0 ? "−" : "") + rnd(x));
+  const sg = (x) => (!fin(x) ? "–" : Number(rnd(x)) === 0 ? "0.0" : (Number(x) > 0 ? "+" : "−") + rnd(x));
+  const escDef = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  /** How clear a gap is. sd: the spread of one game; nA, nB: the games on each side. null when it cannot be said. */
+  function clarity(gap, sd, nA, nB) {
+    if (!fin(gap) || !(sd > 0) || !(nA > 0) || !(nB > 0)) return null;
+    const chance = sd * Math.sqrt(1 / nA + 1 / nB), t = gap / chance, a = Math.abs(t);
+    const level = a >= CLEAR.strong ? 3 : a >= CLEAR.solid ? 2 : a >= CLEAR.weak ? 1 : 0;
+    return { t, chance, level, word: WORDS[level], clear: level >= 2, noise: level === 0 };
+  }
+  function clarityHtml(c, o = {}) {
+    if (!c) return `<span class="cc-sig cc-noise" title="Too few games to say">–</span>`;
+    const tip = o.title || `The gap is ${rnd(c.t)} times what his own game-to-game spread gives by chance on this many games (±${rnd(c.chance)})`;
+    return `<span class="cc-sig cc-${c.word}" title="${escDef(tip)}"><span class="cc-dots">${"●".repeat(c.level)}${"○".repeat(3 - c.level)}</span> <small>${c.word}</small></span>`;
+  }
+  /**
+   * The games as dots. games: [{ v, label }] · usual: the tick (his average in his other games) · sd: half the band's
+   * width (his own spread) · max: the right end of the axis, the same for every row of a table so rows compare.
+   */
+  function stripHtml({ games = [], usual = null, sd = null, max = 50, esc = escDef } = {}) {
+    const X = (v) => Math.max(0, Math.min(100, (100 * v) / (max || 1)));
+    const lo = fin(usual) && sd > 0 ? usual - sd : null, hi = fin(usual) && sd > 0 ? usual + sd : null;
+    const band = lo == null ? "" : `<i class="cc-band" style="left:${X(lo).toFixed(1)}%;width:${(X(hi) - X(lo)).toFixed(1)}%"></i>`;
+    const tick = fin(usual) ? `<i class="cc-tick" style="left:${X(usual).toFixed(1)}%"></i>` : "";
+    const dots = games.filter((g) => fin(g.v)).map((g) => `<i class="cc-dot${lo != null && g.v < lo ? " lo" : hi != null && g.v > hi ? " hi" : ""}" style="left:${X(g.v).toFixed(1)}%"></i>`).join("");
+    return `<span class="cc-strip" title="${esc(games.map((g) => g.label).filter(Boolean).join(" · "))}">${band}${tick}${dots}</span>`;
+  }
+  const badgeHtml = (text, kind = "tonight", esc = escDef) => `<em class="cc-badge cc-${kind}">${esc(text)}</em>`;
+
+  const CSS = `
+  .cc-lead { font-size: 15px; margin: 0 4px 10px; } .cc-lead b { font-weight: 700; } .cc-lead .small { color: var(--muted); font-size: 12.5px; }
+  .cc-strip { position: relative; display: block; height: 16px; width: 190px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
+  .cc-strip .cc-band { position: absolute; top: 3px; height: 10px; background: color-mix(in srgb, var(--muted) 28%, transparent); border-radius: 3px; }
+  .cc-strip .cc-tick { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: var(--text); }
+  .cc-strip .cc-dot { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--muted); opacity: .9; }
+  .cc-strip .cc-dot.lo { background: var(--bad); } .cc-strip .cc-dot.hi { background: var(--good); }
+  .cc-sig { white-space: nowrap; } .cc-sig .cc-dots { letter-spacing: 1px; } .cc-sig small { font-size: 12px; }
+  .cc-sig.cc-strong, .cc-sig.cc-solid { color: var(--accent); } .cc-sig.cc-weak { color: var(--muted); } .cc-sig.cc-noise { color: var(--faint); }
+  .cc-badge { font-style: normal; font-size: 11.5px; border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
+  .cc-badge.cc-tonight { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+  .cc-badge.cc-out { background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
+  table.cc tr.cc-lg td { font-style: italic; color: var(--muted); background: var(--panel2); }
+  table.cc tr.cc-hot td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  table.cc tr.cc-dim td, table.cc tr.cc-dim td b { color: var(--faint); font-weight: 500; }
+  table.cc tr.cc-pick td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  table.cc tr.cc-sep td { background: var(--panel2); color: var(--muted); font-size: 12px; padding-top: 4px; padding-bottom: 4px; }
+  table.cc tr.cc-row { cursor: pointer; } table.cc tr.cc-log td { background: var(--panel2); font-size: 12.5px; color: var(--muted); white-space: normal; }
+  table.cc td small { color: var(--muted); font-size: 11.5px; margin-left: 4px; font-weight: 400; } table.cc td .cc-tri { color: var(--muted); margin-left: 4px; }
+  table.cc tr.cc-lg td { white-space: normal; } table.cc tr.cc-log td > div { position: sticky; left: 10px; max-width: min(calc(100vw - 64px), 760px); }
+  @media (max-width: 600px) {
+    table.cc td, table.cc th { padding-left: 6px; padding-right: 6px; } table.cc td:first-child { max-width: 136px; }
+    table.cc td small { display: block; margin-left: 0; } .cc-strip { width: 150px; }
+    table.cc td .cc-badge { display: block; width: fit-content; margin: 3px 0 0; }
+  }
+  `;
+  function css() {
+    if (typeof document === "undefined" || document.getElementById("cc-compare-css")) return;
+    const s = document.createElement("style"); s.id = "cc-compare-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  root.CCCompare = { CLEAR, mean, spread, yardstick, clarity, clarityHtml, stripHtml, badgeHtml, css, f1, sg };
+})(typeof window !== "undefined" ? window : globalThis);

@@ -169,6 +169,17 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
       rows: gs.map((r) => [md(r.d), resultFor(r, off), r.m[r.h === off ? 0 : 1][c.i]]) } : null;
   };
   const withTable = (item, table) => (table ? { ...item, table } : item);
+  // 0.370.107 (the user, 12/23: "how can we preserve the complete data and highlight the important data without being too
+  // redundant across the website? … past game logs or averages that elevate or tarnish the current state"; of the figures:
+  // "Well go with your proposals"): a player's line against a group of teams carries the games behind it, and the way to
+  // his one row among every player (defenses.html, opened on the size of group the sentence used, his row first). The
+  // sentence stays on the tonight pages; the table page no longer prints a copy of it.
+  const groupTable = (x, g) => {
+    const gs = (PGs?.players?.[x.id]?.games || []).filter((m) => g.set.has(m.opp));
+    return gs.length ? { title: `${x.name} against the ${g.label} this season (${r1(x.restAvg)} points a game in his other ${x.restGp})`, cols: ["Date", "Game", "MIN", "PTS", "FG"],
+      rows: gs.map((m) => [md(m.d), `${m.home ? "vs" : "@"} ${m.opp}`, Math.round(m.min), m.pts, `${m.fgm}-${m.fga}`]),
+      link: `defenses.html?view=${g.side === "top" ? "players" : "pbottom"}&pby=${g.by}&pn=${g.N}&p=${encodeURIComponent(x.name)}`, linkText: "His row among every player" } : null;
+  };
   const out = [];
   for (const g of tonight) {
     const items = [];
@@ -252,7 +263,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
       for (const [name, hs] of Object.entries(hits)) {
         hs.sort((a, b) => b.s - a.s);
         const [h, ...more] = hs, x = h.x;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
+        items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: off, player: name, cat: h.g.cat, cats: hs.map((y) => y.g.cat), tag: `${h.g.tag(h.g.N)} · ${name}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
           out: { place: h.i + 1, of: h.g.drops.length + h.g.rises.length },   // 0.263.0: the Nth-biggest drop or rise among every qualified player
           // 0.370.28 (the user, 12/18, of the grid under "RJ Barrett, second halves": "the format for quarter and half scoring
           // could apply to other stat comparisons overtime like the top/bottom records, winning/losing teams, home/road,
@@ -263,7 +274,7 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
             sub: `${sgn(x.gap)}: the ${nth(h.i)}biggest ${h.word} in the NBA${among(h)}. ${oppWord(h.g, def).replace(/^the /, "The ")}`,
             rows: [{ k: "pts", l: "Points a game", now: Math.round(x.vsAvg * 10) / 10, was: Math.round(x.restAvg * 10) / 10 }] },
           text: `${name} has averaged ${r1(x.vsAvg)} points in ${x.vsGp} games against the ${h.g.label} and ${r1(x.restAvg)} in his other ${x.restGp} (${sgn(x.gap)}), the ${nth(h.i)}biggest ${h.word} in the NBA${among(h)}; ${oppWord(h.g, def)}.` +
-            more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}${among(y)}); ${oppWord(y.g, def)}.`).join("") });
+            more.map((y) => ` Against the ${y.g.label}: ${r1(y.x.vsAvg)} in ${y.x.vsGp} (${sgn(y.x.gap)}, the ${nth(y.i)}biggest ${y.word}${among(y)}); ${oppWord(y.g, def)}.`).join("") }, groupTable(x, h.g)));
       }
       if (teamHits.length) {
         teamHits.sort((a, b) => b.s - a.s);
