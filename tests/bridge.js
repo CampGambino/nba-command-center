@@ -123,6 +123,17 @@ export async function bridgeChecks(ok, root, deps = {}) {
     ok(pre.length === 4 && pre.every((k) => k.includes("MIA-BOS")) && c0.text === "Pre one: 30+ points in 8 straight" && /STREAK/.test(c0.icon) && c0.live === false && c0.gameScore === "Pre-game",
       "bridge v2: a game before tip-off gets its top storylines as cards (v75: as many as the slate allows); a live game gets none of them", pre.join(" ") + " | tonight=" + JSON.stringify(tp.ctx.CC_BRIDGE.state.tonightError));
   }
+  // v114 (the user's rule, in NBA Live's note of 12/23: no "N to go" on a card, in any wording): the site's own card words
+  // (tonight.json `cards`) are what a pre-game card says; the page's `lines` only when a file has no `cards`
+  {
+    const keep = tonightData.games, mia = keep[1];
+    tonightData.games = [{ ...mia, lines: [L("milestone", "Trae Young: 5 points from 13,000 career points"), L("team", "A second line")], cards: [{ kind: "milestone", text: "Trae Young (12,995 points): nearing 13,000 career points" }, { kind: "team", text: "A second line" }] }];
+    const tc = run({ games: games.filter((g) => g.status !== "live" && g.status !== "final") }); await flush(); tc.ctx.runAlertChecks(); await flush();
+    const got = [...tc.cards.entries()].filter(([k]) => k.startsWith("cc-pre-")).map(([k, c]) => `${k.split("-").pop()} ${c.icon} ${c.text}`);
+    tonightData.games = keep;
+    ok(JSON.stringify(got) === JSON.stringify(["0 🎯 IN REACH Trae Young (12,995 points): nearing 13,000 career points", "1 📈 TEAM STREAK A second line"]),
+      "bridge v114: a pre-game card says the site's card words (where he stands and the mark), not the page's countdown", JSON.stringify(got));
+  }
   // v75 (the user's request through NBA Live's session, 12/8: "scale the pre-game card cap to the slate … share a budget of
   // 24 pre-game cards a night across the slate's games, at least 3 and at most 8 per game. 2 or 3 games: 8 each; 4 games: 6
   // each; 5 games: 5 each; 6 or 7 games: 4 each; 8 or more: 3 each, as today … Count every game on the slate … keep leaving
@@ -512,7 +523,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         ok(first && first.t === 3 * 720 + 420 && first.wt === T0 && refresh.t === first.t && refresh.wt === first.wt && refresh.text === first.text
           && moved.wt === T0 + 10 * 60e3 && moved.t === 3 * 720 + 630 && /27 threes/.test(moved.text) && again.wt === T0 + 11 * 60e3 && again.t === 4 * 720 && again.stage === undefined
           && Object.keys(JSON.parse(mem["cc-bridge-stamps"])).includes("cc-tm-tm1-BOS-most-fg3m-near")
-          && /stage: \(per > 4 \? "ot" \+ per \+ " " : ""\) \+ \(us > them \? "leads " : "trails "\) \+ \(left > 120 \? 0 : left > 60 \? 1 : left > 30 \? 2 : 3\)/.test(src) && /"stage" in card \? "stage " \+ card\.stage : String\(card\.text/.test(src),
+          && /stage: \(per > 4 \? "ot" \+ per \+ " " : ""\) \+ \(us > them \? "leads " : "trails "\) \+ \(left > 120 \? 0 : left > 60 \? 1 : left > 30 \? 2 : 3\)/.test(src) && /"stage" in card \? "stage " \+ card\.stage : String\(card\.icon \|\| ""\) \+ "\|" \+ String\(card\.text/.test(src),
           "bridge v95 (the user, 12/18: \"I don't know if the events are appearing in chronological order based on real time\"; of the streak card: \"it means more as time dwindles down closer to the point where the streak is about to end\"; NBA Live's notes: \"send wt and t on every card, with the same values on every re-send\"): a card with no time of its own gets the moment its words were first seen (the wall clock and the game's seconds); after a refresh, minutes later, the same words go out with the same time; new words get a new time; the final's words get the final's; the streak-on-the-line card is timed by its stage (2:00, 1:00, 0:30, overtime, a change of lead), not by every tick",
           JSON.stringify([first && [first.t, first.wt - T0], refresh && [refresh.t, refresh.wt - T0], moved && [moved.t, moved.wt - T0, moved.text], again && [again.t, again.wt - T0]]));
       }
@@ -1793,7 +1804,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 113,
+        && r.ctx.CC_BRIDGE.version === 114,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -1834,6 +1845,19 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && d2 && d2.icon === "🏆 TIES NBA HIGH" && /tied with ATL for the most in the NBA/.test(d2.text),
         "bridge v110: the NBA-high card for wins from 10 down (and losses after leading by 10) counts tonight's other finals: two teams reaching 8 on one night are tied, neither is \"the most in the NBA (next: …, 7)\"",
         JSON.stringify({ a2: a2 && [a2.icon, a2.text], d2: d2 && [d2.icon, d2.text] }));
+    }
+    // v114 (NBA Live's note of 12/23 on v113: "when another team draws level, 'NBA HIGH' becomes 'TIES NBA HIGH'. I ran your
+    // stampFor with the same stage and the two icons: new time"): the icon is no part of a staged card's time
+    {
+      const ls = {}, store = { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } };
+      const det = { id: "gF2", status: "live", period: 4, clock: "1:00", away: { tricode: "GSW", score: 100, linescores: [30, 25, 25, 20], biggestLead: 12 }, home: { tricode: "DET", score: 104, linescores: [20, 25, 29, 30], biggestLead: 5 }, plays: [], boxscore: { away: [], home: [] } };
+      const K = "cc-flowhigh-gF-ATL-comeback10", rI = run({ games: [fin()[0], det], extra: { localStorage: store } }); await flush(); rI.ctx.runAlertChecks(); await flush();
+      const look = () => ({ icon: rI.cards.get(K)?.icon, wt: rI.cards.get(K)?.wt, kept: JSON.stringify(JSON.parse(ls["cc-bridge-stamps"] || "{}")[K] || null) });
+      const one = look(); await new Promise((f) => setTimeout(f, 8));
+      det.status = "final"; det.clock = "0:00"; rI.ctx.runAlertChecks(); await flush(); rI.ctx.runAlertChecks(); await flush();
+      const two = look();
+      ok(one.icon === "🏆 NBA HIGH" && two.icon === "🏆 TIES NBA HIGH" && one.wt != null && one.wt === two.wt && one.kept === two.kept && /"stage count 8"/.test(one.kept),
+        "bridge v114: the NBA-high card keeps its time when another team drawing level changes only its icon (NBA HIGH to TIES NBA HIGH; NBA Live's note of 12/23)", JSON.stringify({ one, two }));
     }
     // a smaller deficit (9) is no card; a team below the high isn't either
     const r2 = run({ games: fin({ away: { tricode: "PHI", score: 98, linescores: [], biggestLead: 9 } }) }); await flush(); r2.ctx.runAlertChecks(); await flush();
@@ -1932,6 +1956,16 @@ export async function bridgeChecks(ok, root, deps = {}) {
       ok(most.length === 1 && !(lalNow && /^📊 MOST/.test(lalNow.icon)) && /^MIA — 155 points with 2:00 left: already the most points by any team this season \(was 152, LAL tonight vs ATL\)/.test(most[0]),
         "bridge v110: a season team mark reads a game still going on: with LAL at 152 and MIA at 155 on one night, both past the season's 151, only Miami's card says the most (and names the Lakers' 152 as what it passed)",
         JSON.stringify({ most, lal: (rT.cards.get("cc-sm-gTL-LAL-most-pts") || {}).icon || null }));
+    }
+    // v114: another live game reaching the same number turns MOST THIS SEASON into ON TRACK; the Lakers' own 152 has not moved, nor has the card
+    {
+      const other = { id: "gTL2", status: "live", period: 4, clock: "2:00", away: { tricode: "MIA", score: 140, linescores: [] }, home: { tricode: "ORL", score: 120, linescores: [] }, plays: [], boxscore: { away: [], home: [] } };
+      const rT = run({ games: [JSON.parse(JSON.stringify(G)), other] }), K = "cc-sm-gTL-LAL-most-pts"; await flush(); rT.ctx.runAlertChecks(); await flush();
+      const look = () => ({ icon: rT.cards.get(K)?.icon, wt: rT.cards.get(K)?.wt }), one = look(); await new Promise((f) => setTimeout(f, 8));
+      other.away.score = 152; rT.ctx.runAlertChecks(); await flush(); rT.ctx.runAlertChecks(); await flush();
+      const two = look();
+      ok(one.icon === "📊 MOST THIS SEASON" && two.icon === "👀 ON TRACK: MOST THIS SEASON" && one.wt != null && one.wt === two.wt,
+        "bridge v114: a season team mark keeps its time when another live game reaches the same number and only its icon changes (MOST THIS SEASON to ON TRACK)", JSON.stringify({ one, two }));
     }
     const r = run({ games: [G] }); await flush(); r.ctx.runAlertChecks(); await flush();
     const at = (k) => r.cards.get(k);

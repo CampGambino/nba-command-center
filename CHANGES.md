@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.94, bridge v114 (2026-12-23): the pre-game cards don't count down; a staged card keeps its time when its icon changes
+
+- **What:** new `src/anticipate/cardtext.js`: the words of NBA Live's pre-game cards, written by the build into `tonight.json` as each game's `cards` (up to 8): his total and the mark ("James Harden (9,057 assists): chasing Isiah Thomas (9,061) for 10th in NBA history", was "5 assists from passing …"), for milestones, records, runs, series, 50-40-90 and team notes; a notes card whose chase one of the game's own cards tells is left out and the next line moves up. The page's `lines` are unchanged. `docs/bridge/cc-bridge.js`, bridge v114: the pre-game cards read `cards` (`lines` when a file has none), and `stampFor` leaves the icon out of a card that has a `stage`. The build logs any card that still counts down.
+- **Why:** NBA Live's note of 12/23, point 4 ("Trae Young: 5 points from 13,000 career points"; the user's rule: no "N to go" on a card, in any wording), planned to the user and his "Go", 8:50 AM; in the same message NBA Live's answer on point 3: "another game can still change the icon … when a card has a stage, leave the icon out of the words … ship it before the first tip".
+- **Test:** 5 new: 3 in `tests/bridge.js` (a pre-game card says the site's card words; the NBA-high card and a season team mark keep their time when only the icon changes) and 2 in `tests/run.js` (ten real sentences and four left alone; one chase, one card). The three bridge tests fail on v113.
+- **Measured:** every pre-game line of the season (758 builds, 39 nights, 2,801 lines): 182 reworded, none left counting down. Tonight's 15 games, built locally: 11 card places differ, 5 of them among the 45 shown (Harden twice: the notes card goes and Anthony Davis and the Cavaliers' 17 straight over Washington move up; Jokić; Curry).
+- **Unproven / not done:** unseen in NBA Live. "One more tonight would make him the third …" and "his next 35-point game would be his 160th" say what the next game does, not a distance, and stay: his to say. A notes wording not met this season may slip through; the build's log names it. Points 5 and 6 of the note are next. v113 is the previous file.
+
 ## 0.370.93, bridge v113 (2026-12-23): three cards keep their time when only another game's number moves
 
 - **What:** `docs/bridge/cc-bridge.js`, bridge v113: the top-duo card (`stage: "pair <its count>"`), the NBA-high card for comebacks and blown leads (`stage: "count <its count>"`) and the season team marks (`stage: "own <its number>"`) carry a stage, which `stampFor` reads in place of the words.

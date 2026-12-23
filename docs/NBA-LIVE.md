@@ -203,7 +203,8 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   card NBA Live ends and trims in one pass, before the bridge's checks run, is not sent again. If any of the three
   changes, say so first.
 - **Pre-game cards** (`cc-pre-<date>-<away>-<home>-<n>`, `gameScore` "Pre-game"): each game's storylines from
-  `data/tonight.json`, best first, leaving out `bg` and `siteOnly` lines, all taken down when the night's first game tips.
+  `data/tonight.json` (since v114 its `cards`, each `{ kind, text }` in a card's words, no countdown; `lines`, the page's
+  sentences, only when a file has no `cards`), best first, leaving out `bg` and `siteOnly` lines, all taken down when the night's first game tips.
   How many a game (v75, the user's request of 12/8): a budget of 24 a night shared across every game on the slate, rounded
   up, at least 3 and at most 8: 1 to 3 games 8 each, 4 games 6, 5 games 5, 6 or 7 games 4, 8 or more 3 (3 a game until
   v75). Rounded up, five games make 25 and seven make 28. `tonight.json` holds 8 lines a game, `siteOnly` ones included, so a
@@ -336,6 +337,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v114 (0.370.94; NBA Live's notes of 12/23):** no new key. (a) The pre-game cards (`cc-pre-…`) no longer count down: their
+  words are the site's own, `cards` in `data/tonight.json` ("Trae Young (12,995 points): nearing 13,000 career points", "James
+  Harden (9,057 assists): chasing Isiah Thomas (9,061) for 10th in NBA history"), and a notes card whose chase another card
+  of the same game tells is not made. (b) A card with a `stage` keeps its time when only its icon changes (`cc-flowhigh-…`:
+  NBA HIGH to TIES NBA HIGH; `cc-sm-…`: MOST THIS SEASON to ON TRACK). A stamp stored by v113 or earlier for such a card is
+  read as new once.
   **v113 (0.370.93; NBA Live's note of 12/23, point 3):** no new key or field. `cc-duo-…`, `cc-flowhigh-…` and the
   season team marks (`cc-sm-…`) carry a `stage` made of the card's own number, so a change in another game's count
   changes their words but not their time (`wt`, `t`).
@@ -597,7 +604,7 @@ cards built on it are not made. The fields read from each are in [DATA.md](DATA.
 | File | For |
 |---|---|
 | `data/watch.json` | Chases and passes from the teams' game notes (the main file) |
-| `data/tonight.json` | Each game's storylines before tip-off; the big names |
+| `data/tonight.json` | Each game's storylines before tip-off (`lines` for the page, `cards` for the pre-game cards); the big names |
 | `data/records.json` | Career records: all-time lists, round numbers, franchise and NBA Cup marks |
 | `data/flowstats.json` | This season's best quarters and halves, foul trouble, leads lost; `quarterTop`, the best quarters since 1996-97 through last season (v90) |
 | `data/teammarks.json` | Each franchise's single-game team marks |

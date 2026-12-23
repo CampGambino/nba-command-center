@@ -113,7 +113,7 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
   // 0.289.0 (bridge v75): the lines that become NBA Live's pre-game cards, as the bridge picks them: not bg or siteOnly,
   // best first, PRE_CARDS(games on the slate) a game (it was the first 3 lines)
   const nGames = (data.tonight?.games || []).length;
-  for (const g of data.tonight?.games || []) for (const [i, l] of (g.lines || []).filter((x) => !x.bg && !x.siteOnly).slice(0, PRE_CARDS(nGames)).entries()) spots.push([`line ${i + 1} of ${g.away} at ${g.home} (a pre-game card in NBA Live)`, l]);
+  for (const g of data.tonight?.games || []) for (const [i, l] of (g.cards || (g.lines || []).filter((x) => !x.bg && !x.siteOnly)).slice(0, PRE_CARDS(nGames)).entries()) spots.push([`line ${i + 1} of ${g.away} at ${g.home} (a pre-game card in NBA Live)`, l]);
   for (const [where, l] of spots) {
     const st = isGone(l);
     if (st) add("out", `${where} is about ${l.player}, who is listed ${String(st).toLowerCase()} tonight: "${String(l.text).slice(0, 90)}"`);

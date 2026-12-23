@@ -2111,6 +2111,7 @@ try {
 // from the published Watch List plus the trends and leaders data written above.
 {
   const { tonightStorylines } = await import("../src/anticipate/tonight.js");
+  const { preCards, countsDown } = await import("../src/anticipate/cardtext.js");   // 0.370.94: the pre-game cards' own words
   const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, "docs", "data", f), "utf8"));
   try {
     const watch = rd("watch.json");
@@ -2140,7 +2141,7 @@ try {
     // 0.188.0: each team's last three seasons, for reading a team line against the team (src/anticipate/weigh.js)
     try { const { pedigreeOf } = await import("../src/anticipate/weigh.js"); args.pedigree = pedigreeOf(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-team-seasons-2026-27.json"), "utf8")).teams); } catch (e) { console.error(`team pedigree not read: ${e.message}`); }
     const games = tonightStorylines(args)
-      .map((g) => ({ ...g, lines: g.lines.map(({ kind, team, text, score, standing, siteOnly }) => ({ kind, team, text, score: Math.round(score * 100) / 100, ...(standing ? { bg: 1 } : {}), ...(siteOnly ? { siteOnly: 1 } : {}) })) }));
+      .map((g) => ({ ...g, lines: g.lines.map(({ kind, team, text, score, standing, siteOnly }) => ({ kind, team, text, score: Math.round(score * 100) / 100, ...(standing ? { bg: 1 } : {}), ...(siteOnly ? { siteOnly: 1 } : {}) })), cards: preCards(g.lines) }));
     // 0.71: 30- and 40-point games each defense has allowed, for NBA Live's "first one allowed" card (the user, 11/15: the Celtics).
     let defense = null;
     try { const { allowedCounts } = await import("../src/anticipate/seasonlong.js"); const C = allowedCounts({ pg: playerGames(rows), rows }); defense = { n30: C.n30, n40: C.n40, teams: Object.fromEntries(Object.entries(C.teams).map(([t, x]) => [t, { gp: x.gp, t30: x.t30, t40: x.t40 }])) }; } catch (e) { console.error(`defense counts not written: ${e.message}`); }
@@ -2242,7 +2243,8 @@ try {
       try {
         const tf = path.join(root, "docs", "data", "tonight.json"), T = JSON.parse(fs.readFileSync(tf, "utf8"));
         T.games = tonightStorylines({ ...args, candidates: cand, rankOf: b.rankOf })
-          .map((g) => ({ ...g, lines: g.lines.map(({ kind, team, text, score, standing, siteOnly }) => ({ kind, team, text, score: Math.round(score * 100) / 100, ...(standing ? { bg: 1 } : {}), ...(siteOnly ? { siteOnly: 1 } : {}) })) }));
+          .map((g) => ({ ...g, lines: g.lines.map(({ kind, team, text, score, standing, siteOnly }) => ({ kind, team, text, score: Math.round(score * 100) / 100, ...(standing ? { bg: 1 } : {}), ...(siteOnly ? { siteOnly: 1 } : {}) })), cards: preCards(g.lines) }));
+        for (const g of T.games) for (const c of g.cards) if (countsDown(c.text)) console.log(`a pre-game card still counts down (${g.away} @ ${g.home}): ${c.text.slice(0, 200)}`);
         T.covered = cand.covered || [];   // 0.227.0: notes lines another of tonight's lines says (index.html's notes section skips them)
         fs.writeFileSync(tf, JSON.stringify(T));
       } catch (e) { console.error(`game cards not re-ranked (the detectors' order kept): ${e.message}`); }

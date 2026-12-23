@@ -125,7 +125,9 @@ function milestoneLines(watch, teams, seasonGames = null, stars = null) {
       const said = `${i.player}: ${i.need} ${plural(i.need, label)} from ${what}`;   // 0.336.0: `was`, the wording with the chance, so it isn't new today
       // 0.350.0: a small round number by a player who is no name sinks (ROUND)
       const small = i.kind === "round" && i.scope === "career" && stars && !realMark(i.target) && (stars[i.player] ?? 0) < ROUND.name;
-      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p - (small ? ROUND.sink : 0), stat: i.stat, target: i.target, passing: i.passing?.player || null, ...(small ? { smallRound: true } : {}), ...(i.siteOnly ? { siteOnly: true } : {}) });
+      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p - (small ? ROUND.sink : 0), stat: i.stat, target: i.target, passing: i.passing?.player || null,
+        // 0.370.94: what a card needs to say where he stands (cardtext.js); a pass's target is one more than the man's total
+        chase: { need: i.need, now: i.current, label, stat: i.stat, target: i.target, ...(i.kind === "pass" ? { name: i.passing?.player || null, mark: i.target != null ? i.target - 1 : null } : {}) }, ...(small ? { smallRound: true } : {}), ...(i.siteOnly ? { siteOnly: true } : {}) });
     }
   }
   return out;
@@ -937,6 +939,8 @@ const surname = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]
 // be Donovan or Davion, "George:" Paul or Keyonte, "Brown:" Jaylen or the Knicks' coach. `was` is the old wording, so the
 // build doesn't take a renamed line for a new one (scripts/situations.js).
 export const fullNamed = (i) => (i.last && i.who && i.who !== i.last && String(i.text).startsWith(`${i.last}:`) ? `${i.who}${i.text.slice(i.last.length)}` : i.text);
+// 0.370.94: a record item's numbers, for its card's words (cardtext.js)
+const chaseFacts = (i) => ({ need: i.need, now: i.now, label: i.label, stat: i.stat, target: i.target, ...(i.passing ? { name: i.passing.name, mark: i.passing.value } : {}) });
 function recordLines(records, teams, today, milestones, seasonGames = null, fg = null) {
   if (!records || (records.today && today && records.today !== today)) return [];
   const out = [];
@@ -959,11 +963,11 @@ function recordLines(records, teams, today, milestones, seasonGames = null, fg =
       // 0.350.0: passing No. 1 on a franchise list in fewer games than the holder needed rises by it (NO1.games); the place
       // itself is already in the score (src/records/guide.js: No. 1 scores 4, a lower place 2.5)
       const quick = i.kind === "franchise" && i.rank === 1 ? fewerGames(fg, i.team, i.who, i.passing?.name) : null;
-      out.push({ team: i.team, player: i.who, kind: "record", text: `${said}${seasonSay(i.stat, seasonGames?.[i.id])}${plays}`, was: `${said} (${pct(p)} tonight${plays})`, score: i.score + p + (quick?.bump || 0), passing: i.passing?.name || null, ...(i.siteOnly ? { siteOnly: true } : {}) });
+      out.push({ team: i.team, player: i.who, kind: "record", text: `${said}${seasonSay(i.stat, seasonGames?.[i.id])}${plays}`, was: `${said} (${pct(p)} tonight${plays})`, score: i.score + p + (quick?.bump || 0), passing: i.passing?.name || null, chase: chaseFacts(i), ...(i.siteOnly ? { siteOnly: true } : {}) });
     } else if (i.need === 1) {
       const reword = (t) => (i.kind === "coach" ? (i.stat === "games" ? t.replace(/: 1 game from passing/, ": coaches tonight to pass") : t.replace(/: 1 win from passing/, ": a win tonight passes")) : t);
       const text = reword(fullNamed(i)), was = reword(i.text);
-      out.push({ team: i.team, kind: "record", text, ...(was !== text ? { was } : {}), score: i.score });
+      out.push({ team: i.team, kind: "record", text, ...(was !== text ? { was } : {}), score: i.score, chase: chaseFacts(i) });
     }
   }
   return out;

@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 113;
+  var VERSION = 114;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1513,7 +1513,10 @@ function teamStake(t, g) {
     var g = T.games.find(function (x) { return x.away === sides.away && x.home === sides.home; });
     if (!g) return;
     // v14 (the user, 11/16): a standing fact ("leads the decade in points, rebounds…": bg) is for the Watch List, not a card here.
-    g.lines.filter(function (l) { return !l.bg && !l.siteOnly && (l.kind !== "foul" || !state.flow); }).slice(0, prePerGame(T.games.length)).forEach(function (l, n) {
+    // v114 (the user's rule, in NBA Live's note of 12/23, point 4: no "N to go" on a card, in any wording; "Trae Young: 5 points
+    // from 13,000 career points", 12/22): the site words these cards (tonight.json `cards`, src/anticipate/cardtext.js: where he
+    // stands and the mark; one card a chase). A file from before 0.370.94 has only `lines`, read as before.
+    (Array.isArray(g.cards) ? g.cards : g.lines || []).filter(function (l) { return !l.bg && !l.siteOnly && (l.kind !== "foul" || !state.flow); }).slice(0, prePerGame(T.games.length)).forEach(function (l, n) {
       fire("cc-pre-" + T.today + "-" + sides.away + "-" + sides.home + "-" + n, {
         type: "milestone", icon: ICON[l.kind] || "📌 STORYLINE", text: l.text,
         // v39 (the user, 11/27): no "tonight's storyline (pre-game)" here: the card's own header says PRE-GAME and these cards are only tonight's
@@ -4534,7 +4537,9 @@ function teamStake(t, g) {
     if (!G) return null;
     var st = String(G.status || "").toLowerCase(), fin = /final|post/.test(st), on = /^in|live|progress|half/.test(st);
     if (!fin && !on) return null;
-    var words = String(card.icon || "") + "|" + ("stage" in card ? "stage " + card.stage : String(card.text || ""));
+    // v114 (NBA Live's note of 12/23 on v113: "another game can still change the icon … when a card has a stage, leave the icon
+    // out of the words"): another team drawing level turned NBA HIGH into TIES NBA HIGH and gave the card a new time.
+    var words = "stage" in card ? "stage " + card.stage : String(card.icon || "") + "|" + String(card.text || "");
     if (masked) words = String(card.icon || "").replace(/[\d,]+/g, "#");
     var m = stampStore(), had = m[key];
     if (had && had[0] === words) return had;

@@ -4006,7 +4006,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 113;/.test(br) && /\{"version": 113\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 114;/.test(br) && /\{"version": 114\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -16107,6 +16107,40 @@ fs.mkdirSync(snapDir, { recursive: true });
     && C84.edgeLabel("top", "bottom", "fg3pct") === "Strength meets strength",
     "0.370.84 (the 12/22 review, finding 4; the 12/19 review, finding 11): a matchup edge's place is by the number as printed (17.14 and 17.06 both print 17.1) and a shared one counts as a tie; the label says strength or weakness for each side (few rebounds grabbed and many allowed are both weaknesses; few turnovers committed and many forced are both strengths)",
     JSON.stringify({ tor, was, near }));
+}
+
+// ---------- 0.370.94: a pre-game card doesn't count down (NBA Live's note of 12/23, point 4; the user: "Go", 12/23) ----------
+{
+  const K = await import("../src/anticipate/cardtext.js");
+  const say = [
+    [{ kind: "milestone", text: "Trae Young: 5 points from 13,000 career points; averaging 17.3 this season", chase: { need: 5, now: 12995, label: "points", stat: "pts", target: 13000 } }, "Trae Young (12,995 points): nearing 13,000 career points; averaging 17.3 this season"],
+    [{ kind: "milestone", text: "James Harden: 5 assists from passing Isiah Thomas (No. 10; the team's notes say No. 11) in NBA history; averaging 6.6 this season · questionable tonight", chase: { need: 5, now: 9057, label: "assists", stat: "ast", target: 9062, name: "Isiah Thomas", mark: 9061 } }, "James Harden (9,057 assists): chasing Isiah Thomas (9,061) for 10th in NBA history; averaging 6.6 this season · questionable tonight"],
+    [{ kind: "record", text: "Nikola Jokić: 1 game from passing Alex English (837) for the most in Nuggets history", chase: { need: 1, now: 837, label: "games", stat: "gp", target: 838, name: "Alex English", mark: 837 } }, "Nikola Jokić (837 games): level with Alex English (837) for the most in Nuggets history"],
+    [{ kind: "record", text: "Ivica Zubac: 5 offensive rebounds from passing Clint Capela (65) for the NBA Cup record; 4 ties him", chase: { need: 6, now: 1, label: "offensive rebounds" } }, "Ivica Zubac: chasing Clint Capela (65 offensive rebounds) for the NBA Cup record"],
+    [{ kind: "club", text: "Jamal Murray: 0.5 short of 50-40-90 (49.8 / 42.9 / 89.7); 2 straight makes from the field and 5 straight makes from the line gets him there" }, "Jamal Murray: nearing 50-40-90, shooting 49.8 / 42.9 / 89.7"],
+    [{ kind: "streak", text: "Stephen Curry: made a three in 108 straight games, going back to 2024-25; the 7th-longest such run since 1973-74 (longest: Stephen Curry, 268); 2 more tie Bogdan Bogdanović" }, "Stephen Curry: made a three in 108 straight games, going back to 2024-25; the 7th-longest such run since 1973-74 (longest: Stephen Curry, 268); next: Bogdan Bogdanović, 110"],
+    [{ kind: "matchup", text: "Series streak · 5: The Magic have won 5 straight against the Kings, one short of the longest streak by either team in the series (6, the Kings, 2021-24) (last: 107-100 on 11/10)." }, "Series streak · 5: The Magic have won 5 straight against the Kings; the longest by either team in the series is 6 (the Kings, 2021-24) (last: 107-100 on 11/10)."],
+    [{ kind: "history", text: "CLE notes: NBA history · Harden (9,057 AST) is 5 AST shy of passing Isiah Thomas (9,061 AST) for 10th on the NBA's all-time assists list." }, "CLE notes: NBA history · Harden (9,057 AST) is chasing Isiah Thomas (9,061 AST) for 10th on the NBA's all-time assists list."],
+    [{ kind: "history", text: "MIA notes: 3rd all-time · Klay Thompson enters tonight’s game just eight three-point field goals made short from tying Ray Allen (2,973) for third place on the NBA’s all-time list." }, "MIA notes: 3rd all-time · Klay Thompson enters tonight’s game chasing Ray Allen (2,973) in three-point field goals for third place on the NBA’s all-time list."],
+    [{ kind: "history", text: "DAL notes: Kyrie Irving needs 61 assists (4,439) to reach 4,500 career assists." }, "DAL notes: Kyrie Irving is nearing 4,500 career assists (at 4,439)."],
+  ].map(([l, want]) => [K.cardText(l), want, K.countsDown(l.text), K.countsDown(K.cardText(l))]);
+  // left as they are: no countdown, or what one more game would do
+  const same = ["vs bottom-7 records · DET: The Pistons are 6-0 against the 7 worst records and 11-12 against everyone else; the Hawks (17-11) are not in that group.",
+    "Jayson Tatum has 35+ points in 3 straight games: one more tonight would make him the third Celtics player since 1973-74 to do it 4 straight", "Jokić: 6 straight makes from the field",
+    "OKC notes: The third-year guard is averaging 17.0 points on 51.1% shooting from the field to go along with 3.6 rebounds in 28.0 minutes of action per game."].filter((t) => K.cardText({ kind: "history", text: t }) !== t || K.cardText({ kind: "sit", text: t }) !== t || K.countsDown(t));
+  ok(say.every(([got, want, was, now]) => got === want && was && !now) && !same.length,
+    "0.370.94 (the user's rule: no \"N to go\" on a card, in any wording): a pre-game card says where he stands and the mark, for our own milestones, records, runs, series and 50-40-90 lines and for a team's notes; a stat only the count named is said; nothing else is touched",
+    JSON.stringify({ wrong: say.filter(([g, w, a, b]) => g !== w || !a || b), same }));
+  // one chase, one card: the notes line gives way to ours, which takes the better place; the page's lines are not changed
+  const H = { kind: "history", team: "CLE", text: "CLE notes: NBA history · Harden (9,057 AST) is 5 AST shy of passing Isiah Thomas (9,061 AST) for 10th on the NBA's all-time assists list." };
+  const M = { kind: "milestone", team: "CLE", player: "James Harden", text: "James Harden: 5 assists from passing Isiah Thomas (No. 10) in NBA history", chase: { need: 5, now: 9057, label: "assists", stat: "ast", target: 9062, name: "Isiah Thomas", mark: 9061 } };
+  const S1 = { kind: "sit", team: "CLE", text: "one" }, S2 = { kind: "sit", team: "WAS", text: "two" }, bg = { kind: "era", team: "CLE", text: "standing", standing: true }, so = { kind: "awards", team: "CLE", text: "page only", siteOnly: true };
+  const steals = { ...H, text: "CLE notes: Harden is 5 steals shy of passing Isiah Thomas for 20th on the NBA's all-time steals list." }, lines = [S1, H, bg, S2, M, so];
+  const kinds = (L) => K.preCards(L).map((c) => c.kind).join(" ");
+  ok(kinds(lines) === "sit milestone sit" && kinds([M, S1, H]) === "milestone sit" && kinds([M, steals]) === "milestone history" && kinds([{ ...M, team: "WAS" }, H]) === "milestone history" && kinds([H, S1]) === "history sit"
+    && lines.length === 6 && lines[1] === H && K.preCards(Array.from({ length: 12 }, () => S1)).length === K.CARDS_MAX,
+    "0.370.94 (the user, 12/23: \"Go\"): a notes card whose chase one of the game's own cards tells is left out, our line taking the better place; another stat or another team's player is another chase; the lines the page reads are untouched",
+    JSON.stringify([kinds(lines), kinds([M, S1, H]), kinds([M, steals]), kinds([H, S1])]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
