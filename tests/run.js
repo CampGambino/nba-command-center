@@ -1341,7 +1341,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
         stack.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
       }
     }
-    ok(!bad.length && seen.size === 12, "Discord step: scripts/notify.js loads only Node built-ins and our own files (0.261.0: learn.js is gone with the voting; no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js; 0.344.0: src/anticipate/bothsides.js)", [...seen, ...bad].join(", "));
+    ok(!bad.length && seen.size === 13, "Discord step (0.370.96: src/anticipate/cardtext.js joined, which tonight.js reads to fold a notes countdown into its milestone line; it imports nothing): scripts/notify.js loads only Node built-ins and our own files (0.261.0: learn.js is gone with the voting; no npm packages run with the secret; 0.206.0: src/teams.js joined, for team nicknames; 0.208.10: the home page's ranking, briefing.js with learn, buzz and ledger, for the game cards; 0.255.0: src/names.js; 0.256.0: src/anticipate/overlaps.js; 0.344.0: src/anticipate/bothsides.js)", [...seen, ...bad].join(", "));
     // The PC copy has no .github/ (remote tools can't write it there); the check runs where it exists.
     const wfFile = path.join(root, ".github", "workflows", "daily.yml");
     const wf = fs.existsSync(wfFile) ? fs.readFileSync(wfFile, "utf8") : null;
@@ -1511,8 +1511,10 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
     "national TV: a player's national and other games, summed across his teams (latest team shown); a 0-minute game doesn't count", JSON.stringify(sp.players));
   ok(sp.teams.AAA.nat.w === 1 && sp.teams.AAA.nat.l === 0 && sp.teams.AAA.other.w === 1 && sp.teams.AAA.other.l === 1 && sp.teams.DDD.nat.l === 1, "national TV: team records split the same way", JSON.stringify(sp.teams));
   const sp2 = nationalSplits(files, nationalIndex({ games: [{ d: "2026-11-01", away: "BBB", home: "AAA", networks: ["NBC", "Peacock"] }, { d: "2026-11-05", away: "CCC", home: "AAA", networks: ["ESPN"] }] }));
-  ok(sp2.teams.AAA.nat.w === 2 && sp2.teams.AAA.byNet.NBC.w === 1 && sp2.teams.AAA.byNet.Peacock.w === 1 && sp2.teams.AAA.byNet.ESPN.w === 1 && !sp2.teams.AAA.byNet.ABC,
-    "national TV: each network's record (an NBC/Peacock simulcast counts for both, once in the national total)", JSON.stringify(sp2.teams.AAA));
+  const sp3 = nationalSplits(files, nationalIndex({ games: [{ d: "2026-11-01", away: "BBB", home: "AAA", networks: ["Peacock"] }, { d: "2026-11-05", away: "CCC", home: "AAA", networks: ["ABC", "ESPN"] }] }));
+  ok(sp2.teams.AAA.nat.w === 2 && sp2.teams.AAA.byNet.NBC.w === 1 && !sp2.teams.AAA.byNet.Peacock && sp2.teams.AAA.byNet.ESPN.w === 1 && !sp2.teams.AAA.byNet.ABC
+    && sp3.teams.AAA.byNet.Peacock.w === 1 && sp3.teams.AAA.byNet.ABC.w === 1 && !sp3.teams.AAA.byNet.ESPN && sp3.teams.AAA.nat.w === 2,
+    "national TV (0.370.96; the user, 12/23: \"separate those two when possible because not every gamr streamed on peacock is broadcasted on nbc\"): an NBC/Peacock simulcast is NBC's and the Peacock column is the games on Peacock alone; ABC/ESPN the same way; each game once in the national total", JSON.stringify([sp2.teams.AAA, sp3.teams.AAA]));
   const pg = perGame(star.nat);
   ok(pg.pts === 35 && pg.fgPct === 50 && Math.abs(pg.tsPct - Math.round((70 / (2 * (32 + 0.44 * 8))) * 1000) / 10) < 1e-9, "national TV: per-game averages and shooting", JSON.stringify(pg));
 }
@@ -3711,7 +3713,7 @@ await bridgeChecks(ok, root);
     // floor gets no place of its own (ORL, 1-1) but is counted in everyone else's (PHX, 2-0, is ahead of SAS's 8-3)
     const lpFloor = RQ.leaguePlace({ ...tm, PHX: mk(2, 0) }, "vsAbove", "SAS", "better"), phx = RQ.leaguePlace({ ...tm, PHX: mk(2, 0) }, "vsAbove", "PHX", "better");
     ok(lp.place === 1 && lp.of === 13 && lp.tied === 0 && lp.next.map((r) => r.team).sort().join() === "BKN,WAS" && lpBest.place === 1 && few === null && lpFloor.place === 2 && lpFloor.of === 14 && phx === null
-      && on.text === "LAC is 0-11 against teams over .500, the worst such record in the NBA (next: WAS and BKN, 0-8), and plays one tonight (MIN, 17-6). A team this good would win about 2.1 of 11 (league-wide, teams win 34% of those)"
+      && on.text === "LAC is 0-11 against teams over .500, the worst such record in the NBA (next: WAS and BKN, 0-8), and plays one tonight (MIN, 17-6)"
       && on.applies === true && on.out.place === 1 && off.applies === false && !/tonight/.test(off.text) && /the worst such record in the NBA/.test(off.text)
       && thin.out === null && !/best such record/.test(thin.text) && thin.applies === true && homeU.applies === true && /and is at home tonight/.test(homeU.text),
       "team records (0.263.0): a record says where it sits among the league's in that situation (0-11 is worse than 0-8; a team under 3 games gets no place of its own but is counted in the others' (0.333.2), and under 5 isn't called the best or worst) and whether tonight's game is one of them, from the opponent's record or the venue, never for a situation that can't be known before the game", JSON.stringify([lp, on.text, off.text, thin.text]));
@@ -11751,7 +11753,7 @@ await bridgeChecks(ok, root);
     JSON.stringify({ sc, brown, off40, miss40: miss40.map((x) => x[0]) }));
   // 5. the page, the coverage list and SEASON.md
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
-  ok(/fetch\("ref\/nba-finals-facts\.json"\)/.test(rh) && rh.includes('<table id="fnftab">') && rh.includes('<table id="fnfchg">') && cov.includes('id: "fnftab"') && cov.includes('id: "fnfchg"')
+  ok(/fetch\("ref\/nba-finals-facts\.json"\)/.test(rh) && rh.includes('<table id="fnftab">') && !rh.includes('<table id="fnfchg">') && cov.includes('id: "fnftab"') && !cov.includes('id: "fnfchg"')
     && JSON.stringify(F) + "\n" === fs.readFileSync(path.join(root, "docs", "ref", "nba-finals-facts.json"), "utf8") && F.errata.length === 5 && F.groups.flatMap((g) => g[1]).length === 52
     && Object.values(B).every((t) => t.cols && (t.check.length || ["Brothers to win an NBA championship as players", "Fathers and sons to win an NBA championship as players", "NBA champions as both player and head coach"].includes(t.title)))
     && sm.includes("tools/postseason/build-finals-facts.mjs") && sm.includes("tools/postseason/parse-finals-facts.py") && sm.includes("tools/postseason/coach-seasons.py") && !/Not on this tab yet/.test(rh),
@@ -11849,7 +11851,7 @@ await bridgeChecks(ok, root);
 
   // 5. the page and the lists that go with it
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
-  const ids = ["fnchg", "fnres", "fnhigh", "fncar", "fnteam", "fncoach"];
+  const ids = ["fnres", "fnhigh", "fncar", "fnteam", "fncoach"];   // 0.370.96: "what the 2026 Finals changed" (fnchg) is gone on his word of 12/23
   ok(/<a href="#finals" data-t="finals">Finals<\/a>/.test(rh) && /<section data-tab="finals">/.test(rh) && /fetch\("ref\/nba-finals\.json"\)/.test(rh) && ids.every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`))
     && /J\.booksDiffer\.map/.test(rh) && /J\.errata\.map/.test(rh) && /Not proven:/.test(rh) && sm.includes("tools/postseason/build-finals.mjs") && sm.includes("tools/postseason/parse-finals.py") && sm.includes("tools/postseason/parse-finals-after.py"),
     "Records page (0.284.0): a Finals tab reads ref/nba-finals.json; its six tables are on the coverage list; the foot of the tab gives the checks, where the two NBA books differ, the guide's slips and what is not proven; SEASON.md says how the files are made");
@@ -12953,7 +12955,7 @@ await bridgeChecks(ok, root);
     JSON.stringify({ wemb, joinsA, pctJ }));
   // 4. the page, the coverage list and the rollover checklist
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
-  const ids = ["pochg", "pohigh", "pocar", "poteam", "pocoach"];
+  const ids = ["pohigh", "pocar", "poteam", "pocoach"];   // 0.370.96: "what the 2026 playoffs changed" (pochg) is gone on his word of 12/23
   ok(/<a href="#playoffs" data-t="playoffs">Playoffs<\/a>/.test(rh) && /<section data-tab="playoffs">/.test(rh) && /fetch\("ref\/nba-playoffs\.json"\)/.test(rh) && ids.every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`))
     && /J\.errata\.map/.test(rh) && /J\.typed\.map/.test(rh) && /Not proven:/.test(rh) && ["tools/postseason/build-playoffs.mjs", "tools/postseason/parse-playoffs.py", "tools/postseason/parse-playoffs-after.py"].every((t) => sm.includes(t)),
     "Records page (0.305.0): a Playoffs tab reads ref/nba-playoffs.json; its five tables are on the coverage list; the foot gives the checks, the guide's slips, what is typed in and what is not proven; SEASON.md says how the files are made");
@@ -13020,7 +13022,7 @@ await bridgeChecks(ok, root);
   // 6. the page, the coverage list and SEASON.md
   const rh = fs.readFileSync(path.join(root, "docs", "records.html"), "utf8"), cov = fs.readFileSync(path.join(root, "src", "anticipate", "coverage.js"), "utf8"), sm = fs.readFileSync(path.join(root, "docs", "SEASON.md"), "utf8");
   ok(/<h2 id="pofig">Facts and figures<\/h2>/.test(rh) && /fetch\("ref\/nba-playoffs-facts\.json"\)/.test(rh) && /fetch\("ref\/nba-playoff-guide-records-check\.json"\)/.test(rh)
-    && ["pofchg", "poftab"].every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`)) && !/are not read yet/.test(rh)
+    && ["poftab"].every((i) => rh.includes(`<table id="${i}">`) && cov.includes(`id: "${i}"`)) && !/are not read yet/.test(rh)
     && ["tools/postseason/parse-playoff-results.py", "tools/postseason/fix-playoff-results.py", "tools/postseason/parse-playoffs-facts.py", "tools/postseason/build-playoffs-facts.py", "tools/postseason/check-playoff-guide-records.py"].every((t) => sm.includes(t)),
     "Records page (0.306.0): the Playoffs tab's Facts and figures reads ref/nba-playoffs-facts.json and the record-page check; both tables are on the coverage list; SEASON.md says how the files are made");
 }
@@ -14347,7 +14349,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     && tie2.includes("Twin Passer is tied for 2nd in the NBA in assists with Star Passer (9.0 assists a game) and has never been an All-Star: the player ahead of him has been one")
     && tieLead.length === 1 && tie2.length === 1
     && R7.calendarFits("dow1", "2026-12-14") === true && R7.calendarFits("dow1", "2026-12-15") === false && R7.calendarFits("mon12", "2026-12-15") === true && R7.calendarFits("mon11", "2026-12-15") === false && R7.calendarFits("home", "2026-12-15") === null
-    && mon.applies === true && mon.text.startsWith("DEN is 0-5 on Mondays and plays tonight, a Monday.") && tue.applies === false && !/tonight/.test(tue.text.split(".")[0]) && dec.applies === true
+    && mon.applies === true && mon.text === "DEN is 0-5 on Mondays and plays tonight, a Monday" && tue.applies === false && !/tonight/.test(tue.text.split(".")[0]) && dec.applies === true
     && /calendarFits\(u\.key, today\) !== false/.test(sj7) && /date: today \}; \};/.test(sj7),
     "0.337.0 (the 12/15 review, findings 1, 2, 7): a month's ranks count every team with a game that month (\"30th\", not \"24th\" of the 24 with 5 games), the floor only deciding who gets a line; a player level with another shares the place (\"tied for the NBA lead … with\"), and only a player strictly ahead is ahead; a weekday or month record reaches tonight's list only on a night it fits (the 12/2 fix list, item 4)",
     JSON.stringify({ atl: atl?.text, tieLead, tie2, mon: mon.text, tue: tue.text }));
@@ -16141,6 +16143,40 @@ fs.mkdirSync(snapDir, { recursive: true });
     && lines.length === 6 && lines[1] === H && K.preCards(Array.from({ length: 12 }, () => S1)).length === K.CARDS_MAX,
     "0.370.94 (the user, 12/23: \"Go\"): a notes card whose chase one of the game's own cards tells is left out, our line taking the better place; another stat or another team's player is another chase; the lines the page reads are untouched",
     JSON.stringify([kinds(lines), kinds([M, S1, H]), kinds([M, steals]), kinds([H, S1])]));
+}
+
+// ---------- 0.370.96: his review of 12/23 (claude/rulings-2026-12-23-review.md), items 1, 5, 6, 7, 11, 12, 13, 14, 15 ----------
+{
+  const D = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), nav = D("site/nav.js"), find = D("find.html"), rec = D("records.html"), def = D("defenses.html");
+  const gone = ["Odd lines to watch tonight", "Tonight's players who have never had a scoreless game", "The last time…", "First time in three years or more, this season", "Full halves and full games played"].filter((n) => nav.includes(`["${n}",`));
+  ok(!gone.length && nav.includes('["Odd lines and outlier games", "trends.html#odd", "Streaks"]') && ["t-zeros", "t-lasttime", "t-firstsince", "t-full"].every((id) => find.includes(`"${id}"`)),
+    "menu (0.370.96; the user, 12/23: \"odd lines and tonight's player sub tabs dont need to be included in the Tonight dropdown\", \"the last time and first time in 3 years not needed in storyline drop down\", \"can remove full halves and games from dropdown in player tab\"): the five entries are out of the menus; their tables are still on the index page, and Odd lines keeps its Storylines entry", gone.join(", "));
+  ok(/>Every 45-point game<\/h2>/.test(def) && /t\.games\.filter\(\(g\) => g\.pts >= 45\)/.test(def) && !/40-point game/.test(def),
+    "30-point games allowed (0.370.96; the user, 12/23: \"every 40-point table is getting crowded. change it to 45 points or more\"): the list under the table is every 45-point game", "");
+  ok(!/What the 2026 |fnchg|fnfchg|pichg|pochg|pofchg|g7chg|pinew|g7new/.test(rec) && /id="piyears"/.test(rec) && /id="pohighs"/.test(rec) && /id="g7teams"/.test(rec) && /id="fnyears"/.test(rec),
+    "records (0.370.96; the user, 12/23: \"i dont need a section dedicated to what 2026 changed, fold that in with all the previous seasons. same for playoffs and game 7 and finals\"): no \"what 2026 changed\" section on the Play-In, Playoffs, Game 7s or Finals tab; the all-time tables, which count 2026, stay", "");
+  const cps = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "checkpoints.json"), "utf8")).checkpoints, by = Object.fromEntries(cps.map((c) => [c.id, c])), d = by["den-gordon"], l = by["lac-gordon"];
+  ok(d && l && d.date === "2026-12-17" && l.date === "2026-12-17" && d.scope === "team" && l.scope === "team" && d.team === "DEN" && l.team === "LAC" && d.player === "Rui Hachimura" && l.player === "Aaron Gordon"
+    && d.say === "Since the Nuggets traded Aaron Gordon (12/16)" && l.say === "Since the Clippers traded for Aaron Gordon (12/16)" && /109-86 loss in Charlotte that night, which counts as before/.test(l.detail)
+    && /Zeke Nnaji/.test(d.detail) && /Derrick Jones Jr\. and Kris Dunn/.test(d.detail) && /the user, 12\/23/.test(d.source) && !d.end && !l.end && new Set(cps.map((c) => c.id)).size === cps.length,
+    "checkpoints (0.370.96; the user, 12/23: \"another key date for the nuggets/clippers trade, which occurred after one of the teams played so it can be moved to the next day for split purposes\"): the trade of 12/16 is a key date for both teams, counted from 12/17; the Clippers' loss in Charlotte that night is before", JSON.stringify([d, l]).slice(0, 300));
+  // item 13 in tonight's list: a team winless on tonight's network; an NBC game also on Peacock is read as NBC's
+  const { networkRecord: NR } = await import("../src/situations/gaps.js");
+  const natl = { upcoming: [{ d: "2026-12-23", away: "NYK", home: "BOS", networks: ["NBC", "Peacock"] }], teams: { NYK: { byNet: { NBC: { w: 0, l: 3 }, Peacock: { w: 0, l: 4 } } }, BOS: { byNet: {} } } };
+  let nr = null, nerr = "";
+  try { nr = NR({ national: natl, today: "2026-12-23" }); } catch (e) { nerr = e.message; }
+  ok(Array.isArray(nr) && nr.length === 1 && /NBC/.test(nr[0].text) && !/Peacock/.test(nr[0].text),
+    "network record (0.370.96; the user, 12/23: \"separate those two when possible because not every gamr streamed on peacock is broadcasted on nbc\"): tonight's NBC game on Peacock makes one line, the NBC record, not a second one for Peacock", nerr || JSON.stringify(nr));
+  // item 1: tonight's lines with a milestone and the notes' own countdown of the same chase
+  const { tonightStorylines: TS } = await import("../src/anticipate/tonight.js");
+  const watch = { today: "2026-12-23", games: [{ away: "Cleveland", home: "Washington", awayTri: "CLE", homeTri: "WAS" }], teams: [{ team: "CLE", opponent: "Washington", items: [{ kind: "pass", player: "James Harden", espnId: "3992", stat: "ast", scope: "career", need: 5, current: 9057, target: 9062, perGame: 6.6, pTonight: 0.7, score: 60, importance: 60, publishable: true, label: "assists", passing: { player: "Isiah Thomas", rank: 10 }, text: "James Harden: 5 assists from passing Isiah Thomas (No. 10) in NBA history" }] }, { team: "WAS", opponent: "Cleveland", items: [] }] };
+  const note = "Harden (9,057 AST) is 5 AST shy of passing Isiah Thomas (9,061 AST) for 10th on the NBA's all-time assists list.", other = "Harden has made a three in 12 straight games against Washington, the longest active run of its kind.";
+  const facts = { today: "2026-12-23", teams: { CLE: [{ page: 1, text: note, kind: "record", player: "James Harden", playerId: "3992", how: "named", when: "season", isNew: true, score: 5, type: "nba", tag: "NBA history" }, { page: 1, text: other, kind: "record", player: "James Harden", playerId: "3992", how: "named", when: "season", isNew: true, score: 4, type: "streak", tag: "Streak" }] } };
+  let st = null, err = "";
+  try { st = TS({ watch, facts }); } catch (e) { err = e.message; }
+  const texts = (st || []).flatMap((g) => g.lines.map((x) => `${x.kind}|${x.text}`));
+  ok(st && texts.some((t) => /^milestone\|James Harden: 5 assists from passing Isiah Thomas/.test(t)) && !texts.some((t) => /5 AST shy/.test(t)) && texts.some((t) => /made a three in 12 straight games against Washington/.test(t)),
+    "tonight's lines (0.370.96; the user, 12/23, of the home page's lines 1 and 2: \"the top two notes are the same thing\"): the notes' countdown of a chase one of tonight's milestone lines tells is not a second line; the player's other notes lines stay", err || JSON.stringify(texts).slice(0, 600));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

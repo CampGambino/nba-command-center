@@ -18,8 +18,6 @@ const MENUS = [
     ["History in tonight's notes", "./#notes", "Tonight"],
     ["Milestones: likely tonight, coming up", "./#milestones", "Tonight"],
     ["Record chases tonight", "records.html", "Records"],
-    ["Odd lines to watch tonight", "trends.html#odd", "Streaks"],
-    ["Tonight's players who have never had a scoreless game", "find.html#t-zeros", "Index"],
   ]],
   ["Storylines", [
     ["Odd lines and outlier games", "trends.html#odd", "Streaks"],
@@ -35,8 +33,6 @@ const MENUS = [
     ["Teams: team streaks", "trends.html#tstreaks", "Streaks"],
     ["Teams: streak watch", "trends.html#watch", "Streaks"],
     ["Teams: most unusual records", "situations.html", "Situations"],
-    ["The last time…", "find.html#t-lasttime", "Index"],
-    ["First time in three years or more, this season", "find.html#t-firstsince", "Index"],
     ["Found in the numbers: the longer list", "find.html#t-finds", "Index"],
   ]],
   ["Players", [
@@ -62,7 +58,6 @@ const MENUS = [
     // 0.330.0 (the user, 12/14: "yes to the chase list. i like it"): the fewest-games and youngest records still within reach
     ["Record chases: fewest games and youngest", "chase.html", "Records"],
     ["Shots to tie or take the lead (last 90, 60, 30 seconds)", "clutch.html?who=players#swing", "Clutch"],   // 0.292.0: on the Clutch page (the user, 12/8: "i would add it to players clutch page")
-    ["Full halves and full games played", "find.html#t-full", "Index"],
     // 0.293.0 (the user, 12/8, of Records' "This season vs his career · title races": "there are 4 player tables, and they are
     // all worthy of their own page"): each opens alone on the Records page
     ["This season vs his career", "records.html#vscareer", "Records"],

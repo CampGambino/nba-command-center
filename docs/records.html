@@ -291,8 +291,6 @@
   <section data-tab="finals">
   <h2 id="fn">The NBA Finals</h2>
   <div class="key" id="fnfacts">Loading…</div>
-  <h3 class="sub">What the 2026 Finals changed</h3>
-  <div class="scroll"><table id="fnchg"></table></div>
   <h2 id="fnyears">Year by year</h2>
   <div class="controls"><select id="fnrshow"><option value="">Every Finals</option><option value="7">Seven games</option><option value="4">Sweeps</option><option value="best">Won by a team with the best record</option></select></div>
   <div class="scroll"><table id="fnres"></table></div>
@@ -312,8 +310,6 @@
   <div class="scroll"><table id="fncoach"></table></div>
   <h2 id="fnfig">Facts and figures</h2>
   <div class="key" id="fnffacts">Loading…</div>
-  <h3 class="sub">What the 2026 Finals changed in them</h3>
-  <div class="scroll"><table id="fnfchg"></table></div>
   <div class="controls"><select id="fnfpick"></select></div>
   <div class="key" id="fnfhead"></div>
   <div class="scroll"><table id="fnftab"></table></div>
@@ -326,8 +322,6 @@
   <section data-tab="playin">
   <h2 id="pi">The Play-In Tournament</h2>
   <div class="key" id="pifacts">Loading…</div>
-  <h3 class="sub" id="pinew">What the 2026 Play-In changed</h3>
-  <div class="scroll"><table id="pichg"></table></div>
   <h2 id="piyears">Year by year</h2>
   <div class="controls"><select id="piyear"></select></div>
   <div class="scroll"><table id="piyr"></table></div>
@@ -352,8 +346,6 @@
   <section data-tab="playoffs">
   <h2 id="po">The playoffs, all-time</h2>
   <div class="key" id="pofacts">Loading…</div>
-  <h3 class="sub">What the 2026 playoffs changed</h3>
-  <div class="scroll"><table id="pochg"></table></div>
   <h2 id="pohighs">Playoff single-game bests</h2>
   <div class="controls"><select id="pohgroup"><option value="all">All players</option><option value="rookies">Rookies</option><option value="debuts">A player's first playoff game</option></select><select id="pohstat"></select></div>
   <div class="scroll"><table id="pohigh"></table></div>
@@ -370,8 +362,6 @@
   <div class="scroll"><table id="pocoach"></table></div>
   <h2 id="pofig">Facts and figures</h2>
   <div class="key" id="poffacts">Loading…</div>
-  <h3 class="sub">What the 2026 playoffs changed in them</h3>
-  <div class="scroll"><table id="pofchg"></table></div>
   <div class="controls"><select id="pofpick" style="max-width:100%"></select></div>
   <div class="key" id="pofhead"></div>
   <div class="scroll"><table id="poftab"></table></div>
@@ -384,8 +374,6 @@
   <section data-tab="game7">
   <h2 id="g7">Game 7s, all-time</h2>
   <div class="key" id="g7facts">Loading…</div>
-  <h3 class="sub" id="g7new">What the 2026 playoffs changed</h3>
-  <div class="scroll"><table id="g7chg"></table></div>
   <h2 id="g7teams">Team records in Game 7</h2>
   <div class="controls"><select id="g7tsort"><option value="team">By team</option><option value="w">Most wins</option><option value="gp">Most played</option><option value="pct">Best percentage (4+ played)</option></select></div>
   <div class="scroll"><table id="g7team"></table></div>
@@ -785,7 +773,6 @@ fetch("ref/nba-finals.json").then((r) => r.json()).then((J) => {
   const S = Object.fromEntries(J.standings.map((t) => [t.key, t])), H = S.home.totals, R = J.results, L = J.bySeriesLength;
   $("fnfacts").innerHTML = `<b>${R.length}</b> NBA Finals, ${R.at(-1).year} to ${R[0].year}: ${L[4]} sweeps, ${L[5]} in five games, ${L[6]} in six, ${L[7]} in seven. Home teams are <b>${H.w}-${H.l}</b> (${H.pct}). ` +
     `Through ${J.through - 1} every number is the NBA's ${J.through} Finals Guide as printed; the ${J.through} Finals are added from the box scores, and the NBA Guide printed after them is the check (foot of the tab).`;
-  $("fnchg").innerHTML = J.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
   const side = (t) => `${esc(t.team)}${t.best ? "*" : ""} <span class="dim">(${esc(t.coach)})</span>`;
   function drawResults() {
     const k = $("fnrshow").value, rows = R.filter((r) => !k || (k === "best" ? r.winner.best : r.games[0] + r.games[1] === +k));
@@ -866,7 +853,6 @@ fetch("ref/nba-playoffs.json").then((r) => r.json()).then((J) => {
   const S = Object.fromEntries(J.standings.map((t) => [t.key, t])), H = S.home.totals, Gm = S.games.totals, Se = S.series.totals;
   $("pofacts").innerHTML = `<b>${Gm.w.toLocaleString("en-US")}</b> playoff games and <b>${Se.w}</b> series since 1947, through ${J.through}. Home teams are <b>${H.w.toLocaleString("en-US")}-${H.l.toLocaleString("en-US")}</b> (${H.pct}). ` +
     `Through ${J.through - 1} every number is the NBA's ${J.through} Playoff Guide as printed; the ${J.through} playoffs are added from the box scores, and the NBA Guide printed after them is the check (foot of the tab). The NBA Finals have a tab of their own.`;
-  $("pochg").innerHTML = J.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
   function fillStats() { const g = J.singleGame[$("pohgroup").value], keep = $("pohstat").value; $("pohstat").innerHTML = Object.entries(g).map(([k, l]) => `<option value="${k}">${esc(cap(l.title))}</option>`).join(""); if (g[keep]) $("pohstat").value = keep; }
   function drawHighs() {
     const grp = $("pohgroup").value, stat = $("pohstat").value, l = J.singleGame[grp][stat], cols = l.cols.map((c) => c.toLowerCase());
@@ -943,7 +929,6 @@ fetch("ref/nba-playoffs-facts.json").then((r) => r.json()).then((F) => {
     `${fx.fixes.length} mended), the NBA Guide's standings and register, and NBA.com's play-by-play box scores from 1996-97, with the ${F.through} playoffs added. Each table's checks are under it. ` +
     `<b>${F.shared.length} more tables</b> (titles and Finals by franchise, seeds in the conference finals and Finals, the Finals' scenarios, comebacks and Game 7s, players', coaches' and MVP lists) are the Finals Guide's, ` +
     `printed the same in both guides; they are on the Finals tab through ${F.through}. The 2026 playoffs changed ${F.shared.filter((x) => !x.same).length} of them between the two printings: ${F.shared.filter((x) => !x.same).map((x) => esc(x.title)).join("; ")}.`;
-  $("pofchg").innerHTML = F.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
   $("pofpick").innerHTML = F.groups.map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.map((k) => `<option value="${k}">${esc(T[k].title)}</option>`).join("")}</optgroup>`).join("");
   const cell = (v) => (v == null || v === "" ? `<span class="dim">–</span>` : esc(String(v)));
   const was = (r) => (r.was == null ? "" : ` <span class="dim">(was ${esc(Array.isArray(r.was) ? r.was.join("-") : String(r.was))})</span>`);
@@ -985,7 +970,6 @@ fetch("ref/nba-finals-facts.json").then((r) => r.json()).then((F) => {
   $("fnffacts").innerHTML = `The ${n} tables of the Finals Guide's facts and figures (pages 51 to 72): titles and Finals by franchise, seeds since 1984, series scenarios, comebacks, Game 7s, ` +
     `the best regular seasons, players' and coaches' lists, single-Finals leaders and MVPs. Each is as printed through ${F.through - 1}, checked against the guide's own year-by-year results and what this site ` +
     `already holds (ESPN's games, box scores and plays; the NBA Guide's standings, team pages and awards), with the ${F.through} Finals added. Each table's checks are under it; the guide's slips are at the foot of the tab.`;
-  $("fnfchg").innerHTML = F.changed.map((c) => `<tr><td>${esc(c)}</td></tr>`).join("");
   $("fnfpick").innerHTML = F.groups.map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.map((k) => `<option value="${k}">${esc(T[k].title)}</option>`).join("")}</optgroup>`).join("");
   const conf = (c) => (c.tbd ? "TBD" : `${esc(c.w)} (${c.ws}) def. ${esc(c.l)} (${c.ls})`);
   const cell = (k, v) => (v == null ? `<span class="dim">${k === "next" ? "being played" : "–"}</span>` : Array.isArray(v) ? esc(v.join(" to ")) : typeof v === "object" ? conf(v)
@@ -1024,9 +1008,6 @@ fetch("ref/nba-playin.json").then((r) => r.json()).then((J) => {
   const gameLine = (g) => { const hw = g.homePts > g.awayPts, w = hw ? "home" : "away", l = hw ? "away" : "home"; return `(${g[w + "Seed"]}) <b>${esc(g[w])}</b> ${g[w + "Pts"]} ${hw ? "vs." : "at"} (${g[l + "Seed"]}) ${esc(g[l])} ${g[l + "Pts"]}${g.ot ? ` (${g.ot > 1 ? g.ot + " " : ""}OT)` : ""}${g.neutral ? "*" : ""}`; };
   $("pifacts").innerHTML = `<b>${J.games.length}</b> play-in games, ${first} to ${last}. Home teams (always the higher seed) are <b>${T.totals.home.w}-${T.totals.home.l}</b> (${pct(T.totals.home.w, T.totals.home.l)}). ` +
     `Every 7 seed has reached the playoffs (${T.advance[0].advanced} of ${T.advance[0].appearances}); 10 seeds, ${T.advance[3].advanced} of ${T.advance[3].appearances}. Every number on this tab is counted from the games; the NBA's guides are the check (foot of the tab).`;
-  $("pinew").textContent = `What the ${J.through} changed`;
-  $("pichg").innerHTML = `<tr><th>Date</th><th>Game</th><th>Result</th></tr>` + J.games.filter((g) => g.year === last).map((g) => `<tr><td>${day(g.date)}</td><td>${g.conf} ${KIND[g.kind]}</td><td>${gameLine(g)}</td></tr>`).join("") +
-    `<tr><th colspan="3">Lists</th></tr>` + J.facts.map((f) => `<tr><td colspan="3">${esc(f)}</td></tr>`).join("");
   const yearsList = [...new Set(J.games.map((g) => g.year))].sort((a, b) => b - a);
   $("piyear").innerHTML = `<option value="">Every year</option>` + yearsList.map((y) => `<option>${y}</option>`).join("");
   function drawYears() {
@@ -1101,12 +1082,6 @@ Promise.all([fetch("ref/nba-game7.json").then((r) => r.json()), import("./lib/re
     `<b>${F.roadWinsInLastSeason}</b> road winners in ${yr(F.lastSeason)}${F.mostRoadWinsInSeason.seasons.length === 1 && F.mostRoadWinsInSeason.seasons[0] === F.lastSeason ? `, the most in one postseason (it had never been more than ${G.mostRoadWinsInSeason.n})` : ""}. ` +
     `A road team has won a Game 7 in each of the last ${F.seasonsInARowWithRoadWin} seasons, and there have been three or more Game 7s in each of the last ${F.seasonsInARowWith3}. ` +
     `Most in one round of one season: ${F.mostInRound.n} (${F.mostInRound.rounds.map((x) => `${x.round}, ${yr(x.season)}`).join("; ")}); most in one day: ${F.mostInDay.n} (${F.mostInDay.days.map(day).join("; ")}).`;
-  $("g7new").textContent = `What the ${J.through} changed`;
-  const addedRows = J.added.map((g) => `<tr><td>${day(g.date)}</td><td>${esc(g.round)}</td><td><b>${esc(g.awayPts > g.homePts ? g.away : g.home)}</b> ${Math.max(g.awayPts, g.homePts)}, ${esc(g.awayPts > g.homePts ? g.home : g.away)} ${Math.min(g.awayPts, g.homePts)}${ot(g.ot)} <span class="small">${g.awayPts > g.homePts ? "road win" : "at home"}${g.series.from13 ? `; came back from 3-1` : ""}${g.series.from03 ? `; ${esc(g.series.from03)} forced it from 0-3` : ""}</span></td></tr>`).join("");
-  const LISTW = (l) => l.replace(/\b(pts|fgm|fg3m|ftm|reb|ast|stl|blk)\b/, (k) => SW[k].toLowerCase());
-  $("g7chg").innerHTML = `<tr><th>Date</th><th>Round</th><th>Game 7</th></tr>${addedRows}<tr><th colspan="2">List</th><th>Change</th></tr>` +
-    J.changes.map((c) => `<tr><td colspan="2">${esc(LISTW(c.list))}</td><td>${esc(c.text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, day))}</td></tr>`).join("") +
-    J.teamRecords.filter((r) => r.was).map((r) => `<tr><td colspan="2">Team records</td><td>${esc(r.team)} ${r.was.w}-${r.was.l} → <b>${r.w}-${r.l}</b></td></tr>`).join("");
 
   const drawTeams = () => {
     const k = $("g7tsort").value, rows = [...J.teamRecords];

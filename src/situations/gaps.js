@@ -18,6 +18,7 @@
  * hq/aq = points by period). Pure: no I/O.
  */
 import { nick, ord, md } from "../text.js";
+import { leadNets } from "./national.js";
 
 export const GAP = { minGames: 10, windowFrom: 11, windowTo: 20, windowGap: 8, drought: 8, flipRun: 2, tieMin: 8 };
 const COL = { pts: 3, fg3m: 6, reb: 10, ast: 11, stl: 13, blk: 14 };
@@ -155,7 +156,7 @@ export function closeGames({ l2m, slate = [] } = {}) {
 /** national: national.json; today: the date. A team winless or unbeaten on tonight's network, 3+ games. */
 export function networkRecord({ national, today } = {}) {
   const out = [];
-  for (const g of (national?.upcoming || []).filter((x) => x.d === today && x.status !== "dropped")) for (const t of [g.away, g.home]) for (const net of g.networks || []) {
+  for (const g of (national?.upcoming || []).filter((x) => x.d === today && x.status !== "dropped")) for (const t of [g.away, g.home]) for (const net of leadNets(g.networks)) {   // 0.370.96: a simulcast is its broadcast network's game
     const r = national.teams?.[t]?.byNet?.[net];
     if (!r || r.w + r.l < 3 || (r.w && r.l)) continue;
     out.push({ kind: "tv", team: t, player: null, key: `net|${t}|${net}`, text: `The ${nick(t)} are ${r.w}-${r.l} on ${net} this season; tonight's game is on ${net}`, score: 2.6 + Math.min(0.6, (r.w + r.l - 3) / 5) });

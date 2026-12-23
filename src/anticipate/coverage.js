@@ -98,25 +98,20 @@ export const COVERAGE = [
   { page: "records", id: "book-t", title: "Record book", why: "all-time single-game records: a live matter (NBA Live's record cards)" },
   // Game 7s (0.276.0): the NBA's 2026 Game 7 Guide plus 2026. Nothing is built from them yet: there is no Game 7 before the 2027 playoffs.
   // The Finals (0.284.0): the NBA's 2026 Finals Guide, "Finals history", plus the 2026 Finals. Nothing is built from them yet: there is no Finals game before June 2027.
-  { page: "records", id: "fnchg", title: "Finals: what the last Finals changed", why: "a look back at the last Finals; no line is built from it" },
   { page: "records", id: "fnres", title: "Finals year by year", why: "history: champions, coaches and Finals MVPs; the other Finals tables are counted from it" },
   { page: "records", id: "fnhigh", title: "Finals single-game bests: all players, rookies, first Finals game", why: "all-time single-game highs: a live matter, like the record book" },
   { page: "records", id: "fncar", title: "Finals career leaders", gap: true, why: "no Finals game until June 2027; on the day of one a career mark within reach could be a line (the user's call)" },
   { page: "records", id: "fnteam", title: "Teams in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a team's Finals record could be a line (the user's call)" },
   { page: "records", id: "fncoach", title: "Coaches in the Finals", gap: true, why: "no Finals game until June 2027; on the day of one a coach's Finals record could be a line (the user's call)" },
   // The playoffs (0.305.0): the NBA's 2026 Playoff Guide, "Playoff history" (pp. 37-49), plus the 2026 playoffs. History until April 2027.
-  { page: "records", id: "pochg", title: "Playoffs: what the last playoffs changed", why: "a look back at the last playoffs; no line is built from it" },
   { page: "records", id: "pohigh", title: "Playoff single-game bests: all players, rookies, first playoff game", why: "all-time single-game highs: a live matter, like the record book" },
   { page: "records", id: "pocar", title: "Playoff career leaders", gap: true, why: "no playoff game until April 2027; on the day of one a career mark within reach could be a line (the user's call)" },
   { page: "records", id: "poteam", title: "Teams in the playoffs", gap: true, why: "no playoff game until April 2027; on the day of one a team's playoff record could be a line (the user's call)" },
   { page: "records", id: "pocoach", title: "Coaches in the playoffs", gap: true, why: "no playoff game until April 2027; on the day of one a coach's playoff record could be a line (the user's call)" },
   // The Playoff Guide's facts and figures (0.306.0): pp. 107-168 checked and brought through 2026. History; nothing is built from them.
-  { page: "records", id: "pofchg", title: "Playoff facts and figures: what the last playoffs changed", why: "a look back at the last playoffs; no line is built from it" },
   { page: "records", id: "poftab", title: "Playoff facts and figures (appearances, seeds, upsets, scenarios, comebacks, Game 7s, players' bests)", why: "history; the series scenarios and seed records could feed a line during the playoffs (no playoff game until April 2027)" },
   // The Finals Guide's facts and figures (0.302.0): pp. 51-72 checked and brought through 2026. History; nothing is built from them.
-  { page: "records", id: "fnfchg", title: "Finals facts and figures: what the last Finals changed", why: "a look back at the last Finals; no line is built from it" },
   { page: "records", id: "fnftab", title: "Finals facts and figures (52 tables: titles, seeds, scenarios, comebacks, Game 7s, players, coaches, MVPs)", why: "history; the series scenarios could feed a line during a Finals (no Finals game until June 2027)" },
-  { page: "records", id: "pichg", title: "Play-In: what the last Play-In changed", why: "a look back at the last Play-In; no line is built from it" },
   { page: "records", id: "piyr", title: "Play-In year by year", why: "reference: the games, standings and seeds the other Play-In tables are counted from" },
   { page: "records", id: "piteam", title: "Teams in the Play-In", gap: true, why: "no play-in game until April 2027; on the day of one a team's Play-In record could be a line (the user's call)" },
   { page: "records", id: "piseed", title: "Play-In records by seed", gap: true, why: "no play-in game until April 2027; on the day of one what a seed has done could be a line (the user's call)" },
@@ -124,7 +119,6 @@ export const COVERAGE = [
   { page: "records", id: "pihigh", title: "Play-In single-game highs: players", why: "all-time single-game highs: a live matter, like the record book" },
   { page: "records", id: "pithigh", title: "Play-In single-game highs: teams", why: "all-time single-game highs: a live matter, like the record book" },
   { page: "records", id: "picar", title: "Play-In career leaders", gap: true, why: "no play-in game until April 2027; on the day of one a career mark within reach could be a line (the user's call)" },
-  { page: "records", id: "g7chg", title: "Game 7s: what the last playoffs changed", why: "a look back at the last postseason; no line is built from it" },
   { page: "records", id: "g7team", title: "Team records in Game 7", gap: true, why: "no Game 7 until the 2027 playoffs; on the day of one a team's record could be a line (the user's call)" },
   { page: "records", id: "g7app", title: "Most Game 7s played, coached and won", gap: true, why: "no Game 7 until the 2027 playoffs; on the day of one a player or coach reaching a list could be a line (the user's call)" },
   { page: "records", id: "g7high", title: "Game 7 single-game highs: players", why: "all-time single-game highs: a live matter, like the record book" },

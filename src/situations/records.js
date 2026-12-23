@@ -166,14 +166,16 @@ export function recordTonight(u, game = null) {
     else if (k === "vsDiv") on = DIV_OF[game.opp] && DIV_OF[game.opp] === DIV_OF[u.team] ? `plays a division game tonight (${game.opp})` : null;
     else if (/^dow\d$/.test(k) && calendarFits(k, game.date)) on = `plays tonight, a ${WEEKDAY[+k.slice(3)]}`;
   }
-  const rest = u.text.startsWith(`${u.short}: `) ? u.text.slice(u.short.length + 2) : "";
+  // 0.370.96 (the user, 12/23, of "PHX is 5-0 against the East … A team this good would win about 2.7 of 5 (league-wide, teams
+  // win 52% of those)": "the suns part doesnt need the chances of it happening"; 12/15: "it's meaningless"): the line is the
+  // record, its place and tonight. What a team this good would be expected to win stays on the Team situations page.
   const head = `${u.team} is ${u.short}${place}${on ? `${place ? "," : ""} and ${on}` : ""}`;
   // 0.298.0 (ruling 2): a situation known before the game that tonight is not (a road record at home, a record against
   // the best teams against a team that isn't one) says so: applies false, which the ranking weighs down (briefing.js
   // APPLY.no). A clutch, close or overtime record stays unknown (null).
   const known = game && game.opp && (/^(?:home|road|vsAbove|vs500|vsBelow|vsEast|vsWest|vsDiv)$/.test(u.key) || /^vsTop\d$/.test(u.key));
   const cal = game && game.date ? calendarFits(u.key, game.date) : null;   // 0.337.0: a month record in its month applies too
-  return { text: rest ? `${head}. ${rest.charAt(0).toUpperCase()}${rest.slice(1)}` : head, applies: on || cal ? true : known || cal === false ? false : null, out: L && enough ? { place: L.place, of: L.of } : null };
+  return { text: head, applies: on || cal ? true : known || cal === false ? false : null, out: L && enough ? { place: L.place, of: L.of } : null };
 }
 
 /**

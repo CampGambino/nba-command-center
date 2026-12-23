@@ -22,9 +22,17 @@ const blank = () => ({ gp: 0, ...Object.fromEntries(STATS.map((k) => [k, 0])) })
 /**
  * teamFiles: { TRI: file }. index: nationalIndex(). currentTeam: (id) -> team code (optional; else his last team).
  * -> { teams: { TRI: { nat: { w, l }, other: { w, l }, byNet: { ABC: { w, l }, … } } }, players: [{ id, name, team, nat, other }] }
- *    where nat/other are totals ({ gp, min, pts, … }) over the games he played. A game carried by two networks
- *    counts for each (byNet), once in nat.
+ *    where nat/other are totals ({ gp, min, pts, … }) over the games he played. A simulcast counts for its broadcast
+ *    network alone (byNet, leadNets), once in nat.
  */
+/**
+ * 0.370.96 (the user, 12/23, of the Knicks' "All national 1-9 · NBC 1-2 · Peacock 1-3": "is nbc also counted as peacock … separate
+ * those two when possible because not every gamr streamed on peacock is broadcasted on nbc"): the networks a game is counted
+ * under. An NBC game streamed on Peacock is NBC's, so the Peacock column is the games on Peacock alone (its Monday games);
+ * an ABC game also on ESPN is ABC's the same way (Claude's reading of the same rule; his to say). Every game is then in one column.
+ */
+const LEAD = { Peacock: "NBC", ESPN: "ABC" };
+export const leadNets = (nets) => { const s = [...new Set(nets || [])]; return s.filter((n) => !(LEAD[n] && s.includes(LEAD[n]))); };
 export function nationalSplits(teamFiles, index, { currentTeam = null } = {}) {
   const teams = {}, players = {}, aired = new Map(); // aired (0.107.1): the national games already played, so a page can mark them in a player's game list
   for (const [tri, f] of Object.entries(teamFiles)) {
@@ -37,7 +45,7 @@ export function nationalSplits(teamFiles, index, { currentTeam = null } = {}) {
       if (g.pf != null && g.pa != null) {
         const r = g.pf > g.pa ? "w" : "l";
         t[side][r]++;
-        for (const n of new Set(index.get(key) || [])) (t.byNet[n] ??= { w: 0, l: 0 })[r]++;
+        for (const n of leadNets(index.get(key))) (t.byNet[n] ??= { w: 0, l: 0 })[r]++;
       }
       for (const [id, row] of Object.entries(g.pl || {})) {
         if (!(row[ix.min] > 0) && !(g.z || []).includes(id)) continue;   // 0.145.0: z = in for a few seconds

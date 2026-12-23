@@ -44,6 +44,7 @@ import { mergeOverlaps, foldTwins } from "./overlaps.js";
 import { bothSidesLines } from "./bothsides.js";
 import { TEAMS } from "../teams.js";
 import { lineRank, promOf } from "./briefing.js";
+import { sameChase } from "./cardtext.js";
 
 const SCOPE = { nba: "in NBA history", franchise: "in franchise history", career: "career", season: "this season" };
 const STREAK_WEIGHT = { pts10: 0.4, three: 0.4, pts20: 1.2, threes3: 1.5, reb10: 1.5, ast8: 1.8, dd: 1.8, pts25: 2, pts30: 3 };
@@ -1517,9 +1518,14 @@ export function tonightCandidates({ watch, trends = {}, leaders = {}, injuries =
   const recs = recordLines(records, teams, watch.today, miles, seasonGames, prep?.franchiseGames || null);
   // A notes history line about a pass this record line already carries (both names in it) gives way.
   const covered = [];   // 0.227.0: notes lines another line here says (the notes section on the page skips them too)
-  const hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}, prep?.franchiseGames || null).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
+  let hist = historyLines(facts, teams, watch.today, prep?.stars || {}, prep?.who || {}, prep?.mileQ || {}, prep?.franchiseGames || null).filter((h) => !(recs.some((r) => r.player && r.passing && r.team === h.team
     && new RegExp(`\\b${surname(r.player)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
     && r.passing.split(" and ").some((n) => new RegExp(`\\b${surname(n)}\\b`, "i").test(h.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")))) && covered.push(h.text)));
+  // 0.370.96 (the user, 12/23, of the home page's first two lines, "James Harden: 5 assists from passing Isiah Thomas (No. 10) in NBA
+  // history; averaging 6.6 this season" and "CLE notes: NBA history · Harden (9,057 AST) is 5 AST shy of passing Isiah Thomas
+  // (9,061 AST) for 10th on the NBA's all-time assists list.": "the top two notes are the same thing"): a notes countdown that
+  // one of tonight's milestone lines tells (the same player, the man passed or the number reached, the stat: sameChase) gives way
+  hist = hist.filter((h) => !(miles.some((m) => sameChase(h, m)) && covered.push(h.text)));
   const others0 = [...hist, ...miles, ...recs, ...streakLines(trends, teams), ...leadLines(leaders, teams), ...clubLines(leaders, teams), ...teamLines(trends, teams, new Map((watch.games || []).flatMap((g) => [[g.homeTri, "home"], [g.awayTri, "road"]]))), ...contextLines(records, teams, watch.today, prep?.stars || null), ...recordPaceLines(records, teams, prep?.stars || null, watch.today), ...matchupLines(matchups, teams, watch.today), ...tvLines(national, teams, watch.today), ...restLines(rest, teams, watch.today), ...formLines(form, teams, watch.today), ...foulLines(fouls, teams), ...earlyLines(fouls, teams, watch.today, seasonGames), ...fourthLines(fouls, teams), ...lastTwoLines(fouls, teams), ...shotLines(fouls, teams, watch.today, prep?.stars || null, prep?.fewThrees || null), ...flowTeamLines(fouls, teams, watch.today), ...seededLines(fouls, teams), ...prepStoryLines(prep, teams, games, watch.today), ...cupLines(records, teams, watch.today), ...titleLines(records, watch, teams, watch.today), ...featLines(featlive, teams, watch.today)];
   // 0.238.0 (the 12/4 review: "Cooper Flagg is 35 points from 2,000 career points…" in the Spotlight and the Mavericks' "needs
   // 35 points (1,965) to reach 2,000 career points" in the notes section): a notes countdown that a milestone line here says
