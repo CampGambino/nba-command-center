@@ -136,3 +136,90 @@ export function stretchLines({ hist, cur, slate = [], today, out = () => false }
   }
   return lines.sort((a, b) => b.score - a.score);
 }
+
+/**
+ * 0.370.104 (the user, 12/23, of the Stretches page and its filters: "the run of history should show me the stretches. is we
+ * need mulitple tables on the page, thats fine, but i dont have the computing power to find those stretches and id be guessing
+ * with the filters. that goes for both calendar month a undefined stretch of games"): the page's two lists, found by the build.
+ *
+ * runs: for every player this season, his rarest run of 5 to 15 games anywhere in the season (not only his last N, and not
+ * only tonight's teams), judged as stretchLines judges: the floors are his own averages rounded down, one stat or two, and
+ * the run is listed when at most BOARD.others other players have had such a run since 1973-74 (1983-84 with steals or blocks).
+ * The runs tried for a length are his last N games and the N games that are his best in each stat, so a run that is strong in
+ * two stats and the best in neither can be missed. One row a player: the fewest others, then as stretchLines breaks a tie,
+ * then the run that is still going.
+ * months: the same for each of his calendar months with BOARD.monthG games or more (the month in progress too), against
+ * every calendar month of that many games in the table. One row a player and month.
+ * Each row carries the filters that list every such stretch on the page (`q`). BOARD's numbers are Claude's.
+ * -> { runs: [...], months: [...] }, the rarest first.
+ */
+export const BOARD = { others: 10, monthG: 10, rows: 40, each: 3, eachMonth: 2 };
+const MONTH = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function stretchBoard({ hist, cur, today = null }) {
+  if (!hist?.length || !cur) return { runs: [], months: [] };
+  const all = [...hist, ...Object.values(cur)], BASE = ["pts", "reb", "ast", "stl", "blk", "fg3m"];
+  const peaks = new Map();
+  const peak = (S, n) => { let m = peaks.get(S); if (!m) peaks.set(S, (m = {})); if (m[n]) return m[n];
+    const p = { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fg3m: 0 };
+    for (let i = 0; i + n <= S.n; i++) for (const k in p) { if (!whole(S, k, i, n)) continue; const v = S.sum[k][i + n] - S.sum[k][i]; if (v > p[k]) p[k] = v; }
+    return (m[n] = p); };
+  const monthsOf = (S) => (S.months ||= (() => { const out = []; let i = 0; while (i < S.n) { const ym = dateOf(S.days[i]).slice(0, 7); let j = i; while (j < S.n && dateOf(S.days[j]).slice(0, 7) === ym) j++; out.push([i, j - i, ym]); i = j; } return out; })());
+  // his floors over a window and the claims they allow (as stretchLines)
+  const claims = (me, i0, n) => { const mine = {}, floors = {};
+    for (const [k, st] of Object.entries(STRETCH.stats)) { const v = val(me, k, i0, n); mine[k] = v; if (whole(me, k, i0, n) && v >= st.floor && (!st.with || mine[st.with] >= st.minPts)) floors[k] = Math.floor(v / st.step + 1e-9) * st.step; }
+    const keys = Object.keys(floors).filter((k) => k !== "fg");
+    return { mine, floors, combos: [...keys.map((k) => [k]), ...keys.flatMap((a, x) => keys.slice(x + 1).map((b) => [a, b])), ...(floors.fg != null ? [["pts", "fg"]] : [])] }; };
+  // who else has had such a window: `windows(S)` lists a season's windows to try; stops past BOARD.others
+  const others = (me, combo, floors, windows, quick) => { const late = combo.some((k) => STRETCH.stats[k].late), found = new Map();
+    for (const S of all) {
+      if (S.key === me.key || (late && S.sea < STRETCH.full) || (quick && !quick(S))) continue;
+      for (const [i, n] of windows(S)) {
+        if (!combo.every((k) => whole(S, k, i, n) && val(S, k, i, n) >= floors[k] - 1e-9)) continue;
+        const was = found.get(S.key), v = val(S, combo[0], i, n);
+        if (!was || v > was.v) found.set(S.key, { S, i, n, v });
+      }
+      if (found.size > BOARD.others) return null;
+    }
+    return { late, found: [...found.values()].sort((a, b) => b.v - a.v) }; };
+  const better = (c, b) => !b || c.found.length < b.found.length || (c.found.length === b.found.length && ((c.found.length ? c.combo.length > b.combo.length : c.combo.length < b.combo.length)
+    || (c.combo.length === b.combo.length && (c.n > b.n || (c.n === b.n && c.now && !b.now)))));
+  const span = (S, i, n, yr) => `${md(S.days[i], yr)} to ${md(S.days[i + n - 1], yr)}`;
+  const line = (S, i, n) => ({ pts: r1(val(S, "pts", i, n)), reb: r1(val(S, "reb", i, n)), ast: r1(val(S, "ast", i, n)), stl: whole(S, "stl", i, n) ? r1(val(S, "stl", i, n)) : null, blk: whole(S, "blk", i, n) ? r1(val(S, "blk", i, n)) : null, fg3m: r1(val(S, "fg3m", i, n)), fg: r1(val(S, "fg", i, n)) });
+  const rowOf = (me, c, extra) => ({ id: me.id, player: me.name, team: me.team, n: c.n, games: span(me, c.i0, c.n, false), combo: c.combo, floors: Object.fromEntries(c.combo.map((k) => [k, c.floors[k]])),
+    what: c.combo.map((k) => sayFloor(k, c.floors[k])).join(" and "), his: line(me, c.i0, c.n), since: c.late ? STRETCH.full : STRETCH.from,
+    others: c.found.map((f) => ({ name: f.S.name, sea: f.S.sea, games: span(f.S, f.i, f.n, true), n: f.n, ...line(f.S, f.i, f.n) })), ...extra });
+  const runs = [], months = [];
+  for (const me of Object.values(cur)) {
+    const byCombo = new Map();
+    for (let n = STRETCH.minN; n <= Math.min(STRETCH.maxN, me.n); n++) {
+      const starts = new Set([me.n - n]);
+      for (const k of BASE) { let top = -1, at = -1; for (let i = 0; i + n <= me.n; i++) { if (!whole(me, k, i, n)) continue; const v = me.sum[k][i + n] - me.sum[k][i]; if (v > top) { top = v; at = i; } } if (at >= 0 && top / n >= STRETCH.stats[k].floor) starts.add(at); }
+      for (const i0 of starts) {
+        const { floors, combos } = claims(me, i0, n);
+        for (const combo of combos) {
+          const o = others(me, combo, floors, (S) => (S.n < n ? [] : Array.from({ length: S.n - n + 1 }, (_, i) => [i, n])), (S) => { if (S.n < n) return false; const p = peak(S, n); return !combo.some((k) => k !== "fg" && p[k] < floors[k] * n - 1e-9); });
+          if (!o) continue;
+          const c = { n, i0, combo, floors, now: i0 + n === me.n, ...o }, ck = combo.join("+");
+          if (better(c, byCombo.get(ck))) byCombo.set(ck, c);
+        }
+      }
+    }
+    // his rarest run in each pair of stats (or stat), the BOARD.each rarest of those; a one-stat run is left out when a two-stat run of his with that stat is as rare
+    const ranked = [...byCombo.values()].sort((a, b) => (better(a, b) ? -1 : 1)), kept = [];
+    for (const c of ranked) { if (kept.length >= BOARD.each) break; if (c.combo.length === 1 && kept.some((k) => k.combo.includes(c.combo[0]) && k.found.length <= c.found.length)) continue; kept.push(c); }
+    for (const best of kept) runs.push(rowOf(me, best, { now: best.now, q: `n=${best.n}&${best.combo.map((k) => `${k}=${best.floors[k]}`).join("&")}` }));
+    for (const [i0, n, ym] of monthsOf(me)) {
+      if (n < BOARD.monthG) continue;
+      const { floors, combos } = claims(me, i0, n), ms = [];
+      for (const combo of combos) {
+        const o = others(me, combo, floors, (S) => monthsOf(S).filter((w) => w[1] >= BOARD.monthG));
+        if (o) ms.push({ n, i0, combo, floors, now: false, ...o });
+      }
+      ms.sort((a, b) => (better(a, b) ? -1 : 1)); const keptM = [];
+      for (const c of ms) { if (keptM.length >= BOARD.eachMonth) break; if (c.combo.length === 1 && keptM.some((k) => k.combo.includes(c.combo[0]) && k.found.length <= c.found.length)) continue; keptM.push(c); }
+      for (const bm of keptM) months.push(rowOf(me, bm, { ym, month: MONTH[+ym.slice(5)], open: today ? ym === today.slice(0, 7) : false, q: `month=0&g=${BOARD.monthG}&${bm.combo.map((k) => `${k}=${bm.floors[k]}`).join("&")}` }));
+    }
+  }
+  const order = (a, b) => a.others.length - b.others.length || b.combo.length - a.combo.length || b.n - a.n || a.player.localeCompare(b.player);
+  return { runs: runs.sort(order).slice(0, BOARD.rows), months: months.sort(order).slice(0, BOARD.rows) };
+}

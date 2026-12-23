@@ -16277,6 +16277,28 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ row, cold, n: pl.length, bad: pl.filter((i) => !i.cmp?.rows?.[0]).slice(0, 2).map((i) => i.text) }));
 }
 
+// ---------- 0.370.104: the Stretches page shows the stretches (his review of 12/23, item 8) ----------
+{
+  const ST = await import("../src/situations/stretches.js");
+  const mk = (id, n, pts) => Array.from({ length: n }, (_, i) => ({ id: `${id}${i}`, d: new Date(Date.parse("2026-11-01") + i * 2 * 864e5).toISOString().slice(0, 10), h: "AAA", a: "BBB", hs: 100, as: 90,
+    pl: { [id]: [0, 1, 36, pts, 10, 20, 2, 5, 6, 8, 7, 4, 2, 1, 1, 1, 6, 2, 5] } }));
+  const cur = ST.currentSeasons([...mk("hot", 12, 31), ...mk("calm", 12, 14)], { hot: "Hot Hand", calm: "Calm Hand" }, "2026-27");
+  const past = (k) => ({ ...ST.decodeStretchTable(ST.packNow(cur, {}))[0], key: `other ${k}`, name: `Other ${k}`, sea: "1999-00" });
+  const one = ST.stretchBoard({ hist: [past(1)], cur, today: "2026-11-25" }), many = ST.stretchBoard({ hist: Array.from({ length: ST.BOARD.others + 1 }, (_, k) => past(k)), cur, today: "2026-12-23" });
+  const ten = ST.stretchBoard({ hist: Array.from({ length: ST.BOARD.others }, (_, k) => past(k)), cur, today: "2026-12-23" });
+  const r = one.runs[0], m = one.months[0], pg = fs.readFileSync(path.join(root, "docs", "stretches.html"), "utf8"), sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(one.runs.length === 1 && r.player === "Hot Hand" && r.n === 12 && r.now === true && r.combo.join("+") === "pts+fg" && r.q === "n=12&pts=31&fg=50" && r.what === "31+ points and 50%+ shooting" && r.games === "11/1 to 11/23"
+    && r.his.pts === "31.0" && r.his.fg === "50.0" && r.others.length === 1 && r.others[0].name === "Other 1" && r.others[0].sea === "1999-00" && r.since === "1973-74"
+    && one.months.length === 1 && m.month === "November" && m.n === 12 && m.open === true && m.q === `month=0&g=${ST.BOARD.monthG}&pts=31&fg=50` && m.others.length === 1
+    && many.runs.length === 0 && many.months.length === 0 && ten.runs.length === 1 && ten.runs[0].others.length === ST.BOARD.others && ten.months[0].open === false
+    && !one.runs.some((x) => x.player === "Calm Hand") && ST.stretchBoard({ hist: [], cur }).runs.length === 0
+    && /stretchBoard\(\{ hist: histS, cur: curS, today \}\)/.test(sj) && /\.\.\.\(board \? \{ board \} : \{\}\)/.test(sj)
+    && /<section id="board" hidden>/.test(pg) && /try \{ drawBoard\(NOW\.board\); \} catch/.test(pg) && /data-q="\$\{esc\(r\.q\)\}"/.test(pg) && /setFilters\(new URLSearchParams\(b\.dataset\.q\)\)/.test(pg) && /<div class="h3" id="finder" role="heading" aria-level="3" hidden>Find any stretch<\/div>/.test(pg) && /\$\("board"\)\.hidden = false; \$\("finder"\)\.hidden = false;/.test(pg)
+    && pg.indexOf('id="board"') < pg.indexOf('id="stq"') && /<details class="how"><summary>What it can and can't count<\/summary>/.test(pg),
+    "Stretches page (0.370.104; the user, 12/23: \"the run of history should show me the stretches … i dont have the computing power to find those stretches and id be guessing with the filters. that goes for both calendar month a undefined stretch of games\"): the build finds each player's rarest runs of 5 to 15 games anywhere in the season and his rarest calendar months of 10+ games, lists one only when at most BOARD.others other players have matched it, and gives each row the filters that list every such stretch; the page shows the two lists above its filters, and a row's button fills them",
+    JSON.stringify({ runs: one.runs.map((x) => [x.player, x.n, x.combo, x.q, x.games, x.others.length, x.now]), months: one.months.map((x) => [x.month, x.n, x.q, x.open]), many: [many.runs.length, many.months.length], ten: [ten.runs.length, ten.runs[0]?.others.length] }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

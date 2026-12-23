@@ -1062,12 +1062,19 @@ try {
         // every N-game stretch since 1973-74 (src/situations/stretches.js; the table is tools/stretch-table.mjs's)
         let stretch = [];
         try { const sf = fs.readdirSync(path.join(root, "docs", "ref")).filter((f) => /^stretch-logs-\d{4}-\d\d\.json\.gz$/.test(f)).sort().pop();   // 0.356.0: in docs/ref, where the Stretches page reads it too
-          if (sf) { const { decodeStretchTable, currentSeasons, stretchLines, packNow } = await import("../src/situations/stretches.js");
+          if (sf) { const { decodeStretchTable, currentSeasons, stretchLines, packNow, stretchBoard, BOARD } = await import("../src/situations/stretches.js");
             const y = +today.slice(0, 4) - (+today.slice(5, 7) < 8 ? 1 : 0), sea = `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
             const curS = currentSeasons(rows.filter((g) => g.d < today), NAMES, sea);
-            stretch = stretchLines({ hist: decodeStretchTable(JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "docs", "ref", sf))).toString("utf8"))), cur: curS, slate, today });
+            const histS = decodeStretchTable(JSON.parse((await import("node:zlib")).gunzipSync(fs.readFileSync(path.join(root, "docs", "ref", sf))).toString("utf8")));
+            stretch = stretchLines({ hist: histS, cur: curS, slate, today });
+            // 0.370.104 (the user, 12/23: "the run of history should show me the stretches … i dont have the computing power to find
+            // those stretches and id be guessing with the filters"): the page's two lists, this season's rarest runs of games and
+            // calendar months, found here and carried in the page's own file (`board`). Its failure leaves the page its filters.
+            let board = null;
+            try { board = { ...stretchBoard({ hist: histS, cur: curS, today }), others: BOARD.others, monthG: BOARD.monthG }; console.log(`stretch board: ${board.runs.length} run(s) of games and ${board.months.length} calendar month(s) that ${BOARD.others} or fewer other players have matched`); }
+            catch (e) { board = null; console.error(`stretch board not built: ${e.message}`); }
             // this season's games for the Stretches page (docs/stretches.html), beside the table it names
-            fs.writeFileSync(path.join(root, "docs", "data", "stretch-now.json"), JSON.stringify({ ...packNow(curS, { table: sf, through: rows.filter((g) => g.d < today).map((g) => g.d).sort().pop() || null }), generatedAt: new Date().toISOString() }));
+            fs.writeFileSync(path.join(root, "docs", "data", "stretch-now.json"), JSON.stringify({ ...packNow(curS, { table: sf, through: rows.filter((g) => g.d < today).map((g) => g.d).sort().pop() || null }), ...(board ? { board } : {}), generatedAt: new Date().toISOString() }));
             console.log(`stretches against history: ${stretch.length} line(s)${stretch.length ? `: ${stretch.map((l) => l.text.slice(0, 150)).join("; ")}` : ""}`); } } catch (e) { stretch = []; console.error(`stretches against history not built: ${e.message}`); }   // its own failure never takes the night's other lines with it
         // 0.361.0 (the user, 12/17: "The teenage one works"): a teenager one or two from the next name on a count, with the
         // games his team has left before he turns 20 (ESPN's schedule, read only for a team with such a line)

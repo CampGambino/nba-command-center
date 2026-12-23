@@ -148,6 +148,19 @@
   .stw th, .stw td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .stw th:nth-child(2), .stw td:nth-child(2), .stw th:nth-child(3), .stw td:nth-child(3), .stw th:nth-child(4), .stw td:nth-child(4) { text-align: left; }
   .stw th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  /* 0.370.104: the board's rows: who and when, his line with the claim's stats in bold, who else */
+  main h3, main .h3 { font-size: 15px; font-weight: 700; margin: 14px 4px 6px; }
+  .stb { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 10px; }
+  .stb .br { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.5fr) auto; gap: 2px 14px; align-items: baseline; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .stb .br:first-child { border-top: 0; }
+  .stb .who b { font-size: 14px; } .stb .who span, .stb .oth span { color: var(--muted); font-size: 12.5px; }
+  .stb .who span { display: block; }
+  .stb .his { font-variant-numeric: tabular-nums; } .stb .his span { color: var(--muted); }
+  .stb .oth b { color: var(--accent); }
+  .stb button { font: inherit; font-size: 12.5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .stb .empty { padding: 10px 12px; color: var(--muted); font-size: 13px; }
+  .key details.how summary { cursor: pointer; color: var(--accent); width: fit-content; }
+  @media (max-width: 760px) { .stb .br { grid-template-columns: minmax(0, 1fr) auto; } .stb .who { grid-column: 1; } .stb .br button { grid-column: 2; grid-row: 1; } .stb .his, .stb .oth { grid-column: 1 / -1; } }
   .stw tr.now td { font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .stw td.on { color: var(--accent); font-weight: 700; }
 </style>
@@ -163,7 +176,19 @@
 <main>
 
   <h2 id="find">Stretches: any run of games against history</h2>
-  <p class="key" id="stkey">Every run of games inside one regular season since 1973-74, and this season through last night. Pick a length or a calendar month, set up to three floors, and the list is every player who has done it, his best such stretch first. At least one floor must be 25+ points, 12+ rebounds, 9+ assists, 2.5+ steals, 2.5+ blocks or 4+ threes a game: the table holds every season that reached one of those. Steals and blocks are whole only from 1983-84.</p>
+  <!-- 0.370.104 (the user, 12/23: "the run of history should show me the stretches. is we need mulitple tables on the page, thats
+       fine, but i dont have the computing power to find those stretches and id be guessing with the filters. that goes for both
+       calendar month a undefined stretch of games"): the build's two lists first (data/stretch-now.json `board`), the filters after -->
+  <section id="board" hidden>
+    <h3 id="bruns-h">This season's rarest runs of games</h3>
+    <div class="stb" id="bruns"></div>
+    <h3 id="bmonths-h">This season's rarest calendar months</h3>
+    <div class="stb" id="bmonths"></div>
+    <p class="key" id="bkey"></p>
+  </section>
+  <div class="h3" id="finder" role="heading" aria-level="3" hidden>Find any stretch</div>   <!-- shown with the lists; without them the page's own heading is the finder's (a real h3 here, even hidden, would leave that heading with nothing under it) -->
+  <p class="key" id="stkey">Pick a length or a calendar month and up to three floors; the list is every player who has done it since 1973-74, his best such stretch first.
+    <details class="how"><summary>What it can and can't count</summary>Every run of games inside one regular season since 1973-74, and this season through last night. At least one floor must be 25+ points, 12+ rebounds, 9+ assists, 2.5+ steals, 2.5+ blocks or 4+ threes a game: the table holds every season that reached one of those. Steals and blocks are whole only from 1983-84.</details></p>
   <form class="stq" id="stq" onsubmit="return false">
     <label>Stretch<select id="mode"><option value="run">Games in a row</option><option value="month">A calendar month</option></select></label>
     <label id="lnN">Games<input type="number" id="n" min="3" max="20" value="9"></label>
@@ -218,6 +243,35 @@ function find(q) {
   return { rows: [...best.values()].sort((a, b) => b.v - a.v), seasons, late };
 }
 const r1 = (x) => (x == null ? "–" : (Math.round(x * 10) / 10).toFixed(1));
+// 0.370.104: the build's lists. A row: who, the run or month, his line (the stats of the claim first, in bold), who else has
+// done it, and a button that fills the filters below with that claim and lists every such stretch.
+const BSHORT = { pts: "PTS", reb: "REB", ast: "AST", stl: "STL", blk: "BLK", fg3m: "3PM", fg: "FG%" };
+function boardRows(rows, kind) {
+  if (!rows?.length) return `<div class="empty">None so far this season.</div>`;
+  return rows.map((r) => {
+    const stat = (k) => `${esc(String(r.his[k]))}${k === "fg" ? "%" : ""} ${k === "fg" ? "FG" : BSHORT[k]}`, rest = ["pts", "reb", "ast", "stl", "blk", "fg3m", "fg"].filter((k) => !r.combo.includes(k) && r.his[k] != null && (k === "pts" || k === "reb" || k === "ast" || k === "fg"));
+    const names = r.others.map((o) => `${esc(o.name)} <span>${esc(o.sea)}</span>`), shown = names.slice(0, 3), more = names.length - shown.length;
+    const when = kind === "month" ? `${esc(r.month)}${r.open ? " so far" : ""} · ${r.n} games` : `${r.n} games · ${esc(r.games)}${r.now ? " · still going" : ""}`;
+    return `<div class="br"><div class="who"><b>${esc(r.player)}</b> ${esc(r.team || "")}<span>${when}</span></div>`
+      + `<div class="his"><b>${r.combo.map(stat).join(" · ")}</b>${rest.length ? ` <span>· ${rest.map(stat).join(" · ")}</span>` : ""}</div>`
+      + `<div class="oth">${names.length ? `Also: ${shown.join(", ")}${more > 0 ? ` <span>and ${more} more</span>` : ""}` : `<b>No one else</b> <span>since ${esc(r.since)}</span>`}</div>`
+      + `<button type="button" data-q="${esc(r.q)}" title="${esc(kind === "month" ? `Every calendar month of ${r.what}` : `Every ${r.n}-game stretch of ${r.what}`)}">List them</button></div>`;
+  }).join("");
+}
+function drawBoard(B) {
+  if (!B) return;
+  $("board").hidden = false; $("finder").hidden = false;
+  $("bruns").innerHTML = boardRows(B.runs, "run"); $("bmonths").innerHTML = boardRows(B.months, "month");
+  $("bkey").textContent = `A run of 5 to 15 games, or a calendar month of ${B.monthG}+ games, by a player this season that at most ${B.others} other players have matched since 1973-74 (1983-84 with steals or blocks). The floors are his own averages rounded down. "List them" fills the filters below.`;
+  $("board").addEventListener("click", (e) => { const b = e.target.closest?.("button[data-q]"); if (!b) return; setFilters(new URLSearchParams(b.dataset.q)); SHOW = 50; draw(); $("finder").scrollIntoView({ behavior: "smooth", block: "start" }); });
+}
+// the filters from a query string: the page's own address, or a board row's
+function setFilters(P) {
+  if (P.has("month")) { $("mode").value = "month"; $("month").value = P.get("month"); if (P.has("g")) $("g").value = P.get("g"); } else if (P.has("n")) { $("mode").value = "run"; $("n").value = P.get("n"); }
+  const given = Object.keys(STATS).filter((k) => P.has(k));
+  if (given.length) [1, 2, 3].forEach((i) => { const k = given[i - 1]; $(`k${i}`).value = k || ""; $(`v${i}`).value = k ? P.get(k) : ""; });
+  if (P.has("from")) $("from").value = P.get("from"); if (P.has("p")) $("who").value = P.get("p");
+}
 function draw() {
   const q = ask(); $("lnN").hidden = q.mode !== "run"; $("lnM").hidden = $("lnG").hidden = q.mode !== "month";
   const p = new URLSearchParams(); if (q.mode === "run") p.set("n", q.n); else { p.set("month", q.month); p.set("g", q.g); }
@@ -240,13 +294,10 @@ function draw() {
   const opts = (first) => `${first ? "" : `<option value="">None</option>`}${Object.entries(STATS).map(([k, s]) => `<option value="${k}">${s[0]}</option>`).join("")}`;
   $("k1").innerHTML = opts(true); $("k2").innerHTML = opts(false); $("k3").innerHTML = opts(false); $("k1").value = "pts"; $("k2").value = "reb";
   $("from").innerHTML = Array.from({ length: 54 }, (_, i) => { const y = 1973 + i; return `${y}-${String((y + 1) % 100).padStart(2, "0")}`; }).map((s) => `<option>${s}</option>`).join("");
-  const P = new URLSearchParams(location.search);
-  if (P.has("month")) { $("mode").value = "month"; $("month").value = P.get("month"); if (P.has("g")) $("g").value = P.get("g"); } else if (P.has("n")) $("n").value = P.get("n");
-  const given = Object.keys(STATS).filter((k) => P.has(k));
-  if (given.length) [1, 2, 3].forEach((i) => { const k = given[i - 1]; $(`k${i}`).value = k || ""; $(`v${i}`).value = k ? P.get(k) : ""; });
-  if (P.has("from")) $("from").value = P.get("from"); if (P.has("p")) $("who").value = P.get("p");
+  setFilters(new URLSearchParams(location.search));
   try {
     NOW = await (await fetch("data/stretch-now.json", { cache: "no-store" })).json();
+    try { drawBoard(NOW.board); } catch (e) { $("board").hidden = true; $("finder").hidden = true; }   // the lists never stop the filters
     $("sub").textContent = "Loading every season since 1973-74…";
     const T = await gunzipJson(`ref/${NOW.table}`);
     ALL = [...unpack(T, false), ...unpack(NOW, true)];

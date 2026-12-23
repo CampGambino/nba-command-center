@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.104 (2026-12-23): the Stretches page shows the stretches
+
+- **What:** `src/situations/stretches.js` `stretchBoard` (new): for every player this season, his rarest runs of 5 to 15 games anywhere in the season (up to three, one for each pair of stats) and his rarest calendar months of 10+ games (up to two), each listed when at most 10 other players have matched it since 1973-74 (1983-84 with steals or blocks); the floors are his own averages rounded down, as on the home page's stretch line. The build puts the two lists in `docs/data/stretch-now.json` (`board`). `docs/stretches.html` shows them above the filters: who and when, his line with the claim's stats in bold, who else has done it, and "List them", which fills the filters with that claim. The page's explainer is one line; the rest opens on a tap.
+- **Why:** the user, 12/23, item 8 of his review: "the run of history should show me the stretches. is we need mulitple tables on the page, thats fine, but i dont have the computing power to find those stretches and id be guessing with the filters. that goes for both calendar month a undefined stretch of games".
+- **Test:** 1 new in `tests/run.js` (a made-up season against 1, 10 and 11 others; the filters each row carries; the page and the build's code). Suite with the notes PDFs 2,203 passed, 0 failed, snapshot unchanged.
+- **Measured (a local build of 12/23, 10,043 seasons in the table):** 10 runs and 3 months, found in about 4 seconds. Wembanyama's 15 games of 34.5 points and 3.3 blocks (no one else since 1983-84) and his 13 games of 35.8 and 13.2 rebounds (McAdoo 1974-75, Malone 1981-82); Dončić's 11 games of 41.2 points and 5.7 threes (Harden 2018-19). Three rows checked against the page's own finder by pressing "List them": 1, 3 and 7 players, each the row's count plus him.
+- **Unproven / gives up:** the numbers are Claude's and the user's to move (10 others; 5 to 15 games; months of 10+ games; three runs and two months a player; 40 rows). For each length only his last N games and his best N in each stat are tried, so a run strong in two stats and the best in neither can be missed. No December month qualifies yet. The lists appear with the first build after this release.
+
 ## 0.370.103 (2026-12-23): Players vs the top teams says it in rows, not paragraphs
 
 - **What:** `docs/defenses.html`, the players' two tabs. (a) "Lopsided tonight" is no longer a paragraph a game: each line is a row of the Stands out box (`site/standout.js`): who, the game and the group, two bars, his points against the group in bold and his points in his other games; the biggest gap first, six in sight and the rest behind "N more". The sentence is the row's tooltip. (b) The Stands out picks are the same rows (a pick made for its shooting draws FG%). (c) The explainer is one line, the group's teams; how the table is counted opens on a tap.
