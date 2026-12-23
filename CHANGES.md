@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.101 (2026-12-23): a scoring-by-type edge opens to the meetings behind it
+
+- **What:** `src/situations/edges.js`: the paint, second-chance and off-turnover edge lines (a player's, and a team's for or against) carry a `table`: this season's games between tonight's two teams. A player's has his minutes, points and his number in that category; a team's has the team's number. The home page's "table" button opens it, as for the other lines with one. No meeting yet, no table.
+- **Why:** the user, 12/23, item 2 of his review, of "Paint edge: Giannis Antetokounmpo scores 17.9 points in the paint a game (the most in the NBA); the Bulls allow 55.4 a game (the most)": "can you provide a table for previous matvhups this season for that stat, so his two games points in the paint against them".
+- **Test:** 1 new in `tests/run.js` (a team's edge, the defense's edge, a player's edge, and a pair that has not met). Suite with the notes PDFs 2,200 passed, 0 failed, snapshot unchanged.
+- **Measured (a local build of 12/23):** 8 of the 12 such lines on the page have a table (the other pairs have not met). Giannis's: 12/14 at CHI, 33 minutes, 28 points, 20 in the paint; 12/21 vs CHI, 29 minutes, 24 points, 12 in the paint.
+- **Unproven:** the two rows were not checked against an outside box score (the numbers are NBA.com's scoring by type, as the line's own). The tables also ride in `edges.json`, a few rows each.
+
 ## 0.370.100 (2026-12-23): a 1st, 2nd or 3rd quarter split weighs less against the 4th
 
 - **What:** `src/situations/splits.js` `STRETCH_WEIGHT`: a player's or team's split in the 1st, 2nd or 3rd quarter gives up 0.5 to the same slide in the 4th quarter or clutch time (0.3 since 0.187.0). Halves stay at 0.15.

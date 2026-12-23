@@ -6641,6 +6641,18 @@ await bridgeChecks(ok, root);
       && /^The T01 score [\d.]+ points in the paint a game \(the most\); the T30 allow [\d.]+ \([^)]+\)\.$/.test(none),
       "matchup edges (0.370.19; the review of 12/18, finding 3; its rule: \"a team edge names only leaders who are playing tonight\"): a player listed Out is not named on his team's edge, the next leader who is playing is, and the edge itself stays",
       JSON.stringify([all, one, none])); }
+  // 0.370.101 (the user, 12/23, of the Giannis / Bulls paint edge: "can you provide a table for previous matvhups this season
+  // for that stat, so his two games points in the paint against them"): a scoring-by-type edge carries this season's meetings
+  { const it = (away, rs = rows) => edges({ rows: rs, names, tonight: [{ away, home: "T30" }] }).games[0].items;
+    const team = it("T01").find((i) => i.cat === "paint" && i.team === "T01" && /the most\); the T30 allow/.test(i.text)), dfn = it("T01").find((i) => i.cat === "paint" && /^The T30 score/.test(i.text));
+    const pl = it("T06").find((i) => i.player === "Player T06" && i.cat === "paint"), unmet = it("T06", rows.filter((g) => g.id !== "g5-29")).find((i) => i.player === "Player T06" && i.cat === "paint");
+    ok(team?.table && /^The T01 against the T30 this season: points in the paint \([\d.]+ a game against everyone; the T30 allow [\d.]+\)$/.test(team.table.title) && JSON.stringify(team.table.cols) === '["Date","Game","Points in the paint"]' && JSON.stringify(team.table.rows) === '[["11/1","vs T30, W 110-100",74.5]]'
+      && dfn?.table && JSON.stringify(dfn.table.rows) === '[["11/1","@ T01, L 100-110",31]]'
+      && pl?.table && /^Player T06 against the T30 this season: points in the paint \([\d.]+ a game against everyone\)$/.test(pl.table.title) && JSON.stringify(pl.table.cols) === '["Date","Game","MIN","PTS","Points in the paint"]'
+      && pl.table.rows.length === 1 && JSON.stringify(pl.table.rows[0].slice(0, 4)) === '["11/1","vs T30, W 110-100",34,25]' && Math.abs(pl.table.rows[0][4] - 55 / 3) < 1e-9
+      && unmet && !unmet.table && /^Player T06 scores [\d.]+ points in the paint a game/.test(unmet.text),
+      "matchup edges (0.370.101; the user, 12/23: \"can you provide a table for previous matvhups this season for that stat\"): a scoring-by-type edge carries the two teams' meetings this season, the player's own minutes, points and number in each for a player's edge and the team's number for a team's; with no meeting yet the line has no table",
+      JSON.stringify({ team: team?.table, dfn: dfn?.table, pl: pl?.table, unmet: unmet && [unmet.table || null] })); }
   // A team with too few games read is not ranked, so a half-read season shows nothing rather than skewed ranks.
   const half = rows.map((g, i) => (i % 3 ? { ...g, m: undefined, mq: undefined, mp: undefined } : g));
   ok(Object.keys(teamTypes(half).teams).length === 0 && edges({ rows: half, names, tonight: [{ away: "T01", home: "T30" }] }).games[0].items.filter((i) => !i.cats).length === 0,
