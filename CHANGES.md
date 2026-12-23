@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.97 (2026-12-23): a "They" sentence in a player's box is the team's
+
+- **What:** `src/notes/narrative.js` `readHistory`: a sentence that opens with "They" or "Their" is nobody's by inference (a player's box, paragraph or section), unless it leans on him ("They are 9-1 when he scores 20+"); "Their" counts as "They" for the team's sentence that follows a team's, and a second such sentence in a row stays the team's. No bridge change.
+- **Why:** NBA Live's note of 12/23, pasted by the user 10:02 AM, of tonight's file: "BKN notes — Mikel Brown Jr.: Streak · 29 (notes) · They have made 10+ 3-pointers in a franchise-record 29 consecutive games. → 30 if he does it again tonight … reads like the Nets' team streak given to one player". It is: the sentence before it on the Nets' page 1 is "The Nets are second in the NBA in 3-pointers made per game (15.3)." His standing rule (12/1): notes lines credited to the wrong player must be caught.
+- **Test:** 1 new in `tests/run.js` (the Nets' page: the team's sentence, "They have made …", "Their 15 wins …" are the team's; "They are 9-1 when he scores 20+" is his). Suite with the notes PDFs 2,197 passed, 0 failed, snapshot unchanged.
+- **Measured:** today's 30 notes PDFs read on the old and the new code (403 lines and 402): the Nets' line is the only one that changes. It is the team's now and is checked ("Checked against the results: 29 straight games with 10+ threes (all 29 this season, through 12/21). 30 with 10+ threes tonight."); the Nets' other sentence of the same streak (p. 6, "… at least 10 3-pointers in all 29 games played this season …") is no longer a second line.
+- **Unproven / not done:** one day's PDFs; a "They" that means two named players ("They are the first teammates to …") becomes a team line, not theirs.
+
 ## 0.370.96 (2026-12-23): his review of 12/23, the quick items (1, 5, 6, 7, 11, 12, 13, 14, 15)
 
 - **What:** site code and pages, no bridge change. (1) `tonight.js`: a notes countdown that one of tonight's milestone lines tells (`sameChase`, now also in `docs/lib`) is not a second line. (5) `records.js` `recordTonight`: a team record line no longer says what a team this good would win. (6, 7, 11) `docs/site/nav.js`: five entries out of the Tonight, Storylines and Players menus; their tables stay on the index page. (12) `docs/defenses.html`: the list under 30-point games allowed is every 45-point game. (13) `national.js` `leadNets`: an NBC game on Peacock counts under NBC only, ABC with ESPN under ABC (the second is Claude's reading); `gaps.js` reads the same. (14) `docs/records.html`: the six "What the 2026 … changed" sections are gone from the Finals, Play-In, Playoffs and Game 7s tabs (and from `coverage.js`). (15) `src/data/checkpoints.json`: the Nuggets / Clippers trade of 12/16 as a key date for both teams, counted from 12/17.

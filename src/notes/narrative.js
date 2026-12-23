@@ -931,6 +931,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
     let seasonHdr = carrySeason && carrySeason.page === b.page ? carrySeason.hdr : null;
     const curSeason = seasonStart ? `${seasonStart.slice(0, 4)}-${String(+seasonStart.slice(0, 4) + 1).slice(2)}` : null;
     let prevRaw = null; // the sentence before, for "That's the fifth-most…" and "They have…"
+    let teamTalk = -9; // 0.370.97: the number (sIdx) of the last sentence that was the team's ("The Nets are…", or a "They…" after one)
     let sIdx = 0, prevIdx = -9; // prevRaw is the sentence right before only when prevIdx === sIdx - 1
     let paraWho = null, sinceWho = 0, lastWhen = null;
     // 0.288.1: the latest date of this season in a sentence of this block, where it was and how many sentences ago, for a
@@ -1039,7 +1040,10 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
         else { drop("dangling", s); prevIdx = sIdx; continue; }
       }
       prevIdx = sIdx;
-      const they = /^They\b/.test(s) && !!prevNow && !!((teamRe && teamRe.test(plain(prevNow))) || (teamMid && teamMid.test(plain(prevNow))));
+      // 0.370.97: "Their" as "They", and a second such sentence in a row is still about the team ("The Nets are second in
+      // the NBA in 3-pointers made per game (15.3). They have made 10+ 3-pointers in a franchise-record 29 consecutive games.")
+      const they = /^(?:They|Their)\b/.test(s) && !!prevNow && !!((teamRe && teamRe.test(plain(prevNow))) || (teamMid && teamMid.test(plain(prevNow))) || teamTalk === sIdx - 1);
+      if (they || (teamRe && teamRe.test(plain(s)))) teamTalk = sIdx;
       // Who this part of the paragraph is about, noted before any filter drops the sentence.
       // A capitals heading naming another player ends a season header carried from the block above.
       if (headWho && carrySeason && carrySeason.page === b.page && carrySeason.who && headWho !== carrySeason.who && seasonHdr === carrySeason.hdr) seasonHdr = null;
@@ -1148,6 +1152,12 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // "his" or "him" and names nobody is about the box's player, and stays his.
       const leansOnHim = /\b(?:he|his|him)\b/.test(s) && !someoneNamed(s);
       if (!own && who && how !== "named" && teamRe && teamRe.test(plain(s)) && !leansOnHim) { who = null; how = null; }
+      // 0.370.97 (NBA Live's note of 12/23, pasted by the user: "BKN notes — Mikel Brown Jr.: Streak · 29 (notes) · They have made
+      // 10+ 3-pointers in a franchise-record 29 consecutive games. → 30 if he does it again tonight … reads like the Nets' team
+      // streak given to one player"; the sentence before it on the page is "The Nets are second in the NBA in 3-pointers made
+      // per game (15.3)."): a sentence that opens with "They" or "Their" is about more than one man, so it is nobody's by
+      // inference, whatever box or paragraph it sits in. As above, one that leans on him ("They are 9-1 when he scores 10+") stays his.
+      if (!own && who && how !== "named" && /^(?:They|Their)\b/.test(s) && !leansOnHim) { who = null; how = null; }
       // A coach's or front office's line on a player's page is not the player's.
       if (who && how !== "named" && how !== "heading" && /\b(?:coach\w*|his teams|under his|front office|general manager|GM|victories|wins (?:as|with)|\d+ wins\b)/i.test(s)) { drop("staff-line", s); continue; }
       // WHEN. Dates in the sentence decide; "since 1973-74" and "since 2015" are comparisons, not when.

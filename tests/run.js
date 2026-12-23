@@ -16179,6 +16179,23 @@ fs.mkdirSync(snapDir, { recursive: true });
     "tonight's lines (0.370.96; the user, 12/23, of the home page's lines 1 and 2: \"the top two notes are the same thing\"): the notes' countdown of a chase one of tonight's milestone lines tells is not a second line; the player's other notes lines stay", err || JSON.stringify(texts).slice(0, 600));
 }
 
+// ---------- 0.370.97: a "They" sentence in a player's box is the team's (NBA Live's note of 12/23, on tonight's file: "BKN notes —
+// Mikel Brown Jr.: Streak · 29 (notes) · They have made 10+ 3-pointers in a franchise-record 29 consecutive games. → 30 if he
+// does it again tonight … reads like the Nets' team streak given to one player") ----------
+{
+  const { readHistory: RH } = await import("../src/notes/narrative.js");
+  const Ln = (text) => ({ text, cells: [{ x0: 40, x1: 560, cx: 300, text }], charX: [] });
+  const players = [{ id: "1", name: "Mikel Brown Jr." }, { id: "2", name: "Julius Randle" }];
+  // Brooklyn's page 1, 12/23/26: a player's box, the team's sentence, then two that lean on it, then one that leans on him
+  const doc = { pages: [{ page: 1, width: 612, lines: [Ln("Guard  #1 Mikel Brown Jr.  6-5/190 • 4/3/06 • Louisville/USA • 1st season (1st w/BKN)"),
+    Ln("Has scored 20+ points in four consecutive games… The Nets are second in the NBA in 3-pointers made per game (15.3). They have made 10+ 3-pointers in a franchise-record 29 consecutive games. Their 15 wins are the most through 28 games in franchise history. They are 9-1 when he scores 20+ points this season.")] }] };
+  const h = RH(doc, players, { seasonStart: "2026-10-01", today: "2026-12-23", teamWords: ["Brooklyn", "Nets"], oppWords: ["San Antonio", "Spurs"] });
+  const of = (re) => { const x = h.find((l) => re.test(l.text)); return x ? `${x.player || "team"} (${x.how})` : null; };
+  ok(of(/^They have made 10\+ 3-pointers/) === "team (team)" && of(/^Their 15 wins/) === "team (team)" && of(/^The Nets are second/) === "team (team)" && of(/^They are 9-1 when he scores/) === "Mikel Brown Jr. (bio)",
+    "0.370.97 (NBA Live's note of 12/23: the Nets' 29 straight games with 10+ threes given to Mikel Brown Jr.): a sentence that opens with \"They\" or \"Their\" in a player's box is the team's, a second one in a row too; one that leans on him (\"They are 9-1 when he scores 20+\") stays his",
+    JSON.stringify(h.map((x) => [x.player, x.how, x.text.slice(0, 50)])));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
