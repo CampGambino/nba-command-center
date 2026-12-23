@@ -337,6 +337,14 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v116 (0.370.98; NBA Live's note of 12/23, point 6):** no new key or field. (a) A foul card (`cc-ft-<player>-<game>`)
+  and a foul-out card (`cc-fo-…`) carry one `t` / `wt` for as long as they tell the same foul: the time of the first
+  send. Before, a card first sent on a read whose box score had the foul and whose plays did not went out with that
+  read's time and was sent again, once the play came in, with the play's own time, and a refresh put it back with the
+  second. His next foul is a new time. With no play for the foul, the clock in its words ("3rd foul, Q2 8:00") is also
+  kept across a refresh. (b) After a refresh, a kept foul card whose foul the box score does not have on the first read
+  is not thrown away: it waits for the game's next read, and goes back as it stood if the foul is there, or is left out
+  if a second read in a row has fewer fouls (`?cchold=off` drops it on the first read, as before).
   **v115 (0.370.95; NBA Live's note of 12/23, point 5):** no new key or field. `cc-ret-<player>-<game>-h1` (STILL ON THE
   BENCH) is timed from the starter's own exit when he went out later than usual: his usual rest (usual return less usual
   first exit) after the substitution that took him out, then the 4:30 wait. When his exit moved the time by more than a

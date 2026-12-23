@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 115;
+  var VERSION = 116;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1699,7 +1699,7 @@ function teamStake(t, g) {
     // v97; v101 (the 12/21 audit, finding 2: NBA Live shows last night until 6 AM, the files move to the next day from
     // about 12:10 AM, and a refresh in between brought back none of the night's cards, 0 of 341 on eight nights): with
     // the files ahead, the kept cards of the night on screen are put back as they stood. Nothing new is said (v68).
-    if (!otherNight || filesAhead) { try { restoreCards(G, otherNight ? night : state.data.today); } catch (e) { state.restoreError = String(e && e.message || e); } }
+    if (!otherNight || filesAhead) { try { if (state.restored) restoreWaiting(G); restoreCards(G, otherNight ? night : state.data.today); } catch (e) { state.restoreError = String(e && e.message || e); } }
     if (otherNight) return note("Command Center: Watch List is for " + state.data.today + ", NBA Live shows " + night + (filesAhead ? " (the files have moved on to the next night; the cards for " + night + " stay as they stood)" : " (rebuild the Watch List; season facts still on)"), true);
     status();
   }
@@ -3733,7 +3733,8 @@ function teamStake(t, g) {
         // v62 (the user, 12/5: "spot starts don't count but regular starters do"): starting tonight alone isn't enough.
         var regular = !!(R && R.gp >= 3 && ((R.starts || 0) * 2 >= R.gp || (R.mpg || 0) >= 25));
         if (pf >= 6) {
-          fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT",
+          // v116: its words change when the play comes in ("fouled out Q4 2:05" to "fouled out, Q4 2:10"); the time does not
+          fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT", stage: "out",
             text: name + " (" + team + ") — fouled out" + (foulTime(game, p.id, 6) ? ", " + foulTime(game, p.id, 6) : at("cc-fo-" + p.id + "-" + game.id) ? " " + at("cc-fo-" + p.id + "-" + game.id) : "") + ssn(Fo.out ? "his " + ord(Fo.out + 1) + " foul-out this season" : "his first foul-out this season"),
             statLine: "", sub: "Command Center · Game Flow" }));
           return;
@@ -3753,6 +3754,15 @@ function teamStake(t, g) {
         // v19 (the user, 11/16: "the text in the foul trouble alerts is too much. the details can go on the back of the
         // card"): the front says who, which foul and when; the season count, tonight's line and the rule are on the back.
         // The card is filed at the time of the foul itself.
+        // v116 (NBA Live's note of 12/23, point 6: "on 12/21 several [foul cards came] back with times about a minute off"):
+        // the box score has a foul a read before the plays do, so the card was sent once with the moment it was seen and
+        // again, when the play came in, with the play's own time, and a refresh put it back with the second. A foul card
+        // now keeps the time it was first sent with for as long as it tells the same foul (kept in the browser beside the
+        // other cards' times, under "stage foul <n>"); his next foul is a new moment and a new time.
+        var ftKey = "cc-ft-" + p.id + "-" + game.id, ftWords = "stage foul " + pf, ftHad = null;
+        try { ftHad = stampStore()[ftKey]; } catch (e) { ftHad = null; }
+        if (!(ftHad && ftHad[0] === ftWords && typeof ftHad[1] === "number")) ftHad = null;
+        if (ftHad && !state.firstAt["cc-ft-" + p.id + "-" + pf]) state.firstAt["cc-ft-" + p.id + "-" + pf] = foulClock(ftHad[1]);   // a fresh page: the clock it said, not this read's
         var fp = foulTime(game, p.id, pf, true), when = fp ? fp.qtr + " " + (fp.clock || "") : at("cc-ft-" + p.id + "-" + pf);
         var season = Fo.trouble ? "In early foul trouble in " + Fo.trouble + " of " + (Fo.gp || "?") + " games this season" + (Fo.out ? ", fouled out " + (Fo.out === 1 ? "once" : Fo.out + " times") : "") : "First time in early foul trouble this season" + (Fo.gp ? " (" + Fo.gp + " games)" : "");
         // v20 (the user, 11/16: "why am i told how many points he has? this is a foul trouble alert" and "redundancy
@@ -3763,8 +3773,10 @@ function teamStake(t, g) {
         var ft = { icon: "⚠️ FOUL TROUBLE", text: name + " (" + team + ") — " + ord(pf) + " foul, " + when + benchNote(p),
           statLine: "", sub: "Command Center · " + (Fo.trouble ? Fo.trouble + " of " + (Fo.gp || "?") + " games this season" : "first time this season"),
           backHtml: '<div class="alert-back-title">' + escH("⚠️ Foul trouble · " + name) + "</div>" + rows.map(function (r) { return '<div class="alert-back-play">' + escH(r) + "</div>"; }).join("") };
-        if (fp && typeof playToAbsT === "function") { var ft0 = playToAbsT(fp); if (typeof ft0 === "number") { ft.t = ft0; if (fp.wallClock) ft.wt = fp.wallClock; } }
-        fire("cc-ft-" + p.id + "-" + game.id, base(ft));
+        if (ftHad) { ft.t = ftHad[1]; if (typeof ftHad[2] === "number") ft.wt = ftHad[2]; }
+        else if (fp && typeof playToAbsT === "function") { var ft0 = playToAbsT(fp); if (typeof ft0 === "number") { ft.t = ft0; if (fp.wallClock) ft.wt = fp.wallClock; if (typeof fp.wallClock === "number") putStamp(ftKey, ftWords, ft0, fp.wallClock); } }
+        if (ft.t == null) ft.stage = "foul " + pf;   // no play yet: fire() gives it this read's time and keeps it under the same words
+        fire(ftKey, base(ft));
       });
       // 3. Rotation watch (live): a starter still out well past his usual return, or not out for the 3rd.
       // A regular reserve still waiting 3+ minutes past his usual first check-in (DNP or injury news often follows).
@@ -4648,7 +4660,8 @@ function teamStake(t, g) {
     return String(label).replace(ONE_WORD, function (m, pre, w) { return pre + (w === "LOSSES" ? "LOSS" : w.slice(0, -1)); });
   }
   function statLineOf(pairs) { return fmtAlertStatLine((pairs || []).map(function (x) { return Array.isArray(x) && x.length >= 2 ? [x[0], oneLabel(x[0], x[1])].concat(x.slice(2)) : x; })); }
-  function keptNow(key, e, game) {
+  var KEPT_WAIT = {};   // v116: keptNow's answer for a kept foul card the box score is behind on this read
+  function keptNow(key, e, game, canWait) {
     // v104: a kept milestone card that says a mark was reached (🎉) goes back only when some mark of his in tonight's
     // Watch List is reached in this game by the box score as it stands; the card of a mark reached before tonight is left
     // out (it was kept by v103 and earlier, and a refresh would have put it back)
@@ -4667,7 +4680,7 @@ function teamStake(t, g) {
     var text = String(e[0].text || "");
     if (m[1] === "ft") {
       var said = /— (\d+)(?:st|nd|rd|th) foul/.exec(text);
-      if (said && Number(said[1]) > (Number(p.pf) || 0)) return null;
+      if (said && Number(said[1]) > (Number(p.pf) || 0)) return canWait ? KEPT_WAIT : null;
       var bare = fin ? text.replace(/ · on the bench(?: since [^(]*)? \(usually back (?:by|after) [^)]*\)$/, "") : text;
       return [bare === text ? e[0] : Object.assign({}, e[0], { text: bare }), null];
     }
@@ -4690,15 +4703,50 @@ function teamStake(t, g) {
       if (e[3] !== day || !ids[String(e[0].gameId)] || state.keys[key] || state.done[key]) return;
       if (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" && ALERT_STORIES.get(key)) return;
       var now = null;
-      try { now = keptNow(key, e, ids[String(e[0].gameId)]); } catch (x) { now = [e[0], e[1]]; }
+      try { now = keptNow(key, e, ids[String(e[0].gameId)], HOLD_ON); } catch (x) { now = [e[0], e[1]]; }
+      // v116 (NBA Live's note of 12/23, point 6: "a FOUL TROUBLE card not back after a refresh", RJ Barrett's, 12/22): a
+      // kept foul card went back only if the box score had its foul on the one read the page first made, and was thrown
+      // away for good if it had fewer. One read is not believed (v68): the card waits, kept, for the game's next read.
+      if (now === KEPT_WAIT) { (state.keptWait = state.keptWait || {})[key] = 1; confirmed(state.keptPending = state.keptPending || {}, key, "behind", e[0].gameId); return; }
       if (!now || !keptWhole([now[0], now[1]])) { delete m[key]; left++; changed = true; return; }
       if (now[0] !== e[0] || now[1] !== e[1]) { e[0] = now[0]; e[1] = now[1]; changed = true; }
-      fireStory(key, e[0]); state.keys[key] = 1; n++;
-      try { state.sent[key] = { sig: JSON.stringify(e[0]), ended: e[1] != null }; } catch (x) { /* sent again on its next change */ }
-      if (e[1] != null && typeof endStory === "function") { endStory(key, e[1]); if (/^cc-(?:in|ret|iron)-/.test(key)) state.done[key] = 1; }
+      putBack(key, e); n++;
     });
     if (changed) saveCards();
     state.restoredCards = n; state.restoredLeftOut = left;
+    state.fired = Object.keys(state.keys).length;
+  }
+  function putBack(key, e) {
+    fireStory(key, e[0]); state.keys[key] = 1;
+    try { state.sent[key] = { sig: JSON.stringify(e[0]), ended: e[1] != null }; } catch (x) { /* sent again on its next change */ }
+    if (e[1] != null && typeof endStory === "function") { endStory(key, e[1]); if (/^cc-(?:in|ret|iron)-/.test(key)) state.done[key] = 1; }
+  }
+  // v116: the kept foul cards that waited (restoreCards). On a later read of the game: the box score has the foul, and the
+  // card goes back as it stood; or a second read in a row has fewer, and it is left out, as before v116. A card the
+  // bridge has built again in the meantime, or NBA Live has, is done with.
+  function restoreWaiting(G) {
+    var W = state.keptWait;
+    if (!W || typeof fireStory !== "function") return;
+    var ids = {}; (G || []).forEach(function (g) { if (g && g.id != null) ids[String(g.id)] = g; });
+    var m = cardStore(), changed = false, any = false;
+    Object.keys(W).forEach(function (key) {
+      var e = m[key];
+      if (!e || !keptWhole(e) || state.keys[key] || state.done[key] || (typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" && ALERT_STORIES.get(key))) { delete W[key]; return; }
+      var game = ids[String(e[0].gameId)];
+      if (!game) { any = true; return; }
+      var now = null;
+      try { now = keptNow(key, e, game, true); } catch (x) { now = null; }
+      if (now === KEPT_WAIT) {
+        if (!confirmed(state.keptPending = state.keptPending || {}, key, "behind", e[0].gameId)) { any = true; return; }   // not a second read yet
+        delete W[key]; delete m[key]; changed = true; state.restoredLeftOut = (state.restoredLeftOut || 0) + 1; return;
+      }
+      delete W[key]; if (state.keptPending) delete state.keptPending[key];
+      if (!now || !keptWhole([now[0], now[1]])) { delete m[key]; changed = true; state.restoredLeftOut = (state.restoredLeftOut || 0) + 1; return; }
+      if (now[0] !== e[0] || now[1] !== e[1]) { e[0] = now[0]; e[1] = now[1]; changed = true; }
+      putBack(key, e); state.restoredCards = (state.restoredCards || 0) + 1;
+    });
+    if (!any) state.keptWait = null;
+    if (changed) saveCards();
     state.fired = Object.keys(state.keys).length;
   }
 

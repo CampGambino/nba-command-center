@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.98, bridge v116 (2026-12-23): a foul card keeps one time; a kept foul card waits a read after a refresh
+
+- **What:** `docs/bridge/cc-bridge.js`. (a) `cc-ft-…` and `cc-fo-…` keep the time of their first send while they tell the same foul (the stamp store, words "stage foul <n>" / "stage out"); the clock a foul card said without a play is kept across a refresh. (b) `restoreCards` / `restoreWaiting` / `keptNow`: a kept foul card whose foul the box score lacks on a fresh page's first read waits for the game's next read (`confirmed`, the v68 second read) and is left out only if that one has fewer too.
+- **Why:** NBA Live's note of 12/23, point 6: "a FOUL TROUBLE card not back after a refresh (RJ Barrett's 4th foul, 12/22, refresh at 9:26:56 PM), and on 12/21 several back with times about a minute off"; the user, 12/23, 12:41 PM: "go on all".
+- **Test:** 1 new in `tests/bridge.js` (both parts; it fails on v115: the second send carries the play's time 31 game seconds and 90 wall seconds earlier, a fresh page with no play says "Q2 6:00" for "Q2 8:00", and the kept card never comes back). Suite with the notes PDFs 2,198 passed, 0 failed, snapshot unchanged.
+- **Measured (a stand-in NBA Live, 20-second reads):** with the play list one read behind the box score on 12/21, v115 sent 32 of 33 foul cards with two times and v116 none; the cards' words at the end are the same on both. With one read after a refresh a foul short for one player (Avdija's 4th, 12/21), his card is gone for good on v115 and back on the next read on v116; with three such reads it is left out on both. With plays and box in step, 12/18, 12/21 and 12/22 with two refreshes each end with the same 128 cards, words and times, on v115 and v116.
+- **Unproven:** that these are what NBA Live saw. Its captured reads are not here: by ESPN's final plays Barrett had 3 fouls at 9:26:56 PM (his 4th came at 9:34:42 PM, Q4 0:50.6), so a "4th foul" card before the refresh means a read of his box score said 4. If that read was one foul too many, the card was wrong before the refresh and is left out after it, on v116 as on v115; whether a standing foul card should come down when the box score takes its foul back is the user's to say (asked before, not answered). Seen and not changed: an ended odd-line card and a season team mark ("with 1:30 left") come back from a refresh with later numbers.
+
 ## 0.370.97 (2026-12-23): a "They" sentence in a player's box is the team's
 
 - **What:** `src/notes/narrative.js` `readHistory`: a sentence that opens with "They" or "Their" is nobody's by inference (a player's box, paragraph or section), unless it leans on him ("They are 9-1 when he scores 20+"); "Their" counts as "They" for the team's sentence that follows a team's, and a second such sentence in a row stays the team's. No bridge change.

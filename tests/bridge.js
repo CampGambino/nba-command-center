@@ -923,6 +923,51 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v115 (NBA Live's note of 12/23, point 5; the user: \"Go\"): a starter who went out later than usual is due back after his usual rest, counted from his exit (out at the end of the 1st with a 4-minute rest: no STILL ON THE BENCH at 8:17 of the 2nd, one at 3:30, in words that say his usual rest); the foul card's bench note the same; one who sat on time, or with no usual exit on file, is as before",
       JSON.stringify({ at817, at330, ended: ended && [ended.ended, ended.text] }));
   }
+  // v116 (NBA Live's note of 12/23, point 6; the user, 12/23: "go on all"). (a) The box score has a foul a read before the
+  // plays do: the card was sent with the moment it was seen, then again with the play's own time, and a fresh page put it
+  // back with the second ("several back with times about a minute off"). A foul card keeps the time it was first sent
+  // with. (b) A kept foul card whose foul the box score lacks on a fresh page's first read was thrown away for good ("a
+  // FOUL TROUBLE card not back after a refresh"); it waits for the game's next read.
+  {
+    const absT = (x) => { const q = Number(String(x.qtr).slice(1)), m = /^(\d+):(\d+)/.exec(String(x.clock)); return q * 720 - (Number(m[1]) * 60 + Number(m[2])); };
+    const box = (mem) => ({ getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } });
+    const mem = {}, t0 = Date.now(), g = JSON.parse(JSON.stringify({ ...g5, id: "g116" })), floor = { away: new Set(court.away), home: new Set(court.home) };
+    const r = run({ games: [g], extra: { computeOnCourt: () => floor, localStorage: box(mem), playToAbsT: absT } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const seen = r.cards.get("cc-ft-52-g116"), first = seen && [seen.text, seen.t, seen.wt];
+    // the plays catch up: his three fouls, the third at Q2 8:31, ninety seconds before this page saw it
+    const foul = (qtr, clock, ago) => ({ badge: "foul", playerId: "52", qtr, clock, desc: "Foul Guy personal foul", wallClock: t0 - ago });
+    g.clock = "7:20"; g.plays.unshift({ badge: "rebound", qtr: "Q2", clock: "7:22" }, foul("Q2", "8:31", 90e3), foul("Q1", "5:00", 900e3), foul("Q1", "10:00", 1200e3)); r.ctx.runAlertChecks(); await flush();
+    const told = r.cards.get("cc-ft-52-g116"), second = told && [told.text, told.t, told.wt];
+    // a fresh page on the same browser, with the plays and then on a read that has lost them again
+    const page = async (game) => { const p2 = run({ games: [game], extra: { computeOnCourt: () => floor, localStorage: box(mem), playToAbsT: absT } }); await flush(); p2.ctx.runAlertChecks(); await flush(); const c = p2.cards.get("cc-ft-52-g116"); return c && [c.text, c.t, c.wt]; };
+    const fresh = await page(g), bare = JSON.parse(JSON.stringify(g)); bare.clock = "6:00"; bare.plays = [{ badge: "rebound", qtr: "Q2", clock: "6:02" }];
+    const freshBare = await page(bare);
+    // (b) a kept "4th foul" card of the 3rd quarter, a fresh page in the 4th whose first read has 3 fouls for him
+    const day = "2026-11-09", kept = () => ({ "cc-ft-52-gW": [{ type: "streak", icon: "⚠️ FOUL TROUBLE", text: "Foul Guy (GSW) — 4th foul, Q3 5:00", gameId: "gW", live: true, t: 1860, wt: t0 - 1800e3 }, null, t0 - 1800e3, day] });
+    const gW = (pf) => ({ id: "gW", status: "live", period: 4, clock: "6:00", away: { tricode: "GS", score: 90, linescores: [30, 20, 25, 15] }, home: { tricode: "HOU", score: 80, linescores: [20, 20, 20, 20] },
+      plays: [{ badge: "rebound", qtr: "Q4", clock: "6:02" }], boxscore: { away: [qp("40", { pts: 50 }), qp("41", { pts: 36 }), qp("52", { name: "Foul Guy", pf, pts: 4, min: 30 })], home: [qp("60", { pts: 80 })] } });
+    const waitPage = async (pfs) => {
+      const m2 = { "cc-bridge-cards": JSON.stringify(kept()) }, clock = { now: t0 }, game = gW(pfs[0]);
+      const p3 = run({ games: [game], hold: true, clock, extra: { localStorage: box(m2) } }); await flush(); p3.ctx.runAlertChecks(); await flush();
+      const out = [[p3.cards.has("cc-ft-52-gW"), "cc-ft-52-gW" in JSON.parse(m2["cc-bridge-cards"])]];
+      for (let k = 1; k < pfs.length; k++) {
+        clock.now += 30e3; game.clock = "5:" + (60 - k * 10); game.plays.unshift({ badge: "rebound", qtr: "Q4", clock: game.clock }); game.boxscore.away[2].pf = pfs[k]; p3.ctx.runAlertChecks(); await flush();
+        out.push([p3.cards.has("cc-ft-52-gW"), "cc-ft-52-gW" in JSON.parse(m2["cc-bridge-cards"])]);
+      }
+      const c = p3.cards.get("cc-ft-52-gW");
+      return { out, card: c ? [c.text, c.t, c.wt === t0 - 1800e3] : null, left: p3.ctx.CC_BRIDGE.state.restoredLeftOut, back: p3.ctx.CC_BRIDGE.state.restoredCards, err: p3.ctx.CC_BRIDGE.state.restoreError || null };
+    };
+    const behindOnce = await waitPage([3, 4, 4]), behindTwice = await waitPage([3, 3, 4]), there = await waitPage([4, 4]);
+    const same = (x, y) => !!x && !!y && x[1] === y[1] && x[2] === y[2];
+    ok(first && first[0] === "Foul Guy (GSW) — 3rd foul, Q2 8:00" && first[1] === 960 && typeof first[2] === "number" && first[2] >= t0
+      && second && second[0] === "Foul Guy (GSW) — 3rd foul, Q2 8:31" && same(first, second) && fresh && fresh[0] === second[0] && same(first, fresh)
+      && freshBare && freshBare[0] === "Foul Guy (GSW) — 3rd foul, Q2 8:00" && same(first, freshBare)
+      && JSON.stringify(behindOnce.out) === "[[false,true],[true,true],[true,true]]" && JSON.stringify(behindOnce.card) === JSON.stringify(["Foul Guy (GSW) — 4th foul, Q3 5:00", 1860, true]) && behindOnce.back === 1 && !behindOnce.left && !behindOnce.err
+      && JSON.stringify(behindTwice.out) === "[[false,true],[false,false],[false,false]]" && behindTwice.left === 1 && !behindTwice.err
+      && JSON.stringify(there.out) === "[[true,true],[true,true]]" && r.ctx.CC_BRIDGE.version >= 116,
+      "bridge v116 (NBA Live's note of 12/23, point 6; the user: \"go on all\"): a foul card keeps the time it was first sent with when the play comes in a read later with its own time, and on a fresh page, where it also keeps the clock it said if that read has no play for the foul; a kept foul card whose foul the box score lacks on a fresh page's first read waits for the next read (back as it stood if the foul is there, left out after a second read without it)",
+      JSON.stringify({ first, second, fresh, freshBare, behindOnce, behindTwice, there }));
+  }
   // v78 (the user, 12/8: "ping once a lead is slipping"; "when the lead is cut by 70 percent"): no card while a lead is built
   ok(![...t6.cards.keys()].some((k) => /^cc-lead-/.test(k)), "bridge v78: a 20-point lead being built gets no card (v10 to v77: 📊 LEAD CONTEXT)", [...t6.cards.keys()].filter((k) => /^cc-lead-/.test(k)).join());
   {
@@ -1833,7 +1878,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 115,
+        && r.ctx.CC_BRIDGE.version === 116,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
