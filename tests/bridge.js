@@ -902,6 +902,22 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const one = async (games) => { const r = run({ games }); await flush(); r.ctx.runAlertChecks(); await flush(); games[0].home.score = 56; r.ctx.runAlertChecks(); await flush(); const c = r.cards.get("cc-lead-slip-gL9-GSW"); return c ? c.text : null; };
       v110Lead = { alone: await one([mk()]), withBos: await one([mk(), bos]) };
     }
+    // v111 (the reload replays of 12/22; the user, 12/23: "Go"): a game's biggest leads come back after a reload of NBA Live
+    let v111 = null;
+    {
+      const ls = {}, store = { getItem: (k) => (k in ls ? ls[k] : null), setItem: (k, v) => { ls[k] = String(v); }, removeItem: (k) => { delete ls[k]; } };
+      const mk = (o) => ({ id: "gL8", status: "live", period: 2, clock: "8:00", away: { tricode: "GS", score: 62, linescores: [] }, home: { tricode: "HOU", score: 40, linescores: [] }, plays: [], boxscore: { away: [], home: [] }, ...o });
+      const r1 = run({ games: [mk()], extra: { localStorage: store } }); await flush(); r1.ctx.runAlertChecks(); await flush(); r1.ctx.GAMES[0].home.score = 56; r1.ctx.runAlertChecks(); await flush();
+      const before = (r1.cards.get("cc-lead-slip-gL8-GSW") || {}).text || null, kept = JSON.parse(ls["cc-bridge-leads"] || "{}");
+      const fin = mk({ status: "final", period: 4, clock: "0:00", away: { tricode: "GS", score: 110, linescores: [30, 32, 24, 24] }, home: { tricode: "HOU", score: 104, linescores: [20, 20, 32, 32] } });
+      const r2 = run({ games: [fin], extra: { localStorage: store } }); await flush(); r2.ctx.runAlertChecks(); await flush(); r2.ctx.runAlertChecks(); await flush();
+      const after = r2.cards.get("cc-lead-slip-gL8-GSW"), mem = r2.ctx.CC_BRIDGE.state.maxLead.gL8;
+      v111 = { before, kept: kept.games && kept.games.gL8, mem, after: after ? [after.ended ? "ended" : "open", after.text] : null };
+    }
+    ok(v111.before && /^HOU have cut a 22-point GSW lead to 6/.test(v111.before) && v111.kept && v111.kept.away === 22 && v111.mem && v111.mem.away >= 22
+      && v111.after && /held on to beat HOU 110-104 after leading by 22/.test(v111.after[1]),
+      "bridge v111: a game's biggest leads are kept in the browser, so after a reload of NBA Live the lead card ends in the final's words (\"held on … after leading by 22\") and does not keep its live ones",
+      JSON.stringify(v111));
     ok(v110Lead.alone && / this season \(the most in the NBA\)/.test(v110Lead.alone) && v110Lead.withBos && / this season \(tied for the most in the NBA\)/.test(v110Lead.withBos),
       "bridge v110: the lead card's league claim counts tonight's other finals (Boston losing after a 21-point lead the same night makes Golden State's one lost 20-point lead a tie, not \"the most in the NBA\")",
       JSON.stringify(v110Lead));
@@ -1770,7 +1786,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 110,
+        && r.ctx.CC_BRIDGE.version === 111,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

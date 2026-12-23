@@ -336,6 +336,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v111 (0.370.90; the reload replays of 12/22):** no new card key or field. The bridge keeps each game's biggest
+  leads and the lead card's own state in the browser under `cc-bridge-leads` (one day's worth, like its other
+  `cc-bridge-…` keys) and reads them back after a reload, so a lead card ends in the final's words and the
+  losses-after-a-lead card is made. It still takes `away.biggestLead` / `home.biggestLead` when they are above zero;
+  NBA Live 2026.12.22.2 sends 0 there (it asks ESPN for "biggestLead"; ESPN's stat is `largestLead`, "Largest Lead").
   **v110 (0.370.88; the same-day sweep of 12/22):** no new key or field. Four cards now count the night's other games:
   (a) `cc-duo-<game>-<passer>-<scorer>` reads every game NBA Live shows for the other pairs' assisted baskets; its words
   name the other pair's count as it stands ("…, 60, 2 tonight") and the card is taken down when that pair catches it.

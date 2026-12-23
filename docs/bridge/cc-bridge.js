@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 110;
+  var VERSION = 111;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3893,7 +3893,11 @@ function teamStake(t, g) {
     // 4. Leads: a big lead with each side's season record at that size (v10: from 20, in steps of 5), and a lead lost.
     var L = F.leads || {};
     var a = Number(game.away && game.away.score) || 0, h = Number(game.home && game.home.score) || 0;
-    var M = state.maxLead[game.id] || (state.maxLead[game.id] = { away: 0, home: 0 });
+    // v111 (the reload replays of 12/22; the user, 12/23, 3:11 AM: "Go"): a game's biggest leads are kept in the browser
+    // and read back after a reload of NBA Live. They were in memory only, and NBA Live's biggestLead is always 0 (it asks
+    // ESPN for "biggestLead"; ESPN's stat is "largestLead"), so a lead card put back after a reload in mid-comeback kept
+    // its live words past the final and the losses-after-a-lead card was never made.
+    var M = state.maxLead[game.id] || (state.maxLead[game.id] = keptLead(game.id) || { away: 0, home: 0 });
     // v68 (the 12/7 stress audit): a read in which either side has fewer points than it has already shown (a correction
     // under way, or a stale read inside v67's allowance) doesn't set the biggest lead: one such read made "DET won after
     // trailing MEM by 11" out of a 9-point deficit, and its season count with it.
@@ -3903,6 +3907,7 @@ function teamStake(t, g) {
     // v17: the biggest lead each side has held in the 4th quarter or overtime, from the score at each update there
     // (the first update of the 4th carries the margin it started with).
     if (!lowered && (Number(game.period) || 0) >= 4 && (a + h) > 0) { M.away4 = Math.max(M.away4 || 0, a - h); M.home4 = Math.max(M.home4 || 0, h - a); }
+    keepLeads();
     var sized = function (tri, key, min) { return ((L[tri] && L[tri][key]) || []).filter(function (x) { return (key === "blown" ? x.lead : x.down) >= min; }); };
     var triFn = tri;   // v110: rankOf's own `tri` is a team, so the helper goes by another name inside it
     var rankOf = function (key, tri, min) {
@@ -3944,7 +3949,7 @@ function teamStake(t, g) {
       // its biggest (21 times in those 340 games), and at the final either ends ("held on") or gives way to the lead-lost
       // card. A v77 build-up card still on the panel comes down.
       dropCard("cc-lead-" + game.id + "-" + team);
-      var slipKey = "cc-lead-slip-" + game.id + "-" + team, SK = game.id + "-" + team, SL = state.slipLow || (state.slipLow = {});
+      var slipKey = "cc-lead-slip-" + game.id + "-" + team, SK = game.id + "-" + team, SL = state.slipLow || (state.slipLow = keptSlip());   // v111: read back after a reload
       var slipCard = function () {
         var low = SL[SK] && SL[SK].low, left = now == null ? null : per * QTR - now;
         var when = per > 4 ? "in overtime" : left == null ? "" : left <= 0 ? (per === 2 ? "at halftime" : "at the end of the " + qName(per)) : mmss(left) + " left in the " + qName(per);
@@ -3964,7 +3969,7 @@ function teamStake(t, g) {
       if (live && !lowered && M[side] >= LEAD_FROM) {
         var S1 = SL[SK];
         if (lead * 100 <= M[side] * Math.round((1 - SLIP_CUT) * 100)) {
-          S1 = SL[SK] = { low: S1 ? Math.min(S1.low, lead) : lead, up: true };
+          S1 = SL[SK] = { low: S1 ? Math.min(S1.low, lead) : lead, up: true }; keepLeads();
           fire(slipKey, slipCard());
         } else if (S1 && S1.up) {
           if (lead * 2 >= M[side]) { S1.up = false; dropCard(slipKey); }   // grown back to half its biggest: the scare is over
@@ -3994,6 +3999,7 @@ function teamStake(t, g) {
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
           statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
       }
+      keepLeads();   // v111: with the lead card's state as it now stands
       // v78: the slipping-lead card at the final
       if (game.status === "final" && SL[SK] && SL[SK].up && !(state.slipEnded || (state.slipEnded = {}))[slipKey]) {
         var low2 = SL[SK].low, ptsFor = side === "away" ? a : h, ptsAgainst = side === "away" ? h : a;
@@ -4472,6 +4478,36 @@ function teamStake(t, g) {
      page's value, a half-written one) is an empty store. Before, a text stopped the bridge as it loaded, with no card all
      night; a number lost every card that needed a time or was to be kept (24 of 49 on a replayed night); a list worked
      for the page and was never written back. */
+  // v111: each game's biggest leads and the lead card's own state, kept for the day (see where state.maxLead is read).
+  // The kept copy is read once, before anything is written, so a save early in the first pass cannot wipe what a
+  // later game of that pass still has to read back.
+  var LEAD_KEY = "cc-bridge-leads";
+  function loadLeads() {
+    if (state.leadKept) return;
+    var m = keptObject(LEAD_KEY), day = state.data && state.data.today, same = !!day && m.day === day;
+    if (!day) return;                                           // no slate yet: try again on the next pass
+    state.leadKept = same && m.games && typeof m.games === "object" && !Array.isArray(m.games) ? m.games : {};
+    var slip = {};
+    if (same && m.slip && typeof m.slip === "object" && !Array.isArray(m.slip)) Object.keys(m.slip).forEach(function (k) { var e = m.slip[k]; if (e && typeof e === "object" && isFinite(Number(e.low))) slip[k] = { low: Number(e.low), up: !!e.up }; });
+    if (!state.slipLow) state.slipLow = slip;
+  }
+  function keptLead(id) {
+    loadLeads();
+    var e = state.leadKept && state.leadKept[String(id)];
+    return e && typeof e === "object" ? { away: Number(e.away) || 0, home: Number(e.home) || 0, away4: Number(e.away4) || 0, home4: Number(e.home4) || 0 } : null;
+  }
+  function keptSlip() { loadLeads(); return state.slipLow || {}; }
+  function keepLeads() {
+    var day = state.data && state.data.today, games = {};
+    if (!day) return;
+    loadLeads();
+    Object.keys(state.leadKept || {}).forEach(function (id) { games[id] = state.leadKept[id]; });
+    Object.keys(state.maxLead || {}).forEach(function (id) { var x = state.maxLead[id] || {}; games[id] = { away: x.away || 0, home: x.home || 0, away4: x.away4 || 0, home4: x.home4 || 0 }; });
+    var slip = state.slipLow || {}, sig = day + JSON.stringify(games) + JSON.stringify(slip);
+    if (sig === state.leadSig) return;
+    state.leadSig = sig;
+    try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(LEAD_KEY, JSON.stringify({ day: day, games: games, slip: slip })); } catch (e) { /* kept for this page only */ }
+  }
   function keptObject(name) {
     var m = null;
     try { var raw = typeof localStorage !== "undefined" && localStorage ? localStorage.getItem(name) : null; if (raw) m = JSON.parse(raw); } catch (e) { m = null; }

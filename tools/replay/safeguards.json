@@ -72,21 +72,21 @@
    "earlier": "yes",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "no"
+   "reload": "yes"
   },
   "lead": {
    "says": "a lead slipping or erased, with the team's and the league's counts",
    "earlier": "yes",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "no"
+   "reload": "yes"
   },
   "blown": {
    "says": "a lead lost at the final",
    "earlier": "unchecked",
    "live": "n/a",
    "sameGame": "n/a",
-   "reload": "no"
+   "reload": "yes"
   },
   "list": {
    "says": "the NBA's and the Cup's single-game lists",

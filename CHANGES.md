@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.90, bridge v111 (2026-12-23): a game's biggest leads survive a reload of NBA Live
+
+- **What:** `docs/bridge/cc-bridge.js`, bridge v111: each game's biggest leads (`state.maxLead`) and the lead card's own state (`state.slipLow`: how far a lead was cut, whether its card is up) are kept in the browser under `cc-bridge-leads` for the day and read back once, before anything is written (`loadLeads`, `keptLead`, `keptSlip`, `keepLeads`). `tools/replay/safeguards.json`: the lead, lead-lost and NBA-high rows say "yes" for a reload.
+- **Why:** the user, 12/23, 3:04 AM: "Go" (to looking into the reload faults of the 12/22 dry run), and 3:11 AM: "Go" (to this safeguard). With NBA Live reloaded in mid-comeback a lead card kept its live words past the final ("NYK have erased a 23-point MIA lead: tied 95-95 …" where the day without a reload ended "MIA held on to beat NYK 108-105 after leading by 23"), and "LAC lost after leading GSW by 11: its 10th loss this season after leading by double digits" was never made. The leads were in memory only, and NBA Live's `biggestLead` is always 0: it asks ESPN for "biggestLead" and ESPN's stat is `largestLead` (a note for NBA Live's chat was given to him).
+- **Test:** 1 new in `tests/bridge.js` (a 22-point lead cut to 6, the page loaded again with only the kept storage, the game final: the card ends "held on to beat HOU 110-104 after leading by 22"); on v110 it keeps its live words. The test also caught this change's first form wiping the kept copy on the first pass after a reload. Suite with the notes PDFs 2,181 passed, 0 failed.
+- **Measured:** the first stand-in day (five games, a read every 60 seconds) with NBA Live reloaded five times against the same day without: on v110 three cards ended differently (two lead cards, the losses-after-a-lead card); on v111 all 43 end with the same words.
+- **Unproven / not done:** unseen in NBA Live. A page first opened in mid-game still knows only the leads since it opened, until NBA Live reads ESPN's `largestLead`. Not looked into: an ended odd-line card that came back with later numbers after a reload. v110 is the previous file.
+
 ## 0.370.89 (2026-12-23): the dry-run kit and the safeguards map
 
 - **What:** no site or bridge change. `tools/replay/standin-day.mjs` (real games of this season played one after another on another day's clock through the bridge, with reloads of NBA Live and a stand-in date), `standin-recount.mjs` (a Christmas day recounted from ESPN's final box scores), `standin-compare.mjs`, `standin-reloads.mjs`, `standin-show.mjs`: the tools of the 12/22 Christmas dry runs, which lived in a chat's scratch space. `tools/replay/safeguards.json`: every card family the bridge sends (38) against four questions: does it count a game finished earlier the same day, a game still going on, the others in its own game, and does it come back right after a reload.
