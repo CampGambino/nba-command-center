@@ -16019,6 +16019,16 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(!role.tonight.length && !role.waits.some((w) => w.id === "1") && !recent.tonight.length && recent.waits.find((w) => w.id === "1")?.years < 2 && every && every.years < 0.1 && every.state === null && A.waits.find((w) => w.id === "1")?.years > 3.9,
     "0.370.83: the line is for a name (an All-Star of the last three games on file, or an 18-point season), after two years without such a run: a role player gets none, a player whose last run of 11 was last season gets none, and a player already past 11 straight has no wait",
     JSON.stringify({ role: role.tonight, recent: recent.waits.find((w) => w.id === "1"), every }));
+  // 0.370.85: the Trends page's table of the waits, from one year
+  {
+    const T85 = W.gpWaitTable(A.waits), R85 = W.gpWaitTable(recent.waits).find((r) => r.id === "1");
+    const pg85 = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), sit85 = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(W.GPWAIT.table === 1 && T85.length === 1 && T85[0].name === "Jay Long" && T85[0].line === true && T85[0].current === 10 && T85[0].last.n === 11 && T85[0].last.to === "2023-01-04" && T85[0].best === 10
+      && R85 && R85.line === false && R85.years >= 1 && R85.years < 2 && R85.last.n === 15
+      && /<h2 id="waits">Longest waits for 11 straight games<\/h2>/.test(pg85) && /<table id="gwtab">/.test(pg85) && /fetch\("data\/gpwait\.json"/.test(pg85) && /"gpwait\.json"\), JSON\.stringify\(\{[^}]*rows: gpWaitTable\(GW\.waits\)/.test(sit85),
+      "0.370.85 (the user, 12/22: \"Sure\"): the Trends page lists the names with no run of 11 straight in a year or more, longest wait first (docs/data/gpwait.json): one past two years is marked as getting the home page's line, one between a year and two is listed without it, a player past 11 straight now or not a name is not listed",
+      JSON.stringify({ T85, R85 }));
+  }
   // the runs themselves
   const sched = { "AAA|2024": S24, "BBB|2024": S24, "AAA|2022": S22, "AAA|2026": S26, "BBB|2026": S26 };
   const app = (L, team, season) => L.map((d) => ({ d, team, season, pts: 20 }));

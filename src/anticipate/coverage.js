@@ -28,6 +28,7 @@ export const COVERAGE = [
   { page: "trends", id: "cptab", title: "Checkpoints: before and since a date", feeds: ["checkpoint"] },
   { page: "trends", id: "sttab", title: "Straight starts", feeds: ["starts"], when: "when his next start is a round number" },
   // 0.331.0: the table is new; its line is 0.216.0's (tonight.js ironLines)
+  { page: "trends", id: "gwtab", title: "Longest waits for 11 straight games", feeds: ["gpwait"], when: "the night a name two years or more from his last run of 11 can play his 11th straight, and the morning after" },   // 0.370.85
   { page: "trends", id: "gptab", title: "Consecutive games played", feeds: ["streak"], text: /straight games played|played [\d,]+ straight games/, when: "when a player among the ten longest runs (82 games or more) is listed questionable, doubtful or out tonight" },
   { page: "trends", id: "abtab", title: "Absences", feeds: ["absence", "sinceback", "return"] },
   { page: "trends", id: "cotab", title: "More trackers", feeds: ["zero", "zeroseason", "qzero", "usage", "winloss", "q4bench", "teamlead", "since", "trio3", "trioP", "markrec", "minrun", "astto"] },
@@ -170,7 +171,7 @@ export const LINE_HOMES = {
   // streaks and runs
   pstreak: { home: "trends#streaks" }, combo: { home: "trends#streaks" }, madeRun: { home: "trends#streaks" }, madeRunNext: { home: "trends#streaks" }, ownrun: { home: "trends#streaks" },
   scoreless: { home: "trends#streaks" }, shots: { home: "trends#streaks" }, open: { home: "trends#streaks" }, nbroken: { home: "trends#streaks" }, broken: { home: "trends#streaks" }, winrun: { home: "trends#streaks" },
-  teamrun: { home: "trends#teams" }, venue: { home: "trends#teams" }, tbroken: { home: "trends#teams" }, iron: { home: "trends#cotab" }, gpwait: { home: "trends#cotab" },   // 0.370.83: a long wait for 11 straight games played; the table of active runs is its nearest home
+  teamrun: { home: "trends#teams" }, venue: { home: "trends#teams" }, tbroken: { home: "trends#teams" }, iron: { home: "trends#cotab" },
   slump: { home: "trends#htab" }, run: { why: "a player's numbers over his team's current streak; no table", gap: true },
   // against one opponent
   vsopp: { home: "trends#vtab" }, rep30: { home: "trends#vtab" }, sameopp: { home: "defenses#hgames" }, beaten: { home: "situations#all" }, defense: { home: "defenses#all" },

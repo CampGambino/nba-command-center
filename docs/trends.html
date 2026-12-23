@@ -217,6 +217,10 @@
   <div class="controls"><select id="gpteam"><option value="">All teams</option></select> <input type="search" id="gpq" placeholder="Player"> <label class="small"><input type="checkbox" id="gpall"> Show every run</label></div>
   <div class="scroll"><table id="gptab"></table></div>
 
+  <h2 id="waits">Longest waits for 11 straight games</h2>
+  <div class="key" id="gwkey">Names (an All-Star of the last three seasons, or a season of 18 points a game) with no run of 11 or more straight games played in the last year, longest wait first. A missed game is any game his team played without him, whatever the reason; a whole season away ends a run. At two years the home page says so the night he can play his 11th straight.</div>
+  <div class="scroll"><table id="gwtab"></table></div>
+
   <h2 id="absences">Absences</h2>
   <div class="key" id="abkey">Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out: the reason as that day's injury report printed it, his team's record with him and without him, where its offense, defense and net rating rank among the 30 teams with him → without him (green: 5+ places better without him; red: 5+ worse), and the teammates whose points, rebounds, assists or minutes moved most with him out, beyond their own game-to-game swings. Hover a teammate for both numbers. <b>Order</b>: the players whose teams change most without them come first: the gap between the team's net rating without him and with him, weighed by the games on each side, so a big swing over 2 games doesn't outrank a steady one over 20 (2+ games on each side needed; the rest follow, longest absence first).</div>
   <div class="scroll"><table id="abtab"></table></div>
@@ -739,6 +743,20 @@ fetch("data/featlive.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
   ["gpteam", "gpq", "gpall"].forEach((id) => $(id).addEventListener("input", draw));
   draw();
 }).catch(() => { $("gpkey").textContent = "Couldn't read the games-played list."; });
+// 0.370.85 (the user, 12/22, of players "who haven't played more than 10 games in a row in a long time"; to a table of them
+// from one year: "Sure"): gpwait.json `rows`, src/records/gpwait.js gpWaitTable
+fetch("data/gpwait.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  const L = d && Array.isArray(d.rows) ? d.rows : null;
+  if (!L) { $("gwtab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
+  if (!L.length) { $("gwtab").innerHTML = `<tr><td class="small" style="color:var(--muted)">None today.</td></tr>`; return; }
+  const mdy = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}/${x.slice(2, 4)}` : ""), bar = d.bar || 11;
+  const yrs = (y) => (Math.floor(y * 10) / 10).toFixed(1);   // cut, not rounded: 1.97 years is not yet "2.0"
+  $("gwtab").innerHTML = `<tr><th class="num">#</th><th>Player</th><th>Team</th><th>Last run of ${bar}+</th><th class="num">Years since</th><th class="num">Games since</th><th class="num">Longest since</th><th class="num">Now</th></tr>`
+    + L.map((x, i) => `<tr><td class="num">${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.team)}</td>`
+      + `<td>${x.last ? `${x.last.n} straight, ${mdy(x.last.from)} to ${mdy(x.last.to)}` : `<span class="small" style="color:var(--muted)">never (first game ${mdy(x.first)})</span>`}</td>`
+      + `<td class="num">${x.line ? `<b>${yrs(x.years)}</b>` : yrs(x.years)}</td><td class="num">${x.since}</td><td class="num">${x.best}</td>`
+      + `<td class="num">${x.current >= bar - 2 ? `<b class="hi" title="${bar - x.current} from ${bar} straight">${x.current}</b>` : x.current}</td></tr>`).join("");
+}).catch(() => { $("gwkey").textContent = "Couldn't read the waits list."; });
 // 0.196.0 (the user, 11/29: "players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant time")
 fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   const L = d && Array.isArray(d.players) ? d.players : null;

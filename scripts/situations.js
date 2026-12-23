@@ -1183,7 +1183,7 @@ try {
       // they have gone with limited straight games played"; "build"): a name one game from his first run of 11 straight games
       // played in two years or more, tonight; and the morning after, that he played it or sat (src/records/gpwait.js).
       try {
-        const { gpWaitLines } = await import("../src/records/gpwait.js"), zlib = await import("node:zlib");
+        const { gpWaitLines, gpWaitTable, GPWAIT } = await import("../src/records/gpwait.js"), zlib = await import("node:zlib");
         const D = (f) => path.join(root, "src", "data", f), js = (f) => (fs.existsSync(D(f)) ? JSON.parse(fs.readFileSync(D(f), "utf8")) : null);
         const zf = latestData(/^zero-minute-games-\d{4}-\d\d\.json$/), byId = new Map(rows.map((g) => [String(g.id), g]));
         const GW = gpWaitLines({ rows, career: (await pastLogs()).career, history: js("nba-results-history.json"),
@@ -1193,6 +1193,8 @@ try {
           teams: new Set(slate.flatMap((g) => [g.away, g.home])), today, yday });
         lastNight = [...GW.lastNight, ...lastNight].sort((a, b) => b.score - a.score);
         prep.lines.push(...GW.tonight);
+        // 0.370.85 (the user, 12/22: "Sure"): the waits of a year or more, for the Trends page's table
+        fs.writeFileSync(path.join(root, "docs", "data", "gpwait.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, bar: GPWAIT.bar, years: GPWAIT.years, floor: GPWAIT.table, names: GW.waits.length, rows: gpWaitTable(GW.waits) }));
         const long = GW.waits.filter((w) => w.years >= 2);
         console.log(`games-played waits: ${GW.waits.length} names, ${long.length} with no run of 11 straight in two years or more (${long.slice(0, 6).map((w) => `${w.name} ${w.years}y, now ${w.current}`).join("; ")}); ${GW.tonight.length} line(s) for tonight, ${GW.lastNight.length} from last night`);
       } catch (e) { prep.errors.push(`games-played waits: ${e.message}`); }

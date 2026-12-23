@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.85 (2026-12-22): the Trends page lists the longest waits for 11 straight games played (the user, 12/22)
+
+- **What:** `docs/trends.html`, a table under Consecutive games played, "Longest waits for 11 straight games" (`#waits`, `gwtab`): every name with no run of 11 or more straight games played in the last year, longest wait first, with his last such run and its dates, the years since (cut, not rounded: 1.97 reads 1.9), the games he has played since, his longest run since and his run now (9 or 10 marked). A wait of two years or more is in bold: those are the names who get the home page's line. `src/records/gpwait.js` `gpWaitTable`, `GPWAIT.table` 1; `scripts/situations.js` writes `docs/data/gpwait.json` each build; `docs/find.html` and `coverage.js` list the table (the line family `gpwait` is now claimed by it).
+- **Why:** the user, 12/22: "Please" to a plan for the table, then "Sure" to the plan and its one-year floor (so a name coming up to the two years is seen before he gets there).
+- **Test:** 1 new in `tests/run.js` (the rows from the same fixtures as the line: one past two years marked, one between a year and two listed without the mark, a player past 11 straight or not a name left out; the page's section and the build's file). Suite with the notes PDFs 2,167 passed, 0 failed.
+- **Measured:** built from the data through 12/21 and looked at on a copy of the page: 11 rows of 108 names. Ja Morant 3.9 years (11 straight to 1/5/23; 121 games since, longest 10, now 10), Joel Embiid 3.0, Kyrie Irving 2.1, then under two years Anthony Davis 1.9, Ty Jerome, Jayson Tatum, Fred VanVleet, Tyrese Haliburton, Lauri Markkanen, Mike Conley, Gary Trent Jr. No page error.
+- **Unproven / not done:** not seen on the live page; the file is first written by the build after this publish, and until then the table says "Not built yet". No team or player picker (eleven rows). The home page's lines, their ranks and the bridge are untouched.
+
 ## 0.370.84 (2026-12-22): the matchup edge's ties and its label (the 12/22 review's finding 4, and the 12/19 review's finding 11)
 
 - **What:** `src/situations/collide.js`: `placeAt` places a team by the number as the line prints it (one decimal), from the top and from the bottom, with how many share it; the edge and the lone-run lines say a shared place as a tie ("tied for 3rd-fewest", "tied for the most"), and a team tied into the top or bottom three counts as at that end. `edgeLabel`: the label says strength or weakness for each side, so "Strength meets strength" is only two strengths: A's own number is good high (turnovers: low); what B allows is good low (turnovers forced: high). "Both ends high / low" give way to "Strength meets weakness" and the like.

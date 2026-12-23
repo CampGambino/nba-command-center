@@ -25,7 +25,9 @@
  */
 import { appeared } from "./gpstreak.js";
 
-export const GPWAIT = { bar: 11, years: 2, peak: 18, peakGames: 20, nowGames: 10, allStar: 3,
+// table (0.370.85, the user 12/22: "Sure", to a table of the waits from one year): the floor of the Trends page's table,
+// so a name coming up to the two years of the line is seen before he gets there.
+export const GPWAIT = { bar: 11, years: 2, table: 1, peak: 18, peakGames: 20, nowGames: 10, allStar: 3,
   // the line's score: a little under what Claude would pick (the user's rule for a new line), more for a longer wait. At 3.9
   // Morant's line stood #4 of 1,512 on the build for 12/23 (15 games); at 3.4 it is #12.
   base: 3.4, perYear: 0.15, top: 0.5, did: -0.1, ended: -0.3 };
@@ -149,6 +151,16 @@ export function gpWaits({ rows = [], career = null, history = null, older = null
       since, best, years: Math.round(yearsBetween(last ? last.to : A[0].d, ref) * 100) / 100, state, ...(state === "did" ? { on: live.to } : state === "ended" ? { on: ended.broke } : {}) });
   }
   return out.sort((a, b) => b.years - a.years);
+}
+
+/**
+ * The Trends page's table (docs/data/gpwait.json `rows`): every name whose wait is GPWAIT.table years or more, longest first.
+ * A row: { id, name, team, last: { n, from, to } | null, first, years, since, best, current, line } (line: he is past the
+ * two years, so the night he can play the bar-th straight he gets the home page's line).
+ */
+export function gpWaitTable(waits) {
+  return waits.filter((w) => w.years >= GPWAIT.table && !w.between)
+    .map((w) => ({ id: w.id, name: w.name, team: w.team, last: w.last, first: w.first, years: w.years, since: w.since, best: w.best, current: w.current, line: w.years >= GPWAIT.years }));
 }
 
 /**
