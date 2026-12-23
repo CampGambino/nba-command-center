@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.93, bridge v113 (2026-12-23): three cards keep their time when only another game's number moves
+
+- **What:** `docs/bridge/cc-bridge.js`, bridge v113: the top-duo card (`stage: "pair <its count>"`), the NBA-high card for comebacks and blown leads (`stage: "count <its count>"`) and the season team marks (`stage: "own <its number>"`) carry a stage, which `stampFor` reads in place of the words.
+- **Why:** NBA Live's note of 12/23, pasted by the user 8:07 AM, point 3: "v110, cc-duo and cc-flowhigh: their words now name another pair's or team's count. When that count moves in another game the text changes, stampFor gives the card a new time, and it moves up the panel although nothing happened in its own game … A `stage` made of the card's own count would hold its time." The season team mark has had the same since v110 (its words name another team's number tonight) and is included, though the note did not name it.
+- **Test:** 1 new in `tests/bridge.js` (the other pair scores in another game: the top-duo card's words change, its kept stamp does not, and the stamp holds "stage pair 61"); it fails on v112. Suite with the notes PDFs 2,183 passed, 0 failed.
+- **Measured:** no replay; NBA Live read it in the code and did not see it on four replayed nights.
+- **Unproven / not done:** unseen in NBA Live; the flowhigh and season-mark stages have no test of their own. From the same note, not built in this release: 4 (the pre-game IN REACH card counts down: "5 points from 13,000 career points"), 5 (STILL ON THE BENCH for a player who went out after his usual return time: Cooper Flagg, DAL @ GS 12/22), 6 (a foul-trouble card not back after a refresh, others a minute off). v112 is the previous file.
+
 ## 0.370.92 (2026-12-23): the safeguards map's reload answers, from the replays
 
 - **What:** no site or bridge change. `tools/replay/safeguards.json`: the reload answer of 16 more card families is "yes" and the odd-line card's is "partly", with the counts behind them in a new `reloadEvidence` line; 17 of 38 are still "unchecked" (they sent no card on the two stand-in days).

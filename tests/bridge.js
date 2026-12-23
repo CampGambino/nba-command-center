@@ -1793,7 +1793,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 112,
+        && r.ctx.CC_BRIDGE.version === 113,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -2054,6 +2054,13 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const two = async (castle, n, j) => { setFlow(castle); const r = run({ games: [game(n)[0], den(j)] }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
       const level = txt(await two(57, 2, 1)), ahead = txt(await two(57, 4, 2)), idle = txt(await two(57, 2, 0));
       const rD = await two(57, 2, 0), up = txt(rD); rD.ctx.GAMES[1].plays.push(dimeJ(5)); rD.ctx.runAlertChecks(); await flush(); const down = txt(rD);
+      const lsD = {}, storeD = { getItem: (k) => (k in lsD ? lsD[k] : null), setItem: (k, v) => { lsD[k] = String(v); }, removeItem: (k) => { delete lsD[k]; } };
+      setFlow(57); const rS = run({ games: [game(4)[0], den(1)], extra: { localStorage: storeD } }); await flush(); rS.ctx.runAlertChecks(); await flush();
+      const t1 = txt(rS), k1 = JSON.stringify(JSON.parse(lsD["cc-bridge-stamps"] || "{}")[K] || null);
+      rS.ctx.GAMES[1].plays.push(dimeJ(7)); rS.ctx.runAlertChecks(); await flush();
+      const t2 = txt(rS), k2 = JSON.stringify(JSON.parse(lsD["cc-bridge-stamps"] || "{}")[K] || null);
+      ok(t1 && t2 && t1 !== t2 && /59, 1 tonight/.test(t1) && /60, 2 tonight/.test(t2) && k1 !== "null" && k1 === k2 && /stage pair 61/.test(k1),
+        "bridge v113: the top-duo card's time follows its own count (a stage), so it does not move when only the other pair's number does (NBA Live's note of 12/23)", JSON.stringify({ t1, t2, k1, k2 }));
       ok(level === null && idle === "Stephon Castle has assisted Victor Wembanyama 2 times tonight: 59 this season, the most of any duo in the NBA (Nikola Jokic to Jamal Murray, 58)"
         && ahead === "Stephon Castle has assisted Victor Wembanyama 4 times tonight: 61 this season, the most of any duo in the NBA (Nikola Jokic to Jamal Murray, 60, 2 tonight)" && up === idle && down === null,
         "bridge v110: the top-duo card counts the other pair's assisted baskets in tonight's other games: no card while they are level, the other pair's number as it stands, and a card they have caught comes down",

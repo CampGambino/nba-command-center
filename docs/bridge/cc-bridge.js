@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 112;
+  var VERSION = 113;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -4124,7 +4124,8 @@ function teamStake(t, g) {
           var what = st === "margin" ? "biggest win" : SM_PCT[st] ? best + " " + SM_STAT[st] : best + " " + SM_STAT[st];
           var held = who.slice(0, 2).map(function (h) { return h[0] + " " + mdy(h[1]) + (h[2] ? " vs " + h[2] : ""); }).join(", ") + (who.length > 2 ? " and " + (who.length - 2) + " more" : "");
           var stat = typeof fmtAlertStatLine === "function" ? statLineOf([[smShow(st, v), (SM_PCT[st] ? (st === "fgPct" ? "FG%" : "3P%") : st === "margin" ? "MARGIN" : SM_STAT[st].toUpperCase())]]) : "";
-          var card = { type: "milestone", statLine: stat, sub: "Command Center · every team's games this season (through " + mdy(D.through) + ") and tonight's finals", live: live, gameId: game.id, gameTag: tag, gameScore: scr };
+          var card = { stage: "own " + v + (fin ? " final" : ""),   // v113: as the top-duo card (since v110 its words name another team's number tonight)
+            type: "milestone", statLine: stat, sub: "Command Center · every team's games this season (through " + mdy(D.through) + ") and tonight's finals", live: live, gameId: game.id, gameTag: tag, gameScore: scr };
           var back = smBack(D, G, game, side, team, st, k, v, fin, mdy);   // v81: the season's list, tonight's line in its place
           if (back) card.backHtml = back;
           var icon = "📊 " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
@@ -4268,7 +4269,7 @@ function teamStake(t, g) {
       if (now <= rn) { if (typeof dropCard === "function") dropCard("cc-duo-" + game.id + "-" + a + "-" + sId); return; }
       var team = String(d.team);
       fire("cc-duo-" + game.id + "-" + a + "-" + sId, {
-        type: "milestone", icon: "🤝 TOP DUO",
+        type: "milestone", icon: "🤝 TOP DUO", stage: "pair " + now,   // v113 (NBA Live's note of 12/23, pasted by the user: "When that count moves in another game the text changes, stampFor gives the card a new time, and it moves up the panel although nothing happened in its own game"): the card's time follows its own number
         text: d.aName + " has assisted " + d.sName + " " + tonight[key] + " time" + (tonight[key] === 1 ? "" : "s") + " tonight: " + now + " this season, the most of any duo in the NBA (" + pairOf(lead2) + ", " + rn + (rt ? ", " + rt + " tonight" : "") + ")",
         statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[tonight[key], "TONIGHT"], [now, "SEASON"]]) : "",
         sub: "Command Center · assisted baskets, from the Game Flow files and tonight's play-by-play",
@@ -4320,7 +4321,7 @@ function teamStake(t, g) {
     if (b && n > b[0]) hist = ", the most through " + gp + " games since " + state.flowHist.since + " (was " + b[0] + ", " + b[1] + " " + b[2] + ")";
     else if (b && n === b[0]) hist = ", tying " + b[1] + " (" + b[2] + ") for the most through " + gp + " games since " + state.flowHist.since;
     fire("cc-flowhigh-" + game.id + "-" + team + "-" + key, {
-      type: "milestone", icon: (key === "comeback10" ? "🏆 " : "📉 ") + (tied.length ? "TIES NBA HIGH" : "NBA HIGH"),
+      type: "milestone", icon: (key === "comeback10" ? "🏆 " : "📉 ") + (tied.length ? "TIES NBA HIGH" : "NBA HIGH"), stage: "count " + n,   // v113: as the top-duo card
       text: team + " " + C.did(other, key === "comeback10" ? down : lead) + ": its " + ord(n) + " " + C.what + ", " + where + hist,
       statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[n, key === "comeback10" ? "WINS FROM 10+ DOWN" : "LOSSES AFTER LEADING BY 10+"]]) : "",
       sub: "Command Center · Game Flow's lead table, tonight's margins from NBA Live",

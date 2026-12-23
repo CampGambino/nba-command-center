@@ -336,6 +336,9 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v113 (0.370.93; NBA Live's note of 12/23, point 3):** no new key or field. `cc-duo-…`, `cc-flowhigh-…` and the
+  season team marks (`cc-sm-…`) carry a `stage` made of the card's own number, so a change in another game's count
+  changes their words but not their time (`wt`, `t`).
   **v112 (0.370.91):** no new key or field. `cc-xmas-td-<ESPN player id>` is taken down when a correction puts the
   player back under a triple-double (it stayed up until he reached it again), and comes back when he does.
   **v111 (0.370.90; the reload replays of 12/22):** no new card key or field. The bridge keeps each game's biggest
