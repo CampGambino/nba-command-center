@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.105 (2026-12-23): a record chase says what it takes to break the record, not tie it
+
+- **What:** `src/records/chase.js`: a chase is measured to breaking the record. By games that is one game sooner than the holder's (`room` = `left` − 1; `left` stays the games to tie), and what he needs a game, his "on course" or "close", and the list's order all go by it; with only the tying game left the row says "to tie; he can no longer break it" (`tieOnly`). By age the deadline is the day before he is as old as the holder was. `docs/chase.html` and the Watch List's chase sentence (`chaseSay`) say "to break".
+- **Why:** the user, 12/23, of the chase page's "Needs 34 points in his next 4 games to tie": "i should be told how many to is needed to break the record, not tie".
+- **Test:** the 0.330.0 chase test now holds the new rule (87 points in 3 games to break, 4 to tie; "close" at 29 a game against 25.5; a row with one game left; the age deadline a day sooner). Suite with the notes PDFs 2,203 passed, 0 failed, snapshot unchanged.
+- **Measured (12/23 built on both):** 104 rows (85 on course, 19 close) before, 103 (83 and 20) after; none is tie-only today. Embiid: "needs 34 points in his next 3 games to break Shaquille O'Neal's 515 games" (11.3 a game against his 20.1). Booker's deadline is 1/14/27, was 1/15.
+- **Gives up:** a record he can still tie and can no longer break within 125% of his average leaves the list: Darius Acuff Jr.'s 800 points (115 in 4 games ties David Thompson; breaking it takes 115 in 3, 38.3 a game against 24.5). The held bridge v117 takes the next number.
+
 ## 0.370.104 (2026-12-23): the Stretches page shows the stretches
 
 - **What:** `src/situations/stretches.js` `stretchBoard` (new): for every player this season, his rarest runs of 5 to 15 games anywhere in the season (up to three, one for each pair of stats) and his rarest calendar months of 10+ games (up to two), each listed when at most 10 other players have matched it since 1973-74 (1983-84 with steals or blocks); the floors are his own averages rounded down, as on the home page's stretch line. The build puts the two lists in `docs/data/stretch-now.json` (`board`). `docs/stretches.html` shows them above the filters: who and when, his line with the claim's stats in bold, who else has done it, and "List them", which fills the filters with that claim. The page's explainer is one line; the rest opens on a tap.

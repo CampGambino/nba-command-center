@@ -9,8 +9,9 @@
  *
  * THE CHOICES (Claude's, put to him in the plan):
  *   - a record is the first place only (pace.js's lists, since 1973-74; threes 1979-80; steals and blocks 1983-84);
- *   - a games record's deadline is the holder's game number: reaching the mark in that game ties him;
- *   - an age record's deadline is the day he is as old as the holder was. The games he has before it are an ESTIMATE
+ *   - a games record's deadline is the game before the holder's: reaching the mark in the holder's game only ties him
+ *     (0.370.105, his word of 12/23; it was the holder's game until then);
+ *   - an age record's deadline is the day before he is as old as the holder was. The games he has before it are an ESTIMATE
  *     (this season's share of the calendar, CHASE regular seasons 10/20 to mid-April), so the date is what is shown;
  *   - he needs CHASE_MIN_GAMES (10) games this season for an average; the average is this season's, held flat;
  *   - listed while what he needs a game is no more than CHASE_REACH (125%) of that average: "on" at or under it,
@@ -51,10 +52,16 @@ const dayAfter = (cal, t0, k, gpd) => { let left = k / gpd, d = t0; for (const [
  * cal: chaseCalendar · today
  * -> rows, soonest deadline first:
  *    { key, id, player, team, kind: "single" | "combo", stat, mark, what, by: "games" | "age", holder, rec, from,
- *      games, total, need, avg, needPer, ratio, status: "on" | "close", left (games to tie) | deadline + gamesEst (age),
+ *      games, total, need, avg, needPer, ratio, status: "on" | "close", left (games to tie), room (games to break; tieOnly
+ *      when only the tying game is left) | deadline + gamesEst (age: the last day he is younger than the holder was),
  *      more ([[stat, count]]: a combination's other parts he has not reached yet; `ratio` is the hardest part's),
  *      also (a combination first by games that is the youngest too), proj: { game, date } }
  */
+// 0.370.105 (the user, 12/23, of "Needs 34 points in his next 4 games to tie": "i should be told how many to is needed to break the
+// record, not tie"): a chase is measured to breaking the record. By games that is one game sooner than the holder's
+// (`room` = `left` − 1; `left` stays the games to tie); with only the tying game left the row says so (`tieOnly`) and is
+// measured to the tie. By age it is the day before he is as old as the holder was.
+const toBreak = (left) => (left > 1 ? { room: left - 1 } : { room: left, tieOnly: true });
 export function buildChases({ players, table, crossings = [], index = null, cal, today }) {
   const t0 = dayOf(today), rows = [];
   const exBy = new Map(); for (const x of crossings) { const k = `${x.stat}|${x.mark}`; if (!exBy.has(k)) exBy.set(k, []); exBy.get(k).push(x); }
@@ -64,7 +71,7 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
     const key = strictKey(p.name), rate = Object.fromEntries(PACE_STATS.map((s) => [s, ((now.tot[s] || 0) - (prior.tot[s] || 0)) / sg]));
     const gpd = Math.min(0.5, sg / Math.max(1, t0 - cal[0][0])), bDay = p.dob ? dayOf(p.dob) : null;
     const base = (stat, mark) => ({ id: String(p.id), player: p.name, team: p.team || null, stat, mark, games: now.g, total: now.tot[stat] || 0, need: mark - (now.tot[stat] || 0), avg: r1(rate[stat]) });
-    const push = (row, hardest) => { const ratio = hardest / rate[row.stat]; if (!(ratio <= CHASE_REACH)) return false; const needPer = row.need / (row.by === "games" ? row.left : row.gamesEst); rows.push({ ...row, needPer: r1(needPer), ratio: Math.round(ratio * 100) / 100, status: ratio <= 1 ? "on" : "close" }); return true; };
+    const push = (row, hardest) => { const ratio = hardest / rate[row.stat]; if (!(ratio <= CHASE_REACH)) return false; const needPer = row.need / (row.by === "games" ? row.room : row.gamesEst); rows.push({ ...row, needPer: r1(needPer), ratio: Math.round(ratio * 100) / 100, status: ratio <= 1 ? "on" : "close" }); return true; };
     const proj = (k) => { const d = dayAfter(cal, t0, k, gpd); return { game: now.g + k, date: d == null ? null : iso(d) }; };
     const soloFirst = new Set();
     for (const st of PACE_STATS) {
@@ -77,11 +84,11 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
         const A = [...T.a.filter((r) => strictKey(r[1]) !== key).map((r) => [r[0], r[1], r[3]]), ...ex.filter((x) => x.age != null).map((x) => [x.age, x.name, x.ageTxt])].sort((a, b) => a[0] - b[0]);
         const b = base(st, m), k = Math.ceil(b.need / rate[st]), what = `${num(m)} ${LABEL[st]}`, from = table.fromBy?.[st] || table.from;
         if (G.length) {
-          const [g1, who] = G[0], left = g1 - now.g;
-          if (left > 0 && push({ key: `${p.id}|single|${st}|${m}|games`, ...b, kind: "single", what, by: "games", holder: who, rec: g1, from, left, proj: proj(k) }, b.need / left) && now.g + k <= g1) soloFirst.add(`${st}|${m}`);
+          const [g1, who] = G[0], left = g1 - now.g, br = toBreak(left);
+          if (left > 0 && push({ key: `${p.id}|single|${st}|${m}|games`, ...b, kind: "single", what, by: "games", holder: who, rec: g1, from, left, ...br, proj: proj(k) }, b.need / br.room) && now.g + k <= g1) soloFirst.add(`${st}|${m}`);
         }
         if (A.length && bDay != null) {
-          const [a1, who, txt] = A[0], dl = bDay + a1, est = seasonDays(cal, t0, dl) * gpd;
+          const [a1, who, txt] = A[0], dl = bDay + a1 - 1, est = seasonDays(cal, t0, dl) * gpd;   // 0.370.105: the last day he is younger than the holder was
           if (dl > t0 && est >= 1 && push({ key: `${p.id}|single|${st}|${m}|age`, ...b, kind: "single", what, by: "age", holder: who, rec: txt, from, deadline: iso(dl), gamesEst: Math.floor(est), proj: proj(k) }, b.need / est)) { const d = dayAfter(cal, t0, k, gpd); if (d != null && d <= dl) soloFirst.add(`${st}|${m}`); }
         }
       }
@@ -105,17 +112,17 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
           const hard = (room) => Math.max(b.need / room / rate[st], ...more.map(([s, n]) => (rate[s] > 0 ? n / room / rate[s] : Infinity))) * rate[st];   // as a per-game need in the stat he is reaching
           const extra = more.length ? { more } : {};
           if (c.games.first && c.games.next) {
-            const left = c.games.next[1] - now.g;
-            if (left > 0) push({ key: `${p.id}|combo|${id}|games`, ...b, kind: "combo", what, parts: c.need, by: "games", holder: c.games.next[0], rec: c.games.next[1], from: c.from, left, ...extra, ...(c.age?.first ? { also: `the youngest too (${c.age.text})` } : {}), proj: { game: now.g + k, date: iso(d) } }, hard(left));
+            const left = c.games.next[1] - now.g, br = toBreak(left);
+            if (left > 0) push({ key: `${p.id}|combo|${id}|games`, ...b, kind: "combo", what, parts: c.need, by: "games", holder: c.games.next[0], rec: c.games.next[1], from: c.from, left, ...br, ...extra, ...(c.age?.first ? { also: `the youngest too (${c.age.text})` } : {}), proj: { game: now.g + k, date: iso(d) } }, hard(br.room));
           } else if (c.age?.first && c.age.next?.[2] != null && bDay != null) {
-            const dl = bDay + c.age.next[2], est = seasonDays(cal, t0, dl) * gpd;
+            const dl = bDay + c.age.next[2] - 1, est = seasonDays(cal, t0, dl) * gpd;   // 0.370.105: as above
             if (dl > t0 && est >= 1) push({ key: `${p.id}|combo|${id}|age`, ...b, kind: "combo", what, parts: c.need, by: "age", holder: c.age.next[0], rec: c.age.next[1], from: c.from, deadline: iso(dl), gamesEst: Math.floor(est), ...extra, proj: { game: now.g + k, date: iso(d) } }, hard(est));
           }
         }
       }
     }
   }
-  const room = (r) => (r.by === "games" ? r.left : r.gamesEst);
+  const room = (r) => (r.by === "games" ? r.room : r.gamesEst);
   return rows.sort((a, b) => room(a) - room(b) || a.ratio - b.ratio || a.player.localeCompare(b.player));
 }
 
@@ -142,11 +149,14 @@ export function endedChases(prev, rows, { today, state, crossings = [] }) {
 }
 
 const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`;
-/** "needs 87 points in his next 4 games to tie George McGinnis's 28 games to 700 points, the fewest since 1973-74 (21.8 a game; he averages 25.5)" */
+/** "needs 87 points in his next 3 games to break George McGinnis's 28 games to 700 points, the fewest since 1973-74 (29.0 a game; he averages 25.5)" */
 export function chaseSay(r) {
   if (!r) return null;
   const unit = `${LABEL[r.stat] || r.stat}${r.more?.length ? ` (and ${r.more.map(([s, n]) => `${num(n)} ${LABEL[s] || s}`).join(", ")})` : ""}`, pace = `${r.needPer} a game; he averages ${r.avg}`;
-  if (r.by === "games") return `needs ${num(r.need)} ${unit} in his next ${r.left === 1 ? "game" : `${num(r.left)} games`} to tie ${r.holder}'s ${num(r.rec)} games to ${r.what}, the fewest since ${r.from} (${pace})`;
+  const games = (n) => (n === 1 ? "game" : `${num(n)} games`), room = r.room ?? r.left;
+  if (r.by === "games") return r.tieOnly || r.room == null
+    ? `needs ${num(r.need)} ${unit} in his next ${games(r.left)} to tie ${r.holder}'s ${num(r.rec)} games to ${r.what}, the fewest since ${r.from}${r.tieOnly ? "; he can no longer break it" : ""} (${pace})`
+    : `needs ${num(r.need)} ${unit} in his next ${games(room)} to break ${r.holder}'s ${num(r.rec)} games to ${r.what}, the fewest since ${r.from} (${pace})`;
   return `needs ${num(r.need)} ${unit} by ${md(r.deadline)} to be the youngest to ${r.what} since ${r.from}; ${r.holder} was ${r.rec} (about ${num(r.gamesEst)} of his games, ${pace})`;
 }
 export { ageText };

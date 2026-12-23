@@ -62,7 +62,7 @@
     <summary><b>How to read it</b></summary>
     <ul>
       <li>A <b>record</b> is the first place only: the fewest games or the youngest to a round career number, or to several at once. Lists start in 1973-74 (threes 1979-80; steals and blocks 1983-84), so every line says "since".</li>
-      <li>A <b>games</b> record's deadline is the holder's game number: getting there in that game ties him. An <b>age</b> record's deadline is the day he is as old as the holder was; the games he has before it are an estimate.</li>
+      <li>What he needs is measured to <b>breaking</b> the record. For a <b>games</b> record that is one game sooner than the holder's (getting there in the holder's game only ties). For an <b>age</b> record it is the day before he is as old as the holder was; the games he has before it are an estimate.</li>
       <li><b>On course</b>: what he needs a game is at or under his average this season. <b>Close</b>: up to 25% over it. The average is held flat, and he needs 10 games this season to have one.</li>
       <li>Combinations are the firsts his next 82 games would bring at that average. A chase that ends stays here a week.</li>
     </ul>
@@ -92,7 +92,11 @@ function card(r) {
   const rec = r.by === "games" ? `${esc(r.holder)}, ${num(r.rec)} games` : `${esc(r.holder)}, ${esc(r.rec)}`;
   const more = (r.more || []).map(([s, n]) => `${num(n)} ${UNIT[s] || s}`).join(", ");
   const need = `<b>${num(r.need)} ${UNIT[r.stat] || r.stat}</b>${more ? ` (and ${esc(more)})` : ""}`;
-  const dl = r.by === "games" ? `in his next <b>${r.left === 1 ? "game" : `${num(r.left)} games`}</b> to tie` : `by <b>${md(r.deadline)}</b> (about ${num(r.gamesEst)} of his games)`;
+  // 0.370.105 (the user, 12/23: "i should be told how many to is needed to break the record, not tie"): what he needs is said to
+  // breaking it; a row whose only game left is the tying one says so. A file from before this release (no `room`) reads as it did.
+  const games = (n) => (n === 1 ? "game" : `${num(n)} games`);
+  const dl = r.by !== "games" ? `by <b>${md(r.deadline)}</b> to break it (about ${num(r.gamesEst)} of his games)`
+    : r.room == null ? `in his next <b>${games(r.left)}</b> to tie` : r.tieOnly ? `in his next <b>${games(r.left)}</b> to tie; he can no longer break it` : `in his next <b>${games(r.room)}</b> to break it`;
   return `<div class="card ${cls}">${badge}<div class="who">${esc(r.player)}${r.team ? `<span class="tm">${esc(r.team)}</span>` : ""}</div>
     <div class="what">${r.by === "games" ? "Fewest games" : "Youngest"} to <b>${esc(r.what)}</b></div>
     <div class="row">Record: ${rec} <span class="small">since ${esc(r.from || "")}</span></div>

@@ -885,7 +885,7 @@ try {
         let near = 0;
         for (const t of w.teams || []) { if (!slate.has(t.team)) continue; for (const i of t.items || []) {
           if (i.kind !== "round" || i.scope !== "career" || i.reached) continue;
-          const r = cRows.filter((x) => x.id === String(i.espnId) && x.stat === i.stat && x.mark === Number(i.target) && (x.by === "games" ? x.left : x.gamesEst) <= CHASE_SOON)[0];
+          const r = cRows.filter((x) => x.id === String(i.espnId) && x.stat === i.stat && x.mark === Number(i.target) && (x.by === "games" ? x.room : x.gamesEst) <= CHASE_SOON)[0];
           if (r) { i.chase = { say: chaseSay(r), status: r.status, by: r.by, key: r.key }; near++; }
         } }
         console.log(`chase list: ${cRows.length} chases (${cRows.filter((r) => r.kind === "combo").length} combinations) from ${new Set(cRows.map((r) => r.id)).size} players, ${ended.length} ended in the last week; ${near} on tonight's items`);
