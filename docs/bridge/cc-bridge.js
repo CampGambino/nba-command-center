@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 114;
+  var VERSION = 115;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -2977,6 +2977,7 @@ function teamStake(t, g) {
   var LATE_RETURN = 270;                      // seconds past a starter's usual return (v61: 4:30, was 3:00; the user, 12/5: "Can wait 4.5 minutes. Meet in the middle")
   var IN_MPG = 17;                            // v62: and only a reserve who averages 17+ minutes
   var IN_SAT = 2;                             // v102: team games sat in a row that end the "hasn't checked in" card (Claude's number)
+  var OUT_LATE = 60;                          // v115: an exit this many seconds past his usual one changes the bench card's words to his usual rest (Claude's number)
   var LATE_IN = 180;                          // seconds past a reserve's usual first check-in (🔄 HASN'T CHECKED IN)
   var LEAD = 20;                              // a lead lost is a card from here (v16: 20, was 15: 18 of the season's first 197 games
                                               // had a 15-point lead lost, 8 a 20-point one; the user, 11/16)
@@ -3532,6 +3533,27 @@ function teamStake(t, g) {
     for (var k = 0; k < P.length; k++) if (P[k] && P[k].qtr === qtr && (String(P[k].playerId) === String(id) || String(P[k].playerOutId) === String(id))) return true;
     return false;
   }
+  // v115 (NBA Live's note of 12/23, point 5: STILL ON THE BENCH for Cooper Flagg, DAL @ GS 12/22, "usually returns by Q1 0:47,
+  // out since Q1 0.6": he played the whole 1st quarter, so he was "late" 4:30 after a return time that had passed before he
+  // sat; the user: "Go"): when a starter's first rest is over. He is due back at his usual return, or, when he went out
+  // later than that leaves room for, after his usual rest (his usual return less his usual first exit, both medians of the
+  // season's Game Flow files), counted from when he did go out; LATE_RETURN is waited on top of either. With no
+  // substitution logged for his exit, or no usual first exit on file, the usual return alone, as before.
+  // -> { due: seconds from the tip, rest: his usual rest in seconds when the exit moved the time by over OUT_LATE, else null }
+  function returnDue(game, id, R) {
+    var P = game.plays || [], outT = null;
+    for (var k = 0; k < P.length; k++) if (P[k] && P[k].badge === "sub" && String(P[k].playerOutId) === String(id)) { var t = playAbs(P[k]); if (t != null && (outT == null || t > outT)) outT = t; }
+    var rest = R.out1 != null && R.n && R.n.out1 >= 5 && R.back > R.out1 ? R.back - R.out1 : null;
+    if (outT == null || rest == null || outT + rest <= R.back) return { due: R.back + LATE_RETURN, rest: null };
+    // the words change only when his exit moved the time by more than OUT_LATE: half of all exits are a little past the median
+    return { due: outT + rest + LATE_RETURN, rest: outT + rest - R.back > OUT_LATE ? rest : null };
+  }
+  // the words for when he is usually back: by a clock time, or after his usual rest when his exit decides (v115)
+  function usualBack(R, D, by, after) {
+    if (D.rest == null) return by;
+    var m = Math.max(1, Math.round(D.rest / 60));
+    return after + " about " + m + (m === 1 ? " minute" : " minutes");
+  }
   // Has he come back in at any point (a substitution with him entering)?
   // v34: does the play-by-play show him at all (a play of his, or a substitution in or out)?
   function inPlays(game, id) {
@@ -3643,11 +3665,13 @@ function teamStake(t, g) {
       var sd = (box.away || []).indexOf(p) >= 0 ? "away" : "home";
       if (!court[sd] || court[sd].has(p.id) || court[sd].has(String(p.id))) return null;
       var R = (F.rotation || {})[p.id];
-      if (!R || (R.starts || 0) < 5 || R.back == null || !R.n || R.n.back < 5 || now < R.back + LATE_RETURN || now >= 2 * QTR || cameBackIn(game, p.id)) return null;
+      if (!R || (R.starts || 0) < 5 || R.back == null || !R.n || R.n.back < 5 || now >= 2 * QTR || cameBackIn(game, p.id)) return null;
+      var D = returnDue(game, p.id, R);   // v115
+      if (now < D.due) return null;
       var out = lastOut(game, p.id);
-      return { since: out ? (out.qtr || "") + " " + (out.clock || "") : "", usual: clockAt(R.back) };
+      return { since: out ? (out.qtr || "") + " " + (out.clock || "") : "", usual: usualBack(R, D, "usually back by " + clockAt(R.back), "usually back after") };
     };
-    var benchNote = function (p) { var b = benchFor(p); return b ? " · on the bench" + (b.since.trim() ? " since " + b.since.trim() : "") + " (usually back by " + b.usual + ")" : ""; };
+    var benchNote = function (p) { var b = benchFor(p); return b ? " · on the bench" + (b.since.trim() ? " since " + b.since.trim() : "") + " (" + b.usual + ")" : ""; };
     ["away", "home"].forEach(function (side) {
       var team = side === "away" ? sides.away : sides.home, opp = side === "away" ? sides.home : sides.away;
       // 1. Quarters and halves among the season's best.
@@ -3772,7 +3796,7 @@ function teamStake(t, g) {
         var R = (F.rotation || {})[p.id];
         if (!R) return;
         early("cc-in-" + p.id + "-" + game.id, R.in1 == null ? null : R.in1 + LATE_IN);
-        early("cc-ret-" + p.id + "-" + game.id + "-h1", R.back == null ? null : R.back + LATE_RETURN);
+        early("cc-ret-" + p.id + "-" + game.id + "-h1", R.back == null ? null : returnDue(game, p.id, R).due);   // v115
         early("cc-ret-" + p.id + "-" + game.id + "-h2", 2 * QTR + 60);
       });
       if (live && court && court[side] && hasPlays && !ahead && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
@@ -3799,12 +3823,13 @@ function teamStake(t, g) {
         if (!R || (R.starts || 0) < 5) return;
         var name = p.name || ("#" + p.id), pf = Number(p.pf) || 0;
         var why = pf > Math.min(per, 4) ? " (" + pf + " fouls)" : "";
-        var out = lastOut(game, p.id), outText = out ? " · out since " + (out.qtr || "") + " " + (out.clock || "") : "";
+        var out = lastOut(game, p.id), outText = out ? " · out since " + (out.qtr || "") + " " + (out.clock || "") : "", due = null;
         // v7: not for a starter who already came back and is on a second rest.
         if (per <= 2 && (pf >= 2 || state.ftShown[game.id + "|" + p.id])) { dropCard("cc-ret-" + p.id + "-" + game.id + "-h1"); }   // v18: the foul-trouble card says it
-        else if (per <= 2 && R.back != null && R.n && R.n.back >= 5 && R.n.back >= 0.6 * R.starts && now >= R.back + LATE_RETURN && now < 2 * QTR && !cameBackIn(game, p.id)) {
+        else if (per <= 2 && R.back != null && R.n && R.n.back >= 5 && R.n.back >= 0.6 * R.starts && now < 2 * QTR && !cameBackIn(game, p.id) && now >= (due = returnDue(game, p.id, R)).due) {
+          // v115: a starter who went out later than usual is measured from his exit, and the card says his usual rest
           fire("cc-ret-" + p.id + "-" + game.id + "-h1", base({ hold: true, icon: "🔄 STILL ON THE BENCH",
-            text: name + " (" + team + ") hasn't come back in" + why + " · usually returns " + (R.back % QTR === 0 ? clockAt(R.back) : "by " + clockAt(R.back)) + " (median of " + R.n.back + " starts)" + outText,
+            text: name + " (" + team + ") hasn't come back in" + why + " · " + usualBack(R, due, "usually returns " + (R.back % QTR === 0 ? clockAt(R.back) : "by " + clockAt(R.back)), "usually back after") + " (median of " + (due.rest == null ? R.n.back : Math.min(R.n.back, R.n.out1)) + " starts)" + outText,
             statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · usual rotation from the Game Flow files · worth a look for an injury" }));
         }
         // v7: only if the play-by-play has reached the 3rd and hasn't shown him on the floor in it. Before, a starter who
@@ -4643,7 +4668,7 @@ function teamStake(t, g) {
     if (m[1] === "ft") {
       var said = /— (\d+)(?:st|nd|rd|th) foul/.exec(text);
       if (said && Number(said[1]) > (Number(p.pf) || 0)) return null;
-      var bare = fin ? text.replace(/ · on the bench(?: since [^(]*)? \(usually back by [^)]*\)$/, "") : text;
+      var bare = fin ? text.replace(/ · on the bench(?: since [^(]*)? \(usually back (?:by|after) [^)]*\)$/, "") : text;
       return [bare === text ? e[0] : Object.assign({}, e[0], { text: bare }), null];
     }
     var isIn = m[1] === "in";

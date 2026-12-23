@@ -894,6 +894,35 @@ export async function bridgeChecks(ok, root, deps = {}) {
       "bridge v80: on a clock minutes past the newest play a foul card keeps its bench note as it was, and nobody \"hasn't left the game\" until the play list reaches the clock", JSON.stringify({ noted, held, noIron, iron })); }
   ok(c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text === "Sits Long (GSW) hasn't come back in · usually returns by Q1 0:30 (median of 9 starts) · out since Q1 4:24" && !c6("cc-ret-51-g5-h1") && !c6("cc-ret-57-g5-h1"),
     "bridge v5, v61: a starter 4:30 past his usual return gets a rotation card (v61: was 3:00; the user, 12/5: \"Can wait 4.5 minutes\"); one 4:00 past and one whose usual return is later don't", c6("cc-ret-50-g5-h1") && c6("cc-ret-50-g5-h1").text);
+  // v115 (NBA Live's note of 12/23, point 5: Cooper Flagg, DAL @ GS 12/22, "usually returns by Q1 0:47, out since Q1 0.6": he
+  // played the whole 1st quarter). His season: first out at 4:42 of the 1st, back at 0:47 (a rest of about 4 minutes). Out at
+  // 0.6 of the 1st, he is due back about 8:05 of the 2nd and late at 3:35, not at 8:17. A teammate who sat on time is as before.
+  { const keep = flowData;
+    flowData = { ...keep, rotation: { "50": { name: "Late Out", team: "GSW", gp: 26, starts: 26, open3: 25, out1: 438, back: 673, n: { out1: 21, back: 21 } },
+      "51": { name: "On Time", team: "GSW", gp: 26, starts: 26, open3: 25, out1: 438, back: 673, n: { out1: 21, back: 21 } },
+      "53": { name: "No Exit File", team: "GSW", gp: 26, starts: 26, open3: 25, back: 673, n: { back: 21 } },
+      "57": { name: "Fouls Late", team: "GSW", gp: 26, starts: 26, open3: 25, mpg: 30, out1: 438, back: 673, n: { out1: 21, back: 21 } } }, fouls: {} };
+    const sub = (id, qtr, clock, into) => (into ? { badge: "sub", playerId: id, qtr, clock } : { badge: "sub", playerOutId: id, qtr, clock });
+    const g = { id: "g115", status: "live", period: 2, clock: "8:17", away: { tricode: "GS", score: 40, linescores: [30, 10] }, home: { tricode: "HOU", score: 38, linescores: [28, 10] },
+      plays: [{ badge: "rebound", qtr: "Q2", clock: "8:20" }, sub("50", "Q1", "0.6"), sub("57", "Q1", "0.6"), sub("53", "Q1", "0.6"), sub("51", "Q1", "4:45")],
+      boxscore: { away: [qp("50", { name: "Late Out", min: 12, pts: 9 }), qp("51", { name: "On Time", min: 7, pts: 4 }), qp("53", { name: "No Exit File", min: 12 }), qp("57", { name: "Fouls Late", min: 12, pf: 2 }), qp("40", {}), qp("41", {})], home: [qp("60", {})] } };
+    const floor = { away: new Set(["40", "41"]), home: new Set(["60"]) };
+    const r = run({ games: [g], extra: { computeOnCourt: () => floor } }); await flush(); r.ctx.runAlertChecks(); await flush();
+    const T = (k) => r.cards.get(k)?.text || null, at817 = { late: T("cc-ret-50-g115-h1"), onTime: T("cc-ret-51-g115-h1"), noFile: T("cc-ret-53-g115-h1"), foul: T("cc-ft-57-g115") };
+    g.clock = "3:30"; g.plays.unshift({ badge: "rebound", qtr: "Q2", clock: "3:32" }); r.ctx.runAlertChecks(); await flush();
+    const at330 = { late: T("cc-ret-50-g115-h1"), foul: T("cc-ft-57-g115") };
+    floor.away.add("50"); g.clock = "3:10"; g.plays.unshift(sub("50", "Q2", "3:20", true)); r.ctx.runAlertChecks(); await flush();
+    const ended = r.cards.get("cc-ret-50-g115-h1");
+    flowData = keep;
+    ok(at817.late === null && at817.foul === null
+      && at817.onTime === "On Time (GSW) hasn't come back in · usually returns by Q1 0:47 (median of 21 starts) · out since Q1 4:45"
+      && at817.noFile === "No Exit File (GSW) hasn't come back in · usually returns by Q1 0:47 (median of 21 starts) · out since Q1 0.6"
+      && at330.late === "Late Out (GSW) hasn't come back in · usually back after about 4 minutes (median of 21 starts) · out since Q1 0.6"
+      && /^Fouls Late \(GSW\) — 2nd foul, .* · on the bench since Q1 0\.6 \(usually back after about 4 minutes\)$/.test(at330.foul || "")
+      && ended?.ended === true && ended.text === "Late Out (GSW) is back in, Q2 3:20 · usually back after about 4 minutes (median of 21 starts)",
+      "bridge v115 (NBA Live's note of 12/23, point 5; the user: \"Go\"): a starter who went out later than usual is due back after his usual rest, counted from his exit (out at the end of the 1st with a 4-minute rest: no STILL ON THE BENCH at 8:17 of the 2nd, one at 3:30, in words that say his usual rest); the foul card's bench note the same; one who sat on time, or with no usual exit on file, is as before",
+      JSON.stringify({ at817, at330, ended: ended && [ended.ended, ended.text] }));
+  }
   // v78 (the user, 12/8: "ping once a lead is slipping"; "when the lead is cut by 70 percent"): no card while a lead is built
   ok(![...t6.cards.keys()].some((k) => /^cc-lead-/.test(k)), "bridge v78: a 20-point lead being built gets no card (v10 to v77: 📊 LEAD CONTEXT)", [...t6.cards.keys()].filter((k) => /^cc-lead-/.test(k)).join());
   {
@@ -1804,7 +1833,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 114,
+        && r.ctx.CC_BRIDGE.version === 115,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -337,6 +337,12 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v115 (0.370.95; NBA Live's note of 12/23, point 5):** no new key or field. `cc-ret-<player>-<game>-h1` (STILL ON THE
+  BENCH) is timed from the starter's own exit when he went out later than usual: his usual rest (usual return less usual
+  first exit) after the substitution that took him out, then the 4:30 wait. When his exit moved the time by more than a
+  minute the card says "usually back after about N minutes (median of M starts)" where it said "usually returns by Q1
+  0:47 (median of M starts)", live and in its ended words; a foul card's bench note says "(usually back after about N
+  minutes)" the same way. With no substitution logged for his exit the card is as before.
   **v114 (0.370.94; NBA Live's notes of 12/23):** no new key. (a) The pre-game cards (`cc-pre-…`) no longer count down: their
   words are the site's own, `cards` in `data/tonight.json` ("Trae Young (12,995 points): nearing 13,000 career points", "James
   Harden (9,057 assists): chasing Isiah Thomas (9,061) for 10th in NBA history"), and a notes card whose chase another card
