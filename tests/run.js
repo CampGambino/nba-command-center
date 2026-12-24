@@ -6631,6 +6631,14 @@ await bridgeChecks(ok, root);
     && e0.some((i) => i.cat === "paint" && i.team === "T01" && /^The T30 score .*\(the fewest\); the T01 allow [\d.]+ \(the fewest\)\.$/.test(i.text)) && !e0.some((i) => i.player) && e0.filter((i) => !/rec$/.test(i.cat)).every((i) => i.cat === "paint") && !E.games[1].items.some((i) => !/rec$/.test(i.cat))
     && E.table.length === 30 && E.leaders.paint[0].name === "Player T01" && !("fb" in E.leaders) && EDGE.end === 5,
     "matchup edges (0.95): a top-5 offense in a category against a bottom-5 defense in it is an edge for the offense, with its own league leaders named on the same line and not on lines of their own; a bottom-5 offense against a top-5 defense is the defense's; two mid-table teams have none; a category in which every team has the same number has no ends, so no edge; ranks in words; no player list for fast-break points", JSON.stringify([e0.map((i) => i.text), E.games[1].items.length]));
+  // 0.370.109: the same edges carry their two numbers as fields, for the Scoring by type tab's table of tonight's matchups
+  { const num = (t, re) => Number((t.match(re) || [])[1]), prs = e0.filter((i) => i.cat === "paint"), bot = e0.find((i) => i.cat === "paint" && /^The T30 score /.test(i.text));
+    ok(prs.length >= 2 && prs.every((i) => i.pair && i.pair.i === 0 && i.pair.o === num(i.text, /score ([\d.]+) points in the paint/) && i.pair.d === num(i.text, /allow ([\d.]+)/) && Number.isFinite(i.pair.zo) && Number.isFinite(i.pair.zd) && !("player" in i.pair))
+      && off.pair.off === "T01" && off.pair.def === "T30" && off.pair.or === 1 && off.pair.dr <= EDGE.end && off.pair.zo > 1 && off.pair.zd > 1
+      && bot.pair.off === "T30" && bot.pair.def === "T01" && bot.pair.or === 30 && bot.pair.dr > 30 - EDGE.end && bot.pair.zo < -1 && bot.pair.zd < -1 && bot.team === "T01"
+      && !e0.some((i) => /rec$/.test(i.cat) && i.pair),
+      "matchup edges, the two numbers (0.370.109; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? it also extends the team scoring by type … understanding league average, standard deviation\"; \"Next\"): a scoring-type edge carries its offense and defense, the two numbers its sentence says, their ranks from the most, and how far each sits from the league's average in standard deviations (both above it for a top offense against a defense that allows the most, both below for the reverse); a line about a group of teams carries none",
+      JSON.stringify(prs.map((i) => [i.text, i.pair]))); }
   // 0.370.19 (the home page review of 12/18, finding 3: "Off turnovers edge · TOR: … Scottie Barnes scores 5.6 (2nd in the
   // NBA)" with Barnes listed Out): a player listed Out is not named on his team's edge; a second T01 player, 2nd in the
   // league in the paint, takes his place
@@ -13473,21 +13481,13 @@ await bridgeChecks(ok, root);
     && !teamsMenu.includes("nextgames") && (teamsMenu.match(/national\.html/g) || []).length === 1 && !/<h2 id="nextgames"/.test(nat) && nat.indexOf('<h2 id="nteams">') > -1 && nat.indexOf('<h2 id="nteams">') < nat.indexOf('id="nextgames"') && nat.indexOf('id="nextgames"') < nat.indexOf('id="next"') && nat.indexOf('id="next"') < nat.indexOf('<table id="teams">')
     && /location\.hash === "#nextgames"\) history\.replaceState\(null, "", location\.pathname \+ location\.search \+ "#nteams"\)/.test(nat),
     "menus (0.316.0; the user, 12/10: \"can remove the link for one player with/without another. keeping the with/without is fine\"; of the next national games: \"this information can be merge back into the record by national tv page, and we don't need two subtabs in the Team dropdown\"): no menu entry for one player with / without another; one National TV entry under Teams, and the next national games sit inside the teams' part of the page (under its heading, above its table), where an old #nextgames link lands");
-  // the Lopsided tonight block: each kind of line on its own tab, judged with the page's own rules on the published file's kinds
-  const tab = /const TYPE_CATS = (\[[^\]]+\]);[\s\S]*?const EDGE_TAB = (\{[\s\S]*?\n\});/.exec(def);
-  let tabsOk = false, said = "";
-  if (tab) {
-    const TYPE_CATS = JSON.parse(tab[1]), EDGE_TAB = new Function("TYPE_CATS", `return ${tab[2]};`)(TYPE_CATS);
-    const items = [{ cat: "paint", t: 1 }, { cat: "fb", t: 2 }, { cat: "pot", player: "X", t: 3 }, { cat: "sc", t: 4 }, { cat: "topdef", t: 5 }, { cat: "toprec", player: "X", t: 6 }, { cat: "botrec", t: 7 }, { cat: "botdef", player: "X", t: 8 }];
-    const got = Object.fromEntries(Object.entries(EDGE_TAB).map(([k, [, f]]) => [k, items.filter(f).map((i) => i.t).join("")]));
-    said = JSON.stringify(got);
-    // 0.370.107: the players' two tabs have no block (tonight is a badge on the row of their one table); a player's line is on no tab's block
-    // 0.370.108: nor do the teams' two tabs; the block is left on Scoring by type alone until its turn
-    tabsOk = got.types === "1234" && got.teams === undefined && got.players === undefined && got.bottom === undefined && got.pbottom === undefined && !EDGE_TAB.thirty && !EDGE_TAB.highs;
-  }
-  ok(tabsOk && !/tyedges/.test(def) && /<div id="vedges"><\/div>/.test(def) && /function showView\(\) \{\n  if \(D\) applyWindow\(\);\n  tonightEdges\(\);/.test(def),
-    "vs top teams page (0.316.0; the user, 12/10, of the Lopsided tonight block on the Scoring by type tab: \"is this text in the right spot … this tab is by scoring type. be diligent when placing information in correct pages\"): the block holds only the open tab's kind: scoring-type edges on Scoring by type; nothing on the 30-point and career-high tabs, and (0.370.107, 0.370.108) nothing on the players' or the teams' two tabs, where tonight is a badge on the row",
-    said);
+  // 0.370.109: the Lopsided tonight block is gone from every tab (it had been cut back to one tab by 0.370.107 and 0.370.108).
+  // What 0.316.0 asked for still holds in the one place tonight's lines are drawn on this page: the Scoring by type tab's
+  // table of matchups takes only lines whose kind is a scoring type.
+  ok(!/vedges|tonightEdges|EDGE_TAB|tyedges|Lopsided tonight ·/.test(def) && /const TYPE_CATS = \["paint", "fb", "pot", "sc"\];/.test(def) && /\.filter\(\(i\) => i\.pair && TYPE_CATS\.includes\(i\.cat\)\)/.test(def)
+    && /function showView\(\) \{\n  if \(D\) applyWindow\(\);\n  document\.querySelectorAll\("#view button"\)/.test(def),
+    "vs top teams page (0.316.0; the user, 12/10, of the Lopsided tonight block on the Scoring by type tab: \"is this text in the right spot … this tab is by scoring type. be diligent when placing information in correct pages\"; 0.370.109): no tab prints a block of tonight's sentences; the Scoring by type tab's table of tonight's matchups is made only from lines whose kind is a scoring type, and the other tabs mark tonight on the row",
+    "see docs/defenses.html");
   // the published file, as the page gets it: every line is a home / road cut, and a player's per-game numbers on a line are his totals in the table
   const hf = path.join(root, "docs", "data", "homeroad.json");
   if (fs.existsSync(hf)) {
@@ -16296,7 +16296,8 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(row && row.who === "Cade Cunningham" && row.sub === "DET @ ATL · top 7 defenses, 4 games" && row.head === "18.3 points" && row.was === "26.4 points in his other 11" && row.up === false && row.now.width < row.before.width
     && cold && cold.k === "fg" && cold.head === "36.4% FG" && cold.was === "62.7% FG in his other 19"
     && html.split(/(?=<div class="so-row")/).length === 2 && /title="t1"/.test(html) && /<b>2\. B<\/b>/.test(html)
-    && pl.length > 0 && pl.every((i) => i.cmp?.rows?.[0] && /^.+ vs\. the /.test(i.cmp.head) && /\d/.test(i.cmp.now) && /\d/.test(i.cmp.was))
+    // 0.370.109: a day with no games (12/24) has no such line in the published file, and the check must not fail the suite then
+    && pl.every((i) => i.cmp?.rows?.[0] && /^.+ vs\. the /.test(i.cmp.head) && /\d/.test(i.cmp.now) && /\d/.test(i.cmp.was))
     // 0.370.107: the page draws ONE table now (the next test); the row maker is still the Trends page's, and the explainer still opens on a tap
     && /<details class="how"><summary>How this is counted<\/summary>/.test(def),
     "vs top teams, the players' tabs (0.370.103; the user, 12/23: \"i still dont know why it is flooded with text at the top. what value is it providing? realize that no one is going to read all that text. the pertinent iformation needs to be apparant and concise\"): tonight's lopsided lines are rows of the Stands out box (who, the game and the group, two bars, his points against the group and in his other games; the biggest gap first, six in sight and the rest behind a tap), the Stands out picks are the same rows, and how the table is counted opens on a tap with only the group's teams left in sight; every player line in today's edges.json carries the numbers a row needs",
@@ -16343,7 +16344,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     "comparison tables, the shared parts (0.370.107; the user, 12/23: \"keep iterating and find ways to present the information that matters, understanding league average, standard deviation, and past game logs or averages that elevate or tarnish the current state\"): the league's row is the count, the average and the sample standard deviation of the numbers there are; how clear a gap is is the gap over what his own game-to-game spread gives by chance on the games of each side (twice is solid and marked, three times strong, under 1.3 noise; Claude's numbers), and nothing is said when it cannot be; a strip draws each game on one axis (clamped at its end), red below and green above his normal range, a tick at his usual; a badge says tonight",
     JSON.stringify({ y, solid, weak, noise, strong, strip }));
   ok(/<script src="site\/compare\.js" defer><\/script>/.test(def) && !/site\/standout\.js/.test(def) && !/Stands out/.test(rp) && !/CCStand/.test(def) && !/id="pstand"/.test(def)
-    && !/^  players: \[|^  pbottom: \[/m.test(def) && /types: \["scoring by type"/.test(def)
+    && !/^  players: \[|^  pbottom: \[/m.test(def)
     && /<p class="cc-lead" id="plead"><\/p>/.test(def) && /<table id="ptab" class="cc"><\/table>/.test(def) && /id="psort"><button data-k="gap" class="on">Biggest gap<\/button><button data-k="clear">Clearest<\/button>/.test(def) && /id="pwho" hidden><button data-w="all" class="on">Everyone<\/button><button data-w="tonight">Tonight only<\/button>/.test(def)
     && /let psort = q\.get\("psort"\) === "clear" \? "clear" : "gap"/.test(def) && /const key = \(x\) => \(psort === "clear" \? \(x\.cl \? x\.cl\.t : 0\) : x\.gap\);/.test(rp)
     && /const lg = C\.yardstick\(res\.rows\.map\(\(x\) => x\.gap\)\)/.test(rp) && /cl: C\.clarity\(x\.gap, own, x\.vsGp, x\.restGp\)/.test(rp) && /own = C\.spread\(games\.map\(\(g\) => g\.pts\)\)/.test(rp)
@@ -16374,7 +16375,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     "comparison tables, the shared parts for teams (0.370.108; the user, 12/23: \"understanding league average, standard deviation, and past game logs or averages that elevate or tarnish the current state\"): how clear a gap is can be measured from a base, the league's average gap (every team is worse against the best teams: Dallas's −19.5 against the 5 best records is clear of zero and only weak against the league's −7.8); the multiple in the tooltip is cut, never rounded up past a bar it is under; a strip's axis can start below zero; a team's game line says home or away",
     JSON.stringify({ own, lg, was, strip, gl: gl.map((l) => [l.team, l.home]) }));
   ok(/<p class="cc-lead" id="tlead"><\/p>/.test(def) && /<table id="all" class="cc"><\/table>/.test(def) && !/id="tstand"/.test(def) && !/class="stand"/.test(def)
-    && !/^  teams: \[|^  bottom: \[/m.test(def) && /types: \["scoring by type"/.test(def)
+    && !/^  teams: \[|^  bottom: \[/m.test(def)
     && /id="twho" hidden><button data-w="all" class="on">Everyone<\/button><button data-w="tonight">Tonight only<\/button>/.test(def) && /let twho = "all", tpick = \(q\.get\("t"\) \|\| ""\)\.toUpperCase\(\)/.test(def)
     // measured from the league's average difference, on the old box's floor of games
     && /floor = cut\(\) \? 2 : 4/.test(rt) && /const lg = \(TLG = CC\.yardstick\(\[\.\.\.ok\]\.map\(\(t\) => t\.diff\)\)\)/.test(rt) && /t\.cl = counted \? CC\.clarity\(t\.diff, t\.own, t\.vsTop\.games, t\.rest\.games, lg\.mean\) : null;/.test(rt) && /t\.z = counted \? \(t\.diff - lg\.mean\) \/ lg\.sd : null;/.test(rt)
@@ -16386,6 +16387,28 @@ fs.mkdirSync(snapDir, { recursive: true });
     && ["drank", "games", "record", "ortg", "rest", "diff", "ppg", "efg", "fg3", "tov", "oreb", "ftr"].every((k) => new RegExp(`\\["${k}", `).test(def.slice(def.indexOf("const DEFENSE_COLS"), def.indexOf("let twho")))),
     "vs top teams, the teams' tabs (0.370.108; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's not one that applies to one, it's one that applies to all within that category\"; \"next\"): one table and no box above it (no Stands out box, no Lopsided tonight block; Scoring by type keeps its block until its turn); a sentence says the league's average difference against the group and which teams are clearly out of line with it; the league's row is the yardstick, the Difference is green or red a standard deviation from it, and How clear is measured from it on the team's own game-to-game spread; the games are dots; tonight is a badge and a switch; ?t= pins a team; the two sides, the difference and its clarity come first and every column the table had is still there",
     "see docs/defenses.html render");
+}
+
+// ---------- 0.370.109: Scoring by type reads against the league, and tonight is a table (his "Next", 12/24) ----------
+{
+  await import("../docs/site/compare.js");
+  const C = globalThis.CCCompare, def = fs.readFileSync(path.join(root, "docs", "defenses.html"), "utf8"), rt = def.slice(def.indexOf("async function renderTypes() {"), def.indexOf('document.querySelectorAll("#tywho button").forEach((b) => b.onclick'));
+  const mid = C.devHtml(0.5), lo = C.devHtml(-1.5), hi = C.devHtml(4), one = C.devHtml(1);
+  ok(/class="mid" style="left:50\.0%;width:10\.0%"/.test(mid) && /0\.5 standard deviations above the league's average/.test(mid) && /class="lo" style="left:20\.0%;width:30\.0%"/.test(lo) && /1\.5 standard deviations below/.test(lo)
+    && /class="hi" style="left:50\.0%;width:50\.0%"/.test(hi) && /class="hi" style="left:50\.0%;width:20\.0%"/.test(one) && /1\.0 standard deviation above/.test(one) && C.devHtml(null) === "" && C.devHtml(NaN) === "" && C.DEV.far === 1 && C.DEV.full === 2.5,
+    "comparison tables, the bar against the league (0.370.109; the user, 12/23: \"understanding league average, standard deviation\"): a number's bar starts at the league's average in the middle and runs right for more and left for fewer, as long as its distance in the league's standard deviations (full at 2.5); grey inside one, green or red from one; nothing is drawn when there is no number",
+    JSON.stringify({ mid, lo, hi }));
+  ok(/<p class="cc-lead" id="tylead"><\/p>\n    <div id="tynight"><\/div>/.test(def) && /<table id="tytab" class="cc cc-inline"><\/table>/.test(def) && /id="tywho" hidden><button data-w="all" class="on">Everyone<\/button><button data-w="tonight">Tonight only<\/button>/.test(def)
+    // the league's own row for the side shown, and each number read against it
+    && /const lg = TYCOLS\.map\(\(_, i\) => C\.yardstick\(TY\.table\.map\(\(t\) => t\[tyside\]\[i\]\)\)\)/.test(rt) && /class="cc-lg"><td colspan="2">League average/.test(rt) && /Math\.abs\(z\) >= C\.DEV\.far \? `<b>\$\{v\}<\/b>` : v/.test(rt) && /\$\{C\.devHtml\(z\)\}/.test(rt)
+    && !/top \$\{end\} for the side shown/.test(def) && !/const cls = \(r, side\) =>/.test(def)
+    // tonight's matchups: only on the day the file was built for, the widest first, both numbers with their bars, and the meetings
+    && /const pairs = !tn\.on \? \[\] : /.test(rt) && /\.sort\(\(x, y\) => \(x\.player \? 1 : 0\) - \(y\.player \? 1 : 0\) \|\| Math\.abs\(y\.zo \+ y\.zd\) - Math\.abs\(x\.zo \+ x\.zd\)\)/.test(rt) && /\$\{C\.devHtml\(p\.zd\)\}/.test(rt) && /When they met: the offense's number/.test(rt) && /not yet/.test(rt)
+    && /both: i\.pair\.player \? i\.pair\.zd >= C\.DEV\.far : Math\.abs\(i\.pair\.zo\) >= C\.DEV\.far && Math\.abs\(i\.pair\.zd\) >= C\.DEV\.far && i\.pair\.zo \* i\.pair\.zd > 0/.test(rt)
+    && /\$\{p\.player \? "" : C\.devHtml\(p\.zo\)\}/.test(rt) && /const TYN_ROWS = 6;/.test(def) && /n >= TYN_ROWS && !tymore \? " hidden" : ""/.test(rt)
+    && /<details class="how"><summary>How this is counted<\/summary>\$\{TY\.covered\} of \$\{TY\.total\} games\./.test(rt) && /id="typl"/.test(def),
+    "vs top teams, Scoring by type (0.370.109; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? it also extends the team scoring by type\"; of the figures: \"Well go with your proposals\"; \"Next\"): no block of tonight's sentences; a sentence with the count and the widest matchup, tonight's matchups as a table (the offense's number and the defense's, each with a bar against the league, and the meetings this season), then the team table with the league's average and spread as its first row, a bar on every number and bold from a standard deviation, in place of colouring the top five and bottom five; how it is counted opens on a tap; the players' leaders are as they were",
+    "see docs/defenses.html renderTypes");
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

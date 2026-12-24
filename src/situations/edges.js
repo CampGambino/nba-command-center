@@ -169,6 +169,8 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
       rows: gs.map((r) => [md(r.d), resultFor(r, off), r.m[r.h === off ? 0 : 1][c.i]]) } : null;
   };
   const withTable = (item, table) => (table ? { ...item, table } : item);
+  // a number's distance from the average of a list, in the list's own standard deviations (0 when the list has no spread)
+  const zOf = (v, list) => { const n = list.length, m = n ? list.reduce((a, x) => a + x, 0) / n : 0, sd = n > 1 ? Math.sqrt(list.reduce((a, x) => a + (x - m) ** 2, 0) / (n - 1)) : 0; return sd ? Math.round(((v - m) / sd) * 100) / 100 : 0; };
   // 0.370.107 (the user, 12/23: "how can we preserve the complete data and highlight the important data without being too
   // redundant across the website? … past game logs or averages that elevate or tarnish the current state"; of the figures:
   // "Well go with your proposals"): a player's line against a group of teams carries the games behind it, and the way to
@@ -198,6 +200,11 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
       // His team's players among the league's leaders in the category, when the other team allows the most of it.
       const leadersIn = (c) => (c.pi == null || !D || D.ar[c.i] > EDGE.end ? [] : PT.rows.filter((p) => p.tri === off && p.r[c.pi - 1] <= EDGE.players && p.v[c.pi - 1] > 0 && !(sitting && sitting(off, p.name))).sort((a, b) => a.r[c.pi - 1] - b.r[c.pi - 1]));
       const inNba = (rank) => (rank === 1 ? "the most in the NBA" : `${ord(rank)} in the NBA`);
+      // 0.370.109 (the Scoring by type tab's table of tonight's matchups; his "Next", 12/24): the two numbers of a
+      // scoring-type edge as fields, with their ranks from the most and how far each sits from the league's average in
+      // standard deviations (a team's among the teams, a player's among the players listed). `text` is unchanged.
+      const pairOf = (c, p) => ({ i: c.i, off, def, o: Math.round((p ? p.v[c.pi - 1] : O.f[c.i]) * 10) / 10, or: p ? p.r[c.pi - 1] : O.fr[c.i], zo: p ? zOf(p.v[c.pi - 1], PT.rows.map((x) => x.v[c.pi - 1])) : zOf(O.f[c.i], Object.values(TT.teams).map((t) => t.f[c.i])),
+        d: Math.round(D.a[c.i] * 10) / 10, dr: D.ar[c.i], zd: zOf(D.a[c.i], Object.values(TT.teams).map((t) => t.a[c.i])), ...(p ? { player: p.name } : {}) });
       for (const c of CATS) {
         const who = D && D.ab[c.i] > of / 2 ? leadersIn(c) : [], k = c.pi - 1;
         const fr = O?.fr[c.i], ar = D?.ar[c.i];
@@ -205,16 +212,16 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
         // own leaders in the category are named on the same line, not on lines of their own.
         // (Counted from the other end too: when many teams share a number, nobody is at an end of the league.)
         if (O && D && fr <= EDGE.end && ar <= EDGE.end && O.fb[c.i] > of / 2 && D.ab[c.i] > of / 2) {
-          items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: off, cat: c.k, tag: `${c.tag} edge · ${off}`, score: 1.9 + 0.05 * (2 * EDGE.end + 2 - fr - ar),
+          items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: off, cat: c.k, pair: pairOf(c), tag: `${c.tag} edge · ${off}`, score: 1.9 + 0.05 * (2 * EDGE.end + 2 - fr - ar),
             text: `The ${nick(off)} score ${r1(O.f[c.i])} ${c.words} a game (${O.fw?.[c.i] || place(fr, of)}); the ${nick(def)} allow ${r1(D.a[c.i])} (${D.aw?.[c.i] || place(ar, of)}).` +
               (who.length ? ` ${who.slice(0, 3).map((p) => `${p.name} scores ${r1(p.v[k])} (${inNba(p.r[k])})`).join("; ")}.` : "") }, teamTable(off, def, c)));
           continue;
         }
         // A bottom offense against a defense that allows the fewest: the edge is the defense's.
-        if (O && D && fr > of - EDGE.end && ar > of - EDGE.end) items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: def, cat: c.k, tag: `${c.tag} edge · ${def}`, score: 1.9 + 0.05 * (fr + ar - 2 * (of - EDGE.end)),
+        if (O && D && fr > of - EDGE.end && ar > of - EDGE.end) items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: def, cat: c.k, pair: pairOf(c), tag: `${c.tag} edge · ${def}`, score: 1.9 + 0.05 * (fr + ar - 2 * (of - EDGE.end)),
           text: `The ${nick(off)} score ${r1(O.f[c.i])} ${c.words} a game (${O.fw?.[c.i] || place(fr, of)}); the ${nick(def)} allow ${r1(D.a[c.i])} (${D.aw?.[c.i] || place(ar, of)}).` }, teamTable(off, def, c)));
         // A leader in the category whose team is not at the top of it, against a defense that allows the most.
-        for (const p of who) items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: off, player: p.name, cat: c.k, tag: `${c.tag} edge · ${p.name}`,
+        for (const p of who) items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: off, player: p.name, cat: c.k, pair: pairOf(c, p), tag: `${c.tag} edge · ${p.name}`,
           score: (1.7 + 0.04 * (EDGE.players + 1 - p.r[k]) + 0.03 * (EDGE.end + 1 - D.ar[c.i])) * role(p.ppg),
           text: `${p.name} scores ${r1(p.v[k])} ${c.words} a game (${inNba(p.r[k])}); the ${nick(def)} allow ${r1(D.a[c.i])} a game (${D.aw?.[c.i] || place(D.ar[c.i], of)}).` }, playerTable(p, off, def, c)));
       }

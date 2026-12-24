@@ -45,6 +45,7 @@ export const COVERAGE = [
   { page: "defenses", id: "htab", title: "Career highs allowed", feeds: ["team"], text: /career-high scoring games/, when: "for the team that has allowed the most (3+), on its nights" },
   { page: "defenses", id: "hgames", title: "Every career high this season", feeds: ["highs"], when: "for a player who has raised his career high twice or more, on his nights" },
   { page: "defenses", id: "tytab", title: "Scoring types: teams", feeds: ["matchup"], text: /paint|fast-break|fast break|second-chance|second chance|off turnovers/i },
+  { page: "defenses", id: "tynt", title: "Scoring types: tonight's matchups", feeds: ["matchup"], text: /paint|fast-break|fast break|second-chance|second chance|off turnovers/i },   // 0.370.109: the same lines as a table (it replaced the Lopsided tonight block)
   { page: "defenses", id: "typl", title: "Scoring types: the league's leaders", feeds: ["matchup"], text: /paint|fast-break|fast break|second-chance|second chance|off turnovers/i },
   // Leaders
   { page: "leaders", id: "cats", title: "Most categories led", feeds: ["teamlead"] },

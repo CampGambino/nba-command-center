@@ -18,6 +18,9 @@
  *                                split says something only past the league's)
  *   clarityHtml(c)               three dots and the word
  *   stripHtml({...})             the games themselves as dots on one axis, a tick at the usual, a band of the normal range
+ *   devHtml(z)                   (0.370.109) how far a number sits from the league's average, in the league's own spread: a
+ *                                bar from the middle, right for more and left for fewer, coloured from DEV.far standard
+ *                                deviations and grey inside it; DEV.full of them fill the half (DEV's numbers are Claude's)
  *   badgeHtml(text, kind)        "vs MEM tonight" / "out tonight" on a row (in place of a block of tonight's lines above)
  *   css()                        the styles, added to the page once
  *
@@ -65,6 +68,13 @@
     const dots = games.filter((g) => fin(g.v)).map((g) => `<i class="cc-dot${lo != null && g.v < lo ? " lo" : hi != null && g.v > hi ? " hi" : ""}" style="left:${X(g.v).toFixed(1)}%"></i>`).join("");
     return `<span class="cc-strip" title="${esc(games.map((g) => g.label).filter(Boolean).join(" · "))}">${band}${tick}${dots}</span>`;
   }
+  const DEV = { far: 1, full: 2.5 };
+  function devHtml(z, o = {}) {
+    if (!fin(z)) return "";
+    const a = Math.abs(Number(z)), w = Math.min(50, (a / DEV.full) * 50), cls = a < DEV.far ? "mid" : z > 0 ? "hi" : "lo";
+    const tip = o.title || `${rnd(z)} standard deviation${rnd(z) === "1.0" ? "" : "s"} ${z >= 0 ? "above" : "below"} the league's average`;
+    return `<span class="cc-dev" title="${escDef(tip)}"><i class="${cls}" style="left:${(z >= 0 ? 50 : 50 - w).toFixed(1)}%;width:${w.toFixed(1)}%"></i></span>`;
+  }
   const badgeHtml = (text, kind = "tonight", esc = escDef) => `<em class="cc-badge cc-${kind}">${esc(text)}</em>`;
 
   const CSS = `
@@ -76,6 +86,9 @@
   .cc-strip .cc-dot.lo { background: var(--bad); } .cc-strip .cc-dot.hi { background: var(--good); }
   .cc-sig { white-space: nowrap; } .cc-sig .cc-dots { letter-spacing: 1px; } .cc-sig small { font-size: 12px; }
   .cc-sig.cc-strong, .cc-sig.cc-solid { color: var(--accent); } .cc-sig.cc-weak { color: var(--muted); } .cc-sig.cc-noise { color: var(--faint); }
+  .cc-dev { position: relative; display: inline-block; vertical-align: middle; width: 84px; height: 10px; margin-left: 8px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+  .cc-dev::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+  .cc-dev i { position: absolute; top: 0; height: 10px; border-radius: 3px; background: var(--muted); } .cc-dev i.hi { background: var(--good); } .cc-dev i.lo { background: var(--bad); }
   .cc-badge { font-style: normal; font-size: 11.5px; border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
   .cc-badge.cc-tonight { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
   .cc-badge.cc-out { background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
@@ -91,7 +104,9 @@
     table.cc td, table.cc th { padding-left: 6px; padding-right: 6px; } table.cc td:first-child { max-width: 136px; }
     table.cc td small { display: block; margin-left: 0; } .cc-strip { width: 150px; }
     table.cc td .cc-badge { display: block; width: fit-content; margin: 3px 0 0; }
-    table.cc td .team { display: block; } table.cc td .team.pctv { display: none; }
+    table.cc td .team { display: block; } table.cc td .team.pctv { display: none; } table.cc.cc-inline td .team { display: inline; }
+    .cc-dev { display: block; width: 62px; margin: 3px 0 0 auto; }
+    .scroll table.cc-inline { min-width: 0; } table.cc.cc-inline td, table.cc.cc-inline th { padding-left: 5px; padding-right: 5px; }
   }
   `;
   function css() {
@@ -99,5 +114,5 @@
     const s = document.createElement("style"); s.id = "cc-compare-css"; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  root.CCCompare = { CLEAR, mean, spread, yardstick, clarity, clarityHtml, stripHtml, badgeHtml, css, f1, sg, times };
+  root.CCCompare = { CLEAR, DEV, mean, spread, yardstick, clarity, clarityHtml, stripHtml, devHtml, badgeHtml, css, f1, sg, times };
 })(typeof window !== "undefined" ? window : globalThis);
