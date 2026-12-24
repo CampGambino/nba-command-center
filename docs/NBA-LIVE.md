@@ -337,6 +337,14 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v119 (0.370.111; NBA Live's note of 12/24 on v118, point 5, pasted by the user):** no key, field or word of a card
+  changed. The box-score minutes the bridge has read for a player with a run, and the game time it first read them
+  at, are kept in `localStorage` under `cc-bridge-seenmin`
+  (`{ "<ESPN game id>|<ESPN player id>": [minutes, game seconds, wall time] }`; a day and a half; an empty store
+  unless it is a plain object, like the other `cc-bridge-…` keys). After a refresh a streak-in-danger card therefore
+  says " · has not played since …" on its first read; on v118 a refresh took the words off and the card waited six
+  game minutes again, which the last six minutes of a game do not have. Minutes above the kept ones start the watch
+  again. A browser that has never read the game (a page first opened late) still waits six game minutes.
   **v118 (0.370.110; NBA Live's notes of 12/24, pasted by the user):** (a) The streak card
   `cc-streak-<ESPN player id>-<ESPN game id>` is no longer held back or taken down when one of NBA Live's own cards tells
   the same run: NBA Live 2026.12.24.2 holds its own "N STRAIGHT" card while that key is in `ALERT_STORIES` (see "The

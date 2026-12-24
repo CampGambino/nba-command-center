@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 118;
+  var VERSION = 119;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1683,6 +1683,7 @@ function teamStake(t, g) {
       try { rareChecks(game, sides, box, tag, scr); } catch (e) { state.rareCheckError = String(e && e.message || e); }
       try { featChecks(game, sides, box, tag, scr); } catch (e) { state.featCheckError = String(e && e.message || e); }
       try { streakChecks(game, sides, box, tag, scr); } catch (e) { state.streakCheckError = String(e && e.message || e); }
+      keepSeen();   // v119: the minutes read for players with a run, kept across a refresh
       try { arenaChecks(game, sides, box, tag, scr); } catch (e) { state.arenaError = String(e && e.message || e); }
       try { seasonBestChecks(game, sides, box, tag, scr); } catch (e) { state.seasonBestError = String(e && e.message || e); }
       try { madeShotChecks(game, sides, box, tag, scr); } catch (e) { state.madeShotError = String(e && e.message || e); }
@@ -3405,12 +3406,13 @@ function teamStake(t, g) {
     //     (Garland: 8 minutes, out at 7:35 of game time; Tatum: 30-odd minutes against 12:00);
     //   - and those minutes have not gone up for OUT_SAID seconds of game time, as this page has read them (`seenMin`,
     //     kept from the first read of the game): a player who came back at a quarter break and has touched nothing
-    //     since is still adding minutes. After a refresh the words wait until six game minutes have been watched.
-    var OUT_SAID = 360, SEEN_MIN = (state.seenMin = state.seenMin || {});
+    //     since is still adding minutes. v119: what was read is kept across a refresh (`seenStore`, below), so only a
+    //     page that has never read the game waits its six game minutes.
+    var OUT_SAID = 360, SEEN_MIN = seenStore();
     var seenMin = function (p) {
       if (!live || !p) return;
       var key = game.id + "|" + p.id, m = Number(p.min), r = SEEN_MIN[key];
-      if (m >= 0 && (!r || m > r.m)) SEEN_MIN[key] = { m: m, t: elapsedNow(game) };
+      if (m >= 0 && (!r || m > r[0])) { SEEN_MIN[key] = [m, elapsedNow(game), Date.now()]; state.seenDirty = true; }
     };
     var satSince = function (p, side) {
       if (!live || !p) return "";
@@ -3422,7 +3424,7 @@ function teamStake(t, g) {
       for (k = 0; k < P.length; k++) if (P[k] && String(P[k].playerId) === String(p.id)) { a = playAt(P[k]); if (a && a.t > outT) return ""; }
       var mins = Number(p.min), seen = SEEN_MIN[game.id + "|" + p.id];
       if (!(mins >= 0) || mins > outT / 60 + 1) return "";
-      if (!seen || elapsedNow(game) - seen.t < OUT_SAID) return "";
+      if (!seen || elapsedNow(game) - seen[1] < OUT_SAID) return "";
       var oc = String(out.clock || "").trim();                       // "1.3" in the last minute reads as 0:01
       if (oc && oc.indexOf(":") < 0 && isFinite(Number(oc))) oc = "0:" + ("0" + Math.floor(Number(oc))).slice(-2);
       return " · has not played since " + ((out.qtr || "") + " " + oc).trim();
@@ -4609,6 +4611,27 @@ function teamStake(t, g) {
      page's value, a half-written one) is an empty store. Before, a text stopped the bridge as it loaded, with no card all
      night; a number lost every card that needed a time or was to be kept (24 of 49 on a replayed night); a list worked
      for the page and was never written back. */
+  // v119 (NBA Live's note of 12/24 on v118, pasted by the user: "the words need 6 game minutes watched, so a page opened
+  // or refreshed late never shows them. Opened at Q4 4:40, Garland's card had none through the final. Keeping seenMin
+  // in localStorage would fix it"; the user, 12/24, 1:50 PM: "Proceed"): the box-score minutes this browser has read
+  // for a player with a run, with the game time they were first read at, kept across a refresh.
+  // { "<game id>|<player id>": [minutes, game seconds, wall time] }; entries older than a day and a half go. A kept
+  // entry stays true through a gap: minutes only go up by playing, so minutes equal to the kept ones mean he has not
+  // played a full minute since the game time kept with them; minutes above them start the watch again. A browser that
+  // has never read the game (a page first opened late) still waits its six game minutes: nothing was watched.
+  var SEEN_KEY = "cc-bridge-seenmin";
+  function seenStore() {
+    if (state.seenMin) return state.seenMin;
+    var m = keptObject(SEEN_KEY), now = Date.now();
+    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || !(Number(v[0]) >= 0) || !(Number(v[1]) >= 0) || !(now - v[2] < STAMP_AGE)) delete m[k]; });
+    state.seenMin = m;
+    return m;
+  }
+  function keepSeen() {
+    if (!state.seenDirty) return;
+    state.seenDirty = false;
+    try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(SEEN_KEY, JSON.stringify(state.seenMin || {})); } catch (e) { /* kept for this page only */ }
+  }
   // v111: each game's biggest leads and the lead card's own state, kept for the day (see where state.maxLead is read).
   // The kept copy is read once, before anything is written, so a save early in the first pass cannot wipe what a
   // later game of that pass still has to read back.

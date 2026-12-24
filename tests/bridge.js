@@ -1525,7 +1525,30 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && dub(rest) === D0 && three(rest) === T0 + S && dub(blind) === D0 && three(blind) === T0 && dub(back) === D0 && three(back) === T0 + S && dub(busy) === D0
         && dub(still) === D0 + " · has not played since Q2 6:00" && dub(tenths) === D0 + " · has not played since Q2 0:01" && dub(moved) === D0 && dub(fresh) === D0 && three(fresh) === T0,
         "bridge v118 (NBA Live's watch of 12/23, pasted by the user 12/24: \"Darius Garland's STREAK IN DANGER ran through the 4th though he had been out since Q1 4:25, and the card didn't say so\"): a streak-in-danger card, of either kind, says when he last played once every sign agrees: he is off the floor, his latest logged exit is six minutes of game time or more ago, none of his plays comes after it, his box-score minutes fit it and have not gone up for six game minutes as the page has read them. A player on the floor, a rest of a few minutes, a floor that can't be read, more minutes than the exit allows (he came back at a quarter break), a play of his after it, minutes still going up, and a page that has only just started reading all leave the card as it was; the play list's order does not matter, and an exit in a quarter's last minute (ESPN's \"1.3\") is written 0:01",
-        JSON.stringify({ out: [dub(out), three(out), dime(out)], rev: [dub(rev), three(rev)], rest: [dub(rest), three(rest)], blind: [dub(blind), three(blind)], back: dub(back), busy: dub(busy), still: dub(still), tenths: dub(tenths), moved: dub(moved), fresh: [dub(fresh), three(fresh)] })); }
+        JSON.stringify({ out: [dub(out), three(out), dime(out)], rev: [dub(rev), three(rev)], rest: [dub(rest), three(rest)], blind: [dub(blind), three(blind)], back: dub(back), busy: dub(busy), still: dub(still), tenths: dub(tenths), moved: dub(moved), fresh: [dub(fresh), three(fresh)] }));
+      // v119 (NBA Live's note of 12/24 on v118, pasted by the user: "the words need 6 game minutes watched, so a page opened or
+      // refreshed late never shows them. Opened at Q4 4:40, Garland's card had none through the final. Keeping seenMin in
+      // localStorage would fix it"). One browser's store over two pages: the first reads the game at 6:00 of the 3rd and at 4:30
+      // of the 4th, the second (a refresh) has only the late read. Then: the same with Dub Guy's minutes one higher on the
+      // second page (he played while the page was away); a browser that never read the game; a store that is a text, and a
+      // list; and kept entries two days old.
+      const kept = (mem) => ({ getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } });
+      const m1 = {}; await at(base("Q1", "4:25"), { ...F, localStorage: kept(m1) });
+      const saved = JSON.parse(m1["cc-bridge-seenmin"] || "null") || {};
+      const again = await at(base("Q1", "4:25"), { ...F, localStorage: kept({ ...m1 }) }, 8, { fresh: true });
+      const played = await at(base("Q1", "4:25"), { ...F, localStorage: kept({ ...m1 }) }, 9, { fresh: true });
+      const never = await at(base("Q1", "4:25"), { ...F, localStorage: kept({}) }, 8, { fresh: true });
+      let threw = null, text = null, list = null;
+      try { text = await at(base("Q1", "4:25"), { ...F, localStorage: kept({ "cc-bridge-seenmin": JSON.stringify("eight minutes") }) }, 8, { fresh: true });
+        list = await at(base("Q1", "4:25"), { ...F, localStorage: kept({ "cc-bridge-seenmin": JSON.stringify([[8, 0, Date.now()]]) }) }, 8, { fresh: true }); } catch (e) { threw = String(e && e.message || e); }
+      const aged = {}; for (const [k2, v2] of Object.entries(saved)) aged[k2] = [v2[0], v2[1], v2[2] - 48 * 3600e3];
+      const old = await at(base("Q1", "4:25"), { ...F, localStorage: kept({ "cc-bridge-seenmin": JSON.stringify(aged) }) }, 8, { fresh: true });
+      const e1 = saved["fz1|s1"], e2 = saved["fz1|s2"];
+      ok(Array.isArray(e1) && e1[0] === 8 && e1[1] === 1800 && Array.isArray(e2) && e2[0] === 8 && e2[1] === 1800 && e1[2] > 0
+        && dub(again) === D0 + S && three(again) === T0 + S && dub(played) === D0 && three(played) === T0 + S && dub(never) === D0 && three(never) === T0
+        && !threw && text && dub(text) === D0 && three(text) === T0 && list && dub(list) === D0 && dub(old) === D0 && three(old) === T0,
+        "bridge v119 (NBA Live's note of 12/24 on v118, pasted by the user: \"the words need 6 game minutes watched, so a page opened or refreshed late never shows them … Keeping seenMin in localStorage would fix it\"; the user, 12/24: \"Proceed\"): the minutes read for a player with a run are kept in the browser (cc-bridge-seenmin: minutes, the game time first read at, the wall time), so after a refresh a streak-in-danger card says when he last played on its first read; minutes that went up while the page was away start the watch again; a browser that never read the game still waits; a kept value that is not a plain object, or is two days old, is an empty store and stops nothing",
+        JSON.stringify({ saved, again: [dub(again), three(again)], played: [dub(played), three(played)], never: [dub(never), three(never)], threw, text: text && dub(text), list: list && dub(list), old: [dub(old), three(old)] })); }
     const late = await go(gm({ period: 4, clock: "4:30" })), sl = pick(late, "cc-run-");
     ok(sl["s1-fz1"]?.icon === "⚠️ STREAK IN DANGER" && sl["s1-fz1"].text === "Dub Guy (AAA) — 18 points and 7 rebounds, needs a double-double for 16 straight games, 4:30 left in the 4th"
       && sl["s3-fz1"]?.text === "Dime Guy (AAA) — 3 assists, needs 5+ assists for 14 straight games, 4:30 left in the 4th" && !pick(r3, "cc-run-")["s1-fz1"],
@@ -1960,7 +1983,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 118,
+        && r.ctx.CC_BRIDGE.version === 119,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }
@@ -2424,7 +2447,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const jar = (vals) => { const mem = { ...vals }; return { mem, store: { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } } }; };
       // a. What the browser kept under the bridge's three names is anything but a plain object: an empty store, not a stop.
       const g8 = () => live("gK8", { boxscore: { away: [pl("701", { name: "Sub Set", tpm: 3 }), pl("702", { name: "Hold Man", pts: 30 })], home: [] } });
-      const withKept = async (raw) => { const J = jar(raw == null ? {} : { "cc-bridge-stamps": raw, "cc-bridge-cards": raw, "cc-bridge-ownruns": raw }); let threw = null, r = null;
+      const withKept = async (raw) => { const J = jar(raw == null ? {} : { "cc-bridge-stamps": raw, "cc-bridge-cards": raw, "cc-bridge-ownruns": raw, "cc-bridge-seenmin": raw }); let threw = null, r = null;
         try { r = run({ games: [g8()], extra: { localStorage: J.store } }); await flush(); r.ctx.runAlertChecks(); await flush(); } catch (e) { threw = String(e && e.message || e); }
         const st = r && r.ctx.CC_BRIDGE.state;
         return { threw, keys: r ? [...r.cards.keys()].sort().join() : "", errs: st ? Object.keys(st).filter((k) => /Error$/i.test(k) && st[k]).join() : "", saved: String(J.mem["cc-bridge-cards"] || "").slice(0, 1) + String(J.mem["cc-bridge-stamps"] || "").slice(0, 1) }; };
