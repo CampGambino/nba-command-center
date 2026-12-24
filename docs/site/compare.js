@@ -17,6 +17,10 @@
  *                                league's average gap for a team (every team is worse against the best teams, so a team's
  *                                split says something only past the league's)
  *   clarityHtml(c)               three dots and the word
+ *   clarityP(p) · clarityOdds(n, beyond)   (0.370.113) the same four words for a chance the build worked out itself: a
+ *                                one-sided chance p (the Splits' and the checkpoints' tests), or "1 in n" from a search
+ *                                run on shuffled games (the Shifts; `beyond`: no shuffle showed it). The bars are CLEAR's
+ *                                own, turned into chances by the normal curve, so a row reads the same on every page
  *   stripHtml({...})             the games themselves as dots on one axis, a tick at the usual, a band of the normal range;
  *                                with `games2` (0.370.112, home against road) two rows of dots on the one axis, the first
  *                                set filled on the top row and the second open on the bottom row, so the two sides are seen apart
@@ -51,11 +55,26 @@
     const level = a >= CLEAR.strong ? 3 : a >= CLEAR.solid ? 2 : a >= CLEAR.weak ? 1 : 0;
     return { t, chance, base, level, word: WORDS[level], clear: level >= 2, noise: level === 0 };
   }
+  // The chance of landing k or more standard errors out, one side (the normal curve; Abramowitz and Stegun 26.2.17).
+  const tail = (k) => { const t = 1 / (1 + 0.2316419 * k), d = 0.3989422804014327 * Math.exp(-k * k / 2); return d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); };
+  const levelOf = (lvl, extra) => ({ t: null, chance: null, base: 0, level: lvl, word: WORDS[lvl], clear: lvl >= 2, noise: lvl === 0, ...extra });
+  /** How clear, from a one-sided chance p that a build's own test gave (0 < p <= 1). null when there is none. */
+  function clarityP(p) {
+    if (!fin(p) || !(p > 0) || p > 1) return null;
+    return levelOf(p <= tail(CLEAR.strong) ? 3 : p <= tail(CLEAR.solid) ? 2 : p <= tail(CLEAR.weak) ? 1 : 0, { p: Number(p) });
+  }
+  /** How clear, from "1 in n" either way (a search run again on shuffled games). beyond: no shuffle showed a change this big. */
+  function clarityOdds(n, beyond = false) {
+    if (!fin(n) || !(n >= 1)) return null;
+    const p2 = 1 / n;
+    return levelOf(beyond || p2 <= 2 * tail(CLEAR.strong) ? 3 : p2 <= 2 * tail(CLEAR.solid) ? 2 : p2 <= 2 * tail(CLEAR.weak) ? 1 : 0, { odds: Number(n), beyond: !!beyond });
+  }
   // the multiple as the words are cut: never rounded up past a bar it is under (1.97 reads 1.9, and is "weak")
   const times = (t) => (Math.floor(Math.abs(t) * 10 + 1e-9) / 10).toFixed(1);
   function clarityHtml(c, o = {}) {
     if (!c) return `<span class="cc-sig cc-noise" title="Too few games to say">–</span>`;
-    const tip = o.title || `The gap is ${times(c.t)} times what ${o.whose || "his"} own game-to-game spread gives by chance on this many games (±${rnd(c.chance)})${c.base ? `, measured from the league's average of ${sg(c.base)}` : ""}`;
+    const tip = o.title || (c.t == null ? (c.p != null ? `About 1 in ${Math.max(2, Math.round(1 / c.p)).toLocaleString("en-US")} by chance` : c.odds != null ? (c.beyond ? "No shuffled order of his games showed a change this big" : `About 1 in ${Math.round(c.odds)} shuffled orders of his games show a change this big`) : "")
+      : `The gap is ${times(c.t)} times what ${o.whose || "his"} own game-to-game spread gives by chance on this many games (±${rnd(c.chance)})${c.base ? `, measured from the league's average of ${sg(c.base)}` : ""}`);
     return `<span class="cc-sig cc-${c.word}" title="${escDef(tip)}"><span class="cc-dots">${"●".repeat(c.level)}${"○".repeat(3 - c.level)}</span> <small>${c.word}</small></span>`;
   }
   /**
@@ -84,6 +103,7 @@
   const badgeHtml = (text, kind = "tonight", esc = escDef) => `<em class="cc-badge cc-${kind}">${esc(text)}</em>`;
 
   const CSS = `
+  .toggle[hidden] { display: none; }   /* a switch a page hides (Tonight only, on a day with no games) stays hidden: .toggle's own display had beaten the hidden attribute */
   .cc-lead { font-size: 15px; margin: 0 4px 10px; } .cc-lead b { font-weight: 700; } .cc-lead .small { color: var(--muted); font-size: 12.5px; }
   .cc-strip { position: relative; display: block; height: 16px; width: 190px; background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat; }
   .cc-strip .cc-band { position: absolute; top: 3px; height: 10px; background: color-mix(in srgb, var(--muted) 28%, transparent); border-radius: 3px; }
@@ -102,6 +122,9 @@
   .cc-badge { font-style: normal; font-size: 11.5px; border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
   .cc-badge.cc-tonight { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
   .cc-badge.cc-out { background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
+  table.cc .so-bars { display: flex; flex-direction: column; gap: 2px; width: 110px; } table.cc .so-bars i { position: relative; display: block; height: 6px; background: var(--panel2); border-radius: 3px; }
+  table.cc .so-bars u { position: absolute; top: 0; height: 6px; border-radius: 3px; background: #9aa3af; } table.cc .so-bars u.up { background: var(--good); } table.cc .so-bars u.down { background: var(--bad); }
+  table.cc .so-bars.signed i::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: var(--muted); }
   table.cc tr.cc-lg td { font-style: italic; color: var(--muted); background: var(--panel2); }
   table.cc tr.cc-hot td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   table.cc tr.cc-dim td, table.cc tr.cc-dim td b { color: var(--faint); font-weight: 500; }
@@ -124,5 +147,5 @@
     const s = document.createElement("style"); s.id = "cc-compare-css"; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  root.CCCompare = { CLEAR, DEV, mean, spread, yardstick, clarity, clarityHtml, stripHtml, devHtml, badgeHtml, css, f1, sg, times };
+  root.CCCompare = { CLEAR, DEV, mean, spread, yardstick, clarity, clarityP, clarityOdds, tail, clarityHtml, stripHtml, devHtml, badgeHtml, css, f1, sg, times };
 })(typeof window !== "undefined" ? window : globalThis);

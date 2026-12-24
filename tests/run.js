@@ -8625,7 +8625,7 @@ await bridgeChecks(ok, root);
     && teamParts({ ...c, record: { before: { ...c.record.before, pf: 109.7 }, after: { ...c.record.after, pf: 110.2 } } }).bars[0].way === ""          // half a point is no change worth a colour
     && /^<div class="cstrip"><div class="cs-title">BBB: its 2 games since against the 5 before<\/div><div class="cs-grid"><div class="cs-tiles"><div class="cs-tile"><span>Record since<\/span><b>2-0<\/b><span>1-4 before<\/span><\/div><div class="cs-tile"><span>Margin a game since<\/span><b class="hi">\+11\.5<\/b>/.test(html)
     && /<div class="cs-bar"><div class="cs-lab"><b>Points allowed a game<\/b> <span>lower is better<\/span><\/div><div class="cs-row"><span>Since<\/span><i><u class="up" style="width:78\.8%"><\/u><\/i><b>98\.5<\/b><\/div><div class="cs-row"><span>Before<\/span><i><u class="was" style="width:84\.3%"><\/u><\/i><em>105\.4<\/em><\/div><\/div>/.test(html)
-    && /<div id="cpteam"><\/div>\s*<div id="cpstand"><\/div>/.test(tr) && /const strip = window\.CCStand\.teamStripHtml\(c, \{ esc \}\);\s*\$\("cpteam"\)\.innerHTML = strip;/.test(tr)
+    && /<div id="cpteam"><\/div>\s*<p class="cc-lead" id="cplead"><\/p>/.test(tr) && /const strip = window\.CCStand\.teamStripHtml\(c, \{ esc \}\);\s*\$\("cpteam"\)\.innerHTML = strip;/.test(tr)
     && /\.cstrip \.cs-grid \{ display: grid;/.test(css) && /@media \(max-width: 860px\) \{ \.cstrip \.cs-grid/.test(css),
     "checkpoints (0.370.0): a team checkpoint's two sides carry its offensive and defensive rating and its place among the teams that played over the same days (left out when a side's games with box totals are not the games its record counts), and the page draws record, margin, scoring and ratings as two tiles and four pairs of bars on one scale, scored and allowed in rows of their own, a colour only for a move of a point or more, lower the better for points allowed and defensive rating; a closed checkpoint says \"then\"; a team with no game since keeps its sentence",
     JSON.stringify({ before: c.record.before, after: c.record.after, gap: gap.record.before, P, closed: closed && [closed.word, closed.title, closed.bars[2]?.note], html: html.slice(0, 300) }));
@@ -10036,8 +10036,8 @@ await bridgeChecks(ok, root);
     "team streaks (0.202.0; the user: \"I can't tell if the 4th column with 30+ assists is offense or defensive\"): the offense columns sit under the offense header");
   ok(/Array\.from\(\{ length: Math\.max\(1, Math\.min\(longest, 15\) - 9\) \}, \(_, i\) => i \+ 10\)/.test(tr) && !/never \(since 1993-94\)/.test(tr),
     "against one team (0.202.0; \"why not display each number? and we don't need anything less than 10\"; 0.228.0, the user, 12/3: \"can cap the dropdown at +15\"): every length from 10 to 15; straight starts say \"never\"");
-  ok(/id="spstand"/.test(tr) && /<th class="gl">Now \/ this side<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cpstand"/.test(tr) && /Better without him/.test(tr) && !/His pts \/ reb \/ ast/.test(tr),
-    "splits, more trackers, checkpoints, absences (0.202.0): numbers in columns, changes colored against his own swings, Stands out on top; absences show the team's ranks and teammates, not his own line");
+  ok(/id="splead"/.test(tr) && /<th title="Now, or this side; under it, before, or the other side">Now · before<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cplead"/.test(tr) && /Better without him/.test(tr) && !/His pts \/ reb \/ ast/.test(tr),
+    "splits, more trackers, checkpoints, absences (0.202.0): numbers in columns, changes colored against his own swings, what stands out said on top (0.370.113: as a sentence with the count, the rows marked in the table; the boxes that repeated the rows are gone); absences show the team's ranks and teammates, not his own line");
   const nat = page("national.html");
   ok(/id="ppg"><option value="0">any<\/option><option value="9" selected>9\+/.test(nat) && /Clear changes only/.test(nat) && /FA \(no team now\)/.test(nat) && /hasn't played a national game yet/.test(nat),
     "national TV (0.202.0; \"i don't think we need to display any players averaging less than 9 points per game. and why is podziemski listed?\"): a 9+ ppg floor and clear changes by default, every team in the list, dividers between stats");
@@ -10894,8 +10894,8 @@ await bridgeChecks(ok, root);
   ok(so.some((l) => /^Dylan Harper has set or tied his career high in points 2 times this season, every time against DAL \(28 on 11\/2, 31 on 11\/20\)$/.test(l.text)),
     "patterns (0.206.1; \"if Dylan Harper sets his career high three times this season and does it against the same opponent each time\"): career highs against one team", so.map((l) => l.text).join(" / "));
   const tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8"), tj = fs.readFileSync(path.join(root, "docs", "site", "tables.js"), "utf8"), nav = fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8");
-  ok(/classList\.toggle\("solo-off"/.test(tr) && !/function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav) && /htab: \{ lab: "Stands out/.test(tr),
-    "pages (0.206.1, 0.206.2): a Storylines menu link opens its part alone, with a Stands out box above its table; the filter bars are gone (\"excessive and space consuming\"); the different-city table is off the page and the menu", "");
+  ok(/classList\.toggle\("solo-off"/.test(tr) && !/function filterBar\(t\)/.test(tj) && !/trends\.html#cities/.test(nav) && /vtab: \{ lab: "Stands out/.test(tr) && /sttab: \{ lab: "Stands out/.test(tr) && !/htab: \{ lab: "Stands out/.test(tr),
+    "pages (0.206.1, 0.206.2): a Storylines menu link opens its part alone, with a Stands out box above its table (0.370.113: not above Shifts, whose table is in order of chance and marks its own rows); the filter bars are gone (\"excessive and space consuming\"); the different-city table is off the page and the menu", "");
 }
 // ---------- 0.227.0: the 12/3 home page review (every claim checked) and the user's answers ----------
 {
@@ -13545,6 +13545,35 @@ await bridgeChecks(ok, root);
       "home / road page (0.370.112; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category … understanding league average, standard deviation, and past game logs\"; of the five figures: \"Well go with your proposals\"; 12/24: \"next\"): no Stands out table above the players' table; one table for the stat chosen with the league's row, how clear each gap is (his own spread for a counting stat, the shots for a percentage), how many a mark would catch by luck, his home and road games as two rows of dots drawn only when they add up to the build's totals, tonight as a badge and a switch, a row pinned by ?p= or ?t=, and the old wide table behind a switch; teams are measured from the league's own home edge; the shared strip draws two rows when given two sets and is unchanged with one",
       JSON.stringify([two.slice(0, 200), one.slice(0, 120)]));
   }
+  // 0.370.113: Trends' Splits, Checkpoints and Shifts by the display rules (site/compare.js); a hidden switch stays hidden
+  {
+    const cmp = D("site/compare.js"), so = D("site/standout.js"), W = {}; new Function("window", "globalThis", cmp)(W, W); new Function("window", "globalThis", so)(W, W);
+    const CC = W.CCCompare, ST = W.CCStand, lv = (c) => c && c.word;
+    const pl = ST.splitRow({ player: "P", team: "AAA", sides: [{ label: "at home", g: 5, pts: "30.0", fgm: 50, fga: 100 }, { label: "on the road", g: 5, pts: "20.0", fgm: 50, fga: 100 }] });
+    const flip = ST.splitRow({ team: "AAA", sides: [{ label: "at home", g: 5, w: 4, l: 1, m: "10.0" }, { label: "on the road", g: 5, w: 1, l: 4, m: "-10.0" }] });
+    const same = ST.splitRow({ team: "AAA", sides: [{ label: "at home", g: 5, w: 4, l: 1, m: "10.0" }, { label: "on the road", g: 5, w: 3, l: 2, m: "5.0" }] });
+    const bars = ST.splitBarsHtml(flip);
+    ok(lv(CC.clarityP(0.001)) === "strong" && lv(CC.clarityP(0.0014)) === "solid" && lv(CC.clarityP(0.022)) === "solid" && lv(CC.clarityP(0.03)) === "weak" && lv(CC.clarityP(0.09)) === "weak" && lv(CC.clarityP(0.2)) === "noise" && CC.clarityP(0) === null && CC.clarityP(null) === null
+      && lv(CC.clarityOdds(400)) === "strong" && lv(CC.clarityOdds(200)) === "solid" && lv(CC.clarityOdds(23)) === "solid" && lv(CC.clarityOdds(21)) === "weak" && lv(CC.clarityOdds(6)) === "weak" && lv(CC.clarityOdds(3)) === "noise" && lv(CC.clarityOdds(201, true)) === "strong" && CC.clarityOdds(0) === null
+      && Math.abs(CC.tail(2) - 0.02275) < 1e-4 && Math.abs(CC.tail(3) - 0.00135) < 1e-5 && CC.clarityP(0.01).clear === true && CC.clarityP(0.2).noise === true
+      && /title="About 1 in 250 by chance"/.test(CC.clarityHtml(CC.clarityP(0.004))) && /No shuffled order of his games showed a change this big/.test(CC.clarityHtml(CC.clarityOdds(201, true))) && /About 1 in 40 shuffled orders/.test(CC.clarityHtml(CC.clarityOdds(40)))
+      && /times what his own game-to-game spread gives by chance/.test(CC.clarityHtml(CC.clarity(6, 5, 10, 10)))
+      && /\.toggle\[hidden\] \{ display: none; \}/.test(cmp) && /table\.cc \.so-bars\.signed i::after/.test(cmp)
+      // the drawn stat's move: a share of the larger number; a margin's, which can change sign, a share of the two sizes together
+      && Math.abs(pl.gap - 1 / 3) < 1e-9 && flip.gap === 1 && Math.abs(same.gap - 1 / 3) < 1e-9
+      && /^<div class="so-bars signed" aria-hidden="true"><i><u class="up" style="left:50%;width:45%"><\/u><\/i><i><u class="was" style="left:5%;width:45%"><\/u><\/i><\/div>$/.test(bars) && ST.splitBarsHtml(null) === ""
+      // the page: no box above the three tables; a sentence, marks, the marked first
+      && tr.indexOf('<script src="site/compare.js"></script>') > 0 && tr.indexOf('<script src="site/compare.js"></script>') < tr.indexOf('<script type="module">')
+      && !/id="spstand"|id="cpstand"|splitRowsHtml\(pick/.test(tr) && /<p class="cc-lead" id="splead"><\/p>/.test(tr) && /<p class="cc-lead" id="cplead"><\/p>/.test(tr) && /<p class="cc-lead" id="hlead"><\/p>/.test(tr)
+      && /<table id="sptab" class="cc"><\/table>/.test(tr) && /<table id="cptab" class="cc"><\/table>/.test(tr) && /<table id="htab" class="cc"><\/table>/.test(tr)
+      && /<span class="toggle" id="spsort"><button data-k="rank" class="on">Most notable<\/button><button data-k="gap">Biggest move<\/button><button data-k="clear">Rarest<\/button><\/span>/.test(tr)
+      && /spSort === "gap" \? \(x\.r \? x\.r\.gap : 0\) : Number\(x\.l\.score\) \|\| 0\);/.test(tr) && /const allT = SPX\.length > 0 && nT === SPX\.length;/.test(tr)
+      && /const marked = order\.filter\(\(p\) => W\.get\(p\)\.w > 0\)\.sort\(\(x, y\) => W\.get\(y\)\.w - W\.get\(x\)\.w\), sorted = \[\.\.\.marked, \.\.\.order\.filter\(\(p\) => !\(W\.get\(p\)\.w > 0\)\)\];/.test(tr)
+      && /luck = all\.reduce\(\(t, p\) => t \+ \(1 - \(1 - P2\) \*\* Object\.values\(zs\(p\)\)\.filter\(\(z\) => z !== 0\)\.length\), 0\);/.test(tr) && /CC\.yardstick\(all\.map\(dOf\)\)/.test(tr)
+      && /const clearOf = \(r\) => CC\.clarityOdds\(r\.odds, r\.odds > SH\.shuffles\)/.test(tr) && /\$\("hlead"\)\.innerHTML = \(SH\.chance \? `<b>\$\{atCut\} shift/.test(tr),
+      "Trends (0.370.113; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category\"; \"Well go with your proposals\"; 12/24: \"Next\"): no Stands out box above the Splits, Checkpoints or Shifts table; each has a sentence with the count (Shifts' with what a shuffled league lists, Checkpoints' with what luck alone would mark) and marks its own rows, the marked first; every Splits row carries the box's drawing and How clear from the build's own chance, in the build's order with the biggest move and the rarest a tap away; a chance reads in the words of every comparison table (two standard errors solid, three strong; beyond every shuffle strong); a switch a page hides stays hidden",
+      JSON.stringify([pl && pl.gap, flip && flip.gap, same && same.gap, bars, lv(CC.clarityOdds(200)), CC.tail(2)]));
+  }
   // the published file, as the page gets it: every line is a home / road cut, and a player's per-game numbers on a line are his totals in the table
   const hf = path.join(root, "docs", "data", "homeroad.json");
   if (fs.existsSync(hf)) {
@@ -15250,9 +15279,9 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /<div class="so-row" title="1 in 100,000 by chance\. the sentence"><div class="so-who"><b>1\. P One<\/b><span>4th quarters, last 8<\/span><\/div><div class="so-bars" aria-hidden="true"><i><u class="down" style="left:0%;width:22\.5%"><\/u><\/i><i><u class="was" style="left:0%;width:90%"><\/u><\/i><\/div><div class="so-num"><b>1\.5 points, 0-13 3PT<\/b><span>6\.0 points before<\/span><\/div><\/div>/.test(html)
     && /<b>2\. X&lt;Y<\/b>/.test(html) && /<span>no numbers<\/span>/.test(html)
     && tr.indexOf('<script src="site/standout.js"></script>') > 0 && tr.indexOf('<script src="site/standout.js"></script>') < tr.indexOf('<script type="module">')
-    && /\$\("spstand"\)\.innerHTML = pick\.length \? `<div class="stand"><b class="lab">Stands out\$\{on\.size \? " tonight" : ""\}: the rarest first<\/b>\$\{window\.CCStand\.splitRowsHtml\(pick, \{ esc, odds \}\)\}<\/div>` : "";/.test(tr)
+    && /SPX = rows\.map\(\(l\) => \(\{ l, r: window\.CCStand\.splitRow\(l\), cl: C\.clarityP\(l\.chance\), tn: on\.has\(l\.team\) \}\)\);/.test(tr) && /<td>\$\{window\.CCStand\.splitBarsHtml\(r\)\}<\/td>/.test(tr)   // 0.370.113: the row's drawing is a cell of every row of the table
     && /\.stand \.so-row \{ display: grid;/.test(css) && /\.stand \.so-bars\.signed i::after/.test(css) && /@media \(max-width: 860px\) \{ \.stand \.so-row/.test(css),
-    "0.366.0: a Stands out row on the Splits page is its number, who and which split, the one stat that moved most as two bars (now over before) and in bold, the next most-moved beside it and the before number under it: points or FG% for a player (whichever is further from his before), 3PT only as a second number from five attempts, a second number only when it moved a tenth, a team's points or margin as its split says, a margin's bars from the middle; the chance and the sentence are the tooltip; a line with no numbers keeps its sentence",
+    "0.366.0: a Stands out row on the Splits page (0.370.113: every row of its table) is its number, who and which split, the one stat that moved most as two bars (now over before) and in bold, the next most-moved beside it and the before number under it: points or FG% for a player (whichever is further from his before), 3PT only as a second number from five attempts, a second number only when it moved a tenth, a team's points or margin as its split says, a margin's bars from the middle; the chance and the sentence are the tooltip; a line with no numbers keeps its sentence",
     JSON.stringify({ a, b, c, tPts, tMg, rec, mate, html: html.slice(0, 400) }));
 }
 

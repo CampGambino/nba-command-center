@@ -69,20 +69,25 @@
       const w = +(STAND.half * Math.abs(v) / top).toFixed(1);
       return { left: v >= 0 ? 50 : +(50 - w).toFixed(1), width: w };
     };
-    return { who, sub, k: main.k, signed, up: main.a > main.b, flat: main.a === main.b,
+    return { who, sub, k: main.k, signed, up: main.a > main.b, flat: main.a === main.b, gap: signed && Math.abs(main.a) + Math.abs(main.b) ? Math.abs(main.a - main.b) / (Math.abs(main.a) + Math.abs(main.b)) : main.gap,   // gap (0.370.113): the drawn stat's move as a share of the larger number; a margin's (it can change sign) as a share of the two sizes together, so it tops out at 1 as the others do
       head: main.say(main.a) + (next ? `, ${next.say(next.a)}` : ""), was: `${main.was(main.b)} ${wasWord}`,
       now: bar(main.a), before: bar(main.b) };
   }
 
+  // the two bars of a row, now over before (0.370.113: also a cell of the Splits table, where every row is drawn)
+  function splitBarsHtml(r) {
+    if (!r) return "";
+    const b = (x, cls) => `<i><u class="${cls}" style="left:${x.left}%;width:${x.width}%"></u></i>`;
+    return `<div class="so-bars${r.signed ? " signed" : ""}" aria-hidden="true">${b(r.now, r.flat ? "was" : r.up ? "up" : "down")}${b(r.before, "was")}</div>`;
+  }
   // the box's rows; `lines` in the order they are numbered. esc: the page's own escaper; odds(l): its "1 in N" words.
   function splitRowsHtml(lines, { esc, odds }) {
     return lines.map((l, i) => {
       const r = splitRow(l);
       if (!r) return `<div class="so-row" title="${esc(l.text || "")}"><div class="so-who"><b>${i + 1}. ${esc(l.player || l.team || "")}</b></div><div class="so-num"><span>${esc(l.text || "")}</span></div></div>`;
-      const b = (x, cls) => `<i><u class="${cls}" style="left:${x.left}%;width:${x.width}%"></u></i>`;
       return `<div class="so-row" title="${esc(`${odds ? `${odds(l)} by chance. ` : ""}${l.text || ""}`)}">`
         + `<div class="so-who"><b>${i + 1}. ${esc(r.who)}</b><span>${esc(r.sub)}</span></div>`
-        + `<div class="so-bars${r.signed ? " signed" : ""}" aria-hidden="true">${b(r.now, r.flat ? "was" : r.up ? "up" : "down")}${b(r.before, "was")}</div>`
+        + splitBarsHtml(r)
         + `<div class="so-num"><b>${esc(r.head)}</b><span>${esc(r.was)}</span></div></div>`;
     }).join("");
   }
@@ -137,5 +142,5 @@
     const bar = (x) => `<div class="cs-bar"><div class="cs-lab"><b>${esc(x.label)}</b>${x.note ? ` <span>${esc(x.note)}</span>` : ""}</div>${row(P.word, x.wNow, x.now, x.way || "flat", true)}${row("Before", x.wWas, x.was, "was", false)}</div>`;
     return `<div class="cstrip"><div class="cs-title">${esc(P.title)}</div><div class="cs-grid"><div class="cs-tiles">${P.tiles.map(tile).join("")}</div><div class="cs-bars">${P.bars.map(bar).join("")}</div></div></div>`;
   }
-  root.CCStand = { STAND, splitRow, splitRowsHtml, STRIP, teamParts, teamStripHtml };
+  root.CCStand = { STAND, splitRow, splitRowsHtml, splitBarsHtml, STRIP, teamParts, teamStripHtml };
 })(typeof window !== "undefined" ? window : globalThis);
