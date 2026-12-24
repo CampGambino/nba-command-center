@@ -180,6 +180,16 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
       rows: gs.map((m) => [md(m.d), `${m.home ? "vs" : "@"} ${m.opp}`, Math.round(m.min), m.pts, `${m.fgm}-${m.fga}`]),
       link: `defenses.html?view=${g.side === "top" ? "players" : "pbottom"}&pby=${g.by}&pn=${g.N}&p=${encodeURIComponent(x.name)}`, linkText: "His row among every player" } : null;
   };
+  // 0.370.108 (the teams' turn of the same rule; his "next", 12/23): a team's line against a group carries its games
+  // against it (the result, and the game's own number per 100 possessions: net rating for a group of records, points
+  // scored for a group of defenses) and the way to its row among every team (defenses.html, the same kind and size of group)
+  const teamGroupTable = (t, g) => {
+    const ls = lines.filter((l) => l.team === t && g.set.has(l.opp)).sort((x, y) => (x.date < y.date ? -1 : 1));
+    const per = (l) => { const v = g.by === "record" ? (100 * (l.pts - l.oppPts)) / l.poss : (100 * l.pts) / l.poss; return g.by === "record" ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${r1(Math.abs(v))}` : r1(v); };
+    return ls.length ? { title: `The ${nick(t)} against the ${g.label} this season`, cols: ["Date", "Game", "Result", g.by === "record" ? "Net per 100" : "Points per 100"],
+      rows: ls.map((l) => [md(l.date), `${l.home ? "vs" : "@"} ${l.opp}`, `${l.win ? "W" : "L"} ${l.pts}-${l.oppPts}`, per(l)]),
+      link: `defenses.html?${g.side === "top" ? "" : "view=bottom&"}by=${g.by}&n=${g.N}&t=${t}`, linkText: "Their row among every team" } : null;
+  };
   const out = [];
   for (const g of tonight) {
     const items = [];
@@ -282,9 +292,9 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
           ? `scored ${r1(t.td.vs)} points per 100 possessions in ${t.td.games} games against the ${t.g.label} and ${r1(t.td.rest)} against everyone else (${sgn(t.td.diff)})`
           : `gone ${t.td.w}-${t.td.l} against the ${t.g.label} (net rating ${sgn(t.td.vs)}) and ${t.td.rw}-${t.td.rl} against everyone else (${sgn(t.td.rest)}), a swing of ${sgn(t.td.diff)} per 100`);
         const [h, ...more] = teamHits;
-        items.push({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(h.g.N)} · ${off}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
+        items.push(withTable({ kind: "matchup", edge: true, lopsided: true, team: off, cat: h.g.cat, cats: teamHits.map((t) => t.g.cat), tag: `${h.g.tag(h.g.N)} · ${off}`, ...(h.pop ? { pop: true } : {}), score: h.s + 0.15 * more.length,
           out: { place: h.fromTop + 1, of: h.g.diffs.length },   // 0.263.0: the Nth-biggest among the teams
-          text: `The ${nick(off)} have ${say(h)}, the ${nth(h.fromTop)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` + more.map((t) => ` They have ${say(t)}, the ${nth(t.fromTop)}biggest ${t.word}.`).join("") });
+          text: `The ${nick(off)} have ${say(h)}, the ${nth(h.fromTop)}biggest ${h.word} in the NBA; ${oppWord(h.g, def)}.` + more.map((t) => ` They have ${say(t)}, the ${nth(t.fromTop)}biggest ${t.word}.`).join("") }, teamGroupTable(off, h.g)));
       }
     }
     items.sort((a, b) => b.score - a.score);

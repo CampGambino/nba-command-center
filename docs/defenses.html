@@ -129,15 +129,18 @@
        pages"): tonight's lopsided matchups, each kind on its own tab and nowhere else on this page -->
   <div id="vedges"></div>
   <section id="v-teams">
+  <!-- 0.370.108 (the display rules he picked 12/23, the teams' turn; his "next", 9:22 PM): one sentence, then ONE table. No
+       Stands out box and no Lopsided tonight block: a row is marked where it is, tonight is a badge and a switch. -->
+  <p class="cc-lead" id="tlead"></p>
   <div class="controls">
     <span class="toggle" id="by"><button data-b="record" class="on">Best records</button><button data-b="defense">Best defenses</button></span>
     <label><span id="nLead">Top</span> <select id="n"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option value="winning">all winning teams</option><option value="losing" hidden>all losing teams</option></select> <span id="nWord">records</span></label>
     <span class="toggle" id="dir"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span>
+    <span class="toggle" id="twho" hidden><button data-w="all" class="on">Everyone</button><button data-w="tonight">Tonight only</button></span>
     <label>Sorted by <b id="sortName"></b>. Click a column to sort; click again to flip.</label>
   </div>
   <div class="key" id="topList"></div>
-  <div id="tstand"></div>
-  <div class="scroll"><table id="all"></table></div>
+  <div class="scroll"><table id="all" class="cc"></table></div>
   </section>
   <section id="v-players" hidden>
     <!-- 0.370.107 (the user, 12/23: "how can we preserve the complete data and highlight the important data without being too
@@ -200,34 +203,42 @@ const signed = (x) => (x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(1));
 const wl = (o) => (o ? `${o.w}-${o.l}` : "0-0");
 const pct3 = (o) => (o && o.games ? (o.w / o.games).toFixed(3).replace(/^0/, "") : "–");
 // [key, header, value(team) for sorting (higher = better), cell html, tooltip]
+// 0.370.108: the order is the story first, so a phone's first screen holds it: the two sides, the difference, how clear it
+// is, the games themselves; then every other column the table had. `clear` and `strip` are filled by render() on the team.
+const CLEAR_COL = ["clear", "How clear", (t) => (t.cl ? t.cl.t : null), (t) => t.clHtml || "–", "how far this team's difference is from the league's average difference, against what its own game-to-game spread gives by chance on these games"];
+const STRIP_COL = ["strip", "Games vs top · tick: vs the rest", null, (t) => t.strip || "", ""];
 const RECORD_COLS = [
-  ["rrank", "Own record", (t) => -t.rrank, (t) => `${wl(t.all)} <span class="team">#${t.rrank}</span>`, "this team's own record and rank (win %, then wins)"],
-  ["games", "Games vs top", (t) => t.vsTop?.games ?? null, (t) => t.vsTop?.games ?? "0", "games against the top teams"],
-  ["pct", "W-L vs top", (t) => (t.vsTop ? t.vsTop.w / t.vsTop.games + t.vsTop.w / 1000 : null), (t) => (t.vsTop ? `${wl(t.vsTop)} <span class="team">${pct3(t.vsTop)}</span>` : "–"), "record against the top teams (ties in win % sorted by wins)"],
-  ["restpct", "W-L vs rest", (t) => (t.rest ? t.rest.w / t.rest.games : null), (t) => (t.rest ? `${wl(t.rest)} <span class="team">${pct3(t.rest)}</span>` : "–"), "record against everyone else"],
-  ["margin", "Margin vs top", (t) => t.vsTop?.margin ?? null, (t) => signed(t.vsTop?.margin), "average points margin per game against the top teams"],
+  ["pct", "W-L vs top", (t) => (t.vsTop ? t.vsTop.w / t.vsTop.games + t.vsTop.w / 1000 : null), (t) => (t.vsTop ? `${wl(t.vsTop)} <span class="team pctv">${pct3(t.vsTop)}</span>` : "–"), "record against the top teams (ties in win % sorted by wins)"],
+  ["restpct", "W-L vs rest", (t) => (t.rest ? t.rest.w / t.rest.games : null), (t) => (t.rest ? `${wl(t.rest)} <span class="team pctv">${pct3(t.rest)}</span>` : "–"), "record against everyone else"],
+  ["diff", "Difference", (t) => t.diff, (t) => signed(t.diff), "net rating vs top minus vs the rest"],
+  CLEAR_COL, STRIP_COL,
   ["net", "Net rtg vs top", (t) => t.vsTop?.net ?? null, (t) => signed(t.vsTop?.net), "points per 100 possessions scored minus allowed, against the top teams"],
   ["restnet", "Net rtg vs rest", (t) => t.rest?.net ?? null, (t) => signed(t.rest?.net), "the same against everyone else"],
-  ["diff", "Difference", (t) => t.diff, (t) => signed(t.diff), "net rating vs top minus vs the rest"],
+  ["margin", "Margin vs top", (t) => t.vsTop?.margin ?? null, (t) => signed(t.vsTop?.margin), "average points margin per game against the top teams"],
   ["ortg", "Off rtg vs top", (t) => t.vsTop?.ortg ?? null, (t) => f1(t.vsTop?.ortg), "points scored per 100 possessions against the top teams"],
   ["drtg", "Def rtg vs top", (t) => (t.vsTop?.drtg == null ? null : -t.vsTop.drtg), (t) => f1(t.vsTop?.drtg), "points allowed per 100 possessions against the top teams (lower is better)"],
   ["ppg", "Pts/g vs top", (t) => t.vsTop?.ppg ?? null, (t) => f1(t.vsTop?.ppg), ""],
   ["oppg", "Opp pts/g vs top", (t) => (t.vsTop?.oppg == null ? null : -t.vsTop.oppg), (t) => f1(t.vsTop?.oppg), "points allowed per game (lower is better)"],
+  ["games", "Games vs top", (t) => t.vsTop?.games ?? null, (t) => t.vsTop?.games ?? "0", "games against the top teams"],
+  ["rrank", "Own record", (t) => -t.rrank, (t) => `${wl(t.all)} <span class="team">#${t.rrank}</span>`, "this team's own record and rank (win %, then wins)"],
 ];
 const DEFENSE_COLS = [
-  ["drank", "Own D rank", (t) => -t.drank, (t) => `#${t.drank}`, "this team's own defensive rating rank"],
-  ["games", "Games vs top", (t) => t.vsTop?.games ?? null, (t) => t.vsTop?.games ?? "0", "games against the top defenses"],
-  ["record", "W-L vs top", (t) => (t.vsTop ? t.vsTop.w / t.vsTop.games : null), (t) => (t.vsTop ? wl(t.vsTop) : "–"), ""],
   ["ortg", "Off rtg vs top", (t) => t.vsTop?.ortg ?? null, (t) => f1(t.vsTop?.ortg), "points per 100 possessions against the top defenses"],
   ["rest", "Off rtg vs rest", (t) => t.rest?.ortg ?? null, (t) => f1(t.rest?.ortg), "points per 100 possessions against everyone else"],
   ["diff", "Difference", (t) => t.diff, (t) => signed(t.diff), "offensive rating vs top defenses minus vs the rest"],
+  CLEAR_COL, STRIP_COL,
+  ["record", "W-L vs top", (t) => (t.vsTop ? t.vsTop.w / t.vsTop.games : null), (t) => (t.vsTop ? wl(t.vsTop) : "–"), ""],
   ["ppg", "Pts/g vs top", (t) => t.vsTop?.ppg ?? null, (t) => f1(t.vsTop?.ppg), ""],
   ["efg", "eFG% vs top", (t) => t.vsTop?.efg ?? null, (t) => pc(t.vsTop?.efg), "effective field-goal %: threes count 1.5"],
   ["fg3", "3P% vs top", (t) => t.vsTop?.fg3 ?? null, (t) => pc(t.vsTop?.fg3), ""],
   ["tov", "TOV% vs top", (t) => (t.vsTop?.tov == null ? null : -t.vsTop.tov), (t) => pc(t.vsTop?.tov), "turnovers per 100 possessions (lower is better)"],
   ["oreb", "OREB% vs top", (t) => t.vsTop?.oreb ?? null, (t) => pc(t.vsTop?.oreb), "share of its own misses rebounded"],
   ["ftr", "FT rate vs top", (t) => t.vsTop?.ftr ?? null, (t) => (t.vsTop?.ftr == null ? "–" : t.vsTop.ftr.toFixed(3)), "free-throw attempts per field-goal attempt"],
+  ["games", "Games vs top", (t) => t.vsTop?.games ?? null, (t) => t.vsTop?.games ?? "0", "games against the top defenses"],
+  ["drank", "Own D rank", (t) => -t.drank, (t) => `#${t.drank}`, "this team's own defensive rating rank"],
 ];
+// which rows: everyone, or the teams that meet one of the group tonight; ?t=<team> pins a row (the home page's link)
+let twho = "all", tpick = (q.get("t") || "").toUpperCase(), TLG = null, TROWS = new Map();
 const cols = () => (by === "record" ? RECORD_COLS : DEFENSE_COLS);
 function render() {
   const n = $("n").value === "winning" || $("n").value === "losing" ? $("n").value : Number($("n").value);
@@ -248,22 +259,46 @@ function render() {
     ? `Top ${n} records: ${v.top.map((x) => `<b>${x.team}</b> ${x.w}-${x.l}`).join(" · ")}.${ties} A team in that group is measured against the others in it. Same teams as "vs top ${n}" on Team situations.`
     : `Top ${n} defenses by defensive rating (points allowed per 100 possessions): ${v.top.map((x) => `<b>${x.team}</b> ${x.drtg.toFixed(1)}`).join(" · ")}. A team in that group is measured against the other ${v.top.length - 1}.`;
   const teams = Object.entries(v.teams).map(([code, t]) => ({ code, ...t }));
-  // 0.216.0 (the user, 12/2: "another table that needs a summary table at top with the outliers and takeaways that changes
-  // based on the filter"): the teams whose results lean most on this group, either way, with 4+ games on each side
+  // 0.370.108 (the user, 12/23: "how can we preserve the complete data and highlight the important data without being too
+  // redundant across the website? … it's not one that applies to one, it's one that applies to all within that category …
+  // understanding league average, standard deviation, and past game logs or averages that elevate or tarnish the current
+  // state"; of the figures: "Well go with your proposals"; "next", 9:22 PM): the Stands out box (0.216.0) is gone. Every
+  // team is worse against the best teams, so a team's split is measured from the LEAGUE'S average difference, not from
+  // zero: the league row says that average and its spread, the Difference is green or red a standard deviation from it,
+  // and How clear says whether the team's own game-to-game spread could give that distance by chance on these games.
+  // The same floor as the old box: 4 games on each side (2 in a short window).
+  const CC = window.CCCompare; CC.css();
+  const grp = `the ${n === "winning" ? "winning teams" : n === "losing" ? "losing teams" : by === "record" ? `${n} ${side === "top" ? "best" : "worst"} records` : `${side === "top" ? "top" : "bottom"} ${n} defenses`}`;
+  const inGrp = new Set(v.top.map((x) => x.team)), floor = cut() ? 2 : 4, key = by === "record" ? "net" : "ortg";
+  const per = (l) => (by === "record" ? (100 * (l.pts - l.oppPts)) / l.poss : (100 * l.pts) / l.poss);   // one game, per 100 possessions
+  const byTeam = {}; for (const l of lines) (byTeam[l.team] ??= []).push(l);
+  const ok = new Set(teams.filter((t) => t.diff != null && t.vsTop?.games >= floor && t.rest?.games >= floor));
+  const lg = (TLG = CC.yardstick([...ok].map((t) => t.diff))), within = lg.sd ? [...ok].filter((t) => Math.abs(t.diff - lg.mean) <= lg.sd).length : 0;
+  if (!TN) tonightInfo().then(() => { if (view === "teams" || view === "bottom") render(); });
+  const tn = TN && TN.on ? TN : null;
+  for (const t of teams) {
+    t.gl = (byTeam[t.code] || []).slice().sort((x, y) => x.date.localeCompare(y.date)); t.vsG = t.gl.filter((l) => inGrp.has(l.opp)); t.own = CC.spread(t.gl.map(per));
+    const counted = ok.has(t) && lg.n > 2 && lg.sd > 0;
+    t.cl = counted ? CC.clarity(t.diff, t.own, t.vsTop.games, t.rest.games, lg.mean) : null;
+    t.z = counted ? (t.diff - lg.mean) / lg.sd : null;
+    t.opp = tn && inGrp.has(tn.opp[t.code]) ? tn.opp[t.code] : null;
+  }
+  const drawn = teams.filter((t) => t.vsG.length && t.rest), spanV = drawn.flatMap((t) => [...t.vsG.map(per), t.rest[key] - (t.own || 0), t.rest[key] + (t.own || 0)]);
+  const lo = spanV.length ? 10 * Math.floor(Math.min(...spanV) / 10) : 0, hi = spanV.length ? 10 * Math.ceil(Math.max(...spanV) / 10) : 1;
+  for (const t of teams) {
+    t.clHtml = CC.clarityHtml(t.cl, { whose: "its" });
+    t.strip = t.vsG.length && t.rest ? CC.stripHtml({ games: t.vsG.map((l) => ({ v: per(l), label: `${md(l.date)} ${l.home ? "vs" : "@"} ${l.opp}: ${l.win ? "W" : "L"} ${l.pts}-${l.oppPts}` })), usual: t.rest[key], sd: t.own, min: lo, max: hi, esc }) : "";
+  }
+  TROWS = new Map(teams.map((t) => [t.code, t]));
   {
-    const grp = `the ${n === "winning" ? "winning teams" : n === "losing" ? "losing teams" : by === "record" ? `${n} ${side === "top" ? "best" : "worst"} records` : `${side === "top" ? "top" : "bottom"} ${n} defenses`}`;
-    const floor = cut() ? 2 : 4, ok = teams.filter((t) => t.vsTop?.games >= floor && t.rest?.games >= floor), so = [];   // a short window has fewer games on each side
-    if (by === "record") {
-      const gap = (t) => t.vsTop.w / t.vsTop.games - t.rest.w / t.rest.games;
-      for (const t of [...ok].sort((a, b) => Math.abs(gap(b)) - Math.abs(gap(a))).filter((t) => Math.abs(gap(t)) >= 0.3).slice(0, 4))
-        so.push(`<b>${t.code}</b> is ${wl(t.vsTop)} against ${grp} and ${wl(t.rest)} against everyone else${t.vsTop.l === 0 ? " (unbeaten against them)" : t.vsTop.w === 0 ? " (winless against them)" : ""}`);
-      const sw = [...ok].filter((t) => t.diff != null && Math.abs(t.diff) >= 10 && !so.some((x) => x.startsWith(`<b>${t.code}</b>`))).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))[0];
-      if (sw) so.push(`<b>${sw.code}</b>: net rating ${signed(sw.vsTop.net)} against ${grp}, ${signed(sw.rest.net)} against the rest (${signed(sw.diff)} per 100)`);
-    } else {
-      for (const t of [...ok].filter((t) => t.diff != null && Math.abs(t.diff) >= 5).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 4))
-        so.push(`<b>${t.code}</b> scores ${f1(t.vsTop.ortg)} per 100 possessions against ${grp} and ${f1(t.rest.ortg)} against the rest (${signed(t.diff)})`);
-    }
-    $("tstand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x}</li>`).join("")}</ul></div>` : "";
+    const clear = [...ok].filter((t) => t.cl?.clear).sort((x, y) => Math.abs(y.cl.t) - Math.abs(x.cl.t)), far = [...ok].filter((t) => t.cl).sort((x, y) => Math.abs(y.cl.t) - Math.abs(x.cl.t)).slice(0, 2);
+    const one = (t) => `<b>${t.code}</b> (${signed(t.diff)})`, facing = clear.filter((t) => t.opp);
+    $("tlead").innerHTML = lg.n > 2 && lg.sd > 0
+      ? `Against ${grp} the average team's ${by === "record" ? "net rating" : "offensive rating"} moves <b>${signed(lg.mean)}</b> per 100 possessions. ` +
+        (clear.length ? `<b>${clear.length} team${clear.length === 1 ? " is" : "s are"} clearly out of line with that</b>: ${clear.map(one).join(", ")}.` : `<b>No team is clearly out of line with that.</b>${far.length ? ` The furthest from it: ${far.map(one).join(", ")}.` : ""}`) +
+        (facing.length ? ` <b>Facing one tonight</b>: ${facing.map((t) => `${t.code} (${t.opp})`).join(", ")}.` : "") +
+        (tn ? ` <span class="small">Tonight's lines are on <a href="./#matchups">Matchup edges</a>.</span>` : "")
+      : "";
   }
   const C = cols();
   // League rank in every column (#1 = best, the same direction as "Best first"). Teams whose
@@ -271,7 +306,7 @@ function render() {
   const tieKey = { pct: (t) => pct3(t.vsTop), restpct: (t) => pct3(t.rest), record: (t) => pct3(t.vsTop) };
   const ranks = {};
   for (const c of C) {
-    if (c[0] === "rrank" || c[0] === "drank") continue; // these columns are already ranks
+    if (c[0] === "rrank" || c[0] === "drank" || c[0] === "clear" || !c[2]) continue; // already ranks; a word; the games' strip
     const key = tieKey[c[0]] || ((t) => c[3](t));
     const val = c[0] in tieKey ? (t) => (c[0] === "restpct" ? (t.rest ? t.rest.w / t.rest.games : null) : t.vsTop ? t.vsTop.w / t.vsTop.games : null) : c[2];
     const list = teams.filter((t) => val(t) != null).sort((x, y) => val(y) - val(x));
@@ -284,11 +319,20 @@ function render() {
   const sign = dir === "best" ? 1 : -1;
   teams.sort((x, y) => { const a = col[2](x), b = col[2](y); if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1; return sign * (b - a) || (x.vsTop?.games ?? 0) - (y.vsTop?.games ?? 0); });
   $("sortName").textContent = lab(col[1]);
-  const th = (c) => `<th class="num sort ${sortKey === c[0] ? "on" : ""}" data-k="${c[0]}" title="${lab(c[4])}">${lab(c[1])}${sortKey === c[0] ? (dir === "best" ? " ▾" : " ▴") : ""}</th>`;
-  const big = by === "record" ? 10 : 5;
-  $("all").innerHTML = `<tr><th>Team</th>${C.map(th).join("")}</tr>` + teams.map((t) => `<tr><td style="white-space:nowrap"><b>${t.code}</b>${t.inTop ? ` <span class="team" title="in the ${side} group">${side}</span>` : ""}</td>${C.map((c) => {
-    const cls = c[0] === "diff" && t.diff != null ? (t.diff >= big ? "hi" : t.diff <= -big ? "lo" : "") : "";
-    return `<td class="num ${cls}">${c[3](t)}${rk(c, t)}</td>`; }).join("")}</tr>`).join("");
+  const th = (c) => (!c[2] ? `<th>${lab(c[1])}</th>` : `<th class="${c[0] === "clear" ? "" : "num "}sort ${sortKey === c[0] ? "on" : ""}" data-k="${c[0]}" title="${lab(c[4])}">${lab(c[1])}${sortKey === c[0] ? (dir === "best" ? " ▾" : " ▴") : ""}</th>`);
+  // which rows: a pinned team first, then everyone or tonight's
+  $("twho").hidden = !tn; if (!tn) twho = "all";
+  const nT = teams.filter((t) => t.opp).length, pick = tpick ? teams.find((t) => t.code === tpick) : null;
+  document.querySelectorAll("#twho button").forEach((b) => { b.classList.toggle("on", b.dataset.w === twho); if (b.dataset.w === "tonight") b.textContent = `Tonight only (${nT})`; });
+  const list = teams.filter((t) => (twho === "tonight" ? t.opp : true) && t !== pick);
+  const tr = (t, cls = "") => `<tr class="cc-row${t.cl?.clear ? " cc-hot" : ""}${cls}" data-code="${t.code}"><td><b>${t.code}</b>${t.inTop ? ` <span class="team" title="in the ${side} group">${side}</span>` : ""}${t.opp ? CC.badgeHtml(`vs ${t.opp} tonight`, "tonight", esc) : ""}</td>${C.map((c) => {
+    // green or red: a standard deviation or more from the league's average difference (the yardstick row)
+    const cls2 = c[0] === "diff" && t.z != null ? (t.z >= 1 ? "hi" : t.z <= -1 ? "lo" : "") : "";
+    return c[0] === "clear" || !c[2] ? `<td>${c[3](t)}</td>` : `<td class="num ${cls2}">${c[3](t)}${rk(c, t)}</td>`; }).join("")}</tr>`;
+  const di = C.findIndex((c) => c[0] === "diff");
+  $("all").innerHTML = `<tr><th>Team</th>${C.map(th).join("")}</tr>` +
+    (lg.n > 2 && lg.sd > 0 ? `<tr class="cc-lg"><td colspan="${di + 1}">League, ${lg.n} teams with ${floor}+ games on each side: the average difference. ${within} of them are within ${lg.sd.toFixed(1)} of it (one standard deviation)</td><td class="num"><b>${signed(lg.mean)}</b></td><td colspan="${C.length - di - 1}"></td></tr>` : "") +
+    (pick ? tr(pick, " cc-pick") : "") + (list.map((t) => tr(t)).join("") || (pick ? "" : `<tr><td class="empty" colspan="${C.length + 1}">No team meets one of these teams tonight.</td></tr>`));
   document.querySelectorAll("th.sort").forEach((el) => el.onclick = () => {
     if (sortKey === el.dataset.k) dir = dir === "best" ? "worst" : "best"; else { sortKey = el.dataset.k; dir = "best"; }
     syncDir(); render();
@@ -298,9 +342,8 @@ function render() {
 }
 function foot() {
   if (!D) return;
-  const big = by === "record" ? 10 : 5;
-  const what = by === "record" ? "net rating (points scored minus allowed per 100 possessions)" : "offensive rating";
-  $("foot").innerHTML = `Possessions are estimated from box scores (FGA - OREB + TOV + 0.44 x FTA, averaged over both teams). "Best first" means the better number, except own rank, defensive rating, points allowed and TOV% (lower is better). Green / red Difference: ${what} ${big}+ points per 100 better / worse against the ${side === "top" ? "top" : "bottom"} group than against the rest. The small "#" next to each number is the team's league rank in that column (1 = best; teams showing the same number share a rank). Early in the season most teams have played only a few of these games, so read small samples with care. Built ${new Date(D.generatedAt).toLocaleString()}.`;
+  const what = by === "record" ? "net rating (points scored minus allowed per 100 possessions)" : "offensive rating", C0 = window.CCCompare?.CLEAR || { solid: 2, strong: 3, weak: 1.3 };
+  $("foot").innerHTML = `Possessions are estimated from box scores (FGA - OREB + TOV + 0.44 x FTA, averaged over both teams). "Best first" means the better number, except own rank, defensive rating, points allowed and TOV% (lower is better). Difference: ${what} against the ${side === "top" ? "top" : "bottom"} group minus against the rest. ${TLG && TLG.sd ? `Green / red: a standard deviation (${TLG.sd.toFixed(1)}) or more above / below the league's average difference (${signed(TLG.mean)}). ` : ""}How clear: the team's distance from that league average, divided by what its own game-to-game spread gives by chance on these games; ${C0.solid} times or more is solid and the row has a blue edge, ${C0.strong} is strong, under ${C0.weak} is noise (Claude's numbers). Dots: each game against the group, per 100 possessions (red below its normal range, green above); the tick is its number against the rest and the band its normal range. Tap a row for the games. The small "#" next to each number is the team's league rank in that column (1 = best; teams showing the same number share a rank). Early in the season most teams have played only a few of these games, so read small samples with care. Built ${new Date(D.generatedAt).toLocaleString()}.`;
 }
 function syncDir() { document.querySelectorAll("#dir button").forEach((b) => b.classList.toggle("on", b.dataset.d === dir)); }
 function syncBy() { document.querySelectorAll("#by button").forEach((b) => b.classList.toggle("on", b.dataset.b === by)); }
@@ -499,8 +542,7 @@ document.querySelectorAll("#hwho button").forEach((b) => b.onclick = () => { hwh
 // (paint, fb, pot, sc: a scoring type; topdef, toprec, botdef, botrec: a group of teams) and whether it names a player.
 const TYPE_CATS = ["paint", "fb", "pot", "sc"];
 const EDGE_TAB = {
-  teams: ["teams against the top", (i) => !i.player && /^top/.test(i.cat || "")],
-  bottom: ["teams against the bottom", (i) => !i.player && /^bot/.test(i.cat || "")],
+  // 0.370.108: the teams' tabs have no block either; tonight is a badge on the team's row and the "Tonight only" switch (render)
   // 0.370.107: the players' tabs have no block; tonight is a badge on the row and the "Tonight only" switch (renderPlayers)
   types: ["scoring by type", (i) => TYPE_CATS.includes(i.cat)],
 };
@@ -562,6 +604,17 @@ document.querySelectorAll("#view button").forEach((b) => b.onclick = () => { vie
 document.querySelectorAll("#pby button").forEach((b) => b.onclick = () => { pby = b.dataset.b; renderPlayers(); });
 document.querySelectorAll("#pside button").forEach((b) => b.onclick = () => { pside = b.dataset.s; document.querySelectorAll("#pside button").forEach((x) => x.classList.toggle("on", x === b)); renderPlayers(); });
 $("pn").onchange = () => renderPlayers(); $("pteam").onchange = () => renderPlayers();
+document.querySelectorAll("#twho button").forEach((b) => b.onclick = () => { twho = b.dataset.w; render(); });
+// a team's row opens to its games against the group, and how its last ten sit beside its season
+$("all").addEventListener("click", (e) => {
+  const row = e.target.closest("tr.cc-row"); if (!row || e.target.closest("a")) return;
+  if (row.nextElementSibling?.classList.contains("cc-log")) { row.nextElementSibling.remove(); return; }
+  const t = TROWS.get(row.dataset.code); if (!t) return;
+  const last = t.gl.slice(-10), w = last.filter((l) => l.win).length, poss = last.reduce((a, l) => a + l.poss, 0), net = poss ? (100 * last.reduce((a, l) => a + l.pts - l.oppPts, 0)) / poss : null;
+  const log = document.createElement("tr"); log.className = "cc-log";
+  log.innerHTML = `<td colspan="${row.children.length}"><div><b>${t.code} against them:</b> ${t.vsG.map((l) => `${md(l.date)} ${l.home ? "vs" : "@"} ${l.opp} <b>${l.win ? "W" : "L"}</b> ${l.pts}-${l.oppPts}`).join(" · ") || "no games yet"}.<br>Its last ${last.length} games: ${w}-${last.length - w}, net rating ${signed(net)} (season ${signed(t.all?.net)}).</div></td>`;
+  row.after(log);
+});
 document.querySelectorAll("#psort button").forEach((b) => b.onclick = () => { psort = b.dataset.k; renderPlayers(); });
 document.querySelectorAll("#pwho button").forEach((b) => b.onclick = () => { pwho = b.dataset.w; renderPlayers(); });
 $("win").onchange = () => { $("since").value = ""; rerun(); };

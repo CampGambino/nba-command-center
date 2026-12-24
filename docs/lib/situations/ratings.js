@@ -25,8 +25,8 @@ export function teamGameLines(rows) {
   for (const g of rows) {
     if (!g.hb || !g.ab) continue;
     const poss = (est(g.hb) + est(g.ab)) / 2;
-    out.push({ team: g.h, opp: g.a, date: g.d, win: g.hs > g.as, pts: g.hs, oppPts: g.as, poss, box: g.hb, oppBox: g.ab });
-    out.push({ team: g.a, opp: g.h, date: g.d, win: g.as > g.hs, pts: g.as, oppPts: g.hs, poss, box: g.ab, oppBox: g.hb });
+    out.push({ team: g.h, opp: g.a, date: g.d, home: true, win: g.hs > g.as, pts: g.hs, oppPts: g.as, poss, box: g.hb, oppBox: g.ab });
+    out.push({ team: g.a, opp: g.h, date: g.d, home: false, win: g.as > g.hs, pts: g.as, oppPts: g.hs, poss, box: g.ab, oppBox: g.hb });
   }
   return out;
 }

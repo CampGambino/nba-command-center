@@ -11,8 +11,11 @@
  *
  * What is here, so every page of the category reads the same:
  *   yardstick(values)            the league's own row: how many, the average, and the spread (sample standard deviation)
- *   clarity(gap, sd, nA, nB)     how clear a gap between two sets of games is: the gap over what the player's (or team's)
- *                                own game-to-game spread gives by chance on that many games; CLEAR sets the words
+ *   clarity(gap, sd, nA, nB, base)  how clear a gap between two sets of games is: the gap over what the player's (or
+ *                                team's) own game-to-game spread gives by chance on that many games; CLEAR sets the words.
+ *                                `base` (0.370.108) is what the gap is measured from: 0 for a player's own two sides, the
+ *                                league's average gap for a team (every team is worse against the best teams, so a team's
+ *                                split says something only past the league's)
  *   clarityHtml(c)               three dots and the word
  *   stripHtml({...})             the games themselves as dots on one axis, a tick at the usual, a band of the normal range
  *   badgeHtml(text, kind)        "vs MEM tonight" / "out tonight" on a row (in place of a block of tonight's lines above)
@@ -36,24 +39,26 @@
   const sg = (x) => (!fin(x) ? "–" : Number(rnd(x)) === 0 ? "0.0" : (Number(x) > 0 ? "+" : "−") + rnd(x));
   const escDef = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-  /** How clear a gap is. sd: the spread of one game; nA, nB: the games on each side. null when it cannot be said. */
-  function clarity(gap, sd, nA, nB) {
-    if (!fin(gap) || !(sd > 0) || !(nA > 0) || !(nB > 0)) return null;
-    const chance = sd * Math.sqrt(1 / nA + 1 / nB), t = gap / chance, a = Math.abs(t);
+  /** How clear a gap is. sd: the spread of one game; nA, nB: the games on each side; base: what it is measured from. null when it cannot be said. */
+  function clarity(gap, sd, nA, nB, base = 0) {
+    if (!fin(gap) || !fin(base) || !(sd > 0) || !(nA > 0) || !(nB > 0)) return null;
+    const chance = sd * Math.sqrt(1 / nA + 1 / nB), t = (gap - base) / chance, a = Math.abs(t);
     const level = a >= CLEAR.strong ? 3 : a >= CLEAR.solid ? 2 : a >= CLEAR.weak ? 1 : 0;
-    return { t, chance, level, word: WORDS[level], clear: level >= 2, noise: level === 0 };
+    return { t, chance, base, level, word: WORDS[level], clear: level >= 2, noise: level === 0 };
   }
+  // the multiple as the words are cut: never rounded up past a bar it is under (1.97 reads 1.9, and is "weak")
+  const times = (t) => (Math.floor(Math.abs(t) * 10 + 1e-9) / 10).toFixed(1);
   function clarityHtml(c, o = {}) {
     if (!c) return `<span class="cc-sig cc-noise" title="Too few games to say">–</span>`;
-    const tip = o.title || `The gap is ${rnd(c.t)} times what his own game-to-game spread gives by chance on this many games (±${rnd(c.chance)})`;
+    const tip = o.title || `The gap is ${times(c.t)} times what ${o.whose || "his"} own game-to-game spread gives by chance on this many games (±${rnd(c.chance)})${c.base ? `, measured from the league's average of ${sg(c.base)}` : ""}`;
     return `<span class="cc-sig cc-${c.word}" title="${escDef(tip)}"><span class="cc-dots">${"●".repeat(c.level)}${"○".repeat(3 - c.level)}</span> <small>${c.word}</small></span>`;
   }
   /**
    * The games as dots. games: [{ v, label }] · usual: the tick (his average in his other games) · sd: half the band's
-   * width (his own spread) · max: the right end of the axis, the same for every row of a table so rows compare.
+   * width (his own spread) · min, max: the ends of the axis, the same for every row of a table so rows compare.
    */
-  function stripHtml({ games = [], usual = null, sd = null, max = 50, esc = escDef } = {}) {
-    const X = (v) => Math.max(0, Math.min(100, (100 * v) / (max || 1)));
+  function stripHtml({ games = [], usual = null, sd = null, min = 0, max = 50, esc = escDef } = {}) {
+    const X = (v) => Math.max(0, Math.min(100, (100 * (v - min)) / (max - min || 1)));
     const lo = fin(usual) && sd > 0 ? usual - sd : null, hi = fin(usual) && sd > 0 ? usual + sd : null;
     const band = lo == null ? "" : `<i class="cc-band" style="left:${X(lo).toFixed(1)}%;width:${(X(hi) - X(lo)).toFixed(1)}%"></i>`;
     const tick = fin(usual) ? `<i class="cc-tick" style="left:${X(usual).toFixed(1)}%"></i>` : "";
@@ -86,6 +91,7 @@
     table.cc td, table.cc th { padding-left: 6px; padding-right: 6px; } table.cc td:first-child { max-width: 136px; }
     table.cc td small { display: block; margin-left: 0; } .cc-strip { width: 150px; }
     table.cc td .cc-badge { display: block; width: fit-content; margin: 3px 0 0; }
+    table.cc td .team { display: block; } table.cc td .team.pctv { display: none; }
   }
   `;
   function css() {
@@ -93,5 +99,5 @@
     const s = document.createElement("style"); s.id = "cc-compare-css"; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  root.CCCompare = { CLEAR, mean, spread, yardstick, clarity, clarityHtml, stripHtml, badgeHtml, css, f1, sg };
+  root.CCCompare = { CLEAR, mean, spread, yardstick, clarity, clarityHtml, stripHtml, badgeHtml, css, f1, sg, times };
 })(typeof window !== "undefined" ? window : globalThis);
