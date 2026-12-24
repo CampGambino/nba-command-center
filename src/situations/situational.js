@@ -60,6 +60,9 @@ export const HR = { minSide: 5, p: 0.02, base: 1.7, count: [
 ], threes: { k: "fg3", min: 1.5, gap: 1.2, rel: 0.3, floor: 1, pctGap: 0.12, minAtt: 40, stat: "fg3m" }, ft: { k: "ft", gap: 0.12, minAtt: 40, stat: "ftm" } };
 // what the Home / road page's table holds for a side: games, minutes, then the box-score columns and plus-minus, as totals
 export const HR_COLS = ["g", "min", "pts", "reb", "ast", "stl", "blk", "tov", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "pm"];
+// 0.370.112: a line's stat (`hr`) as the Home / road page names its stats (docs/homeroad.html `STATS`), for the link to a row
+export const HR_PAGE = { reb: "reb", ast: "ast", stl: "stl", blk: "blk", tov: "tov", fg3: "fg3m", ft: "ftp" };
+const HR_MD = (d) => `${Number(String(d).slice(5, 7))}/${Number(String(d).slice(8, 10))}`;
 const HR_AT = { min: 2, pts: 3, reb: 10, ast: 11, stl: 13, blk: 14, tov: 12, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, pm: 18 };
 
 /** One line a player or team: its strongest cut (and, on a slate night, the strongest that applies tonight). */
@@ -228,7 +231,23 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
       const say = mate && typeof extra?.tonight === "string" ? extra.tonight.replace(/^./, (ch) => ch.toUpperCase()) : "";
       return ok.length ? { head: `${name}, ${H[0]}`, now: `${H[1]} · ${a.g} G`, was: `${H[2]} · ${b.g} G`, sub: say, rows: ok } : null;
     };
-    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c, extra) ? { cmp: cmpFor(c, extra) } : {}), ...extra });
+    // 0.370.112 (the display rules, 12/23: "A fact has one home; the home page's line links to its row"; the user: "Well go
+    // with your proposals", and "next" for this page, 12/24): tonight's home / road line carries his games this season on
+    // tonight's side and the way to his one row among every player (homeroad.html, his row pinned, the line's stat chosen).
+    const hrTable = (c, extra) => {
+      if (c.cut !== "home" || typeof extra?.tonight !== "string") return null;
+      const ap = applies("home", tri); if (!ap.ok) return null;
+      const home = ap.side === 0, gs = list.filter((x) => (home ? x.c.home : x.c.road)), o = c.sides?.[home ? 1 : 0];
+      if (!gs.length) return null;
+      const h = c.hr ? HR.count.find((x) => x.k === c.hr) : null, lab = c.hr === "fg3" ? "3PT" : c.hr === "ft" ? "FT" : h ? String(h.words).replace(/^./, (ch) => ch.toUpperCase()) : null;
+      const cellOf = (x) => (c.hr === "fg3" ? `${x.r[6]}-${x.r[7]}` : c.hr === "ft" ? `${x.r[8]}-${x.r[9]}` : h ? Number(x.r[h.i]) || 0 : null);
+      const there = home ? "on the road" : "at home", what = h ? `${h.words} ` : c.hr === "fg3" ? "threes " : "";
+      const other = o ? (o.pts != null ? `${o.pts} points a game in his ${o.g} ${there}` : o.v != null ? `${o.v} ${what}a game in his ${o.g} ${there}` : o.a ? `${o.m}-${o.a} in his ${o.g} ${there}` : "") : "";
+      return { title: `${name} ${home ? "at home" : "on the road"} this season${other ? ` (${other})` : ""}`, cols: ["Date", "Game", "MIN", ...(lab ? [lab] : ["PTS", "FG"])],
+        rows: gs.map((x) => [HR_MD(x.g.d), `${home ? "vs" : "@"} ${x.c.opp}`, Math.round(Number(x.r[2]) || 0), ...(lab ? [cellOf(x)] : [x.pts, `${x.fgm}-${x.fga}`])]),
+        link: `homeroad.html?p=${encodeURIComponent(name)}${c.hr ? `&stat=${HR_PAGE[c.hr] || "pts"}` : ""}`, linkText: "His row among every player" };
+    };
+    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c, extra) ? { cmp: cmpFor(c, extra) } : {}), ...(hrTable(c, extra) ? { table: hrTable(c, extra) } : {}), ...extra });
     const push = (c, extra) => out.push(line(c, extra));
     // 0.316.0: his one line stays a cut in points or shooting when he has one (the strongest; tonight, the strongest that
     // applies); a cut in another stat is his line only when he has none, so no line the page had gives way to a new one
@@ -267,7 +286,17 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     if (!cands.length) continue;
     cands.sort((a, b) => a.chance - b.chance);
     const scoreOf = (c) => Math.round((2.8 + Math.min(0.8, -Math.log10(c.chance) / 3) + Math.min(0.5, Math.max(0, wp - 0.4)) + (playing.has(t) ? 0.2 : 0)) * 100) / 100;
-    const line = (c, extra) => ({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut, chance: Number(c.chance.toPrecision(2)), sides: c.sides, teamLine: true, rare: c.chance <= 0.001, ...extra });
+    // 0.370.112: a team's home / road line for tonight carries its games on tonight's side and the way to its row
+    const hrTable = (c, extra) => {
+      if (c.cut !== "home" || typeof extra?.tonight !== "string") return null;
+      const ap = applies("home", t); if (!ap.ok) return null;
+      const home = ap.side === 0, gs = list.filter((x) => (home ? x.c.home : x.c.road)), o = c.sides?.[home ? 1 : 0];
+      if (!gs.length) return null;
+      return { title: `${t} ${home ? "at home" : "on the road"} this season${o ? ` (${o.w}-${o.l} ${home ? "on the road" : "at home"})` : ""}`, cols: ["Date", "Game", "Result"],
+        rows: gs.map((x) => { const mine = t === x.g.h; return [HR_MD(x.g.d), `${home ? "vs" : "@"} ${x.c.opp}`, `${x.m > 0 ? "W" : "L"} ${mine ? x.g.hs : x.g.as}-${mine ? x.g.as : x.g.hs}`]; }),
+        link: `homeroad.html?t=${t}#teamsec`, linkText: "Their row among every team" };
+    };
+    const line = (c, extra) => ({ kind: "sit", team: t, player: null, id: `team:${t}`, key: `sit|${t}|${c.cut}`, text: c.text, score: scoreOf(c), cut: c.cut, chance: Number(c.chance.toPrecision(2)), sides: c.sides, teamLine: true, rare: c.chance <= 0.001, ...(hrTable(c, extra) ? { table: hrTable(c, extra) } : {}), ...extra });
     const push = (c, extra) => out.push(line(c, extra));
     for (const c of cands) every.push(line(c, c === cands[0] ? { best: true } : {}));
     const best = cands[0], bestT = playing.has(t) ? cands.find((c) => applies(c.cut, t).ok) : null;

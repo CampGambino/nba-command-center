@@ -13487,12 +13487,30 @@ await bridgeChecks(ok, root);
       "home / road, every cut and the table (0.316.0): `every` has each cut that passes (the scorer's points and his turnovers), the table has each side's totals (88 rebounds in 7 home games, 37 in 7 road games, the neutral game in neither) and tonight's side; on a neutral-site night the line is not said to apply; the new stats' bars are tighter than points' (5 games a side, 1 in 50)",
       JSON.stringify([ev, tb, all.tonight, neutral && [neutral.tonight, neutral.tonightNo]]));
   } else ok(false, "home / road, every cut and the table (0.316.0): situationalAll is not exported");
+  // 0.370.112 (the display rules; the user, 12/23: "how can we preserve the complete data and highlight the important data
+  // without being too redundant across the website? … it's one that applies to all within that category"; of the figures:
+  // "Well go with your proposals"; 12/24: "next"): tonight's home / road line carries the games on tonight's side and the
+  // way to its one row on the Home / road page.
+  {
+    const tm = lines.find((l) => l.id === "team:AAA"), st = star[0].table, bg = big[0].table, tt = tm && tm.table;
+    const away = S.situationalLines({ ...args, slate: [{ home: "CCC", away: "AAA" }] }), sa = away.find((l) => l.id === "star")?.table, ta = away.find((l) => l.id === "team:AAA")?.table;
+    const neu = S.situationalLines({ ...args, slate: [{ home: "AAA", away: "BBB", neutral: true }] }), off = S.situationalLines({ ...args, slate: [] });
+    const every = S.situationalAll ? S.situationalAll(args).every : [], sjT = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+    ok(st && st.title === "Star Man at home this season (19.0 points a game in his 7 on the road)" && JSON.stringify(st.cols) === JSON.stringify(["Date", "Game", "MIN", "PTS", "FG"]) && st.rows.length === 7 && JSON.stringify(st.rows[0]) === JSON.stringify(["11/1", "vs BBB", 36, 30, "10-20"]) && st.link === "homeroad.html?p=Star%20Man" && st.linkText === "His row among every player"
+      && bg && bg.title === "Big Man at home this season (5.3 rebounds a game in his 7 on the road)" && JSON.stringify(bg.cols) === JSON.stringify(["Date", "Game", "MIN", "Rebounds"]) && JSON.stringify(bg.rows[0]) === JSON.stringify(["11/1", "vs BBB", 25, 13]) && bg.link === "homeroad.html?p=Big%20Man&stat=reb"
+      && tt && tt.title === "AAA at home this season (0-7 on the road)" && JSON.stringify(tt.rows[0]) === JSON.stringify(["11/1", "vs BBB", "W 110-100"]) && tt.link === "homeroad.html?t=AAA#teamsec" && tt.linkText === "Their row among every team"
+      && sa && sa.title === "Star Man on the road this season (30.9 points a game in his 7 at home)" && JSON.stringify(sa.rows[0]) === JSON.stringify(["11/2", "@ CCC", 36, 19, "10-20"]) && ta && JSON.stringify(ta.rows[0]) === JSON.stringify(["11/2", "@ CCC", "L 100-110"])
+      && !neu.some((l) => l.table) && !off.some((l) => l.table) && every.length > 0 && !every.some((l) => l.table) && S.HR_PAGE.fg3 === "fg3m" && S.HR_PAGE.ft === "ftp"
+      && /\.sort\(\(a, b\) => b\.score - a\.score\)\.map\(\(\{ table, \.\.\.l \}\) => l\) \}\)\);/.test(sjT),
+      "home / road lines (0.370.112; the display rules of 12/23, \"A fact has one home; the home page's line links to its row\"; the user: \"Well go with your proposals\", and \"next\", 12/24): a player's or a team's home / road line for tonight carries the games this season on tonight's side (the other side's number in the title) and a link to its row on the Home / road page, the line's stat chosen; a neutral-site night, a night off and the page's own list of every cut carry no table, and the Splits file is written without them",
+      JSON.stringify({ st, bg: bg && [bg.title, bg.cols, bg.rows[0], bg.link], tt: tt && [tt.title, tt.rows[0], tt.link], sa: sa && [sa.title, sa.rows[0]], ta: ta && ta.rows[0], neu: neu.filter((l) => l.table).length, off: off.filter((l) => l.table).length, every: every.filter((l) => l.table).length }));
+  }
   const D = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), nav = D("site/nav.js"), nat = D("national.html"), def = D("defenses.html"), hr = fs.existsSync(path.join(root, "docs", "homeroad.html")) ? D("homeroad.html") : "", fd = D("find.html"), tr = D("trends.html");
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), cp = fs.readFileSync(path.join(root, "tools", "check-pages.py"), "utf8");
   const playersMenu = nav.slice(nav.indexOf('["Players", ['), nav.indexOf('["Teams", [')), teamsMenu = nav.slice(nav.indexOf('["Teams", ['), nav.indexOf('["Records", ['));
-  ok(/\["Home \/ road[^"]*", "homeroad\.html", "Home \/ road"\]/.test(playersMenu) && /fetch\("data\/homeroad\.json"/.test(hr) && /id="lines"/.test(hr) && /id="players"/.test(hr) && fd.includes('"homeroad.html"') && fd.includes('["homeroad.json", "Home / road", "homeroad.html"]') && cp.includes('"homeroad.html"')
+  ok(/\["Home \/ road[^"]*", "homeroad\.html", "Home \/ road"\]/.test(playersMenu) && /fetch\("data\/homeroad\.json"/.test(hr) && /id="players"/.test(hr) && /id="teams"/.test(hr) && fd.includes('"homeroad.html"') && fd.includes('["homeroad.json", "Home / road", "homeroad.html"]') && cp.includes('"homeroad.html"')
     && /"docs", "data", "homeroad\.json"/.test(sj) && /si\.filter\(\(l\) => !l\.alt && !l\.hr\), \.\.\.sAll\.every\.filter\(\(l\) => !l\.best && !l\.hr\)/.test(sj) && /href="homeroad\.html"/.test(tr),
-    "home / road page (0.316.0; the user, 12/10: \"we may need to make it its own page\"): the Players menu opens homeroad.html, which reads data/homeroad.json (written by the build with every home / road cut that passes and every player's two sides); the Index lists it and check-pages opens it; the Splits page gets every cut in points or shooting that passes and none of the other stats' (its columns are points and FG%), and links the page");
+    "home / road page (0.316.0; the user, 12/10: \"we may need to make it its own page\"): the Players menu opens homeroad.html, which reads data/homeroad.json (written by the build with every home / road cut that passes and every player's two sides); the Index lists it and check-pages opens it; the Splits page gets every cut in points or shooting that passes and none of the other stats' (its columns are points and FG%), and links the page. 0.370.112: the page is one marked table for players and one for teams; the Stands out table above them is gone");
   ok(!/One player with \/ without another", "players\.html/.test(nav) && /\["With \/ without · last N games", "players\.html", "With \/ without"\]/.test(playersMenu)
     && !teamsMenu.includes("nextgames") && (teamsMenu.match(/national\.html/g) || []).length === 1 && !/<h2 id="nextgames"/.test(nat) && nat.indexOf('<h2 id="nteams">') > -1 && nat.indexOf('<h2 id="nteams">') < nat.indexOf('id="nextgames"') && nat.indexOf('id="nextgames"') < nat.indexOf('id="next"') && nat.indexOf('id="next"') < nat.indexOf('<table id="teams">')
     && /location\.hash === "#nextgames"\) history\.replaceState\(null, "", location\.pathname \+ location\.search \+ "#nteams"\)/.test(nat),
@@ -13504,6 +13522,29 @@ await bridgeChecks(ok, root);
     && /function showView\(\) \{\n  if \(D\) applyWindow\(\);\n  document\.querySelectorAll\("#view button"\)/.test(def),
     "vs top teams page (0.316.0; the user, 12/10, of the Lopsided tonight block on the Scoring by type tab: \"is this text in the right spot … this tab is by scoring type. be diligent when placing information in correct pages\"; 0.370.109): no tab prints a block of tonight's sentences; the Scoring by type tab's table of tonight's matchups is made only from lines whose kind is a scoring type, and the other tabs mark tonight on the row",
     "see docs/defenses.html");
+  // 0.370.112: the Home / road page by the display rules (site/compare.js), as the vs top teams page (0.370.107 to 0.370.109)
+  {
+    const cmp = D("site/compare.js"), W = {}; new Function("window", "globalThis", cmp)(W, W); const CC = W.CCCompare;
+    const two = CC.stripHtml({ games: [{ v: 10, label: "a" }, { v: 30, label: "b" }], games2: [{ v: 20, label: "c" }], usual: 20, sd: 5, min: 0, max: 40 });
+    const one = CC.stripHtml({ games: [{ v: 10, label: "a" }, { v: 30, label: "b" }], usual: 20, sd: 5, min: 0, max: 40 });
+    const body = hr.slice(hr.indexOf("<main>")), mp = body.slice(body.indexOf("function model()"), body.indexOf("const qualified"));
+    ok(/<script src="site\/compare\.js" defer><\/script>/.test(hr) && !/Stands out/.test(body.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\/.*$/gm, "")) && !/id="lines"|id="lkey"|renderLines/.test(hr)
+      && /<p class="cc-lead" id="hlead"><\/p>/.test(hr) && /<table id="players" class="cc"><\/table>/.test(hr) && /<p class="cc-lead" id="tlead"><\/p>/.test(hr) && /<table id="teams" class="cc cc-inline"><\/table>/.test(hr) && /<a id="stands"><\/a>/.test(hr)
+      // the dots and the spread come from the team files and are used only when they add up to the build's own totals
+      && /fetch\(`data\/teams\/\$\{t\}\.json`/.test(body) && /if \(g\.n \|\| g\.pf == null \|\| g\.pa == null\) continue;/.test(body) && /if \(!\(r\[K\.min\] > 0 \|\| z\.includes\(id\)\)\) continue;/.test(body)
+      && /if \(!\(gh\.length === h\[0\] && gr\.length === r\[0\] && sum\(gh, "pts"\) === h\[ix\("pts"\)\] && sum\(gr, "pts"\) === r\[ix\("pts"\)\]\)\) games = null;/.test(mp)
+      // how clear: a counting stat from his own game-to-game spread, a percentage from the shots; the league row; the luck count
+      && /C\.clarity\(gap, sd, h\[0\], r\[0\]\)/.test(mp) && /C\.clarity\(gap, 100 \* Math\.sqrt\(p \* \(1 - p\)\), ah, ar\)/.test(mp) && /const lg = C\.yardstick\(qual\.map\(gapOf\)\)/.test(body) && /const LUCK = 0\.04;/.test(body) && /By luck alone about \$\{Math\.round\(LUCK \* judged\)\} of these \$\{judged\} would be\./.test(body)
+      // the two sides as two rows of dots, tonight as a badge and a switch, a pinned row, the stat chosen by a column
+      && /games2: x\.games\.filter\(\(g\) => !g\.home\)/.test(body) && /games2: x\.R\.map/.test(body) && /C\.badgeHtml\(x\.on === "home" \? "at home tonight" : "on the road tonight", "tonight", esc\)/.test(body) && /C\.badgeHtml\("out tonight", "out", esc\)/.test(body)
+      && /let ppick = q\.get\("p"\) \|\| "", tpick = \(q\.get\("t"\) \|\| ""\)\.toUpperCase\(\)/.test(body) && /const th = e\.target\.closest\("th\[data-k\]"\);/.test(body) && /STAT\.has\(q\.get\("stat"\)\) \? q\.get\("stat"\) : "pts"/.test(body)
+      // teams are measured from the league's own difference; the old wide table is still there
+      && /x\.cl = C\.clarity\(x\.diff, x\.sd, x\.H\.length, x\.R\.length, lg\.mean \?\? 0\)/.test(body) && /function renderBoth\(qual, team, qy\)/.test(body) && /<button data-s="both">Both sides, every number<\/button>/.test(hr)
+      && /class="cc-strip cc-two"/.test(two) && (two.match(/cc-dot cc-a/g) || []).length === 2 && (two.match(/cc-dot cc-b/g) || []).length === 1 && !/cc-dot (lo|hi)/.test(two) && /title="a · b \| c"/.test(two)
+      && /class="cc-strip"/.test(one) && /cc-dot lo/.test(one) && /cc-dot hi/.test(one) && !/cc-two|cc-dot cc-a|cc-dot cc-b/.test(one),
+      "home / road page (0.370.112; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category … understanding league average, standard deviation, and past game logs\"; of the five figures: \"Well go with your proposals\"; 12/24: \"next\"): no Stands out table above the players' table; one table for the stat chosen with the league's row, how clear each gap is (his own spread for a counting stat, the shots for a percentage), how many a mark would catch by luck, his home and road games as two rows of dots drawn only when they add up to the build's totals, tonight as a badge and a switch, a row pinned by ?p= or ?t=, and the old wide table behind a switch; teams are measured from the league's own home edge; the shared strip draws two rows when given two sets and is unchanged with one",
+      JSON.stringify([two.slice(0, 200), one.slice(0, 120)]));
+  }
   // the published file, as the page gets it: every line is a home / road cut, and a player's per-game numbers on a line are his totals in the table
   const hf = path.join(root, "docs", "data", "homeroad.json");
   if (fs.existsSync(hf)) {

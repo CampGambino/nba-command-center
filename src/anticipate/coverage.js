@@ -69,9 +69,10 @@ export const COVERAGE = [
   { page: "national", id: "players", title: "Players: national TV vs League Pass", why: "a player's national-TV split stays in his game's card (0.206.0)" },
   { page: "national", id: "teams", title: "Teams: record on national TV", feeds: ["tv", "net"] },
   // 0.316.0: the Home / road page. Its lines are the `sit` detector's home / road cuts (a player's one line tonight comes from them)
-  { page: "homeroad", id: "lines", title: "Home / road: what stands out", feeds: ["sit"] },
+  // 0.370.112: the Stands out table is gone; the players' table marks its own rows and a line for tonight links to its row
+  { page: "homeroad", id: "players", title: "Players: home against road", feeds: ["sit"] },
+  { page: "homeroad", id: "teams", title: "Teams: home against road", feeds: ["sit"] },
   { page: "stretches", id: "stt", title: "Stretches: any run of games against history", why: "a lookup: the stretches rare enough to tell are the home page's stretch lines (0.355.0)" },
-  { page: "homeroad", id: "players", title: "Every player: home and road", why: "the whole table is a lookup; the gaps that pass a bar are the lines above it (0.316.0)" },
   // Records
   { page: "records", id: "items", title: "Marks within reach", feeds: ["record", "milestone"] },
   { page: "records", id: "board", title: "All-time lists, now", feeds: ["record", "milestone"], text: /all-time|NBA history/ },

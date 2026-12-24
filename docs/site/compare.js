@@ -17,7 +17,9 @@
  *                                league's average gap for a team (every team is worse against the best teams, so a team's
  *                                split says something only past the league's)
  *   clarityHtml(c)               three dots and the word
- *   stripHtml({...})             the games themselves as dots on one axis, a tick at the usual, a band of the normal range
+ *   stripHtml({...})             the games themselves as dots on one axis, a tick at the usual, a band of the normal range;
+ *                                with `games2` (0.370.112, home against road) two rows of dots on the one axis, the first
+ *                                set filled on the top row and the second open on the bottom row, so the two sides are seen apart
  *   devHtml(z)                   (0.370.109) how far a number sits from the league's average, in the league's own spread: a
  *                                bar from the middle, right for more and left for fewer, coloured from DEV.far standard
  *                                deviations and grey inside it; DEV.full of them fill the half (DEV's numbers are Claude's)
@@ -59,14 +61,18 @@
   /**
    * The games as dots. games: [{ v, label }] · usual: the tick (his average in his other games) · sd: half the band's
    * width (his own spread) · min, max: the ends of the axis, the same for every row of a table so rows compare.
+   * games2 (0.370.112): a second set on a row of its own under the first (home on top, road under it). With two sets no
+   * dot is coloured: which row it is on is what the dot says.
    */
-  function stripHtml({ games = [], usual = null, sd = null, min = 0, max = 50, esc = escDef } = {}) {
+  function stripHtml({ games = [], games2 = null, usual = null, sd = null, min = 0, max = 50, esc = escDef } = {}) {
     const X = (v) => Math.max(0, Math.min(100, (100 * (v - min)) / (max - min || 1)));
     const lo = fin(usual) && sd > 0 ? usual - sd : null, hi = fin(usual) && sd > 0 ? usual + sd : null;
     const band = lo == null ? "" : `<i class="cc-band" style="left:${X(lo).toFixed(1)}%;width:${(X(hi) - X(lo)).toFixed(1)}%"></i>`;
     const tick = fin(usual) ? `<i class="cc-tick" style="left:${X(usual).toFixed(1)}%"></i>` : "";
-    const dots = games.filter((g) => fin(g.v)).map((g) => `<i class="cc-dot${lo != null && g.v < lo ? " lo" : hi != null && g.v > hi ? " hi" : ""}" style="left:${X(g.v).toFixed(1)}%"></i>`).join("");
-    return `<span class="cc-strip" title="${esc(games.map((g) => g.label).filter(Boolean).join(" · "))}">${band}${tick}${dots}</span>`;
+    const two = Array.isArray(games2), said = (l) => l.map((g) => g.label).filter(Boolean).join(" · ");
+    const dot = (g, cls) => `<i class="cc-dot${cls || (lo != null && g.v < lo ? " lo" : hi != null && g.v > hi ? " hi" : "")}" style="left:${X(g.v).toFixed(1)}%"></i>`;
+    const dots = games.filter((g) => fin(g.v)).map((g) => dot(g, two ? " cc-a" : "")).join("") + (two ? games2.filter((g) => fin(g.v)).map((g) => dot(g, " cc-b")).join("") : "");
+    return `<span class="cc-strip${two ? " cc-two" : ""}" title="${esc(two ? [said(games), said(games2)].filter(Boolean).join(" | ") : said(games))}">${band}${tick}${dots}</span>`;
   }
   const DEV = { far: 1, full: 2.5 };
   function devHtml(z, o = {}) {
@@ -84,6 +90,10 @@
   .cc-strip .cc-tick { position: absolute; top: 0; width: 2px; height: 16px; margin-left: -1px; background: var(--text); }
   .cc-strip .cc-dot { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--muted); opacity: .9; }
   .cc-strip .cc-dot.lo { background: var(--bad); } .cc-strip .cc-dot.hi { background: var(--good); }
+  .cc-strip.cc-two { height: 26px; background: linear-gradient(var(--line), var(--line)) 0 6px / 100% 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 19px / 100% 2px no-repeat; }
+  .cc-strip.cc-two .cc-band { top: 0; height: 26px; } .cc-strip.cc-two .cc-tick { height: 26px; }
+  .cc-strip.cc-two .cc-dot { width: 9px; height: 9px; margin-left: -4.5px; box-sizing: border-box; }
+  .cc-strip.cc-two .cc-dot.cc-a { top: 2px; } .cc-strip.cc-two .cc-dot.cc-b { top: 15px; background: var(--panel); border: 2px solid var(--muted); }
   .cc-sig { white-space: nowrap; } .cc-sig .cc-dots { letter-spacing: 1px; } .cc-sig small { font-size: 12px; }
   .cc-sig.cc-strong, .cc-sig.cc-solid { color: var(--accent); } .cc-sig.cc-weak { color: var(--muted); } .cc-sig.cc-noise { color: var(--faint); }
   .cc-dev { position: relative; display: inline-block; vertical-align: middle; width: 84px; height: 10px; margin-left: 8px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 14%, transparent); }

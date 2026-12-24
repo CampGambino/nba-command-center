@@ -1368,7 +1368,7 @@ try {
       const sAll = situationalAll({ rows, names: NAMES, slate, teamOf, today }), si = sAll.lines;
       // 0.205.0: tonight's lines are the cuts that apply tonight, with tonight's side said; the page keeps each one's strongest
       prep.lines.push(...sp, ...si.filter((l) => l.tonight).map((l) => ({ ...l, text: `${l.text} (${l.tonight})` })));
-      fs.writeFileSync(path.join(root, "docs", "data", "splits.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, lastSeason: last ? last.season : null, playing: [...new Set(slate.flatMap((g) => [g.home, g.away]))], lines: [...sp, ...si.filter((l) => !l.alt && !l.hr), ...sAll.every.filter((l) => !l.best && !l.hr)].sort((a, b) => b.score - a.score) }));
+      fs.writeFileSync(path.join(root, "docs", "data", "splits.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, through, lastSeason: last ? last.season : null, playing: [...new Set(slate.flatMap((g) => [g.home, g.away]))], lines: [...sp, ...si.filter((l) => !l.alt && !l.hr), ...sAll.every.filter((l) => !l.best && !l.hr)].sort((a, b) => b.score - a.score).map(({ table, ...l }) => l) }));   // 0.370.112: a line's table (its games, for the home page) is not the Splits page's
       // 0.316.0 (the user, 12/10: "build those for home/road splits … we may need to make it its own page"): the Splits page
       // lists every cut in points or shooting that passes (above: a player's or team's others, the ones without `best`), and the Home /
       // road page (docs/homeroad.html) has every home / road cut in every stat that passes and every player's two sides.

@@ -131,11 +131,21 @@
   .dgames { flex: 1; min-width: 520px; overflow-x: auto; } table.mini { border-collapse: collapse; font-size: .92em; width: auto; } table.mini th, table.mini td { padding: 3px 9px; border-bottom: 1px solid rgba(127,127,127,.18); white-space: nowrap; text-align: left; }
   table.mini th.num, table.mini td.num { text-align: right; } table.mini tr.natg td { background: rgba(56,132,255,.12); }
   td.rd, th.rd { background: rgba(90, 120, 170, .10); }
-  #players td, #players th { padding-left: 5px; padding-right: 5px; font-size: 12px; }
+  #players.wide td, #players.wide th { padding-left: 5px; padding-right: 5px; font-size: 12px; }
+  /* 0.370.112: the marked table (site/compare.js). A gap inside the noise is grey; a column header picks the table's stat. */
+  td.cc-n { color: var(--faint); } #players th.sort { text-decoration: underline dotted; text-underline-offset: 3px; }
+  #players.cc td:nth-child(n+7), #players.cc th:nth-child(n+7) { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+  @media (min-width: 601px) { #players.cc td:first-child b { white-space: nowrap; } }
+  details.morec { margin: 0; font-size: 13px; } details.morec[open] { flex-basis: 100%; } details.morec > summary { color: var(--muted); padding: 6px 2px; } details.morec .controls { margin: 6px 0 0; }
+  #players.cc td:first-child .cc-badge { display: block; width: fit-content; margin: 3px 0 0; }
+  #players.cc .cc-strip { width: 170px; }
+  details.how { display: inline; } details.how[open] { display: block; margin-top: 6px; }
+  .scroll table.mini { min-width: 0; width: auto; border: 0; background: transparent; } table.cc tr.cc-log table.mini td, table.cc tr.cc-log table.mini th { white-space: nowrap; font-size: 12px; padding: 3px 8px; background: transparent; }
   th.gl, td.gl { border-left: 2px solid var(--line); }
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/compare.js" defer></script>
 </head>
 <body>
 <header>
@@ -147,127 +157,284 @@
   <!-- 0.316.0 (the user, 12/10: "are player home/road stats displayed anywhere on the command center? … and do we check all
        stats?"; then "build those for home/road splits. also, that dropdown menu it's intuituve from the outside to know that
        was where I could find that information. we may need to make it its own page"): home against road on a page of its own.
-       Part 1: every home / road gap that passes its bar, in every stat checked. Part 2: every player's two sides. -->
-  <h2 id="stands">Stands out: home against road</h2>
+       0.370.112 (the display rules, site/compare.js; the user, 12/23: "how can we preserve the complete data and highlight
+       the important data without being too redundant across the website? … it's not one that applies to one, it's one that
+       applies to all within that category … understanding league average, standard deviation, and past game logs"; of the
+       five figures: "Well go with your proposals"; 12/24: "next"): no Stands out table above the players' table. ONE table
+       for the stat chosen, the rows that matter marked where they are, the league's own row as the yardstick, each player's
+       home and road games as two rows of dots, tonight as a badge and a switch, every other stat's gap in the same row, and
+       both sides of every stat behind a tap (or the old wide table, "Both sides, every number"). Teams have their own table,
+       measured from the league's home edge. -->
+  <a id="stands"></a>
+  <h2 id="all">Players: home against road</h2>
+  <p class="cc-lead" id="hlead"></p>
   <div class="controls">
-    <span class="toggle" id="lnight"><button data-n="tonight" class="on">Tonight's teams</button><button data-n="all">Everyone</button></span>
-    <span class="toggle" id="lwho"><button data-w="all" class="on">Players and teams</button><button data-w="p">Players</button><button data-w="t">Teams</button></span>
-    <label>Stat <select id="lstat"><option value="">Every stat</option><option value="pts">Points and FG%</option><option value="reb">Rebounds</option><option value="ast">Assists</option><option value="fg3">Threes</option><option value="ft">Free throws</option><option value="stl">Steals</option><option value="blk">Blocks</option><option value="tov">Turnovers</option></select></label>
-    <select id="lteam"><option value="">All teams</option></select>
-  </div>
-  <div class="key" id="lkey"></div>
-  <div class="scroll"><table id="lines"></table></div>
-  <h2 id="all">Every player: home and road</h2>
-  <div class="controls">
-    <span class="toggle" id="pshow"><button data-s="both" class="on">Both sides</button><button data-s="gap">Gap (home minus road)</button></span>
-    <span class="toggle" id="pnight"><button data-n="all" class="on">Everyone</button><button data-n="tonight">Tonight's teams</button></span>
+    <label>Stat <select id="pstat"></select></label>
+    <span class="toggle" id="psort"><button data-k="gap" class="on">Biggest gap</button><button data-k="clear">Clearest</button></span>
+    <span class="toggle" id="pwho" hidden><button data-w="all" class="on">Everyone</button><button data-w="tonight">Tonight only</button></span>
     <select id="pteam"><option value="">All teams</option></select>
-    <label>Games a side <select id="pmin"><option value="1">1+</option><option value="3" selected>3+</option><option value="5">5+</option><option value="8">8+</option></select></label>
-    <label>Minutes a game <select id="pmpg"><option value="0">any</option><option value="15" selected>15+</option><option value="25">25+</option></select></label>
-    <input type="search" id="pq" placeholder="Player">
+    <input type="search" id="pq" placeholder="Player" size="12">
+    <details class="morec"><summary>More: who is counted, and the whole table</summary><div class="controls">
+      <label>Games a side <select id="pmin"><option value="1">1+</option><option value="3" selected>3+</option><option value="5">5+</option><option value="8">8+</option></select></label>
+      <label>Minutes a game <select id="pmpg"><option value="0">any</option><option value="15" selected>15+</option><option value="25">25+</option></select></label>
+      <span class="toggle" id="pshow"><button data-s="gap" class="on">Gaps, marked</button><button data-s="both">Both sides, every number</button></span>
+    </div></details>
   </div>
   <div class="key" id="pkey"></div>
-  <div class="scroll"><table id="players"></table></div>
+  <div class="scroll"><table id="players" class="cc"></table></div>
+  <div class="key" id="pnote"></div>
+  <h2 id="teamsec">Teams: home against road</h2>
+  <p class="cc-lead" id="tlead"></p>
+  <div class="scroll"><table id="teams" class="cc cc-inline"></table></div>
+  <div class="key" id="tnote"></div>
 </main>
 <footer id="foot"></footer>
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const f1 = (x) => (x == null || !isFinite(x) ? "–" : (Math.round(x * 10) / 10).toFixed(1));
-const sg1 = (x) => (x == null || !isFinite(x) ? "–" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x * 10) / 10).toFixed(1)}`);
+const f1 = (x) => (x == null || !isFinite(x) ? "–" : (Math.round(x * 10) / 10).toFixed(1).replace("-", "−"));
+const sg1 = (x) => (x == null || !isFinite(x) ? "–" : `${Math.round(x * 10) === 0 ? "" : x > 0 ? "+" : "−"}${Math.abs(Math.round(x * 10) / 10).toFixed(1)}`);
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
-const oneIn = (c) => { const n = 1 / c; return n >= 10000 ? "under 1 in 10,000" : `1 in ${n >= 100 ? Math.round(n / 10) * 10 : Math.round(n)}`; };
-let D = null, lnight = "tonight", lwho = "all", pshow = "both", pnight = "all";
-const STAT_NAME = { pts: "Points and FG%", reb: "Rebounds", ast: "Assists", fg3: "Threes", ft: "Free throws", stl: "Steals", blk: "Blocks", tov: "Turnovers", team: "Record and margin" };
-const statOf = (l) => (l.teamLine ? "team" : l.hr || "pts");
-const pc = (m, a) => (a ? (100 * m) / a : null);
-// what one side of a line says, and the gap between the two (the number the bar was set on)
-function sideSay(l, s) {
-  if (l.teamLine) return `${s.w}-${s.l}, ${sg1(Number(s.m))} a game`;
-  if (!l.hr) return `${s.pts} pts, ${f1(pc(s.fgm, s.fga))}% FG`;
-  if (l.hr === "fg3") return `${s.v} a game, ${f1(pc(s.m, s.a))}% (${s.m}-${s.a})`;
-  if (l.hr === "ft") return `${f1(pc(s.m, s.a))}% (${s.m}-${s.a})`;
-  return `${s.v} a game`;
-}
-function gapSay(l) {
-  const [h, r] = l.sides;
-  if (l.teamLine) return `${sg1(Number(h.m) - Number(r.m))} a game`;
-  if (!l.hr) return `${sg1(Number(h.pts) - Number(r.pts))} pts, ${sg1(pc(h.fgm, h.fga) - pc(r.fgm, r.fga))} FG%`;
-  if (l.hr === "fg3") return `${sg1(Number(h.v) - Number(r.v))} a game, ${sg1(pc(h.m, h.a) - pc(r.m, r.a))} 3P%`;
-  if (l.hr === "ft") return `${sg1(pc(h.m, h.a) - pc(r.m, r.a))} FT%`;
-  return sg1(Number(h.v) - Number(r.v));
-}
-// is the home side the better one? (turnovers: fewer is better)
-function homeBetter(l) {
-  const [h, r] = l.sides;
-  if (l.teamLine) return Number(h.m) > Number(r.m);
-  if (!l.hr) return Number(h.pts) !== Number(r.pts) ? Number(h.pts) > Number(r.pts) : pc(h.fgm, h.fga) > pc(r.fgm, r.fga);
-  if (l.hr === "ft") return pc(h.m, h.a) > pc(r.m, r.a);
-  if (l.hr === "tov") return Number(h.v) < Number(r.v);
-  return Number(h.v) > Number(r.v);
-}
-function renderLines() {
-  const team = $("lteam").value, stat = $("lstat").value, on = D.tonight || {};
-  for (const [id, k, v] of [["lnight", "n", lnight], ["lwho", "w", lwho]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
-  const rows = D.lines.filter((l) => (lnight === "all" || on[l.team]) && (lwho === "all" || (lwho === "t") === !!l.teamLine) && (!stat || statOf(l) === stat) && (!team || l.team === team));
-  const B = D.bars, H = B.hr, n = (k) => H.count.find((x) => x.k === k);
-  $("lkey").innerHTML = `Every home / road gap this season that passes its bar, rarest first; a player can have more than one row. <span class="hi">Green</span>: the side he or the team has been better on.${Object.keys(on).length ? " 🏀 and bold: tonight's side." : ""} Chance: how often luck alone would give a gap this big.`
-    + `<details style="margin-top:6px"><summary>Who is checked, and the bars (each set by Claude, the newer ones a little tight)</summary><ul>`
-    + `<li><b>Points and FG%</b>: players at ${B.ppg}+ points a game, ${B.minSide}+ games a side; ${B.ptsGap}+ points apart and a quarter of his average, or ${Math.round(B.fgGap * 100)} points of FG% on ${B.fgMin}+ shots a side; chance 1 in ${Math.round(1 / B.p)} or less.</li>`
-    + `<li><b>Every other stat</b>: ${H.minSide}+ games a side, chance 1 in ${Math.round(1 / H.p)} or less, and the gap also a good share of his average. Rebounds: ${n("reb").min}+ a game, ${n("reb").gap}+ apart. Assists: ${n("ast").min}+, ${n("ast").gap}+ apart. Steals, blocks: ${n("stl").min}+, ${n("stl").gap}+ apart. Turnovers: ${n("tov").min}+, ${n("tov").gap}+ apart. Threes: ${H.threes.min}+ made a game and ${H.threes.gap}+ apart, or ${Math.round(H.threes.pctGap * 100)} points of 3P% on ${H.threes.minAtt}+ tries a side. Free throws: ${Math.round(H.ft.gap * 100)} points of FT% on ${H.ft.minAtt}+ tries a side.</li>`
-    + `<li><b>Teams</b>: ${B.teamGap}+ points of margin a game apart, ${B.teamMin}+ games a side, chance 1 in ${Math.round(1 / B.p)} or less.</li>`
-    + `<li><b>Not checked for a gap</b>: minutes and plus-minus (both are in the table below). A neutral-site game is on neither side.</li>`
-    + `<li>With this many players and stats checked, a few rows near 1 in 50 are to be expected by luck alone; the rarer a row, the less likely it is one of them.</li></ul></details>`;
-  $("lines").innerHTML = `<tr><th>Who</th><th>Team</th><th>Stat</th><th>At home</th><th class="num">G</th><th>On the road</th><th class="num">G</th><th>Home minus road</th><th class="num">Chance</th><th>Tonight</th></tr>`
-    + (rows.map((l) => { const [h, r] = l.sides, hb = homeBetter(l), t = on[l.team];
-      return `<tr title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b></td><td>${esc(l.team)}</td><td>${STAT_NAME[statOf(l)]}</td>`
-        + `<td class="${hb ? "hi" : ""}">${t === "home" ? "<b>" : ""}${esc(sideSay(l, h))}${t === "home" ? "</b>" : ""}</td><td class="num">${h.g}</td>`
-        + `<td class="${hb ? "" : "hi"}">${t === "road" ? "<b>" : ""}${esc(sideSay(l, r))}${t === "road" ? "</b>" : ""}</td><td class="num">${r.g}</td>`
-        + `<td>${esc(gapSay(l))}</td><td class="num">${oneIn(l.chance)}</td><td style="white-space:nowrap">${t ? `🏀 ${t === "home" ? "at home" : "on the road"}` : ""}</td></tr>`; }).join("")
-      || `<tr><td colspan="10" class="small" style="color:var(--muted)">${lnight === "tonight" && !Object.keys(on).length ? "No games tonight: choose Everyone." : "Nothing fits these filters."}</td></tr>`);
-}
-// the table: [key, header, value of a side (totals in D.cols order), is a rate]
+const pnorm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").trim();
+const C = window.CCCompare; C.css();
+const q = new URLSearchParams(location.search);
+// The stats, in the old table's order. rate: [makes, attempts] and the attempts a side a percentage needs before its gap is
+// judged (the build's own floors, data/homeroad.json `bars`). fewer: fewer is better. neutral: neither side is "better".
+const STATS = [
+  { k: "min", lab: "MIN", say: "minutes a game", neutral: true },
+  { k: "pts", lab: "PTS", say: "points a game" },
+  { k: "reb", lab: "REB", say: "rebounds a game" },
+  { k: "ast", lab: "AST", say: "assists a game" },
+  { k: "fg3m", lab: "3PM", say: "threes made a game" },
+  { k: "fgp", lab: "FG%", say: "field-goal percentage", rate: ["fgm", "fga"], floor: (B) => B.fgMin },
+  { k: "fg3p", lab: "3P%", say: "three-point percentage", rate: ["fg3m", "fg3a"], floor: (B) => B.hr.threes.minAtt },
+  { k: "ftp", lab: "FT%", say: "free-throw percentage", rate: ["ftm", "fta"], floor: (B) => B.hr.ft.minAtt },
+  { k: "stl", lab: "STL", say: "steals a game" },
+  { k: "blk", lab: "BLK", say: "blocks a game" },
+  { k: "tov", lab: "TOV", say: "turnovers a game", fewer: true },
+  { k: "pm", lab: "+/-", say: "plus-minus a game" },
+];
+const STAT = new Map(STATS.map((s) => [s.k, s]));
+const PSHOW = 40;   // rows in sight before "Show all" (Claude's number, as on the vs top teams page)
+const LUCK = 0.04;
+// LUCK: the share of players a "solid" mark catches when home and road make no difference. Measured 12/24 on 12/23's
+// build by shuffling each player's home and road games 200 times: 3.6% to 4.3% across the nine counting stats (under the
+// 4.6% of two standard errors because the spread used is over all his games, gap included). A percentage's is near 4.6%.
+let D = null, PG = new Map(), TG = {}, ROWS = [], BYID = new Map(), TBY = new Map(), TN = { on: false, side: {}, out: new Set() };
+let pstat = STAT.has(q.get("stat")) ? q.get("stat") : "pts", psort = q.get("sort") === "clear" ? "clear" : "gap", pwho = "all", pshow = q.get("show") === "both" ? "both" : "gap";
+let ppick = q.get("p") || "", tpick = (q.get("t") || "").toUpperCase(), showAll = false;
+const good = (S, gap) => (S.neutral || gap == null || Math.round(gap * 10) === 0 ? null : S.fewer ? gap < 0 : gap > 0);
+const val = (g, k) => Number(g.r[g.K[k]]) || 0;
 const ix = (k) => D.cols.indexOf(k);
-const per = (k) => (s) => (s[0] ? s[ix(k)] / s[0] : null), rate = (m, a) => (s) => (s[ix(a)] ? (100 * s[ix(m)]) / s[ix(a)] : null);
-const COLS = () => [["min", "MIN", per("min")], ["pts", "PTS", per("pts")], ["reb", "REB", per("reb")], ["ast", "AST", per("ast")], ["fg3m", "3PM", per("fg3m")], ["fgp", "FG%", rate("fgm", "fga")], ["fg3p", "3P%", rate("fg3m", "fg3a")], ["ftp", "FT%", rate("ftm", "fta")],
-  ["stl", "STL", per("stl")], ["blk", "BLK", per("blk")], ["tov", "TOV", per("tov")], ["pm", "+/-", per("pm")]];
-function renderPlayers() {
-  const team = $("pteam").value, minG = Number($("pmin").value), mpg = Number($("pmpg").value), q = $("pq").value.trim().toLowerCase(), on = D.tonight || {}, C = COLS(), im = ix("min"), ip = ix("pts");
-  for (const [id, k, v] of [["pshow", "s", pshow], ["pnight", "n", pnight]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
-  const rows = D.players.map(([id, name, tm, h, r]) => ({ id, name, tm, h, r })).filter((p) => p.h[0] >= minG && p.r[0] >= minG && (p.h[im] + p.r[im]) / (p.h[0] + p.r[0]) >= mpg && (!team || p.tm === team) && (pnight === "all" || on[p.tm]) && (!q || p.name.toLowerCase().includes(q)))
-    .sort((a, b) => (b.h[ip] + b.r[ip]) / (b.h[0] + b.r[0]) - (a.h[ip] + a.r[ip]) / (a.h[0] + a.r[0]) || a.name.localeCompare(b.name));
-  $("pkey").innerHTML = `${rows.length} players, per game, this season through ${md(D.through)}, from ESPN's box scores; most points a game first. <b>Click a column to sort</b>; click again to flip. A neutral-site game is on neither side; a traded player's games are combined under his team now.`
-    + (pshow === "gap" ? ` Gap: home minus road. <span class="hi">Green</span>: better at home; <span class="lo">red</span>: better on the road (turnovers the other way round); colored from 2 a game (points, rebounds, assists, minutes), 1 (threes, steals, blocks, turnovers), 5 (a percentage, plus-minus).` : ` The left block is home, the right block (tinted) is the road.${Object.keys(on).length ? " 🏀 and bold: tonight's side." : ""}`);
-  const clear = (k) => (["fgp", "fg3p", "ftp", "pm"].includes(k) ? 5 : ["pts", "reb", "ast", "min"].includes(k) ? 2 : 1);
-  const who = (p) => `<td style="white-space:nowrap"><b>${esc(p.name)}</b></td><td>${esc(p.tm)}</td><td class="small" style="white-space:nowrap" title="${on[p.tm] ? `plays tonight ${on[p.tm] === "home" ? "at home" : "on the road"}` : ""}">${on[p.tm] ? `🏀 ${on[p.tm]}` : ""}</td>`;
-  if (pshow === "gap") {
-    $("players").innerHTML = `<tr><th>Player</th><th>Team</th><th>Tonight</th><th class="num">Home G</th><th class="num">Road G</th>${C.map(([, lab]) => `<th class="num">${lab}</th>`).join("")}</tr>`
-      + (rows.map((p) => `<tr>${who(p)}<td class="num">${p.h[0]}</td><td class="num">${p.r[0]}</td>${C.map(([k, , v]) => { const a = v(p.h), b = v(p.r), d = a == null || b == null ? null : a - b, good = k === "tov" ? d < 0 : d > 0;
-        return `<td class="num ${d == null || Math.abs(d) < clear(k) || k === "min" ? "" : good ? "hi" : "lo"}">${sg1(d)}</td>`; }).join("")}</tr>`).join("") || `<tr><td colspan="${5 + C.length}" class="small" style="color:var(--muted)">Nobody fits these filters.</td></tr>`);
-  } else {
-    const side = (s, cls, mine) => `<td class="num ${cls}">${mine ? "<b>" : ""}${s[0]}${mine ? "</b>" : ""}</td>` + C.map(([, , v]) => `<td class="num${cls === "rd gl" ? " rd" : ""}">${mine ? "<b>" : ""}${f1(v(s))}${mine ? "</b>" : ""}</td>`).join("");
-    $("players").innerHTML = `<tr><th>Player</th><th>Team</th><th>Tonight</th><th class="num gl">Home G</th>${C.map(([, lab]) => `<th class="num">${lab}</th>`).join("")}<th class="num rd gl">Road G</th>${C.map(([, lab]) => `<th class="num rd">${lab}</th>`).join("")}</tr>`
-      + (rows.map((p) => `<tr>${who(p)}${side(p.h, "gl", on[p.tm] === "home")}${side(p.r, "rd gl", on[p.tm] === "road")}</tr>`).join("") || `<tr><td colspan="${5 + 2 * C.length}" class="small" style="color:var(--muted)">Nobody fits these filters.</td></tr>`);
+
+// Every player's games, from the team files the build writes (data/teams/<TEAM>.json: a neutral-site game is n: 1 and is
+// on neither side; `z` are the players in a game for a few seconds, 0 minutes and not a DNP). The totals in
+// data/homeroad.json are the build's own; a player's dots and spread are drawn only when his games here add up to them.
+function readTeamFiles(files) {
+  for (const f of files) {
+    if (!f || !Array.isArray(f.games)) continue;
+    const K = Object.fromEntries((f.keys || []).map((k, i) => [k, i]));
+    for (const g of f.games) {
+      if (g.n || g.pf == null || g.pa == null) continue;
+      (TG[f.team] ??= []).push({ d: g.d, opp: g.opp, home: !!g.home, pf: g.pf, pa: g.pa, m: g.pf - g.pa });
+      const z = (g.z || []).map(String);
+      for (const [id, r] of Object.entries(g.pl || {})) {
+        if (!(r[K.min] > 0 || z.includes(id))) continue;
+        if (!PG.has(id)) PG.set(id, []);
+        PG.get(id).push({ d: g.d, opp: g.opp, home: !!g.home, r, K });
+      }
+    }
   }
+  for (const l of PG.values()) l.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  for (const l of Object.values(TG)) l.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
 }
-fetch("data/homeroad.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not built yet (it comes with the day's data)")))).then((d) => {
+function model() {
+  const B = D.bars;
+  ROWS = D.players.map(([id, name, tm, h, r]) => {
+    let games = PG.get(String(id)) || [];
+    const sum = (l, k) => l.reduce((s, g) => s + val(g, k), 0), gh = games.filter((g) => g.home), gr = games.filter((g) => !g.home);
+    if (!(gh.length === h[0] && gr.length === r[0] && sum(gh, "pts") === h[ix("pts")] && sum(gr, "pts") === r[ix("pts")])) games = null;
+    const st = {};
+    for (const S of STATS) {
+      if (S.rate) {
+        const [m, a] = S.rate, mh = h[ix(m)], ah = h[ix(a)], mr = r[ix(m)], ar = r[ix(a)], H = ah ? (100 * mh) / ah : null, R = ar ? (100 * mr) / ar : null;
+        const p = ah + ar ? (mh + mr) / (ah + ar) : null, fl = S.floor(B), gap = H == null || R == null ? null : H - R;
+        // a percentage: the spread of one shot, and the shots on each side, in place of the spread of one game and the games
+        st[S.k] = { H, R, gap, mh, ah, mr, ar, cl: gap != null && ah >= fl && ar >= fl && p > 0 && p < 1 ? C.clarity(gap, 100 * Math.sqrt(p * (1 - p)), ah, ar) : null };
+      } else {
+        const H = h[0] ? h[ix(S.k)] / h[0] : null, R = r[0] ? r[ix(S.k)] / r[0] : null, gap = H == null || R == null ? null : H - R;
+        const sd = games && games.length > 2 ? C.spread(games.map((g) => val(g, S.k))) : null;
+        st[S.k] = { H, R, gap, sd, cl: gap == null ? null : C.clarity(gap, sd, h[0], r[0]) };
+      }
+    }
+    const n = h[0] + r[0], on = TN.on ? TN.side[tm] || null : null;
+    return { id: String(id), name, tm, h, r, games, st, mpg: n ? (h[ix("min")] + r[ix("min")]) / n : 0, ppg: n ? (h[ix("pts")] + r[ix("pts")]) / n : 0, on, out: !!on && TN.out.has(`${tm}|${pnorm(name)}`) };
+  });
+  BYID = new Map(ROWS.map((x) => [x.id, x]));
+}
+const qualified = () => { const minG = Number($("pmin").value), mpg = Number($("pmpg").value); return ROWS.filter((x) => x.h[0] >= minG && x.r[0] >= minG && x.mpg >= mpg); };
+const playing = (x) => !!x.on && !x.out;
+const badge = (x) => (x.out ? C.badgeHtml("out tonight", "out", esc) : x.on ? C.badgeHtml(x.on === "home" ? "at home tonight" : "on the road tonight", "tonight", esc) : "");
+const whyClear = (c, shots) => (c ? `${C.times(c.t)} times what ${shots ? "chance gives on this many shots" : "his own game-to-game spread gives by chance on this many games"} (±${f1(c.chance)}): ${c.word}` : "too few to say");
+const nice = (v) => (v <= 6 ? Math.max(2, Math.ceil(v)) : v <= 20 ? 5 * Math.ceil(v / 5) : 10 * Math.ceil(v / 10));
+const gameSay = (g, S) => `${md(g.d)} ${g.home ? "vs" : "@"} ${g.opp}: ${S.rate ? `${val(g, S.rate[0])}-${val(g, S.rate[1])}` : S.k === "min" ? Math.round(val(g, "min")) : val(g, S.k)}`;
+
+function renderPlayers() {
+  const S = STAT.get(pstat), team = $("pteam").value, qy = $("pq").value.trim().toLowerCase(), qual = qualified();
+  for (const [id, k, v] of [["psort", "k", psort], ["pwho", "w", pwho], ["pshow", "s", pshow]]) document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset[k] === v));
+  $("pstat").value = pstat; $("pwho").hidden = !TN.on; if (!TN.on) pwho = "all";
+  $("psort").hidden = $("pstat").parentElement.hidden = pshow === "both";
+  if (pshow === "both") return renderBoth(qual, team, qy);
+  const gapOf = (x) => x.st[S.k].gap, clOf = (x) => x.st[S.k].cl;
+  // the yardstick: every qualified player's gap in this stat (the team filter and the search do not move it)
+  const lg = C.yardstick(qual.map(gapOf)), within = lg.sd ? qual.filter((x) => gapOf(x) != null && Math.abs(gapOf(x) - lg.mean) <= lg.sd).length : 0;
+  const key = (x) => (psort === "clear" ? Math.abs(clOf(x)?.t ?? 0) : Math.abs(gapOf(x) ?? 0));
+  // a gap that cannot be judged (a percentage on too few shots: 0-1 against 1-1 is "100 points apart") is listed after the rest
+  const rows = qual.filter((x) => !team || x.tm === team).sort((a, b) => (clOf(a) ? 0 : 1) - (clOf(b) ? 0 : 1) || key(b) - key(a) || a.name.localeCompare(b.name));
+  const clear = rows.filter((x) => clOf(x)?.clear), up = clear.filter((x) => gapOf(x) > 0).length, facing = clear.filter(playing), nT = rows.filter(playing).length;
+  const pick = ppick ? ROWS.find((x) => pnorm(x.name) === pnorm(ppick)) : null;
+  // tonight: is he on the side he is higher on, or the lower? (the side the gap's sign points to)
+  const hiSide = (x) => (gapOf(x) > 0 ? "home" : "road"), some = (l) => l.slice(0, 4).map((x) => `${esc(x.name)} (${x.on === "home" ? "home" : "road"})`).join(", ") + (l.length > 4 ? ` and ${l.length - 4} more` : "");
+  const onHi = facing.filter((x) => x.on === hiSide(x)), onLo = facing.filter((x) => x.on !== hiSide(x));
+  const names = [onHi.length ? `${onHi.length} on the side ${onHi.length === 1 ? "he is" : "they are"} higher<span class="hide-sm"> (${some(onHi)})</span>` : "", onLo.length ? `${onLo.length} on the side ${onLo.length === 1 ? "he is" : "they are"} lower<span class="hide-sm"> (${some(onLo)})</span>` : ""].filter(Boolean).join(", ");
+  const judged = rows.filter((x) => clOf(x)).length;
+  $("hlead").innerHTML = (clear.length
+    ? `<b>${clear.length} ${team ? team + " " : ""}player${clear.length === 1 ? "</b> is" : "s</b> are"} clearly apart at home and on the road in ${S.say}: ${up} higher at home, ${clear.length - up} higher on the road.`
+    : `<b>No ${team ? team + " " : ""}player</b> is clearly apart at home and on the road in ${S.say}.`) +
+    (!team && judged >= 40 ? ` <span class="small">By luck alone about ${Math.round(LUCK * judged)} of these ${judged} would be.</span>` : "") +
+    (TN.on && clear.length ? (facing.length ? ` <b>${facing.length} of them play${facing.length === 1 ? "s" : ""} tonight</b>: ${names}.` : " None of them plays tonight.") : "") +
+    (pick ? ` <span class="small"><b>${esc(pick.name)}</b> is pinned first. <a href="#" id="punpin">Unpin</a></span>` : "");
+  const un = $("punpin"); if (un) un.onclick = (e) => { e.preventDefault(); ppick = ""; const u = new URL(location.href); u.searchParams.delete("p"); history.replaceState(null, "", u); renderPlayers(); };
+  document.querySelectorAll("#pwho button").forEach((b) => { if (b.dataset.w === "tonight") b.textContent = `Tonight only (${nT})`; });
+  const list = rows.filter((x) => (pwho === "tonight" ? playing(x) : true) && (!qy || x.name.toLowerCase().includes(qy)) && x !== pick);
+  const limited = !showAll && !team && pwho !== "tonight" && !qy && list.length > PSHOW, shown = limited ? list.slice(0, PSHOW) : list, drawn = [...(pick ? [pick] : []), ...shown];
+  // one axis for every row in sight, so the rows compare
+  const vals = S.rate ? [] : drawn.flatMap((x) => (x.games || []).map((g) => val(g, S.k)));
+  const lo = S.rate ? 0 : Math.min(0, -nice(Math.max(0, -Math.min(0, ...vals)))), hi = S.rate ? 100 : nice(Math.max(1, ...vals));
+  const others = STATS.filter((T) => T.k !== S.k), COLS = 6 + others.length, B = D.bars, H = B.hr, cnt = (k) => H.count.find((x) => x.k === k);
+  $("pkey").innerHTML = `${rows.length} players, per game, this season through ${md(D.through)}; ${psort === "clear" ? "the clearest" : "the biggest"} gap in ${S.say} first${limited ? `, ${shown.length} in sight` : ""}. ` +
+    `<details class="how"><summary>How this is counted</summary>From ESPN's box scores. A neutral-site game is on neither side; a traded player's games are combined under his team now. Gap: home minus road. ` +
+    `How clear: the gap divided by what his own game-to-game spread (over all his games) gives by chance on that many games; for a percentage, what chance gives on that many shots (FG% needs ${B.fgMin}+ shots a side, 3P% ${H.threes.minAtt}+, FT% ${H.ft.minAtt}+). ` +
+    `${C.CLEAR.solid} times or more is solid and the row is marked, ${C.CLEAR.strong} is strong, under ${C.CLEAR.weak} is noise and the row is grey (Claude's numbers). With this many players, about one in twenty-five would read solid if home and road made no difference (counted by shuffling each player's games), so the sentence above says how many luck alone would mark. ` +
+    `In the other stats' columns a gap is coloured only when it is strong, and grey when it is noise. The league row is the average gap of the ${lg.n} players who pass the filters and its standard deviation. ` +
+    `The home page's home / road lines pass their own bars, set by Claude: points, ${B.ppg}+ a game, ${B.minSide}+ games a side, ${B.ptsGap}+ points apart and a quarter of his average, or ${Math.round(B.fgGap * 100)} points of FG% on ${B.fgMin}+ shots a side, chance 1 in ${Math.round(1 / B.p)} or less; ` +
+    `the other stats, ${H.minSide}+ games a side and chance 1 in ${Math.round(1 / H.p)} or less (rebounds ${cnt("reb").min}+ a game and ${cnt("reb").gap}+ apart, assists ${cnt("ast").min}+ and ${cnt("ast").gap}+, steals and blocks ${cnt("stl").min}+ and ${cnt("stl").gap}+, turnovers ${cnt("tov").min}+ and ${cnt("tov").gap}+, threes ${H.threes.min}+ made and ${H.threes.gap}+ apart or ${Math.round(H.threes.pctGap * 100)} points of 3P%, free throws ${Math.round(H.ft.gap * 100)} points of FT%); teams, ${B.teamGap}+ points of margin apart on ${B.teamMin}+ games a side.</details>`;
+  const cell = (x, T) => { const s = x.st[T.k], c = s.cl, gd = good(T, s.gap), strong = c && c.level === 3 && gd != null;
+    return `<td class="num ${strong ? (gd ? "hi" : "lo") : !c || c.noise ? "cc-n" : ""}" title="${esc(`${T.lab}: ${f1(s.H)} at home, ${f1(s.R)} on the road · ${whyClear(c, !!T.rate)}`)}">${strong ? "<b>" : ""}${sg1(s.gap)}${strong ? "</b>" : ""}</td>`; };
+  const tr = (x, cls = "") => { const s = x.st[S.k], c = s.cl, gd = good(S, s.gap), hb = x.on === "home" && !x.out, rb = x.on === "road" && !x.out;
+    const strip = S.rate ? `<small>${s.mh}-${s.ah} at home · ${s.mr}-${s.ar} on the road</small>`
+      : x.games ? C.stripHtml({ games: x.games.filter((g) => g.home).map((g) => ({ v: val(g, S.k), label: gameSay(g, S) })), games2: x.games.filter((g) => !g.home).map((g) => ({ v: val(g, S.k), label: gameSay(g, S) })), usual: (x.h[ix(S.k)] + x.r[ix(S.k)]) / (x.h[0] + x.r[0]), sd: s.sd, min: lo, max: hi, esc }) : "";
+    return `<tr class="cc-row${c?.clear ? " cc-hot" : !c || c.noise ? " cc-dim" : ""}${cls}" data-id="${esc(x.id)}"><td><b>${esc(x.name)}</b><span class="cc-tri">${esc(x.tm)}</span>${badge(x)}</td>` +
+      `<td class="num">${hb ? "<b>" : ""}${f1(s.H)}${hb ? "</b>" : ""}<small>${x.h[0]} G</small></td><td class="num">${rb ? "<b>" : ""}${f1(s.R)}${rb ? "</b>" : ""}<small>${x.r[0]} G</small></td>` +
+      `<td class="num ${c?.clear && gd != null ? (gd ? "hi" : "lo") : ""}"><b>${sg1(s.gap)}</b></td><td>${C.clarityHtml(c, S.rate ? { title: `The gap is ${whyClear(c, true)}` } : {})}</td><td>${strip}</td>${others.map((T) => cell(x, T)).join("")}</tr>`; };
+  const lgOf = (T) => C.yardstick(qual.map((x) => x.st[T.k].gap)).mean;
+  $("players").className = "cc";
+  $("players").innerHTML = `<tr><th>Player</th><th class="num">At home</th><th class="num">On the road</th><th class="num">Gap</th><th>How clear</th><th>${S.rate ? "Makes and attempts" : "His games · top: home · bottom: road"}</th>` +
+    others.map((T) => `<th class="num sort" data-k="${T.k}" title="Home minus road in ${T.say}. Tap to make it the table's stat.">${T.lab}</th>`).join("") + `</tr>` +
+    (lg.n > 1 ? `<tr class="cc-lg"><td colspan="3">League, ${lg.n} players: the average gap in ${S.say}. ${within} of them are within ${f1(lg.sd)} of it (one standard deviation)</td><td class="num"><b>${sg1(lg.mean)}</b></td><td colspan="2"></td>${others.map((T) => `<td class="num" title="The league's average gap in ${T.say}">${sg1(lgOf(T))}</td>`).join("")}</tr>` : "") +
+    (pick ? tr(pick, " cc-pick") : "") +
+    (shown.map((x) => tr(x)).join("") || (pick ? "" : `<tr><td class="empty" colspan="${COLS}">${pwho === "tonight" ? "No player who fits these filters plays tonight." : "Nobody fits these filters."}</td></tr>`)) +
+    (limited ? `<tr class="cc-sep"><td colspan="${COLS}">${shown.length} of ${list.length} players. <a href="#" id="pmore">Show all ${list.length}</a></td></tr>` : "");
+  const more = $("pmore"); if (more) more.onclick = (e) => { e.preventDefault(); showAll = true; renderPlayers(); };
+  $("pnote").innerHTML = `Blue edge: the gap is at least ${C.CLEAR.solid === 2 ? "twice" : C.CLEAR.solid + " times"} what chance gives. Grey: inside the noise. <span class="hi">Green</span>: better at home; <span class="lo">red</span>: better on the road (turnovers the other way round).${S.rate ? "" : " Dots: his home games on the top row, his road games on the bottom row; the tick is his season average and the band his normal range."}${TN.on ? " Bold: tonight's side." : ""} Tap a row for his games and both sides of every stat; tap a column to make it the table's stat.`;
+}
+// the old table, whole: every stat on both sides (0.316.0), for looking a number up
+const per = (k) => (s) => (s[0] ? s[ix(k)] / s[0] : null), rate = (m, a) => (s) => (s[ix(a)] ? (100 * s[ix(m)]) / s[ix(a)] : null);
+const BOTH = () => STATS.map((S) => [S.k, S.lab, S.rate ? rate(S.rate[0], S.rate[1]) : per(S.k)]);
+function renderBoth(qual, team, qy) {
+  const Cc = BOTH(), rows = qual.filter((p) => (!team || p.tm === team) && (pwho === "all" || playing(p)) && (!qy || p.name.toLowerCase().includes(qy))).sort((a, b) => b.ppg - a.ppg || a.name.localeCompare(b.name));
+  $("hlead").innerHTML = ""; $("pnote").innerHTML = "";
+  $("pkey").innerHTML = `${rows.length} players, per game, this season through ${md(D.through)}, from ESPN's box scores; most points a game first. The left block is home, the right block (tinted) is the road.${TN.on ? " Bold: tonight's side." : ""} A neutral-site game is on neither side; a traded player's games are combined under his team now.`;
+  const side = (s, cls, mine) => `<td class="num ${cls}">${mine ? "<b>" : ""}${s[0]}${mine ? "</b>" : ""}</td>` + Cc.map(([, , v]) => `<td class="num${cls === "rd gl" ? " rd" : ""}">${mine ? "<b>" : ""}${f1(v(s))}${mine ? "</b>" : ""}</td>`).join("");
+  $("players").className = "wide";
+  $("players").innerHTML = `<tr><th>Player</th><th>Team</th><th>Tonight</th><th class="num gl">Home G</th>${Cc.map(([, lab]) => `<th class="num">${lab}</th>`).join("")}<th class="num rd gl">Road G</th>${Cc.map(([, lab]) => `<th class="num rd">${lab}</th>`).join("")}</tr>` +
+    (rows.map((p) => `<tr><td style="white-space:nowrap"><b>${esc(p.name)}</b></td><td>${esc(p.tm)}</td><td class="small" style="white-space:nowrap">${p.out ? "out" : p.on ? (p.on === "home" ? "at home" : "on the road") : ""}</td>${side(p.h, "gl", p.on === "home")}${side(p.r, "rd gl", p.on === "road")}</tr>`).join("") || `<tr><td colspan="${5 + 2 * Cc.length}" class="small" style="color:var(--muted)">Nobody fits these filters.</td></tr>`);
+}
+// a row opens to his games on each side, his last ten, and both sides of every stat
+$("players").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-k]");
+  if (th && STAT.has(th.dataset.k)) { setStat(th.dataset.k); return; }
+  const row = e.target.closest("tr.cc-row"); if (!row || e.target.closest("a")) return;
+  if (row.nextElementSibling?.classList.contains("cc-log")) { row.nextElementSibling.remove(); return; }
+  const x = BYID.get(row.dataset.id); if (!x) return;
+  const S = STAT.get(pstat), s = x.st[S.k], one = (g) => { const t = gameSay(g, S), i = t.lastIndexOf(": "); return `${esc(t.slice(0, i))} <b>${esc(t.slice(i + 2))}</b>`; };
+  const gh = (x.games || []).filter((g) => g.home), gr = (x.games || []).filter((g) => !g.home), last = (x.games || []).slice(-10);
+  const l10 = S.rate ? (() => { const m = last.reduce((t, g) => t + val(g, S.rate[0]), 0), a = last.reduce((t, g) => t + val(g, S.rate[1]), 0); return a ? (100 * m) / a : null; })() : last.length ? last.reduce((t, g) => t + val(g, S.k), 0) / last.length : null;
+  const season = S.rate ? (() => { const m = x.h[ix(S.rate[0])] + x.r[ix(S.rate[0])], a = x.h[ix(S.rate[1])] + x.r[ix(S.rate[1])]; return a ? (100 * m) / a : null; })() : (x.h[ix(S.k)] + x.r[ix(S.k)]) / (x.h[0] + x.r[0]);
+  const log = document.createElement("tr"); log.className = "cc-log";
+  log.innerHTML = `<td colspan="${row.children.length}"><div>` + (x.games
+    ? `<b>${esc(x.name)} at home, ${S.say} (${gh.length} G):</b> ${gh.map(one).join(" · ")}.<br><b>On the road (${gr.length} G):</b> ${gr.map(one).join(" · ")}.<br>His last ${last.length} games: ${f1(l10)}${S.rate ? "%" : ""} (season ${f1(season)}${S.rate ? "%" : ""})${S.rate || s.sd == null ? "" : `; one of his games is typically within ${f1(s.sd)} of his average`}.`
+    : `<b>${esc(x.name)}:</b> his game log could not be matched to these totals, so no games are drawn.`) +
+    `<table class="mini" style="margin-top:8px"><tr><th>Stat</th><th class="num">At home</th><th class="num">On the road</th><th class="num">Gap</th><th>How clear</th></tr>` +
+    STATS.map((T) => { const t = x.st[T.k]; return `<tr><td>${T.lab}</td><td class="num">${f1(t.H)}${T.rate ? ` <span class="small">${t.mh}-${t.ah}</span>` : ""}</td><td class="num">${f1(t.R)}${T.rate ? ` <span class="small">${t.mr}-${t.ar}</span>` : ""}</td><td class="num">${sg1(t.gap)}</td><td>${C.clarityHtml(t.cl, T.rate ? { title: `The gap is ${whyClear(t.cl, true)}` } : {})}</td></tr>`; }).join("") +
+    `</table></div></td>`;
+  row.after(log);
+});
+function setStat(k) { pstat = k; showAll = false; const u = new URL(location.href); u.searchParams.set("stat", k); history.replaceState(null, "", u); renderPlayers(); }
+
+// Teams: margin a game at home against on the road. Every team is better at home, so a team is marked only when its
+// difference is clearly away from the league's own (as on the vs top teams page, 0.370.108).
+function renderTeams() {
+  const m = (l) => C.mean(l.map((g) => g.m)), wl = (l) => `${l.filter((g) => g.m > 0).length}-${l.filter((g) => g.m < 0).length}`;
+  const rows = Object.entries(TG).map(([t, gs]) => { const Hh = gs.filter((g) => g.home), R = gs.filter((g) => !g.home); return Hh.length && R.length ? { t, gs, H: Hh, R, mh: m(Hh), mr: m(R), diff: m(Hh) - m(R), all: m(gs), sd: C.spread(gs.map((g) => g.m)), on: TN.on ? TN.side[t] || null : null } : null; }).filter(Boolean);
+  const lg = C.yardstick(rows.map((x) => x.diff)), within = lg.sd ? rows.filter((x) => Math.abs(x.diff - lg.mean) <= lg.sd).length : 0;
+  for (const x of rows) x.cl = C.clarity(x.diff, x.sd, x.H.length, x.R.length, lg.mean ?? 0);
+  rows.sort((a, b) => b.diff - a.diff || a.t.localeCompare(b.t));
+  TBY = new Map(rows.map((x) => [x.t, x]));
+  const clear = rows.filter((x) => x.cl?.clear), pick = tpick ? TBY.get(tpick) : null;
+  $("tlead").innerHTML = (lg.n > 1 ? `Teams are ${sg1(lg.mean)} points a game better at home than on the road on average. ` : "") +
+    (clear.length ? `<b>${clear.length} team${clear.length === 1 ? "</b> is" : "s</b> are"} clearly away from that: ${clear.map((x) => `${x.t} (${sg1(x.diff)}${x.on ? `, ${x.on === "home" ? "at home" : "on the road"} tonight` : ""})`).join(", ")}.` : `<b>No team</b> is clearly away from that.`) +
+    (pick ? ` <span class="small"><b>${pick.t}</b> is pinned first.</span>` : "");
+  const M = 10 * Math.ceil(Math.max(10, ...rows.flatMap((x) => x.gs.map((g) => Math.abs(g.m)))) / 10);
+  const say = (g) => `${md(g.d)} ${g.home ? "vs" : "@"} ${g.opp}: ${g.m > 0 ? "W" : "L"} ${g.pf}-${g.pa}`;
+  const tb = (x) => (x.on ? C.badgeHtml(x.on === "home" ? "at home tonight" : "on the road tonight", "tonight", esc) : "");
+  const tr = (x, cls = "") => `<tr class="cc-row${x.cl?.clear ? " cc-hot" : !x.cl || x.cl.noise ? " cc-dim" : ""}${cls}" data-t="${x.t}"><td><b>${x.t}</b>${tb(x)}</td>` +
+    `<td class="num">${sg1(x.mh)}<small>${wl(x.H)}</small></td><td class="num">${sg1(x.mr)}<small>${wl(x.R)}</small></td>` +
+    `<td class="num ${x.cl?.clear ? (x.diff > lg.mean ? "hi" : "lo") : ""}"><b>${sg1(x.diff)}</b></td><td>${C.clarityHtml(x.cl, { whose: "its" })}</td>` +
+    `<td>${C.stripHtml({ games: x.H.map((g) => ({ v: g.m, label: say(g) })), games2: x.R.map((g) => ({ v: g.m, label: say(g) })), usual: x.all, sd: x.sd, min: -M, max: M, esc })}</td></tr>`;
+  $("teams").innerHTML = `<tr><th>Team</th><th class="num">At home</th><th class="num">On the road</th><th class="num">Difference</th><th>How clear</th><th>Its games by margin · top: home · bottom: road</th></tr>` +
+    (lg.n > 1 ? `<tr class="cc-lg"><td colspan="3">League, ${lg.n} teams: the average difference. ${within} of them are within ${f1(lg.sd)} of it (one standard deviation)</td><td class="num"><b>${sg1(lg.mean)}</b></td><td colspan="2"></td></tr>` : "") +
+    (pick ? tr(pick, " cc-pick") : "") + rows.filter((x) => x !== pick).map((x) => tr(x)).join("");
+  $("tnote").innerHTML = `Margin a game and the record on each side; a neutral-site game is on neither. Difference: home minus road. Blue edge: the difference is at least ${C.CLEAR.solid === 2 ? "twice" : C.CLEAR.solid + " times"} what the team's own game-to-game spread gives by chance, measured from the league's average difference; <span class="hi">green</span> above it, <span class="lo">red</span> below. The tick is the team's season margin. Tap a row for the games. Records by situation: <a href="standings.html#allteams">All teams</a>.`;
+}
+$("teams").addEventListener("click", (e) => {
+  const row = e.target.closest("tr.cc-row"); if (!row || e.target.closest("a")) return;
+  if (row.nextElementSibling?.classList.contains("cc-log")) { row.nextElementSibling.remove(); return; }
+  const x = TBY.get(row.dataset.t); if (!x) return;
+  const one = (g) => `${md(g.d)} ${g.home ? "vs" : "@"} ${g.opp} <b>${g.m > 0 ? "W" : "L"} ${g.pf}-${g.pa}</b>`, last = x.gs.slice(-10);
+  const log = document.createElement("tr"); log.className = "cc-log";
+  log.innerHTML = `<td colspan="6"><div><b>${x.t} at home (${x.H.length} G):</b> ${x.H.map(one).join(" · ")}.<br><b>On the road (${x.R.length} G):</b> ${x.R.map(one).join(" · ")}.<br>Its last ${last.length} games: ${sg1(C.mean(last.map((g) => g.m)))} a game (season ${sg1(x.all)}); one of its games is typically within ${f1(x.sd)} points of its average margin.</div></td>`;
+  row.after(log);
+});
+// tonight's sides are the build's (data/homeroad.json `tonight`), shown only on the day it was built for (the "sports
+// day" turns over at 5 AM ET); who is ruled out is the injury report's
+async function tonightInfo() {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3)), side = D.tonight || {};
+  if (D.today !== day || !Object.keys(side).length) return;
+  TN = { on: true, side, out: new Set() };
+  try {
+    const inj = await fetch("data/injuries.json", { cache: "no-store" }).then((r) => r.json());
+    if (inj && inj.date === D.today) for (const p of inj.players || []) if (/^(out|doubtful)/i.test(p.status || "")) TN.out.add(`${p.team}|${pnorm(p.name)}`);
+  } catch { /* the badges stand without the injury report */ }
+}
+fetch("data/homeroad.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not built yet (it comes with the day's data)")))).then(async (d) => {
   D = d;
-  const n = Object.keys(d.tonight || {}).length;
-  if (!n) lnight = "all";
-  $("sub").textContent = `Home against road, players and teams · this season through ${md(d.through)} · ${d.lines.length} gaps that stand out · ${d.players.length} players`;
-  const teams = [...new Set(d.players.map((p) => p[2]).concat(d.lines.map((l) => l.team)))].filter((t) => t && t !== "FA").sort();
-  for (const id of ["lteam", "pteam"]) $(id).innerHTML += teams.map((t) => `<option>${esc(t)}</option>`).join("");
-  const want = new URLSearchParams(location.search);
-  if (want.get("team") && teams.includes(want.get("team"))) { $("lteam").value = want.get("team"); $("pteam").value = want.get("team"); lnight = "all"; }
-  for (const id of ["lteam", "lstat"]) $(id).onchange = renderLines;
-  for (const id of ["pteam", "pmin", "pmpg"]) $(id).onchange = renderPlayers;
+  const teams = [...new Set(d.players.map((p) => p[2]))].filter((t) => t && t !== "FA").sort();
+  $("sub").textContent = `Home against road, players and teams · this season through ${md(d.through)} · ${d.players.length} players · ${teams.length} teams`;
+  $("pstat").innerHTML = STATS.map((S) => `<option value="${S.k}">${S.lab === "+/-" ? "Plus-minus" : S.say.replace(/ a game$/, "").replace(/^./, (c) => c.toUpperCase())}</option>`).join("");
+  $("pteam").innerHTML += teams.map((t) => `<option>${esc(t)}</option>`).join("");
+  if (q.get("team") && teams.includes(q.get("team"))) $("pteam").value = q.get("team");
+  const [files] = await Promise.all([Promise.all(teams.map((t) => fetch(`data/teams/${t}.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null))), tonightInfo()]);
+  readTeamFiles(files); model();
+  $("pstat").onchange = () => setStat($("pstat").value);
+  for (const id of ["pteam", "pmin", "pmpg"]) $(id).onchange = () => { showAll = false; renderPlayers(); };
   $("pq").oninput = renderPlayers;
-  document.querySelectorAll("#lnight button").forEach((b) => b.onclick = () => { lnight = b.dataset.n; renderLines(); });
-  document.querySelectorAll("#lwho button").forEach((b) => b.onclick = () => { lwho = b.dataset.w; renderLines(); });
+  document.querySelectorAll("#psort button").forEach((b) => b.onclick = () => { psort = b.dataset.k; renderPlayers(); });
+  document.querySelectorAll("#pwho button").forEach((b) => b.onclick = () => { pwho = b.dataset.w; renderPlayers(); });
   document.querySelectorAll("#pshow button").forEach((b) => b.onclick = () => { pshow = b.dataset.s; renderPlayers(); });
-  document.querySelectorAll("#pnight button").forEach((b) => b.onclick = () => { pnight = b.dataset.n; renderPlayers(); });
-  $("foot").innerHTML = `Home / road is one of four cuts checked for points and shooting; the others (back-to-backs, teams over .500, without a teammate) and the recent quarters and halves are on <a href="trends.html#splits">Streaks → Splits</a>. Team records at home and on the road: <a href="standings.html#allteams">All teams: records by situation</a>. Built ${new Date(d.generatedAt).toLocaleString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })} ET.`;
-  renderLines(); renderPlayers();
+  $("foot").innerHTML = `Home / road is one of four cuts checked for points and shooting; the others (back-to-backs, teams over .500, without a teammate) and the recent quarters and halves are on <a href="trends.html#splits">Streaks → Splits</a>. Tonight's home / road lines are on the <a href="./">Watch List</a>. Built ${new Date(d.generatedAt).toLocaleString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })} ET.`;
+  renderPlayers(); renderTeams();
+  if (location.hash === "#teamsec" || tpick) $("teamsec").scrollIntoView();
 }).catch((e) => { $("sub").textContent = "Couldn't load the home / road file: " + e.message; });
 </script>
 </body>
