@@ -1,0 +1,165 @@
+{
+ "id": "2026-12-23",
+ "date": "2026-12-23",
+ "generatedAt": "2026-12-24T13:20:42.133Z",
+ "searched": [
+  "AP game recaps for 14 of the 15 games (ESPN summary API, article.story; DEN at LAL had none, so its ESPN box score)",
+  "basketballsphere.com NBA Morning Brief (12/24)",
+  "theScore/AP on Curry's 27,000",
+  "O Tempo (Brazil) nightly roundup (12/24)",
+  "EssentiallySports NBA roundup (12/24)",
+  "web searches for NBA.com Starting 5, Murray, Flagg, Curry, the Bulls' bench and the Grizzlies' shooting (Starting 5 for 12/23 not yet indexed; Land of Basketball refused the fetch)"
+ ],
+ "summary": "Fifteen games: Curry reached 27,000 in a loss to the Clippers, Harden passed Isiah Thomas for 10th in assists, Flagg had 39 and a career-high 15 assists, and Boston won its 10th straight. The site or NBA Live had 10 of the 14 claims our data could check (and the Grizzlies' 64.4%, whose franchise-record part we can't check). It missed Wembanyama's 16 straight 25-point games, Utah's first win at Madison Square Garden since 3/20/22, Harden's first double-double of the season and Flagg's 10th 30-point game.",
+ "items": [
+  {
+   "claim": "Stephen Curry reached 27,000 career points on a free throw late in the first half, the 15th player to get there; he finished with 32 and 10 rebounds in a loss to the Clippers",
+   "player": "Stephen Curry",
+   "team": "GSW",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910186",
+   "verdict": "true",
+   "ours": "found",
+   "note": "26,990 before the game + 32 = 27,022 (career logs through 2025-26 + this season's box scores). Before the game: briefing 'GSW notes: ... 10 points shy of 27,000 ... would become the 15th player'. NBA Live: career-milestone card (every 1,000 from 10,000). His 10 rebounds are in Streaks & outliers as a season high (previous 8)"
+  },
+  {
+   "claim": "James Harden passed Isiah Thomas for 10th on the NBA's career assists list (9,068 after an 11-assist night), joining LeBron James as the only players in the top 10 in both points and assists",
+   "player": "James Harden",
+   "team": "CLE",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910174",
+   "verdict": "true",
+   "ours": "found",
+   "note": "records.json: Harden 9,068 assists, 10th (Isiah Thomas 9,061 now 11th); Harden is 9th in points (29,897), LeBron 1st in points and in the top 10 in assists. Before the game: briefing's top item 'James Harden: 5 assists from passing Isiah Thomas (No. 10)'. NBA Live: pass on an all-time list (bridge)"
+  },
+  {
+   "claim": "Cooper Flagg had 39 points and a career-high 15 assists in Dallas's win at Sacramento",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910185",
+   "verdict": "true",
+   "ours": "found",
+   "note": "39 points, 15 assists, 7 rebounds on 9-18 FG, 19-23 FT. Previous career high 13 (12/16 and 12/17; 11 as a rookie). Streaks & outliers: 15 assists 'career high (previous 13)'; Odd lines: 23 free throw attempts. NBA Live: ⭐ CAREER HIGH (assists, 8+ bar)"
+  },
+  {
+   "claim": "It was Flagg's 10th game of 30 or more points this season",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910185",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 10 games of 30+ in his 29 this season. The site has 'Cooper Flagg's 21st 30-point game at 20 or younger: tied for the 5th-most ... since 1973-74', a career and age count, but not the season count; NBA Live's 30-point streak card needs 3 straight",
+   "cut": "Season count lines for 30-point games (the Nth this season) for every player, not only those near the league lead"
+  },
+  {
+   "claim": "Boston beat Portland in overtime for its 10th straight win and is unbeaten in December",
+   "team": "BOS",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910175",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 10 straight wins (22-8), 9-0 in December. Before the game: briefing PHX notes named 'Boston at nine' as the NBA's longest active run, and teamlive.json carried BOS's 9-game streak; after: prep 'Jayson Tatum over BOS's 10-game winning streak'"
+  },
+  {
+   "claim": "Chicago's 143-110 win ended Miami's 13-game home winning streak",
+   "team": "MIA",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910177",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 13 straight home wins since 10/30, ended 12/23. Before the game: briefing 'The Heat have won 13 straight at home (since 10/30), their longest since a 17-game run from 1/6/13 to 3/24/13'. NBA Live: 🧊 TEAM STREAK ENDS (home streak 6+, in teamlive.json's runs)"
+  },
+  {
+   "claim": "The Bulls' bench outscored Miami's 93-41, with Buddy Hield scoring 25 off the bench",
+   "team": "CHI",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910177",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box score: CHI bench 93, starters 50; MIA bench 41. 93 is the most by any bench this season (81 before: PHX 11/10, MEM 10/31), which the site doesn't state. NBA Live: bench-outscores-its-starters card (93 to 50). Hield's 25 in 20 minutes is in Odd lines (25+ points in 20 minutes or fewer); AP has 18 minutes, our box 20"
+  },
+  {
+   "claim": "Memphis shot 64.4% from the field against Toronto, a franchise record (previous 62.5% against OKC on 12/2/21), in a 37-point win",
+   "team": "MEM",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910180",
+   "verdict": "can't check",
+   "ours": "found",
+   "note": "47-73 (64.4%) in our box score. The franchise-record part reaches past our data (we keep team shooting only for this season). The site has the 64.4%: briefing 'the best shooting game by any team this season', with 22 threes (their most this season). NBA Live: 📊 BEST THIS SEASON (FG%, against teamlive.json's 62.0%)"
+  },
+  {
+   "claim": "Victor Wembanyama has scored at least 25 points in 16 straight games (Otempo: tying a George Gervin mark for the Spurs)",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "O Tempo",
+   "url": "https://www.otempo.com.br/sports/basquete/nba/2026/12/24/curry-faz-historia-doncic-se-lesiona-e-celtics-embalam-antes-do-natal-da-nba",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 25+ in 16 straight (11/15 to 12/23; 25 last night), 25 of his 29 games. The Gervin comparison reaches past our data. The site says '25+ points for the 25th time this season, the most in the NBA' and '10+ points in 86 straight games', but no 25-point run; NBA Live's streak cards are for 20-point (60+) and 30-point (3+) games",
+   "cut": "Active scoring-streak lines at 25+ points (between the 20- and 30-point checks), with the franchise's longest where known"
+  },
+  {
+   "claim": "Keyonte George had a career-high 17 assists with 17 points in Utah's win at New York",
+   "player": "Keyonte George",
+   "team": "UTA",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910178",
+   "verdict": "true",
+   "ours": "found",
+   "note": "17 points, 17 assists. Previous career high 13 (this season; 11 before it). Streaks & outliers: 'career high (previous 13)'. NBA Live: ⭐ CAREER HIGH (assists)"
+  },
+  {
+   "claim": "Utah's win was its first at Madison Square Garden since March 20, 2022",
+   "team": "UTA",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910178",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Team results: Utah won at NYK 108-93 on 3/20/22, then lost there 2/11/23, 1/30/24, 1/1/25 and 12/5/25. Neither the briefing nor teamlive.json named it: the road-team-in-building run was 4, under NBA Live's 5-game bar for 🧊 TEAM STREAK ENDS; series.json has no home/road split for NYK-UTA",
+   "cut": "A road team's first win in a building in 3+ seasons (or a road losing run of 4+ there ending), from the team results history"
+  },
+  {
+   "claim": "James Harden's 26 points and 11 assists were his first double-double of the season",
+   "player": "James Harden",
+   "team": "CLE",
+   "source": "Basketballsphere",
+   "url": "https://basketballsphere.com/en/morning-brief-celtics-winning-streak-cooper-flagg-39-points/",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: no double-double in his first 28 games; his last was 3/30/26 (career logs). Streaks & outliers has his 11 assists as a season high (previous 10) but not the first double-double",
+   "cut": "First double-double (or first X-stat game) of the season for a player who usually gets them, with the date of his last"
+  },
+  {
+   "claim": "Aday Mara scored a career-high 25 off the bench, with 7 rebounds, 7 assists and 3 blocks, in Oklahoma City's win at New Orleans",
+   "player": "Aday Mara",
+   "team": "OKC",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910182",
+   "verdict": "true",
+   "ours": "found",
+   "note": "25 points on 11-15 FG; previous career high 22 (rookie, no games before this season). Streaks & outliers: 'career high (previous 22)'. NBA Live: ⭐ CAREER HIGH (rookie points bar 15)"
+  },
+  {
+   "claim": "Two-way center Nate Bittle, whose career high was 6, scored 20 and made 6 of 7 threes for Toronto",
+   "player": "Nate Bittle",
+   "team": "TOR",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910180",
+   "verdict": "true",
+   "ours": "found",
+   "note": "20 points, 7-9 FG, 6-7 3PT in 25 minutes; previous highs 6 points and 1 three. Streaks & outliers: career highs in points, threes and minutes; Odd lines: a center with 6+ threes. NBA Live: ⭐ CAREER HIGH (threes, 6 against a bar of 5)"
+  },
+  {
+   "claim": "Rudy Gobert had 23 points and 18 rebounds despite making only 5 of 18 free throws (4 of 14 in the fourth)",
+   "player": "Rudy Gobert",
+   "team": "MIN",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910181",
+   "verdict": "true",
+   "ours": "found",
+   "note": "23 points, 18 rebounds, 9-10 FG, 5-18 FT. 13 misses are his career most (9 before, since 2003-04). Odd lines: 'missed 13 free throws (5-of-18). 12+ free throws missed: the 55th on file since 1973-74 (last: Dwight Howard, 1/10/18)'; Streaks & outliers: 23 points a season high (previous 18), 9-10 FG"
+  }
+ ]
+}
