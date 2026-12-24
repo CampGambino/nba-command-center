@@ -337,6 +337,21 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v118 (0.370.110; NBA Live's notes of 12/24, pasted by the user):** (a) The streak card
+  `cc-streak-<ESPN player id>-<ESPN game id>` is no longer held back or taken down when one of NBA Live's own cards tells
+  the same run: NBA Live 2026.12.24.2 holds its own "N STRAIGHT" card while that key is in `ALERT_STORIES` (see "The
+  streak card, a key NBA Live relies on", below). (b) **A key changed:** the games-played card ("N straight games
+  played", "his run of N straight games played ends") is `cc-streak-gp-<ESPN player id>-<ESPN game id>`; until v117 it
+  was on the stat run's key, where a player with both would have had one card replace the other. (c) A streak-in-danger
+  card (`cc-run-…` and `cc-streak-…`) ends with " · has not played since Q1 4:25" while every one of these holds on the
+  read: `computeOnCourt` has him off the floor; his latest substitution out in `game.plays` (by game time, whatever the
+  list's order) is six minutes of game time or more ago; none of his plays comes after it; his box-score minutes are no
+  more than the game had run at that exit, plus one; and those minutes have not gone up for six game minutes as this
+  page has read them (so after a refresh the words wait six game minutes). The words go when any of them stops
+  holding: the card's text is sent again on every read, as before. A clock in a quarter's last minute ("1.3") is
+  written "0:01". (Darius Garland, 12/23: out from Q1 4:25, his card ran through the 4th without saying so.) The words
+  read `game.plays[].badge === "sub"`, `playerOutId`, `playerId`, `qtr`, `clock`, and `boxscore[].min`. No field
+  changed.
   **v117 (0.370.106; NBA Live's note of 12/23 on v116, points 4 and 5):** no new key or field. A foul card
   (`cc-ft-<player>-<game>`) whose foul count the box score has taken back stands on the first read with the lower count
   and, on the second such read in a row, is taken down (`ALERT_STORIES.delete`), or sent again with the lower count
@@ -490,6 +505,25 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
     once it ends; and, from 2026.12.07.5, that the key stays in `ALERT_STORIES` from 40 points through the final. The
     bridge will say before the key is renamed, a plain `p<number>` board is added or removed, or a feat card starts
     being deleted.
+- **The streak card, a key NBA Live relies on** (NBA Live 2026.12.24.2, its session's words of 12/24: "my
+  three-pointer streak card stands down"; "'Up' means the key is in ALERT_STORIES at all, ended or not"; "Both orders
+  work"; "What I rely on from you, please keep or tell me first"). Tell NBA Live's chat before changing any of this.
+  - **The key:** `cc-streak-<ESPN player id>-<ESPN game id>`, with `gameId` on the card. Since v118 it is only ever the
+    run of a stat from an all-time list (on 12/24: one list, made threes, with one active run). While it is in
+    `ALERT_STORIES`, NBA Live shows no "N STRAIGHT" card of its own for that run, and takes its own down if that went up
+    first. Since v118 the bridge sends this card whichever went up first.
+  - **The run is named in the card's text**, which is how NBA Live knows the two cards tell one run: "a made three in N
+    straight games, …" (extended), "his run of N straight games with a made three ends (…)" (ends), "needs a made three
+    for N straight games, … left in the 4th" (in danger). NBA Live looks for "three", "20+ points", "30+ points",
+    "double-double" and "triple-double". Only the first can be on this key today: the other four are runs counted from
+    box scores, on `cc-run-<ESPN player id>-<ESPN game id>`, a card that still gives way to NBA Live's own (v36, v37).
+    A new all-time list would carry the label "20+ points", "30+ points", "a double-double" or "a triple-double".
+  - **The games-played card is not on this key** (v118): it is `cc-streak-gp-<ESPN player id>-<ESPN game id>`, "N
+    straight games played", and NBA Live's own card stays for it.
+  - **`state.feat.streaks[]`**, the bridge's copy of `data/featlive.json`'s `streaks`: NBA Live reads `id` (the ESPN
+    player id), `source` ("list", "box", "gp") and `tests` (an array of `{ k, min }`, or of the words "dd", "td", "play",
+    "start") so that a new card of its own waits one read for the bridge's. `state.feat` is null until the file has
+    loaded, and NBA Live's card then does not wait.
 - **A foul card's bench note** (v74): "⚠️ FOUL TROUBLE … · on the bench since Q1 5:05 (usually back by Q2 10:53)" is
   added when a starter with 2+ fouls is 4:30 past his usual first-half return (the user's wait), and comes off when he
   is back in or the half is over.

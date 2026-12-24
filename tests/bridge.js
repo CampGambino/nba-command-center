@@ -1490,6 +1490,42 @@ export async function bridgeChecks(ok, root, deps = {}) {
     const s3 = pick(r3, "cc-streak-");
     ok(s3["s2-fz1"]?.icon === "🔥 STREAK EXTENDED" && s3["s2-fz1"].text === "Three Guy (AAA) — a made three in 103 straight games, the 3rd-longest since 1967-68; Six Man's 110 is next" && !s3["s1-fz1"] && !s3["s3-fz1"],
       "bridge v29: a run on the all-time list extends the moment the line meets it, with where it now stands", JSON.stringify(s3));
+    // v118 (NBA Live 2026.12.24.2, its notes of 12/24 pasted by the user: "your cc-streak card for Curry … was dropped at 12:30 AM
+    // when NBA Live's plainer 109 STRAIGHT card arrived (ownSays). NBA Live would stand its card down while
+    // cc-streak-<player>-<game> is up, and you would stop dropping yours"; "'Up' means the key is in ALERT_STORIES at all … Both
+    // orders work … v118 now matters only when my card went up first, because v117 won't send yours in that case").
+    { const own = run({ games: gm(), date: "20261109", extra: { runAlertChecks: function () { this.fireStory("streak-fz1-s2", { type: "streak", icon: "📊 103 STRAIGHT", text: "Three Guy (AAA) — 103 straight games with a three", gameId: "fz1" }); } } });
+      await flush(); own.ctx.runAlertChecks(); await flush(); own.ctx.runAlertChecks(); await flush();
+      const mine = pick(own, "cc-streak-")["s2-fz1"];
+      ok(own.cards.get("streak-fz1-s2")?.icon === "📊 103 STRAIGHT" && mine?.icon === "🔥 STREAK EXTENDED" && mine.text === "Three Guy (AAA) — a made three in 103 straight games, the 3rd-longest since 1967-68; Six Man's 110 is next" && mine.gameId === "fz1",
+        "bridge v118 (NBA Live 2026.12.24.2, its notes of 12/24 pasted by the user: \"your cc-streak card for Curry … was dropped at 12:30 AM when NBA Live's plainer 109 STRAIGHT card arrived\"; \"v118 now matters only when my card went up first, because v117 won't send yours in that case\"): the card of a run on an all-time list goes up, and stays up, when one of NBA Live's own cards already tells that run: the key is cc-streak-<player>-<game> with gameId, and standing down is NBA Live's side now",
+        JSON.stringify(mine || null)); }
+    // v118 (NBA Live's watch of 12/23, pasted by the user 12/24: "Darius Garland's STREAK IN DANGER ran through the 4th though he had
+    // been out since Q1 4:25, and the card didn't say so"). Two reads of one game: at 6:00 of the 3rd, then at 4:30 of the 4th.
+    // Dub Guy and Three Guy went out at Q1 4:25 after 8 minutes and are off the floor; Dime Guy is on it. Then, each with the
+    // card as it was: Dub Guy out only since Q4 7:00 (a rest); nobody's place on the floor known; Dub Guy with 30 minutes in
+    // the box (he came back at a quarter break, which no play shows: Tatum, 12/23); a rebound of his in the 3rd after his
+    // logged exit; his minutes going up between the two reads; and a page that has only the late read (a refresh).
+    // The plays are given oldest first and newest first: the latest exit is found either way.
+    { const floor = { away: new Set(["f1", "f2", "f3", "f4", "s3"]), home: new Set(["h9"]) }, now = { badge: "shot", qtr: "Q4", clock: "4:35", playerId: "h9", desc: "Home Nine makes 2-pt shot" };
+      const sub = (q, c, out, inn) => ({ badge: "sub", qtr: q, clock: c, playerId: inn, playerOutId: out, desc: "a substitution" });
+      const base = (q, c) => [sub("Q1", "9:00", "s1", "f4"), sub("Q1", "7:00", "f4", "s1"), sub(q, c, "s1", "f4"), sub("Q1", "4:25", "s2", "f3"), now];   // oldest first; Dub Guy has an earlier exit too
+      const at = async (plays, extra, mins = 8, o = {}) => { const g = gm({ period: 3, clock: "6:00", plays: plays.filter((x) => x !== now && !(x.qtr === "Q4")) }); const A = g[0].boxscore.away; A.find((x) => x.id === "s2").tpm = 0; A.find((x) => x.id === "s2").min = 8; A.find((x) => x.id === "s1").min = mins;
+        const r = run({ games: o.fresh ? gm({ period: 4, clock: "4:30", plays, boxscore: g[0].boxscore }) : g, date: "20261109", extra }); await flush(); r.ctx.runAlertChecks(); await flush();
+        if (!o.fresh) { const G = r.ctx.GAMES[0]; G.period = 4; G.clock = "4:30"; G.plays = plays; if (o.move) G.boxscore.away.find((x) => x.id === "s1").min += o.move; r.ctx.runAlertChecks(); await flush(); }
+        return r; };
+      const F = { computeOnCourt: () => floor };
+      const out = await at(base("Q1", "4:25"), F), rev = await at(base("Q1", "4:25").reverse(), F), rest = await at(base("Q4", "7:00"), F, 30), blind = await at(base("Q1", "4:25"));
+      const back = await at(base("Q1", "4:25"), F, 30), busy = await at([...base("Q1", "4:25").slice(0, 4), { badge: "reb", qtr: "Q3", clock: "6:00", playerId: "s1", desc: "Dub Guy defensive rebound" }, now], F);
+      const still = await at(base("Q2", "6:00"), F, 10), moved = await at(base("Q2", "6:00"), F, 10, { move: 1 }), fresh = await at(base("Q1", "4:25"), F, 8, { fresh: true });
+      const tenths = await at(base("Q2", "1.3"), F, 16);   // Tatum, 12/23: ESPN's clock in the last minute is "1.3"
+      const dub = (r) => pick(r, "cc-run-")["s1-fz1"]?.text, three = (r) => pick(r, "cc-streak-")["s2-fz1"]?.text, dime = (r) => pick(r, "cc-run-")["s3-fz1"]?.text;
+      const D0 = "Dub Guy (AAA) — 18 points and 7 rebounds, needs a double-double for 16 straight games, 4:30 left in the 4th", T0 = "Three Guy (AAA) — 0 threes, needs a made three for 103 straight games, 4:30 left in the 4th", S = " · has not played since Q1 4:25";
+      ok(dub(out) === D0 + S && three(out) === T0 + S && dime(out) === "Dime Guy (AAA) — 3 assists, needs 5+ assists for 14 straight games, 4:30 left in the 4th" && dub(rev) === D0 + S && three(rev) === T0 + S
+        && dub(rest) === D0 && three(rest) === T0 + S && dub(blind) === D0 && three(blind) === T0 && dub(back) === D0 && three(back) === T0 + S && dub(busy) === D0
+        && dub(still) === D0 + " · has not played since Q2 6:00" && dub(tenths) === D0 + " · has not played since Q2 0:01" && dub(moved) === D0 && dub(fresh) === D0 && three(fresh) === T0,
+        "bridge v118 (NBA Live's watch of 12/23, pasted by the user 12/24: \"Darius Garland's STREAK IN DANGER ran through the 4th though he had been out since Q1 4:25, and the card didn't say so\"): a streak-in-danger card, of either kind, says when he last played once every sign agrees: he is off the floor, his latest logged exit is six minutes of game time or more ago, none of his plays comes after it, his box-score minutes fit it and have not gone up for six game minutes as the page has read them. A player on the floor, a rest of a few minutes, a floor that can't be read, more minutes than the exit allows (he came back at a quarter break), a play of his after it, minutes still going up, and a page that has only just started reading all leave the card as it was; the play list's order does not matter, and an exit in a quarter's last minute (ESPN's \"1.3\") is written 0:01",
+        JSON.stringify({ out: [dub(out), three(out), dime(out)], rev: [dub(rev), three(rev)], rest: [dub(rest), three(rest)], blind: [dub(blind), three(blind)], back: dub(back), busy: dub(busy), still: dub(still), tenths: dub(tenths), moved: dub(moved), fresh: [dub(fresh), three(fresh)] })); }
     const late = await go(gm({ period: 4, clock: "4:30" })), sl = pick(late, "cc-run-");
     ok(sl["s1-fz1"]?.icon === "⚠️ STREAK IN DANGER" && sl["s1-fz1"].text === "Dub Guy (AAA) — 18 points and 7 rebounds, needs a double-double for 16 straight games, 4:30 left in the 4th"
       && sl["s3-fz1"]?.text === "Dime Guy (AAA) — 3 assists, needs 5+ assists for 14 straight games, 4:30 left in the 4th" && !pick(r3, "cc-run-")["s1-fz1"],
@@ -1592,15 +1628,17 @@ export async function bridgeChecks(ok, root, deps = {}) {
       { id: "i4", name: "Iron Four", team: "AAA", tests: ["play"], label: "a game played", n: 150, source: "gp", list: [{ name: "Long Man", n: 653 }, { name: "Iron One", n: 199 }] }] };
     const ir = (o = {}) => [{ id: "iz1", status: "live", period: 1, clock: "9:00", away: { tricode: "AAA", score: 10 }, home: { tricode: "BBB", score: 8 },
       boxscore: { away: [P("i1", "Iron One", { min: 2, starter: true }), P("i2", "Iron Two", { min: 3, starter: false }), P("i3", "Iron Three", { min: 4 }), P("i4", "Iron Four", { min: 0, starter: false })], home: [P("h1", "Home One", {})] }, ...o }];
+    // v118 (NBA Live's note of 12/24: "a run from the all-time list and a games-played run share that key"): the games-played card
+    // is cc-streak-gp-<player>-<game>; nothing of it is on the stat run's key.
     const g1 = pick(await go(ir()), "cc-streak-");
-    ok(g1["i1-iz1"]?.text === "Iron One (AAA) — 200 straight games played, the 2nd-longest active run" && !g1["i2-iz1"]
-      && !g1["i3-iz1"] && !g1["i4-iz1"],
-      "bridge v34 (0.142.7): a games-played run gets a card on its 50th, 100th… game only; passing a name on the active list (everyone adds one at a time) and an ordinary night get none", JSON.stringify(g1));
+    ok(g1["gp-i1-iz1"]?.text === "Iron One (AAA) — 200 straight games played, the 2nd-longest active run" && g1["gp-i1-iz1"].gameId === "iz1" && !g1["gp-i2-iz1"]
+      && !g1["gp-i3-iz1"] && !g1["gp-i4-iz1"] && !Object.keys(g1).some((k) => !k.startsWith("gp-")),
+      "bridge v34 (0.142.7; v118: on its own key, cc-streak-gp-<player>-<game>): a games-played run gets a card on its 50th, 100th… game only; passing a name on the active list (everyone adds one at a time) and an ordinary night get none", JSON.stringify(g1));
     const gf = pick(await go(ir({ status: "final", period: 4, clock: "0:00" })), "cc-streak-");
-    ok(gf["i4-iz1"]?.icon === "🧊 STREAK ENDS" && gf["i4-iz1"].text === "Iron Four (AAA) — his run of 150 straight games played ends (the 3rd-longest active run in the NBA)" && !gf["i3-iz1"],
+    ok(gf["gp-i4-iz1"]?.icon === "🧊 STREAK ENDS" && gf["gp-i4-iz1"].text === "Iron Four (AAA) — his run of 150 straight games played ends (the 3rd-longest active run in the NBA)" && !gf["gp-i3-iz1"] && !gf["i4-iz1"],
       "bridge v33: at the final, a run whose man is in his team's box without playing ends", JSON.stringify(gf));
     const gs = pick(await go(ir({ status: "final", period: 4, clock: "0:00", plays: [{ badge: "sub", qtr: 4, playerId: "i4", playerOutId: "h9", desc: "Iron Four enters the game" }] })), "cc-streak-");
-    ok(!gs["i4-iz1"], "bridge v34: a few seconds on the floor (0 minutes, empty line) counts when the play-by-play shows him: no ends card", JSON.stringify(gs));
+    ok(!gs["gp-i4-iz1"] && !gs["i4-iz1"], "bridge v34: a few seconds on the floor (0 minutes, empty line) counts when the play-by-play shows him: no ends card", JSON.stringify(gs));
     featData = null;
   }
   {
@@ -1922,7 +1960,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 117,
+        && r.ctx.CC_BRIDGE.version === 118,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

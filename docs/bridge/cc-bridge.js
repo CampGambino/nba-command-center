@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 117;
+  var VERSION = 118;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3392,6 +3392,41 @@ function teamStake(t, g) {
       var O = state.ownRuns || {};
       return Object.keys(O).some(function (k) { var c = O[k]; return (c.gameId == null || String(c.gameId) === String(game.id)) && R.saysRun(c.text, name, tests); });
     };
+    // v118 (NBA Live's watch of 12/23, pasted by the user 12/24: "Darius Garland's STREAK IN DANGER ran through the 4th
+    // though he had been out since Q1 4:25, and the card didn't say so"; his card: "0 threes, needs a made three for 52
+    // straight games, … left in the 4th", after 8 minutes played). A streak-in-danger card says when he last played, but
+    // only when every sign agrees, because a change at a quarter break is not in the play list (replayed on 12/23, his
+    // last logged exit alone said "has not played since Q2 12:00" of Jayson Tatum, who played the 3rd quarter):
+    //   - who is on the floor can be read, he is not on it, and the clock is one the plays can have (v80);
+    //   - his latest logged exit, by game time (the list's order is not relied on), is OUT_SAID seconds of game time or
+    //     more ago (6 minutes: Claude's number, the user's to move; a short rest in the 4th is not said);
+    //   - no play of his comes after that exit (a shot, a rebound, a foul, coming back in);
+    //   - his minutes in the box score are no more than the game had run when he went out, plus a minute for rounding
+    //     (Garland: 8 minutes, out at 7:35 of game time; Tatum: 30-odd minutes against 12:00);
+    //   - and those minutes have not gone up for OUT_SAID seconds of game time, as this page has read them (`seenMin`,
+    //     kept from the first read of the game): a player who came back at a quarter break and has touched nothing
+    //     since is still adding minutes. After a refresh the words wait until six game minutes have been watched.
+    var OUT_SAID = 360, SEEN_MIN = (state.seenMin = state.seenMin || {});
+    var seenMin = function (p) {
+      if (!live || !p) return;
+      var key = game.id + "|" + p.id, m = Number(p.min), r = SEEN_MIN[key];
+      if (m >= 0 && (!r || m > r.m)) SEEN_MIN[key] = { m: m, t: elapsedNow(game) };
+    };
+    var satSince = function (p, side) {
+      if (!live || !p) return "";
+      var court = onCourtNow(game), cs = court && court[side];
+      if (!cs || cs.has(p.id) || cs.has(String(p.id)) || clockAhead(game)) return "";
+      var P = game.plays || [], out = null, outT = null, k, a;
+      for (k = 0; k < P.length; k++) if (P[k] && P[k].badge === "sub" && String(P[k].playerOutId) === String(p.id)) { a = playAt(P[k]); if (a && (outT == null || a.t >= outT)) { out = P[k]; outT = a.t; } }
+      if (!out || elapsedNow(game) - outT < OUT_SAID) return "";
+      for (k = 0; k < P.length; k++) if (P[k] && String(P[k].playerId) === String(p.id)) { a = playAt(P[k]); if (a && a.t > outT) return ""; }
+      var mins = Number(p.min), seen = SEEN_MIN[game.id + "|" + p.id];
+      if (!(mins >= 0) || mins > outT / 60 + 1) return "";
+      if (!seen || elapsedNow(game) - seen.t < OUT_SAID) return "";
+      var oc = String(out.clock || "").trim();                       // "1.3" in the last minute reads as 0:01
+      if (oc && oc.indexOf(":") < 0 && isFinite(Number(oc))) oc = "0:" + ("0" + Math.floor(Number(oc))).slice(-2);
+      return " · has not played since " + ((out.qtr || "") + " " + oc).trim();
+    };
     // v36: every player's runs, each with its bar (source "box"): one card a player, the run furthest past its bar.
     var mdy = function (d) { return d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + "/" + d.slice(2, 4) : ""; };
     var byPlayer = {};
@@ -3399,6 +3434,7 @@ function teamStake(t, g) {
     if (typeof R.runCard === "function") Object.keys(byPlayer).forEach(function (id) {
       var runs = byPlayer[id], team = runs[0].team, side = team === sides.away ? "away" : "home";
       var p = (box[side] || []).find(function (x) { return x && String(x.id) === String(id); });
+      seenMin(p);   // v118
       var k = "cc-run-" + id + "-" + game.id;
       if (!p || (p.min || 0) < 1) return;                               // a game he doesn't play leaves his runs alone
       // v37: with one of NBA Live's own streak cards up for him tonight, no every-game "extended" card is added to it
@@ -3415,7 +3451,7 @@ function teamStake(t, g) {
       else if (c.kind === "ends") fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: p.name + " (" + team + ") — his run of " + more + r.n + " straight games with " + r.label + since + " ends" + line + also("also ends:", function (x) { return x.label + " in " + x.n + " straight"; }),
         sub: sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else { var nowS = R.nowText(c.now || []);   // v105: tonight's numbers and what the streak needs, no "N short of"
-        fire(k, { type: "streak", icon: "⚠️ STREAK IN DANGER", text: p.name + " (" + team + ") — " + (nowS ? nowS + ", needs " : "needs ") + r.label + " for " + more + c.n1 + " straight games" + (clock ? ", " + clock + " left in " + when : "") + also("also at risk:", function (x) { return x.label + " (" + x.n + " straight)"; }),
+        fire(k, { type: "streak", icon: "⚠️ STREAK IN DANGER", text: p.name + " (" + team + ") — " + (nowS ? nowS + ", needs " : "needs ") + r.label + " for " + more + c.n1 + " straight games" + (clock ? ", " + clock + " left in " + when : "") + also("also at risk:", function (x) { return x.label + " (" + x.n + " straight)"; }) + satSince(p, side),
           sub: sub, live: true, gameId: game.id, gameTag: tag, gameScore: scr }); }
     });
     (D.streaks || []).forEach(function (s) {
@@ -3424,10 +3460,18 @@ function teamStake(t, g) {
       if (s.source === "notes") return;                                 // v36: a notes run with no bar (an older file's) is not carded
       var side = s.team === sides.away ? "away" : "home", team = s.team;
       var p = (box[side] || []).find(function (x) { return x && String(x.id) === String(s.id); });
+      seenMin(p);   // v118
       if (s.tests.length === 1 && s.tests[0] === "play") { playRun(s, p, side, team); return; }
       if (!p || ((p.min || 0) < 1 && !(p.starter && s.tests.indexOf("start") >= 0))) return;   // a game he doesn't play leaves a run alone
       var l = boxLine(p), k = "cc-streak-" + s.id + "-" + game.id, n1 = s.n + 1;
-      if (ownSays(p.name, s.tests)) { if (state.keys[k]) dropCard(k); return; }   // v36: NBA Live's own card tells it
+      // v118 (NBA Live 2026.12.24.2, its notes of 12/24 pasted by the user): this card is no longer held back or taken
+      // down when one of NBA Live's own cards tells the same run (the v36 rule, which still holds for the cc-run card
+      // above). NBA Live now holds its own "N STRAIGHT" card while this key is in ALERT_STORIES, ended or not,
+      // whichever went up first, so there is still one card for one run and it is this one: it says where the run
+      // stands on the all-time list and whose mark is next (12/23: "Stephen Curry … a made three in 109 straight games,
+      // the 7th-longest …; Bogdan Bogdanović's 110 is next" was taken down at 12:30 AM for NBA Live's "109 STRAIGHT").
+      // NBA Live relies on this key, on gameId and on the run being named in the text: tell its chat before changing
+      // any of them (docs/NBA-LIVE.md).
       var met = R.streakMet(s.tests, l), startOnly = s.tests.length === 1 && s.tests[0] === "start";
       var place = "";
       if (s.source === "list" && Array.isArray(s.list)) {
@@ -3447,7 +3491,7 @@ function teamStake(t, g) {
       }
       if (late) {
         var nowS = R.nowText(R.streakNow(s.tests, l));   // v105: tonight's numbers and what the streak needs, no "N short of"
-        fire(k, { type: "streak", icon: "⚠️ STREAK IN DANGER", text: p.name + " (" + team + ") — " + (nowS ? nowS + ", needs " : "needs ") + s.label + " for " + n1 + " straight games" + (clock ? ", " + clock + " left in " + when : ""),
+        fire(k, { type: "streak", icon: "⚠️ STREAK IN DANGER", text: p.name + " (" + team + ") — " + (nowS ? nowS + ", needs " : "needs ") + s.label + " for " + n1 + " straight games" + (clock ? ", " + clock + " left in " + when : "") + satSince(p, side),
           sub: "Command Center · " + ON_FILE(s), live: true, gameId: game.id, gameTag: tag, gameScore: scr });
       }
     });
@@ -3455,7 +3499,12 @@ function teamStake(t, g) {
     // card when he plays a round game (every 50th) or passes a name on the active list; "ends" at the final when his
     // team's box has him not playing. Not every night's game: that would be a card per player per night.
     function playRun(s, p, side, team) {
-      var k = "cc-streak-" + s.id + "-" + game.id, n1 = s.n + 1;
+      // v118 (NBA Live's note of 12/24: "a run from the all-time list and a games-played run share that key, so a player
+      // with both in one game would have one overwrite the other"): the games-played card has its own key,
+      // cc-streak-gp-<player>-<game>, and cc-streak-<player>-<game> is only ever a run of a stat. It could only have
+      // happened on a 50th, 100th… straight game played by a player who also has a run on an all-time list (nobody on
+      // 12/24: one list, one active run, 12 games-played runs).
+      var k = "cc-streak-gp-" + s.id + "-" + game.id, n1 = s.n + 1;
       // v34 (the user, 11/23): a player can get in for a few seconds and leave with 0 minutes and an empty line (Mikal
       // Bridges's debut); the play-by-play still shows him (a substitution or a play of his), so that counts too.
       var on = (p && ((p.min || 0) > 0 || p.starter || ["pts", "reb", "ast", "stl", "blk", "pf", "tpa", "fga", "fta", "to"].some(function (f) { return (Number(p[f]) || 0) > 0; })))

@@ -3825,6 +3825,22 @@ await bridgeChecks(ok, root);
     // part of the page: the bridge must still build it this way, and the published board must still be called p40.
     ok(/`cc-feat-p40-<player id>-<game id>`/.test(nl) && /var k = "cc-feat-" \+ key \+ "-" \+ p\.id \+ "-" \+ gid;/.test(bj) && JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).boards?.p40?.min?.pts === 40,
       "NBA-LIVE.md (0.274.1) names the key of the bridge's 40-point-game card (cc-feat-p40-<player id>-<game id>), as the bridge builds it");
+    // 0.370.110, bridge v118 (NBA Live 2026.12.24.2, its notes of 12/24 pasted by the user: "What I rely on from you, please keep
+    // or tell me first: the key cc-streak-<ESPN player id>-<ESPN game id>, with gameId; the run named in the card's text:
+    // 'three', '20+ points', '30+ points', 'double-double' or 'triple-double'. 'Games played' tells me it is another run …;
+    // state.feat.streaks[] (id, source, tests)"). The page says so, the bridge builds the keys this way, and the files
+    // carry the words and the fields. A day with no run in the published file passes.
+    { const st = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).streaks || [];
+      const lists = Object.values(JSON.parse(fs.readFileSync(path.join(root, "src", "data", "feat-boards-2026-11-21.json"), "utf8")).streaks || {});
+      const word = /three|20\+ points|30\+ points|double-double|triple-double/;
+      ok(/`cc-streak-<ESPN player id>-<ESPN game id>`, with `gameId` on the card/.test(nl) && /`cc-streak-gp-<ESPN player id>-<ESPN game id>`/.test(nl) && /`state\.feat\.streaks\[\]`/.test(nl) && /"three", "20\+ points", "30\+ points",\s+"double-double" and "triple-double"/.test(nl)
+        && /var l = boxLine\(p\), k = "cc-streak-" \+ s\.id \+ "-" \+ game\.id, n1 = s\.n \+ 1;/.test(bj) && /var k = "cc-streak-gp-" \+ s\.id \+ "-" \+ game\.id, n1 = s\.n \+ 1;/.test(bj)
+        && (bj.match(/"cc-streak-" \+/g) || []).length === 1 && (bj.match(/"cc-streak-gp-" \+/g) || []).length === 1 && !/if \(ownSays\(p\.name, s\.tests\)\)/.test(bj)
+        && /state\.feat = d && d\.v === 1 && d\.boards \? d : null;/.test(bj)
+        && lists.length >= 1 && lists.every((S) => word.test(S.label)) && st.filter((x) => x.source === "list").every((x) => word.test(x.label)) && st.filter((x) => x.source === "gp").every((x) => x.label === "a game played" && !word.test(x.label))
+        && st.every((x) => x.id != null && ["list", "box", "gp", "notes"].includes(x.source) && Array.isArray(x.tests) && x.tests.length > 0 && x.tests.every((t) => ["dd", "td", "play", "start"].includes(t) || (t && typeof t.k === "string" && Number.isFinite(t.min)))),
+        "NBA-LIVE.md (0.370.110, bridge v118; NBA Live 2026.12.24.2: \"What I rely on from you, please keep or tell me first\") names the streak card's key with gameId, the games-played card's own key, the words a run is named by and the three fields of state.feat.streaks; the bridge builds the two keys that way and no longer holds the card back for NBA Live's own; every all-time list on file and every list run in the published file is named by one of the words NBA Live looks for, a games-played run by none of them; every run in the published file has its id, a source NBA Live knows and its tests",
+        JSON.stringify({ lists: lists.map((S) => S.label), runs: st.length, sources: [...new Set(st.map((x) => x.source))] })); }
     // 0.274.2: NBA Live 2026.12.07.2 holds its 40-PT RADAR by a card's `chase` (stat "pts", the name, points + need = the
     // mark), so the field's shape is part of the page. Every chase in the bridge comes from chaseOf (or is handed on).
     { const made = bj.split("\n").filter((l) => /\bchase: /.test(l) && !/^\s*(\*|\/\/)/.test(l)), odd = made.filter((l) => !/chaseOf\(|todo\[0\]\.chase/.test(l));
@@ -4008,7 +4024,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 117;/.test(br) && /\{"version": 117\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 118;/.test(br) && /\{"version": 118\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
