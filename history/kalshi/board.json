@@ -47,8 +47,8 @@
   },
   "KXNBATOTALPRECISE": {
    "title": "NBA Total Points Range",
-   "events": 7,
-   "markets": 1834
+   "events": 8,
+   "markets": 2096
   },
   "KXNBATOTAL": {
    "title": "NBA Total",
@@ -223,22 +223,22 @@
   "KXNBAREBPROT": {
    "title": "NBA Player Rebounds Protected",
    "events": 5,
-   "markets": 216
+   "markets": 221
   },
   "KXNBAREB": {
    "title": "NBA Player Rebounds",
    "events": 5,
-   "markets": 204
+   "markets": 216
   },
   "KXNBARACE": {
    "title": "NBA Race to Points",
-   "events": 21,
-   "markets": 42
+   "events": 24,
+   "markets": 48
   },
   "KXNBAPTSPROT": {
    "title": "NBA Player Points Protected",
    "events": 5,
-   "markets": 210
+   "markets": 213
   },
   "KXNBAPTSLEADER": {
    "title": "NBA Game Points Leader",
@@ -248,7 +248,7 @@
   "KXNBAPTS": {
    "title": "NBA Player Points",
    "events": 5,
-   "markets": 197
+   "markets": 210
   },
   "KXNBAPRAPROT": {
    "title": "Pts + Reb + Ast Protected",
@@ -302,8 +302,8 @@
   },
   "KXNBAOT": {
    "title": "NBA Overtime",
-   "events": 7,
-   "markets": 7
+   "events": 8,
+   "markets": 8
   },
   "KXNBAONE3PT": {
    "title": "NBA Players to Make One Three",
@@ -562,8 +562,8 @@
   },
   "KXNBA4Q": {
    "title": "NBA 4th Quarter Winner",
-   "events": 7,
-   "markets": 21
+   "events": 8,
+   "markets": 24
   },
   "KXNBA4D": {
    "title": "Any Player to Record a Quadruple Double",
@@ -587,8 +587,8 @@
   },
   "KXNBA3Q": {
    "title": "NBA 3rd Quarter Winner",
-   "events": 7,
-   "markets": 21
+   "events": 8,
+   "markets": 24
   },
   "KXNBA3PTPROT": {
    "title": "NBA Player Threes Protected",
@@ -598,7 +598,7 @@
   "KXNBA3PT": {
    "title": "NBA Player Threes",
    "events": 5,
-   "markets": 207
+   "markets": 217
   },
   "KXNBA3DPROT": {
    "title": "NBA Player Triple Double Protected",
@@ -622,8 +622,8 @@
   },
   "KXNBA2Q": {
    "title": "NBA 2nd Quarter Winner",
-   "events": 7,
-   "markets": 21
+   "events": 8,
+   "markets": 24
   },
   "KXNBA2NDTEAMDEF": {
    "title": "NBA All-Defensive 2nd Team",
@@ -647,8 +647,8 @@
   },
   "KXNBA2H": {
    "title": "NBA 2nd Half Winner",
-   "events": 7,
-   "markets": 21
+   "events": 8,
+   "markets": 24
   },
   "KXNBA2DSTREAK": {
    "title": "NBA Double Double Streak",
@@ -687,8 +687,8 @@
   },
   "KXNBA1Q": {
    "title": "NBA 1st Quarter Winner",
-   "events": 7,
-   "markets": 21
+   "events": 8,
+   "markets": 24
   },
   "KXNBA1HTOTAL": {
    "title": "NBA 1st Half Total",
@@ -702,8 +702,8 @@
   },
   "KXNBA1H": {
    "title": "NBA 1st Half Winner",
-   "events": 7,
-   "markets": 21
+   "events": 8,
+   "markets": 24
   },
   "KXNBA": {
    "title": "Pro Basketball Champion",
@@ -722,13 +722,13 @@
   }
  },
  "favorites": {
-  "KXNBAWEST1SEED-26": "San Antonio 62%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBAWEST1SEED-26": "San Antonio 62%",
   "KXNBAWEST-27": "San Antonio 40%",
   "KXNBASOUTHWEST-26": "San Antonio 74%",
-  "KXNBASIXTH-27": "Jrue Holiday 34%",
   "KXNBASOUTHEAST-26": "Miami 63%",
-  "KXNBAROY-27": "Darius Acuff Jr. 49%",
+  "KXNBASIXTH-27": "Jrue Holiday 34%",
+  "KXNBAROY-27": "Darius Acuff Jr. 50%",
   "KXNBARECORD-27BEST": "San Antonio 50%",
   "KXNBARECORD-27WORST": "Sacramento 49%",
   "KXNBAPACIFIC-26": "Los Angeles L 92%",
@@ -737,15 +737,15 @@
   "KXNBAMIMP-27": "Davion Mitchell 31%",
   "KXNBAFINMVP-27": "Victor Wembanyama 24%",
   "KXNBAEXEC-27": "Tim Connelly 29%",
-  "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAEAST1SEED-26": "Boston 60%",
+  "KXNBAEAST-27": "Boston 30%",
+  "KXNBAEAST1SEED-26": "Boston 61%",
   "KXNBADPOY-27": "Victor Wembanyama 83%",
-  "KXNBAEAST-27": "Boston 29%",
-  "KXNBACONF-27": "Western Conference 61%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBACOY-27": "Tuomas Iisalo 32%",
-  "KXNBACLUTCH-27": "Jayson Tatum 35%",
+  "KXNBACONF-27": "Western Conference 61%",
+  "KXNBACLUTCH-27": "Jayson Tatum 36%",
+  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAATLANTIC-26": "Boston 73%",
+  "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
   "KXNBA-27": "San Antonio 27%"
  }
 }
