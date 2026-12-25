@@ -6305,6 +6305,17 @@ await bridgeChecks(ok, root);
     "feat boards (0.142): the transcribed boards are sorted, complete rows, each with a one-game name; counts through 11/19 (Basketball-Reference hadn't added 11/20)");
 }
 
+// ---------- 0.370.114: the With / without page by the display rules (site/compare.js) ----------
+{
+  const pw = fs.readFileSync(path.join(root, "docs", "players.html"), "utf8");
+  ok(/<script src="site\/compare\.js" defer><\/script>/.test(pw) && /const C = window\.CCCompare; C\.css\(\);/.test(pw) && /<p class="cc-lead" id="lead"><\/p>/.test(pw) && /<table id="t" class="cc"><\/table>/.test(pw)
+    && !/id="stand"/.test(pw) && !/Stands out<\/b>/.test(pw) && /id="psort"/.test(pw) && /data-s="clear">Clearest</.test(pw) && /id="pshow"/.test(pw) && /Both sides, every number/.test(pw) && /function renderAll\(x\)/.test(pw)
+    && /C\.clarity\(d, Math\.abs\(d \/ t\) \/ Math\.SQRT2, 1, 1\)/.test(pw) && /Math\.abs\(d\) < FLOOR\[k\] \/ 2/.test(pw) && /C\.clarity\(d, 100 \* Math\.sqrt\(pool \* \(1 - pool\)\), sa, sb\)/.test(pw)
+    && /a\.length === \(p\.with\?\.gp \|\| 0\) && b\.length === \(p\.without\?\.gp \|\| 0\)/.test(pw) && /C\.stripHtml\(\{ games: gw, games2: go/.test(pw)
+    && /too few to read much into/.test(pw) && /Luck alone marks about 1 row in 22, and more when one side is only a few games/.test(pw) && /to\.today !== day/.test(pw) && /tonight`, "out"\)/.test(pw) && /teamRow/.test(pw) && /tDiff/.test(pw),
+    "with / without page (0.370.114; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category\"; 12/24: \"Next\"): the Stands out list is a sentence with the count and the names, the table is one stat at a time with its rows marked by the page's own test in the words of every comparison table (a change under half the floor never marked; FG% against what chance gives on that many shots), each game is a dot only when the games found add up to the averages' counts, one or two games without him are said to be too few, luck's share is said, tonight is read only from today's files, and the table of both sides of every number stays behind More");
+}
+
 // ---------- 0.142.6: consecutive games played, from the box scores (the user, 11/23, San Antonio's table) ----------
 {
   const { walkStreak, appeared } = await import("../src/records/gpstreak.js"), { gamesPlayedRuns } = await import("../src/records/featboards.js");

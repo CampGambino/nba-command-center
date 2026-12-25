@@ -97,9 +97,19 @@
   .odd li { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .odd li:last-child { border-bottom: 0; }
   .odd .luck { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  /* 0.370.114: the marked table (site/compare.js). One stat at a time; a change inside the noise is grey. */
+  td.cc-n, #t.cc td.cc-n b { color: var(--faint); font-weight: 500; } #t.cc th.sort { text-decoration: underline dotted; text-underline-offset: 3px; }
+  #t.cc td:nth-child(n+7), #t.cc th:nth-child(n+7) { padding-left: 4px; padding-right: 4px; font-size: 12px; }
+  #t.cc .cc-strip { width: 170px; } #t.cc tr[data-id] { cursor: pointer; }
+  #t.cc small.cc-under { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; white-space: nowrap; }
+  #t.cc td:first-child .cc-badge { display: block; width: fit-content; margin: 3px 0 0; }
+  #t.cc tr.cc-log td { font-size: 12.5px; color: var(--muted); white-space: normal; line-height: 1.6; }
+  details.morec { margin: 0; font-size: 13px; } details.morec[open] { flex-basis: 100%; } details.morec > summary { color: var(--muted); padding: 6px 2px; } details.morec .controls { margin: 6px 0 0; }
+  details.how { display: inline; } details.how[open] { display: block; margin-top: 6px; }
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/compare.js" defer></script>
 </head>
 <body>
 <header>
@@ -123,12 +133,19 @@
   <div class="controls">
     <select id="team"></select>
     <label>Without <select id="out"></select></label>
-    <span class="toggle" id="dir"><button data-d="best" class="on">Biggest rise first</button><button data-d="worst">Biggest drop first</button></span>
+    <label>Stat <select id="stat" aria-label="Stat"></select></label>
+    <span class="toggle" id="psort"><button data-s="gap" class="on">Biggest change</button><button data-s="clear">Clearest</button></span>
+    <details class="morec"><summary>More: the whole table</summary><div class="controls"><span class="toggle" id="pshow"><button data-v="one" class="on">Changes, marked</button><button data-v="all">Both sides, every number</button></span></div></details>
   </div>
+  <!-- 0.370.114 (the display rules, site/compare.js; the user, 12/23: "how can we preserve the complete data and highlight
+       the important data without being too redundant across the website? … it's one that applies to all within that
+       category"; 12/24: "Next"): the Stands out list is a sentence, and the table is one stat at a time with its rows
+       marked in place. The table of both sides of every number is behind "More". -->
+  <p class="cc-lead" id="lead"></p>
   <div class="key" id="summary"></div>
+  <div class="scroll"><table id="t" class="cc"></table></div>
+  <div class="key" id="tnote"></div>
   <div class="key" id="lastn"></div>
-  <div id="stand"></div>
-  <div class="scroll"><table id="t"></table></div>
   </section>
 </main>
 <footer id="foot">"Without" counts games he didn't play (not listed, or 0 minutes) since his first game listed with the team. Averages are per game played by each teammate. Small samples: a 1- or 2-game "without" sample says little. From ESPN box scores.</footer>
@@ -140,9 +157,16 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const TEAMS = ["ATL","BOS","BKN","CHA","CHI","CLE","DAL","DEN","DET","GSW","HOU","IND","LAC","LAL","MEM","MIA","MIL","MIN","NOP","NYK","OKC","ORL","PHI","PHX","POR","SAC","SAS","TOR","UTA","WAS"];
 let file = null, sortKey = "pts", dir = "best";
+const C = window.CCCompare; C.css();
+let stat = new URLSearchParams(location.search).get("stat") || "pts", psort = "gap", pshow = "one", openId = null, TN = null;
+const SAY = { min: "minutes", pts: "points", reb: "rebounds", ast: "assists", fga: "shots", fgp: "FG%", fg3m: "threes", fta: "free throws tried", tov: "turnovers", pm: "plus-minus" };
+const PICK = { min: "Minutes", pts: "Points", reb: "Rebounds", ast: "Assists", fga: "Shots", fgp: "FG%", fg3m: "Threes made", fta: "Free throws tried", tov: "Turnovers", pm: "Plus-minus" };
+const FEWER = { tov: true };
+const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const pnorm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.']/g, "").toLowerCase().trim();
 const f1 = (x) => (x == null ? "–" : x.toFixed(1));
 const pc = (x) => (x == null ? "–" : (x * 100).toFixed(1));
-const sg = (x) => (x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(1));
+const sg = (x) => (x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1));
 // [key, label, value, format]: shown as with / without / change
 const STATS = [["min", "MIN", f1], ["pts", "PTS", f1], ["reb", "REB", f1], ["ast", "AST", f1], ["fga", "FGA", f1], ["fgp", "FG%", pc], ["fg3m", "3PM", f1], ["fta", "FTA", f1], ["tov", "TOV", f1], ["pm", "+/-", f1]];
 const ratio = (k) => k === "fgp";
@@ -155,17 +179,86 @@ async function loadTeam() {
   const r = roster(file).filter((p) => p.gp > 0);
   $("out").innerHTML = r.map((p) => `<option value="${p.id}">${esc(p.name)} · ${p.mpg.toFixed(1)} mpg · missed ${p.missed}</option>`).join("");
   const firstMissed = r.find((p) => p.missed > 0 && p.mpg >= 15);
+  // 0.370.114: a regular who is out tonight and has missed games is the one the page opens on
+  const outTn = TN ? r.filter((p) => p.missed > 0 && p.mpg >= 15 && TN.out.has(`${t}|${pnorm(p.name)}`)).sort((a, b) => b.mpg - a.mpg)[0] : null;
+  if (TN) for (const o of $("out").options) { const st = TN.out.get(`${t}|${pnorm(o.textContent.split(" · ")[0])}`); if (st) o.textContent += ` · ${st.toLowerCase()} tonight`; }
   // 0.189.0: the Player page's "With / without him" names him (?out= an ESPN id or a name), on his team
   const want = new URLSearchParams(location.search).get("out"), fold = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const asked = want ? r.find((p) => p.id === want || fold(p.name) === fold(want)) : null;
-  if (asked && t === (new URLSearchParams(location.search).get("team") || t)) $("out").value = asked.id; else if (firstMissed) $("out").value = firstMissed.id;
+  if (asked && t === (new URLSearchParams(location.search).get("team") || t)) $("out").value = asked.id; else if (outTn) $("out").value = outTn.id; else if (firstMissed) $("out").value = firstMissed.id;
   render();
 }
-function render() {
-  const x = withWithout(file, $("out").value);
-  if (!x) { $("t").innerHTML = ""; $("summary").textContent = ""; $("stand").innerHTML = ""; return; }
-  const tw = x.team.with, two = x.team.without;
-  $("summary").innerHTML = `<b>${file.team} with ${esc(x.out.name)}</b>: ${tw.w}-${tw.l}, average margin ${sg(tw.margin)} (${x.games.with} game${x.games.with === 1 ? "" : "s"}) · <b>without</b>: ${x.games.without ? `${two.w}-${two.l}, average margin ${sg(two.margin)} (${x.games.without} game${x.games.without === 1 ? "" : "s"}: ${x.games.withoutDates.join(", ")})` : "no games missed yet"}.`;
+// 0.370.114: how clear a teammate's change is, in the words of every comparison table (site/compare.js). A counting
+// stat keeps the page's own test since 0.201.0: the change against what his game-to-game swings give by chance on that
+// many games, each side's spread at least FLOOR, and nothing under half that floor is marked. A percentage is set
+// against what chance gives on that many shots (it was a flat 8 points with 3+ games and 5+ shots a game a side;
+// those floors stay).
+function clar(p, k) {
+  const d = diff(p, k), A = p.with, B = p.without;
+  if (d == null || !A || !B) return null;
+  if (k === "fgp") {
+    const sa = A.fga * A.gp, sb = B.fga * B.gp, pool = sa + sb > 0 ? (A.fgp * sa + B.fgp * sb) / (sa + sb) : null;
+    if (!(B.gp >= 3) || A.fga < 5 || B.fga < 5 || !(pool > 0 && pool < 1)) return null;
+    return C.clarity(d, 100 * Math.sqrt(pool * (1 - pool)), sa, sb);
+  }
+  if (!(k in FLOOR)) return null;
+  const t = tDiff({ m: B[k], s: B.sd?.[k], n: B.gp }, { m: A[k], s: A.sd?.[k], n: A.gp }, FLOOR[k]);
+  const c = t && d ? C.clarity(d, Math.abs(d / t) / Math.SQRT2, 1, 1) : C.clarity(d, FLOOR[k], A.gp, B.gp);
+  return c && Math.abs(d) < FLOOR[k] / 2 && c.level > 0 ? { ...c, level: 0, word: "noise", clear: false, noise: true, small: true } : c;
+}
+// The games on each side, by the split withWithout() made: he played, or the game is one of its "without" dates.
+function gamesOf(x) {
+  const WD = new Set(x.games.withoutDates), im = file.keys.indexOf("min"), on = (g, id) => (g.pl[id]?.[im] ?? 0) > 0;
+  const gs = [...file.games].sort((a, b) => a.d.localeCompare(b.d));
+  return { w: gs.filter((g) => on(g, x.out.id)), wo: gs.filter((g) => WD.has(g.d)), on };
+}
+function renderOne(x) {
+  const S = STATS.find((q) => q[0] === stat) || STATS[1], k = S[0], fmt = S[2], G = gamesOf(x), ix = file.keys.indexOf(k), OTH = STATS.filter((q) => q[0] !== k);
+  const rows = x.players.map((p) => {
+    let gw = null, go = null;
+    if (ix >= 0 && k !== "fgp") {   // each game is drawn only when the games found add up to the averages' own counts
+      const a = G.w.filter((g) => G.on(g, p.id)), b = G.wo.filter((g) => G.on(g, p.id));
+      const lab = (g) => ({ v: g.pl[p.id][ix], label: `${md(g.d)} ${g.home ? "vs" : "at"} ${g.opp} ${g.pl[p.id][ix]}` });
+      if (a.length === (p.with?.gp || 0) && b.length === (p.without?.gp || 0)) { gw = a.map(lab); go = b.map(lab); }
+    }
+    return { p, d: diff(p, k), c: clar(p, k), gw, go };
+  });
+  const judged = rows.filter((r) => r.c), hot = judged.filter((r) => r.c.clear);
+  rows.sort(psort === "clear" ? (a, b) => (b.c ? Math.abs(b.c.t) : -1) - (a.c ? Math.abs(a.c.t) : -1) || Math.abs(b.d || 0) - Math.abs(a.d || 0)
+    : (a, b) => (a.d == null) - (b.d == null) || !a.c - !b.c || Math.abs(b.d || 0) - Math.abs(a.d || 0));
+  const all = rows.flatMap((r) => [...(r.gw || []), ...(r.go || [])].map((g) => g.v)), lo = Math.min(0, ...all), hi = Math.max(1, ...all);
+  const cls = (d, c, o) => (!c || c.noise ? "cc-n" : c.clear ? ((d > 0) !== !!FEWER[o] ? "hi" : "lo") + (c.level === 3 ? " strong" : "") : "");
+  const head = `<tr><th>Teammate</th><th class="num">With</th><th class="num">Without</th><th class="num">Change</th><th>How clear</th><th>${k === "fgp" ? "" : "His games: ● with, ○ without"}</th>${OTH.map((q) => `<th class="num sort" data-k="${q[0]}" title="Show ${SAY[q[0]]}">${q[1]}</th>`).join("")}</tr>`;
+  const TL = x.team.line, tv = (side, o) => (o === "min" ? null : TL?.[side]?.[o] ?? null), tdf = (o) => { const a = tv("with", o), b = tv("without", o); return a == null || b == null ? null : o === "fgp" ? (b - a) * 100 : b - a; };
+  const teamRow = TL?.with && TL?.without ? `<tr class="lg cc-lg"><td><b>${file.team} (team)</b><small class="cc-under">${TL.with.gp} with · ${TL.without.gp} without</small></td><td class="num">${fmt(tv("with", k))}</td><td class="num">${fmt(tv("without", k))}</td><td class="num">${tdf(k) == null ? "–" : sg(tdf(k))}</td><td></td><td></td>${OTH.map(([o]) => `<td class="num cc-n">${tdf(o) == null ? "–" : sg(tdf(o))}</td>`).join("")}</tr>` : "";
+  const body = rows.map(({ p, d, c, gw, go }) => {
+    const st = TN?.out.get(`${file.team}|${pnorm(p.name)}`);
+    return `<tr class="${c?.clear ? "cc-hot" : ""}" data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b>${st ? " " + C.badgeHtml(`${st.toLowerCase()} tonight`, "out") : ""}<small class="cc-under">${p.with?.gp || 0} with · ${p.without?.gp || 0} without</small></td>`
+      + `<td class="num">${fmt(p.with?.[k] ?? null)}</td><td class="num">${fmt(p.without?.[k] ?? null)}</td><td class="num ${cls(d, c, k)}"><b>${d == null ? "–" : sg(d)}</b></td>`
+      + `<td>${d == null ? "" : C.clarityHtml(c, c?.small ? { title: `Under the smallest change counted for ${SAY[k]} (${(FLOOR[k] / 2).toFixed(1)})` } : {})}</td>`
+      + `<td>${gw ? C.stripHtml({ games: gw, games2: go, usual: p.with?.[k], sd: p.with?.sd?.[k], min: lo, max: hi, esc }) : ""}</td>`
+      + OTH.map(([o]) => { const dd = diff(p, o); return `<td class="num ${cls(dd, clar(p, o), o)}">${dd == null ? "–" : sg(dd)}</td>`; }).join("") + "</tr>"
+      + (openId === p.id && gw ? `<tr class="cc-log"><td colspan="${6 + OTH.length}"><b>With ${esc(x.out.name)}</b> (${gw.length}): ${gw.map((g) => esc(g.label)).join(" · ") || "none"}<br><b>Without</b> (${go.length}): ${go.map((g) => esc(g.label)).join(" · ") || "none"}</td></tr>` : "");
+  }).join("");
+  $("t").className = "cc"; $("t").innerHTML = head + teamRow + body;
+  // the sentence that was the Stands out list
+  const nm = esc(x.out.name), nW = x.games.without, gms = `${nW} game${nW === 1 ? "" : "s"}`;
+  const tn = TN?.out.get(`${file.team}|${pnorm(x.out.name)}`), opp = TN?.opp[file.team];
+  const say = (r) => `${esc(r.p.name)} ${sg(r.d)}`, up = hot.filter((r) => r.d > 0).sort((a, b) => b.d - a.d), dn = hot.filter((r) => r.d < 0).sort((a, b) => a.d - b.d);
+  $("lead").innerHTML = (!nW ? `<b>${nm}</b> has not missed a game since his first with ${file.team}, so there is nothing to set against.`
+    : !judged.length ? `Without <b>${nm}</b> (${gms}): too few games to judge any teammate's ${SAY[k]}.`
+    : `Without <b>${nm}</b> (${gms}), <b>${hot.length} of ${judged.length}</b> teammates ${hot.length === 1 ? "has" : "have"} ${SAY[k]} clearly apart from ${hot.length === 1 ? "his" : "their"} games with him${hot.length ? `: ${[...up, ...dn].map(say).join(", ")}` : ""}.`)
+    + (nW && nW < 3 && judged.length ? ` <b>${nW === 1 ? "One game is" : "Two games are"} too few to read much into.</b>` : "")
+    + (tn && opp ? ` He is listed ${esc(tn)} tonight (${esc(opp)}).` : "");
+  $("tnote").innerHTML = `${rows.length} teammates; ${psort === "clear" ? "the clearest" : "the biggest change"} first. <details class="how"><summary>How this is counted</summary>`
+    + `Change: his average without ${nm} minus his average with him, over the games each played. How clear: the change against what his own game-to-game swings give by chance on that many games (each side's spread is taken as at least a floor: ${FLOOR.pts} points, ${FLOOR.reb} rebounds, ${FLOOR.ast} assists, ${FLOOR.min} minutes). 2 times or more is solid and the row is marked, 3 is strong; a change under half the floor is never marked. FG% is set against what chance gives on that many shots, with 3+ games without him and 5+ shots a game on each side. Luck alone marks about 1 row in 22, and more when one side is only a few games, so a single marked row can be chance. `
+    + `Dots: each of his games, filled with ${nm} and open without; the tick is his average with him and the band his usual range. Tap a row for the games, a stat's heading to see that stat.</details>`;
+  document.querySelectorAll("#t th.sort").forEach((el) => el.onclick = () => setStat(el.dataset.k));
+  document.querySelectorAll("#t tr[data-id]").forEach((el) => el.onclick = () => { openId = openId === el.dataset.id ? null : el.dataset.id; render(); });
+}
+function setStat(k2) { stat = k2; $("stat").value = k2; openId = null; render(); }
+// The table as it was: both sides of every number, a change coloured when it is beyond his usual swings.
+function renderAll(x) {
   const sign = dir === "best" ? 1 : -1;
   const list = [...x.players].sort((a, b) => { const p = diff(a, sortKey), q = diff(b, sortKey); if (p == null && q == null) return (b.with?.min || 0) - (a.with?.min || 0); if (p == null) return 1; if (q == null) return -1; return sign * (q - p); });
   const head1 = `<tr><th rowspan="2">Teammate</th><th class="num" rowspan="2">GP with / without</th>${STATS.map(([k, l]) => `<th class="num sort ${sortKey === k ? "on" : ""}" colspan="3" data-k="${k}" style="text-align:center">${l}${sortKey === k ? (dir === "best" ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
@@ -187,14 +280,17 @@ function render() {
   const TL = x.team.line, teamRow = TL?.with && TL?.without ? `<tr class="lg"><td><b>${file.team} (team)</b></td><td class="num">${TL.with.gp} / ${TL.without.gp}</td>${STATS.map(([k, , fmt]) => {
     const a = k === "min" ? null : TL.with[k], b = k === "min" ? null : TL.without[k], d = a == null || b == null ? null : k === "fgp" ? (b - a) * 100 : b - a;
     return `<td class="num">${fmt(a)}</td><td class="num">${fmt(b)}</td><td class="num">${d == null ? "–" : sg(d)}</td>`; }).join("")}</tr>` : "";
-  $("t").innerHTML = head1 + head2 + teamRow + body;
-  const share = (p) => Math.min(1, Math.max(p.with?.min || 0, p.without?.min || 0) / 30);
-  const so = x.players.flatMap((p) => ["pts", "reb", "ast", "min", "fg3m", "fta"].map((k) => ({ p, k, t: sure(p, k) }))).filter((o) => Math.abs(o.t) >= 2)
-    .map((o) => ({ ...o, w: Math.abs(o.t) * share(o.p) })).sort((a, b) => b.w - a.w).filter((o, i, a) => a.findIndex((q) => q.p === o.p) === i).slice(0, 5);
-  const WORD = { pts: "points", reb: "rebounds", ast: "assists", min: "minutes", fg3m: "threes", fta: "free throw attempts" };
-  $("stand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map(({ p, k, t }) => `<li><b>${esc(p.name)}</b>: ${f1(p.without[k])} ${WORD[k]} a game without ${esc(x.out.name)} (${p.without.gp} game${p.without.gp === 1 ? "" : "s"}), ${f1(p.with[k])} with him (${p.with.gp}): ${sg(p.without[k] - p.with[k])}, beyond his usual swings (t ${Math.abs(t).toFixed(1)})</li>`).join("")}</ul></div>` : "";
+  $("t").className = ""; $("t").innerHTML = head1 + head2 + teamRow + body;
+  $("lead").textContent = ""; $("tnote").textContent = "A change is coloured when it is beyond his usual swings. Tap a stat to sort by its change; tap again to flip.";
+  document.querySelectorAll("th.sort").forEach((el) => el.onclick = () => { if (sortKey === el.dataset.k) dir = dir === "best" ? "worst" : "best"; else { sortKey = el.dataset.k; dir = "best"; } render(); });
+}
+function render() {
+  const x = withWithout(file, $("out").value);
+  if (!x) { $("t").innerHTML = ""; $("summary").textContent = ""; $("lead").textContent = ""; $("tnote").textContent = ""; return; }
+  const tw = x.team.with, two = x.team.without;
+  $("summary").innerHTML = `<b>${file.team} with ${esc(x.out.name)}</b>: ${tw.w}-${tw.l}, average margin ${sg(tw.margin)} (${x.games.with} game${x.games.with === 1 ? "" : "s"}) · <b>without</b>: ${x.games.without ? `${two.w}-${two.l}, average margin ${sg(two.margin)} (${x.games.without} game${x.games.without === 1 ? "" : "s"}: ${x.games.withoutDates.map(md).join(", ")})` : "no games missed yet"}.`;
+  if (pshow === "all") renderAll(x); else renderOne(x);
   renderLastN();
-  document.querySelectorAll("th.sort").forEach((el) => el.onclick = () => { if (sortKey === el.dataset.k) dir = dir === "best" ? "worst" : "best"; else { sortKey = el.dataset.k; dir = "best"; } sync(); render(); });
 }
 // 0.146.0: the team in his last N games played, beside the team's own last N (they differ when he has missed time).
 let lastN = 10;
@@ -211,13 +307,28 @@ function renderLastN() {
     + (x.averages ? ` · his line: ${f1(x.averages.pts)} pts, ${f1(x.averages.reb)} reb, ${f1(x.averages.ast)} ast in ${f1(x.averages.min)} min` : "");
   $("lastnSel").onchange = (e) => { lastN = +e.target.value; renderLastN(); };
 }
-function sync() { document.querySelectorAll("#dir button").forEach((b) => b.classList.toggle("on", b.dataset.d === dir)); }
-document.querySelectorAll("#dir button").forEach((b) => b.onclick = () => { dir = b.dataset.d; sync(); render(); });
+$("stat").innerHTML = STATS.map(([k]) => `<option value="${k}">${PICK[k]}</option>`).join("");
+if (!STATS.some(([k]) => k === stat)) stat = "pts";
+$("stat").value = stat; $("stat").onchange = (e) => setStat(e.target.value);
+document.querySelectorAll("#psort button").forEach((b) => b.onclick = () => { psort = b.dataset.s; document.querySelectorAll("#psort button").forEach((q) => q.classList.toggle("on", q === b)); render(); });
+document.querySelectorAll("#pshow button").forEach((b) => b.onclick = () => { pshow = b.dataset.v; document.querySelectorAll("#pshow button").forEach((q) => q.classList.toggle("on", q === b)); render(); });
+// 0.370.114: tonight, when the files are today's: who is listed Out or Doubtful, and each team's opponent
+async function tonightInfo() {
+  try {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3));
+    const [to, inj] = await Promise.all(["tonight", "injuries"].map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json())));
+    if (!to || to.today !== day || !(to.games || []).length) return;
+    const opp = {}, out = new Map();
+    for (const g of to.games) { opp[g.away] = `at ${g.home}`; opp[g.home] = `vs ${g.away}`; }
+    if (inj && inj.date === day) for (const p of inj.players || []) if (/^(out|doubtful)/i.test(p.status || "") && opp[p.team]) out.set(`${p.team}|${pnorm(p.name)}`, /^out/i.test(p.status) ? "Out" : "Doubtful");
+    TN = { opp, out };
+  } catch { /* the page stands without tonight */ }
+}
 $("team").innerHTML = TEAMS.map((t) => `<option>${t}</option>`).join("");
 $("team").value = new URLSearchParams(location.search).get("team") || "PHI";
 $("team").onchange = loadTeam;
 $("out").onchange = render;
-loadTeam().catch((e) => { $("summary").textContent = "Couldn't load the data: " + e.message; });
+tonightInfo().then(loadTeam).catch((e) => { $("summary").textContent = "Couldn't load the data: " + e.message; });
 
 // ---- One player with / without another (GameFlow's with / without a teammate, 0.58): any two players in the league ----
 const SUB_TEAM = $("sub").textContent;
