@@ -8,7 +8,7 @@
   "KXNBAWINS": {
    "title": "Pro Basketball Win Totals",
    "events": 30,
-   "markets": 287
+   "markets": 285
   },
   "KXNBAWINMARGIN": {
    "title": "NBA Win Margin",
@@ -103,12 +103,12 @@
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
    "events": 5,
-   "markets": 120
+   "markets": 121
   },
   "KXNBASTL": {
    "title": "NBA Player Steals",
    "events": 5,
-   "markets": 120
+   "markets": 121
   },
   "KXNBASTATLEADER": {
    "title": "NBA Regular Season League Leader",
@@ -253,7 +253,7 @@
   "KXNBAPTSDAYLEADER": {
    "title": "NBA Points Leader of the Day",
    "events": 1,
-   "markets": 45
+   "markets": 46
   },
   "KXNBAPTS": {
    "title": "NBA Player Points",
@@ -467,13 +467,13 @@
   },
   "KXNBAESCALATORPTS": {
    "title": "NBA Player Points Escalator",
-   "events": 4,
-   "markets": 21
+   "events": 5,
+   "markets": 25
   },
   "KXNBAESCALATOR3PT": {
    "title": "NBA Player Threes Escalator",
-   "events": 4,
-   "markets": 18
+   "events": 5,
+   "markets": 22
   },
   "KXNBAEFINMVP": {
    "title": "NBA Eastern Conference Finals MVP",
@@ -752,30 +752,30 @@
   }
  },
  "favorites": {
-  "KXNBAWEST1SEED-26": "San Antonio 62%",
   "KXNBAWFINMVP-27": "Victor Wembanyama 22%",
+  "KXNBAWEST1SEED-26": "San Antonio 62%",
   "KXNBAWEST-27": "San Antonio 40%",
-  "KXNBASOUTHWEST-26": "San Antonio 74%",
   "KXNBASOUTHEAST-26": "Miami 63%",
   "KXNBASIXTH-27": "Jrue Holiday 34%",
-  "KXNBAROY-27": "Darius Acuff Jr. 49%",
+  "KXNBASOUTHWEST-26": "San Antonio 74%",
+  "KXNBAROY-27": "Darius Acuff Jr. 48%",
   "KXNBARECORD-27BEST": "San Antonio 50%",
   "KXNBARECORD-27WORST": "Sacramento 49%",
   "KXNBANORTHWEST-26": "Minnesota 58%",
   "KXNBAPACIFIC-26": "Los Angeles L 93%",
-  "KXNBAMVP-27": "Victor Wembanyama 71%",
   "KXNBAMIMP-27": "Davion Mitchell 33%",
+  "KXNBAMVP-27": "Victor Wembanyama 71%",
   "KXNBAFINMVP-27": "Victor Wembanyama 22%",
-  "KXNBAEXEC-27": "Tim Connelly 29%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 32%",
-  "KXNBAEAST1SEED-26": "Boston 63%",
+  "KXNBAEXEC-27": "Tim Connelly 29%",
   "KXNBAEAST-27": "Boston 29%",
-  "KXNBACOY-27": "Tuomas Iisalo 32%",
+  "KXNBAEAST1SEED-26": "Boston 63%",
+  "KXNBADPOY-27": "Victor Wembanyama 83%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACENTRAL-26": "Detroit 80%",
-  "KXNBADPOY-27": "Victor Wembanyama 83%",
   "KXNBACLUTCH-27": "Luka Dončić 32%",
-  "KXNBAATLANTIC-26": "Boston 74%",
+  "KXNBACOY-27": "Tuomas Iisalo 32%",
+  "KXNBAATLANTIC-26": "Boston 73%",
   "KXNBA-27": "San Antonio 27%"
  }
 }
