@@ -5,7 +5,7 @@
  * against the same opponent each time?"). Each is a general rule, for every team and player:
  *
  *   noRuns         a team (10+ games) without two straight wins, or without two straight losses, this season
- *   longWindow     a team's record over its last 11-20 games when it's far from even ("3-11 in its last 14")
+ *   longWindow     a team's record over its latest 5 to 25 games, when a stretch that lopsided is rare for a team with its record (0.370.118)
  *   quarterMarks   last night: a team's most (or fewest) points in a quarter this season, scored or allowed
  *   seasonTies     last night: a player who tied his season high (8+ games, above a floor)
  *   closeGames     tonight: both teams' records in close games, when they sit far apart
@@ -20,7 +20,7 @@
 import { nick, ord, md } from "../text.js";
 import { leadNets } from "./national.js";
 
-export const GAP = { minGames: 10, windowFrom: 11, windowTo: 20, windowGap: 8, drought: 8, flipRun: 2, tieMin: 8 };
+export const GAP = { minGames: 10, windowFrom: 5, windowTo: 25, windowBefore: 5, windowLuck: 0.25, windowDraws: 400, drought: 8, flipRun: 2, tieMin: 8 };
 const COL = { pts: 3, fg3m: 6, reb: 10, ast: 11, stl: 13, blk: 14 };
 const FLOOR = { pts: 25, reb: 12, ast: 10, fg3m: 5, stl: 4, blk: 4 };
 const UNIT = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks" };
@@ -58,24 +58,62 @@ export function noRuns({ rows, slate = [] } = {}) {
   return out;
 }
 
-export function longWindow({ rows, slate = [] } = {}) {
+// 0.370.118 (the user, 12/25, 12:50 AM, of the six things to reconsider: "go with 1 and 2", and of this rule, 1:09 AM: "A").
+// 1 is the stats the night's coverage ran that the site did not have, repeat kinds first; a team's record over a stretch
+// other than its last 10 was missed seven times from 11/29 to 12/22. 2 is a luck count for every rule. This rule took a
+// stretch of 11 to 20 games with 8 more wins than losses (or the reverse); the coverage's are often 5 to 10 games, and by
+// a shuffle of the team's own results most of those are ordinary ("won 5 of its last 6" for Dallas: 4 times in 5). "A" is
+// a line only for a stretch luck rarely gives. Of every stretch of GAP.windowFrom to GAP.windowTo games that ends with
+// the team's last game (GAP.windowBefore games left before it; not all wins or all losses, which is a streak line's),
+// the one whose wins are least likely when the season's results are put in random order (windowTail). Looking at twenty
+// lengths finds something lopsided more often than one would, so the line's `chance` is counted: the team's results are
+// shuffled GAP.windowDraws times and the same search run on each (the same shuffles every build: the seed is the team
+// and its record). A line is made at GAP.windowLuck or less. Every number here is Claude's.
+const LNF = [0], lnFact = (n) => { for (let i = LNF.length; i <= n; i++) LNF[i] = LNF[i - 1] + Math.log(i); return LNF[n]; };
+const lnC = (n, k) => lnFact(n) - lnFact(k) - lnFact(n - k);
+/** The chance that n games drawn from a season of G games with W wins hold w wins or more (hot) or w or fewer. */
+export function windowTail(G, W, n, w, hot) {
+  let p = 0;
+  for (let k = Math.max(0, n - (G - W)); k <= Math.min(n, W); k++) if (hot ? k >= w : k <= w) p += Math.exp(lnC(W, k) + lnC(G - W, n - k) - lnC(G, n));
+  return Math.min(1, p);
+}
+/** The latest stretch furthest from the team's own record: { n, w, hot, p } or null. `wins` is oldest first. */
+export function bestWindow(wins) {
+  const G = wins.length, W = wins.filter(Boolean).length; let best = null, w = wins.slice(G - GAP.windowFrom + 1).filter(Boolean).length;
+  for (let n = GAP.windowFrom; n <= Math.min(GAP.windowTo, G - GAP.windowBefore); n++) {
+    w += wins[G - n] ? 1 : 0;
+    if (w === n || w === 0 || w * G === W * n) continue;
+    const hot = w * G > W * n, p = windowTail(G, W, n, w, hot);
+    if (!best || p < best.p - 1e-12) best = { n, w, hot, p };
+  }
+  return best;
+}
+/** How often a team with this record shows a latest stretch at least this lopsided when its results are in random order. */
+export function windowChance(wins, best, seedText) {
+  let h = 2166136261; for (const c of String(seedText)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => { h |= 0; h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let hit = 0; const a = [...wins];
+  for (let d = 0; d < GAP.windowDraws; d++) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const b = bestWindow(a); if (b && b.p <= best.p + 1e-12) hit++;
+  }
+  return (hit + 1) / (GAP.windowDraws + 1);
+}
+export function longWindow({ rows, slate = [], told = [] } = {}) {
   const T = teamGames(rows), out = [];
   for (const g of slate || []) for (const t of [g.away, g.home]) {
-    const gs = T[t] || [];
-    let best = null;
-    for (let n = GAP.windowFrom; n <= Math.min(GAP.windowTo, gs.length - 1); n++) {
-      const win = gs.slice(-n), w = win.filter((x) => x.win).length, l = n - w;
-      if (Math.abs(w - l) < GAP.windowGap) continue;
-      // the stretch says something the season doesn't: its share is 15+ points from the record before it
-      const before = gs.slice(0, -n), bw = before.filter((x) => x.win).length;
-      if (before.length < 5 || Math.abs(w / n - bw / before.length) < 0.15) continue;   // a window that is nearly the season is the season
-      const s = Math.abs(w - l) + n / 100;
-      if (!best || s > best.s) best = { s, n, w, l, from: win[0].d, bw, bl: before.length - bw };
-    }
+    const gs = T[t] || [], wins = gs.map((x) => !!x.win), best = bestWindow(wins);
     if (!best) continue;
-    out.push({ kind: "span", team: t, player: null, key: `window|${t}`,
-      text: `The ${nick(t)} are ${best.w}-${best.l} in their last ${best.n} games (since ${md(best.from)})${best.bw + best.bl ? `, after ${best.bw}-${best.bl} before that` : ""}`,
-      score: Math.round((2.8 + Math.min(0.8, (Math.abs(best.w - best.l) - GAP.windowGap) / 6)) * 100) / 100 });
+    const chance = windowChance(wins, best, `${t}|${wins.length}|${wins.filter(Boolean).length}`);
+    if (chance > GAP.windowLuck) continue;
+    const win = gs.slice(-best.n), before = gs.slice(0, -best.n), bw = before.filter((x) => x.win).length;
+    // the team's turn line already tells this stretch, or one that began inside it ("5-2 since 12/10" inside "8-12 in
+    // their last 20"): `told` is those lines, each with `from`, the day its latest stretch began
+    if (told.some((l) => l.team === t && l.from && Date.parse(l.from) >= Date.parse(win[0].d) - 3 * 864e5)) continue;
+    out.push({ kind: "span", team: t, player: null, key: `window|${t}`, chance: +chance.toFixed(3),
+      text: `The ${nick(t)} are ${best.w}-${best.n - best.w} in their last ${best.n} games (since ${md(win[0].d)}), after ${bw}-${before.length - bw} before that`,
+      // 3.0 at 1 in 4, 3.8 at 1 in 100 or rarer (the old rule gave 2.8 to 3.6 by wins over losses; fewer lines pass now)
+      score: Math.round((3 + 0.8 * Math.min(1, Math.max(0, (-Math.log10(chance) - 0.6) / 1.4))) * 100) / 100 });
   }
   return out;
 }

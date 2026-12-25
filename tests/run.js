@@ -16604,6 +16604,44 @@ fs.mkdirSync(snapDir, { recursive: true });
     "the replay tool (0.370.117): tools/replay/bridge-replay.mjs reads another clone (ROOT), a run file built by other code (FEATLIVE), refreshes with and without the browser's store (REFRESH_AT, REFRESH_WIPE), a late play-by-play (LAG) and a wrong box score (BAD), each said in its header, and writes the cards standing at the end; by default it reads the repo it is in");
 }
 
+{
+  // 0.370.118 (the user, 12/25, 12:50 AM: "go with 1 and 2": the coverage's misses first, and a luck count for every rule; 1:09 AM, of this rule: "A"):
+  // a team's record over its latest stretch is a line only when a shuffle of its own results rarely gives one that lopsided
+  const G118 = await import("../src/situations/gaps.js"), T118 = await import("../src/anticipate/tonight.js");
+  const day = (i) => new Date(Date.UTC(2026, 9, 20) + i * 864e5).toISOString().slice(0, 10);
+  const games = (team, wins) => wins.map((w, i) => ({ id: `${team}${i}`, d: day(i), h: team, a: `Q${team}`, hs: w ? 110 : 100, as: w ? 100 : 110 }));
+  const W = true, L = false, rep = (pat, n) => Array.from({ length: n }, (_, i) => pat[i % pat.length]);
+  const hot = [...rep([W, L], 12), W, W, W, L, W, W, W, W, W, W], steady = rep([W, W, W, W, L], 30), cold = [...rep([W, W, L], 12), L, L, L, W, L, L, L, L];
+  const rows118 = [...games("HOT", hot), ...games("STD", steady), ...games("CLD", cold), ...games("OFF", hot)], slate118 = [{ away: "HOT", home: "STD" }, { away: "CLD", home: "QQQ" }];
+  const out118 = G118.longWindow({ rows: rows118, slate: slate118 }), again = G118.longWindow({ rows: rows118, slate: slate118 }), by = Object.fromEntries(out118.map((l) => [l.team, l]));
+  const toldIn = G118.longWindow({ rows: rows118, slate: slate118, told: [{ team: "HOT", key: "turn|HOT", from: day(hot.length - 4) }, { team: "CLD", key: "turn|CLD", from: day(2) }] }).map((l) => l.team);
+  const shape = /^The \S.* are (\d+)-(\d+) in their last (\d+) games \(since \d{1,2}\/\d{1,2}\), after (\d+)-(\d+) before that$/;
+  const m = (l) => shape.exec(l?.text || "")?.slice(1).map(Number);
+  ok(Math.abs(G118.windowTail(10, 5, 5, 5, true) - 1 / 252) < 1e-12 && Math.abs(G118.windowTail(10, 5, 5, 0, false) - 1 / 252) < 1e-12 && Math.abs(G118.windowTail(22, 15, 10, 0, true) - 1) < 1e-9
+    && G118.bestWindow(hot)?.hot === true && G118.bestWindow(cold)?.hot === false && G118.bestWindow(rep([W], 20)) === null && G118.bestWindow(hot.slice(0, 9)) === null,
+    "a team's stretch (0.370.118): the chance of w wins or more in n games drawn from the team's own season is exact (5 of 5 from a 5-5 team: 1 in 252), a stretch is up or down against the team's own record, and there is none for a team with nothing but wins or with too few games before it",
+    JSON.stringify([G118.windowTail(10, 5, 5, 5, true), G118.bestWindow(hot), G118.bestWindow(cold)]));
+  ok(JSON.stringify(out118) === JSON.stringify(again) && by.HOT && by.CLD && !by.STD && !by.OFF && out118.every((l) => l.kind === "span" && l.key === `window|${l.team}` && l.chance > 0 && l.chance <= G118.GAP.windowLuck && l.score >= 3 && l.score <= 3.8)
+    && m(by.HOT) && m(by.HOT)[0] > m(by.HOT)[1] && m(by.HOT)[1] > 0 && m(by.HOT)[2] >= 5 && m(by.HOT)[2] <= 25 && m(by.HOT)[0] + m(by.HOT)[1] === m(by.HOT)[2] && m(by.HOT)[2] + m(by.HOT)[3] + m(by.HOT)[4] === hot.length
+    && m(by.CLD) && m(by.CLD)[0] < m(by.CLD)[1] && m(by.CLD)[0] > 0 && JSON.stringify(toldIn) === '["CLD"]',
+    "a team's stretch (0.370.118; the user, 12/25: \"go with 1 and 2\", and \"A\"): a team that was even and has won 9 of 10 gets its line, and so does one that has lost 7 of 8 after winning two of three; a team that wins four of five all season gets none for winning 8 of its last 10; a team not playing tonight gets none; the stretch is not all wins or all losses, its games and the games before it add up to the season, and the same rows give the same lines twice (the shuffles are seeded); a team whose turn line began inside the stretch gets no second line for it, and one whose turn began weeks before it keeps its line",
+    JSON.stringify({ lines: out118.map((l) => [l.chance, l.score, l.text]) }));
+  // the luck count is honest: of a 15-15 team's own shuffles, about 1 in 4 pass the 1-in-4 bar
+  let seed118 = 12345; const rnd118 = () => (seed118 = (seed118 * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const base118 = rep([W, L], 30); let pass118 = 0; const N118 = 100;
+  for (let d = 0; d < N118; d++) { const a = [...base118]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd118() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const b = G118.bestWindow(a); if (b && G118.windowChance(a, b, `t${d}`) <= G118.GAP.windowLuck) pass118++; }
+  ok(pass118 / N118 >= 0.12 && pass118 / N118 <= 0.38, "a team's stretch (0.370.118): its chance is a real count, not a single test read off: of 100 random orders of a 15-15 season, between 12 and 38 pass the 1-in-4 bar (looking at twenty lengths without the count would pass most of them)", JSON.stringify({ pass: pass118, of: N118 }));
+  // beside a turn line: the turn's latest stretch is compared, and a turn that began inside the span wins
+  const span = (team, text) => ({ kind: "span", team, key: `window|${team}`, text, score: 3 }), turn = (team, text) => ({ kind: "turn", team, key: `turn|${team}`, text, score: 3 });
+  const kept118 = T118.mergeSameClaims([
+    span("NYK", "The Knicks are 3-9 in their last 12 games (since 11/27), after 12-6 before that"), turn("NYK", "NYK is 3-9 since 11/27; it went 10-2 in the 12 games before that (11/2 on), after 2-4 to start (15-15 in all)"),
+    span("OKC", "The Thunder are 8-12 in their last 20 games (since 11/10), after 8-2 before that"), turn("OKC", "OKC is 5-2 since 12/10; it went 3-10 in the 13 games before that (11/10 on), after 8-2 to start (16-14 in all)"),
+    span("PHI", "The 76ers are 1-6 in their last 7 games (since 12/4), after 18-5 before that"), turn("PHI", "PHI went 18-5 in its first 23 games; 1-6 since (12/4 on)"),
+    span("DEN", "The Nuggets are 9-2 in their last 11 games (since 12/1), after 7-10 before that"), turn("DEN", "DEN went 2-8 in its first 10 games; 14-4 since (11/8 on)"),
+    span("MIA", "The Heat are 17-4 in their last 21 games (since 11/8), after 3-6 before that")]).filter((l) => l.kind === "span").map((l) => l.team);
+  ok(JSON.stringify(kept118) === '["DEN","MIA"]', "a stretch beside a turn (0.370.118): the span gives way when the team's turn line tells the same stretch (\"is 3-9 since 11/27\", which the old rule read as starting 11/2) or one that began inside it (\"5-2 since 12/10\" inside \"8-12 in their last 20\"); it stays when the turn began weeks before the span and for a team with no turn line", JSON.stringify(kept118));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

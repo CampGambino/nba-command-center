@@ -1209,9 +1209,14 @@ export function mergeSameClaims(lines) {
   const dayOf = (md, ref) => { const [mo, d] = md.split("/").map(Number); const y = +String(ref || "2026").slice(0, 4); return Date.UTC(mo >= 8 ? y : y + 1, mo - 1, d); };
   for (const sp of lines.filter((l) => l.kind === "span" && /^window\|/.test(l.key || "") && !gone.has(l))) {
     const a = /\(since (\d{1,2}\/\d{1,2})\)/.exec(sp.text);
-    const tl = a && lines.find((l) => l.kind === "turn" && /^turn\|/.test(l.key || "") && l.team === sp.team && !gone.has(l) && /\((\d{1,2}\/\d{1,2}) on\)/.test(l.text));
-    const b = tl && /\((\d{1,2}\/\d{1,2}) on\)/.exec(tl.text);
-    if (b && Math.abs(dayOf(a[1]) - dayOf(b[1])) <= 3 * 864e5) gone.add(sp);
+    // 0.370.118: the turn line's LATEST stretch is the one compared. In "NYK is 3-9 since 11/27; it went 10-2 in the 12 games
+    // before that (11/2 on)" the date in "(… on)" is the stretch before, so the span "3-9 in their last 12 games (since
+    // 11/27)" stood beside the turn line that says the same. And a turn that began inside the span tells the span's games
+    // more exactly ("5-2 since 12/10" inside "8-12 in their last 20"), so the span gives way to it too.
+    const turnStart = (t) => (/\bis \d+-\d+ since (\d{1,2}\/\d{1,2})/.exec(t) || /\((\d{1,2}\/\d{1,2}) on\)/.exec(t))?.[1];
+    const tl = a && lines.find((l) => l.kind === "turn" && /^turn\|/.test(l.key || "") && l.team === sp.team && !gone.has(l) && turnStart(l.text));
+    const b = tl && turnStart(tl.text);
+    if (b && dayOf(b) >= dayOf(a[1]) - 3 * 864e5) gone.add(sp);
   }
   // ---- 0.238.0 (the 12/4 review; the user: "fix them all"): more of the same claim said twice ----
   const WN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
