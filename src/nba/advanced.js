@@ -5,6 +5,7 @@
  * Three requests a run (teams Advanced, players Advanced, players Base totals for the computed stats), kept whole in
  * history/nbacom/<season>/advanced.json so the three are from the same moment.
  */
+import { etDay } from "../et.js";
 export const ADV_TEAM = ["TEAM_ID", "TEAM_NAME", "GP", "MIN", "OFF_RATING", "DEF_RATING", "NET_RATING", "AST_PCT", "AST_TO", "OREB_PCT", "DREB_PCT", "REB_PCT", "TM_TOV_PCT", "EFG_PCT", "TS_PCT", "PACE", "POSS",
   "OFF_RATING_RANK", "DEF_RATING_RANK", "NET_RATING_RANK", "AST_PCT_RANK", "AST_TO_RANK", "OREB_PCT_RANK", "REB_PCT_RANK", "TM_TOV_PCT_RANK", "EFG_PCT_RANK", "TS_PCT_RANK", "PACE_RANK"];
 export const ADV_PLAYER = ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", "TEAM_ABBREVIATION", "GP", "MIN", "OFF_RATING", "DEF_RATING", "NET_RATING", "AST_PCT", "AST_TO", "OREB_PCT", "DREB_PCT", "REB_PCT", "TM_TOV_PCT", "EFG_PCT", "TS_PCT", "USG_PCT"];
@@ -38,7 +39,7 @@ export function advancedBlock({ adv, rows, names = {} }) {
   if (!adv?.teams?.rows || !adv.players?.rows || !adv.base?.rows) return null;
   const ix = (cols) => Object.fromEntries(cols.map((c, i) => [c, i])), TI = ix(adv.teams.cols), PI = ix(adv.players.cols), BI = ix(adv.base.cols);
   const triOf = new Map(adv.players.rows.map((r) => [r[PI.TEAM_ID], r[PI.TEAM_ABBREVIATION]]));
-  const asDay = new Date(new Date(adv.asOf).getTime() - 5 * 3600e3).toISOString().slice(0, 10);
+  const asDay = etDay(adv.asOf);   // 0.370.118: New York's own day (it was five hours behind UTC: an hour off in daylight time)
   const gp = new Map(adv.teams.rows.map((r) => [triOf.get(r[TI.TEAM_ID]), r[TI.GP]]));
   const days = [...new Set((rows || []).map((g) => g.d))].filter((d) => d < asDay).sort().reverse();
   const count = (d) => { const c = {}; for (const g of rows) if (g.d <= d) { c[g.h] = (c[g.h] || 0) + 1; c[g.a] = (c[g.a] || 0) + 1; } return c; };

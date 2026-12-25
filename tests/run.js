@@ -3473,6 +3473,7 @@ await bridgeChecks(ok, root);
   fs.mkdirSync(path.join(tmp, "scripts")); fs.mkdirSync(path.join(tmp, "docs", "data"), { recursive: true });
   fs.copyFileSync(path.join(root, "scripts", "ci.js"), path.join(tmp, "scripts", "ci.js"));
   fs.mkdirSync(path.join(tmp, "src", "site"), { recursive: true }); for (const f of ["notes-guard.js", "selfcheck.js", "complaint.js"]) fs.copyFileSync(path.join(root, "src", "site", f), path.join(tmp, "src", "site", f));   // 0.124, 0.125: the guard's rule and the self-check are modules
+  fs.copyFileSync(path.join(root, "src", "et.js"), path.join(tmp, "src", "et.js"));   // 0.370.118: the self-check reads Eastern time from src/et.js
   fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
   const watchOld = JSON.stringify({ today: "2026-11-15", teams: [{ notesStatus: "current" }], v: "old" });
   const stub = (name, body) => fs.writeFileSync(path.join(tmp, "scripts", name), body);
@@ -9455,6 +9456,14 @@ await bridgeChecks(ok, root);
   const rows = [gm("2026-12-16", "AAA", "BBB", box(80, 40, 20), box(90, 27, 27)), gm("2026-12-16", "CCC", "DDD", box(85, 30, 25), box(88, 33, 22)), gm("2026-12-18", "BBB", "AAA", box(90, 27, 27), box(80, 40, 20)), gm("2026-12-18", "DDD", "CCC", box(88, 33, 22), box(85, 30, 25))];
   const A = AD?.advancedBlock({ adv, rows, names: { 3112335: "Nikola Jokic", 77: "Sam Same", 88: "Low Man" } }), a = A?.teams.find((t) => t.team === "AAA"), j = A?.players.find((p) => p.nbaId === "1"), low = A?.players.find((p) => p.nbaId === "4"), sams = A?.players.filter((p) => p.name === "Sam Same") || [];
   const late = AD?.advancedBlock({ adv, rows: [...rows, gm("2026-12-18", "AAA", "CCC", box(80, 40, 20), box(85, 30, 25))], names: {} });
+  {
+    // 0.370.118 (the code audit of 12/24, its fourth fix): the pull's day is New York's own in daylight time too
+    const shift = (m) => rows.map((g) => ({ ...g, d: g.d.replace("2026-12", m) })), at = (asOf, m) => AD?.advancedBlock({ adv: { ...adv, asOf }, rows: shift(m), names: {} })?.through;
+    const dst = at("2027-04-19T04:30:00.000Z", "2027-04"), std = at("2027-01-19T05:30:00.000Z", "2027-01"), early = at("2027-04-19T03:30:00.000Z", "2027-04");
+    ok(dst === "2027-04-18" && std === "2027-01-18" && early === null,
+      "nbalive.json advanced (0.370.118): a pull at 12:30 AM Eastern is that day's in April as it is in January, so the night before it counts as played (the day was five hours behind UTC: in daylight time a pull in the hour after midnight belonged to the day before and its night was left out); at 11:30 PM it is still the day before",
+      JSON.stringify({ dst, std, early }));
+  }
   const sj = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), fr = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8"), page = fs.readFileSync(path.join(root, "docs", "NBA-LIVE.md"), "utf8");
   const mpw = A ? A.players.reduce((s, p) => s + p.per * p.gp * p.mpg, 0) / A.players.reduce((s, p) => s + p.gp * p.mpg, 0) : 0;
   ok(!!A && A.through === "2026-12-18" && late.through === null && JSON.stringify(A.computed) === '{"teams":["fg3aRate","ftRate"],"players":["per","stlPct","blkPct"]}'
@@ -16602,6 +16611,36 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(/const ROOT = process\.env\.ROOT \|\| new URL\("\.\.\/\.\.", import\.meta\.url\)/.test(rp117) && ["FEATLIVE", "REFRESH_AT", "REFRESH_WIPE", "TRACETEXT", "LAG", "BAD", "REPLAY_DIR"].every((k) => new RegExp(`process\\.env\\.${k}\\b`).test(rp117) && new RegExp(`//\\s+${k}=`).test(rp117))
     && /D \+ "-snaps\.json"/.test(rp117) && /subsSeen/.test(rp117) && !/\/home\/claude\/p6/.test(rp117),
     "the replay tool (0.370.117): tools/replay/bridge-replay.mjs reads another clone (ROOT), a run file built by other code (FEATLIVE), refreshes with and without the browser's store (REFRESH_AT, REFRESH_WIPE), a late play-by-play (LAG) and a wrong box score (BAD), each said in its header, and writes the cards standing at the end; by default it reads the repo it is in");
+}
+
+{
+  // 0.370.118 (the user, 12/24, of the audit: "sweep to find weak points, redundancies, errors"; 12/25, 12:25 AM, of its third fix: "C", skip it;
+  // the audit's fourth fix): Eastern time is New York's own all year. Two helpers took it as five hours behind UTC and a due time was written in UTC.
+  const { etDay, etClock } = await import("../src/et.js");
+  ok(etDay("2027-07-10T04:20:00Z") === "2027-07-10" && etDay("2027-07-10T03:50:00Z") === "2027-07-09" && etDay("2027-01-10T04:20:00Z") === "2027-01-09" && etDay("2027-01-10T05:20:00Z") === "2027-01-10"
+    && etDay(Date.parse("2027-07-10T04:20:00Z")) === "2027-07-10" && etDay("not a time") === "" && etDay(undefined) === ""
+    && etClock("2027-04-18", "08:13") === Date.parse("2027-04-18T12:13:00Z") && etClock("2026-12-11", "08:13") === Date.parse("2026-12-11T13:13:00Z") && etClock("2027-03-14", "02:30") === Date.parse("2027-03-14T07:30:00Z"),
+    "Eastern time (0.370.118, src/et.js): a day is New York's calendar day, turning at midnight in July (4:00 UTC) and in January (5:00 UTC), from an ISO time or milliseconds, and \"\" for what is not a time; a clock time on a day is the moment New York's clock reads it, in daylight and standard time, and a time the March change skips is read as standard",
+    JSON.stringify([etDay("2027-07-10T04:20:00Z"), etDay("2027-01-10T04:20:00Z"), etClock("2027-04-18", "08:13"), etClock("2027-03-14", "02:30")]));
+  // Kalshi: the first read of a new Eastern day takes the last price before it as the day's close
+  const K118 = await import("../src/kalshi.js"), mk118 = (p) => ({ ticker: "A", yes_sub_title: "Wemby", yes_bid_dollars: ((p - 1) / 100).toFixed(4), yes_ask_dollars: ((p + 1) / 100).toFixed(4), last_price_dollars: (p / 100).toFixed(4), volume_24h_fp: "100" });
+  const fut118 = (p) => [{ series_ticker: "KXNBAMVP", event_ticker: "KXNBAMVP-27", title: "NBA MVP", mutually_exclusive: true, markets: [mk118(p)] }];
+  const close118 = (a, b) => K118.look(K118.look({}, fut118(32), a).state, fut118(33), b).state.m.A?.d;
+  const summer = close118("2027-07-10T03:50:00Z", "2027-07-10T04:20:00Z"), winter = close118("2027-01-10T04:50:00Z", "2027-01-10T05:20:00Z"), sameNight = close118("2027-07-10T03:10:00Z", "2027-07-10T03:40:00Z"), oneAM = close118("2027-07-10T04:50:00Z", "2027-07-10T05:20:00Z");
+  ok(JSON.stringify(summer) === "[32]" && JSON.stringify(winter) === "[32]" && sameNight?.length === 0 && oneAM?.length === 0,
+    "kalshi (0.370.118): a market's day closes at midnight Eastern in July as in January: a read at 11:50 PM and the next at 12:20 AM put the 11:50 price in the closes, and reads at 12:50 and 1:20 AM do not (the day was five hours behind UTC, so from March to November it turned over at 1 AM and the read just after midnight belonged to the day before)",
+    JSON.stringify({ summer, winter, sameNight, oneAM }));
+  // the morning buzz file: late from 2:13 PM Eastern (8:13 AM and six hours) on the morning after a night of games, in April as in January
+  const { selfCheck: sc118 } = await import("../src/site/selfcheck.js");
+  const late118 = (m, when) => sc118({ data: { buzz: { generatedAt: `${m}-17T12:20:00Z`, date: `${m}-16` }, highs: { through: `${m}-17` } }, buildStart: Date.parse(when) }).length;
+  const apr = [late118("2027-04", "2027-04-18T18:00:00Z"), late118("2027-04", "2027-04-18T18:30:00Z")], jan = [late118("2027-01", "2027-01-18T19:00:00Z"), late118("2027-01", "2027-01-18T19:30:00Z")];
+  ok(apr[0] === 0 && apr[1] === 1 && jan[0] === 0 && jan[1] === 1,
+    "build check (0.370.118): the morning buzz file is called late from 2:13 PM Eastern on the morning after a night of games, in daylight time too (the due time was 13:13 UTC, which is 8:13 AM only from November to March: in April the warning came an hour later)",
+    JSON.stringify({ apr, jan }));
+  // the old way of taking a day is not written anywhere in the build code
+  const walk118 = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk118(path.join(dir, e.name)) : /\.js$/.test(e.name) ? [path.join(dir, e.name)] : []));
+  const fixed118 = [...walk118(path.join(root, "src")), ...walk118(path.join(root, "scripts"))].filter((f) => /[-−] ?[45] ?\* ?(3600e3|36e5|3600000|60 ?\* ?60e3)\)(\.getTime\(\))?[^;\n]{0,40}toISOString\(\)\.slice\(0, ?10\)/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(root, f));
+  ok(!fixed118.length, "Eastern time (0.370.118): no file of the build code takes a day by going back four or five hours from UTC (src/kalshi.js and src/nba/advanced.js did)", JSON.stringify(fixed118));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

@@ -29,6 +29,7 @@
  * tests, which copy this file, that one and notes-guard.js.
  */
 import { present } from "./complaint.js";
+import { etClock } from "../et.js";
 // 0.285.2: a step's note reaches this file already cut to 220 characters (scripts/ci.js) and gets the step's name in
 // front, and the cut here was 220 again, so a note of 209 or more lost its end on the home page with nothing to say so
 // ("…The nightly pull reads the game again through 12/", 12/8, the first build on 0.285.1).
@@ -54,7 +55,7 @@ export const CHECK_NAMES = ["stale", "day", "out", "ended", "junk", "empty", "co
 // written after a night of games (`night`) is late only when a night with games has gone by that it doesn't cover (its
 // `date` is before the latest game day, highs.json's `through`) and the morning after that night is over (the task's hour,
 // `due`, plus `grace` hours; 6 is what the 30 hours came to on an ordinary day). Without both dates the 30 hours stand.
-export const OTHER_WRITERS = { buzz: { who: "the morning buzz check (the 8:13 AM scheduled task)", hours: 30, night: { due: "T13:13:00Z", grace: 6 }, season: (d) => ![7, 8, 9].includes(d.getUTCMonth() + 1) } };
+export const OTHER_WRITERS = { buzz: { who: "the morning buzz check (the 8:13 AM scheduled task)", hours: 30, night: { due: "08:13", grace: 6 }, season: (d) => ![7, 8, 9].includes(d.getUTCMonth() + 1) } };
 const SAME_DAY = ["briefing", "tonight", "notes-facts", "prep", "shifts", "matchups", "edges"];
 const JUNK = /\bundefined\b|\bNaN\b|\[object Object\]/;
 const nkey = (x) => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/, "").replace(/[^a-z]/g, "");
@@ -86,7 +87,9 @@ export function selfCheck({ data = {}, buildStart = null, keptFiles = [], copies
     if (!(buildStart && Number.isFinite(at) && w.season(new Date(buildStart)))) continue;
     const isDay = (x) => /^\d{4}-\d\d-\d\d$/.test(String(x || "")), last = w.night && isDay(data.highs?.through) && isDay(j.date) ? data.highs.through : null;
     if (last) {
-      if (j.date >= last || buildStart <= Date.parse(`${last}${w.night.due}`) + 864e5 + w.night.grace * 36e5) continue;
+      // 0.370.118: the task's due time is New York's clock on the morning after (it was 13:13 UTC, which is 8:13 AM only in standard time)
+      const morning = new Date(Date.parse(`${last}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+      if (j.date >= last || buildStart <= etClock(morning, w.night.due) + w.night.grace * 36e5) continue;
       add("stale", `${name}.json is from ${clockET(j.generatedAt)}: ${w.who} has not written a new one in ${Math.floor((buildStart - at) / 36e5)} hours`);
     } else if (buildStart - at > w.hours * 36e5) add("stale", `${name}.json is from ${clockET(j.generatedAt)}: ${w.who} has not written a new one in ${w.hours} hours`);
   }

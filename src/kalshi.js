@@ -21,6 +21,7 @@
  * 0.313.0: a line also needs half its bar inside the last 24 hours; a market a bar from its base without that is an old
  * move, and its base becomes its price with no line (RECENT_H, RECENT_SHARE below).
  */
+import { etDay } from "./et.js";   // 0.370.118: New York's day, daylight time included
 export const HEADLINE = /^KXNBA(MVP|ROY|DPOY|COY|SIXTH|MIMP|CLUTCH|EXEC|FINMVP|EFINMVP|WFINMVP|CUPMVP|CUP|EAST|WEST|CONF|EAST1SEED|WEST1SEED|ATLANTIC|CENTRAL|SOUTHEAST|NORTHWEST|PACIFIC|SOUTHWEST|RECORD)?$/;
 export const tier = (series) => (HEADLINE.test(String(series || "").toUpperCase()) ? 1 : 2);
 export const cents = (v) => (v == null || v === "" || Number.isNaN(Number(v)) ? null : Math.round(Number(v) * 100));
@@ -64,7 +65,9 @@ export const START_H = 24, NET_SHARE = 0.5;
 // RECENT_SHARE are Claude's.
 export const RECENT_H = 24, RECENT_SHARE = 0.5;
 const ago = (from, at) => { const h = (Date.parse(at) - Date.parse(from)) / 3600e3; return h >= 23.5 ? `${Math.max(1, Math.round(h / 24))}d ago` : h >= 1.5 ? `${Math.round(h)} hours ago` : h >= 0.75 ? "an hour ago" : "under an hour ago"; };
-const dayOf = (iso) => new Date(Date.parse(iso) - 5 * 3600e3).toISOString().slice(0, 10);      // a day turns over at midnight Eastern (standard time)
+// 0.370.118: New York's own day, daylight time included (src/et.js). It was the time five hours behind UTC, so from March
+// to November a day turned over at 1 AM Eastern and the read just after midnight still belonged to the day before.
+const dayOf = (iso) => etDay(iso);
 export function look(prev, events, now, opts = {}) {
   const state = { at: now, m: {}, e: {} }, alerts = [], moves = [], counts = { events: 0, markets: 0, game: 0, priced: 0 }, first = !prev?.at, newDay = !first && dayOf(prev.at) !== dayOf(now);
   for (const ev of events) {
