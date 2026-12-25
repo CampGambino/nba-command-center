@@ -9017,6 +9017,22 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.124: on Christmas Day a game already final is read for the lines of the games that tip after it ----------
+{
+  const { playedNow, christmasView } = await import("../src/records/christmas.js");
+  const BOXK = ["pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "reb", "ast", "tov", "stl", "blk", "oreb", "dreb", "pf", "pm"], s = (o) => BOXK.map((k) => o[k] || 0);
+  const row = { id: 7, d: "2026-12-25", h: "BOS", a: "MIA", hs: 60, as: 50 };
+  const players = { 11: { side: "home", starter: true, min: 36, s: s({ pts: 40, reb: 9, ast: 4, fg3m: 5, fgm: 14, ftm: 7 }) }, 12: { side: "home", min: 20, s: s({ pts: 20, stl: 2 }) }, 13: { side: "home", min: 0, s: s({}) }, 21: { side: "away", min: 30, s: s({ pts: 50, blk: 3 }) } };
+  const P = playedNow(row, players);
+  const V = christmasView({ book: { source: "", through: "", singleGame: {}, singleGameCut: {}, rookie: {}, teamGame: { lists: {} }, franchiseHighs: {}, career: {}, careerCut: {}, tripleDoubles: [], teamRecords: {}, winningest: { winStreaks: [] }, facts: { fortyInDebut: [] } }, careers: {},
+    rows: [{ ...row, pl: Object.fromEntries(Object.entries(players).map(([id, x]) => [id, [x.side === "home" ? 0 : 1, x.starter ? 1 : 0, x.min, ...x.s]])) }], teamOf: {}, names: {}, today: "2026-12-25", veterans: new Set() });
+  const src = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8");
+  ok(P && P.pl[11].join() === "BOS,40,9,4,0,0,5,14,7" && P.pl[21].join() === "MIA,50,0,0,0,3,0,0,0" && !P.pl[13] && JSON.stringify(P) === JSON.stringify(V.played[0])
+      && playedNow(row, { ...players, 12: { side: "home", min: 20, s: s({ pts: 18 }) } }) === null && playedNow(row, null) === null
+      && /played: playedX, starts:/.test(src) && /playedNow\(rowX, dX\.data\.players\)/.test(src) && /espn\.scoreboard\(today\)/.test(src),
+    "Christmas (0.370.124; seen 12/25/26: the 3:00 PM build, 13 minutes after SAS @ NYK's final, logged \"0 of today's games finished\", because results are kept through yesterday): the build reads today's finished games from ESPN's box score for the Christmas lines, in the very shape christmas.json gives a played game the day after; a box score that does not add up to the final counts for no one", JSON.stringify({ P, v: V.played[0] }));
+}
+
 // ---------- 0.370.123: the buzz check marks a miss the site leaves unsaid on purpose as "ordinary" ----------
 {
   const { checkDraft, OURS } = await import("../tools/buzz-report.mjs"), { scorecard } = await import("../src/anticipate/scorecard.js"), { ordinary } = await import("../tools/buzz-ordinary.mjs");

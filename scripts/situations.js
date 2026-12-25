@@ -1313,7 +1313,7 @@ try {
       // bridge); on 12/25 the slate's Christmas lines.
       try {
         const zlibX = await import("node:zlib");
-        const { christmasCareers, seasonOf, christmasLines, christmasView, isChristmas } = await import("../src/records/christmas.js");
+        const { christmasCareers, seasonOf, christmasLines, christmasView, isChristmas, playedNow } = await import("../src/records/christmas.js");
         const { nameKey: nkX } = await import("../src/notes/names.js"), { TEAMS: TX } = await import("../src/teams.js");
         const bookX = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "christmas-guide-2026.json"), "utf8"));
         const careerLogsX = JSON.parse(zlibX.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), careersX = christmasCareers(careerLogsX);
@@ -1324,11 +1324,26 @@ try {
         if (isChristmas(today)) {
           const fin = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-finals.json"), "utf8")).results?.[0];
           const champ = fin && Number(today.slice(0, 4)) === fin.year ? Object.entries(TX).find(([, v]) => `${v.city} ${v.nick}` === fin.winnerFranchise)?.[0] : null;
+          // 0.370.124: today's games that are already final, read here for the lines alone. The results store stops at
+          // yesterday, so without this read no Christmas game counted for the ones that tip after it. Nothing is stored, and
+          // christmas.json is not changed (the bridge reads its `played`).
+          const nowX = [];
+          try {
+            const { rowFromGame } = await import("../src/situations/results.js");
+            const sbX = await espn.scoreboard(today);
+            if (sbX.ok) for (const gX of sbX.data.games.filter((x) => x.seasonType === 2)) {
+              const rowX = rowFromGame(gX); if (!rowX) continue;
+              const dX = await espn.detail(rowX.id), pX = dX.ok && dX.data.final ? playedNow(rowX, dX.data.players) : null;
+              if (pX) { nowX.push(pX); for (const [id, x] of Object.entries(dX.data.players)) if (x.name && !NAMES[id]) NAMES[id] = x.name; }
+              else warnings.push(`Christmas: ${rowX.a} @ ${rowX.h} is final but its box score was not read; it counts for no later game on this build`);
+            }
+          } catch (e) { warnings.push(`Christmas, today's finished games: ${e.message}`); }
+          const playedX = [...viewX.played.filter((g) => g.d === today), ...nowX.filter((g) => !viewX.played.some((p) => p.d === g.d && p.home === g.home))];
           const XL = christmasLines({ book: bookX, careers: careersX, season: seasonOf(rows.filter((g) => g.d < today)), slate, teamOf: teamOfX, names: NAMES, finalsWinner: champ, today, nameKey: nkX,
             // 0.370.86: the day's finished Christmas games count for the lines of the games that tip after them
-            played: viewX.played.filter((g) => g.d === today), starts: Object.fromEntries((w.games || []).filter((g) => g.start).map((g) => [`${g.awayTri}@${g.homeTri}`, Date.parse(g.start)])) });
+            played: playedX, starts: Object.fromEntries((w.games || []).filter((g) => g.start).map((g) => [`${g.awayTri}@${g.homeTri}`, Date.parse(g.start)])) });
           prep.lines.push(...XL);
-          console.log(`Christmas: ${XL.length} lines; ${viewX.played.filter((g) => g.d === today).length} of today's games finished`);
+          console.log(`Christmas: ${XL.length} lines; ${playedX.length} of today's games finished${playedX.length ? ` (${playedX.map((g) => `${g.away} @ ${g.home}`).join(", ")})` : ""}`);
         }
       } catch (e) { prep.errors.push(`Christmas: ${e.message}`); }
       // 0.208.18: on/off (src/situations/onoff.js), from docs/data/lineups.json (NBA.com's rotations; the previous build's)

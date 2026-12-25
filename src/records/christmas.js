@@ -212,6 +212,20 @@ export function christmasLines({ book, careers, season, slate, teamOf, names, fi
 }
 
 /**
+ * 0.370.124: a game of today that is already final, straight from ESPN's box score, in the shape of christmasView().played.
+ * Results are kept through yesterday (scripts/situations.js `through`), so on 12/25 itself `played` was always empty and no
+ * line of 0.370.86 could count the day's earlier games (seen 12/25/26: the 3:00 PM build, 13 minutes after SAS @ NYK's final,
+ * logged "0 of today's games finished"). row: rowFromGame's; players: readGameDetail's ({ id: { side, min, s } }). null when
+ * the box score does not add up to the final (a half-written box): it then counts for no one until the next build.
+ */
+export function playedNow(row, players) {
+  if (!row || !players) return null;
+  const pts = (side) => Object.values(players).filter((x) => x.side === side).reduce((a, x) => a + (Number(x.s?.[BOX.indexOf("pts")]) || 0), 0);
+  if (pts("home") !== row.hs || pts("away") !== row.as) return null;
+  return { d: row.d, home: row.h, away: row.a, hs: row.hs, as: row.as,
+    pl: Object.fromEntries(Object.entries(players).filter(([, x]) => x.min > 0).map(([id, x]) => [id, [x.side === "home" ? row.h : row.a, ...["pts", "reb", "ast", "stl", "blk", "fg3m", "fgm", "ftm"].map((k) => Number(x.s[BOX.indexOf(k)]) || 0)]])) };
+}
+/**
  * docs/data/christmas.json, every build: what the bridge needs to tell a Christmas mark live (v96), and the record of this
  * season's 12/25 games once played. players: every current player with a Christmas game before this season, by ESPN id:
  * [games, wins, losses, pts, reb, ast, stl, blk, fg3m, fgm, ftm], his team now and his name; `played`: this season's Christmas
