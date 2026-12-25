@@ -15,7 +15,7 @@
  *   stream: briefing.json's stream (tonight's lines, last night's and the league finds, ranked)
  */
 const STANDINGS = (page) => [
-  { page, id: "all", title: "All teams (team situations)", feeds: ["unusual", "team", "close", "norun", "window", "scarce"] },
+  { page, id: "all", title: "All teams (team situations)", feeds: ["unusual", "team", "close", "norun", "firstrun", "window", "scarce"] },
   { page, id: "stab", title: "Standings & magic numbers", feeds: ["clinch", "elim"], when: "when a team nears clinching or elimination (late in the season)" },
   { page, id: "rtab", title: "Rest & back-to-backs", why: "rest lines stay in each game's card (kind rest, kept out of the ranked list by design, 0.126)" },
   { page, id: "rtab2", title: "Rest & back-to-backs (second table)", why: "as above" },

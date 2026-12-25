@@ -1407,10 +1407,10 @@ try {
       const sameOpp = GP.sameOpponent({ rows, names: NAMES, career: logsFull, seasonStart, slate, teamOf }).map(({ tonight: vsTonight, last, ...l }) => ({ ...l, kind: "find", vsTonight, last }));
       const gapT = [...GP.noRuns({ rows, slate }), ...GP.longWindow({ rows, slate, told: prep.lines.filter((l) => /^turn\|/.test(l.key || "")) }), ...GP.reversals({ rows, slate }),   // 0.370.118: a team whose turn line tells the stretch gets no second line for it
         ...sameOpp.filter((l) => l.vsTonight).map(({ vsTonight, last, ...l }) => l), ...GP.networkRecord({ national, today })];
-      const gapL = [...GP.periodLines({ rows }), ...sameOpp.filter((l) => !l.vsTonight && l.last === through).map(({ vsTonight, last, ...l }) => ({ ...l, date: last }))];   // 0.218.0 (the user, 12/2: "tieing a season-high doesn't matter much to me"): GP.seasonTies is no longer said
+      const gapL = [...GP.periodLines({ rows }), ...GP.firstRuns({ rows }), ...sameOpp.filter((l) => !l.vsTonight && l.last === through).map(({ vsTonight, last, ...l }) => ({ ...l, date: last }))];   // 0.218.0 (the user, 12/2: "tieing a season-high doesn't matter much to me"): GP.seasonTies is no longer said
       prep.lines.push(...tonightB, ...gapT);
       lastNight = [...lastNight, ...lastB, ...gapL].sort((a, b) => b.score - a.score);
-      console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, reversals, career highs against one team, network records), ${gapL.length} of last night's (quarter and half marks, career highs against one team)`);
+      console.log(`gaps: ${gapT.length} lines for tonight (no two-game runs, long windows, reversals, career highs against one team, network records), ${gapL.length} of last night's (quarter and half marks, a first two straight, career highs against one team)`);
       fs.writeFileSync(path.join(root, "docs", "data", "tables.json"), JSON.stringify({ generatedAt: new Date().toISOString(), today, tables }));
       console.log(`boards: ${tonightB.length} lines for tonight (leaders, team counts, home/road streaks), ${lastB.length} of last night's counts; ${Object.keys(tables).length} tables`);
     } catch (e) { prep.errors.push(`boards: ${e.message}`); console.error(`boards not written: ${e.message}`); }

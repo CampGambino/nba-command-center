@@ -5,6 +5,7 @@
  * against the same opponent each time?"). Each is a general rule, for every team and player:
  *
  *   noRuns         a team (10+ games) without two straight wins, or without two straight losses, this season
+ *   firstRuns      last night: two straight wins (or losses) for the first time this season, or in a wait luck rarely gives (0.370.122)
  *   longWindow     a team's record over its latest 5 to 25 games, when a stretch that lopsided is rare for a team with its record (0.370.118)
  *   quarterMarks   last night: a team's most (or fewest) points in a quarter this season, scored or allowed
  *   halfMarks      the same for a half, and for a 1st half or a 2nd half alone (0.370.119)
@@ -22,7 +23,7 @@
 import { nick, ord, md } from "../text.js";
 import { leadNets } from "./national.js";
 
-export const GAP = { minGames: 10, windowFrom: 5, windowTo: 25, windowBefore: 5, windowLuck: 0.25, windowDraws: 400, drought: 8, flipRun: 2, tieMin: 8, halfOwn: true };   // halfOwn (0.370.119): a mark among 1st halves or 2nd halves alone is a line too; false leaves only the mark among all halves
+export const GAP = { minGames: 10, windowFrom: 5, windowTo: 25, windowBefore: 5, windowLuck: 0.25, windowDraws: 400, drought: 8, flipRun: 2, tieMin: 8, halfOwn: true, waitLuck: 0.25, waitMin: 8 };   // halfOwn (0.370.119): a mark among 1st halves or 2nd halves alone is a line too; false leaves only the mark among all halves
 const COL = { pts: 3, fg3m: 6, reb: 10, ast: 11, stl: 13, blk: 14 };
 const FLOOR = { pts: 25, reb: 12, ast: 10, fg3m: 5, stl: 4, blk: 4 };
 const UNIT = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks" };
@@ -56,6 +57,51 @@ export function noRuns({ rows, slate = [] } = {}) {
     out.push({ kind: "scarce", team: t, player: null, key: `norun|${t}|${k}`,
       text: `The ${nick(t)} haven't ${k === "w" ? "won" : "lost"} two straight games this season (${w}-${gs.length - w})${others.length ? `; ${others.length === 1 ? `the ${nick(others[0])} are the only other team` : `${others.length} other teams haven't either`}` : "; the only team in the NBA"}.${tonight}`,
       score: Math.round((3 + (others.length === 0 ? 0.4 : 0) + Math.min(0.5, (gs.length - GAP.minGames) / 20) + (tonight ? 0.3 : 0)) * 100) / 100 });
+  }
+  return out;
+}
+
+/**
+ * 0.370.122 (rule 24, a repeat miss of the night's coverage: Brooklyn's first two wins in a row of the season, 12/7; Charlotte's
+ * first since 10/24 and 10/26, 12/14; Denver's first since 11/18 to 11/22, 12/15): last night's win (or loss) that made two
+ * straight for the first time this season, or for the first time in a long while. The first of the season is always a line
+ * (it is the end of the wait noRuns tells before the game). A first "since" is a line only when luck rarely gives a wait
+ * that long (GAP.waitLuck): the team's results to date are put in random order GAP.windowDraws times (seeded by the team
+ * and its record) and the longest stretch with no two straight wins (or losses) is measured in each. Every number is mine.
+ */
+const longestWait = (a, k) => { let best = 0, cur = 0; for (let i = 0; i < a.length; i++) { cur = i > 0 && a[i] === k && a[i - 1] === k ? 1 : cur + 1; if (cur > best) best = cur; } return best; };
+export function waitChance(wins, k, wait, seedText) {
+  let h = 2166136261; for (const c of String(seedText)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => { h |= 0; h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let hit = 0; const a = [...wins];
+  for (let d = 0; d < GAP.windowDraws; d++) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if (longestWait(a, k) >= wait) hit++;
+  }
+  return (hit + 1) / (GAP.windowDraws + 1);
+}
+export function firstRuns({ rows } = {}) {
+  const T = teamGames(rows), last = sorted(rows).reduce((m, g) => (g.d > m ? g.d : m), ""), out = [];
+  for (const [t, gs] of Object.entries(T)) {
+    const i = gs.length - 1, wins = gs.map((x) => !!x.win);
+    if (i < 1 || gs[i].d !== last || wins[i] !== wins[i - 1] || (i >= 2 && wins[i - 2] === wins[i])) continue;   // last night made it exactly two straight
+    const k = wins[i]; let j = -1;
+    for (let x = i - 2; x >= 1; x--) if (wins[x] === k && wins[x - 1] === k) { j = x; break; }   // the last game of the run before this one
+    const w = wins.filter(Boolean).length, rec = `${w}-${gs.length - w}`, did = k ? "won" : "lost";
+    if (j < 0) {
+      if (gs.length < GAP.minGames) continue;
+      out.push({ kind: "scarce", team: t, player: null, date: last, key: `firstrun|${t}|${k ? "w" : "l"}|${last}`,
+        text: `The ${nick(t)} have ${did} two straight (${md(gs[i - 1].d)}, ${md(gs[i].d)}) for the first time this season, in their ${ord(gs.length)} game (${rec})`,
+        score: Math.round((3.2 + Math.min(0.6, (gs.length - GAP.minGames) / 25)) * 100) / 100 });
+      continue;
+    }
+    // the stretch with no two straight: from the last game of the earlier run through the game before last night's
+    const wait = i - j, chance = waitChance(wins, k, wait, `${t}|${gs.length}|${w}|${k}`);
+    if (wait < GAP.waitMin || chance > GAP.waitLuck) continue;
+    const mid = gs.slice(j + 1, i - 1), mw = mid.filter((x) => x.win).length; let s = j; while (s > 0 && wins[s - 1] === k) s--;
+    out.push({ kind: "scarce", team: t, player: null, date: last, key: `firstrun|${t}|${k ? "w" : "l"}|${last}`, chance: +chance.toFixed(3),
+      text: `The ${nick(t)} have ${did} two straight (${md(gs[i - 1].d)}, ${md(gs[i].d)}) for the first time since ${s === j - 1 ? `${md(gs[s].d)} and ${md(gs[j].d)}` : `a ${j - s + 1}-game ${k ? "winning" : "losing"} streak from ${md(gs[s].d)} to ${md(gs[j].d)}`}: ${mw}-${mid.length - mw} in the ${mid.length} games between`,
+      score: Math.round((3 + 0.8 * Math.min(1, Math.max(0, (-Math.log10(chance) - 0.6) / 1.4))) * 100) / 100 });
   }
   return out;
 }

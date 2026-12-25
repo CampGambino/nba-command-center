@@ -9017,6 +9017,23 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.122: two straight wins (or losses) for the first time this season, or in a wait luck rarely gives ----------
+{
+  const G = await import("../src/situations/gaps.js");
+  // one team's season as a string of W and L, a game a day ending on the 28th; every team's last game is the same night
+  const mk = (teams) => { const rows = []; let id = 0;
+    for (const [t, pat] of Object.entries(teams)) [...pat].forEach((c, i) => { const d = `2026-11-${String(28 - pat.length + 1 + i).padStart(2, "0")}`; rows.push({ id: ++id, d, h: t, a: `X${id}`, hs: c === "W" ? 110 : 100, as: c === "W" ? 100 : 110, hq: [25, 25, 25, 25], aq: [25, 25, 25, 25] }); });
+    return rows; };
+  const rows = mk({ BKN: "LWLLWLLWLLWW", ORL: "LWLLWLLWW", BOS: "LLWWWLWWWLWWWWLWWWWLWWLL", CHA: "WWLLLLLWLLLLLLLWW", MIA: "LWLLWLLWLLWWW" });
+  const F = G.firstRuns({ rows }), t = (tri) => F.filter((l) => l.team === tri);
+  ok(t("BKN").length === 1 && t("BKN")[0].text === "The Nets have won two straight (11/27, 11/28) for the first time this season, in their 12th game (5-7)" && t("BKN")[0].key === "firstrun|BKN|w|2026-11-28" && t("BKN")[0].date === "2026-11-28" && !t("ORL").length && !t("MIA").length,
+    "a first two straight (0.370.122; rule 24, the coverage's \"Brooklyn's first two wins in a row\", 12/7): the win that makes two straight for the first time this season is a line of last night's, from a team's 10th game; not the night a run reaches three", JSON.stringify(F.map((l) => l.text)));
+  ok(t("BOS").length === 1 && t("BOS")[0].text === "The Celtics have lost two straight (11/27, 11/28) for the first time since 11/5 and 11/6: 16-4 in the 20 games between" && t("BOS")[0].chance <= G.GAP.waitLuck && t("BOS")[0].chance > 0
+      && !t("CHA").length && G.waitChance([..."WWLLLLLWLLLLLLLWW"].map((c) => c === "W"), true, 15, "CHA|17|5|true") > G.GAP.waitLuck,
+    "a first two straight since (0.370.122; \"go with 1 and 2\": a luck count for every rule): a first in a long while is a line only when a team with its record rarely waits that long (a 16-8 team, 22 games without two straight losses); a 5-12 team's 15 games without two straight wins is what its record gives, and is no line", JSON.stringify(F.map((l) => [l.text, l.chance])));
+  ok(JSON.stringify(G.firstRuns({ rows })) === JSON.stringify(F) && F.every((l) => l.kind === "scarce"), "a first two straight (0.370.122): the same rows give the same lines and the same chance twice (the shuffles are seeded)");
+}
+
 // ---------- 0.370.121: a home or road streak, and a run of losses to one opponent or in its building, that ended last night ----------
 {
   const P = await import("../src/anticipate/prep.js"), M = await import("../src/records/matchup.js");
