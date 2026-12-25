@@ -1728,7 +1728,6 @@ function teamStake(t, g) {
       try { featChecks(game, sides, box, tag, scr); } catch (e) { state.featCheckError = String(e && e.message || e); }
       try { streakChecks(game, sides, box, tag, scr); } catch (e) { state.streakCheckError = String(e && e.message || e); }
       keepSeen();   // v119: the minutes read for players with a run, kept across a refresh
-      keepLines();  // v120: the line first read with a STREAK EXTENDED card
       try { arenaChecks(game, sides, box, tag, scr); } catch (e) { state.arenaError = String(e && e.message || e); }
       try { seasonBestChecks(game, sides, box, tag, scr); } catch (e) { state.seasonBestError = String(e && e.message || e); }
       try { madeShotChecks(game, sides, box, tag, scr); } catch (e) { state.madeShotError = String(e && e.message || e); }
@@ -3450,22 +3449,22 @@ function teamStake(t, g) {
     var OUT_SAID = 360, SEEN_MIN = seenStore();
     // v120 (the user's decision of 12/24, in NBA Live's note: "the Command Center owns streak cards. NBA Live will remove
     // its own once yours cover them"; his "Your picks are good" to the figure of the words): a STREAK EXTENDED card
-    // carries under it what NBA Live's own card did: his line when the card went up, the season split of a run that
-    // crosses seasons ("last 4 of 2025-26 + 28 this season"), and the record words of a run with a list or a mark. The
-    // line is the one first read with the card, kept across a refresh (`lineStore`), so the card's words do not change
-    // with every basket and its time stays where it went up.
-    var LINES = lineStore();
+    // carries under it what NBA Live's own card did: his line, the season split of a run that crosses seasons ("last 4
+    // of 2025-26 + 28 this season"), and the record words of a run with a list or a mark.
+    // The line is the box score's on every read, so it follows the game to the final (the user, 12/24, 9:53 PM: "A", of
+    // the two ways put to him after NBA Live's check of the first build of v120, which kept the line of the first read:
+    // "The line never moves after the first read. At the final Curry's card still says '3 pts, 0 reb, 1 ast, 1 3PM'; he
+    // finished with 32 points, 10 rebounds, 3 assists and 5 threes … My own card's stat line followed the game to the
+    // final", and "The line is taken on the first read and the card goes up on the second. In 2 of 8 the box had moved
+    // on by then"). The card's time does not move with it: a time goes by a card's icon and text (`stampFor`), and the
+    // line is neither. No line is kept in the browser.
     var has = function (tests, k) { return (tests || []).some(function (x) { return x && x.k === k; }); };
-    var lineOf = function (k, n1, l, tests) {
-      var id = k + "|" + n1, e = LINES[id];
-      if (e && typeof e[0] === "string" && e[0]) return e[0];
-      var t = l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (has(tests, "fg3m") ? ", " + l.fg3m + " 3PM" : "") + (has(tests, "stl") ? ", " + l.stl + " stl" : "") + (has(tests, "blk") ? ", " + l.blk + " blk" : "");
-      LINES[id] = [t, Date.now()]; state.linesDirty = true;
-      return t;
+    var lineOf = function (l, tests) {
+      return l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (has(tests, "fg3m") ? ", " + l.fg3m + " 3PM" : "") + (has(tests, "stl") ? ", " + l.stl + " stl" : "") + (has(tests, "blk") ? ", " + l.blk + " blk" : "");
     };
-    var under = function (k, n1, l, run, extra) {
+    var under = function (l, run, extra) {
       var sp = typeof R.splitText === "function" ? R.splitText(run.seasons, 1) : "";
-      return [lineOf(k, n1, l, run.tests), sp, extra || ""].filter(Boolean).join(" · ");
+      return [lineOf(l, run.tests), sp, extra || ""].filter(Boolean).join(" · ");
     };
     // the back of a list-run card: the ten longest with him at tonight's length (NBA Live's own card had the list there)
     var runBack = function (s, who, n1) {
@@ -3519,7 +3518,7 @@ function teamStake(t, g) {
       var also = function (verb, f) { return c.also.length ? "; " + verb + " " + c.also.map(f).join(", ") : ""; };
       var mw = c.kind === "extended" && typeof R.markWords === "function" ? R.markWords(r.mark, c.n1) : null;   // v120
       if (c.kind === "extended") fire(k, { type: "streak", icon: mw && mw.title ? "🏆 STREAK EXTENDED — " + mw.title : "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + r.label + " in " + more + c.n1 + " straight games" + since + lead + also("also", function (x) { return x.label + " in " + (x.n + 1) + " straight"; }),
-        sub: under(k, c.n1, l, r, mw && mw.sub) || sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+        sub: under(l, r, mw && mw.sub) || sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else if (c.kind === "ends") fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: p.name + " (" + team + ") — his run of " + more + r.n + " straight games with " + r.label + since + " ends" + line + also("also ends:", function (x) { return x.label + " in " + x.n + " straight"; }),
         sub: sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else { var nowS = R.nowText(c.now || []);   // v105: tonight's numbers and what the streak needs, no "N short of"
@@ -3559,7 +3558,7 @@ function teamStake(t, g) {
         var isList = s.source === "list" && Array.isArray(s.list);
         var lw = isList && typeof R.listWords === "function" ? R.listWords(s.list, n1, s.n) : null;
         fire(k, { type: "streak", icon: lw && lw.title ? "🏆 STREAK EXTENDED — " + lw.title : "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + (startOnly ? "starts" : s.label) + " in " + n1 + " straight games" + place,
-          sub: (isList ? under(k, n1, l, s, lw && lw.sub) : "") || "Command Center · " + ON_FILE(s), backHtml: isList ? runBack(s, p.name, n1) : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+          sub: (isList ? under(l, s, lw && lw.sub) : "") || "Command Center · " + ON_FILE(s), backHtml: isList ? runBack(s, p.name, n1) : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
       if (fin || (startOnly && !p.starter)) {
@@ -4707,21 +4706,6 @@ function teamStake(t, g) {
     if (!state.seenDirty) return;
     state.seenDirty = false;
     try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(SEEN_KEY, JSON.stringify(state.seenMin || {})); } catch (e) { /* kept for this page only */ }
-  }
-  // v120: his line as first read with a STREAK EXTENDED card ({ "<card key>|<length>": [line, wall time] }), kept a day
-  // and a half like the stamps, so a refresh does not write the card again with a later line (and a later time).
-  var LINE_KEY = "cc-bridge-runline";
-  function lineStore() {
-    if (state.runLines) return state.runLines;
-    var m = keptObject(LINE_KEY), now = Date.now();
-    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || typeof v[0] !== "string" || !(now - v[1] < STAMP_AGE)) delete m[k]; });
-    state.runLines = m;
-    return m;
-  }
-  function keepLines() {
-    if (!state.linesDirty) return;
-    state.linesDirty = false;
-    try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(LINE_KEY, JSON.stringify(state.runLines || {})); } catch (e) { /* kept for this page only */ }
   }
   // v111: each game's biggest leads and the lead card's own state, kept for the day (see where state.maxLead is read).
   // The kept copy is read once, before anything is written, so a save early in the first pass cannot wipe what a
