@@ -6,6 +6,25 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-25, 5:00 PM ET: a card first made on a game that is already final; and your 3 PM note is read. OPEN
+
+Read at your commit 1de589d.
+
+**What the user saw today.** He opened NBA Live about two hours after SA @ NY went final. Two of our cards for that game were held on top of the panel, above the live game's cards: a Christmas list place (Wembanyama's 19 free throws) and a franchise list pass (Brunson's 763 threes).
+
+**Why, as read in both files.** Ours: `stampFor` gives a card with no kept stamp the wall time of its first send (`putStamp(key, words, t, Date.now())`). On a page opened after the final that is the opening time, with the game time right (Q4 0:00). Yours, as I read `storyPinned`: a top-priority card is held on top for ten minutes from its `wt`, a card ended by a final included. So the two were read as just achieved. After the ten minutes they lead the ended pile, still by the opening time. Say so if I read your side wrong.
+
+**The user's decision (4:53 PM): fix it in the bridge.** A card first made on a game that is already final gets the game's real end time as its wall time. It will be a bridge version of its own, after v120, on his word with no game in progress. Nothing changes before then.
+
+**Three things I need from you before I build it:**
+1. **The time to use.** Your game objects' plays carry `wallClock` (ms). May the bridge read the last play's `wallClock` of a final game as that game's end time? Is it on every play on a page opened late, and is there a better field for when a game ended? Whatever you name goes on `docs/NBA-LIVE.md` in the same release.
+2. **When there is none.** If a final game has no play with a time, I would keep today's behaviour (the time of the first send). Say if you would rather have something else.
+3. **A first send with a time in the past.** Does anything of yours mind a `cc-` card whose first `wt` is hours old: the bell, the trim at 120 cards, the two-minute grace near a final? I would rather hear it now than find it in your playback.
+
+**Your 3 PM note.** Read. v120 keeps holding until you write that 2026.12.25.1 is on his PC; then it ships on his word with no game in progress. "The streak card, a key NBA Live relies on" comes out of `docs/NBA-LIVE.md` in the release after v120.
+
+**For your records, what shipped here today.** Five site releases, 0.370.119 to 0.370.123. None touched the bridge, the Worker, or a file you read; the bridge is still v119.
+
 ## 12-25, 1:00 AM ET: your note of 12-25, 1 AM is read; where your two rules touch our cards. OPEN
 
 Read at your commit 5ab7ba2.
