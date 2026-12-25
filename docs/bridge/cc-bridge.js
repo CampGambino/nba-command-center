@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 119;
+  var VERSION = 120;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1248,6 +1248,50 @@ function streakNow(tests, l) {
 }
 const nowText = (L) => L.map(([k, v]) => say(k, v)).join(" and ");
 
+// ---- 0.370.114, bridge v120 (the user's decision of 12/24, in NBA Live's note: "the Command Center owns streak cards.
+// NBA Live will remove its own once yours cover them"; his "Your picks are good" to the figure of the words): what NBA
+// Live's own streak card carried and ours lacked. The season split and the record words are NBA Live's, as its chat
+// sent them 12/24. ----
+/** "last 4 of 2025-26 + 28 this season": a run's games by season, tonight's game added to this season's.
+ *  seasons: [["2025-26", 4], ["2026-27", 27]], oldest first, the last one this season's; "" for a run of one season. */
+function splitText(seasons, plus = 1) {
+  if (!Array.isArray(seasons) || seasons.length < 2) return "";
+  const last = seasons.length - 1;
+  // more than three seasons (Kevin Durant's 10+ points run crosses seven) is said as one count before this season
+  if (seasons.length > 3) return `${seasons.slice(0, last).reduce((t, x) => t + x[1], 0)} from ${seasons[0][0]} through ${seasons[last - 1][0]} + ${seasons[last][1] + plus} this season`;
+  return seasons.map(([s, n], i) => (i === last ? `${n + plus} this season` : i === 0 ? `last ${n} of ${s}` : `${n} in ${s}`)).join(" + ");
+}
+const yearsOf = (x) => { const a = String(x.start || "").slice(0, 4), b = String(x.end || "").slice(0, 4); return x.when ? ` (${x.when})` : a ? ` (${a}${b && b !== a ? "-" + b.slice(2) : ""})` : ""; };
+/** A run of n1 against a mark of its own (20-5-5: 20, Luka Dončić, 2019, the longest since 1976; all-time 29, Oscar
+ *  Robertson). From three games off: { title: "" | "RECORD TIED SINCE 1976" | "RECORD SINCE 1976", sub } or null. */
+function markWords(mark, n1) {
+  if (!mark || !(mark.n > 0) || mark.n - n1 > 3) return null;
+  const who = `${mark.n} · ${mark.name}${yearsOf(mark)}`, since = mark.since ? ` since ${mark.since}` : "";
+  const all = mark.all ? ` · all-time ${mark.all.n}, ${mark.all.name}${yearsOf(mark.all)}` : "";
+  if (n1 > mark.n) return { title: `RECORD${since.toUpperCase()}`, sub: `breaks ${who}${all}` };
+  if (n1 === mark.n) return { title: `RECORD TIED${since.toUpperCase()}`, sub: `ties ${who}${all}` };
+  return { title: "", sub: `record${since ? since + ":" : ""} ${who}${all}` };
+}
+/** Where a run of n1 stands against the top of an all-time list of runs, in NBA Live's record words.
+ *  list: the other runs [{ name, n, start, end }]; was: its length before tonight. -> { title, sub } or null. */
+function listWords(list, n1, was) {
+  const top = (list || []).slice().sort((a, b) => b.n - a.n)[0];
+  if (!top || top.n - n1 > 3) return null;
+  const who = `${top.n} · ${top.name}${yearsOf(top)}`;
+  if (n1 > top.n) return { title: "RECORD", sub: was > top.n ? `extends his record · next best ${top.n}, ${top.name}${yearsOf(top)}` : `breaks ${who}` };
+  if (n1 === top.n) return { title: "RECORD TIED", sub: `ties ${who}` };
+  return { title: "", sub: `record ${who}` };
+}
+/** The back of a list-run card: the ten longest with him at tonight's length, and his own row when it is lower.
+ *  -> [{ rank, n, name, years, me? }] */
+function listRows(list, name, n1, top = 10) {
+  const L = (list || []).map((x) => ({ n: x.n, name: x.name, years: yearsOf(x).trim() })).concat([{ n: n1, name, years: "", me: true }])
+    .sort((a, b) => b.n - a.n || (a.me ? -1 : b.me ? 1 : 0));
+  const i = L.findIndex((r) => r.me), out = L.slice(0, top);
+  if (i >= top) out.push(L[i]);
+  return out.map((r) => ({ ...r, rank: L.filter((x) => x.n > r.n).length + 1 }));
+}
+
 // ---- 0.166.0: a player's runs, weighed by how rare their length is (the bars are worked out by the build:
 // src/records/streakbars.js; a run: { tests, label, n, bar }) ----
 /** How often a run past its bar is worth an "extended" card: every game where the bar is low (the feat is rare), every
@@ -1310,7 +1354,7 @@ function teamStake(t, g) {
   }
   return { atStake: false };
 }
-    return { FEAT_STEP, FEAT_WORD, featOrd, qualifies, shortOf, LEAD_SLACK, standing, featMove, featNext, featLive, featWarnText, streakMet, streakShort, shortText, streakNow, nowText, runStep, runMark, runCard, saysAnyRun, saysRun, teamStake };
+    return { FEAT_STEP, FEAT_WORD, featOrd, qualifies, shortOf, LEAD_SLACK, standing, featMove, featNext, featLive, featWarnText, streakMet, streakShort, shortText, streakNow, nowText, splitText, markWords, listWords, listRows, runStep, runMark, runCard, saysAnyRun, saysRun, teamStake };
   })();
   // ===== END BUNDLED RULES =====
   state.oddRules = ODD_RULES && typeof ODD_RULES.liveHits === "function" && typeof ODD_RULES.liveKind === "function" ? ODD_RULES : null;
@@ -1684,6 +1728,7 @@ function teamStake(t, g) {
       try { featChecks(game, sides, box, tag, scr); } catch (e) { state.featCheckError = String(e && e.message || e); }
       try { streakChecks(game, sides, box, tag, scr); } catch (e) { state.streakCheckError = String(e && e.message || e); }
       keepSeen();   // v119: the minutes read for players with a run, kept across a refresh
+      keepLines();  // v120: the line first read with a STREAK EXTENDED card
       try { arenaChecks(game, sides, box, tag, scr); } catch (e) { state.arenaError = String(e && e.message || e); }
       try { seasonBestChecks(game, sides, box, tag, scr); } catch (e) { state.seasonBestError = String(e && e.message || e); }
       try { madeShotChecks(game, sides, box, tag, scr); } catch (e) { state.madeShotError = String(e && e.message || e); }
@@ -3387,12 +3432,6 @@ function teamStake(t, g) {
     var live = game.status === "live", fin = game.status === "final", late = lateNow(game), clock = String(game.clock || "").trim();
     var per = Number(game.period) || 0, when = per >= 5 ? "overtime" : "the 4th";
     var ON_FILE = function (s) { return s.source === "list" ? "the all-time list of runs since " + (s.since || "1967-68") + " (Basketball-Reference), plus box scores since" : "a run the " + s.team + " game notes name; the count is our box scores'"; };
-    // v36: has one of NBA Live's own cards for this game already told this run for him?
-    var ownSays = function (name, tests) {
-      if (typeof R.saysRun !== "function") return false;
-      var O = state.ownRuns || {};
-      return Object.keys(O).some(function (k) { var c = O[k]; return (c.gameId == null || String(c.gameId) === String(game.id)) && R.saysRun(c.text, name, tests); });
-    };
     // v118 (NBA Live's watch of 12/23, pasted by the user 12/24: "Darius Garland's STREAK IN DANGER ran through the 4th
     // though he had been out since Q1 4:25, and the card didn't say so"; his card: "0 threes, needs a made three for 52
     // straight games, … left in the 4th", after 8 minutes played). A streak-in-danger card says when he last played, but
@@ -3409,6 +3448,34 @@ function teamStake(t, g) {
     //     since is still adding minutes. v119: what was read is kept across a refresh (`seenStore`, below), so only a
     //     page that has never read the game waits its six game minutes.
     var OUT_SAID = 360, SEEN_MIN = seenStore();
+    // v120 (the user's decision of 12/24, in NBA Live's note: "the Command Center owns streak cards. NBA Live will remove
+    // its own once yours cover them"; his "Your picks are good" to the figure of the words): a STREAK EXTENDED card
+    // carries under it what NBA Live's own card did: his line when the card went up, the season split of a run that
+    // crosses seasons ("last 4 of 2025-26 + 28 this season"), and the record words of a run with a list or a mark. The
+    // line is the one first read with the card, kept across a refresh (`lineStore`), so the card's words do not change
+    // with every basket and its time stays where it went up.
+    var LINES = lineStore();
+    var has = function (tests, k) { return (tests || []).some(function (x) { return x && x.k === k; }); };
+    var lineOf = function (k, n1, l, tests) {
+      var id = k + "|" + n1, e = LINES[id];
+      if (e && typeof e[0] === "string" && e[0]) return e[0];
+      var t = l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (has(tests, "fg3m") ? ", " + l.fg3m + " 3PM" : "") + (has(tests, "stl") ? ", " + l.stl + " stl" : "") + (has(tests, "blk") ? ", " + l.blk + " blk" : "");
+      LINES[id] = [t, Date.now()]; state.linesDirty = true;
+      return t;
+    };
+    var under = function (k, n1, l, run, extra) {
+      var sp = typeof R.splitText === "function" ? R.splitText(run.seasons, 1) : "";
+      return [lineOf(k, n1, l, run.tests), sp, extra || ""].filter(Boolean).join(" · ");
+    };
+    // the back of a list-run card: the ten longest with him at tonight's length (NBA Live's own card had the list there)
+    var runBack = function (s, who, n1) {
+      if (!Array.isArray(s.list) || !s.list.length || typeof R.listRows !== "function") return undefined;
+      var html = '<div class="alert-back-title">' + escH("🏆 " + (s.title || "Longest runs with " + s.label)) + "</div>";
+      R.listRows(s.list, who, n1, 10).forEach(function (r) {
+        html += '<div class="alert-back-play"' + (r.me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + r.rank + ".</span> <strong>" + r.n + "</strong> · " + escH(r.name) + (r.years ? " " + escH(r.years) : "") + (r.me ? " · tonight" : "") + "</div>";
+      });
+      return html + '<div class="alert-back-play" style="opacity:.6">' + escH(s.foot || ON_FILE(s)) + "</div>";
+    };
     var seenMin = function (p) {
       if (!live || !p) return;
       var key = game.id + "|" + p.id, m = Number(p.min), r = SEEN_MIN[key];
@@ -3439,17 +3506,20 @@ function teamStake(t, g) {
       seenMin(p);   // v118
       var k = "cc-run-" + id + "-" + game.id;
       if (!p || (p.min || 0) < 1) return;                               // a game he doesn't play leaves his runs alone
-      // v37: with one of NBA Live's own streak cards up for him tonight, no every-game "extended" card is added to it
-      var O2 = state.ownRuns || {}, quiet = typeof R.saysAnyRun === "function" && Object.keys(O2).some(function (kk) { var cc = O2[kk]; return (cc.gameId == null || String(cc.gameId) === String(game.id)) && R.saysAnyRun(cc.text, p.name); });
-      var l = boxLine(p), c = R.runCard(runs.filter(function (r) { return !ownSays(p.name, r.tests); }), l, { fin: fin, late: late, quiet: quiet });
+      // v120 (NBA Live's ask of 12/24, with the user's decision: "From the version that covers them, stop holding cc-run
+      // back for an NBA Live card"): no run is left out because one of NBA Live's cards tells it (the v36 rule), and an
+      // every-game card goes up whatever cards NBA Live has for him (v37's `quiet`). Until NBA Live's own removal is
+      // out, its card and this one can stand side by side.
+      var l = boxLine(p), c = R.runCard(runs, l, { fin: fin, late: late });
       if (!c) { if (state.keys[k]) dropCard(k); return; }       // a warning he has since answered, with no mark to say
       var r = c.run, more = r.atLeast ? "at least " : "", since = r.start ? " (since " + mdy(r.start) + ")" : "";
       var sub = "Command Center";                                       // v37 (the user, 11/26): "the explainer text … isn't needed"
       var lead = r.leader && r.everyGame ? (r.tied ? ", tied for the longest active run in the NBA" : ", the longest active run in the NBA") : "";
       var line = " (" + l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (r.tests.some(function (x) { return x && x.k === "fg3m"; }) ? ", " + l.fg3m + " 3PM" : "") + (r.tests.some(function (x) { return x && x.k === "stl"; }) ? ", " + l.stl + " stl" : "") + (r.tests.some(function (x) { return x && x.k === "blk"; }) ? ", " + l.blk + " blk" : "") + ")";
       var also = function (verb, f) { return c.also.length ? "; " + verb + " " + c.also.map(f).join(", ") : ""; };
-      if (c.kind === "extended") fire(k, { type: "streak", icon: "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + r.label + " in " + more + c.n1 + " straight games" + since + lead + also("also", function (x) { return x.label + " in " + (x.n + 1) + " straight"; }),
-        sub: sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+      var mw = c.kind === "extended" && typeof R.markWords === "function" ? R.markWords(r.mark, c.n1) : null;   // v120
+      if (c.kind === "extended") fire(k, { type: "streak", icon: mw && mw.title ? "🏆 STREAK EXTENDED — " + mw.title : "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + r.label + " in " + more + c.n1 + " straight games" + since + lead + also("also", function (x) { return x.label + " in " + (x.n + 1) + " straight"; }),
+        sub: under(k, c.n1, l, r, mw && mw.sub) || sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else if (c.kind === "ends") fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: p.name + " (" + team + ") — his run of " + more + r.n + " straight games with " + r.label + since + " ends" + line + also("also ends:", function (x) { return x.label + " in " + x.n + " straight"; }),
         sub: sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else { var nowS = R.nowText(c.now || []);   // v105: tonight's numbers and what the streak needs, no "N short of"
@@ -3479,11 +3549,17 @@ function teamStake(t, g) {
       if (s.source === "list" && Array.isArray(s.list)) {
         var above = s.list.filter(function (x) { return x.n > n1; }), passed = s.list.filter(function (x) { return x.n === s.n; });
         var rk = 1 + above.length, next = above.slice().sort(function (a, b) { return a.n - b.n; })[0];
-        place = ", " + (rk === 1 ? "the longest" : "the " + R.featOrd(rk) + "-longest") + " since " + (s.since || "1967-68") + (passed.length ? ", passing " + passed.map(function (x) { return x.name + " (" + x.n + ")"; }).join(" and ") : "") + (next ? "; " + next.name + "'s " + next.n + " is next" : "");
+        // v120: level with a row of the list is "tied for" (NBA Live's own card: "tied for 5th longest ever")
+        var level = s.list.some(function (x) { return x.n === n1; });
+        place = ", " + (level ? "tied for " : "") + (rk === 1 ? "the longest" : "the " + R.featOrd(rk) + "-longest") + (s.ever ? " ever" : " since " + (s.since || "1967-68")) + (passed.length ? ", passing " + passed.map(function (x) { return x.name + " (" + x.n + ")"; }).join(" and ") : "") + (next ? "; " + next.name + "'s " + next.n + " is next" : "");
       }
       if (met) {
-        fire(k, { type: "streak", icon: "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + (startOnly ? "starts" : s.label) + " in " + n1 + " straight games" + place,
-          sub: "Command Center · " + ON_FILE(s), live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+        // v120: a list run says RECORD or RECORD TIED when it passes or ties the list's longest, names that run from
+        // three games off, and has the list on its back (NBA Live's words for its own 20-point card, now ours)
+        var isList = s.source === "list" && Array.isArray(s.list);
+        var lw = isList && typeof R.listWords === "function" ? R.listWords(s.list, n1, s.n) : null;
+        fire(k, { type: "streak", icon: lw && lw.title ? "🏆 STREAK EXTENDED — " + lw.title : "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + (startOnly ? "starts" : s.label) + " in " + n1 + " straight games" + place,
+          sub: (isList ? under(k, n1, l, s, lw && lw.sub) : "") || "Command Center · " + ON_FILE(s), backHtml: isList ? runBack(s, p.name, n1) : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
       if (fin || (startOnly && !p.starter)) {
@@ -4631,6 +4707,21 @@ function teamStake(t, g) {
     if (!state.seenDirty) return;
     state.seenDirty = false;
     try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(SEEN_KEY, JSON.stringify(state.seenMin || {})); } catch (e) { /* kept for this page only */ }
+  }
+  // v120: his line as first read with a STREAK EXTENDED card ({ "<card key>|<length>": [line, wall time] }), kept a day
+  // and a half like the stamps, so a refresh does not write the card again with a later line (and a later time).
+  var LINE_KEY = "cc-bridge-runline";
+  function lineStore() {
+    if (state.runLines) return state.runLines;
+    var m = keptObject(LINE_KEY), now = Date.now();
+    Object.keys(m).forEach(function (k) { var v = m[k]; if (!Array.isArray(v) || typeof v[0] !== "string" || !(now - v[1] < STAMP_AGE)) delete m[k]; });
+    state.runLines = m;
+    return m;
+  }
+  function keepLines() {
+    if (!state.linesDirty) return;
+    state.linesDirty = false;
+    try { if (typeof localStorage !== "undefined" && localStorage) localStorage.setItem(LINE_KEY, JSON.stringify(state.runLines || {})); } catch (e) { /* kept for this page only */ }
   }
   // v111: each game's biggest leads and the lead card's own state, kept for the day (see where state.maxLead is read).
   // The kept copy is read once, before anything is written, so a save early in the first pass cannot wipe what a

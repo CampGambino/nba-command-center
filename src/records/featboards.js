@@ -14,7 +14,7 @@ import { strictKey } from "./guide.js";
 import { noteStreak } from "../anticipate/prep.js";
 import { TEAMS } from "../teams.js";
 import { walkStreak, appeared } from "./gpstreak.js";
-import { careerGames, longRuns, countable, testsKey, RUN_FEATS } from "./streakbars.js";
+import { careerGames, longRuns, countable, testsKey, RUN_FEATS, runsDated, splitOf } from "./streakbars.js";
 
 const SEASON_NOW = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
 
@@ -64,21 +64,41 @@ export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notes
 
   // ---- streaks still going entering tonight ----
   const streaks = [];
-  // (a) Lists of the longest runs (the made-three list): an active run, carried on by our box scores since the list's date.
+  // (a) Lists of the longest runs (a made three; 0.370.114: 20+ points): a run that was going on the list's date is
+  // carried on by our box scores, and (0.370.114, the user's decision of 12/24 that the Command Center owns streak cards;
+  // NBA Live's own made-three card started at 70, the list's last row) a run that reaches the list after it was made is
+  // a list run too, from our own count of his games. Each row stands at its length now: a run that ended since the
+  // list's date keeps the games it added, and one that began and ended since is a row.
+  const career = logs ? careerGames(logs, pg) : null;
   for (const [key, S] of Object.entries(file.streaks || {})) {
-    const others = S.rows.map(([name, team, n, start, end, active]) => ({ name, team, n, start, end, active }));
-    for (const r of others.filter((x) => x.active)) {
+    const tests = [{ k: Object.keys(S.min)[0], min: Object.values(S.min)[0] }], asOf = S.asOf || file.asOf;
+    const rows = S.rows.map(([name, team, n, start, end, active]) => ({ name, team, n, start, end, active }));
+    const floor = Math.min(...rows.map((x) => x.n)), going = [], fromFile = new Set();
+    for (const r of rows.filter((x) => x.active)) {
       const id = idOf(r.name), gs = id ? pg[id] : null;
+      if (id) fromFile.add(String(id));
       if (!gs) { problems.push(`streak ${key}: ${r.name} not matched this season`); continue; }
-      const lastIn = gs.filter((g) => g.d <= file.asOf).pop();
-      if (lastIn && lastIn.d !== r.end) { problems.push(`streak ${key}: ${r.name}'s list run ends ${r.end}, his last game by ${file.asOf} is ${lastIn.d}`); continue; }
-      const after = gs.filter((g) => g.d > file.asOf);
-      const broke = after.findIndex((g) => !streakMet([{ k: Object.keys(S.min)[0], min: Object.values(S.min)[0] }], g));
-      if (broke >= 0) continue;                                    // ended since the list: nothing live
-      const n = r.n + after.length;
-      const list = others.filter((x) => x !== r).map((x) => ({ name: x.name, n: x.n, start: x.start }));
-      streaks.push({ id, name: names[id] || r.name, team: teamOf(id), tests: [{ k: Object.keys(S.min)[0], min: Object.values(S.min)[0] }], label: S.label, n, source: "list",
-        since: S.since, list, last: gs[gs.length - 1].d });
+      const lastIn = gs.filter((g) => g.d <= asOf).pop();
+      if (lastIn && lastIn.d !== r.end) { problems.push(`streak ${key}: ${r.name}'s list run ends ${r.end}, his last game by ${asOf} is ${lastIn.d}`); continue; }
+      const after = gs.filter((g) => g.d > asOf);
+      const broke = after.findIndex((g) => !streakMet(tests, g));
+      if (broke >= 0) { r.n += broke; if (broke) r.end = after[broke - 1].d; r.active = false; continue; }   // ended since the list: nothing live, its last games counted
+      r.n += after.length; r.id = id; r.last = gs[gs.length - 1].d; going.push(r);
+    }
+    const table = rows.slice();
+    if (career) for (const id of Object.keys(pg)) {
+      if (fromFile.has(String(id))) continue;                        // his run is the list's own row
+      for (const x of runsDated(career[id], tests)) {
+        if (x.n < floor || !(x.end > asOf)) continue;                // on the list already, or not long enough for it
+        const row = { name: names[id] || String(id), n: x.n, start: x.start, end: x.end, active: !!x.active, id: String(id), last: x.end, ours: true };
+        table.push(row); if (x.active) going.push(row);
+      }
+    }
+    for (const r of going) {
+      const cg = career && career[r.id], sp = cg && cg.length >= r.n && cg[cg.length - r.n].d === r.start ? splitOf(cg, r.n) : null;
+      streaks.push({ id: r.id, name: names[r.id] || r.name, team: teamOf(r.id), tests, label: S.label, n: r.n, source: "list", since: S.since,
+        list: table.filter((x) => x !== r).map((x) => ({ name: x.name, n: x.n, start: x.start, end: x.end })), last: r.last,
+        ...(S.ever ? { ever: true } : {}), ...(S.title ? { title: S.title } : {}), ...(S.foot ? { foot: S.foot } : {}), ...(sp ? { seasons: sp } : {}) });
     }
   }
   // (b) 0.166.0 (the user, 11/25, on "Kyle Kuzma — 10+ points in 6 straight games": "a six game streak of 10+ points
