@@ -921,7 +921,9 @@ try {
     let careerEarly = null; try { careerEarly = (await pastLogs()).career; } catch { /* without it, the starts count from 2016-17 */ }
     // 0.350.0: this season's draft (tools/fetch-draft.mjs), for a top pick's standing in his first season
     let draftData = null; try { const df = path.join(root, "src", "data", `draft-${String(seasonTag || "").slice(0, 4)}.json`); if (fs.existsSync(df)) draftData = JSON.parse(fs.readFileSync(df, "utf8")); } catch { /* no draft file: no floor */ }
-    const prep = prepLines({ draft: draftData, pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
+    // 0.370.121: the results of earlier seasons, so a home or road streak that ended last night is counted as the running line counted it
+    let resHist = null; try { resHist = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")); } catch { resHist = null; }
+    const prep = prepLines({ past: resHist, draft: draftData, pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
       const { seasonTotals, NEAR } = await import("../src/records/seasontotals.js");
@@ -1394,6 +1396,8 @@ try {
       const withTb = (l) => { if (!l.table) return l; const { table: t0, ...rest } = l; const table = slimTable(t0); if (!table) return rest; const id = hashKey(JSON.stringify(table)); tables[id] = table; return { ...rest, tb: id }; };
       const tonightB = [...leaderLines({ rows, names: NAMES, slate, teamOf }), ...teamLeaderLines({ rows, slate }), ...venueStreaks({ rows, slate, past: pastRes, deep: await loadDeep() })].map(withTb);
       const lastB = lastNightCounts({ rows, names: NAMES, teamOf }).map(withTb);
+      // 0.370.121: last night's win that ended a run of losses to one opponent, or in its building (src/records/matchup.js)
+      try { const { seriesEndedLines } = await import("../src/records/matchup.js"); const se = seriesEndedLines({ rows, history: pastRes, teamFiles }); prep.lines.push(...se); console.log(`series streaks ended: ${se.length} line(s)`); } catch (e) { prep.errors.push(`series ended: ${e.message}`); }
       // 0.206.1 (the user, 12/1: "were these rectified?"): the gaps named on 12/1 and the patterns asked about (src/situations/gaps.js)
       const GP = await import("../src/situations/gaps.js");
       let national = null; try { national = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "national.json"), "utf8")); } catch { national = null; }

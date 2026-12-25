@@ -9017,6 +9017,47 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.121: a home or road streak, and a run of losses to one opponent or in its building, that ended last night ----------
+{
+  const P = await import("../src/anticipate/prep.js"), M = await import("../src/records/matchup.js");
+  const day = (k) => `2026-11-${String(k).padStart(2, "0")}`; let id = 0; const rows = [];
+  const add = (k, h, a, hs, as) => rows.push({ id: ++id, d: day(k), h, a, hs, as });
+  // GSW: 9 home wins with road losses between them, then a home loss. LAC: road losses in last season's file and this one, 8 straight
+  // losses overall, then a road win. NYK: 5 home losses, all of its losing streak, then a home win. MIA: 4 home wins and a loss.
+  for (let k = 1; k <= 9; k++) { add(2 * k - 1, "GSW", `A${k}`, 110, 100); if (k < 9) add(2 * k, `B${k}`, "GSW", 110, 100); }
+  add(19, "GSW", "UTA", 110, 114);
+  for (let k = 1; k <= 8; k++) add(k, k % 2 ? `C${k}` : "LAC", k % 2 ? "LAC" : `C${k}`, k % 2 ? 110 : 90, k % 2 ? 100 : 99);
+  add(19, "PHX", "LAC", 94, 104);
+  for (let k = 14; k <= 18; k++) add(k, "NYK", `D${k}`, 90, 100);
+  add(19, "NYK", "MEM", 104, 98);
+  for (let k = 1; k <= 4; k++) add(k, "MIA", `E${k}`, 110, 100);
+  add(19, "MIA", "CHI", 100, 120);
+  const past = { games: [["2026-04-02", "F1", "LAC", 110, 100, 2], ["2026-04-06", "F2", "LAC", 110, 100, 2], ["2026-04-10", "F3", "LAC", 110, 100, 2], ["2026-04-12", "LAC", "F4", 120, 100, 2], ["2026-04-20", "F5", "LAC", 90, 100, 3]] };
+  const TE = P.teamEndedLines({ rows, past }), t = (tri) => TE.filter((l) => l.team === tri).map((l) => l.text).join(" / ");
+  ok(t("GSW") === "GSW's 9-game home winning streak (since 11/1) ended 11/19: lost to UTA 110-114" && TE.find((l) => l.team === "GSW").key === "tbroken|GSW|2026-11-19" && TE.find((l) => l.team === "GSW").ended === "2026-11-19",
+    "a team's home streak that ended (0.370.121; rule 24, the coverage's \"Golden State's nine-game home winning streak\", 12/1): a home or road run of 5+ ended by last night's game is a line when the team's overall streak was short", JSON.stringify(TE.map((l) => l.text)));
+  ok(t("LAC") === "LAC ended an 8-game losing streak (the NBA's longest active losing streak) 11/19: won at PHX 104-94; it also ended a 7-game road losing streak (since 4/2/26)" && t("NYK") === "NYK ended a 5-game losing streak 11/19: beat MEM 104-98" && t("MIA") === "",
+    "a team's home streak that ended (0.370.121): it rides on the overall streak's line, reaches into last season's results (regular season, not the playoffs), is not said when it is the overall streak's own games, and needs 5; \"an 8-game\"", JSON.stringify(TE.map((l) => l.text)));
+  ok(P.teamEndedLines({ rows }).find((l) => l.team === "LAC")?.text === "LAC ended an 8-game losing streak (the NBA's longest active losing streak) 11/19: won at PHX 104-94", "a team's home streak that ended (0.370.121): with no earlier seasons on hand the road run is this season's (4 here: no clause)");
+  // one opponent: UTA lost 11 straight at GSW since 2020 and 2 of 3 at home; WAS lost 12 straight to NYK, 6 of them there; BKN lost
+  // 5 straight to OKC in the regular season and won a playoff game between; DEN's run over PHI goes on; ORL lost only 3 at TOR
+  const hist = { games: [] }, h = (d, home, away, hs, as, type = 2) => hist.games.push([d, home, away, hs, as, type]);
+  h("2020-01-22", "GSW", "UTA", 100, 110); for (const d of ["2020-12-10", "2021-01-10", "2021-03-11", "2022-01-12", "2022-03-13", "2023-01-14", "2023-03-15", "2024-01-16", "2024-03-17", "2025-01-18", "2025-03-19"]) h(d, "GSW", "UTA", 120, 100);
+  h("2025-12-01", "UTA", "GSW", 120, 100);
+  h("2023-01-18", "NYK", "WAS", 100, 110); for (let y = 0; y < 12; y++) h(`202${3 + Math.floor(y / 4)}-0${2 + (y % 4)}-2${y % 9}`, y % 2 ? "WAS" : "NYK", y % 2 ? "NYK" : "WAS", y % 2 ? 100 : 120, y % 2 ? 120 : 100);
+  h("2024-01-05", "OKC", "BKN", 100, 110); for (let y = 0; y < 5; y++) h(`2025-0${1 + y}-15`, y % 2 ? "BKN" : "OKC", y % 2 ? "OKC" : "BKN", y % 2 ? 100 : 120, y % 2 ? 120 : 100);
+  h("2025-05-05", "OKC", "BKN", 100, 104, 3);
+  for (let y = 0; y < 6; y++) h(`2025-0${1 + y}-20`, "DEN", "PHI", 120, 100);
+  h("2024-02-01", "TOR", "ORL", 100, 110); for (let y = 0; y < 3; y++) h(`2025-0${1 + y}-25`, "TOR", "ORL", 120, 100);
+  const night = [["GSW", "UTA", 110, 114], ["NYK", "WAS", 112, 115], ["OKC", "BKN", 111, 119], ["DEN", "PHI", 120, 100], ["TOR", "ORL", 100, 105]].map(([hh, a, hs, as], i) => ({ id: 900 + i, d: "2026-12-01", h: hh, a, hs, as }));
+  const SE = M.seriesEndedLines({ rows: [{ id: 1, d: "2026-11-30", h: "ATL", a: "BOS", hs: 100, as: 90 }, ...night], history: hist, teamFiles: {} }), se = (tri) => SE.filter((l) => l.team === tri).map((l) => l.text).join(" / ");
+  ok(se("UTA") === "The Jazz beat the Warriors on the road for the first time since 1/22/20, ending 11 straight losses there (114-110)" && SE.find((l) => l.team === "UTA").key === "sbroken|UTA|GSW|2026-12-01" && SE.find((l) => l.team === "UTA").kind === "broken",
+    "a run of losses in one building that ended (0.370.121; rule 24, the coverage's Utah win at Golden State after 11 straight losses there, 12/1, and its first win at New York since 3/20/22, 12/23): 4+ straight losses at one opponent's building, ended last night, is a line by the team that ended it, with its last win there", JSON.stringify(SE.map((l) => l.text)));
+  ok(se("WAS") === "The Wizards beat the Knicks for the first time since 1/18/23, ending 12 straight losses to them (115-112); it was also their first road win over them since 1/18/23 (6 straight losses there)"
+      && se("BKN") === "The Nets beat the Thunder in the regular season for the first time since 1/5/24, ending 5 straight regular-season losses to them (119-111)" && SE.length === 3,
+    "a run of losses to one opponent that ended (0.370.121): 5+ straight losses to a team, with the building's run on the same line; a playoff win inside the run makes it \"in the regular season\"; a run that goes on and a run of 3 in a building are no line", JSON.stringify(SE.map((l) => l.text)));
+}
+
 // ---------- 0.370.120: National TV and Trends read the injury report for their tonight badges ----------
 {
   const nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");

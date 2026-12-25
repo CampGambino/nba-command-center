@@ -448,13 +448,22 @@ export function streakLines({ pg, logs, names, runs = null, nicks = null }) {
 // 4d. A team's run that ended last night (0.141.15, the user's order 11/21: "ended" lines for team runs): a winning or
 // losing streak of 5+ that the latest game ended, said once (only while that game is the latest on file), with whether it
 // was the league's longest active run of its kind going into the night.
-export function teamEndedLines({ rows, minRun = 5 }) {
+// 0.370.121 (rule 24, the coverage's "Golden State's nine-game home winning streak", 12/1): a home or road streak of
+// `venueMin`+ (5, the floor of the line that tells one while it runs: boards.js `venueStreaks`) that the game ended is on
+// the same line, or a line of its own when the team's overall streak was short. `past` (src/data/nba-results-history.json)
+// lets a home or road run reach back into earlier seasons, as the running line counts it.
+const an = (n) => (/^(8|11|18)/.test(String(n)) ? "an" : "a");
+export function teamEndedLines({ rows, minRun = 5, past = null, venueMin = 5 }) {
   const done = [...rows].filter((g) => g.hs != null && g.as != null && !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d) || String(a.id).localeCompare(String(b.id)));
   if (!done.length) return [];
-  const last = done[done.length - 1].d, T = {};
+  const last = done[done.length - 1].d, first = done[0].d, T = {}, older = {};
   for (const g of done) {
-    (T[g.h] ??= []).push({ d: g.d, opp: g.a, home: true, win: g.hs > g.as, us: g.hs, them: g.as });
-    (T[g.a] ??= []).push({ d: g.d, opp: g.h, home: false, win: g.as > g.hs, us: g.as, them: g.hs });
+    (T[g.h] ??= []).push({ d: g.d, opp: g.a, home: true, win: g.hs > g.as, us: g.hs, them: g.as, neutral: !!g.n });
+    (T[g.a] ??= []).push({ d: g.d, opp: g.h, home: false, win: g.as > g.hs, us: g.as, them: g.hs, neutral: !!g.n });
+  }
+  for (const [d, h, a, hs, as, type, n] of past?.games || []) {
+    if (type !== 2 || n || d >= first) continue;
+    (older[h] ??= []).push({ d, home: true, win: hs > as }); (older[a] ??= []).push({ d, home: false, win: as > hs });
   }
   // Each team's run going into the latest date: [won?, length].
   const going = {};
@@ -463,19 +472,37 @@ export function teamEndedLines({ rows, minRun = 5 }) {
     if (!before.length) continue;
     const w = before[before.length - 1].win;
     let n = 0; for (let i = before.length - 1; i >= 0 && before[i].win === w; i--) n++;
-    going[t] = { w, n };
+    going[t] = { w, n, from: before[before.length - n].d };
   }
-  const out = [], [, mm, dd] = last.split("-");
+  const out = [], [, mm, dd] = last.split("-"), day = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}${d < first ? `/${d.slice(2, 4)}` : ""}`;
   for (const [t, list] of Object.entries(T)) {
-    const g = list[list.length - 1], r = going[t];
-    if (g.d !== last || !r || r.n < minRun || g.win === r.w) continue;   // no game last night, a short run, or the run went on
-    const longest = Object.entries(going).every(([u, x]) => u === t || x.w !== r.w || x.n < r.n);
-    const tie = Object.entries(going).some(([u, x]) => u !== t && x.w === r.w && x.n === r.n);
-    const res = `${g.home ? (g.win ? "beat" : "lost to") : (g.win ? "won at" : "lost at")} ${g.opp} ${g.us}-${g.them}`;
-    const lead = longest ? ` (${tie ? "tied for " : ""}the NBA's longest active ${r.w ? "winning" : "losing"} streak)` : "";
-    out.push({ kind: "broken", team: t, key: `tbroken|${t}|${last}`, ended: last, rare: r.n >= 8,
-      text: r.w ? `${t}'s ${r.n}-game winning streak${lead} ended ${+mm}/${+dd}: ${res}` : `${t} ended a ${r.n}-game losing streak${lead} ${+mm}/${+dd}: ${res}`,
-      score: 3 + Math.min(0.9, (r.n - minRun) * 0.15) + (longest ? 0.2 : 0) });
+    const g = list[list.length - 1], r0 = going[t];
+    if (g.d !== last) continue;   // no game last night
+    const r = r0 && r0.n >= minRun && g.win !== r0.w ? r0 : null;   // the overall run, when it was long and ended
+    // the run at home (or on the road) going into the game, earlier seasons included
+    let ven = null;
+    if (!g.neutral) {
+      const side = [...(older[t] || []).sort((a, b) => a.d.localeCompare(b.d)), ...list.filter((x) => x.d < last && !x.neutral)].filter((x) => x.home === g.home);
+      if (side.length) { const w = side[side.length - 1].win; let n = 0; for (let i = side.length - 1; i >= 0 && side[i].win === w; i--) n++; if (n >= venueMin && w !== g.win) ven = { w, n, from: side[side.length - n].d }; }
+    }
+    // a home (or road) run that lies wholly inside the overall streak that ended is that streak's own games: not said twice
+    if (r && ven && ven.w === r.w && ven.from >= r.from) ven = null;
+    if (!r && !ven) continue;
+    const res = `${g.home ? (g.win ? "beat" : "lost to") : (g.win ? "won at" : "lost at")} ${g.opp} ${g.us}-${g.them}`, where = g.home ? "home" : "road";
+    const vrun = ven ? `${ven.n}-game ${where} ${ven.w ? "winning" : "losing"} streak (since ${day(ven.from)})` : "";
+    let text, score, key = `tbroken|${t}|${last}`;
+    if (r) {
+      const longest = Object.entries(going).every(([u, x]) => u === t || x.w !== r.w || x.n < r.n);
+      const tie = Object.entries(going).some(([u, x]) => u !== t && x.w === r.w && x.n === r.n);
+      const lead = longest ? ` (${tie ? "tied for " : ""}the NBA's longest active ${r.w ? "winning" : "losing"} streak)` : "";
+      text = (r.w ? `${t}'s ${r.n}-game winning streak${lead} ended ${+mm}/${+dd}: ${res}` : `${t} ended ${an(r.n)} ${r.n}-game losing streak${lead} ${+mm}/${+dd}: ${res}`)
+        + (ven ? (ven.w ? `; their ${vrun} ended with it` : `; it also ended ${an(ven.n)} ${vrun}`) : "");
+      score = 3 + Math.min(0.9, (r.n - minRun) * 0.15) + (longest ? 0.2 : 0) + (ven ? 0.15 : 0);
+    } else {
+      text = ven.w ? `${t}'s ${vrun} ended ${+mm}/${+dd}: ${res}` : `${t} ended ${an(ven.n)} ${vrun} ${+mm}/${+dd}: ${res}`;
+      score = 2.8 + Math.min(0.9, (ven.n - venueMin) * 0.15);   // a little under the overall streak's 3 (mine)
+    }
+    out.push({ kind: "broken", team: t, key, ended: last, rare: (r ? r.n : 0) >= 8 || (ven ? ven.n : 0) >= 8, text, score: Math.round(score * 100) / 100 });
   }
   return out;
 }

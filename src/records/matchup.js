@@ -87,6 +87,42 @@ function tailRun(list, key) {
 }
 
 /**
+ * 0.370.121 (rule 24, the coverage's "Utah's first win at Chase Center after 11 straight losses there", 12/1, and its first
+ * win at Madison Square Garden since 3/20/22, 12/23): last night's win that ended a run of losses to one opponent
+ * (ENDED.series+, every regular-season meeting) or at one opponent's building, or at home to one opponent (ENDED.there+,
+ * the floor of the pre-game line "have won 4 straight at home against"). One line a game, told by the team that ended it,
+ * said once (only while that game is the latest on file). The meetings on file start in 2016-17.
+ */
+export const ENDED = { series: 5, there: 4 };
+export function seriesEndedLines({ rows, history, teamFiles } = {}) {
+  const done = [...(rows || [])].filter((g) => g.hs != null && g.as != null && !g.cupFinal);
+  if (!done.length) return [];
+  const last = done.reduce((m, g) => (g.d > m ? g.d : m), ""), out = [], mdy = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}`;
+  for (const g of done.filter((x) => x.d === last)) {
+    const every = meetings(history, teamFiles, g.a, g.h).filter((m) => m.d < last), reg = every.filter((m) => m.type === 2);
+    if (!reg.length) continue;
+    const W = g.hs > g.as ? g.h : g.a, L = W === g.h ? g.a : g.h, atHome = W === g.h, sc = `${Math.max(g.hs, g.as)}-${Math.min(g.hs, g.as)}`;
+    // a playoff win inside the run (the count is the regular season's, as the pre-game line's is): the line then says so
+    const run = (list, floor, home) => { const [w, n] = tailRun(list, (m) => m.winner); if (n < floor || w !== L) return null;
+      const from = list[list.length - n].d; return { n, lastWin: n < list.length ? list[list.length - n - 1].d : null, po: every.some((m) => m.type !== 2 && m.winner === W && m.d > from && (!home || m.home === home)) }; };
+    const ser = run(reg, ENDED.series);
+    const there = g.n ? null : run(reg.filter((m) => m.home === g.h && !m.neutral && !(m.d >= "2020-07-01" && m.d <= "2020-10-31")), ENDED.there, g.h);
+    if (!ser && !there) continue;
+    const since = (x) => (x.lastWin ? `since ${mdy(x.lastWin)}` : `since at least ${FIRST}`);
+    const rs = (x) => (x.po ? " in the regular season" : ""), rl = (x) => (x.po ? " regular-season" : "");
+    const text = ser
+      ? `The ${nick(W)} beat the ${nick(L)}${rs(ser)} for the first time ${since(ser)}, ending ${ser.n} straight${rl(ser)} losses to them (${sc})`
+        + (there ? `; it was also their first${rl(there)} ${atHome ? "home" : "road"} win over them ${since(there)} (${there.n} straight ${atHome ? "home losses" : "losses there"})` : "")
+      : atHome ? `The ${nick(W)} beat the ${nick(L)} at home${rs(there)} for the first time ${since(there)}, ending ${there.n} straight${rl(there)} home losses to them (${sc})`
+        : `The ${nick(W)} beat the ${nick(L)} on the road${rs(there)} for the first time ${since(there)}, ending ${there.n} straight${rl(there)} losses there (${sc})`;
+    // scores are mine: a little under the team's own streak (3), more for a longer run
+    const score = ser ? 2.8 + Math.min(1, (ser.n - ENDED.series) * 0.1) + (there ? 0.1 : 0) : 2.6 + Math.min(1, (there.n - ENDED.there) * 0.1);
+    out.push({ kind: "broken", team: W, player: null, key: `sbroken|${W}|${L}|${last}`, ended: last, rare: (ser ? ser.n : 0) >= 10 || (there ? there.n : 0) >= 8, text, score: Math.round(score * 100) / 100 });
+  }
+  return out;
+}
+
+/**
  * `past` (0.88): the two teams' games before 2016-17 (pairHistory), so a streak is measured against the series as far
  * back as it is known, not against ten seasons. Without it everything is as before, "since 2016-17".
  */
