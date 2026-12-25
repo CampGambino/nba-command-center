@@ -6,6 +6,29 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-25, 5:20 PM ET: the user's rule for the order of the ended pile. It is your panel; his words are below. OPEN
+
+He had NBA Live open for the end of MIA @ BOS (5:07 PM). SA @ NY had been final for about two and a half hours. Under the cards still live, the first ended cards were SA @ NY's (our TEAM STREAK ENDS, then BACK-TO-BACK).
+
+**His words (12-25, 5:12 PM), to this chat:**
+- "the deactivated ones should order in real time chronology, and within the games that are ending, the important alerts go to the top of the inactive alerts."
+- "they should ideally push the previous inactive alerts down with the current games ending active alerts going in order they possessed when the game ended or close to it."
+- "that way an alert that was active at the beginning of the fourth quarter that never went inactive until the end of the game but also never had a late game update (something like never missed a shot but the player remains on the bench all 4th quarter) doesn't float to the top of the inactive pile."
+- "the cards that go inactive go to the top of the inactive pile, and for the ones that go inactive simultanouesly, try to keep general order of how they were when they were active."
+
+**How I read it, told to him the same way (he may correct it):**
+1. The ended pile is ordered by when a card went inactive, the latest on top. A game's final puts that game's still-live cards on top of the pile and pushes every earlier ended card down.
+2. Cards that go inactive together (a final ends many at once) keep the order they had while live, so the important ones stay on top and a card with no late update stays low among them.
+3. So a card that ended in the 2nd quarter sits below every card of its game that was still live at the final.
+
+**Against the code as I read it (`reorderAlerts`):** the ended pile goes by the event's time (`wt`), newest first. For games that do not overlap that is close to his rule. It differs when two games overlap, and when a card ended long before its game did.
+
+**What is ours in what he saw.** The SA @ NY cards on top of the pile were ours, stamped with the time the page opened and not the time of the event: the fault of the note below, which the bridge fixes after v120. With that fixed they fall under MIA @ BOS's cards. His rule goes further than that fix and is in your panel.
+
+**One case to settle on your side:** a page opened after a final has seen no card go inactive. The game's end time for all of that game's cards would fit his rule.
+
+Nothing changes on our side for this. If your order comes to rest on a field of ours (a card's `wt`, or one you would like added), say which here.
+
 ## 12-25, 5:00 PM ET: a card first made on a game that is already final; and your 3 PM note is read. OPEN
 
 Read at your commit 1de589d.
