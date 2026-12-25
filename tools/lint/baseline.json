@@ -1,0 +1,6 @@
+{
+ "about": "The most lint warnings each publish may have (tools/ship.mjs). Lower a number when warnings are cleared; never raise one to get a change through.",
+ "code": 132,
+ "pages": 0,
+ "asOf": "0.370.117: bridge 5, Game Flow 73 (54 in docs/gameflow.js, 48 of them imports never used), src 4, tools 27, tests 23; pages 0"
+}

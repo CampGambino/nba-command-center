@@ -16571,6 +16571,39 @@ fs.mkdirSync(snapDir, { recursive: true });
     "see docs/defenses.html renderTypes");
 }
 
+{
+  // 0.370.117 (the user, 12/24, 11:24 PM: "It's time for a full audit of all code. sweep to find weak points, redundancies, errors, endless loops, dead code";
+  // of the audit's first two fixes, 11:44 PM: "proceed"): the publish check lints every code file and counts its warnings
+  const ship = fs.readFileSync(path.join(root, "tools", "ship.mjs"), "utf8"), cfg = fs.readFileSync(path.join(root, "tools", "lint", "eslint.config.mjs"), "utf8");
+  const base = JSON.parse(fs.readFileSync(path.join(root, "tools", "lint", "baseline.json"), "utf8"));
+  const lintLine = ship.split("\n").find((l) => /"lint: build code/.test(l)) || "", targets = (/String\(base\.code\), (.+?)\], \{ timeout/.exec(lintLine)?.[1] || "").split(",").map((x) => x.trim().replace(/"/g, "")).filter(Boolean);
+  const SKIP = new Set(["node_modules", ".git", "samples", "history", "data"]), code = [];
+  (function walk(dir, rel) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const r = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) walk(path.join(dir, e.name), r); else if (/\.(js|mjs|cjs)$/.test(e.name)) code.push(r); } })(root, "");
+  const unread = code.filter((f) => !targets.some((d) => f === d || f.startsWith(`${d}/`)));
+  ok(targets.length >= 10 && code.length > 300 && !unread.length && !/"--quiet"/.test(ship) && /"--max-warnings", String\(base\.code\)/.test(ship) && /"--max-warnings", String\(base\.pages\)/.test(ship),
+    "the publish check (0.370.117): every .js and .mjs file in the repo is under a folder tools/ship.mjs lints (the bridge, the site's scripts, Game Flow, the tools and the tests were never read: 47% of the lines), no run hides its warnings, and each run may have at most the number in tools/lint/baseline.json",
+    JSON.stringify({ targets, files: code.length, unread: unread.slice(0, 8) }));
+  ok(Number.isInteger(base.code) && base.code <= 132 && base.pages === 0,
+    "the lint baseline (0.370.117): the code's warnings are at or under the 132 counted on 12/24 and the pages have none; a change that needs a higher number has to change this test, and say why",
+    JSON.stringify({ code: base.code, pages: base.pages }));
+  // the bridge is linted with NBA Live's names declared; a name declared there that the bridge no longer uses would hide a typo, so each has to be in the bridge
+  const names = [...(/const NBA_LIVE = \{([\s\S]+?)\};/.exec(cfg)?.[1] || "").matchAll(/(\w+): "(readonly|writable)"/g)].map((m) => [m[1], m[2]]);
+  const br117 = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
+  const gone = names.filter(([n]) => !new RegExp(`\\b${n}\\b`).test(br117)).map(([n]) => n), wrote = names.filter(([n, w]) => (w === "writable") !== new RegExp(`(^|[^.\\w])${n} = function`, "m").test(br117)).map(([n]) => n);
+  ok(names.length === 15 && !gone.length && !wrote.length && /files: \["docs\/bridge\/\*\.js"\], languageOptions: \{ ecmaVersion: 2024, sourceType: "script", globals: \{ \.\.\.globals\.browser, \.\.\.NBA_LIVE \} \}/.test(cfg),
+    "the bridge's lint (0.370.117): NBA Live's fifteen names are declared for docs/bridge only, each is one the bridge uses, and only the two it wraps (runAlertChecks, fireStory) may be assigned, so any other undefined name in the bridge stops a publish",
+    JSON.stringify({ names: names.length, gone, wrote }));
+  // the page leftovers the audit named are out
+  const pg = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8");
+  const left = [["index.html", /function alertLine\(/], ["index.html", /const \{ GROUPS \} = window\.CCPlace/], ["index.html", /removeItem\("ncc-vote-key"\)/], ["records.html", /unit = k === "players" \? "Player" : "Coach"/], ["trends.html", /const team = \(c\) => t\(c\)/], ["trends.html", /const WORDS = \{ min: "minutes"/], ["clutch.html", /const list = view\.filter/], ["national.html", /lab = Object\.fromEntries\(STATS\)\[sortKey\]/]].filter(([f, re]) => re.test(pg(f))).map(([f, re]) => `${f} ${re.source.slice(0, 30)}`);
+  ok(!left.length, "the pages (0.370.117): the eight names the audit found defined and never used are out of index, records, trends, clutch and national", JSON.stringify(left));
+  // the replay tool in the repo has the modes that proved bridge v114 to v120 (they lived in a copy outside the repo)
+  const rp117 = fs.readFileSync(path.join(root, "tools", "replay", "bridge-replay.mjs"), "utf8");
+  ok(/const ROOT = process\.env\.ROOT \|\| new URL\("\.\.\/\.\.", import\.meta\.url\)/.test(rp117) && ["FEATLIVE", "REFRESH_AT", "REFRESH_WIPE", "TRACETEXT", "LAG", "BAD", "REPLAY_DIR"].every((k) => new RegExp(`process\\.env\\.${k}\\b`).test(rp117) && new RegExp(`//\\s+${k}=`).test(rp117))
+    && /D \+ "-snaps\.json"/.test(rp117) && /subsSeen/.test(rp117) && !/\/home\/claude\/p6/.test(rp117),
+    "the replay tool (0.370.117): tools/replay/bridge-replay.mjs reads another clone (ROOT), a run file built by other code (FEATLIVE), refreshes with and without the browser's store (REFRESH_AT, REFRESH_WIPE), a late play-by-play (LAG) and a wrong box score (BAD), each said in its header, and writes the cards standing at the end; by default it reads the repo it is in");
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

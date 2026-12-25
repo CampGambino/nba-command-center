@@ -87,8 +87,14 @@ console.log(`    ${t.split("\n").filter((l) => /passed/.test(l)).join(" ")}`);
 const eslint = "/tmp/lint/node_modules/.bin/eslint";
 if (fs.existsSync(eslint)) {
   for (const f of ["eslint.config.mjs", "eslint.html.mjs"]) fs.copyFileSync(path.join(root, "tools", "lint", f), path.join("/tmp/lint", f));
-  check("lint: scripts", eslint, ["-c", "/tmp/lint/eslint.config.mjs", "--no-config-lookup", "--quiet", "src", "scripts", "cloudflare", "docs/lib", "tools/ship.mjs", "tools/espn-cache-prune.mjs"], { timeout: 5 * 60e3 });
-  check("lint: pages", eslint, ["-c", "/tmp/lint/eslint.html.mjs", "--no-config-lookup", "--quiet", ...fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")).map((f) => `docs/${f}`)], { timeout: 5 * 60e3 });
+  // 0.370.117 (the code audit of 12/24, `claude/code-audit-2026-12-24.md`; the user: "proceed"): every code file is linted,
+  // not half of them (the bridge, the site's scripts, Game Flow, the tools and the tests were never read), and warnings
+  // are no longer switched off: a run may have at most the number of warnings tools/lint/baseline.json holds, so a name
+  // that is never used cannot be added unseen. Clear some and lower the number there; never raise it to get through.
+  const base = JSON.parse(fs.readFileSync(path.join(root, "tools", "lint", "baseline.json"), "utf8"));
+  const said = (out, max) => `${(out.split("\n").find((l) => /\d+ problems? \(/.test(l)) || "no warnings").replace(/^\W+/, "").trim()} (at most ${max} warnings)`;
+  console.log(`    ${said(check("lint: build code, site scripts, the bridge, tools, tests", eslint, ["-c", "/tmp/lint/eslint.config.mjs", "--no-config-lookup", "--max-warnings", String(base.code), "src", "scripts", "cloudflare", "docs/lib", "docs/site", "docs/gameflow.js", "docs/gameflow", "docs/bridge", "tools", "tests"], { timeout: 8 * 60e3 }), base.code)}`);
+  console.log(`    ${said(check("lint: pages", eslint, ["-c", "/tmp/lint/eslint.html.mjs", "--no-config-lookup", "--max-warnings", String(base.pages), ...fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html")).map((f) => `docs/${f}`)], { timeout: 5 * 60e3 }), base.pages)}`);
 } else console.log("    note: lint is not set up on this machine (tools/lint/README.md: three lines, once)");
 if (flags.has("--pages")) {
   console.log(`    ${check("every page opens (check-pages)", "python3", ["tools/check-pages.py"], { timeout: 10 * 60e3 }).split("\n").slice(-2).join(" | ")}`);

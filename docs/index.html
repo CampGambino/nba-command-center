@@ -557,9 +557,8 @@ function renderMatchups(m, injuries) {
 
 // The briefing (0.66): docs/data/briefing.json, ranked by the build (src/anticipate/briefing.js).
 // 0.261.0: the thumbs-up / thumbs-down votes are gone (the user, 12/6: "remove the voting. I don't use it because I think that you will receive
-// the note and then fixate on that one stat and apply to all stats when everything is situational"). A voting key an older
-// link left in this browser is cleared.
-try { localStorage.removeItem("ncc-vote-key"); } catch {}
+// the note and then fixate on that one stat and apply to all stats when everything is situational"). The line that cleared an older
+// link's voting key from the browser on every load went in 0.370.117: nothing reads that key.
 if (/(?:^#|&)vote=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
 // 0.139 (audit step 3): 📋 on a line copies it worded for a post (src/site/post.js).
 const COPY = [];
@@ -584,12 +583,10 @@ function renderSeen(f) {
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   $("seenList").innerHTML = f.checks.map((c) => `<li class="${c.found ? "hit" : "miss"}"><b>${c.found === null ? "⏸️" : c.found ? "✅" : "❌"} ${esc(c.claim)}</b> <span class="empty">(${c.season ? `a ${c.season} post; replayed as of the ${md(c.morning)} morning` : `posted ${md(c.posted)}; our ${md(c.morning)} morning`})</span><br>${c.found ? `<span class="said">We said: ${esc(c.line)}${c.note ? ` (${esc(c.note)})` : ""}</span>` : `<span class="said">${c.found === null ? "Can't be replayed." : "Not in our lines."}${c.note ? ` ${esc(c.note)}` : ""}</span>`}</li>`).join("");
 }
-function alertLine(t) { const el = $("briefNote"); if (el) el.textContent = t; }
 // ---- 0.147.0: the Spotlight and "Everything else, ranked" (briefing.json's stream: every line, ranked, no cap) ----
 const SPOT_BAR = 5.5;
 const SPOT_BASE = 8, SPOT_MAX = 20;   // 0.155.0: tiles with no filter picked: 8 + 1 a game, at most 20   // a line ranked this high (the briefing's own scale: size, rarity, who, TV, new) is a Spotlight tile
 // 0.353.0: the groups, the page's lift and a line's number live in site/place.js, shared with the Player page
-const { GROUPS } = window.CCPlace;
 const WORD = { record: "Record", milestone: "Milestone", pace: "Pace", era: "Era", feat: "One of one", cup: "NBA Cup", club: "Club", unique: "Unique", awards: "Awards",
   clinch: "Clinch", streak: "Streak", pstreak: "Streak", broken: "Streak over", team: "Team", turn: "Turned", beaten: "Beat the best", lead: "Team leader",
   shift: "Shift", form: "Hot and cold", shooting: "Shooting", luck: "Luck", season: "Season", span: "Stretch", role: "Role", fourth: "Late game",

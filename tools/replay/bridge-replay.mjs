@@ -8,12 +8,27 @@
 //   christmas.json is the working tree's when the night's commit has none; before this the tool answered christmas.json
 //   with watch.json, so no replay could run the Christmas cards)
 //   node tools/replay/bridge-replay.mjs 2026-12-02 [--step 60]     (0.246.1; needs the repo history back to that night: git fetch --shallow-since=…; BRIDGE=<file> tries another bridge, OUT=<dir> keeps its results apart)
+//
+// 0.370.117 (the code audit of 12/24: the tool that proved bridge v114 to v120 was a copy kept outside the repo, so a new
+// chat could not rerun those replays). These are that copy's modes, all read from the environment:
+//   ROOT=<clone>             the repo to read the night's data files and rules from (default: this one)
+//   REPLAY_DIR=<dir>         where ESPN's summaries are cached and results written (default /home/claude/replay)
+//   FEATLIVE=<file>          answer featlive.json with this file: a run file built by other code than the night's (v120)
+//   REFRESH_AT=<ISO,ISO>     the page is refreshed at these times: a new bridge on the same localStorage; the cards
+//                            standing before and three reads after are kept in <date>-snaps.json
+//   REFRESH_WIPE=1           with it, localStorage is emptied too: a browser that never read the game
+//   LAG=<seconds>            the play-by-play runs this far behind the box score
+//   BAD=<espnId@ISO@reads@d> a box score that is wrong for that many reads from that time (a stat d too high)
+//   TRACE=<key prefix>       follow the cards whose key starts so, through every change of icon
+//   TRACETEXT=1              with TRACE: through every change of words too
+// Results: <REPLAY_DIR>/<OUT>/<date>.json (cards: each send whose key, title or words changed; subs: every icon and
+// small print a streak card was sent with) and <date>-snaps.json (end: every card standing at the end with its times).
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 
-const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, ""), HERE = process.env.REPLAY_DIR || "/home/claude/replay";   // ESPN summaries and results are kept there, not in the repo
+const ROOT = process.env.ROOT || new URL("../..", import.meta.url).pathname.replace(/\/$/, ""), HERE = process.env.REPLAY_DIR || "/home/claude/replay";   // ESPN summaries and results are kept there, not in the repo; ROOT is another clone or worktree (one with the history back to the night)
 const D = process.argv[2], STEP = Number((process.argv.indexOf("--step") > 0 && process.argv[process.argv.indexOf("--step") + 1]) || 60);
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", maxBuffer: 1 << 28 });
 
@@ -43,6 +58,7 @@ const DATA = {};
 for (const f of ["watch", "tonight", "records", "flowstats", "teammarks", "oddlive", "linerare", "featlive", "combobook", "injuries", "teamlive", "cupbests"]) DATA[f] = show(`docs/data/${f}.json`);
 // 0.318.0: the two files the stand-in answered with watch.json, so no replay had ever run the Cup record cards (cupChecks) or the NBA single-game lists (listChecks)
 DATA.bests = show("docs/ref/nba-single-game-bests.json");
+if (process.env.FEATLIVE) DATA.featlive = JSON.parse(fs.readFileSync(process.env.FEATLIVE, "utf8"));   // v120: a run file built by other code than the night's
 // v65 (0.254.0): a night before teamlive.json was published gets one made for it (TEAMLIVE_DIR/<date>.json, tools/replay/teamlive-for.mjs)
 if (process.env.TEAMLIVE_DIR && fs.existsSync(path.join(process.env.TEAMLIVE_DIR, D + ".json"))) DATA.teamlive = JSON.parse(fs.readFileSync(path.join(process.env.TEAMLIVE_DIR, D + ".json"), "utf8"));
 DATA.bests = show("docs/ref/nba-single-game-bests.json");
@@ -124,40 +140,54 @@ const pick = (u) => {
   return DATA.watch;
 };
 let now = t0 - 30 * 60e3;
-const ctx = {
+const LAG = Number(process.env.LAG || 0), BAD = (process.env.BAD || "").split(",").filter(Boolean).map((x) => { const [id, at, reads, d] = x.split("@"); return { id, at: Date.parse(at), reads: Number(reads) || 1, d: Number(d) || 1 }; }), sends = [];
+const LS = {}, REFRESH = (process.env.REFRESH_AT || "").split(",").filter(Boolean).map((x) => Date.parse(x)), snaps = [];
+const subsSeen = {};   // v120: every icon and small print a streak card was sent with
+const makeCtx = () => ({
+  localStorage: { getItem: (k) => (k in LS ? LS[k] : null), setItem: (k, v) => { LS[k] = String(v); }, removeItem: (k) => { delete LS[k]; } },
   URLSearchParams, URL, console: { log() {}, warn() {} }, Promise, Object, Number, String, Math, Array, Date: SimDate, JSON,
   location: { search: "?cc=" + encodeURIComponent("https://campgambino.github.io/nba-command-center/data/watch.json") },
   document: { readyState: "complete", getElementById: () => ({ style: {}, textContent: "" }), createElement: () => ({ style: {}, textContent: "" }), body: { appendChild() {} } },
   fetch: async (u) => ({ ok: true, json: async () => JSON.parse(JSON.stringify(pick(u))), text: async () => "" }),
   setInterval() {}, setTimeout(f) { f && Promise.resolve().then(f); }, clearTimeout() {}, addEventListener() {},
   computeOnCourt: (g) => g._on || null,
+  playToAbsT: (x) => { if (!x) return null; const q = /^OT/.test(String(x.qtr)) ? 4 + (Number(String(x.qtr).slice(2)) || 1) : Number(String(x.qtr).slice(1)); const left = secs(x.clock); return q <= 4 ? q * 720 - left : 2880 + (q - 4) * 300 - left; },   // NBA Live's own: a play's seconds from the tip
   MILESTONE_LADDERS: {}, runAlertChecks: () => {}, activeDateYMD: () => (AS || D).replace(/-/g, ""),
   fmtAlertStatLine: (r) => r.map((x) => x.join(" ")).join(" · "),
-  fireStory: (k, c) => { const was = cards.get(k); cards.set(k, c); if (!firstAt.has(k)) { firstAt.set(k, now); history.push({ k, c, t: now }); } else if (was && was.icon !== c.icon) history.push({ k, c, t: now, change: true }); },
+  fireStory: (k, c) => { if (/^cc-(run|streak)-/.test(k)) { const S = (subsSeen[k] ||= []), v = c.icon + ' :: ' + c.sub; if (!S.includes(v)) S.push(v); } if (/^cc-f[to]-/.test(k)) sends.push({ k, at: new Date(now).toISOString().slice(11, 19), text: c.text, t: c.t, wt: c.wt ? new Date(c.wt).toISOString().slice(11, 19) : null }); const was = cards.get(k); cards.set(k, c); if (!firstAt.has(k)) { firstAt.set(k, now); history.push({ k, c, t: now }); } else if (was && was.icon !== c.icon) history.push({ k, c, t: now, change: true }); },
   ALERT_STORIES: { get: (k) => (cards.has(k) ? { ...cards.get(k), el: { remove() {} } } : undefined), has: (k) => cards.has(k), delete: (k) => { if (TRACE && k.startsWith(TRACE) && cards.has(k)) trace.push({ t: new Date(now).toISOString(), k, deleted: true }); return cards.delete(k); } },
   endStory: (k, text) => cards.set(k, { ...cards.get(k), text, ended: true }),
-};
+});
+let ctx = makeCtx();
 // TRACE=<key prefix> (0.276.1): every change of a matching card (there or not, its icon, ended or not), with the time, in the
 // output's `trace`: what NBA Live sees of one card over a night (its 40-point card stands down on `cc-feat-p40-`).
 const TRACE = process.env.TRACE || "", trace = [], seen = new Map();
 const traceStep = () => {
   if (!TRACE) return;
-  for (const [k, c] of cards) { if (!k.startsWith(TRACE)) continue; const v = `${c.icon}|${!!c.ended}`; if (seen.get(k) !== v) { seen.set(k, v); trace.push({ t: new Date(now).toISOString(), k, icon: c.icon, ended: !!c.ended, text: c.text, statLine: c.statLine }); } }
+  for (const [k, c] of cards) { if (!k.startsWith(TRACE)) continue; const v = `${c.icon}|${!!c.ended}` + (process.env.TRACETEXT ? "|" + c.text : ""); if (seen.get(k) !== v) { seen.set(k, v); trace.push({ t: new Date(now).toISOString(), k, icon: c.icon, ended: !!c.ended, text: c.text, statLine: c.statLine }); } }
   for (const k of [...seen.keys()]) if (!cards.has(k)) seen.delete(k);
 };
-Object.defineProperty(ctx, "GAMES", { get: () => GAMES, configurable: true });
-ctx.window = ctx;
-vm.createContext(ctx);
-vm.runInContext(code, ctx);
+const start = () => { Object.defineProperty(ctx, "GAMES", { get: () => GAMES, configurable: true }); ctx.window = ctx; vm.createContext(ctx); vm.runInContext(code, ctx); };
+start();
 const flush = () => new Promise((r) => setTimeout(r, 20));
 await flush(); await flush();
 // pre-game, then every STEP seconds of wall time to the last final, then the finals three times more (0.267.0: v68 sends a card on the second read that asks for it)
 for (now = t0 - 30 * 60e3; now <= t1 + 180e3; now += (now + 29 * 60e3 < t0 ? 29 * 60e3 : STEP * 1000)) {
-  GAMES = ids.map((id) => gameAt(id, now));
+  GAMES = ids.map((id) => { const g = gameAt(id, now); if (LAG && g.status !== "pre") g.plays = gameAt(id, now - LAG * 1000).plays; for (const b of BAD) if (now >= b.at && now < b.at + (b.reads || 1) * STEP * 1000) for (const sd of ["away", "home"]) for (const p of g.boxscore[sd] || []) if (String(p.id) === b.id) p.pf = Math.max(0, p.pf + b.d); return g; });
+  if (REFRESH.length && now >= REFRESH[0]) {
+    REFRESH.shift();
+    const before = [...cards].map(([k, c]) => [k, c.icon, c.text, !!c.ended, c.t, c.wt]);
+    if (process.env.REFRESH_WIPE) for (const k of Object.keys(LS)) delete LS[k];   // a browser that never read the game: a first open, not a refresh
+    cards.clear(); firstAt.clear(); ctx = makeCtx(); start(); await flush(); await flush();
+    snaps.push({ at: new Date(now).toISOString(), before, after: null, steps: 0 });
+  }
   ctx.runAlertChecks();
   await flush();
   traceStep();
+  for (const sn of snaps) if (sn.steps < 3 && ++sn.steps === 3) sn.after = [...cards].map(([k, c]) => [k, c.icon, c.text, !!c.ended, c.t, c.wt]);
 }
+fs.mkdirSync(path.join(HERE, process.env.OUT || "out"), { recursive: true });
+fs.writeFileSync(path.join(HERE, process.env.OUT || "out", D + "-snaps.json"), JSON.stringify({ sends, snaps, end: [...cards].map(([k, c]) => [k, c.icon, c.text, !!c.ended, c.t, c.wt]), restored: ctx.CC_BRIDGE && ctx.CC_BRIDGE.state && [ctx.CC_BRIDGE.state.restoredCards, ctx.CC_BRIDGE.state.restoredLeftOut, ctx.CC_BRIDGE.state.restoreError] }));
 const st = ctx.CC_BRIDGE && ctx.CC_BRIDGE.state;
 const errors = st ? Object.keys(st).filter((k) => /Error$/.test(k) && st[k]).map((k) => k + ": " + st[k]) : [];
 // check: the rebuilt box against ESPN's final box (points, rebounds, assists, minutes)
@@ -176,5 +206,5 @@ for (const id of ids) {
   }
 }
 fs.mkdirSync(path.join(HERE, "out"), { recursive: true });
-fs.writeFileSync(path.join(HERE, process.env.OUT || "out", D + ".json"), JSON.stringify({ date: D, games: ids.length, commit, firstTip: new Date(t0).toISOString(), ...(TRACE ? { trace, atEnd: [...cards].filter(([k]) => k.startsWith(TRACE)).map(([k, c]) => ({ k, icon: c.icon, ended: !!c.ended })) } : {}), cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, type: h.c.type, icon: h.c.icon, text: h.c.text, live: h.c.live, chase: h.c.chase })), errors, boxCheck: { players: n, off: bad } }, null, 1));
+fs.writeFileSync(path.join(HERE, process.env.OUT || "out", D + ".json"), JSON.stringify({ date: D, games: ids.length, commit, firstTip: new Date(t0).toISOString(), ...(TRACE ? { trace, atEnd: [...cards].filter(([k]) => k.startsWith(TRACE)).map(([k, c]) => ({ k, icon: c.icon, ended: !!c.ended })) } : {}), cards: history.map((h) => ({ k: h.k, t: new Date(h.t).toISOString(), change: !!h.change, type: h.c.type, icon: h.c.icon, text: h.c.text, live: h.c.live, chase: h.c.chase, sub: h.c.sub, back: h.c.backHtml ? String(h.c.backHtml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500) : undefined })), subs: subsSeen, errors, boxCheck: { players: n, off: bad } }, null, 1));
 console.log(D, ids.length, "games; data from", commit.slice(0, 8), "; distinct cards", firstAt.size, "; box rebuilt off for", bad, "of", n, "players;", errors.length ? "errors: " + errors.join(" | ") : "no errors");

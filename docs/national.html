@@ -307,7 +307,7 @@ function render() {
   if (look === "chart") {
     // 0.370.115: one stat a row, as since 0.216.0, now with How clear and each game as a dot (national on the upper row,
     // League Pass under it; the tick and band are his League Pass average and spread) where the two marks on a line were
-    const shown = rows.slice(page * PER, page * PER + PER), lab = Object.fromEntries(STATS)[sortKey];
+    const shown = rows.slice(page * PER, page * PER + PER);
     const SD = shown.map((p) => sides(p, sortKey)), all = SD.flatMap((x) => (x ? [...x.nat, ...x.other].map((g) => g.v) : []));
     const lo0 = all.length ? Math.min(...all) : 0, hi0 = all.length ? Math.max(...all) : 1;
     const cls = (c, cl) => (!cl || cl.noise ? "cc-n" : cl.clear ? (c > 0 ? "hi" : "lo") + (cl.level === 3 ? " strong" : "") : "");

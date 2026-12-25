@@ -296,6 +296,7 @@
 <script>
 // 0.239.0 (the user, 12/4: "Fix the kornet chance 54-digit number"): every "1 in N" on this page past a billion reads
 // "1 in more than a billion" (a 91-game run across two seasons had a chance of 7.7e-54). Mine: the billion.
+// eslint-disable-next-line no-unused-vars -- the module script below reads it (tools/lint/eslint.html.mjs names it a global)
 const ONE_IN_MAX = 1e9, oneInText = (n) => (n > ONE_IN_MAX ? "1 in more than a billion" : `1 in ${Math.max(2, Math.round(n)).toLocaleString()}`);
 </script>
 <script>
@@ -307,7 +308,6 @@ const ONE_IN_MAX = 1e9, oneInText = (n) => (n > ONE_IN_MAX ? "1 in more than a b
   const num = (s) => { const m = String(s || "").replace(/,/g, "").match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
   const chance = (s) => { if (/more than a billion/.test(s)) return 2e9; const m = String(s || "").replace(/,/g, "").match(/1 in (\d+)/); return m ? +m[1] + (/under/.test(s) ? 1 : 0) : 0; };
   const t = (c) => (c?.textContent || "").trim();
-  const team = (c) => t(c).replace(/\s*tonight$/, "");
   const e = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const CFG = {
     // 0.370.113 (the display rules): the Shifts table has no box. It is in order of chance and marks its own rows, so the
@@ -749,7 +749,6 @@ function renderCheckpoints() {
   const zRate = (x, y, n) => { if (!x || !y || x[1] < 15 || y[1] < 15 || n < 3) return 0; const p1 = x[0] / x[1], p2 = y[0] / y[1], q = (x[0] + y[0]) / (x[1] + y[1]); const se = Math.sqrt(q * (1 - q) * (1 / x[1] + 1 / y[1])); return se ? (p1 - p2) / se : 0; };
   const mark = (z) => (z >= 2 ? "hi" : z <= -2 ? "lo" : "");
   const zs = (p) => ({ min: tOf(p, "min"), pts: tOf(p, "pts"), reb: tOf(p, "reb"), ast: tOf(p, "ast"), fg: zRate(p.after.fg, p.before.fg, p.after.g), fg3: zRate(p.after.fg3, p.before.fg3, p.after.g) });
-  const WORDS = { min: "minutes", pts: "points", reb: "rebounds", ast: "assists", fg: "FG%", fg3: "3P%" };
   // 0.370.113 (the display rules): the Stands out list above the table repeated its rows. A row with a "since" number
   // beyond his own swings is marked where it is (a blue edge) and listed first, the heaviest first as the list was (the
   // size of the change, weighted by his minutes); a sentence gives the count; the change in points has its How clear.

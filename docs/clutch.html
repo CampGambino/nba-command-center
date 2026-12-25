@@ -325,7 +325,6 @@ function render() {
   // 0.200.0 (the user, 11/30: "sometimes I don't even know where to look at in a table or what is different without a league
   // average mark"): a per-36-minutes view, for players with at least the median player's minutes, and the league's line
   const view = per === "36" ? P.players.filter((p) => p.min >= per36Floor(P.players)).map(scale36) : per === "game" ? P.players.map(scaleGame) : P.players;
-  const list = view.filter((p) => (!team || p.team === team) && (!q || p.name.toLowerCase().includes(q)) && p.gp >= min);
   const M = marks(view);
   const cls = (c, p) => { const m = M[c[0]]; if (!m || !m.ok(p)) return ""; const v = c[2](p); return v >= m.hi ? " hi" : m.lo != null && v <= m.lo ? " lo" : ""; };
   // 0.370.116: the stat that is sorted comes first, with his own rate outside the stretch beside it

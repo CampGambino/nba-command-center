@@ -1094,7 +1094,7 @@ Promise.all([fetch("ref/nba-game7.json").then((r) => r.json()), import("./lib/re
       `<tr><td>Totals</td>${cell(tot.w, tot.l)}${cell(tot.hw, tot.hl)}${cell(tot.rw, tot.rl)}<td></td></tr>`;
   };
   const drawApp = () => {
-    const k = $("g7who").value, L = J[k], first = k === "players" ? "played" : "coached", unit = k === "players" ? "Player" : "Coach";
+    const k = $("g7who").value, L = J[k], first = k === "players" ? "played" : "coached";
     const col = (rows) => rows.map((r) => `${r.n} <b>${esc(r.name)}</b>${r.new ? ` ${NEW} <span class="small">${r.was} before</span>` : r.was != null ? ` <span class="small">${r.was} before 2026</span>` : ""}`).join("<br>");
     $("g7app").innerHTML = `<tr><th>Most Game 7s ${first}</th><th>Most Game 7s won</th><th>Most won without a loss</th></tr><tr><td>${col(L[first])}</td><td>${col(L.won)}</td><td>${col(L.unbeaten)}</td></tr>` +
       (k === "coaches" ? `<tr><td colspan="3" class="small">2026's Game 7 coaches, before → after: ${J.coachRecords.map((r) => `${esc(r.name)} ${r.before} → ${r.after}`).join("; ")}.</td></tr>` : "");
