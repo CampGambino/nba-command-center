@@ -59,6 +59,16 @@
   td.num.hi { color: var(--good); font-weight: 700; background: color-mix(in srgb, var(--good) 14%, transparent); }
   td.num.lo { color: var(--bad); font-weight: 700; background: color-mix(in srgb, var(--bad) 12%, transparent); }
   td.rk { color: var(--faint); font-size: 12px; }
+  /* 0.370.116: the marked table (site/compare.js) */
+  #players.cc td.cc-n, #players.cc td.cc-n b { color: var(--faint); font-weight: 500; }
+  #players.cc small.cc-under { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; white-space: nowrap; }
+  #players.cc th.cmp, #players.cc td.cmp { background: color-mix(in srgb, var(--accent, #2563eb) 6%, transparent); }
+  #players.cc th.cmp { white-space: nowrap; } #players.cc td.gap.hi b { color: var(--good); } #players.cc td.gap.lo b { color: var(--bad); }
+  #players.cc .chips { display: flex; gap: 4px; flex-wrap: wrap; min-width: 120px; } #players.cc .chip.hi { color: var(--good); } #players.cc .chip.lo { color: var(--bad); }
+  #cstats { margin: 0 4px 10px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); }
+  #cstats button { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); color: var(--muted); cursor: pointer; }
+  #cstats button.on { border-color: var(--accent, #2563eb); color: var(--text); font-weight: 600; } #cstats button b { color: var(--text); }
+  details.how { display: inline; } details.how[open] { display: block; margin-top: 6px; }
   .pager { display: flex; gap: 10px; align-items: center; margin: 8px 2px 18px; font-size: 13px; flex-wrap: wrap; }
   .pager button { padding: 4px 10px; }
   .pager .legend { margin-left: auto; display: flex; gap: 6px; }
@@ -118,6 +128,7 @@
 </style>
 <link rel="stylesheet" href="site/chrome.css">
 <script src="site/nav.js" defer></script>
+<script src="site/compare.js" defer></script>
 </head>
 <body data-solo>
 <header>
@@ -141,11 +152,19 @@
     <select id="team"><option value="">All teams</option></select>
     <input type="search" id="q" placeholder="Player">
     <label>Min games <select id="mingp"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
-    <span class="toggle" data-t="player"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button></span>
+    <span class="toggle" data-t="player"><button data-d="best" class="on">Best first</button><button data-d="worst">Worst first</button><button data-d="gap" title="the biggest gap from his own rate outside it, in the stat shown first">Biggest gap</button><button data-d="clear" title="the gap least likely to be chance, in the stat shown first">Clearest</button></span>
     <span class="toggle" id="per"><button data-p="tot" class="on">Totals</button><button data-p="game">Per game</button><button data-p="36">Per 36 min</button></span>
+    <span class="toggle" id="cnight" hidden><button data-n="all" class="on">Everyone</button><button data-n="tonight">Playing tonight</button></span>
   </div>
-  <div id="stand"></div>
-  <div class="scroll"><table id="players"></table></div>
+  <!-- 0.370.116 (the display rules, site/compare.js; the user, 12/23: "how can we preserve the complete data and highlight
+       the important data without being too redundant across the website? … it's one that applies to all within that
+       category"; 12/24: "next"): the Stands out box is a sentence with the count and what chance alone would mark; each
+       player's stretch is set against his own rate in the rest of his minutes in the table itself, and the rows that are
+       clearly apart are marked there. -->
+  <p class="cc-lead" id="clead"></p>
+  <div id="cstats"></div>
+  <div class="key" id="ckey"></div>
+  <div class="scroll"><table id="players" class="cc"></table></div>
   <div class="pager" id="pager"></div>
 
   <div id="swingPart" style="display:none">
@@ -162,7 +181,9 @@
   </div>
 </main>
 <footer id="foot"></footer>
-<script>
+<script type="module">
+import { stretchRows, markOdds } from "./site/stretch.js";
+const CC = window.CCCompare; CC.css();
 // A player's current team; if he has moved since his last game (traded, signed, waived), where he was.
 const teamCell = (x) => x.was ? `${x.team === "FA" ? "<i>no team</i>" : x.team} <span class="team" title="${x.team === "FA" ? "waived" : "moved"}${x.moved ? ` ${x.moved}` : ""}; these numbers are from ${x.was}">from ${x.was}</span>` : x.team;
 const $ = (id) => document.getElementById(id);
@@ -201,35 +222,56 @@ function marks(all) {
 }
 // 0.200.0 (the user, 11/30, of Draymond Green's 0 points in 77.6 4th-quarter minutes: "there has to be a weight formula for
 // actual rotation players"): each player's stretch against the rest of his own games, weighted by his minutes in it
-// (src/situations/stretchodd.js, written into the data file as `odd`). The rarest come first; then the league leaders.
-const oddities = () => (Array.isArray(P.odd) ? P.odd : []).map((o) => ({ ch: o.chance, text: `<b>${esc(o.name)}</b> (${esc(o.team)}): ${esc(o.short)}` }));
-function standouts(all) {
-  const names = { pts: "points", pm: "+/-", fg3: "threes (made-tried)", ft: "free throws (made-tried)", ast: "assists", stl: "steals", blk: "blocks", reb: "rebounds" };
-  const odd = oddities(all).slice(0, 6), out = [];
-  for (const [k, w] of Object.entries(names)) {
-    const c = PCOLS.find((x) => x[0] === k);
-    const L = all.filter((p) => p.gp >= 2).sort((a, b) => c[2](b) - c[2](a));
-    if (L.length < 2) continue;
-    const a = c[2](L[0]), b = c[2](L[1]);
-    if (a > 0 && (a >= b * 1.4 || a - b >= (k === "pm" ? 10 : k === "pts" ? 8 : 3))) out.push({ gap: a / Math.max(1, b), text: `<b>${esc(L[0].name)}</b> (${esc(L[0].team)}) leads in ${mode === "clutch" ? "clutch" : mode === "l2m" ? "final-two-minutes" : "4th-quarter"} ${w}: ${c[3](L[0])}, next ${c[3](L[1])} (${esc(L[1].name)})` });
+// (src/situations/stretchodd.js). 0.370.116: the same test for every player and stat (site/stretch.js, held to the build's
+// own rows by a test), shown in the table beside the stat that is sorted: what his rate outside the stretch gives in these
+// minutes, the gap, and how clear it is. The Stands out box, which printed the build's rarest rows and the table's own
+// leaders as sentences, is a sentence with the count; the coldest shooter (the user, 12/3: "2-15 FG is pretty bad") is a
+// marked row of the FG% column, and the count of marked rows in every stat is one tap from any view.
+// a column -> the test it is read against: [kind, the test's stat, label]
+const TEST = { pts: ["count", "pts", "PTS"], reb: ["count", "reb", "REB"], ast: ["count", "ast", "AST"], stl: ["count", "stl", "STL"], blk: ["count", "blk", "BLK"], tov: ["count", "tov", "TOV"],
+  fg3: ["count", "fg3m", "3PM"], ft: ["count", "fta", "FTA"], fgp: ["rate", "fgm", "FG%"], fg3p: ["rate", "fg3m", "3P%"], ftp: ["rate", "ftm", "FT%"] };
+const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", tov: "turnovers", fg3: "made threes", ft: "free throw attempts", fgp: "field goal percentage", fg3p: "three-point percentage", ftp: "free throw percentage" };
+const SR = {}, T_SOLID = CC.tail(CC.CLEAR.solid);   // SR: mode -> every player's rows (clutch, q4; the final-two-minutes file has no rest-of-game numbers)
+const WHERE = () => (mode === "clutch" ? "clutch time" : mode === "l2m" ? "the final two minutes" : "4th quarters"), REST = () => (mode === "clutch" ? "outside the clutch" : "in the rest of the game");
+/** A player's number in a column's test against what his rate outside gives: null with no test or too few minutes. */
+function cmp(p, key) {
+  const t = TEST[key], S = SR[mode], r = t && S && S.rows.get(raw(p).id);
+  if (!r || !r.judged) return null;
+  if (t[0] === "count") {
+    const c = r.counts[t[1]], cl = c && CC.clarityP(c.chance);
+    // a gap under the build's "gap that matters" (3, and 40% of what was expected) is never marked, whatever its chance
+    return c ? { kind: "count", has: c.x, exp: c.mu, gap: c.gap, chance: c.chance, row: c, cl: cl && !c.matters && cl.level > 0 ? { ...cl, level: 0, word: "noise", clear: false, noise: true, small: true } : cl } : null;
   }
-  {   // 0.228.0: said every time (they showed only when no oddity did, so Trae Young's 2-15 went when one line came in);
-    // a player an oddity already names is not said twice
-    const inOdd = new Set((Array.isArray(P.odd) ? P.odd : []).slice(0, 6).map((o) => o.name));
-    const coldP = all.filter((p) => raw(p).fga >= 12 && !inOdd.has(p.name)).sort((a, b) => a.fgm / a.fga - b.fgm / b.fga)[0], cold = coldP && raw(coldP);
-    if (cold && cold.fgm / cold.fga < 0.32) out.push({ gap: 1.5, text: `<b>${esc(cold.name)}</b> (${esc(cold.team)}) is ${cold.fgm}-${cold.fga} from the field in ${mode === "l2m" ? "the final two minutes" : "these minutes"} (${p1(cold.fgm / cold.fga)}%)` });
-    const worst = all.filter((p) => p.gp >= 2 && !inOdd.has(p.name)).sort((a, b) => a.pm - b.pm)[0];
-    if (worst && worst.pm <= -15) out.push({ gap: 1.4, text: `<b>${esc(worst.name)}</b> (${esc(worst.team)}) has the worst ${mode === "l2m" ? "final-two-minutes" : ""} +/-: ${sg(worst.pm)}` });
-  }
-  return [...odd, ...out.sort((a, b) => b.gap - a.gap).slice(0, Math.max(3, 10 - odd.length))];
+  const c = r.rates[t[1]];
+  return c ? { kind: "rate", has: (100 * c.m) / c.a, exp: 100 * c.r, gap: 100 * (c.m / c.a - c.r), chance: c.chance, row: c, cl: CC.clarityP(c.chance), made: `${c.m}-${c.a}` } : null;
+}
+const good = (key, c) => (key === "tov" ? c.gap < 0 : c.gap > 0);
+const unit = (p, c) => (c.kind === "rate" ? 1 : per === "36" ? 36 / raw(p).min : per === "game" ? 1 / raw(p).gp : 1);   // a count in the view's units
+const f1 = (x) => Number(x).toFixed(1), sgn = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${f1(Math.abs(x))}`;
+const said = (p, key, c) => (c.kind === "rate" ? `${c.made}, ${f1(c.has)}% (${f1(c.exp)}% ${REST()})` : `${c.has} ${c.has === 1 ? WORD[key].replace(/s$/, "") : WORD[key]} (about ${Math.round(c.exp)} at his rate ${REST()})`);
+const brief = (c, i) => (c.kind === "rate" ? `${c.made} (${f1(c.exp)}%${i ? "" : " outside it"})` : `${c.has} (about ${Math.round(c.exp)}${i ? "" : " at his rate"})`);
+// tonight's slate and injury report, only when the files are today's (as the With / without page reads them)
+let TN = null, night = "all";
+const pnorm = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.']/g, "").toLowerCase().trim();
+async function tonightInfo() {
+  try {
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3));
+    const [to, inj] = await Promise.all(["tonight", "injuries"].map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json()).catch(() => null)));
+    if (!to || to.today !== day || !(to.games || []).length) return;
+    const opp = {}, out = new Map();
+    for (const g of to.games) { opp[g.away] = `at ${g.home}`; opp[g.home] = `vs ${g.away}`; }
+    if (inj && inj.date === day) for (const x of inj.players || []) if (/^(out|doubtful)/i.test(x.status || "") && opp[x.team]) out.set(`${x.team}|${pnorm(x.name)}`, /^out/i.test(x.status) ? "out" : "doubtful");
+    // on a night when every team plays, "tonight" says nothing: no switch, no badge, no names (a player listed out still has his)
+    TN = { opp, out, some: Object.keys(opp).length < 30 }; $("cnight").hidden = !TN.some; render();
+  } catch { /* the page stands without tonight */ }
 }
 // [key, header, value (higher = better), cell]
 const PCOLS = [
   ["gp", "GP", (p) => p.gp, (p) => p.gp], ["min", "MIN", (p) => p.min, (p) => (p.min == null ? "" : p.min.toFixed(1))],
   ["pts", "PTS", (p) => p.pts, (p) => nf(p.pts)],
-  ["fg", "FGM-A", (p) => p.fgm, (p) => `${nf(p.fgm)}-${nf(p.fga)}`], ["fgp", "FG%", (p) => (raw(p).fga >= 3 ? pct(p.fgm, p.fga) : null), (p) => p1(pct(p.fgm, p.fga))],
-  ["fg3", "3PM-A", (p) => p.fg3m, (p) => `${nf(p.fg3m)}-${nf(p.fg3a)}`], ["fg3p", "3P%", (p) => (raw(p).fg3a >= 3 ? pct(p.fg3m, p.fg3a) : null), (p) => p1(pct(p.fg3m, p.fg3a))],
-  ["ft", "FTM-A", (p) => p.ftm, (p) => `${nf(p.ftm)}-${nf(p.fta)}`], ["ftp", "FT%", (p) => (raw(p).fta >= 3 ? pct(p.ftm, p.fta) : null), (p) => p1(pct(p.ftm, p.fta))],
+  ["fg", "FGM-A", (p) => p.fgm, (p) => `${nf(p.fgm)}-${nf(p.fga)}`], ["fgp", "FG%", (p) => (raw(p).fga >= 3 ? pct(raw(p).fgm, raw(p).fga) : null), (p) => p1(pct(raw(p).fgm, raw(p).fga))],
+  ["fg3", "3PM-A", (p) => p.fg3m, (p) => `${nf(p.fg3m)}-${nf(p.fg3a)}`], ["fg3p", "3P%", (p) => (raw(p).fg3a >= 3 ? pct(raw(p).fg3m, raw(p).fg3a) : null), (p) => p1(pct(raw(p).fg3m, raw(p).fg3a))],
+  ["ft", "FTM-A", (p) => p.ftm, (p) => `${nf(p.ftm)}-${nf(p.fta)}`], ["ftp", "FT%", (p) => (raw(p).fta >= 3 ? pct(raw(p).ftm, raw(p).fta) : null), (p) => p1(pct(raw(p).ftm, raw(p).fta))],
   ["reb", "REB", (p) => p.reb, (p) => nf(p.reb)], ["ast", "AST", (p) => p.ast, (p) => nf(p.ast)], ["tov", "TOV", (p) => -p.tov, (p) => nf(p.tov)],
   ["stl", "STL", (p) => p.stl, (p) => nf(p.stl)], ["blk", "BLK", (p) => p.blk, (p) => nf(p.blk)], ["pm", "+/-", (p) => p.pm, (p) => sg(nf(p.pm))],
 ];
@@ -247,14 +289,14 @@ const r1 = (x) => Math.round(x * 10) / 10;
 const scaleGame = (p) => ({ ...p, ...Object.fromEntries([...SCALE, "min"].map((k) => [k, p.gp > 0 && p[k] != null && !Number.isNaN(p[k]) ? r1(p[k] / p.gp) : p[k]])), _raw: p });
 const per36Floor = (all) => { const m = all.filter((p) => p.gp >= 2).map((p) => p.min).sort((a, b) => a - b); return m.length ? m[Math.floor(m.length / 2)] : 0; };
 /** The league's line: every player's numbers added up; per 36 minutes in that view, a player's average otherwise. */
-function leagueRow(all) {
+function leagueRow(all, cols = PCOLS, nCmp = 0) {
   const T = Object.fromEntries([...SCALE, "min"].map((k) => [k, all.reduce((a, p) => a + (Number.isFinite(p[k]) ? p[k] : 0), 0)]));
   const gp = all.reduce((a, p) => a + p.gp, 0);
   if (!T.min || !gp) return "";
   const L = per === "36" ? { ...scale36({ ...T }), gp: null, min: null } : per === "game" ? { ...Object.fromEntries(SCALE.map((k) => [k, r1(T[k] / gp)])), gp: null, min: T.min / gp } : { ...Object.fromEntries(SCALE.map((k) => [k, T[k] / all.length])), gp: Math.round((10 * gp) / all.length) / 10, min: T.min / all.length };   // 0.206.1: games a player, one decimal (it printed 3.6347305389221556)
   L.pm = null;
   const cell = (c) => (c[0] === "fgp" ? p1(pct(T.fgm, T.fga)) : c[0] === "fg3p" ? p1(pct(T.fg3m, T.fg3a)) : c[0] === "ftp" ? p1(pct(T.ftm, T.fta)) : L[c[0] === "fg" ? "fgm" : c[0] === "fg3" ? "fg3m" : c[0] === "ft" ? "ftm" : c[0]] == null ? "" : c[3](L));
-  return `<tr class="lg"><td class="rk"></td><td><b>League</b></td><td class="small">${per === "36" ? "per 36 min" : per === "game" ? "per game" : "per player"}</td>${PCOLS.map((c) => `<td class="num">${dash(cell(c))}</td>`).join("")}</tr>`;
+  return `<tr class="lg"><td class="rk"></td><td><b>League</b><small class="cc-under">${per === "36" ? "per 36 min" : per === "game" ? "per game" : "per player"}</small></td>${cols.map((c, i) => `<td class="num">${dash(cell(c))}</td>${i === 0 && nCmp ? '<td class="cmp"></td>'.repeat(nCmp) : ""}`).join("")}<td></td></tr>`;
 }
 function sorted(list, cols, st) {
   const col = cols.find((c) => c[0] === st.key), sign = st.dir === "best" ? 1 : -1;
@@ -285,28 +327,62 @@ function render() {
   const view = per === "36" ? P.players.filter((p) => p.min >= per36Floor(P.players)).map(scale36) : per === "game" ? P.players.map(scaleGame) : P.players;
   const list = view.filter((p) => (!team || p.team === team) && (!q || p.name.toLowerCase().includes(q)) && p.gp >= min);
   const M = marks(view);
-  const so = standouts(P.players);
-  $("stand").innerHTML = so.length ? `<div class="stand"><b class="lab">Stands out</b><ul>${so.map((x) => `<li>${x.text}</li>`).join("")}</ul></div>` : "";
   const cls = (c, p) => { const m = M[c[0]]; if (!m || !m.ok(p)) return ""; const v = c[2](p); return v >= m.hi ? " hi" : m.lo != null && v <= m.lo ? " lo" : ""; };
-  const all = sorted(list, PCOLS, state.player);
+  // 0.370.116: the stat that is sorted comes first, with his own rate outside the stretch beside it
+  const st = state.player, has = !!(TEST[st.key] && SR[mode]);
+  if ((st.dir === "gap" || st.dir === "clear") && !has) { st.dir = "best"; sync(); }
+  const playing = (p) => !!(TN && TN.opp[p.team]);
+  if (!TN || !TN.some) night = "all";
+  const base = view.filter((p) => (!team || p.team === team) && p.gp >= min && (night !== "tonight" || playing(p)));
+  const shownList = base.filter((p) => !q || p.name.toLowerCase().includes(q));
+  const key2 = (p) => { const c = cmp(p, st.key); return !c ? null : st.dir === "gap" ? Math.abs(c.gap) * unit(p, c) : (c.cl && c.cl.small ? -1 : 0) - c.chance; };
+  const all = st.dir === "gap" || st.dir === "clear"
+    ? [...shownList].sort((x, y) => { const a = key2(x), b = key2(y); if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1; return b - a; })
+    : sorted(shownList, PCOLS, st);
+  const first = PCOLS.find((c) => c[0] === st.key), cols = has ? [first, ...PCOLS.filter((c) => c !== first)] : PCOLS, nCmp = has ? 3 : 0;
+  // the sentence: how many are clearly apart in this stat, what the test's own odds would mark, who of them plays tonight
+  {
+    const judged = has ? base.map((p) => [p, cmp(p, st.key)]).filter(([, c]) => c) : [], hot = judged.filter(([, c]) => c.cl && c.cl.clear).sort((a, b) => a[1].chance - b[1].chance);
+    const up = hot.filter(([, c]) => c.gap > 0).length, luck = judged.reduce((t, [, c]) => t + markOdds(c.row, c.kind, TEST[st.key][1], T_SOLID), 0);
+    const tn = TN && TN.some ? hot.filter(([p]) => playing(p)) : [];
+    $("clead").innerHTML = mode === "l2m" ? "The final-two-minutes file has no rest-of-game numbers, so no player is set against his own rate here."
+      : !SR[mode] ? "" : !TEST[st.key] ? `${esc(first[1])} has nothing to set it against. Tap PTS, REB, AST, a shooting column or TOV to see each player against his own rate ${REST()}.`
+      : !judged.length ? `No player here has the minutes to be judged (${SR[mode].floorMin.toFixed(1)}+ in ${WHERE()}, 150+ outside).`
+      : `<b>${hot.length} of ${judged.length}</b> players have ${WORD[st.key]} in ${WHERE()} clearly apart from their own rate ${REST()}${hot.length ? `: ${up} higher, ${hot.length - up} lower` : ""}. <b>By the test's own odds about ${luck >= 1.5 ? Math.round(luck) : luck >= 0.5 ? 1 : "none"} would be by chance.</b>`
+        + (hot.length ? ` Clearest: ${hot.slice(0, 3).map(([p, c], i) => `${esc(p.name)} ${brief(c, i)}`).join(", ")}.` : "")
+        + (tn.length ? ` Playing tonight: ${tn.slice(0, 4).map(([p]) => esc(p.name)).join(", ")}${tn.length > 4 ? ` and ${tn.length - 4} more` : ""}.` : "");
+    // every stat's count of marked rows, a tap away
+    $("cstats").innerHTML = SR[mode] ? `<span>Marked in each stat:</span>` + Object.entries(TEST).map(([k, t]) => { const n = base.filter((p) => cmp(p, k)?.cl?.clear).length; return `<button data-k="${k}" class="${k === st.key ? "on" : ""}">${t[2]} <b>${n}</b></button>`; }).join("") : "";
+    $("ckey").innerHTML = !SR[mode] ? "" : `${all.length} players · tap a stat's heading to bring it first. <details class="how"><summary>How this is counted</summary>At his rate: what his own rate ${REST()} gives in the minutes he has played in ${WHERE()}, pulled toward the league's rate by 100 minutes and moved by the league's own shift between the two (everyone shoots more free throws late). Gap: what he has minus that. How clear: the chance of a number that far from it (points counted in baskets, free throw attempts in pairs; a percentage on his attempts, 10 or more), in the words of every comparison table: solid from about 1 in 44, strong from about 1 in 740, noise past about 1 in 10; a gap under 3, or under 40% of what was expected, is never marked. Judged: ${SR[mode].floorMin.toFixed(1)}+ minutes in ${WHERE()} (three quarters of the median) and 150+ outside. The floors and the test are the build's own (the home page's lines use the same test at a far higher bar). The count of chance marks is the test's own arithmetic, not a shuffle of games: the files carry totals, not each game's ${mode === "clutch" ? "clutch time" : "4th quarter"}. Green and red cells are still the top 3 and bottom 3 of a column.</details>`;
+  }
   const pages = Math.max(1, Math.ceil(all.length / PER));
   page = Math.min(page, pages - 1);
-  $("players").innerHTML = header(PCOLS, state.player, "player", "<th>#</th><th>Player</th><th>Team</th>") + leagueRow(P.players) + all.slice(page * PER, page * PER + PER)
-    .map((p, i) => `<tr><td class="rk">${page * PER + i + 1}</td><td><b>${esc(p.name)}</b>${p.unsureGames ? ` <span class="team" title="on-court players couldn't be fully worked out in ${p.unsureGames} of these games: minutes and +/- there may be off">*</span>` : ""}</td><td>${teamCell(p)}</td>${PCOLS.map((c) => `<td class="num${cls(c, p)}">${dash(c[3](p))}</td>`).join("")}</tr>`).join("")
-    || `<tr><td class="empty">No players match.</td></tr>`;
+  const th = (c) => `<th class="num sort ${st.key === c[0] ? "on" : ""}" data-w="player" data-k="${c[0]}">${c[1]}${st.key === c[0] ? (st.dir === "worst" ? " ▴" : " ▾") : ""}</th>`;
+  const head = `<tr><th>#</th><th>Player</th>${cols.map((c, i) => th(c) + (i === 0 && has ? `<th class="num cmp" title="what his own rate ${REST()} gives in these minutes">At his<br>rate</th><th class="num cmp">Gap</th><th class="cmp">How<br>clear</th>` : "")).join("")}<th>Also clear</th></tr>`;
+  const chips = (p) => (SR[mode] ? Object.keys(TEST).filter((k) => k !== st.key).map((k) => { const c = cmp(p, k); return c && c.cl && c.cl.clear ? `<span class="chip ${good(k, c) ? "hi" : "lo"}" title="${esc(said(p, k, c))}">${TEST[k][2]} ${sgn(c.gap * unit(p, c))}</span>` : ""; }).join("") : "");
+  const badge = (p) => { if (!playing(p)) return ""; const o = TN.out.get(`${p.team}|${pnorm(p.name)}`); return o ? " " + CC.badgeHtml(`${o} tonight`, "out") : TN.some ? " " + CC.badgeHtml(`${TN.opp[p.team]} tonight`) : ""; };
+  const cmpCells = (p) => { const c = cmp(p, st.key);
+    if (!c) { const r = SR[mode].rows.get(raw(p).id), why = r && !r.judged ? r.why : TEST[st.key][0] === "rate" ? `under 10 attempts in ${WHERE()}, or 30 outside` : ""; return `<td class="cmp cc-n" colspan="3" title="${esc(why)}"><small>${!why ? "–" : r && !r.judged ? "too few minutes" : "too few attempts"}</small></td>`; }
+    const u = unit(p, c), cl = c.cl;
+    return `<td class="num cmp">${c.kind === "rate" ? f1(c.exp) : f1(c.exp * u)}</td><td class="num cmp gap ${!cl || cl.noise ? "cc-n" : cl.clear ? (good(st.key, c) ? "hi" : "lo") : ""}"><b>${sgn(c.gap * u)}</b></td><td class="cmp">${CC.clarityHtml(cl, { title: cl && cl.small ? "The gap is under 3, or under 40% of what was expected: not marked, whatever its chance" : undefined })}</td>`; };
+  $("players").innerHTML = head + leagueRow(P.players, cols, nCmp) + all.slice(page * PER, page * PER + PER)
+    .map((p, i) => `<tr class="${has && cmp(p, st.key)?.cl?.clear ? "cc-hot" : ""}"><td class="rk">${page * PER + i + 1}</td><td><b>${esc(p.name)}</b>${p.unsureGames ? `<sup title="on-court players couldn't be fully worked out in ${p.unsureGames} of these games: minutes and +/- there may be off">*</sup>` : ""}${badge(p)}<small class="cc-under">${teamCell(p)}</small></td>${cols.map((c, j) => `<td class="num${cls(c, p)}">${dash(c[3](p))}</td>${j === 0 && has ? cmpCells(p) : ""}`).join("")}<td><span class="chips">${chips(p)}</span></td></tr>`).join("")
+    || `<tr><td class="empty" colspan="${cols.length + nCmp + 3}">No players match.</td></tr>`;
+  document.querySelectorAll("#cstats button").forEach((b) => b.onclick = () => { st.key = b.dataset.k; if (st.dir === "best" || st.dir === "worst") st.dir = "clear"; page = 0; sync(); render(); });
   $("pager").innerHTML = all.length > PER ? `<button id="prev" ${page ? "" : "disabled"}>‹ Prev</button> <span>Page ${page + 1} of ${pages} · ${all.length} players</span> <button id="next" ${page < pages - 1 ? "" : "disabled"}>Next ›</button>
     <span class="legend"><span class="hi">top 3</span> <span class="lo">bottom 3</span></span>` : "";
   if ($("prev")) $("prev").onclick = () => { page--; render(); };
   if ($("next")) $("next").onclick = () => { page++; render(); };
   document.querySelectorAll("th.sort").forEach((el) => el.onclick = () => {
     const st = state[el.dataset.w];
-    if (st.key === el.dataset.k) st.dir = st.dir === "best" ? "worst" : "best"; else { st.key = el.dataset.k; st.dir = "best"; }
+    if (st.key === el.dataset.k) st.dir = st.dir === "best" ? "worst" : "best"; else { st.key = el.dataset.k; if (el.dataset.w !== "player" || (st.dir !== "gap" && st.dir !== "clear")) st.dir = "best"; }
     page = 0; sync(); render();
   });
 }
 function sync() { document.querySelectorAll(".toggle[data-t]").forEach((tg) => tg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.d === state[tg.dataset.t].dir))); }
 document.querySelectorAll(".toggle[data-t]").forEach((tg) => tg.querySelectorAll("button").forEach((b) => b.onclick = () => { state[tg.dataset.t].dir = b.dataset.d; sync(); render(); }));
 for (const id of ["team", "q", "mingp"]) $(id).oninput = () => { page = 0; render(); };
+document.querySelectorAll("#cnight button").forEach((b) => b.onclick = () => { night = b.dataset.n; document.querySelectorAll("#cnight button").forEach((x) => x.classList.toggle("on", x === b)); page = 0; render(); });
 document.querySelectorAll("#per button").forEach((b) => b.onclick = () => { per = b.dataset.p; document.querySelectorAll("#per button").forEach((x) => x.classList.toggle("on", x === b)); page = 0; render(); });
 
 document.querySelectorAll("#mode button").forEach((b) => b.onclick = () => {
@@ -360,6 +436,7 @@ const get = (f) => fetch(f, { cache: "no-store" }).then((r) => r.json());
 Promise.all([get("data/clutch-players.json"), get("data/q4-players.json"), get("data/situations.json"), get("data/l2m-players.json").catch(() => null), get("data/swing-shots.json").catch(() => null)])
   .then(([p, q, s, two, sw]) => {
     DATA = { clutch: p, q4: q }; S = s;
+    SR.clutch = stretchRows(p.players, "clutch"); SR.q4 = stretchRows(q.players, "q4");
     if (sw && Array.isArray(sw.shots) && Array.isArray(sw.cols)) { SW = sw; $("swingPart").style.display = ""; }
     if (two && Array.isArray(two.players)) DATA.l2m = two; else $("l2mBtn").remove();
     const want = new URLSearchParams(location.search).get("mode");
@@ -375,6 +452,7 @@ Promise.all([get("data/clutch-players.json"), get("data/q4-players.json"), get("
     $("foot").innerHTML = `Counted from ESPN play-by-play: a play is clutch when, before it, the game was in the last 5:00 of the 4th or overtime and within 5. Checked against NBA.com's clutch stats on 2026-11-11: team W-L and +/- match for all 30 teams; for players, points, made shots, free throws, assists and blocks match exactly, and a few attempts, rebounds, steals and turnovers differ by 1. Minutes, games and +/- need to know who was on the court, which is inferred from substitutions, so they are approximate (minutes average about 0.25 lower than NBA.com's); * marks a player with games where that couldn't be fully worked out. Percentages sort only with 3+ attempts. Built ${new Date(p.generatedAt).toLocaleString()}.`;
     render();
     renderSwing();
+    tonightInfo();
     // #swing: shown alone at the top by site/solo.js (0.293.0)
   }).catch((e) => { $("sub").textContent = "Couldn't load the data: " + e.message; });
 </script>

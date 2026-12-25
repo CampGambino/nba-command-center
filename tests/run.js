@@ -6305,6 +6305,42 @@ await bridgeChecks(ok, root);
     "feat boards (0.142): the transcribed boards are sorted, complete rows, each with a one-game name; counts through 11/19 (Basketball-Reference hadn't added 11/20)");
 }
 
+// ---------- 0.370.116: the Clutch page's players by the display rules (site/compare.js, site/stretch.js) ----------
+{
+  const cl = fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8"), sj = fs.readFileSync(path.join(root, "docs", "site", "stretch.js"), "utf8");
+  ok(/<script src="site\/compare\.js" defer><\/script>/.test(cl) && /<script type="module">\nimport \{ stretchRows, markOdds \} from "\.\/site\/stretch\.js";\nconst CC = window\.CCCompare; CC\.css\(\);/.test(cl)
+    && /<p class="cc-lead" id="clead"><\/p>/.test(cl) && /<table id="players" class="cc"><\/table>/.test(cl) && !/id="stand"/.test(cl) && !/Stands out<\/b>/.test(cl) && !/P\.odd/.test(cl)
+    && /data-d="gap"[^>]*>Biggest gap</.test(cl) && /data-d="clear"[^>]*>Clearest</.test(cl) && /id="cnight" hidden>/.test(cl) && /id="cstats"/.test(cl)
+    && /SR\.clutch = stretchRows\(p\.players, "clutch"\); SR\.q4 = stretchRows\(q\.players, "q4"\);/.test(cl) && /cl && !c\.matters && cl\.level > 0 \? \{ \.\.\.cl, level: 0, word: "noise", clear: false, noise: true, small: true \} : cl/.test(cl)
+    && /markOdds\(c\.row, c\.kind, TEST\[st\.key\]\[1\], T_SOLID\)/.test(cl) && /T_SOLID = CC\.tail\(CC\.CLEAR\.solid\)/.test(cl) && /By the test's own odds about/.test(cl) && /The final-two-minutes file has no rest-of-game numbers/.test(cl)
+    && /some: Object\.keys\(opp\)\.length < 30/.test(cl) && /to\.today !== day/.test(cl) && /pct\(raw\(p\)\.fgm, raw\(p\)\.fga\)/.test(cl) && /function leagueRow\(all, cols = PCOLS, nCmp = 0\)/.test(cl)
+    && /import \{ ODD, poisLE, binLE \} from "\.\.\/lib\/situations\/stretchodd\.js";/.test(sj) && !/from "node:|require\(/.test(sj)
+    && fs.readFileSync(path.join(root, "src", "situations", "stretchodd.js"), "utf8") === fs.readFileSync(path.join(root, "docs", "lib", "situations", "stretchodd.js"), "utf8"),
+    "clutch page (0.370.116; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category\"; 12/24: \"next\"): the Stands out box is a sentence with the count, what the test's own odds would mark and the clearest names; the stat that is sorted comes first with what his own rate outside the stretch gives, the gap and How clear beside it, from the build's own test worked for every player (a gap under the build's bar never marked); clear rows are marked, Biggest gap and Clearest are orders, every stat's count of marked rows is a tap away; tonight is a badge and a switch only when the files are today's and not every team plays; a percentage is his makes over his tries in every view; the page's copy of the build's file is the build's",
+    "docs/clutch.html, docs/site/stretch.js, docs/lib/situations/stretchodd.js");
+  // The page's sums are the build's: on the published files every row the build kept (`odd`) comes out with the same chance,
+  // and nobody else passes the build's bars. (The build makes `odd` from the players it writes, so this holds on any day.)
+  const { stretchRows, markOdds } = await import("../docs/site/stretch.js");
+  const out = [];
+  for (const [f, mode] of [["clutch-players.json", "clutch"], ["q4-players.json", "q4"]]) {
+    const fp = path.join(root, "docs", "data", f);
+    if (!fs.existsSync(fp)) continue;
+    const PF = JSON.parse(fs.readFileSync(fp, "utf8")), S = stretchRows(PF.players, mode), odd = Array.isArray(PF.odd) ? PF.odd : [];
+    const same = odd.filter((o) => { const r = S.rows.get(o.id); return [r?.counts[o.stat]?.chance, r?.rates[o.stat]?.chance].some((x) => x != null && Number(x.toPrecision(2)) === o.chance); }).length;
+    const pass = [...S.rows].filter(([, r]) => r.judged && (Object.values(r.counts).some((c) => c.matters && c.chance <= S.bar) || Object.values(r.rates).some((c) => c.chance <= S.bar))).map(([id]) => id).sort();
+    out.push([mode, odd.length, same, pass.join() === odd.map((o) => o.id).sort().join()]);
+  }
+  ok(out.every((x) => x[1] === x[2] && x[3]),
+    "clutch page (0.370.116): site/stretch.js works the build's own test: every row of the published clutch and 4th-quarter `odd` lists has the same chance there, and the players who pass the build's bars there are the build's",
+    JSON.stringify(out));
+  const T2 = 0.02275, few = stretchRows([{ id: "a", gp: 9, min: 30, pts: 40, season: { g: 30, min: 900, pts: 500 } }, ...Array.from({ length: 9 }, (_, i) => ({ id: "f" + i, gp: 9, min: 30, pts: 14, season: { g: 30, min: 900, pts: 420 } })), { id: "s", gp: 9, min: 30, pts: 14, season: { g: 4, min: 120, pts: 60 } }], "clutch");
+  const ra = few.rows.get("a"), oc = markOdds({ mu: 30 }, "count", "pts", T2), orr = markOdds({ a: 31, r: 0.408 }, "rate", "fgm", T2);
+  ok(ra.judged && ra.counts.pts.x === 40 && ra.counts.pts.gap > 20 && ra.counts.pts.matters && ra.counts.pts.chance < 0.01 && few.rows.get("f0").counts.pts.chance > 0.1 && !few.rows.get("s").judged && /150 minutes outside/.test(few.rows.get("s").why)
+    && oc > 0.005 && oc <= 2 * T2 && orr > 0.005 && orr <= 2 * T2 && markOdds({ a: 31, r: 0.408 }, "rate", "fgm", 1) > 0.999 && markOdds(null, "count", "pts", T2) === 0,
+    "clutch page (0.370.116): a player far above his own rate is clear and one at it is not, a player under 150 minutes outside the stretch is not judged, and a row's chance of being marked by luck is above zero and no more than both tails of the bar",
+    JSON.stringify([ra.counts.pts, few.rows.get("f0").counts.pts, oc, orr]));
+}
+
 // ---------- 0.370.115: the National TV page's players by the display rules (site/compare.js) ----------
 {
   const nt = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8");
@@ -9982,8 +10018,8 @@ await bridgeChecks(ok, root);
     ok(!Cl.some((o) => o.id === "rs") && without.some((o) => o.id === "rs" && o.stat === "fta") && Cl.every((o) => o.chance <= ODD.pClutch) && ODD.pClutch > ODD.p && ODD.ofMedian > 0,
       "the Clutch page (0.228.0; the user, 12/3: \"reed sheppard taking 5 free throws in 4 minutes is pretty miniscule\"): a stretch under three quarters of the median minutes is not an oddity, whatever its chance", JSON.stringify([Cl.map((o) => o.text), without.map((o) => o.text)]));
     const sit = fs.readFileSync(new URL("../scripts/situations.js", import.meta.url), "utf8"), cp = fs.readFileSync(new URL("../docs/clutch.html", import.meta.url), "utf8");
-    ok(/clutchOdd\.filter\(\(o\) => o\.chance <= STRETCH_ODD\.p\)/.test(sit) && !/if \(!odd\.length\) \{/.test(cp) && /inOdd\.has\(p\.name\)/.test(cp),
-      "the Clutch page (0.228.0; \"i remember trae young used to be in the stand out section. 2-15 FG is pretty bad\"): the coldest shooter is said every time; the home page keeps clutch lines at 1 in 1,000");
+    ok(/clutchOdd\.filter\(\(o\) => o\.chance <= STRETCH_ODD\.p\)/.test(sit) && !/if \(!odd\.length\) \{/.test(cp) && /fgp: \["rate", "fgm", "FG%"\]/.test(cp) && !/function standouts/.test(cp),
+      "the Clutch page (0.228.0; \"i remember trae young used to be in the stand out section. 2-15 FG is pretty bad\"): the coldest shooter is said every time (0.370.116: as a marked row of the FG% column and a name in its sentence, the Stands out box being gone); the home page keeps clutch lines at 1 in 1,000");
     const ld = fs.readFileSync(new URL("../docs/leaders.html", import.meta.url), "utf8"), nv = fs.readFileSync(new URL("../docs/site/nav.js", import.meta.url), "utf8"), tr2 = fs.readFileSync(new URL("../docs/trends.html", import.meta.url), "utf8");
     ok(!/a\.led\) \/ a\.played\)\}%\)<\/span>\$\{b \?/.test(ld), "team leaders (0.228.0; the user, 12/3: \"getting reif of the % for each player will create more room in the table\"): no share in brackets in the cell");
     ok(/addEventListener\("hashchange", \(\) => \{\n    refit\(\);/.test(nv) && /classList\.toggle\("here", isHere\(items\[i\]\[1\]\)\)/.test(nv),
@@ -10037,7 +10073,7 @@ await bridgeChecks(ok, root);
   const best = (w) => streakWatch({ history: H, rows: cur(w, 19), today: "2026-11-20" }).find((l) => l.stat === "start-best")?.text;
   ok(START.seasons === 10 && START.z === 1.5 && best(13) === "ATL is 13-6: its best start through 19 games since 2014-15, when it was also 13-6" && best(10) === undefined,
     "streak watch (0.200.0; the user: \"what is the standard deviation that warrants a note? how many years apart\"): a start 1.5+ SD from .500, none as good in 10+ seasons; a match says so", JSON.stringify([best(13), best(10)]));
-  ok(fs.existsSync(path.join(root, "docs", "site", "tables.js")) && /tables\.js/.test(fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8")) && /function leagueRow\(all\)/.test(fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8")),
+  ok(fs.existsSync(path.join(root, "docs", "site", "tables.js")) && /tables\.js/.test(fs.readFileSync(path.join(root, "docs", "site", "nav.js"), "utf8")) && /function leagueRow\(all, cols = PCOLS, nCmp = 0\)/.test(fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8")),
     "pages (0.200.0; the user: \"some tables aren't even sortable by column\"): every table sorts by its columns; the Clutch page has a league line and a per-36 view");
 }
 
