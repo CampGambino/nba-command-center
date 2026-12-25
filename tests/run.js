@@ -9017,6 +9017,16 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.120: National TV and Trends read the injury report for their tonight badges ----------
+{
+  const nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
+  ok(/fetch\("data\/injuries\.json"/.test(nat) && /inj\.date !== today\) return/.test(nat) && /tn = hot\.filter\(\(p\) => onTv\.has\(p\.team\) && !isOut\(p\)\)/.test(nat) && /isOut\(p\) \? C\.badgeHtml\("out tonight", "out"\) : C\.badgeHtml\("on national TV tonight"\)/.test(nat) && /Listed out tonight: /.test(nat),
+    "National TV (0.370.120; the user, 12/25: \"Fix the out badges\"; the sentence read \"On national TV tonight: Stephen Curry, DeMar DeRozan, Landry Shamet, Jaden McDaniels\" with DeRozan and Shamet listed Out): a player today's injury report lists Out or Doubtful is \"out tonight\" on his row and is named apart in the sentence");
+  ok(/const outTonight = \(team, name, day\) => !!name && !!INJ && INJ\.date === day/.test(tr) && /tn: on\.has\(l\.team\) && !outTonight\(l\.team, l\.player, SP\.today\)/.test(tr) && /x\.out \? C\.badgeHtml\("out tonight", "out", esc\)/.test(tr)
+      && /out\(r\) \? CC\.badgeHtml\("out tonight", "out", esc\)/.test(tr) && /hnight === "all" \|\| plays\(r\)/.test(tr) && /if \(SH\) renderShifts\(\); if \(SP\) renderSplits\(\);/.test(tr),
+    "Trends (0.370.120): on Splits and Shifts a player listed Out or Doubtful is \"out tonight\", not \"plays tonight\", and is left out of Playing tonight and its count; a team's row and a teammate's \"without him\" row are not his; both tables are drawn again when the report arrives");
+}
+
 // ---------- 0.370.119: a team's season mark for a half; one line a night for a quarter's mark ----------
 {
   const G = await import("../src/situations/gaps.js");
@@ -13685,7 +13695,7 @@ await bridgeChecks(ok, root);
       && !/id="spstand"|id="cpstand"|splitRowsHtml\(pick/.test(tr) && /<p class="cc-lead" id="splead"><\/p>/.test(tr) && /<p class="cc-lead" id="cplead"><\/p>/.test(tr) && /<p class="cc-lead" id="hlead"><\/p>/.test(tr)
       && /<table id="sptab" class="cc"><\/table>/.test(tr) && /<table id="cptab" class="cc"><\/table>/.test(tr) && /<table id="htab" class="cc"><\/table>/.test(tr)
       && /<span class="toggle" id="spsort"><button data-k="rank" class="on">Most notable<\/button><button data-k="gap">Biggest move<\/button><button data-k="clear">Rarest<\/button><\/span>/.test(tr)
-      && /spSort === "gap" \? \(x\.r \? x\.r\.gap : 0\) : Number\(x\.l\.score\) \|\| 0\);/.test(tr) && /const allT = SPX\.length > 0 && nT === SPX\.length;/.test(tr)
+      && /spSort === "gap" \? \(x\.r \? x\.r\.gap : 0\) : Number\(x\.l\.score\) \|\| 0\);/.test(tr) && /const allT = SPX\.length > 0 && SPX\.every\(\(x\) => x\.tn \|\| x\.out\);/.test(tr)
       && /const marked = order\.filter\(\(p\) => W\.get\(p\)\.w > 0\)\.sort\(\(x, y\) => W\.get\(y\)\.w - W\.get\(x\)\.w\), sorted = \[\.\.\.marked, \.\.\.order\.filter\(\(p\) => !\(W\.get\(p\)\.w > 0\)\)\];/.test(tr)
       && /luck = all\.reduce\(\(t, p\) => t \+ \(1 - \(1 - P2\) \*\* Object\.values\(zs\(p\)\)\.filter\(\(z\) => z !== 0\)\.length\), 0\);/.test(tr) && /CC\.yardstick\(all\.map\(dOf\)\)/.test(tr)
       && /const clearOf = \(r\) => CC\.clarityOdds\(r\.odds, r\.odds > SH\.shuffles\)/.test(tr) && /\$\("hlead"\)\.innerHTML = \(SH\.chance \? `<b>\$\{atCut\} shift/.test(tr),
@@ -15397,7 +15407,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /<div class="so-row" title="1 in 100,000 by chance\. the sentence"><div class="so-who"><b>1\. P One<\/b><span>4th quarters, last 8<\/span><\/div><div class="so-bars" aria-hidden="true"><i><u class="down" style="left:0%;width:22\.5%"><\/u><\/i><i><u class="was" style="left:0%;width:90%"><\/u><\/i><\/div><div class="so-num"><b>1\.5 points, 0-13 3PT<\/b><span>6\.0 points before<\/span><\/div><\/div>/.test(html)
     && /<b>2\. X&lt;Y<\/b>/.test(html) && /<span>no numbers<\/span>/.test(html)
     && tr.indexOf('<script src="site/standout.js"></script>') > 0 && tr.indexOf('<script src="site/standout.js"></script>') < tr.indexOf('<script type="module">')
-    && /SPX = rows\.map\(\(l\) => \(\{ l, r: window\.CCStand\.splitRow\(l\), cl: C\.clarityP\(l\.chance\), tn: on\.has\(l\.team\) \}\)\);/.test(tr) && /<td>\$\{window\.CCStand\.splitBarsHtml\(r\)\}<\/td>/.test(tr)   // 0.370.113: the row's drawing is a cell of every row of the table
+    && /SPX = rows\.map\(\(l\) => \(\{ l, r: window\.CCStand\.splitRow\(l\), cl: C\.clarityP\(l\.chance\), tn: on\.has\(l\.team\) && !outTonight\(l\.team, l\.player, SP\.today\), out: /.test(tr) && /<td>\$\{window\.CCStand\.splitBarsHtml\(r\)\}<\/td>/.test(tr)   // 0.370.113: the row's drawing is a cell of every row of the table
     && /\.stand \.so-row \{ display: grid;/.test(css) && /\.stand \.so-bars\.signed i::after/.test(css) && /@media \(max-width: 860px\) \{ \.stand \.so-row/.test(css),
     "0.366.0: a Stands out row on the Splits page (0.370.113: every row of its table) is its number, who and which split, the one stat that moved most as two bars (now over before) and in bold, the next most-moved beside it and the before number under it: points or FG% for a player (whichever is further from his before), 3PT only as a second number from five attempts, a second number only when it moved a tenth, a team's points or margin as its split says, a margin's bars from the middle; the chance and the sentence are the tooltip; a line with no numbers keeps its sentence",
     JSON.stringify({ a, b, c, tPts, tMg, rec, mate, html: html.slice(0, 400) }));

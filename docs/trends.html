@@ -404,7 +404,10 @@ function renderOdd() {
 // 0.125: tonight's injury report, for the "to watch" list (data/injuries.json; names compared without accents or suffixes).
 let INJ = null, INJSTATUS = {};
 const nkey = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/, "").replace(/[^a-z]/g, "");
-fetch("data/injuries.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { INJ = d; INJSTATUS = {}; for (const p of (d && d.players) || []) INJSTATUS[`${p.team}|${nkey(p.name)}`] = p.status; if (T && T.odd) renderOddWatch(); }).catch(() => {});
+fetch("data/injuries.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { INJ = d; INJSTATUS = {}; for (const p of (d && d.players) || []) INJSTATUS[`${p.team}|${nkey(p.name)}`] = p.status; if (T && T.odd) renderOddWatch(); if (SH) renderShifts(); if (SP) renderSplits(); }).catch(() => {});
+// 0.370.120 (the user, 12/25: "Fix the out badges"): a player the injury report lists Out or Doubtful tonight is not "plays
+// tonight" on Splits or Shifts; the report counts only when it is for the day the table's file was built for.
+const outTonight = (team, name, day) => !!name && !!INJ && INJ.date === day && /^(out|doubtful)/i.test(INJSTATUS[`${team}|${nkey(name)}`] || "");
 // 0.118: tonight's players who are a game short of a rare run or repeat, and who tends to produce which odd line.
 function renderOddWatch() {
   const W = T.odd && T.odd.tonight, team = $("oddteam").value;
@@ -592,8 +595,9 @@ function renderShifts() {
   if (!SH) return;
   const stat = $("hstat").value, minOdds = +$("hodds").value, team = $("hteam").value, minMin = +$("hmin").value;
   const keys = stat in HGROUP ? HGROUP[stat] : [stat], tonight = new Set(SH.tonight || []);
+  const out = (r) => tonight.has(r.team) && outTonight(r.team, r.name, SH.today), plays = (r) => tonight.has(r.team) && !out(r);   // 0.370.120
   const rows = SH.rows.filter((r) => (!keys || keys.includes(r.k)) && r.odds >= minOdds && (!team || r.team === team) && (hdir === "all" || (hdir === "up") === r.up)
-    && (hnight === "all" || tonight.has(r.team)) && (hrole === "all" || !r.role) && (r.k === "min" || r.now.min >= minMin));
+    && (hnight === "all" || plays(r)) && (hrole === "all" || !r.role) && (r.k === "min" || r.now.min >= minMin));
   const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, val = (r, x) => (r.kind === "rate" ? `${x.v.toFixed(1)}% <span class="team">${x.made}-${x.att}</span>` : x.v.toFixed(1));
   const cut = [50, 20, 10, 5].find((n) => n <= Math.max(minOdds, 5)), ks = keys || SH.stats.map((t) => t.k);
   const atCut = SH.rows.filter((r) => ks.includes(r.k) && r.odds >= cut).length, byChance = Math.round(ks.reduce((a, k) => a + ((SH.chance || {})[k] || {})[cut] || 0, 0));
@@ -601,12 +605,13 @@ function renderShifts() {
   // paragraph): how many rows there are at this bar and how many a league with its games shuffled gives. A row beyond
   // every shuffle, or as rare as two standard errors, is marked where it is; "tonight" is a badge.
   const CC = window.CCCompare; CC.css();
-  const clearOf = (r) => CC.clarityOdds(r.odds, r.odds > SH.shuffles), nBeyond = rows.filter((r) => r.odds > SH.shuffles).length, nT = rows.filter((r) => tonight.has(r.team)).length, allT = rows.length > 0 && nT === rows.length;
+  const clearOf = (r) => CC.clarityOdds(r.odds, r.odds > SH.shuffles), nBeyond = rows.filter((r) => r.odds > SH.shuffles).length, nT = rows.filter(plays).length, nOut = rows.filter(out).length, allT = rows.length > 0 && rows.every((r) => tonight.has(r.team));
+  const outSay = nOut ? ` ${nOut} more ${nOut === 1 ? "is of a player" : "are of players"} listed out tonight.` : "";
   $("hlead").innerHTML = (SH.chance ? `<b>${atCut} shift${atCut === 1 ? "" : "s"}</b> in these stats ${atCut === 1 ? "is" : "are"} 1 in ${cut} or rarer by chance; the same search on a league whose games were shuffled into random order lists about <b>${byChance}</b>. <span class="small">(Both counts are before the team, minutes and direction filters.)</span> ` : "") +
-    `<b>${nBeyond}</b> of the ${rows.length} listed ${nBeyond === 1 ? "is" : "are"} beyond every one of ${SH.shuffles} shuffles.${tonight.size ? (allT ? " Every team here plays tonight." : ` <b>${nT}</b> ${nT === 1 ? "is" : "are"} of teams playing tonight.`) : ""}`;
+    `<b>${nBeyond}</b> of the ${rows.length} listed ${nBeyond === 1 ? "is" : "are"} beyond every one of ${SH.shuffles} shuffles.${tonight.size ? (allT ? " Every team here plays tonight." : ` <b>${nT}</b> ${nT === 1 ? "is" : "are"} of teams playing tonight.`) + outSay : ""}`;
   $("hkey").innerHTML = `${rows.length} row${rows.length === 1 ? "" : "s"}, the rarest by chance first${rows.length > 80 ? ", 80 in sight" : ""}. Through ${SH.through}. <details class="how"><summary>How this is counted</summary>A player's season in one stat is cut wherever his numbers changed, however long each stretch is, and his <b>current stretch</b> is set against the one before it (or against everything before, when the earlier stretch was short). Percentages are cut shot by shot; a stretch is at least 3 games. <b>By chance</b> is the caution: the cut is chosen after looking, so his same games were put in ${SH.shuffles} random orders and searched the same way; "1 in 40" means one random order in 40 shows a change this big. Most rows are the kind of stretch chance produces: read them as what has happened, not as what comes next. How clear: beyond every shuffle is strong; about 1 in ${Math.round(1 / (2 * CC.tail(CC.CLEAR.solid)))} or rarer is solid and the row is marked (Claude's numbers, the bars of every comparison table). <b>Min</b> in amber: his minutes moved by a quarter or more, so the change may be his role.</details>`;
   $("htab").innerHTML = `<tr><th>Player</th><th>Team</th><th>Stat</th><th class="num">Current stretch</th><th class="num">Games</th><th class="num">Since</th><th class="num">Before</th><th class="num">Games</th><th class="num">Season</th><th class="num">Min now / before</th><th class="num">By chance</th><th>How clear</th></tr>` +
-    (rows.slice(0, 80).map((r) => `<tr${clearOf(r) && clearOf(r).clear ? ` class="cc-hot"` : ""}><td><b>${esc(r.name)}</b></td><td>${r.team}${tonight.has(r.team) && !allT ? CC.badgeHtml("plays tonight", "tonight", esc) : ""}</td><td>${esc(r.label)}</td><td class="num ${r.good ? "hi" : "lo"}"><b>${val(r, r.now)}</b></td><td class="num">${r.now.n}</td><td class="num">${md(r.now.from)}</td><td class="num">${val(r, r.was)}</td><td class="num">${r.was.n}${r.was.all ? ` <span class="team" title="everything before the current stretch">all</span>` : ""}</td><td class="num">${r.season == null ? "" : r.kind === "rate" ? r.season.toFixed(1) + "%" : r.season.toFixed(1)}</td><td class="num"${r.role ? ` style="color:var(--warn)"` : ""}>${r.now.min.toFixed(0)} / ${r.was.min.toFixed(0)}</td><td class="num">${r.odds > SH.shuffles ? `under 1 in ${SH.shuffles}` : `1 in ${r.odds >= 10 ? Math.round(r.odds) : r.odds}`}</td><td>${CC.clarityHtml(clearOf(r))}</td></tr>`).join("") || `<tr><td class="empty" colspan="12">No shift for these filters.</td></tr>`)
+    (rows.slice(0, 80).map((r) => `<tr${clearOf(r) && clearOf(r).clear ? ` class="cc-hot"` : ""}><td><b>${esc(r.name)}</b></td><td>${r.team}${out(r) ? CC.badgeHtml("out tonight", "out", esc) : tonight.has(r.team) && !allT ? CC.badgeHtml("plays tonight", "tonight", esc) : ""}</td><td>${esc(r.label)}</td><td class="num ${r.good ? "hi" : "lo"}"><b>${val(r, r.now)}</b></td><td class="num">${r.now.n}</td><td class="num">${md(r.now.from)}</td><td class="num">${val(r, r.was)}</td><td class="num">${r.was.n}${r.was.all ? ` <span class="team" title="everything before the current stretch">all</span>` : ""}</td><td class="num">${r.season == null ? "" : r.kind === "rate" ? r.season.toFixed(1) + "%" : r.season.toFixed(1)}</td><td class="num"${r.role ? ` style="color:var(--warn)"` : ""}>${r.now.min.toFixed(0)} / ${r.was.min.toFixed(0)}</td><td class="num">${r.odds > SH.shuffles ? `under 1 in ${SH.shuffles}` : `1 in ${r.odds >= 10 ? Math.round(r.odds) : r.odds}`}</td><td>${CC.clarityHtml(clearOf(r))}</td></tr>`).join("") || `<tr><td class="empty" colspan="12">No shift for these filters.</td></tr>`)
     + (rows.length > 80 ? `<tr><td class="team" colspan="12">${rows.length - 80} more; narrow the filters to see them.</td></tr>` : "");
 }
 for (const [id, set] of [["hdir", (b) => { hdir = b.dataset.d; }], ["hnight", (b) => { hnight = b.dataset.n; }], ["hrole", (b) => { hrole = b.dataset.r; }]])
@@ -680,16 +685,16 @@ function renderSplits() {
   // one stat that moved most drawn as two bars (now over before) and said in bold (site/standout.js). 0.370.113: that
   // drawing is a cell of every row of the table; the box that repeated the table's five rarest rows is gone. How clear is
   // the line's own chance (the build's test) in the words every comparison table uses.
-  SPX = rows.map((l) => ({ l, r: window.CCStand.splitRow(l), cl: C.clarityP(l.chance), tn: on.has(l.team) }));
+  SPX = rows.map((l) => ({ l, r: window.CCStand.splitRow(l), cl: C.clarityP(l.chance), tn: on.has(l.team) && !outTonight(l.team, l.player, SP.today), out: on.has(l.team) && outTonight(l.team, l.player, SP.today) }));   // 0.370.120: a player listed out is not "plays tonight"
   // Most notable: the build's own order (the score the home page ranks a line by: how rare, who it is, whether he plays
   // tonight). This table mixes points, shooting and margins, so "the biggest gap first" of the one-stat tables has no one
   // unit here; Biggest move (the drawn stat's change as a share of its two numbers) and Rarest are a tap away.
   const key = (x) => (spSort === "clear" ? -Math.log(x.l.chance > 0 ? x.l.chance : 1e-300) : spSort === "gap" ? (x.r ? x.r.gap : 0) : Number(x.l.score) || 0);
   SPX.sort((x, y) => key(y) - key(x) || x.l.chance - y.l.chance);
-  const strong = SPX.filter((x) => x.cl && x.cl.level === 3).length, pl = SPX.filter((x) => x.l.player).length, nT = SPX.filter((x) => x.tn).length;
-  const allT = SPX.length > 0 && nT === SPX.length;   // a full slate: "plays tonight" on every row would say nothing
+  const strong = SPX.filter((x) => x.cl && x.cl.level === 3).length, pl = SPX.filter((x) => x.l.player).length, nT = SPX.filter((x) => x.tn).length, nOut = SPX.filter((x) => x.out).length;
+  const allT = SPX.length > 0 && SPX.every((x) => x.tn || x.out);   // a full slate: "plays tonight" on every row would say nothing
   $("splead").innerHTML = SPX.length
-    ? `<b>${SPX.length} split${SPX.length === 1 ? "</b> passes its bar" : "s</b> pass their bars"}: ${pl} of players, ${SPX.length - pl} of teams. <b>${strong}</b> ${strong === 1 ? "is" : "are"} strong (about 1 in ${Math.round(1 / C.tail(C.CLEAR.strong) / 10) * 10} or rarer by chance).${on.size ? (allT ? " Every team here plays tonight." : ` <b>${nT} ${nT === 1 ? "is" : "are"} of teams playing tonight</b>.`) : ""}`
+    ? `<b>${SPX.length} split${SPX.length === 1 ? "</b> passes its bar" : "s</b> pass their bars"}: ${pl} of players, ${SPX.length - pl} of teams. <b>${strong}</b> ${strong === 1 ? "is" : "are"} strong (about 1 in ${Math.round(1 / C.tail(C.CLEAR.strong) / 10) * 10} or rarer by chance).${on.size ? (allT ? " Every team here plays tonight." : ` <b>${nT} ${nT === 1 ? "is" : "are"} of teams playing tonight</b>.`) + (nOut ? ` ${nOut} more ${nOut === 1 ? "is of a player" : "are of players"} listed out tonight.` : "") : ""}`
     : `<b>No split</b> fits these filters.`;
   const list = SPX.filter((x) => spNight === "all" || x.tn), limited = !spAll && list.length > SPSHOW, shown = limited ? list.slice(0, SPSHOW) : list;
   $("spkey").innerHTML = `${list.length} row${list.length === 1 ? "" : "s"}; ${spSort === "clear" ? "the rarest by chance" : spSort === "gap" ? "the biggest move" : "the most notable"} first${limited ? `, ${shown.length} in sight` : ""}. ` +
@@ -699,7 +704,7 @@ function renderSplits() {
     `Home against road in rebounds, assists, threes, free throws, steals, blocks and turnovers, and every player's two sides: <a href="homeroad.html">Home / road</a>.</details>`;
   const arrow = (l) => (l.dir === "down" ? "▼ " : l.dir === "up" ? "▲ " : "");
   const tr = (x, i) => { const l = x.l, r = x.r, n = nums(l) || {};
-    return `<tr class="cc-row${x.cl && x.cl.clear ? " cc-hot" : ""}" data-i="${i}" title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b>${l.player ? `<span class="cc-tri">${esc(l.team)}</span>` : ""}${x.tn && !allT ? C.badgeHtml("plays tonight", "tonight", esc) : ""}<small class="cc-under">${arrow(l)}${esc(r ? r.sub : SP_NAME[what(l)] || what(l))}</small></td>`
+    return `<tr class="cc-row${x.cl && x.cl.clear ? " cc-hot" : ""}" data-i="${i}" title="${esc(l.text)}"><td><b>${esc(l.player || l.team)}</b>${l.player ? `<span class="cc-tri">${esc(l.team)}</span>` : ""}${x.out ? C.badgeHtml("out tonight", "out", esc) : x.tn && !allT ? C.badgeHtml("plays tonight", "tonight", esc) : ""}<small class="cc-under">${arrow(l)}${esc(r ? r.sub : SP_NAME[what(l)] || what(l))}</small></td>`
       + `<td>${r ? `<b>${esc(r.head)}</b><small class="cc-under">${esc(r.was)}</small>` : ""}</td><td>${window.CCStand.splitBarsHtml(r)}</td><td>${C.clarityHtml(x.cl)}</td>`
       + `<td class="num gl">${f1(n.ap)}</td><td class="num" title="${esc(n.afgx || "")}">${f1(n.afg)}</td><td class="num">${esc(n.a3 || "")}</td><td class="num">${sg1(n.am)}</td>`
       + `<td class="num gl">${f1(n.bp)}</td><td class="num">${f1(n.bfg)}</td><td class="num">${f1(n.b3)}</td><td class="num">${sg1(n.bm)}</td>`
