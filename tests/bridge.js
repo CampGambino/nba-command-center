@@ -1649,18 +1649,26 @@ export async function bridgeChecks(ok, root, deps = {}) {
             list: [{ name: "Wilt Chamberlain", n: 126, start: "1961-10-19", end: "1963-01-19" }, { name: "Oscar Robertson", n: 79, start: "1963-10-22", end: "1964-10-20" }] }] };
         const box = [Q("k5", "Big Towns", { pts: 12, reb: 10, ast: 7 }), Q("k4", "Round Run", { pts: 22, reb: 6, ast: 5 }), Q("k3", "Long Run", { pts: 21 })];
         const gm = [{ id: "rz1", status: "live", period: 3, clock: "6:00", away: { tricode: "AAA", score: 96 }, home: { tricode: "BBB", score: 90 }, boxscore: { away: box, home: [Q("h9", "Home Nine", { pts: 10 })] } }];
-        const r = run({ games: gm, date: "20261109", extra: { runAlertChecks: function () { this.fireStory("streak-rz1-k5", { type: "streak", icon: "📊 21 STRAIGHT", text: "Big Towns (AA) — 21 straight double-doubles, dating to last season", gameId: "rz1" }); } } });
+        // one browser's store and a clock that moves: the card's time is asked of the same page later and of a fresh page
+        const ck = { now: Date.UTC(2026, 10, 10, 1, 0, 0) }, mem120 = {}, store120 = { getItem: (x) => (x in mem120 ? mem120[x] : null), setItem: (x, v) => { mem120[x] = String(v); } };
+        const own120 = { runAlertChecks: function () { this.fireStory("streak-rz1-k5", { type: "streak", icon: "📊 21 STRAIGHT", text: "Big Towns (AA) — 21 straight double-doubles, dating to last season", gameId: "rz1" }); } };
+        const r = run({ games: gm, date: "20261109", clock: ck, extra: { localStorage: store120, ...own120 } });
         await flush(); r.ctx.runAlertChecks(); await flush();
         const c5 = r.cards.get("cc-run-k5-rz1"), c4 = r.cards.get("cc-run-k4-rz1"), c3 = r.cards.get("cc-streak-k3-rz1");
-        box[0].pts = 30; box[0].reb = 14; r.ctx.runAlertChecks(); await flush(); r.ctx.runAlertChecks(); await flush();
+        ck.now += 9 * 60e3; gm[0].clock = "0:40"; box[0].pts = 30; box[0].reb = 14; r.ctx.runAlertChecks(); await flush(); r.ctx.runAlertChecks(); await flush();
         const c5b = r.cards.get("cc-run-k5-rz1");
+        ck.now += 20 * 60e3; gm[0].period = 4; gm[0].clock = "3:00"; box[0].pts = 34; box[0].ast = 9;
+        const r2 = run({ games: gm, date: "20261109", clock: ck, extra: { localStorage: store120, ...own120 } });
+        await flush(); r2.ctx.runAlertChecks(); await flush(); r2.ctx.runAlertChecks(); await flush();
+        const c5r = r2.cards.get("cc-run-k5-rz1");
         ok(c5?.icon === "🔥 STREAK EXTENDED" && c5.text === "Big Towns (AAA) — a double-double in 21 straight games (since 4/1/26)" && c5.sub === "12 pts, 10 reb, 7 ast · last 4 of 2025-26 + 17 this season"
-          && c5b?.sub === c5.sub && c5b.text === c5.text
+          && c5b?.sub === "30 pts, 14 reb, 7 ast · last 4 of 2025-26 + 17 this season" && c5b.text === c5.text && c5b.icon === c5.icon && typeof c5.wt === "number" && c5b.wt === c5.wt && c5b.t === c5.t
+          && c5r?.sub === "34 pts, 14 reb, 9 ast · last 4 of 2025-26 + 17 this season" && c5r.text === c5.text && c5r.wt === c5.wt && c5r.t === c5.t && !("cc-bridge-runline" in mem120) && !/cc-bridge-runline|lineStore|keepLines/.test(code)
           && c4?.icon === "🏆 STREAK EXTENDED — RECORD TIED SINCE 1976" && c4.text === "Round Run (AAA) — a 20-5-5 game in 20 straight games (since 10/1/26)" && c4.sub === "22 pts, 6 reb, 5 ast · ties 20 · Luka Dončić (2019) · all-time 29, Oscar Robertson (1964-65)"
           && c3?.icon === "🏆 STREAK EXTENDED — RECORD TIED" && c3.text === "Long Run (AAA) — 20+ points in 126 straight games, tied for the longest ever" && c3.sub === "21 pts, 0 reb, 0 ast · ties 126 · Wilt Chamberlain (1961-63)"
           && /Longest 20-point-game streaks/.test(c3.backHtml || "") && /<strong>126<\/strong> · Long Run · tonight/.test(c3.backHtml) && /Wilt Chamberlain \(1961-63\)/.test(c3.backHtml) && /regular season · NBA\/BAA/.test(c3.backHtml),
-          "bridge v120 (the user's decision of 12/24, in NBA Live's note: \"the Command Center owns streak cards. NBA Live will remove its own once yours cover them\"; his \"Your picks are good\" to the figure of the words): a STREAK EXTENDED card has under it his line when the card went up, which a later read does not change, and the season split of a run that crosses seasons, in NBA Live's words; it goes up beside NBA Live's own card for the same run; a 20-5-5 run that ties the mark since 1976 says RECORD TIED SINCE 1976 and names the all-time 29; a run that ties the top of its all-time list says RECORD TIED, \"tied for the longest ever\", and has the list on its back",
-          JSON.stringify([c5 && [c5.icon, c5.text, c5.sub], c5b && c5b.sub, c4 && [c4.icon, c4.text, c4.sub], c3 && [c3.icon, c3.text, c3.sub, c3.backHtml]]));
+          "bridge v120 (the user's decision of 12/24, in NBA Live's note: \"the Command Center owns streak cards. NBA Live will remove its own once yours cover them\"; his \"Your picks are good\" to the figure of the words): a STREAK EXTENDED card has under it his line, which is the box score's on every read and follows the game (the user, 12/24, 9:53 PM: \"A\", after NBA Live's check: \"At the final Curry's card still says '3 pts, 0 reb, 1 ast, 1 3PM'; he finished with 32 points\") while the card keeps the time it went up with, on the same page nine minutes later and on a fresh page after a refresh, and no line is kept in the browser; and the season split of a run that crosses seasons, in NBA Live's words; it goes up beside NBA Live's own card for the same run; a 20-5-5 run that ties the mark since 1976 says RECORD TIED SINCE 1976 and names the all-time 29; a run that ties the top of its all-time list says RECORD TIED, \"tied for the longest ever\", and has the list on its back",
+          JSON.stringify([c5 && [c5.icon, c5.text, c5.sub, c5.t, c5.wt], c5b && [c5b.sub, c5b.t, c5b.wt], c5r && [c5r.sub, c5r.t, c5r.wt], c4 && [c4.icon, c4.text, c4.sub], c3 && [c3.icon, c3.text, c3.sub, c3.backHtml]]));
       }
       featData = keep;
     }
@@ -2469,7 +2477,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const jar = (vals) => { const mem = { ...vals }; return { mem, store: { getItem: (x) => (x in mem ? mem[x] : null), setItem: (x, v) => { mem[x] = String(v); } } }; };
       // a. What the browser kept under the bridge's three names is anything but a plain object: an empty store, not a stop.
       const g8 = () => live("gK8", { boxscore: { away: [pl("701", { name: "Sub Set", tpm: 3 }), pl("702", { name: "Hold Man", pts: 30 })], home: [] } });
-      const withKept = async (raw) => { const J = jar(raw == null ? {} : { "cc-bridge-stamps": raw, "cc-bridge-cards": raw, "cc-bridge-ownruns": raw, "cc-bridge-seenmin": raw, "cc-bridge-runline": raw }); let threw = null, r = null;
+      const withKept = async (raw) => { const J = jar(raw == null ? {} : { "cc-bridge-stamps": raw, "cc-bridge-cards": raw, "cc-bridge-ownruns": raw, "cc-bridge-seenmin": raw }); let threw = null, r = null;
         try { r = run({ games: [g8()], extra: { localStorage: J.store } }); await flush(); r.ctx.runAlertChecks(); await flush(); } catch (e) { threw = String(e && e.message || e); }
         const st = r && r.ctx.CC_BRIDGE.state;
         return { threw, keys: r ? [...r.cards.keys()].sort().join() : "", errs: st ? Object.keys(st).filter((k) => /Error$/i.test(k) && st[k]).join() : "", saved: String(J.mem["cc-bridge-cards"] || "").slice(0, 1) + String(J.mem["cc-bridge-stamps"] || "").slice(0, 1) }; };

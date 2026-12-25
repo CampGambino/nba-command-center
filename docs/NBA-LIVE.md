@@ -353,9 +353,11 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   list reads "tied for the 6th-longest". (d) **Runs.** 30+ points is carded from 3 straight games (it was 5); "a
   20-5-5 game" is a run, carded from 10; a made-three run that reaches 70 after the list was made is a list run on
   `cc-streak`; a second all-time list is on file, 20+ points (NBA Live's own rows, a Stathead query of 11/25/2026), so
-  a 20-point run of 52 or more is on `cc-streak` with its place. (e) The line first read with a card is kept in
-  `localStorage` under `cc-bridge-runline` (`{ "<card key>|<length>": [line, wall time] }`, a day and a half), so a
-  refresh does not write the card again with a later line. **NBA Live's side, by its note of 12/24: its
+  a 20-point run of 52 or more is on `cc-streak` with its place. (e) The line under a STREAK EXTENDED card (the start of
+  its `sub`) is the box score's on every read, so it follows the game to the final, as NBA Live's own card's stat line
+  did; the card is sent again with the new `sub` and the same key, icon, text, `t` and `wt` (a card's time goes by its
+  icon and text). Nothing about the line is kept in the browser (the first build of v120, which NBA Live checked as
+  e99db111, kept the line of the first read under `cc-bridge-runline`; that name is gone). **NBA Live's side, by its note of 12/24: its
   `streak-<game>-<player>-<rule>` cards, the stand-down for `cc-streak`, its read of `state.feat.streaks` and the
   career downloads behind them go once it has checked this version. Until NBA Live says they are gone, everything
   under "The streak card, a key NBA Live relies on" stands.** Not in v120: on a playoff night the bridge sends no
