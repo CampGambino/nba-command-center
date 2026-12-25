@@ -636,7 +636,7 @@ let TABLES = null;
   const w = S?.weeks?.[0]; if (!el || !w || !(w.found + w.missed)) return;
   const prev = S.weeks[1], md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   el.textContent = `In the news this week (${md(w.from)}–${md(w.to)}, ${w.nights} night${w.nights === 1 ? "" : "s"}): we had ${w.found} of the ${w.found + w.missed} stats our data holds (${w.rate}%)`
-    + (prev && prev.rate != null ? `; the week before, ${prev.rate}%` : "") + (w.missed ? `. Missed, for example: ${S.misses.slice(-2).map((m) => { const c = m.claim.replace(/\.$/, ""); return c.length > 90 ? c.slice(0, c.lastIndexOf(" ", 88)) + "…" : c; }).join("; ")}${S.misses.length > 2 ? ` (${S.misses.length} in all)` : ""}.` : ".");
+    + (w.ordinary ? `; ${w.ordinary} more ${w.ordinary === 1 ? "was" : "were"} ordinary by our own counts and left unsaid on purpose` : "") + (prev && prev.rate != null ? `; the week before, ${prev.rate}%` : "") + (w.missed ? `. Missed, for example: ${S.misses.slice(-2).map((m) => { const c = m.claim.replace(/\.$/, ""); return c.length > 90 ? c.slice(0, c.lastIndexOf(" ", 88)) + "…" : c; }).join("; ")}${S.misses.length > 2 ? ` (${S.misses.length} in all)` : ""}.` : ".");
   el.hidden = false;
 } catch { /* no scorecard yet */ } })();
 // 0.252.0: the weights toggle, remembered in this browser (renderSpotlight sets wtHtml)

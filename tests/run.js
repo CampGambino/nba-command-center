@@ -9017,6 +9017,29 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.123: the buzz check marks a miss the site leaves unsaid on purpose as "ordinary" ----------
+{
+  const { checkDraft, OURS } = await import("../tools/buzz-report.mjs"), { scorecard } = await import("../src/anticipate/scorecard.js"), { ordinary } = await import("../tools/buzz-ordinary.mjs");
+  const item = (x) => ({ claim: "Dallas has won five of its last six", source: "AP", verdict: "true", note: "5-1 in its last 6", ...x });
+  const noRule = checkDraft({ date: "2026-12-22", items: [item({ ours: "ordinary" })] }), withRule = checkDraft({ date: "2026-12-22", items: [item({ ours: "ordinary", rule: "a 17-11 team shows a latest stretch as lopsided as 5-1 in 6 about 80 times in 100" })] });
+  ok(OURS.includes("ordinary") && noRule.some((b) => /needs rule/.test(b)) && withRule.length === 0,
+    "buzz (0.370.123; the user, 12/25: \"1, 2, and 3 are good\", the other half of his \"A\": the scorecard's number should be the rare misses): a stat a rule leaves unsaid on purpose is \"ordinary\", and the draft is refused unless it carries the rule's own words", JSON.stringify({ noRule, withRule }));
+  const it = (ours) => ({ ours, claim: "c", cut: "k" });
+  const S = scorecard([{ date: "2026-12-21", items: [it("found"), it("found"), it("found"), it("missed"), it("ordinary"), it("ordinary"), it("n/a")] }]);
+  ok(S.weeks[0].found === 3 && S.weeks[0].missed === 1 && S.weeks[0].ordinary === 2 && S.weeks[0].na === 1 && S.weeks[0].rate === 75 && S.misses.length === 1 && S.total.ordinary === 2
+    && /ordinary by our own counts and left unsaid on purpose/.test(fs.readFileSync(path.join(root, "docs", "index.html"), "utf8")),
+    "news scorecard (0.370.123): an ordinary item is counted apart: not found, not missed, not in the rate or the list of misses; the home page's line says how many", JSON.stringify(S));
+  // one team's season, a game a day: W and L, home games only
+  const mk = (t, pat) => [...pat].map((c, i) => ({ id: i + 1, d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: t, a: `X${i}`, hs: c === "W" ? 110 : 100, as: c === "W" ? 100 : 110 }));
+  const dal = mk("DAL", "WLWWLWLWLLWWLWLWWLWWLWWWWLW"), str = await ordinary("stretch", { team: "DAL", date: "2026-11-27", wins: 5, games: 6 }, dal);
+  const wrong = await ordinary("stretch", { team: "DAL", date: "2026-11-27", wins: 6, games: 6 }, dal);
+  const four = await ordinary("streak", { team: "CLE", date: "2026-11-08" }, mk("CLE", "WLWLLLLW")), six = await ordinary("streak", { team: "LAC", date: "2026-11-09" }, mk("LAC", "WLLLLLLLW"));
+  const first = await ordinary("first", { team: "BKN", date: "2026-11-12" }, mk("BKN", "LWLLWLLWLLWW")), since = await ordinary("first", { team: "CHA", date: "2026-11-17" }, mk("CHA", "WWLLLLLWLLLLLLLWW"));
+  ok(str.ordinary === true && str.chance > 0.25 && /5-1 in 6/.test(str.rule) && /not 6-0/.test(wrong.error || "") && four.ordinary === true && /4 losses overall/.test(four.rule) && six.ordinary === false
+    && first.ordinary === false && /first two straight wins of the season/.test(first.rule) && since.ordinary === true && since.chance > 0.25,
+    "buzz (0.370.123): the tool the morning check asks (tools/buzz-ordinary.mjs) answers with the site's own rules and numbers: a stretch a team with that record usually shows, a 4-game streak under the floor of 5 and a wait its record gives are ordinary; a streak of 6, a first of the season are the rule's to say; a record our results don't show is refused", JSON.stringify({ str, wrong, four, six, first, since }));
+}
+
 // ---------- 0.370.122: two straight wins (or losses) for the first time this season, or in a wait luck rarely gives ----------
 {
   const G = await import("../src/situations/gaps.js");
