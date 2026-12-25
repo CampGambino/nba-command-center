@@ -6305,6 +6305,33 @@ await bridgeChecks(ok, root);
     "feat boards (0.142): the transcribed boards are sorted, complete rows, each with a one-game name; counts through 11/19 (Basketball-Reference hadn't added 11/20)");
 }
 
+// ---------- 0.370.115: the National TV page's players by the display rules (site/compare.js) ----------
+{
+  const nt = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8");
+  ok(/<script src="site\/compare\.js" defer><\/script>/.test(nt) && /const C = window\.CCCompare; C\.css\(\);/.test(nt) && /<p class="cc-lead" id="nlead"><\/p>/.test(nt) && !/id="nstand"/.test(nt) && !/Stands out<\/b>/.test(nt)
+    && /onlyClear = false;/.test(nt) && /data-d="clear">Clearest</.test(nt) && /By luck alone about \$\{Math\.round\(judged\.length \* LUCK\)\} of these/.test(nt) && /Luck alone marks about 1 player in 24\./.test(nt) && /const LUCK = 0\.042/.test(nt)
+    && /C\.clarity\(c, C\.spread\(\[\.\.\.sd\.nat, \.\.\.sd\.other\]\.map\(\(g\) => g\.v\)\), sd\.nat\.length, sd\.other\.length\)/.test(nt) && /sd\.nat\.length \+ sd\.other\.length >= 4/.test(nt)
+    && /if \(a\.length !== p\.nat\.gp \|\| b\.length !== p\.other\.gp\) return null;/.test(nt) && /if \(!\(r\[ix\.min\] > 0\) && !\(g\.z \|\| \[\]\)\.includes\(id\)\) continue;/.test(nt) && /tsa >= 5 \? \(100 \* r\[ix\.pts\]\) \/ \(2 \* tsa\) : null/.test(nt)
+    && /C\.stripHtml\(\{ games: sd\.nat, games2: sd\.other, usual: p\.other\[sortKey\]/.test(nt) && /loadGames\(\)\.catch\(\(\) => \{ GAMES = \{\}; render\(\); \}\)/.test(nt)
+    && /const PER = 25/.test(nt) && /id="ppager"/.test(nt) && /\$\("players"\)\.className = look === "chart" \? "cc" : "";/.test(nt) && /<th rowspan=2>Player<\/th>/.test(nt) && !/const LO = /.test(nt) && /cl\.clear \? \(c > 0 \? "hi" : "lo"\) : cl\.noise \? "cc-n" : ""/.test(nt),
+    "national TV page (0.370.115; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category\"; 12/24: \"Next\"): the Stands out list is a sentence with the count and what luck alone would mark, a row is marked by the player's own game-to-game spread on that many games (4+ games, no flat 2 points), each game is a dot only when the games found add up to his counts, true shooting counts a game from 5 shots, everyone is listed 25 at a time with Clearest and Marked only a tap away, and the table of every number colours by the same rule (the flat 2 points, 5 TS%, 3 plus-minus and 4 minutes are gone from the page)",
+    "docs/national.html");
+  // The join the dots and the spread rest on: a team file's game is a national game by date, away and home, as in data/national.json's `aired`.
+  const nf = path.join(root, "docs", "data", "national.json"), td = path.join(root, "docs", "data", "teams");
+  if (fs.existsSync(nf) && fs.existsSync(td)) {
+    const ND = JSON.parse(fs.readFileSync(nf, "utf8")), aired = new Set((ND.aired || []).map((g) => `${g.d}|${g.away}|${g.home}`)), cnt = {};
+    for (const f of fs.readdirSync(td).filter((x) => x.endsWith(".json"))) {
+      const T = JSON.parse(fs.readFileSync(path.join(td, f), "utf8")), mi = (T.keys || []).indexOf("min");
+      for (const g of T.games || []) { const nat = aired.has(g.home || g.dh ? `${g.d}|${g.opp}|${T.team}` : `${g.d}|${T.team}|${g.opp}`);
+        for (const [id, r] of Object.entries(g.pl || {})) if (r[mi] > 0 || (g.z || []).includes(id)) { const c = (cnt[id] ??= [0, 0]); c[nat ? 0 : 1]++; } }
+    }
+    const list = (ND.players || []).filter((p) => p.nat.gp >= 2 && p.other.gp >= 1), good = list.filter((p) => cnt[p.id] && cnt[p.id][0] === p.nat.gp && cnt[p.id][1] === p.other.gp);
+    ok(!list.length || good.length >= 0.9 * list.length,
+      `national TV page (0.370.115): the games found in the team files add up to the national and other counts for 9 in 10 players or more (${good.length} of ${list.length} today), or the page would judge and draw almost no one`,
+      "docs/data/national.json, docs/data/teams");
+  }
+}
+
 // ---------- 0.370.114: the With / without page by the display rules (site/compare.js) ----------
 {
   const pw = fs.readFileSync(path.join(root, "docs", "players.html"), "utf8");
@@ -10050,8 +10077,8 @@ await bridgeChecks(ok, root);
   ok(/id="splead"/.test(tr) && /<th title="Now, or this side; under it, before, or the other side">Now · before<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cplead"/.test(tr) && /Better without him/.test(tr) && !/His pts \/ reb \/ ast/.test(tr),
     "splits, more trackers, checkpoints, absences (0.202.0): numbers in columns, changes colored against his own swings, what stands out said on top (0.370.113: as a sentence with the count, the rows marked in the table; the boxes that repeated the rows are gone); absences show the team's ranks and teammates, not his own line");
   const nat = page("national.html");
-  ok(/id="ppg"><option value="0">any<\/option><option value="9" selected>9\+/.test(nat) && /Clear changes only/.test(nat) && /FA \(no team now\)/.test(nat) && /hasn't played a national game yet/.test(nat),
-    "national TV (0.202.0; \"i don't think we need to display any players averaging less than 9 points per game. and why is podziemski listed?\"): a 9+ ppg floor and clear changes by default, every team in the list, dividers between stats");
+  ok(/id="ppg"><option value="0">any<\/option><option value="9" selected>9\+/.test(nat) && /data-c="1" title="only the rows marked in the stat shown">Marked only</.test(nat) && /FA \(no team now\)/.test(nat) && /hasn't played a national game yet/.test(nat),
+    "national TV (0.202.0; \"i don't think we need to display any players averaging less than 9 points per game. and why is podziemski listed?\"): a 9+ ppg floor, every team in the list, dividers between stats (0.370.115: \"Clear changes only\", which was Claude's answer and by 12/23 kept 109 of 118 players, is \"Marked only\" by each player's own spread, and everyone is listed with the clear rows marked)");
   ok(/body\[data-view="matchups"\] \.v-standings, body\[data-view="matchups"\] \.v-unusual/.test(page("matchups.html")) && /\["Tonight's matchups", "matchups\.html"/.test(nav) && /\["Players: hot and cold"/.test(nav) && /<span class="grp-lab">Players<\/span>/.test(page("defenses.html")),
     "navigation (0.202.0; \"split it into its own page\"; \"group similar categories with each other\"): tonight's matchups on its own page; menu entries say who they are about; the vs-top tabs grouped Teams / Players");
   const C = await import("../src/situations/concepts.js");

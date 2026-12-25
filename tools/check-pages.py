@@ -114,7 +114,7 @@ async def check_solo(browser, url):
     await pg.goto("http://localhost:8794/" + url)
     await pg.wait_for_timeout(2200)
     info = await pg.evaluate("""(id) => { const vis = (e) => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length), main = document.querySelector('main');
-      const parts = [...main.querySelectorAll('h2, details')].filter((e) => vis(e) && !e.parentElement.closest('details'));
+      const parts = [...main.querySelectorAll('h2, details:not(.how)')].filter((e) => vis(e) && !e.parentElement.closest('details'));   // 0.370.115: a folded "How this is counted" note (details.how, site/compare.js's pages) sits inside a part and is not one
       const bar = document.getElementById('solobar'), t = document.getElementById(id);
       return { parts: parts.length, bar: !!bar && !bar.hidden, shown: !!t && vis(t), top: window.scrollY }; }""", url.split("#")[1])
     idle = await pg.evaluate("""() => new Promise((res) => { let n = 0; const mo = new MutationObserver((ms) => { n += ms.length; });
