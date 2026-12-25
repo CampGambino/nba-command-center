@@ -7,6 +7,8 @@
  *   noRuns         a team (10+ games) without two straight wins, or without two straight losses, this season
  *   longWindow     a team's record over its latest 5 to 25 games, when a stretch that lopsided is rare for a team with its record (0.370.118)
  *   quarterMarks   last night: a team's most (or fewest) points in a quarter this season, scored or allowed
+ *   halfMarks      the same for a half, and for a 1st half or a 2nd half alone (0.370.119)
+ *   periodLines    the two together, a quarter's mark folded into its half's line
  *   seasonTies     last night: a player who tied his season high (8+ games, above a floor)
  *   closeGames     tonight: both teams' records in close games, when they sit far apart
  *   networkRecord  tonight's national game: a team winless or unbeaten on tonight's network (3+ games)
@@ -20,7 +22,7 @@
 import { nick, ord, md } from "../text.js";
 import { leadNets } from "./national.js";
 
-export const GAP = { minGames: 10, windowFrom: 5, windowTo: 25, windowBefore: 5, windowLuck: 0.25, windowDraws: 400, drought: 8, flipRun: 2, tieMin: 8 };
+export const GAP = { minGames: 10, windowFrom: 5, windowTo: 25, windowBefore: 5, windowLuck: 0.25, windowDraws: 400, drought: 8, flipRun: 2, tieMin: 8, halfOwn: true };   // halfOwn (0.370.119): a mark among 1st halves or 2nd halves alone is a line too; false leaves only the mark among all halves
 const COL = { pts: 3, fg3m: 6, reb: 10, ast: 11, stl: 13, blk: 14 };
 const FLOOR = { pts: 25, reb: 12, ast: 10, fg3m: 5, stl: 4, blk: 4 };
 const UNIT = { pts: "points", reb: "rebounds", ast: "assists", fg3m: "threes", stl: "steals", blk: "blocks" };
@@ -118,20 +120,28 @@ export function longWindow({ rows, slate = [], told = [] } = {}) {
   return out;
 }
 
-export function quarterMarks({ rows } = {}) {
-  const T = teamGames(rows), last = sorted(rows).reduce((m, g) => (g.d > m ? g.d : m), ""), out = [];
+// One rule for a quarter and a half (0.370.119). A half is two regulation quarters added; overtime is in neither.
+// `step`: the points past the old mark that give the whole 0.6 of score. A half's `base` 2.6, and 2.4 for a mark among
+// 1st halves (or 2nd halves) only, are mine: a little under the quarter's 2.7 (rule 13).
+const UNITS = {
+  quarter: { key: (rest) => `qmark|${rest}`, vals: (a) => (a || []).slice(0, 4).filter((v) => v != null), base: 2.7, step: 10 },
+  half: { key: (rest) => `hmark|${rest}`, vals: (a) => { const q = (a || []).slice(0, 4); return q.length === 4 && q.every((v) => v != null) ? [q[0] + q[1], q[2] + q[3]] : []; }, base: 2.6, ownBase: 2.4, step: 15 },
+};
+const MARK = { hi: [(u) => `their most in ${u} this season`, (u) => `the most they've allowed in ${u} this season`], lo: [(u) => `their fewest in ${u} this season`, (u) => `the fewest they've allowed in ${u} this season`] };
+/** -> [{ line, m }]: the line, and what it was made from (m: unit, team, scored, hi, v, at, again, own, tail). */
+function periodMarks(rows, unit) {
+  const U = UNITS[unit], T = teamGames(rows), last = sorted(rows).reduce((m, g) => (g.d > m ? g.d : m), ""), out = [];
   // 0.370.15 (the home page review of 12/17, judgment call 3: "The Lakers scored 49 in the 1st quarter vs MIN, their most in a
   // quarter this season (previous high: 45)" when 49 was the most by any team in any quarter this season; the user, 12/18:
   // "i like adding the context on the lakers note"): a team's mark that is also the league's this season says so, with the
-  // next team and its number. Every team's regulation quarters this season, scored (q) and allowed (qa).
-  const regQ = (a) => (a || []).slice(0, 4).filter((v) => v != null);
-  const leagueQ = (key) => Object.entries(T).flatMap(([tm, gs]) => gs.flatMap((x) => regQ(x[key]).map((v) => ({ tm, v }))));
-  const LQ = { q: leagueQ("q"), qa: leagueQ("qa") };
+  // next team and its number. Every team's regulation quarters (or halves) this season, scored (q) and allowed (qa).
+  const league = (key) => Object.entries(T).flatMap(([tm, gs]) => gs.flatMap((x) => U.vals(x[key]).map((v) => ({ tm, v }))));
+  const LQ = { q: league("q"), qa: league("qa") };
   const leagueSay = (t, v, scored, hi) => {
     const others = LQ[scored ? "q" : "qa"].filter((x) => x.tm !== t), best = (tm) => { const vs = others.filter((x) => x.tm === tm).map((x) => x.v); return hi ? Math.max(...vs) : Math.min(...vs); };
     const marks = [...new Set(others.map((x) => x.tm))].map((tm) => [tm, best(tm)]).sort((a, b) => (hi ? b[1] - a[1] : a[1] - b[1]));
     if (marks.length < 20 || (hi ? marks[0][1] > v : marks[0][1] < v)) return "";
-    const what = hi ? (scored ? "the most by any team in a quarter this season" : "the most any team has allowed in a quarter this season") : (scored ? "the fewest by any team in a quarter this season" : "the fewest any team has allowed in a quarter this season");
+    const what = hi ? (scored ? `the most by any team in a ${unit} this season` : `the most any team has allowed in a ${unit} this season`) : (scored ? `the fewest by any team in a ${unit} this season` : `the fewest any team has allowed in a ${unit} this season`);
     const at = marks.filter((x) => x[1] === marks[0][1]).map((x) => x[0]);
     return marks[0][1] === v ? `; tied for ${what} (with ${at.slice(0, 3).join(", ")}${at.length > 3 ? ` and ${at.length - 3} more` : ""})` : `; ${what} (next: ${at.slice(0, 3).join(", ")}${at.length > 3 ? ` and ${at.length - 3} more` : ""}, ${marks[0][1]})`;
   };
@@ -140,20 +150,66 @@ export function quarterMarks({ rows } = {}) {
     if (i < 0 || i < GAP.tieMin) continue;
     const night = gs[i], prev = gs.slice(0, i);
     for (const [arr, prevArr, scored] of [[night.q, prev.map((x) => x.q), true], [night.qa, prev.map((x) => x.qa), false]]) {
-      if (!arr) continue;
-      const reg = (a) => (a || []).slice(0, 4).filter((v) => v != null);
-      const priorMax = Math.max(...prevArr.flatMap(reg)), priorMin = Math.min(...prevArr.flatMap(reg));
-      reg(arr).forEach((v, q) => {
-        const hi = v > priorMax, lo = v < priorMin;
-        if (!hi && !lo) return;
-        const who = scored ? `The ${nick(t)} scored ${v} in the ${ord(q + 1)} quarter vs ${night.opp}` : `The ${nick(t)} allowed ${v} in the ${ord(q + 1)} quarter vs ${night.opp}`;
-        out.push({ kind: "qtr", team: t, player: null, date: last, key: `qmark|${t}|${scored ? "for" : "against"}|${hi ? "hi" : "lo"}|${last}|${q}`,
-          text: `${who}, ${hi ? (scored ? "their most in a quarter this season" : "the most they've allowed in a quarter this season") : (scored ? "their fewest in a quarter this season" : "the fewest they've allowed in a quarter this season")} (${hi ? `previous ${scored ? "high" : "most"}: ${priorMax}` : `previous low: ${priorMin}`})${leagueSay(t, v, scored, hi)}`,
-          score: Math.round((2.7 + Math.min(0.6, Math.abs(v - (hi ? priorMax : priorMin)) / 10)) * 100) / 100 });
-      });
+      const vals = U.vals(arr), past = prevArr.map(U.vals).filter((x) => x.length), before = past.flat();
+      if (!vals.length || !before.length) continue;
+      const found = [];
+      for (const hi of [true, false]) {
+        const beats = (v, x) => (hi ? v > x : v < x), ext = (xs) => (hi ? Math.max(...xs) : Math.min(...xs));
+        // 0.370.119: the night's periods in the order they were played. A period is the mark only if it beat every one
+        // before it, tonight's earlier ones too ("The Hornets scored 38 in the 3rd quarter vs CLE, their most in a quarter
+        // this season (previous high: 37)" ran beside their 40 in the 2nd quarter of the same game). One line a night: the
+        // period that holds the mark at the final, with the mark it really passed.
+        const prior = ext(before);
+        let run = prior, at = -1, was = prior, wasAt = -1;
+        vals.forEach((v, k) => { if (beats(v, run)) { was = run; wasAt = at; run = v; at = k; } });
+        const again = at < 0 ? [] : vals.map((v, k) => (k > at && v === run ? k : -1)).filter((k) => k >= 0);
+        if (at >= 0) found.push({ hi, v: run, at, was, wasAt, prior, again });
+        // a half that is the team's most (or fewest) among its 1st halves, or its 2nd halves, and not among all its halves
+        // (the coverage's "Orlando scored a season-best 70 points in the first half", 12/21: its best 1st half, after 71 in a
+        // 2nd half on 12/6). The line gives the mark among all halves beside it.
+        if (unit === "half" && GAP.halfOwn) vals.forEach((v, k) => {
+          const mine = past.map((x) => x[k]);
+          if (k === at || again.includes(k) || !beats(v, ext(mine))) return;
+          found.push({ hi, v, at: k, was: ext(mine), wasAt: -1, prior: ext(mine), again: [], own: true, all: run });
+        });
+      }
+      for (const m of found.sort((a, b) => a.at - b.at || (a.own ? 1 : 0) - (b.own ? 1 : 0))) {
+        const { hi, v } = m, nth = `${ord(m.at + 1)} ${unit}`, part = `${nth}${m.again.length ? ` and again in the ${m.again.map((k) => ord(k + 1)).join(" and ")}` : ""}`;
+        const who = scored ? `The ${nick(t)} scored ${v} in the ${part} vs ${night.opp}` : `The ${nick(t)} allowed ${v} in the ${part} vs ${night.opp}`;
+        const old = `${hi ? `previous ${scored ? "high" : "most"}` : "previous low"}: ${m.was}${m.wasAt >= 0 ? `, in the ${ord(m.wasAt + 1)} ${unit}` : ""}${m.own ? (m.all === v ? `; level with ${hi ? "the most" : "the fewest"} in any half` : `; ${hi ? "the most" : "the fewest"} in any half: ${m.all}`) : ""}`;
+        const tail = `${MARK[hi ? "hi" : "lo"][scored ? 0 : 1](m.own ? `a ${nth}` : `a ${unit}`)} (${old})${m.own ? "" : leagueSay(t, v, scored, hi)}`;
+        out.push({ m: { unit, team: t, scored, hi, v, at: m.at, again: m.again, own: !!m.own, tail },
+          line: { kind: "qtr", team: t, player: null, date: last, key: U.key(`${t}|${scored ? "for" : "against"}|${hi ? "hi" : "lo"}|${last}|${m.at}${m.own ? "|own" : ""}`), text: `${who}, ${tail}`,
+            score: Math.round(((m.own ? U.ownBase : U.base) + Math.min(0.6, Math.abs(v - m.prior) / U.step)) * 100) / 100 } });
+      }
     }
   }
   return out;
+}
+export function quarterMarks({ rows } = {}) { return periodMarks(rows, "quarter").map((x) => x.line); }
+/**
+ * 0.370.119 (rule 24, the second repeat miss of the night's coverage: "The 73 points Minnesota gave up in that first half
+ * were the most it has allowed in any half this season", 12/2; "Orlando scored a season-best 70 points in the first half",
+ * 12/21): the same line for a half.
+ *   "The Timberwolves allowed 73 in the 1st half vs LAC, the most they've allowed in a half this season (previous most: 65)"
+ *   "The Magic scored 70 in the 1st half vs SAC, their most in a 1st half this season (previous high: 69; the most in any half: 71)"
+ */
+export function halfMarks({ rows } = {}) { return periodMarks(rows, "half").map((x) => x.line); }
+/**
+ * Last night's quarter and half marks as the page gets them: a quarter's mark inside a half that is a mark of the same
+ * kind (the same team, scored or allowed, most or fewest) is said on the half's line and has no line of its own.
+ *   "The Nuggets allowed 81 in the 2nd half vs GSW, the most they've allowed in a half this season (previous most: 74); 43 of
+ *    them in the 4th quarter, also the most they've allowed in a quarter this season (previous most: 42)"
+ */
+export function periodLines({ rows } = {}) {
+  const Q = periodMarks(rows, "quarter"), H = periodMarks(rows, "half"), used = new Set(), out = [];
+  for (const h of H) {
+    const q = Q.find((x) => !used.has(x) && !x.m.again.length && x.m.team === h.m.team && x.m.scored === h.m.scored && x.m.hi === h.m.hi && Math.floor(x.m.at / 2) === h.m.at);
+    if (!q) { out.push(h.line); continue; }
+    used.add(q);
+    out.push({ ...h.line, text: `${h.line.text}; ${q.m.v} of them in the ${ord(q.m.at + 1)} quarter, also ${q.m.tail}`, score: Math.max(h.line.score, q.line.score) });
+  }
+  return [...Q.filter((x) => !used.has(x)).map((x) => x.line), ...out];
 }
 
 export function seasonTies({ rows, names = {}, teamOf = (id, t) => t } = {}) {

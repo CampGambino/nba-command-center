@@ -9017,6 +9017,50 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.119: a team's season mark for a half; one line a night for a quarter's mark ----------
+{
+  const G = await import("../src/situations/gaps.js");
+  // 24 teams, 12 nights, every quarter 25 (a half 50). Before the last night: CLE a 48-point 2nd quarter (a 73-point half),
+  // MIA a 30 and an 18 in one half (48), ORL 71 in a 2nd half. The last night: MIA 54 in the 1st half with no quarter over 30;
+  // ORL 70 in the 1st half; NYK 40 and 41 in the 3rd and 4th; MIL 13 in the 1st and the 4th; PHX and IND an overtime.
+  const tris = ["ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW", "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK", "OKC", "ORL", "PHI", "PHX"];
+  const mk = (upto) => { const rows = [];
+    for (let n = 1; n <= upto; n++) for (let k = 0; k < 12; k++) {
+      const h = tris[k], a = tris[12 + ((k + n) % 12)], d = `2026-11-${String(n).padStart(2, "0")}`;
+      let hq = [25, 25, 25, 25], aq = [25, 25, 25, 25];
+      if (n === 3 && h === "CLE") hq[1] = 48;
+      if (n === 2 && a === "MIA") aq = [30, 18, 25, 25];
+      if (n === 4 && a === "ORL") aq = [25, 25, 36, 35];
+      if (n === 12 && a === "MIA") aq = [27, 27, 25, 25];
+      if (n === 12 && a === "ORL") aq = [35, 35, 25, 25];
+      if (n === 12 && a === "NYK") aq = [25, 25, 40, 41];
+      if (n === 12 && a === "MIL") aq = [13, 25, 25, 13];
+      if (n === 12 && a === "PHX") { aq = [25, 25, 25, 25, 30]; hq = [25, 25, 25, 25, 20]; }
+      rows.push({ d, h, a, hs: hq.reduce((x, y) => x + y), as: aq.reduce((x, y) => x + y), hq, aq });
+    }
+    return rows; };
+  const rows = mk(12), H = G.halfMarks({ rows }), Q = G.quarterMarks({ rows }), P = G.periodLines({ rows }), all = (L) => L.map((l) => l.text).join(" / ");
+  const one = (L, re) => L.filter((l) => re.test(l.text));
+  ok(one(H, /^The Heat scored/).length === 1 && one(H, /^The Heat scored/)[0].text === "The Heat scored 54 in the 1st half vs CHA, their most in a half this season (previous high: 50)" && one(H, /^The Heat scored/)[0].key === "hmark|MIA|for|hi|2026-11-12|0"
+      && one(H, /^The Hornets allowed/)[0]?.text === "The Hornets allowed 54 in the 1st half vs MIA, the most they've allowed in a half this season (previous most: 50)" && !one(Q, /^The Heat/).length,
+    "a team's half (0.370.119; rule 24, the coverage's \"The 73 points Minnesota gave up in that first half were the most it has allowed in any half this season\", 12/2): last night's half that set a team's season mark is a line, scored and allowed, with no quarter of it a mark", all(one(H, /Heat|Hornets/)));
+  const orl = one(H, /^The Magic scored/);
+  ok(orl.length === 1 && orl[0].text === "The Magic scored 70 in the 1st half vs GSW, their most in a 1st half this season (previous high: 50; the most in any half: 71)" && /\|0\|own$/.test(orl[0].key) && orl[0].score < one(H, /^The Heat scored/)[0].score + 0.6,
+    "a team's half (0.370.119; the coverage's \"Orlando scored a season-best 70 points in the first half\", 12/21, after 71 in a 2nd half): the most in a 1st half that is not the most in any half says which, with the mark among all halves", all(orl));
+  const nykQ = one(Q, /^The Knicks scored/), nykP = one(P, /^The Knicks scored/);
+  ok(nykQ.length === 1 && nykQ[0].text === "The Knicks scored 41 in the 4th quarter vs DEN, their most in a quarter this season (previous high: 40, in the 3rd quarter)",
+    "a quarter's mark (0.370.119; \"The Hornets scored 38 in the 3rd quarter vs CLE, their most in a quarter this season (previous high: 37)\" ran beside their 40 in the 2nd quarter of that game, 11/9): two quarters of one game past the old mark are one line, the later one against the earlier", all(nykQ));
+  ok(nykP.length === 1 && nykP[0].key === "hmark|NYK|for|hi|2026-11-12|1" && nykP[0].text === "The Knicks scored 81 in the 2nd half vs DEN, their most in a half this season (previous high: 50); the most by any team in a half this season (next: CLE, 73); 41 of them in the 4th quarter, also their most in a quarter this season (previous high: 40, in the 3rd quarter)"
+      && nykP[0].score === Math.max(one(H, /^The Knicks scored/)[0].score, nykQ[0].score) && one(P, /^The Nuggets allowed/).length === 1,
+    "quarter and half together (0.370.119): a quarter's mark inside a half that is the same kind of mark is said on the half's line and has no line of its own", all(one(P, /Knicks|Nuggets/)));
+  const mil = one(P, /^The Bucks scored/);
+  ok(mil.length === 2 && mil.some((l) => l.text === "The Bucks scored 13 in the 1st quarter and again in the 4th vs CHI, their fewest in a quarter this season (previous low: 25); the fewest by any team in a quarter this season (next: MIA, 18)")
+      && mil.some((l) => l.text === "The Bucks scored 38 in the 1st half and again in the 2nd vs CHI, their fewest in a half this season (previous low: 50); the fewest by any team in a half this season (next: MIA, 48)"),
+    "a mark matched later in the game (0.370.119; \"The Bucks scored 13 in the 2nd quarter vs NYK\" and \"13 in the 4th quarter\" were two lines, 11/10): one line, \"and again in the 4th\"; a quarter said twice is not folded into its half", all(mil));
+  ok(!one(P, /Suns|Pacers/).length && !G.periodLines({ rows: mk(8) }).length && P.every((l) => l.kind === "qtr" && l.date === "2026-11-12") && JSON.stringify(P) === JSON.stringify(G.periodLines({ rows })),
+    "a team's half (0.370.119): overtime is in no half, a team needs 8 games before the night, and the same rows give the same lines twice", all(one(P, /Suns|Pacers/)));
+}
+
 // ---------- 0.370.15: a team's quarter mark that is the league's says so; vs top defenses, 3 games on each side is the floor ----------
 {
   const G = await import("../src/situations/gaps.js");

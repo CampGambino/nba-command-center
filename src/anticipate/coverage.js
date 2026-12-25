@@ -82,11 +82,11 @@ export const COVERAGE = [
   { page: "records", id: "ctx", title: "This season vs his career", gap: true, why: "its lines go to each game's card only (kind context); prep's season-vs-career lines cover part of it (season, own, already)" },
   { page: "records", id: "stt", title: "Season totals vs his best season", feeds: ["seasontotal"] },
   { page: "records", id: "titles", title: "Stat title races, in history", feeds: ["title"], when: "until March 1 only on a night two races' leaders (or a leader and his runner-up) meet; then every leader on his nights (0.208.2, the user's call)" },
-  { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark", "pmark"], when: "the morning after a quarter or half among the season's 3 best" },   // 0.208.19: a player's too (pmark)
+  { page: "records", id: "pbpt", title: "Best quarters and halves, this season", feeds: ["qmark", "hmark", "pmark"], when: "the morning after a quarter or half among the season's 3 best" },   // 0.208.19: a player's too (pmark)
   // 0.343.0: Scoring highs by season (moved from Game Flow): this season's best quarters and halves already reach the list
   // through the table above; past seasons are history, read on the page
-  { page: "records", id: "hq", title: "Scoring highs by season: top 20 quarters", feeds: ["qmark", "pmark"], when: "this season's, through the table above; earlier seasons are history" },
-  { page: "records", id: "hh", title: "Scoring highs by season: top 20 halves", feeds: ["qmark", "pmark"], when: "this season's, through the table above; earlier seasons are history" },
+  { page: "records", id: "hq", title: "Scoring highs by season: top 20 quarters", feeds: ["qmark", "hmark", "pmark"], when: "this season's, through the table above; earlier seasons are history" },
+  { page: "records", id: "hh", title: "Scoring highs by season: top 20 halves", feeds: ["qmark", "hmark", "pmark"], when: "this season's, through the table above; earlier seasons are history" },
   { page: "records", id: "hot", title: "Scoring highs by season: overtime periods", why: "an overtime period's points are not a line of their own (five minutes against a quarter's twelve); the table is for looking up" },
   { page: "records", id: "leadt", title: "Leads lost and comebacks (15+)", feeds: ["led10", "late15", "blown10", "back10"] },
   { page: "records", id: "cupp", title: "NBA Cup single-game records by round: players", feeds: [], why: "a reference table; the bridge checks the Cup's single-game book live" },
@@ -137,7 +137,7 @@ export const COVERAGE = [
   // entry per section file (docs/gameflow/sec-*.js; tests/run.js checks).
   { page: "gameflow", id: "assists", title: "Assist network", feeds: ["duo"] },
   { page: "gameflow", id: "cup", title: "The NBA Cup against the rest of the season", feeds: ["cupform"], when: "on Cup nights" },
-  { page: "gameflow", id: "highs", title: "Scoring highs (quarters and halves)", feeds: ["qmark", "pmark"] },
+  { page: "gameflow", id: "highs", title: "Scoring highs (quarters and halves)", feeds: ["qmark", "hmark", "pmark"] },
   { page: "gameflow", id: "hothand", title: "Hot hand", feeds: ["form"] },
   { page: "gameflow", id: "lead", title: "Leads: held, lost, wire to wire", feeds: ["flow10", "wire", "led10", "late15", "blown10", "back10"] },
   { page: "gameflow", id: "outliers", title: "Outliers, the assist leaderboard and records boards", why: "drawn in the browser for the team and games picked; the box-score outliers reach the list as the Trends outliers and the night's feats" },
