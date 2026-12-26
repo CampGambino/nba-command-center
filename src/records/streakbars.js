@@ -91,7 +91,7 @@ export function careerGames(logs, pg = {}) {
   const C = Object.fromEntries((logs?.columns || []).map((c, i) => [c, i])), out = {};
   for (const [id, rows] of Object.entries(logs?.players || {})) {
     out[id] = rows.filter((r) => r[C.type] === 2 && r[C.min] > 0 && !CUP_TITLE_DATES.has(r[C.date]) && !PLAY_IN_DATES.has(r[C.date]))
-      .map((r) => ({ d: r[C.date], pts: r[C.pts], reb: r[C.reb], ast: r[C.ast], stl: r[C.stl], blk: r[C.blk], fg3m: r[C.fg3m] }));
+      .map((r) => ({ d: r[C.date], pts: r[C.pts], reb: r[C.reb], ast: r[C.ast], stl: r[C.stl], blk: r[C.blk], fg3m: r[C.fg3m], ...(C.opp != null && r[C.opp] ? { opp: r[C.opp], home: !!r[C.home] } : {}) }));   // 0.370.133: the opponent, for a run's list of games
   }
   for (const [id, gs] of Object.entries(pg || {})) {
     const have = new Set((out[id] || []).map((g) => g.d));
@@ -152,6 +152,17 @@ export function barOf(career, tests, rank = BAR_RANK) {
  *   -> { runs: [{ id, name, team, tests, label, n, bar, start, source: "box", leader?, everyGame?, atLeast?, note? }],
  *        bars: { label: bar }, leaders: { label: { n, names } } }
  */
+/**
+ * 0.370.133 (the user, 12/26, 6:09 PM: "Please add a back to the streak card for 30-point games … the earlier games in the
+ * streak, newest first: points, date, and opponent with vs or @ … Show up to 9 earlier games, then \"+ N more\""): the latest
+ * games of a run of 30+ points (or 35+, 40+), newest first, RUN_GAMES at most: [date, points, opponent, 1 at home / 0 away].
+ * Only for a run whose one test is points at RUN_GAMES_MIN or more; a game with no opponent on file has "".
+ */
+export const RUN_GAMES = 9, RUN_GAMES_MIN = 30;
+export function runGames(tests, gs, n) {
+  if (!(Array.isArray(tests) && tests.length === 1 && tests[0] && tests[0].k === "pts" && tests[0].min >= RUN_GAMES_MIN) || !(n > 0)) return null;
+  return gs.slice(-n).reverse().slice(0, RUN_GAMES).map((g) => [g.d, g.pts, g.opp || "", g.home ? 1 : 0]);
+}
 export function longRuns({ career, pg = {}, names = {}, teamOf = () => null, extra = [] }) {
   const feats = [...RUN_FEATS], keys = new Set(feats.map((f) => testsKey(f.tests)));
   for (const x of extra) if (countable(x.tests) && !keys.has(testsKey(x.tests))) { keys.add(testsKey(x.tests)); feats.push({ tests: x.tests, label: x.label, only: new Set(extra.filter((y) => testsKey(y.tests) === testsKey(x.tests)).map((y) => String(y.id))) }); }
@@ -176,7 +187,7 @@ export function longRuns({ career, pg = {}, names = {}, teamOf = () => null, ext
       runs.push({ id: String(id), name: names[id] || String(id), team: teamOf(id), tests: f.tests, label: f.label, n: a.n, bar: myBar, start: a.start, source: "box",
         ...(leader ? { leader: true, ...(tied ? { tied: true } : {}) } : {}), ...(every ? { everyGame: true } : {}),
         ...(a.fromFirst && a.start < "2017-01-01" ? { atLeast: true } : {}), ...(note ? { note } : {}), last: gs[gs.length - 1].d,
-        ...(splitOf(gs, a.n) ? { seasons: splitOf(gs, a.n) } : {}), ...(RUN_MARKS[key] ? { mark: RUN_MARKS[key] } : {}) });
+        ...(splitOf(gs, a.n) ? { seasons: splitOf(gs, a.n) } : {}), ...(RUN_MARKS[key] ? { mark: RUN_MARKS[key] } : {}), ...(runGames(f.tests, gs, a.n) ? { games: runGames(f.tests, gs, a.n) } : {}) });
     }
   }
   return { runs: runs.sort((a, b) => b.n / b.bar - a.n / a.bar), bars, leaders };
