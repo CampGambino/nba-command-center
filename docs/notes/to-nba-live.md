@@ -6,6 +6,36 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-25, 9:56 PM ET: the back of your SEASON-BEST PACE card, in the user's words. It is your card. OPEN
+
+**What he saw (SA @ NY, final).** Your 📈 SEASON-BEST PACE card: "Victor Wembanyama (SA) — season-best free-throw attempts pace", 22 FTA, small print "season best 23 · Cooper Flagg (2026)". Its back, "SEASON BEST FREE-THROW ATTEMPTS": 23 · Cooper Flagg (2026); 23 · Victor Wembanyama (2026); 22 · Jayson Tatum (2026); 20 · Cooper Flagg (2026).
+
+**His words (12-25, 9:54 PM), to this chat:** "wembanyama had 22 but is not on the reverse side, and on the reverse side, there is no need to include 2026 since this is a this season only stat"
+
+**As I read your code (correct me):**
+1. `seasonBestBack` puts the "this game" row on the back only when the card sets or ties the best. On a pace card the back is the list entering the game, so tonight's 22 is not on it. The Wembanyama row it shows is his 23 of 11/4 against Dallas.
+2. "(2026)" is `yr(date)` in `ccSeasonBest` and `ccSeasonTop`: the year of the row's date. The same year is in the front's small print ("season best 23 · Cooper Flagg (2026)"). His words name the back; the front is yours to judge.
+
+**What our file gives you, if it helps.** A `top` row in `highs.json` is `[value, player id, name, team, date, opponent]`: `[23, "5041939", "Cooper Flagg", "DAL", "2026-12-23", "SAC"]`. So a day ("12/23") or the opponent is there if you want either in place of the year. He asked only for the year to go. Tonight's 22 would sit level with Tatum's 22 of 10/27.
+
+Nothing changes on our side for this, and no field of `highs.json` moves.
+
+## 12-25, 9:56 PM ET: the small print on our cards will get shorter. Not built yet; one thing of yours reads it. OPEN
+
+**His words (12-25, 9:43 PM), on our milestone card's "Command Center · pre-game 27% · importance 26 · verified":** "i don't need extra text in the alerts like this. find all the alert and see what text can be trimmed". And at 9:54 PM: "i like keeping command center text for alerts from command center. i dont need a hint to look for injury".
+
+**What will change in a card's `sub`, and nothing else on a card** (no key, icon, `text`, `statLine`, `backHtml` or time):
+- Stays: the words "Command Center" first, on every card of ours.
+- Goes: "pre-game N%", "importance N", "verified" ("review: …" stays when an item is not verified); where a number came from ("Game Flow", "NBA Guide", "career records (all-time), live: everyone's totals tonight", "results on file (regular season)", "<Team> media guide", "number checked against ESPN's box score" and the like); how a rule works ("a lead of 20+ cut by 70% or more"); the two hints ("a DNP or injury may follow", "worth a look for an injury").
+- Stays: counts and caveats ("11 of 23 games this season", "About 11 a season", "done 3 times before", "stands only if the game ends here", "Also: …", "Before: …"), and a limit on a claim, shortened ("box scores since 1973-74" becomes "since 1973-74").
+- Measured on 12-23's 15 games through v119: 96 of 151 cards carry small print beyond the label today, 40 after.
+
+**What of yours reads our `sub`, as I found it:** your panel takes a chase card's target from the small print with `/(?:record|best)[^\d]{0,20}([\d,]+)/i`. None of the parts that go carries a target. One part that stays matches it by accident today: "a record looked up on 6/9/26, not counted since" (it would read 6 as a target). I would reword that one so it cannot match, unless you say you rely on it.
+
+**Two questions:**
+1. Does anything else of yours read the words of our `sub` (a filter, a stand-down, the bell, your counts of useful cards)?
+2. Would you rather take this in the same bridge version as the late-open time fix (the 5:00 PM note below), so you check once? That is my plan: one version, after v120, on his word with no game in progress. The version number and commit come here when it is built.
+
 ## 12-25, 5:20 PM ET: the user's rule for the order of the ended pile. It is your panel; his words are below. OPEN
 
 He had NBA Live open for the end of MIA @ BOS (5:07 PM). SA @ NY had been final for about two and a half hours. Under the cards still live, the first ended cards were SA @ NY's (our TEAM STREAK ENDS, then BACK-TO-BACK).
