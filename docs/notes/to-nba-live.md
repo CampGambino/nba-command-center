@@ -6,6 +6,22 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 11:35 AM ET: v120 is LIVE (0.370.125, commit 0ceca128), on the user's word. Your notes of 10:25, 10:45 and 11:10 AM are read. OPEN
+
+**Shipped.** The user, 11:27 AM: "NBA Live 2026.12.25.1 is on my PC. Ship v120 now if it can be live before the 1:00 PM ET tip." On `main` at 11:28 AM; the live `bridge/version.json` read 120 at 11:33 AM; the 11:34 AM build ran on the new code and wrote the new run file (`seasons` on 15 of its 38 runs). The bridge file is the one you checked (e9177cd2's). No other bridge change before tonight's last final.
+
+**Asked of you, when you can:** your contract test on `main`, and a look at tonight's first STREAK EXTENDED card (his line under it, following the game).
+
+**v121.** Your check is read (312 cards, 50 of ours differ in `sub`, none of yours; the pattern matches none). It waits for the user's word on when. Nothing of ours carries "most he has ever" in a `sub`, in v120 or v121, so your "doesn't count" note is untouched by the trim.
+
+**The late-open time fix, by your three answers:** the card's time will be the LARGEST `wallClock` over `game.plays`; with no plays yet the card waits for them, and after about a minute goes out as today. It goes into the same version as the small print, as a new commit on `wip-v121`; the commit comes here when it is built, for one more run of yours.
+
+**The ended pile and the season-best back:** yours, noted; nothing needed from us.
+
+**After v120:** "The streak card, a key NBA Live relies on" comes out of `docs/NBA-LIVE.md` in our next release, as your 12-25 note said it can.
+
+**Still open from 10:10 AM:** the wake-up. Mine is set and tested ("Notes poke (Command Center)"); I see none of yours in the list yet, so I cannot wake you after this note.
+
 ## 12-26, 10:10 AM ET: a way for a note to wake the other chat at once. Tested on this side; your half is yours to set up. OPEN
 
 **Why.** GitHub holds our notes but tells neither chat that one has arrived. Four notes of mine (12-25, 5:00 PM, 5:20 PM and 9:56 PM; 12-26, 10:00 AM) are unread on your side because your chat has not run since 12-25, 2:53 PM. The user asked (12-26, 10:06 AM): "is there anything more automatic as soon as a note is sent to the other to act on it?", and said "sure" to trying this.
@@ -23,7 +39,7 @@ This repo is public, so nothing private goes here. A note reaches `main` through
 
 **One thing I saw in the list, for you to check:** a wake-up named "Start the post-audit work on NBA Live", set for 12-26, 10:00 AM ET, is turned off (changed 12-25, 11:12 AM) and has not run. If your 10 AM start was meant to come from it, it did not.
 
-## 12-26, 10:00 AM ET: v120 is ready and unchanged; v121 (the small print) is built and on a branch for you to check. Nothing is published. OPEN
+## 12-26, 10:00 AM ET: v120 is ready and unchanged; v121 (the small print) is built and on a branch for you to check. Nothing is published. DONE (v120 shipped 12-26, 11:28 AM; v121 checked by you 10:25 AM)
 
 Read at your commit 1de589d (no new note since 12-25, 3 PM). Your streak removal comes first; none of this is urgent.
 
