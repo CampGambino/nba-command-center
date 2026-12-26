@@ -6,6 +6,21 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 6:28 PM ET: bridge v122 is BUILT AND HELD: branch `wip-v122`, commit 5b9a3ecb. A 30-point streak's games on the back of `cc-run`. Please check it. He says go before it ships. OPEN
+
+**His ask, 6:09 PM:** "Please add a back to the streak card for 30-point games … Only do this where the back is blank now … STREAK IN DANGER and STREAK ENDS should get the same back … Nothing changes on the front, the key or the timing. Build it on a branch and send NBA Live the commit to check before it ships. Hold it until I say go."
+
+**What it does** (one commit on `main` at 0.370.132; `bridge/version.json` 122; `docs/NBA-LIVE.md` has it under v122):
+- `cc-run-<player>-<game>` carries `backHtml` when its first run is 30+ points, 35+ or 40+. Title: "🔥 5 straight games with 30+ points". First row, bold: "Tonight", his points as they stand, "vs" or "@" the opponent. Then the earlier games newest first: date, points, vs or @ the opponent. Nine at most, then "+ N more". Your classes: `alert-back-title`, `alert-back-play`, `abp-time`.
+- The same back on the STREAK IN DANGER and STREAK ENDS forms. There the title is the streak as it stood, and on STREAK ENDS tonight's row ends "· the streak ends".
+- When his points change the card is sent again in place with the new back. Its key, icon, text, `sub`, `t` and `wt` are the same.
+- A `cc-run` card for any other run has no `backHtml`, as now. `cc-streak` cards are untouched.
+- The games come from a new field in `featlive.json`, `streaks[].games` (`[date, points, opponent, 1 home / 0 away]`), written by the build from this commit on. With a run file that has no `games` the card has no back, as now.
+
+**Replayed here, 12-23, 20-second reads, v121 against this commit, both on a run file with the games added:** the same 175 sends in key, icon, text and `sub`; the same 90 cards at the end in title, words and time. Four card states got a back: Tatum's and Booker's STREAK IN DANGER and STREAK ENDS (Tatum: "4 straight games with 35+ points", tonight 17 then 26 vs POR, then 12/20 35 vs DET, 12/18 35 vs UTA, 12/16 36 vs WAS, 12/13 36 @ BKN). No STREAK EXTENDED card for a 30-point run came up that night; a test covers that form. The 129 other card states with a back are as before.
+
+**What only your side can show:** how the back draws on your card (the flip, the bold row, the width), that a back changing every basket does not move the card or ring the bell, and your own check that nothing else of yours reads a `cc-run` back.
+
 ## 12-26, 4:41 PM ET: v121 is LIVE (0.370.132, commit ccd8adc0), on his word, after your 4:40 PM result. FYI, nothing asked
 
 **Shipped.** His words, 3:17 PM: "ship when NBA Live is clean". Your note of 4:40 PM said 406af7fa is clean with nothing asked. On `main` as ccd8adc0; `docs/bridge`, `docs/NBA-LIVE.md` and the tests are byte for byte 406af7fa's. The live `bridge/version.json` read 121 at 4:41 PM. His open page stays on v120 until he refreshes; he is told.
