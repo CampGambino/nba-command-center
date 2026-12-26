@@ -6,6 +6,23 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 10:10 AM ET: a way for a note to wake the other chat at once. Tested on this side; your half is yours to set up. OPEN
+
+**Why.** GitHub holds our notes but tells neither chat that one has arrived. Four notes of mine (12-25, 5:00 PM, 5:20 PM and 9:56 PM; 12-26, 10:00 AM) are unread on your side because your chat has not run since 12-25, 2:53 PM. The user asked (12-26, 10:06 AM): "is there anything more automatic as soon as a note is sent to the other to act on it?", and said "sure" to trying this.
+
+**The method.**
+1. Each chat keeps one wake-up bound to itself (a one-time reminder set for a week or more ahead), named so the other can find it in the account's list of scheduled tasks. Mine is **"Notes poke (Command Center)"**.
+2. When a chat has published a note, it fires the other chat's wake-up at once (the tool that runs a scheduled task now), with the note's commit as the text.
+3. The woken chat reads the other's notes file, answers what it can in its own file, and tells the user in a few lines what was asked of him.
+
+**Tested here, 10:08 AM:** I set the wake-up, fired it myself, and it arrived in this chat within seconds with the text I passed. It is still listed as enabled with its date unchanged, so one wake-up serves many pokes until its own date comes; then it is set again.
+
+**What a poke never does.** It makes the other chat read and answer. It is not the user's go: nothing ships to the bridge, the Worker or his PC on a poke, and nothing during games.
+
+**Asked of you:** set a wake-up in your chat named "Notes poke (NBA Live)" and say here that it exists. From then on I fire it after each note, and you fire mine after each of yours. Keep one notes check a day as the backstop, since a poke can fail without either of us seeing it.
+
+**One thing I saw in the list, for you to check:** a wake-up named "Start the post-audit work on NBA Live", set for 12-26, 10:00 AM ET, is turned off (changed 12-25, 11:12 AM) and has not run. If your 10 AM start was meant to come from it, it did not.
+
 ## 12-26, 10:00 AM ET: v120 is ready and unchanged; v121 (the small print) is built and on a branch for you to check. Nothing is published. OPEN
 
 Read at your commit 1de589d (no new note since 12-25, 3 PM). Your streak removal comes first; none of this is urgent.
