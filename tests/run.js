@@ -4031,7 +4031,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 121;/.test(br) && /\{"version": 121\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 122;/.test(br) && /\{"version": 122\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -17041,6 +17041,18 @@ fs.mkdirSync(snapDir, { recursive: true });
   const why = trimReason({ text: "It was also Orlando’s largest regular season victory at Boston since Nov. 2, 1997 (107-96 win)." }, { today: "2026-12-26" }), tg = (t, m) => describe(t, m).tag;
   ok(/points back/.test(why || "") && tg("Philadelphia’s seven 10-point deficit comeback wins are tied for the third most in the NBA this season.", { matchup: true }) === "T-3rd in NBA" && tg("His eight 20+ points games this season are the third-most such games in a single-season of his career.") === "3rd of his career",
     "0.370.134 (12/23 and 12/25 reviews): a line that opens on \"It was also\" is not shown; a league place with no opponent is not \"Series\"; a place among his own seasons is not \"in NBA\"", JSON.stringify([why, tg("Philadelphia’s seven 10-point deficit comeback wins are tied for the third most in the NBA this season.", { matchup: true }), tg("His eight 20+ points games this season are the third-most such games in a single-season of his career.")]));
+}
+
+// 0.370.135 (bridge v122's data): a run of 30+ points carries its latest games for the card's back; other runs carry none.
+{
+  const SB133 = await import("../src/records/streakbars.js");
+  const gs = [28, 31, 35, 40, 30, 33, 32, 36, 39, 41, 30, 34].map((pts, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, pts, opp: `T${i}`, home: i % 2 === 0 }));
+  const g30 = SB133.runGames([{ k: "pts", min: 30 }], gs, 11), cg = SB133.careerGames({ columns: ["date", "opp", "home", "type", "min", "pts"], players: { 9: [["2026-05-01", "OKC", 1, 2, 30, 24]] } }, {});
+  ok(g30?.length === 9 && JSON.stringify(g30[0]) === '["2026-11-12",34,"T11",0]' && JSON.stringify(g30[8]) === '["2026-11-04",40,"T3",0]'
+    && SB133.runGames([{ k: "pts", min: 25 }], gs, 11) === null && SB133.runGames(["dd"], gs, 11) === null && SB133.runGames([{ k: "pts", min: 30 }, { k: "reb", min: 10 }], gs, 11) === null
+    && cg[9]?.[0]?.opp === "OKC" && cg[9][0].home === true,
+    "a 30-point run's games for the card's back (0.370.135): the latest nine, newest first, each with date, points, opponent and home or away; none for a run under 30 points or of another kind; an older season's game keeps its opponent",
+    JSON.stringify([g30?.length, g30?.[0], cg[9]?.[0]]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
