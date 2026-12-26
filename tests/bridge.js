@@ -1590,14 +1590,14 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const go6 = async (games, own) => { const r = run({ games, date: "20261109", extra: own ? { runAlertChecks: function () { this.fireStory("streak-rz1-k5", { type: "streak", icon: "📊 21 STRAIGHT", text: "Big Towns (AA) — 21 straight double-doubles, dating to last season", gameId: "rz1" }); } } : {} }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
       const a = pick(await go6(g6()), "cc-run-"), old6 = pick(await go6(g6()), "cc-streak-");
       ok(!a["k1-rz1"] && !a["k2-rz1"] && !old6["k2-rz1"] && !a["k3-rz1"] && !a["k7-rz1"]
-        && a["k4-rz1"]?.icon === "🔥 STREAK EXTENDED" && a["k4-rz1"].text === "Round Run (AAA) — 10+ points in 350 straight games (since 4/25/21)" && a["k4-rz1"].sub === "Command Center"
+        && a["k4-rz1"]?.icon === "🔥 STREAK EXTENDED" && a["k4-rz1"].text === "Round Run (AAA) — 10+ points in 350 straight games (since 4/25/21)" && a["k4-rz1"].sub === "11 pts, 0 reb, 0 ast"
         && a["k5-rz1"]?.text === "Big Towns (AAA) — a double-double in 21 straight games (since 4/1/26); also 10+ rebounds in 21 straight"
         && a["k6-rz1"]?.text === "Shai Guy (AAA) — 30+ points in 7 straight games (since 10/28/26)",
         "bridge v36 (0.166.0): a run under its bar gets no card (10+ points in 6 straight; the bar is 82), nor does an old file's notes run with no bar; a long run is carded when it reaches a round mark (350, not 347); one card a player, the run furthest past its bar with the others after it; a player who sits is left alone",
         JSON.stringify(Object.entries(a).map(([k, c]) => [k, c.icon, c.text])));
       const b6 = await go6(g6(), true), bb = pick(b6, "cc-run-");
-      ok(!bb["k5-rz1"] && b6.cards.get("streak-rz1-k5")?.icon === "📊 21 STRAIGHT" && bb["k4-rz1"] && bb["k6-rz1"],
-        "bridge v36, v37: where NBA Live's own streak card is up for a player (\"21 straight double-doubles\"), the bridge doesn't say that run again, and (v37; the user, 11/26: \"why two alerts?\") adds no every-game card for another of his runs either; other players' cards are untouched", JSON.stringify(bb["k5-rz1"] || null));
+      ok(bb["k5-rz1"]?.text === "Big Towns (AAA) — a double-double in 21 straight games (since 4/1/26); also 10+ rebounds in 21 straight" && b6.cards.get("streak-rz1-k5")?.icon === "📊 21 STRAIGHT" && bb["k4-rz1"] && bb["k6-rz1"],
+        "bridge v120 (the user's decision of 12/24, in NBA Live's note: \"the Command Center owns streak cards. NBA Live will remove its own once yours cover them\"; its ask: \"stop holding cc-run back for an NBA Live card\"; v36 and v37 had left the run to NBA Live's card): where NBA Live's own streak card is up for a player (\"21 straight double-doubles\"), the bridge's card for that run goes up beside it; other players' cards are untouched", JSON.stringify(bb["k5-rz1"] || null));
       const lateG = await go6(g6({ period: 4, clock: "4:30" }, { shai: { pts: 13 } })), lt = pick(lateG, "cc-run-");
       ok(lt["k6-rz1"]?.icon === "⚠️ STREAK IN DANGER" && lt["k6-rz1"].text === "Shai Guy (AAA) — 13 points, needs 15+ points for 168 straight games, 4:30 left in the 4th; also at risk: 30+ points (6 straight)",
         "bridge v36: in the last six minutes a run at its bar that tonight's line doesn't meet is in danger: the run furthest past its bar leads (15+ points for 168 straight, 2 points short), with what else is short", JSON.stringify(lt["k6-rz1"]));
@@ -1622,10 +1622,10 @@ export async function bridgeChecks(ok, root, deps = {}) {
       const go7 = async (games, own) => { const r = run({ games, date: "20261109", extra: own ? { runAlertChecks: function () { this.fireStory("streak-rz1-k6", { type: "streak", icon: "🔥 7 STRAIGHT", text: "Shai Guy (AA) — 7 straight 30-point games", gameId: "rz1" }); } } : {} }); await flush(); r.ctx.runAlertChecks(); await flush(); return r; };
       const v7 = pick(await go7(g6()), "cc-run-"), v7own = pick(await go7(g6(), true), "cc-run-");
       const v7low = pick(await go7(g6({}, { shai: { pts: 32 } }).map((g) => ({ ...g, boxscore: { ...g.boxscore, away: g.boxscore.away.map((p) => (p.id === "k6" ? { ...p, pts: 32 } : p)) } })), true), "cc-run-");
-      ok(v7["k3-rz1"]?.text === "Long Run (AAA) — 10+ points in 347 straight games (since 4/25/21), the longest active run in the NBA" && v7["k3-rz1"].sub === "Command Center" && !v7["k4-rz1"]
+      ok(v7["k3-rz1"]?.text === "Long Run (AAA) — 10+ points in 347 straight games (since 4/25/21), the longest active run in the NBA" && v7["k3-rz1"].sub === "14 pts, 0 reb, 0 ast" && !v7["k4-rz1"]
         && v7["k6-rz1"]?.text === "Shai Guy (AAA) — 15+ points in 175 straight games (since 3/26/24); also 30+ points in 7 straight, 25+ points in 13 straight"
-        && v7own["k6-rz1"]?.text === "Shai Guy (AAA) — 15+ points in 175 straight games (since 3/26/24)" && v7own["k3-rz1"],
-        "bridge v37 (0.168.0; the user, 11/26): the league's longest active run of 10+ points is carded every game it grows and says so (347), the second-longest only at round marks; the small print is \"Command Center\"; with NBA Live's own \"7 straight 30-point games\" up, his every-game 25+ card is not added, while a long run's round mark (15+ points, 175) still is",
+        && v7own["k6-rz1"]?.text === v7["k6-rz1"].text && v7own["k3-rz1"],
+        "bridge v37 (0.168.0; the user, 11/26): the league's longest active run of 10+ points is carded every game it grows and says so (347), the second-longest only at round marks; the small print is his line (v120; it was \"Command Center\"); with NBA Live's own \"7 straight 30-point games\" up his card is the same card (v120, the user's decision of 12/24: the Command Center owns streak cards; v37 had left the 30+ and the every-game 25+ run out of it), while a long run's round mark (15+ points, 175) still is",
         JSON.stringify([v7["k3-rz1"]?.text, v7["k6-rz1"]?.text, v7own["k6-rz1"]?.text, Object.keys(v7low)]));
       // the made-three run on the all-time list (Stephen Curry's): every game, and in danger late while he has none
       { const keep7 = featData.streaks;
@@ -1638,8 +1638,38 @@ export async function bridgeChecks(ok, root, deps = {}) {
         featData.streaks = keep7; }
       featData.streaks = featData.streaks.filter((x) => x.label !== "15+ points");
       const v7q = pick(await go7(g6(), true), "cc-run-"), v7n = pick(await go7(g6()), "cc-run-");
-      ok(!v7q["k6-rz1"] && v7n["k6-rz1"]?.text === "Shai Guy (AAA) — 30+ points in 7 straight games (since 10/28/26); also 25+ points in 13 straight",
-        "bridge v37: \"25+ points in 13 straight\" beside NBA Live's \"7 straight 30-point games\" (the user's two cards of 11/25) is one card now: NBA Live's; without NBA Live's card the bridge's one card leads with the 30+ run", JSON.stringify([v7q["k6-rz1"] || null, v7n["k6-rz1"]?.text]));
+      ok(v7q["k6-rz1"]?.text === v7n["k6-rz1"]?.text && v7n["k6-rz1"]?.text === "Shai Guy (AAA) — 30+ points in 7 straight games (since 10/28/26); also 25+ points in 13 straight",
+        "bridge v37: \"25+ points in 13 straight\" beside NBA Live's \"7 straight 30-point games\" (the user's two cards of 11/25) is the bridge's one card, led by the 30+ run, whether or not NBA Live's own card is up (v120, the user's decision of 12/24: the Command Center owns streak cards; v37 had left it to NBA Live's)", JSON.stringify([v7q["k6-rz1"] || null, v7n["k6-rz1"]?.text]));
+      // v120: what NBA Live's own streak card carried is under ours
+      { const T2055 = [{ k: "pts", min: 20 }, { k: "reb", min: 5 }, { k: "ast", min: 5 }], MK = { n: 20, name: "Luka Dončić", when: "2019", since: 1976, all: { n: 29, name: "Oscar Robertson", when: "1964-65" } };
+        featData = { v: 1, today: "2026-11-09", asOf: "2026-11-07", through: "2026-11-08", boards: {}, teamStreaks: [], streaks: [
+          { id: "k5", name: "Big Towns", team: "AAA", tests: ["dd"], label: "a double-double", n: 20, bar: 10, start: "2026-04-01", source: "box", seasons: [["2025-26", 4], ["2026-27", 16]] },
+          { id: "k4", name: "Round Run", team: "AAA", tests: T2055, label: "a 20-5-5 game", n: 19, bar: 10, start: "2026-10-01", source: "box", mark: MK },
+          { id: "k3", name: "Long Run", team: "AAA", tests: [{ k: "pts", min: 20 }], label: "20+ points", n: 125, source: "list", since: "1946-47", ever: true, title: "Longest 20-point-game streaks", foot: "regular season · NBA/BAA",
+            list: [{ name: "Wilt Chamberlain", n: 126, start: "1961-10-19", end: "1963-01-19" }, { name: "Oscar Robertson", n: 79, start: "1963-10-22", end: "1964-10-20" }] }] };
+        const box = [Q("k5", "Big Towns", { pts: 12, reb: 10, ast: 7 }), Q("k4", "Round Run", { pts: 22, reb: 6, ast: 5 }), Q("k3", "Long Run", { pts: 21 })];
+        const gm = [{ id: "rz1", status: "live", period: 3, clock: "6:00", away: { tricode: "AAA", score: 96 }, home: { tricode: "BBB", score: 90 }, boxscore: { away: box, home: [Q("h9", "Home Nine", { pts: 10 })] } }];
+        // one browser's store and a clock that moves: the card's time is asked of the same page later and of a fresh page
+        const ck = { now: Date.UTC(2026, 10, 10, 1, 0, 0) }, mem120 = {}, store120 = { getItem: (x) => (x in mem120 ? mem120[x] : null), setItem: (x, v) => { mem120[x] = String(v); } };
+        const own120 = { runAlertChecks: function () { this.fireStory("streak-rz1-k5", { type: "streak", icon: "📊 21 STRAIGHT", text: "Big Towns (AA) — 21 straight double-doubles, dating to last season", gameId: "rz1" }); } };
+        const r = run({ games: gm, date: "20261109", clock: ck, extra: { localStorage: store120, ...own120 } });
+        await flush(); r.ctx.runAlertChecks(); await flush();
+        const c5 = r.cards.get("cc-run-k5-rz1"), c4 = r.cards.get("cc-run-k4-rz1"), c3 = r.cards.get("cc-streak-k3-rz1");
+        ck.now += 9 * 60e3; gm[0].clock = "0:40"; box[0].pts = 30; box[0].reb = 14; r.ctx.runAlertChecks(); await flush(); r.ctx.runAlertChecks(); await flush();
+        const c5b = r.cards.get("cc-run-k5-rz1");
+        ck.now += 20 * 60e3; gm[0].period = 4; gm[0].clock = "3:00"; box[0].pts = 34; box[0].ast = 9;
+        const r2 = run({ games: gm, date: "20261109", clock: ck, extra: { localStorage: store120, ...own120 } });
+        await flush(); r2.ctx.runAlertChecks(); await flush(); r2.ctx.runAlertChecks(); await flush();
+        const c5r = r2.cards.get("cc-run-k5-rz1");
+        ok(c5?.icon === "🔥 STREAK EXTENDED" && c5.text === "Big Towns (AAA) — a double-double in 21 straight games (since 4/1/26)" && c5.sub === "12 pts, 10 reb, 7 ast · last 4 of 2025-26 + 17 this season"
+          && c5b?.sub === "30 pts, 14 reb, 7 ast · last 4 of 2025-26 + 17 this season" && c5b.text === c5.text && c5b.icon === c5.icon && typeof c5.wt === "number" && c5b.wt === c5.wt && c5b.t === c5.t
+          && c5r?.sub === "34 pts, 14 reb, 9 ast · last 4 of 2025-26 + 17 this season" && c5r.text === c5.text && c5r.wt === c5.wt && c5r.t === c5.t && !("cc-bridge-runline" in mem120) && !/cc-bridge-runline|lineStore|keepLines/.test(code)
+          && c4?.icon === "🏆 STREAK EXTENDED — RECORD TIED SINCE 1976" && c4.text === "Round Run (AAA) — a 20-5-5 game in 20 straight games (since 10/1/26)" && c4.sub === "22 pts, 6 reb, 5 ast · ties 20 · Luka Dončić (2019) · all-time 29, Oscar Robertson (1964-65)"
+          && c3?.icon === "🏆 STREAK EXTENDED — RECORD TIED" && c3.text === "Long Run (AAA) — 20+ points in 126 straight games, tied for the longest ever" && c3.sub === "21 pts, 0 reb, 0 ast · ties 126 · Wilt Chamberlain (1961-63)"
+          && /Longest 20-point-game streaks/.test(c3.backHtml || "") && /<strong>126<\/strong> · Long Run · tonight/.test(c3.backHtml) && /Wilt Chamberlain \(1961-63\)/.test(c3.backHtml) && /regular season · NBA\/BAA/.test(c3.backHtml),
+          "bridge v120 (the user's decision of 12/24, in NBA Live's note: \"the Command Center owns streak cards. NBA Live will remove its own once yours cover them\"; his \"Your picks are good\" to the figure of the words): a STREAK EXTENDED card has under it his line, which is the box score's on every read and follows the game (the user, 12/24, 9:53 PM: \"A\", after NBA Live's check: \"At the final Curry's card still says '3 pts, 0 reb, 1 ast, 1 3PM'; he finished with 32 points\") while the card keeps the time it went up with, on the same page nine minutes later and on a fresh page after a refresh, and no line is kept in the browser; and the season split of a run that crosses seasons, in NBA Live's words; it goes up beside NBA Live's own card for the same run; a 20-5-5 run that ties the mark since 1976 says RECORD TIED SINCE 1976 and names the all-time 29; a run that ties the top of its all-time list says RECORD TIED, \"tied for the longest ever\", and has the list on its back",
+          JSON.stringify([c5 && [c5.icon, c5.text, c5.sub, c5.t, c5.wt], c5b && [c5b.sub, c5b.t, c5b.wt], c5r && [c5r.sub, c5r.t, c5r.wt], c4 && [c4.icon, c4.text, c4.sub], c3 && [c3.icon, c3.text, c3.sub, c3.backHtml]]));
+      }
       featData = keep;
     }
     // v33 (0.142.6): games-played runs. Every 50th game or a pass on the active list gets a card; a plain game doesn't;
@@ -1983,7 +2013,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 119,
+        && r.ctx.CC_BRIDGE.version === 120,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

@@ -177,6 +177,23 @@
         ["Stephen Curry", "GSW", 75, "2013-11-18", "2014-11-09", false], ["Jayson Tatum", "BOS", 72, "2024-11-24", "2026-04-09", false],
         ["Stephen Curry", "GSW", 70, "2017-02-28", "2018-03-06", false]
       ]
+    },
+    "pts20": {
+      "label": "20+ points", "short": "20-point-game streak", "title": "Longest 20-point-game streaks", "foot": "regular season · NBA/BAA", "min": { "pts": 20 }, "since": "1946-47", "ever": true, "asOf": "2026-11-24",
+      "source": "A Stathead (Basketball-Reference) query of 11/25/2026, before that night's games: consecutive regular-season games with 20+ points, NBA/BAA; every run on it had ended. Sent by NBA Live's chat, pasted by the user 12/24/2026. Checked against our box scores: the two newest rows.",
+      "rows": [
+        ["Shai Gilgeous-Alexander", null, 141, "2024-11-01", "2026-10-20", false], ["Wilt Chamberlain", null, 126, "1961-10-19", "1963-01-19", false],
+        ["Wilt Chamberlain", null, 92, "1963-02-26", "1964-03-18", false], ["Oscar Robertson", null, 79, "1963-10-22", "1964-10-20", false],
+        ["Kevin Durant", null, 72, "2015-11-23", "2016-11-09", false], ["Michael Jordan", null, 72, "1987-12-29", "1988-12-06", false],
+        ["Kareem Abdul-Jabbar", null, 71, "1971-11-21", "1972-11-08", false], ["Kareem Abdul-Jabbar", null, 70, "1970-02-06", "1971-01-20", false],
+        ["Michael Jordan", null, 69, "1990-11-24", "1991-04-19", false], ["Elgin Baylor", null, 64, "1961-02-16", "1962-10-23", false],
+        ["Kobe Bryant", null, 63, "2005-12-09", "2006-11-03", false], ["Wilt Chamberlain", null, 62, "1960-02-14", "1961-01-22", false],
+        ["Kawhi Leonard", null, 58, "2025-11-28", "2026-10-21", false], ["James Harden", null, 57, "2018-12-08", "2019-04-09", false],
+        ["Allen Iverson", null, 57, "2004-12-10", "2005-04-18", false], ["Bob McAdoo", null, 57, "1975-01-07", "1975-11-21", false],
+        ["Kevin Durant", null, 56, "2013-12-22", "2014-12-02", false], ["Wilt Chamberlain", null, 56, "1959-10-24", "1960-02-09", false],
+        ["George Gervin", null, 55, "1981-03-10", "1982-02-12", false], ["Elgin Baylor", null, 54, "1960-01-14", "1960-11-25", false],
+        ["Jerry West", null, 52, "1965-02-06", "1965-12-07", false]
+      ]
     }
   }
 }

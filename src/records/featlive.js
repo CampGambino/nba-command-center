@@ -140,6 +140,50 @@ export function streakNow(tests, l) {
 }
 export const nowText = (L) => L.map(([k, v]) => say(k, v)).join(" and ");
 
+// ---- 0.370.125, bridge v120 (the user's decision of 12/24, in NBA Live's note: "the Command Center owns streak cards.
+// NBA Live will remove its own once yours cover them"; his "Your picks are good" to the figure of the words): what NBA
+// Live's own streak card carried and ours lacked. The season split and the record words are NBA Live's, as its chat
+// sent them 12/24. ----
+/** "last 4 of 2025-26 + 28 this season": a run's games by season, tonight's game added to this season's.
+ *  seasons: [["2025-26", 4], ["2026-27", 27]], oldest first, the last one this season's; "" for a run of one season. */
+export function splitText(seasons, plus = 1) {
+  if (!Array.isArray(seasons) || seasons.length < 2) return "";
+  const last = seasons.length - 1;
+  // more than three seasons (Kevin Durant's 10+ points run crosses seven) is said as one count before this season
+  if (seasons.length > 3) return `${seasons.slice(0, last).reduce((t, x) => t + x[1], 0)} from ${seasons[0][0]} through ${seasons[last - 1][0]} + ${seasons[last][1] + plus} this season`;
+  return seasons.map(([s, n], i) => (i === last ? `${n + plus} this season` : i === 0 ? `last ${n} of ${s}` : `${n} in ${s}`)).join(" + ");
+}
+const yearsOf = (x) => { const a = String(x.start || "").slice(0, 4), b = String(x.end || "").slice(0, 4); return x.when ? ` (${x.when})` : a ? ` (${a}${b && b !== a ? "-" + b.slice(2) : ""})` : ""; };
+/** A run of n1 against a mark of its own (20-5-5: 20, Luka Dončić, 2019, the longest since 1976; all-time 29, Oscar
+ *  Robertson). From three games off: { title: "" | "RECORD TIED SINCE 1976" | "RECORD SINCE 1976", sub } or null. */
+export function markWords(mark, n1) {
+  if (!mark || !(mark.n > 0) || mark.n - n1 > 3) return null;
+  const who = `${mark.n} · ${mark.name}${yearsOf(mark)}`, since = mark.since ? ` since ${mark.since}` : "";
+  const all = mark.all ? ` · all-time ${mark.all.n}, ${mark.all.name}${yearsOf(mark.all)}` : "";
+  if (n1 > mark.n) return { title: `RECORD${since.toUpperCase()}`, sub: `breaks ${who}${all}` };
+  if (n1 === mark.n) return { title: `RECORD TIED${since.toUpperCase()}`, sub: `ties ${who}${all}` };
+  return { title: "", sub: `record${since ? since + ":" : ""} ${who}${all}` };
+}
+/** Where a run of n1 stands against the top of an all-time list of runs, in NBA Live's record words.
+ *  list: the other runs [{ name, n, start, end }]; was: its length before tonight. -> { title, sub } or null. */
+export function listWords(list, n1, was) {
+  const top = (list || []).slice().sort((a, b) => b.n - a.n)[0];
+  if (!top || top.n - n1 > 3) return null;
+  const who = `${top.n} · ${top.name}${yearsOf(top)}`;
+  if (n1 > top.n) return { title: "RECORD", sub: was > top.n ? `extends his record · next best ${top.n}, ${top.name}${yearsOf(top)}` : `breaks ${who}` };
+  if (n1 === top.n) return { title: "RECORD TIED", sub: `ties ${who}` };
+  return { title: "", sub: `record ${who}` };
+}
+/** The back of a list-run card: the ten longest with him at tonight's length, and his own row when it is lower.
+ *  -> [{ rank, n, name, years, me? }] */
+export function listRows(list, name, n1, top = 10) {
+  const L = (list || []).map((x) => ({ n: x.n, name: x.name, years: yearsOf(x).trim() })).concat([{ n: n1, name, years: "", me: true }])
+    .sort((a, b) => b.n - a.n || (a.me ? -1 : b.me ? 1 : 0));
+  const i = L.findIndex((r) => r.me), out = L.slice(0, top);
+  if (i >= top) out.push(L[i]);
+  return out.map((r) => ({ ...r, rank: L.filter((x) => x.n > r.n).length + 1 }));
+}
+
 // ---- 0.166.0: a player's runs, weighed by how rare their length is (the bars are worked out by the build:
 // src/records/streakbars.js; a run: { tests, label, n, bar }) ----
 /** How often a run past its bar is worth an "extended" card: every game where the bar is low (the feat is rare), every

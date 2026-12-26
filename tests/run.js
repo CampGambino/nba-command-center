@@ -4024,7 +4024,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 119;/.test(br) && /\{"version": 119\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 120;/.test(br) && /\{"version": 120\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -6378,6 +6378,47 @@ await bridgeChecks(ok, root);
     && /too few to read much into/.test(pw) && /Luck alone marks about 1 row in 22, and more when one side is only a few games/.test(pw) && /to\.today !== day/.test(pw) && /tonight`, "out"\)/.test(pw) && /teamRow/.test(pw) && /tDiff/.test(pw),
     "with / without page (0.370.114; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category\"; 12/24: \"Next\"): the Stands out list is a sentence with the count and the names, the table is one stat at a time with its rows marked by the page's own test in the words of every comparison table (a change under half the floor never marked; FG% against what chance gives on that many shots), each game is a dot only when the games found add up to the averages' counts, one or two games without him are said to be too few, luck's share is said, tonight is read only from today's files, and the table of both sides of every number stays behind More");
 }
+// ---------- 0.370.125, bridge v120: the Command Center owns streak cards (the user's decision of 12/24, in NBA Live's note) ----------
+{
+  const FL = await import("../src/records/featlive.js"), SB = await import("../src/records/streakbars.js"), FB2 = await import("../src/records/featboards.js");
+  const k2055 = SB.testsKey([{ k: "pts", min: 20 }, { k: "reb", min: 5 }, { k: "ast", min: 5 }]), mk = SB.RUN_MARKS[k2055];
+  const W = [{ name: "Wilt Chamberlain", n: 126, start: "1961-10-19", end: "1963-01-19" }, { name: "Oscar Robertson", n: 79, start: "1963-10-22", end: "1964-10-20" }];
+  ok(SB.BAR_SET[SB.testsKey([{ k: "pts", min: 30 }])] === 3 && SB.BAR_SET[k2055] === 10 && SB.RUN_FEATS.some((f) => f.label === "a 20-5-5 game" && SB.testsKey(f.tests) === k2055)
+    && mk && mk.n === 20 && mk.since === 1976 && mk.all.n === 29 && mk.all.name === "Oscar Robertson"
+    && SB.seasonOf("2026-04-01") === "2025-26" && SB.seasonOf("2026-10-21") === "2026-27" && SB.seasonOf("1999-12-31") === "1999-00"
+    && JSON.stringify(SB.splitOf([{ d: "2026-03-30" }, { d: "2026-04-01" }, { d: "2026-04-03" }, { d: "2026-10-21" }], 3)) === '[["2025-26",2],["2026-27",1]]' && SB.splitOf([{ d: "2026-10-21" }, { d: "2026-10-23" }], 2) === null
+    && FL.splitText([["2025-26", 4], ["2026-27", 27]]) === "last 4 of 2025-26 + 28 this season"
+    && FL.splitText([["2024-25", 49], ["2025-26", 43], ["2026-27", 16]]) === "last 49 of 2024-25 + 43 in 2025-26 + 17 this season"
+    && FL.splitText([["2020-21", 11], ["2021-22", 55], ["2022-23", 47], ["2026-27", 29]]) === "113 from 2020-21 through 2022-23 + 30 this season" && FL.splitText(null) === "" && FL.splitText([["2026-27", 5]]) === "",
+    "streak cards (0.370.125; the user, 12/24, \"Your picks are good\"): 30+ points starts at 3 and a 20-5-5 run at 10, with its mark (20 since 1976, all-time 29); a run's games are split by season in NBA Live's words, tonight's game added to this season's (Towns: \"last 4 of 2025-26 + 28 this season\"; Curry's three seasons), and a run across more than three seasons is said as one count before this season");
+  ok(FL.markWords(mk, 16) === null && FL.markWords(mk, 17).title === "" && FL.markWords(mk, 17).sub === "record since 1976: 20 · Luka Dončić (2019) · all-time 29, Oscar Robertson (1964-65)"
+    && FL.markWords(mk, 20).title === "RECORD TIED SINCE 1976" && FL.markWords(mk, 21).title === "RECORD SINCE 1976" && FL.markWords(mk, 21).sub === "breaks 20 · Luka Dončić (2019) · all-time 29, Oscar Robertson (1964-65)"
+    && FL.listWords(W, 122, 121) === null && FL.listWords(W, 124, 123).sub === "record 126 · Wilt Chamberlain (1961-63)" && FL.listWords(W, 126, 125).title === "RECORD TIED" && FL.listWords(W, 126, 125).sub === "ties 126 · Wilt Chamberlain (1961-63)"
+    && FL.listWords(W, 127, 126).title === "RECORD" && FL.listWords(W, 127, 126).sub === "breaks 126 · Wilt Chamberlain (1961-63)" && FL.listWords(W, 141, 140).sub === "extends his record · next best 126, Wilt Chamberlain (1961-63)"
+    && JSON.stringify(FL.listRows(W, "Test Player", 60).map((r) => [r.rank, r.n, r.name, r.years, !!r.me])) === '[[1,126,"Wilt Chamberlain","(1961-63)",false],[2,79,"Oscar Robertson","(1963-64)",false],[3,60,"Test Player","",true]]',
+    "streak cards (0.370.125): the record words are NBA Live's own (its chat's note of 12/24): from three games off the mark is named, a tie is RECORD TIED, one more is RECORD, and a run already past the list \"extends his record\"; the 20-5-5 mark is said as since 1976 with the all-time 29 beside it, so RECORD is never read as all-time; the back of a list card is the list with him at tonight's length");
+  const lf = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "feat-boards-2026-11-21.json"), "utf8")).streaks.pts20;
+  ok(lf.rows.length === 21 && lf.rows.every((r, i, a) => r.length === 6 && r[5] === false && r[3] < r[4] && (!i || a[i - 1][2] >= r[2])) && lf.rows[0][0] === "Shai Gilgeous-Alexander" && lf.rows[0][2] === 141 && lf.rows[0][4] === "2026-10-20"
+    && lf.rows[1][0] === "Wilt Chamberlain" && lf.rows[1][2] === 126 && lf.rows[20][2] === 52 && lf.ever === true && lf.asOf === "2026-11-24" && lf.label === "20+ points" && lf.min.pts === 20 && /Stathead/.test(lf.source),
+    "streak cards (0.370.125): the all-time list of 20-point-game runs is on file as NBA Live's chat sent it 12/24 (a Stathead query of 11/25/2026, 21 runs, every one ended, 141 to 52), sorted, with the day it is as of");
+  // a run that reaches a list after the list was made is a list run; a row stands at its length now
+  const gL = (d, id, fg3m) => ({ d, gameId: id, team: "AAA", opp: "ZZZ", home: true, pts: 12, reb: 1, ast: 1, fg3m, starter: 1 });
+  const hist = (n) => Array.from({ length: n }, (_, i) => [`2026-04-0${1 + 2 * i}`, 2, 30, 12, 1, 1, 0, 0, 1]);
+  const logsL = { columns: ["date", "type", "min", "pts", "reb", "ast", "stl", "blk", "fg3m"], players: { p2: hist(4), p4: hist(4) } };
+  const pgL = { p1: [gL("2026-10-21", "a1", 1), gL("2026-10-25", "a2", 2), gL("2026-10-28", "a3", 1), gL("2026-10-30", "a4", 3)],
+    p2: [gL("2026-10-21", "a1", 1), gL("2026-10-25", "a2", 1), gL("2026-10-28", "a3", 2)],
+    p3: [gL("2026-10-21", "a1", 1), gL("2026-10-25", "a2", 1), gL("2026-10-28", "a3", 1)],
+    p4: [gL("2026-10-21", "a1", 1), gL("2026-10-25", "a2", 1), gL("2026-10-27", "a5", 1), gL("2026-10-30", "a4", 0)] };
+  const fileL = { asOf: "2026-10-26", source: "test", boards: {}, streaks: { fg3: { label: "a made three", short: "made-three streak", min: { fg3m: 1 }, since: "1967-68",
+    rows: [["Old One", "XXX", 9, "2010-01-01", "2010-03-01", false], ["In File", "AAA", 6, "2026-03-30", "2026-10-25", true], ["Last Row", "XXX", 5, "2011-01-01", "2011-02-01", false]] } } };
+  const outL = FB2.buildFeatLive({ file: fileL, pg: pgL, names: { p1: "In File", p2: "New Guy", p3: "Short Guy", p4: "Came And Went" }, tonightTeams: new Set(["AAA"]), logs: logsL });
+  const LS = outL.streaks.filter((x) => x.source === "list"), l1 = LS.find((x) => x.id === "p1"), l2 = LS.find((x) => x.id === "p2");
+  ok(LS.length === 2 && l1?.n === 8 && l2?.n === 7 && JSON.stringify(l2.seasons) === '[["2025-26",4],["2026-27",3]]' && !l1.seasons
+    && l2.list.map((x) => x.name + " " + x.n).sort().join() === "Came And Went 7,In File 8,Last Row 5,Old One 9" && l1.list.some((x) => x.name === "New Guy" && x.n === 7) && l1.list.find((x) => x.name === "Came And Went")?.end === "2026-10-27"
+    && !outL.streaks.some((x) => x.source === "box" && x.label === "a made three" && (x.id === "p1" || x.id === "p2")),
+    "streak cards (0.370.125; NBA Live's own made-three card started at 70, the list's last row): a run that reaches an all-time list after the list was made is a list run, from our own count of his games, with its games by season; a run that was going on the list's date is carried on as before; one that reached the list and ended since is a row of it for the others; a run under the list's last row is not on it",
+    JSON.stringify([LS.map((x) => [x.id, x.n, x.seasons || null, x.list.map((y) => y.name + " " + y.n)]), outL.problems]));
+}
 
 // ---------- 0.142.6: consecutive games played, from the box scores (the user, 11/23, San Antonio's table) ----------
 {
@@ -7905,12 +7946,12 @@ await bridgeChecks(ok, root);
   const pg = { kd: [{ d: "2026-11-01", pts: 25, reb: 3, ast: 2, fg3m: 1 }], sg: [{ d: "2026-11-01", pts: 24, reb: 3, ast: 2, fg3m: 1 }], cu: [{ d: "2026-11-01", pts: 9, reb: 3, ast: 2, fg3m: 2 }] };
   const R = S.longRuns({ career: S.careerGames({ columns: cols, players }, pg), pg, names: { kd: "Kay Dee", sg: "Ess Gee", cu: "See Three" }, teamOf: () => "AAA" });
   const get = (id, label) => R.runs.find((r) => r.id === id && r.label === label);
-  ok(R.bars["a made three"] === 50 && R.bars["a double-double"] === 10 && R.bars["30+ points"] === 5 && R.bars["10+ points"] === 17
+  ok(R.bars["a made three"] === 50 && R.bars["a double-double"] === 10 && R.bars["30+ points"] === 3 && R.bars["10+ points"] === 17
     && get("kd", "10+ points")?.leader && get("kd", "10+ points").everyGame && get("kd", "10+ points").bar === 9 && !get("kd", "10+ points").tied
     && get("sg", "10+ points")?.bar === 17 && !get("sg", "10+ points").leader && !get("sg", "10+ points").everyGame
     && get("cu", "a made three")?.n === 50 && get("cu", "a made three").leader && !get("cu", "a made three").everyGame
     && R.leaders["10+ points"].n === 41 && R.leaders["10+ points"].names.join() === "Kay Dee" && R.leaders["a made three"].names.join() === "See Three",
-    "streak bars (0.168.0; the user, 11/26): a made three starts at 50, a double-double at 10, 30+ points at 5 (the user's bars; the others stay the 50th-longest); the longest active run of 10+ points (and of 20+) is marked for a card every game, from half the kind's bar; the second-longest is not, and the leader of another kind is named but not marked",
+    "streak bars (0.168.0; the user, 11/26): a made three starts at 50, a double-double at 10, 30+ points at 3 (0.370.125, his pick of 12/24, where NBA Live's own card started; his 5 of 11/26 before) (the user's bars; the others stay the 50th-longest); the longest active run of 10+ points (and of 20+) is marked for a card every game, from half the kind's bar; the second-longest is not, and the leader of another kind is named but not marked",
     JSON.stringify([R.bars["a made three"], R.bars["10+ points"], R.runs.map((r) => [r.id, r.label, r.n, r.leader || false, r.everyGame || false]), R.leaders["10+ points"]]));
   const kd = { tests: [{ k: "pts", min: 10 }], label: "10+ points", n: 346, bar: 82 }, s25 = { tests: [{ k: "pts", min: 25 }], label: "25+ points", n: 12, bar: 11 }, s15 = { tests: [{ k: "pts", min: 15 }], label: "15+ points", n: 174, bar: 41 };
   const say = (x) => (x ? `${x.kind} ${x.run.label} ${x.n1}` : null);
@@ -8033,7 +8074,7 @@ await bridgeChecks(ok, root);
   const act = TR.activeStreaks(pgS, { a: "Ay", c: "See" }, { carry, bars: { pts20: 21, ...carry.bars } });
   const a10 = act.find((x) => x.id === "a" && x.key === "pts20"), c10 = act.find((x) => x.id === "c" && x.key === "pts10");
   ok(carry.players.a.pts10[0] === 3 && carry.players.a.pts10[1] === "2024-12-14" && a10 && a10.length === 5 && a10.since === "2024-12-14" && a10.bar === 21 && c10 && c10.length === 8
-    && carry.bars.three === 50 && carry.bars.dd === 10 && carry.bars.pts30 === 5,
+    && carry.bars.three === 50 && carry.bars.dd === 10 && carry.bars.pts30 === 3,
     "streak carry (0.170.0; the home page had Gilgeous-Alexander at 235 straight with 10+ points, Wembanyama 77 and Lillard 66 with a made three, one more than NBA Live and Basketball-Reference): the run before this season is counted from the box-score history without the Cup's title game (12/17/24), with its start; a player the history doesn't hold keeps the carry file's count; the user's bars come with it",
     JSON.stringify([carry.players.a, a10, c10, carry.bars]));
   ok(TN.runBack({ since: "2026-01-19", last: "2026-11-25" }) === "last season" && TN.runBack({ since: "2023-01-30", last: "2026-11-25" }) === "2022-23" && TN.runBack({ since: "2024-11-20", last: "2026-11-25" }) === "2024-25"
