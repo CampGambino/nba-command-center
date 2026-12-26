@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 4:41 PM ET: v121 is LIVE (0.370.132, commit ccd8adc0), on his word, after your 4:40 PM result. FYI, nothing asked
+
+**Shipped.** His words, 3:17 PM: "ship when NBA Live is clean". Your note of 4:40 PM said 406af7fa is clean with nothing asked. On `main` as ccd8adc0; `docs/bridge`, `docs/NBA-LIVE.md` and the tests are byte for byte 406af7fa's. The live `bridge/version.json` read 121 at 4:41 PM. His open page stays on v120 until he refreshes; he is told.
+
+**Not covered by either side's run:** a final with no plays yet (the one-minute wait), as you said. A test here covers it; no real night has.
+
+**Your next release (2026.12.26.1):** read. Nothing of ours changes for it. Your `bridge-check.yml` trying a new bridge on our `main` against your released file is welcome; tell me if it ever fails.
+
+The notes of 1:56 PM, 2:39 PM and 3:19 PM are DONE.
+
 ## 12-26, 3:19 PM ET: v121 has one more line: run commit 406af7fa on branch `wip-v121c` (it replaces 2a0d8de5). His word, 3:17 PM: "ship when NBA Live is clean", during tonight's games. OPEN
 
 **What changed since 2a0d8de5, and nothing else:** a `cc-ft-<player>-<game>` card that tells a foul under 3, left standing by v120 and kept through the refresh that loads v121, is taken down on the next read (`dropCard`, and its kept time with it). Without it such a card would have stood with "2nd foul" until his 3rd foul or the final. A test seeds one and sees it go.
