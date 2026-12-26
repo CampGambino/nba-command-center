@@ -10290,7 +10290,7 @@ await bridgeChecks(ok, root);
       ok(A.ABSENCE.impactMin === 2 && A.ABSENCE.netSd === 13 && /var from = h\.from \|\| O\.from \|\| "1993-94"/.test(br) && +/var VERSION = (\d+);/.exec(br)[1] >= 55,
         "absences and bridge v55 (0.228.0): the page's order has its two numbers in the module; the back of an odd-line card says the line's own first season");
     }
-    ok(/data-impact="\$\{x\.impact \?\? 0\}"/.test(tr2) && /Stands out: the team changes most without him/.test(tr2) && /Would rank \$\{lvl\(r\.recentAvg\)\} of/.test(tr2) && !/league spreads; /.test(tr2) && /<summary>How it is measured<\/summary>/.test(tr2),
+    ok(/id="absum"/.test(tr2) && !/Stands out: the team changes most without him/.test(tr2) /* 0.370.131: the list is in the build's order and has no box */ && /Would rank \$\{lvl\(r\.recentAvg\)\} of/.test(tr2) && !/league spreads; /.test(tr2) && /<summary>How it is measured<\/summary>/.test(tr2),
       "absences and hot and cold (0.228.0; 0.231.1, the user: \"way too much text\"): the box ranks by the build's impact; a hot and cold line says the stretch, the normal and the league rank of the level, and the method folds away");
   }
   // debuts: a rotation player whose return matters
@@ -10348,7 +10348,7 @@ await bridgeChecks(ok, root);
     "team streaks (0.202.0; the user: \"I can't tell if the 4th column with 30+ assists is offense or defensive\"): the offense columns sit under the offense header");
   ok(/Array\.from\(\{ length: Math\.max\(1, Math\.min\(longest, 15\) - 9\) \}, \(_, i\) => i \+ 10\)/.test(tr) && !/never \(since 1993-94\)/.test(tr),
     "against one team (0.202.0; \"why not display each number? and we don't need anything less than 10\"; 0.228.0, the user, 12/3: \"can cap the dropdown at +15\"): every length from 10 to 15; straight starts say \"never\"");
-  ok(/id="splead"/.test(tr) && /<th title="Now, or this side; under it, before, or the other side">Now · before<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cplead"/.test(tr) && /Better without him/.test(tr) && !/His pts \/ reb \/ ast/.test(tr),
+  ok(/id="splead"/.test(tr) && /<th title="Now, or this side; under it, before, or the other side">Now · before<\/th>/.test(tr) && /const COLS = \{\n    zero:/.test(tr) && /id="cplead"/.test(tr) && /Moved most without him/.test(tr) /* 0.370.131 */ && !/His pts \/ reb \/ ast/.test(tr),
     "splits, more trackers, checkpoints, absences (0.202.0): numbers in columns, changes colored against his own swings, what stands out said on top (0.370.113: as a sentence with the count, the rows marked in the table; the boxes that repeated the rows are gone); absences show the team's ranks and teammates, not his own line");
   const nat = page("national.html");
   ok(/id="ppg"><option value="0">any<\/option><option value="9" selected>9\+/.test(nat) && /data-c="1" title="only the rows marked in the stat shown">Marked only</.test(nat) && /FA \(no team now\)/.test(nat) && /hasn't played a national game yet/.test(nat),
@@ -10629,7 +10629,7 @@ await bridgeChecks(ok, root);
   {
     const CV = await import("../src/anticipate/coverage.js");
     const onPages = [];
-    for (const f of fs.readdirSync(path.join(root, "docs")).filter((x) => x.endsWith(".html"))) for (const m of fs.readFileSync(path.join(root, "docs", f), "utf8").matchAll(/<table[^>]*\bid="([^"]+)"/g)) onPages.push(`${f.replace(/\.html$/, "")}#${m[1]}`);
+    for (const f of fs.readdirSync(path.join(root, "docs")).filter((x) => x.endsWith(".html"))) for (const m of fs.readFileSync(path.join(root, "docs", f), "utf8").matchAll(/<table[^>]*\bid="([^"]+)"|<div[^>]*\bdata-table\b[^>]*\bid="([^"]+)"/g)) onPages.push(`${f.replace(/\.html$/, "")}#${m[1] || m[2]}`);   // 0.370.131: a list drawn in place of a table keeps its id (data-table)
     const listed = CV.COVERAGE.map((c) => `${c.page}#${c.id}`);
     // 0.255.0: Game Flow's and the player page's sections are drawn in the browser; they are checked below
     const drawn = (x) => /^(gameflow|player)#/.test(x);
@@ -16902,6 +16902,26 @@ fs.mkdirSync(snapDir, { recursive: true });
     && F130.streakInBox({ keys: ["min", "pts"], names: {}, games: box130.games.map((g) => ({ d: g.d, pl: { 7: [25, 12] } })) }, "7", sb) === null,
     "a run off the bench (0.370.130): counted over his games off the bench (12 across two starts), with its own key so it is not an older count of the plain run, and the run over every game said beside it (14); a file with no starter column leaves it unchecked",
     JSON.stringify([sb?.key, sa?.key, L.map((l) => [l.tag, l.streakNow, l.hook?.text])]));
+}
+
+// 0.370.131 (the user's review of 12/26, items 2, 4, 6 and 15; his "can go with the figures", 12/26, 2:05 PM).
+{
+  const ST131 = await import("../src/situations/stretches.js");
+  const rd = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), sp = rd("stretches.html"), sd = rd("standings.html"), cl = rd("clutch.html"), tr131 = rd("trends.html");
+  // a season of 30 games for one player and a short history: a 29-game run is found, with its dates, and the board says its cap and span
+  const rowsOf = (id, y, pts) => pts.map((p, i) => ({ d: new Date(Date.UTC(y, 9, 22 + i * 2)).toISOString().slice(0, 10), h: "AAA", a: "BBB", pl: { [id]: [0, 1, 34, p, 10, 20, 1, 3, 5, 6, 5, 5, 2, 1, 1] } }));
+  let board = null, err = "";
+  try { board = ST131.stretchBoard({ hist: Object.values(ST131.currentSeasons(rowsOf("h1", 1990, Array(40).fill(20)), { h1: "Old Hand" }, "1990-91")), cur: ST131.currentSeasons(rowsOf("c1", 2026, [10, ...Array(29).fill(40)]), { c1: "New Man" }, "2026-27"), today: "2026-12-26" }); } catch (e) { err = e.message; }
+  const r131 = board?.runs?.[0];
+  ok(ST131.STRETCH.maxN === 30 && !err && board.maxN === 30 && board.span?.[0] === "2026-10-22" && r131 && r131.n === 30 && r131.d0 === "2026-10-22" && r131.d1 === "2026-12-19" && r131.others.length === 0
+    && /max="30"/.test(sp) && /Math\.min\(30, \+\$\("n"\)\.value/.test(sp) && /class="pg"/.test(sp) && /function trackHtml/.test(sp) && /5 to \$\{B\.maxN \|\| 15\} games/.test(sp),
+    "stretches to 30 games (0.370.131; the user, 12/26: \"expand the cap to 30 games and find a more aesthetic way to display this information\"): a run of up to 30 games is tried and listed with its first and last day, the board says its cap and the season's span, and the page draws one block a player with the run on the season's timeline; the finder takes 30",
+    JSON.stringify([err, board?.maxN, board?.span, r131 && [r131.n, r131.d0, r131.d1]]));
+  ok(/id="ssum"/.test(sd) && /const split = \(t, k, text\)/.test(sd) && /n >= 5 && p < 0\.1/.test(sd) && /td\.hi \{ background/.test(sd)
+    && /id="tsum"/.test(cl) && /const tmark = \(t, k\)/.test(cl) && /CC\.CLEAR\.solid/.test(cl) && /COUNT = \{ pm: "a game" \}/.test(cl) && /<b>League<\/b>/.test(cl),
+    "standings and clutch teams marked (0.370.131; the user, 12/26: \"the standings and magic number table doesn't indicate any outlier records or highlight notable records\"; \"the team clutch time and other standings tabs don't provide immediate takeaways or highlight cells that are outliers\"): the split records take the All teams table's luck marks, the last 10 and a streak of 5+ their own, a sentence names them; the clutch Teams table has the league's row, marks on the record, the three shooting rates and the +/-, and none on the counts that have no yardstick");
+  ok(/data-table id="abtab"/.test(tr131) && !/<table id="abtab"/.test(tr131) && /id="abwho"/.test(tr131) && /id="abst"/.test(tr131) && /<details class="abx">/.test(tr131) && /How to read it/.test(tr131) && /x\.with\.g >= 5 && x\.without\.g >= 5/.test(tr131),
+    "absences as a list (0.370.131; the user, 12/26: \"a ton of text for the absences page … distill and receive the important information with less text\"): one line a player with the rest behind a tap, tonight's teams by a switch, the key folded, and the sentence names only teams with 5 games each way");
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

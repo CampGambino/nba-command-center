@@ -151,16 +151,23 @@
   /* 0.370.104: the board's rows: who and when, his line with the claim's stats in bold, who else */
   main h3, main .h3 { font-size: 15px; font-weight: 700; margin: 14px 4px 6px; }
   .stb { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 10px; }
-  .stb .br { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.5fr) auto; gap: 2px 14px; align-items: baseline; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
-  .stb .br:first-child { border-top: 0; }
-  .stb .who b { font-size: 14px; } .stb .who span, .stb .oth span { color: var(--muted); font-size: 12.5px; }
-  .stb .who span { display: block; }
-  .stb .his { font-variant-numeric: tabular-nums; } .stb .his span { color: var(--muted); }
-  .stb .oth b { color: var(--accent); }
-  .stb button { font: inherit; font-size: 12.5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .stb .pg { border-top: 1px solid var(--line); padding: 8px 12px 6px; } .stb .pg:first-of-type { border-top: 0; }
+  .stb .pgh { font-size: 13px; color: var(--muted); margin-bottom: 2px; } .stb .pgh b { font-size: 14.5px; color: var(--text); }
+  .stb .run { display: grid; grid-template-columns: 92px minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, 1.2fr) auto; gap: 2px 14px; align-items: center; padding: 5px 0; font-size: 13px; }
+  .stb .rar { font-size: 12px; font-weight: 700; text-align: center; border-radius: 999px; padding: 3px 6px; white-space: nowrap; }
+  .stb .rar.r0 { background: var(--accent); color: #fff; } .stb .rar.r1 { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); } .stb .rar.r2 { border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+  .stb .wl { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .stb .wl b { color: var(--text); }
+  .stb .trk { position: relative; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+  .stb .trk u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .stb .trk i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--accent) 45%, var(--panel2)); } .stb .trk i.now { background: var(--accent); }
+  .stb .his { font-variant-numeric: tabular-nums; } .stb .his .fl { margin-right: 10px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.02em; } .stb .his .fl b { font-size: 17px; color: var(--text); letter-spacing: 0; }
+  .stb .his .rest { display: block; color: var(--muted); font-size: 12px; }
+  .stb .oth { font-size: 12.5px; } .stb .oth span { color: var(--muted); }
+  .stb .run.axis { padding: 8px 12px 0; } .stb .ax { position: relative; height: 14px; font-size: 11px; color: var(--faint); } .stb .ax span { position: absolute; top: 0; }
+  .stb button { font: inherit; font-size: 12.5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); cursor: pointer; white-space: nowrap; }
   .stb .empty { padding: 10px 12px; color: var(--muted); font-size: 13px; }
   .key details.how summary { cursor: pointer; color: var(--accent); width: fit-content; }
-  @media (max-width: 760px) { .stb .br { grid-template-columns: minmax(0, 1fr) auto; } .stb .who { grid-column: 1; } .stb .br button { grid-column: 2; grid-row: 1; } .stb .his, .stb .oth { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { .stb .run { grid-template-columns: 92px minmax(0, 1fr) auto; } .stb .run button { grid-column: 3; grid-row: 1; } .stb .his, .stb .oth { grid-column: 1 / -1; } .stb .run.axis { display: none; } .stb .wl { white-space: normal; } }
   .stw tr.now td { font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .stw td.on { color: var(--accent); font-weight: 700; }
 </style>
@@ -191,7 +198,7 @@
     <details class="how"><summary>What it can and can't count</summary>Every run of games inside one regular season since 1973-74, and this season through last night. At least one floor must be 25+ points, 12+ rebounds, 9+ assists, 2.5+ steals, 2.5+ blocks or 4+ threes a game: the table holds every season that reached one of those. Steals and blocks are whole only from 1983-84.</details></p>
   <form class="stq" id="stq" onsubmit="return false">
     <label>Stretch<select id="mode"><option value="run">Games in a row</option><option value="month">A calendar month</option></select></label>
-    <label id="lnN">Games<input type="number" id="n" min="3" max="20" value="9"></label>
+    <label id="lnN">Games<input type="number" id="n" min="3" max="30" value="9"></label>
     <label id="lnM" hidden>Month<select id="month"><option value="0">Any month</option><option value="10">October</option><option value="11">November</option><option value="12">December</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option></select></label>
     <label id="lnG" hidden>At least this many games<input type="number" id="g" min="3" max="20" value="10"></label>
     <span class="fl"><label>Floor 1<select id="k1"></select></label><label>&nbsp;<input type="number" id="v1" step="0.5" value="39" aria-label="Floor 1 value"></label></span>
@@ -225,7 +232,7 @@ const sum = (S, c, i, n) => { let t = 0; for (let j = i; j < i + n; j++) { const
 const val = (S, k, i, n) => { if (k === "fg" || k === "fg3") { const m = sum(S, C[k === "fg" ? "fgm" : "fg3m"], i, n), a = sum(S, C[k === "fg" ? "fga" : "fg3a"], i, n); return a ? (100 * m) / a : null; } const t = sum(S, C[k], i, n); return t == null ? null : t / n; };
 const days = (S) => (S.days ||= (() => { const a = new Array(S.n); let d = day(S.first); for (let i = 0; i < S.n; i++) { d += S.b[i * 12]; a[i] = d; } return a; })());
 const ask = () => { const fl = [1, 2, 3].map((i) => ({ k: $(`k${i}`).value, v: parseFloat($(`v${i}`).value) })).filter((f) => f.k && Number.isFinite(f.v));
-  return { mode: $("mode").value, n: Math.max(3, Math.min(20, +$("n").value || 9)), month: +$("month").value, g: Math.max(3, Math.min(20, +$("g").value || 10)), fl, from: $("from").value, who: fold($("who").value.trim()) }; };
+  return { mode: $("mode").value, n: Math.max(3, Math.min(30, +$("n").value || 9)), month: +$("month").value, g: Math.max(3, Math.min(20, +$("g").value || 10)), fl, from: $("from").value, who: fold($("who").value.trim()) }; };
 function find(q) {
   const late = q.fl.some((f) => f.k === "stl" || f.k === "blk"), best = new Map(); let seasons = 0;
   for (const S of ALL) {
@@ -246,23 +253,45 @@ const r1 = (x) => (x == null ? "–" : (Math.round(x * 10) / 10).toFixed(1));
 // 0.370.104: the build's lists. A row: who, the run or month, his line (the stats of the claim first, in bold), who else has
 // done it, and a button that fills the filters below with that claim and lists every such stretch.
 const BSHORT = { pts: "PTS", reb: "REB", ast: "AST", stl: "STL", blk: "BLK", fg3m: "3PM", fg: "FG%" };
+// 0.370.131 (the user, 12/26, of this list: "expand the cap to 30 games and find a more aesthetic way to display this
+// information"): one block a player, his runs under his name; each run is a pill that says how many others have done it, a bar
+// on the season's own timeline (where the run sits and how long it is), his line with the floors large, then who else.
+let BSPAN = null;
+const dayN = (d) => Date.parse(`${d}T00:00:00Z`) / 864e5;
+function trackHtml(r) {
+  if (!BSPAN || !r.d0 || !r.d1) return "";
+  const a = dayN(BSPAN[0]), z = dayN(BSPAN[1]), w = Math.max(1, z - a), L = Math.max(0, (dayN(r.d0) - a) / w * 100), R = Math.min(100, (dayN(r.d1) - a) / w * 100);
+  const ticks = []; for (let d = new Date(`${BSPAN[0].slice(0, 7)}-01T00:00:00Z`); ; ) { d.setUTCMonth(d.getUTCMonth() + 1); const n = d.getTime() / 864e5; if (n >= z) break; ticks.push(`<u style="left:${((n - a) / w * 100).toFixed(1)}%"></u>`); }
+  return `<div class="trk" aria-hidden="true">${ticks.join("")}<i class="${r.now || r.open ? "now" : ""}" style="left:${L.toFixed(1)}%;width:${Math.max(1.5, R - L).toFixed(1)}%"></i></div>`;
+}
+function axisHtml() {
+  if (!BSPAN) return "";
+  const a = dayN(BSPAN[0]), z = dayN(BSPAN[1]), w = Math.max(1, z - a), M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], out = [];
+  for (let d = new Date(`${BSPAN[0].slice(0, 7)}-01T00:00:00Z`); d.getTime() / 864e5 < z; d.setUTCMonth(d.getUTCMonth() + 1)) { const n = Math.max(a, d.getTime() / 864e5); out.push(`<span style="left:${((n - a) / w * 100).toFixed(1)}%">${M[d.getUTCMonth()]}</span>`); }
+  return `<div class="run axis" aria-hidden="true"><div></div><div class="when"><div class="ax">${out.join("")}</div></div></div>`;
+}
 function boardRows(rows, kind) {
-  if (!rows?.length) return `<div class="empty">None so far this season.</div>`;
-  return rows.map((r) => {
+  if (!rows?.length) return `<div class="empty">None this season yet.</div>`;
+  const groups = new Map();
+  for (const r of rows) { const k = r.id || r.player; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  return axisHtml() + [...groups.values()].map((G) => `<div class="pg"><div class="pgh"><b>${esc(G[0].player)}</b> ${esc(G[0].team || "")}</div>` + G.map((r) => {
     const stat = (k) => `${esc(String(r.his[k]))}${k === "fg" ? "%" : ""} ${k === "fg" ? "FG" : BSHORT[k]}`, rest = ["pts", "reb", "ast", "stl", "blk", "fg3m", "fg"].filter((k) => !r.combo.includes(k) && r.his[k] != null && (k === "pts" || k === "reb" || k === "ast" || k === "fg"));
-    const names = r.others.map((o) => `${esc(o.name)} <span>${esc(o.sea)}</span>`), shown = names.slice(0, 3), more = names.length - shown.length;
-    const when = kind === "month" ? `${esc(r.month)}${r.open ? " so far" : ""} · ${r.n} games` : `${r.n} games · ${esc(r.games)}${r.now ? " · still going" : ""}`;
-    return `<div class="br"><div class="who"><b>${esc(r.player)}</b> ${esc(r.team || "")}<span>${when}</span></div>`
-      + `<div class="his"><b>${r.combo.map(stat).join(" · ")}</b>${rest.length ? ` <span>· ${rest.map(stat).join(" · ")}</span>` : ""}</div>`
-      + `<div class="oth">${names.length ? `Also: ${shown.join(", ")}${more > 0 ? ` <span>and ${more} more</span>` : ""}` : `<b>No one else</b> <span>since ${esc(r.since)}</span>`}</div>`
-      + `<button type="button" data-q="${esc(r.q)}" title="${esc(kind === "month" ? `Every calendar month of ${r.what}` : `Every ${r.n}-game stretch of ${r.what}`)}">List them</button></div>`;
-  }).join("");
+    const big = (k) => `<span class="fl"><b>${esc(String(r.his[k]))}${k === "fg" ? "%" : ""}</b> ${k === "fg" ? "FG" : BSHORT[k]}</span>`;
+    const names = r.others.map((o) => `${esc(o.name)} <span>${esc(o.sea)}</span>`), shown = names.slice(0, 3), more = names.length - shown.length, k = r.others.length;
+    const when = kind === "month" ? `<b>${esc(r.month)}${r.open ? " so far" : ""}</b> · ${r.n} games` : `<b>${r.n} games</b> · ${esc(r.games)}${r.now ? " · still going" : ""}`;
+    return `<div class="run"><div class="rar ${k === 0 ? "r0" : k <= 3 ? "r1" : "r2"}">${k === 0 ? "No one else" : k === 1 ? "1 other" : `${k} others`}</div>`
+      + `<div class="when"><div class="wl">${when}</div>${trackHtml(r)}</div>`
+      + `<div class="his">${r.combo.map(big).join("")}${rest.length ? `<span class="rest">${rest.map(stat).join(" · ")}</span>` : ""}</div>`
+      + `<div class="oth">${names.length ? `${shown.join(", ")}${more > 0 ? ` <span>and ${more} more</span>` : ""}` : `<span>since ${esc(r.since)}</span>`}</div>`
+      + `<button type="button" data-q="${esc(r.q)}" title="${esc(kind === "month" ? `Every calendar month of ${r.what}` : `Every ${r.n}-game stretch of ${r.what}`)}">List</button></div>`;
+  }).join("") + `</div>`).join("");
 }
 function drawBoard(B) {
   if (!B) return;
   $("board").hidden = false; $("finder").hidden = false;
+  BSPAN = B.span || null;
   $("bruns").innerHTML = boardRows(B.runs, "run"); $("bmonths").innerHTML = boardRows(B.months, "month");
-  $("bkey").textContent = `A run of 5 to 15 games, or a calendar month of ${B.monthG}+ games, by a player this season that at most ${B.others} other players have matched since 1973-74 (1983-84 with steals or blocks). The floors are his own averages rounded down. "List them" fills the filters below.`;
+  $("bkey").textContent = `The bar is where the run sits in the season so far. A run of 5 to ${B.maxN || 15} games, or a calendar month of ${B.monthG}+ games, by a player this season that at most ${B.others} other players have matched since 1973-74 (1983-84 with steals or blocks). The floors are his own averages rounded down. "List them" fills the filters below.`;
   $("board").addEventListener("click", (e) => { const b = e.target.closest?.("button[data-q]"); if (!b) return; setFilters(new URLSearchParams(b.dataset.q)); SHOW = 50; draw(); $("finder").scrollIntoView({ behavior: "smooth", block: "start" }); });
 }
 // the filters from a query string: the page's own address, or a board row's
