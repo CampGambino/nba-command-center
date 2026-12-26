@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 120;
+  var VERSION = 121;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -1602,7 +1602,6 @@ function teamStake(t, g) {
   }
 
   var SCOPE = { nba: "in NBA history", franchise: "in franchise history", career: "career", unknown: "(list scope unproven)" };
-  var pct = function (p) { return p == null ? "–" : Math.round(p * 100) + "%"; };
 
   // The night NBA Live is showing (it honours ?date=), as YYYY-MM-DD.
   function nbaLiveNight() {
@@ -1948,7 +1947,6 @@ function teamStake(t, g) {
       var shown = function (ok) { if (ok && nowReached) state.hit[hitKey(x)] = 1; };
       // On a live board the other name may simply have scored again, so that case is worded without blaming the scorer.
       var undo = function (t) { return !undone ? t : t + (x.live ? " · showed as reached earlier tonight; not on the totals now" : " · showed as reached earlier tonight; a stat change has taken it back"); };
-      var scopeWord = r.kind === "cup" ? "NBA Cup" : r.kind === "franchise" ? "franchise" : "all-time";
       var board = recBoard(r);
       var title = (r.kind === "cup" ? "🏆 NBA Cup" : r.kind === "franchise" ? "🏛️ " + r.team + " history" : "📜 All-time") + " · " + label + (x.live ? " · live tonight" : "");
       var back = board ? boardBack(title, x.rows || liveRows(board, r.stat, r.who), r.who, (Number(r.now) || 0) + x.v) : null;
@@ -1962,7 +1960,7 @@ function teamStake(t, g) {
           icon: undone ? "↩️ TAKEN BACK" : x.tied ? "🤝 TIED" : x.reached ? (x.place === 1 ? "🏆 RECORD" : x.tier ? "🎉 TOP " + x.tier : "🎉 " + (r.kind === "cup" ? "CUP HISTORY" : r.kind === "franchise" ? "FRANCHISE HISTORY" : "PASSED")) : "📈 PASSING " + upper(x.ahead && x.ahead.name),
           text: undo(x.text),
           statLine: typeof fmtAlertStatLine === "function" ? statLineOf(stat2) : "",
-          sub: "Command Center · career records (" + scopeWord + "), live: everyone's totals tonight · pre-game " + pct(r.pTonight),
+          sub: "Command Center",
           live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
         }));
         return;
@@ -1989,7 +1987,7 @@ function teamStake(t, g) {
           : "📈 " + (r.kind === "round" ? Number(r.target).toLocaleString() + " " + upper(label) : "PASSING " + upper(r.passing && r.passing.name)),
         text: undo(text),
         statLine: typeof fmtAlertStatLine === "function" ? statLineOf(stat) : "",
-        sub: "Command Center · career records (" + scopeWord + ") · pre-game " + pct(r.pTonight),
+        sub: "Command Center",
         live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
       }));
     });
@@ -2124,7 +2122,7 @@ function teamStake(t, g) {
                 text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ", chasing the " + bk[1].replace(/'s$/, "") + " single-game record" + (made ? "" : " (" + top0 + (recHolder.player ? ", " + escH(recHolder.player) : "") + (recHolder.date ? ", " + recHolder.date : "") + ")")   /* v52: with the list on the back (made), the holder is there */
                   + (made ? "; " + (tied ? "tied for " : "") + "the " + ord(better + 1) + "-most on the " + bk[1] + " list" : ""),
                 statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, LIST_WORD[stat].toUpperCase()], [top0, (bk[0] === "NBA Cup" ? "CUP" : "PLAYOFF") + " RECORD"]]) : "",
-                sub: "Command Center · NBA Guide",
+                sub: "Command Center",
                 live: true, gameId: game.id, gameTag: tag, gameScore: scr,
               });
               return;
@@ -2139,7 +2137,7 @@ function teamStake(t, g) {
               type: "milestone", backHtml: back, icon: bk[0] !== "Regular season" && v >= top ? "🏆 " + (v > top ? "" : "TIES THE ") + (bk[0] === "NBA Cup" ? "NBA CUP" : "PLAYOFF") + " RECORD" : bk[0] === "NBA Cup" ? "🏆 CUP LIST" : "📜 ALL-TIME LIST",
               text: text,
               statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, LIST_WORD[stat].toUpperCase()]]) : "",
-              sub: "Command Center · NBA Guide",
+              sub: "Command Center",
               live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
             });
           });
@@ -2229,14 +2227,14 @@ function teamStake(t, g) {
             fire(watchKey, { type: "milestone", icon: "👀 CUP RECORD WATCH", backHtml: backs, chase: chaseOf(stat, target - v, p),
               text: name + " (" + team + ") — " + v + " " + word + ", chasing " + tl + " (" + target + ", " + whoAll(same ? holdersA : holdersB) + ")" + (same || only ? "" : "; the Cup record is " + aTop) + (place ? "; " + place : ""),
               statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, word.toUpperCase()], [target, same ? "CUP RECORD" : rw.toUpperCase() + " RECORD"]]) : "",
-              sub: "Command Center · NBA Cup box scores since 2023", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
+              sub: "Command Center", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
             return;
           }
           if (!icon && place) { icon = "🏆 CUP LIST"; text = v + " " + word + ": " + place; }
           if (icon) {
             if (typeof dropCard === "function") dropCard(watchKey);
             fire(madeKey, { type: "milestone", icon: icon, backHtml: backs, text: name + " (" + team + ") — " + text,
-              statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, word.toUpperCase()]]) : "", sub: "Command Center · NBA Cup box scores since 2023",
+              statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, word.toUpperCase()]]) : "", sub: "Command Center",
               live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr });
           }
         });
@@ -2352,7 +2350,7 @@ function teamStake(t, g) {
         Object.keys(XMAS_TEAM_WORD).forEach(function (k) { teamTot[side][k] = (teamTot[side][k] || 0) + (Number(p[LIST_FIELD[k]]) || 0); });
         if (!p || (p.min || 0) < 1) return;
         var name = p.name || p.displayName || p.shortName || ("#" + p.id), card = function (key, o) {
-          fire(key, Object.assign({ type: "milestone", live: live, gameId: game.id, gameTag: tag, gameScore: scr, sub: "Command Center · NBA Christmas Day guide (through " + (X.through || "last Christmas") + ") and today's games" }, o));
+          fire(key, Object.assign({ type: "milestone", live: live, gameId: game.id, gameTag: tag, gameScore: scr, sub: "Command Center" }, o));
         };
         var allHit = {};
         // 1. the Christmas single-game lists, all-time and (a rookie) the rookie lists
@@ -2377,7 +2375,7 @@ function teamStake(t, g) {
               fire(watchKey, { type: "milestone", icon: "👀 " + rw + " RECORD WATCH", backHtml: backHtml, chase: chaseOf(stat, top - v, p), live: true, gameId: game.id, gameTag: tag, gameScore: scr,
                 text: name + " (" + team + ") — " + v + " " + word + ", chasing the Christmas Day record" + (which === "rookie" ? " for a rookie" : "") + " (" + top + ", " + whoOf(H) + ")" + (canPlace ? "; " + (tied ? "tied for " : "") + "the " + ord(placeN) + "-most " + gw : ""),
                 statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, word.toUpperCase()], [top, rw + " RECORD"]]) : "",
-                sub: "Command Center · NBA Christmas Day guide (through " + (X.through || "last Christmas") + ") and today's games" });
+                sub: "Command Center" });
               // v109 (a composed 12/25, 12/22: "Victor Wembanyama (SAS) — 18 free throws: tied for the 3rd-most in a Christmas Day
               // game" stayed up for two minutes beside "… 19 free throws, chasing the Christmas Day record (22, …); the 3rd-most";
               // the user, 8:27 PM: "Go"): once the watch stands, the place card it has outrun comes down. The watch says the
@@ -2503,7 +2501,7 @@ function teamStake(t, g) {
             fire(dKey + "-watch", { gameId: game.id, player: name, playerId: p.id, live: true, status: "at-risk", icon: "👀 CHRISTMAS DEBUT WATCH",
               text: dLead + dRows.length + " players have scored 40 in a Christmas debut (the most: " + dHeld.map(function (r) { return r[1] + ", " + r[0] + " " + r[2]; }).join("; ") + ")",
               statLine: dStat, period: game.period, clock: game.clock,
-              sub: "Command Center · NBA Christmas Day guide (through " + (X.through || "last Christmas") + ") and today's games" });
+              sub: "Command Center" });
           } else if (typeof dropCard === "function") dropCard(dKey + "-watch");   // short of 40 at the final, or a correction took him back under the watch
         }
       });
@@ -2529,10 +2527,10 @@ function teamStake(t, g) {
           if (typeof dropCard === "function") dropCard(key + "-near");
           fire(key, { type: "milestone", icon: v > top ? "🎄 CHRISTMAS TEAM RECORD" : "🎄 TIES CHRISTMAS TEAM RECORD", live: live, gameId: game.id, gameTag: tag, gameScore: scr,
             text: team + " — " + v + " " + word + ": " + (v > top ? "the most by a team in a Christmas Day game (was " + top + ", " + held + ")" : "ties the most by a team in a Christmas Day game (" + held + ")"),
-            sub: "Command Center · NBA Christmas Day guide, team highs (p. 17)" });
+            sub: "Command Center" });
         } else if (live && v >= top - XMAS_TEAM_GAP[k]) {
           var nc = { type: "milestone", icon: "👀 CHRISTMAS TEAM RECORD WATCH", live: true, gameId: game.id, gameTag: tag, gameScore: scr,
-            text: team + " — " + v + " " + word + ", chasing the Christmas Day record for a team (" + top + ", " + held + ")", sub: "Command Center · NBA Christmas Day guide, team highs (p. 17)" };
+            text: team + " — " + v + " " + word + ", chasing the Christmas Day record for a team (" + top + ", " + held + ")", sub: "Command Center" };
           if (TM_CHASE[k]) nc.chase = { stat: TM_CHASE[k], need: top - v, team: team };   // v93's team field: NBA Live holds it on top while close
           fire(key + "-near", nc);
         }
@@ -2568,7 +2566,7 @@ function teamStake(t, g) {
             text: (p.name || ("#" + p.id)) + " (" + team + ") — " + (fin ? "0 " + say[0] + shot + " in " + Math.round(p.min || 0) + " minutes: the first time he has " + say[2] + " " + span
               : "0 " + say[0] + shot + " through " + Math.round(p.min || 0) + " minutes · he has never " + say[2] + " " + span),
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[0, say[0].toUpperCase()], [Math.round(p.min || 0), "MIN"]]) : "",
-            sub: "Command Center · the NBA Guide's career games and ESPN's game logs" + (W.full ? "" : " (game by game from 2016-17)"),
+            sub: "Command Center" + (W.full ? "" : " · game by game from 2016-17"),
             live: live, gameId: game.id, gameTag: tag, gameScore: scr,
           });
         });
@@ -2596,7 +2594,7 @@ function teamStake(t, g) {
           type: "milestone", icon: made ? (v > A.pts ? "🏟️ ARENA RECORD" : "🏟️ TIES ARENA RECORD") : "👀 ARENA RECORD WATCH", chase: made ? undefined : chaseOf("pts", A.pts - v, p),
           text: name + " (" + team + ") — " + v + " points" + (made ? (v > A.pts ? ": the most ever at " : ": ties the most ever at ") : ", chasing the most ever at ") + A.arena + " (" + A.pts + ", " + A.who + ")",
           statLine: typeof fmtAlertStatLine === "function" ? statLineOf(made ? [[v, "POINTS"]] : [[v, "POINTS"], [A.pts, "ARENA RECORD"]]) : "",
-          sub: "Command Center · arena scoring records (a list of 6/9/26 plus every game since)" + unsure,
+          sub: "Command Center" + unsure,
           live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
         });
       });
@@ -2623,7 +2621,7 @@ function teamStake(t, g) {
             type: "milestone", icon: "📈 SEASON BEST",
             text: name + " (" + team + ") — " + total + " " + r.label + " this season, already his most in any season (" + r.best.total + " in " + r.best.g + " games, " + r.best.season + "), in his " + g + (g % 100 >= 11 && g % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][g % 10] || "th") + " game",
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, String(r.label).toUpperCase() + " TONIGHT"]]) : "",
-            sub: "Command Center · season totals against his own best season",
+            sub: "Command Center",
             live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
         });
@@ -2666,7 +2664,7 @@ function teamStake(t, g) {
       type: "streak", icon: "🧊 RUN ENDS AT " + n + (k != null ? "" : "+"),
       text: name + " (" + team + ") — his run of " + ends + " straight " + MAKE_WORD[r.kind] + " ended tonight (" + made + "-for-" + att + "; " + r.n + " coming in). This season's longest: " + r.top.n + ", " + r.top.name,
       statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[made + "-" + att, r.kind === "fg" ? "FG" : r.kind === "fg3" ? "3PT" : "FT"]]) : "",
-      sub: "Command Center · consecutive makes across games, from this season's play-by-play", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+      sub: "Command Center", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
     });
     up.slice(1).forEach(function (t) { dropCard(base + t); });   // one card for the run: the others it went through go
   }
@@ -2688,7 +2686,7 @@ function teamStake(t, g) {
           fire("cc-maderun-" + game.id + "-" + p.id + "-" + r.stat, {
             type: "streak", icon: "🔥 " + r.n + " STRAIGHT GAMES", text: name + " (" + team + ") — " + r.text,
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, r.stat === "fgm" ? "FG MADE" : r.stat === "ftm" ? "FT MADE" : "OFF REB"]]) : "",
-            sub: "Command Center · box scores since 1973-74", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+            sub: "Command Center · since 1973-74", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
         });
         B.forEach(function (r) {
@@ -2710,7 +2708,7 @@ function teamStake(t, g) {
             text: name + " (" + team + ") — has made his last " + n + " " + MAKE_WORD[r.kind] + (r.n ? " (" + r.n + " coming in, " + made + "-for-" + att + " tonight)" : "") + ": "
               + (tier === "longest" ? "the longest run in the NBA this season (was " + r.top.n + ", " + r.top.name + ")" : tier === "tied" ? "ties the longest run in the NBA this season (" + r.top.name + ")" : "chasing the longest run in the NBA this season (" + r.top.n + ", " + r.top.name + ")"),   /* v107: was "N more ties the longest run…", a countdown (the user's rule, 12/21: no "N to go" on any card, in any wording) */
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[made + "-" + att, r.kind === "fg" ? "FG" : r.kind === "fg3" ? "3PT" : "FT"]]) : "",
-            sub: "Command Center · consecutive makes across games, from this season's play-by-play", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
+            sub: "Command Center", live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
           // v78: one card a run: once it ties or passes the longest, the card it moved on from comes down
           var tiers = ["near", "tied", "longest"], base = "cc-makes-" + game.id + "-" + p.id + "-" + r.kind + "-";
@@ -2823,7 +2821,7 @@ function teamStake(t, g) {
               type: "milestone", icon: "🕰️ FIRST SINCE " + String(f.date).slice(0, 4),
               text: name + " (" + team + ") — " + v + " " + LIST_WORD[stat] + ": " + f.phrase,
               statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[v, LIST_WORD[stat].toUpperCase()]]) : "",
-              sub: "Command Center · the team media guides' \"last time\" pages and lists, counted forward",
+              sub: "Command Center",
               live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
             });
           });
@@ -2864,7 +2862,7 @@ function teamStake(t, g) {
             type: "milestone", icon: made ? (v > rec.value ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD") : "👀 TEAM RECORD WATCH", chase: made ? undefined : chaseOf(stat, rec.value - v, p),
             text: text,
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf(made ? [[v, LIST_WORD[stat].toUpperCase()]] : [[v, LIST_WORD[stat].toUpperCase()], [rec.value, "TEAM RECORD"]]) : "",
-            sub: "Command Center · " + (T.src || "team media guide") + " (through 2025-26)",
+            sub: "Command Center · through 2025-26",
             live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
           });
         });
@@ -2934,7 +2932,7 @@ function teamStake(t, g) {
     var late = live && per >= 4 && left != null && left <= TM_LATE;
     var mdy = function (d) { return d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + "/" + d.slice(2, 4) : ""; };
     var held = function (m) { return (m.d ? mdy(m.d) : "") + (m.o ? (m.d ? " " : "") + m.o : "") + (m.n > 1 ? " and " + (m.n - 1) + " more" : ""); };
-    var backs = function (T, m) { return T.name + " media guide" + (T.scope ? ", " + T.scope : "") + " · " + (m.ok ? "number checked against " + m.ok : "guide only: not checked against a box score"); };
+    var backs = function (T, m) { return [T.scope || "", m.ok ? "" : "guide only: not checked against a box score"].filter(Boolean).join(" · "); };   // v121: the limit and the caveat only
     var find = function (T, s, k, st) { return T ? (T.m || []).filter(function (m) { return m.s === s && m.k === k && m.st === st; })[0] : null; };
     ["away", "home"].forEach(function (side) {
       var other = side === "away" ? "home" : "away", team = sides[side], opp = sides[other], T = M.teams[team], O = M.teams[opp];
@@ -2951,7 +2949,7 @@ function teamStake(t, g) {
           var settled = !low || fin;                                                      // a "most" stands once reached; a "fewest" only at the final
           var word = v === 1 ? TM_WORD[st].replace(/s$/, "") : TM_WORD[st], sup = low ? "fewest" : "most";
           var stat = typeof fmtAlertStatLine === "function" ? statLineOf([[v, TM_WORD[st].toUpperCase()]]) : "";
-          var card = function (icon, text, sub) { return { type: "milestone", icon: icon, text: text, statLine: stat, sub: "Command Center · " + sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr }; };
+          var card = function (icon, text, sub) { return { type: "milestone", icon: icon, text: text, statLine: stat, sub: "Command Center" + (sub ? " · " + sub : ""), live: live, gameId: game.id, gameTag: tag, gameScore: scr }; };
           var nba = L && !L.many && settled && reach(L) && !(low && v === 0);
           // v93: the NBA record's own card (NBA Live's stands down for nba: true), and a team chase to hold a watch on top
           var own = !low && !!TM_LIVE_OWN[st], nbaNear = own && !!L && !L.many && live && v < L.v && v >= L.v - TM_NBA_NEAR[st];
@@ -2980,33 +2978,33 @@ function teamStake(t, g) {
           if (nba)
             return only(base + "-nba", (own ? mine : function (c) { return c; })(card(v === L.v ? "🏆 TIES NBA RECORD" : "🏆 NBA RECORD",
               team + " — " + v + " " + word + ": " + (v === L.v ? "ties the NBA record for the " : "an NBA record, the ") + sup + " by a team in a game (" + (v === L.v ? "" : "was ") + L.v + ", " + L.holder + ")" + also,
-              "the league's record book" + (F ? " · " + backs(T, F) : ""))));
+              (F ? backs(T, F) : ""))));
           if (F && settled && reach(F)) {
             var broke = v !== F.v;
             var fc = card(broke ? "🏛️ TEAM RECORD" : "🏛️ TIES TEAM RECORD",
               team + " — " + v + " " + word + ": " + (broke ? "the " + sup + " in a game in " + T.name + " history (was " : "ties the " + T.name + " record for the " + sup + " in a game (") + F.v + ", " + held(F) + ")" + oppToo
-                + (nbaIn ? "; the NBA record is " + L.v + " (" + L.holder + ")" : ""), (nbaIn ? "the league's record book · " : "") + backs(T, F));
+                + (nbaIn ? "; the NBA record is " + L.v + " (" + L.holder + ")" : ""), backs(T, F));
             return only(base + (broke ? "-broke" : "-tied"), nbaIn ? mine(fc, nbaNear ? L.v : null) : fc);   // v93: past its own mark and inside the NBA record's window, the one card says both
           }
           var fNear = !!F && live && !low && v >= F.v - TM_NEAR[st] && v >= 0.8 * F.v;
           if (nbaNear && F && (fNear || F.v === L.v))   // v93: one card for both marks; the same number (BOS, MIL and MEM threes at 29) is said once, from the wider of the two windows
             return only(base + "-near", mine(card("👀 NBA RECORD WATCH", team + " — " + v + " " + word + (F.v === L.v
               ? ", chasing the NBA record for a game, also the " + T.name + " record (" + L.v + ", " + held(F) + ")"
-              : ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ") and the NBA record (" + L.v + ", " + L.holder + ")"), "the league's record book · " + backs(T, F)), F.v));
+              : ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ") and the NBA record (" + L.v + ", " + L.holder + ")"), backs(T, F)), F.v));
           if (fNear) {
             var nc = card("👀 TEAM RECORD WATCH", team + " — " + v + " " + word + ", chasing the " + T.name + " record for a game (" + F.v + ", " + held(F) + ")", backs(T, F));   // v60: no countdown
             if (TM_CHASE[st]) nc.chase = { stat: TM_CHASE[st], need: F.v - v, team: team };   // v93: held on top while close; no nba: true, the franchise mark alone leaves NBA Live's NBA-record card up
             return only(base + "-near", nc);
           }
           if (nbaNear)
-            return only(base + "-near", mine(card("👀 NBA RECORD WATCH", team + " — " + v + " " + word + ", chasing the NBA record for a game (" + L.v + ", " + L.holder + ")", "the league's record book"), L.v));
+            return only(base + "-near", mine(card("👀 NBA RECORD WATCH", team + " — " + v + " " + word + ", chasing the NBA record for a game (" + L.v + ", " + L.holder + ")", ""), L.v));
           if (F && late && low && (v < F.v || (v === F.v && v > 0 && TM_TIE_FEWEST[st])))
             return only(base + "-watch", card("👀 FEWEST WATCH", team + " — " + v + " " + word + " with " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "")
               + ": the " + T.name + " record for the fewest in a game is " + F.v + " (" + held(F) + ")", backs(T, F)));
           if (nbaEnd) {   // v94: the watch's key, so the card that was up stays up and ends
             var sameN = !!F && F.v === L.v;
             return only(base + "-near", mine(card("👀 NBA RECORD WATCH", team + " — " + v + " " + word + " at the final; the NBA record for a game" + (sameN ? ", also the " + T.name + " record," : "") + " is " + L.v + " (" + (sameN ? held(F) : L.holder) + ")",
-              "the league's record book" + (sameN ? " · " + backs(T, F) : ""))));
+              (sameN ? backs(T, F) : ""))));
           }
           only(null);                                                                     // nothing now: a card from earlier that no longer holds comes down
         });
@@ -3328,7 +3326,7 @@ function teamStake(t, g) {
             text: p.name + " (" + team + ") — " + h.line + ": " + R.countText(h.n, h.from || fromOf(h.id)) + (standing && clock ? ", " + clock + " left in " + when : ""),
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf(h.keys.map(function (k) { return [l[k], RARE_LABEL[k] || k]; })) : "",
             sub: "Command Center · " + (h.before.length ? "Before: " + h.before.join("; ") + " · " : "") + (also.length ? "Also: " + also.join("; ") + " · " : "")
-              + (standing ? "stands only if the game ends here · " : "") + "regular season, box scores since " + (h.from || fromOf(h.id)),
+              + (standing ? "stands only if the game ends here · " : "") + "since " + (h.from || fromOf(h.id)),
             live: live, gameId: game.id, gameTag: tag, gameScore: scr });
           state.rareHit[key] = 1; delete state.rareWarn[key]; delete state.rareEnded[key];
           return;
@@ -3344,7 +3342,7 @@ function teamStake(t, g) {
           var w = res.warn[0];
           fire(key, { type: "streak", icon: "👀 ON THE VERGE", text: p.name + " (" + team + ") — " + R.warnText(w, fromOf(w.id)), chase: chaseOf(w.stat, w.more, p),
             statLine: typeof fmtAlertStatLine === "function" ? statLineOf(w.keys.map(function (k) { return [l[k], RARE_LABEL[k] || k]; })) : "",
-            sub: "Command Center · " + (w.n ? "done " + (w.n === 1 ? "once" : w.n + " times") + " before · " : "") + "regular season, box scores since " + fromOf(w.id),
+            sub: "Command Center · " + (w.n ? "done " + (w.n === 1 ? "once" : w.n + " times") + " before · " : "") + "since " + fromOf(w.id),
             live: true, gameId: game.id, gameTag: tag, gameScore: scr });
           state.rareWarn[key] = 1;
           return;
@@ -3388,15 +3386,15 @@ function teamStake(t, g) {
           var stat = Object.keys(b.min || {}).concat(Object.keys(b.max || {})).filter(function (x, i, a) { return a.indexOf(x) === i; });
           var statLine = typeof fmtAlertStatLine === "function" ? statLineOf(stat.map(function (x) { return [l[x], FEAT_LABEL[x] || x]; })) : "";
           // v29.1: each board says where its counts come from (Basketball-Reference's all-time lists, or our box scores since 1993-94).
-          var src = b.from === "ours" ? "regular season since " + (b.since || "1993-94") + ", our box scores" : "regular season, Basketball-Reference through " + (b.asOf || D.asOf) + " plus box scores since";
-          if (b.caveat) src += " · " + b.caveat;
+          var src = b.from === "ours" ? "since " + (b.since || "1993-94") : "";   // v121: the limit only
+          if (b.caveat) src += (src ? " · " : "") + b.caveat;
           if (res && res.hit && (!b.max || closing)) {
             var standing = !!b.max && live;
             var h = res.hit;
             fire(k, { type: "milestone", icon: (h.record ? "🏆 CAREER FEAT · RECORD" : "📊 CAREER FEAT") + (standing ? " · AS IT STANDS" : ""),
               text: row.name + " (" + team + ") — " + String(h.text).replace(/ \([^()]* is next with [^()]*\)/, "") + (standing && clock ? ", " + clock + " left" : ""), statLine: statLine,   /* v52: who is next is on the board on the back */
               backHtml: boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, h.after),
-              sub: "Command Center · " + (standing ? "stands only if the game ends here · " : "") + src, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+              sub: ["Command Center", standing ? "stands only if the game ends here" : "", src].filter(Boolean).join(" · "), live: live, gameId: game.id, gameTag: tag, gameScore: scr });
             state.featHit[k] = 1; delete state.featWarn[k]; delete state.featEnded[k];
             return;
           }
@@ -3409,7 +3407,7 @@ function teamStake(t, g) {
           if (live && per >= 3 && res && res.warn) {
             fire(k, { type: "milestone", icon: "👀 ON THE VERGE", text: row.name + " (" + team + ") — " + R.featWarnText(b, res.warn), statLine: statLine, chase: chaseOf(res.warn.k, res.warn.more, p),
               backHtml: boardBack("📊 " + (b.since ? "Since " + b.since : "All-time") + " · " + b.label, rows, row.name, res.warn.move.after),
-              sub: "Command Center · career feat board · " + src, live: true, gameId: game.id, gameTag: tag, gameScore: scr });
+              sub: "Command Center" + (src ? " · " + src : ""), live: true, gameId: game.id, gameTag: tag, gameScore: scr });
             state.featWarn[k] = 1;
             return;
           }
@@ -3464,7 +3462,7 @@ function teamStake(t, g) {
     };
     var under = function (l, run, extra) {
       var sp = typeof R.splitText === "function" ? R.splitText(run.seasons, 1) : "";
-      return [lineOf(l, run.tests), sp, extra || ""].filter(Boolean).join(" · ");
+      return ["Command Center", lineOf(l, run.tests), sp, extra || ""].filter(Boolean).join(" · ");   // v121 (the user, 12/25: "i like keeping command center text for alerts from command center")
     };
     // the back of a list-run card: the ten longest with him at tonight's length (NBA Live's own card had the list there)
     var runBack = function (s, who, n1) {
@@ -3558,18 +3556,18 @@ function teamStake(t, g) {
         var isList = s.source === "list" && Array.isArray(s.list);
         var lw = isList && typeof R.listWords === "function" ? R.listWords(s.list, n1, s.n) : null;
         fire(k, { type: "streak", icon: lw && lw.title ? "🏆 STREAK EXTENDED — " + lw.title : "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + (startOnly ? "starts" : s.label) + " in " + n1 + " straight games" + place,
-          sub: (isList ? under(l, s, lw && lw.sub) : "") || "Command Center · " + ON_FILE(s), backHtml: isList ? runBack(s, p.name, n1) : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+          sub: (isList ? under(l, s, lw && lw.sub) : "") || "Command Center", backHtml: isList ? runBack(s, p.name, n1) : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
       if (fin || (startOnly && !p.starter)) {
         fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: p.name + " (" + team + ") — his run of " + s.n + " straight games with " + s.label + " ends" + (startOnly ? " (off the bench)" : " (" + l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (s.tests.some(function (x) { return x && x.k === "fg3m"; }) ? ", " + l.fg3m + " 3PM" : "") + ")"),
-          sub: "Command Center · " + ON_FILE(s), live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+          sub: "Command Center", live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
       if (late) {
         var nowS = R.nowText(R.streakNow(s.tests, l));   // v105: tonight's numbers and what the streak needs, no "N short of"
         fire(k, { type: "streak", icon: "⚠️ STREAK IN DANGER", text: p.name + " (" + team + ") — " + (nowS ? nowS + ", needs " : "needs ") + s.label + " for " + n1 + " straight games" + (clock ? ", " + clock + " left in " + when : "") + satSince(p, side),
-          sub: "Command Center · " + ON_FILE(s), live: true, gameId: game.id, gameTag: tag, gameScore: scr });
+          sub: "Command Center", live: true, gameId: game.id, gameTag: tag, gameScore: scr });
       }
     });
     // v33 (the user, 11/23: San Antonio's "ACTIVE, MOST CONSECUTIVE GAMES PLAYED"): the longest runs of games played. A
@@ -3594,12 +3592,12 @@ function teamStake(t, g) {
         if (n1 % 50 !== 0) return;
         var pl = place(n1);
         fire(k, { type: "streak", icon: "🔥 STREAK EXTENDED", text: (p && p.name || s.name) + " (" + team + ") — " + n1 + " straight games played, " + (pl === 1 ? "the longest active run in the NBA" : "the " + R.featOrd(pl) + "-longest active run"),
-          sub: "Command Center · our count from the box scores (a start or any minutes counts)", live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+          sub: "Command Center", live: live, gameId: game.id, gameTag: tag, gameScore: scr });
         return;
       }
       if (!fin || !(box[side] || []).length) return;      // his team's box only: a game without one says nothing
       fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: s.name + " (" + team + ") — his run of " + s.n + " straight games played ends" + (place(s.n) <= 3 ? " (" + (place(s.n) === 1 ? "the longest" : "the " + R.featOrd(place(s.n)) + "-longest") + " active run in the NBA)" : ""),
-        sub: "Command Center · our count from the box scores (a start or any minutes counts)", live: false, gameId: game.id, gameTag: tag, gameScore: scr });
+        sub: "Command Center", live: false, gameId: game.id, gameTag: tag, gameScore: scr });
     }
     (D.teamStreaks || []).forEach(function (t) {
       if (t.team !== sides.away && t.team !== sides.home) return;
@@ -3607,7 +3605,7 @@ function teamStake(t, g) {
       var st = R.teamStake(t, { opp: home ? sides.away : sides.home, home: home, us: us, them: them, final: fin, late: late });
       var k = "cc-tstreak-" + t.team + "-" + t.kind + "-" + game.id, n1 = t.n + 1;
       if (!st.atStake) { if (st.off && state.keys[k] && !state.done[k]) dropCard(k); return; }
-      var src = "Command Center · the " + t.team + " game notes' count (" + t.n + " entering tonight)";
+      var src = "Command Center";
       if (st.met) fire(k, { type: "streak", icon: "🔥 TEAM STREAK EXTENDED", text: t.team + " — " + n1 + " straight " + t.label, sub: src, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else if (st.ended) fire(k, { type: "streak", icon: "🧊 TEAM STREAK ENDS", text: t.team + " — " + t.n + " straight " + t.label + " ends (" + us + "-" + them + ")", sub: src, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else if (st.inDanger) fire(k, { type: "streak", icon: "⚠️ TEAM STREAK IN DANGER", text: t.team + " — " + t.n + " straight " + t.label + " on the line: " + us + "-" + them + (clock ? ", " + clock + " left in " + when : ""), sub: src, live: true, gameId: game.id, gameTag: tag, gameScore: scr });
@@ -3835,7 +3833,7 @@ function teamStake(t, g) {
           fire(sqKey, settled(sqKey, !live || k < per, rare({ icon: "📅 SEASON-BEST QUARTER",
             text: name + " (" + team + ") — " + v + " points in the " + qName(k) + ": " + placeText(othersQ, v, "in a quarter") + (function (e) { return e ? "; " + e : ""; })(sinceQuarter(k, v, othersQ)),
             backHtml: seasonBack("📅 This season · points in a quarter", S.quarters, ownQ, qRow, 10, allTime(k === 1 ? [["quarter", "NBA record"], ["firstQuarter", "1st-quarter record"]] : [["quarter", "NBA record"]])),
-            statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center · Game Flow" })));
+            statLine: stl([[v, "PTS IN Q" + k]]), sub: "Command Center" })));
         }
         [[1, 2], [3, 4]].forEach(function (h, j) {
           if (lastQ < h[0]) return;
@@ -3846,7 +3844,7 @@ function teamStake(t, g) {
           fire("cc-sh-" + p.id + "-" + (j + 1), settled("cc-sh-" + p.id + "-" + (j + 1), !live || per > h[1], rare({ icon: "📅 SEASON-BEST HALF",
             backHtml: seasonBack("📅 This season · points in a half", S.halves, ownH, hRow, 10, allTime(j ? [["half", "NBA record"]] : [["half", "NBA record"], ["firstHalf", "1st-half record"]])),
             text: name + " (" + team + ") — " + v + " points in the " + (j ? "2nd" : "1st") + " half" + (live && per <= h[1] ? " so far" : "") + ": " + placeText(othersH, v, "in a half"),
-            statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center · Game Flow" })));
+            statLine: stl([[v, "PTS IN " + (j ? "2ND" : "1ST") + " HALF"]]), sub: "Command Center" })));
         });
       });
       var ls = (game[side] && game[side].linescores) || [];
@@ -3858,7 +3856,7 @@ function teamStake(t, g) {
         fire("cc-tq-" + game.id + "-" + team + "-" + k, settled("cc-tq-" + game.id + "-" + team + "-" + k, !live || k < per, rare({ icon: "📅 SEASON-BEST TEAM QUARTER",
           backHtml: seasonBack("📅 This season · team points in a quarter", S.teamQuarters, ownT, qRow, 10, allTime([["teamQuarter", "NBA record"]])),
           text: team + " — " + tv + " points in the " + qName(k) + " vs " + opp + ": " + placeText(othersT, tv, "by a team in a quarter"),
-          statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center · Game Flow" })));
+          statLine: stl([[tv, "TEAM PTS IN Q" + k]]), sub: "Command Center" })));
       }
       // 2. Foul trouble (live): more fouls than the period number, the coaching rule of thumb Game Flow uses.
       if (!doPlays) return;
@@ -3896,7 +3894,7 @@ function teamStake(t, g) {
           // v116: its words change when the play comes in ("fouled out Q4 2:05" to "fouled out, Q4 2:10"); the time does not
           fire("cc-fo-" + p.id + "-" + game.id, base({ icon: "🚫 FOULED OUT", stage: "out",
             text: name + " (" + team + ") — fouled out" + (foulTime(game, p.id, 6) ? ", " + foulTime(game, p.id, 6) : at("cc-fo-" + p.id + "-" + game.id) ? " " + at("cc-fo-" + p.id + "-" + game.id) : "") + ssn(Fo.out ? "his " + ord(Fo.out + 1) + " foul-out this season" : "his first foul-out this season"),
-            statLine: "", sub: "Command Center · Game Flow" }));
+            statLine: "", sub: "Command Center" }));
           return;
         }
         // v18 (the user, 11/16: "alex sarr in foul trouble means that's why he's not in… so both alerts aren't active"):
@@ -3987,7 +3985,7 @@ function teamStake(t, g) {
         var name = p.name || ("#" + p.id);
         fire("cc-in-" + p.id + "-" + game.id, base({ hold: true, icon: "🔄 HASN'T CHECKED IN",
           text: name + " (" + team + ") hasn't played yet · usually checks in by " + clockAt(R.in1) + " (median of " + R.n.in1 + " games off the bench)",
-          statLine: stl([[0, "MIN"]]), sub: "Command Center · usual rotation from the Game Flow files · a DNP or injury may follow" }));
+          statLine: stl([[0, "MIN"]]), sub: "Command Center" }));
       });
       if (live && court && court[side] && hasPlays && !ahead && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || !p.starter || (p.min || 0) < 1) return;
@@ -4003,14 +4001,14 @@ function teamStake(t, g) {
           // v115: a starter who went out later than usual is measured from his exit, and the card says his usual rest
           fire("cc-ret-" + p.id + "-" + game.id + "-h1", base({ hold: true, icon: "🔄 STILL ON THE BENCH",
             text: name + " (" + team + ") hasn't come back in" + why + " · " + usualBack(R, due, "usually returns " + (R.back % QTR === 0 ? clockAt(R.back) : "by " + clockAt(R.back)), "usually back after") + " (median of " + (due.rest == null ? R.n.back : Math.min(R.n.back, R.n.out1)) + " starts)" + outText,
-            statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · usual rotation from the Game Flow files · worth a look for an injury" }));
+            statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center" }));
         }
         // v7: only if the play-by-play has reached the 3rd and hasn't shown him on the floor in it. Before, a starter who
         // opened the 3rd and sat inside its first six minutes got this card ("didn't start the 3rd · out since Q3 6:53").
         if (per === 3 && now >= 2 * QTR + 60 && now < 2 * QTR + 360 && (R.open3 || 0) >= 0.8 * R.starts && R.starts >= 5 && feedReached(game, "Q3") && !onFloorIn(game, p.id, "Q3")) {
           fire("cc-ret-" + p.id + "-" + game.id + "-h2", base({ hold: true, icon: "🔄 NOT OUT FOR THE 3RD",
             text: name + " (" + team + ") didn't start the 3rd quarter" + why + " · he opened the 3rd in " + R.open3 + " of " + R.starts + " starts this season" + outText,
-            statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · usual rotation from the Game Flow files · worth a look for an injury" }));
+            statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center" }));
         }
       });
     });
@@ -4047,7 +4045,7 @@ function teamStake(t, g) {
           if (!p.starter || !onNow(p) || subOut(p.id, null) || !agree(p, now)) return;
           fire("cc-iron-" + p.id + "-" + game.id, rare({ icon: "🦾 HASN'T LEFT THE GAME",
             text: (p.name || ("#" + p.id)) + " (" + team + ") has played every second so far (" + mmss(now) + ")" + (per > 4 ? ", overtime included" : "") + ssn(fullGamesText),
-            statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the play-by-play · ends when he comes out" }));
+            statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center" }));
         });
         // A half: the last two minutes of the 2nd or 4th quarter.
         [[2, ["Q1", "Q2"], "first", 0], [4, ["Q3", "Q4"], "second", 2 * QTR]].forEach(function (h) {
@@ -4060,14 +4058,14 @@ function teamStake(t, g) {
           if (whole.length >= 5) {
             fire("cc-iron5-" + team + "-" + game.id + "-" + h[0], base({ icon: "🦾 SAME FIVE ALL HALF",
               text: team + " have played the same five for the whole " + h[2] + " half so far (" + sofar + "): " + whole.map(function (p) { return p.name; }).join(", ") + ssn(FULL.fives.length ? FULL.fives.length + " time" + (FULL.fives.length > 1 ? "s" : "") + " a team has done it this season" : "no team has done it this season (" + seasonGames + " games)"),
-              statLine: "", sub: "Command Center · no substitution in the half in the play-by-play" }));
+              statLine: "", sub: "Command Center" }));
             return;
           }
           whole.forEach(function (p) {
             if (state.keys["cc-iron-" + p.id + "-" + game.id] && !state.done["cc-iron-" + p.id + "-" + game.id]) return;   // the full-game card says more
             fire("cc-ironh-" + p.id + "-" + game.id + "-" + (h[0] === 2 ? 1 : 2), base({ icon: "🦾 HASN'T SAT THIS HALF",
               text: (p.name || ("#" + p.id)) + " (" + team + ") has played the whole " + h[2] + " half so far (" + sofar + ")" + ssn(fullHalvesText),
-              statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the half in the play-by-play · ends when he comes out" }));
+              statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center" }));
           });
         });
       }
@@ -4077,7 +4075,7 @@ function teamStake(t, g) {
         if (!state.keys[k] || state.done[k] || subOut(p.id, null)) return;
         fire(k, rare({ icon: "🦾 FULL GAME",
           text: (p.name || ("#" + p.id)) + " (" + team + ") played every second of the game (" + Math.round(p.min || 0) + " minutes)" + ssn(FULL.games.length ? "the " + ord(FULL.games.length + 1) + " full game by any player this season" : "the first full game by any player this season (" + seasonGames + " games before tonight)"),
-          statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center · no substitution out in the play-by-play" }));
+          statLine: stl([[Math.round(p.min || 0), "MIN"], [p.pts || 0, "PTS"]]), sub: "Command Center" }));
       });
     });
     if (!doScore) return;   // v73: everything below is built on the score alone
@@ -4095,7 +4093,7 @@ function teamStake(t, g) {
       var lead = a0 > h0 ? sides.away : sides.home, trail = a0 > h0 ? sides.home : sides.away;
       var head = w.roadMin != null ? sides.away + " have " + a0 + ", " + sides.home + " have " + h0 : trail + " trail " + lead + " by " + m + (per > 4 ? " in overtime" : " with " + mmss(Math.max(0, left)) + " left in the " + qName(Math.min(per, 4)));
       fire("cc-sit-" + S0.id + "-" + game.id, rare({ icon: "🧮 ALMOST NEVER", text: head + " · " + S0.text, statLine: stl([[m, "MARGIN"]]),
-        sub: "Command Center · a record looked up on " + md(S0.asOf) + "/" + String(S0.asOf).slice(2, 4) + ", not counted since" }));
+        sub: "Command Center · looked up " + md(S0.asOf) + "/" + String(S0.asOf).slice(2, 4) + ", not counted since" }));
     });
     // 4. Leads: a big lead with each side's season record at that size (v10: from 20, in steps of 5), and a lead lost.
     var L = F.leads || {};
@@ -4170,7 +4168,7 @@ function teamStake(t, g) {
         return base({ type: "clutch", icon: lead > 0 ? "📉 LEAD SLIPPING" : "📉 LEAD ERASED",
           text: head + (when || lowNote ? " (" + [when, lowNote].filter(Boolean).join("; ") + ")" : "") + " · " + bits.join(" · "),
           statLine: stl([[M[side], "LED BY"], [lead > 0 ? "+" + lead : lead === 0 ? "TIED" : String(lead), "NOW"]]),
-          sub: "Command Center · a lead of " + LEAD_FROM + "+ cut by " + Math.round(SLIP_CUT * 100) + "% or more · leads of " + step + "+ lost and won back this season, from the Game Flow files" });
+          sub: "Command Center" });
       };
       // SL: the smallest the lead has been cut to tonight, and whether the card is up
       if (live && !lowered && M[side] >= LEAD_FROM) {
@@ -4204,7 +4202,7 @@ function teamStake(t, g) {
         }
         fire("cc-blown-" + game.id + "-" + team, base({ type: "clutch", icon: late >= LATE_LEAD ? "📉 4TH-QUARTER LEAD LOST" : "📉 LEAD LOST",
           text: team + " lost a " + M[side] + "-point lead to " + other + " · " + bits2.join(" · "),
-          statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center · Game Flow" }));
+          statLine: late >= LATE_LEAD ? stl([[late, "4TH-QTR LEAD LOST"]]) : stl([[M[side], "LEAD LOST"]]), sub: "Command Center" }));
       }
       keepLeads();   // v111: with the lead card's state as it now stands
       // v78: the slipping-lead card at the final
@@ -4326,7 +4324,7 @@ function teamStake(t, g) {
           var held = who.slice(0, 2).map(function (h) { return h[0] + " " + mdy(h[1]) + (h[2] ? " vs " + h[2] : ""); }).join(", ") + (who.length > 2 ? " and " + (who.length - 2) + " more" : "");
           var stat = typeof fmtAlertStatLine === "function" ? statLineOf([[smShow(st, v), (SM_PCT[st] ? (st === "fgPct" ? "FG%" : "3P%") : st === "margin" ? "MARGIN" : SM_STAT[st].toUpperCase())]]) : "";
           var card = { stage: "own " + v + (fin ? " final" : ""),   // v113: as the top-duo card (since v110 its words name another team's number tonight)
-            type: "milestone", statLine: stat, sub: "Command Center · every team's games this season (through " + mdy(D.through) + ") and tonight's finals", live: live, gameId: game.id, gameTag: tag, gameScore: scr };
+            type: "milestone", statLine: stat, sub: "Command Center", live: live, gameId: game.id, gameTag: tag, gameScore: scr };
           var back = smBack(D, G, game, side, team, st, k, v, fin, mdy);   // v81: the season's list, tonight's line in its place
           if (back) card.backHtml = back;
           var icon = "📊 " + (st === "margin" ? "BIGGEST WIN" : best.toUpperCase()) + " THIS SEASON";
@@ -4409,14 +4407,14 @@ function teamStake(t, g) {
         var s0 = lead.map(since).filter(Boolean)[0];
         return fire(key, { type: "streak", icon: "🧊 TEAM STREAK ENDS",
           text: team + " — " + lead.map(phrase).join(" and ") + (lead.length > 1 ? " end" : " ends") + " (" + us + "-" + them + ")" + (s0 ? ": " + s0 : ""),
-          sub: "Command Center · results on file (regular season" + (lead.some(function (r) { return r.kind === "vs" || r.kind === "at"; }) ? ", since " + (R[0].window || "2016-17") : "") + ")",
+          sub: "Command Center",
           live: false, gameId: game.id, gameTag: tag, gameScore: scr });
       }
       if (!late || !ending.length || us === them) { if (state.keys[watchKey] && !state.done[watchKey]) dropCard(watchKey); return; }
       var when = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") + " left" + (per > 4 ? " in overtime" : "");
       fire(watchKey, { type: "streak", icon: "⏳ STREAK ON THE LINE",
         text: team + " — " + (us > them ? "leads " : "trails ") + us + "-" + them + " with " + when + ": " + ending.map(phrase).join(" and ") + (ending.length > 1 ? " are" : " is") + " on the line",
-        sub: "Command Center · results on file (regular season)", live: true, gameId: game.id, gameTag: tag, gameScore: scr,
+        sub: "Command Center", live: true, gameId: game.id, gameTag: tag, gameScore: scr,
         // v95 (the user, 12/18, of this card: "the spurs note gets put in chronological order, but it means more as time dwindles
         // down closer to the point where the streak is about to end"): its time moves, and the card with it, when the clock
         // passes 2:00, 1:00 and 0:30, when overtime starts and when the lead changes hands; not on every tick
@@ -4473,7 +4471,7 @@ function teamStake(t, g) {
         type: "milestone", icon: "🤝 TOP DUO", stage: "pair " + now,   // v113 (NBA Live's note of 12/23, pasted by the user: "When that count moves in another game the text changes, stampFor gives the card a new time, and it moves up the panel although nothing happened in its own game"): the card's time follows its own number
         text: d.aName + " has assisted " + d.sName + " " + tonight[key] + " time" + (tonight[key] === 1 ? "" : "s") + " tonight: " + now + " this season, the most of any duo in the NBA (" + pairOf(lead2) + ", " + rn + (rt ? ", " + rt + " tonight" : "") + ")",
         statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[tonight[key], "TONIGHT"], [now, "SEASON"]]) : "",
-        sub: "Command Center · assisted baskets, from the Game Flow files and tonight's play-by-play",
+        sub: "Command Center",
         live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
       });
     });
@@ -4525,7 +4523,7 @@ function teamStake(t, g) {
       type: "milestone", icon: (key === "comeback10" ? "🏆 " : "📉 ") + (tied.length ? "TIES NBA HIGH" : "NBA HIGH"), stage: "count " + n,   // v113: as the top-duo card
       text: team + " " + C.did(other, key === "comeback10" ? down : lead) + ": its " + ord(n) + " " + C.what + ", " + where + hist,
       statLine: typeof fmtAlertStatLine === "function" ? statLineOf([[n, key === "comeback10" ? "WINS FROM 10+ DOWN" : "LOSSES AFTER LEADING BY 10+"]]) : "",
-      sub: "Command Center · Game Flow's lead table, tonight's margins from NBA Live",
+      sub: "Command Center",
       live: false, gameId: game.id, gameTag: tag, gameScore: scr,
     });
   }
@@ -4567,7 +4565,7 @@ function teamStake(t, g) {
     who.sort(function (a, b) { return b.trouble / b.gp - a.trouble / a.gp; });
     fire("cc-foulwatch-" + game.id, { type: "streak", icon: "⚠️ FOUL WATCH",
       text: who.map(function (f) { return f.name + " (" + f.team + ") early foul trouble in " + f.trouble + " of " + f.gp + (f.out ? ", fouled out " + f.out + "x" : ""); }).join(" · "),
-      sub: "Command Center · fouls above the period number (2 in the 1st, 3 by the half…) this season, from the Game Flow files",
+      sub: "Command Center",
       live: false, gameId: game.id, gameTag: tag, gameScore: "Pre-game" });
   }
   function placeOnList(list, v) { return (list || []).filter(function (x) { return x.pts > v; }).length + 1; }
@@ -5121,7 +5119,7 @@ function teamStake(t, g) {
       icon: lead.undone ? lead.icon : done.length > 1 ? "🎉 MILESTONES" : lead.icon,
       text: text,
       statLine: typeof fmtAlertStatLine === "function" ? statLineOf(stat) : "",
-      sub: "Command Center · pre-game " + pct(lead.i.pTonight) + " · importance " + lead.i.importance + " · " + lead.flag,
+      sub: "Command Center" + (lead.i.publishable ? "" : " · " + lead.flag),   // v121: the diagnostics are gone; a review reason stays
       live: game.status === "live", gameId: game.id, gameTag: tag, gameScore: scr,
     });
     // v103: what this card showed as reached (v8), kept once the card has gone to NBA Live or stands there unchanged

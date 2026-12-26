@@ -362,6 +362,21 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   career downloads behind them go once it has checked this version. Until NBA Live says they are gone, everything
   under "The streak card, a key NBA Live relies on" stands.** Not in v120: on a playoff night the bridge sends no
   streak card.
+  **v121 (0.370.126; the user, 12/25, of a milestone card's "Command Center · pre-game 27% · importance 26 · verified":
+  "i don't need extra text in the alerts like this", and "i like keeping command center text for alerts from command
+  center. i dont need a hint to look for injury"):** only a card's `sub` changed; no key, icon, `text`, `statLine`,
+  `backHtml`, `chase` or time did. Every card's `sub` starts with "Command Center" (a STREAK EXTENDED card's line now
+  follows it: "Command Center · 15 pts, 10 reb, 1 ast · last 4 of 2025-26 + 29 this season"). Gone from it: "pre-game
+  N%", "importance N" and "verified" ("review: …" stays on an item that is not verified); where a number came from
+  ("Game Flow", "NBA Guide", "career records (all-time), live: everyone's totals tonight", "results on file", a team's
+  media guide, "number checked against ESPN's box score"); how a rule works; "a DNP or injury may follow" and "worth a
+  look for an injury". Kept: counts and caveats ("11 of 23 games this season", "About 11 a season", "done 3 times
+  before", "stands only if the game ends here", "guide only: not checked against a box score", "Also: …", "Before: …"),
+  and a limit on a claim, shortened ("since 1973-74", "in the Nuggets' NBA years (since 1976-77)", "through 2025-26").
+  NBA Live's panel reads a chase card's target from `sub` with `/(?:record|best)[^\d]{0,20}([\d,]+)/i`: no `sub` the
+  bridge writes on its own now matches that pattern (before, "career records (all-time), live: …" gave it a comma and
+  "a record looked up on 6/9/26, not counted since" a 6; that card now reads "looked up 6/9/26, not counted since"); a
+  streak card's record words ("record 126 · Wilt Chamberlain (1961-63)") are as in v120.
   **v119 (0.370.111; NBA Live's note of 12/24 on v118, point 5, pasted by the user):** no key, field or word of a card
   changed. The box-score minutes the bridge has read for a player with a run, and the game time it first read them
   at, are kept in `localStorage` under `cc-bridge-seenmin`
