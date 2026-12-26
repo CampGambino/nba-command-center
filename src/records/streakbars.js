@@ -33,6 +33,9 @@ export const RUN_FEATS = [
   { tests: [T("fg3m", 1)], label: "a made three" }, ...[2, 3, 5].map((n) => ({ tests: [T("fg3m", n)], label: `${n}+ threes` })),
   { tests: [T("blk", 1)], label: "a block" }, ...[2, 3].map((n) => ({ tests: [T("blk", n)], label: `${n}+ blocks` })),
   { tests: [T("stl", 1)], label: "a steal" }, ...[2, 3].map((n) => ({ tests: [T("stl", n)], label: `${n}+ steals` })),
+  // 0.370.125 (the user's decision of 12/24, in NBA Live's note: "the Command Center owns streak cards. NBA Live will
+  // remove its own once yours cover them"; its own card for this run started at 10 games): 20 points, 5 rebounds, 5 assists.
+  { tests: [T("pts", 20), T("reb", 5), T("ast", 5)], label: "a 20-5-5 game" },
 ];
 export const testsKey = (tests) => JSON.stringify(tests);
 /**
@@ -40,7 +43,35 @@ export const testsKey = (tests) => JSON.stringify(tests);
  * double-double at 10. 30+ points at 5 and each game after since it rarely gets past 14"): bars the user set, in place
  * of the 50th-longest (which gave 48, 11 and 6).
  */
-export const BAR_SET = { [testsKey([T("fg3m", 1)])]: 50, [testsKey(["dd"])]: 10, [testsKey([T("pts", 30)])]: 5 };
+// 0.370.125 (the user, 12/24, "Your picks are good", of the figures put to him when NBA Live handed its streak cards
+// over): 30+ points starts at 3, where NBA Live's own card started (his 5 of 11/26 was set while NBA Live showed the 3rd
+// and 4th game; on this season's box scores through 12/23 that is 42 cards where 5 gave 18), and a 20-5-5 run at 10
+// (NBA Live's number).
+export const BAR_SET = { [testsKey([T("fg3m", 1)])]: 50, [testsKey(["dd"])]: 10, [testsKey([T("pts", 30)])]: 3,
+  [testsKey([T("pts", 20), T("reb", 5), T("ast", 5)])]: 10 };
+/**
+ * 0.370.125: a run with a mark of its own, which the card names from three games off (NBA Live's rule for its own
+ * card: "RECORD TIED at 20, RECORD from 21, and 'record 20 · Luka Dončić (2019)' under the card from 17"). 20-5-5: the
+ * 20 is the longest since the 1976 merger (NBA Live, 12/24: "since the 1976 merger, on purpose"); the all-time mark is
+ * Oscar Robertson's 29 in 1964-65 (NBA.com, 12/8/2019), which the card names too so RECORD is never read as all-time
+ * (the user's pick of 12/24).
+ */
+export const RUN_MARKS = { [testsKey([T("pts", 20), T("reb", 5), T("ast", 5)])]: { n: 20, name: "Luka Dončić", when: "2019", since: 1976, all: { n: 29, name: "Oscar Robertson", when: "1964-65" } } };
+/** The season a date falls in: "2025-26" (July on is the season ending the next year). */
+export const seasonOf = (d) => { const y = Number(String(d).slice(0, 4)), a = Number(String(d).slice(5, 7)) >= 7 ? y : y - 1; return `${a}-${String((a + 1) % 100).padStart(2, "0")}`; };
+/** 0.370.125: a run's games by season, oldest first ([["2025-26", 4], ["2026-27", 28]]); null when it is all one season. */
+export function splitOf(gs, n) {
+  const m = new Map();
+  for (const g of (gs || []).slice(-n)) { const k = seasonOf(g.d); m.set(k, (m.get(k) || 0) + 1); }
+  return m.size > 1 ? [...m] : null;
+}
+/** 0.370.125: one player's runs for a test, each with its dates: [{ n, start, end, active? }] (active: his latest game is in it). */
+export function runsDated(games, tests) {
+  const out = []; let cur = null;
+  for (const g of games || []) { if (streakMet(tests, g)) { if (!cur) cur = { n: 0, start: g.d }; cur.n++; cur.end = g.d; } else if (cur) { out.push(cur); cur = null; } }
+  if (cur) out.push({ ...cur, active: true });
+  return out;
+}
 /**
  * 0.168.0 (the user, 11/26: "the leaders for 20+ points and 10+ points should get updated when they extend the streak"):
  * for these kinds the longest active run in the league is carded every game it is extended, not only at round marks.
@@ -144,7 +175,8 @@ export function longRuns({ career, pg = {}, names = {}, teamOf = () => null, ext
       if (a.n + 1 < myBar) continue;
       runs.push({ id: String(id), name: names[id] || String(id), team: teamOf(id), tests: f.tests, label: f.label, n: a.n, bar: myBar, start: a.start, source: "box",
         ...(leader ? { leader: true, ...(tied ? { tied: true } : {}) } : {}), ...(every ? { everyGame: true } : {}),
-        ...(a.fromFirst && a.start < "2017-01-01" ? { atLeast: true } : {}), ...(note ? { note } : {}), last: gs[gs.length - 1].d });
+        ...(a.fromFirst && a.start < "2017-01-01" ? { atLeast: true } : {}), ...(note ? { note } : {}), last: gs[gs.length - 1].d,
+        ...(splitOf(gs, a.n) ? { seasons: splitOf(gs, a.n) } : {}), ...(RUN_MARKS[key] ? { mark: RUN_MARKS[key] } : {}) });
     }
   }
   return { runs: runs.sort((a, b) => b.n / b.bar - a.n / a.bar), bars, leaders };

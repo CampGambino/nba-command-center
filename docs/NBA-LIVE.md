@@ -337,6 +337,31 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   check every new card passes. (c) A slot of `boxscore.away` / `boxscore.home` that is not a player's row (null, a
   text, a list) is left out on the bridge's own copy of the game (`GAMES` is not changed), and that side's team total
   makes no "fewest" claim on that read.
+  **v120 (0.370.125; the user's decision of 12/24, in NBA Live's note: "the Command Center owns streak cards. NBA Live
+  will remove its own once yours cover them"):** (a) **The two hold-backs are gone.** A `cc-run` card is no longer left
+  short of a run that one of NBA Live's own cards tells (v36), and an every-game card of ours goes up whatever streak
+  card NBA Live has for the player (v37). Until NBA Live's own streak cards are removed, its card and ours can stand
+  side by side for one run. (b) **No key changed.** `cc-run-<ESPN player id>-<ESPN game id>`,
+  `cc-streak-<ESPN player id>-<ESPN game id>` and `cc-streak-gp-<ESPN player id>-<ESPN game id>` are as before, each
+  with `gameId`. (c) **Words.** A STREAK EXTENDED card's `sub` is now his line when the card went up, then the season
+  split of a run that crosses seasons, in NBA Live's words ("22 pts, 15 reb, 3 ast · last 4 of 2025-26 + 28 this
+  season"), then record words when the run is within three games of the top of its all-time list or of a mark of its
+  own ("record 126 · Wilt Chamberlain (1961-63)", "ties …", "breaks …", "extends his record · next best …"). On the
+  game that ties or passes, its `icon` reads "🏆 STREAK EXTENDED — RECORD TIED" or "🏆 STREAK EXTENDED — RECORD"
+  ("… SINCE 1976" for 20-5-5, whose mark of 20 is the longest since the merger; the all-time 29 is named beside it).
+  A list-run card has `backHtml`: the ten longest runs with his at tonight's length. A run level with a row of its
+  list reads "tied for the 6th-longest". (d) **Runs.** 30+ points is carded from 3 straight games (it was 5); "a
+  20-5-5 game" is a run, carded from 10; a made-three run that reaches 70 after the list was made is a list run on
+  `cc-streak`; a second all-time list is on file, 20+ points (NBA Live's own rows, a Stathead query of 11/25/2026), so
+  a 20-point run of 52 or more is on `cc-streak` with its place. (e) The line under a STREAK EXTENDED card (the start of
+  its `sub`) is the box score's on every read, so it follows the game to the final, as NBA Live's own card's stat line
+  did; the card is sent again with the new `sub` and the same key, icon, text, `t` and `wt` (a card's time goes by its
+  icon and text). Nothing about the line is kept in the browser (the first build of v120, which NBA Live checked as
+  e99db111, kept the line of the first read under `cc-bridge-runline`; that name is gone). **NBA Live's side, by its note of 12/24: its
+  `streak-<game>-<player>-<rule>` cards, the stand-down for `cc-streak`, its read of `state.feat.streaks` and the
+  career downloads behind them go once it has checked this version. Until NBA Live says they are gone, everything
+  under "The streak card, a key NBA Live relies on" stands.** Not in v120: on a playoff night the bridge sends no
+  streak card.
   **v119 (0.370.111; NBA Live's note of 12/24 on v118, point 5, pasted by the user):** no key, field or word of a card
   changed. The box-score minutes the bridge has read for a player with a run, and the game time it first read them
   at, are kept in `localStorage` under `cc-bridge-seenmin`
@@ -523,8 +548,10 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   - **The run is named in the card's text**, which is how NBA Live knows the two cards tell one run: "a made three in N
     straight games, …" (extended), "his run of N straight games with a made three ends (…)" (ends), "needs a made three
     for N straight games, … left in the 4th" (in danger). NBA Live looks for "three", "20+ points", "30+ points",
-    "double-double" and "triple-double". Only the first can be on this key today: the other four are runs counted from
-    box scores, on `cc-run-<ESPN player id>-<ESPN game id>`, a card that still gives way to NBA Live's own (v36, v37).
+    "double-double" and "triple-double". Since v120 two can be on this key: a made three (a run of 70 or more) and 20+
+    points (a run of 52 or more, the second list's last row). The other three are runs counted from box scores, on
+    `cc-run-<ESPN player id>-<ESPN game id>`, a card that gave way to NBA Live's own until v120 (v36, v37) and no
+    longer does.
     A new all-time list would carry the label "20+ points", "30+ points", "a double-double" or "a triple-double".
   - **The games-played card is not on this key** (v118): it is `cc-streak-gp-<ESPN player id>-<ESPN game id>`, "N
     straight games played", and NBA Live's own card stays for it.
