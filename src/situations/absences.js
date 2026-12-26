@@ -18,7 +18,7 @@
  *     { players: [...], last: [return lines], prep: [since-return lines] }
  */
 import { nameKey } from "../injuries/report.js";
-import { md, nick } from "../text.js";
+import { an, md, nick } from "../text.js";
 
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
@@ -196,7 +196,7 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     if (since && b.on >= since) {
       const g = (T[p.team] || []).find((x) => x.d === b.on), ln = g && line(g.g, p.id);
       if (ln) last.push({ kind: "unique", team: p.team, player: p.name, date: b.on, key: `return|${p.id}|${b.on}`, ...(b.rotation ? { rotation: true } : {}), ...(ln.pts === 0 ? { zero: { stat: "pts" } } : {}), score: returnScore(prom, b.n, b.before?.min, ln.min),
-        text: `${p.name} ${b.rotation ? `returned to the rotation after ${b.n} straight games out of it (on no injury report)` : `returned from a ${b.n}-game absence (${b.reason})`}: ${pl(ln.pts, "point")} (${ln.fga ? `${ln.fgm}-for-${ln.fga}` : ln.fta ? `${ln.ftm}-for-${ln.fta} from the line` : "no shots"}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
+        text: `${p.name} ${b.rotation ? `returned to the rotation after ${b.n} straight games out of it (on no injury report)` : `returned from ${an(b.n)} ${b.n}-game absence (${b.reason})`}: ${pl(ln.pts, "point")} (${ln.fga ? `${ln.fgm}-for-${ln.fga}` : ln.fta ? `${ln.ftm}-for-${ln.fta} from the line` : "no shots"}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
     }
     // tonight: his numbers since, when they've moved
     const S = b.since, B = b.before;

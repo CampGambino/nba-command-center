@@ -173,8 +173,11 @@ export function teamItems(history, teamFiles, away, home, today, past = null) {
       }
       if (!best || (n >= 8 && w === t && n >= best.k)) continue;
       const { N, k, first } = best;
-      const all = N === reg.length ? `, every meeting${since}` : "";
-      items.push({ kind: "matchup", team: t, text: `The ${nick(t)} are ${k}-${N - k} in the last ${N} meetings with the ${nick(t === away ? home : away)}${all} (since ${md(first.d)}/${first.d.slice(2, 4)}).`, tag: `Last ${N} · ${k}-${N - k}`, score: 1.3 + 0.45 * (Math.min(k, 16) - 7) * Math.min(1, k / N / 0.9) });
+      // 0.370.135 (the 12/18/26 review, finding 6: "The Cavaliers are 14-3 in the last 17 meetings with the Pistons", seven playoff games
+      // of 2026 left out unsaid): the count is the regular season's, and says so when they met in the postseason since
+      const po = all.some((m) => m.type !== 2 && String(m.d).slice(0, 10) > String(first.d).slice(0, 10)) ? "regular-season " : "";
+      const whole = N === reg.length ? `, every meeting${since}` : "";
+      items.push({ kind: "matchup", team: t, text: `The ${nick(t)} are ${k}-${N - k} in the last ${N} ${po}meetings with the ${nick(t === away ? home : away)}${whole} (since ${md(first.d)}/${first.d.slice(2, 4)}).`, tag: `Last ${N} · ${k}-${N - k}`, score: 1.3 + 0.45 * (Math.min(k, 16) - 7) * Math.min(1, k / N / 0.9) });
     }
   }
   // Tonight's arena.

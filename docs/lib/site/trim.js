@@ -54,7 +54,7 @@ export function matchupFamily(i) {
  */
 export function trimMatchups(items, storyTexts = [], storyClaims = new Set(), idx = null) {
   // A line already in tonight's storylines (the series streaks are both) is not repeated: the same claim, or its words inside a storyline.
-  const stories = storyTexts.map(norm), said = (i) => { const t = norm(i.text); return storyClaims.has(claimOf(idx, i.team, `${i.tag}: ${i.text}`)) || (t.length > 20 && stories.some((s) => s.includes(t))); };
+  const stories = storyTexts.map(norm), said = (i) => { const t = norm(i.text); return storyClaims.has(claimOf(idx, i.team, `${i.tag}: ${i.text}`)) || (t.length > 20 && stories.some((s) => s.includes(t.replace(/^all-time: /, "")))); };
   const inStories = items.filter(said);
   const by = items.filter((i) => !said(i)).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)), keep = new Set(), perTeam = {};
   const series = by.filter((i) => matchupFamily(i) === "series"), strong = series.filter((i) => (i.score ?? 0) >= TRIM.seriesMin);

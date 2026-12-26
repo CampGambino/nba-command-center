@@ -209,6 +209,9 @@ const nthMost = (k) => `${k}${k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st
 
 export function allShifts(pg, names = {}, teamOf = (id, t) => t, { odds = true } = {}) {
   const out = [];
+  // 0.370.135 (the 12/19/26 review, finding 4: Castle "9.3" a game in one line and 9.5 in another): "since <his stretch's first day>" is
+  // counted through the last day on file, as the "leads the league since" lines are, not through his own last game
+  const through = Object.values(pg || {}).reduce((a, gs) => { const d = gs[gs.length - 1]?.d; return d > a ? d : a; }, "");
   for (const [id, all] of Object.entries(pg || {})) {
     // 0.341.0 (the user, 12/14, of Dejounte Murray's shots "over his last 8 games", six of them with his former team): a
     // stretch never spans a trade, so a traded player's season is searched from his first game with his current team
@@ -219,7 +222,7 @@ export function allShifts(pg, names = {}, teamOf = (id, t) => t, { odds = true }
     for (const s of playerShifts(games, name, { odds, id })) {
       // 0.370.32: a rise in a counted stat says where it stands in the league over the same dates
       if (s.up && s.kind === "count" && SPAN.stats.includes(s.k)) {
-        const P = spanPlace(pg, names, SHIFT_STATS.find((x) => x.k === s.k), s.now.from, s.now.to, id);
+        const P = spanPlace(pg, names, SHIFT_STATS.find((x) => x.k === s.k), s.now.from, through, id);
         if (P && P.place <= SPAN.top && !P.tied) {
           s.lg = { place: P.place, of: P.of };
           const over = P.over ? `; under two-thirds of his team's games: ${P.over.name}, ${r1(P.over.v)} in ${P.over.n} of ${P.over.team}'s ${P.over.tg}` : "";

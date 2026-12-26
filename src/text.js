@@ -20,6 +20,8 @@ export const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 /** "2026-11-29" → "11/29/26" */
 export const mdy = (d) => `${md(d)}/${d.slice(2, 4)}`;
 /** "MEM" → "Grizzlies" */
+/** "a 7-game run", "an 8-game run", "an 11-game run". */
+export const an = (n) => (/^(?:8|11$|18$|1[18],|8\d)/.test(String(n)) ? "an" : "a");
 export const nick = (t) => TEAMS[t]?.nick || t;
 /** "MEM" → "Grizzlies'", "UTA" → "Jazz's" */
 export const poss = (t) => { const n = nick(t); return n.endsWith("s") ? `${n}'` : `${n}'s`; };

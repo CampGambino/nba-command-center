@@ -102,7 +102,7 @@ export function rookieLines({ pg, names = {}, hist, rookies, since }) {
         const top = others.sort((a, b) => b[0] - a[0])[0];
         const own = sinceOf(hist, [k]) !== sinceOf(hist) ? ` (since ${sinceOf(hist, [k])})` : "";
         parts.push({ k, r, sc: (r === 1 ? 4.3 : r <= 3 ? 3.9 : r <= 5 ? 3.5 : 3.1) + (k === "pts" ? 0.2 : ["stl", "fg3m"].includes(k) ? -0.2 : 0),
-          text: `${fmt(mine)} ${SAY6[k]}${own}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`}${r > 1 && top ? ` (most: ${nm(top[1])}, ${fmt(top[0])} in ${top[2]})` : top ? ` (next: ${nm(top[1])}, ${fmt(top[0])})` : ""}` });
+          text: `${fmt(mine)} ${SAY6[k]}${own}, ${tied ? "tied for " : ""}${r === 1 ? "the most" : `the ${ord(r)}-most`}${r > 1 && top ? ` (most: ${nm(top[1])}, ${fmt(top[0])} in ${top[2]})` : top ? (tied ? ` (with ${others.filter((x) => x[0] === mine).slice(0, 3).map((x) => nm(x[1])).join(" and ")})` : ` (next: ${nm(top[1])}, ${fmt(top[0])})`) : ""}` });
       }
     }
     if (!parts.length) continue;

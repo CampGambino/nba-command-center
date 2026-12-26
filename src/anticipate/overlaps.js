@@ -303,6 +303,12 @@ export function claimSigs(l, sur = null) {
     //    ("have won 11 straight against the Bulls with him playing, every game in his career"; "are 11-0 against the Bulls")
     m = t.match(/'s teams have (won|lost) (\d{1,2}) straight against the ([A-Z][\w ]+?) with him playing, every game in his career\b/);
     if (m) out.add(`${who}|vsall|${m[3]}|${m[1] === "won" ? "W" : "L"}|${+m[2]}`);
+    // his teams' record against them and their run inside it (12/18 and 12/23 reviews: Hartenstein, Smart, Suggs)
+    m = t.match(/'s teams have (?:won|lost) \d{1,2} straight against the ([A-Z][\w ]+?) with him playing\b/) || t.match(/'s teams are \d{1,2}-\d{1,2} against the ([A-Z][\w ]+?) in games he's played\b/);
+    if (m) out.add(`${who}|vsrec|${m[1]}`);
+    // his games without a free-throw attempt, by minutes and by games (12/21 review)
+    m = t.match(/\bminutes without a free-throw attempt \(.*\bover (\d{1,2}) games\)/) || t.match(/\bhasn't attempted a free throw in (\d{1,2}) straight games\b/);
+    if (m) out.add(`${who}|nofta|${+m[1]}`);
     m = t.match(/'s teams are (\d{1,2})-(\d{1,2}) against the ([A-Z][\w ]+?) in games he's played in his career\b/);
     if (m && (+m[1] === 0) !== (+m[2] === 0)) out.add(`${who}|vsall|${m[3]}|${+m[2] === 0 ? "W" : "L"}|${Math.max(+m[1], +m[2])}`);
     // T. his average against tonight's opponent over the same number of games, in his window of last games and in his career
@@ -314,7 +320,7 @@ export function claimSigs(l, sur = null) {
     // U. a double-double in every game of the season and 10+ rebounds in as many games: the 12/5 rule's "very same games",
     //    here because both are every game he has played ("29 straight double-doubles to open the season"; "10+ rebounds for the
     //    29th time this season")
-    m = t.match(/\bhas (\d{1,2}) straight double-doubles to open the season\b/) || t.match(/: 10\+ rebounds for the (\d{1,2})(?:st|nd|rd|th) time this season\b/);
+    m = t.match(/\bhas (\d{1,2}) straight (?:double-doubles|10-rebound games) to open the season\b/) || t.match(/: (?:10\+ rebounds|a double-double) for the (\d{1,2})(?:st|nd|rd|th) time this season\b/) || t.match(/\b(\d{1,2})(?:st|nd|rd|th) (?:consecutive |straight )?double-double to (?:start|open|begin) (?:the|this|his) season\b/);
     if (m) out.add(`${who}|opendd|${+m[1]}`);
     // V. his points a game over his last N games, from the league's total since a date and from a team checkpoint ("Since 12/5
     //    … total points (280 in 9 games"; "Since the Suns traded … (12/2): Devin Booker, 31.1 points a game in 9 games"): the
@@ -343,6 +349,10 @@ export function claimSigs(l, sur = null) {
     m = t.match(/\b10(?:\+|-plus) points in (?:an? |his )?(?:career-(?:long|high|best) )?(\d{1,3}) (?:consecutive|straight) games\b/i);
     if (m) out.add(`${who}|runall|pts10|${+m[1]}`);
   }
+  // Y. his total and its place in the league, told in the text of the notes and again under his name ("Since Nov. 23, Julius
+  //    Randle is 3rd in the Eastern Conference and 7th in the NBA with 347 total points"; "Ranks 3rd in the East and 7th in the
+  //    NBA with 347 points over the past month"): one total at one place is one set of games
+  if (l.kind === "history" && (l.player || sur) && (m = t.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th) in the (?:NBA|league) with (\\d{2,4}) (?:total )?(${TW_WORDS})\\b`, "i"))) && twStat(m[3])) out.add(`${who}|total|${twStat(m[3])}|${+m[2]}|${+m[1]}`);
   // Q. a teenager's count of N-point games, ours and the notes' ("has 19 30-point games as a teenager, the 2nd-most since
   //    1973-74: one more ties LeBron James (20)"; "has now totaled 19 career games with 30+ points, one game shy from tying
   //    LeBron James (20) for the most 30-point games by a teenager")
@@ -391,7 +401,9 @@ export function saidOnce(rows) {
     if (!m) return r;
     const segs = m[3].split(/, (?=[A-Z]\. )/), keep = segs.filter((s) => {
       const x = /^[A-Z]\. (.+?) (\d+\.\d) → (\d+\.\d) pts\b/.exec(s);
-      return !(x && own.some((l) => { const o = /^(.+?) without (.+?): (\d+\.\d) points a game\b.*?; with him: (\d+\.\d)\b/.exec(l.text); return o && l.team === r.team && name(o[2]) === name(m[2]) && name(o[1]).endsWith(name(x[1])) && o[3] === x[3] && o[4] === x[2]; }));
+      return !(x && own.some((l) => { const a = /^(.+?) since (.+?) last played\b.*?: (\d+\.\d) PPG\b/.exec(l.text);   // 0.370.135: his numbers since the player went out, the same games
+        if (a) return l.team === r.team && name(a[2]) === name(m[2]) && name(a[1]).endsWith(name(x[1])) && a[3] === x[3];
+        const o = /^(.+?) without (.+?): (\d+\.\d) points a game\b.*?; with him: (\d+\.\d)\b/.exec(l.text); return o && l.team === r.team && name(o[2]) === name(m[2]) && name(o[1]).endsWith(name(x[1])) && o[3] === x[3] && o[4] === x[2]; }));
     });
     if (keep.length === segs.length) return r;
     return { ...r, whole: r.text, text: keep.length ? `${m[1]}; ${keep.join(", ")} without him${m[4] ? ` (${m[4]} games${keep.length > 1 ? " each" : ""})` : ""}` : m[1] };

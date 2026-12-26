@@ -20,6 +20,8 @@
  *   homeAtThisPoint  "have also played 15 home games at this point in the season, going 10-5"
  *   noBackToBack     "not lost consecutive games since …, the longest active streak in the NBA"
  *   benchRun         "has outscored the opponents' second unit in 23 straight games"
+ *   sinceRank        "Since Nov. 23, Randle is 7th in the NBA with 347 total points"
+ *   leaderNow        who is next behind a season's leader, from the box scores and not the notes' own list
  *   quarterHigh      "the most points in a single quarter in his career (17) and the most by any Grizzlies player in a quarter this season"
  *   franchiseAverage a franchise-history average under a player who has nothing like it (LeBron James's under Bronny James)
  *   oldWindow        "won its first eight road games", "Through 24 games this season", "in his first four NBA games"
@@ -86,6 +88,34 @@ export function monthRank(text, league, box) {
   if (!me) return null;
   const sum = (x) => x.g.reduce((a, p) => a + (p[st[0]] || 0), 0), have = sum(me);
   return { said: num(m[1]), saidN: +m[2], have, place: placeIn([...P.values()].map(sum), have), word: st[2], month: m[4], name: me.name };
+}
+/** 0.370.135: each player's games since a day of this season, over all his teams: id -> { name, g }. */
+function rowsSince(league, from) {
+  const P = new Map();
+  for (const T of Object.values(league?.teams || {})) for (const r of T.rows || []) if (r.d >= from) for (const p of r.pl || []) (P.get(p.id) || P.set(p.id, { name: p.name, g: [] }).get(p.id)).g.push(p);
+  return P;
+}
+const KEPT = ["pts", "reb", "ast", "stl", "blk", "fg3m"], total = (x, k) => x.g.reduce((a, p) => a + (p[k] || 0), 0);
+/** "Since Nov. 23, Julius Randle is … 7th in the NBA with 347 total points"; "7th in the NBA with 347 points over the past month (since 11/23)" */
+export function sinceRank(text, league, playerId) {
+  const t = flat(text), a = new RegExp(`\\b(${ORDW}) in the (?:NBA|league) with ([\\d,]+) (?:total )?(${SW})\\b`, "i").exec(t), st = a && statOf(a[3]);
+  const d = /\bsince (?:(Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})|(\d{1,2})\/(\d{1,2}))\b(?!\s*,?\s*(?:19|20)\d\d)/i.exec(t);
+  if (!st || !KEPT.includes(st[0]) || !d || !playerId || !league?.through) return null;
+  const mon = d[1] ? { jan: 1, feb: 2, mar: 3, apr: 4, oct: 10, nov: 11, dec: 12 }[d[1].toLowerCase()] : +d[3], y = +league.through.slice(0, 4), start = +league.through.slice(5, 7) >= 9 ? y : y - 1;
+  const from = `${mon >= 9 ? start : start + 1}-${String(mon).padStart(2, "0")}-${String(+(d[2] || d[4])).padStart(2, "0")}`;
+  const P = rowsSince(league, from), me = P.get(String(playerId));
+  if (!me || from > league.through) return null;
+  const have = total(me, st[0]);
+  return { said: num(a[1]), saidN: num(a[2]), have, place: placeIn([...P.values()].map((x) => total(x, st[0])), have), word: st[2], name: me.name, from };
+}
+/** Who is next behind a season's leader by today's box scores, when the line's own number is his season total ("276 assists … leading the league"). */
+export function leaderNow(text, league, playerId) {
+  const m = new RegExp(`\\b([\\d,]{2,5}) (?:total )?(${SW})\\b`, "i").exec(flat(text)), st = m && statOf(m[2]);
+  if (!st || !KEPT.includes(st[0]) || !playerId || !league?.teams) return null;
+  const P = rowsSince(league, ""), me = P.get(String(playerId)), have = me && total(me, st[0]);
+  if (!me || have !== num(m[1])) return null;
+  const rest = [...P].filter(([id]) => id !== String(playerId)).map(([, x]) => ({ name: x.name, n: total(x, st[0]) })).sort((x, y) => y.n - x.n);
+  return { have, word: st[2], name: me.name, next: rest[0], place: placeIn([have, ...rest.map((x) => x.n)], have) };
 }
 export function teamTotal(text, league, own) {
   const m = new RegExp(`\\brank(?:s|ed)? (?:tied for )?(${ORDW}) in the (?:NBA|league) in total (steals|blocks|assists|rebounds|points) with ([\\d,]+) (?:on the|this) season\\b`, "i").exec(flat(text)), st = m && statOf(m[2]);
@@ -180,7 +210,7 @@ export function noBackToBack(text, league, own) {
   return { now: R[own].n, more: more.map(([t, r]) => `${t} ${r.n}${r.all ? " (all season)" : ""}`), place: more.length + 1 };
 }
 export function benchRun(text, league, own, box) {
-  const m = /\boutscored (?:the |their )?(?:opponents?'?s?'?|opposing teams?'?s?'?) (?:second units?|bench(?:es)?|reserves) in (\d{1,2}) (?:straight|consecutive) games\b/i.exec(flat(text));
+  const m = /\boutscored (?:the |their )?(?:opponents?'?s?'?|opposing(?: teams?'?s?'?)?) (?:second units?|bench(?:es)?|reserves) in (\d{1,2}) (?:straight|consecutive) games\b/i.exec(flat(text));
   if (!m || !league?.teams?.[own] || !box?.games) return null;
   let n = 0;
   const G = [...box.games].sort((a, b) => a.d.localeCompare(b.d));
@@ -207,7 +237,7 @@ export function franchiseAverage(text, { box, cbox, playerId, player }) {
   return said.every((s) => avg(s.stat) < 0.6 * s.v) ? { said } : null;
 }
 /** A count over a window of games that closed a while ago: -> { d, what } with the day its last game was played. */
-export function oldWindow(text, { box, cbox, playerId }) {
+export function oldWindow(text, { box, cbox, playerId, quarter = null }) {
   const t = flat(text), G = (box?.games || []).filter((g) => g.pf != null).sort((a, b) => a.d.localeCompare(b.d));
   if (!G.length) return null;
   let m = !playerId && new RegExp(`\\bwon (?:its|their) first (${N}) (home|road) games(?: this season)?\\b`, "i").exec(t);
@@ -216,6 +246,17 @@ export function oldWindow(text, { box, cbox, playerId }) {
   if (m) { const g = G[+m[1] - 1]; return g && G.length > +m[1] ? { d: g.d, what: `game ${m[1]}` } : null; }
   m = playerId && cbox && new RegExp(`\\b(?:in|through|over) (?:his|her) first (${N}) (?:NBA|career) games\\b`, "i").exec(t);
   if (m) { const all = gamesOf(playerId, { box, cbox }), g = all[num(m[1]) - 1]; return g && all.length > num(m[1]) ? { d: g.d, what: `his ${ord(num(m[1]))} career game` } : null; }
+  // one game's feat with no date of its own, when exactly one of his games this season fits (the 12/7 to 12/23 reviews: Pritchard's "19 in
+  // the third quarter" of 10/26, Powell's "30-plus points without missing from inside the arc" of 10/28, Beringer's "4+ steal/4+ block
+  // game" of 11/23). Not a line that prints a date, counts such games or says "this season".
+  if (!playerId || /\b(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d|\b\d{1,2}\/\d{1,2}\b|\baverag|\bper game\b|\bthis season\b|\bstraight\b|\bconsecutive\b|\bgames\b|\btimes\b|\b(?:\d+(?:st|nd|rd|th)|second|third|fourth|fifth) (?:career )?(?:such )?game\b/i.test(t)) return null;
+  const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i])), id = String(playerId), his = G.filter((g) => g.pl?.[id]?.[k.min] > 0), only = (f, what) => { const h = his.filter(f); return h.length === 1 ? { d: h[0].d, what } : null; };
+  m = new RegExp(`\\b(\\d{2})(?: points| of (?:his|her) \\d{2} points)? in the (first|second|third|fourth) quarter\\b`, "i").exec(t);
+  if (m && quarter) return only((g) => quarter(g, id, num(m[2]))?.[1] === +m[1], `his ${m[1]}-point ${m[2].toLowerCase()} quarter`);
+  m = /\b(\d{2})(?:\+|-plus)? points without missing (?:a shot )?(?:from )?inside the arc\b/i.exec(t);
+  if (m && k.fga != null && k.fg3a != null) return only((g) => { const r = g.pl[id], a = r[k.fga] - r[k.fg3a]; return r[k.pts] >= +m[1] && a > 0 && a === r[k.fgm] - r[k.fg3m]; }, "that game");
+  m = /\b(\d{1,2})\+? steals?\s?\/\s?(\d{1,2})\+? blocks? game\b/i.exec(t);
+  if (m && k.stl != null) return only((g) => g.pl[id][k.stl] >= +m[1] && g.pl[id][k.blk] >= +m[2], "that game");
   return null;
 }
 
@@ -230,7 +271,7 @@ export function recount(lines, { box = null, cbox = null, league = null, today =
       const g = guessedRecord(l.text, { box, cbox, playerId: l.playerId });
       if (g) { l.wrongWho = `credited to ${l.player}, who has ${g.have} career game${g.have === 1 ? "" : "s"} of ${g.what}, not ${g.said}`; continue; }
     }
-    const ow = oldWindow(l.text, { box, cbox, playerId: l.playerId }), age = ow && today ? Math.round((Date.parse(today) - Date.parse(ow.d)) / 864e5) : 0;
+    const ow = oldWindow(l.text, { box, cbox, playerId: l.playerId, quarter }), age = ow && today ? Math.round((Date.parse(today) - Date.parse(ow.d)) / 864e5) : 0;
     if (age > OLD_WINDOW) { l.pastSeason = { why: `past one-off (${ow.what} was ${md(ow.d)}, ${age} days ago)`, d: ow.d }; continue; }
     const fa = franchiseAverage(l.text, { box, cbox, playerId: l.playerId, player: l.player });
     if (fa) { l.wrongWho = `credited to ${l.player}, whose career averages are nowhere near the numbers in it`; continue; }
@@ -251,6 +292,14 @@ export function recount(lines, { box = null, cbox = null, league = null, today =
     if (mdb && mdb.mine < mdb.top.n) { say(`Count check: ${mdb.top.name} has ${mdb.top.n} ${mdb.kind} in ${mdb.month}${thru}; ${last(l.player)} has ${mdb.mine}, ${sayPlace(mdb.place)}.`, `${mdb.place.level > 1 ? "T-" : ""}${ord(mdb.place.place)} in NBA in ${mdb.month}`); continue; }
     const mr = monthRank(l.text, league, box);
     if (mr && (mr.have !== mr.saidN || !fits(mr.place, mr.said))) { say(`Rank check: with ${mr.have} ${mr.word} in ${mr.month}, ${last(mr.name)} is ${sayPlace(mr.place)}${thru} by the box scores, not ${ord(mr.said)}.`, `${mr.place.level > 1 ? "T-" : ""}${ord(mr.place.place)} in NBA in ${mr.month}`); continue; }
+    const sk = sinceRank(l.text, league, l.playerId);
+    if (sk && (sk.have !== sk.saidN || !fits(sk.place, sk.said))) { say(`Rank check: with ${fmt(sk.have)} ${sk.word} since ${md(sk.from)}, ${last(sk.name)} is ${sayPlace(sk.place)} in the NBA${thru} by the box scores, not ${ord(sk.said)}.`, `${sk.place.level > 1 ? "T-" : ""}${ord(sk.place.place)} in NBA over a stretch`); continue; }
+    const ln = l.tag === "Leads NBA" && l.hook?.race?.rank === 1 && l.hook.race.scope !== "history" ? leaderNow(l.text, league, l.playerId) : null;
+    if (ln?.next) {
+      if (ln.next.n > ln.have) say(`Rank check: ${ln.next.name} has ${fmt(ln.next.n)} ${ln.word}${thru}; ${last(ln.name)} is ${sayPlace(ln.place)} with ${fmt(ln.have)}.`, `${ln.place.level > 1 ? "T-" : ""}${ord(ln.place.place)} in NBA`, true);
+      else { l.hook = { ...l.hook, text: ln.next.n === ln.have ? `Level with ${ln.next.name} at ${fmt(ln.have)}${thru}.` : `Leads ${ln.next.name} by ${fmt(ln.have - ln.next.n)} (${fmt(ln.have)} to ${fmt(ln.next.n)}${thru}).` }; l.recounted = true; }
+      continue;
+    }
     const tt = teamTotal(l.text, league, own);
     if (tt && (tt.have !== tt.saidN || !fits(tt.place, tt.said))) { say(`${tt.have > tt.saidN ? "The notes are behind" : "Count check"}: the box scores have ${fmt(tt.have)} ${tt.word}, ${sayPlace(tt.place)}${thru}, not ${fmt(tt.saidN)} and ${ord(tt.said)}.`, `${tt.place.level > 1 ? "T-" : ""}${ord(tt.place.place)} in NBA`); continue; }
     const nt = needsTo(l.text, { box, cbox, playerId: l.playerId });

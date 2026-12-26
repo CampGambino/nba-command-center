@@ -14,7 +14,7 @@
  * rows: season results (pl = { id: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, …] });
  * names; slate: tonight's games; past: nba-results-history.json. Pure: no I/O.
  */
-import { nick, ord, md } from "../text.js";
+import { an, nick, ord, md } from "../text.js";
 
 export const BOARD = { gap: 3, ratio: 2, minCount: 3, rows: 10, lastTop: 3, lastMin: 3, venueMin: 5 };
 const COL = { pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11, tov: 12, stl: 13, blk: 14 };
@@ -160,7 +160,7 @@ export function venueStreaks({ rows, slate = [], past = null, deep = null } = {}
     const where = home ? "at home" : "on the road";
     const prev = [...runs.slice(0, -1)].reverse().find((r) => r.win === cur.win && r.n >= cur.n);
     const ever = deep?.whole?.[tri] ? `their longest ${where} in franchise history` : `their longest ${where} since at least ${deep?.from?.[tri] && deep.from[tri] < fromSeason ? deep.from[tri] : fromSeason}`;
-    const since = prev ? `their longest since a ${prev.n}-game run from ${md(prev.from)}/${prev.from.slice(2, 4)} to ${md(prev.to)}/${prev.to.slice(2, 4)}` : ever;
+    const since = prev ? `their longest since ${an(prev.n)} ${prev.n}-game run from ${md(prev.from)}/${prev.from.slice(2, 4)} to ${md(prev.to)}/${prev.to.slice(2, 4)}` : ever;
     const peers = Object.entries(active).filter(([k, r]) => k.endsWith(`|${home}`) && r.win === cur.win).map(([k, r]) => ({ id: k.split("|")[0], name: k.split("|")[0], team: k.split("|")[0], n: r.n })).sort((a, b) => b.n - a.n);
     const t = tableOf(`Active ${home ? "home" : "road"} ${cur.win ? "winning" : "losing"} streaks`, peers, tri); t.cols = ["#", "Team", "", "Games"];
     out.push({ kind: "venue", team: tri, player: null, key: `venue|${tri}|${home}|${cur.win}`,

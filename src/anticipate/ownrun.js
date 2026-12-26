@@ -25,8 +25,8 @@ import { mdy } from "../text.js";
 export const OWN = { run: 2, share: 0.1, games: 40, window: 164, years: 1, star: 0.3, min: 20, top: 3.8 };
 const sum = (gs, k) => gs.reduce((a, g) => a + (g[k] || 0), 0);
 export const OWN_KINDS = [
-  { k: "nofta", z: "fta", say: "without a free throw attempt", chance: (g) => g.fga >= 10, zero: (g) => g.fta === 0, with: (gs) => `${sum(gs, "fga")} shots` },
-  { k: "no3", z: "fg3m", say: "without a made three", chance: (g) => g.fg3a >= 4, zero: (g) => g.fg3m === 0, with: (gs) => `0-for-${sum(gs, "fg3a")}` },
+  { k: "nofta", z: "fta", say: "without a free throw attempt", least: "10 or more shots", chance: (g) => g.fga >= 10, zero: (g) => g.fta === 0, with: (gs) => `${sum(gs, "fga")} shots` },
+  { k: "no3", z: "fg3m", say: "without a made three", least: "4 or more tries", chance: (g) => g.fg3a >= 4, zero: (g) => g.fg3m === 0, with: (gs) => `0-for-${sum(gs, "fg3a")}` },
   { k: "noast", z: "ast", say: "without an assist", chance: (g) => g.min >= OWN.min, zero: (g) => g.ast === 0, with: (gs) => `${sum(gs, "min")} minutes` },
   { k: "noreb", z: "reb", say: "without a rebound", chance: (g) => g.min >= OWN.min, zero: (g) => g.reb === 0, with: (gs) => `${sum(gs, "min")} minutes` },
   { k: "under10", say: "in single digits", chance: (g) => g.min >= OWN.min, zero: (g) => g.pts < 10, with: (gs) => gs.map((g) => g.pts).join(" and ") + " points" },
@@ -67,8 +67,12 @@ export function ownRunLines({ pg, career, names = {}, stars = {}, since }) {
     if (!best) continue;
     const { K, r, run, prev } = best, g = run[r - 1];
     const when = prev ? `the first time since ${r === 2 ? `${mdy(prev[0].d)} and ${mdy(prev[1].d)}` : `${r} straight ending ${mdy(prev[r - 1].d)}`}` : `the first time in his career (${best.n} games)`;
+    // 0.370.135 (the 12/11/26 review: Maxey's "back-to-back games without a made three (0-for-10): the first time in his career", with 35
+    // earlier pairs of games without one on fewer tries): a kind that counts only games with N or more tries says so when the same
+    // zeros on fewer tries came before
+    const loose = K.least ? (() => { let c = 0; for (const x of all.slice(0, all.length - r)) { c = K.zero(x) ? c + 1 : 0; if (c >= r && (!prev || x.d > prev[r - 1].d)) return true; } return false; })() : false;
     out.push({ kind: "pstreak", team: g.team, player: name, key: `ownrun|${id}|${K.k}`, date: g.d, ...(K.z ? { zero: { stat: K.z } } : {}), score: Math.round(best.score * 100) / 100,
-      text: `${name} has gone ${r === 2 ? "back-to-back games" : `${r} straight games`} ${K.say} (${K.with(run)}): ${when}` });
+      text: `${name} has gone ${r === 2 ? "back-to-back games" : `${r} straight games`} ${K.say} (${K.with(run)}): ${when}${loose ? ` with ${K.least} in each` : ""}` });
   }
   return out.sort((a, b) => b.score - a.score);
 }

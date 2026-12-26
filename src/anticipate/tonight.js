@@ -633,10 +633,11 @@ function shotLines(flow, teams, today, stars = null, few = null) {
   const out = [];
   const md = (d) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : "");
   const WORD = { fg: "field goals", fg3: "3-pointers", ft: "free throws" };
-  const scale = (k, n) => {
-    const top = (S.best?.[k] || [])[0];
+  const scale = (k, n, who = null) => {
+    const top = (S.best?.[k] || [])[0], level = who ? [...new Set((S.best?.[k] || []).filter((r) => r.n === n && r.name !== who).map((r) => r.name))] : [];
     const rec = SHOT_RECORDS[k];
-    const season = !top || n >= top.n ? "the longest run this season" : `this season's longest is ${top.n} (${top.name})`;
+    // 0.370.135 (the 12/21/26 review, finding 5: Salaun's 9 in a row, "the longest run this season", with Mike Conley at 9 too)
+    const season = !top || n >= top.n ? (level.length ? `level with the longest run this season (${level.slice(0, 2).join(" and ")})` : "the longest run this season") : `this season's longest is ${top.n} (${top.name})`;
     return `${season}${n * 3 >= rec[0] ? `; the NBA record is ${rec[0]} (${rec[1]})` : ""}`;
   };
   // 0.370.129 (the user, 12/26, of "Jerami Grant has made 8 3-pointers in a row … this season's longest is 11 (Tidjane Salaun);
@@ -660,7 +661,7 @@ function shotLines(flow, teams, today, stars = null, few = null) {
     // 0.348.0 (the user, 12/14, of Daniel Gafford's run: "considering gafford's history of not taking three pointers, this is
     // much more notable"): a run of threes by a player who had made few before this season says so, and counts for more
     const fw = few?.[p.name], fewSay = (k) => (k === "fg3" && fw ? `; he had made ${fw.fg3m === 0 ? "no" : fw.fg3m} three${fw.fg3m === 1 ? "" : "s"} in his ${fw.seasons} season${fw.seasons === 1 ? "" : "s"} before this one` : "");
-    for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5 + (k === "fg3" && fw ? 0.5 : 0), `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}${fewSay(k)}`, k, { table: runTable(k, p) });
+    for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5 + (k === "fg3" && fw ? 0.5 : 0), `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k], p.name)}${fewSay(k)}`, k, { table: runTable(k, p) });
     // 0.81 (the user, 11/16: a time limit "disregards players who are injured for weeks at a time between games"):
     // the run counts attempts, and it is a line when it fits in SHOTS.fg3Games of his own games or fewer, however
     // far apart those games were. A player who takes a three every other game never gets there; a shooter back
@@ -829,6 +830,8 @@ export function ironLines(featlive, listed, teams, today) {
 export function labelled(tag, text) {
   const t = String(text || ""), g = String(tag || "");
   if (!g) return t;
+  // 0.370.135 (the 12/21 to 12/26 reviews: "All-time series: All-time: the Hawks lead the Hornets 76-68")
+  if (/^All-time series/.test(g) && t.startsWith("All-time: ")) return `${g}: ${t.slice(10)}`;
   if (t.toLowerCase().startsWith(`${g.toLowerCase()}:`) || t.toLowerCase().startsWith(`${g.toLowerCase()} `)) return t;
   const cut = g.lastIndexOf(" · "), name = cut > 0 ? g.slice(cut + 3) : null;
   if (name && t.startsWith(name)) return `${g.slice(0, cut)}: ${t}`;

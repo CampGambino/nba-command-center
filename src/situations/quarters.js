@@ -62,7 +62,7 @@ export function quarterLines(rows, slate = []) {
     const o = opp[t], O = o && T[o];
     if (O && O.gp >= Q_MIN_GP) {
       const oNet = O.q[k].pf - O.q[k].pa, oPlace = bad ? O.rank[k] : n - O.rank[k] + 1;
-      if (oPlace <= 5 && (bad ? oNet > 0 : oNet < 0)) { text += `; tonight's opponent ${o} is ${sg(oNet)} in ${NAMES[k]} quarters (${ord(oPlace)}${bad ? "best" : "worst"})`; score += 0.5; }
+      if (oPlace <= 5 && (bad ? oNet > 0 : oNet < 0)) { text += `; tonight's opponent ${o} is ${sg(oNet)} in ${NAMES[k]} quarters (${oNet > 0 ? "+" : "−"}${Math.abs(oNet / O.gp).toFixed(1)} a game, ${ord(oPlace)}${bad ? "best" : "worst"})`; score += 0.5; }
     }
     out.push({ kind: "qtr", team: t, key: `qtr|${t}|${k}|${bad ? "bad" : "good"}`, text, score: Math.round(score * 100) / 100, rare: place === 1 });
   }

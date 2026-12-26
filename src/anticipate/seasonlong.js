@@ -500,11 +500,11 @@ export function teamNightLines({ rows, date = null, boxKeys = ["fgm", "fga", "fg
   if (before.length < minGames) return [];
   const out = [];
   for (const t of night) for (const [key, verb, noun, val, how] of TEAM_NIGHT) {
-    const v = val(t.b), prev = before.map((x) => ({ ...x, v: val(x.b) })).sort((x, y) => y.v - x.v)[0];
+    const v = val(t.b), prev = before.map((x) => ({ ...x, v: val(x.b) })).sort((x, y) => y.v - x.v)[0], level = before.filter((x) => val(x.b) === prev.v);   // 0.370.135: every game at the mark (12/8 and 12/11 reviews)
     if (!(v >= prev.v) || night.some((o) => o !== t && val(o.b) > v)) continue;
     if (v === prev.v && before.filter((x) => val(x.b) === v).length > 2) continue;   // a mark many games share is no mark
     out.push({ kind: "unique", team: t.team, key: `teamnight|${key}|${t.team}|${d}`, date: d, rare: v > prev.v, score: 3.3 + (v > prev.v ? 0.3 : 0) + (key === "ftmiss" || key === "tov" ? 0.1 : 0),
-      text: `${t.team} ${verb} ${v} ${noun} vs. ${t.opp} (${md(d)}${how ? `; ${how(t.b)}` : ""}${t.ot ? "; overtime" : ""}): ${v > prev.v ? "the most" : "tied for the most"} by any team in a game this season (${v > prev.v ? "was" : "with"} ${prev.team} ${prev.v}, ${md(prev.d)})` });
+      text: `${t.team} ${verb} ${v} ${noun} vs. ${t.opp} (${md(d)}${how ? `; ${how(t.b)}` : ""}${t.ot ? "; overtime" : ""}): ${v > prev.v ? "the most" : "tied for the most"} by any team in a game this season (${v > prev.v ? "was" : "with"} ${level.length > 3 ? `${prev.v}, by ${level.length} teams` : level.map((x) => `${x.team} ${prev.v}, ${md(x.d)}`).join("; ")})` });
   }
   return out;
 }
