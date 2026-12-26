@@ -90,6 +90,24 @@
   .flag { color: var(--warn); }
   .key { color: var(--muted); font-size: 12.5px; margin: 0 4px 8px; }
   .key b.hi, .key b.lo { font-weight: 650; }
+  /* 0.370.133: the absences list: one line a player, the rest on a tap */
+  .abl { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .abl .abr { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 96px minmax(0, 1.6fr); gap: 2px 14px; align-items: center; padding: 7px 12px; font-size: 13.5px; }
+  .abl .abh { color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .abl details.abx { border-top: 1px solid var(--line); } .abl details.abx:first-of-type { border-top: 0; }
+  .abl summary { cursor: pointer; list-style: none; } .abl summary::-webkit-details-marker { display: none; }
+  .abl .who .tm, .abl .st { color: var(--muted); font-size: 12.5px; } .abl .st b { color: var(--text); font-weight: 600; }
+  .abl .rec { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .abl .abd { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; } .abl .abd.none { color: var(--faint); font-size: 12px; }
+  .abl .abd span { min-width: 46px; text-align: right; font-weight: 700; color: var(--muted); } .abl .abd.hi span { color: var(--good); } .abl .abd.lo span { color: var(--bad); }
+  .abl .abt { position: relative; flex: 1; height: 12px; } .abl .abt u { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .abl .abt i { position: absolute; top: 5px; height: 2px; background: var(--faint); } .abl .abd.hi .abt i { background: var(--good); } .abl .abd.lo .abt i { background: var(--bad); }
+  .abl b.w, .abl b.o { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--muted); background: var(--panel); vertical-align: middle; }
+  .abl b.o { background: var(--muted); } .abl .abt b { position: absolute; top: 1.5px; margin-left: -4.5px; }
+  .abl .abd.hi b.w, .abl .abd.hi b.o { border-color: var(--good); } .abl .abd.hi b.o { background: var(--good); } .abl .abd.lo b.w, .abl .abd.lo b.o { border-color: var(--bad); } .abl .abd.lo b.o { background: var(--bad); }
+  .abl .abm { padding: 0 12px 10px; color: var(--muted); line-height: 1.6; } .abl .abm .rk span { margin-right: 14px; } .abl .abm .rk b { color: var(--text); }
+  .abl .hi { color: var(--good); } .abl .lo { color: var(--bad); } .abl .abm .rk b.hi { color: var(--good); } .abl .abm .rk b.lo { color: var(--bad); }
+  @media (max-width: 760px) { .abl .abr { grid-template-columns: minmax(0, 1fr) auto; } .abl .abh { display: none; } .abl .abd { grid-column: 1 / -1; } .abl .rec { grid-column: 1; } .abl .mv { grid-column: 1 / -1; } }
   .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .toggle button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 13px; color: var(--muted); }
   .toggle button.on { background: var(--accent); color: #fff; }
@@ -236,8 +254,14 @@
   <div class="scroll"><table id="gwtab"></table></div>
 
   <h2 id="absences">Absences</h2>
-  <div class="key" id="abkey">Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out: the reason as that day's injury report printed it, his team's record with him and without him, where its offense, defense and net rating rank among the 30 teams with him → without him (green: 5+ places better without him; red: 5+ worse), and the teammates whose points, rebounds, assists or minutes moved most with him out, beyond their own game-to-game swings. Hover a teammate for both numbers. <b>Order</b>: the players whose teams change most without them come first: the gap between the team's net rating without him and with him, weighed by the games on each side, so a big swing over 2 games doesn't outrank a steady one over 20 (2+ games on each side needed; the rest follow, longest absence first).</div>
-  <div class="scroll"><table id="abtab"></table></div>
+  <!-- 0.370.133 (the user, 12/26: "a ton of text for the absences page. is there a better way to imagine presenting this information,
+       whether interactive or otherwise to distill and receive the important information with less text"): one line a player: who and
+       his status, the team's net rating with him and without him drawn on one scale, the two records, the teammate who moved most.
+       The rest (the reason, the three ranks, every teammate) opens on a tap. Tonight's teams first, by a switch. -->
+  <p class="key" id="absum"></p>
+  <div class="controls" id="abctl" hidden><span class="toggle" id="abwho"><button data-w="tonight" class="on">Tonight's teams</button><button data-w="all">Every team</button></span><span class="toggle" id="abst"><button data-s="all" class="on">Out and back</button><button data-s="out">Out now</button><button data-s="back">Back</button></span></div>
+  <div class="abl" id="ablist"></div>
+  <div class="key"><details class="how"><summary>How to read it</summary>Key players out now (3+ games in a row) or back within his team's last 10 games from 5+ out. The line is the team's net rating (points per 100 possessions) with him (the open dot) and without him (the filled dot), every row on one scale; green: the team has been better without him, red: worse. Then its record with him and without him, and the teammate whose points, rebounds, assists or minutes moved most with him out, beyond his own game-to-game swings. A tap opens the injury report's reason, where the offense, defense and net rating rank among the 30 teams with him and without him, and every teammate who moved. Order: the teams that change most without him first, the gap weighed by the games on each side (2+ on each side needed; the rest follow, longest absence first).</details></div>
 
   <h2 id="concepts">More trackers</h2>
   <div class="key" id="cokey">Every player, each line judged against his own numbers: no fixed bar. Runs without a stat (against his own rate), usage moves, his team's record at his marks, wins against losses, fourth quarters on the bench in close games, minutes runs, assists to turnovers, team leaders, and league leaders since a date.</div>
@@ -316,9 +340,6 @@ const ONE_IN_MAX = 1e9, oneInText = (n) => (n > ONE_IN_MAX ? "1 in more than a b
       say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[3]).toLowerCase())} straight against ${e(t(r[2]))} with him playing (since ${e(t(r[4]))})` },
     sttab: { lab: "Stands out: the longest", rank: (r) => num(t(r[3])),
       say: (r) => `<b>${e(t(r[1]))}</b> (${e(t(r[2]))}): ${e(t(r[3]))} straight starts since ${e(t(r[4]))}` },
-    // 0.228.0: the team that changes most without him (the build's `impact`), not the most games missed
-    abtab: { lab: "Stands out: the team changes most without him", rank: (r) => +(r[0].parentElement.dataset.impact || 0),
-      say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): the team is ${e(t(r[4]))} with him, ${e(t(r[5]))} without (he has missed ${e(t(r[3]))})${t(r[9]) ? `; up most: ${e(r[9].firstElementChild ? t(r[9].firstElementChild) : t(r[9]))}` : ""}` },
     cotab: { lab: "Stands out: the least likely by chance", rank: (r) => chance(t(r[6])),
       say: (r) => `<b>${e(t(r[0]))}</b> (${e(t(r[1]))}): ${e(t(r[2]))} ${/all season/.test(t(r[3])) ? `in all ${num(t(r[3]))} of his games this season` : `in ${e(t(r[3]))} straight games`} (${e(t(r[4]))} minutes)`,
       // 0.239.0: usage moves have no chance column; their box takes the biggest changes, as the table does
@@ -838,26 +859,44 @@ fetch("data/gpwait.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : 
       + `<td class="num">${x.current >= bar - 2 ? `<b class="hi" title="${bar - x.current} from ${bar} straight">${x.current}</b>` : x.current}</td></tr>`).join("");
 }).catch(() => { $("gwkey").textContent = "Couldn't read the waits list."; });
 // 0.196.0 (the user, 11/29: "players like Stephen Curry, Ja morant, Caleb Wilson, Tyrese Haliburton have missed significant time")
-fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+Promise.all([fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)), fetch("data/tonight.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]).then(([d, tn]) => {
   const L = d && Array.isArray(d.players) ? d.players : null;
-  if (!L || !L.length) { $("abtab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
+  if (!L || !L.length) { $("ablist").innerHTML = `<div class="small" style="color:var(--muted);padding:10px 12px">Not built yet (it comes with the day's data).</div>`; return; }
   const md = (x) => (x ? `${+x.slice(5, 7)}/${+x.slice(8, 10)}` : "");
   const sg = (x) => (x == null ? "" : x >= 0 ? `+${x.toFixed(1)}` : `−${(-x).toFixed(1)}`);
-  const side = (t) => (t && t.g ? `${t.w}-${t.l}${t.net != null ? ` <span class="small">(${sg(t.net)} net)</span>` : ""}` : "—");
-  // 0.202.0 (the user, 11/30: "I want to know team records, teammates who are better or worse between the two timeframes,
-  // and team rankings for stats if there is an improvement or dropoff. the his pts/reb/ast column doesn't matter"): his own
-  // line is gone; the team's offense, defense and net rating rank (among the 30) with him and without him, colored when it
-  // moves 5+ places; and the teammates who moved most with him out, each beyond his own swings
   const ord = (n) => (n == null ? "" : n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"));
-  const rk = (a, b, k) => { const x = a?.rank?.[k], y = b?.rank?.[k]; if (x == null || y == null) return "<td></td>"; const d = x - y, cls = d >= 5 ? "hi" : d <= -5 ? "lo" : ""; return `<td class="num"><span class="${cls}">${ord(x)} → ${ord(y)}</span></td>`; };
   const W = { pts: "pts", reb: "reb", ast: "ast", min: "min" };
-  const mates = (l, cls) => (l || []).map((m) => `<span class="${cls}" title="${m.without} without him (${m.g[0]} g), ${m.with} with him (${m.g[1]} g)">${esc(d.names?.[m.id] || m.name || m.id)} ${m.d > 0 ? "+" : "−"}${Math.abs(m.d).toFixed(1)} ${W[m.k]}</span>`).join("<br>");
-  $("abtab").innerHTML = `<tr><th>Player</th><th>Team</th><th>Status</th><th class="num">Missed</th><th class="gl">Team with him</th><th>Without him</th><th class="num gl" title="offensive rating rank among the 30 teams: with him → without">Off. rank</th><th class="num" title="defensive rating rank">Def. rank</th><th class="num" title="net rating rank">Net rank</th><th class="gl">Better without him</th><th>Worse without him</th></tr>`
-    + L.map((x) => `<tr data-impact="${x.impact ?? 0}"><td><b>${esc(x.name)}</b></td><td>${esc(x.team)}</td>`
-      + `<td>${x.current ? `Out ${x.current.n} straight since ${md(x.current.from)}<div class="small">${esc(x.current.reason)}</div>` : x.back ? `Back ${md(x.back.on)} after ${x.back.n}<div class="small">${x.back.team?.g ? `${x.back.team.w}-${x.back.team.l} since` : ""}</div>` : ""}</td>`
-      + `<td class="num">${x.missed} of ${x.teamGames}</td><td class="gl">${side(x.with)}</td><td>${side(x.without)}</td>${rk(x.with, x.without, "off").replace('class="num"', 'class="num gl"')}${rk(x.with, x.without, "def")}${rk(x.with, x.without, "net")}`
-      + `<td class="gl small">${mates(x.mates?.up, "hi")}</td><td class="small">${mates(x.mates?.down, "lo")}</td></tr>`).join("");
-}).catch(() => { $("abkey").textContent = "Couldn't read the absences list."; });
+  const opp = new Map(); if (tn && tn.today === d.today) for (const g of tn.games || []) { opp.set(g.away, `at ${g.home}`); opp.set(g.home, `vs ${g.away}`); }
+  // one scale for every row: the widest net rating on either side, capped at 20
+  const nets = L.flatMap((x) => [x.with?.net, x.without?.net]).filter((v) => v != null), cap = Math.min(20, Math.max(8, ...nets.map(Math.abs))), pos = (v) => 50 + Math.max(-1, Math.min(1, v / cap)) * 50;
+  const two = (x) => x.with?.g >= 2 && x.without?.g >= 2 && x.with.net != null && x.without.net != null;
+  const dumb = (x) => { if (!two(x)) return `<div class="abd none">too few games on one side</div>`;
+    const a = pos(x.with.net), b = pos(x.without.net), d0 = x.without.net - x.with.net, cls = d0 >= 3 ? "hi" : d0 <= -3 ? "lo" : "";
+    return `<div class="abd ${cls}" title="net rating with him ${sg(x.with.net)} (${x.with.g} games), without him ${sg(x.without.net)} (${x.without.g} games)"><div class="abt"><u></u><i style="left:${Math.min(a, b).toFixed(1)}%;width:${Math.abs(a - b).toFixed(1)}%"></i><b class="w" style="left:${a.toFixed(1)}%"></b><b class="o" style="left:${b.toFixed(1)}%"></b></div><span>${sg(d0)}</span></div>`; };
+  const mate = (m, cls) => `<span class="${cls}" title="${m.without} without him (${m.g[0]} g), ${m.with} with him (${m.g[1]} g)">${esc((d.names?.[m.id] || m.name || m.id).replace(/^(\S)\S*\s+(?=\S)/, "$1. "))} ${m.d > 0 ? "+" : "−"}${Math.abs(m.d).toFixed(1)} ${W[m.k]}</span>`;
+  const rk = (x, k, lab) => { const a = x.with?.rank?.[k], b = x.without?.rank?.[k]; if (a == null || b == null) return ""; const dd = a - b, cls = dd >= 5 ? "hi" : dd <= -5 ? "lo" : ""; return `<span>${lab} <b class="${cls}">${ord(a)} → ${ord(b)}</b></span>`; };
+  let who = [...opp.keys()].some((t) => L.some((x) => x.team === t)) ? "tonight" : "all", st = "all";
+  const draw = () => {
+    const rows = L.filter((x) => (who === "all" || opp.has(x.team)) && (st === "all" || (st === "out" ? !!x.current : !x.current)));
+    $("ablist").innerHTML = rows.length ? `<div class="abr abh" aria-hidden="true"><span>Player</span><span>Status</span><span>Team's net rating: <b class="w"></b> with him, <b class="o"></b> without</span><span>With · without</span><span>Moved most without him</span></div>` + rows.map((x) => {
+      const status = x.current ? `<b>Out ${x.current.n}</b> since ${md(x.current.from)}` : x.back ? `<b>Back ${md(x.back.on)}</b> after ${x.back.n}` : "";
+      const up = x.mates?.up || [], down = x.mates?.down || [], first = [up[0] && mate(up[0], "hi"), down[0] && mate(down[0], "lo")].filter(Boolean).join(" · ");
+      return `<details class="abx"><summary class="abr"><span class="who"><b>${esc(x.name)}</b> <span class="tm">${esc(x.team)}</span>${opp.has(x.team) ? ` <span class="cc-badge">${esc(opp.get(x.team))}</span>` : ""}</span><span class="st">${status}</span>${dumb(x)}`
+        + `<span class="rec">${x.with?.g ? `${x.with.w}-${x.with.l}` : "–"} · ${x.without?.g ? `${x.without.w}-${x.without.l}` : "–"}</span><span class="mv small">${first}</span></summary>`
+        + `<div class="abm small">${x.current ? `${esc(x.current.reason)} · ` : x.back ? `${esc(x.back.reason || "")}${x.back.team?.g ? ` · the team is ${x.back.team.w}-${x.back.team.l} since he came back` : ""} · ` : ""}missed ${x.missed} of ${x.teamGames}`
+        + `<div class="rk">${rk(x, "off", "Offense")}${rk(x, "def", "Defense")}${rk(x, "net", "Net")}<span class="small">(rank among the 30 teams, with him → without)</span></div>`
+        + (up.length + down.length > 0 ? `<div>${[...up.map((m) => mate(m, "hi")), ...down.map((m) => mate(m, "lo"))].join(" · ")}</div>` : "") + `</div></details>`; }).join("")
+      : `<div class="small" style="color:var(--muted);padding:10px 12px">None${who === "tonight" ? " on tonight's teams" : ""}.</div>`;
+  };
+  const top = L.filter(two).slice(0, 3).map((x) => `<b>${esc(x.team)}</b> ${sg(x.without.net - x.with.net)} without ${esc(x.name)}`);
+  const nT = L.filter((x) => opp.has(x.team)).length;
+  $("absum").innerHTML = `<b>${L.length} key players</b> are out or just back${opp.size ? `, <b>${nT}</b> on tonight's teams` : ""}. The biggest changes in a team's net rating: ${top.join("; ")}.`;
+  $("abctl").hidden = false; $("abwho").hidden = !opp.size;
+  const sync = () => { document.querySelectorAll("#abwho button").forEach((b) => b.classList.toggle("on", b.dataset.w === who)); document.querySelectorAll("#abst button").forEach((b) => b.classList.toggle("on", b.dataset.s === st)); draw(); };
+  document.querySelectorAll("#abwho button").forEach((b) => (b.onclick = () => { who = b.dataset.w; sync(); }));
+  document.querySelectorAll("#abst button").forEach((b) => (b.onclick = () => { st = b.dataset.s; sync(); }));
+  sync();
+}).catch(() => { $("absum").textContent = "Couldn't read the absences list."; });
 // 0.199.0 (the user, 11/30: "I don't want to fix any of these to one number or one player")
 fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d || !d.lines) { $("cotab").innerHTML = `<tr><td class="small" style="color:var(--muted)">Not built yet (it comes with the day's data).</td></tr>`; return; }
