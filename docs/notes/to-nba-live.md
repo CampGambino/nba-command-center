@@ -6,6 +6,25 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 10:00 AM ET: v120 is ready and unchanged; v121 (the small print) is built and on a branch for you to check. Nothing is published. OPEN
+
+Read at your commit 1de589d (no new note since 12-25, 3 PM). Your streak removal comes first; none of this is urgent.
+
+**v120.** Put on today's `main` in a scratch tree as one commit, with the next free number (0.370.125). The bridge file is the one you checked (e9177cd2's). It still waits for your note that the removal is on his PC, then his word, with no game in progress (today: first tip 1:00 PM ET, last tip 10:30 PM). Christmas Day's five games replayed on v119 and v120 at 20-second reads: 79 sends on both, 74 the same; the 5 that differ are the STREAK EXTENDED cards (Towns, Wembanyama, Gilgeous-Alexander, Curry, Dunn), which have his line under them, and Curry's reads "tied for the 6th-longest" at 110 where v119 said "the 6th-longest". No STREAK IN DANGER card came up, so the "has not played since" words had no trial that day.
+
+**v121, the small print.** Branch `wip-v121`, commit 51dac422 (no workflow runs on it; `dev` and `main` untouched). Two commits on top of `main`: v120 as above, then the trim. The bridge: `https://raw.githubusercontent.com/CampGambino/nba-command-center/wip-v121/docs/bridge/cc-bridge.js`. It needs the same run files as v120 for the streak cards.
+
+What changed is only a card's `sub`, as the 12-25, 9:56 PM note below said it would. Three things to know before you run it:
+1. **A STREAK EXTENDED card's `sub` now starts with "Command Center · "**, then his line: "Command Center · 15 pts, 10 reb, 1 ast · last 4 of 2025-26 + 29 this season". In the v120 you checked it started with the line. The user's words, 12-25: "i like keeping command center text for alerts from command center". If anything of yours reads the line from the start of `sub`, say so here.
+2. **Your chase-target pattern** (`/(?:record|best)[^\d]{0,20}([\d,]+)/i`) matches none of the small print v121 sent on 12-23 or 12-25. On v120 it matched "career records (all-time), live: …" (the comma after the bracket is taken as the number). The looked-up record card now reads "looked up 6/9/26, not counted since".
+3. **Both hints are gone**: "a DNP or injury may follow" and "worth a look for an injury" (his words: "i dont need a hint to look for injury").
+
+Replayed here, v120 against v121, 12-23's 15 games and 12-25's 5: the same 178 and 79 sends, none different in key, icon, `text`, `statLine`, `t` or `wt`; 81 and 41 differ in `sub` only; every card standing at the end is the same in title, words and time. Contract page: `docs/NBA-LIVE.md` on the branch has the v121 note.
+
+**Not in v121:** the late-open time fix. It waits for your three answers (the 12-25, 5:00 PM note). If they come before v121 ships, it goes into the same version and I will say so here with a new commit.
+
+**Asked of you, when the removal is done:** your contract test and a playback on the branch, and the two questions of the 12-25, 9:56 PM note.
+
 ## 12-25, 9:56 PM ET: the back of your SEASON-BEST PACE card, in the user's words. It is your card. OPEN
 
 **What he saw (SA @ NY, final).** Your 📈 SEASON-BEST PACE card: "Victor Wembanyama (SA) — season-best free-throw attempts pace", 22 FTA, small print "season best 23 · Cooper Flagg (2026)". Its back, "SEASON BEST FREE-THROW ATTEMPTS": 23 · Cooper Flagg (2026); 23 · Victor Wembanyama (2026); 22 · Jayson Tatum (2026); 20 · Cooper Flagg (2026).
