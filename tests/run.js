@@ -4029,7 +4029,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 120;/.test(br) && /\{"version": 120\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 121;/.test(br) && /\{"version": 121\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -6617,8 +6617,8 @@ await bridgeChecks(ok, root);
     && real.rows.every((r, i, a) => !i || a[i - 1][3] >= r[3]) && /tools\/feat-board-ours\.mjs/.test(fs.readFileSync(path.join(root, "src", "data", "feat-boards-2026-11-22.json"), "utf8")),
     "feat boards (0.142.1; 0.149.0: every game on file; 0.211.0: since 1983-84, when blocks are whole): the 25-5-3 board is ours, Wembanyama 15 through 12/1; Durant's 8 is no longer \"at least\"");
   const B = fs.readFileSync(path.join(root, "docs", "bridge", "cc-bridge.js"), "utf8");
-  ok(/b\.from === "ours" \? "regular season since "/.test(B) && /atLeast: !!r\.atLeast/.test(B) && /\(r\.al \? "\+" : ""\)/.test(B) && /since: b\.since, rows: rows/.test(B),
-    "bridge v29.1: an \"ours\" board's card names our box scores since 1993-94, its back shows \"8+\", and the rules see which counts may be short");
+  ok(/b\.from === "ours" \? "since " \+/.test(B) && /atLeast: !!r\.atLeast/.test(B) && /\(r\.al \? "\+" : ""\)/.test(B) && /since: b\.since, rows: rows/.test(B),
+    "bridge v29.1 (v121: the small print is \"since 1993-94\"; it named our box scores): an \"ours\" board's card says since when, its back shows \"8+\", and the rules see which counts may be short");
 }
 
 // ---------- 0.141.14: the Worker's saved data, backed up (tools/kv-backup.mjs, .github/workflows/kv-backup.yml) ----------
