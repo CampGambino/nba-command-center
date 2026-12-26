@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.130 (2026-12-26): a run off the bench is counted off the bench, and says the run in all games
+
+- **What:** `src/notes/facts.js`: `statedStreak` reads a run's condition ("off the bench", "as a reserve", "as a starter") into `part`, with its own key (`pts10|bench`); `streakInBox` counts such a run over those games only, back from the last of them, and also over every game he has played; `checkStreaks` adds "14 straight in all games (11/23 to 12/23), starts included." when the whole run is the longer one. The parser also reads "12 consecutive games of double-digit scoring" and "scored in double figures in N straight games" as 10+ points, and a run called career-long, season-long or a record before its count ("in a career-long 14 consecutive games"). A file with no starter column, or a line that names both the bench and starts, leaves the count the notes' own. A run off the bench against one team is not counted.
+- **Why:** the user, 12/26, of the Bulls' "Jones has also tallied 12 consecutive games of double-digit scoring off the bench during this span": "basketball reference game log shows 14 straight games, so the this span in the note is hindering the total length of the streak". Both numbers are right: Tre Jones has 14 straight games of 10+ points (11/23 to 12/23) and started two of them (11/28, 12/7). Neither line had been checked: both read "Streak · N (notes)".
+- **Test:** 1 new in `tests/run.js`; 1,961 checks without the notes PDFs.
+- **Measured:** the notes read and the build run on 12/26 before and after: of 257 notes lines from 16 teams, these two change and no other. "Streak · 12 (notes)" became "Active streak · 12" with the 14 beside it and stayed 41st of 749; "Streak · 14 (notes)" became "Active streak · 14" and went from 183rd to 55th, the score every checked active run gets. The first 50 are the same lines in the same places.
+- **Unproven / not done:** one team's notes and one player. "N straight starts with …" is still not read as a run. A run at home or on the road is still not counted.
+
 ## 0.370.129 (2026-12-26): a run of made shots opens to this season's longest runs
 
 - **What:** `src/anticipate/tonight.js` `shotLines`: the line for a run of made field goals, threes or free throws carries a table: this season's ten longest runs of that shot (`flowstats.json` `shots.best`), longest first, his own run marked (and put in its place when the list does not have it), the NBA record as the last row. `scripts/situations.js` puts such a table in `tables.json` and finds it by the line's words, as it does for the other lines' tables.

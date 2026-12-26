@@ -16880,6 +16880,30 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(JSON.stringify(kept118) === '["DEN","MIA"]', "a stretch beside a turn (0.370.118): the span gives way when the team's turn line tells the same stretch (\"is 3-9 since 11/27\", which the old rule read as starting 11/2) or one that began inside it (\"5-2 since 12/10\" inside \"8-12 in their last 20\"); it stays when the turn began weeks before the span and for a team with no turn line", JSON.stringify(kept118));
 }
 
+// 0.370.130 (the user, 12/26, of Tre Jones's "12 consecutive games of double-digit scoring off the bench during this span" beside
+// 14 straight in his game log: "the this span in the note is hindering the total length of the streak"): a run off the bench
+// is counted over his games off the bench, keeps its own key beside the plain run, and says the run over every game.
+{
+  const F130 = await import("../src/notes/facts.js");
+  const keys = ["starter", "min", "pts"], row = (s, p) => [s, 25, p];
+  // newest last: a miss, then 14 straight with two starts inside
+  const seq = [[0, 9], [0, 16], [0, 10], [1, 19], [0, 16], [0, 13], [1, 10], [0, 17], [0, 11], [0, 13], [0, 13], [0, 15], [0, 23], [0, 12], [0, 15]];
+  const box130 = { keys, names: { 7: "Tre Jones" }, games: seq.map(([s, p], i) => ({ d: `2026-12-${String(i + 1).padStart(2, "0")}`, pl: { 7: row(s, p) } })) };
+  const bench = "Jones has also tallied 12 consecutive games of double-digit scoring off the bench during this span, which is the longest such streak among NBA reserves this season.";
+  const all = "Has scored 10-plus points in a career-long 14 consecutive games (12/2-12/15).";
+  const sb = F130.statedStreak(bench), sa = F130.statedStreak(all);
+  const L = [bench, all, "Has scored 10+ points in 15 straight games off the bench."].map((text) => ({ text, playerId: "7", type: "streak", tag: "Active streak" }));
+  F130.checkStreaks(L, box130);
+  ok(sb?.n === 12 && sb.key === "pts10|bench" && sa?.n === 14 && sa.key === "pts10"
+    && L[0].streakNow.now === 12 && /^14 straight in all games \(12\/2 to 12\/15\), starts included\.$/.test(L[0].hook?.text || "") && L[0].tag === "Active streak"
+    && L[1].streakNow.now === 14 && !L[1].hook
+    && L[2].tag === "Streak over" && /the box scores have 12/.test(L[2].hook.text)
+    && F130.statedStreak("Has scored 10+ points off the bench in five straight games as a starter.") === null
+    && F130.streakInBox({ keys: ["min", "pts"], names: {}, games: box130.games.map((g) => ({ d: g.d, pl: { 7: [25, 12] } })) }, "7", sb) === null,
+    "a run off the bench (0.370.130): counted over his games off the bench (12 across two starts), with its own key so it is not an older count of the plain run, and the run over every game said beside it (14); a file with no starter column leaves it unchecked",
+    JSON.stringify([sb?.key, sa?.key, L.map((l) => [l.tag, l.streakNow, l.hook?.text])]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

@@ -1693,7 +1693,9 @@ const COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ei
 const CNT = `(\\d{1,3}(?:st|nd|rd|th)?|${Object.keys(COUNT).join("|")})`;
 const countOf = (w) => COUNT[w.toLowerCase()] ?? (parseInt(w, 10) || null);
 const RUN = "(?:consecutive|straight)";
-const SPAN = `(?:each of )?(?:his |her |the )?(?:first |last |past )?${CNT} ${RUN} (?:games|contests|outings)`;
+// 0.370.130 (the 12/26 review, item 9: Chicago's "Has scored 10-plus points in a career-long 14 consecutive games (11/23-12/23)"
+// read as nothing to check): the run may be called career-long, season-long or a record before its count
+const SPAN = `(?:each of )?(?:his |her |the |an? )?(?:(?:career|season)-(?:long|high|best|longest) |(?:franchise|team|club)-record )?(?:first |last |past )?${CNT} ${RUN} (?:games|contests|outings)`;
 const STREAK_STAT = "(points?|rebounds?|assists?|steals?|blocks?|three-pointers|3-pointers|threes)";
 const DOUBLES = [["dd", "double-doubles?", 2], ["td", "triple-doubles?", 3]];
 // 0.145.0: "made three three-pointers for the third straight game", "recorded a double-double for the fifth consecutive
@@ -1777,7 +1779,23 @@ const MON_DAY = "(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}|\\d{1,2}\
 export const PAREN_SPAN = new RegExp(`\\(\\s*${MON_DAY}(?:,? (?:19|20)\\d\\d)?\\s*(?:[-–]|to|through)\\s*(?:(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\\.? )?\\d{1,2}(?:\\/\\d{1,2}(?:\\/\\d{2,4})?)?(?:,? (?:19|20)\\d\\d)?\\s*\\)`, "i");
 /** A finished run: "from Oct. 30-Nov. 24 …", or a past-tense telling with its dates in brackets. */
 export const closedSpan = (t) => CLOSED_SPAN.test(t) || (PAREN_SPAN.test(t) && !PRESENT.test(t));
+// 0.370.130 (the 12/26 review, item 9, the user of Tre Jones's "12 consecutive games of double-digit scoring off the bench
+// during this span" beside 14 straight in his game log: "the this span in the note is hindering the total length of the
+// streak"): a run "off the bench" or "as a starter" is a run over those games only (the Bulls count 12 across two starts),
+// so it is counted there, it has its own key (it is not an older count of the plain run), and the line says both.
+const RUN_BENCH = /\boff the bench\b|\bas a (?:reserve|sub(?:stitute)?)\b|\bin a (?:reserve|bench) role\b/i;
+const RUN_STARTS = /\bas a starter\b|\bin (?:his|her) starts\b/i;
 export function statedStreak(text) {
+  const st = statedRun(text);
+  if (!st) return st;
+  const t = plain(text), bench = RUN_BENCH.test(t), starts = RUN_STARTS.test(t);
+  if (bench && starts) return null;   // both named: whose games the count is over can't be told
+  if (bench) st.part = { key: "bench", say: "off the bench", test: (row, k) => k.starter != null && row[k.starter] !== 1 };
+  if (starts) st.part = { key: "starts", say: "as a starter", test: (row, k) => k.starter != null && row[k.starter] === 1 };
+  if (st.part) { st.key = `${st.key}|${st.part.key}`; st.label = `${st.label} ${st.part.say}`; }
+  return st;
+}
+function statedRun(text) {
   const t = plain(text);
   if (/\b(?:snapped|ended|came to an end|was halted|last season|in 20(?:0\d|1\d|2[0-5])-\d\d)\b/i.test(t) || closedSpan(t)) return null;
   // 0.145.0: "Made three three-pointers for the third straight game, tying the longest streak of his career." (WAS notes,
@@ -1826,6 +1844,8 @@ export function statedStreak(text) {
   if (!n && (m = t.match(new RegExp(`\\b${CNT} ${RUN} (\\d{1,2})-(point|rebound|assist) games`, "i")))) { n = countOf(m[1]); min = +m[2]; word = m[3]; }
   // 0.159.0: "extending his 10+ point streak to all 14 games to start the season" (Minnesota, 11/23, by then 18)
   if (!n && (m = t.match(new RegExp(`\\b(\\d{1,2})(?:\\+|-plus)[- ](point|rebound|assist|steal|block)s? streak to (?:all )?${CNT} (?:${RUN} )?(?:games|contests)`, "i")))) { min = +m[1]; word = m[2]; n = countOf(m[3]); }
+  // 0.370.130: "12 consecutive games of double-digit scoring", "scored in double figures in 12 straight games": 10+ points
+  if (!n && ((m = t.match(new RegExp(`\\b${CNT} ${RUN} (?:games|contests|outings) (?:of|with) double-(?:digit|figure) scoring\\b`, "i"))) || (m = t.match(new RegExp(`\\b(?:scored|scoring|reached|finished) in double[- ](?:figures|digits) in ${SPAN}`, "i"))))) { n = countOf(m[1]); min = 10; word = "point"; }
   const stat = word && statKey(/^3|three/i.test(word) ? "threes" : word.replace(/s$/, "") + "s");
   if (!n || !min || !stat) return null;
   return { n, key: `${stat}${min}`, label: `games with ${min}+ ${WORD[stat]}`, test: (row, k) => row[k[stat]] >= min };
@@ -1854,9 +1874,13 @@ export function streakInBox(box, playerId, stated) {
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
   const played = (box.games || []).filter((g) => g.pl?.[playerId]?.[k.min] > 0 || (g.z || []).includes(String(playerId))).sort((a, b) => (a.d < b.d ? -1 : 1));   // 0.145.0: z
   if (!played.length) return null;
-  let now = 0;
-  for (let i = played.length - 1; i >= 0 && stated.test(played[i].pl[playerId], k); i--) now++;
-  return { now, last: played[played.length - 1].d, all: now === played.length };
+  // 0.370.130: a run over part of his games (off the bench, as a starter) is counted over those games, back from the last
+  // of them; `whole` is the same run counted over every game he has played, and `from` its first night
+  const of = stated.part ? played.filter((g) => g.pl?.[playerId] && stated.part.test(g.pl[playerId], k)) : played;
+  if (!of.length) return null;
+  const back = (G) => { let n = 0; for (let i = G.length - 1; i >= 0 && G[i].pl?.[playerId] && stated.test(G[i].pl[playerId], k); i--) n++; return n; };
+  const now = back(of), whole = stated.part ? back(played) : null;
+  return { now, last: of[of.length - 1].d, all: now === of.length, ...(stated.part ? { whole, wholeFrom: whole ? played[played.length - whole].d : null, wholeLast: played[played.length - 1].d } : {}) };
 }
 
 /**
@@ -1972,7 +1996,7 @@ const START_RUN = /\bto (?:start|open|begin) (?:a|the|this|his|her) (?:season|ca
 export function firstMiss(box, playerId, st) {
   const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i]));
   if (k.min == null) return null;
-  const played = (box.games || []).filter((g) => g.pl?.[playerId]?.[k.min] > 0).sort((a, b) => (a.d < b.d ? -1 : 1)).slice(0, st.n);
+  const played = (box.games || []).filter((g) => g.pl?.[playerId]?.[k.min] > 0 && (!st.part || st.part.test(g.pl[playerId], k))).sort((a, b) => (a.d < b.d ? -1 : 1)).slice(0, st.n);   // 0.370.130: a part's run, over that part's games
   const i = played.findIndex((g) => !st.test(g.pl[playerId], k));
   return i < 0 ? null : { game: i + 1, d: played[i].d };
 }
@@ -2007,8 +2031,13 @@ export function checkStreaks(lines, box, cbox = null, past = null) {
     // "Streak over" with "the box scores have 4", counted over his last games against everyone; its rule: "A streak 'against a
     // team' is counted over his games against that team"): a run against one team is counted over his games against it, this
     // season's and his career logs' (every regular-season game of his career)
-    const vs = vsTeamOf(l.text), at = st && (vs ? streakVs(String(l.playerId), st, vs, { box, cbox }) : streakInBox(box, String(l.playerId), st));
+    const vs = vsTeamOf(l.text);
+    if (vs && st.part) continue;   // 0.370.130: a run off the bench against one team is not counted here; the line keeps the notes' count
+    const at = st && (vs ? streakVs(String(l.playerId), st, vs, { box, cbox }) : streakInBox(box, String(l.playerId), st));
     if (!at) continue;
+    // 0.370.130: the same run over every game he has played, when it is longer than the part's ("12 off the bench; 14 in all")
+    const inAll = st.part && at.whole > at.now && at.wholeLast === at.last ? ` ${at.whole} straight in all games (${md(at.wholeFrom)} to ${md(at.wholeLast)}), ${st.part.key === "bench" ? "starts" : "games off the bench"} included.` : "";
+    if (inAll) l.runInAll = { n: at.whole, from: at.wholeFrom };
     if (vs) st.label = `${st.label} against ${TEAMS[vs] ? `the ${TEAMS[vs].nick}` : vs}`;
     l.streakNow = { key: st.key, said: st.n, now: at.now, ...(vs ? { vs } : {}) };
     // 0.113: the box scores have it SHORTER than the notes: the streak is over (or the line is a recap of an older
@@ -2019,10 +2048,10 @@ export function checkStreaks(lines, box, cbox = null, past = null) {
       l.hook = { text: `Not active: the notes say ${st.n} straight ${st.label.replace(/^games with /, "with ")}; the box scores have ${at.now} through ${md(at.last)}.`, live: false };
       continue;
     }
-    if (at.now === st.n) continue;
+    if (at.now === st.n) { if (inAll) l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${inAll.trim()}` } : { text: inAll.trim(), live: true }; continue; }
     const ranked = /\b(?:ranks?|tied|tying|longest|most|history|record)\b/i.test(plain(l.text));
     l.tag = `Now ${at.now} straight`;
-    l.hook = { text: `The notes are behind: the box scores have it at ${at.now} straight ${st.label.replace(/^games with /, "with ")} through ${md(at.last)}${at.all ? " (every game he has played this season)" : ""}${ranked ? ", so where this line ranks it is out of date" : ""}.`, live: true };
+    l.hook = { text: `The notes are behind: the box scores have it at ${at.now} straight ${st.label.replace(/^games with /, "with ")} through ${md(at.last)}${at.all ? " (every game he has played this season)" : ""}${ranked ? ", so where this line ranks it is out of date" : ""}.${inAll}`, live: true };
   }
   return lines;
 }
