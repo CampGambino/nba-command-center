@@ -141,6 +141,12 @@ export function openLines({ pg, names = {}, hist, since }) {
 }
 
 // ---------- 9. a home or road start ----------
+/** The 12/26/26 review, finding 4 ("last: the Spurs, 2016-17", with the Warriors 15-2 on the road that season too): every team
+ *  of the latest season that did it. rows: [[tri, season, …]] -> "the Spurs and the Warriors, 2016-17" */
+function lastTeams(rows) {
+  const season = rows.reduce((a, x) => (x[1] > a ? x[1] : a), ""), ts = rows.filter((x) => x[1] === season).map((x) => `the ${nick(x[0])}`).sort();
+  return `${ts.length > 3 ? `${ts.length} teams` : ts.length > 1 ? `${ts.slice(0, -1).join(", ")} and ${ts[ts.length - 1]}` : ts[0]}, ${season}`;
+}
 export const VENUE = { min: 5, most: 20 };
 /** rows: this season. Last night's team games where the home or road record so far is among the best or worst starts on file. */
 export function venueLines({ rows, hist, since }) {
@@ -162,7 +168,7 @@ export function venueLines({ rows, hist, since }) {
       const better = mine === n ? `${good ? "unbeaten" : "winless"} ${where} through ${n}` : `${good ? `${w}-${l} or better` : `${w}-${l} or worse`} ${where} through ${n} games`;
       const fran = fr.length === 0 ? `the ${poss(t)} first since at least ${sinceOf(hist)}` : `the ${poss(t)} first since ${lastF[1]}`;   // 0.204.0: was "a first for the Kings since 1993-94"
       out.push({ kind: "unique", team: t, player: null, date: g.d, key: `venue|${t}|${home}|${g.d}`, score: r2((lg.length <= 3 ? 4.2 : lg.length <= 8 ? 3.8 : 3.4) + (fr.length === 0 ? 0.3 : 0) - (good ? 0 : 0.1)),
-        text: `The ${nick(t)} are ${recText}: ${fran}${lg.length ? `; ${lg.length} team${lg.length === 1 ? "" : "s"} since ${sinceOf(hist)} started ${better} (last: the ${nick(lg.sort((a, b) => b[1].localeCompare(a[1]))[0][0])}, ${lg[0][1]})` : `; no team since ${sinceOf(hist)} started ${better}`}` });
+        text: `The ${nick(t)} are ${recText}: ${fran}${lg.length ? `; ${lg.length} team${lg.length === 1 ? "" : "s"} since ${sinceOf(hist)} started ${better} (last: ${lastTeams(lg)})` : `; no team since ${sinceOf(hist)} started ${better}`}` });
     }
   }
   return out;

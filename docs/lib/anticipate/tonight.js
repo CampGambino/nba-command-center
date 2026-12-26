@@ -1008,7 +1008,7 @@ function contextLines(records, teams, today, stars = null) {
     // A franchise single-season record on pace (src/records/franchiseSeason.js): only the record itself. 0.208.5: the ones that
     // reach the ranked list (recordPace) go there instead of here.
     .concat((records.seasonPace || []).filter((x) => x.place === 1 && teams.has(x.team) && !(records.seasonPace || []).some((y) => y.team === x.team && y.who === x.who && y.stat === x.stat && recordPace(y, stars, today)))
-      .map((x) => ({ team: x.team, player: x.who, kind: "context", text: x.text, score: Math.min(1.9, x.score - 0.2 + (["pts", "reb", "ast"].includes(x.stat) ? 0.1 : 0)) })));
+      .map((x) => ({ team: x.team, player: x.who, kind: "context", text: fullNamed(x), was: x.text, score: Math.min(1.9, x.score - 0.2 + (["pts", "reb", "ast"].includes(x.stat) ? 0.1 : 0)) })));
 }
 /**
  * 0.208.5 (the user, 12/1: "for names like doncic and kobe, those are superstars and it makes sense to know about that. in most
@@ -1034,7 +1034,7 @@ function recordPaceLines(records, teams, stars, today) {
     const k = `${x.team}|${x.who}|${x.stat}`, m = paceMargin(x) ?? 1;
     if (!best.has(k) || m > best.get(k).m) best.set(k, { x, m });
   }
-  return [...best.values()].map(({ x, m }) => ({ team: x.team, player: x.who, kind: "recpace", key: `recpace|${x.team}|${x.who}|${x.stat}`, rare: true, text: x.text,
+  return [...best.values()].map(({ x, m }) => ({ team: x.team, player: x.who, kind: "recpace", key: `recpace|${x.team}|${x.who}|${x.stat}`, rare: true, text: fullNamed(x), was: x.text,
     score: Math.round((3.4 + Math.min(0.6, Math.max(0, m - 1) * 2) + (["pts", "reb", "ast"].includes(x.stat) ? 0.2 : 0) + (lateSeason(today) ? 0.3 : 0)) * 100) / 100 }));
 }
 
@@ -1077,6 +1077,7 @@ export function prepStoryLines(prep, teams, games, today) {
       // 0.263.0: what the ranking's two new parts read (briefing.js): the line's condition is met by tonight's game (a
       // situational split says which side tonight is on: `tonight`), and where its mark sits among the league's
       ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : l.applies === false ? { applies: false } : {}), ...(l.out ? { out: l.out } : {}),
+      ...(l.near ? { near: l.near } : {}),   // 0.370.133: two checkpoints of one team a few days apart (overlaps.js rule R)
       ...(l.mate ? { mate: l.mate } : {}),   // 0.298.0: the teammate a "without" split is about, for tonight's injury report
       ...(l.listOnly ? { listOnly: true } : {}),   // 0.316.0: on the ranked list only, never in a game's card (tonightStorylines)
       ...(typeof l.stat === "string" ? { stat: l.stat } : {}) }));   // 0.264.0: the stat it is about, where the detector names one   // 0.208.6: was, so a reworded line keeps its first-seen date

@@ -180,27 +180,30 @@ export const pairsSearched = (pg) => Object.values(pg || {}).filter((g) => g.len
  * comparing everyone's last 4 games they played in since someone like LaMelo played the last three games after a three-week
  * absence. on the whole, don't be afraid to highlight when players are not only doing better compared to their own stats, but
  * against all other players in a similar category or timeframe"): where a stretch's average stands in the league over the
- * same dates. Everyone is measured over his own team's games in the span, and counts if he played all of them or all but
- * SPAN.miss (the user's ruling of 12/3 on "leads the league since" lines) and at least SPAN.minGames; a player who changed
- * teams inside the span is left out. A place in the first SPAN.top is said in the line and lifts it (SPAN.lift, Claude's sizes).
+ * same dates. Everyone is measured over his own team's games in the span, and counts if he played two-thirds of them (the
+ * "leads the league since" lines' rule, concepts.js sinceNeed) and at least SPAN.minGames; a player who changed teams inside
+ * the span is left out. The 12/26/26 review, finding 5: it was all of them or all but one, so Toumani Camara's 4.4 threes read
+ * "the 2nd-most in the NBA since 12/1" with Stephen Curry at 5.4 in 8 of the Warriors' 11, while his "since 12/12" line went by
+ * two-thirds. `over`: the best average above his that the rule keeps out, which the line names. A place in the first SPAN.top is said in the line and lifts it (SPAN.lift, Claude's sizes).
  */
-export const SPAN = { top: 5, minGames: 2, miss: 1, stats: ["pts", "reb", "ast", "fg3m", "stl", "blk"], lift: [0.6, 0.4, 0.4, 0.2, 0.2] };
+export const SPAN = { top: 5, minGames: 2, share: 2 / 3, overGames: 2, stats: ["pts", "reb", "ast", "fg3m", "stl", "blk"], lift: [0.6, 0.4, 0.4, 0.2, 0.2] };
 export function spanPlace(pg, names, st, from, to, id) {
   const teamDays = {};
   for (const games of Object.values(pg || {})) for (const g of games) if (g.d >= from && g.d <= to) (teamDays[g.team] ??= new Set()).add(g.d);
-  const rows = [];
+  const rows = [], short = [];
   for (const [pid, games] of Object.entries(pg || {})) {
     const span = games.filter((g) => g.d >= from && g.d <= to);
     if (!span.length || new Set(span.map((g) => g.team)).size !== 1) continue;
     const tg = teamDays[span[0].team].size;
-    if (span.length < Math.max(SPAN.minGames, tg - SPAN.miss)) continue;
-    rows.push({ id: pid, name: names[pid] || pid, n: span.length, v: span.reduce((a, g) => a + (st.v(g) || 0), 0) / span.length });
+    const row = { id: pid, name: names[pid] || pid, n: span.length, v: span.reduce((a, g) => a + (st.v(g) || 0), 0) / span.length };
+    if (span.length < Math.max(SPAN.minGames, Math.ceil(SPAN.share * tg - 1e-9))) { if (span.length >= SPAN.overGames) short.push({ ...row, team: span[0].team, tg }); continue; }
+    rows.push(row);
   }
   const me = rows.find((r) => r.id === id);
   if (!me) return null;
   rows.sort((a, b) => b.v - a.v || a.name.localeCompare(b.name));
   const place = 1 + rows.filter((r) => r.v > me.v).length, tied = rows.filter((r) => r.v === me.v && r.id !== id);
-  return { place, of: rows.length, tied: tied.length, top: rows[0], next: rows.find((r) => r.v < me.v) || null };
+  return { place, of: rows.length, tied: tied.length, top: rows[0], next: rows.find((r) => r.v < me.v) || null, over: short.filter((r) => r.v > me.v).sort((a, b) => b.v - a.v)[0] || null };
 }
 const nthMost = (k) => `${k}${k % 100 >= 11 && k % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][k % 10] || "th"}-most`;
 
@@ -219,7 +222,8 @@ export function allShifts(pg, names = {}, teamOf = (id, t) => t, { odds = true }
         const P = spanPlace(pg, names, SHIFT_STATS.find((x) => x.k === s.k), s.now.from, s.now.to, id);
         if (P && P.place <= SPAN.top && !P.tied) {
           s.lg = { place: P.place, of: P.of };
-          s.text += P.place === 1 ? `, the most in the NBA since ${md(s.now.from)}${P.next ? ` (next: ${P.next.name}, ${r1(P.next.v)})` : ""}` : `, the ${nthMost(P.place)} in the NBA since ${md(s.now.from)} (most: ${P.top.name}, ${r1(P.top.v)})`;
+          const over = P.over ? `; under two-thirds of his team's games: ${P.over.name}, ${r1(P.over.v)} in ${P.over.n} of ${P.over.team}'s ${P.over.tg}` : "";
+          s.text += (P.place === 1 ? `, the most in the NBA since ${md(s.now.from)}${P.next ? ` (next: ${P.next.name}, ${r1(P.next.v)})` : ""}` : `, the ${nthMost(P.place)} in the NBA since ${md(s.now.from)} (most: ${P.top.name}, ${r1(P.top.v)})`) + over;
         }
       }
       out.push({ id, name, team, games: games.length, last: games[games.length - 1].d, ...s });

@@ -157,7 +157,7 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       if (backFrom && backIdx >= 0) {
         const before = mine.slice(0, mine.findIndex((x) => x.d >= backFrom.from)).filter((x) => x.played).map((x) => x.ln);
         const after = mine.slice(backIdx).filter((x) => x.played).map((x) => x.ln);
-        entry.back = { from: backFrom.from, to: backFrom.to, n: backFrom.n, reason: reasonOf(backFrom), ...(rotationOf(backFrom) ? { rotation: true } : {}), on: mine[backIdx].d, before: playerSide(before), since: playerSide(after), team: teamSide(mine.slice(backIdx)) };
+        entry.back = { from: backFrom.from, to: backFrom.to, n: backFrom.n, reason: reasonOf(backFrom), ...(rotationOf(backFrom) ? { rotation: true } : {}), on: mine[backIdx].d, before: playerSide(before), since: playerSide(after), team: teamSide(mine.slice(backIdx)), his: teamSide(mine.slice(backIdx).filter((x) => x.played)), sat: mine.slice(backIdx).filter((x) => !x.played).length };
       }
       players.push(entry);
     }
@@ -208,8 +208,9 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
       // list, 9). The user, 12/15, of the 4 games: "4 is a fine enough baseline. three games could be fine too" (the floor stays 3).
       const f1 = (x) => Number(x).toFixed(1);
       const was = `${p.name} since ${b.rotation ? `returning to the rotation (${md(b.on)}, ${b.n} games out of it)` : `returning from his ${b.n}-game absence (${md(b.on)})`}: ${S.pts} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${S.min} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${B.pts}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${B.min} before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since`;
+      // the 12/26/26 review, finding 10 (Ayton, 2 games since 12/18, "the Wizards are 2-2 since"): the record is his games' own
       if (Math.abs(dp) >= 4 || Math.abs(dm) >= 5) prep.push({ kind: "shift", team: p.team, player: p.name, key: `sinceback|${p.id}`, score: r1(2.9 + 0.8 * prom + Math.min(0.6, Math.abs(dp) / 15)), was,
-        text: `${p.name} since ${b.rotation ? `returning to the rotation (${md(b.on)}, ${b.n} games out of it)` : `returning from his ${b.n}-game absence (${md(b.on)})`}: ${f1(S.pts)} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${f1(S.min)} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${f1(B.pts)}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${f1(B.min)} minutes (${pl(B.g, "game")}) before; the ${nick(p.team)} are ${b.team.w}-${b.team.l} since` });
+        text: `${p.name} since ${b.rotation ? `returning to the rotation (${md(b.on)}, ${b.n} games out of it)` : `returning from his ${b.n}-game absence (${md(b.on)})`}: ${f1(S.pts)} points${fgPct(S) ? ` on ${fgPct(S)}` : ""} in ${f1(S.min)} minutes (${pl(S.g, "game")}), ${dp < 0 ? "down" : "up"} from ${f1(B.pts)}${fgPct(B) ? ` on ${fgPct(B)}` : ""} in ${f1(B.min)} minutes (${pl(B.g, "game")}) before; ${b.sat ? `the ${nick(p.team)} are ${b.his.w}-${b.his.l} with him since (he sat ${pl(b.sat, "game")} in that time)` : `the ${nick(p.team)} are ${b.team.w}-${b.team.l} since`}` });
     }
   }
   return { players, last, prep };

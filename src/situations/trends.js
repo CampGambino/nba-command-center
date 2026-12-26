@@ -81,8 +81,13 @@ export function activeStreaks(pg, names = {}, { carry = null, featlive = null, b
       const fromList = n === games.length ? listed.get(`${id}|${key}`) : null;
       const carried = fromList ? Math.max(0, fromList.n - n) : before ? before[0] : 0;
       const total = n + carried;
+      // the 12/26/26 review (and 12/23's, finding 1: Toumani Camara's 7 straight games of 3+ threes, "the longest run of his career (his
+      // longest before: 5)", after 6 to open this season that began with one in April): the longest run of the kind that has ENDED this
+      // season, the games carried in from last season counted on the run that opened it
+      let prior = 0; run = 0;
+      for (let i = 0; i < games.length - n; i++) { if (test(games[i])) { run += 1; prior = Math.max(prior, run + (run === i + 1 ? carry?.players?.[id]?.[key]?.[0] || 0 : 0)); } else run = 0; }
       if (total >= Math.max(min, 2) && n >= 1) {
-        out.push({ id, name: names[id] || id, team: games[games.length - 1].team, key, label, length: total, ofGames: games.length, since: carried ? (before?.[1] || games[0].d) : games[games.length - n].d, last: games[games.length - 1].d, seasonBest: best,
+        out.push({ id, name: names[id] || id, team: games[games.length - 1].team, key, label, length: total, ofGames: games.length, since: carried ? (before?.[1] || games[0].d) : games[games.length - n].d, last: games[games.length - 1].d, seasonBest: best, ...(prior ? { prior } : {}),
           ...(carried ? { thisSeason: n, carried, carriedFrom: fromList ? "list" : "logs", ...(!fromList && before?.[2] ? { atLeast: true } : {}) } : {}),
           ...(bars?.[key] ? { bar: bars[key] } : {}) });   // 0.170.0: how long a run of this kind has to be to be rare (src/records/streakbars.js)
       }

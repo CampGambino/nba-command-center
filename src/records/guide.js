@@ -350,12 +350,17 @@ export function currentRecords({ guide, teamFiles, today = null, tonight = [], s
       // the list may be only part of the whole (the Guide's 300-win coaches; a test's few): the place starts from the Guide's
       // rank of the coach he passes and moves by the listed coaches who crossed his new total since
       const placeAt = (t, v) => { const r0 = guideRank.get(t.name) ?? t.rank; return r0 - board.filter((x) => (guideRank.get(x.name) ?? x.rank) < r0 && x.value <= v).length + board.filter((x) => x !== t && (guideRank.get(x.name) ?? x.rank) >= r0 && x.value > v).length; };
-      const ahead = board.filter((t) => t.value >= now).sort((a, b) => a.value - b.value).slice(0, 2);
+      // the 12/26/26 review, finding 7 ("a win tonight passes K.C. Jones (522) for 35th" and "… Mike Brown (522) for 35th"): coaches
+      // level with each other are passed by one win, so they are one item that names them all
+      const levels = [];
+      for (const t of board.filter((x) => x.value >= now).sort((a, b) => a.value - b.value)) { const g = levels.find((x) => x[0].value === t.value); if (g) g.push(t); else if (levels.length < 2) levels.push([t]); }
+      const ahead = levels.map((g) => ({ ...g.reduce((a, x) => ((guideRank.get(x.name) ?? x.rank) < (guideRank.get(a.name) ?? a.rank) ? x : a)), all: g.map((x) => x.name) }));
       for (const t of ahead) {
+        const say = t.all.length > 1 ? `${t.all.slice(0, -1).join(", ")} and ${t.all[t.all.length - 1]}` : t.name;
         const need = t.value - now + 1, at = placeAt(t, t.value + 1), tied = board.some((x) => x.value === t.value + 1);
         add({ kind: "coach", who: c.name, last, team: c.team, stat, label: stat === "games" ? "games coached" : "coaching wins", now, target: t.value + 1, need, rate,
-          passing: { name: t.name, value: t.value, rank: t.rank }, rank: at, ...(tied ? { tied: true } : {}),
-          text: `${last}: ${fmt(need)} ${stat === "games" ? (need === 1 ? "game" : "games") : need === 1 ? "win" : "wins"} from passing ${t.name} (${fmt(t.value)}) for ${tied ? "a share of " : ""}${ORD(at)} in career ${stat === "games" ? "games coached" : "coaching wins"}`,
+          passing: { name: say, value: t.value, rank: t.rank }, rank: at, ...(tied ? { tied: true } : {}),
+          text: `${last}: ${fmt(need)} ${stat === "games" ? (need === 1 ? "game" : "games") : need === 1 ? "win" : "wins"} from passing ${say} (${fmt(t.value)}) for ${tied ? "a share of " : ""}${ORD(at)} in career ${stat === "games" ? "games coached" : "coaching wins"}`,
           score: at <= 10 ? 3 : 2.2 });
       }
       for (const r of coachRounds.filter((r) => r.name === c.name && r.stat === stat && r.value > now)) {

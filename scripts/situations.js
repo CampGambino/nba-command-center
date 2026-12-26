@@ -1789,7 +1789,7 @@ try {
       for (const s of streaksOut) {
         const c = streakClause(H76, s.key, s.length, s.id, NAMES); if (c) { s.hist = c.text; s.histRank = c.r; n++; }
         // 0.218.0: his own longest run of the kind before this one (history76 `own`: finished runs of 5+ through last season; this season's below)
-        if (H76.own) s.ownBest = Math.max(H76.own[s.key]?.[s.id] || 0, s.carried ? 0 : s.seasonBest > s.length ? s.seasonBest : 0);
+        if (H76.own) s.ownBest = Math.max(H76.own[s.key]?.[s.id] || 0, s.prior || 0);
         const mine = H76.carry?.[s.key]?.[s.id]?.[0];
         if (s.carried && mine != null && mine !== s.carried) off.push(`${s.name} ${s.key}: ${s.carried} carried, the box scores since ${H76.from} have ${mine}`);
       }

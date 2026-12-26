@@ -295,6 +295,44 @@ export function claimSigs(l, sur = null) {
     m = t.match(/^([A-Z]{2,3}) had (\d{1,3}) points in (?:a|the (?:1st|2nd|3rd|4th)) quarter on \d{1,2}\/\d{1,2} \([A-Z]{2,3}\): (?:tying )?the most in a quarter\b/);
     if (m) out.add(`t:${m[1]}|qmost|for|${+m[2]}`);
   }
+  // The home page review of 12/26/26, finding 7 (the user, 12/26: "start fixing now"): the pairs still told twice.
+  // R. one player's (or the team's) split at two checkpoints of his team a few days apart (checkpoints.js `near`)
+  if (l.kind === "checkpoint" && l.near) out.add(`${l.player ? who : `t:${l.team}`}|near|${l.near}`);
+  if (l.player) {
+    // S. his teams' record against tonight's opponent, all wins or all losses, and the run that is every one of those games
+    //    ("have won 11 straight against the Bulls with him playing, every game in his career"; "are 11-0 against the Bulls")
+    m = t.match(/'s teams have (won|lost) (\d{1,2}) straight against the ([A-Z][\w ]+?) with him playing, every game in his career\b/);
+    if (m) out.add(`${who}|vsall|${m[3]}|${m[1] === "won" ? "W" : "L"}|${+m[2]}`);
+    m = t.match(/'s teams are (\d{1,2})-(\d{1,2}) against the ([A-Z][\w ]+?) in games he's played in his career\b/);
+    if (m && (+m[1] === 0) !== (+m[2] === 0)) out.add(`${who}|vsall|${m[3]}|${+m[2] === 0 ? "W" : "L"}|${Math.max(+m[1], +m[2])}`);
+    // T. his average against tonight's opponent over the same number of games, in his window of last games and in his career
+    //    there ("in 8 of his last 11 games vs. POR …; 31.5 PPG"; "has averaged 31.5 points in 11 games against the Trail Blazers")
+    m = l.kind === "vsopp" ? t.match(/ of his last (\d{1,2}) games vs\. [A-Z]{2,3}\b.*?; (\d{1,2}(?:\.\d)?) PPG\b/) : null;
+    if (m) out.add(`${who}|vsavg|${+m[1]}|${(+m[2]).toFixed(1)}`);
+    m = t.match(/\bhas averaged (\d{1,2}(?:\.\d)?) points in (\d{1,2}) games against the [^.]*? in his career\b/);
+    if (m) out.add(`${who}|vsavg|${+m[2]}|${(+m[1]).toFixed(1)}`);
+    // U. a double-double in every game of the season and 10+ rebounds in as many games: the 12/5 rule's "very same games",
+    //    here because both are every game he has played ("29 straight double-doubles to open the season"; "10+ rebounds for the
+    //    29th time this season")
+    m = t.match(/\bhas (\d{1,2}) straight double-doubles to open the season\b/) || t.match(/: 10\+ rebounds for the (\d{1,2})(?:st|nd|rd|th) time this season\b/);
+    if (m) out.add(`${who}|opendd|${+m[1]}`);
+    // V. his points a game over his last N games, from the league's total since a date and from a team checkpoint ("Since 12/5
+    //    … total points (280 in 9 games"; "Since the Suns traded … (12/2): Devin Booker, 31.1 points a game in 9 games"): the
+    //    same average over the same number of games up to now
+    m = t.match(/^Since \d{1,2}\/\d{1,2}, .+? leads the league in total points \((\d{2,4}) in (\d{1,2}) games\b/);
+    if (m) out.add(`${who}|sincepts|${+m[2]}|${(+m[1] / +m[2]).toFixed(1)}`);
+    m = l.kind === "checkpoint" ? t.match(/^Since [^:]+: .+?, (\d{1,2}\.\d) points a game in (\d{1,2}) games\b/) : null;
+    if (m) out.add(`${who}|sincepts|${+m[2]}|${m[1]}`);
+  }
+  // W. a player's run off the bench whose note gives the run in all his games, and the notes' own line of that run (Tre Jones's
+  //    "12 consecutive games of double-digit scoring off the bench → 14 straight in all games" beside "10-plus points in a career-long
+  //    14 consecutive games"; the user, 12/26, asked for the two numbers on one line)
+  if (l.kind === "history" && l.player) {
+    m = /\bdouble-(?:digit|figure) scoring\b|\b10(?:\+|-plus) points\b/i.test(t) ? twFlat(l.text).match(/→.*?\b(\d{1,3}) straight in all games \(/) : null;
+    if (m) out.add(`${who}|runall|pts10|${+m[1]}`);
+    m = t.match(/\b10(?:\+|-plus) points in (?:an? |his )?(?:career-(?:long|high|best) )?(\d{1,3}) (?:consecutive|straight) games\b/i);
+    if (m) out.add(`${who}|runall|pts10|${+m[1]}`);
+  }
   // Q. a teenager's count of N-point games, ours and the notes' ("has 19 30-point games as a teenager, the 2nd-most since
   //    1973-74: one more ties LeBron James (20)"; "has now totaled 19 career games with 30+ points, one game shy from tying
   //    LeBron James (20) for the most 30-point games by a teenager")

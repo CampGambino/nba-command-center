@@ -66,14 +66,16 @@ export function advance(seed, rows, names = {}) {
 
 /** Points and margins, every team, from its own games. */
 export function scoreFeats({ deep, history, rows }) {
-  const out = [], seq = {};
-  const put = (t, d, pf, pa, opp) => (seq[t] ??= []).push({ d, pf, pa, opp });
+  const out = [], seq = {}, post = {};
+  const put = (t, d, pf, pa, opp, to = seq) => (to[t] ??= []).push({ d, pf, pa, opp });
   for (const [t, gs] of Object.entries(deep?.seq || {})) for (const g of gs) if (Math.min(g.pf, g.pa) >= LAST.sane.low && Math.max(g.pf, g.pa) <= LAST.sane.high) put(t, g.d, g.pf, g.pa, g.opp);
   const cols = history?.columns || [], at = (k) => cols.indexOf(k);
   for (const g of history?.games || []) {
-    if (g[at("type")] !== 2) continue;
-    const d = String(g[at("date")]).slice(0, 10);
-    put(g[at("home")], d, g[at("homeScore")], g[at("awayScore")], g[at("away")]); put(g[at("away")], d, g[at("awayScore")], g[at("homeScore")], g[at("home")]);
+    // the 12/26/26 review, finding 4 ("the first loss by 40 or more for the Heat since 12/29/20", with Cleveland's 138-83 in
+    // the playoffs of 4/28/25 between): the counts are the regular season's; a postseason game of the same kind is kept apart, and
+    // a "since" that would pass over one says "in the regular season"
+    const to = g[at("type")] === 2 ? seq : post, d = String(g[at("date")]).slice(0, 10);
+    put(g[at("home")], d, g[at("homeScore")], g[at("awayScore")], g[at("away")], to); put(g[at("away")], d, g[at("awayScore")], g[at("homeScore")], g[at("home")], to);
   }
   for (const g of rows || []) if (g.hs > 0 && g.as > 0) { put(g.h, g.d, g.hs, g.as, g.a); put(g.a, g.d, g.as, g.hs, g.h); }
   const tests = [
@@ -86,7 +88,9 @@ export function scoreFeats({ deep, history, rows }) {
     const window = { from: deep?.from?.[t] || null, whole: !!deep?.whole?.[t] };
     for (const [by, stat, n, test, val] of tests) {
       const hits = gs.filter(test).map((g) => ({ date: g.d, value: String(val(g)), opp: g.opp, score: `${Math.max(g.pf, g.pa)}-${Math.min(g.pf, g.pa)}` }));
-      out.push({ team: t, by, who: "team", stat, n, last: hits[hits.length - 1] || null, prev: hits.length > 1 ? hits[hits.length - 2] : null, window, source: "scores" });
+      const last = hits[hits.length - 1] || null, prev = hits.length > 1 ? hits[hits.length - 2] : null;
+      const regular = !!last && (post[t] || []).some((g) => g.d < last.date && (!prev || g.d > prev.date) && test(g));
+      out.push({ team: t, by, who: "team", stat, n, last, prev, window, source: "scores", ...(regular ? { regular: true } : {}) });
     }
   }
   return out;
@@ -104,7 +108,7 @@ export function phrase(f) {
   const p = f.prev;
   const since = p ? `since ${p.holder ? `${p.holder} (${[p.value, mdy(p.date)].filter(Boolean).join(", ")})` : `${mdy(p.date)}${p.score ? ` (${p.score}${p.opp ? `, ${p.opp}` : ""})` : p.value ? ` (${p.value})` : ""}`}`
     : f.window ? (f.window.whole ? "in franchise history" : `since at least ${f.window.from}`) : "";
-  return `the first ${noun} ${whose} ${since}`.trim();
+  return `the first ${noun} ${whose} ${f.regular ? "in the regular season " : ""}${since}`.trim();
 }
 
 /** Lines for feats done on or after `since` whose time before was `LAST.years` or more earlier (or never, as far as the games go). */

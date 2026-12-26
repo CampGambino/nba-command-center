@@ -25,7 +25,7 @@ import { teamGameLines, ratings } from "./ratings.js";
 // pl row: [side, starter, min, pts, fgm, fga, fg3m, fg3a, ftm, fta, reb, ast, tov, stl, blk, oreb, dreb, pf, pm]
 const IX = { min: 2, pts: 3, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, reb: 10, ast: 11 };
 // ppg: 12 from 0.370.16 (the user, 12/18: "can drop 15 points a game to count as scorer to 12 points"; 15 before); rankPpg: the rank's lift is still measured from 15
-export const CHECK = { ppg: 12, rankPpg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2, teamMinBefore: 3 };
+export const CHECK = { ppg: 12, rankPpg: 15, minBefore: 5, minAfter: 3, ptsGap: 6, ptsRel: 0.25, fgGap: 0.10, fgMin: 40, p: 0.05, teamMinGap: 6, teamPtsGap: 5, teamMinAfter: 2, teamMinBefore: 3, near: 14 };
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const pct = (m, a) => (a ? `${r1((100 * m) / a)}%` : "n/a");
 const sg = (x) => (x >= 0 ? `+${r1(x)}` : `−${r1(-x)}`);
@@ -49,7 +49,7 @@ const slim = (x) => (x.g ? { g: x.g, min: +r1(x.min), pts: +r1(x.pts), reb: +r1(
  * team before and since (when the team changed by 5+ a game or he scores 15+), and the DEBUT.mates teammates whose minutes
  * moved most (4+ games before). The page keeps every debut.
  */
-export const DEBUT = { after: 3, min: 15, careerPpg: 10, sincePpg: 12, recent: 10, mates: 2, mateBefore: 4 };
+export const DEBUT = { after: 3, min: 15, careerPpg: 10, sincePpg: 12, recent: 10, mates: 2, mateBefore: 4, away: 3 };
 export function debutCheckpoints({ rows = [], names = {}, careers = {}, stars = {} } = {}) {
   const games = [...rows].filter((g) => g.pl && g.hs != null && !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d));
   const teamGames = {}, first = {};
@@ -203,6 +203,12 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
         players.push({ id, name: names[id] || id, before: slim(b), after: slim(a) });
         // 0.362.0 (the 12/16 home page review, finding 10: Maxime Raynaud "19.3 minutes a game in 3 games, up from 11.0 in 1
         // before"): the before side needs CHECK.teamMinBefore games, the floor the user set for a shift on 12/15
+        // the 12/20/26 review, finding 4 ("Since Cam Thomas's season debut (12/1): Jaren Jackson Jr., 18.0 minutes a game in 5
+        // games, down from 26.0 in 4 before": Jackson was hurt 10/27 to 12/13, and his own return line tells it): a teammate who was
+        // himself away when the debut came, DEBUT.away or more team games between his last game before it and his first since, has
+        // his absence's story, not the debut's
+        const lastB = b.g ? mine.filter((x) => !after(x)).pop().d : null, firstA = a.g ? mine.find(after).d : null;
+        if (cp.auto === "debut" && names[id] !== cp.player && lastB && firstA > cp.date && tg.filter((x) => x.d > lastB && x.d < firstA).length >= DEBUT.away) continue;
         if (a.g >= CHECK.teamMinAfter && b.g >= CHECK.teamMinBefore && (cp.auto !== "debut" || b.g >= DEBUT.mateBefore)) {
           const dm = a.min - b.min, dp = a.pts - b.pts;
           const UA = usg(id, cp.team, cp.date, true), UB = usg(id, cp.team, cp.date, false);
@@ -276,6 +282,15 @@ export function checkpointData({ rows = [], names = {}, list = [], today = null 
     }
     players.sort((x, y) => ((x.after.pts ?? x.before.pts) - x.before.pts) - ((y.after.pts ?? y.before.pts) - y.before.pts));
     out.push({ ...cp, players, lines });
+  }
+  // the 12/26/26 review, finding 7 (New Orleans's trades of 12/2 and 12/10, each telling Fears's usage, Bey's and Jones's minutes
+  // and the team's record): two dated checkpoints of one team CHECK.near days apart or closer split the season at nearly the same
+  // place. Their lines carry the first one's id (`near`), and the fold pass makes one line of the two that are about the same
+  // player, or both about the team (overlaps.js rule R).
+  const dated = out.filter((c) => c.scope === "team" && !c.auto && !c.closed && c.lines?.length).sort((a, b) => a.date.localeCompare(b.date));
+  for (const c of dated) {
+    const first = dated.find((x) => x !== c && x.team === c.team && x.date <= c.date && (Date.parse(c.date) - Date.parse(x.date)) / 864e5 <= CHECK.near) || (dated.some((x) => x !== c && x.team === c.team && x.date >= c.date && (Date.parse(x.date) - Date.parse(c.date)) / 864e5 <= CHECK.near) ? c : null);
+    if (first) for (const l of c.lines) l.near = first.id;
   }
   return { today, checkpoints: out };
 }
