@@ -196,7 +196,7 @@
     <label id="lnG" hidden>At least this many games<input type="number" id="g" min="3" max="20" value="10"></label>
     <span class="fl"><label>Floor 1<select id="k1"></select></label><label>&nbsp;<input type="number" id="v1" step="0.5" value="39" aria-label="Floor 1 value"></label></span>
     <span class="fl"><label>Floor 2<select id="k2"></select></label><label>&nbsp;<input type="number" id="v2" step="0.5" value="13" aria-label="Floor 2 value"></label></span>
-    <span class="fl"><label>Floor 3<select id="k3"></select></label><label>&nbsp;<input type="number" id="v3" step="0.5" aria-label="Floor 3 value"></label></span>
+    <span class="fl" data-quiet><!-- data-quiet (tools/check-pages.py): a third floor does nothing until its number is typed --><label>Floor 3<select id="k3"></select></label><label>&nbsp;<input type="number" id="v3" step="0.5" aria-label="Floor 3 value"></label></span>
     <label>From<select id="from"></select></label>
     <label>Player<input type="search" id="who" placeholder="Anyone" autocomplete="off"></label>
   </form>

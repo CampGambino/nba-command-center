@@ -9058,6 +9058,17 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.126: a control on a page does something, or it is not there ----------
+{
+  const rd6 = (...f) => fs.readFileSync(path.join(root, ...f), "utf8"), def6 = rd6("docs", "defenses.html"), css6 = rd6("docs", "site", "chrome.css"), chk6 = rd6("tools", "check-pages.py");
+  const pages6 = fs.readdirSync(path.join(root, "docs")).filter((f) => f.endsWith(".html"));
+  ok(/^\[hidden\] \{ display: none !important; \}$/m.test(css6) && pages6.every((p) => /site\/chrome\.css/.test(rd6("docs", p)))
+    && /WIN_VIEWS = \[\.\.\.VS_VIEWS, "thirty", "highs"\]/.test(def6) && /\$\("winRow"\)\.hidden = !WIN_VIEWS\.includes\(view\)/.test(def6)
+    && /const pg = await winPG\(\), r = teamRatings\(lines\), t = thirtyAllowed\(pg, r\)/.test(def6) && /HA\.games\.filter\(\(g\) => want\(g\) && \(!c \|\| g\.d >= c\)\)/.test(def6)
+    && /async def check_controls/.test(chk6) && /marked hidden but on screen/.test(chk6) && /changes nothing/.test(chk6) && /for url in PAGES:\n\s+if os\.environ\.get\("NO_CONTROLS"\)/.test(chk6),
+    "controls (0.370.126; the user, 12/26: \"I don't think the dropdown in 30-point games allowed works when sorting by date … what's the point of running the audits if they don't catch stuff like this?\"): `hidden` hides on every page (one rule in site/chrome.css, which every page loads); on defenses.html the 30-point games and the career highs take the Games timeframe and Scoring by type hides it; the page check presses every dropdown, date box and switch in sight and fails a page where one changes nothing or where something marked hidden is on screen");
+}
+
 // ---------- 0.370.124: on Christmas Day a game already final is read for the lines of the games that tip after it ----------
 {
   const { playedNow, christmasView } = await import("../src/records/christmas.js");

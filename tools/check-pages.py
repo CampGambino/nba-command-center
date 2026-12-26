@@ -129,6 +129,62 @@ async def check_solo(browser, url):
     return problems
 
 
+# 0.370.126 (the user, 12/26, of the Games timeframe on defenses.html, which showed on three tabs where it did nothing: "what's
+# the point of running the audits if they don't catch stuff like this?"). Two checks no audit made before:
+#  - nothing marked `hidden` is on screen (a style rule can beat the attribute: `.controls { display: flex }` did);
+#  - every control in sight does something: each dropdown, date box and switch is changed, and the page's words must change
+#    for at least one of its choices. A control that changes nothing for every choice tried is a fault, whatever the reason.
+# A control that is right to change nothing on some day's data carries data-quiet (say why beside it).
+CONTROLS_JS = """async () => {
+  const vis = (e) => e.offsetParent !== null && e.getBoundingClientRect().height > 0 && (!e.checkVisibility || e.checkVisibility({ checkVisibilityCSS: true }));   // not in a folded <details>
+  const label = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + (e.innerText || e.value || '').trim().replace(/\\s+/g, ' ').slice(0, 30) + '"';
+  const shown = [...document.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none' && vis(e)).map(label);
+  const text = () => document.body.innerText, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const changed = async (was) => { for (let i = 0; i < 30; i++) { await wait(150); if (text() !== was) return true; } return false; };   // up to 4.5 s: a loaded machine is slow, and only a dead control waits it out
+  const fire = (e) => { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+  const dead = [], quiet = (e) => e.closest('[data-quiet]');
+  for (const s of [...document.querySelectorAll('select')].filter((e) => vis(e) && !quiet(e)).slice(0, 12)) {
+    if (!document.contains(s) || !vis(s)) continue;
+    const orig = s.value, all = [...s.options].filter((o) => !o.hidden && !o.disabled && o.value !== orig),
+      opts = [...new Set([all[0], all[Math.floor(all.length / 2)], all[all.length - 1]])].filter(Boolean);   // the first, the middle and the last other choice
+    if (!opts.length) continue;
+    let ok = false;
+    for (const o of opts) { const was = text(); s.value = o.value; fire(s); if (await changed(was)) { ok = true; break; } }
+    if (document.contains(s)) { s.value = orig; fire(s); await wait(350); }
+    if (!ok) dead.push('the dropdown ' + label(s));
+  }
+  for (const d of [...document.querySelectorAll('input[type=date]')].filter((e) => vis(e) && !quiet(e)).slice(0, 4)) {
+    const orig = d.value, t = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), was = text();
+    d.value = t; fire(d); const ok = await changed(was);
+    if (document.contains(d)) { d.value = orig; fire(d); await wait(350); }
+    if (!ok) dead.push('the date box ' + label(d));
+  }
+  const groups = [...document.querySelectorAll('.toggle')].filter((e) => vis(e) && !quiet(e)).slice(0, 14);
+  for (const g of groups) {
+    if (!document.contains(g) || !vis(g)) continue;
+    const on = g.querySelector('button.on'), others = [...g.querySelectorAll('button')].filter((b) => b !== on && vis(b) && !b.disabled).slice(0, 3);
+    if (!others.length) continue;
+    let ok = false;
+    for (const b of others) { const was = text(); b.click(); if (await changed(was)) { ok = true; break; } }
+    if (on && document.contains(on)) { on.click(); await wait(350); }
+    if (!ok) dead.push('the switch ' + label(g));
+  }
+  return { shown, dead };
+}"""
+
+
+async def check_controls(browser, url):
+    pg = await browser.new_page(viewport={"width": 1400, "height": 900})
+    await pg.goto("http://localhost:8794/" + url)
+    await pg.wait_for_timeout(1500)
+    try:
+        r = await pg.evaluate(CONTROLS_JS)
+    except Exception as e:
+        r = {"shown": [], "dead": ["the control check itself failed: " + str(e)[:80]]}
+    await pg.close()
+    return [f"marked hidden but on screen: {x}" for x in r["shown"][:3]] + [f"{x} changes nothing" for x in r["dead"][:4]]
+
+
 async def main():
     server = subprocess.Popen([sys.executable, "-m", "http.server", "8794", "--directory", DOCS], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
@@ -136,11 +192,18 @@ async def main():
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(executable_path=CHROME)
-            for width in (1400, 390):
+            for width in (() if os.environ.get("CONTROLS_ONLY") else (1400, 390)):
                 for url in PAGES:
                     problems, info = await check(browser, url, width)
                     bad += 1 if problems else 0
                     print(f"{'BAD' if problems else 'OK '} {width:>4} {url:28} rows={info['rows']:<4} {'; '.join(problems)}")
+            for url in PAGES:
+                if os.environ.get("NO_CONTROLS"): break
+                if url.startswith("gameflow.html"): continue   # its data is ESPN's, which this browser cannot reach: its controls are NOT covered here
+                problems = await check_controls(browser, url)
+                bad += 1 if problems else 0
+                print(f"{'BAD' if problems else 'OK '} controls {url:30} {'; '.join(problems)}")
+            if os.environ.get("CONTROLS_ONLY"): raise SystemExit(1 if bad else 0)
             for url in solo_links():
                 problems = await check_solo(browser, url)
                 bad += 1 if problems else 0

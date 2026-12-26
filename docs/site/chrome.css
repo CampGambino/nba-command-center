@@ -1,3 +1,7 @@
+/* 0.370.126: `hidden` hides, on every page. A rule that sets `display` on a class beat the attribute twice (a switch on
+   12/24; the Games timeframe on defenses.html, 12/26, on screen on three tabs where it did nothing). tools/check-pages.py
+   now fails a page that shows anything marked hidden. */
+[hidden] { display: none !important; }
 /* The site's shared chrome (0.147.0, the redesign the user accepted 11/24: light mode, a grouped menu, search).
    Loaded by every page after its own styles. Light is the only look now (the user: "I prefer light mode"); each page's
    own light rules (formerly under prefers-color-scheme: light) now always apply. */
