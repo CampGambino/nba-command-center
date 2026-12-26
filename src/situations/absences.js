@@ -76,6 +76,17 @@ function mateMoves(mine, team, id, names = {}) {
   return { up: best(true), down: best(false) };
 }
 
+/** 0.370.128 (the user, 12/26, of "Jordan Clarkson returned from a 10-game absence …: 4 points (2-for-4) in 15 minutes", 38th
+ *  on the page: "given clarkson's playing time, was his absence worth the 38th slot?"). No: the line's score was the same for
+ *  any name back from that many games. It now scales with his minutes: the average of his minutes a game before the absence
+ *  and his minutes in the game back, against RETURN.full (a full-time player keeps the old score; RETURN.floor is the least a
+ *  return is worth). The numbers are Claude's. */
+export const RETURN = { base: 2.6, role: 0.7, full: 30, floor: 0.3 };
+export function returnScore(prom, n, minBefore, minBack) {
+  const mb = Number(minBefore) > 0 ? Number(minBefore) : Number(minBack) || 0;
+  const role = Math.max(RETURN.floor, Math.min(1, (0.5 * mb + 0.5 * (Number(minBack) || 0)) / RETURN.full));
+  return r1(RETURN.base + role * (RETURN.role + 0.9 * prom + Math.min(0.5, n / 30)));
+}
 export function absenceData({ rows = [], names = {}, reports = {}, careers = {}, stars = {}, today = null, since = null } = {}) {
   const games = [...rows].filter((g) => g.pl && g.hs != null && !g.cupFinal).sort((a, b) => a.d.localeCompare(b.d) || String(a.id).localeCompare(String(b.id)));
   // the injury report each night, by team and name key: { status, reason }
@@ -184,7 +195,7 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     // last night: he came back
     if (since && b.on >= since) {
       const g = (T[p.team] || []).find((x) => x.d === b.on), ln = g && line(g.g, p.id);
-      if (ln) last.push({ kind: "unique", team: p.team, player: p.name, date: b.on, key: `return|${p.id}|${b.on}`, ...(b.rotation ? { rotation: true } : {}), ...(ln.pts === 0 ? { zero: { stat: "pts" } } : {}), score: r1(3.3 + 0.9 * prom + Math.min(0.5, b.n / 30)),
+      if (ln) last.push({ kind: "unique", team: p.team, player: p.name, date: b.on, key: `return|${p.id}|${b.on}`, ...(b.rotation ? { rotation: true } : {}), ...(ln.pts === 0 ? { zero: { stat: "pts" } } : {}), score: returnScore(prom, b.n, b.before?.min, ln.min),
         text: `${p.name} ${b.rotation ? `returned to the rotation after ${b.n} straight games out of it (on no injury report)` : `returned from a ${b.n}-game absence (${b.reason})`}: ${pl(ln.pts, "point")} (${ln.fga ? `${ln.fgm}-for-${ln.fga}` : ln.fta ? `${ln.ftm}-for-${ln.fta} from the line` : "no shots"}) in ${pl(Math.round(ln.min), "minute")} vs ${g.opp}. The ${nick(p.team)} went ${recTxt(without)} without him` });
     }
     // tonight: his numbers since, when they've moved

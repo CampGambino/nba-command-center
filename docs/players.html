@@ -233,7 +233,7 @@ function renderOne(x) {
   const teamRow = TL?.with && TL?.without ? `<tr class="lg cc-lg"><td><b>${file.team} (team)</b><small class="cc-under">${TL.with.gp} with · ${TL.without.gp} without</small></td><td class="num">${fmt(tv("with", k))}</td><td class="num">${fmt(tv("without", k))}</td><td class="num">${tdf(k) == null ? "–" : sg(tdf(k))}</td><td></td><td></td>${OTH.map(([o]) => `<td class="num cc-n">${tdf(o) == null ? "–" : sg(tdf(o))}</td>`).join("")}</tr>` : "";
   const body = rows.map(({ p, d, c, gw, go }) => {
     const st = TN?.out.get(`${file.team}|${pnorm(p.name)}`);
-    return `<tr class="${c?.clear ? "cc-hot" : ""}" data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b>${st ? " " + C.badgeHtml(`${st.toLowerCase()} tonight`, "out") : ""}<small class="cc-under">${p.with?.gp || 0} with · ${p.without?.gp || 0} without</small></td>`
+    return `<tr class="${c?.clear ? "cc-hot" : ""}" data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b>${st ? " " + C.injBadge(st.toLowerCase()) : TN?.quest.has(`${file.team}|${pnorm(p.name)}`) ? " " + C.injBadge("questionable") : ""}<small class="cc-under">${p.with?.gp || 0} with · ${p.without?.gp || 0} without</small></td>`
       + `<td class="num">${fmt(p.with?.[k] ?? null)}</td><td class="num">${fmt(p.without?.[k] ?? null)}</td><td class="num ${cls(d, c, k)}"><b>${d == null ? "–" : sg(d)}</b></td>`
       + `<td>${d == null ? "" : C.clarityHtml(c, c?.small ? { title: `Under the smallest change counted for ${SAY[k]} (${(FLOOR[k] / 2).toFixed(1)})` } : {})}</td>`
       + `<td>${gw ? C.stripHtml({ games: gw, games2: go, usual: p.with?.[k], sd: p.with?.sd?.[k], min: lo, max: hi, esc }) : ""}</td>`
@@ -318,10 +318,10 @@ async function tonightInfo() {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3));
     const [to, inj] = await Promise.all(["tonight", "injuries"].map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json())));
     if (!to || to.today !== day || !(to.games || []).length) return;
-    const opp = {}, out = new Map();
+    const opp = {}, out = new Map(), quest = new Set();
     for (const g of to.games) { opp[g.away] = `at ${g.home}`; opp[g.home] = `vs ${g.away}`; }
-    if (inj && inj.date === day) for (const p of inj.players || []) if (/^(out|doubtful)/i.test(p.status || "") && opp[p.team]) out.set(`${p.team}|${pnorm(p.name)}`, /^out/i.test(p.status) ? "Out" : "Doubtful");
-    TN = { opp, out };
+    if (inj && inj.date === day) for (const p of inj.players || []) { if (!opp[p.team]) continue; if (/^(out|doubtful)/i.test(p.status || "")) out.set(`${p.team}|${pnorm(p.name)}`, /^out/i.test(p.status) ? "Out" : "Doubtful"); else if (/^questionable/i.test(p.status || "")) quest.add(`${p.team}|${pnorm(p.name)}`); }   // 0.370.128
+    TN = { opp, out, quest };
   } catch { /* the page stands without tonight */ }
 }
 $("team").innerHTML = TEAMS.map((t) => `<option>${t}</option>`).join("");

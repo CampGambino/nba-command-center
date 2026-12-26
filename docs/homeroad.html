@@ -220,7 +220,7 @@ const LUCK = 0.04;
 // LUCK: the share of players a "solid" mark catches when home and road make no difference. Measured 12/24 on 12/23's
 // build by shuffling each player's home and road games 200 times: 3.6% to 4.3% across the nine counting stats (under the
 // 4.6% of two standard errors because the spread used is over all his games, gap included). A percentage's is near 4.6%.
-let D = null, PG = new Map(), TG = {}, ROWS = [], BYID = new Map(), TBY = new Map(), TN = { on: false, side: {}, out: new Set() };
+let D = null, PG = new Map(), TG = {}, ROWS = [], BYID = new Map(), TBY = new Map(), TN = { on: false, side: {}, out: new Set(), st: new Map() };
 let pstat = STAT.has(q.get("stat")) ? q.get("stat") : "pts", psort = q.get("sort") === "clear" ? "clear" : "gap", pwho = "all", pshow = q.get("show") === "both" ? "both" : "gap";
 let ppick = q.get("p") || "", tpick = (q.get("t") || "").toUpperCase(), showAll = false;
 const good = (S, gap) => (S.neutral || gap == null || Math.round(gap * 10) === 0 ? null : S.fewer ? gap < 0 : gap > 0);
@@ -268,13 +268,13 @@ function model() {
       }
     }
     const n = h[0] + r[0], on = TN.on ? TN.side[tm] || null : null;
-    return { id: String(id), name, tm, h, r, games, st, mpg: n ? (h[ix("min")] + r[ix("min")]) / n : 0, ppg: n ? (h[ix("pts")] + r[ix("pts")]) / n : 0, on, out: !!on && TN.out.has(`${tm}|${pnorm(name)}`) };
+    return { id: String(id), name, tm, h, r, games, st, mpg: n ? (h[ix("min")] + r[ix("min")]) / n : 0, ppg: n ? (h[ix("pts")] + r[ix("pts")]) / n : 0, on, out: !!on && TN.out.has(`${tm}|${pnorm(name)}`), inj: on ? TN.st.get(`${tm}|${pnorm(name)}`) || "" : "" };
   });
   BYID = new Map(ROWS.map((x) => [x.id, x]));
 }
 const qualified = () => { const minG = Number($("pmin").value), mpg = Number($("pmpg").value); return ROWS.filter((x) => x.h[0] >= minG && x.r[0] >= minG && x.mpg >= mpg); };
 const playing = (x) => !!x.on && !x.out;
-const badge = (x) => (x.out ? C.badgeHtml("out tonight", "out", esc) : x.on ? C.badgeHtml(x.on === "home" ? "at home tonight" : "on the road tonight", "tonight", esc) : "");
+const badge = (x) => (x.out ? C.injBadge(x.inj || "out", esc) : x.on ? C.badgeHtml(x.on === "home" ? "at home tonight" : "on the road tonight", "tonight", esc) + (x.inj === "questionable" ? C.injBadge(x.inj, esc) : "") : "");   // 0.370.128
 const whyClear = (c, shots) => (c ? `${C.times(c.t)} times what ${shots ? "chance gives on this many shots" : "his own game-to-game spread gives by chance on this many games"} (±${f1(c.chance)}): ${c.word}` : "too few to say");
 const nice = (v) => (v <= 6 ? Math.max(2, Math.ceil(v)) : v <= 20 ? 5 * Math.ceil(v / 5) : 10 * Math.ceil(v / 10));
 const gameSay = (g, S) => `${md(g.d)} ${g.home ? "vs" : "@"} ${g.opp}: ${S.rate ? `${val(g, S.rate[0])}-${val(g, S.rate[1])}` : S.k === "min" ? Math.round(val(g, "min")) : val(g, S.k)}`;
@@ -411,10 +411,10 @@ $("teams").addEventListener("click", (e) => {
 async function tonightInfo() {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3)), side = D.tonight || {};
   if (D.today !== day || !Object.keys(side).length) return;
-  TN = { on: true, side, out: new Set() };
+  TN = { on: true, side, out: new Set(), st: new Map() };
   try {
     const inj = await fetch("data/injuries.json", { cache: "no-store" }).then((r) => r.json());
-    if (inj && inj.date === D.today) for (const p of inj.players || []) if (/^(out|doubtful)/i.test(p.status || "")) TN.out.add(`${p.team}|${pnorm(p.name)}`);
+    if (inj && inj.date === D.today) for (const p of inj.players || []) { const st = C.injStatus(p.status), k = `${p.team}|${pnorm(p.name)}`; if (st) TN.st.set(k, st); if (C.injOut(st)) TN.out.add(k); }   // 0.370.128
   } catch { /* the badges stand without the injury report */ }
 }
 fetch("data/homeroad.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("not built yet (it comes with the day's data)")))).then(async (d) => {

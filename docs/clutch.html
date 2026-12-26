@@ -258,11 +258,11 @@ async function tonightInfo() {
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3));
     const [to, inj] = await Promise.all(["tonight", "injuries"].map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json()).catch(() => null)));
     if (!to || to.today !== day || !(to.games || []).length) return;
-    const opp = {}, out = new Map();
+    const opp = {}, out = new Map(), quest = new Set();
     for (const g of to.games) { opp[g.away] = `at ${g.home}`; opp[g.home] = `vs ${g.away}`; }
-    if (inj && inj.date === day) for (const x of inj.players || []) if (/^(out|doubtful)/i.test(x.status || "") && opp[x.team]) out.set(`${x.team}|${pnorm(x.name)}`, /^out/i.test(x.status) ? "out" : "doubtful");
+    if (inj && inj.date === day) for (const x of inj.players || []) { const st = CC.injStatus(x.status), k = `${x.team}|${pnorm(x.name)}`; if (!opp[x.team]) continue; if (CC.injOut(st)) out.set(k, st); else if (st === "questionable") quest.add(k); }   // 0.370.128
     // on a night when every team plays, "tonight" says nothing: no switch, no badge, no names (a player listed out still has his)
-    TN = { opp, out, some: Object.keys(opp).length < 30 }; $("cnight").hidden = !TN.some; render();
+    TN = { opp, out, quest, some: Object.keys(opp).length < 30 }; $("cnight").hidden = !TN.some; render();
   } catch { /* the page stands without tonight */ }
 }
 // [key, header, value (higher = better), cell]
@@ -359,7 +359,7 @@ function render() {
   const th = (c) => `<th class="num sort ${st.key === c[0] ? "on" : ""}" data-w="player" data-k="${c[0]}">${c[1]}${st.key === c[0] ? (st.dir === "worst" ? " ▴" : " ▾") : ""}</th>`;
   const head = `<tr><th>#</th><th>Player</th>${cols.map((c, i) => th(c) + (i === 0 && has ? `<th class="num cmp" title="what his own rate ${REST()} gives in these minutes">At his<br>rate</th><th class="num cmp">Gap</th><th class="cmp">How<br>clear</th>` : "")).join("")}<th>Also clear</th></tr>`;
   const chips = (p) => (SR[mode] ? Object.keys(TEST).filter((k) => k !== st.key).map((k) => { const c = cmp(p, k); return c && c.cl && c.cl.clear ? `<span class="chip ${good(k, c) ? "hi" : "lo"}" title="${esc(said(p, k, c))}">${TEST[k][2]} ${sgn(c.gap * unit(p, c))}</span>` : ""; }).join("") : "");
-  const badge = (p) => { if (!playing(p)) return ""; const o = TN.out.get(`${p.team}|${pnorm(p.name)}`); return o ? " " + CC.badgeHtml(`${o} tonight`, "out") : TN.some ? " " + CC.badgeHtml(`${TN.opp[p.team]} tonight`) : ""; };
+  const badge = (p) => { if (!playing(p)) return ""; const o = TN.out.get(`${p.team}|${pnorm(p.name)}`); return o ? " " + CC.injBadge(o) : (TN.some ? " " + CC.badgeHtml(`${TN.opp[p.team]} tonight`) : "") + (TN.quest.has(`${p.team}|${pnorm(p.name)}`) ? " " + CC.injBadge("questionable") : ""); };
   const cmpCells = (p) => { const c = cmp(p, st.key);
     if (!c) { const r = SR[mode].rows.get(raw(p).id), why = r && !r.judged ? r.why : TEST[st.key][0] === "rate" ? `under 10 attempts in ${WHERE()}, or 30 outside` : ""; return `<td class="cmp cc-n" colspan="3" title="${esc(why)}"><small>${!why ? "–" : r && !r.judged ? "too few minutes" : "too few attempts"}</small></td>`; }
     const u = unit(p, c), cl = c.cl;

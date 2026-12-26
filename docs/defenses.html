@@ -422,7 +422,7 @@ const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 // "sports day" turns over at 5 AM ET, so a late game keeps its badge)
 async function tonightInfo() {
   if (TN) return TN;
-  const tn = { on: false, opp: {}, out: new Set() };
+  const tn = { on: false, opp: {}, out: new Set(), st: new Map() };
   try {
     if (!TY) TY = await fetch("data/edges.json", { cache: "no-store" }).then((r) => r.json());
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(Date.now() - 5 * 3600e3));
@@ -430,7 +430,7 @@ async function tonightInfo() {
       tn.on = true;
       for (const g of TY.games) { tn.opp[g.away] = g.home; tn.opp[g.home] = g.away; }
       const inj = await fetch("data/injuries.json", { cache: "no-store" }).then((r) => r.json()).catch(() => null);
-      if (inj && inj.date === TY.today) for (const p of inj.players || []) if (/^(out|doubtful)/i.test(p.status || "")) tn.out.add(`${p.team}|${pnorm(p.name)}`);
+      if (inj && inj.date === TY.today) for (const p of inj.players || []) { const st = window.CCCompare.injStatus(p.status), k = `${p.team}|${pnorm(p.name)}`; if (st) tn.st.set(k, st); if (window.CCCompare.injOut(st)) tn.out.add(k); }   // 0.370.128
     }
   } catch { /* the table stands without tonight */ }
   return (TN = tn);
@@ -453,7 +453,7 @@ async function renderPlayers() {
   const all = res.rows.map((x) => {
     const games = pg.players[x.id].games, vs = games.filter((g) => top.has(g.opp)), own = C.spread(games.map((g) => g.pts));
     const opp = tn.on ? tn.opp[x.tri] : null, faces = !!opp && top.has(opp), out = faces && tn.out.has(`${x.tri}|${pnorm(x.name)}`);
-    return { ...x, games, vs, own, cl: C.clarity(x.gap, own, x.vsGp, x.restGp), opp: faces ? opp : null, out, tonight: faces && !out };
+    return { ...x, games, vs, own, cl: C.clarity(x.gap, own, x.vsGp, x.restGp), opp: faces ? opp : null, out, tonight: faces && !out, st: faces ? tn.st.get(`${x.tri}|${pnorm(x.name)}`) || "" : "" };
   });
   PROWS = new Map(all.map((x) => [x.id, x]));
   const key = (x) => (psort === "clear" ? (x.cl ? x.cl.t : 0) : x.gap);
@@ -485,7 +485,7 @@ async function renderPlayers() {
     `<details class="how"><summary>How this is counted</summary>${rec ? "" : "Defenses are ranked by points allowed per 100 possessions. "}Each player's average against them, against the other ${Object.keys(r).length - top.size} teams (the two partition his games), and the gap. ${psort === "clear" ? "The clearest" : "The biggest"} ${pside === "fall" ? "drop" : "rise"} first${limited ? `, ${shown.length} of ${res.rows.length} qualified players, then the ${tail.length} at the other end` : ""}. ` +
     `Qualified: ${POOL_MIN_PPG}+ points a game, ${res.minVs}+ games against them and ${res.minRest}+ against the rest (${POOL_MIN_SIDE}, or half of what is typical among these players on the smaller side, whichever is more; ${res.quiet} score less, ${res.oneSided} have too few on one side). FG% is makes over attempts. ` +
     `How clear: the gap divided by what his own game-to-game spread (over all his games) gives by chance on that many games. ${C.CLEAR.solid} times or more is solid and the row is marked, ${C.CLEAR.strong} is strong, under ${C.CLEAR.weak} is noise and the row is grey (Claude's numbers). The league row is the average gap of the ${lg.n} qualified players and its standard deviation. Small samples: a player meets each team 2-4 times a season.</details>`;
-  const badge = (x) => (x.tonight ? C.badgeHtml(`vs ${x.opp} tonight`, "tonight", esc) : x.out ? C.badgeHtml("out tonight", "out", esc) : "");
+  const badge = (x) => (x.tonight ? C.badgeHtml(`vs ${x.opp} tonight`, "tonight", esc) + (x.st === "questionable" ? C.injBadge(x.st, esc) : "") : x.out ? C.injBadge(x.st || "out", esc) : "");
   const tr = (x, cls = "") => `<tr class="cc-row${x.cl?.clear ? " cc-hot" : !x.cl || x.cl.noise ? " cc-dim" : ""}${cls}" data-id="${esc(x.id)}"><td><b>${esc(x.name)}</b><span class="cc-tri">${x.tri}</span>${badge(x)}</td>` +
     `<td class="num"><b>${x.vsAvg.toFixed(1)}</b><small>${x.vsGp} G</small></td><td class="num">${x.restAvg.toFixed(1)}<small>${x.restGp} G</small></td>` +
     `<td class="num ${x.gap <= -3 ? "lo" : x.gap >= 3 ? "hi" : ""}"><b>${sg(x.gap)}</b></td>` +

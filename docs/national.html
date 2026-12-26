@@ -206,9 +206,9 @@ const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 // 0.370.120 (the user, 12/25: "Fix the out badges"): a player the injury report lists Out or Doubtful today is "out tonight",
 // not "on national TV tonight", and is not named in the sentence as playing (names compared without accents or suffixes)
-let OUT = new Set();
+let OUT = new Set(), INJST = new Map();   // 0.370.128: INJST has each listed player's word (out, doubtful, questionable)
 const nkey = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\.?$/, "").replace(/[^a-z]/g, "");
-const isOut = (p) => OUT.has(`${p.team}|${nkey(p.name)}`);
+const isOut = (p) => OUT.has(`${p.team}|${nkey(p.name)}`), stOf = (p) => INJST.get(`${p.team}|${nkey(p.name)}`) || "";
 // 0.370.115: each player's games from the team files, split by the national games aired (data/national.json `aired`), so a
 // change can be set against his own game-to-game spread and each game drawn. LUCK: the share of judged players a stat
 // marks when each player's national games are drawn at random among his own (measured 12/24 on the default view, 200
@@ -320,14 +320,14 @@ function render() {
     const chips = (p) => STATS.filter(([k]) => k !== sortKey).map(([k, l]) => { const c = chg(p, k), cl = clar(p, k); return c != null && cl && cl.clear ? `<span class="chip ${c > 0 ? "hi" : "lo"}" title="${f1(p.other[k])} → ${f1(p.nat[k])}">${l} ${sgn(c)}</span>` : ""; }).join("");
     $("players").innerHTML = `<tr><th>Player</th><th class="num">League<br>Pass</th><th class="num">National<br>TV</th><th class="num">Change</th><th>How<br>clear</th><th>His games<br><span class=small>● national, ○ League Pass</span></th><th>Also clear</th></tr>` +
       (shown.length ? shown.map((p, i) => { const c = chg(p, sortKey), cl = clar(p, sortKey), sd = SD[i];
-        return `<tr class="prow${cl && cl.clear ? " cc-hot" : ""}" data-id="${esc(p.id)}" title="click for every split and his games"><td><b>${esc(p.name)}</b> <span class="team">${esc(p.team)}</span>${onTv.has(p.team) ? " " + (isOut(p) ? C.badgeHtml("out tonight", "out") : C.badgeHtml("on national TV tonight")) : ""}<small class="cc-under">${p.nat.gp} national · ${p.other.gp} other · <span class="more">${open.has(p.id) ? "▾ hide" : "▸ splits & games"}</span></small></td>`
+        return `<tr class="prow${cl && cl.clear ? " cc-hot" : ""}" data-id="${esc(p.id)}" title="click for every split and his games"><td><b>${esc(p.name)}</b> <span class="team">${esc(p.team)}</span>${onTv.has(p.team) ? " " + (isOut(p) ? C.injBadge(stOf(p) || "out") : C.badgeHtml("on national TV tonight") + (stOf(p) === "questionable" ? " " + C.injBadge("questionable") : "")) : ""}<small class="cc-under">${p.nat.gp} national · ${p.other.gp} other · <span class="more">${open.has(p.id) ? "▾ hide" : "▸ splits & games"}</span></small></td>`
           + `<td class="num">${f1(p.other[sortKey])}</td><td class="num">${f1(p.nat[sortKey])}</td><td class="num chg ${cls(c, cl)}"><b>${sgn(c)}</b></td><td>${GAMES ? C.clarityHtml(cl) : ""}</td>`
           + `<td>${sd ? C.stripHtml({ games: sd.nat, games2: sd.other, usual: p.other[sortKey], sd: C.spread(sd.other.map((g) => g.v)), min: lo0, max: hi0, esc }) : ""}</td><td><span class="chips">${chips(p)}</span></td></tr>${open.has(p.id) ? detail(p, 7) : ""}`; }).join("")
         : `<tr><td colspan=7 class="empty">No players match.</td></tr>`);
   } else
   $("players").innerHTML = `<tr><th rowspan=2>Player</th><th rowspan=2 class="num">GP<br><span class=small>nat / LP</span></th>${STATS.map(([k, l]) => `<th colspan=3 class="num gl sort${k === sortKey ? " on" : ""}" data-k="${k}" title="sort by the change; click again to flip">${l}${k === sortKey ? (dir === "up" ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>
     <tr>${STATS.map(() => `<th class="num gl">nat</th><th class="num" title="local TV / League Pass">LP</th><th class="num">chg</th>`).join("")}</tr>` +
-    (rows.length ? rows.slice(page * PER, page * PER + PER).map((p) => `<tr class="prow" data-id="${esc(p.id)}" title="click for every split and his games"><td><b>${esc(p.name)}</b> <span class="team">${esc(p.team)}</span>${onTv.has(p.team) ? (isOut(p) ? ` <span class="small" title="listed out or doubtful on today's injury report">out tonight</span>` : ` <span class="small" title="on national TV tonight">📺 tonight</span>`) : ""}<br><span class="more">${open.has(p.id) ? "▾ hide splits & games" : "▸ all splits & games"}</span></td><td class="num">${p.nat.gp} / ${p.other.gp}</td>${STATS.map(([k]) => cell(p, k)).join("")}</tr>${open.has(p.id) ? detail(p, 2 + STATS.length * 3) : ""}`).join("")
+    (rows.length ? rows.slice(page * PER, page * PER + PER).map((p) => `<tr class="prow" data-id="${esc(p.id)}" title="click for every split and his games"><td><b>${esc(p.name)}</b> <span class="team">${esc(p.team)}</span>${onTv.has(p.team) ? (isOut(p) ? ` <span class="small" title="listed out or doubtful on today's injury report">${stOf(p) === "doubtful" ? "doubtful" : "out"} tonight</span>` : ` <span class="small" title="on national TV tonight">📺 tonight</span>`) : ""}<br><span class="more">${open.has(p.id) ? "▾ hide splits & games" : "▸ all splits & games"}</span></td><td class="num">${p.nat.gp} / ${p.other.gp}</td>${STATS.map(([k]) => cell(p, k)).join("")}</tr>${open.has(p.id) ? detail(p, 2 + STATS.length * 3) : ""}`).join("")
       : `<tr><td colspan=${2 + STATS.length * 3} class="empty">${team && !D.players.some((p) => p.team === team) ? `${team} hasn't played a national game yet${(() => { const g = D.upcoming.find((x) => (x.away === team || x.home === team) && x.status !== "dropped"); return g ? ` (its first: ${md(g.d)} ${g.home === team ? "vs" : "@"} ${g.home === team ? g.away : g.home}, ${esc(g.networks.join("/"))})` : ""; })()}.` : "No players match."}</td></tr>`);
   document.querySelectorAll("#players tr.prow").forEach((tr) => tr.onclick = () => { const id = tr.dataset.id; if (open.has(id)) open.delete(id); else open.add(id); render(); });
   // Click a stat to sort by its change; click it again to flip between better-first and worse-first.
@@ -358,6 +358,7 @@ function syncDir() { document.querySelectorAll("#dir button").forEach((x) => x.c
 fetch("data/injuries.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((inj) => {
   if (!inj || inj.date !== today) return;
   OUT = new Set((inj.players || []).filter((p) => /^(out|doubtful)/i.test(p.status || "")).map((p) => `${p.team}|${nkey(p.name)}`));
+  INJST = new Map((inj.players || []).map((p) => [`${p.team}|${nkey(p.name)}`, C.injStatus(p.status)]).filter(([, st]) => st));
   if (D) render();
 }).catch(() => { /* the badges stand without the injury report */ });
 fetch("data/national.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {

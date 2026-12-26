@@ -6375,7 +6375,7 @@ await bridgeChecks(ok, root);
     && !/id="stand"/.test(pw) && !/Stands out<\/b>/.test(pw) && /id="psort"/.test(pw) && /data-s="clear">Clearest</.test(pw) && /id="pshow"/.test(pw) && /Both sides, every number/.test(pw) && /function renderAll\(x\)/.test(pw)
     && /C\.clarity\(d, Math\.abs\(d \/ t\) \/ Math\.SQRT2, 1, 1\)/.test(pw) && /Math\.abs\(d\) < FLOOR\[k\] \/ 2/.test(pw) && /C\.clarity\(d, 100 \* Math\.sqrt\(pool \* \(1 - pool\)\), sa, sb\)/.test(pw)
     && /a\.length === \(p\.with\?\.gp \|\| 0\) && b\.length === \(p\.without\?\.gp \|\| 0\)/.test(pw) && /C\.stripHtml\(\{ games: gw, games2: go/.test(pw)
-    && /too few to read much into/.test(pw) && /Luck alone marks about 1 row in 22, and more when one side is only a few games/.test(pw) && /to\.today !== day/.test(pw) && /tonight`, "out"\)/.test(pw) && /teamRow/.test(pw) && /tDiff/.test(pw),
+    && /too few to read much into/.test(pw) && /Luck alone marks about 1 row in 22, and more when one side is only a few games/.test(pw) && /to\.today !== day/.test(pw) && /C\.injBadge\(st\.toLowerCase\(\)\)/.test(pw) && /teamRow/.test(pw) && /tDiff/.test(pw),
     "with / without page (0.370.114; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website? … it's one that applies to all within that category\"; 12/24: \"Next\"): the Stands out list is a sentence with the count and the names, the table is one stat at a time with its rows marked by the page's own test in the words of every comparison table (a change under half the floor never marked; FG% against what chance gives on that many shots), each game is a dot only when the games found add up to the averages' counts, one or two games without him are said to be too few, luck's share is said, tonight is read only from today's files, and the table of both sides of every number stays behind More");
 }
 // ---------- 0.370.125, bridge v120: the Command Center owns streak cards (the user's decision of 12/24, in NBA Live's note) ----------
@@ -9058,6 +9058,24 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.128: a return from an absence is scored by his minutes ----------
+{
+  const AB9 = await import("../src/situations/absences.js"), f9 = AB9.returnScore;
+  ok(f9(1, 10, 34, 34) === 4.5 && f9(0.86, 10, 22, 15) === 3.7 && f9(0.86, 10, 22, 15) < 3.3 + 0.9 * 0.86 + 10 / 30 && f9(0.3, 10, 12, 8) === 3 && f9(1, 10, null, 30) === f9(1, 10, 30, 30) && f9(1, 30, 36, 36) === f9(1, 15, 36, 36)
+    && /score: returnScore\(prom, b\.n, b\.before\?\.min, ln\.min\)/.test(fs.readFileSync(path.join(root, "src", "situations", "absences.js"), "utf8")),
+    "returns (0.370.128; the user, 12/26, of Jordan Clarkson's 15 minutes back at 38th on the page: \"given clarkson's playing time, was his absence worth the 38th slot?\"): a return's score scales with the average of his minutes a game before the absence and his minutes in the game back; a full-time player's is what it was (4.5 for a star back from 10 games), a 15-minute night after 22 a game is 3.7 where it was 4.4, and no return is worth less than 3.0");
+}
+
+// ---------- 0.370.128: doubtful and questionable on every tonight page ----------
+{
+  const rd8 = (f) => fs.readFileSync(path.join(root, "docs", f), "utf8"), W8 = {}; new Function("window", "globalThis", rd8("site/compare.js"))(W8, W8); const C8 = W8.CCCompare;
+  ok(C8.injStatus("Out (knee)") === "out" && C8.injStatus("Doubtful") === "doubtful" && C8.injStatus("Questionable - ankle") === "questionable" && C8.injStatus("Available") === "" && C8.injStatus(null) === ""
+    && C8.injOut("out") && C8.injOut("doubtful") && !C8.injOut("questionable") && !C8.injOut("")
+    && C8.injBadge("questionable") === '<em class="cc-badge cc-quest">questionable tonight</em>' && C8.injBadge("doubtful") === '<em class="cc-badge cc-out">doubtful tonight</em>' && C8.injBadge("out") === '<em class="cc-badge cc-out">out tonight</em>' && C8.injBadge("") === ""
+    && ["defenses.html", "homeroad.html", "clutch.html", "players.html", "national.html", "trends.html"].every((p) => /injBadge\(/.test(rd8(p)) && /questionable/.test(rd8(p))),
+    "tonight badges (0.370.128; the user, 12/26: \"does plays tonight check the injury report for anything but listed out? if a player is doubful/questionable for the game tonight, that should be noted\"): one reading of a report's status in site/compare.js; Out and Doubtful are not playing tonight and read by their own word, Questionable still plays and has its own badge beside the tonight one, on all six tonight pages");
+}
+
 // ---------- 0.370.127: seven text fixes from his review of 12/26 ----------
 {
   const SIT7 = await import("../src/situations/situational.js"), rd7 = (...f) => fs.readFileSync(path.join(root, ...f), "utf8"), tr7 = rd7("docs", "trends.html"), tn7 = rd7("src", "anticipate", "tonight.js"), cj7 = rd7("src", "situations", "concepts.js"), ed7 = rd7("src", "situations", "edges.js"), fa7 = rd7("src", "notes", "facts.js");
@@ -9181,10 +9199,10 @@ await bridgeChecks(ok, root);
 // ---------- 0.370.120: National TV and Trends read the injury report for their tonight badges ----------
 {
   const nat = fs.readFileSync(path.join(root, "docs", "national.html"), "utf8"), tr = fs.readFileSync(path.join(root, "docs", "trends.html"), "utf8");
-  ok(/fetch\("data\/injuries\.json"/.test(nat) && /inj\.date !== today\) return/.test(nat) && /tn = hot\.filter\(\(p\) => onTv\.has\(p\.team\) && !isOut\(p\)\)/.test(nat) && /isOut\(p\) \? C\.badgeHtml\("out tonight", "out"\) : C\.badgeHtml\("on national TV tonight"\)/.test(nat) && /Listed out tonight: /.test(nat),
+  ok(/fetch\("data\/injuries\.json"/.test(nat) && /inj\.date !== today\) return/.test(nat) && /tn = hot\.filter\(\(p\) => onTv\.has\(p\.team\) && !isOut\(p\)\)/.test(nat) && /isOut\(p\) \? C\.injBadge\(stOf\(p\) \|\| "out"\) : C\.badgeHtml\("on national TV tonight"\)/.test(nat) && /Listed out tonight: /.test(nat),
     "National TV (0.370.120; the user, 12/25: \"Fix the out badges\"; the sentence read \"On national TV tonight: Stephen Curry, DeMar DeRozan, Landry Shamet, Jaden McDaniels\" with DeRozan and Shamet listed Out): a player today's injury report lists Out or Doubtful is \"out tonight\" on his row and is named apart in the sentence");
-  ok(/const outTonight = \(team, name, day\) => !!name && !!INJ && INJ\.date === day/.test(tr) && /tn: on\.has\(l\.team\) && !outTonight\(l\.team, l\.player, SP\.today\)/.test(tr) && /x\.out \? C\.badgeHtml\("out tonight", "out", esc\)/.test(tr)
-      && /out\(r\) \? CC\.badgeHtml\("out tonight", "out", esc\)/.test(tr) && /hnight === "all" \|\| plays\(r\)/.test(tr) && /if \(SH\) renderShifts\(\); if \(SP\) renderSplits\(\);/.test(tr),
+  ok(/const outTonight = \(team, name, day\) => !!name && !!INJ && INJ\.date === day/.test(tr) && /tn: on\.has\(l\.team\) && !outTonight\(l\.team, l\.player, SP\.today\)/.test(tr) && /x\.out \? C\.injBadge\(stTonight\(l\.team, l\.player, SP\.today\) \|\| "out", esc\)/.test(tr)
+      && /out\(r\) \? CC\.injBadge\(stTonight\(r\.team, r\.name, SH\.today\) \|\| "out", esc\)/.test(tr) && /hnight === "all" \|\| plays\(r\)/.test(tr) && /if \(SH\) renderShifts\(\); if \(SP\) renderSplits\(\);/.test(tr),
     "Trends (0.370.120): on Splits and Shifts a player listed Out or Doubtful is \"out tonight\", not \"plays tonight\", and is left out of Playing tonight and its count; a team's row and a teammate's \"without him\" row are not his; both tables are drawn again when the report arrives");
 }
 
@@ -13825,7 +13843,7 @@ await bridgeChecks(ok, root);
       // how clear: a counting stat from his own game-to-game spread, a percentage from the shots; the league row; the luck count
       && /C\.clarity\(gap, sd, h\[0\], r\[0\]\)/.test(mp) && /C\.clarity\(gap, 100 \* Math\.sqrt\(p \* \(1 - p\)\), ah, ar\)/.test(mp) && /const lg = C\.yardstick\(qual\.map\(gapOf\)\)/.test(body) && /const LUCK = 0\.04;/.test(body) && /By luck alone about \$\{Math\.round\(LUCK \* judged\)\} of these \$\{judged\} would be\./.test(body)
       // the two sides as two rows of dots, tonight as a badge and a switch, a pinned row, the stat chosen by a column
-      && /games2: x\.games\.filter\(\(g\) => !g\.home\)/.test(body) && /games2: x\.R\.map/.test(body) && /C\.badgeHtml\(x\.on === "home" \? "at home tonight" : "on the road tonight", "tonight", esc\)/.test(body) && /C\.badgeHtml\("out tonight", "out", esc\)/.test(body)
+      && /games2: x\.games\.filter\(\(g\) => !g\.home\)/.test(body) && /games2: x\.R\.map/.test(body) && /C\.badgeHtml\(x\.on === "home" \? "at home tonight" : "on the road tonight", "tonight", esc\)/.test(body) && /C\.injBadge\(x\.inj \|\| "out", esc\)/.test(body)
       && /let ppick = q\.get\("p"\) \|\| "", tpick = \(q\.get\("t"\) \|\| ""\)\.toUpperCase\(\)/.test(body) && /const th = e\.target\.closest\("th\[data-k\]"\);/.test(body) && /STAT\.has\(q\.get\("stat"\)\) \? q\.get\("stat"\) : "pts"/.test(body)
       // teams are measured from the league's own difference; the old wide table is still there
       && /x\.cl = C\.clarity\(x\.diff, x\.sd, x\.H\.length, x\.R\.length, lg\.mean \?\? 0\)/.test(body) && /function renderBoth\(qual, team, qy\)/.test(body) && /<button data-s="both">Both sides, every number<\/button>/.test(hr)
@@ -16724,7 +16742,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /let psort = q\.get\("psort"\) === "clear" \? "clear" : "gap"/.test(def) && /const key = \(x\) => \(psort === "clear" \? \(x\.cl \? x\.cl\.t : 0\) : x\.gap\);/.test(rp)
     && /const lg = C\.yardstick\(res\.rows\.map\(\(x\) => x\.gap\)\)/.test(rp) && /cl: C\.clarity\(x\.gap, own, x\.vsGp, x\.restGp\)/.test(rp) && /own = C\.spread\(games\.map\(\(g\) => g\.pts\)\)/.test(rp)
     // out or doubtful tonight is not "faces them tonight" (Barnes and Cunningham led the old block on 12/23, both Out)
-    && /out = faces && tn\.out\.has\(`\$\{x\.tri\}\|\$\{pnorm\(x\.name\)\}`\)/.test(rp) && /tonight: faces && !out/.test(rp) && /\/\^\(out\|doubtful\)\/i\.test\(p\.status \|\| ""\)/.test(def) && /inj\.date === TY\.today/.test(def) && /TY\.today === day/.test(def)
+    && /out = faces && tn\.out\.has\(`\$\{x\.tri\}\|\$\{pnorm\(x\.name\)\}`\)/.test(rp) && /tonight: faces && !out/.test(rp) && /if \(window\.CCCompare\.injOut\(st\)\) tn\.out\.add\(k\);/.test(def) && /inj\.date === TY\.today/.test(def) && /TY\.today === day/.test(def)
     && /const pick = ppick \? all\.find\(\(x\) => pnorm\(x\.name\) === pnorm\(ppick\)\) : null;/.test(rp) && /if \(\[\.\.\.\$\("pn"\)\.options\]\.some\(\(o\) => o\.value === q\.get\("pn"\)\)\) \$\("pn"\)\.value = q\.get\("pn"\);/.test(def)
     // every number the old table held is still in a row: the two sides and their games, the gap, the three FG% and the FG% gap, the season and its games
     && ["x.vsAvg.toFixed(1)", "x.vsGp} G", "x.restAvg.toFixed(1)", "x.restGp} G", "sg(x.gap)", "fgp(x.vsFg)", "fgp(x.restFg)", "sg(x.fgGap)", "x.avg.toFixed(1)", "x.gp} G", "fgp(x.fg)"].every((t) => rp.includes(t))

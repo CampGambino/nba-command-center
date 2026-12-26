@@ -101,6 +101,13 @@
     return `<span class="cc-dev" title="${escDef(tip)}"><i class="${cls}" style="left:${(z >= 0 ? 50 : 50 - w).toFixed(1)}%;width:${w.toFixed(1)}%"></i></span>`;
   }
   const badgeHtml = (text, kind = "tonight", esc = escDef) => `<em class="cc-badge cc-${kind}">${esc(text)}</em>`;
+  // 0.370.128 (the user, 12/26: "does plays tonight check the injury report for anything but listed out? if a player is
+  // doubful/questionable for the game tonight, that should be noted"): one reading of a report's status for every tonight
+  // page. Out and Doubtful are not "playing tonight" (as before) and now read by their own word; Questionable still plays
+  // and gets a second badge beside "plays tonight".
+  const injStatus = (s) => { const m = String(s || "").match(/^(out|doubtful|questionable)/i); return m ? m[1].toLowerCase() : ""; };
+  const injOut = (st) => st === "out" || st === "doubtful";
+  const injBadge = (st, esc = escDef) => (st ? badgeHtml(`${st} tonight`, st === "questionable" ? "quest" : "out", esc) : "");
 
   const CSS = `
   .toggle[hidden] { display: none; }   /* a switch a page hides (Tonight only, on a day with no games) stays hidden: .toggle's own display had beaten the hidden attribute */
@@ -122,6 +129,7 @@
   .cc-badge { font-style: normal; font-size: 11.5px; border-radius: 6px; padding: 1px 6px; margin-left: 6px; white-space: nowrap; }
   .cc-badge.cc-tonight { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
   .cc-badge.cc-out { background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
+  .cc-badge.cc-quest { background: transparent; color: var(--muted); border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent); }
   table.cc .so-bars { display: flex; flex-direction: column; gap: 2px; width: 110px; } table.cc .so-bars i { position: relative; display: block; height: 6px; background: var(--panel2); border-radius: 3px; }
   table.cc .so-bars u { position: absolute; top: 0; height: 6px; border-radius: 3px; background: #9aa3af; } table.cc .so-bars u.up { background: var(--good); } table.cc .so-bars u.down { background: var(--bad); }
   table.cc .so-bars.signed i::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: var(--muted); }
@@ -147,5 +155,5 @@
     const s = document.createElement("style"); s.id = "cc-compare-css"; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  root.CCCompare = { CLEAR, DEV, mean, spread, yardstick, clarity, clarityP, clarityOdds, tail, clarityHtml, stripHtml, devHtml, badgeHtml, css, f1, sg, times };
+  root.CCCompare = { CLEAR, DEV, mean, spread, yardstick, clarity, clarityP, clarityOdds, tail, clarityHtml, stripHtml, devHtml, badgeHtml, injStatus, injOut, injBadge, css, f1, sg, times };
 })(typeof window !== "undefined" ? window : globalThis);
