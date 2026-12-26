@@ -3016,6 +3016,11 @@ await bridgeChecks(ok, root);
   const watch = { today: "2026-11-15", teams: [], games: [{ id: "1", homeTri: "DAL", awayTri: "XXX", home: "DAL", away: "XXX" }] };
   l.fta = 15;                                                 // at the line 5 times a game before it stopped
   const L = tonightCandidates({ watch, fouls: { shots: S } }).all.filter((x) => /^shots\|/.test(x.key || "")).map((x) => x.text);
+  // 0.370.129 (the user, 12/26, of Jerami Grant's 8 straight threes: "could you have a table of either all-time list of consecutive makes or consectuive makes record from this season?")
+  { const T9 = tonightCandidates({ watch, fouls: { shots: S } }).all.find((x) => /^Hot Hand has made 12 field goals in a row/.test(x.text))?.table;
+    ok(!!T9 && T9.title === "This season's longest runs of made field goals" && T9.cols.join() === "Made,Player,Team" && T9.rows[T9.hi]?.[1] === "Hot Hand" && T9.rows[T9.hi][0] === 12
+      && JSON.stringify(T9.rows[T9.rows.length - 1]) === JSON.stringify([35, "NBA record: Wilt Chamberlain, 1967", ""]) && T9.rows.slice(0, -1).every((r, i, A) => !i || A[i - 1][0] >= r[0]),
+      "made-shot runs (0.370.129): the line for a run of makes opens to this season's longest runs of that shot, longest first, his own run marked, and the NBA record as the last row", JSON.stringify(T9)); }
   ok(L.includes("Hot Hand has made 12 field goals in a row (since 11/10): the longest run this season; the NBA record is 35 (Wilt Chamberlain, 1967)")
     && L.includes("Cold One has gone 74 minutes on the floor without a made field goal (0-for-9 since 11/10, over 3 games): the longest this season")
     && L.includes("Line Man has played 65 minutes without a free-throw attempt (25 shots in that time, since 11/10, over 3 games); he averages 5.0 a game") && L.length === 3

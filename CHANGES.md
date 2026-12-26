@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.129 (2026-12-26): a run of made shots opens to this season's longest runs
+
+- **What:** `src/anticipate/tonight.js` `shotLines`: the line for a run of made field goals, threes or free throws carries a table: this season's ten longest runs of that shot (`flowstats.json` `shots.best`), longest first, his own run marked (and put in its place when the list does not have it), the NBA record as the last row. `scripts/situations.js` puts such a table in `tables.json` and finds it by the line's words, as it does for the other lines' tables.
+- **Why:** the user, 12/26, of "Jerami Grant has made 8 3-pointers in a row (since 12/21): this season's longest is 11 (Tidjane Salaun); the NBA record is 13 (Brent Price, Terry Mills and Shake Milton)": "for the grant stat and ones like it, could you have a table of either all-time list of consecutive makes or consectuive makes record from this season?"
+- **Test:** 1 new in `tests/run.js`; 1,960 checks without the notes PDFs.
+- **Measured:** on 12/26's files three lines get one: Grant's 8 threes (level with Quentin Grimes and Stephen Curry at 8, under Tidjane Salaun's 11 and Mike Conley's 9), Coby White's 44 free throws (2nd to Stephen Curry's 51) and Immanuel Quickley's 41.
+- **Unproven / not done:** there is no all-time list on file, only each record and its holders: that would need a source, his call. The table has no dates (he asked for the Since column out of run tables the same day). Runs of misses and droughts have no table.
+
 ## 0.370.128 (2026-12-26): doubtful and questionable on every tonight page; a return from an absence is scored by his minutes
 
 - **What:** (1) `docs/site/compare.js` reads a report's status one way for every page (`injStatus`, `injOut`, `injBadge`). On the six tonight pages (the players' tabs of `defenses.html`, `homeroad.html`, `clutch.html`, `players.html`, `national.html`, Trends' Splits and Shifts) a player listed Doubtful reads "doubtful tonight" where four of them said "out tonight"; a player listed Questionable keeps "plays tonight" (or "vs POR tonight", "at home tonight") and has a second, dashed badge, "questionable tonight". Who counts as playing tonight is unchanged: Out and Doubtful do not. (2) `src/situations/absences.js` `returnScore`: the line for a player back from an absence scales with the average of his minutes a game before it and his minutes in the game back, against 30 (`RETURN`, Claude's numbers); a full-time player's score is what it was.

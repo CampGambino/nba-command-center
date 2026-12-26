@@ -2291,7 +2291,14 @@ try {
       const slimL = (l) => ({ key: l.key, claim: l.claim || null, status: ledgerFirstRun ? null : l.status || null, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, isNew: l.age === 0 && !firstRun, news: l.news || 0, headlines: l.news ? buzz?.titles?.[l.player] || [] : [], ...(l.folded?.length ? { folded: l.folded.map((f) => f.text) } : {}) });   // 0.334.0: the words of the lines folded into this one (0.335.0: shown behind a "+1 more" button, his pick 12/15)
       // 0.206.0: a line's table (docs/data/tables.json), found by the words it came with (tonight's copy may carry a tag or
       // a status in front or behind)
-      const tbSrc = [...(args.prep?.lines || []), ...(args.prep?.finds || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]);   // 0.347.0: and the league finds
+      // 0.370.129: a line made here with a table of its own (a run of made shots: this season's longest runs) puts it in
+      // tables.json the same way, and is found by its words like the rest
+      const candTb = [];
+      { const { hashKey: hk9 } = await import("../src/anticipate/ledger.js"), { slimTable: st9 } = await import("../src/anticipate/prep.js"), tf9 = path.join(root, "docs", "data", "tables.json");
+        let T9 = { generatedAt: new Date().toISOString(), today, tables: {} }; try { const r = JSON.parse(fs.readFileSync(tf9, "utf8")); if (r.today === today) T9 = r; } catch { /* first table today */ }
+        for (const l of cand.all) { if (!l.table) continue; const table = st9(l.table); if (!table) continue; const id = hk9(JSON.stringify(table)); T9.tables[id] = table; candTb.push([l.text, id]); }
+        if (candTb.length) fs.writeFileSync(tf9, JSON.stringify(T9)); }
+      const tbSrc = [...[...(args.prep?.lines || []), ...(args.prep?.finds || []), ...(args.matchups?.games || []).flatMap((g) => g.items || [])].filter((l) => l.tb).map((l) => [l.text, l.tb]), ...candTb];   // 0.347.0: and the league finds
       const tbOf = (l) => (tbSrc.find(([t]) => l.text.includes(t)) || [])[1] || null;
       // 0.354.0: a line's bars (`cmp`, src/situations/splits.js), by its key, and only while the row still says the line's own words
       const cmpSrc = new Map((args.prep?.lines || []).filter((l) => l.cmp && l.key).map((l) => [l.key, l]));

@@ -639,17 +639,28 @@ function shotLines(flow, teams, today, stars = null, few = null) {
     const season = !top || n >= top.n ? "the longest run this season" : `this season's longest is ${top.n} (${top.name})`;
     return `${season}${n * 3 >= rec[0] ? `; the NBA record is ${rec[0]} (${rec[1]})` : ""}`;
   };
+  // 0.370.129 (the user, 12/26, of "Jerami Grant has made 8 3-pointers in a row … this season's longest is 11 (Tidjane Salaun);
+  // the NBA record is 13": "could you have a table of either all-time list of consecutive makes or consectuive makes record from
+  // this season?"): this season's longest runs of that shot (flowstats.json `shots.best`), his own run marked (and put in its
+  // place when the list does not have it), and the NBA record as the last row. No all-time list is on file, only the record.
+  const runTable = (k, p) => {
+    const L = (S.best?.[k] || []).map((r) => ({ n: r.n, name: r.name, team: r.team, from: r.from }));
+    let at = L.findIndex((r) => r.name === p.name && r.n === p[k] && r.from === p[`${k}From`]);
+    if (at < 0) { L.push({ n: p[k], name: p.name, team: p.team, from: p[`${k}From`] }); L.sort((x, y) => y.n - x.n || (x.from < y.from ? -1 : 1)); at = L.findIndex((r) => r.name === p.name && r.n === p[k]); }
+    return { title: `This season's longest runs of made ${WORD[k]}`, cols: ["Made", "Player", "Team"], hi: at,
+      rows: [...L.map((r) => [r.n, r.name, r.team]), [SHOT_RECORDS[k][0], `NBA record: ${SHOT_RECORDS[k][1]}`, ""]] };   // the label is in the name's cell: the table's slimmer drops the Team column on the page
+  };
   for (const p of Object.values(S.players)) {
     if (!teams.has(p.team) || !p.last || (today && (Date.parse(today) - Date.parse(p.last)) / 864e5 > SHOTS.days)) continue;
     // 0.78 (the user, 11/16, on "Dru Smith has gone 33 minutes without a made field goal (0-for-8…)" ranked 4th: such runs
     // matter "especially for the top players"). With prominence known (prep stats, 0-1), a miss run or drought counts
     // more for a bigger name, and a player who barely shoots needs a longer one (SHOTS.minor).
     const prom = stars ? stars[p.name] ?? 0 : null, minor = prom != null && prom < SHOTS.minorProm;
-    const line = (score, text, key) => out.push({ team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}`, ...(/Miss|dry/.test(key) ? { zero: { stat: key === "fg3Miss" ? "fg3m" : key === "dryFt" ? "fta" : "fgm" } } : {}) });   // 0.207.0: a miss run or drought is a zero (briefing.js WHO.zero); 0.208.2: which stat
+    const line = (score, text, key, extra = {}) => out.push({ ...extra, team: p.team, player: p.name, kind: "pstreak", score: Math.round((score + (prom == null ? 0 : /Miss|dry/.test(key) ? 0.8 * prom - (minor ? 0.4 : 0) : 0.3 * prom)) * 100) / 100, text, key: `shots|${p.name}|${key}`, ...(/Miss|dry/.test(key) ? { zero: { stat: key === "fg3Miss" ? "fg3m" : key === "dryFt" ? "fta" : "fgm" } } : {}) });   // 0.207.0: a miss run or drought is a zero (briefing.js WHO.zero); 0.208.2: which stat
     // 0.348.0 (the user, 12/14, of Daniel Gafford's run: "considering gafford's history of not taking three pointers, this is
     // much more notable"): a run of threes by a player who had made few before this season says so, and counts for more
     const fw = few?.[p.name], fewSay = (k) => (k === "fg3" && fw ? `; he had made ${fw.fg3m === 0 ? "no" : fw.fg3m} three${fw.fg3m === 1 ? "" : "s"} in his ${fw.seasons} season${fw.seasons === 1 ? "" : "s"} before this one` : "");
-    for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5 + (k === "fg3" && fw ? 0.5 : 0), `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}${fewSay(k)}`, k);
+    for (const k of ["fg", "fg3", "ft"]) if (p[k] >= SHOTS[k]) line(3.2 + Math.min(1, p[k] / SHOT_RECORDS[k][0]) * 1.5 + (k === "fg3" && fw ? 0.5 : 0), `${p.name} has made ${p[k]} ${WORD[k]} in a row (since ${md(p[`${k}From`])}): ${scale(k, p[k])}${fewSay(k)}`, k, { table: runTable(k, p) });
     // 0.81 (the user, 11/16: a time limit "disregards players who are injured for weeks at a time between games"):
     // the run counts attempts, and it is a line when it fits in SHOTS.fg3Games of his own games or fewer, however
     // far apart those games were. A player who takes a three every other game never gets there; a shooter back
