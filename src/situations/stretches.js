@@ -6,7 +6,8 @@
  * other 9-game stretch in history"; then "i like the stretch against history, which should be vast given the example I had was
  * a nine-game sample. we could even breakdown by month or over a certain number of games or some other filters".
  *
- * The rule: for a player on tonight's slate, his last N games (N from 5 to 15, all this season, the last of them within two
+ * The rule: for a player on tonight's slate, his last N games (N from 5 to STRETCH.maxN: 15 until 0.370.131, 30 since, the
+ * user's number of 12/26: "expand the cap to 30 games"; all this season, the last of them within two
  * weeks) are set against every run of N games inside one season since 1973-74 (src/data/stretch-logs-*.json.gz, every notable
  * season's game lines; this season from the build's own box scores). The floors are his own averages rounded down (39.2 points
  * is "39+"), one stat or two together. A line is said only when at most STRETCH.others other players have ever had such a run,
@@ -16,7 +17,7 @@
  * Claude's numbers, his to change, and conservative to start: N from 5; two stats at most (three floors cut to a player's own
  * line would make every good week "the only one"); 3 other players or fewer; the floors a stat needs before it can be told.
  */
-export const STRETCH = { minN: 5, maxN: 15, others: 3, days: 14, full: "1983-84", from: "1973-74",
+export const STRETCH = { minN: 5, maxN: 30, others: 3, days: 14, full: "1983-84", from: "1973-74",
   // a stat is told only at or above its floor; its "+" mark is his average rounded down to the step
   stats: { pts: { floor: 25, step: 1, say: "points" }, reb: { floor: 12, step: 1, say: "rebounds" }, ast: { floor: 9, step: 1, say: "assists" },
     stl: { floor: 2.5, step: 0.5, say: "steals", late: true }, blk: { floor: 2.5, step: 0.5, say: "blocks", late: true }, fg3m: { floor: 4, step: 0.5, say: "threes" },
@@ -186,7 +187,7 @@ export function stretchBoard({ hist, cur, today = null }) {
   const span = (S, i, n, yr) => `${md(S.days[i], yr)} to ${md(S.days[i + n - 1], yr)}`;
   const line = (S, i, n) => ({ pts: r1(val(S, "pts", i, n)), reb: r1(val(S, "reb", i, n)), ast: r1(val(S, "ast", i, n)), stl: whole(S, "stl", i, n) ? r1(val(S, "stl", i, n)) : null, blk: whole(S, "blk", i, n) ? r1(val(S, "blk", i, n)) : null, fg3m: r1(val(S, "fg3m", i, n)), fg: r1(val(S, "fg", i, n)) });
   const rowOf = (me, c, extra) => ({ id: me.id, player: me.name, team: me.team, n: c.n, games: span(me, c.i0, c.n, false), combo: c.combo, floors: Object.fromEntries(c.combo.map((k) => [k, c.floors[k]])),
-    what: c.combo.map((k) => sayFloor(k, c.floors[k])).join(" and "), his: line(me, c.i0, c.n), since: c.late ? STRETCH.full : STRETCH.from,
+    what: c.combo.map((k) => sayFloor(k, c.floors[k])).join(" and "), his: line(me, c.i0, c.n), d0: dateOf(me.days[c.i0]), d1: dateOf(me.days[c.i0 + c.n - 1]), since: c.late ? STRETCH.full : STRETCH.from,
     others: c.found.map((f) => ({ name: f.S.name, sea: f.S.sea, games: span(f.S, f.i, f.n, true), n: f.n, ...line(f.S, f.i, f.n) })), ...extra });
   const runs = [], months = [];
   for (const me of Object.values(cur)) {
@@ -221,5 +222,7 @@ export function stretchBoard({ hist, cur, today = null }) {
     }
   }
   const order = (a, b) => a.others.length - b.others.length || b.combo.length - a.combo.length || b.n - a.n || a.player.localeCompare(b.player);
-  return { runs: runs.sort(order).slice(0, BOARD.rows), months: months.sort(order).slice(0, BOARD.rows) };
+  // 0.370.131: the season's first and last game days on file, for the page's timeline, and the longest run tried
+  let lo = Infinity, hi = -Infinity; for (const S of Object.values(cur)) { if (S.n) { lo = Math.min(lo, S.days[0]); hi = Math.max(hi, S.days[S.n - 1]); } }
+  return { runs: runs.sort(order).slice(0, BOARD.rows), months: months.sort(order).slice(0, BOARD.rows), maxN: STRETCH.maxN, ...(Number.isFinite(lo) ? { span: [dateOf(lo), dateOf(hi)] } : {}) };
 }
