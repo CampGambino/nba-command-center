@@ -324,6 +324,16 @@ export function claimSigs(l, sur = null) {
     m = l.kind === "checkpoint" ? t.match(/^Since [^:]+: .+?, (\d{1,2}\.\d) points a game in (\d{1,2}) games\b/) : null;
     if (m) out.add(`${who}|sincepts|${+m[2]}|${m[1]}`);
   }
+  // X. his number over his last N games told as an average and as a run in every one of them ("averaging 3.7 threes over his last 6
+  //    games"; "3+ threes in 6 straight games"; "hasn't committed a turnover in 5 straight games"; "averaging 0.0 turnovers over his
+  //    last 5 games"): the same stat over the same games up to now (12/23, 12/25 and 12/26 reviews)
+  if (l.player && (l.kind === "shift" || l.kind === "streak" || l.kind === "zero" || l.kind === "form")) {
+    const WS = "points|rebounds|assists|steals|blocks|threes|turnovers", key = (w) => (/turnover/i.test(w) ? "tov" : twStat(w));
+    m = t.match(new RegExp(`\\baveraging \\d{1,2}\\.\\d (${WS}) over his last (\\d{1,2}) games\\b`)) || (l.kind === "streak" ? t.match(new RegExp(`: \\d{1,2}\\+ (${WS}) in (\\d{1,2}) straight games\\b`)) : null);
+    if (m) out.add(`${who}|lastgames|${key(m[1])}|${+m[2]}`);
+    m = t.match(/\bhasn't committed a turnover in (\d{1,2}) straight games\b/);
+    if (m) out.add(`${who}|lastgames|tov|${+m[1]}`);
+  }
   // W. a player's run off the bench whose note gives the run in all his games, and the notes' own line of that run (Tre Jones's
   //    "12 consecutive games of double-digit scoring off the bench → 14 straight in all games" beside "10-plus points in a career-long
   //    14 consecutive games"; the user, 12/26, asked for the two numbers on one line)
@@ -363,6 +373,29 @@ export function foldAcross(a, b, { only = /^league\|/, rankOf = (l) => l.rank ??
     else { A[hit] = words(mine, l); B[j] = null; }
   });
   return { a: A.filter(Boolean), b: B.filter(Boolean) };
+}
+/**
+ * 0.370.134: a teammate's numbers without a player, told by his own line and again inside the injury line ("Cedric Coward without
+ * Ty Jerome: 22.1 points a game … with him: 14.9" and "Ty Jerome OUT …; C. Coward 14.9 → 22.1 pts, C. Spencer 4.6 → 8.2 ast without
+ * him"; "Cooper Flagg since Kyrie Irving last played … 33.8 PPG, 8.8 RPG, 10.8 APG" and "Irving and Washington both out …; Cooper Flagg
+ * 33.8 PPG …"). Found by six daily reviews (12/16 to 12/26). On the ranked list the injury line leaves out the teammate whose own
+ * line says it; the game's card and Discord keep it whole. `whole` is the line as it was, so the page still knows it for the same line.
+ */
+export function saidOnce(rows) {
+  const own = rows.filter((l) => l.kind === "sit" || /^absence\|/.test(l.key || "")), name = (n) => twFlat(n).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").toLowerCase();
+  return rows.map((r) => {
+    if (r.kind !== "injury") return r;
+    const both = /^(.*? both out(?: or doubtful)?: [^;]*); (.+?) (\d+\.\d PPG, \d+\.\d RPG, \d+\.\d APG) in them \([^)]*\)$/.exec(r.text);
+    if (both) return own.some((l) => l.team === r.team && l.player && name(l.player) === name(both[2]) && l.text.includes(both[3])) ? { ...r, text: both[1], whole: r.text } : r;
+    const m = /^((.+?) OUT\b.*?); ([A-Z]\. .+) without him(?: \((\d+) games?(?: each)?\))?$/.exec(r.text);
+    if (!m) return r;
+    const segs = m[3].split(/, (?=[A-Z]\. )/), keep = segs.filter((s) => {
+      const x = /^[A-Z]\. (.+?) (\d+\.\d) → (\d+\.\d) pts\b/.exec(s);
+      return !(x && own.some((l) => { const o = /^(.+?) without (.+?): (\d+\.\d) points a game\b.*?; with him: (\d+\.\d)\b/.exec(l.text); return o && l.team === r.team && name(o[2]) === name(m[2]) && name(o[1]).endsWith(name(x[1])) && o[3] === x[3] && o[4] === x[2]; }));
+    });
+    if (keep.length === segs.length) return r;
+    return { ...r, whole: r.text, text: keep.length ? `${m[1]}; ${keep.join(", ")} without him${m[4] ? ` (${m[4]} games${keep.length > 1 ? " each" : ""})` : ""}` : m[1] };
+  });
 }
 export function foldTwins(lines, rankOf = (l) => l.score || 0) {
   // a notes line that names its player only in its words: the surname it opens with, when a line here is about that player

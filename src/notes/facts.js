@@ -223,7 +223,10 @@ export function describe(text, meta = {}) {
   // the longest active streak in the NBA", tagged "Series") is a streak; one counted against the opponent stays a series note.
   const leagueRun = f.streak && /\b(?:(?:second-|third-)?longest|only) active\b[^.;]{0,50}\bin the (?:NBA|league)\b|\bactive (?:such )?streak in the (?:NBA|league)\b/i.test(t)
     && !/\b(?:straight|consecutive)\b[^.;]{0,40}\b(?:against|vs\.?|versus|over) (?:the )?[A-Z]|\bmeetings?\b|\bseries\b/.test(t);
-  if (f.matchup && !leagueRun) { type = "matchup"; tag = /\ball-time against\b[^.]*\bas a head coach\b/.test(t) ? "Coach vs. opponent" : "Series"; why = "The history with tonight's opponent."; }
+  // 0.370.134 (the 12/25/26 review, finding 10: "seven 10-point deficit comeback wins are tied for the third most in the NBA this
+  // season" tagged "Series"): a place in the league with no opponent in the sentence is a place in the league
+  const leaguePlace = !!rk && /\bin the (?:NBA|league)(?: this season)?\b/i.test(t) && !/\b(?:series|meetings?|matchups?|head-to-head|against|vs\.?|versus|all-time|over the)\b/i.test(t);
+  if (f.matchup && !leagueRun && !leaguePlace) { type = "matchup"; tag = /\ball-time against\b[^.]*\bas a head coach\b/.test(t) ? "Coach vs. opponent" : "Series"; why = "The history with tonight's opponent."; }
   else if (f.race) { type = "race"; tag = rk && rk.rank > 1 && f.history && !sinceYr ? `${rk.tie ? "T-" : ""}${ordinal(rk.rank)} all-time` : "Race"; why = "A race on a leaderboard: both sides can move."; }   // 0.159.0: its place, when it says one
   else if (f.streak && !ABSENCE.test(t) && !closedSpan(t) && !/\bfrom (?:\w+\.? \d{1,2}|\d{1,2}\/\d{1,2})[^.]{0,30}\b(?:to|through|until) (?:\w+\.? \d{1,2},? (?:19|20)\d\d|\d{1,2}\/\d{1,2}\/\d{2,4})|\b(?:snapped|ended|came to an end)\b/i.test(t)) { type = "streak"; tag = streakN ? `Active streak · ${Number(streakN[1])}` : "Active streak"; why = "A live streak: it grows if he plays tonight."; }
   else if (club != null) {
@@ -286,7 +289,7 @@ export function describe(text, meta = {}) {
     else if (place && type === "franchise" && /\bamong all (?:NBA )?players\b/i.test(near) && !/\b(?:franchise|team|club) (?:history|annals)\b/i.test(near)) { type = "rank"; tag = rk.rank === 1 ? "Leads NBA" : `${place} in NBA`; why = "Where he stands in the league."; }
     // (d) a place among players of a height or an age is among them ("third in the NBA in blocks per game among players
     //     under 6'10\"" was "3rd in NBA"; "among players 6'10\" or taller" was "Most in NBA")
-    const sized = t.match(/\bamong (?:all )?(?:NBA )?players ((?:listed at |standing )?(?:under |over |shorter than |taller than )?\d['’]\d{1,2}["”]?(?: or (?:taller|shorter))?|(?:under|over) (?:the age of )?\d{2}|age \d{2} or (?:younger|older)|\d{2} or (?:younger|older))/i);
+    const sized = t.match(/\bamong (?:all )?(?:NBA )?players ((?:listed at |standing )?(?:under |over |shorter than |taller than )?\d['’-]\d{1,2}["”]?(?: or (?:taller|shorter))?|(?:under|over) (?:the age of )?\d{2}|age \d{2} or (?:younger|older)|\d{2} or (?:younger|older))/i);
     if (sized && place && /(?: in NBA| all-time)$|^(?:Leads|Most in) NBA$|^T-1st in NBA$/.test(tag)) tag = `${rk.rank === 1 ? "1st" : place} among players ${sized[1].replace(/[’]/g, "'").replace(/[”]/g, '"')}`;
     // (e) a place measured against a named group of teams is among them ("ranks first in wins per season … compared to the
     //     other 17 expansion or relocation teams" was "Leads NBA")
@@ -305,6 +308,8 @@ export function describe(text, meta = {}) {
     { const act = near.match(/\bamong active ([A-Z][a-z]+s|76ers)\b/); if (act && place && / in NBA$/.test(tag)) { tag = `${place} among active ${act[1]}`; why = "Where he stands on his team."; } }
     { const ld = t.match(/\bleads? all (?:NBA )?((?:guards|forwards|wings|centers|bigs)(?: and (?:guards|forwards|wings|centers|bigs))?)\b/i); if (ld && /^Leads NBA$/.test(tag)) tag = `Leads ${ld[1].toLowerCase()}`; }
     if (type === "club" && / this season$/.test(tag) && /\bsince ((?:19|20)\d\d-\d\d) through this season\b/.test(t)) tag = tag.replace(/ this season$/, ` since ${t.match(/\bsince ((?:19|20)\d\d-\d\d) through/)[1]}`);
+    // 0.370.134 (the 12/25/26 review, finding 10: "the third-most such games in a single-season of his career" tagged "3rd in NBA")
+    if (place && /\b(?:season of his career|of his career|in his career)\b/i.test(near) && !/\bin the (?:NBA|league)\b/i.test(near) && / in NBA$| all-time$|^(?:Leads|Most in) NBA$/.test(tag)) { tag = `${place} of his career`; why = "Against his own seasons."; }
     // (g) what he would become is not what he is ("He would become the only player in franchise history to …" was "Only one
     //     in team history")
     if (type === "club" && /\b(?:would|could|can|will|may|might) (?:become|join|be)\b|\b(?:away|shy|short) (?:from|of) (?:becoming|joining)\b|\bhas a chance to (?:become|join)\b/i.test(t) && !/^Would be /.test(tag)) tag = `Would be ${tag[0].toLowerCase()}${tag.slice(1)}`;
@@ -847,6 +852,11 @@ export function tidy(text) {
     .replace(/(\d)\.\.(?=\s|$)/g, "$1.")
     .replace(/(\d\.\d{1,2})(?=(?:points|rebounds|assists|steals|blocks|minutes|turnovers)\b)/g, "$1 ")
     .replace(/([a-z)]\.) \d{1,3} (?=(?:The|He|His|It|This) [a-z])/g, "$1 ")
+    .replace(/^(?:Lastly|Additionally|In addition|Furthermore|Moreover),\s+(\w)/, (_, c) => c.toUpperCase())
+    .replace(/((?:^|[\s(])\.\d{3})%/g, "$1").replace(/\b(\d{2}),(\d)%/g, "$1.$2%")
+    .replace(/\b(\d{1,3})of (?=(?:his|her|their|the|its)\b)/g, "$1 of ")
+    .replace(/\b((?:Jan|Feb|Mar|Apr|May|Oct|Nov|Dec)[a-z]*\.? \d{1,2})\. (?=(?:19|20)\d\d\b)/g, "$1, ")
+    .replace(/(?:\s[A-Z]){5,}\.?$/, "").replace(/([.!?)]) [‘'“"][A-Z][A-Z ]{3,}!?[’'”"]: ?(?=[A-Z]).*$/s, (m0, c, at) => (at >= 40 ? c : m0))
     .replace(/([%\w]\s*\([.\d]+%?\)) (?=Since (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, (?:ranks|leads|is|has)\b)/g, "$1. ");
 }
 export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null } = {}) {
@@ -1061,7 +1071,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text ? hook.text + " " : ""}${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league), { box, cbox, league, today: notesDate });   // 0.370.133: recount.js
+  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league), { box, cbox, league, today: notesDate, quarter });   // 0.370.133: recount.js
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -1401,7 +1411,11 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
       const said2 = l.text.slice(l.text.search(/\baverag/i)).match(/\d+(?:\.\d+)?\+?\s+[A-Za-z3]/g) || [];
       const me = league.players[String(l.playerId)]?.name;
       const names = n && said2.length === l.facts.thresholds.length && !/\bcombined\b|\bor\b/i.test(l.text.replace(/\(steals \+ blocks\)/i, "")) ? playerClub(league, l.facts.thresholds) : null;
-      if (names && names.length !== n && me && names.includes(me)) { add(`Club check: the box scores have ${names.length} ${names.length === 1 ? "player" : "players"} at those marks this season (${names.slice(0, 8).join(", ")}${names.length > 8 ? ", …" : ""}), not ${n}.`); l.clubCount = { said: n, have: names.length }; }
+      // 0.370.134 (the 12/23/26 review, finding 1: "One of 10 players … averaging at least 22.0 PTS, 6.0 REB and 4.0 AST" got "the box
+      // scores have 9, not 10", our 70% games floor having left out Scottie Barnes, 20 of 29): the notes' number is wrong only when it
+      // is outside what the floor and no floor give
+      const wide = names ? playerClub(league, l.facts.thresholds, 0).length : 0;
+      if (names && names.length !== n && !(n > names.length && n <= wide) && me && names.includes(me)) { add(`Club check: the box scores have ${names.length} ${names.length === 1 ? "player" : "players"} at those marks this season (${names.slice(0, 8).join(", ")}${names.length > 8 ? ", …" : ""}), not ${n}.`); l.clubCount = { said: n, have: names.length }; }
     }
     if (l.playerId && box?.games && k.min != null) {
       const c = lastNClaim(l.text);
@@ -2744,6 +2758,9 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // the 12/26/26 review, finding 12: a bio page's stat row ("FranceL 34:16 3-7 0-1 3-3 9 2 11 6"), a table's cells between bars
   // ("35 points | 7 rebounds | 13 assists"), a roster heading where the opponent was ("a career-high 45 vs.Guard/Forward")
   if (/\b\d{1,2}:\d\d \d{1,2}-\d{1,2} \d{1,2}-\d{1,2} \d{1,2}-\d{1,2}\b|\d+ \w+ \| \d+ \w+ \||\b(?:vs\.?|at) ?(?:Guard|Forward|Center)(?:\/(?:Guard|Forward|Center))?\b/.test(t)) return "garbled (a table read into it)";
+  // 0.370.134 (the 12/23/26 review, finding 9: "It was also Orlando's largest regular season victory at Boston …", "This also ranks as
+  // the team's longest losing streak to Cleveland"): a line that opens on "it was also" is about a game or a run the reader can't see
+  if (/^(?:It|This|That) (?:(?:was|is|marks|marked|ranks|ranked) )?also\b/.test(t)) return "points back to a sentence not shown (what \"it\" is isn't in it)";
   if (/\b(?:games|performances|outings) of (?:this|that) (?:sort|kind)\b/i.test(t)) return "points back to a sentence not shown (which games it counts isn't in it)";
   // Layout damage: a bio-table row ("… on Virginia / USA 8th Season 10/21/26 vs UTA") or two columns read across.
   if (/\b[A-Z][a-z]+(?: [A-Z][a-z]+)? \/ [A-Z]{2,3}\b|\b\d{1,2}(?:st|nd|rd|th) Season\b/.test(t)) return "garbled (a table row)";
@@ -2761,6 +2778,11 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // 0.333.8 (the 12/14/26 review, finding 4): a team's "Nth time this season" that this season's box scores fall short of
   // (checkBehind: teamCount.short) is another season's line, unless it carries a date of this season
   if (line.teamCount?.short && !DATED.test(t)) return `another season's line (the notes say ${line.teamCount.said} this season; the box scores have ${line.teamCount.have})`;
+  // 0.370.134 (the 12/14, 12/16 and 12/26 reviews: Booker's "Made his 1,000th-career three-point field goal in win at Minnesota on
+  // Nov. 9, 2022", kept because its year was printed after a full stop): a happening told in the past tense whose every date is before
+  // this season is an earlier season's (not one with a date that prints no year, or whose old date is the record it is set beside:
+  // Chicago's "143 points at MIA (12/23) … (most: 155 points vs. PHX, 12/4/1990)")
+  if (seasonStart && PAST_LEAD.test(t) && fullDates.length && fullDates.every((x) => x < seasonStart) && !/\b(?:since|other|previous|last time|until|most|high|record|best)\b[^.;]*\d{4}/i.test(t) && !/(?<![\d/])\d{1,2}\/\d{1,2}(?![\d/])|\b(?:Jan|Feb|Mar|Apr|May|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b(?!,? (?:19|20)\d\d)/.test(t) && !/\b(?:this season|so far|currently|now)\b/i.test(t)) return "an earlier season's happening (its dates are all before this season)";
   if (seasonStart && /\bthis season\b/i.test(t) && !t.includes(curTag) && fullDates.length && fullDates.every((x) => x < seasonStart)) return "last season's note (its dates are all before this season)";
   // 0.340.0 (the 12/15/26 review: the Spurs' "this is the fifth time in franchise history that the Spurs have multiple Rising
   // Stars selections in the same season", from 2025-26): All-Star weekend's selections are named in late January; before

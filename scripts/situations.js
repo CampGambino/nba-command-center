@@ -2309,7 +2309,7 @@ try {
         const t = plainT(l.text), m = cmpTxt.find(([x]) => t.includes(x)); return m ? m[1] : null; };
       // 0.208.0: the ranked stream, named, so the coverage count (src/anticipate/coverage.js) reads exactly what the page shows
       const { foldTwins: foldLast0 } = await import("../src/anticipate/overlaps.js"), foldLast = (ls) => foldLast0(ls, (l) => l.score ?? 3);
-      const { foldAcross } = await import("../src/anticipate/overlaps.js");
+      const { foldAcross, saidOnce } = await import("../src/anticipate/overlaps.js");
       const rowsTonight = [
           ...b.ranked.map((l) => ({ key: l.key, kind: l.kind, team: l.team, player: l.player || null, game: l.game, text: l.text, rank: l.rank, w: l.w, status: ledgerFirstRun ? null : l.status || null, from: "tonight", ...(tbOf(l) ? { tb: tbOf(l) } : {}), ...(cmpOf(l) ? { cmp: cmpOf(l) } : {}),
             // 0.335.0: the folded words ride on the stream's rows too (the home page's "+1 more" button reads them here)
@@ -2323,7 +2323,8 @@ try {
               return { rank: Math.round(Object.values(P).reduce((a, b) => a + b, 0) * 100) / 100, w: compactParts(P) }; })(), from: "last" }))];
       // 0.370.12 (the 12/17 review, finding 11): one league tie told by a team among last night's lines and by another among
       // tonight's is one row, the better-ranked, with the other's words under it
-      const across = foldAcross(rowsTonight, rowsLast);
+      // 0.370.134: saidOnce, a teammate's numbers in his own line and in the injury line
+      const across = foldAcross(saidOnce(rowsTonight), rowsLast);
       const stream = [...across.a, ...across.b,
           // 0.159.0: a league-wide find about a team playing tonight is already in tonight's lines, under its game: it
           // was listed twice (17 lines on 11/25: "Myles Turner is tied for the 2nd most blocks…" at 226 and at 304).
