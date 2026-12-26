@@ -87,6 +87,8 @@
   .hi { color: var(--good); }
   .lo { color: var(--bad); }
   .hi.strong, .lo.strong { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  /* 0.370.132 (the user, 12/26: "the standings and magic number table doesn't indicate any outlier records or highlight notable records"): a marked cell is tinted too, so it is found at a glance */
+  td.hi { background: color-mix(in srgb, var(--good) 11%, transparent); } td.lo { background: color-mix(in srgb, var(--bad) 10%, transparent); }
   .flag { color: var(--warn); }
   .key { color: var(--muted); font-size: 12.5px; margin: 0 4px 8px; }
   .key b.hi, .key b.lo { font-weight: 650; }
@@ -151,6 +153,7 @@
   <h2 id="standings">Standings &amp; magic numbers</h2>
   <div class="controls"><span class="toggle" id="sconf"><button data-c="East" class="on">East</button><button data-c="West">West</button></span></div>
   <div class="key">Magic number: its wins plus the named team's losses that clinch the place (a playoff berth = top six; Play-In = top ten). Out: its losses plus the named team's wins that rule the place out. A tie-break is counted only once the season series is won, so a number is never too small. Teams level on record are ordered by head-to-head, then conference record, then point differential. It goes on the Watch List when a number is 5 or less.</div>
+  <p class="key" id="ssum" hidden></p>
   <div class="scroll"><table id="stab"></table></div>
 
   <h2 id="rest">Rest &amp; back-to-backs</h2>
@@ -339,12 +342,33 @@ function renderStandings() {
   // 0.114 (the user, 11/19: "can you provide non-conference records as well?"): overall less conference; worked out
   // here too, for a standings file written before the column existed.
   const nonconf = (t) => t.nonconf || (() => { const [cw, cl] = String(t.conf || "").split("-").map(Number); return Number.isFinite(cw) && Number.isFinite(cl) ? `${t.w - cw}-${t.l - cl}` : "–"; })();
+  // 0.370.132: the split records are marked as the All teams table marks them (the build's luck: less than 1 time in 10 green /
+  // red, less than 1 in 100 bold and underlined); the last 10 by the chance a team with his record goes that way over 10 games;
+  // a streak of 5 or more when a team with his record would do it less than 1 time in 10. The sentence above names them.
+  const own = sconf === "East" ? "vsEast" : "vsWest", other = sconf === "East" ? "vsWest" : "vsEast", found = [];
+  const tail = (w, n, q) => { let a = 0, c = 1; for (let k = 0; k <= n; k++) { if (k >= w) a += c * q ** k * (1 - q) ** (n - k); c = c * (n - k) / (k + 1); } return a; };
+  const SAY = { [own]: `in the ${sconf}`, [other]: `against the ${sconf === "East" ? "West" : "East"}`, vsDiv: "in the division", home: "at home", road: "on the road" };
+  const split = (t, k, text) => { const x = S?.teams?.[t.tri], c = x ? mark(x, k) : "", L = x?.luck?.[k], e = x?.expected?.[k], r = x?.splits?.[k];
+    if (c) found.push({ p: L.p, tri: t.tri, say: `${text} ${SAY[k]}`, c });
+    return `<td class="num ${c}"${e != null && r ? ` title="a team with this record would win about ${e} of ${r.w + r.l}${L ? ` · luck explains it about 1 time in ${Math.max(1, Math.round(1 / L.p))}` : ""}"` : ""}>${text}</td>`; };
+  const last10 = (t) => { const [w, l] = String(t.last10 || "").split("-").map(Number), n = w + l, q = t.w / Math.max(1, t.w + t.l); if (!(n >= 8)) return `<td class="num">${t.last10}</td>`;
+    const up = tail(w, n, q), dn = 1 - tail(w + 1, n, q), p = Math.min(up, dn), c = p < 0.1 ? `${up < dn ? "hi" : "lo"}${p <= 0.01 ? " strong" : ""}` : "";
+    if (c) found.push({ p, tri: t.tri, say: `${t.last10} in the last ${n}`, c });
+    return `<td class="num ${c}"${c ? ` title="a ${t.w}-${t.l} team does this about 1 time in ${Math.max(1, Math.round(1 / p))}"` : ""}>${t.last10}</td>`; };
+  const streak = (t) => { const n = +String(t.streak || "").slice(1), win = /^W/.test(t.streak || ""), q = t.w / Math.max(1, t.w + t.l), p = (win ? q : 1 - q) ** n, c = n >= 5 && p < 0.1 ? `${win ? "hi" : "lo"}${p <= 0.01 ? " strong" : ""}` : "";
+    if (c) found.push({ p, tri: t.tri, say: `${win ? "won" : "lost"} ${n} straight`, c });
+    return `<td class="num ${c}"${c ? ` title="a ${t.w}-${t.l} team does this about 1 time in ${Math.max(1, Math.round(1 / p))}"` : ""}>${t.streak}</td>`; };
   $("stab").innerHTML = `<tr><th>#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">GB</th><th class="num">Conf</th><th class="num" title="Record against the other conference">Non-conf</th><th class="num">Div</th><th class="num">Home</th><th class="num">Road</th><th class="num">Last 10</th><th class="num">Streak</th><th class="num" title="Magic number for a top-six place">Playoffs</th><th class="num" title="Magic number for at least a Play-In place">Play-In</th><th class="num" title="Magic number for the conference's best record">Top seed</th><th class="num" title="Magic number for the division">Division</th><th class="num" title="Elimination number for a top-six place">Out of top 6</th><th class="num" title="Elimination number for the postseason">Out</th></tr>` +
-    (ST[sconf] || []).map((t) => `<tr${t.seed === 7 || t.seed === 11 ? ` style="border-top:2px solid var(--line)"` : ""}><td>${t.seed}</td><td class="team"><b>${t.tri}</b></td><td class="num">${t.w}</td><td class="num">${t.l}</td><td class="num">${t.gb || "–"}</td><td class="num">${t.conf}</td><td class="num">${nonconf(t)}</td><td class="num">${t.div}</td><td class="num">${t.home}</td><td class="num">${t.road}</td><td class="num">${t.last10}</td><td class="num">${t.streak}</td><td class="num">${num(t.magic.playoff)}</td><td class="num">${num(t.magic.playin)}</td><td class="num">${num(t.magic.top)}</td><td class="num">${num(t.magic.division)}</td><td class="num">${out(t.elim.playoff)}</td><td class="num">${out(t.elim.playin)}</td></tr>`).join("");
+    (ST[sconf] || []).map((t) => `<tr${t.seed === 7 || t.seed === 11 ? ` style="border-top:2px solid var(--line)"` : ""}><td>${t.seed}</td><td class="team"><b>${t.tri}</b></td><td class="num">${t.w}</td><td class="num">${t.l}</td><td class="num">${t.gb || "–"}</td>${split(t, own, t.conf)}${split(t, other, nonconf(t))}${split(t, "vsDiv", t.div)}${split(t, "home", t.home)}${split(t, "road", t.road)}${last10(t)}${streak(t)}<td class="num">${num(t.magic.playoff)}</td><td class="num">${num(t.magic.playin)}</td><td class="num">${num(t.magic.top)}</td><td class="num">${num(t.magic.division)}</td><td class="num">${out(t.elim.playoff)}</td><td class="num">${out(t.elim.playin)}</td></tr>`).join("");
+  // the sentence: the marked records, the rarest first, a team's together
+  const by = new Map(); for (const f of found.sort((a, b) => a.p - b.p)) { if (!by.has(f.tri)) by.set(f.tri, []); by.get(f.tri).push(f); }
+  const close = [...(ST[sconf] || [])].flatMap((t) => [["a playoff place", t.magic.playoff], ["a Play-In place", t.magic.playin]].filter(([, m]) => m && m.n > 0 && m.n <= 5).map(([w, m]) => `${t.tri} is ${m.n} from ${w}`));
+  $("ssum").hidden = !S;
+  $("ssum").innerHTML = by.size ? `<b>${found.length} record${found.length === 1 ? "" : "s"} in the ${sconf} stand apart</b> from what the team's own record gives (luck: less than 1 time in 10): ${[...by].slice(0, 6).map(([tri, fs]) => `<b>${tri}</b> ${fs.map((f) => `<span class="${f.c.split(" ")[0]}">${esc(f.say)}</span>`).join(", ")}`).join("; ")}${by.size > 6 ? `; and ${by.size - 6} more teams` : ""}.${close.length ? ` ${close.join("; ")}.` : ""}` : `No record in the ${sconf} stands apart from what the team's own record gives.`;
 }
 document.querySelectorAll("#sconf button").forEach((b) => b.onclick = () => { sconf = b.dataset.c; document.querySelectorAll("#sconf button").forEach((x) => x.classList.toggle("on", x === b)); renderStandings(); });
 fetch("data/standings.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { ST = d; renderStandings(); }).catch(() => {});
-fetch("data/situations.json", { cache: "no-store" }).then((r) => r.json()).then((d) => { S = d; render(); })
+fetch("data/situations.json", { cache: "no-store" }).then((r) => r.json()).then((d) => { S = d; render(); renderStandings(); })
   .catch((e) => { $("sub").textContent = "Couldn't load the data: " + e.message; });
 </script>
 </body>
