@@ -1,0 +1,159 @@
+{
+ "id": "2026-12-25",
+ "date": "2026-12-25",
+ "generatedAt": "2026-12-26T13:22:50.611Z",
+ "searched": [
+  "AP game recaps for all five Christmas games (ESPN summary API, article.story)",
+  "NBA.com Christmas Day 2026 live blog (recaps, scores and highlights)",
+  "Al Jazeera / AFP Christmas roundup (12/26)",
+  "Yahoo Sports (ClutchPoints and The Sporting News) and BasketNews on LeBron James's Christmas records",
+  "web searches for NBA.com Starting 5, ESPN and Christmas notes (Starting 5 for 12/25 not yet indexed; most results were past seasons')"
+ ],
+ "summary": "Five Christmas games: Wembanyama's 41 (18 in the 4th) beat the Knicks, Boston routed Miami for its 11th straight, LeBron James took the Christmas assists and steals records in a win at the Lakers, and Jokic had his 205th triple-double. The site or NBA Live had 12 of the 14 true claims; it missed LeBron's record 21st Christmas game and the Knicks' first sub-.500 record this deep into a season since 2021-22. AFP's line that the win ended a Lakers five-game winning streak is wrong: that run ended 12/23.",
+ "items": [
+  {
+   "claim": "LeBron James passed Oscar Robertson for the most career assists on Christmas Day and Russell Westbrook for the most Christmas steals, with 6 assists and a steal in the 76ers' win at the Lakers",
+   "player": "LeBron James",
+   "team": "PHI",
+   "source": "The Sporting News via Yahoo Sports; NBA.com live blog",
+   "url": "https://sports.yahoo.com/nba/articles/lebron-james-surpasses-two-former-030212617.html",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Christmas book (christmas.json, the NBA's guide through 2025): James 142 assists and 30 steals in 20 Christmas games, Robertson 145, Westbrook 30. With 6 and 1 he has 148 and 31 (NBA.com's tweet shows 146 for assists; ours is 148). Before the game: prep 'LeBron James has 142 assists on Christmas Day ... 4 tonight would set the record' and '30 steals ... level with Russell Westbrook ... 1 tonight would set the record'. NBA Live: 🎄 CHRISTMAS CAREER RECORD (bridge v96+, assists and steals)"
+  },
+  {
+   "claim": "James played in his 21st Christmas Day game, an NBA record (he already held it)",
+   "player": "LeBron James",
+   "team": "PHI",
+   "source": "NBA.com live blog; The Sporting News via Yahoo Sports",
+   "url": "https://www.nba.com/news/nba-christmas-day-2026-live-updates-scores-highlights",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs: 20 Christmas games from 2003 to 2025, so this was his 21st; christmas.json career games list has him first at 20 (Kobe Bryant 16 next). The prep lines say 'in 20 games' only as context for other stats, and the bridge's Christmas career check reads points, rebounds, assists, steals, blocks, threes, field goals and free throws, not games played",
+   "cut": "Christmas career games played: a line or card when a player sets or extends the record (or passes a name) for Christmas Day games, from christmas.json career.g plus the night's box scores"
+  },
+  {
+   "claim": "The Lakers lost two in a row for the first time this season",
+   "team": "LAL",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909099",
+   "verdict": "true",
+   "ours": "found",
+   "note": "LAL 23-8: lost 110-132 to DEN on 12/23 and 104-126 to PHI on 12/25, no earlier back-to-back losses. Before the game: prep 'The Lakers haven't lost two straight games this season (23-7); the only team in the NBA. A loss tonight would be its first losing streak.'"
+  },
+  {
+   "claim": "Philadelphia's win ended the Lakers' five-game winning streak",
+   "team": "LAL",
+   "source": "AFP via Al Jazeera",
+   "url": "https://www.aljazeera.com/sports/2026/12/26/lebron-james-bronny-father-son-lakers-76ers-wembanyama-spurs-nba",
+   "verdict": "wrong",
+   "ours": "n/a",
+   "note": "The Lakers' five-game winning streak ended on 12/23 in a 110-132 loss to Denver; they came into Christmas on a one-game skid. The site had it right before the game: briefing and prep 'LAL's 5-game winning streak ended 12/23: lost to DEN 110-132'"
+  },
+  {
+   "claim": "Victor Wembanyama had 41 points and 13 rebounds, with 18 of the points in the fourth quarter, as the Spurs won 93-91 at New York; he made 19 of 22 free throws",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "AP; AFP via Al Jazeera; NBA.com live blog",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909097",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 41 pts, 13 reb, 10-24 FG, 19-22 FT; quarters 10, 7, 6, 18 (4th: 3-9 FG, 11-11 FT). The 19 free throws tie his career high (19 earlier this season; 16 before this season). NBA Live: 15+ points in a quarter card. NBA.com relays an NBA post calling the 18 a Christmas record for a quarter: we can't check that part (the Christmas guide has no quarter list)"
+  },
+  {
+   "claim": "Wembanyama has scored 25 or more in 17 straight games, second in Spurs history behind George Gervin's 18",
+   "player": "Victor Wembanyama",
+   "team": "SAS",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/nba-christmas-day-2026-live-updates-scores-highlights",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: 25+ in 17 straight since 11/15 (25, 41 the last two). featlive.json before the game: '25+ points', n 16, bar 11, the NBA's longest active, so NBA Live's bridge streak card fires at 17; Streaks & outliers lists it (pts25, 17). The Gervin comparison reaches before 2003-04: we can't check that part"
+  },
+  {
+   "claim": "Karl-Anthony Towns (15 points, 11 rebounds) has a double-double in all 29 of his games this season",
+   "player": "Karl-Anthony Towns",
+   "team": "NYK",
+   "source": "NBA.com live blog",
+   "url": "https://www.nba.com/news/nba-christmas-day-2026-live-updates-scores-highlights",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: double-double in each of his 29 games (he missed 11/21 and 12/2); 33 straight counting the end of last season (since 4/1/26). featlive.json before the game: double-double run 32, bar 10, NBA leader, so the bridge streak card fires; NBA Live's own double-double streak card (15+) too; Streaks & outliers: dd 33"
+  },
+  {
+   "claim": "The Spurs went on a 14-0 run in the first quarter while the Knicks went more than five minutes without a point",
+   "team": "SAS",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909097",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Play-by-play (docs/data/flow): from NYK 12-5 at 6:34 of the 1st to 12-19 at 2:03, a 14-0 SAS run; NYK went 5:20 without a point (6:57 to 1:37 of the 1st). NBA Live: team run of 11-0 or more, and the 5-minute team drought card"
+  },
+  {
+   "claim": "The Knicks lost their fourth straight and fell to 15-16, the first time they've been under .500 after 30 games since 2021-22",
+   "team": "NYK",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909097",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "NYK 15-16, four straight losses (Streaks & outliers teams: L4). Results history: 2021-22 was 13-17 after 30; in 2022-23, 2023-24, 2024-25 and 2025-26 they were never below .500 at any point after game 30 (17-13, 17-13, 20-10, 21-9 after 30). No line on the site or card in NBA Live says the .500 part",
+   "cut": "Record checkpoint vs past seasons: when a team's record after N games is its worst (or first below/above .500 at that point) in K seasons, a line that names the last season it happened"
+  },
+  {
+   "claim": "Boston won its 11th straight regular-season game (12 counting the NBA Cup final)",
+   "team": "BOS",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909098",
+   "verdict": "true",
+   "ours": "found",
+   "note": "BOS 23-8, last 11 regular-season games won (teams/BOS.json; the Cup final is not in the file). Streaks & outliers teams: BOS W11 (W10 before the game). The Cup-final count of 12 is AP's and AFP's, and NBA.com says 11th"
+  },
+  {
+   "claim": "The Celtics made 21 threes in the 131-85 rout of Miami, a Christmas Day record for a team",
+   "team": "BOS",
+   "source": "AFP via Al Jazeera; NBA.com live blog",
+   "url": "https://www.aljazeera.com/sports/2026/12/26/lebron-james-bronny-father-son-lakers-76ers-wembanyama-spurs-nba",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 21-47 from three. Christmas book team highs: 21 by PHI vs MIL (2019) and NYK vs CLE (2025), so Boston ties the record rather than breaking it. NBA Live: 🎄 TIES CHRISTMAS TEAM RECORD (bridge section 6). After the game: briefing 'The Celtics made 21 threes vs the Heat: tied for the most the Heat have allowed this season'"
+  },
+  {
+   "claim": "Miami was outscored 22-2 to open the third quarter, missing its first nine shots before a basket with about 4 1/2 minutes left",
+   "team": "MIA",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909098",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Play-by-play: 60-41 at the half to 82-43 at 5:29 of the 3rd (22-2, the Heat's two points free throws); first Heat field goal at 4:33. Boston's run reached 17-0 (56-41 late in the 2nd to 73-41) and Miami went 6:11 without a point. NBA Live: team run of 11-0 or more, 5-minute team drought"
+  },
+  {
+   "claim": "Erik Spoelstra lost on Christmas for the first time after a 9-0 start, ending the Heat's nine-game Christmas winning streak",
+   "team": "MIA",
+   "source": "AP",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909098",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Christmas book: MIA 12-2 on Christmas, nine straight wins 2009-2023 (active), all under Spoelstra. Before the game: prep 'Erik Spoelstra is 9-0 on Christmas Day as a head coach' and 'MIA have won 9 straight on Christmas Day ... a win tonight would make 10'"
+  },
+  {
+   "claim": "Shai Gilgeous-Alexander scored 38 and Jared McCain a season-high 31 as the Thunder won at Minnesota, the Timberwolves' first home Christmas game",
+   "player": "Jared McCain",
+   "team": "OKC",
+   "source": "AP; NBA.com live blog",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909100",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: SGA 38 (15-23), McCain 31 (11-20; previous season high 25, career high 34). Streaks & outliers: McCain 31 points, season high (previous 25). NBA Live: two 30-point teammates. Before the game: prep 'MIN host a Christmas Day game for the first time (2-2 on Christmas, all on the road)'"
+  },
+  {
+   "claim": "Nikola Jokic had 22 points, 14 rebounds and 14 assists for his 205th regular-season triple-double and third on Christmas, in Denver's 116-108 win at Golden State",
+   "player": "Nikola Jokić",
+   "team": "DEN",
+   "source": "AP; NBA.com live blog",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401909101",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs: 198 triple-doubles through 2025-26 + 7 this season = 205. Christmas book: two before (2022 vs PHX, 2025 vs MIN). records.json: 'Jokić: 5 triple-doubles from passing Russell Westbrook (209) for the NBA record'. Before the game: prep 'Nikola Jokić has 2 Christmas Day triple-doubles ... Another would put him alone in 2nd'. NBA Live: the bridge's Christmas triple-double card"
+  }
+ ]
+}
