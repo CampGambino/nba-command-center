@@ -880,7 +880,7 @@ Promise.all([fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.o
     const rows = L.filter((x) => (who === "all" || opp.has(x.team)) && (st === "all" || (st === "out" ? !!x.current : !x.current)));
     $("ablist").innerHTML = rows.length ? `<div class="abr abh" aria-hidden="true"><span>Player</span><span>Status</span><span>Team's net rating: <b class="w"></b> with him, <b class="o"></b> without</span><span>With · without</span><span>Moved most without him</span></div>` + rows.map((x) => {
       const status = x.current ? `<b>Out ${x.current.n}</b> since ${md(x.current.from)}` : x.back ? `<b>Back ${md(x.back.on)}</b> after ${x.back.n}` : "";
-      const up = x.mates?.up || [], down = x.mates?.down || [], first = [up[0] && mate(up[0], "hi"), down[0] && mate(down[0], "lo")].filter(Boolean).join(" · ");
+      const up = x.mates?.up || [], down = x.mates?.down || [], best = [...up.map((m) => [m, "hi"]), ...down.map((m) => [m, "lo"])].sort((a, b) => Math.abs(b[0].t ?? b[0].d) - Math.abs(a[0].t ?? a[0].d))[0], first = best ? mate(best[0], best[1]) : "";   // the clearest one; the rest open with the row
       return `<details class="abx"><summary class="abr"><span class="who"><b>${esc(x.name)}</b> <span class="tm">${esc(x.team)}</span>${opp.has(x.team) ? ` <span class="cc-badge">${esc(opp.get(x.team))}</span>` : ""}</span><span class="st">${status}</span>${dumb(x)}`
         + `<span class="rec">${x.with?.g ? `${x.with.w}-${x.with.l}` : "–"} · ${x.without?.g ? `${x.without.w}-${x.without.l}` : "–"}</span><span class="mv small">${first}</span></summary>`
         + `<div class="abm small">${x.current ? `${esc(x.current.reason)} · ` : x.back ? `${esc(x.back.reason || "")}${x.back.team?.g ? ` · the team is ${x.back.team.w}-${x.back.team.l} since he came back` : ""} · ` : ""}missed ${x.missed} of ${x.teamGames}`
@@ -888,9 +888,9 @@ Promise.all([fetch("data/absences.json", { cache: "no-store" }).then((r) => (r.o
         + (up.length + down.length > 0 ? `<div>${[...up.map((m) => mate(m, "hi")), ...down.map((m) => mate(m, "lo"))].join(" · ")}</div>` : "") + `</div></details>`; }).join("")
       : `<div class="small" style="color:var(--muted);padding:10px 12px">None${who === "tonight" ? " on tonight's teams" : ""}.</div>`;
   };
-  const top = L.filter(two).slice(0, 3).map((x) => `<b>${esc(x.team)}</b> ${sg(x.without.net - x.with.net)} without ${esc(x.name)}`);
+  const top = L.filter((x) => two(x) && x.with.g >= 5 && x.without.g >= 5).slice(0, 3).map((x) => `<b>${esc(x.team)}</b> ${sg(x.without.net - x.with.net)} without ${esc(x.name)}`);
   const nT = L.filter((x) => opp.has(x.team)).length;
-  $("absum").innerHTML = `<b>${L.length} key players</b> are out or just back${opp.size ? `, <b>${nT}</b> on tonight's teams` : ""}. The biggest changes in a team's net rating: ${top.join("; ")}.`;
+  $("absum").innerHTML = `<b>${L.length} key players</b> are out or just back${opp.size ? `, <b>${nT}</b> on tonight's teams` : ""}. The biggest changes in a team's net rating (5+ games each way): ${top.join("; ")}.`;
   $("abctl").hidden = false; $("abwho").hidden = !opp.size;
   const sync = () => { document.querySelectorAll("#abwho button").forEach((b) => b.classList.toggle("on", b.dataset.w === who)); document.querySelectorAll("#abst button").forEach((b) => b.classList.toggle("on", b.dataset.s === st)); draw(); };
   document.querySelectorAll("#abwho button").forEach((b) => (b.onclick = () => { who = b.dataset.w; sync(); }));
