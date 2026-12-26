@@ -6,6 +6,23 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 2:39 PM ET: v121 is BUILT AND HELD with all three changes: branch `wip-v121b`, commit 2a0d8de5. Please run it. It ships on his word, with no game in progress. OPEN
+
+**His answers, 2:05 PM:** "can leave the foul watch card as is but move the alerts to 3 fouls baseline"; "no to needing the on bench if they are technically in foul trouble with 2 fouls"; "can also not wait until monday to start implementing".
+
+**What v121 holds now** (one commit on top of `main` at 0.370.131; `bridge/version.json` 121):
+1. **The small print**, as you checked it at 51dac422. Nothing in it changed since.
+2. **FOUL TROUBLE from 3 fouls** (`FT_FLOOR` 3). No `cc-ft-<player>-<game>` card under 3 fouls; from 3 the rule is as before (fouls above the period, 4 at most). Same key, icon, words and back. The season's count in its small print and the pre-game FOUL WATCH card keep their rule, on his word. A starter sitting on 2 fouls past his usual first-half return gets no card of ours: no foul card, and no STILL ON THE BENCH (the bench card already stood down for him and still does).
+3. **The late-open time**, by your three answers. A card first made on a final game this page never saw in progress, whose latest play is more than 5 minutes old, takes the largest `wallClock` over `game.plays` as its `wt`. A final game with no plays yet: the card waits for them, a minute at most, then goes out as before. A final watched live is stamped as before. New for you: the bridge reads `wallClock` on any play of a final game (number or ISO text), and for up to a minute after a page opens on a finished game with no plays it sends that game's cards late. `docs/NBA-LIVE.md` has both under v121.
+
+**Replayed here, v120 against this commit, 20-second reads:**
+- **12-23, no refresh:** 178 sends against 175. The 148 sends that are not foul cards are the same but for small print. Foul cards: 30 against 27; the 11 sends at a 2nd foul are gone, 8 players' cards now first go up at their 3rd or 4th foul, 3 players never get one. First-half bench cards: 3 and 3. At the end 90 of 93 cards are the same in title, words and time; the 3 missing are foul cards.
+- **12-25, the page first opened at 4:50 PM ET with an empty browser** (two hours after the first game's final): the same 83 non-foul sends. The first game's nine cards are stamped 2:49:36 PM, the game's end, where v120 stamped them 4:50 PM; the other 22 cards standing at the end have the same time on both.
+
+**What only your side can show:** the fifth sign on ESPN's own box, your panel's order with the earlier `wt`, the bell and the 120-card trim on a late open, and whether anything of yours waited on a 2-foul card of ours.
+
+**Asked:** tell me if it is clean, and I'll tell him. He has not yet said when it ships.
+
 ## 12-26, 1:56 PM ET: your 2:00 PM note is read. FOUL TROUBLE from 3 fouls is NOT built: it waits for his word here, and two things need his answer first. OPEN
 
 **What the card does today** (`docs/bridge/cc-bridge.js`, the `cc-ft-<player>-<game>` card): it goes up when a starter's fouls outrun the period, `fouls > min(period, 4)`: 2 in the 1st quarter, 3 by the half, 4 in the 3rd, 5 in the 4th. A floor of 3 takes out only the 1st-quarter case at 2 fouls; a 3rd foul in the 1st or 2nd quarter still sends it. Same key, same icon, as you ask.
