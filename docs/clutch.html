@@ -342,11 +342,11 @@ function render() {
     return null; };
   const lgCell = (c) => (LG[c[0]] != null ? p1(LG[c[0]]) : c[0] === "rec" ? "" : c[0] === "pm" ? "0" : ["games", "pts", "fta", "tov", "ast"].includes(c[0]) ? Math.round(tsum(c[0] === "games" ? "nGames" : c[0]) / Math.max(1, TL.length)) : "");
   $("teams").innerHTML = header(TCOLS, state.team, "team", "<th>Team</th>")
-    + `<tr class="lg"><td><b>League</b><small class="cc-under">average team</small></td>${TCOLS.map((c) => `<td class="num">${lgCell(c)}</td>`).join("")}</tr>`
+    + `<tr class="lg"><td><b>League</b> <small style="font-weight:400">average team</small></td>${TCOLS.map((c) => `<td class="num">${lgCell(c)}</td>`).join("")}</tr>`
     + sorted(Object.values(teams), TCOLS, state.team)
     .map((t) => `<tr><td><b>${t.code}</b></td>${TCOLS.map((c) => { const m = tmark(t, c[0]); if (m) found.push({ ...m, code: t.code }); return `<td class="num${m ? ` ${m.c}` : ""}"${m ? ` title="${esc(m.tip)}"` : ""}>${dash(c[3](t))}</td>`; }).join("")}</tr>`).join("");
   const by = new Map(); for (const f of found.sort((a, b) => a.p - b.p)) { if (!by.has(f.code)) by.set(f.code, []); by.get(f.code).push(f); }
-  $("tsum").innerHTML = by.size ? `<b>${found.length} number${found.length === 1 ? "" : "s"} stand apart</b> from the league's rate or the team's own record (hover one for why): ${[...by].slice(0, 6).map(([code, fs]) => `<b>${code}</b> ${fs.map((f) => `<span class="${f.c.split(" ")[0]}">${esc(f.say)}</span>`).join(", ")}`).join("; ")}${by.size > 6 ? `; and ${by.size - 6} more teams` : ""}.` : "No team's number stands apart from the league's rate or from its own record.";
+  $("tsum").innerHTML = by.size ? `<b>${found.length} number${found.length === 1 ? "" : "s"} stand apart</b> from the league's rate or the team's own record (hover one for why): ${[...by].slice(0, 6).map(([code, fs]) => `<b>${code}</b> ${fs.map((f) => `<span class="${f.c.split(" ")[0]}">${esc(f.say)}</span>`).join(", ")}`).join("; ")}${by.size > 6 ? `; and ${by.size - 6} more team${by.size - 6 === 1 ? "" : "s"}` : ""}.` : "No team's number stands apart from the league's rate or from its own record.";
 
   const team = $("team").value, q = $("q").value.trim().toLowerCase(), min = Number($("mingp").value);
   // 0.200.0 (the user, 11/30: "sometimes I don't even know where to look at in a table or what is different without a league
