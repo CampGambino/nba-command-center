@@ -697,7 +697,9 @@ export function hookFor(line, { race = null, stay = null } = {}) {
     if (!line.player) return { text: `The notes' count, not checked against the results.`, live: false, unchecked: true };
     // A games-played streak goes on if he plays; any other streak goes on only if he does it again.
     return /\b(?:appeared|played|games? played|starts|started|consecutive (?:games|starts)(?: played)?\b(?! with| of| in which))/.test(t) && !/\b(?:with (?:at least|a|an|\d)|recorded|scored|made|posted|registered|tallied)\b[^.]{0,40}\b(?:consecutive|straight)\b|\b\d+(?:\+|-plus)\s/.test(t)
-      ? { text: `${d.streak + 1} if he plays tonight.`, live: true } : { text: `${d.streak + 1} if he does it again tonight.`, live: true };
+      // 0.370.127 (the user, 12/26: "I don't need to be told doing it tonight will add to the total if it's active"): a live run
+      // says nothing more; it read "13 if he plays tonight." / "13 if he does it again tonight."
+      ? { text: "", live: true } : { text: "", live: true };
   }
   return null;
 }
@@ -1035,7 +1037,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const p = model ? score(f, model) : null;
     if (l.whoCheck) return { ...l, features: f, type: d.type, tag: "Check", why: d.why, hook: { text: `Check: ${l.whoCheck}.`, live: false } };
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
-    if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text} ${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
+    if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text ? hook.text + " " : ""}${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
   }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league);
 }
@@ -1067,7 +1069,7 @@ export function checkLeagueRanks(lines, league) {
     const note = soleTie
       ? `Rank check: the box scores have him tied for 1st with ${r.total}${league.through ? ` through ${md(league.through)}` : ""} (with ${(r.level || []).slice(0, 4).join(", ")}${(r.level || []).length > 4 ? ", …" : ""}); the notes say he leads.`
       : `Rank check: the box scores have him ${shared > 1 ? "tied for " : ""}${ordinal(r.rank)} with ${r.total}${league.through ? ` through ${md(league.through)}` : ""}${ahead ? ` (ahead: ${ahead}${r.ahead.length > 8 ? ", …" : ""})` : ""}; the notes say ${ordinal(c.said)}.`;
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1115,7 +1117,7 @@ export function checkPerGameRanks(lines, league, box = null) {
         const note = `Rank check: the box scores have ${mate} ${q.shared > 1 ? "tied for " : ""}${ordinal(q.rank)} at ${q.avg} ${WORD[c2.stat] || c2.stat} a game, among players in ${Math.round(PER_GAME_SHARE * 100)}% of their team's games${thru}${ahead}; the notes say ${ordinal(c2.said)}${c2.avg !== q.avg ? ` at ${c2.avg}` : ""}.`;
         l.matePerGameRank = { id: String(id2), name: mate, stat: c2.stat, said: c2.said, now: q.rank, tie: q.shared > 1, avg: q.avg, saidAvg: c2.avg };
         if (new RegExp(`^(?:T-)?${c2.said}(?:st|nd|rd|th) in NBA$`).test(l.tag || "")) l.tag = `${q.shared > 1 ? "T-" : ""}${ordinal(q.rank)} in NBA`;
-        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
       } }
     const c = perGamePlaceClaim(l.text), r = c && perGameRank(league, l.playerId, c.stat), r2 = r && perGameRank(league, l.playerId, c.stat, 58 / 82);
     if (!r) continue;   // he is not on the list himself (under 70% of his team's games): no place of ours to set against it
@@ -1127,7 +1129,7 @@ export function checkPerGameRanks(lines, league, box = null) {
     const note = `Rank check: the box scores have him ${place} at ${r.avg} ${WORD[c.stat] || c.stat} a game, among players in ${Math.round(PER_GAME_SHARE * 100)}% of their team's games${thru}${ahead}; the notes say ${soleTie ? "he leads" : ordinal(c.said)}${c.avg !== r.avg ? ` at ${c.avg}` : ""}.`;
     l.perGameRank = { stat: c.stat, said: c.said, now: r.rank, tie: r.shared > 1, avg: r.avg, saidAvg: c.avg };
     if (/^(?:T-)?\d+(?:st|nd|rd|th) in NBA$|^Leads NBA$/.test(l.tag || "")) l.tag = r.rank === 1 && r.shared === 1 ? "Leads NBA" : `${r.shared > 1 ? "T-" : ""}${ordinal(r.rank)} in NBA`;
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1163,7 +1165,7 @@ export function checkCareerPct(lines, { box = null, cbox = null } = {}) {
     const note = `Count check: the box scores have ${now}% on ${c.word} this season (${got.now.m}-for-${got.now.a})${off ? `, not ${c.said.toFixed(1)}%` : ""}${notHigh ? `; not a career high now: he shot ${was}${p1(b.pct) === now ? ", a hair higher" : ""}` : b ? `; still above his best season before, ${was}` : ""}.`;
     l.careerPct = { stat: c.stat, said: c.said, have: +now, made: got.now.m, tried: got.now.a, best: b ? { season: b.season, pct: +p1(b.pct) } : null, high: !notHigh };
     if (off && +now < c.said) l.tag = "Count check";
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1234,7 +1236,7 @@ export function checkRankClaims(lines, league, box = null) {
     if (!notes.length) continue;
     if (tagNew && !tagHolds) l.tag = tagNew;
     const note = `Rank check: ${[...new Set(notes)].join("; ")}.`;
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1276,7 +1278,7 @@ export function checkListedLeaders(lines, league) {
     const say = (v) => (c.perGame ? v.toFixed(1) : String(v));
     const note = `Count check: the box scores have ${off.map((x) => `${x.name} ${say(x.now)}`).join(", ")}${league.through ? ` through ${md(league.through)}` : ""}; the notes say ${off.map((x) => say(x.said)).join(", ")}.`;
     l.listedLeaders = off.map((x) => ({ name: x.name, said: x.said, now: x.now }));
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1284,7 +1286,7 @@ export function checkBehind(lines, { box = null, league = null } = {}) {
   const k = Object.fromEntries((box?.keys || []).map((x, i) => [x, i]));
   for (const l of lines || []) {
     if (l.countCheck || /check:|notes are behind/i.test(l.hook?.text || "")) continue;
-    const add = (note) => { l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false }; };
+    const add = (note) => { l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false }; };
     if (!l.playerId && league?.teams && (box?.team || typeof l.team === "string")) {
       const team = box?.team || l.team, c = teamCountClaim(l.text), got = c && teamCount(league, team, c.stat, c.min, c.under);
       // 0.333.8 (the 12/14/26 review, finding 1; his ruling 1 of 12/4): a club of teams recounted, and a date taken from the
@@ -1516,7 +1518,7 @@ export function checkDates(lines, box, past = null, comebacks = null) {
       if (then && !l.dateCheck && !listed) {
         const note = `Date check: the ${TEAMS[opp]?.nick || opp} game on ${md(said)} was last season's (${md(prev)}/${prev.slice(2, 4)})${real ? `; this season's was ${md(real.d)}` : ""}.`;
         l.dateCheck = { said, actual: real?.d || null, opp, otherSeason: true, lastSeason: prev };
-        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
         break;
       }
       if (!real) {
@@ -1536,20 +1538,20 @@ export function checkDates(lines, box, past = null, comebacks = null) {
         if (!that && one && said < lastPlayed && !(past || []).some((g) => g.d === prev && g.opp === opp) && !l.dateCheck && !listed) {
           const note = `Date check: the box scores have the ${TEAMS[opp]?.nick || opp} game on ${md(one)}, not ${md(said)}.`;
           l.dateCheck = { said, actual: one, opp, only: true };
-          l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+          l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
           break;
         }
         if (that && that.opp !== opp && !l.dateCheck && !listed) {
           const note = `Date check: on ${md(said)} this season the box scores have the ${TEAMS[that.opp]?.nick || that.opp}, not the ${TEAMS[opp]?.nick || opp}: this reads as an earlier season's game.`;
           l.dateCheck = { said, actual: null, opp, played: that.opp, otherSeason: true };
-          l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+          l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
           break;
         }
         continue;
       }
       const note = `Date check: the box scores have the ${TEAMS[opp]?.nick || opp} game on ${md(real.d)}, not ${md(said)}.`;
       l.dateCheck = { said, actual: real.d, opp };
-      l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+      l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
       break;
     }
   }
@@ -1626,7 +1628,7 @@ export function checkRanksAgree(box, lines, league = null) {
     const note = (other) => `Rank check: these notes also give this as ${ordinal(other.rank)}; the box scores have him ${place} at ${r.avg} a game, among players in ${Math.round(PER_GAME_SHARE * 100)}% of their team's games${league.through ? `, through ${+league.through.slice(5, 7)}/${+league.through.slice(8, 10)}` : ""}${ahead ? ` (ahead: ${ahead}${r.ahead.length > 8 ? ", …" : ""})` : ""}.`;
     const answer = (x, other) => {
       x.l.rankCheck = { said: x.rank, other: other.rank, current: null, ours: r.rank };
-      x.l.hook = x.l.hook ? { ...x.l.hook, text: `${x.l.hook.text} ${note(other)}` } : { text: note(other), live: false };
+      x.l.hook = x.l.hook ? { ...x.l.hook, text: `${x.l.hook.text ? x.l.hook.text + " " : ""}${note(other)}` } : { text: note(other), live: false };
       if (!fits(x)) x.l.tag = `${r.shared > 1 ? "T-" : ""}${ordinal(r.rank)} in NBA`;
     };
     if (keep) { const drop = keep === a ? b : a; answer(keep, drop); drop.l.rankCheck = { said: drop.rank, other: keep.rank, current: null, ours: r.rank, twin: true }; }
@@ -1644,7 +1646,7 @@ export function checkRanksAgree(box, lines, league = null) {
       ? `Rank check: another line in these notes has this at ${ordinal(b.rank)}, with his numbers now (${n.avg} a game, ${n.total} in all); this one looks older.`
       : `Rank check: another line in these notes has this at ${ordinal(b.rank)}, not ${ordinal(a.rank)}.`;
     a.l.rankCheck = { said: a.rank, other: b.rank, current: fb > fa ? b.rank : null };
-    a.l.hook = a.l.hook ? { ...a.l.hook, text: `${a.l.hook.text} ${note}` } : { text: note, live: false };
+    a.l.hook = a.l.hook ? { ...a.l.hook, text: `${a.l.hook.text ? a.l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1664,7 +1666,7 @@ export function checkRecordSaid(lines, box) {
     if (w !== W || lo !== L) continue;
     const note = `Record check: the ${nick} were ${W}-${L} after ${md(games[n - 1].d)}; they are ${cw}-${cl} now.`;
     l.recordCheck = { said: `${W}-${L}`, asOf: games[n - 1].d, now: `${cw}-${cl}` };
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1743,7 +1745,7 @@ export function checkGamesPlayed(lines, runs) {
       if (st && r && st > r.n) {
         l.gpCheck = { said: st, now: r.n, last: r.last, starts: true };
         const note = `Games check: our box scores count ${r.n} straight games played through ${md(r.last)}, so not ${st} straight starts.`;
-        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
       }
       continue;
     }
@@ -1752,7 +1754,7 @@ export function checkGamesPlayed(lines, runs) {
     l.gpCheck = { said, now, last: r?.last || null };
     if (now === said) continue;
     const note = r ? `Games check: our box scores count ${now} straight games played through ${md(r.last)}, not ${said}.` : `Games check: our box scores have no current run of games played for him (the notes say ${said}).`;
-    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}` } : { text: note, live: false };
+    l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}` } : { text: note, live: false };
   }
   return lines;
 }
@@ -1996,8 +1998,8 @@ export function checkStreaks(lines, box, cbox = null, past = null) {
       const pr = partRun(box, String(l.playerId), l.text);
       if (pr && pr.now > pr.said) {
         l.partRun = pr;
-        const note = `Now ${pr.now} straight (${md(pr.first)} to ${md(pr.last)}) by the box scores. ${pr.now + 1} if he does it again tonight.`;
-        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text} ${note}`, live: true } : { text: note, live: true };
+        const note = `Now ${pr.now} straight (${md(pr.first)} to ${md(pr.last)}) by the box scores.`;
+        l.hook = l.hook ? { ...l.hook, text: `${l.hook.text ? l.hook.text + " " : ""}${note}`, live: true } : { text: note, live: true };
       }
       continue;
     }
@@ -2020,7 +2022,7 @@ export function checkStreaks(lines, box, cbox = null, past = null) {
     if (at.now === st.n) continue;
     const ranked = /\b(?:ranks?|tied|tying|longest|most|history|record)\b/i.test(plain(l.text));
     l.tag = `Now ${at.now} straight`;
-    l.hook = { text: `The notes are behind: the box scores have it at ${at.now} straight ${st.label.replace(/^games with /, "with ")} through ${md(at.last)}${at.all ? " (every game he has played this season)" : ""}${ranked ? ", so where this line ranks it is out of date" : ""}. ${at.now + 1} if he does it again tonight.`, live: true };
+    l.hook = { text: `The notes are behind: the box scores have it at ${at.now} straight ${st.label.replace(/^games with /, "with ")} through ${md(at.last)}${at.all ? " (every game he has played this season)" : ""}${ranked ? ", so where this line ranks it is out of date" : ""}.`, live: true };
   }
   return lines;
 }

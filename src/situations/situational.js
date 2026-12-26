@@ -66,6 +66,14 @@ const HR_MD = (d) => `${Number(String(d).slice(5, 7))}/${Number(String(d).slice(
 const HR_AT = { min: 2, pts: 3, reb: 10, ast: 11, stl: 13, blk: 14, tov: 12, fgm: 4, fga: 5, fg3m: 6, fg3a: 7, ftm: 8, fta: 9, pm: 18 };
 
 /** One line a player or team: its strongest cut (and, on a slate night, the strongest that applies tonight). */
+/** 0.370.127: are two shooting rates out of the noise for that many shots? 1.3 pooled standard errors: the pages' own line
+ *  between noise and a gap worth showing (site/compare.js CLEAR.noise). Claude's bar, the lower of the two it could be. */
+export const CMP_CLEAR = 1.3;
+export function rateApart(m1, n1, m2, n2, z = CMP_CLEAR) {
+  if (!(n1 > 0) || !(n2 > 0)) return false;
+  const p = (m1 + m2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
+  return se > 0 && Math.abs(m1 / n1 - m2 / n2) / se >= z;
+}
 export function situationalLines(args) { return core(args).lines; }
 /**
  * The same, with every cut that passes (`every`: lines with no "tonight" said; a player's or team's strongest among them
@@ -225,7 +233,10 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
       if (!H || !a || !b) return null;
       const pn = (m, n) => (n ? Math.round((1000 * m) / n) / 10 : null);
       const rows = a.pts != null
-        ? [{ k: "pts", l: "Points a game", now: Number(a.pts), was: Number(b.pts) }, { k: "fg", l: "Field goal %", made: `${a.fgm}-${a.fga}`, now: pn(a.fgm, a.fga), was: pn(b.fgm, b.fga), pct: true }]
+        // 0.370.127 (the user, 12/26, of Anthony Davis's 54.3% against 55.1%: "is the anthony davis field goal percentage different
+        // enough to display?"): no. The shooting row is there only when the two rates are clearly apart for that many shots
+        // (1.3 pooled standard errors, CMP_CLEAR: out of the pages' "noise")
+        ? [{ k: "pts", l: "Points a game", now: Number(a.pts), was: Number(b.pts) }, ...(rateApart(a.fgm, a.fga, b.fgm, b.fga) ? [{ k: "fg", l: "Field goal %", made: `${a.fgm}-${a.fga}`, now: pn(a.fgm, a.fga), was: pn(b.fgm, b.fga), pct: true }] : [])]
         : a.v != null && /: [\d.]+ ([a-z][a-z -]*?) a game/.test(c.text) ? [{ k: c.hr || "v", l: `${c.text.match(/: [\d.]+ ([a-z][a-z -]*?) a game/)[1].replace(/^./, (ch) => ch.toUpperCase())} a game`, now: Number(a.v), was: Number(b.v) }] : [];
       const ok = rows.filter((r) => Number.isFinite(r.now) && Number.isFinite(r.was));
       const say = mate && typeof extra?.tonight === "string" ? extra.tonight.replace(/^./, (ch) => ch.toUpperCase()) : "";

@@ -178,8 +178,12 @@ export function edges({ rows, names = {}, tonight = [], teamFiles = null, sittin
   // sentence stays on the tonight pages; the table page no longer prints a copy of it.
   const groupTable = (x, g) => {
     const gs = (PGs?.players?.[x.id]?.games || []).filter((m) => g.set.has(m.opp));
-    return gs.length ? { title: `${x.name} against the ${g.label} this season (${r1(x.restAvg)} points a game in his other ${x.restGp})`, cols: ["Date", "Game", "MIN", "PTS", "FG"],
-      rows: gs.map((m) => [md(m.d), `${m.home ? "vs" : "@"} ${m.opp}`, Math.round(m.min), m.pts, `${m.fgm}-${m.fga}`]),
+    // 0.370.127 (the user, 12/26, of Trey Murphy III's games, three of four of them with New Orleans before his trade: "is it
+    // possible to note which team he recorded if they changed teams this season in the table"): a Team column when the games
+    // are not all with one team
+    const moved = new Set(gs.map((m) => m.team).filter(Boolean)).size > 1;
+    return gs.length ? { title: `${x.name} against the ${g.label} this season (${r1(x.restAvg)} points a game in his other ${x.restGp})`, cols: ["Date", ...(moved ? ["Team"] : []), "Game", "MIN", "PTS", "FG"],
+      rows: gs.map((m) => [md(m.d), ...(moved ? [m.team] : []), `${m.home ? "vs" : "@"} ${m.opp}`, Math.round(m.min), m.pts, `${m.fgm}-${m.fga}`]),
       link: `defenses.html?view=${g.side === "top" ? "players" : "pbottom"}&pby=${g.by}&pn=${g.N}&p=${encodeURIComponent(x.name)}`, linkText: "His row among every player" } : null;
   };
   // 0.370.108 (the teams' turn of the same rule; his "next", 12/23): a team's line against a group carries its games

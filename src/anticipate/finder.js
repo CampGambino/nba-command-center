@@ -248,7 +248,8 @@ export function findings({ pg, names = {}, qsum = {}, teamGp = {}, allStars = nu
         // 0.347.0 (his rule of 12/14: a club of N opens to its members): each member's numbers in the club's stats
         table: { title: `Players this season with ${listOf(what)}`, cols: ["Player", "Team", "G", ...TOTALS.filter(([k]) => c.S.includes(k)).map(([, w]) => w[0].toUpperCase() + w.slice(1))],
           rows: who.map((t) => [t.p.name, t.p.team, t.gp ?? t.p.games?.length ?? "", ...TOTALS.filter(([k]) => c.S.includes(k)).map(([k]) => t[k].toLocaleString("en-US"))]) },
-        text: `Players this season with ${listOf(what)}: ${listOf(who.map((t) => t.p.name)).replace(/\.$/, "")}. Nobody else` });
+        // 0.370.127 (the user, 12/26: "I don't need the Nobody else disclaimer if they are the only person"): one name says it
+        text: `Players this season with ${listOf(what)}: ${listOf(who.map((t) => t.p.name)).replace(/\.$/, "")}${who.length === 1 ? "" : ". Nobody else"}` });
     }
     // rate: far higher in a total than in minutes
     const rate = [];

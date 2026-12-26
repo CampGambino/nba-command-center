@@ -910,7 +910,11 @@ function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}, fg 
       if (!f.player && !/\b(?:team|franchise|club)\b/i.test(f.text) && !new RegExp(`\\b${team}\\b`).test(f.text) && /^(?:He|His|She|They|It|With|Became|Recorded|Notched|Has|Is)\b/.test(f.text)) continue;
       // A line that doesn't name its player ("He can become…", "Logged his 39th…") carries the name in front.
       const last = f.player ? f.player.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop() : null;
-      const who = last && !f.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(last) ? ` — ${f.player}:` : ":";
+      // 0.370.127 (the user, 12/26, of "CHI notes: … Jones has also tallied 12 consecutive games …": "the Jones Bulls note doesn't
+      // tell me which Jones"): he is named in front unless the sentence itself has his whole name (it was: unless it has his surname)
+      const bare = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""), whole = f.player ? bare(f.player).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "") : null;
+      const who = last && !bare(f.text).includes(whole) ? ` — ${f.player}:` : ":";
+      const whoWas = last && !bare(f.text).includes(last) ? ` — ${f.player}:` : ":";   // the wording until 0.370.127, so a line renamed today keeps its first day (`was`, 0.160.0)
       if (f.hook?.stale) continue; // a club the box scores say he has left since the notes were written
       if (noteCut(f, stars, today, who, mileQ)) continue;   // 0.218.0 to 0.220.0
       // 0.203.0: a long line loses a parenthetical aside before it is cut ("…in clutch situations (score margin within five
@@ -924,7 +928,7 @@ function historyLines(facts, teams, today, stars = {}, who = {}, mileQ = {}, fg 
       // day for the sentence, so a new tag or check in front of an old sentence does not make it "new today".
       const ended = f.tag === "Streak over";
       const no1 = ended ? null : topOfList(f, team, fg);   // 0.350.0: a countdown to No. 1 on a franchise or league list
-      out.push({ team, player: f.player, kind: "history", text: `${team} notes${who} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}`, score: squash(f.score) - (ended ? 1.5 : 0) - (/^Career mark/.test(f.tag || "") ? 0.5 : 0) + (no1?.bump || 0), ...(no1 ? { no1: no1.scope } : {}), ...(f.reach ? { reach: f.reach } : {}), isNew: f.isNew, ...(ended ? { ended: true } : {}), ...(f.firstSeen ? { firstSeen: f.firstSeen } : {}), ...(f.aged ? { agedDays: f.aged.age } : {}) });   // 0.370.13: agedDays, a dated happening already losing rank for its age
+      out.push({ team, player: f.player, kind: "history", text: `${team} notes${who} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}`, ...(whoWas !== who ? { was: `${team} notes${whoWas} ${tag}${body}${f.hook?.text ? ` → ${f.hook.text}` : ""}` } : {}), score: squash(f.score) - (ended ? 1.5 : 0) - (/^Career mark/.test(f.tag || "") ? 0.5 : 0) + (no1?.bump || 0), ...(no1 ? { no1: no1.scope } : {}), ...(f.reach ? { reach: f.reach } : {}), isNew: f.isNew, ...(ended ? { ended: true } : {}), ...(f.firstSeen ? { firstSeen: f.firstSeen } : {}), ...(f.aged ? { agedDays: f.aged.age } : {}) });   // 0.370.13: agedDays, a dated happening already losing rank for its age
     }
   }
   return out;

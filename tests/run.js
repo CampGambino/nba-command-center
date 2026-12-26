@@ -1413,7 +1413,7 @@ function wl(r) { return r ? `${r.w}-${r.l}` : "0-0"; }
   const st = tonightStorylines({ watch, facts, injuries: { date: "2026-11-11", players: [{ team: "IND", name: "Tyrese Haliburton", status: "Out" }], impact: [] } });
   const hl = st[0].lines.filter((l) => l.kind === "history").map((l) => l.text);
   // 0.208.10: up to 3 notes lines a game (CARD_CAP.kind; was 2)
-  ok(hl.length === 3 && hl[0].startsWith("WAS notes — Anthony Davis: Logged his 39th") && hl.some((t) => t.startsWith("IND notes: Siakam")) && hl.some((t) => /Siakam/.test(t)) && !hl.some((t) => /second player in NBA history to do it|Haliburton/.test(t)),
+  ok(hl.length === 3 && hl[0].startsWith("WAS notes — Anthony Davis: Logged his 39th") && hl.some((t) => t.startsWith("IND notes — Pascal Siakam: Siakam"))   /* 0.370.127: a surname alone no longer counts as naming him */ && hl.some((t) => /Siakam/.test(t)) && !hl.some((t) => /second player in NBA history to do it|Haliburton/.test(t)),
     "storylines: history lines labelled by team (and player when the line doesn't name him), 3 a game (0.208.10), unnamed pronoun lines and an Out player's lines left out", JSON.stringify(hl));
 }
 
@@ -2889,7 +2889,7 @@ await bridgeChecks(ok, root);
     add("Quick Hands", { stl: 4, pts: 6 }, { min: 12, bench: true });             // first in steals, last in minutes
     add("Sixth Man", { pts: 20, ast: 6, fg3m: 4, pm: 8 }, { bench: true });       // leads the bench in points, assists, threes and plus/minus
     const F8 = f8({ pg: pgN, names: namesN }), of = (t) => F8.filter((x) => x.test === t).map((x) => x.text);
-    ok(of("club").some((t) => /^Players this season with 300 points, 100 rebounds, 75 assists and 20 blocks: All Around\. Nobody else$/.test(t)) && !of("club").some((t) => /Scorer|Boarder|Passer|Blocker|Filler/.test(t))
+    ok(of("club").some((t) => /^Players this season with 300 points, 100 rebounds, 75 assists and 20 blocks: All Around$/.test(t)) && of("club").some((t) => /: All Around and Sixth Man\. Nobody else$/.test(t))   /* 0.370.127: one name needs no "Nobody else"; two keep it */ && !of("club").some((t) => /Scorer|Boarder|Passer|Blocker|Filler/.test(t))
       && of("rate").some((t) => /^Quick Hands has the most steals in the NBA this season \(\d+\)\. He ranks \d+(st|nd|rd|th) in minutes played$/.test(t))
       && of("group").some((t) => /^Sixth Man off the bench this season \(10 games as a reserve\), by totals: 1st in points, .*1st in assists.*1st in threes, 1st in plus\/minus$/.test(t))
       && CLUB.most === 3 && RATE.ratio === 2.5 && GROUP.need === 3,
@@ -3658,8 +3658,8 @@ await bridgeChecks(ok, root);
   ok(d("Passed Scott Skiles (1,176) for eighth on the Magic’s all-time free throws made list on Oct. 28 @ Toronto.").tag === "8th in team history"
     && d("Mitchell’s +/- of +28 is the second highest +/- this season by any Cavs player.").tag === "2nd in team history"
     && d("Jordan Clarkson has now scored 8,699 points off the bench in his career, passing Thurl Bailey for seventh all-time since the 1968-69 season.").tag === "7th since 1968-69"
-    && hk("Has appeared in 176 consecutive games, the third-longest active streak in the NBA.", { player: "Bub Carrington" }) === "177 if he plays tonight."
-    && hk("Victor Wembanyama has recorded a block and a steal in 10 consecutive games, the longest active streak in the NBA.", { player: "Victor Wembanyama" }) === "11 if he does it again tonight."
+    && hk("Has appeared in 176 consecutive games, the third-longest active streak in the NBA.", { player: "Bub Carrington" }) === ""   /* 0.370.127: a live run says nothing more */
+    && hk("Victor Wembanyama has recorded a block and a steal in 10 consecutive games, the longest active streak in the NBA.", { player: "Victor Wembanyama" }) === ""
     && hk("The Warriors' franchise-record home sellout streak is at 613 consecutive games.") === "The notes' count, not checked against the results.",
     "notes, tags and hooks from the 11/13 slate: team history stays team history; games-played vs. do-it-again; a team streak's count is the notes' until checked (0.113)");
   const T = F.readTables(doc);
@@ -4641,7 +4641,7 @@ await bridgeChecks(ok, root);
     { text: "Towns has recorded a double-double in nine straight games to start the season, which is tied for the second-longest double-double streak to start a season in franchise history.", player: "Karl-Anthony Towns", playerId: "7", score: 3 },
     { text: "Clarkson has now scored 8,699 points off the bench in his career.", player: "Jordan Clarkson", playerId: "8", score: 3 },
   ], box);
-  ok(lines[1].tag === "Now 12 straight" && /box scores have it at 12 straight double-doubles through 11\/12 \(every game he has played this season\), so where this line ranks it is out of date\. 13 if he does it again tonight\./.test(lines[1].hook.text) && !lines[2].streakNow, "streak check: a line behind the box scores says so, with the count and what tonight makes it", lines[1].hook?.text);
+  ok(lines[1].tag === "Now 12 straight" && /box scores have it at 12 straight double-doubles through 11\/12 \(every game he has played this season\), so where this line ranks it is out of date\.$/.test(lines[1].hook.text) && !lines[2].streakNow, "streak check: a line behind the box scores says so, with the count (0.370.127: and no longer what tonight would make it)", lines[1].hook?.text);
   {
     // 0.370.48 (the 12/18 review, finding 9: Miami's "dating back to last season, Miami has now done so in 29 consecutive games"
     // and Brooklyn's "made at least 10 3-pointers in a franchise-record 26 consecutive games" were "not checked"; its rule: "A
@@ -9058,6 +9058,18 @@ await bridgeChecks(ok, root);
     JSON.stringify([q1, twice]));
 }
 
+// ---------- 0.370.127: seven text fixes from his review of 12/26 ----------
+{
+  const SIT7 = await import("../src/situations/situational.js"), rd7 = (...f) => fs.readFileSync(path.join(root, ...f), "utf8"), tr7 = rd7("docs", "trends.html"), tn7 = rd7("src", "anticipate", "tonight.js"), cj7 = rd7("src", "situations", "concepts.js"), ed7 = rd7("src", "situations", "edges.js"), fa7 = rd7("src", "notes", "facts.js");
+  ok(SIT7.CMP_CLEAR === 1.3 && SIT7.rateApart(102, 188, 104, 189) === false && SIT7.rateApart(36, 100, 46, 100) === true && SIT7.rateApart(5, 10, 6, 10) === false && SIT7.rateApart(0, 0, 5, 10) === false,
+    "comparisons (0.370.127; the user, 12/26, of 54.3% on 102-188 beside 55.1%: \"is the anthony davis field goal percentage different enough to display?\"): the shooting row of a two-column comparison is there only when the two rates are out of the noise for that many shots (1.3 pooled standard errors); the points row is always there");
+  ok(!/Others in the league/.test(tr7) && /teamlead: \[\["Leads his team in \(a game\)", \(c\) => esc\(c\.leads\)\]\]/.test(tr7) && /leads: ks\.map\(\(k\) => `\$\{r1\(p\[k\]\)\} \$\{LEAD_STATS\.find/.test(cj7)
+    && /const same = top\.length > 0 && top\.every\(\(\[, r\], i\) => rows\[i\] === r\);/.test(tr7) && /top\.length && !same \?/.test(tr7)
+    && /cols: \["#", "Player", "Games", "Min a game"\]/.test(cj7) && /cols: \["Date", \.\.\.\(moved \? \["Team"\] : \[\]\), "Game", "MIN", "PTS", "FG"\]/.test(ed7)
+    && /const who = last && !bare\(f\.text\)\.includes\(whole\)/.test(tn7) && /\.\.\.\(whoWas !== who \? \{ was: /.test(tn7) && !/if he does it again tonight\.`|if he plays tonight\.`/.test(fa7),
+    "his review of 12/26 (0.370.127): team leaders read \"27.1 points\" and have no Others column; an automatic Stands out box that would repeat its table's first rows is not drawn; a run table on a line has no Since column; a player's games against a group have a Team column when he changed teams; a notes line names him in front unless it has his whole name (and keeps its first day under the old wording); an active run's hook no longer says what tonight would make it");
+}
+
 // ---------- 0.370.126: a control on a page does something, or it is not there ----------
 {
   const rd6 = (...f) => fs.readFileSync(path.join(root, ...f), "utf8"), def6 = rd6("docs", "defenses.html"), css6 = rd6("docs", "site", "chrome.css"), chk6 = rd6("tools", "check-pages.py");
@@ -9691,7 +9703,7 @@ await bridgeChecks(ok, root);
   const rows = rs.filter((g) => g.d <= "2026-12-17"), names = JSON.parse(fs.readFileSync(path.join(root, "history", "results", "meta.json"), "utf8")).names;
   const S = SIT.situationalLines({ rows, names }).filter((l) => l.player), hr = S.filter((l) => l.cut === "home" && !/ at home: [\d.]+% /.test(l.text)), ab = S.filter((l) => l.cut === "above"), other = S.filter((l) => l.cut !== "home" && l.cut !== "above");
   const f1 = (v) => v.toFixed(1), has = (l, r) => l.text.includes(f1(r.now)) && l.text.includes(f1(r.was));
-  const sitOk = (l, heads) => !!l.cmp && l.cmp.head === `${l.player}, ${heads[0]}` && l.cmp.now === `${heads[1]} · ${l.sides[0].g} G` && l.cmp.was === `${heads[2]} · ${l.sides[1].g} G` && l.cmp.rows.length === (l.sides[0].pts != null ? 2 : 1) && (l.sides[0].pts == null || l.cmp.rows[0].k === "pts") && l.cmp.rows.every((r) => has(l, r)) && l.text.includes(`(${l.sides[0].g} games)`);
+  const sitOk = (l, heads) => !!l.cmp && l.cmp.head === `${l.player}, ${heads[0]}` && l.cmp.now === `${heads[1]} · ${l.sides[0].g} G` && l.cmp.was === `${heads[2]} · ${l.sides[1].g} G` && l.cmp.rows.length === (l.sides[0].pts != null ? 1 + (SIT.rateApart(l.sides[0].fgm, l.sides[0].fga, l.sides[1].fgm, l.sides[1].fga) ? 1 : 0) : 1) && (l.sides[0].pts == null || l.cmp.rows[0].k === "pts") && l.cmp.rows.every((r) => has(l, r)) && l.text.includes(`(${l.sides[0].g} games)`);
   const teams = [...new Set(rows.flatMap((g) => [g.h, g.a]))].sort(), tonight = []; for (const x of teams) for (const y of teams) if (x !== y) tonight.push({ away: x, home: y });   // every pairing, so every player's line against a top or bottom group comes up
   const tf28 = Object.fromEntries(fs.readdirSync(path.join(root, "docs", "data", "teams")).filter((f) => /^[A-Z]{3}\.json$/.test(f)).map((f) => [f.slice(0, 3), JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "teams", f), "utf8"))]));
   const EALL = ED.edges({ rows, names, tonight, teamFiles: tf28 }).games.flatMap((g) => g.items);
@@ -9706,10 +9718,10 @@ await bridgeChecks(ok, root);
     JSON.stringify({ hr: hr.length, ab: ab.length, other: other.length, E: E.length, badHr: hr.filter((l) => !sitOk(l, ["home and road", "Home", "Road"])).slice(0, 2).map((l) => [l.text, l.cmp]), badAb: ab.filter((l) => !sitOk(l, ["by the opponent's record", "vs. over .500", "The rest"])).slice(0, 2).map((l) => [l.text, l.cmp]), badE: E.filter((i) => !edOk(i)).slice(0, 2).map((i) => [i.text, i.cmp]) }));
   // 0.370.107 (the user, 12/23: "how can we preserve the complete data and highlight the important data without being too redundant across the website? … past game logs or averages that elevate or tarnish the current state"; of the figures: "Well go with your proposals")
   { const tbOk = (i) => { const t = i.table, m = i.text.match(/points in (\d+) games against the (.+?) and ([\d.]+) in his other (\d+)/), u = t?.link ? new URL(t.link, "https://x/") : null;
-      return !!t && !!m && !!u && t.rows.length === Number(m[1]) && t.title === `${i.player} against the ${m[2]} this season (${m[3]} points a game in his other ${m[4]})` && t.cols.join() === "Date,Game,MIN,PTS,FG" && t.linkText === "His row among every player"
+      return !!t && !!m && !!u && t.rows.length === Number(m[1]) && t.title === `${i.player} against the ${m[2]} this season (${m[3]} points a game in his other ${m[4]})` && (t.cols.join() === "Date,Game,MIN,PTS,FG" || (t.cols.join() === "Date,Team,Game,MIN,PTS,FG" && new Set(t.rows.map((r) => r[1])).size > 1)) && t.linkText === "His row among every player"
         && u.pathname === "/defenses.html" && u.searchParams.get("view") === (/^top/.test(i.cat) ? "players" : "pbottom") && u.searchParams.get("pby") === (/def$/.test(i.cat) ? "defense" : "record") && u.searchParams.get("p") === i.player
-        && Number(u.searchParams.get("pn")) === Number((m[2].match(/\d+/) || [])[0]) && t.rows.every((r) => /^\d+\/\d+$/.test(r[0]) && /^(vs|@) [A-Z]{2,3}$/.test(r[1]) && /^\d+-\d+$/.test(r[4]))
-        && Math.abs(t.rows.reduce((a, r) => a + r[3], 0) / t.rows.length - i.cmp.rows[0].now) < 0.051; };
+        && Number(u.searchParams.get("pn")) === Number((m[2].match(/\d+/) || [])[0]) && t.rows.every((r) => { const q = r.slice(-4); return /^\d+\/\d+$/.test(r[0]) && /^(vs|@) [A-Z]{2,3}$/.test(q[0]) && /^\d+-\d+$/.test(q[3]); })
+        && Math.abs(t.rows.reduce((a, r) => a + r[r.length - 2], 0) / t.rows.length - i.cmp.rows[0].now) < 0.051; };
     ok(E.every(tbOk),
       "a player's line against a group of teams (0.370.107; the user, 12/23: \"how can we preserve the complete data and highlight the important data without being too redundant across the website?\"; of the figures: \"Well go with your proposals\"): the sentence stays on the tonight pages and carries the games behind it (date, game, minutes, points, FG; as many as the sentence counts, and their average is the sentence's number) and a link to his one row among every player: the tab, the kind of group and its size are the sentence's own, and his name pins the row",
       JSON.stringify(E.filter((i) => !tbOk(i)).slice(0, 2).map((i) => [i.text, i.table]))); }
@@ -11346,7 +11358,7 @@ await bridgeChecks(ok, root);
   const text = "Recorded 17 points, 7 rebounds, 5 assists, 4 steals and 2 blocks vs. BOS (11/30/26), becoming the first player since Giannis Antetokounmpo to record at least 15-5-5-4-2 in back-to-back games.";
   const pr = F.partRun(box, "f", text), line = F.checkStreaks([{ text, player: "Cooper Flagg", playerId: "f", tag: "Since 1973-74" }], box)[0];
   const off = F.partRun({ ...box, games: box.games.slice(0, 3) }, "f", text.replace("(11/30/26)", "(11/20/26)"));
-  ok(pr?.now === 3 && pr.said === 2 && pr.first === "2026-11-27" && pr.stats.join() === "pts,reb,ast,stl,blk" && line.hook?.text === "Now 3 straight (11/27 to 12/2) by the box scores. 4 if he does it again tonight." && line.hook.live && !off,
+  ok(pr?.now === 3 && pr.said === 2 && pr.first === "2026-11-27" && pr.stats.join() === "pts,reb,ast,stl,blk" && line.hook?.text === "Now 3 straight (11/27 to 12/2) by the box scores." && line.hook.live && !off,
     "a run told in part (0.238.0; the user, 12/4, of Flagg's \"at least 15-5-5-4-2 in back-to-back games\": \"we can use this and display the information more accurately\"): its length now from the box scores, the dashed numbers in the order the sentence names its stats; not when the run doesn't take in the game the line dates", JSON.stringify({ pr, hook: line.hook, off }));
 }
 {
@@ -15275,8 +15287,8 @@ fs.mkdirSync(snapDir, { recursive: true });
   const mr = CO.minutesRunLines({ rows, names: { a: "Al One", b: "Bo Two", c: "Cy Three", d: "Di Four" } });
   const T = mr[0]?.table;
   ok(mr.length === 1 && mr[0].text === "Al One has played 36+ minutes in 12 straight games, the longest active run in the league (next: Cy Three, 7)"
-    && T && T.title === "Active runs of 36+ minutes" && T.cols.join() === "#,Player,Games,Since,Min a game" && T.hi === 0
-    && JSON.stringify(T.rows) === JSON.stringify([[1, "Al One", 12, "11/1", "36.0"], [2, "Cy Three", 7, "11/11", "38.0"]]),
+    && T && T.title === "Active runs of 36+ minutes" && T.cols.join() === "#,Player,Games,Min a game"   /* 0.370.127: no Since column */ && T.hi === 0
+    && JSON.stringify(T.rows) === JSON.stringify([[1, "Al One", 12, "36.0"], [2, "Cy Three", 7, "38.0"]]),
     "0.353.0: the line for the league's longest run at a minutes level opens to every active run at that level: the place, the games, where it began and his minutes a game in it",
     JSON.stringify([mr.map((l) => l.text), T]));
   // the home page's number for a line, from the shared script

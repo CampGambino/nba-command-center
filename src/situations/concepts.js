@@ -371,9 +371,9 @@ export function minutesRunLines({ rows = [], names = {}, stars = {} } = {}) {
       // example could display the top players at 34+ minutes in consecutive games"): the league's active runs at that level, the
       // ten longest and everyone level with the tenth, with where each began and his minutes a game in it
       table: (() => { const cut = x.runs[Math.min(9, x.runs.length - 1)][1], top = x.runs.filter((r) => r[1] >= Math.max(2, cut)).slice(0, 25); let rank = 0, prev = null;
-        const md1 = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
-        return { title: `Active runs of ${x.lv}+ minutes`, cols: ["#", "Player", "Games", "Since", "Min a game"], hi: 0,
-          rows: top.map(([pid, n], i) => { if (n !== prev) { rank = i + 1; prev = n; } const run = P[pid].slice(-n); return [rank, names[pid] || pid, n, md1(run[0].d), (run.reduce((a, g) => a + g.min, 0) / n).toFixed(1)]; }) }; })(),
+        // 0.370.127 (the user, 12/26: "remove the since column in the Dybantsa table and tables like it. it takes up too much room")
+        return { title: `Active runs of ${x.lv}+ minutes`, cols: ["#", "Player", "Games", "Min a game"], hi: 0,
+          rows: top.map(([pid, n], i) => { if (n !== prev) { rank = i + 1; prev = n; } const run = P[pid].slice(-n); return [rank, names[pid] || pid, n, (run.reduce((a, g) => a + g.min, 0) / n).toFixed(1)]; }) }; })(),
       text: `${name} has played ${x.lv}+ minutes in ${x.n} straight games, the longest active run in the league${x.next ? ` (next: ${nextSay(names[x.next[0]] || x.next[0], x.next[1], x.tied)})` : ""}` });
   }
   return out;
@@ -435,7 +435,10 @@ export function teamLeaderLines({ rows = [], names = {}, stars = {} } = {}) {
     const same = leads.filter((x) => (ks.length >= 4 ? x.ks.length >= ks.length : x.trio)).length;
     const what = ks.length >= 4 ? `${ks.length} of points, rebounds, assists, steals and blocks` : "points, rebounds and assists";
     return { kind: "team", team: t, player: names[p.id], key: `teamlead|${p.id}`, score: r2(3.0 + (ks.length - 3) * 0.4 + (same === 1 ? 0.4 : 0) + 0.5 * (stars[names[p.id]] ?? 0)),
-      cols: { leads: ks.map((k) => `${LEAD_STATS.find((x) => x[0] === k)[1]} ${r1(p[k])}`).join(", "), count: ks.length, others: same - 1 },
+      // 0.370.127 (the user, 12/26: "team leader stats should read the number first then the stat"; of the Others in the league
+      // column: "if all it means is that there are two other people, I know that because I can see the list"): `others` stays in
+      // the file for the sentence's count and is no longer a column on the page
+      cols: { leads: ks.map((k) => `${r1(p[k])} ${LEAD_STATS.find((x) => x[0] === k)[1]}`).join(", "), count: ks.length, others: same - 1 },
       text: `${names[p.id]} leads the ${nick(t)} in ${say(ks)} a game: ${same === 1 ? `the only player in the league leading his team in ${what}` : `one of ${same} players leading their teams in ${what}`}` };
   });
 }

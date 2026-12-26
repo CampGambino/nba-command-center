@@ -333,7 +333,10 @@ const ONE_IN_MAX = 1e9, oneInText = (n) => (n > ONE_IN_MAX ? "1 in more than a b
     const rows = [...tab.querySelectorAll("tr")].filter((r) => !r.querySelector("th") && r.children.length > 3).map((r) => [...r.children]);
     const top = rows.map((r) => [c.rank(r), r]).filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]).slice(0, 5);
     if (!box) { box = document.createElement("div"); box.className = "autostand"; anchor.before(box); }
-    const html = top.length ? `<div class="stand"><b class="lab">${c.lab}</b><ul>${top.map(([, r]) => `<li>${c.say(r)}</li>`).join("")}</ul></div>` : "";
+    // 0.370.127 (the user, 12/26: "if the stands out for longest run is identical to the top five in the table, then the stands
+    // out section is redundant"): no box when its rows are the table's own first rows, in the table's order
+    const same = top.length > 0 && top.every(([, r], i) => rows[i] === r);
+    const html = top.length && !same ? `<div class="stand"><b class="lab">${c.lab}</b><ul>${top.map(([, r]) => `<li>${c.say(r)}</li>`).join("")}</ul></div>` : "";
     if (box.innerHTML !== html) box.innerHTML = html;
   }
   const start = () => { for (const id of Object.keys(CFG)) { const tab = document.getElementById(id); if (!tab) continue; draw(id); new MutationObserver(() => draw(id)).observe(tab, { childList: true, subtree: true }); } };
@@ -871,7 +874,7 @@ fetch("data/concepts.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() 
     q4bench: [["Sat the 4th", (c) => c.sat, 1], ["Of close games", (c) => c.of, 1], ["Chance", (c, x) => odds(x), 1]],
     minutes: [["Minutes", (c) => `${c.level}+`, 1], ["Straight games", (c) => c.games, 1], ["Next longest", (c) => (c.next ? `${esc(c.next)}, ${c.nextGames}` : "")]],
     astto: [["Last", (c) => `${c.games} games`, 1], ["AST", (c) => c.ast, 1], ["TOV", (c) => c.tov, 1], ["Ratio", (c) => `${c.ratio} to 1`, 1]],
-    teamlead: [["Leads his team in (a game)", (c) => esc(c.leads)], ["Others in the league", (c) => c.others, 1]],
+    teamlead: [["Leads his team in (a game)", (c) => esc(c.leads)]],   // 0.370.127: the column counting the other players is gone (the list is the count)
     trio: [["Bar", (c) => esc(c.bar)], ["Who", (c) => esc(c.who)]],
     since: [["Leads in", (c) => `${c.stat}${c.mode === "tot" ? " (total)" : " a game"}`], ["Since", (c) => md(c.from), 1], ["His", (c) => c.value, 1], ["Games", (c) => c.games, 1], ["Next", (c) => (c.next ? `${esc(c.next)}, ${c.nextValue}` : "")]],
   };
