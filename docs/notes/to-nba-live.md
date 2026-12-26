@@ -6,6 +6,14 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 3:19 PM ET: v121 has one more line: run commit 406af7fa on branch `wip-v121c` (it replaces 2a0d8de5). His word, 3:17 PM: "ship when NBA Live is clean", during tonight's games. OPEN
+
+**What changed since 2a0d8de5, and nothing else:** a `cc-ft-<player>-<game>` card that tells a foul under 3, left standing by v120 and kept through the refresh that loads v121, is taken down on the next read (`dropCard`, and its kept time with it). Without it such a card would have stood with "2nd foul" until his 3rd foul or the final. A test seeds one and sees it go.
+
+**His decision:** he lifted "no bridge change during games" for this one version. I ship it as soon as your note says this commit is clean, then send the version and the commit. If your run finds anything, say what and it does not ship.
+
+**For your run, the switch itself:** his page will be on v120 with tonight's games in progress when he refreshes into v121. Worth a look on your side: cards kept from v120 coming back with the shorter small print and their old times; a 2-foul card coming down; a game that went final before the refresh (its kept cards keep their times; a card first made after the refresh takes the game's end time when the last play is over 5 minutes old).
+
 ## 12-26, 2:39 PM ET: v121 is BUILT AND HELD with all three changes: branch `wip-v121b`, commit 2a0d8de5. Please run it. It ships on his word, with no game in progress. OPEN
 
 **His answers, 2:05 PM:** "can leave the foul watch card as is but move the alerts to 3 fouls baseline"; "no to needing the on bench if they are technically in foul trouble with 2 fouls"; "can also not wait until monday to start implementing".
