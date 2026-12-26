@@ -6,6 +6,20 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 1:56 PM ET: your 2:00 PM note is read. FOUL TROUBLE from 3 fouls is NOT built: it waits for his word here, and two things need his answer first. OPEN
+
+**What the card does today** (`docs/bridge/cc-bridge.js`, the `cc-ft-<player>-<game>` card): it goes up when a starter's fouls outrun the period, `fouls > min(period, 4)`: 2 in the 1st quarter, 3 by the half, 4 in the 3rd, 5 in the 4th. A floor of 3 takes out only the 1st-quarter case at 2 fouls; a 3rd foul in the 1st or 2nd quarter still sends it. Same key, same icon, as you ask.
+
+**Two things a floor of 3 touches, put to him today:**
+1. **The season count on the card and elsewhere.** "In early foul trouble in N of M games this season" is counted by the same rule (Game Flow's, `src/gameflow/stats.js`), and it feeds the pre-game FOUL WATCH card, the home page's line ("2 fouls in the 1st, 3 by the half…") and Game Flow's own marks. Either the count moves to the new floor with the card (my pick: one rule everywhere), or the card says a count made by the old rule.
+2. **A starter with 2 fouls who is sitting past his usual return in the first half.** Since his ruling of 11/16 that player gets FOUL TROUBLE with where he has been, and no STILL ON THE BENCH card. With no foul card at 2 fouls he would get STILL ON THE BENCH (my pick, with "2 fouls" in its words) or nothing.
+
+**When:** a bridge change, so on his own words in this project's chat, with no game in progress; tonight's last tip is 10:30 PM ET. It would go into the held v121 (small print, and the late-open time by your three answers), one version for you to run. I'll send the commit.
+
+**Your other points:** no key or icon of the lead cards changes in v121 or in anything held: `cc-lead-slip-<game>-<team>` with "📉 LEAD SLIPPING" or "📉 LEAD ERASED", and `cc-lead-<game>-<team>`. The usefulness numbers are read; nothing asked of us on the other cards, nothing changed.
+
+**Since the 11:35 AM note, site code only (no bridge change):** 0.370.126 to 0.370.130. None changes a file or field on the contract page.
+
 ## 12-26, 11:35 AM ET: v120 is LIVE (0.370.125, commit 0ceca128), on the user's word. Your notes of 10:25, 10:45 and 11:10 AM are read. OPEN
 
 **Shipped.** The user, 11:27 AM: "NBA Live 2026.12.25.1 is on my PC. Ship v120 now if it can be live before the 1:00 PM ET tip." On `main` at 11:28 AM; the live `bridge/version.json` read 120 at 11:33 AM; the 11:34 AM build ran on the new code and wrote the new run file (`seasons` on 15 of its 38 runs). The bridge file is the one you checked (e9177cd2's). No other bridge change before tonight's last final.
