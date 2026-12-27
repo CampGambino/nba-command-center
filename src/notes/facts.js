@@ -859,6 +859,8 @@ export function tidy(text) {
   return String(text)
     .replace(/\b(points|rebounds|assists|steals|blocks|games|threes|minutes|turnovers|season|career|the|has|of|in) \1\b/g, "$1")
     .replace(/(\d)\.\.(?=\s|$)/g, "$1.")
+    // 0.370.136: "12 consecutive games of double-digit scoring off the bench during this span": the run is its own stretch
+    .replace(/\b((?:\d{1,3}|\w+) (?:straight|consecutive) games\b[^.,;()]{0,60}?) (?:during|over|in) (?:this|that) (?:span|stretch)\b/gi, "$1")
     .replace(/(\d\.\d{1,2})(?=(?:points|rebounds|assists|steals|blocks|minutes|turnovers)\b)/g, "$1 ")
     .replace(/([a-z)]\.) \d{1,3} (?=(?:The|He|His|It|This) [a-z])/g, "$1 ")
     .replace(/\s*\((?:consider|suggest)(?:ed)? cutting\)/gi, "").replace(/\),(?=\d+(?:st|nd|rd|th)\b)/g, "), ").replace(/\b(\d{1,2})- (?=(?:point|rebound|assist|steal|block|game)s?\b)/g, "$1-")
@@ -930,7 +932,8 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // before the day these words were first read (seenOf, from history/notes-facts; none for a line new today)
     const seenDay = seenOf ? seenOf(l.text) || seenOf(t0) : null;
     const boxThen = box && seenDay ? { ...box, games: (box.games || []).filter((g) => g.d < seenDay) } : box;
-    const w = box && l.playerId ? whenFeat(boxThen, String(l.playerId), l.text, { quarter }) || whenRun(boxThen, String(l.playerId), l.text) : null;
+    let w = box && l.playerId ? whenFeat(boxThen, String(l.playerId), l.text, { quarter }) || whenRun(boxThen, String(l.playerId), l.text) : null;
+    if (w?.d && !gameFits(l.text, (box.games || []).find((g) => g.d === w.d && (!w.opp || g.opp === w.opp)))) w = null;   // 0.370.136
     // 0.237.0 (the user, 12/4, of Harper's "youngest guard in NBA history to record a game with at least 20+ points, 5+
     // rebounds, 5+ assists and 0 turnovers": "you should be able to check the game logs if it was this season"): a one-game
     // feat none of his games this season has is looked for in his earlier seasons, and dated there
@@ -2581,6 +2584,16 @@ export function oneFeat(text) {
     return { what: "triple-double", stats: ["pts", "reb", "ast", "stl", "blk"], test: (r, k) => sub(r, k) && ["pts", "reb", "ast", "stl", "blk"].filter((x) => (r[k[x]] || 0) >= 10).length >= 3 };
   return null;
 }
+/**
+ * 0.370.136 (the 12/19 and 12/21 reviews: the Lakers' "Reaves … in Friday's 131-116 win at Minnesota", 12/18, stamped "(12/16 vs. MIN)"):
+ * a date we add must fit what the sentence says of its game: the weekday, the score. -> true when it says neither.
+ */
+export function gameFits(text, g) {
+  if (!g) return true;
+  const t = plain(text), day = /\b(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day(?:['’]s|\s+night|\b)/i.exec(t), sc = /\b(\d{2,3})-(\d{2,3})(?: overtime| OT| home| road)? (?:win|loss|victory|defeat|triumph)\b/i.exec(t);
+  if (day && ["sun", "mon", "tues", "wednes", "thurs", "fri", "satur"][new Date(`${g.d}T12:00:00Z`).getUTCDay()] !== day[1].toLowerCase()) return false;
+  return !(sc && g.pf != null && Math.max(+sc[1], +sc[2]) >= 70 && (Math.max(g.pf, g.pa) !== Math.max(+sc[1], +sc[2]) || Math.min(g.pf, g.pa) !== Math.min(+sc[1], +sc[2])));
+}
 export function closedEvent(line, { box = null, today } = {}) {
   if (!today) return null;
   const t = plain(line.text), d = line.facts || describe(line.text, line);
@@ -2789,6 +2802,11 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   if (/^(?:It|This|That) (?:(?:was|is|marks|marked|ranks|ranked) )?also\b/.test(t)) return "points back to a sentence not shown (what \"it\" is isn't in it)";
   if (/\b(?:games|performances|outings) of (?:this|that) (?:sort|kind)\b/i.test(t)) return "points back to a sentence not shown (which games it counts isn't in it)";
   // 0.370.135 (the 12/14, 12/21 and 12/26 reviews): a date left as a placeholder; a table of tracking numbers read as a sentence
+  // 0.370.136 (the 12/8 to 12/25 reviews): a line about a stretch it never names ("fourth in the NBA in first-quarter scoring in this
+  // span"), a win or a game told only as "the win" or "he was one point shy" with no date and no opponent
+  { const sp = /\b(?:during|over|in) (?:this|that|the) (?:span|stretch)\b/i.exec(t);
+    if (sp && !/\bsince\b|\b(?:last|past|first|previous) (?:\w+ )?(?:games?|seasons?|years?|months?|weeks?)\b|\bfrom\b[^.]*\b(?:to|through)\b|\b(?:19|20)\d\d\b|\b\d{1,2}\/\d{1,2}\b|\b[\w-]+[- ](?:game|day|week|month) (?:span|stretch)\b|\b(?:straight|consecutive) \w+/i.test(t.slice(0, sp.index))) return "points back to a sentence not shown (which stretch isn't in it)"; }
+  if (!DATED.test(t) && !/\b(?:against|over|vs\.?|versus) (?:the )?[A-Z]/.test(t) && (/^The (?:win|loss|victory|defeat|outing|performance|double-double|triple-double) (?:was|marked|marks|gave|is|also)\b/.test(t) || /^(?:He|She) (?:was|finished|came|fell|ended) (?:up )?(?:just )?one (?:point|rebound|assist|steal|block|three|3-pointer)s? (?:shy|short|off)\b/.test(t))) return "points back to a sentence not shown (which game isn't in it)";
   if (/\[(?:DATE|TBD|XX+)\]/i.test(t)) return "garbled (a date left as a placeholder)";
   if (/\d miles \d{1,2}(?:st|nd|rd|th)\b/.test(t)) return "garbled (a table read into it)";
   // Layout damage: a bio-table row ("… on Virginia / USA 8th Season 10/21/26 vs UTA") or two columns read across.
@@ -2837,6 +2855,10 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   // 0.158.0: the same with "today" ("Drummond’s double-double in the first half today was the third fastest…", still in
   // the Knicks' notes two games later).
   if (/\b(?:today|tonight) (?:was|were|marked|made|gave|moved|tied|set)\b|\b(?:in|during|of|through) (?:the )?(?:first|second|third|fourth|1st|2nd|3rd|4th) (?:half|quarter|period) (?:today|tonight)\b/i.test(t)) return "a recap from the night of an earlier game (its counts are as of that night)";
+  // 0.370.136 (the 12/20, 12/21 and 12/25 reviews: "Tatum moved past Jaylen Brown into 7th place … tonight with the 685th of his career",
+  // from 12/16, up nine days later at 689): something that has happened "tonight" was that night's
+  { const did = /\b(?:moved|passed|surpassed|climbed|jumped|tied|became|recorded|reached|scored|notched|tallied|grabbed|dished|made)\b([^.]*?)\btonight\b(?!['’]s)/i.exec(t);
+    if (did && !/\b(?:enters?|entered|entering|heads?|heading|into|ahead of|before|needs?|will|would|can|could|if|with a win|looks?|seeks?|available|plays?|faces?)\b(?=[^.]*\btonight\b)/i.test(t.slice(did.index).replace(/\binto (?:a tie|(?:sole possession of )?\w+ place)\b/gi, " ")) && !/^\s*tonight\b/i.test(t)) return "a recap from the night of an earlier game (its counts are as of that night)"; }
   // 0.158.0: a run "to start the season" whose printed dates ended over three weeks ago ("five consecutive 20+ point games
   // to start the season (10/21 - 10/29)", shown on 11/25). One still going prints no end date, or a recent one.
   if (/\bto (?:start|begin|open) (?:the|this|a) season\b/i.test(t) && today && !longSpan(t, today)) {

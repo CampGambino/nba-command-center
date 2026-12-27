@@ -142,6 +142,7 @@ const TW_STAT = [["pts", /^(?:points?|ppg|scoring)$/i], ["reb", /^(?:rebounds?|r
 const twStat = (w) => TW_STAT.find(([, re]) => re.test(w.trim()))?.[0] || null;
 const TW_WORDS = "points?|PPG|scoring|rebounds?|RPG|assists?|APG|helpers|steals?|blocks?|threes|3-pointers?|three-pointers?|3PM|free throws|free-throw attempts";
 const twFlat = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’]/g, "'");
+const ORDZ = "\\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth";
 const twLast = (name) => twFlat(name).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").pop().toLowerCase();
 export const TWIN_SKIP = new Set(["context", "injury", "rest", "tv", "awards"]);
 /** A line's claims, each as one string: who | kind | what | number | games. `who`: the player's surname the caller found for it, or null. */
@@ -231,7 +232,7 @@ export function claimSigs(l, sur = null) {
   // H. a player's count in the clutch this season, a number or a word, with the stat before or after it ("has made six
   //    3-pointers in the clutch", "six clutch 3-pointers made"; "clutch points with 41", "41 points in the clutch")
   if ((l.player || sur) && !career && (season || /\bin the (?:NBA|league)\b/i.test(t))) {   // a place in the league is a season count
-    const NW = "\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve", CS = "points|3-pointers?|three-pointers?|threes";
+    const NW = "\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve", CS = "points|3-pointers?|three-pointers?|threes|3PM";
     const c = t.match(new RegExp(`\\b(${NW}) (?:made )?(${CS})(?: made)? in the clutch\\b`, "i")) || t.match(new RegExp(`\\b(${NW}) clutch (${CS})\\b`, "i"));
     const d = c ? null : t.match(new RegExp(`\\bclutch (${CS})(?: made)? with (\\d{1,3})\\b`, "i"));
     if (c && twStat(c[2])) out.add(`${who}|clutch|${twStat(c[2])}|${twN(c[1])}`);
@@ -353,6 +354,46 @@ export function claimSigs(l, sur = null) {
   //    Randle is 3rd in the Eastern Conference and 7th in the NBA with 347 total points"; "Ranks 3rd in the East and 7th in the
   //    NBA with 347 points over the past month"): one total at one place is one set of games
   if (l.kind === "history" && (l.player || sur) && (m = t.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th) in the (?:NBA|league) with (\\d{2,4}) (?:total )?(${TW_WORDS})\\b`, "i"))) && twStat(m[3])) out.add(`${who}|total|${twStat(m[3])}|${+m[2]}|${+m[1]}`);
+  // Z. 0.370.136: the pairs the daily reviews of 12/7 to 12/26 list as still told twice (12/7 #15, #23, #24; 12/14 to 12/25), measured over the notes of those days. Each is the rule at the top: who, what,
+  //    the same number, the same games.
+  const AVG_CLUB = /\bone of\b|\bonly\b|\bat least\b|\bjoin/i;
+  if (l.kind === "history" && (l.player || sur)) {
+    // his place in the league in one per-game average, whatever the number was when each was written (Nembhard: "eighth in the NBA
+    // in assists with 7.2 per game"; "ranks eighth in the NBA this season with 7.5 assists per game")
+    m = !AVG_CLUB.test(t) && !cond && !period && !/\bsince\b|\b(?:last|past|first) \w+ games\b|\bin (?:October|November|December|January|February|March|April)\b|\b(?:East|West)/i.test(t)
+      ? t.match(new RegExp(`\\b(${ORDZ}) in the (?:NBA|league) in (${TW_WORDS}) with \\d{1,2}\\.\\d per game\\b`, "i")) || t.match(new RegExp(`\\b(${ORDZ}) in the (?:NBA|league)(?: this season)? with \\d{1,2}\\.\\d (${TW_WORDS}) per game\\b`, "i")) : null;
+    if (m && twStat(m[2])) out.add(`${who}|pgplace|${twStat(m[2])}|${twN(m[1])}`);
+    // his place on the all-time scoring list (Curry, 15th, told three times on 12/20 and 12/25)
+    m = t.match(new RegExp(`\\b(${ORDZ})(?: place)? on the (?:NBA(?:'s)? )?all-time (scoring|assists?|rebound(?:s|ing)?|steals?|blocks?|3-point|three-point)`, "i"));
+    if (m) out.add(`${who}|alltime|${m[2].toLowerCase().slice(0, 4)}|${twN(m[1])}`);
+    // passing one man on one all-time list, once it is done (Klay Thompson and Ray Allen, 12/3)
+    m = t.match(/\bpassed ([A-Z][\w'.-]+ [A-Z][\w'.-]+) for (?:the )?(\w+)(?:-most| place)\b/i);
+    if (m) out.add(`${who}|passed|${twLast(m[1])}|${twN(m[2])}`);
+    // a career high in one game on one date (Gafford's 6 assists at GSW, 12/22)
+    m = t.match(new RegExp(`\\bcareer[- ](?:high|best)(?: with| of)? (\\d{1,2}) (${TW_WORDS})\\b`, "i"));
+    { const d = t.match(/\((?:at |vs\.? ?|@ ?)?(?:[A-Z]{2,3},? )?(\d{1,2}\/\d{1,2})\b/); if (m && d && twStat(m[2])) out.add(`${who}|gamehigh|${twStat(m[2])}|${+m[1]}|${d[1]}`); }
+    // his N-point games in one month ("four 30+ point games in December")
+    m = t.match(/\b(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (\d{2})\+? point games in (?:the month of )?(October|November|December|January|February|March|April)\b/i);
+    if (m) out.add(`${who}|month|${m[2]}|${twN(m[1])}|${m[3].toLowerCase()}`);
+  }
+  if (!l.player) {
+    // a home (road) run now, ours and the notes' ("has currently won 11-straight in Miami, the most … after losing …"; "The Heat have
+    // won 11 straight at home")
+    m = t.match(/^The [A-Z][\w ]+? have (won|lost) (\d{1,2}) straight (at home|on the road)\b/) || t.match(/\bcurrently (won|lost) (\d{1,2}|[a-z]+)[- ]straight (at home|on the road|in [A-Z]\w+)\b/);
+    if (m && twN(m[2])) out.add(`t:${l.team}|venuerun|${m[1]}|${twN(m[2])}|${/road/.test(m[3]) ? "road" : "home"}`);
+    // wins with N+ threes this season (Minnesota's 13, on one page of its notes)
+    m = t.match(/\b(\d{1,2}) wins when making (\d{1,2})\+ (?:three-pointers|3-pointers|threes)\b/i) || t.match(/\b(?:is|are) (\d{1,2})-\d{1,2} when making (\d{1,2})\+ (?:three-pointers|3-pointers|threes)\b/i);
+    if (m && !/\ball-time\b/i.test(t)) out.add(`t:${l.team}|threeswins|${m[2]}|${+m[1]}`);
+    // N+ threes in every one of a run of games (the Nets' 26, a franchise record told twice)
+    m = t.match(/\bat least (\d{1,2}) (?:3-pointers|three-pointers|threes) in (?:a franchise-record )?(\d{1,2}) (?:consecutive|straight) games\b/i) || t.match(/\bstreak of games with (\d{1,2})\+ (?:3PM|threes|3-pointers) in (?:franchise|team) history \((\d{1,2})\)/i);
+    if (m) out.add(`t:${l.team}|threesrun|${+m[1]}|${+m[2]}`);
+    // the all-time series, ours and the notes' ("lead the Warriors in the all-time regular-season series, 97-87")
+    m = l.kind === "matchup" ? t.match(/^All-time series: (?:All-time: )?the [\w ]+? lead the [\w ]+? (\d{1,3}-\d{1,3}) in the regular season\b/) : l.kind === "history" ? t.match(/\ball-time (?:regular[- ]season )?series,? (?:by )?(\d{1,3}-\d{1,3})\b/i) : null;
+    if (m) out.add(`t:${l.team}|allseries|${m[1]}`);
+    // the season series ("The season series is tied up at 1-1 after …"; "Season series: The season series is tied 1-1.")
+    m = l.kind === "matchup" ? t.match(/^Season series: .*?\btied (\d-\d)\b/) : l.kind === "history" ? t.match(/\bseason series is (?:currently )?(?:tied|even)(?: up)?(?: at)? (\d-\d)\b/i) : null;
+    if (m) out.add(`t:${l.team}|sertied|${m[1]}`);
+  }
   // Q. a teenager's count of N-point games, ours and the notes' ("has 19 30-point games as a teenager, the 2nd-most since
   //    1973-74: one more ties LeBron James (20)"; "has now totaled 19 career games with 30+ points, one game shy from tying
   //    LeBron James (20) for the most 30-point games by a teenager")
@@ -393,7 +434,11 @@ export function foldAcross(a, b, { only = /^league\|/, rankOf = (l) => l.rank ??
  */
 export function saidOnce(rows) {
   const own = rows.filter((l) => l.kind === "sit" || /^absence\|/.test(l.key || "")), name = (n) => twFlat(n).replace(/\s+(?:Jr\.?|Sr\.?|II|III|IV)$/, "").toLowerCase();
+  // 0.370.136 (the 12/8 and 12/26 reviews: "WAS has the NBA's 3rd-worst record since 2004-05 (733-1066); CHA is last at 706-1084"
+  // beside "CHA has the NBA's worst record since 2004-05 (706-1084)"): the first (last) team's record is said in its own line only
+  const eraOwn = new Set(rows.map((r) => (r.kind === "era" ? /^([A-Z]{2,3}) has the NBA's (?:best|worst) record since (\d{4}-\d\d) \((\d+-\d+)\)$/.exec(r.text) : null)).filter(Boolean).map((m) => `${m[1]}|${m[2]}|${m[3]}`));
   return rows.map((r) => {
+    if (r.kind === "era") { const m = /^(.* record since (\d{4}-\d\d) \(\d+-\d+\)); ([A-Z]{2,3}) is (?:first|last) at (\d+-\d+)$/.exec(r.text); return m && eraOwn.has(`${m[3]}|${m[2]}|${m[4]}`) ? { ...r, text: m[1], whole: r.text } : r; }
     if (r.kind !== "injury") return r;
     const both = /^(.*? both out(?: or doubtful)?: [^;]*); (.+?) (\d+\.\d PPG, \d+\.\d RPG, \d+\.\d APG) in them \([^)]*\)$/.exec(r.text);
     if (both) return own.some((l) => l.team === r.team && l.player && name(l.player) === name(both[2]) && l.text.includes(both[3])) ? { ...r, text: both[1], whole: r.text } : r;

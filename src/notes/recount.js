@@ -22,6 +22,7 @@
  *   benchRun         "has outscored the opponents' second unit in 23 straight games"
  *   sinceRank        "Since Nov. 23, Randle is 7th in the NBA with 347 total points"
  *   leaderNow        who is next behind a season's leader, from the box scores and not the notes' own list
+ *   recordWhenEver   "Denver is 8-0 all-time when Murray has eight or more threes made"
  *   quarterHigh      "the most points in a single quarter in his career (17) and the most by any Grizzlies player in a quarter this season"
  *   franchiseAverage a franchise-history average under a player who has nothing like it (LeBron James's under Bronny James)
  *   oldWindow        "won its first eight road games", "Through 24 games this season", "in his first four NBA games"
@@ -209,6 +210,17 @@ export function noBackToBack(text, league, own) {
   const more = Object.entries(R).filter(([t, r]) => t !== own && r.n > R[own].n).sort((a, b) => b[1].n - a[1].n);
   return { now: R[own].n, more: more.map(([t, r]) => `${t} ${r.n}${r.all ? " (all season)" : ""}`), place: more.length + 1 };
 }
+/** "Denver is 8-0 all-time when Murray has eight or more threes made" (the 12/25 review, finding 3: 9-0), over every game of his career on file. */
+export function recordWhenEver(text, { box, cbox }) {
+  const t = flat(text), m = new RegExp(`\\bis (?:now )?(\\d{1,3})-(\\d{1,3}) all-time when ([A-Z][\\w'.-]+(?: [A-Z][\\w'.-]+)?) (?:scores?|has|records?|grabs?|dishes|makes|made|had|tall(?:y|ies|ied)) (?:at least )?(${N})(?:\\+|-or-more| or more)? (${SW})\\b`).exec(t), st = m && statOf(m[5]);
+  if (!st || !box?.games || !cbox || !/\+|or-more|or more|at least/.test(m[0]) || /\b(?:playoffs?|postseason|at home|on the road|since)\b/i.test(t)) return null;
+  const ids = Object.entries(box.names || {}).filter(([, n]) => last(n) === last(m[3])).map(([id]) => id);
+  if (ids.length !== 1) return null;
+  const G = gamesOf(ids[0], { box, cbox }).filter((g) => (g.v(st[0]) || 0) >= num(m[4])), said = +m[1] + +m[2];
+  if (!G.length || G.some((g) => g.win == null)) return null;
+  const w = G.filter((g) => g.win).length, l = G.length - w;
+  return G.length > said && G.length - said <= 5 && w >= +m[1] && l >= +m[2] ? { said: `${+m[1]}-${+m[2]}`, have: `${w}-${l}`, what: `${num(m[4])}+ ${st[2]}`, name: box.names[ids[0]], last: G.at(-1).d } : null;
+}
 export function benchRun(text, league, own, box) {
   const m = /\boutscored (?:the |their )?(?:opponents?'?s?'?|opposing(?: teams?'?s?'?)?) (?:second units?|bench(?:es)?|reserves) in (\d{1,2}) (?:straight|consecutive) games\b/i.exec(flat(text));
   if (!m || !league?.teams?.[own] || !box?.games) return null;
@@ -246,6 +258,9 @@ export function oldWindow(text, { box, cbox, playerId, quarter = null }) {
   if (m) { const g = G[+m[1] - 1]; return g && G.length > +m[1] ? { d: g.d, what: `game ${m[1]}` } : null; }
   m = playerId && cbox && new RegExp(`\\b(?:in|through|over) (?:his|her) first (${N}) (?:NBA|career) games\\b`, "i").exec(t);
   if (m) { const all = gamesOf(playerId, { box, cbox }), g = all[num(m[1]) - 1]; return g && all.length > num(m[1]) ? { d: g.d, what: `his ${ord(num(m[1]))} career game` } : null; }
+  // 0.370.136: whole months that are over ("to average at least 16.0 points … over the months of October and November")
+  m = new RegExp(`\\b(?:over|in|during|for|through) the months? of ${MON_RE}(?:(?:,| and|, and) ${MON_RE})*`, "i").exec(t);
+  if (m) { const ms = [...m[0].matchAll(new RegExp(MON_RE, "gi"))].map((x) => MONTH[x[0].toLowerCase()]), end = G.filter((g) => ms.includes(g.d.slice(5, 7))).at(-1), y = ms.at(-1); return end && G.at(-1).d.slice(0, 7) > end.d.slice(0, 7) && G.some((g) => g.d.slice(5, 7) === y) ? { d: end.d, what: "the last game of those months" } : null; }
   // one game's feat with no date of its own, when exactly one of his games this season fits (the 12/7 to 12/23 reviews: Pritchard's "19 in
   // the third quarter" of 10/26, Powell's "30-plus points without missing from inside the arc" of 10/28, Beringer's "4+ steal/4+ block
   // game" of 11/23). Not a line that prints a date, counts such games or says "this season".
@@ -314,6 +329,8 @@ export function recount(lines, { box = null, cbox = null, league = null, today =
     if (nb && nb.more.length) { say(`Rank check: by this season's results ${nb.more.slice(0, 3).join(" and ")} ${nb.more.length > 1 ? "have" : "has"} gone longer without losing two straight; ${own} is ${ord(nb.place)} at ${nb.now} games.`, `${ord(nb.place)}-longest in NBA`); continue; }
     const qh = quarterHigh(l.text, { box, playerId: l.playerId, quarter });
     if (qh) { say(`Count check: ${qh.high.pts > qh.said ? `${qh.high.name} scored ${qh.high.pts} in the ${ord(qh.high.k)} quarter on ${md(qh.high.d)}` : `${qh.others.join(" and ")} ${qh.others.length > 1 ? "have" : "has"} scored ${qh.said} in a quarter this season too`}.`, "Count check"); continue; }
+    const re = recordWhenEver(l.text, { box, cbox });
+    if (re) { say(`The notes are behind: the team is ${re.have} in ${re.name}'s career games with ${re.what} (the last: ${md(re.last)}), not ${re.said}.`); continue; }
     const rw = recordWhen(l.text, box);
     if (rw) say(`The notes are behind: the box scores have the team ${rw.have} in ${rw.name}'s games with ${rw.what} this season, not ${rw.said}.`);
   }

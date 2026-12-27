@@ -2222,7 +2222,12 @@ try {
       const { tonightCandidates } = await import("../src/anticipate/tonight.js");
       const { briefing, withoutTonights, whoWeight, compactParts } = await import("../src/anticipate/briefing.js");
       // 0.256.0: the league list's two tellings of one lead ("has the most rebounds…" and "leads the NBA in rebounding…") made one
-      if (Array.isArray(args.prep?.finds)) { const { mergeOverlaps } = await import("../src/anticipate/overlaps.js"); args.prep.finds = mergeOverlaps(args.prep.finds); }
+      if (Array.isArray(args.prep?.finds)) { const { mergeOverlaps } = await import("../src/anticipate/overlaps.js"); args.prep.finds = mergeOverlaps(args.prep.finds);
+        // 0.370.136 (the 12/20, 12/25 and 12/26 reviews: Dončić's and Kyshawn George's finds with both Out; the 12/2 ruling: a player's
+        // own stats don't matter on a night he is out): a find about one player listed Out is not on the list
+        try { const inj = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "injuries.json"), "utf8")), { outKeys, isOut } = await import("../src/names.js");
+          if (inj.date === today) { const keys = outKeys(inj, today), n0 = args.prep.finds.length; args.prep.finds = args.prep.finds.filter((l) => !(l.player && !(l.members?.length > 1) && isOut(keys, l.team, l.player))); if (n0 > args.prep.finds.length) console.log(`finds: ${n0 - args.prep.finds.length} about players listed out dropped`); }
+        } catch { /* no report on file */ } }
       const cand = tonightCandidates(args);
       if (cand.left?.length) console.log(`no longer on the team: ${cand.left.length} lines left off tonight's list (${[...new Set(cand.left.map((x) => `${x.name}, ${x.team} to ${x.to}`))].join("; ")})`);
       for (const l of cand.all) if (l.player) l.player = ACCENTS.get(l.player) || l.player;   // 0.145.0: one spelling per player (the line's text stays as built)

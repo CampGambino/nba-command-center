@@ -194,12 +194,14 @@ export function mateLines({ rows, hist, names = {}, since }) {
       if ((top[2]?.[1] ?? 0) >= 25) { const C = floor5(top[2][1]); feats.push({ who: top.slice(0, 3), lvl: `${C}+ each`, hit: (x) => (x[2][2]?.[1] ?? 0) >= C, kind: "trio" }); }
       if ((top[3]?.[1] ?? 0) >= 20) { const C = floor5(top[3][1]); feats.push({ who: top.slice(0, 4), lvl: `${C}+ each`, hit: (x) => (x[2][3]?.[1] ?? 0) >= C, kind: "four" }); }
       if (!feats.length) continue;
-      for (const f of feats) { f.nL = prior.filter(f.hit).length; f.fr = prior.filter((x) => x[1] === T && f.hit(x)); }
+      for (const f of feats) { f.nL = prior.filter(f.hit).length; f.also = [...new Set(pool.filter((x) => x[0] === g.d && x[1] !== T && f.hit(x)).map((x) => x[1]))]; f.fr = prior.filter((x) => x[1] === T && f.hit(x)); }
       feats.sort((a, b) => a.nL - b.nL);
       const f = feats[0], n = f.who.length, lastF = f.fr.sort((a, b) => b[0].localeCompare(a[0]))[0];
       const list = f.who.map(([id, p]) => `${nm(id)} (${p})`), who = n === 2 ? list.join(" and ") : `${list.slice(0, -1).join(", ")} and ${list[n - 1]}`;
       const group = { 2: "teammates", 3: "three teammates", 4: "four teammates" }[n];
       const league = f.nL === 0 ? `a first for any team since ${sinceOf(hist)}` : `the ${ord(f.nL + 1)} time since ${sinceOf(hist)} any team has had ${group} score ${f.lvl}`;
+      // 0.370.136 (the 12/11 review: two teams on one night, both "the 1258th time"): a night another team did it too says so
+      const shared = f.also.length ? `; ${f.also.join(" and ")} did it the same night` : "";
       const fran = f.fr.length === 0 ? `the ${poss(T)} first` : `the ${poss(T)} ${ord(f.fr.length + 1)}; their last: ${lastF[2].slice(0, n).map((y) => nm(y[0])).join(n === 2 ? " and " : ", ")}, ${mdy(lastF[0])}`;
       // 0.212.0 (the user, 12/2: "go for all the fixes that makes sense"): graded by how often a season, not by the raw count.
       // The steps (5, 20, 60, 150, 400) were set on the 33 seasons from 1993-94; with the games from 1976-77 the same night
@@ -207,7 +209,7 @@ export function mateLines({ rows, hist, names = {}, since }) {
       const per33 = f.nL * (MATES.seasons / Math.max(MATES.seasons, +g.d.slice(0, 4) - (+g.d.slice(5, 7) >= 8 ? 0 : 1) - +String(hist.from || "1993-94").slice(0, 4)));
       const sc = (per33 <= 5 ? 4.6 : per33 <= 20 ? 4.2 : per33 <= 60 ? 3.8 : per33 <= 150 ? 3.4 : per33 <= 400 ? 3.0 : 2.7) + (f.fr.length === 0 ? 0.2 : 0);
       out.push({ kind: "unique", team: T, player: null, date: g.d, key: `mates|${T}|${g.d}`, score: r2(sc),
-        text: `${who} scored ${f.lvl} for the ${nick(T)} vs ${nick(O)}: ${league} (${fran})${f.same ? `; the ${ord(f.same + 1)} time for the two of them` : ""}` });
+        text: `${who} scored ${f.lvl} for the ${nick(T)} vs ${nick(O)}: ${league} (${fran})${f.same ? `; the ${ord(f.same + 1)} time for the two of them` : ""}${shared}` });
     }
   }
   return out;

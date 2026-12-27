@@ -320,7 +320,7 @@ function tvLines(national, teams, today) {
       if (Math.abs(gap) < TV_GAP || Math.abs(gap) < TV_REL * o.pts) continue;
       const ts = n.tsPct != null && o.tsPct != null ? `; TS% ${n.tsPct.toFixed(0)} vs ${o.tsPct.toFixed(0)}` : "";
       out.push({ team: p.team, player: p.name, kind: "tv", score: 1.3 + Math.min(1, Math.abs(gap) / 10),
-        text: `${p.name} on national TV: ${n.pts.toFixed(1)} points a game in ${n.gp} national games vs ${o.pts.toFixed(1)} in his other ${o.gp}${ts} (${gap > 0 ? "better" : "worse"} in the spotlight) · ${game}` });
+        text: `${p.name} on national TV: ${n.pts.toFixed(1)} points a game in ${n.gp} national games vs ${o.pts.toFixed(1)} in his other ${o.gp}${ts}${/* 0.370.136: "TS% 74 vs 74 (worse in the spotlight)" */ ts && Math.sign(Math.round(n.tsPct) - Math.round(o.tsPct)) !== Math.sign(gap) ? "" : ` (${gap > 0 ? "better" : "worse"} in the spotlight)`} · ${game}` });
     }
   }
   return out;

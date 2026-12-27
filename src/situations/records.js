@@ -150,7 +150,9 @@ export function recordTonight(u, game = null) {
   if (L && enough && L.place <= 3 && L.of >= 10) {
     const same = L.next.length && L.next.every((r) => r.w === L.next[0].w && r.l === L.next[0].l);
     const nx = !L.next.length ? "" : same ? `${L.next.length > 2 ? `${L.next.slice(0, -1).map((r) => r.team).join(", ")} and ${L.next.at(-1).team}` : L.next.map((r) => r.team).join(" and ")}, ${L.next[0].w}-${L.next[0].l}` : L.next.map((r) => `${r.team} ${r.w}-${r.l}`).join(", ");
-    place = `, ${L.tied ? "tied for " : ""}the ${ordW(L.place)}${word} such record in the NBA${L.place === 1 && nx ? ` (next: ${nx})` : ""}`;
+    // 0.370.136 (the 12/18 review, finding 11: "tied for the worst such record" named no team): the teams level with it
+    const lv = L.level || [], lvSay = lv.length && lv.length <= 3 ? `with ${lv.map((r) => `${r.team} ${r.w}-${r.l}`).join(", ").replace(/, ([^,]*)$/, " and $1")}` : lv.length ? `with ${lv.length} teams` : "", tail = [lvSay, L.place === 1 && nx ? `next: ${nx}` : ""].filter(Boolean).join("; ");
+    place = `, ${L.tied ? "tied for " : ""}the ${ordW(L.place)}${word} such record in the NBA${tail ? ` (${tail})` : ""}`;
   }
   let on = null;
   if (game && game.opp) {
@@ -200,9 +202,9 @@ export function leaguePlace(teams, key, team, direction) {
   const worse = direction === "worse", pct = (r) => r.w / (r.w + r.l);
   // more extreme first: by percentage, then (only at 0 or 1, where the percentage can't separate them) by games
   const cmp = (a, b) => (worse ? pct(a) - pct(b) : pct(b) - pct(a)) || ((pct(a) === 0 || pct(a) === 1) ? (b.w + b.l) - (a.w + a.l) : 0);
-  const ahead = rows.filter((r) => cmp(r, me) < 0).length, tied = rows.filter((r) => r !== me && cmp(r, me) === 0).length;
+  const ahead = rows.filter((r) => cmp(r, me) < 0).length, level = rows.filter((r) => r !== me && cmp(r, me) === 0).sort((a, b) => b.w + b.l - (a.w + a.l) || a.team.localeCompare(b.team)).map(({ team: t, w, l }) => ({ team: t, w, l })), tied = level.length;
   const behind = rows.filter((r) => cmp(r, me) > 0).sort(cmp), next = behind.filter((r) => cmp(r, behind[0]) === 0).map(({ team: t, w, l }) => ({ team: t, w, l }));
-  return { place: ahead + 1, of: rows.length, tied, next };
+  return { place: ahead + 1, of: rows.length, tied, level, next };
 }
 
 export function computeSituations(rows, { through = null } = {}) {
