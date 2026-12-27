@@ -1059,6 +1059,8 @@ function syncControls(){
 function refreshView(){
   syncControls();
   const v=viewMode();
+  // 0.370.143: Season rotation and Assist network are one team's, so "All teams" is not offered there (it did nothing)
+  { const o=$("#team").options[0]; if(o && o.value===""){ const one=(v==="season"||v==="assists"); o.hidden=one; o.disabled=one; } }
   // "All teams" is meaningful for these two, so no team is forced
   if(v==="board"){ showBoard(); return; }
   if(v==="highs"){ showHighs(); return; }
@@ -1105,9 +1107,18 @@ function fillGameList(){
   load(filtered.length-1);
 }
 
+/* 0.370.143 (the filter and link check of 12/27): the address kept the first game after Previous, Next or a pick from the
+   list, so a copied link opened the wrong game. It now names the game on screen once the reader has chosen one, or when the
+   page was opened on a game. A page opened with no game keeps a bare address, so it still opens on the latest game tomorrow. */
+let PICKED=false;
+function addressGame(g){
+  if(!g || !g.gameId || !(PICKED || URLP.has("game"))) return;
+  try{ const u=new URL(location.href); if(u.searchParams.get("game")!==String(g.gameId)){ u.searchParams.set("game",g.gameId); history.replaceState(null,"",u); } }catch(e){}
+}
 async function load(i, quiet){
   curIdx=i;
   const g=filtered[i]; if(!g) return;
+  addressGame(g);
   $("#game").value=String(i);
   $("#prev").disabled = i<=0; $("#next").disabled = i>=filtered.length-1;
   /* quiet (0.266.0): a live game re-read inside NBA Live keeps its drawing until the new one is ready, and on a failed
@@ -1345,9 +1356,9 @@ $("#pool").addEventListener("change",()=>{
     if(v!=="form" && v!=="cup") return;     // no view uses these since the merge; kept inert
   }));
 $("#team").addEventListener("change",refreshView);
-$("#game").addEventListener("change",e=>load(+e.target.value));
-$("#prev").addEventListener("click",()=>load(curIdx-1));
-$("#next").addEventListener("click",()=>load(curIdx+1));
+$("#game").addEventListener("change",e=>{ PICKED=true; load(+e.target.value); });
+$("#prev").addEventListener("click",()=>{ PICKED=true; load(curIdx-1); });
+$("#next").addEventListener("click",()=>{ PICKED=true; load(curIdx+1); });
 $("#reload").addEventListener("click",()=>{
   if(viewMode()!=="game"){ clearCaches(); refreshView(); }
   else load(curIdx);

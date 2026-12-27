@@ -3197,6 +3197,9 @@ await bridgeChecks(ok, root);
   const bbb = H.teams.find((t) => t.tri === "BBB"), ccc = H.teams.find((t) => t.tri === "CCC");
   ok(H.games.length === 3 && bbb.vets === 1 && bbb.rookies === 1 && ccc.vets === 1 && ccc.rookies === 0 && H.games.find((g) => g.pts === 33).prev === 31 && !H.games.some((g) => g.name === "Unknown"),
     "career highs allowed (0.65): new career highs this season by the team that allowed them; a rookie's debut doesn't count, his later bests do (marked); a career not on file is left out", JSON.stringify(H.teams.map((t) => [t.tri, t.vets, t.rookies])));
+  // 0.370.143: a rookie's scoreless games are games: his first points after them beat a high of 0, not an unknown one
+  const Z = careerHighsAllowed({ r2: [{ d: "2026-10-21", team: "DAL", opp: "AAA", home: true, pts: 0 }, { d: "2026-10-23", team: "DAL", opp: "BBB", home: true, pts: 0 }, { d: "2026-10-24", team: "DAL", opp: "CCC", home: true, pts: 21 }] }, { r2: { hi: {}, known: new Set(["pts"]), rookie: true } }, { r2: "Rook Two" });
+  ok(Z.games.length === 1 && Z.games[0].pts === 21 && Z.games[0].prev === 0, "career highs allowed (0.370.143): a rookie's 21 after two scoreless games has a previous high of 0, not a blank", JSON.stringify(Z.games));
 }
 
 // ---------- 0.65: national TV flexes (ESPN's listings confirm, add or drop the guide's games) ----------

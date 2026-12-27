@@ -314,7 +314,10 @@ export function careerHighsAllowed(pg, careers, names = {}) {
     let best = rookie ? null : c.known?.has?.("pts") ? c.hi?.pts ?? null : null;
     if (!rookie && best == null) continue; // his career before this season isn't on file
     list.forEach((g, k) => {
-      if (!(g.pts > 0) || (best != null && g.pts <= best)) return;
+      // 0.370.143: a scoreless game is still a game: his high so far is 0, not unknown (a rookie's 21 after two 0-point games
+      // was listed with no previous high)
+      if (!(g.pts > 0)) { if (rookie && best == null) best = 0; return; }
+      if (best != null && g.pts <= best) return;
       // 0.227.0: a raise under HIGH_MIN is kept as `small` for the repeat count (below) and nothing else
       if (!(rookie && k === 0)) games.push({ id, name: names[id] || id, team: g.team, against: g.opp, home: g.home, d: g.d, pts: g.pts, prev: best, rookie, ...(g.pts < HIGH_MIN ? { small: true } : {}) });
       best = g.pts;

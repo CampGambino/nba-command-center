@@ -871,11 +871,24 @@ main();
 // heading; the bar marks the part on screen.
 {
   const secs = [...document.querySelectorAll("section.pt")];
+  // 0.370.143 (the filter and link check of 12/27): a link from another page's menu ("./#notes") scrolled once, before the lists
+  // above had drawn, and landed a part early ("Team notes" on Teams, ranked). The part is now put back in place each time the
+  // page grows, until the reader scrolls, taps or types, or 8 seconds pass.
+  let release = null;
+  const hold = (el) => {
+    release?.();
+    const put = () => el.scrollIntoView(), EV = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const ro = new ResizeObserver(put); ro.observe(document.body);
+    const stop = () => { ro.disconnect(); clearTimeout(t); EV.forEach((e) => removeEventListener(e, stop)); release = null; };
+    const t = setTimeout(stop, 8000);
+    EV.forEach((e) => addEventListener(e, stop, { passive: true }));
+    release = stop; put();
+  };
   const go = () => {
     const h = location.hash.slice(1).split("&")[0];
     if (!h || h === "top") return;
     const el = secs.find((x) => x.dataset.tab === h) || document.getElementById(h);
-    if (el && el.closest("section.pt")) setTimeout(() => el.scrollIntoView(), 0);
+    if (el && el.closest("section.pt")) setTimeout(() => hold(el), 0);
   };
   const mark = () => {
     let cur = "top";

@@ -163,7 +163,7 @@
     <div class="controls"><span class="toggle" id="hwho"><button data-w="vets" class="on">Veterans</button><button data-w="rookies">Rookies</button><button data-w="all">Both</button></span></div>
     <div class="key" id="hkey"></div>
     <div class="scroll"><table id="htab"></table></div>
-    <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 4px 10px">Every career high this season</h2>
+    <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 4px 10px" id="hgHead">Every career high this season</h2>
     <div class="key" id="hrepeat"></div>
     <div class="scroll"><table id="hgames"></table></div>
   </section>
@@ -528,6 +528,7 @@ async function renderHighs() {
   const md = (d) => new Date(d + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric" });
   const want = (g) => hwho === "all" || (hwho === "rookies" ? g.rookie : !g.rookie);
   const c = cut(), G = HA.games.filter((g) => want(g) && (!c || g.d >= c));   // 0.370.126: the timeframe chosen
+  $("hgHead").textContent = `Every career high ${sinceWords(c)}`;   // 0.370.143: the heading said "this season" over a list cut to the timeframe
   const by = {};
   for (const g of G) (by[g.against] ??= []).push(g);
   const T = Object.entries(by).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
