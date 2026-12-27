@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 122;
+  var VERSION = 123;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3456,9 +3456,14 @@ function teamStake(t, g) {
     // final", and "The line is taken on the first read and the card goes up on the second. In 2 of 8 the box had moved
     // on by then"). The card's time does not move with it: a time goes by a card's icon and text (`stampFor`), and the
     // line is neither. No line is kept in the browser.
-    var has = function (tests, k) { return (tests || []).some(function (x) { return x && x.k === k; }); };
+    // v123 (the user, 12/26, 9:20 PM, of "Command Center · 12 pts, 7 reb, 2 ast, 4 stl" under a 3+ steals run: "I don't need a
+    // full line for an extended streak"): only the numbers the run is about ("4 stl"); a double-double or triple-double run
+    // keeps points, rebounds and assists, which are what it is made of. Before, every run had all three and its own after.
     var lineOf = function (l, tests) {
-      return l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (has(tests, "fg3m") ? ", " + l.fg3m + " 3PM" : "") + (has(tests, "stl") ? ", " + l.stl + " stl" : "") + (has(tests, "blk") ? ", " + l.blk + " blk" : "");
+      var W = { pts: "pts", reb: "reb", ast: "ast", fg3m: "3PM", stl: "stl", blk: "blk" }, ks = [];
+      var add = function (k) { if (W[k] && ks.indexOf(k) < 0 && l[k] != null) ks.push(k); };
+      (tests || []).forEach(function (t) { if (t && t.k) add(t.k); else if (t === "dd" || t === "td") ["pts", "reb", "ast"].forEach(add); });
+      return ["pts", "reb", "ast", "fg3m", "stl", "blk"].filter(function (k) { return ks.indexOf(k) >= 0; }).map(function (k) { return l[k] + " " + W[k]; }).join(", ");
     };
     var under = function (l, run, extra) {
       var sp = typeof R.splitText === "function" ? R.splitText(run.seasons, 1) : "";
@@ -4011,6 +4016,20 @@ function teamStake(t, g) {
         early("cc-in-" + p.id + "-" + game.id, R.in1 == null ? null : R.in1 + LATE_IN);
         early("cc-ret-" + p.id + "-" + game.id + "-h1", R.back == null ? null : returnDue(game, p.id, R).due);   // v115
         early("cc-ret-" + p.id + "-" + game.id + "-h2", 2 * QTR + 60);
+      });
+      // v123 (the user, 12/26, 9:32 PM, of John Collins's STILL ON THE BENCH and NOT OUT FOR THE 3RD cards both live on top
+      // of the panel in the 3rd quarter, he having left 33 seconds into the game: "are the two john collins alerts suppose to
+      // be locked at the top?"; "yes to both"): a rotation card is about its half or its quarter and ends with it. The
+      // first-half card ends once the plays have reached the 3rd quarter, the 3rd-quarter card once they have reached the
+      // 4th, each with the words it had. A check-in still ends either sooner (the loop above, "is back in").
+      if (live && hasPlays && typeof ALERT_STORIES !== "undefined" && ALERT_STORIES && typeof ALERT_STORIES.get === "function" && typeof endStory === "function") (box[side] || []).forEach(function (p) {
+        if (!p || !p.id) return;
+        [["-h1", "Q3"], ["-h2", "Q4"]].forEach(function (x) {
+          var k = "cc-ret-" + p.id + "-" + game.id + x[0], ex = ALERT_STORIES.get(k);
+          if (!ex || ex.ended || !feedReached(game, x[1])) return;
+          state.done[k] = 1; delete state.sent[k];
+          endKept(k, ex.text);
+        });
       });
       if (live && court && court[side] && hasPlays && !ahead && margin < BLOWOUT) (box[side] || []).forEach(function (p) {
         if (!p || !p.id || p.starter || (p.min || 0) >= 1) return;
