@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.139 (2026-12-26, BUILT AND HELD; ships on the user's word): bridge v123: the line under a streak card is the streak's own numbers
+
+- **What:** `docs/bridge/cc-bridge.js` `lineOf`: the small print of a STREAK EXTENDED card (`cc-run` and `cc-streak`) has only the numbers the run tests ("Command Center · 4 stl" for a steals run, "31 pts" for a points run); a double-double or triple-double run keeps points, rebounds and assists; a 20-5-5 run has all three because it tests all three. The season split and the record words after it are as they were. `var VERSION = 123`.
+- **Why:** the user, 12/26, 9:20 PM, with a screenshot of Collin Murray-Boyles's "3+ steals in 5 straight games" over "Command Center · 12 pts, 7 reb, 2 ast, 4 stl": "I don't need a full line for an extended streak". Claude's reading: the run's own numbers stay, the rest goes (the other reading is no numbers at all).
+- **Also in v123, a bench card ends with its half or quarter (the user, 12/26, 9:32 PM, of John Collins's STILL ON THE BENCH and NOT OUT FOR THE 3RD cards both live on top of the panel in the 3rd quarter, he having left 33 seconds into the game: "are the two john collins alerts suppose to be locked at the top?"; "yes to both"):** `cc-ret-…-h1` ends once the plays reach the 3rd quarter and `cc-ret-…-h2` once they reach the 4th, each with the words it had; a check-in still ends either sooner. Before, both stood live to the final for a player who never came back. 1 new test.
+- **Test:** 2 new in `tests/bridge.js`, three pinned lines moved, two version pins; 2,008 checks.
+- **Unproven / not done:** not replayed on a night. The STREAK ENDS card's words still give his full line ("ends (26 pts, 6 reb, 4 ast)"): he spoke of the extended card. Only `sub` changes; NBA Live reads no `sub` of these cards.
+
 ## 0.370.138 (2026-12-26): two of the user's rulings that 0.370.135 and 0.370.136 broke, put back
 
 - **What:** (1) No "regular-season" is added to a record over the last N meetings (`matchup.js`) or to a player's 30-point games against a team (`seasonlong.js`) when the two met in the playoffs since. (2) A find about a player listed Out goes only when it sets his own season against the league; his place within a group by totals stays (`briefing.js` `findsTonight`).
