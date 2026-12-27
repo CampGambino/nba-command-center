@@ -31,6 +31,7 @@ export function playerGames(rows) {
       if (!(v[IX.min] > 0) && !cameo) continue;
       const home = v[IX.side] === 0;
       const line = { d: g.d, gameId: g.id, team: home ? g.h : g.a, opp: home ? g.a : g.h, home: home && !g.n, win: home ? g.hs > g.as : g.as > g.hs };
+      if (g.n) line.neutral = 1;   // 0.370.137: a neutral site, for a list that says vs or @ (the streak card's back)
       for (const [k, i] of Object.entries(IX)) if (i >= 1) line[k] = v[i];
       if (cameo) line.cameo = 1;
       (out[id] ??= []).push(line);
