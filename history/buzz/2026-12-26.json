@@ -1,0 +1,163 @@
+{
+ "id": "2026-12-26",
+ "date": "2026-12-26",
+ "generatedAt": "2026-12-27T13:18:59.838Z",
+ "searched": [
+  "AP game recaps for all 8 games (ESPN summary API, article.story)",
+  "Web searches: Flagg 41-15 coverage, NBA.com Starting 5, Nets threes streak, Hornets-Hawks (no 2026-27 Starting 5 page for the night turned up)",
+  "landofbasketball.com daily summary (declined by the site)"
+ ],
+ "summary": "Cooper Flagg's 41 points and 15 assists led the night; the site had the age line, the Streaks & outliers season and career highs, and the team streaks. Misses: Flagg's counts matching his rookie totals, Dallas's win pace versus last season, Dybantsa's tied career high, and two team stretches (Charlotte 7-1, Portland 2-7) that the stretch rule should have voiced.",
+ "items": [
+  {
+   "claim": "Cooper Flagg (20) had 41 points and 15 assists against Phoenix, the youngest player ever with a 40-point, 15-assist game",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910193",
+   "verdict": "can't check",
+   "ours": "found",
+   "note": "Box: 41 pts (13-23 FG, 15-16 FT), 15 ast, 7 reb. 'Youngest ever' reaches before 2003-04. After the game: briefing lastNight #1 'only Trae Young had 40+ points and 15+ assists in a game at 21 or younger since 1973-74'."
+  },
+  {
+   "claim": "Flagg's 15 assists equaled the career high he set three nights earlier at Sacramento",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910193",
+   "verdict": "true",
+   "ours": "found",
+   "note": "highs.json before the game: career high 15 assists (12/23 at SAC; 11 as a rookie). After the game: prep #85 'Cooper Flagg has 15+ assists in 2 straight games' (no current player has done it 3 straight). Streaks & outliers does not list the tie; NBA Live's career-high card needs a new high, not a tie."
+  },
+  {
+   "claim": "Flagg's 13th double-double and 11th 30-point game this season both match his totals from his Rookie of the Year season (AP wrote 'first half of 30', but the 11 fits 30-point games)",
+   "player": "Cooper Flagg",
+   "team": "DAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910193",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 13 double-doubles and 11 games of 30+ in 29 games this season; career logs 2025-26: 13 and 11 in 70 games. His first half last night was 21 points (13 + 8), so 'first half of 30' is a slip. No site line counts either against his rookie season (12/23's 10th 30-point game was also missed).",
+   "cut": "A player's count of a feat this season (double-doubles, 30-point games, triple-doubles) reaching or passing his total from an earlier full season"
+  },
+  {
+   "claim": "Dallas has won four straight and seven of its last eight",
+   "team": "DAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910193",
+   "verdict": "true",
+   "ours": "ordinary",
+   "note": "Box scores: DAL 19-11, last 8 WWWLWWWW (7-1), W4. The four straight is on Streaks & outliers teams (DAL W4); the 7-of-8 stretch the rule leaves unsaid for a 19-11 team.",
+   "rule": "a 19-11 team shows a latest stretch as lopsided as 7-1 in 8 about 49 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer"
+  },
+  {
+   "claim": "Dallas reached 19 wins on Dec. 26; last season its 19th win didn't come until Jan. 22, at 19-26",
+   "team": "DAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910193",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: 19-11. Results history 2025-26: 19th win 1/22/26 at 19-26 (finished 26-56). No site line compares this season's win count with the date last season's team reached it.",
+   "cut": "A team's win total compared with the date (and record) at which it reached that total last season, when the gap is large"
+  },
+  {
+   "claim": "Devin Booker scored 31 and is averaging 34.1 points over his last seven games",
+   "player": "Devin Booker",
+   "team": "PHX",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910193",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores, last 7: 33, 40, 34, 35, 40, 26, 31 = 34.1. Shifts: 'Devin Booker is averaging 34.1 points over his last 7 games (since 12/14), up from 24.5', 2nd-most in the NBA since 12/14."
+  },
+  {
+   "claim": "No. 1 pick AJ Dybantsa tied his career high with 25 points, making all 13 of his free throws in the first half",
+   "player": "AJ Dybantsa",
+   "team": "WAS",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910187",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box: 25 pts, 15-16 FT. Quarter lines: 6-6 FT in the 1st, 7-7 in the 2nd (13-13, 17 points in the half). highs.json before the game: career high 25 (12/3 at MIA); FT made high 8, so the 15 is a new career high too. Streaks & outliers lists neither the tie nor the free throws; NBA Live's card needs a new points high.",
+   "cut": "Streaks & outliers: list ties of a career high in points for every player (it lists ties only for some), and a new career high in free throws made"
+  },
+  {
+   "claim": "Charlotte won at Atlanta for its seventh win in eight games, behind Naz Reid's 31",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910188",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: CHA 12-18, last 8 WWWWLWWW (7-1), W3. buzz-ordinary: chance 0.025, under the 25-in-100 bar, so the stretch rule should have spoken; no prep or briefing line has it (standings last10 shows 7-3).",
+   "cut": "The recent-stretch rule's line for a team whose latest stretch is rare for its record (here 7-1 in 8 for a 12-18 team, chance 2 in 100)"
+  },
+  {
+   "claim": "Naz Reid scored a season-high 31 with 10 rebounds and hit the go-ahead basket",
+   "player": "Naz Reid",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910188",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 31 pts on 12-18 FG. Streaks & outliers: '31 points (averages 17.2, season high (previous 28))'. Career high 34 stands."
+  },
+  {
+   "claim": "Brooklyn set a franchise record by making at least 10 threes in a 31st straight game",
+   "team": "BKN",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910190",
+   "verdict": "can't check",
+   "ours": "found",
+   "note": "Box scores: BKN has 10+ threes in all 31 games this season (16 last night; fewest 10). The franchise-record part reaches past our data. The site: notes-facts BKN hook 'Count check: 3 teams have 10+ threes in every game through 12/26 by the box scores (BKN, BOS, CHA)'."
+  },
+  {
+   "claim": "New Orleans has lost seven straight",
+   "team": "NOP",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910190",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box scores: NOP 8-25, last 7 all losses. Streaks & outliers teams: NOP L7 (home L9)."
+  },
+  {
+   "claim": "New Orleans has lost 10 of its last 11",
+   "team": "NOP",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910190",
+   "verdict": "true",
+   "ours": "ordinary",
+   "note": "Box scores: last 11 LLLWLLLLLLL (1-10) for an 8-25 team.",
+   "rule": "a 8-25 team shows a latest stretch as lopsided as 1-10 in 11 about 62 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer"
+  },
+  {
+   "claim": "Portland has lost three straight and seven of its last nine",
+   "team": "POR",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910187",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Box scores: POR 17-14, last 9 LLLLWWLLL (2-7). Streaks & outliers teams shows L3, but buzz-ordinary gives the 2-7 stretch a chance of 0.177, under the 25-in-100 bar, and no prep or briefing line has it.",
+   "cut": "The recent-stretch rule's line for a team whose latest stretch is rare for its record (here 2-7 in 9 for a 17-14 team, chance 18 in 100)"
+  },
+  {
+   "claim": "Isaiah Joe scored a season-best 28 with seven threes in Detroit's win at Chicago",
+   "player": "Isaiah Joe",
+   "team": "DET",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910192",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 28 pts, 7 threes. Streaks & outliers: 28 points 'season high (previous 23)', 7 threes 'season high (previous 5)'. Career highs 33 and 10 stand."
+  },
+  {
+   "claim": "Taylor Hendricks scored a career-high 23 off the bench as Memphis improved to 13-3 on the road with its third straight win",
+   "player": "Taylor Hendricks",
+   "team": "MEM",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910194",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 23 pts; previous career high 22 (11/14/26; 21 before this season). Streaks & outliers: 'career high (previous 22)'; briefing: raised his career high twice this season. NBA Live: ⭐ CAREER HIGH (23 beats 22, at the 22 bar). Standings: MEM road 13-3, streak W3."
+  }
+ ]
+}
