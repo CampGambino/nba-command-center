@@ -747,6 +747,18 @@ export async function bridgeChecks(ok, root, deps = {}) {
     g121.boxscore.away.find((p) => p.id === "50").pf = 3; r121.ctx.runAlertChecks(); await flush();
     ok(two.join() === "false,false" && oldDown && /3rd foul/.test(r121.cards.get("cc-ft-50-g121")?.text || "") && /var FT_FLOOR = 3;/.test(code),
       "bridge v121: no FOUL TROUBLE card under 3 fouls, and a starter sitting on 2 fouls gets no bench card either; a 2-foul card left standing by an older version comes down; his 3rd foul sends the card", JSON.stringify([two, oldDown, r121.cards.get("cc-ft-50-g121")?.text])); }
+  // v122 (the user, 12/26, of Keyonte George's "3rd foul, Q2 3:07" still live in the 4th quarter: "the foul trouble no longer applies"):
+  // a foul card ends when the period has caught up with his fouls, and comes back when a later foul outruns the period again.
+  { const gq = JSON.parse(JSON.stringify({ ...g5, id: "g122" })); gq.boxscore.away.find((p) => p.id === "50").pf = 3;
+    const rq = run({ games: [gq], extra: { computeOnCourt: () => ({ away: new Set([...court.away, "50"]), home: new Set(court.home) }) } }); await flush(); rq.ctx.runAlertChecks(); await flush();
+    const up = rq.cards.get("cc-ft-50-g122"), upText = up?.text, upLive = up && !up.ended;
+    gq.period = 3; gq.clock = "11:00"; rq.ctx.runAlertChecks(); await flush(); const q3 = rq.cards.get("cc-ft-50-g122");
+    const overText = q3?.text, over = q3?.ended === true;
+    rq.ctx.runAlertChecks(); await flush(); const still = rq.cards.get("cc-ft-50-g122")?.text === overText;
+    gq.boxscore.away.find((p) => p.id === "50").pf = 4; rq.ctx.runAlertChecks(); await flush(); const again = rq.cards.get("cc-ft-50-g122");
+    ok(upLive && /3rd foul/.test(upText || "") && over && /^Sits Long \(GSW\) — foul trouble over: 3 fouls in the 3rd quarter$/.test(overText || "") && still && /4th foul/.test(again?.text || "") && !again.ended,
+      "bridge v122: a FOUL TROUBLE card ends when his fouls no longer outrun the period (3 fouls once the 3rd quarter starts), says so, is not ended twice, and goes up again on a foul that outruns the period (his 4th in the 3rd)",
+      JSON.stringify([upText, upLive, overText, over, still, again?.text, again?.ended])); }
   // v74 (NBA Live's session, 12/7: a foul card took the bench note and "keeps it to the final" after the player was back).
   // Sits Long, a starter with 2 fouls, is 4:30 past his usual return at 8:00 of the 2nd: his foul card says where he is.
   // A read later he is on the floor: the note comes off, and the card is otherwise the same.
@@ -1619,6 +1631,28 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && a["k6-rz1"]?.text === "Shai Guy (AAA) — 30+ points in 7 straight games (since 10/28/26)",
         "bridge v36 (0.166.0): a run under its bar gets no card (10+ points in 6 straight; the bar is 82), nor does an old file's notes run with no bar; a long run is carded when it reaches a round mark (350, not 347); one card a player, the run furthest past its bar with the others after it; a player who sits is left alone",
         JSON.stringify(Object.entries(a).map(([k, c]) => [k, c.icon, c.text])));
+      { // v122 (the user, 12/26, 6:09 PM: "Please add a back to the streak card for 30-point games … Title: the streak … First row: tonight, with
+        // his points so far, updating as he scores … Then the earlier games in the streak, newest first: points, date, and opponent with vs or @ …
+        // Show up to 9 earlier games, then \"+ N more\" … STREAK IN DANGER and STREAK ENDS should get the same back … Nothing changes on the front").
+        const fd = featData; featData = JSON.parse(JSON.stringify(fd)); const sh = featData.streaks.find((s) => s.id === "k6" && s.label === "30+ points");
+        sh.games = [["2026-11-08", 33, "CCC", 1], ["2026-11-06", 41, "DDD", 0], ["2026-11-04", 30, "EEE", 1], ["2026-11-02", 36, "FFF", 0], ["2026-10-31", 32, "GGG", 1], ["2026-10-28", 35, "HHH", 0]];
+        const all1 = pick(await go6(g6()), "cc-run-"), x1 = all1["k6-rz1"], x2 = pick(await go6(g6({}, { shai: { pts: 34 } })), "cc-run-")["k6-rz1"];
+        const xe = pick(await go6(g6({ status: "final", period: 4, clock: "0:00" }, { shai: { pts: 22 } })), "cc-run-")["k6-rz1"];
+        const xd = pick(await go6(g6({ period: 4, clock: "3:00" }, { shai: { pts: 22 } })), "cc-run-")["k6-rz1"];
+        sh.n = 12; sh.games = [...sh.games, ["2026-10-26", 31, "III", 1], ["2026-10-24", 38, "JJJ", 0], ["2026-10-22", 30, "KKK", 1]];
+        const xl = pick(await go6(g6()), "cc-run-")["k6-rz1"];
+        featData = fd;
+        const txt = (c) => String(c?.backHtml || "").replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
+        ok(x1?.text === a["k6-rz1"].text && x1.icon === a["k6-rz1"].icon && x1.sub === a["k6-rz1"].sub
+          && /^\|🔥 7 straight games with 30\+ points\|Tonight\| \|31\| pts · @ BBB\|11\/8(?:\/26)?\| \|33\| pts · vs CCC\|11\/6(?:\/26)?\| \|41\| pts · @ DDD\|/.test(txt(x1)) && /\|10\/28(?:\/26)?\| \|35\| pts · @ HHH\|$/.test(txt(x1)) && !/more/.test(txt(x1))
+          && /Tonight\| \|34\| pts/.test(txt(x2)) && x2.text === x1.text
+          && /STREAK ENDS/.test(xe?.icon || "") && /^\|🔥 6 straight games with 30\+ points\|Tonight\| \|22\| pts · @ BBB · the streak ends\|11\/8/.test(txt(xe))
+          && /STREAK IN DANGER/.test(xd?.icon || "") && /^\|🔥 6 straight games with 30\+ points\|Tonight\| \|22\| pts · @ BBB\|11\/8/.test(txt(xd))
+          && /^\|🔥 13 straight games with 30\+ points\|/.test(txt(xl)) && /\|\+ 3 more\|$/.test(txt(xl)) && (txt(xl).match(/ pts/g) || []).length === 10
+          && all1["k4-rz1"] && all1["k4-rz1"].backHtml === undefined && all1["k5-rz1"].backHtml === undefined && a["k6-rz1"].backHtml === undefined,
+          "bridge v122: a run of 30+ points has its games on the back of its STREAK EXTENDED, STREAK IN DANGER and STREAK ENDS cards: the streak as the title, tonight first with his points as they stand (the back follows his points; the front does not change), then the earlier games newest first with vs or @, nine at most and \"+ N more\"; a card for any other run, and a 30-point run the file has no games for, keeps no back",
+          JSON.stringify([txt(x1), txt(xe).slice(0, 90), xd?.icon, txt(xd).slice(0, 80), txt(xl).slice(-40), all1["k4-rz1"]?.backHtml]));
+      }
       const b6 = await go6(g6(), true), bb = pick(b6, "cc-run-");
       ok(bb["k5-rz1"]?.text === "Big Towns (AAA) — a double-double in 21 straight games (since 4/1/26); also 10+ rebounds in 21 straight" && b6.cards.get("streak-rz1-k5")?.icon === "📊 21 STRAIGHT" && bb["k4-rz1"] && bb["k6-rz1"],
         "bridge v120 (the user's decision of 12/24, in NBA Live's note: \"the Command Center owns streak cards. NBA Live will remove its own once yours cover them\"; its ask: \"stop holding cc-run back for an NBA Live card\"; v36 and v37 had left the run to NBA Live's card): where NBA Live's own streak card is up for a player (\"21 straight double-doubles\"), the bridge's card for that run goes up beside it; other players' cards are untouched", JSON.stringify(bb["k5-rz1"] || null));
@@ -2037,7 +2071,7 @@ export async function bridgeChecks(ok, root, deps = {}) {
         && near[3]?.text === "Since Only (NYK) — nearing 16,250 rebounds career · would be the first to reach it since 1973-74 (game 1,630, 41y 355d)"
         && near[4]?.text === "Later Combo (NYK) — nearing 9,000 points career"
         && made[0] === "Com Bo (NYK) — reaches 4,000 assists career · " + say && made[1] === "On Ly (NYK) — reaches 43,500 points career · the first time any player has reached it (game 1,630, 41y 355d)"
-        && r.ctx.CC_BRIDGE.version === 121,
+        && r.ctx.CC_BRIDGE.version === 122,
         "bridge v85: a first place at several round numbers at once (the site's `combo`, for tonight) is on the milestone card in the site's words, before and after he gets there, beside a single-stat place or alone; a mark only he has reached says \"the first time any player has reached it\"; one worked out for a later game adds nothing",
         JSON.stringify([near, made]));
     }

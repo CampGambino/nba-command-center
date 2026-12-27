@@ -362,6 +362,19 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   career downloads behind them go once it has checked this version. Until NBA Live says they are gone, everything
   under "The streak card, a key NBA Live relies on" stands.** Not in v120: on a playoff night the bridge sends no
   streak card.
+  **v122 (0.370.137; the user, 12/26, 6:09 PM: "Please add a back to the streak card for 30-point games"):**
+  `cc-run-<player>-<game>` carries `backHtml` when its first run is 30+ points, 35+ or 40+ and the run file has the
+  run's games: a title ("🔥 5 straight games with 30+ points"), tonight's row in bold with his points as they stand
+  (the card is sent again, in place, when they change; its time, key, title and words do not), then the earlier games
+  newest first (points, date, "vs" or "@" the opponent), nine at most, then "+ N more". The same back is on the
+  ⚠️ STREAK IN DANGER and 🧊 STREAK ENDS forms of the card (title: the streak as it stood; on STREAK ENDS tonight's row
+  ends "the streak ends"). A `cc-run` card for any other run has no `backHtml`, as before; `cc-streak` cards keep the
+  back they had. New in `featlive.json`: `streaks[].games` on those runs, `[date, points, opponent, 1 home / 0 away]`.
+  Also in v122 (the user, 12/26, 6:58 PM: a 3-foul card still live in the 4th quarter "no longer applies"):
+  `cc-ft-<player>-<game>` is ended through `endStory` when his fouls no longer outrun the period (3 fouls once the 3rd
+  quarter starts, 4 once the 4th does), with the text "<name> (<team>) — foul trouble over: 3 fouls in the 3rd quarter".
+  If a later foul outruns the period again, the same key is sent again as a live card with the new foul.
+
   **v121, two more changes in the same version (the user, 12/26, 2:05 PM: "move the alerts to 3 fouls baseline"; and his
   "A it is" of 12/25 with NBA Live's three answers of 12/26):** (1) `cc-ft-<player>-<game>`, ⚠️ FOUL TROUBLE, is not sent
   under 3 fouls; from 3 it goes up as before (fouls above the period, 4 at most). Same key, icon, words and back; the
