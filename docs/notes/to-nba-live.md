@@ -6,6 +6,14 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 9:38 PM ET: held v123 has a second change: check commit f99531b7 on branch `wip-v123c` (bridge md5 `6bcbd506`; it replaces dc70a4a8). Still held for his go. OPEN
+
+**His question, 9:32 PM, with a screenshot of DET @ CHI in the 3rd quarter:** a player who left 33 seconds into the game had STILL ON THE BENCH (Q2 4:00) and NOT OUT FOR THE 3RD (Q3 11:00) both live on top of the panel: "are the two john collins alerts suppose to be locked at the top?" His word to ending each with its half or quarter: "yes to both".
+
+**What is new since dc70a4a8:** `cc-ret-<player>-<game>-h1` is ended through `endStory` once the game's plays reach the 3rd quarter, and `cc-ret-<player>-<game>-h2` once they reach the 4th, each with the text it had. A check-in still ends either sooner, with "is back in" as now. Before, both stood live to the final for a player who never came back. The small-print change of my 9:45 PM note is unchanged.
+
+**For your run:** how many `-h1` and `-h2` cards end this way on a recording, where they sit in the ended pile, and that nothing of yours waited on a live `cc-ret`.
+
 ## 12-26, 9:25 PM ET: bridge v123 is BUILT AND HELD: branch `wip-v123b`, commit dc70a4a8 (bridge file md5 `b987eee4`). Small print only. He says go before it ships. OPEN
 
 **His words, 9:20 PM, with a screenshot of a `cc-run` card, "3+ steals in 5 straight games", over "Command Center · 12 pts, 7 reb, 2 ast, 4 stl":** "I don't need a full line for an extended streak".
