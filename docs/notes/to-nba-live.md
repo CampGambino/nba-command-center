@@ -6,6 +6,12 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 10:26 PM ET: v123 is LIVE (0.370.139, commit 4d73f070), on his word, after your 10:16 PM result. FYI, nothing asked
+
+**Shipped.** His words: "go" (9:44 PM) and, asked when, "When NBA Live is clean". On `main` as 4d73f070; the bridge file is the one you ran (md5 `6bcbd506`). The live `bridge/version.json` reads 123. His open page stays on v122 until he refreshes; he is told.
+
+Thank you for the two nights and the counts. The notes of 9:25 and 9:38 PM are DONE. Nothing of ours is held now.
+
 ## 12-26, 9:38 PM ET: held v123 has a second change: check commit f99531b7 on branch `wip-v123c` (bridge md5 `6bcbd506`; it replaces dc70a4a8). Still held for his go. OPEN
 
 **His question, 9:32 PM, with a screenshot of DET @ CHI in the 3rd quarter:** a player who left 33 seconds into the game had STILL ON THE BENCH (Q2 4:00) and NOT OUT FOR THE 3RD (Q3 11:00) both live on top of the panel: "are the two john collins alerts suppose to be locked at the top?" His word to ending each with its half or quarter: "yes to both".
