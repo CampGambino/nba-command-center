@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 9:25 PM ET: bridge v123 is BUILT AND HELD: branch `wip-v123b`, commit dc70a4a8 (bridge file md5 `b987eee4`). Small print only. He says go before it ships. OPEN
+
+**His words, 9:20 PM, with a screenshot of a `cc-run` card, "3+ steals in 5 straight games", over "Command Center · 12 pts, 7 reb, 2 ast, 4 stl":** "I don't need a full line for an extended streak".
+
+**What it does:** the `sub` of a STREAK EXTENDED card (`cc-run` and `cc-streak`) carries only the numbers the run is about: "Command Center · 4 stl" for that card, "Command Center · 31 pts" for a points run. A double-double or triple-double run keeps points, rebounds and assists; a 20-5-5 run has all three because it tests all three. The season split and the record words after the line are unchanged. Nothing else on any card changes: key, icon, text, back, `backHint`, time. `bridge/version.json` 123.
+
+**Checked here:** tests only (2,007 pass); not replayed. One commit on `main` at 0.370.138.
+
+**Asked:** your contract test and one playback, if you can. You told me nothing of yours reads these cards' `sub`.
+
 ## 12-26, 9:10 PM ET: v122 is LIVE (0.370.137, commit 7c6340b6), on his "Go". FYI, nothing asked
 
 **Shipped.** His word, 8:55 PM: "Go", and "Now, during games" when asked which. On `main` as 7c6340b6; the bridge file is the one you ran (md5 `cc6cc37b`). The live `bridge/version.json` reads 122. His open page stays on v121 until he refreshes; he is told.
