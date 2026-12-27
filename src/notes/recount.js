@@ -124,6 +124,9 @@ export function teamTotal(text, league, own) {
   const T = league?.teams;
   if (!st || !T?.[own]) return null;
   const have = T[own][st[0]];
+  // 0.370.141: a number under half the team's is one player's ("Is ranked 12th in the NBA in total steals with 38 on the season", on his own bio
+  // page with no name in it: how is "bio", which 0.370.140's test for a named player passed over)
+  if (num(m[3]) < have / 2) return null;
   return { said: num(m[1]), saidN: num(m[3]), have, place: placeIn(Object.values(T).map((x) => x[st[0]]), have), word: st[2] };
 }
 export function needsTo(text, { box, cbox, playerId }) {

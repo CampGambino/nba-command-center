@@ -17170,6 +17170,22 @@ fs.mkdirSync(snapDir, { recursive: true });
   ok(O.foldTwins([L("pstreak", "Cameron Johnson hasn't committed a turnover in 5 straight games (136 minutes)"), L("shift", "Cameron Johnson is averaging 0.0 turnovers over his last 5 games (since 12/15), down from 1.4 over the 20 games before")]).length === 1, "0.370.140: a run without a turnover and the average over the same games fold as the page has them (the run's kind is pstreak)");
 }
 
+{
+  const { recount } = await import("../src/notes/recount.js"), go = (text, x) => recount([{ text, ...x }], { box: { team: "NOP", keys: [], games: [], names: {} }, league: { through: "2026-12-23", teams: { NOP: { stl: 272, rows: [] }, AAA: { stl: 300, rows: [] } } }, today: "2026-12-26" })[0].hook;
+  ok(["bio", "paragraph", "named"].every((how) => !go("Is ranked 12th in the NBA in total steals with 38 on the season.", { player: "Zion Williamson", playerId: "9", how })) && /272 steals/.test(go("New Orleans is ranked 1st in the NBA in total steals with 238 on the season.", { player: "Zion Williamson", playerId: "9", how: "paragraph" })?.text || ""),
+    "0.370.141: a team's total is not put on a player's rank however his name was found; a team's own line filed under him still gets it");
+}
+
+{
+  const { more } = await import("../src/notes/countmore.js"), K = ["min", "pts", "fgm", "fga", "fg3m", "fg3a", "ast"], g = (d, r) => ({ d, opp: "UTA", home: true, pf: 110, pa: 100, pl: { 1: r } }), box = { team: "MEM", keys: K, names: { 1: "Cam Spencer" }, games: [g("2026-12-01", [30, 10, 4, 10, 2, 5, 5]), g("2026-12-03", [30, 20, 8, 10, 4, 5, 6]), g("2026-12-05", [30, 14, 5, 10, 1, 5, 7])] };
+  const league = (rows) => ({ through: "2026-12-05", teams: { MEM: { rows: [] }, SAS: { rows } } }), wemby = (d, x) => ({ d, pl: [{ id: "9", name: "Victor Wembanyama", pts: 30, reb: 10, blk: 3, ...x }] });
+  const sp = (t) => more({ text: t, player: "Cam Spencer", playerId: "1" }, { box, league: league([]) }), W = "Victor Wembanyama posted 19 points, 15 rebounds and seven blocks in 27 minutes, as the San Antonio Spurs built an early lead and defeated the Memphis Grizzlies to win the season series.";
+  const a = sp("Averaging 17.0 points (.650 FG/.600 3P) and 6.5 assists in 30.0 minutes in last 2 games."), b = sp("Averaging 15.0 points (.600 FG/.600 3P) and 5.5 assists in 30.0 minutes in last 2 games."), c = sp("Averaging 17.0 points (.650 FG/.500 3P) and 6.5 assists in 30.0 minutes in last 2 games.");
+  const old = more({ text: W }, { box, league: league([wemby("2026-11-01")]) }), now = more({ text: W }, { box, league: league([wemby("2026-11-01"), wemby("2026-12-01", { pts: 19, reb: 15, blk: 7 })]) });
+  ok(/^Count check: over his last 2 games through 12\/5 the box scores have 17\.0 points on \.650 FG and \.500 3P/.test(a?.note) && /^The notes are behind/.test(b?.note) && c === null && /earlier season/.test(old?.past) && now === null,
+    "0.370.141 (12/21, 12/8 reviews): his shooting over his last N games is counted again (a decimal in the sentence no longer stops the rule), and an opponent's undated game that is none of his this season is an earlier season's", JSON.stringify([a, b, c, old, now]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

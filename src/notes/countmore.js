@@ -158,12 +158,22 @@ const RULES = [
   },
   // "Averaging 16.4 points (.486 FG/.471 3P) and 6.5 assists in 29.4 minutes in last 19 games"
   function lastShooting(t, { season, thru }) {
-    const m = /^Averaging ([\d.]+) points \((\.\d{3}) FG\/(\.\d{3}) 3P\)[^.;]*? in last (\d{1,2}) games\b/i.exec(t.trim());
+    const m = /^Averaging ([\d.]+) points \((\.\d{3}) FG\/(\.\d{3}) 3P\)[^;]{0,90}? in last (\d{1,2}) games\b/i.exec(t.trim());   // 0.370.141: [^.;] stopped at the "." of "6.5 assists"
     if (!m || season.length < +m[4]) return null;
-    const G = season.slice(-m[4]), s = (k) => G.reduce((a, g) => a + (g.v(k) || 0), 0);
-    if (!s("fga") || !s("fg3a")) return null;
-    const p = round(s("pts") / G.length), fg = round(s("fgm") / s("fga"), 3), f3 = round(s("fg3m") / s("fg3a"), 3), pc = (x) => x.toFixed(3).replace(/^0/, "");
-    return Math.abs(p - +m[1]) < 0.05 && Math.abs(fg - +m[2]) < 0.0015 && Math.abs(f3 - +m[3]) < 0.0015 ? null : { note: `Count check: over his last ${m[4]} games${thru} the box scores have ${p.toFixed(1)} points on ${pc(fg)} FG and ${pc(f3)} 3P.` };
+    const of = (G) => { const s = (k) => G.reduce((a, g) => a + (g.v(k) || 0), 0); return s("fga") && s("fg3a") ? [round(s("pts") / G.length), round(s("fgm") / s("fga"), 3), round(s("fg3m") / s("fg3a"), 3)] : null; }, now = of(season.slice(-m[4]));
+    if (!now) return null;
+    const same = (x) => !!x && Math.abs(x[0] - +m[1]) < 0.05 && Math.abs(x[1] - +m[2]) < 0.0015 && Math.abs(x[2] - +m[3]) < 0.0015, [p, fg, f3] = now, pc = (x) => x.toFixed(3).replace(/^0/, "");
+    return same(now) ? null : { note: `${season.length > +m[4] && same(of(season.slice(-m[4] - 1, -1))) ? "The notes are behind" : "Count check"}: over his last ${m[4]} games${thru} the box scores have ${p.toFixed(1)} points on ${pc(fg)} FG and ${pc(f3)} 3P.` };
+  },
+  // 0.370.141 (the 12/8 review, finding 6): another team's player and a game of his with no date, in this team's notes ("Victor Wembanyama posted
+  // 19 points, 15 rebounds and seven blocks in 27 minutes, as the San Antonio Spurs … defeated the Memphis Grizzlies to win the season series",
+  // Memphis, 3/25/26): when none of his games this season has that line, it is an earlier season's. Two numbers or more, each to the unit.
+  function otherOldGame(t, { P, id, own }) {
+    const m = /^([A-Z][\w'.-]+(?: [A-Z][\w'.-]+){1,2}?) (?:posted|recorded|tallied|had|scored|finished with|totaled|registered) ((?:at least )?[^.;]*?\bpoints\b[^.;]*)/.exec(t);
+    if (!m || id || /\bat least\b|\d\+|-plus|\bor more\b|\baverag|\bper game\b|\b\d{1,2}\/\d{1,2}\b|\b(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d|\bseason-high\b|\bthis season\b|\bgames\b/i.test(m[0])) return null;
+    const him = [...P.values()].filter((x) => flat(x.name) === m[1]), marks = marksOf(m[2].split(/\bin \d+ minutes\b/)[0]);
+    if (him.length !== 1 || !him[0].g.length || him[0].g.some((g) => g.team === own) || new Set(marks.map((x) => x.stat)).size < 2) return null;
+    return him[0].g.some((g) => marks.every((x) => (g[x.stat] || 0) === x.min)) ? null : { past: `an earlier season's game (none of ${last(m[1])}'s games this season has that line)` };
   },
   // "Chicago is one of nine teams with multiple players who have each recorded four-plus steals in a game": in the same game (nine teams on
   // 12/26, the nine it names; the 12/23 review had read it as any two games, 29 teams, and was wrong)
