@@ -4031,7 +4031,7 @@ await bridgeChecks(ok, root);
       "bridge v68: a stat card is sent on the second read in a row that asks for it (a gap starts over; new numbers under the same headline go at once; fouls, rotation and pre-game cards don't wait); a 'no longer' line waits the same way; a card with undefined, NaN, Infinity or null in its words is never sent (a name that merely contains the letters is)",
       JSON.stringify(res));
     // the running version, moved with each bridge release (v80: 0.303.0)
-    ok(/var VERSION = 121;/.test(br) && /\{"version": 121\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
+    ok(/var VERSION = 122;/.test(br) && /\{"version": 122\}/.test(fs.readFileSync(path.join(root, "docs", "bridge", "version.json"), "utf8")) && (br.match(/\.then\(okJson\)/g) || []).length === 14 && !/r\.ok \? r\.json\(\) : null; \}\)\n      \.then\(function \(d\)/.test(br)
       && (br.match(/court\[side\] && hasPlays/g) || []).length === 3 && /var hasPlays = Array\.isArray\(game\.plays\) && game\.plays\.length > 0;/.test(br),
       "bridge v68: every data download keeps the copy read before when it fails (14 files), and no rotation card is made or ended for a game with no play list");
   }
@@ -17116,6 +17116,19 @@ fs.mkdirSync(snapDir, { recursive: true });
   const { leaguePlace, recordTonight } = await import("../src/situations/records.js"), sp = (w, l) => ({ splits: { home: { w, l } } }), T = { ORL: sp(2, 8), SAC: sp(2, 8), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`T${i}`, sp(6, 4 + (i % 3))])) }, lp = leaguePlace(T, "home", "ORL", "worse");
   const rt = recordTonight({ team: "ORL", key: "home", short: "2-8 at home", direction: "worse", w: 2, l: 8, league: lp }, { opp: "BKN", home: true }).text;
   ok(/tied for the worst such record in the NBA \(with SAC 2-8; next: /.test(rt), "0.370.136 (12/18 review, finding 11): a shared place names the teams it is shared with", rt);
+}
+
+// 0.370.137 (bridge v122's data): a run of 30+ points carries its latest games for the card's back; other runs carry none.
+{
+  const SB133 = await import("../src/records/streakbars.js");
+  const gs = [28, 31, 35, 40, 30, 33, 32, 36, 39, 41, 30, 34].map((pts, i) => ({ d: `2026-11-${String(i + 1).padStart(2, "0")}`, pts, opp: `T${i}`, home: i % 2 === 0 }));
+  const g30 = SB133.runGames([{ k: "pts", min: 30 }], gs, 11), cg = SB133.careerGames({ columns: ["date", "opp", "home", "type", "min", "pts"], players: { 9: [["2026-05-01", "OKC", 1, 2, 30, 24]] } }, {});
+  ok(g30?.length === 9 && JSON.stringify(g30[0]) === '["2026-11-12",34,"T11",0]' && JSON.stringify(g30[8]) === '["2026-11-04",40,"T3",0]'
+    && SB133.runGames([{ k: "pts", min: 30 }], [{ d: "2026-12-12", pts: 31, opp: "NYK", home: false, neutral: 1 }], 1)[0][3] === 2
+    && SB133.runGames([{ k: "pts", min: 25 }], gs, 11) === null && SB133.runGames(["dd"], gs, 11) === null && SB133.runGames([{ k: "pts", min: 30 }, { k: "reb", min: 10 }], gs, 11) === null
+    && cg[9]?.[0]?.opp === "OKC" && cg[9][0].home === true,
+    "a 30-point run's games for the card's back (0.370.137): the latest nine, newest first, each with date, points, opponent and home or away; none for a run under 30 points or of another kind; an older season's game keeps its opponent",
+    JSON.stringify([g30?.length, g30?.[0], cg[9]?.[0]]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

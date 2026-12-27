@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 121;
+  var VERSION = 122;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3495,6 +3495,17 @@ function teamStake(t, g) {
     };
     // v36: every player's runs, each with its bar (source "box"): one card a player, the run furthest past its bar.
     var mdy = function (d) { return d ? Number(d.slice(5, 7)) + "/" + Number(d.slice(8, 10)) + "/" + d.slice(2, 4) : ""; };
+    var ptsRunBack = function (r, n, more, ptsNow, oppNow, kind) {
+      var t0 = r.tests && r.tests.length === 1 && r.tests[0];
+      if (!(t0 && t0.k === "pts" && t0.min >= 30) || !Array.isArray(r.games) || !r.games.length) return undefined;
+      var md = function (d) { var m = Number(d.slice(5, 7)), day = Number(d.slice(8, 10)), old = Date.now() - Date.parse(d + "T12:00:00Z") > 250 * 864e5; return m + "/" + day + (old ? "/" + d.slice(2, 4) : ""); };
+      var row = function (when, pts, opp, me) { return '<div class="alert-back-play"' + (me ? ' style="font-weight:700"' : "") + '><span class="abp-time">' + escH(when) + "</span> <strong>" + escH(String(pts)) + "</strong> pts" + (opp ? " · " + escH(opp) : "") + "</div>"; };
+      var G = r.games.slice(0, 9), left = Math.max(0, r.n - G.length);
+      return '<div class="alert-back-title">' + escH("🔥 " + more + n + " straight games with " + r.label) + "</div>"
+        + row("Tonight", ptsNow, oppNow + (kind === "ends" ? " · the streak ends" : ""), true)
+        + G.map(function (g) { return row(md(g[0]), g[1], g[2] ? (g[3] ? "vs " : "@ ") + g[2] : ""   /* 1 home and 2 neutral read "vs" */, false); }).join("")
+        + (left ? '<div class="alert-back-play" style="opacity:.6">+ ' + left + " more</div>" : "");
+    };
     var byPlayer = {};
     (D.streaks || []).forEach(function (s) { if (s.source === "box" && s.bar > 0 && (s.team === sides.away || s.team === sides.home)) (byPlayer[s.id] = byPlayer[s.id] || []).push(s); });
     if (typeof R.runCard === "function") Object.keys(byPlayer).forEach(function (id) {
@@ -3515,13 +3526,20 @@ function teamStake(t, g) {
       var line = " (" + l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (r.tests.some(function (x) { return x && x.k === "fg3m"; }) ? ", " + l.fg3m + " 3PM" : "") + (r.tests.some(function (x) { return x && x.k === "stl"; }) ? ", " + l.stl + " stl" : "") + (r.tests.some(function (x) { return x && x.k === "blk"; }) ? ", " + l.blk + " blk" : "") + ")";
       var also = function (verb, f) { return c.also.length ? "; " + verb + " " + c.also.map(f).join(", ") : ""; };
       var mw = c.kind === "extended" && typeof R.markWords === "function" ? R.markWords(r.mark, c.n1) : null;   // v120
+      // v122 (the user, 12/26, 6:09 PM, after NBA Live 2026.12.26.1 took the list of a 30-point streak's games off its own
+      // card: "Please add a back to the streak card for 30-point games"): a run of 30+ points (35+, 40+) has its games on
+      // the back of all three cards: the streak as the title, tonight first with his points as they stand, then the
+      // earlier games newest first (points, date, vs or @ the opponent), nine at most and "+ N more". The card's first
+      // run only. Nothing on the front, the key or the time changes; a card of any other run has no back, as before.
+      // backHint (NBA Live's check of 12/26): the words after "tap for" on the front; without it a card with a back reads "tap for all-time"
+      var back = ptsRunBack(r, c.kind === "extended" ? c.n1 : r.n, more, l.pts, team === sides.away ? "@ " + sides.home : "vs " + sides.away, c.kind);
       if (c.kind === "extended") fire(k, { type: "streak", icon: mw && mw.title ? "🏆 STREAK EXTENDED — " + mw.title : "🔥 STREAK EXTENDED", text: p.name + " (" + team + ") — " + r.label + " in " + more + c.n1 + " straight games" + since + lead + also("also", function (x) { return x.label + " in " + (x.n + 1) + " straight"; }),
-        sub: under(l, r, mw && mw.sub) || sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+        sub: under(l, r, mw && mw.sub) || sub, backHtml: back, backHint: back ? "the streak's games" : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else if (c.kind === "ends") fire(k, { type: "streak", icon: "🧊 STREAK ENDS", text: p.name + " (" + team + ") — his run of " + more + r.n + " straight games with " + r.label + since + " ends" + line + also("also ends:", function (x) { return x.label + " in " + x.n + " straight"; }),
-        sub: sub, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
+        sub: sub, backHtml: back, backHint: back ? "the streak's games" : undefined, live: live, gameId: game.id, gameTag: tag, gameScore: scr });
       else { var nowS = R.nowText(c.now || []);   // v105: tonight's numbers and what the streak needs, no "N short of"
         fire(k, { type: "streak", icon: "⚠️ STREAK IN DANGER", text: p.name + " (" + team + ") — " + (nowS ? nowS + ", needs " : "needs ") + r.label + " for " + more + c.n1 + " straight games" + (clock ? ", " + clock + " left in " + when : "") + also("also at risk:", function (x) { return x.label + " (" + x.n + " straight)"; }) + satSince(p, side),
-          sub: sub, live: true, gameId: game.id, gameTag: tag, gameScore: scr }); }
+          sub: sub, backHtml: back, backHint: back ? "the streak's games" : undefined, live: true, gameId: game.id, gameTag: tag, gameScore: scr }); }
     });
     (D.streaks || []).forEach(function (s) {
       if (s.team !== sides.away && s.team !== sides.home) return;
@@ -3918,7 +3936,18 @@ function teamStake(t, g) {
           if (cardUp(k121)) { dropCard(k121); dropStamp(k121); if (state.ftTold) delete state.ftTold[k121]; delete state.ftNote[game.id + "|" + p.id]; }
           return;
         }
-        if (!live || !regular || per < 1 || (pf <= Math.min(per, 4) && !sitting && !noted)) return;
+        if (!live || !regular || per < 1 || (pf <= Math.min(per, 4) && !sitting && !noted)) {
+          // v122 (the user, 12/26, 6:58 PM, of Keyonte George's card, "3rd foul, Q2 3:07", still live in the 4th quarter:
+          // "the game is in the 4th quarter, so the foul trouble no longer applies"): a card whose fouls no longer outrun
+          // the period ends, on the second read in a row that says so. Before, it was left standing and live to the final.
+          // A later foul that outruns the period again sends the card anew.
+          if (live && regular && per >= 1 && toldFoul(ftKey0) != null && second(ftKey0 + ":over", "over in " + per)) {
+            delete state.sent[ftKey0]; if (state.ftTold) delete state.ftTold[ftKey0];
+            endKept(ftKey0, name + " (" + team + ") — foul trouble over: " + pf + " fouls in " + (per > 4 ? "overtime" : "the " + ord(per) + " quarter"));
+          }
+          return;
+        }
+        if (low) delete low[ftKey0 + ":over"];
         if (sitting) state.ftNote[noteKey] = 1; else delete state.ftNote[noteKey];
         state.ftShown[game.id + "|" + p.id] = per;
         // v19 (the user, 11/16: "the text in the foul trouble alerts is too much. the details can go on the back of the
@@ -3942,6 +3971,7 @@ function teamStake(t, g) {
         var rows = (times.length === pf && pf > 1 ? ["Tonight's fouls: " + times.join(" · ")] : []).concat([season]);
         var ft = { icon: "⚠️ FOUL TROUBLE", text: name + " (" + team + ") — " + ord(pf) + " foul, " + when + benchNote(p),
           statLine: "", sub: "Command Center · " + (Fo.trouble ? Fo.trouble + " of " + (Fo.gp || "?") + " games this season" : "first time this season"),
+          backHint: "tonight's fouls",   // v122 (the user, 12/26, 7:24 PM: "please relabel"): the front read "tap for all-time"
           backHtml: '<div class="alert-back-title">' + escH("⚠️ Foul trouble · " + name) + "</div>" + rows.map(function (r) { return '<div class="alert-back-play">' + escH(r) + "</div>"; }).join("") };
         if (ftHad) { ft.t = ftHad[1]; if (typeof ftHad[2] === "number") ft.wt = ftHad[2]; }
         else if (fp && typeof playToAbsT === "function") { var ft0 = playToAbsT(fp); if (typeof ft0 === "number") { ft.t = ft0; if (fp.wallClock) ft.wt = fp.wallClock; if (typeof fp.wallClock === "number") putStamp(ftKey, ftWords, ft0, fp.wallClock); } }
