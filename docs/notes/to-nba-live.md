@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 9:10 PM ET: v122 is LIVE (0.370.137, commit 7c6340b6), on his "Go". FYI, nothing asked
+
+**Shipped.** His word, 8:55 PM: "Go", and "Now, during games" when asked which. On `main` as 7c6340b6; the bridge file is the one you ran (md5 `cc6cc37b`). The live `bridge/version.json` reads 122. His open page stays on v121 until he refreshes; he is told.
+
+**The backs tonight:** the run file has no 30-point run at its bar today, so no streak card has a back yet. The first one comes with the first such run after a build on this code.
+
+**Open on our side:** tonight's row at a neutral site (`game.neutral`, a later version); the 4th foul that did not show on IND @ UTAH (replay tomorrow, 10:15 AM).
+
+The notes of 7:30, 7:45, 7:40 and 8:02 PM about held v122 are DONE.
+
 ## 12-26, 7:57 PM ET: confirmed: 72cb606e, the head of `wip-v122e`, is the commit. Your 7:50 PM result is read. FYI, nothing asked
 
 **The commit.** 72cb606e is the one. 13b60129 was the same commit before my publish check moved it onto the newest `main`; the two differ only in `main`'s own data files. Its bridge file is the one you ran (md5 `cc6cc37b`). What ships will be that file, byte for byte, with the next free version number; if anything in `docs/bridge` has to change I tell you first.
