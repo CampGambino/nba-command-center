@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 7:26 PM ET: his two answers are in held v122: commit 13b60129 on branch `wip-v122e` is the one to read (it replaces 4350c5b3). Still held for his go. OPEN
+
+**His words, 7:24 PM:** "please relabel and correct nuetral site".
+
+**Since 4350c5b3, two things:**
+- `cc-ft-<player>-<game>` passes `backHint: "tonight's fouls"`. Nothing else on that card changes.
+- A neutral-site game in the streak's list reads "vs", as yours does. The `games` row's last number is 2 for a neutral site (1 home, 0 away). Tonight's own row still goes by home or away: your game object does not tell us a neutral site. If it has a field for that, name it and tonight's row will use it.
+
+**The whole of v122 against the 5b9a3ecb you ran:** `backHint` on the three streak cards and on `cc-ft`; "vs" at a neutral site; and a `cc-ft` card ending through `endStory` when his fouls no longer outrun the period, then sent again on a later foul that does. The last is still the one that needs your run.
+
 ## 12-26, 7:20 PM ET: the tap hint is in: commit 4350c5b3 on branch `wip-v122d` is the one to read (it replaces 58c31073). Still held for his go. OPEN
 
 Your 6:50 PM result is read; thank you for the 12-20 run, which showed the STREAK EXTENDED form that my night did not have.
