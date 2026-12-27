@@ -638,9 +638,6 @@ export function defenseLines({ pg, rows, names, slate = [], logs: logs0 = null, 
     const tbl = (title, games) => gamesTable(`${name} vs. ${o}: ${title}`, games, { mark: (g) => g.pts >= 30, markCol: "30+" });
     let n = 0; for (let i = all.length - 1; i >= 0 && all[i].pts >= 30; i--) n++;
     const run = all.slice(all.length - n), back = run.some((g) => seasonOf(g.d) < cur);
-    // 0.370.136 (the 12/18 review, finding 6: Mitchell's "30+ in each of his last 3 games against DET" with a 2026 playoff series inside
-    // it): only regular-season games are read, so the line says so when the two met in the postseason since the first of them
-    const met = (d0) => (lx.date != null && (logs.players?.[id] || []).some((r) => r[lx.type] > 2 && r[lx.opp] === o && r[lx.date] >= d0) ? "regular-season " : "");
     const base = { kind: "vsopp", team, opp: o, player: name, id, key: `rep30|${id}|${o}` };
     if (n >= 2 && back) {
       // 0.352.0 (the user, 12/16, of Gilgeous-Alexander's line on its Matchup card: "no need to tell me they meet again tonight
@@ -653,7 +650,7 @@ export function defenseLines({ pg, rows, names, slate = [], logs: logs0 = null, 
       const every = n === all.length && logs?.careers === true;
       const last = run.slice(-3).reverse().map((g) => `${g.pts} on ${mdy(g.d)}`).join(", "), head = every
         ? `${name} has scored 30+ in all ${n} of his career games against ${o}, going back to ${mdy(run[0].d)}`
-        : `${name} has scored 30+ in each of his last ${n} ${met(run[0].d)}games against ${o}, going back to ${mdy(run[0].d)}`;
+        : `${name} has scored 30+ in each of his last ${n} games against ${o}, going back to ${mdy(run[0].d)}`;
       out.push({ ...base, text: head, was: `${head} (${n > 3 ? "the last three: " : ""}${last}); they meet again tonight`,
         table: tbl(`his last ${n} games`, run), score: 3.3 + 0.3 * Math.min(4, n - 2), rare: n >= 4 });
       continue;
@@ -667,7 +664,7 @@ export function defenseLines({ pg, rows, names, slate = [], logs: logs0 = null, 
     const recent = all.filter((g) => seasonOf(g.d) >= cur - 1), bigR = recent.filter((g) => g.pts >= 30);
     if (bigR.length >= 2 && bigR.some((g) => seasonOf(g.d) < cur)) {
       const K = bigR.length, M = recent.length;
-      const head = `${name} has scored 30+ in ${K === M ? (M === 2 ? `both of his ${met(recent[0].d)}games` : `all ${M} of his ${met(recent[0].d)}games`) : `${K} of his ${M} ${met(recent[0].d)}games`} against ${o} since the start of last season`;
+      const head = `${name} has scored 30+ in ${K === M ? (M === 2 ? `both of his games` : `all ${M} of his games`) : `${K} of his ${M} games`} against ${o} since the start of last season`;
       out.push({ ...base, text: head, was: `${head} (${bigR.map((g) => `${g.pts} on ${mdy(g.d)}`).join(", ")}); they meet again tonight`,
         table: tbl("since the start of last season", recent), score: 3.0 + 0.2 * (K - 2) + (K === M ? 0.2 : 0), rare: false });
     }
