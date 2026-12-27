@@ -62,7 +62,7 @@ const dayAfter = (cal, t0, k, gpd) => { let left = k / gpd, d = t0; for (const [
 // (`room` = `left` − 1; `left` stays the games to tie); with only the tying game left the row says so (`tieOnly`) and is
 // measured to the tie. By age it is the day before he is as old as the holder was.
 const toBreak = (left) => (left > 1 ? { room: left - 1 } : { room: left, tieOnly: true });
-export function buildChases({ players, table, crossings = [], index = null, cal, today }) {
+export function buildChases({ players, table, crossings = [], index = null, cal, today, todayTeams = null }) {
   const t0 = dayOf(today), rows = [];
   const exBy = new Map(); for (const x of crossings) { const k = `${x.stat}|${x.mark}`; if (!exBy.has(k)) exBy.set(k, []); exBy.get(k).push(x); }
   for (const p of players) {
@@ -72,7 +72,9 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
     const gpd = Math.min(0.5, sg / Math.max(1, t0 - cal[0][0])), bDay = p.dob ? dayOf(p.dob) : null;
     const base = (stat, mark) => ({ id: String(p.id), player: p.name, team: p.team || null, stat, mark, games: now.g, total: now.tot[stat] || 0, need: mark - (now.tot[stat] || 0), avg: r1(rate[stat]) });
     const push = (row, hardest) => { const ratio = hardest / rate[row.stat]; if (!(ratio <= CHASE_REACH)) return false; const needPer = row.need / (row.by === "games" ? row.room : row.gamesEst); rows.push({ ...row, needPer: r1(needPer), ratio: Math.round(ratio * 100) / 100, status: ratio <= 1 ? "on" : "close" }); return true; };
-    const proj = (k) => { const d = dayAfter(cal, t0, k, gpd); return { game: now.g + k, date: d == null ? null : iso(d) }; };
+    // 0.370.144: a team that plays today has its next game today (Towns's game 750 was dated three days on, by his rate of games)
+    const onToday = !!(todayTeams && p.team && todayTeams.has(p.team));
+    const proj = (k) => { const kk = onToday ? k - 1 : k, d = kk <= 0 ? t0 : dayAfter(cal, t0, kk, gpd); return { game: now.g + k, date: d == null ? null : iso(d) }; };
     const soloFirst = new Set();
     for (const st of PACE_STATS) {
       if (!(rate[st] > 0)) continue;

@@ -14347,6 +14347,11 @@ await bridgeChecks(ok, root);
     const c7 = by(700, "games"), c8 = by(800, "games"), c9 = by(900, "games"), a8 = by(800, "age");
     // 0.370.105 (the user, 12/23: "i should be told how many to is needed to break the record, not tie"): three games to break it, four to tie
     const last = CH.buildChases({ players: [P({ now: { g: 27, tot: { ...zero, pts: 680 } } })], table: tbl, cal, today }).find((r) => r.mark === 700 && r.by === "games");
+    { // 0.370.144: a team that plays today has its next game today, not a few days on by his rate of games
+      const one = (tt) => CH.buildChases({ players: [P({ now: { g: 27, tot: { ...zero, pts: 680 } } })], table: tbl, cal, today, ...(tt ? { todayTeams: new Set(tt) } : {}) }).find((r) => r.mark === 700 && r.by === "games");
+      ok(one(["SAC"]).proj.game === one().proj.game && one(["SAC"]).proj.date <= one().proj.date && (one().proj.game !== 28 || one(["SAC"]).proj.date === today) && one(["LAL"]).proj.date === one().proj.date,
+        "chase list (0.370.144): the projected date of a player's next game is today when his team plays today", JSON.stringify([one(["SAC"]).proj, one().proj, today]));
+    }
     ok(rows.length === 5 && c7 && c7.need === 87 && c7.left === 4 && c7.room === 3 && !c7.tieOnly && c7.holder === "George McGinnis" && c7.rec === 28 && c7.status === "close" && c7.needPer === 29 && c7.avg === 25.5 && c7.ratio === 1.14 && c7.kind === "single" && c7.team === "SAC"
       && c8.left === 8 && c8.room === 7 && c8.status === "close" && c9.left === 11 && c9.room === 10 && c9.status === "close" && by(1000, "games").status === "close" && !by(2000, "games")           // out of reach
       && last && last.left === 1 && last.room === 1 && last.tieOnly === true && /^needs 20 points in his next game to tie George McGinnis's 28 games to 700 points, the fewest since 1973-74; he can no longer break it \(/.test(CH.chaseSay(last))
@@ -14741,6 +14746,29 @@ fs.mkdirSync(snapDir, { recursive: true });
     && /from: "tonight",[^\n]*\n[^\n]*\n\s*\.\.\.\(l\.folded\?\.length \? \{ folded: l\.folded\.map\(\(f\) => f\.text\) \} : \{\}\) \}\)\)(?:,|\];)/.test(build),   // 0.370.12: tonight's rows are a list of their own now
     "0.335.0 (his \"b works\", 12/15): a line with folded tellings gets a \"+N more\" button in the Spotlight tiles, the game cards, the ranked lists and the briefing; the folded words are on the page, hidden until tapped, and escaped; a line with none gets no button; the ranked stream carries the folded words",
     h.slice(0, 200));
+}
+
+// 0.370.144 (the user, 12/27, of Towns 3 points from 17,000: "was this in the command center? I don't think I see it, and it
+// would have been nice to know ahead of time, especially if he was close"): a likely milestone our sources could not confirm
+// has a line that says whose count it is, and a milestone that would be a first tonight says so.
+{
+  const T7 = await import("../src/anticipate/tonight.js");
+  const it = (o) => ({ espnId: "1", stat: "pts", label: "points", kind: "round", scope: "career", importance: 55, publishable: false, origin: "espn", tracking: "confirmed", status: "review", review: ["from ESPN's career totals only (not in the team's notes); ESPN can differ from NBA.com by a few"], ...o });
+  const first = "the fewest games to 17,000 points, 8,000 rebounds and 1,250 threes since 1979-80 (750; next Dirk Nowitzki, 1,036)";
+  const watch = { today: "2026-12-27", games: [{ id: "1", awayTri: "BKN", homeTri: "NYK" }], teams: [{ team: "NYK", items: [
+    it({ player: "Big Star", target: 17000, need: 3, pTonight: 0.96, combo: { when: "tonight", say: first } }),
+    it({ player: "Long Shot", espnId: "2", target: 9000, need: 30, pTonight: 0.4 }),
+    it({ player: "Gone Man", espnId: "3", target: 5000, need: 1, pTonight: 0.9, tracking: "off-roster" }),
+    it({ player: "Two Counts", espnId: "4", stat: "fga", label: "field goal attempts", target: 7750, need: 5, pTonight: 0.8, origin: "notes", tracking: "disagrees", review: ["sources disagree: notes say 7745, ESPN says 7746 (+1)"] }),
+    it({ player: "Sure Thing", espnId: "5", target: 12000, need: 4, pTonight: 0.9, publishable: true, status: "ok", pace: { rule: "front", when: "tonight", say: "the 3rd-fewest games to 12,000 points (610)" } })] }] };
+  const c = T7.tonightCandidates({ watch, prep: { lines: [] } }), all = Array.isArray(c) ? c : c.all, of = (n) => all.find((l) => l.player === n && l.kind === "milestone");
+  ok(of("Big Star")?.text === `Big Star: 3 points from 17,000 career points (by ESPN's count; not in the team's notes); tonight it would be ${first}` && of("Big Star").siteOnly === true && of("Big Star").unverified === true
+    && !of("Long Shot") && !of("Gone Man")
+    && of("Two Counts")?.text === "Two Counts: 5 field goal attempts from 7,750 career field goal attempts (the team's notes say 7,745, ESPN 7,746)" && of("Two Counts").siteOnly === true
+    && of("Sure Thing")?.text === "Sure Thing: 4 points from 12,000 career points; tonight it would be the 3rd-fewest games to 12,000 points (610)" && !of("Sure Thing").siteOnly && !of("Sure Thing").unverified
+    && of("Big Star").score < 5.5 + 0.96 + T7.UNVERIFIED.first && T7.UNVERIFIED.p === 0.5,
+    "milestone lines (0.370.144): a likely unconfirmed milestone has a site line saying whose count it is; an unlikely or off-roster one has none; a first tonight is said",
+    JSON.stringify(all.filter((l) => l.kind === "milestone").map((l) => [l.text, l.siteOnly, l.score])));
 }
 
 // 0.336.0 (the user, 12/15, of "(57% tonight)": "my question is why is it included, and how accurate is it? what is the number

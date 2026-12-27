@@ -108,13 +108,23 @@ export function topOfList(f, team, fg = null) {
   const g = scope === "franchise" ? fewerGames(fg, team, f.player, holder) : null;
   return { scope, bump: Math.round((NO1[scope] + (g?.bump || 0)) * 100) / 100, ...(g ? { fewer: g.fewer } : {}) };
 }
+// 0.370.144: an unconfirmed milestone gets a line at this chance tonight or better; it ranks a little under a confirmed one;
+// a milestone that would be a first tonight (fewest games, youngest) ranks a little higher. Claude's numbers.
+export const UNVERIFIED = { p: 0.5, sink: 0.3, first: 0.4 };
 function milestoneLines(watch, teams, seasonGames = null, stars = null) {
   const out = [];
   for (const t of watch.teams || []) {
     if (!teams.has(t.team)) continue;
     for (const i of t.items || []) {
-      if (!i.publishable || (i.kind !== "round" && i.kind !== "pass") || i.reached || i.stale || i.minor) continue;
+      if ((i.kind !== "round" && i.kind !== "pass") || i.reached || i.stale || i.minor) continue;
       const p = i.pTonight || 0;
+      // 0.370.144 (the user, 12/27, of Karl-Anthony Towns 3 points from 17,000 with a 96% chance: "was this in the command
+      // center? I don't think I see it, and it would have been nice to know ahead of time, especially if he was close"): a
+      // milestone our sources could not confirm had no line here, only a card in the Milestones part at the foot of the
+      // page. One that is likely tonight now has its line, saying whose count it is. It is a site line (siteOnly): no
+      // NBA Live card is made of it. UNVERIFIED's numbers are Claude's.
+      const unsure = !i.publishable;
+      if (unsure && !((i.tracking === "confirmed" || i.tracking === "disagrees") && p >= UNVERIFIED.p)) continue;
       if (p < 0.25 || (i.importance || 0) < MIN_IMPORTANCE) continue;
       if (i.injury && /out/i.test(String(i.injury.status || i.injury))) continue;
       const label = i.label || i.stat;
@@ -123,12 +133,17 @@ function milestoneLines(watch, teams, seasonGames = null, stars = null) {
         : i.scope === "career" || i.scope === "season"
           ? `${Number(i.target).toLocaleString("en-US")} ${i.scope} ${label}`
           : `${Number(i.target).toLocaleString("en-US")} ${label} ${SCOPE[i.scope] || ""}`.trim();
+      const differ = unsure ? /notes say ([\d,]+), ESPN says ([\d,]+)/.exec((i.review || []).join(" ")) : null;
+      const whose = !unsure ? "" : differ ? ` (the team's notes say ${Number(differ[1].replace(/,/g, "")).toLocaleString("en-US")}, ESPN ${Number(differ[2].replace(/,/g, "")).toLocaleString("en-US")})` : i.origin === "espn" ? " (by ESPN's count; not in the team's notes)" : " (not confirmed)";
+      // 0.370.144: and what reaching it tonight would be a first for (watch.json `combo`, `pace`: the fewest games, the
+      // youngest), which only the card at the foot of the page said
+      const first = (i.combo?.when === "tonight" && i.combo.say) || (i.pace?.rule === "front" && i.pace.when === "tonight" && i.pace.say) || "";
       const said = `${i.player}: ${i.need} ${plural(i.need, label)} from ${what}`;   // 0.336.0: `was`, the wording with the chance, so it isn't new today
       // 0.350.0: a small round number by a player who is no name sinks (ROUND)
       const small = i.kind === "round" && i.scope === "career" && stars && !realMark(i.target) && (stars[i.player] ?? 0) < ROUND.name;
-      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p - (small ? ROUND.sink : 0), stat: i.stat, target: i.target, passing: i.passing?.player || null,
+      out.push({ team: t.team, player: i.player, kind: "milestone", text: `${said}${whose}${first ? `; tonight it would be ${first}` : ""}${seasonSay(i.stat, seasonGames?.[i.espnId])}`, was: `${said} (${pct(p)} tonight)`, score: (i.importance || 0) / 10 + p - (small ? ROUND.sink : 0) - (unsure ? UNVERIFIED.sink : 0) + (first ? UNVERIFIED.first : 0), stat: i.stat, target: i.target, passing: i.passing?.player || null,
         // 0.370.94: what a card needs to say where he stands (cardtext.js); a pass's target is one more than the man's total
-        chase: { need: i.need, now: i.current, label, stat: i.stat, target: i.target, ...(i.kind === "pass" ? { name: i.passing?.player || null, mark: i.target != null ? i.target - 1 : null } : {}) }, ...(small ? { smallRound: true } : {}), ...(i.siteOnly ? { siteOnly: true } : {}) });
+        chase: { need: i.need, now: i.current, label, stat: i.stat, target: i.target, ...(i.kind === "pass" ? { name: i.passing?.player || null, mark: i.target != null ? i.target - 1 : null } : {}) }, ...(small ? { smallRound: true } : {}), ...(i.siteOnly || unsure ? { siteOnly: true } : {}), ...(unsure ? { unverified: true } : {}) });
     }
   }
   return out;

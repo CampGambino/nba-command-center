@@ -878,7 +878,7 @@ try {
         const { buildChases, endedChases, chaseCalendar, chaseSay, CHASE_SOON } = await import("../src/records/chase.js");
         const teamNow = {}; for (const g of [...played].sort((x, y) => String(x.d).localeCompare(String(y.d)))) for (const [id, x] of Object.entries(g.pl || {})) teamNow[id] = x[0] === 0 ? g.h : g.a;
         const first = played.map((g) => g.d).sort()[0] || today, cal = chaseCalendar(first, `${Number(SEASON.slice(0, 4)) + 1}-04-12`);
-        const cRows = buildChases({ players: Object.keys(before.entering).map((id) => ({ id, name: NAMES[id], team: teamNow[id] || null, dob: born.dob[id] || null, now: before.entering[id], prior: args.prior(id) })), table, crossings: all.crossings, index: cIndex, cal, today });
+        const cRows = buildChases({ players: Object.keys(before.entering).map((id) => ({ id, name: NAMES[id], team: teamNow[id] || null, dob: born.dob[id] || null, now: before.entering[id], prior: args.prior(id) })), table, crossings: all.crossings, index: cIndex, cal, today, todayTeams: slate });
         const cf = path.join(root, "docs", "data", "chase.json"), prev = fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, "utf8")) : null;
         const ended = endedChases(prev, cRows, { today, state: (id) => all.entering[id] || null, crossings: all.crossings });
         fs.writeFileSync(cf, JSON.stringify({ today, generatedAt: new Date().toISOString(), from: table.from, fromBy: table.fromBy || null, rows: cRows.map((r) => ({ ...r, say: chaseSay(r) })), ended }));
