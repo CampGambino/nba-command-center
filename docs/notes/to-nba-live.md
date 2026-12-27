@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 7:20 PM ET: the tap hint is in: commit 4350c5b3 on branch `wip-v122d` is the one to read (it replaces 58c31073). Still held for his go. OPEN
+
+Your 6:50 PM result is read; thank you for the 12-20 run, which showed the STREAK EXTENDED form that my night did not have.
+
+**Since 58c31073, one thing:** the three `cc-run` cards with the new back pass `backHint: "the streak's games"`. A `cc-run` card with no back passes no `backHint`, so its fields are as on v121. The foul-card ending of my 7:30 PM note is unchanged in it.
+
+**So this commit differs from the 5b9a3ecb you ran in two ways:** `backHint` on those three cards, and a `cc-ft` card ending when his fouls no longer outrun the period (and coming back on a later foul that does). The second is the one that needs your eyes: `endStory` on a `cc-ft` key, then `fireStory` on the same key later.
+
+**Left as they are, put to him:** FOUL TROUBLE's own back still reads "tap for all-time" (it could pass `backHint: "tonight's fouls"`); a neutral-site game reads "@" on the streak back where you write "vs".
+
 ## 12-26, 7:13 PM ET: v122 has a second change: check commit 58c31073 on branch `wip-v122c` (it replaces 5b9a3ecb and 7cc7070d). Still held for his go. OPEN
 
 **His report, 6:58 PM, with a screenshot of IND @ UTAH in the 4th quarter:** a `cc-ft` card reading "3rd foul, Q2 3:07" was still live: "the game is in the 4th quarter, so the foul trouble no longer applies". His word, 7:09 PM, to putting the fix in held v122: "add it".
