@@ -299,7 +299,10 @@ export function describe(text, meta = {}) {
     //     25, which ranks fourth in the NBA" was "4th all-time"; "in the last eight games … leads the NBA … in that span"
     //     was "Leads NBA")
     const stretch = /\bsince (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}\b(?!,? (?:19|20)\d\d)|\bsince \d{1,2}\/\d{1,2}\b(?!\/)|\bin that span\b|\bover that (?:span|stretch)\b|\b(?:over|in|during|across) (?:the|its|their|his|her) (?:last|past|previous) (?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|\d{1,2}-game) (?:games|contests|outings)\b/i.test(t);
-    if (stretch && place && type === "rank" && !sinceYr) { const base = rk.rank === 1 ? (tie1 && !rk.lead ? "T-1st in NBA" : "Leads NBA") : `${place} in NBA`; if (/ all-time$| in NBA$|^(?:Leads|Most in) NBA$|^Most since /.test(tag)) tag = `${base} over a stretch`; }
+    // 0.370.142 (the 12/21, 12/23 reviews: "15.5 turnovers … in the last 11 contests, down from 17.1 per game on the season, third-most in the
+    // league"): a place that follows the season's own number is the season's
+    const seasonPlace = /\b(?:on|for|over) the season,? (?:which (?:is|ranks) )?(?:tied for )?(?:the )?(?:\w+-)?(?:most|fewest|highest|lowest|best|worst)\b/i.test(t);
+    if (stretch && place && type === "rank" && !sinceYr && !seasonPlace) { const base = rk.rank === 1 ? (tie1 && !rk.lead ? "T-1st in NBA" : "Leads NBA") : `${place} in NBA`; if (/ all-time$| in NBA$|^(?:Leads|Most in) NBA$|^Most since /.test(tag)) tag = `${base} over a stretch`; }
     // 0.370.133 (the 12/26/26 review, finding 11): a pass told in steps ("Passed Dennis Scott (970) for 10th … and Shaquille O'Neal
     // (1,053) for ninth") is at its last one; a place among those "since he entered the NBA" or among "active Clippers" is not
     // the league's or history's; "lead all NBA guards and wings" is a lead among them; a club "since 2016-17" is of that span
@@ -877,7 +880,8 @@ export function tidy(text) {
     .replace(/(?:\s[A-Z]){5,}\.?$/, "").replace(/([.!?)]) [‘'“"][A-Z][A-Z ]{3,}!?[’'”"]: ?(?=[A-Z]).*$/s, (m0, c, at) => (at >= 40 ? c : m0))
     .replace(/([%\w]\s*\([.\d]+%?\)) (?=Since (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, (?:ranks|leads|is|has)\b)/g, "$1. ");
 }
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null, clutch = null, allTime = null, lastResults = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null, dob = null, clutch = null, allTime = null, lastResults = null } = {}) {
+  if (dob && notesDate) for (const l of lines || []) if (l.playerId && dob[l.playerId]) l.age = Math.floor((Date.parse(notesDate) - Date.parse(dob[l.playerId])) / 864e5 / 365.25);   // 0.370.142
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
@@ -1090,7 +1094,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text ? hook.text + " " : ""}${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league), { box, cbox, league, today: notesDate, quarter, clutch, allTime, lastResults });   // 0.370.133: recount.js
+  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league), { box, cbox, league, today: notesDate, quarter, clutch, allTime, lastResults, seenOf, isStar: (id) => isStar(box, id) });   // 0.370.133: recount.js
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -2773,7 +2777,7 @@ export const agedShare = (ev) => (!ev || ev.recap ? 0 : Math.max(0, Math.min(1, 
 
 // "9-2 against the Pistons over their past 11 games": a record, a team, and the last N games or meetings
 const SERIES_VS = new RegExp(`\\b\\d{1,2}-\\d{1,2} (?:against|versus|vs\\.?) (?:the )?(${TEAM_WORDS.map(([, w]) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length).join("|")}) (?:over|in|across) (?:their|the|its) (?:last|past|previous) \\d{1,2} (?:games|meetings|matchups)\\b`);
-export function trimReason(line, { box = null, today, home = null, opp = null } = {}) {
+export function trimReason(line, { box = null, today, home = null, opp = null, oppArena = null } = {}) {
   const t = plain(line.text);
   // 0.158.0: a sentence the next column cut off ("Only had more than 6 rebounds once over the past 6 games after.", Houston 11/25)
   if (/\b(?:after|before|and|or|the|of|with|to|for|while|when|than|by|from|a|an|as|but)\.?$/i.test(t.trim()) && !/\b(?:and|or) (?:more|counting|so on)\.?$/i.test(t.trim())) return "garbled (cut off mid-sentence)";
@@ -2809,6 +2813,17 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
   { const sp = /\b(?:during|over|in) (?:this|that|the) (?:span|stretch)\b/i.exec(t);
     if (sp && !/\bsince\b|\b(?:last|past|first|previous) (?:\w+ )?(?:games?|seasons?|years?|months?|weeks?)\b|\bfrom\b[^.]*\b(?:to|through)\b|\b(?:19|20)\d\d\b|\b\d{1,2}\/\d{1,2}\b|\b[\w-]+[- ](?:game|day|week|month) (?:span|stretch)\b|\b(?:straight|consecutive) \w+/i.test(t.slice(0, sp.index))) return "points back to a sentence not shown (which stretch isn't in it)"; }
   if (!DATED.test(t) && !/\b(?:against|over|vs\.?|versus) (?:the )?[A-Z]/.test(t) && (/^The (?:win|loss|victory|defeat|outing|performance|double-double|triple-double) (?:was|marked|marks|gave|is|also)\b/.test(t) || /^(?:He|She) (?:was|finished|came|fell|ended) (?:up )?(?:just )?one (?:point|rebound|assist|steal|block|three|3-pointer)s? (?:shy|short|off)\b/.test(t))) return "points back to a sentence not shown (which game isn't in it)";
+  // 0.370.142 (the 12/14 to 12/23 reviews): a run whose length is never given ("as long of a streak of six-plus FTM"); a man named only by his
+  // college ("the USC product netted 16 points")
+  if (/^(?:One|Two|Three|\d) (?:nights?|days?|games?) later\b/.test(t)) return "points back to a sentence not shown (which game isn't in it)";
+  if (/\bas long of a (?:streak|run)\b/i.test(t)) return "points back to a sentence not shown (how long the run is isn't in it)";
+  if (/\bthe [A-Z][\w.&' ]{1,24} (?:product|alum(?:nus)?|native)\b/.test(t) && !line.player) return "points back to a sentence not shown (who it is isn't in it)";
+  if (/\bonly \d{1,2}\/\d{1,2}(?:\/\d{2,4})? [A-Z][a-z]+\b/.test(t)) return "garbled (a date read into the sentence)";
+  // the season's first game, and a chase only a teenager can make, by a player who has turned 20 (Cooper Flagg, 12/21/26)
+  if (today && /\b(?:season['’]s|Warriors['’]|their|its) first game is\b|\bopen (?:a|the) season (?:away|at home|on the road)\b/i.test(t) && (Date.parse(today) - Date.parse(`${+today.slice(5, 7) >= 8 ? today.slice(0, 4) : +today.slice(0, 4) - 1}-10-20`)) / 864e5 > 21) return "past one-off (the season's first game)";
+  if (line.age >= 20 && /\bby a teenager\b/i.test(t) && /\b(?:shy|away|short|from (?:tying|passing|breaking)|needs?|would|could|one more)\b/i.test(t)) return "a chase that is over (he is no longer a teenager)";
+  // another team's arena named on a home night (the 12/19 review, finding 8: "two of its last three meetings at United Center", at Dallas)
+  if (home === true && oppArena && /\bmeetings? (?:at|in) /.test(t) && t.includes(oppArena) && !/\bat home\b/i.test(t)) return "a road stat, on a home night";
   if (/\[(?:DATE|TBD|XX+)\]/i.test(t)) return "garbled (a date left as a placeholder)";
   if (/\d miles \d{1,2}(?:st|nd|rd|th)\b/.test(t)) return "garbled (a table read into it)";
   // Layout damage: a bio-table row ("… on Virginia / USA 8th Season 10/21/26 vs UTA") or two columns read across.
@@ -2943,7 +2958,7 @@ export function pastAge(reason, { box = null, today = null } = {}) {
  * Split a team's lines into kept and trimmed. A team left with fewer than `floor` lines gets its best trimmed
  * past one-offs back (never garbled, filler or wrong-venue ones; 0.333.5: never one older than BACK.days).
  */
-export function trimLines(lines, { box = null, today, home = null, floor = 4, opp = null } = {}) {
+export function trimLines(lines, { box = null, today, home = null, floor = 4, opp = null, oppArena = null } = {}) {
   let keep = [], trimmed = [];
   // The same streak counted at two points of the season (a recap from three games ago beside the latest): the
   // higher count is the one to read; the lower is listed as trimmed (0.76).
@@ -3009,7 +3024,7 @@ export function trimLines(lines, { box = null, today, home = null, floor = 4, op
     if (highNoNumber(l.text)) return "names a career or season high and gives no number or game";
     return null;
   };
-  for (const l of lines) { const why = checked(l) || older(l) || lower(l) || passed(l) || trimReason(l, { box, today, home, opp }); (why ? trimmed : keep).push(why ? { ...l, trimmed: why } : l); }
+  for (const l of lines) { const why = checked(l) || older(l) || lower(l) || passed(l) || trimReason(l, { box, today, home, opp, oppArena }); (why ? trimmed : keep).push(why ? { ...l, trimmed: why } : l); }
   // The same fact told twice, once with its date and once without ("Wilson is the first rookie in Bulls history to…"):
   // when the dated telling is a past one-off, so is the other.
   const firstName = (l) => (l.player || "").split(" ").slice(-1)[0];

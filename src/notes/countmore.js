@@ -33,6 +33,8 @@ export function marksOf(text) {
 }
 const meets = (marks) => (p) => marks.every((m) => (p[m.stat] || 0) >= m.min);
 
+/** The NBA Guide's record for threes made in a row, as our own run lines say it (src/anticipate/tonight.js SHOT_RECORDS.fg3; a test keeps the two alike). */
+export const MADE_THREES_RECORD = [13, "Brent Price, Terry Mills and Shake Milton"];
 const RULES = [
   // "McDaniels is one six players in the NBA this season with 2+ steals and 2+ blocks in three or more games"
   function gameClub(t, { P, thru }) {
@@ -165,6 +167,58 @@ const RULES = [
     const same = (x) => !!x && Math.abs(x[0] - +m[1]) < 0.05 && Math.abs(x[1] - +m[2]) < 0.0015 && Math.abs(x[2] - +m[3]) < 0.0015, [p, fg, f3] = now, pc = (x) => x.toFixed(3).replace(/^0/, "");
     return same(now) ? null : { note: `${season.length > +m[4] && same(of(season.slice(-m[4] - 1, -1))) ? "The notes are behind" : "Count check"}: over his last ${m[4]} games${thru} the box scores have ${p.toFixed(1)} points on ${pc(fg)} FG and ${pc(f3)} 3P.` };
   },
+  // 0.370.142 (the 12/10 to 12/21 reviews): "is 8 games away from 500 career games played", "is 400 field goals away from 5,000 made field
+  // goals": said only when the notes' number was ours one to three games ago, so a different count is never called an old one
+  function awayFrom(t, { games, name }) {
+    const m = /\bis (\d{1,3}) (games?|starts?|field goals?|free[- ]throws?|points?|rebounds?|assists?|steals?|blocks?|3-pointers?|threes) away from ([\d,]{3,7}) (?:career|made)\b/i.exec(t);
+    if (!m || games.length < 5) return null;
+    const w = m[2].toLowerCase(), k = /^game/.test(w) ? null : /^start/.test(w) ? "starter" : /^field/.test(w) ? "fgm" : /^free/.test(w) ? "ftm" : statOf(w)?.[0];
+    if (k === undefined || (k && games.some((g) => g.v(k) == null))) return null;
+    const v = (g) => (k ? +g.v(k) || 0 : 1), have = games.reduce((a, g) => a + v(g), 0), target = num(m[3]), said = target - +m[1];
+    if (have <= said || ![1, 2, 3].some((n) => have - games.slice(-n).reduce((a, g) => a + v(g), 0) === said)) return null;
+    return { note: have >= target ? `The notes are behind: ${last(name)} has ${fmt(have)}, past ${fmt(target)}.` : `The notes are behind: the box scores have ${last(name)} ${fmt(target - have)} away (${fmt(have)}).` };
+  },
+  // "Young holds a career average of 9.77 assists per game"
+  function careerAverage(t, { games, season, thru }) {
+    const m = new RegExp(`\\bholds a career average of (\\d{1,2}\\.\\d\\d) (${SW}) per game\\b`, "i").exec(t), k = m && statOf(m[2])?.[0];
+    if (!k || games.length < 50 || !season.length || games.some((g) => g.v(k) == null)) return null;
+    const avg = (G) => round(G.reduce((a, g) => a + g.v(k), 0) / G.length, 2), now = avg(games);
+    return Math.abs(now - +m[1]) < 0.005 || ![1, 2, 3, 4].some((n) => Math.abs(avg(games.slice(0, -n)) - +m[1]) < 0.005) ? null : { note: `The notes are behind: ${now.toFixed(2)}${thru}.` };
+  },
+  // "Kevin Durant needs 584 points to pass Kobe Bryant for 4th on the all-time scoring list"
+  function toPass(t, { games, allTime }) {
+    const m = /\bneeds ([\d,]{1,5}) points to pass ([A-Z][\w'.-]+ [A-Z][\w'.-]+)/.exec(t), him = m && (allTime || []).find((x) => flat(x.name) === m[2]);
+    if (!him || !games.length) return null;
+    const need = (n) => him.pts + 1 - (n ? games.slice(0, -n) : games).reduce((a, g) => a + (g.v("pts") || 0), 0), said = num(m[1]), now = need(0);
+    return now >= said || ![1, 2, 3, 4].some((n) => Math.abs(need(n) - said) <= 1) ? null : { note: now > 0 ? `The notes are behind: he needs ${fmt(now)}.` : `The notes are behind: he has passed him.` };
+  },
+  // two NBA records for one thing on one page (the 12/21 and 12/23 reviews): the notes' 14 straight threes (Patty Mills) and the NBA Guide's 13
+  function madeRunRecord(t) {
+    const m = /\bconsecutive (?:made )?3-pointers\b.*\bthe NBA record is (\d{1,2})[- ]straight\b/i.exec(t);
+    return m && +m[1] !== MADE_THREES_RECORD[0] ? { note: `Record check: the NBA Guide has ${MADE_THREES_RECORD[0]} (${MADE_THREES_RECORD[1]}).` } : null;
+  },
+  // "Minnesota is now 10-1 when scoring 115+ points this season"; "the Timberwolves are now 8-2 on the road"; "moved to 5-2 when Kuminga
+  // notches 15+ points and 5+ rebounds"
+  function teamWhen(t, { box }) {
+    const G = (box.games || []).filter((g) => g.pf != null), k = Object.fromEntries((box.keys || []).map((x, i) => [x, i]));
+    let m = /\b(?:is|are) now (\d{1,2})-(\d{1,2}) when scoring (\d{2,3})(?:\+| or more|-plus) points this season\b/i.exec(t), L = null, what = "";
+    if (m) { L = G.filter((g) => g.pf >= +m[3]); what = `when scoring ${m[3]}+`; }
+    if (!m) { m = /\b(?:is|are) now (\d{1,2})-(\d{1,2}) on the road\b/i.exec(t); if (m) { L = G.filter((g) => g.home === false && !g.n); what = "on the road"; } }
+    if (!m) { m = /\bmoved to (\d{1,2})-(\d{1,2}) when ([A-Z][\w'.-]+) (?:notches|has|scores|records|posts)\b(.*)/.exec(t); const id = m && Object.entries(box.names || {}).filter(([, n]) => last(n) === last(m[3])).map(([i]) => i), marks = m ? marksOf(m[4]) : [];
+      if (m && id.length === 1 && marks.length && marks.every((x) => k[x.stat] != null)) { L = G.filter((g) => { const r = g.pl?.[id[0]]; return r && r[k.min] > 0 && marks.every((x) => (r[k[x.stat]] || 0) >= x.min); }); what = `when he has ${list(marks.map((x) => x.say))}`; } }
+    if (!m || !L) return null;
+    const w = L.filter((g) => g.pf > g.pa).length, l = L.length - w, said = +m[1] + +m[2];
+    return L.length > said && w >= +m[1] && l >= +m[2] ? { note: `The notes are behind: ${w}-${l} ${what} now, not ${+m[1]}-${+m[2]}.` } : null;
+  },
+  // "logging his 10th straight game with at least 15 points and five rebounds" (12/6), a run that ended at 11 on 12/12
+  function straightGames(t, { season, dated }) {
+    const m = new RegExp(`\\bhis (\\d{1,2})(?:st|nd|rd|th) (?:straight|consecutive) game with (?:at least )?([^.;(]*)`, "i").exec(t), marks = m ? marksOf(m[2].split(/,? (?:establishing|the longest|marking|becoming|tying|which)\b/)[0]) : [];
+    if (!marks.length || !dated || !season.length) return null;
+    const hit = (g) => marks.every((x) => (g.v(x.stat) || 0) >= x.min), at = season.findIndex((g) => g.d === dated);
+    if (at < 0 || !hit(season[at])) return null;
+    let a = at, b = at; while (a > 0 && hit(season[a - 1])) a--; while (b < season.length - 1 && hit(season[b + 1])) b++;
+    return b === season.length - 1 ? null : { note: `Not active: the run ended at ${b - a + 1} (${md(season[a].d)} to ${md(season[b].d)}).`, tag: "Streak over" };
+  },
   // 0.370.141 (the 12/8 review, finding 6): another team's player and a game of his with no date, in this team's notes ("Victor Wembanyama posted
   // 19 points, 15 rebounds and seven blocks in 27 minutes, as the San Antonio Spurs … defeated the Memphis Grizzlies to win the season series",
   // Memphis, 3/25/26): when none of his games this season has that line, it is an earlier season's. Two numbers or more, each to the unit.
@@ -266,7 +320,7 @@ export function more(l, ctx, cache = {}) {
   const { box, cbox, league } = ctx;
   if (!league?.teams || !box) return null;
   const P = (cache.P ??= byPlayer(league)), id = l.playerId ? String(l.playerId) : null, t = flat(l.text);
-  const dm = /\((\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/.exec(t), y = league.through ? +league.through.slice(0, 4) - (+league.through.slice(5, 7) < 8 ? 1 : 0) : null;
+  const dm = /(?:\(|\bon )(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/.exec(t), y = league.through ? +league.through.slice(0, 4) - (+league.through.slice(5, 7) < 8 ? 1 : 0) : null;
   const x = { ...ctx, P, id, own: box.team || null, name: l.player || "", thru: league.through ? ` through ${md(league.through)}` : "", dated: dm && y ? `${+dm[1] >= 9 ? y : y + 1}-${dm[1].padStart(2, "0")}-${dm[2].padStart(2, "0")}` : null };
   x.season = id ? gamesOf(id, { box }) : []; x.games = id && cbox ? gamesOf(id, { box, cbox }) : [];
   for (const f of RULES) { const r = f(t, x); if (r) return { ...r, rule: f.name }; }

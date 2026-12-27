@@ -355,7 +355,7 @@ export function beatenLines({ rows, slate = [], minGames = 10 }) {
     else continue;
     if (tonight && two.length && text.startsWith("Teams with")) { if (beat[tonight] === 1) text += `; ${tonight}, tonight's opponent, beat ${team} once already`; }
     else if (tonight) text += beat[tonight] ? `; ${tonight}, tonight's opponent, is one of them${beat[tonight] === 1 ? ` (a win would be its second)` : ""}` : `; ${tonight} would be the ${names.length + 1}${["th", "st", "nd", "rd"][(names.length + 1) % 10 > 3 || [11, 12, 13].includes(names.length + 1) ? 0 : (names.length + 1) % 10]} team to beat ${team}`;
-    out.push({ kind: "beaten", team, key: `beaten|${team}`, text: `${text} (${rec(gs)})`, score: 2.9 + (tonight ? 0.4 : 0) + (losses <= 3 ? 0.3 : 0) });
+    out.push({ kind: "beaten", team, key: `beaten|${team}`, text: `${text} (${rec(gs)})`, score: 2.9 + (tonight ? 0.4 : 0) + (losses <= 3 ? 0.3 : 0) - (tonight && text.startsWith("Teams with") && !two.includes(tonight) ? 0.8 : 0) });   // 0.370.142: a group tonight's opponent isn't in weighs less (his ruling of 12/8, 2)
   }
   return out;
 }

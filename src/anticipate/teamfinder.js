@@ -150,9 +150,10 @@ export function teamFindings({ rows }) {
     for (const e of ends) {
       if (!(e.field > 0) || e.lead / e.field < TEAM.gap) continue;
       const gap = S.scale ? `${r1(e.lead * k)} points` : r1(e.lead);
+      e.also = L.filter((x) => x !== e.next && x !== e.who && Math.abs(x.v - e.next.v) < 1e-9).map((x) => x.t);   // 0.370.142 (the 12/19 review, finding 6): BKN, GSW and POR level behind Boston
       const dir = /margin|percentage/.test(e.say) ? (e.end === "top" ? "better" : "worse") : e.word;
       push({ test: "tgap", team: e.who.t, key: `find|tgap|${e.who.t}|${S.key}${e.end === "bot" ? "-" : ""}`, surprise: 1 + e.lead / e.field, rare: e.lead / e.field >= 1.5,
-        text: `${e.who.t} ${e.say} (${fmt(e.who.v)}${S.unit ? ` ${S.unit}` : ""}), ${gap} ${dir} than the next team (${e.next.t}): a wider gap than the one across the next nine teams (${S.scale ? r1(e.field * k) : r1(e.field)})` });
+        text: `${e.who.t} ${e.say} (${fmt(e.who.v)}${S.unit ? ` ${S.unit}` : ""}), ${gap} ${dir} than the next ${e.also.length ? "teams" : "team"} (${[e.next.t, ...e.also].join(", ").replace(/, ([^,]*)$/, " and $1")}): a wider gap than the one across the next nine teams (${S.scale ? r1(e.field * k) : r1(e.field)})` });
     }
   }
 

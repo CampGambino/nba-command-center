@@ -233,7 +233,7 @@ export function claimSigs(l, sur = null) {
   //    3-pointers in the clutch", "six clutch 3-pointers made"; "clutch points with 41", "41 points in the clutch")
   if ((l.player || sur) && !career && (season || /\bin the (?:NBA|league)\b/i.test(t))) {   // a place in the league is a season count
     const NW = "\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve", CS = "points|3-pointers?|three-pointers?|threes|3PM";
-    const c = t.match(new RegExp(`\\b(${NW}) (?:made )?(${CS})(?: made)? in the clutch\\b`, "i")) || t.match(new RegExp(`\\b(${NW}) clutch (${CS})\\b`, "i"));
+    const c = t.match(new RegExp(`\\b(${NW}) (?:made )?(${CS})(?: made)? in (?:the clutch|clutch situations)\\b`, "i")) || t.match(new RegExp(`\\b(${NW}) clutch (${CS})\\b`, "i"));
     const d = c ? null : t.match(new RegExp(`\\bclutch (${CS})(?: made)? with (\\d{1,3})\\b`, "i"));
     if (c && twStat(c[2])) out.add(`${who}|clutch|${twStat(c[2])}|${twN(c[1])}`);
     if (d && twStat(d[1])) out.add(`${who}|clutch|${twStat(d[1])}|${+d[2]}`);
@@ -356,6 +356,35 @@ export function claimSigs(l, sur = null) {
   if (l.kind === "history" && (l.player || sur) && (m = t.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th) in the (?:NBA|league) with (\\d{2,4}) (?:total )?(${TW_WORDS})\\b`, "i"))) && twStat(m[3])) out.add(`${who}|total|${twStat(m[3])}|${+m[2]}|${+m[1]}`);
   // Z. 0.370.136: the pairs the daily reviews of 12/7 to 12/26 list as still told twice (12/7 #15, #23, #24; 12/14 to 12/25), measured over the notes of those days. Each is the rule at the top: who, what,
   //    the same number, the same games.
+  // 0.370.142: more of the pairs in the count of 12/26 (claude/findings-count-2026-12-26.md)
+  // a run of N games with M+ of a stat, however its length and mark are written ("30+ points in career-high four straight games"; "17 or
+  // more 3-pointers in six straight games"), as rule "a run of N games" above; not one with a condition on it
+  if (l.kind === "history" && !cond && !period) for (const x of t.matchAll(new RegExp(`\\b\\d{1,3}(?:\\+|-plus| or more) (${TW_WORDS})\\b in (?:an? |his )?(?:career-(?:high|long|best) |season-(?:high|long) )?(\\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?:straight|consecutive) games\\b`, "gi"))) if (twStat(x[1])) out.add(`${who}|run|${twStat(x[1])}|${twN(x[2])}`);
+  if (l.kind === "history" && (l.player || sur)) {
+    m = /\bleading (?:their )?team in\b/i.test(t) ? t.match(/\bone of (\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) players in (?:the )?NBA leading\b/i) : null;
+    if (m) out.add(`${who}|leadteam|${twN(m[1])}`);
+    m = t.match(new RegExp(`\\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\\d{1,2}(?:st|nd|rd|th)) game with (\\d{1,2})\\+ (${TW_WORDS}) this season\\b`, "i")) || t.match(new RegExp(`\\bhis (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\\d{1,2}(?:st|nd|rd|th)) time (?:making|with|scoring|recording) at least (\\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) (${TW_WORDS}|triples) this season\\b`, "i"));
+    if (m && twStat(m[3])) out.add(`${who}|nthgame|${twStat(m[3])}|${twN(m[2])}|${twN(m[1])}`);
+    if (/\bassists per game by a center\b/i.test(t) && /\bfranchise\b/i.test(t)) out.add(`${who}|centerast`);
+    m = t.match(/\bsurpass(?:ed|ing) ([A-Z][\w'.-]+ [A-Z][\w'.-]+) \([\d,]+\)(?: on \w+)?(?: for the most career (?:field goal makes|FGM)| with his)/);
+    if (m) out.add(`${who}|passedfor|${twLast(m[1])}`);
+    m = t.match(/\bhis (\d{1,3})(?:st|nd|rd|th) career (\d{2})\+? point quarter\b/i);
+    if (m) out.add(`${who}|quarters|${m[2]}|${m[1]}`);
+  }
+  if (l.player && l.kind !== "history") {
+    m = t.match(/\bhas (\d{1,3}) quarters of (\d{2})\+ points since\b/);
+    if (m) out.add(`${who}|quarters|${m[2]}|${m[1]}`);
+    // his 30-point games against tonight's opponent, as a run in the Matchups' words too (Acuff: "all 3 times this season", "Streak vs NOP · 3")
+    m = l.kind === "matchup" ? t.match(/^Streak vs ([A-Z]{2,3}) · \d+: .+? has 30\+ points in \d+ straight games\b/) : null;
+    if (m) out.add(`${who}|vs30|${m[1]}`);
+    // his lead of the league in one average since a date, from his last games and from the date (Flagg's 11.8 assists)
+    m = t.match(new RegExp(`\\bis averaging (\\d{1,2}\\.\\d) (${TW_WORDS}) over his last \\d{1,2} games\\b.*, the most in the NBA since\\b`, "i")) || null;
+    if (m && twStat(m[2])) out.add(`${who}|lgsince|${twStat(m[2])}|${m[1]}`);
+    m = t.match(new RegExp(`^Since \\d{1,2}/\\d{1,2}, .+? leads the league in (${TW_WORDS}): \\d+ total and (\\d{1,2}\\.\\d) a game\\b`, "i"));
+    if (m && twStat(m[1])) out.add(`${who}|lgsince|${twStat(m[1])}|${m[2]}`);
+  }
+  // one team's career highs allowed, by two counts (highs.js: 20+ points by a player with 100+ games; tonight.js: every one but a rookie's)
+  if (!l.player && l.kind === "team") { m = t.match(/^([A-Z]{2,3}) has allowed (?:a career high in points in \d+|\d+ career highs in points this season|\d+ career-high scoring games this season)\b/); if (m) out.add(`t:${m[1]}|challowed`); }
   const AVG_CLUB = /\bone of\b|\bonly\b|\bat least\b|\bjoin/i;
   if (l.kind === "history" && (l.player || sur)) {
     // his place in the league in one per-game average, whatever the number was when each was written (Nembhard: "eighth in the NBA

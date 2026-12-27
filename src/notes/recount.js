@@ -145,6 +145,36 @@ export function needsTo(text, { box, cbox, playerId }) {
   for (const g of G0) { back += v(g); if (v(g) > 0 && back === run - said) { exact = true; break; } if (back > run - said) break; }
   return exact ? { said, have: run, target, left: target - run, on, word: st[2] } : null;
 }
+/**
+ * 0.370.142: the day a sentence was first printed: under its own words, or as the opening of a longer printing of it (Giddey's half of 11/18 was
+ * first read on 11/20 with one more sentence after it, and on 12/19 alone). seen: { key: day } (history/notes-facts); key: the same words as keyOf.
+ */
+export function firstPrinted(seen, key) {
+  let day = seen?.[key] || null;
+  if (key.length >= 40) for (const [k, d] of Object.entries(seen || {})) if (d && k.startsWith(`${key} `) && (!day || d < day)) day = d;
+  return day;
+}
+/**
+ * 0.370.142 (the 12/7 to 12/23 reviews: Norman Powell's "first player in the NBA this season to score 30-plus points without missing from
+ * inside the arc" of 10/28, Giddey's 131st Chicago game of 11/2 and his 10-10-5 half of 11/18, all three on the page of 12/26): a line that
+ * tells one thing that happened once and gives no date. It is at least as old as the day it was first printed (history/notes-facts),
+ * and goes by that day when nothing better dates it. Not a standing place, an average, a count of games, a run, or a line the
+ * notes' own "settled by" mark explains.
+ */
+export function oneOff(text) {
+  const t = flat(text), own = t.replace(/\((?:other|previous|most|record|high|last)\b[^)]*\)|\bsince (?:[A-Z][a-z]{2,8}\.? \d{1,2}(?:, \d{4})?|\d{1,2}\/\d{1,2})/gi, " ");
+  if (/\b(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d|\b\d{1,2}\/\d{1,2}\b|\bsettled by\b|\blast night\b|\btonight\b|\baverag|\bper game\b|\bcurrently\b|\branks?\b|\bon pace\b|\baway from\b|\b(?:needs?|shy|short) \b|\b(?:straight|consecutive)\b|\bseries\b|\ball-time (?:leader|record)\b/i.test(own)) return null;
+  if (/\btwo games of \d+\+ bench points this season\b/i.test(own)) return "the second of two games";
+  if (/\bin \d{2,3} games\) is the (?:\w+-)?fastest\b|\b(?:is|was|became) the (?:\w+-)?fastest player\b/i.test(own)) return "a mark reached once";
+  if (/\b(?:is|was|became) (?:also )?(?:just )?(?:the|only the) (?:first|only|\w+(?:st|nd|rd|th)|second|third) [^.;]{0,90}?\bto (?:record|score|have|post|notch|tally|register|make|grab|log|produce|dish)(?: out)? (?:a |an |at least |more than |\d)/i.test(own)
+    && /\b(?:in a (?:single[- ])?(?:game|half|quarter)|(?:a|an) (?:\w+[- ]){0,3}(?:half|quarter|game|triple-double)|without missing)\b/i.test(own) && !/\bgames\b/i.test(own)) return "one game";
+  // "In the first half, Williamson posted 11 points …"; "His 20 points against the Trail Blazers are tied for the most he has scored against
+  // Portland"; "His four steals are his most in a game"; "The Knicks 8-for-8 start is tied for the 13th longest"
+  if (/^In the (?:first|second|third|fourth) (?:half|quarter), [A-Z][\w.'-]+(?: [A-Z][\w.'-]+)? (?:posted|scored|recorded|had|tallied)\b/.test(own) || /^(?:His|Her) (?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten) (?:points|rebounds|assists|steals|blocks|threes)\b[^.;]{0,50}\b(?:are|were|is|was|tied|matched) (?:tied for )?(?:his|her|the) most\b/i.test(own) || /^The [\w ]{3,20} \d{1,2}-for-\d{1,2} start\b/.test(own)) return "one game";
+  if (/\bmultiple\b/i.test(own)) return null;
+  if (/^(?:[A-Z][\w.'-]+ ){0,3}(?:also )?(?:tied|matched|set|tallied|scored|recorded|posted|notched|made|grabbed|led|reached|blocked)\b/.test(own) && !/\b(?:has|have|is|are|now|leads?|games|times)\b/i.test(own) && /\b(?:career|season|franchise|quarter|half|record|history)\b/i.test(own)) return "one game";
+  return null;
+}
 export function recordWhen(text, box) {
   const t = flat(text), m = new RegExp(`\\bare (\\d{1,2})-(\\d{1,2}) when ([A-Z][\\w'.-]+(?: [A-Z][\\w'.-]+)?) (?:scores?|has|records?|grabs?|dishes|makes) (?:at least )?(\\d{1,2})(?:\\+|-or-more| or more)? (${SW})\\b`).exec(t), st = m && statOf(m[5]);
   if (!st || !box?.games || !/\+|or-more|or more|at least/.test(m[0]) || /\ball-time\b|\bcareer\b|\bsince\b|\blast season\b|\bat home\b|\bon the road\b/i.test(t)) return null;
@@ -260,7 +290,10 @@ export function oldWindow(text, { box, cbox, playerId, quarter = null }) {
   if (m) { const v = G.filter((g) => !g.n && !!g.home === /home/i.test(m[2])), g = v[num(m[1]) - 1]; return g && v.length > num(m[1]) ? { d: g.d, what: `the ${ord(num(m[1]))} ${m[2].toLowerCase()} game` } : null; }
   m = !playerId && /^through (\d{1,2}) games this season\b/i.exec(t);
   if (m) { const g = G[+m[1] - 1]; return g && G.length > +m[1] ? { d: g.d, what: `game ${m[1]}` } : null; }
-  m = playerId && cbox && new RegExp(`\\b(?:in|through|over) (?:his|her) first (${N}) (?:NBA|career) games\\b`, "i").exec(t);
+  // "the first team to start a season 0-3 and then win their next eight games" is settled at the 11th (12/7, 12/14 reviews: the Warriors, 11/11)
+  m = !playerId && new RegExp(`\\bstart (?:a|the) season (\\d{1,2})-(\\d{1,2}) and then win (?:its|their) next (${N}) games\\b`, "i").exec(t);
+  if (m) { const n = +m[1] + +m[2] + num(m[3]), g = G[n - 1]; return g && G.length > n ? { d: g.d, what: `the ${ord(n)} game` } : null; }
+  m = playerId && cbox && new RegExp(`\\b(?:in|through|over) (?:his|her) first (${N}) (?:(?:NBA|career) )?games\\b(?! (?:of|this|as|with|in))`, "i").exec(t);
   if (m) { const all = gamesOf(playerId, { box, cbox }), g = all[num(m[1]) - 1]; return g && all.length > num(m[1]) ? { d: g.d, what: `his ${ord(num(m[1]))} career game` } : null; }
   // 0.370.136: whole months that are over ("to average at least 16.0 points … over the months of October and November")
   m = new RegExp(`\\b(?:over|in|during|for|through) the months? of ${MON_RE}(?:(?:,| and|, and) ${MON_RE})*`, "i").exec(t);
@@ -268,7 +301,9 @@ export function oldWindow(text, { box, cbox, playerId, quarter = null }) {
   // one game's feat with no date of its own, when exactly one of his games this season fits (the 12/7 to 12/23 reviews: Pritchard's "19 in
   // the third quarter" of 10/26, Powell's "30-plus points without missing from inside the arc" of 10/28, Beringer's "4+ steal/4+ block
   // game" of 11/23). Not a line that prints a date, counts such games or says "this season".
-  if (!playerId || /\b(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d|\b\d{1,2}\/\d{1,2}\b|\baverag|\bper game\b|\bthis season\b|\bstraight\b|\bconsecutive\b|\bgames\b|\btimes\b|\b(?:\d+(?:st|nd|rd|th)|second|third|fourth|fifth) (?:career )?(?:such )?game\b/i.test(t)) return null;
+  // 0.370.142: "the first player in the NBA this season to …" is one game too: "this season" is the first's, not a count's
+  const one = /\bfirst (?:player|rookie|center|guard|forward|reserve)\b[^.;]{0,30}\bthis season\b/i.test(t) ? t.replace(/\bthis season\b/gi, " ") : t;
+  if (!playerId || /\b(?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d|\b\d{1,2}\/\d{1,2}\b|\baverag|\bper game\b|\bthis season\b|\bstraight\b|\bconsecutive\b|\bgames\b|\btimes\b|\b(?:\d+(?:st|nd|rd|th)|second|third|fourth|fifth) (?:career )?(?:such )?game\b/i.test(one)) return null;
   const k = Object.fromEntries((box.keys || []).map((x, i) => [x, i])), id = String(playerId), his = G.filter((g) => g.pl?.[id]?.[k.min] > 0), only = (f, what) => { const h = his.filter(f); return h.length === 1 ? { d: h[0].d, what } : null; };
   m = new RegExp(`\\b(\\d{2})(?: points| of (?:his|her) \\d{2} points)? in the (first|second|third|fourth) quarter\\b`, "i").exec(t);
   if (m && quarter) return only((g) => quarter(g, id, num(m[2]))?.[1] === +m[1], `his ${m[1]}-point ${m[2].toLowerCase()} quarter`);
@@ -280,7 +315,7 @@ export function oldWindow(text, { box, cbox, playerId, quarter = null }) {
 }
 
 /** Runs last, on lines the other checks left with nothing said against the box scores. Mutates and returns the lines. */
-export function recount(lines, { box = null, cbox = null, league = null, today = null, quarter = null, clutch = null, allTime = null, lastResults = null } = {}) {
+export function recount(lines, { box = null, cbox = null, league = null, today = null, quarter = null, clutch = null, allTime = null, lastResults = null, seenOf = null, isStar = null } = {}) {
   const cache = {}, own = box?.team || null, thru = league?.through ? ` through ${md(league.through)}` : "";
   for (const l of lines || []) {
     if (!l.text || l.pastSeason || l.wrongWho) continue;
@@ -292,6 +327,9 @@ export function recount(lines, { box = null, cbox = null, league = null, today =
     }
     const ow = oldWindow(l.text, { box, cbox, playerId: l.playerId, quarter }), age = ow && today ? Math.round((Date.parse(today) - Date.parse(ow.d)) / 864e5) : 0;
     if (age > OLD_WINDOW) { l.pastSeason = { why: `past one-off (${ow.what} was ${md(ow.d)}, ${age} days ago)`, d: ow.d }; continue; }
+    // not by the reader's paragraph date: Coward's half of "last night" (12/20) had carried 11/13 from the paragraph beside it
+    const once = !ow && today && !l.feat?.d && !/box score/.test(l.dated?.how || "") ? oneOff(l.printed || l.text) : null, days = once ? [l.firstSeen, seenOf?.(l.text), l.printed && seenOf?.(l.printed)].filter(Boolean).sort() : [], first = days[0] || null, since = first ? Math.round((Date.parse(today) - Date.parse(first)) / 864e5) : 0;
+    if (since > (isStar?.(l.playerId) ? Math.round(OLD_WINDOW * 1.5) : OLD_WINDOW)) { l.pastSeason = { why: `past one-off (${once}, with no date; first printed ${md(first)}, ${since} days ago)`, d: first }; continue; }
     const fa = franchiseAverage(l.text, { box, cbox, playerId: l.playerId, player: l.player });
     if (fa) { l.wrongWho = `credited to ${l.player}, whose career averages are nowhere near the numbers in it`; continue; }
     const he = highElsewhere(l.text, { box, cbox, playerId: l.playerId });

@@ -119,6 +119,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
   const { whoseNotes } = await import("../src/notes/meta.js");
   const { readHistory } = await import("../src/notes/narrative.js");
   const { annotate, trimLines, staleCount, staleReach, sayRounded, checkGamesPlayed, closedEvent, agedShare, SHELF, reach, farShare, newestClaims } = await import("../src/notes/facts.js");
+  const { firstPrinted } = await import("../src/notes/recount.js");
   // 0.146.0: every active games-played run, as the last build counted it (docs/data/featlive.json, through last night)
   let gpRuns = null;
   try { gpRuns = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "featlive.json"), "utf8")).gpRuns || null; } catch { /* first build: no check */ }
@@ -169,6 +170,9 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
   // (src/data/nba-results-history.json). Each is optional: without it, those checks are skipped.
   const { careerBox, leagueTotals, seasonStartOf } = await import("../src/notes/career.js");
   let careerFile = null, league = null, lastSeason = null;
+  // 0.370.142: how old a player is today (a chase only a teenager can make), and the name of the other team's arena
+  const readSrc = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, "src", "data", f), "utf8")); } catch { return null; } };
+  const birthdates = readSrc("birthdates.json")?.dob || null, arenaOf = Object.fromEntries((readSrc("arena-records.json")?.arenas || []).map((a) => [a.team, a.arena]));
   try { const zlib = await import("node:zlib"); careerFile = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))); } catch (err) { console.log(`  notes checks: career logs not read (${err.message})`); }
   try {
     const td = path.join(root, "docs", "data", "teams");
@@ -240,9 +244,9 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
       const cbox = careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null;
       const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf,
         cbox, league, clutch, allTime, lastResults: lastSeason, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
-        comebacks: comebacksOf(e.team), seenOf: (t) => seenBefore[keyOf(t)] || null }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
+        comebacks: comebacksOf(e.team), dob: birthdates, seenOf: (t) => firstPrinted(seenBefore, keyOf(t)) }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
-      const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });
+      const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp, oppArena: arenaOf[e.opp] || null });
       trimmedBy[e.team] = trimmed.map((l) => ({ text: l.text, player: l.player && !l.guessed ? l.player : null, why: l.trimmed }));
       const seen = { ...seenBefore };
       // 0.236.1 (the user, 12/4, of the game-notes corrections list for the teams' PR staffs: "hopefully with a page number so I
