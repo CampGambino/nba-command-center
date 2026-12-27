@@ -1,4 +1,4 @@
-import { checkLine, statClaims, thresholdClaims, meetsThresholds, seasonCounts, seasonTotals, countInSeason, recordWhen, recordInSeason, datedFromNotes } from "./boxscore.js";
+import { checkLine, statClaims, thresholdClaims, meetsThresholds, seasonCounts, seasonTotals, countInSeason, recordWhen, recordInSeason, datedFromNotes, gameFits } from "./boxscore.js";
 // 0.288.1: how far back a sentence's date reaches a following one with none (one paragraph: the dated sentence and up to two more)
 const NEAR = { chars: 600, sentences: 3 };
 import { SEASON, SEASON_RE, SEASON_SHORT } from "../season.js";
@@ -1191,6 +1191,7 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // game): "new high", and any label with another man's name after it ("most: Tre Jones - 23"), is a comparison too
       const CMP = /\((?:(?:[Pp]revious|[Pp]rior|[Oo]ld|[Oo]ther|new|current)\b|[a-z][a-z -]{1,24}:\s+(?=\p{Lu}[\p{Ll}'’.-]+\s+\p{Lu}[\p{Ll}'’.-]+\s+[-–—(]\s*\d))[^)]*\)/gu, sBox = s.replace(CMP, ""), dBox = CMP.test(s) ? datesOf(core.replace(CMP, "")) : dates;
       const chk = box ? checkLine(box, sBox, { namedId: who ? String(who.id) : null, dates: dBox.filter((d) => !seasonStart || d >= seasonStart) }) : { named: null, who: null };
+      const wholeGame = (g) => (g?.d ? (box?.games || []).find((x) => x.d === g.d && (!g.opp || x.opp === g.opp)) || null : null);
       let boxCurrent = false, boxOld = false;
       if (chk.named === "yes") boxCurrent = true;
       else if (chk.named === "no") {
@@ -1298,14 +1299,14 @@ export function readHistory(doc, players = [], { seasonStart = null, today = nul
       // score says which game; without one, an undated recap can't be placed and is dropped (0.65).
       if (!datesOf(s).length && !undated(s).length && !/\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b|\blast (?:game|night|time out|outing)\b|\brecent outing\b/.test(s) && !/\b(?:this season|per game|averag\w*|straight|consecutive|in a row|has|have|is|are|ranks?|owns?|holds?)\b/i.test(s)
         && /\b(?:led the (?:charge|way|team)|added \d+|came off the bench to|scored|recorded|grabbed|dished|tallied|poured in|finished with|chipped in)\b/i.test(s)) {
-        const g = chk.game;
-        if (g && g.d) s = s.replace(/([.!])$/, ` (${+g.d.slice(5, 7)}/${+g.d.slice(8, 10)}${g.opp ? ` vs. ${g.opp}` : ""})$1`);
+        const g = chk.game && gameFits(s, wholeGame(chk.game)) ? chk.game : null;   // 0.370.140: the weekday and the score it gives (Reaves's 35 "in Friday's 131-116 win")
+        if (g && g.d) s = s.replace(/([.!])$/, ` (${+g.d.slice(5, 7)}/${+g.d.slice(8, 10)}${g.opp ? ` ${wholeGame(g)?.home === false ? "at" : "vs."} ${g.opp}` : ""})$1`);
         else if (/\bled the (?:charge|way)\b|\badded \d+\b|\bcame off the bench to\b/i.test(s)) { drop("undated-recap", s); continue; }
       }
       // 0.94 (the user, 11/17: "it also doesn't tell me when cade made those free throws"): a feat told in the past tense
       // with no date, which one box score matches, gets that game's date.
-      if (chk.game?.d && !datesOf(s).length && !/\(\d{1,2}\/\d{1,2}\b/.test(s) && /^(?:[\p{Lu}][\p{L}.'’-]+\s+){1,3}(?:made|scored|recorded|grabbed|dished|tallied|poured in|finished with|knocked down|hit|posted|notched|went|shot|blocked|handed out|pulled down|sank|converted)\b/u.test(s))
-        s = s.replace(/([.!…]?)$/, ` (${+chk.game.d.slice(5, 7)}/${+chk.game.d.slice(8, 10)}${chk.game.opp ? ` vs. ${chk.game.opp}` : ""})$1`);
+      if (chk.game?.d && gameFits(s, wholeGame(chk.game)) && !datesOf(s).length && !/\(\d{1,2}\/\d{1,2}\b/.test(s) && /^(?:[\p{Lu}][\p{L}.'’-]+\s+){1,3}(?:made|scored|recorded|grabbed|dished|tallied|poured in|finished with|knocked down|hit|posted|notched|went|shot|blocked|handed out|pulled down|sank|converted)\b/u.test(s))
+        s = s.replace(/([.!…]?)$/, ` (${+chk.game.d.slice(5, 7)}/${+chk.game.d.slice(8, 10)}${chk.game.opp ? ` ${wholeGame(chk.game)?.home === false ? "at" : "vs."} ${chk.game.opp}` : ""})$1`);
       const popped = joinedFrom && out.length && out[out.length - 1].text === joinedFrom ? out.pop() : null;
       // 0.288.1: a line with no date of its own takes the one the notes give just before it, once the box scores agree
       // (or the one game the box scores say it names); a joined line keeps what its first part had

@@ -19,7 +19,7 @@ const THIS_SEASON_RE = new RegExp(`\\bthis (?:season|year|campaign)\\b|\\bso far
 import { blocks, dangling } from "./narrative.js";
 import { recount } from "./recount.js";
 import { TEAMS, teamFromText } from "../teams.js";
-import { whenFeat, whenRun, boxSays } from "./boxscore.js";
+import { whenFeat, whenRun, boxSays, gameFits } from "./boxscore.js";
 import { RANK_TEAM, careerCountClaim, careerCount, gamesOf, reachedClaim, whenReached, leagueRankClaim, leagueRank, sayGameYear, perGameRank, perGamePlaceAfter, monthTotalClaim, monthRank, careerHighAvgClaim, bestSeasonAvg, PER_GAME_SHARE, rankClaims, teamRank, pctRank, rankSay, teamCountClaim, teamCount, shyClaim, lastNClaim, teamClubClaim, teamClub, playerClub, careerTotalClaim, pctFloorClaims, pctRankAt, thatManyClaim, solveThatMany, playerCountClaims, playerCount, teamStretchClaim, teamStretch, perGamePlaceClaim, careerHighPctClaim, seasonPcts, trailsClaim } from "./career.js";
 import { whoFits } from "./verify.js";
 
@@ -316,7 +316,13 @@ export function describe(text, meta = {}) {
     { const thru = t.match(/\bthrough (?:his first )?(\d{1,3}) career games\b/i); if (thru && place && / all-time$/.test(tag)) tag = `${place} all-time through ${thru[1]} games`; }
     if (type === "club" && / in NBA history$/.test(tag) && /\bover (?:that|this) (?:time|span|stretch)\b|\b(?:over|in) (?:his|her|their|the) (?:last|past) \w+ games\b/i.test(t) && !/\b(?:NBA|league) history\b/i.test(t)) tag = tag.replace(/ in NBA history$/, " over a stretch");
     if (place && / all-time$/.test(tag) && !sinceYr && /\bsince (?:Thanksgiving|Christmas|the (?:All-Star )?break)\b/i.test(t)) tag = `${place} in NBA over a stretch`;
-    { const side = near.match(/\bin the (East|West)\b(?!ern)/); if (side && place && / in NBA$/.test(tag)) tag = `${place} in the ${side[1]}`; }
+    // 0.370.140: not the second place in "4th in the NBA in assists per game (1st in the East)" (0.370.135 had made it "4th in the East")
+    { const side = near.match(/\bin the (East|West)\b(?!ern)/); if (side && place && / in NBA$/.test(tag) && !/\bin the (?:NBA|league)\b|\(/i.test(near.slice(0, side.index))) tag = `${place} in the ${side[1]}`; }
+    // 0.370.140 (the 12/8 and 12/14 reviews): "one of only two players in the league over that time averaging …" over his last ten games is
+    // not history; "the only Lakers with … in a game this season" is this season's; "one of four players in NBA history" is the NBA's
+    if (/^NBA history$/.test(tag) && stretch && !/\b(?:NBA|league) history\b|\ball-time\b/i.test(t)) { const c = t.match(/\bone of (?:only |just )?(\w+) players in the (?:NBA|league) over (?:that|this) (?:time|span|stretch)\b/i); tag = c ? `1 of ${({ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 })[c[1].toLowerCase()] ?? c[1]} over a stretch` : "Over a stretch"; }
+    if (type === "club" && / in team history$/.test(tag) && /\bin a game this season\b/i.test(t) && !/\bhistory\b/i.test(t)) tag = tag.replace(/ in team history$/, " on the team this season");
+    if (type === "club" && / in team history$/.test(tag) && /\bis one of (?:only |just )?\w+ players in (?:NBA|league) history\b/i.test(t)) tag = tag.replace(/ in team history$/, " in NBA history");
     // 0.370.134 (the 12/25/26 review, finding 10: "the third-most such games in a single-season of his career" tagged "3rd in NBA")
     if (place && /\b(?:season of his career|of his career|in his career)\b/i.test(near) && !/\bin the (?:NBA|league)\b/i.test(near) && / in NBA$| all-time$|^(?:Leads|Most in) NBA$/.test(tag)) { tag = `${place} of his career`; why = "Against his own seasons."; }
     // (g) what he would become is not what he is ("He would become the only player in franchise history to …" was "Only one
@@ -871,7 +877,7 @@ export function tidy(text) {
     .replace(/(?:\s[A-Z]){5,}\.?$/, "").replace(/([.!?)]) [‘'“"][A-Z][A-Z ]{3,}!?[’'”"]: ?(?=[A-Z]).*$/s, (m0, c, at) => (at >= 40 ? c : m0))
     .replace(/([%\w]\s*\([.\d]+%?\)) (?=Since (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, (?:ranks|leads|is|has)\b)/g, "$1. ");
 }
-export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null } = {}) {
+export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null, clutch = null, allTime = null, lastResults = null } = {}) {
   // 0.204.0: whose line is it? A line not named in its own sentence (a bio, a section, a heading, a box match) is checked
   // against the player it is credited to: his age, his seasons, the numbers in it (src/notes/verify.js). If he doesn't fit
   // and exactly one teammate does, it is that teammate's; if he doesn't fit and it can't be said whose it is, it is marked
@@ -933,7 +939,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const seenDay = seenOf ? seenOf(l.text) || seenOf(t0) : null;
     const boxThen = box && seenDay ? { ...box, games: (box.games || []).filter((g) => g.d < seenDay) } : box;
     let w = box && l.playerId ? whenFeat(boxThen, String(l.playerId), l.text, { quarter }) || whenRun(boxThen, String(l.playerId), l.text) : null;
-    if (w?.d && !gameFits(l.text, (box.games || []).find((g) => g.d === w.d && (!w.opp || g.opp === w.opp)))) w = null;   // 0.370.136
+    if (w?.d) { const g = (box.games || []).find((x) => x.d === w.d && (!w.opp || x.opp === w.opp)), r = g?.pl?.[String(l.playerId)]; if (!gameFits(l.text, g, r ? Object.fromEntries((box.keys || []).map((x, i) => [x, r[i]])) : null)) w = null; }   // 0.370.136, 0.370.140
     // 0.237.0 (the user, 12/4, of Harper's "youngest guard in NBA history to record a game with at least 20+ points, 5+
     // rebounds, 5+ assists and 0 turnovers": "you should be able to check the game logs if it was this season"): a one-game
     // feat none of his games this season has is looked for in his earlier seasons, and dated there
@@ -942,7 +948,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     const none = w?.none || (!w && cbox && box && l.playerId && onlyHere() && whenFeat(boxThen, String(l.playerId), l.text, { quarter, anyNone: true })?.none);
     const wp = none && cbox ? whenFeat(cbox, String(l.playerId), l.text) : null;
     if (wp?.d) { l.text = l.text.replace(/\.?\s*$/, ` (an earlier season's: ${sayGameYear(wp)}).`); l.feat = { d: wp.d, opp: wp.opp, past: true, say: sayGameYear(wp) }; }
-    else if (w) { l.text = l.text.replace(/\.?\s*$/, ` (${w.say}).`); l.feat = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
+    else if (w) { l.text = stampAt(l.text, w.say); l.feat = w.none ? { none: true } : { d: w.d, opp: w.opp }; }
     // 0.340.0 (the 12/15/26 review, finding 9: "Harden is also the 6th player age 37 or older to record a 50-ponit game", his 51
     // of 11/20, shown 25 days on because it prints no date; the user: "if we have the resources to check and confirm with
     // insanely high confidence"): "a 50-point game" is dated only when exactly one of his games this season has it and the
@@ -957,7 +963,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
       const of = og ? null : oneFeat(l.text);
       const test = og && k[og.stat] != null ? (r) => r[k[og.stat]] >= og.n : of && of.stats.every((x) => k[x] != null) ? (r) => of.test(r, k) : null;
       const his = test ? boxThen.games.filter((g) => { const r = g.pl?.[String(l.playerId)]; return r && r[k.min] > 0 && test(r); }) : [];
-      if (his.length === 1) { const g = his[0]; l.text = l.text.replace(/\.?\s*$/, ` (${MON_SAY[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}).`); l.feat = { d: g.d, opp: g.opp }; l.dated = { d: g.d, how: `box score: his only ${og ? `${og.n}-${og.word} game` : of.what} this season` }; }
+      if (his.length === 1) { const g = his[0]; l.text = stampAt(l.text, `${MON_SAY[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}`); l.feat = { d: g.d, opp: g.opp }; l.dated = { d: g.d, how: `box score: his only ${og ? `${og.n}-${og.word} game` : of.what} this season` }; }
     }
     // 0.237.0 (the user, 12/4: "we have updated information. we can override if we know we are right"): a career count
     // against every game of his career ("now has 89 career games with 20+ points and multiple three-pointers": 93)
@@ -1084,7 +1090,7 @@ export function annotate(lines, { doc = null, tables = null, box = null, model =
     // The box score's number beside the notes' (0.203.0); with a hook of its own, the check goes after it (0.204.0).
     if (l.boxSays) return { ...l, features: f, type: d.type, tag: "Box check", why: d.why, hook: hook ? { ...hook, text: `${hook.text ? hook.text + " " : ""}${l.boxSays.text}` } : { text: l.boxSays.text, live: false } };
     return { ...l, features: f, type: d.type, tag: stay?.career ? `Career mark${d.tag && d.tag !== "Notes" ? ` · ${d.tag}` : ""}` : d.tag, why: d.why, race: race || undefined, stay: stay || undefined, hook: hook || undefined, model: p == null ? undefined : Math.round(p * 1000) / 1000 };
-  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league), { box, cbox, league, today: notesDate, quarter });   // 0.370.133: recount.js
+  }), box, cbox, past)), box, past, comebacks), box), league)), league), league, box), league, box), { box, cbox }), { box, league }), league), { box, cbox, league, today: notesDate, quarter, clutch, allTime, lastResults });   // 0.370.133: recount.js
 }
 /**
  * 0.237.0 (the user, 12/4, of the Mavericks' "Is fifth in the league in blocks with 32 (…)" when the box scores have him
@@ -2585,15 +2591,11 @@ export function oneFeat(text) {
   return null;
 }
 /**
- * 0.370.136 (the 12/19 and 12/21 reviews: the Lakers' "Reaves … in Friday's 131-116 win at Minnesota", 12/18, stamped "(12/16 vs. MIN)"):
- * a date we add must fit what the sentence says of its game: the weekday, the score. -> true when it says neither.
+ * 0.370.140 (the 12/19 and 12/26 reviews: "He became the third player … in a single game, joining Tracy McGrady (six times) and Paolo
+ * Banchero (Dec. 18 at BKN)", which is Suggs's game): the date we add stands beside the feat, before ", joining" the others who did it.
  */
-export function gameFits(text, g) {
-  if (!g) return true;
-  const t = plain(text), day = /\b(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day(?:['’]s|\s+night|\b)/i.exec(t), sc = /\b(\d{2,3})-(\d{2,3})(?: overtime| OT| home| road)? (?:win|loss|victory|defeat|triumph)\b/i.exec(t);
-  if (day && ["sun", "mon", "tues", "wednes", "thurs", "fri", "satur"][new Date(`${g.d}T12:00:00Z`).getUTCDay()] !== day[1].toLowerCase()) return false;
-  return !(sc && g.pf != null && Math.max(+sc[1], +sc[2]) >= 70 && (Math.max(g.pf, g.pa) !== Math.max(+sc[1], +sc[2]) || Math.min(g.pf, g.pa) !== Math.min(+sc[1], +sc[2])));
-}
+export const stampAt = (text, say) => (/,\s+(?:joining|and joins|passing|surpassing|tying)\s+\p{Lu}/u.test(text) ? text.replace(/,(\s+(?:joining|and joins|passing|surpassing|tying)\s+\p{Lu})/u, ` (${say}),$1`) : text.replace(/\.?\s*$/, ` (${say}).`));
+export { gameFits } from "./boxscore.js";
 export function closedEvent(line, { box = null, today } = {}) {
   if (!today) return null;
   const t = plain(line.text), d = line.facts || describe(line.text, line);
@@ -2872,6 +2874,9 @@ export function trimReason(line, { box = null, today, home = null, opp = null } 
     const m = t.match(RUN_VS);
     const other = m ? triOf(m[1]) : [];
     if (other.length === 1 && other[0] !== opp) return `a streak against another opponent (${m[1]}), not tonight's`;
+    // 0.370.140 (the 12/8 review, finding 6: "Victor Wembanyama posted 19 points … as the San Antonio Spurs … defeated the Memphis
+    // Grizzlies to win the season series", 3/25/26, up in December): a season series can't be won before two of its games are played
+    if (/\bto (?:win|clinch|sweep|take) the season series\b/i.test(t) && box?.games && box.games.filter((g) => g.opp === opp).length < 2) return "an earlier season's happening (this season's series isn't decided)";
     // 0.333.8 (the 12/14/26 review, finding 4: Phoenix's "9-2 against the Pistons over their past 11 games", left in from the
     // night it played Detroit): a head-to-head record over the last N meetings with a team that isn't tonight's opponent
     const sv = t.match(SERIES_VS), so = sv ? triOf(sv[1]) : [];

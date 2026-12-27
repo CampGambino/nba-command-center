@@ -334,7 +334,7 @@ export function claimSigs(l, sur = null) {
   // X. his number over his last N games told as an average and as a run in every one of them ("averaging 3.7 threes over his last 6
   //    games"; "3+ threes in 6 straight games"; "hasn't committed a turnover in 5 straight games"; "averaging 0.0 turnovers over his
   //    last 5 games"): the same stat over the same games up to now (12/23, 12/25 and 12/26 reviews)
-  if (l.player && (l.kind === "shift" || l.kind === "streak" || l.kind === "zero" || l.kind === "form")) {
+  if (l.player && (l.kind === "shift" || l.kind === "streak" || l.kind === "pstreak" || l.kind === "zero" || l.kind === "form")) {
     const WS = "points|rebounds|assists|steals|blocks|threes|turnovers", key = (w) => (/turnover/i.test(w) ? "tov" : twStat(w));
     m = t.match(new RegExp(`\\baveraging \\d{1,2}\\.\\d (${WS}) over his last (\\d{1,2}) games\\b`)) || (l.kind === "streak" ? t.match(new RegExp(`: \\d{1,2}\\+ (${WS}) in (\\d{1,2}) straight games\\b`)) : null);
     if (m) out.add(`${who}|lastgames|${key(m[1])}|${+m[2]}`);

@@ -2062,6 +2062,14 @@ try {
         if (dropped) console.log(`matchups: ${dropped} line${dropped === 1 ? "" : "s"} about players listed out dropped`);
       }
     } catch (e) { console.error(`matchups: injury report not read (${e.message})`); }
+    // 0.370.140 (the 12/13 review, finding 1): and one about a player who is on another team now (Trey Murphy III under New Orleans)
+    try {
+      const { nameKey: nk } = await import("../src/names.js"), latest = {}, ids = {};
+      for (const g of [...rows].filter((x) => x.pl).sort((x, y) => x.d.localeCompare(y.d))) for (const [id, v] of Object.entries(g.pl)) { latest[id] = v[0] === 0 ? g.h : g.a; if (NAMES[id]) (ids[`${latest[id]}|${nk(NAMES[id])}`] ??= id); }
+      const gone = (i) => { const id = i.player && ids[`${i.team}|${nk(i.player)}`], now = id && (rosterChanges[id] ? rosterChanges[id].team || "FA" : latest[id]); return !!now && now !== i.team; };
+      let n = 0; for (const g of m) { const n0 = g.items.length; g.items = g.items.filter((i) => !gone(i)); n += n0 - g.items.length; }
+      if (n) console.log(`matchups: ${n} line${n === 1 ? "" : "s"} about players now on another team dropped`);
+    } catch (e) { console.error(`matchups: moved players not read (${e.message})`); }
     // 0.206.0 (the user, 12/1): each team's active runs, in points, threes, rebounds, turnovers, free throws and assists,
     // what it does and what it allows, set against tonight's opponent's (src/situations/collide.js)
     try {

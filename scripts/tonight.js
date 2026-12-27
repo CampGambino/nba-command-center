@@ -179,6 +179,9 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
     const thisStart = seasonStartOf(today), lastStart = `${+thisStart.slice(0, 4) - 1}${thisStart.slice(4)}`;
     lastSeason = H.games.filter((g) => g[HC.date] >= lastStart && g[HC.date] < thisStart);
   } catch (err) { console.log(`  notes checks: last season's results not read (${err.message})`); }
+  // 0.370.140: the clutch leaders and the NBA Guide's career scorers, for what a sentence counts of them (src/notes/countmore.js)
+  const readJson = (...f) => { try { return JSON.parse(fs.readFileSync(path.join(root, ...f), "utf8")); } catch { return null; } };
+  const clutch = readJson("docs", "data", "clutch-players.json")?.players || null, allTime = readJson("src", "data", "nba-career-scorers-2026-27.json");
   // 0.370.18: with the score and whether it was a regular-season game (type 2), for runs last season's results settle
   const pastOf = (tri) => (lastSeason || []).filter((g) => g[1] === tri || g[2] === tri).map((g) => ({ d: g[0], opp: g[1] === tri ? g[2] : g[1], home: g[1] === tri, pf: g[1] === tri ? g[3] : g[4], pa: g[1] === tri ? g[4] : g[3], reg: g[5] == null || g[5] === 2 }));
   // Every team playing tonight is listed, with or without lines, so the page shows each one was checked (0.49).
@@ -236,7 +239,7 @@ if (off.length) console.log(`round numbers off the spacing (dropped): ${off.leng
       const seenBefore = fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, "utf8")) : {};
       const cbox = careerFile && box ? careerBox(careerFile, Object.keys(box.names || {}), seasonStartOf(today)) : null;
       const read = checkGamesPlayed(annotate(hist, { doc, box, model, teamNames: [T.city, T.nick, e.team].filter(Boolean), careers, quarter: await quarterLine(), people, notesDate: today, flowOf,
-        cbox, league, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
+        cbox, league, clutch, allTime, lastResults: lastSeason, past: lastSeason ? pastOf(e.team) : null, cup: cupSchedule,
         comebacks: comebacksOf(e.team), seenOf: (t) => seenBefore[keyOf(t)] || null }), gpRuns);   // 0.338.0: Game Flow's comebacks, to date a comeback the notes print with a wrong date   // 0.146.0; 0.203.0 quarter lines
       // 0.49: closed past one-offs, filler, the other venue's stats and layout-garbled lines are trimmed (listed on the page).
       const { keep: lines, trimmed } = trimLines(read, { box, today, home: e.home, opp: e.opp });

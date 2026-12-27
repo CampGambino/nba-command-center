@@ -1080,7 +1080,7 @@ export function prepStoryLines(prep, teams, games, today) {
       // 0.263.0: what the ranking's two new parts read (briefing.js): the line's condition is met by tonight's game (a
       // situational split says which side tonight is on: `tonight`), and where its mark sits among the league's
       ...(l.applies === true || (l.kind === "sit" && typeof l.tonight === "string") ? { applies: true } : l.applies === false ? { applies: false } : {}), ...(l.out ? { out: l.out } : {}),
-      ...(l.near ? { near: l.near } : {}),   // 0.370.133: two checkpoints of one team a few days apart (overlaps.js rule R)
+      ...(l.kind === "vsopp" && l.opp ? { opp: l.opp } : {}), ...(l.near ? { near: l.near } : {}),   // 0.370.133: two checkpoints of one team a few days apart (overlaps.js rule R)
       ...(l.mate ? { mate: l.mate } : {}),   // 0.298.0: the teammate a "without" split is about, for tonight's injury report
       ...(l.listOnly ? { listOnly: true } : {}),   // 0.316.0: on the ranked list only, never in a game's card (tonightStorylines)
       ...(typeof l.stat === "string" ? { stat: l.stat } : {}) }));   // 0.264.0: the stat it is about, where the detector names one   // 0.208.6: was, so a reworded line keeps its first-seen date

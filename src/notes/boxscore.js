@@ -332,6 +332,7 @@ export function seasonCounts(text) {
     // the starting lineup" got "23 games played, not 10"): a stretch is not his season. N games "since" something, and N
     // games where the sentence also says "past / last / first N games (GP)", are a window, not a count of his games.
     const after = t.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    if (/^\s*(?:during|of) (?:the |his |their |a )/i.test(after)) continue;   // 0.370.140 (12/13 review, finding 2): "in 6 games during the Rockets current 7-game winning streak"
     if (/^\s+since\b/i.test(after) || new RegExp(`\\b(?:past|last|previous|first|final|next)\\s+${m[1]}\\s+(?:gp|games|contests|outings|appearances|starts)\\b`, "i").test(t)) continue;
     if (/starts/i.test(m[2])) add(+m[1], "starts", (row, k) => row[k.starter] === 1 && row[k.min] > 0);
     else add(+m[1], "games played", () => true);   // 0.285.0: countInSeason only looks at games he played, a few-seconds game included
@@ -448,6 +449,7 @@ const ONE_GAME = /\bcareer[- ]high\b|\bin a (?:single |regular[- ]season )?game\
 const QWORD = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4 };
 const MON_ABBR = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
 export const sayGame = (g) => `${MON_ABBR[+g.d.slice(5, 7) - 1]} ${+g.d.slice(8, 10)} ${g.home === false ? "at" : "vs."} ${g.opp}`;
+const flatText = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export function whenFeat(box, id, text, { quarter = null, anyNone = false } = {}) {
   if (!box?.games?.length || !id || !text || MONTH_DAY.test(text) || !ONE_GAME.test(text)) return null;
   if (/\baverag|\bper game\b|\bthis season\b.*\b(?:total|in all)\b|\bseason[- ]high\b(?![^.]*\bcareer\b)/i.test(text)) return null;
@@ -609,4 +611,16 @@ export function datedFromNotes({ box, text, near = null, playerId = null, before
   }
   return { d: near, how: "paragraph" };
 }
-
+/**
+ * 0.370.136 (the 12/19 and 12/21 reviews: the Lakers' "Reaves … in Friday's 131-116 win at Minnesota", 12/18, stamped "(12/16 vs. MIN)"):
+ * a date we add must fit what the sentence says of its game: the weekday, the score. -> true when it says neither.
+ */
+export function gameFits(text, g, row = null) {
+  if (!g) return true;
+  // 0.370.140 (the 12/16 review, finding 6: Dončić's "second career game with at least 45 points and 15 rebounds" dated 12/2, when he had
+  // 12 rebounds; it is 11/1): his numbers that night reach every mark of the feat
+  if (row) { const f = /\bgame with (?:at least )?((?:\d{1,2}\+? (?:points|rebounds|assists|steals|blocks)(?:, and |, | and )?){2,5})/i.exec(flatText(text)); if (f && [...f[1].matchAll(/(\d{1,2})\+? (points|rebounds|assists|steals|blocks)/gi)].some((x) => (row[{ points: "pts", rebounds: "reb", assists: "ast", steals: "stl", blocks: "blk" }[x[2].toLowerCase()]] || 0) < +x[1])) return false; }
+  const t = flatText(text), day = /\b(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day(?:['’]s|\s+night|\b)/i.exec(t), sc = /\b(\d{2,3})-(\d{2,3})(?: overtime| OT| home| road)? (?:win|loss|victory|defeat|triumph)\b/i.exec(t);
+  if (day && ["sun", "mon", "tues", "wednes", "thurs", "fri", "satur"][new Date(`${g.d}T12:00:00Z`).getUTCDay()] !== day[1].toLowerCase()) return false;
+  return !(sc && g.pf != null && Math.max(+sc[1], +sc[2]) >= 70 && (Math.max(g.pf, g.pa) !== Math.max(+sc[1], +sc[2]) || Math.min(g.pf, g.pa) !== Math.min(+sc[1], +sc[2])));
+}

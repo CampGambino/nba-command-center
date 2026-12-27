@@ -29,6 +29,7 @@
  *   closedYears      "Over a three-season span from 2021-22 through 2023-24, Landale was one of three players …"
  */
 import { gamesOf } from "./career.js";
+import { more } from "./countmore.js";
 
 const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10 };
 const num = (w) => NUM[String(w).toLowerCase()] ?? parseInt(String(w).replace(/,/g, ""), 10);
@@ -276,8 +277,8 @@ export function oldWindow(text, { box, cbox, playerId, quarter = null }) {
 }
 
 /** Runs last, on lines the other checks left with nothing said against the box scores. Mutates and returns the lines. */
-export function recount(lines, { box = null, cbox = null, league = null, today = null, quarter = null } = {}) {
-  const own = box?.team || null, thru = league?.through ? ` through ${md(league.through)}` : "";
+export function recount(lines, { box = null, cbox = null, league = null, today = null, quarter = null, clutch = null, allTime = null, lastResults = null } = {}) {
+  const cache = {}, own = box?.team || null, thru = league?.through ? ` through ${md(league.through)}` : "";
   for (const l of lines || []) {
     if (!l.text || l.pastSeason || l.wrongWho) continue;
     const cy = closedYears(l.text, today);
@@ -297,7 +298,11 @@ export function recount(lines, { box = null, cbox = null, league = null, today =
       if (br.now === br.said) { l.tag = `Active streak · ${br.now}`; l.hook = { text: "", live: true }; } else if (br.now > br.said) { l.tag = `Now ${br.now} straight`; l.hook = { text: `The notes are behind: the box scores have it at ${br.now} straight through ${md(br.last)}.`, live: true }; } else { l.tag = "Streak over"; l.hook = { text: `Not active: the box scores have ${br.now} through ${md(br.last)}, not ${br.said}.`, live: false }; }
       l.recounted = true; continue;
     }
-    if (l.countCheck || /check:|notes are behind/i.test(l.hook?.text || "")) continue;
+    // 0.370.140: the other counts a sentence makes (src/notes/countmore.js); a line of another season goes
+    const mo = more(l, { box, cbox, league, quarter, clutch, allTime, lastResults }, cache), behind = l.countCheck || /check:|notes are behind/i.test(l.hook?.text || "");
+    if (mo?.past) { l.pastSeason = { why: mo.past }; continue; }
+    if (mo && !(behind && l.hook?.text)) { l.hook = { text: mo.note, live: false }; if (mo.tag) l.tag = mo.tag; l.recounted = true; continue; }
+    if (behind) continue;
     const say = (note, tag = null, whole = false) => { l.hook = l.hook && !whole ? { ...l.hook, text: `${l.hook.text ? `${l.hook.text} ` : ""}${note}` } : { text: note, live: false }; if (tag) l.tag = tag; l.recounted = true; };
     const eg = everyGameTeams(l.text, league, l.team && typeof l.team === "string" ? l.team : own);
     if (eg && eg.ok && eg.have !== eg.said) { say(`Count check: ${eg.have === 1 ? "it is the only team" : `${eg.have} teams have`} ${eg.what}${thru} by the box scores (${eg.teams.join(", ")}), not ${eg.said}.`, eg.have === 1 ? "Only one this season" : `1 of ${eg.have} this season`); continue; }
@@ -315,7 +320,7 @@ export function recount(lines, { box = null, cbox = null, league = null, today =
       else { l.hook = { ...l.hook, text: ln.next.n === ln.have ? `Level with ${ln.next.name} at ${fmt(ln.have)}${thru}.` : `Leads ${ln.next.name} by ${fmt(ln.have - ln.next.n)} (${fmt(ln.have)} to ${fmt(ln.next.n)}${thru}).` }; l.recounted = true; }
       continue;
     }
-    const tt = teamTotal(l.text, league, own);
+    const tt = l.playerId && l.how === "named" ? null : teamTotal(l.text, league, own);   // 0.370.140: "Zion Williamson is ranked 12th … in total steals with 38" is his, not the team's
     if (tt && (tt.have !== tt.saidN || !fits(tt.place, tt.said))) { say(`${tt.have > tt.saidN ? "The notes are behind" : "Count check"}: the box scores have ${fmt(tt.have)} ${tt.word}, ${sayPlace(tt.place)}${thru}, not ${fmt(tt.saidN)} and ${ord(tt.said)}.`, `${tt.place.level > 1 ? "T-" : ""}${ord(tt.place.place)} in NBA`); continue; }
     const nt = needsTo(l.text, { box, cbox, playerId: l.playerId });
     if (nt) { say(nt.left <= 0 ? `The notes are behind: he passed ${fmt(nt.target)} on ${md(nt.on)} and has ${fmt(nt.have)} career ${nt.word}.` : `The notes are behind: the box scores have him at ${fmt(nt.have)} career ${nt.word}, ${fmt(nt.left)} from ${fmt(nt.target)}.`, null, true); continue; }

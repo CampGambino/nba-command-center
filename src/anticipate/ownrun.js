@@ -27,9 +27,9 @@ const sum = (gs, k) => gs.reduce((a, g) => a + (g[k] || 0), 0);
 export const OWN_KINDS = [
   { k: "nofta", z: "fta", say: "without a free throw attempt", least: "10 or more shots", chance: (g) => g.fga >= 10, zero: (g) => g.fta === 0, with: (gs) => `${sum(gs, "fga")} shots` },
   { k: "no3", z: "fg3m", say: "without a made three", least: "4 or more tries", chance: (g) => g.fg3a >= 4, zero: (g) => g.fg3m === 0, with: (gs) => `0-for-${sum(gs, "fg3a")}` },
-  { k: "noast", z: "ast", say: "without an assist", chance: (g) => g.min >= OWN.min, zero: (g) => g.ast === 0, with: (gs) => `${sum(gs, "min")} minutes` },
-  { k: "noreb", z: "reb", say: "without a rebound", chance: (g) => g.min >= OWN.min, zero: (g) => g.reb === 0, with: (gs) => `${sum(gs, "min")} minutes` },
-  { k: "under10", say: "in single digits", chance: (g) => g.min >= OWN.min, zero: (g) => g.pts < 10, with: (gs) => gs.map((g) => g.pts).join(" and ") + " points" },
+  { k: "noast", z: "ast", say: "without an assist", least: "20 or more minutes", chance: (g) => g.min >= OWN.min, zero: (g) => g.ast === 0, with: (gs) => `${sum(gs, "min")} minutes` },
+  { k: "noreb", z: "reb", say: "without a rebound", least: "20 or more minutes", chance: (g) => g.min >= OWN.min, zero: (g) => g.reb === 0, with: (gs) => `${sum(gs, "min")} minutes` },
+  { k: "under10", say: "in single digits", least: "20 or more minutes", chance: (g) => g.min >= OWN.min, zero: (g) => g.pts < 10, with: (gs) => gs.map((g) => g.pts).join(" and ") + " points" },
 ];
 /** His career before this season as game lines, oldest first. */
 export function careerGames(career, id) {

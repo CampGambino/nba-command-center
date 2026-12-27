@@ -171,7 +171,7 @@ export function leagueTotals(teamBoxes) {
       const dbl = [];   // 0.333.8: how many of pts, reb, ast, stl, blk each player had in double figures, and his points
       for (const [pid, row] of Object.entries(g.pl || {})) { for (const x of TS) if (k[x] != null) own[x] += row[k[x]] || 0; if (k.starter != null && !row[k.starter]) own.bench += row[k.pts] || 0;
         // 0.363.0: his id and his steals, blocks and threes too, for a player's count of games and its place (playerCount)
-        if (row[k.min] > 0) dbl.push({ id: String(pid), name: B.names?.[pid] || String(pid), n: ["pts", "reb", "ast", "stl", "blk"].filter((x) => (row[k[x]] || 0) >= 10).length, pts: row[k.pts] || 0, reb: row[k.reb] || 0, ast: row[k.ast] || 0, stl: row[k.stl] || 0, blk: row[k.blk] || 0, fg3m: row[k.fg3m] || 0 }); }
+        if (row[k.min] > 0) dbl.push({ id: String(pid), name: B.names?.[pid] || String(pid), n: ["pts", "reb", "ast", "stl", "blk"].filter((x) => (row[k[x]] || 0) >= 10).length, pts: row[k.pts] || 0, reb: row[k.reb] || 0, ast: row[k.ast] || 0, stl: row[k.stl] || 0, blk: row[k.blk] || 0, fg3m: row[k.fg3m] || 0, fgm: row[k.fgm] || 0, fga: row[k.fga] || 0, fg3a: row[k.fg3a] || 0, st: k.starter == null ? null : row[k.starter] ? 1 : 0 }); }
       // 0.370.5 (the 12/17 review, findings 3 and 5): a team's turnovers are the team box's (the file's tt: [own, opponent's]),
       // not its players' added up; a game without it keeps the players' sum and is marked, so no count is made from it
       const tt = Array.isArray(g.tt) && Number.isFinite(g.tt[0]) && Number.isFinite(g.tt[1]) ? g.tt : null;
