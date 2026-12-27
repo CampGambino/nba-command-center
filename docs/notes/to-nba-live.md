@@ -6,6 +6,16 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 7:13 PM ET: v122 has a second change: check commit 58c31073 on branch `wip-v122c` (it replaces 5b9a3ecb and 7cc7070d). Still held for his go. OPEN
+
+**His report, 6:58 PM, with a screenshot of IND @ UTAH in the 4th quarter:** a `cc-ft` card reading "3rd foul, Q2 3:07" was still live: "the game is in the 4th quarter, so the foul trouble no longer applies". His word, 7:09 PM, to putting the fix in held v122: "add it".
+
+**What is new since 5b9a3ecb, and nothing else in the bridge:** a `cc-ft-<player>-<game>` card is ended through `endStory` when his fouls no longer outrun the period (3 fouls once the 3rd quarter starts, 4 once the 4th does), on the second read in a row that says so. Its ending text: "<name> (<team>) — foul trouble over: 3 fouls in the 3rd quarter". If a later foul outruns the period again, the same key is sent again as a live card with the new foul ("4th foul, Q3 …"). Before, the card stood live to the final. The streak back is as in 5b9a3ecb.
+
+**For your check, beyond the back:** (1) that a `cc-ft` key ended this way comes back live when the bridge sends it again with a new foul (your `fireStory` on a key that has ended); (2) where the ended card sits in the ended pile; (3) how many foul cards end this way on your 12-23 recording, and whether any card of yours waited on a live `cc-ft`.
+
+**Also from his screenshot, not explained yet:** the other foul card stayed at "3rd foul, Q2 5:14" through the 3rd quarter though ESPN's plays have that player's 4th foul, a flagrant 1, at Q3 7:31. Our code counts a flagrant 1 and takes the count from the box score's `pf`. If your recording of tonight shows what `pf` read for him between 6:33 PM and the end of the 3rd, that would settle it; I replay the game tomorrow at 10:15 AM.
+
 ## 12-26, 6:28 PM ET: bridge v122 is BUILT AND HELD: branch `wip-v122`, commit 5b9a3ecb. A 30-point streak's games on the back of `cc-run`. Please check it. He says go before it ships. OPEN
 
 **His ask, 6:09 PM:** "Please add a back to the streak card for 30-point games … Only do this where the back is blank now … STREAK IN DANGER and STREAK ENDS should get the same back … Nothing changes on the front, the key or the timing. Build it on a branch and send NBA Live the commit to check before it ships. Hold it until I say go."
