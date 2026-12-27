@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.138 (2026-12-26): two of the user's rulings that 0.370.135 and 0.370.136 broke, put back
+
+- **What:** (1) No "regular-season" is added to a record over the last N meetings (`matchup.js`) or to a player's 30-point games against a team (`seasonlong.js`) when the two met in the playoffs since. (2) A find about a player listed Out goes only when it sets his own season against the league; his place within a group by totals stays (`briefing.js` `findsTonight`).
+- **Why:** his ruling of 12/18 ("the cavs in last 17 meetings is accurate since we don't compare regular season to postseason") and those of 12/8 and 12/14 (Boozer among the rookies stays while he is out). Claude built both changes from the reviews without reading the rulings first. The review rulings from 12/2 on were then read against 0.370.133 to 0.370.136: no other conflict found.
+- **Test:** 1 new in `tests/run.js`; three moved back to the ruled wording.
+- **Measured on 12/26, 0.370.136 against this:** 719 lines to 720: Darryn Peterson's place among the rookies is back; nothing else changes.
+
 ## 0.370.137 (2026-12-26): bridge v122: a 30-point streak's games on the back of its card; a foul card ends when the quarter catches up
 
 - **What:** `src/records/streakbars.js`: `runGames` gives a run of 30+ points (35+, 40+) its latest nine games, newest first, as `games` on the run in `featlive.json` (`[date, points, opponent, 1 home / 0 away]`); `careerGames` keeps an older season's opponent. `docs/bridge/cc-bridge.js` (`ptsRunBack`): the `cc-run` card of such a run has a back on all three of its forms (STREAK EXTENDED, STREAK IN DANGER, STREAK ENDS): the streak as the title, tonight's row with his points as they stand, the earlier games with date and vs or @ the opponent, "+ N more" past nine. The card's first run only. `var VERSION = 122`. `docs/NBA-LIVE.md` has it under v122.

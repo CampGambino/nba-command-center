@@ -17079,7 +17079,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.370.135 (12/7 to 12/23 reviews): Towns's run and the notes' telling of it, a player's games without a free throw by minutes and by games, and his teams' record and run against one opponent are one line each");
   const gm = (d, w, type = 2) => [d, "CLE", "DET", w ? 110 : 90, 100, type], H = (po) => ({ columns: ["date", "home", "away", "homeScore", "awayScore", "type", "neutral"], games: [...Array.from({ length: 14 }, (_, i) => gm(`${2018 + Math.floor(i / 2)}-12-0${1 + (i % 2)}`, i !== 3)), ...(po ? [gm("2025-05-01", 1, 3)] : [])] });
   const say = (po) => teamItems(H(po), {}, "DET", "CLE", "2026-12-26").map((i) => i.text).find((t) => / meetings with /.test(t)) || "";
-  ok(/in the last \d+ meetings with the Pistons/.test(say(true)) && say(true) === say(false) && !/regular[- ]season/.test(say(true)), "0.370.137 (his ruling of 12/18: \"we don't compare regular season to postseason\"): a record over the last meetings adds no \"regular-season\" when they met in the playoffs since", JSON.stringify([say(true), say(false)]));
+  ok(/in the last \d+ meetings with the Pistons/.test(say(true)) && say(true) === say(false) && !/regular[- ]season/.test(say(true)), "0.370.138 (his ruling of 12/18: \"we don't compare regular season to postseason\"): a record over the last meetings adds no \"regular-season\" when they met in the playoffs since", JSON.stringify([say(true), say(false)]));
 }
 
 {
@@ -17133,7 +17133,7 @@ fs.mkdirSync(snapDir, { recursive: true });
 
 {
   const { findsTonight } = await import("../src/anticipate/briefing.js"), F = [{ key: "find|more|1", player: "Luka Doncic", text: "4 games with 40+ points and 10+ assists" }, { key: "find|group|rookies|2", player: "Cameron Boozer", text: "among rookies this season, by totals" }, { key: "find|club|1+3", player: "Luka Doncic", members: ["Luka Doncic", "Trae Young"], text: "a club of two" }, { key: "find|more|4", player: "Trae Young", text: "playing" }];
-  ok(findsTonight(F, (l) => l.player !== "Trae Young").map((l) => l.key).join() === "find|group|rookies|2,find|club|1+3,find|more|4", "0.370.137 (his rulings of 12/8 and 12/14): an Out player's own feats against the league are off the list; his place among the rookies by totals is on it");
+  ok(findsTonight(F, (l) => l.player !== "Trae Young").map((l) => l.key).join() === "find|group|rookies|2,find|club|1+3,find|more|4", "0.370.138 (his rulings of 12/8 and 12/14): an Out player's own feats against the league are off the list; his place among the rookies by totals is on it");
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");

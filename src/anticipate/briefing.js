@@ -239,7 +239,7 @@ export function briefing({ all, games = [], stars = {}, nationalGames = new Set(
 
 /** A line's words without the status the storylines add behind it ("… · questionable tonight"). */
 export const sameLine = (text) => String(text || "").replace(/ · (?:questionable|probable|doubtful) tonight$/i, "").trim();
-/** 0.370.136, 0.370.137: a find that sets an Out player's own season against the league is off the list ("Luka Dončić has 4 games with 40+
+/** 0.370.136, 0.370.138: a find that sets an Out player's own season against the league is off the list ("Luka Dončić has 4 games with 40+
  *  points and 10+ assists this season. Every other player combined has 1"; his ruling of 12/14); his place within a group by totals stays
  *  ("Cameron Boozer among rookies this season, by totals …"; his rulings of 12/8 and 12/14), and so does a club of several players. */
 export const findsTonight = (finds, out) => (finds || []).filter((l) => !l.player || /^find\|group\|/.test(l.key || "") || (l.members?.length || 0) > 1 || !out(l));
