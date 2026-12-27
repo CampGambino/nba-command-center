@@ -4185,7 +4185,7 @@ await bridgeChecks(ok, root);
   for (let i = 0; i < 16; i++) { const bw = ![1, 4, 8].includes(i); G.push([`20${18 + Math.floor(i / 2)}-0${(i % 2) + 1}-15`, "BOS", "NYK", bw ? 110 : 100, bw ? 100 : 110, 2]); }
   for (let i = 0; i < 4; i++) G.push([`2025-05-0${i + 1}`, "NYK", "BOS", 101, 99, 3]);
   const t1 = M.teamItems({ games: G.sort((a, b) => (a[0] < b[0] ? -1 : 1)) }, {}, "NYK", "BOS", "2026-11-13");
-  ok(t1.some((i) => /are 13-3 in the last 16 regular-season meetings/.test(i.text)) && !t1.some((i) => /in the last 10 meetings/.test(i.text)) && !t1.some((i) => /2024-25 playoffs/.test(i.text)),
+  ok(t1.some((i) => /are 13-3 in the last 16 meetings/.test(i.text)) && !t1.some((i) => /in the last 10 meetings/.test(i.text)) && !t1.some((i) => /2024-25 playoffs/.test(i.text)),
     "matchups: a one-sided run reaches back past 10 meetings (13-3 in the last 16); a series from two playoffs ago isn't shown", JSON.stringify(t1.map((i) => i.text)));
   const G2 = G.concat(Array.from({ length: 4 }, (_, i) => [`2026-05-0${i + 1}`, "BOS", "NYK", 105, 95, 3]));
   const t2 = M.teamItems({ games: G2.sort((a, b) => (a[0] < b[0] ? -1 : 1)) }, {}, "NYK", "BOS", "2026-11-13");
@@ -15109,7 +15109,7 @@ fs.mkdirSync(snapDir, { recursive: true });
   const L = S.defenseLines({ pg, rows, names: { 1: "Ant Edge", 2: "Two Times", 3: "Once Only" }, slate: [{ away: "MIN", home: "UTA" }], logs }).filter((l) => /^rep30\|/.test(l.key));
   const T = L.map((l) => l.text);
   const sig = (l) => [...O.claimSigs(l)].find((x) => /\|vs30\|/.test(x));
-  ok(T.includes("Ant Edge has scored 30+ in each of his last 4 regular-season games against UTA, going back to 1/30/25")
+  ok(T.includes("Ant Edge has scored 30+ in each of his last 4 games against UTA, going back to 1/30/25")
     && T.includes("Two Times has scored 30+ in 2 of his 4 games against UTA since the start of last season")
     && !T.some((t) => /^Once Only/.test(t)) && L.length === 2 && L[0].score === 3.9
     && sig({ kind: "vsopp", team: "MIN", player: "Ant Edge", opp: "UTA", key: "rep30|1|UTA", text: "x" }) === sig({ kind: "vsopp", team: "MIN", player: "Ant Edge", opp: "UTA", key: "vsopp|1|UTA|pts30", text: "y" }),
@@ -17079,7 +17079,7 @@ fs.mkdirSync(snapDir, { recursive: true });
     "0.370.135 (12/7 to 12/23 reviews): Towns's run and the notes' telling of it, a player's games without a free throw by minutes and by games, and his teams' record and run against one opponent are one line each");
   const gm = (d, w, type = 2) => [d, "CLE", "DET", w ? 110 : 90, 100, type], H = (po) => ({ columns: ["date", "home", "away", "homeScore", "awayScore", "type", "neutral"], games: [...Array.from({ length: 14 }, (_, i) => gm(`${2018 + Math.floor(i / 2)}-12-0${1 + (i % 2)}`, i !== 3)), ...(po ? [gm("2025-05-01", 1, 3)] : [])] });
   const say = (po) => teamItems(H(po), {}, "DET", "CLE", "2026-12-26").map((i) => i.text).find((t) => / meetings with /.test(t)) || "";
-  ok(/in the last \d+ regular-season meetings with the Pistons/.test(say(true)) && /in the last \d+ meetings with the Pistons/.test(say(false)), "0.370.135 (12/18 review): a record over the last meetings says it is the regular season's when they met in the playoffs since", JSON.stringify([say(true), say(false)]));
+  ok(/in the last \d+ meetings with the Pistons/.test(say(true)) && say(true) === say(false) && !/regular[- ]season/.test(say(true)), "0.370.137 (his ruling of 12/18: \"we don't compare regular season to postseason\"): a record over the last meetings adds no \"regular-season\" when they met in the playoffs since", JSON.stringify([say(true), say(false)]));
 }
 
 {
@@ -17129,6 +17129,11 @@ fs.mkdirSync(snapDir, { recursive: true });
     && cg[9]?.[0]?.opp === "OKC" && cg[9][0].home === true,
     "a 30-point run's games for the card's back (0.370.137): the latest nine, newest first, each with date, points, opponent and home or away; none for a run under 30 points or of another kind; an older season's game keeps its opponent",
     JSON.stringify([g30?.length, g30?.[0], cg[9]?.[0]]));
+}
+
+{
+  const { findsTonight } = await import("../src/anticipate/briefing.js"), F = [{ key: "find|more|1", player: "Luka Doncic", text: "4 games with 40+ points and 10+ assists" }, { key: "find|group|rookies|2", player: "Cameron Boozer", text: "among rookies this season, by totals" }, { key: "find|club|1+3", player: "Luka Doncic", members: ["Luka Doncic", "Trae Young"], text: "a club of two" }, { key: "find|more|4", player: "Trae Young", text: "playing" }];
+  ok(findsTonight(F, (l) => l.player !== "Trae Young").map((l) => l.key).join() === "find|group|rookies|2,find|club|1+3,find|more|4", "0.370.137 (his rulings of 12/8 and 12/14): an Out player's own feats against the league are off the list; his place among the rookies by totals is on it");
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
