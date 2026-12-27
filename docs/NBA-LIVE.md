@@ -362,6 +362,10 @@ given (NBA Live's session, 12/7: both hold, and it will say before either change
   career downloads behind them go once it has checked this version. Until NBA Live says they are gone, everything
   under "The streak card, a key NBA Live relies on" stands.** Not in v120: on a playoff night the bridge sends no
   streak card.
+  **v123 (0.370.139; the user, 12/26: "I don't need a full line for an extended streak"):** the `sub` of a STREAK
+  EXTENDED card (`cc-run`, `cc-streak`) carries only the numbers the run is about ("Command Center · 4 stl"); a
+  double-double or triple-double run keeps points, rebounds and assists. Nothing else on the card changes.
+
   **v122 (0.370.137; the user, 12/26, 6:09 PM: "Please add a back to the streak card for 30-point games"):**
   `cc-run-<player>-<game>` carries `backHtml` when its first run is 30+ points, 35+ or 40+ and the run file has the
   run's games: a title ("🔥 5 straight games with 30+ points"), tonight's row in bold with his points as they stand
