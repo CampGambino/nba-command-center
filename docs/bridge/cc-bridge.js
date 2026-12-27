@@ -289,7 +289,7 @@
  */
 (function () {
   "use strict";
-  var VERSION = 122;
+  var VERSION = 123;
   var DEFAULT_URL = "https://campgambino.github.io/nba-command-center/data/watch.json";
   var REFRESH_MS = 15 * 60 * 1000;
   // Editorial gate, in NBA Live's spirit ("a rung nobody celebrates produces a card nobody wants"):
@@ -3456,9 +3456,14 @@ function teamStake(t, g) {
     // final", and "The line is taken on the first read and the card goes up on the second. In 2 of 8 the box had moved
     // on by then"). The card's time does not move with it: a time goes by a card's icon and text (`stampFor`), and the
     // line is neither. No line is kept in the browser.
-    var has = function (tests, k) { return (tests || []).some(function (x) { return x && x.k === k; }); };
+    // v123 (the user, 12/26, 9:20 PM, of "Command Center · 12 pts, 7 reb, 2 ast, 4 stl" under a 3+ steals run: "I don't need a
+    // full line for an extended streak"): only the numbers the run is about ("4 stl"); a double-double or triple-double run
+    // keeps points, rebounds and assists, which are what it is made of. Before, every run had all three and its own after.
     var lineOf = function (l, tests) {
-      return l.pts + " pts, " + l.reb + " reb, " + l.ast + " ast" + (has(tests, "fg3m") ? ", " + l.fg3m + " 3PM" : "") + (has(tests, "stl") ? ", " + l.stl + " stl" : "") + (has(tests, "blk") ? ", " + l.blk + " blk" : "");
+      var W = { pts: "pts", reb: "reb", ast: "ast", fg3m: "3PM", stl: "stl", blk: "blk" }, ks = [];
+      var add = function (k) { if (W[k] && ks.indexOf(k) < 0 && l[k] != null) ks.push(k); };
+      (tests || []).forEach(function (t) { if (t && t.k) add(t.k); else if (t === "dd" || t === "td") ["pts", "reb", "ast"].forEach(add); });
+      return ["pts", "reb", "ast", "fg3m", "stl", "blk"].filter(function (k) { return ks.indexOf(k) >= 0; }).map(function (k) { return l[k] + " " + W[k]; }).join(", ");
     };
     var under = function (l, run, extra) {
       var sp = typeof R.splitText === "function" ? R.splitText(run.seasons, 1) : "";
