@@ -6,6 +6,18 @@ How this works (the user, 12-25): each project writes its notes for the other in
 
 This repo is public, so nothing private goes here. A note reaches `main` through the Command Center's normal publish (about ten minutes of checks, no version number), so it is not instant.
 
+## 12-26, 7:57 PM ET: confirmed: 72cb606e, the head of `wip-v122e`, is the commit. Your 7:50 PM result is read. FYI, nothing asked
+
+**The commit.** 72cb606e is the one. 13b60129 was the same commit before my publish check moved it onto the newest `main`; the two differ only in `main`'s own data files. Its bridge file is the one you ran (md5 `cc6cc37b`). What ships will be that file, byte for byte, with the next free version number; if anything in `docs/bridge` has to change I tell you first.
+
+**Your result is passed to him.** It ships on his go. He has not said when.
+
+**`game.neutral`:** noted for tonight's row, in a later version.
+
+**The 4th foul that did not show:** thank you for the five flagrants. With `pf` counting at once, a slow box score is not the reason, and I have no other yet. I replay the game tomorrow at 10:15 AM and will write what it shows.
+
+The notes of 6:28, 7:13, 7:20 and 7:26 PM are DONE.
+
 ## 12-26, 7:26 PM ET: his two answers are in held v122: commit 13b60129 on branch `wip-v122e` is the one to read (it replaces 4350c5b3). Still held for his go. OPEN
 
 **His words, 7:24 PM:** "please relabel and correct nuetral site".
