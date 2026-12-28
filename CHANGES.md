@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.152 (2026-12-28): a comparison card leads with its gap
+
+- **What:** `docs/index.html` `tileNum(l)`: every home-page tile drawn as a comparison has a big number, the gap in its first row (this column against the other) with its sign and the stat's name: "+7.3 points a game", "−3.2 rebounds a game". A rate's gap is said in percentage points ("+24.0 percentage points, FG%"; `GAP_PCT` has the short names), so it is not read as 24% more. The gap is worked from the two numbers as the card prints them, and there is no number when they print the same. A tile that shows its sentence is unchanged.
+- **Why:** the user, 12/28, 3:24 AM, after 0.370.151 took the wrong number off: "is 33.0 stand out or a +7.3 fine? what do you surmize?"; shown the card both ways and Claude's pick of the gap, 3:59 AM: "im good with that. the percentage gap can read differently if it's percevieved awkward". The level is already on the card one line down; the gap is the reason the card exists and the one number he would otherwise work out.
+- **Test:** the 0.370.151 test rewritten on the page's own function: his card reads "+7.3 points a game" with or without a shooting row, a field-goal card "+24.0 percentage points, FG%", a drop has a minus sign, two sides that print the same have no number, 33.04 against 25.66 is +7.3 as printed, a line with no comparison keeps its number. Suite without the notes PDFs 2,034 passed, 0 failed.
+- **Measured:** the 431 lines of the 12/28 page: all 79 comparison lines get a gap (56 had no big number, 16 had one of the card's own numbers, 7 had the wrong one before 0.370.151); the 352 others keep the number they had. The order of the page is untouched.
+- **Unproven / not done:** the number is not coloured (up is not always good: turnovers). A big gap over a few games looks firmer than it is; the games are on the card in small print. Whether "percentage points, FG%" reads well to him.
+
 ## 0.370.151 (2026-12-28): a comparison card's big number is one the card shows
 
 - **What:** `docs/index.html`, new `tileNum(l)`: a home-page tile drawn as a comparison (a heading and two columns) keeps the big number over it only when the card shows that number too, as a value in one of its rows or a count in its heading, column labels or footnote; otherwise the tile has no big number, like most comparison tiles. A tile that shows its sentence is unchanged.

@@ -632,14 +632,16 @@ function bigNum(t) {
 }
 // 0.370.151 (the user, 12/28/26, of "42.4%" standing over Devin Booker's points with and without Dillon Brooks: "the big number
 // doesn't match anything in the note"): a line drawn as a comparison shows its rows, not its sentence, so its tile's number has
-// to be one the card shows: a value in a row, or a count in its heading, column labels or footnote. The sentence still carries
-// the shooting that the card leaves out as noise (0.370.127), and that was the number.
+// to come from the card. 0.370.152 (the user, 12/28, shown the card with "33.0" and with "+7.3": "im good with that. the
+// percentage gap can read differently if it's percevieved awkward"): the number is the gap in the card's first row, this
+// column against the other, with its sign: "+7.3 points a game". A rate's gap is said in percentage points, so "+24.0" over
+// 58.3% against 34.3% is not read as 24% more. No number when the two sides round to the same.
+const GAP_PCT = { fg: "FG%", fg3: "3PT%", ft: "FT%", usg: "usage", ts: "TS%" };
 function tileNum(l) {
-  const n = bigNum(l.text), c = l.cmp; if (!n || !c?.rows?.length) return n;
-  const f = (r, v) => (r.pct ? `${v.toFixed(1)}%` : v.toFixed(1));
-  if (c.rows.some((r) => f(r, r.now) === n[0] || f(r, r.was) === n[0])) return n;
-  const said = [c.head, c.now, c.was, c.sub].join(" "), at = said.indexOf(n[0]);
-  return at >= 0 && !/[\d.]/.test(said[at - 1] || "") && !/[\d.%]/.test(said[at + n[0].length] || "") && !n[0].endsWith("%") ? n : null;
+  const r = l.cmp?.rows?.[0]; if (!r) return bigNum(l.text);
+  const d = Math.round((+r.now.toFixed(1) - +r.was.toFixed(1)) * 10) / 10; if (!Number.isFinite(d) || !d) return null;   // of the two numbers as the card prints them
+  const n = `${d > 0 ? "+" : "\u2212"}${Math.abs(d).toFixed(1)}`, what = String(r.l || "");
+  return [n, r.pct ? `percentage points, ${GAP_PCT[r.k] || what.replace(/\s*%$/, "").toLowerCase()}` : what.charAt(0).toLowerCase() + what.slice(1)];
 }
 // 0.206.0 (the Screwball list: "clicking on a stat brings up a table with the information"): a line with a table behind it
 // (briefing.json's tb, docs/data/tables.json) has a "table" button that opens it under the line

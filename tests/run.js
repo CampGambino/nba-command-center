@@ -17352,16 +17352,20 @@ fs.mkdirSync(snapDir, { recursive: true });
   // 0.370.151 (the user, 12/28/26, of "42.4%" over Devin Booker's points with and without Dillon Brooks: "the big number doesn't
   // match anything in the note"): a tile drawn as a comparison takes its number from what the card shows
   const ix151 = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), cut151 = (name) => { const i = ix151.indexOf(`function ${name}(`); return ix151.slice(i, ix151.indexOf("\n}\n", i) + 2); };
-  const { tileNum: tn151 } = new Function(`${cut151("bigNum")}; ${cut151("tileNum")}; return { tileNum };`)();
+  const { tileNum: tn151 } = new Function(`${ix151.match(/const GAP_PCT = [^\n]+/)[0]}; ${cut151("bigNum")}; ${cut151("tileNum")}; return { tileNum };`)();
   const text151 = "Devin Booker without Dillon Brooks: 33.0 points a game on 42.4% shooting (4 games); with him: 25.7 on 45.9% (27) (he has missed the last 4 games)";
   const cmp151 = (rows) => ({ head: "Devin Booker, without Dillon Brooks", now: "Without · 4 G", was: "With · 27 G", sub: "He has missed the last 4 games", rows });
-  const pts151 = { k: "pts", l: "Points a game", now: 33, was: 25.7 }, fg151 = { k: "fg", l: "FG%", now: 42.4, was: 45.9, pct: true };
-  ok(tn151({ text: text151, cmp: cmp151([pts151]) }) === null && tn151({ text: text151, cmp: cmp151([pts151, fg151]) })?.[0] === "42.4%" && tn151({ text: text151 })?.[0] === "42.4%"
-    && tn151({ text: "OKC has won 12 straight games", cmp: { head: "Oklahoma City", now: "Last 12 G", was: "Before", sub: "", rows: [pts151] } })?.[0] === "12"
-    && tn151({ text: "OKC has won 12 straight games", cmp: { head: "Oklahoma City", now: "Last 120 G", was: "Before", sub: "", rows: [pts151] } }) === null
+  const pts151 = { k: "pts", l: "Points a game", now: 33, was: 25.7 }, fg151 = { k: "fg", l: "Field goal %", now: 58.3, was: 34.3, pct: true };
+  // 0.370.152 (the user, 12/28, shown "33.0" and "+7.3" over the card: "im good with that. the percentage gap can read differently
+  // if it's percevieved awkward"): the gap in the card's first row, signed; a rate's gap in percentage points
+  ok(JSON.stringify(tn151({ text: text151, cmp: cmp151([pts151]) })) === '["+7.3","points a game"]' && JSON.stringify(tn151({ text: text151, cmp: cmp151([pts151, fg151]) })) === '["+7.3","points a game"]'
+    && JSON.stringify(tn151({ text: text151, cmp: cmp151([fg151]) })) === '["+24.0","percentage points, FG%"]' && tn151({ text: text151 })?.[0] === "42.4%"
+    && JSON.stringify(tn151({ text: "x", cmp: cmp151([{ k: "reb", l: "Rebounds a game", now: 9.3, was: 12.5 }]) })) === '["\u22123.2","rebounds a game"]'
+    && tn151({ text: "x", cmp: cmp151([{ k: "pts", l: "Points a game", now: 20.04, was: 19.96 }]) }) === null
+    && JSON.stringify(tn151({ text: "x", cmp: cmp151([{ k: "pts", l: "Points a game", now: 33.04, was: 25.66 }]) })) === '["+7.3","points a game"]'
     && /const n = tileNum\(l\), where = /.test(ix151),
-    "home page tiles (0.370.151): a tile drawn as a comparison shows a big number only when the card shows it too, in a row or as a count in its heading, column labels or footnote; \"42.4%\" from the sentence no longer stands over a card that has only points (the shooting row is left out as noise since 0.370.127); a line with no comparison keeps its number",
-    JSON.stringify([tn151({ text: text151, cmp: cmp151([pts151]) }), tn151({ text: text151, cmp: cmp151([pts151, fg151]) })]));
+    "home page tiles (0.370.151, 0.370.152): a tile drawn as a comparison leads with the gap in its first row, signed and named (\"+7.3 points a game\"), worked from the two numbers as the card prints them; a rate's gap is in percentage points; none when the two print the same; \"42.4%\" from the sentence no longer stands over a card that has only points; a line with no comparison keeps its number",
+    JSON.stringify([tn151({ text: text151, cmp: cmp151([pts151]) }), tn151({ text: text151, cmp: cmp151([fg151]) })]));
 }
 
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
