@@ -134,7 +134,7 @@ function milestoneLines(watch, teams, seasonGames = null, stars = null) {
           ? `${Number(i.target).toLocaleString("en-US")} ${i.scope} ${label}`
           : `${Number(i.target).toLocaleString("en-US")} ${label} ${SCOPE[i.scope] || ""}`.trim();
       const differ = unsure ? /notes say ([\d,]+), ESPN says ([\d,]+)/.exec((i.review || []).join(" ")) : null;
-      const whose = !unsure ? "" : differ ? ` (the team's notes say ${Number(differ[1].replace(/,/g, "")).toLocaleString("en-US")}, ESPN ${Number(differ[2].replace(/,/g, "")).toLocaleString("en-US")})` : i.origin === "espn" ? " (by ESPN's count; not in the team's notes)" : " (not confirmed)";
+      const whose = !unsure ? "" : i.differs ? ` (ESPN's count is ${Number(i.differs.espn).toLocaleString("en-US")}, NBA.com's ${Number(i.differs.nba).toLocaleString("en-US")})` : differ ? ` (the team's notes say ${Number(differ[1].replace(/,/g, "")).toLocaleString("en-US")}, ESPN ${Number(differ[2].replace(/,/g, "")).toLocaleString("en-US")})` : i.origin === "espn" ? " (by ESPN's count; not in the team's notes)" : " (not confirmed)";
       // 0.370.144: and what reaching it tonight would be a first for (watch.json `combo`, `pace`: the fewest games, the
       // youngest), which only the card at the foot of the page said
       const first = (i.combo?.when === "tonight" && i.combo.say) || (i.pace?.rule === "front" && i.pace.when === "tonight" && i.pace.say) || "";

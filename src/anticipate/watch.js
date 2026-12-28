@@ -299,6 +299,7 @@ export async function buildWatch({ team, notesDate, milestones, espn, today, sim
       ...(m.qualifier && m.board ? { board: m.board } : {}),   // 0.368.0: its printed rows, for the card's back (src/notes/parse.js boardOf)
       importance: imp.score, why: imp.reasons,
       status: m.status, checks: m.checks || [], tracking: t.status || null,
+      ...(m.second ? { second: m.second } : {}), ...(m.differs ? { differs: m.differs } : {}),   // 0.370.146: NBA.com's career count beside ESPN's (src/registry/secondcount.js)
       publishable: live && m.status === "ok" && t.status !== "disagrees",
       source: m.sources?.[0]?.text || null,
       ...(isMinorPass({ kind: m.kind, scope: m.scope, stat: m.stat, passing }) || (m.kind === "round" && ATTEMPTS.has(m.stat)) ? { minor: true } : {}),   // 0.64; 0.227.0 attempts

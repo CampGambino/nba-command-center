@@ -6,6 +6,7 @@ import path from "node:path";
 import { parseNotes } from "../notes/parse.js";
 import { buildWatch } from "../anticipate/watch.js";
 import { discoverMilestones } from "../registry/discover.js";
+import { loadNbaCareer, secondCount } from "../registry/secondcount.js";
 import { onCadence } from "../anticipate/cadence.js";
 
 /**
@@ -54,6 +55,7 @@ export function moveTraded(teams, roster, rosterNames = {}) {
 }
 
 export async function buildSite({ entries, games = [], uncounted = [], espn, nba = null, today, root, calibration = null, injuryFetch = null }) {
+  const nbaCareerCounts = loadNbaCareer(root), second = { same: 0, differ: 0, left: 0 };
   // Outside confirmations (Basketball Reference pages the user checked) settle a notes-vs-ESPN difference (0.72.4).
   let verified = null;
   try { verified = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "verified-totals.json"), "utf8")); } catch { /* none: nothing is settled */ }
@@ -123,6 +125,8 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
     // today's date: ESPN's totals are already current, nothing to roll forward.
     const found = await discoverMilestones({ team: e.team, espn, skip: watchItems, today });
     problems.push(...found.problems);
+    // 0.370.146: NBA.com's career count as a second source for a round number ESPN alone has (src/registry/secondcount.js)
+    { const sc = secondCount(found.milestones, nbaCareerCounts, today); second.same += sc.same; second.differ += sc.differ; second.left += sc.left; }
     if (found.milestones.length) {
       const w2 = await buildWatch({ team: e.team, notesDate: today, milestones: found.milestones, espn, nba, today, report, rivalOf });
       reports.push({ ...w2, origin: "espn" });
@@ -171,6 +175,7 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
         reached: !!i.reached, stale: !!i.stale, note: i.note ?? null,
         ...(i.minor ? { minor: true } : {}),   // 0.64: a pass to a place not worth saying (src/records/notable.js)
         ...(i.siteOnly ? { siteOnly: true } : {}),   // 0.142: a site line, never an NBA Live card
+        ...(i.second ? { second: i.second } : {}), ...(i.differs ? { differs: i.differs } : {}),   // 0.370.146: NBA.com's career count beside ESPN's
       };
     });
     teams.push({ ...base, opponent: parsed?.meta.opponent ?? null, notesDate: parsed?.meta.gameDate ?? null, tonightGame, problems, items,
@@ -198,5 +203,6 @@ export async function buildSite({ entries, games = [], uncounted = [], espn, nba
   }
   fs.mkdirSync(path.join(root, "data"), { recursive: true });
   fs.writeFileSync(path.join(root, "data", `predictions-${today}.json`), JSON.stringify({ today, reports }, null, 1));
+  console.log(`second count (NBA.com career totals${nbaCareerCounts ? `, season file of ${nbaCareerCounts.day}` : ": files not found"}): ${second.same} ESPN-only milestones confirmed, ${second.differ} differ, ${second.left} left as they were`);
   return { site, reports };
 }

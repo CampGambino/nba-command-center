@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.146 (2026-12-27): an ESPN-only career milestone is confirmed when NBA.com's career count is the same
+
+- **What:** new `src/registry/secondcount.js` (`loadNbaCareer`, `nbaCareer`, `secondCount`), called in `src/site/build.js` on the round numbers found from ESPN's career totals alone. NBA.com's count is its totals through last season (0.370.145's table) plus this season's nightly totals. Equal: the milestone is confirmed like one the team's notes print (`status` ok, `second: "nba"`), so it is in the lists, the ranked lines and NBA Live's cards as any confirmed milestone is. Different, with NBA.com's file of today: it stays held and says both numbers ("ESPN's count is 3,288, NBA.com's 3,290"). An older NBA.com file, a stat its table lacks, or a name two players share changes nothing. The home page's chip reads "ESPN ✓ NBA.com ✓" or the two numbers. The build's log says the three counts.
+- **Why:** the user, 12/27, after the comparison of 0.370.145 (42 of 42 equal), to "Build the rule?": "sure". He was told a confirmed milestone can get an NBA Live pre-game card and live card.
+- **Test:** 2 new in `tests/run.js`. 2,025 checks without the notes PDFs.
+- **Measured on the 5:37 PM watch list of 12/27 with the real files:** of 45 ESPN-only milestones 42 confirmed, none differ, 3 left (players with no row in NBA.com's season file). Nine of the 42 were 50% or better that night: Towns 17,000 points, Adebayo 11,000, Grant's 800th game, Edey 1,000 points, Mykhailiuk 1,000 field goals, Champagnie 1,000 defensive rebounds, Raynaud, Jakucionis, Small.
+- **Unproven:** not run through a whole build (`scripts/tonight.js`) before publishing; the first build's log line and the first card in NBA Live are to be read on 12/28. The match is by name, not id. If the nightly NBA.com pull fails, these milestones go back to "by ESPN's count" for that day.
+
 ## 0.370.145 (2026-12-27): NBA.com's career totals through last season, a second count for a career milestone (the table only; no rule yet)
 
 - **What:** `tools/career-totals-nbacom.mjs` asks NBA.com for the table the nightly pull already reads (season totals), once for each season 2003-04 to 2025-26 (23 requests, run once a season by hand), and adds a player's seasons up by NBA.com's id. `src/data/career-totals-nbacom-2025-26.json`: one row for each of this season's 505 players. Nothing reads it yet.

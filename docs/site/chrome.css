@@ -2,6 +2,10 @@
    12/24; the Games timeframe on defenses.html, 12/26, on screen on three tabs where it did nothing). tools/check-pages.py
    now fails a page that shows anything marked hidden. */
 [hidden] { display: none !important; }
+/* 0.370.146: a dropdown is never wider than the screen. The teammates page's "out" list ran 9 px off a phone on a night its
+   pick read "Victor Wembanyama · 31.9 mpg · missed 3 · out tonight" (found by the page check, 12/27). */
+.controls label { max-width: 100%; min-width: 0; }
+.controls select { max-width: 100%; }
 /* The site's shared chrome (0.147.0, the redesign the user accepted 11/24: light mode, a grouped menu, search).
    Loaded by every page after its own styles. Light is the only look now (the user: "I prefer light mode"); each page's
    own light rules (formerly under prefers-color-scheme: light) now always apply. */

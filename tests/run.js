@@ -14748,6 +14748,27 @@ fs.mkdirSync(snapDir, { recursive: true });
     h.slice(0, 200));
 }
 
+// 0.370.146 (the user, 12/27, "sure" to the rule): an ESPN-only career round number is confirmed when NBA.com's career count
+// (its totals through last season plus this season's) is the same, says both numbers when they differ and NBA.com's file is
+// today's, and is left alone when the file is older, the stat is not NBA.com's, or two players share the name.
+{
+  const SC = await import("../src/registry/secondcount.js"), T8 = await import("../src/anticipate/tonight.js");
+  const prior = { cols: ["id", "name", "seasons", "first", "gp", "pts", "reb"], players: [["11", "Big Star", 11, "2015-16", 720, 16400, 7000], ["12", "José Niño Jr.", 3, "2023-24", 200, 2990, 800]] };
+  const now = { asOf: "2026-12-27T17:10:11.633Z", cols: ["id", "name", "team", "gp", "pts", "reb"], players: [["11", "Big Star", "NYK", 29, 597, 300], ["12", "Jose Nino", "MIA", 30, 300, 90], ["13", "New Kid", "UTA", 20, 95, 40], ["14", "Same Name", "LAL", 5, 10, 5], ["15", "Same Name", "BOS", 6, 12, 6]] };
+  const nba = SC.nbaCareer(prior, now), M = (o) => ({ team: "NYK", stat: "pts", label: "points", kind: "round", scope: "career", origin: "espn", status: "review", checks: ["from ESPN's career totals only (not in the team's notes); ESPN can differ from NBA.com by a few"], sources: [], ...o });
+  const ms = [M({ player: "Big Star", current: 16997, target: 17000 }), M({ player: "Jose Niño Jr.", current: 3288, target: 3300 }), M({ player: "New Kid", current: 95, target: 100 }), M({ player: "Same Name", current: 10, target: 100 }), M({ player: "Big Star", stat: "dd", current: 400, target: 401 }), M({ player: "Big Star", stat: "reb", current: 7300, target: 7500, origin: "notes", status: "ok", checks: [] })];
+  const r = SC.secondCount(ms, nba, "2026-12-27"), old = [M({ player: "Jose Nino", current: 3288, target: 3300 })], r2 = SC.secondCount(old, nba, "2026-12-28");
+  ok(nba.count("Big Star", "pts") === 16997 && nba.count("New Kid", "pts") === 95 && nba.count("Same Name", "pts") === null && nba.count("Big Star", "dd") === null && nba.day === "2026-12-27"
+    && JSON.stringify(r) === JSON.stringify({ same: 2, differ: 1, left: 2 }) && ms[0].status === "ok" && ms[0].second === "nba" && ms[0].checks.length === 0 && ms[2].status === "ok"
+    && ms[1].status === "review" && ms[1].checks[0] === "sources disagree: ESPN says 3288, NBA.com says 3290 (+2)" && ms[1].differs.nba === 3290
+    && ms[3].status === "review" && !ms[3].second && ms[4].status === "review" && !ms[5].second
+    && JSON.stringify(r2) === JSON.stringify({ same: 0, differ: 0, left: 1 }) && old[0].checks[0].startsWith("from ESPN") && SC.secondCount(ms.slice(3, 4), null, "2026-12-27").left === 1,
+    "second count (0.370.146): equal counts confirm an ESPN-only milestone; a difference is said only when NBA.com's file is today's; a shared name, a stat NBA.com lacks, a notes milestone and an older file change nothing", JSON.stringify([r, r2, ms.map((m) => [m.player, m.status, m.checks[0]])]));
+  const it = { player: "Jose Nino", espnId: "12", stat: "pts", label: "points", kind: "round", scope: "career", importance: 40, publishable: false, origin: "espn", tracking: "confirmed", status: "review", target: 3300, need: 12, pTonight: 0.6, differs: { espn: 3288, nba: 3290 } };
+  const c = T8.tonightCandidates({ watch: { today: "2026-12-27", games: [{ id: "1", awayTri: "MIA", homeTri: "ORL" }], teams: [{ team: "MIA", items: [it] }] }, prep: { lines: [] } }), l = (Array.isArray(c) ? c : c.all).find((x) => x.kind === "milestone");
+  ok(l?.text === "Jose Nino: 12 points from 3,300 career points (ESPN's count is 3,288, NBA.com's 3,290)" && l.siteOnly === true, "milestone lines (0.370.146): where ESPN and NBA.com differ the line says both numbers", l?.text);
+}
+
 // 0.370.145 (the user, 12/27: "what stats need to be confirmed?", "ok" to a second count from NBA.com): the career totals
 // through last season, from NBA.com, are a table of this season's players with the nightly pull's columns
 {
