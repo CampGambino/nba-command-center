@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.145 (2026-12-27): NBA.com's career totals through last season, a second count for a career milestone (the table only; no rule yet)
+
+- **What:** `tools/career-totals-nbacom.mjs` asks NBA.com for the table the nightly pull already reads (season totals), once for each season 2003-04 to 2025-26 (23 requests, run once a season by hand), and adds a player's seasons up by NBA.com's id. `src/data/career-totals-nbacom-2025-26.json`: one row for each of this season's 505 players. Nothing reads it yet.
+- **Why:** the user, 12/27, of the milestones that rest on ESPN's count alone: "what stats need to be confirmed?"; to looking into a second count from NBA.com: "sure"; to the 23-request pull and a comparison report: "ok".
+- **Test:** 1 new in `tests/run.js` (the table's shape, rebounds as offensive plus defensive, Towns's 11 seasons).
+- **Measured on the 5:37 PM watch list of 12/27 (totals entering that night), NBA.com's career count = this table + the nightly season totals:** of the 45 ESPN-only career round numbers, 42 could be compared and all 42 are equal (3 players have no NBA.com id on their item). Of 209 from the team notes, 194 compared, 184 equal; the 10 that differ are 1 apart (one is 2), and 6 of the 10 were already held because the notes and ESPN differ (NBA.com has ESPN's number for Sabonis's field goal attempts). Not in NBA.com's table: double-doubles, starts, minutes (10 items).
+- **Unproven / not done:** the rule that would call an ESPN-only milestone confirmed when NBA.com agrees is his to say and is not built. The table is as of the day it was pulled; a correction NBA.com makes later to a past season is not seen until the next pull.
+
 ## 0.370.144 (2026-12-27): a likely milestone we could not confirm has its line, and says what it would be a first for
 
 - **What:** `src/anticipate/tonight.js` `milestoneLines`: a round number or a pass that is not `publishable` (ESPN's count alone, or the notes and ESPN differ) had no line in the ranked lists, only a card in the Milestones part at the foot of the home page. At a 50% chance tonight or better it now has one, with whose count it is: "(by ESPN's count; not in the team's notes)" or "(the team's notes say 7,745, ESPN 7,746)". It is `siteOnly` and `unverified`: no NBA Live card is made of it. Any milestone line now ends "; tonight it would be the fewest games to …" when the watch list says reaching it tonight is a first (`combo`, `pace`). `UNVERIFIED` (0.5; 0.3 under a confirmed line; 0.4 up for a first) is Claude's. `src/records/chase.js`: a player whose team plays today has his next game dated today (`todayTeams`), where the date came from his rate of games.

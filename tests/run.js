@@ -14748,6 +14748,18 @@ fs.mkdirSync(snapDir, { recursive: true });
     h.slice(0, 200));
 }
 
+// 0.370.145 (the user, 12/27: "what stats need to be confirmed?", "ok" to a second count from NBA.com): the career totals
+// through last season, from NBA.com, are a table of this season's players with the nightly pull's columns
+{
+  const C = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "career-totals-nbacom-2025-26.json"), "utf8")), { NBA_COLS } = await import("../src/situations/statchanges.js");
+  const sums = NBA_COLS.filter((c) => !["id", "name", "team"].includes(c)), i = (c) => C.cols.indexOf(c), kat = C.players.find((r) => r[1] === "Karl-Anthony Towns");
+  ok(C.through === "2025-26" && C.cols.join() === ["id", "name", "seasons", "first", ...sums].join() && C.players.length >= 400 && C.players.every((r) => r.length === C.cols.length && /^\d+$/.test(r[0]) && r.slice(4).every((v) => Number.isInteger(v) && v >= 0))
+    && C.players.every((r) => (r[2] === 0) === (r[3] == null) && r[i("reb")] === r[i("oreb")] + r[i("dreb")] && r[i("fgm")] <= r[i("fga")])
+    && kat && kat[i("first")] === "2015-16" && kat[i("seasons")] === 11 && kat[i("pts")] > 16000 && kat[i("pts")] < 17000,
+    "NBA.com career totals (0.370.145): one row a player of this season with his sums through 2025-26; rebounds are offensive plus defensive; Towns's 11 seasons from 2015-16",
+    JSON.stringify([C.through, C.players.length, kat]));
+}
+
 // 0.370.144 (the user, 12/27, of Towns 3 points from 17,000: "was this in the command center? I don't think I see it, and it
 // would have been nice to know ahead of time, especially if he was close"): a likely milestone our sources could not confirm
 // has a line that says whose count it is, and a milestone that would be a first tonight says so.
