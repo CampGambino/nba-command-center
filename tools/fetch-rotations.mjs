@@ -208,4 +208,14 @@ if (!process.argv.includes("--no-scoring")) {
     if (A) { fs.writeFileSync(path.join(OUT, "advanced.json"), JSON.stringify(A)); console.log(`advanced: ${A.teams.rows.length} teams, ${A.players.rows.length} players from NBA.com`); }
     else console.log("advanced: NBA.com's dashboards could not be read; the last copy stands");
   } catch (e) { console.log(`advanced: ${e.message}; the last copy stands`); }
+  // 0.370.154 (the user, 12/28/26, to minutes and plus-minus on the Clutch page from NBA.com, "one more request in the
+  // nightly pull": "Ok. That works"): NBA.com's clutch table, one request, through the latest game day before today in New
+  // York, kept as <OUT>/clutch.json for the build (src/nba/clutch.js).
+  try {
+    const { clutchQuery, clutchTable } = await import("../src/nba/clutch.js"), { etDay } = await import("../src/et.js");
+    const today = etDay(Date.now()), through = rows(log, "LeagueGameLog").map((r) => r.GAME_DATE).filter((d) => d && d < today).sort().pop();
+    const T = through ? clutchTable(rows(await get(`https://stats.nba.com/stats/leaguedashplayerclutch?${clutchQuery(SEASON, through)}`, QUICK ? 1 : 3), "LeagueDashPlayerClutch"), { season: SEASON, through }) : null;
+    if (T) { fs.writeFileSync(path.join(OUT, "clutch.json"), JSON.stringify(T)); console.log(`clutch: ${T.players.length} players through ${through} from NBA.com`); }
+    else console.log("clutch: NBA.com's table could not be read; the last copy stands");
+  } catch (e) { console.log(`clutch: ${e.message}; the last copy stands`); }
 }

@@ -344,10 +344,19 @@ const seasonTot = (() => {
 })();
 const withSeason = (p) => (seasonTot[p.id] ? { ...p, season: seasonTot[p.id] } : p);
 // Clutch-time player totals for the Clutch page.
-const players = clutchPlayerTotals(rows, NAMES).map(nowTeam).map(withSeason);
+// 0.370.154 (the user, 12/28/26: "Is nba.com clutch stats the standard?" ... "Ok. That works"): minutes and plus-minus are
+// NBA.com's clutch table through its day plus our own count of the games since (src/nba/clutch.js); every other count is ours.
+const nbaClutch = await (async () => {
+  const { mergeNbaClutch } = await import("../src/nba/clutch.js");
+  let file = null; try { file = JSON.parse(fs.readFileSync(path.join(root, "history", "nbacom", SEASON, "clutch.json"), "utf8")); } catch { /* no table yet: ours stand */ }
+  const m = mergeNbaClutch(clutchPlayerTotals(rows, NAMES), file ? clutchPlayerTotals(rows.filter((g) => g.d > file.through), NAMES) : [], file, { season: SEASON, through });
+  console.log(m.nba ? `clutch: minutes and plus-minus from NBA.com's table through ${m.nba.through} for ${m.nba.taken} players, ours for ${m.nba.kept}` : "clutch: no NBA.com table for this season; minutes and plus-minus are our own count");
+  return m;
+})();
+const players = nbaClutch.players.map(nowTeam).map(withSeason);
 const { stretchOddities, ODD: STRETCH_ODD } = await import("../src/situations/stretchodd.js");
 const clutchOdd = stretchOddities(players, "clutch");
-fs.writeFileSync(path.join(root, "docs", "data", "clutch-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.cl).length, players, teams: clutchTeamTotals(rows, "cp"), odd: clutchOdd }));
+fs.writeFileSync(path.join(root, "docs", "data", "clutch-players.json"), JSON.stringify({ generatedAt: out.generatedAt, through, games: rows.filter((g) => g.cl).length, ...(nbaClutch.nba ? { nba: nbaClutch.nba } : {}), players, teams: clutchTeamTotals(rows, "cp"), odd: clutchOdd }));
 // 4th-quarter player totals (same shape as clutch).
 const q4 = clutchPlayerTotals(rows, NAMES, "q4").map(nowTeam).map(withSeason);
 const q4Odd = stretchOddities(q4, "q4");

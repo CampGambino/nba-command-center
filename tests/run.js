@@ -7709,6 +7709,37 @@ await bridgeChecks(ok, root);
     JSON.stringify([out.pre.map((p) => p.line), [wide153, near153, take153].map((p) => [p.line, p.lead, p.score])]));
 }
 
+// ---------- 0.370.154: the Clutch page's minutes and plus-minus are NBA.com's (the user, 12/28/26: "Ok. That works") ----------
+{
+  const NC = await import("../src/nba/clutch.js");
+  const q = new URLSearchParams(NC.clutchQuery("2026-27", "2026-12-27"));
+  const file = { asOf: "2026-12-28T09:00:00Z", season: "2026-27", through: "2026-12-27", cols: NC.CLUTCH_COLS,
+    players: [["1", "Ann Able Jr.", "AAA", 10, 50.5, 12, 40], ["2", "Bo Baker", "BBB", 8, 30.25, -6, 21], ["3", "Cy Cole", "CCC", 5, 20, 3, 30], ["4", "Di Dane", "DDD", 4, 9, 1, 5], ["5", "Di Dane", "EEE", 2, 3, 0, 1], ["6", "Ed Else", "FFF", 1, 0, 0, 0]] };
+  const own = [{ id: "a", name: "Ann Able", gp: 11, unsureGames: 2, sec: 3120, min: 52, pm: 15, pts: 46 }, { id: "b", name: "Bo Baker", gp: 8, sec: 1770, min: 29.5, pm: -5, pts: 22 },
+    { id: "c", name: "Cy Cole", gp: 5, sec: 1140, min: 19, pm: 2, pts: 35 }, { id: "d", name: "Di Dane", gp: 4, sec: 528, min: 8.8, pm: 1, pts: 5 }, { id: "f", name: "Fay Fox", gp: 1, sec: 60, min: 1, pm: 2, pts: 2 }];
+  const late = [{ id: "a", name: "Ann Able", gp: 1, unsureGames: 1, sec: 180, min: 3, pm: 4, pts: 6 }];
+  const m = NC.mergeNbaClutch(own, late, file, { season: "2026-27", through: "2026-12-28" }), by = Object.fromEntries(m.players.map((p) => [p.id, p]));
+  const off = (f, o) => NC.mergeNbaClutch(own, [], f, o).nba;
+  ok(q.get("DateTo") === "12/27/2026" && q.get("ClutchTime") === "Last 5 Minutes" && q.get("PointDiff") === "5" && q.get("AheadBehind") === "Ahead or Behind" && q.get("PerMode") === "Totals" && q.get("Season") === "2026-27"
+    && by.a.min === 53.5 && by.a.pm === 16 && by.a.sec === 3210 && by.a.unsureGames === 1 && by.a.pts === 46 && by.a.gp === 11 && JSON.stringify(by.a.own) === "[52,15]"
+    && by.b.min === 30.25 && by.b.pm === -6 && !("unsureGames" in by.b) && by.b.pts === 22
+    && by.c.min === 19 && by.c.pm === 2 && !by.c.own && by.d.min === 8.8 && !by.d.own && by.f.min === 1 && !by.f.own
+    && m.nba.taken === 2 && m.nba.kept === 3 && m.nba.through === "2026-12-27" && m.players.map((p) => p.id).join("") === "abcdf"
+    && off(null, { season: "2026-27", through: "2026-12-28" }) === null && off({ ...file, season: "2025-26" }, { season: "2026-27", through: "2026-12-28" }) === null
+    && off(file, { season: "2026-27", through: "2026-12-26" }) === null
+    && NC.clutchTable([{ PLAYER_ID: 1 }], { season: "2026-27", through: "2026-12-27" }) === null
+    && NC.clutchTable(Array.from({ length: 120 }, (_, i) => ({ PLAYER_ID: i, PLAYER_NAME: "N" + i, TEAM_ABBREVIATION: "AAA", GP: 1, MIN: 1.23456, PLUS_MINUS: -2, PTS: 3 })), { season: "2026-27", through: "2026-12-27", asOf: "x" }).players[5].join() === "5,N5,AAA,1,1.23,-2,3",
+    "clutch (0.370.154): a player's minutes and plus-minus are NBA.com's table through its day plus our count of his games since (50.5 + 3 minutes, 12 + 4), with our own kept beside them and the unsure mark only for an unsure game since; his points, games and order stay ours; a player 5 points from NBA.com's row, one of two with a name on NBA.com, and one NBA.com does not list keep our count; no table, another season's or one dated after our games changes nothing; the request is the last 5 minutes within 5, totals, through the day given",
+    JSON.stringify([m.nba, m.players.map((p) => [p.id, p.min, p.pm, p.unsureGames ?? 0])]));
+  const frS = fs.readFileSync(path.join(root, "tools", "fetch-rotations.mjs"), "utf8"), sitS = fs.readFileSync(path.join(root, "scripts", "situations.js"), "utf8"), chS = fs.readFileSync(path.join(root, "docs", "clutch.html"), "utf8");
+  const pub = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "clutch-players.json"), "utf8"));
+  ok(/filter\(\(d\) => d && d < today\)\.sort\(\)\.pop\(\)/.test(frS) && /leaguedashplayerclutch\?\$\{clutchQuery\(SEASON, through\)\}/.test(frS) && /path\.join\(OUT, "clutch\.json"\)/.test(frS)
+    && /clutchPlayerTotals\(rows\.filter\(\(g\) => g\.d > file\.through\), NAMES\)/.test(sitS) && /minutes and \+\/- are NBA\.com's/.test(chS)
+    && (!pub.nba || (pub.nba.through <= pub.through && pub.players.filter((p) => p.own).length === pub.nba.taken && pub.players.every((p) => !p.own || (p.min >= 0 && Math.abs(p.sec - p.min * 60) < 0.06)))),
+    "clutch (0.370.154): the nightly pull asks for the table through the latest game day before today in New York and keeps it as clutch.json; the build adds our count of the games after that day; the page says whose the minutes and plus-minus are; on the published file every line marked as taken has NBA.com's minutes with seconds to match",
+    JSON.stringify(pub.nba || "no table on this build"));
+}
+
 // ---------- 0.163.0: the home-page review of 11/25 (20 screenshots): a misprinted notes date, last season's text, bench ranks, tags, labels ----------
 {
   const W = await import("../src/notes/watcher.js"), F = await import("../src/notes/facts.js"), N = await import("../src/notes/narrative.js");

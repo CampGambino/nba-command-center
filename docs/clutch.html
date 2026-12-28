@@ -318,7 +318,7 @@ function render() {
     else { t.w = x.q4?.won || 0; t.l = x.q4?.lost || 0; t.pm = (x.q4?.pf || 0) - (x.q4?.pa || 0); t.nGames = x.q4?.games || 0; }
   }
   $("modeKey").textContent = KEY[mode];
-  $("sub").textContent = `${P.games} ${mode === "clutch" ? "clutch games" : mode === "l2m" ? "games within 3 in the final two minutes" : "games"} through ${P.through} · ${P.players.length} players`;
+  $("sub").textContent = `${P.games} ${mode === "clutch" ? "clutch games" : mode === "l2m" ? "games within 3 in the final two minutes" : "games"} through ${P.through} · ${P.players.length} players${mode === "clutch" && P.nba ? ` · minutes and +/- are NBA.com's${P.nba.through < P.through ? ` through ${P.nba.through}, our count since` : ""}` : ""}`;   // 0.370.154
   // 0.370.132 (the user, 12/26: "the team clutch time and other standings tabs don't provide immediate takeaways or highlight
   // cells that are outliers"): the Teams table gets the league's row and its own marks, and a sentence that names them.
   // The record: the build's luck in clutch time (as the standings page marks it), else the chance a team with its season record
