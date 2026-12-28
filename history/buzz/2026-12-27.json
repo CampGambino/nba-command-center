@@ -1,0 +1,156 @@
+{
+ "id": "2026-12-27",
+ "date": "2026-12-27",
+ "generatedAt": "2026-12-28T13:17:59.488Z",
+ "searched": [
+  "AP game recaps for all 12 games (ESPN summary API, article.story)",
+  "Web searches: NBA.com Starting 5 for the night (no 2026-27 page for 12/27 turned up yet), Acuff and Topic coverage (only older games came back)"
+ ],
+ "summary": "A 12-game Sunday: Reaves 40 through illness, Maxey 39 with 7 threes, Harden tying Carmelo Anthony for 9th in 20-point games, the Cavs' 19th straight over Washington, the Knicks' 16th straight over Brooklyn, and Charlotte back from 22 down in Miami. Of 15 claims, 14 are true by our data and 1 reaches past it; the site or NBA Live had 12 of the 14, one was ordinary, and one was missed: Maxey sits 17 threes from 1,000.",
+ "items": [
+  {
+   "claim": "James Harden's 20-point night was the 796th of his career, tying Carmelo Anthony for 9th in NBA history",
+   "player": "James Harden",
+   "team": "CLE",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910196",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Career logs plus this season: 796 regular-season games of 20+ (29 last night; 13 of them this season). After the game: briefing top #4 'James Harden: 1 20-point game from passing Carmelo Anthony (No. 9) in NBA history'."
+  },
+  {
+   "claim": "Donovan Mitchell's 34 points were his eighth 30-point game this season",
+   "player": "Donovan Mitchell",
+   "team": "CLE",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910196",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 34 pts, 15 in the 4th. This season: 8 games of 30+. After the game: briefing (and prep) 'Donovan Mitchell has 8 games of 30+ points this season (34.4 a game in them)'."
+  },
+  {
+   "claim": "Trae Young was 2 of 12 through three quarters, then 7 of 9 (4 of 5 from three) in the fourth for 24 points and 13 assists",
+   "player": "Trae Young",
+   "team": "WAS",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910196",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 24 pts on 9-21, 13 ast; 4th-quarter line 19 pts, 7-9 FG, 4-5 3PT (so 2-12 before it). NBA Live: 15+ points in a quarter card."
+  },
+  {
+   "claim": "Cleveland has beaten Washington 19 straight times in the regular season, a franchise record, going back to 2022",
+   "team": "CLE",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910196",
+   "verdict": "true",
+   "ours": "found",
+   "note": "series.json: CLE 19 straight over WAS since 2/26/22 (last loss 12/30/21), the longest run by either side in the series (WAS best 13, 1972-74). Matchup box: CLE 19 straight over WAS since 2/26/22 (18 going in, before the game)."
+  },
+  {
+   "claim": "The Knicks beat the Nets for the 16th straight time; Brooklyn hasn't won the matchup since Jan. 28, 2023",
+   "team": "NYK",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910198",
+   "verdict": "true",
+   "ours": "found",
+   "note": "series.json: NYK 16 straight over BKN since 2/13/23, BKN's last win 1/28/23; the Knicks' longest run in the series. Matchup box (15 going in); before the game: briefing 'BKN notes: The Nets are 1-15 in their last 16 games against the Knicks, with the win coming on 1/28/23'."
+  },
+  {
+   "claim": "The win snapped the Knicks' four-game losing streak",
+   "team": "NYK",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910198",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: 4 straight losses overall and 5 straight at home before last night. Before the game: briefing 'NYK: lost 4 straight' and 'The Knicks have lost 5 straight at home (since 11/27)'. After: prep 'NYK ended a 5-game home losing streak (since 11/27) 12/27'."
+  },
+  {
+   "claim": "Charlotte came back from 22 points down (62-40 in the second quarter) to win in Miami, its second big road comeback this month",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910197",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Game Flow (flowstats.json by10): CHA came back from 22 down vs MIA 12/27; MIA's 22-point lead lost is in its list. NBA Live: 20+ lead lost card at the final."
+  },
+  {
+   "claim": "The Hornets are 8-1 in their last nine games",
+   "team": "CHA",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910197",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: 8-1 in the last 9 (13-18 overall). buzz-ordinary says the rule should speak (chance 0.002), and it did: after the game, prep 'CHA is 8-1 since 12/12; it went 2-16 in the 18 games before that'."
+  },
+  {
+   "claim": "Milwaukee lost its 10th straight game, 113-92 at Orlando",
+   "team": "MIL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910199",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Results: 10 straight losses. Before the game: briefing 'MIL: lost 9 straight'."
+  },
+  {
+   "claim": "San Antonio has won 11 of its last 12 and holds the league's best record at 28-6",
+   "team": "SAS",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910202",
+   "verdict": "true",
+   "ours": "ordinary",
+   "note": "Results: 11-1 in the last 12, 28-6 overall (the NBA's best). No line on the site says 11 of 12.",
+   "rule": "a 28-6 team shows a latest stretch as lopsided as 11-1 in 12 about 92 times in 100 when its results are shuffled; the line is made at 25 times in 100 or rarer"
+  },
+  {
+   "claim": "Austin Reaves's 40 points were the sixth 40-point game of his career, tying Magic Johnson for 11th-most in Lakers history",
+   "player": "Austin Reaves",
+   "team": "LAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910206",
+   "verdict": "can't check",
+   "ours": "n/a",
+   "note": "Reaves's own count checks out: 6 regular-season 40-point games in the career logs plus this season (40 pts, 9 ast last night). The Lakers list reaches Magic Johnson's career, before 2003-04. NBA Live's 40-PT GAME card fired for the 40."
+  },
+  {
+   "claim": "Tyrese Maxey scored a season-high 39 with a season-best seven 3-pointers in the win over the Clippers",
+   "player": "Tyrese Maxey",
+   "team": "PHI",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910205",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 39 pts, 7 threes, 8 ast. Streaks & outliers: 39 points season high (previous 38); 7 threes season high (previous 5)."
+  },
+  {
+   "claim": "Maxey needs 17 more 3-pointers to reach 1,000 for his career",
+   "player": "Tyrese Maxey",
+   "team": "PHI",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910205",
+   "verdict": "true",
+   "ours": "missed",
+   "note": "Career logs plus this season: 983 regular-season threes, 17 from 1,000. No line on the site names the coming milestone (records.json has his 76ers points chase only); NBA Live's milestone card fires only when 1,000 is reached.",
+   "cut": "Career milestones within reach: a line for every player within a few games' worth of a round career mark NBA Live tracks (threes every 500 from 1,000, points every 1,000, etc.), with how many he needs"
+  },
+  {
+   "claim": "The Lakers have won eight straight meetings with the Grizzlies",
+   "team": "LAL",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910206",
+   "verdict": "true",
+   "ours": "found",
+   "note": "series.json: LAL 8 straight over MEM since 11/13/24 (MEM's last win 11/6/24). Matchup box (7 going in)."
+  },
+  {
+   "claim": "Rudy Gobert had 17 points and 14 rebounds, his fifth straight double-double",
+   "player": "Rudy Gobert",
+   "team": "MIN",
+   "source": "AP recap",
+   "url": "https://www.espn.com/nba/recap/_/gameId/401910204",
+   "verdict": "true",
+   "ours": "found",
+   "note": "Box: 17 pts, 14 reb; double-doubles in 5 straight (since 12/18). Streaks & outliers (trends.json streaks): Gobert double-double, 5 games, his season best."
+  }
+ ]
+}
