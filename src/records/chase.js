@@ -45,6 +45,11 @@ export function chaseCalendar(start, end) {
 const seasonDays = (cal, a, b) => cal.reduce((x, [s, e]) => x + Math.max(0, Math.min(b, e) - Math.max(a, s)), 0);
 /** the day his k-th game from now falls on, at `gpd` of his games a calendar day in season; null past the calendar */
 const dayAfter = (cal, t0, k, gpd) => { let left = k / gpd, d = t0; for (const [s, e] of cal) { const a = Math.max(d, s); if (a > e) continue; if (e - a >= left) return a + Math.ceil(left); left -= e - a; d = e; } return null; };
+/** 0.370.144, 0.370.156: the day of his k-th game from now. A team that plays today has its next game today, and the ones
+ *  after it a game later than his rate of games would put them; one helper for single marks and for combinations (the
+ *  combinations were left on the old rule: Paul George's game 971 for "6,000 rebounds and 2,500 threes" was dated 12/31
+ *  on 12/28 with Boston playing that night). `t0`, and the answer, are day numbers; null past the calendar. */
+export const gameDay = (cal, t0, k, gpd, onToday) => { const kk = onToday ? k - 1 : k; return kk <= 0 ? t0 : dayAfter(cal, t0, kk, gpd); };
 
 /**
  * players: [{ id, name, team, dob, now: { g, tot }, prior: { g, tot } }] (now: before today's games; prior: before this season)
@@ -74,7 +79,7 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
     const push = (row, hardest) => { const ratio = hardest / rate[row.stat]; if (!(ratio <= CHASE_REACH)) return false; const needPer = row.need / (row.by === "games" ? row.room : row.gamesEst); rows.push({ ...row, needPer: r1(needPer), ratio: Math.round(ratio * 100) / 100, status: ratio <= 1 ? "on" : "close" }); return true; };
     // 0.370.144: a team that plays today has its next game today (Towns's game 750 was dated three days on, by his rate of games)
     const onToday = !!(todayTeams && p.team && todayTeams.has(p.team));
-    const proj = (k) => { const kk = onToday ? k - 1 : k, d = kk <= 0 ? t0 : dayAfter(cal, t0, kk, gpd); return { game: now.g + k, date: d == null ? null : iso(d) }; };
+    const proj = (k) => { const d = gameDay(cal, t0, k, gpd, onToday); return { game: now.g + k, date: d == null ? null : iso(d) }; };
     const soloFirst = new Set();
     for (const st of PACE_STATS) {
       if (!(rate[st] > 0)) continue;
@@ -91,7 +96,7 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
         }
         if (A.length && bDay != null) {
           const [a1, who, txt] = A[0], dl = bDay + a1 - 1, est = seasonDays(cal, t0, dl) * gpd;   // 0.370.105: the last day he is younger than the holder was
-          if (dl > t0 && est >= 1 && push({ key: `${p.id}|single|${st}|${m}|age`, ...b, kind: "single", what, by: "age", holder: who, rec: txt, from, deadline: iso(dl), gamesEst: Math.floor(est), proj: proj(k) }, b.need / est)) { const d = dayAfter(cal, t0, k, gpd); if (d != null && d <= dl) soloFirst.add(`${st}|${m}`); }
+          if (dl > t0 && est >= 1 && push({ key: `${p.id}|single|${st}|${m}|age`, ...b, kind: "single", what, by: "age", holder: who, rec: txt, from, deadline: iso(dl), gamesEst: Math.floor(est), proj: proj(k) }, b.need / est)) { const d = gameDay(cal, t0, k, gpd, onToday); if (d != null && d <= dl) soloFirst.add(`${st}|${m}`); }
         }
       }
     }
@@ -99,7 +104,7 @@ export function buildChases({ players, table, crossings = [], index = null, cal,
     // combinations: walk his next games at the average; at each mark a combination is made of, ask combo.js
     const tot = { ...now.tot }, seen = new Set();
     for (let k = 1; k <= CHASE_COMBO_AHEAD; k++) {
-      const d = dayAfter(cal, t0, k, gpd); if (d == null) break;
+      const d = gameDay(cal, t0, k, gpd, onToday); if (d == null) break;   // 0.370.156: as a single mark's game is dated
       for (const st of PACE_STATS) {
         const before = tot[st] || 0; tot[st] = before + rate[st];
         const step = BIG3.has(st) ? 1000 : 250;

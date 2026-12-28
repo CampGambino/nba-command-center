@@ -14438,6 +14438,13 @@ await bridgeChecks(ok, root);
       const one = (tt) => CH.buildChases({ players: [P({ now: { g: 27, tot: { ...zero, pts: 680 } } })], table: tbl, cal, today, ...(tt ? { todayTeams: new Set(tt) } : {}) }).find((r) => r.mark === 700 && r.by === "games");
       ok(one(["SAC"]).proj.game === one().proj.game && one(["SAC"]).proj.date <= one().proj.date && (one().proj.game !== 28 || one(["SAC"]).proj.date === today) && one(["LAL"]).proj.date === one().proj.date,
         "chase list (0.370.144): the projected date of a player's next game is today when his team plays today", JSON.stringify([one(["SAC"]).proj, one().proj, today]));
+      // 0.370.156 (the morning check of 12/28: Paul George's combination row dated 12/31 with Boston playing that night): one
+      // helper dates a game for single marks and combinations alike
+      const t0 = Math.floor(Date.parse(today) / 864e5), src156 = fs.readFileSync(path.join(root, "src", "records", "chase.js"), "utf8");
+      ok(CH.gameDay(cal, t0, 1, 0.4, true) === t0 && CH.gameDay(cal, t0, 1, 0.4, false) === t0 + 3 && CH.gameDay(cal, t0, 2, 0.4, true) === t0 + 3 && CH.gameDay(cal, t0, 2, 0.4, false) === t0 + 5
+        && (src156.match(/gameDay\(cal, t0, k, gpd, onToday\)/g) || []).length === 3 && !/const d = dayAfter\(cal, t0, k, gpd\)/.test(src156),
+        "chase list (0.370.156): a combination's projected game is dated as a single mark's is: his next game is today when his team plays today, and the game after it one game on; all three places a game is dated use the one helper",
+        JSON.stringify([CH.gameDay(cal, t0, 1, 0.4, true) - t0, CH.gameDay(cal, t0, 1, 0.4, false) - t0, CH.gameDay(cal, t0, 2, 0.4, true) - t0]));
     }
     ok(rows.length === 5 && c7 && c7.need === 87 && c7.left === 4 && c7.room === 3 && !c7.tieOnly && c7.holder === "George McGinnis" && c7.rec === 28 && c7.status === "close" && c7.needPer === 29 && c7.avg === 25.5 && c7.ratio === 1.14 && c7.kind === "single" && c7.team === "SAC"
       && c8.left === 8 && c8.room === 7 && c8.status === "close" && c9.left === 11 && c9.room === 10 && c9.status === "close" && by(1000, "games").status === "close" && !by(2000, "games")           // out of reach

@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.156 (2026-12-28): a combination chase is dated today when the team plays today
+
+- **What:** `src/records/chase.js`: new `gameDay`, the one place a player's k-th game from now is dated; the combination rows use it as the single-mark rows have since 0.370.144, and so does the test of whether a single mark by age comes before its deadline. A combination row's next game for a team that plays today is dated today, and its later games one game sooner.
+- **Why:** the morning check of 12/28 (10:50 AM, set to prove 0.370.144 on a full build): Paul George's row for "6,000 rebounds and 2,500 threes", 1 rebound away, said game 971 on 12/31 with Boston playing that night. 0.370.144 had changed the single marks only. Told to the user at 10:52 AM with "waiting on your go"; 10:57 AM: "Yes".
+- **Test:** 1 new: the helper's dates with and without a game today, and that all three places a game is dated call it. Suite without the notes PDFs 2,040 passed, 0 failed.
+- **Measured:** on the 10:34 AM file one row is affected (George's); the home page's line was already right ("tonight it would be ...").
+- **Unproven / not done:** the row's new date on a real build (the next one). The "youngest" side of a combination now takes his age on the same day, a few days sooner; no row changes place by it today.
+
 ## 0.370.155 (2026-12-28): the two leftovers of the 12/26 review, and review glitches still passing
 
 - **What:** (1) `src/situations/absences.js`: a team a player has left is not his team: once he is in a later box score for another team, the old team's row on Trends' Absences, its return line and its since-return line are not made (Trey Murphy III was listed with NOP; BKN since 12/13). (2) `docs/standings.html`, `situations.html`, `matchups.html`, Rest & back-to-backs, Teams view: a record by days of rest or against a tired opponent is marked by the Standings table's last-10 rule (the chance a team with its record goes that way over that many games: under 1 in 10 coloured, 1 in 100 strong) from `REST_MIN` 5 games (Claude's number), with a first sentence naming the marked ones. (3) `src/notes/facts.js` `tidy`: a typed double hyphen between words, a word broken at its hyphen ("double- doubles", "3- pointers"), two full stops after a bracket, "last last", a heading in spaced capitals ("P O I N T S", "F T %"), and "Game Recap" or "Date" joined to a player's sentence; `gapText`: a race gap is printed to the decimals of the numbers beside it ("1.0 behind HOU (17.8)").
