@@ -544,6 +544,9 @@ export function tableFor(line, tables, subjectNames) {
 }
 
 const fmt = (n, like = "") => (Number.isInteger(n) ? n.toLocaleString("en-US") : /^\./.test(like) ? n.toFixed(3).replace(/^0/, "") : String(n));
+/** 0.370.155 (the review of 12/20, finding 9: "1 behind HOU (17.8)" printed without a decimal): a gap between two printed
+ *  numbers is printed to their decimals, so a whole gap between tenths reads "1.0". Percentages written ".471" keep fmt's form. */
+export const gapText = (g, ...texts) => { const d = Math.max(0, ...texts.map((t) => (/^-?[\d,]+\.(\d+)%?$/.exec(String(t ?? "").trim()) || [0, ""])[1].length)); return d && Number.isInteger(g) ? g.toFixed(d) : fmt(g, texts[0]); };
 const WORD = { pts: "points", reb: "rebounds", ast: "assists", stl: "steals", blk: "blocks", stocks: "stocks", fg3m: "threes", fgpct: "from the field", fg3pct: "from three", ftpct: "from the line" };
 
 /**
@@ -719,8 +722,8 @@ export function hookFor(line, { race = null, stay = null } = {}) {
     const live = (gap) => !single && (/ACTIVE/.test(race.title || "") || race.scope === "season" && !/20\d\d-\d\d/.test((race.title || "").replace(SEASON, "")) || race.value >= 100 && gap <= 10);
     if (race.rank === 1 && race.below) return race.below.gap === 0
       ? { text: `Tied with ${race.below.name} at ${race.valueText} on the list, listed first.`, live: live(0), race }
-      : { text: `Leads ${race.below.name} by ${fmt(race.below.gap, race.valueText)} (${race.valueText} to ${race.below.text}).`, live: live(race.below.gap), race };
-    if (race.above) return { text: race.above.gap === 0 ? `Tied with ${race.above.name} at ${race.valueText}.` : `${fmt(race.above.gap, race.valueText)} behind ${race.above.name} (${race.above.text}) for ${ordinal(race.rank - 1)}.`, live: live(race.above.gap), race };
+      : { text: `Leads ${race.below.name} by ${gapText(race.below.gap, race.valueText, race.below.text)} (${race.valueText} to ${race.below.text}).`, live: live(race.below.gap), race };
+    if (race.above) return { text: race.above.gap === 0 ? `Tied with ${race.above.name} at ${race.valueText}.` : `${gapText(race.above.gap, race.valueText, race.above.text)} behind ${race.above.name} (${race.above.text}) for ${ordinal(race.rank - 1)}.`, live: live(race.above.gap), race };
   }
   if (d.type === "streak" && d.streak) {
     const t = plain(line.text);
@@ -878,7 +881,18 @@ export function tidy(text) {
     .replace(/\b(\d{1,3})of (?=(?:his|her|their|the|its)\b)/g, "$1 of ")
     .replace(/\b((?:Jan|Feb|Mar|Apr|May|Oct|Nov|Dec)[a-z]*\.? \d{1,2})\. (?=(?:19|20)\d\d\b)/g, "$1, ")
     .replace(/(?:\s[A-Z]){5,}\.?$/, "").replace(/([.!?)]) [‘'“"][A-Z][A-Z ]{3,}!?[’'”"]: ?(?=[A-Z]).*$/s, (m0, c, at) => (at >= 40 ? c : m0))
-    .replace(/([%\w]\s*\([.\d]+%?\)) (?=Since (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, (?:ranks|leads|is|has)\b)/g, "$1. ");
+    .replace(/([%\w]\s*\([.\d]+%?\)) (?=Since (?:Jan|Feb|Mar|Apr|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, (?:ranks|leads|is|has)\b)/g, "$1. ")
+    // 0.370.155 (the reviews of 12/18 #16, 12/19 #13, 12/20 #13, 12/21 #10 and 12/23 #11, the glitches still passing at the
+    // count of 12/26): a typed double hyphen ("his 15th--making them"), a word broken at its hyphen by the line's end ("five
+    // double- doubles", "2,000 3- pointers"), two full stops after a bracket ("(47.3 points).."), "last last 7 trips", a
+    // heading set in spaced capitals inside a sentence ("P O I N T S", "F T %"), and a table's heading word joined to the
+    // sentence under it ("Game Recap Bones Hyland scored 28", "Date Nikola Jokic posted 29 points"). Left alone: "has 3
+    // 40-point games" is our own line's wording, and the fold of twin counts reads its digit (countOfLine).
+    .replace(/([a-z\d)%])--(?=[a-z])/gi, "$1, ")
+    .replace(/\b(double|triple|quadruple|three|free|\d{1,2})- (?=(?:doubles?|pointers?|throws?)\b)/gi, "$1-")
+    .replace(/([)\]%])\.\.(?=\s|$)/g, "$1.").replace(/\blast last\b/gi, "last")
+    .replace(/\b(?:[A-Z] ){3,}[A-Z]\b/g, (m) => m.replace(/ /g, "")).replace(/\bF T %/g, "FT%").replace(/\bF G %/g, "FG%")
+    .replace(/^(?:Game Recap|Date) (?=[A-Z][\w'.-]+ [A-Z][\w'.-]+ (?:scored|posted|recorded|had|tallied|finished|notched|added|led)\b)/, "");
 }
 export function annotate(lines, { doc = null, tables = null, box = null, model = null, teamNames = [], careers = null, quarter = null, people = null, notesDate = null, flowOf = null, cbox = null, league = null, past = null, cup = null, comebacks = null, seenOf = null, dob = null, clutch = null, allTime = null, lastResults = null } = {}) {
   if (dob && notesDate) for (const l of lines || []) if (l.playerId && dob[l.playerId]) l.age = Math.floor((Date.parse(notesDate) - Date.parse(dob[l.playerId])) / 864e5 / 365.25);   // 0.370.142

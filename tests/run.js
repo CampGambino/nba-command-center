@@ -9675,6 +9675,40 @@ await bridgeChecks(ok, root);
     JSON.stringify({ team: teamKeys.filter((k) => !has(teamLine + next, k)), rank: teamKeys.filter((k) => k !== "team" && k !== "gp" && !has(rankLine, k)), player: playerKeys.filter((k) => !has(playerLine + pnext, k)) }));
 }
 
+// ---------- 0.370.155: reader glitches the reviews of 12/18 to 12/23 still had open, and a gap's decimals (12/20, finding 9) ----------
+{
+  const NF155 = await import("../src/notes/facts.js"), T = NF155.tidy, G = NF155.gapText;
+  const pages155 = ["standings.html", "situations.html", "matchups.html"].map((f) => fs.readFileSync(path.join(root, "docs", f), "utf8"));
+  ok(T("Draymond Green is in his 15th--making them the longest-tenured active duo") === "Draymond Green is in his 15th, making them the longest-tenured active duo" && T("a 10--2 run") === "a 10--2 run"
+    && T("has five double- doubles and 2,000 3- pointers") === "has five double-doubles and 2,000 3-pointers" && T("averaged (47.3 points)..") === "averaged (47.3 points)." && T("He shot 3-of-4... then left") === "He shot 3-of-4... then left"
+    && T("in his last last 7 trips") === "in his last 7 trips" && T("leads in P O I N T S this year and F T % Tre Jones") === "leads in POINTS this year and FT% Tre Jones" && T("Plan A B is fine") === "Plan A B is fine"
+    && T("Game Recap Bones Hyland scored 28 points") === "Bones Hyland scored 28 points" && T("Date Nikola Jokic posted 29 points") === "Nikola Jokic posted 29 points" && T("Date night in Denver was a hit") === "Date night in Denver was a hit"
+    && T("Norman Powell has 3 40-point games in 30 games this season") === "Norman Powell has 3 40-point games in 30 games this season"
+    && G(1, "16.8", "17.8") === "1.0" && G(0.7, "5.9", "6.6") === "0.7" && G(89, "831", "742") === "89" && G(3, "1,204", "1,207") === "3" && G(0.012, ".471", ".483") === ".012" && G(2, "45.0%", "47.0%") === "2.0",
+    "notes clean-up (0.370.155; the reviews of 12/18 #16, 12/19 #13, 12/20 #9 and #13, 12/21 #10, 12/23 #11): a typed double hyphen between words is a comma (a score like 10--2 is left), a word broken at its hyphen is joined, two full stops after a bracket are one (an ellipsis is left), \"last last\" is said once, a heading in spaced capitals is closed up (two letters are left), \"Game Recap\" and \"Date\" come off the front of a player's sentence (\"Date night\" stays), a count before \"40-point games\" keeps its digit (the fold of twin counts reads it); a race gap is printed to the decimals of the numbers beside it (\"1.0 behind\" 17.8, \"89 behind\" 742)",
+    JSON.stringify([T("his 15th--making them"), T("five double- doubles"), G(1, "16.8", "17.8")]));
+  ok(pages155.every((h) => /const REST_MIN = 5, rfound = \[\]/.test(h) && /\$\{rmark\(t\.tri, t\.vs, "against a tired opponent"\)\}/.test(h) && /<p class="key" id="rsum" hidden><\/p>/.test(h) && /if \(rview !== "teams"\) \$\("rsum"\)\.hidden = true;/.test(h)),
+    "rest tables (0.370.155; the review of 12/26, item 4, the tab left unmarked): on the Standings, Team situations and Tonight's matchups pages a record by days of rest or against a tired opponent is marked by the Standings table's last-10 rule from 5 games, with a first sentence naming the marked ones, on the Teams view only",
+    JSON.stringify(pages155.map((h) => /const REST_MIN = 5/.test(h))));
+}
+
+// ---------- 0.370.155: a team he has left is not his team on the absences list (the 12/26 review, item 15) ----------
+{
+  const { absenceData } = await import("../src/situations/absences.js");
+  const prow = (pts, side = 0) => [side, 1, 32, pts, 10, 20, 2, 6, 3, 4, 5, 6, 3, 1, 0, 1, 4, 2, 0], box = [40, 88, 12, 34, 16, 20, 10, 34, 25, 8, 5, 13, 19], day = (i) => `2026-11-${String(i).padStart(2, "0")}`;
+  const hurt = [{ team: "NOP", name: "Trey Murphy III", status: "Out", reason: "Injury/Illness - Left Knee Soreness" }], other = [{ team: "NOP", name: "Mate Other", status: "Out", reason: "Rest" }];
+  const build = (moved) => { const rows = [], reports = {};
+    for (let i = 1; i <= 12; i++) { const out = i >= 5 && i <= 11;
+      rows.push({ id: `g${i}`, d: day(i), h: "NOP", a: "XXX", hs: 110, as: 105, hb: box, ab: box, pl: out ? { mate: prow(24) } : { tm: prow(28), mate: prow(15) } });
+      if (out) reports[day(i)] = hurt; }
+    if (moved) { rows.push({ id: "g13", d: day(13), h: "NOP", a: "XXX", hs: 110, as: 105, hb: box, ab: box, pl: { mate: prow(20) } }, { id: "b13", d: day(13), h: "YYY", a: "BKN", hs: 100, as: 104, hb: box, ab: box, pl: { tm: prow(22, 1) } }); reports[day(13)] = other; }
+    return absenceData({ rows, names: { tm: "Trey Murphy III", mate: "Mate" }, reports, today: day(14), since: day(moved ? 13 : 12) }); };
+  const stay = build(false), gone = build(true), of = (a) => a.players.filter((x) => x.name === "Trey Murphy III").map((x) => x.team).join();
+  ok(of(stay) === "NOP" && stay.last.some((l) => /Trey Murphy III returned/.test(l.text)) && of(gone) === "" && ![...gone.last, ...gone.prep].some((l) => /Murphy/.test(l.text)),
+    "absences (0.370.155): a player back from seven games out is on the list with his team; once he is in a later box score for another team he is not listed with the team he left, and no return or since-return line is made for it",
+    JSON.stringify([of(stay), of(gone), [...gone.last, ...gone.prep].filter((l) => /Murphy/.test(l.text)).map((l) => l.text)]));
+}
+
 // ---------- 0.370.33: an absence that was on no injury report is a return to the rotation (the user, 12/19) ----------
 {
   const { absenceData } = await import("../src/situations/absences.js");

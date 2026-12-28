@@ -158,6 +158,7 @@
 
   <h2 id="rest">Rest &amp; back-to-backs</h2>
   <div class="controls"><span class="toggle" id="rview"><button data-v="teams" class="on">Teams</button><button data-v="players">Players</button><button data-v="league">League</button></span><label id="rallw" hidden><input type="checkbox" id="rall"> every regular</label><select id="rteam" hidden><option value="">All teams</option></select><input type="search" id="rname" placeholder="Player" hidden style="width:150px"><label id="rb2bw" hidden><input type="checkbox" id="rb2b"> on a back-to-back tonight</label><label id="rtonight"></label></div>
+  <p class="key" id="rsum" hidden></p>
   <div class="key" id="rkey"></div>
   <div class="scroll"><table id="rtab"></table></div>
   <div id="rtab2wrap" style="margin-top:12px"><div class="key" id="rtab2key"></div><div class="scroll"><table id="rtab2"></table></div></div>
@@ -296,16 +297,31 @@ function renderRest() {
   const b2b = R.tonight.flatMap((g) => [g.awayRest === 0 ? g.away : null, g.homeRest === 0 ? g.home : null]).filter(Boolean);
   $("rtonight").innerHTML = b2b.length ? `On a back-to-back tonight: <b>${b2b.join(", ")}</b>` : "Nobody plays on a back-to-back tonight.";
   $("rtab2wrap").hidden = rview !== "teams";
+  if (rview !== "teams") $("rsum").hidden = true;
   $("rallw").hidden = $("rteam").hidden = $("rname").hidden = $("rb2bw").hidden = rview !== "players";
   if (rview === "teams") {
     $("rkey").innerHTML = `Each team by its own days of rest (0 = second night of a back-to-back). <b>B2B − rest</b> is its margin on no rest minus its margin on every other amount of rest, so the teams a back-to-back costs most are first. A team plays only a handful of back-to-backs, so one blowout moves a row. Below: how each team does against an opponent on no rest.`;
     const rows = R.teams.slice().sort((a, b) => (a.gap ?? 1e9) - (b.gap ?? 1e9));
+    // 0.370.155 (the user's review of 12/26, item 4: "the standings and magic number table doesn't indicate any outlier records or
+    // highlight notable records"; this tab was the one left unmarked): a record by days of rest, or against a tired opponent,
+    // is marked by the Standings table's own rule for the last 10 (0.370.132): the chance a team with its record goes that way
+    // over that many games, under 1 in 10 green or red, 1 in 100 bold and underlined. REST_MIN games or more (Claude's number).
+    const REST_MIN = 5, rfound = [], rtail = (w, n, q) => { let a = 0, c = 1; for (let k = 0; k <= n; k++) { if (k >= w) a += c * q ** k * (1 - q) ** (n - k); c = c * (n - k) / (k + 1); } return a; };
+    const rq = Object.fromEntries(R.teams.map((t) => { const W = R.buckets.reduce((a, b) => a + (t.by[b]?.w || 0), 0), L = R.buckets.reduce((a, b) => a + (t.by[b]?.l || 0), 0); return [t.tri, { w: W, l: L, q: W / Math.max(1, W + L) }]; }));
+    const rmark = (tri, s, say) => { const T = rq[tri], n = s ? s.w + s.l : 0; if (!T || n < REST_MIN) return `<td class="num">${wl2(s)}</td>`;
+      const up = rtail(s.w, n, T.q), dn = 1 - rtail(s.w + 1, n, T.q), p = Math.min(up, dn), c = p < 0.1 ? `${up < dn ? "hi" : "lo"}${p <= 0.01 ? " strong" : ""}` : "";
+      if (c) rfound.push({ p, tri, say: `${wl2(s)} ${say}`, c });
+      return `<td class="num ${c}"${c ? ` title="a ${T.w}-${T.l} team does this about 1 time in ${Math.max(1, Math.round(1 / p))}"` : ""}>${wl2(s)}</td>`; };
+    const RSAY = { 0: "on a back-to-back", 1: "on 1 day of rest", 2: "on 2 days of rest", 3: "on 3+ days of rest" };
     $("rtab").innerHTML = `<tr><th>Team</th>${R.buckets.map((b) => `<th class="num">${R.labels[b].replace(" (back-to-back)", " (B2B)")}</th><th class="num">margin</th>`).join("")}<th class="num">B2B − rest</th></tr>` +
-      rows.map((t) => `<tr><td><b>${t.tri}</b>${b2b.includes(t.tri) ? ` <span class="team">B2B tonight</span>` : ""}</td>${R.buckets.map((b) => `<td class="num">${wl2(t.by[b])}</td><td class="num">${sg1(t.by[b].marg)}</td>`).join("")}<td class="num ${t.gap == null ? "" : t.gap <= -5 ? "lo" : t.gap >= 5 ? "hi" : ""}"><b>${sg1(t.gap)}</b></td></tr>`).join("");
+      rows.map((t) => `<tr><td><b>${t.tri}</b>${b2b.includes(t.tri) ? ` <span class="team">B2B tonight</span>` : ""}</td>${R.buckets.map((b) => `${rmark(t.tri, t.by[b], RSAY[b] || `on ${R.labels[b]} of rest`)}<td class="num">${sg1(t.by[b].marg)}</td>`).join("")}<td class="num ${t.gap == null ? "" : t.gap <= -5 ? "lo" : t.gap >= 5 ? "hi" : ""}"><b>${sg1(t.gap)}</b></td></tr>`).join("");
     const fc = R.facing.slice().sort((a, b) => (b.gap ?? -1e9) - (a.gap ?? -1e9));
     $("rtab2").innerHTML = `<tr><th>Team vs a tired opponent</th><th class="num">Games</th><th class="num">Record</th><th class="num">Margin</th><th class="num" title="It had a day off or more; the opponent didn't">It rested</th><th class="num" title="Both teams on the second night of a back-to-back">Both B2B</th><th class="num">Margin, other games</th><th class="num">Advantage</th></tr>` +
-      fc.map((t) => `<tr><td><b>${t.tri}</b></td><td class="num">${t.vs.n}</td><td class="num">${wl2(t.vs)}</td><td class="num">${sg1(t.vs.marg)}</td><td class="num">${t.rested?.n ? `${wl2(t.rested)} <span class="team">${sg1(t.rested.marg)}</span>` : "–"}</td><td class="num">${t.both?.n ? `${wl2(t.both)} <span class="team">${sg1(t.both.marg)}</span>` : "–"}</td><td class="num">${sg1(t.other.marg)}</td><td class="num ${t.gap == null ? "" : t.gap >= 5 ? "hi" : t.gap <= -5 ? "lo" : ""}">${sg1(t.gap)}</td></tr>`).join("");
+      fc.map((t) => `<tr><td><b>${t.tri}</b></td><td class="num">${t.vs.n}</td>${rmark(t.tri, t.vs, "against a tired opponent")}<td class="num">${sg1(t.vs.marg)}</td><td class="num">${t.rested?.n ? `${wl2(t.rested)} <span class="team">${sg1(t.rested.marg)}</span>` : "–"}</td><td class="num">${t.both?.n ? `${wl2(t.both)} <span class="team">${sg1(t.both.marg)}</span>` : "–"}</td><td class="num">${sg1(t.other.marg)}</td><td class="num ${t.gap == null ? "" : t.gap >= 5 ? "hi" : t.gap <= -5 ? "lo" : ""}">${sg1(t.gap)}</td></tr>`).join("");
     $("rtab2key").innerHTML = `<b>A tired opponent</b> is one on the second night of a back-to-back (no day off). Each team's games against one: record and average margin, split into the games it had rest itself and the ones where <b>both</b> teams were on a back-to-back. <b>Advantage</b>: its margin against a tired opponent minus its margin in every other game. Small samples: a few games each.`;
+    const rby = new Map(); for (const x of rfound.sort((a, b) => a.p - b.p)) { if (!rby.has(x.tri)) rby.set(x.tri, []); rby.get(x.tri).push(x); }
+    $("rsum").hidden = false;
+    $("rsum").innerHTML = rby.size ? `<b>${rfound.length} record${rfound.length === 1 ? "" : "s"} by rest stand${rfound.length === 1 ? "s" : ""} apart</b> from what the team's own record gives (luck: less than 1 time in 10; ${REST_MIN}+ games): ${[...rby].slice(0, 6).map(([tri, xs]) => `<b>${tri}</b> ${xs.map((x) => `<span class="${x.c.split(" ")[0]}">${esc(x.say)}</span>`).join(", ")}`).join("; ")}${rby.size > 6 ? `; and ${rby.size - 6} more team${rby.size - 6 === 1 ? "" : "s"}` : ""}.` : `No record by rest stands apart from what the team's own record gives (${REST_MIN}+ games).`;
   } else if (rview === "players") {
     // 0.78 (the user, 11/16: "any way to filter this table or sort it"): team, name, tonight's back-to-backs; click a column.
     const all = $("rall").checked, team = $("rteam").value, nm = $("rname").value.trim().toLowerCase(), onlyB = $("rb2b").checked;

@@ -108,7 +108,14 @@ export function absenceData({ rows = [], names = {}, reports = {}, careers = {},
     if (!name) continue;
     // his teams this season: every team he appeared for in a box score
     const teams = [...new Set(games.filter((g) => g.pl[id]).map((g) => (g.pl[id][0] === 0 ? g.h : g.a)))];
+    // 0.370.155 (the review of 12/26, item 15, found on the way: "the list has Trey Murphy III with NOP (BKN since 12/13 by
+    // our box scores)"): a team he has left is not his team. Once he is in a later box score for another team, the old
+    // team's row, its return line and its since-return line are not made: "back within his team's last 10 games" was being
+    // counted to the end of his time there, so the row never aged out.
+    const lastFor = {};
+    for (const g of games) if (g.pl[id]) { const t = g.pl[id][0] === 0 ? g.h : g.a; if (!lastFor[t] || g.d > lastFor[t]) lastFor[t] = g.d; }
     for (const team of teams) {
+      if (teams.some((t) => t !== team && lastFor[t] > lastFor[team])) continue;
       const tg = T[team] || [];
       const present = (x) => (x.g.pl[id] && (x.g.pl[id][0] === 0 ? x.g.h : x.g.a) === team) || !!onReport(x.d, team, id);
       const i0 = tg.findIndex(present);
