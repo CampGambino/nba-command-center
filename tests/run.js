@@ -17328,6 +17328,26 @@ fs.mkdirSync(snapDir, { recursive: true });
   }
 }
 
+{
+  // 0.370.150 (the user, 12/28/26: "Fix the wrong dates"): four games of late February 2020 that ESPN files a day late
+  // carry NBA.com's day in the history files, and the tool that puts it there changes nothing it should not.
+  const { fixDates } = await import("../tools/fix-espn-dates.mjs");
+  const career150 = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, "src", "data", "player-logs-career.json.gz")))), res150 = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8"));
+  const on150 = (id, day, opp) => (career150.players[id] || []).some((r) => r[0] === day && r[1] === opp);
+  const game150 = (day, home, away) => res150.games.some((g) => g[0] === day && g[1] === home && g[2] === away);
+  ok(on150("2490149", "2020-02-23", "DET") && !on150("2490149", "2020-02-24", "DET") && on150("2490149", "2020-02-29", "ATL") && !on150("2490149", "2020-03-01", "ATL")
+    && game150("2020-02-23", "POR", "DET") && game150("2020-02-28", "LAC", "DEN") && game150("2020-02-29", "ATL", "POR") && !game150("2020-02-24", "POR", "DET") && !game150("2020-02-29", "LAC", "DEN") && !game150("2020-03-01", "ATL", "POR"),
+    "ESPN's wrong days (0.370.150): Detroit at Portland is 2/23/2020, Denver at the Clippers 2/28 and Portland at Atlanta 2/29 in the career logs and the results history, as on NBA.com's game list (they sat a day late)",
+    JSON.stringify([on150("2490149", "2020-02-23", "DET"), game150("2020-02-28", "LAC", "DEN")]));
+  const made150 = { games: [["2020-03-01", "ATL", "POR", 129, 117, 2], ["2020-03-01", "LAC", "PHI", 136, 130, 2], ["2020-03-01", "GSW", "WAS", 110, 124, 2]], players: { 3059319: [["2020-02-27", "LAL", 1], ["2020-03-01", "WAS", 1], ["2020-03-01", "PHX", 0]], 4011: [["2020-03-01", "GSW", 1]] } };
+  const n150 = fixDates(made150);
+  ok(n150 === 3 && made150.games[0][0] === "2020-02-29" && made150.games[1][0] === "2020-03-01" && made150.games[2][0] === "2020-03-01"
+    && JSON.stringify(made150.players[3059319].map((r) => r[0] + r[1])) === '["2020-02-27LAL","2020-02-29PHX","2020-03-01WAS"]' && made150.players[4011][0][0] === "2020-02-29"
+    && fixDates(made150) === 0 && fixDates(JSON.parse(JSON.stringify(res150))) === 0,
+    "tools/fix-espn-dates.mjs (0.370.150): a row is the misdated game only when it names one of its teams or players as text (a 136-point score is not Vince Carter's id), Golden State's real game of 3/1/2020 against Washington keeps its day, a list in day order stays in day order, and a second run changes nothing",
+    JSON.stringify({ n150, made150 }));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {
