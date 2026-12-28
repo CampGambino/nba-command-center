@@ -2,6 +2,13 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.148 (2026-12-27): a record sorts by wins on the standings and rest tables again
+
+- **What:** `data-wl="pct"` is off the East/West standings table and both rest tables (`situations.html`, `standings.html`, `matchups.html`), and the option is out of `site/tables.js`. A win-loss column sorts by wins on every table, as before 0.370.143. The streak, percentage and date fixes of 0.370.143 stay.
+- **Why:** the user, 12/27, 10:47 PM, of the win-loss columns: "can sort by either if both are visibile, otherwise, can't sort by winning percentage if it isn't a column". The standings and rest tables show no percentage, so 0.370.143's change there was against his rule; Records and Find, where a Pct column sits beside the record, are as they were.
+- **Test:** none new (a browser script); the Home column clicked on a served copy reads MIA 13-4 above BOS 13-2 again.
+- **Unproven:** nothing known.
+
 ## 0.370.147 (2026-12-27): the NBA.com career table holds every player of the last four seasons
 
 - **What:** `tools/career-totals-nbacom.mjs` also writes every player with a season in the last four who has no game yet this season (945 rows where 505; rebuilt from the 23 answers already pulled, no new request). `src/registry/secondcount.js`: a player with no row in the nightly season file is counted from his past seasons alone, found by name. `KEEP` 4 is Claude's.

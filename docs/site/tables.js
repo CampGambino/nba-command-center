@@ -9,11 +9,13 @@ const own = (t) => t.dataset.nosort != null || !!t.querySelector("th.sort, th[da
 // letters, so W11 sat between W1 and W2: it is now a signed length, wins above losses. A percentage written without its
 // zero (".571") read as a word while "1.000" read as a number, so 1.000 stayed on top both ways. A date ("1/6/16",
 // "Apr 20, 1986", "Dec 23") sorted by its first number or its letters: it is now a day, and a date with no year is placed in
-// the season (October to December before January to June). And a table marked data-wl="pct" sorts a record ("13-6") by its
-// win percentage, more wins first among equals, where every other table still sorts it by its first number (0.200.0).
+// the season (October to December before January to June).
+// 0.370.148 (the user, 12/27: "can sort by either if both are visibile, otherwise, can't sort by winning percentage if it
+// isn't a column"): a record ("13-6") sorts by its first number on every table, as since 0.200.0. 0.370.143 had sorted it by
+// win percentage on the standings and rest tables, which show no percentage; that is taken back.
 const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 const season = (m) => (m >= 9 ? 0 : 1);   // a date with no year: the season starts in the fall
-const val = (td, pct) => {
+const val = (td) => {
   const s = (td?.textContent || "").trim().replace(/−/g, "-").replace(/,(?=\d{3}\b)/g, "");
   if (!s || /^[-–—·]+$/.test(s)) return null;
   let m = s.match(/^([WL])(\d+)\b/);
@@ -22,7 +24,6 @@ const val = (td, pct) => {
   if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) { const y = m[3].length === 4 ? +m[3] : +m[3] + (+m[3] > 50 ? 1900 : 2000); return y * 10000 + +m[1] * 100 + +m[2]; }
   m = s.match(/^([A-Z][a-z]{2})[a-z]*\.? (\d{1,2})(?:, (\d{4}))?(?![\d:])/);
   if (m && MON[m[1].toLowerCase()]) { const mo = MON[m[1].toLowerCase()]; return (m[3] ? +m[3] : season(mo)) * 10000 + mo * 100 + +m[2]; }
-  if (pct) { m = s.match(/^(\d+)-(\d+)(?![\d-])/); if (m) { const w = +m[1], l = +m[2]; return w + l ? w / (w + l) + w * 1e-6 : null; } }
   m = s.match(/^[+]?(-?(?:\d+(?:\.\d+)?|\.\d+))/);
   return m ? Number(m[1]) : s.toLowerCase();
 };
@@ -36,14 +37,13 @@ document.addEventListener("click", (e) => {
   if (!rows.length || [...head.children].some((c) => c.colSpan > 1) || rows.some((r) => r.children.length !== width)) return;
   const col = [...head.children].indexOf(th);
   const dir = th.dataset.gsDir === "desc" ? "asc" : th.dataset.gsDir === "asc" ? "desc" : null;
-  const pct = table.dataset.wl === "pct";
-  const sample = rows.map((r) => val(r.children[col], pct)).find((v) => v != null);
+  const sample = rows.map((r) => val(r.children[col])).find((v) => v != null);
   const d = dir || (typeof sample === "number" ? "desc" : "asc");
   [...head.children].forEach((c) => { if (c.dataset.gsLabel != null) c.textContent = c.dataset.gsLabel; delete c.dataset.gsDir; });
   th.dataset.gsLabel ??= th.textContent; th.dataset.gsDir = d; th.textContent = `${th.dataset.gsLabel} ${d === "desc" ? "▾" : "▴"}`;
   const top = rows.filter((r) => r.classList.contains("lg")), rest = rows.filter((r) => !r.classList.contains("lg"));
   rest.sort((a, b) => {
-    const x = val(a.children[col], pct), y = val(b.children[col], pct);
+    const x = val(a.children[col]), y = val(b.children[col]);
     if (x == null || y == null) return x == null && y == null ? 0 : x == null ? 1 : -1;
     if (typeof x !== typeof y) return typeof x === "number" ? -1 : 1;
     const c = typeof x === "number" ? x - y : x.localeCompare(y);
