@@ -18,6 +18,8 @@ import { careerGames, longRuns, countable, testsKey, RUN_FEATS, runsDated, split
 
 const SEASON_NOW = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 8 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
 
+export const HOLDS = { wide: 3 };   // games ahead of the next name at which one more is "adding to a record he holds by a wide margin" (Claude's number, 0.370.153)
+
 export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notesFacts = null, games = null, gpBase = null, gpZero = null, logs = null, gpPast = null, nowTeam = null }) {
   const problems = [];
   const through = Object.values(pg).reduce((m, gs) => (gs.length && gs[gs.length - 1].d > m ? gs[gs.length - 1].d : m), "");
@@ -54,11 +56,19 @@ export function buildFeatLive({ file, pg, names = {}, tonightTeams = null, notes
       // players next 100 point game will be their first"): no longer "or the top 10". On a rare list three or four career
       // games is already the top 10, so nearly everyone on it had a line: LeBron James five on 11/25, none this season,
       // his last 3-steal, 3-block, 3-three game in 2014-15. NBA Live's live card reads the boards, not these lines.
-      if (!n || n.after < 3 || !(r.season > 0 || n.record)) continue;
+      // 0.370.153 (the user, 12/28/26, of "Stephen Curry: his next 35-point game with 5+ threes would be his 160th, adding to
+      // his NBA record (James Harden is next with 122)", 7th in its game: "he currently has the record and by a wide margin
+      // that if he achieved it tonight, it wouldn't have a meaningful impact ... not impressive if they get another"): one
+      // more for a holder who is HOLDS.wide or more ahead moves nobody, so it is not scored as a record (it keeps how often
+      // he does it) and does not earn a line by itself when he has none this season. Taking or tying a record, and a
+      // holder fewer than HOLDS.wide ahead, are scored as before. NBA Live's live card reads the boards, not these lines.
+      const lead = n && n.s.wasLeading && n.top ? r.now - n.top.now : null, adds = lead != null && lead >= HOLDS.wide, rec = !!n && n.record && !adds;
+      if (!n || n.after < 3 || !(r.season > 0 || rec)) continue;
       pre.push({ board: key, id: r.id, name: r.name, team: r.team, now: r.now, place: n.place, record: n.record, line: `${n.line} (${r.season ? `${r.season} of his ${r.gp} games this season` : `none in his ${r.gp} games this season`})`,
         // Scored with the storylines' other lines (a night's eighth is about 4.8): a record he holds and does often makes it;
         // a long shot (none this season) doesn't.
-        score: 3 + (n.record ? (r.season ? 1.2 : 0.4) : n.place == null ? 0 : n.place <= 5 ? 0.6 : n.place <= 10 ? 0.3 : 0) + Math.min(1, r.gp ? (r.season / r.gp) * 3 : 0) });
+        ...(lead != null ? { lead } : {}),
+        score: 3 + (rec ? (r.season ? 1.2 : 0.4) : adds || n.place == null ? 0 : n.place <= 5 ? 0.6 : n.place <= 10 ? 0.3 : 0) + Math.min(1, r.gp ? (r.season / r.gp) * 3 : 0) });
     }
   }
 

@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.153 (2026-12-28): one more for a record he holds by a wide margin is not scored as a record
+
+- **What:** `src/records/featboards.js`: a pre-game feat line for a player who already holds the record and is `HOLDS.wide` (3 games, Claude's number) or more ahead of the next name loses the record's part of its score (1.2, or 0.4 with none this season) and keeps the part for how often he does it; with none this season it gets no line. Taking or tying a record, and a holder fewer than 3 ahead, are scored as before. The line carries `lead`. The boards NBA Live's live card reads are untouched (`src/records/featlive.js` is not changed).
+- **Why:** the user, 12/28, 4:23 AM, of "Stephen Curry: his next 35-point game with 5+ threes would be his 160th, adding to his NBA record (James Harden is next with 122)", 7th in GSW @ PHX: "he currently has the record and by a wide margin that if he achieved it tonight, it wouldn't have a meaningful impact. i think jokic and giannis have a stat with similar placement and wide margin in 1st that it's not impressive if they get another". And his rule of 11/25 (0.162.0): "Why are those players without one this season displayed?"; the record was the one exception to it, and was Claude's.
+- **Test:** the 0.162.0 test rewritten: a holder 14 ahead with none this season has no line; 14 ahead with one in three games scores 4, not 5.2; a holder 2 ahead and a man taking the record keep 5.2. On the old code it fails. Suite without the notes PDFs 2,034 passed, 0 failed.
+- **Measured:** five boards are led by an active player today (Curry 37 ahead, Antetokounmpo 9, Wembanyama 3 and 7, Jokic 4): all are 3 or more ahead. On the 12/28 page: Curry's line goes from 4.83 to 3.63 (7th to about 31st of 87 lines in its game) and Jokic's 15-15-15 line (none this season) leaves.
+- **Unproven / not done:** 3 games is a guess at "wide". The live NBA Live card ("his 160th ..., adding to his NBA record") still fires when he does it: a bridge change, his to say. Other detectors' "most in the NBA (next: ...)" lines are a different claim and are not touched.
+
 ## 0.370.152 (2026-12-28): a comparison card leads with its gap
 
 - **What:** `docs/index.html` `tileNum(l)`: every home-page tile drawn as a comparison has a big number, the gap in its first row (this column against the other) with its sign and the stat's name: "+7.3 points a game", "−3.2 rebounds a game". A rate's gap is said in percentage points ("+24.0 percentage points, FG%"; `GAP_PCT` has the short names), so it is not read as 24% more. The gap is worked from the two numbers as the card prints them, and there is no number when they print the same. A tile that shows its sentence is unchanged.

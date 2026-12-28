@@ -7691,9 +7691,22 @@ await bridgeChecks(ok, root);
   const file2 = { asOf: "2026-11-01", source: "test", boards: { b: { label: b.label, one: b.one, min: b.min, rows: [["Holder Now", "2013-14", "2025-26", 164], ["Old Great", "1960-61", "1970-71", 150], ["Past Star", "2008-09", "2014-15", 40], ["Does It", "2020-21", "2026-27", 39], ["Other Man", "1990-91", "1999-00", 40]] } }, streaks: {} };
   const out = FB.buildFeatLive({ file: file2, pg, names: { p1: "Past Star", p2: "Does It", p3: "Holder Now" }, tonightTeams: new Set(["AAA"]) });
   const who = out.pre.map((p) => p.name).sort().join(), fbSrc = fs.readFileSync(path.join(root, "src", "records", "featboards.js"), "utf8");
-  ok(who === "Does It,Holder Now" && /\(1 of his 3 games this season\)$/.test(out.pre.find((p) => p.name === "Does It").line) && /adding to his NBA record/.test(out.pre.find((p) => p.name === "Holder Now").line)
-    && out.boards.b.rows.find((r) => r.name === "Past Star").now === 40 && /if \(!n \|\| n\.after < 3 \|\| !\(r\.season > 0 \|\| n\.record\)\) continue;/.test(fbSrc),
-    "feat boards (0.162.0): a pre-game line only for a player who has done it this season or would add to a record he holds; one in the top 10 with none this season gets no line, and stays on the board NBA Live counts from", JSON.stringify(out.pre.map((p) => p.line)));
+  // 0.370.153 (the user, 12/28, of Curry's "his next ... would be his 160th, adding to his NBA record (James Harden is next with
+  // 122)": "he currently has the record and by a wide margin that if he achieved it tonight, it wouldn't have a meaningful
+  // impact"): a holder 14 ahead with none this season has no line; one 14 ahead who does it is scored on how often alone; a
+  // holder 2 ahead and a man who would take the record keep the record's score.
+  const one153 = (rows, pgs, nm) => FB.buildFeatLive({ file: { asOf: "2026-11-01", source: "test", boards: { b: { label: b.label, one: b.one, min: b.min, rows } }, streaks: {} }, pg: pgs, names: nm, tonightTeams: new Set(["AAA"]) }).pre;
+  const does153 = { p3: [g("2026-11-05", "g7", "AAA", 31), g("2026-11-10", "g8", "AAA", 11), g("2026-11-12", "g9", "AAA", 12)] }, nm153 = { p3: "Holder Now" };
+  const wide153 = one153([["Holder Now", "2013-14", "2026-27", 163], ["Old Great", "1960-61", "1970-71", 150]], does153, nm153)[0];
+  const near153 = one153([["Holder Now", "2013-14", "2026-27", 151], ["Old Great", "1960-61", "1970-71", 150]], does153, nm153)[0];
+  const take153 = one153([["Holder Now", "2013-14", "2026-27", 149], ["Old Great", "1960-61", "1970-71", 150]], does153, nm153)[0];
+  ok(who === "Does It" && /\(1 of his 3 games this season\)$/.test(out.pre.find((p) => p.name === "Does It").line)
+    && out.boards.b.rows.find((r) => r.name === "Past Star").now === 40 && out.boards.b.rows.find((r) => r.name === "Holder Now").now === 164
+    && /adding to his NBA record \(Old Great is next with 150\)/.test(wide153.line) && wide153.lead === 14 && wide153.score === 4 && wide153.record === true
+    && near153.lead === 2 && Math.abs(near153.score - 5.2) < 1e-9 && /passing Old Great \(150\) for the NBA record/.test(take153.line) && take153.lead === undefined && Math.abs(take153.score - 5.2) < 1e-9
+    && FB.HOLDS.wide === 3 && /if \(!n \|\| n\.after < 3 \|\| !\(r\.season > 0 \|\| rec\)\) continue;/.test(fbSrc),
+    "feat boards (0.162.0, 0.370.153): a pre-game line only for a player who has done it this season, or would take or tie a record, or holds one by fewer than 3; a holder 14 ahead with none this season gets no line and stays on the board NBA Live counts from; a holder 14 ahead who does it is scored on how often alone (4, not 5.2); a holder 2 ahead and a man taking the record keep 5.2",
+    JSON.stringify([out.pre.map((p) => p.line), [wide153, near153, take153].map((p) => [p.line, p.lead, p.score])]));
 }
 
 // ---------- 0.163.0: the home-page review of 11/25 (20 screenshots): a misprinted notes date, last season's text, bench ranks, tags, labels ----------
