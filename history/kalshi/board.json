@@ -93,12 +93,12 @@
   "KXNBASTOCKPROT": {
    "title": "NBA Player Steals + Blocks Protected",
    "events": 3,
-   "markets": 28
+   "markets": 36
   },
   "KXNBASTOCK": {
    "title": "NBA Player Steals + Blocks",
    "events": 3,
-   "markets": 28
+   "markets": 36
   },
   "KXNBASTLPROT": {
    "title": "NBA Player Steals Protected",
@@ -756,26 +756,26 @@
   "KXNBAWEST1SEED-26": "San Antonio 62%",
   "KXNBAWEST-27": "San Antonio 41%",
   "KXNBASOUTHWEST-26": "San Antonio 74%",
-  "KXNBASOUTHEAST-26": "Miami 57%",
   "KXNBASIXTH-27": "Jrue Holiday 31%",
-  "KXNBARECORD-27BEST": "San Antonio 58%",
-  "KXNBARECORD-27WORST": "Sacramento 55%",
+  "KXNBASOUTHEAST-26": "Miami 57%",
   "KXNBAROY-27": "Darius Acuff Jr. 52%",
-  "KXNBANORTHWEST-26": "Minnesota 47%",
+  "KXNBARECORD-27BEST": "San Antonio 58%",
+  "KXNBARECORD-27WORST": "Sacramento 56%",
   "KXNBAPACIFIC-26": "Los Angeles L 93%",
+  "KXNBANORTHWEST-26": "Minnesota 47%",
   "KXNBAMVP-27": "Victor Wembanyama 69%",
   "KXNBAMIMP-27": "Davion Mitchell 30%",
-  "KXNBAFINMVP-27": "Victor Wembanyama 26%",
+  "KXNBAFINMVP-27": "Victor Wembanyama 27%",
   "KXNBAEXEC-27": "Zach Kleiman 29%",
   "KXNBAEFINMVP-27": "Tyrese Haliburton 6%",
-  "KXNBAEAST1SEED-26": "Boston 61%",
   "KXNBADPOY-27": "Victor Wembanyama 83%",
   "KXNBACOY-27": "Tuomas Iisalo 30%",
   "KXNBACONF-27": "Western Conference 61%",
   "KXNBACLUTCH-27": "Luka Dončić 28%",
+  "KXNBAEAST1SEED-26": "Boston 61%",
   "KXNBAEAST-27": "Boston 29%",
-  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBAATLANTIC-26": "Boston 83%",
+  "KXNBACENTRAL-26": "Detroit 80%",
   "KXNBA-27": "San Antonio 27%"
  }
 }
