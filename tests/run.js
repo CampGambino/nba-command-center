@@ -17348,6 +17348,22 @@ fs.mkdirSync(snapDir, { recursive: true });
     JSON.stringify({ n150, made150 }));
 }
 
+{
+  // 0.370.151 (the user, 12/28/26, of "42.4%" over Devin Booker's points with and without Dillon Brooks: "the big number doesn't
+  // match anything in the note"): a tile drawn as a comparison takes its number from what the card shows
+  const ix151 = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), cut151 = (name) => { const i = ix151.indexOf(`function ${name}(`); return ix151.slice(i, ix151.indexOf("\n}\n", i) + 2); };
+  const { tileNum: tn151 } = new Function(`${cut151("bigNum")}; ${cut151("tileNum")}; return { tileNum };`)();
+  const text151 = "Devin Booker without Dillon Brooks: 33.0 points a game on 42.4% shooting (4 games); with him: 25.7 on 45.9% (27) (he has missed the last 4 games)";
+  const cmp151 = (rows) => ({ head: "Devin Booker, without Dillon Brooks", now: "Without · 4 G", was: "With · 27 G", sub: "He has missed the last 4 games", rows });
+  const pts151 = { k: "pts", l: "Points a game", now: 33, was: 25.7 }, fg151 = { k: "fg", l: "FG%", now: 42.4, was: 45.9, pct: true };
+  ok(tn151({ text: text151, cmp: cmp151([pts151]) }) === null && tn151({ text: text151, cmp: cmp151([pts151, fg151]) })?.[0] === "42.4%" && tn151({ text: text151 })?.[0] === "42.4%"
+    && tn151({ text: "OKC has won 12 straight games", cmp: { head: "Oklahoma City", now: "Last 12 G", was: "Before", sub: "", rows: [pts151] } })?.[0] === "12"
+    && tn151({ text: "OKC has won 12 straight games", cmp: { head: "Oklahoma City", now: "Last 120 G", was: "Before", sub: "", rows: [pts151] } }) === null
+    && /const n = tileNum\(l\), where = /.test(ix151),
+    "home page tiles (0.370.151): a tile drawn as a comparison shows a big number only when the card shows it too, in a row or as a count in its heading, column labels or footnote; \"42.4%\" from the sentence no longer stands over a card that has only points (the shooting row is left out as noise since 0.370.127); a line with no comparison keeps its number",
+    JSON.stringify([tn151({ text: text151, cmp: cmp151([pts151]) }), tn151({ text: text151, cmp: cmp151([pts151, fg151]) })]));
+}
+
 const brief = (m) => [m.player, m.kind, m.stat, m.scope, m.current, m.target, m.need, m.status, m.passing?.player || ""].join(" | ");
 const diffs = [];
 for (const [team, r] of Object.entries({ ...results, ...more })) {

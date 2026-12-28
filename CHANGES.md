@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.151 (2026-12-28): a comparison card's big number is one the card shows
+
+- **What:** `docs/index.html`, new `tileNum(l)`: a home-page tile drawn as a comparison (a heading and two columns) keeps the big number over it only when the card shows that number too, as a value in one of its rows or a count in its heading, column labels or footnote; otherwise the tile has no big number, like most comparison tiles. A tile that shows its sentence is unchanged.
+- **Why:** the user, 12/28, 3:00 AM, with the tile "42.4%" over "Devin Booker, without Dillon Brooks · Points a game 33.0 / 25.7": "the big number doesn't match anything in the note". The number came from the line's sentence ("33.0 points a game on 42.4% shooting"); the card has left the shooting row out since 0.370.127 when the two rates are within the noise, and the tile went on taking the sentence's first percentage.
+- **Test:** 1 new in `tests/run.js`, on the page's own functions: his line with only the points row has no big number, the same line with its shooting row keeps "42.4%", a line with no comparison keeps its number, a streak count is kept only when the card says it. Suite without the notes PDFs 2,034 passed, 0 failed.
+- **Measured:** the 431 lines of the 1:38 AM build of 12/28 through the old and the new rule: 424 the same, 7 lose their number, all seven a shooting percentage over a card with one row (Booker, LaMelo Ball, Ayo Dosunmu, Immanuel Quickley, Evan Mobley, Gui Santos, LJ Cryer); none changes to another number. The order of the page is untouched.
+- **Unproven / not done:** 56 of today's 79 comparison lines had no big number before and have none now; whether every comparison tile should lead with its first row's number ("33.0 points a game") is a layout choice, put to him.
+
 ## 0.370.150 (2026-12-28): three games of February 2020 on their real days
 
 - **What:** Detroit at Portland (2/23/2020), Denver at the Clippers (2/28) and Portland at Atlanta (2/29) sat one day late in the career game logs, the results history and six files made from them, because ESPN files them a day late; Golden State at Phoenix (2/29) was right in the career logs and a day late in ESPN's own player logs. New `src/data/espn-date-fixes.json` (the four games, their ESPN ids, both days, the players in each box score) and `tools/fix-espn-dates.mjs`, which puts NBA.com's day into every history file under `src/data`: 108 dates in `player-logs-career.json.gz` (41), `player-logs-history.json.gz` (30), `season-history-2025-26.json` (21), `combo-lines-2025-26.json.gz` (8), `nba-results-history.json` (3), `age-combos-2025-26.json.gz` (2), `teammates-history-2025-26.json` (2) and `player-feat-runs-2026-27.json.gz` (1). A row is the game when it holds the wrong day and names one of its teams or players as text; a list in day order stays in day order.

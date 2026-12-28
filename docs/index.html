@@ -630,6 +630,17 @@ function bigNum(t) {
   if ((m = t.match(/(?<![\d\/.-]|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? )(\d{1,2}-\d{1,2})(?![\d\/.-]|\s*(?:FG|3FG|3PT|FT|3P|from)\b)/))) return [m[1], ""];
   return null;
 }
+// 0.370.151 (the user, 12/28/26, of "42.4%" standing over Devin Booker's points with and without Dillon Brooks: "the big number
+// doesn't match anything in the note"): a line drawn as a comparison shows its rows, not its sentence, so its tile's number has
+// to be one the card shows: a value in a row, or a count in its heading, column labels or footnote. The sentence still carries
+// the shooting that the card leaves out as noise (0.370.127), and that was the number.
+function tileNum(l) {
+  const n = bigNum(l.text), c = l.cmp; if (!n || !c?.rows?.length) return n;
+  const f = (r, v) => (r.pct ? `${v.toFixed(1)}%` : v.toFixed(1));
+  if (c.rows.some((r) => f(r, r.now) === n[0] || f(r, r.was) === n[0])) return n;
+  const said = [c.head, c.now, c.was, c.sub].join(" "), at = said.indexOf(n[0]);
+  return at >= 0 && !/[\d.]/.test(said[at - 1] || "") && !/[\d.%]/.test(said[at + n[0].length] || "") && !n[0].endsWith("%") ? n : null;
+}
 // 0.206.0 (the Screwball list: "clicking on a stat brings up a table with the information"): a line with a table behind it
 // (briefing.json's tb, docs/data/tables.json) has a "table" button that opens it under the line
 let TABLES = null;
@@ -742,7 +753,7 @@ function renderSpotlight(b, injuries) {
   $("spN").textContent = tiles.length; $("stN").textContent = rest.length; $("stNT").textContent = restT.length;
   $("n-top").textContent = tiles.length || ""; $("n-players").textContent = rest.length || ""; $("n-teams").textContent = restT.length || "";
   $("tiles").innerHTML = tiles.length ? tiles.map((l, i) => {
-    const n = bigNum(l.text), where = l.game === "league" ? `League${l.team ? " · " + l.team : ""}` : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ ");
+    const n = tileNum(l), where = l.game === "league" ? `League${l.team ? " · " + l.team : ""}` : l.game === "last night" ? "Last night" : (l.game || "").replace("@", " @ ");
     return `<article class="tile${i < 2 && !SPOT.group && !SPOT.game ? " big" : ""}"><div class="meta"><span><b>${place.get(l)}</b> · ${esc(wordOf(l))} · ${esc(where)}</span>${l.status === "new" ? `<span class="tag">NEW</span>` : l.status === "updated" ? `<span class="tag">UPDATED</span>` : ""}</div>`
       + (n ? `<div class="num">${esc(n[0])}${n[1] ? `<small>${esc(n[1])}</small>` : ""}</div>` : "") + `<div class="txt">${words(l)}${tbBtn(l)}${wtHtml(l)}${fdBtn(l)}</div></article>`;
   }).join("") : `<div class="empty">${!games.length && !SPOT.group ? "No games tonight: last night's lines and the league-wide finds are in the list below." : `Nothing ${SPOT.group || SPOT.game ? "here" : "tonight"} clears the bar; the ranked list below has every line.`}</div>`;
