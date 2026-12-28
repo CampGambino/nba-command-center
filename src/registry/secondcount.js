@@ -23,8 +23,14 @@ export function nbaCareer(prior, now) {
   const pi = Object.fromEntries(prior.cols.map((c, i) => [c, i])), ni = Object.fromEntries(now.cols.map((c, i) => [c, i])), before = new Map(prior.players.map((r) => [String(r[pi.id]), r]));
   const by = new Map(), twice = new Set();
   for (const r of now.players) { const k = norm(r[ni.name]); if (by.has(k)) twice.add(k); by.set(k, r); }
+  // 0.370.147: a player with no game yet this season has no row in the nightly file; his count is his past seasons alone,
+  // found by name among the players the nightly file does not have (a name two of them share is left alone)
+  const seen = new Set(now.players.map((r) => String(r[ni.id]))), old = new Map(), oldTwice = new Set();
+  for (const r of prior.players) { if (seen.has(String(r[pi.id]))) continue; const k = norm(r[pi.name]); if (old.has(k)) oldTwice.add(k); old.set(k, r); }
   return { asOf: now.asOf || null, day: now.asOf ? etDay(now.asOf) : null,
-    count(name, stat) { const k = norm(name), r = by.get(k); if (!r || twice.has(k) || !(stat in ni) || !(stat in pi) || stat === "id") return null; const b = before.get(String(r[ni.id])); return (b ? b[pi[stat]] : 0) + r[ni[stat]]; } };
+    count(name, stat) { const k = norm(name), r = by.get(k); if (twice.has(k) || !(stat in ni) || !(stat in pi) || stat === "id" || stat === "name") return null;
+      if (!r) { const o = old.get(k); return o && !oldTwice.has(k) ? o[pi[stat]] : null; }
+      const b = before.get(String(r[ni.id])); return (b ? b[pi[stat]] : 0) + r[ni[stat]]; } };
 }
 /** Marks ESPN-only milestones (src/registry/discover.js) in place and returns how many were confirmed, differ, or were left. */
 export function secondCount(milestones, nba, today) {

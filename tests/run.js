@@ -14765,6 +14765,14 @@ fs.mkdirSync(snapDir, { recursive: true });
     && JSON.stringify(r2) === JSON.stringify({ same: 0, differ: 0, left: 1 }) && old[0].checks[0].startsWith("from ESPN") && SC.secondCount(ms.slice(3, 4), null, "2026-12-27").left === 1,
     "second count (0.370.146): equal counts confirm an ESPN-only milestone; a difference is said only when NBA.com's file is today's; a shared name, a stat NBA.com lacks, a notes milestone and an older file change nothing", JSON.stringify([r, r2, ms.map((m) => [m.player, m.status, m.checks[0]])]));
   const it = { player: "Jose Nino", espnId: "12", stat: "pts", label: "points", kind: "round", scope: "career", importance: 40, publishable: false, origin: "espn", tracking: "confirmed", status: "review", target: 3300, need: 12, pTonight: 0.6, differs: { espn: 3288, nba: 3290 } };
+  // 0.370.147: a player with no game yet this season is counted from his past seasons alone; once he plays, they are added
+  // to this season's; two such players with one name are left alone
+  { const pr = { cols: prior.cols, players: [...prior.players, ["21", "Out Man", 9, "2016-17", 500, 9000, 994], ["22", "Twin Guy", 2, "2023-24", 80, 300, 100], ["23", "Twin Guy", 1, "2024-25", 10, 20, 5]] };
+    const a = SC.nbaCareer(pr, now), b = SC.nbaCareer(pr, { ...now, players: [...now.players, ["21", "Out Man", "GSW", 2, 30, 6]] });
+    const m1 = [M({ player: "Out Man", stat: "reb", current: 994, target: 1000 })], m2 = [M({ player: "Out Man", stat: "reb", current: 1000, target: 1500 })];
+    ok(a.count("Out Man", "reb") === 994 && a.count("Twin Guy", "pts") === null && a.count("Big Star", "pts") === 16997 && b.count("Out Man", "reb") === 1000 && b.count("Out Man", "pts") === 9030
+      && SC.secondCount(m1, a, "2026-12-27").same === 1 && m1[0].status === "ok" && SC.secondCount(m2, b, "2026-12-27").same === 1 && nba.count("Out Man", "reb") === null,
+      "second count (0.370.147): a player with no game yet this season is counted from his past seasons, and from both once he plays (his count was this season's alone)", JSON.stringify([a.count("Out Man", "reb"), b.count("Out Man", "reb"), a.count("Twin Guy", "pts")])); }
   const c = T8.tonightCandidates({ watch: { today: "2026-12-27", games: [{ id: "1", awayTri: "MIA", homeTri: "ORL" }], teams: [{ team: "MIA", items: [it] }] }, prep: { lines: [] } }), l = (Array.isArray(c) ? c : c.all).find((x) => x.kind === "milestone");
   ok(l?.text === "Jose Nino: 12 points from 3,300 career points (ESPN's count is 3,288, NBA.com's 3,290)" && l.siteOnly === true, "milestone lines (0.370.146): where ESPN and NBA.com differ the line says both numbers", l?.text);
 }
@@ -14776,8 +14784,9 @@ fs.mkdirSync(snapDir, { recursive: true });
   const sums = NBA_COLS.filter((c) => !["id", "name", "team"].includes(c)), i = (c) => C.cols.indexOf(c), kat = C.players.find((r) => r[1] === "Karl-Anthony Towns");
   ok(C.through === "2025-26" && C.cols.join() === ["id", "name", "seasons", "first", ...sums].join() && C.players.length >= 400 && C.players.every((r) => r.length === C.cols.length && /^\d+$/.test(r[0]) && r.slice(4).every((v) => Number.isInteger(v) && v >= 0))
     && C.players.every((r) => (r[2] === 0) === (r[3] == null) && r[i("reb")] === r[i("oreb")] + r[i("dreb")] && r[i("fgm")] <= r[i("fga")])
-    && kat && kat[i("first")] === "2015-16" && kat[i("seasons")] === 11 && kat[i("pts")] > 16000 && kat[i("pts")] < 17000,
-    "NBA.com career totals (0.370.145): one row a player of this season with his sums through 2025-26; rebounds are offensive plus defensive; Towns's 11 seasons from 2015-16",
+    && kat && kat[i("first")] === "2015-16" && kat[i("seasons")] === 11 && kat[i("pts")] > 16000 && kat[i("pts")] < 17000
+    && C.players.length >= 800 && new Set(C.players.map((r) => r[0])).size === C.players.length && C.players.some((r) => r[1] === "Kristaps Porziņģis" && r[i("ast")] > 900),
+    "NBA.com career totals (0.370.145, 0.370.147): one row a player of this season or of the last four with his sums through 2025-26; rebounds are offensive plus defensive; Towns's 11 seasons from 2015-16; a player with no game yet this season is there",
     JSON.stringify([C.through, C.players.length, kat]));
 }
 

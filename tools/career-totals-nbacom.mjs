@@ -5,7 +5,8 @@
 // player's seasons up by NBA.com's player id. One request a season, a pause between them, run once a season by hand:
 //   NODE_USE_ENV_PROXY=1 node tools/career-totals-nbacom.mjs [--raw <dir>] [--from 2003]
 // The season answers are kept in <dir> (default /tmp/nbacom-career, never in the repo); the sums of the players in this
-// season's history/nbacom/<season>/season-totals.json are written to src/data/career-totals-nbacom-<last season>.json.
+// season's history/nbacom/<season>/season-totals.json, and of everyone else with a season in the last four, are written to
+// src/data/career-totals-nbacom-<last season>.json.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,11 +31,16 @@ for (let y = FROM; y < Y; y++) {
     if (!r.ok) throw new Error(`${s}: HTTP ${r.status}`); j = await r.json(); fs.writeFileSync(f, JSON.stringify(j)); }
   const rs = (j.resultSets || [])[0], I = Object.fromEntries(rs.headers.map((h, i) => [h, i]));
   if (rs.rowSet.length < 300 || !SUM.every((c) => F[c] in I)) throw new Error(`${s}: ${rs.rowSet.length} rows, or a column is missing`);
-  for (const r of rs.rowSet) { const t = (tot[String(r[I.PLAYER_ID])] ||= { first: s, seasons: 0, ...Object.fromEntries(SUM.map((c) => [c, 0])) }); t.seasons++; for (const c of SUM) t[c] += r[I[F[c]]] || 0; }
+  for (const r of rs.rowSet) { const t = (tot[String(r[I.PLAYER_ID])] ||= { first: s, seasons: 0, ...Object.fromEntries(SUM.map((c) => [c, 0])) }); t.seasons++; t.name = r[I.PLAYER_NAME]; t.last = y; for (const c of SUM) t[c] += r[I[F[c]]] || 0; }
   console.log(`${s}: ${rs.rowSet.length} players`);
 }
 const now = JSON.parse(fs.readFileSync(path.join(root, "history", "nbacom", SEASON, "season-totals.json"), "utf8"));
 const out = now.players.map((p) => { const t = tot[String(p[0])]; return [String(p[0]), p[1], t ? t.seasons : 0, t ? t.first : null, ...SUM.map((c) => (t ? t[c] : 0))]; });
+// 0.370.147 (the user, 12/27, "Go"): and every player with a season in the last KEEP who has not played yet this season, so a
+// player who comes back (or is still out) has his past seasons counted. Without them his NBA.com count was this season's
+// games alone. KEEP is Claude's.
+const KEEP = 4, have = new Set(out.map((r) => r[0]));
+for (const [id, t] of Object.entries(tot)) if (!have.has(id) && t.last >= Y - KEEP) out.push([id, t.name, t.seasons, t.first, ...SUM.map((c) => t[c])]);
 const file = path.join(root, "src", "data", `career-totals-nbacom-${LAST}.json`);
 fs.writeFileSync(file, JSON.stringify({ source: `stats.nba.com leaguedashplayerstats (Base, Totals, regular season), one request for each season ${label(FROM)} to ${LAST}, added up by NBA.com's player id; built by tools/career-totals-nbacom.mjs`, asOf: new Date().toISOString().slice(0, 10), through: LAST, cols: ["id", "name", "seasons", "first", ...SUM], players: out }));
-console.log(`${out.length} players of ${SEASON}; ${out.filter((r) => r[2] > 0).length} with an earlier season; ${asked} requests made; written ${path.relative(root, file)}`);
+console.log(`${out.length} players (${now.players.length} of ${SEASON}, ${out.length - now.players.length} more from the last ${KEEP} seasons); ${out.filter((r) => r[2] > 0).length} with an earlier season; ${asked} requests made; written ${path.relative(root, file)}`);

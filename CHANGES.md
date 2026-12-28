@@ -2,6 +2,15 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.147 (2026-12-27): the NBA.com career table holds every player of the last four seasons
+
+- **What:** `tools/career-totals-nbacom.mjs` also writes every player with a season in the last four who has no game yet this season (945 rows where 505; rebuilt from the 23 answers already pulled, no new request). `src/registry/secondcount.js`: a player with no row in the nightly season file is counted from his past seasons alone, found by name. `KEEP` 4 is Claude's.
+- **Why:** the user, 12/27, of the three milestones NBA.com did not confirm (Watkins, Gueye, Porzingis: none has played this season): "Which ones weren't confirmed?", "Would that help?", "Go". As built in 0.370.146 a player back from a long absence had an NBA.com count of this season's games alone, which would have read as a false difference on his first night back.
+- **Test:** 1 new in `tests/run.js`, and the table's test asks for 800+ rows with no id twice. 
+- **Measured on the 8:25 PM watch list of 12/27:** 45 of 45 ESPN-only milestones equal NBA.com's count (42 before).
+- **Unproven:** a player whose last season was before 2022-23 is not in the table; his milestone stays "by ESPN's count". Not run through a whole build before publishing.
+- **Left out of 0.370.146's entry:** `site/chrome.css` caps a dropdown at the screen's width (the teammates page's "out" list ran 9 px off a phone when its pick read "Victor Wembanyama · 31.9 mpg · missed 3 · out tonight"; found by the page check).
+
 ## 0.370.146 (2026-12-27): an ESPN-only career milestone is confirmed when NBA.com's career count is the same
 
 - **What:** new `src/registry/secondcount.js` (`loadNbaCareer`, `nbaCareer`, `secondCount`), called in `src/site/build.js` on the round numbers found from ESPN's career totals alone. NBA.com's count is its totals through last season (0.370.145's table) plus this season's nightly totals. Equal: the milestone is confirmed like one the team's notes print (`status` ok, `second: "nba"`), so it is in the lists, the ranked lines and NBA Live's cards as any confirmed milestone is. Different, with NBA.com's file of today: it stays held and says both numbers ("ESPN's count is 3,288, NBA.com's 3,290"). An older NBA.com file, a stat its table lacks, or a name two players share changes nothing. The home page's chip reads "ESPN ✓ NBA.com ✓" or the two numbers. The build's log says the three counts.
