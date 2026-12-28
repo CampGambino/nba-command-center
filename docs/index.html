@@ -671,7 +671,17 @@ document.addEventListener("click", (e) => {
   const open = box.hidden; box.hidden = !open;
   btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "Hide" : `+${btn.dataset.n} more`;
 });
-const tableHtml = (t) => `<div class="tbx"><table data-nofilter><caption>${esc(t.title)}</caption><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
+// 0.370.157 (the user, 12/28/26, of "Second chance edge · GSW: The Warriors score 17.3 second-chance points a game (2nd most);
+// the Suns allow 17.2 (the most)." over a table headed "The Warriors against the Suns this season: second-chance points (17.3 a
+// game against everyone; the Suns allow 17.2)": "i don't need duplicate note text and text above table saying the same thing"):
+// a heading's closing brackets go when every number in them is already in the sentence the table opens under. Brackets with no
+// number, with a number the sentence lacks, or that set a floor or a date ("min. 5 games", "through 12/27") stay.
+function tableTitle(title, said) {
+  const m = /^(.*\S)\s*\(([^()]*)\)\s*$/.exec(title || ""); if (!m || /^(?:min\b|at least|through|since|as of)/i.test(m[2])) return title;
+  const nums = m[2].match(/\d[\d,.]*\d|\d/g) || [], has = (n) => new RegExp(`(?<![\\d.,])${n.replace(/\./g, "\\.")}(?!\\d|[.,]\\d)`).test(said || "");
+  return nums.length && nums.every(has) ? m[1] : title;
+}
+const tableHtml = (t, said) => `<div class="tbx"><table data-nofilter><caption>${esc(tableTitle(t.title, said))}</caption><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
   `<tr${i === t.hi ? ` class="hi"` : ""}>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table>${t.link ? `<a class="tbl" href="${esc(t.link)}">${esc(t.linkText || "More")} →</a>` : ""}</div>`;   // 0.356.0: a table can link to the page that holds the rest
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest?.(".tbb"); if (!btn) return;
@@ -679,7 +689,7 @@ document.addEventListener("click", async (e) => {
   if (open) { open.remove(); btn.setAttribute("aria-expanded", "false"); return; }
   try { TABLES ??= await fetch("data/tables.json", { cache: "no-store" }).then((r) => r.json()); } catch { TABLES = { tables: {} }; }
   const t = TABLES?.tables?.[btn.dataset.tb];
-  host.insertAdjacentHTML("beforeend", t ? tableHtml(t) : `<div class="tbx">This table isn't in today's data.</div>`);
+  host.insertAdjacentHTML("beforeend", t ? tableHtml(t, host.textContent) : `<div class="tbx">This table isn't in today's data.</div>`);
   btn.setAttribute("aria-expanded", "true");
 });
 function renderSpotlight(b, injuries) {

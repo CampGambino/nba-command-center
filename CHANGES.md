@@ -2,6 +2,14 @@
 
 Each entry: what changed, how it was tested, and what is still unproven.
 
+## 0.370.157 (2026-12-28): a table's heading does not repeat its sentence
+
+- **What:** `docs/index.html`, new `tableTitle(title, said)`: when a line's table opens, its heading loses its closing brackets if every number in them is already in the text the table opens under ("The Warriors against the Suns this season: second-chance points (17.3 a game against everyone; the Suns allow 17.2)" becomes "... second-chance points"). Brackets with a number the sentence does not have, with no number, or that set a floor or a date ("min.", "through", "since") stay. One rule on the page for every kind of table; `tables.json` is unchanged.
+- **Why:** the user, 12/28, 6:08 PM, with the Warriors' second-chance tile and its table open: "i don't need duplicate note text and text above table saying the same thing".
+- **Test:** 1 new, on the page's own function: his heading, a home/road heading, and the cases that must stay (a number the sentence lacks, 7.3 inside 17.3, no number, a floor, a date). Suite without the notes PDFs 2,041 passed, 0 failed.
+- **Measured:** on the 5:34 PM page 49 lines have a table; 17 headings are shortened (6 matchup edges and vs-defense lines, 11 home/road lines), 32 are as they were.
+- **Unproven / not done:** a heading whose brackets say something the sentence says in other numbers or in words is not caught. The rule reads the text on screen, so a comparison card counts the numbers in its rows as said.
+
 ## 0.370.156 (2026-12-28): a combination chase is dated today when the team plays today
 
 - **What:** `src/records/chase.js`: new `gameDay`, the one place a player's k-th game from now is dated; the combination rows use it as the single-mark rows have since 0.370.144, and so does the test of whether a single mark by age comes before its deadline. A combination row's next game for a team that plays today is dated today, and its later games one game sooner.

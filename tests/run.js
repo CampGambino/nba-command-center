@@ -9675,6 +9675,20 @@ await bridgeChecks(ok, root);
     JSON.stringify({ team: teamKeys.filter((k) => !has(teamLine + next, k)), rank: teamKeys.filter((k) => k !== "team" && k !== "gp" && !has(rankLine, k)), player: playerKeys.filter((k) => !has(playerLine + pnext, k)) }));
 }
 
+// ---------- 0.370.157: a table's heading does not repeat its sentence (the user, 12/28/26) ----------
+{
+  const ix157 = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), at157 = ix157.indexOf("function tableTitle(");
+  const tt157 = new Function(`${ix157.slice(at157, ix157.indexOf("\n}\n", at157) + 2)}; return tableTitle;`)();
+  const said157 = "Second chance edge · GSW: The Warriors score 17.3 second-chance points a game (2nd most); the Suns allow 17.2 (the most). table";
+  ok(tt157("The Warriors against the Suns this season: second-chance points (17.3 a game against everyone; the Suns allow 17.2)", said157) === "The Warriors against the Suns this season: second-chance points"
+    && tt157("TOR at home this season (5-11 on the road)", "TOR at home: 7-8, +3.9 a game; on the road: 5-11, −6.3 (tonight: at home)") === "TOR at home this season"
+    && tt157("A (16.9 a game against everyone)", said157) === "A (16.9 a game against everyone)" && tt157("A (7.3 a game)", said157) === "A (7.3 a game)" && tt157("A (most recent first)", said157) === "A (most recent first)"
+    && tt157("A (min. 17 games)", "he has 17 games") === "A (min. 17 games)" && tt157("A (through 12/27)", "on 12/27") === "A (through 12/27)" && tt157("A (1,204 points)", "has 1,204 points") === "A" && tt157("No brackets", said157) === "No brackets"
+    && /tableHtml\(t, host\.textContent\)/.test(ix157) && /<caption>\$\{esc\(tableTitle\(t\.title, said\)\)\}<\/caption>/.test(ix157),
+    "line tables (0.370.157): a table's heading loses its closing brackets when every number in them is already in the sentence it opens under (\"(17.3 a game against everyone; the Suns allow 17.2)\" under a line that says 17.3 and 17.2); brackets with a number the sentence lacks, part of a longer number, no number, a floor or a date stay",
+    JSON.stringify([tt157("The Warriors against the Suns this season: second-chance points (17.3 a game against everyone; the Suns allow 17.2)", said157), tt157("A (7.3 a game)", said157)]));
+}
+
 // ---------- 0.370.155: reader glitches the reviews of 12/18 to 12/23 still had open, and a gap's decimals (12/20, finding 9) ----------
 {
   const NF155 = await import("../src/notes/facts.js"), T = NF155.tidy, G = NF155.gapText;
