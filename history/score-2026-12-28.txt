@@ -1,0 +1,43 @@
+HIT   97%  NOP Zion Williamson: record (records): 306 games (needed 1, got 1)
+HIT   96%  CLE Donovan Mitchell: record (records): 1550 assists (needed 2, got 5)
+HIT   96%  BOS Paul George: 6000 rebounds (needed 1, got 8)
+HIT   95%  MIN Donte DiVincenzo: 500 games (needed 1, got 1)
+HIT   95%  CLE Donovan Mitchell: pass J. Cleamons (needed 2, got 5)
+HIT   87%  BOS Paul George: record (records): pass Charles Barkley in steals (needed 1, got 5)
+HIT   86%  GSW Yaxel Lendeborg: 600 points (needed 8, got 16)
+HIT   82%  TOR RJ Barrett: record (records): 3464 points (needed 14, got 27)
+HIT   82%  NOP Bennedict Mathurin: 1250 rebounds (needed 1, got 1)
+HIT   81%  MIN Rudy Gobert: record (records): pass DeAndre Jordan in rebounds (needed 5, got 20)
+miss  71%  TOR Ja'Kobe Walter: 200 free throws (needed 2, got 0)
+HIT   71%  BOS Payton Pritchard: record (records): 938 3-pointers (needed 2, got 7)
+HIT   62%  CLE James Harden: pass Carmelo Anthony (needed 1, got 1)
+miss  58%  CLE Thomas Bryant: 2000 rebounds (needed 4, got 1)
+HIT   57%  NOP Herbert Jones: 500 steals (needed 1, got 5)
+HIT   49%  BOS Payton Pritchard: 4900 points (needed 15, got 28)
+miss  49%  TOR Jamison Battle: 200 3-pointers (needed 2, got 1)
+miss  49%  MIN Cody Williams: 200 assists (needed 3, got 1)
+miss  44%  NOP Saddiq Bey: 800 assists (needed 3, got 2)
+HIT   41%  BOS Paul George: record (records): pass Mike Conley in steals (needed 2, got 5)
+miss  39%  BOS Mike Conley: record (records): pass Buck Williams in points (needed 1, got 0)
+HIT   37%  CLE Evan Mobley: 250 3-pointers (needed 1, got 2)
+miss  26%  NOP Zion Williamson: 200 blocks (needed 2, got 0)
+miss  25%  CLE Donovan Mitchell: record (records): pass Kyrie Irving in 3-pointers (needed 4, got 2)
+miss  23%  NOP Jeremiah Fears: 300 free throws (needed 6, got 4)
+miss  20%  MIN Jaden McDaniels: 600 3-pointers (needed 3, got 1)
+miss  19%  BOS Mike Conley: record (records): pass Stephen Curry in assists (needed 3, got 0)
+miss  19%  BOS Mike Conley: record (records): pass Deron Williams in assists (needed 4, got 0)
+miss  17%  PHX Miles Bridges: 400 steals (needed 2, got 1)
+HIT   12%  BOS Baylor Scheierman: 200 assists (needed 4, got 4)
+miss  10%  NOP DeAndre Jordan: record (records): pass Benoit Benjamin in blocks (needed 1, got 0)
+miss   9%  BOS Devin Carter: 500 points (needed 23, got 0)
+miss   9%  NOP Karlo Matkovic: 800 points (needed 11, got 2)
+miss   6%  NOP DeAndre Jordan: record (records): pass Michael Cage in offensive rebounds (needed 2, got 0)
+
+302 calls scored, Brier 0.014 (lower is better; always guessing 50% scores 0.250)
+  0-5%     n=268  predicted 0%  happened 0%
+  5-25%    n= 11  predicted 15%  happened 9%
+  25-50%   n=  8  predicted 42%  happened 38%
+  50-75%   n=  5  predicted 64%  happened 60%
+  75-95%   n=  5  predicted 83%  happened 100%
+  95-100%  n=  5  predicted 96%  happened 100%
+calls given 5%+: 34, happened 17, expected 17.2, Brier 0.128
