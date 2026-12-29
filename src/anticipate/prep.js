@@ -900,17 +900,28 @@ export function slumpLines({ pg, logs, names }) {
  * season is a full 1) and his awards (an MVP or a Finals MVP 1, Defensive Player of the Year 0.85, Rookie of the Year,
  * Sixth Man, Most Improved and Clutch Player 0.6), counted at 0.92 of their value so this season still decides between two
  * well-known names.
+ *
+ * 0.370.159 (the user, 12/29, of "Harrison Barnes: 1 game from 1,100 career games": "harrison barnes has been a role player
+ * his career to the point that i don't need to know about his 1,100th game played"; shown the 22 players career points alone
+ * made names: "klay and conley shouldn't be rated that high. i like option b [career points not counted], but it dings horford
+ * too much. maybe find a middle ground"; shown any All-NBA selection as a name: "deandre jordan is too high"; shown this:
+ * "thats fine"). THE RULE: career points make a name only for a player who has been named to an All-NBA team, and then at
+ * CAREER_NAME.share of their old value (16,000 points: 0.70, 0.64 as a standing), so a long career as a role player is not a
+ * name and a long career after an All-NBA season still is. Horford (15,077 points, one selection) 0.61; Barnes (14,572, none)
+ * 0.47 from his best season; DeAndre Jordan (9,536, three) 0.38. The 0.70 is Claude's.
  *   seasons: the NBA Guide's year by year ({ keys, players: { name: rows } }) · awards: nba-history's awards lists
+ *   allNba: his All-NBA selections, a number (src/data/all-nba.json, tools/fetch-all-nba.mjs); 0 or missing: none
  */
+export const CAREER_NAME = { full: 16000, share: 0.7 };
 export const AWARD_WEIGHT = { "NBA Most Valuable Player": 1, "NBA Finals Most Valuable Player": 1, "NBA Defensive Player Of The Year": 0.85, "NBA Rookie Of The Year": 0.6, "NBA Sixth Man Of The Year": 0.6, "NBA Most Improved Player": 0.6, "NBA Clutch Player Of The Year": 0.6 };
-export function nameValue(name, { seasons = null, nameKey = (n) => n, awards = null } = {}) {
+export function nameValue(name, { seasons = null, nameKey = (n) => n, awards = null, allNba = 0 } = {}) {
   const K = Object.fromEntries((seasons?.keys || []).map((k, i) => [k, i]));
   let v = 0;
   if (seasons && K.pts != null) {
     const rows = seasons.byKey?.get(nameKey(name)) || seasons.players?.[name] || [];
     const career = rows.reduce((a, r) => a + (r[K.pts] || 0), 0);
     const peak = Math.max(0, ...rows.filter((r) => (r[K.g] || 0) >= 40).map((r) => r[K.pts] / r[K.g]));
-    v = Math.max(v, Math.min(1, career / 16000), Math.min(1, Math.max(0, (peak - 12) / 14)));
+    v = Math.max(v, allNba > 0 ? CAREER_NAME.share * Math.min(1, career / CAREER_NAME.full) : 0, Math.min(1, Math.max(0, (peak - 12) / 14)));
   }
   for (const [award, w] of Object.entries(AWARD_WEIGHT)) if ((awards?.[award] || []).some((x) => nameKey(x.player) === nameKey(name))) v = Math.max(v, w);
   return v;
@@ -924,7 +935,7 @@ export function nameValue(name, { seasons = null, nameKey = (n) => n, awards = n
  */
 export const DRAFT_NAME = { picks: 3, top: 0.8, step: 0.04 };
 export const draftFloor = (id, draft) => { const p = (draft?.picks || []).find((x) => String(x[1]) === String(id)); return p && p[0] <= DRAFT_NAME.picks ? Math.round((DRAFT_NAME.top - DRAFT_NAME.step * (p[0] - 1)) * 100) / 100 : 0; };
-export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awards = null, draft = null } = {}) {
+export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awards = null, draft = null, allNba = null } = {}) {
   const out = {};
   const S = seasons ? { ...seasons, byKey: new Map(Object.entries(seasons.players || {}).map(([n, r]) => [nameKey(n), r])) } : null;
   for (const [id, gs] of Object.entries(pg)) {
@@ -932,7 +943,7 @@ export function prominence(pg, names, { seasons = null, nameKey = (n) => n, awar
     if (!name || !gs.length) continue;
     const t = sum(gs);
     const role = Math.max(0, Math.min(1, 0.6 * Math.min(1, Math.max(0, (t.pts / t.g - 6) / 22)) + 0.4 * Math.min(1, Math.max(0, (t.min / t.g - 12) / 22))));
-    out[name] = Math.round(Math.max(role, 0.92 * nameValue(name, { seasons: S, nameKey, awards }), draftFloor(id, draft)) * 100) / 100;
+    out[name] = Math.round(Math.max(role, 0.92 * nameValue(name, { seasons: S, nameKey, awards, allNba: allNba?.players?.[id]?.[1] || 0 }), draftFloor(id, draft)) * 100) / 100;
   }
   return out;
 }
@@ -965,6 +976,6 @@ export function prepLines(args) {
   for (const [k, f] of parts) { try { lines.push(...f(args)); } catch (e) { errors.push(`${k}: ${e.message}`); } }
   // A run the box-score finder already said ended (brokenLines) isn't said again from the notes.
   const boxEnded = new Set(lines.filter((l) => l.kind === "broken" && !l.fromNotes && l.id).map((l) => l.id));
-  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards, draft: args.draft }), fewThrees: fewThrees(args) };
+  return { lines: lines.filter((l) => !(l.fromNotes && boxEnded.has(l.id))), errors, stars: prominence(args.pg, args.names, { seasons: args.seasons, nameKey: args.nameKey, awards: args.awards, draft: args.draft, allNba: args.allNba }), fewThrees: fewThrees(args) };
 }
 export { surname };

@@ -11255,6 +11255,20 @@ await bridgeChecks(ok, root);
   const P = await import("../src/anticipate/prep.js");
   const nv = P.nameValue("Draymond Green", { seasons: { keys: ["season", "g", "pts"], players: { "Draymond Green": [["2015-16", 81, 1131]] } }, awards: { "NBA Defensive Player Of The Year": [{ player: "Draymond Green" }] } });
   ok(nv === 0.85, "prominence (0.205.0): a player's name (career points, best season, awards) counts beside this season's role; Draymond Green's Defensive Player of the Year makes him 0.85", String(nv));
+  {
+    // 0.370.159 (the user, 12/29: "i like option b, but it dings horford too much"; "deandre jordan is too high"; "thats fine"):
+    // career points make a name only after an All-NBA selection, and then at 70%
+    const yrs = (total, best) => ({ keys: ["season", "g", "pts"], players: { X: [["a", 80, Math.round(best * 80)], ["b", 39, total - Math.round(best * 80)]] } });   // the rest in a short season, so the best season is the 80-game one
+    const r3 = (x) => Math.round(x * 1000) / 1000, nvOf = (total, best, allNba) => r3(P.nameValue("X", { seasons: yrs(total, best), allNba }));
+    const horford = nvOf(15077, 17.4, 1), barnes = nvOf(14572, 19.2, 0), jordan = nvOf(9536, 12.7, 3), klay = nvOf(17346, 22.3, 2), conley = nvOf(16715, 21.1, 0);
+    const gs = [{ d: "2026-12-01", team: "GSW", min: 16, pts: 4, reb: 4, ast: 2 }];
+    const st = P.prominence({ 1: gs, 2: gs }, { 1: "X", 2: "Y" }, { seasons: { keys: ["season", "g", "pts"], players: { X: yrs(15077, 17.4).players.X, Y: yrs(14572, 19.2).players.X } }, allNba: { players: { 1: ["X", 1] } } });
+    const file = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "all-nba.json"), "utf8")), have = new Map(Object.values(file.players));
+    ok(horford === 0.66 && barnes === 0.514 && jordan === 0.417 && klay === 0.736 && conley === 0.65 && st.X === 0.61 && st.Y === 0.47 && P.CAREER_NAME.share === 0.7
+      && have.get("Al Horford") === 1 && have.get("DeAndre Jordan") === 3 && !have.has("Harrison Barnes") && !have.has("Mike Conley") && Object.keys(file.players).length >= 30,
+      "a name from career points (0.370.159; \"i like option b, but it dings horford too much\", \"deandre jordan is too high\"): only after an All-NBA selection and at 70%. 15,077 points with one selection is a name (standing 0.61); 14,572 with none is his best season's 0.47; 9,536 with three is 0.42 (0.38 as a standing); a 22-point season still outranks the career (Klay Thompson 0.74); the file has Horford and Jordan, not Barnes or Conley",
+      JSON.stringify({ horford, barnes, jordan, klay, conley, st, n: Object.keys(file.players).length }));
+  }
   const sp = fs.readFileSync(path.join(root, "src", "situations", "splits.js"), "utf8");
   ok(/const down = ptsDown \|\| \(fgDown && wp <= bp\), up = ptsUp \|\| \(fgUp && wp >= bp\);/.test(sp) && /wr <= rate - SPLITS\.bigFg/.test(sp) && !/thDown/.test(sp),
     "splits (0.205.0, 0.206.0; Quickley's 3rd quarters, 4.9 against 4.4: \"there is barely any difference\"; then \"also field goal percentage will be something to monitor\"): his points have to move, or his field-goal percentage by 15 points with his points not the other way; threes alone are no line", "");

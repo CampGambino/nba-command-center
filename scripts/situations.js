@@ -930,9 +930,11 @@ try {
     let careerEarly = null; try { careerEarly = (await pastLogs()).career; } catch { /* without it, the starts count from 2016-17 */ }
     // 0.350.0: this season's draft (tools/fetch-draft.mjs), for a top pick's standing in his first season
     let draftData = null; try { const df = path.join(root, "src", "data", `draft-${String(seasonTag || "").slice(0, 4)}.json`); if (fs.existsSync(df)) draftData = JSON.parse(fs.readFileSync(df, "utf8")); } catch { /* no draft file: no floor */ }
+    // 0.370.159: who has been named to an All-NBA team (tools/fetch-all-nba.mjs), for whether career points make a name
+    let allNbaData = null; try { allNbaData = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "all-nba.json"), "utf8")); } catch (e) { console.error(`All-NBA file not read (career points make no one a name): ${e.message}`); }
     // 0.370.121: the results of earlier seasons, so a home or road streak that ended last night is counted as the running line counted it
     let resHist = null; try { resHist = JSON.parse(fs.readFileSync(path.join(root, "src", "data", "nba-results-history.json"), "utf8")); } catch { resHist = null; }
-    const prep = prepLines({ past: resHist, draft: draftData, pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
+    const prep = prepLines({ past: resHist, draft: draftData, allNba: allNbaData, pg, rows, logs: logsCareers || logsData, career: careerEarly, seasons: seasonsData, names: NAMES, nameKey: keyFn, season: seasonTag, games: slate, runs: featRuns, nicks: teamNicks, notesFacts, awards: awardsEarly });
     // 0.203.0: season totals against his own best season (src/records/seasontotals.js), for the Records page.
     try {
       const { seasonTotals, NEAR } = await import("../src/records/seasontotals.js");
