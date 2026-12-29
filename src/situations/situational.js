@@ -150,7 +150,7 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
     }
     if (list.length < 8) continue;
     const ppg = ppgOf(id), scorer = ppg >= SIT.ppg;
-    const cands = [];
+    const cands = [], outGames = {};   // outGames (0.370.158): the games behind each "without|<teammate>" cut, for its table
     const judge = (cut, a, b, sayA, sayB, min = SIT.minSide) => {
       if (a.length < min || b.length < SIT.minSide) return;
       const pa = mean(a.map((x) => x.pts)), pb = mean(b.map((x) => x.pts));
@@ -212,6 +212,7 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
       const span = mine.filter((x) => x.g.d >= first && (here || x.g.d <= lastD));
       const without = span.filter((x) => !mateTeamGames.has(x.g)), withHim = span.filter((x) => mateTeamGames.has(x.g));
       if (without.length < SIT.mateMinOut) continue;
+      outGames[`without|${m}`] = without;
       judge(`without|${m}`, without, withHim, `without ${names[m] || m}`, `with him`, SIT.mateMinOut);
     }
     if (!cands.length) continue;
@@ -258,7 +259,18 @@ function core({ rows = [], names = {}, slate = [], teamOf = (id, t) => t, today 
         rows: gs.map((x) => [HR_MD(x.g.d), `${home ? "vs" : "@"} ${x.c.opp}`, Math.round(Number(x.r[2]) || 0), ...(lab ? [cellOf(x)] : [x.pts, `${x.fgm}-${x.fga}`])]),
         link: `homeroad.html?p=${encodeURIComponent(name)}${c.hr ? `&stat=${HR_PAGE[c.hr] || "pts"}` : ""}`, linkText: "His row among every player" };
     };
-    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c, extra) ? { cmp: cmpFor(c, extra) } : {}), ...(hrTable(c, extra) ? { table: hrTable(c, extra) } : {}), ...extra });
+    // 0.370.158 (the user, 12/29/26, of Austin Reaves's two tiles side by side: "reaves has a table for games against 10 best
+    // records but not without a teammate"): tonight's line without a teammate carries the games he played without him, as the
+    // home / road line carries its games, and the way to every teammate's numbers without him (players.html).
+    const mateTable = (c, extra) => {
+      if (!c.cut.startsWith("without|") || typeof extra?.tonight !== "string") return null;
+      const gs = outGames[c.cut], mate = names[c.cut.split("|")[1]];
+      if (!gs?.length || !mate) return null;
+      return { title: `${name} without ${mate} this season`, cols: ["Date", "Game", "MIN", "PTS", "FG"],
+        rows: gs.map((x) => [HR_MD(x.g.d), `${x.c.home ? "vs" : x.c.road ? "@" : "neutral,"} ${x.c.opp}`, Math.round(Number(x.r[2]) || 0), x.pts, `${x.fgm}-${x.fga}`]),
+        link: `players.html?team=${tri}&out=${encodeURIComponent(mate)}`, linkText: `Every ${tri} player without him` };
+    };
+    const line = (c, extra) => ({ kind: "sit", team: tri, player: name, id, key: `sit|${id}|${c.cut}${c.hr ? `|${c.hr}` : ""}`, ...(c.stat ? { stat: c.stat, hr: c.hr, listOnly: true } : {}), ...(c.cut.startsWith("without|") && names[c.cut.split("|")[1]] ? { mate: names[c.cut.split("|")[1]] } : {}), text: c.text, score: scoreOf(c), cut: c.cut.split("|")[0], chance: Number(c.chance.toPrecision(2)), sides: c.sides, rare: c.chance <= 0.001, ...(cmpFor(c, extra) ? { cmp: cmpFor(c, extra) } : {}), ...(hrTable(c, extra) || mateTable(c, extra) ? { table: hrTable(c, extra) || mateTable(c, extra) } : {}), ...extra });
     const push = (c, extra) => out.push(line(c, extra));
     // 0.316.0: his one line stays a cut in points or shooting when he has one (the strongest; tonight, the strongest that
     // applies); a cut in another stat is his line only when he has none, so no line the page had gives way to a new one

@@ -631,6 +631,25 @@ export function flowTeamLines(flow, teams, today = null) {
   return out;
 }
 const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+/**
+ * 0.370.158 (the user, 12/29/26, of a ten-row list under a line: "in a case like this, top five should be fine ... but i think
+ * i mentioned last time that it also matters the spread between each order. example is if the top three have 94, 88, 85 and
+ * then 4 and 5 are like 44 and 42, then top three stands out more than a top 5 list"). THE RULE: a ranked list under a line
+ * shows its top LEAD.top; when one drop inside those is the list's break (at least LEAD.drop of the number above it, and at
+ * least LEAD.clear times every other drop among them) it shows only the rows above the break. `vals` are the list's numbers,
+ * largest first. The 5 is his; LEAD.drop and LEAD.clear are Claude's, and so is not splitting a tie at the cut.
+ */
+export const LEAD = { top: 5, drop: 0.25, clear: 2 };
+export function leadCut(vals) {
+  const v = (vals || []).slice(0, LEAD.top).map(Number), n = v.length;
+  let at = 0, big = 0; const drops = [];
+  for (let k = 1; k < n; k++) { const d = v[k - 1] - v[k]; drops.push(d); if (d > big) { big = d; at = k; } }
+  if (at && big >= LEAD.drop * v[at - 1] && drops.every((d, i) => i === at - 1 || big >= LEAD.clear * d)) return at;
+  // a tie is not split at the cut: four players level for 5th to 8th are left for the full list, and the rows above them shown
+  // (when the leaders themselves are all level there is nothing above, and the five stand)
+  if (n === LEAD.top && Number(vals[n]) === v[n - 1]) { const k = v.indexOf(v[n - 1]); if (k > 0) return k; }
+  return n;
+}
 const ordinalWord = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"][n] || ordinal(n);
 
 /**
@@ -663,8 +682,13 @@ function shotLines(flow, teams, today, stars = null, few = null) {
     const L = (S.best?.[k] || []).map((r) => ({ n: r.n, name: r.name, team: r.team, from: r.from }));
     let at = L.findIndex((r) => r.name === p.name && r.n === p[k] && r.from === p[`${k}From`]);
     if (at < 0) { L.push({ n: p[k], name: p.name, team: p.team, from: p[`${k}From`] }); L.sort((x, y) => y.n - x.n || (x.from < y.from ? -1 : 1)); at = L.findIndex((r) => r.name === p.name && r.n === p[k]); }
-    return { title: `This season's longest runs of made ${WORD[k]}`, cols: ["Made", "Player", "Team"], hi: at,
-      rows: [...L.map((r) => [r.n, r.name, r.team]), [SHOT_RECORDS[k][0], `NBA record: ${SHOT_RECORDS[k][1]}`, ""]] };   // the label is in the name's cell: the table's slimmer drops the Team column on the page
+    // 0.370.158 (the user, 12/29, of this table ten rows long under Gilgeous-Alexander's 41 free throws: "top five should be
+    // fine while also including the nba record ... it also matters the spread between each order"): the leaders shown are
+    // leadCut's; his own row follows them with its place when it is further down; the NBA record is still the last row.
+    const keep = leadCut(L.map((r) => r.n)), shown = L.slice(0, keep), mine = L[at];
+    if (at >= keep) shown.push({ ...mine, name: `${mine.name} (${ordinal(1 + L.filter((r) => r.n > mine.n).length)})` });
+    return { title: `This season's longest runs of made ${WORD[k]}`, cols: ["Made", "Player", "Team"], hi: Math.min(at, keep),
+      rows: [...shown.map((r) => [r.n, r.name, r.team]), [SHOT_RECORDS[k][0], `NBA record: ${SHOT_RECORDS[k][1]}`, ""]] };   // the label is in the name's cell: the table's slimmer drops the Team column on the page
   };
   for (const p of Object.values(S.players)) {
     if (!teams.has(p.team) || !p.last || (today && (Date.parse(today) - Date.parse(p.last)) / 864e5 > SHOTS.days)) continue;

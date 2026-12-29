@@ -9675,6 +9675,31 @@ await bridgeChecks(ok, root);
     JSON.stringify({ team: teamKeys.filter((k) => !has(teamLine + next, k)), rank: teamKeys.filter((k) => k !== "team" && k !== "gp" && !has(rankLine, k)), player: playerKeys.filter((k) => !has(playerLine + pnext, k)) }));
 }
 
+// ---------- 0.370.158: a short ranked list cut by its spread, a table for the games without a teammate, games-played marks (the user, 12/29/26) ----------
+{
+  const T158 = await import("../src/anticipate/tonight.js"), I158 = await import("../src/anticipate/importance.js"), S158 = await import("../src/situations/situational.js");
+  const cut = T158.leadCut, imp = (stat, target, more = {}) => I158.importance({ stat, kind: "round", target, label: stat, ...more }).score;
+  ok(cut([94, 88, 85, 44, 42, 40]) === 3 && cut([51, 44, 44, 41, 38, 37, 36, 36, 35, 35]) === 5 && cut([100, 50, 49, 48, 47]) === 1 && cut([20, 19, 10, 9, 8]) === 2 && cut([30, 20, 10, 5, 4]) === 5
+    && cut([13, 11, 9, 9, 8, 8]) === 4 && cut([16, 14, 13, 13, 12, 12, 12, 12, 11]) === 4 && cut([7, 7, 7, 7, 7, 7, 7]) === 5 && cut([9, 9]) === 2 && cut([12]) === 1 && cut([]) === 0 && T158.LEAD.top === 5,
+    "ranked lists under a line (0.370.158; the user, 12/29: \"top five should be fine ... it also matters the spread between each order ... 94, 88, 85 and then 4 and 5 are like 44 and 42, then top three stands out more\"): five rows, or the rows above the list's break when one drop among the five is a quarter of the number above it and twice any other drop (his 94, 88, 85 | 44, 42 is three; 51, 44, 44, 41, 38 is five; two even drops are no break); a tie is not split at the cut (16, 14, 13, 13 and then four at 12 is four rows), unless the leaders are all level",
+    JSON.stringify([cut([94, 88, 85, 44, 42, 40]), cut([51, 44, 44, 41, 38, 37]), cut([30, 20, 10, 5, 4])]));
+  ok(imp("gp", 1100) < 30 && imp("gp", 700) < 30 && imp("gp", 800) < 30 && imp("gp", 1200) < 30 && imp("gp", 1000) === 30 && imp("gp", 1500) === 41 && imp("gp", 500) === 19
+    && imp("pts", 10500) === 45 && imp("reb", 6000) === 36 && I158.importance({ stat: "gp", kind: "pass", scope: "nba", target: 1255, passing: { rank: 40 } }).score === 39 && I158.GP_MARKS.join() === "500,1000,1500",
+    "milestones (0.370.158; the user, 12/29, of \"Harrison Barnes: 1 game from 1,100 career games\": \"1,100 is an odd milestone. maybe 1,500\"): a games-played count is a mark only at 500, 1,000 and 1,500; 700, 800, 1,100 and 1,200 score under 30, the bar for a line and for an NBA Live card; 1,000 stays at 30; points, rebounds and a pass on the games list are as they were",
+    JSON.stringify([500, 700, 800, 1000, 1100, 1200, 1500].map((x) => imp("gp", x))));
+  // AAA plays 16 games; "ace" scores 22 with "pal" (12 games) and 32 in the 4 since "pal" last played; home and road alike
+  const row158 = (side, pts) => [side, 1, 34, pts, pts / 2, pts, 1, 3, 2, 2, 5, 6, 2, 1, 0, 1, 4, 2, 0], g158 = [];
+  for (let i = 0; i < 16; i++) { const home = i % 2 === 0, opp = ["BBB", "CCC", "DDD"][i % 3], out = i >= 12;
+    g158.push({ id: `m${i}`, d: `2026-11-${String(i + 1).padStart(2, "0")}`, h: home ? "AAA" : opp, a: home ? opp : "AAA", hs: 110, as: 100,
+      pl: { ace: row158(home ? 0 : 1, out ? 32 : 22), ...(out ? {} : { pal: row158(home ? 0 : 1, 20) }) } }); }
+  const l158 = S158.situationalLines({ rows: g158, names: { ace: "Ace Man", pal: "Pal Guy" }, slate: [{ home: "AAA", away: "BBB" }], today: "2026-11-20" }).find((l) => l.id === "ace" && /^sit\|ace\|without\|pal/.test(l.key));
+  const tb158 = l158?.table;
+  ok(!!tb158 && tb158.title === "Ace Man without Pal Guy this season" && tb158.cols.join() === "Date,Game,MIN,PTS,FG" && tb158.rows.length === 4 && tb158.rows[0].join("|") === "11/13|vs BBB|34|32|16-32" && tb158.rows[3][1] === "@ BBB"
+    && tb158.link === "players.html?team=AAA&out=Pal%20Guy" && /he has missed the last 4 games/.test(l158.tonight || ""),
+    "without a teammate (0.370.158; the user, 12/29: \"reaves has a table for games against 10 best records but not without a teammate\"): tonight's line without a teammate carries the games he played without him (date, game, minutes, points, field goals) and the way to every teammate's numbers without him",
+    JSON.stringify([l158 && l158.text, l158 && l158.tonight, tb158]));
+}
+
 // ---------- 0.370.157: a table's heading does not repeat its sentence (the user, 12/28/26) ----------
 {
   const ix157 = fs.readFileSync(path.join(root, "docs", "index.html"), "utf8"), at157 = ix157.indexOf("function tableTitle(");

@@ -37,6 +37,8 @@ const LANDMARKS = {
   dd: [100, 200, 300, 500],
 };
 
+export const GP_MARKS = [500, 1000, 1500];   // the games-played counts that are marks (0.370.158; 1,500 is his "maybe 1,500", 500 and 1,000 his real marks of 12/14)
+
 const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
   "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"];
 
@@ -81,7 +83,10 @@ export function importance(m) {
   } else {
     base = 25;
     const marks = LANDMARKS[m.stat] || [];
-    const step = marks.filter((x) => m.target >= x).length;
+    // 0.370.158 (the user, 12/29/26, of "Harrison Barnes: 1 game from 1,100 career games": "1,100 is an odd milestone. maybe
+    // 1,500 ... i don't need to know about his 1,100th game played"): a count of games is a mark only at GP_MARKS. Any other
+    // (700, 800, 1,100, 1,200) is a plain round number, whoever plays it: under the bar for a line and for an NBA Live card.
+    const step = m.stat === "gp" && !GP_MARKS.includes(Number(m.target)) ? 0 : marks.filter((x) => m.target >= x).length;
     if (step) { base += 10 * step; reasons.push(`${m.target.toLocaleString("en-US")} ${m.label || m.stat} is a landmark (level ${step} of ${marks.length})`); }
     else reasons.push("round number");
   }
